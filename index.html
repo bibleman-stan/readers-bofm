@@ -31,8 +31,27 @@
   <div id="panel-intro" style="padding: 8px 0 4px 0; border-top: 1px solid #555;">
 
 <div id="intro-content" style="margin-top: 8px;">
-  <p style="margin-bottom: 1.2em; line-height: 1.6;">The sections below offer brief introductions to each of the fifteen books in the Book of Mormon, along with one key theme to watch for as you read. They are meant to help you feel oriented and confident as you begin, especially if you are new to the text.</p>
-  <p style="margin-bottom: 1.2em; line-height: 1.6;">Click on any book name to expand or collapse its introduction.</p>
+  <!-- Book grid -->
+  <div style="margin: 4px 0 16px 0;">
+    <div style="display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;">
+      <button onclick="beginReading('1nephi')" style="width: 52px; height: 42px; border-radius: 6px; border: 1px solid #555; background: #2a2a2a; color: #ccc; font-family: Georgia, serif; font-size: 0.78em; cursor: pointer; transition: background 0.15s, color 0.15s; line-height: 1.2;">1 Ne</button>
+      <button onclick="beginReading('2nephi')" style="width: 52px; height: 42px; border-radius: 6px; border: 1px solid #555; background: #2a2a2a; color: #ccc; font-family: Georgia, serif; font-size: 0.78em; cursor: pointer; transition: background 0.15s, color 0.15s; line-height: 1.2;">2 Ne</button>
+      <button onclick="beginReading('jacob')" style="width: 52px; height: 42px; border-radius: 6px; border: 1px solid #555; background: #2a2a2a; color: #ccc; font-family: Georgia, serif; font-size: 0.78em; cursor: pointer; transition: background 0.15s, color 0.15s; line-height: 1.2;">Jac</button>
+      <button onclick="beginReading('enos')" style="width: 52px; height: 42px; border-radius: 6px; border: 1px solid #555; background: #2a2a2a; color: #ccc; font-family: Georgia, serif; font-size: 0.78em; cursor: pointer; transition: background 0.15s, color 0.15s; line-height: 1.2;">Eno</button>
+      <button onclick="beginReading('jarom')" style="width: 52px; height: 42px; border-radius: 6px; border: 1px solid #555; background: #2a2a2a; color: #ccc; font-family: Georgia, serif; font-size: 0.78em; cursor: pointer; transition: background 0.15s, color 0.15s; line-height: 1.2;">Jar</button>
+      <button onclick="beginReading('omni')" style="width: 52px; height: 42px; border-radius: 6px; border: 1px solid #555; background: #2a2a2a; color: #ccc; font-family: Georgia, serif; font-size: 0.78em; cursor: pointer; transition: background 0.15s, color 0.15s; line-height: 1.2;">Omn</button>
+      <button onclick="beginReading('words-of-mormon')" style="width: 52px; height: 42px; border-radius: 6px; border: 1px solid #555; background: #2a2a2a; color: #ccc; font-family: Georgia, serif; font-size: 0.78em; cursor: pointer; transition: background 0.15s, color 0.15s; line-height: 1.2;">WoM</button>
+      <button onclick="beginReading('mosiah')" style="width: 52px; height: 42px; border-radius: 6px; border: 1px solid #555; background: #2a2a2a; color: #ccc; font-family: Georgia, serif; font-size: 0.78em; cursor: pointer; transition: background 0.15s, color 0.15s; line-height: 1.2;">Mos</button>
+      <button onclick="beginReading('alma')" style="width: 52px; height: 42px; border-radius: 6px; border: 1px solid #555; background: #2a2a2a; color: #ccc; font-family: Georgia, serif; font-size: 0.78em; cursor: pointer; transition: background 0.15s, color 0.15s; line-height: 1.2;">Alm</button>
+      <button onclick="beginReading('helaman')" style="width: 52px; height: 42px; border-radius: 6px; border: 1px solid #555; background: #2a2a2a; color: #ccc; font-family: Georgia, serif; font-size: 0.78em; cursor: pointer; transition: background 0.15s, color 0.15s; line-height: 1.2;">Hel</button>
+      <button onclick="beginReading('3nephi')" style="width: 52px; height: 42px; border-radius: 6px; border: 1px solid #555; background: #2a2a2a; color: #ccc; font-family: Georgia, serif; font-size: 0.78em; cursor: pointer; transition: background 0.15s, color 0.15s; line-height: 1.2;">3 Ne</button>
+      <button onclick="beginReading('4nephi')" style="width: 52px; height: 42px; border-radius: 6px; border: 1px solid #555; background: #2a2a2a; color: #ccc; font-family: Georgia, serif; font-size: 0.78em; cursor: pointer; transition: background 0.15s, color 0.15s; line-height: 1.2;">4 Ne</button>
+      <button onclick="beginReading('mormon')" style="width: 52px; height: 42px; border-radius: 6px; border: 1px solid #555; background: #2a2a2a; color: #ccc; font-family: Georgia, serif; font-size: 0.78em; cursor: pointer; transition: background 0.15s, color 0.15s; line-height: 1.2;">Morm</button>
+      <button onclick="beginReading('ether')" style="width: 52px; height: 42px; border-radius: 6px; border: 1px solid #555; background: #2a2a2a; color: #ccc; font-family: Georgia, serif; font-size: 0.78em; cursor: pointer; transition: background 0.15s, color 0.15s; line-height: 1.2;">Eth</button>
+      <button onclick="beginReading('moroni')" style="width: 52px; height: 42px; border-radius: 6px; border: 1px solid #555; background: #2a2a2a; color: #ccc; font-family: Georgia, serif; font-size: 0.78em; cursor: pointer; transition: background 0.15s, color 0.15s; line-height: 1.2;">Moro</button>
+    </div>
+  </div>
+  <p style="margin: 0 0 12px 0; color: #999; font-size: 0.88em; line-height: 1.6;">Tap a book to start reading. Expand a section below for background on each book.</p>
   <div style="font-size: 0.88em; margin: 10px 0 16px; display: flex; gap: 10px;">
     <a href="#" onclick="document.querySelectorAll('#intro-content details.intro-section').forEach(d => d.open = true); return false;">Expand all</a>
     <span style="color: #555;">|</span>
@@ -60,7 +79,7 @@
       <p style="margin: 0 0 1em;">A large part of 2 Nephi is sermons and prophecy. Nephi includes long passages from Isaiah and then explains why they matter. If Isaiah feels difficult, do not panic. The main message is easier than the details.</p>
       <p style="margin: 0 0 1em;"><strong>One key theme to watch for:</strong><br>
     God makes covenants and keeps His promises, and repentance opens the way back to Him.</p>
-      <p style="margin: 1em 0 0; color: #666; font-size: 0.9em; font-style: italic;">Reading edition coming soon</p>
+      <p style="margin: 1em 0 0;"><a href="#" onclick="beginReading('2nephi'); return false;" style="color: #7cafc2; font-size: 0.95em;">Begin reading 2 Nephi →</a></p>
     </div>
   </details>
 
@@ -72,7 +91,7 @@
       <p style="margin: 0 0 1em;">Jacob warns his people about pride, mistreating the poor, and breaking family trust. He also teaches strongly about Christ and about God's mercy for those who repent.</p>
       <p style="margin: 0 0 1em;"><strong>One key theme to watch for:</strong><br>
     God cares about the condition of the heart, not just outward religion.</p>
-      <p style="margin: 1em 0 0; color: #666; font-size: 0.9em; font-style: italic;">Reading edition coming soon</p>
+      <p style="margin: 1em 0 0;"><a href="#" onclick="beginReading('jacob'); return false;" style="color: #7cafc2; font-size: 0.95em;">Begin reading Jacob →</a></p>
     </div>
   </details>
 
@@ -84,7 +103,7 @@
       <p style="margin: 0 0 1em;">Enos describes a deep experience of prayer, forgiveness, and change. After he finds peace with God, he begins to pray for his people and even for his enemies.</p>
       <p style="margin: 0 0 1em;"><strong>One key theme to watch for:</strong><br>
     Honest prayer can lead to forgiveness, peace, and fill us with the desire to bless others.</p>
-      <p style="margin: 1em 0 0; color: #666; font-size: 0.9em; font-style: italic;">Reading edition coming soon</p>
+      <p style="margin: 1em 0 0;"><a href="#" onclick="beginReading('enos'); return false;" style="color: #7cafc2; font-size: 0.95em;">Begin reading Enos →</a></p>
     </div>
   </details>
 
@@ -96,7 +115,7 @@
       <p style="margin: 0 0 1em;">Jarom explains that the people had wars and problems, but prophets continued to teach, and many still tried to keep God's commandments.</p>
       <p style="margin: 0 0 1em;"><strong>One key theme to watch for:</strong><br>
     Even in hard times, God supports those who keep seeking Him.</p>
-      <p style="margin: 1em 0 0; color: #666; font-size: 0.9em; font-style: italic;">Reading edition coming soon</p>
+      <p style="margin: 1em 0 0;"><a href="#" onclick="beginReading('jarom'); return false;" style="color: #7cafc2; font-size: 0.95em;">Begin reading Jarom →</a></p>
     </div>
   </details>
 
@@ -108,7 +127,7 @@
       <p style="margin: 0 0 1em;">The writers give short updates about wars, leadership changes, and an important move to a new place. Some major events are mentioned very quickly because the record is small.</p>
       <p style="margin: 0 0 1em;"><strong>One key theme to watch for:</strong><br>
     God gathers and blesses those who remain loyal to Him, and He scatters those who choose to reject Him.</p>
-      <p style="margin: 1em 0 0; color: #666; font-size: 0.9em; font-style: italic;">Reading edition coming soon</p>
+      <p style="margin: 1em 0 0;"><a href="#" onclick="beginReading('omni'); return false;" style="color: #7cafc2; font-size: 0.95em;">Begin reading Omni →</a></p>
     </div>
   </details>
 
@@ -121,7 +140,7 @@
   Up to this point you have been reading what are often called the "small plates" of Nephi, which focus heavily on spiritual teaching and family history. Starting in Mosiah, you move into a different set of records (often called the "large plates"), which are more like a national history with sermons, missions, and wars. Mormon is explaining why both sets are included.</p>
       <p style="margin: 0 0 1em;"><strong>One key theme to watch for:</strong><br>
     God can guide what is preserved in scripture, even across centuries, to bless later readers.</p>
-      <p style="margin: 1em 0 0; color: #666; font-size: 0.9em; font-style: italic;">Reading edition coming soon</p>
+      <p style="margin: 1em 0 0;"><a href="#" onclick="beginReading('words-of-mormon'); return false;" style="color: #7cafc2; font-size: 0.95em;">Begin reading Words of Mormon →</a></p>
     </div>
   </details>
 
@@ -134,7 +153,7 @@
       <p style="margin: 0 0 1em;">One of the most important figures in this book is Abinadi, a prophet who boldly warns a corrupt king and his priests. Abinadi is rejected and killed, but his words change one listener, a man named Alma. Alma's conversion begins a line of prophets, teachers, and leaders whose influence continues through Alma, Helaman, and leads all the way to the visit of Jesus Christ in 3 Nephi.</p>
       <p style="margin: 0 0 1em;"><strong>One key theme to watch for:</strong><br>
     One faithful witness can start a chain of belief that not only affects everyone around them but also can last for generations.</p>
-      <p style="margin: 1em 0 0; color: #666; font-size: 0.9em; font-style: italic;">Reading edition coming soon</p>
+      <p style="margin: 1em 0 0;"><a href="#" onclick="beginReading('mosiah'); return false;" style="color: #7cafc2; font-size: 0.95em;">Begin reading Mosiah →</a></p>
     </div>
   </details>
 
@@ -146,7 +165,7 @@
       <p style="margin: 0 0 1em;">Alma is one of the longest books and it contains many stories and sermons. You will see conversion, missionary work, church problems, debates about belief, and major wars. Some chapters are fast-moving stories; others are long teachings. This is a good place to slow down and read in smaller pieces.</p>
       <p style="margin: 0 0 1em;"><strong>One key theme to watch for:</strong><br>
     Even during times of trouble, political conflict, or war, God remembers His covenant people and gives them strength and protection.</p>
-      <p style="margin: 1em 0 0; color: #666; font-size: 0.9em; font-style: italic;">Reading edition coming soon</p>
+      <p style="margin: 1em 0 0;"><a href="#" onclick="beginReading('alma'); return false;" style="color: #7cafc2; font-size: 0.95em;">Begin reading Alma →</a></p>
     </div>
   </details>
 
@@ -158,7 +177,7 @@
       <p style="margin: 0 0 1em;">The main characters are Helaman and his sons, but you will also see other leaders and groups, including a very wicked man named Gadianton. This book shows a society swinging back and forth between faith and pride. It includes political conflict (including secret criminal and political conspiracies) and repeated warnings from prophets.</p>
       <p style="margin: 0 0 1em;"><strong>One key theme to watch for:</strong><br>
     As the coming of the Messiah draws near, people are divided more clearly. The righteous grow stronger in faith, while the wicked become more open and brazen in rejecting God, setting their hearts on worldly things, and engaging in acts of wickedness.</p>
-      <p style="margin: 1em 0 0; color: #666; font-size: 0.9em; font-style: italic;">Reading edition coming soon</p>
+      <p style="margin: 1em 0 0;"><a href="#" onclick="beginReading('helaman'); return false;" style="color: #7cafc2; font-size: 0.95em;">Begin reading Helaman →</a></p>
     </div>
   </details>
 
@@ -170,7 +189,7 @@
       <p style="margin: 0 0 1em;">The book begins with great destruction and grief, which mark the end of widespread wickedness. What follows is healing and renewal. Jesus Christ appears to the people after His resurrection. He invites them to come to Him, heals the sick, blesses children, teaches His gospel, and establishes peace among those who will follow Him.</p>
       <p style="margin: 0 0 1em;"><strong>One key theme to watch for:</strong><br>
     Jesus Christ is the answer to long preparation. He brings healing after judgment and peace after division, and He gathers all who are willing to come to Him.</p>
-      <p style="margin: 1em 0 0; color: #666; font-size: 0.9em; font-style: italic;">Reading edition coming soon</p>
+      <p style="margin: 1em 0 0;"><a href="#" onclick="beginReading('3nephi'); return false;" style="color: #7cafc2; font-size: 0.95em;">Begin reading 3 Nephi →</a></p>
     </div>
   </details>
 
@@ -182,7 +201,7 @@
       <p style="margin: 0 0 1em;">The people have long peace and unity in a society filled with economic equality and great miracles, but over time pride returns and the community breaks apart. The book moves quickly, so pay attention to the pattern.</p>
       <p style="margin: 0 0 1em;"><strong>One key theme to watch for:</strong><br>
     When people truly live the gospel of Jesus Christ, peace can last for generations. When that devotion fades, division quickly returns.</p>
-      <p style="margin: 1em 0 0; color: #666; font-size: 0.9em; font-style: italic;">Reading edition coming soon</p>
+      <p style="margin: 1em 0 0;"><a href="#" onclick="beginReading('4nephi'); return false;" style="color: #7cafc2; font-size: 0.95em;">Begin reading 4 Nephi →</a></p>
     </div>
   </details>
 
@@ -194,7 +213,7 @@
       <p style="margin: 0 0 1em;">Mormon describes the story of his life. He tells it in the context of when his people have chosen to reject God and are in deep spiritual and military decline: they are losing wars to their enemies, refusing to repent, and are finally destroyed. Mormon writes his story with sorrow, but also with a desire to warn and to preserve hope for future readers.</p>
       <p style="margin: 0 0 1em;"><strong>One key theme to watch for:</strong><br>
     When a society knowingly rejects God, it collapses. Even then, God continues to reach out to individuals who will listen.</p>
-      <p style="margin: 1em 0 0; color: #666; font-size: 0.9em; font-style: italic;">Reading edition coming soon</p>
+      <p style="margin: 1em 0 0;"><a href="#" onclick="beginReading('mormon'); return false;" style="color: #7cafc2; font-size: 0.95em;">Begin reading Mormon →</a></p>
     </div>
   </details>
 
@@ -206,7 +225,7 @@
       <p style="margin: 0 0 1em;">Ether begins with a remarkable revelation of the Lord Jesus Christ to a faithful man who lived near the time of the Tower of Babel. This man and his people leave the Old World and travel to the New World thousands of years before the birth of Jesus Christ. The book shows a long rise followed by a tragic fall, much like what later happens to the Nephites. The story includes kings, wars, prophets, and many chances to repent. It also contains one of the clearest teachings in the Book of Mormon about how God can strengthen people in their weakness.</p>
       <p style="margin: 0 0 1em;"><strong>One key theme to watch for:</strong><br>
     Societies that honor God's prophets are preserved and blessed. When people reject and seek to destroy God's prophets, He allows them to destroy themselves.</p>
-      <p style="margin: 1em 0 0; color: #666; font-size: 0.9em; font-style: italic;">Reading edition coming soon</p>
+      <p style="margin: 1em 0 0;"><a href="#" onclick="beginReading('ether'); return false;" style="color: #7cafc2; font-size: 0.95em;">Begin reading Ether →</a></p>
     </div>
   </details>
 
@@ -219,7 +238,7 @@
       <p style="margin: 0 0 1em;">More than any other book, Moroni speaks directly to the reader. He bears personal testimony, explains how God continues to work through miracles, and invites readers to seek God sincerely. The book ends with Moroni's promise that God will answer those who ask in faith and with real intent.</p>
       <p style="margin: 0 0 1em;"><strong>One key theme to watch for:</strong><br>
     God is a God of miracles, and He does not change. He continues to reveal Himself and confirm truth to all who will seek Him through faith in Jesus Christ. God offers His covenant relationship to everyone who will accept the conditions, especially trusting in the power of Jesus Christ.</p>
-      <p style="margin: 1em 0 0; color: #666; font-size: 0.9em; font-style: italic;">Reading edition coming soon</p>
+      <p style="margin: 1em 0 0;"><a href="#" onclick="beginReading('moroni'); return false;" style="color: #7cafc2; font-size: 0.95em;">Begin reading Moroni →</a></p>
     </div>
   </details>
 
@@ -230,7 +249,24 @@
   <!-- Read panel -->
   <div id="panel-read" style="display: none; padding: 8px 0 4px 0; border-top: 1px solid #555;">
     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.88em; color: #ccc;">
-      <a href="#" onclick="toggleNav(); return false;" style="color: #999; text-decoration: none; font-size: 0.9em; white-space: nowrap;">☰ Jump To</a>
+      <select id="toolbar-book-select" onchange="switchBook(this.value)" style="background: #1e1e1e; color: #ccc; border: 1px solid #555; border-radius: 4px; padding: 3px 6px; font-family: Georgia, serif; font-size: 0.9em; cursor: pointer; max-width: 140px;">
+        <option value="1nephi">1 Nephi</option>
+        <option value="2nephi">2 Nephi</option>
+        <option value="jacob">Jacob</option>
+        <option value="enos">Enos</option>
+        <option value="jarom">Jarom</option>
+        <option value="omni">Omni</option>
+        <option value="words-of-mormon">Words of Mormon</option>
+        <option value="mosiah">Mosiah</option>
+        <option value="alma">Alma</option>
+        <option value="helaman">Helaman</option>
+        <option value="3nephi">3 Nephi</option>
+        <option value="4nephi">4 Nephi</option>
+        <option value="mormon">Mormon</option>
+        <option value="ether">Ether</option>
+        <option value="moroni">Moroni</option>
+      </select>
+      <a href="#" onclick="toggleNav(); return false;" style="color: #999; text-decoration: none; font-size: 0.9em; white-space: nowrap;">☰ Ch.</a>
       <span style="color: #555;">|</span>
       <button id="aid-toggle" onclick="toggleAid()" style="background: none; border: 1px solid #27ae60; color: #27ae60; border-radius: 4px; padding: 3px 10px; cursor: pointer; font-size: 0.9em; white-space: nowrap;">Reading Aid: <span id="aid-state">Off</span></button>
       <span style="color: #555;">|</span>
@@ -240,7 +276,24 @@
   <!-- Study panel -->
   <div id="panel-study" style="display: none; padding: 8px 0 4px 0; border-top: 1px solid #555;">
     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.88em; color: #ccc; margin-bottom: 8px;">
-      <a href="#" onclick="toggleNav(); return false;" style="color: #999; text-decoration: none; font-size: 0.9em; white-space: nowrap;">☰ Jump To</a>
+      <select id="toolbar-book-select-study" onchange="switchBook(this.value)" style="background: #1e1e1e; color: #ccc; border: 1px solid #555; border-radius: 4px; padding: 3px 6px; font-family: Georgia, serif; font-size: 0.9em; cursor: pointer; max-width: 140px;">
+        <option value="1nephi">1 Nephi</option>
+        <option value="2nephi">2 Nephi</option>
+        <option value="jacob">Jacob</option>
+        <option value="enos">Enos</option>
+        <option value="jarom">Jarom</option>
+        <option value="omni">Omni</option>
+        <option value="words-of-mormon">Words of Mormon</option>
+        <option value="mosiah">Mosiah</option>
+        <option value="alma">Alma</option>
+        <option value="helaman">Helaman</option>
+        <option value="3nephi">3 Nephi</option>
+        <option value="4nephi">4 Nephi</option>
+        <option value="mormon">Mormon</option>
+        <option value="ether">Ether</option>
+        <option value="moroni">Moroni</option>
+      </select>
+      <a href="#" onclick="toggleNav(); return false;" style="color: #999; text-decoration: none; font-size: 0.9em; white-space: nowrap;">☰ Ch.</a>
       <span style="color: #555;">|</span>
       <button id="aid-toggle-study" onclick="toggleAid()" style="background: none; border: 1px solid #27ae60; color: #27ae60; border-radius: 4px; padding: 3px 10px; cursor: pointer; font-size: 0.9em; white-space: nowrap;">Reading Aid: <span id="aid-state-study">Off</span></button>
       <span style="color: #555;">|</span>
@@ -604,6 +657,7 @@
   body.light-mode a:not(#reading-toolbar a) { color: #4a7a9e !important; }
   body.light-mode #back-to-top { background: #e8eaef !important; color: #556070 !important; border-color: #c0c5cc !important; }
   body.light-mode #book-select { background: #e8eaef !important; color: #2c3038 !important; border-color: #c0c5cc !important; }
+  body.light-mode #toolbar-book-select, body.light-mode #toolbar-book-select-study { background: #e8eaef !important; color: #2c3038 !important; border-color: #c0c5cc !important; }
 
   /* Default link colors for dark mode */
   a { color: #7cafc2; }
@@ -882,9 +936,13 @@
     // Show selected book
     var target = document.getElementById('book-' + bookId);
     if (target) { target.style.display = 'block'; }
-    // Update book selector dropdown
+    // Update all book selector dropdowns
     var sel = document.getElementById('book-select');
     if (sel) { sel.value = bookId; }
+    var tbs = document.getElementById('toolbar-book-select');
+    if (tbs) { tbs.value = bookId; }
+    var tbss = document.getElementById('toolbar-book-select-study');
+    if (tbss) { tbss.value = bookId; }
     // Update nav panel — show only the nav for this book
     var navPanels = document.querySelectorAll('.book-nav');
     navPanels.forEach(function(n) { n.style.display = 'none'; });
