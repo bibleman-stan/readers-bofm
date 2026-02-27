@@ -14,9 +14,9 @@
   <!-- Tab row with utilities -->
   <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0;">
     <div style="display: flex; gap: 0;">
-      <button id="tab-intro" onclick="switchTab('intro')" style="background: #3a3a3a; border: 1px solid #555; border-bottom: none; color: #fff; border-radius: 4px 4px 0 0; padding: 5px 12px; cursor: pointer; font-size: 0.88em; font-weight: bold; white-space: nowrap;">Intro</button>
-      <button id="tab-read" onclick="switchTab('read')" style="background: none; border: 1px solid #444; border-bottom: 1px solid #555; color: #888; border-radius: 4px 4px 0 0; padding: 5px 12px; cursor: pointer; font-size: 0.88em; white-space: nowrap;">Read</button>
+      <button id="tab-read" onclick="switchTab('read')" style="background: #3a3a3a; border: 1px solid #555; border-bottom: none; color: #fff; border-radius: 4px 4px 0 0; padding: 5px 12px; cursor: pointer; font-size: 0.88em; font-weight: bold; white-space: nowrap;">Read</button>
       <button id="tab-study" onclick="switchTab('study')" style="background: none; border: 1px solid #444; border-bottom: 1px solid #555; color: #888; border-radius: 4px 4px 0 0; padding: 5px 12px; cursor: pointer; font-size: 0.88em; white-space: nowrap;">Study</button>
+      <button id="tab-intro" onclick="switchTab('intro')" style="background: none; border: 1px solid #444; border-bottom: 1px solid #555; color: #888; border-radius: 4px 4px 0 0; padding: 5px 12px; cursor: pointer; font-size: 0.88em; white-space: nowrap;">Background</button>
     </div>
     <div style="display: flex; align-items: center; gap: 6px; font-size: 0.88em;">
       <a href="#" onclick="adjustFontSize(-1); return false;" style="color: #999; text-decoration: none; font-size: 0.85em; padding: 2px 4px;" title="Decrease font size">A−</a>
@@ -28,9 +28,9 @@
     </div>
   </div>
   <!-- Intro panel -->
-  <div id="panel-intro" style="padding: 8px 0 4px 0; border-top: 1px solid #555;">
+  <div id="panel-intro" style="display: none; padding: 8px 0 4px 0; border-top: 1px solid #555;">
 
-<div id="intro-content" style="margin-top: 8px;">
+<div id="intro-content" style="margin-top: 8px; display: none;">
   <!-- Book grid -->
   <div style="margin: 4px 0 16px 0;">
     <div style="display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;">
@@ -247,7 +247,7 @@
 </div>
   </div>
   <!-- Read panel -->
-  <div id="panel-read" style="display: none; padding: 8px 0 4px 0; border-top: 1px solid #555;">
+  <div id="panel-read" style="padding: 8px 0 4px 0; border-top: 1px solid #555;">
     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.88em; color: #ccc;">
       <select id="toolbar-book-select" onchange="switchBook(this.value)" style="background: #1e1e1e; color: #ccc; border: 1px solid #555; border-radius: 4px; padding: 3px 6px; font-family: Georgia, serif; font-size: 0.9em; cursor: pointer; max-width: 140px;">
         <option value="1nephi">1 Nephi</option>
@@ -918,6 +918,10 @@
     if (scripture) {
       scripture.style.display = (tab === 'intro') ? 'none' : 'block';
     }
+    var introContent = document.getElementById('intro-content');
+    if (introContent) {
+      introContent.style.display = (tab === 'intro') ? 'block' : 'none';
+    }
   };
 
   window.switchBook = function(bookId) {
@@ -1117,7 +1121,7 @@
   };
 </script>
 
-<div id="scripture-content" style="display: none;">
+<div id="scripture-content">
 
 <!-- Book selector -->
 <div id="book-selector" style="display: none; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 0.9em;">
