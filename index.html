@@ -802,8 +802,10 @@
   }
 
   function addDeityHighlights() {
-    var secs = document.querySelectorAll('.toc-section');
-    secs.forEach(function(sec) {
+    var root = document.getElementById('scripture-content');
+    if (!root) return;
+    var chapters = root.querySelectorAll('.chapter-content');
+    chapters.forEach(function(sec) {
       walkText(sec, function(textNode) {
         var text = textNode.nodeValue;
         if (!deityRegex.test(text)) return;
