@@ -1,13 +1,14 @@
 @node
-@description=UD upos (Stanza)
+@description=UD upos (Stanza); alias of upos
 @name=bofm
 @purpose=Book of Mormon colometric Text-Fabric (queryable by ATU)
-@source=v0-bofm-original + cached Stanza UD parse + deployed v2 ATU segmentation
+@source=v0-bofm-original + cached UD parse + deployed v2 ATU segmentation
+@syntaxSource=stanza-en
 @valueType=str
 @version=0.1
 @writtenBy=readers-bofm/scripts/build_tf.py
 @writtenBy=Text-Fabric
-@dateWritten=2026-05-27T23:46:22+00:00Z
+@dateWritten=2026-06-01T13:45:47+00:00Z
 
 PRON
 PUNCT
@@ -820,7 +821,7 @@ PUNCT
 ADV
 PUNCT
 PRON
-AUX
+VERB
 SCONJ
 PRON
 AUX
@@ -28420,7 +28421,7 @@ PRON
 NOUN
 PUNCT
 PRON
-AUX
+VERB
 SCONJ
 PRON
 AUX
@@ -74952,7 +74953,7 @@ PRON
 NOUN
 PUNCT
 PRON
-AUX
+VERB
 SCONJ
 PRON
 AUX
@@ -83877,7 +83878,7 @@ NOUN
 PUNCT
 CCONJ
 PRON
-AUX
+VERB
 SCONJ
 PRON
 AUX
@@ -84570,7 +84571,7 @@ PROPN
 PUNCT
 CCONJ
 PRON
-AUX
+VERB
 SCONJ
 PRON
 AUX
@@ -116703,7 +116704,7 @@ PRON
 PUNCT
 ADV
 PRON
-AUX
+VERB
 SCONJ
 PRON
 AUX
@@ -120157,7 +120158,7 @@ PRON
 NOUN
 PUNCT
 PRON
-AUX
+VERB
 SCONJ
 PRON
 AUX
@@ -125367,7 +125368,7 @@ PROPN
 PUNCT
 ADV
 PRON
-AUX
+VERB
 SCONJ
 PRON
 AUX
@@ -130069,7 +130070,7 @@ PRON
 PUNCT
 ADV
 PRON
-AUX
+VERB
 SCONJ
 PRON
 AUX
@@ -164740,7 +164741,7 @@ PRON
 NOUN
 PUNCT
 PRON
-AUX
+VERB
 SCONJ
 PUNCT
 SCONJ
@@ -169629,7 +169630,7 @@ PRON
 NOUN
 PUNCT
 PRON
-AUX
+VERB
 SCONJ
 PRON
 AUX
@@ -170450,7 +170451,7 @@ VERB
 PUNCT
 CCONJ
 PRON
-VERB
+AUX
 SCONJ
 PRON
 AUX
@@ -203841,7 +203842,7 @@ INTJ
 PUNCT
 ADV
 PRON
-AUX
+VERB
 SCONJ
 PRON
 AUX
@@ -214222,7 +214223,7 @@ PRON
 NOUN
 PUNCT
 PRON
-AUX
+VERB
 SCONJ
 PRON
 AUX
@@ -219325,7 +219326,7 @@ ADV
 ADV
 PUNCT
 PRON
-AUX
+VERB
 SCONJ
 PRON
 AUX
@@ -220449,7 +220450,7 @@ PUNCT
 CCONJ
 ADV
 PRON
-AUX
+VERB
 SCONJ
 PRON
 AUX
@@ -230026,7 +230027,7 @@ NOUN
 PUNCT
 CCONJ
 PRON
-AUX
+VERB
 SCONJ
 PRON
 AUX
