@@ -1,0 +1,84 @@
+# Reported or quoted? — speech-verb complements with no deictic coordinate
+
+atu-method m37 (f), Stan-ratified: a complement after a speech verb that shows no shift of speaker either way (no own *I / we / thou / ye*, no vocative, no *that*, no colon frame) is **in doubt** — for editorial review, not a silent default. The engine currently keeps these joined (Stan's call on Alma 11:26, "Thou sayest there is a true and living God?"). Each is listed for a look; mark any that should be a quotation on its own line.
+
+78 cases. Produced by `5-machinery/scripts/quote_in_doubt.py`.
+
+- **1nephi 3:15** — *said* … «But behold I said unto them that»
+- **1nephi 10:9** — *said* … «And my father said he should baptize in Bethabara, beyond Jordan»
+- **1nephi 10:9** — *said* … «n Bethabara, beyond Jordan; and he also said he should baptize with water»
+- **1nephi 15:34** — *say* … «But behold, I say unto you, the kingdom of God is not filthy, and there cannot any unclean thing enter into the kingdom of God»
+- **1nephi 19:12** — *saith* … «And all these things must surely come, saith the prophet Zenos. And the rocks of the earth must rend; and because of the groanings of the earth, many of the kings of the isles of the sea shall be wrought upon by the Spirit of God, to exclaim: The God of nature suffers.»
+- **1nephi 19:13** — *saith* … «And as for those who are at Jerusalem, saith the prophet, they shall be scourged by all people, because they crucify the God of Israel, and turn their hearts aside, rejecting signs and wonders, and the power and glory of the God of Israel»
+- **1nephi 19:17** — *saith* … «th shall see the salvation of the Lord, saith the prophet; every nation, kindred, tongue and people shall be blessed.»
+- **1nephi 22:15** — *saith* … «For behold, saith the prophet, the time cometh speedily that Satan shall have no more power over the hearts of the children of men; for the day soon cometh that all the proud and they who do wickedly shall be as stubble; and the day cometh that they must be burned»
+- **2nephi 2:13** — *say* … «And if ye shall say there is no law, ye shall also say there is no sin. If ye shall say there is no sin, ye shall also say there is no righteousness. And if there be no righteousness there be no happiness. And if there be no righteousness nor happiness there be no punishment nor misery. And if these things are not there is no God. And if there is no God we are not, neither the earth; for there could have been no creation of things, neither to act nor to be acted upon; wherefore, all things must have vanished away.»
+- **2nephi 2:13** — *say* … «hall say there is no law, ye shall also say there is no sin»
+- **2nephi 2:13** — *say* … «l also say there is no sin. If ye shall say there is no sin»
+- **2nephi 2:13** — *say* … «hall say there is no sin, ye shall also say there is no righteousness»
+- **2nephi 15:9** — *said* … «In mine ears, said the Lord of Hosts, of a truth many houses shall be desolate, and great and fair cities without inhabitant»
+- **2nephi 26:32** — *commanded* … «And again, the Lord God hath commanded that men should not murder»
+- **2nephi 27:15** — *say* … «ll come to pass that the Lord God shall say unto him to whom he shall deliver the book»
+- **2nephi 28:3** — *say* … «am the Lord's; and thus shall every one say that hath built up churches, and not unto the Lord-»
+- **2nephi 28:6** — *say* … «arken ye unto my precept; if they shall say there is a miracle wrought by the hand of the Lord»
+- **2nephi 28:15** — *saith* … «y of the Lord, wo, wo, wo be unto them»
+- **2nephi 28:22** — *telleth* … «behold, others he flattereth away, and telleth them there is no hell»
+- **2nephi 28:32** — *saith* … «Wo be unto the Gentiles,»
+- **enos 1:23** — *say* … «to keep them in the fear of the Lord. I say there was nothing short of these things»
+- **mosiah 2:39** — *say* … «And now I say unto you, that mercy hath no claim on that man»
+- **mosiah 3:16** — *say* … «ould sin they could not be saved; but I say unto you they are blessed»
+- **mosiah 4:18** — *say* … «But I say unto you, O man, whosoever doeth this the same hath great cause to repent; and except he repenteth of that which he hath done he perisheth forever, and hath no interest in the kingdom of God»
+- **mosiah 4:21** — *ask* … «are, doth grant unto you whatsoever ye ask that is right, in faith»
+- **mosiah 4:23** — *say* … «I say unto you, wo be unto that man»
+- **mosiah 12:2** — *saith* … «rth thy hand and prophesy, saying: Thus saith the Lord, it shall come to pass that this generation, because of their iniquities, shall be brought into bondage, and shall be smitten on the cheek; yea, and shall be driven by men, and shall be slain»
+- **mosiah 13:32** — *say* … «And now, did they understand the law? I say unto you, Nay, they did not all understand the law; and this because of the hardness of their hearts; for they understood not that there could not any man be saved except it were through the redemption of God»
+- **mosiah 15:10** — *say* … «And now I say unto you, who shall declare his generation»
+- **mosiah 15:19** — *say* … «red from the foundation of the world, I say unto you, were it not for this»
+- **mosiah 26:31** — *say* … «e another your trespasses; for verily I say unto you, he that forgiveth not his neighbor's trespasses when he says that he repents, the same hath brought himself under condemnation»
+- **mosiah 29:31** — *say* … «For behold I say unto you, the sins of many people have been caused by the iniquities of their kings; therefore their iniquities are answered upon the heads of their kings»
+- **alma 5:9** — *ask* … «And again I ask, were the bands of death broken»
+- **alma 5:9** — *say* … «circled them about, were they loosed? I say unto you, Yea, they were loosed, and their souls did expand, and they did sing redeeming love»
+- **alma 5:39** — *say* … «; and now, who can deny this? Behold, I say unto you, whosoever denieth this is a liar and a child of the devil»
+- **alma 5:58** — *say* … «en, what have ye to say against this? I say unto you, if ye speak against it, it matters not, for the word of God must be fulfilled»
+- **alma 7:7** — *say* … «For behold, I say unto you there be many things to come»
+- **alma 7:21** — *say* … «ed into the kingdom of God; therefore I say unto you the time shall come, yea, and it shall be at the last day, that he who is filthy shall remain in his filthiness»
+- **alma 8:16** — *say* … «f the city; yea, preach unto them. Yea, say unto them, except they repent the Lord God will destroy them»
+- **alma 10:9** — *said* … «And the angel said unto me he is a holy man»
+- **alma 11:26** — *sayest* … «And Zeezrom said unto him: Thou sayest there is a true and living God»
+- **alma 11:34** — *say* … «nd Amulek answered and said unto him: I say unto you he shall not»
+- **alma 11:35** — *said* … «e that ye remember these things; for he said there is but one God»
+- **alma 11:36** — *said* … «had authority to command God because I said he shall not save his people in their sins»
+- **alma 19:10** — *say* … «thou because of thy exceeding faith; I say unto thee, woman, there has not been such great faith among all the people of the Nephites»
+- **alma 19:25** — *said* … «Ammon was the Great Spirit, and others said he was sent by the Great Spirit»
+- **alma 20:5** — *told* … «And Ammon said unto him: No one hath told me, save»
+- **alma 20:5** — *told* … «And Ammon said unto him: No one hath told me, save it be God»
+- **alma 22:7** — *sayest* … «ogether to worship him. And if now thou sayest there is a God»
+- **alma 26:31** — *say* … «uits of our labors; and are they few? I say unto you, Nay, they are many»
+- **alma 26:36** — *say* … «from its body in a strange land; yea, I say, blessed»
+- **alma 30:24** — *say* … «this people is a free people. Behold, I say they are in bondage»
+- **alma 32:18** — *ask* … «Now I ask, is this faith»
+- **alma 33:13** — *said* … «believe what Zenos said; for,»
+- **alma 34:36** — *said* … «And this I know, because the Lord hath said he dwelleth not in unholy temples, but in the hearts of the righteous doth he dwell»
+- **alma 37:9** — *say* … «Yea, I say unto you, were it not for these things that these records do contain, which are on these plates, Ammon and his brethren could not have convinced so many thousands of the Lamanites of the incorrect tradition of their fathers; yea, these records and their words brought them unto repentance; that is, they brought them to the knowledge of the Lord their God, and to rejoice in Jesus Christ their Redeemer»
+- **alma 37:12** — *say* … «And it may suffice if I only say they are preserved for a wise purpose, which purpose is known unto God; for he doth counsel in wisdom over all his works, and his paths are straight, and his course is one eternal round»
+- **alma 37:22** — *said* … «rs and abominations; therefore the Lord said, if they did not repent they should be destroyed from off the face of the earth»
+- **alma 37:45** — *say* … «And now I say, is there not a type in this thing»
+- **alma 39:17** — *say* … «be known so long beforehand. Behold, I say unto you, is not a soul at this time as precious unto God as a soul will be at the time of his coming»
+- **alma 45:19** — *saith* … «en as Moses. But behold, the scriptures saith the Lord took Moses unto himself»
+- **alma 48:17** — *say* … «Yea, verily, verily I say unto you, if all men had been, and were, and ever would be, like unto Moroni, behold, the very powers of hell would have been shaken forever; yea, the devil would never have power over the hearts of the children of men»
+- **helaman 8:3** — *speak* … «h cannot be written; and nothing did he speak which was contrary to the commandments of God»
+- **helaman 10:11** — *saith* … «and declare unto this people, that thus saith the Lord God, who is the Almighty»
+- **helaman 11:14** — *said* … «thou didst hearken unto my words when I said, Let there be a famine, that the pestilence of the sword might cease»
+- **helaman 15:17** — *saith* … «And now behold,»
+- **3nephi 10:15** — *say* … «Behold, I say unto you, Yea, many have testified of these things at the coming of Christ, and were slain because they testified of these things»
+- **3nephi 24:1** — *saith* … «m ye delight in; behold, he shall come»
+- **3nephi 27:11** — *say* … «r upon the works of the devil, verily I say unto you they have joy in their works for a season, and by and by the end cometh, and they are hewn down and cast into the fire, from whence there is no return»
+- **3nephi 29:6** — *say* … «revelations of the Lord, and that shall say the Lord no longer worketh by revelation, or by prophecy, or by gifts, or by tongues, or by healings, or by the power of the Holy Ghost»
+- **mormon 8:26** — *say* … «And no one need say they shall not come»
+- **mormon 9:8** — *say* … «Behold I say unto you, he that denieth these things knoweth not the gospel of Christ; yea, he has not read the scriptures; if so, he does not understand them»
+- **mormon 9:19** — *say* … «be an unchangeable Being? And behold, I say unto you he changeth not»
+- **mormon 9:21** — *ask* … «, doubting nothing, whatsoever he shall ask the Father in the name of Christ it shall be granted him; and this promise is unto all, even unto the ends of the earth»
+- **moroni 7:6** — *said* … «For behold, God hath said a man being evil cannot do that which is good; for if he offereth a gift, or prayeth unto God, except he shall do it with real intent it profiteth him nothing»
+- **moroni 8:14** — *say* … «Behold I say unto you, that he that supposeth that little children need baptism»
+- **moroni 8:20** — *saith* … «And he that saith that little children need baptism denieth the mercies of Christ»
+- **moroni 9:19** — *tell* … «h exceed everything; yea, tongue cannot tell, neither can it be written»
