@@ -846,7 +846,26 @@ def _detect_stack_leaders(sentences):
                 if not nested:
                     qualifying.append(t_i)
             if len(qualifying) >= 2:
+                qualifying = sorted(qualifying, key=lambda x: int(x.id))
+                first = qualifying[0]
+                fh = by_id.get(int(first.head)) if first.head else None
+                # …unless an earlier that-clause already completes the same word (the
+                # older filter keeps "declare unto them that …" joined and drops it from
+                # the candidates - then `first` is really the SECOND member; Alma 21:21)
+                if fh is not None and any(
+                        (x.form or "").lower() == "that" and (x.deprel or "") == "mark"
+                        and int(x.id) < int(first.id) and by_id.get(int(x.head)) is not None
+                        and by_id[int(x.head)].head == fh.head
+                        for x in by_pos):
+                    fh = None
                 for t in qualifying:
+                    # a32 (decisions on): the FIRST member of a that-series that completes
+                    # a word ("a witness before him that ye have entered …", "acknowledge …
+                    # that all his judgments are just") stays with that word; later
+                    # members take their own lines. Purpose stacks (advcl) are a21's.
+                    if _decisions.ACTIVE["on"] and t is first and fh is not None and \
+                       (fh.deprel or "").split(":")[0] in ("ccomp", "csubj", "acl"):
+                        continue
                     leaders.add((si, t.id))
     return leaders
 
