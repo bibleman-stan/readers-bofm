@@ -123,7 +123,15 @@ def clause_head(tok, by_id, mech):
         return res                    # the inner-clause guard: fronted if-clauses only
     modal = any((c.deprel or "").startswith("aux") and (c.lemma or c.form or "").lower() in MODALS
                 for c in ks)
-    if trailing and (head.lemma or "").lower() not in R26_HEADS:
+    # R26 complements stay: check the word as written too - the parser lemmatises
+    # "better" to "good", so a lemma-only test misses "better that … than that" (20:22)
+    r26 = (head.lemma or "").lower() in R26_HEADS or (head.form or "").lower() in R26_HEADS
+    # a comparison ("than that we should lose our lives") is not a purpose clause
+    than = "than" in marks or (by_id.get(min(_i(t.id) for t in sub) - 1) is not None and
+                               (by_id.get(min(_i(t.id) for t in sub) - 1).form or "").lower() == "than")
+    if "because" in marks and "that" in marks:
+        marks = [m for m in marks if m != "that"]      # "because that" is one marker (10:13)
+    if trailing and not r26 and not than:
         if "because" in marks or "insomuch" in marks or ("that" in marks and modal):
             reason = a21_reason(tok, head, sub, marks, by_id)          # a21 / a23
             if reason:
@@ -155,8 +163,14 @@ def a21_reason(tok, head, sub, marks, by_id):
             p, seen = before[-1], set()
             while p is not None and _i(p.id) not in seen:
                 seen.add(_i(p.id))
-                if any((c.deprel or "") == "mark" and (c.form or "").lower() == "that" for c in kids(p, by_id)):
-                    return "stack of that-clauses"
+                for c in kids(p, by_id):
+                    if (c.deprel or "") == "mark" and (c.form or "").lower() == "that":
+                        before_mark = by_id.get(_i(c.id) - 1)
+                        # the "that" of "it came to pass that…" is not a preceding
+                        # that-clause (19:25 "…made an oath unto them, that his people…")
+                        if before_mark is not None and (before_mark.form or "").lower() == "pass":
+                            continue
+                        return "stack of that-clauses"
                 if p is head:
                     break
                 p = by_id.get(_i(p.head))
@@ -307,7 +321,7 @@ def marker_split(segs, mech):
 
 # ============================================================== post-passes (rendered lines)
 LEADERS = {"yea", "even", "and", "or", "but", "nor", "behold", "lo", "now", "for",
-           "wherefore", "therefore", "that"}
+           "wherefore", "therefore", "that", "because"}   # "because": 10:13 "…all this because /"
 TRAIL_RE = re.compile(r"((?:\b(?:" + "|".join(sorted(LEADERS)) + r")\b[\s,;:—-]*)+)$", re.I)
 OWN_FRAME = re.compile(r"(?i)\b(?:I|we)\s+(?:do\s+|would\s+|will\s+)?(?:say|declare|testify|speak|tell)\b(.*)$")
 QUOTE_FRAME = re.compile(r"\b(?:said|saith|spake|cried|answered|saying|says)\b"
