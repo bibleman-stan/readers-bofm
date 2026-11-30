@@ -2841,3 +2841,54 @@ For per-change audit trail, see `git log -- 1-method/colometry-canon.md` (commit
 ---
 
 *End of canon.*
+
+---
+
+## §F Framework §2.1 allowances worked on BoFM English
+
+*Moved here verbatim from `atu-method/1-method/framework.md` §2.1 on 2026-11-30 (atu-method decision m31 — relocation only). They remain **framework allowances that hold in every corpus**; this file holds them because every worked example is Book of Mormon English. Changes to them go through framework §7.3. The only edit: in-page links now carry the framework's path so they still resolve.*
+
+**Serial circumstantial participial chains (EME English narrative; cross-corpus parallel to Hebrew waw-prefixed chains).** When a finite main clause is followed by **two or more coordinated `-ing` (or `-ed`) participial phrases, each carrying its own complement, each describing a distinct concurrent activity** rather than serving as a manner-modifier of the main verb, each participial constitutes its own ATU. Forward closure is satisfied under the participial-predication allowance (same as `Alma having seen these things,` absolute construction); backward containment is satisfied through chain-continuity carry of the main clause's subject + finite tense. **The discriminator is "distinct activity vs manner-modifier":**
+
+- **SPLIT** when each participial is a distinct concurrent activity (Mosiah 27:35: "they traveled... / zealously striving to repair injuries, / confessing sins, / publishing things seen, / explaining the prophecies" — four distinct missionary activities under the framing journey).
+- **KEEP-AS-IS** when the participial is a tightly-bound manner modifier of the main verb ("He walked into the room **laughing**" — manner of walking, not a distinct activity).
+
+The minimum criterion is **≥2 coordinated participials each carrying its own object/complement** (bare manner adverbs like "laughing" fail the complement filter and stay merged). The cognitive case (an English reader processes each as a separate co-ordinated event under elided subject+finite-verb carry-over) maps cleanly to chain-continuity backward-containment. Implementation lever-3 (override layer with adversarial atomicity + over-fragmentation audit) where mechanical UD discrimination cannot reliably distinguish manner from concurrent-activity.
+
+**Discrete cognitive-state circumstance chain (EME English narrative).** When a finite main event clause is preceded by **two or more coordinated or stacked circumstance clauses** (temporal subordinator clauses, participial-predication clauses, prepositional-cognitive clauses), **each describing a distinct prior cognitive state or activity of the same subject**, each circumstance clause constitutes its own ATU. Forward closure for the circumstance clauses is satisfied under a combination of (a) participial-predication allowance for `-ing`/`-ed` circumstances and (b) temporal-conditional-protasis allowance extending the existing legal-casuistic protasis carve-out to EME narrative `after`/`when`/`while` setup clauses. Backward containment is satisfied through chain-continuity carry of the subject from prior discourse. **The discriminator is "distinct cognitive state vs nested elaboration":**
+
+- **SPLIT** when each circumstance describes a distinct cognitive state (1 Ne 11:1: "after I had desired to know..." / "and believing that the Lord was able to make them known unto me," / "as I sat pondering... I was caught away" — three distinct prior states-of-Nephi leading to the event).
+- **KEEP-AS-IS** when the circumstance is a nested elaboration of a prior circumstance (no distinct cognitive state).
+
+Minimum criterion: ≥2 coordinated/stacked circumstance clauses each carrying its own complement, each conceptualizing a distinct state-of-subject (per Langacker §methodology-position cognitive grounding). The cognitive case (an EME reader processes each prior state as its own conceptual unit before the main event lands) maps cleanly to the framework's Langacker-grounded "conventional packagings of meaning." Implementation lever-3 with adversarial atomicity + over-fragmentation audit.
+
+**Relative-clause-embedded speech-frame (refinement of frame|quote BREAK).** The existing frame|quote BREAK rule fires when a root-level or near-root speech verb (`say/saith/spake/declare/cry/etc.`) governs reported-speech content. **The rule also fires when the speech verb is embedded in a relative clause modifying the matrix subject** — e.g. "Yea, there are many who do say: If thou wilt show unto us a sign from heaven..." (Alma 32:17). Here "say" is `acl:relcl` of "many" (the matrix `nsubj`), not root-level. The reported speech still gets its own ATU; the break falls AFTER the colon, BEFORE the quote content. Same deixis test applies: the embedded speech verb has the relative-clause-subject's deictic center; the quote has the speaker's. Implementation: extend `_is_multiclause_quote` (or equivalent) to also recurse through `acl:relcl`-embedded speech-act verbs on the matrix subject.
+
+**Discourse-particle attribution within reported speech (refinement of frame|quote BREAK).** When a speech-frame introduces reported speech and the speech content opens with a discourse particle (yea / behold / verily / lo / amen / yes), the discourse particle **belongs with the content, not with the frame**. The break falls AFTER the speech-frame's terminal punctuation (colon, or final addressee), BEFORE the discourse particle. The content ATU begins with the discourse particle.
+
+**Rationale.** The discourse particle is the speaker's word, not the narrator's framing — the same deixis test the framework already uses for frame|quote vs cognition/speech bind. Reported "Yea" inside someone's speech has the speaker's deictic center; the framing verb has the narrator's. The particle's attribution follows deixis.
+
+**Discriminator (prevents over-fragmentation):**
+- Apply ONLY when a speech-frame terminator (colon, or final addressee + comma) is followed by a discourse particle + content
+- Particle must be from the closed list: yea, behold, verily, lo, amen, yes
+- The content following the particle must be a finite clause
+
+**Discourse-particle amplification (yea / verily / lo + non-finite content).** The existing [§2.1](<../../atu-method/1-method/framework.md#§2.1 The bidirectional test (primary criterion)>) discourse-particle-headed-unit allowance applies primarily to discourse-marker + finite VP (R1 class: "nevertheless he did..."). The **amplification variant** extends to **discourse-particle + non-finite content (PP, NP, relative clause) that amplifies the immediately prior line under chain-continuity**. The amplification ATU borrows the prior line's subject + finite verb through chain-continuity carry-over (the same mechanism the framework uses for ellipsis-restoration). **The discriminator is "amplification vs new content":**
+
+- **SPLIT** when "yea, X" amplifies/resumes prior-line content with no new subject or finite predicate of its own (1 Ne 11:1: "yea, into an exceedingly high mountain..." amplifies the locative of L3's "I was caught away in the Spirit of the Lord").
+- **KEEP-AS-IS** when "yea, X" introduces new finite predication (in which case the standard discourse-particle-headed allowance applies, not this variant).
+
+Minimum criterion: prior line has a finite VP, the "yea, X" content carries the same subject reference via chain-continuity, and the amplification adds an elaborative dimension (locative, manner, descriptive) rather than a new event. Implementation lever-3 with adversarial over-fragmentation audit (this allowance has the highest false-positive risk; the "merely punctuated yea" case fails it).
+
+**Cognition-frame participial allowance (Alma 33:1 class, non-finite cousin of frame|quote BREAK).** An unmarked participial advcl with a cognition/volitional/inquiry lemma (`desiring`/`seeking`/`wishing`/`hoping`/`wanting`/`intending`/`wondering`/`marveling`/`praying`/`asking`/`inquiring`) governing an `xcomp` cognition-perception verb (`know`/`learn`/`find`/`hear`/`see`/`understand`/`perceive`/`discover`) which in turn governs ≥1 propositional `ccomp` (typically a `whether`/`how`/`what-manner` indirect question, a `that`-complement, or a coordinated list of such alternatives) **heads its own ATU**. The participial cognition-frame performs identical discourse work to a finite speech-frame (`saying:` + quote) — introducing propositional content the subject is processing/inquiring about — and the same parallel-cola uniformity principle applies when the content is a multi-alternative list: items 2..N each get their own ATU under the existing fabric, so item 1 must too, which requires the frame to separate.
+
+**Rationale.** Three converging anchors: (1) the existing frame|quote BREAK rule licenses splitting a finite speech-frame from its content; the non-finite participial cognition-frame is structurally parallel. (2) The 1 Ne 11:1 *discrete cognitive-state circumstance* allowance already establishes that a participial cognitive state can head its own ATU when chained from the prior-subject's main action; this extends the principle to cognitive states that *open a propositional frame*. (3) Parallel-cola uniformity: when the xcomp's ccomp/conj-chain is a multi-alternative list, fusing the first alternative with the frame breaks uniform treatment of the parallel cola.
+
+**Discriminator (prevents over-fragmentation):**
+- Apply ONLY when the participle has an xcomp cognition-verb child WITH ≥1 ccomp (or a wh-mark like `whether`/`how`/`what`) — i.e., a propositional content slot, not a direct-object slot. *"desiring eternal life"* is not a content-frame; *"desiring to know whether..."* is.
+- DON'T fire on participle + direct-object infinitive (`desiring to obtain X` where X is a noun phrase, not a propositional clause).
+- The main-action line must achieve forward closure with EME elided-object idiom permissible (`they sent forth unto him` reads as `they sent [a deputation/messengers] forth unto him` and passes).
+
+**Exemplar.** Alma 33:1 — `they sent forth unto him, / desiring to know whether they should believe in one God, that they might obtain this fruit of which he had spoken, / or how they should plant the seed, / or the word of which he had spoken, which he said must be planted in their hearts; / or in what manner they should begin to exercise their faith.` The four `or`-headed alternatives are parallel cola of the inquiry; splitting the frame surfaces the first alternative on parity with its three siblings.
+
+**Cross-corpus expectation.** Rare in BoFM (1 documented instance — Alma 33:1). Likely more frequent in Greek (genitive absolute + γνῶναι + ὅτι/τίς/πῶς), Hebrew (cognition participle + indirect question), and Latin (ablative absolute with cognition participle + `utrum`/`num`/`quomodo`). Implementation lever-1 fabric rule.
