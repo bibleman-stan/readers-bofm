@@ -1050,7 +1050,10 @@ def verse_atu_lines(verse_text, sentences, stage="v2"):
     with _decisions.off():
         base = _verse_atu_lines_mech(verse_text, sentences, stage)
     lines = _verse_atu_lines_mech(verse_text, sentences, stage)
-    return _decisions.post(base, lines)
+    out = _decisions.post(base, lines)
+    # a36 (a): a sentence-initial "For" is judged by its job, not by the full stop
+    return _decisions.for_job_join(out, verse_text, sentences,
+                                   lambda toks: len(clause_atoms(Sent(toks))))
 
 
 def _verse_atu_lines_mech(verse_text, sentences, stage="v2"):
