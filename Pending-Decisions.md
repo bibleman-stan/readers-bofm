@@ -9,7 +9,7 @@ several decisions carries one ID per decision, so each can be closed on its own.
 - **To close one, say so by ID:** *"close a7: waive"*.
 - **When closed, it leaves this file** and is entered in the log under the same ID.
 - **IDs are never renumbered or reused.** A new decision takes the next unused number
-  (next: **a35**).
+  (next: **a36**).
 
 Same name and format as `atu-nlp-wiki/Pending-Decisions.md`, deliberately — one
 place to look, in every repo.
@@ -77,6 +77,22 @@ text needs; (c) (a) for short tags ("saith the Lord"), (b) when the tag is long 
 more ("saith the Lord of Hosts, the God of the whole earth").
 **Recommend (a)** — the bidirectional test: "saith thy God" cannot stand as a thought on its
 own and needs the line before it. Your call either way; the validator follows the ruling.
+
+---
+
+### a35 — [2026-11-30] Does "O Lord" / "my brethren" still force its own line?
+
+**Context.** The canon's Rule 15 (tightened 2026-04-26) gives a vocative its own line. Your
+2026-11-30 rulings now keep some lines whole that contain one: "And I know, O Lord, that
+thou hast all power …" (Ether 3:4 — the complement stays with "know", R17); "Thou art
+merciful, O God, for thou hast heard my prayer" (Alma 33:4 — an in-sentence *for* joins,
+a22). The vocative validator flags these.
+
+**Options.** (a) the November rulings win: a vocative sits where the grammar puts it and
+never by itself breaks a complement or a joining reason; it takes its own line only at
+the head of an address ("O my son, …"); (b) Rule 15 wins: the vocative always takes its
+own line, even if that cuts "know / that" or "merciful / for".
+**Recommend (a)** — (b) would re-cut the complements you ruled must stay joined.
 
 ---
 
