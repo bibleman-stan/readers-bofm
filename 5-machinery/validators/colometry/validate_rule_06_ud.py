@@ -40,6 +40,14 @@ from validators.parsing.line_mapping import build_line_map_full, book_paths
 from validators.colometry.validate_rule_17_ud import GOVERNING_LEMMAS as _R17_GOVERNING_LEMMAS
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def _inside_r17_ccomp(sent: Sentence, advcl_tok: Token) -> bool:
     """Return True if the advcl_tok's because-clause is structurally subordinate
     to a Rule-17 complement-integrity relationship, meaning Rule 17 takes
@@ -282,7 +290,7 @@ def main():
 
     if all_findings:
         print("--- STRONG-SPLIT-CANDIDATE (first 8) ---")
-        for f in strong[:8]:
+        for f in strong[:_show(8)]:
             print(f"  [{f['book']}] sent={f['sent_id']} "
                   f"matrix='{f['matrix_form']}' (lemma={f['matrix_lemma']}) "
                   f"line {f['matrix_line']} — 'because' on same line "
@@ -294,7 +302,7 @@ def main():
         print()
 
         print("--- REVIEW-REQUIRED (first 8) ---")
-        for f in review[:8]:
+        for f in review[:_show(8)]:
             print(f"  [{f['book']}] sent={f['sent_id']} "
                   f"matrix='{f['matrix_form']}' (lemma={f['matrix_lemma']}) "
                   f"line {f['matrix_line']} — combined~{f['combined_size']} words "

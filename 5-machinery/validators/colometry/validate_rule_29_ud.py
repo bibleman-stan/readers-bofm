@@ -82,6 +82,14 @@ BOOKS = [
 ]
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def _collect_conj(sent, tid: int, acc: set) -> None:
     for t in sent.tokens:
         if t.deprel == "conj" and t.head == tid and t.upos == "VERB":
@@ -253,7 +261,7 @@ def main():
         by_pos = Counter(v["gov_pos"] for v in strong)
         print(f"STRONG by governor POS: {dict(by_pos)}")
         print()
-        for v in strong[:20]:
+        for v in strong[:_show(20)]:
             print(f"  [{v['book']}] sent={v['sent_id']} "
                   f"gov={v['gov_form']!r} (lemma={v['gov_lemma']}, {v['gov_pos']}) L{v['gov_line']}"
                   f" / to-{v['inf_form']} L{v['mark_line']}")

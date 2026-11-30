@@ -74,6 +74,14 @@ _NP_OBJECT_VERBS_RE = re.compile(
 )
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def is_vocative_on_matrix_line(v2_path: Path, head_line: int) -> bool:
     """Return True if the matrix line (head_line) contains a true vocative.
 
@@ -373,7 +381,7 @@ def main():
             n_strong = sum(1 for v in items if v["bucket"] == "STRONG-MERGE-CANDIDATE")
             n_review = len(items) - n_strong
             print(f"--- {cls.upper()} ({len(items)}: {n_strong} strong, {n_review} review) ---")
-            for v in items[:8]:
+            for v in items[:_show(8)]:
                 tag = "[R]" if v["bucket"] == "REVIEW-REQUIRED" else "   "
                 print(f"  {tag} [{v['book']}] sent={v['sent_id']} "
                       f"{v['head_form']!r} (lemma={v['head_lemma']}) "

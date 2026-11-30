@@ -37,6 +37,14 @@ V2_DIR = Path("data/text-files/v2")
 _PUNCT_RE = re.compile(r"[^\w']+")
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def word_count(text: str) -> int:
     """Count words in text, stripping leading/trailing punctuation per token."""
     tokens = text.split()
@@ -257,7 +265,7 @@ def print_category_block(label: str, records: list[dict], max_show: int = 20):
         return
     print(f"\n{label} (first {min(max_show, len(records))} of {len(records)}):")
     print("-" * 72)
-    for r in records[:max_show]:
+    for r in records[:_show(max_show)]:
         tag = "[DEVIATION]" if "CANDIDATE" in r["category"] else "[INFO]"
         print(f"  {tag}  {r['file']}:{r['line_num']}")
         if r["state"] == "SPLIT" and r["matrix_line"]:

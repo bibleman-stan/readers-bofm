@@ -74,6 +74,14 @@ MERGED_VIOLATION_RE = re.compile(
 )
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def is_verse_number(line: str) -> bool:
     """Return True if line is just a verse reference like '22:15'."""
     return bool(re.match(r"^\s*\d+:\d+\s*$", line))
@@ -240,7 +248,7 @@ def main():
 
     print("PASS instances (sample, first 10):")
     print("-" * 72)
-    for p in all_pass[:10]:
+    for p in all_pass[:_show(10)]:
         print(f"  [{p['file']}:{p['frame_line_num']}/{p['line_num']}]")
         print(f"    frame:  {p['frame_line']}")
         print(f"    tag:    {p['speech_tag']}")

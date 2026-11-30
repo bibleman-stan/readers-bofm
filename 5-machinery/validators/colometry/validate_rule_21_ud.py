@@ -83,6 +83,14 @@ RELATIVE_PRON_LEMMAS = {"who", "whom", "whose", "which", "what", "whosoever",
                          "whoso", "whatsoever", "that"}
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def _has_finite_marker(sent: Sentence, head_tok: Token) -> bool:
     """Return True if the clause headed by head_tok is finite (NOT a participial absolute).
 
@@ -320,7 +328,7 @@ def main():
     print(f"STRONG-SPLIT-CANDIDATE: {len(all_candidates)}")
     print()
 
-    for v in all_candidates[:30]:
+    for v in all_candidates[:_show(30)]:
         print(f"  [{v['book']}] sent={v['sent_id']} line {v['part_line']:5d}  "
               f"nsubj={v['nsubj_form']!r} + part={v['part_form']!r} "
               f"(deprel={v['part_deprel']})")

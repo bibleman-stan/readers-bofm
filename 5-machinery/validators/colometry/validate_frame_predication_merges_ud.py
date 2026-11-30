@@ -91,6 +91,14 @@ DEITY_SACRED_NAMES = {
 COPULA_LEMMAS = {"be", "is", "was", "were", "am", "are"}
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def _subtree_lines(sent: Sentence, root: Token, line_map: dict) -> set[int]:
     """Return the set of v2-mine lines occupied by the subtree of `root`.
 
@@ -423,7 +431,7 @@ def main():
 
     if all_violations:
         print("Sample (first 10):")
-        for v in all_violations[:10]:
+        for v in all_violations[:_show(10)]:
             tag = "[R]" if v["bucket"] == "REVIEW-REQUIRED" else "   "
             print(f"  {tag} [{v['book']}] sent={v['sent_id']}  "
                   f"pat={v['pattern']}  mark={v['mark_lemma']!r}  "

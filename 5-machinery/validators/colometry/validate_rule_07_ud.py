@@ -60,6 +60,14 @@ BOOKS = [
 ]
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def _preceding_tokens(sent, target_id: int, n: int) -> list:
     """Return the n tokens immediately preceding target_id in id order."""
     return [t for t in sent.tokens if target_id - n <= t.id < target_id]
@@ -234,7 +242,7 @@ def main():
     print(f"REVIEW (filtered):      {len(all_review)}")
     print()
 
-    for v in all_violations[:20]:
+    for v in all_violations[:_show(20)]:
         print(f"  [{v['book']}] sent={v['sent_id']} "
               f"matrix={v['head_form']!r} (lemma={v['head_lemma']}) "
               f"+ that {v['modal']} {v['advcl_form']}  on line {v['line']}")
