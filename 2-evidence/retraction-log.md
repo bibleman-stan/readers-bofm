@@ -17,7 +17,7 @@ Per the cross-corpus protocol at [`atu-method/4-process/retraction-log-protocol.
 
 **Read as one mistake made three times** — a rhetorical pattern used as the *licensor* — not three rejections of rhetoric or breath. Stan: *"we could be creating false dichotomies at the very least."*
 
-**Where the discipline lives (siblings inherit it there, not here):** atu-method `memories/feedback_three_anti_default_factors.md` (Factor A), `memories/feedback_rule_proposal_gates.md` (Gate A: "License or activate?"), `memories/feedback_rhetoric_figures_constrain_atu.md`. This is the first promotion this log has produced.
+**Where the discipline lives (siblings inherit it there, not here):** `../atu-method/memories/feedback_three_anti_default_factors.md` (Factor A), `../atu-method/memories/feedback_rule_proposal_gates.md` (Gate A: "License or activate?"), `../atu-method/memories/feedback_rhetoric_figures_constrain_atu.md`. This is the first promotion this log has produced.
 
 ---
 
