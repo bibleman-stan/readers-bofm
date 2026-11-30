@@ -32,7 +32,7 @@ SUBORD = {"as", "that", "if", "so", "though", "when", "while", "until", "because
 LEAD_SKIP = {"yea", "even", "and", "or", "rather", "lo"}
 AMP = {"yea", "even", "lo", "wo"}
 NEW_MARKERS = {"even", "wo", "lo"}                 # a2, a4, a1 (added to the §2.2 registry)
-IF_SHORT = 16                                      # a12 interim test (a16 / a19 / a21)
+# (a27, 2026-11-30: no length number anywhere - the a12 interim 16-word test is retired)
 
 
 class off:
@@ -138,14 +138,52 @@ def clause_head(tok, by_id, mech):
                 _mark(tok, "a21:" + reason)
                 return True
             return res
-    if not trailing and "if" in marks:                                    # a12(b)
+    if not trailing and "if" in marks:                                    # a12(b) + a27(c)
         head_subj = any((c.deprel or "").split(":")[0] in ("nsubj", "csubj", "expl")
                         for c in kids(head, by_id))
         in_complement = (head.deprel or "").split(":")[0] in ("ccomp", "csubj", "xcomp")
-        if head_subj and not in_complement:    # "I know / if …" stays: the if starts what is known
+        # a27(c): no length number - the if-clause JOINS its main clause by default and
+        # splits only when the main clause carries clauses of its own (Stan's calls:
+        # 2:21 "…yet ye would be unprofitable servants" joins; 18:10, 2:38 split)
+        # split when EITHER half carries clauses of its own (2:38 "if that man repenteth not,
+        # and remaineth and dieth…"); join when both are plain (2:21, 4:24 "but if I had I
+        # would give")
+        if head_subj and not in_complement and (_main_has_clause(head, sub, by_id)
+                                                or _if_has_clause(tok, sub, by_id)):
             _mark(tok, "a12")
             return True
     return res
+
+
+def _if_has_clause(tok, if_sub, by_id):
+    """Does the if-clause itself carry a clause of its own (a second verb, an adverbial
+    or relative clause)? An infinitive tied to its verb ("listeth to obey him", xcomp) is
+    part of that verb's phrase, not a clause of its own."""
+    for x in if_sub:
+        if x is tok:
+            continue
+        rel = (x.deprel or "").split(":")[0]
+        clausal = x.upos in ("VERB", "AUX") or any(
+            (c.deprel or "").split(":")[0] in ("nsubj", "cop") for c in kids(x, by_id))
+        if clausal and rel in ("ccomp", "advcl", "acl", "csubj", "parataxis", "conj"):
+            return True
+    return False
+
+
+def _main_has_clause(head, if_sub, by_id):
+    """Does the main clause (the head's material AFTER the if-clause) carry a clause of
+    its own - a that-/relative/adverbial clause, or a second verb?"""
+    skip = {id(x) for x in if_sub}
+    last_if = max(_i(t.id) for t in if_sub)
+    for x in _subtree(head, by_id):
+        if x is head or id(x) in skip or _i(x.id) is None or _i(x.id) <= last_if:
+            continue
+        rel = (x.deprel or "").split(":")[0]
+        clausal = x.upos in ("VERB", "AUX") or any(
+            (c.deprel or "").split(":")[0] in ("nsubj", "cop") for c in kids(x, by_id))
+        if clausal and rel in ("ccomp", "advcl", "acl", "csubj", "xcomp", "parataxis", "conj"):
+            return True
+    return False
 
 
 def a21_reason(tok, head, sub, marks, by_id):
@@ -393,15 +431,15 @@ def post(base, lines):
         L[i] = L[i][:m.start()].rstrip()
         L[i + 1] = tail.strip() + " " + L[i + 1].lstrip()
         gmoves.add(i + 1)
-    # a12 interim: a NEW break before an if-clause rejoins when the combined line is short
+    # a12/a27: a12 licenses only the break BETWEEN an if-clause and its main clause, so a
+    # break the decisions created BEFORE an if-clause is always undone (no length test)
     bstarts = set(starts(base))
     i = 1
     while i < len(L):
         if starts(L)[i] not in bstarts and opener(L[i]) == "if" and i not in gmoves:
-            if len(words(L[i - 1])) + len(words(L[i])) <= IF_SHORT:
-                L[i - 1] = L[i - 1].rstrip() + " " + L[i].lstrip()
-                del L[i]
-                continue
+            L[i - 1] = L[i - 1].rstrip() + " " + L[i].lstrip()
+            del L[i]
+            continue
         i += 1
     # 3-word floor for lines the decisions created; a20: "And I, / even I, …" may stand
     i = 0
