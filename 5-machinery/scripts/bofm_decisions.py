@@ -224,10 +224,8 @@ def _clause_head(tok, by_id, mech):
                           for c in ks)
             own = any((c.deprel or "").split(":")[0] in ("nsubj", "csubj") for c in ks)
             head = by_id.get(_i(tok.head))
-            for_tok = next((c for c in ks if (c.form or "").lower() == "for"), None)
-            prev_tok = by_id.get(_i(for_tok.id) - 1) if for_tok is not None else None
-            if prev_tok is not None and (prev_tok.form or "") in (".", "?", "!"):
-                return res        # "…bands. For I am Ammon…" - a new sentence stands (a22c)
+            # a36 (a): no full-stop test - a reason "for" is judged by what it explains
+            # (a21 / a23 below), never by the edition's punctuation before it
             if has_for and own and head is not None and _i(tok.id) > _i(head.id):
                 sub = _subtree(tok, by_id)
                 reason = a21_reason(tok, head, sub, ["for"], by_id)
@@ -587,6 +585,49 @@ def opener(line):
     if w[:2] == ["or", "rather"]:
         return "or rather"
     return w[0] if w else ""
+
+
+def for_job_join(lines, verse_text, sentences, clause_count):
+    """a36 (a): a reason "For" that the parser starts a new sentence with is judged by its
+    job, like any other "for": when the sentence before it is ONE clause, the reason
+    explains that clause and joins its line (a21/a22); when the sentence before has more,
+    it explains a larger statement and stands (a23). In doubt it stands.
+    `clause_count(sentence)` = number of clause atoms the fabric finds in it."""
+    if len(sentences) < 2:
+        return lines
+    # where each line starts and ends in the verse text
+    spans, pos = [], 0
+    for ln in lines:
+        k = verse_text.find(ln.strip(), pos)
+        if k < 0:
+            return lines                      # cannot place the lines - leave them alone
+        spans.append((k, k + len(ln.strip())))
+        pos = k + len(ln.strip())
+    L = list(lines)
+    for si in range(len(sentences) - 1, 0, -1):
+        cur, prev = sentences[si], sentences[si - 1]
+        first = next((t for t in cur if WORD.search(t.form or "")), None)
+        if first is None or (first.form or "").lower() != "for" or first.upos not in ("SCONJ", "CCONJ", "ADP"):
+            continue
+        if clause_count(prev) != 1:
+            continue                          # explains a larger statement: stands (a23)
+        pfirst = next((t for t in prev if WORD.search(t.form or "")), None)
+        if pfirst is not None and (pfirst.form or "").lower() == "for":
+            continue                          # a series of for-reasons: a21 lets each stand
+        if any((t.form or "") == ":" for t in prev[-2:]):
+            continue                          # "…the word of the Lord: For …" opens a quotation (a17)
+        start = first.start
+        prev_end = max(t.end for t in prev)
+        li = next((i for i, (a, b) in enumerate(spans) if a == start), None)
+        if li is None or li == 0 or spans[li - 1][1] < prev_end - 1:
+            continue                          # the previous sentence does not end the line before
+        if spans[li - 1][0] > min(t.start for t in prev):
+            continue                          # the one-clause sentence is not whole on its line
+        L[li - 1] = L[li - 1].rstrip() + " " + L[li].lstrip()
+        del L[li]
+        spans[li - 1] = (spans[li - 1][0], spans[li][1])
+        del spans[li]
+    return L
 
 
 def quote_splits(lines):
