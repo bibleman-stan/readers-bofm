@@ -1176,7 +1176,9 @@ def _verse_atu_lines_mech(verse_text, sentences, stage="v2"):
     for ln in out:
         if not re.search(r"[0-9A-Za-z]", ln):
             if cleaned:
-                cleaned[-1] = (cleaned[-1].rstrip() + " " + ln.strip()).rstrip()
+                # punctuation attaches with no space, as in the text ("fruit--", never
+                # "fruit- -" - 11 lines rendered that way before this fix)
+                cleaned[-1] = (cleaned[-1].rstrip() + ln.strip()).rstrip()
         else:
             cleaned.append(ln)
     return cleaned
