@@ -9,7 +9,7 @@
 set -e
 
 # Only run validators if relevant files are staged.
-RELEVANT=$(git diff --cached --name-only | grep -E "^(data/text-files/v2/|private/01-method/colometry-canon\.md|private/01-method/pericope-canon\.md|validators/)" || true)
+RELEVANT=$(git diff --cached --name-only | grep -E "^(data/text-files/v2/|1-method/colometry-canon\.md|1-method/pericope-canon\.md|5-machinery/validators/)" || true)
 
 if [ -z "$RELEVANT" ]; then
     exit 0
@@ -23,8 +23,11 @@ REPO_ROOT=$(git rev-parse --show-toplevel)
 cd "$REPO_ROOT"
 
 # Run baseline-check mode. This blocks only on REGRESSIONS (violation count
-# increased vs validators/.baseline.json). Pre-existing violations don't block.
-PYTHONIOENCODING=utf-8 python3 validators/run_all.py --baseline-check
+# increased vs 5-machinery/validators/.baseline.json). Pre-existing violations don't block.
+# `py -3` (the Windows launcher), not `python3`: on this machine `python3` is the
+# Microsoft Store stub, which exits 9009 and would block every commit. Matches
+# the readers-tanakh / readers-gnt hooks.
+PYTHONIOENCODING=utf-8 py -3 5-machinery/validators/run_all.py --baseline-check
 RESULT=$?
 
 if [ $RESULT -ne 0 ]; then
@@ -33,7 +36,7 @@ if [ $RESULT -ne 0 ]; then
     echo "[pre-commit] Review the dashboard above, then either:"
     echo "  (a) fix the new violations and re-stage, OR"
     echo "  (b) update baseline if the increase is intentional:"
-    echo "      python3 validators/run_all.py --update-baseline"
+    echo "      py -3 5-machinery/validators/run_all.py --update-baseline"
     echo ""
     exit 1
 fi

@@ -23,5 +23,6 @@ set -e
 REPO_ROOT=$(git rev-parse --show-toplevel)
 cd "$REPO_ROOT"
 
-PYTHONIOENCODING=utf-8 python3 validators/check_canon_extensions.py "$1"
-PYTHONIOENCODING=utf-8 python3 validators/check_commit_scope.py "$1"
+# `py -3`, not `python3` — see pre-commit for why.
+PYTHONIOENCODING=utf-8 py -3 5-machinery/validators/check_canon_extensions.py "$1"
+PYTHONIOENCODING=utf-8 py -3 5-machinery/validators/check_commit_scope.py "$1"
