@@ -926,7 +926,8 @@ Nevertheless, the Lord was merciful unto Omer, and also to his sons and to his d
 9:3
 And the Lord warned Omer in a dream that he should depart out of the land;
 wherefore Omer departed out of the land with his family,
-and traveled many days, and came over and passed by the hill of Shim, and came over by the place where the Nephites were destroyed, and from thence eastward, and came to a place which was called Ablom, by the seashore,
+and traveled many days, and came over and passed by the hill of Shim,
+and came over by the place where the Nephites were destroyed, and from thence eastward, and came to a place which was called Ablom, by the seashore,
 and there he pitched his tent,
 and also his sons and his daughters, and all his household, save it were Jared and his family.
 
@@ -1118,8 +1119,7 @@ And when he had reigned for the space of forty and two years the people did rise
 and his descendants were driven out of the land.
 
 10:9
-And it came to pass after the space of many years, Morianton, (he being a descendant of Riplakish) gathered together an army of outcasts, and went forth
-and gave battle unto the people;
+And it came to pass after the space of many years, Morianton, (he being a descendant of Riplakish) gathered together an army of outcasts, and went forth and gave battle unto the people;
 and he gained power over many cities;
 and the war became exceedingly sore, and did last for the space of many years;
 and he did gain power over all the land,
@@ -1241,7 +1241,9 @@ and obtained power over the remainder of the kingdom.
 
 10:33
 And in the days of Com there began to be robbers in the land;
-and they adopted the old plans, and administered oaths after the manner of the ancients, and sought again to destroy the kingdom.
+and they adopted the old plans,
+and administered oaths after the manner of the ancients,
+and sought again to destroy the kingdom.
 
 10:34
 Now Com did fight against them much;
@@ -1302,8 +1304,7 @@ And it came to pass that the people hardened their hearts, and would not hearken
 And it came to pass that Ethem did execute judgment in wickedness all his days; and he begat Moron. And it came to pass that Moron did reign in his stead; and Moron did that which was wicked before the Lord.
 
 11:15
-And it came to pass that there arose a rebellion among the people, because of that secret combination which was built up to get power and gain; and there arose a mighty man among them in iniquity,
-and gave battle unto Moron, in which he did overthrow the half of the kingdom;
+And it came to pass that there arose a rebellion among the people, because of that secret combination which was built up to get power and gain; and there arose a mighty man among them in iniquity, and gave battle unto Moron, in which he did overthrow the half of the kingdom;
 and he did maintain the half of the kingdom for many years.
 
 11:16
@@ -1593,8 +1594,7 @@ And as he dwelt in the cavity of a rock he made the remainder of this record, vi
 
 13:15
 And it came to pass that in that same year in which he was cast out from among the people there began to be a great war among the people,
-for there were many who rose up, who were mighty men,
-and sought to destroy Coriantumr by their secret plans of wickedness, of which hath been spoken.
+for there were many who rose up, who were mighty men, and sought to destroy Coriantumr by their secret plans of wickedness, of which hath been spoken.
 
 13:16
 And now Coriantumr, having studied, himself, in all the arts of war and all the cunning of the world, wherefore he gave battle unto them who sought to destroy him.
@@ -1800,8 +1800,7 @@ yea, there had been slain two millions of mighty men, and also their wives and t
 He began to repent of the evil which he had done;
 he began to remember the words which had been spoken by the mouth of all the prophets,
 and he saw them that they were fulfilled thus far, every whit;
-and his soul mourned
-and refused to be comforted.
+and his soul mourned and refused to be comforted.
 
 15:4
 And it came to pass that he wrote an epistle unto Shiz, desiring him that he would spare the people, and he would give up the kingdom for the sake of the lives of the people.
@@ -1831,8 +1830,7 @@ And it came to pass that they fought an exceedingly sore battle, in which Corian
 15:10
 And it came to pass that the armies of Coriantumr did press upon the armies of Shiz
 that they beat them,
-that they caused them to flee before them; and they did flee southward,
-and did pitch their tents in a place which was called Ogath.
+that they caused them to flee before them; and they did flee southward, and did pitch their tents in a place which was called Ogath.
 
 15:11
 And it came to pass that the army of Coriantumr did pitch their tents by the hill Ramah;
@@ -1925,8 +1923,7 @@ And it came to pass that Coriantumr fell to the earth, and became as if he had n
 
 15:33
 And the Lord spake unto Ether, and said unto him: Go forth.
-And he went forth,
-and beheld that the words of the Lord had all been fulfilled;
+And he went forth, and beheld that the words of the Lord had all been fulfilled;
 and he finished his record;
 (and the hundredth part I have not written) and he hid them in a manner that the people of Limhi did find them.
 

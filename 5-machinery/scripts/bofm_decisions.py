@@ -178,14 +178,21 @@ def _series_member_with_complement(tok, by_id):
     # present, future or imperative ("must come forth … and acknowledge", "is preserving")
     if not (_past(head, by_id) and _past(tok, by_id)):
         return False
-    # a LATER member with no subject and no complement of its own would be stranded on a
-    # line by itself ("and told Helaman all the things which he had seen, / and heard, and
-    # done" - the parser hung "heard" on the series, Helaman 2:9): leave the series whole
+    # atu-method m37 (c), Stan-ratified: a verb series with ANY bare member - a verb that
+    # shares the subject and has nothing of its own - stays on one line ("that ye may live
+    # and move and do according to your own will", Mosiah 2:21; "and told Helaman all the
+    # things which he had seen, / and heard, and done", Helaman 2:9, would strand one)
+    def _bare(v, is_head):
+        own = [(c.deprel or "").split(":")[0] for c in kids(v, by_id)]
+        if not is_head and any(r in ("nsubj", "csubj", "expl") for r in own):
+            return False
+        return not any(r in COMPLEMENT_RELS + ("obl", "advcl", "iobj") for r in own)
+    if _bare(head, True):
+        return False
     for sib in kids(head, by_id):
-        if (sib.deprel or "").split(":")[0] == "conj" and sib.upos == "VERB" and _i(sib.id) > _i(tok.id):
-            srels = [(c.deprel or "").split(":")[0] for c in kids(sib, by_id)]
-            if not any(r in ("nsubj", "csubj", "expl") + COMPLEMENT_RELS for r in srels):
-                return False
+        if (sib.deprel or "").split(":")[0] == "conj" and sib.upos == "VERB" and sib is not tok \
+           and _bare(sib, False):
+            return False
     more = any(r in ("obl", "advcl", "ccomp", "xcomp", "iobj") for r in rels)
     members = sum(1 for c in kids(head, by_id)
                   if (c.deprel or "").split(":")[0] == "conj" and c.upos == "VERB") + 1
