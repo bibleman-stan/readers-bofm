@@ -449,11 +449,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument(
         "--v2-dir",
-        default="c:/Users/bibleman/repos/readers-bofm/data/text-files/v2",
+        default="data/text-files/v2",
     )
     ap.add_argument(
         "--conllu-dir",
-        default="c:/Users/bibleman/repos/readers-bofm/data/parses/llm-direct",
+        default="data/parses/llm-direct",
     )
     ap.add_argument(
         "--no-ud", action="store_true",
