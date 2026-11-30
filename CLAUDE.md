@@ -20,7 +20,8 @@ Pipeline: `v0` source → Stanza parse → `v1` clause atoms → `v1.5` binding 
 
 | For | Go to |
 |---|---|
-| **decisions waiting on Stan** | [`Pending-Decisions.md`](Pending-Decisions.md) |
+| **decisions waiting on Stan** | [`Pending-Decisions.md`](Pending-Decisions.md) — open only, each with an ID (`a1` …) |
+| **decisions already made** | [`Decision-Log.md`](Decision-Log.md) — same IDs; read before re-asking anything |
 | the doc map (all five places) | [`3-project/00-index.md`](3-project/00-index.md) |
 | **how the work is meant to improve itself** | [`4-process/00-improvement-loops.md`](4-process/00-improvement-loops.md) |
 | **pipeline + every gate + what nothing catches** | [`4-process/01-pipeline-and-gates.md`](4-process/01-pipeline-and-gates.md) — read the blind spots twice |
@@ -71,7 +72,7 @@ is cheap; see [`4-process/00-improvement-loops.md`](4-process/00-improvement-loo
 - **The baseline stopped working as a control on 2026-05-29.** Four validators
   sit above it from accumulated intentional change, and `--baseline-check` is
   counts-only, so a fix and a new break cancel out. **Never `--update-baseline`.**
-  Do not `--no-verify` without Stan saying so. Tracked in `Pending-Decisions.md`.
+  Do not `--no-verify` without Stan saying so. Decided as a7 in `Decision-Log.md` (build the set-diff first).
 
 ## Third-party material
 
