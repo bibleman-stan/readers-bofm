@@ -607,7 +607,10 @@ def for_job_join(lines, verse_text, sentences, clause_count):
     for si in range(len(sentences) - 1, 0, -1):
         cur, prev = sentences[si], sentences[si - 1]
         first = next((t for t in cur if WORD.search(t.form or "")), None)
-        if first is None or (first.form or "").lower() != "for" or first.upos not in ("SCONJ", "CCONJ", "ADP"):
+        # a reason "For" is the clause's connective (mark / cc), whatever the tagger calls
+        # it (it tags ~1/3 of reason-for as ADP); "For this cause …" heads a phrase - not it
+        if first is None or (first.form or "").lower() != "for" or \
+           (first.deprel or "").split(":")[0] not in ("mark", "cc"):
             continue
         if clause_count(prev) != 1:
             continue                          # explains a larger statement: stands (a23)
