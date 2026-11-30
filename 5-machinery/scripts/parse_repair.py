@@ -120,6 +120,86 @@ def _repair_desiderative_would(sent):
     return n
 
 
+def _verb_lemma(t):
+    """Lemma, with the EModE -eth/-est ending stripped when stanza left it on."""
+    lem = (t.lemma or t.form or "").lower()
+    for suf in ("eth", "est"):
+        if lem.endswith(suf) and len(lem) > len(suf) + 2:
+            return lem[: -len(suf)]
+    return lem
+
+
+def _repair_orphaned_complement(sent):
+    """R-CMP. Give a complement-taking verb back the complement clause stanza hung
+    elsewhere. Returns count of re-attachments made.
+
+    Class: a verb of knowing/saying/willing (the stack detector's single-complement
+    verb class, `_PARALLEL_STACK_EXCLUDE_VERBS`) that has NO complement of its own
+    (no obj/ccomp/xcomp/csubj child), immediately followed (punctuation skipped) by a
+    complementizer -- "that", or "but what" / "but that" (EModE "who knoweth but what
+    ..." = "who knows whether ... not"). stanza attaches the clause that complementizer
+    opens somewhere else -- to a verb before it (Mosiah 29:7 "who knoweth / but what my
+    son ... should turn" hung on the verse's opening "if"; Alma 36:30 "ought to know as I
+    do know, / that inasmuch as ... ye shall prosper" hung on "ought", with "that" read
+    as an adverb), or as a coordinate (Alma 58:35 "we do not know / but what ye are
+    unsuccessful" read as "know, but ..."). The same sentence of Alma 36:30 shows the
+    correct parse two clauses later ("ought to know also, that ... ye shall be cut off",
+    ccomp of know) and that line already binds.
+
+    Repair: the clause head is the highest ancestor of the complementizer that still
+    lies AFTER the verb; it becomes the verb's `ccomp`, and the complementizer its
+    `mark`. The fabric's R17 complement-bind (ccomp with a subordinating mark) then
+    keeps what is known on the line of "know"."""
+    from scripts.bofm_generate import _PARALLEL_STACK_EXCLUDE_VERBS
+    n = 0
+    toks = sorted(sent, key=lambda t: (_i(t.id) if _i(t.id) is not None else 0))
+    by_id = {_i(t.id): t for t in toks}
+    COMP = ("obj", "ccomp", "xcomp", "csubj")
+    for idx, v in enumerate(toks):
+        if v.upos != "VERB" or _verb_lemma(v) not in _PARALLEL_STACK_EXCLUDE_VERBS:
+            continue
+        if any(_i(c.head) == _i(v.id) and (c.deprel or "").split(":")[0] in COMP for c in toks):
+            continue
+        rest = [t for t in toks[idx + 1:] if t.upos != "PUNCT"]
+        if not rest:
+            continue
+        f0 = (rest[0].form or "").lower()
+        if f0 == "that":
+            comp = rest[0]
+        elif f0 == "but" and len(rest) > 1 and (rest[1].form or "").lower() in ("what", "that"):
+            comp = rest[0]
+        else:
+            continue
+        # "that" as a determiner/pronoun ("know that man") is not a complementizer: it
+        # then heads or modifies a nominal, which would be the verb's obj (excluded above)
+        if f0 == "that" and (comp.deprel or "").split(":")[0] in ("det", "nsubj", "obj"):
+            continue
+        # climb to the highest ancestor still after the verb (guard against head loops)
+        head, seen = comp, set()
+        while True:
+            up = by_id.get(_i(head.head))
+            if up is None or _i(up.id) in seen or _i(up.id) <= _i(v.id):
+                break
+            seen.add(_i(up.id))
+            head = up
+        if head is comp or _i(head.head) == _i(v.id) and (head.deprel or "").startswith("ccomp"):
+            continue
+        # never attach a clause under a verb that sits INSIDE that clause - it makes a
+        # loop and the tree (and every line drawn from it) falls apart. Alma 46:27 "who
+        # knoweth but what the remnant … are those …" is parsed with "knoweth" already
+        # inside the clause, which the existing fabric then reads correctly.
+        up, seen = v, set()
+        while up is not None and _i(up.id) not in seen and _i(up.id) != _i(head.id):
+            seen.add(_i(up.id))
+            up = by_id.get(_i(up.head))
+        if up is not None and _i(up.id) == _i(head.id):
+            continue
+        head.head, head.deprel = v.id, "ccomp"
+        comp.head, comp.deprel, comp.upos = head.id, "mark", "SCONJ"
+        n += 1
+    return n
+
+
 def _fine_to_upos(code):
     """Map a Carmack fine POS code (e.g. V.lex.pres.ptcp, N.prop.sing, CONJ.subord.that)
     to a UD UPOS. Returns None for codes we don't confidently map."""
@@ -191,7 +271,7 @@ def _repair_gold_pos(sent):
 def repair(parsed):
     """Apply all repairs to a {(c,v): [[Tok,...], ...]} parse map, in place.
     Returns {repair_name: count}."""
-    counts = {"R-INV": 0, "R-WLD": 0, "GOLD-POS": 0}
+    counts = {"R-INV": 0, "R-WLD": 0, "R-CMP": 0, "GOLD-POS": 0}
     for sents in parsed.values():
         for sent in sents:
             # GOLD-POS override SHELVED 2026-05-27: correcting upos alone (without the
@@ -204,6 +284,7 @@ def repair(parsed):
             # counts["GOLD-POS"] += _repair_gold_pos(sent)
             counts["R-INV"] += _repair_inverted_speech(sent)
             counts["R-WLD"] += _repair_desiderative_would(sent)
+            counts["R-CMP"] += _repair_orphaned_complement(sent)
     return counts
 
 
