@@ -809,6 +809,12 @@ def _detect_stack_leaders(sentences):
                     break
             if single_comp:
                 continue
+            # R26, structural (decisions on): a that-clause that is the clausal SUBJECT
+            # of its predicate ("it were possible THAT you could have just men", "it is
+            # expedient THAT he should be diligent") belongs to that predicate and is
+            # never a member of a parallel stack. Mosiah 29:13 and 4:27 were cut here.
+            if _decisions.ACTIVE["on"] and _decisions.is_clausal_subject(t, by_id):
+                continue
             candidates.append(t)
         if len(candidates) < 2:
             continue

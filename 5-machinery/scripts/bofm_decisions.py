@@ -31,8 +31,7 @@ WORD = re.compile(r"[A-Za-z']+")
 SUBORD = {"as", "that", "if", "so", "though", "when", "while", "until", "because"}
 LEAD_SKIP = {"yea", "even", "and", "or", "rather", "lo"}
 AMP = {"yea", "even", "lo", "wo"}
-NEW_MARKERS = {"even", "wo", "lo"}                 # a2, a4, a1 (added to the §2.2 registry)
-# (a27, 2026-11-30: no length number anywhere - the a12 interim 16-word test is retired)
+NEW_MARKERS = {"even", "wo", "lo"}                 # a2, a4, a1 (added to the §2.2 registry)# (a27, 2026-11-30: no length number anywhere - the a12 interim 16-word test is retired)
 
 
 class off:
@@ -57,16 +56,36 @@ def _mark(tok, reason):
         pass
 
 
+# Per-sentence caches. The fabric asks clause_head about every word, and walks up the tree
+# from every word, so without these the same children/subtrees are recomputed many times
+# over - fine on short sentences, effectively stuck on Alma's longest. Keyed on the
+# sentence's by_id dict (one per sentence), reset when a new sentence arrives.
+_CACHE = {"by_id": None, "kids": None, "head": {}}
+
+
+def _kidmap(by_id):
+    if _CACHE["by_id"] is not by_id:
+        m = {}
+        for c in by_id.values():
+            m.setdefault(_i(c.head), []).append(c)
+        _CACHE["by_id"], _CACHE["kids"], _CACHE["head"] = by_id, m, {}
+    return _CACHE["kids"]
+
+
 def kids(tok, by_id):
-    return [c for c in by_id.values() if _i(c.head) == _i(tok.id)]
+    return list(_kidmap(by_id).get(_i(tok.id), []))
 
 
 def _subtree(t, by_id):
-    out, frontier = [t], [t]
+    # visited-guard: the parse contains head-attachment LOOPS (Alma 23:6), and without
+    # it this walk circles forever - which is what stalled the full regeneration
+    out, frontier, seen = [t], [t], {id(t)}
     while frontier:
         nxt = []
         for f in frontier:
-            nxt += kids(f, by_id)
+            for c in kids(f, by_id):
+                if id(c) not in seen:
+                    seen.add(id(c)); nxt.append(c)
         out += nxt
         frontier = nxt
     return out
@@ -74,7 +93,18 @@ def _subtree(t, by_id):
 
 # ============================================================== fabric: clause heads
 def clause_head(tok, by_id, mech):
-    """Decided is_clause_head. `mech` is the mechanical (pre-decision) function."""
+    """Decided is_clause_head (memoised per sentence). `mech` = the mechanical function."""
+    if by_id is None:
+        return _clause_head(tok, by_id, mech)
+    _kidmap(by_id)
+    key = (id(tok), ACTIVE["on"])
+    memo = _CACHE["head"]
+    if key not in memo:
+        memo[key] = _clause_head(tok, by_id, mech)
+    return memo[key]
+
+
+def _clause_head(tok, by_id, mech):
     res = mech(tok, by_id)
     if not ACTIVE["on"] or by_id is None:
         return res
@@ -243,6 +273,16 @@ def a21_reason(tok, head, sub, marks, by_id):
 
 
 # ============================================================== generator hooks
+def is_clausal_subject(that_tok, by_id):
+    """R26, structural: the clause this "that" introduces is the clausal SUBJECT
+    (csubj / csubj:pass) of its predicate - "it were possible THAT you could have just
+    men" (Mosiah 29:13), "it is expedient THAT he should be diligent" (Mosiah 4:27).
+    Such a clause is an argument of its predicate, bound to it, and never a member of a
+    parallel that-stack."""
+    h = by_id.get(_i(that_tok.head))
+    return h is not None and (h.deprel or "").split(":")[0] == "csubj"
+
+
 def registry(base):
     return (set(base) | NEW_MARKERS) if ACTIVE["on"] else set(base)
 
