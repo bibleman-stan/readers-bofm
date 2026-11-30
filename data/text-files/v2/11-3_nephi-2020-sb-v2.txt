@@ -294,7 +294,8 @@ but we will wait till they shall come against us;
 therefore as the Lord liveth, if we do this he will deliver them into our hands.
 
 3:22
-And it came to pass in the seventeenth year, in the latter end of the year, the proclamation of Lachoneus had gone forth throughout all the face of the land, and they had taken their horses, and their chariots, and their cattle, and all their flocks, and their herds, and their grain, and all their substance,
+And it came to pass in the seventeenth year, in the latter end of the year, the proclamation of Lachoneus had gone forth throughout all the face of the land,
+and they had taken their horses, and their chariots, and their cattle, and all their flocks, and their herds, and their grain, and all their substance,
 and did march forth by thousands and by tens of thousands, until they had all gone forth to the place which had been appointed that they should gather themselves together, to defend themselves against their enemies.
 
 3:23
@@ -331,7 +332,10 @@ and they were in one body.
 
 4:4
 Therefore, there was no chance for the robbers to plunder and to obtain food, save it were to come up in open battle against the Nephites;
-and the Nephites being in one body, and having so great a number, and having reserved for themselves provisions, and horses and cattle, and flocks of every kind, that they might subsist for the space of seven years, in the which time they did hope to destroy the robbers from off the face of the land;
+and the Nephites being in one body,
+and having so great a number,
+and having reserved for themselves provisions, and horses and cattle, and flocks of every kind, that they might subsist for the space of seven years,
+in the which time they did hope to destroy the robbers from off the face of the land;
 and thus the eighteenth year did pass away.
 
 4:5
@@ -631,7 +635,8 @@ And there began to be men inspired from heaven and sent forth, standing among th
 and they did testify boldly of his death and sufferings.
 
 6:21
-Now there were many of the people who were exceedingly angry because of those who testified of these things; and those who were angry were chiefly the chief judges, and they who had been high priests and lawyers;
+Now there were many of the people who were exceedingly angry because of those who testified of these things;
+and those who were angry were chiefly the chief judges, and they who had been high priests and lawyers;
 yea, all those who were lawyers were angry with those who testified of these things.
 
 6:22
@@ -1078,7 +1083,8 @@ yea, it did pierce them to the very soul, and did cause their hearts to burn.
 And it came to pass that again they heard the voice, and they understood it not.
 
 11:5
-And again the third time they did hear the voice, and did open their ears to hear it; and their eyes were towards the sound thereof;
+And again the third time they did hear the voice, and did open their ears to hear it;
+and their eyes were towards the sound thereof;
 and they did look steadfastly towards heaven, from whence the sound came.
 
 11:6
@@ -1186,8 +1192,7 @@ And there shall be no disputations among you, as there have hitherto been;
 neither shall there be disputations among you concerning the points of my doctrine, as there have hitherto been.
 
 11:29
-For verily, verily I say unto you,
-he that hath the spirit of contention is not of me, but is of the devil, who is the father of contention,
+For verily, verily I say unto you, he that hath the spirit of contention is not of me, but is of the devil, who is the father of contention,
 and he stirreth up the hearts of men to contend with anger, one with another.
 
 11:30
@@ -1247,10 +1252,10 @@ and the winds beat upon them.
 Therefore, go forth unto this people, and declare the words which I have spoken, unto the ends of the earth.
 
 12:1
-And it came to pass that when Jesus had spoken these words unto Nephi,
-and to those who had been called, (now the number of them who had been called, and received power and authority to baptize, was twelve) and behold, he stretched forth his hand unto the multitude, and cried unto them, saying:
-Blessed are ye
-if ye shall give heed unto the words of these twelve whom I have chosen from among you to minister unto you, and to be your servants;
+And it came to pass that when Jesus had spoken these words unto Nephi, and to those who had been called,
+(now the number of them who had been called, and received power and authority to baptize, was twelve)
+and behold, he stretched forth his hand unto the multitude, and cried unto them, saying:
+Blessed are ye if ye shall give heed unto the words of these twelve whom I have chosen from among you to minister unto you, and to be your servants;
 and unto them I have given power that they may baptize you with water;
 and after that ye are baptized with water, behold, I will baptize you with fire and with the Holy Ghost;
 therefore blessed are ye if ye shall believe in me and be baptized, after that ye have seen me and know that I am.
@@ -1603,12 +1608,9 @@ and then shalt thou see clearly to cast the mote out of thy brother's eye.
 Give not that which is holy unto the dogs, neither cast ye your pearls before swine, lest they trample them under their feet, and turn again and rend you.
 
 14:7
-Ask,
-and it shall be given unto you;
-seek,
-and ye shall find;
-knock,
-and it shall be opened unto you.
+Ask, and it shall be given unto you;
+seek, and ye shall find;
+knock, and it shall be opened unto you.
 
 14:8
 For every one that asketh, receiveth;
@@ -1703,8 +1705,7 @@ and that all things had become new.
 
 15:3
 And he said unto them:
-Marvel not that I said unto you
-that old things had passed away,
+Marvel not that I said unto you that old things had passed away,
 and that all things had become new.
 
 15:4
@@ -1718,8 +1719,7 @@ for I have come to fulfil the law;
 therefore it hath an end.
 
 15:6
-Behold, I do not destroy the prophets,
-for as many as have not been fulfilled in me, verily I say unto you, shall all be fulfilled.
+Behold, I do not destroy the prophets, for as many as have not been fulfilled in me, verily I say unto you, shall all be fulfilled.
 
 15:7
 And because I said unto you that old things have passed away, I do not destroy that which hath been spoken concerning things which are to come.
@@ -1773,8 +1773,7 @@ and I tell it unto you, that ye were separated from among them because of their 
 therefore it is because of their iniquity that they know not of you.
 
 15:20
-And verily, I say unto you again
-that the other tribes hath the Father separated from them;
+And verily, I say unto you again that the other tribes hath the Father separated from them;
 and it is because of their iniquity that they know not of them.
 
 15:21
@@ -1910,8 +1909,7 @@ Have ye any that are sick among you?
 Bring them hither.
 Have ye any that are lame, or blind, or halt, or maimed, or leprous, or that are withered, or that are deaf, or that are afflicted in any manner?
 Bring them hither
-and I will heal them,
-for I have compassion upon you;
+and I will heal them, for I have compassion upon you;
 my bowels are filled with mercy.
 
 17:8
@@ -2479,8 +2477,7 @@ Awake, awake again, and put on thy strength, O Zion; put on thy beautiful garmen
 
 20:37
 Shake thyself from the dust;
-arise,
-sit down, O Jerusalem;
+arise, sit down, O Jerusalem;
 loose thyself from the bands of thy neck, O captive daughter of Zion.
 
 20:38
@@ -2765,8 +2762,8 @@ And he said unto them:
 Was it not so?
 
 23:10
-And his disciples answered him and said: Yea, Lord,
-Samuel did prophesy according to thy words,
+And his disciples answered him and said:
+Yea, Lord, Samuel did prophesy according to thy words,
 and they were all fulfilled.
 
 23:11
@@ -2837,11 +2834,8 @@ Ye are cursed with a curse, for ye have robbed me,
 even this whole nation.
 
 24:10
-Bring ye all the tithes into the storehouse,
-that there may be meat in my house;
-and prove me now herewith,
-saith the Lord of Hosts,
-if I will not open you the windows of heaven,
+Bring ye all the tithes into the storehouse, that there may be meat in my house;
+and prove me now herewith, saith the Lord of Hosts, if I will not open you the windows of heaven,
 and pour you out a blessing that there shall not be room enough to receive it.
 
 24:11
@@ -3150,7 +3144,8 @@ and in them I have fulness of joy.
 But behold, it sorroweth me because of the fourth generation from this generation,
 for they are led away captive by him even as was the son of perdition;
 for they will sell me for silver and for gold, and for that which moth doth corrupt and which thieves can break through and steal.
-And in that day will I visit them, even in turning their works upon their own heads.
+And in that day will I visit them,
+even in turning their works upon their own heads.
 
 27:33
 And it came to pass that when Jesus had ended these sayings he said unto his disciples:
@@ -3358,7 +3353,8 @@ yea, wo unto him
 that shall deny the Christ and his works!
 
 29:6
-Yea, wo unto him that shall deny the revelations of the Lord, and that shall say the Lord no longer worketh by revelation, or by prophecy, or by gifts, or by tongues, or by healings, or by the power of the Holy Ghost!
+Yea, wo unto him that shall deny the revelations of the Lord,
+and that shall say the Lord no longer worketh by revelation, or by prophecy, or by gifts, or by tongues, or by healings, or by the power of the Holy Ghost!
 
 29:7
 Yea, and wo unto him that shall say at that day, to get gain, that there can be no miracle wrought by Jesus Christ;
