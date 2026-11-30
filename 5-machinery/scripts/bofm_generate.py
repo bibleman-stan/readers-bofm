@@ -1176,7 +1176,9 @@ def _apply_override(verse_text, ref):
     if _alnum(" ".join(ov)) != _alnum(verse_text):
         print(f"  !! adjudication override REJECTED (text mismatch): {ref}", file=sys.stderr, flush=True)
         return None
-    return ov
+    # a17 (ii) / a33 hold inside pins too: a pin made before them must not freeze a
+    # quotation onto its frame (Alma 11:22). Only these splits; every other pinned break stays.
+    return _decisions.quote_splits(ov) if _decisions.ACTIVE["on"] else ov
 
 
 def deployed_atu_lines(book, c, v, verse_text, sentences):

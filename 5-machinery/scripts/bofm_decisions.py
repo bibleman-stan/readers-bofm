@@ -421,6 +421,17 @@ OWN_FRAME = re.compile(r"(?i)\b(?:I|we)\s+(?:do\s+|would\s+|will\s+)?(?:say|decl
 QUOTE_FRAME = re.compile(r"\b(?:said|saith|spake|cried|answered|saying|says)\b"
                          r"(?:\s+(?:unto|to)\s+(?:him|her|them|me|us|you|thee|the\s+\w+|\w+)"
                          r"(?:,?\s+and\s+(?:also\s+)?unto\s+\w+(?:\s+\w+)?)?)?\s*:\s*(?=[A-Z])", re.I)
+# a33 (2026-11-30): a citation of scripture is a quotation even with no deictic shift - the
+# frame names the source ("the scripture … saith", "it is written [by them of old time]
+# [also]"); the cited words start a line and a citing "that" stays on the frame line
+# (Alma 12:21 "which saith that / God placed cherubim …"; 3 Ne 12:27, 33, 38, 43)
+_CITE_END = r"\s*(?:,\s*(?:that\b\s*,?)?|that\b\s*,?|:)\s*(?=[A-Za-z])"   # must end at , / that / :
+CITE_FRAME = re.compile(r"(?i)\b(?:the\s+scriptures?\b[^.;:?!]*?\b(?:saith|says|said)"
+                        r"|it\s+is\s+written(?:\s+(?:by|unto|in|of)\s+[^,;:.]+?)?(?:\s+also)?)" + _CITE_END)
+# the frame split across lines: "What does the scripture mean, / which saith that …"
+REL_CITE = re.compile(r"(?i)^\s*which\s+(?:saith|says|said)" + _CITE_END)
+CITE_THAT_END = re.compile(r"(?i)(?:\bscriptures?\b[^.;:?!]*\b(?:saith|says|said)|\bit\s+is\s+written\b[^.;:?!]*"
+                           r"|^\s*which\s+(?:saith|says|said))\s*,?\s*that\s*,?\s*$")
 
 
 def words(s):
@@ -447,6 +458,33 @@ def opener(line):
     return w[0] if w else ""
 
 
+def quote_splits(lines):
+    """a33 + a17 (ii): a citation of scripture, and a quotation, start their own line.
+    Runs on the rules' lines (inside post) AND on hand-pinned lines (bofm_generate.
+    deployed_atu_lines): these decisions hold everywhere, so no pin made before them can
+    freeze a quotation onto its frame (Alma 11:22 "And Amulek said unto him: / Yea, …")."""
+    L = list(lines)
+    # a33: a citation of scripture starts its own line ("that" stays with the frame)
+    i = 0
+    while i < len(L):
+        m = CITE_FRAME.search(L[i])
+        if m is None and i > 0 and re.search(r"(?i)\bscriptures?\b", L[i - 1]):
+            m = REL_CITE.search(L[i])
+        if m and len(words(L[i][m.end():])) >= 3 and len(words(L[i][:m.end()])) >= 3:
+            L[i:i + 1] = [L[i][:m.end()].rstrip(), L[i][m.end():].lstrip()]
+            i += 1
+        i += 1
+    # a17 (ii): a quotation starts its own line
+    i = 0
+    while i < len(L):
+        m = QUOTE_FRAME.search(L[i])
+        if m and len(words(L[i][:m.end()])) >= 2 and len(words(L[i][m.end():])) >= 3:
+            L[i:i + 1] = [L[i][:m.end()].rstrip(), L[i][m.end():].lstrip()]
+            i += 1
+        i += 1
+    return L
+
+
 def post(base, lines):
     """Rendered-line passes, relative to `base` (the same verse with the decisions off).
     a17 (own words join / quotation splits), G (stranded leaders move), a12 interim
@@ -461,14 +499,7 @@ def post(base, lines):
             del L[i + 1]
             continue
         i += 1
-    # a17 (ii): a quotation starts its own line
-    i = 0
-    while i < len(L):
-        m = QUOTE_FRAME.search(L[i])
-        if m and len(words(L[i][:m.end()])) >= 2 and len(words(L[i][m.end():])) >= 3:
-            L[i:i + 1] = [L[i][:m.end()].rstrip(), L[i][m.end():].lstrip()]
-            i += 1
-        i += 1
+    L = quote_splits(L)
     # G: a stranded leader word moves to the start of the next line
     gmoves = set()
     for i in range(len(L) - 1):
@@ -482,6 +513,8 @@ def post(base, lines):
             continue
         if re.fullmatch(r"(?i)\s*that\s*[,;]\s*", tail):  # "strong concerning that," (Alma 7:17):
             continue                                       # the pronoun, not the complementizer
+        if CITE_THAT_END.search(L[i]):                     # a33: the citing "that" stays
+            continue
         if re.match(r"(?i)\s*now\b", tail) and re.search(r"(?i)\b(until|till|since|from|unto|even)\s*$", L[i][:m.start()]):
             continue                                   # "…until now," - an adverb
         if re.search(r"\b(say|saith|said)\b", L[i], re.I) and tail.strip(" ,;:").lower() in ("yea", "nay"):
