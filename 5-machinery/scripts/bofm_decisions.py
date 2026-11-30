@@ -454,9 +454,14 @@ LEADERS = {"yea", "even", "and", "or", "but", "nor", "behold", "lo", "now", "for
            "wherefore", "therefore", "that", "because"}   # "because": 10:13 "…all this because /"
 TRAIL_RE = re.compile(r"((?:\b(?:" + "|".join(sorted(LEADERS)) + r")\b[\s,;:—-]*)+)$", re.I)
 OWN_FRAME = re.compile(r"(?i)\b(?:I|we)\s+(?:do\s+|would\s+|will\s+)?(?:say|declare|testify|speak|tell)\b(.*)$")
-QUOTE_FRAME = re.compile(r"\b(?:said|saith|spake|cried|answered|saying|says)\b"
-                         r"(?:\s+(?:unto|to)\s+(?:him|her|them|me|us|you|thee|the\s+\w+|\w+)"
-                         r"(?:,?\s+and\s+(?:also\s+)?unto\s+\w+(?:\s+\w+)?)?)?\s*:\s*(?=[A-Z])", re.I)
+# a17: a speech verb, then anything in the same clause (its subject, "unto his master",
+# "also", "again", "within my heart"), then a colon opens a quotation ("saith the Lamb of
+# God: I will …", "cried within my heart: O Jesus …", "the learned say: I cannot …").
+# It never reaches across . ; ? ! - a colon after a finished clause is not this frame.
+QUOTE_FRAME = re.compile(r"\b(?:said|saith|spake|speak|say|says|saying|cried|cry|answered|answer"
+                         r"|prayed|asked|wrote)\b[^:.;?!]{0,80}?:\s*(?=[A-Z\"'])", re.I)
+OWN_FRAME_COLON = re.compile(r"(?i)\b(?:I|we)\s+(?:do\s+|would\s+|will\s+)?(?:say|declare|testify|speak|tell)\b"
+                             r"[^:.;?!]{0,80}:\s*$")
 # a33 (2026-11-30): a citation of scripture is a quotation even with no deictic shift - the
 # frame names the source ("the scripture … saith", "it is written [by them of old time]
 # [also]"); the cited words start a line and a citing "that" stays on the frame line
@@ -510,13 +515,15 @@ def quote_splits(lines):
             L[i:i + 1] = [L[i][:m.end()].rstrip(), L[i][m.end():].lstrip()]
             i += 1
         i += 1
-    # a17 (ii): a quotation starts its own line
+    # a17 (ii): a quotation starts its own line - but the speaker's OWN "I say / speak
+    # unto you:" is a17 (i) and joins what follows ("Behold I say unto you: Go to …").
+    # After a split the remainder is checked again: it can hold a second frame ("…in the
+    # land? And again it is said that: Inasmuch as …").
     i = 0
     while i < len(L):
-        m = QUOTE_FRAME.search(L[i])
+        m = next((x for x in QUOTE_FRAME.finditer(L[i]) if not OWN_FRAME_COLON.search(L[i][:x.end()])), None)
         if m and len(words(L[i][:m.end()])) >= 2 and len(words(L[i][m.end():])) >= 3:
             L[i:i + 1] = [L[i][:m.end()].rstrip(), L[i][m.end():].lstrip()]
-            i += 1
         i += 1
     return L
 
