@@ -815,6 +815,12 @@ def _detect_stack_leaders(sentences):
             # never a member of a parallel stack. Mosiah 29:13 and 4:27 were cut here.
             if _decisions.ACTIVE["on"] and _decisions.is_clausal_subject(t, by_id):
                 continue
+            # a relative "that" ("the very thoughts THAT any soul should endure", Mosiah
+            # 28:3) is a pronoun opening a relative clause, not a that-clause - never a
+            # stack member
+            if _decisions.ACTIVE["on"] and t.head and int(t.head) in by_id and \
+               (by_id[int(t.head)].deprel or "").startswith("acl:relcl"):
+                continue
             candidates.append(t)
         if len(candidates) < 2:
             continue
@@ -911,6 +917,14 @@ def _split_at_stack_leaders(segs, stack_leaders):
             j = sp - 1
             while j >= 0 and toks[j].upos == "PUNCT":
                 j -= 1
+            # decisions on: "and also that …" - the connective is "and also" (Alma 30:39,
+            # Helaman 2:8 left "and also" alone on a line)
+            if _decisions.ACTIVE["on"] and j >= 1 and (toks[j].form or "").lower() == "also":
+                k = j - 1
+                while k >= 0 and toks[k].upos == "PUNCT":
+                    k -= 1
+                if k >= 0 and toks[k].upos == "CCONJ":
+                    j = k
             if j >= 0 and toks[j].upos == "CCONJ" \
                and (toks[j].form or "").lower() in ("and", "or", "but", "nor"):
                 actual = j

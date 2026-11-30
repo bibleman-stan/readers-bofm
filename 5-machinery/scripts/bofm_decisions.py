@@ -478,7 +478,7 @@ def marker_split(segs, mech):
         m = cont[0]
         rm = _seg_root(m, ids)
         prev_toks = out[idx - 1]["toks"] if idx > 0 else []
-        cut, seen_amp = None, False
+        cut, seen_amp, repeats = None, False, False
         for k, t in enumerate(toks):
             if not WORD.search(t.form or ""):
                 continue
@@ -519,6 +519,16 @@ def marker_split(segs, mech):
                     if WORD.search(t.form or "") and int(t.id) > last:
                         cut = k
                         break
+        # never close the amplifier between a subject inside it and that subject's verb
+        # ("yea, even the very thoughts / that any soul should endure … did cause them",
+        # Mosiah 28:3 - atu-method m35: a verbless amplifier closes only clause-finally).
+        # The "X, even X, … predicate" repetition (a20, 2:26) is cut by its own branch above.
+        if cut is not None and not repeats:
+            before_ids = {str(x.id) for x in toks[:cut]}
+            after_ids = {str(x.id) for x in toks[cut:]}
+            if any((x.deprel or "").startswith("nsubj") and str(x.head) in after_ids
+                   for x in toks[:cut] if str(x.id) in before_ids and x is not m):
+                cut = None
         if cut is not None and len(content(toks[:cut])) >= 3 and len(content(toks[cut:])) >= 3:
             res.append({**seg, "hi": toks[cut].start, "toks": toks[:cut]})
             res.append({**seg, "lo": toks[cut].start, "toks": toks[cut:]})
@@ -530,7 +540,8 @@ def marker_split(segs, mech):
 # ============================================================== post-passes (rendered lines)
 LEADERS = {"yea", "even", "and", "or", "but", "nor", "behold", "lo", "now", "for",
            "wherefore", "therefore", "that", "because",   # "because": 10:13 "…all this because /"
-           "insomuch"}                                     # "insomuch / that" is one connective (1 Ne 3:25)
+           "insomuch",                                     # "insomuch / that" is one connective (1 Ne 3:25)
+           "also"}                                         # "and also" travels with what it adds (Alma 24:10)
 TRAIL_RE = re.compile(r"((?:\b(?:" + "|".join(sorted(LEADERS)) + r")\b[\s,;:—-]*)+)$", re.I)
 OWN_FRAME = re.compile(r"(?i)\b(?:I|we)\s+(?:do\s+|would\s+|will\s+)?(?:say|declare|testify|speak|tell)\b(.*)$")
 # a17: a speech verb, then anything in the same clause (its subject, "unto his master",
@@ -632,6 +643,8 @@ def post(base, lines):
         if re.search(r"[.?!;]\s*$", tail):            # "Yea." / "and behold;"
             continue
         if re.search(r"(?i)\bthat\s*:\s*$", tail):    # "thou saidst that:" before a quotation
+            continue
+        if tail.strip(" ,;:").lower() == "also":           # "…together also," - not "and also"
             continue
         if re.fullmatch(r"(?i)\s*that\s*[,;]\s*", tail):  # "strong concerning that," (Alma 7:17):
             continue                                       # the pronoun, not the complementizer
