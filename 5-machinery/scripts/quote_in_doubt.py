@@ -45,8 +45,10 @@ def main():
          "joined (Stan's call on Alma 11:26, \"Thou sayest there is a true and living God?\"). Each is "
          "listed for a look; mark any that should be a quotation on its own line.", "",
          f"{len(rows)} cases. Produced by `5-machinery/scripts/quote_in_doubt.py`.", ""]
+    RULED = {("alma", 11, 26)}             # Stan ruled it joined, 2026-11-30 - not in doubt
     for b, c, v, verb, snippet in rows:
-        R.append(f"- **{b} {c}:{v}** — *{verb}* … «{' '.join(snippet.split())}»")
+        tag = " — *already ruled: stays joined*" if (b, c, v) in RULED else ""
+        R.append(f"- **{b} {c}:{v}** — *{verb}* … «{' '.join(snippet.split())}»{tag}")
     Path(a.out).write_text("\n".join(R) + "\n", encoding="utf-8")
     print(len(rows), "cases ->", a.out)
 
