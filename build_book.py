@@ -1841,7 +1841,11 @@ def load_intertext():
     else:
         print(f"  No pericope index at {pericope_path}, skipping Sections layer")
         _PERICOPE_INDEX = {}
-    load_parallel_index(base)
+    # Decision a24 (2026-11-30): the "Hebrew Poetry" parallel layer is DERIVED from Parry's
+    # published parallels (data/text-files/parry/parry-parallels-full.txt) — third-party
+    # arrangement, not ours to publish. It is no longer loaded, so no page carries its
+    # data-parallel-* markers; data/parallel_index.json is untracked (gitignored, local only).
+    # load_parallel_index(base)
     load_parry_index(base)
 
 _PARALLEL_INDEX = {}

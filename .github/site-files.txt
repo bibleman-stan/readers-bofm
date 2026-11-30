@@ -10,7 +10,6 @@ sw.js
 manifest.json
 icon-192.png
 icon-512.png
-annotations.js
 narration.js
 books/
 audio/
