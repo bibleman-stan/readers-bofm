@@ -13,21 +13,25 @@
 flowchart LR
     V0["v0<br/>source text"] --> P["Stanza parse<br/>→ v0-cache-conllu"]
     P --> V1["v1<br/>clause atoms<br/>(bofm_v1_fabric)"]
-    V1 --> V15["v1.5<br/>binding rules<br/>(apply_rule_*)"]
-    V15 --> V2["v2<br/>deployed ATU lines"]
-    OV["overrides.json<br/>911 entries"] --> V2
-    V2 --> HTML["build_book.py<br/>→ books/*.html"]
+    V1 --> V2["v2<br/>binding rules<br/>(bofm_decisions, apply_rule_*)"]
+    V2 --> V5["v5<br/>published ATU lines<br/>(folder data/text-files/v2/)"]
+    OV["v4 editorial<br/>overrides.json (pins)"] --> V5
+    V5 --> HTML["build_book.py<br/>→ books/*.html"]
     HTML --> SITE(("bomreader.com"))
     linkStyle default stroke:#26A69A,stroke-width:2px
 ```
 
 ```
- v0 ──parse──▶ v0-cache-conllu ──▶ v1 clause atoms ──▶ v1.5 binding rules ──▶ v2
-                                                    overrides.json ──────────▶ v2
- v2 ──build_book.py──▶ books/*.html ──▶ bomreader.com   (+ bump sw.js cache)
+ v0 ──parse──▶ v0-cache-conllu ──▶ v1 clause atoms ──▶ v2 binding rules ──▶ v5
+                                        v4 editorial: overrides.json ─────▶ v5
+ v5 ──build_book.py──▶ books/*.html ──▶ bomreader.com   (+ bump sw.js cache)
 ```
 
-Three levers change what v2 says, in ascending order of preference:
+Stage numbers follow atu-method m34 (v3 = LLM adjudication, not built). The published
+edition (v5) still lives in the folder `data/text-files/v2/` until the m34 (b) folder rename
+— the folder's name is not its stage.
+
+Three levers change what the published edition (v5) says, in ascending order of preference:
 
 1. **Binding rules** in `bofm_v1_fabric.py` / `apply_rule_*` — permanent, corpus-wide, cheapest to maintain. Try first.
 2. **UD corrections** to `v0-cache-conllu` — fixes the substrate the rules read. 781 full-class candidates remain in `data/parses/audit/ud-correction-fullclass-candidates.json`.
