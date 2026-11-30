@@ -9,7 +9,7 @@ several decisions carries one ID per decision, so each can be closed on its own.
 - **To close one, say so by ID:** *"close a7: waive"*.
 - **When closed, it leaves this file** and is entered in the log under the same ID.
 - **IDs are never renumbered or reused.** A new decision takes the next unused number
-  (next: **a34**).
+  (next: **a35**).
 
 Same name and format as `atu-nlp-wiki/Pending-Decisions.md`, deliberately — one
 place to look, in every repo.
@@ -60,6 +60,23 @@ members each take a line; (b) keep all members on their own lines (today's rule)
 to our everlasting shame that all his judgments are just; / that he is just in all his
 works, / and that he is merciful …, / and that he has all power …". Two verses, one
 pattern. **Recommend (a).** (Both verses are pinned to your lines until you rule.)
+
+---
+
+### a34 — [2026-11-30] "…, saith the Lord" after the words — its own line, or joined?
+
+**Context.** A speech tag placed *after* the words ("Wo be unto the Gentiles, saith the Lord
+God of Hosts!"; "and a wife of youth, when thou wast refused, saith thy God.", 3 Ne 22:6)
+attributes words already spoken. Since today's fix to reported speech (Alma 11:26 class)
+the rules keep a short tag on the line of the words it attributes; the old pins and the
+rule-28 validator put it on its own line ("…when thou wast refused, / saith thy God.").
+
+**Options.** (a) the tag joins the words it attributes — it adds no new thought, only who
+said it; (b) the tag takes its own line — it marks the speaker, which a reader hearing the
+text needs; (c) (a) for short tags ("saith the Lord"), (b) when the tag is long or carries
+more ("saith the Lord of Hosts, the God of the whole earth").
+**Recommend (a)** — the bidirectional test: "saith thy God" cannot stand as a thought on its
+own and needs the line before it. Your call either way; the validator follows the ruling.
 
 ---
 
