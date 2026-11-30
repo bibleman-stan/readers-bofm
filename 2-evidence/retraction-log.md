@@ -6,6 +6,21 @@ Per the cross-corpus protocol at [`atu-method/4-process/retraction-log-protocol.
 
 ---
 
+## 2026-11-30 — DISCIPLINE PROMOTED — rhetorical-figure smuggling
+
+**Rule:** *no rhetorical or prosodic cue may LICENSE a break; such cues may only ACTIVATE a break that grammar already licenses.* Ratified by Stan as atu-method decision **m27**, in the form his decision **m14 (b)** implies (grammar licenses; the bidirectional test guards against stranded fragments; a read-aloud test activates).
+
+**The three strikes** (counted as distinct events, per atu-method m10's proposed rule):
+1. 2026-04-19 — Breath-tests retired (this log) — breath used as a gate.
+2. 2026-04-23 — Stab-commata withdrawn (this log) — a classical-rhetoric pattern used as a diagnostic.
+3. 2026-04-25 — Three §3.7 Bonded-Beats subsections (`readers-gnt` log) — a rhetorical pattern made a colometric rule.
+
+**Read as one mistake made three times** — a rhetorical pattern used as the *licensor* — not three rejections of rhetoric or breath. Stan: *"we could be creating false dichotomies at the very least."*
+
+**Where the discipline lives (siblings inherit it there, not here):** atu-method `memories/feedback_three_anti_default_factors.md` (Factor A), `memories/feedback_rule_proposal_gates.md` (Gate A: "License or activate?"), `memories/feedback_rhetoric_figures_constrain_atu.md`. This is the first promotion this log has produced.
+
+---
+
 ## Retractions
 
 ### 2026-04-19 — Breath-tests retired
