@@ -100,6 +100,14 @@ M1_BONDED_VERB_PAIRS: frozenset = frozenset({
 STATIVE_HEAD_LEMMAS = frozenset({"be", "have"})
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def is_m1_bonded(a, b) -> bool:
     """True if (a.lemma, b.lemma) is a canonical M1 bonded pair."""
     return frozenset({a.lemma, b.lemma}) in M1_BONDED_VERB_PAIRS
@@ -375,7 +383,7 @@ def main() -> int:
     print(f"REVIEW (total):                   {len(all_review)}")
     print()
 
-    for f in all_findings[:25]:
+    for f in all_findings[:_show(25)]:
         chain_str = " + ".join(f"{form}" for form, _ in f["chain_members"])
         print(f"  [{f['book']}] sent={f['sent_id']} "
               f"head='{f['head_form']}' (line {f['head_line']}) "

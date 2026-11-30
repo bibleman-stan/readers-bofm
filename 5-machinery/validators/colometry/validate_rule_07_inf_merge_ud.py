@@ -62,6 +62,14 @@ BOOKS = [
 ]
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def scan_book(book_id: str) -> list[dict]:
     v2_path, conllu_path = book_paths(book_id)
     sentences = load_conllu(conllu_path)
@@ -145,7 +153,7 @@ def main():
         for lemma, n in per_lemma.most_common():
             print(f"  {lemma:12s} {n}")
         print()
-        for v in strong[:15]:
+        for v in strong[:_show(15)]:
             print(f"  [{v['book']}] sent={v['sent_id']} "
                   f"{v['head_form']!r} (lemma={v['head_lemma']}, {v['deprel']}) "
                   f"L{v['head_line']} -> L{v['mark_line']}")

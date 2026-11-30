@@ -101,6 +101,14 @@ HAS_FINITE_PRED_RE = re.compile(
 LINE_N_PLUS_1_LEN_CAP = 60
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def is_verse_number(line: str) -> bool:
     return bool(re.match(r"^\s*\d+:\d+\s*$", line))
 
@@ -166,7 +174,7 @@ def main():
 
     if all_violations and not args.verbose:
         print("Sample (first 10):")
-        for v in all_violations[:10]:
+        for v in all_violations[:_show(10)]:
             print(f"  [{v['file']}:{v['line_num']}]")
             print(f"    cur: {v['cur'][:90]}")
             print(f"    nxt: {v['nxt'][:90]}")

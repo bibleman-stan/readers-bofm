@@ -70,6 +70,14 @@ BOOKS = [
 ]
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def _match_idiom_at(tokens: list, start_idx: int, seq: list[str]) -> list[int] | None:
     """Try to match `seq` starting at token index `start_idx`.
     Returns list of token indices (into `tokens`) if matched, else None.
@@ -183,7 +191,7 @@ def main():
             n_strong = sum(1 for v in items if v["bucket"] == "STRONG-MERGE-CANDIDATE")
             n_review = len(items) - n_strong
             print(f"--- {idiom_name!r} ({len(items)}: {n_strong} strong, {n_review} review) ---")
-            for v in items[:5]:
+            for v in items[:_show(5)]:
                 tag = "[R]" if v["bucket"] == "REVIEW-REQUIRED" else "   "
                 print(f"  {tag} [{v['book']}] sent={v['sent_id']} "
                       f"lines {v['line_min']}-{v['line_max']} (gap={v['line_gap']})  "

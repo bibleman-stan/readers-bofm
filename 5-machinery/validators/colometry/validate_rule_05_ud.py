@@ -41,6 +41,14 @@ BOOKS = [
 SHORT_CONJUNCT_THRESHOLD = 4
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def content_token_count(sent: Sentence, tok: Token) -> int:
     """Count non-PUNCT tokens in the subtree of tok."""
     return sum(1 for t in sent.subtree(tok) if t.upos != "PUNCT")
@@ -163,7 +171,7 @@ def main():
 
     if all_findings:
         print("--- STRONG-MERGE-CANDIDATE (first 8) ---")
-        for f in strong[:8]:
+        for f in strong[:_show(8)]:
             print(f"  [{f['book']}] sent={f['sent_id']} "
                   f"'{f['first_conjunct_form']}' ({f['first_conjunct_upos']}, sz={f['first_size']}) "
                   f"OR '{f['second_conjunct_form']}' ({f['second_conjunct_upos']}, sz={f['second_size']}) "
@@ -175,7 +183,7 @@ def main():
         print()
 
         print("--- REVIEW-REQUIRED (first 8) ---")
-        for f in review[:8]:
+        for f in review[:_show(8)]:
             print(f"  [{f['book']}] sent={f['sent_id']} "
                   f"'{f['first_conjunct_form']}' ({f['first_conjunct_upos']}, sz={f['first_size']}) "
                   f"OR '{f['second_conjunct_form']}' ({f['second_conjunct_upos']}, sz={f['second_size']}) "

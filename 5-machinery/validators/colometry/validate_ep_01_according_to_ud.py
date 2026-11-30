@@ -55,6 +55,14 @@ BOOKS = [
 ]
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def classify(np_head_lemma: str) -> tuple[str, str]:
     """Return (classification, suggested_disposition) per canon heuristic."""
     if np_head_lemma in SOURCE_AUTHORITY_INDICATORS:
@@ -144,7 +152,7 @@ def main():
     print()
 
     if all_v and args.verbose:
-        for v in all_v[:30]:
+        for v in all_v[:_show(30)]:
             print(f"  [{v['book']}] sent={v['sent_id']} "
                   f"matrix={v['matrix_form']!r} (lemma={v['matrix_lemma']}) L{v['matrix_line']}"
                   f" / NP={v['np_head_form']!r} (lemma={v['np_head_lemma']}) L{v['np_line']}"

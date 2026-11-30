@@ -45,6 +45,14 @@ BOOKS = [
 NP_ARG_DEPRELS = {"obj", "nsubj", "nsubj:pass", "obl", "iobj"}
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def _has_finite_predicate(sent: Sentence, subtree_tokens: list[Token]) -> bool:
     """Return True if any token in the subtree looks like a finite predicate.
 
@@ -275,7 +283,7 @@ def main():
 
     if strong:
         print("STRONG sample (first 10):")
-        for v in strong[:10]:
+        for v in strong[:_show(10)]:
             print(f"  [{v['book']}] sent={v['sent_id']}  "
                   f"head={v['head_form']!r} conj={v['conj_form']!r}  "
                   f"gov={v['governor']!r}({v['governor_lemma']})  "
@@ -284,7 +292,7 @@ def main():
     if review and args.verbose:
         print()
         print(f"REVIEW (filtered, e.g., antimetabole — first 10):")
-        for v in review[:10]:
+        for v in review[:_show(10)]:
             print(f"  [{v['book']}] sent={v['sent_id']}  "
                   f"head={v['head_form']!r} conj={v['conj_form']!r}  "
                   f"({v.get('review_reason', '')})")

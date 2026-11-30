@@ -27,6 +27,14 @@ BOOKS = [
 ]
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def is_coordinate_list_scope(sent, head, obj) -> bool:
     """Filter: obj is shared across a coordinate verb series (N=3+ compound),
     or head verb is one of multiple verbs sharing this object via conj.
@@ -154,7 +162,7 @@ def main():
     print(f"REVIEW (filtered):      {len(all_review)}")
     print()
 
-    for v in all_violations[:20]:
+    for v in all_violations[:_show(20)]:
         print(f"  [{v['book']}] sent={v['sent_id']} "
               f"VERB {v['head_form']!r} (line {v['head_line']}) -> "
               f"obj {v['obj_form']!r} (line {v['obj_line']})")

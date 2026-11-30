@@ -90,6 +90,14 @@ EXPLETIVE_THERE_VERBS = {
 }
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def _is_insomuch_that(sent, advcl_tok) -> bool:
     """
     Return True if the advcl has an insomuch-that compound subordinator.
@@ -375,7 +383,7 @@ def main():
         if not items:
             return
         print(f"--- {label} (up to {n} samples) ---")
-        for r in items[:n]:
+        for r in items[:_show(n)]:
             print(f"  [{r['book']}] sent={r['sent_id']}  state={r['state']}")
             print(f"    matrix: {r['matrix_form']!r} line {r['matrix_line']}")
             print(f"    mark:   'insomuch that' line {r['mark_line']}")

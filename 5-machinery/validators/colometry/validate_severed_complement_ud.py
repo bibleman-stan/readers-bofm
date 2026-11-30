@@ -66,6 +66,14 @@ FRAME_MARKS = {
 }
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def _line_ends_with_colon(v2_path: str, line_num: int) -> bool:
     """Read v2-mine line `line_num` (1-based) and check if it ends with ':'."""
     try:
@@ -261,7 +269,7 @@ def main():
 
     if all_violations:
         print("Sample (first 10):")
-        for v in all_violations[:10]:
+        for v in all_violations[:_show(10)]:
             tag = "[R]" if v["bucket"] == "REVIEW-REQUIRED" else "   "
             print(f"  {tag} [{v['book']}] sent={v['sent_id']}  "
                   f"gov={v['governor_form']!r}({v['governor_lemma']})  "

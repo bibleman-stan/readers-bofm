@@ -35,6 +35,14 @@ BOOKS = [
 ]
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def all_tokens_by_line(sentences: list[Sentence], line_map: dict
                         ) -> dict[int, list[tuple[Sentence, Token]]]:
     """Return {v2_line_num: [(sent, tok) on that line, in (sent_id, tok_id) order]}.
@@ -188,7 +196,7 @@ def main():
     for rule in sorted(by_rule):
         items = by_rule[rule]
         print(f"--- {rule} ({len(items)}) ---")
-        for v in items[:8]:
+        for v in items[:_show(8)]:
             print(f"  [{v['book']}] line {v['line']}: {v['note']}")
         if len(items) > 8:
             print(f"  ... +{len(items) - 8} more")

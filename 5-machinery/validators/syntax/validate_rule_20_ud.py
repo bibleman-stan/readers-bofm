@@ -93,6 +93,14 @@ PREDICATIVE_PART_DEPRELS = {
 }
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def _tokens_by_line(
     sentences: list[Sentence],
     line_map: dict[tuple[str, int], int],
@@ -234,7 +242,7 @@ def main():
     print("      speech-intro colons. Remaining items lack any VERB/AUX/cop anchor.")
     print()
 
-    for v in all_violations[:30]:
+    for v in all_violations[:_show(30)]:
         upos_str = " ".join(v["upos_list"][:8])
         text_preview = v["line_text"][:80]
         print(f"  [{v['book']}] line {v['line_num']:5d}  toks={v['token_count']:2d}  "

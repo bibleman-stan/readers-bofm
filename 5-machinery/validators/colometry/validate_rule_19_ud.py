@@ -73,6 +73,14 @@ BOOKS = [
 ]
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def classify_head(head_token) -> tuple[str, str | None]:
     """Return (direction, reason) where direction ∈ {'cataphoric','anaphoric','ambiguous'}.
 
@@ -224,7 +232,7 @@ def main():
         if not items:
             return
         print(f"--- {label} (up to {n} samples) ---")
-        for r in items[:n]:
+        for r in items[:_show(n)]:
             print(f"  [{r['book']}] sent={r['sent_id']}")
             reason_parts = []
             if r.get("review_subtype"):

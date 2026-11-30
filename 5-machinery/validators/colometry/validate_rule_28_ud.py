@@ -87,6 +87,14 @@ BOOKS = [
 ]
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def _is_frame_advcl(sent: Sentence, advcl: Token, *, speech_verb: Token | None = None) -> bool:
     """
     Return True if this advcl is a genuine scene-setting frame BEFORE speech —
@@ -341,7 +349,7 @@ def main():
     if strong_violations:
         print("STRONG-SPLIT-CANDIDATE instances (first 5):")
         print("-" * 72)
-        for v in strong_violations[:5]:
+        for v in strong_violations[:_show(5)]:
             print(f"  [{v['book']}] sent={v['sent_id']}")
             print(f"    speech verb: {v['verb_form']!r} (lemma={v['verb_lemma']}) "
                   f"line {v['verb_line']}")
@@ -356,7 +364,7 @@ def main():
 
     print("PASS instances (first 5):")
     print("-" * 72)
-    for p in all_passes[:5]:
+    for p in all_passes[:_show(5)]:
         print(f"  [{p['book']}] sent={p['sent_id']}")
         print(f"    speech verb: {p['verb_form']!r} (lemma={p['verb_lemma']}) "
               f"line {p['verb_line']}")

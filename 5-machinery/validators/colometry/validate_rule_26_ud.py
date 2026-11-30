@@ -49,6 +49,14 @@ KNOWN_PRED_ADJ = {
 }
 
 
+import os as _os_full_report
+
+
+def _show(n):
+    """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
+    return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
 def scan_book(book_id: str) -> list[dict]:
     v2_path, conllu_path = book_paths(book_id)
     sentences = load_conllu(conllu_path)
@@ -157,7 +165,7 @@ def main():
         if not items:
             return
         print(f"--- {label} (up to {n} samples) ---")
-        for r in items[:n]:
+        for r in items[:_show(n)]:
             reason = f"  reason={r['review_reason']}" if r["review_reason"] else ""
             print(f"  [{r['book']}] sent={r['sent_id']}{reason}")
             print(f"    head: {r['head_form']!r} (lemma={r['head_lemma']}, upos={r['head_upos']}) "
