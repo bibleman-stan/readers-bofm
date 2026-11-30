@@ -187,12 +187,24 @@ def _series_member_with_complement(tok, by_id):
         if not is_head and any(r in ("nsubj", "csubj", "expl") for r in own):
             return False
         return not any(r in COMPLEMENT_RELS + ("obl", "advcl", "iobj") for r in own)
-    if _bare(head, True):
+    # m37 (c) as narrowed by atu-method audit round 3 (framework 0019f8d): the series
+    # stays whole only when its verbs share ONE auxiliary or modal ("may live and move and
+    # do"), or when it is a pair ("And I looked and beheld a tree"). A run of three or
+    # more independently finite verbs keeps its lines; a bare member joins only the verb
+    # before it ("the first came and stood before my father, / and gave unto him a book, /
+    # and bade him that he should read").
+    sibs = [s for s in kids(head, by_id)
+            if (s.deprel or "").split(":")[0] == "conj" and s.upos == "VERB"]
+    any_bare = _bare(head, True) or any(_bare(s, False) for s in sibs if s is not tok)
+    shared_aux = any((c.deprel or "").startswith("aux") for c in kids(head, by_id)) and \
+        not any((c.deprel or "").startswith("aux") for c in ks)
+    if any_bare and (shared_aux or len(sibs) + 1 < 3):
         return False
-    for sib in kids(head, by_id):
-        if (sib.deprel or "").split(":")[0] == "conj" and sib.upos == "VERB" and sib is not tok \
-           and _bare(sib, False):
-            return False
+    # "a bare member joins only the verb before it": never split a member off when a LATER
+    # bare member would then sit on a line by itself ("and told Helaman all the things which
+    # he had seen, / and heard, and done" - Helaman 2:9, the parser hangs "heard" on the run)
+    if any(_bare(s, False) and _i(s.id) > _i(tok.id) for s in sibs):
+        return False
     more = any(r in ("obl", "advcl", "ccomp", "xcomp", "iobj") for r in rels)
     members = sum(1 for c in kids(head, by_id)
                   if (c.deprel or "").split(":")[0] == "conj" and c.upos == "VERB") + 1

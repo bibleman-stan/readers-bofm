@@ -379,7 +379,9 @@ Hearken, O ye house of Israel, and hear the words of me, a prophet of the Lord.
 5:3
 For behold, thus saith the Lord,
 I will liken thee, O house of Israel, like unto a tame olive tree, which a man took and nourished in his vineyard;
-and it grew, and waxed old, and began to decay.
+and it grew,
+and waxed old,
+and began to decay.
 
 5:4
 And it came to pass that the master of the vineyard went forth, and he saw that his olive tree began to decay;
