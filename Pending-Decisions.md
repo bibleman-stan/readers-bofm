@@ -35,6 +35,10 @@ split every member. **Options:** (a) your way — each member of a series of pre
 takes a line; (b) keep the rule and drop the pins; (c) split only when a member is a
 full thought on its own (has its own object or complement). **Recommend (c)**: it
 covers all three verses and keeps short pairs ("arise and go") together.
+*Further evidence (your Alma 12:15 re-break, 2026-11-30):* "we must come forth and
+stand before him in his glory, … and dominion, / and acknowledge to our everlasting
+shame that …" — you split off the member with its own complement and kept "come forth
+and stand" together, which is exactly (c).
 
 **a31 — A purpose clause after a list: whose purpose is it?**
 18:8 "… and are willing to bear one another's burdens, that they may be light". a21
@@ -52,9 +56,10 @@ that-clauses on their own lines (a21 stack). You kept the first on the line of t
 it completes ("a witness … that ye have entered"), and split the rest. **Options:**
 (a) your way, everywhere — the first member stays with the word it completes, later
 members each take a line; (b) keep all members on their own lines (today's rule).
-**Recommend asking yourself on one more pair before ruling:** Alma 12:15 "acknowledge …
-that all his judgments are just; / that he is just in all his works, / and that he is
-merciful …" — would you join the first there too?
+*Further evidence:* you re-broke Alma 12:15 (2026-11-30) the same way — "and acknowledge
+to our everlasting shame that all his judgments are just; / that he is just in all his
+works, / and that he is merciful …, / and that he has all power …". Two verses, one
+pattern. **Recommend (a).** (Both verses are pinned to your lines until you rule.)
 
 ---
 
