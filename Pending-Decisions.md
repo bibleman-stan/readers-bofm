@@ -16,14 +16,6 @@ place to look, in every repo.
 
 ---
 
-
-
-
-
-
-
-
-
 ### a10 — [2026-08-07] Repo reorganisation — move `data/`?
 
 **Context.** Stage A (numbered top-level folders `1-method/` … `4-process/`) was done
