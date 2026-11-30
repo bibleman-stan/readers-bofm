@@ -312,6 +312,10 @@ def colon_eligible(toks, j, mech):
         return False
     before = content(toks[:j])
     prev = before[-1] if before else None
+    # the interjection is never a noun: "there is a WO pronounced upon him" (Mosiah 2:33)
+    # is the noun "woe" with its article, not the amplifier "Wo unto …"
+    if toks[j].upos in ("NOUN", "PROPN") or (prev is not None and prev.upos == "DET"):
+        return False
     if m == "even":
         if prev is not None and (prev.form or "").lower() in ("yea", "and"):
             return False                      # stacked: break before yea, not here
@@ -368,7 +372,12 @@ def marker_split(segs, mech):
                     back = False
                 fwd = any(str(p.head) in piece for p in prev_toks
                           if _i(p.id) is not None and _i(p.id) < _i(m.id))
-                if back or fwd:
+                # the amplifier's own series continuing is not the main thought resuming:
+                # "even the God of Abraham, and the God of Isaac, and the God of Jacob"
+                # (Mormon 9:11) - same relation to the same head as the amplified phrase
+                series = str(r.head) == str(rm.head) and \
+                    (r.deprel or "").split(":")[0] == (rm.deprel or "").split(":")[0]
+                if (back or fwd) and not series:
                     cut = k
                 break
         if cut is None:
@@ -464,6 +473,8 @@ def post(base, lines):
             continue
         if re.search(r"(?i)\bthat\s*:\s*$", tail):    # "thou saidst that:" before a quotation
             continue
+        if re.fullmatch(r"(?i)\s*that\s*[,;]\s*", tail):  # "strong concerning that," (Alma 7:17):
+            continue                                       # the pronoun, not the complementizer
         if re.match(r"(?i)\s*now\b", tail) and re.search(r"(?i)\b(until|till|since|from|unto|even)\s*$", L[i][:m.start()]):
             continue                                   # "…until now," - an adverb
         if re.search(r"\b(say|saith|said)\b", L[i], re.I) and tail.strip(" ,;:").lower() in ("yea", "nay"):

@@ -9,10 +9,52 @@ several decisions carries one ID per decision, so each can be closed on its own.
 - **To close one, say so by ID:** *"close a7: waive"*.
 - **When closed, it leaves this file** and is entered in the log under the same ID.
 - **IDs are never renumbered or reused.** A new decision takes the next unused number
-  (next: **a30**).
+  (next: **a33**).
 
 Same name and format as `atu-nlp-wiki/Pending-Decisions.md`, deliberately — one
 place to look, in every repo.
+
+---
+
+### a30–a32 — [2026-11-30] Three rule questions raised by your Mosiah 2 and 18 hand edits
+
+**Context.** You re-broke Mosiah 2:21, 18:8, 18:9 and 18:10 by feel. The regenerated
+text would have overwritten those lines, so they are now **pins** (in `overrides.json`,
+decision a13) and ship exactly as you wrote them. Under a13 a pin that shows a rule is
+missing goes here; once you decide and the rule is in the code, the pin is dropped.
+Each question below is what the rules do today vs what you did.
+
+**a30 — Members of a series that share one subject: own lines?**
+"him who has created you from the beginning, / and is preserving you from day to day,
+/ by lending you breath …" (2:21) · "as ye are desirous to come into the fold of God, /
+and to be called his people, / and are willing to bear one another's burdens" (18:8) ·
+"yea, and comfort those that stand in need of comfort, / and to stand as witnesses of
+God …" (18:9). The rules keep each series on one line, because the later members share
+the first one's subject and the canon binds a predicate with no subject of its own. You
+split every member. **Options:** (a) your way — each member of a series of predicates
+takes a line; (b) keep the rule and drop the pins; (c) split only when a member is a
+full thought on its own (has its own object or complement). **Recommend (c)**: it
+covers all three verses and keeps short pairs ("arise and go") together.
+
+**a31 — A purpose clause after a list: whose purpose is it?**
+18:8 "… and are willing to bear one another's burdens, that they may be light". a21
+splits a trailing purpose clause after a list (the purpose belongs to the whole list),
+so the rules give "… bear one another's burdens, / that they may be light". You joined
+it: the burdens are what is made light — the purpose belongs to the last member only.
+**Options:** (a) the a21 list license applies only when the purpose belongs to the
+whole list — judged by what the purpose clause is about (here "they" = the burdens);
+(b) leave a21 as is. **Recommend (a)**; it is the precise form of what a21 meant.
+
+**a32 — First member of a that-series: with its word, or on its own line?**
+18:10 "as a witness before him that ye have entered into a covenant with him, / that ye
+will serve him …, / that he may pour out his Spirit …". The rules put all three
+that-clauses on their own lines (a21 stack). You kept the first on the line of the word
+it completes ("a witness … that ye have entered"), and split the rest. **Options:**
+(a) your way, everywhere — the first member stays with the word it completes, later
+members each take a line; (b) keep all members on their own lines (today's rule).
+**Recommend asking yourself on one more pair before ruling:** Alma 12:15 "acknowledge …
+that all his judgments are just; / that he is just in all his works, / and that he is
+merciful …" — would you join the first there too?
 
 ---
 

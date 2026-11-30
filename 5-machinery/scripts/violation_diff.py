@@ -95,7 +95,48 @@ def run(path, mode, text_dir, flat_dir, conllu_dir, extra):
         return -1, "TIMEOUT"
 
 
-def records(out, jsonl):
+LOC_RE = re.compile(r"\b([\w.-]+?)\.txt:(\d+)(?:-(\d+))?")
+ARROW_RE = re.compile(r"->\s*(\d+)\b")
+BOOK_TAG_RE = re.compile(r"^\s*\[([\w-]+)\]")
+
+
+class Anchor:
+    """Turns a line number in one text into what does not move between texts: the verse
+    reference. Validators print locations as `file.txt:1754` or `->694`; line numbers
+    shift by hundreds once a regeneration adds lines, so without this every such
+    violation reads as cleared-and-new. (The line's words are NOT part of the identity:
+    a re-broken line still carrying the same violation in the same verse persists.)"""
+
+    def __init__(self, text_dir):
+        self.lines = {}                                  # book id -> list of lines
+        for f in Path(text_dir).glob("*-v2.txt"):
+            b = book_id(f.name)
+            if b:
+                self.lines[b] = f.read_text(encoding="utf-8").splitlines()
+
+    def at(self, book, n):
+        L = self.lines.get(book)
+        if not L or not 1 <= n <= len(L):
+            return f"{book}:?{n}"
+        ref = next((L[i].strip() for i in range(n - 1, -1, -1)
+                    if re.fullmatch(r"\d+:\d+", L[i].strip())), "?")
+        return f"{book} {ref}"
+
+    def apply(self, rec):
+        def loc(m):
+            name = m.group(1)
+            b = book_id(name + ".txt") or name
+            lo = int(m.group(2))
+            hi = int(m.group(3)) if m.group(3) else lo
+            return " / ".join(self.at(b, k) for k in range(lo, hi + 1))
+        rec = LOC_RE.sub(loc, rec)
+        tag = BOOK_TAG_RE.match(rec)
+        if tag:
+            rec = ARROW_RE.sub(lambda m: "-> " + self.at(tag.group(1), int(m.group(1))), rec)
+        return rec
+
+
+def records(out, jsonl, anchor=None):
     recs = []
     for ln in out.splitlines():
         s = ln.strip()
@@ -107,6 +148,8 @@ def records(out, jsonl):
             except json.JSONDecodeError:
                 pass
         elif RECORD_RE.search(ln) and not s.startswith(("RESULT", "=")):
+            if anchor is not None:
+                s = anchor.apply(s)
             recs.append(re.sub(r"\s+", " ", LINE_NO_RE.sub("", s)).strip())
     return recs
 
@@ -129,6 +172,7 @@ def main():
     flat_dep, flat_cand = tmp / "deployed", tmp / "candidate"
     flat_copy(DEPLOYED, flat_dep)
     flat_copy(cand, flat_cand)
+    anc_dep, anc_cand = Anchor(DEPLOYED), Anchor(cand)
 
     vals = [p for sub in ("syntax", "colometry") for p in sorted((VAL / sub).glob("validate_*.py"))]
     if a.only:
@@ -145,7 +189,7 @@ def main():
             print(f"{p.name}: docs-only", flush=True)
             continue
         rc_c, out_c = run(p, mode, cand, flat_cand, a.conllu_dir, extra)
-        rd, rcands = Counter(records(out_d, jsonl)), Counter(records(out_c, jsonl))
+        rd, rcands = Counter(records(out_d, jsonl, anc_dep)), Counter(records(out_c, jsonl, anc_cand))
         new, cleared = rcands - rd, rd - rcands
         rows.append((p.name, mode, count_of(out_d), count_of(out_c), sum(rd.values()),
                      sum(rcands.values()), sum(new.values()), sum(cleared.values())))
