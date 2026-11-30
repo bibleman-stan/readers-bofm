@@ -1,0 +1,23 @@
+# The guest list: the ONLY paths published to bomreader.com.
+#
+# .github/workflows/pages.yml copies exactly these into the site and nothing
+# else, so notes, canon, scripts and working data stay on GitHub only. A path
+# the reader needs but this list omits will 404 on the site — add it here.
+# One path per line; a folder means everything under it.
+
+index.html
+sw.js
+manifest.json
+icon-192.png
+icon-512.png
+annotations.js
+narration.js
+books/
+audio/
+data/search_index.json
+data/stem_index.json
+
+# Not CNAME: under Actions publishing the custom domain lives in the repo's
+# Pages settings, and Pages never served the CNAME file anyway.
+# audio/ is ~1.5 GB, above GitHub's documented 1 GB published-site limit. If a
+# deploy is ever refused for size, audio is the reason, not this list.
