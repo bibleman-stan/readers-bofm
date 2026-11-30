@@ -9,7 +9,7 @@ A web-based reading app for the Book of Mormon (bomreader.com). Designed for ESL
 - **Hosting:** GitHub Pages
 - **Stack:** Vanilla HTML/CSS/JS single-page app, Python 3 build scripts, Google Fonts (Literata), dark theme default
 - **Local dev:** `python -m http.server 8000` (file:// won't work — books load via fetch)
-- **User:** Stan (thebibleman77@gmail.com)
+- **User:** Stan
 
 ## Key Files
 

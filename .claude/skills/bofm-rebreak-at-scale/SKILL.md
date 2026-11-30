@@ -5,7 +5,7 @@ description: Apply a segmentation change to the whole Book of Mormon corpus and 
 
 # Re-breaking BoFM at scale
 
-**This skill invents nothing.** Every step below is an existing, working script in `scripts/`. What was missing was a written record of the *order* and *which gates are not optional* — that knowledge lived in ~70 script filenames and in the git history of how they were chained, which is why it is easy to have built this and not recall it.
+**This skill invents nothing.** Every step below is an existing, working script in `5-machinery/scripts/`. What was missing was a written record of the *order* and *which gates are not optional* — that knowledge lived in ~70 script filenames and in the git history of how they were chained, which is why it is easy to have built this and not recall it.
 
 **The invariant:** the mechanism is the same for every structural class. Only the candidate-generator changes. "Apply Marschall-style re-breaks" and "sweep the and-that UD class" are the same pipeline with a different step 1.
 
@@ -20,17 +20,17 @@ Normalize the output through `audit_to_candidates.py` → a candidate JSON in `d
 ### 2. Build the adjudication workflow
 
 ```
-py -3 scripts/build_spray_workflow.py <CLASS> --pilot
+py -3 5-machinery/scripts/build_spray_workflow.py <CLASS> --pilot
 ```
 
-Writes a self-contained Workflow script to `scripts/workflows/`. The generated shape is fixed and is the canonical v2-spray: **Sonnet adjudicates per verse → 2 parallel Opus audits (over-merge lens + atomicity lens) → survivors of BOTH returned.** For book-scale work, chunked variants already exist (`bofm-book-audit-1nephi-chunk0of5.js` and siblings).
+Writes a self-contained Workflow script to `5-machinery/scripts/workflows/`. The generated shape is fixed and is the canonical v2-spray: **Sonnet adjudicates per verse → 2 parallel Opus audits (over-merge lens + atomicity lens) → survivors of BOTH returned.** For book-scale work, chunked variants already exist (`bofm-book-audit-1nephi-chunk0of5.js` and siblings).
 
 **The workflow HALTS at survivors. Deploy is a separate gated decision and must never be folded into the script.**
 
 ### 3. Apply survivors
 
 ```
-py -3 scripts/apply_spray_survivors.py <spray-output.json>
+py -3 5-machinery/scripts/apply_spray_survivors.py <spray-output.json>
 ```
 
 Revalidates parity against the v0 master (text-identical, breaks moved only), writes to `data/text-files/v2-adjudicated/overrides.json` — currently **911 entries**, this is the deployed override layer — and to the gold yardstick as regression substrate with genre auto-tagging, then runs the twin-flag scan.
@@ -38,7 +38,7 @@ Revalidates parity against the v0 master (text-identical, breaks moved only), wr
 ### 4. Regenerate
 
 ```
-PYTHONPATH=../atu-method .venv/Scripts/python.exe scripts/bofm_generate.py <book> <chapter>
+PYTHONPATH=../atu-method .venv/Scripts/python.exe 5-machinery/scripts/bofm_generate.py <book> <chapter>
 ```
 
 Live parse is `data/parses/v0-cache-conllu/<book>.conllu` (lever-2 LLM-corrected) — **never** `data/parses/ensemble/stanza/`, which is superseded reference only.
@@ -46,7 +46,7 @@ Live parse is `data/parses/v0-cache-conllu/<book>.conllu` (lever-2 LLM-corrected
 ### 5. The gate that actually decides — quality_meter
 
 ```
-py -3 scripts/quality_meter.py --candidate <v2dir> --baseline git:HEAD --out package.json
+py -3 5-machinery/scripts/quality_meter.py --candidate <v2dir> --baseline git:HEAD --out package.json
 ```
 
 Read its docstring; it states the problem precisely: *"The canon validators catch canon-conformance but NOT over-merge, and the bidir gate is Stanza-circular."* It diffs candidate against baseline, isolates only verses whose segmentation changed, and emits an adjudication package. An LLM pass classifies each change improvement / regression / neutral; `tally()` returns net and by-genre.

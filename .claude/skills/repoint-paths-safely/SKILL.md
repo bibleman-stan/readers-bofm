@@ -39,7 +39,7 @@ be rewritten when renaming *this* repo's `handoffs/`. A negative lookbehind for
 ### 2. Move with `git mv`, and know that it stages
 
 `git mv` puts the rename in the index immediately. If you then stage other work,
-`validators/check_commit_scope.py` will refuse the mixed commit. Either commit
+`5-machinery/validators/check_commit_scope.py` will refuse the mixed commit. Either commit
 the move on its own or `git restore --staged` the parts that belong elsewhere.
 
 ### 3. Rewrite references — walk everything except the record
@@ -87,9 +87,9 @@ looking?* If the latter, the fix belongs in the instrument's notion of scope.
 ### 6. Verify — both checkers, and read the file count
 
 ```
-py -3 validators/colometry/validate_doc_pointers.py
-py -3 validators/colometry/validate_canon_retirement_residue.py
-cd ../atu-method && py -3 scripts/check_broken_pointers.py
+py -3 5-machinery/validators/colometry/validate_doc_pointers.py
+py -3 5-machinery/validators/colometry/validate_canon_retirement_residue.py
+cd ../atu-method && py -3 5-machinery/scripts/check_broken_pointers.py
 ```
 
 **Read "Files scanned: N", not just the violation count.** A drop in N is a

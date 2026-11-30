@@ -23,7 +23,7 @@ Hebrew poetry) can be overlaid. Audio narration is available per chapter.
 | `data/text-files/v2/` | Canonical source text files (one ATU per line). |
 | `data/parses/llm-direct/` | CoNLL-U Universal-Dependencies parses, used by validators. |
 | `data/syntax-reference/` | UD-taxonomy and other rule-reference tables. |
-| `validators/` | Python rule-detector and applier suite (see Method section). |
+| `5-machinery/validators/` | Python rule-detector and applier suite (see Method section). |
 | `1-method/colometry-canon.md` | Operational rule canon (BoFM-specific §5). |
 | `audio/` | Narration MP3 files. |
 
@@ -50,8 +50,8 @@ auditable rule canon that combines:
   empirical evidence, intellectual lineage, adversarial history — at
   [`atu-method/2-evidence/scholarship/bofm/`](https://github.com/bibleman-stan/atu-method/tree/main/2-evidence/scholarship/bofm).
 
-The validator suite (`validators/`) implements each rule as a UD-query or
-surface-pattern detector. The pre-commit hook runs `validators/run_all.py`
+The validator suite (`5-machinery/validators/`) implements each rule as a UD-query or
+surface-pattern detector. The pre-commit hook runs `5-machinery/validators/run_all.py`
 in `--baseline-check` mode to prevent regressions.
 
 ## Local development
@@ -103,15 +103,15 @@ Then bump the service-worker cache version in `sw.js` (find
 ### Running validators
 
 ```bash
-python validators/run_all.py
-python validators/run_all.py --baseline-check     # what the pre-commit hook runs
-python validators/run_all.py --update-baseline    # after intentional changes
+python 5-machinery/validators/run_all.py
+python 5-machinery/validators/run_all.py --baseline-check     # what the pre-commit hook runs
+python 5-machinery/validators/run_all.py --update-baseline    # after intentional changes
 ```
 
 Install the pre-commit hook once:
 
 ```bash
-bash validators/hooks/install.sh
+bash 5-machinery/validators/hooks/install.sh
 ```
 
 ## Related work
@@ -139,4 +139,4 @@ please cite per [`atu-method`'s CITATION.cff](https://github.com/bibleman-stan/a
 
 ## Contact
 
-`thebibleman77@gmail.com`
+https://github.com/bibleman-stan
