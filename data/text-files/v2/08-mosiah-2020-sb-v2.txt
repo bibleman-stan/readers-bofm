@@ -43,7 +43,8 @@ And it came to pass that after king Benjamin had made an end of teaching his son
 therefore, he thought it expedient that he should confer the kingdom upon one of his sons.
 
 1:10
-Therefore, he had Mosiah brought before him; and these are the words which he spake unto him, saying:
+Therefore, he had Mosiah brought before him;
+and these are the words which he spake unto him, saying:
 My son, I would that ye should make a proclamation throughout all this land among all this people, or the people of Zarahemla, and the people of Mosiah who dwell in the land, that thereby they may be gathered together;
 for on the morrow I shall proclaim unto this my people out of mine own mouth that thou art a king and a ruler over this people, whom the Lord our God hath given us.
 
@@ -159,8 +160,7 @@ And behold also, if I, whom ye call your king, who has spent his days in your se
 O how you ought to thank your heavenly King!
 
 2:20
-I say unto you, my brethren,
-that if you should render all the thanks and praise which your whole soul has power to possess, to that God who has created you, and has kept and preserved you, and has caused that ye should rejoice, and has granted that ye should live in peace one with another--
+I say unto you, my brethren, that if you should render all the thanks and praise which your whole soul has power to possess, to that God who has created you, and has kept and preserved you, and has caused that ye should rejoice, and has granted that ye should live in peace one with another--
 
 2:21
 I say unto you that if ye should serve him who has created you from the beginning,
@@ -246,8 +246,7 @@ therefore, they are just and true.
 
 2:36
 And now, I say unto you, my brethren, that after ye have known and have been taught all these things, if ye should transgress and go contrary to that which has been spoken, that ye do withdraw yourselves from the Spirit of the Lord,
-that it may have no place in you to guide you in wisdom's paths
-that ye may be blessed, prospered, and preserved--
+that it may have no place in you to guide you in wisdom's paths that ye may be blessed, prospered, and preserved --
 
 2:37
 I say unto you, that the man that doeth this, the same cometh out in open rebellion against God;
@@ -461,8 +460,7 @@ The man has brought upon himself his misery;
 therefore I will stay my hand, and will not give unto him of my food, nor impart unto him of my substance that he may not suffer, for his punishments are just --
 
 4:18
-But I say unto you, O man,
-whosoever doeth this the same hath great cause to repent;
+But I say unto you, O man, whosoever doeth this the same hath great cause to repent;
 and except he repenteth of that which he hath done
 he perisheth forever,
 and hath no interest in the kingdom of God.
@@ -707,7 +705,9 @@ that thereby they might gather themselves together to the temple, to hear the wo
 
 7:18
 And it came to pass that when they had gathered themselves together that he spake unto them in this wise, saying:
-O ye, my people, lift up your heads and be comforted; for behold, the time is at hand, or is not far distant, when we shall no longer be in subjection to our enemies, notwithstanding our many strugglings, which have been in vain; yet I trust there remaineth an effectual struggle to be made.
+O ye, my people, lift up your heads and be comforted;
+for behold, the time is at hand, or is not far distant, when we shall no longer be in subjection to our enemies, notwithstanding our many strugglings, which have been in vain;
+yet I trust there remaineth an effectual struggle to be made.
 
 7:19
 Therefore, lift up your heads, and rejoice, and put your trust in God, in that God who was the God of Abraham, and Isaac, and Jacob; and also, that God who brought the children of Israel out of the land of Egypt, and caused that they should walk through the Red Sea on dry ground, and fed them with manna that they might not perish in the wilderness;
@@ -833,11 +833,11 @@ Therefore I said unto thee:
 Canst thou translate?
 
 8:12
-And I say unto thee again:
-Knowest thou of any one that can translate?
+And I say unto thee again: Knowest thou of any one that can translate?
 For I am desirous that these records should be translated into our language;
 for, perhaps, they will give us a knowledge of a remnant of the people who have been destroyed, from whence these records came;
-or, perhaps, they will give us a knowledge of this very people who have been destroyed; and I am desirous to know the cause of their destruction.
+or, perhaps, they will give us a knowledge of this very people who have been destroyed;
+and I am desirous to know the cause of their destruction.
 
 8:13
 Now Ammon said unto him:
@@ -1119,7 +1119,9 @@ and he caused a breastwork to be built before them, that they might rest their b
 
 11:12
 And it came to pass that he built a tower near the temple;
-yea, a very high tower, even so high that he could stand upon the top thereof and overlook the land of Shilom, and also the land of Shemlon, which was possessed by the Lamanites; and he could even look over all the land round about.
+yea, a very high tower,
+even so high that he could stand upon the top thereof and overlook the land of Shilom, and also the land of Shemlon, which was possessed by the Lamanites;
+and he could even look over all the land round about.
 
 11:13
 And it came to pass that he caused many buildings to be built in the land Shilom; and he caused a great tower to be built on the hill north of the land Shilom, which had been a resort for the children of Nephi at the time they fled out of the land;
@@ -2195,7 +2197,8 @@ for they fought like lions for their prey.
 And it came to pass that the people of Limhi began to drive the Lamanites before them;
 yet they were not half so numerous as the Lamanites.
 But they fought for their lives, and for their wives, and for their children;
-therefore they exerted themselves and like dragons did they fight.
+therefore they exerted themselves
+and like dragons did they fight.
 
 20:12
 And it came to pass that they found the king of the Lamanites among the number of their dead;
@@ -2328,7 +2331,8 @@ even to the dust,
 subjecting themselves to the yoke of bondage, submitting themselves to be smitten, and to be driven to and fro, and burdened, according to the desires of their enemies.
 
 21:14
-And they did humble themselves even in the depths of humility;
+And they did humble themselves
+even in the depths of humility;
 and they did cry mightily to God;
 yea, even all the day long did they cry unto their God that he would deliver them out of their afflictions.
 
@@ -2701,8 +2705,7 @@ and he did know the thoughts of their hearts.
 
 24:13
 And it came to pass that the voice of the Lord came to them in their afflictions, saying:
-Lift up your heads and be of good comfort,
-for I know of the covenant which ye have made unto me;
+Lift up your heads and be of good comfort, for I know of the covenant which ye have made unto me;
 and I will covenant with my people and deliver them out of bondage.
 
 24:14
@@ -3003,8 +3006,7 @@ And whosoever repented of their sins and did confess them,
 them he did number among the people of the church;
 
 26:36
-And them that would not confess their sins and repent of their iniquity,
-the same were not numbered among the people of the church,
+And them that would not confess their sins and repent of their iniquity, the same were not numbered among the people of the church,
 and their names were blotted out.
 
 26:37
@@ -3281,7 +3283,8 @@ and they were scattered abroad upon the face of all the earth,
 yea, and even from that time back until the creation of Adam.
 
 28:18
-Now this account did cause the people of Mosiah to mourn exceedingly, yea, they were filled with sorrow;
+Now this account did cause the people of Mosiah to mourn exceedingly,
+yea, they were filled with sorrow;
 nevertheless it gave them much knowledge, in the which they did rejoice.
 
 28:19

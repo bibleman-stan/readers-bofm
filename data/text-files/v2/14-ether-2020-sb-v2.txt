@@ -125,7 +125,8 @@ And it came to pass that the brother of Jared did cry unto the Lord, and the Lor
 
 1:38
 And it came to pass that Jared spake again unto his brother, saying:
-Go and inquire of the Lord whether he will drive us out of the land, and if he will drive us out of the land, cry unto him whither we shall go.
+Go and inquire of the Lord whether he will drive us out of the land,
+and if he will drive us out of the land, cry unto him whither we shall go.
 And who knoweth
 but the Lord will carry us forth into a land which is choice above all the earth?
 And if it so be, let us be faithful unto the Lord, that we may receive it for our inheritance.
@@ -220,9 +221,9 @@ And it came to pass at the end of four years that the Lord came again unto the b
 And the brother of Jared repented of the evil which he had done, and did call upon the name of the Lord for his brethren who were with him.
 And the Lord said unto him:
 I will forgive thee and thy brethren of their sins;
-but thou shalt not sin any more,
-for ye shall remember that my Spirit will not always strive with man;
-wherefore, if ye will sin until ye are fully ripe ye shall be cut off from the presence of the Lord.
+but thou shalt not sin any more, for ye shall remember that my Spirit will not always strive with man;
+wherefore, if ye will sin until ye are fully ripe
+ye shall be cut off from the presence of the Lord.
 And these are my thoughts upon the land which I shall give you for your inheritance;
 for it shall be a land choice above all other lands.
 
@@ -340,8 +341,8 @@ And the Lord said unto him:
 Believest thou the words which I shall speak?
 
 3:12
-And he answered: Yea, Lord,
-I know that thou speakest the truth,
+And he answered:
+Yea, Lord, I know that thou speakest the truth,
 for thou art a God of truth, and canst not lie.
 
 3:13
