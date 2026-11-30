@@ -101,27 +101,6 @@ estimated; possibly ElevenLabs credits if re-synthesis is needed.
 
 ---
 
-### a29 — [2026-11-30] Commit today's work
-
-**The ask.** Today's rulings and instruments exist only on this laptop: `Decision-Log.md`,
-`Pending-Decisions.md`, `1-method/discourse-word-table.md`, the evidence reports and
-reading sheet, the pin README, the scripts (`trial_approved_rules.py`, `pin_audit.py`,
-`discourse_marker_census.py`, `short_calibration_sheet.py`), and the port
-(`bofm_decisions.py` + the wiring in `bofm_v1_fabric.py` / `bofm_generate.py`, verified to
-reproduce the Mosiah trial on all 785 verses).
-
-**Options.** (a) **commit everything except your hand edits to the Mosiah v2 file** (those
-become reasoned pins under a13 first) · (b) commit the docs and evidence now, hold the
-port until the [§7.3](<../atu-method/1-method/framework.md#§7.3 Mandatory-audit triggers (12 categories)>) audit.
-
-**Recommendation: (a).** The audit's own loop finding is that "the instrument must land
-with the finding"; the port is what the audit will examine; and committing code changes
-nothing on the site until the text is regenerated. *Cost:* anyone regenerating from the
-committed code now gets the new rules — atu-method knows, and regenerates only into
-outside folders.
-
----
-
 ### a10 — [2026-08-07] Repo reorganisation — move `data/`?
 
 **Context.** Stage A (numbered top-level folders `1-method/` … `4-process/`) was done
