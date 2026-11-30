@@ -63,40 +63,6 @@ pattern. **Recommend (a).** (Both verses are pinned to your lines until you rule
 
 ---
 
-### a33 — [2026-11-30] Does a citation of scripture count as a quotation?
-
-**Context.** Your re-break of Alma 12:21 (pinned, ships as you wrote it):
-"What does the scripture mean, which saith that / God placed cherubim and a flaming
-sword on the east of the garden of Eden, / lest our first parents should enter …".
-What follows "saith that" is Genesis 3:22–24, paraphrased.
-
-**What the rules say today.** "saith **that** X" is reported speech, which stays joined
-(a17), and a joining *that* never ends a line. atu-method's m33 counts quote-status
-only when it is shown by a deictic shift (the quoted words have their own "I", "you",
-"here", "now"). "God placed …" is third person, so nothing shifts — and a citation of
-*narrative* scripture never can, because the source is itself third-person narrative.
-So the rules cannot see this as a quotation, and the break is not licensed.
-
-**The case for your break.** In Early Modern English "saith that" before a cited text
-works like a colon — the *that* introduces the words, it does not subordinate them
-(like Greek *hoti* introducing a direct quotation, which the GNT engine already
-handles). The text even marks the source: "the scripture … saith". The canon already
-keeps *that* on the frame line before a quotation ("thou saidst that:").
-
-**Options.** (a) A citation of scripture — a speech verb whose subject is the scripture,
-a prophet's words, or "it is written", followed by the cited words — counts as a
-quotation: the citation starts its own line and *that* stays on the frame line; (b) keep
-today's rule (cited words introduced by *that* stay joined).
-**Recommend (a)** — it is the case m33's deictic test cannot reach, and the subject
-("the scripture saith") marks it without guessing. Goes to atu-method too, since m33 is
-theirs.
-
-(The other break in your 12:21, before "lest our first parents …", is grammatical: a
-negative-purpose clause, a real clause boundary that a21 ranks low by default; the
-line's length — 42 words — is what made you look, which is what a5's length flag is for.)
-
----
-
 ### a10 — [2026-08-07] Repo reorganisation — move `data/`?
 
 **Context.** Stage A (numbered top-level folders `1-method/` … `4-process/`) was done
