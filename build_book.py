@@ -2671,7 +2671,7 @@ _LINE_INDEX_PATTERN = re.compile(
 def inject_line_indices(html):
     """Walk chapter HTML in document order and tag each pericope-header div
     and each .line / .line.verse-normal span with data-line-index="N",
-    matching exactly the walk order in scripts/generate_audio.py.
+    matching exactly the walk order in 5-machinery/scripts/generate_audio.py.
 
     These attributes are the single source of truth that audio-manifest
     `lineIndex` values map to. Skips .line.verse-diff (KJV-diff alternate),

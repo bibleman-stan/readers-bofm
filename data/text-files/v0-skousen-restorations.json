@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "documentation": "Token-level restorations of 1830 readings where post-1837 emendations obscured clausal structure. Applied as preprocessing before Stanza parse in scripts/bofm_generate.py read_v0(). Em-dashes are not used (punctuation has zero force in our system); structural signal is restored by inserting/replacing the original word(s) per Skousen. Operations: insert_after (anchor + new token) and replace (substring substitution). Source canon: Skousen, Analysis of Textual Variants of the Book of Mormon (3rd ed.) and Critical Text of the Book of Mormon. Each entry must cite the clausal warrant.",
+  "documentation": "Token-level restorations of 1830 readings where post-1837 emendations obscured clausal structure. Applied as preprocessing before Stanza parse in 5-machinery/scripts/bofm_generate.py read_v0(). Em-dashes are not used (punctuation has zero force in our system); structural signal is restored by inserting/replacing the original word(s) per Skousen. Operations: insert_after (anchor + new token) and replace (substring substitution). Source canon: Skousen, Analysis of Textual Variants of the Book of Mormon (3rd ed.) and Critical Text of the Book of Mormon. Each entry must cite the clausal warrant.",
   "restorations": [
     {
       "ref": "Alma 37:41",

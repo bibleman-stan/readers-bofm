@@ -10,16 +10,17 @@ def process_line(line, swap_list):
 
 ### Data Loading
 Loads JSON files into globals:
-1. `hardy_intertext.json` → intertext index (quotations/allusions)
-2. `hardy_phrase_index.json` → phrase-level match data
-3. `kjv_diff_index.json` → KJV parallel passage diffs
-4. `pericope_index.json` → section headers (710 entries)
-5. `parallel_index.json` → Hebrew Poetry structures (619 lite)
-6. `parry_index.json` → Parry colometric overlay
+1. `kjv_diff_index.json` → KJV parallel passage diffs
+2. `pericope_index.json` → section headers (710 entries)
+3. `parallel_index.json` → Hebrew Poetry structures (619 lite)
+4. `parry_index.json` → Parry colometric overlay
 
 (Previously also loaded a geographic-references index and an
 Isaiah/Malachi contextual-glosses index — both features removed
-2026-05-16 as abandoned; see commit 82624fe for cleanup detail.)
+2026-05-16 as abandoned; see commit 82624fe for cleanup detail.
+The Hardy intertext and phrase indexes were removed 2026-08-11 in
+commit 6014b49; `load_intertext()` still looks for them and skips
+quietly when absent.)
 
 All graceful — missing files print warning but don't break.
 

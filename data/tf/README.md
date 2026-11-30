@@ -4,7 +4,7 @@ A queryable [Text-Fabric](https://annotation.github.io/text-fabric/) representat
 Mormon, in the same ecosystem format as BHSA (Hebrew), Macula, and the LXX/Vulgate fabrics — so
 BoFM can be queried structurally and compared cross-corpus (the ATU-convergence thesis).
 
-Built by [`scripts/build_tf.py`](../../scripts/build_tf.py). Regenerate: `python scripts/build_tf.py`.
+Built by [`5-machinery/scripts/build_tf.py`](../../5-machinery/scripts/build_tf.py). Regenerate: `python 5-machinery/scripts/build_tf.py`.
 
 ## Load
 

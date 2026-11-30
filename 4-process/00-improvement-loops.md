@@ -120,7 +120,7 @@ decided. But Claude Code writes every session to JSONL under
 `~/.claude/projects/<cwd-slug>/`, and that record survives compaction. A session
 here can read what `atu-method`, `meta-wiki`, or `atu-nlp-wiki` actually said.
 Tool: the user-level `JSONL: <workspace>` skill; local script
-`scripts/dump_session_tail.py`.
+`5-machinery/scripts/dump_session_tail.py`.
 
 **Evidenced three times on 2026-08-07**, and the third is the clearest case for
 the channel's value:

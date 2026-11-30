@@ -66,7 +66,7 @@ flowchart LR
 | **§7.3 audit triggers** | before any canon edit | new rules, scope claims, closed-list extensions, retiring live rules | anything not recognised as a trigger |
 | **2 parallel adversarial audits** | inside the spray Workflow | over-merge, over-fragmentation | classes the candidate scan never surfaced |
 | **Text parity** | `apply_spray_survivors.py` | any change that alters characters rather than break positions | nothing — this one is reliable |
-| **Pre-commit validators** | `.git/hooks/pre-commit` → `validators/run_all.py --baseline-check` | canon-conformance regressions per rule | **over-merge entirely**; see below |
+| **Pre-commit validators** | `.git/hooks/pre-commit` → `5-machinery/validators/run_all.py --baseline-check` | canon-conformance regressions per rule | **over-merge entirely**; see below |
 | **quality_meter** | before deploy | net defect delta vs baseline, by genre | needs an LLM adjudication pass to produce verdicts |
 | **Live-DOM verify** | after push | "commit succeeded but the page didn't change" | nothing, if actually run |
 
@@ -94,7 +94,7 @@ flowchart LR
 
 ## Current gate state (2026-08-06)
 
-`validate_doc_pointers.py` is CLEAN. Four validators sit **above baseline and are not from this session's work** — `data/`, `books/`, `validators/` were untouched:
+`validate_doc_pointers.py` is CLEAN. Four validators sit **above baseline and are not from this session's work** — `data/`, `books/`, `5-machinery/validators/` were untouched:
 
 | Validator | Baseline | Current |
 |---|---|---|

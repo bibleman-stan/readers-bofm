@@ -27,7 +27,7 @@ not.
 |---|---|
 | `bofm-rebreak-at-scale` | Applying a segmentation change to the whole corpus and shipping it — a mass re-break, a v2-spray, a UD-correction sweep. Encodes the script chain and its mandatory gates in order. |
 | `repoint-paths-safely` | Moving or renaming anything other files point at. Encodes the defects paid for on 2026-08-06/07, including the ones that blinded a gate silently. |
-| `jsonl` | `JSONL: <workspace>` — read back what a sibling session decided. Loop ⓪ in [`00-improvement-loops.md`](00-improvement-loops.md). Ships with `.claude/skills/jsonl/read_jsonl.py`; `scripts/dump_session_tail.py` does the same job from the command line. |
+| `jsonl` | `JSONL: <workspace>` — read back what a sibling session decided. Loop ⓪ in [`00-improvement-loops.md`](00-improvement-loops.md). Ships with `.claude/skills/jsonl/read_jsonl.py`; `5-machinery/scripts/dump_session_tail.py` does the same job from the command line. |
 
 ## Also available, from the global bucket
 

@@ -30,13 +30,13 @@ file on disk — read it, never reconstruct it.
 ## Do this
 
 ```
-py -3 scripts/dump_session_tail.py atu-method            # last 12 exchanges
-py -3 scripts/dump_session_tail.py meta-wiki 8 3000      # 8 exchanges, 3000-char cap
-py -3 scripts/dump_session_tail.py --list                # what workspaces exist
-py -3 scripts/dump_session_tail.py --path <file.jsonl>   # an exact transcript
+py -3 5-machinery/scripts/dump_session_tail.py atu-method            # last 12 exchanges
+py -3 5-machinery/scripts/dump_session_tail.py meta-wiki 8 3000      # 8 exchanges, 3000-char cap
+py -3 5-machinery/scripts/dump_session_tail.py --list                # what workspaces exist
+py -3 5-machinery/scripts/dump_session_tail.py --path <file.jsonl>   # an exact transcript
 ```
 
-`scripts/dump_session_tail.py` lives in this repo and travels with it. A copy of
+`5-machinery/scripts/dump_session_tail.py` lives in this repo and travels with it. A copy of
 the equivalent (`read_jsonl.py`) sits beside this file. Either fuzzy-matches the
 workspace name, picks the most recently modified transcript, and emits only
 user/assistant prose — tool calls, tool results, command echoes and system

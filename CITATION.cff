@@ -4,7 +4,6 @@ type: software
 title: "Reader's Book of Mormon: A Colometric Edition"
 authors:
   - name: "Stan the Bible Man"
-    email: "thebibleman77@gmail.com"
 date-released: "2026-05-10"
 repository-code: "https://github.com/bibleman-stan/readers-bofm"
 url: "https://bomreader.com"
@@ -31,6 +30,5 @@ references:
     title: "ATU Method: Computational Colometry for Canonical Texts"
     authors:
       - name: "Stan the Bible Man"
-        email: "thebibleman77@gmail.com"
     repository-code: "https://github.com/bibleman-stan/atu-method"
     notes: "Methodology and apparatus used to produce this edition."
