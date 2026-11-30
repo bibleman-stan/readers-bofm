@@ -257,7 +257,14 @@ def a21_reason(tok, head, sub, marks, by_id):
     if "because" in marks or "for" in marks:          # (iii-b) a23: multi-clause statement
         tsub = {id(x) for x in sub}
         top, seen = head, set()
-        while (top.deprel or "").split(":")[0] in ("advcl", "ccomp", "xcomp", "acl", "csubj") \
+        # a because-clause never climbs out of a relative / adnominal clause (acl): "we,
+        # who are despised because we take upon us the name of Christ" (Alma 46:18)
+        # explains "despised", not the sentence around it. A for-clause does climb: "for"
+        # coordinates independent clauses, so it is never really inside a relative
+        # clause - the parser only hangs it on the nearest verb (Mosiah 21:5 "no way that
+        # they could deliver themselves …, for the Lamanites had surrounded them", 27:16).
+        climb = ("advcl", "ccomp", "xcomp", "csubj") + (("acl",) if "for" in marks else ())
+        while (top.deprel or "").split(":")[0] in climb \
                 and _i(top.id) not in seen and by_id.get(_i(top.head)) is not None:
             seen.add(_i(top.id))
             top = by_id.get(_i(top.head))
