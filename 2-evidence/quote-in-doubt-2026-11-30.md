@@ -44,7 +44,7 @@ atu-method m37 (f), Stan-ratified: a complement after a speech verb that shows n
 - **alma 7:21** — *say* … «ed into the kingdom of God; therefore I say unto you the time shall come, yea, and it shall be at the last day, that he who is filthy shall remain in his filthiness»
 - **alma 8:16** — *say* … «f the city; yea, preach unto them. Yea, say unto them, except they repent the Lord God will destroy them»
 - **alma 10:9** — *said* … «And the angel said unto me he is a holy man»
-- **alma 11:26** — *sayest* … «And Zeezrom said unto him: Thou sayest there is a true and living God»
+- **alma 11:26** — *sayest* … «And Zeezrom said unto him: Thou sayest there is a true and living God» — *already ruled: stays joined*
 - **alma 11:34** — *say* … «nd Amulek answered and said unto him: I say unto you he shall not»
 - **alma 11:35** — *said* … «e that ye remember these things; for he said there is but one God»
 - **alma 11:36** — *said* … «had authority to command God because I said he shall not save his people in their sins»
