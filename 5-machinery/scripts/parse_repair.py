@@ -200,6 +200,34 @@ def _repair_orphaned_complement(sent):
     return n
 
 
+def _repair_must_needs(sent):
+    """R-NEEDS. EModE "must needs <verb>" = "must necessarily <verb>": "needs" is an
+    adverb. stanza reads it as the verb "need" and hangs the real verb on it as a separate
+    clause, so "wherefore there must needs / be a place of filthiness prepared" splits
+    (1 Ne 15:34). Repair: the following verb takes over "needs"' place in the tree (its
+    head, relation and dependents); "needs" becomes its advmod. Returns count."""
+    n = 0
+    toks = sorted(sent, key=lambda t: (_i(t.id) if _i(t.id) is not None else 0))
+    for k, t in enumerate(toks):
+        if (t.form or "").lower() != "needs" or t.upos not in ("VERB", "AUX", "NOUN"):
+            continue
+        prev = toks[k - 1] if k > 0 else None
+        if prev is None or (prev.form or "").lower() != "must":
+            continue
+        nxt = next((x for x in toks[k + 1:] if x.upos != "PUNCT"), None)
+        if nxt is None or nxt.upos not in ("VERB", "AUX") or _i(nxt.head) != _i(t.id):
+            continue
+        for c in toks:                       # dependents of "needs" move to the real verb
+            if _i(c.head) == _i(t.id) and c is not nxt:
+                c.head = nxt.id
+        nxt.head, nxt.deprel = t.head, t.deprel
+        if nxt.upos == "AUX":
+            nxt.upos = "VERB"
+        t.head, t.deprel, t.upos = nxt.id, "advmod", "ADV"
+        n += 1
+    return n
+
+
 def _fine_to_upos(code):
     """Map a Carmack fine POS code (e.g. V.lex.pres.ptcp, N.prop.sing, CONJ.subord.that)
     to a UD UPOS. Returns None for codes we don't confidently map."""
@@ -285,6 +313,7 @@ def repair(parsed):
             counts["R-INV"] += _repair_inverted_speech(sent)
             counts["R-WLD"] += _repair_desiderative_would(sent)
             counts["R-CMP"] += _repair_orphaned_complement(sent)
+            counts["R-NEEDS"] = counts.get("R-NEEDS", 0) + _repair_must_needs(sent)
     return counts
 
 

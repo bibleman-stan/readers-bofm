@@ -104,10 +104,38 @@ def clause_head(tok, by_id, mech):
     return memo[key]
 
 
+DEICTIC = {"i", "me", "my", "mine", "myself", "we", "us", "our", "ours", "ourselves",
+           "thou", "thee", "thy", "thine", "thyself", "ye", "you", "your", "yours", "yourselves"}
+
+
+def _reported_not_quoted(tok, by_id):
+    """a17 / m33: the fabric releases a speech verb's complement with no "that" as direct
+    speech. It is a quotation only when it shows a deictic shift - the quoted words carry
+    their own I / we / thou / ye. Otherwise it is reported speech with "that" unstated and
+    stays with its verb: "Thou sayest / there is a true and living God?" (Alma 11:26)."""
+    if (tok.deprel or "").split(":")[0] != "ccomp":
+        return False
+    h = by_id.get(_i(tok.head))
+    if h is None:
+        return False
+    from bofm_v1_fabric import _VERBA_DICENDI
+    if (h.lemma or "").lower() not in _VERBA_DICENDI:
+        return False
+    if any((c.deprel or "") == "mark" or c.upos == "SCONJ" for c in kids(tok, by_id)):
+        return False                              # has "that": the fabric already binds it
+    between = [t for t in by_id.values() if _i(h.id) < _i(t.id) < _i(tok.id)]
+    if any((t.form or "") == ":" for t in between):
+        return False                              # "said:" - a17's colon frame decides
+    sub = _subtree(tok, by_id)
+    return not any((t.form or "").lower() in DEICTIC or (t.deprel or "") == "vocative" for t in sub)
+
+
 def _clause_head(tok, by_id, mech):
     res = mech(tok, by_id)
     if not ACTIVE["on"] or by_id is None:
         return res
+    if res and _reported_not_quoted(tok, by_id):
+        return False
     if res:
         # a22(c): reason-"for" INSIDE a sentence, hanging on its main clause, behaves like
         # "because" under a21 - join by default, split only for a structural reason.
@@ -145,12 +173,20 @@ def _clause_head(tok, by_id, mech):
         return res
     # only split a clause that is ONE unbroken piece (else inner breaks shatter it - 2:18)
     sub = _subtree(tok, by_id)
+    if _i(tok.id) < _i(head.id):
+        # a fronted clause ends before the verb it modifies: words the parser hung under it
+        # from AFTER that verb are misattachments, not part of it (2 Ne 2:13 - the parser
+        # fused the verse and hung "And if there is no God …" under the first if-clause)
+        sub = [t for t in sub if _i(t.id) < _i(head.id)]
     ids = sorted(_i(t.id) for t in sub)
     if ids[-1] - ids[0] + 1 != len(ids):
         return res
     trailing = _i(tok.id) > _i(head.id)
-    if not trailing and any(mech(t, by_id) for t in sub if t is not tok):
-        return res                    # the inner-clause guard: fronted if-clauses only
+    # the inner-clause guard (fronted if-clauses only) - judged by the CORRECTED test: a
+    # reported complement the a17 test binds ("if ye shall say there is no law") is not an
+    # inner clause head (2 Ne 2:13)
+    if not trailing and any(clause_head(t, by_id, mech) for t in sub if t is not tok):
+        return res
     modal = any((c.deprel or "").startswith("aux") and (c.lemma or c.form or "").lower() in MODALS
                 for c in ks)
     # R26 complements stay: check the word as written too - the parser lemmatises
@@ -517,7 +553,10 @@ def post(base, lines):
             continue
         if re.match(r"(?i)\s*now\b", tail) and re.search(r"(?i)\b(until|till|since|from|unto|even)\s*$", L[i][:m.start()]):
             continue                                   # "…until now," - an adverb
-        if re.search(r"\b(say|saith|said)\b", L[i], re.I) and tail.strip(" ,;:").lower() in ("yea", "nay"):
+        # "I say unto you, yea," - the answer belongs to the saying; only when it follows the
+        # verb directly ("knoweth not the gospel of Christ; yea," moves on - Moroni 7)
+        if tail.strip(" ,;:").lower() in ("yea", "nay") and re.search(
+                r"(?i)\b(say|saith|said)\b(\s+unto\s+\w+)?[\s,]*$", L[i][:m.start()]):
             continue
         L[i] = L[i][:m.start()].rstrip()
         L[i + 1] = tail.strip() + " " + L[i + 1].lstrip()
