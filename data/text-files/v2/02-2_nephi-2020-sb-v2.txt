@@ -222,14 +222,10 @@ wherefore there would have been no purpose in the end of its creation.
 Wherefore, this thing must needs destroy the wisdom of God and his eternal purposes, and also the power, and the mercy, and the justice of God.
 
 2:13
-And if ye shall say
-there is no law,
-ye shall also say
-there is no sin.
-If ye shall say
-there is no sin,
-ye shall also say
-there is no righteousness.
+And if ye shall say there is no law,
+ye shall also say there is no sin.
+If ye shall say there is no sin,
+ye shall also say there is no righteousness.
 And if there be no righteousness there be no happiness.
 And if there be no righteousness nor happiness there be no punishment nor misery.
 And if these things are not there is no God.
@@ -1435,7 +1431,8 @@ for the Lord has made the sea our path,
 and we are upon an isle of the sea.
 
 10:21
-But great are the promises of the Lord unto them who are upon the isles of the sea; wherefore as it says isles, there must needs be more than this,
+But great are the promises of the Lord unto them who are upon the isles of the sea;
+wherefore as it says isles, there must needs be more than this,
 and they are inhabited also by our brethren.
 
 10:22
@@ -1769,8 +1766,7 @@ till there can be no place,
 that they may be placed alone in the midst of the earth!
 
 15:9
-In mine ears, said
-the Lord of Hosts, of a truth many houses shall be desolate, and great and fair cities without inhabitant.
+In mine ears, said the Lord of Hosts, of a truth many houses shall be desolate, and great and fair cities without inhabitant.
 
 15:10
 Yea, ten acres of vineyard shall yield one bath,
@@ -3058,8 +3054,7 @@ they would not suffer the laborer in Zion to perish.
 But the laborer in Zion shall labor for Zion; for if they labor for money they shall perish.
 
 26:32
-And again, the Lord God hath commanded
-that men should not murder;
+And again, the Lord God hath commanded that men should not murder;
 that they should not lie;
 that they should not steal;
 that they should not take the name of the Lord their God in vain;
@@ -3287,9 +3282,7 @@ and he hath given his power unto men;
 
 28:6
 Behold, hearken ye unto my precept;
-if they shall say
-there is a miracle wrought by the hand of the Lord,
-believe it not;
+if they shall say there is a miracle wrought by the hand of the Lord, believe it not;
 for this day he is not a God of miracles;
 he hath done his work.
 
@@ -3334,8 +3327,7 @@ nevertheless, they are led, that in many instances they do err because they are 
 
 28:15
 O the wise, and the learned, and the rich, that are puffed up in the pride of their hearts, and all those who preach false doctrines, and all those who commit whoredoms, and pervert the right way of the Lord,
-wo, wo, wo be unto them,
-saith the Lord God Almighty,
+wo, wo, wo be unto them, saith the Lord God Almighty,
 for they shall be thrust down to hell!
 
 28:16
@@ -3367,8 +3359,7 @@ all is well
 --and thus the devil cheateth their souls, and leadeth them away carefully down to hell.
 
 28:22
-And behold, others he flattereth away, and telleth them
-there is no hell;
+And behold, others he flattereth away, and telleth them there is no hell;
 and he saith unto them:
 I am no devil, for there is none
 --and thus he whispereth in their ears, until he grasps them with his awful chains,

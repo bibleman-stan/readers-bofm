@@ -114,6 +114,9 @@ COMPOUND_SWAPS = [
     ("none other object save it be", "no other purpose except"),
     ("exceeding of all", "beyond all"), ("Exceeding of all", "Beyond all"),
     ("inasmuch as", "to the degree that"), ("Inasmuch as", "To the degree that"),
+    # Stan 2026-11-30: "all manner of infirmities" -> "all kinds of weaknesses" (Mosiah 3:5,
+    # Alma 7:11 …). Only "all manner of" - "after the manner of" means "in the way of".
+    ("all manner of", "all kinds of"), ("All manner of", "All kinds of"),
     # Mosiah 2:16-17 — archaic "only" = "really/truly" (theological redirection,
     # not modern "merely"). Benjamin: service to you WAS really service to God;
     # when ye serve fellows, ye are really serving God. Phrase-specific to
@@ -440,6 +443,8 @@ COMPOUND_SWAPS = [
 
 SIMPLE_SWAPS = [
     ("unto", "to"), ("Unto", "To"),
+    ("infirmities", "weaknesses"), ("Infirmities", "Weaknesses"),   # Stan 2026-11-30
+    ("infirmity", "weakness"), ("Infirmity", "Weakness"),
     ("wherefore", "so"), ("Wherefore", "So"),
     ("brethren", "brothers"), ("Brethren", "Brothers"),
     # thereof: PRESERVED (Class F audit fix). Antecedent-blind rewriting
