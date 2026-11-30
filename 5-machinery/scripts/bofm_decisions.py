@@ -130,12 +130,90 @@ def _reported_not_quoted(tok, by_id):
     return not any((t.form or "").lower() in DEICTIC or (t.deprel or "") == "vocative" for t in sub)
 
 
+COMPLEMENT_RELS = ("obj", "ccomp", "xcomp", "iobj")
+
+
+def _series_member_with_complement(tok, by_id):
+    """a30 (c): a later member of a series sharing one subject takes its own line when it
+    carries its own object or complement ("we must come forth and stand before him …, /
+    and acknowledge … that all his judgments are just", Alma 12:15; "who has created you
+    …, / and is preserving you …", Mosiah 2:21). A member with only a phrase after it
+    ("and stand before him in his glory") stays with the one before it."""
+    if (tok.deprel or "").split(":")[0] != "conj" or tok.upos != "VERB":
+        return False
+    head = by_id.get(_i(tok.head))
+    if head is None or head.upos not in ("VERB", "AUX"):
+        return False
+    # a series inside a relative clause is one description of its noun ("every man that
+    # believeth on his name and bringeth forth fruit", Alma 12:15) - not a30's series
+    # only the main predicates of a clause - not a series inside a relative clause, a
+    # complement ("supposed … that he had slain me and had sought …", 1 Ne 4:30) or a noun
+    # phrase ("whosoever believed or had been taught to believe", Alma 14:8)
+    if (head.deprel or "").split(":")[0] not in ("root", "conj", "parataxis", "advcl"):
+        return False
+    # a free relative ("whosoever believed or had been taught …") is a noun phrase even
+    # when the parser hangs it as a clause
+    if any((c.form or "").lower() in ("whosoever", "whoso", "whatsoever", "whoever", "whatever")
+           for c in kids(head, by_id)):
+        return False
+    ks = kids(tok, by_id)
+    if any((c.deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for c in ks):
+        return False                       # own subject: the fabric already decides
+    rels = [(c.deprel or "").split(":")[0] for c in ks]
+    if not any(r in COMPLEMENT_RELS for r in rels):
+        return False
+    # a member with no auxiliary of its own shares the first verb's ("had been cursed …
+    # and chastened") - one verb phrase; canon Rule 12 never splits a verb from its aux
+    head_aux = any((c.deprel or "").startswith("aux") for c in kids(head, by_id))
+    if head_aux and not any(r == "aux" for r in rels):
+        return False
+    # "short pairs stay together": a bare verb + object ("that ye will serve him / and keep
+    # his commandments" - Stan's Mosiah 18:10 keeps it whole) does not split; the member
+    # splits when it carries more of its own - a phrase or clause besides its object
+    # ("is preserving you from day to day", "acknowledge to our everlasting shame that …")
+    # - or when the series has three or more members
+    # Stan 2026-11-30 (option 3): narrative only. The gold yardstick agrees with a30 in
+    # narrative and disagrees in sermon / liturgical / parallel passages; narrative is told
+    # in the past ("took … and put", "did visit … and did soften"), a sermon's series is
+    # present, future or imperative ("must come forth … and acknowledge", "is preserving")
+    if not (_past(head, by_id) and _past(tok, by_id)):
+        return False
+    # a LATER member with no subject and no complement of its own would be stranded on a
+    # line by itself ("and told Helaman all the things which he had seen, / and heard, and
+    # done" - the parser hung "heard" on the series, Helaman 2:9): leave the series whole
+    for sib in kids(head, by_id):
+        if (sib.deprel or "").split(":")[0] == "conj" and sib.upos == "VERB" and _i(sib.id) > _i(tok.id):
+            srels = [(c.deprel or "").split(":")[0] for c in kids(sib, by_id)]
+            if not any(r in ("nsubj", "csubj", "expl") + COMPLEMENT_RELS for r in srels):
+                return False
+    more = any(r in ("obl", "advcl", "ccomp", "xcomp", "iobj") for r in rels)
+    members = sum(1 for c in kids(head, by_id)
+                  if (c.deprel or "").split(":")[0] == "conj" and c.upos == "VERB") + 1
+    return more or members >= 3
+
+
+def _past(v, by_id):
+    """Past tense: periphrastic "did/had + verb", or a verb form that differs from its
+    lemma and is not -eth / -est / -ing / -s (took, put, went, slew, came; not saith)."""
+    if any((c.deprel or "").startswith("aux") and (c.form or "").lower() in ("did", "didst", "had", "hadst")
+           for c in kids(v, by_id)):
+        return True
+    if any((c.deprel or "").startswith("aux") for c in kids(v, by_id)):
+        return False                       # will / shall / may / must … - not narrative past
+    f, lem = (v.form or "").lower(), (v.lemma or "").lower()
+    if f == lem or f.endswith(("eth", "est", "ing")) or (f.endswith("s") and f[:-1] == lem):
+        return False
+    return True
+
+
 def _clause_head(tok, by_id, mech):
     res = mech(tok, by_id)
     if not ACTIVE["on"] or by_id is None:
         return res
     if res and _reported_not_quoted(tok, by_id):
         return False
+    if not res and _series_member_with_complement(tok, by_id):
+        return True
     if res:
         # a22(c): reason-"for" INSIDE a sentence, hanging on its main clause, behaves like
         # "because" under a21 - join by default, split only for a structural reason.
@@ -451,7 +529,8 @@ def marker_split(segs, mech):
 
 # ============================================================== post-passes (rendered lines)
 LEADERS = {"yea", "even", "and", "or", "but", "nor", "behold", "lo", "now", "for",
-           "wherefore", "therefore", "that", "because"}   # "because": 10:13 "…all this because /"
+           "wherefore", "therefore", "that", "because",   # "because": 10:13 "…all this because /"
+           "insomuch"}                                     # "insomuch / that" is one connective (1 Ne 3:25)
 TRAIL_RE = re.compile(r"((?:\b(?:" + "|".join(sorted(LEADERS)) + r")\b[\s,;:—-]*)+)$", re.I)
 OWN_FRAME = re.compile(r"(?i)\b(?:I|we)\s+(?:do\s+|would\s+|will\s+)?(?:say|declare|testify|speak|tell)\b(.*)$")
 # a17: a speech verb, then anything in the same clause (its subject, "unto his master",
