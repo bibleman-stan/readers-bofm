@@ -1,0 +1,408 @@
+"""Stan's line-break decisions of 2026-11-30 (Decision-Log.md a1–a23), as production code.
+
+The mechanical pipeline (bofm_v1_fabric + bofm_generate) is left intact; this module adds
+the approved rules at the same four points the Mosiah trial used, and each rule names the
+decision that licenses it. `ACTIVE["on"] = False` restores the pre-decision behaviour
+exactly (used to compute the baseline the post-passes compare against, and for audits).
+
+Decisions implemented here
+  a1/a2/a4  amplifiers yea / even / lo / wo / or rather start a line      colon_eligible, registry
+  a18 (+a20) an amplifier line closes where the main thought resumes     marker_split
+  a12(b)    a fronted if-clause may stand when both halves have a subject clause_head (+ post)
+  a21/a22/a23 trailing reason/purpose clauses JOIN by default; split only clause_head
+            for a stack, a parallel series, list / multi-clause scope, a
+            therefore-hinge; never under negation; reason-for inside a
+            sentence behaves like because
+  a17       a quotation starts a line; the speaker's own "I say unto you"  post
+            joins what follows; a joining "that" never ends a line
+  (G)       a stranded leader word moves to the start of the next line     post
+Ported from 5-machinery/scripts/trial_approved_rules.py; acceptance test: Mosiah output
+identical to the trial's (2-evidence/mosiah-trial-2026-11-30.md).
+"""
+import re
+
+ACTIVE = {"on": True}
+
+MODALS = {"may", "might", "shall", "should", "will", "would", "can", "could", "must"}
+R26_HEADS = {"expedient", "needful", "necessary", "wisdom", "possible", "desirous",
+             "impossible", "better", "well", "requisite"}
+NEG = {"not", "never", "neither", "nor", "no"}
+WORD = re.compile(r"[A-Za-z']+")
+SUBORD = {"as", "that", "if", "so", "though", "when", "while", "until", "because"}
+LEAD_SKIP = {"yea", "even", "and", "or", "rather", "lo"}
+AMP = {"yea", "even", "lo", "wo"}
+NEW_MARKERS = {"even", "wo", "lo"}                 # a2, a4, a1 (added to the §2.2 registry)
+IF_SHORT = 16                                      # a12 interim test (a16 / a19 / a21)
+
+
+class off:
+    """Context manager: run the pipeline with the decisions switched off."""
+    def __enter__(self):
+        self.prev = ACTIVE["on"]; ACTIVE["on"] = False
+    def __exit__(self, *exc):
+        ACTIVE["on"] = self.prev
+
+
+def _i(v):
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def _mark(tok, reason):
+    try:
+        tok.split_by = reason
+    except AttributeError:            # token classes without the slot (validators) - fine
+        pass
+
+
+def kids(tok, by_id):
+    return [c for c in by_id.values() if _i(c.head) == _i(tok.id)]
+
+
+def _subtree(t, by_id):
+    out, frontier = [t], [t]
+    while frontier:
+        nxt = []
+        for f in frontier:
+            nxt += kids(f, by_id)
+        out += nxt
+        frontier = nxt
+    return out
+
+
+# ============================================================== fabric: clause heads
+def clause_head(tok, by_id, mech):
+    """Decided is_clause_head. `mech` is the mechanical (pre-decision) function."""
+    res = mech(tok, by_id)
+    if not ACTIVE["on"] or by_id is None:
+        return res
+    if res:
+        # a22(c): reason-"for" INSIDE a sentence, hanging on its main clause, behaves like
+        # "because" under a21 - join by default, split only for a structural reason.
+        if (tok.deprel or "").split(":")[0] in ("advcl", "parataxis", "conj"):
+            ks = kids(tok, by_id)
+            has_for = any((c.form or "").lower() == "for" and
+                          ((c.deprel or "") in ("mark", "cc") or c.upos in ("SCONJ", "CCONJ"))
+                          for c in ks)
+            own = any((c.deprel or "").split(":")[0] in ("nsubj", "csubj") for c in ks)
+            head = by_id.get(_i(tok.head))
+            for_tok = next((c for c in ks if (c.form or "").lower() == "for"), None)
+            prev_tok = by_id.get(_i(for_tok.id) - 1) if for_tok is not None else None
+            if prev_tok is not None and (prev_tok.form or "") in (".", "?", "!"):
+                return res        # "…bands. For I am Ammon…" - a new sentence stands (a22c)
+            if has_for and own and head is not None and _i(tok.id) > _i(head.id):
+                sub = _subtree(tok, by_id)
+                reason = a21_reason(tok, head, sub, ["for"], by_id)
+                if reason:
+                    return True
+                return False
+        return res
+    if (tok.deprel or "").split(":")[0] != "advcl":
+        return res
+    ks = kids(tok, by_id)
+    marks = [(c.form or "").lower() for c in ks
+             if (c.deprel or "") in ("mark", "fixed") or c.upos == "SCONJ"
+             or (c.deprel or "").split(":")[0] == "advmod"]
+    own_subj = any((c.deprel or "").split(":")[0] in ("nsubj", "csubj") for c in ks)
+    participial = any((c.deprel or "").startswith("aux") and (c.form or "").lower() in ("having", "being")
+                      for c in ks)
+    if not own_subj or participial:
+        return res
+    head = by_id.get(_i(tok.head))
+    if head is None:
+        return res
+    # only split a clause that is ONE unbroken piece (else inner breaks shatter it - 2:18)
+    sub = _subtree(tok, by_id)
+    ids = sorted(_i(t.id) for t in sub)
+    if ids[-1] - ids[0] + 1 != len(ids):
+        return res
+    trailing = _i(tok.id) > _i(head.id)
+    if not trailing and any(mech(t, by_id) for t in sub if t is not tok):
+        return res                    # the inner-clause guard: fronted if-clauses only
+    modal = any((c.deprel or "").startswith("aux") and (c.lemma or c.form or "").lower() in MODALS
+                for c in ks)
+    if trailing and (head.lemma or "").lower() not in R26_HEADS:
+        if "because" in marks or "insomuch" in marks or ("that" in marks and modal):
+            reason = a21_reason(tok, head, sub, marks, by_id)          # a21 / a23
+            if reason:
+                _mark(tok, "a21:" + reason)
+                return True
+            return res
+    if not trailing and "if" in marks:                                    # a12(b)
+        head_subj = any((c.deprel or "").split(":")[0] in ("nsubj", "csubj", "expl")
+                        for c in kids(head, by_id))
+        in_complement = (head.deprel or "").split(":")[0] in ("ccomp", "csubj", "xcomp")
+        if head_subj and not in_complement:    # "I know / if …" stays: the if starts what is known
+            _mark(tok, "a12")
+            return True
+    return res
+
+
+def a21_reason(tok, head, sub, marks, by_id):
+    """The structural reason (a21 / a23) a trailing reason/purpose clause may split, or None."""
+    if any((c.lemma or c.form or "").lower() in NEG for c in kids(head, by_id)):
+        return None                                   # negation scope: never split (2:15)
+    first, last = min(_i(t.id) for t in sub), max(_i(t.id) for t in sub)
+    toks = sorted(by_id.values(), key=lambda x: _i(x.id))
+    after = [t for t in toks if _i(t.id) > last and t.upos != "PUNCT"]
+    if after and (after[0].lemma or after[0].form or "").lower() in ("therefore", "wherefore"):
+        return "hinge into therefore/wherefore"     # (iv) 20:15
+    if "that" in marks:                               # (i) stack of that-clauses (4:27, 18:9)
+        before = [t for t in toks if _i(t.id) < first and t.upos not in ("PUNCT", "CCONJ")]
+        if before:
+            p, seen = before[-1], set()
+            while p is not None and _i(p.id) not in seen:
+                seen.add(_i(p.id))
+                if any((c.deprel or "") == "mark" and (c.form or "").lower() == "that" for c in kids(p, by_id)):
+                    return "stack of that-clauses"
+                if p is head:
+                    break
+                p = by_id.get(_i(p.head))
+    if "because" in marks or "for" in marks:          # (ii) parallel series (10:14)
+        n = 0
+        for t in toks:
+            if (t.deprel or "").split(":")[0] in ("advcl", "parataxis", "conj") and _i(t.head) is not None \
+               and _i(t.id) > _i(t.head) \
+               and any((c.form or "").lower() in ("because", "for") for c in kids(t, by_id)):
+                n += 1
+        if n >= 2:
+            return "parallel series of because/for-clauses"
+    if sum(1 for c in kids(head, by_id)                # (iii) scope over a preceding list (10:5)
+           if (c.deprel or "").split(":")[0] == "conj" and _i(c.id) < first) >= 2:
+        return "scoped over a list"
+    if "because" in marks or "for" in marks:          # (iii-b) a23: multi-clause statement
+        tsub = {id(x) for x in sub}
+        top, seen = head, set()
+        while (top.deprel or "").split(":")[0] in ("advcl", "ccomp", "xcomp", "acl", "csubj") \
+                and _i(top.id) not in seen and by_id.get(_i(top.head)) is not None:
+            seen.add(_i(top.id))
+            top = by_id.get(_i(top.head))
+        for x in _subtree(top, by_id):
+            if x is top or id(x) in tsub or _i(x.id) is None or _i(x.id) > first:
+                continue
+            rel = (x.deprel or "").split(":")[0]
+            clausal = x.upos in ("VERB", "AUX") or any(
+                (c.deprel or "").split(":")[0] in ("nsubj", "cop") for c in kids(x, by_id))
+            if clausal and (rel in ("ccomp", "advcl", "acl", "csubj", "xcomp", "parataxis") or rel == "conj"):
+                return "explains a multi-clause statement"
+    return None
+
+
+# ============================================================== generator hooks
+def registry(base):
+    return (set(base) | NEW_MARKERS) if ACTIVE["on"] else set(base)
+
+
+def is_forward_frame(seg, mech):
+    """Keep a clause the decisions split off from being pulled FORWARD by the word-keyed
+    frame backup (it would bind a trailing reason into the NEXT clause)."""
+    if ACTIVE["on"] and any(getattr(t, "split_by", None) for t in seg["toks"]):
+        return False
+    return mech(seg)
+
+
+def content(toks):
+    return [t for t in toks if WORD.search(t.form or "")]
+
+
+def colon_eligible(toks, j, mech):
+    """a1/a2/a4: may a registered amplifier start a new line here?"""
+    if not ACTIVE["on"]:
+        return mech(toks, j)
+    m = (toks[j].form or "").lower()
+    if m not in NEW_MARKERS and mech(toks, j):
+        return True                           # existing yea / or rather path unchanged
+    after = content(toks[j:])
+    rest = [t for t in after if (t.form or "").lower() not in LEAD_SKIP]
+    if len(rest) < 2:                         # a new line must carry more than markers
+        return False
+    before = content(toks[:j])
+    prev = before[-1] if before else None
+    if m == "even":
+        if prev is not None and (prev.form or "").lower() in ("yea", "and"):
+            return False                      # stacked: break before yea, not here
+        if prev is not None and (prev.upos in ("VERB", "AUX", "ADP", "DET", "PART", "SCONJ")
+                                 or (prev.deprel or "").startswith("nsubj")):
+            return False                      # plain adverb inside the clause
+        nxt = after[1] if len(after) > 1 else None
+        if nxt is not None and (nxt.form or "").lower() in SUBORD:
+            third = after[2] if len(after) > 2 else None
+            degree = (nxt.form or "").lower() == "so" and third is not None \
+                and third.upos in ("ADJ", "ADV", "DET", "NUM")
+            if not degree:                    # "even as / even so if…"; but "even so many" (4:29)
+                return False
+    return m in AMP
+
+
+def _seg_root(t, ids):
+    seen, cur = set(), t
+    while str(cur.head) in ids and str(cur.id) not in seen:
+        seen.add(str(cur.id)); cur = ids[str(cur.head)]
+    return cur
+
+
+def marker_split(segs, mech):
+    """a18 (+a20): after the registry split, close an amplifier line where the main
+    thought resumes."""
+    out = mech(segs)
+    if not ACTIVE["on"]:
+        return out
+    res = []
+    for idx, seg in enumerate(out):
+        toks = seg["toks"]
+        cont = content(toks)
+        is_or_rather = len(cont) > 1 and (cont[0].form or "").lower() == "or" \
+            and (cont[1].form or "").lower() == "rather"
+        if not cont or ((cont[0].form or "").lower() not in AMP and not is_or_rather):
+            res.append(seg); continue
+        ids = {str(t.id): t for t in toks}
+        m = cont[0]
+        rm = _seg_root(m, ids)
+        prev_toks = out[idx - 1]["toks"] if idx > 0 else []
+        cut, seen_amp = None, False
+        for k, t in enumerate(toks):
+            if not WORD.search(t.form or ""):
+                continue
+            r = _seg_root(t, ids)
+            if r is rm:
+                seen_amp = True; continue
+            if seen_amp:
+                piece = {str(x.id) for x in toks if _seg_root(x, ids) is r}
+                try:
+                    back = 0 < int(r.head) < int(m.id)
+                except (TypeError, ValueError):
+                    back = False
+                fwd = any(str(p.head) in piece for p in prev_toks
+                          if _i(p.id) is not None and _i(p.id) < _i(m.id))
+                if back or fwd:
+                    cut = k
+                break
+        if cut is None:
+            # "X, even X, … <predicate>" (2:26): the amplified word is the subject of what follows
+            h = ids.get(str(m.head))
+            prev_words = [x for x in prev_toks if WORD.search(x.form or "")]
+            repeats = bool(prev_words) and h is not None and \
+                (prev_words[-1].form or "").lower() == (h.form or "").lower()
+            if repeats and (h.deprel or "").startswith("nsubj") and str(h.head) in ids:
+                sub, frontier = {str(h.id)}, [h]
+                while frontier:
+                    nxt = [x for x in toks if str(x.head) in {str(f.id) for f in frontier}
+                           and str(x.id) not in sub]
+                    sub |= {str(x.id) for x in nxt}
+                    frontier = nxt
+                last = max(int(x) for x in sub)
+                for k, t in enumerate(toks):
+                    if WORD.search(t.form or "") and int(t.id) > last:
+                        cut = k
+                        break
+        if cut is not None and len(content(toks[:cut])) >= 3 and len(content(toks[cut:])) >= 3:
+            res.append({**seg, "hi": toks[cut].start, "toks": toks[:cut]})
+            res.append({**seg, "lo": toks[cut].start, "toks": toks[cut:]})
+        else:
+            res.append(seg)
+    return res
+
+
+# ============================================================== post-passes (rendered lines)
+LEADERS = {"yea", "even", "and", "or", "but", "nor", "behold", "lo", "now", "for",
+           "wherefore", "therefore", "that"}
+TRAIL_RE = re.compile(r"((?:\b(?:" + "|".join(sorted(LEADERS)) + r")\b[\s,;:—-]*)+)$", re.I)
+OWN_FRAME = re.compile(r"(?i)\b(?:I|we)\s+(?:do\s+|would\s+|will\s+)?(?:say|declare|testify|speak|tell)\b(.*)$")
+QUOTE_FRAME = re.compile(r"\b(?:said|saith|spake|cried|answered|saying|says)\b"
+                         r"(?:\s+(?:unto|to)\s+(?:him|her|them|me|us|you|thee|the\s+\w+|\w+)"
+                         r"(?:,?\s+and\s+(?:also\s+)?unto\s+\w+(?:\s+\w+)?)?)?\s*:\s*(?=[A-Z])", re.I)
+
+
+def words(s):
+    return WORD.findall(s)
+
+
+def alnum(s):
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+
+def starts(lines):
+    out, pos = [], 0
+    for ln in lines:
+        out.append(pos); pos += len(alnum(ln))
+    return out
+
+
+def opener(line):
+    w = [x.lower() for x in words(line)]
+    while w and w[0] in ("and", "but", "now", "o"):
+        w = w[1:]
+    if w[:2] == ["or", "rather"]:
+        return "or rather"
+    return w[0] if w else ""
+
+
+def post(base, lines):
+    """Rendered-line passes, relative to `base` (the same verse with the decisions off).
+    a17 (own words join / quotation splits), G (stranded leaders move), a12 interim
+    length test, and the 3-word floor for lines the decisions created (a20 exception)."""
+    L = list(lines)
+    # a17 (i): the speaker's own "I say unto you (that)" at the end of a line joins what follows
+    i = 0
+    while i < len(L) - 1:
+        m = OWN_FRAME.search(L[i])
+        if m and len(words(m.group(1))) <= 4 and not re.search(r"[.?!]\s*$", L[i]):
+            L[i] = L[i].rstrip() + " " + L[i + 1].lstrip()
+            del L[i + 1]
+            continue
+        i += 1
+    # a17 (ii): a quotation starts its own line
+    i = 0
+    while i < len(L):
+        m = QUOTE_FRAME.search(L[i])
+        if m and len(words(L[i][:m.end()])) >= 2 and len(words(L[i][m.end():])) >= 3:
+            L[i:i + 1] = [L[i][:m.end()].rstrip(), L[i][m.end():].lstrip()]
+            i += 1
+        i += 1
+    # G: a stranded leader word moves to the start of the next line
+    gmoves = set()
+    for i in range(len(L) - 1):
+        m = TRAIL_RE.search(L[i])
+        if not m or not re.search(r"[A-Za-z]", L[i][:m.start()]):
+            continue
+        tail = m.group(1)
+        if re.search(r"[.?!;]\s*$", tail):            # "Yea." / "and behold;"
+            continue
+        if re.search(r"(?i)\bthat\s*:\s*$", tail):    # "thou saidst that:" before a quotation
+            continue
+        if re.match(r"(?i)\s*now\b", tail) and re.search(r"(?i)\b(until|till|since|from|unto|even)\s*$", L[i][:m.start()]):
+            continue                                   # "…until now," - an adverb
+        if re.search(r"\b(say|saith|said)\b", L[i], re.I) and tail.strip(" ,;:").lower() in ("yea", "nay"):
+            continue
+        L[i] = L[i][:m.start()].rstrip()
+        L[i + 1] = tail.strip() + " " + L[i + 1].lstrip()
+        gmoves.add(i + 1)
+    # a12 interim: a NEW break before an if-clause rejoins when the combined line is short
+    bstarts = set(starts(base))
+    i = 1
+    while i < len(L):
+        if starts(L)[i] not in bstarts and opener(L[i]) == "if" and i not in gmoves:
+            if len(words(L[i - 1])) + len(words(L[i])) <= IF_SHORT:
+                L[i - 1] = L[i - 1].rstrip() + " " + L[i].lstrip()
+                del L[i]
+                continue
+        i += 1
+    # 3-word floor for lines the decisions created; a20: "And I, / even I, …" may stand
+    i = 0
+    while i < len(L) and len(L) > 1:
+        st = starts(L)
+        end_new = (i + 1 < len(L) and st[i + 1] not in bstarts)
+        nw = [w.lower() for w in words(L[i + 1])] if i + 1 < len(L) else []
+        cw = [w.lower() for w in words(L[i])]
+        x_even_x = len(nw) >= 2 and nw[0] == "even" and cw and nw[1] == cw[-1]
+        if len(words(L[i])) < 3 and not x_even_x and (st[i] not in bstarts or end_new) and L[i] not in base:
+            if i + 1 < len(L):
+                L[i + 1] = L[i].rstrip() + " " + L[i + 1].lstrip()
+            else:
+                L[i - 1] = L[i - 1].rstrip() + " " + L[i].lstrip()
+            del L[i]
+            continue
+        i += 1
+    return L

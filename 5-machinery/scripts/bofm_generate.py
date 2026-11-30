@@ -27,6 +27,7 @@ sys.path.insert(0, str(REPO / "5-machinery" / "scripts"))
 # repo root and became 5-machinery/ in the 2026-08-08 move.
 sys.path.insert(0, str(REPO / "5-machinery"))
 from bofm_v1_fabric import clause_atoms  # noqa: E402  (duck-typed tokens)
+import bofm_decisions as _decisions      # noqa: E402  Stan's 2026-11-30 decisions (a1–a23)
 
 V0 = REPO / "data" / "text-files" / "v0-bofm-original"
 BOOKFILE = {
@@ -41,18 +42,22 @@ _REF = re.compile(r"^(.+?) (\d+):(\d+)$")
 
 
 class Tok:
-    __slots__ = ("id", "head", "deprel", "upos", "lemma", "form", "start", "end")
+    # split_by: set when a decision (bofm_decisions) split this clause off — lets the
+    # word-keyed forward-frame backup leave it alone. Not part of the cached parse.
+    __slots__ = ("id", "head", "deprel", "upos", "lemma", "form", "start", "end", "split_by")
 
     def __init__(self, w):
         self.id, self.head = w.id, w.head
         self.deprel, self.upos = w.deprel, w.upos
         self.lemma, self.form = w.lemma, w.text
         self.start, self.end = w.start_char, w.end_char
+        self.split_by = None
 
     @classmethod
     def from_dict(cls, d):
         t = cls.__new__(cls)
         (t.id, t.head, t.deprel, t.upos, t.lemma, t.form, t.start, t.end) = d
+        t.split_by = None
         return t
 
     def as_list(self):
@@ -341,6 +346,12 @@ def _seg_independent_predication(seg):
 
 
 def _is_forward_frame(seg):
+    """Forward-frame test WITH the 2026-11-30 decisions (a clause a decision split off is
+    never pulled forward — see bofm_decisions.is_forward_frame)."""
+    return _decisions.is_forward_frame(seg, _is_forward_frame_mech)
+
+
+def _is_forward_frame_mech(seg):
     """The segment is a forward-incomplete FRAME (framework §2.1 + GNT R9 forward-frame
     analog): its content is ONLY forward-governing leaders + a DEPENDENT clause, with
     NO independent predication of its own -- so it must bind FORWARD to the following
@@ -552,6 +563,12 @@ def _speech_answer_peel(segs):
 
 
 def _marker_split(segs):
+    """Marker split WITH the 2026-11-30 decisions (a18: an amplifier line closes where the
+    main thought resumes — see bofm_decisions.marker_split)."""
+    return _decisions.marker_split(segs, _marker_split_mech)
+
+
+def _marker_split_mech(segs):
     """Framework §2.2 break-license. Within each segment, find a registered marker
     token whose led colon is closure-eligible (i), and SPLIT the segment at the
     marker onto its own line. This is the framework's only break-GENERATING rule;
@@ -573,7 +590,8 @@ def _split_one(seg):
                                                # by the yea-B / leader passes, not here
         form = (t.form or "").lower()
         two = (form + " " + (toks[j + 1].form or "").lower()) if j + 1 < len(toks) else ""
-        is_marker = form in _MARKER_REGISTRY or two in _MARKER_REGISTRY
+        registry = _decisions.registry(_MARKER_REGISTRY)    # + even / wo / lo (a2, a4, a1)
+        is_marker = form in registry or two in registry
         if not is_marker:
             continue
         if _colon_closure_eligible(toks, j):
@@ -585,6 +603,12 @@ def _split_one(seg):
 
 
 def _colon_closure_eligible(toks, j):
+    """Closure test WITH the 2026-11-30 decisions (a1/a2/a4: an amplifier may start a
+    line — see bofm_decisions.colon_eligible)."""
+    return _decisions.colon_eligible(toks, j, _colon_closure_eligible_mech)
+
+
+def _colon_closure_eligible_mech(toks, j):
     """Is the marker-led colon (tokens[j:] within this segment) closure-eligible
     under framework §2.2(ii)? TRUE iff EITHER:
       (a) the colon is propositionally complete minus the marker — it contains its
@@ -975,6 +999,22 @@ def _rule_passes(segs, sentences=None):
 
 
 def verse_atu_lines(verse_text, sentences, stage="v2"):
+    """ATU lines for one verse WITH Stan's 2026-11-30 decisions (Decision-Log a1–a23).
+
+    Runs the mechanical pipeline twice — decisions off (the baseline) and on — and hands
+    both to bofm_decisions.post, whose final passes (a17 speech frames, stranded words,
+    the a12 interim length test, the 3-word floor for decision-made lines) need to know
+    which breaks the decisions created. stage="v1" and decisions-off return the mechanical
+    lines unchanged (`_verse_atu_lines_mech`)."""
+    if stage == "v1" or not _decisions.ACTIVE["on"]:
+        return _verse_atu_lines_mech(verse_text, sentences, stage)
+    with _decisions.off():
+        base = _verse_atu_lines_mech(verse_text, sentences, stage)
+    lines = _verse_atu_lines_mech(verse_text, sentences, stage)
+    return _decisions.post(base, lines)
+
+
+def _verse_atu_lines_mech(verse_text, sentences, stage="v2"):
     """Pure-method ATU lines for one verse: surface-order display segments, each
     sliced verbatim from verse_text (exact punctuation/spacing preserved).
     `sentences` is the pre-parsed UD (list of per-sentence Tok lists).

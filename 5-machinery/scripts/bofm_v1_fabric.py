@@ -20,6 +20,11 @@ REPO = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO))
 from atu_method.parsing.conllu_query import load_conllu  # noqa: E402
 
+try:                                   # Stan's 2026-11-30 decisions (Decision-Log a1–a23)
+    import bofm_decisions as _decisions  # noqa: E402
+except ImportError:                    # imported from elsewhere without scripts/ on the path
+    _decisions = None
+
 CONLLU = REPO / "data" / "parses" / "ensemble" / "stanza"
 
 # A clause-atom head is a clause that STANDS as its own ATU. Complements (ccomp:
@@ -319,6 +324,14 @@ def _relcl_antecedent_is_light_pron(tok, by_id):
 
 
 def is_clause_head(tok, by_id=None):
+    """Clause-head test WITH Stan's 2026-11-30 decisions (a12, a21–a23; see
+    bofm_decisions.py). The mechanical rule set is `_is_clause_head_mech`."""
+    if _decisions is None:
+        return _is_clause_head_mech(tok, by_id)
+    return _decisions.clause_head(tok, by_id, _is_clause_head_mech)
+
+
+def _is_clause_head_mech(tok, by_id=None):
     base = (tok.deprel or "").split(":")[0]
     # Pronoun-head restrictive-relative bind (framework §2.1 corollary). A noun-head
     # relative already binds (acl:relcl falls through to bind below); the gap is the
