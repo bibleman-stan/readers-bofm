@@ -955,6 +955,14 @@
   body.show-lines .line:last-of-type {
     margin-bottom: 0;
   }
+  /* Verse numbers hidden: one even gap between every line. Otherwise a verse's last line
+     dropped to the 6px verse gap while lines inside a verse kept the full line gap. */
+  body.show-lines.hide-verse-num .line:last-of-type {
+    margin-bottom: var(--cola-gap);
+  }
+  body.show-lines.hide-verse-num .verse {
+    margin-bottom: 0;
+  }
 
   .punct {
     color: #666;
