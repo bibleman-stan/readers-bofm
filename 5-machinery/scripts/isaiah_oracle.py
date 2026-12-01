@@ -27,8 +27,8 @@ REF_BOOK = {"Isa": ("23-isaiah", "isaiah"), "Mal": ("39-malachi", "malachi")}
 V2 = REPO / "data" / "text-files" / "v5-published"
 OUT = REPO / "research" / "isaiah-gold"
 
-# bookname (kjv_diff key, e.g. "2nephi") -> v2 file ("02-2_nephi-2020-sb-v2.txt")
-V2FILE = {b.name.split("-")[1].replace("_", ""): b for b in V2.glob("*-v2.txt")}
+# bookname (kjv_diff key, e.g. "2nephi") -> v2 file ("02-2_nephi-2020-sb-v5.txt")
+V2FILE = {b.name.split("-")[1].replace("_", ""): b for b in V2.glob("*-v5.txt")}
 
 
 def _norm(w):

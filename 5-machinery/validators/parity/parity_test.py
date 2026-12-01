@@ -57,11 +57,11 @@ BOOKS = [
 # Utility: map v2-mine filename -> book id
 # ---------------------------------------------------------------------------
 def _filename_to_book(filename: str) -> str:
-    """Convert a v2-mine filename like '04-enos-2020-sb-v2.txt' -> 'enos'.
-    Also handles '01-1_nephi-2020-sb-v2.txt' -> '1nephi'."""
+    """Convert a v2-mine filename like '04-enos-2020-sb-v5.txt' -> 'enos'.
+    Also handles '01-1_nephi-2020-sb-v5.txt' -> '1nephi'."""
     # Strip extension and known suffix
     stem = filename
-    for suffix in ["-2020-sb-v2.txt", "-2020-sb-v2", ".txt"]:
+    for suffix in ["-2020-sb-v5.txt", "-2020-sb-v5", ".txt"]:
         if stem.endswith(suffix):
             stem = stem[: -len(suffix)]
     # Remove leading NN- prefix
@@ -81,7 +81,7 @@ def _v2_filename_for_book(book_id: str) -> str | None:
     if v2_id and v2_id[0].isdigit():
         v2_id = v2_id[0] + "_" + v2_id[1:]
         v2_id = v2_id.replace("__", "_")
-    matches = sorted(V2_DIR.glob(f"*{v2_id}-2020-sb-v2.txt"))
+    matches = sorted(V2_DIR.glob(f"*{v2_id}-2020-sb-v5.txt"))
     return matches[0].name if matches else None
 
 
@@ -109,7 +109,7 @@ def normalize_findings(findings: list[dict], *, book_key="book", line_key: str) 
 def _scan_all_regex_files(scan_file_fn, *, filter_fn=None) -> list[dict]:
     """Run scan_file_fn on every v2-mine file; optionally filter results."""
     findings = []
-    for path in sorted(V2_DIR.glob("*-v2.txt")):
+    for path in sorted(V2_DIR.glob("*-v5.txt")):
         results = scan_file_fn(path)
         if filter_fn is not None:
             results = [r for r in results if filter_fn(r)]

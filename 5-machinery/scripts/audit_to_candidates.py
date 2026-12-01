@@ -30,14 +30,14 @@ BOOK_TO_V0 = {
     "moroni": "Moroni.txt",
 }
 BOOK_TO_V2 = {
-    "1nephi": "01-1_nephi-2020-sb-v2.txt", "2nephi": "02-2_nephi-2020-sb-v2.txt",
-    "jacob": "03-jacob-2020-sb-v2.txt", "enos": "04-enos-2020-sb-v2.txt",
-    "jarom": "05-jarom-2020-sb-v2.txt", "omni": "06-omni-2020-sb-v2.txt",
-    "words-of-mormon": "07-words_of_mormon-2020-sb-v2.txt",
-    "mosiah": "08-mosiah-2020-sb-v2.txt", "alma": "09-alma-2020-sb-v2.txt",
-    "helaman": "10-helaman-2020-sb-v2.txt", "3nephi": "11-3_nephi-2020-sb-v2.txt",
-    "4nephi": "12-4_nephi-2020-sb-v2.txt", "mormon": "13-mormon-2020-sb-v2.txt",
-    "ether": "14-ether-2020-sb-v2.txt", "moroni": "15-moroni-2020-sb-v2.txt",
+    "1nephi": "01-1_nephi-2020-sb-v5.txt", "2nephi": "02-2_nephi-2020-sb-v5.txt",
+    "jacob": "03-jacob-2020-sb-v5.txt", "enos": "04-enos-2020-sb-v5.txt",
+    "jarom": "05-jarom-2020-sb-v5.txt", "omni": "06-omni-2020-sb-v5.txt",
+    "words-of-mormon": "07-words_of_mormon-2020-sb-v5.txt",
+    "mosiah": "08-mosiah-2020-sb-v5.txt", "alma": "09-alma-2020-sb-v5.txt",
+    "helaman": "10-helaman-2020-sb-v5.txt", "3nephi": "11-3_nephi-2020-sb-v5.txt",
+    "4nephi": "12-4_nephi-2020-sb-v5.txt", "mormon": "13-mormon-2020-sb-v5.txt",
+    "ether": "14-ether-2020-sb-v5.txt", "moroni": "15-moroni-2020-sb-v5.txt",
 }
 
 KNOWN_NAMED = [

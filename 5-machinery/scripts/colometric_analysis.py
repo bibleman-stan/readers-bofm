@@ -11,21 +11,21 @@ from collections import defaultdict
 
 # Book definitions: (book_id, filename, total_chapters)
 BOOKS = [
-    ("1nephi", "01-1_nephi-2020-sb-v2.txt", 22),
-    ("2nephi", "02-2_nephi-2020-sb-v2.txt", 33),
-    ("jacob", "03-jacob-2020-sb-v2.txt", 7),
-    ("enos", "04-enos-2020-sb-v2.txt", 1),
-    ("jarom", "05-jarom-2020-sb-v2.txt", 1),
-    ("omni", "06-omni-2020-sb-v2.txt", 1),
-    ("words-of-mormon", "07-words_of_mormon-2020-sb-v2.txt", 1),
-    ("mosiah", "08-mosiah-2020-sb-v2.txt", 29),
-    ("alma", "09-alma-2020-sb-v2.txt", 63),
-    ("helaman", "10-helaman-2020-sb-v2.txt", 16),
-    ("3nephi", "11-3_nephi-2020-sb-v2.txt", 30),
-    ("4nephi", "12-4_nephi-2020-sb-v2.txt", 1),
-    ("mormon", "13-mormon-2020-sb-v2.txt", 9),
-    ("ether", "14-ether-2020-sb-v2.txt", 15),
-    ("moroni", "15-moroni-2020-sb-v2.txt", 10),
+    ("1nephi", "01-1_nephi-2020-sb-v5.txt", 22),
+    ("2nephi", "02-2_nephi-2020-sb-v5.txt", 33),
+    ("jacob", "03-jacob-2020-sb-v5.txt", 7),
+    ("enos", "04-enos-2020-sb-v5.txt", 1),
+    ("jarom", "05-jarom-2020-sb-v5.txt", 1),
+    ("omni", "06-omni-2020-sb-v5.txt", 1),
+    ("words-of-mormon", "07-words_of_mormon-2020-sb-v5.txt", 1),
+    ("mosiah", "08-mosiah-2020-sb-v5.txt", 29),
+    ("alma", "09-alma-2020-sb-v5.txt", 63),
+    ("helaman", "10-helaman-2020-sb-v5.txt", 16),
+    ("3nephi", "11-3_nephi-2020-sb-v5.txt", 30),
+    ("4nephi", "12-4_nephi-2020-sb-v5.txt", 1),
+    ("mormon", "13-mormon-2020-sb-v5.txt", 9),
+    ("ether", "14-ether-2020-sb-v5.txt", 15),
+    ("moroni", "15-moroni-2020-sb-v5.txt", 10),
 ]
 
 REPO_ROOT = Path(__file__).parent.parent.parent

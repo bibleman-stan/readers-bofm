@@ -10,7 +10,7 @@ Three stages in `data/text-files/`:
 | `v1-skousen-breaks/` | Skousen's sense-line formatting — the precursor that triggered this method (reformatter input) |
 | `v2-mine/` | **Stan's revised ATUs** — the canonical source |
 
-File naming: `01-1_nephi-2020-sb-v2.txt` through `15-moroni-2020-sb-v2.txt`
+File naming: `01-1_nephi-2020-sb-v5.txt` through `15-moroni-2020-sb-v5.txt`
 
 ## File Format
 Plain text, verse markers + one ATU per line:

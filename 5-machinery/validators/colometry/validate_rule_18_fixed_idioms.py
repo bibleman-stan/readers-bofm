@@ -116,7 +116,7 @@ def main():
         sys.exit(2)
 
     all_violations = []
-    files = sorted(v2_dir.glob("*-v2.txt"))
+    files = sorted(v2_dir.glob("*-v5.txt"))
     for path in files:
         violations = scan_file(path)
         all_violations.extend(violations)

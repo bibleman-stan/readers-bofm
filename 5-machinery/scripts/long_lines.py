@@ -48,7 +48,7 @@ def calibrate(threshold):
 
 
 def book_id(name):
-    m = re.match(r"^\d+-(.+)-2020-sb-v2\.txt$", name)
+    m = re.match(r"^\d+-(.+)-2020-sb-v5\.txt$", name)
     if not m:
         return None
     b = m.group(1)
@@ -100,7 +100,7 @@ def main():
     import bofm_generate as g
     pins = json.loads((REPO / "data/text-files/v4-editorial/overrides.json").read_text(encoding="utf-8"))
     rows, per_book = [], Counter()
-    for f in sorted(Path(a.dir).glob("*-v2.txt")):
+    for f in sorted(Path(a.dir).glob("*-v5.txt")):
         book = book_id(f.name)
         with contextlib.redirect_stderr(io.StringIO()):
             verses, parsed = g.read_v0(book), g.parse_book(book)
