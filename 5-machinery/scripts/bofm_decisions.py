@@ -221,6 +221,83 @@ def _series_member_with_complement(tok, by_id):
     return more or members >= 3
 
 
+NOUN_PATH = ("acl", "nmod", "appos", "conj", "obl", "flat", "compound")
+
+
+def _carries_clause(tok, by_id, skip=()):
+    """tok's own words hold a FINITE clause: a relative clause ("which was to be brought to
+    pass …") or a verb with a subject of its own. A participle or infinitive does not
+    ("the sword girded about my loins", 1 Ne 4:21). `skip`: conjuncts whose words are
+    not tok's own (UD hangs a phrase's later members on its first)."""
+    out = set()
+    for s in skip:
+        out |= {_i(t.id) for t in _subtree(s, by_id)}
+    for x in _subtree(tok, by_id):
+        if x is tok or x.upos not in ("VERB", "AUX") or _i(x.id) in out:
+            continue
+        # the clause must belong to the NOUN - reached through its own modifiers - not to
+        # a sentence the noun happens to head as predicate ("what you do with me … shall be
+        # as a type", Mosiah 13:10: the subject clause is not the noun's)
+        up, ok, seen = x, True, set()
+        while up is not None and up is not tok and _i(up.id) not in seen:
+            seen.add(_i(up.id))
+            if up is not x and (up.deprel or "").split(":")[0] not in NOUN_PATH:
+                ok = False; break
+            if up is x and (x.deprel or "").split(":")[0] not in ("acl", "nmod", "appos", "conj"):
+                ok = False; break
+            up = by_id.get(_i(up.head))
+        if not ok:
+            continue
+        if "relcl" in (x.deprel or ""):
+            return True
+        if any((c.deprel or "").split(":")[0] in ("nsubj", "csubj") for c in kids(x, by_id)) \
+                and not (x.form or "").lower().endswith("ing"):
+            return True
+    return False
+
+
+def _phrase_member_with_clause(tok, by_id):
+    """a37 (b): a later member of a coordinated phrase that carries a clause of its own
+    takes its own line, from its connective ("Yea, concerning that which was to come, /
+    and also concerning the resurrection of the dead, and the redemption of the people,
+    which was to be brought to pass …", Mosiah 18:2). A bare phrase still joins (1 Ne 4:21).
+    A member nested under another such member goes with it (UD hangs the later conjuncts
+    of one phrase on its first)."""
+    if (tok.deprel or "").split(":")[0] != "conj" or tok.upos not in ("NOUN", "PROPN", "PRON"):
+        return False
+    head = by_id.get(_i(tok.head))
+    if head is None or _i(head.id) > _i(tok.id) or head.upos not in ("NOUN", "PROPN", "PRON", "DET"):
+        return False
+    # a member with a subject or copula of its own is a clause, which the fabric decides
+    # (Alma 30:9 "it was his privilege; or rather, … it was his privilege")
+    if any((c.deprel or "").split(":")[0] in ("nsubj", "csubj", "cop") for c in kids(tok, by_id) + kids(head, by_id)):
+        return False
+    # never inside a SUBJECT whose verb is still to come ("the things which he saw and heard,
+    # and also the things which he read in the book, manifested plainly …", 1 Ne 1:19)
+    if (head.deprel or "").split(":")[0] in ("nsubj", "csubj") and _i(head.head) > _i(tok.id):
+        return False
+    if not _carries_clause(tok, by_id):
+        return False
+    # nested: its head is itself a later member - the two are one line
+    if (head.deprel or "").split(":")[0] == "conj":
+        hh = by_id.get(_i(head.head))
+        if hh is not None and _i(hh.id) < _i(head.id):
+            return False
+    # PARALLEL members: the phrase it is coordinated with carries a clause of its own too
+    # ("concerning that which was to come, / and also concerning the resurrection …, and
+    # the redemption …, which was to be brought to pass …", 18:2). When the first member
+    # is a bare noun the clause is a tail on the last ("to the knowledge of their
+    # forefathers, and also to the knowledge of the gospel …, which was ministered …",
+    # 1 Ne 15:14; "the wisdom, and power, and justice, and mercy of him who created all
+    # things", Mosiah 5:15) and the gold yardstick joins every such case (10 of 10).
+    later = [c for c in kids(head, by_id) if (c.deprel or "").split(":")[0] == "conj"]
+    if not _carries_clause(head, by_id, skip=later):
+        return False
+    # one unbroken piece, or the line would tear (as the advcl rule requires)
+    ids = sorted(_i(t.id) for t in _subtree(tok, by_id))
+    return ids[-1] - ids[0] + 1 == len(ids)
+
+
 def _is_aictp_main(v, by_id):
     """v is the displaced main clause of an "it came to pass that …" frame."""
     from bofm_v1_fabric import _is_aictp_frame, aictp_main_complements
@@ -256,6 +333,9 @@ def _clause_head(tok, by_id, mech):
     if res and _reported_not_quoted(tok, by_id):
         return False
     if not res and _series_member_with_complement(tok, by_id):
+        return True
+    if not res and _phrase_member_with_clause(tok, by_id):
+        _mark(tok, "a37")
         return True
     if res:
         # a22(c): reason-"for" INSIDE a sentence, hanging on its main clause, behaves like
