@@ -457,8 +457,15 @@ def colon_eligible(toks, j, mech):
     if m == "even":
         if prev is not None and (prev.form or "").lower() in ("yea", "and"):
             return False                      # stacked: break before yea, not here
-        if prev is not None and (prev.upos in ("VERB", "AUX", "ADP", "DET", "PART", "SCONJ")
-                                 or (prev.deprel or "").startswith("nsubj")):
+        # an "even" heading a RESTATEMENT (its phrase is an appositive of what came before)
+        # is the amplifier whatever word precedes it: "the pains that I do suffer, even the
+        # pains of death by fire" (Mosiah 17:15 - the old test saw the verb "suffer" before
+        # it and called it a plain adverb)
+        ehead = next((t for t in toks if _i(t.id) == _i(toks[j].head)), None)
+        restates = ehead is not None and (ehead.deprel or "").split(":")[0] == "appos"
+        if not restates and prev is not None and (
+                prev.upos in ("VERB", "AUX", "ADP", "DET", "PART", "SCONJ")
+                or (prev.deprel or "").startswith("nsubj")):
             return False                      # plain adverb inside the clause
         nxt = after[1] if len(after) > 1 else None
         if nxt is not None and (nxt.form or "").lower() in SUBORD:
