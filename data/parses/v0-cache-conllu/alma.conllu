@@ -17602,7 +17602,7 @@
 48	was	be	AUX	_	_	51	cop	_	_
 49	only	only	ADV	_	_	51	advmod	_	_
 50	thy	your	PRON	_	_	51	nmod:poss	_	_
-51	desire	desire	NOUN	_	_	16	conj	_	_
+51	desire	desire	NOUN	_	_	39	conj	_	_
 52	that	that	SCONJ	_	_	55	mark	_	_
 53	I	I	PRON	_	_	55	nsubj	_	_
 54	should	should	AUX	_	_	55	aux	_	_
@@ -23339,7 +23339,7 @@
 18	again	again	ADV	_	_	16	advmod	_	_
 19	,	,	PUNCT	_	_	21	punct	_	_
 20	and	and	CCONJ	_	_	21	cc	_	_
-21	delivered	deliver	VERB	_	_	10	conj	_	_
+21	delivered	deliver	VERB	_	_	16	conj	_	_
 22	them	they	PRON	_	_	21	obj	_	_
 23	to	to	ADP	_	_	25	case	_	_
 24	the	the	DET	_	_	25	det	_	_
@@ -26091,7 +26091,7 @@
 43	,	,	PUNCT	_	_	46	punct	_	_
 44	and	and	CCONJ	_	_	46	cc	_	_
 45	all	all	DET	_	_	46	det	_	_
-46	manner	manner	NOUN	_	_	15	conj	_	_
+46	manner	manner	NOUN	_	_	42	conj	_	_
 47	of	of	ADP	_	_	48	case	_	_
 48	lasciviousness	lasciviousness	NOUN	_	_	46	nmod	_	_
 49	,	,	PUNCT	_	_	50	punct	_	_
@@ -28535,7 +28535,7 @@
 31	of	of	ADP	_	_	34	case	_	_
 32	his	his	PRON	_	_	34	nmod:poss	_	_
 33	great	great	ADJ	_	_	34	amod	_	_
-34	power	power	NOUN	_	_	21	conj	_	_
+34	power	power	NOUN	_	_	27	conj	_	_
 35	in	in	SCONJ	_	_	36	mark	_	_
 36	contending	contend	VERB	_	_	34	acl	_	_
 37	against	against	ADP	_	_	38	case	_	_
@@ -30984,7 +30984,7 @@
 25	,	,	PUNCT	_	_	28	punct	_	_
 26	and	and	CCONJ	_	_	28	cc	_	_
 27	the	the	DET	_	_	28	det	_	_
-28	word	word	NOUN	_	_	21	conj	_	_
+28	word	word	NOUN	_	_	24	conj	_	_
 29	of	of	ADP	_	_	31	case	_	_
 30	our	our	PRON	_	_	31	nmod:poss	_	_
 31	servants	servant	NOUN	_	_	28	nmod	_	_
@@ -35687,7 +35687,7 @@
 64	a	a	DET	_	_	65	det	_	_
 65	God	God	PROPN	_	_	63	nsubj	_	_
 66	,	,	PUNCT	_	_	61	punct	_	_
-67	behold	behold	VERB	_	_	7	conj	_	_
+67	behold	behold	VERB	_	_	21	conj	_	_
 68	I	I	PRON	_	_	70	nsubj	_	_
 69	will	will	AUX	_	_	70	aux	_	_
 70	believe	believe	VERB	_	_	67	ccomp	_	_
@@ -47056,7 +47056,7 @@
 52	that	that	SCONJ	_	_	55	mark	_	_
 53	every	every	DET	_	_	54	det	_	_
 54	man	man	NOUN	_	_	55	nsubj	_	_
-55	conquered	conquer	VERB	_	_	12	ccomp	_	_
+55	conquered	conquer	VERB	_	_	30	ccomp	_	_
 56	according	accord	VERB	_	_	59	case	_	_
 57	to	to	ADP	_	_	56	fixed	_	_
 58	his	his	PRON	_	_	59	nmod:poss	_	_
@@ -47373,7 +47373,7 @@
 30	I	I	PRON	_	_	33	nsubj	_	_
 31	do	do	AUX	_	_	33	aux	_	_
 32	not	not	PART	_	_	33	advmod	_	_
-33	teach	teach	VERB	_	_	11	conj	_	_
+33	teach	teach	VERB	_	_	12	conj	_	_
 34	this	this	DET	_	_	35	det	_	_
 35	people	person	NOUN	_	_	33	iobj	_	_
 36	to	to	PART	_	_	37	mark	_	_
@@ -48232,7 +48232,7 @@
 40	that	that	SCONJ	_	_	43	mark	_	_
 41	Christ	Christ	PROPN	_	_	43	nsubj	_	_
 42	shall	shall	AUX	_	_	43	aux	_	_
-43	come	come	VERB	_	_	9	ccomp	_	_
+43	come	come	VERB	_	_	27	ccomp	_	_
 44	.	.	PUNCT	_	_	27	punct	_	_
 
 # sent_id = 1083
@@ -54988,7 +54988,7 @@
 21	also	also	ADV	_	_	24	advmod	_	_
 22	upon	upon	ADP	_	_	24	case	_	_
 23	the	the	DET	_	_	24	det	_	_
-24	words	word	NOUN	_	_	7	conj	_	_
+24	words	word	NOUN	_	_	18	conj	_	_
 25	of	of	ADP	_	_	26	case	_	_
 26	Zenock	Zenock	PROPN	_	_	24	nmod	_	_
 27	;	;	PUNCT	_	_	32	punct	_	_
@@ -55793,7 +55793,7 @@
 31	also	also	ADV	_	_	34	advmod	_	_
 32	for	for	ADP	_	_	34	case	_	_
 33	the	the	DET	_	_	34	det	_	_
-34	welfare	welfare	NOUN	_	_	17	conj	_	_
+34	welfare	welfare	NOUN	_	_	28	conj	_	_
 35	of	of	ADP	_	_	36	case	_	_
 36	those	that	PRON	_	_	34	nmod	_	_
 37	who	who	PRON	_	_	40	nsubj	_	_
@@ -73318,7 +73318,7 @@
 41	they	they	PRON	_	_	44	nsubj	_	_
 42	would	would	AUX	_	_	44	aux	_	_
 43	not	not	PART	_	_	44	advmod	_	_
-44	forsake	forsake	VERB	_	_	5	ccomp	_	_
+44	forsake	forsake	VERB	_	_	18	ccomp	_	_
 45	the	the	DET	_	_	46	det	_	_
 46	Lord	Lord	PROPN	_	_	44	obj	_	_
 47	their	their	PRON	_	_	48	nmod:poss	_	_
@@ -73359,7 +73359,7 @@
 82	the	the	DET	_	_	83	det	_	_
 83	Lord	Lord	PROPN	_	_	85	nsubj	_	_
 84	should	should	AUX	_	_	85	aux	_	_
-85	rend	rend	VERB	_	_	5	ccomp	_	_
+85	rend	rend	VERB	_	_	18	ccomp	_	_
 86	them	they	PRON	_	_	85	obj	_	_
 87	even	even	ADV	_	_	91	advmod	_	_
 88	as	as	SCONJ	_	_	91	mark	_	_
@@ -93131,7 +93131,7 @@
 45	and	and	CCONJ	_	_	48	cc	_	_
 46	also	also	ADV	_	_	48	advmod	_	_
 47	the	the	DET	_	_	48	det	_	_
-48	joy	joy	NOUN	_	_	26	conj	_	_
+48	joy	joy	NOUN	_	_	35	conj	_	_
 49	of	of	ADP	_	_	52	case	_	_
 50	our	our	PRON	_	_	52	nmod:poss	_	_
 51	whole	whole	ADJ	_	_	52	amod	_	_
