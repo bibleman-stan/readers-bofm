@@ -38,7 +38,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", required=True)
     a = ap.parse_args()
-    pins = json.loads((REPO / "data/text-files/v2-adjudicated/overrides.json").read_text(encoding="utf-8"))
+    pins = json.loads((REPO / "data/text-files/v4-editorial/overrides.json").read_text(encoding="utf-8"))
     by_book = {}
     for key in pins:
         book, ref = key.rsplit(" ", 1)

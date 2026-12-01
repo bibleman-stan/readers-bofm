@@ -33,7 +33,7 @@ Writes a self-contained Workflow script to `5-machinery/scripts/workflows/`. The
 py -3 5-machinery/scripts/apply_spray_survivors.py <spray-output.json>
 ```
 
-Revalidates parity against the v0 master (text-identical, breaks moved only), writes to `data/text-files/v2-adjudicated/overrides.json` — currently **911 entries**, this is the deployed override layer — and to the gold yardstick as regression substrate with genre auto-tagging, then runs the twin-flag scan.
+Revalidates parity against the v0 master (text-identical, breaks moved only), writes to `data/text-files/v4-editorial/overrides.json` — currently **911 entries**, this is the deployed override layer — and to the gold yardstick as regression substrate with genre auto-tagging, then runs the twin-flag scan.
 
 ### 4. Regenerate
 

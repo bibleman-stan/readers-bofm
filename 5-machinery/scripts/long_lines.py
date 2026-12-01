@@ -6,7 +6,7 @@ permits that the rules ranked low. It changes nothing.
 
 For each flagged line it prints the cues that usually explain a long line:
   quote   a speech verb followed by ":" or "that" (a quotation or citation inside)
-  pinned  the verse is hand-pinned (data/text-files/v2-adjudicated/overrides.json)
+  pinned  the verse is hand-pinned (data/text-files/v4-editorial/overrides.json)
   breaks  clause boundaries the parse sees INSIDE the line (where a break could go):
           the first word of each advcl / ccomp / csubj / parataxis / relative clause /
           coordinated verb clause that starts inside the line
@@ -98,7 +98,7 @@ def main():
         print(msg)
         return 0
     import bofm_generate as g
-    pins = json.loads((REPO / "data/text-files/v2-adjudicated/overrides.json").read_text(encoding="utf-8"))
+    pins = json.loads((REPO / "data/text-files/v4-editorial/overrides.json").read_text(encoding="utf-8"))
     rows, per_book = [], Counter()
     for f in sorted(Path(a.dir).glob("*-v2.txt")):
         book = book_id(f.name)

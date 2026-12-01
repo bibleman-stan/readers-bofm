@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
-OVERRIDES = REPO / "data" / "text-files" / "v2-adjudicated" / "overrides.json"
+OVERRIDES = REPO / "data" / "text-files" / "v4-editorial" / "overrides.json"
 YARDSTICK = REPO / "private" / "substrate" / "emode-substrate" / "bofm-atu-gold-yardstick.json"
 
 sys.path.insert(0, str(REPO / "5-machinery" / "scripts"))

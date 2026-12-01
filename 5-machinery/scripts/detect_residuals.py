@@ -2,7 +2,7 @@
 """Flag verses whose MECHANICAL ATU output carries a genuine fragment -- the
 parse-substrate residual that the binding rules can't fix because the parse itself
 is garbled (subject severed from predicate, verbless quote, stranded relative). These
-are the targets for the v2 LLM-adjudication layer (data/text-files/v2-adjudicated/).
+are the targets for the v2 LLM-adjudication layer (data/text-files/v4-editorial/).
 
 It deliberately does NOT flag the gate's false-positive-prone classes
 (stranded-coordinate / over-merge-multi-clause), which fire on legitimate

@@ -1184,7 +1184,7 @@ def _verse_atu_lines_mech(verse_text, sentences, stage="v2"):
     return cleaned
 
 
-ADJUDICATED = REPO / "data" / "text-files" / "v2-adjudicated" / "overrides.json"
+ADJUDICATED = REPO / "data" / "text-files" / "v4-editorial" / "overrides.json"
 _OVERRIDES = None
 
 
@@ -1227,7 +1227,7 @@ def deployed_atu_lines(book, c, v, verse_text, sentences):
     return ov if ov is not None else verse_atu_lines(verse_text, sentences)
 
 
-_CROSS_VERSE_PATH = REPO / "data" / "text-files" / "v2-adjudicated" / "cross-verse-merges.json"
+_CROSS_VERSE_PATH = REPO / "data" / "text-files" / "v4-editorial" / "cross-verse-merges.json"
 _cross_verse_cache = None
 
 

@@ -457,7 +457,7 @@ for ref, lines in raw.items():
     trial[ref] = L
 
 # ---------------------------------------------------------------- attribution
-pins = json.loads((repo / "data/text-files/v2-adjudicated/overrides.json").read_text(encoding="utf-8"))
+pins = json.loads((repo / "data/text-files/v4-editorial/overrides.json").read_text(encoding="utf-8"))
 tagcount, changed, removed_unexplained = Counter(), [], []
 _bbt = {alnum(" ".join(v)): r for r, v in base.items()}
 a22_refs = {_bbt.get(alnum(v)) for (v, _c) in A22_JOINED}
