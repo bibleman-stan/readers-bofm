@@ -9,10 +9,45 @@ several decisions carries one ID per decision, so each can be closed on its own.
 - **To close one, say so by ID:** *"close a7: waive"*.
 - **When closed, it leaves this file** and is entered in the log under the same ID.
 - **IDs are never renumbered or reused.** A new decision takes the next unused number
-  (next: **a38**).
+  (next: **a39**).
 
 Same name and format as `atu-nlp-wiki/Pending-Decisions.md`, deliberately — one
 place to look, in every repo.
+
+---
+
+### a38 — [2026-11-30] "Camera angle": a shift of scene activates a break the grammar permits
+
+**Context.** Spot-checking Mosiah 17, you see many very long lines, and want to re-explore the
+"change of camera angle" idea: description, then a zoom in/out or a new vantage point. The
+canon uses it only narrowly today — one of R27's three conditions, and a post-hoc editorial
+tiebreaker (Tier 7).
+
+**What the literature allows.** The Event Indexing Model (Zwaan, Langston & Graesser 1995;
+wiki: `event-indexing-model`, `situation-model`): readers update their model of the scene on
+five dimensions — **time, place, cause, intention, protagonist** — and a shift on any of them
+costs processing and starts a new model state. Event-segmentation research (Newtson; Zacks
+2001; wiki: `event-segmentation`): people agree on boundaries at the points of greatest
+change. That is "camera angle", made measurable. It fits your m27 exactly: a cue may
+**activate** a break the grammar already permits, never license one.
+
+**The proposal.** At a clause boundary the grammar permits but a join-default currently
+joins (a21's trailing clauses, coordinated predicates, clauses inside a long complement), a
+**shift of index** activates the break: a new protagonist (a different subject), a new place
+or time (a fresh locative/temporal frame), a causal turn, or a new intention. No shift → the
+join-default stands. Length stays a detector only (a5).
+Mosiah 17 would read, for example:
+  17:5 "…the king caused that his guards should surround Abinadi and take him; / and they
+  bound him and cast him into prison." (protagonist: king → guards)
+  17:1 "…that when Abinadi had finished these sayings, / that the king commanded …" (time
+  frame, then protagonist shift)
+
+**Options.** (a) adopt it as an activating cue, implemented on the parse (subject change,
+temporal/locative frame, causal/purpose connective), measured on the gold yardstick and
+on a Mosiah 17 sample sheet for you before shipping; (b) keep camera angle as a tiebreaker
+only. **Recommend (a)** — it has the strongest literature grounding of any cue we use, and
+it is the m27 mechanism, not a new licence. It is cross-corpus in nature, so atu-method would
+log it too.
 
 ---
 
