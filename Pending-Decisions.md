@@ -9,10 +9,38 @@ several decisions carries one ID per decision, so each can be closed on its own.
 - **To close one, say so by ID:** *"close a7: waive"*.
 - **When closed, it leaves this file** and is entered in the log under the same ID.
 - **IDs are never renumbered or reused.** A new decision takes the next unused number
-  (next: **a39**).
+  (next: **a40**).
 
 Same name and format as `atu-nlp-wiki/Pending-Decisions.md`, deliberately — one
 place to look, in every repo.
+
+---
+
+### a39 — [2026-11-30] a38 "camera angle": which parts go live?
+
+**Context.** You ruled a38 (a) — a new scene may activate a break the grammar already
+permits — and asked to see it on Mosiah 17 before it ships. It is built and switched off.
+The sheet shows every verse it would change:
+[`2-evidence/a38-camera-angle-sheet-2026-11-30.md`](2-evidence/a38-camera-angle-sheet-2026-11-30.md).
+
+**The cue:** a new character takes over — the subject is a name or noun not already in
+the sentence (a pronoun never counts: it is the text saying "same people"). It fires at
+three kinds of place:
+- **S1** (27 verses) — a trailing *because / that … might / insomuch that* clause: "and
+  began to slay them exceedingly, / insomuch that the whole army of the Lamanites halted".
+- **S2** (100 verses) — a fronted *when / after / as* frame: "Now when Alma had spoken these
+  words, / Zeezrom began to tremble more exceedingly"; Mosiah 17:1 and 17:15.
+- **S3** (17 verses) — a trailing *even as* picture: Mosiah 17:17 "…scattered to and fro, /
+  even as a wild flock is driven by wild and ferocious beasts". Rests on no earlier
+  permission.
+
+**Measured:** gold yardstick 0.752 → S1 0.754, S2 0.751, S3 0.752, all three 0.753 — the
+gold holds few such boundaries, so your reading is the test.
+
+**Options, per site:** ship · hold · ship with changes (name a verse that reads wrong).
+**Recommend: ship S2 and S1, hold S3.** S2 is the narrative's "when X had done this, / Y
+did that" hinge — the clearest camera cut; S1 is gold-positive; S3 rests on no prior
+permission and is where a picture and a plain manner phrase are hardest to tell apart.
 
 ---
 

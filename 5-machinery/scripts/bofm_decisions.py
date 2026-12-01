@@ -396,13 +396,87 @@ def _clause_head(tok, by_id, mech):
                                (by_id.get(min(_i(t.id) for t in sub) - 1).form or "").lower() == "than")
     if "because" in marks and "that" in marks:
         marks = [m for m in marks if m != "that"]      # "because that" is one marker (10:13)
+    first_ids = {_i(t.id) for t in by_id.values() if _i(t.id) < min(_i(t.id) for t in sub)}
     if trailing and not r26 and not than:
         if "because" in marks or "insomuch" in marks or ("that" in marks and modal):
             reason = a21_reason(tok, head, sub, marks, by_id)          # a21 / a23
             if reason:
                 _mark(tok, "a21:" + reason)
                 return True
+            # a38 s1: a new protagonist in the trailing clause activates the break a21
+            # permits; a21's negation scope still forbids it
+            # - but not when the main clause is copular: "this was contrary to the laws …
+            #   that any man should be put to death" (3 Ne 6:24) and "the time is at hand that
+            #   all men shall reap" (Alma 9:28) are content clauses, not purposes; nor inside a
+            #   QUESTION, which, like a negation, asks about the reason itself ("have miracles
+            #   ceased because Christ hath ascended …?", Moroni 7:27)
+            # - and only a clause that OPENS with its subordinator (Alma 57:33 "because of
+            #   their rebellion we did cause …" is not a because-clause), and for "that" only a
+            #   real purpose (may / might): "that … would / should" is most often the content
+            #   of an oath, a sign or a teaching (Mosiah 19:25, 3 Ne 2:7, Alma 56:47)
+            opens = _opener(sub)
+            purpose_ok = opens in ("because", "insomuch") or (
+                opens == "that" and any((c.deprel or "").startswith("aux")
+                                        and (c.form or "").lower() in ("may", "might", "mayest", "mightest")
+                                        for c in kids(tok, by_id)))
+            if "s1" in A38 and purpose_ok \
+                    and not any((c.lemma or c.form or "").lower() in NEG for c in kids(head, by_id)) \
+                    and not any((c.deprel or "") == "cop" for c in kids(head, by_id)) \
+                    and not _in_question(head, by_id) \
+                    and protagonist_shift(first_ids, tok, by_id):
+                _mark(tok, "a38:s1")
+                return True
             return res
+        # a38 s3: a trailing comparison whose picture has a new protagonist ("…driven and
+        # scattered to and fro, / even as a wild flock is driven by wild and ferocious beasts").
+        # Only a plain or "even" as, opening the clause with a full verb of its own - not
+        # "inasmuch / according / as often / as soon as", and not the "as" that completes
+        # "do" ("and I did even as the Lord had commanded me", Mormon 3:16)
+        # A comparison that only cites a word ("even as the Father hath commanded me",
+        # "even as Nephi had testified") paints no new picture; one inside a negation
+        # ("do not sound a trumpet …, as will hypocrites do") is in its scope (a21); and the
+        # comparison must close its clause ("as the Lord liveth so shall it be" is an oath)
+        from bofm_v1_fabric import _VERBA_DICENDI
+        cites = (tok.lemma or "").lower() in _VERBA_DICENDI or \
+            (tok.lemma or "").lower() in ("command", "prophesy", "testify", "speak", "say", "tell", "write")
+        last = max(_i(t.id) for t in sub)
+        nxt = by_id.get(last + 1)
+        closes = nxt is None or nxt.upos == "PUNCT"
+        if "s3" in A38 and _plain_as(tok, sub, by_id) and tok.upos == "VERB" and not cites and closes \
+                and not any((c.lemma or c.form or "").lower() in NEG for c in kids(head, by_id)) \
+                and (head.lemma or "").lower() != "do" and protagonist_shift(first_ids, tok, by_id):
+            _mark(tok, "a38:s3")
+            return True
+    if not trailing and "s2" in A38 and "if" not in marks and _frame_leader(tok, sub, by_id):
+        # a38 s2: a fronted frame (a12's permission, extended by the a38 ruling from "if" to
+        # "when / as …") stands apart when the main clause brings on a new protagonist
+        # ("when Abinadi had finished these sayings, / that the king commanded …", 17:1)
+        head_subj = _subject(head, by_id)
+        in_complement = (head.deprel or "").split(":")[0] in ("ccomp", "csubj", "xcomp") \
+            and not _is_aictp_main(head, by_id)
+        frame_ids = {_i(t.id) for t in sub} | first_ids
+        start = min(_i(t.id) for t in sub)
+        before = [t for t in by_id.values() if _i(t.id) < start]
+        # a parser-fused double sentence (Omni 1:18 "… in his language. And it came to pass
+        # that after …") would strand the second sentence's opening on the first's line
+        fused = any((t.form or "") in (".", "?", "!") for t in before)
+        # part of the main clause already said before the frame ("And now, because of their
+        # steadfastness / when they do believe …", Helaman 15:10) would be stranded
+        hsub = {_i(t.id) for t in _subtree(head, by_id)} - {_i(t.id) for t in sub}
+        early = any(_i(t.id) in hsub and t.upos not in ("PUNCT", "CCONJ", "INTJ", "SCONJ")
+                    and (t.deprel or "").split(":")[0] not in ("cc", "discourse", "mark", "expl")
+                    and (t.form or "").lower() not in ("now", "behold", "therefore", "wherefore", "yea", "and")
+                    for t in before)
+        # a frame verb of seeing / knowing / saying with no object of its own still owes its
+        # complement: "And when the armies of the Lamanites saw / that the people of Nephi …
+        # had prepared" (Alma 43:19) - the parser made the complement the main clause
+        owes = (tok.lemma or "").lower() in PERCEIVE and \
+            not any((c.deprel or "").split(":")[0] in ("obj", "ccomp", "xcomp") for c in kids(tok, by_id)) and \
+            any((c.deprel or "") == "mark" and (c.form or "").lower() == "that" for c in kids(head, by_id))
+        if head_subj is not None and not in_complement and not fused and not early and not owes \
+                and protagonist_shift(frame_ids, head, by_id):
+            _mark(tok, "a38:s2")
+            return True
     if not trailing and "if" in marks:                                    # a12(b) + a27(c)
         head_subj = any((c.deprel or "").split(":")[0] in ("nsubj", "csubj", "expl")
                         for c in kids(head, by_id))
@@ -449,6 +523,110 @@ def _main_has_clause(head, if_sub, by_id):
         if clausal and rel in ("ccomp", "advcl", "acl", "csubj", "xcomp", "parataxis", "conj"):
             return True
     return False
+
+
+# ============================================================== a38 camera angle
+# a38 (a), Stan 2026-11-30: a shift on the Event Indexing Model's dimensions (Zwaan,
+# Langston & Graesser 1995) ACTIVATES a break the grammar already permits but a join-
+# default joins (m27: activate, never license). HELD for Stan's Mosiah 17 sheet: off unless
+# BOFM_A38 names the sites to try - s1 (a21 trailing reason/purpose/result), s2 (a fronted
+# frame before its main clause - a12's permission), s3 (a trailing comparison "even as").
+import os as _os
+A38 = {s.strip() for s in _os.environ.get("BOFM_A38", "").split(",") if s.strip()}
+FRAME_LEADERS = {"if", "when", "after", "before", "until", "while", "as", "since", "though",
+                 "although", "whensoever", "unless", "lest", "whereas"}
+EXPL = {"it", "there"}
+PERCEIVE = {"see", "behold", "hear", "know", "perceive", "understand", "find", "think",
+            "suppose", "say", "learn", "discover", "believe"}
+
+
+def _subject(v, by_id):
+    """The clause's subject; through an expletive ("so shall it come to pass that thy seed
+    …", "there were many …") to the clause that carries the content."""
+    s = next((c for c in kids(v, by_id) if (c.deprel or "").split(":")[0] in ("nsubj", "csubj")), None)
+    if s is None or (s.form or "").lower() in EXPL or (s.deprel or "") == "expl":
+        from bofm_v1_fabric import _is_aictp_frame, aictp_main_complements
+        if _is_aictp_frame(v, by_id):
+            mains = aictp_main_complements(v, by_id)
+            if mains:
+                return _subject(mains[0], by_id)
+        if s is not None and (s.form or "").lower() == "there":
+            return s
+    return s
+
+
+def protagonist_shift(first_ids, second, by_id):
+    """A NEW protagonist takes over in clause `second`: its subject is a full noun phrase
+    (noun or name) not already present in the words before (`first_ids`). A pronoun is the
+    language's own signal of continuity - it points back to someone already on stage
+    ("that they might slay him": the servants just sent) - so it never counts as a shift."""
+    s = _subject(second, by_id)
+    if s is None or s.upos not in ("NOUN", "PROPN"):
+        return False
+    lem = (s.lemma or s.form or "").lower()
+    return not any((by_id[i].lemma or by_id[i].form or "").lower() == lem
+                   for i in first_ids if i in by_id)
+
+
+def _first_words(sub):
+    return [t for t in sorted(sub, key=lambda x: _i(x.id)) if t.upos != "PUNCT"]
+
+
+def _frame_leader(tok, sub, by_id):
+    """The frame opens with a real subordinator from the closed list (after and / but /
+    yea / even / now) - never an adverb somewhere inside it ("in times before", Ether 3:26)."""
+    for t in _first_words(sub):
+        f = (t.form or "").lower()
+        if f in ("and", "but", "yea", "even", "now", "behold", "or"):
+            continue
+        return f in FRAME_LEADERS and ((t.deprel or "") in ("mark", "advmod") or t.upos == "SCONJ") \
+            and _i(t.head) == _i(tok.id)
+    return False
+
+
+def _plain_as(tok, sub, by_id):
+    """The comparison opens with "as" or "even as", and the word before it is not part of a
+    compound ("inasmuch as", "according as", "as often as", "as soon as", "so … as")."""
+    words = _first_words(sub)
+    ws = [(t.form or "").lower() for t in words]
+    if ws[:1] == ["as"]:
+        k = 0
+    elif ws[:2] == ["even", "as"]:
+        k = 1
+    else:
+        return False
+    if _i(words[k].head) != _i(tok.id):
+        return False
+    prev = by_id.get(_i(words[0].id) - 1)
+    while prev is not None and prev.upos == "PUNCT":
+        prev = by_id.get(_i(prev.id) - 1)
+    if prev is None:
+        return True
+    # a degree comparison ("as long as", "eternal as", "so … as") or the "as" that
+    # completes "do" ("went and did as his father had commanded him", Mosiah 1:18)
+    # ("even as" is never a degree comparison: "scattered to and fro, even as a wild flock …")
+    if (prev.upos in ("ADJ", "ADV") and k == 0) or (prev.lemma or "").lower() == "do" or \
+            (prev.form or "").lower() in ("did", "do", "doth", "done", "didst", "dost"):
+        return False
+    return (prev.form or "").lower() not in ("inasmuch", "according", "often", "soon", "so", "as", "forasmuch")
+
+
+def _opener(sub):
+    """The clause's first word after and / but / yea / even."""
+    for t in _first_words(sub):
+        f = (t.form or "").lower()
+        if f in ("and", "but", "yea", "even", "or"):
+            continue
+        return f
+    return None
+
+
+def _in_question(head, by_id):
+    """The main clause is asked, not stated: its sentence ends in a question mark. A question
+    asks about its reason or purpose as it asks about the rest."""
+    toks = sorted(by_id.values(), key=lambda x: _i(x.id))
+    last = next((t for t in reversed(toks) if t.upos == "PUNCT"), None)
+    return last is not None and (last.form or "") == "?"
 
 
 def a21_reason(tok, head, sub, marks, by_id):
