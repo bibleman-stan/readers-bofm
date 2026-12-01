@@ -587,7 +587,11 @@ def _main_has_clause(head, if_sub, by_id):
 # BOFM_A38 names the sites to try - s1 (a21 trailing reason/purpose/result), s2 (a fronted
 # frame before its main clause - a12's permission), s3 (a trailing comparison "even as").
 import os as _os
-A38 = {s.strip() for s in _os.environ.get("BOFM_A38", "").split(",") if s.strip()}
+# a39 (Stan, 2026-12-01): "Ship all three" - S1, S2 and S3 are ON by default. BOFM_A38 still
+# overrides for measurement ("" or "none" switches the cue off).
+_A38_ENV = _os.environ.get("BOFM_A38")
+A38 = {"s1", "s2", "s3"} if _A38_ENV is None else \
+    {s.strip() for s in _A38_ENV.split(",") if s.strip() and s.strip() != "none"}
 FRAME_LEADERS = {"if", "when", "after", "before", "until", "while", "as", "since", "though",
                  "although", "whensoever", "unless", "lest", "whereas"}
 EXPL = {"it", "there"}
