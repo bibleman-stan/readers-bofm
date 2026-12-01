@@ -11,7 +11,7 @@ Usage (needs atu-method on PYTHONPATH, repo .venv):
   (book, chapter; omit chapter for whole book)
 
   --stage v1   render the framework §3 v1 CLAUSE layer instead: bare clause atoms
-               with the binding rules skipped, written to data/text-files/v1-clause/.
+               with the binding rules skipped, written to data/text-files/v1-clauses/.
                A parallel view — nothing builds or deploys from it. Default is v2.
 """
 import json
@@ -1298,7 +1298,7 @@ def generate(book, chap=None, stage="v2"):
 
 
 OUT_DIR = REPO / "data" / "text-files" / "v2"
-V1_OUT_DIR = REPO / "data" / "text-files" / "v1-clause"
+V1_OUT_DIR = REPO / "data" / "text-files" / "v1-clauses"
 
 
 def _v2_target(book):
@@ -1317,7 +1317,7 @@ def _v2_target(book):
 
 def _stage_target(book, stage):
     """Where a stage's render is written. v2 -> the deployed booklist path; v1 ->
-    the same basename under data/text-files/v1-clause/, a PARALLEL layer nothing
+    the same basename under data/text-files/v1-clauses/, a PARALLEL layer nothing
     builds or deploys from (build_book.py + the validators read booklist.txt, so
     they never see this directory)."""
     v2 = _v2_target(book)

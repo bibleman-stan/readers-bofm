@@ -65,7 +65,7 @@ is cheap; see [`4-process/00-improvement-loops.md`](4-process/00-improvement-loo
 - **Live parse is `data/parses/v0-cache-conllu/`**, never
   `data/parses/ensemble/stanza/` (superseded reference only).
 - `5-machinery/scripts/bofm_generate.py --stage v1` renders the bare clause layer to
-  `data/text-files/v1-clause/` as a parallel view. Default stays `v2`.
+  `data/text-files/v1-clauses/` as a parallel view. Default stays `v2`.
 
 ## Two gates that will bite you
 
