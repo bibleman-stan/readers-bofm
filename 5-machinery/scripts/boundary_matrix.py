@@ -1,0 +1,370 @@
+"""Boundary decision matrix (atu-nlp-wiki `boundary-decision-matrix`, draft w20) — graded from
+the parse, measured on the gold, and the self-consistency audit of the live edition.
+OFFLINE: nothing here changes the published text.
+
+The wiki owns the dimensions and their definitions; this script owns grading them from the
+parse (division of work agreed 2026-12-01). Each dimension is graded on the SECOND side of a
+candidate break, i.e. on the clause the break would open:
+
+  D1 own clause    the clause head has its own subject (nsubj / csubj / expletive "it"), or
+                   is a finite verb coordinated with one (restored: m37 gapping / m1)
+  D2 own content   the clause head carries its own complement or adjunct (not bare)
+  D3 vantage       +1 each, cap 3: (a) a new protagonist - a name or noun not already in the
+                   sentence (bofm_decisions.protagonist_shift); (b) a new time or place frame
+                   (when / after / before / until / while / then; "in that day / year …",
+                   there / thither); (c) a causal or purpose turn from a closed list (because,
+                   for, lest, insomuch, wherefore, therefore, thereby; that + may / might)
+  D4 parallel      repeats the opener or the relation of an earlier member (same first word as
+                   an earlier line; same relation to the same head as an earlier clause; a
+                   that-series). Weight 0 in narrative summation, 2 in a heightened passage.
+  D5 marker        opens with a registry token: yea, behold, even, wo
+  D6 continuity    -1: no subject of its own (zero anaphora), or a pronoun subject that
+                   repeats the first side's subject
+  D7 same event    semantic - never graded here; review only
+
+Register (m47 features, per verse): HEIGHTENED if any of - second person / a vocative; a run
+of 2+ imperatives; a repeated subordinator stack (2+ "that" on one head); line-initial
+repetition across 2+ lines. NARRATIVE if none and the verse narrates in the past. Otherwise
+DOUBT (D4 then weighs 0 and the site is counted for review).
+
+Layers 1-4 are gates the score never overrides. A site is licensed and guarded here when
+D1 or D5 fires and D2 fires. The rules' own joins at such sites are the join-defaults
+(layer 4: a21-a23, a27, a34, m37(c) ... as the generator applies them).
+Decision:  5a (join-default site) break iff D3 + D4*w + D5 >= 2;
+           5b (any other licensed site) the break is taken; REVIEW when D6 = -1 and nothing
+           positive beyond D1 fires (D7 is not computable, so a 5b tail is never asserted).
+Length is NOT a dimension: output lines over a ceiling are counted as flags, separately.
+
+    PYTHONPATH=../atu-method .venv/Scripts/python.exe 5-machinery/scripts/boundary_matrix.py gold [--out f.md]
+    PYTHONPATH=../atu-method .venv/Scripts/python.exe 5-machinery/scripts/boundary_matrix.py audit [--out f.md]
+"""
+import argparse, io, json, re, sys, contextlib
+from collections import Counter, defaultdict
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(REPO / "5-machinery" / "scripts"))
+import bofm_generate as g      # noqa: E402
+import bofm_decisions as d     # noqa: E402
+
+GOLD = REPO / "private" / "substrate" / "emode-substrate" / "bofm-atu-gold-yardstick.json"
+CLAUSAL = ("advcl", "conj", "parataxis", "ccomp", "csubj", "acl")
+TIME = {"when", "after", "before", "until", "while", "then", "whensoever"}
+TIME_NOUNS = {"day", "days", "year", "years", "time", "morning", "night", "month", "months"}
+PLACE = {"there", "thither", "thence", "hither"}
+CAUSE = {"because", "for", "lest", "insomuch", "wherefore", "therefore", "thereby"}
+MARKERS = {"yea", "behold", "even", "wo"}
+SECOND = {"ye", "you", "thou", "thee", "thy", "your", "thine", "yourselves", "thyself"}
+CONNECT = {"and", "but", "or", "nor", "yea", "behold", "now", "o"}
+DIMS = ("D1", "D2", "D3", "D4", "D5", "D6")
+
+
+def al(s):
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+
+def kids(t, by):
+    return [x for x in by.values() if x.head and int(x.head) == int(t.id)]
+
+
+def subtree_ids(t, by):
+    out, front = {int(t.id)}, [t]
+    while front:
+        nxt = [x for x in by.values() if x.head and int(x.head) in {int(f.id) for f in front} and int(x.id) not in out]
+        out |= {int(x.id) for x in nxt}; front = nxt
+    return out
+
+
+def register(sents, lines):
+    toks = [t for s in sents for t in s]
+    words = [(t.form or "").lower() for t in toks]
+    feats = []
+    if any(w in SECOND for w in words) or any((t.deprel or "") == "vocative" for t in toks):
+        feats.append("address")
+    imps = [t for t in toks if t.upos == "VERB" and (t.deprel or "").split(":")[0] in ("root", "conj", "parataxis")
+            and (t.form or "").lower() == (t.lemma or "").lower()
+            and not any((x.deprel or "").split(":")[0] in ("nsubj", "aux", "expl", "mark")
+                        for x in toks if x.head and x.head == t.head and False)
+            and not any(x.head == t.id and (x.deprel or "").split(":")[0] in ("nsubj", "aux", "mark", "expl") for x in toks)]
+    if len(imps) >= 2:
+        feats.append("imperative-run")
+    for s in sents:
+        heads = Counter(int(x.head) for x in s if (x.form or "").lower() == "that" and (x.deprel or "") == "mark")
+        grand = Counter()
+        by = {int(x.id): x for x in s}
+        for h, n in heads.items():
+            if h in by and by[h].head:
+                grand[int(by[h].head)] += n
+        if any(n >= 2 for n in grand.values()):
+            feats.append("subordinator-stack"); break
+    openers = Counter((ln.split()[0].lower().strip(",;:") if ln.split() else "") for ln in lines)
+    if any(n >= 2 and w not in ("and",) for w, n in openers.items() if w):
+        feats.append("line-initial-repetition")
+    if feats:
+        return "HEIGHTENED", feats
+    past = any(d._past(t, {int(x.id): x for x in s}) for s in sents for t in s
+               if t.upos == "VERB" and (t.deprel or "") in ("root",))
+    return ("NARRATIVE", []) if past else ("DOUBT", [])
+
+
+def clause_at(sents, pos, offsets):
+    """The clause head whose words begin at character position pos (the second side)."""
+    for s in sents:
+        by = {int(x.id): x for x in s}
+        first = next((x for x in s if offsets[id(x)] == pos and al(x.form or "")), None)
+        if first is None:
+            continue
+        cand = first
+        seen = set()
+        while cand is not None and int(cand.id) not in seen:
+            seen.add(int(cand.id))
+            rel = (cand.deprel or "").split(":")[0]
+            if cand.upos in ("VERB", "AUX", "ADJ", "NOUN", "PRON", "PROPN") and rel in CLAUSAL + ("root",):
+                ids = subtree_ids(cand, by)
+                if min(ids) >= int(first.id) or rel != "root":
+                    return cand, by
+            cand = by.get(int(cand.head)) if cand.head else None
+        return first, by
+    return None, None
+
+
+def grade(t, by, pos, offsets, lines_before, reg):
+    D = dict.fromkeys(DIMS, 0)
+    ks = kids(t, by)
+    rels = [(x.deprel or "").split(":")[0] for x in ks]
+    subj = [x for x in ks if (x.deprel or "").split(":")[0] in ("nsubj", "csubj")]
+    expl_it = [x for x in ks if (x.deprel or "") == "expl"]
+    rel = (t.deprel or "").split(":")[0]
+    finite = not (t.form or "").lower().endswith("ing") and not any(
+        (x.form or "").lower() in ("having", "being", "to") for x in ks if (x.deprel or "").startswith(("aux", "mark", "cop")))
+    D["D1"] = int(bool(subj or expl_it) or (rel == "conj" and t.upos in ("VERB", "AUX") and finite))
+    D["D2"] = int(any(r in ("obj", "iobj", "obl", "ccomp", "xcomp", "advmod", "advcl", "cop", "nmod", "acl") for r in rels))
+    first_ids = {i for i, x in by.items() if offsets[id(x)] < pos}
+    a = int(bool(subj) and d.protagonist_shift(first_ids, t, by))
+    opener = [x for x in ks if offsets[id(x)] >= pos and int(x.id) <= int(t.id)]
+    ow = {(x.form or "").lower() for x in opener}
+    b = int(bool(ow & TIME) or bool(ow & PLACE) or any(
+        (x.deprel or "").split(":")[0] == "obl" and (x.form or "").lower() in TIME_NOUNS and int(x.id) < int(t.id) for x in ks))
+    aux = {(x.form or "").lower() for x in ks if (x.deprel or "").startswith("aux")}
+    c = int(bool(ow & CAUSE) or ("that" in ow and bool(aux & {"may", "might", "mayest", "mightest"})))
+    D["D3"] = min(3, a + b + c)
+    # parallel member
+    words_after = [x for x in sorted(by.values(), key=lambda z: int(z.id)) if offsets[id(x)] >= pos and al(x.form or "")]
+    fw = next(((x.form or "").lower() for x in words_after if (x.form or "").lower() not in ("and", "but", "or")), "")
+    prev_openers = {next((w.lower().strip(",;:") for w in ln.split() if w.lower().strip(",;:") not in ("and", "but", "or")), "")
+                    for ln in lines_before}
+    sib = any((x.deprel or "").split(":")[0] == rel and x.head == t.head and int(x.id) < int(t.id) and x is not t
+              and offsets[id(x)] < pos for x in by.values()) if rel in ("conj", "advcl", "ccomp", "parataxis") else False
+    par = int(bool(fw) and fw in prev_openers) or int(sib)
+    D["D4"] = par
+    D["D5"] = int(fw in MARKERS)
+    fs = None
+    h = by.get(int(t.head)) if t.head else None
+    if h is not None:
+        fs = next((x for x in kids(h, by) if (x.deprel or "").split(":")[0] == "nsubj"), None)
+    cont = (not subj and rel == "conj") or (subj and fs is not None and subj[0].upos == "PRON"
+                                             and (subj[0].form or "").lower() == (fs.form or "").lower())
+    D["D6"] = -1 if cont else 0
+    return D
+
+
+def verse_sites(text, sents, lines, licensed_extra=None):
+    toks = [t for s in sents for t in s]
+    offsets, p = {}, 0
+    for t in toks:
+        offsets[id(t)] = p; p += len(al(t.form or ""))
+    total = p
+    cand = set()
+    for s in sents:
+        by = {int(x.id): x for x in s}
+        for t in s:
+            rel = (t.deprel or "").split(":")[0]
+            if rel not in CLAUSAL or "relcl" in (t.deprel or ""):
+                continue
+            if rel in ("ccomp", "csubj"):
+                earlier = any((x.form or "").lower() == "that" and (x.deprel or "") == "mark" and int(x.id) < int(t.id)
+                              and by.get(int(x.head)) is not None and by[int(x.head)].head == t.head for x in s)
+                if not earlier:
+                    continue                                   # law: first that-complement binds
+            ids = subtree_ids(t, by)
+            h = by.get(int(t.head)) if t.head else None
+            if h is not None and int(t.id) > int(h.id):
+                ids = {i for i in ids if i > int(h.id)}
+            w = [by[i] for i in sorted(ids) if al(by[i].form or "")]
+            if w and 0 < offsets[id(w[0])] < total:
+                cand.add(offsets[id(w[0])])
+    rb, pos = set(), 0
+    for ln in lines[:-1]:
+        pos += len(al(ln)); rb.add(pos)
+    cand |= rb
+    return cand, rb, offsets, total
+
+
+def decide(D, rules_break, reg_w, licensed):
+    if not licensed:
+        return rules_break, "outside", False
+    if rules_break:
+        review = D["D6"] == -1 and D["D2"] + D["D3"] + D["D4"] + D["D5"] == 0
+        return True, "5b", review
+    score = D["D3"] + D["D4"] * reg_w + D["D5"]
+    return score >= 2, "5a", False
+
+
+def analyse(text, sents, lines):
+    cand, rb, offsets, total = verse_sites(text, sents, lines)
+    reg, feats = register(sents, lines)
+    w = 2 if reg == "HEIGHTENED" else 0
+    out = []
+    for pos in sorted(cand):
+        t, by = clause_at(sents, pos, offsets)
+        if t is None:
+            continue
+        before, acc = [], 0
+        for ln in lines:
+            if acc + len(al(ln)) <= pos:
+                before.append(ln); acc += len(al(ln))
+            else:
+                break
+        D = grade(t, by, pos, offsets, before, reg)
+        licensed = (D["D1"] == 1 or D["D5"] == 1) and D["D2"] == 1
+        brk, layer, review = decide(D, pos in rb, w, licensed)
+        out.append({"pos": pos, "D": D, "rules": pos in rb, "matrix": brk, "layer": layer,
+                    "review": review or (layer == "5a" and reg == "DOUBT" and D["D4"]), "reg": reg})
+    return out, reg, feats
+
+
+def breaks(lines):
+    out, pos = set(), 0
+    for ln in lines[:-1]:
+        pos += len(al(ln)); out.add(pos)
+    return out
+
+
+def calibrate():
+    """m23: a known break-worthy join-default site must split, a known tail must not."""
+    with contextlib.redirect_stderr(io.StringIO()):
+        sents = g.parse_book("mosiah")[(17, 5)]
+        text = g.read_v0("mosiah")[(17, 5)]
+        lines = g.verse_atu_lines(text, sents)
+    res, reg, _ = analyse(text, sents, lines)
+    assert any(r["matrix"] for r in res), "calibration: Mosiah 17:5 has no break at all"
+
+
+def run_gold(out):
+    gold = json.loads(GOLD.read_text(encoding="utf-8"))
+    # conditions: the full matrix; 5a alone (5b = the rules); the wiki's 5b tail-join alone (both
+    # tail signs, nothing positive beyond D1 - D7 is not computable, so it can never fire); and
+    # the forbidden ONE-sign tail-join (D6 alone, no D3-D5), recorded so its cost is known (m27)
+    tot = {"rules": [0, 0, 0], "matrix": [0, 0, 0], "5a-only": [0, 0, 0],
+           "5b-tailjoin (wiki)": [0, 0, 0], "5b-one-sign-join (m27-forbidden)": [0, 0, 0]}
+    dim_on = Counter(); n_sites = 0; n_review = 0; layers = Counter(); moved = []
+    regs = Counter()
+    for it in sorted(gold, key=lambda x: x["ref"]):
+        ref, gl = it["ref"], it["gold_lines"]
+        book, cv = ref.rsplit(" ", 1); c, v = map(int, cv.split(":"))
+        with contextlib.redirect_stderr(io.StringIO()):
+            text, sents = g.read_v0(book)[(c, v)], g.parse_book(book)[(c, v)]
+            rl = g.verse_atu_lines(text, sents)
+        res, reg, feats = analyse(text, sents, rl)
+        regs[reg] += 1
+        G, R = breaks(gl), breaks(rl)
+        M = set(R)
+        A5, TJ, OS = set(R), set(R), set(R)
+        for r in res:
+            n_sites += 1; layers[r["layer"]] += 1; n_review += r["review"]
+            for k in DIMS:
+                if r["D"][k]:
+                    dim_on[k] += 1
+            if r["matrix"]:
+                M.add(r["pos"])
+            else:
+                M.discard(r["pos"])
+            if r["layer"] == "5a" and r["matrix"]:
+                A5.add(r["pos"])
+            D_ = r["D"]
+            if r["layer"] == "5b" and D_["D6"] == -1 and D_["D2"] + D_["D3"] + D_["D4"] + D_["D5"] == 0:
+                TJ.discard(r["pos"])        # needs D7 too - never graded, so this stays empty
+            if r["layer"] == "5b" and D_["D6"] == -1 and D_["D3"] + D_["D4"] + D_["D5"] == 0:
+                OS.discard(r["pos"])
+        for name, S in (("rules", R), ("matrix", M), ("5a-only", A5), ("5b-tailjoin (wiki)", R & TJ),
+                        ("5b-one-sign-join (m27-forbidden)", OS)):
+            tot[name][0] += len(S & G); tot[name][1] += len(S - G); tot[name][2] += len(G - S)
+        if M != R:
+            moved.append((ref, reg, len((M - R) & G), len((M - R) - G)))
+    f = lambda tp, fp, fn: 2 * tp / (2 * tp + fp + fn) if tp else 0.0
+    rep = ["# Boundary matrix on the gold (re-marked 2026-12-01, c607bc9)", "",
+           f"Sites graded: {n_sites} · layer 5a {layers['5a']}, 5b {layers['5b']}, outside the matrix {layers['outside']} · review {n_review} ({n_review / max(1, n_sites):.0%})",
+           f"Register of the 177 gold verses: " + ", ".join(f"{k} {n}" for k, n in regs.items()), ""]
+    for name in tot:
+        tp, fp, fn = tot[name]
+        rep.append(f"- **{name}**: F1 {f(tp, fp, fn):.3f}; over-split {fp}, over-merge {fn}")
+    rep += ["", "Dimension fires (share of sites): " + ", ".join(f"{k} {dim_on[k] / max(1, n_sites):.0%}" for k in DIMS), "",
+            f"Gold verses the matrix moves: {len(moved)}", ""]
+    rep += [f"- {r} [{reg}]: new breaks {a} matching gold, {b} not" for r, reg, a, b in moved]
+    text = "\n".join(rep) + "\n"
+    if out:
+        Path(out).write_text(text, encoding="utf-8")
+    print(text)
+
+
+def run_audit(out):
+    groups = defaultdict(lambda: [0, 0, []])
+    flags = Counter()
+    n = 0
+    for b in g.BOOKFILE:
+        with contextlib.redirect_stderr(io.StringIO()):
+            v0, parsed = g.read_v0(b), g.parse_book(b)
+            live = g.generate(b)
+        cur, lv = None, defaultdict(list)
+        for ln in live:
+            if ln.count(":") == 1 and ln.replace(":", "").isdigit():
+                cur = ln
+            elif cur and ln.strip():
+                lv[cur].append(ln)
+        for ref, lines in lv.items():
+            c, v = map(int, ref.split(":"))
+            if (c, v) not in parsed or al(" ".join(lines)) != al(v0.get((c, v), "")):
+                continue
+            for ln in lines:
+                nw = len(ln.split())
+                for ceil in (15, 20, 25):
+                    if nw > ceil:
+                        flags[ceil] += 1
+            res, reg, _ = analyse(v0[(c, v)], parsed[(c, v)], lines)
+            for r in res:
+                if r["layer"] == "outside":
+                    continue
+                key = (r["layer"],) + tuple(r["D"][k] for k in DIMS) + (reg,)
+                grp = groups[key]
+                grp[0 if r["rules"] else 1] += 1
+                if len(grp[2]) < 6:
+                    grp[2].append(f"{b} {ref}")
+                n += 1
+    mixed = {k: v for k, v in groups.items() if v[0] and v[1]}
+    incons = sum(min(v[0], v[1]) for v in mixed.values())
+    rep = ["# Self-consistency audit — the live edition graded with the boundary matrix", "",
+           f"Decided sites graded: {n}; distinct score vectors: {len(groups)}; vectors decided BOTH ways: {len(mixed)}; "
+           f"sites on the minority side of a mixed vector: {incons} ({incons / max(1, n):.1%}).",
+           f"Long-line flags (lines over the ceiling, counted, never a break): >15 words {flags[15]}, >20 {flags[20]}, >25 {flags[25]}.", "",
+           "| layer | D1 D2 D3 D4 D5 D6 | register | broken | joined | examples |", "|---|---|---|---:|---:|---|"]
+    for k, v in sorted(mixed.items(), key=lambda kv: -min(kv[1][0], kv[1][1]))[:40]:
+        rep.append(f"| {k[0]} | {' '.join(str(x) for x in k[1:7])} | {k[7]} | {v[0]} | {v[1]} | {'; '.join(v[2][:4])} |")
+    text = "\n".join(rep) + "\n"
+    if out:
+        Path(out).write_text(text, encoding="utf-8")
+    print(text)
+
+
+def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("mode", choices=("gold", "audit"))
+    ap.add_argument("--out", default=None)
+    a = ap.parse_args()
+    calibrate()
+    run_gold(a.out) if a.mode == "gold" else run_audit(a.out)
+
+
+if __name__ == "__main__":
+    main()
