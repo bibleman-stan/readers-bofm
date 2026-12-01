@@ -224,6 +224,58 @@ def _series_member_with_complement(tok, by_id):
 NOUN_PATH = ("acl", "nmod", "appos", "conj", "obl", "flat", "compound")
 
 
+import os as _os_m45
+M45 = _os_m45.environ.get("BOFM_M45", "") not in ("", "0")
+
+
+def descriptive_participial(tok, by_id):
+    """atu-method m45 (ratified in principle 2026-12-01; enters canon after its §7.3 audit -
+    OFF unless BOFM_M45 is set): a participial phrase with no subject of its own that
+    DESCRIBES a noun just named is a reduced non-restrictive relative and takes its own line
+    ("…to a place which was called Mormon, / having received its name from the king, /
+    being in the borders of the land …", Mosiah 18:4). All five conditions:
+    (i)+(ii) it follows the noun's phrase directly - the word before it ends that phrase;
+    (iii) it has a complement or adjunct of its own; (iv) it describes, not identifies -
+    set off by a comma AND the noun already identified (a name, or a noun that already
+    carries a modifier); anything weaker is in doubt and keeps its lines (m41);
+    (v) never inside a subject whose verb is still to come."""
+    if not M45:
+        return False
+    if (tok.deprel or "").split(":")[0] not in ("acl", "advcl", "conj") or tok.upos != "VERB":
+        return False
+    f, lem = (tok.form or "").lower(), (tok.lemma or "").lower()
+    ks = kids(tok, by_id)
+    if not ((f.endswith("ing") and f != lem) or any((c.form or "").lower() in ("having", "being")
+                                                  for c in ks if (c.deprel or "").startswith("aux"))):
+        return False
+    if any((c.deprel or "").split(":")[0] in ("nsubj", "csubj", "expl", "mark") for c in ks):
+        return False                                    # subject-bearing: R21's; marked: not an aside
+    n = by_id.get(_i(tok.head))
+    while n is not None and (tok.deprel or "").startswith("conj") and n.upos == "VERB":
+        n = by_id.get(_i(n.head))                       # a later participle of the same aside
+    if n is None or n.upos not in ("NOUN", "PROPN"):
+        return False
+    sub = _subtree(tok, by_id)
+    start = min(_i(t.id) for t in sub)
+    nsub = {_i(t.id) for t in _subtree(n, by_id)} - {_i(t.id) for t in sub}
+    prev = [t for t in by_id.values() if _i(t.id) < start]
+    prev_word = next((t for t in sorted(prev, key=lambda x: -_i(x.id)) if t.upos != "PUNCT"), None)
+    if prev_word is None or _i(prev_word.id) not in nsub:
+        return False                                    # (i)+(ii)
+    if not any((c.deprel or "").split(":")[0] in ("obj", "obl", "xcomp", "ccomp", "advmod", "iobj")
+               for c in ks):
+        return False                                    # (iii)
+    comma = any(t.form == "," and _i(prev_word.id) < _i(t.id) < start for t in by_id.values())
+    identified = n.upos == "PROPN" or any(
+        (c.deprel or "").split(":")[0] in ("acl", "nmod", "appos", "amod") and _i(c.id) < start
+        and c is not tok for c in kids(n, by_id))
+    if not (comma and identified):
+        return False                                    # (iv) - in doubt keeps its lines
+    if (n.deprel or "").startswith("nsubj") and _i(n.head) > _i(tok.id):
+        return False                                    # (v)
+    return True
+
+
 def _carries_clause(tok, by_id, skip=()):
     """tok's own words hold a FINITE clause: a relative clause ("which was to be brought to
     pass …") or a verb with a subject of its own. A participle or infinitive does not
@@ -333,6 +385,9 @@ def _clause_head(tok, by_id, mech):
     if res and _reported_not_quoted(tok, by_id):
         return False
     if not res and _series_member_with_complement(tok, by_id):
+        return True
+    if not res and descriptive_participial(tok, by_id):
+        _mark(tok, "m45")
         return True
     if not res and _phrase_member_with_clause(tok, by_id):
         _mark(tok, "a37")

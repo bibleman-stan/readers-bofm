@@ -112,6 +112,8 @@ def calibrate():
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", default="2026-12-01")
     a = ap.parse_args()
