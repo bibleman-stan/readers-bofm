@@ -1099,7 +1099,7 @@
 21	.	.	PUNCT	_	_	16	punct	_	_
 
 # sent_id = 24
-# text = And there was nothing save it was exceeding harshness, preaching and prophesying of wars, and contentions, and destructions, and continually reminding them of death, and the duration of eternity, and the judgments and the power of God, and all these things--stirring them up continually to keep them in the fear of the Lord. I say there was nothing short of these things, and exceedingly great plainness of speech, would keep them from going down speedily to destruction. And after this manner do I write concerning them.
+# text = And there was nothing save it was exceeding harshness, preaching and prophesying of wars, and contentions, and destructions, and continually reminding them of death, and the duration of eternity, and the judgments and the power of God, and all these things--stirring them up continually to keep them in the fear of the Lord.
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	there	there	PRON	_	_	3	expl	_	_
 3	was	be	VERB	_	_	0	root	_	_
@@ -1163,45 +1163,48 @@
 61	the	the	DET	_	_	62	det	_	_
 62	Lord	Lord	PROPN	_	_	59	nmod	_	_
 63	.	.	PUNCT	_	_	3	punct	_	_
-64	I	I	PRON	_	_	65	nsubj	_	_
-65	say	say	VERB	_	_	0	root	_	_
-66	there	there	PRON	_	_	67	expl	_	_
-67	was	be	VERB	_	_	65	ccomp	_	_
-68	nothing	nothing	PRON	_	_	67	nsubj	_	_
-69	short	short	ADJ	_	_	68	amod	_	_
-70	of	of	ADP	_	_	72	case	_	_
-71	these	this	DET	_	_	72	det	_	_
-72	things	thing	NOUN	_	_	68	nmod	_	_
-73	,	,	PUNCT	_	_	74	punct	_	_
-74	and	and	CCONJ	_	_	82	cc	_	_
-75	exceedingly	exceedingly	ADV	_	_	76	advmod	_	_
-76	great	great	ADJ	_	_	77	amod	_	_
-77	plainness	plainness	NOUN	_	_	82	nsubj	_	_
-78	of	of	ADP	_	_	79	case	_	_
-79	speech	speech	NOUN	_	_	77	nmod	_	_
-80	,	,	PUNCT	_	_	77	punct	_	_
-81	would	would	AUX	_	_	82	aux	_	_
-82	keep	keep	VERB	_	_	65	conj	_	_
-83	them	they	PRON	_	_	82	obj	_	_
-84	from	from	SCONJ	_	_	85	mark	_	_
-85	going	go	VERB	_	_	82	advcl	_	_
-86	down	down	ADP	_	_	85	compound:prt	_	_
-87	speedily	speedily	ADV	_	_	85	advmod	_	_
-88	to	to	ADP	_	_	89	case	_	_
-89	destruction	destruction	NOUN	_	_	85	obl	_	_
-90	.	.	PUNCT	_	_	65	punct	_	_
-91	And	and	CCONJ	_	_	97	cc	_	_
-92	after	after	ADP	_	_	94	case	_	_
-93	this	this	DET	_	_	94	det	_	_
-94	manner	manner	NOUN	_	_	97	obl	_	_
-95	do	do	AUX	_	_	97	aux	_	_
-96	I	I	PRON	_	_	97	nsubj	_	_
-97	write	write	VERB	_	_	65	conj	_	_
-98	concerning	concern	VERB	_	_	99	case	_	_
-99	them	they	PRON	_	_	97	obl	_	_
-100	.	.	PUNCT	_	_	97	punct	_	_
 
 # sent_id = 25
+# text = I say there was nothing short of these things, and exceedingly great plainness of speech, would keep them from going down speedily to destruction. And after this manner do I write concerning them.
+1	I	I	PRON	_	_	2	nsubj	_	_
+2	say	say	VERB	_	_	0	root	_	_
+3	there	there	PRON	_	_	4	expl	_	_
+4	was	be	VERB	_	_	2	ccomp	_	_
+5	nothing	nothing	PRON	_	_	4	nsubj	_	_
+6	short	short	ADJ	_	_	5	amod	_	_
+7	of	of	ADP	_	_	9	case	_	_
+8	these	this	DET	_	_	9	det	_	_
+9	things	thing	NOUN	_	_	5	nmod	_	_
+10	,	,	PUNCT	_	_	11	punct	_	_
+11	and	and	CCONJ	_	_	19	cc	_	_
+12	exceedingly	exceedingly	ADV	_	_	13	advmod	_	_
+13	great	great	ADJ	_	_	14	amod	_	_
+14	plainness	plainness	NOUN	_	_	19	nsubj	_	_
+15	of	of	ADP	_	_	16	case	_	_
+16	speech	speech	NOUN	_	_	14	nmod	_	_
+17	,	,	PUNCT	_	_	14	punct	_	_
+18	would	would	AUX	_	_	19	aux	_	_
+19	keep	keep	VERB	_	_	2	conj	_	_
+20	them	they	PRON	_	_	19	obj	_	_
+21	from	from	SCONJ	_	_	22	mark	_	_
+22	going	go	VERB	_	_	19	advcl	_	_
+23	down	down	ADP	_	_	22	compound:prt	_	_
+24	speedily	speedily	ADV	_	_	22	advmod	_	_
+25	to	to	ADP	_	_	26	case	_	_
+26	destruction	destruction	NOUN	_	_	22	obl	_	_
+27	.	.	PUNCT	_	_	2	punct	_	_
+28	And	and	CCONJ	_	_	34	cc	_	_
+29	after	after	ADP	_	_	31	case	_	_
+30	this	this	DET	_	_	31	det	_	_
+31	manner	manner	NOUN	_	_	34	obl	_	_
+32	do	do	AUX	_	_	34	aux	_	_
+33	I	I	PRON	_	_	34	nsubj	_	_
+34	write	write	VERB	_	_	2	conj	_	_
+35	concerning	concern	VERB	_	_	36	case	_	_
+36	them	they	PRON	_	_	34	obl	_	_
+37	.	.	PUNCT	_	_	34	punct	_	_
+
+# sent_id = 26
 # text = And I saw wars between the Nephites and Lamanites in the course of my days.
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	I	I	PRON	_	_	3	nsubj	_	_
@@ -1220,7 +1223,7 @@
 15	days	day	NOUN	_	_	12	nmod	_	_
 16	.	.	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 26
+# sent_id = 27
 # text = And it came to pass that I began to be old, and an hundred and seventy and nine years had passed away from the time that our father Lehi left Jerusalem.
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	it	it	PRON	_	_	3	expl	_	_
@@ -1256,7 +1259,7 @@
 32	Jerusalem	Jerusalem	PROPN	_	_	31	obj	_	_
 33	.	.	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 27
+# sent_id = 28
 # text = And I saw that I must soon go down to my grave, having been wrought upon by the power of God that I must preach and prophesy unto this people, and declare the word according to the truth which is in Christ. And I have declared it in all my days, and have rejoiced in it above that of the world.
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	I	I	PRON	_	_	3	nsubj	_	_
@@ -1325,8 +1328,8 @@
 65	world	world	NOUN	_	_	62	nmod	_	_
 66	.	.	PUNCT	_	_	49	punct	_	_
 
-# sent_id = 28
-# text = And I soon go to the place of my rest, which is with my Redeemer; for I know that in him I shall rest. And I rejoice in the day when my mortal shall put on immortality, and shall stand before him; then shall I see his face with pleasure, and he will say unto me: Come unto me, ye blessed, there is a place prepared for you in the mansions of my Father. Amen.
+# sent_id = 29
+# text = And I soon go to the place of my rest, which is with my Redeemer; for I know that in him I shall rest. And I rejoice in the day when my mortal shall put on immortality, and shall stand before him; then shall I see his face with pleasure, and he will say unto me: Come unto me, ye blessed, there is a place prepared for you in the mansions of my Father.
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	I	I	PRON	_	_	4	nsubj	_	_
 3	soon	soon	ADV	_	_	4	advmod	_	_
@@ -1411,6 +1414,9 @@
 82	my	my	PRON	_	_	83	nmod:poss	_	_
 83	Father	father	NOUN	_	_	80	nmod	_	_
 84	.	.	PUNCT	_	_	30	punct	_	_
-85	Amen	amen	INTJ	_	_	0	root	_	_
-86	.	.	PUNCT	_	_	85	punct	_	_
+
+# sent_id = 30
+# text = Amen.
+1	Amen	amen	INTJ	_	_	0	root	_	_
+2	.	.	PUNCT	_	_	1	punct	_	_
 
