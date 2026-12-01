@@ -40,6 +40,13 @@ marks is not on this machine) marks three of the 78 verses as quoting scripture:
 indirect report, so a biblical source alone does not make a quotation. The list covers only the
 Bible, not quotations inside the Book of Mormon (Alma 10:9).
 
+**Checked against Hardy's own pages (Stan's photos, 2026-12-01).** 1 Ne 22:15, 2 Ne 27:13–15,
+Mosiah 15:10 and Alma 10:9 all read in the edition as Hardy punctuates them. Hardy quotes only
+where the words show a new speaker; even Alma 10:9 ("the angel said unto me he is a holy man")
+he leaves unquoted despite 10:7. **The one difference:** 1 Ne 22:17, where Hardy quotes "They
+shall be saved, even if it so be as by fire" and the edition keeps it on the line of "for thus
+saith the prophet". **Recommend** that one break, and close a44.
+
 ---
 
 ### a45 — [2026-04-16] Alma 21:16 — break before "or in every assembly of the Lamanites"?
