@@ -42,3 +42,35 @@ Findings:
   almost everywhere, and the matrix gains 25 gold breaks while adding 41 the gold lacks.
   The definition is the wiki's to revise.
 - Dimension fire rates at graded sites: D1 75%, D2 85%, D3 32%, D4 24%, D5 6%, D6 38%.
+
+## 3. Register v2 (the wiki's speech-span definition, Demetrius §§19, 21)
+
+`boundary_matrix.py` now reads register per **speech span**: a span opens at a speech frame
+(*saying / said / saith … :*) and stays open until narration resumes (*And it came to pass …*).
+HEIGHTENED = a span of ≥ MIN_SENT sentences with ≥ MIN_FEAT of: plural vocative, a run of ≥ 2
+imperatives, a repeated subordinator stack, line-initial repetition. A bare *ye / thou* is not
+a feature. Split as in §1 (even / odd).
+
+| MIN_SENT | MIN_FEAT | gold verses heightened | tune F1 | held-out F1 (over-split, over-merge) |
+|---:|---:|---:|---:|---|
+| 3 | 2 (the wiki's start) | 114 | 0.780 | 0.777 (48, 50) |
+| 1–5 | 1–2 | 112–123 | 0.780–0.782 | 0.777 (48, 50) |
+| 1–5 | 3 | 98–99 | 0.780 | 0.773 (47, 52) |
+
+Rules alone on the held-out half: 0.779. **The register cut barely moves the result**; the
+matrix's 5a rule (D3 + D4·w + D5 ≥ 2) sits just under the rules at every cut. The earlier
+equal-weight model (§1, A), which also counts referential continuity and length at the same
+sites, reached 0.793 — the signal the 5a rule leaves out is there. (A first version of the
+span detector closed a speech at any verse without *I / ye*; it misread the angel's discourse
+in 1 Ne 13 as narrative and was replaced.)
+
+## 4. Self-consistency audit of the live edition
+
+`2-evidence/matrix-self-consistency-2026-12-01.md`: every decided site of the live edition
+graded with D1–D6 and grouped by vector (a first run grouped by layer, which the rules'
+decision sets, so it could never find a disagreement; corrected). **A third of the sites sit
+on the minority side of a vector decided both ways.** The largest: "own clause, own content,
+nothing else" — 1,226 broken, 1,451 joined. The rules decide on information the matrix does
+not record, chiefly the **kind** of clause (coordinate, subordinate, complement; finite or
+not). Stan: *"'where are the clause breaks' might need to be weighted more heavily"* — D1 as a
+yes/no cannot carry that.
