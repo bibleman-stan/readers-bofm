@@ -9,7 +9,7 @@
 set -e
 
 # Only run validators if relevant files are staged.
-RELEVANT=$(git diff --cached --name-only | grep -E "^(data/text-files/v2/|1-method/colometry-canon\.md|1-method/pericope-canon\.md|5-machinery/validators/)" || true)
+RELEVANT=$(git diff --cached --name-only | grep -E "^(data/text-files/v5-published/|1-method/colometry-canon\.md|1-method/pericope-canon\.md|5-machinery/validators/)" || true)
 
 if [ -z "$RELEVANT" ]; then
     exit 0

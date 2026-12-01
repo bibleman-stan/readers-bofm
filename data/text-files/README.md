@@ -43,7 +43,7 @@ Per [CLAUDE.md](../../CLAUDE.md):
 
 > The **source text is sacred** (the immutable `v0-bofm-original`): NEVER alter punctuation (post-1830 editorial overlay, canonical to LDS text), NEVER add/remove/change words, ALWAYS preserve verse-refs.
 >
-> But the ATU **segmentation** (`data/text-files/v2/`) is **regenerable mechanical-first method output** (`5-machinery/scripts/bofm_generate.py`) — NOT a hand-edited layer to protect; it replaced the hand-edits 2026-05-22. Change line-breaks by improving the binding rules + regenerating, or via the `v4-editorial/overrides.json` adjudication layer (token-exact) — never by hand-editing v2. See `atu-method/docs/deployment-status.md`.
+> But the ATU **segmentation** (`data/text-files/v5-published/`) is **regenerable mechanical-first method output** (`5-machinery/scripts/bofm_generate.py`) — NOT a hand-edited layer to protect; it replaced the hand-edits 2026-05-22. Change line-breaks by improving the binding rules + regenerating, or via the `v4-editorial/overrides.json` adjudication layer (token-exact) — never by hand-editing v2. See `atu-method/docs/deployment-status.md`.
 
 Rule-derivative changes (Category A mechanical rules firing unambiguously via validator) do NOT require per-item approval — the rule firing IS the approval. Only `REVIEW-REQUIRED` validator findings need per-item judgment.
 

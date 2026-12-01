@@ -24,7 +24,7 @@ TANAKH = Path(r"C:\Users\bibleman\repos\readers-tanakh\data\text-files\v2\eng-kj
 # kjv_ref book-prefix -> (tanakh eng-kjv dir, file stem). The OT books BoFM quotes
 # verbatim and for which tanakh has BHSA-anchored gold. Extend as hardy_intertext surfaces.
 REF_BOOK = {"Isa": ("23-isaiah", "isaiah"), "Mal": ("39-malachi", "malachi")}
-V2 = REPO / "data" / "text-files" / "v2"
+V2 = REPO / "data" / "text-files" / "v5-published"
 OUT = REPO / "research" / "isaiah-gold"
 
 # bookname (kjv_diff key, e.g. "2nephi") -> v2 file ("02-2_nephi-2020-sb-v2.txt")

@@ -175,7 +175,7 @@ def main():
     parser.add_argument("--verbose", "-v", action="store_true", help="Show each match as found")
     parser.add_argument(
         "--v2-dir",
-        default="data/text-files/v2",
+        default="data/text-files/v5-published",
         help="Directory containing v2-mine canonical files",
     )
     args = parser.parse_args()

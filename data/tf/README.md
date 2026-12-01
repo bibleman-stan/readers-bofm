@@ -36,7 +36,8 @@ not just by verse.
   the fabric is syntactically queryable now; the syntax layer upgrades in place when the EModE
   parser lands (see `private/substrate/emode-substrate/BUILD-PLAN.md`). Treat `head`/`deprel` as a
   draft, `form`/`pos`/`atu_*` as sound.
-- The ATU layer = the published edition (stage v5, atu-method m34; still in the folder
-  `data/text-files/v2/`): the v2 binding rules + the v4 editorial overrides (hand-pins).
+- The ATU layer = the published edition (stage v5, atu-method m34/m42; folder
+  `data/text-files/v5-published/`, formerly `v2/`): the v2 binding rules + the v4 editorial
+  overrides (hand-pins).
 
 Version bumps when the syntax layer is regenerated from the EModE parser.

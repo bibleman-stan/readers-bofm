@@ -14,7 +14,7 @@ flowchart LR
     V0["v0<br/>source text"] --> P["Stanza parse<br/>→ v0-cache-conllu"]
     P --> V1["v1<br/>clause atoms<br/>(bofm_v1_fabric)"]
     V1 --> V2["v2<br/>binding rules<br/>(bofm_decisions, apply_rule_*)"]
-    V2 --> V5["v5<br/>published ATU lines<br/>(folder data/text-files/v2/)"]
+    V2 --> V5["v5<br/>published ATU lines<br/>(folder data/text-files/v5-published/)"]
     OV["v4 editorial<br/>overrides.json (pins)"] --> V5
     V5 --> HTML["build_book.py<br/>→ books/*.html"]
     HTML --> SITE(("bomreader.com"))
@@ -27,9 +27,9 @@ flowchart LR
  v5 ──build_book.py──▶ books/*.html ──▶ bomreader.com   (+ bump sw.js cache)
 ```
 
-Stage numbers follow atu-method m34 (v3 = LLM adjudication, not built). The published
-edition (v5) still lives in the folder `data/text-files/v2/` until the m34 (b) folder rename
-— the folder's name is not its stage.
+Stage numbers follow atu-method m34 (v3 = LLM adjudication, not built); folder names are
+stage number + role word, frozen (m42): `v1-clauses/`, `v4-editorial/`, `v5-published/`. The
+old folder `data/text-files/v2/` is now `v5-published/`; a dated record naming `v2/` means it.
 
 Three levers change what the published edition (v5) says, in ascending order of preference:
 

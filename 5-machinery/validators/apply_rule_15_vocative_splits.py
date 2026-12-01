@@ -28,7 +28,7 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-CORPUS_DIR = REPO_ROOT / "data" / "text-files" / "v2"
+CORPUS_DIR = REPO_ROOT / "data" / "text-files" / "v5-published"
 
 VOCATIVE_PHRASES = [
     r"my brethren",

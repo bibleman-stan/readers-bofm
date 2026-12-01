@@ -1297,7 +1297,7 @@ def generate(book, chap=None, stage="v2"):
     return out
 
 
-OUT_DIR = REPO / "data" / "text-files" / "v2"
+OUT_DIR = REPO / "data" / "text-files" / "v5-published"
 V1_OUT_DIR = REPO / "data" / "text-files" / "v1-clauses"
 
 

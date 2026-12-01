@@ -27,7 +27,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
 VAL = REPO / "5-machinery" / "validators"
-DEPLOYED = REPO / "data" / "text-files" / "v2"
+DEPLOYED = REPO / "data" / "text-files" / "v5-published"
 NAME_RE = re.compile(r"^\d+-(.+)-2020-sb-v2\.txt$")
 RESULT_RE = re.compile(r"^RESULT:\s+violations=(\d+)", re.M)
 COUNT_RE = re.compile(r"(?:violations? found|candidate violations|deviations? found|matches? found|total candidates):?\s*(\d+)", re.I)

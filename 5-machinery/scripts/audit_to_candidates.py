@@ -18,7 +18,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent.parent
 AUDIT = REPO / "data" / "parses" / "audit" / "stanza-anomalies.json"
 V0 = REPO / "data" / "text-files" / "v0-bofm-original"
-V2 = REPO / "data" / "text-files" / "v2"
+V2 = REPO / "data" / "text-files" / "v5-published"
 OUT_DIR = REPO / "data" / "parses" / "audit"
 
 BOOK_TO_V0 = {
