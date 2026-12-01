@@ -142,14 +142,24 @@ def _series_member_with_complement(tok, by_id):
     if (tok.deprel or "").split(":")[0] != "conj" or tok.upos != "VERB":
         return False
     head = by_id.get(_i(tok.head))
-    if head is None or head.upos not in ("VERB", "AUX"):
+    if head is None:
+        return False
+    # the series may open on a copular predicate ("But the king was more wroth, / and caused
+    # that Alma should be cast out …, / and sent his servants …", Mosiah 17:3)
+    copular = head.upos not in ("VERB", "AUX") and any(
+        (c.deprel or "") == "cop" for c in kids(head, by_id))
+    if head.upos not in ("VERB", "AUX") and not copular:
         return False
     # a series inside a relative clause is one description of its noun ("every man that
     # believeth on his name and bringeth forth fruit", Alma 12:15) - not a30's series
     # only the main predicates of a clause - not a series inside a relative clause, a
     # complement ("supposed … that he had slain me and had sought …", 1 Ne 4:30) or a noun
-    # phrase ("whosoever believed or had been taught to believe", Alma 14:8)
-    if (head.deprel or "").split(":")[0] not in ("root", "conj", "parataxis", "advcl"):
+    # phrase ("whosoever believed or had been taught to believe", Alma 14:8). The main
+    # clause of "it came to pass that …" is a main predicate even though the parser hangs
+    # it as a complement of "pass" (Mosiah 17:13 "that they took him and bound him, and
+    # scourged …"; 18:1)
+    if (head.deprel or "").split(":")[0] not in ("root", "conj", "parataxis", "advcl") \
+            and not _is_aictp_main(head, by_id):
         return False
     # a free relative ("whosoever believed or had been taught …") is a noun phrase even
     # when the parser hangs it as a clause
@@ -211,9 +221,23 @@ def _series_member_with_complement(tok, by_id):
     return more or members >= 3
 
 
+def _is_aictp_main(v, by_id):
+    """v is the displaced main clause of an "it came to pass that …" frame."""
+    from bofm_v1_fabric import _is_aictp_frame, aictp_main_complements
+    frame = by_id.get(_i(v.head))
+    if frame is not None and (frame.lemma or "").lower() == "pass":
+        frame = by_id.get(_i(frame.head))
+    return frame is not None and _is_aictp_frame(frame, by_id) and \
+        any(c is v for c in aictp_main_complements(frame, by_id))
+
+
 def _past(v, by_id):
     """Past tense: periphrastic "did/had + verb", or a verb form that differs from its
-    lemma and is not -eth / -est / -ing / -s (took, put, went, slew, came; not saith)."""
+    lemma and is not -eth / -est / -ing / -s (took, put, went, slew, came; not saith).
+    A copular predicate is past when its copula is ("was more wroth")."""
+    cop = [c for c in kids(v, by_id) if (c.deprel or "") == "cop"]
+    if cop and v.upos not in ("VERB", "AUX"):
+        return (cop[0].form or "").lower() in ("was", "were", "wast", "wert")
     if any((c.deprel or "").startswith("aux") and (c.form or "").lower() in ("did", "didst", "had", "hadst")
            for c in kids(v, by_id)):
         return True

@@ -1205,7 +1205,7 @@
 48	,	,	PUNCT	_	_	51	punct	_	_
 49	and	and	CCONJ	_	_	51	cc	_	_
 50	be	be	AUX	_	_	51	cop	_	_
-51	men	man	NOUN	_	_	31	conj	_	_
+51	men	man	NOUN	_	_	44	conj	_	_
 52	,	,	PUNCT	_	_	55	punct	_	_
 53	and	and	CCONJ	_	_	55	cc	_	_
 54	be	be	AUX	_	_	55	aux:pass	_	_
@@ -2697,7 +2697,7 @@
 84	,	,	PUNCT	_	_	83	punct	_	_
 85	neither	neither	CCONJ	_	_	87	cc	_	_
 86	the	the	DET	_	_	87	det	_	_
-87	earth	earth	NOUN	_	_	9	conj	_	_
+87	earth	earth	NOUN	_	_	73	conj	_	_
 88	;	;	PUNCT	_	_	93	punct	_	_
 89	for	for	SCONJ	_	_	93	mark	_	_
 90	there	there	PRON	_	_	93	expl	_	_
@@ -13745,7 +13745,7 @@
 23	because	because	ADP	_	_	26	case	_	_
 24	of	of	ADP	_	_	23	fixed	_	_
 25	his	his	PRON	_	_	26	nmod:poss	_	_
-26	greatness	greatness	NOUN	_	_	6	conj	_	_
+26	greatness	greatness	NOUN	_	_	20	conj	_	_
 27	,	,	PUNCT	_	_	30	punct	_	_
 28	and	and	CCONJ	_	_	30	cc	_	_
 29	his	his	PRON	_	_	30	nmod:poss	_	_
@@ -28640,7 +28640,7 @@
 32	except	except	SCONJ	_	_	35	mark	_	_
 33	they	they	PRON	_	_	35	nsubj	_	_
 34	should	should	AUX	_	_	35	aux	_	_
-35	have	have	VERB	_	_	9	advcl	_	_
+35	have	have	VERB	_	_	16	advcl	_	_
 36	charity	charity	NOUN	_	_	35	obj	_	_
 37	they	they	PRON	_	_	39	nsubj	_	_
 38	were	be	AUX	_	_	39	cop	_	_
@@ -30820,7 +30820,7 @@
 24	learning	learning	NOUN	_	_	21	obl	_	_
 25	,	,	PUNCT	_	_	27	punct	_	_
 26	and	and	CCONJ	_	_	27	cc	_	_
-27	deny	deny	VERB	_	_	13	conj	_	_
+27	deny	deny	VERB	_	_	21	conj	_	_
 28	the	the	DET	_	_	30	det	_	_
 29	Holy	Holy	ADJ	_	_	30	amod	_	_
 30	Ghost	Ghost	PROPN	_	_	27	obj	_	_

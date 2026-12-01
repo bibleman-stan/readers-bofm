@@ -178,7 +178,23 @@ def _aictp_displaced_main(frame, by_id):
              and (c.deprel or "").split(":")[0] in ("parataxis", "conj")
              and c.upos in ("VERB", "AUX")
              and _is_finite_clause(c, by_id)]
+    # The "that"-form is often parsed as a COMPLEMENT of "pass" ("it came to pass THAT the
+    # king caused …" -> caused = ccomp of pass). That complement IS the displaced main
+    # clause, so a later "and they bound him" conj of "came" is a SUBSEQUENT coordinate
+    # and must not be taken for the main clause (Mosiah 17:5).
+    cands += [_i(c.id) for c in aictp_main_complements(frame, by_id)]
     return min(cands) if cands else None
+
+
+def aictp_main_complements(frame, by_id):
+    """The finite "that"-clause(s) the parser hangs as ccomp of the AICTP frame's "pass"
+    xcomp (or of "came" itself): the frame's displaced main clause in the "that"-form."""
+    passes = [c for c in by_id.values() if _i(c.head) == _i(frame.id)
+              and (c.lemma or "").lower() == "pass" and (c.deprel or "").split(":")[0] == "xcomp"]
+    holders = {_i(frame.id)} | {_i(p.id) for p in passes}
+    return [c for c in by_id.values()
+            if _i(c.head) in holders and (c.deprel or "").split(":")[0] == "ccomp"
+            and c.upos in ("VERB", "AUX") and _is_finite_clause(c, by_id)]
 
 
 # New-beat connectives: a content clause OPENED by one of these is a distinct

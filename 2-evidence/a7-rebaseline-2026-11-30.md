@@ -58,3 +58,20 @@ F1 0.727 → 0.764, over-merge 165 → 134 — see `gold-score-2026-11-30.md`.
 
 `run_all.py --update-baseline` was run on this text; the validators print every record
 under `BOFM_FULL_REPORT=1` so the next comparison can diff them individually.
+
+## Re-baseline 2 — AICTP main clause, a30 heads, crossing-arc repairs (same day, later)
+
+Per-violation diff (`violation_diff.py`, deployed = HEAD 4c9c853 in a worktree,
+candidate = the regenerated text). Gold yardstick F1 0.750 → 0.751.
+
+| validator | count | new / cleared | verdict |
+|---|---|---|---|
+| polysyndetic verb chain | 318 → 312 | 0 / 6 | improvement |
+| Rule 7, Rule 17_ud | 572 → 571, 23 → 22 | 0 / 1 each | improvement |
+| compound coord | 2 → 2 | 0 / 0 | Alma 57:25 "and also the joy …" fixed by R-CROSS-N before commit |
+| **Rule 5 (equivalence *or*)** | 76 → 78 (gate: 72 → 74) | 2 / 0 | **Alma 47:2** "they would not, / or the more part of them would not, obey …" — a *gapped* clause (m37 a/b), waiting on atu-method's gapping repair class; it had been hidden inside the AICTP join. **Alma 51:17** "or they should take up arms …" — a genuine alternative, not an equivalence: false positive of R5's same-POS heuristic (R5 is Category B, review-only). |
+| Rule 10_ud | 6 → 7 | 1 / 0 | record names "mormon sent=17 drive → them" in the validators' own parse; not traced to a changed verse (the only *drive … them* change, Mosiah 10:20, keeps verb and object on one line) |
+| participial phrases | 40 → 40 | 1 / 1 | Alma 17:13 "trusting in the Lord …" now its own line after the a30 split |
+| Rule 18_ud, Rule 23_ud, Rule 28 | equal | 1/1, 6/6, 2/2 | record re-wording at equal counts (Rule 23: the known line-mapping artifact) |
+
+Then `run_all.py --update-baseline` on this text.

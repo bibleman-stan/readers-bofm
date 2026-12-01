@@ -20895,7 +20895,7 @@
 50	shall	shall	AUX	_	_	53	aux	_	_
 51	be	be	AUX	_	_	53	cop	_	_
 52	your	your	PRON	_	_	53	nmod:poss	_	_
-53	language	language	NOUN	_	_	5	conj	_	_
+53	language	language	NOUN	_	_	44	conj	_	_
 54	in	in	ADP	_	_	56	case	_	_
 55	those	that	DET	_	_	56	det	_	_
 56	days	day	NOUN	_	_	53	obl	_	_
@@ -22496,7 +22496,7 @@
 32	good	good	ADJ	_	_	31	xcomp	_	_
 33	and	and	CCONJ	_	_	35	cc	_	_
 34	be	be	AUX	_	_	35	aux:pass	_	_
-35	restored	restore	VERB	_	_	17	advcl	_	_
+35	restored	restore	VERB	_	_	31	advcl	_	_
 36	unto	to	ADP	_	_	37	case	_	_
 37	that	that	PRON	_	_	35	obl	_	_
 38	which	which	PRON	_	_	40	nsubj	_	_

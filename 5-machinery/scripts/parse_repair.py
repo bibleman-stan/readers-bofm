@@ -228,6 +228,143 @@ def _repair_must_needs(sent):
     return n
 
 
+def _repair_crossing_clause(sent):
+    """R-CROSS. A clause hung back ACROSS a later coordinate clause. Returns count.
+
+    Class: clause D is attached to verb H, but between them stands the head C of a
+    coordinate clause that itself hangs higher up (head(C) < H < C < D) - the arc H->D
+    crosses the arc head(C)->C. English dependency trees essentially never cross; when
+    stanza produces one, D belongs to the clause it follows. Mormon 3:16 "…I utterly
+    refused to go up against mine enemies; and I did even as the Lord had commanded me"
+    ("even as …" hung on "refused", stranding "and I did"); Ether 15:15 "…and they fought
+    all that day, and conquered not" ("conquered" hung on an earlier verb, splitting it
+    from "fought"). Repair: D's head becomes the nearest such C; its relation is kept."""
+    n = 0
+    toks = sorted(sent, key=lambda t: (_i(t.id) if _i(t.id) is not None else 0))
+    by_id = {_i(t.id): t for t in toks}
+    CLAUSAL = ("advcl", "conj", "ccomp", "xcomp", "parataxis")
+    for d in toks:
+        if d.upos not in ("VERB", "AUX") or (d.deprel or "").split(":")[0] not in CLAUSAL:
+            continue
+        h = by_id.get(_i(d.head))
+        if h is None or _i(h.id) >= _i(d.id):
+            continue
+        dk = [s for s in toks if _i(s.head) == _i(d.id)]
+        # D is a FINITE dependent: an infinitive ("and to keep the peace", Alma 50:39) or
+        # participle belongs to a run of its own kind, and a clause with its own subject and
+        # no subordinator ("behold the armies … had followed", Alma 28:1) is independent -
+        # neither is what this repair is about
+        if any((s.deprel or "") == "mark" and (s.form or "").lower() == "to" for s in dk) \
+                or (d.form or "").lower().endswith("ing") \
+                or any((s.form or "").lower() in ("having", "being") for s in dk if (s.deprel or "").startswith("aux")):
+            continue
+        own_subj = any((s.deprel or "").split(":")[0] in ("nsubj", "csubj") for s in dk)
+        marked = any((s.deprel or "") == "mark" or s.upos == "SCONJ" for s in dk)
+        if own_subj and not marked:
+            continue
+        # C must hang on one of H's ANCESTORS - only then does its arc enclose H and cross
+        # H->D. A fused multi-sentence parse (2 Ne 27:27) otherwise sends D to an unrelated
+        # clause far away
+        anc, up, seen = set(), by_id.get(_i(h.head)), set()
+        while up is not None and _i(up.id) not in seen:
+            seen.add(_i(up.id)); anc.add(_i(up.id))
+            up = by_id.get(_i(up.head))
+        # C must be an INDEPENDENT clause - its own subject: once a new subject has taken
+        # over, nothing after it can still belong to the earlier verb. (Without this the
+        # repair also caught UD's first-conjunct attachment of participial and imperative
+        # runs, merging lines the misparse had happened to keep apart - Mosiah 8:8.)
+        crossers = [c for c in toks
+                    if _i(h.id) < _i(c.id) < _i(d.id) and c.upos in ("VERB", "AUX")
+                    and (c.deprel or "").split(":")[0] in ("conj", "parataxis")
+                    and by_id.get(_i(c.head)) is not None and _i(c.head) < _i(h.id)
+                    and _i(c.head) in anc
+                    and any(_i(s.head) == _i(c.id) and (s.deprel or "").split(":")[0]
+                            in ("nsubj", "csubj") for s in toks)
+                    and not any(_i(s.head) == _i(d.id) and (s.deprel or "").split(":")[0]
+                                in ("nsubj", "csubj") and _i(s.id) < _i(c.id) for s in toks)]
+        if not crossers:
+            continue
+        c = max(crossers, key=lambda t: _i(t.id))
+        # never make a loop: c must not sit inside d's own subtree
+        up, seen = c, set()
+        while up is not None and _i(up.id) not in seen and up is not d:
+            seen.add(_i(up.id))
+            up = by_id.get(_i(up.head))
+        if up is d:
+            continue
+        d.head = c.id
+        n += 1
+    return n
+
+
+def _repair_crossing_conjunct(sent):
+    """R-CROSS-N. The nominal twin of R-CROSS: a coordinated NOUN hung back across the start
+    of another clause. Returns count.
+
+    Class: nominal conj D attached to H, where some word between them hangs OUTSIDE the
+    span H..D (the arcs cross). Alma 57:25 "…who had fainted because of the loss of blood;
+    nevertheless, according to the goodness of God, and to our great astonishment, and also
+    the joy of our whole army, there was not one soul …" - "joy" hung on "loss" (in the
+    clause before "nevertheless"), so "and also the joy of our whole army" was cut off from
+    the phrase it closes. Repair: D joins the coordination of the nearest noun before it
+    that lies in the crossing material (UD attaches every conjunct to the first)."""
+    n = 0
+    toks = sorted(sent, key=lambda t: (_i(t.id) if _i(t.id) is not None else 0))
+    by_id = {_i(t.id): t for t in toks}
+    NOM = ("NOUN", "PROPN")
+    for d in toks:
+        if d.upos not in NOM or (d.deprel or "").split(":")[0] != "conj":
+            continue
+        h = by_id.get(_i(d.head))
+        if h is None or _i(h.id) >= _i(d.id):
+            continue
+        lo, hi = _i(h.id), _i(d.id)
+
+        def _escapes(t):
+            """t's head chain leaves the span lo..hi without passing through h."""
+            up, seen = t, set()
+            while up is not None and _i(up.id) not in seen:
+                seen.add(_i(up.id))
+                if up is h:
+                    return False
+                nxt = by_id.get(_i(up.head))
+                if nxt is None or not (lo <= _i(nxt.id) <= hi):
+                    return True
+                up = nxt
+            return False
+
+        between = [t for t in toks if lo < _i(t.id) < hi and t.upos != "PUNCT"]
+        if not any(_escapes(t) for t in between):
+            continue                          # projective: nothing to repair
+        y = next((t for t in reversed(between) if t.upos in NOM and _escapes(t)
+                  and (t.deprel or "").split(":")[0] in ("conj", "obl", "obj", "nsubj", "nmod", "appos")), None)
+        if y is None:
+            continue
+        first = by_id.get(_i(y.head)) if (y.deprel or "").split(":")[0] == "conj" else y
+        # the new head is a noun (Jarom 1:8: "silver" was itself hung on the verb
+        # "multiplied" - following it would make a noun the conjunct of a verb), and the
+        # material crossed belongs to ANOTHER clause: a crossing inside one long noun list
+        # (Helaman 3:14) is the list's internal shape, not a phrase hung across a clause
+        if first is None or first is d or first.upos not in NOM:
+            continue
+        if _clause_of(y, by_id) is _clause_of(h, by_id):
+            continue
+        d.head = first.id
+        n += 1
+    return n
+
+
+def _clause_of(t, by_id):
+    """Nearest ancestor-or-self that is a verb (the clause a word belongs to)."""
+    up, seen = t, set()
+    while up is not None and _i(up.id) not in seen:
+        seen.add(_i(up.id))
+        if up.upos in ("VERB", "AUX"):
+            return up
+        up = by_id.get(_i(up.head))
+    return None
+
+
 def _fine_to_upos(code):
     """Map a Carmack fine POS code (e.g. V.lex.pres.ptcp, N.prop.sing, CONJ.subord.that)
     to a UD UPOS. Returns None for codes we don't confidently map."""
@@ -314,6 +451,8 @@ def repair(parsed):
             counts["R-WLD"] += _repair_desiderative_would(sent)
             counts["R-CMP"] += _repair_orphaned_complement(sent)
             counts["R-NEEDS"] = counts.get("R-NEEDS", 0) + _repair_must_needs(sent)
+            counts["R-CROSS"] = counts.get("R-CROSS", 0) + _repair_crossing_clause(sent)
+            counts["R-CROSS-N"] = counts.get("R-CROSS-N", 0) + _repair_crossing_conjunct(sent)
     return counts
 
 

@@ -2431,7 +2431,7 @@
 30	baptized	baptize	VERB	_	_	3	conj	_	_
 31	,	,	PUNCT	_	_	33	punct	_	_
 32	and	and	CCONJ	_	_	33	cc	_	_
-33	build	build	VERB	_	_	23	conj	_	_
+33	build	build	VERB	_	_	30	conj	_	_
 34	up	up	ADP	_	_	33	compound:prt	_	_
 35	again	again	ADV	_	_	33	advmod	_	_
 36	my	my	PRON	_	_	37	nmod:poss	_	_
@@ -3116,7 +3116,7 @@
 22	the	the	DET	_	_	23	det	_	_
 23	Lord	Lord	PROPN	_	_	25	nsubj	_	_
 24	had	have	AUX	_	_	25	aux	_	_
-25	commanded	command	VERB	_	_	9	advcl	_	_
+25	commanded	command	VERB	_	_	19	advcl	_	_
 26	me	I	PRON	_	_	25	obj	_	_
 27	;	;	PUNCT	_	_	31	punct	_	_
 28	and	and	CCONJ	_	_	31	cc	_	_
@@ -6011,7 +6011,7 @@
 88	)	)	PUNCT	_	_	86	punct	_	_
 89	therefore	therefore	ADV	_	_	91	advmod	_	_
 90	I	I	PRON	_	_	91	nsubj	_	_
-91	made	make	VERB	_	_	5	ccomp	_	_
+91	made	make	VERB	_	_	28	ccomp	_	_
 92	this	this	DET	_	_	93	det	_	_
 93	record	record	NOUN	_	_	91	obj	_	_
 94	out	out	ADP	_	_	97	case	_	_
@@ -7260,7 +7260,7 @@
 40	also	also	ADV	_	_	43	advmod	_	_
 41	the	the	DET	_	_	43	det	_	_
 42	marvelous	marvelous	ADJ	_	_	43	amod	_	_
-43	works	work	NOUN	_	_	9	conj	_	_
+43	works	work	NOUN	_	_	37	conj	_	_
 44	which	which	PRON	_	_	46	nsubj:pass	_	_
 45	were	be	AUX	_	_	46	aux:pass	_	_
 46	wrought	wring	VERB	_	_	43	acl:relcl	_	_
@@ -7333,7 +7333,7 @@
 56	,	,	PUNCT	_	_	59	punct	_	_
 57	following	follow	VERB	_	_	59	case	_	_
 58	the	the	DET	_	_	59	det	_	_
-59	example	example	NOUN	_	_	10	conj	_	_
+59	example	example	NOUN	_	_	50	conj	_	_
 60	of	of	ADP	_	_	62	case	_	_
 61	our	our	PRON	_	_	62	nmod:poss	_	_
 62	Savior	Savior	PROPN	_	_	59	nmod	_	_
@@ -9848,7 +9848,7 @@
 41	,	,	PUNCT	_	_	44	punct	_	_
 42	and	and	CCONJ	_	_	44	cc	_	_
 43	the	the	DET	_	_	44	det	_	_
-44	interpretation	interpretation	NOUN	_	_	26	conj	_	_
+44	interpretation	interpretation	NOUN	_	_	40	conj	_	_
 45	of	of	ADP	_	_	46	case	_	_
 46	tongues	tongue	NOUN	_	_	44	nmod	_	_
 47	;	;	PUNCT	_	_	4	punct	_	_

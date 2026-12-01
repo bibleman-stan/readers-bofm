@@ -2089,7 +2089,7 @@
 96	these	this	PRON	_	_	99	nsubj	_	_
 97	are	be	AUX	_	_	99	cop	_	_
 98	my	my	PRON	_	_	99	nmod:poss	_	_
-99	thoughts	thought	NOUN	_	_	4	conj	_	_
+99	thoughts	thought	NOUN	_	_	93	conj	_	_
 100	upon	upon	ADP	_	_	102	case	_	_
 101	the	the	DET	_	_	102	det	_	_
 102	land	land	NOUN	_	_	99	nmod	_	_
@@ -6667,7 +6667,7 @@
 21	unto	to	ADP	_	_	22	case	_	_
 22	them	they	PRON	_	_	20	obl	_	_
 23	:	:	PUNCT	_	_	20	punct	_	_
-24	Choose	choose	VERB	_	_	4	parataxis	_	_
+24	Choose	choose	VERB	_	_	20	parataxis	_	_
 25	ye	you	PRON	_	_	24	obj	_	_
 26	out	out	ADP	_	_	24	compound:prt	_	_
 27	from	from	ADP	_	_	30	case	_	_
@@ -7450,7 +7450,7 @@
 29	also	also	ADV	_	_	32	advmod	_	_
 30	all	all	DET	_	_	32	det:predet	_	_
 31	his	his	PRON	_	_	32	nmod:poss	_	_
-32	brethren	brother	NOUN	_	_	10	conj	_	_
+32	brethren	brother	NOUN	_	_	26	conj	_	_
 33	and	and	CCONJ	_	_	34	cc	_	_
 34	many	many	ADJ	_	_	32	conj	_	_
 35	of	of	ADP	_	_	37	case	_	_
@@ -16736,7 +16736,7 @@
 57	save	save	ADP	_	_	58	case	_	_
 58	it	it	PRON	_	_	56	obl	_	_
 59	were	be	AUX	_	_	60	cop	_	_
-60	Coriantumr	Coriantumr	PROPN	_	_	41	conj	_	_
+60	Coriantumr	Coriantumr	PROPN	_	_	53	conj	_	_
 61	.	.	PUNCT	_	_	20	punct	_	_
 
 # sent_id = 398
@@ -19205,7 +19205,7 @@
 78	day	day	NOUN	_	_	75	obl:unmarked	_	_
 79	,	,	PUNCT	_	_	81	punct	_	_
 80	and	and	CCONJ	_	_	81	cc	_	_
-81	conquered	conquer	VERB	_	_	64	conj	_	_
+81	conquered	conquer	VERB	_	_	75	conj	_	_
 82	not	not	PART	_	_	81	advmod	_	_
 83	.	.	PUNCT	_	_	3	punct	_	_
 

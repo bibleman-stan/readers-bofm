@@ -5705,14 +5705,14 @@
 34	goodness	goodness	NOUN	_	_	31	obl	_	_
 35	and	and	CCONJ	_	_	37	cc	_	_
 36	have	have	AUX	_	_	37	aux	_	_
-37	tasted	taste	VERB	_	_	17	conj	_	_
+37	tasted	taste	VERB	_	_	31	conj	_	_
 38	of	of	ADP	_	_	40	case	_	_
 39	his	his	PRON	_	_	40	nmod:poss	_	_
 40	love	love	NOUN	_	_	37	obl	_	_
 41	,	,	PUNCT	_	_	44	punct	_	_
 42	and	and	CCONJ	_	_	44	cc	_	_
 43	have	have	AUX	_	_	44	aux	_	_
-44	received	receive	VERB	_	_	17	conj	_	_
+44	received	receive	VERB	_	_	31	conj	_	_
 45	a	a	DET	_	_	46	det	_	_
 46	remission	remission	NOUN	_	_	44	obj	_	_
 47	of	of	ADP	_	_	49	case	_	_
@@ -8568,7 +8568,7 @@
 34	,	,	PUNCT	_	_	37	punct	_	_
 35	and	and	CCONJ	_	_	37	cc	_	_
 36	were	be	AUX	_	_	37	aux:pass	_	_
-37	permitted	permit	VERB	_	_	26	conj	_	_
+37	permitted	permit	VERB	_	_	30	conj	_	_
 38	,	,	PUNCT	_	_	41	punct	_	_
 39	or	or	CCONJ	_	_	41	cc	_	_
 40	rather	rather	ADV	_	_	41	advmod	_	_
@@ -15043,7 +15043,7 @@
 18	thy	your	PRON	_	_	19	nmod:poss	_	_
 19	hand	hand	NOUN	_	_	16	obj	_	_
 20	and	and	CCONJ	_	_	21	cc	_	_
-21	prophesy	prophesy	NOUN	_	_	8	conj	_	_
+21	prophesy	prophesy	NOUN	_	_	19	conj	_	_
 22	,	,	PUNCT	_	_	23	punct	_	_
 23	saying	say	VERB	_	_	16	advcl	_	_
 24	:	:	PUNCT	_	_	12	punct	_	_
@@ -34515,7 +34515,7 @@
 28	that	that	SCONJ	_	_	31	mark	_	_
 29	the	the	DET	_	_	30	det	_	_
 30	Lord	Lord	PROPN	_	_	31	nsubj	_	_
-31	reigneth	reign	VERB	_	_	18	ccomp	_	_
+31	reigneth	reign	VERB	_	_	24	ccomp	_	_
 32	.	.	PUNCT	_	_	15	punct	_	_
 
 # sent_id = 798

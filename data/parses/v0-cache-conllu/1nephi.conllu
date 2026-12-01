@@ -11986,7 +11986,7 @@
 20	and	and	CCONJ	_	_	23	cc	_	_
 21	also	also	ADV	_	_	23	advmod	_	_
 22	the	the	DET	_	_	23	det	_	_
-23	seed	seed	NOUN	_	_	13	conj	_	_
+23	seed	seed	NOUN	_	_	18	conj	_	_
 24	of	of	ADP	_	_	26	case	_	_
 25	thy	your	PRON	_	_	26	nmod:poss	_	_
 26	brethren	brother	NOUN	_	_	23	nmod	_	_
@@ -13907,7 +13907,7 @@
 120	are	be	AUX	_	_	123	cop	_	_
 121	of	of	ADP	_	_	123	case	_	_
 122	great	great	ADJ	_	_	123	amod	_	_
-123	worth	worth	NOUN	_	_	8	conj	_	_
+123	worth	worth	NOUN	_	_	88	conj	_	_
 124	unto	to	ADP	_	_	126	case	_	_
 125	the	the	DET	_	_	126	det	_	_
 126	Gentiles	Gentiles	PROPN	_	_	123	nmod	_	_
@@ -15651,7 +15651,7 @@
 26	men	man	NOUN	_	_	24	nmod	_	_
 27	;	;	PUNCT	_	_	29	punct	_	_
 28	a	a	DET	_	_	29	det	_	_
-29	work	work	NOUN	_	_	8	conj	_	_
+29	work	work	NOUN	_	_	26	conj	_	_
 30	which	which	PRON	_	_	33	nsubj	_	_
 31	shall	shall	AUX	_	_	33	aux	_	_
 32	be	be	AUX	_	_	33	cop	_	_
@@ -15683,7 +15683,7 @@
 58	or	or	CCONJ	_	_	61	cc	_	_
 59	unto	to	ADP	_	_	61	case	_	_
 60	the	the	DET	_	_	61	det	_	_
-61	deliverance	deliverance	NOUN	_	_	8	conj	_	_
+61	deliverance	deliverance	NOUN	_	_	53	conj	_	_
 62	of	of	ADP	_	_	63	case	_	_
 63	them	they	PRON	_	_	61	nmod	_	_
 64	to	to	ADP	_	_	66	case	_	_
@@ -25650,7 +25650,7 @@
 35	naught	nothing	PRON	_	_	32	obl	_	_
 36	,	,	PUNCT	_	_	38	punct	_	_
 37	and	and	CCONJ	_	_	38	cc	_	_
-38	hearken	listen	VERB	_	_	26	conj	_	_
+38	hearken	listen	VERB	_	_	32	conj	_	_
 39	not	not	PART	_	_	42	advmod	_	_
 40	to	to	ADP	_	_	42	case	_	_
 41	the	the	DET	_	_	42	det	_	_
