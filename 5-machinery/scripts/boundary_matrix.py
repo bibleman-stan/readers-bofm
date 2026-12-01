@@ -516,41 +516,88 @@ def run_w26(out):
             text, sents = g.read_v0(book)[(c, v)], g.parse_book(book)[(c, v)]
             rl = g.verse_atu_lines(text, sents)
         res, reg, _ = analyse(text, sents, rl, book, (c, v))
-        verses.append((it["ref"], breaks(it["gold_lines"]), breaks(rl), res))
+        verses.append((it["ref"], breaks(it["gold_lines"]), breaks(rl), res, len(al(text))))
     tune, test = verses[0::2], verses[1::2]
     CATS = ("PARATACTIC", "ENHANCING", "ELABORATING")
+    import hashlib, random
+    gold_ver = hashlib.sha256(GOLD.read_bytes()).hexdigest()[:12]
 
-    def f1(vs, W, use_d6, theta, use_cat):
-        tp = fp = fn = 0
-        for _, G, R, res in vs:
-            M = set(R)
-            for r in res:
-                if r["layer"] != "5a":
-                    continue
-                D = r["D"]
-                sc = D["D3"] + D["D4"] * r["w"] + D["D5"]
-                if use_d6:
-                    sc += D["D6"]
-                if use_cat:
-                    sc += W.get(r["cat"], 0)
-                (M.add if sc >= theta else M.discard)(r["pos"])
-            tp += len(M & G); fp += len(M - G); fn += len(G - M)
+    def hyp(v, W, use_d6, theta, use_cat):
+        _, G, R, res, _n = v
+        M = set(R)
+        if W is None:
+            return M                                  # the rules alone
+        for r in res:
+            if r["layer"] != "5a":
+                continue
+            D = r["D"]
+            sc = D["D3"] + D["D4"] * r["w"] + D["D5"]
+            if use_d6:
+                sc += D["D6"]
+            if use_cat:
+                sc += W.get(r["cat"], 0)
+            (M.add if sc >= theta else M.discard)(r["pos"])
+        return M
+
+    def counts(vs, cfg):
+        out = []
+        for v in vs:
+            M, G = hyp(v, *cfg), v[1]
+            out.append((len(M & G), len(M - G), len(G - M)))
+        return out
+
+    def f1_of(cs):
+        tp, fp, fn = (sum(c[i] for c in cs) for i in range(3))
         return (2 * tp / (2 * tp + fp + fn) if tp else 0.0), fp, fn
 
-    rows = []
-    rules = f1(test, {}, False, 99, False)
-    rows.append(("rules alone", "-", rules))
+    def f1(vs, W, use_d6, theta, use_cat):
+        return f1_of(counts(vs, (W, use_d6, theta, use_cat)))
+
+    def windowdiff(vs, cfg):
+        """Pevzner & Hearst 2002, over each verse's letters; k = half the mean gold segment
+        length (pooled), errors summed over all windows of all verses."""
+        segs = [v[4] / (len(v[1]) + 1) for v in vs]
+        k = max(1, round(sum(segs) / len(segs) / 2))
+        err = tot = 0
+        for v in vs:
+            M, G, n = hyp(v, *cfg), v[1], v[4]
+            for i in range(0, max(0, n - k)):
+                gb = sum(1 for b in G if i < b <= i + k)
+                hb = sum(1 for b in M if i < b <= i + k)
+                err += gb != hb; tot += 1
+        return err / tot if tot else 0.0
+
+    rows, cfgs = [], {}
+    cfgs["rules alone"] = (None, False, 99, False)
+    rows.append(("rules alone", "-", f1(test, *cfgs["rules alone"])))
     for name, use_cat, use_d6 in (("matrix 5a as drafted (theta fit)", False, False),
                                   ("(a) graded D1", True, False), ("(b) D6 in 5a", False, True),
                                   ("(c) graded D1 + D6", True, True)):
         grid = [dict(zip(CATS, ws)) for ws in itertools.product((-1, 0, 1, 2), repeat=3)] if use_cat else [{}]
         best = max(((W, th) for W in grid for th in range(-1, 6)),
                    key=lambda wt: (f1(tune, wt[0], use_d6, wt[1], use_cat)[0], -wt[1]))
-        rows.append((name, f"W={best[0]} theta={best[1]}", f1(test, best[0], use_d6, best[1], use_cat)))
+        cfgs[name] = (best[0], use_d6, best[1], use_cat)
+        rows.append((name, f"W={best[0]} theta={best[1]}", f1(test, *cfgs[name])))
+    # bootstrap the held-out verses: 95% interval for F1(graded D1) - F1(rules)
+    rnd = random.Random(20261201)
+    ca, cr = counts(test, cfgs["(a) graded D1"]), counts(test, cfgs["rules alone"])
+    diffs = []
+    for _ in range(2000):
+        idx = [rnd.randrange(len(test)) for _ in test]
+        diffs.append(f1_of([ca[i] for i in idx])[0] - f1_of([cr[i] for i in idx])[0])
+    diffs.sort()
+    lo, hi = diffs[int(0.025 * len(diffs))], diffs[int(0.975 * len(diffs)) - 1]
+    share = sum(1 for x in diffs if x > 0) / len(diffs)
     rep = ["# w26 — graded clause kind and continuity at join-default sites (held-out half)", "",
-           "Gold as re-marked 2026-12-01; tune = even refs, test = odd refs; length is no term (w21).", "",
-           "| condition | fitted on the tune half | held-out F1 | over-split | over-merge |", "|---|---|---:|---:|---:|"]
-    rep += [f"| {n} | {fit} | {r[0]:.3f} | {r[1]} | {r[2]} |" for n, fit, r in rows]
+           f"**Agreement with Stan's marks, gold version {gold_ver}** (sha256 of the yardstick file, "
+           "as re-marked 2026-12-01) — not accuracy (w27). Tune = even refs, test = odd refs (88 "
+           "verses); length is no term (w21).", "",
+           "| condition | fitted on the tune half | held-out F1 | WindowDiff (lower is better) | over-split | over-merge |",
+           "|---|---|---:|---:|---:|---:|"]
+    rep += [f"| {n} | {fit} | {r[0]:.3f} | {windowdiff(test, cfgs[n]):.3f} | {r[1]} | {r[2]} |" for n, fit, r in rows]
+    rep += ["", f"Bootstrap (2,000 resamples of the 88 held-out verses, seed 20261201): F1(graded D1) − "
+            f"F1(rules) = {rows[2][2][0] - rows[0][2][0]:+.3f}, 95% interval **[{lo:+.3f}, {hi:+.3f}]**; "
+            f"the difference is positive in {share:.0%} of resamples."]
     text = "\n".join(rep) + "\n"
     if out:
         Path(out).write_text(text, encoding="utf-8")
