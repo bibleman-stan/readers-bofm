@@ -10284,7 +10284,7 @@
 22	them	they	PRON	_	_	20	nmod	_	_
 23	who	who	PRON	_	_	25	nsubj:pass	_	_
 24	were	be	AUX	_	_	25	aux:pass	_	_
-25	slain	slain	VERB	_	_	20	acl:relcl	_	_
+25	slain	slain	VERB	_	_	22	acl:relcl	_	_
 26	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 215
@@ -14766,7 +14766,7 @@
 30	who	who	PRON	_	_	33	nsubj:pass	_	_
 31	had	have	AUX	_	_	33	aux	_	_
 32	been	be	AUX	_	_	33	aux:pass	_	_
-33	called	call	VERB	_	_	27	acl:relcl	_	_
+33	called	call	VERB	_	_	29	acl:relcl	_	_
 34	,	,	PUNCT	_	_	36	punct	_	_
 35	and	and	CCONJ	_	_	36	cc	_	_
 36	received	receive	VERB	_	_	33	conj	_	_
@@ -16210,7 +16210,7 @@
 2	to	to	ADP	_	_	3	case	_	_
 3	him	he	PRON	_	_	1	obl	_	_
 4	that	that	PRON	_	_	5	nsubj	_	_
-5	asketh	ask	VERB	_	_	1	advcl:relcl	_	_
+5	asketh	ask	VERB	_	_	3	advcl:relcl	_	_
 6	thee	you	PRON	_	_	5	iobj	_	_
 7	,	,	PUNCT	_	_	10	punct	_	_
 8	and	and	CCONJ	_	_	16	cc	_	_
@@ -16264,7 +16264,7 @@
 12	bless	bless	VERB	_	_	4	parataxis	_	_
 13	them	they	PRON	_	_	12	obj	_	_
 14	that	that	PRON	_	_	15	nsubj	_	_
-15	curse	curse	VERB	_	_	12	advcl:relcl	_	_
+15	curse	curse	VERB	_	_	13	advcl:relcl	_	_
 16	you	you	PRON	_	_	15	obj	_	_
 17	,	,	PUNCT	_	_	18	punct	_	_
 18	do	do	VERB	_	_	4	conj	_	_
@@ -17837,7 +17837,7 @@
 31	to	to	ADP	_	_	32	case	_	_
 32	them	they	PRON	_	_	28	obl	_	_
 33	that	that	PRON	_	_	34	nsubj	_	_
-34	ask	ask	VERB	_	_	30	acl:relcl	_	_
+34	ask	ask	VERB	_	_	32	acl:relcl	_	_
 35	him	he	PRON	_	_	34	iobj	_	_
 36	?	?	PUNCT	_	_	8	punct	_	_
 
@@ -18406,7 +18406,7 @@
 19	among	among	ADP	_	_	20	case	_	_
 20	them	they	PRON	_	_	18	nmod	_	_
 21	who	who	PRON	_	_	22	nsubj	_	_
-22	marveled	marvel	VERB	_	_	18	acl:relcl	_	_
+22	marveled	marvel	VERB	_	_	20	acl:relcl	_	_
 23	,	,	PUNCT	_	_	25	punct	_	_
 24	and	and	CCONJ	_	_	25	cc	_	_
 25	wondered	wonder	VERB	_	_	3	conj	_	_
@@ -22543,7 +22543,7 @@
 16	ye	you	PRON	_	_	19	nsubj	_	_
 17	shall	shall	AUX	_	_	19	aux	_	_
 18	not	not	PART	_	_	19	advmod	_	_
-19	suffer	suffer	VERB	_	_	8	acl:relcl	_	_
+19	suffer	suffer	VERB	_	_	13	acl:relcl	_	_
 20	any	any	DET	_	_	21	det	_	_
 21	one	one	NOUN	_	_	19	obj	_	_
 22	knowingly	knowingly	ADV	_	_	19	advmod	_	_
@@ -22806,7 +22806,7 @@
 22	whom	whom	PRON	_	_	25	obj	_	_
 23	the	the	DET	_	_	24	det	_	_
 24	Father	Father	PROPN	_	_	25	nsubj	_	_
-25	condemneth	condemn	VERB	_	_	19	acl:relcl	_	_
+25	condemneth	condemn	VERB	_	_	21	acl:relcl	_	_
 26	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 562
@@ -24516,7 +24516,7 @@
 11	them	they	PRON	_	_	9	nmod	_	_
 12	that	that	PRON	_	_	14	nsubj	_	_
 13	have	have	AUX	_	_	14	aux	_	_
-14	seen	see	VERB	_	_	9	acl:relcl	_	_
+14	seen	see	VERB	_	_	11	acl:relcl	_	_
 15	so	so	ADV	_	_	16	advmod	_	_
 16	great	great	ADJ	_	_	17	amod	_	_
 17	things	thing	NOUN	_	_	14	obj	_	_
@@ -25106,7 +25106,7 @@
 29	who	who	PRON	_	_	32	nsubj	_	_
 30	shall	shall	AUX	_	_	32	aux	_	_
 31	be	be	AUX	_	_	32	cop	_	_
-32	many	many	ADJ	_	_	26	acl:relcl	_	_
+32	many	many	ADJ	_	_	28	acl:relcl	_	_
 33	;	;	PUNCT	_	_	39	punct	_	_
 34	and	and	CCONJ	_	_	39	cc	_	_
 35	ye	you	PRON	_	_	39	nsubj	_	_
@@ -26168,14 +26168,14 @@
 15	of	of	ADP	_	_	16	case	_	_
 16	him	he	PRON	_	_	14	nmod	_	_
 17	that	that	PRON	_	_	18	nsubj	_	_
-18	bringeth	bring	VERB	_	_	14	acl:relcl	_	_
+18	bringeth	bring	VERB	_	_	16	acl:relcl	_	_
 19	good	good	ADJ	_	_	20	amod	_	_
 20	tidings	tiding	NOUN	_	_	18	obj	_	_
 21	unto	to	ADP	_	_	22	case	_	_
 22	them	they	PRON	_	_	18	obl	_	_
 23	,	,	PUNCT	_	_	25	punct	_	_
 24	that	that	PRON	_	_	25	nsubj	_	_
-25	publisheth	publish	VERB	_	_	14	acl:relcl	_	_
+25	publisheth	publish	VERB	_	_	22	acl:relcl	_	_
 26	peace	peace	NOUN	_	_	25	obj	_	_
 27	;	;	PUNCT	_	_	29	punct	_	_
 28	that	that	PRON	_	_	29	nsubj	_	_
@@ -29753,7 +29753,7 @@
 19	and	and	CCONJ	_	_	20	cc	_	_
 20	him	he	PRON	_	_	18	conj	_	_
 21	that	that	PRON	_	_	22	nsubj	_	_
-22	serveth	serve	VERB	_	_	18	acl:relcl	_	_
+22	serveth	serve	VERB	_	_	20	acl:relcl	_	_
 23	him	he	PRON	_	_	22	obj	_	_
 24	not	not	PART	_	_	22	advmod	_	_
 25	.	.	PUNCT	_	_	4	punct	_	_
@@ -32321,7 +32321,7 @@
 14	who	who	PRON	_	_	17	nsubj	_	_
 15	are	be	AUX	_	_	17	cop	_	_
 16	now	now	ADV	_	_	17	advmod	_	_
-17	alive	alive	ADJ	_	_	12	advcl:relcl	_	_
+17	alive	alive	ADJ	_	_	13	advcl:relcl	_	_
 18	of	of	ADP	_	_	20	case	_	_
 19	this	this	DET	_	_	20	det	_	_
 20	generation	generation	NOUN	_	_	17	obl	_	_
@@ -34498,7 +34498,7 @@
 2	unto	to	ADP	_	_	3	case	_	_
 3	him	he	PRON	_	_	1	obl	_	_
 4	that	that	PRON	_	_	5	nsubj	_	_
-5	spurneth	spurn	VERB	_	_	1	advcl:relcl	_	_
+5	spurneth	spurn	VERB	_	_	3	advcl:relcl	_	_
 6	at	at	ADP	_	_	8	case	_	_
 7	the	the	DET	_	_	8	det	_	_
 8	doings	doing	NOUN	_	_	5	obl	_	_
@@ -34513,7 +34513,7 @@
 17	him	he	PRON	_	_	15	obl	_	_
 18	that	that	PRON	_	_	20	nsubj	_	_
 19	shall	shall	AUX	_	_	20	aux	_	_
-20	deny	deny	VERB	_	_	15	advcl:relcl	_	_
+20	deny	deny	VERB	_	_	17	advcl:relcl	_	_
 21	the	the	DET	_	_	22	det	_	_
 22	Christ	Christ	PROPN	_	_	20	obj	_	_
 23	and	and	CCONJ	_	_	25	cc	_	_

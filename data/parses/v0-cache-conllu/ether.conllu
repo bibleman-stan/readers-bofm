@@ -731,7 +731,7 @@
 27	who	who	PRON	_	_	30	nsubj	_	_
 28	are	be	AUX	_	_	30	cop	_	_
 29	our	our	PRON	_	_	30	nmod:poss	_	_
-30	friends	friend	NOUN	_	_	24	acl:relcl	_	_
+30	friends	friend	NOUN	_	_	26	acl:relcl	_	_
 31	,	,	PUNCT	_	_	34	punct	_	_
 32	that	that	SCONJ	_	_	34	mark	_	_
 33	he	he	PRON	_	_	34	nsubj	_	_
@@ -5309,7 +5309,7 @@
 52	follow	follow	VERB	_	_	3	conj	_	_
 53	them	they	PRON	_	_	52	obj	_	_
 54	that	that	PRON	_	_	55	nsubj	_	_
-55	believe	believe	VERB	_	_	52	advcl:relcl	_	_
+55	believe	believe	VERB	_	_	53	advcl:relcl	_	_
 56	in	in	ADP	_	_	58	case	_	_
 57	my	my	PRON	_	_	58	nmod:poss	_	_
 58	name	name	NOUN	_	_	55	obl	_	_
@@ -9270,7 +9270,7 @@
 52	who	who	PRON	_	_	55	nsubj:pass	_	_
 53	have	have	AUX	_	_	55	aux	_	_
 54	been	be	AUX	_	_	55	aux:pass	_	_
-55	slain	slain	VERB	_	_	49	acl:relcl	_	_
+55	slain	slain	VERB	_	_	51	acl:relcl	_	_
 56	;	;	PUNCT	_	_	59	punct	_	_
 57	for	for	SCONJ	_	_	59	mark	_	_
 58	they	they	PRON	_	_	59	nsubj	_	_
@@ -9837,7 +9837,7 @@
 5	of	of	ADP	_	_	6	case	_	_
 6	him	he	PRON	_	_	4	nmod	_	_
 7	that	that	PRON	_	_	8	nsubj	_	_
-8	suffered	suffer	VERB	_	_	4	acl:relcl	_	_
+8	suffered	suffer	VERB	_	_	6	acl:relcl	_	_
 9	death	death	NOUN	_	_	8	obj	_	_
 10	,	,	PUNCT	_	_	16	punct	_	_
 11	(	(	PUNCT	_	_	16	punct	_	_
@@ -15761,7 +15761,7 @@
 67	serve	serve	VERB	_	_	62	ccomp	_	_
 68	him	he	PRON	_	_	67	obj	_	_
 69	who	who	PRON	_	_	70	nsubj	_	_
-70	dwell	dwell	VERB	_	_	67	advcl:relcl	_	_
+70	dwell	dwell	VERB	_	_	68	advcl:relcl	_	_
 71	upon	upon	ADP	_	_	73	case	_	_
 72	the	the	DET	_	_	73	det	_	_
 73	face	face	NOUN	_	_	70	obl	_	_

@@ -1619,7 +1619,7 @@
 5	ye	you	PRON	_	_	2	appos	_	_
 6	that	that	PRON	_	_	8	nsubj	_	_
 7	have	have	AUX	_	_	8	aux	_	_
-8	assembled	assemble	VERB	_	_	2	acl:relcl	_	_
+8	assembled	assemble	VERB	_	_	5	acl:relcl	_	_
 9	yourselves	yourselves	PRON	_	_	8	obj	_	_
 10	together	together	ADV	_	_	8	advmod	_	_
 11	,	,	PUNCT	_	_	2	punct	_	_
@@ -3060,7 +3060,7 @@
 9	upon	upon	ADP	_	_	10	case	_	_
 10	him	he	PRON	_	_	8	obl	_	_
 11	who	who	PRON	_	_	12	nsubj	_	_
-12	listeth	list	VERB	_	_	7	acl:relcl	_	_
+12	listeth	list	VERB	_	_	10	acl:relcl	_	_
 13	to	to	PART	_	_	14	mark	_	_
 14	obey	obey	VERB	_	_	12	xcomp	_	_
 15	that	that	DET	_	_	16	det	_	_
@@ -5414,7 +5414,7 @@
 65	him	he	PRON	_	_	63	obl	_	_
 66	that	that	PRON	_	_	68	nsubj	_	_
 67	should	should	AUX	_	_	68	aux	_	_
-68	put	put	VERB	_	_	63	advcl:relcl	_	_
+68	put	put	VERB	_	_	65	advcl:relcl	_	_
 69	his	his	PRON	_	_	70	nmod:poss	_	_
 70	trust	trust	NOUN	_	_	68	obj	_	_
 71	in	in	ADP	_	_	73	case	_	_
@@ -5860,7 +5860,7 @@
 46	of	of	ADP	_	_	47	case	_	_
 47	him	he	PRON	_	_	45	nmod	_	_
 48	that	that	PRON	_	_	49	nsubj	_	_
-49	created	create	VERB	_	_	45	acl:relcl	_	_
+49	created	create	VERB	_	_	47	acl:relcl	_	_
 50	you	you	PRON	_	_	49	obj	_	_
 51	,	,	PUNCT	_	_	55	punct	_	_
 52	or	or	CCONJ	_	_	55	cc	_	_
@@ -7541,7 +7541,7 @@
 24	never	never	ADV	_	_	27	advmod	_	_
 25	should	should	AUX	_	_	27	aux	_	_
 26	be	be	AUX	_	_	27	aux:pass	_	_
-27	blotted	blote	VERB	_	_	14	acl:relcl	_	_
+27	blotted	blote	VERB	_	_	22	acl:relcl	_	_
 28	out	out	ADP	_	_	27	compound:prt	_	_
 29	,	,	PUNCT	_	_	34	punct	_	_
 30	except	except	SCONJ	_	_	34	mark	_	_
@@ -7821,7 +7821,7 @@
 62	of	of	ADP	_	_	63	case	_	_
 63	him	he	PRON	_	_	61	nmod	_	_
 64	who	who	PRON	_	_	65	nsubj	_	_
-65	created	create	VERB	_	_	61	acl:relcl	_	_
+65	created	create	VERB	_	_	63	acl:relcl	_	_
 66	all	all	DET	_	_	67	det	_	_
 67	things	thing	NOUN	_	_	65	obj	_	_
 68	,	,	PUNCT	_	_	70	punct	_	_
@@ -17088,7 +17088,7 @@
 41	of	of	ADP	_	_	42	case	_	_
 42	them	they	PRON	_	_	40	nmod	_	_
 43	that	that	PRON	_	_	44	nsubj	_	_
-44	hate	hate	VERB	_	_	40	acl:relcl	_	_
+44	hate	hate	VERB	_	_	42	acl:relcl	_	_
 45	me	I	PRON	_	_	44	obj	_	_
 46	;	;	PUNCT	_	_	4	punct	_	_
 
@@ -17102,7 +17102,7 @@
 6	of	of	ADP	_	_	7	case	_	_
 7	them	they	PRON	_	_	5	nmod	_	_
 8	that	that	PRON	_	_	9	nsubj	_	_
-9	love	love	VERB	_	_	5	acl:relcl	_	_
+9	love	love	VERB	_	_	7	acl:relcl	_	_
 10	me	I	PRON	_	_	9	obj	_	_
 11	and	and	CCONJ	_	_	12	cc	_	_
 12	keep	keep	VERB	_	_	9	conj	_	_
@@ -21728,7 +21728,7 @@
 34	that	that	PRON	_	_	37	mark	_	_
 35	ye	you	PRON	_	_	37	nsubj	_	_
 36	have	have	AUX	_	_	37	aux	_	_
-37	entered	enter	VERB	_	_	31	acl:relcl	_	_
+37	entered	enter	VERB	_	_	33	acl:relcl	_	_
 38	into	into	ADP	_	_	40	case	_	_
 39	a	a	DET	_	_	40	det	_	_
 40	covenant	covenant	NOUN	_	_	37	obl	_	_
@@ -22681,7 +22681,7 @@
 59	them	they	PRON	_	_	57	nmod	_	_
 60	who	who	PRON	_	_	62	nsubj	_	_
 61	there	there	ADV	_	_	62	advmod	_	_
-62	came	come	VERB	_	_	57	acl:relcl	_	_
+62	came	come	VERB	_	_	59	acl:relcl	_	_
 63	to	to	ADP	_	_	65	case	_	_
 64	the	the	DET	_	_	65	det	_	_
 65	knowledge	knowledge	NOUN	_	_	62	obl	_	_
@@ -26498,7 +26498,7 @@
 48	,	,	PUNCT	_	_	51	punct	_	_
 49	who	who	PRON	_	_	51	nsubj	_	_
 50	had	have	AUX	_	_	51	aux	_	_
-51	formed	form	VERB	_	_	43	acl:relcl	_	_
+51	formed	form	VERB	_	_	47	acl:relcl	_	_
 52	a	a	DET	_	_	53	det	_	_
 53	church	church	NOUN	_	_	51	obj	_	_
 54	of	of	ADP	_	_	55	case	_	_
@@ -31944,7 +31944,7 @@
 30	unto	to	ADP	_	_	31	case	_	_
 31	him	he	PRON	_	_	29	obl	_	_
 32	that	that	PRON	_	_	33	nsubj	_	_
-33	believeth	believe	VERB	_	_	29	advcl:relcl	_	_
+33	believeth	believe	VERB	_	_	31	advcl:relcl	_	_
 34	unto	to	ADP	_	_	36	case	_	_
 35	the	the	DET	_	_	36	det	_	_
 36	end	end	NOUN	_	_	33	obl	_	_
@@ -32702,7 +32702,7 @@
 20	that	that	SCONJ	_	_	23	mark	_	_
 21	there	there	PRON	_	_	23	expl	_	_
 22	should	should	AUX	_	_	23	aux	_	_
-23	be	be	VERB	_	_	16	acl:relcl	_	_
+23	be	be	VERB	_	_	18	acl:relcl	_	_
 24	an	a	DET	_	_	25	det	_	_
 25	equality	equality	NOUN	_	_	23	nsubj	_	_
 26	among	among	ADP	_	_	28	case	_	_
@@ -36400,7 +36400,7 @@
 54	towards	towards	ADP	_	_	55	case	_	_
 55	them	they	PRON	_	_	49	obl	_	_
 56	that	that	PRON	_	_	57	nsubj	_	_
-57	put	put	VERB	_	_	51	acl:relcl	_	_
+57	put	put	VERB	_	_	55	acl:relcl	_	_
 58	their	their	PRON	_	_	59	nmod:poss	_	_
 59	trust	trust	NOUN	_	_	57	obj	_	_
 60	in	in	ADP	_	_	61	case	_	_

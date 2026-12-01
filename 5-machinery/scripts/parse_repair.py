@@ -415,6 +415,42 @@ def _descends(t, anc, by_id):
     return False
 
 
+_LIGHT_HEADS = {"them", "they", "he", "him", "those", "these", "all", "one", "ye", "you"}
+
+
+def _repair_light_relative(sent):
+    """R-REL. "I will feed them that oppress thee with their own flesh" (1 Ne 21:26), "Wo unto
+    them that join house to house" (2 Ne 15:8): a relative clause opening right after a light
+    pronoun restricts that pronoun ("them that oppress" = "those who oppress"), but stanza
+    often hangs it on another word, so the restrictive-relative bind never sees it and the
+    line breaks between head and relative. Re-hang it on the pronoun. Returns count."""
+    n = 0
+    toks = sorted(sent, key=lambda t: (_i(t.id) if _i(t.id) is not None else 0))
+    by_id = {_i(t.id): t for t in toks}
+    words = [t for t in toks if t.upos != "PUNCT"]
+    for k, pron in enumerate(words[:-1]):
+        rel = words[k + 1]
+        if (pron.form or "").lower() not in _LIGHT_HEADS or pron.upos != "PRON":
+            continue
+        # (not "which": it points to things, never to a person like them / him / you - "he doth
+        # call you, which is the name of Christ", Alma 5:38, refers back to "his own name")
+        if (rel.form or "").lower() not in ("that", "who", "whom"):
+            continue
+        v = by_id.get(_i(rel.head))
+        if v is None or "relcl" not in (v.deprel or "") or _i(v.head) == _i(pron.id):
+            continue
+        # never make a loop: the pronoun must not sit inside the relative clause
+        up, seen = pron, set()
+        while up is not None and _i(up.id) not in seen and up is not v:
+            seen.add(_i(up.id))
+            up = by_id.get(_i(up.head))
+        if up is v:
+            continue
+        v.head = pron.id
+        n += 1
+    return n
+
+
 def _repair_there_being(sent):
     """R-THERE. The existential absolute "there being X" ("and Alma resorted thither, there
     being near the water a thicket of small trees", Mosiah 18:5): stanza hangs "there" on
@@ -565,6 +601,7 @@ def repair(parsed):
             counts["R-VOC"] = counts.get("R-VOC", 0) + _repair_vocative_object(sent)
             counts["R-CC"] = counts.get("R-CC", 0) + _repair_fronted_coordinated_phrase(sent)
             counts["R-THERE"] = counts.get("R-THERE", 0) + _repair_there_being(sent)
+            counts["R-REL"] = counts.get("R-REL", 0) + _repair_light_relative(sent)
     return counts
 
 

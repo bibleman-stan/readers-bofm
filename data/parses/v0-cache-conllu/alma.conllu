@@ -152,7 +152,7 @@
 13	that	that	SCONJ	_	_	16	mark	_	_
 14	which	which	PRON	_	_	16	obj	_	_
 15	he	he	PRON	_	_	16	nsubj	_	_
-16	termed	term	VERB	_	_	10	advcl:relcl	_	_
+16	termed	term	VERB	_	_	12	advcl:relcl	_	_
 17	to	to	PART	_	_	20	mark	_	_
 18	be	be	AUX	_	_	20	cop	_	_
 19	the	the	DET	_	_	20	det	_	_
@@ -1096,7 +1096,7 @@
 6	among	among	ADP	_	_	7	case	_	_
 7	them	they	PRON	_	_	5	nmod	_	_
 8	who	who	PRON	_	_	9	nsubj	_	_
-9	began	begin	VERB	_	_	5	acl:relcl	_	_
+9	began	begin	VERB	_	_	7	acl:relcl	_	_
 10	to	to	PART	_	_	12	mark	_	_
 11	be	be	AUX	_	_	12	cop	_	_
 12	proud	proud	ADJ	_	_	9	xcomp	_	_
@@ -4238,7 +4238,7 @@
 9	upon	upon	ADP	_	_	10	case	_	_
 10	him	he	PRON	_	_	6	obl	_	_
 11	that	that	PRON	_	_	12	nsubj	_	_
-12	mingleth	mingle	VERB	_	_	8	acl:relcl	_	_
+12	mingleth	mingle	VERB	_	_	10	acl:relcl	_	_
 13	his	his	PRON	_	_	14	nmod:poss	_	_
 14	seed	seed	NOUN	_	_	12	obj	_	_
 15	with	with	ADP	_	_	17	case	_	_
@@ -4266,7 +4266,7 @@
 9	upon	upon	ADP	_	_	10	case	_	_
 10	him	he	PRON	_	_	6	obl	_	_
 11	that	that	PRON	_	_	12	nsubj	_	_
-12	fighteth	fight	VERB	_	_	8	acl:relcl	_	_
+12	fighteth	fight	VERB	_	_	10	acl:relcl	_	_
 13	against	against	ADP	_	_	14	case	_	_
 14	thee	you	PRON	_	_	12	obl	_	_
 15	and	and	CCONJ	_	_	17	cc	_	_
@@ -6728,7 +6728,7 @@
 8	of	of	ADP	_	_	9	case	_	_
 9	him	he	PRON	_	_	7	nmod	_	_
 10	who	who	PRON	_	_	11	nsubj	_	_
-11	created	create	VERB	_	_	7	acl:relcl	_	_
+11	created	create	VERB	_	_	9	acl:relcl	_	_
 12	you	you	PRON	_	_	11	obj	_	_
 13	?	?	PUNCT	_	_	3	punct	_	_
 
@@ -7476,7 +7476,7 @@
 11	who	who	PRON	_	_	14	nsubj:pass	_	_
 12	is	be	AUX	_	_	14	aux:pass	_	_
 13	not	not	PART	_	_	14	advmod	_	_
-14	stripped	stripp	VERB	_	_	8	acl:relcl	_	_
+14	stripped	stripp	VERB	_	_	10	acl:relcl	_	_
 15	of	of	ADP	_	_	16	case	_	_
 16	envy	envy	NOUN	_	_	14	obl	_	_
 17	?	?	PUNCT	_	_	6	punct	_	_
@@ -7548,7 +7548,7 @@
 12	you	you	PRON	_	_	10	nmod	_	_
 13	that	that	PRON	_	_	15	nsubj	_	_
 14	doth	do	AUX	_	_	15	aux	_	_
-15	make	make	VERB	_	_	10	acl:relcl	_	_
+15	make	make	VERB	_	_	12	acl:relcl	_	_
 16	a	a	DET	_	_	17	det	_	_
 17	mock	mock	NOUN	_	_	15	obj	_	_
 18	of	of	ADP	_	_	20	case	_	_
@@ -9380,7 +9380,7 @@
 7	unto	to	ADP	_	_	8	case	_	_
 8	you	you	PRON	_	_	2	obl	_	_
 9	that	that	PRON	_	_	10	nsubj	_	_
-10	belong	belong	VERB	_	_	4	acl:relcl	_	_
+10	belong	belong	VERB	_	_	8	acl:relcl	_	_
 11	to	to	ADP	_	_	13	case	_	_
 12	the	the	DET	_	_	13	det	_	_
 13	church	church	NOUN	_	_	10	obl	_	_
@@ -11936,7 +11936,7 @@
 36	him	he	PRON	_	_	34	nmod	_	_
 37	who	who	PRON	_	_	39	nsubj	_	_
 38	first	first	ADV	_	_	39	advmod	_	_
-39	possessed	possess	VERB	_	_	34	acl:relcl	_	_
+39	possessed	possess	VERB	_	_	36	acl:relcl	_	_
 40	them	they	PRON	_	_	39	obj	_	_
 41	;	;	PUNCT	_	_	48	punct	_	_
 42	and	and	CCONJ	_	_	48	cc	_	_
@@ -15665,7 +15665,7 @@
 6	among	among	ADP	_	_	7	case	_	_
 7	them	they	PRON	_	_	5	nmod	_	_
 8	who	who	PRON	_	_	9	nsubj	_	_
-9	thought	think	VERB	_	_	5	acl:relcl	_	_
+9	thought	think	VERB	_	_	7	acl:relcl	_	_
 10	to	to	PART	_	_	11	mark	_	_
 11	question	question	VERB	_	_	9	xcomp	_	_
 12	them	they	PRON	_	_	11	obj	_	_
@@ -31974,7 +31974,7 @@
 10	among	among	ADP	_	_	11	case	_	_
 11	them	they	PRON	_	_	9	nmod	_	_
 12	who	who	PRON	_	_	13	nsubj	_	_
-13	said	say	VERB	_	_	9	acl:relcl	_	_
+13	said	say	VERB	_	_	11	acl:relcl	_	_
 14	that	that	SCONJ	_	_	19	mark	_	_
 15	Ammon	Ammon	PROPN	_	_	19	nsubj	_	_
 16	was	be	AUX	_	_	19	cop	_	_
@@ -32349,7 +32349,7 @@
 7	who	who	PRON	_	_	10	nsubj	_	_
 8	would	would	AUX	_	_	10	aux	_	_
 9	not	not	PART	_	_	10	advmod	_	_
-10	hear	hear	VERB	_	_	4	acl:relcl	_	_
+10	hear	hear	VERB	_	_	6	acl:relcl	_	_
 11	his	his	PRON	_	_	12	nmod:poss	_	_
 12	words	word	NOUN	_	_	10	obj	_	_
 13	;	;	PUNCT	_	_	16	punct	_	_
@@ -49479,7 +49479,7 @@
 7	of	of	ADP	_	_	8	case	_	_
 8	him	he	PRON	_	_	6	nmod	_	_
 9	who	who	PRON	_	_	10	nsubj	_	_
-10	perverteth	pervert	VERB	_	_	6	acl:relcl	_	_
+10	perverteth	pervert	VERB	_	_	8	acl:relcl	_	_
 11	the	the	DET	_	_	12	det	_	_
 12	ways	way	NOUN	_	_	10	obj	_	_
 13	of	of	ADP	_	_	15	case	_	_
@@ -51527,7 +51527,7 @@
 24	,	,	PUNCT	_	_	27	punct	_	_
 25	who	who	PRON	_	_	27	nsubj	_	_
 26	were	be	AUX	_	_	27	cop	_	_
-27	those	that	PRON	_	_	21	acl:relcl	_	_
+27	those	that	PRON	_	_	23	acl:relcl	_	_
 28	of	of	ADP	_	_	29	case	_	_
 29	whom	whom	PRON	_	_	27	nmod	_	_
 30	we	we	PRON	_	_	33	nsubj	_	_
@@ -52092,7 +52092,7 @@
 4	are	be	AUX	_	_	3	aux:pass	_	_
 5	they	they	PRON	_	_	3	nsubj:pass	_	_
 6	who	who	PRON	_	_	7	nsubj	_	_
-7	humble	humble	VERB	_	_	3	advcl:relcl	_	_
+7	humble	humble	VERB	_	_	5	advcl:relcl	_	_
 8	themselves	themselves	PRON	_	_	7	obj	_	_
 9	without	without	SCONJ	_	_	11	mark	_	_
 10	being	be	AUX	_	_	11	aux:pass	_	_
@@ -52546,7 +52546,7 @@
 27	you	you	PRON	_	_	25	nmod	_	_
 28	who	who	PRON	_	_	30	nsubj	_	_
 29	would	would	AUX	_	_	30	aux	_	_
-30	humble	humble	VERB	_	_	25	acl:relcl	_	_
+30	humble	humble	VERB	_	_	27	acl:relcl	_	_
 31	themselves	themselves	PRON	_	_	30	obj	_	_
 32	,	,	PUNCT	_	_	21	punct	_	_
 33	let	let	VERB	_	_	21	ccomp	_	_
@@ -55282,7 +55282,7 @@
 8	him	he	PRON	_	_	6	nmod	_	_
 9	who	who	PRON	_	_	11	nsubj	_	_
 10	hath	have	AUX	_	_	11	aux	_	_
-11	murdered	murder	VERB	_	_	6	acl:relcl	_	_
+11	murdered	murder	VERB	_	_	8	acl:relcl	_	_
 12	;	;	PUNCT	_	_	16	punct	_	_
 13	therefore	therefore	ADV	_	_	16	advmod	_	_
 14	there	there	PRON	_	_	16	expl	_	_
@@ -93146,7 +93146,7 @@
 60	them	they	PRON	_	_	58	nmod	_	_
 61	who	who	PRON	_	_	63	nsubj	_	_
 62	did	do	AUX	_	_	63	aux	_	_
-63	perish	perish	VERB	_	_	58	acl:relcl	_	_
+63	perish	perish	VERB	_	_	60	acl:relcl	_	_
 64	;	;	PUNCT	_	_	65	punct	_	_
 65	yea	yes	INTJ	_	_	55	discourse	_	_
 66	,	,	PUNCT	_	_	65	punct	_	_
@@ -93161,7 +93161,7 @@
 75	who	who	PRON	_	_	78	nsubj	_	_
 76	had	have	AUX	_	_	78	aux	_	_
 77	not	not	PART	_	_	78	advmod	_	_
-78	received	receive	VERB	_	_	72	acl:relcl	_	_
+78	received	receive	VERB	_	_	74	acl:relcl	_	_
 79	many	many	ADJ	_	_	80	amod	_	_
 80	wounds	wound	NOUN	_	_	78	obj	_	_
 81	.	.	PUNCT	_	_	3	punct	_	_
@@ -93724,7 +93724,7 @@
 52	who	who	PRON	_	_	55	nsubj	_	_
 53	have	have	AUX	_	_	55	aux	_	_
 54	been	be	AUX	_	_	55	cop	_	_
-55	slain	slain	ADJ	_	_	49	acl:relcl	_	_
+55	slain	slain	ADJ	_	_	51	acl:relcl	_	_
 56	have	have	AUX	_	_	57	aux	_	_
 57	entered	enter	VERB	_	_	46	ccomp	_	_
 58	into	into	ADP	_	_	60	case	_	_
@@ -97932,7 +97932,7 @@
 72	other	other	ADJ	_	_	73	amod	_	_
 73	power	power	NOUN	_	_	75	nsubj	_	_
 74	can	can	AUX	_	_	75	aux	_	_
-75	operate	operate	VERB	_	_	61	acl:relcl	_	_
+75	operate	operate	VERB	_	_	68	acl:relcl	_	_
 76	against	against	ADP	_	_	77	case	_	_
 77	them	they	PRON	_	_	75	obl	_	_
 78	-	-	PUNCT	_	_	4	punct	_	_
@@ -97973,7 +97973,7 @@
 13	among	among	ADP	_	_	14	case	_	_
 14	you	you	PRON	_	_	12	nmod	_	_
 15	that	that	PRON	_	_	16	nsubj	_	_
-16	has	have	VERB	_	_	12	acl:relcl	_	_
+16	has	have	VERB	_	_	14	acl:relcl	_	_
 17	a	a	DET	_	_	18	det	_	_
 18	desire	desire	NOUN	_	_	16	obj	_	_
 19	for	for	ADP	_	_	20	case	_	_

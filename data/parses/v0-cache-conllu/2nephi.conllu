@@ -683,7 +683,7 @@
 131	is	be	AUX	_	_	134	aux	_	_
 132	just	just	ADV	_	_	134	advmod	_	_
 133	shall	shall	AUX	_	_	134	aux	_	_
-134	rest	rest	VERB	_	_	127	acl:relcl	_	_
+134	rest	rest	VERB	_	_	129	acl:relcl	_	_
 135	upon	upon	ADP	_	_	136	case	_	_
 136	them	they	PRON	_	_	134	obl	_	_
 137	.	.	PUNCT	_	_	97	punct	_	_
@@ -3309,7 +3309,7 @@
 12	of	of	ADP	_	_	13	case	_	_
 13	him	he	PRON	_	_	11	nmod	_	_
 14	who	who	PRON	_	_	15	nsubj	_	_
-15	knoweth	know	VERB	_	_	11	acl:relcl	_	_
+15	knoweth	know	VERB	_	_	13	acl:relcl	_	_
 16	all	all	DET	_	_	17	det	_	_
 17	things	thing	NOUN	_	_	15	obj	_	_
 18	.	.	PUNCT	_	_	8	punct	_	_
@@ -4953,7 +4953,7 @@
 10	,	,	PUNCT	_	_	13	punct	_	_
 11	who	who	PRON	_	_	13	nsubj	_	_
 12	shall	shall	AUX	_	_	13	aux	_	_
-13	do	do	VERB	_	_	7	acl:relcl	_	_
+13	do	do	VERB	_	_	9	acl:relcl	_	_
 14	much	much	ADJ	_	_	15	advmod	_	_
 15	good	good	ADJ	_	_	13	xcomp	_	_
 16	,	,	PUNCT	_	_	19	punct	_	_
@@ -7816,7 +7816,7 @@
 7	of	of	ADP	_	_	8	case	_	_
 8	him	he	PRON	_	_	6	nmod	_	_
 9	that	that	PRON	_	_	10	nsubj	_	_
-10	mixeth	mix	VERB	_	_	6	acl:relcl	_	_
+10	mixeth	mix	VERB	_	_	8	acl:relcl	_	_
 11	with	with	ADP	_	_	13	case	_	_
 12	their	their	PRON	_	_	13	nmod:poss	_	_
 13	seed	seed	NOUN	_	_	10	obl	_	_
@@ -9221,7 +9221,7 @@
 47	with	with	ADP	_	_	48	case	_	_
 48	them	they	PRON	_	_	46	obl	_	_
 49	that	that	PRON	_	_	50	nsubj	_	_
-50	contendeth	contend	VERB	_	_	46	advcl:relcl	_	_
+50	contendeth	contend	VERB	_	_	48	advcl:relcl	_	_
 51	with	with	ADP	_	_	52	case	_	_
 52	thee	you	PRON	_	_	50	obl	_	_
 53	--	--	PUNCT	_	_	40	punct	_	_
@@ -9234,7 +9234,7 @@
 4	feed	feed	VERB	_	_	0	root	_	_
 5	them	they	PRON	_	_	4	iobj	_	_
 6	that	that	PRON	_	_	7	nsubj	_	_
-7	oppress	oppress	VERB	_	_	4	advcl:relcl	_	_
+7	oppress	oppress	VERB	_	_	5	advcl:relcl	_	_
 8	thee	you	PRON	_	_	7	obj	_	_
 9	,	,	PUNCT	_	_	13	punct	_	_
 10	with	with	ADP	_	_	13	case	_	_
@@ -9585,7 +9585,7 @@
 12	to	to	ADP	_	_	13	case	_	_
 13	them	they	PRON	_	_	11	nmod	_	_
 14	that	that	PRON	_	_	15	nsubj	_	_
-15	plucked	pluck	VERB	_	_	11	acl:relcl	_	_
+15	plucked	pluck	VERB	_	_	13	acl:relcl	_	_
 16	off	off	ADP	_	_	18	case	_	_
 17	the	the	DET	_	_	18	det	_	_
 18	hair	hair	NOUN	_	_	15	obl	_	_
@@ -10751,7 +10751,7 @@
 9	of	of	ADP	_	_	10	case	_	_
 10	them	they	PRON	_	_	8	nmod	_	_
 11	that	that	PRON	_	_	12	nsubj	_	_
-12	afflict	afflict	VERB	_	_	8	acl:relcl	_	_
+12	afflict	afflict	VERB	_	_	10	acl:relcl	_	_
 13	thee	you	PRON	_	_	12	obj	_	_
 14	;	;	PUNCT	_	_	17	punct	_	_
 15	who	who	PRON	_	_	17	nsubj	_	_
@@ -10786,7 +10786,7 @@
 44	to	to	ADP	_	_	45	case	_	_
 45	them	they	PRON	_	_	43	nmod	_	_
 46	that	that	PRON	_	_	47	nsubj	_	_
-47	went	go	VERB	_	_	43	acl:relcl	_	_
+47	went	go	VERB	_	_	45	acl:relcl	_	_
 48	over	over	ADP	_	_	47	compound:prt	_	_
 49	.	.	PUNCT	_	_	4	punct	_	_
 
@@ -12389,7 +12389,7 @@
 22	that	that	SCONJ	_	_	25	mark	_	_
 23	they	they	PRON	_	_	25	nsubj:pass	_	_
 24	are	be	AUX	_	_	25	aux:pass	_	_
-25	delivered	deliver	VERB	_	_	12	acl:relcl	_	_
+25	delivered	deliver	VERB	_	_	20	acl:relcl	_	_
 26	from	from	ADP	_	_	29	case	_	_
 27	that	that	DET	_	_	29	det	_	_
 28	awful	awful	ADJ	_	_	29	amod	_	_
@@ -12444,7 +12444,7 @@
 3	unto	to	ADP	_	_	4	case	_	_
 4	him	he	PRON	_	_	2	obl	_	_
 5	that	that	PRON	_	_	6	nsubj	_	_
-6	has	have	VERB	_	_	2	advcl:relcl	_	_
+6	has	have	VERB	_	_	4	advcl:relcl	_	_
 7	the	the	DET	_	_	8	det	_	_
 8	law	law	NOUN	_	_	6	obj	_	_
 9	given	give	VERB	_	_	8	acl	_	_
@@ -13304,7 +13304,7 @@
 18	him	he	PRON	_	_	16	nmod	_	_
 19	that	that	PRON	_	_	21	nsubj	_	_
 20	would	would	AUX	_	_	21	aux	_	_
-21	bind	bind	VERB	_	_	16	acl:relcl	_	_
+21	bind	bind	VERB	_	_	18	acl:relcl	_	_
 22	you	you	PRON	_	_	21	obj	_	_
 23	fast	fast	ADV	_	_	21	advmod	_	_
 24	;	;	PUNCT	_	_	25	punct	_	_
@@ -14799,7 +14799,7 @@
 12	are	be	AUX	_	_	15	cop	_	_
 13	upon	upon	ADP	_	_	15	case	_	_
 14	the	the	DET	_	_	15	det	_	_
-15	isles	isle	NOUN	_	_	5	acl:relcl	_	_
+15	isles	isle	NOUN	_	_	10	acl:relcl	_	_
 16	of	of	ADP	_	_	18	case	_	_
 17	the	the	DET	_	_	18	det	_	_
 18	sea	sea	NOUN	_	_	15	nmod	_	_
@@ -17116,7 +17116,7 @@
 24	them	they	PRON	_	_	22	obl	_	_
 25	that	that	PRON	_	_	27	nsubj:pass	_	_
 26	are	be	AUX	_	_	27	aux:pass	_	_
-27	escaped	escape	VERB	_	_	16	acl:relcl	_	_
+27	escaped	escape	VERB	_	_	24	acl:relcl	_	_
 28	of	of	ADP	_	_	29	case	_	_
 29	Israel	Israel	PROPN	_	_	27	obl	_	_
 30	.	.	PUNCT	_	_	11	punct	_	_
@@ -17595,7 +17595,7 @@
 2	unto	to	ADP	_	_	3	case	_	_
 3	them	they	PRON	_	_	1	obl	_	_
 4	that	that	PRON	_	_	5	nsubj	_	_
-5	join	join	VERB	_	_	1	advcl:relcl	_	_
+5	join	join	VERB	_	_	3	advcl:relcl	_	_
 6	house	house	NOUN	_	_	5	obj	_	_
 7	to	to	ADP	_	_	8	case	_	_
 8	house	house	NOUN	_	_	5	obl	_	_
@@ -17682,7 +17682,7 @@
 2	unto	to	ADP	_	_	3	case	_	_
 3	them	they	PRON	_	_	1	obl	_	_
 4	that	that	PRON	_	_	5	nsubj	_	_
-5	rise	rise	VERB	_	_	1	advcl:relcl	_	_
+5	rise	rise	VERB	_	_	3	advcl:relcl	_	_
 6	up	up	ADP	_	_	5	compound:prt	_	_
 7	early	early	ADV	_	_	5	advmod	_	_
 8	in	in	ADP	_	_	10	case	_	_
@@ -17906,7 +17906,7 @@
 2	unto	to	ADP	_	_	3	case	_	_
 3	them	they	PRON	_	_	1	obl	_	_
 4	that	that	PRON	_	_	5	nsubj	_	_
-5	draw	draw	VERB	_	_	1	advcl:relcl	_	_
+5	draw	draw	VERB	_	_	3	advcl:relcl	_	_
 6	iniquity	iniquity	NOUN	_	_	5	obj	_	_
 7	with	with	ADP	_	_	8	case	_	_
 8	cords	cord	NOUN	_	_	5	obl	_	_
@@ -17972,7 +17972,7 @@
 2	unto	to	ADP	_	_	3	case	_	_
 3	them	they	PRON	_	_	1	obl	_	_
 4	that	that	PRON	_	_	5	nsubj	_	_
-5	call	call	VERB	_	_	1	advcl:relcl	_	_
+5	call	call	VERB	_	_	3	advcl:relcl	_	_
 6	evil	evil	ADJ	_	_	7	amod	_	_
 7	good	good	ADJ	_	_	5	xcomp	_	_
 8	,	,	PUNCT	_	_	11	punct	_	_
@@ -18496,7 +18496,7 @@
 11	of	of	ADP	_	_	12	case	_	_
 12	him	he	PRON	_	_	10	nmod	_	_
 13	that	that	PRON	_	_	14	nsubj	_	_
-14	cried	cry	VERB	_	_	10	acl:relcl	_	_
+14	cried	cry	VERB	_	_	12	acl:relcl	_	_
 15	,	,	PUNCT	_	_	20	punct	_	_
 16	and	and	CCONJ	_	_	20	cc	_	_
 17	the	the	DET	_	_	18	det	_	_
@@ -21199,7 +21199,7 @@
 2	unto	to	ADP	_	_	3	case	_	_
 3	them	they	PRON	_	_	1	obl	_	_
 4	that	that	PRON	_	_	5	nsubj	_	_
-5	decree	decree	VERB	_	_	1	advcl:relcl	_	_
+5	decree	decree	VERB	_	_	3	advcl:relcl	_	_
 6	unrighteous	unrighteous	ADJ	_	_	7	amod	_	_
 7	decrees	decree	NOUN	_	_	5	obj	_	_
 8	,	,	PUNCT	_	_	11	punct	_	_
@@ -24887,7 +24887,7 @@
 11	of	of	ADP	_	_	12	case	_	_
 12	him	he	PRON	_	_	10	nmod	_	_
 13	that	that	PRON	_	_	14	nsubj	_	_
-14	smote	strike	VERB	_	_	10	acl:relcl	_	_
+14	smote	strike	VERB	_	_	12	acl:relcl	_	_
 15	thee	you	PRON	_	_	14	obj	_	_
 16	is	be	AUX	_	_	17	aux:pass	_	_
 17	broken	break	VERB	_	_	1	advcl	_	_
@@ -29868,7 +29868,7 @@
 23	that	that	PRON	_	_	26	nsubj:pass	_	_
 24	is	be	AUX	_	_	26	aux:pass	_	_
 25	not	not	PART	_	_	26	advmod	_	_
-26	learned	learn	VERB	_	_	16	acl:relcl	_	_
+26	learned	learn	VERB	_	_	22	acl:relcl	_	_
 27	;	;	PUNCT	_	_	36	punct	_	_
 28	and	and	CCONJ	_	_	36	cc	_	_
 29	the	the	DET	_	_	30	det	_	_
@@ -30126,7 +30126,7 @@
 14	him	he	PRON	_	_	12	obl	_	_
 15	that	that	PRON	_	_	17	nsubj	_	_
 16	shall	shall	AUX	_	_	17	aux	_	_
-17	read	read	VERB	_	_	12	advcl:relcl	_	_
+17	read	read	VERB	_	_	14	advcl:relcl	_	_
 18	the	the	DET	_	_	19	det	_	_
 19	words	word	NOUN	_	_	17	obj	_	_
 20	that	that	PRON	_	_	23	nsubj:pass	_	_
@@ -30236,7 +30236,7 @@
 3	unto	to	ADP	_	_	4	case	_	_
 4	them	they	PRON	_	_	2	obl	_	_
 5	that	that	PRON	_	_	6	nsubj	_	_
-6	seek	seek	VERB	_	_	2	advcl:relcl	_	_
+6	seek	seek	VERB	_	_	4	advcl:relcl	_	_
 7	deep	deep	ADJ	_	_	6	obj	_	_
 8	to	to	PART	_	_	9	mark	_	_
 9	hide	hide	VERB	_	_	6	xcomp	_	_
@@ -30336,7 +30336,7 @@
 103	of	of	ADP	_	_	104	case	_	_
 104	him	he	PRON	_	_	102	obl	_	_
 105	that	that	PRON	_	_	106	nsubj	_	_
-106	framed	frame	VERB	_	_	100	acl:relcl	_	_
+106	framed	frame	VERB	_	_	104	acl:relcl	_	_
 107	it	it	PRON	_	_	106	obj	_	_
 108	,	,	PUNCT	_	_	110	punct	_	_
 109	he	he	PRON	_	_	110	nsubj	_	_
@@ -31403,7 +31403,7 @@
 2	unto	to	ADP	_	_	3	case	_	_
 3	them	they	PRON	_	_	1	obl	_	_
 4	that	that	PRON	_	_	5	nsubj	_	_
-5	turn	turn	VERB	_	_	1	advcl:relcl	_	_
+5	turn	turn	VERB	_	_	3	advcl:relcl	_	_
 6	aside	aside	ADP	_	_	5	compound:prt	_	_
 7	the	the	DET	_	_	11	det	_	_
 8	just	just	ADV	_	_	11	advmod	_	_
@@ -33115,7 +33115,7 @@
 44	unto	to	ADP	_	_	45	case	_	_
 45	them	they	PRON	_	_	43	obl	_	_
 46	that	that	PRON	_	_	47	nsubj	_	_
-47	fight	fight	VERB	_	_	6	acl:relcl	_	_
+47	fight	fight	VERB	_	_	45	acl:relcl	_	_
 48	against	against	ADP	_	_	50	case	_	_
 49	my	my	PRON	_	_	50	nmod:poss	_	_
 50	word	word	NOUN	_	_	47	obl	_	_
@@ -35070,7 +35070,7 @@
 37	him	he	PRON	_	_	35	nmod	_	_
 38	who	who	PRON	_	_	40	nsubj	_	_
 39	is	be	AUX	_	_	40	cop	_	_
-40	mighty	mighty	ADJ	_	_	35	acl:relcl	_	_
+40	mighty	mighty	ADJ	_	_	37	acl:relcl	_	_
 41	to	to	PART	_	_	42	mark	_	_
 42	save	save	VERB	_	_	40	xcomp	_	_
 43	.	.	PUNCT	_	_	4	punct	_	_
