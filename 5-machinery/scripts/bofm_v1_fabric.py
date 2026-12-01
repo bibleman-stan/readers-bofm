@@ -163,9 +163,34 @@ def _is_finite_clause(verb, by_id):
     clause of an AICTP frame -- it is a parenthetical/circumstantial aside."""
     if (verb.form or "").lower().endswith("ing"):
         return False
-    return not any(_i(c.head) == _i(verb.id) and (c.deprel or "").startswith("aux")
+    # (the copula too: "he being one of the first" is participial - Mosiah 18:12)
+    return not any(_i(c.head) == _i(verb.id)
+                   and ((c.deprel or "").startswith("aux") or (c.deprel or "") == "cop")
                    and (c.form or "").lower() in ("having", "being")
                    for c in by_id.values())
+
+
+_EXISTENTIAL = {"be", "begin", "arise", "come", "appear", "remain", "seem", "go"}
+
+
+def _expletive_it(c, by_id=None):
+    """An expletive subject is the clause's subject: "And it came to pass …" (Mosiah 18:17),
+    "therefore there began to be wars" (Mosiah 9:13). An existential "there" counts only
+    with a verb of being or coming-about that has content of its own after it - the parser
+    also tags the place-adverb "there" expl ("and there build up unto themselves a kingdom",
+    3 Ne 7:12), and a garbled "Now there was" with nothing after it is no clause (3 Ne 6:22)."""
+    if (c.deprel or "") != "expl":
+        return False
+    f = (c.form or "").lower()
+    if f == "it":
+        return True
+    if f != "there" or by_id is None:
+        return False
+    v = by_id.get(_i(c.head))
+    if v is None or (v.lemma or "").lower() not in _EXISTENTIAL:
+        return False
+    return any(_i(x.head) == _i(v.id) and _i(x.id) > _i(v.id) and x.upos != "PUNCT"
+               for x in by_id.values())
 
 
 def _aictp_displaced_main(frame, by_id):
@@ -195,6 +220,29 @@ def aictp_main_complements(frame, by_id):
     return [c for c in by_id.values()
             if _i(c.head) in holders and (c.deprel or "").split(":")[0] == "ccomp"
             and c.upos in ("VERB", "AUX") and _is_finite_clause(c, by_id)]
+
+
+_FRAME_MARKS = {"after", "when", "as", "while", "before", "until", "if", "since", "whensoever"}
+
+
+def _framed(c, by_id):
+    """The clause opens with a frame subordinator (after / when / as …): a fronted frame."""
+    return c is not None and any(
+        _i(m.head) == _i(c.id) and (m.form or "").lower() in _FRAME_MARKS
+        and ((m.deprel or "") in ("mark", "advmod") or m.upos == "SCONJ") for m in by_id.values())
+
+
+def _main_after_frame(frame, tok, by_id):
+    """tok is the first finite clause after a FRAMED displaced main ("And it came to pass
+    that after I … had been carried away …, I returned to the tent of my father", 1 Ne 15:1):
+    the frame was mis-hung as the main clause, and tok is the real one - it binds as before."""
+    dm = by_id.get(_aictp_displaced_main(frame, by_id))
+    if not _framed(dm, by_id) or _i(tok.id) < _i(dm.id):
+        return False
+    later = [c for c in by_id.values() if _i(c.head) == _i(frame.id) and _i(c.id) > _i(dm.id)
+             and (c.deprel or "").split(":")[0] in ("parataxis", "conj") and c.upos in ("VERB", "AUX")
+             and _is_finite_clause(c, by_id)]
+    return bool(later) and min(_i(c.id) for c in later) == _i(tok.id)
 
 
 # New-beat connectives: a content clause OPENED by one of these is a distinct
@@ -472,7 +520,14 @@ def _is_clause_head_mech(tok, by_id=None):
         if h is not None and (h.lemma or "").lower() == "come" and any(
                 _i(c.head) == _i(h.id) and (c.lemma or "").lower() == "pass"
                 and (c.deprel or "").split(":")[0] == "xcomp"
-                for c in by_id.values()):
+                for c in by_id.values())                 and (_aictp_displaced_main(h, by_id) == _i(tok.id) or not _is_finite_clause(tok, by_id)
+                     or _main_after_frame(h, tok, by_id)):
+            # (a non-finite clause hung on the frame - "Alma took Helam, he being one of the
+            # first", Mosiah 18:12 - binds as before: only a FINITE later clause splits here)
+            # only the frame's displaced main clause binds to it; a LATER clause hung on
+            # the frame ("…were apprised of the coming of the king's army; therefore they
+            # took their tents …", Mosiah 18:34 - the main clause is the "that"-complement
+            # of "pass") is a subsequent clause and splits on its own subject below
             return False   # AICTP frame
         # Verbum-dicendi reported-proposition bind (framework §2.1: the performative
         # assertion-matrix). A FINITE content clause attached as `parataxis` to a
@@ -521,8 +576,17 @@ def _is_clause_head_mech(tok, by_id=None):
         # ONLY if it is a genuine independent clause with its OWN subject; an
         # appositive / bare-infinitive / subjectless parataxis binds (same
         # own-subject discriminator as coordinate verbs).
+        # an expletive subject is a subject: "And it came to pass that …" hung on the
+        # sentence before by a parser that fused the two (Mosiah 18:17) is a clause of its own
+        # - except under an ADJECTIVE predicate, where it is that predicate's complement with
+        # "that" left out (R26: "or it is expedient there should be, a stop …", Alma 34:13)
+        # (only the existential "there" - an expletive "it" opens a sentence of its own:
+        # "…determined to maintain the city; therefore it became expedient that …", Alma 57:11)
+        adj_head = h is not None and h.upos == "ADJ"
         own_subj = any(_i(c.head) == _i(tok.id)
-                       and (c.deprel or "").split(":")[0] in ("nsubj", "csubj")
+                       and ((c.deprel or "").split(":")[0] in ("nsubj", "csubj")
+                            or (_expletive_it(c, by_id)
+                                and not (adj_head and (c.form or "").lower() == "there")))
                        for c in by_id.values())
         return own_subj
     # Direct-speech ccomp release (Alma-32:5 class, M2). ccomp normally BINDS (R17
@@ -596,8 +660,8 @@ def _is_clause_head_mech(tok, by_id=None):
             # A subsequent finite coordinate after the main clause (1Ne1:6 "...and he
             # saw and heard") is NOT the displaced main -> falls through, splits below.
             own_subj = any(_i(c.head) == _i(tok.id)
-                           and (c.deprel or "").split(":")[0] in ("nsubj", "csubj")
-                           for c in by_id.values())
+                           and ((c.deprel or "").split(":")[0] in ("nsubj", "csubj") or _expletive_it(c, by_id))
+                           for c in by_id.values())   # expletive "it" is a subject
             if not own_subj:
                 # Reframed-coordinate carve-out: a subjectless conjunct that
                 # carries its own FRAME mark (if/when/as/though/...) OR an

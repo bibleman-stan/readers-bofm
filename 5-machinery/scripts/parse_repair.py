@@ -313,10 +313,16 @@ def _repair_crossing_conjunct(sent):
     by_id = {_i(t.id): t for t in toks}
     NOM = ("NOUN", "PROPN")
     for d in toks:
-        if d.upos not in NOM or (d.deprel or "").split(":")[0] != "conj":
+        rel = (d.deprel or "").split(":")[0]
+        if d.upos not in NOM or rel not in ("conj", "obj", "iobj"):
             continue
         h = by_id.get(_i(d.head))
         if h is None or _i(h.id) >= _i(d.id):
+            continue
+        # an OBJECT can only belong to a verb: hung on a noun it is a misparse (Ether 9:24
+        # "his wife died … And it came to pass that Coriantum took to wife, in his old age, a
+        # young maid" - "maid" hung as object of the first sentence's "wife")
+        if rel in ("obj", "iobj") and h.upos in ("VERB", "AUX"):
             continue
         lo, hi = _i(h.id), _i(d.id)
 
@@ -336,6 +342,12 @@ def _repair_crossing_conjunct(sent):
         between = [t for t in toks if lo < _i(t.id) < hi and t.upos != "PUNCT"]
         if not any(_escapes(t) for t in between):
             continue                          # projective: nothing to repair
+        if rel in ("obj", "iobj"):
+            v = next((t for t in reversed(between) if t.upos == "VERB" and _escapes(t)), None)
+            if v is not None:
+                d.head = v.id
+                n += 1
+            continue
         y = next((t for t in reversed(between) if t.upos in NOM and _escapes(t)
                   and (t.deprel or "").split(":")[0] in ("conj", "obl", "obj", "nsubj", "nmod", "appos")), None)
         if y is None:
@@ -350,6 +362,31 @@ def _repair_crossing_conjunct(sent):
         if _clause_of(y, by_id) is _clause_of(h, by_id):
             continue
         d.head = first.id
+        n += 1
+    return n
+
+
+def _repair_vocative_object(sent):
+    """R-VOC. "saying: O Lord, I have performed the work …" (Ether 2:18): stanza tags "O
+    Lord" the OBJECT of the speech verb, so the vocative stays on the frame line while the
+    words it opens take the next. "O" is never an object: the phrase is the vocative of the
+    first clause after it (a35 - a vocative goes with the words it opens). Returns count."""
+    from bofm_v1_fabric import _VERBA_DICENDI
+    n = 0
+    toks = sorted(sent, key=lambda t: (_i(t.id) if _i(t.id) is not None else 0))
+    by_id = {_i(t.id): t for t in toks}
+    for o in toks:
+        if (o.form or "") != "O" or (o.deprel or "").split(":")[0] not in ("obj", "iobj", "ccomp", "xcomp"):
+            continue
+        h = by_id.get(_i(o.head))
+        if h is None or _i(h.id) > _i(o.id) or (h.lemma or "").lower() not in _VERBA_DICENDI:
+            continue
+        span = {_i(o.id)} | {_i(t.id) for t in toks if _i(t.head) == _i(o.id)}
+        nxt = next((t for t in toks if _i(t.id) > max(span) and t.upos in ("VERB", "AUX")
+                    and (t.deprel or "").split(":")[0] not in ("aux", "cop")), None)
+        if nxt is None:
+            continue
+        o.head, o.deprel = nxt.id, "vocative"
         n += 1
     return n
 
@@ -453,6 +490,7 @@ def repair(parsed):
             counts["R-NEEDS"] = counts.get("R-NEEDS", 0) + _repair_must_needs(sent)
             counts["R-CROSS"] = counts.get("R-CROSS", 0) + _repair_crossing_clause(sent)
             counts["R-CROSS-N"] = counts.get("R-CROSS-N", 0) + _repair_crossing_conjunct(sent)
+            counts["R-VOC"] = counts.get("R-VOC", 0) + _repair_vocative_object(sent)
     return counts
 
 

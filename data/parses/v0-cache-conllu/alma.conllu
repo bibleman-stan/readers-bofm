@@ -3149,7 +3149,7 @@
 22	,	,	PUNCT	_	_	23	punct	_	_
 23	saying	say	VERB	_	_	21	advcl	_	_
 24	:	:	PUNCT	_	_	25	punct	_	_
-25	O	o	PROPN	_	_	23	obj	_	_
+25	O	o	PROPN	_	_	28	vocative	_	_
 26	Lord	Lord	PROPN	_	_	25	flat	_	_
 27	,	,	PUNCT	_	_	28	punct	_	_
 28	have	have	VERB	_	_	21	conj	_	_
@@ -30380,7 +30380,7 @@
 9	,	,	PUNCT	_	_	10	punct	_	_
 10	saying	say	VERB	_	_	5	advcl	_	_
 11	:	:	PUNCT	_	_	12	punct	_	_
-12	O	o	PROPN	_	_	10	obj	_	_
+12	O	o	PROPN	_	_	15	vocative	_	_
 13	Lord	Lord	PROPN	_	_	12	flat	_	_
 14	,	,	PUNCT	_	_	15	punct	_	_
 15	have	have	VERB	_	_	10	ccomp	_	_

@@ -7086,7 +7086,7 @@
 12	,	,	PUNCT	_	_	13	punct	_	_
 13	saying	say	VERB	_	_	5	advcl	_	_
 14	:	:	PUNCT	_	_	15	punct	_	_
-15	O	o	PROPN	_	_	13	obj	_	_
+15	O	o	PROPN	_	_	18	vocative	_	_
 16	Lord	Lord	PROPN	_	_	15	flat	_	_
 17	,	,	PUNCT	_	_	21	punct	_	_
 18	according	accord	VERB	_	_	21	case	_	_
