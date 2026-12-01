@@ -29,12 +29,12 @@ It only fires at boundaries an earlier ruling already permits:
 
 ## What it measures
 
-| | verses that change | gold yardstick F1 (now 0.752) | gold verses against |
+| | verses that change | gold yardstick F1 (now 0.776) | gold verses against |
 |---|---:|---:|---|
-| S1 | 27 | 0.754 | 3 Ne 21:4 (the gold keeps "that these things might come forth …" joined) |
-| S2 | 100 | 0.751 | Alma 32:4 (the gold keeps "as Alma was teaching …, there came a great multitude …" joined) |
-| S3 | 17 | 0.752 | none |
-| all three | 144 | 0.753 | |
+| S1 | 27 | 0.777 | none — the one gold verse it touches, 3 Ne 21:4, it gets *right*: the gold has "…by the power of the Father, / that these things might come forth from them …" and S1 adds exactly that break (corrected 2026-12-01; an earlier version of this sheet said the opposite) |
+| S2 | 100 | 0.775 | Alma 32:4 (the gold keeps "as Alma was teaching …, there came a great multitude …" joined) |
+| S3 | 17 | 0.776 | none |
+| all three | 144 | 0.776 | |
 
 The gold yardstick holds few of these boundaries, so it barely moves either way. Your
 reading of the lists below is the real test, as the ruling said.
@@ -44,7 +44,40 @@ long were rule bugs, not missing cues, and went live in `ed3bd5c`: 17:3 (a serie
 "was more wroth"), 17:5 ("and they bound him" mistaken for the main clause), 17:13 (a
 narrative series of three).
 
+## Mosiah 18 — the harder test (added 2026-12-01)
+
+You suggested Mosiah 18 as the better test. It is, and it shows the cue's limit.
+
+**First, three of its long lines were rule bugs**, now fixed and live (`b086f77`):
+18:17 had two sentences on one line ("…from that time forward. / And it came to pass that
+whosoever…"); 18:34 "…apprised of the coming of the king's army; / therefore they took
+their tents…"; 18:21 "…that there should be no contention one with another, / but that
+they should look forward…". Across the book those fixes moved 161 verses and the gold
+score from 0.752 to 0.776.
+
+**The cue itself changes one verse here** — 18:13 (S2): "And when he had said these
+words, / the Spirit of the Lord was upon him". The other long lines are a *different*
+camera move. Nobody new takes over; the narrator stops the action and **zooms in on a
+place or a person**:
+
+- 18:4 "…did go forth to a place which was called Mormon, / having received its name from
+  the king, / being in the borders of the land / having been infested, by times or at
+  seasons, by wild beasts."
+- 18:5 "and Alma resorted thither, / there being near the water a thicket of small trees,
+  / where he did hide himself in the daytime from the searches of the king."
+- 18:12 "And now it came to pass that Alma took Helam, / he being one of the first, / and
+  went and stood forth in the water, and cried, saying:"
+
+The cue cannot reach these, and should not on its own: each zoom is a participle ("having
+received", "being") or a "there being" phrase with no finite verb, and the grammar binds
+those today. A cue may only *activate* a break the grammar permits (m27). Making room for
+them is a new permission — **a40** in Pending-Decisions.
+
 ## What I need from you (a39)
+
+*atu-method asks that a39 wait for your answer to its m43* — in May you demoted "camera
+angle" to a caveat ("when it is its own complete thought"); m43 asks whether a38
+supersedes that in part. Answer m43 first; a39 then follows from it.
 
 For each site: **ship it**, **hold it**, or **ship it with changes** (name a verse that
 reads wrong and I will find the class behind it). My recommendation: **ship S2 and S1**.
@@ -570,13 +603,16 @@ Each verse as it reads today, then with the cue. Lines marked **+** are new.
 
 **1nephi 16:32**
 
-    And it came to pass that I did return to our tents, bearing the beasts which I had slain; and now when they beheld that I had obtained food, how great was their joy! And it came to pass that they did humble themselves before the Lord,
+    And it came to pass that I did return to our tents, bearing the beasts which I had slain;
+    and now when they beheld that I had obtained food, how great was their joy!
+    And it came to pass that they did humble themselves before the Lord,
     and did give thanks unto him.
 
     → with the cue:
-    + And it came to pass that I did return to our tents, bearing the beasts which I had slain;
+      And it came to pass that I did return to our tents, bearing the beasts which I had slain;
     + and now when they beheld that I had obtained food,
-    + how great was their joy! And it came to pass that they did humble themselves before the Lord,
+    + how great was their joy!
+      And it came to pass that they did humble themselves before the Lord,
       and did give thanks unto him.
 
 **1nephi 17:2**
@@ -594,12 +630,14 @@ Each verse as it reads today, then with the cue. Lines marked **+** are new.
 
 **1nephi 18:4**
 
-    And it came to pass that after I had finished the ship, according to the word of the Lord, my brethren beheld that it was good, and that the workmanship thereof was exceedingly fine;
+    And it came to pass that after I had finished the ship, according to the word of the Lord, my brethren beheld that it was good,
+    and that the workmanship thereof was exceedingly fine;
     wherefore, they did humble themselves again before the Lord.
 
     → with the cue:
     + And it came to pass that after I had finished the ship, according to the word of the Lord,
-    + my brethren beheld that it was good, and that the workmanship thereof was exceedingly fine;
+    + my brethren beheld that it was good,
+      and that the workmanship thereof was exceedingly fine;
       wherefore, they did humble themselves again before the Lord.
 
 **1nephi 18:9**
@@ -1311,10 +1349,12 @@ Each verse as it reads today, then with the cue. Lines marked **+** are new.
 
 **helaman 5:24**
 
-    And when they saw that they were encircled about with a pillar of fire, and that it burned them not, their hearts did take courage.
+    And when they saw that they were encircled about with a pillar of fire,
+    and that it burned them not, their hearts did take courage.
 
     → with the cue:
-    + And when they saw that they were encircled about with a pillar of fire, and that it burned them not,
+      And when they saw that they were encircled about with a pillar of fire,
+    + and that it burned them not,
     + their hearts did take courage.
 
 **helaman 5:27**
@@ -1490,12 +1530,14 @@ Each verse as it reads today, then with the cue. Lines marked **+** are new.
 
 **3nephi 21:8**
 
-    And when that day shall come, it shall come to pass that kings shall shut their mouths; for that which had not been told them shall they see;
+    And when that day shall come, it shall come to pass that kings shall shut their mouths;
+    for that which had not been told them shall they see;
     and that which they had not heard shall they consider.
 
     → with the cue:
     + And when that day shall come,
-    + it shall come to pass that kings shall shut their mouths; for that which had not been told them shall they see;
+    + it shall come to pass that kings shall shut their mouths;
+      for that which had not been told them shall they see;
       and that which they had not heard shall they consider.
 
 **4nephi 1:27**
@@ -1612,12 +1654,14 @@ Each verse as it reads today, then with the cue. Lines marked **+** are new.
 
 **ether 10:8**
 
-    And when he had reigned for the space of forty and two years the people did rise up in rebellion against him; and there began to be war again in the land, insomuch that Riplakish was killed,
+    And when he had reigned for the space of forty and two years the people did rise up in rebellion against him;
+    and there began to be war again in the land, insomuch that Riplakish was killed,
     and his descendants were driven out of the land.
 
     → with the cue:
     + And when he had reigned for the space of forty and two years
-    + the people did rise up in rebellion against him; and there began to be war again in the land, insomuch that Riplakish was killed,
+    + the people did rise up in rebellion against him;
+      and there began to be war again in the land, insomuch that Riplakish was killed,
       and his descendants were driven out of the land.
 
 **ether 12:26**
