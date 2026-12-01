@@ -35,6 +35,8 @@ import re
 import sys
 import unicodedata
 from pathlib import Path
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 REPO = Path(__file__).resolve().parent.parent.parent
 V2 = REPO / "data" / "text-files" / "v5-published"

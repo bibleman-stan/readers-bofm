@@ -9,7 +9,11 @@ several decisions carries one ID per decision, so each can be closed on its own.
 - **To close one, say so by ID:** *"close a7: waive"*.
 - **When closed, it leaves this file** and is entered in the log under the same ID.
 - **IDs are never renumbered or reused.** A new decision takes the next unused number
-  (next: **a42**).
+  (next: **a43**).
+- **No decision hides** (Stan, 2026-12-01): every open question for Stan — including one
+  raised in chat, in a proposal or in an evidence file — has an entry here until he closes
+  it. Method questions live in `atu-method/Pending-Decisions.md`, theory in
+  `atu-nlp-wiki/Pending-Decisions.md`.
 
 Same name and format as `atu-nlp-wiki/Pending-Decisions.md`, deliberately — one
 place to look, in every repo.
@@ -45,6 +49,20 @@ part), so this is yours to decide now.
 **Recommend: ship S2 and S1, hold S3.** S2 is the narrative's "when X had done this, / Y
 did that" hinge — the clearest camera cut; S1 is gold-positive; S3 rests on no prior
 permission and is where a picture and a plain manner phrase are hardest to tell apart.
+
+---
+
+### a42 — [2026-11-30] Quotations in doubt: which of 78 should stand as their own line?
+
+**Context.** Under atu-method m37 (f), a complement after a speech verb with no sign of a new
+speaker (no own *I / we / thou / ye*, no vocative, no *that*, no colon) is in doubt. The
+edition keeps each one joined, as you ruled on Alma 11:26 ("Thou sayest there is a true and
+living God?"), and lists it for you:
+[`2-evidence/quote-in-doubt-2026-11-30.md`](2-evidence/quote-in-doubt-2026-11-30.md).
+
+**The ask.** Mark any that should be a quotation on its own line (e.g. 1 Ne 15:34 "I say
+unto you, the kingdom of God is not filthy …"; 1 Ne 22:15 "For behold, saith the prophet,
+the time cometh speedily …"). Unmarked ones stay joined.
 
 ---
 

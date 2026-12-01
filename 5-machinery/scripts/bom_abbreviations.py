@@ -5,6 +5,9 @@ Maps Hardy's abbreviations to internal book IDs used by the site.
 """
 
 import re
+import sys
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 # Hardy abbreviation → site book ID
 ABBREV_TO_ID = {

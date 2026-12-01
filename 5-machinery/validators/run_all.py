@@ -18,6 +18,7 @@ Usage:
 
 import argparse
 import re
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -60,6 +61,7 @@ def run_one(path, verbose):
             encoding="utf-8",
             errors="replace",
             timeout=120,
+            env={**os.environ, "PYTHONIOENCODING": "utf-8"},
         )
     except subprocess.TimeoutExpired:
         return {"name": path.name, "exit": -1, "violations": None, "error": "timeout"}
