@@ -1118,8 +1118,10 @@ def verse_atu_lines(verse_text, sentences, stage="v2"):
     lines = _verse_atu_lines_mech(verse_text, sentences, stage)
     out = _decisions.post(base, lines)
     # a36 (a): a sentence-initial "For" is judged by its job, not by the full stop
-    return _decisions.for_job_join(out, verse_text, sentences,
-                                   lambda toks: len(clause_atoms(Sent(toks))))
+    out = _decisions.for_job_join(out, verse_text, sentences,
+                                  lambda toks: len(clause_atoms(Sent(toks))))
+    # guard: a subject is never cut from its own predicate
+    return _decisions.subject_reunion(out, verse_text, sentences)
 
 
 def _verse_atu_lines_mech(verse_text, sentences, stage="v2"):

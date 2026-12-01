@@ -1025,6 +1025,66 @@ def for_job_join(lines, verse_text, sentences, clause_count):
     return L
 
 
+REUNION = _os_a53.environ.get("BOFM_REUNION", "1") not in ("0", "")
+
+
+def subject_reunion(lines, verse_text, sentences):
+    """Guard (framework §2.1, forward closure): a line that opens with a predicate whose
+    OWN subject stands on an earlier line leaves two incomplete lines - a subject with no
+    verb, a verb with no subject ("but he / being an austere and a blood-thirsty man /
+    commanded that I should be slain", Mosiah 9:2; "the people who believed / began to be
+    very sorrowful", 3 Ne 1:7). The lines from the subject's through the predicate's are
+    rejoined. Not a shared-subject coordination (a conjoined verb has no subject of its
+    own - a30 decides those); not when the predicate line opens with yea (the §2.2
+    amplifier), a pronoun (a resumed subject) or a conjunction; not across a colon or a
+    sentence end (a quotation frame)."""
+    if not REUNION or len(lines) < 2:
+        return lines
+    spans, pos = [], 0
+    for ln in lines:
+        k = verse_text.find(ln.strip(), pos)
+        if k < 0:
+            return lines
+        spans.append([k, k + len(ln.strip())])
+        pos = k + len(ln.strip())
+    toks = [t for s in sentences for t in s]
+    sent_of = {id(t): s for s in sentences for t in s}
+
+    def line_of(t):
+        return next((i for i, (a, b) in enumerate(spans) if a <= t.start < b), None)
+
+    L = list(lines)
+    li = len(L) - 1
+    while li >= 1:
+        a, b = spans[li]
+        first = next((t for t in toks if a <= t.start < b and WORD.search(t.form or "")), None)
+        merged = False
+        # "save it be …" / "except …" open an exception, and a subordinator opens a clause of
+        # its own - neither is a predicate, whatever the tagger calls it (2 Ne 2:8 "save")
+        if first is not None and first.upos not in ("PRON", "CCONJ", "SCONJ", "ADP", "INTJ", "DET", "NOUN", "PROPN") \
+                and (first.deprel or "").split(":")[0] not in ("mark", "case", "cc", "discourse") \
+                and (first.form or "").lower() not in ("yea", "behold", "and", "but", "or", "nor", "save", "except"):
+            s = sent_of[id(first)]
+            by = {int(x.id): x for x in s}
+            v = first
+            if (first.deprel or "").split(":")[0] in ("aux", "cop") or (first.form or "").lower() == "not":
+                v = by.get(int(first.head)) if first.head else None
+            subj = [x for x in s if v is not None and x.head and int(x.head) == int(v.id)
+                    and (x.deprel or "").split(":")[0] in ("nsubj", "csubj")] if v is not None else []
+            if v is not None and subj and v.start >= a:
+                S = subj[0]
+                ls = line_of(S)
+                between = verse_text[S.end:a]
+                if ls is not None and ls < li and not re.search(r"[:.?!]", between):
+                    L[ls:li + 1] = [" ".join(x.strip() for x in L[ls:li + 1])]
+                    spans[ls:li + 1] = [[spans[ls][0], spans[li][1]]]
+                    li = ls
+                    merged = True
+        if not merged:
+            li -= 1
+    return L
+
+
 _BIBLE = None
 # KJV British spellings the Book of Mormon text writes the American way ("neighbour" /
 # "neighbor", 3 Ne 12:43 = Matt 5:43) - spelling is not a paraphrase
