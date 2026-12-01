@@ -163,7 +163,7 @@ def main():
                 if law:
                     laws[(direction, law)].append({"ref": key, "left": left, "right": right, "pos": p})
                 cls = (direction, kind, op)
-                classes[cls].append({"ref": key, "left": left, "right": right, "reg": reg,
+                classes[cls].append({"ref": key, "pos": p, "law": law, "kind": kind, "left": left, "right": right, "reg": reg,
                                      "D3": D.get("D3", 0), "D4": D.get("D4", 0), "D6": D.get("D6", 0)})
     ranked = sorted(classes.items(), key=lambda kv: -len(kv[1]))
     out = [f"# Pin classes — where the pins and the rules disagree ({a.date})", "",
@@ -196,6 +196,8 @@ def main():
     (REPO / "private").mkdir(exist_ok=True)
     (REPO / "private" / "pin-law-places.json").write_text(json.dumps(
         {f"{d}|{law}": xs for (d, law), xs in laws.items()}, ensure_ascii=False, indent=1), encoding="utf-8")
+    (REPO / "private" / "pin-class-places.json").write_text(json.dumps(
+        {"|".join(k): v for k, v in classes.items()}, ensure_ascii=False, indent=1), encoding="utf-8")
     path = REPO / "2-evidence" / f"pin-classes-{a.date}.md"
     path.write_text("\n".join(out) + "\n", encoding="utf-8")
     print(f"{n_verses} verses, {n_sites} places, {len(classes)} classes -> {path}")
