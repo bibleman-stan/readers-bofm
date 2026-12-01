@@ -110,6 +110,10 @@ def turns(path: Path) -> list:
 
 
 def main() -> int:
+    # Windows consoles default to cp1252; one curly quote would kill the run mid-output
+    # and the truncated transcript would look complete. Always write UTF-8.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
     ap.add_argument("workspace")
     # 12, not 30: these files run to tens of megabytes, and a wide dump buries

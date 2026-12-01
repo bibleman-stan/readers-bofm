@@ -486,9 +486,43 @@ def _is_participial_absolute(tok, by_id):
     return True
 
 
+def _is_noun_headed_absolute(tok, by_id):
+    """Canon R21, second parse shape: the parser hangs the participle on its SUBJECT noun
+    as an `acl`, and the noun on the main clause as parataxis / appos / a bare obl - "And
+    they pitched their tents round about the temple, / every man having his tent with the
+    door thereof towards the temple" (Mosiah 2:6), "every family being separate one from
+    another" (2:5). The noun heads the absolute: subject + participle (or "being" + a
+    predicate), no preposition of its own, not an argument of the verb."""
+    if by_id is None or tok.upos not in ("NOUN", "PROPN", "PRON"):
+        return False
+    rel = (tok.deprel or "").split(":")[0]
+    # (never a member of a coordinated list - "pull down … all the pride and craftiness /
+    # and all the contentions", Alma 4:19; "the son / and the daughter", Mosiah 21:9 - its
+    # noun is an object or a co-subject, not the subject of an absolute)
+    if rel not in ("parataxis", "appos", "obl", "dep"):
+        return False
+    ks = [c for c in by_id.values() if _i(c.head) == _i(tok.id)]
+    if any((c.deprel or "") == "case" for c in ks):
+        return False                                   # "according to his family": a phrase
+    for a in ks:
+        if (a.deprel or "").split(":")[0] != "acl" or "relcl" in (a.deprel or ""):
+            continue
+        ak = [c for c in by_id.values() if _i(c.head) == _i(a.id)]
+        f, lem = (a.form or "").lower(), (a.lemma or "").lower()
+        participle = a.upos in ("VERB", "AUX") and f.endswith("ing") and f != lem
+        being = any((c.deprel or "") == "cop" and (c.form or "").lower() == "being" for c in ak)
+        perfect = any((c.deprel or "").startswith("aux") and (c.form or "").lower() in ("having", "being") for c in ak)
+        if (participle or being or perfect) and _i(a.id) > _i(tok.id) and not any(
+                (c.deprel or "").split(":")[0] in ("nsubj", "mark") for c in ak):
+            # the absolute's own words sit after its noun - it is not a fronted subject
+            head = by_id.get(_i(tok.head))
+            return head is not None and _i(head.id) < _i(tok.id)
+    return False
+
+
 def _is_clause_head_mech(tok, by_id=None):
     base = (tok.deprel or "").split(":")[0]
-    if _is_participial_absolute(tok, by_id):
+    if _is_participial_absolute(tok, by_id) or _is_noun_headed_absolute(tok, by_id):
         return True   # canon R21
     # Pronoun-head restrictive-relative bind (framework §2.1 corollary). A noun-head
     # relative already binds (acl:relcl falls through to bind below); the gap is the

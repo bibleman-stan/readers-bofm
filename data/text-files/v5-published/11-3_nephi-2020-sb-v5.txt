@@ -2245,7 +2245,9 @@ And the disciples did pray unto the Father also in the name of Jesus.
 And it came to pass that they arose and ministered unto the people.
 
 19:8
-And when they had ministered those same words which Jesus had spoken--nothing varying from the words which Jesus had spoken--behold, they knelt again and prayed to the Father in the name of Jesus.
+And when they had ministered those same words which Jesus had spoken
+--nothing varying from the words which Jesus had spoken
+--behold, they knelt again and prayed to the Father in the name of Jesus.
 
 19:9
 And they did pray for that which they most desired;
@@ -3042,7 +3044,8 @@ And many of them saw and heard unspeakable things, which are not lawful to be wr
 26:19
 And they taught,
 and did minister one to another;
-and they had all things common among them, every man dealing justly, one with another.
+and they had all things common among them,
+every man dealing justly, one with another.
 
 26:20
 And it came to pass that they did do all things even as Jesus had commanded them.
