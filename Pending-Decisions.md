@@ -20,14 +20,6 @@ place to look, in every repo.
 
 ---
 
-### a54 — [2026-12-01] a53 Class 2: switch on heightened-speech series lines (`BOFM_A53H=sib`)?
-
-**Context.** Your Class 2 ruling (*Weigh by register*) is built behind a switch. Three readings were measured with the self-consistency audit. The one that makes the edition **more** consistent (16.2% → 16.0%) gives a line, in heightened speech, to a third or later member of a series sharing one subject that carries its own complement: "For the Lord hath heard thy prayers, and hath judged of thy righteousness, / and hath sent me …". Letting *every* such member break made the edition less consistent (16.6%). 44 live verses change. Sheet: [`2-evidence/a53-class2-register-sheet-2026-12-01.md`](2-evidence/a53-class2-register-sheet-2026-12-01.md).
-
-**Recommend on (`sib`).** Con: the second member of a pair still joins ("enter into the rock, and hide thee in the dust"); whether a pair counts as parallel is a grading question for the wiki's D4. One sheet verse (Mosiah 16:2) changes because of a parse error ("cause to howl").
-
----
-
 ### a46 — [2026-05-16] R19: confirm the 8 drafted Isaiah parser-error overrides and build the file?
 
 **Context.** Canon R19 (`1-method/colometry-canon.md:1353`) plans a per-case override file for 8 Isaiah-chapter verses the parser mislabels as relative clauses, to be built "once Stan-confirmation of action values lands" (drafts: e4b2eae). No file exists.
