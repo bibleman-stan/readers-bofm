@@ -131,6 +131,9 @@ def _reported_not_quoted(tok, by_id):
 
 
 COMPLEMENT_RELS = ("obj", "ccomp", "xcomp", "iobj")
+import os as _os_a53
+A53H_MODE = _os_a53.environ.get("BOFM_A53H", "").strip().lower()    # "", "1" (all), "sib", "frame"
+A53H = A53H_MODE not in ("", "0")
 
 
 def _series_member_with_complement(tok, by_id):
@@ -186,7 +189,28 @@ def _series_member_with_complement(tok, by_id):
     # narrative and disagrees in sermon / liturgical / parallel passages; narrative is told
     # in the past ("took … and put", "did visit … and did soften"), a sermon's series is
     # present, future or imperative ("must come forth … and acknowledge", "is preserving")
-    if not (_past(head, by_id) and _past(tok, by_id)):
+    # a53 class 2 (Stan 2026-12-01, "Weigh by register"): in a HEIGHTENED speech span
+    # (register_spans.py, the m47 features) the past-tense condition is lifted - a sermon's
+    # parallel members with their own complement take a line too ("who has created you …,
+    # / and is preserving you …", Mosiah 2:21 - a30's own founding re-break). Plain
+    # narration keeps a30 as it was. Behind BOFM_A53H until Stan has seen the sheet.
+    # "behold" opening a clause is the registry marker (§2.2), not a predicate in a series
+    # ("But behold these things matter not", Alma 54:22 - the parser makes it a verb)
+    heightened = A53H and getattr(tok, "register", None) == "HEIGHTENED" \
+        and (tok.lemma or "").lower() != "behold"
+    if heightened and A53H_MODE in ("sib", "frame"):
+        # the matrix's reading of "weigh by register": in heightened speech PARALLELISM is
+        # what earns the line (D4 x register weight). sib: the member repeats the relation of
+        # an earlier member (a third or later member of the series - matrix D4); frame: or it
+        # repeats the first member's frame, verb + object ("crush them to pieces / and grind
+        # them to powder")
+        sib_before = any((c.deprel or "").split(":")[0] == "conj" and c.upos == "VERB"
+                         and _i(c.id) < _i(tok.id) for c in kids(head, by_id))
+        frame = A53H_MODE == "frame" and \
+            any((c.deprel or "").split(":")[0] == "obj" for c in kids(tok, by_id)) and \
+            any((c.deprel or "").split(":")[0] == "obj" for c in kids(head, by_id))
+        heightened = sib_before or frame
+    if not heightened and not (_past(head, by_id) and _past(tok, by_id)):
         return False
     # atu-method m37 (c), Stan-ratified: a verb series with ANY bare member - a verb that
     # shares the subject and has nothing of its own - stays on one line ("that ye may live
