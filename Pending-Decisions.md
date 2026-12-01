@@ -32,6 +32,14 @@ the 78 that you know to be a quotation. Each becomes an editorial pin; unmarked 
 joined. A five-word scan for the same words quoted elsewhere was too noisy to help (mostly
 stock phrases) and missed Alma 10:9 itself.
 
+**An outside witness (Grant Hardy).** Hardy's list of biblical quotations (the *Annotated Book of
+Mormon* appendix, `research/hardy_biblical_references.json`; his full edition with its quotation
+marks is not on this machine) marks three of the 78 verses as quoting scripture: **1 Ne 22:15**
+("saith the prophet, the time cometh speedily …" — Malachi 4:1), **2 Ne 27:15** (Isaiah 29:11),
+**Mosiah 15:10** (Isaiah 53:8–12). A fourth, 1 Ne 10:9, borrows John's words inside Lehi's
+indirect report, so a biblical source alone does not make a quotation. The list covers only the
+Bible, not quotations inside the Book of Mormon (Alma 10:9).
+
 ---
 
 ### a10 — [2026-08-07] Repo reorganisation — move `data/`?
