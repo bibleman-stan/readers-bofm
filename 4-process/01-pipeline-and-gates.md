@@ -80,7 +80,7 @@ flowchart LR
 %%{init: {"flowchart": {"useMaxWidth": true}} }%%
 flowchart LR
     C["a change"] --> B1["over-merge<br/>NO validator detects it"]
-    C --> B2["BOFM_V2_DIR ignored<br/>by ~15 validators"]
+    C --> B2["BOFM_PUBLISHED_DIR ignored<br/>by ~15 validators"]
     C --> B3["baseline is counts-only<br/>offsetting errors cancel"]
     C --> B4["gates skip what<br/>tools refuse to walk"]
     B1 --> H["ships silently"]
@@ -91,7 +91,7 @@ flowchart LR
 ```
 
 - **No validator detects over-merge.** This is Stan's red line and the automated layer is blind to it. Only the adversarial audits and `quality_meter` see it. Never let a merge reach deploy on validator-clean alone.
-- **~15 older validators ignore `BOFM_V2_DIR`** and glob the real v2 directory, so a prototype scored through the override silently measures the *old* corpus.
+- **~15 older validators ignore `BOFM_PUBLISHED_DIR`** (formerly `BOFM_V2_DIR`; both names are honoured) and glob the real published directory, so a prototype scored through the override silently measures the *old* corpus.
 - **`--baseline-check` is counts-only.** A fix and a new break of equal size cancel out. Honest triage needs a per-violation set diff.
 - **`--update-baseline` on a regressed run is forbidden.** It converts a regression into the new normal.
 - **A gate only sees what it is pointed at** — the 2026-08-06 incident. Cross-repo tooling must walk the canon under `private/`, not just public docs.

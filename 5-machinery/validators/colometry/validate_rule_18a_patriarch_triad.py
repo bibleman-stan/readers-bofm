@@ -105,7 +105,7 @@ def scan_file(path: Path) -> list[dict]:
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument(
-        "--v2-dir",
+        "--published-dir", "--v2-dir", dest="v2_dir",
         default="data/text-files/v5-published",
     )
     args = ap.parse_args()

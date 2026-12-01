@@ -320,7 +320,7 @@ def main():
     parser.add_argument("--apply", action="store_true",
                         help="Apply mechanical merges to canonical files")
     parser.add_argument(
-        "--v2-dir",
+        "--published-dir", "--v2-dir", dest="v2_dir",
         default="data/text-files/v5-published",
     )
     args = parser.parse_args()

@@ -54,7 +54,7 @@ def _alnum(s):
 def v2_lines_by_verse(book):
     """{(c,v): [atu_line, ...]} from the deployed v2 file for a book."""
     out, cur = {}, None
-    for ln in B._v2_target(book).read_text(encoding="utf-8").splitlines():
+    for ln in B._published_target(book).read_text(encoding="utf-8").splitlines():
         s = ln.strip()
         if _REF.match(s):
             c, v = s.split(":"); cur = (int(c), int(v)); out[cur] = []

@@ -174,7 +174,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verbose", "-v", action="store_true", help="Show each match as found")
     parser.add_argument(
-        "--v2-dir",
+        "--published-dir", "--v2-dir", dest="v2_dir",
         default="data/text-files/v5-published",
         help="Directory containing v2-mine canonical files",
     )
