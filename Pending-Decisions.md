@@ -38,44 +38,13 @@ three kinds of place:
 0.776. The gold holds few such boundaries, so your reading is the test. The only gold verse
 against any site is Alma 32:4 (S2).
 
-**Order:** atu-method asks that this wait for your answer to its **m43** (in May you demoted
-"camera angle" to a caveat; m43 asks whether a38 supersedes that in part).
+**Ready.** You answered atu-method m43 on 2026-12-01 (a38 supersedes the May demotion in
+part), so this is yours to decide now.
 
 **Options, per site:** ship · hold · ship with changes (name a verse that reads wrong).
 **Recommend: ship S2 and S1, hold S3.** S2 is the narrative's "when X had done this, / Y
 did that" hinge — the clearest camera cut; S1 is gold-positive; S3 rests on no prior
 permission and is where a picture and a plain manner phrase are hardest to tell apart.
-
----
-
-### a40 — [2026-12-01] The zoom-in: may a description of a place or person take its own line?
-
-**Context.** Mosiah 18, which you named as the better test, shows a camera move a38 cannot
-reach. Nobody new takes over; the narrator stops the action to describe a place or a
-person:
-- 18:4 "…did go forth to a place which was called Mormon, / having received its name from
-  the king, / being in the borders of the land / having been infested … by wild beasts."
-- 18:5 "and Alma resorted thither, / there being near the water a thicket of small trees, /
-  where he did hide himself in the daytime from the searches of the king."
-- 18:12 "And now it came to pass that Alma took Helam, / he being one of the first, / and
-  went and stood forth in the water, and cried, saying:"
-
-**What the rules say today: no.** Each zoom is a participle ("having received", "being")
-or a "there being" phrase. None has a finite verb of its own, so it fails the framework's
-forward-closure test (§2.1: a line must be able to stand as a complete thought) and binds.
-a38 cannot open these, because a cue may only activate a break the grammar already allows
-(m27). This needs a new permission. It is also cross-corpus (the framework's §2.1), so
-atu-method would have to agree.
-
-**Options.** (a) **A description aside may take its own line** when it follows a finished
-clause and describes a place or person just named (18:4, 18:5, 18:12), never inside a
-subject before its verb (18:1 "Alma, who had fled from the servants of king Noah,
-repented…" stays whole). Built narrow, measured on the gold, and shown to you on Mosiah 18
-before shipping. (b) Keep the rule: a participle binds.
-**Recommend (a), as a proposal to atu-method first.** It is the zoom you described, it
-reads well in all three verses, and the existing "coordinator-led participial beat" rule
-already lets some participles stand. But it bends §2.1, so atu-method must weigh in before
-it is built.
 
 ---
 
