@@ -3,7 +3,7 @@
 Reads private/gold/bofm-gold.txt (plain-text, one block per verse), validates
 each block against the v0 master text for char-exact parity, then writes to
 BOTH:
-  - data/text-files/v2-adjudicated/overrides.json (the deployed override map)
+  - data/text-files/v4-editorial/overrides.json (the deployed override map)
   - private/substrate/emode-substrate/bofm-atu-gold-yardstick.json (the gold
     regression-test substrate)
 
@@ -31,7 +31,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
 GOLD_TXT = REPO / "private" / "gold" / "bofm-gold.txt"
-OVERRIDES = REPO / "data" / "text-files" / "v2-adjudicated" / "overrides.json"
+OVERRIDES = REPO / "data" / "text-files" / "v4-editorial" / "overrides.json"
 YARDSTICK = REPO / "private" / "substrate" / "emode-substrate" / "bofm-atu-gold-yardstick.json"
 V0 = REPO / "data" / "text-files" / "v0-bofm-original"
 

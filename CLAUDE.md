@@ -57,7 +57,7 @@ is cheap; see [`4-process/00-improvement-loops.md`](4-process/00-improvement-loo
 - **The mechanical binding layer is at its ceiling.** Remaining defects need
   token-in-context judgment. Three levers, in order of preference: binding rules
   in `bofm_v1_fabric.py`; UD corrections to `v0-cache-conllu`;
-  `data/text-files/v2-adjudicated/overrides.json`.
+  `data/text-files/v4-editorial/overrides.json`.
 - **The EModE parser-training route is CLOSED** — a PCEEC-trained parser lost a
   blind two-adjudicator gate to off-the-shelf Stanza 21–6. Do not reopen without
   real in-register gold. (LLM post-editing of Stanza output is a *different*

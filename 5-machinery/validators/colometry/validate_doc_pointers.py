@@ -171,6 +171,26 @@ SKIP_PREFIXES = (
 # references in canon/handoffs are correct as memory pointers.
 MEMORY_FILE_RE = re.compile(r"^feedback_[\w-]+\.md$")
 
+# atu-method m42 (Stan, 2026-11-30): stage folders renamed; a retired name is NEVER reused,
+# so a dated record that names the old path can only mean the old folder. Such a reference
+# is HISTORICAL - not broken - but only when the same path exists under the new name (a
+# truly missing file still fails). Historical references are listed separately, not hidden.
+RETIRED_NAMES = {
+    "data/text-files/v1-clause/": "data/text-files/v1-clauses/",
+    "data/text-files/v2-adjudicated/": "data/text-files/v4-editorial/",
+}
+
+
+HISTORICAL: list = []
+
+
+def historical(ref: str) -> bool:
+    rel = ref.replace("\\", "/")
+    for old, new in RETIRED_NAMES.items():
+        if rel.startswith(old):
+            return (REPO_ROOT / (new + rel[len(old):])).exists()
+    return False
+
 
 def is_allowed_skip(path_str: str) -> bool:
     if path_str in SKIP_PATHS:
@@ -213,6 +233,9 @@ def scan_file(path: Path) -> list[dict]:
                 continue
             if resolve(ref, path) is not None:
                 continue
+            if historical(ref):
+                HISTORICAL.append(f"{path.relative_to(REPO_ROOT)}:{i}: {ref}")
+                continue
             broken.append({
                 "file": path.relative_to(REPO_ROOT),
                 "line": i,
@@ -234,9 +257,19 @@ def main():
     print(f"Scanning {len(SCAN_PATHS)} files for file-path references...")
     print()
 
+    # calibration (m23): a retired name with a live successor is historical; a made-up path
+    # under a retired name is not
+    assert historical("data/text-files/v2-adjudicated/overrides.json"), "retired-name map broken"
+    assert not historical("data/text-files/v2-adjudicated/no-such-file.json"), "retired-name map too loose"
+
     all_broken = []
     for path in SCAN_PATHS:
         all_broken.extend(scan_file(path))
+    if HISTORICAL:
+        print(f"Historical references to retired folder names (m42; not broken): {len(HISTORICAL)}")
+        for h in HISTORICAL:
+            print("    " + h)
+        print()
 
     if not all_broken:
         print(f"Files scanned: {len(SCAN_PATHS)}")

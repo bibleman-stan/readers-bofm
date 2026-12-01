@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
-OVR = REPO / "data" / "text-files" / "v2-adjudicated" / "overrides.json"
+OVR = REPO / "data" / "text-files" / "v4-editorial" / "overrides.json"
 
 
 def regen_book(book):

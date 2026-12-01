@@ -18,7 +18,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent.parent
 PILOT = REPO / "data" / "parses" / "audit" / "candidates-PARALLEL_THAT_ASYMMETRY-pilot.json"
 ANOM = REPO / "data" / "parses" / "audit" / "stanza-anomalies.json"
-OVR = REPO / "data" / "text-files" / "v2-adjudicated" / "overrides.json"
+OVR = REPO / "data" / "text-files" / "v4-editorial" / "overrides.json"
 CACHE = REPO / "data" / "parses" / "v0-cache"
 OUT = REPO / "data" / "parses" / "audit" / "ud-pilot-candidates.json"
 

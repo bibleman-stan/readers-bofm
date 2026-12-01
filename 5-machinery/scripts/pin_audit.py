@@ -30,7 +30,7 @@ import bofm_generate as g  # noqa: E402
 
 v2 = repo / "data" / "text-files" / "v2"
 before = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in v2.glob("*.txt")}
-pins = json.loads((repo / "data/text-files/v2-adjudicated/overrides.json").read_text(encoding="utf-8"))
+pins = json.loads((repo / "data/text-files/v4-editorial/overrides.json").read_text(encoding="utf-8"))
 
 APPROVED_OPENERS = {"yea", "even", "verily", "wo", "lo", "for"}   # a1-a4, a11
 MODALS = {"may", "might", "shall", "should", "will", "would", "can", "could", "must"}

@@ -93,7 +93,7 @@ data/parses/audit/
 5-machinery/scripts/workflows/
 
 # Pre-revert scratch backup
-data/text-files/v2-adjudicated/overrides.json.bak
+data/text-files/v4-editorial/overrides.json.bak
 
 # Skills are shareable project knowledge, not local state — track them.
 # (Everything else under .claude/ stays ignored: settings, local caches.)
