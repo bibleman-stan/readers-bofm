@@ -75,3 +75,29 @@ candidate = the regenerated text). Gold yardstick F1 0.750 → 0.751.
 | Rule 18_ud, Rule 23_ud, Rule 28 | equal | 1/1, 6/6, 2/2 | record re-wording at equal counts (Rule 23: the known line-mapping artifact) |
 
 Then `run_all.py --update-baseline` on this text.
+
+## Re-baseline 3 — 2026-12-01: AICTP parataxis, expletive subjects, a32 anchors, R-VOC
+
+Per-violation diff (`violation_diff.py`, deployed = HEAD c1933d4 in a worktree,
+candidate = the regenerated text). Gold yardstick F1 0.752 → 0.776 (over-merge 145 → 128,
+over-split 69 → 70): of the gold verses that change, 17 new breaks match the gold, 1 does
+not (Alma 32:34, an a32 later member the gold joins), none lost. 161 verses change, none
+lose a line.
+
+| validator | count | new / cleared | verdict |
+|---|---|---|---|
+| Rule 7 | 571 → 560 | 0 / 11 | improvement |
+| m4 subject orphan | 31 → 30 | 0 / 1 | improvement |
+| **Rule 15 vocative** | 236 → 238 | 2 / 0 | **intended, a35**: 1 Ne 7:17, Alma 18:41 "saying: / O Lord, …" — the vocative opens the address (R-VOC repair; the parser had tagged "O Lord" the object of "saying"). a35 supersedes Rule 15's own-line requirement |
+| **Rule 17 (both)** | 2 → 4, 22 → 24 | 2 / 0 each | **intended, a32**: Mormon 9:7 "say that they are done away, / that there are no revelations …", Mosiah 26:26 "know that I am the Lord their God, / that I am their Redeemer" (gold agrees), Helaman 5:24 — later members of a *that*-series |
+| **Rule 5** | 78 → 80 | 2 / 0 | false positives of its same-POS heuristic: Alma 54:11 and 3 Ne 28:37 are independent "it"-clauses ("or it supposeth me that thou art a child of hell") |
+| according-to (ep_01) | 7 → 8 | 1 / 0 | the validator's own "ambiguous: discourse-context-needed" class |
+| Rule 1 | equal | 1 / 1 | the validator's own "SKIP line_map artifact" |
+| Rule 23, Rule 28 | equal | 4/4, 2/2 | re-wording at equal counts (known line-mapping artifact) |
+
+Tried and reverted before commit: excluding *after/when* complements from the AICTP main
+clause (merged Alma 14:14 into 45 words); the expletive rule for every "there" (split
+"and there build up …", 3 Ne 7:12); a nesting-blind a32 anchor (Moroni 10:19, Alma 7:20,
+Helaman 10:11, Alma 33:23, 1 Ne 18:20, 1 Ne 13:28 — each now guarded structurally).
+
+Then `run_all.py --update-baseline` on this text.

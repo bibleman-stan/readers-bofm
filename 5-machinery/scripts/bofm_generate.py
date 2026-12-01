@@ -783,7 +783,7 @@ def _detect_stack_leaders(sentences):
     for si, toks in enumerate(sentences):
         by_pos = sorted(toks, key=lambda t: int(t.id))
         by_id = {int(t.id): t for t in by_pos}
-        candidates = []
+        candidates, anchors = [], set()
         for i, t in enumerate(by_pos):
             if (t.form or "").lower() != "that":
                 continue
@@ -808,6 +808,14 @@ def _detect_stack_leaders(sentences):
                 if seen_nonpunct >= 3:
                     break
             if single_comp:
+                # a32 (decisions on): the first member of a that-series that completes its
+                # verb ("commanded them THAT there should be no contention …, but THAT they
+                # should look forward …", Mosiah 18:21) counts toward the series - it just
+                # never leads a line. Without it the later member stood alone and no series
+                # was found.
+                if _decisions.ACTIVE["on"]:
+                    anchors.add(int(t.id))
+                    candidates.append(t)
                 continue
             # R26, structural (decisions on): a that-clause that is the clausal SUBJECT
             # of its predicate ("it were possible THAT you could have just men", "it is
@@ -837,7 +845,52 @@ def _detect_stack_leaders(sentences):
                 continue
             parent = int(m.head) if int(m.head) != 0 else 0
             groups[parent].append((t, h))
-        for parent_id, members in groups.items():
+        for parent_id, all_members in groups.items():
+            # a32 anchors count toward a series but take no part in the nesting test: the
+            # genuine members are judged among themselves, as before (Moroni 10:19 lost its
+            # series when the anchor "that ye remember" joined it); an anchor only supplies
+            # the missing first member when ONE genuine member is left (Mosiah 18:21)
+            members = [(t, h) for t, h in all_members if int(t.id) not in anchors]
+            anchor_m = [(t, h) for t, h in all_members if int(t.id) in anchors]
+            if len(members) == 1 and anchor_m:
+                t1, h1 = members[0]
+
+                def _owed(ta):
+                    # a verb of knowing / saying with no complement of its own standing
+                    # between the two: the later that-clause is ITS complement, mis-hung by
+                    # the parser ("it has been made known unto you, … that he cannot walk",
+                    # Alma 7:20; "go and declare unto this people, that thus saith the Lord",
+                    # Helaman 10:11) - not a second member of the series
+                    for v in by_pos:
+                        if int(ta.id) < int(v.id) < int(t1.id) and v.upos == "VERB" and \
+                           (v.lemma or "").lower() in _PARALLEL_STACK_EXCLUDE_VERBS and \
+                           not any(int(c.head) == int(v.id) and (c.deprel or "").split(":")[0]
+                                   in ("ccomp", "obj", "xcomp", "csubj") for c in by_pos if c.head):
+                            return True
+                    return False
+                def _across_sentence(ta):
+                    # a full stop between them: the parser fused two sentences, and a series
+                    # never runs across one ("I desire that ye shall plant this word … And then
+                    # may God grant unto you that your burdens may be light", Alma 33:23)
+                    return any(int(ta.id) < int(x.id) < int(t1.id) and (x.form or "") in (".", "?", "!")
+                               for x in by_pos)
+                prev = next((x for x in reversed(by_pos) if int(x.id) < int(t1.id) and x.upos != "PUNCT"), None)
+                if prev is not None and (prev.form or "").lower() in (
+                        "insomuch", "so", "such", "save", "except", "than", "now", "notwithstanding"):
+                    continue        # "insomuch that …" is a result, not a series member (1 Ne 18:20)
+                def _resumes(ta):
+                    # "thou seest THAT after the book hath gone forth …, THAT there are many
+                    # plain and precious things taken away" (1 Ne 13:28): a frame opens right
+                    # after the first "that", and the second resumes it - one complement
+                    nxt = next((x for x in by_pos if int(x.id) > int(ta.id) and x.upos != "PUNCT"), None)
+                    return nxt is not None and (nxt.form or "").lower() in (
+                        "after", "when", "if", "as", "while", "before", "until", "since", "inasmuch", "because")
+                if any(int(ta.id) < int(t1.id) and not _stack_is_nested(h1, ha, by_id)
+                       and not _stack_is_nested(ha, h1, by_id) and not _owed(ta)
+                       and not _across_sentence(ta) and not _resumes(ta)
+                       for ta, ha in anchor_m):
+                    leaders.add((si, t1.id))
+                continue
             if len(members) < 2:
                 continue
             qualifying = []

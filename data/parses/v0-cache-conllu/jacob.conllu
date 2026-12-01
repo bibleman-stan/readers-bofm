@@ -5408,7 +5408,7 @@
 93	;	;	PUNCT	_	_	94	punct	_	_
 94	and	and	CCONJ	_	_	100	cc	_	_
 95	the	the	DET	_	_	96	det	_	_
-96	fruit	fruit	NOUN	_	_	27	obj	_	_
+96	fruit	fruit	NOUN	_	_	91	obj	_	_
 97	thereof	thereof	SCONJ	_	_	23	advmod	_	_
 98	I	I	PRON	_	_	100	nsubj	_	_
 99	shall	shall	AUX	_	_	100	aux	_	_
