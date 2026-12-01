@@ -84,6 +84,7 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
     ap.add_argument("--corpus", action="store_true")
+    ap.add_argument("--kind", default=None, help="with --corpus: list every cut of this kind")
     a = ap.parse_args()
     _calibrate()
     if not a.corpus:
@@ -114,6 +115,9 @@ def main():
                     r = cut_at(parsed.get(k, []), pos)
                     if r:
                         kinds[r[0]] += 1
+                        if a.kind == r[0]:
+                            nxt = lines[lines.index(ln) + 1] if lines.index(ln) + 1 < len(lines) else ""
+                            print(f"{book} {k[0]}:{k[1]} | …{ln[-45:]} ‖ {nxt[:45]}… [{r[1].form}->{r[2].form}]")
                         if len(ex[r[0]]) < 6:
                             ex[r[0]].append(f"{book} {k[0]}:{k[1]} …{ln[-30:]} ‖ {r[1].form}->{r[2].form}")
     print(f"rule breaks examined: {n}")
