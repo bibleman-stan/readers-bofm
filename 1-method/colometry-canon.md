@@ -113,7 +113,7 @@ When two or more rules fire on the same v2-mine location, the following preceden
 **TIER 0 — Input filters** (operate before split/merge analysis)
 - Punctuation is not a break signal (see §1)
 - Versification is not a break signal (see §1)
-- **R28 Authorial Asymmetry** — preserves asymmetric series before any uniformity sweep (see §1)
+- **Authorial Asymmetry** (a framework principle, not an R-rule; R28 is the speech-act rule) — preserves asymmetric series before any uniformity sweep (see §1)
 - **Parallel-List Uniformity** — multi-verse list with shared frame settles uniform treatment (see §1; e.g., Moroni 10:8-17 spiritual gifts)
 
 **TIER 1 — Layer 1 syntax vetoes** (generic English; hard-fatal)

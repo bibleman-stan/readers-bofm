@@ -78,6 +78,8 @@ Bible, not quotations inside the Book of Mormon (Alma 10:9).
 
 **Recommend ratify as drafted**, correcting any entry you mark. Con: needs a read of each entry's date and factor.
 
+**What ratifying carries with it.** The log's 2026-05-17 entry supersedes the M1–M4 merge-overrides (and J1–J5); the canon still lists `M4-BoFM-1` as Active (`1-method/colometry-canon.md:2649`, its validator still runs in the commit gate) and R19 still describes the retired PRON/DET split. On ratification those are marked superseded and the M4 validator leaves the gate.
+
 *(Surfaced 2026-12-01 by atu-method's historical-decision sweep; re-checked against the repo.)*
 
 ---
