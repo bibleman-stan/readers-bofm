@@ -126,7 +126,7 @@ def participials_in_verse(book_lines: list[str], marker_idx: int, end_idx: int) 
 
 def book_id_from_filename(filepath: Path) -> str:
     stem = filepath.stem
-    m = re.match(r"\d+-(.+?)-2020-sb-v2", stem)
+    m = re.match(r"\d+-(.+?)-2020-sb-v5", stem)
     if not m:
         return stem
     raw = m.group(1)

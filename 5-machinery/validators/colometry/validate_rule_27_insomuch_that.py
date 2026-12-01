@@ -294,9 +294,9 @@ def main():
         print(f"ERROR: {v2_dir} not found", file=sys.stderr)
         sys.exit(2)
 
-    files = sorted(v2_dir.glob("*-v2.txt"))
+    files = sorted(v2_dir.glob("*-v5.txt"))
     if not files:
-        print(f"ERROR: No *-v2.txt files found in {v2_dir}", file=sys.stderr)
+        print(f"ERROR: No *-v5.txt files found in {v2_dir}", file=sys.stderr)
         sys.exit(2)
 
     all_records: list[dict] = []

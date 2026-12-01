@@ -21,7 +21,7 @@ WORD = re.compile(r"[A-Za-z']+")
 
 pos = defaultdict(Counter)
 dangling_eg = defaultdict(list)
-for f in sorted(glob.glob(os.path.join(root, "data/text-files/v5-published/*-v2.txt"))):
+for f in sorted(glob.glob(os.path.join(root, "data/text-files/v5-published/*-v5.txt"))):
     book = os.path.basename(f).split("-")[1]
     ref = None
     for line in open(f, encoding="utf-8"):

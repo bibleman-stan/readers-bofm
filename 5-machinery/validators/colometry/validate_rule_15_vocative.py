@@ -185,7 +185,7 @@ def main():
     print("=" * 72)
     print()
 
-    files = sorted(CORPUS_DIR.glob("*-v2.txt"))
+    files = sorted(CORPUS_DIR.glob("*-v5.txt"))
     total = 0
     for path in files:
         violations = scan_file(path)

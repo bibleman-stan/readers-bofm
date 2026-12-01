@@ -188,7 +188,7 @@ def main():
     all_pass: list[dict] = []
     all_violations: list[dict] = []
 
-    files = sorted(v2_dir.glob("*-v2.txt"))
+    files = sorted(v2_dir.glob("*-v5.txt"))
     for path in files:
         p, v = scan_file(path, verbose=args.verbose)
         all_pass.extend(p)

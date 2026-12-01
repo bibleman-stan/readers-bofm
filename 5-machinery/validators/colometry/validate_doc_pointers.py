@@ -189,7 +189,11 @@ def historical(ref: str) -> bool:
     rel = ref.replace("\\", "/")
     for old, new in RETIRED_NAMES.items():
         if rel.startswith(old):
-            return (REPO_ROOT / (new + rel[len(old):])).exists()
+            succ = new + rel[len(old):]
+            # m42 level 4b: the published book files were renamed *-sb-v2.txt -> *-sb-v5.txt
+            if new == "data/text-files/v5-published/":
+                succ = re.sub(r"-sb-v2\.txt$", "-sb-v5.txt", succ)
+            return (REPO_ROOT / succ).exists()
     return False
 
 

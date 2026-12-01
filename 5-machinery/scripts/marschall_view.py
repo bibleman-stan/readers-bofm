@@ -40,7 +40,7 @@ REPO = Path(__file__).resolve().parent.parent.parent
 V2 = REPO / "data" / "text-files" / "v5-published"
 CONLLU = REPO / "data" / "parses" / "v0-cache-conllu"
 
-BOOK_FILES = {"1nephi": "01-1_nephi-2020-sb-v2.txt"}
+BOOK_FILES = {"1nephi": "01-1_nephi-2020-sb-v5.txt"}
 
 # Clause-head relations: a token bearing one of these opens a new clause, which
 # is where T3(a) says colon boundaries tend to fall.

@@ -106,21 +106,21 @@ LENGTH_BACKSTOP = 130
 # Book filename -> conllu book-id mapping (avoids glob ambiguity for "mormon")
 # ---------------------------------------------------------------------------
 _FILENAME_TO_BOOK_ID: dict[str, str] = {
-    "01-1_nephi-2020-sb-v2.txt": "1nephi",
-    "02-2_nephi-2020-sb-v2.txt": "2nephi",
-    "03-jacob-2020-sb-v2.txt": "jacob",
-    "04-enos-2020-sb-v2.txt": "enos",
-    "05-jarom-2020-sb-v2.txt": "jarom",
-    "06-omni-2020-sb-v2.txt": "omni",
-    "07-words_of_mormon-2020-sb-v2.txt": "words-of-mormon",
-    "08-mosiah-2020-sb-v2.txt": "mosiah",
-    "09-alma-2020-sb-v2.txt": "alma",
-    "10-helaman-2020-sb-v2.txt": "helaman",
-    "11-3_nephi-2020-sb-v2.txt": "3nephi",
-    "12-4_nephi-2020-sb-v2.txt": "4nephi",
-    "13-mormon-2020-sb-v2.txt": "mormon",
-    "14-ether-2020-sb-v2.txt": "ether",
-    "15-moroni-2020-sb-v2.txt": "moroni",
+    "01-1_nephi-2020-sb-v5.txt": "1nephi",
+    "02-2_nephi-2020-sb-v5.txt": "2nephi",
+    "03-jacob-2020-sb-v5.txt": "jacob",
+    "04-enos-2020-sb-v5.txt": "enos",
+    "05-jarom-2020-sb-v5.txt": "jarom",
+    "06-omni-2020-sb-v5.txt": "omni",
+    "07-words_of_mormon-2020-sb-v5.txt": "words-of-mormon",
+    "08-mosiah-2020-sb-v5.txt": "mosiah",
+    "09-alma-2020-sb-v5.txt": "alma",
+    "10-helaman-2020-sb-v5.txt": "helaman",
+    "11-3_nephi-2020-sb-v5.txt": "3nephi",
+    "12-4_nephi-2020-sb-v5.txt": "4nephi",
+    "13-mormon-2020-sb-v5.txt": "mormon",
+    "14-ether-2020-sb-v5.txt": "ether",
+    "15-moroni-2020-sb-v5.txt": "moroni",
 }
 
 # ---------------------------------------------------------------------------
@@ -468,7 +468,7 @@ def main():
         sys.exit(2)
 
     all_violations = []
-    files = sorted(v2_dir.glob("*-v2.txt"))
+    files = sorted(v2_dir.glob("*-v5.txt"))
     for path in files:
         # Resolve UD book for Stage 2
         ud_book = None

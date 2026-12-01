@@ -217,7 +217,7 @@ def main():
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args()
 
-    files = sorted(CORPUS_DIR.glob("*-v2.txt"))
+    files = sorted(CORPUS_DIR.glob("*-v5.txt"))
     total = 0
     for path in files:
         edits = process_file(path, args.apply, args.verbose)

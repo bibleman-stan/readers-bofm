@@ -20,7 +20,7 @@ from atu_method.parsing.line_mapping import (  # noqa: F401  (re-export)
 def book_paths(book_id: str) -> tuple[Path, Path]:
     """Resolve (v2_mine_path, conllu_path) for a book id like 'enos' or '1nephi'.
 
-    Looks up v2-mine via the canonical readers-bofm `NN-bookname-2020-sb-v2.txt`
+    Looks up v2-mine via the canonical readers-bofm `NN-bookname-2020-sb-v5.txt`
     convention and conllu via `data/parses/llm-direct/<book>.conllu`.
 
     OVERRIDE for measuring a NON-v2-mine edition (e.g. the pure-method draft)
@@ -50,10 +50,10 @@ def book_paths(book_id: str) -> tuple[Path, Path]:
         v2_id = v2_id[0] + "_" + v2_id[1:]
         # but if it was already 1_nephi, the above produces 1__nephi -- guard
         v2_id = v2_id.replace("__", "_")
-    matches = sorted(v2_dir.glob(f"*{v2_id}-2020-sb-v2.txt"))
+    matches = sorted(v2_dir.glob(f"*{v2_id}-2020-sb-v5.txt"))
     if not matches:
         raise FileNotFoundError(
-            f"No v2-mine file for book id {book_id!r} (tried glob *{v2_id}-2020-sb-v2.txt)"
+            f"No v2-mine file for book id {book_id!r} (tried glob *{v2_id}-2020-sb-v5.txt)"
         )
     v2_path = matches[0]
 
@@ -67,16 +67,16 @@ def book_paths(book_id: str) -> tuple[Path, Path]:
 def v2_files():
     """Return the sorted list of v2 corpus .txt paths, HONORING the BOFM_V2_DIR
     override. The older (regex-based) colometry validators historically globbed
-    `data/text-files/v5-published/*-v2.txt` directly and so silently measured the STALE
+    `data/text-files/v5-published/*-v5.txt` directly and so silently measured the STALE
     deployed corpus during an override-based prototype run. They should call this
     instead. Override dir uses flat `<book>.txt`; the default dir uses the canonical
-    `NN-bookname-2020-sb-v2.txt`. (The conllu-consuming `_ud` validators already
+    `NN-bookname-2020-sb-v5.txt`. (The conllu-consuming `_ud` validators already
     honor the override via `book_paths`; this is the text-globbing analog.)"""
     ov_v2 = os.environ.get("BOFM_V2_DIR")
     if ov_v2:
         return sorted(Path(ov_v2).glob("*.txt"))
     repo = Path(__file__).resolve().parent.parent.parent.parent
-    return sorted((repo / "data" / "text-files" / "v5-published").glob("*-v2.txt"))
+    return sorted((repo / "data" / "text-files" / "v5-published").glob("*-v5.txt"))
 
 
 if __name__ == "__main__":

@@ -26,7 +26,7 @@ GENRE = {"1nephi":"narrative","2nephi":"doctrinal","jacob":"sermon","enos":"narr
 
 
 def _bookid(fname):
-    # 09-alma-2020-sb-v2.txt -> alma ; 01-1_nephi-... -> 1nephi
+    # 09-alma-2020-sb-v5.txt -> alma ; 01-1_nephi-... -> 1nephi
     stem = os.path.basename(fname).split("-2020-sb")[0]
     return stem.split("-", 1)[1].replace("_", "") if "-" in stem else stem
 
@@ -34,7 +34,7 @@ def _bookid(fname):
 def load_corpus(d):
     """{(bookid, 'c:v'): [lines]} for every verse in a v2 dir."""
     out = {}
-    for f in glob.glob(str(Path(d) / "*-v2.txt")) or glob.glob(str(Path(d) / "*.txt")):
+    for f in glob.glob(str(Path(d) / "*-v5.txt")) or glob.glob(str(Path(d) / "*.txt")):
         bk = _bookid(f); cur = None
         for ln in open(f, encoding="utf-8"):
             s = ln.rstrip("\n").strip()

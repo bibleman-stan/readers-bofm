@@ -24,11 +24,11 @@ For example:
 
 ```
 v2-mine/
-  01-1_nephi-2020-sb-v2.txt
-  02-2_nephi-2020-sb-v2.txt
-  03-jacob-2020-sb-v2.txt
+  01-1_nephi-2020-sb-v5.txt
+  02-2_nephi-2020-sb-v5.txt
+  03-jacob-2020-sb-v5.txt
   ...
-  15-moroni-2020-sb-v2.txt
+  15-moroni-2020-sb-v5.txt
 ```
 
 - `{BB}` is the two-digit BoFM book order (01 – 15).

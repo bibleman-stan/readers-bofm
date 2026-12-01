@@ -8,7 +8,7 @@ re-baseline.
 
     py -3 5-machinery/scripts/violation_diff.py --candidate <dir> --out <report.md>
 
-<dir> holds the 15 book files under their deployed names (e.g. 01-1_nephi-2020-sb-v2.txt),
+<dir> holds the 15 book files under their deployed names (e.g. 01-1_nephi-2020-sb-v5.txt),
 as `regen_to_dir.py` writes them. Both sides use the same parse (--conllu-dir, default
 the validators' own default, data/parses/llm-direct), so only the text differs.
 Run under `py -3`: the validators need the `atu_method` package. Read-only on the repo.
@@ -28,7 +28,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent.parent
 VAL = REPO / "5-machinery" / "validators"
 DEPLOYED = REPO / "data" / "text-files" / "v5-published"
-NAME_RE = re.compile(r"^\d+-(.+)-2020-sb-v2\.txt$")
+NAME_RE = re.compile(r"^\d+-(.+)-2020-sb-v5\.txt$")
 RESULT_RE = re.compile(r"^RESULT:\s+violations=(\d+)", re.M)
 COUNT_RE = re.compile(r"(?:violations? found|candidate violations|deviations? found|matches? found|total candidates):?\s*(\d+)", re.I)
 RECORD_RE = re.compile(r"^\s*\[[^\]]+\]|sent=\d+")
@@ -47,7 +47,7 @@ def book_id(v2_name):
 
 def flat_copy(src, dst):
     dst.mkdir(parents=True, exist_ok=True)
-    for f in src.glob("*-v2.txt"):
+    for f in src.glob("*-v5.txt"):
         b = book_id(f.name)
         if b:
             shutil.copyfile(f, dst / f"{b}.txt")
@@ -109,7 +109,7 @@ class Anchor:
 
     def __init__(self, text_dir):
         self.lines = {}                                  # book id -> list of lines
-        for f in Path(text_dir).glob("*-v2.txt"):
+        for f in Path(text_dir).glob("*-v5.txt"):
             b = book_id(f.name)
             if b:
                 self.lines[b] = f.read_text(encoding="utf-8").splitlines()
