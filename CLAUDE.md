@@ -52,10 +52,12 @@ is cheap; see [`4-process/00-improvement-loops.md`](4-process/00-improvement-loo
   **1.75×** — and we break fewer times in **81%** of verses. Cross-corpus: 16.2
   words/line against 7–9 for every gold-substrate sibling. See
   [`2-evidence/`](2-evidence/).
-- **Measured quality is F1 ≈ 0.67** against a 33-verse stratified gold yardstick
-  (2026-05-28, never re-run) — divergence in both directions, over-split in
-  sermon/Isaiah, over-merge in doctrinal/narrative. Do not repeat the older
-  "mostly correct" framing without that qualifier.
+- **There is no accuracy measure today.** The gold yardstick was retired on
+  2026-12-01 (a43; Stan's own marks, inconsistent over time). Never tune or
+  select rules on it; any score against it is agreement with a retired gold.
+  Judge changes by `5-machinery/scripts/boundary_matrix.py audit`
+  (self-consistency), each rule's grounded criterion, and reading the verses.
+  A new gold with independent annotators is wiki w29.
 - **The mechanical binding layer is at its ceiling.** Remaining defects need
   token-in-context judgment. Three levers, in order of preference: binding rules
   in `bofm_v1_fabric.py`; UD corrections to `v0-cache-conllu`;
