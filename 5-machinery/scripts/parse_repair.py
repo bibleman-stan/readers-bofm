@@ -366,6 +366,78 @@ def _repair_crossing_conjunct(sent):
     return n
 
 
+def _repair_fronted_coordinated_phrase(sent):
+    """R-CC. "he should impart more abundantly; and of him that had but little, but little
+    should be required" (Mosiah 18:27): stanza hangs "and of him that had but little" on the
+    verb BEFORE it ("impart"), coordinator and all, so the line breaks after it. A phrase
+    (not a conjunct) carrying its own "and" opens the coordinated clause that follows: when
+    V has a later conj clause C with no coordinator of its own, the phrase and its "and" are
+    C's (fronted before C). Returns count."""
+    n = 0
+    toks = sorted(sent, key=lambda t: (_i(t.id) if _i(t.id) is not None else 0))
+    by_id = {_i(t.id): t for t in toks}
+    for x in toks:
+        rel = (x.deprel or "").split(":")[0]
+        if rel not in ("obl", "advmod", "obj", "iobj") or x.upos == "PUNCT":
+            continue
+        cc = next((c for c in toks if _i(c.head) == _i(x.id) and (c.deprel or "") == "cc"
+                   and _i(c.id) < _i(x.id)), None)
+        if cc is None:
+            continue
+        # "eighty and four years" (4 Ne 1:20): an "and" inside a numeral is no clause opener
+        if x.upos == "NUM" or any(t.upos == "NUM" and _i(cc.id) < _i(t.id) <= _i(x.id) for t in toks):
+            continue
+        v = by_id.get(_i(x.head))
+        if v is None or v.upos not in ("VERB", "AUX") or _i(v.id) > _i(x.id):
+            continue
+        xs = max(_i(t.id) for t in toks if t is x or _descends(t, x, by_id))
+        c = next((t for t in toks if _i(t.id) > xs and _i(t.head) == _i(v.id)
+                  and (t.deprel or "").split(":")[0] == "conj" and t.upos in ("VERB", "AUX")), None)
+        # (C may carry a "but" of its own: in "but little should be required" it is the old
+        # "only", which the parser tags a coordinator - the phrase's own "and" decides)
+        if c is None:
+            continue
+        # nothing of V's own may stand between the phrase and C (else it is not fronted)
+        if any(_i(t.head) == _i(v.id) and xs < _i(t.id) < _i(c.id) and t.upos != "PUNCT" for t in toks):
+            continue
+        x.head = c.id
+        cc.head = c.id
+        n += 1
+    return n
+
+
+def _descends(t, anc, by_id):
+    up, seen = by_id.get(_i(t.head)), set()
+    while up is not None and _i(up.id) not in seen:
+        if up is anc:
+            return True
+        seen.add(_i(up.id)); up = by_id.get(_i(up.head))
+    return False
+
+
+def _repair_there_being(sent):
+    """R-THERE. The existential absolute "there being X" ("and Alma resorted thither, there
+    being near the water a thicket of small trees", Mosiah 18:5): stanza hangs "there" on
+    the verb before as an adverb and makes X the OBJECT of "being". "there being X" is "there
+    was X": "there" is the expletive of "being" and X its subject. Returns count."""
+    n = 0
+    toks = sorted(sent, key=lambda t: (_i(t.id) if _i(t.id) is not None else 0))
+    words = [t for t in toks if t.upos != "PUNCT"]
+    for k, t in enumerate(words[:-1]):
+        b = words[k + 1]
+        if (t.form or "").lower() != "there" or (b.form or "").lower() != "being" or b.upos not in ("VERB", "AUX"):
+            continue
+        if _i(t.head) == _i(b.id) and (t.deprel or "") == "expl":
+            continue
+        obj = next((x for x in toks if _i(x.head) == _i(b.id) and (x.deprel or "").split(":")[0] == "obj"
+                    and x.upos in ("NOUN", "PROPN", "PRON")), None)
+        t.head, t.deprel, t.upos = b.id, "expl", "PRON"
+        if obj is not None:
+            obj.deprel = "nsubj"
+        n += 1
+    return n
+
+
 def _repair_vocative_object(sent):
     """R-VOC. "saying: O Lord, I have performed the work …" (Ether 2:18): stanza tags "O
     Lord" the OBJECT of the speech verb, so the vocative stays on the frame line while the
@@ -491,6 +563,8 @@ def repair(parsed):
             counts["R-CROSS"] = counts.get("R-CROSS", 0) + _repair_crossing_clause(sent)
             counts["R-CROSS-N"] = counts.get("R-CROSS-N", 0) + _repair_crossing_conjunct(sent)
             counts["R-VOC"] = counts.get("R-VOC", 0) + _repair_vocative_object(sent)
+            counts["R-CC"] = counts.get("R-CC", 0) + _repair_fronted_coordinated_phrase(sent)
+            counts["R-THERE"] = counts.get("R-THERE", 0) + _repair_there_being(sent)
     return counts
 
 

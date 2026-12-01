@@ -5291,9 +5291,9 @@
 7	out	out	ADP	_	_	6	compound:prt	_	_
 8	by	by	ADP	_	_	9	case	_	_
 9	day	day	NOUN	_	_	6	obl	_	_
-10	and	and	CCONJ	_	_	12	cc	_	_
+10	and	and	CCONJ	_	_	15	cc	_	_
 11	by	by	ADP	_	_	12	case	_	_
-12	night	night	NOUN	_	_	6	obl	_	_
+12	night	night	NOUN	_	_	15	obl	_	_
 13	,	,	PUNCT	_	_	15	punct	_	_
 14	and	and	CCONJ	_	_	15	cc	_	_
 15	falling	fall	VERB	_	_	6	conj	_	_

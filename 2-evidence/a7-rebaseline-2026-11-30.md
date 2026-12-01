@@ -101,3 +101,16 @@ clause (merged Alma 14:14 into 45 words); the expletive rule for every "there" (
 Helaman 10:11, Alma 33:23, 1 Ne 18:20, 1 Ne 13:28 — each now guarded structurally).
 
 Then `run_all.py --update-baseline` on this text.
+
+## Re-baseline 4 — 2026-12-01: canon R21 implemented; R-CC, R-THERE repairs
+
+Per-violation diff vs HEAD 564ff7e. 8 verses change, none lose a line; no gold verse
+changes.
+
+| validator | count | new / cleared | verdict |
+|---|---|---|---|
+| **frame-predication merges** | 7 → 9 | 2 / 0 | **intended, canon R21** (Participial Absolute Integrity, Category A, active; "applier not yet implemented" until now): Mosiah 18:12 "Alma took Helam, / he being one of the first, / and went …", 29:42 "…the first chief judge, / he being also the high priest," — a subject-bearing absolute stands on its own line |
+| polysyndetic verb chain | equal | 1 / 1 | the 18:12 series *took / went / cried* is now interrupted by the R21 absolute line — R21's consequence |
+| Rule 28 | equal | 1 / 1 | record id swap |
+
+Then `run_all.py --update-baseline` on this text.

@@ -395,8 +395,101 @@ def is_clause_head(tok, by_id=None):
     return _decisions.clause_head(tok, by_id, _is_clause_head_mech)
 
 
+_FINITE_AUX = {"did", "doth", "do", "does", "had", "hath", "has", "have", "was", "were", "is", "are",
+               "am", "art", "wast", "shall", "will", "should", "would", "may", "might", "can",
+               "could", "must", "shalt", "wilt", "didst", "hadst", "hast", "dost", "canst",
+               "mayest", "mightest", "wouldst", "shouldst", "couldst", "wert", "be"}
+_POSSESSIVE = {"my", "thy", "his", "her", "its", "our", "your", "their", "mine", "thine"}
+
+
+def _is_participial_absolute(tok, by_id):
+    """Canon R21 (Participial Absolute Integrity, Category A): a SUBJECT-BEARING
+    participial clause - "X having Y-ed", "X being Y" - stands on its own line, apart from
+    its main clause. "I, Nephi, having been born of goodly parents, / therefore I was
+    taught" (1 Ne 1:1); "Alma took Helam, / he being one of the first," (Mosiah 18:12);
+    "and Alma resorted thither, / there being near the water a thicket of small trees"
+    (18:5). Identified structurally: an adjunct (advcl / acl / parataxis / conj) whose head
+    is non-finite - an -ing form, or a participle with "having/being" - or a predicate whose
+    copula is "being"; it has a subject of its own (or existential "there" with one); its
+    main clause has its own subject. Exclusions per R21: a bare participial (no subject -
+    M3's), and the date-colophon formula ("in the Nth year …, the X having …" - R23)."""
+    if by_id is None:
+        return False
+    base = (tok.deprel or "").split(":")[0]
+    if base not in ("advcl", "acl", "parataxis", "conj"):
+        return False
+    ks = [c for c in by_id.values() if _i(c.head) == _i(tok.id)]
+    auxes = [c for c in ks if (c.deprel or "").startswith("aux") or (c.deprel or "") == "cop"]
+    if any((c.form or "").lower() in _FINITE_AUX for c in auxes):
+        return False
+    f, lem = (tok.form or "").lower(), (tok.lemma or "").lower()
+    # an -ing PARTICIPLE differs from its lemma ("obtaining" / obtain); "bring" does not
+    ing = f.endswith("ing") and f != lem
+    nonfinite = (tok.upos in ("VERB", "AUX") and (ing
+                 or any((c.form or "").lower() in ("having", "being") for c in auxes)))         or any((c.deprel or "") == "cop" and (c.form or "").lower() == "being" for c in ks)
+    if not nonfinite:
+        return False
+    # an absolute is never introduced by a preposition or "than" - only "notwithstanding"
+    # ("of them concerning the prisoners", Alma 57:17; "more numerous than they", 3 Ne 7:12)
+    if any(((c.deprel or "") == "mark" or c.upos == "ADP" and (c.deprel or "").split(":")[0] == "case")
+           and (c.form or "").lower() != "notwithstanding" for c in ks):
+        return False
+    subj = [c for c in ks if (c.deprel or "").split(":")[0] == "nsubj"
+            and c.upos in ("PRON", "NOUN", "PROPN") and _i(c.id) < _i(tok.id)]
+    if not subj:
+        # the existential absolute "there being X" - "there" before, its subject after
+        # ("there being near the water a thicket of small trees", Mosiah 18:5)
+        there = [c for c in ks if (c.deprel or "") == "expl" and (c.form or "").lower() == "there"
+                 and _i(c.id) < _i(tok.id)]
+        if there and any((c.deprel or "").split(":")[0] == "nsubj" and _i(c.id) > _i(tok.id)
+                         and c.upos in ("NOUN", "PROPN", "PRON") for c in ks):
+            subj = there
+    if not subj:
+        return False
+    # a POSSESSIVE before an -ing word makes it a gerund, a noun ("unto their obtaining
+    # power over it", 1 Ne 17:35; "because of their yielding their hearts", Helaman 3:35)
+    if (subj[0].form or "").lower() in _POSSESSIVE or (subj[0].deprel or "") == "nmod:poss":
+        return False
+    if (subj[0].lemma or subj[0].form or "").lower() in ("who", "which", "that", "whom"):
+        return False                                   # a relative clause, not an absolute
+    head = by_id.get(_i(tok.head))
+    if head is None:
+        return False
+    hk = [c for c in by_id.values() if _i(c.head) == _i(head.id)]
+    if not (any((c.deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") and c is not tok for c in hk)
+            or _is_aictp_frame(head, by_id)):
+        return False
+    start = min([_i(tok.id)] + [_i(c.id) for c in subj])
+    before = [t for t in by_id.values() if start - 10 <= _i(t.id) < start]
+    if any((t.lemma or t.form or "").lower() == "year" for t in before):
+        return False                                   # R23 date colophon keeps whole
+    # a FRONTED absolute must not strand words of its main clause before it ("nevertheless,
+    # / and notwithstanding it being a small voice / it did pierce them", 3 Ne 11:3)
+    if _i(tok.id) < _i(head.id):
+        hsub, frontier = {_i(head.id)}, [head]
+        while frontier:
+            nxt = [t for t in by_id.values() if _i(t.head) in {_i(f.id) for f in frontier}
+                   and _i(t.id) not in hsub and t is not tok]
+            hsub |= {_i(t.id) for t in nxt}
+            frontier = nxt
+        tsub = {_i(tok.id)}
+        frontier = [tok]
+        while frontier:
+            nxt = [t for t in by_id.values() if _i(t.head) in {_i(f.id) for f in frontier} and _i(t.id) not in tsub]
+            tsub |= {_i(t.id) for t in nxt}
+            frontier = nxt
+        if any(_i(t.id) in hsub and _i(t.id) not in tsub and _i(t.id) < start and t.upos != "PUNCT"
+               and (t.deprel or "").split(":")[0] not in ("cc", "discourse", "mark")
+               and (t.form or "").lower() not in ("now", "behold", "and", "but", "yea")
+               for t in by_id.values()):
+            return False
+    return True
+
+
 def _is_clause_head_mech(tok, by_id=None):
     base = (tok.deprel or "").split(":")[0]
+    if _is_participial_absolute(tok, by_id):
+        return True   # canon R21
     # Pronoun-head restrictive-relative bind (framework §2.1 corollary). A noun-head
     # relative already binds (acl:relcl falls through to bind below); the gap is the
     # LIGHT-PRONOUN head ("blessed are they WHO humble themselves" = one ATU). Such a

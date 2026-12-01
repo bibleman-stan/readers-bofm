@@ -4,7 +4,7 @@
   "validate_compound_coord_ud.py": 0,
   "validate_doc_pointers.py": 4,
   "validate_ep_01_according_to_ud.py": 8,
-  "validate_frame_predication_merges.py": 7,
+  "validate_frame_predication_merges.py": 9,
   "validate_frame_predication_merges_ud.py": 0,
   "validate_line_final_tokens.py": 1,
   "validate_line_final_ud.py": 1,
