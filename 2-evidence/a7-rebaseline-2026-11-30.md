@@ -114,3 +114,17 @@ changes.
 | Rule 28 | equal | 1 / 1 | record id swap |
 
 Then `run_all.py --update-baseline` on this text.
+
+## Re-baseline 5 — 2026-12-01: a38 camera angle live (a39: "Ship all three")
+
+Per-violation diff vs HEAD 5737a32; 144 verses change, none lose a line.
+
+| validator | count | new / cleared | verdict |
+|---|---|---|---|
+| frame-predication merges | 9 → 20 | 11 / 0 | **intended, a38 S2**: a fronted *when / after* frame now stands apart from its main clause when a new character takes over |
+| severed complement (both) | 1 → 6 · records 16 → 17 | 6 / 0 | **intended, a38 S2**: "And it came to pass that when Alma had made an end of speaking these words, / the people began to be more astonished" (Alma 12:19; also 22:17, Enos 1:12, Mosiah 26:14, 3 Ne 18:38) — the validator reads the whole AICTP *that*-clause as one complement |
+| Rule 17 complement integrity | 4 → 5 | 1 / 0 | **intended, a38 S1**: Ether 12:41 "…seek this Jesus…, / that the grace of God … may be and abide in you" — a purpose clause with a new subject |
+| Rule 6, Rule 7, Rule 10, Rule 15 | 116 → 109, 559 → 548, 7 → 6, 238 → 237 | cleared 7, 12 (1 new), 1, 1 | improvement |
+| insomuch-that (both), Rule 28, Rule 23 | down or equal | swaps | a38 S1 splits at *insomuch that* move records |
+
+Then `run_all.py --update-baseline` on this text.
