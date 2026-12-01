@@ -153,3 +153,17 @@ Per-violation diff vs HEAD c8c6afa; 17 verses, 21 new breaks (`apply_pin_class3.
 | all others | equal | 0 / 0 | — |
 
 Then `run_all.py --update-baseline` on this text.
+
+## Re-baseline 8 — 2026-12-01: a54, heightened-speech series lines on (`BOFM_A53H=sib`)
+
+Per-violation diff vs HEAD 13ef17e; the 44 verses of [`a53-class2-register-sheet-2026-12-01.md`](a53-class2-register-sheet-2026-12-01.md).
+
+| validator | count | new / cleared | verdict |
+|---|---|---|---|
+| M4-BoFM-1 subject orphan | 29 → 31 | 3 / 1 | **intended, a54**: 3 Ne 20:41 "Depart ye, depart ye, / go ye out from thence, / touch not …"; Moroni 7:45 "… / seeketh not her own, / is not easily provoked …" — series members share their subject by design (a30); the check predates a30 (its retirement is in a48) |
+| EP-01 *according to* | 8 → 9 | 1 / 0 | **defect, carried**: 2 Ne 31:13 "yea, by following your Lord and your Savior down into the water, / according to his word," — a knock-on: once *witnessing* is its own line, the comma before *according*, which the parser hangs on a later clause, cuts the *following* clause in two. A general fix (a comma rides with the clause it sits inside) was built and rejected: it changed 26 verses, most for the worse ("verily / I say"; "from whence / they were taken"). To be fixed as a class |
+| participial phrases (records only) | 40 → 41 records | 1 / 0 | length review flag (Mosiah 15:9), not a placement |
+| Rule 7, polysyndetic chain | 549 → 548, 310 → 309 | 0 / 1 each | improvement |
+| Rule 23, Rule 28 | equal | 1 / 1, 2 / 2 | record swaps |
+
+Then `run_all.py --update-baseline` on this text.

@@ -132,7 +132,8 @@ def _reported_not_quoted(tok, by_id):
 
 COMPLEMENT_RELS = ("obj", "ccomp", "xcomp", "iobj")
 import os as _os_a53
-A53H_MODE = _os_a53.environ.get("BOFM_A53H", "").strip().lower()    # "", "1" (all), "sib", "frame"
+# a54 (Stan 2026-12-01, "Let's go with your rec"): on by default as "sib"; BOFM_A53H=0 turns it off
+A53H_MODE = _os_a53.environ.get("BOFM_A53H", "sib").strip().lower()    # "0" off, "1" (all), "sib", "frame"
 A53H = A53H_MODE not in ("", "0")
 
 
@@ -193,7 +194,7 @@ def _series_member_with_complement(tok, by_id):
     # (register_spans.py, the m47 features) the past-tense condition is lifted - a sermon's
     # parallel members with their own complement take a line too ("who has created you …,
     # / and is preserving you …", Mosiah 2:21 - a30's own founding re-break). Plain
-    # narration keeps a30 as it was. Behind BOFM_A53H until Stan has seen the sheet.
+    # narration keeps a30 as it was. On by default as "sib" (a54); BOFM_A53H=0 turns it off.
     # "behold" opening a clause is the registry marker (§2.2), not a predicate in a series
     # ("But behold these things matter not", Alma 54:22 - the parser makes it a verb)
     heightened = A53H and getattr(tok, "register", None) == "HEIGHTENED" \
