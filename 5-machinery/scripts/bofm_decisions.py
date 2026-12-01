@@ -1000,6 +1000,49 @@ def for_job_join(lines, verse_text, sentences, clause_count):
     return L
 
 
+_BIBLE = None
+# KJV British spellings the Book of Mormon text writes the American way ("neighbour" /
+# "neighbor", 3 Ne 12:43 = Matt 5:43) - spelling is not a paraphrase
+_SPELL = {w + "our": w + "or" for w in ("neighb", "hon", "lab", "savi", "behavi", "sav", "fav", "col",
+                                       "rum", "vap", "harb", "endeav", "arm", "od", "splend", "val",
+                                       "clam", "vig", "rig", "hum", "tum", "fervo", "succ")}
+
+
+def _norm_words(text):
+    return [_SPELL.get(w, w) for w in re.findall(r"[a-z']+", text.lower())]
+
+
+def _bible():
+    """The KJV (Genesis-Revelation) from data/text-files/lds-scriptures.txt, normalised to
+    one lowercase word string for verbatim lookup."""
+    global _BIBLE
+    if _BIBLE is None:
+        from pathlib import Path as _P
+        src = _P(__file__).resolve().parent.parent.parent / "data" / "text-files" / "lds-scriptures.txt"
+        out = []
+        for ln in src.read_text(encoding="utf-8").splitlines():
+            ref, _, text = ln.partition("     ")
+            out.append(" ".join(_norm_words(text)))
+            if ref.startswith("Revelation 22:21"):
+                break
+        _BIBLE = " | ".join(out)
+    return _BIBLE
+
+
+def verbatim_citation(content):
+    """a33 narrowed (Stan, 2026-12-01): a citation of scripture is a quotation only when it is
+    WORD FOR WORD - its first clause appears unbroken in a Bible verse ("it is written … that
+    thou shalt not commit adultery", 3 Ne 12:27 = Matt 5:27). A paraphrase is a report
+    ("which saith that God placed cherubim and a flaming sword on the east of the garden of
+    Eden", Alma 12:21 vs Gen 3:24 "placed at the east of the garden of Eden Cherubims"), and
+    other criteria place its lines."""
+    first = re.split(r"[,;:.?!]", content, maxsplit=1)[0]
+    w = _norm_words(first)
+    if len(w) < 3:
+        return False
+    return " " + " ".join(w) + " " in " " + _bible().replace(" | ", "  |  ") + " "
+
+
 def quote_splits(lines):
     """a33 + a17 (ii): a citation of scripture, and a quotation, start their own line.
     Runs on the rules' lines (inside post) AND on hand-pinned lines (bofm_generate.
@@ -1012,7 +1055,8 @@ def quote_splits(lines):
         m = CITE_FRAME.search(L[i])
         if m is None and i > 0 and re.search(r"(?i)\bscriptures?\b", L[i - 1]):
             m = REL_CITE.search(L[i])
-        if m and len(words(L[i][m.end():])) >= 3 and len(words(L[i][:m.end()])) >= 3:
+        if m and len(words(L[i][m.end():])) >= 3 and len(words(L[i][:m.end()])) >= 3 \
+                and verbatim_citation(L[i][m.end():]):
             L[i:i + 1] = [L[i][:m.end()].rstrip(), L[i][m.end():].lstrip()]
             i += 1
         i += 1
