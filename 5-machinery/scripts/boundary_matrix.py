@@ -244,6 +244,29 @@ def clause_at(sents, pos, offsets):
     return None, None
 
 
+ENH_MARKS = {"when", "after", "before", "until", "while", "because", "for", "if", "unless", "though",
+             "although", "lest", "that", "insomuch", "as", "since", "except", "save", "whereas", "inasmuch"}
+
+
+def clause_category(t, by):
+    """w26 (atu-nlp-wiki): D1 graded by what the clause DOES, not its form (Matthiessen &
+    Thompson 1988, p.285). PARATACTIC - a coordinated or juxtaposed clause; ENHANCING - a
+    circumstantial satellite (time, cause, purpose, condition, means, concession), finite
+    or participial; ELABORATING - a descriptive participial on a noun (the m45 class) or an
+    appositive; EMBEDDED - a complement or restrictive relative (a gate, never a site);
+    NONE - no clause of its own."""
+    rel = (t.deprel or "").split(":")[0]
+    if rel in ("ccomp", "csubj", "xcomp") or "relcl" in (t.deprel or ""):
+        return "EMBEDDED"
+    if rel in ("conj", "parataxis"):
+        return "PARATACTIC"
+    if rel == "advcl":
+        return "ENHANCING"
+    if rel in ("acl", "appos"):
+        return "ELABORATING"
+    return "NONE"
+
+
 def grade(t, by, pos, offsets, lines_before, reg):
     D = dict.fromkeys(DIMS, 0)
     ks = kids(t, by)
@@ -350,7 +373,8 @@ def analyse(text, sents, lines, book=None, cv=None):
         D = grade(t, by, pos, offsets, before, reg)
         licensed = (D["D1"] == 1 or D["D5"] == 1) and D["D2"] == 1
         brk, layer, review = decide(D, pos in rb, w, licensed)
-        out.append({"pos": pos, "D": D, "rules": pos in rb, "matrix": brk, "layer": layer,
+        out.append({"pos": pos, "D": D, "cat": clause_category(t, by), "w": w,
+                    "rules": pos in rb, "matrix": brk, "layer": layer,
                     "review": review or (layer == "5a" and reg == "DOUBT" and D["D4"]), "reg": reg})
     return out, reg, feats
 
@@ -458,7 +482,7 @@ def run_audit(out):
                     continue
                 # the layer (5a/5b) is set BY the rules' decision, so it must not be in the
                 # key - grouping on it makes every group one-sided by construction
-                key = ("any",) + tuple(r["D"][k] for k in DIMS) + (reg,)
+                key = (r["cat"],) + tuple(r["D"][k] for k in DIMS) + (reg,)
                 grp = groups[key]
                 grp[0 if r["rules"] else 1] += 1
                 if len(grp[2]) < 6:
@@ -471,9 +495,62 @@ def run_audit(out):
            f"Decided sites graded: {n}; distinct score vectors: {len(groups)}; vectors decided BOTH ways: {len(mixed)}; "
            f"sites on the minority side of a mixed vector: {incons} ({incons / max(1, n):.1%}).",
            f"Long-line flags (lines over the ceiling, counted, never a break): >15 words {flags[15]}, >20 {flags[20]}, >25 {flags[25]}.", "",
-           "| layer | D1 D2 D3 D4 D5 D6 | register | broken | joined | examples |", "|---|---|---|---:|---:|---|"]
+           "| clause kind (w26) | D1 D2 D3 D4 D5 D6 | register | broken | joined | examples |", "|---|---|---|---:|---:|---|"]
     for k, v in sorted(mixed.items(), key=lambda kv: -min(kv[1][0], kv[1][1]))[:40]:
         rep.append(f"| {k[0]} | {' '.join(str(x) for x in k[1:7])} | {k[7]} | {v[0]} | {v[1]} | {'; '.join(v[2][:4])} |")
+    text = "\n".join(rep) + "\n"
+    if out:
+        Path(out).write_text(text, encoding="utf-8")
+    print(text)
+
+
+def run_w26(out):
+    """w26: at 5a sites, fit per-category D1 weights and theta on the tune half, score the
+    held-out half. (a) graded D1 alone; (b) D6 alone; (c) both. Length is never a term (w21)."""
+    import itertools
+    gold = sorted(json.loads(GOLD.read_text(encoding="utf-8")), key=lambda x: x["ref"])
+    verses = []
+    for it in gold:
+        book, cv = it["ref"].rsplit(" ", 1); c, v = map(int, cv.split(":"))
+        with contextlib.redirect_stderr(io.StringIO()):
+            text, sents = g.read_v0(book)[(c, v)], g.parse_book(book)[(c, v)]
+            rl = g.verse_atu_lines(text, sents)
+        res, reg, _ = analyse(text, sents, rl, book, (c, v))
+        verses.append((it["ref"], breaks(it["gold_lines"]), breaks(rl), res))
+    tune, test = verses[0::2], verses[1::2]
+    CATS = ("PARATACTIC", "ENHANCING", "ELABORATING")
+
+    def f1(vs, W, use_d6, theta, use_cat):
+        tp = fp = fn = 0
+        for _, G, R, res in vs:
+            M = set(R)
+            for r in res:
+                if r["layer"] != "5a":
+                    continue
+                D = r["D"]
+                sc = D["D3"] + D["D4"] * r["w"] + D["D5"]
+                if use_d6:
+                    sc += D["D6"]
+                if use_cat:
+                    sc += W.get(r["cat"], 0)
+                (M.add if sc >= theta else M.discard)(r["pos"])
+            tp += len(M & G); fp += len(M - G); fn += len(G - M)
+        return (2 * tp / (2 * tp + fp + fn) if tp else 0.0), fp, fn
+
+    rows = []
+    rules = f1(test, {}, False, 99, False)
+    rows.append(("rules alone", "-", rules))
+    for name, use_cat, use_d6 in (("matrix 5a as drafted (theta fit)", False, False),
+                                  ("(a) graded D1", True, False), ("(b) D6 in 5a", False, True),
+                                  ("(c) graded D1 + D6", True, True)):
+        grid = [dict(zip(CATS, ws)) for ws in itertools.product((-1, 0, 1, 2), repeat=3)] if use_cat else [{}]
+        best = max(((W, th) for W in grid for th in range(-1, 6)),
+                   key=lambda wt: (f1(tune, wt[0], use_d6, wt[1], use_cat)[0], -wt[1]))
+        rows.append((name, f"W={best[0]} theta={best[1]}", f1(test, best[0], use_d6, best[1], use_cat)))
+    rep = ["# w26 — graded clause kind and continuity at join-default sites (held-out half)", "",
+           "Gold as re-marked 2026-12-01; tune = even refs, test = odd refs; length is no term (w21).", "",
+           "| condition | fitted on the tune half | held-out F1 | over-split | over-merge |", "|---|---|---:|---:|---:|"]
+    rep += [f"| {n} | {fit} | {r[0]:.3f} | {r[1]} | {r[2]} |" for n, fit, r in rows]
     text = "\n".join(rep) + "\n"
     if out:
         Path(out).write_text(text, encoding="utf-8")
@@ -484,11 +561,11 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=("gold", "audit"))
+    ap.add_argument("mode", choices=("gold", "audit", "w26"))
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
     calibrate()
-    run_gold(a.out) if a.mode == "gold" else run_audit(a.out)
+    {"gold": run_gold, "audit": run_audit, "w26": run_w26}[a.mode](a.out)
 
 
 if __name__ == "__main__":
