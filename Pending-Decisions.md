@@ -9,7 +9,7 @@ several decisions carries one ID per decision, so each can be closed on its own.
 - **To close one, say so by ID:** *"close a7: waive"*.
 - **When closed, it leaves this file** and is entered in the log under the same ID.
 - **IDs are never renumbered or reused.** A new decision takes the next unused number
-  (next: **a45**).
+  (next: **a52**).
 - **No decision hides** (Stan, 2026-12-01): every open question for Stan — including one
   raised in chat, in a proposal or in an evidence file — has an entry here until he closes
   it. Method questions live in `atu-method/Pending-Decisions.md`, theory in
@@ -39,6 +39,76 @@ marks is not on this machine) marks three of the 78 verses as quoting scripture:
 **Mosiah 15:10** (Isaiah 53:8–12). A fourth, 1 Ne 10:9, borrows John's words inside Lehi's
 indirect report, so a biblical source alone does not make a quotation. The list covers only the
 Bible, not quotations inside the Book of Mormon (Alma 10:9).
+
+---
+
+### a45 — [2026-04-16] Alma 21:16 — break before "or in every assembly of the Lamanites"?
+
+**Context.** You said (2026-04-16): "it feels to me there should be a break on the last section of 21.16"; never ruled. Live: one line, no pin.
+
+**Recommend keep joined**: "or in every assembly …" is a single remnant heavy only through its trailing *where*-clause — the case m40 joins (1 Ne 15:14). Con: overrides your April reading; if you still want the break it becomes a pin with a reason.
+
+*(Surfaced 2026-12-01 by atu-method's historical-decision sweep; re-checked against the repo.)*
+
+---
+
+### a46 — [2026-05-16] R19: confirm the 8 drafted Isaiah parser-error overrides and build the file?
+
+**Context.** Canon R19 (`1-method/colometry-canon.md:1353`) plans a per-case override file for 8 Isaiah-chapter verses the parser mislabels as relative clauses, to be built "once Stan-confirmation of action values lands" (drafts: e4b2eae). No file exists.
+
+**Recommend confirm and build.** Con: eight more hand exceptions; a parse repair could make them unnecessary.
+
+*(Surfaced 2026-12-01 by atu-method's historical-decision sweep; re-checked against the repo.)*
+
+---
+
+### a47 — [2026-05-16] R19 bare-relative gap: validator accepts bare relatives (γ), or per-case overrides (β)?
+
+**Context.** 340 bare relative clauses are invisible to the R19 validator; a survey found 94.4% are real relatives (4bd5281).
+
+**Recommend γ** (the validator accepts them) after a §7.3 audit — one rule instead of 109 overrides. Con: ~19 tokens would be checked as relatives when they are not.
+
+*(Surfaced 2026-12-01 by atu-method's historical-decision sweep; re-checked against the repo.)*
+
+---
+
+### a48 — [2026-05-16] Ratify the seeded retraction log?
+
+**Context.** `2-evidence/retraction-log.md:5` still reads "INAUGURAL SEEDING — PROPOSED, AWAITING STAN REVIEW", yet the 3-strike counter (m10) counts its entries.
+
+**Recommend ratify as drafted**, correcting any entry you mark. Con: needs a read of each entry's date and factor.
+
+*(Surfaced 2026-12-01 by atu-method's historical-decision sweep; re-checked against the repo.)*
+
+---
+
+### a49 — [2026-05-19] Delete the Firestore leftovers?
+
+**Context.** You called the experiment dead (2026-05-19). Still present: `annotations.js`, `firestore.rules`, `data/firebase-setup.md` (not published), and `index.html:5127` loads `firebase-app-compat.js` on every page.
+
+**Recommend delete all four from HEAD** (the script tag included). Con: the API key stays in git history; restoring annotations later means digging in history.
+
+*(Surfaced 2026-12-01 by atu-method's historical-decision sweep; re-checked against the repo.)*
+
+---
+
+### a50 — [2026-08-09] Keep the narration audio? (the question a28 deferred)
+
+**Context.** a28 hid the Listen button. The 478 audio files are keyed to old line numbers (most cues no longer match a line) and `audio/` is 1.5 GB against a 1 GB Pages limit.
+
+**Recommend retire it for now** and regenerate once the lines are stable, hosted outside Pages. Con: listeners lose it until then; regeneration costs credits.
+
+*(Surfaced 2026-12-01 by atu-method's historical-decision sweep; re-checked against the repo.)*
+
+---
+
+### a51 — [2026-08-12] Adopt wiki w4: "And it came to pass" on its own line?
+
+**Context.** Wiki w4 (yours, 2026-08-08) makes the formula a frame on its own line, yielding where no discrete thought follows. Canon R1 keeps it with its clause: of the published lines opening with it, none stands alone.
+
+**Recommend build it behind a switch** (with the yield, and *that* on the following line) and show a sheet before shipping, as with a38. Con: touches up to ~1,100 lines; the yield needs a mechanical test.
+
+*(Surfaced 2026-12-01 by atu-method's historical-decision sweep; re-checked against the repo.)*
 
 ---
 
