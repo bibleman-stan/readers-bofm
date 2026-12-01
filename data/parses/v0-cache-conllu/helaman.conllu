@@ -8198,7 +8198,7 @@
 35	.	.	PUNCT	_	_	9	punct	_	_
 36	And	and	CCONJ	_	_	38	cc	_	_
 37	they	they	PRON	_	_	38	nsubj	_	_
-38	did	do	VERB	_	_	44	conj	_	_
+38	did	do	VERB	_	_	9	parataxis	_	_
 39	fellowship	fellowship	NOUN	_	_	38	obj	_	_
 40	one	one	NUM	_	_	39	nummod	_	_
 41	with	with	ADP	_	_	42	case	_	_
@@ -18710,7 +18710,7 @@
 43	;	;	PUNCT	_	_	13	punct	_	_
 
 # sent_id = 421
-# text = Yea, who shall be consigned to a state of endless misery, fulfilling the words which say: They that have done good shall have everlasting life; and they that have done evil shall have everlasting damnation. And thus it is. Amen.
+# text = Yea, who shall be consigned to a state of endless misery, fulfilling the words which say: They that have done good shall have everlasting life; and they that have done evil shall have everlasting damnation. And thus it is.
 1	Yea	yes	INTJ	_	_	6	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	who	who	PRON	_	_	6	nsubj:pass	_	_
@@ -18756,10 +18756,13 @@
 43	it	it	PRON	_	_	44	nsubj	_	_
 44	is	be	AUX	_	_	7	conj	_	_
 45	.	.	PUNCT	_	_	44	punct	_	_
-46	Amen	amen	INTJ	_	_	0	root	_	_
-47	.	.	PUNCT	_	_	46	punct	_	_
 
 # sent_id = 422
+# text = Amen.
+1	Amen	amen	INTJ	_	_	0	root	_	_
+2	.	.	PUNCT	_	_	1	punct	_	_
+
+# sent_id = 423
 # text = And now it came to pass in the eighty and sixth year, the Nephites did still remain in wickedness, yea, in great wickedness, while the Lamanites did observe strictly to keep the commandments of God, according to the law of Moses.
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	now	now	ADV	_	_	4	advmod	_	_
@@ -18809,7 +18812,7 @@
 46	Moses	Moses	PROPN	_	_	44	nmod	_	_
 47	.	.	PUNCT	_	_	4	punct	_	_
 
-# sent_id = 423
+# sent_id = 424
 # text = And it came to pass that in this year there was one Samuel, a Lamanite, came into the land of Zarahemla, and began to preach unto the people.
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	it	it	PRON	_	_	3	expl	_	_
@@ -18844,7 +18847,7 @@
 31	people	person	NOUN	_	_	28	obl	_	_
 32	.	.	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 424
+# sent_id = 425
 # text = And it came to pass that he did preach, many days, repentance unto the people, and they did cast him out, and he was about to return to his own land.
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	it	it	PRON	_	_	3	expl	_	_
@@ -18883,7 +18886,7 @@
 35	land	land	NOUN	_	_	31	obl	_	_
 36	.	.	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 425
+# sent_id = 426
 # text = But behold, the voice of the Lord came unto him, that he should return again, and prophesy unto the people whatsoever things should come into his heart.
 1	But	but	CCONJ	_	_	9	cc	_	_
 2	behold	behold	INTJ	_	_	9	discourse	_	_
@@ -18917,7 +18920,7 @@
 30	heart	heart	NOUN	_	_	27	obl	_	_
 31	.	.	PUNCT	_	_	9	punct	_	_
 
-# sent_id = 426
+# sent_id = 427
 # text = And it came to pass that they would not suffer that he should enter into the city; therefore he went and got upon the wall thereof, and stretched forth his hand and cried with a loud voice, and prophesied unto the people whatsoever things the Lord put into his heart.
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	it	it	PRON	_	_	3	expl	_	_
@@ -18974,7 +18977,7 @@
 53	heart	heart	NOUN	_	_	50	obl	_	_
 54	.	.	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 427
+# sent_id = 428
 # text = And he said unto them: Behold, I, Samuel, a Lamanite, do speak the words of the Lord which he doth put into my heart; and behold he hath put it into my heart to say unto this people that the sword of justice hangeth over this people; and four hundred years pass not away save the sword of justice falleth upon this people.
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	he	he	PRON	_	_	3	nsubj	_	_
@@ -19048,7 +19051,7 @@
 70	people	person	NOUN	_	_	67	obl	_	_
 71	.	.	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 428
+# sent_id = 429
 # text = Yea, heavy destruction awaiteth this people, and it surely cometh unto this people, and nothing can save this people save it be repentance and faith on the Lord Jesus Christ, who surely shall come into the world, and shall suffer many things and shall be slain for his people.
 1	Yea	yes	INTJ	_	_	5	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -19106,7 +19109,7 @@
 54	people	person	NOUN	_	_	51	obl	_	_
 55	.	.	PUNCT	_	_	5	punct	_	_
 
-# sent_id = 429
+# sent_id = 430
 # text = And behold, an angel of the Lord hath declared it unto me, and he did bring glad tidings to my soul. And behold, I was sent unto you to declare it unto you also, that ye might have glad tidings; but behold ye would not receive me.
 1	And	and	CCONJ	_	_	10	cc	_	_
 2	behold	behold	INTJ	_	_	10	discourse	_	_
@@ -19163,7 +19166,7 @@
 53	me	I	PRON	_	_	52	obj	_	_
 54	.	.	PUNCT	_	_	30	punct	_	_
 
-# sent_id = 430
+# sent_id = 431
 # text = Therefore, thus saith the Lord: Because of the hardness of the hearts of the people of the Nephites, except they repent I will take away my word from them, and I will withdraw my Spirit from them, and I will suffer them no longer, and I will turn the hearts of their brethren against them.
 1	Therefore	therefore	ADV	_	_	4	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -19228,7 +19231,7 @@
 61	them	they	PRON	_	_	54	obl	_	_
 62	.	.	PUNCT	_	_	4	punct	_	_
 
-# sent_id = 431
+# sent_id = 432
 # text = And four hundred years shall not pass away before I will cause that they shall be smitten; yea, I will visit them with the sword and with famine and with pestilence.
 1	And	and	CCONJ	_	_	7	cc	_	_
 2	four	four	NUM	_	_	3	compound	_	_
@@ -19265,7 +19268,7 @@
 33	pestilence	plague	NOUN	_	_	30	conj	_	_
 34	.	.	PUNCT	_	_	7	punct	_	_
 
-# sent_id = 432
+# sent_id = 433
 # text = Yea, I will visit them in my fierce anger, and there shall be those of the fourth generation who shall live, of your enemies, to behold your utter destruction; and this shall surely come except ye repent, saith the Lord; and those of the fourth generation shall visit your destruction.
 1	Yea	yes	INTJ	_	_	5	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -19326,7 +19329,7 @@
 57	destruction	destruction	NOUN	_	_	55	obj	_	_
 58	.	.	PUNCT	_	_	5	punct	_	_
 
-# sent_id = 433
+# sent_id = 434
 # text = But if ye will repent and return unto the Lord your God I will turn away mine anger, saith the Lord; yea, thus saith the Lord, blessed are they who will repent and turn unto me, but wo unto him that repenteth not.
 1	But	but	CCONJ	_	_	15	cc	_	_
 2	if	if	SCONJ	_	_	5	mark	_	_
@@ -19378,7 +19381,7 @@
 48	not	not	PART	_	_	47	advmod	_	_
 49	.	.	PUNCT	_	_	15	punct	_	_
 
-# sent_id = 434
+# sent_id = 435
 # text = Yea, wo unto this great city of Zarahemla; for behold, it is because of those who are righteous that it is saved; yea, wo unto this great city, for I perceive, saith the Lord, that there are many, yea, even the more part of this great city, that will harden their hearts against me, saith the Lord.
 1	Yea	yes	INTJ	_	_	3	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -19451,7 +19454,7 @@
 69	Lord	Lord	PROPN	_	_	67	nsubj	_	_
 70	.	.	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 435
+# sent_id = 436
 # text = But blessed are they who will repent, for them will I spare. But behold, if it were not for the righteous who are in this great city, behold, I would cause that fire should come down out of heaven and destroy it.
 1	But	but	CCONJ	_	_	2	cc	_	_
 2	blessed	bless	VERB	_	_	13	advcl	_	_
@@ -19502,7 +19505,7 @@
 47	it	it	PRON	_	_	46	obj	_	_
 48	.	.	PUNCT	_	_	36	punct	_	_
 
-# sent_id = 436
+# sent_id = 437
 # text = But behold, it is for the righteous' sake that it is spared. But behold, the time cometh, saith the Lord, that when ye shall cast out the righteous from among you, then shall ye be ripe for destruction; yea, wo be unto this great city, because of the wickedness and abominations which are in her.
 1	But	but	CCONJ	_	_	10	cc	_	_
 2	behold	behold	INTJ	_	_	10	discourse	_	_
@@ -19571,7 +19574,7 @@
 65	her	her	PRON	_	_	59	acl:relcl	_	_
 66	.	.	PUNCT	_	_	21	punct	_	_
 
-# sent_id = 437
+# sent_id = 438
 # text = Yea, and wo be unto the city of Gideon, for the wickedness and abominations which are in her.
 1	Yea	yes	INTJ	_	_	8	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -19595,7 +19598,7 @@
 20	her	her	PRON	_	_	14	acl:relcl	_	_
 21	.	.	PUNCT	_	_	8	punct	_	_
 
-# sent_id = 438
+# sent_id = 439
 # text = Yea, and wo be unto all the cities which are in the land round about, which are possessed by the Nephites, because of the wickedness and abominations which are in them.
 1	Yea	yes	INTJ	_	_	9	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -19633,7 +19636,7 @@
 34	them	they	PRON	_	_	28	acl:relcl	_	_
 35	.	.	PUNCT	_	_	9	punct	_	_
 
-# sent_id = 439
+# sent_id = 440
 # text = And behold, a curse shall come upon the land, saith the Lord of Hosts, because of the people's sake who are upon the land, yea, because of their wickedness and their abominations.
 1	And	and	CCONJ	_	_	7	cc	_	_
 2	behold	behold	INTJ	_	_	7	discourse	_	_
@@ -19675,7 +19678,7 @@
 38	abominations	abomination	NOUN	_	_	35	conj	_	_
 39	.	.	PUNCT	_	_	7	punct	_	_
 
-# sent_id = 440
+# sent_id = 441
 # text = And it shall come to pass, saith the Lord of Hosts, yea, our great and true God, that whoso shall hide up treasures in the earth shall find them again no more, because of the great curse of the land, save he be a righteous man and shall hide it up unto the Lord.
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	it	it	PRON	_	_	4	nsubj	_	_
@@ -19739,7 +19742,7 @@
 60	Lord	Lord	PROPN	_	_	55	obl	_	_
 61	.	.	PUNCT	_	_	4	punct	_	_
 
-# sent_id = 441
+# sent_id = 442
 # text = For I will, saith the Lord, that they shall hide up their treasures unto me; and cursed be they who hide not up their treasures unto me; for none hideth up their treasures unto me save it be the righteous; and he that hideth not up his treasures unto me, cursed is he, and also the treasure, and none shall redeem it because of the curse of the land.
 1	For	for	SCONJ	_	_	3	mark	_	_
 2	I	I	PRON	_	_	3	nsubj	_	_
@@ -19780,7 +19783,7 @@
 37	treasures	treasure	NOUN	_	_	34	obj	_	_
 38	unto	to	ADP	_	_	39	case	_	_
 39	me	I	PRON	_	_	34	obl	_	_
-40	save	save	VERB	_	_	34	advcl	_	_
+40	save	save	VERB	_	_	5	parataxis	_	_
 41	it	it	PRON	_	_	44	nsubj	_	_
 42	be	be	AUX	_	_	44	cop	_	_
 43	the	the	DET	_	_	44	det	_	_
@@ -19820,7 +19823,7 @@
 77	land	land	NOUN	_	_	74	nmod	_	_
 78	.	.	PUNCT	_	_	5	punct	_	_
 
-# sent_id = 442
+# sent_id = 443
 # text = And the day shall come that they shall hide up their treasures, because they have set their hearts upon riches; and because they have set their hearts upon their riches, and will hide up their treasures when they shall flee before their enemies; because they will not hide them up unto me, cursed be they and also their treasures; and in that day shall they be smitten, saith the Lord.
 1	And	and	CCONJ	_	_	5	cc	_	_
 2	the	the	DET	_	_	3	det	_	_
@@ -19901,7 +19904,7 @@
 77	Lord	Lord	PROPN	_	_	75	nsubj	_	_
 78	.	.	PUNCT	_	_	5	punct	_	_
 
-# sent_id = 443
+# sent_id = 444
 # text = Behold ye, the people of this great city, and hearken unto my words; yea, hearken unto the words which the Lord saith; for behold, he saith that ye are cursed because of your riches, and also are your riches cursed because ye have set your hearts upon them, and have not hearkened unto the words of him who gave them unto you.
 1	Behold	behold	VERB	_	_	0	root	_	_
 2	ye	you	PRON	_	_	1	obj	_	_
@@ -19975,7 +19978,7 @@
 70	you	you	PRON	_	_	67	obl	_	_
 71	.	.	PUNCT	_	_	1	punct	_	_
 
-# sent_id = 444
+# sent_id = 445
 # text = Ye do not remember the Lord your God in the things with which he hath blessed you, but ye do always remember your riches, not to thank the Lord your God for them; yea, your hearts are not drawn out unto the Lord, but they do swell with great pride, unto boasting, and unto great swelling, envyings, strifes, malice, persecutions, and murders, and all manner of iniquities.
 1	Ye	you	PRON	_	_	4	nsubj	_	_
 2	do	do	AUX	_	_	4	aux	_	_
@@ -20059,7 +20062,7 @@
 80	iniquities	iniquity	NOUN	_	_	78	nmod	_	_
 81	.	.	PUNCT	_	_	4	punct	_	_
 
-# sent_id = 445
+# sent_id = 446
 # text = For this cause hath the Lord God caused that a curse should come upon the land, and also upon your riches, and this because of your iniquities.
 1	For	for	ADP	_	_	3	case	_	_
 2	this	this	DET	_	_	3	det	_	_
@@ -20092,7 +20095,7 @@
 29	iniquities	iniquity	NOUN	_	_	25	nmod	_	_
 30	.	.	PUNCT	_	_	8	punct	_	_
 
-# sent_id = 446
+# sent_id = 447
 # text = Yea, wo unto this people, because of this time which has arrived, that ye do cast out the prophets, and do mock them, and cast stones at them, and do slay them, and do all manner of iniquity unto them, even as they did of old time.
 1	Yea	yes	INTJ	_	_	3	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -20151,7 +20154,7 @@
 55	time	time	NOUN	_	_	52	obl	_	_
 56	.	.	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 447
+# sent_id = 448
 # text = And now when ye talk, ye say: If our days had been in the days of our fathers of old, we would not have slain the prophets; we would not have stoned them, and cast them out.
 1	And	and	CCONJ	_	_	8	cc	_	_
 2	now	now	ADV	_	_	8	advmod	_	_
@@ -20197,7 +20200,7 @@
 42	out	out	ADP	_	_	40	compound:prt	_	_
 43	.	.	PUNCT	_	_	8	punct	_	_
 
-# sent_id = 448
+# sent_id = 449
 # text = Behold ye are worse than they; for as the Lord liveth, if a prophet come among you and declareth unto you the word of the Lord, which testifieth of your sins and iniquities, ye are angry with him, and cast him out and seek all manner of ways to destroy him; yea, you will say that he is a false prophet, and that he is a sinner, and of the devil, because he testifieth that your deeds are evil.
 1	Behold	behold	INTJ	_	_	4	discourse	_	_
 2	ye	you	PRON	_	_	4	nsubj	_	_
@@ -20290,7 +20293,7 @@
 89	evil	evil	ADJ	_	_	84	ccomp	_	_
 90	.	.	PUNCT	_	_	4	punct	_	_
 
-# sent_id = 449
+# sent_id = 450
 # text = But behold, if a man shall come among you and shall say: Do this, and there is no iniquity; do that and ye shall not suffer; yea, he will say: Walk after the pride of your own hearts; yea, walk after the pride of your eyes, and do whatsoever your heart desireth--and if a man shall come among you and say this, ye will receive him, and say that he is a prophet.
 1	But	but	CCONJ	_	_	15	cc	_	_
 2	behold	behold	INTJ	_	_	15	discourse	_	_
@@ -20381,7 +20384,7 @@
 87	prophet	prophet	NOUN	_	_	82	ccomp	_	_
 88	.	.	PUNCT	_	_	15	punct	_	_
 
-# sent_id = 450
+# sent_id = 451
 # text = Yea, ye will lift him up, and ye will give unto him of your substance; ye will give unto him of your gold, and of your silver, and ye will clothe him with costly apparel; and because he speaketh flattering words unto you, and he saith that all is well, then ye will not find fault with him.
 1	Yea	yes	INTJ	_	_	5	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -20451,7 +20454,7 @@
 66	him	he	PRON	_	_	63	obl	_	_
 67	.	.	PUNCT	_	_	5	punct	_	_
 
-# sent_id = 451
+# sent_id = 452
 # text = O ye wicked and ye perverse generation; ye hardened and ye stiffnecked people, how long will ye suppose that the Lord will suffer you?
 1	O	o	INTJ	_	_	3	discourse	_	_
 2	ye	you	PRON	_	_	3	nsubj	_	_
@@ -20481,7 +20484,7 @@
 26	you	you	PRON	_	_	25	obj	_	_
 27	?	?	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 452
+# sent_id = 453
 # text = Yea, how long will ye suffer yourselves to be led by foolish and blind guides?
 1	Yea	yes	INTJ	_	_	7	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -20501,7 +20504,7 @@
 16	guides	guide	NOUN	_	_	11	obl:agent	_	_
 17	?	?	PUNCT	_	_	7	punct	_	_
 
-# sent_id = 453
+# sent_id = 454
 # text = Yea, how long will ye choose darkness rather than light?
 1	Yea	yes	INTJ	_	_	7	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -20516,7 +20519,7 @@
 11	light	light	NOUN	_	_	8	conj	_	_
 12	?	?	PUNCT	_	_	7	punct	_	_
 
-# sent_id = 454
+# sent_id = 455
 # text = Yea, behold, the anger of the Lord is already kindled against you; behold, he hath cursed the land because of your iniquity.
 1	Yea	yes	INTJ	_	_	12	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -20546,7 +20549,7 @@
 26	iniquity	iniquity	NOUN	_	_	20	obl	_	_
 27	.	.	PUNCT	_	_	12	punct	_	_
 
-# sent_id = 455
+# sent_id = 456
 # text = And behold, the time cometh that he curseth your riches, that they become slippery, that ye cannot hold them; and in the days of your poverty ye cannot retain them.
 1	And	and	CCONJ	_	_	6	cc	_	_
 2	behold	behold	INTJ	_	_	6	discourse	_	_
@@ -20586,7 +20589,7 @@
 36	them	they	PRON	_	_	35	obj	_	_
 37	.	.	PUNCT	_	_	6	punct	_	_
 
-# sent_id = 456
+# sent_id = 457
 # text = And in the days of your poverty ye shall cry unto the Lord; and in vain shall ye cry, for your desolation is already come upon you, and your destruction is made sure; and then shall ye weep and howl in that day, saith the Lord of Hosts. And then shall ye lament, and say:
 1	And	and	CCONJ	_	_	10	cc	_	_
 2	in	in	ADP	_	_	4	case	_	_
@@ -20652,7 +20655,7 @@
 62	say	say	VERB	_	_	59	conj	_	_
 63	:	:	PUNCT	_	_	59	punct	_	_
 
-# sent_id = 457
+# sent_id = 458
 # text = O that I had repented, and had not killed the prophets, and stoned them, and cast them out.
 1	O	o	INTJ	_	_	5	discourse	_	_
 2	that	that	PRON	_	_	5	obj	_	_
@@ -20677,7 +20680,7 @@
 21	out	out	ADP	_	_	19	compound:prt	_	_
 22	.	.	PUNCT	_	_	5	punct	_	_
 
-# sent_id = 458
+# sent_id = 459
 # text = Yea, in that day ye shall say: O that we had remembered the Lord our God in the day that he gave us our riches, and then they would not have become slippery that we should lose them; for behold, our riches are gone from us.
 1	Yea	yes	INTJ	_	_	8	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -20732,7 +20735,7 @@
 51	us	we	PRON	_	_	49	obl	_	_
 52	.	.	PUNCT	_	_	8	punct	_	_
 
-# sent_id = 459
+# sent_id = 460
 # text = Behold, we lay a tool here and on the morrow it is gone; and behold, our swords are taken from us in the day we have sought them for battle.
 1	Behold	behold	INTJ	_	_	4	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -20769,7 +20772,7 @@
 33	battle	battle	NOUN	_	_	30	obl	_	_
 34	.	.	PUNCT	_	_	4	punct	_	_
 
-# sent_id = 460
+# sent_id = 461
 # text = Yea, we have hid up our treasures and they have slipped away from us, because of the curse of the land.
 1	Yea	yes	INTJ	_	_	5	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -20796,7 +20799,7 @@
 23	land	land	NOUN	_	_	20	nmod	_	_
 24	.	.	PUNCT	_	_	5	punct	_	_
 
-# sent_id = 461
+# sent_id = 462
 # text = O that we had repented in the day that the word of the Lord came unto us; for behold the land is cursed, and all things are become slippery, and we cannot hold them.
 1	O	o	INTJ	_	_	5	discourse	_	_
 2	that	that	PRON	_	_	5	obj	_	_
@@ -20838,7 +20841,7 @@
 38	them	they	PRON	_	_	37	obj	_	_
 39	.	.	PUNCT	_	_	5	punct	_	_
 
-# sent_id = 462
+# sent_id = 463
 # text = Behold, we are surrounded by demons, yea, we are encircled about by the angels of him who hath sought to destroy our souls. Behold, our iniquities are great. O Lord, canst thou not turn away thine anger from us? And this shall be your language in those days.
 1	Behold	behold	INTJ	_	_	5	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -20898,7 +20901,7 @@
 56	days	day	NOUN	_	_	53	obl	_	_
 57	.	.	PUNCT	_	_	53	punct	_	_
 
-# sent_id = 463
+# sent_id = 464
 # text = But behold, your days of probation are past; ye have procrastinated the day of your salvation until it is everlastingly too late, and your destruction is made sure; yea, for ye have sought all the days of your lives for that which ye could not obtain; and ye have sought for happiness in doing iniquity, which thing is contrary to the nature of that righteousness which is in our great and Eternal Head.
 1	But	but	CCONJ	_	_	9	cc	_	_
 2	behold	behold	INTJ	_	_	9	discourse	_	_
@@ -20982,7 +20985,7 @@
 80	Head	head	PROPN	_	_	72	acl:relcl	_	_
 81	.	.	PUNCT	_	_	9	punct	_	_
 
-# sent_id = 464
+# sent_id = 465
 # text = O ye people of the land, that ye would hear my words! And I pray that the anger of the Lord be turned away from you, and that ye would repent and be saved.
 1	O	o	VERB	_	_	0	root	_	_
 2	ye	you	PRON	_	_	1	iobj	_	_
@@ -21023,7 +21026,7 @@
 37	saved	save	VERB	_	_	34	conj	_	_
 38	.	.	PUNCT	_	_	17	punct	_	_
 
-# sent_id = 465
+# sent_id = 466
 # text = And now it came to pass that Samuel, the Lamanite, did prophesy a great many more things which cannot be written.
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	now	now	ADV	_	_	4	advmod	_	_
@@ -21051,7 +21054,7 @@
 24	written	write	VERB	_	_	19	acl:relcl	_	_
 25	.	.	PUNCT	_	_	4	punct	_	_
 
-# sent_id = 466
+# sent_id = 467
 # text = And behold, he said unto them: Behold, I give unto you a sign; for five years more cometh, and behold, then cometh the Son of God to redeem all those who shall believe on his name.
 1	And	and	CCONJ	_	_	5	cc	_	_
 2	behold	behold	INTJ	_	_	5	discourse	_	_
@@ -21097,7 +21100,7 @@
 42	name	name	NOUN	_	_	39	obl	_	_
 43	.	.	PUNCT	_	_	5	punct	_	_
 
-# sent_id = 467
+# sent_id = 468
 # text = And behold, this will I give unto you for a sign at the time of his coming; for behold, there shall be great lights in heaven, insomuch that in the night before he cometh there shall be no darkness, insomuch that it shall appear unto man as if it was day.
 1	And	and	CCONJ	_	_	7	cc	_	_
 2	behold	behold	INTJ	_	_	7	discourse	_	_
@@ -21157,7 +21160,7 @@
 56	day	day	NOUN	_	_	49	advcl	_	_
 57	.	.	PUNCT	_	_	7	punct	_	_
 
-# sent_id = 468
+# sent_id = 469
 # text = Therefore, there shall be one day and a night and a day, as if it were one day and there were no night; and this shall be unto you for a sign; for ye shall know of the rising of the sun and also of its setting; therefore they shall know of a surety that there shall be two days and a night; nevertheless the night shall not be darkened; and it shall be the night before he is born.
 1	Therefore	therefore	ADV	_	_	5	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -21248,7 +21251,7 @@
 87	born	bear	VERB	_	_	83	advcl	_	_
 88	.	.	PUNCT	_	_	5	punct	_	_
 
-# sent_id = 469
+# sent_id = 470
 # text = And behold, there shall a new star arise, such an one as ye never have beheld; and this also shall be a sign unto you.
 1	And	and	CCONJ	_	_	9	cc	_	_
 2	behold	behold	INTJ	_	_	9	discourse	_	_
@@ -21280,7 +21283,7 @@
 28	you	you	PRON	_	_	26	nmod	_	_
 29	.	.	PUNCT	_	_	9	punct	_	_
 
-# sent_id = 470
+# sent_id = 471
 # text = And behold this is not all, there shall be many signs and wonders in heaven.
 1	And	and	CCONJ	_	_	6	cc	_	_
 2	behold	behold	INTJ	_	_	6	discourse	_	_
@@ -21300,7 +21303,7 @@
 16	heaven	heaven	NOUN	_	_	12	nmod	_	_
 17	.	.	PUNCT	_	_	6	punct	_	_
 
-# sent_id = 471
+# sent_id = 472
 # text = And it shall come to pass that ye shall all be amazed, and wonder, insomuch that ye shall fall to the earth.
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	it	it	PRON	_	_	4	nsubj	_	_
@@ -21328,7 +21331,7 @@
 24	earth	earth	NOUN	_	_	21	obl	_	_
 25	.	.	PUNCT	_	_	4	punct	_	_
 
-# sent_id = 472
+# sent_id = 473
 # text = And it shall come to pass that whosoever shall believe on the Son of God, the same shall have everlasting life.
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	it	it	PRON	_	_	4	nsubj	_	_
@@ -21354,7 +21357,7 @@
 22	life	life	NOUN	_	_	20	obj	_	_
 23	.	.	PUNCT	_	_	4	punct	_	_
 
-# sent_id = 473
+# sent_id = 474
 # text = And behold, thus hath the Lord commanded me, by his angel, that I should come and tell this thing unto you; yea, he hath commanded that I should prophesy these things unto you; yea, he hath said unto me: Cry unto this people, repent and prepare the way of the Lord.
 1	And	and	CCONJ	_	_	8	cc	_	_
 2	behold	behold	INTJ	_	_	8	discourse	_	_
@@ -21418,7 +21421,7 @@
 60	Lord	Lord	PROPN	_	_	57	nmod	_	_
 61	.	.	PUNCT	_	_	8	punct	_	_
 
-# sent_id = 474
+# sent_id = 475
 # text = And now, because I am a Lamanite, and have spoken unto you the words which the Lord hath commanded me, and because it was hard against you, ye are angry with me and do seek to destroy me, and have cast me out from among you.
 1	And	and	CCONJ	_	_	8	cc	_	_
 2	now	now	ADV	_	_	8	advmod	_	_
@@ -21473,7 +21476,7 @@
 51	you	you	PRON	_	_	46	obl	_	_
 52	.	.	PUNCT	_	_	8	punct	_	_
 
-# sent_id = 475
+# sent_id = 476
 # text = And ye shall hear my words, for, for this intent have I come up upon the walls of this city, that ye might hear and know of the judgments of God which do await you because of your iniquities, and also that ye might know the conditions of repentance;
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	ye	you	PRON	_	_	4	nsubj	_	_
@@ -21530,7 +21533,7 @@
 53	repentance	repentance	NOUN	_	_	51	nmod	_	_
 54	;	;	PUNCT	_	_	4	punct	_	_
 
-# sent_id = 476
+# sent_id = 477
 # text = And also that ye might know of the coming of Jesus Christ, the Son of God, the Father of heaven and of earth, the Creator of all things from the beginning; and that ye might know of the signs of his coming, to the intent that ye might believe on his name.
 1	And	and	CCONJ	_	_	6	cc	_	_
 2	also	also	ADV	_	_	6	advmod	_	_
@@ -21591,7 +21594,7 @@
 57	name	name	NOUN	_	_	54	obl	_	_
 58	.	.	PUNCT	_	_	6	punct	_	_
 
-# sent_id = 477
+# sent_id = 478
 # text = And if ye believe on his name ye will repent of all your sins, that thereby ye may have a remission of them through his merits.
 1	And	and	CCONJ	_	_	10	cc	_	_
 2	if	if	SCONJ	_	_	4	mark	_	_
@@ -21622,7 +21625,7 @@
 27	merits	merit	NOUN	_	_	20	obl	_	_
 28	.	.	PUNCT	_	_	10	punct	_	_
 
-# sent_id = 478
+# sent_id = 479
 # text = And behold, again, another sign I give unto you, yea, a sign of his death.
 1	And	and	CCONJ	_	_	7	cc	_	_
 2	behold	behold	INTJ	_	_	7	discourse	_	_
@@ -21645,7 +21648,7 @@
 19	death	death	NOUN	_	_	16	nmod	_	_
 20	.	.	PUNCT	_	_	16	punct	_	_
 
-# sent_id = 479
+# sent_id = 480
 # text = For behold, he surely must die that salvation may come; yea, it behooveth him and becometh expedient that he dieth, to bring to pass the resurrection of the dead, that thereby men may be brought into the presence of the Lord.
 1	For	for	ADP	_	_	2	case	_	_
 2	behold	behold	NOUN	_	_	7	obl	_	_
@@ -21695,7 +21698,7 @@
 46	Lord	Lord	PROPN	_	_	43	nmod	_	_
 47	.	.	PUNCT	_	_	7	punct	_	_
 
-# sent_id = 480
+# sent_id = 481
 # text = Yea, behold, this death bringeth to pass the resurrection, and redeemeth all mankind from the first death--that spiritual death; for all mankind, by the fall of Adam being cut off from the presence of the Lord, are considered as dead, both as to things temporal and to things spiritual.
 1	Yea	yes	INTJ	_	_	7	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -21757,7 +21760,7 @@
 58	spiritual	spiritual	ADJ	_	_	57	amod	_	_
 59	.	.	PUNCT	_	_	7	punct	_	_
 
-# sent_id = 481
+# sent_id = 482
 # text = But behold, the resurrection of Christ redeemeth mankind, yea, even all mankind, and bringeth them back into the presence of the Lord.
 1	But	but	CCONJ	_	_	8	cc	_	_
 2	behold	behold	INTJ	_	_	8	discourse	_	_
@@ -21787,7 +21790,7 @@
 26	Lord	Lord	PROPN	_	_	23	nmod	_	_
 27	.	.	PUNCT	_	_	8	punct	_	_
 
-# sent_id = 482
+# sent_id = 483
 # text = Yea, and it bringeth to pass the condition of repentance, that whosoever repenteth the same is not hewn down and cast into the fire; but whosoever repenteth not is hewn down and cast into the fire; and there cometh upon them again a spiritual death, yea, a second death, for they are cut off again as to things pertaining to righteousness.
 1	Yea	yes	INTJ	_	_	5	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -21859,7 +21862,7 @@
 68	righteousness	righteousness	NOUN	_	_	66	obl	_	_
 69	.	.	PUNCT	_	_	5	punct	_	_
 
-# sent_id = 483
+# sent_id = 484
 # text = Therefore repent ye, repent ye, lest by knowing these things and not doing them ye shall suffer yourselves to come under condemnation, and ye are brought down unto this second death.
 1	Therefore	therefore	ADV	_	_	2	advmod	_	_
 2	repent	repent	VERB	_	_	0	root	_	_
@@ -21897,7 +21900,7 @@
 34	death	death	NOUN	_	_	29	obl	_	_
 35	.	.	PUNCT	_	_	2	punct	_	_
 
-# sent_id = 484
+# sent_id = 485
 # text = But behold, as I said unto you concerning another sign, a sign of his death, behold, in that day that he shall suffer death the sun shall be darkened and refuse to give his light unto you; and also the moon and the stars; and there shall be no light upon the face of this land, even from the time that he shall suffer death, for the space of three days, to the time that he shall rise again from the dead.
 1	But	but	CCONJ	_	_	33	cc	_	_
 2	behold	behold	INTJ	_	_	33	discourse	_	_
@@ -21992,7 +21995,7 @@
 91	dead	dead	ADJ	_	_	87	obl	_	_
 92	.	.	PUNCT	_	_	33	punct	_	_
 
-# sent_id = 485
+# sent_id = 486
 # text = Yea, at the time that he shall yield up the ghost there shall be thunderings and lightnings for the space of many hours, and the earth shall shake and tremble; and the rocks which are upon the face of this earth, which are both above the earth and beneath, which ye know at this time are solid, or the more part of it is one solid mass, shall be broken up;
 1	Yea	yes	INTJ	_	_	16	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -22074,7 +22077,7 @@
 78	up	up	ADP	_	_	77	compound:prt	_	_
 79	;	;	PUNCT	_	_	16	punct	_	_
 
-# sent_id = 486
+# sent_id = 487
 # text = Yea, they shall be rent in twain, and shall ever after be found in seams and in cracks, and in broken fragments upon the face of the whole earth, yea, both above the earth and beneath.
 1	Yea	yes	INTJ	_	_	6	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -22119,7 +22122,7 @@
 41	beneath	beneath	ADV	_	_	39	conj	_	_
 42	.	.	PUNCT	_	_	6	punct	_	_
 
-# sent_id = 487
+# sent_id = 488
 # text = And behold, there shall be great tempests, and there shall be many mountains laid low, like unto a valley, and there shall be many places which are now called valleys which shall become mountains, whose height is great.
 1	And	and	CCONJ	_	_	8	cc	_	_
 2	behold	behold	INTJ	_	_	8	discourse	_	_
@@ -22166,7 +22169,7 @@
 43	great	great	ADJ	_	_	38	acl:relcl	_	_
 44	.	.	PUNCT	_	_	8	punct	_	_
 
-# sent_id = 488
+# sent_id = 489
 # text = And many highways shall be broken up, and many cities shall become desolate.
 1	And	and	CCONJ	_	_	6	cc	_	_
 2	many	many	ADJ	_	_	3	amod	_	_
@@ -22184,7 +22187,7 @@
 14	desolate	desolate	ADJ	_	_	13	xcomp	_	_
 15	.	.	PUNCT	_	_	6	punct	_	_
 
-# sent_id = 489
+# sent_id = 490
 # text = And many graves shall be opened, and shall yield up many of their dead; and many saints shall appear unto many.
 1	And	and	CCONJ	_	_	6	cc	_	_
 2	many	many	ADJ	_	_	3	amod	_	_
@@ -22211,7 +22214,7 @@
 23	many	many	ADJ	_	_	21	obl	_	_
 24	.	.	PUNCT	_	_	6	punct	_	_
 
-# sent_id = 490
+# sent_id = 491
 # text = And behold, thus hath the angel spoken unto me; for he said unto me that there should be thunderings and lightnings for the space of many hours.
 1	And	and	CCONJ	_	_	8	cc	_	_
 2	behold	behold	INTJ	_	_	8	discourse	_	_
@@ -22244,7 +22247,7 @@
 29	hours	hour	NOUN	_	_	26	nmod	_	_
 30	.	.	PUNCT	_	_	8	punct	_	_
 
-# sent_id = 491
+# sent_id = 492
 # text = And he said unto me that while the thunder and the lightning lasted, and the tempest, that these things should be, and that darkness should cover the face of the whole earth for the space of three days.
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	he	he	PRON	_	_	3	nsubj	_	_
@@ -22289,7 +22292,7 @@
 41	days	day	NOUN	_	_	38	nmod	_	_
 42	.	.	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 492
+# sent_id = 493
 # text = And the angel said unto me that many shall see greater things than these, to the intent that they might believe that these signs and these wonders should come to pass upon all the face of this land, to the intent that there should be no cause for unbelief among the children of men--
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	the	the	DET	_	_	3	det	_	_
@@ -22350,7 +22353,7 @@
 57	-	-	PUNCT	_	_	4	punct	_	_
 58	-	-	PUNCT	_	_	4	punct	_	_
 
-# sent_id = 493
+# sent_id = 494
 # text = And this to the intent that whosoever will believe might be saved, and that whosoever will not believe, a righteous judgment might come upon them; and also if they are condemned they bring upon themselves their own condemnation.
 1	And	and	CCONJ	_	_	12	cc	_	_
 2	this	this	PRON	_	_	12	nsubj:pass	_	_
@@ -22395,7 +22398,7 @@
 41	condemnation	condemnation	NOUN	_	_	36	obj	_	_
 42	.	.	PUNCT	_	_	12	punct	_	_
 
-# sent_id = 494
+# sent_id = 495
 # text = And now remember, remember, my brethren, that whosoever perisheth, perisheth unto himself; and whosoever doeth iniquity, doeth it unto himself; for behold, ye are free; ye are permitted to act for yourselves; for behold, God hath given unto you a knowledge and he hath made you free.
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	now	now	ADV	_	_	3	advmod	_	_
@@ -22457,7 +22460,7 @@
 58	free	free	ADJ	_	_	56	xcomp	_	_
 59	.	.	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 495
+# sent_id = 496
 # text = He hath given unto you that ye might know good from evil, and he hath given unto you that ye might choose life or death; and ye can do good and be restored unto that which is good, or have that which is good restored unto you; or ye can do evil, and have that which is evil restored unto you.
 1	He	he	PRON	_	_	3	nsubj	_	_
 2	hath	have	AUX	_	_	3	aux	_	_
@@ -22527,7 +22530,7 @@
 66	you	you	PRON	_	_	64	obl	_	_
 67	.	.	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 496
+# sent_id = 497
 # text = And now, my beloved brethren, behold, I declare unto you that except ye shall repent your houses shall be left unto you desolate.
 1	And	and	CCONJ	_	_	11	cc	_	_
 2	now	now	ADV	_	_	11	advmod	_	_
@@ -22557,7 +22560,7 @@
 26	desolate	desolate	ADJ	_	_	23	xcomp	_	_
 27	.	.	PUNCT	_	_	11	punct	_	_
 
-# sent_id = 497
+# sent_id = 498
 # text = Yea, except ye repent, your women shall have great cause to mourn in the day that they shall give suck; for ye shall attempt to flee and there shall be no place for refuge; yea, and wo unto them which are with child, for they shall be heavy and cannot flee; therefore, they shall be trodden down and shall be left to perish.
 1	Yea	yes	INTJ	_	_	10	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -22633,7 +22636,7 @@
 72	perish	perish	VERB	_	_	70	xcomp	_	_
 73	.	.	PUNCT	_	_	10	punct	_	_
 
-# sent_id = 498
+# sent_id = 499
 # text = Yea, wo unto this people who are called the people of Nephi except they shall repent, when they shall see all these signs and wonders which shall be showed unto them; for behold, they have been a chosen people of the Lord; yea, the people of Nephi hath he loved, and also hath he chastened them; yea, in the days of their iniquities hath he chastened them because he loveth them.
 1	Yea	yes	INTJ	_	_	3	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -22717,7 +22720,7 @@
 80	them	they	PRON	_	_	79	obj	_	_
 81	.	.	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 499
+# sent_id = 500
 # text = But behold my brethren, the Lamanites hath he hated because their deeds have been evil continually, and this because of the iniquity of the tradition of their fathers. But behold, salvation hath come unto them through the preaching of the Nephites; and for this intent hath the Lord prolonged their days.
 1	But	but	CCONJ	_	_	2	cc	_	_
 2	behold	behold	VERB	_	_	0	root	_	_
@@ -22777,7 +22780,7 @@
 56	days	day	NOUN	_	_	54	obj	_	_
 57	.	.	PUNCT	_	_	37	punct	_	_
 
-# sent_id = 500
+# sent_id = 501
 # text = And I would that ye should behold that the more part of them are in the path of their duty, and they do walk circumspectly before God, and they do observe to keep his commandments and his statutes and his judgments according to the law of Moses.
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	I	I	PRON	_	_	3	nsubj	_	_
@@ -22830,7 +22833,7 @@
 49	Moses	Moses	PROPN	_	_	47	nmod	_	_
 50	.	.	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 501
+# sent_id = 502
 # text = Yea, I say unto you, that the more part of them are doing this, and they are striving with unwearied diligence that they may bring the remainder of their brethren to the knowledge of the truth; therefore there are many who do add to their numbers daily.
 1	Yea	yes	INTJ	_	_	4	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -22885,7 +22888,7 @@
 51	daily	daily	ADV	_	_	47	advmod	_	_
 52	.	.	PUNCT	_	_	4	punct	_	_
 
-# sent_id = 502
+# sent_id = 503
 # text = And behold, ye do know of yourselves, for ye have witnessed it, that as many of them as are brought to the knowledge of the truth, and to know of the wicked and abominable traditions of their fathers, and are led to believe the holy scriptures, yea, the prophecies of the holy prophets, which are written, which leadeth them to faith on the Lord, and unto repentance, which faith and repentance bringeth a change of heart unto them--
 1	And	and	CCONJ	_	_	6	cc	_	_
 2	behold	behold	INTJ	_	_	6	discourse	_	_
@@ -22979,7 +22982,7 @@
 90	-	-	PUNCT	_	_	6	punct	_	_
 91	-	-	PUNCT	_	_	6	punct	_	_
 
-# sent_id = 503
+# sent_id = 504
 # text = Therefore, as many as have come to this, ye know of yourselves are firm and steadfast in the faith, and in the thing wherewith they have been made free.
 1	Therefore	therefore	ADV	_	_	16	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -23015,7 +23018,7 @@
 32	free	free	ADJ	_	_	31	xcomp	_	_
 33	.	.	PUNCT	_	_	16	punct	_	_
 
-# sent_id = 504
+# sent_id = 505
 # text = And ye know also that they have buried their weapons of war, and they fear to take them up lest by any means they should sin; yea, ye can see that they fear to sin--for behold they will suffer themselves that they be trodden down and slain by their enemies, and will not lift their swords against them, and this because of their faith in Christ.
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	ye	you	PRON	_	_	3	nsubj	_	_
@@ -23092,7 +23095,7 @@
 73	Christ	Christ	PROPN	_	_	71	nmod	_	_
 74	.	.	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 505
+# sent_id = 506
 # text = And now, because of their steadfastness when they do believe in that thing which they do believe, for because of their firmness when they are once enlightened, behold, the Lord shall bless them and prolong their days, notwithstanding their iniquity--
 1	And	and	CCONJ	_	_	36	cc	_	_
 2	now	now	ADV	_	_	36	advmod	_	_
@@ -23141,7 +23144,7 @@
 45	iniquity	iniquity	NOUN	_	_	39	obl	_	_
 46	--	--	PUNCT	_	_	36	punct	_	_
 
-# sent_id = 506
+# sent_id = 507
 # text = Yea, even if they should dwindle in unbelief the Lord shall prolong their days, until the time shall come which hath been spoken of by our fathers, and also by the prophet Zenos, and many other prophets, concerning the restoration of our brethren, the Lamanites, again to the knowledge of the truth--
 1	Yea	yes	INTJ	_	_	13	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -23204,7 +23207,7 @@
 59	truth	truth	NOUN	_	_	56	nmod	_	_
 60	--	--	PUNCT	_	_	13	punct	_	_
 
-# sent_id = 507
+# sent_id = 508
 # text = Yea, I say unto you, that in the latter times the promises of the Lord have been extended to our brethren, the Lamanites; and notwithstanding the many afflictions which they shall have, and notwithstanding they shall be driven to and fro upon the face of the earth, and be hunted, and shall be smitten and scattered abroad, having no place for refuge, the Lord shall be merciful unto them.
 1	Yea	yes	INTJ	_	_	4	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -23286,7 +23289,7 @@
 78	them	they	PRON	_	_	76	obl	_	_
 79	.	.	PUNCT	_	_	4	punct	_	_
 
-# sent_id = 508
+# sent_id = 509
 # text = And this is according to the prophecy, that they shall again be brought to the true knowledge, which is the knowledge of their Redeemer, and their great and true shepherd, and be numbered among his sheep.
 1	And	and	CCONJ	_	_	7	cc	_	_
 2	this	this	PRON	_	_	7	nsubj	_	_
@@ -23330,7 +23333,7 @@
 40	sheep	sheep	NOUN	_	_	37	obl	_	_
 41	.	.	PUNCT	_	_	7	punct	_	_
 
-# sent_id = 509
+# sent_id = 510
 # text = Therefore I say unto you, it shall be better for them than for you except ye repent.
 1	Therefore	therefore	ADV	_	_	3	advmod	_	_
 2	I	I	PRON	_	_	3	nsubj	_	_
@@ -23352,7 +23355,7 @@
 18	repent	repent	VERB	_	_	10	advcl	_	_
 19	.	.	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 510
+# sent_id = 511
 # text = For behold, had the mighty works been shown unto them which have been shown unto you, yea, unto them who have dwindled in unbelief because of the traditions of their fathers, ye can see of yourselves that they never would again have dwindled in unbelief.
 1	For	for	ADP	_	_	2	case	_	_
 2	behold	behold	NOUN	_	_	38	obl	_	_
@@ -23405,7 +23408,7 @@
 49	unbelief	unbelief	NOUN	_	_	47	obl	_	_
 50	.	.	PUNCT	_	_	38	punct	_	_
 
-# sent_id = 511
+# sent_id = 512
 # text = Therefore, saith the Lord: I will not utterly destroy them, but I will cause that in the day of my wisdom they shall return again unto me, saith the Lord.
 1	Therefore	therefore	ADV	_	_	3	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -23443,7 +23446,7 @@
 34	Lord	Lord	PROPN	_	_	32	nsubj	_	_
 35	.	.	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 512
+# sent_id = 513
 # text = And now behold, saith the Lord, concerning the people of the Nephites: If they will not repent, and observe to do my will, I will utterly destroy them, saith the Lord, because of their unbelief notwithstanding the many mighty works which I have done among them; and as surely as the Lord liveth shall these things be, saith the Lord.
 1	And	and	CCONJ	_	_	5	cc	_	_
 2	now	now	ADV	_	_	3	advmod	_	_
@@ -23516,7 +23519,7 @@
 69	Lord	Lord	PROPN	_	_	67	iobj	_	_
 70	.	.	PUNCT	_	_	32	punct	_	_
 
-# sent_id = 513
+# sent_id = 514
 # text = And now, it came to pass that there were many who heard the words of Samuel, the Lamanite, which he spake upon the walls of the city. And as many as believed on his word went forth and sought for Nephi; and when they had come forth and found him they confessed unto him their sins and denied not, desiring that they might be baptized unto the Lord.
 1	And	and	CCONJ	_	_	5	cc	_	_
 2	now	now	ADV	_	_	5	advmod	_	_
@@ -23594,7 +23597,7 @@
 74	Lord	Lord	PROPN	_	_	71	obl	_	_
 75	.	.	PUNCT	_	_	40	punct	_	_
 
-# sent_id = 514
+# sent_id = 515
 # text = But as many as there were who did not believe in the words of Samuel were angry with him; and they cast stones at him upon the wall, and also many shot arrows at him as he stood upon the wall; but the Spirit of the Lord was with him, insomuch that they could not hit him with their stones neither with their arrows.
 1	But	but	CCONJ	_	_	17	cc	_	_
 2	as	as	ADV	_	_	3	advmod	_	_
@@ -23666,7 +23669,7 @@
 68	arrows	arrow	NOUN	_	_	60	obl	_	_
 69	.	.	PUNCT	_	_	17	punct	_	_
 
-# sent_id = 515
+# sent_id = 516
 # text = Now when they saw that they could not hit him, there were many more who did believe on his words, insomuch that they went away unto Nephi to be baptized.
 1	Now	now	ADV	_	_	13	advmod	_	_
 2	when	when	ADV	_	_	4	advmod	_	_
@@ -23702,7 +23705,7 @@
 32	baptized	baptize	VERB	_	_	26	advcl	_	_
 33	.	.	PUNCT	_	_	13	punct	_	_
 
-# sent_id = 516
+# sent_id = 517
 # text = For behold, Nephi was baptizing, and prophesying, and preaching, crying repentance unto the people, showing signs and wonders, working miracles among the people, that they might know that the Christ must shortly come--
 1	For	for	ADP	_	_	2	case	_	_
 2	behold	behold	NOUN	_	_	6	obl	_	_
@@ -23746,7 +23749,7 @@
 40	come	come	VERB	_	_	34	ccomp	_	_
 41	--	--	PUNCT	_	_	6	punct	_	_
 
-# sent_id = 517
+# sent_id = 518
 # text = Telling them of things which must shortly come, that they might know and remember at the time of their coming that they had been made known unto them beforehand, to the intent that they might believe; therefore as many as believed on the words of Samuel went forth unto him to be baptized, for they came repenting and confessing their sins.
 1	Telling	tell	VERB	_	_	13	advcl	_	_
 2	them	they	PRON	_	_	1	iobj	_	_
@@ -23815,7 +23818,7 @@
 65	sins	sin	NOUN	_	_	63	obj	_	_
 66	.	.	PUNCT	_	_	13	punct	_	_
 
-# sent_id = 518
+# sent_id = 519
 # text = But the more part of them did not believe in the words of Samuel; therefore when they saw that they could not hit him with their stones and their arrows, they cried unto their captains, saying:
 1	But	but	CCONJ	_	_	9	cc	_	_
 2	the	the	DET	_	_	4	det	_	_
@@ -23858,7 +23861,7 @@
 39	saying	say	VERB	_	_	34	advcl	_	_
 40	:	:	PUNCT	_	_	9	punct	_	_
 
-# sent_id = 519
+# sent_id = 520
 # text = Take this fellow and bind him, for behold he hath a devil; and because of the power of the devil which is in him we cannot hit him with our stones and our arrows; therefore take him and bind him, and away with him.
 1	Take	take	VERB	_	_	0	root	_	_
 2	this	this	DET	_	_	3	det	_	_
@@ -23911,7 +23914,7 @@
 49	him	he	PRON	_	_	47	obl	_	_
 50	.	.	PUNCT	_	_	1	punct	_	_
 
-# sent_id = 520
+# sent_id = 521
 # text = And as they went forth to lay their hands on him, behold, he did cast himself down from the wall, and did flee out of their lands, yea, even unto his own country, and began to preach and to prophesy among his own people.
 1	And	and	CCONJ	_	_	17	cc	_	_
 2	as	as	SCONJ	_	_	4	mark	_	_
@@ -23965,7 +23968,7 @@
 50	people	person	NOUN	_	_	46	obl	_	_
 51	.	.	PUNCT	_	_	17	punct	_	_
 
-# sent_id = 521
+# sent_id = 522
 # text = And behold, he was never heard of more among the Nephites; and thus were the affairs of the people.
 1	And	and	CCONJ	_	_	7	cc	_	_
 2	behold	behold	INTJ	_	_	7	discourse	_	_
@@ -23990,7 +23993,7 @@
 21	people	person	NOUN	_	_	18	nmod	_	_
 22	.	.	PUNCT	_	_	7	punct	_	_
 
-# sent_id = 522
+# sent_id = 523
 # text = And thus ended the eighty and sixth year of the reign of the judges over the people of Nephi.
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	thus	thus	ADV	_	_	3	advmod	_	_
@@ -24013,7 +24016,7 @@
 19	Nephi	Nephi	PROPN	_	_	17	nmod	_	_
 20	.	.	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 523
+# sent_id = 524
 # text = And thus ended also the eighty and seventh year of the reign of the judges, the more part of the people remaining in their pride and wickedness, and the lesser part walking more circumspectly before God.
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	thus	thus	ADV	_	_	3	advmod	_	_
@@ -24055,7 +24058,7 @@
 38	God	God	PROPN	_	_	34	obl	_	_
 39	.	.	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 524
+# sent_id = 525
 # text = And these were the conditions also, in the eighty and eighth year of the reign of the judges.
 1	And	and	CCONJ	_	_	5	cc	_	_
 2	these	this	PRON	_	_	5	nsubj	_	_
@@ -24078,7 +24081,7 @@
 19	judges	judge	NOUN	_	_	16	nmod	_	_
 20	.	.	PUNCT	_	_	5	punct	_	_
 
-# sent_id = 525
+# sent_id = 526
 # text = And there was but little alteration in the affairs of the people, save it were the people began to be more hardened in iniquity, and do more and more of that which was contrary to the commandments of God, in the eighty and ninth year of the reign of the judges.
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	there	there	PRON	_	_	3	expl	_	_
@@ -24136,7 +24139,7 @@
 54	judges	judge	NOUN	_	_	51	nmod	_	_
 55	.	.	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 526
+# sent_id = 527
 # text = But it came to pass in the ninetieth year of the reign of the judges, there were great signs given unto the people, and wonders; and the words of the prophets began to be fulfilled.
 1	But	but	CCONJ	_	_	3	cc	_	_
 2	it	it	PRON	_	_	3	expl	_	_
@@ -24178,7 +24181,7 @@
 38	fulfilled	fulfil	VERB	_	_	35	xcomp	_	_
 39	.	.	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 527
+# sent_id = 528
 # text = And angels did appear unto men, wise men, and did declare unto them glad tidings of great joy; thus in this year the scriptures began to be fulfilled.
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	angels	angel	NOUN	_	_	4	nsubj	_	_
@@ -24213,7 +24216,7 @@
 31	fulfilled	fulfil	VERB	_	_	28	xcomp	_	_
 32	.	.	PUNCT	_	_	4	punct	_	_
 
-# sent_id = 528
+# sent_id = 529
 # text = Nevertheless, the people began to harden their hearts, all save it were the most believing part of them, both of the Nephites and also of the Lamanites, and began to depend upon their own strength and upon their own wisdom, saying:
 1	Nevertheless	nevertheless	ADV	_	_	5	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -24263,7 +24266,7 @@
 46	saying	say	VERB	_	_	35	advcl	_	_
 47	:	:	PUNCT	_	_	5	punct	_	_
 
-# sent_id = 529
+# sent_id = 530
 # text = Some things they may have guessed right, among so many; but behold, we know that all these great and marvelous works cannot come to pass, of which has been spoken.
 1	Some	some	DET	_	_	2	det	_	_
 2	things	thing	NOUN	_	_	0	root	_	_
@@ -24302,7 +24305,7 @@
 35	spoken	speak	VERB	_	_	29	advcl:relcl	_	_
 36	.	.	PUNCT	_	_	6	punct	_	_
 
-# sent_id = 530
+# sent_id = 531
 # text = And they began to reason and to contend among themselves, saying:
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	they	they	PRON	_	_	3	nsubj	_	_
@@ -24318,7 +24321,7 @@
 12	saying	say	VERB	_	_	3	advcl	_	_
 13	:	:	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 531
+# sent_id = 532
 # text = That it is not reasonable that such a being as a Christ shall come; if so, and he be the Son of God, the Father of heaven and of earth, as it has been spoken, why will he not show himself unto us as well as unto them who shall be at Jerusalem?
 1	That	that	SCONJ	_	_	5	mark	_	_
 2	it	it	PRON	_	_	5	expl	_	_
@@ -24380,7 +24383,7 @@
 58	Jerusalem	Jerusalem	PROPN	_	_	53	acl:relcl	_	_
 59	?	?	PUNCT	_	_	5	punct	_	_
 
-# sent_id = 532
+# sent_id = 533
 # text = Yea, why will he not show himself in this land as well as in the land of Jerusalem?
 1	Yea	yes	INTJ	_	_	7	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
@@ -24403,7 +24406,7 @@
 19	Jerusalem	Jerusalem	PROPN	_	_	17	nmod	_	_
 20	?	?	PUNCT	_	_	7	punct	_	_
 
-# sent_id = 533
+# sent_id = 534
 # text = But behold, we know that this is a wicked tradition, which has been handed down unto us by our fathers, to cause us that we should believe in some great and marvelous thing which should come to pass, but not among us, but in a land which is far distant, a land which we know not; therefore they can keep us in ignorance, for we cannot witness with our own eyes that they are true.
 1	But	but	CCONJ	_	_	5	cc	_	_
 2	behold	behold	INTJ	_	_	5	discourse	_	_
@@ -24491,7 +24494,7 @@
 84	true	true	ADJ	_	_	76	ccomp	_	_
 85	.	.	PUNCT	_	_	5	punct	_	_
 
-# sent_id = 534
+# sent_id = 535
 # text = And they will, by the cunning and the mysterious arts of the evil one, work some great mystery which we cannot understand, which will keep us down to be servants to their words, and also servants unto them, for we depend upon them to teach us the word; and thus will they keep us in ignorance if we will yield ourselves unto them, all the days of our lives.
 1	And	and	CCONJ	_	_	17	cc	_	_
 2	they	they	PRON	_	_	17	nsubj	_	_
@@ -24572,7 +24575,7 @@
 77	lives	life	NOUN	_	_	74	nmod	_	_
 78	.	.	PUNCT	_	_	17	punct	_	_
 
-# sent_id = 535
+# sent_id = 536
 # text = And many more things did the people imagine up in their hearts, which were foolish and vain; and they were much disturbed, for Satan did stir them up to do iniquity continually; yea, he did go about spreading rumors and contentions upon all the face of the land, that he might harden the hearts of the people against that which was good and against that which should come.
 1	And	and	CCONJ	_	_	8	cc	_	_
 2	many	many	ADJ	_	_	4	amod	_	_
@@ -24650,7 +24653,7 @@
 74	come	come	VERB	_	_	71	acl:relcl	_	_
 75	.	.	PUNCT	_	_	8	punct	_	_
 
-# sent_id = 536
+# sent_id = 537
 # text = And notwithstanding the signs and the wonders which were wrought among the people of the Lord, and the many miracles which they did, Satan did get great hold upon the hearts of the people upon all the face of the land.
 1	And	and	CCONJ	_	_	28	cc	_	_
 2	notwithstanding	despite	ADP	_	_	4	case	_	_
@@ -24697,7 +24700,7 @@
 43	land	land	NOUN	_	_	40	nmod	_	_
 44	.	.	PUNCT	_	_	28	punct	_	_
 
-# sent_id = 537
+# sent_id = 538
 # text = And thus ended the ninetieth year of the reign of the judges over the people of Nephi.
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	thus	thus	ADV	_	_	3	advmod	_	_
@@ -24718,7 +24721,7 @@
 17	Nephi	Nephi	PROPN	_	_	15	nmod	_	_
 18	.	.	PUNCT	_	_	3	punct	_	_
 
-# sent_id = 538
+# sent_id = 539
 # text = And thus ended the book of Helaman, according to the record of Helaman and his sons.
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	thus	thus	ADV	_	_	3	advmod	_	_
