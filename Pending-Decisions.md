@@ -20,16 +20,6 @@ place to look, in every repo.
 
 ---
 
-### a45 — [2026-04-16] Alma 21:16 — break before "or in every assembly of the Lamanites"?
-
-**Context.** You said (2026-04-16): "it feels to me there should be a break on the last section of 21.16"; never ruled. Live: one line, no pin.
-
-**Recommend keep joined**: "or in every assembly …" is a single remnant heavy only through its trailing *where*-clause — the case m40 joins (1 Ne 15:14). Con: overrides your April reading; if you still want the break it becomes a pin with a reason.
-
-*(Surfaced 2026-12-01 by atu-method's historical-decision sweep; re-checked against the repo.)*
-
----
-
 ### a46 — [2026-05-16] R19: confirm the 8 drafted Isaiah parser-error overrides and build the file?
 
 **Context.** Canon R19 (`1-method/colometry-canon.md:1353`) plans a per-case override file for 8 Isaiah-chapter verses the parser mislabels as relative clauses, to be built "once Stan-confirmation of action values lands" (drafts: e4b2eae). No file exists.
