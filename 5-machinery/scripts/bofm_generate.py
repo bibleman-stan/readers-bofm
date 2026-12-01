@@ -1301,7 +1301,7 @@ OUT_DIR = REPO / "data" / "text-files" / "v5-published"
 V1_OUT_DIR = REPO / "data" / "text-files" / "v1-clauses"
 
 
-def _v2_target(book):
+def _published_target(book):
     """The deployed v2 source path for a book, read from booklist.txt (the
     canonical book_id -> file map the build + validators use). The pipeline
     writes directly here, so the v2 source IS the pipeline output (no draft)."""
@@ -1315,12 +1315,14 @@ def _v2_target(book):
     raise KeyError(f"{book} not in booklist.txt")
 
 
+_v2_target = _published_target   # m42: old name kept as an alias
+
 def _stage_target(book, stage):
     """Where a stage's render is written. v2 -> the deployed booklist path; v1 ->
     the same basename under data/text-files/v1-clauses/, a PARALLEL layer nothing
     builds or deploys from (build_book.py + the validators read booklist.txt, so
     they never see this directory)."""
-    v2 = _v2_target(book)
+    v2 = _published_target(book)
     return v2 if stage != "v1" else V1_OUT_DIR / v2.name
 
 

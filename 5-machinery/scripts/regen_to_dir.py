@@ -27,7 +27,7 @@ before = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in v2.glob("*
 
 outdir.mkdir(parents=True, exist_ok=True)
 for b in g.BOOKFILE:
-    target = g._v2_target(b)
+    target = g._published_target(b)
     lines = g.generate(b, stage="v2")
     (outdir / target.name).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"regenerated {b} -> {target.name}", flush=True)

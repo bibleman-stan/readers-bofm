@@ -283,7 +283,7 @@ def main():
     parser.add_argument("--verbose", "-v", action="store_true",
                         help="Show per-instance details during scan")
     parser.add_argument(
-        "--v2-dir",
+        "--published-dir", "--v2-dir", dest="v2_dir",
         default=str(V2_DIR),
         help="Directory containing v2-mine canonical files",
     )

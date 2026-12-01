@@ -38,7 +38,7 @@ def v2_line_counts():
     out = {}
     for book in B.BOOKFILE:
         cur = None
-        for ln in B._v2_target(book).read_text(encoding="utf-8").splitlines():
+        for ln in B._published_target(book).read_text(encoding="utf-8").splitlines():
             s = ln.strip()
             if _REF.match(s):
                 c, v = s.split(":"); cur = (book, int(c), int(v)); out[cur] = 0

@@ -24,12 +24,13 @@ def book_paths(book_id: str) -> tuple[Path, Path]:
     convention and conllu via `data/parses/llm-direct/<book>.conllu`.
 
     OVERRIDE for measuring a NON-v2-mine edition (e.g. the pure-method draft)
-    against the canon validators: set env vars BOFM_V2_DIR (flat <book>.txt) and
+    against the canon validators: set env vars BOFM_PUBLISHED_DIR (formerly BOFM_V2_DIR; flat <book>.txt) and
     BOFM_CONLLU_DIR (<book>.conllu) and book_paths returns those instead. This is
     how we score the mechanical pure-method output by canon-conformance rather
     than against the (criteria-drifted, non-canonical) hand-edits.
     """
-    ov_v2, ov_cu = os.environ.get("BOFM_V2_DIR"), os.environ.get("BOFM_CONLLU_DIR")
+    ov_v2 = os.environ.get("BOFM_PUBLISHED_DIR") or os.environ.get("BOFM_V2_DIR")  # m42; old name kept
+    ov_cu = os.environ.get("BOFM_CONLLU_DIR")
     if ov_v2 and ov_cu:
         v2_path = Path(ov_v2) / f"{book_id}.txt"
         conllu_path = Path(ov_cu) / f"{book_id}.conllu"
@@ -65,14 +66,14 @@ def book_paths(book_id: str) -> tuple[Path, Path]:
 
 
 def v2_files():
-    """Return the sorted list of v2 corpus .txt paths, HONORING the BOFM_V2_DIR
+    """Return the sorted list of v2 corpus .txt paths, HONORING the BOFM_PUBLISHED_DIR
     override. The older (regex-based) colometry validators historically globbed
     `data/text-files/v5-published/*-v5.txt` directly and so silently measured the STALE
     deployed corpus during an override-based prototype run. They should call this
     instead. Override dir uses flat `<book>.txt`; the default dir uses the canonical
     `NN-bookname-2020-sb-v5.txt`. (The conllu-consuming `_ud` validators already
     honor the override via `book_paths`; this is the text-globbing analog.)"""
-    ov_v2 = os.environ.get("BOFM_V2_DIR")
+    ov_v2 = os.environ.get("BOFM_PUBLISHED_DIR") or os.environ.get("BOFM_V2_DIR")  # m42; old name kept
     if ov_v2:
         return sorted(Path(ov_v2).glob("*.txt"))
     repo = Path(__file__).resolve().parent.parent.parent.parent

@@ -14,8 +14,8 @@ the validators' own default, data/parses/llm-direct), so only the text differs.
 Run under `py -3`: the validators need the `atu_method` package. Read-only on the repo.
 
 How each validator is pointed at a text (no validator file is edited):
-  - takes --v2-dir                 -> passed the folder
-  - finds text via line_mapping    -> BOFM_V2_DIR (flat <book>.txt copies) + BOFM_CONLLU_DIR
+  - takes --published-dir                 -> passed the folder
+  - finds text via line_mapping    -> BOFM_PUBLISHED_DIR (flat <book>.txt copies) + BOFM_CONLLU_DIR
   - hard-codes CORPUS_DIR          -> imported, CORPUS_DIR replaced, main() called
   - reads no corpus text (docs)    -> run once, reported, not diffed
 A violation's identity = validator + its printed record with line numbers removed (line
@@ -54,7 +54,7 @@ def flat_copy(src, dst):
 
 
 def mode_of(src_text):
-    if "--v2-dir" in src_text:
+    if "--published-dir" in src_text or "--v2-dir" in src_text:
         return "v2dir"
     if "CORPUS_DIR" in src_text and "line_mapping" not in src_text:
         return "corpusdir"
@@ -79,11 +79,11 @@ sys.exit(rc if isinstance(rc, int) else 0)
 def run(path, mode, text_dir, flat_dir, conllu_dir, extra):
     env = dict(os.environ, PYTHONIOENCODING="utf-8", BOFM_FULL_REPORT="1")  # print every record
     if mode == "v2dir":
-        cmd = [sys.executable, str(path), "--v2-dir", str(text_dir)] + extra
+        cmd = [sys.executable, str(path), "--published-dir", str(text_dir)] + extra
     elif mode == "corpusdir":
         cmd = [sys.executable, "-c", WRAPPER, str(path), str(text_dir)] + extra
     elif mode == "env":
-        env["BOFM_V2_DIR"], env["BOFM_CONLLU_DIR"] = str(flat_dir), str(conllu_dir)
+        env["BOFM_PUBLISHED_DIR"], env["BOFM_CONLLU_DIR"] = str(flat_dir), str(conllu_dir)
         cmd = [sys.executable, str(path)] + extra
     else:
         cmd = [sys.executable, str(path)] + extra

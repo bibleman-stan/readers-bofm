@@ -3,7 +3,7 @@
 > **Stage numbering (atu-method m34, 2026-11-30).** This spec was written when the LLM
 > layer was stage "v2". Under m34 it is **v3**: v0 source · v1 parse · v2 binding rules ·
 > **v3 LLM adjudication** · v4 editorial review · v5 published edition. Below, read "v2" as
-> v3, and "v1" as the mechanical output (v1 parse + v2 binding rules). `BOFM_V2_DIR` is a
+> v3, and "v1" as the mechanical output (v1 parse + v2 binding rules). `BOFM_V2_DIR` (renamed `BOFM_PUBLISHED_DIR`, m42; old name still honoured) is a
 > code identifier for the published-text folder, not a stage.
 
 **Status:** DESIGN, pre-implementation. Under §7.3 audit gate. Framework-sanctioned stage (framework §3: v2 = narrow-task LLM adjudication on residuals, over a mechanical v1). Stan-chosen direction 2026-05-27 after three mechanical designs hit the judgment wall.
