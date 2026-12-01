@@ -141,3 +141,15 @@ Per-violation diff vs HEAD 5fbbef1; 15 verses, each a join the framework require
 | Rule 1, Rule 28 | equal | 1 / 1 | record swaps |
 
 Then `run_all.py --update-baseline` on this text.
+
+## Re-baseline 7 — 2026-12-01: a53 Class 3 (21 pin joins become breaks)
+
+Per-violation diff vs HEAD c8c6afa; 17 verses, 21 new breaks (`apply_pin_class3.py`, criterion in [`a53-class3-criterion-2026-12-01.md`](a53-class3-criterion-2026-12-01.md)).
+
+| validator | count | new / cleared | verdict |
+|---|---|---|---|
+| Rule 5 (equivalence *or*) | 80 → 81 | 1 / 0 | **intended**: 3 Ne 13:25 "what ye shall eat, / or what ye shall drink" — flagged as review only (both members over 4 words); Rule 5's own substitution test fails ("what ye shall eat, *that is to say* what ye shall drink"), so it is disjunction, not restatement |
+| Rule 28 | equal | 1 / 1 | record swap (3 Ne 17:14, line numbers moved) |
+| all others | equal | 0 / 0 | — |
+
+Then `run_all.py --update-baseline` on this text.

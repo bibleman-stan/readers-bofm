@@ -9,7 +9,7 @@ several decisions carries one ID per decision, so each can be closed on its own.
 - **To close one, say so by ID:** *"close a7: waive"*.
 - **When closed, it leaves this file** and is entered in the log under the same ID.
 - **IDs are never renumbered or reused.** A new decision takes the next unused number
-  (next: **a54**).
+  (next: **a55**).
 - **No decision hides** (Stan, 2026-12-01): every open question for Stan — including one
   raised in chat, in a proposal or in an evidence file — has an entry here until he closes
   it. Method questions live in `atu-method/Pending-Decisions.md`, theory in
@@ -17,6 +17,14 @@ several decisions carries one ID per decision, so each can be closed on its own.
 
 Same name and format as `atu-nlp-wiki/Pending-Decisions.md`, deliberately — one
 place to look, in every repo.
+
+---
+
+### a54 — [2026-12-01] a53 Class 2: switch on heightened-speech series lines (`BOFM_A53H=sib`)?
+
+**Context.** Your Class 2 ruling (*Weigh by register*) is built behind a switch. Three readings were measured with the self-consistency audit. The one that makes the edition **more** consistent (16.2% → 16.0%) gives a line, in heightened speech, to a third or later member of a series sharing one subject that carries its own complement: "For the Lord hath heard thy prayers, and hath judged of thy righteousness, / and hath sent me …". Letting *every* such member break made the edition less consistent (16.6%). 44 live verses change. Sheet: [`2-evidence/a53-class2-register-sheet-2026-12-01.md`](2-evidence/a53-class2-register-sheet-2026-12-01.md).
+
+**Recommend on (`sib`).** Con: the second member of a pair still joins ("enter into the rock, and hide thee in the dust"); whether a pair counts as parallel is a grading question for the wiki's D4. One sheet verse (Mosiah 16:2) changes because of a parse error ("cause to howl").
 
 ---
 

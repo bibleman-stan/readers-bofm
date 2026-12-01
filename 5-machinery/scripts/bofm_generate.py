@@ -44,7 +44,8 @@ _REF = re.compile(r"^(.+?) (\d+):(\d+)$")
 class Tok:
     # split_by: set when a decision (bofm_decisions) split this clause off — lets the
     # word-keyed forward-frame backup leave it alone. Not part of the cached parse.
-    __slots__ = ("id", "head", "deprel", "upos", "lemma", "form", "start", "end", "split_by")
+    # register: the verse's register (register_spans.py), stamped at load. Not cached.
+    __slots__ = ("id", "head", "deprel", "upos", "lemma", "form", "start", "end", "split_by", "register")
 
     def __init__(self, w):
         self.id, self.head = w.id, w.head
@@ -52,12 +53,14 @@ class Tok:
         self.lemma, self.form = w.lemma, w.text
         self.start, self.end = w.start_char, w.end_char
         self.split_by = None
+        self.register = None
 
     @classmethod
     def from_dict(cls, d):
         t = cls.__new__(cls)
         (t.id, t.head, t.deprel, t.upos, t.lemma, t.form, t.start, t.end) = d
         t.split_by = None
+        t.register = None
         return t
 
     def as_list(self):
@@ -257,13 +260,23 @@ def parse_book(book):
                 if key in v0:
                     out[key] = _parse_verse(v0[key])
         _apply_parse_repairs(out)
+        _stamp_register(book, out)
         return out
     out = _build_parses(read_v0(book))
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps({f"{c}:{v}": [[t.as_list() for t in s] for s in sents]
                                  for (c, v), sents in out.items()}), encoding="utf-8")
     _apply_parse_repairs(out)
+    _stamp_register(book, out)
     return out
+
+
+def _stamp_register(book, parsed):
+    """Every token learns its verse's register (speech span: HEIGHTENED / CONVERSATIONAL /
+    NARRATIVE / DOUBT) - read by the a53 class 2 decision. Computed after the repairs,
+    as the matrix computes it."""
+    from register_spans import stamp
+    stamp(read_v0(book), parsed)
 
 
 def _apply_parse_repairs(parsed):
