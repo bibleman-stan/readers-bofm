@@ -7293,7 +7293,7 @@
 7	who	who	PRON	_	_	10	nsubj	_	_
 8	was	be	AUX	_	_	10	cop	_	_
 9	a	a	DET	_	_	10	det	_	_
-10	Nephite	Nephite	PROPN	_	_	4	acl:relcl	_	_
+10	Nephite	Nephite	PROPN	_	_	6	acl:relcl	_	_
 11	by	by	ADP	_	_	12	case	_	_
 12	birth	birth	NOUN	_	_	10	nmod	_	_
 13	,	,	PUNCT	_	_	17	punct	_	_
@@ -7620,7 +7620,7 @@
 17	him	he	PRON	_	_	15	nmod	_	_
 18	who	who	PRON	_	_	20	nsubj	_	_
 19	had	have	AUX	_	_	20	aux	_	_
-20	shaken	shake	VERB	_	_	15	acl:relcl	_	_
+20	shaken	shake	VERB	_	_	17	acl:relcl	_	_
 21	the	the	DET	_	_	22	det	_	_
 22	earth	earth	NOUN	_	_	20	obj	_	_
 23	;	;	PUNCT	_	_	28	punct	_	_
@@ -10953,7 +10953,7 @@
 13	him	he	PRON	_	_	11	nmod	_	_
 14	who	who	PRON	_	_	16	nsubj	_	_
 15	is	be	AUX	_	_	16	aux	_	_
-16	seeking	seek	VERB	_	_	11	acl:relcl	_	_
+16	seeking	seek	VERB	_	_	13	acl:relcl	_	_
 17	to	to	PART	_	_	18	mark	_	_
 18	hurl	hurl	VERB	_	_	16	xcomp	_	_
 19	away	away	ADP	_	_	18	compound:prt	_	_
@@ -18432,7 +18432,7 @@
 31	him	he	PRON	_	_	29	nmod	_	_
 32	who	who	PRON	_	_	34	nsubj	_	_
 33	hath	have	AUX	_	_	34	aux	_	_
-34	hid	hide	VERB	_	_	29	acl:relcl	_	_
+34	hid	hide	VERB	_	_	31	acl:relcl	_	_
 35	it	it	PRON	_	_	34	obj	_	_
 36	up	up	ADP	_	_	34	compound:prt	_	_
 37	--	--	PUNCT	_	_	38	punct	_	_
@@ -19972,7 +19972,7 @@
 64	of	of	ADP	_	_	65	case	_	_
 65	him	he	PRON	_	_	63	nmod	_	_
 66	who	who	PRON	_	_	67	nsubj	_	_
-67	gave	give	VERB	_	_	63	acl:relcl	_	_
+67	gave	give	VERB	_	_	65	acl:relcl	_	_
 68	them	they	PRON	_	_	67	iobj	_	_
 69	unto	to	ADP	_	_	70	case	_	_
 70	you	you	PRON	_	_	67	obl	_	_

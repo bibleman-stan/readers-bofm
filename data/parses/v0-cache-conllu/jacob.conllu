@@ -1447,7 +1447,7 @@
 20	of	of	ADP	_	_	21	case	_	_
 21	you	you	PRON	_	_	19	nmod	_	_
 22	have	have	AUX	_	_	23	aux	_	_
-23	begun	begin	VERB	_	_	11	acl:relcl	_	_
+23	begun	begin	VERB	_	_	16	acl:relcl	_	_
 24	to	to	PART	_	_	25	mark	_	_
 25	search	search	VERB	_	_	23	xcomp	_	_
 26	for	for	ADP	_	_	27	case	_	_
@@ -1863,7 +1863,7 @@
 10	unto	to	ADP	_	_	11	case	_	_
 11	him	he	PRON	_	_	9	obl	_	_
 12	who	who	PRON	_	_	13	nsubj	_	_
-13	created	create	VERB	_	_	9	advcl:relcl	_	_
+13	created	create	VERB	_	_	11	advcl:relcl	_	_
 14	all	all	DET	_	_	15	det	_	_
 15	flesh	flesh	NOUN	_	_	13	obj	_	_
 16	?	?	PUNCT	_	_	4	punct	_	_
@@ -4090,7 +4090,7 @@
 5	,	,	PUNCT	_	_	6	punct	_	_
 6	he	he	PRON	_	_	10	nsubj	_	_
 7	that	that	PRON	_	_	8	nsubj	_	_
-8	prophesieth	prophesy	VERB	_	_	4	acl:relcl	_	_
+8	prophesieth	prophesy	VERB	_	_	6	acl:relcl	_	_
 9	,	,	PUNCT	_	_	8	punct	_	_
 10	let	let	VERB	_	_	0	root	_	_
 11	him	he	PRON	_	_	10	obj	_	_

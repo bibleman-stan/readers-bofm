@@ -128,3 +128,16 @@ Per-violation diff vs HEAD 5737a32; 144 verses change, none lose a line.
 | insomuch-that (both), Rule 28, Rule 23 | down or equal | swaps | a38 S1 splits at *insomuch that* move records |
 
 Then `run_all.py --update-baseline` on this text.
+
+## Re-baseline 6 — 2026-12-01: a53 law-decided places (R-REL, four pin joins)
+
+Per-violation diff vs HEAD 5fbbef1; 15 verses, each a join the framework requires.
+
+| validator | count | new / cleared | verdict |
+|---|---|---|---|
+| Rule 19 (relatives) | 1001 → 1013 | 12 / 0 | **intended**: R-REL keeps a relative with its light pronoun ("feed them that oppress thee", "do good to them that hate you"). The validator still enforces the cataphoric PRON/DET *split* the fabric retired (canon text pending a48) |
+| Rule 7 (purpose) | 548 → 549 | 1 / 0 | **intended**: 1 Ne 11:7 "for a sign, that after thou hast beheld …" — the content of "sign", joined per Stan's group-A law; R7 also predates a21 |
+| Rule 10, Rule 17 | 6 → 5, 24 → 23 | 0 / 1 each | improvement |
+| Rule 1, Rule 28 | equal | 1 / 1 | record swaps |
+
+Then `run_all.py --update-baseline` on this text.

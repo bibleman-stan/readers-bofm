@@ -8791,7 +8791,7 @@
 58	of	of	ADP	_	_	59	case	_	_
 59	them	they	PRON	_	_	57	nmod	_	_
 60	who	who	PRON	_	_	61	nsubj	_	_
-61	belong	belong	VERB	_	_	57	acl:relcl	_	_
+61	belong	belong	VERB	_	_	59	acl:relcl	_	_
 62	to	to	ADP	_	_	64	case	_	_
 63	their	their	PRON	_	_	64	nmod:poss	_	_
 64	churches	church	NOUN	_	_	61	obl	_	_
@@ -10685,7 +10685,7 @@
 5	follow	follow	VERB	_	_	0	root	_	_
 6	them	they	PRON	_	_	5	obj	_	_
 7	that	that	PRON	_	_	8	nsubj	_	_
-8	believe	believe	VERB	_	_	5	advcl:relcl	_	_
+8	believe	believe	VERB	_	_	6	advcl:relcl	_	_
 9	--	--	PUNCT	_	_	15	punct	_	_
 10	in	in	ADP	_	_	12	case	_	_
 11	my	my	PRON	_	_	12	nmod:poss	_	_

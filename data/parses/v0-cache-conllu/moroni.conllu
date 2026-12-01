@@ -7071,7 +7071,7 @@
 36	you	you	PRON	_	_	34	nmod	_	_
 37	that	that	PRON	_	_	39	nsubj	_	_
 38	doeth	do	AUX	_	_	39	cop	_	_
-39	good	good	ADJ	_	_	34	acl:relcl	_	_
+39	good	good	ADJ	_	_	36	acl:relcl	_	_
 40	,	,	PUNCT	_	_	33	punct	_	_
 41	he	he	PRON	_	_	43	nsubj	_	_
 42	shall	shall	AUX	_	_	43	aux	_	_
