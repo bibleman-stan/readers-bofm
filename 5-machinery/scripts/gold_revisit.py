@@ -40,6 +40,10 @@ import bofm_generate as g      # noqa: E402
 import bofm_decisions as d     # noqa: E402
 
 GOLD = REPO / "private" / "substrate" / "emode-substrate" / "bofm-atu-gold-yardstick.json"
+RETIRED_GOLD_NOTE = ("NOTE: the gold yardstick is RETIRED (Stan, atu-nlp-wiki w26 / readers-bofm a43, "
+                     "2026-12-01). Scores below are agreement with a retired gold, not accuracy; "
+                     "do not tune or select rules on them. Evaluate with the self-consistency audit.")
+
 MARKERS = {"yea", "behold", "wherefore", "therefore", "nevertheless", "for", "now", "o",
            "notwithstanding", "and", "but"}
 AUTHOR = MARKERS - {"and", "but"}
@@ -114,6 +118,7 @@ def calibrate():
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    print(RETIRED_GOLD_NOTE, file=sys.stderr)
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", default="2026-12-01")
     a = ap.parse_args()

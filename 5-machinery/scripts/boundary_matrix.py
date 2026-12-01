@@ -48,6 +48,10 @@ import bofm_generate as g      # noqa: E402
 import bofm_decisions as d     # noqa: E402
 
 GOLD = REPO / "private" / "substrate" / "emode-substrate" / "bofm-atu-gold-yardstick.json"
+RETIRED_GOLD_NOTE = ("NOTE: the gold yardstick is RETIRED (Stan, atu-nlp-wiki w26 / readers-bofm a43, "
+                     "2026-12-01). Scores below are agreement with a retired gold, not accuracy; "
+                     "do not tune or select rules on them. Evaluate with the self-consistency audit.")
+
 CLAUSAL = ("advcl", "conj", "parataxis", "ccomp", "csubj", "acl")
 TIME = {"when", "after", "before", "until", "while", "then", "whensoever"}
 TIME_NOUNS = {"day", "days", "year", "years", "time", "morning", "night", "month", "months"}
@@ -607,6 +611,7 @@ def run_w26(out):
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    print(RETIRED_GOLD_NOTE, file=sys.stderr)
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=("gold", "audit", "w26"))
     ap.add_argument("--out", default=None)

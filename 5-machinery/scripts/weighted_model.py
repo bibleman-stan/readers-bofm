@@ -30,6 +30,10 @@ import bofm_generate as g      # noqa: E402
 import gold_revisit as gr      # noqa: E402
 
 GOLD = REPO / "private" / "substrate" / "emode-substrate" / "bofm-atu-gold-yardstick.json"
+RETIRED_GOLD_NOTE = ("NOTE: the gold yardstick is RETIRED (Stan, atu-nlp-wiki w26 / readers-bofm a43, "
+                     "2026-12-01). Scores below are agreement with a retired gold, not accuracy; "
+                     "do not tune or select rules on them. Evaluate with the self-consistency audit.")
+
 CLAUSAL = ("advcl", "conj", "parataxis", "ccomp", "csubj", "appos")
 DEFAULT_MARKS = {"because", "insomuch", "for"}
 PURPOSE_AUX = {"may", "might", "should", "mayest", "mightest"}
@@ -139,6 +143,7 @@ def run(items, theta, variant):
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    print(RETIRED_GOLD_NOTE, file=sys.stderr)
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
