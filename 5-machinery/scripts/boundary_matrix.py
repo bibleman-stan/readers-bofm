@@ -107,6 +107,122 @@ def register(sents, lines):
     return ("NARRATIVE", []) if past else ("DOUBT", [])
 
 
+# ------------------------------------------------------------ register v2 (wiki, 2026-12-01)
+# Demetrius §§19, 21 (historical / conversational / rhetorical periods): the unit is the
+# SPEECH SPAN (one speaker's continuous discourse) or a stretch of narration, never a verse.
+# HEIGHTENED: a speech span of >= MIN_SENT sentences with >= MIN_FEAT of: (i) a plural
+# vocative of the audience; (ii) a run of >= 2 imperatives / hortatives; (iii) a repeated
+# subordinator stack; (iv) line-initial repetition across >= 2 members. A bare ye/thou is
+# not a feature. CONVERSATIONAL: a shorter speech, or one addressed to a single hearer.
+# NARRATIVE: narration. Anything else: review.
+import re as _re
+_FRAME = _re.compile(r"\b(saying|said|saith|spake|cried|answered|say)\b[^.?!]{0,60}?:", _re.I)
+_NARR_OPEN = _re.compile(r"^\s*(and |but |now )*(it came to pass|now it came to pass)", _re.I)
+_PL_VOC = _re.compile(r"\b(my (beloved |dearly beloved )?(brethren|people|sons|children|friends)|o ye\b|ye people|ye children)", _re.I)
+_FIRST_SECOND = {"i", "me", "my", "we", "us", "our", "ye", "you", "your", "thou", "thee", "thy"}
+MIN_SENT, MIN_FEAT = 3, 2
+_SPAN_CACHE = {}
+
+
+def _sentences(text):
+    return max(1, len(_re.findall(r"[.?!](\s|$)", text)))
+
+
+def _imperatives(sents):
+    n = 0
+    for s in sents:
+        for t in s:
+            if t.upos != "VERB" or (t.deprel or "").split(":")[0] not in ("root", "conj", "parataxis"):
+                continue
+            if (t.form or "").lower() != (t.lemma or "").lower():
+                continue
+            if any(x.head == t.id and (x.deprel or "").split(":")[0] in ("aux", "mark", "expl") for x in s):
+                continue
+            subj = [x for x in s if x.head == t.id and (x.deprel or "").startswith("nsubj")]
+            if subj and not ((subj[0].form or "").lower() in ("ye", "thou") and int(subj[0].id) > int(t.id)):
+                continue
+            n += 1
+    return n
+
+
+def _stack(sents):
+    for s in sents:
+        by = {int(x.id): x for x in s}
+        grand = Counter()
+        for x in s:
+            if (x.form or "").lower() == "that" and (x.deprel or "") == "mark" and x.head and int(x.head) in by:
+                h = by[int(x.head)]
+                if h.head:
+                    grand[int(h.head)] += 1
+        if any(n >= 2 for n in grand.values()):
+            return True
+    return False
+
+
+def _spans(book):
+    """{(c, v): (register, features)} for every verse of the book."""
+    if book in _SPAN_CACHE:
+        return _SPAN_CACHE[book]
+    with contextlib.redirect_stderr(io.StringIO()):
+        v0, parsed = g.read_v0(book), g.parse_book(book)
+    keys = sorted(v0)
+    kind = {}
+    open_speech = False
+    for k in keys:
+        text = v0[k]
+        words = {w.lower().strip(".,;:!?()") for w in text.split()}
+        if _NARR_OPEN.search(text) and not _FRAME.search(text):
+            open_speech = False
+        if _FRAME.search(text):
+            kind[k] = "S"
+            open_speech = True
+        elif open_speech:
+            # a speech stays open until narration resumes ("And it came to pass ..."): a
+            # speaker's discourse need not say I / ye in every verse (the angel, 1 Ne 13:27)
+            kind[k] = "S"
+        else:
+            kind[k] = "N"
+    out, i = {}, 0
+    while i < len(keys):
+        j = i
+        while j + 1 < len(keys) and kind[keys[j + 1]] == kind[keys[i]] and keys[j + 1][0] == keys[i][0]:
+            j += 1
+        span = keys[i:j + 1]
+        if kind[keys[i]] == "N":
+            for k in span:
+                out[k] = ("NARRATIVE", [])
+        else:
+            text = " ".join(v0[k] for k in span)
+            sents = [s for k in span for s in parsed.get(k, [])]
+            feats = []
+            if _PL_VOC.search(text):
+                feats.append("plural-vocative")
+            if _imperatives(sents) >= 2:
+                feats.append("imperative-run")
+            if _stack(sents):
+                feats.append("subordinator-stack")
+            starts = Counter()
+            for k in span:
+                for sent in parsed.get(k, []):
+                    w = next(((t.form or "").lower() for t in sent if al(t.form or "") and (t.form or "").lower() not in ("and", "but", "or")), "")
+                    starts[w] += 1
+            if any(n >= 2 for w, n in starts.items() if w in ("that", "yea", "for", "behold", "wo", "o", "blessed", "if", "and")):
+                feats.append("line-initial-repetition")
+            single = not _PL_VOC.search(text) and bool({w.lower().strip(".,;:!?") for w in text.split()} & {"thou", "thee", "thy"})
+            nsent = _sentences(text)
+            if nsent >= MIN_SENT and len(feats) >= MIN_FEAT:
+                reg = "HEIGHTENED"
+            elif nsent < MIN_SENT or single:
+                reg = "CONVERSATIONAL"
+            else:
+                reg = "DOUBT"
+            for k in span:
+                out[k] = (reg, feats)
+        i = j + 1
+    _SPAN_CACHE[book] = out
+    return out
+
+
 def clause_at(sents, pos, offsets):
     """The clause head whose words begin at character position pos (the second side)."""
     for s in sents:
@@ -210,9 +326,15 @@ def decide(D, rules_break, reg_w, licensed):
     return score >= 2, "5a", False
 
 
-def analyse(text, sents, lines):
+REGISTER_V2 = True
+
+
+def analyse(text, sents, lines, book=None, cv=None):
     cand, rb, offsets, total = verse_sites(text, sents, lines)
-    reg, feats = register(sents, lines)
+    if REGISTER_V2 and book is not None:
+        reg, feats = _spans(book).get(cv, ("DOUBT", []))
+    else:
+        reg, feats = register(sents, lines)
     w = 2 if reg == "HEIGHTENED" else 0
     out = []
     for pos in sorted(cand):
@@ -265,7 +387,7 @@ def run_gold(out):
         with contextlib.redirect_stderr(io.StringIO()):
             text, sents = g.read_v0(book)[(c, v)], g.parse_book(book)[(c, v)]
             rl = g.verse_atu_lines(text, sents)
-        res, reg, feats = analyse(text, sents, rl)
+        res, reg, feats = analyse(text, sents, rl, book, (c, v))
         regs[reg] += 1
         G, R = breaks(gl), breaks(rl)
         M = set(R)
@@ -330,16 +452,19 @@ def run_audit(out):
                 for ceil in (15, 20, 25):
                     if nw > ceil:
                         flags[ceil] += 1
-            res, reg, _ = analyse(v0[(c, v)], parsed[(c, v)], lines)
+            res, reg, _ = analyse(v0[(c, v)], parsed[(c, v)], lines, b, (c, v))
             for r in res:
                 if r["layer"] == "outside":
                     continue
-                key = (r["layer"],) + tuple(r["D"][k] for k in DIMS) + (reg,)
+                # the layer (5a/5b) is set BY the rules' decision, so it must not be in the
+                # key - grouping on it makes every group one-sided by construction
+                key = ("any",) + tuple(r["D"][k] for k in DIMS) + (reg,)
                 grp = groups[key]
                 grp[0 if r["rules"] else 1] += 1
                 if len(grp[2]) < 6:
                     grp[2].append(f"{b} {ref}")
                 n += 1
+    assert any(v[0] for v in groups.values()) and any(v[1] for v in groups.values()),         "calibration: the audit saw only one kind of decision - refusing to report"
     mixed = {k: v for k, v in groups.items() if v[0] and v[1]}
     incons = sum(min(v[0], v[1]) for v in mixed.values())
     rep = ["# Self-consistency audit — the live edition graded with the boundary matrix", "",
