@@ -20,6 +20,10 @@ import bofm_generate as g      # noqa: E402
 import bofm_decisions as d     # noqa: E402
 
 GOLD = REPO / "private" / "substrate" / "emode-substrate" / "bofm-atu-gold-yardstick.json"
+RETIRED_GOLD_NOTE = ("NOTE: the gold yardstick is RETIRED (Stan, atu-nlp-wiki w26 / readers-bofm a43, "
+                     "2026-12-01). Scores below are agreement with a retired gold, not accuracy; "
+                     "do not tune or select rules on them. Evaluate with the self-consistency audit.")
+
 
 
 def alnum(s):
@@ -40,6 +44,7 @@ def prf(tp, fp, fn):
 
 
 def main():
+    print(RETIRED_GOLD_NOTE, file=sys.stderr)
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=None)
     a = ap.parse_args()

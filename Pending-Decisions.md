@@ -9,7 +9,7 @@ several decisions carries one ID per decision, so each can be closed on its own.
 - **To close one, say so by ID:** *"close a7: waive"*.
 - **When closed, it leaves this file** and is entered in the log under the same ID.
 - **IDs are never renumbered or reused.** A new decision takes the next unused number
-  (next: **a43**).
+  (next: **a44**).
 - **No decision hides** (Stan, 2026-12-01): every open question for Stan — including one
   raised in chat, in a proposal or in an evidence file — has an entry here until he closes
   it. Method questions live in `atu-method/Pending-Decisions.md`, theory in
@@ -38,7 +38,7 @@ three kinds of place:
   even as a wild flock is driven by wild and ferocious beasts". Rests on no earlier
   permission.
 
-**Measured** (on the 2026-12-01 base, gold 0.776): S1 0.777, S2 0.775, S3 0.776, all three
+**Measured against the gold, now retired (a43)** — these numbers are agreement with a retired yardstick, not evidence of accuracy. (On the 2026-12-01 base, gold 0.776): S1 0.777, S2 0.775, S3 0.776, all three
 0.776. The gold holds few such boundaries, so your reading is the test. The only gold verse
 against any site is Alma 32:4 (S2).
 
