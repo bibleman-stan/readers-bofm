@@ -321,7 +321,7 @@ def main():
                         help="Apply mechanical merges to canonical files")
     parser.add_argument(
         "--v2-dir",
-        default="data/text-files/v2",
+        default="data/text-files/v5-published",
     )
     args = parser.parse_args()
 

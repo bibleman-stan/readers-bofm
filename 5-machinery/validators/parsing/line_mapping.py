@@ -39,7 +39,7 @@ def book_paths(book_id: str) -> tuple[Path, Path]:
             raise FileNotFoundError(f"override conllu missing: {conllu_path}")
         return v2_path, conllu_path
     repo = Path(__file__).resolve().parent.parent.parent.parent
-    v2_dir = repo / "data" / "text-files" / "v2"
+    v2_dir = repo / "data" / "text-files" / "v5-published"
     conllu_dir = repo / "data" / "parses" / "llm-direct"
 
     # v2-mine uses underscores (1_nephi, words_of_mormon); conllu uses bare
@@ -67,7 +67,7 @@ def book_paths(book_id: str) -> tuple[Path, Path]:
 def v2_files():
     """Return the sorted list of v2 corpus .txt paths, HONORING the BOFM_V2_DIR
     override. The older (regex-based) colometry validators historically globbed
-    `data/text-files/v2/*-v2.txt` directly and so silently measured the STALE
+    `data/text-files/v5-published/*-v2.txt` directly and so silently measured the STALE
     deployed corpus during an override-based prototype run. They should call this
     instead. Override dir uses flat `<book>.txt`; the default dir uses the canonical
     `NN-bookname-2020-sb-v2.txt`. (The conllu-consuming `_ud` validators already
@@ -76,7 +76,7 @@ def v2_files():
     if ov_v2:
         return sorted(Path(ov_v2).glob("*.txt"))
     repo = Path(__file__).resolve().parent.parent.parent.parent
-    return sorted((repo / "data" / "text-files" / "v2").glob("*-v2.txt"))
+    return sorted((repo / "data" / "text-files" / "v5-published").glob("*-v2.txt"))
 
 
 if __name__ == "__main__":

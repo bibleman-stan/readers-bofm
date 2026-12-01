@@ -19,7 +19,7 @@ Usage:
 import re
 from pathlib import Path
 
-CORPUS = Path(__file__).resolve().parent.parent.parent / "data/text-files/v2"
+CORPUS = Path(__file__).resolve().parent.parent.parent / "data/text-files/v5-published"
 
 # Line N pattern: "...that <temporal-conjunction> ...," at end of line.
 # The 'that' is the complementizer; the temporal conj launches the frame.

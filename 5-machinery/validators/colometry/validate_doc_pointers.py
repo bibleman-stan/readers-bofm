@@ -69,7 +69,7 @@ SEARCH_SUBDIRS = [
     "5-machinery/colab",
     "data",
     "data/text-files",
-    "data/text-files/v2",
+    "data/text-files/v5-published",
     "data/syntax-reference",
     "books",
     "directives/pending",
@@ -178,6 +178,7 @@ MEMORY_FILE_RE = re.compile(r"^feedback_[\w-]+\.md$")
 RETIRED_NAMES = {
     "data/text-files/v1-clause/": "data/text-files/v1-clauses/",
     "data/text-files/v2-adjudicated/": "data/text-files/v4-editorial/",
+    "data/text-files/v2/": "data/text-files/v5-published/",
 }
 
 

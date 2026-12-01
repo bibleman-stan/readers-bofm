@@ -28,7 +28,7 @@ os.environ["BOFM_BYPASS_OVERRIDES"] = "1"            # rules alone
 sys.path.insert(0, str(repo / "5-machinery" / "scripts"))
 import bofm_generate as g  # noqa: E402
 
-v2 = repo / "data" / "text-files" / "v2"
+v2 = repo / "data" / "text-files" / "v5-published"
 before = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in v2.glob("*.txt")}
 pins = json.loads((repo / "data/text-files/v4-editorial/overrides.json").read_text(encoding="utf-8"))
 

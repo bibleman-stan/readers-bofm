@@ -87,7 +87,7 @@ def main():
     parser.add_argument("--verbose", "-v", action="store_true")
     parser.add_argument(
         "--v2-dir",
-        default="data/text-files/v2",
+        default="data/text-files/v5-published",
     )
     args = parser.parse_args()
 

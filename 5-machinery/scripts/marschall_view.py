@@ -37,7 +37,7 @@ import unicodedata
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
-V2 = REPO / "data" / "text-files" / "v2"
+V2 = REPO / "data" / "text-files" / "v5-published"
 CONLLU = REPO / "data" / "parses" / "v0-cache-conllu"
 
 BOOK_FILES = {"1nephi": "01-1_nephi-2020-sb-v2.txt"}

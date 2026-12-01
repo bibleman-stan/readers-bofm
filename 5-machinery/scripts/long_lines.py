@@ -11,7 +11,7 @@ For each flagged line it prints the cues that usually explain a long line:
           the first word of each advcl / ccomp / csubj / parataxis / relative clause /
           coordinated verb clause that starts inside the line
 
-    PYTHONPATH=../atu-method .venv/Scripts/python.exe 5-machinery/scripts/long_lines.py [--words 30] [--dir data/text-files/v2] [--out report.md] [--calibrate]
+    PYTHONPATH=../atu-method .venv/Scripts/python.exe 5-machinery/scripts/long_lines.py [--words 30] [--dir data/text-files/v5-published] [--out report.md] [--calibrate]
 
 Default threshold 30 words = the 90th percentile of the 2026-11-30 regenerated text.
 Calibrated (asserted before any report): it must flag Alma 12:21 as it stood before
@@ -89,7 +89,7 @@ def clause_starts(line, verse_text, sents):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--words", type=int, default=30)
-    ap.add_argument("--dir", default=str(REPO / "data" / "text-files" / "v2"))
+    ap.add_argument("--dir", default=str(REPO / "data" / "text-files" / "v5-published"))
     ap.add_argument("--out", default=None)
     ap.add_argument("--calibrate", action="store_true")
     a = ap.parse_args()
