@@ -20,20 +20,6 @@ place to look, in every repo.
 
 ---
 
-### a42 — [2026-11-30] Quotations in doubt: which of 78 should stand as their own line?
-
-**Context.** Under atu-method m37 (f), a complement after a speech verb with no sign of a new
-speaker (no own *I / we / thou / ye*, no vocative, no *that*, no colon) is in doubt. The
-edition keeps each one joined, as you ruled on Alma 11:26 ("Thou sayest there is a true and
-living God?"), and lists it for you:
-[`2-evidence/quote-in-doubt-2026-11-30.md`](2-evidence/quote-in-doubt-2026-11-30.md).
-
-**The ask.** Mark any that should be a quotation on its own line (e.g. 1 Ne 15:34 "I say
-unto you, the kingdom of God is not filthy …"; 1 Ne 22:15 "For behold, saith the prophet,
-the time cometh speedily …"). Unmarked ones stay joined.
-
----
-
 ### a10 — [2026-08-07] Repo reorganisation — move `data/`?
 
 **Context.** Stage A (numbered top-level folders `1-method/` … `4-process/`) was done
