@@ -73,7 +73,11 @@ if V3_DESCRIBE.exists() and os.environ.get("SEAM_V3", "1") == "1":
 # w47 (iii), the comma cue: OFF - atu-method m94 declined it (framework §2: punctuation has zero
 # force; returned to the wiki). Kept behind a switch only so the wiki's measurement can be rerun
 COMMA_CUE = os.environ.get("SEAM_W47_COMMA", "0") == "1"
-JD_LOW = os.environ.get("SEAM_JD_LOW", "0") == "1"      # atu-method m91 rev 2 proposal, measured only
+# atu-method m91 rev 3 / m92: at a join-default site in a line past 13 words, the threshold is 1.
+# Adopted 2026-12-02 after measurement: every A19_JOINS case holds (Mosiah 26:17's line is 13 words),
+# 0 must-not splits; Mosiah 18 gains 18:12 and 18:26. Onset 6 (rev 2) split Mosiah 26:17 - rejected
+JD_LOW = os.environ.get("SEAM_JD_LOW", "1") == "1"
+JD_ONSET = int(os.environ.get("SEAM_JD_ONSET", "13"))   # rev 3: onset past the silent band's 13 words
 BOOKS = [b for b in os.environ.get("SEAM_BOOKS", "").split(",") if b]   # restrict a run (speed)
 W48 = 2                  # [ours] w48: a series already broken weights its other members toward a break
 BROKEN_SERIES = set()    # (sentence, series head) broken in the verse being simulated
@@ -266,8 +270,20 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     if len(w1) >= 2 and (w1[-2].form or "").lower() in SUBORDINATING_END | {"when", "until", "till", "though", "although"} \
             and lastw.upos == "PRON":
         return "[grammar] a subordinate clause is cut after its subject (save it / were)"
-    if lastw.upos == "CCONJ" or last in STRANDED_END:
+    # a postposed "also" that ends its clause ("…the Lamanites also") is not stranded (m91 rev 3)
+    if lastw.upos == "CCONJ" or (last in STRANDED_END and not (last == "also" and lastw.head and int(lastw.head) < i)):
         return "[ruling] a stranded coordinator or focusing word at the line's end (seam.md veto list)"
+    # atu-method m91 rev 3: a relative or interrogative word cannot end a line when its clause is to
+    # come ("Christ, whom / he has prepared"; "what / have you")
+    if last in ("which", "whom", "whose", "what", "who") and lastw.head and int(lastw.head) >= i:
+        return "[grammar] a relative or interrogative word is cut from its clause (whom / he has prepared)"
+    # a bare pronoun or demonstrative cannot stand as a fronted object ("And this / he said"), nor a
+    # bare pronoun subject be left at the line's end ("and they, / having supposed")
+    if lastw.upos in ("PRON", "DET") and lastw.head and int(lastw.head) >= i and (
+            (lastw.deprel or "").startswith(("obj", "nsubj", "expl"))) and (
+            len(w1) < 2 or (w1[-2].form or "").lower() in ("and", "but", "or", "yea", "now", "for")
+            or w1[-2].upos in ("CCONJ", "PUNCT", "INTJ")):
+        return "[grammar] a bare pronoun is left at the line's end before its verb (And this / he said)"
     if last in ("behold", "yea"):
         return "[ruling] an interjection stays on the line it opens (framework §2 step 1)"
     if first2 == "not":
@@ -437,7 +453,9 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         seen.add(int(anc.id))
         # INSIDE a subject: the subject begins before the break. A break before the subject's first
         # word is the clause's own edge ("…beheld the things …, / he did fear", 1 Ne 16:27), not m40
-        if (anc.deprel or "").startswith(("nsubj", "csubj")) and anc.head and int(anc.head) > i \
+        # m97: a fronted object before its verb is treated as a subject is
+        fronted_obj = (anc.deprel or "").startswith(("obj", "iobj")) and anc.head and int(anc.id) < int(anc.head)
+        if ((anc.deprel or "").startswith(("nsubj", "csubj")) or fronted_obj) and anc.head and int(anc.head) > i \
                 and (first_word(int(anc.id)) or i) < i:
             # atu-method m93: inside a subject, the bar holds between two coordinated members and
             # before a bare member; it is the -2 weight only at an apposition, a relative w47 classes
@@ -572,7 +590,7 @@ def split_line(v, a, b, band, depth=0):
     (_k, o, sc, why, s, i) = best
     # atu-method m91 rev 2 (proposal, measured behind SEAM_JD_LOW): at a join-default site in a line
     # past the oral span, the threshold is 1
-    bar_at = 1 if (JD_LOW and "JD_SITE" in why and text_words > 6) else THRESHOLD
+    bar_at = 1 if (JD_LOW and "JD_SITE" in why and text_words > JD_ONSET) else THRESHOLD
     if p is not None and sc + p < bar_at:
         return [(a, b, None)]
     h, by, _kids, _span = _unit_head(s, i)
