@@ -11,6 +11,13 @@ the matrix then does not count it). Run with a Python that has nltk + the wordne
 
 Calibration (m23): "person" (the lemma of "people"), "army", "angel", "man" must be participants; "fear",
 "time", "land" must not.
+
+AMBIGUOUS (atu-nlp-wiki 7a89b3d, D3(a)): a noun naming an event or state is not a participant even
+where a lexicon also gives it a group sense ("a division among the people", Hel 10:1). Listed: a
+participant whose first sense is a group only (no person, spiritual-being or animal sense on its
+path) and which also has an event, act or state sense in WordNet [ours]. The matrix decides these
+by context where it can and sends the rest to review. "division" and "meeting" must be ambiguous;
+"king", "servant", "army", "person" must not.
 """
 import json
 from pathlib import Path
@@ -20,6 +27,14 @@ REPO = Path(__file__).resolve().parent.parent.parent
 CONLLU = REPO / "data" / "parses" / "v0-cache-conllu"
 OUT = REPO / "data" / "lexicon" / "participant-nouns.json"
 ROOTS = {"person.n.01", "people.n.01", "social_group.n.01", "spiritual_being.n.01", "animal.n.01"}
+INDIVIDUAL = {"person.n.01", "spiritual_being.n.01", "animal.n.01"}
+EVENTISH = {"noun.event", "noun.state", "noun.act"}
+
+
+def ambiguous(lemma):
+    ss = wn.synsets(lemma, pos=wn.NOUN)
+    names = {s.name() for path in ss[0].hypernym_paths() for s in path}
+    return not (names & INDIVIDUAL) and bool({s.lexname() for s in ss} & EVENTISH)
 
 
 def participant(lemma):
@@ -47,11 +62,16 @@ def main():
         assert out.get(must) is True, f"calibration: {must} must be a participant"
     for mustnot in ("fear", "time", "land", "earth"):
         assert out.get(mustnot) is False, f"calibration: {mustnot} must not be a participant"
+    amb = sorted(lem for lem, v in out.items() if v and ambiguous(lem))
+    for must in ("division", "meeting"):
+        assert must in amb, f"calibration: {must} must be ambiguous (group / event)"
+    for mustnot in ("king", "servant", "army", "person"):
+        assert mustnot not in amb, f"calibration: {mustnot} must not be ambiguous"
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"source": "WordNet 3.0 first sense; roots " + ", ".join(sorted(ROOTS)),
-                               "participant": out}, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+                               "participant": out, "ambiguous": amb}, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print(f"{len(lemmas)} subject noun lemmas; {len(out)} classified; "
-          f"{sum(out.values())} participants -> {OUT}")
+          f"{sum(out.values())} participants ({len(amb)} group/event ambiguous) -> {OUT}")
 
 
 if __name__ == "__main__":

@@ -194,10 +194,29 @@ def _participant(s):
         return True
     if s.upos != "NOUN":
         return False
+    _load_lex()
+    return bool(_LEX.get((s.lemma or s.form or "").lower()))
+
+
+_AMB = None
+
+
+def _load_lex():
+    global _LEX, _AMB
     if _LEX is None:
         p = REPO / "data" / "lexicon" / "participant-nouns.json"
-        _LEX = json.loads(p.read_text(encoding="utf-8"))["participant"] if p.exists() else {}
-    return bool(_LEX.get((s.lemma or s.form or "").lower()))
+        raw = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+        _LEX, _AMB = raw.get("participant", {}), set(raw.get("ambiguous", []))
+
+
+def _ambiguous(s):
+    """atu-nlp-wiki 7a89b3d, D3(a): a noun with a group sense and an event or state sense ("a
+    division among the people", Hel 10:1) is decided by context where it can be, else reviewed.
+    The list is the lexicon's "ambiguous" set (build_participant_lexicon.py) [ours]."""
+    if s.upos != "NOUN":
+        return False
+    _load_lex()
+    return (s.lemma or s.form or "").lower() in _AMB
 
 
 def _sig(x, by):
@@ -212,6 +231,8 @@ def _sig(x, by):
 # closed list compiled 2026-12-02 from the corpus parse. Expletive-"there" clauses whose subject
 # is a participant noun: come 9 of 33, arise 6 of 16, be 108 of 610 (review); rise, appear,
 # enter, stand are added as members of the same class with no participant case in the parse.
+# "begin" (37) and "have" (4) wrap a "be" ("there began to be …", "there had been …") and are
+# routed like "be" (atu-nlp-wiki 7a89b3d); neither has a participant subject in the parse.
 COMING = {"come", "arise", "rise", "appear", "enter", "stand"}
 
 
@@ -222,12 +243,16 @@ def presentative(t, by, ks, first_ids):
     if not any((x.deprel or "") == "expl" and (x.form or "").lower() == "there" for x in ks):
         return None
     subj = [x for x in ks if (x.deprel or "").split(":")[0] == "nsubj"]
-    if not subj or not _participant(subj[0]) or not d.protagonist_shift(first_ids, t, by):
+    # a group/event noun after "there" reads as the event coming about ("there arose a division
+    # among the people", Hel 10:1): context decides it, and it is not cast [ours]
+    if not subj or not _participant(subj[0]) or _ambiguous(subj[0]) or not d.protagonist_shift(first_ids, t, by):
         return "none"
     lem = (t.lemma or "").lower()
     if lem in COMING:
         return "score"
-    if lem == "be" or any((x.lemma or "").lower() == "be" and (x.deprel or "").split(":")[0] in ("cop", "aux") for x in ks):
+    # "be", and "be" under an aspect or tense wrapper ("there began to be …", "there had been …";
+    # atu-nlp-wiki 7a89b3d): a participant goes to review
+    if lem in ("be", "begin", "have") or any((x.lemma or "").lower() == "be" and (x.deprel or "").split(":")[0] in ("cop", "aux") for x in ks):
         return "review"
     return "none"
 
@@ -251,7 +276,10 @@ def grade(t, by, pos, offsets, lines_before, reg):
     # verb of coming or appearing ("there came many prophets", 1 Ne 1:4). With "be" it goes to
     # review (presentative()); stating existence ("for there is one God", 1 Ne 13:41) never scores.
     pres = presentative(t, by, ks, first_ids)
-    a = int(bool(subj) and pres in (None, "score") and d.protagonist_shift(first_ids, t, by) and _participant(subj[0]))
+    # a group/event noun outside a "there" clause: the parse cannot decide which sense, so it
+    # does not score and the site goes to review (analyse(); atu-nlp-wiki 7a89b3d)
+    a = int(bool(subj) and pres in (None, "score") and d.protagonist_shift(first_ids, t, by)
+            and _participant(subj[0]) and not (pres is None and _ambiguous(subj[0])))
     opener = [x for x in ks if offsets[id(x)] >= pos and int(x.id) <= int(t.id)]
     # grounding audit 2026-12-01: a cue word counts only in the job the dimension names - a
     # subordinator / clause adverb, never a preposition ("because of their yielding", "look for
@@ -373,7 +401,11 @@ def analyse(text, sents, lines, book=None, cv=None):
         licensed = (D["D1"] == 1 or D["D5"] == 1) and D["D2"] == 1
         brk, layer, review = decide(D, pos in rb, w, licensed)
         first_ids = {i for i, x in by.items() if offsets[id(x)] < pos}
-        pres_review = presentative(t, by, kids(t, by), first_ids) == "review"
+        ks0 = kids(t, by)
+        pres = presentative(t, by, ks0, first_ids)
+        subj0 = [x for x in ks0 if (x.deprel or "").split(":")[0] in ("nsubj", "csubj")]
+        pres_review = pres == "review" or (pres is None and bool(subj0) and _ambiguous(subj0[0])
+                                           and d.protagonist_shift(first_ids, t, by))
         out.append({"pos": pos, "D": D, "cat": clause_category(t, by), "w": w,
                     "rules": pos in rb, "matrix": brk, "layer": layer,
                     "review": review or pres_review or (layer == "5a" and reg == "DOUBT" and D["D4"]), "reg": reg})
@@ -399,7 +431,8 @@ def calibrate():
     # never does, and a participant with "be" goes to review
     for book, cv, noun, want in (("1nephi", (1, 4), "prophets", ("score",)),
                                  ("1nephi", (13, 41), "god", ("review", "none")),
-                                 ("alma", (1, 21), "man", ("score",))):
+                                 ("alma", (1, 21), "man", ("score",)),
+                                 ("helaman", (10, 1), "division", ("none",))):   # an event, not cast
         with contextlib.redirect_stderr(io.StringIO()):
             ss = g.parse_book(book)[cv]
         got = None
