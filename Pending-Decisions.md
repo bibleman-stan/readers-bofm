@@ -9,7 +9,7 @@ several decisions carries one ID per decision, so each can be closed on its own.
 - **To close one, say so by ID:** *"close a7: waive"*.
 - **When closed, it leaves this file** and is entered in the log under the same ID.
 - **IDs are never renumbered or reused.** A new decision takes the next unused number
-  (next: **a67**).
+  (next: **a68**).
 - **No decision hides** (Stan, 2026-12-01): every open question for Stan — including one
   raised in chat, in a proposal or in an evidence file — has an entry here until he closes
   it. Method questions live in `atu-method/Pending-Decisions.md`, theory in
@@ -17,6 +17,26 @@ several decisions carries one ID per decision, so each can be closed on its own.
 
 Same name and format as `atu-nlp-wiki/Pending-Decisions.md`, deliberately — one
 place to look, in every repo.
+
+---
+
+### a67 — [2026-12-02] A coordinated verb with its own complement ("and said unto them: Be comforted"): its own line, or joined?
+
+**Context.** Building a64–a66 in scratch surfaced a conflict that June's parse edits had been hiding.
+- **The canon's rule** (`bofm_v1_fabric.py`, the coordinate-verb bind) binds a coordinated verb whenever it has no subject of its own, "regardless of what objects/obliques it carries": "and heard much", "and spake unto his children".
+- **The framework** (atu-method, §2.1, m39) says a coordinated verb that shares the subject is a tail and joins only when it is *bare*, with no complement or adjunct of its own. One carrying its own complement is therefore a line.
+- **June's relabels** had moved some of these verbs out of UD's coordination analysis, so they broke anyway. With a66 restoring UD, the canon rule takes over and joins them, for example "that the Lord did visit them with his Spirit, / and said unto them: Be comforted." (Alma 17:10).
+
+In the a64–a66 measurement, about 20 published breaks of this kind would be lost. Across the whole book the class is far larger, because the canon rule binds every subjectless coordinated verb.
+
+**Options:**
+- **(a)** The framework governs: a coordinated verb with its own complement or adjunct takes its own line, and only a bare one joins. The canon rule is rewritten to match. Measured first; it touches many verses, so it goes through the w37 simulation's sheet.
+- **(b)** The canon rule governs: every subjectless coordinated verb joins. The framework's m39 wording is amended to match, which is atu-method's.
+- **(c)** Ship a64–a66 now with the canon rule as it stands, and decide this separately.
+
+**Recommend: (a), measured before it ships.** Your grammar-first ruling and the framework agree: a verb with its own complement is a complete predication. The canon rule's own note says it "errs toward bind (safer)", but over-merge is the costlier error. Con: a large change, so a64–a66 wait for it. Otherwise (c) would join about 20 lines that later come apart again.
+
+**Also found, being checked:** some reason-clause joins in the same measurement open a new sentence with "For" (2 Ne 27:27 "For shall the work say of him that made it"). a22 says a sentence-opening "For" stands, so a join there would be a defect, not a ruling.
 
 ---
 

@@ -112,6 +112,18 @@ def _repair_desiderative_would(sent):
         clause_head = next((t for t in sent if _i(t.id) == _i(nxt.head)), None)
         if clause_head is None:
             continue
+        # LOOP guard (a64, 2026-12-02; lever-2 review Q3): when "would" already sits inside the
+        # that-clause, hanging the clause head on it closes a cycle (2 Ne 1:12; Mosiah 4:11, 4:24,
+        # 4:26). Walk up from "would": if the clause head is an ancestor, leave the parse as it is.
+        by_id = {_i(t.id): t for t in sent}
+        anc, seen = w, set()
+        while anc is not None and _i(anc.head) not in (None, 0) and _i(anc.id) not in seen:
+            seen.add(_i(anc.id))
+            if _i(anc.head) == _i(clause_head.id):
+                break
+            anc = by_id.get(_i(anc.head))
+        if anc is not None and _i(anc.head) == _i(clause_head.id):
+            continue
         # Re-tag: "would" becomes the desiderative main VERB; the that-clause head
         # becomes its `ccomp`. Keep "would"'s own deprel/head (its slot in the tree
         # is fine -- conj of the prior speech verb in Alma 32:22, etc.); we only give
