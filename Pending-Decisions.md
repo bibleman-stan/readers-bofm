@@ -24,7 +24,7 @@ place to look, in every repo.
 
 **Context.** atu-nlp-wiki **w37** asks whether the reader's span, not grammar, should set how long a line may be. Option (b) adopts it in principle and has readers-bofm simulate it before anything is published. The scoping is done: [`2-evidence/seam-scope-2026-12-02.md`](2-evidence/seam-scope-2026-12-02.md).
 - The parse already shows the seams.
-- 1,996 of the edition's 2,001 lines over 25 words have a place to split that grammar doesn't forbid.
+- 1,997 of the edition's 2,001 lines over 25 words have a place to split that grammar doesn't forbid.
 - Both of your 1 Ne 19:10 layouts are reachable in full (8 and 11 breaks), with each "according to the words of …" found as an aside without help from commas.
 
 **What it would be.** The simulation would split each long line at its best seam, then repeat:
@@ -33,11 +33,17 @@ place to look, in every repo.
 - **reasons to hold:** the same subject continues, a defining relative, a line too short;
 - **length pressure:** past the outer bound, a split is required.
 
-It produces a sheet of changed verses and audits, and changes nothing published. Its test cases are your own lines:
+It produces a sheet of changed verses and audits, and changes nothing published. It runs both reading bands from one pass, as wiki w40 asks (one edition or two):
+- read-aloud pace: pressure from about 6 words;
+- fluent silent reading: pressure from about 13 words.
+
+You would see the same verses laid out both ways, with each break's strength recorded.
+
+Its test cases are your own lines:
 - must split: 1 Ne 19:10, Mosiah 18:2, Mosiah 18:4;
 - must stay joined: your a19 joins.
 
-**The open question it must answer.** Your a19 marks joined lines of 9–17 words, while the oral-reading span is 4.5–6.6. The simulation has to show where length pressure should start biting without breaking your a19 joins.
+**The open question it must answer.** Your a19 marks joined lines of 9–17 words, which sit in the silent band. The simulation has to show where length pressure should start biting without breaking those joins. Which band the edition serves is your call, in w37 and w40.
 
 **Recommend: yes, if you choose w37 (b)** (decided in atu-nlp-wiki). Con: it is the largest change to the method so far, and atu-method's guard would have to be amended before any of it is published.
 

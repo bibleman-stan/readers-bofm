@@ -67,7 +67,10 @@ def seams(sent):
         rel = (t.deprel or "").split(":")[0]
         lo, hi = sp[i]
         nwords = sum(1 for j in range(lo, hi + 1) if j in by and by[j].upos != "PUNCT")
-        if rel in CLAUSAL and (t.upos in ("VERB", "AUX") or rel == "parataxis") and kids[i]:
+        # a clause on "be" has its predicate noun or adjective as head ("which should be a sign",
+        # 1 Ne 19:10): a cop dependent makes it a clause (found by the stripped-parse check)
+        copular = any((by[k].deprel or "").split(":")[0] == "cop" for k in kids[i])
+        if rel in CLAUSAL and (t.upos in ("VERB", "AUX") or rel == "parataxis" or copular) and kids[i]:
             add(lo, "S-a"); add(hi + 1, "S-a")
         if rel == "conj":
             add(lo, "S-b")
@@ -178,7 +181,8 @@ def calibrate():
     n = sum(1 for w, t in found if w == "according" and "S-c" in t)
     assert n == 4, f"calibration: 1 Ne 19:10 has 4 source disjuncts 'according to the words of', found {n}"
     assert "in" not in [w for w, t in found if "S-c" in t], "calibration: 'in a sepulchre' is an adjunct, not S-c"
-    assert robustness(), "calibration: S-c on 1 Ne 19:10 is lost when punctuation is stripped"
+    miss = robustness()
+    assert not miss, f"calibration: seams lost when punctuation is stripped: {miss}"
     lines, sents = _verse("mosiah", (18, 2))
     words = [w.lower() for _li, w, _t in line_seams(lines, sents)]
     for mustnot in ("resurrection", "redemption", "dead", "people"):    # inside "the resurrection of the dead"
@@ -186,19 +190,33 @@ def calibrate():
     return True
 
 
-def robustness(book="1nephi", cv=(19, 10), word="according"):
-    """atu-nlp-wiki 2504cdf: S-c must survive a parse of the text with punctuation stripped.
-    History: the first, interposition-based S-c did NOT survive it (2026-12-02) - without commas the
-    parser hangs "to be lifted up …" under "the words of the angel", so "yieldeth" kept no dependent
-    after the aside. (Both parses also hang "into the hands of wicked men" on "words", a parse
-    error.) The disjunct list replaced it. A seam that flips with punctuation is
-    punctuation-conditioned (framework §2.1, parse-substrate corollary)."""
-    lines, _s = _verse(book, cv)
-    stripped = re.sub(r"[^\w\s]", " ", " ".join(lines))
-    with contextlib.redirect_stderr(io.StringIO()):
-        bare = g._parse_verse(stripped)
-    found = [(w.lower(), tys) for _li, w, tys in line_seams([stripped], bare)]
-    return any(w == word and "S-c" in t for w, t in found)
+# Stan's own breaks (atu-nlp-wiki session ae6672c8, 2026-12-02; readers-bofm 2026-12-02): the word
+# each of his lines starts with, inside the verse. Every one must be a seam in BOTH parses.
+ANCHORS = {("1nephi", (19, 10)): ["yea", "according", "as", "to", "according", "and", "according",
+                                  "and", "according", "which", "which", "more"],      # his layout 2
+           ("mosiah", (18, 2)): ["and", "and", "which", "and"]}
+
+
+def robustness():
+    """atu-nlp-wiki 2504cdf / d802ab4: every structural seam must survive a parse of the text with
+    punctuation stripped - a seam that flips with punctuation is punctuation-conditioned (framework
+    §2.1, parse-substrate corollary). Checked on Stan's anchor breaks, all seam types. Returns the
+    misses as [(verse, word, needed, found)].
+    History: the first, interposition-based S-c failed this (2026-12-02) - without commas the parser
+    hangs "to be lifted up …" under "the words of the angel", so "yieldeth" kept no dependent after
+    the aside. (Both parses also hang "into the hands of wicked men" on "words", a parse error.)
+    The disjunct list replaced it."""
+    misses = []
+    for (book, cv), need in ANCHORS.items():
+        lines, _s = _verse(book, cv)
+        stripped = re.sub(r"[^\w\s]", " ", " ".join(lines))
+        with contextlib.redirect_stderr(io.StringIO()):
+            bare = g._parse_verse(stripped)
+        have = Counter(w.lower() for _li, w, _t in line_seams([stripped], bare))
+        for w, n in Counter(need).items():
+            if have[w] < n:
+                misses.append((f"{book} {cv[0]}:{cv[1]}", w, n, have[w]))
+    return misses
 
 
 def main():

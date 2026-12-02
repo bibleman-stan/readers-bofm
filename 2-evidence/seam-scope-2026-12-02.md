@@ -5,7 +5,8 @@
 
 It is calibrated (m23). The calibration must:
 - find all of Stan's own 1 Ne 19:10 breaks;
-- find the four source disjuncts there, and find them again in a parse with punctuation stripped;
+- find the four source disjuncts there;
+- find **every one of Stan's anchor breaks** (1 Ne 19:10 layout 2, Mosiah 18:2) again in a parse with punctuation stripped, for all seam types (atu-nlp-wiki d802ab4). That check caught a second fault: a clause on *be* ("which should be a sign") has a noun as its head, and it was counted only by accident in the punctuated parse;
 - not find "in a sepulchre" as a disjunct;
 - find no seam inside "the resurrection of the dead" (Mosiah 18:2).
 
@@ -15,7 +16,7 @@ The counts are seams inside published lines, after the veto list. The veto list 
 
 | Seam | Inside published lines |
 |---|---:|
-| S-a clause-like | 17,700 |
+| S-a clause-like (incl. a clause on *be*: "which should be a sign") | 20,184 |
 | S-b series member | 8,140 |
 | S-c non-integrated: apposition, vocative, a disjunct from a closed list | 1,120 |
 | S-d fronted | 2,721 |
@@ -24,7 +25,7 @@ The counts are seams inside published lines, after the veto list. The veto list 
 | S-g after a heavy subject (5+ words, or an indefinite subject) | 1,713 |
 
 The edition has 19,388 lines and 267,113 words, 13.8 words per line.
-- 2,001 lines are over 25 words. 1,996 of them have at least one seam, and 1,860 have a clause-like seam.
+- 2,001 lines are over 25 words. 1,997 of them have at least one seam, and 1,914 have a clause-like seam.
 - So the outer bound could be met almost everywhere without a forbidden break.
 
 **Stan's anchors** (his lines from atu-nlp-wiki session ae6672c8, 2026-12-02):
@@ -73,7 +74,9 @@ The edition has 19,388 lines and 267,113 words, 13.8 words per line.
 
 **Procedure.** Split each line at its best seam while its score clears the threshold, then repeat on each half. Tie-breaks follow the wiki: higher rank, then balance, then the earlier seam.
 
-**Outputs:**
+**Outputs** (both bands, from one run — atu-nlp-wiki w40):
+- the **oral band** (pressure from about 6 words) and the **silent band** (pressure from about 13), side by side on the sheet, so Stan sees the same verses in both layouts;
+- each break's strength (seam rank and score), so w40 (c) — one edition with a toggle for the finer breaks — can be judged from the same run;
 - candidate v5 files (offline);
 - a sheet of changed verses, each change showing its seam, motivations and pressure;
 - words per line and lines over 25 words;
