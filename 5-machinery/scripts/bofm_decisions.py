@@ -1107,6 +1107,88 @@ def remnant_join(lines, verse_text, sentences):
     return L
 
 
+A51 = _os_a53.environ.get("BOFM_A51", "") not in ("", "0")
+_AICTP = re.compile(r"^(\W*(?:(?:and|but|now|thus)[\s,]+)*it\s+came\s+to\s+pass,?)(?=\s+\S)", re.I)
+
+
+def aictp_frame(lines, verse_text, sentences):
+    """a51 (Stan 2026-12-01, "approved"; atu-nlp-wiki w4): "And it came to pass" is a
+    bleached discourse frame-marker (a calque of wayehi; Chafe's regulatory unit), not a
+    thought - it takes its own line, and "that" opens the line it frames. It is not a sole
+    arbiter: the frame YIELDS - stays with what follows - when no discrete thought follows
+    on that line, i.e. the rest has no finite clause with a subject of its own ("And it came
+    to pass in the commencement of the ninth year," with the clause on the next line).
+    Off unless BOFM_A51 is set (shown as a sheet before shipping)."""
+    if not A51:
+        return lines
+    # a frame that opens a new sentence inside a line starts its own line too (two independent
+    # sentences never share one - framework §2 step 3; 1 Ne 7:16 "… angry with me. And it
+    # came to pass that they did lay their hands upon me")
+    lines = [part for ln in lines for part in
+             re.split(r"(?<=[.?!])\s+(?=(?:And|But|Now)(?:\s+now)?,?\s+it\s+came\s+to\s+pass)", ln)]
+    toks = [t for s in sentences for t in s]
+    sent_of = {id(t): s for s in sentences for t in s}
+    out, pos = [], 0
+    for ln in lines:
+        k = verse_text.find(ln.strip(), pos)
+        pos = k + len(ln.strip()) if k >= 0 else pos
+        m = _AICTP.match(ln)
+        if k < 0 or not m:
+            out.append(ln)
+            continue
+        cut = m.end()
+        rest_start = k + len(ln[:cut].strip()) if ln.strip() == ln else verse_text.find(ln[cut:].strip(), k)
+        rest_end = k + len(ln.strip())
+        rest = [t for t in toks if rest_start <= t.start < rest_end]
+        # a discrete thought: a subject on the rest of the line whose head (a verb, or the
+        # predicate of a copula - "they were angry") is there too and is not a participle
+        # ("I, Nephi, having been afflicted …" is an absolute, not a clause)
+        discrete = False
+        for x in rest:
+            if (x.deprel or "").split(":")[0] not in ("nsubj", "expl") or not x.head:
+                continue
+            s = sent_of[id(x)]
+            h = next((y for y in s if int(y.id) == int(x.head)), None)
+            if h is None or not (rest_start <= h.start < rest_end):
+                continue
+            f, lem = (h.form or "").lower(), (h.lemma or "").lower()
+            participle = (f.endswith("ing") and f != lem) or any(
+                y.head and int(y.head) == int(h.id) and (y.form or "").lower() in ("having", "being") for y in s)
+            if not participle:
+                discrete = True
+                break
+        if not discrete:
+            # or any finite verb on the rest of the line, whatever the parser made its subject
+            # ("thus ended the sixty and eighth year", Hel 6:41; "the Lamanites were pursuing
+            # us", Alma 56:39): not a participle without a finite auxiliary, not an infinitive
+            for t in rest:
+                if t.upos not in ("VERB", "AUX"):
+                    continue
+                s = sent_of[id(t)]
+                f, lem = (t.form or "").lower(), (t.lemma or "").lower()
+                ks = [y for y in s if y.head and int(y.head) == int(t.id)]
+                if f in ("having", "being") or any((y.form or "").lower() == "to" and (y.deprel or "") == "mark" for y in ks):
+                    continue
+                if (t.deprel or "").split(":")[0] in ("aux", "cop"):
+                    h = next((y for y in s if int(y.id) == int(t.head)), None) if t.head else None
+                    if f not in ("having", "being", "be", "been") and h is not None and rest_start <= h.start < rest_end:
+                        discrete = True
+                        break
+                    continue
+                if f.endswith("ing") and f != lem:
+                    continue
+                if f.endswith(("ed", "en")) and not any((y.deprel or "").startswith(("nsubj", "aux")) for y in ks) \
+                        and (t.deprel or "").split(":")[0] in ("acl", "amod", "advcl"):
+                    continue                          # a bare past participle modifying a noun
+                discrete = True
+                break
+        if not discrete:
+            out.append(ln)                    # the frame yields
+            continue
+        out += [ln[:cut].rstrip(), ln[cut:].strip()]
+    return out
+
+
 def subject_reunion(lines, verse_text, sentences):
     """Guard (framework §2.1, forward closure): a line that opens with a predicate whose
     OWN subject stands on an earlier line leaves two incomplete lines - a subject with no

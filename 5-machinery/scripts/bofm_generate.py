@@ -1122,7 +1122,9 @@ def verse_atu_lines(verse_text, sentences, stage="v2"):
                                   lambda toks: len(clause_atoms(Sent(toks))))
     # guard: a subject is never cut from its own predicate
     out = _decisions.remnant_join(out, verse_text, sentences)
-    return _decisions.subject_reunion(out, verse_text, sentences)
+    out = _decisions.subject_reunion(out, verse_text, sentences)
+    # a51: the AICTP frame-marker on its own line (off unless BOFM_A51)
+    return _decisions.aictp_frame(out, verse_text, sentences)
 
 
 def _verse_atu_lines_mech(verse_text, sentences, stage="v2"):

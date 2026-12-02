@@ -9,7 +9,7 @@ several decisions carries one ID per decision, so each can be closed on its own.
 - **To close one, say so by ID:** *"close a7: waive"*.
 - **When closed, it leaves this file** and is entered in the log under the same ID.
 - **IDs are never renumbered or reused.** A new decision takes the next unused number
-  (next: **a55**).
+  (next: **a56**).
 - **No decision hides** (Stan, 2026-12-01): every open question for Stan — including one
   raised in chat, in a proposal or in an evidence file — has an entry here until he closes
   it. Method questions live in `atu-method/Pending-Decisions.md`, theory in
@@ -20,21 +20,19 @@ place to look, in every repo.
 
 ---
 
+### a55 — [2026-12-01] a51: switch on "And it came to pass" on its own line (`BOFM_A51`)?
+
+**Context.** Built as approved in a51 and off. Of the 1,288 lines that open with the formula, 1,284 split ("And it came to pass / that I did deliver the plates unto my brother Chemish.") and 4 yield (bare time phrases whose clause is on the next line; one, Mosiah 18:18, yields from a parse error). 1,185 live verses change — about a fifth of the book. Sheet: [`2-evidence/a51-aictp-frame-sheet-2026-12-01.md`](2-evidence/a51-aictp-frame-sheet-2026-12-01.md).
+
+**Recommend on.** Con: the largest single change to the edition so far; every narrative page gains short frame lines.
+
+---
+
 ### a46 — [2026-05-16] BOFM-R19: confirm the 8 drafted Isaiah parser-error overrides and build the file?
 
 **Context.** Canon BOFM-R19 (`1-method/colometry-canon.md:1353`) plans a per-case override file for 8 Isaiah-chapter verses the parser mislabels as relative clauses, to be built "once Stan-confirmation of action values lands" (drafts: e4b2eae). No file exists.
 
 **Recommend confirm and build.** Con: eight more hand exceptions; a parse repair could make them unnecessary.
-
-*(Surfaced 2026-12-01 by atu-method's historical-decision sweep; re-checked against the repo.)*
-
----
-
-### a51 — [2026-08-12] Adopt wiki w4: "And it came to pass" on its own line?
-
-**Context.** Wiki w4 (yours, 2026-08-08) makes the formula a frame on its own line, yielding where no discrete thought follows. Canon BOFM-R1 keeps it with its clause: of the published lines opening with it, none stands alone.
-
-**Recommend build it behind a switch** (with the yield, and *that* on the following line) and show a sheet before shipping, as with a38. Con: touches up to ~1,100 lines; the yield needs a mechanical test.
 
 *(Surfaced 2026-12-01 by atu-method's historical-decision sweep; re-checked against the repo.)*
 
