@@ -46,8 +46,15 @@ Live parse is `data/parses/v0-cache-conllu/<book>.conllu` (lever-2 LLM-corrected
 ### 5. The gate that actually decides — quality_meter
 
 ```
-py -3 5-machinery/scripts/quality_meter.py --candidate <v2dir> --baseline git:HEAD --out package.json
+# the baseline must be a FOLDER: quality_meter does not read git:HEAD. Export the commit first:
+mkdir -p <scratch>/v5-head
+for f in data/text-files/v5-published/*.txt; do git show HEAD:$f > <scratch>/v5-head/$(basename $f); done
+py -3 5-machinery/scripts/quality_meter.py --candidate data/text-files/v5-published --baseline <scratch>/v5-head --out package.json
 ```
+
+**Trap already paid for (2026-12-02):** this step used to say `--baseline git:HEAD`. The meter took that as an empty folder and reported "changed verses: 0" on a 17-verse change — a blind gate reporting clean. It now refuses an empty corpus; if it ever reports 0 on a change you know is real, the baseline is wrong.
+
+The interpreter for anything that regenerates (step 4) is `.venv/Scripts/python.exe` with `PYTHONPATH` set to the atu-method repo; system Python has no English Stanza models.
 
 Read its docstring; it states the problem precisely: *"The canon validators catch canon-conformance but NOT over-merge, and the bidir gate is Stanza-circular."* It diffs candidate against baseline, isolates only verses whose segmentation changed, and emits an adjudication package. An LLM pass classifies each change improvement / regression / neutral; `tally()` returns net and by-genre.
 

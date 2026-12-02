@@ -263,7 +263,9 @@ NOUN_PATH = ("acl", "nmod", "appos", "conj", "obl", "flat", "compound")
 
 
 import os as _os_m45
-M45 = _os_m45.environ.get("BOFM_M45", "") not in ("", "0")
+# ON since 2026-12-02 (Stan, a57: "a57 on"); BOFM_M45=0 switches it off. The parse repair
+# BOFM_R_ASIDE stays off: a57 was measured and ruled without it (2 verses: Mosiah 18:4, Alma 6:7)
+M45 = _os_m45.environ.get("BOFM_M45", "1") not in ("", "0")
 
 
 PERCEIVE = {"see", "behold", "hear", "find", "meet", "perceive", "view", "saw", "beheld", "found"}
@@ -311,7 +313,7 @@ def _named(n, by_id):
 
 def descriptive_participial(tok, by_id, doubt=None):
     """Framework §2.1 named class 1 - descriptive participial asides (atu-method m45, ruled as
-    m80/m81 2026-12-01; OFF unless BOFM_M45 is set). A participial phrase with no subject of its
+    m80/m81 2026-12-01; ON since 2026-12-02, a57; BOFM_M45=0 switches it off). A participial phrase with no subject of its
     own, describing a noun just named, takes its own line only when all of (i)-(vii) hold
     ("…to a place which was called Mormon, / having received its name from the king, / …",
     Mosiah 18:4). Every test keys on words and their relations, never on punctuation.

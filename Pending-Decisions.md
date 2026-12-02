@@ -44,69 +44,15 @@ place to look, in every repo.
 
 ---
 
-### a60 — [2026-12-02] While w37 is open: rule a56–a58 as they stand, or hold them?
+### a60 — [2026-12-02] While the w37 simulation is being judged: fold a58 into it?
 
-**Context.** If w37 (b) is adopted, it would take in all three:
-- a56's 15 breaks (clause seams with a camera-angle cue);
-- a57's asides (clause-like seams);
-- a58's 4,457 joins (its sheet would be the simulation's sheet).
-
-None of them conflicts with w37 ([`2-evidence/seam-scope-2026-12-02.md`](2-evidence/seam-scope-2026-12-02.md), "What would move").
+**Context.** a56 and a57 were ruled and shipped on 2026-12-02. What remains of this decision is a58 (4,457 joins no join-default ratifies). The w37 simulation reaches the same joins, so a separate a58 sheet would be built twice.
 
 **Options:**
-- **(a)** Rule a56 and a57 now, and fold a58 into the simulation.
-- **(b)** Hold all three until the w37 sheet.
-- **(c)** Rule all three as they stand.
+- **(a)** Fold a58 into the w37 simulation's sheet.
+- **(b)** Build a58's own sheet now, by kind of clause.
 
-**Recommend: (a).** a56 and a57 are small and audited, and either architecture takes them. a58's sheet would be built twice otherwise. Con: under (a), a58's joins stay as they are until the simulation lands.
-
----
-
-### a56 — [2026-12-01] Connect the boundary matrix to the line-breaker where it already says "break"?
-
-**Context.** The length scrutiny ([`2-evidence/length-scrutiny-2026-12-01.md`](2-evidence/length-scrutiny-2026-12-01.md)) found 949 places inside over-long lines (686 lines past the 14-word ceiling) where the matrix you adopted (wiki w20) scores a break, but the edition joins: the matrix is measured offline and never applied. Framework step 3 lets it into the engine only after a two-lens audit, a self-consistency audit and a grounding audit. Separate from wiki **w36** (whether length itself should lower the threshold; filed in atu-nlp-wiki).
-
-**Recommend: run the audits, then show a sheet** of what would change, as with a38 and a53. Con: it is the matrix's first live use; any grading error in its dimensions goes straight to the page.
-
-**Ready for your ruling — 15 verses** (sheet: [`2-evidence/a56-matrix-sheet-2026-12-01.md`](2-evidence/a56-matrix-sheet-2026-12-01.md)). The pass is built behind `BOFM_MATRIX` (off). It carries w36 (b) as the amended framework words it: the lowered threshold applies only at a ratified join-default.
-
-Two audit rounds narrowed it from 1,677 proposed breaks to 16:
-- the wiki fixed its cue definitions;
-- every failure class is blocked and asserted in calibration;
-- the pass now acts only where a ratified join-default holds (a21–a23, a reason or purpose clause).
-
-**Round 3 (2026-12-02, at your "a56 - run the audits")** audited the final set blind, mixed with 16 controls the pass declines:
-- **Guard:** all 16 pass.
-- **Grounding:** 15 of 16 are grounded by an independent reviewer, and all 16 controls join.
-- **Self-consistency:** neutral, 23.4% on and off.
-
-1 Ne 13:41 dropped: "for there is one God" states that something exists; no participant takes over. The class is fixed in the grader and calibrated.
-
-All 15 are a reason or purpose clause given its own line because a real cue, independent of the reason word, says so:
-- **13:** a new participant takes over in a line over 14 words. Example: "…withhold their labor from me, / for God had commanded me …".
-- **2:** a parallel "for … / for …" in heightened speech (Mosiah 15:27, 3 Ne 15:22). 3 Ne 15:22 is the weakest of the 15: its speech counts as heightened on repetition alone.
-
-Earlier, Ether 3:26 dropped out: it is narration (wiki c21e823).
-
-**Further breaks you see in these verses don't block this ruling.** a56 asks only whether these 15 breaks are right. Mark any others and each is traced to what holds it: a58's class, a framework limit (atu-method), or a v4 pin.
-
-Record: [`2-evidence/matrix-pass-audit-2026-12-01.md`](2-evidence/matrix-pass-audit-2026-12-01.md).
-
-**Recommend: switch on, for these 15.** Con: it is the matrix's first live use. What it fixes is small next to a58's class, which is where the edition's coarseness really sits.
-
----
-
-### a57 — [2026-12-01] Switch on m45 (descriptive participial asides) — changes 2 verses?
-
-**Context.** m45 is now framework §2.1 named class 1 (atu-method m80/m81). The detector is rebuilt to the adopted text and passes calibration on the framework's own cases ([`2-evidence/m45-measure-2026-12-01.md`](2-evidence/m45-measure-2026-12-01.md)). It licenses only the cases the words settle: the aside describes a noun identified by its **name**, and its own words rule out the sentence's subject ("having received **its** name"). Switching it on changes exactly two verses:
-- **Mosiah 18:4:** "…to a place which was called Mormon, / having received its name from the king, being in the borders of the land having been infested, by times or at seasons, by wild beasts."
-- **Alma 6:7:** "…which was in the valley that was called Gideon, / being called after the man who was slain by the hand of Nehor with the sword."
-
-202 other candidates are in doubt and wait for v3/v4. Among them is 18:4's second aside "being in the borders …": the words can't show whether it describes the place or the land.
-
-**Recommend: switch on.** Both lines are the framework's own worked examples. Con: 18:4 then splits once, not twice as the worked example shows; the second split would be a v4 pin.
-
-**Added 2026-12-02 — your own lineation of 18:4** breaks at all three asides: "/ having received its name from the king, / being in the borders of the land / having been infested, by times or at seasons, by wild beasts." Switching m45 on gives only the first. The other two are cases the framework itself sends to v4: the second is stacked on the first, and the third is nested inside the second (framework §2.1 class 1). If you want them, the route is a v4 ruling on those two lines, separate from switching m45 on: *"a57: on, and pin 18:4's two later asides."*
+**Recommend: (a).** Con: a58's joins stay as published until the simulation is judged.
 
 ---
 
