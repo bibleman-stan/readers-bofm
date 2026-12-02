@@ -1,0 +1,1712 @@
+
+################ PTA: 12 sampled of 464 verses (155 line-deciding) ################
+
+[PTA 1] alma 37:28  commits=['ee9adf6']  line-deciding=True  sentences-now=1
+  TEXT: For behold, there is a curse upon all this land, that destruction shall come upon all those workers of darkness, according to the power of God, when they are fully ripe; therefore I desire that this people might not be destroyed.
+   word "come"@72  ctx: , that destruction shall [come] upon all those workers
+      was : parataxis <- "is"@18
+      now : ccomp <- "is"@18
+      stripped-A: neither                  gave acl <- "curse"@23
+      stripped-B: neither                  gave acl <- "curse"@23
+      llm-direct: neither                  gave acl <- "curse"@23
+   LINES with pre-lever-2 parse:
+      | For behold, there is a curse upon all this land,
+      | that destruction shall come upon all those workers of darkness, according to the power of God, when they are fully ripe;
+      | therefore I desire that this people might not be destroyed.
+   LINES with live parse (published):
+      | For behold, there is a curse upon all this land, that destruction shall come upon all those workers of darkness, according to the power of God, when they are fully ripe;
+      | therefore I desire that this people might not be destroyed.
+   PROPOSAL: The verse contains two surface-identical that-marked finite content clauses: token 16 (come, 'that destruction shall come') and token 46 (destroyed, 'that this people might not be destroyed'). Token 46 is correctly labeled ccomp. Token 16 is labeled parataxis off the root (token 5, 'is'). Under the project rule that parataxis ≡ ccomp for a finite content clause, and that surface-identical sibling | The verse contains two surface-identical that-marked finite content clauses: token 16 (come, 'that destruction shall come') and token 46 (destroyed, 'that this people might not be destroyed'). Token 46 is correctly labeled ccomp. Token 16 is labeled parataxis off the root (token 5, 'is'). Under th
+
+[PTA 2] helaman 5:12  commits=['ee9adf6']  line-deciding=True  sentences-now=1
+  TEXT: And now, my sons, remember, remember that it is upon the rock of our Redeemer, who is Christ, the Son of God, that ye must build your foundation; that when the devil shall send forth his mighty winds, yea, his shafts in the whirlwind, yea, when all his hail and his mighty storm shall beat upon you, it shall have no power over you to drag you down to the gulf of misery and endless wo, because of the rock upon which ye are built, which is a sure foundation, a foundation whereon if men build they can not fall.
+   word "build"@123  ctx: , that ye must [build] your foundation ; that
+      was : conj <- "Christ"@86
+      now : acl:relcl <- "rock"@57
+      stripped-A: head=edit,label-differs  gave parataxis <- "rock"@57
+      stripped-B: head=edit,label-differs  gave parataxis <- "rock"@57
+      llm-direct: neither                  gave advcl <- "is"@45
+   word "have"@309  ctx: you , it shall [have] no power over you
+      was : parataxis <- "remember"@28
+      now : ccomp <- "remember"@28
+      stripped-A: edit                     gave ccomp <- "remember"@28
+      stripped-B: edit                     gave ccomp <- "remember"@28
+      llm-direct: edit                     gave ccomp <- "remember"@28
+   LINES with pre-lever-2 parse:
+      | And now, my sons, remember, remember that it is upon the rock of our Redeemer, who is Christ, the Son of God,
+      | that ye must build your foundation;
+      | that when the devil shall send forth his mighty winds,
+      | yea, his shafts in the whirlwind,
+      | yea, when all his hail and his mighty storm shall beat upon you,
+      | it shall have no power over you to drag you down to the gulf of misery and endless wo, because of the rock upon which ye are built, which is a sure foundation, a foundation whereon if men build they cannot fall.
+   LINES with live parse (published):
+      | And now, my sons, remember, remember that it is upon the rock of our Redeemer, who is Christ, the Son of God, that ye must build your foundation; that when the devil shall send forth his mighty winds,
+      | yea, his shafts in the whirlwind,
+      | yea, when all his hail and his mighty storm shall beat upon you,
+      | it shall have no power over you to drag you down to the gulf of misery and endless wo, because of the rock upon which ye are built, which is a sure foundation, a foundation whereon if men build they cannot fall.
+   PROPOSAL: The anomaly flags three 'that' SCONJ markers whose clause-heads receive asymmetric deprels: ccomp (token 15), conj (token 32), parataxis (token 72). Two edits are required. EDIT 1 — token 32 (build), HEAD 22→15, DEPREL conj→acl:relcl. The current parse attaches build(32) as conj of Christ(22), which is incoherent: a finite SCONJ-marked clause cannot be a conjunct of a proper noun. The source read | The anomaly flags three 'that' SCONJ markers whose clause-heads receive asymmetric deprels: ccomp (token 15), conj (token 32), parataxis (token 72). Two edits are required. EDIT 1 — token 32 (build), HEAD 22→15, DEPREL conj→acl:relcl. The current parse attaches build(32) as conj of Christ(22), whi
+
+[PTA 3] jacob 5:54  commits=['ee9adf6']  line-deciding=True  sentences-now=2
+  TEXT: And, behold, the roots of the natural branches of the tree which I planted whithersoever I would are yet alive; wherefore, that I may preserve them also for mine own purpose, I will take of the branches of this tree, and I will graft them in unto them. Yea, I will graft in unto them the branches of their mother tree, that I may preserve the roots also unto mine own self, that when they shall be sufficiently strong perhaps they may bring forth good fruit unto me, and I may yet have glory in the fruit of my vineyard.
+   word "preserve"@330  ctx: , that I may [preserve] the roots also unto
+      was : parataxis <- "graft"@265
+      now : advcl <- "graft"@265
+      stripped-A: neither                  gave acl:relcl <- "tree"@313
+      stripped-B: neither                  gave acl:relcl <- "tree"@313
+      llm-direct: edit                     gave advcl <- "graft"@265
+   LINES with pre-lever-2 parse:
+      | And, behold, the roots of the natural branches of the tree which I planted whithersoever I would are yet alive;
+      | wherefore, that I may preserve them also for mine own purpose,
+      | I will take of the branches of this tree,
+      | and I will graft them in unto them.
+      | Yea, I will graft in unto them the branches of their mother tree,
+      | that I may preserve the roots also unto mine own self,
+      | that when they shall be sufficiently strong perhaps they may bring forth good fruit unto me,
+      | and I may yet have glory in the fruit of my vineyard.
+   LINES with live parse (published):
+      | And, behold, the roots of the natural branches of the tree which I planted whithersoever I would are yet alive;
+      | wherefore, that I may preserve them also for mine own purpose, I will take of the branches of this tree,
+      | and I will graft them in unto them.
+      | Yea, I will graft in unto them the branches of their mother tree, that I may preserve the roots also unto mine own self,
+      | that when they shall be sufficiently strong perhaps they may bring forth good fruit unto me,
+      | and I may yet have glory in the fruit of my vineyard.
+   PROPOSAL: In jacob_5_54_s1, there are two "that"-introduced purpose clauses. The first (token 19, "preserve") is tagged parataxis→graft(5), while the second (token 38, "bring") is tagged advcl→preserve(19). Both are finite purpose clauses introduced by "that" (SCONJ mark). Per project rules, parataxis ≡ ccomp for finite content clauses, and a "that"-purpose clause should be advcl, not parataxis. The fix is | In jacob_5_54_s1, there are two "that"-introduced purpose clauses. The first (token 19, "preserve") is tagged parataxis→graft(5), while the second (token 38, "bring") is tagged advcl→preserve(19). Both are finite purpose clauses introduced by "that" (SCONJ mark). Per project rules, parataxis ≡ cco
+
+[PTA 4] 1nephi 19:23  commits=['ee9adf6']  line-deciding=True  sentences-now=1
+  TEXT: And I did read many things unto them which were written in the books of Moses; but that I might more fully persuade them to believe in the Lord their Redeemer I did read unto them that which was written by the prophet Isaiah; for I did liken all scriptures unto us, that it might be for our profit and learning.
+   word "persuade"@107  ctx: I might more fully [persuade] them to believe in
+      was : conj <- "read"@10
+      now : advcl <- "read"@165
+      stripped-A: base                     gave conj <- "read"@10
+      stripped-B: base                     gave conj <- "read"@10
+      llm-direct: edit                     gave advcl <- "read"@165
+   word "written"@195  ctx: them that which was [written] by the prophet Isaiah
+      was : acl:relcl <- "Redeemer"@150
+      now : acl:relcl <- "that"@180
+      stripped-A: base                     gave acl:relcl <- "Redeemer"@150
+      stripped-B: base                     gave acl:relcl <- "Redeemer"@150
+      llm-direct: neither                  gave obj <- "read"@165
+   LINES with pre-lever-2 parse:
+      | And I did read many things unto them which were written in the books of Moses;
+      | but that I might more fully persuade them to believe in the Lord their Redeemer I did read unto them that which was written by the prophet Isaiah;
+      | for I did liken all scriptures unto us,
+      | that it might be for our profit and learning.
+   LINES with live parse (published):
+      | And I did read many things unto them which were written in the books of Moses;
+      | but that I might more fully persuade them to believe in the Lord their Redeemer I did read unto them that which was written by the prophet Isaiah;
+      | for I did liken all scriptures unto us, that it might be for our profit and learning.
+   PROPOSAL: The PARALLEL_THAT_ASYMMETRY is a symptom of Stanza mis-attaching token 35 'read' (the second main clause, "I did read unto them that which was written by the prophet Isaiah") as acl:relcl on token 32 'Redeemer'. That attachment is wrong: this is a coordinate main clause parallel to the root 'read' (token 4). With token 35 wrongly parented to 32, Stanza had no available main-clause host for the fro | The PARALLEL_THAT_ASYMMETRY is a symptom of Stanza mis-attaching token 35 'read' (the second main clause, "I did read unto them that which was written by the prophet Isaiah") as acl:relcl on token 32 'Redeemer'. That attachment is wrong: this is a coordinate main clause parallel to the root 'read
+
+[PTA 5] alma 23:16  commits=['ee9adf6']  line-deciding=True  sentences-now=1
+  TEXT: And now it came to pass that the king and those who were converted were desirous that they might have a name, that thereby they might be distinguished from their brethren; therefore the king consulted with Aaron and many of their priests, concerning the name that they should take upon them, that they might be distinguished.
+   word "distinguished"@137  ctx: thereby they might be [distinguished] from their brethren ;
+      was : advcl <- "desirous"@72
+      now : advcl <- "have"@97
+      stripped-A: neither                  gave acl:relcl <- "name"@104
+      stripped-B: neither                  gave acl:relcl <- "name"@104
+      llm-direct: edit                     gave advcl <- "have"@97
+   LINES with pre-lever-2 parse:
+      | And now it came to pass
+      | that the king and those who were converted were desirous that they might have a name,
+      | that thereby they might be distinguished from their brethren; therefore the king consulted with Aaron and many of their priests, concerning the name that they should take upon them, that they might be distinguished.
+   LINES with live parse (published):
+      | And now it came to pass
+      | that the king and those who were converted were desirous that they might have a name,
+      | that thereby they might be distinguished from their brethren;
+      | therefore the king consulted with Aaron and many of their priests, concerning the name that they should take upon them, that they might be distinguished.
+   PROPOSAL: Token 29 (distinguished, first occurrence) currently attaches to token 16 (desirous) as advcl. The correct head is token 20 (have). Evidence: (1) "thereby" at token 25 is anaphoric to having-a-name — the purpose clause reads "that by means of [the name] they might be distinguished," making it semantically dependent on have-a-name, not on desirous. (2) The verse has explicit parallel architecture: | Token 29 (distinguished, first occurrence) currently attaches to token 16 (desirous) as advcl. The correct head is token 20 (have). Evidence: (1) "thereby" at token 25 is anaphoric to having-a-name — the purpose clause reads "that by means of [the name] they might be distinguished," making it sema
+
+[PTA 6] alma 51:13  commits=['ee9adf6']  line-deciding=True  sentences-now=1
+  TEXT: And it came to pass that when the men who were called king - men had heard that the Lamanites were coming down to battle against them, they were glad in their hearts; and they refused to take up arms, for they were so wroth with the chief judge, and also with the people of liberty, that they would not take up arms to defend their country.
+   word "glad"@143  ctx: them , they were [glad] in their hearts ;
+      was : parataxis <- "came"@7
+      now : ccomp <- "pass"@15
+      stripped-A: neither                  gave parataxis <- "heard"@67
+      stripped-B: neither                  gave parataxis <- "heard"@67
+      llm-direct: edit                     gave ccomp <- "pass"@15
+   word "take"@301  ctx: that they would not [take] up arms to defend
+      was : conj <- "wroth"@216
+      now : advcl <- "wroth"@216
+      stripped-A: neither                  gave acl <- "people"@262
+      stripped-B: neither                  gave acl <- "people"@262
+      llm-direct: edit                     gave advcl <- "wroth"@216
+   LINES with pre-lever-2 parse:
+      | And it came to pass
+      | that when the men who were called king-men had heard that the Lamanites were coming down to battle against them, they were glad in their hearts;
+      | and they refused to take up arms,
+      | for they were so wroth with the chief judge, and also with the people of liberty,
+      | that they would not take up arms to defend their country.
+   LINES with live parse (published):
+      | And it came to pass
+      | that when the men who were called king-men had heard that the Lamanites were coming down to battle against them, they were glad in their hearts;
+      | and they refused to take up arms,
+      | for they were so wroth with the chief judge, and also with the people of liberty, that they would not take up arms to defend their country.
+   PROPOSAL: Three 'that'-marked clauses in this verse have asymmetric parent deprels: parataxis (token 31), ccomp (token 22), conj (token 66). Token 22 is correct — ccomp of 'heard' is the right analysis. Two fixes are needed. (1) Token 31 'glad': the 'it came to pass that' frame rule requires the that-complement to bind to the frame verb 'pass' (token 5) as ccomp, not to 'came' (token 3) as parataxis. The pr | Three 'that'-marked clauses in this verse have asymmetric parent deprels: parataxis (token 31), ccomp (token 22), conj (token 66). Token 22 is correct — ccomp of 'heard' is the right analysis. Two fixes are needed. (1) Token 31 'glad': the 'it came to pass that' frame rule requires the that-compl
+
+[PTA 7] alma 42:31  commits=['ee9adf6']  line-deciding=True  sentences-now=1
+  TEXT: And now, O my son, ye are called of God to preach the word unto this people. And now, my son, go thy way, declare the word with truth and soberness, that thou mayest bring souls unto repentance, that the great plan of mercy may have claim upon them. And may God grant unto you even according to my words. Amen.
+   word "bring"@166  ctx: , that thou mayest [bring] souls unto repentance ,
+      was : parataxis <- "go"@94
+      now : advcl <- "declare"@106
+      stripped-A: neither                  gave acl:relcl <- "word"@118
+      stripped-B: neither                  gave acl:relcl <- "truth"@128
+      llm-direct: edit                     gave advcl <- "declare"@106
+   word "claim"@233  ctx: of mercy may have [claim] upon them . And
+      was : advcl <- "bring"@166
+      now : advcl <- "declare"@106
+      stripped-A: head=base,label-differs  gave ccomp <- "bring"@166
+      stripped-B: head=base,label-differs  gave ccomp <- "bring"@166
+      llm-direct: neither                  gave obj <- "have"@228
+   LINES with pre-lever-2 parse:
+      | And now, O my son, ye are called of God to preach the word unto this people.
+      | And now, my son, go thy way, declare the word with truth and soberness,
+      | that thou mayest bring souls unto repentance, that the great plan of mercy may have claim upon them.
+      | And may God grant unto you
+      | even according to my words.
+      | Amen.
+   LINES with live parse (published):
+      | And now, O my son, ye are called of God to preach the word unto this people. And now, my son, go thy way, declare the word with truth and soberness,
+      | that thou mayest bring souls unto repentance,
+      | that the great plan of mercy may have claim upon them.
+      | And may God grant unto you
+      | even according to my words.
+      | Amen.
+   PROPOSAL: The two 'that'-clauses in alma_42_31_s1 are parallel purpose/result clauses: "that thou mayest bring souls unto repentance" (token 22, bring) and "that the great plan of mercy may have claim upon them" (token 35, claim). Both are introduced by 'that' and modify the same antecedent imperative "declare the word with truth and soberness" (token 11). The baseline gives them asymmetric treatment: token | The two 'that'-clauses in alma_42_31_s1 are parallel purpose/result clauses: "that thou mayest bring souls unto repentance" (token 22, bring) and "that the great plan of mercy may have claim upon them" (token 35, claim). Both are introduced by 'that' and modify the same antecedent imperative "dec
+
+[PTA 8] alma 17:16  commits=['ee9adf6']  line-deciding=True  sentences-now=1
+  TEXT: Therefore, this was the cause for which the sons of Mosiah had undertaken the work, that perhaps they might bring them unto repentance; that perhaps they might bring them to know of the plan of redemption.
+   word "bring"@160  ctx: that perhaps they might [bring] them to know of
+      was : parataxis <- "bring"@108
+      now : conj <- "undertaken"@63
+      stripped-A: head=base,label-differs  gave advcl <- "bring"@108
+      stripped-B: head=base,label-differs  gave advcl <- "bring"@108
+      llm-direct: head=base,label=edit     gave conj <- "bring"@108
+   LINES with pre-lever-2 parse:
+      | Therefore, this was the cause for which the sons of Mosiah had undertaken the work,
+      | that perhaps they might bring them unto repentance; that perhaps they might bring them to know of the plan of redemption.
+   LINES with live parse (published):
+      | Therefore, this was the cause for which the sons of Mosiah had undertaken the work,
+      | that perhaps they might bring them unto repentance;
+      | that perhaps they might bring them to know of the plan of redemption.
+   PROPOSAL: The two 'that perhaps they might bring' clauses are surface-identical parallel purpose/result clauses. Token 22 (first 'bring') attaches to token 14 ('undertaken') as conj. Token 31 (second 'bring') attaches to token 22 as parataxis — a different head and a different deprel. Project rules require: (1) surface-identical sibling clauses receive identical deprels and attach to the same head; (2) para | The two 'that perhaps they might bring' clauses are surface-identical parallel purpose/result clauses. Token 22 (first 'bring') attaches to token 14 ('undertaken') as conj. Token 31 (second 'bring') attaches to token 22 as parataxis — a different head and a different deprel. Project rules require
+
+[PTA 9] alma 20:3  commits=['ee9adf6']  line-deciding=False  sentences-now=1
+  TEXT: Now it came to pass that when Ammon had heard this, he said unto Lamoni: Behold, my brother and brethren are in prison at Middoni, and I go that I may deliver them.
+   word "said"@55  ctx: heard this , he [said] unto Lamoni : Behold
+      was : parataxis <- "came"@7
+      now : ccomp <- "pass"@15
+      stripped-A: edit                     gave ccomp <- "pass"@15
+      stripped-B: head=base,label=edit     gave ccomp <- "came"@7
+      llm-direct: head=base,label=edit     gave ccomp <- "came"@7
+   PROPOSAL: The anomaly is real and has a clean fix. The two 'that'-marked clauses serve structurally different but both finite-complement roles: (1) token 14 'said' is the content complement of the discourse frame 'it came to pass that...', and (2) token 36 'deliver' is the purpose/content complement of 'go'. Stanza attached token 14 as parataxis of 'came' (token 3), bypassing 'pass' (token 5) entirely. The | The anomaly is real and has a clean fix. The two 'that'-marked clauses serve structurally different but both finite-complement roles: (1) token 14 'said' is the content complement of the discourse frame 'it came to pass that...', and (2) token 36 'deliver' is the purpose/content complement of 'go'
+
+[PTA 10] alma 20:14  commits=['ee9adf6']  line-deciding=False  sentences-now=1
+  TEXT: Now the father of Lamoni commanded him that he should slay Ammon with the sword. And he also commanded him that he should not go to the land of Middoni, but that he should return with him to the land of Ishmael.
+   word "return"@172  ctx: but that he should [return] with him to the
+      was : conj <- "commanded"@93
+      now : ccomp <- "commanded"@93
+      stripped-A: neither                  gave conj <- "go"@126
+      stripped-B: neither                  gave conj <- "go"@126
+      llm-direct: neither                  gave conj <- "go"@126
+   PROPOSAL: In alma_20_14_s1, "commanded him" takes two parallel that-complement clauses: "that he should not go..." and "but that he should return...". Token 10 "go" is correctly parsed as ccomp of "commanded" (token 4). Token 21 "return" is parsed as conj of token 4 "commanded" — but conj is wrong here because "return" is not a coordinated main verb; it is the head of a second that-complement clause paralle | In alma_20_14_s1, "commanded him" takes two parallel that-complement clauses: "that he should not go..." and "but that he should return...". Token 10 "go" is correctly parsed as ccomp of "commanded" (token 4). Token 21 "return" is parsed as conj of token 4 "commanded" — but conj is wrong here bec
+
+[PTA 11] mosiah 13:27  commits=['ee9adf6']  line-deciding=False  sentences-now=2
+  TEXT: And now ye have said that salvation cometh by the law of Moses. I say unto you that it is expedient that ye should keep the law of Moses as yet; but I say unto you, that the time shall come when it shall no more be expedient to keep the law of Moses.
+   word "keep"@228  ctx: more be expedient to [keep] the law of Moses
+      was : advcl <- "expedient"@215
+      now : csubj <- "expedient"@215
+      stripped-A: base                     gave advcl <- "expedient"@215
+      stripped-B: base                     gave advcl <- "expedient"@215
+      llm-direct: neither                  gave ccomp <- "expedient"@215
+   PROPOSAL: There are three 'that'-clauses in this verse. Clauses A and C are complements of 'say' (correctly ccomp). Clause B ("that ye should keep") is the clausal subject of 'expedient' with expletive 'it', correctly labeled csubj. The ccomp×2/csubj×1 asymmetry among these three is grammatically motivated — Clause B fills a subject slot, not an object slot — so no correction is needed there. The real asym | There are three 'that'-clauses in this verse. Clauses A and C are complements of 'say' (correctly ccomp). Clause B ("that ye should keep") is the clausal subject of 'expedient' with expletive 'it', correctly labeled csubj. The ccomp×2/csubj×1 asymmetry among these three is grammatically motivated 
+
+[PTA 12] mosiah 2:13  commits=['ee9adf6']  line-deciding=False  sentences-now=1
+  TEXT: Neither have I suffered that ye should be confined in dungeons, nor that ye should make slaves one of another, nor that ye should murder, or plunder, or steal, or commit adultery; nor even have I suffered that ye should commit any manner of wickedness, and have taught you that ye should keep the commandments of the Lord, in all things which he hath commanded you --
+   word "make"@83  ctx: nor that ye should [make] slaves one of another
+      was : conj <- "suffered"@15
+      now : ccomp <- "suffered"@15
+      stripped-A: base                     gave conj <- "suffered"@15
+      stripped-B: base                     gave conj <- "suffered"@15
+      llm-direct: neither                  gave conj <- "confined"@42
+   word "murder"@130  ctx: nor that ye should [murder] , or plunder ,
+      was : conj <- "make"@83
+      now : ccomp <- "suffered"@15
+      stripped-A: base                     gave conj <- "make"@83
+      stripped-B: base                     gave conj <- "make"@83
+      llm-direct: neither                  gave conj <- "confined"@42
+   PROPOSAL: The verse presents three parallel 'nor that ye should X' complement clauses of 'suffered' (token 4): [that ye should be confined] (token 9), [that ye should make slaves] (token 17), and [that ye should murder...] (token 27). Stanza correctly attached token 9 as ccomp of 4, but then attached token 17 as conj of 4 and token 27 as conj of 17, breaking the parallelism. Under UD conventions, each finit | The verse presents three parallel 'nor that ye should X' complement clauses of 'suffered' (token 4): [that ye should be confined] (token 9), [that ye should make slaves] (token 17), and [that ye should murder...] (token 27). Stanza correctly attached token 9 as ccomp of 4, but then attached token
+
+################ PDS: 16 sampled of 712 verses (102 line-deciding) ################
+
+[PDS 1] 3nephi 27:8  commits=['53ddb1b']  line-deciding=True  sentences-now=1
+  TEXT: And how be it my church save it be called in my name? For if a church be called in Moses ' name then it be Moses ' church; or if it be called in the name of a man then it be the church of a man; but if it be called in my name then it is my church, if it so be that they are built upon my gospel.
+   word "church"@113  ctx: it be Moses ' [church] ; or if it
+      was : root (ROOT)
+      now : parataxis <- "save"@24
+      stripped-A: edit                     gave parataxis <- "save"@24
+      stripped-B: edit                     gave parataxis <- "save"@24
+      llm-direct: neither                  gave xcomp <- "be"@103
+   LINES with pre-lever-2 parse:
+      | And how be it my church save it be called in my name? For if a church be called in Moses' name
+      | then it be Moses' church;
+      | or if it be called in the name of a man
+      | then it be the church of a man;
+      | but if it be called in my name
+      | then it is my church, if it so be that they are built upon my gospel.
+   LINES with live parse (published):
+      | And how be it my church save it be called in my name?
+      | For if a church be called in Moses' name
+      | then it be Moses' church;
+      | or if it be called in the name of a man
+      | then it be the church of a man;
+      | but if it be called in my name
+      | then it is my church, if it so be that they are built upon my gospel.
+   PROPOSAL: The verse was split at the "?" punctuation into s0 (the rhetorical question) and s1 (the explanatory "For if..." block). This is the diagnosed PUNCTUATION_DRIVEN_SPLIT: the "?" caused Stanza to begin a new sentence for the "For" continuation, but structurally s1 is an explanatory elaboration of s0, not an independent sentence. The fix: s1's root (token 16, "church") currently has HEAD=0 (sentence | The verse was split at the "?" punctuation into s0 (the rhetorical question) and s1 (the explanatory "For if..." block). This is the diagnosed PUNCTUATION_DRIVEN_SPLIT: the "?" caused Stanza to begin a new sentence for the "For" continuation, but structurally s1 is an explanatory elaboration of s0
+
+[PDS 2] 2nephi 27:27  commits=['64b4703']  line-deciding=True  sentences-now=1
+  TEXT: And wo unto them that seek deep to hide their counsel from the Lord! And their works are in the dark; and they say: Who seeth us, and who knoweth us? And they also say: Surely, your turning of things upside down shall be esteemed as the potter 's clay. But behold, I will show unto them, saith the Lord of Hosts, that I know all their works. For shall the work say of him that made it, he made me not? Or shall the thing framed say of him that framed it, he had no understanding?
+   word "dark"@96  ctx: works are in the [dark] ; and they say
+      was : root (ROOT)
+      now : conj <- "wo"@4
+      stripped-A: base                     gave root (ROOT)
+      stripped-B: head=edit,label-differs  gave parataxis <- "wo"@4
+      llm-direct: neither                  gave obl <- "are"@85
+   word "say"@164  ctx: ? And they also [say] : Surely , your
+      was : root (ROOT)
+      now : conj <- "deep"@27
+      stripped-A: base                     gave root (ROOT)
+      stripped-B: label=edit,head-other    gave conj <- "dark"@96
+      llm-direct: base                     gave root (ROOT)
+   word "show"@271  ctx: behold , I will [show] unto them , saith
+      was : root (ROOT)
+      now : conj <- "them"@12
+      stripped-A: label=edit,head-other    gave conj <- "esteemed"@221
+      stripped-B: neither                  gave ccomp <- "behold"@256
+      llm-direct: base                     gave root (ROOT)
+   word "say"@360  ctx: For shall the work [say] of him that made
+      was : advcl <- "made"@388
+      now : advcl <- "seek"@22
+      stripped-A: base                     gave advcl <- "made"@388
+      stripped-B: neither                  gave ccomp <- "know"@319
+      llm-direct: neither                  gave root (ROOT)
+   word "made"@388  ctx: made it , he [made] me not ? Or
+      was : root (ROOT)
+      now : ccomp <- "that"@17
+      stripped-A: base                     gave root (ROOT)
+      stripped-B: neither                  gave conj <- "say"@360
+      llm-direct: label=edit,head-other    gave ccomp <- "say"@360
+   word "Or"@401  ctx: made me not ? [Or] shall the thing framed
+      was : cc <- "had"@457
+      now : cc <- "seek"@22
+      stripped-A: neither                  gave cc <- "thing"@414
+      stripped-B: neither                  gave cc <- "thing"@414
+      llm-direct: neither                  gave cc <- "say"@427
+   word "shall"@404  ctx: me not ? Or [shall] the thing framed say
+      was : aux <- "had"@457
+      now : aux <- "seek"@22
+      stripped-A: neither                  gave conj <- "made"@388
+      stripped-B: neither                  gave conj <- "made"@388
+      llm-direct: neither                  gave aux <- "say"@427
+   word "thing"@414  ctx: ? Or shall the [thing] framed say of him
+      was : nsubj <- "had"@457
+      now : nsubj <- "seek"@22
+      stripped-A: neither                  gave conj <- "made"@388
+      stripped-B: neither                  gave conj <- "made"@388
+      llm-direct: neither                  gave nsubj <- "say"@427
+   word "say"@427  ctx: shall the thing framed [say] of him that framed
+      was : xcomp <- "framed"@420
+      now : conj <- "that"@17
+      stripped-A: base                     gave xcomp <- "framed"@420
+      stripped-B: base                     gave xcomp <- "framed"@420
+      llm-direct: neither                  gave root (ROOT)
+   word "had"@457  ctx: framed it , he [had] no understanding ?
+      was : root (ROOT)
+      now : ccomp <- "seek"@22
+      stripped-A: neither                  gave conj <- "framed"@443
+      stripped-B: neither                  gave conj <- "framed"@443
+      llm-direct: label=edit,head-other    gave ccomp <- "say"@427
+   LINES with pre-lever-2 parse:
+      | And wo unto them that seek deep to hide their counsel from the Lord!
+      | And their works are in the dark;
+      | and they say:
+      | Who seeth us,
+      | and who knoweth us?
+      | And they also say:
+      | Surely, your turning of things upside down shall be esteemed as the potter's clay.
+      | But behold, I will show unto them, saith the Lord of Hosts, that I know all their works. For shall the work say of him that made it,
+      | he made me not?
+      | Or shall the thing framed say of him that framed it, he had no understanding?
+   LINES with live parse (published):
+      | And wo unto them that seek deep to hide their counsel from the Lord!
+      | And their works are in the dark;
+      | and they say:
+      | Who seeth us,
+      | and who knoweth us?
+      | And they also say:
+      | Surely, your turning of things upside down shall be esteemed as the potter's clay.
+      | But behold, I will show unto them, saith the Lord of Hosts, that I know all their works.
+      | For shall the work say of him that made it,
+      | he made me not? Or shall the thing framed say of him that framed it, he had no understanding?
+   PROPOSAL: The verse 2 Nephi 27:27 is one continuous paratactic sequence: a woe pronouncement (s0), followed by coordinate clauses describing what those people do (s1, s2), then the Lord's response (s3), then two parallel rhetorical questions providing the reason for that response (s4, s5). Stanza split it into 6 sentences at punctuation marks (! ? . . ?), generating 5 continuation sentences each opening | The verse 2 Nephi 27:27 is one continuous paratactic sequence: a woe pronouncement (s0), followed by coordinate clauses describing what those people do (s1, s2), then the Lord's response (s3), then two parallel rhetorical questions providing the reason for that response (s4, s5). Stanza split it into
+
+[PDS 3] 4nephi 1:41  commits=['64b4703']  line-deciding=True  sentences-now=1
+  TEXT: And they did still continue to build up churches unto themselves, and adorn them with all manner of precious things. And thus did two hundred and fifty years pass away, and also two hundred and sixty years.
+   word "did"@126  ctx: things . And thus [did] two hundred and fifty
+      was : root (ROOT)
+      now : conj <- "continue"@19
+      stripped-A: base                     gave root (ROOT)
+      stripped-B: edit                     gave conj <- "continue"@19
+      llm-direct: neither                  gave aux <- "pass"@158
+   LINES with pre-lever-2 parse:
+      | And they did still continue to build up churches unto themselves, and adorn them with all manner of precious things.
+      | And thus did two hundred and fifty years pass away, and also two hundred and sixty years.
+   LINES with live parse (published):
+      | And they did still continue to build up churches unto themselves, and adorn them with all manner of precious things. And thus did two hundred and fifty years pass away, and also two hundred and sixty years.
+   PROPOSAL: The period after s0 is a punctuation-driven artificial sentence boundary. s1 opens with "And thus" — a coordinator introducing a continuation narrative clause at the same level as s0. The two clauses are coordinate top-level events: s0 = "they did continue to build up churches and adorn them"; s1 = "two hundred and fifty years pass away (and also two hundred and sixty years)." The fix reconnects s | The period after s0 is a punctuation-driven artificial sentence boundary. s1 opens with "And thus" — a coordinator introducing a continuation narrative clause at the same level as s0. The two clauses are coordinate top-level events: s0 = "they did continue to build up churches and adorn them"; s1
+
+[PDS 4] 2nephi 31:14  commits=['64b4703']  line-deciding=True  sentences-now=1
+  TEXT: But, behold, my beloved brethren, thus came the voice of the Son unto me, saying: After ye have repented of your sins, and witnessed unto the Father that ye are willing to keep my commandments, by the baptism of water, and have received the baptism of fire and of the Holy Ghost, and can speak with a new tongue, yea, even with the tongue of angels, and after this should deny me, it would have been better for you that ye had not known me.
+   word "repented"@96  ctx: : After ye have [repented] of your sins ,
+      was : root (ROOT)
+      now : ccomp <- "saying"@74
+      stripped-A: edit                     gave ccomp <- "saying"@74
+      stripped-B: head=edit,label-differs  gave advcl <- "saying"@74
+      llm-direct: neither                  gave advcl <- "it"@381
+   LINES with pre-lever-2 parse:
+      | But, behold, my beloved brethren, thus came the voice of the Son unto me, saying:
+      | After ye have repented of your sins, and witnessed unto the Father that ye are willing to keep my commandments, by the baptism of water,
+      | and have received the baptism of fire and of the Holy Ghost, and can speak with a new tongue,
+      | yea, even with the tongue of angels,
+      | and after this should deny me, it would have been better for you that ye had not known me.
+   LINES with live parse (published):
+      | But, behold, my beloved brethren, thus came the voice of the Son unto me, saying:
+      | After ye have repented of your sins, and witnessed unto the Father that ye are willing to keep my commandments, by the baptism of water, and have received the baptism of fire and of the Holy Ghost, and can speak with a new tongue,
+      | yea, even with the tongue of angels,
+      | and after this should deny me, it would have been better for you that ye had not known me.
+   PROPOSAL: The verse is split at the colon after "saying:" — a punctuation-driven artifact. S0 ends with token 19 "saying" (advcl of root "came"). S1 begins with "After ye have repented..." and its root (token 4 "repented", HEAD=0) should attach to S0's "saying" as ccomp: saying introduces the content of the speech, and the entire S1 clause is what was said. Per project rules parataxis ≡ ccomp for finite con | The verse is split at the colon after "saying:" — a punctuation-driven artifact. S0 ends with token 19 "saying" (advcl of root "came"). S1 begins with "After ye have repented..." and its root (token 4 "repented", HEAD=0) should attach to S0's "saying" as ccomp: saying introduces the content of th
+
+[PDS 5] alma 4:5  commits=['79b4083']  line-deciding=True  sentences-now=1
+  TEXT: And it came to pass in the seventh year of the reign of the judges there were about three thousand five hundred souls that united themselves to the church of God and were baptized. And thus ended the seventh year of the reign of the judges over the people of Nephi; and there was continual peace in all that time.
+   word "ended"@190  ctx: baptized . And thus [ended] the seventh year of
+      was : root (ROOT)
+      now : conj <- "came"@7
+      stripped-A: base                     gave root (ROOT)
+      stripped-B: label=edit,head-other    gave conj <- "baptized"@171
+      llm-direct: base                     gave root (ROOT)
+   LINES with pre-lever-2 parse:
+      | And it came to pass
+      | in the seventh year of the reign of the judges there were about three thousand five hundred souls that united themselves to the church of God and were baptized.
+      | And thus ended the seventh year of the reign of the judges over the people of Nephi;
+      | and there was continual peace in all that time.
+   LINES with live parse (published):
+      | And it came to pass
+      | in the seventh year of the reign of the judges there were about three thousand five hundred souls that united themselves to the church of God and were baptized. And thus ended the seventh year of the reign of the judges over the people of Nephi;
+      | and there was continual peace in all that time.
+   PROPOSAL: s1 opens with "And thus ended the seventh year of the reign of the judges" — a classic EModE narrative-closure formula that is paratactically coordinate with s0's main discourse-frame clause "And it came to pass...". Both clauses describe events within the same seventh year. The period after "baptized" is a punctuation-driven sentence boundary, not a structural one. The fix re-joins s1's root ("en | s1 opens with "And thus ended the seventh year of the reign of the judges" — a classic EModE narrative-closure formula that is paratactically coordinate with s0's main discourse-frame clause "And it came to pass...". Both clauses describe events within the same seventh year. The period after "bap
+
+[PDS 6] alma 57:26  commits=['93469eb']  line-deciding=True  sentences-now=1
+  TEXT: And now, their preservation was astonishing to our whole army, yea, that they should be spared while there was a thousand of our brethren who were slain. And we do justly ascribe it to the miraculous power of God, because of their exceeding faith in that which they had been taught to believe -- that there was a just God, and whosoever did not doubt, that they should be preserved by his marvelous power.
+   word "spared"@88  ctx: that they should be [spared] while there was a
+      was : parataxis <- "astonishing"@32
+      now : ccomp <- "astonishing"@32
+      stripped-A: edit                     gave ccomp <- "astonishing"@32
+      stripped-B: edit                     gave ccomp <- "astonishing"@32
+      llm-direct: neither                  gave advcl <- "astonishing"@32
+   word "ascribe"@171  ctx: And we do justly [ascribe] it to the miraculous
+      was : root (ROOT)
+      now : conj <- "astonishing"@32
+      stripped-A: base                     gave root (ROOT)
+      stripped-B: label=edit,head-other    gave conj <- "spared"@88
+      llm-direct: base                     gave root (ROOT)
+   LINES with pre-lever-2 parse:
+      | And now, their preservation was astonishing to our whole army,
+      | yea, that they should be spared while there was a thousand of our brethren who were slain.
+      | And we do justly ascribe it to the miraculous power of God, because of their exceeding faith in that which they had been taught to believe
+      | --that there was a just God,
+      | and whosoever did not doubt, that they should be preserved by his marvelous power.
+   LINES with live parse (published):
+      | And now, their preservation was astonishing to our whole army,
+      | yea, that they should be spared while there was a thousand of our brethren who were slain.
+      | And we do justly ascribe it to the miraculous power of God, because of their exceeding faith in that which they had been taught to believe--that there was a just God,
+      | and whosoever did not doubt, that they should be preserved by his marvelous power.
+   PROPOSAL: Two fixes required. Fix 1 — re-join the punctuation-split continuation sentence. s1 opens with "And we do justly ascribe it…", a coordinator-led clause that continues s0's thought. The Stanza sentence boundary at the period before it is a punctuation artifact. The structural fix: s1's root `ascribe` (s1 t5, HEAD=0, DEPREL=root) must attach to s0's root `astonishing` (s0 t7) as `conj`. The coordin | Two fixes required. Fix 1 — re-join the punctuation-split continuation sentence. s1 opens with "And we do justly ascribe it…", a coordinator-led clause that continues s0's thought. The Stanza sentence boundary at the period before it is a punctuation artifact. The structural fix: s1's root `ascrib
+
+[PDS 7] 1nephi 2:11  commits=['93469eb']  line-deciding=True  sentences-now=1
+  TEXT: Now this he spake because of the stiffneckedness of Laman and Lemuel; for behold they did murmur in many things against their father, because he was a visionary man, and had led them out of the land of Jerusalem, to leave the land of their inheritance, and their gold, and their silver, and their precious things, to perish in the wilderness. And this they said he had done because of the foolish imaginations of his heart.
+   word "done"@369  ctx: they said he had [done] because of the foolish
+      was : root (ROOT)
+      now : parataxis <- "murmur"@90
+      stripped-A: base                     gave root (ROOT)
+      stripped-B: neither                  gave ccomp <- "said"@357
+      llm-direct: neither                  gave ccomp <- "said"@357
+   LINES with pre-lever-2 parse:
+      | Now this he spake because of the stiffneckedness of Laman and Lemuel; for behold they did murmur in many things against their father,
+      | because he was a visionary man, and had led them out of the land of Jerusalem, to leave the land of their inheritance, and their gold, and their silver, and their precious things, to perish in the wilderness.
+      | And this they said he had done because of the foolish imaginations of his heart.
+   LINES with live parse (published):
+      | Now this he spake because of the stiffneckedness of Laman and Lemuel;
+      | for behold they did murmur in many things against their father,
+      | because he was a visionary man, and had led them out of the land of Jerusalem, to leave the land of their inheritance, and their gold, and their silver, and their precious things, to perish in the wilderness.
+      | And this they said he had done because of the foolish imaginations of his heart.
+   PROPOSAL: s1 opens with "And" and describes a continuation of what Laman and Lemuel murmured — specifically what they said about why Lehi had led them out. This is a punctuation-driven split at a sentence boundary that is not a structural boundary. The period ending s0 and the "And" opening s1 reflect the same paratactic coordinate chain as the murmuring content in s0. Structural diagnosis of s1: "And this | s1 opens with "And" and describes a continuation of what Laman and Lemuel murmured — specifically what they said about why Lehi had led them out. This is a punctuation-driven split at a sentence boundary that is not a structural boundary. The period ending s0 and the "And" opening s1 reflect the s
+
+[PDS 8] omni 1:18  commits=['79b4083']  line-deciding=True  sentences-now=1
+  TEXT: But it came to pass that Mosiah caused that they should be taught in his language. And it came to pass that after they were taught in the language of Mosiah, Zarahemla gave a genealogy of his fathers, according to his memory; and they are written, but not in these plates.
+   word "came"@90  ctx: language . And it [came] to pass that after
+      was : root (ROOT)
+      now : conj <- "came"@7
+      stripped-A: base                     gave root (ROOT)
+      stripped-B: edit                     gave conj <- "came"@7
+      llm-direct: base                     gave root (ROOT)
+   LINES with pre-lever-2 parse:
+      | But it came to pass
+      | that Mosiah caused that they should be taught in his language.
+      | And it came to pass
+      | that after they were taught in the language of Mosiah,
+      | Zarahemla gave a genealogy of his fathers, according to his memory;
+      | and they are written, but not in these plates.
+   LINES with live parse (published):
+      | But it came to pass
+      | that Mosiah caused that they should be taught in his language.
+      | And it came to pass
+      | that after they were taught in the language of Mosiah, Zarahemla gave a genealogy of his fathers, according to his memory;
+      | and they are written, but not in these plates.
+   PROPOSAL: The verse contains two parallel "it came to pass" discourse-frames: s0 ("But it came to pass that Mosiah caused...") and s1 ("And it came to pass that after they were taught... Zarahemla gave..."). Stanza split these into two sentences at the period following s0, treating s1's "And" as beginning a new root. This is a punctuation-driven artifact: the "And" opening s1 is a coordinator signaling that | The verse contains two parallel "it came to pass" discourse-frames: s0 ("But it came to pass that Mosiah caused...") and s1 ("And it came to pass that after they were taught... Zarahemla gave..."). Stanza split these into two sentences at the period following s0, treating s1's "And" as beginning 
+
+[PDS 9] alma 22:16  commits=['53ddb1b']  line-deciding=True  sentences-now=1
+  TEXT: But Aaron said unto him: If thou desirest this thing, if thou wilt bow down before God, yea, if thou wilt repent of all thy sins, and will bow down before God, and call on his name in faith, believing that ye shall receive, then shalt thou receive the hope which thou desirest.
+   word "receive"@240  ctx: , then shalt thou [receive] the hope which thou
+      was : root (ROOT)
+      now : ccomp <- "said"@10
+      stripped-A: head=edit,label-differs  gave parataxis <- "said"@10
+      stripped-B: neither                  gave parataxis <- "bow"@139
+      llm-direct: base                     gave root (ROOT)
+   LINES with pre-lever-2 parse:
+      | But Aaron said unto him:
+      | If thou desirest this thing, if thou wilt bow down before God,
+      | yea, if thou wilt repent of all thy sins, and will bow down before God, and call on his name in faith, believing that ye shall receive, then shalt thou receive the hope which thou desirest.
+   LINES with live parse (published):
+      | But Aaron said unto him:
+      | If thou desirest this thing, if thou wilt bow down before God,
+      | yea, if thou wilt repent of all thy sins,
+      | and will bow down before God,
+      | and call on his name in faith,
+      | believing that ye shall receive, then shalt thou receive the hope which thou desirest.
+   PROPOSAL: The verse is split into s0 ("But Aaron said unto him :") and s1 (Aaron's full conditional speech). The colon after "him" is punctuation driving the sentence break — s1 contains the direct reported speech of Aaron, which is the ccomp of "said" in s0. The split is a punctuation artifact: "If thou desirest..." opens s1 with a subordinator because Stanza treated the colon as a sentence boundary. The f | The verse is split into s0 ("But Aaron said unto him :") and s1 (Aaron's full conditional speech). The colon after "him" is punctuation driving the sentence break — s1 contains the direct reported speech of Aaron, which is the ccomp of "said" in s0. The split is a punctuation artifact: "If thou d
+
+[PDS 10] 2nephi 30:3  commits=['53ddb1b']  line-deciding=True  sentences-now=1
+  TEXT: And now, I would prophesy somewhat more concerning the Jews and the Gentiles. For after the book of which I have spoken shall come forth, and be written unto the Gentiles, and sealed up again unto the Lord, there shall be many which shall believe the words which are written; and they shall carry them forth unto the remnant of our seed.
+   word "come"@126  ctx: I have spoken shall [come] forth , and be
+      was : root (ROOT)
+      now : parataxis <- "prophesy"@17
+      stripped-A: edit                     gave parataxis <- "prophesy"@17
+      stripped-B: edit                     gave parataxis <- "prophesy"@17
+      llm-direct: neither                  gave advcl <- "be"@219
+   LINES with pre-lever-2 parse:
+      | And now, I would prophesy somewhat more concerning the Jews and the Gentiles.
+      | For after the book of which I have spoken shall come forth, and be written unto the Gentiles, and sealed up again unto the Lord, there shall be many which shall believe the words which are written;
+      | and they shall carry them forth unto the remnant of our seed.
+   LINES with live parse (published):
+      | And now, I would prophesy somewhat more concerning the Jews and the Gentiles. For after the book of which I have spoken shall come forth, and be written unto the Gentiles, and sealed up again unto the Lord, there shall be many which shall believe the words which are written;
+      | and they shall carry them forth unto the remnant of our seed.
+   PROPOSAL: s1 is a punctuation-driven split from s0. The period after "Gentiles" is zero-force; "For after the book... there shall be many... and they shall carry them forth" is the elaborative prophetic content that belongs under "I would prophesy" in s0. s1's root token 11 (come) must reattach to s0's root token 6 (prophesy) as parataxis. In merged-sentence token numbering (s0 = tokens 1-15, s1 = tokens 16 | s1 is a punctuation-driven split from s0. The period after "Gentiles" is zero-force; "For after the book... there shall be many... and they shall carry them forth" is the elaborative prophetic content that belongs under "I would prophesy" in s0. s1's root token 11 (come) must reattach to s0's roo
+
+[PDS 11] 3nephi 18:39  commits=['53ddb1b']  line-deciding=True  sentences-now=1
+  TEXT: And while they were overshadowed he departed from them, and ascended into heaven. And the disciples saw and did bear record that he ascended again into heaven.
+   word "saw"@100  ctx: . And the disciples [saw] and did bear record
+      was : root (ROOT)
+      now : conj <- "departed"@36
+      stripped-A: base                     gave root (ROOT)
+      stripped-B: edit                     gave conj <- "departed"@36
+      llm-direct: base                     gave root (ROOT)
+   LINES with pre-lever-2 parse:
+      | And while they were overshadowed he departed from them, and ascended into heaven.
+      | And the disciples saw and did bear record that he ascended again into heaven.
+   LINES with live parse (published):
+      | And while they were overshadowed he departed from them,
+      | and ascended into heaven.
+      | And the disciples saw and did bear record that he ascended again into heaven.
+   PROPOSAL: s1 opens with coordinator "And" and is a continuation of s0 — a textbook punctuation-driven split. The two clauses ("he departed … and ascended into heaven" / "the disciples saw and did bear record that he ascended again into heaven") are coordinate. The fix is to reattach s1's root "saw" (s1:4) as conj of s0's root "departed" (s0:7), changing HEAD from 0 to 7 and DEPREL from root to conj. The cc | s1 opens with coordinator "And" and is a continuation of s0 — a textbook punctuation-driven split. The two clauses ("he departed … and ascended into heaven" / "the disciples saw and did bear record that he ascended again into heaven") are coordinate. The fix is to reattach s1's root "saw" (s1:4) a
+
+[PDS 12] 2nephi 2:1  commits=['64b4703']  line-deciding=False  sentences-now=1
+  TEXT: And now, Jacob, I speak unto you: Thou art my firstborn in the days of my tribulation in the wilderness. And behold, in thy childhood thou hast suffered afflictions and much sorrow, because of the rudeness of thy brethren.
+   word "firstborn"@46  ctx: : Thou art my [firstborn] in the days of
+      was : root (ROOT)
+      now : parataxis <- "speak"@18
+      stripped-A: head=edit,label-differs  gave ccomp <- "speak"@18
+      stripped-B: head=edit,label-differs  gave ccomp <- "speak"@18
+      llm-direct: neither                  gave xcomp <- "art"@39
+   word "suffered"@144  ctx: thy childhood thou hast [suffered] afflictions and much sorrow
+      was : root (ROOT)
+      now : conj <- "Jacob"@9
+      stripped-A: base                     gave root (ROOT)
+      stripped-B: label=edit,head-other    gave conj <- "speak"@18
+      llm-direct: base                     gave root (ROOT)
+   PROPOSAL: The verse was split into three Stanza sentences at the colon (s0→s1) and at the period (s1→s2). Both splits are punctuation-driven artifacts. Structurally: s0 ends with the speech-introduction frame "I speak unto you"; s1 ("Thou art my firstborn...") is the direct speech content and should attach to speak (s0.7) as parataxis — the standard UD relation for direct speech after a speech verb. s2 ("An | The verse was split into three Stanza sentences at the colon (s0→s1) and at the period (s1→s2). Both splits are punctuation-driven artifacts. Structurally: s0 ends with the speech-introduction frame "I speak unto you"; s1 ("Thou art my firstborn...") is the direct speech content and should attach
+
+[PDS 13] mormon 8:3  commits=['79b4083']  line-deciding=False  sentences-now=1
+  TEXT: And my father also was killed by them, and I even remain alone to write the sad tale of the destruction of my people. But behold, they are gone, and I fulfil the commandment of my father. And whether they will slay me, I know not.
+   word "gone"@139  ctx: behold , they are [gone] , and I fulfil
+      was : root (ROOT)
+      now : conj <- "killed"@23
+      stripped-A: neither                  gave ccomp <- "behold"@122
+      stripped-B: neither                  gave ccomp <- "behold"@122
+      llm-direct: base                     gave root (ROOT)
+   word "know"@221  ctx: slay me , I [know] not .
+      was : root (ROOT)
+      now : conj <- "killed"@23
+      stripped-A: base                     gave root (ROOT)
+      stripped-B: neither                  gave parataxis <- "slay"@210
+      llm-direct: base                     gave root (ROOT)
+   PROPOSAL: Mormon 8:3 is a textbook PUNCTUATION_DRIVEN_SPLIT. Stanza segmented the verse at the period after "my people" and the period after "my father," producing three sentences. s1 opens with "But" (CCONJ) and s2 opens with "And" (CCONJ) — both are coordinators that signal continuation of the same coordinate chain anchored in s0's root "killed." The punctuation boundaries carry zero structural force unde | Mormon 8:3 is a textbook PUNCTUATION_DRIVEN_SPLIT. Stanza segmented the verse at the period after "my people" and the period after "my father," producing three sentences. s1 opens with "But" (CCONJ) and s2 opens with "And" (CCONJ) — both are coordinators that signal continuation of the same coord
+
+[PDS 14] 3nephi 20:1  commits=['64b4703']  line-deciding=False  sentences-now=1
+  TEXT: And it came to pass that he commanded the multitude that they should cease to pray, and also his disciples. And he commanded them that they should not cease to pray in their hearts.
+   word "commanded"@115  ctx: disciples . And he [commanded] them that they should
+      was : root (ROOT)
+      now : conj <- "commanded"@28
+      stripped-A: base                     gave root (ROOT)
+      stripped-B: label=edit,head-other    gave conj <- "came"@7
+      llm-direct: base                     gave root (ROOT)
+   PROPOSAL: This is a PUNCTUATION_DRIVEN_SPLIT. The period after S0 is a punctuation artifact — the discourse structure is a single "it came to pass that he commanded..." frame with two coordinate commanded-clauses: (1) "he commanded the multitude that they should cease to pray, and also his disciples" and (2) "he commanded them that they should not cease to pray in their hearts." Stanza split these into two | This is a PUNCTUATION_DRIVEN_SPLIT. The period after S0 is a punctuation artifact — the discourse structure is a single "it came to pass that he commanded..." frame with two coordinate commanded-clauses: (1) "he commanded the multitude that they should cease to pray, and also his disciples" and (2
+
+[PDS 15] 1nephi 17:3  commits=['53ddb1b']  line-deciding=False  sentences-now=2
+  TEXT: And thus we see that the commandments of God must be fulfilled. And if it so be that the children of men keep the commandments of God he doth nourish them, and strengthen them, and provide means whereby they can accomplish the thing which he has commanded them; wherefore, he did provide means for us while we did sojourn in the wilderness.
+   word "provide"@181  ctx: strengthen them , and [provide] means whereby they can
+      was : conj <- "keep"@105
+      now : conj <- "be"@77
+      stripped-A: neither                  gave conj <- "nourish"@142
+      stripped-B: neither                  gave conj <- "nourish"@142
+      llm-direct: neither                  gave conj <- "nourish"@142
+   PROPOSAL: One internal anomaly in s1: the coordinate triplet "nourish ... and strengthen ... and provide" has three parallel main-clause verbs. strengthen (token 22) correctly attaches to nourish (18) as conj. provide (token 26) should be an identical sibling conj attached to nourish (18), but Stanza mis-routed it to keep (11), which is the advcl conditional head — a completely different structural level. T | One internal anomaly in s1: the coordinate triplet "nourish ... and strengthen ... and provide" has three parallel main-clause verbs. strengthen (token 22) correctly attaches to nourish (18) as conj. provide (token 26) should be an identical sibling conj attached to nourish (18), but Stanza mis-r
+
+[PDS 16] 2nephi 2:30  commits=['64b4703']  line-deciding=False  sentences-now=2
+  TEXT: I have spoken these few words unto you all, my sons, in the last days of my probation; and I have chosen the good part, according to the words of the prophet. And I have none other object save it be the everlasting welfare of your souls. Amen.
+   word "have"@165  ctx: prophet . And I [have] none other object save
+      was : root (ROOT)
+      now : conj <- "spoken"@7
+      stripped-A: base                     gave root (ROOT)
+      stripped-B: label=edit,head-other    gave conj <- "chosen"@98
+      llm-direct: base                     gave root (ROOT)
+   PROPOSAL: The verse contains three parallel "I have [VERB]..." clauses. C1 and C2 are already correctly coordinated within s0 (token 25 'chosen' is conj of token 3 'spoken'). C3 ("And I have none other object save it be the everlasting welfare of your souls") was split into s1 by a period that is a punctuation artifact, not a structural boundary. The opening 'And' is a coordinator continuing the same coordi | The verse contains three parallel "I have [VERB]..." clauses. C1 and C2 are already correctly coordinated within s0 (token 25 'chosen' is conj of token 3 'spoken'). C3 ("And I have none other object save it be the everlasting welfare of your souls") was split into s1 by a period that is a punctua
+
+################ LDA: 12 sampled of 280 verses (63 line-deciding) ################
+
+[LDA 1] words-of-mormon 1:16  commits=['76dd5fe']  line-deciding=True  sentences-now=1
+  TEXT: And after there had been false prophets, and false preachers and teachers among the people, and all these having been punished according to their crimes; and after there having been much contention and many dissensions away unto the Lamanites, behold, it came to pass that king Benjamin, with the assistance of the holy prophets who were among his people --
+   word "been"@177  ctx: and after there having [been] much contention and many
+      was : conj <- "punished"@118
+      now : advcl <- "came"@255
+      stripped-A: base                     gave conj <- "punished"@118
+      stripped-B: base                     gave conj <- "punished"@118
+      llm-direct: neither                  gave aux <- "contention"@187
+   LINES with pre-lever-2 parse:
+      | And after there had been false prophets, and false preachers and teachers among the people, and all these having been punished according to their crimes;
+      | and after there having been much contention and many dissensions away unto the Lamanites,
+      | behold, it came to pass that king Benjamin, with the assistance of the holy prophets who were among his people--
+   LINES with live parse (published):
+      | And after there had been false prophets, and false preachers and teachers among the people, and all these having been punished according to their crimes; and after there having been much contention and many dissensions away unto the Lamanites, behold, it came to pass that king Benjamin, with the assistance of the holy prophets who were among his people--
+   PROPOSAL: Token 5 (been, advcl of came/47, Δ=42) is flagged as a long-distance attachment. The long distance is structurally real — the opening "And after there had been..." clause genuinely precedes the main verb "came to pass" by ~42 tokens. There is no closer correct governor; came (47) is the right head. The actual error is token 33 (the second "been" in "and after there having been much contention..." | Token 5 (been, advcl of came/47, Δ=42) is flagged as a long-distance attachment. The long distance is structurally real — the opening "And after there had been..." clause genuinely precedes the main verb "came to pass" by ~42 tokens. There is no closer correct governor; came (47) is the right head
+
+[LDA 2] alma 52:1  commits=['76dd5fe']  line-deciding=True  sentences-now=1
+  TEXT: And now, it came to pass in the twenty and sixth year of the reign of the judges over the people of Nephi, behold, when the Lamanites awoke on the first morning of the first month, behold, they found Amalickiah was dead in his own tent; and they also saw that Teancum was ready to give them battle on that day.
+   word "found"@194  ctx: , behold , they [found] Amalickiah was dead in
+      was : parataxis <- "came"@12
+      now : ccomp <- "pass"@20
+      stripped-A: label=edit,head-other    gave ccomp <- "behold"@181
+      stripped-B: label=edit,head-other    gave ccomp <- "behold"@181
+      llm-direct: edit                     gave ccomp <- "pass"@20
+   LINES with pre-lever-2 parse:
+      | And now, it came to pass in the twenty and sixth year of the reign of the judges over the people of Nephi,
+      | behold, when the Lamanites awoke on the first morning of the first month, behold, they found Amalickiah was dead in his own tent;
+      | and they also saw that Teancum was ready to give them battle on that day.
+   LINES with live parse (published):
+      | And now, it came to pass
+      | in the twenty and sixth year of the reign of the judges over the people of Nephi, behold, when the Lamanites awoke on the first morning of the first month, behold, they found Amalickiah was dead in his own tent;
+      | and they also saw that Teancum was ready to give them battle on that day.
+   PROPOSAL: Token 44 'found' is attached as parataxis to token 5 'came' (distance 39). Stanza misrooted the apodosis by treating 'found' as a paratactic sibling of the 'came to pass' root, when it is actually the content complement of the frame verb 'pass' (token 7). The project rule is explicit: 'and it came to pass' is a discourse frame; its complement clause BINDS to 'pass'. The clause 'they found Amalicki | Token 44 'found' is attached as parataxis to token 5 'came' (distance 39). Stanza misrooted the apodosis by treating 'found' as a paratactic sibling of the 'came to pass' root, when it is actually the content complement of the frame verb 'pass' (token 7). The project rule is explicit: 'and it cam
+
+[LDA 3] ether 13:2  commits=['76dd5fe']  line-deciding=True  sentences-now=1
+  TEXT: For behold, they rejected all the words of Ether; for he truly told them of all things, from the beginning of man; and that after the waters had receded from off the face of this land it became a choice land above all other lands, a chosen land of the Lord; wherefore the Lord would have that all men should serve him who dwell upon the face thereof;
+   word "have"@283  ctx: wherefore the Lord would [have] that all men should
+      was : parataxis <- "rejected"@17
+      now : parataxis <- "became"@187
+      stripped-A: head=edit,label-differs  gave advcl <- "became"@187
+      stripped-B: head=edit,label-differs  gave advcl <- "became"@187
+      llm-direct: head=base,label-differs  gave conj <- "rejected"@17
+   LINES with pre-lever-2 parse:
+      | For behold, they rejected all the words of Ether; for he truly told them of all things, from the beginning of man;
+      | and that after the waters had receded from off the face of this land it became a choice land above all other lands, a chosen land of the Lord;
+      | wherefore the Lord would have that all men should serve him who dwell upon the face thereof;
+   LINES with live parse (published):
+      | For behold, they rejected all the words of Ether; for he truly told them of all things, from the beginning of man; and that after the waters had receded from off the face of this land it became a choice land above all other lands, a chosen land of the Lord;
+      | wherefore the Lord would have that all men should serve him who dwell upon the face thereof;
+   PROPOSAL: Token 62 'have' (the "wherefore the Lord would have..." clause) is attached as parataxis to token 5 'rejected' at a distance of 57 — the flagged long-distance anomaly. Tracing the semantics: "for he truly told them of all things...and that after the waters had receded...it became a choice land above all other lands, a chosen land of the Lord; wherefore the Lord would have that all men should serv | Token 62 'have' (the "wherefore the Lord would have..." clause) is attached as parataxis to token 5 'rejected' at a distance of 57 — the flagged long-distance anomaly. Tracing the semantics: "for he truly told them of all things...and that after the waters had receded...it became a choice land abo
+
+[LDA 4] ether 8:14  commits=['4534cce']  line-deciding=True  sentences-now=1
+  TEXT: And it came to pass that they all sware unto him, by the God of heaven, and also by the heavens, and also by the earth, and by their heads, that whoso should vary from the assistance which Akish desired should lose his head; and whoso should divulge whatsoever thing Akish made known unto them, the same should lose his life.
+   word "lose"@210  ctx: which Akish desired should [lose] his head ; and
+      was : acl:relcl <- "assistance"@172
+      now : conj <- "vary"@158
+      stripped-A: neither                  gave parataxis <- "came"@7
+      stripped-B: neither                  gave parataxis <- "came"@7
+      llm-direct: neither                  gave ccomp <- "sware"@34
+   word "lose"@311  ctx: , the same should [lose] his life .
+      was : parataxis <- "came"@7
+      now : conj <- "divulge"@242
+      stripped-A: head=edit,label-differs  gave parataxis <- "divulge"@242
+      stripped-B: head=edit,label-differs  gave parataxis <- "divulge"@242
+      llm-direct: label=edit,head-other    gave conj <- "lose"@210
+   LINES with pre-lever-2 parse:
+      | And it came to pass
+      | that they all sware unto him, by the God of heaven, and also by the heavens, and also by the earth, and by their heads,
+      | that whoso should vary from the assistance which Akish desired should lose his head;
+      | and whoso should divulge whatsoever thing Akish made known unto them,
+      | the same should lose his life.
+   LINES with live parse (published):
+      | And it came to pass
+      | that they all sware unto him, by the God of heaven, and also by the heavens, and also by the earth, and by their heads, that whoso should vary from the assistance which Akish desired should lose his head;
+      | and whoso should divulge whatsoever thing Akish made known unto them,
+      | the same should lose his life.
+   PROPOSAL: The sentence has two parallel "whoso" conditional clauses within the oath content ("that whoso should vary... should lose his head; and whoso should divulge... the same should lose his life"). The anomaly is token 66 `lose` attached as parataxis to token 3 `came` (Δ=63). Token 47 `lose` is the apodosis of the first whoso-clause ("whoso should vary... should lose his head"). Stanza incorrectly at | The sentence has two parallel "whoso" conditional clauses within the oath content ("that whoso should vary... should lose his head; and whoso should divulge... the same should lose his life"). The anomaly is token 66 `lose` attached as parataxis to token 3 `came` (Δ=63). Token 47 `lose` is the apod
+
+[LDA 5] 2nephi 25:18  commits=['76dd5fe']  line-deciding=True  sentences-now=1
+  TEXT: Wherefore, he shall bring forth his words unto them, which words shall judge them at the last day, for they shall be given them for the purpose of convincing them of the true Messiah, who was rejected by them; and unto the convincing of them that they need not look forward any more for a Messiah to come, for there should not any come, save it should be a false Messiah which should deceive the people; for there is save one Messiah spoken of by the prophets, and that Messiah is he who should be rejected of the Jews.
+   word "come"@331  ctx: there should not any [come] , save it should
+      was : parataxis <- "bring"@20
+      now : advcl <- "look"@261
+      stripped-A: base                     gave parataxis <- "bring"@20
+      stripped-B: base                     gave parataxis <- "bring"@20
+      llm-direct: edit                     gave advcl <- "look"@261
+   LINES with pre-lever-2 parse:
+      | Wherefore, he shall bring forth his words unto them,
+      | which words shall judge them at the last day,
+      | for they shall be given them for the purpose of convincing them of the true Messiah, who was rejected by them; and unto the convincing of them that they need not look forward any more for a Messiah to come,
+      | for there should not any come,
+      | save it should be a false Messiah which should deceive the people;
+      | for there is save one Messiah spoken of by the prophets,
+      | and that Messiah is he who should be rejected of the Jews.
+   LINES with live parse (published):
+      | Wherefore, he shall bring forth his words unto them,
+      | which words shall judge them at the last day,
+      | for they shall be given them for the purpose of convincing them of the true Messiah, who was rejected by them; and unto the convincing of them that they need not look forward any more for a Messiah to come, for there should not any come,
+      | save it should be a false Messiah which should deceive the people;
+      | for there is save one Messiah spoken of by the prophets,
+      | and that Messiah is he who should be rejected of the Jews.
+   PROPOSAL: Token 70 'come' is the head of the clause "for there should not any come" (tokens 65-70). This clause provides the causal reason for the assertion that "they need not look forward any more for a Messiah to come" (tokens 52-63). The subordinating conjunction 'for' (token 65, mark) marks it as a causal adverbial. Stanza attached it to token 5 'bring' (the root) as parataxis with a span of 65 tokens | Token 70 'come' is the head of the clause "for there should not any come" (tokens 65-70). This clause provides the causal reason for the assertion that "they need not look forward any more for a Messiah to come" (tokens 52-63). The subordinating conjunction 'for' (token 65, mark) marks it as a cau
+
+[LDA 6] alma 60:29  commits=['76dd5fe']  line-deciding=True  sentences-now=1
+  TEXT: Behold it is time, yea, the time is now at hand, that except ye do bestir yourselves in the defence of your country and your little ones, the sword of justice doth hang over you; yea, and it shall fall upon you and visit you even to your utter destruction.
+   word "hang"@164  ctx: sword of justice doth [hang] over you ; yea
+      was : parataxis <- "time"@13
+      now : ccomp <- "hand"@43
+      stripped-A: head=base,label-differs  gave conj <- "time"@13
+      stripped-B: head=base,label-differs  gave conj <- "time"@13
+      llm-direct: label=edit,head-other    gave ccomp <- "is"@33
+   LINES with pre-lever-2 parse:
+      | Behold it is time,
+      | yea, the time is now at hand, that except ye do bestir yourselves in the defence of your country and your little ones,
+      | the sword of justice doth hang over you;
+      | yea, and it shall fall upon you and visit you
+      | even to your utter destruction.
+   LINES with live parse (published):
+      | Behold it is time,
+      | yea, the time is now at hand, that except ye do bestir yourselves in the defence of your country and your little ones, the sword of justice doth hang over you;
+      | yea, and it shall fall upon you and visit you
+      | even to your utter destruction.
+   PROPOSAL: The diagnosed anomaly is hang (token 37) attaching to time (token 4) via parataxis with Δ=33. The sentence has this structure: (1) "Behold it is time" — root at token 4; (2) "yea, the time is now at hand" — parataxis → 4, head = hand (13); (3) "that except ye do bestir yourselves..." — the protasis of a conditional, correctly parsed as advcl → 13 (hand), Δ=6; (4) "the sword of justice doth hang ov | The diagnosed anomaly is hang (token 37) attaching to time (token 4) via parataxis with Δ=33. The sentence has this structure: (1) "Behold it is time" — root at token 4; (2) "yea, the time is now at hand" — parataxis → 4, head = hand (13); (3) "that except ye do bestir yourselves..." — the protas
+
+[LDA 7] alma 37:40  commits=['76dd5fe']  line-deciding=True  sentences-now=1
+  TEXT: And it did work for them according to their faith in God; therefore, if they had faith to believe that God could cause that those spindles should point the way they should go, behold, it was done; therefore they had this miracle, and also many other miracles wrought by the power of God, day by day.
+   word "behold"@176  ctx: they should go , [behold] , it was done
+      was : parataxis <- "work"@11
+      now : discourse <- "done"@191
+      stripped-A: neither                  gave obl <- "go"@172
+      stripped-B: neither                  gave obl <- "go"@172
+      llm-direct: label=edit,head-other    gave discourse <- ?
+   LINES with pre-lever-2 parse:
+      | And it did work for them according to their faith in God;
+      | therefore, if they had faith to believe that God could cause that those spindles should point the way they should go,
+      | behold, it was done;
+      | therefore they had this miracle, and also many other miracles wrought by the power of God, day by day.
+   LINES with live parse (published):
+      | And it did work for them according to their faith in God;
+      | therefore, if they had faith to believe that God could cause that those spindles should point the way they should go, behold, it was done;
+      | therefore they had this miracle, and also many other miracles wrought by the power of God, day by day.
+   PROPOSAL: The sentence has three coordinate parts: (1) "it did work" (root=4), (2) "if they had faith...behold, it was done" (main verb=41), (3) "therefore they had this miracle" (main verb=45). The parataxis chain 4→41→45 is structurally correct; done(41)→4 at Δ=37 is a long but unavoidable attachment given the sentence length and is not a misroot. No fix for token 41. Token 37 "behold" is a discourse inte | The sentence has three coordinate parts: (1) "it did work" (root=4), (2) "if they had faith...behold, it was done" (main verb=41), (3) "therefore they had this miracle" (main verb=45). The parataxis chain 4→41→45 is structurally correct; done(41)→4 at Δ=37 is a long but unavoidable attachment giv
+
+[LDA 8] moroni 7:48  commits=['76dd5fe']  line-deciding=True  sentences-now=2
+  TEXT: Wherefore, my beloved brethren, pray unto the Father with all the energy of heart, that ye may be filled with this love, which he hath bestowed upon all who are true followers of his Son, Jesus Christ; that ye may become the sons of God; that when he shall appear we shall be like him, for we shall see him as he is; that we may have this hope; that we may be purified even as he is pure. Amen.
+   word "become"@214  ctx: ; that ye may [become] the sons of God
+      was : parataxis <- "pray"@32
+      now : parataxis <- "filled"@98
+      stripped-A: neither                  gave acl:relcl <- "Son"@183
+      stripped-B: neither                  gave acl:relcl <- "Son"@183
+      llm-direct: head=base,label-differs  gave advcl <- "pray"@32
+   LINES with pre-lever-2 parse:
+      | Wherefore, my beloved brethren, pray unto the Father with all the energy of heart,
+      | that ye may be filled with this love, which he hath bestowed upon all who are true followers of his Son, Jesus Christ;
+      | that ye may become the sons of God;
+      | that when he shall appear we shall be like him,
+      | for we shall see him as he is;
+      | that we may have this hope;
+      | that we may be purified even as he is pure.
+      | Amen.
+   LINES with live parse (published):
+      | Wherefore, my beloved brethren, pray unto the Father with all the energy of heart, that ye may be filled with this love, which he hath bestowed upon all who are true followers of his Son, Jesus Christ;
+      | that ye may become the sons of God;
+      | that when he shall appear we shall be like him,
+      | for we shall see him as he is;
+      | that we may have this hope;
+      | that we may be purified even as he is pure.
+      | Amen.
+   PROPOSAL: Token 47 (become) is a parataxis-chained "that"-clause parallel to token 22 (filled). Both are purpose complements of "pray" (token 7). Stanza attached 47 directly to 7 at distance 40, triggering the LONG_DISTANCE_ATTACHMENT flag (threshold >30). The five "that"-clauses form a sequential parallel series; the existing parse already chains 62->47, 76->67, 84->76. The minimal and consistent fix is to | Token 47 (become) is a parataxis-chained "that"-clause parallel to token 22 (filled). Both are purpose complements of "pray" (token 7). Stanza attached 47 directly to 7 at distance 40, triggering the LONG_DISTANCE_ATTACHMENT flag (threshold >30). The five "that"-clauses form a sequential parallel
+
+[LDA 9] jacob 6:1  commits=['76dd5fe']  line-deciding=False  sentences-now=1
+  TEXT: And now, behold, my brethren, as I said unto you that I would prophesy, behold, this is my prophecy -- that the things which this prophet Zenos spake, concerning the house of Israel, in the which he likened them unto a tame olive tree, must surely come to pass.
+   word "said"@35  ctx: brethren , as I [said] unto you that I
+      was : advcl <- "come"@246
+      now : advcl <- "prophecy"@91
+      stripped-A: neither                  gave advcl <- "behold"@9
+      stripped-B: neither                  gave advcl <- "behold"@9
+      llm-direct: neither                  gave advcl <- "is"@85
+   PROPOSAL: Token 11 (said) is parsed as advcl attaching to token 55 (come), Δ=44. This is a classic Stanza misroot: the "as I said unto you that I would prophesy" clause is a discourse-framing parenthetical on the speaker's main assertion, not a modifier of the deeply embedded "must surely come to pass" clause. The main predication is "this is my prophecy" (token 24, ROOT). The "as I said" adverbial clause f | Token 11 (said) is parsed as advcl attaching to token 55 (come), Δ=44. This is a classic Stanza misroot: the "as I said unto you that I would prophesy" clause is a discourse-framing parenthetical on the speaker's main assertion, not a modifier of the deeply embedded "must surely come to pass" cla
+
+[LDA 10] alma 1:1  commits=['76dd5fe']  line-deciding=False  sentences-now=1
+  TEXT: Now it came to pass that in the first year of the reign of the judges over the people of Nephi, from this time forward, king Mosiah having gone the way of all the earth, having warred a good warfare, walking uprightly before God, leaving none to reign in his stead; nevertheless he had established laws, and they were acknowledged by the people; therefore they were obliged to abide by the laws which he had made.
+   word "established"@286  ctx: ; nevertheless he had [established] laws , and they
+      was : parataxis <- "came"@7
+      now : ccomp <- "pass"@15
+      stripped-A: neither                  gave parataxis <- "warred"@177
+      stripped-B: neither                  gave parataxis <- "warred"@177
+      llm-direct: edit                     gave ccomp <- "pass"@15
+   word "acknowledged"@318  ctx: , and they were [acknowledged] by the people ;
+      was : conj <- "came"@7
+      now : conj <- "established"@286
+      stripped-A: edit                     gave conj <- "established"@286
+      stripped-B: edit                     gave conj <- "established"@286
+      llm-direct: edit                     gave conj <- "established"@286
+   word "obliged"@366  ctx: ; therefore they were [obliged] to abide by the
+      was : parataxis <- "came"@7
+      now : conj <- "established"@286
+      stripped-A: neither                  gave acl:relcl <- "people"@338
+      stripped-B: neither                  gave acl:relcl <- "people"@338
+      llm-direct: edit                     gave conj <- "established"@286
+   PROPOSAL: Token 61 (established): Stanza attached it as parataxis of came(3), Δ=58. The sentence is "it came to pass that … he had established laws." Under the project rule parataxis≡ccomp for a finite content clause, and the frame rule that the that-complement of "came to pass" binds to the frame verb, the correct head is pass(5) with deprel ccomp. The large distance is inherent to the intervening absolute | Token 61 (established): Stanza attached it as parataxis of came(3), Δ=58. The sentence is "it came to pass that … he had established laws." Under the project rule parataxis≡ccomp for a finite content clause, and the frame rule that the that-complement of "came to pass" binds to the frame verb, th
+
+[LDA 11] 3nephi 10:4  commits=['76dd5fe']  line-deciding=False  sentences-now=1
+  TEXT: O ye people of these great cities which have fallen, who are descendants of Jacob, yea, who are of the house of Israel, how oft have I gathered you as a hen gathereth her chickens under her wings, and have nourished you.
+   word "O"@0  ctx:  [O] ye people of these
+      was : root (ROOT)
+      now : discourse <- "gathered"@135
+      stripped-A: base                     gave root (ROOT)
+      stripped-B: base                     gave root (ROOT)
+      llm-direct: label=edit,head-other    gave discourse <- "people"@5
+   word "people"@5  ctx: O ye [people] of these great cities
+      was : obj <- "O"@0
+      now : vocative <- "gathered"@135
+      stripped-A: base                     gave obj <- "O"@0
+      stripped-B: base                     gave obj <- "O"@0
+      llm-direct: edit                     gave vocative <- "gathered"@135
+   word "gathered"@135  ctx: how oft have I [gathered] you as a hen
+      was : parataxis <- "O"@0
+      now : root (ROOT)
+      stripped-A: base                     gave parataxis <- "O"@0
+      stripped-B: base                     gave parataxis <- "O"@0
+      llm-direct: neither                  gave ccomp <- other-verse
+   word "."@219  ctx: and have nourished you [.] 
+      was : punct <- "O"@0
+      now : punct <- "gathered"@135
+      stripped-A: unaligned                gave unaligned
+      stripped-B: unaligned                gave unaligned
+      llm-direct: unaligned                gave unaligned
+   PROPOSAL: Stanza misrooted the sentence on the interjection "O" (token 1), making "gathered" (token 32) a parataxis child 31 tokens away — the diagnosed anomaly. The sentence is a rhetorical address: "O ye people..." is a long vocative block (tokens 1–26), and "how oft have I gathered you ... and have nourished you" is the main clause. The main finite verb is "gathered" (token 32); it should be ROOT. In UD, | Stanza misrooted the sentence on the interjection "O" (token 1), making "gathered" (token 32) a parataxis child 31 tokens away — the diagnosed anomaly. The sentence is a rhetorical address: "O ye people..." is a long vocative block (tokens 1–26), and "how oft have I gathered you ... and have nour
+
+[LDA 12] ether 15:8  commits=['76dd5fe']  line-deciding=False  sentences-now=1
+  TEXT: And it came to pass that he came to the waters of Ripliancum, which, by interpretation, is large, or to exceed all; wherefore, when they came to these waters they pitched their tents; and Shiz also pitched his tents near unto them; and therefore on the morrow they did come to battle.
+   word "pitched"@163  ctx: to these waters they [pitched] their tents ; and
+      was : parataxis <- "came"@7
+      now : parataxis <- "came"@28
+      stripped-A: base                     gave parataxis <- "came"@7
+      stripped-B: base                     gave parataxis <- "came"@7
+      llm-direct: head=base,label-differs  gave conj <- "came"@7
+   PROPOSAL: Token 37 (pitched) is attached as parataxis to token 3 (came, "it came to pass") at distance 34 — the diagnosed anomaly. Per project rules, "and it came to pass" is a discourse frame and its "that"-complement BINDS to the frame. The "that"-complement is token 8 (came, "he came to the waters of Ripliancum"), which is the ccomp of token 5 (pass). The subsequent narrative clauses — "they pitched thei | Token 37 (pitched) is attached as parataxis to token 3 (came, "it came to pass") at distance 34 — the diagnosed anomaly. Per project rules, "and it came to pass" is a discourse frame and its "that"-complement BINDS to the frame. The "that"-complement is token 8 (came, "he came to the waters of Ri
+
+################ BDD: 10 sampled of 63 verses (13 line-deciding) ################
+
+[BDD 1] helaman 14:31  commits=['76dd5fe']  line-deciding=True  sentences-now=1
+  TEXT: He hath given unto you that ye might know good from evil, and he hath given unto you that ye might choose life or death; and ye can do good and be restored unto that which is good, or have that which is good restored unto you; or ye can do evil, and have that which is evil restored unto you.
+   word "which"@260  ctx: , and have that [which] is evil restored unto
+      was : nsubj:pass <- "restored"@274
+      now : nsubj <- "evil"@269
+      stripped-A: base                     gave nsubj:pass <- "restored"@274
+      stripped-B: base                     gave nsubj:pass <- "restored"@274
+      llm-direct: edit                     gave nsubj <- "evil"@269
+   word "restored"@274  ctx: that which is evil [restored] unto you .
+      was : advcl:relcl <- "evil"@269
+      now : xcomp <- "evil"@269
+      stripped-A: base                     gave advcl:relcl <- "evil"@269
+      stripped-B: base                     gave advcl:relcl <- "evil"@269
+      llm-direct: edit                     gave xcomp <- "have"@250
+   LINES with pre-lever-2 parse:
+      | He hath given unto you that ye might know good from evil,
+      | and he hath given unto you that ye might choose life or death;
+      | and ye can do good and be restored unto that which is good, or have that which is good restored unto you;
+      | or ye can do evil, and have
+      | that which is evil restored unto you.
+   LINES with live parse (published):
+      | He hath given unto you that ye might know good from evil,
+      | and he hath given unto you that ye might choose life or death;
+      | and ye can do good and be restored unto that which is good, or have that which is good restored unto you;
+      | or ye can do evil, and have that which is evil restored unto you.
+   PROPOSAL: The flagged 'that which' obj×2/obl×1 divergence is NOT an error. Token 37 'that' is legitimately obl because the preposition 'unto' (token 36) governs it as an oblique ('restored unto that which is good'); tokens 44 and 60 are direct objects of 'have' with no preposition, so obj is correct. The three 'that which' tokens are NOT linguistically identical — different governing structures justify diff | The flagged 'that which' obj×2/obl×1 divergence is NOT an error. Token 37 'that' is legitimately obl because the preposition 'unto' (token 36) governs it as an oblique ('restored unto that which is good'); tokens 44 and 60 are direct objects of 'have' with no preposition, so obj is correct. The t
+
+[BDD 2] moroni 7:14  commits=['76dd5fe']  line-deciding=True  sentences-now=1
+  TEXT: Wherefore, take heed, my beloved brethren, that ye do not judge that which is evil to be of God, or that which is good and of God to be of the devil.
+   word "that"@100  ctx: of God , or [that] which is good and
+      was : conj <- "God"@92
+      now : conj <- "that"@64
+      stripped-A: base                     gave conj <- "God"@92
+      stripped-B: base                     gave conj <- "God"@92
+      llm-direct: neither                  gave conj <- "judge"@58
+   word "devil"@143  ctx: to be of the [devil] .
+      was : conj <- "good"@114
+      now : xcomp <- "good"@114
+      stripped-A: base                     gave conj <- "good"@114
+      stripped-B: base                     gave conj <- "good"@114
+      llm-direct: neither                  gave obl <- "be"@133
+   LINES with pre-lever-2 parse:
+      | Wherefore, take heed, my beloved brethren,
+      | that ye do not judge that which is evil to be of God, or that which is good and of God to be of the devil.
+   LINES with live parse (published):
+      | Wherefore, take heed, my beloved brethren, that ye do not judge that which is evil to be of God, or that which is good and of God to be of the devil.
+   PROPOSAL: The sentence has two parallel 'that which...' phrases as coordinated objects of 'judge' (token 14): [A] 'that which is evil to be of God' and [B] 'that which is good and of God to be of the devil', conjoined by 'or' (token 24). PRIMARY FIX — the diagnosed bigram asymmetry (token 25): Stanza attached token 25 'that' as conj of token 22 'God' (a proper noun deep inside phrase A). This is structural | The sentence has two parallel 'that which...' phrases as coordinated objects of 'judge' (token 14): [A] 'that which is evil to be of God' and [B] 'that which is good and of God to be of the devil', conjoined by 'or' (token 24). PRIMARY FIX — the diagnosed bigram asymmetry (token 25): Stanza attach
+
+[BDD 3] 2nephi 20:15  commits=['76dd5fe']  line-deciding=True  sentences-now=3
+  TEXT: Shall the ax boast itself against him that heweth therewith? Shall the saw magnify itself against him that shaketh it? As if the rod should shake itself against them that lift it up, or as if the staff should lift up itself as if it were no wood!
+   word "if"@122  ctx: shaketh it ? As [if] the rod should shake
+      was : mark <- "shake"@140
+      now : fixed <- "As"@119
+      stripped-A: base                     gave mark <- "shake"@140
+      stripped-B: edit                     gave fixed <- "As"@119
+      llm-direct: base                     gave mark <- "shake"@140
+   LINES with pre-lever-2 parse:
+      | Shall the ax boast itself against him that heweth therewith?
+      | Shall the saw magnify itself against him that shaketh it?
+      | As if the rod should shake itself against them
+      | that lift it up,
+      | or as if the staff should lift up itself as if it were no wood!
+   LINES with live parse (published):
+      | Shall the ax boast itself against him that heweth therewith?
+      | Shall the saw magnify itself against him that shaketh it?
+      | As if the rod should shake itself against them that lift it up,
+      | or as if the staff should lift up itself as if it were no wood!
+   PROPOSAL: In s2, 'as if' appears twice as a compound subordinator. The correct UD treatment for the fixed MWE 'as if' is: 'as' gets deprel=mark (attached to the verb it introduces), and 'if' gets deprel=fixed (attached to 'as' as the first word of the MWE). The second occurrence (tokens 16-17) correctly has as(mark→21) and if(fixed→16). The first occurrence (tokens 1-2) has As(mark→6) correctly, but if(mark | In s2, 'as if' appears twice as a compound subordinator. The correct UD treatment for the fixed MWE 'as if' is: 'as' gets deprel=mark (attached to the verb it introduces), and 'if' gets deprel=fixed (attached to 'as' as the first word of the MWE). The second occurrence (tokens 16-17) correctly ha
+
+[BDD 4] ether 2:17  commits=['10ce1eb']  line-deciding=True  sentences-now=1
+  TEXT: And they were built after a manner that they were exceedingly tight, even that they would hold water like unto a dish; and the bottom thereof was tight like unto a dish; and the sides thereof were tight like unto a dish; and the ends thereof were peaked; and the top thereof was tight like unto a dish; and the length thereof was the length of a tree; and the door thereof, when it was shut, was tight like unto a dish.
+   word "that"@35  ctx: built after a manner [that] they were exceedingly tight
+      was : obj <- "tight"@62
+      now : mark <- "tight"@62
+      stripped-A: neither                  gave obl <- "tight"@62
+      stripped-B: neither                  gave obl <- "tight"@62
+      llm-direct: edit                     gave mark <- "tight"@62
+   word "tight"@62  ctx: that they were exceedingly [tight] , even that they
+      was : acl:relcl <- "manner"@28
+      now : acl <- "manner"@28
+      stripped-A: base                     gave acl:relcl <- "manner"@28
+      stripped-B: base                     gave acl:relcl <- "manner"@28
+      llm-direct: edit                     gave acl <- "manner"@28
+   LINES with pre-lever-2 parse:
+      | And they were built after a manner that they were exceedingly tight, even that they would hold water like unto a dish;
+      | and the bottom thereof was tight like unto a dish;
+      | and the sides thereof were tight like unto a dish;
+      | and the ends thereof were peaked;
+      | and the top thereof was tight like unto a dish;
+      | and the length thereof was the length of a tree;
+      | and the door thereof, when it was shut, was tight like unto a dish.
+   LINES with live parse (published):
+      | And they were built after a manner that they were exceedingly tight,
+      | even that they would hold water like unto a dish;
+      | and the bottom thereof was tight like unto a dish;
+      | and the sides thereof were tight like unto a dish;
+      | and the ends thereof were peaked;
+      | and the top thereof was tight like unto a dish;
+      | and the length thereof was the length of a tree;
+      | and the door thereof, when it was shut, was tight like unto a dish.
+   PROPOSAL: The bigram "that they" appears twice: token 8-9 and token 15-16. Token 15 "that" correctly has deprel=mark (complementizer). Token 8 "that" has deprel=obj, meaning Stanza analyzed it as a relative pronoun (object of "tight", triggering acl:relcl on token 12). However, "after a manner that they were exceedingly tight" is a manner-result construction ("in such a way that...") where "that" is a compl | The bigram "that they" appears twice: token 8-9 and token 15-16. Token 15 "that" correctly has deprel=mark (complementizer). Token 8 "that" has deprel=obj, meaning Stanza analyzed it as a relative pronoun (object of "tight", triggering acl:relcl on token 12). However, "after a manner that they we
+
+[BDD 5] 3nephi 18:25  commits=['10ce1eb']  line-deciding=True  sentences-now=1
+  TEXT: And ye see that I have commanded that none of you should go away, but rather have commanded that ye should come unto me, that ye might feel and see; even so shall ye do unto the world; and whosoever breaketh this commandment suffereth himself to be led into temptation.
+   word "that"@121  ctx: come unto me , [that] ye might feel and
+      was : obj <- "feel"@135
+      now : mark <- "feel"@135
+      stripped-A: edit                     gave mark <- "feel"@135
+      stripped-B: edit                     gave mark <- "feel"@135
+      llm-direct: edit                     gave mark <- "feel"@135
+   LINES with pre-lever-2 parse:
+      | And ye see that I have commanded that none of you should go away, but rather have commanded that ye should come unto me, that ye might feel and see;
+      | even so shall ye do unto the world;
+      | and whosoever breaketh this commandment
+      | suffereth himself to be led into temptation.
+   LINES with live parse (published):
+      | And ye see that I have commanded that none of you should go away, but rather have commanded that ye should come unto me,
+      | that ye might feel and see;
+      | even so shall ye do unto the world;
+      | and whosoever breaketh this commandment
+      | suffereth himself to be led into temptation.
+   PROPOSAL: Token 38 `do` (parataxis → token 3 `see`, Δ=35) triggers the long-distance class. The sentence structure is: (1) "ye see that I have commanded…" (root at 3), (2) two coordinated `commanded` clauses (tokens 7 and 19), (3) "come unto me, that ye might feel and see" (token 23 `come`, ccomp of 19), followed by the semicolon, then (4) "even so shall ye do unto the world" (token 38). The "even so … as" | Token 38 `do` (parataxis → token 3 `see`, Δ=35) triggers the long-distance class. The sentence structure is: (1) "ye see that I have commanded…" (root at 3), (2) two coordinated `commanded` clauses (tokens 7 and 19), (3) "come unto me, that ye might feel and see" (token 23 `come`, ccomp of 19), fo
+   PROPOSAL: Token 27 "that" is the second occurrence of the "that ye" bigram. In the baseline, token 20 "that" (first occurrence, "that ye should come") is correctly tagged SCONJ/mark with head=23 (come). Token 27 "that" (second occurrence, "that ye might feel and see") is wrongly tagged as PRON/obj with head=30 (feel). Syntactically both are identical: "that" is a SCONJ subordinator introducing a finite clau | Token 27 "that" is the second occurrence of the "that ye" bigram. In the baseline, token 20 "that" (first occurrence, "that ye should come") is correctly tagged SCONJ/mark with head=23 (come). Token 27 "that" (second occurrence, "that ye might feel and see") is wrongly tagged as PRON/obj with hea
+
+[BDD 6] jacob 2:2  commits=['76dd5fe']  line-deciding=True  sentences-now=1
+  TEXT: Now, my beloved brethren, I, Jacob, according to the responsibility which I am under to God, to magnify mine office with soberness, and that I might rid my garments of your sins, I come up into the temple this day that I might declare unto you the word of God.
+   word "that"@214  ctx: the temple this day [that] I might declare unto
+      was : obj <- "declare"@227
+      now : mark <- "declare"@227
+      stripped-A: base                     gave obj <- "declare"@227
+      stripped-B: base                     gave obj <- "declare"@227
+      llm-direct: edit                     gave mark <- "declare"@227
+   word "declare"@227  ctx: day that I might [declare] unto you the word
+      was : acl:relcl <- "temple"@198
+      now : advcl <- "come"@181
+      stripped-A: base                     gave acl:relcl <- "temple"@198
+      stripped-B: base                     gave acl:relcl <- "temple"@198
+      llm-direct: edit                     gave advcl <- "come"@181
+   LINES with pre-lever-2 parse:
+      | Now, my beloved brethren, I, Jacob, according to the responsibility which I am under to God, to magnify mine office with soberness,
+      | and that I might rid my garments of your sins,
+      | I come up into the temple this day that I might declare unto you the word of God.
+   LINES with live parse (published):
+      | Now, my beloved brethren, I, Jacob, according to the responsibility which I am under to God, to magnify mine office with soberness, and that I might rid my garments of your sins, I come up into the temple this day that I might declare unto you the word of God.
+   PROPOSAL: The bigram "that I" appears twice. Token 30 ("that", mark→33 "rid") is correctly tagged as a subordinating complementizer introducing a purpose clause. Token 48 ("that", obj→51 "declare") is tagged as a relative pronoun (PRON, obj) with "declare" attaching to "temple" as acl:relcl — but the construction "I come up into the temple this day that I might declare unto you the word of God" is a purpose | The bigram "that I" appears twice. Token 30 ("that", mark→33 "rid") is correctly tagged as a subordinating complementizer introducing a purpose clause. Token 48 ("that", obj→51 "declare") is tagged as a relative pronoun (PRON, obj) with "declare" attaching to "temple" as acl:relcl — but the const
+
+[BDD 7] 3nephi 27:14  commits=['10ce1eb']  line-deciding=True  sentences-now=1
+  TEXT: And my Father sent me that I might be lifted up upon the cross; and after that I had been lifted up upon the cross, that I might draw all men unto me, that as I have been lifted up by men even so should men be lifted up by the Father, to stand before me, to be judged of their works, whether they be good or whether they be evil - -
+   word "after"@68  ctx: the cross ; and [after] that I had been
+      was : case <- "that"@74
+      now : advmod <- "lifted"@90
+      stripped-A: head=edit,label-differs  gave mark <- "lifted"@90
+      stripped-B: head=edit,label-differs  gave mark <- "lifted"@90
+      llm-direct: head=edit,label-differs  gave mark <- "lifted"@90
+   word "that"@74  ctx: cross ; and after [that] I had been lifted
+      was : obl <- "lifted"@90
+      now : mark <- "lifted"@90
+      stripped-A: neither                  gave fixed <- "after"@68
+      stripped-B: neither                  gave fixed <- "after"@68
+      llm-direct: neither                  gave fixed <- "after"@68
+   LINES with pre-lever-2 parse:
+      | And my Father sent me that I might be lifted up upon the cross;
+      | and after that I had been lifted up upon the cross, that I might draw all men unto me,
+      | that as I have been lifted up by men even so should men be lifted up by the Father, to stand before me, to be judged of their works, whether they be good
+      | or whether they be evil--
+   LINES with live parse (published):
+      | And my Father sent me
+      | that I might be lifted up upon the cross; and after
+      | that I had been lifted up upon the cross,
+      | that I might draw all men unto me,
+      | that as I have been lifted up by men even so should men be lifted up by the Father, to stand before me, to be judged of their works, whether they be good
+      | or whether they be evil--
+   PROPOSAL: The bigram "that I" appears three times in this sentence. Tokens 6 and 28 (both SCONJ/mark) introduce purpose/result clauses with "that I might be/draw". Token 18 (PRON/obl) introduces "that I had been lifted up upon the cross" following "after". Stanza analysed "after" as a case-marker attaching to "that" (as a pronoun obl), giving the structure [after [that]_obl] → lifted. But in EModE "after th | The bigram "that I" appears three times in this sentence. Tokens 6 and 28 (both SCONJ/mark) introduce purpose/result clauses with "that I might be/draw". Token 18 (PRON/obl) introduces "that I had been lifted up upon the cross" following "after". Stanza analysed "after" as a case-marker attaching
+
+[BDD 8] 3nephi 24:14  commits=['76dd5fe']  line-deciding=False  sentences-now=1
+  TEXT: Ye have said: It is vain to serve God, and what doth it profit that we have kept his ordinances and that we have walked mournfully before the Lord of Hosts?
+   word "that"@63  ctx: what doth it profit [that] we have kept his
+      was : obj <- "kept"@76
+      now : mark <- "kept"@76
+      stripped-A: base                     gave obj <- "kept"@76
+      stripped-B: base                     gave obj <- "kept"@76
+      llm-direct: edit                     gave mark <- "kept"@76
+   PROPOSAL: The two "that we" bigrams introduce parallel complementizer clauses: "that we have kept his ordinances" and "that we have walked mournfully before the Lord of Hosts." Both serve as complements of "profit" (token 16). Token 24 "that" is correctly parsed as SCONJ/mark of "walked" (27). Token 17 "that" is incorrectly parsed as PRON/obj of "kept" (20) — Stanza treated it as a relative pronoun (the obj | The two "that we" bigrams introduce parallel complementizer clauses: "that we have kept his ordinances" and "that we have walked mournfully before the Lord of Hosts." Both serve as complements of "profit" (token 16). Token 24 "that" is correctly parsed as SCONJ/mark of "walked" (27). Token 17 "th
+
+[BDD 9] 1nephi 7:4  commits=['4534cce']  line-deciding=False  sentences-now=1
+  TEXT: And it came to pass that we went up unto the house of Ishmael, and we did gain favor in the sight of Ishmael, insomuch that we did speak unto him the words of the Lord.
+   word "that"@119  ctx: of Ishmael , insomuch [that] we did speak unto
+      was : obj <- "speak"@131
+      now : mark <- "speak"@131
+      stripped-A: base                     gave obj <- "speak"@131
+      stripped-B: base                     gave obj <- "speak"@131
+      llm-direct: edit                     gave mark <- "speak"@131
+   word "speak"@131  ctx: insomuch that we did [speak] unto him the words
+      was : acl:relcl <- "sight"@92
+      now : advcl <- "gain"@74
+      stripped-A: base                     gave acl:relcl <- "sight"@92
+      stripped-B: base                     gave acl:relcl <- "sight"@92
+      llm-direct: edit                     gave advcl <- "gain"@74
+   PROPOSAL: The 'that we' bigram appears twice: (1) tokens 6-7 in the 'came to pass that we went' frame-complement, where 'that' is correctly SCONJ/mark; (2) tokens 28-29 in 'insomuch that we did speak', where Stanza incorrectly tagged 'that' as PRON/obj and attached the clause head 'speak' to 'sight' (token 23) as acl:relcl. 'Insomuch that' is a fixed result-clause subordinator; 'that' is SCONJ/mark, not a r | The 'that we' bigram appears twice: (1) tokens 6-7 in the 'came to pass that we went' frame-complement, where 'that' is correctly SCONJ/mark; (2) tokens 28-29 in 'insomuch that we did speak', where Stanza incorrectly tagged 'that' as PRON/obj and attached the clause head 'speak' to 'sight' (token
+
+[BDD 10] helaman 14:12  commits=['76dd5fe']  line-deciding=False  sentences-now=1
+  TEXT: And also that ye might know of the coming of Jesus Christ, the Son of God, the Father of heaven and of earth, the Creator of all things from the beginning; and that ye might know of the signs of his coming, to the intent that ye might believe on his name.
+   word "that"@221  ctx: , to the intent [that] ye might believe on
+      was : obj <- "believe"@235
+      now : mark <- "believe"@235
+      stripped-A: base                     gave obj <- "believe"@235
+      stripped-B: base                     gave obj <- "believe"@235
+      llm-direct: edit                     gave mark <- "believe"@235
+   PROPOSAL: The bigram 'that ye' appears three times. Tokens 3 and 37 ('that') are correctly tagged SCONJ/mark — subordinating conjunctions introducing content clauses. Token 51 ('that') is tagged PRON/obj of 'believe', which is wrong: in "to the intent that ye might believe on his name", 'that' is a complementizer introducing a complement clause of 'intent', not a relative pronoun serving as the object of 'b | The bigram 'that ye' appears three times. Tokens 3 and 37 ('that') are correctly tagged SCONJ/mark — subordinating conjunctions introducing content clauses. Token 51 ('that') is tagged PRON/obj of 'believe', which is wrong: in "to the intent that ye might believe on his name", 'that' is a complem
+
+################ CSA: 10 sampled of 74 verses (7 line-deciding) ################
+
+[CSA 1] 1nephi 7:15  commits=['b96f9bf']  line-deciding=True  sentences-now=1
+  TEXT: Now behold, I say unto you that if ye will return unto Jerusalem ye shall also perish with them. And now, if ye have choice, go up to the land, and remember the words which I speak unto you, that if ye go ye will also perish; for thus the Spirit of the Lord constraineth me that I should speak.
+   word "go"@125  ctx: ye have choice , [go] up to the land
+      was : conj <- "say"@14
+      now : conj <- "perish"@79
+      stripped-A: edit                     gave conj <- "perish"@79
+      stripped-B: edit                     gave conj <- "perish"@79
+      llm-direct: neither                  gave root (ROOT)
+   LINES with pre-lever-2 parse:
+      | Now behold, I say unto you that if ye will return unto Jerusalem ye shall also perish with them.
+      | And now, if ye have choice, go up to the land, and remember the words which I speak unto you, that if ye go
+      | ye will also perish;
+      | for thus the Spirit of the Lord constraineth me that I should speak.
+   LINES with live parse (published):
+      | Now behold, I say unto you that if ye will return unto Jerusalem ye shall also perish with them.
+      | And now, if ye have choice, go up to the land, and remember the words which I speak unto you, that if ye go ye will also perish;
+      | for thus the Spirit of the Lord constraineth me that I should speak.
+   PROPOSAL: The verse structure is: "I say unto you that [if ye return] ye shall also perish ... And now, if ye have choice, go up ... and remember ... that [if ye go] ye will also perish; for ... the Spirit constraineth me ..." The root (t5, "say") carries a ccomp at t18 ("perish") — the embedded content clau | The verse structure is: "I say unto you that [if ye return] ye shall also perish ... And now, if ye have choice, go up ... and remember ... that [if ye go] ye will also perish; for ... the Spirit constraineth me ..." The root (t5, "say") carries a ccomp at t18 ("perish") — the embedded content clau
+
+[CSA 2] mosiah 29:7  commits=['b96f9bf']  line-deciding=True  sentences-now=1
+  TEXT: And now if there should be another appointed in his stead, behold I fear there would rise contentions among you. And who knoweth but what my son, to whom the kingdom doth belong, should turn to be angry and draw away a part of this people after him, which would cause wars and contentions among you, which would be the cause of shedding much blood and perverting the way of the Lord, yea, and destroy the souls of many people.
+   word "knoweth"@121  ctx: you . And who [knoweth] but what my son
+      was : conj <- "behold"@59
+      now : conj <- "fear"@68
+      stripped-A: edit                     gave conj <- "fear"@68
+      stripped-B: edit                     gave conj <- "fear"@68
+      llm-direct: neither                  gave root (ROOT)
+   LINES with pre-lever-2 parse:
+      | And now if there should be another appointed in his stead, behold I fear there would rise contentions among you.
+      | And who knoweth
+      | but what my son, to whom the kingdom doth belong, should turn to be angry and draw away a part of this people after him, which would cause wars and contentions among you, which would be the cause of shedding much blood and perverting the way of the Lord,
+      | yea, and destroy the souls of many people.
+   LINES with live parse (published):
+      | And now if there should be another appointed in his stead, behold I fear there would rise contentions among you.
+      | And who knoweth but what my son, to whom the kingdom doth belong, should turn to be angry and draw away a part of this people after him, which would cause wars and contentions among you, which would be the cause of shedding much blood and perverting the way of the Lord,
+      | yea, and destroy the souls of many people.
+   PROPOSAL: CSA pattern is confirmed. The root (t13, "behold") is a discourse interjection/attention-getter, not a propositional verb. The content predicate (t15, "fear") is its ccomp and appears positionally before t25 ("knoweth"). Both "fear" and "knoweth" are finite epistemic verbs that take embedded content | CSA pattern is confirmed. The root (t13, "behold") is a discourse interjection/attention-getter, not a propositional verb. The content predicate (t15, "fear") is its ccomp and appears positionally before t25 ("knoweth"). Both "fear" and "knoweth" are finite epistemic verbs that take embedded content
+
+[CSA 3] 1nephi 19:12  commits=['869bfa8']  line-deciding=True  sentences-now=1
+  TEXT: And all these things must surely come, saith the prophet Zenos. And the rocks of the earth must rend; and because of the groanings of the earth, many of the kings of the isles of the sea shall be wrought upon by the Spirit of God, to exclaim: The God of nature suffers.
+   word "rend"@96  ctx: of the earth must [rend] ; and because of
+      was : conj <- "saith"@39
+      now : conj <- "come"@33
+      stripped-A: neither                  gave root (ROOT)
+      stripped-B: head=base,label-differs  gave ccomp <- "saith"@39
+      llm-direct: neither                  gave root (ROOT)
+   LINES with pre-lever-2 parse:
+      | And all these things must surely come, saith the prophet Zenos.
+      | And the rocks of the earth must rend;
+      | and because of the groanings of the earth, many of the kings of the isles of the sea shall be wrought upon by the Spirit of God, to exclaim:
+      | The God of nature suffers.
+   LINES with live parse (published):
+      | And all these things must surely come, saith the prophet Zenos.
+      | And the rocks of the earth must rend;
+      | and because of the groanings of the earth, many of the kings of the isles of the sea shall be wrought upon by the Spirit of God, to exclaim: The God of nature suffers.
+   PROPOSAL: CSA signature confirmed. Root=saith(t9), ccomp content=come(t7), conj candidate=rend(t21) currently HEAD=9. The clause "the rocks of the earth must rend" is semantically parallel to "all these things must surely come" — both are items within the prophetic content reported by "saith the prophet Zenos | CSA signature confirmed. Root=saith(t9), ccomp content=come(t7), conj candidate=rend(t21) currently HEAD=9. The clause "the rocks of the earth must rend" is semantically parallel to "all these things must surely come" — both are items within the prophetic content reported by "saith the prophet Zenos
+
+[CSA 4] alma 5:17  commits=['869bfa8']  line-deciding=True  sentences-now=1
+  TEXT: Or do ye imagine to yourselves that ye can lie unto the Lord in that day, and say -- Lord, our works have been righteous works upon the face of the earth -- and that he will save you?
+   word "say"@78  ctx: that day , and [say] -- Lord , our
+      was : conj <- "imagine"@9
+      now : conj <- "lie"@43
+      stripped-A: base                     gave conj <- "imagine"@9
+      stripped-B: base                     gave conj <- "imagine"@9
+      llm-direct: edit                     gave conj <- "lie"@43
+   LINES with pre-lever-2 parse:
+      | Or do ye imagine to yourselves that ye can lie unto the Lord in that day, and say
+      | --Lord, our works have been righteous works upon the face of the earth
+      | --and that he will save you?
+   LINES with live parse (published):
+      | Or do ye imagine to yourselves that ye can lie unto the Lord in that day, and say
+      | --Lord, our works have been righteous works upon the face of the earth--
+      | and that he will save you?
+   PROPOSAL: The CSA pattern is present and the mis-attachment is clear. Root t4 'imagine' has a ccomp content predicate t10 'lie' (appearing before t19 positionally). The conj t19 'say' is currently HEAD=4 (imagine). Semantically, "say" is parallel to "lie" as embedded content under "imagine": "do ye imagine .. | The CSA pattern is present and the mis-attachment is clear. Root t4 'imagine' has a ccomp content predicate t10 'lie' (appearing before t19 positionally). The conj t19 'say' is currently HEAD=4 (imagine). Semantically, "say" is parallel to "lie" as embedded content under "imagine": "do ye imagine ..
+
+[CSA 5] 3nephi 5:20  commits=['869bfa8']  line-deciding=True  sentences-now=2
+  TEXT: I am Mormon, and a pure descendant of Lehi. I have reason to bless my God and my Savior Jesus Christ, that he brought our fathers out of the land of Jerusalem, ( and no one knew it save it were himself and those whom he brought out of that land ) and that he hath given me and my people so much knowledge unto the salvation of our souls.
+   word "knew"@172  ctx: ( and no one [knew] it save it were
+      was : conj <- "have"@46
+      now : conj <- "brought"@110
+      stripped-A: neither                  gave conj <- "Mormon"@5
+      stripped-B: neither                  gave conj <- "Mormon"@5
+      llm-direct: head=edit,label-differs  gave parataxis <- "brought"@110
+   LINES with pre-lever-2 parse:
+      | I am Mormon, and a pure descendant of Lehi.
+      | I have reason to bless my God and my Savior Jesus Christ,
+      | that he brought our fathers out of the land of Jerusalem,
+      | (and no one knew it save it were himself and those whom he brought out of that land)
+      | and that he hath given me and my people so much knowledge unto the salvation of our souls.
+   LINES with live parse (published):
+      | I am Mormon, and a pure descendant of Lehi.
+      | I have reason to bless my God and my Savior Jesus Christ, that he brought our fathers out of the land of Jerusalem,
+      | (and no one knew it save it were himself and those whom he brought out of that land)
+      | and that he hath given me and my people so much knowledge unto the salvation of our souls.
+   PROPOSAL: The verse structure is: "I have reason to bless my God and my Savior Jesus Christ, that he brought our fathers out of the land of Jerusalem, (and no one knew it save it were himself and those whom he brought out of that land) and that he hath given me and my people so much knowledge unto the salvati | The verse structure is: "I have reason to bless my God and my Savior Jesus Christ, that he brought our fathers out of the land of Jerusalem, (and no one knew it save it were himself and those whom he brought out of that land) and that he hath given me and my people so much knowledge unto the salvati
+
+[CSA 6] 3nephi 18:25  commits=['869bfa8']  line-deciding=True  sentences-now=1
+  TEXT: And ye see that I have commanded that none of you should go away, but rather have commanded that ye should come unto me, that ye might feel and see; even so shall ye do unto the world; and whosoever breaketh this commandment suffereth himself to be led into temptation.
+   word "commanded"@82  ctx: , but rather have [commanded] that ye should come
+      was : conj <- "see"@7
+      now : conj <- "commanded"@23
+      stripped-A: base                     gave conj <- "see"@7
+      stripped-B: base                     gave conj <- "see"@7
+      llm-direct: edit                     gave conj <- "commanded"@23
+   LINES with pre-lever-2 parse:
+      | And ye see that I have commanded that none of you should go away, but rather have commanded that ye should come unto me, that ye might feel and see;
+      | even so shall ye do unto the world;
+      | and whosoever breaketh this commandment
+      | suffereth himself to be led into temptation.
+   LINES with live parse (published):
+      | And ye see that I have commanded that none of you should go away, but rather have commanded that ye should come unto me,
+      | that ye might feel and see;
+      | even so shall ye do unto the world;
+      | and whosoever breaketh this commandment
+      | suffereth himself to be led into temptation.
+   PROPOSAL: The sentence reads: "ye see [that I have commanded [that none should go away]] but rather have commanded [that ye should come unto me]". The two "commanded" clauses are parallel complements of "see" — both are things the audience "sees." In UD, coordination of embedded clauses attaches the second co | The sentence reads: "ye see [that I have commanded [that none should go away]] but rather have commanded [that ye should come unto me]". The two "commanded" clauses are parallel complements of "see" — both are things the audience "sees." In UD, coordination of embedded clauses attaches the second co
+
+[CSA 7] alma 37:27  commits=['b96f9bf']  line-deciding=True  sentences-now=1
+  TEXT: And now, my son, I command you that ye retain all their oaths, and their covenants, and their agreements in their secret abominations; yea, and all their signs and their wonders ye shall keep from this people, that they know them not, lest peradventure they should fall into darkness also and be destroyed.
+   word "keep"@187  ctx: their wonders ye shall [keep] from this people ,
+      was : conj <- "command"@19
+      now : conj <- "retain"@39
+      stripped-A: base                     gave conj <- "command"@19
+      stripped-B: base                     gave conj <- "command"@19
+      llm-direct: base                     gave conj <- "command"@19
+   LINES with pre-lever-2 parse:
+      | And now, my son, I command you that ye retain all their oaths, and their covenants, and their agreements in their secret abominations;
+      | yea, and all their signs and their wonders ye shall keep from this people,
+      | that they know them not,
+      | lest peradventure they should fall into darkness also and be destroyed.
+   LINES with live parse (published):
+      | And now, my son, I command you that ye retain all their oaths, and their covenants, and their agreements in their secret abominations;
+      | yea, and all their signs and their wonders ye shall keep from this people, that they know them not,
+      | lest peradventure they should fall into darkness also and be destroyed.
+   PROPOSAL: The verse reads: "I command you that ye retain all their oaths ... ; yea, and all their signs and their wonders ye shall keep from this people, that they know them not, lest peradventure they should fall into darkness also and be destroyed." The structure is: root=command(t8) → ccomp=retain(t12), a | The verse reads: "I command you that ye retain all their oaths ... ; yea, and all their signs and their wonders ye shall keep from this people, that they know them not, lest peradventure they should fall into darkness also and be destroyed." The structure is: root=command(t8) → ccomp=retain(t12), a
+
+[CSA 8] 1nephi 21:8  commits=['869bfa8']  line-deciding=False  sentences-now=1
+  TEXT: Thus saith the Lord: In an acceptable time have I heard thee, O isles of the sea, and in a day of salvation have I helped thee; and I will preserve thee, and give thee my servant for a covenant of the people, to establish the earth, to cause to inherit the desolate heritages;
+   word "helped"@115  ctx: of salvation have I [helped] thee ; and I
+      was : conj <- "saith"@5
+      now : conj <- "heard"@50
+      stripped-A: base                     gave conj <- "saith"@5
+      stripped-B: base                     gave conj <- "saith"@5
+      llm-direct: edit                     gave conj <- "heard"@50
+   PROPOSAL: CSA signature confirmed: helped (t29) is VERB conj of finite root saith (t2), and saith has a ccomp content predicate heard (t12) appearing before t29. Semantically, the coordinate chain "In an acceptable time have I heard thee... and in a day of salvation have I helped thee" is clearly the Lord's r | CSA signature confirmed: helped (t29) is VERB conj of finite root saith (t2), and saith has a ccomp content predicate heard (t12) appearing before t29. Semantically, the coordinate chain "In an acceptable time have I heard thee... and in a day of salvation have I helped thee" is clearly the Lord's r
+
+[CSA 9] alma 10:5  commits=['b96f9bf']  line-deciding=False  sentences-now=2
+  TEXT: Nevertheless, after all this, I never have known much of the ways of the Lord, and his mysteries and marvelous power. I said I never had known much of these things; but behold, I mistake, for I have seen much of his mysteries and his marvelous power; yea, even in the preservation of the lives of this people.
+   word "mistake"@179  ctx: but behold , I [mistake] , for I have
+      was : conj <- "said"@120
+      now : conj <- "known"@137
+      stripped-A: neither                  gave ccomp <- "behold"@169
+      stripped-B: neither                  gave ccomp <- "behold"@169
+      llm-direct: head=base,label-differs  gave parataxis <- "said"@120
+   PROPOSAL: CSA pattern confirmed. Root t2=said, content predicate t6=known (ccomp of t2), conj t16=mistake (currently conj of t2). The adversative "but behold, I mistake" directly contrasts with the embedded claim "I never had known much of these things" — it is a retraction of the ccomp content, not a new par | CSA pattern confirmed. Root t2=said, content predicate t6=known (ccomp of t2), conj t16=mistake (currently conj of t2). The adversative "but behold, I mistake" directly contrasts with the embedded claim "I never had known much of these things" — it is a retraction of the ccomp content, not a new par
+
+[CSA 10] alma 9:14  commits=['869bfa8']  line-deciding=False  sentences-now=2
+  TEXT: Now I would that ye should remember, that inasmuch as the Lamanites have not kept the commandments of God, they have been cut off from the presence of the Lord. Now we see that the word of the Lord has been verified in this thing, and the Lamanites have been cut off from his presence, from the beginning of their transgressions in the land.
+   word "cut"@259  ctx: the Lamanites have been [cut] off from his presence
+      was : conj <- "see"@168
+      now : conj <- "verified"@207
+      stripped-A: edit                     gave conj <- "verified"@207
+      stripped-B: edit                     gave conj <- "verified"@207
+      llm-direct: edit                     gave conj <- "verified"@207
+   PROPOSAL: CSA signature is present: t22 'cut' is conj attached to root t3 'see', and the root has a ccomp content predicate t12 'verified' that appears before t22 positionally. Adjudication favors re-attachment: the sentence reads 'we see that [the word of the Lord has been verified in this thing] and [the La | CSA signature is present: t22 'cut' is conj attached to root t3 'see', and the root has a ccomp content predicate t12 'verified' that appears before t22 positionally. Adjudication favors re-attachment: the sentence reads 'we see that [the word of the Lord has been verified in this thing] and [the La
+
+################ WH: 10 sampled of 17 verses (12 line-deciding) ################
+
+[WH 1] mosiah 8:14  commits=['b907034']  line-deciding=True  sentences-now=1
+  TEXT: And behold, the king of the people who are in the land of Zarahemla is the man that is commanded to do these things, and who has this high gift from God.
+   word "has"@125  ctx: things , and who [has] this high gift from
+      was : conj <- "man"@75
+      now : acl:relcl <- "man"@75
+      stripped-A: neither                  gave conj <- "commanded"@87
+      stripped-B: neither                  gave conj <- "commanded"@87
+      llm-direct: neither                  gave conj <- "commanded"@87
+   LINES with pre-lever-2 parse:
+      | And behold, the king of the people who are in the land of Zarahemla is the man that is commanded to do these things,
+      | and who has this high gift from God.
+   LINES with live parse (published):
+      | And behold, the king of the people who are in the land of Zarahemla is the man that is commanded to do these things, and who has this high gift from God.
+
+[WH 2] mosiah 4:7  commits=['b907034']  line-deciding=True  sentences-now=1
+  TEXT: I say, that this is the man who receiveth salvation, through the atonement which was prepared from the foundation of the world for all mankind, which ever were since the fall of Adam, or who are, or who ever shall be, even unto the end of the world.
+   word "are"@191  ctx: Adam , or who [are] , or who ever
+      was : conj <- "fall"@170
+      now : acl:relcl <- "mankind"@135
+      stripped-A: head=base,label-differs  gave cop <- "fall"@170
+      stripped-B: head=base,label-differs  gave cop <- "fall"@170
+      llm-direct: neither                  gave conj <- "were"@155
+   LINES with pre-lever-2 parse:
+      | I say, that this is the man who receiveth salvation, through the atonement which was prepared from the foundation of the world for all mankind, which ever were since the fall of Adam,
+      | or who are,
+      | or who ever shall be, even unto the end of the world.
+   LINES with live parse (published):
+      | I say, that this is the man who receiveth salvation, through the atonement which was prepared from the foundation of the world for all mankind, which ever were since the fall of Adam, or who are, or who ever shall be, even unto the end of the world.
+
+[WH 3] mosiah 18:19  commits=['b907034']  line-deciding=True  sentences-now=1
+  TEXT: And he commanded them that they should teach nothing save it were the things which he had taught, and which had been spoken by the mouth of the holy prophets.
+   word "spoken"@117  ctx: and which had been [spoken] by the mouth of
+      was : conj <- "things"@70
+      now : acl:relcl <- "things"@70
+      stripped-A: edit                     gave acl:relcl <- "things"@70
+      stripped-B: edit                     gave acl:relcl <- "things"@70
+      llm-direct: neither                  gave conj <- "taught"@90
+   LINES with pre-lever-2 parse:
+      | And he commanded them that they should teach nothing save it were the things which he had taught,
+      | and which had been spoken by the mouth of the holy prophets.
+   LINES with live parse (published):
+      | And he commanded them that they should teach nothing save it were the things which he had taught, and which had been spoken by the mouth of the holy prophets.
+
+[WH 4] mosiah 29:25  commits=['b907034']  line-deciding=True  sentences-now=1
+  TEXT: Therefore, choose you by the voice of this people, judges, that ye may be judged according to the laws which have been given you by our fathers, which are correct, and which were given them by the hand of the Lord.
+   word "given"@179  ctx: , and which were [given] them by the hand
+      was : conj <- "correct"@155
+      now : acl:relcl <- "laws"@98
+      stripped-A: base                     gave conj <- "correct"@155
+      stripped-B: base                     gave conj <- "correct"@155
+      llm-direct: edit                     gave acl:relcl <- "laws"@98
+   LINES with pre-lever-2 parse:
+      | Therefore, choose you by the voice of this people, judges,
+      | that ye may be judged according to the laws which have been given you by our fathers, which are correct,
+      | and which were given them by the hand of the Lord.
+   LINES with live parse (published):
+      | Therefore, choose you by the voice of this people, judges, that ye may be judged according to the laws which have been given you by our fathers, which are correct, and which were given them by the hand of the Lord.
+
+[WH 5] 1nephi 11:31  commits=['b907034']  line-deciding=True  sentences-now=1
+  TEXT: And he spake unto me again, saying: Look! And I looked, and I beheld the Lamb of God going forth among the children of men. And I beheld multitudes of people who were sick, and who were afflicted with all manner of diseases, and with devils and unclean spirits; and the angel spake and showed all these things unto me. And they were healed by the power of the Lamb of God; and the devils and the unclean spirits were cast out.
+   word "afflicted"@186  ctx: , and who were [afflicted] with all manner of
+      was : conj <- "beheld"@130
+      now : acl:relcl <- "people"@151
+      stripped-A: edit                     gave acl:relcl <- "people"@151
+      stripped-B: edit                     gave acl:relcl <- "people"@151
+      llm-direct: neither                  gave conj <- "sick"@167
+   LINES with pre-lever-2 parse:
+      | And he spake unto me again, saying:
+      | Look!
+      | And I looked,
+      | and I beheld the Lamb of God going forth among the children of men.
+      | And I beheld multitudes of people who were sick,
+      | and who were afflicted with all manner of diseases, and with devils and unclean spirits;
+      | and the angel spake and showed all these things unto me.
+      | And they were healed by the power of the Lamb of God;
+      | and the devils and the unclean spirits were cast out.
+   LINES with live parse (published):
+      | And he spake unto me again, saying:
+      | Look!
+      | And I looked,
+      | and I beheld the Lamb of God going forth among the children of men.
+      | And I beheld multitudes of people who were sick, and who were afflicted with all manner of diseases, and with devils and unclean spirits;
+      | and the angel spake and showed all these things unto me.
+      | And they were healed by the power of the Lamb of God;
+      | and the devils and the unclean spirits were cast out.
+
+[WH 6] 1nephi 5:14  commits=['b907034']  line-deciding=True  sentences-now=1
+  TEXT: And it came to pass that my father, Lehi, also found upon the plates of brass a genealogy of his fathers; wherefore he knew that he was a descendant of Joseph; yea, even that Joseph who was the son of Jacob, who was sold into Egypt, and who was preserved by the hand of the Lord, that he might preserve his father, Jacob, and all his household from perishing with famine.
+   word "preserved"@245  ctx: , and who was [preserved] by the hand of
+      was : conj <- "descendant"@138
+      now : acl:relcl <- "Joseph"@152
+      stripped-A: neither                  gave conj <- "son"@194
+      stripped-B: neither                  gave conj <- "son"@194
+      llm-direct: neither                  gave conj <- "sold"@216
+   LINES with pre-lever-2 parse:
+      | And it came to pass
+      | that my father, Lehi, also found upon the plates of brass a genealogy of his fathers;
+      | wherefore he knew that he was a descendant of Joseph;
+      | yea, even that Joseph who was the son of Jacob, who was sold into Egypt,
+      | and who was preserved by the hand of the Lord, that he might preserve his father, Jacob, and all his household from perishing with famine.
+   LINES with live parse (published):
+      | And it came to pass
+      | that my father, Lehi, also found upon the plates of brass a genealogy of his fathers;
+      | wherefore he knew that he was a descendant of Joseph;
+      | yea, even that Joseph who was the son of Jacob, who was sold into Egypt, and who was preserved by the hand of the Lord, that he might preserve his father, Jacob, and all his household from perishing with famine.
+
+[WH 7] 1nephi 19:4  commits=['b907034']  line-deciding=True  sentences-now=1
+  TEXT: Wherefore, I, Nephi, did make a record upon the other plates, which gives an account, or which gives a greater account of the wars and contentions and destructions of my people. And this have I done, and commanded my people what they should do after I was gone; and that these plates should be handed down from one generation to another, or from one prophet to another, until further commandments of the Lord.
+   word "gives"@95  ctx: account , or which [gives] a greater account of
+      was : conj <- "gives"@68
+      now : acl:relcl <- "plates"@54
+      stripped-A: base                     gave conj <- "gives"@68
+      stripped-B: base                     gave conj <- "gives"@68
+      llm-direct: base                     gave conj <- "gives"@68
+   LINES with pre-lever-2 parse:
+      | Wherefore, I, Nephi, did make a record upon the other plates, which gives an account,
+      | or which gives a greater account of the wars and contentions and destructions of my people.
+      | And this have I done, and commanded my people what they should do after I was gone;
+      | and that these plates should be handed down from one generation to another, or from one prophet to another, until further commandments of the Lord.
+   LINES with live parse (published):
+      | Wherefore, I, Nephi, did make a record upon the other plates, which gives an account, or which gives a greater account of the wars and contentions and destructions of my people.
+      | And this have I done, and commanded my people what they should do after I was gone; and that these plates should be handed down from one generation to another, or from one prophet to another, until further commandments of the Lord.
+
+[WH 8] alma 32:42  commits=['b907034']  line-deciding=False  sentences-now=1
+  TEXT: And because of your diligence and your faith and your patience with the word in nourishing it, that it may take root in you, behold, by and by ye shall pluck the fruit thereof, which is most precious, which is sweet above all that is sweet, and which is white above all that is white, yea, and pure above all that is pure; and ye shall feast upon this fruit even until ye are filled, that ye hunger not, neither shall ye thirst.
+   word "white"@254  ctx: , and which is [white] above all that is
+      was : conj <- "sweet"@210
+      now : acl:relcl <- "fruit"@162
+      stripped-A: base                     gave conj <- "sweet"@210
+      stripped-B: base                     gave conj <- "sweet"@210
+      llm-direct: neither                  gave conj <- "precious"@191
+
+[WH 9] helaman 5:8  commits=['b907034']  line-deciding=False  sentences-now=1
+  TEXT: And now my sons, behold I have somewhat more to desire of you, which desire is, that ye may not do these things that ye may boast, but that ye may do these things to lay up for yourselves a treasure in heaven, yea, which is eternal, and which fadeth not away; yea, that ye may have that precious gift of eternal life, which we have reason to suppose hath been given to our fathers.
+   word "fadeth"@243  ctx: eternal , and which [fadeth] not away ; yea
+      was : conj <- "eternal"@224
+      now : acl:relcl <- "desire"@69
+      stripped-A: base                     gave conj <- "eternal"@224
+      stripped-B: base                     gave conj <- "eternal"@224
+      llm-direct: neither                  gave conj <- "is"@221
+
+[WH 10] 3nephi 20:16  commits=['b907034']  line-deciding=False  sentences-now=1
+  TEXT: Then shall ye, who are a remnant of the house of Jacob, go forth among them; and ye shall be in the midst of them who shall be many; and ye shall be among them as a lion among the beasts of the forest, and as a young lion among the flocks of sheep, who, if he goeth through both treadeth down and teareth in pieces, and none can deliver.
+   word "deliver"@329  ctx: , and none can [deliver] .
+      was : conj <- "lion"@217
+      now : acl:relcl <- "lion"@217
+      stripped-A: base                     gave conj <- "lion"@217
+      stripped-B: base                     gave conj <- "lion"@217
+      llm-direct: neither                  gave conj <- "treadeth"@279
+
+################ AND-THAT: 10 sampled of 30 verses (19 line-deciding) ################
+
+[AND-THAT 1] alma 34:8  commits=['9190831']  line-deciding=True  sentences-now=2
+  TEXT: And now, behold, I will testify unto you of myself that these things are true. Behold, I say unto you, that I do know that Christ shall come among the children of men, to take upon him the transgressions of his people, and that he shall atone for the sins of the world; for the Lord God hath spoken it.
+   word "atone"@237  ctx: and that he shall [atone] for the sins of
+      was : conj <- "come"@136
+      now : ccomp <- "know"@113
+      stripped-A: neither                  gave advcl <- "spoken"@292
+      stripped-B: neither                  gave advcl <- "spoken"@292
+      llm-direct: base                     gave conj <- "come"@136
+   LINES with pre-lever-2 parse:
+      | And now, behold, I will testify unto you of myself that these things are true.
+      | Behold, I say unto you, that I do know that Christ shall come among the children of men, to take upon him the transgressions of his people,
+      | and that he shall atone for the sins of the world; for the Lord God hath spoken it.
+   LINES with live parse (published):
+      | And now, behold, I will testify unto you of myself that these things are true.
+      | Behold, I say unto you, that I do know that Christ shall come among the children of men, to take upon him the transgressions of his people,
+      | and that he shall atone for the sins of the world;
+      | for the Lord God hath spoken it.
+   PROPOSAL: Current parse: t36 "atone" is conj of t15 "come". This is wrong — "come" and "atone" are not conjoined verbs; they head parallel subordinate clauses. The "and that he shall atone" line continues the complement structure of t11 "know": "I do know that Christ shall come ... and that he shall atone." T | atone heads a that-clause parallel to come: 'I do know that Christ shall come ... and that he shall atone' — both are ccomp complements of know (t11), not conjoined verbs under come. | The clause is a complement of the cognition verb know, not a coordinated verb; subclass is ccomp.
+
+[AND-THAT 2] jacob 2:2  commits=['9190831']  line-deciding=True  sentences-now=1
+  TEXT: Now, my beloved brethren, I, Jacob, according to the responsibility which I am under to God, to magnify mine office with soberness, and that I might rid my garments of your sins, I come up into the temple this day that I might declare unto you the word of God.
+   word "rid"@149  ctx: and that I might [rid] my garments of your
+      was : conj <- "come"@181
+      now : advcl <- "magnify"@96
+      stripped-A: head=base,label=edit     gave advcl <- "come"@181
+      stripped-B: head=base,label=edit     gave advcl <- "come"@181
+      llm-direct: head=edit,label-differs  gave conj <- "magnify"@96
+   LINES with pre-lever-2 parse:
+      | Now, my beloved brethren, I, Jacob, according to the responsibility which I am under to God, to magnify mine office with soberness,
+      | and that I might rid my garments of your sins,
+      | I come up into the temple this day that I might declare unto you the word of God.
+   LINES with live parse (published):
+      | Now, my beloved brethren, I, Jacob, according to the responsibility which I am under to God, to magnify mine office with soberness, and that I might rid my garments of your sins, I come up into the temple this day that I might declare unto you the word of God.
+   PROPOSAL: The clause "and that I might rid my garments of your sins" is a purpose clause parallel to the infinitive "to magnify mine office with soberness" on the prior line. Both express the purpose/content of Jacob's responsibility under God. The current attachment of "rid" as conj of t41 "come" (a later-li | rid should attach to magnify (t23) on the prior line, not to come (t41) on a later line. Both 'to magnify' and 'that I might rid' are parallel purpose expressions of Jacob's responsibility under God. | The clause 'that I might rid' is a purpose/result clause (advcl) parallel to the infinitive 'to magnify', not a coordinate clause (conj). Subclass advcl with mark 'that' captures the purpose read
+
+[AND-THAT 3] alma 48:10  commits=['9190831']  line-deciding=True  sentences-now=1
+  TEXT: And thus he was preparing to support their liberty, their lands, their wives, and their children, and their peace, and that they might live unto the Lord their God, and that they might maintain that which was called by their enemies the cause of Christians.
+   word "live"@135  ctx: and that they might [live] unto the Lord their
+      was : conj <- "preparing"@16
+      now : advcl <- "preparing"@16
+      stripped-A: base                     gave conj <- "preparing"@16
+      stripped-B: base                     gave conj <- "preparing"@16
+      llm-direct: neither                  gave conj <- "support"@29
+   LINES with pre-lever-2 parse:
+      | And thus he was preparing to support their liberty, their lands, their wives, and their children, and their peace,
+      | and that they might live unto the Lord their God,
+      | and that they might maintain that which was called by their enemies the cause of Christians.
+   LINES with live parse (published):
+      | And thus he was preparing to support their liberty, their lands, their wives, and their children, and their peace, and that they might live unto the Lord their God,
+      | and that they might maintain that which was called by their enemies the cause of Christians.
+   PROPOSAL: The clause "that they might live unto the Lord their God" is a purpose/result clause (the modal "might" confirms purpose reading: "so that they might live"). The subordinator "that" (t26, already marked as mark/SCONJ) correctly signals a subordinate clause, not a coordinate one. The current deprel c | HEAD remains t5 'preparing' (root) — the purpose clause scopes over the entire preparatory action. | The overt subordinator 'that' (mark) makes this a subordinate purpose/result clause, not a coordinate predicate. conj requires coordination at the same clausal level; advcl correctly encodes the purpose reading ('so that they might live').
+
+[AND-THAT 4] 3nephi 16:3  commits=['9190831']  line-deciding=True  sentences-now=1
+  TEXT: But I have received a commandment of the Father that I shall go unto them, and that they shall hear my voice, and shall be numbered among my sheep, that there may be one fold and one shepherd; therefore I go to show myself unto them.
+   word "hear"@95  ctx: and that they shall [hear] my voice , and
+      was : conj <- "received"@11
+      now : ccomp <- "received"@11
+      stripped-A: base                     gave conj <- "received"@11
+      stripped-B: base                     gave conj <- "received"@11
+      llm-direct: neither                  gave conj <- "go"@61
+   LINES with pre-lever-2 parse:
+      | But I have received a commandment of the Father that I shall go unto them,
+      | and that they shall hear my voice, and shall be numbered among my sheep,
+      | that there may be one fold and one shepherd;
+      | therefore I go to show myself unto them.
+   LINES with live parse (published):
+      | But I have received a commandment of the Father that I shall go unto them, and that they shall hear my voice, and shall be numbered among my sheep,
+      | that there may be one fold and one shepherd;
+      | therefore I go to show myself unto them.
+   PROPOSAL: The prior line reads "I have received a commandment of the Father that I shall go unto them." The line-1 opener "and that they shall hear my voice" is a second content-clause coordinated with "that I shall go" — both specify the content of the commandment received. The governing verb is t4 "received | "and that they shall hear" is a coordinated subordinate complement clause specifying the content of the commandment received, not a coordinated main predicate. deprel should be ccomp of t4 received, not conj.
+
+[AND-THAT 5] alma 34:37  commits=['9190831']  line-deciding=True  sentences-now=1
+  TEXT: And now, my beloved brethren, I desire that ye should remember these things, and that ye should work out your salvation with fear before God, and that ye should no more deny the coming of Christ;
+   word "work"@96  ctx: and that ye should [work] out your salvation with
+      was : conj <- "remember"@54
+      now : ccomp <- "remember"@54
+      stripped-A: neither                  gave conj <- "desire"@32
+      stripped-B: neither                  gave conj <- "desire"@32
+      llm-direct: base                     gave conj <- "remember"@54
+   LINES with pre-lever-2 parse:
+      | And now, my beloved brethren, I desire that ye should remember these things,
+      | and that ye should work out your salvation with fear before God,
+      | and that ye should no more deny the coming of Christ;
+   LINES with live parse (published):
+      | And now, my beloved brethren, I desire that ye should remember these things, and that ye should work out your salvation with fear before God,
+      | and that ye should no more deny the coming of Christ;
+   PROPOSAL: Line 1 opens with "and that ye should work out your salvation with fear before God" — an "and that" continuation clause. The matrix governing verb is t13 "remember" (from an earlier line in the pericope). Currently t21 "work" is attached as conj of t13 "remember", but "remember" is a cognition verb | t21 'work' heads a 'that'-complement clause ('that ye should work out your salvation') governed by the cognition verb t13 'remember'. The conj attachment is wrong; ccomp correctly encodes the complement-of-cognition relation. The head (t13) is already correct and requires no change.
+   PROPOSAL: The sentence reads: "I desire that ye should remember these things, and that ye should work out your salvation with fear before God." This is a coordinated double-ccomp construction: two parallel complement clauses both governed by "desire" (t9). The current parse attaches "work" (t21) as conj of "r | work should attach to desire (t9), not remember (t13); both 'remember' and 'work' are parallel ccomp complements of 'desire' | the clause 'that ye should work' is a complement of desire (a cognition/volition verb), not a coordinand of remember; the parallel 'and that' pattern signals coordinated ccomp, not conj within a single clause
+
+[AND-THAT 6] alma 30:27  commits=['9190831']  line-deciding=True  sentences-now=1
+  TEXT: And thus ye lead away this people after the foolish traditions of your fathers, and according to your own desires; and ye keep them down, even as it were in bondage, that ye may glut yourselves with the labors of their hands, that they durst not look up with boldness, and that they durst not enjoy their rights and privileges.
+   word "look"@246  ctx: that they durst not [look] up with boldness ,
+      was : conj <- "glut"@178
+      now : advcl <- "keep"@122
+      stripped-A: head=base,label=edit     gave advcl <- "glut"@178
+      stripped-B: head=base,label=edit     gave advcl <- "glut"@178
+      llm-direct: head=base,label=edit     gave advcl <- "glut"@178
+   LINES with pre-lever-2 parse:
+      | And thus ye lead away this people after the foolish traditions of your fathers, and according to your own desires;
+      | and ye keep them down, even as it were in bondage, that ye may glut yourselves with the labors of their hands,
+      | that they durst not look up with boldness,
+      | and that they durst not enjoy their rights and privileges.
+   LINES with live parse (published):
+      | And thus ye lead away this people after the foolish traditions of your fathers, and according to your own desires;
+      | and ye keep them down, even as it were in bondage,
+      | that ye may glut yourselves with the labors of their hands,
+      | that they durst not look up with boldness,
+      | and that they durst not enjoy their rights and privileges.
+   PROPOSAL: The parse for alma 30:27 (sent_id=1163) shows the sentence: "...ye keep them down, even as it were in bondage, that ye may glut yourselves with the labors of their hands, that they durst not look up with boldness, and that they durst not enjoy their rights and privileges." Structurally, t25 "keep" | t52 'look' heads a purpose/result advcl clause ('that they durst not look up with boldness') that is structurally parallel to t39 'glut' (also advcl of t25 'keep'). Both are purpose clauses of 'keep them down'; attaching t52 as conj of t39 misconstrues it as a coordinated predicate of 'glut' rather than an independent advcl of 'keep.' | 'that they durst not look up with boldness' is a purpose/res
+
+[AND-THAT 7] 1nephi 3:25  commits=['9190831']  line-deciding=True  sentences-now=1
+  TEXT: And it came to pass that when Laban saw our property, and that it was exceedingly great, he did lust after it, insomuch that he thrust us out, and sent his servants to slay us, that he might obtain our property.
+   word "great"@82  ctx: that it was exceedingly [great] , he did lust
+      was : conj <- "saw"@36
+      now : ccomp <- "saw"@36
+      stripped-A: base                     gave conj <- "saw"@36
+      stripped-B: base                     gave conj <- "saw"@36
+      llm-direct: base                     gave conj <- "saw"@36
+   LINES with pre-lever-2 parse:
+      | And it came to pass
+      | that when Laban saw our property,
+      | and that it was exceedingly great,
+      | he did lust after it,
+      | insomuch that he thrust us out, and sent his servants to slay us, that he might obtain our property.
+   LINES with live parse (published):
+      | And it came to pass
+      | that when Laban saw our property, and that it was exceedingly great, he did lust after it,
+      | insomuch that he thrust us out, and sent his servants to slay us, that he might obtain our property.
+   PROPOSAL: Line 1 opens "and that it was exceedingly great" — a subordinate clause coordinated with "our property" as a second object/complement of "saw" (t9) in the prior line. The full reading is: "when Laban saw [our property] and [that it was exceedingly great]." The predicate adjective "great" (t18) heads
+
+[AND-THAT 8] mosiah 26:33  commits=['9190831']  line-deciding=False  sentences-now=1
+  TEXT: And it came to pass when Alma had heard these words he wrote them down that he might have them, and that he might judge the people of that church according to the commandments of God.
+   word "judge"@114  ctx: and that he might [judge] the people of that
+      was : conj <- "have"@85
+      now : advcl <- "wrote"@55
+      stripped-A: base                     gave conj <- "have"@85
+      stripped-B: base                     gave conj <- "have"@85
+      llm-direct: base                     gave conj <- "have"@85
+   PROPOSAL: The sentence is: "he wrote them down that he might have them, and that he might judge the people of that church according to the commandments of God." Two parallel purpose clauses both depend on t13 "wrote": (1) "that he might have them" [t19 have, ccomp→t13] and (2) "and that he might judge..." [t2 | t26 judge currently attaches as conj of t19 have (the first purpose-clause head). Per project rules, 'and that' continuation clauses must NOT be conj — they attach to the matrix governing verb. Both purpose clauses ('that he might have them' and 'that he might judge') express the purpose of t13 wrote, so judge should attach to wrote (t13). | 'That he might judge the people...according to the co
+
+[AND-THAT 9] 3nephi 29:6  commits=['9190831']  line-deciding=False  sentences-now=1
+  TEXT: Yea, wo unto him that shall deny the revelations of the Lord, and that shall say the Lord no longer worketh by revelation, or by prophecy, or by gifts, or by tongues, or by healings, or by the power of the Holy Ghost!
+   word "say"@77  ctx: , and that shall [say] the Lord no longer
+      was : conj <- "wo"@5
+      now : conj <- "deny"@28
+      stripped-A: neither                  gave acl:relcl <- "revelations"@37
+      stripped-B: neither                  gave acl:relcl <- "revelations"@37
+      llm-direct: edit                     gave conj <- "deny"@28
+   PROPOSAL: Line 0 reads "wo unto him that shall deny the revelations of the Lord," where "deny" (t8) is an acl:relcl modifying "him." Line 1 reads "and that shall say" — the "that" (t16, nsubj) is a relative pronoun continuing the same relative clause construction, coordinating with "deny" (t8). Both clauses m | t18 'say' heads a coordinated relative clause ('and that shall say') that parallels 'that shall deny' (t8), both modifying the antecedent 'him' in line 0. It should be conj of t8 'deny', not conj of t3 'wo'.
+
+[AND-THAT 10] alma 7:3  commits=['9190831']  line-deciding=False  sentences-now=1
+  TEXT: And behold, I have come having great hopes and much desire that I should find that ye had humbled yourselves before God, and that ye had continued in the supplicating of his grace, that I should find that ye were blameless before him, that I should find that ye were not in the awful dilemma that our brethren were in at Zarahemla.
+   word "continued"@137  ctx: and that ye had [continued] in the supplicating of
+      was : conj <- "humbled"@90
+      now : ccomp <- "find"@73
+      stripped-A: head=edit,label-differs  gave conj <- "find"@73
+      stripped-B: head=edit,label-differs  gave conj <- "find"@73
+      llm-direct: base                     gave conj <- "humbled"@90
+   PROPOSAL: Line 1 establishes "find" (t16) as the matrix verb taking "that ye had humbled" (t20, ccomp) as its complement. Line 2 opens with "and that ye had continued" — a parallel complement clause. Both clauses express what Alma expected to "find": (1) that ye had humbled, and (2) that ye had continued. Thi | t29 'continued' heads the second complement clause of 'find' (t16); both 'that ye had humbled' and 'that ye had continued' are parallel ccomp complements of 'find', not a conj chain under 'humbled'. | 'find' is a perception/cognition verb; 'that ye had continued' is its complement clause, so the deprel is ccomp, not conj.
+
+################ PURE-THAT: 12 sampled of 150 verses (91 line-deciding) ################
+
+[PURE-THAT 1] alma 27:23  commits=['09f2834']  line-deciding=True  sentences-now=1
+  TEXT: And behold, we will set our armies between the land Jershon and the land Nephi, that we may protect our brethren in the land Jershon; and this we do for our brethren, on account of their fear to take up arms against their brethren lest they should commit sin; and this their great fear came because of their sore repentance which they had, on account of their many murders and their awful wickedness.
+   word "protect"@92  ctx: , that we may [protect] our brethren in the
+      was : parataxis <- "set"@20
+      now : advcl <- "set"@20
+      stripped-A: neither                  gave acl:relcl <- "land"@68
+      stripped-B: neither                  gave acl:relcl <- "land"@68
+      llm-direct: edit                     gave advcl <- "set"@20
+   LINES with pre-lever-2 parse:
+      | And behold, we will set our armies between the land Jershon and the land Nephi,
+      | that we may protect our brethren in the land Jershon; and this we do for our brethren, on account of their fear to take up arms against their brethren
+      | lest they should commit sin;
+      | and this their great fear came because of their sore repentance which they had, on account of their many murders and their awful wickedness.
+   LINES with live parse (published):
+      | And behold, we will set our armies between the land Jershon and the land Nephi, that we may protect our brethren in the land Jershon; and this we do for our brethren, on account of their fear to take up arms against their brethren lest they should commit sin;
+      | and this their great fear came because of their sore repentance which they had, on account of their many murders and their awful wickedness.
+   PROPOSAL: The clause "that we may protect our brethren" is a purpose clause governed by the prior-line verb t6 "set". The structure is "we will set our armies... that we may protect..." — the positioning of the armies is done for the purpose of protecting the brethren. The marker "that" combined with the moda | t21 'protect' heads a purpose clause licensed by 'that' + modal 'may', expressing the intent behind the prior-line action 'set our armies'. Purpose clauses (finite + modal may/might) attach as advcl, not parataxis. The head t6 'set' is already correct.
+
+[PURE-THAT 2] 3nephi 19:29  commits=['09f2834']  line-deciding=True  sentences-now=1
+  TEXT: Father, I pray not for the world, but for those whom thou hast given me out of the world, because of their faith, that they may be purified in me, that I may be in them as thou, Father, art in me, that we may be one, that I may be glorified in them.
+   word "purified"@131  ctx: that they may be [purified] in me , that
+      was : parataxis <- "pray"@10
+      now : ccomp <- "pray"@10
+      stripped-A: neither                  gave acl:relcl <- "faith"@107
+      stripped-B: neither                  gave acl:relcl <- "faith"@107
+      llm-direct: neither                  gave advcl <- "pray"@10
+   LINES with pre-lever-2 parse:
+      | Father, I pray not for the world,
+      | but for those whom thou hast given me out of the world, because of their faith, that they may be purified in me,
+      | that I may be in them as thou, Father, art in me,
+      | that we may be one,
+      | that I may be glorified in them.
+   LINES with live parse (published):
+      | Father, I pray not for the world, but for those whom thou hast given me out of the world, because of their faith, that they may be purified in me,
+      | that I may be in them as thou, Father, art in me,
+      | that we may be one,
+      | that I may be glorified in them.
+   PROPOSAL: The clause-head "purified" (t32) currently attaches as parataxis to t4 "pray". The HEAD is correct — "pray" is the governing matrix verb — but the DEPREL is wrong. The "that"-clause "that they may be purified in me" is a content/complement clause of the volitional/petitionary verb "pray." Under the | purified is the head of a that-complement clause governed by the volitional/petitionary verb pray (t4). parataxis is wrong for a that-marked complement; ccomp is correct for pray-that constructions (petition = volitional directive per project rules). HEAD is already t4 and is retained.
+   PROPOSAL: t32 "purified" is the clause-head of the bare-that line 3 ("that I may be in them as thou, Father, art in me"). Its current deprel is parataxis with head t4 "pray." Parataxis is wrong for a governed that-clause: the project rules exclude parataxis/conj for that-marked clauses, and the matrix verb t4 | t32 'purified' heads a that-clause expressing the content of the prayer (t4 'pray'). Parataxis is wrong for a governed that-clause after a volitional/speech verb; ccomp is the correct complement relation. The head (t4) is already correct; only the deprel needs updating.
+
+[PURE-THAT 3] 1nephi 11:7  commits=['09f2834']  line-deciding=True  sentences-now=1
+  TEXT: And behold this thing shall be given unto thee for a sign, that after thou hast beheld the tree which bore the fruit which thy father tasted, thou shalt also behold a man descending out of heaven, and him shall ye witness; and after ye have witnessed him ye shall bear record that it is the Son of God.
+   word "behold"@158  ctx: , thou shalt also [behold] a man descending out
+      was : parataxis <- "given"@31
+      now : ccomp <- "given"@31
+      stripped-A: base                     gave parataxis <- "given"@31
+      stripped-B: base                     gave parataxis <- "given"@31
+      llm-direct: neither                  gave advcl <- "given"@31
+   LINES with pre-lever-2 parse:
+      | And behold this thing shall be given unto thee for a sign,
+      | that after thou hast beheld the tree which bore the fruit which thy father tasted, thou shalt also behold a man descending out of heaven,
+      | and him shall ye witness;
+      | and after ye have witnessed him ye shall bear record that it is the Son of God.
+   LINES with live parse (published):
+      | And behold this thing shall be given unto thee for a sign, that after thou hast beheld the tree which bore the fruit which thy father tasted, thou shalt also behold a man descending out of heaven,
+      | and him shall ye witness;
+      | and after ye have witnessed him ye shall bear record that it is the Son of God.
+   PROPOSAL: t33 "behold" currently carries deprel=parataxis on head t7 "given." But t14 "that" carries mark, making this a syntactically subordinated clause — parataxis contradicts the presence of an overt subordinator. The prior-line root is t7 "given" (passive: "this thing shall be given unto thee for a sign" | t14 'that' carries mark, making the clause syntactically subordinated — parataxis is structurally incompatible with an overt subordinator. The 'that' clause gives the content of the sign promised in 'this thing shall be given unto thee for a sign'; it is the ccomp of the passive verb 'given' (t7, root).
+   PROPOSAL: Line 4 opens with bare "that" (t14, mark) whose clause-head is t33 "behold," currently attached as parataxis to t7 "given." The prior line ends with "ye shall bear record" — "bear record" (t55) is unambiguously a speech/declaration verb. The project rules are clear: after a speech/cognition/declarat | Clause-head 'behold' must attach to the governing declaration verb 'bear' (t55) in 'bear record that…', not to t7 'given'. The that-clause is the complement of 'bear record'. | After speech/declaration verb 'bear record', a bare-that continuation clause is ccomp per project rules. parataxis is a Stanza mis-parse conditioned on surface discontinuity, not syntactic structure.
+
+[PURE-THAT 4] helaman 7:5  commits=['09f2834']  line-deciding=True  sentences-now=1
+  TEXT: Condemning the righteous because of their righteousness; letting the guilty and the wicked go unpunished because of their money; and moreover to be held in office at the head of government, to rule and do according to their wills, that they might get gain and glory of the world, and, moreover, that they might the more easily commit adultery, and steal, and kill, and do according to their own wills --
+   word "commit"@327  ctx: might the more easily [commit] adultery , and steal
+      was : conj <- "get"@247
+      now : advcl <- "get"@247
+      stripped-A: base                     gave conj <- "get"@247
+      stripped-B: base                     gave conj <- "get"@247
+      llm-direct: base                     gave conj <- "get"@247
+   LINES with pre-lever-2 parse:
+      | Condemning the righteous because of their righteousness; letting the guilty and the wicked go unpunished because of their money; and moreover to be held in office at the head of government, to rule and do according to their wills,
+      | that they might get gain and glory of the world,
+      | and, moreover, that they might the more easily commit adultery, and steal, and kill, and do according to their own wills--
+   LINES with live parse (published):
+      | Condemning the righteous because of their righteousness; letting the guilty and the wicked go unpunished because of their money; and moreover to be held in office at the head of government, to rule and do according to their wills, that they might get gain and glory of the world,
+      | and, moreover, that they might the more easily commit adultery, and steal, and kill, and do according to their own wills--
+   PROPOSAL: t65 "commit" is the head of a subordinate purpose clause introduced by "that" (t59, mark) with modal "might" — a classic purpose/result advcl shape ("that they might the more easily commit..."). The current deprel=conj is wrong: a clause head bearing a "that" mark cannot be a coordinate conjunct. Th | t65 'commit' heads a purpose clause ('that they might... commit') marked by 'that' (t59) with modal 'might'. A subordinate purpose-clause head cannot bear deprel=conj. The correct relation is advcl (purpose/result) on the governing verb t47 'get'. Only the deprel changes; the head is already correct.
+
+[PURE-THAT 5] 2nephi 1:6  commits=['09f2834']  line-deciding=True  sentences-now=1
+  TEXT: Wherefore, I, Lehi, prophesy according to the workings of the Spirit which is in me, that there shall none come into this land save they shall be brought by the hand of the Lord.
+   word "come"@107  ctx: that there shall none [come] into this land save
+      was : parataxis <- "prophesy"@20
+      now : ccomp <- "prophesy"@20
+      stripped-A: neither                  gave acl:relcl <- "me"@81
+      stripped-B: neither                  gave acl:relcl <- "me"@81
+      llm-direct: edit                     gave ccomp <- "prophesy"@20
+   LINES with pre-lever-2 parse:
+      | Wherefore, I, Lehi, prophesy according to the workings of the Spirit which is in me,
+      | that there shall none come into this land save they shall be brought by the hand of the Lord.
+   LINES with live parse (published):
+      | Wherefore, I, Lehi, prophesy according to the workings of the Spirit which is in me, that there shall none come into this land save they shall be brought by the hand of the Lord.
+   PROPOSAL: t24 "come" is the head of the bare-that clause "that there shall none come into this land save they shall be brought by the hand of the Lord." The matrix verb on the prior line is t7 "prophesy" — a canonical speech/declaration verb that licenses a clausal complement expressing its propositional cont | t24 'come' heads a that-clause expressing the propositional content of t7 'prophesy' (a speech/declaration verb). An overt 'that' subordinator (t20) is present, ruling out parataxis. The correct deprel is ccomp: the that-clause is the complement — what Lehi prophesies. Head remains t7.
+
+[PURE-THAT 6] alma 17:16  commits=['09f2834']  line-deciding=True  sentences-now=1
+  TEXT: Therefore, this was the cause for which the sons of Mosiah had undertaken the work, that perhaps they might bring them unto repentance; that perhaps they might bring them to know of the plan of redemption.
+   word "bring"@108  ctx: that perhaps they might [bring] them unto repentance ;
+      was : conj <- "undertaken"@63
+      now : advcl <- "undertaken"@63
+      stripped-A: neither                  gave acl:relcl <- "work"@78
+      stripped-B: neither                  gave acl:relcl <- "work"@78
+      llm-direct: edit                     gave advcl <- "undertaken"@63
+   LINES with pre-lever-2 parse:
+      | Therefore, this was the cause for which the sons of Mosiah had undertaken the work,
+      | that perhaps they might bring them unto repentance; that perhaps they might bring them to know of the plan of redemption.
+   LINES with live parse (published):
+      | Therefore, this was the cause for which the sons of Mosiah had undertaken the work,
+      | that perhaps they might bring them unto repentance;
+      | that perhaps they might bring them to know of the plan of redemption.
+   PROPOSAL: t22 "bring" carries deprel=conj on t14 "undertaken," but t18 "that" has deprel=mark on this clause — a subordinator mark is incompatible with conj. The that-clause "that perhaps they might bring them unto repentance" is a purpose/result clause: the modal "might" and the purpose-licensing "that" sign | t22 'bring' heads a purpose/result clause marked by 'that' (t18, deprel=mark) with modal 'might' — purpose-advcl on t14 'undertaken'. conj is incompatible with a subordinator mark; advcl is the correct deprel for this that+modal purpose clause.
+   PROPOSAL: Line 1 and Line 2 are parallel "that perhaps they might bring" purpose clauses, both expressing the purpose of the mission referenced by "undertaken" (t14). Line 1's bring (t31) is the head of the first purpose clause (advcl off t14). Line 2's bring (t22) is the head of the second, parallel purpose | t22 'bring' (Line 2) is the head of a purpose clause parallel to Line 1's 'bring' (t31). As coordinated parallel clause-heads, t22 should attach as conj of t31, not conj of t14 'undertaken'. The current head jumps over the first parallel clause head entirely.
+
+[PURE-THAT 7] jacob 5:33  commits=['09f2834']  line-deciding=True  sentences-now=2
+  TEXT: And the Lord of the vineyard said unto the servant: What shall we do unto the tree, that I may preserve again good fruit thereof unto mine own self?
+   word "preserve"@95  ctx: , that I may [preserve] again good fruit thereof
+      was : parataxis <- "do"@66
+      now : advcl <- "do"@66
+      stripped-A: neither                  gave acl:relcl <- "tree"@78
+      stripped-B: neither                  gave acl:relcl <- "tree"@78
+      llm-direct: edit                     gave advcl <- "do"@66
+   LINES with pre-lever-2 parse:
+      | And the Lord of the vineyard said unto the servant:
+      | What shall we do unto the tree,
+      | that I may preserve again good fruit thereof unto mine own self?
+   LINES with live parse (published):
+      | And the Lord of the vineyard said unto the servant:
+      | What shall we do unto the tree, that I may preserve again good fruit thereof unto mine own self?
+   PROPOSAL: The "that I may preserve" clause is a purpose clause (advcl), not parataxis. The modal "may" combined with "that" is the canonical purpose-licensing construction: "What shall we do unto the tree, [in order] that I may preserve good fruit thereof?" The prior-line root verb t4 "do" is an action verb i | The 'that I may preserve' clause is a purpose clause (advcl) on the root verb 'do'. The modal 'may' plus 'that' signals purpose/result licensing ('in order that I may preserve'). Parataxis is wrong for a subordinated purpose clause with an overt 'that' mark and modal.
+
+[PURE-THAT 8] jarom 1:15  commits=['09f2834']  line-deciding=True  sentences-now=1
+  TEXT: And I deliver these plates into the hands of my son Omni, that they may be kept according to the commandments of my fathers.
+   word "kept"@75  ctx: that they may be [kept] according to the commandments
+      was : parataxis <- "deliver"@6
+      now : advcl <- "deliver"@6
+      stripped-A: edit                     gave advcl <- "deliver"@6
+      stripped-B: edit                     gave advcl <- "deliver"@6
+      llm-direct: edit                     gave advcl <- "deliver"@6
+   LINES with pre-lever-2 parse:
+      | And I deliver these plates into the hands of my son Omni,
+      | that they may be kept according to the commandments of my fathers.
+   LINES with live parse (published):
+      | And I deliver these plates into the hands of my son Omni, that they may be kept according to the commandments of my fathers.
+   PROPOSAL: t18 "kept" is the head of a "that"-marked subordinate clause expressing the PURPOSE of the delivering action in the prior line ("I deliver these plates ... that they may be kept ..."). The modal "may" confirms purpose-licensing (project rule: finite + modal might/may -> advcl). The current deprel=pa | The that-clause expresses the purpose of the delivering action. Modal 'may' is purpose-licensing. Parataxis is incompatible with an explicit 'that' mark in UD; advcl is the correct deprel for a purpose clause modifying the governing verb.
+
+[PURE-THAT 9] alma 1:3  commits=['09f2834']  line-deciding=False  sentences-now=1
+  TEXT: And he had gone about among the people, preaching to them that which he termed to be the word of God, bearing down against the church; declaring unto the people that every priest and teacher ought to become popular; and they ought not to labor with their hands, but that they ought to be supported by the people.
+   word "ought"@276  ctx: , but that they [ought] to be supported by
+      was : conj <- "ought"@225
+      now : ccomp <- "declaring"@135
+      stripped-A: base                     gave conj <- "ought"@225
+      stripped-B: base                     gave conj <- "ought"@225
+      llm-direct: base                     gave conj <- "ought"@225
+   PROPOSAL: The prior line ends with "declaring unto the people" (t30, lemma=declare, deprel=advcl). "Declare" is a canonical speech verb that licenses a bare-complement ccomp clause: "declaring unto the people that every priest and teacher ought to become popular." The current parse attaches t57 "ought" as con | t57 'ought' should attach to t30 'declaring' (the speech verb on the prior line), not to t46 'ought' as a conjunct. | 'declaring that every priest and teacher ought to become popular' is a canonical speech-verb + bare-complement (ccomp) construction; conj is wrong because the subordinating 'that' marker precludes coordination.
+
+[PURE-THAT 10] alma 17:11  commits=['09f2834']  line-deciding=False  sentences-now=2
+  TEXT: And the Lord said unto them also: Go forth among the Lamanites, thy brethren, and establish my word; yet ye shall be patient in long - suffering and afflictions, that ye may show forth good examples unto them in me, and I will make an instrument of thee in my hands unto the salvation of many souls.
+   word "show"@172  ctx: , that ye may [show] forth good examples unto
+      was : parataxis <- "Go"@34
+      now : advcl <- "Go"@34
+      stripped-A: neither                  gave acl:relcl <- "suffering"@133
+      stripped-B: neither                  gave acl:relcl <- "suffering"@133
+      llm-direct: edit                     gave advcl <- "patient"@117
+   PROPOSAL: The clause "that ye may show forth good examples unto them in me" is introduced by bare "that" (t27, mark) with the modal "may" (purpose/result licensing). The presence of "may" with the bare "that" signals a purpose/result reading (advcl), not a complement clause. The prior line ends with "yet ye | The clause 'that ye may show forth good examples' is a purpose/result clause (that + modal may = purpose-licensing per project rules). Parataxis is wrong for a subordinated purpose clause; advcl is the correct deprel. Head t1 'Go' (root imperative) is the correct governor for a final-purpose clause hanging off the entire prior-line directive sequence.
+
+[PURE-THAT 11] alma 55:9  commits=['09f2834']  line-deciding=False  sentences-now=1
+  TEXT: Now when the Lamanites heard these words they received him with joy; and they said unto him: Give us of your wine, that we may drink; we are glad that ye have thus taken wine with you for we are weary.
+   word "drink"@127  ctx: , that we may [drink] ; we are glad
+      was : parataxis <- "Give"@93
+      now : advcl <- "Give"@93
+      stripped-A: neither                  gave acl:relcl <- "wine"@109
+      stripped-B: neither                  gave acl:relcl <- "wine"@109
+      llm-direct: edit                     gave advcl <- "Give"@93
+   PROPOSAL: The clause "that we may drink" is a purpose clause subordinated to the imperative "Give" (t20). The "that" + modal "may" construction is a canonical purpose-licensing pattern, placing this squarely in advcl (purpose/result). The governing token t20 "Give" is already the head, so only the deprel need | "that we may drink" is a purpose clause (that + modal may) modifying the imperative Give — advcl, not parataxis. Punctuation (the comma before "that") has zero force; the subordinating purpose function is clear from the modal construction.
+   PROPOSAL: The line "that ye have thus taken wine with you" is a finite that-clause following the matrix predicate "we are glad." This is a clausal complement of the adjectival predicate "glad" (a cognition/emotion adjective), not a paratactic continuation of "Give." The current parse attaches clause-head t29 | t29 (clause-head verb) should attach to the governing predicate of 'we are glad', not to t20 'Give'. t32 'are' is the copula of the 'glad' predicate and the best available proxy for that governing head among the listed candidates. | The that-clause 'that ye have thus taken wine with you' is a finite clausal complement of the adjectival predicate 'glad' (emotion/cognition adjective). parataxis is
+
+[PURE-THAT 12] 1nephi 8:17  commits=['09f2834']  line-deciding=False  sentences-now=1
+  TEXT: And it came to pass that I was desirous that Laman and Lemuel should come and partake of the fruit also; wherefore, I cast mine eyes towards the head of the river, that perhaps I might see them.
+   word "see"@185  ctx: that perhaps I might [see] them .
+      was : parataxis <- "cast"@118
+      now : advcl <- "cast"@118
+      stripped-A: neither                  gave advcl:relcl <- "cast"@118
+      stripped-B: neither                  gave advcl:relcl <- "cast"@118
+      llm-direct: edit                     gave advcl <- "cast"@118
+   PROPOSAL: Line 2 "that perhaps I might see them" is a purpose clause modifying "cast" (t26): Lehi cast his eyes toward the head of the river in order that/so that perhaps he might see Laman and Lemuel. The modal "might" combined with "perhaps" and the complementizer "that" signals a purpose/result adverbial c | "that perhaps I might see them" is a purpose adverbial clause (that + modal might = purpose reading) subordinated to "cast" — not a paratactic structure. parataxis is incompatible with an overt subordinating complementizer "that".

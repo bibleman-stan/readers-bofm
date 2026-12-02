@@ -45,7 +45,9 @@ def _tree(sent):
             lo = hi = i
             for k in kids[i]:
                 if k in seen:
-                    continue            # a cycle in the parse (restarted ids): drop the back edge
+                    continue            # a cycle in the loaded parse: drop the back edge. The 4 loops (2 Ne 1:12,
+                                # Mosiah 4:11, 4:24, 4:26) are made at load time by parse_repair's
+                                # _repair_desiderative_would, not by restarted ids (lever-2 review, Q3)
                 a, b = span(k, seen + (i,)); lo, hi = min(lo, a), max(hi, b)
             memo[i] = (lo, hi)
         return memo[i]

@@ -73,5 +73,5 @@ The skill sequences the machinery; it does not make the editorial call. Do not l
 ## Where the levers sit
 
 1. Binding-rule additions in the fabric (`bofm_v1_fabric.py`) — permanent, try first for any structural class.
-2. LLM-adjudicated UD corrections to `v0-cache/` — silver-tier substrate; workflows via `build_ud_correction_workflow*.py`, `build_ud_fullclass_workflow.py`, merged by `merge_fullclass_proposals.py`, gated by `fullclass_validate_gate.py`. **781 full-class candidates remain** in `data/parses/audit/ud-correction-fullclass-candidates.json`.
+2. LLM-adjudicated UD corrections to `v0-cache/` — silver-tier substrate; workflows via `build_ud_correction_workflow*.py`, `build_ud_fullclass_workflow.py`, merged by `merge_fullclass_proposals.py`, gated by `fullclass_validate_gate.py`. All 781 full-class candidates were already run (June 2026). **Do not rerun the `build_ud_*` workflows as written** — the lever-2 review (`2-evidence/lever2-fitness-review-2026-12-02.md`) found their prompts put line rules above UD; decisions a61, a64–a66.
 3. `overrides.json` v2-spray — judgment residuals neither rule nor UD-correction reaches. This chain.

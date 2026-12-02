@@ -34,7 +34,7 @@ old folder `data/text-files/v2/` is now `v5-published/`; a dated record naming `
 Three levers change what the published edition (v5) says, in ascending order of preference:
 
 1. **Binding rules** in `bofm_v1_fabric.py` / `apply_rule_*` — permanent, corpus-wide, cheapest to maintain. Try first.
-2. **UD corrections** to `v0-cache-conllu` — fixes the substrate the rules read. 781 full-class candidates remain in `data/parses/audit/ud-correction-fullclass-candidates.json`.
+2. **UD corrections** to `v0-cache-conllu` — fixes the substrate the rules read. All 781 full-class candidates were run in June (ee9adf6: 499 with edits, 482 passed the gate, 17 failed, 282 no correction; lever-2 review, `2-evidence/lever2-fitness-review-2026-12-02.md`). The validators read `data/parses/llm-direct/` (May 2026), not this live parse, and that copy has 218 malformed trees; do not rerun these workflows as written: their prompts put line rules above UD (same review, Q4).
 3. **`data/text-files/v4-editorial/overrides.json`** — judgment residuals neither of the above reaches. Token-exact and parity-safe.
 
 ## Where the gates stand
