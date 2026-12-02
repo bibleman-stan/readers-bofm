@@ -4,11 +4,13 @@ BoFM rule IDs carry the corpus prefix wherever Stan reads them.
     R19, R13a        -> BOFM-R19, BOFM-R13a
     EP-1             -> BOFM-EP-1
     M4-BoFM-1        -> BOFM-M4-1   (suffix forms move to the front)
+    R-INV, R-REL ... -> BOFM-R-INV, BOFM-R-REL  (parse-repair labels: atu-method m78, Stan
+                        2026-12-02; the closed list is parse_repair.py's own labels)
 
 The R family is shared with readers-gnt (GNT-R11), so a mention on a line that names another
 corpus (GNT, Greek, Hebrew, Tanakh, LXX, Vulgate, readers-gnt …) is NOT changed; it is listed
 for a call by hand. Never touched: fenced code, an ID already prefixed, an ID inside a path,
-filename or longer word (validate_rule_19, R-REL, R6-GNT). Records are the caller's to exclude.
+filename or longer word (validate_rule_19, R6-GNT). Records are the caller's to exclude.
 Link targets into the canon (`colometry-canon.md#R6: …`) are rewritten to the new heading even
 in records - the words of a record stay, its pointers keep working.
 
@@ -29,6 +31,8 @@ R = re.compile(r"(?<![\w./\\-])R(\d{1,2}[a-z]?)(?![\w-])")
 OTHER = re.compile(r"\b(GNT|Greek|Hebrew|Tanakh|TNK|LXX|Vulgate|readers-gnt|readers-tanakh|Matt|Mark|Luke|John|Rom)\b")
 ANCHOR = re.compile(r"(colometry-canon\.md#)(R\d{1,2}[a-z]?|EP-\d+|M4-BoFM-\d+)(?=[:>)\s])")
 FENCE = re.compile(r"^\s*(```|~~~)")
+# parse-repair labels (m78): the closed list defined in parse_repair.py; CROSS-N before CROSS
+REPAIR = re.compile(r"(?<![\w./\\-])R-(ASIDE|CC|CMP|CROSS-N|CROSS|INV|NEEDS|REL|THERE|VOC|WLD)(?![\w-])")
 
 
 def _anchor(m):
@@ -44,6 +48,7 @@ def prefix_line(line):
     line = SUFFIX.sub(lambda m: f"BOFM-M4-{m.group(1)}", line)
     line = EP.sub(lambda m: f"BOFM-EP-{m.group(1)}", line)
     line = R.sub(lambda m: f"BOFM-R{m.group(1)}", line)
+    line = REPAIR.sub(lambda m: f"BOFM-R-{m.group(1)}", line)
     return line
 
 
@@ -57,7 +62,7 @@ def process(text, anchors_only=False):
             out.append(line); continue
         if anchors_only:
             new = ANCHOR.sub(_anchor, line)
-        elif OTHER.search(line) and (R.search(line) or EP.search(line)):
+        elif OTHER.search(line) and (R.search(line) or EP.search(line) or REPAIR.search(line)):
             new = ANCHOR.sub(_anchor, line)
             held.append((i, line))
         else:
@@ -76,7 +81,11 @@ def calibrate():
         ("### M4-BoFM-1: Subject-Orphan", "### BOFM-M4-1: Subject-Orphan"),
         ("see R6 and R7, then R18a.", "see BOFM-R6 and BOFM-R7, then BOFM-R18a."),
         ("already BOFM-R11 stays", "already BOFM-R11 stays"),
-        ("validate_rule_19_ud.py and R-REL stay", "validate_rule_19_ud.py and R-REL stay"),
+        ("validate_rule_19_ud.py stays; R-REL moves", "validate_rule_19_ud.py stays; BOFM-R-REL moves"),
+        ("R-CROSS-N, the twin of R-CROSS", "BOFM-R-CROSS-N, the twin of BOFM-R-CROSS"),
+        ("counts[\"R-INV\"] += 1", "counts[\"BOFM-R-INV\"] += 1"),
+        ("already BOFM-R-WLD stays", "already BOFM-R-WLD stays"),
+        ("R-FOO and R-INVERT are not labels", "R-FOO and R-INVERT are not labels"),
         ("path 1-method/R6.md stays", "path 1-method/R6.md stays"),
         ("[R6](<1-method/colometry-canon.md#R6: Causal Clauses Break>)",
          "[BOFM-R6](<1-method/colometry-canon.md#BOFM-R6: Causal Clauses Break>)"),

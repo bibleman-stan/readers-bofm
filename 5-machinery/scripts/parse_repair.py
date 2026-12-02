@@ -5,7 +5,7 @@ the same architectural slot as archaic_normalize (which repairs morphology); thi
 repairs ATTACHMENT. Each repair targets a NAMED, structurally-detectable mis-parse
 class, never a single verse.
 
-R-INV  Inverted speech-attribution ("thus saith THE LORD, I have led...", "said HE,
+BOFM-R-INV  Inverted speech-attribution ("thus saith THE LORD, I have led...", "said HE,
        I have seen..."). stanza puts the POSTPOSED speech-subject ("the Lord", "he")
        as a non-subject (obj/nmod) of the QUOTED verb instead of the subject of the
        verbum dicendi, so the subject lands inside the quote and any speech-release
@@ -13,7 +13,7 @@ R-INV  Inverted speech-attribution ("thus saith THE LORD, I have led...", "said 
        nsubj. After this, the M2 direct-speech release renders "thus saith the Lord,"
        as the frame line and the quotation as its own ATU(s).
 
-R-WLD  EME desiderative "would" ("I would THAT ye should remember ..." = "I wish/
+BOFM-R-WLD  EME desiderative "would" ("I would THAT ye should remember ..." = "I wish/
        desire that ..."). stanza tags this volitional matrix "would" as a stranded
        modal AUX -- NOT as `aux` of a finite verb (the modal reading), but as a
        clause-level node (conj/parataxis/root/reparandum/acl/advcl/ccomp) with NO
@@ -29,7 +29,7 @@ R-WLD  EME desiderative "would" ("I would THAT ye should remember ..." = "I wish
        the comma after "would" is never consulted. The 546 modal-AUX "would believe"/
        "would not give" cases (deprel == aux) are untouched -- only the small
        desiderative-matrix class re-tags. LOAD-BEARING: validated by Alma 32:22 render
-       regression test -- disabling R-WLD strands "and I would" as its own line
+       regression test -- disabling BOFM-R-WLD strands "and I would" as its own line
        (verified 2026-05-26; the consistency audit's "output-inert" finding was
        incorrect for this verse).
 """
@@ -49,7 +49,7 @@ def _i(v):
 
 
 def _repair_inverted_speech(sent):
-    """R-INV. Returns count of re-attachments made in this sentence."""
+    """BOFM-R-INV. Returns count of re-attachments made in this sentence."""
     n = 0
     for v in sent:
         if (v.lemma or "").lower() not in _VERBA_DICENDI:
@@ -78,7 +78,7 @@ def _repair_inverted_speech(sent):
 
 
 def _repair_desiderative_would(sent):
-    """R-WLD. Re-tag a stranded EME desiderative "would" to a main VERB governing its
+    """BOFM-R-WLD. Re-tag a stranded EME desiderative "would" to a main VERB governing its
     following `that`-clause as `ccomp`. Returns count of re-tags made."""
     n = 0
     toks = sorted(sent, key=lambda t: (_i(t.id) if _i(t.id) is not None else 0))
@@ -96,7 +96,7 @@ def _repair_desiderative_would(sent):
         # BROKEN sub-tree -- re-rooting a `that`-clause onto a reparandum-`would` shatters
         # the clause-atom grouping (the verse explodes into per-token lines). These
         # cases ALSO already render bound in the deployed edition (the `would that` is
-        # glued within a larger clause), so there is nothing to repair. Restrict R-WLD
+        # glued within a larger clause), so there is nothing to repair. Restrict BOFM-R-WLD
         # to genuine clause-node attachments (conj/parataxis/root/advcl/acl/ccomp/csubj),
         # where `would` is a real but DISCONNECTED node that strands at render.
         if wbase not in ("conj", "parataxis", "root", "advcl", "acl", "ccomp", "csubj"):
@@ -133,7 +133,7 @@ def _verb_lemma(t):
 
 
 def _repair_orphaned_complement(sent):
-    """R-CMP. Give a complement-taking verb back the complement clause stanza hung
+    """BOFM-R-CMP. Give a complement-taking verb back the complement clause stanza hung
     elsewhere. Returns count of re-attachments made.
 
     Class: a verb of knowing/saying/willing (the stack detector's single-complement
@@ -204,7 +204,7 @@ def _repair_orphaned_complement(sent):
 
 
 def _repair_must_needs(sent):
-    """R-NEEDS. EModE "must needs <verb>" = "must necessarily <verb>": "needs" is an
+    """BOFM-R-NEEDS. EModE "must needs <verb>" = "must necessarily <verb>": "needs" is an
     adverb. stanza reads it as the verb "need" and hangs the real verb on it as a separate
     clause, so "wherefore there must needs / be a place of filthiness prepared" splits
     (1 Ne 15:34). Repair: the following verb takes over "needs"' place in the tree (its
@@ -232,7 +232,7 @@ def _repair_must_needs(sent):
 
 
 def _repair_crossing_clause(sent):
-    """R-CROSS. A clause hung back ACROSS a later coordinate clause. Returns count.
+    """BOFM-R-CROSS. A clause hung back ACROSS a later coordinate clause. Returns count.
 
     Class: clause D is attached to verb H, but between them stands the head C of a
     coordinate clause that itself hangs higher up (head(C) < H < C < D) - the arc H->D
@@ -301,7 +301,7 @@ def _repair_crossing_clause(sent):
 
 
 def _repair_crossing_conjunct(sent):
-    """R-CROSS-N. The nominal twin of R-CROSS: a coordinated NOUN hung back across the start
+    """BOFM-R-CROSS-N. The nominal twin of BOFM-R-CROSS: a coordinated NOUN hung back across the start
     of another clause. Returns count.
 
     Class: nominal conj D attached to H, where some word between them hangs OUTSIDE the
@@ -370,7 +370,7 @@ def _repair_crossing_conjunct(sent):
 
 
 def _repair_fronted_coordinated_phrase(sent):
-    """R-CC. "he should impart more abundantly; and of him that had but little, but little
+    """BOFM-R-CC. "he should impart more abundantly; and of him that had but little, but little
     should be required" (Mosiah 18:27): stanza hangs "and of him that had but little" on the
     verb BEFORE it ("impart"), coordinator and all, so the line breaks after it. A phrase
     (not a conjunct) carrying its own "and" opens the coordinated clause that follows: when
@@ -422,7 +422,7 @@ _LIGHT_HEADS = {"them", "they", "he", "him", "those", "these", "all", "one", "ye
 
 
 def _repair_light_relative(sent):
-    """R-REL. "I will feed them that oppress thee with their own flesh" (1 Ne 21:26), "Wo unto
+    """BOFM-R-REL. "I will feed them that oppress thee with their own flesh" (1 Ne 21:26), "Wo unto
     them that join house to house" (2 Ne 15:8): a relative clause opening right after a light
     pronoun restricts that pronoun ("them that oppress" = "those who oppress"), but stanza
     often hangs it on another word, so the restrictive-relative bind never sees it and the
@@ -466,7 +466,7 @@ def _participial(p, by_id):
 
 
 def _repair_descriptive_aside(sent):
-    """R-ASIDE (feeds atu-method m45). "…did go forth to a place which was called Mormon,
+    """BOFM-R-ASIDE (feeds atu-method m45). "…did go forth to a place which was called Mormon,
     having received its name from the king, being in the borders of the land …" (Mosiah
     18:4): stanza hangs the participial aside on the clause's VERB ("go", as a conj), so it
     reads as something the subject did, and m45 - which asks for an aside on a noun - never
@@ -527,7 +527,7 @@ def _repair_descriptive_aside(sent):
 
 
 def _repair_there_being(sent):
-    """R-THERE. The existential absolute "there being X" ("and Alma resorted thither, there
+    """BOFM-R-THERE. The existential absolute "there being X" ("and Alma resorted thither, there
     being near the water a thicket of small trees", Mosiah 18:5): stanza hangs "there" on
     the verb before as an adverb and makes X the OBJECT of "being". "there being X" is "there
     was X": "there" is the expletive of "being" and X its subject. Returns count."""
@@ -550,7 +550,7 @@ def _repair_there_being(sent):
 
 
 def _repair_vocative_object(sent):
-    """R-VOC. "saying: O Lord, I have performed the work …" (Ether 2:18): stanza tags "O
+    """BOFM-R-VOC. "saying: O Lord, I have performed the work …" (Ether 2:18): stanza tags "O
     Lord" the OBJECT of the speech verb, so the vocative stays on the frame line while the
     words it opens take the next. "O" is never an object: the phrase is the vocative of the
     first clause after it (a35 - a vocative goes with the words it opens). Returns count."""
@@ -656,7 +656,7 @@ def _repair_gold_pos(sent):
 def repair(parsed):
     """Apply all repairs to a {(c,v): [[Tok,...], ...]} parse map, in place.
     Returns {repair_name: count}."""
-    counts = {"R-INV": 0, "R-WLD": 0, "R-CMP": 0, "GOLD-POS": 0}
+    counts = {"BOFM-R-INV": 0, "BOFM-R-WLD": 0, "BOFM-R-CMP": 0, "GOLD-POS": 0}
     for sents in parsed.values():
         for sent in sents:
             # GOLD-POS override SHELVED 2026-05-27: correcting upos alone (without the
@@ -667,19 +667,19 @@ def repair(parsed):
             # (Stanza re-derives deprels) or the gold-STRUCTURE inheritance path. Function
             # retained (_repair_gold_pos) for the re-parse build; not called here.
             # counts["GOLD-POS"] += _repair_gold_pos(sent)
-            counts["R-INV"] += _repair_inverted_speech(sent)
-            counts["R-WLD"] += _repair_desiderative_would(sent)
-            counts["R-CMP"] += _repair_orphaned_complement(sent)
-            counts["R-NEEDS"] = counts.get("R-NEEDS", 0) + _repair_must_needs(sent)
-            counts["R-CROSS"] = counts.get("R-CROSS", 0) + _repair_crossing_clause(sent)
-            counts["R-CROSS-N"] = counts.get("R-CROSS-N", 0) + _repair_crossing_conjunct(sent)
-            counts["R-VOC"] = counts.get("R-VOC", 0) + _repair_vocative_object(sent)
-            counts["R-CC"] = counts.get("R-CC", 0) + _repair_fronted_coordinated_phrase(sent)
-            counts["R-THERE"] = counts.get("R-THERE", 0) + _repair_there_being(sent)
-            counts["R-REL"] = counts.get("R-REL", 0) + _repair_light_relative(sent)
+            counts["BOFM-R-INV"] += _repair_inverted_speech(sent)
+            counts["BOFM-R-WLD"] += _repair_desiderative_would(sent)
+            counts["BOFM-R-CMP"] += _repair_orphaned_complement(sent)
+            counts["BOFM-R-NEEDS"] = counts.get("BOFM-R-NEEDS", 0) + _repair_must_needs(sent)
+            counts["BOFM-R-CROSS"] = counts.get("BOFM-R-CROSS", 0) + _repair_crossing_clause(sent)
+            counts["BOFM-R-CROSS-N"] = counts.get("BOFM-R-CROSS-N", 0) + _repair_crossing_conjunct(sent)
+            counts["BOFM-R-VOC"] = counts.get("BOFM-R-VOC", 0) + _repair_vocative_object(sent)
+            counts["BOFM-R-CC"] = counts.get("BOFM-R-CC", 0) + _repair_fronted_coordinated_phrase(sent)
+            counts["BOFM-R-THERE"] = counts.get("BOFM-R-THERE", 0) + _repair_there_being(sent)
+            counts["BOFM-R-REL"] = counts.get("BOFM-R-REL", 0) + _repair_light_relative(sent)
             # held (atu-method, 2026-12-01): on only with BOFM_R_ASIDE=1 until the m45 audit settles its wording
             if _os.environ.get("BOFM_R_ASIDE", "") not in ("0", ""):
-                counts["R-ASIDE"] = counts.get("R-ASIDE", 0) + _repair_descriptive_aside(sent)
+                counts["BOFM-R-ASIDE"] = counts.get("BOFM-R-ASIDE", 0) + _repair_descriptive_aside(sent)
     return counts
 
 
@@ -688,7 +688,7 @@ def _main():
     import scripts.bofm_generate as G
     books = ['1nephi', '2nephi', 'jacob', 'enos', 'jarom', 'omni', 'words-of-mormon',
              'mosiah', 'alma', 'helaman', '3nephi', '4nephi', 'mormon', 'ether', 'moroni']
-    total = {"R-INV": 0}
+    total = {"BOFM-R-INV": 0}
     affected = []
     for b in books:
         p = G.parse_book(b)  # NOTE: if wired into parse_book, this is already repaired;
@@ -696,8 +696,8 @@ def _main():
             before = sum(_count_inverted(s) for s in sents)
             if before:
                 affected.append((b, c, v, before))
-                total["R-INV"] += before
-    print(f"R-INV inverted-speech mis-parses detectable: {total['R-INV']} in {len(affected)} verses")
+                total["BOFM-R-INV"] += before
+    print(f"BOFM-R-INV inverted-speech mis-parses detectable: {total['BOFM-R-INV']} in {len(affected)} verses")
     for r in affected[:30]:
         print(f"   {r[0]:<14} {r[1]}:{r[2]:<3} x{r[3]}")
     if len(affected) > 30:
