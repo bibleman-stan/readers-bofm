@@ -9,7 +9,7 @@ several decisions carries one ID per decision, so each can be closed on its own.
 - **To close one, say so by ID:** *"close a7: waive"*.
 - **When closed, it leaves this file** and is entered in the log under the same ID.
 - **IDs are never renumbered or reused.** A new decision takes the next unused number
-  (next: **a61**).
+  (next: **a62**).
 - **No decision hides** (Stan, 2026-12-01): every open question for Stan — including one
   raised in chat, in a proposal or in an evidence file — has an entry here until he closes
   it. Method questions live in `atu-method/Pending-Decisions.md`, theory in
@@ -17,6 +17,30 @@ several decisions carries one ID per decision, so each can be closed on its own.
 
 Same name and format as `atu-nlp-wiki/Pending-Decisions.md`, deliberately — one
 place to look, in every repo.
+
+---
+
+### a61 — [2026-12-02] Launch agents to check the parse where it decides a line?
+
+**Context.** You asked: "is it time to launch a horde on the UD and make sure it's correct?". With grammar a hard bar in the w37 simulation (your ruling, 2026-12-02), a wrong parse now blocks a good break or allows a bad one. The simulation's audits found parse errors deciding lines:
+- "into the hands of wicked men" hung on "words" (1 Ne 19:10);
+- "which" hung on "people", not "redemption" (Mosiah 18:2);
+- a doubled "that" (Mosiah 2:21);
+- "either … or" not seen as a pair (1 Ne 14:7);
+- "having received its name" read as a second verb of "go forth" (Mosiah 18:4);
+- 2 Nephi's word numbering restarting mid-verse.
+
+**What already exists.**
+- A second, independent parse of the whole book by an LLM (`data/parses/llm-direct/`).
+- The correction pipeline: an agent proposes a fix, two blind audits gate it, and it lands in the parse cache (`build_ud_correction_workflow*.py`, `build_ud_fullclass_workflow.py`; 781 earlier candidates remain).
+- Training a new parser was closed (Stanza won 21–6). LLM correction of Stanza's output was not (CLAUDE.md).
+
+**Options:**
+- **(a) Aimed.** Compare the two parses only at the points where the simulation takes or bars a split in a line over span. Where they agree, accept. Where they disagree, agents check them through the existing pipeline. Then rerun the simulation.
+- **(b) Everything.** Agents re-verify every attachment in the book.
+- **(c) Not yet.** Finish the simulation on the current parse first.
+
+**Recommend: (a).** A parse error matters only where it changes a line, and the simulation knows exactly where those are. The count of disagreement points comes with the next sheet. Con: it is a large agent run (tokens). It needs your explicit go-ahead, and nothing is published from it without the usual gates.
 
 ---
 
