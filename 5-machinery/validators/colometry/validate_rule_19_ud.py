@@ -153,7 +153,7 @@ def scan_book(book_id: str) -> list[dict]:
             if direction == "cataphoric":
                 # PRON/DET split SUPERSEDED 2026-12-01 (readers-bofm a48): a restrictive
                 # relative binds to its head whatever its part of speech (framework §2.1,
-                # restrictive relative clause binding; parse repair R-REL). Not flagged.
+                # restrictive relative clause binding; parse repair BOFM-R-REL). Not flagged.
                 bucket = None
             elif direction == "anaphoric":
                 # PROPN head → anaphoric → merge required

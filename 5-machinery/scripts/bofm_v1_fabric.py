@@ -736,7 +736,7 @@ def _is_clause_head_mech(tok, by_id=None):
         h_in_relcl = h is not None and ("relcl" in (h.deprel or "")
                                         or (h.deprel or "").split(":")[0] == "acl")
         # (c) The inverted prophetic-formula ("thus saith THE LORD, I have led...") is
-        #     repaired UPSTREAM by parse_repair.R-INV (the postposed subject is
+        #     repaired UPSTREAM by parse_repair's BOFM-R-INV (the postposed subject is
         #     re-attached to the speech verb before the rules run), so direct speech
         #     ALWAYS releases here -- including with a vocative ("saying: Enos, thy sins
         #     are forgiven"; "said: Lord, how is it done?"). No inverted guard: it only

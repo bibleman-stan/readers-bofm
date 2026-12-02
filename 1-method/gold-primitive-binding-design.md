@@ -90,7 +90,7 @@ Prototype on flagged verses + a sample BEFORE corpus-wide rebuild.
    matter?
 4. **Homograph / surface keying** — gold is word-TYPE; keying on form.lower() can't disambiguate
    a word that is finite-verb in one verse, noun in another. Risk?
-5. **Rule interaction / precedence** — ordering vs R-INV, R-WLD, `_is_forward_frame`, the
+5. **Rule interaction / precedence** — ordering vs BOFM-R-INV, BOFM-R-WLD, `_is_forward_frame`, the
    verba-dicendi/M2 speech rules. Will gold-driven splits REGRESS existing canon rules (the
    way the gold-POS approach regressed rule_07)? What's the safe precedence?
 6. **Is the bidirectional test a trustworthy arbiter** here, or does its own operationalization
