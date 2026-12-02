@@ -20,22 +20,6 @@ place to look, in every repo.
 
 ---
 
-### a62 — [2026-12-02] Make every standing ruling an executable test, so a later decision can't silently contradict it?
-
-**Context.** You asked: "where is the master list of these rulings? and what's the mechanism to make sure we're not making logical contradictions w/standing rules after we've made subsequent decisions?"
-- **The list.** There isn't one. Rulings live in three decision logs (readers-bofm a-IDs, atu-method m-IDs, atu-nlp-wiki w-IDs), the BoFM canon and the framework.
-- **The check.** The only one is framework §7.7: when a session adds two or more rules, "run a light self-consistency audit … No new rule contradicts an existing rule". It is manual, prose against prose, and depends on the session remembering. On 2026-12-02 it missed one: the w37 wording made complements weights that length could overrule, contradicting the framework's complement rule and your intent. You caught it.
-- **What did catch contradictions today.** The w37 simulation's test cases: verses that must split or must stay joined because of a ruling (a19, m40, m84, the grammar cases). Every regression I introduced failed one of them at once.
-
-**Options:**
-- **(a)** Every standing ruling gets at least one test case: a verse it forces to split or to stay joined. A shared index lists each ruling, where it lives and its test cases. Every new decision runs against all of them. A decision that breaks one is either a contradiction to fix, or an amendment that names the ruling it changes and goes to you as such.
-- **(b)** Keep §7.7 as is and just maintain a master list.
-- **(c)** Both: the list, with the tests.
-
-**Recommend: (c).** A list tells you what's ruled; only the tests catch a contradiction nobody remembered. Con: writing test cases for the existing rulings is real work, and some rulings, like the join-defaults, need several cases each. The index spans three repos, so its home is atu-method's to propose.
-
----
-
 ### a61 — [2026-12-02] Launch agents to check the parse where it decides a line?
 
 **Context.** You asked: "is it time to launch a horde on the UD and make sure it's correct?". With grammar a hard bar in the w37 simulation (your ruling, 2026-12-02), a wrong parse now blocks a good break or allows a bad one. The simulation's audits found parse errors deciding lines:
