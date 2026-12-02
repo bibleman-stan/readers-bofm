@@ -208,6 +208,30 @@ def _sig(x, by):
             (h.deprel or "").split(":")[0] if h is not None else "root")
 
 
+# Verbs of coming or appearing that present a participant after expletive "there" [ours]:
+# closed list compiled 2026-12-02 from the corpus parse. Expletive-"there" clauses whose subject
+# is a participant noun: come 9 of 33, arise 6 of 16, be 108 of 610 (review); rise, appear,
+# enter, stand are added as members of the same class with no participant case in the parse.
+COMING = {"come", "arise", "rise", "appear", "enter", "stand"}
+
+
+def presentative(t, by, ks, first_ids):
+    """None if the clause has no expletive "there"; else "score" (a verb of coming or appearing
+    presents a participant), "review" ("be" with a participant not yet in the sentence - the
+    wiki's semantic proposal) or "none" (existence, number or absence: never scores)."""
+    if not any((x.deprel or "") == "expl" and (x.form or "").lower() == "there" for x in ks):
+        return None
+    subj = [x for x in ks if (x.deprel or "").split(":")[0] == "nsubj"]
+    if not subj or not _participant(subj[0]) or not d.protagonist_shift(first_ids, t, by):
+        return "none"
+    lem = (t.lemma or "").lower()
+    if lem in COMING:
+        return "score"
+    if lem == "be" or any((x.lemma or "").lower() == "be" and (x.deprel or "").split(":")[0] in ("cop", "aux") for x in ks):
+        return "review"
+    return "none"
+
+
 def grade(t, by, pos, offsets, lines_before, reg):
     D = dict.fromkeys(DIMS, 0)
     ks = kids(t, by)
@@ -222,12 +246,12 @@ def grade(t, by, pos, offsets, lines_before, reg):
     first_ids = {i for i, x in by.items() if offsets[id(x)] < pos}
     # D3(a), wiki c5dc643: a switched subject that names a PARTICIPANT (a person, a group or a
     # personified agent); a time or place noun counts only under (b)
-    # An existential clause switches no subject: its subject slot is the expletive "there", and
-    # the noun after the verb only states that something exists ("for there is one God and one
-    # Shepherd", 1 Ne 13:41). The parse tags that noun nsubj; the cue reads the clause, not the
-    # tag (grounding audit round 3, 2026-12-02 - the same class round 1 excluded from (b)/(c)) [ours]
-    existential = any((x.deprel or "") == "expl" and (x.form or "").lower() == "there" for x in ks)
-    a = int(bool(subj) and not existential and d.protagonist_shift(first_ids, t, by) and _participant(subj[0]))
+    # Expletive "there" (atu-nlp-wiki d097453, D3(a)): the switched subject is never "there"; the
+    # noun after it scores only when the clause PRESENTS a participant - a change of cast - with a
+    # verb of coming or appearing ("there came many prophets", 1 Ne 1:4). With "be" it goes to
+    # review (presentative()); stating existence ("for there is one God", 1 Ne 13:41) never scores.
+    pres = presentative(t, by, ks, first_ids)
+    a = int(bool(subj) and pres in (None, "score") and d.protagonist_shift(first_ids, t, by) and _participant(subj[0]))
     opener = [x for x in ks if offsets[id(x)] >= pos and int(x.id) <= int(t.id)]
     # grounding audit 2026-12-01: a cue word counts only in the job the dimension names - a
     # subordinator / clause adverb, never a preposition ("because of their yielding", "look for
@@ -348,9 +372,11 @@ def analyse(text, sents, lines, book=None, cv=None):
         D = grade(t, by, pos, offsets, before, reg)
         licensed = (D["D1"] == 1 or D["D5"] == 1) and D["D2"] == 1
         brk, layer, review = decide(D, pos in rb, w, licensed)
+        first_ids = {i for i, x in by.items() if offsets[id(x)] < pos}
+        pres_review = presentative(t, by, kids(t, by), first_ids) == "review"
         out.append({"pos": pos, "D": D, "cat": clause_category(t, by), "w": w,
                     "rules": pos in rb, "matrix": brk, "layer": layer,
-                    "review": review or (layer == "5a" and reg == "DOUBT" and D["D4"]), "reg": reg})
+                    "review": review or pres_review or (layer == "5a" and reg == "DOUBT" and D["D4"]), "reg": reg})
     return out, reg, feats
 
 
@@ -369,6 +395,23 @@ def calibrate():
         lines = g.verse_atu_lines(text, sents)
     res, reg, _ = analyse(text, sents, lines)
     assert any(r["matrix"] for r in res), "calibration: Mosiah 17:5 has no break at all"
+    # expletive "there" (atu-nlp-wiki d097453): presenting a participant scores, stating existence
+    # never does, and a participant with "be" goes to review
+    for book, cv, noun, want in (("1nephi", (1, 4), "prophets", ("score",)),
+                                 ("1nephi", (13, 41), "god", ("review", "none")),
+                                 ("alma", (1, 21), "man", ("score",))):
+        with contextlib.redirect_stderr(io.StringIO()):
+            ss = g.parse_book(book)[cv]
+        got = None
+        for s in ss:
+            by = {int(x.id): x for x in s}
+            for x in s:
+                if (x.form or "").lower() == "there" and (x.deprel or "") == "expl" and x.head and int(x.head) in by:
+                    t = by[int(x.head)]
+                    ks = kids(t, by)
+                    if any((k.form or "").lower() == noun for k in ks):
+                        got = presentative(t, by, ks, {i for i in by if i < int(x.id)})
+        assert got in want, f"calibration: {book} {cv[0]}:{cv[1]} expletive there -> {got}, expected {want}"
 
 
 def run_gold(out):
