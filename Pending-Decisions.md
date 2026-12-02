@@ -9,7 +9,7 @@ several decisions carries one ID per decision, so each can be closed on its own.
 - **To close one, say so by ID:** *"close a7: waive"*.
 - **When closed, it leaves this file** and is entered in the log under the same ID.
 - **IDs are never renumbered or reused.** A new decision takes the next unused number
-  (next: **a59**).
+  (next: **a61**).
 - **No decision hides** (Stan, 2026-12-01): every open question for Stan — including one
   raised in chat, in a proposal or in an evidence file — has an entry here until he closes
   it. Method questions live in `atu-method/Pending-Decisions.md`, theory in
@@ -17,6 +17,47 @@ several decisions carries one ID per decision, so each can be closed on its own.
 
 Same name and format as `atu-nlp-wiki/Pending-Decisions.md`, deliberately — one
 place to look, in every repo.
+
+---
+
+### a59 — [2026-12-02] If you choose w37 (b), build the seam simulation here?
+
+**Context.** atu-nlp-wiki **w37** asks whether the reader's span, not grammar, should set how long a line may be. Option (b) adopts it in principle and has readers-bofm simulate it before anything is published. The scoping is done: [`2-evidence/seam-scope-2026-12-02.md`](2-evidence/seam-scope-2026-12-02.md).
+- The parse already shows the seams.
+- 1,998 of the edition's 2,001 lines over 25 words have a place to split that grammar doesn't forbid.
+- All 8 of your 1 Ne 19:10 breaks (first layout) fall on detected seams, including "according to the words of the angel" as an aside, with no help from commas.
+
+**What it would be.** The simulation would split each long line at its best seam, then repeat:
+- **seams** ranked;
+- **cues:** the camera angle, parallels, asides, a new referent;
+- **reasons to hold:** the same subject continues, a defining relative, a line too short;
+- **length pressure:** past the outer bound, a split is required.
+
+It produces a sheet of changed verses and audits, and changes nothing published. Its test cases are your own lines:
+- must split: 1 Ne 19:10, Mosiah 18:2, Mosiah 18:4;
+- must stay joined: your a19 joins.
+
+**The open question it must answer.** Your a19 marks joined lines of 9–17 words, while the oral-reading span is 4.5–6.6. The simulation has to show where length pressure should start biting without breaking your a19 joins.
+
+**Recommend: yes, if you choose w37 (b)** (decided in atu-nlp-wiki). Con: it is the largest change to the method so far, and atu-method's guard would have to be amended before any of it is published.
+
+---
+
+### a60 — [2026-12-02] While w37 is open: rule a56–a58 as they stand, or hold them?
+
+**Context.** If w37 (b) is adopted, it would take in all three:
+- a56's 15 breaks (clause seams with a camera-angle cue);
+- a57's asides (clause-like seams);
+- a58's 4,457 joins (its sheet would be the simulation's sheet).
+
+None of them conflicts with w37 ([`2-evidence/seam-scope-2026-12-02.md`](2-evidence/seam-scope-2026-12-02.md), "What would move").
+
+**Options:**
+- **(a)** Rule a56 and a57 now, and fold a58 into the simulation.
+- **(b)** Hold all three until the w37 sheet.
+- **(c)** Rule all three as they stand.
+
+**Recommend: (a).** a56 and a57 are small and audited, and either architecture takes them. a58's sheet would be built twice otherwise. Con: under (a), a58's joins stay as they are until the simulation lands.
 
 ---
 
