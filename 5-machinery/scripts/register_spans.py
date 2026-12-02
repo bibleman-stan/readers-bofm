@@ -59,21 +59,102 @@ def stack(sents):
     return False
 
 
+END = re.compile(r"\b(thus ended|thus endeth|made an end of (speaking|saying|these sayings|his sayings)|"
+                 r"had (said|spoken|made an end of)( all)? these (words|things|sayings)|"
+                 r"had (finished|ended) (these|his) (words|sayings))\b", re.I)
+PERSON12 = {"i", "me", "my", "mine", "myself", "we", "us", "our", "ours", "ourselves", "ye", "you",
+            "your", "yours", "yourselves", "thou", "thee", "thy", "thine", "thyself"}
+PERSON2 = {"ye", "you", "your", "yours", "yourselves", "thou", "thee", "thy", "thine", "thyself"}
+SPEECH_VERBS = {"say", "speak", "cry", "answer", "saith", "spake", "command", "proclaim", "declare", "write"}
+
+
+def _speakers(sents):
+    """The speaker(s) a quotative frame names: the subject of its speech verb (or of the verb a
+    "saying" hangs on), as lemmas of nouns and names - a pronoun names no one."""
+    last = None
+    for s in sents:
+        by = {int(t.id): t for t in s}
+        for t in s:
+            if (t.lemma or "").lower() not in SPEECH_VERBS and (t.form or "").lower() not in ("saying", "said", "saith", "spake"):
+                continue
+            v = t
+            if (t.form or "").lower() == "saying" and t.head and int(t.head) in by:
+                v = by[int(t.head)]
+            last = (s, v)        # the LAST speech verb's speaker is the one whose words follow
+    if last is None:
+        return set()
+    s, v = last
+    return {(x.lemma or x.form or "").lower() for x in s
+            if x.head == v.id and (x.deprel or "").startswith("nsubj") and x.upos in ("NOUN", "PROPN")}
+
+
+def _narrator_names(sents, speakers):
+    """The narrator names a speaker in the third person as the subject of a narrative-past verb
+    ("And when the Lord had said these words, he showed …", Ether 3:25)."""
+    if not speakers:
+        return False
+    # the narrator's voice has no first or second person of its own; a verse that has them is the
+    # speaker's ("I would cite your minds forward to the time the Lord God gave these commandments",
+    # Alma 13:1 - a speaker naming a quoted speaker; Niccacci §74: in narrative discourse "verbal
+    # forms in the first and second person predominate")
+    if any((t.form or "").lower() in PERSON12 for s in sents for t in s):
+        return False
+    for s in sents:
+        by = {int(t.id): t for t in s}
+        for x in s:
+            if (x.deprel or "").startswith("nsubj") and (x.lemma or x.form or "").lower() in speakers \
+                    and x.head and int(x.head) in by:
+                v = by[int(x.head)]
+                ks = [c for c in s if c.head == v.id]
+                f, lem = (v.form or "").lower(), (v.lemma or "").lower()
+                if any((c.deprel or "").startswith("aux") and (c.form or "").lower() in ("did", "had") for c in ks) or (
+                        v.upos == "VERB" and not any((c.deprel or "").startswith("aux") for c in ks)
+                        and not (f == lem or f.endswith(("eth", "est", "ing")) or (f.endswith("s") and f[:-1] == lem))):
+                    return True
+    return False
+
+
 def spans(v0, parsed):
-    """{(c, v): (register, features)} for every verse of one book."""
+    """{(c, v): (register, features)} for every verse of one book.
+
+    The speech span is fixed by its EDGES (atu-nlp-wiki 54abd42, fn m68; Niccacci 1990 §§28, 74):
+    it opens at a quotative frame and closes when the narrator's voice returns - a new speaker's
+    frame, an end-of-speech formula ("And thus ended the words of …"), or the narrator naming the
+    speaker in the third person as subject of a narrative verb. A third-person past verse inside
+    the span is still speech (a speaker recounting: Alma 13:17); "it came to pass" alone does not
+    close a span (it occurs inside reported narrative too)."""
     keys = sorted(v0)
     kind = {}
-    open_speech = False
+    open_speech, speakers = False, set()
     for k in keys:
-        text = v0[k]
-        if NARR_OPEN.search(text) and not FRAME.search(text):
-            open_speech = False
+        text, sents = v0[k], parsed.get(k, [])
         if FRAME.search(text):
             kind[k] = "S"
+            if not open_speech:
+                # only a frame that opens a speech FROM NARRATION names the speaker the span
+                # closes on; a frame inside an open speech is a quotation or a turn of dialogue
+                # ("the Spirit of the Lord doth say unto me: …", Alma 39:12 - inside Alma's)
+                speakers = _speakers(sents)
             open_speech = True
+        elif open_speech and END.search(text):
+            # an end-of-speech formula closes the span. In the verse's first sentence it opens
+            # narration ("And it came to pass that when Alma had said these words, the people
+            # were wroth", Alma 9:31) - the verse is narration. Later in the verse it follows the
+            # speech's last words ("O God, … And when the king had said these words, he was
+            # struck", Alma 22:18) - the verse is still speech, and the span closes after it.
+            first = re.split(r"[.?!:;](\s|$)", text, maxsplit=1)[0]
+            kind[k] = "N" if END.search(first) else "S"
+            open_speech, speakers = False, set()
+        elif open_speech and (_narrator_names(sents, speakers) or (
+                NARR_OPEN.search(text) and not any((t.form or "").lower() in PERSON2 for s in sents for t in s))):
+            # "it came to pass" closes the span unless the verse addresses someone (ye / thou):
+            # a speaker recounting to an audience keeps the speech open (Niccacci §28: the
+            # narrative macro-sign occurs in reported narrative too); the narrators' own "I"
+            # (Nephi, Mormon, Moroni) does not keep it open. Measured 2026-12-01: without this
+            # edge 1,210 narrated verses were graded as speech (3 Ne 11:1, 20:3).
+            kind[k] = "N"
+            open_speech, speakers = False, set()
         elif open_speech:
-            # a speech stays open until narration resumes ("And it came to pass ..."): a
-            # speaker's discourse need not say I / ye in every verse (the angel, 1 Ne 13:27)
             kind[k] = "S"
         else:
             kind[k] = "N"
@@ -123,3 +204,25 @@ def stamp(v0, parsed):
         for s in parsed.get(k, []):
             for t in s:
                 t.register = reg
+
+
+# m23 calibration: verses whose register the speech-span edges must get right (atu-nlp-wiki
+# c21e823 / 54abd42 fn m68). `load(book)` -> (v0, parsed); kept pure by taking the loader.
+CAL = [("ether", (3, 25), "NARRATIVE"),      # "when the Lord had said these words, he showed …"
+       ("ether", (3, 26), "NARRATIVE"),      # "For he had said unto him …" - the wiki's own example
+       ("alma", (9, 31), "NARRATIVE"),       # "when I, Alma, had spoken these words, … the people were wroth"
+       ("alma", (13, 17), "HEIGHTENED"),     # a speaker recounting in the third-person past (Niccacci §74)
+       ("1nephi", (13, 27), "HEIGHTENED"),   # the angel's prophecy in the perfect
+       ("mosiah", (15, 27), "HEIGHTENED"),   # Abinadi
+       ("3nephi", (11, 1), "NARRATIVE")]     # "And now it came to pass that there were a great multitude …"
+
+
+def calibrate(load):
+    cache = {}
+    for book, k, want in CAL:
+        if book not in cache:
+            v0, parsed = load(book)
+            cache[book] = spans(v0, parsed)
+        got = cache[book][k][0]
+        assert got == want, f"calibration: {book} {k[0]}:{k[1]} graded {got}, expected {want}"
+    return True

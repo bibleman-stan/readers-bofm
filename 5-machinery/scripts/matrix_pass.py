@@ -434,6 +434,11 @@ def calibrate():
     import io, contextlib
     import bofm_generate as g
     import boundary_matrix as bm, register_spans as rs
+
+    def _load(b):
+        with contextlib.redirect_stderr(io.StringIO()):
+            return g.read_v0(b), g.parse_book(b)
+    rs.calibrate(_load)                 # the register the heightened weight rests on
     for book, cv, phrase, want in [(b, c, p, True) for b, c, p in MUST_BREAK] + [(b, c, p, False) for b, c, p in MUST_NOT + MUST_NOT_GROUNDING]:
         with contextlib.redirect_stderr(io.StringIO()):
             v0, parsed = g.read_v0(book), g.parse_book(book)

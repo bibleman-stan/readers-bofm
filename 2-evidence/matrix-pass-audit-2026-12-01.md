@@ -104,5 +104,19 @@ There, framework step 3 says the break **is taken** without any score, so these 
 ## Still open before switch-on
 
 - Stan's decision on the 16 (sheet: `2-evidence/a56-matrix-sheet-2026-12-01.md`).
-- Register v2's narration-inside-a-speech-span fault (above): needs a test that can tell a narrator from a speaker recounting the past; open.
+- ~~Register v2's narration-inside-a-speech-span fault~~ **fixed later the same day** (below).
+
+## Register v2: speech spans fixed by their edges
+
+**Ground:** atu-nlp-wiki 54abd42, fn m68; Niccacci 1990 §§28, 74 ("narrative discourse": a speaker recounting events, in which first and second person predominate, and "it came to pass" can occur). A span opens at a quotative frame. It closes when the narrator's voice returns, through one of three edges:
+- **An end-of-speech formula.** If it stands in the verse's first sentence, the verse is narration ("when Alma had said these words, the people were wroth"). If it comes later in the verse, the verse is the speech's last (Alma 22:18).
+- **The narrator naming the speaker** in the third person as subject of a narrative-past verb, in a verse with no first- or second-person word. The speaker is the one set by the frame that opened the span from narration. A frame inside an open speech is a quotation or a turn of dialogue (Alma 39:12) and does not reset it.
+- **"It came to pass"** in a verse that addresses no one (no *ye*/*thou*). The narrators' own "I" does not keep a span open. Without this edge, 1,210 narrated verses were graded as speech (3 Ne 11:1, 20:3).
+
+**Measured** (`register_spans.calibrate`, 7 anchors):
+- 135 verses change register, none toward HEIGHTENED. 53 go from HEIGHTENED to NARRATIVE; read in full, about 47–50 of them are right. The misses are 3 Ne 24:16–18, Malachi quoted by Jesus ("the Lord hearkened" reads as the narrator naming the speaker). Ether 13:7–12 (Moroni retelling Ether's prophecy) is debatable.
+- **No published line changes** (a53 class 2 unaffected).
+- The a56 sheet stays at the same 16 verses.
+
+Three earlier attempts failed and were not kept: a verse-level person + past test (~50% precise), splitting spans at narrated verses (5 published speech verses lost breaks), and dropping "it came to pass" as an edge.
 - The extraposed-subject cut (3 Ne 6:24) from run C no longer arises: that site has no ratified join-default.
