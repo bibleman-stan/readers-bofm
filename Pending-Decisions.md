@@ -9,7 +9,7 @@ several decisions carries one ID per decision, so each can be closed on its own.
 - **To close one, say so by ID:** *"close a7: waive"*.
 - **When closed, it leaves this file** and is entered in the log under the same ID.
 - **IDs are never renumbered or reused.** A new decision takes the next unused number
-  (next: **a63**).
+  (next: **a64**).
 - **No decision hides** (Stan, 2026-12-01): every open question for Stan — including one
   raised in chat, in a proposal or in an evidence file — has an entry here until he closes
   it. Method questions live in `atu-method/Pending-Decisions.md`, theory in
@@ -17,6 +17,28 @@ several decisions carries one ID per decision, so each can be closed on its own.
 
 Same name and format as `atu-nlp-wiki/Pending-Decisions.md`, deliberately — one
 place to look, in every repo.
+
+---
+
+### a63 — [2026-12-02] a20's bare-subject line now goes against the grammar guard itself — keep it as a named exception, or retire it?
+
+**Context.** a20 (2026-11-30) lets a bare subject stand on its own line when an amplifier repeating it interrupts at once:
+> And I,
+> even I, whom ye call your king,
+> am no better than ye yourselves are; (Mosiah 2:26)
+
+When you ruled it, it was an exception to the subject-orphan rule, BOFM-M4-1. M4-1 was superseded on 2026-12-01 (a48), and its case is now the grammar guard's (framework §2.1). So the guard says a subject cut from its verb is not a line:
+- "And I," leaves its verb to come;
+- m40 bars a break inside a subject whose verb is still to come.
+
+The canon's amplification allowance (§F) doesn't cover it either: it needs a finite verb on the line before. Flagged by atu-method's rulings review (d865507), confirmed here.
+
+**Options:**
+- **(a)** Keep it, as a named class of the guard. The framework admits exceptions to the guard only that way (m46 / m81), so it goes to atu-method with Mosiah 2:26 as its worked case.
+- **(b)** Retire it: "And I, even I, whom ye call your king," stays on one line with its subject.
+- **(c)** Leave it as is.
+
+**Recommend: (a).** You ruled it on the verse, and it is a real rhetorical shape (X, even X). Under today's rule, "grammar … can't be broken", it can only stand as a declared exception, never a quiet one. Con: it is the first named class from this repo since m45.
 
 ---
 
