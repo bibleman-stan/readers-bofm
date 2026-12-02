@@ -90,8 +90,17 @@ def seams(sent):
         # Chafe's own case. His second trigger, a short subject that is wholly new, is not built: the
         # indefinite-article proxy fired on known referents ("more than a thousand of the Lamanites /
         # were slain", Alma 49:23) and 5- and 7-word cuts failed both blind audits (2026-12-02)
-        if rel in ("nsubj", "csubj") and nwords >= 9:
-            add(hi + 1, "S-g")
+        # The length is the subject's own: a participle aside set after it ("the men of Antipus,
+        # being confused because of the fall of their leaders, / began") is not subject weight
+        # (blind audit round 3, Alma 56:51) - a weighing choice, not grammar
+        if rel in ("nsubj", "csubj"):
+            aside = set()
+            for k in kids[i]:
+                if (by[k].deprel or "") == "acl" and by[k].upos in ("VERB", "AUX") and k > i:
+                    aside |= set(range(sp[k][0], sp[k][1] + 1))
+            own_words = sum(1 for j in range(lo, hi + 1) if j in by and by[j].upos != "PUNCT" and j not in aside)
+            if own_words >= 9 and not aside:
+                add(hi + 1, "S-g")
         d = _disjunct(t, by, kids, sp)
         if d:
             add(lo, "S-c"); add(d + 1, "S-f")
