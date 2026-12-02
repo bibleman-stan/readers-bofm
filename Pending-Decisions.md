@@ -9,7 +9,7 @@ several decisions carries one ID per decision, so each can be closed on its own.
 - **To close one, say so by ID:** *"close a7: waive"*.
 - **When closed, it leaves this file** and is entered in the log under the same ID.
 - **IDs are never renumbered or reused.** A new decision takes the next unused number
-  (next: **a68**).
+  (next: **a69**).
 - **No decision hides** (Stan, 2026-12-01): every open question for Stan — including one
   raised in chat, in a proposal or in an evidence file — has an entry here until he closes
   it. Method questions live in `atu-method/Pending-Decisions.md`, theory in
@@ -17,6 +17,24 @@ several decisions carries one ID per decision, so each can be closed on its own.
 
 Same name and format as `atu-nlp-wiki/Pending-Decisions.md`, deliberately — one
 place to look, in every repo.
+
+---
+
+### a68 — [2026-12-02] The 166 verses held on the old parse: give them the restored parse when the w37 engine ships?
+
+**Context.** a64–a66 are written for 841 verses, with no visible change ([`2-evidence/a64-parse-restore-2026-12-02.md`](2-evidence/a64-parse-restore-2026-12-02.md)). In the other 166, the honest parse would change the lines, and a blind read found the joins there mostly over-merge and 7 splits cutting grammar. The published lines in those verses were right for the wrong reason: the line rules leaned on June's contaminated parse edits.
+
+Three gaps in the live line engine are behind it:
+- the coordinated-verb rule, **a67**;
+- the missing grammar bars, which the w37 simulation already has;
+- your join-defaults, which the blind reader judged worse for young readers. That is for the w37 sheet.
+
+**Options:**
+- **(a)** Hold these 166 verses on the current parse until the w37 engine ships (it carries the grammar bars, and a67 once ruled). Then write the restored parse there and measure again.
+- **(b)** Fix the live engine's gaps now, separately from w37, then write.
+- **(c)** Write the restored parse now and accept the line changes.
+
+**Recommend: (a).** The w37 engine is where those fixes already live, so one measured change beats two. Con: the 166 verses keep June's contaminated parse until then, including the last 4 malformed trees.
 
 ---
 
