@@ -167,3 +167,17 @@ Per-violation diff vs HEAD 13ef17e; the 44 verses of [`a53-class2-register-sheet
 | Rule 23, Rule 28 | equal | 1 / 1, 2 / 2 | record swaps |
 
 Then `run_all.py --update-baseline` on this text.
+
+## Re-baseline 9 — 2026-12-01: N=3 cliff (Stan, Mosiah 18:1)
+
+Per-violation diff vs HEAD 53d61ba; 87 verses (79 live): in a run of three or more coordinated verbs, a member with its own adjunct keeps its line (framework §2.1).
+
+| validator | count | new / cleared | verdict |
+|---|---|---|---|
+| Rule 12 compound verb | 4 → 5 records | 1 / 0 | **intended, false flag**: Alma 19:3 "Ammon did as he was commanded, / and went in unto the queen" — *did* is the main verb *do*, not an auxiliary shared with *went* |
+| Rule 27 (*insomuch that*) | 56 → 57 | 1 / 1 | **intended, false flag**: Alma 62:38 "Moroni marched forth on the morrow, / and came upon the Lamanites, insomuch that they did slay them" — the parser hangs the result clause on *marched*; it is the result of *came upon*, on its line |
+| Rule 5 (equivalence *or*) | — | 0 / 0 after the fix | Alma 12:31 "placing themselves in a state to act, or being placed …" was split by the first build; an *or*-joined member is now left to BOFM-R5 and stays on one line |
+| polysyndetic chain, Rule 7 | 309 → 293, 548 → 547 | 2 / 18, 0 / 1 | improvement |
+| Rule 23, Rule 28 | equal | 2 / 2 each | record swaps |
+
+Then `run_all.py --update-baseline` on this text.

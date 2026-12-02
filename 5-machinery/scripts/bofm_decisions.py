@@ -135,6 +135,7 @@ import os as _os_a53
 # a54 (Stan 2026-12-01, "Let's go with your rec"): on by default as "sib"; BOFM_A53H=0 turns it off
 A53H_MODE = _os_a53.environ.get("BOFM_A53H", "sib").strip().lower()    # "0" off, "1" (all), "sib", "frame"
 A53H = A53H_MODE not in ("", "0")
+RUN3_ADJUNCT = _os_a53.environ.get("BOFM_RUN3_ADJUNCT", "1") not in ("0", "")
 
 
 def _series_member_with_complement(tok, by_id):
@@ -175,7 +176,19 @@ def _series_member_with_complement(tok, by_id):
         return False                       # own subject: the fabric already decides
     rels = [(c.deprel or "").split(":")[0] for c in ks]
     if not any(r in COMPLEMENT_RELS for r in rels):
-        return False
+        # framework §2.1, the N=3 cliff: in a run of three or more, every member that is not
+        # bare keeps its line - an adjunct is enough ("repented of his sins and iniquities, /
+        # and went about privately among the people, / and began to teach …", Mosiah 18:1;
+        # Stan 2026-12-01). In a pair, a30's "short pairs stay together" still asks for an
+        # object or complement.
+        run = sum(1 for c in kids(head, by_id)
+                  if (c.deprel or "").split(":")[0] == "conj" and c.upos == "VERB") + 1
+        # a member joined by "or" restates or corrects the one before ("placing themselves
+        # in a state to act, or being placed in a state to act", Alma 12:31) - BOFM-R5's
+        # equivalence-or, not a new member of the run
+        or_joined = any((c.deprel or "") == "cc" and (c.form or "").lower() == "or" for c in ks)
+        if not (RUN3_ADJUNCT and run >= 3 and not or_joined and any(r in ("obl", "advcl") for r in rels)):
+            return False
     # a member with no auxiliary of its own shares the first verb's ("had been cursed …
     # and chastened") - one verb phrase; canon Rule 12 never splits a verb from its aux
     head_aux = any((c.deprel or "").startswith("aux") for c in kids(head, by_id))
