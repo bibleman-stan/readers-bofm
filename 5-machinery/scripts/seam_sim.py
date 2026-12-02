@@ -20,8 +20,11 @@ break records its strength.
                 on a name 0 (non-restrictive, Hoek-2018 p.373). Continuity: a verb sharing the
                 subject of the verb before it -1 (D6)
   never         the veto list (seam_probe.vetoed); a side under 3 words (Nasselqvist-2015 p.130);
-                a side ending on a function word; a bare coordinated noun or verb with no dependent
-                of its own (no separate idea: Hoek-2018 p.363, Chafe-1994 p.118; m37 (c))
+                a side ending on a function word; any [grammar] bar (grammar_bar)
+  w46 (a')      (atu-nlp-wiki, Stan 2026-12-02) only GRAMMAR verdicts are bars. Weights: m84 -2,
+                a bare coordinated member -3 (m37 (c) / m39, [ours]), a shared-subject verb with its own
+                complement +1 (a67), an appositive to a subject +1 (a63); m40's subject bar is [ours]
+                and runs as a bar or a weight (-2) by SEAM_M40=bar|weight
   pressure      by band - oral: 0 to 6 words, 1 to 13, 3 to 25; silent: 0 to 13, 1 to 19, 3 to 25;
                 past 25 words (Marschall L2) the best allowed seam is taken whatever its score
   threshold     5
@@ -48,6 +51,16 @@ import os
 MEMBER_TEST = os.environ.get("SEAM_M84_MEMBER", "line-taker")     # line-taker | every-member
 ADJ_COUNTS = os.environ.get("SEAM_M84_ADJ", "1") == "1"            # does an adjective count as a phrase of its own
 PAIR_RULE = os.environ.get("SEAM_M84_PAIR", "as-list")            # as-list | whole
+# atu-nlp-wiki w46 (a'), ruled by Stan 2026-12-02 ("w46: a'"; evidence wiki/guard-grounding-audit.md):
+# only GRAMMAR verdicts stay hard bars. TENDENCY rules are weights here; OURS rules are tagged [ours]
+# and tested by the sheet. m40's subject bar is [ours]: run as a bar and as a weight, side by side.
+M40_MODE = os.environ.get("SEAM_M40", "bar")                       # bar | weight
+W = {"m84": -2,          # TENDENCY: Marschall T3(b) p.154 "they tend to correspond to ... qualified by at least one dependent"
+     "bare": -3,         # [ours] m37 (c) / m39 tail, narrowed by w46 to lexicalized or given pairs (Scheppers p.30)
+     "m40": -2,          # [ours] m40's subject bar, when SEAM_M40=weight
+     "a67": 1,           # TENDENCY: Chafe-1994 p.118 "whenever the conjuncts do express separate new ideas, we find
+                         #   them in separate intonation units"; "own complement" stands in for "new idea" [ours]
+     "a63": 1}           # TENDENCY: Quirk §17.68 pp.1303-04, nonrestrictive appositives in "separate tone units"
 FUNCTION_END = {"CCONJ", "SCONJ", "ADP", "DET", "AUX", "PART"}
 SAYKNOW = {"say", "know", "testify", "declare", "speak", "tell", "write", "think", "suppose", "believe",
            "perceive", "command", "swear", "behold", "see", "hear", "promise", "show", "teach", "remember"}
@@ -145,7 +158,7 @@ def _named(gov, by, kids, i):
     return False
 
 
-def grammar_bar(w1, w2, t, rel, gov, by, kids, i):
+def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     """Why a split here may not be made, tagged by KIND - the kinds are never blurred (Stan
     2026-12-02: "let's just make sure we are being VERY clear on what is 'ungrammatical'"):
 
@@ -160,11 +173,17 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i):
       [undecided]  grammatical either way, and the words alone cannot tell which (does a relative
                    define its noun or describe it?): no split, the case goes to v4 (m41). Not
                    ungrammatical - unknown.
-      [ruling]     a method ruling, not grammar (m40, m84, m37 (c), framework step 1's
+      [ruling]     a method ruling, not grammar (the seam.md veto list, framework step 1's
                    interjection rule). It binds because it was ruled, and is reported as such.
+      [ours]       m40's subject bar when SEAM_M40=bar: the framework's own rule, tested by the sheet.
+
+    Weights, not bars (w46 (a'), Stan 2026-12-02): m84, the m37 (c) / m39 bare member and, when
+    SEAM_M40=weight, m40 - appended to `wts` as (delta, reason); the grammar checks below them still run.
 
     Not here at all: a short subject cut from its verb, a short line, a weak pause - grammatical,
     merely poor, and left to the weighing (score())."""
+    if wts is None:
+        wts = []
     last, first2 = (w1[-1].form or "").lower(), (w2[0].form or "").lower()
     lastw = w1[-1]
     # atu-nlp-wiki 6bea26e (seam.md, "Not a seam"): grammar bars cut a head from a word it requires
@@ -173,6 +192,15 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i):
     # whether a member may take a line
     if lastw.upos in ("ADP", "DET", "AUX", "SCONJ") and lastw.head and int(lastw.head) >= i:
         return "[grammar] the line ends on a preposition, determiner, auxiliary or subordinator whose word is on the next line"
+    # an auxiliary or copula on one line and its verb or predicate on the other, in either order:
+    # "did my brother Laman / stir up" (inverted), "blessed / are ye" (the a64 blind read)
+    # (token identity, not ids: a line can hold words of two sentences, whose ids repeat)
+    ids1 = {id(x) for x in w1}; ids2 = {id(x) for x in w2}
+    for x in w1 + w2:
+        hd = by.get(int(x.head)) if x.head and by.get(int(x.id)) is x else None
+        if hd is not None and (x.deprel or "").split(":")[0] in ("aux", "cop") and (
+                (id(x) in ids1 and id(hd) in ids2) or (id(x) in ids2 and id(hd) in ids1)):
+            return "[grammar] an auxiliary or copula is cut from its verb (did my brother Laman / stir up)"
     if lastw.upos == "PART" and last == "to" and lastw.head and int(lastw.head) >= i:
         return "[grammar] the line ends on the infinitive 'to'"
     if last in SUBORDINATING_END:
@@ -202,7 +230,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i):
     if first2 in ("as", "that", "than") and len(w1) >= 2 and ((w1[-2].form or "").lower() in DEGREE or last in DEGREE):
         return "[grammar] a comparison is cut from its second term (as many / as)"
     if rel == "conj" and not [k for k in kids[int(t.id)] if (by[k].deprel or "").split(":")[0] not in ("punct", "cc", "case", "det")]:
-        return "[ruling m37 (c)] a bare coordinated word"
+        wts.append((W["bare"], f"[ours m37 (c)/m39] a bare coordinated word ({W['bare']})"))
     nonfinite = not any((by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(t.id)]) and (
         any((by[k].form or "").lower() in ("to", "about", "from", "of", "in") and (by[k].deprel or "") == "mark" for k in kids[int(t.id)])
         or (t.form or "").lower().endswith(("ing", "ed", "en")))
@@ -242,15 +270,21 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i):
                             and (by[k].deprel or "") != "nmod:poss" for k in kids[int(n.id)])
         members = [gov] + [by[k] for k in kids[int(gov.id)] if (by[k].deprel or "").startswith("conj")]
         if len(members) == 2 and PAIR_RULE == "whole":
-            return "[ruling m84] a pair stays whole (setting PAIR_RULE=whole)"
-        if not own(t) or (MEMBER_TEST == "every-member" and not all(own(m) for m in members)):
-            return f"[ruling m84] a list member without a phrase of its own stays with its list (setting {MEMBER_TEST})"
+            wts.append((W["m84"], f"[tendency m84] a pair stays whole (setting PAIR_RULE=whole) ({W['m84']})"))
+        elif not own(t) or (MEMBER_TEST == "every-member" and not all(own(m) for m in members)):
+            wts.append((W["m84"], f"[tendency m84] a list member without a phrase of its own ({MEMBER_TEST}) ({W['m84']})"))
     if rel == "conj" and gov is not None and (gov.deprel or "").split(":")[0] in ("amod", "det", "nummod") and gov.head \
             and int(gov.head) > i:
         return "[grammar] a noun phrase is cut inside itself (the plain / and most precious parts)"
     if rel in ("ccomp", "csubj", "xcomp"):
         return "[grammar] a complement is cut from what requires it (suffered themselves to be slain)"
-    if rel in ("advcl", "acl") and gov is not None and gov.upos == "ADJ":
+    # an adjective's complement is "to"/"that" + clause or a clause with no subject of its own
+    # ("desirous / to know"); a finite clause with its own subject and another opener is an adjunct
+    # on the predicate, not a complement ("am no better than ye yourselves are; / for I am also of
+    # the dust", Mosiah 2:26)
+    if rel in ("advcl", "acl") and gov is not None and gov.upos == "ADJ" and (
+            any((by[k].form or "").lower() in ("to", "that") and (by[k].deprel or "") == "mark" for k in kids[int(t.id)])
+            or not any((by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(t.id)])):
         return "[grammar] an adjective is cut from its complement (desirous to know)"
     if rel == "parataxis" and gov is not None and (gov.lemma or "").lower() in SAYKNOW:
         return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
@@ -270,11 +304,25 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i):
             return "[undecided] a relative may define its noun or describe it - the words cannot tell (v4)"
     if rel == "acl" and gov is not None and gov.upos in ("NOUN", "PRON") and not amplified and not _named(gov, by, kids, i):
         return "[undecided] a participle may define its noun or describe it - the words cannot tell (v4)"
-    anc, seen = t, set()
+    # a63 (a), Stan 2026-12-02: a reiterated subject with an apposition ("And I, / even I, whom ye
+    # call your king, / am") is a named exception to m40 - the bar does not reach it
+    reiterated = rel == "appos" and gov is not None and (gov.deprel or "").startswith("nsubj") and (
+        (t.lemma or "").lower() == (gov.lemma or "").lower() or first2 == "even")
+    def first_word(k, seen=()):
+        ws = [k] if by[k].upos != "PUNCT" else []
+        ws += [f for c in kids[k] if c not in seen for f in [first_word(c, seen + (k,))] if f is not None]
+        return min(ws) if ws else None
+    anc, seen = (None if reiterated else t), set()
     while anc is not None and int(anc.id) not in seen:
         seen.add(int(anc.id))
-        if (anc.deprel or "").startswith(("nsubj", "csubj")) and anc.head and int(anc.head) > i:
-            return "[ruling m40] inside a subject whose verb is still to come"
+        # INSIDE a subject: the subject begins before the break. A break before the subject's first
+        # word is the clause's own edge ("…beheld the things …, / he did fear", 1 Ne 16:27), not m40
+        if (anc.deprel or "").startswith(("nsubj", "csubj")) and anc.head and int(anc.head) > i \
+                and (first_word(int(anc.id)) or i) < i:
+            if M40_MODE == "bar":
+                return "[ours m40] inside a subject whose verb is still to come"
+            wts.append((W["m40"], f"[ours m40] inside a subject whose verb is still to come ({W['m40']})"))
+            break
         anc = by.get(int(anc.head)) if anc.head else None
     return None
 
@@ -289,11 +337,17 @@ def score(v, a, o, b, tys, s, i):
     t = by[h]
     rel = (t.deprel or "").split(":")[0]
     gov = by.get(int(t.head)) if t.head else None
-    bar = grammar_bar(w1, w2, t, rel, gov, by, kids, i)
+    wts = []
+    bar = grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts)
     if bar:
         return None, 0, [bar]
     rank = max(RANK.get(x, 1) for x in tys)
     sc, why = rank, [f"{'/'.join(sorted(tys))} rank {rank}"]
+    for d, r in wts:
+        sc += d; why.append(r)
+    # a63: an appositive to a subject ("And I, / even I, whom ye call your king") - its own unit
+    if rel == "appos" and gov is not None and (gov.deprel or "").startswith("nsubj"):
+        sc += W["a63"]; why.append(f"[tendency a63] appositive to a subject (+{W['a63']})")
     first_lemmas = {(x.lemma or "").lower() for x in first}
     subj = [by[k] for k in kids[h] if (by[k].deprel or "").startswith("nsubj")]
     if subj and not any((by[k].deprel or "") == "expl" for k in kids[h]) and bm._participant(subj[0]) \
@@ -305,7 +359,7 @@ def score(v, a, o, b, tys, s, i):
     if "S-b" in tys:
         hh = int(t.head) if t.head else None
         if hh in by and sum(1 for k in kids[hh] if (by[k].deprel or "").startswith("conj")) >= 2:
-            sc += 1; why.append("series of three or more (D4)")
+            sc += 1; why.append("[ours] series of three or more (D4; the N=3+ cliff, w46)")
         # a member with a dependent of its own carries a separate idea unit (Hoek-2018 p.363;
         # Chafe-1994 p.118): "and the redemption of the people"
         if any((by[k].deprel or "").split(":")[0] in ("nmod", "amod", "acl", "obl", "obj", "nummod", "compound")
@@ -324,7 +378,13 @@ def score(v, a, o, b, tys, s, i):
     if ("relcl" in (t.deprel or "") or rel == "acl") and gov is not None:
         why.append("describes a named noun (0)")
     if rel == "conj" and t.upos in ("VERB", "AUX") and not subj:
-        sc -= 1; why.append("same subject continues (D6 -1)")
+        # a67 (w46 (a')): a shared-subject verb carrying its own complement is a new idea, weighted
+        # toward its own line; one without stays a continuation (D6)
+        if any((by[k].deprel or "").split(":")[0] in ("obj", "iobj", "obl", "ccomp", "xcomp", "parataxis")
+               for k in kids[h]):
+            sc += W["a67"]; why.append(f"[tendency a67] shared subject, own complement (+{W['a67']})")
+        else:
+            sc -= 1; why.append("same subject continues (D6 -1)")
     # a ratified join-default holds here (readers-bofm a21-a23 reason / purpose, a27 fronted if):
     # w37 weighs it, it does not repeal it
     opener = [by[k] for k in kids[h] if int(k) < h and (by[k].deprel or "").split(":")[0] in ("mark", "advmod", "cc")]
@@ -405,7 +465,9 @@ ANCHORS_SPLIT = {("1nephi", (19, 10)): [
                       "and to be buried", "according to the words of zenos", "which he spake",
                       "which should be a sign", "more especially given"]],
                  ("mosiah", (18, 2)): [["and the redemption", "which was to be brought", "and his resurrection"]],
-                 ("mosiah", (18, 4)): [["having received its name", "being in the borders", "having been infested"]]}
+                 ("mosiah", (18, 4)): [["having received its name", "being in the borders", "having been infested"]],
+                 # a63 (a), Stan's own layout: "And I, / even I, whom ye call your king, / am no better ..."
+                 ("mosiah", (2, 26)): [["am no better"]]}
 A19_JOINS = [("mosiah", (2, 21), "that ye may live"), ("mosiah", (2, 21), "yet ye would be"),
              ("mosiah", (12, 33), "if ye keep the commandments"), ("mosiah", (2, 40), "that ye might understand"),
              ("mosiah", (26, 17), "because thou hast established"), ("mosiah", (1, 6), "because we have them"),
