@@ -190,6 +190,7 @@ SUBORDINATING_END = {"save", "except", "than", "whether", "if", "unless", "lest"
 STRANDED_END = {"either", "neither", "both", "nor", "or", "but", "even", "also"}   # "also": atu-method m91 rev 2
 DEGREE = {"as", "so", "such", "too", "more", "less", "better", "rather"}
 # Quirk §9.58: the absolute (universal / negative) heads an exception attaches to - a closed class
+DISTRIBUTIVE = ("every one", "each one", "every man", "every person")
 FINITE_BE_HAVE = {"is", "was", "were", "be", "are", "hath", "had", "has", "have", "did", "doth", "do", "shall", "should", "will", "would"}
 ABSOLUTE = {"nothing", "none", "no", "all", "any", "every", "naught", "nought", "nobody", "anything",
             "everything", "anybody", "everybody", "everyone", "whatsoever"}
@@ -292,11 +293,12 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         return "[ruling] a stranded negator: it belongs with the verb before it (understood me / not)"
     if first2 == "than":
         return "[grammar] a comparison is cut from its second term (better … / than)"
-    # atu-method m98: a distributive "every one … according to" - does "according to" belong to the
-    # distributive phrase? With the wiki; held unsplit and listed (m41) - Mosiah 18:27
-    if first2 == "according" and len(w1) >= 2 and " ".join((x.form or "").lower() for x in w1[-2:]) in (
-            "every one", "each one", "every man", "every person"):
-        return "[undecided] a distributive (every one / according to …): with the wiki (m98, m41)"
+    # atu-nlp-wiki w51 (answering atu-method m98): "every one according to that which he had" is a
+    # verbless absolute clause (Quirk §15.58, §15.60) - "every one" its subject, "according to …" its
+    # predicate; with a governed "every man" (render to every man / according to his works) it is a
+    # manner adjunct. No seam inside either way. Before "every one" is a seam (Mosiah 18:27)
+    if first2 == "according" and len(w1) >= 2 and " ".join((x.form or "").lower() for x in w1[-2:]) in DISTRIBUTIVE:
+        return "[grammar] no seam inside a distributive (every one / according to …; w51)"
     # atu-nlp-wiki w50: an exception is not split from its absolute head, even postponed to the
     # clause end (Quirk §9.58 pp.707-08) - "teach nothing / save it were the things" (Mosiah 18:19).
     # "except for …" used adverbially is a disjunct and stays a seam
@@ -599,6 +601,13 @@ def aside_end(v, s, i, b):
         return None
     end = span[h][1]
     j = min((k for k in by if k > end and by[k].upos != "PUNCT"), default=None)
+    # w51: a distributive "every one according to …" is one verbless clause - the aside runs to the
+    # end of the "according to" phrase, whatever the parse hangs it on
+    last_two = " ".join((by[k].form or "").lower() for k in (end - 1, end) if k in by)
+    if j is not None and (by[j].form or "").lower() == "according" and last_two in DISTRIBUTIVE:
+        hd = int(by[j].head) if by[j].head else j
+        end = max(span.get(hd, (j, j))[1], j)
+        j = min((k for k in by if k > end and by[k].upos != "PUNCT"), default=None)
     if j is None or id(by[j]) not in v.off:
         return None                      # the aside ends its sentence
     e = v.off[id(by[j])]
@@ -751,7 +760,9 @@ MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that op
             # one determiner over a series (Stan's Mosiah 18:2 layout breaks at "and his resurrection")
             ("mosiah", (18, 2), "and death of christ", None),
             # Stan's sampling chapter, read verse by verse (2026-12-02)
-            ("mosiah", (18, 20), "were repentance", None), ("mosiah", (18, 28), "and good desires", None)]
+            ("mosiah", (18, 20), "were repentance", None), ("mosiah", (18, 28), "and good desires", None),
+            # w51: no seam inside a distributive verbless clause (the detector's known case)
+            ("mosiah", (18, 27), "according to that which he had", None)]
 # (Mosiah 18:19 "save it were the things" left this list when the wiki narrowed w50 to exception
 # phrases, 58368cb: a finite exceptive clause is a seam)
 
