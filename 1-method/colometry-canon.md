@@ -99,7 +99,7 @@ Per-rule operational detail lives in §5. Each rule's full template entry (Statu
 | BOFM-EP-3 | Inverted predicate | Active | B | 3 | §5 BOFM-EP-3 | (no dedicated validator yet; Cat B = Stan-eye-check) |
 | BOFM-EP-4 | Title/role + domain | Active | B | 3 | §5 BOFM-EP-4 | (no dedicated validator yet; Cat B = Stan-eye-check) |
 | BOFM-EP-5 | Virtue/vice lists | Active | B | 3 | §5 BOFM-EP-5 | (no dedicated validator yet; Cat B = Stan-eye-check) |
-| BOFM-M4-1 | Subject-orphan predicate completion | Active | A (closed-list shapes) + B (length-backstop) | 3 | §5 BOFM-M4-1 | `5-machinery/validators/colometry/validate_m4_bofm_1_subject_orphan.py` |
+| BOFM-M4-1 | Subject-orphan predicate completion | Superseded 2026-12-01 (a48) | A (closed-list shapes) + B (length-backstop) | 3 | §5 BOFM-M4-1 | `5-machinery/validators/colometry/validate_m4_bofm_1_subject_orphan.py` |
 
 **Status semantics:** Active = settled, fires per detector signatures. Proposed = awaiting corpus-sweep verification per the framework's adoption protocol at [`atu-method/1-method/framework.md §7.8`](../../atu-method/1-method/framework.md). Retired = no longer governs (none in current canon; retired rules would be archived).
 

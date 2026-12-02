@@ -2165,9 +2165,10 @@
     <button class="topbar-icon" onclick="openSearch()" aria-label="Search" title="Search">
       <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
     </button>
-    <!-- AUDIO HIDDEN 2026-11-30 (Stan, decision a28): narration is out of view while the
-         pros and cons of audio are weighed; timing files are not being rebuilt. To restore,
-         remove style="display:none" here and on the Listen help card. -->
+    <!-- AUDIO RETIRED 2026-12-01 (Stan, decision a50, after a28 hid it): audio/ and narration.js
+         are off the site, so this hidden button has nothing to call. Restoring needs narration.js
+         and the audio back on the publish list and in the page and offline cache, not just
+         removing style="display:none". -->
     <button class="topbar-icon" id="listen-pill" style="display:none" onclick="toggleListenPill()" aria-label="Listen" title="Toggle audio narration">
       <svg viewBox="0 0 24 24"><path d="M12 1c-4.97 0-9 4.03-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2c0-3.87 3.13-7 7-7s7 3.13 7 7v2h-4v8h3c1.66 0 3-1.34 3-3v-7c0-4.97-4.03-9-9-9z"/></svg>
     </button>
