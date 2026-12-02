@@ -116,8 +116,12 @@ def _unit_head(s, i):
 # Words that only ever introduce what follows them, whatever the parse calls them (tags are not
 # reliable on these in EModE): a line ending on one leaves its slot open. Not "that", "so", "such"
 # or "not": each can end a clause ("he did that", "and it was so", "they understood me not").
-LINE_END_NEVER = {"save", "except", "than", "either", "neither", "whether", "if", "unless", "lest",
-                  "because", "nor", "or", "but", "even", "both"}
+# Words that require what follows them, whatever the parse calls them (tags are unreliable on
+# these in EModE): a line ending on one cuts a head from its requirement - grammar. Not "that",
+# "so", "such" or "not": each can end a clause ("he did that", "and it was so").
+SUBORDINATING_END = {"save", "except", "than", "whether", "if", "unless", "lest", "because"}
+# Stranded coordinators and focusing words: barred by ruling (seam.md veto list), not by grammar
+STRANDED_END = {"either", "neither", "both", "nor", "or", "but", "even"}
 DEGREE = {"as", "so", "such", "too", "more", "less", "better", "rather"}
 
 
@@ -163,29 +167,27 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i):
     merely poor, and left to the weighing (score())."""
     last, first2 = (w1[-1].form or "").lower(), (w2[0].form or "").lower()
     lastw = w1[-1]
-    if lastw.upos in FUNCTION_END and lastw.head and int(lastw.head) >= i and not (
-            lastw.upos == "PART" and last != "to"):
-        return "[grammar] the line ends on a word that introduces what is on the next line"
-    if last in LINE_END_NEVER:
-        return "[grammar] the line ends on a word that only introduces what follows (save, than, if, lest …)"
+    # atu-nlp-wiki 6bea26e (seam.md, "Not a seam"): grammar bars cut a head from a word it requires
+    # inside a constituent; a stranded coordinator, a stranded negator and m40 are RULED bars; a
+    # break between coordinated members - either ... or included - is a seam (S-b), and m84 decides
+    # whether a member may take a line
+    if lastw.upos in ("ADP", "DET", "AUX", "SCONJ") and lastw.head and int(lastw.head) >= i:
+        return "[grammar] the line ends on a preposition, determiner, auxiliary or subordinator whose word is on the next line"
+    if lastw.upos == "PART" and last == "to" and lastw.head and int(lastw.head) >= i:
+        return "[grammar] the line ends on the infinitive 'to'"
+    if last in SUBORDINATING_END:
+        return "[grammar] the line ends on a word that requires what follows (save, except, than, if, lest …)"
+    if lastw.upos == "CCONJ" or last in STRANDED_END:
+        return "[ruling] a stranded coordinator or focusing word at the line's end (seam.md veto list)"
     if last in ("behold", "yea"):
         return "[ruling] an interjection stays on the line it opens (framework §2 step 1)"
-    if last == "that" and lastw.upos == "SCONJ":
-        return "[grammar] the line ends on 'that', which introduces the next line"
     if first2 == "not":
-        return "[grammar] the negator belongs to the verb before it (understood me not)"
+        return "[ruling] a stranded negator: it belongs with the verb before it (understood me / not)"
     if first2 == "than":
         return "[grammar] a comparison is cut from its second term (better … / than)"
     low1 = [(x.form or "").lower() for x in w1]
     if first2 == "as" and any(low1[j] in ("so", "as", "such") for j in range(len(low1) - 1)):
         return "[grammar] a comparison is cut from its second term (so many … / as)"
-    for open_, close in {"either": "or", "neither": "nor", "whether": "or", "both": "and"}.items():
-        if open_ in low1 and first2 == close and close not in low1[low1.index(open_) + 1:]:
-            return f"[grammar] a correlative pair is cut ({open_} … / {close})"
-    joined1, joined2 = " ".join(low1), " ".join((x.form or "").lower() for x in w2)
-    if ("on one hand" in joined1 or "on the one hand" in joined1) and "on the other" in joined2 \
-            and "on the other" not in joined1:
-        return "[grammar] a correlative pair is cut (on one hand … / on the other)"
     if first2 in ("when", "where", "whither", "whence") and w1[-1].upos in ("NOUN", "PROPN"):
         return "[grammar] a relative when / where defines the noun before it (a day / when)"
     verbs = [x for x in w1 if x.upos == "VERB"]
@@ -201,9 +203,6 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i):
         return "[grammar] a comparison is cut from its second term (as many / as)"
     if rel == "conj" and not [k for k in kids[int(t.id)] if (by[k].deprel or "").split(":")[0] not in ("punct", "cc", "case", "det")]:
         return "[ruling m37 (c)] a bare coordinated word"
-    if rel == "conj" and gov is not None and any((by[k].deprel or "") == "cc:preconj" or (by[k].form or "").lower() in ("either", "both", "whether")
-                                                  for k in kids[int(gov.id)] if k < int(gov.id)):
-        return "[grammar] a correlative pair (either / or)"
     nonfinite = not any((by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(t.id)]) and (
         any((by[k].form or "").lower() in ("to", "about", "from", "of", "in") and (by[k].deprel or "") == "mark" for k in kids[int(t.id)])
         or (t.form or "").lower().endswith(("ing", "ed", "en")))
@@ -422,7 +421,7 @@ MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that op
             ("alma", (60, 12), "there are many", None), ("mormon", (4, 5), "that stir up", None),
             ("alma", (55, 17), "as were able", None), ("helaman", (16, 22), "about spreading", None),
             ("2nephi", (27, 12), "it be that", None), ("3nephi", (15, 23), "not that the gentiles", None),
-            ("1nephi", (14, 7), "or on the other", None), ("2nephi", (24, 29), "is broken", None),
+            ("2nephi", (24, 29), "is broken", None),
             ("alma", (3, 1), "were not numbered", None), ("3nephi", (12, 30), "than that ye should", None),
             ("mosiah", (25, 2), "as there were", None), ("mormon", (8, 27), "when the blood", None),
             # blind grammar audit, round 2 (2026-12-02)
@@ -432,9 +431,17 @@ MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that op
             ("alma", (49, 23), "which was slain", None), ("alma", (9, 10), "from being destroyed", None),
             ("mosiah", (7, 19), "who brought the children", None), ("jacob", (1, 11), "second nephi", None),
             # blind audit round 3 (2026-12-02): one grammar break, the rest m84 or weighing
-            ("alma", (52, 31), "and the men of lehi on the other", None), ("alma", (37, 27), "and their covenants", None),
+            ("alma", (37, 27), "and their covenants", None),
             ("helaman", (8, 26), "and your fornication", None),
             ("alma", (56, 51), "began to give way", None)]
+
+
+# Not rule failures: cases a reviewer judged poor that no grammar bar or ruling forbids, reported
+# so a reader can weigh them (atu-nlp-wiki 6bea26e: either ... or is coordination, a seam, and m84
+# decides the member). 1 Ne 14:7 "on the other" has no phrase of its own, so m84 would hold it, but
+# the parse does not see the pair at all (a61). Alma 52:31 "the men of Lehi" carries its own phrase:
+# m84 allows the split, and the reading audit rated it the same as published.
+WATCH = [("1nephi", (14, 7), "or on the other"), ("alma", (52, 31), "and the men of lehi on the other")]
 
 
 def anchor_report(get):
@@ -461,6 +468,12 @@ def anchor_report(get):
                 new = [ln for ln in out if al(ln).startswith(al(phrase)) and ln not in lines]
                 cut = any(also is None or al(also) not in al(ln) for ln in new)
                 rep.append(f"{kind} {book} {cv[0]}:{cv[1]} '{phrase}' {band}: {'SPLIT (wrong)' if cut else 'kept'}")
+    for book, cv, phrase in WATCH:
+        for band in BANDS:
+            lines, sents = get(book, cv)
+            out, _a = simulate(lines, sents, band)
+            cut = any(al(ln).startswith(al(phrase)) and ln not in lines for ln in out)
+            rep.append(f"watch {book} {cv[0]}:{cv[1]} '{phrase}' {band}: {'split' if cut else 'kept'} (not a rule failure)")
     return rep
 
 
