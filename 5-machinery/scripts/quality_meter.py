@@ -82,6 +82,13 @@ if __name__ == "__main__":
     ap.add_argument("--baseline", required=True, help="a v2 dir (git:HEAD not yet supported)")
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
+    # a zero is a claim (m23): an empty corpus - a missing folder, or "git:HEAD", which this tool
+    # does not read - silently reported "0 changed verses" on 2026-12-02. Refuse instead.
+    for side, d in (("candidate", a.candidate), ("baseline", a.baseline)):
+        n = len(load_corpus(d))
+        if n == 0:
+            sys.exit(f"quality_meter: the {side} '{d}' holds no verses - refusing to report "
+                     "(git:HEAD is not supported: export the commit's files to a folder first)")
     changes, parity = changed_verses(a.candidate, a.baseline)
     print(f"changed verses: {len(changes)} | parity violations (MUST be 0): {len(parity)}")
     if parity:

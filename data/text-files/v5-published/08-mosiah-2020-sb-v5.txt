@@ -966,7 +966,8 @@ that our army might come upon them and destroy them
 9:2
 Therefore, I contended with my brethren in the wilderness, for I would that our ruler should make a treaty with them;
 but he being an austere and a blood-thirsty man commanded that I should be slain;
-but I was rescued by the shedding of much blood; for father fought against father, and brother against brother, until the greater number of our army was destroyed in the wilderness;
+but I was rescued by the shedding of much blood;
+for father fought against father, and brother against brother, until the greater number of our army was destroyed in the wilderness;
 and we returned, those of us that were spared, to the land of Zarahemla, to relate that tale to their wives and their children.
 
 9:3
@@ -1523,7 +1524,8 @@ and attempted to lay their hands on him;
 but he withstood them, and said unto them:
 
 13:3
-Touch me not, for God shall smite you if ye lay your hands upon me, for I have not delivered the message which the Lord sent me to deliver;
+Touch me not,
+for God shall smite you if ye lay your hands upon me, for I have not delivered the message which the Lord sent me to deliver;
 neither have I told you that which ye requested that I should tell;
 therefore, God will not suffer that I shall be destroyed at this time.
 
@@ -1844,7 +1846,8 @@ these are they that have no part in the first resurrection.
 15:27
 Therefore ought ye not to tremble?
 For salvation cometh to none such; for the Lord hath redeemed none such;
-yea, neither can the Lord redeem such; for he cannot deny himself; for he cannot deny justice when it has its claim.
+yea, neither can the Lord redeem such; for he cannot deny himself;
+for he cannot deny justice when it has its claim.
 
 15:28
 And now I say unto you that the time shall come that the salvation of the Lord shall be declared to every nation, kindred, tongue, and people.
@@ -2054,7 +2057,8 @@ And many did believe his words.
 
 18:4
 And it came to pass
-that as many as did believe him did go forth to a place which was called Mormon, having received its name from the king, being in the borders of the land having been infested, by times or at seasons, by wild beasts.
+that as many as did believe him did go forth to a place which was called Mormon,
+having received its name from the king, being in the borders of the land having been infested, by times or at seasons, by wild beasts.
 
 18:5
 Now, there was in Mormon a fountain of pure water,

@@ -1,8 +1,8 @@
 """The boundary matrix's break decision, applied (readers-bofm a56 + atu-nlp-wiki w36 (b)).
 
-OFF unless BOFM_MATRIX is set. Framework §2 step 3: the matrix enters the engine only after the
-audits (two-lens, self-consistency, grounding) and Stan's sheet - this switch is how it is built
-and measured before that.
+ON since 2026-12-02 (Stan, a56: "a56 on"), after the audits framework §2 step 3 requires
+(two-lens, self-consistency, grounding; three blind rounds) and Stan's sheet of 15 verses.
+BOFM_MATRIX=0 switches it off.
 
 What it does, and only this:
   At a site the rules JOINED although the site is licensed (layer 5a of boundary_matrix: the
@@ -33,7 +33,8 @@ Pins (overrides.json) are not touched: the matrix decides only where the rules d
 import os
 import re
 
-ON = os.environ.get("BOFM_MATRIX", "") not in ("", "0")
+# ON since 2026-12-02 (Stan, a56: "a56 on"); BOFM_MATRIX=0 switches it off
+ON = os.environ.get("BOFM_MATRIX", "1") not in ("", "0")
 CEILING = 14            # length_scrutiny.py, 2026-12-01: p95 of the witness's sense-lines
 THRESHOLD = 2           # boundary_matrix.decide (5a)
 THRESHOLD_LONG = 1      # w36 (b)
