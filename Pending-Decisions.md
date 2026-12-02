@@ -9,7 +9,7 @@ several decisions carries one ID per decision, so each can be closed on its own.
 - **To close one, say so by ID:** *"close a7: waive"*.
 - **When closed, it leaves this file** and is entered in the log under the same ID.
 - **IDs are never renumbered or reused.** A new decision takes the next unused number
-  (next: **a57**).
+  (next: **a59**).
 - **No decision hides** (Stan, 2026-12-01): every open question for Stan — including one
   raised in chat, in a proposal or in an evidence file — has an entry here until he closes
   it. Method questions live in `atu-method/Pending-Decisions.md`, theory in
@@ -25,6 +25,48 @@ place to look, in every repo.
 **Context.** The length scrutiny ([`2-evidence/length-scrutiny-2026-12-01.md`](2-evidence/length-scrutiny-2026-12-01.md)) found 949 places inside over-long lines (686 lines past the 14-word ceiling) where the matrix you adopted (wiki w20) scores a break, but the edition joins: the matrix is measured offline and never applied. Framework step 3 lets it into the engine only after a two-lens audit, a self-consistency audit and a grounding audit. Separate from wiki **w36** (whether length itself should lower the threshold; filed in atu-nlp-wiki).
 
 **Recommend: run the audits, then show a sheet** of what would change, as with a38 and a53. Con: it is the matrix's first live use; any grading error in its dimensions goes straight to the page.
+
+**Ready for your ruling — 17 verses** (sheet: [`2-evidence/a56-matrix-sheet-2026-12-01.md`](2-evidence/a56-matrix-sheet-2026-12-01.md)). The pass is built behind `BOFM_MATRIX` (off). It carries w36 (b) as the amended framework words it: the lowered threshold applies only at a ratified join-default.
+
+Two audit rounds narrowed it from 1,677 proposed breaks to 17:
+- the wiki fixed its cue definitions;
+- every failure class is blocked and asserted in calibration;
+- the pass now acts only where a ratified join-default holds (a21–a23, a reason or purpose clause).
+
+All 17 are a reason or purpose clause given its own line because a real cue, independent of the reason word, says so:
+- **14:** a new participant takes over in a line over 14 words. Example: "…withhold their labor from me, / for God had commanded me …".
+- **3:** a heightened parallel, "for … / for …".
+
+Ether 3:26 is marked: its parallel may rest on a register grading the reviewer questioned.
+
+Record: [`2-evidence/matrix-pass-audit-2026-12-01.md`](2-evidence/matrix-pass-audit-2026-12-01.md).
+
+**Recommend: switch on, for these 17.** Con: it is the matrix's first live use. What it fixes is small next to a58's class, which is where the edition's coarseness really sits.
+
+---
+
+### a57 — [2026-12-01] Switch on m45 (descriptive participial asides) — changes 2 verses?
+
+**Context.** m45 is now framework §2.1 named class 1 (atu-method m80/m81). The detector is rebuilt to the adopted text and passes calibration on the framework's own cases ([`2-evidence/m45-measure-2026-12-01.md`](2-evidence/m45-measure-2026-12-01.md)). It licenses only the cases the words settle: the aside describes a noun identified by its **name**, and its own words rule out the sentence's subject ("having received **its** name"). Switching it on changes exactly two verses:
+- **Mosiah 18:4:** "…to a place which was called Mormon, / having received its name from the king, being in the borders of the land having been infested, by times or at seasons, by wild beasts."
+- **Alma 6:7:** "…which was in the valley that was called Gideon, / being called after the man who was slain by the hand of Nehor with the sword."
+
+202 other candidates are in doubt and wait for v3/v4. Among them is 18:4's second aside "being in the borders …": the words can't show whether it describes the place or the land.
+
+**Recommend: switch on.** Both lines are the framework's own worked examples. Con: 18:4 then splits once, not twice as the worked example shows; the second split would be a v4 pin.
+
+---
+
+### a58 — [2026-12-01] Rule joins that no join-default ratifies — the method says break; re-examine them?
+
+**Context.** The matrix audit found that the rules join 4,457 sites that the matrix grades as licensed (its own rough test: a subject or registry marker, plus content of its own - not the full guard, so some will fail it) and that have no ratified join-default: trailing *until*/*while*/*when* clauses, and coordinated clauses with their own subject. Framework §2 step 3 says such a break **is taken** unless a ratified join-default or the read-aloud test joins it. So these joins are the rules' defaults, never ruled. (The 620 reason/purpose joins are ratified, a21–a23.)
+
+**Options:**
+- (a) Measure the class by kind of clause and bring a sheet, the way a53 went.
+- (b) Propose join-defaults for the kinds you'd keep joined.
+- (c) Leave it until the matrix pass ships.
+
+**Recommend: (a).** It is the largest gap between the method and the edition that the audits have found. Con: it may touch many verses; a sheet comes first.
 
 ---
 

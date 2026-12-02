@@ -9,15 +9,21 @@ candidate break, i.e. on the clause the break would open:
   D1 own clause    the clause head has its own subject (nsubj / csubj / expletive "it"), or
                    is a finite verb coordinated with one (restored: m37 gapping / m1)
   D2 own content   the clause head carries its own complement or adjunct (not bare)
-  D3 vantage       +1 each, cap 3: (a) a new protagonist - a name or noun not already in the
-                   sentence (bofm_decisions.protagonist_shift); (b) a new time or place frame
+  D3 vantage       +1 each, cap 3: (a) a new protagonist - a switched subject naming a
+                   participant, not a time or place noun, not already in the sentence
+                   (bofm_decisions.protagonist_shift); (b) a new time or place frame
                    (when / after / before / until / while / then; "in that day / year …",
                    there / thither); (c) a causal or purpose turn from a closed list (because,
-                   for, lest, insomuch, wherefore, therefore, thereby; that + may / might)
-  D4 parallel      repeats the opener or the relation of an earlier member (same first word as
-                   an earlier line; same relation to the same head as an earlier clause; a
-                   that-series). Weight 0 in narrative summation, 2 in a heightened passage.
-  D5 marker        opens with a registry token: yea, behold, even, wo
+                   for, lest, insomuch, wherefore, therefore, thereby; that + may / might).
+                   A cue word counts only as a subordinator or clause adverb, never as a
+                   preposition or the expletive "there". Temporal "since" (wiki c5dc643) is not
+                   graded: the parse cannot tell it from causal "since", which never counts.
+  D4 parallel      repeats the opener or the relation of an earlier member, in the same function
+                   (same first word with the same relation; same relation to the same head, and
+                   for adverbial clauses the same subordinator). A coordinated pair is never its
+                   own parallel. Weight 0 in narrative summation, 2 in a heightened passage.
+  D5 marker        opens with the corpus's registry token - BoFM: yea, or rather
+  (atu-nlp-wiki c5dc643 / the step-3 grounding audit of 2026-12-01)
   D6 continuity    -1: no subject of its own (zero anaphora), or a pronoun subject that
                    repeats the first side's subject
   D7 same event    semantic - never graded here; review only
@@ -54,10 +60,12 @@ RETIRED_GOLD_NOTE = ("NOTE: the gold yardstick is RETIRED (Stan, atu-nlp-wiki w2
 
 CLAUSAL = ("advcl", "conj", "parataxis", "ccomp", "csubj", "acl")
 TIME = {"when", "after", "before", "until", "while", "then", "whensoever"}
-TIME_NOUNS = {"day", "days", "year", "years", "time", "morning", "night", "month", "months"}
+TIME_NOUNS = {"day", "days", "year", "years", "time", "morning", "night", "month", "months", "end", "beginning"}
 PLACE = {"there", "thither", "thence", "hither"}
 CAUSE = {"because", "for", "lest", "insomuch", "wherefore", "therefore", "thereby"}
-MARKERS = {"yea", "behold", "even", "wo"}
+MARKERS = {"yea"}       # wiki c5dc643: D5 is the corpus's registry - BoFM yea + "or rather" (grade)
+PLACE_NOUNS = {"land", "city", "place", "earth", "world", "wilderness", "country", "sea", "river",
+               "valley", "mountain", "hill", "house", "temple", "borders", "ground"}
 SECOND = {"ye", "you", "thou", "thee", "thy", "your", "thine", "yourselves", "thyself"}
 CONNECT = {"and", "but", "or", "nor", "yea", "behold", "now", "o"}
 DIMS = ("D1", "D2", "D3", "D4", "D5", "D6")
@@ -174,6 +182,32 @@ def clause_category(t, by):
     return "NONE"
 
 
+_LEX = None
+
+
+def _participant(s):
+    """D3(a): the subject names a participant - a name, or a noun whose first WordNet sense is a
+    person, group, spiritual being or animal (data/lexicon/participant-nouns.json, built by
+    build_participant_lexicon.py). A noun the lexicon does not know does not count."""
+    global _LEX
+    if s.upos == "PROPN":
+        return True
+    if s.upos != "NOUN":
+        return False
+    if _LEX is None:
+        p = REPO / "data" / "lexicon" / "participant-nouns.json"
+        _LEX = json.loads(p.read_text(encoding="utf-8"))["participant"] if p.exists() else {}
+    return bool(_LEX.get((s.lemma or s.form or "").lower()))
+
+
+def _sig(x, by):
+    """D4's same-function signature of an opening word: the word, its relation, and the relation
+    of the clause it opens (complement "that" ≠ purpose "that"; sentence "For" ≠ reason "for")."""
+    h = by.get(int(x.head)) if x.head else None
+    return ((x.form or "").lower(), (x.deprel or "").split(":")[0],
+            (h.deprel or "").split(":")[0] if h is not None else "root")
+
+
 def grade(t, by, pos, offsets, lines_before, reg):
     D = dict.fromkeys(DIMS, 0)
     ks = kids(t, by)
@@ -186,24 +220,53 @@ def grade(t, by, pos, offsets, lines_before, reg):
     D["D1"] = int(bool(subj or expl_it) or (rel == "conj" and t.upos in ("VERB", "AUX") and finite))
     D["D2"] = int(any(r in ("obj", "iobj", "obl", "ccomp", "xcomp", "advmod", "advcl", "cop", "nmod", "acl") for r in rels))
     first_ids = {i for i, x in by.items() if offsets[id(x)] < pos}
-    a = int(bool(subj) and d.protagonist_shift(first_ids, t, by))
+    # D3(a), wiki c5dc643: a switched subject that names a PARTICIPANT (a person, a group or a
+    # personified agent); a time or place noun counts only under (b)
+    a = int(bool(subj) and d.protagonist_shift(first_ids, t, by) and _participant(subj[0]))
     opener = [x for x in ks if offsets[id(x)] >= pos and int(x.id) <= int(t.id)]
-    ow = {(x.form or "").lower() for x in opener}
-    b = int(bool(ow & TIME) or bool(ow & PLACE) or any(
+    # grounding audit 2026-12-01: a cue word counts only in the job the dimension names - a
+    # subordinator / clause adverb, never a preposition ("because of their yielding", "look for
+    # that he ought not", "before him") or the expletive "there" ("there never were men")
+    CLAUSE_JOB = ("mark", "advmod", "cc")
+    ow = {(x.form or "").lower() for x in opener if (x.deprel or "").split(":")[0] in CLAUSE_JOB}
+    # D3(b), wiki c5dc643: a FRONTED time or place frame - a point of departure set before the
+    # clause's verb ("and in that day they shall …", "then shall ye …"). A clause that is itself a
+    # trailing time clause ("…, / until three generations shall have passed away") or a
+    # contrastive "while" is not a frame: its subordinator (mark) never scores (b) (grounding
+    # audit round 2, 2026-12-01)
+    ow_b = {(x.form or "").lower() for x in opener if (x.deprel or "").split(":")[0] == "advmod"}
+    b = int(bool(ow_b & TIME) or bool(ow_b & PLACE) or any(
         (x.deprel or "").split(":")[0] == "obl" and (x.form or "").lower() in TIME_NOUNS and int(x.id) < int(t.id) for x in ks))
     aux = {(x.form or "").lower() for x in ks if (x.deprel or "").startswith("aux")}
     c = int(bool(ow & CAUSE) or ("that" in ow and bool(aux & {"may", "might", "mayest", "mightest"})))
     D["D3"] = min(3, a + b + c)
-    # parallel member
-    words_after = [x for x in sorted(by.values(), key=lambda z: int(z.id)) if offsets[id(x)] >= pos and al(x.form or "")]
-    fw = next(((x.form or "").lower() for x in words_after if (x.form or "").lower() not in ("and", "but", "or")), "")
-    prev_openers = {next((w.lower().strip(",;:") for w in ln.split() if w.lower().strip(",;:") not in ("and", "but", "or")), "")
-                    for ln in lines_before}
+    # parallel member - D4, wiki c5dc643: a match needs the same FUNCTION (complement "that" is not
+    # purpose "that"; sentence-opening "For" is not reason "for"); two adverbial clauses match only
+    # if they are the same kind; a coordinated pair is never its own parallel (m37 (c))
+    order = sorted(by.values(), key=lambda z: int(z.id))
+    words_after = [x for x in order if offsets[id(x)] >= pos and al(x.form or "")]
+    ftok = next((x for x in words_after if (x.form or "").lower() not in ("and", "but", "or")), None)
+    fw = (ftok.form or "").lower() if ftok is not None else ""
+    starts, acc = set(), 0
+    for ln in lines_before:
+        starts.add(acc); acc += len(al(ln))
+    prev_openers = set()
+    for st in starts:
+        toks_at = [x for x in order if offsets[id(x)] >= st and al(x.form or "")]
+        ot = next((x for x in toks_at if (x.form or "").lower() not in ("and", "but", "or")), None)
+        if ot is not None and offsets[id(ot)] < pos:
+            prev_openers.add(_sig(ot, by))
+    def mark_of(x):
+        return next(((c.lemma or c.form or "").lower() for c in kids(x, by) if (c.deprel or "") == "mark"), "")
     sib = any((x.deprel or "").split(":")[0] == rel and x.head == t.head and int(x.id) < int(t.id) and x is not t
-              and offsets[id(x)] < pos for x in by.values()) if rel in ("conj", "advcl", "ccomp", "parataxis") else False
-    par = int(bool(fw) and fw in prev_openers) or int(sib)
+              and offsets[id(x)] < pos and (rel != "advcl" or mark_of(x) == mark_of(t))
+              for x in by.values()) if rel in ("advcl", "ccomp", "parataxis") else False
+    par = int(ftok is not None and _sig(ftok, by) in prev_openers) or int(sib)
     D["D4"] = par
-    D["D5"] = int(fw in MARKERS)
+    # D5, wiki c5dc643: the corpus's own marker registry (BoFM: yea, or rather - bofm_generate
+    # _MARKER_REGISTRY); even + clause and behold are decided by the clause rules, not here
+    w2 = [(x.form or "").lower() for x in words_after[:2]]
+    D["D5"] = int(fw in MARKERS or w2 == ["or", "rather"])
     fs = None
     h = by.get(int(t.head)) if t.head else None
     if h is not None:
