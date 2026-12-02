@@ -44,7 +44,14 @@ import boundary_matrix as bm
 
 al = sp.al
 RANK = {"S-a": 3, "S-g": 2}
-BANDS = {"oral": [(6, 0), (13, 1), (25, 3)], "silent": [(13, 0), (19, 1), (25, 3)]}
+# oral 0/2/3 (atu-method m92, 2026-12-02): of 0/1/3, 0/2/3 and 0/2/4, the finest that keeps every
+# must-not and a19 join (0/2/4 split Hel 8:26 "and your fornication")
+BANDS = {"oral": [(6, 0), (13, 2), (25, 3)], "silent": [(13, 0), (19, 1), (25, 3)]}
+# atu-method m92: the oral curve is calibrated - SEAM_ORAL="a/b/c" sets the pressure up to 6 / 13 / 25 words
+import os as _os
+if _os.environ.get("SEAM_ORAL"):
+    _p = [int(x) for x in _os.environ["SEAM_ORAL"].split("/")]
+    BANDS["oral"] = [(6, _p[0]), (13, _p[1]), (25, _p[2])]
 OUTER, THRESHOLD, MIN_SIDE = 25, 5, 3
 # m84 redraft switches (see grammar_bar); set from the environment so variants run side by side
 import os
@@ -54,7 +61,34 @@ PAIR_RULE = os.environ.get("SEAM_M84_PAIR", "as-list")            # as-list | wh
 # atu-nlp-wiki w46 (a'), ruled by Stan 2026-12-02 ("w46: a'"; evidence wiki/guard-grounding-audit.md):
 # only GRAMMAR verdicts stay hard bars. TENDENCY rules are weights here; OURS rules are tagged [ours]
 # and tested by the sheet. m40's subject bar is [ours]: run as a bar and as a weight, side by side.
-M40_MODE = os.environ.get("SEAM_M40", "bar")                       # bar | weight
+M40_MODE = os.environ.get("SEAM_M40", "m93")                       # bar | weight | m93 (atu-method m93, refines a69)
+# a70 (m41's v3): relatives and participles that two line-blind readers both judged DESCRIBING. Only
+# these lift the [undecided] bar; anything else keeps it
+V3_DESCRIBE = Path(__file__).resolve().parents[2] / "data/text-files/v3-adjudication/describe-identify.json"
+DESCRIBED, IDENTIFIED = set(), set()
+if V3_DESCRIBE.exists() and os.environ.get("SEAM_V3", "1") == "1":
+    _v3 = json.loads(V3_DESCRIBE.read_text(encoding="utf-8"))["cases"]
+    DESCRIBED = {r["key"] for r in _v3 if r["verdict"] == "describes"}
+    IDENTIFIED = {r["key"] for r in _v3 if r["verdict"] == "identifies"}
+# w47 (iii), the comma cue: OFF - atu-method m94 declined it (framework §2: punctuation has zero
+# force; returned to the wiki). Kept behind a switch only so the wiki's measurement can be rerun
+COMMA_CUE = os.environ.get("SEAM_W47_COMMA", "0") == "1"
+W48 = 2                  # [ours] w48: a series already broken weights its other members toward a break
+BROKEN_SERIES = set()    # (sentence, series head) broken in the verse being simulated
+
+
+def clause_key(by, kids, h):
+    """The clause headed by h, and its sentence, as one key (describe_queue.py writes the same)."""
+    def span(k, seen=()):
+        lo = hi = k
+        for c in kids[k]:
+            if c not in seen:
+                a, b = span(c, seen + (k,)); lo, hi = min(lo, a), max(hi, b)
+        return lo, hi
+    lo, hi = span(h)
+    clause = " ".join(by[k].form or "" for k in range(lo, hi + 1) if k in by)
+    sent = " ".join(by[k].form or "" for k in sorted(by))
+    return al(clause)[:120] + "|" + al(sent)[:80]
 W = {"m84": -2,          # TENDENCY: Marschall T3(b) p.154 "they tend to correspond to ... qualified by at least one dependent"
      "bare": -3,         # [ours] m37 (c) / m39 tail, narrowed by w46 to lexicalized or given pairs (Scheppers p.30)
      "m40": -2,          # [ours] m40's subject bar, when SEAM_M40=weight
@@ -92,6 +126,18 @@ class Verse:
         self.cands = []                 # (offset, types, sentence, token id)
         for s in sents:
             ss, by = sp.seams(s)
+            # an aside inside a subject is closed where it opens: its far edge, before the subject's
+            # verb, is a resumption seam (S-f) - "the king, / having discovered a movement among the
+            # people, / sent his servants" (Mosiah 18:32)
+            _by, kids, span = sp._tree(s)
+            for t in s:
+                tid = int(t.id)
+                if (t.deprel or "").split(":")[0] in ("acl", "appos") and t.head and int(t.head) in by:
+                    subj = by[int(t.head)]
+                    if (subj.deprel or "").startswith("nsubj") and subj.head and int(subj.head) > span[tid][1]:
+                        j = min((k for k in by if k > span[tid][1] and by[k].upos != "PUNCT"), default=None)
+                        if j is not None and j == int(subj.head) and j not in ss:
+                            ss[j] = {"S-f"}
             for i, tys in ss.items():
                 if id(by[i]) in self.off and not sp.vetoed(by, i):
                     self.cands.append((self.off[id(by[i])], tys, s, i))
@@ -201,6 +247,11 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         if hd is not None and (x.deprel or "").split(":")[0] in ("aux", "cop") and (
                 (id(x) in ids1 and id(hd) in ids2) or (id(x) in ids2 and id(hd) in ids1)):
             return "[grammar] an auxiliary or copula is cut from its verb (did my brother Laman / stir up)"
+        # a coordinator on this line whose member's head is on the next, an aside between them: the
+        # stranded-coordinator bar (seam.md veto list) - "and also, as often as it was in their
+        # power, / to assemble" (Mosiah 18:25, atu-nlp-wiki 2026-12-02)
+        if hd is not None and (x.deprel or "") == "cc" and id(x) in ids1 and id(hd) in ids2:
+            return "[ruling] a coordinator is cut from its member by an aside (and also, …, / to assemble)"
     if lastw.upos == "PART" and last == "to" and lastw.head and int(lastw.head) >= i:
         return "[grammar] the line ends on the infinitive 'to'"
     if last in SUBORDINATING_END:
@@ -236,7 +287,10 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         return "[grammar] a comparison is cut from its second term (as many / as)"
     if rel == "conj" and not [k for k in kids[int(t.id)] if (by[k].deprel or "").split(":")[0] not in ("punct", "cc", "case", "det")]:
         wts.append((W["bare"], f"[ours m37 (c)/m39] a bare coordinated word ({W['bare']})"))
-    nonfinite = not any((by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(t.id)]) and (
+    # a clause opened by a coordinator is a coordinated member, never a complement: the parse that
+    # reads "and also, …, to assemble" as worship's complement (Mosiah 18:25) does not bar it
+    coordinated = any((by[k].deprel or "") == "cc" for k in kids[int(t.id)])
+    nonfinite = not coordinated and not any((by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(t.id)]) and (
         any((by[k].form or "").lower() in ("to", "about", "from", "of", "in") and (by[k].deprel or "") == "mark" for k in kids[int(t.id)])
         or (t.form or "").lower().endswith(("ing", "ed", "en")))
     if gov is not None and nonfinite and rel in ("advcl", "xcomp", "ccomp", "csubj") and int(gov.id) < i and all(
@@ -245,7 +299,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         return "[grammar] a verb is cut from the verb it governs (brought to pass, go about spreading)"
     # a non-finite complement after the verb's own object or adverb is still the verb's complement:
     # "preserved them / from being destroyed", "set himself again the second time / to recover them"
-    if gov is not None and rel in ("advcl", "xcomp") and int(gov.id) < i and gov.upos in ("VERB", "AUX") \
+    if gov is not None and not coordinated and rel in ("advcl", "xcomp") and int(gov.id) < i and gov.upos in ("VERB", "AUX") \
             and (t.upos in ("VERB", "AUX") and (t.form or "").lower().endswith("ing") or any(
                 (by[k].form or "").lower() in ("to", "from") and (by[k].deprel or "") == "mark" for k in kids[int(t.id)])) \
             and all(by[j].upos in ("PART", "ADP", "SCONJ", "PUNCT", "PRON", "DET", "ADV", "ADJ", "NUM")
@@ -293,6 +347,13 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         return "[grammar] a noun phrase is cut inside itself: the member shares the first one's determiner (the power, and sufferings, / and death of Christ)"
     if rel in ("ccomp", "csubj", "xcomp"):
         return "[grammar] a complement is cut from what requires it (suffered themselves to be slain)"
+    # w47: "to" + verb right after a common noun may complete the noun ("a covenant / to serve him")
+    # or give a purpose ("…his word, / to hear him"); the words cannot tell - unsplit, listed
+    # (only a noun that is itself a dependent of the infinitive's governor: "entered into a covenant /
+    # to serve"; not "yieldeth himself … into the hands of wicked men, / to be lifted up", Stan's 1 Ne 19:10)
+    if first2 == "to" and len(w2) > 1 and w2[1].upos in ("VERB", "AUX") and lastw.upos == "NOUN" \
+            and rel in ("advcl", "acl", "xcomp") and gov is not None and lastw.head and int(lastw.head) == int(gov.id):
+        return "[undecided] an infinitive after a noun may complete the noun or give a purpose (v4)"
     # an adjective's complement is "to"/"that" + clause or a clause with no subject of its own
     # ("desirous / to know"); a finite clause with its own subject and another opener is an adjunct
     # on the predicate, not a complement ("am no better than ye yourselves are; / for I am also of
@@ -310,14 +371,35 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # more especially given unto those …", 1 Ne 19:10; canon §F discourse-particle amplification)
     amplified = first2 in ("especially", "even", "yea", "namely") or " ".join(
         (x.form or "").lower() for x in w2[:2]) in ("more especially", "and especially")
+    # atu-nlp-wiki w47 (2026-12-02): grammar's own cues classify the clause before the [undecided]
+    # bar applies. DEFINES (a bar): a "that" relative (Quirk §17.22 p.1258). DESCRIBES (a seam): a
+    # perfective participle on a noun (Quirk §17.28 p.1264: "the perfective aspect cannot usually be
+    # expressed" in a postmodifier - "the land / having been infested"); a which/who/whom/whose
+    # relative set off by a comma, weighted -1 and [ours] (Quirk §17.22: "typical rather than
+    # obligatory"; the 1830 commas are the typesetter's). a70: two line-blind readers both judging
+    # the clause (v3) outrank the comma cue either way.
+    if gov is not None and rel == "acl" and not amplified:
+        ck = clause_key(by, kids, int(t.id))
+        if "relcl" in (t.deprel or "") and first2 == "that":
+            return "[grammar] a that relative defines its noun (w47; Quirk §17.22)"
+        if ck in IDENTIFIED:
+            return "[grammar] a relative that defines its noun (v3: both readers, a70)"
+        if any((by[k].form or "").lower() == "having" and (by[k].deprel or "").startswith("aux") for k in kids[int(t.id)]):
+            amplified = True; wts.append((0, "[w47 (ii)] a perfective participle describes"))
+        elif ck in DESCRIBED:
+            amplified = True; wts.append((0, "[a70 v3] both readers: describes"))
+        elif COMMA_CUE and first2 in ("which", "who", "whom", "whose") and (i - 1) in by \
+                and (by[i - 1].form or "") == ",":
+            amplified = True; wts.append((-1, "[ours w47 (iii)] a comma + which/who relative describes (-1)"))
     if "relcl" in (t.deprel or "") and gov is not None and not amplified:
         if any((by[k].lemma or "").lower() == "it" and (by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(gov.id)])                 and any((by[k].deprel or "") == "cop" for k in kids[int(gov.id)]):
             return "[grammar] a cleft (it is X that) is one statement"
         if first2 in ("when", "where", "whither", "whence"):
             return "[grammar] a relative when / where defines its noun (a day / when)"
-        if not _named(gov, by, kids, i):
+        if not _named(gov, by, kids, i) and clause_key(by, kids, int(t.id)) not in DESCRIBED:
             return "[undecided] a relative may define its noun or describe it - the words cannot tell (v4)"
-    if rel == "acl" and gov is not None and gov.upos in ("NOUN", "PRON") and not amplified and not _named(gov, by, kids, i):
+    if rel == "acl" and gov is not None and gov.upos in ("NOUN", "PRON") and not amplified and not _named(gov, by, kids, i) \
+            and clause_key(by, kids, int(t.id)) not in DESCRIBED:
         return "[undecided] a participle may define its noun or describe it - the words cannot tell (v4)"
     # a63 (a), Stan 2026-12-02: a reiterated subject with an apposition ("And I, / even I, whom ye
     # call your king, / am") is a named exception to m40 - the bar does not reach it
@@ -334,7 +416,15 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         # word is the clause's own edge ("…beheld the things …, / he did fear", 1 Ne 16:27), not m40
         if (anc.deprel or "").startswith(("nsubj", "csubj")) and anc.head and int(anc.head) > i \
                 and (first_word(int(anc.id)) or i) < i:
-            if M40_MODE == "bar":
+            # atu-method m93: inside a subject, the bar holds between two coordinated members and
+            # before a bare member; it is the -2 weight only at an apposition, a relative w47 classes
+            # as describing, and between members of a series of three or more (w48)
+            series3 = rel == "conj" and gov is not None and sum(
+                1 for k in kids[int(gov.id)] if (by[k].deprel or "").startswith("conj")) >= 2
+            soft = rel == "appos" or (rel == "acl" and gov is not None and (
+                _named(gov, by, kids, i) or clause_key(by, kids, int(t.id)) in DESCRIBED
+                or any((by[k].form or "").lower() == "having" for k in kids[int(t.id)]))) or series3
+            if M40_MODE == "bar" or (M40_MODE == "m93" and not soft):
                 return "[ours m40] inside a subject whose verb is still to come"
             wts.append((W["m40"], f"[ours m40] inside a subject whose verb is still to come ({W['m40']})"))
             break
@@ -352,6 +442,10 @@ def score(v, a, o, b, tys, s, i):
     t = by[h]
     rel = (t.deprel or "").split(":")[0]
     gov = by.get(int(t.head)) if t.head else None
+    # no phrase begins here: the break falls INSIDE the clause headed by t, between its subject and
+    # its verb - not between t and whatever governs t, so t's own relation (ccomp …) says nothing
+    if span[h][0] < i and any((by[k].deprel or "").startswith("nsubj") and k < i for k in kids[h]):
+        rel, gov = "pred", None
     wts = []
     bar = grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts)
     if bar:
@@ -375,6 +469,21 @@ def score(v, a, o, b, tys, s, i):
         hh = int(t.head) if t.head else None
         if hh in by and sum(1 for k in kids[hh] if (by[k].deprel or "").startswith("conj")) >= 2:
             sc += 1; why.append("[ours] series of three or more (D4; the N=3+ cliff, w46)")
+            if (id(s), hh) in BROKEN_SERIES:
+                sc += W48; why.append(f"[ours w48] the series is already broken: members alike (+{W48})")
+            # w48's other half: all or none. A member that cannot stand as a line (under 3 words:
+            # "and redemption,") holds the whole series; members sharing the first one's determiner
+            # belong to the first unit ("the power, and sufferings, and death of Christ", Mosiah 18:2)
+            DETS = ("det", "nmod:poss")
+            first_det = any((by[k].deprel or "") in DETS for k in kids[hh])
+
+            def words(k, seen=()):
+                return (by[k].upos != "PUNCT") + sum(words(c, seen + (k,)) for c in kids[k] if c not in seen)
+            short = [k for k in kids[hh] if (by[k].deprel or "").startswith("conj") and k != h
+                     and not (first_det and not any((by[c].deprel or "") in DETS for c in kids[k]))
+                     and words(k) < MIN_SIDE]
+            if short:
+                sc -= 2; why.append("[ours w48] all or none: a member cannot stand as a line (-2)")
         # a member with a dependent of its own carries a separate idea unit (Hoek-2018 p.363;
         # Chafe-1994 p.118): "and the redemption of the people"
         if any((by[k].deprel or "").split(":")[0] in ("nmod", "amod", "acl", "obl", "obj", "nummod", "compound")
@@ -432,12 +541,15 @@ def split_line(v, a, b, band, depth=0):
         # line goes unused (blind reading audit, 2026-12-02)
         key = (rank, sc, -abs(n1 - n2), -o)
         if best is None or key > best[0]:
-            best = (key, o, sc, why)
+            best = (key, o, sc, why, s, i)
     if best is None:
         return [(a, b, None)]
-    (_k, o, sc, why) = best
+    (_k, o, sc, why, s, i) = best
     if p is not None and sc + p < THRESHOLD:
         return [(a, b, None)]
+    h, by, _kids, _span = _unit_head(s, i)
+    if (by[h].deprel or "").startswith("conj") and by[h].head:
+        BROKEN_SERIES.add((id(s), int(by[h].head)))
     left = split_line(v, a, o, band, depth + 1)
     right = split_line(v, o, b, band, depth + 1)
     strength = sc + (p if p is not None else 0)
@@ -448,6 +560,7 @@ def split_line(v, a, b, band, depth=0):
 def simulate(lines, sents, band):
     """The verse's lines after the simulation, and the breaks it added with their strength."""
     v = Verse(lines, sents)
+    BROKEN_SERIES.clear()
     out, added, acc = [], [], 0
     for ln in lines:
         a, b = acc, acc + len(al(ln)); acc = b
@@ -508,7 +621,6 @@ MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that op
             ("alma", (49, 23), "which was slain", None), ("alma", (9, 10), "from being destroyed", None),
             ("mosiah", (7, 19), "who brought the children", None), ("jacob", (1, 11), "second nephi", None),
             # blind audit round 3 (2026-12-02): one grammar break, the rest m84 or weighing
-            ("alma", (37, 27), "and their covenants", None),
             ("helaman", (8, 26), "and your fornication", None),
             ("alma", (56, 51), "began to give way", None),
             # one determiner over a series (Stan's Mosiah 18:2 layout breaks at "and his resurrection")
@@ -522,7 +634,12 @@ MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that op
 # decides the member). 1 Ne 14:7 "on the other" has no phrase of its own, so m84 would hold it, but
 # the parse does not see the pair at all (a61). Alma 52:31 "the men of Lehi" carries its own phrase:
 # m84 allows the split, and the reading audit rated it the same as published.
-WATCH = [("1nephi", (14, 7), "or on the other"), ("alma", (52, 31), "and the men of lehi on the other")]
+# Alma 37:27 "and their covenants" was a must-not while m84 was a hard ruling (blind audit round 3:
+# one member split off its list). w46 (a') made m84 a weight and w48 breaks a broken series' members
+# alike, which now gives "all their oaths, / and their covenants, / and their agreements …" - the
+# objection was to one member alone, so it is watched, not forbidden (2026-12-02).
+WATCH = [("1nephi", (14, 7), "or on the other"), ("alma", (52, 31), "and the men of lehi on the other"),
+         ("alma", (37, 27), "and their covenants")]
 
 
 def anchor_report(get):

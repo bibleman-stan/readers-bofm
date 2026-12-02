@@ -70,6 +70,30 @@ def main():
         if alt and (alt_r.get(ref) or {"after": pub[cv]})["after"] != r["after"]:
             L.append(f"- *m40 as a weight would give:* " + " / ".join((alt_r.get(ref) or {"after": pub[cv]})["after"]))
         L.append("")
+    # w47: a clause still unsettled is never held silently - list every [undecided] seam left in a
+    # line over 13 words (read-aloud band), for review
+    import io, contextlib
+    import seam_sim as ss, bofm_generate as g
+    with contextlib.redirect_stderr(io.StringIO()):
+        parse = g.parse_book(book)
+    review = []
+    for cv in sorted(pub):
+        lines = (sim_r.get(f"{book} {cv[0]}:{cv[1]}") or {"after": pub[cv]})["after"]
+        v = ss.Verse(lines, parse.get(cv, []))
+        acc = 0
+        for ln in lines:
+            a, b = acc, acc + len(sp.al(ln)); acc = b
+            if len(ln.split()) <= 13:
+                continue
+            for o, tys, s, i in v.cands:
+                if a < o < b:
+                    sc, _r, why = ss.score(v, a, o, b, tys, s, i)
+                    if sc is None and why and why[0].startswith("[undecided]"):
+                        h, by, kids, _sp = ss._unit_head(s, i)
+                        noun = by[int(by[h].head)].form if by[h].head and int(by[h].head) in by else ""
+                        rest = " ".join(t.form for t in s if int(t.id) >= i)[:70]
+                        review.append(f"- **{cv[0]}:{cv[1]}** … {noun} / *{rest}* - {why[0]}")
+    L += ["## Review items (w47: unsettled, not split, listed)", ""] + (review or ["None in this chapter."]) + [""]
     out.write_text("\n".join(L) + "\n", encoding="utf-8")
     print(f"{out}: {changed} of {len(pub)} verses changed; lines {len(before)} -> {len(after)}; "
           f"words/line {words(before) / len(before):.1f} -> {words(after) / len(after):.1f}")

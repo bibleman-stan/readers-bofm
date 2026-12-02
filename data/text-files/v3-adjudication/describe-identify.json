@@ -1,0 +1,3795 @@
+{
+ "runs": [
+  {
+   "book": "mosiah",
+   "cases": 252,
+   "agreement": 0.921,
+   "settled_describes": 70,
+   "settled_identifies": 157,
+   "undecided": 25,
+   "calibration": "7 of 7 held by both readers"
+  }
+ ],
+ "cases": [
+  {
+   "id": "mosiah 10:1 @129",
+   "key": "madeofeverykind|andicausedthatthereshouldbeweaponsofwarmadeofeverykindthattherebyimighthaveweapo",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "weapons",
+    "Existential: participle carries the claim (weapons made of every kind); not detachable."
+   ],
+   "reader_b": [
+    "identifies",
+    "weapons",
+    "Integral predicate of existential 'there should be weapons made'; deleting loses 'every kind'."
+   ]
+  },
+  {
+   "id": "mosiah 10:1 @197",
+   "key": "thelamanitesshouldcomeupagaintowaragainstmypeople|andicausedthatthereshouldbeweaponsofwarmadeofeverykindthattherebyimighthaveweapo",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "time",
+    "Tells which time: when the Lamanites come again."
+   ],
+   "reader_b": [
+    "identifies",
+    "time",
+    "Specifies which time the weapons were for."
+   ]
+  },
+  {
+   "id": "mosiah 10:12 @47",
+   "key": "believinginthetraditionoftheirfatherswhichisthis|theywereawildandferociousandabloodthirstypeoplebelievinginthetraditionoftheirfat",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "people",
+    "Participle characterizes the already-named Lamanites (they); adds what they believed."
+   ],
+   "reader_b": [
+    "describes",
+    "people",
+    "Participle adds a further characterization of an already-described people."
+   ]
+  },
+  {
+   "id": "mosiah 10:12 @84",
+   "key": "whichisthis|theywereawildandferociousandabloodthirstypeoplebelievinginthetraditionoftheirfat",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "tradition",
+    "Tradition already named; clause introduces its content."
+   ],
+   "reader_b": [
+    "describes",
+    "tradition",
+    "'Tradition of their fathers' already identified; clause introduces its content."
+   ]
+  },
+  {
+   "id": "mosiah 11:11 @122",
+   "key": "tobebuiltbeforethem|andtheseatswhichweresetapartforthehighpriestswhichwereabovealltheotherseatshedid",
+   "verdict": "undecided",
+   "reader_a": [
+    "unsure",
+    "(none)",
+    "Infinitive complement of 'caused', not a modifier of breastwork."
+   ],
+   "reader_b": [
+    "identifies",
+    "breastwork",
+    "Infinitive is the complement of 'caused', not a modifier; cannot be removed."
+   ]
+  },
+  {
+   "id": "mosiah 11:13 @173",
+   "key": "theyfledoutoftheland|anditcametopassthathecausedmanybuildingstobebuiltinthelandshilomandhecausedagrea",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "time",
+    "Which time: when they fled the land."
+   ],
+   "reader_b": [
+    "identifies",
+    "time",
+    "'At the time' is empty without the clause naming which time."
+   ]
+  },
+  {
+   "id": "mosiah 11:13 @220",
+   "key": "whichheobtainedbythetaxationofhispeople|anditcametopassthathecausedmanybuildingstobebuiltinthelandshilomandhecausedagrea",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "riches",
+    "Restricts to riches obtained by taxation."
+   ],
+   "reader_b": [
+    "identifies",
+    "riches",
+    "Specifies which riches: those obtained by taxation."
+   ]
+  },
+  {
+   "id": "mosiah 11:13 @86",
+   "key": "tobebuiltonthehillnorthofthelandshilomwhichhadbeenaresortforthechildrenofnephiatthetimetheyfledoutoftheland|anditcametopassthathecausedmanybuildingstobebuiltinthelandshilomandhecausedagrea",
+   "verdict": "undecided",
+   "reader_a": [
+    "unsure",
+    "tower",
+    "'To be built' is complement of 'caused', not a noun modifier; inner which-clause describes hill."
+   ],
+   "reader_b": [
+    "identifies",
+    "tower",
+    "Infinitive is complement of 'caused', not a loose modifier; deleting breaks the sentence."
+   ]
+  },
+  {
+   "id": "mosiah 11:27 @33",
+   "key": "whichabinadihadspokenuntothepeople|nowwhenkingnoahhadheardofthewordswhichabinadihadspokenuntothepeoplehewasalsowrot",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "words",
+    "Which words: those Abinadi had spoken to the people."
+   ],
+   "reader_b": [
+    "identifies",
+    "words",
+    "Specifies which words: Abinadi's to the people."
+   ]
+  },
+  {
+   "id": "mosiah 11:6 @89",
+   "key": "whichkingnoahhadputuponhispeople|yeaandthustheyweresupportedintheirlazinessandintheiridolatryandintheirwhoredomsb",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "taxes",
+    "Specifies which taxes: those Noah put on his people."
+   ],
+   "reader_b": [
+    "identifies",
+    "taxes",
+    "Specifies which taxes: those Noah imposed."
+   ]
+  },
+  {
+   "id": "mosiah 11:9 @59",
+   "key": "allofwhichwasoffinewoodandwasornamentedwithgoldandsilverandwithpreciousthings|andhealsobuilthimaspaciouspalaceandathroneinthemidstthereofallofwhichwasoffinewo",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "palace",
+    "'All of which' covers palace and throne, already named; adds description."
+   ],
+   "reader_b": [
+    "describes",
+    "palace and throne",
+    "'All of which' refers back to identified palace and throne; adds description."
+   ]
+  },
+  {
+   "id": "mosiah 12:11 @63",
+   "key": "whichisrunoverbythebeastsandtroddenunderfoot|andagainhesaiththatthoushaltbeasastalkevenasadrystalkofthefieldwhichisrunoverbyt",
+   "verdict": "undecided",
+   "reader_a": [
+    "describes",
+    "stalk",
+    "Dry stalk of the field already characterized; clause adds image."
+   ],
+   "reader_b": [
+    "unsure",
+    "stalk",
+    "Simile: trampling may define the stalk meant or add to a complete image."
+   ]
+  },
+  {
+   "id": "mosiah 12:17 @159",
+   "key": "heshoulddowithhim|anditcametopassthatkingnoahcausedthatabinadishouldbecastintoprisonandhecommanded",
+   "verdict": "undecided",
+   "reader_a": [
+    "unsure",
+    "council",
+    "Indirect question giving the council's topic; not a true relative clause."
+   ],
+   "reader_b": [
+    "identifies",
+    "council",
+    "Indirect question gives the council's topic; removal leaves it vague."
+   ]
+  },
+  {
+   "id": "mosiah 12:20 @58",
+   "key": "whicharewritten|whatmeaneththewordswhicharewrittenandwhichhavebeentaughtbyourfatherssaying",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "words",
+    "Which words: those written."
+   ],
+   "reader_b": [
+    "identifies",
+    "words",
+    "Specifies which words: the written ones being asked about."
+   ]
+  },
+  {
+   "id": "mosiah 12:20 @73",
+   "key": "andwhichhavebeentaughtbyourfatherssaying|whatmeaneththewordswhicharewrittenandwhichhavebeentaughtbyourfatherssaying",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "words",
+    "Second of paired clauses specifying which words are meant."
+   ],
+   "reader_b": [
+    "identifies",
+    "words",
+    "Coordinated with restrictive 'which are written'; jointly specifies which words."
+   ]
+  },
+  {
+   "id": "mosiah 12:33 @98",
+   "key": "whichthelorddelivereduntomosesinthemountofsinai|butnowabinadisaiduntothemiknowifyekeepthecommandmentsofgodyeshallbesavedyeaifyek",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "commandments",
+    "Tells which commandments: those delivered to Moses at Sinai."
+   ],
+   "reader_b": [
+    "identifies",
+    "commandments",
+    "Narrows to the commandments delivered to Moses at Sinai."
+   ]
+  },
+  {
+   "id": "mosiah 12:36 @82",
+   "key": "whichareintheearthbeneath|thoushaltnotmakeuntotheeanygravenimageoranylikenessofanythinginheavenaboveorthin",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "things",
+    "Which things: those in the earth beneath."
+   ],
+   "reader_b": [
+    "identifies",
+    "things",
+    "Bare 'things' too broad; clause restricts to things in the earth."
+   ]
+  },
+  {
+   "id": "mosiah 12:9 @135",
+   "key": "whohasprophesiedevilconcerningthypeople|anditcametopassthattheywereangrywithhimandtheytookhimandcarriedhimboundbeforethe",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "man",
+    "Extraposed clause modifies 'a man', not thee; it says what man is brought."
+   ],
+   "reader_b": [
+    "identifies",
+    "man",
+    "Extraposed from 'a man'; without it the man is unspecified and the charge vanishes."
+   ]
+  },
+  {
+   "id": "mosiah 13:20 @57",
+   "key": "whichthelordthygodgiveththee|honorthyfatherandthymotherthatthydaysmaybelonguponthelandwhichthelordthygodgivet",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "land",
+    "Tells which land: the one God gives."
+   ],
+   "reader_b": [
+    "identifies",
+    "land",
+    "Specifies which land: the one God gives."
+   ]
+  },
+  {
+   "id": "mosiah 13:29 @56",
+   "key": "giventothechildrenofisraelyeaevenaverystrictlaw|andnowisayuntoyouthatitwasexpedientthatthereshouldbealawgiventothechildrenofisra",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "law",
+    "Existential: participle carries the claim (a law given to Israel); not detachable."
+   ],
+   "reader_b": [
+    "identifies",
+    "law",
+    "Predicate of existential 'there should be a law given'; integral to the claim."
+   ]
+  },
+  {
+   "id": "mosiah 13:3 @81",
+   "key": "whichthelordsentmetodeliver|touchmenotforgodshallsmiteyouifyelayyourhandsuponmeforihavenotdeliveredthemessag",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "message",
+    "Which message: the one the Lord sent him to deliver."
+   ],
+   "reader_b": [
+    "identifies",
+    "message",
+    "Specifies which message: the one the Lord sent."
+   ]
+  },
+  {
+   "id": "mosiah 14:10 @89",
+   "key": "heshallseehisseed|yetitpleasedthelordtobruisehimhehathputhimtogriefwhenthoushaltmakehissoulanoffer",
+   "verdict": "undecided",
+   "reader_a": [
+    "unsure",
+    "",
+    "Main clause after a when-clause; modifies no noun."
+   ],
+   "reader_b": [
+    "describes",
+    "he (main clause)",
+    "Main clause after the when-clause; does not modify sin at all."
+   ]
+  },
+  {
+   "id": "mosiah 15:11 @148",
+   "key": "whohavehearkeneduntotheirwords|beholdisayuntoyouthatwhosoeverhasheardthewordsoftheprophetsyeaalltheholyprophets",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "those",
+    "Pronoun head; clause picks out who."
+   ],
+   "reader_b": [
+    "identifies",
+    "those",
+    "Pronoun head 'all those who'; clause defines the group."
+   ]
+  },
+  {
+   "id": "mosiah 15:11 @80",
+   "key": "whohaveprophesiedconcerningthecomingofthelord|beholdisayuntoyouthatwhosoeverhasheardthewordsoftheprophetsyeaalltheholyprophets",
+   "verdict": "undecided",
+   "reader_a": [
+    "unsure",
+    "prophets",
+    "If all holy prophets foretold the Lord (Abinadi's claim), it describes; else it restricts."
+   ],
+   "reader_b": [
+    "unsure",
+    "prophets",
+    "If all holy prophets prophesied of him, describes; otherwise restricts to those who did."
+   ]
+  },
+  {
+   "id": "mosiah 15:12 @15",
+   "key": "whosesinshehasborne|forthesearetheywhosesinshehasbornethesearetheyforwhomhehasdiedtoredeemthemfromth",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "they",
+    "Pronoun head 'they whose sins he has borne' defines the group."
+   ],
+   "reader_b": [
+    "identifies",
+    "they",
+    "Pronoun head 'they whose'; restrictive."
+   ]
+  },
+  {
+   "id": "mosiah 15:14 @36",
+   "key": "whohavebroughtgoodtidingsofgoodwhohavepublishedsalvation|andthesearetheywhohavepublishedpeacewhohavebroughtgoodtidingsofgoodwhohavepublis",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "they",
+    "Pronoun head: 'they who have published peace' defines who 'these' are."
+   ],
+   "reader_b": [
+    "identifies",
+    "they",
+    "Pronoun head 'they who'; stacked clauses define who these are."
+   ]
+  },
+  {
+   "id": "mosiah 15:14 @67",
+   "key": "whohavepublishedsalvation|andthesearetheywhohavepublishedpeacewhohavebroughtgoodtidingsofgoodwhohavepublis",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "they",
+    "Pronoun head: 'they who...' defines who 'these' are."
+   ],
+   "reader_b": [
+    "identifies",
+    "they",
+    "Pronoun head 'they who'; clause defines who these are."
+   ]
+  },
+  {
+   "id": "mosiah 15:17 @53",
+   "key": "whoshallhereafterpublishpeaceyeafromthistimehenceforthandforever|andagainhowbeautifuluponthemountainsarethefeetofthosewhoshallhereafterpublishpea",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "those",
+    "Pronoun head 'those who'; clause tells which feet are meant."
+   ],
+   "reader_b": [
+    "identifies",
+    "those",
+    "Pronoun head 'those who'; clause supplies the referent."
+   ]
+  },
+  {
+   "id": "mosiah 15:2 @99",
+   "key": "beingthefatherandtheson|andbecausehedwellethinfleshheshallbecalledthesonofgodandhavingsubjectedtheflesht",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "he",
+    "Modifies 'he' (the Son of God), already identified; adds a description."
+   ],
+   "reader_b": [
+    "describes",
+    "he (the Son of God)",
+    "Referent already fixed; participle adds a characterization."
+   ]
+  },
+  {
+   "id": "mosiah 15:23 @81",
+   "key": "whohasbrokenthebandsofdeath|theyareraisedtodwellwithgodwhohasredeemedthemthustheyhaveeternallifethroughchris",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "Christ",
+    "Christ is named; clause adds information."
+   ],
+   "reader_b": [
+    "describes",
+    "Christ",
+    "Proper name; clause adds what he did."
+   ]
+  },
+  {
+   "id": "mosiah 15:7 @89",
+   "key": "beingswallowedupinthewillofthefather|yeaevensoheshallbeledcrucifiedandslainthefleshbecomingsubjectevenuntodeaththewil",
+   "verdict": "undecided",
+   "reader_a": [
+    "describes",
+    "will",
+    "Absolute construction: participle is the predicate of 'the will of the Son', not a restriction."
+   ],
+   "reader_b": [
+    "unsure",
+    "will",
+    "Absolute construction: participle predicates of 'the will of the Son', not a noun modifier."
+   ]
+  },
+  {
+   "id": "mosiah 16:11 @130",
+   "key": "whohathsubjectedthemwhichisdamnation|iftheybegoodtotheresurrectionofendlesslifeandhappinessandiftheybeeviltotheresurr",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "devil",
+    "The devil is unique; clause adds information."
+   ],
+   "reader_b": [
+    "describes",
+    "devil",
+    "'The devil' is a unique referent; clause adds information."
+   ]
+  },
+  {
+   "id": "mosiah 16:14 @68",
+   "key": "whicharetocome|thereforeifyeteachthelawofmosesalsoteachthatitisashadowofthosethingswhicharetoco",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "things",
+    "'those things' points ahead; which things: those to come."
+   ],
+   "reader_b": [
+    "identifies",
+    "things",
+    "Demonstrative head 'those things which'."
+   ]
+  },
+  {
+   "id": "mosiah 16:3 @104",
+   "key": "whichwasthecauseoftheirfall|fortheyarecarnalanddevilishandthedevilhaspoweroverthemyeaeventhatoldserpentthatd",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "serpent",
+    "That old serpent is already identified; clause adds that he caused the fall."
+   ],
+   "reader_b": [
+    "describes",
+    "serpent",
+    "That old serpent already identified; clause adds a fact."
+   ]
+  },
+  {
+   "id": "mosiah 16:3 @131",
+   "key": "whichwasthecauseofallmankindbecomingcarnalsensualdevilishknowingevilfromgoodsubjectingthemselvestothedevil|fortheyarecarnalanddevilishandthedevilhaspoweroverthemyeaeventhatoldserpentthatd",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "serpent",
+    "Serpent already identified by 'that old serpent that did beguile'; clause adds consequence."
+   ],
+   "reader_b": [
+    "describes",
+    "serpent",
+    "'That old serpent' is identified by the earlier that-clause; this one adds a fact."
+   ]
+  },
+  {
+   "id": "mosiah 16:3 @159",
+   "key": "becomingcarnalsensualdevilishknowingevilfromgoodsubjectingthemselvestothedevil|fortheyarecarnalanddevilishandthedevilhaspoweroverthemyeaeventhatoldserpentthatd",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "mankind",
+    "Gerund predicate after 'cause of all mankind'; integral content, not removable."
+   ],
+   "reader_b": [
+    "identifies",
+    "mankind",
+    "Gerund-participle is the content of 'the cause of'; removing it changes the claim."
+   ]
+  },
+  {
+   "id": "mosiah 16:9 @91",
+   "key": "whichisendless|heisthelightandthelifeoftheworldyeaalightthatisendlessthatcanneverbedarkenedyeaa",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "life",
+    "'A life which is endless' parallels 'a light that is endless'; the predication is the point."
+   ],
+   "reader_b": [
+    "identifies",
+    "life",
+    "Indefinite 'a life'; the clause carries the claim, parallel to 'a light that is endless'."
+   ]
+  },
+  {
+   "id": "mosiah 17:8 @134",
+   "key": "whichthouhastspokenevilconcerningmeandmypeople|forthouhastsaidthatgodhimselfshouldcomedownamongthechildrenofmenandnowforthiscau",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "words",
+    "Restricts to the words spoken evil against the king and people."
+   ],
+   "reader_b": [
+    "identifies",
+    "words",
+    "Specifies which words he must recall."
+   ]
+  },
+  {
+   "id": "mosiah 17:9 @54",
+   "key": "whichihavespokenuntoyouconcerningthispeople|nowabinadisaiduntohimisayuntoyouiwillnotrecallthewordswhichihavespokenuntoyoucon",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "words",
+    "Which words: those spoken concerning this people."
+   ],
+   "reader_b": [
+    "identifies",
+    "words",
+    "Specifies which words he will not recall."
+   ]
+  },
+  {
+   "id": "mosiah 18:13 @298",
+   "key": "whomhehaspreparedfromthefoundationoftheworld|andwhenhehadsaidthesewordsthespiritofthelordwasuponhimandhesaidhelamibaptizethee",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "Christ",
+    "Christ is a named unique being; clause adds information."
+   ],
+   "reader_b": [
+    "describes",
+    "Christ",
+    "Proper name already identified; clause adds information."
+   ]
+  },
+  {
+   "id": "mosiah 18:2 @cal0",
+   "key": "whichwastobebroughttopassthroughthepowerandsufferingsanddeathofchristandhisresurrectionandascensionintoheaven|yeaconcerningthatwhichwastocomeandalsoconcerningtheresurrectionofthedeadandthere",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "redemption",
+    "'the redemption of the people' already specified; clause adds how it comes about."
+   ],
+   "reader_b": [
+    "describes",
+    "redemption",
+    "'The redemption of the people' unique; clause adds its means."
+   ]
+  },
+  {
+   "id": "mosiah 18:20 @86",
+   "key": "whohadredeemedhispeople|yeaevenhecommandedthemthattheyshouldpreachnothingsaveitwererepentanceandfaithont",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "Lord",
+    "The Lord is unique; clause adds information."
+   ],
+   "reader_b": [
+    "describes",
+    "Lord",
+    "The Lord is uniquely identified; clause adds what he did."
+   ]
+  },
+  {
+   "id": "mosiah 18:30 @cal6",
+   "key": "whotherecametotheknowledgeoftheirredeemer|andnowitcametopassthatallthiswasdoneinmormonyeabythewatersofmormonintheforesttha",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "them",
+    "Pronoun head; clause picks out who."
+   ],
+   "reader_b": [
+    "identifies",
+    "them",
+    "Pronoun head 'them who'; clause picks out which people."
+   ]
+  },
+  {
+   "id": "mosiah 18:4 @58",
+   "key": "whichwascalledmormon|anditcametopassthatasmanyasdidbelievehimdidgoforthtoaplacewhichwascalledmormonha",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "place",
+    "Indefinite 'a place'; the clause names which place: the one called Mormon."
+   ],
+   "reader_b": [
+    "identifies",
+    "place",
+    "Indefinite 'a place'; without the name the destination is vague."
+   ]
+  },
+  {
+   "id": "mosiah 18:4 @cal1",
+   "key": "havingbeeninfestedbytimesoratseasonsbywildbeasts|anditcametopassthatasmanyasdidbelievehimdidgoforthtoaplacewhichwascalledmormonha",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "place",
+    "Mormon is named; participle adds a fact (if 'land', the land is also known)."
+   ],
+   "reader_b": [
+    "describes",
+    "place (Mormon)",
+    "The place is already named Mormon; participle adds that beasts infested it."
+   ]
+  },
+  {
+   "id": "mosiah 19:16 @65",
+   "key": "whosenamewaslimhi|andnowtherewasoneofthesonsofthekingamongthosethatweretakencaptivewhosenamewaslim",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "one",
+    "One of the king's sons already picked out; clause adds his name."
+   ],
+   "reader_b": [
+    "describes",
+    "one",
+    "'One of the sons of the king' already set; clause adds his name."
+   ]
+  },
+  {
+   "id": "mosiah 19:28 @168",
+   "key": "whichhedidreceivefromthenephites|andthekingofthelamanitessetguardsroundaboutthelandthathemightkeepthepeopleoflimh",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "tribute",
+    "Which tribute: what he received from the Nephites."
+   ],
+   "reader_b": [
+    "identifies",
+    "tribute",
+    "Specifies which tribute: that received from the Nephites."
+   ]
+  },
+  {
+   "id": "mosiah 1:1 @70",
+   "key": "whobelongedtokingbenjaminsothatkingbenjaminhadcontinualpeacealltheremainderofhisdays|andnowtherewasnomorecontentioninallthelandofzarahemlaamongallthepeoplewhobelonge",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "people",
+    "Which people: those belonging to king Benjamin, not all people in the land."
+   ],
+   "reader_b": [
+    "identifies",
+    "people",
+    "Restricts 'all the people' to Benjamin's subjects."
+   ]
+  },
+  {
+   "id": "mosiah 1:10 @201",
+   "key": "whodwellintheland|mysoniwouldthatyeshouldmakeaproclamationthroughoutallthislandamongallthispeopleo",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "people",
+    "'the people of Mosiah' already identified; clause adds where they dwell."
+   ],
+   "reader_b": [
+    "describes",
+    "people",
+    "'The people of Mosiah' already identified; clause adds residence."
+   ]
+  },
+  {
+   "id": "mosiah 1:10 @354",
+   "key": "whomthelordourgodhathgivenus|mysoniwouldthatyeshouldmakeaproclamationthroughoutallthislandamongallthispeopleo",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "people",
+    "'this people' is already identified; clause adds that God gave them."
+   ],
+   "reader_b": [
+    "describes",
+    "people",
+    "'This people' already identified; clause adds information."
+   ]
+  },
+  {
+   "id": "mosiah 1:11 @179",
+   "key": "inkeepingthecommandmentsofthelord|andmoreoverishallgivethispeopleanamethattherebytheymaybedistinguishedaboveallthe",
+   "verdict": "undecided",
+   "reader_a": [
+    "unsure",
+    "diligent",
+    "Complement of 'diligent' naming its sphere; not a relative clause on people."
+   ],
+   "reader_b": [
+    "identifies",
+    "diligent",
+    "Prepositional complement of diligent; removal broadens the claim."
+   ]
+  },
+  {
+   "id": "mosiah 1:11 @86",
+   "key": "whichthelordgodhathbroughtoutofthelandofjerusalem|andmoreoverishallgivethispeopleanamethattherebytheymaybedistinguishedaboveallthe",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "people",
+    "Restricts 'all the people' to those brought from Jerusalem."
+   ],
+   "reader_b": [
+    "identifies",
+    "people",
+    "Specifies which peoples: those brought out of Jerusalem."
+   ]
+  },
+  {
+   "id": "mosiah 1:16 @150",
+   "key": "whichledourfathersthroughthewilderness|andmoreoverhealsogavehimchargeconcerningtherecordswhichwereengravenontheplatesof",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "ball",
+    "The ball or director is already named; clause adds what it did."
+   ],
+   "reader_b": [
+    "describes",
+    "ball or director",
+    "Modifies the ball, not records; unique object, clause adds fact."
+   ]
+  },
+  {
+   "id": "mosiah 1:16 @188",
+   "key": "whichwaspreparedbythehandofthelordthattherebytheymightbeledeveryoneaccordingtotheheedanddiligencewhichtheygaveuntohim|andmoreoverhealsogavehimchargeconcerningtherecordswhichwereengravenontheplatesof",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "ball",
+    "The ball or director is already named; clause adds its origin."
+   ],
+   "reader_b": [
+    "describes",
+    "ball or director",
+    "Ball already identified; clause adds who prepared it."
+   ]
+  },
+  {
+   "id": "mosiah 1:16 @285",
+   "key": "whichtheygaveuntohim|andmoreoverhealsogavehimchargeconcerningtherecordswhichwereengravenontheplatesof",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "heed",
+    "Specifies the heed and diligence they gave him."
+   ],
+   "reader_b": [
+    "identifies",
+    "heed and diligence",
+    "Specifies whose heed: that which they gave."
+   ]
+  },
+  {
+   "id": "mosiah 1:16 @50",
+   "key": "whichwereengravenontheplatesofbrass|andmoreoverhealsogavehimchargeconcerningtherecordswhichwereengravenontheplatesof",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "records",
+    "Which records: those engraven on the plates of brass."
+   ],
+   "reader_b": [
+    "identifies",
+    "records",
+    "Specifies which records: those on the brass plates."
+   ]
+  },
+  {
+   "id": "mosiah 1:18 @93",
+   "key": "whowereinthelandofzarahemla|andnowitcametopassthatmosiahwentanddidashisfatherhadcommandedhimandproclaimedunt",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "people",
+    "Which people: those in the land of Zarahemla."
+   ],
+   "reader_b": [
+    "identifies",
+    "people",
+    "Restricts 'all the people' to those in Zarahemla."
+   ]
+  },
+  {
+   "id": "mosiah 1:2 @228",
+   "key": "whichhadbeenspokenbythemouthsoftheirfatherswhichweredeliveredthembythehandofthelord|andhecausedthattheyshouldbetaughtinallthelanguageofhisfathersthattherebytheymigh",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "prophecies",
+    "First clause says which prophecies (their fathers'); the second clause only describes."
+   ],
+   "reader_b": [
+    "identifies",
+    "prophecies",
+    "First clause specifies which prophecies; the second which-clause only adds description."
+   ]
+  },
+  {
+   "id": "mosiah 1:3 @39",
+   "key": "whichwereengravenontheplatesofbrass|andhealsotaughtthemconcerningtherecordswhichwereengravenontheplatesofbrasssaying",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "records",
+    "Tells which records: those on the plates of brass."
+   ],
+   "reader_b": [
+    "identifies",
+    "records",
+    "Distinguishes these records from others: those on the brass plates."
+   ]
+  },
+  {
+   "id": "mosiah 1:6 @115",
+   "key": "whichcontaintherecordsandthesayingsofourfathersfromthetimetheyleftjerusalemuntilnow|omysonsiwouldthatyeshouldrememberthatthesesayingsaretrueandalsothattheserecordsa",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "plates",
+    "'the plates of Nephi' is a named record; clause adds their contents."
+   ],
+   "reader_b": [
+    "describes",
+    "plates",
+    "'The plates of Nephi' already identified; clause describes their contents."
+   ]
+  },
+  {
+   "id": "mosiah 1:6 @173",
+   "key": "theyleftjerusalemuntilnow|omysonsiwouldthatyeshouldrememberthatthesesayingsaretrueandalsothattheserecordsa",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "time",
+    "Tells which time: when they left Jerusalem."
+   ],
+   "reader_b": [
+    "identifies",
+    "time",
+    "Specifies which time the records begin from."
+   ]
+  },
+  {
+   "id": "mosiah 1:7 @174",
+   "key": "whichthelordmadeuntoourfathers|andnowmysonsiwouldthatyeshouldremembertosearchthemdiligentlythatyemayprofitthere",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "promises",
+    "Which promises: those made to our fathers."
+   ],
+   "reader_b": [
+    "identifies",
+    "promises",
+    "Specifies which promises: those made to the fathers."
+   ]
+  },
+  {
+   "id": "mosiah 1:8 @44",
+   "key": "whicharenotwritteninthisbook|andmanymorethingsdidkingbenjaminteachhissonswhicharenotwritteninthisbook",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "things",
+    "Clause on 'things' not 'sons'; adds that they are unwritten."
+   ],
+   "reader_b": [
+    "describes",
+    "things",
+    "Extraposed relative on 'things', not sons; adds that they are unwritten."
+   ]
+  },
+  {
+   "id": "mosiah 1:9 @48",
+   "key": "ofteachinghissons|anditcametopassthatafterkingbenjaminhadmadeanendofteachinghissonsthathewaxedolda",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "end",
+    "Gerund complement tells which end: of teaching his sons."
+   ],
+   "reader_b": [
+    "identifies",
+    "end",
+    "Complement of 'end'; says what he ended."
+   ]
+  },
+  {
+   "id": "mosiah 20:18 @116",
+   "key": "whohavestolenthedaughtersofthelamanites|andarenottheytheoneswhohavestolenthedaughtersofthelamanites",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "ones",
+    "Pronoun head 'the ones who have stolen'."
+   ],
+   "reader_b": [
+    "identifies",
+    "ones",
+    "Pronoun head 'the ones who'; restrictive."
+   ]
+  },
+  {
+   "id": "mosiah 20:18 @39",
+   "key": "whomthispeoplesoughttodestroy|fordoyenotrememberthepriestsofthyfatherwhomthispeoplesoughttodestroy",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "priests",
+    "'Priests of thy father' already identified; clause adds information."
+   ],
+   "reader_b": [
+    "describes",
+    "priests",
+    "'Priests of thy father' already identified; clause adds a fact about them."
+   ]
+  },
+  {
+   "id": "mosiah 20:2 @33",
+   "key": "asmallnumberofthemgatheredtogethertosingandtodance|anditcametopassthattherewasonedayasmallnumberofthemgatheredtogethertosingandtoda",
+   "verdict": "undecided",
+   "reader_a": [
+    "unsure",
+    "number",
+    "Existential subject, not a clause on 'day'; 'gathered' participle modifies 'number'."
+   ],
+   "reader_b": [
+    "describes",
+    "number (existential)",
+    "Existential subject and predicate; does not modify 'day', which is adverbial."
+   ]
+  },
+  {
+   "id": "mosiah 20:21 @35",
+   "key": "whichheprophesiedagainstusandallthisbecausewewouldnothearkenuntothewordsofthelordandturnfromouriniquities|forarenotthewordsofabinadifulfilledwhichheprophesiedagainstusandallthisbecausewe",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "words",
+    "'Words of Abinadi' already identified; clause adds that he prophesied them against us."
+   ],
+   "reader_b": [
+    "describes",
+    "words",
+    "'Words of Abinadi' already identified; clause adds information."
+   ]
+  },
+  {
+   "id": "mosiah 20:5 @172",
+   "key": "theycarriedintothewilderness|andwhentherewerebutfewofthemgatheredtogethertodancetheycameforthoutoftheirsecret",
+   "verdict": "undecided",
+   "reader_a": [
+    "unsure",
+    "",
+    "Not a relative clause: main clause with fronted object 'twenty and four of the daughters'."
+   ],
+   "reader_b": [
+    "unsure",
+    "daughters",
+    "Not a relative clause: fronted object plus main clause 'they carried'."
+   ]
+  },
+  {
+   "id": "mosiah 21:20 @117",
+   "key": "whohadstolenthedaughtersofthelamanites|andhecausedthathispeopleshouldwatchthelandroundaboutthatbysomemeanstheymighttake",
+   "verdict": "undecided",
+   "reader_a": [
+    "identifies",
+    "priests",
+    "Demonstrative 'those priests' heads a series of clauses that pick them out."
+   ],
+   "reader_b": [
+    "describes",
+    "priests",
+    "'Those priests that fled' already identified; stacked clause adds a fact."
+   ]
+  },
+  {
+   "id": "mosiah 21:3 @39",
+   "key": "whichtheirkinghadmadeuntolimhi|nowtheydurstnotslaythembecauseoftheoathwhichtheirkinghadmadeuntolimhibuttheywoul",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "oath",
+    "Tells which oath: the one their king made to Limhi."
+   ],
+   "reader_b": [
+    "identifies",
+    "oath",
+    "Specifies which oath: the one their king made unto Limhi."
+   ]
+  },
+  {
+   "id": "mosiah 21:30 @185",
+   "key": "whohadformedachurchofgodthroughthestrengthandpowerofgodandfaithonthewordswhichhadbeenspokenbyabinadi|andalsothatkingnoahandhispriestshadcausedthepeopletocommitsomanysinsandiniquitie",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "Alma and the people",
+    "Alma and his people already identified; clause adds their deed."
+   ],
+   "reader_b": [
+    "describes",
+    "Alma and his people",
+    "Alma and his people already identified; clause adds information."
+   ]
+  },
+  {
+   "id": "mosiah 21:30 @258",
+   "key": "whichhadbeenspokenbyabinadi|andalsothatkingnoahandhispriestshadcausedthepeopletocommitsomanysinsandiniquitie",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "words",
+    "Picks out which words: those Abinadi spoke."
+   ],
+   "reader_b": [
+    "identifies",
+    "words",
+    "Specifies which words: those Abinadi spoke."
+   ]
+  },
+  {
+   "id": "mosiah 21:34 @134",
+   "key": "whohadfledintothewilderness|nowtheyweredesiroustobecomeevenasalmaandhisbrethrenwhohadfledintothewilderness",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "Alma",
+    "Alma and his brethren are named; clause adds information."
+   ],
+   "reader_b": [
+    "describes",
+    "Alma and his brethren",
+    "Named group; clause adds what they had done."
+   ]
+  },
+  {
+   "id": "mosiah 22:1 @66",
+   "key": "howtheyshoulddeliverthemselvesoutofbondage|andnowitcametopassthatammonandkinglimhibegantoconsultwiththepeoplehowtheyshouldd",
+   "verdict": "undecided",
+   "reader_a": [
+    "unsure",
+    "consult",
+    "Indirect question completing 'consult', not a noun modifier."
+   ],
+   "reader_b": [
+    "identifies",
+    "consult",
+    "Indirect question naming the topic of consultation; removal leaves the consultation vague."
+   ]
+  },
+  {
+   "id": "mosiah 22:10 @170",
+   "key": "whichkinglimhididsenduntothem|andkinglimhicausedthathispeopleshouldgathertheirflockstogetherandhesentthetribut",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "wine",
+    "Which wine: what Limhi sent them."
+   ],
+   "reader_b": [
+    "identifies",
+    "wine",
+    "Cataphoric 'the wine'; clause specifies the wine Limhi sent."
+   ]
+  },
+  {
+   "id": "mosiah 23:31 @51",
+   "key": "whichtheycalledamulon|andbeholdtheyhadfoundthosepriestsofkingnoahinaplacewhichtheycalledamulonandtheyh",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "place",
+    "Indefinite 'a place'; clause tells which place (Amulon)."
+   ],
+   "reader_b": [
+    "identifies",
+    "place",
+    "Indefinite 'a place'; clause names it, removal leaves it vague."
+   ]
+  },
+  {
+   "id": "mosiah 23:33 @77",
+   "key": "whowerethedaughtersofthelamanites|anditcametopassthatamulondidpleadwiththelamanitesandhealsosentforththeirwiveswho",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "wives",
+    "'their wives' already identified; clause adds that they were Lamanite daughters."
+   ],
+   "reader_b": [
+    "describes",
+    "wives",
+    "'Their wives' already identified; clause adds parentage."
+   ]
+  },
+  {
+   "id": "mosiah 23:35 @133",
+   "key": "whichwaspossessedbyalmaandhisbrethren|andamulonandhisbrethrendidjointhelamanitesandtheyweretravelinginthewildernessins",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "Helam",
+    "Named land; clause adds who possessed it."
+   ],
+   "reader_b": [
+    "describes",
+    "land of Helam",
+    "Named land already identified; clause adds information."
+   ]
+  },
+  {
+   "id": "mosiah 23:36 @90",
+   "key": "whichledtothelandofnephi|anditcametopassthatthelamanitespromiseduntoalmaandhisbrethrenthatiftheywouldshow",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "way",
+    "Tells which way: the one leading to Nephi."
+   ],
+   "reader_b": [
+    "identifies",
+    "way",
+    "Specifies which way: the one leading to Nephi."
+   ]
+  },
+  {
+   "id": "mosiah 23:39 @139",
+   "key": "todoanythingcontrarytothewillofthekingofthelamanites|andthekingofthelamaniteshadgranteduntoamulonthatheshouldbeakingandaruleroverhisp",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "power",
+    "Infinitive specifies which power he lacked."
+   ],
+   "reader_b": [
+    "identifies",
+    "power",
+    "'No power' is too broad alone; infinitive specifies which power."
+   ]
+  },
+  {
+   "id": "mosiah 23:9 @126",
+   "key": "whichcausedmesorerepentance|butremembertheiniquityofkingnoahandhispriestsandimyselfwascaughtinasnareanddidma",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "things",
+    "Second stacked clause adds the consequence; things already picked out."
+   ],
+   "reader_b": [
+    "describes",
+    "things",
+    "Adds a consequence of the abominable things already identified."
+   ]
+  },
+  {
+   "id": "mosiah 23:9 @88",
+   "key": "whichwereabominableinthesightofthelord|butremembertheiniquityofkingnoahandhispriestsandimyselfwascaughtinasnareanddidma",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "things",
+    "Restricts 'many things' to those abominable before the Lord."
+   ],
+   "reader_b": [
+    "identifies",
+    "things",
+    "Specifies which things he did: the abominable ones."
+   ]
+  },
+  {
+   "id": "mosiah 24:14 @26",
+   "key": "whichareputuponyourshoulders|andiwillalsoeasetheburdenswhichareputuponyourshouldersthatevenyoucannotfeelthemu",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "burdens",
+    "Specifies which burdens: those put upon their shoulders."
+   ],
+   "reader_b": [
+    "identifies",
+    "burdens",
+    "Specifies which burdens: those put on their shoulders."
+   ]
+  },
+  {
+   "id": "mosiah 24:4 @54",
+   "key": "whichwaspossessedbyhispeople|andheappointedteachersofthebrethrenofamulonineverylandwhichwaspossessedbyhispeop",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "land",
+    "'Every land which...': clause restricts the set."
+   ],
+   "reader_b": [
+    "identifies",
+    "land",
+    "Quantifier 'every land' is restricted to lands his people possessed."
+   ]
+  },
+  {
+   "id": "mosiah 25:10 @61",
+   "key": "indeliveringalmaandhisbrethrenoutofthehandsofthelamanitesandofbondage|andagainwhentheythoughtoftheimmediategoodnessofgodandhispowerindeliveringalmaand",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "power",
+    "Gerund complement specifies which exercise of power: delivering Alma; not a relative."
+   ],
+   "reader_b": [
+    "identifies",
+    "power",
+    "Prepositional complement specifies which exercise of power."
+   ]
+  },
+  {
+   "id": "mosiah 25:11 @39",
+   "key": "whoweretheirbrethrenoftheirsinfulandpollutedstate|andagainwhentheythoughtuponthelamaniteswhoweretheirbrethrenoftheirsinfulandpollu",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "Lamanites",
+    "The Lamanites are named; 'who were their brethren' only adds their relation."
+   ],
+   "reader_b": [
+    "describes",
+    "Lamanites",
+    "Proper-noun group fully identified; clause adds that they were brethren."
+   ]
+  },
+  {
+   "id": "mosiah 25:12 @308",
+   "key": "whowerecallednephites|anditcametopassthatthosewhowerethechildrenofamulonandhisbrethrenwhohadtakentowif",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "those",
+    "Pronoun head 'those who'; clause supplies the reference."
+   ],
+   "reader_b": [
+    "identifies",
+    "those",
+    "Pronoun head 'those who'; clause supplies the referent."
+   ]
+  },
+  {
+   "id": "mosiah 25:14 @44",
+   "key": "ofspeakingandreadingtothepeople|andnowitcametopassthatwhenmosiahhadmadeanendofspeakingandreadingtothepeoplehedes",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "end",
+    "Complement says what he ended: speaking and reading."
+   ],
+   "reader_b": [
+    "identifies",
+    "end",
+    "Complement of 'end'; says what he finished."
+   ]
+  },
+  {
+   "id": "mosiah 25:17 @71",
+   "key": "ofspeakingtothem|anditcametopassthatafteralmahadtaughtthepeoplemanythingsandhadmadeanendofspeakin",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "end",
+    "Gerund complement tells which end: of speaking to them."
+   ],
+   "reader_b": [
+    "identifies",
+    "end",
+    "Complement of 'end'; says what he ended."
+   ]
+  },
+  {
+   "id": "mosiah 25:18 @85",
+   "key": "hedidhisbrethreninthewatersofmormon|thereforealmadidgoforthintothewateranddidbaptizethemyeahedidbaptizethemafterthem",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "manner",
+    "Zero relative; which manner: as he baptized his brethren at Mormon."
+   ],
+   "reader_b": [
+    "identifies",
+    "manner",
+    "Contact clause specifies which manner."
+   ]
+  },
+  {
+   "id": "mosiah 25:2 @114",
+   "key": "whowasadescendantofmulek|nowtherewerenotsomanyofthechildrenofnephiorsomanyofthosewhoweredescendantsofneph",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "Zarahemla",
+    "Zarahemla is a named person; clause adds his descent."
+   ],
+   "reader_b": [
+    "describes",
+    "Zarahemla",
+    "Zarahemla the man is named; clause adds his descent."
+   ]
+  },
+  {
+   "id": "mosiah 25:2 @56",
+   "key": "whoweredescendantsofnephi|nowtherewerenotsomanyofthechildrenofnephiorsomanyofthosewhoweredescendantsofneph",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "those",
+    "Pronoun head; clause picks out who."
+   ],
+   "reader_b": [
+    "identifies",
+    "those",
+    "Pronoun head 'those who'; clause defines the group."
+   ]
+  },
+  {
+   "id": "mosiah 25:5 @127",
+   "key": "theyleftthelandofzarahemlauntiltheyreturnedagain|anditcametopassthatmosiahdidreadandcausedtobereadtherecordsofzenifftohispeopleye",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "time",
+    "Zero relative; which time: when they left Zarahemla."
+   ],
+   "reader_b": [
+    "identifies",
+    "time",
+    "Contact clause specifies which time."
+   ]
+  },
+  {
+   "id": "mosiah 25:6 @114",
+   "key": "theyreturnedagain|andhealsoreadtheaccountofalmaandhisbrethrenandalltheirafflictionsfromthetimethey",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "time",
+    "Tells which time: when they returned."
+   ],
+   "reader_b": [
+    "identifies",
+    "time",
+    "Specifies which time the account runs until."
+   ]
+  },
+  {
+   "id": "mosiah 25:6 @76",
+   "key": "theyleftthelandofzarahemlauntilthetimetheyreturnedagain|andhealsoreadtheaccountofalmaandhisbrethrenandalltheirafflictionsfromthetimethey",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "time",
+    "Which time: when they left Zarahemla."
+   ],
+   "reader_b": [
+    "identifies",
+    "time",
+    "'From the time' is empty without the clause naming which time."
+   ]
+  },
+  {
+   "id": "mosiah 25:9 @38",
+   "key": "whohadbeenslainbythelamanites|andagainwhentheythoughtoftheirbrethrenwhohadbeenslainbythelamanitestheywerefille",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "brethren",
+    "Which brethren: those slain by the Lamanites, not all their brethren."
+   ],
+   "reader_b": [
+    "identifies",
+    "brethren",
+    "Picks out the slain brethren, not all brethren."
+   ]
+  },
+  {
+   "id": "mosiah 26:11 @41",
+   "key": "wehavebroughtbeforethee|andhesaiduntothekingbeholdherearemanywhomwehavebroughtbeforetheewhoareaccusedoft",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "many",
+    "Pronoun head 'many whom we have brought' picks out the group."
+   ],
+   "reader_b": [
+    "identifies",
+    "many",
+    "Pronoun head 'many whom'; clause defines the group."
+   ]
+  },
+  {
+   "id": "mosiah 26:11 @64",
+   "key": "whoareaccusedoftheirbrethren|andhesaiduntothekingbeholdherearemanywhomwehavebroughtbeforetheewhoareaccusedoft",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "many",
+    "'many whom we have brought' already picks them out; second clause adds the accusation."
+   ],
+   "reader_b": [
+    "describes",
+    "many",
+    "Stacked second relative; 'many whom we brought' already identified."
+   ]
+  },
+  {
+   "id": "mosiah 26:15 @31",
+   "key": "theywhowerebaptizedinthewatersofmormon|blessedartthoualmaandblessedaretheywhowerebaptizedinthewatersofmormon",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "they",
+    "Pronoun head 'they who'; clause supplies the whole reference."
+   ],
+   "reader_b": [
+    "identifies",
+    "they",
+    "Pronoun head 'they who'; clause supplies the referent."
+   ]
+  },
+  {
+   "id": "mosiah 26:16 @60",
+   "key": "whichthouhastspokenuntothem|andblessedaretheybecauseoftheirexceedingfaithinthewordsalonewhichthouhastspokenu",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "words",
+    "'the words alone which thou hast spoken' picks out which words."
+   ],
+   "reader_b": [
+    "identifies",
+    "words",
+    "Specifies which words: those thou hast spoken."
+   ]
+  },
+  {
+   "id": "mosiah 26:23 @41",
+   "key": "foritisithathathcreatedthemanditisithatgrantethuntohimthatbelievethuntotheendaplaceatmyrighthand|foritisithattakethuponmethesinsoftheworldforitisithathathcreatedthemanditisithat",
+   "verdict": "undecided",
+   "reader_a": [
+    "unsure",
+    "(none)",
+    "Separate cleft sentences ('it is I that...'), not a clause modifying 'sins'."
+   ],
+   "reader_b": [
+    "identifies",
+    "I (cleft)",
+    "Cleft 'it is I that' plus 'him that believeth'; clauses are essential, not removable."
+   ]
+  },
+  {
+   "id": "mosiah 26:27 @82",
+   "key": "preparedforthedevilandhisangels|andtheniwillconfessuntothemthatineverknewthemandtheyshalldepartintoeverlastingfi",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "fire",
+    "'everlasting fire' is already the unique fire of judgment; participle adds its purpose."
+   ],
+   "reader_b": [
+    "describes",
+    "fire",
+    "'Everlasting fire' is one thing; participle adds its purpose."
+   ]
+  },
+  {
+   "id": "mosiah 26:29 @89",
+   "key": "whichhehascommitted|thereforeisayuntoyougoandwhosoevertransgressethagainstmehimshallyejudgeaccording",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "sins",
+    "Which sins: those he has committed."
+   ],
+   "reader_b": [
+    "identifies",
+    "sins",
+    "Specifies which sins: those he committed."
+   ]
+  },
+  {
+   "id": "mosiah 26:38 @177",
+   "key": "whodidnotbelongtothechurchofgod|andnowallthesethingsdidalmaandhisfellowlaborersdowhowereoverthechurchwalkinginal",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "those",
+    "Pronoun head 'those who'; clause supplies the reference."
+   ],
+   "reader_b": [
+    "identifies",
+    "those",
+    "Pronoun head 'all those who'; clause supplies the referent."
+   ]
+  },
+  {
+   "id": "mosiah 26:6 @61",
+   "key": "whowereinthechurch|foritcametopassthattheydiddeceivemanywiththeirflatteringwordswhowereinthechurcha",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "many",
+    "Which many: those in the church; not 'words' as parsed."
+   ],
+   "reader_b": [
+    "identifies",
+    "many",
+    "Clause specifies which many were deceived: church members."
+   ]
+  },
+  {
+   "id": "mosiah 27:10 @107",
+   "key": "seekingtodestroythechurch|andnowitcametopassthatwhilehewasgoingabouttodestroythechurchofgodforhedidgoabout",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "he (Alma)",
+    "Participle describes Alma's going about (with the named sons of Mosiah), not which ones."
+   ],
+   "reader_b": [
+    "describes",
+    "he",
+    "Participle tells what Alma (with the sons) was doing; adverbial, not identifying."
+   ]
+  },
+  {
+   "id": "mosiah 27:17 @43",
+   "key": "whichtheangelspakeuntoalma|andnowitcametopassthatthesewerethelastwordswhichtheangelspakeuntoalmaandhedepart",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "words",
+    "Which words: the last ones the angel spake to Alma."
+   ],
+   "reader_b": [
+    "identifies",
+    "words",
+    "Specifies which last words: the angel's to Alma."
+   ]
+  },
+  {
+   "id": "mosiah 27:2 @123",
+   "key": "whobelongedtothechurchofgod|anditcametopassthatkingmosiahsentaproclamationthroughoutthelandroundaboutthatthe",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "those",
+    "Pronoun head 'those who belonged to the church'."
+   ],
+   "reader_b": [
+    "identifies",
+    "those",
+    "Pronoun head 'those who'; restrictive."
+   ]
+  },
+  {
+   "id": "mosiah 27:21 @73",
+   "key": "thelordhaddoneforhisson|andhecausedthatamultitudeshouldbegatheredtogetherthattheymightwitnesswhatthelord",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "what",
+    "Free relative; the clause is the whole content of 'what'."
+   ],
+   "reader_b": [
+    "identifies",
+    "what",
+    "Free relative; pronoun head needs the clause."
+   ]
+  },
+  {
+   "id": "mosiah 27:31 @155",
+   "key": "wholivewithoutgodintheworld|yeaevenatthelastdaywhenallmenshallstandtobejudgedofhimthenshalltheyconfessthathe",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "they",
+    "Extraposed clause on pronoun 'they'; restricts to those living without God."
+   ],
+   "reader_b": [
+    "identifies",
+    "they",
+    "Pronoun head; clause picks out who confesses."
+   ]
+  },
+  {
+   "id": "mosiah 27:35 @137",
+   "key": "whichtheyhaddonetothechurch|andtheytraveledthroughoutallthelandofzarahemlaandamongallthepeoplewhowereunderth",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "injuries",
+    "Restricts to the injuries they had done to the church."
+   ],
+   "reader_b": [
+    "identifies",
+    "injuries",
+    "Specifies which injuries: those done to the church."
+   ]
+  },
+  {
+   "id": "mosiah 27:35 @274",
+   "key": "whodesiredtohearthem|andtheytraveledthroughoutallthelandofzarahemlaandamongallthepeoplewhowereunderth",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "all",
+    "Pronoun head 'all who desired' picks out the group."
+   ],
+   "reader_b": [
+    "identifies",
+    "all",
+    "Pronoun head 'all who'; clause defines the group."
+   ]
+  },
+  {
+   "id": "mosiah 27:8 @260",
+   "key": "todoafterthemannerofhisiniquities|andhewasamanofmanywordsanddidspeakmuchflatterytothepeoplethereforeheledmanyofthe",
+   "verdict": "undecided",
+   "reader_a": [
+    "unsure",
+    "(none)",
+    "Infinitive complement of 'led', not a modifier of 'people'."
+   ],
+   "reader_b": [
+    "identifies",
+    "people",
+    "Infinitive is the obligatory complement of 'led', not a modifier; cannot be removed."
+   ]
+  },
+  {
+   "id": "mosiah 27:9 @154",
+   "key": "toexercisehispoweroverthem|andhebecameagreathindermenttotheprosperityofthechurchofgodstealingawaytheheartso",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "chance",
+    "Infinitive complement says which chance: for the enemy to exercise power."
+   ],
+   "reader_b": [
+    "identifies",
+    "chance",
+    "Infinitive complement specifies what the chance is for."
+   ]
+  },
+  {
+   "id": "mosiah 28:10 @69",
+   "key": "whowouldacceptofthekingdom|nowkingmosiahhadnoonetoconferthekingdomuponfortherewasnotanyofhissonswhowouldacc",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "any (of his sons)",
+    "Restricts: none of his sons who would accept; the claim depends on it."
+   ],
+   "reader_b": [
+    "identifies",
+    "sons",
+    "Restricts: none of his sons was one who would accept."
+   ]
+  },
+  {
+   "id": "mosiah 28:11 @206",
+   "key": "whichwereontheplatesofgold|thereforehetooktherecordswhichwereengravenontheplatesofbrassandalsotheplatesofne",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "records",
+    "Specifies which records: those on the plates of gold."
+   ],
+   "reader_b": [
+    "identifies",
+    "records",
+    "Specifies which records: those on the gold plates."
+   ]
+  },
+  {
+   "id": "mosiah 28:11 @232",
+   "key": "whichhadbeenfoundbythepeopleoflimhiwhichweredeliveredtohimbythehandoflimhi|thereforehetooktherecordswhichwereengravenontheplatesofbrassandalsotheplatesofne",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "plates",
+    "Distinguishes the gold plates Limhi's people found; second clause adds."
+   ],
+   "reader_b": [
+    "identifies",
+    "plates",
+    "First relative picks out Limhi's gold plates; the stacked second only adds."
+   ]
+  },
+  {
+   "id": "mosiah 28:11 @267",
+   "key": "whichweredeliveredtohimbythehandoflimhi|thereforehetooktherecordswhichwereengravenontheplatesofbrassandalsotheplatesofne",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "plates",
+    "Plates of gold already identified as found by Limhi's people; this adds delivery."
+   ],
+   "reader_b": [
+    "describes",
+    "records (plates of gold)",
+    "Plates already identified as found by Limhi's people; clause adds how they came to him."
+   ]
+  },
+  {
+   "id": "mosiah 28:11 @98",
+   "key": "whichhehadkeptandpreservedaccordingtothecommandmentsofgodafterhavingtranslatedandcausedtobewrittentherecordswhichwereont|thereforehetooktherecordswhichwereengravenontheplatesofbrassandalsotheplatesofne",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "things",
+    "'All the things which he had kept' picks out which things."
+   ],
+   "reader_b": [
+    "identifies",
+    "things",
+    "'All the things' needs the clause to say which things."
+   ]
+  },
+  {
+   "id": "mosiah 28:12 @106",
+   "key": "whohadbeendestroyed|andthishedidbecauseofthegreatanxietyofhispeoplefortheyweredesirousbeyondmeasuret",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "people",
+    "Demonstrative 'those people' points ahead; the clause picks out which people: the destroyed ones."
+   ],
+   "reader_b": [
+    "identifies",
+    "people",
+    "Demonstrative head 'those people'; clause picks out which people."
+   ]
+  },
+  {
+   "id": "mosiah 28:13 @48",
+   "key": "whichwerefastenedintothetworimsofabow|andnowhetranslatedthembythemeansofthosetwostoneswhichwerefastenedintothetworimso",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "stones",
+    "'those two stones' points ahead; clause picks out which stones, the ones set in the bow."
+   ],
+   "reader_b": [
+    "identifies",
+    "stones",
+    "Demonstrative head 'those two stones'; clause specifies which stones."
+   ]
+  },
+  {
+   "id": "mosiah 28:14 @98",
+   "key": "ofinterpretinglanguages|nowthesethingswerepreparedfromthebeginningandwerehandeddownfromgenerationtogener",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "purpose",
+    "Tells which purpose: interpreting languages."
+   ],
+   "reader_b": [
+    "identifies",
+    "purpose",
+    "Complement of purpose; says which purpose."
+   ]
+  },
+  {
+   "id": "mosiah 28:15 @84",
+   "key": "whoshouldpossessthelandtheiniquitiesandabominationsofhispeople|andtheyhavebeenkeptandpreservedbythehandofthelordthatheshoulddiscovertoeverycrea",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "creature",
+    "Which creatures: every one who should possess the land."
+   ],
+   "reader_b": [
+    "identifies",
+    "creature",
+    "Restricts 'every creature' to those possessing the land."
+   ]
+  },
+  {
+   "id": "mosiah 28:17 @80",
+   "key": "whoweredestroyed|nowaftermosiahhadfinishedtranslatingtheserecordsbeholditgaveanaccountofthepeople",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "people",
+    "Tells which people the account is of: those destroyed."
+   ],
+   "reader_b": [
+    "identifies",
+    "people",
+    "Picks out which people the record concerns: the destroyed ones."
+   ]
+  },
+  {
+   "id": "mosiah 28:2 @304",
+   "key": "whichthelordtheirgodhadgiventhem|thatperhapstheymightbringthemtotheknowledgeofthelordtheirgodandconvincethemofthe",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "land",
+    "Tells which land: the one God had given them."
+   ],
+   "reader_b": [
+    "identifies",
+    "land",
+    "Specifies which land: the one God gave them."
+   ]
+  },
+  {
+   "id": "mosiah 29:13 @299",
+   "key": "toruleoveryou|thereforeifitwerepossiblethatyoucouldhavejustmentobeyourkingswhowouldestablishth",
+   "verdict": "undecided",
+   "reader_a": [
+    "identifies",
+    "kings",
+    "Infinitive postmodifier restricts kings to their ruling role; part of the claim."
+   ],
+   "reader_b": [
+    "describes",
+    "kings",
+    "'Always have kings' keeps referent and claim; infinitive adds their function."
+   ]
+  },
+  {
+   "id": "mosiah 29:14 @52",
+   "key": "whichihavepossessed|andevenimyselfhavelaboredwithallthepowerandfacultieswhichihavepossessedtoteachyo",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "power",
+    "'All the power and faculties which I possessed': restricts."
+   ],
+   "reader_b": [
+    "identifies",
+    "power and faculties",
+    "'All the power' too broad; restricted to what he possessed."
+   ]
+  },
+  {
+   "id": "mosiah 29:15 @103",
+   "key": "whichhasbeengiventousbyourfathers|andwhosoeverhascommittediniquityhimhaveipunishedaccordingtothecrimewhichhehascom",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "law",
+    "Specifies which law: the one given by our fathers."
+   ],
+   "reader_b": [
+    "identifies",
+    "law",
+    "Cataphoric 'the law'; clause specifies which law."
+   ]
+  },
+  {
+   "id": "mosiah 29:15 @67",
+   "key": "whichhehascommitted|andwhosoeverhascommittediniquityhimhaveipunishedaccordingtothecrimewhichhehascom",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "crime",
+    "Picks out the crime he has committed."
+   ],
+   "reader_b": [
+    "identifies",
+    "crime",
+    "Specifies which crime: the one he committed."
+   ]
+  },
+  {
+   "id": "mosiah 29:22 @91",
+   "key": "whohavereignedinrighteousnessbeforehim|forbeholdhehashisfriendsininiquityandhekeepethhisguardsabouthimandhetearethupthe",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "those",
+    "Pronoun head 'those who'; clause supplies the reference."
+   ],
+   "reader_b": [
+    "identifies",
+    "those",
+    "Pronoun head 'those who'; clause supplies the referent."
+   ]
+  },
+  {
+   "id": "mosiah 29:25 @114",
+   "key": "whicharecorrect|thereforechooseyoubythevoiceofthispeoplejudgesthatyemaybejudgedaccordingtothelaw",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "laws",
+    "Laws already specified by the prior clause; 'which are correct' adds an evaluation."
+   ],
+   "reader_b": [
+    "describes",
+    "laws",
+    "Laws already identified by prior clause; this adds evaluation."
+   ]
+  },
+  {
+   "id": "mosiah 29:25 @129",
+   "key": "andwhichweregiventhembythehandofthelord|thereforechooseyoubythevoiceofthispeoplejudgesthatyemaybejudgedaccordingtothelaw",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "laws",
+    "Laws already identified by the first clause; this adds their origin."
+   ],
+   "reader_b": [
+    "describes",
+    "laws",
+    "Laws already identified by the first clause; this one adds more about them."
+   ]
+  },
+  {
+   "id": "mosiah 29:25 @81",
+   "key": "whichhavebeengivenyoubyourfatherswhicharecorrect|thereforechooseyoubythevoiceofthispeoplejudgesthatyemaybejudgedaccordingtothelaw",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "laws",
+    "First clause tells which laws: those given by our fathers."
+   ],
+   "reader_b": [
+    "identifies",
+    "laws",
+    "First clause specifies which laws; 'which are correct' only describes."
+   ]
+  },
+  {
+   "id": "mosiah 29:26 @69",
+   "key": "whichisright|nowitisnotcommonthatthevoiceofthepeopledesirethanythingcontrarytothatwhichisrigh",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "that",
+    "'that which is right' - demonstrative head; clause is its content."
+   ],
+   "reader_b": [
+    "identifies",
+    "that",
+    "Demonstrative head 'that which'; restrictive."
+   ]
+  },
+  {
+   "id": "mosiah 29:28 @57",
+   "key": "whichhasbeengiven|andnowifyehavejudgesandtheydonotjudgeyouaccordingtothelawwhichhasbeengivenyecanc",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "law",
+    "Tells which law: the one which has been given."
+   ],
+   "reader_b": [
+    "identifies",
+    "law",
+    "Specifies which law: the one that has been given."
+   ]
+  },
+  {
+   "id": "mosiah 29:37 @70",
+   "key": "theywereconvincedofthetruthofhiswords|andnowitcametopassafterkingmosiahhadsentthesethingsforthamongthepeopletheywereco",
+   "verdict": "undecided",
+   "reader_a": [
+    "unsure",
+    "(none)",
+    "Not a relative clause: it is the main clause after 'after...'; modifies no noun."
+   ],
+   "reader_b": [
+    "unsure",
+    "(none)",
+    "Not a relative clause: it is the main clause after the temporal clause; parser error."
+   ]
+  },
+  {
+   "id": "mosiah 29:39 @230",
+   "key": "whichhadbeengranteduntothem|thereforeitcametopassthattheyassembledthemselvestogetherinbodiesthroughoutthelan",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "liberty",
+    "Which liberty: that granted unto them."
+   ],
+   "reader_b": [
+    "identifies",
+    "liberty",
+    "Cataphoric 'the liberty'; clause specifies the liberty granted them."
+   ]
+  },
+  {
+   "id": "mosiah 29:40 @109",
+   "key": "whowasseekingforgain|andtheydidwaxstronginlovetowardsmosiahyeatheydidesteemhimmorethananyothermanfort",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "tyrant",
+    "Indefinite head; clause defines the kind of tyrant, one seeking gain."
+   ],
+   "reader_b": [
+    "identifies",
+    "tyrant",
+    "Indefinite head; clause specifies the kind of tyrant they did not see."
+   ]
+  },
+  {
+   "id": "mosiah 29:44 @83",
+   "key": "whowerecalledthenephites|andthuscommencedthereignofthejudgesthroughoutallthelandofzarahemlaamongallthepeo",
+   "verdict": "undecided",
+   "reader_a": [
+    "unsure",
+    "people",
+    "Could restrict to the Nephites or just name all the land's people."
+   ],
+   "reader_b": [
+    "unsure",
+    "people",
+    "All the people were then called Nephites; could restrict or merely name them."
+   ]
+  },
+  {
+   "id": "mosiah 29:46 @142",
+   "key": "lehileftjerusalem|anditcametopassthatmosiahdiedalsointhethirtyandthirdyearofhisreignbeingsixtyandt",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "time",
+    "Specifies which time: when Lehi left Jerusalem."
+   ],
+   "reader_b": [
+    "identifies",
+    "time",
+    "Contact clause specifies which time."
+   ]
+  },
+  {
+   "id": "mosiah 29:47 @75",
+   "key": "whowasthefounderoftheirchurch|andthusendedthereignofthekingsoverthepeopleofnephiandthusendedthedaysofalmawhowa",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "Alma",
+    "Named person; clause adds his role."
+   ],
+   "reader_b": [
+    "describes",
+    "Alma",
+    "Proper name Alma; clause adds his role."
+   ]
+  },
+  {
+   "id": "mosiah 29:5 @83",
+   "key": "whichyearecalledtoconsider|beholdoyemypeopleormybrethrenforiesteemyouassuchidesirethatyeshouldconsidertheca",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "cause",
+    "Which cause: the one ye are called to consider."
+   ],
+   "reader_b": [
+    "identifies",
+    "cause",
+    "Specifies which cause: the one they are called to consider."
+   ]
+  },
+  {
+   "id": "mosiah 29:7 @197",
+   "key": "whichwouldcausewarsandcontentionsamongyouwhichwouldbethecauseofsheddingmuchbloodandpervertingthewayofthelordyeaanddestro|andnowifthereshouldbeanotherappointedinhissteadbeholdifeartherewouldrisecontenti",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "(whole clause: drawing people away)",
+    "Sentential relative: 'which' refers to the whole action and adds its consequence."
+   ],
+   "reader_b": [
+    "describes",
+    "drawing away of the people (whole clause)",
+    "Sentential relative about the event; adds its consequences."
+   ]
+  },
+  {
+   "id": "mosiah 29:9 @112",
+   "key": "whichwouldcausehimandalsothispeopletocommitmuchsin|andifmysonshouldturnagaintohisprideandvainthingshewouldrecallthethingswhichhehad",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "claim",
+    "Sentential relative on recalling and claiming the kingdom, not 'kingdom'; adds consequence."
+   ],
+   "reader_b": [
+    "describes",
+    "claiming his right to the kingdom",
+    "Sentential relative on the whole act, not 'kingdom'; adds a consequence."
+   ]
+  },
+  {
+   "id": "mosiah 29:9 @70",
+   "key": "whichhehadsaid|andifmysonshouldturnagaintohisprideandvainthingshewouldrecallthethingswhichhehad",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "things",
+    "Which things: those he had said."
+   ],
+   "reader_b": [
+    "identifies",
+    "things",
+    "'Recall the things' is vague without it; specifies which things."
+   ]
+  },
+  {
+   "id": "mosiah 2:13 @268",
+   "key": "whichhehathcommandedyou|neitherhaveisufferedthatyeshouldbeconfinedindungeonsnorthatyeshouldmakeslavesone",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "things",
+    "'All things which...': clause restricts the set."
+   ],
+   "reader_b": [
+    "identifies",
+    "things",
+    "'All things' too broad; restricted to what he commanded."
+   ]
+  },
+  {
+   "id": "mosiah 2:14 @129",
+   "key": "whichwasgrievoustobeborne|andevenimyselfhavelaboredwithmineownhandsthatimightserveyouandthatyeshouldnotbel",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "nothing",
+    "Restricts 'nothing' to grievous things; without it the claim changes."
+   ],
+   "reader_b": [
+    "identifies",
+    "nothing",
+    "Without it, 'nothing should come upon you' is far too broad a claim."
+   ]
+  },
+  {
+   "id": "mosiah 2:14 @173",
+   "key": "whichihavespoken|andevenimyselfhavelaboredwithmineownhandsthatimightserveyouandthatyeshouldnotbel",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "things",
+    "'these things' points ahead; which things: those I have spoken."
+   ],
+   "reader_b": [
+    "identifies",
+    "things",
+    "Specifies which things: those I have spoken."
+   ]
+  },
+  {
+   "id": "mosiah 2:19 @34",
+   "key": "whohasspenthisdaysinyourserviceandyethasbeenintheserviceofgod|andbeholdalsoifiwhomyecallyourkingwhohasspenthisdaysinyourserviceandyethasbeenin",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "I",
+    "Head is 'I' (Benjamin); clause adds information."
+   ],
+   "reader_b": [
+    "describes",
+    "I",
+    "First-person pronoun is fully identified; clause adds facts about the speaker."
+   ]
+  },
+  {
+   "id": "mosiah 2:20 @63",
+   "key": "whichyourwholesoulhaspowertopossesstothatgodwhohascreatedyouandhaskeptandpreservedyou|isayuntoyoumybrethrenthatifyoushouldrenderallthethanksandpraisewhichyourwholesou",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "thanks",
+    "'all the thanks and praise which' sets the measure; claim changes without it."
+   ],
+   "reader_b": [
+    "identifies",
+    "thanks",
+    "Restricts to all the thanks the soul can possess."
+   ]
+  },
+  {
+   "id": "mosiah 2:20 @cal3",
+   "key": "whohascreatedyou|isayuntoyoumybrethrenthatifyoushouldrenderallthethanksandpraisewhichyourwholesou",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "God",
+    "Demonstrative 'that God' points ahead to the clause."
+   ],
+   "reader_b": [
+    "identifies",
+    "God",
+    "Demonstrative head 'that God who'; restrictive."
+   ]
+  },
+  {
+   "id": "mosiah 2:31 @244",
+   "key": "whichshallbedelivereduntoyoubyhim|asyehavekeptmycommandmentsandalsothecommandmentsofmyfatherandhaveprosperedandhav",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "commandments",
+    "Which commandments of God: those delivered through his son."
+   ],
+   "reader_b": [
+    "identifies",
+    "commandments",
+    "Narrows God's commandments to those delivered through the son."
+   ]
+  },
+  {
+   "id": "mosiah 2:32 @84",
+   "key": "whichwasspokenofbymyfathermosiah|butomypeoplebewarelestthereshallarisecontentionsamongyouandyelisttoobeytheevilsp",
+   "verdict": "undecided",
+   "reader_a": [
+    "describes",
+    "spirit",
+    "'The evil spirit' is the devil, a unique being; clause adds a source."
+   ],
+   "reader_b": [
+    "unsure",
+    "spirit",
+    "The evil spirit may be unique (devil) or the one Mosiah described."
+   ]
+  },
+  {
+   "id": "mosiah 2:33 @19",
+   "key": "pronounceduponhimwholistethtoobeythatspirit|forbeholdthereisawopronounceduponhimwholistethtoobeythatspiritforifhelistethtoob",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "wo",
+    "Indefinite 'a wo'; participle carries the claim of whom it is upon."
+   ],
+   "reader_b": [
+    "identifies",
+    "wo",
+    "Without the participle, 'there is a wo' loses its claim."
+   ]
+  },
+  {
+   "id": "mosiah 2:33 @36",
+   "key": "wholistethtoobeythatspirit|forbeholdthereisawopronounceduponhimwholistethtoobeythatspiritforifhelistethtoob",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "him",
+    "Pronoun head: 'him who listeth' picks out which person the wo is upon."
+   ],
+   "reader_b": [
+    "identifies",
+    "him",
+    "Pronoun head; clause picks out which person the wo falls upon."
+   ]
+  },
+  {
+   "id": "mosiah 2:34 @241",
+   "key": "whichcontaintheprophecieswhichhavebeenspokenbytheholyprophetsevendowntothetimeourfatherlehileftjerusalem|isayuntoyouthattherearenotanyamongyouexceptitbeyourlittlechildrenthathavenotbeen",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "records",
+    "Specifies which records: those containing the prophecies."
+   ],
+   "reader_b": [
+    "identifies",
+    "records",
+    "Specifies which records: those containing the prophecies."
+   ]
+  },
+  {
+   "id": "mosiah 2:34 @266",
+   "key": "whichhavebeenspokenbytheholyprophetsevendowntothetimeourfatherlehileftjerusalem|isayuntoyouthattherearenotanyamongyouexceptitbeyourlittlechildrenthathavenotbeen",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "prophecies",
+    "Restricts to prophecies spoken by the holy prophets down to Lehi."
+   ],
+   "reader_b": [
+    "identifies",
+    "prophecies",
+    "Specifies which prophecies: those spoken by the holy prophets."
+   ]
+  },
+  {
+   "id": "mosiah 2:36 @117",
+   "key": "whichhasbeenspoken|andnowisayuntoyoumybrethrenthatafteryehaveknownandhavebeentaughtallthesethingsif",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "that",
+    "Demonstrative pronoun head; clause supplies the referent."
+   ],
+   "reader_b": [
+    "identifies",
+    "that",
+    "Demonstrative head 'that which'; clause defines the thing."
+   ]
+  },
+  {
+   "id": "mosiah 2:36 @208",
+   "key": "toguideyouinwisdomspathsthatyemaybeblessedprosperedandpreserved|andnowisayuntoyoumybrethrenthatafteryehaveknownandhavebeentaughtallthesethingsif",
+   "verdict": "undecided",
+   "reader_a": [
+    "unsure",
+    "place",
+    "Could be a purpose infinitive (Spirit guiding you) or restrict 'place'."
+   ],
+   "reader_b": [
+    "unsure",
+    "place",
+    "Infinitive could restrict 'place' or be a purpose adjunct; both readings fit."
+   ]
+  },
+  {
+   "id": "mosiah 2:38 @137",
+   "key": "whichdothcausehimtoshrinkfromthepresenceofthelordanddothfillhisbreastwithguiltandpainandanguishwhichislikeanunquenchable|thereforeifthatmanrepentethnotandremainethanddiethanenemytogodthedemandsofdivine",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "sense",
+    "Clause adds effects of the lively sense of guilt already named."
+   ],
+   "reader_b": [
+    "describes",
+    "guilt",
+    "'His own guilt' already identified; clause adds its effects."
+   ]
+  },
+  {
+   "id": "mosiah 2:38 @261",
+   "key": "whoseflameascendethupforeverandever|thereforeifthatmanrepentethnotandremainethanddiethanenemytogodthedemandsofdivine",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "fire",
+    "Simile fire already characterized as unquenchable; clause adds detail about it."
+   ],
+   "reader_b": [
+    "describes",
+    "fire",
+    "'An unquenchable fire' stands complete; clause elaborates the image."
+   ]
+  },
+  {
+   "id": "mosiah 2:4 @190",
+   "key": "tobetheirkingwhohadestablishedpeaceinthelandofzarahemlaandwhohadtaughtthemtokeepthecommandmentsofgodthattheymightrejoice|andalsothattheymightgivethankstothelordtheirgodwhohadbroughtthemoutofthelandofje",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "man",
+    "The just man made king (Benjamin) is already identified; clauses add his deeds."
+   ],
+   "reader_b": [
+    "describes",
+    "man",
+    "Just man appointed king already identified; who-clauses add facts about him. Infinitive is a complement."
+   ]
+  },
+  {
+   "id": "mosiah 2:4 @203",
+   "key": "whohadestablishedpeaceinthelandofzarahemla|andalsothattheymightgivethankstothelordtheirgodwhohadbroughtthemoutofthelandofje",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "man (their king)",
+    "The king (Benjamin) is already identified; clause adds his deeds."
+   ],
+   "reader_b": [
+    "describes",
+    "man",
+    "The king is already identified; clause adds his deeds."
+   ]
+  },
+  {
+   "id": "mosiah 2:4 @47",
+   "key": "whohadbroughtthemoutofthelandofjerusalem|andalsothattheymightgivethankstothelordtheirgodwhohadbroughtthemoutofthelandofje",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "God",
+    "The Lord their God is unique; clause adds what he did."
+   ],
+   "reader_b": [
+    "describes",
+    "God",
+    "'The Lord their God' is fully identified; clause adds what he did."
+   ]
+  },
+  {
+   "id": "mosiah 2:4 @87",
+   "key": "andwhohaddeliveredthemoutofthehandsoftheirenemies|andalsothattheymightgivethankstothelordtheirgodwhohadbroughtthemoutofthelandofje",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "God",
+    "The Lord their God is unique; clause adds a deed."
+   ],
+   "reader_b": [
+    "describes",
+    "Lord their God",
+    "God already identified; stacked clause adds what he did."
+   ]
+  },
+  {
+   "id": "mosiah 2:5 @103",
+   "key": "consistingofhiswifeandhissonsandhisdaughtersandtheirsonsandtheirdaughtersfromtheeldestdowntotheyoungesteveryfamilybeings|anditcametopassthatwhentheycameuptothetempletheypitchedtheirtentsroundaboutevery",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "family",
+    "'His family' already identified; participle only lists its members."
+   ],
+   "reader_b": [
+    "describes",
+    "family",
+    "Each family already picked out by 'every man according to his family'; participle adds its makeup."
+   ]
+  },
+  {
+   "id": "mosiah 2:7 @15",
+   "key": "beingsogreatthatkingbenjamincouldnotteachthemallwithinthewallsofthetemple|forthemultitudebeingsogreatthatkingbenjamincouldnotteachthemallwithinthewallsoft",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "multitude",
+    "Absolute participle giving a reason; the multitude is already known, nothing singled out."
+   ],
+   "reader_b": [
+    "describes",
+    "multitude",
+    "Absolute participle giving a reason; predicates of the multitude, does not pick out which."
+   ]
+  },
+  {
+   "id": "mosiah 2:7 @159",
+   "key": "whichheshouldspeakuntothem|forthemultitudebeingsogreatthatkingbenjamincouldnotteachthemallwithinthewallsoft",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "words",
+    "Tells which words: those he should speak."
+   ],
+   "reader_b": [
+    "identifies",
+    "words",
+    "Specifies which words: those he would speak."
+   ]
+  },
+  {
+   "id": "mosiah 2:9 @128",
+   "key": "whichishallspeakuntoyouthisday|mybrethrenallyethathaveassembledyourselvestogetheryouthatcanhearmywordswhichisha",
+   "verdict": "undecided",
+   "reader_a": [
+    "identifies",
+    "words",
+    "Which words: those spoken this day."
+   ],
+   "reader_b": [
+    "describes",
+    "words",
+    "Possessive 'my words' already identifies them; clause adds when spoken."
+   ]
+  },
+  {
+   "id": "mosiah 2:9 @19",
+   "key": "whichhespakeandcausedtobewrittensaying|andthesearethewordswhichhespakeandcausedtobewrittensaying",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "words",
+    "'These are the words which...': clause defines which words."
+   ],
+   "reader_b": [
+    "identifies",
+    "words",
+    "'These are the words' is empty without the clause specifying them."
+   ]
+  },
+  {
+   "id": "mosiah 2:9 @215",
+   "key": "whichishallspeak|mybrethrenallyethathaveassembledyourselvestogetheryouthatcanhearmywordswhichisha",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "words",
+    "Specifies which words: the ones he will speak this day."
+   ],
+   "reader_b": [
+    "identifies",
+    "words",
+    "Specifies the words of this day's speech, not words in general."
+   ]
+  },
+  {
+   "id": "mosiah 3:1 @118",
+   "key": "whichistocome|andagainmybrethreniwouldcallyourattentionforihavesomewhatmoretospeakuntoyouforbe",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "that",
+    "Demonstrative pronoun head 'that which'; clause supplies the reference."
+   ],
+   "reader_b": [
+    "identifies",
+    "that",
+    "Pronoun head 'that which'; clause supplies the content."
+   ]
+  },
+  {
+   "id": "mosiah 3:1 @95",
+   "key": "totellyouconcerningthatwhichistocome|andagainmybrethreniwouldcallyourattentionforihavesomewhatmoretospeakuntoyouforbe",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "things",
+    "Infinitive tells which things: things to tell you."
+   ],
+   "reader_b": [
+    "identifies",
+    "things",
+    "'I have things' is empty without the infinitive; it defines the things."
+   ]
+  },
+  {
+   "id": "mosiah 3:11 @48",
+   "key": "whohavefallenbythetransgressionofadamwhohavediednotknowingthewillofgodconcerningthemorwhohaveignorantlysinned|forbeholdandalsohisbloodatonethforthesinsofthosewhohavefallenbythetransgressiono",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "those",
+    "Pronoun head; clauses pick out whose sins."
+   ],
+   "reader_b": [
+    "identifies",
+    "those",
+    "Pronoun head 'those who'; clause defines whose sins are atoned."
+   ]
+  },
+  {
+   "id": "mosiah 3:11 @85",
+   "key": "whohavediednotknowingthewillofgodconcerningthemorwhohaveignorantlysinned|forbeholdandalsohisbloodatonethforthesinsofthosewhohavefallenbythetransgressiono",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "those",
+    "Pronoun head 'those'; clauses define the group, not Adam."
+   ],
+   "reader_b": [
+    "identifies",
+    "those",
+    "Modifies those, not Adam; narrows to those dying ignorant of God's will."
+   ]
+  },
+  {
+   "id": "mosiah 3:19 @282",
+   "key": "whichthelordseethfittoinflictuponhim|forthenaturalmanisanenemytogodandhasbeenfromthefallofadamandwillbeforeverandever",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "things",
+    "Restricts 'all things' to what the Lord sees fit to inflict."
+   ],
+   "reader_b": [
+    "identifies",
+    "things",
+    "All things the Lord sees fit; removal broadens the claim."
+   ]
+  },
+  {
+   "id": "mosiah 3:22 @166",
+   "key": "whichihavespokenuntothee|andevenatthistimewhenthoushalthavetaughtthypeoplethethingswhichthelordthygodhath",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "words",
+    "Specifies which words: those spoken to Benjamin."
+   ],
+   "reader_b": [
+    "identifies",
+    "words",
+    "Specifies which words: those I have spoken."
+   ]
+  },
+  {
+   "id": "mosiah 3:22 @58",
+   "key": "whichthelordthygodhathcommandedthee|andevenatthistimewhenthoushalthavetaughtthypeoplethethingswhichthelordthygodhath",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "things",
+    "Tells which things: those God commanded."
+   ],
+   "reader_b": [
+    "identifies",
+    "things",
+    "Specifies which things he taught: what God commanded."
+   ]
+  },
+  {
+   "id": "mosiah 3:25 @74",
+   "key": "whichdothcausethemtoshrinkfromthepresenceofthelordintoastateofmiseryandendlesstormentfromwhencetheycannomorereturn|andiftheybeeviltheyareconsignedtoanawfulviewoftheirownguiltandabominationswhichd",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "view",
+    "Their awful view of guilt is specified; clause adds its effect."
+   ],
+   "reader_b": [
+    "describes",
+    "view",
+    "The awful view of their guilt is already specified; clause adds its effect."
+   ]
+  },
+  {
+   "id": "mosiah 3:26 @48",
+   "key": "whichjusticecouldnomoredenyuntothemthanitcoulddenythatadamshouldfallbecauseofhispartakingoftheforbiddenfruit|thereforetheyhavedrunkoutofthecupofthewrathofgodwhichjusticecouldnomoredenyuntot",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "cup",
+    "'the cup of the wrath of God' already identified; clause adds a comment on justice."
+   ],
+   "reader_b": [
+    "describes",
+    "cup",
+    "'Cup of the wrath of God' already specific; clause comments on its inevitability."
+   ]
+  },
+  {
+   "id": "mosiah 3:27 @42",
+   "key": "whoseflamesareunquenchableandwhosesmokeascendethupforeverandever|andtheirtormentisasalakeoffireandbrimstonewhoseflamesareunquenchableandwhosesmok",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "lake",
+    "Adds the lake's features (flames, smoke); does not choose among lakes."
+   ],
+   "reader_b": [
+    "describes",
+    "lake of fire",
+    "Adds qualities of the lake of fire; referent unchanged when removed."
+   ]
+  },
+  {
+   "id": "mosiah 3:3 @35",
+   "key": "whichishalltellthee|andhesaiduntomeawakeandhearthewordswhichishalltelltheeforbeholdiamcometodeclareu",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "words",
+    "Which words: the ones he is about to tell."
+   ],
+   "reader_b": [
+    "identifies",
+    "words",
+    "'Hear the words' is vague without it; clause specifies which words."
+   ]
+  },
+  {
+   "id": "mosiah 3:6 @39",
+   "key": "whichdwellintheheartsofthechildrenofmen|andheshallcastoutdevilsortheevilspiritswhichdwellintheheartsofthechildrenofmen",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "spirits",
+    "Glosses devils as the spirits dwelling in men's hearts, the ones cast out."
+   ],
+   "reader_b": [
+    "identifies",
+    "spirits",
+    "The evil spirits dwelling in men's hearts; clause specifies which."
+   ]
+  },
+  {
+   "id": "mosiah 4:1 @50",
+   "key": "ofspeakingthewordswhichhadbeendelivereduntohimbytheangelofthelord|andnowitcametopassthatwhenkingbenjaminhadmadeanendofspeakingthewordswhichhadbeen",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "end",
+    "Complement says what he made an end of: speaking the words."
+   ],
+   "reader_b": [
+    "identifies",
+    "end",
+    "Complement of 'end'; says what he finished."
+   ]
+  },
+  {
+   "id": "mosiah 4:11 @166",
+   "key": "whichcausethsuchexceedinglygreatjoyinyoursoulsevensoiwouldthatyeshouldrememberandalwaysretaininremembrancethegreatnessof|andagainisayuntoyouasihavesaidbeforethatasyehavecometotheknowledgeofthegloryofgo",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "remission",
+    "Antecedent is the remission already named; clause adds that it causes joy."
+   ],
+   "reader_b": [
+    "describes",
+    "remission",
+    "Remission already specified; clause adds its effect (joy)."
+   ]
+  },
+  {
+   "id": "mosiah 4:11 @479",
+   "key": "whichistocome|andagainisayuntoyouasihavesaidbeforethatasyehavecometotheknowledgeofthegloryofgo",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "that",
+    "Demonstrative pronoun head; clause supplies the referent."
+   ],
+   "reader_b": [
+    "identifies",
+    "that",
+    "Demonstrative head 'that which'; clause defines the thing."
+   ]
+  },
+  {
+   "id": "mosiah 4:11 @492",
+   "key": "whichwasspokenbythemouthoftheangel|andagainisayuntoyouasihavesaidbeforethatasyehavecometotheknowledgeofthegloryofgo",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "that",
+    "'That which is to come' is already identified; second clause adds the source."
+   ],
+   "reader_b": [
+    "describes",
+    "that (which is to come)",
+    "'That which is to come' already defined; second clause adds its source."
+   ]
+  },
+  {
+   "id": "mosiah 4:13 @21",
+   "key": "toinjureoneanotherbuttolivepeaceablyandtorendertoeverymanaccordingtothatwhichishisdue|andyewillnothaveamindtoinjureoneanotherbuttolivepeaceablyandtorendertoeverymanac",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "mind",
+    "Infinitive complement gives the content of the mind (intent)."
+   ],
+   "reader_b": [
+    "identifies",
+    "mind",
+    "Infinitive complement says what kind of mind."
+   ]
+  },
+  {
+   "id": "mosiah 4:14 @189",
+   "key": "whichhathbeenspokenofbyourfathers|andyewillnotsufferyourchildrenthattheygohungryornakedneitherwillyesufferthatthey",
+   "verdict": "undecided",
+   "reader_a": [
+    "describes",
+    "spirit",
+    "'The evil spirit' is the devil, already unique; clause adds a source."
+   ],
+   "reader_b": [
+    "identifies",
+    "spirit",
+    "Predicate nominal; clause identifies the devil as the spirit the fathers spoke of."
+   ]
+  },
+  {
+   "id": "mosiah 4:19 @84",
+   "key": "whichwehaveforbothfoodandraimentandforgoldandforsilverandforallthericheswhichwehaveofeverykind|dowenotalldependuponthesamebeingevengodforallthesubstancewhichwehaveforbothfooda",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "substance",
+    "'all the substance which we have' restricts substance to ours."
+   ],
+   "reader_b": [
+    "identifies",
+    "substance",
+    "All the substance we have; removal broadens the claim."
+   ]
+  },
+  {
+   "id": "mosiah 4:22 @127",
+   "key": "forwithholdingyoursubstancewhichdothnotbelongtoyoubuttogod|andifyejudgethemanwhoputtethuphispetitiontoyouforyoursubstancethatheperishnotand",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "substance",
+    "'Your substance' already identified; clause adds that it belongs to God."
+   ],
+   "reader_b": [
+    "describes",
+    "substance",
+    "'Your substance' is already specific; clause adds whose it really is."
+   ]
+  },
+  {
+   "id": "mosiah 4:22 @154",
+   "key": "whichdothnotbelongtoyoubuttogod|andifyejudgethemanwhoputtethuphispetitiontoyouforyoursubstancethatheperishnotand",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "substance",
+    "'your substance' already identified; clause adds that it belongs to God."
+   ],
+   "reader_b": [
+    "describes",
+    "substance",
+    "'Your substance' already specific; clause adds a comment on its ownership."
+   ]
+  },
+  {
+   "id": "mosiah 4:22 @18",
+   "key": "whoputtethuphispetitiontoyouforyoursubstancethatheperishnotandcondemnhim|andifyejudgethemanwhoputtethuphispetitiontoyouforyoursubstancethatheperishnotand",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "man",
+    "Tells which man: the one who petitions you."
+   ],
+   "reader_b": [
+    "identifies",
+    "man",
+    "Specifies which man: the one petitioning you. 'and condemn him' belongs to the main clause."
+   ]
+  },
+  {
+   "id": "mosiah 4:24 @90",
+   "key": "whodenythebeggar|andagainisayuntothepooryewhohavenotandyethavesufficientthatyeremainfromdaytodayi",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "you",
+    "Pronoun head 'all you who'; clause picks out which hearers."
+   ],
+   "reader_b": [
+    "identifies",
+    "you",
+    "Pronoun head 'all you who'; clause supplies the referent."
+   ]
+  },
+  {
+   "id": "mosiah 4:25 @108",
+   "key": "whichyehavenotreceived|andnowifyesaythisinyourheartsyeremainguiltlessotherwiseyearecondemnedandyourcond",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "that",
+    "Demonstrative pronoun head; clause supplies the referent."
+   ],
+   "reader_b": [
+    "identifies",
+    "that",
+    "Demonstrative head 'that which'; clause defines the thing."
+   ]
+  },
+  {
+   "id": "mosiah 4:26 @29",
+   "key": "whichihavespokenuntoyou|andnowforthesakeofthesethingswhichihavespokenuntoyouthatisforthesakeofretaininga",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "things",
+    "Demonstrative 'these things' points ahead to the clause."
+   ],
+   "reader_b": [
+    "identifies",
+    "things",
+    "Demonstrative head 'these things which'; clause specifies them."
+   ]
+  },
+  {
+   "id": "mosiah 4:26 @68",
+   "key": "ofretainingaremissionofyoursinsfromdaytoday|andnowforthesakeofthesethingswhichihavespokenuntoyouthatisforthesakeofretaininga",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "sake",
+    "Complement says which sake: retaining a remission of sins."
+   ],
+   "reader_b": [
+    "identifies",
+    "sake",
+    "Prepositional complement of 'sake'; without it the phrase says nothing."
+   ]
+  },
+  {
+   "id": "mosiah 4:3 @188",
+   "key": "whichtheyhadinjesuschristwhoshouldcomeaccordingtothewordswhichkingbenjaminhadspokenuntothem|anditcametopassthataftertheyhadspokenthesewordsthespiritofthelordcameuponthemand",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "faith",
+    "Which faith: the faith they had in Jesus Christ."
+   ],
+   "reader_b": [
+    "identifies",
+    "faith",
+    "Specifies which faith: that they had in Christ."
+   ]
+  },
+  {
+   "id": "mosiah 4:3 @213",
+   "key": "whoshouldcome|anditcametopassthataftertheyhadspokenthesewordsthespiritofthelordcameuponthemand",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "Christ",
+    "Jesus Christ is a name, fully identified; clause adds that he should come."
+   ],
+   "reader_b": [
+    "describes",
+    "Jesus Christ",
+    "Proper name fully identifies; clause adds that he should come."
+   ]
+  },
+  {
+   "id": "mosiah 4:3 @245",
+   "key": "whichkingbenjaminhadspokenuntothem|anditcametopassthataftertheyhadspokenthesewordsthespiritofthelordcameuponthemand",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "words",
+    "Specifies which words: those Benjamin had spoken."
+   ],
+   "reader_b": [
+    "identifies",
+    "words",
+    "Specifies which words: those Benjamin spoke."
+   ]
+  },
+  {
+   "id": "mosiah 4:30 @146",
+   "key": "yehaveheardconcerningthecomingofourlordevenuntotheendofyourlives|butthismuchicantellyouthatifyedonotwatchyourselvesandyourthoughtsandyourwordsand",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "what",
+    "Free relative 'what'; clause is the whole reference."
+   ],
+   "reader_b": [
+    "identifies",
+    "what",
+    "Free relative 'what'; clause supplies the referent."
+   ]
+  },
+  {
+   "id": "mosiah 4:6 @160",
+   "key": "whichhasbeenpreparedfromthefoundationoftheworldthattherebysalvationmightcometohimthatshouldputhistrustinthelordandshould|isayuntoyouifyehavecometoaknowledgeofthegoodnessofgodandhismatchlesspowerandhisw",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "atonement",
+    "The atonement is unique; clause adds when prepared and its purpose."
+   ],
+   "reader_b": [
+    "describes",
+    "atonement",
+    "'The atonement' is a unique referent; clause adds when prepared."
+   ]
+  },
+  {
+   "id": "mosiah 4:7 @116",
+   "key": "whicheverweresincethefallofadamorwhoareorwhoevershallbeevenuntotheendoftheworld|isaythatthisisthemanwhoreceivethsalvationthroughtheatonementwhichwaspreparedfrom",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "mankind",
+    "'All mankind' is already total; clauses spell out past, present, future."
+   ],
+   "reader_b": [
+    "describes",
+    "mankind",
+    "All mankind already total; clause amplifies, referent unchanged."
+   ]
+  },
+  {
+   "id": "mosiah 4:7 @147",
+   "key": "orwhoare|isaythatthisisthemanwhoreceivethsalvationthroughtheatonementwhichwaspreparedfrom",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "mankind",
+    "'all mankind' is already total; the clauses only spell out its extent in time."
+   ],
+   "reader_b": [
+    "describes",
+    "mankind",
+    "'All mankind' already total; clauses elaborate its extent across time."
+   ]
+  },
+  {
+   "id": "mosiah 4:7 @20",
+   "key": "whoreceivethsalvationthroughtheatonementwhichwaspreparedfromthefoundationoftheworldforallmankindwhicheverweresincethefal|isaythatthisisthemanwhoreceivethsalvationthroughtheatonementwhichwaspreparedfrom",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "man",
+    "'This is the man who...': clause defines which man."
+   ],
+   "reader_b": [
+    "identifies",
+    "man",
+    "'This is the man' says nothing without it; clause defines which man."
+   ]
+  },
+  {
+   "id": "mosiah 4:7 @60",
+   "key": "whichwaspreparedfromthefoundationoftheworldforallmankindwhicheverweresincethefallofadamorwhoareorwhoevershallbeevenuntot|isaythatthisisthemanwhoreceivethsalvationthroughtheatonementwhichwaspreparedfrom",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "atonement",
+    "The atonement is unique; clause adds when and for whom prepared."
+   ],
+   "reader_b": [
+    "describes",
+    "atonement",
+    "'The atonement' is a unique referent; clause adds when and for whom prepared."
+   ]
+  },
+  {
+   "id": "mosiah 4:8 @124",
+   "key": "wherebymancanbesavedexcepttheconditionswhichihavetoldyou|andthereisnoneothersalvationsavethiswhichhathbeenspokenofneitherarethereanycondi",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "conditions",
+    "Which conditions: those whereby man can be saved."
+   ],
+   "reader_b": [
+    "identifies",
+    "conditions",
+    "Restricts 'any conditions' to those whereby man is saved."
+   ]
+  },
+  {
+   "id": "mosiah 4:8 @163",
+   "key": "whichihavetoldyou|andthereisnoneothersalvationsavethiswhichhathbeenspokenofneitherarethereanycondi",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "conditions",
+    "Which conditions: those I have told you."
+   ],
+   "reader_b": [
+    "identifies",
+    "conditions",
+    "Specifies which conditions: those he has told them."
+   ]
+  },
+  {
+   "id": "mosiah 4:9 @175",
+   "key": "whichthelordcancomprehend|believeingodbelievethatheisandthathecreatedallthingsbothinheavenandinearthbeliev",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "things",
+    "Tells which things: those the Lord can comprehend."
+   ],
+   "reader_b": [
+    "identifies",
+    "things",
+    "Without it the claim becomes 'man comprehends not all things', a different claim."
+   ]
+  },
+  {
+   "id": "mosiah 5:1 @124",
+   "key": "whichhehadspokenuntothem|andnowitcametopassthatwhenkingbenjaminhadthusspokentohispeoplehesentamongthemdes",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "words",
+    "Tells which words: the ones he had spoken."
+   ],
+   "reader_b": [
+    "identifies",
+    "words",
+    "Specifies which words: those he had just spoken."
+   ]
+  },
+  {
+   "id": "mosiah 5:12 @52",
+   "key": "writtenalwaysinyourhearts|isayuntoyouiwouldthatyeshouldremembertoretainthenamewrittenalwaysinyourheartstha",
+   "verdict": "undecided",
+   "reader_a": [
+    "unsure",
+    "name",
+    "'Written always in your hearts' likely object predicative (keep it written), not a modifier."
+   ],
+   "reader_b": [
+    "identifies",
+    "name",
+    "Integral to 'retain the name'; deleting drops where the name is kept."
+   ]
+  },
+  {
+   "id": "mosiah 5:15 @240",
+   "key": "whocreatedallthingsinheavenandinearthwhoisgodaboveall|thereforeiwouldthatyeshouldbesteadfastandimmovablealwaysaboundingingoodworksthat",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "him",
+    "Pronoun head 'him who created all things'; later 'who is God' adds."
+   ],
+   "reader_b": [
+    "identifies",
+    "him",
+    "Pronoun head 'him who'; restrictive."
+   ]
+  },
+  {
+   "id": "mosiah 5:15 @277",
+   "key": "whoisgodaboveall|thereforeiwouldthatyeshouldbesteadfastandimmovablealwaysaboundingingoodworksthat",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "him",
+    "'Him who created all things' already identified; second clause adds."
+   ],
+   "reader_b": [
+    "describes",
+    "him",
+    "'Him who created all things' already identified; stacked clause adds a description."
+   ]
+  },
+  {
+   "id": "mosiah 5:2 @152",
+   "key": "whichhaswroughtamightychangeinusorinourhearts|andtheyallcriedwithonevoicesayingyeawebelieveallthewordswhichthouhastspokenuntou",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "Spirit",
+    "The Spirit of the Lord is unique; clause adds what it did."
+   ],
+   "reader_b": [
+    "describes",
+    "Spirit",
+    "Spirit of the Lord Omnipotent is unique; clause adds what it did."
+   ]
+  },
+  {
+   "id": "mosiah 5:3 @100",
+   "key": "whichistocome|andweourselvesalsothroughtheinfinitegoodnessofgodandthemanifestationsofhisspirit",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "that",
+    "'that which is to come' - demonstrative head."
+   ],
+   "reader_b": [
+    "identifies",
+    "that",
+    "Demonstrative head 'that which'; restrictive."
+   ]
+  },
+  {
+   "id": "mosiah 5:4 @40",
+   "key": "whichourkinghasspokenuntous|anditisthefaithwhichwehavehadonthethingswhichourkinghasspokenuntousthathasbrough",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "things",
+    "Which things: those the king has spoken."
+   ],
+   "reader_b": [
+    "identifies",
+    "things",
+    "Specifies which things: those the king spoke."
+   ]
+  },
+  {
+   "id": "mosiah 5:7 @26",
+   "key": "whichyehavemade|andnowbecauseofthecovenantwhichyehavemadeyeshallbecalledthechildrenofchristhisso",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "covenant",
+    "Which covenant: the one ye have made."
+   ],
+   "reader_b": [
+    "identifies",
+    "covenant",
+    "Specifies which covenant: the one ye have made."
+   ]
+  },
+  {
+   "id": "mosiah 6:1 @111",
+   "key": "whohadenteredintoacovenantwithgodtokeephiscommandments|andnowkingbenjaminthoughtitwasexpedientafterhavingfinishedspeakingtothepeopletha",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "those",
+    "Pronoun head; clause picks out whose names."
+   ],
+   "reader_b": [
+    "identifies",
+    "those",
+    "Pronoun head 'all those who'; clause defines whose names were taken."
+   ]
+  },
+  {
+   "id": "mosiah 6:3 @305",
+   "key": "whichtheyhadmade|andagainitcametopassthatwhenkingbenjaminhadmadeanendofallthesethingsandhadconsec",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "oath",
+    "Tells which oath: the one they had made."
+   ],
+   "reader_b": [
+    "identifies",
+    "oath",
+    "Specifies which oath: the one they had made."
+   ]
+  },
+  {
+   "id": "mosiah 6:7 @163",
+   "key": "whichhisfatherhaddoneinallthings|andhealsohimselfdidtilltheearththattherebyhemightnotbecomeburdensometohispeoplet",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "that",
+    "Demonstrative pronoun head 'that which'; clause supplies the reference."
+   ],
+   "reader_b": [
+    "identifies",
+    "that",
+    "Pronoun head 'that which'; clause supplies the content."
+   ]
+  },
+  {
+   "id": "mosiah 7:1 @118",
+   "key": "whowentuptodwellinthelandoflehinephi|andnowitcametopassthatafterkingmosiahhadhadcontinualpeaceforthespaceofthreeyears",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "people",
+    "Which people: those who went up to Lehi-Nephi."
+   ],
+   "reader_b": [
+    "identifies",
+    "people",
+    "Specifies which people: those who went to Lehi-Nephi."
+   ]
+  },
+  {
+   "id": "mosiah 7:1 @222",
+   "key": "theyleftthelandofzarahemla|andnowitcametopassthatafterkingmosiahhadhadcontinualpeaceforthespaceofthreeyears",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "time",
+    "Tells which time: when they left Zarahemla."
+   ],
+   "reader_b": [
+    "identifies",
+    "time",
+    "Specifies which time; 'from the time' alone is empty."
+   ]
+  },
+  {
+   "id": "mosiah 7:16 @110",
+   "key": "whichwasnorthofshilom|andnowkinglimhicommandedhisguardsthattheyshouldnomorebindammonnorhisbrethrenbutc",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "hill",
+    "Picks out which hill: the one north of Shilom."
+   ],
+   "reader_b": [
+    "identifies",
+    "hill",
+    "Tells which hill to go to."
+   ]
+  },
+  {
+   "id": "mosiah 7:18 @250",
+   "key": "whichhavebeeninvain|anditcametopassthatwhentheyhadgatheredthemselvestogetherthathespakeuntotheminthi",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "strugglings",
+    "'Our many strugglings' already identified; clause adds that they failed."
+   ],
+   "reader_b": [
+    "describes",
+    "strugglings",
+    "'Our many strugglings' already specific; clause adds a comment."
+   ]
+  },
+  {
+   "id": "mosiah 7:19 @114",
+   "key": "whobroughtthechildrenofisraeloutofthelandofegypt|thereforeliftupyourheadsandrejoiceandputyourtrustingodinthatgodwhowasthegodofabr",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "God",
+    "Demonstrative 'that God' points ahead to the clause."
+   ],
+   "reader_b": [
+    "identifies",
+    "God",
+    "Demonstrative head 'that God who'; restrictive."
+   ]
+  },
+  {
+   "id": "mosiah 7:19 @cal5",
+   "key": "whobroughtthechildrenofisraeloutofthelandofegypt|thereforeliftupyourheadsandrejoiceandputyourtrustingodinthatgodwhowasthegodofabr",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "God",
+    "Demonstrative head 'that God' points ahead to the clause."
+   ],
+   "reader_b": [
+    "identifies",
+    "God",
+    "Demonstrative head 'that God who'; clause identifies which God."
+   ]
+  },
+  {
+   "id": "mosiah 7:21 @169",
+   "key": "whohavingenteredintoatreatywithkingzeniffandhavingyieldedupintohishandsthepossessionsofapartofthelandoreventhecityoflehi|andyeallarewitnessesthisdaythatzeniffwhowasmadekingoverthispeoplehebeingoverzeal",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "Laman",
+    "King Laman is named; clause adds his actions."
+   ],
+   "reader_b": [
+    "describes",
+    "Laman",
+    "King Laman is named; clause adds what he did."
+   ]
+  },
+  {
+   "id": "mosiah 7:22 @32",
+   "key": "ofbringingthispeopleintosubjectionorintobondage|andallthishedidforthesolepurposeofbringingthispeopleintosubjectionorintobondage",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "purpose",
+    "Of-phrase states which purpose; complement of the noun."
+   ],
+   "reader_b": [
+    "identifies",
+    "purpose",
+    "'The sole purpose' is empty without the of-phrase defining it."
+   ]
+  },
+  {
+   "id": "mosiah 7:24 @32",
+   "key": "whichwehavetomourn|yeaisayuntoyougreatarethereasonswhichwehavetomournforbeholdhowmanyofourbrethrenh",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "reasons",
+    "Specifies which reasons: those we have to mourn."
+   ],
+   "reader_b": [
+    "identifies",
+    "reasons",
+    "Specifies which reasons: those we have to mourn."
+   ]
+  },
+  {
+   "id": "mosiah 7:26 @51",
+   "key": "whotoldthemoftheirwickednessandabominations|andaprophetofthelordhavetheyslainyeaachosenmanofgodwhotoldthemoftheirwickednessa",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "man",
+    "The prophet (Abinadi) is already in view; clause adds what he did."
+   ],
+   "reader_b": [
+    "describes",
+    "man (the prophet)",
+    "Appositive to the slain prophet; clause adds what he did."
+   ]
+  },
+  {
+   "id": "mosiah 7:31 @67",
+   "key": "whichbringethimmediatedestruction|andagainhesaithifmypeopleshallsowfilthinesstheyshallreaptheeastwindwhichbringeth",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "wind",
+    "'The east wind' already specific; clause adds its effect."
+   ],
+   "reader_b": [
+    "describes",
+    "wind",
+    "'The east wind' is a fixed referent; clause adds its property."
+   ]
+  },
+  {
+   "id": "mosiah 7:7 @34",
+   "key": "whowereinthelandofnephiandinthelandofshilom|andbeholdtheymetthekingofthepeoplewhowereinthelandofnephiandinthelandofshilomand",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "people",
+    "Which people: those in the lands of Nephi and Shilom."
+   ],
+   "reader_b": [
+    "identifies",
+    "people",
+    "Specifies which people the king ruled: those in Nephi and Shilom."
+   ]
+  },
+  {
+   "id": "mosiah 7:8 @191",
+   "key": "whichheshouldaskthem|anditcametopasswhentheyhadbeeninprisontwodaystheywereagainbroughtbeforethekingan",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "questions",
+    "Which questions: those the king should ask."
+   ],
+   "reader_b": [
+    "identifies",
+    "questions",
+    "Specifies which questions: those the king would ask."
+   ]
+  },
+  {
+   "id": "mosiah 7:9 @112",
+   "key": "whichwasthelandoftheirfatherswhowasmadeakingbythevoiceofthepeople|andhesaiduntothembeholdiamlimhithesonofnoahwhowasthesonofzeniffwhocameupoutofthe",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "land",
+    "'this land' already identified; clause adds its history."
+   ],
+   "reader_b": [
+    "describes",
+    "land",
+    "'This land' already identified; clauses add facts about land and Zeniff."
+   ]
+  },
+  {
+   "id": "mosiah 7:9 @141",
+   "key": "whowasmadeakingbythevoiceofthepeople|andhesaiduntothembeholdiamlimhithesonofnoahwhowasthesonofzeniffwhocameupoutofthe",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "Zeniff",
+    "Named person; clause adds he was made king."
+   ],
+   "reader_b": [
+    "describes",
+    "Zeniff",
+    "Proper name Zeniff is identified; clause adds a fact."
+   ]
+  },
+  {
+   "id": "mosiah 7:9 @43",
+   "key": "whowasthesonofzeniffwhocameupoutofthelandofzarahemlatoinheritthislandwhichwasthelandoftheirfatherswhowasmadeakingbythevo|andhesaiduntothembeholdiamlimhithesonofnoahwhowasthesonofzeniffwhocameupoutofthe",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "Noah",
+    "Noah is named; clause adds his ancestry."
+   ],
+   "reader_b": [
+    "describes",
+    "Noah",
+    "Noah is named; clause adds his lineage."
+   ]
+  },
+  {
+   "id": "mosiah 7:9 @63",
+   "key": "whocameupoutofthelandofzarahemlatoinheritthislandwhichwasthelandoftheirfatherswhowasmadeakingbythevoiceofthepeople|andhesaiduntothembeholdiamlimhithesonofnoahwhowasthesonofzeniffwhocameupoutofthe",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "Zeniff",
+    "Named person; clause adds his history, not 'son'."
+   ],
+   "reader_b": [
+    "describes",
+    "Zeniff",
+    "Proper name Zeniff; clause adds his history."
+   ]
+  },
+  {
+   "id": "mosiah 8:1 @183",
+   "key": "whowereinthelandofzarahemla|anditcametopassthatafterkinglimhihadmadeanendofspeakingtohispeopleforhespakemany",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "brethren",
+    "Which brethren: those in the land of Zarahemla."
+   ],
+   "reader_b": [
+    "identifies",
+    "brethren",
+    "Specifies which brethren: those in Zarahemla."
+   ]
+  },
+  {
+   "id": "mosiah 8:12 @173",
+   "key": "whohavebeendestroyed|andisayuntotheeagainknowestthouofanyonethatcantranslateforiamdesirousthatthesere",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "people",
+    "Which people: the ones who were destroyed; without it the remnant is unspecified."
+   ],
+   "reader_b": [
+    "identifies",
+    "people",
+    "Picks out which people: the destroyed one whose records these are."
+   ]
+  },
+  {
+   "id": "mosiah 8:12 @193",
+   "key": "fromwhencetheserecordscame|andisayuntotheeagainknowestthouofanyonethatcantranslateforiamdesirousthatthesere",
+   "verdict": "undecided",
+   "reader_a": [
+    "unsure",
+    "people",
+    "Destroyed people already picked out; 'from whence' may add or further specify them."
+   ],
+   "reader_b": [
+    "describes",
+    "people",
+    "People already identified by 'who have been destroyed'; adds records' origin."
+   ]
+  },
+  {
+   "id": "mosiah 8:12 @268",
+   "key": "whohavebeendestroyed|andisayuntotheeagainknowestthouofanyonethatcantranslateforiamdesirousthatthesere",
+   "verdict": "undecided",
+   "reader_a": [
+    "describes",
+    "people",
+    "'This very people' already identified as the records' source; clause repeats known fact."
+   ],
+   "reader_b": [
+    "identifies",
+    "people",
+    "Demonstrative head 'this very people who'; clause ties it to the destroyed people."
+   ]
+  },
+  {
+   "id": "mosiah 8:14 @91",
+   "key": "andwhohasthishighgiftfromgod|andbeholdthekingofthepeoplewhoareinthelandofzarahemlaisthemanthatiscommandedtodo",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "man",
+    "Coordinated with the identifying 'that is commanded'; together they pick out which man."
+   ],
+   "reader_b": [
+    "identifies",
+    "man",
+    "Coordinated with restrictive 'that is commanded'; jointly identifies the man."
+   ]
+  },
+  {
+   "id": "mosiah 8:19 @201",
+   "key": "ofunfoldingallsuchmysteriestothechildrenofmen|andnowwhenammonhadmadeanendofspeakingthesewordsthekingrejoicedexceedinglyandgave",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "purpose",
+    "Of-phrase states which purpose; complement of the noun."
+   ],
+   "reader_b": [
+    "identifies",
+    "purpose",
+    "'The purpose' is empty without the of-phrase defining it."
+   ]
+  },
+  {
+   "id": "mosiah 8:21 @22",
+   "key": "whichfleethfromtheshepherdandscatterethandaredriven|yeatheyareasawildflockwhichfleethfromtheshepherdandscatterethandaredrivenandared",
+   "verdict": "undecided",
+   "reader_a": [
+    "identifies",
+    "flock",
+    "Clause defines the kind of flock the simile depends on."
+   ],
+   "reader_b": [
+    "unsure",
+    "flock",
+    "Simile: clause may define the kind of flock or describe a wild flock."
+   ]
+  },
+  {
+   "id": "mosiah 8:3 @38",
+   "key": "whichkingbenjaminhadtaughtthem|andhealsorehearseduntothemthelastwordswhichkingbenjaminhadtaughtthemandexplained",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "words",
+    "Specifies which last words: those Benjamin taught."
+   ],
+   "reader_b": [
+    "identifies",
+    "words",
+    "Specifies which last words: those Benjamin taught."
+   ]
+  },
+  {
+   "id": "mosiah 8:8 @177",
+   "key": "whichwascoveredwithbonesofmenandofbeasts|andtheywerelostinthewildernessforthespaceofmanydaysyettheywerediligentandfoundno",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "land",
+    "Indefinite land is picked out only by this clause; it defines which land."
+   ],
+   "reader_b": [
+    "identifies",
+    "land",
+    "Indefinite head; without the clause the discovery claim loses its content."
+   ]
+  },
+  {
+   "id": "mosiah 8:8 @286",
+   "key": "whichhadbeenpeopledwithapeoplewhowereasnumerousasthehostsofisrael|andtheywerelostinthewildernessforthespaceofmanydaysyettheywerediligentandfoundno",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "land",
+    "Indefinite 'a land'; clause carries what kind of land was discovered."
+   ],
+   "reader_b": [
+    "identifies",
+    "land",
+    "Repeated 'discovered a land' is empty without the clause."
+   ]
+  },
+  {
+   "id": "mosiah 8:8 @316",
+   "key": "whowereasnumerousasthehostsofisrael|andtheywerelostinthewildernessforthespaceofmanydaysyettheywerediligentandfoundno",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "people",
+    "Indefinite 'a people'; the clause carries the claim about which kind of people."
+   ],
+   "reader_b": [
+    "identifies",
+    "people",
+    "Without the clause 'peopled with a people' is empty; clause carries the content."
+   ]
+  },
+  {
+   "id": "mosiah 8:9 @82",
+   "key": "whicharefilledwithengravings|andforatestimonythatthethingsthattheyhadsaidaretruetheyhavebroughttwentyfourplat",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "plates",
+    "Newly introduced plates; clause adds a feature, parallel to 'they are of pure gold'."
+   ],
+   "reader_b": [
+    "describes",
+    "plates",
+    "Same twenty-four plates without it; clause adds a feature."
+   ]
+  },
+  {
+   "id": "mosiah 9:16 @126",
+   "key": "whichwecouldinvent|anditcametopassthatididarmthemwithbowsandwitharrowswithswordsandwithcimetersandw",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "weapons",
+    "'All manner of weapons which we could invent': clause restricts the set."
+   ],
+   "reader_b": [
+    "identifies",
+    "weapons",
+    "'All manner of weapons' limited to those they could invent."
+   ]
+  },
+  {
+   "id": "mosiah 9:4 @101",
+   "key": "whichwasneartothelandofourfathers|neverthelessaftermanydayswanderinginthewildernesswepitchedourtentsintheplacewher",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "place",
+    "Place already identified by where-clause; this adds its location."
+   ],
+   "reader_b": [
+    "describes",
+    "place",
+    "Place already identified by 'where our brethren were slain'; clause adds location."
+   ]
+  }
+ ]
+}

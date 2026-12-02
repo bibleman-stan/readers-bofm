@@ -9,7 +9,7 @@ several decisions carries one ID per decision, so each can be closed on its own.
 - **To close one, say so by ID:** *"close a7: waive"*.
 - **When closed, it leaves this file** and is entered in the log under the same ID.
 - **IDs are never renumbered or reused.** A new decision takes the next unused number
-  (next: **a69**).
+  (next: **a71**).
 - **No decision hides** (Stan, 2026-12-01): every open question for Stan — including one
   raised in chat, in a proposal or in an evidence file — has an entry here until he closes
   it. Method questions live in `atu-method/Pending-Decisions.md`, theory in
@@ -20,92 +20,20 @@ place to look, in every repo.
 
 ---
 
-### a68 — [2026-12-02] The 166 verses held on the old parse: give them the restored parse when the w37 engine ships?
+## Decided by Claude under Stan's delegation (2026-12-02)
 
-**Context.** a64–a66 are written for 841 verses, with no visible change ([`2-evidence/a64-parse-restore-2026-12-02.md`](2-evidence/a64-parse-restore-2026-12-02.md)). In the other 166, the honest parse would change the lines, and a blind read found the joins there mostly over-merge and 7 splits cutting grammar. The published lines in those verses were right for the wrong reason: the line rules leaned on June's contaminated parse edits.
+Stan, 2026-12-02: *"Make the correct decisions on your open items (including m40 and describe-vs-identify) in light of that objective, record them in Pending-Decisions.md, and proceed."* The objective: *"better, more granular line splits"*, with Mosiah 18 as the sampling passage, *"while staying consistent with the wiki's rulings."*
 
-Three gaps in the live line engine are behind it:
-- the coordinated-verb rule, **a67** (now decided: a weight in the w37 engine);
-- the missing grammar bars, which the w37 simulation already has;
-- your join-defaults, which the blind reader judged worse for young readers. That is for the w37 sheet.
+Each is logged in [`Decision-Log.md`](Decision-Log.md) under its ID. **To overrule one, say so by ID**; it then reopens here.
 
-**Options:**
-- **(a)** Hold these 166 verses on the current parse until the w37 engine ships (it carries the grammar bars, and a67's weight). Then write the restored parse there and measure again.
-- **(b)** Fix the live engine's gaps now, separately from w37, then write.
-- **(c)** Write the restored parse now and accept the line changes.
-
-**Recommend: (a).** The w37 engine is where those fixes already live, so one measured change beats two. Con: the 166 verses keep June's contaminated parse until then, including the last 4 malformed trees.
-
----
-
-### a61 — [2026-12-02] Launch agents to check the parse where it decides a line?
-
-**Context.** You asked: "is it time to launch a horde on the UD and make sure it's correct?". The lever-2 review, confirmed by a hostile check, answers part of that:
-- The June edits are all still live: 2,454 words.
-- On two independent samples, about 4 in 10 are plain grammar, about a quarter are line rulings written into the parse, and about 1 in 5 are wrong.
-- **Correcting this entry's earlier claims:**
-  - the June pipeline's two blind audits did *not* gate what shipped; the mass runs used a propose-only path;
-  - all 781 earlier candidates were already run;
-  - the LLM-made second parse is too damaged to be a witness as it stands (218 malformed trees).
-
-**Options:**
-- **(a) Aimed, rebuilt.** Compare parses only where the simulation takes or bars a split. Send disagreements to a new, line-blind proposer whose prompt quotes only UD guidelines and the zero-punctuation rule, then to a line-blind second reader. A tree-validity gate checks every result. Not the existing `build_ud_*` scripts.
-- **(b) Everything.** The same, over every attachment.
-- **(c) Not yet.**
-
-**Recommend: (a), after a64 and after the prompts and gate are rebuilt.** Con: a large agent run that needs your explicit go-ahead; nothing is published without the usual gates.
+- **a69**: m40's subject bar in the w37 engine: a bar or a weight? → **Weight (−2)**; **refined by atu-method m93** the same day: the bar holds between two coordinated members and before a bare member; the −2 weight applies at an apposition, a describing relative and a series of three or more (`SEAM_M40=m93`, the default).
+- **a70**: Describe or identify: a relative or participle the words cannot classify. → **Resolve each case by v3 adjudication (m41), not by a default.** Two line-blind readers judge each case independently, with a which-one test and a removal test (Quirk §17.3). Only where both answer *describes* does the clause become a seam, weighted like a relative on a name (0). Anything else keeps the bar. Runs after the wiki's w47 cues (a name; a perfective participle; *that*, *when/where*, *that/those/such* define), as atu-method m94 adopted them, **without** the comma cue (withdrawn: punctuation has zero force). Mosiah pilot: calibration 7 of 7, agreement 92% ([`2-evidence/a70-describe-identify-pilot-2026-12-02.md`](2-evidence/a70-describe-identify-pilot-2026-12-02.md)). Also from atu-method m92: the read-aloud curve is 0/2/3, the finest of three tested that keeps every must-not case.
+- **a68**: The 166 held verses: give them the restored parse when the w37 engine ships? → **(a) Hold until the w37 engine ships**, then write and measure.
+- **a61**: Launch agents to check the parse where it decides a line? → **(a) Aimed and rebuilt**, after the w37 engine, with a line-blind prompt that quotes only UD guidelines and a tree-validity gate.
+- **a60**: Fold a58 into the w37 simulation? → **(a) Fold it in.**
+- **a58**: Re-examine the 4,457 joins no join-default ratifies? → **Through the w37 simulation (a60)**, which takes those breaks where the score clears; no separate sheet.
+- **a46**: BOFM-R19: build the 8 drafted Isaiah parser-error overrides? → **Do not build them.** The 8 verses go to a61's aimed parse check instead.
+- **a10**: Move `data/` into a numbered folder? → **Do not move it.**
 
 ---
 
-### a60 — [2026-12-02] While the w37 simulation is being judged: fold a58 into it?
-
-**Context.** a56 and a57 were ruled and shipped on 2026-12-02. What remains of this decision is a58 (4,457 joins no join-default ratifies). The w37 simulation reaches the same joins, so a separate a58 sheet would be built twice.
-
-**Options:**
-- **(a)** Fold a58 into the w37 simulation's sheet.
-- **(b)** Build a58's own sheet now, by kind of clause.
-
-**Recommend: (a).** Con: a58's joins stay as published until the simulation is judged.
-
----
-
-### a58 — [2026-12-01] Rule joins that no join-default ratifies — the method says break; re-examine them?
-
-**Context.** The matrix audit found that the rules join 4,457 sites that the matrix grades as licensed (its own rough test: a subject or registry marker, plus content of its own - not the full guard, so some will fail it) and that have no ratified join-default: trailing *until*/*while*/*when* clauses, and coordinated clauses with their own subject. Framework §2 step 3 says such a break **is taken** unless a ratified join-default or the read-aloud test joins it. So these joins are the rules' defaults, never ruled. (The 620 reason/purpose joins are ratified, a21–a23.)
-
-**Options:**
-- (a) Measure the class by kind of clause and bring a sheet, the way a53 went.
-- (b) Propose join-defaults for the kinds you'd keep joined.
-- (c) Leave it until the matrix pass ships.
-
-**Recommend: (a).** It is the largest gap between the method and the edition that the audits have found. Con: it may touch many verses; a sheet comes first.
-
----
-
-### a46 — [2026-05-16] BOFM-R19: confirm the 8 drafted Isaiah parser-error overrides and build the file?
-
-**Context.** Canon BOFM-R19 (`1-method/colometry-canon.md:1353`) plans a per-case override file for 8 Isaiah-chapter verses the parser mislabels as relative clauses, to be built "once Stan-confirmation of action values lands" (drafts: e4b2eae). No file exists.
-
-**Recommend confirm and build.** Con: eight more hand exceptions; a parse repair could make them unnecessary.
-
-*(Surfaced 2026-12-01 by atu-method's historical-decision sweep; re-checked against the repo.)*
-
----
-
-### a10 — [2026-08-07] Repo reorganisation — move `data/`?
-
-**Context.** Stage A (numbered top-level folders `1-method/` … `4-process/`) was done
-2026-08-07, and the machine went to `5-machinery/` on 2026-08-08 (closed as a9). What
-remains is the data folder.
-
-**Not moved, and why.** `index.html`, `books/`, `sw.js`, `CNAME`, `manifest.json`,
-the JS and the icons must stay at the repo root — GitHub Pages serves from root and
-the site's relative URLs depend on it. That is a hard constraint, not an oversight.
-
-**The ask — Stage C, the data (proposed, cautious).** Moving `data/` into a numbered
-folder touches ~1,016 tracked files and nearly every script's hard-coded paths, plus
-`booklist.txt`. High cost, purely navigational benefit. **Recommend not doing this
-one** unless `data/` is actively confusing you. *(The originally proposed name
-`5-text/` now collides with `5-machinery/`.)*
-
-**Procedure for any further move:** `.claude/skills/repoint-paths-safely/`.
