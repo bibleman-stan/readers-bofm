@@ -234,6 +234,8 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
       [ruling]     a method ruling, not grammar (the seam.md veto list, framework step 1's
                    interjection rule). It binds because it was ruled, and is reported as such.
       [ours]       m40's subject bar when SEAM_M40=bar: the framework's own rule, tested by the sheet.
+      [no seam]    grammatical, but no seam type opens at this position (w51: inside a distributive
+                   absolute, "every one / according to") - not a claim of ungrammaticality.
 
     Weights, not bars (w46 (a'), Stan 2026-12-02): m84, the m37 (c) / m39 bare member and, when
     SEAM_M40=weight, m40 - appended to `wts` as (delta, reason); the grammar checks below them still run.
@@ -298,7 +300,9 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # predicate; with a governed "every man" (render to every man / according to his works) it is a
     # manner adjunct. No seam inside either way. Before "every one" is a seam (Mosiah 18:27)
     if first2 == "according" and len(w1) >= 2 and " ".join((x.form or "").lower() for x in w1[-2:]) in DISTRIBUTIVE:
-        return "[grammar] no seam inside a distributive (every one / according to …; w51)"
+        # NOT a grammar bar: subject | predicate is never ungrammatical; no seam type opens here (S-g
+        # needs a heavy subject, and "he" is bound by "every one") - wiki 2026-12-02
+        return "[no seam] inside a distributive absolute (every one / according to …; w51)"
     # atu-nlp-wiki w50: an exception is not split from its absolute head, even postponed to the
     # clause end (Quirk §9.58 pp.707-08) - "teach nothing / save it were the things" (Mosiah 18:19).
     # "except for …" used adverbially is a disjunct and stays a seam
