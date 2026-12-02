@@ -28,8 +28,8 @@ except ImportError:                    # imported from elsewhere without scripts
 CONLLU = REPO / "data" / "parses" / "ensemble" / "stanza"
 
 # A clause-atom head is a clause that STANDS as its own ATU. Complements (ccomp:
-# "I know that X" — canon R17 complement integrity) and adnominal/relative clauses
-# (acl, acl:relcl: "the record which I make" — canon R19) BIND to their governor by
+# "I know that X" — canon BOFM-R17 complement integrity) and adnominal/relative clauses
+# (acl, acl:relcl: "the record which I make" — canon BOFM-R19) BIND to their governor by
 # default, so they are NOT heads here; the canon appliers refine the exceptions
 # (recitative/declarative complements split; non-restrictive relatives split).
 # NB: csubj is NOT a clause-head (a clausal subject binds to its predicate), and
@@ -47,7 +47,7 @@ def _i(v):
 # advcl marks that introduce a FRAME (temporal/conditional/concessive) — these
 # bind to their main clause (incomplete alone, fail the bidirectional test).
 # Participial advcls (no mark, "having...") are also frames. Only CAUSAL (because)
-# and PURPOSE (to/that) advcls break per canon R6/R7 (and R29 re-binds bare "to").
+# and PURPOSE (to/that) advcls break per canon BOFM-R6/BOFM-R7 (and BOFM-R29 re-binds bare "to").
 _FRAME_MARKS = {"when", "before", "after", "while", "whilst", "until", "as",
                 "if", "unless", "though", "although", "since", "whereas"}
 # Subordinators stanza often tags as advmod (ADV) rather than `mark`, esp. fronted
@@ -403,7 +403,7 @@ _POSSESSIVE = {"my", "thy", "his", "her", "its", "our", "your", "their", "mine",
 
 
 def _is_participial_absolute(tok, by_id):
-    """Canon R21 (Participial Absolute Integrity, Category A): a SUBJECT-BEARING
+    """Canon BOFM-R21 (Participial Absolute Integrity, Category A): a SUBJECT-BEARING
     participial clause - "X having Y-ed", "X being Y" - stands on its own line, apart from
     its main clause. "I, Nephi, having been born of goodly parents, / therefore I was
     taught" (1 Ne 1:1); "Alma took Helam, / he being one of the first," (Mosiah 18:12);
@@ -411,8 +411,8 @@ def _is_participial_absolute(tok, by_id):
     (18:5). Identified structurally: an adjunct (advcl / acl / parataxis / conj) whose head
     is non-finite - an -ing form, or a participle with "having/being" - or a predicate whose
     copula is "being"; it has a subject of its own (or existential "there" with one); its
-    main clause has its own subject. Exclusions per R21: a bare participial (no subject -
-    M3's), and the date-colophon formula ("in the Nth year …, the X having …" - R23)."""
+    main clause has its own subject. Exclusions per BOFM-R21: a bare participial (no subject -
+    M3's), and the date-colophon formula ("in the Nth year …, the X having …" - BOFM-R23)."""
     if by_id is None:
         return False
     base = (tok.deprel or "").split(":")[0]
@@ -462,7 +462,7 @@ def _is_participial_absolute(tok, by_id):
     start = min([_i(tok.id)] + [_i(c.id) for c in subj])
     before = [t for t in by_id.values() if start - 10 <= _i(t.id) < start]
     if any((t.lemma or t.form or "").lower() == "year" for t in before):
-        return False                                   # R23 date colophon keeps whole
+        return False                                   # BOFM-R23 date colophon keeps whole
     # a FRONTED absolute must not strand words of its main clause before it ("nevertheless,
     # / and notwithstanding it being a small voice / it did pierce them", 3 Ne 11:3)
     if _i(tok.id) < _i(head.id):
@@ -487,7 +487,7 @@ def _is_participial_absolute(tok, by_id):
 
 
 def _is_noun_headed_absolute(tok, by_id):
-    """Canon R21, second parse shape: the parser hangs the participle on its SUBJECT noun
+    """Canon BOFM-R21, second parse shape: the parser hangs the participle on its SUBJECT noun
     as an `acl`, and the noun on the main clause as parataxis / appos / a bare obl - "And
     they pitched their tents round about the temple, / every man having his tent with the
     door thereof towards the temple" (Mosiah 2:6), "every family being separate one from
@@ -523,7 +523,7 @@ def _is_noun_headed_absolute(tok, by_id):
 def _is_clause_head_mech(tok, by_id=None):
     base = (tok.deprel or "").split(":")[0]
     if _is_participial_absolute(tok, by_id) or _is_noun_headed_absolute(tok, by_id):
-        return True   # canon R21
+        return True   # canon BOFM-R21
     # Pronoun-head restrictive-relative bind (framework §2.1 corollary). A noun-head
     # relative already binds (acl:relcl falls through to bind below); the gap is the
     # LIGHT-PRONOUN head ("blessed are they WHO humble themselves" = one ATU). Such a
@@ -556,7 +556,7 @@ def _is_clause_head_mech(tok, by_id=None):
     # advcl: a MARKED adverbial clause is subordinate and cannot stand alone, so it
     # BINDS -- this holds for every mark, not just temporal/conditional frames:
     # causal "because", purpose/result "that"/"so"/"insomuch", concessive
-    # "though", temporal "when/after/while". The prior R6/R7 causal/purpose BREAK
+    # "though", temporal "when/after/while". The prior BOFM-R6/BOFM-R7 causal/purpose BREAK
     # manufactured the stranded "because thou art merciful," / "that they might
     # take it away" fragments the bidirectional audit flagged (338 "that" + 70
     # "because"). An UNMARKED advcl splits ONLY if it is a finite clause with its
@@ -637,7 +637,7 @@ def _is_clause_head_mech(tok, by_id=None):
                 return True
             return False   # marked/subordinated clause -> bind
         return own_subj    # unmarked: finite parallel colon splits, participial binds
-    # AICTP frame (Hebrew B5 / canon R1): "(it) came to pass [that] X" is a
+    # AICTP frame (HEB-B5 / canon BOFM-R1): "(it) came to pass [that] X" is a
     # semantically-empty narrative frame — bare "And it came to pass" fails the
     # bidirectional ATU test, so the main clause it introduces (parsed as a
     # parataxis under "came...to pass") BINDS to it as one ATU. The rule-count
@@ -706,7 +706,7 @@ def _is_clause_head_mech(tok, by_id=None):
         # an expletive subject is a subject: "And it came to pass that …" hung on the
         # sentence before by a parser that fused the two (Mosiah 18:17) is a clause of its own
         # - except under an ADJECTIVE predicate, where it is that predicate's complement with
-        # "that" left out (R26: "or it is expedient there should be, a stop …", Alma 34:13)
+        # "that" left out (BOFM-R26: "or it is expedient there should be, a stop …", Alma 34:13)
         # (only the existential "there" - an expletive "it" opens a sentence of its own:
         # "…determined to maintain the city; therefore it became expedient that …", Alma 57:11)
         adj_head = h is not None and h.upos == "ADJ"
@@ -716,7 +716,7 @@ def _is_clause_head_mech(tok, by_id=None):
                                 and not (adj_head and (c.form or "").lower() == "there")))
                        for c in by_id.values())
         return own_subj
-    # Direct-speech ccomp release (Alma-32:5 class, M2). ccomp normally BINDS (R17
+    # Direct-speech ccomp release (Alma-32:5 class, M2). ccomp normally BINDS (BOFM-R17
     # complement integrity: "I know THAT X"). But a ccomp under a verbum dicendi is
     # QUOTED SPEECH -- multi-clause discourse, not one integrated complement -- so it
     # stands as a clause-head and its internal clause-atoms (the quoted question, the
@@ -724,7 +724,7 @@ def _is_clause_head_mech(tok, by_id=None):
     if base == "ccomp" and by_id is not None:
         h = by_id.get(_i(tok.head))
         # (a) Only DIRECT quotation releases; indirect "say THAT X" keeps the 'that'
-        #     complementizer and binds per R17. Equivalently, ANY subordinating
+        #     complementizer and binds per BOFM-R17. Equivalently, ANY subordinating
         #     mark child ("ask IF ye have read", "wonder WHETHER", "ask WHEN") is
         #     an interrogative/clausal complement, not a quotation — bind.
         has_subord = any(_i(c.head) == _i(tok.id)
@@ -775,7 +775,7 @@ def _is_clause_head_mech(tok, by_id=None):
         # N>=3 splits) and the own_args gate were unvalidated proxies that the
         # 5-genre bidirectional audit + the Hebrew mechanism both falsify (they
         # manufactured bare-fragment lines). Discriminator = own-subject, ported
-        # from B7 bareness + R12 shared-ellipsis. Errs toward bind (safer).
+        # from B7 bareness + BOFM-R12 shared-ellipsis. Errs toward bind (safer).
         if by_id is not None:
             # AICTP "and"-form: the FIRST coordinate main clause of an empty
             # "(it) came to pass" frame is the displaced main predication and BINDS
@@ -830,7 +830,7 @@ def _is_clause_head_mech(tok, by_id=None):
     # CANNOT stand alone (fails the bidirectional forward test) -- this holds for
     # restrictive AND non-restrictive relatives alike (", who were a stiffnecked
     # people" is just as much a relativizer fragment). Hebrew B3 / Greek
-    # restrictive-ὅς converge here. The prior R19 cataphoric exception (split when
+    # restrictive-ὅς converge here. The prior BOFM-R19 cataphoric exception (split when
     # the antecedent is PRON/DET, "those whom...") manufactured the 921 stranded-
     # relative fragments the audit flagged, so it is retired. acl:relcl is never a
     # clause-head; it falls through to bind.

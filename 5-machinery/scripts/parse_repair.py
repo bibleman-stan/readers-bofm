@@ -148,7 +148,7 @@ def _repair_orphaned_complement(sent):
 
     Repair: the clause head is the highest ancestor of the complementizer that still
     lies AFTER the verb; it becomes the verb's `ccomp`, and the complementizer its
-    `mark`. The fabric's R17 complement-bind (ccomp with a subordinating mark) then
+    `mark`. The fabric's BOFM-R17 complement-bind (ccomp with a subordinating mark) then
     keeps what is known on the line of "know"."""
     from scripts.bofm_generate import _PARALLEL_STACK_EXCLUDE_VERBS
     n = 0

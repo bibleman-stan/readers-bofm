@@ -1,18 +1,18 @@
 """
 Rule 29 (Bare Infinitival Orphan Integrity) — UD-query implementation.
 
-Canon §5 R29: a v2-mine line beginning with an infinitival `to`+VERB merges
+Canon §5 BOFM-R29: a v2-mine line beginning with an infinitival `to`+VERB merges
 with the line carrying the infinitival's governor when the governor is on the
 immediately-preceding line (gap=1). A bare infinitival has a matrix-controlled
 unexpressed subject; severed from its governor it is subject-gapped and
 forward-incomplete — it cannot stand as an ATU. Governor POS is immaterial
 (VERB / NOUN / ADJ all qualify).
 
-R29 is the GENERAL rule of which R7 SCOPE-merge (motion-verb + purpose-INF)
-and R17's `to`-INF complement are narrower slices. This validator covers the
-residual — governors not already in R7 MOTION_VERBS or R17 GOVERNING_LEMMAS.
+BOFM-R29 is the GENERAL rule of which BOFM-R7 SCOPE-merge (motion-verb + purpose-INF)
+and BOFM-R17's `to`-INF complement are narrower slices. This validator covers the
+residual — governors not already in BOFM-R7 MOTION_VERBS or BOFM-R17 GOVERNING_LEMMAS.
 
-UD signature (per canon §5 R29):
+UD signature (per canon §5 BOFM-R29):
     mark:        lemma=to, line-initial (char-col 0 of its v2-mine line)
     infinitival: upos=VERB, deprel in {xcomp, advcl, acl}
     governor:    upos in {VERB, NOUN, ADJ}
@@ -158,7 +158,7 @@ def scan_book(book_id: str) -> list[dict]:
                     continue
                 if mark_line == gov_line:
                     continue  # already merged; not a violation
-                # Exclusion 6: already covered by R7 / R17 narrower slices.
+                # Exclusion 6: already covered by BOFM-R7 / BOFM-R17 narrower slices.
                 if gov.upos == "VERB" and (
                     gov.lemma in R17_GOVERNING_LEMMAS or gov.lemma in R7_MOTION_VERBS
                 ):
@@ -173,12 +173,12 @@ def scan_book(book_id: str) -> list[dict]:
                 n_par = _n_parallel(sent, inf, gov)
 
                 if mark_col != 0:
-                    # Co-orphaned-prefix sub-variant (canon §5 R29 Cat-B note):
+                    # Co-orphaned-prefix sub-variant (canon §5 BOFM-R29 Cat-B note):
                     # the infinitival 'to' is mid-line, preceded by other
                     # material on the orphan line. Per §7.3 audit 2026-05-14
                     # this is NOT mechanically decidable to Cat-A confidence
                     # (the leading PP may be a co-orphan dative, a `for`-NP-to-V
-                    # infinitival subject, a J5 substantive adjunct, or an EP-1
+                    # infinitival subject, a J5 substantive adjunct, or an BOFM-EP-1
                     # source-PP — semantic disambiguation). SURFACE as REVIEW
                     # only; NEVER auto-apply. Candidate filter: orphan line has
                     # no finite verb + no correlative lemma.

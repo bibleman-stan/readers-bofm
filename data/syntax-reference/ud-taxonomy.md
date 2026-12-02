@@ -122,7 +122,7 @@ The current canon's rules, mapped to their UD signatures:
 | 26 | Speech-verb indirect discourse | `ccomp(speech_verb, clause)` with `mark(clause, that)` | Sub-case of Rule 17. |
 | 27 *(proposed)* | "Insomuch that" binding | `advcl(matrix, result)` with `mark(result, "insomuch that")` + `nsubj`-continuity + word-count ≤ 8 | See canon Rule 27 when drafted. |
 | 28 *(proposed)* | Speech-act announcement after frame | Main-clause speech `VERB` with `nsubj` separated from direct discourse by an intervening `advcl` (temporal/locative/causal) | See canon Rule 28 when drafted. |
-| EP-4 | Extraposition of "expedient" / "needful" | `expl(copula, it)` + `csubj:extraposed(copula, CLAUSE)` + predicate = *expedient / needful / requisite* | Mirror of AICTP for non-temporal expedition frames. |
+| BOFM-EP-4 | Extraposition of "expedient" / "needful" | `expl(copula, it)` + `csubj:extraposed(copula, CLAUSE)` + predicate = *expedient / needful / requisite* | Mirror of AICTP for non-temporal expedition frames. |
 
 ---
 
@@ -135,7 +135,7 @@ Our previous "that"-type confusion resolves cleanly in UD. The surface word *tha
 | Complementizer (verb complement) | `SCONJ` | `mark` attaching to the clause's head VERB, which is `ccomp` of matrix | "he said *that* X" | Rule 17 → MERGE |
 | Complementizer (adjective complement) | `SCONJ` | `mark` attaching to a clause that is `ccomp` of an `ADJ` predicate | "I am glad *that* X" | Rule 17 → MERGE |
 | Complementizer (noun complement / appositive) | `SCONJ` | `mark` attaching to a clause that is `acl` of a head NOUN | "the fact *that* X" | Rule 19 (anaphoric) → MERGE |
-| Complementizer (extraposed subject) | `SCONJ` | `mark` attaching to a clause that is `csubj` of a copula or equivalent, with `expl(copula, it)` | "It is expedient *that* X"; "It came to pass *that* X" | Rules 1 / 16 / EP-4 → BREAK BEFORE |
+| Complementizer (extraposed subject) | `SCONJ` | `mark` attaching to a clause that is `csubj` of a copula or equivalent, with `expl(copula, it)` | "It is expedient *that* X"; "It came to pass *that* X" | Rules 1 / 16 / BOFM-EP-4 → BREAK BEFORE |
 | Relative pronoun | `PRON` | `nsubj` or `obj` inside an `acl:relcl` | "the man *that* I saw" | Rule 19 (content-dependent) |
 | Adverbial subordinator (purpose) | `SCONJ` | `mark` attaching to the head of an `advcl` with modal | "*that* he may receive" | Rule 7 → BREAK BEFORE |
 | Adverbial subordinator (result — correlative) | `SCONJ` (within compound "insomuch that") | `mark` attaching to the head of an `advcl` | "*insomuch that* X were converted" | Rule 27 proposed → conditional |

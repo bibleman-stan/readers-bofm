@@ -77,7 +77,7 @@ RETIRED_TERMS = [
     },
     {
         "pattern": r"\bEP[\s-]?6\b",
-        "term": "EP-6 Exception/Save Clause",
+        "term": "BOFM-EP-6 Exception/Save Clause",
         "retired": "2026-04-23 PM (hostile audit)",
         "note": "70% counterexample rate against spot-check-derived prediction.",
     },

@@ -95,8 +95,8 @@ PROPER_NAME_APPOSITIVE_RE = re.compile(
     r"^[A-Z][a-zA-Z]+,?\s*(?:and\s+(?:also\s+)?[A-Z][a-zA-Z]+,?\s*)*$"
 )
 
-# R17 ccomp signal: rest after vocative starts with "that " — matrix verb
-# + vocative + that-clause requires 3-way split to honour both R15 and R17.
+# BOFM-R17 ccomp signal: rest after vocative starts with "that " — matrix verb
+# + vocative + that-clause requires 3-way split to honour both BOFM-R15 and BOFM-R17.
 THAT_CCOMP_RE = re.compile(r"^that\s+\S", re.IGNORECASE)
 
 SECOND_PERSON_RE = re.compile(
@@ -171,7 +171,7 @@ def split_line_at_vocative(line: str) -> str | None:
         if comma_idx == -1:
             continue
 
-        # R17 collision check: if there is matrix-clause text BEFORE the
+        # BOFM-R17 collision check: if there is matrix-clause text BEFORE the
         # vocative AND the material after the vocative-comma is a "that"-led
         # ccomp, produce a 3-way split (matrix prefix / vocative / complement)
         # rather than a 2-way merge of vocative onto the matrix line.

@@ -1,9 +1,9 @@
 """
 Rule 7 (Purpose Clauses Break) — SCOPE-merge direction.
 
-Canon §5 R7 SCOPE statement (verbatim):
+Canon §5 BOFM-R7 SCOPE statement (verbatim):
   "Non-finite infinitival purpose adjuncts (bare to + VERB, without subject
-  or modal) are NOT in scope [of R7 SPLIT] and MUST merge with their matrix
+  or modal) are NOT in scope [of BOFM-R7 SPLIT] and MUST merge with their matrix
   motion verb by this rule."
 
 This validator detects cross-line cases of motion-verb + infinitival-purpose
@@ -18,11 +18,11 @@ UD signature:
   action: MERGE_MATRIX_AND_PURPOSE_INF
 
 The MOTION_VERBS set is subject-control motion lemmas. Causative-motion
-verbs (send, command-to, suffer-to) are R17 territory (causative class +
+verbs (send, command-to, suffer-to) are BOFM-R17 territory (causative class +
 obj-control xcomp+to) and are already covered by validate_rule_17_ud.py.
 
 Why this validator exists:
-  - Canon R7 SCOPE mandates the merge but there was no detector firing on
+  - Canon BOFM-R7 SCOPE mandates the merge but there was no detector firing on
     it (per `feedback_principle_vs_mechanical_coverage`: principle-soundness
     does not equal mechanical coverage).
   - Stan-flagged Alma 31:11 ("Alma and his brethren went into the land /
@@ -44,7 +44,7 @@ from validators.parsing.line_mapping import build_line_map, book_paths
 
 
 # Subject-control motion verbs. Causative-motion (send/command/suffer-to)
-# is R17 territory (causative class + xcomp+to), excluded here.
+# is BOFM-R17 territory (causative class + xcomp+to), excluded here.
 MOTION_VERBS = {
     "go", "come", "depart", "return", "journey", "travel",
     "ascend", "descend", "march", "run", "walk", "flee",

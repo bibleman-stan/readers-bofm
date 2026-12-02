@@ -3,7 +3,7 @@
 
 Per directive 2026-05-16-2401-r19-bare-relcl-corpus-survey.md. The 2206 audit
 surfaced 340 bare `relcl` tokens across 15 books — labeling inconsistency
-that may represent legitimate relative clauses invisible to R19's
+that may represent legitimate relative clauses invisible to BOFM-R19's
 deprel="acl:relcl" query.
 
 Per token captures: book + chapter + verse + token forms + UPOS + verse text

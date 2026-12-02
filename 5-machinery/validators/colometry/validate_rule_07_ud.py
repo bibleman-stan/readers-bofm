@@ -35,16 +35,16 @@ MODAL_AUX_LEMMAS = {
 # not Rule 7 advcl-purpose. When the advcl head's parent is one of these,
 # the LLM annotation likely misclassified what should be ccomp.
 #
-# 2026-05-10 Stan-direct decision: union of detector list + canon §5 R26
+# 2026-05-10 Stan-direct decision: union of detector list + canon §5 BOFM-R26
 # prose list (8 lemmas total). Conservative — no live applications retired.
 RULE_26_HEAD_LEMMAS = {
     "expedient", "needful", "necessary",        # both lists
     "wisdom",                                    # NOUN-as-predicate (audit Wave 6: factual ADJ-error correction)
-    "possible", "desirous", "impossible",        # canon §5 R26 prose
+    "possible", "desirous", "impossible",        # canon §5 BOFM-R26 prose
     # {meet} DROPPED 2026-05-10 Wave 6 audit: 0 BoFM matrix-predicate hits
     # (takes for-infinitive or appears as noun-modifier acl)
     # Audit-driven additions (Wave 6 Draft 3 Defect C):
-    "better", "well", "requisite",               # corpus-attested R26 territory previously uncovered
+    "better", "well", "requisite",               # corpus-attested BOFM-R26 territory previously uncovered
 }
 
 # Filter: result-clause / consecutive-result degree markers ("so X that Y",
@@ -164,9 +164,9 @@ def scan_book(book_id: str) -> list[dict]:
             if head is None:
                 continue
 
-            # M4-fragment exclusion (canon §5 R7 Exclusion 7, codified 2026-05-15):
+            # M4-fragment exclusion (canon §5 BOFM-R7 Exclusion 7, codified 2026-05-15):
             # when head is the elided-predicate `(and|or) (all) this` coordinate-PRON
-            # fragment, R7's split-mandate yields to §1.5 M4. Shared helper with R6.
+            # fragment, BOFM-R7's split-mandate yields to §1.5 M4. Shared helper with BOFM-R6.
             if is_elided_this_matrix(sent, head, line_map):
                 continue
 

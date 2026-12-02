@@ -34,8 +34,8 @@ from validators.parsing.line_mapping import build_line_map_full, book_paths
 # ---------------------------------------------------------------------------
 # Rule 17 precedence guard (canon §3.5 Tier 1 > Tier 3).
 # If the advcl is nested inside a ccomp whose head is a Rule-17 governing verb,
-# complement-integrity wins and R6 must not produce a STRONG-SPLIT candidate.
-# Governor list imported from the R17 validator (source of truth).
+# complement-integrity wins and BOFM-R6 must not produce a STRONG-SPLIT candidate.
+# Governor list imported from the BOFM-R17 validator (source of truth).
 # ---------------------------------------------------------------------------
 from validators.colometry.validate_rule_17_ud import GOVERNING_LEMMAS as _R17_GOVERNING_LEMMAS
 
@@ -51,13 +51,13 @@ def _show(n):
 def _inside_r17_ccomp(sent: Sentence, advcl_tok: Token) -> bool:
     """Return True if the advcl_tok's because-clause is structurally subordinate
     to a Rule-17 complement-integrity relationship, meaning Rule 17 takes
-    Tier-1 precedence over R6's Tier-3 split.
+    Tier-1 precedence over BOFM-R6's Tier-3 split.
 
     Two patterns are guarded:
 
     Pattern A — advcl nested inside a ccomp:
         Walk the ancestor chain of advcl_tok.  If any link is
-        current.deprel == 'ccomp' with a R17-governor head, R17 wins.
+        current.deprel == 'ccomp' with a R17-governor head, BOFM-R17 wins.
 
     Pattern B — advcl is a sibling of a ccomp under a R17-governor head:
         The advcl's direct head is a R17-governing verb AND that same verb
@@ -76,7 +76,7 @@ def _inside_r17_ccomp(sent: Sentence, advcl_tok: Token) -> bool:
                 return True
         current = parent
 
-    # Pattern B: advcl head is R17 governor AND has a ccomp+that sibling
+    # Pattern B: advcl head is BOFM-R17 governor AND has a ccomp+that sibling
     head = sent.head_of(advcl_tok)
     if head is not None and head.lemma.lower() in _R17_GOVERNING_LEMMAS:
         for sibling in sent.dependents_of(head):
@@ -106,10 +106,10 @@ _FINITE_XPOS = {"MD", "VBZ", "VBD", "VBP"}
 
 
 def is_elided_this_matrix(sent: Sentence, matrix: Token, line_map: dict) -> bool:
-    """M4-fragment exclusion (canon §5 R6 Exclusion 5 / R7 Exclusion 7, codified 2026-05-15).
+    """M4-fragment exclusion (canon §5 BOFM-R6 Exclusion 5 / BOFM-R7 Exclusion 7, codified 2026-05-15).
 
     True if `matrix` is the elided-predicate `(and|or) (all) this` coordinate-PRON
-    fragment that R6/R7 yield to per §1.5 M4 (fragmented-atomic-thought-unit).
+    fragment that BOFM-R6/BOFM-R7 yield to per §1.5 M4 (fragmented-atomic-thought-unit).
 
     Signature (narrow lexical closed-list — `this`-PRON only):
       - matrix is PRON with lemma `this`, deprel=`conj`
@@ -185,9 +185,9 @@ def scan_book(book_id: str, *, verbose: bool = False) -> list[dict]:
             if matrix is None:
                 continue
 
-            # M4-fragment exclusion (canon §5 R6 Exclusion 5, codified 2026-05-15):
+            # M4-fragment exclusion (canon §5 BOFM-R6 Exclusion 5, codified 2026-05-15):
             # when matrix is the elided-predicate `(and|or) (all) this` coordinate-PRON
-            # fragment, R6's split-mandate yields to §1.5 M4 (fragmented-atomic-thought-unit).
+            # fragment, BOFM-R6's split-mandate yields to §1.5 M4 (fragmented-atomic-thought-unit).
             if is_elided_this_matrix(sent, matrix, line_map):
                 continue
 
@@ -215,7 +215,7 @@ def scan_book(book_id: str, *, verbose: bool = False) -> list[dict]:
             combined = advcl_size + matrix_size  # rough (may double-count matrix deps)
 
             # Rule 17 precedence guard (canon §3.5 Tier 1 > Tier 3):
-            # if the because-advcl sits inside a ccomp under a R17 governor,
+            # if the because-advcl sits inside a ccomp under a BOFM-R17 governor,
             # complement integrity wins — demote to REVIEW-REQUIRED.
             inside_r17 = _inside_r17_ccomp(sent, advcl_tok)
 

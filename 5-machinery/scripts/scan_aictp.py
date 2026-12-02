@@ -8,7 +8,7 @@ this is wayhi + temporal frame; the main clause attaches via waw-consecutive (KJ
 translation. So both forms should bind to the frame as one ATU (the frame alone is
 semantically empty).
 
-  that-form: main clause is a PARATAXIS child of the frame verb  (currently BINDS, R1/AICTP)
+  that-form: main clause is a PARATAXIS child of the frame verb  (currently BINDS, BOFM-R1/AICTP)
   and-form : main clause is a CONJ (VERB, own subject) child     (currently SPLITS)
 """
 import scripts.bofm_generate as G

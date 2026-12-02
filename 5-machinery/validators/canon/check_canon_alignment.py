@@ -58,7 +58,7 @@ def extract_validator_paths(body: str) -> list[str]:
       (b) inline-prose detector references anywhere in the rule body (e.g.,
           "the detector at ``5-machinery/validators/.../.py`` covers this")
 
-    Some rules name multiple validators (e.g., R12 has both a line-final-tokens
+    Some rules name multiple validators (e.g., BOFM-R12 has both a line-final-tokens
     validator and a compound-verb validator). The structural alignment check
     must search ALL named files for canon-named constants — checking only the
     first produced false-positive DRIFT findings (bug surfaced 2026-05-16).
@@ -122,7 +122,7 @@ def extract_signature_deprels(body: str) -> set[str]:
     """Pick deprel values from UD signature YAML blocks.
 
     Strips YAML inline comments (everything after `#` on the value line)
-    BEFORE splitting on whitespace — without that, R28's
+    BEFORE splitting on whitespace — without that, BOFM-R28's
     `relation: advcl                # advcl as sibling-of or dependent-of...`
     would parse "sibling-of" / "dependent-of" / etc. as bogus deprels
     (alignment-script FP surfaced 2026-05-16).
@@ -184,7 +184,7 @@ def audit_rule(rid: str, title: str, body: str) -> dict:
     primary_src = named_src + "\n" + shared_src
 
     # Cross-rule reference fallback: a canon rule may cite a constant defined
-    # in ANOTHER rule's validator (e.g., R19 citing R17's GOVERNING_LEMMAS in
+    # in ANOTHER rule's validator (e.g., BOFM-R19 citing BOFM-R17's GOVERNING_LEMMAS in
     # an Exclusion). Such cross-rule citations are CORRECT canon prose, not
     # DRIFT — collect the full codebase's constant inventory once and treat
     # any constant found anywhere as resolved.

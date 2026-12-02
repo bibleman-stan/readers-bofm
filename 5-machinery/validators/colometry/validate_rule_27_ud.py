@@ -219,7 +219,7 @@ def _subject_continuity(sent, advcl_tok, matrix_tok,
     first_lemma = (first.lemma or "").lower()
     first_form = (first.form or "").lower()
 
-    # Expletive-there: new-entity semantic subject → shift (canon §5 R27)
+    # Expletive-there: new-entity semantic subject → shift (canon §5 BOFM-R27)
     if first_lemma == "there":
         second_content = content_tokens[1] if len(content_tokens) > 1 else None
         if second_content:

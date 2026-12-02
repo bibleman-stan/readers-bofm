@@ -107,6 +107,7 @@ CATEGORY_ALIASES: dict[str, list[str]] = {
     "audio": ["audio", "samuel", "mp3", "elevenlabs", "tts"],
     "canon": [
         "canon", "rule", "§5", "§7", "§3", "§1",
+        # bare forms on purpose: a substring match of "R19" also matches "BOFM-R19" (m77)
         "R1", "R5", "R6", "R7", "R9", "R10", "R11", "R12", "R13",
         "R15", "R16", "R17", "R18", "R19", "R20", "R21", "R22",
         "R23", "R26", "R27", "R28", "R29",

@@ -12,7 +12,7 @@ Categories (mechanical first cut - every label is a proposal for a human to conf
                      approved decision covers (a1-a4 yea/even/verily/wo/lo/or rather;
                      a11 for) -> drop once those rules are in code (confirm then)
   pin-removes-R7     pin REMOVES a break the rules make before "that ... <modal>" (a
-                     likely R7 purpose clause, a mandatory split) -> likely fix
+                     likely BOFM-R7 purpose clause, a mandatory split) -> likely fix
   pin-finer          pin only adds breaks (other words)          -> judgment; review
   pin-coarser        pin only removes breaks                     -> judgment; review
   mixed              pin adds AND removes breaks                 -> judgment; review
@@ -150,7 +150,7 @@ md = [f"# Hand-pin sort — first mechanical cut ({len(pins)} pins)", "",
 MEANING = {
     "identical": ("the pin says exactly what the rules already say", "drop the pin"),
     "approved-rule": ("the pin only adds breaks, all before *yea / even / verily / wo / lo / or rather / for*", "drop once a1–a4 and a11 are in the code; confirm then"),
-    "pin-removes-R7": ("the pin erases a break the rules make before *that … may/shall/…* (a likely purpose clause)", "likely fix — R7 makes that split mandatory"),
+    "pin-removes-R7": ("the pin erases a break the rules make before *that … may/shall/…* (a likely purpose clause)", "likely fix — BOFM-R7 makes that split mandatory"),
     "pin-finer": ("the pin only adds breaks, before other words", "review: missing rule, or one-off judgment?"),
     "pin-coarser": ("the pin only removes breaks", "review: over-split by the rules, or an over-merge by the pin?"),
     "mixed": ("the pin both adds and removes breaks", "review"),
