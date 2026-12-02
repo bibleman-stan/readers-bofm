@@ -26,22 +26,31 @@ place to look, in every repo.
 
 **Recommend: run the audits, then show a sheet** of what would change, as with a38 and a53. Con: it is the matrix's first live use; any grading error in its dimensions goes straight to the page.
 
-**Ready for your ruling — 16 verses** (sheet: [`2-evidence/a56-matrix-sheet-2026-12-01.md`](2-evidence/a56-matrix-sheet-2026-12-01.md)). The pass is built behind `BOFM_MATRIX` (off). It carries w36 (b) as the amended framework words it: the lowered threshold applies only at a ratified join-default.
+**Ready for your ruling — 15 verses** (sheet: [`2-evidence/a56-matrix-sheet-2026-12-01.md`](2-evidence/a56-matrix-sheet-2026-12-01.md)). The pass is built behind `BOFM_MATRIX` (off). It carries w36 (b) as the amended framework words it: the lowered threshold applies only at a ratified join-default.
 
 Two audit rounds narrowed it from 1,677 proposed breaks to 16:
 - the wiki fixed its cue definitions;
 - every failure class is blocked and asserted in calibration;
 - the pass now acts only where a ratified join-default holds (a21–a23, a reason or purpose clause).
 
-All 16 are a reason or purpose clause given its own line because a real cue, independent of the reason word, says so:
-- **14:** a new participant takes over in a line over 14 words. Example: "…withhold their labor from me, / for God had commanded me …".
-- **2:** a parallel "for … / for …" in heightened speech (Mosiah 15:27, 3 Ne 15:22).
+**Round 3 (2026-12-02, at your "a56 - run the audits")** audited the final set blind, mixed with 16 controls the pass declines:
+- **Guard:** all 16 pass.
+- **Grounding:** 15 of 16 are grounded by an independent reviewer, and all 16 controls join.
+- **Self-consistency:** neutral, 23.4% on and off.
 
-Ether 3:26 dropped out: it is narration, and the pass now gives no heightened weight to a verse that reads as narration (wiki c21e823).
+1 Ne 13:41 dropped: "for there is one God" states that something exists; no participant takes over. The class is fixed in the grader and calibrated.
+
+All 15 are a reason or purpose clause given its own line because a real cue, independent of the reason word, says so:
+- **13:** a new participant takes over in a line over 14 words. Example: "…withhold their labor from me, / for God had commanded me …".
+- **2:** a parallel "for … / for …" in heightened speech (Mosiah 15:27, 3 Ne 15:22). 3 Ne 15:22 is the weakest of the 15: its speech counts as heightened on repetition alone.
+
+Earlier, Ether 3:26 dropped out: it is narration (wiki c21e823).
+
+**Further breaks you see in these verses don't block this ruling.** a56 asks only whether these 15 breaks are right. Mark any others and each is traced to what holds it: a58's class, a framework limit (atu-method), or a v4 pin.
 
 Record: [`2-evidence/matrix-pass-audit-2026-12-01.md`](2-evidence/matrix-pass-audit-2026-12-01.md).
 
-**Recommend: switch on, for these 16.** Con: it is the matrix's first live use. What it fixes is small next to a58's class, which is where the edition's coarseness really sits.
+**Recommend: switch on, for these 15.** Con: it is the matrix's first live use. What it fixes is small next to a58's class, which is where the edition's coarseness really sits.
 
 ---
 

@@ -65,7 +65,8 @@ Also from this lens:
 | E (C + w36 only at ratified join-defaults, atu-method 4af2c0d + forward-frame bind + the wiki's amended cue definitions, c5dc643) | 88 | 92 | 57 | 35 |
 | F (E + round-2 fixes: the pass acts **only** at ratified join-default sites; participants from a WordNet lexicon; time frame must be fronted inside the clause; D4 same function) | 20 | 20 | 4 | 16 |
 | G (F + the reason word must open the clause; "for that" and a reason inside a question held in doubt) | 17 | 17 | 3 | 14 |
-| H (G + no heightened weight in a verse that reads as narration, wiki c21e823) | **16** | **16** | 2 | 14 |
+| H (G + no heightened weight in a verse that reads as narration, wiki c21e823) | 16 | 16 | 2 | 14 |
+| J (H + an existential "there" clause names no new participant; round 3) | **15** | **15** | 2 | 13 |
 
 ## Round 2 (all 92 of run E's breaks)
 
@@ -92,6 +93,36 @@ I tried a verse-level narration test (no first or second person; a past-tense ma
 
 **Self-consistency at run G** (`boundary_matrix.py audit`, corrected grading): sites on the minority side of a mixed vector are 23.3% live and 23.3% with the pass on. That is neutral. The rise from 20.8% under the old grading comes from the stricter cues regrouping the graded sites, not from the pass.
 
+## Round 3 (2026-12-02): the final proposal, audited blind
+
+Rounds 1 and 2 audited earlier, wider runs (A and E). Runs F–H narrowed the pass afterwards, so the 16 breaks of run H had not been audited as a set. Stan asked for the audits (a56).
+
+**Sample.** All 16 proposed breaks, mixed with 16 controls. The controls were drawn at random from the 506 ratified reason/purpose sites inside lines over 14 words where the pass declines to break. The set was shuffled and blinded, the key was kept out of the reviewers' reach, and each reviewer pasted receipts.
+
+**Guard lens:**
+- 16 of the 16 proposed breaks pass.
+- 4 controls fail, all correctly declined by the pass:
+  - Mormon 9:34 and Jacob 5:54 would leave a bare "and" or "wherefore,";
+  - Alma 46:6 would strand a verbless "yea" phrase that a1 does not admit;
+  - Alma 49:12 would cut "for them to come" from "place".
+- No negation case arises.
+
+**Grounding lens.** The reviewer scored the cues independently from the wiki's definitions without seeing the pass's grades.
+- 15 of the 16 proposed breaks are BREAK. All 16 controls are JOIN.
+- Of the 15:
+  - 13 rest on a named participant taking over as subject ("for God had commanded me", "lest the Lamanites should obtain");
+  - 2 rest on a parallel in heightened speech (Mosiah 15:27; 3 Ne 15:22).
+- 3 Ne 15:22 is the weakest. Jesus's words to the twelve count as heightened only through line-initial repetition and a subordinator stack, with no plural vocative or imperative run. If that span were read as conversational, it would join.
+- The one disagreement is **1 Ne 13:41**, "for there is one God and one Shepherd over all the earth". The parse tags "God" as the subject, but in an existential clause the subject slot is the expletive "there", and the noun only states that something exists. It is the expletive class round 1 had already excluded from D3(b) and (c); D3(a) still let it through. **Fixed:** `boundary_matrix.grade` gives no D3(a) to a clause with an expletive "there" [ours]. The case is asserted in `matrix_pass` calibration. The verse drops (run J).
+- The reviewer also flagged two long joins with no cue, Alma 47:8 (50 words) and Mormon 9:6 (45 words), as cases for the long-line human review. They hold under the rule.
+
+**Self-consistency** (`boundary_matrix.py audit`):
+- At run H, the share of sites on the minority side of a mixed vector is 23.4% live (4,477 of 19,168) and 23.4% with the pass on (4,485).
+- At run J it is 4,486, which is neutral.
+- The rise of a few sites is expected. The lowered threshold depends on line length, which the score vector does not record, so a site the pass breaks sits in a vector that is mostly joined.
+
+**Result: 15 verses.** Every proposed break passes the guard, and every one is grounded by an independent reviewer.
+
 ## What the audits found beyond the matrix
 
 The matrix's layer 5a treats **every** join the rules make at a licensed site as a join-default. Most of those joins have no ratified join-default:
@@ -103,7 +134,7 @@ There, framework step 3 says the break **is taken** without any score, so these 
 
 ## Still open before switch-on
 
-- Stan's decision on the 16 (sheet: `2-evidence/a56-matrix-sheet-2026-12-01.md`).
+- Stan's decision on the 15 (sheet: `2-evidence/a56-matrix-sheet-2026-12-01.md`).
 - ~~Register v2's narration-inside-a-speech-span fault~~ **fixed later the same day** (below).
 
 ## Register v2: speech spans fixed by their edges
