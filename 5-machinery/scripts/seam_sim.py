@@ -1,0 +1,422 @@
+"""Seam simulation - atu-nlp-wiki w37 (b), ruled by Stan 2026-12-02 ("w37 - b"; readers-bofm a59).
+OFFLINE: writes candidate files and a sheet; changes nothing published. The guard narrowing it
+uses is simulation-only until atu-method ratifies m86-m88.
+
+It starts from the published lines and only SPLITS (w37 is about lines too long; joins are not in
+its scope). Each line over its band's span is split at its best seam while the score clears the
+threshold, then each half is tried again. Both reading bands run from one pass (wiki w40), and every
+break records its strength.
+
+    score = rank + motivations - counterforces + pressure(words)
+
+  rank          seam_probe.py's seams: S-a clause 3; S-g after a heavy subject 2; the others 1
+                (Levelt-1989 p.304: clause end, then subject/predicate end, then phrase end)
+  motivations   +1 each: a new participant takes over as subject (D3a); a fronted time frame (D3b);
+                a member of a series of three or more, or a repeated opener (D4, any register); a
+                registry marker, yea / or rather (D5); an interruption or its resumption (S-c / S-f);
+                a new referent introduced by "a / an"
+  counterforces binding: a complement (ccomp, or "that" + clause under a verb of saying/knowing)
+                -3; a relative clause on a common noun or pronoun (may be restrictive) -2; a relative
+                on a name 0 (non-restrictive, Hoek-2018 p.373). Continuity: a verb sharing the
+                subject of the verb before it -1 (D6)
+  never         the veto list (seam_probe.vetoed); a side under 3 words (Nasselqvist-2015 p.130);
+                a side ending on a function word; a bare coordinated noun or verb with no dependent
+                of its own (no separate idea: Hoek-2018 p.363, Chafe-1994 p.118; m37 (c))
+  pressure      by band - oral: 0 to 6 words, 1 to 13, 3 to 25; silent: 0 to 13, 1 to 19, 3 to 25;
+                past 25 words (Marschall L2) the best allowed seam is taken whatever its score
+  threshold     5
+
+The weights, the curve and the threshold are starting values [ours], to be fit on Stan's own lines
+(ANCHORS) - nothing here is a finding.
+
+    python 5-machinery/scripts/seam_sim.py <out_dir>
+"""
+import sys, io, re, json, contextlib, random
+from collections import Counter
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bofm_generate as g
+import seam_probe as sp
+import boundary_matrix as bm
+
+al = sp.al
+RANK = {"S-a": 3, "S-g": 2}
+BANDS = {"oral": [(6, 0), (13, 1), (25, 3)], "silent": [(13, 0), (19, 1), (25, 3)]}
+OUTER, THRESHOLD, MIN_SIDE = 25, 5, 3
+FUNCTION_END = {"CCONJ", "SCONJ", "ADP", "DET", "AUX", "PART"}
+SAYKNOW = {"say", "know", "testify", "declare", "speak", "tell", "write", "think", "suppose", "believe",
+           "perceive", "command", "swear", "behold", "see", "hear", "promise", "show", "teach", "remember"}
+
+
+def pressure(band, n):
+    if n > OUTER:
+        return None                     # forced
+    for top, p in BANDS[band]:
+        if n <= top:
+            return p
+    return BANDS[band][-1][1]
+
+
+class Verse:
+    """The published lines of one verse with every token placed at its alnum offset."""
+
+    def __init__(self, lines, sents):
+        self.lines, self.sents = lines, sents
+        A = al(" ".join(lines))
+        self.off, pos = {}, 0
+        for s in sents:
+            for t in s:
+                f = al(t.form or "")
+                if f:
+                    j = A.find(f, pos)
+                    if j >= 0:
+                        self.off[id(t)] = j; pos = j + len(f)
+        self.cands = []                 # (offset, types, sentence, token id)
+        for s in sents:
+            ss, by = sp.seams(s)
+            for i, tys in ss.items():
+                if id(by[i]) in self.off and not sp.vetoed(by, i):
+                    self.cands.append((self.off[id(by[i])], tys, s, i))
+
+    def toks(self, a, b):
+        return [t for s in self.sents for t in s if id(t) in self.off and a <= self.off[id(t)] < b]
+
+
+def _unit_head(s, i):
+    """The head of the largest phrase that begins at token i - begins at its first WORD: a comma the
+    parse hangs on a conjunct ("…the dead, and the redemption") is not where the phrase starts."""
+    by, kids, span = sp._tree(s)
+    memo = {}
+
+    def first_word(k, seen=()):
+        if k not in memo:
+            ids = [k] if by[k].upos != "PUNCT" else []
+            for c in kids[k]:
+                if c not in seen:
+                    f = first_word(c, seen + (k,))
+                    if f is not None:
+                        ids.append(f)
+            memo[k] = min(ids) if ids else None
+        return memo[k]
+    heads = [k for k in by if first_word(k) == i]
+    h = min(heads, key=lambda k: span[k][0] - span[k][1]) if heads else i
+    # when only a function word begins here (the parse hangs a second "that" on a verb that already
+    # has one: Mosiah 2:21), it stands for the word it introduces
+    while (by[h].deprel or "").split(":")[0] in ("mark", "cc", "case", "det", "advmod", "discourse", "aux", "cop") \
+            and by[h].head and int(by[h].head) in by and int(by[h].head) > h:
+        h = int(by[h].head)
+    return h, by, kids, span
+
+
+LINE_END_NEVER = {"that", "behold", "yea", "save", "except", "than", "as", "either", "neither", "whether",
+                  "if", "unless", "lest", "because", "nor", "or", "but", "even", "both", "so", "such"}
+DEGREE = {"as", "so", "such", "too", "more", "less", "better", "rather"}
+
+
+def _named(gov, by, kids, i):
+    """The noun is already identified by a name: a name itself, or a name inside its own phrase
+    before the cut ("the words of Zenos", "a place which was called Mormon") - so a relative or
+    participle after it can only describe it (m45 (ii); Hoek-2018 p.373) [ours]."""
+    if gov.upos == "PROPN":
+        return True
+    stack, seen = [int(gov.id)], set()
+    while stack:
+        k = stack.pop()
+        if k in seen or k >= i:
+            continue
+        seen.add(k)
+        if by[k].upos == "PROPN":
+            return True
+        stack += [c for c in kids[k] if c < i]
+    return False
+
+
+def grammar_bar(w1, w2, t, rel, gov, by, kids, i):
+    """Grammar decides where a line MAY break, and nothing overrides it (Stan 2026-12-02: "grammar
+    and syntax should absolutely remain on the matrix and can't be broken"). Returns the reason a
+    split here would break the grammar, or None. Where grammar cannot tell (does a relative define or
+    describe?), the split is not made - the case is v4's (m41)."""
+    last, first2 = (w1[-1].form or "").lower(), (w2[0].form or "").lower()
+    if w1[-1].upos in FUNCTION_END or last in LINE_END_NEVER:
+        return "a line may not end on a function word"
+    if first2 == "not":
+        return "the negator belongs to the verb before it (understood me not)"
+    if first2 == "than":
+        return "a comparison is cut from its second term (better … / than)"
+    low1 = [(x.form or "").lower() for x in w1]
+    if first2 == "as" and any(low1[j] in ("so", "as", "such") for j in range(len(low1) - 1)):
+        return "a comparison is cut from its second term (so many … / as)"
+    for open_, close in {"either": "or", "neither": "nor", "whether": "or", "both": "and"}.items():
+        if open_ in low1 and first2 == close and close not in low1[low1.index(open_) + 1:]:
+            return f"a correlative pair is cut ({open_} … / {close})"
+    if first2 in ("when", "where", "whither", "whence") and w1[-1].upos in ("NOUN", "PROPN"):
+        return "a relative when / where defines the noun before it (a day / when)"
+    verbs = [x for x in w1 if x.upos == "VERB"]
+    if verbs and (verbs[-1].lemma or "").lower() in ("say", "testify", "declare", "tell", "swear", "know", "command", "speak") \
+            and all(x.upos in ("ADP", "PRON", "PUNCT", "PROPN", "DET", "NOUN") for x in w1[w1.index(verbs[-1]) + 1:]):
+        return "a speech frame is cut from what it says (I say unto you, / there are)"
+    if first2 in ("as", "that", "than") and len(w1) >= 2 and ((w1[-2].form or "").lower() in DEGREE or last in DEGREE):
+        return "a comparison is cut from its second term (as many / as)"
+    if rel == "conj" and not [k for k in kids[int(t.id)] if (by[k].deprel or "").split(":")[0] not in ("punct", "cc", "case", "det")]:
+        return "a bare coordinated word"
+    if rel == "conj" and gov is not None and any((by[k].deprel or "") == "cc:preconj" or (by[k].form or "").lower() in ("either", "both", "whether")
+                                                  for k in kids[int(gov.id)] if k < int(gov.id)):
+        return "a correlative pair (either / or)"
+    if gov is not None and rel in ("advcl", "xcomp", "ccomp", "csubj") and int(gov.id) < i and all(
+            by[j].upos in ("PART", "ADP", "SCONJ", "PUNCT") or (by[j].deprel or "") in ("compound:prt", "mark")
+            for j in range(int(gov.id) + 1, i) if j in by):
+        return "a verb is cut from the verb it governs (brought to pass, go about spreading)"
+    if rel in ("ccomp", "csubj", "xcomp"):
+        return "a complement is cut from what requires it (suffered themselves to be slain)"
+    if rel in ("advcl", "acl") and gov is not None and gov.upos == "ADJ":
+        return "an adjective is cut from its complement (desirous to know)"
+    if rel == "parataxis" and gov is not None and (gov.lemma or "").lower() in SAYKNOW:
+        return "a speech frame is cut from what it says (I say unto you, / there are)"
+    if rel in ("advcl", "acl") and gov is not None and (gov.lemma or "").lower() in SAYKNOW and any(
+            (by[k].form or "").lower() == "that" and (by[k].deprel or "") == "mark" for k in kids[int(t.id)]):
+        return "a complement is cut from what requires it"
+    # an amplifier opens an added elaboration, never a defining phrase ("which should be a sign …,
+    # more especially given unto those …", 1 Ne 19:10; canon §F discourse-particle amplification)
+    amplified = first2 in ("especially", "even", "yea", "namely") or " ".join(
+        (x.form or "").lower() for x in w2[:2]) in ("more especially", "and especially")
+    if "relcl" in (t.deprel or "") and gov is not None and not amplified:
+        if any((by[k].lemma or "").lower() == "it" and (by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(gov.id)])                 and any((by[k].deprel or "") == "cop" for k in kids[int(gov.id)]):
+            return "a cleft (it is X that) is one statement"
+        if first2 in ("when", "where", "whither", "whence"):
+            return "a relative when / where defines its noun (a day / when)"
+        if not _named(gov, by, kids, i):
+            return "a relative may define its noun - grammar cannot tell (v4)"
+    if rel == "acl" and gov is not None and gov.upos in ("NOUN", "PRON") and not amplified and not _named(gov, by, kids, i):
+        return "a participle may define its noun - grammar cannot tell (v4)"
+    anc, seen = t, set()
+    while anc is not None and int(anc.id) not in seen:
+        seen.add(int(anc.id))
+        if (anc.deprel or "").startswith(("nsubj", "csubj")) and anc.head and int(anc.head) > i:
+            return "inside a subject whose verb is still to come (m40)"
+        anc = by.get(int(anc.head)) if anc.head else None
+    return None
+
+
+def score(v, a, o, b, tys, s, i):
+    """(score or None if barred, rank, reasons) for a split of the line span [a, b) at offset o."""
+    first, second = v.toks(a, o), v.toks(o, b)
+    w1 = [t for t in first if t.upos != "PUNCT"]; w2 = [t for t in second if t.upos != "PUNCT"]
+    if len(w1) < MIN_SIDE or len(w2) < MIN_SIDE:
+        return None, 0, ["a side under 3 words"]
+    h, by, kids, span = _unit_head(s, i)
+    t = by[h]
+    rel = (t.deprel or "").split(":")[0]
+    gov = by.get(int(t.head)) if t.head else None
+    bar = grammar_bar(w1, w2, t, rel, gov, by, kids, i)
+    if bar:
+        return None, 0, [bar]
+    rank = max(RANK.get(x, 1) for x in tys)
+    sc, why = rank, [f"{'/'.join(sorted(tys))} rank {rank}"]
+    first_lemmas = {(x.lemma or "").lower() for x in first}
+    subj = [by[k] for k in kids[h] if (by[k].deprel or "").startswith("nsubj")]
+    if subj and not any((by[k].deprel or "") == "expl" for k in kids[h]) and bm._participant(subj[0]) \
+            and not bm._ambiguous(subj[0]) and (subj[0].lemma or "").lower() not in first_lemmas:
+        sc += 1; why.append("new participant (D3a)")
+    if any((by[k].form or "").lower() in bm.TIME and int(k) < h for k in kids[h]) or any(
+            (by[k].deprel or "").split(":")[0] == "obl" and (by[k].form or "").lower() in bm.TIME_NOUNS and int(k) < h for k in kids[h]):
+        sc += 1; why.append("fronted time frame (D3b)")
+    if "S-b" in tys:
+        hh = int(t.head) if t.head else None
+        if hh in by and sum(1 for k in kids[hh] if (by[k].deprel or "").startswith("conj")) >= 2:
+            sc += 1; why.append("series of three or more (D4)")
+        # a member with a dependent of its own carries a separate idea unit (Hoek-2018 p.363;
+        # Chafe-1994 p.118): "and the redemption of the people"
+        if any((by[k].deprel or "").split(":")[0] in ("nmod", "amod", "acl", "obl", "obj", "nummod", "compound")
+               for k in kids[h]):
+            sc += 1; why.append("member with its own dependent")
+    w0 = (w2[0].form or "").lower()
+    if w0 not in ("and", "but", "or") and w0 == (w1[0].form or "").lower():
+        sc += 1; why.append("repeated opener (D4)")
+    low2 = " ".join((x.form or "").lower() for x in w2[:2])
+    if w0 == "yea" or low2 == "or rather":
+        sc += 1; why.append("marker (D5)")
+    if tys & {"S-c", "S-f"}:
+        sc += 1; why.append("interruption")
+    if any((x.form or "").lower() in ("a", "an") and (x.deprel or "") == "det" for x in w2[:4]):
+        sc += 1; why.append("new referent")
+    if ("relcl" in (t.deprel or "") or rel == "acl") and gov is not None:
+        why.append("describes a named noun (0)")
+    if rel == "conj" and t.upos in ("VERB", "AUX") and not subj:
+        sc -= 1; why.append("same subject continues (D6 -1)")
+    # a ratified join-default holds here (readers-bofm a21-a23 reason / purpose, a27 fronted if):
+    # w37 weighs it, it does not repeal it
+    opener = [by[k] for k in kids[h] if int(k) < h and (by[k].deprel or "").split(":")[0] in ("mark", "advmod", "cc")]
+    ow = {(x.form or "").lower() for x in opener}
+    aux = {(by[k].form or "").lower() for k in kids[h] if (by[k].deprel or "").startswith("aux")}
+    if ow & {"because", "for", "lest", "insomuch"} or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}):
+        sc -= 2; why.append("join-default: reason / purpose (-2)")
+    if (w1[0].form or "").lower() in ("if",) or any((x.form or "").lower() == "if" for x in w1[:3]):
+        if rel in ("root", "conj", "parataxis") or h == int(t.id) and rel not in ("advcl",):
+            sc -= 2; why.append("join-default: fronted if (-2)")
+    return sc, rank, why
+
+
+def split_line(v, a, b, band, depth=0):
+    """[(start, end, strength-of-the-break-before or None)] for the line span [a, b)."""
+    text_words = len(" ".join(x.form for x in v.toks(a, b) if x.upos != "PUNCT").split())
+    p = pressure(band, text_words)
+    if p == 0 or depth > 12:
+        return [(a, b, None)]
+    best = None
+    for o, tys, s, i in v.cands:
+        if not (a < o < b):
+            continue
+        sc, rank, why = score(v, a, o, b, tys, s, i)
+        if sc is None:
+            continue
+        n1 = len([x for x in v.toks(a, o) if x.upos != "PUNCT"]); n2 = len([x for x in v.toks(o, b) if x.upos != "PUNCT"])
+        # rank first (Levelt-1989 p.304: a clause end before a phrase end), then the score, then
+        # balance, then the earlier seam: a weak seam is never taken while a clause seam in the same
+        # line goes unused (blind reading audit, 2026-12-02)
+        key = (rank, sc, -abs(n1 - n2), -o)
+        if best is None or key > best[0]:
+            best = (key, o, sc, why)
+    if best is None:
+        return [(a, b, None)]
+    (_k, o, sc, why) = best
+    if p is not None and sc + p < THRESHOLD:
+        return [(a, b, None)]
+    left = split_line(v, a, o, band, depth + 1)
+    right = split_line(v, o, b, band, depth + 1)
+    strength = sc + (p if p is not None else 0)
+    right[0] = (right[0][0], right[0][1], (strength, "forced" if p is None else "", why))
+    return left + right
+
+
+def simulate(lines, sents, band):
+    """The verse's lines after the simulation, and the breaks it added with their strength."""
+    v = Verse(lines, sents)
+    out, added, acc = [], [], 0
+    for ln in lines:
+        a, b = acc, acc + len(al(ln)); acc = b
+        pieces = split_line(v, a, b, band)
+        cur, base = ln, a
+        for (pa, pb, info) in pieces[1:]:
+            spl = sp_split(cur, pa - base)
+            if spl is None:
+                continue
+            out.append(spl[0]); cur, base = spl[1], pa
+            added.append((spl[1].split(" ")[0], info))
+        out.append(cur)
+    return out, added
+
+
+def sp_split(line, rel):
+    import matrix_pass as mp
+    return mp._split_at(line, rel)
+
+
+# Stan's own lines (atu-nlp-wiki session ae6672c8; readers-bofm a19 sheet; this repo's sessions)
+ANCHORS_SPLIT = {("1nephi", (19, 10)): [["according", "as", "to", "and", "and", "which", "which", "more"],
+                                        ["according", "as", "to", "according", "and", "according", "and",
+                                         "according", "which", "which", "more"]],
+                 ("mosiah", (18, 2)): [["and", "which", "and"]],
+                 ("mosiah", (18, 4)): [["having", "being", "having"]]}
+A19_JOINS = [("mosiah", (2, 21), "that ye may live"), ("mosiah", (2, 21), "yet ye would be"),
+             ("mosiah", (12, 33), "if ye keep the commandments"), ("mosiah", (2, 40), "that ye might understand"),
+             ("mosiah", (26, 17), "because thou hast established"), ("mosiah", (1, 6), "because we have them"),
+             ("mosiah", (29, 13), "that ye should always have kings")]
+# (book, cv, a line may not start with this, unless that line also holds this): a series under one
+# head stays whole - m37 (c); the m84 audit's members (2 Ne 2:11, Alma 34:21) - and a restrictive
+# relative stays with its pronoun
+MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that oppress thee", None),
+            ("2nephi", (2, 11), "neither wickedness", "neither holiness"),
+            ("alma", (34, 21), "mid-day", "evening"), ("mosiah", (18, 2), "to pass", None),
+            # grammar breaks found by Stan (Alma 27:3) and by the blind audit of 2026-12-02
+            ("alma", (27, 3), "to be slain", None), ("mosiah", (28, 12), "to know concerning", None),
+            ("alma", (60, 12), "there are many", None), ("mormon", (4, 5), "that stir up", None),
+            ("alma", (55, 17), "as were able", None), ("helaman", (16, 22), "about spreading", None),
+            ("2nephi", (27, 12), "it be that", None), ("3nephi", (15, 23), "not that the gentiles", None),
+            ("1nephi", (14, 7), "or on the other", None), ("2nephi", (24, 29), "is broken", None),
+            ("alma", (3, 1), "were not numbered", None), ("3nephi", (12, 30), "than that ye should", None),
+            ("mosiah", (25, 2), "as there were", None), ("mormon", (8, 27), "when the blood", None)]
+
+
+def anchor_report(get):
+    rep = []
+    for (book, cv), layouts in ANCHORS_SPLIT.items():
+        for band in BANDS:
+            lines, sents = get(book, cv)
+            _o, added = simulate(lines, sents, band)
+            got = Counter((w.lower().strip(",.;:") for w, _i in added))
+            best = max(layouts, key=lambda L: sum(min(got[w], n) for w, n in Counter(L).items()))
+            need = Counter(best)
+            hit = sum(min(got[w], n) for w, n in need.items())
+            extra = sum(max(0, got[w] - need[w]) for w in got)
+            rep.append(f"{book} {cv[0]}:{cv[1]} {band}: {hit}/{sum(need.values())} of Stan's breaks, {extra} more")
+    for kind, cases in (("a19 join", [c + (None,) for c in A19_JOINS]), ("must-not", MUST_NOT)):
+        for book, cv, phrase, also in cases:
+            for band in BANDS:
+                lines, sents = get(book, cv)
+                out, _a = simulate(lines, sents, band)
+                new = [ln for ln in out if al(ln).startswith(al(phrase)) and ln not in lines]
+                cut = any(also is None or al(also) not in al(ln) for ln in new)
+                rep.append(f"{kind} {book} {cv[0]}:{cv[1]} '{phrase}' {band}: {'SPLIT (wrong)' if cut else 'kept'}")
+    return rep
+
+
+def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    out_dir = Path(sys.argv[1]); out_dir.mkdir(parents=True, exist_ok=True)
+    sp.calibrate()
+    cache = {}
+
+    def load(book):
+        if book not in cache:
+            with contextlib.redirect_stderr(io.StringIO()):
+                cache[book] = (sp.published(book), g.parse_book(book))
+        return cache[book]
+
+    def get(book, cv):
+        pub, p = load(book)
+        return pub[cv], p.get(cv, [])
+    if "--anchors" in sys.argv:          # tuning: Stan's lines only
+        print("\n".join(anchor_report(get)))
+        for book, cv in list(ANCHORS_SPLIT):
+            for band in BANDS:
+                out, added = simulate(*get(book, cv), band)
+                print(f"== {band} {book} {cv[0]}:{cv[1]}")
+                for ln in out:
+                    print("   ", ln[:150])
+        return
+    stats = {b: Counter() for b in BANDS}
+    changed = {b: [] for b in BANDS}
+    for book in g.BOOKFILE:
+        pub, p = load(book)
+        for band in BANDS:
+            body = []
+            for cv, lines in pub.items():
+                out, added = simulate(lines, p.get(cv, []), band)
+                body += [f"{cv[0]}:{cv[1]}"] + out + [""]
+                st = stats[band]
+                st["lines_before"] += len(lines); st["lines_after"] += len(out)
+                st["words"] += sum(len(l.split()) for l in lines)
+                st["over25_before"] += sum(len(l.split()) > 25 for l in lines)
+                st["over25_after"] += sum(len(l.split()) > 25 for l in out)
+                st["forced"] += sum(1 for _w, i in added if i and i[1] == "forced")
+                if added:
+                    changed[band].append({"ref": f"{book} {cv[0]}:{cv[1]}", "before": lines, "after": out,
+                                          "breaks": [{"word": w, "strength": i[0] if i else None,
+                                                      "forced": bool(i and i[1]), "why": i[2] if i else []} for w, i in added]})
+            (out_dir / band).mkdir(exist_ok=True)
+            (out_dir / band / g._published_target(book).name).write_text("\n".join(body) + "\n", encoding="utf-8")
+        print(book, {b: len(changed[b]) for b in BANDS}, flush=True)
+    for band in BANDS:
+        (out_dir / f"changed-{band}.json").write_text(json.dumps(changed[band], indent=1, ensure_ascii=False), encoding="utf-8")
+    summary = {b: dict(stats[b], verses_changed=len(changed[b]),
+                       words_per_line_before=round(stats[b]["words"] / stats[b]["lines_before"], 1),
+                       words_per_line_after=round(stats[b]["words"] / stats[b]["lines_after"], 1)) for b in BANDS}
+    anchors = anchor_report(get)
+    (out_dir / "summary.json").write_text(json.dumps({"bands": summary, "anchors": anchors}, indent=1), encoding="utf-8")
+    print(json.dumps(summary, indent=1))
+    print("\n".join(anchors))
+
+
+if __name__ == "__main__":
+    main()

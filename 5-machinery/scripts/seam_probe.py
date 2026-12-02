@@ -16,7 +16,8 @@ that falls on punctuation moves to the next word, and no seam is detected from a
   S-e regulatory    a stand-alone "behold" or "yea" (discourse use) - closed list. A frame that
                     takes a complement ("I say unto you, that", "it came to pass that") is not one.
   S-f resumption    the far edge of an S-c / S-h insertion
-  S-g heavy subject end of an nsubj / csubj of 5+ words, or of an indefinite one
+  S-g heavy subject end of an nsubj / csubj of 7+ words, or of an indefinite one (5 cut short
+                    subjects from their verbs in the blind reading audit, 2026-12-02)
 
     python 5-machinery/scripts/seam_probe.py            # calibrate, then report
 """
@@ -71,7 +72,12 @@ def seams(sent):
         # 1 Ne 19:10): a cop dependent makes it a clause (found by the stripped-parse check)
         copular = any((by[k].deprel or "").split(":")[0] == "cop" for k in kids[i])
         if rel in CLAUSAL and (t.upos in ("VERB", "AUX") or rel == "parataxis" or copular) and kids[i]:
-            add(lo, "S-a"); add(hi + 1, "S-a")
+            add(lo, "S-a")
+            # the far edge of a clause is a clause seam only when the clause is not inside a phrase:
+            # where a relative or participle on a noun ends, its phrase (often a subject) ends - S-g
+            # covers that ("the rod of him that smote thee / is broken", 2 Ne 24:29: a 7-word subject)
+            if rel != "acl":
+                add(hi + 1, "S-a")
         if rel == "conj":
             add(lo, "S-b")
         if rel in ("appos", "vocative"):
@@ -80,10 +86,10 @@ def seams(sent):
             add(i, "S-e")
         if rel in ("obl", "advcl", "dislocated", "discourse") and root and hi < root:
             add(hi + 1, "S-d")
-        # S-g (atu-nlp-wiki 603d832; Chafe-1988 p.421): a long subject (5+ words, a number to be
+        # S-g (atu-nlp-wiki 603d832; Chafe-1988 p.421): a long subject (7+ words, a number to be
         # tuned) or a short wholly new one - an indefinite noun phrase (the chapter-new name proxy
         # is not built here)
-        if rel in ("nsubj", "csubj") and (nwords >= 5 or any(
+        if rel in ("nsubj", "csubj") and (nwords >= 7 or any(
                 (by[k].form or "").lower() in ("a", "an") and (by[k].deprel or "") == "det" for k in kids[i])):
             add(hi + 1, "S-g")
         d = _disjunct(t, by, kids, sp)
