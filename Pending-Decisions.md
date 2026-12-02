@@ -24,8 +24,8 @@ place to look, in every repo.
 
 **Context.** atu-nlp-wiki **w37** asks whether the reader's span, not grammar, should set how long a line may be. Option (b) adopts it in principle and has readers-bofm simulate it before anything is published. The scoping is done: [`2-evidence/seam-scope-2026-12-02.md`](2-evidence/seam-scope-2026-12-02.md).
 - The parse already shows the seams.
-- 1,998 of the edition's 2,001 lines over 25 words have a place to split that grammar doesn't forbid.
-- All 8 of your 1 Ne 19:10 breaks (first layout) fall on detected seams, including "according to the words of the angel" as an aside, with no help from commas.
+- 1,996 of the edition's 2,001 lines over 25 words have a place to split that grammar doesn't forbid.
+- Both of your 1 Ne 19:10 layouts are reachable in full (8 and 11 breaks), with each "according to the words of …" found as an aside without help from commas.
 
 **What it would be.** The simulation would split each long line at its best seam, then repeat:
 - **seams** ranked;

@@ -1,9 +1,13 @@
 # Seams and w37: what the parse can see, and what a simulation would take (2026-12-02)
 
-**Asked by:** atu-nlp-wiki (w37, `wiki/seam.md` dff7264/cdaefc5), at Stan's request "so we're on the same page". This is scoping only. Nothing in the edition changes.
-**Instrument:** `5-machinery/scripts/seam_probe.py`. It reads the v0 parse and the published lines and is calibrated (m23):
-- must find the seams on Stan's own 1 Ne 19:10 lines;
-- must find none inside the phrase "the resurrection of the dead" (Mosiah 18:2).
+**Asked by:** atu-nlp-wiki (w37, `wiki/seam.md`), at Stan's request "so we're on the same page". This is scoping only. Nothing in the edition changes.
+**Instrument:** `5-machinery/scripts/seam_probe.py`. It reads the v0 parse and the published lines. It is revised to the wiki's 2504cdf / 603d832 wording; the first counts are in commit f83e75a.
+
+It is calibrated (m23). The calibration must:
+- find all of Stan's own 1 Ne 19:10 breaks;
+- find the four source disjuncts there, and find them again in a parse with punctuation stripped;
+- not find "in a sepulchre" as a disjunct;
+- find no seam inside "the resurrection of the dead" (Mosiah 18:2).
 
 ## What the parse shows inside today's lines
 
@@ -13,33 +17,40 @@ The counts are seams inside published lines, after the veto list. The veto list 
 |---|---:|
 | S-a clause-like | 17,700 |
 | S-b series member | 8,140 |
-| S-c non-integrated (incl. S-h) | 4,940 |
+| S-c non-integrated: apposition, vocative, a disjunct from a closed list | 1,120 |
 | S-d fronted | 2,721 |
-| S-e regulatory (behold, it came to pass, I say unto you) | 1,467 |
-| S-f resumption | 3,441 |
-| S-g after a heavy subject (4+ words) | 2,172 |
-| S-h interposed adjunct (proposed here) | 3,190 |
+| S-e regulatory (a stand-alone *behold* or *yea*) | 54 |
+| S-f resumption after an S-c | 823 |
+| S-g after a heavy subject (5+ words, or an indefinite subject) | 1,713 |
 
 The edition has 19,388 lines and 267,113 words, 13.8 words per line.
-- 2,001 lines are over 25 words. 1,998 of them have at least one seam, and 1,860 have a clause-like seam.
+- 2,001 lines are over 25 words. 1,996 of them have at least one seam, and 1,860 have a clause-like seam.
 - So the outer bound could be met almost everywhere without a forbidden break.
 
 **Stan's anchors** (his lines from atu-nlp-wiki session ae6672c8, 2026-12-02):
-- **1 Ne 19:10, layout 1:** all 8 of his breaks inside the long line fall on detected seams.
-- **Layout 2:** it misses 2, the trailing "according to the words of Neum / of Zenos".
+- **1 Ne 19:10, both layouts:** every break inside the long line falls on a detected seam, 8 in layout 1 and 11 in layout 2.
 - **Mosiah 18:2:** each of his breaks is a seam:
   - "and the redemption", "and his resurrection" (S-b);
   - "which was to be brought to pass" (S-a).
 
-## Seams the parse does not see reliably
+## What the parse cannot see, and how S-c was settled
 
-1. **S-c's "punctuation-bounded insertion" cannot be used.** Framework §2.1 gives punctuation zero force, including parse labels conditioned on it. The probe replaces it with **S-h**, a structural test [ours]. S-h is an adjunct of 3+ words that stands between its verb and a later dependent of the same verb: "yieldeth himself, *according to the words of the angel*, as a man". It finds Stan's aside with no comma. It also over-fires ("in a sepulchre", "of his death"), so it needs tuning on the anchors.
-2. **A trailing adjunct is not a seam type.** Stan's second layout puts each trailing "according to the words of X" on its own line. A seam at every trailing prepositional phrase would fire everywhere. The canon already has the narrower rule: BOFM-EP-1 says a *source* reading of *according to* splits and a *manner* reading merges, Category B (judgment). A simulation could use EP-1's complement-noun diagnostic as a motivation, not as a seam.
+1. **S-c by structure failed. S-c by a closed disjunct list holds.**
+   - Framework §2.1 gives punctuation zero force, including parse labels conditioned on it, so "punctuation-bounded insertion" cannot be used.
+   - The first replacement was structural: an adjunct between its verb and a later dependent of that verb. It found Stan's aside but over-fired ("in a sepulchre").
+   - It also **did not survive a parse with punctuation stripped.** Without commas the parser hangs "to be lifted up …" under "the words of the angel", and the interruption disappears. So that detector was riding on the commas through the parser, which is exactly what the framework's parse-substrate corollary forbids.
+   - The wiki then limited S-c to disjuncts (Quirk-1985 §8.121; atu-nlp-wiki 603d832), plus apposition and vocative. The closed list [ours] has three members:
+     - "according to the words of" + a speaker, BOFM-EP-1's source reading ("according to his word", a manner reading, is excluded);
+     - *verily*;
+     - an inverted *saith the Lord*.
+   - The list is lexical, so it survives the stripped parse, and the calibration asserts that.
+   - A source disjunct ends with its speaker's phrase. What follows is the host clause resuming (S-f), even where the parse hangs it on the disjunct ("into the hands of wicked men" under "words", a parse error in both parses).
+2. **A trailing "according to the words of X" needs no type of its own.** It is the same disjunct wherever it stands, so Stan's second layout is reached too.
 3. **Attachment errors move seams.**
    - Mosiah 18:2's "which" is hung on "people", not "redemption", which is harmless here.
    - The 2 Nephi parse restarts its token numbers, which makes cycles in the tree. The probe drops the back edge, but 2 Nephi seams can't be trusted until that is repaired (an open follow-up).
-4. **"Heavy" (S-g) needs a number.** The probe uses 4+ words. Chafe's own case shows a short, wholly new subject can also take a break, and the parse can't see newness.
-5. **S-e's "I say unto you"** conflicts with the framework's performative rule: the phrase binds what it introduces. It would need atu-method's ruling.
+4. **"Heavy" (S-g)** means 5+ words, the wiki's number, to be tuned. An indefinite subject stands in for "completely new" (Chafe-1988 p.421). The chapter-new-name proxy is not built yet.
+5. **S-e** is only a stand-alone *behold* or *yea* (wiki 2504cdf). "I say unto you, that …" is a verb with its complement, held by the framework's performative rule.
 
 ## A simulation of w37 (b)
 
@@ -47,16 +58,18 @@ The edition has 19,388 lines and 267,113 words, 13.8 words per line.
 - **Seams:** this probe, with rank (Levelt-1989 p.304): clause end, then subject or predicate end, then phrase end.
 - **Motivations:**
   - from the matrix's graders: D3, D4 (in any register, under w37), D5;
-  - interruption: S-c / S-h;
+  - interruption: S-c;
   - information load: a new referent, read as an indefinite noun phrase or a name not yet in the chapter;
   - prominence is not computable and is left out;
   - intelligibility is a constant.
 - **Counterforces:**
   - continuity: D6, computable; D7 is not, so it goes to review;
-  - binding: the BOFM-R19 noun-head review set;
+  - binding, the strongest counterforce: complements and restrictive relatives (the BOFM-R19 noun-head review set);
+  - backward containment: a guard with a tuned reach;
   - too short: under 3 words;
   - balance: the difference in half lengths.
-- **Size:** pressure grows with words past the span, and a line past the outer bound (25 words) must split at its best seam.
+- **Size:** pressure follows the wiki's curve below, and a line past the outer bound (25 words) must split at its best seam.
+- **Under the span:** clause seams keep framework step 3's default (break), and only sub-clausal seams need a motivation (atu-method m87).
 
 **Procedure.** Split each line at its best seam while its score clears the threshold, then repeat on each half. Tie-breaks follow the wiki: higher rank, then balance, then the earlier seam.
 
@@ -81,20 +94,27 @@ Must not split:
 - Mosiah 2:21 "may live and move";
 - "them that oppress thee".
 
-**The main calibration question.** Stan's a19 marks joined lines of 9–17 words and found no length number ("Length was never the decider"). A span of 4.5–6.6 words would push on every one of those lines. Either the pressure must stay weak until well past the span, or the oral-reading span is not the right measure for a reading edition's line. The a19 anchors decide which.
+**The main calibration question.** Stan's a19 marks joined lines of 9–17 words and found no length number ("Length was never the decider").
+
+The wiki's answer (603d832): Chafe measured two bands.
+- An **oral** band of 4.5–6.6 words per unit, 5.7 overall (p.407).
+- A **silent** band: repunctuators averaged 9.4–10.6, and 5.6–13.2 by passage, with "no ceiling effect" (p.411).
+
+The proposed pressure curve, to be fit on the a19 anchors:
+- none below about 6 words;
+- weak to about 13;
+- strong past about 13;
+- forced past about 25 (Marschall L2).
+
+The 14–17-word a19 joins are the real test. Which band governs, for speech-paced readers or fluent silent readers, is an audience call. It is Stan's, inside w37.
 
 ## What would move
 
-- **The 14-word ceiling (a5, w36 (b))** would be replaced by the span plus the outer bound.
+- **The 14-word ceiling (a5, w36 (b))** would be replaced by the pressure curve and the outer bound.
 - **a56** (15 verses, clause seams with a camera-angle cue) is consistent with w37 and would be absorbed. Switching it on now conflicts with nothing.
 - **a57** (m45 asides) would be absorbed as S-a, and Mosiah 18:4's two later asides become reachable.
 - **a58** (4,457 unruled joins) would be absorbed: its sheet would be the simulation's sheet.
-- **atu-method:** the guard narrows to the veto list. That also affects:
-  - w21's "length never licenses";
-  - the performative rule;
-  - restrictive-relative binding, which becomes a counterforce;
-  - the m37 (b) remnant floor and the m40 subject bar;
-  - BOFM-EP-1;
-  - the m84 class-2 redraft, which S-b may make unnecessary.
+- **atu-method** has filed the framework side as m86 (roll-out), m87 (default under span) and m88 (new join grounds against m27). The map is `atu-method/2-evidence/w37-seam-model-framework-map-2026-12-02.md`.
+- **BOFM-EP-1** would be partly mechanized through the disjunct list. That belongs on the simulation's sheet.
 
 Decisions: readers-bofm **a59**, **a60** (cross-referenced to atu-nlp-wiki w37).
