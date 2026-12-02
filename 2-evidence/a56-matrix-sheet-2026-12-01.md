@@ -142,15 +142,6 @@ The reason word itself (*for*, *lest*, *that … may*) never counts toward the s
 
 *Why:* a new participant takes over as subject · score 1 vs threshold 1 (line of 15 words)
 
-### ether 3:26
-
-> For he had said unto him in times before, that if he would believe in him that he could show unto him all things--it should be shown unto him; therefore the Lord could not withhold anything from him, for he knew that the Lord could show him all things.
-
-> For he had said unto him in times before, that if he would believe in him that he could show unto him all things--it should be shown unto him; therefore the Lord could not withhold anything from him,  
-> for he knew that the Lord could show him all things.
-
-*Why:* a parallel member in heightened speech · score 2 vs threshold 1 (line of 49 words)
-
 ### ether 7:11
 
 > and he did spread his kingdom upon all the face of the land, for the people had become exceedingly numerous.
@@ -162,6 +153,6 @@ The reason word itself (*for*, *lest*, *that … may*) never counts toward the s
 
 ---
 
-**Marked:** Ether 3:26. Its parallel ("For he had said … / for he knew …") pairs a sentence-opening *For* with a reason *for*. The parse makes both reason clauses of one verb, and the verse is graded heightened although it is third-person narration. The grounding reviewer questioned both; the register grading is with the wiki. If you'd rather it not split, it stays joined: say so with the ruling.
+**Dropped after the sheet was first drawn:** Ether 3:26 ("…could not withhold anything from him, / for he knew …"). Its only cue was a "For … / for …" parallel weighted as heightened speech, but the verse is narration (atu-nlp-wiki c21e823, which names this verse). The pass no longer gives heightened weight to a verse that reads as narration: no first- or second-person word, and a main verb in the narrative past. The register grading itself is unchanged. A verse-level narration test was right only about half the time across the corpus (it fires on sermons and prophecies told in the past), so it serves only as a veto that can keep a join.
 
 Audit record: [`matrix-pass-audit-2026-12-01.md`](matrix-pass-audit-2026-12-01.md).

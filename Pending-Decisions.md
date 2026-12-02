@@ -26,22 +26,22 @@ place to look, in every repo.
 
 **Recommend: run the audits, then show a sheet** of what would change, as with a38 and a53. Con: it is the matrix's first live use; any grading error in its dimensions goes straight to the page.
 
-**Ready for your ruling — 17 verses** (sheet: [`2-evidence/a56-matrix-sheet-2026-12-01.md`](2-evidence/a56-matrix-sheet-2026-12-01.md)). The pass is built behind `BOFM_MATRIX` (off). It carries w36 (b) as the amended framework words it: the lowered threshold applies only at a ratified join-default.
+**Ready for your ruling — 16 verses** (sheet: [`2-evidence/a56-matrix-sheet-2026-12-01.md`](2-evidence/a56-matrix-sheet-2026-12-01.md)). The pass is built behind `BOFM_MATRIX` (off). It carries w36 (b) as the amended framework words it: the lowered threshold applies only at a ratified join-default.
 
-Two audit rounds narrowed it from 1,677 proposed breaks to 17:
+Two audit rounds narrowed it from 1,677 proposed breaks to 16:
 - the wiki fixed its cue definitions;
 - every failure class is blocked and asserted in calibration;
 - the pass now acts only where a ratified join-default holds (a21–a23, a reason or purpose clause).
 
-All 17 are a reason or purpose clause given its own line because a real cue, independent of the reason word, says so:
+All 16 are a reason or purpose clause given its own line because a real cue, independent of the reason word, says so:
 - **14:** a new participant takes over in a line over 14 words. Example: "…withhold their labor from me, / for God had commanded me …".
-- **3:** a heightened parallel, "for … / for …".
+- **2:** a parallel "for … / for …" in heightened speech (Mosiah 15:27, 3 Ne 15:22).
 
-Ether 3:26 is marked: its parallel may rest on a register grading the reviewer questioned.
+Ether 3:26 dropped out: it is narration, and the pass now gives no heightened weight to a verse that reads as narration (wiki c21e823).
 
 Record: [`2-evidence/matrix-pass-audit-2026-12-01.md`](2-evidence/matrix-pass-audit-2026-12-01.md).
 
-**Recommend: switch on, for these 17.** Con: it is the matrix's first live use. What it fixes is small next to a58's class, which is where the edition's coarseness really sits.
+**Recommend: switch on, for these 16.** Con: it is the matrix's first live use. What it fixes is small next to a58's class, which is where the edition's coarseness really sits.
 
 ---
 

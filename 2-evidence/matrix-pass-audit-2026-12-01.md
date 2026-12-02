@@ -64,7 +64,8 @@ Also from this lens:
 | C (B + the guard and grading fixes) | 337 | 360 | 164 | 196 |
 | E (C + w36 only at ratified join-defaults, atu-method 4af2c0d + forward-frame bind + the wiki's amended cue definitions, c5dc643) | 88 | 92 | 57 | 35 |
 | F (E + round-2 fixes: the pass acts **only** at ratified join-default sites; participants from a WordNet lexicon; time frame must be fronted inside the clause; D4 same function) | 20 | 20 | 4 | 16 |
-| G (F + the reason word must open the clause; "for that" and a reason inside a question held in doubt) | **17** | **17** | 3 | 14 |
+| G (F + the reason word must open the clause; "for that" and a reason inside a question held in doubt) | 17 | 17 | 3 | 14 |
+| H (G + no heightened weight in a verse that reads as narration, wiki c21e823) | **16** | **16** | 2 | 14 |
 
 ## Round 2 (all 92 of run E's breaks)
 
@@ -85,7 +86,9 @@ Two failures are parser misreadings no rule can see ("before" as a preposition i
 - a trailing time clause's own subordinator counted as a fronted frame;
 - a complement "that" matched as parallel with a purpose "that".
 
-The reviewer flagged the register grading of third-person narration as heightened in Ether 3:26 and Mosiah 29:3; that went to the wiki. Ether 3:26 is still in run G's 17 on a parallel "For … for" that may rest on it, and the sheet marks it.
+The reviewer flagged the register grading of third-person narration as heightened in Ether 3:26 and Mosiah 29:3. The wiki confirmed the grading is wrong under its definition (c21e823: narration is never part of a speech span). The fault is in register_spans.py: a speech span stays open until "it came to pass", so a narrated verse in between is graded as speech.
+
+I tried a verse-level narration test (no first or second person; a past-tense main verb). Graded across the corpus it moved 330 verses to NARRATIVE. A sample of 20 showed it right only about half the time: it fires on sermons and prophecies told in the third-person past (Alma 13:17, Mosiah 14:7, Mosiah 29:20). It also cut speech spans apart, so five published verses of real speech would have lost breaks (1 Ne 20:1, 2 Ne 23:2, Mosiah 16:2). **The register grading is unchanged.** In the pass, the test only **vetoes** the heightened weight, which can only keep a join (run H). That drops Ether 3:26. The register fault stays open: it is the same grading a53 class 2 reads in the live engine.
 
 **Self-consistency at run G** (`boundary_matrix.py audit`, corrected grading): sites on the minority side of a mixed vector are 23.3% live and 23.3% with the pass on. That is neutral. The rise from 20.8% under the old grading comes from the stricter cues regrouping the graded sites, not from the pass.
 
@@ -100,5 +103,6 @@ There, framework step 3 says the break **is taken** without any score, so these 
 
 ## Still open before switch-on
 
-- Stan's decision on the 17 (sheet: `2-evidence/a56-matrix-sheet-2026-12-01.md`).
+- Stan's decision on the 16 (sheet: `2-evidence/a56-matrix-sheet-2026-12-01.md`).
+- Register v2's narration-inside-a-speech-span fault (above): needs a test that can tell a narrator from a speaker recounting the past; open.
 - The extraposed-subject cut (3 Ne 6:24) from run C no longer arises: that site has no ratified join-default.
