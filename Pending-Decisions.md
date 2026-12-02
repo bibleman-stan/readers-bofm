@@ -55,6 +55,8 @@ Record: [`2-evidence/matrix-pass-audit-2026-12-01.md`](2-evidence/matrix-pass-au
 
 **Recommend: switch on.** Both lines are the framework's own worked examples. Con: 18:4 then splits once, not twice as the worked example shows; the second split would be a v4 pin.
 
+**Added 2026-12-02 — your own lineation of 18:4** breaks at all three asides: "/ having received its name from the king, / being in the borders of the land / having been infested, by times or at seasons, by wild beasts." Switching m45 on gives only the first. The other two are cases the framework itself sends to v4: the second is stacked on the first, and the third is nested inside the second (framework §2.1 class 1). If you want them, the route is a v4 ruling on those two lines, separate from switching m45 on: *"a57: on, and pin 18:4's two later asides."*
+
 ---
 
 ### a58 — [2026-12-01] Rule joins that no join-default ratifies — the method says break; re-examine them?
