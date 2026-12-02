@@ -23,7 +23,7 @@ What it does, and only this:
 
 BOFM_MATRIX_SELFCUE=0 (variant B) does not count the cause/purpose cue (D3 c) at a clause that
 the cue itself makes a reason or purpose clause - the class the a21-a23 join-defaults name -
-so the join-default's own defining word is not evidence against it. Default 1 (as drafted).
+so the join-default's own defining word is not evidence against it. Default 0 (variant B): the grounding audit of 2026-12-01 found the self-cue the largest class of ungrounded breaks (26 of 100 sampled); BOFM_MATRIX_SELFCUE=1 restores the draft.
 
 CEILING is the corpus's calibrated line-length ceiling: the 95th percentile of the witness's
 sense-lines (length_scrutiny.py computes it from local Skousen data; only the number is kept).
@@ -38,7 +38,7 @@ CEILING = 14            # length_scrutiny.py, 2026-12-01: p95 of the witness's s
 THRESHOLD = 2           # boundary_matrix.decide (5a)
 THRESHOLD_LONG = 1      # w36 (b)
 W36 = os.environ.get("BOFM_MATRIX_W36", "1") not in ("", "0")
-SELFCUE = os.environ.get("BOFM_MATRIX_SELFCUE", "1") not in ("", "0")
+SELFCUE = os.environ.get("BOFM_MATRIX_SELFCUE", "0") not in ("", "0")
 
 # relations that may cross a break: links between clauses that each stand. NOT cc / mark (a
 # connective stays with its own clause: "it shall come to pass that / when …", 2 Ne 20:12), NOT
@@ -117,6 +117,11 @@ def _whole(sentences, offsets, a, pos, b):
             if (o < pos) == (offsets[id(h)] < pos):
                 continue
             rel = (x.deprel or "").split(":")[0]
+            # forward-frame bind (canon "Forward-frame bind", Category A): a subordinate clause
+            # placed before its main clause is never cut from it here (a27's if-clause split is
+            # the rules' to make, not the matrix's)
+            if rel == "advcl" and o < pos and offsets[id(h)] >= pos:
+                return False
             if rel not in CROSS_OK:
                 return False
             if rel in ("punct", "root"):
@@ -140,7 +145,37 @@ def _whole(sentences, offsets, a, pos, b):
                     and not any((c.deprel or "").split(":")[0] in ("nsubj", "aux", "cop") or
                                 (c.deprel or "").startswith("aux") for c in _kids(x, by)):
                 return False
-    return left and right
+    return left and right and _left_end_ok(sentences, offsets, a, pos)
+
+
+DANGLING = {"that", "and", "but", "or", "nor", "for", "yea", "behold", "lest", "because"}
+SAY = {"say", "speak", "tell", "cry", "preach", "declare", "testify", "write", "command", "swear", "prophesy"}
+
+
+def _left_end_ok(sentences, offsets, a, pos):
+    """The first line does not end on a word that opens or awaits what follows (guard audit
+    round 2, 2026-12-01): a connective or "that" left dangling ("Now I say unto you, that /
+    because …", Mosiah 29:16), "behold" ("…visitation - behold, / when the Lord shall come",
+    Mormon 9:2), or a speech verb whose content is on the next line ("to cry, / My father …",
+    2 Ne 18:4; "I say unto you, / …")."""
+    for s in sentences:
+        by = {int(x.id): x for x in s}
+        left = [x for x in s if al(x.form or "") and a <= offsets[id(x)] < pos]
+        if not left or not any(offsets[id(x)] >= pos for x in s if al(x.form or "")):
+            continue
+        last = left[-1]
+        rel = (last.deprel or "").split(":")[0]
+        if rel in ("mark", "cc", "discourse") or (last.lemma or "").lower() == "behold" \
+                or (last.form or "").lower() in DANGLING:
+            return False        # (by the word as well as the tag: Mosiah 29:16's "that" is parsed a pronoun)
+        v = last
+        if rel in ("obl", "iobj", "obj") and last.upos == "PRON":
+            v = by.get(int(last.head)) if last.head else None
+        if v is not None and v.upos == "VERB" and (v.lemma or "").lower() in SAY \
+                and not any((c.deprel or "").split(":")[0] in ("obj", "ccomp", "xcomp") and offsets[id(c)] < pos
+                            for c in _kids(v, by)):
+            return False
+    return True
 
 
 def _in_subject(sentences, pos, offsets):
@@ -188,18 +223,85 @@ def _relative_adverb(sentences, pos, offsets):
     """when / where right after a noun is a relative adverb on that noun ("a day / when there
     shall be great pollutions", Mormon 8:31) - a relative clause, which binds to its head
     (framework §2.1), however the parse labels it."""
+    import boundary_matrix as bm
     toks = [x for s in sentences for x in s if al(x.form or "")]
     i = next((k for k, x in enumerate(toks) if offsets[id(x)] == pos), None)
-    if i is None or i == 0:
+    if i is None or i == 0 or (toks[i].form or "").lower() not in REL_ADV:
         return False
-    return (toks[i].form or "").lower() in REL_ADV and toks[i - 1].upos in ("NOUN", "PROPN")
+    if toks[i - 1].upos in ("NOUN", "PROPN"):
+        return True
+    # extraposed: a time or place noun shortly before, in the same sentence part ("the time
+    # cometh, / when the fulness of my gospel shall be preached", 3 Ne 20:30)
+    for j in range(i - 1, max(-1, i - 7), -1):
+        if (toks[j].form or "").endswith((".", ";", ":")):
+            break
+        if (toks[j].lemma or toks[j].form or "").lower() in bm.TIME_NOUNS | bm.PLACE_NOUNS and toks[j].upos == "NOUN":
+            return True
+    return False
+
+
+REASON_OPEN = {"because", "for", "lest", "that", "insomuch", "wherefore", "therefore", "thereby"}
+
+
+def _opens_with_reason(sentences, pos, offsets):
+    """The clause after the cut OPENS with its reason / purpose word (after and / but / or /
+    yea), so the a21-a23 join-default really holds there - not a "for" deep inside a stretch the
+    parse hangs on one head (Ether 13:11). Held in doubt: "for that" (EModE "because", or "look
+    for" + its object - Mosiah 8:13 "lest he should look / for that he ought not"), and a reason
+    inside a question ("have miracles ceased / because Christ hath ascended …?", Moroni 7:27 -
+    the reason is what is asked; framework §2.1 m36 leaves it open)."""
+    toks = [x for s in sentences for x in s]
+    i = next((k for k, x in enumerate(toks) if al(x.form or "") and offsets[id(x)] == pos), None)
+    if i is None:
+        return False
+    j = i
+    while j < len(toks) and ((toks[j].form or "").lower() in ("and", "but", "or", "yea") or not al(toks[j].form or "")):
+        j += 1
+    if j >= len(toks) or (toks[j].form or "").lower() not in REASON_OPEN:
+        return False
+    nxt = next((x for x in toks[j + 1:] if al(x.form or "")), None)
+    if (toks[j].form or "").lower() == "for" and nxt is not None and (nxt.form or "").lower() == "that":
+        return False
+    for x in toks[j:]:
+        f = x.form or ""
+        if f in (".", ";", ":", "!"):
+            break
+        if f == "?":
+            return False
+    return True
+
+
+FEAR = {"fear", "afraid", "fearful"}
+
+
+def _content_or_relative_inside(sentences, pos, offsets):
+    """The clause opened at pos is the content of a fear word ("began to fear exceedingly, /
+    lest there should some evil come upon her", Alma 22:21 - lest = that) or modifies a verb
+    inside a relative clause ("they that have died / before Christ came", Mosiah 15:24): it
+    binds where it stands."""
+    import boundary_matrix as bm
+    t, by = bm.clause_at(sentences, pos, offsets)
+    if t is None or not t.head:
+        return False
+    h = by.get(int(t.head))
+    if h is None:
+        return False
+    if "relcl" in (h.deprel or ""):
+        return True
+    marks = {(c.form or "").lower() for c in _kids(t, by) if (c.deprel or "") == "mark"}
+    if "lest" in marks:
+        before = [x for x in by.values() if offsets[id(x)] < pos and al(x.form or "")]
+        if any((x.lemma or x.form or "").lower() in FEAR for x in before[-8:]):
+            return True
+    return False
 
 
 def _self_cue(t, by, pos, offsets):
     """D3 (c) fired because the clause opens with its own reason/purpose word (boundary_matrix.grade)."""
     import boundary_matrix as bm
     ks = bm.kids(t, by)
-    ow = {(x.form or "").lower() for x in ks if offsets[id(x)] >= pos and int(x.id) <= int(t.id)}
+    ow = {(x.form or "").lower() for x in ks if offsets[id(x)] >= pos and int(x.id) <= int(t.id)
+          and (x.deprel or "").split(":")[0] in ("mark", "advmod", "cc")}
     aux = {(x.form or "").lower() for x in ks if (x.deprel or "").startswith("aux")}
     return bool(ow & bm.CAUSE) or ("that" in ow and bool(aux & {"may", "might", "mayest", "mightest"}))
 
@@ -221,19 +323,29 @@ def sites_to_break(lines, verse_text, sentences, book, cv):
             continue
         D = s["D"]
         score = D["D3"] + D["D4"] * s["w"] + D["D5"]
+        t0, by0 = bm.clause_at(sentences, s["pos"], offsets)
+        ratified = t0 is not None and _self_cue(t0, by0, s["pos"], offsets) \
+            and _opens_with_reason(sentences, s["pos"], offsets)                # a21-a23: reason / purpose
+        if not ratified:
+            # framework §2 step 3 (and the wiki's matrix): join-default scoring applies only where a
+            # RATIFIED join-default holds. Any other join the rules make is owed a break by default
+            # (tail signs aside) - that is decision a58's class, not this pass's (grounding audit
+            # round 2, 2026-12-01: 18 trailing time clauses and 6 contrastive "while" scored here)
+            continue
         if not SELFCUE and D["D3"]:
-            t, by = bm.clause_at(sentences, s["pos"], offsets)
-            if t is not None and _self_cue(t, by, s["pos"], offsets):
-                score -= 1
+            score -= 1          # the reason/purpose word that makes the join-default scored D3(c)
         line = next(((a, b, n) for a, b, n in spans if a < s["pos"] < b), None)
         if line is None:
             continue
         a, b, nw = line
-        thr = THRESHOLD_LONG if (W36 and nw > CEILING) else THRESHOLD
+        # w36 (b), framework §2 as amended (atu-method 4af2c0d): the lowered threshold applies only
+        # where a RATIFIED join-default holds - here the reason/purpose join-defaults a21-a23
+        thr = THRESHOLD_LONG if (W36 and nw > CEILING and ratified) else THRESHOLD
         if score < thr:
             continue
         if gc.cut_at(sentences, s["pos"]) is not None or _in_subject(sentences, s["pos"], offsets) \
-                or _relative_adverb(sentences, s["pos"], offsets) or _negated_limit(sentences, s["pos"], offsets):
+                or _relative_adverb(sentences, s["pos"], offsets) or _negated_limit(sentences, s["pos"], offsets) \
+                or _content_or_relative_inside(sentences, s["pos"], offsets):
             continue
         t, by = bm.clause_at(sentences, s["pos"], offsets)
         if t is None or not _finite(t, by):
@@ -253,9 +365,23 @@ def sites_to_break(lines, verse_text, sentences, book, cv):
     return kept
 
 
-MUST_BREAK = [("mosiah", (9, 18), "even until we had driven"),          # a56: marker + time frame
-              ("alma", (52, 26), "while he marched")]                    # w36 (b): time frame, long line
+MUST_BREAK = [("alma", (52, 9), "lest the lamanites should obtain"),   # w36 (b): ratified purpose join-default, new subject, long line
+              ("mosiah", (15, 27), "for he cannot deny justice")]       # a56: heightened parallel "for … / for …" (grounding audit T041)
+MUST_NOT_GROUNDING = [("alma", (36, 7), "for the fear of the lord came"),  # abstract subject is no participant (T003)
+                      ("2nephi", (26, 9), "until three generations"),      # no ratified join-default (T002) - a58's
+                      ("helaman", (6, 34), "while the lamanites began"),   # contrastive while, unratified (T004)
+                      ("mosiah", (8, 13), "for that he ought not"),        # "for that": in doubt
+                      ("moroni", (7, 27), "because christ hath ascended"), # a reason inside a question (m36)
+                      ("ether", (13, 11), "and the inhabitants thereof")]  # the "for" does not open the clause
 MUST_NOT = [("mosiah", (9, 14), "when my people were watering"),        # verbless frame cut from its verb
+            ("mosiah", (9, 18), "even until we had driven"),           # wiki c5dc643: "even" is not a BoFM marker
+            # guard audit round 2 (T014, T032, T040, T086, T061, T020)
+            ("mosiah", (29, 16), "because all men are not just"),      # "I say unto you, that /" dangling
+            ("3nephi", (20, 30), "when the fulness of my gospel"),     # "the time cometh, / when …"
+            ("alma", (22, 21), "lest there should some evil"),         # the content of "fear"
+            ("mosiah", (15, 24), "before christ came"),                # inside "they that have died …"
+            ("mormon", (9, 2), "when the lord shall come"),            # "behold," left at the line end
+            ("2nephi", (18, 4), "my father and my mother"),            # "to cry, / My father …"
             ("2nephi", (20, 12), "when the lord hath performed"),       # "that" left dangling
             ("ether", (12, 22), "that these things should come"),       # content clause on "promise"
             ("mormon", (8, 31), "when there shall be great"),           # relative adverb on "a day"
@@ -276,7 +402,7 @@ def calibrate():
     import io, contextlib
     import bofm_generate as g
     import boundary_matrix as bm, register_spans as rs
-    for book, cv, phrase, want in [(b, c, p, True) for b, c, p in MUST_BREAK] + [(b, c, p, False) for b, c, p in MUST_NOT]:
+    for book, cv, phrase, want in [(b, c, p, True) for b, c, p in MUST_BREAK] + [(b, c, p, False) for b, c, p in MUST_NOT + MUST_NOT_GROUNDING]:
         with contextlib.redirect_stderr(io.StringIO()):
             v0, parsed = g.read_v0(book), g.parse_book(book)
             bm._SPAN_CACHE.setdefault(book, rs.spans(v0, parsed))
