@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Validate M4-BoFM-1 (Subject-Orphan Predicate Completion) across the BoFM corpus.
+Validate BOFM-M4-1 (Subject-Orphan Predicate Completion) across the BoFM corpus.
 
-M4-BoFM-1: When a v2-mine line whose content is a subject NP (closed-list-
+BOFM-M4-1: When a v2-mine line whose content is a subject NP (closed-list-
 eligible shape) terminates in `,` or `;`, AND the immediately-next line is
 a bare finite predicate (auxiliary or main-verb lead, no leading connective,
 no independent subject), the predicate-line MUST be merged onto the
 subject-line as a single ATU. Codified 2026-05-11 as BoFM corpus
-instantiation of framework M4 (canon §5 M4-BoFM-1).
+instantiation of framework M4 (canon §5 BOFM-M4-1).
 
 Stage 1 (surface-pattern) + Stage 2 (UD-aware) pipeline:
   - Stage 1 checks surface patterns and SCOPE-exclusions.
@@ -24,10 +24,10 @@ Kind output:
   subject-orphan-predicate-LONG-REVIEW  Stage 1 pass, merged > 130 chars (unchanged)
 
 SCOPE-exclusions implemented as surface patterns (Stage 1):
-- R15 vocative on line A (`O Lord,` lead)
+- BOFM-R15 vocative on line A (`O Lord,` lead)
 - J3 speech-act parenthetical on line A (`saith X` tail)
 - J5 save-clause on line B (`save ...` lead)
-- R21 participial absolute on line B (`being|having` lead)
+- BOFM-R21 participial absolute on line B (`being|having` lead)
 - Leading connective on line B (and|or|but|for|because|that|which|...)
 - Length-backstop: merged > 130 chars -> LONG-REVIEW (not auto-merge)
 
@@ -81,7 +81,7 @@ LEADING_CONNECTIVE_RE = re.compile(
     re.IGNORECASE,
 )
 
-# R21 participial-absolute lead (line B starts with participial)
+# BOFM-R21 participial-absolute lead (line B starts with participial)
 PARTICIPIAL_LEAD_RE = re.compile(
     r"^\s*(?:being|having|saying|seeing|knowing|believing|hearing|"
     r"finding|coming|going|speaking|teaching|preaching)\s+\w+",
@@ -91,7 +91,7 @@ PARTICIPIAL_LEAD_RE = re.compile(
 # J5 save-clause lead
 SAVE_CLAUSE_LEAD_RE = re.compile(r"^\s*save\b", re.IGNORECASE)
 
-# R15 vocative-only line A (bare `O X,` style)
+# BOFM-R15 vocative-only line A (bare `O X,` style)
 VOCATIVE_ONLY_RE = re.compile(r"^\s*O\s+(?:Lord|God|Father|Jesus|Christ|Israel|my\s+\w+)[,]?\s*$")
 
 # J3 speech-act parenthetical (line A ends with `saith X`)
@@ -481,7 +481,7 @@ def main():
         all_violations.extend(scan_file(path, ud_book))
 
     print("=" * 72)
-    print("M4-BoFM-1 (Subject-Orphan Predicate Completion) validator")
+    print("BOFM-M4-1 (Subject-Orphan Predicate Completion) validator")
     print("=" * 72)
     print(f"Files scanned: {len(files)}")
     print(f"Violations found: {len(all_violations)}")

@@ -293,7 +293,7 @@ def scan_book(book_id: str, *, verbose: bool = False) -> list[dict]:
             })
 
         # Path 2: xcomp + infinitival 'to' mark (added 2026-05-13).
-        # Canon §5 R17 trigger_clausal scopes [ccomp, xcomp] with mark in
+        # Canon §5 BOFM-R17 trigger_clausal scopes [ccomp, xcomp] with mark in
         # [that, whether, if, WH-*, to]. The validator previously scanned
         # only ccomp+that; xcomp+to was uncaught — operational gap surfaced
         # by Stan-flagged Alma 31:9 ("would not observe / to keep").

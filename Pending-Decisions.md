@@ -20,9 +20,9 @@ place to look, in every repo.
 
 ---
 
-### a46 — [2026-05-16] R19: confirm the 8 drafted Isaiah parser-error overrides and build the file?
+### a46 — [2026-05-16] BOFM-R19: confirm the 8 drafted Isaiah parser-error overrides and build the file?
 
-**Context.** Canon R19 (`1-method/colometry-canon.md:1353`) plans a per-case override file for 8 Isaiah-chapter verses the parser mislabels as relative clauses, to be built "once Stan-confirmation of action values lands" (drafts: e4b2eae). No file exists.
+**Context.** Canon BOFM-R19 (`1-method/colometry-canon.md:1353`) plans a per-case override file for 8 Isaiah-chapter verses the parser mislabels as relative clauses, to be built "once Stan-confirmation of action values lands" (drafts: e4b2eae). No file exists.
 
 **Recommend confirm and build.** Con: eight more hand exceptions; a parse repair could make them unnecessary.
 
@@ -30,9 +30,9 @@ place to look, in every repo.
 
 ---
 
-### a47 — [2026-05-16] R19 bare-relative gap: validator accepts bare relatives (γ), or per-case overrides (β)?
+### a47 — [2026-05-16] BOFM-R19 bare-relative gap: validator accepts bare relatives (γ), or per-case overrides (β)?
 
-**Context.** 340 bare relative clauses are invisible to the R19 validator; a survey found 94.4% are real relatives (4bd5281).
+**Context.** 340 bare relative clauses are invisible to the BOFM-R19 validator; a survey found 94.4% are real relatives (4bd5281).
 
 **Recommend γ** (the validator accepts them) after a §7.3 audit — one rule instead of 109 overrides. Con: ~19 tokens would be checked as relatives when they are not.
 
@@ -46,7 +46,7 @@ place to look, in every repo.
 
 **Recommend ratify as drafted**, correcting any entry you mark. Con: needs a read of each entry's date and factor.
 
-**What ratifying carries with it.** The log's 2026-05-17 entry supersedes the M1–M4 merge-overrides (and J1–J5); the canon still lists `M4-BoFM-1` as Active (`1-method/colometry-canon.md:2649`, its validator still runs in the commit gate) and R19 still describes the retired PRON/DET split. On ratification those are marked superseded and the M4 validator leaves the gate.
+**What ratifying carries with it.** The log's 2026-05-17 entry supersedes the M1–M4 merge-overrides (and J1–J5); the canon still lists `BOFM-M4-1` as Active (`1-method/colometry-canon.md:2649`, its validator still runs in the commit gate) and BOFM-R19 still describes the retired PRON/DET split. On ratification those are marked superseded and the M4 validator leaves the gate.
 
 *(Surfaced 2026-12-01 by atu-method's historical-decision sweep; re-checked against the repo.)*
 
@@ -74,7 +74,7 @@ place to look, in every repo.
 
 ### a51 — [2026-08-12] Adopt wiki w4: "And it came to pass" on its own line?
 
-**Context.** Wiki w4 (yours, 2026-08-08) makes the formula a frame on its own line, yielding where no discrete thought follows. Canon R1 keeps it with its clause: of the published lines opening with it, none stands alone.
+**Context.** Wiki w4 (yours, 2026-08-08) makes the formula a frame on its own line, yielding where no discrete thought follows. Canon BOFM-R1 keeps it with its clause: of the published lines opening with it, none stands alone.
 
 **Recommend build it behind a switch** (with the yield, and *that* on the following line) and show a sheet before shipping, as with a38. Con: touches up to ~1,100 lines; the yield needs a mechanical test.
 

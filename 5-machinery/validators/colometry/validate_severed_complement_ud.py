@@ -180,11 +180,11 @@ def scan_book(book_id: str) -> list[dict]:
                     review_reason = "direct-discourse-colon"
 
                 # Filter B: Rule 17 speech-indirect long-complement
-                # exception (canon §5 R17). If the speech-tag is short
+                # exception (canon §5 BOFM-R17). If the speech-tag is short
                 # (head's line has <=8 word tokens within the matrix
                 # subtree, excluding ccomp content) AND the complement
                 # body is substantial (>=8 word tokens), the split is
-                # licensed per the canon §5 R17 long-complement exception.
+                # licensed per the canon §5 BOFM-R17 long-complement exception.
                 if review_reason is None:
                     ccomp_word_count = _word_token_count(sent, ccomp)
                     if ccomp_word_count >= 8:

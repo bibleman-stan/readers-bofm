@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""resolve_review_required.py — R19 REVIEW-REQUIRED resolver prototype.
+"""resolve_review_required.py — BOFM-R19 REVIEW-REQUIRED resolver prototype.
 
 Implements Stan-directive 2026-05-16-1700-resolve-review-required-prototype.md
-(BoFM directive queue). Prototype script that takes R19's REVIEW-REQUIRED
+(BoFM directive queue). Prototype script that takes BOFM-R19's REVIEW-REQUIRED
 findings and asks a second-pass LLM (Sonnet) to resolve them given the
-full §5 R19 canon entry + verse context. This is a READ-ONLY DIAGNOSTIC —
+full §5 BOFM-R19 canon entry + verse context. This is a READ-ONLY DIAGNOSTIC —
 does NOT modify v2-mine. Does NOT auto-apply.
 
 Architectural framing: extends the existing Stanza+LLM ensemble pattern
@@ -15,7 +15,7 @@ Isaiah skeptical-mode (2026-05-16, per directive 2400): when a case
 falls inside an Isaiah-quoting chapter range (1 Ne 20-22, 2 Ne 7-8,
 2 Ne 12-24, 2 Ne 27, Mosiah 14, 3 Ne 22-24), the per-case prompt is
 prepended with a skeptical-mode preamble warning Sonnet to verify
-relative-clause genuineness before applying R19 routing — the 2102
+relative-clause genuineness before applying BOFM-R19 routing — the 2102
 BoFM Isaiah scan confirmed that the UD parser sometimes mis-classifies
 Hebrew-style parallel exclamatory limbs as `acl:relcl`. The preamble
 instructs Sonnet to return GENUINE-REVIEW-REQUIRED with rationale
@@ -83,22 +83,22 @@ SCHOLARSHIP_R19 = REPO_ROOT / "1-method" / "scholarship" / "r19.md"
 
 
 def load_canon_r19() -> str:
-    """Extract the §5 R19 rule entry from the canon."""
+    """Extract the §5 BOFM-R19 rule entry from the canon."""
     if not CANON_PATH.exists():
         return "(canon not available)"
     canon = CANON_PATH.read_text(encoding="utf-8")
     m = re.search(
-        r"<!-- =====\s+R19\s+=====\s+-->(.*?)(?=<!-- =====|\Z)",
+        r"<!-- =====\s+BOFM-R19\s+=====\s+-->(.*?)(?=<!-- =====|\Z)",
         canon,
         re.DOTALL,
     )
     if not m:
-        return "(R19 entry not found)"
+        return "(BOFM-R19 entry not found)"
     return m.group(1).strip()
 
 
 def load_scholarship_r19() -> str:
-    """Optional R19 scholarship companion."""
+    """Optional BOFM-R19 scholarship companion."""
     if not SCHOLARSHIP_R19.exists():
         return ""
     return SCHOLARSHIP_R19.read_text(encoding="utf-8")
@@ -356,7 +356,7 @@ ISAIAH_SKEPTICAL_PREAMBLE = (
     "*\"the golden city ceased!\"* tagged as a relative on *city* with "
     "root *ceased*, when the surface reading is a Hebrew-parallel "
     "exclamation, not a restrictive relative).\n\n"
-    "**Before applying R19's normal routing, verify**:\n"
+    "**Before applying BOFM-R19's normal routing, verify**:\n"
     "1. The construction has an actual relative pronoun (*which* / *whom* "
     "/ *whose* / *who* / *that*) AT THE HEAD of the relative clause, NOT "
     "just somewhere in the verse.\n"
@@ -375,7 +375,7 @@ ISAIAH_SKEPTICAL_PREAMBLE = (
     "    REASONING: probable Hebrew-parallelism parser mis-classification "
     "(specify the diagnostic signal: parallel-limb shape / circular-attachment "
     "/ pronoun-resumptive / etc.)\n\n"
-    "Otherwise apply R19's normal routing per the canon entry below.\n\n"
+    "Otherwise apply BOFM-R19's normal routing per the canon entry below.\n\n"
     "---\n"
 )
 
@@ -388,7 +388,7 @@ def build_case_prompt(canon_r19: str, scholarship: str, case: dict, verse_block:
         if in_isaiah_chapter(case.get("book",""), case.get("verse_ref",""))
         else ""
     )
-    return f"""{isaiah_preamble}## R19 §5 CANON ENTRY
+    return f"""{isaiah_preamble}## BOFM-R19 §5 CANON ENTRY
 
 {canon_r19}
 {extras}
@@ -408,7 +408,7 @@ review subtype: {subtype}   (same-line = "verify existing merge"; cross-line = "
 
 ## VERDICT REQUEST
 
-Per R19's canon criteria, classify this case. Return STRICTLY in the form:
+Per BOFM-R19's canon criteria, classify this case. Return STRICTLY in the form:
 
 VERDICT: <STRONG-MERGE | STRONG-SPLIT | GENUINE-REVIEW-REQUIRED>
 CONFIDENCE: <high | medium | low>
@@ -417,7 +417,7 @@ REASONING: <one sentence — the specific canon criterion that determined the ve
 Constraints:
 - STRONG-MERGE only when the head is referentially specific in this discourse (recoverable from the ±2 verse context or from the verse's own constituent structure). Apply the bidirectional atomic-thought test: if the relative is the head's identifying content (head is referentially content-empty without the relative), MERGE.
 - STRONG-SPLIT only when the head is a forward-pointer with no on-line antecedent and the relative carries new propositional content.
-- GENUINE-REVIEW-REQUIRED when EITHER the verse-context alone is insufficient OR the case sits at a canonical exclusion edge (J1 N>=3 series, R17 ccomp territory, comparative as-clause, R26 ADJ-predicate frame, etc.).
+- GENUINE-REVIEW-REQUIRED when EITHER the verse-context alone is insufficient OR the case sits at a canonical exclusion edge (J1 N>=3 series, BOFM-R17 ccomp territory, comparative as-clause, BOFM-R26 ADJ-predicate frame, etc.).
 - Treat punctuation as inherited text (post-1830 overlay), not as evidence.
 - Do NOT invent rules. Cite the canon criterion you applied.
 """
@@ -515,7 +515,7 @@ def main() -> int:
     args = ap.parse_args()
 
     # Step 1: gather REVIEW cases
-    print("Scanning R19 validator for REVIEW-REQUIRED cases...", file=sys.stderr)
+    print("Scanning BOFM-R19 validator for REVIEW-REQUIRED cases...", file=sys.stderr)
     cases = collect_review_cases(args.books)
     print(f"  Found {len(cases)} REVIEW-REQUIRED cases", file=sys.stderr)
 

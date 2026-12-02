@@ -2,14 +2,14 @@
 """
 Validate Rule 18a (Patriarch-Deity-Triad Fixed Formula) across the BoFM corpus.
 
-R18a: The deity-triad formula `God of Abraham ... Isaac ... Jacob` (with any
+BOFM-R18a: The deity-triad formula `God of Abraham ... Isaac ... Jacob` (with any
 attested distribution variant: full, partially-distributed, compressed) MUST
 appear whole on a single v2-mine line. The triad functions as a single fixed
 referring expression to YHWH; severing it across lines fractures a unitary
 deity-reference.
 
 Exclusion: "Abraham, Isaac, and Jacob" lacking the "God of" anchor is a
-coordinate personal-name list (R18a does not fire; governed by default
+coordinate personal-name list (BOFM-R18a does not fire; governed by default
 coordinate-NP-object merge per canon §1.9 scope).
 
 Detection: per verse-block, find the spanning sequence "God of Abraham" ...
@@ -76,12 +76,12 @@ def find_line_for_offset(line_offsets, offset):
 
 
 def scan_file(path: Path) -> list[dict]:
-    """Scan v2-mine file for R18a violations (triad split across lines).
+    """Scan v2-mine file for BOFM-R18a violations (triad split across lines).
 
     Note: the subject-orphan predicate-completion pattern (when the triad
     is the grammatical subject of a finite-verb predicate orphaned on the
-    following line) is governed by M4-BoFM-1 (canon §5 M4-BoFM-1) and
-    detected by `validate_m4_bofm_1_subject_orphan.py`. R18a is scoped to
+    following line) is governed by BOFM-M4-1 (canon §5 BOFM-M4-1) and
+    detected by `validate_m4_bofm_1_subject_orphan.py`. BOFM-R18a is scoped to
     the triad-internal token sequence only.
     """
     violations = []

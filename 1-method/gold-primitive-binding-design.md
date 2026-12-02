@@ -82,7 +82,7 @@ Prototype on flagged verses + a sample BEFORE corpus-wide rebuild.
 1. **Coordinate verb chains sharing one subject** — "they went forth AND stood", "they arose
    AND ministered": TWO gold-finite verbs, ONE subject. Is that one ATU or two? Over-splitting
    coordinate predicates is the dominant failure mode (recall ~90-95% of GNT failures were
-   over-split). How does the split rule avoid shattering coordinate cola? (ties to R5/R10.)
+   over-split). How does the split rule avoid shattering coordinate cola? (ties to BOFM-R5/BOFM-R10.)
 2. **Existential/copular** — EXIST tag, `cop` clauses: does gold-finite + subject reliably
    flag these as independent, and should they always split?
 3. **Ambiguity abstention** — 1,246 word-types are POS-ambiguous; how many verbs/subordinators

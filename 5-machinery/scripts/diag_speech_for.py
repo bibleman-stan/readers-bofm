@@ -7,7 +7,7 @@ SCONJ/mark) and that has its OWN SUBJECT -> an independent explanatory clause
 SPLIT.
 
 M2 (direct-speech ccomp): a ccomp whose head is a verbum dicendi -> quoted discourse,
-not an integrated complement. Currently BOUND (R17 complement integrity), should
+not an integrated complement. Currently BOUND (BOFM-R17 complement integrity), should
 RELEASE its internal clause-heads. Only counts ccomp that actually CONTAIN internal
 clause structure (>=1 conj-VERB / advcl / parataxis descendant) -- a one-clause
 quotation is already a single ATU.

@@ -1,4 +1,4 @@
-"""Audit corpus-wide for the three complement-integrity gaps R17 doesn't cover.
+"""Audit corpus-wide for the three complement-integrity gaps BOFM-R17 doesn't cover.
 
 UD signatures:
     [N-INF]  NOUN head + infinitival child (acl/xcomp where child is VERB

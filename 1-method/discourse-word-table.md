@@ -57,7 +57,7 @@ punctuation around it — the framework gives punctuation zero force
 | **B** | **Amplifier** — restates or intensifies something in the line before; what follows has no main verb of its own | *"yea, for that lucre which doth corrupt the soul"* · *"even the church of God"* · *"yea, into an exceedingly high mountain"* | **Starts a new line** — *proposed, a1 + a2.* |
 | **C** | **Clause opener** — what follows has its own subject and verb | *"behold, ye have become subjected to the spirit of the devil"* · *"yea, I make a record"* | **Not a discourse-word decision.** The clause rules decide like any other clause; the word rides at the head of whatever line the clause gets. |
 | **D** | **Fixed formula** | *"Verily, verily, I say unto you"* · *"thus saith the Lord"* | **One ruling needed** — *a3.* |
-| **E** | **Form of address** | *"O Lord,"* · *"O my son,"* | **Unchanged.** R15 keeps the address itself in one piece. Listed only so the table is complete. |
+| **E** | **Form of address** | *"O Lord,"* · *"O my son,"* | **Unchanged.** BOFM-R15 keeps the address itself in one piece. Listed only so the table is complete. |
 | **F** | **Pronouncement** | *"wo unto Jerusalem"* · *"wo be unto them"* | **Starts a new line** — *proposed, a4.* |
 | **G** | **Stranded** — a leader word with nothing after it on its line | *"…come against us; and behold"* (Mosiah 20:19) · *"…a descendant of Joseph; yea, even"* (1 Nephi 5:14) | **Always moves to the start of the next line.** A code bug against an existing rule — no decision needed. |
 
@@ -66,7 +66,7 @@ punctuation around it — the framework gives punctuation zero force
 1. **Never leave a leader stranded** (job G). This sits above everything else.
 2. **A new line must carry more than the marker words.** *"yea, even"* alone is never a line.
 3. **Stacked markers count as one.** *"yea, even the Father"* breaks before *yea*, never between *yea* and *even*.
-4. **The grammar bans still hold.** No job may leave a line ending on *and*, *the*, a preposition, or split a verb from its object (R9–R13a).
+4. **The grammar bans still hold.** No job may leave a line ending on *and*, *the*, a preposition, or split a verb from its object (BOFM-R9–BOFM-R13a).
 
 ---
 
@@ -200,6 +200,6 @@ is recoverable. Small: about 22 mid-line cases.
 ## Not covered
 
 - Mid-line *behold* clauses and the edition's general coarseness — clause rules.
-- How forms of address (*O*) break internally — R15, unchanged.
+- How forms of address (*O*) break internally — BOFM-R15, unchanged.
 - The 52 hand-pinned verses that contain a mid-line *yea* — each needs re-reading
   after step 3, since a rule change does not reach them.

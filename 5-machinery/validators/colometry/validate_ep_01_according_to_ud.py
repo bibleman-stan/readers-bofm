@@ -1,16 +1,16 @@
 """
-EP-1 ("According To" Manner vs. Source) — UD-query candidate surfacer.
+BOFM-EP-1 ("According To" Manner vs. Source) — UD-query candidate surfacer.
 
-Canon §5 EP-1 is Category B (editorial, judgment-required). Per canon:
-  "Applier: none (Category B; auto-applier MUST NOT exist for EP-1;
+Canon §5 BOFM-EP-1 is Category B (editorial, judgment-required). Per canon:
+  "Applier: none (Category B; auto-applier MUST NOT exist for BOFM-EP-1;
   editorial-judgment required per-case)."
 
 This validator SURFACES candidate cross-line "according to" PP cases
 with heuristic manner/source classification per the canon's indicator
 closed-lists. Each candidate is emitted as REVIEW-REQUIRED; no
-STRONG-MERGE or STRONG-SPLIT bucket exists for EP-1.
+STRONG-MERGE or STRONG-SPLIT bucket exists for BOFM-EP-1.
 
-UD signature (per canon §5 EP-1):
+UD signature (per canon §5 BOFM-EP-1):
   Token: lemma="according" (the case-marker of an obl/advmod PP)
   Fixed: lemma="to" (deprel=fixed, head=according)
   NP-head: deprel=obl|advmod, head=matrix predication
@@ -140,12 +140,12 @@ def main():
     by_cls = Counter(v["classification"] for v in all_v)
 
     print("=" * 72)
-    print('EP-1 UD-query — "according to" PP cross-line candidates (BofM corpus)')
+    print('BOFM-EP-1 UD-query — "according to" PP cross-line candidates (BofM corpus)')
     print("=" * 72)
     print(f"Books scanned: {len(book_ids)}")
     print(f"REVIEW-REQUIRED candidates: {len(all_v)}")
     print()
-    print("By heuristic classification (NOT decision-gating per canon §5 EP-1):")
+    print("By heuristic classification (NOT decision-gating per canon §5 BOFM-EP-1):")
     for cls in ("SOURCE-indicator", "MANNER-indicator", "ambiguous"):
         n = by_cls.get(cls, 0)
         print(f"  {cls:20s} {n:3d}")
