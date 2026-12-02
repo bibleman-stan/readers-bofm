@@ -1330,14 +1330,14 @@ PATRIARCH_DEITY_TRIAD_VARIANTS:
 <!-- ===== BOFM-R19 ===== -->
 ### BOFM-R19: Cataphoric "That"/Relative Clauses Break; Anaphoric Merge
 
-**Status:** Active
+**Status:** Active for the PROPN and NOUN branches; the **PRON/DET split is superseded** 2026-12-01 (readers-bofm a48) — see the note under **Rule**.
 **Category:** A (Mechanical, mandatory) for the PROPN and PRON/DET branches; B (Editorial, judgment-required) for the NOUN branch routed to REVIEW
 **Decidability:** Mixed — UD-pattern for PROPN-head and PRON/DET-head branches; Discourse-context-needed for NOUN-head branch (routed to REVIEW-REQUIRED)
 **Layer:** 3
 
 **Rule.** A relative clause (UD `acl:relcl`) or non-complement *that*-clause (UD `acl`) attached to a head noun-phrase MUST be classified by the head token's UPOS:
 - **PROPN** head → anaphoric; the relative MUST be merged onto the head's line.
-- **PRON** or **DET** head → cataphoric; a line break MUST be inserted before the relative pronoun (*which*, *that*, *who*, *whoso*, *whatsoever*).
+- ~~**PRON** or **DET** head → cataphoric; a line break MUST be inserted before the relative pronoun (*which*, *that*, *who*, *whoso*, *whatsoever*)~~ **Superseded 2026-12-01 (a48).** A restrictive relative binds to its head whatever the head's part of speech — framework §2.1, restrictive relative clause binding (*"restrictive relatives bind to their head noun regardless of internal completeness … in doubt → v3/v4, not a default bind"*). The fabric binds them; parse repair R-REL keeps a relative with its light pronoun ("them that oppress thee"). The validator no longer flags PRON/DET-head relatives.
 - **NOUN** head → MUST be routed to REVIEW-REQUIRED. Mechanical resolution by lemma is NOT authorized.
 
 **REVIEW-REQUIRED output subtypes** (codified 2026-05-16 per directive `2026-05-16-2100-r19-output-restructure.md`). The validator surfaces two structurally-different editorial questions under the REVIEW-REQUIRED bucket; each NOUN-head case is tagged `review_subtype`:
@@ -2646,7 +2646,7 @@ FORMULAIC_VIRTUE_TRIADS:
 <!-- ===== BOFM-M4-1 ===== -->
 ### BOFM-M4-1: Subject-Orphan Predicate Completion
 
-**Status:** Active
+**Status:** Superseded 2026-12-01 (readers-bofm a48, Stan: *"approved per your rec"*). The retraction log's 2026-05-17 entry supersedes the M1–M4 merge-overrides this rule instantiates. Its case — a subject cut from its own predicate — is now decided by the guard (framework §2.1, forward closure; `subject_reunion` in `bofm_decisions.py`). Kept for the record; its validator has left the commit gate (`run_all.py` RETIRED).
 **Category:** A (Mechanical, mandatory) for closed-list-eligible subject shapes; B (Editorial) for length-backstop or multi-line restructuring cases
 **Decidability:** Surface-pattern + UD-aware (Stage 2 filter recommended; surface-only viable with explicit SCOPE-exclusions)
 **Layer:** 3

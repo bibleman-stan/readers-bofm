@@ -40,10 +40,20 @@ VIOLATION_RE = re.compile(r"(?:violations? found|candidate violations|deviations
 DEVIATION_MARKER_RE = re.compile(r"^\[(?:DEVIATION|MALFORMED|INFO|REVIEW|FLAG)\]", re.MULTILINE)
 
 
+# Validators of rules that are superseded: kept on disk for the record, out of the gate.
+RETIRED = {
+    # a48 (Stan 2026-12-01): the retraction log's 2026-05-17 entry supersedes the M1-M4
+    # merge-overrides; the guard's subject_reunion (bofm_decisions.py) now covers the case
+    "validate_m4_bofm_1_subject_orphan.py",
+}
+
+
 def discover_validators():
     out = []
     for sub in ("syntax", "colometry"):
         for f in sorted((VALIDATORS_DIR / sub).glob("validate_*.py")):
+            if f.name in RETIRED:
+                continue
             out.append((sub, f))
     return out
 

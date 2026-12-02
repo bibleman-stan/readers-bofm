@@ -181,3 +181,14 @@ Per-violation diff vs HEAD 53d61ba; 87 verses (79 live): in a run of three or mo
 | Rule 23, Rule 28 | equal | 2 / 2 each | record swaps |
 
 Then `run_all.py --update-baseline` on this text.
+
+## Re-baseline 10 — 2026-12-01: a48 (retraction log ratified; BOFM-M4-1 and BOFM-R19's PRON/DET split superseded)
+
+No text change. Two validators change what they enforce, by ruling:
+
+| validator | count | verdict |
+|---|---|---|
+| Rule 19 (relatives) | 981 → 6 | **ruled, a48**: the PRON/DET-head STRONG-SPLIT branch is superseded by framework §2.1 restrictive relative clause binding; the 975 records it no longer reports were the retired split |
+| M4-BoFM-1 subject orphan | 31 → out of the gate | **ruled, a48**: BOFM-M4-1 is superseded (retraction log 2026-05-17); `run_all.py` RETIRED; the file stays on disk for the record |
+
+Then `run_all.py --update-baseline` on this text.
