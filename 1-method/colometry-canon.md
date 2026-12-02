@@ -1409,6 +1409,8 @@ V2 dispatch is UPOS-only; no lemma list. Typical BoFM `CATAPHORIC_UPOS` heads pa
 
 **Precedence.** §3.5 Tier 5. Yields to BOFM-R1/BOFM-R16 (AICTP), BOFM-R17 (complement integrity), BOFM-R26 (predicate complement), BOFM-R7 (purpose + modal), BOFM-R18 (fixed idiom), BOFM-R27 (insomuch-that). Per §3.5.1 "that"-cluster sub-hierarchy, BOFM-R19 is the residual-relative branch — the most-specific-first detection order routes BOFM-R1/BOFM-R16, BOFM-R26, BOFM-R17, BOFM-R27, and BOFM-R7 ahead of BOFM-R19. BOFM-R19 fires only on `acl:relcl` (and non-complement `acl`) attachments after all complement / formulaic / purposive readings have been excluded.
 
+**Precedence against m45 (participial asides; atu-method m80, 2026-12-01).** The `acl` in this rule's signature means a non-complement *that*-clause. A participial `acl`, with no relative word and no *that*, is not a relative clause, and the PROPN merge does not reach it. Example: Mosiah 24:3 "Laman, being called after the name of his father", where *called* is parsed `acl` on *Laman*. Such a participial is decided by the guard (framework §2.1) and, once m45 is in the framework and its detector is built, by m45. The merge does not override m45, and m45 does not override the merge: the two cover different constructions. Mosiah 24:3 stays whole under m45 too, by its condition (ii): *Laman* is a predicate nominal ("the name … was Laman"). The validator already reads only `acl:relcl`/`relcl` (a47), so nothing it reports changes.
+
 **Examples.**
 
 - *Compliant (cataphoric SPLIT, PRON head):* "I say unto you / that the good shepherd doth call you" — *that*-clause advances new image and new action under a generic forward-pointing head
