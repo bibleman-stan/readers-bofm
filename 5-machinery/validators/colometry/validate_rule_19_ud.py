@@ -2,7 +2,8 @@
 Rule 19 (Cataphoric vs Anaphoric Relative) — UD-query implementation.
 
 UD signature (per canon §3 / §5 Rule 19):
-    acl:relcl(head, clause) — relative clause attached to a NOUN head.
+    acl:relcl(head, clause) — relative clause attached to a NOUN head; the bare
+    `relcl` the llm-direct parse also writes is read as the same relation (a47).
 
 Rule: cataphoric relative clauses SPLIT; anaphoric relatives MERGE.
   - Cataphoric: information-advancing — head is a forward-pointing generic
@@ -41,7 +42,8 @@ gating — the two subtypes have different risk profiles. The resolver
 prototype (commit eb821f6) surfaced ~60% same-line / ~40% cross-line in
 its first 25-case sample; this field surfaces the distinction systemically.
 
-NOTE: Rule 17 takes precedence. acl:relcl tokens where the head is in a
+NOTE: Rule 17 takes precedence (canon Exclusion 1). NOT IMPLEMENTED in code: heads in a
+ccomp position are still surfaced (all as REVIEW; a47 audit). Intended: acl:relcl / relcl tokens where the head is in a
 ccomp position are NOT surfaced here (Rule 17 governs complement integrity).
 """
 from __future__ import annotations
@@ -64,6 +66,9 @@ from validators.parsing.line_mapping import build_line_map, book_paths
 # PRON or DET head → cataphoric → STRONG-SPLIT (80% TP, audit-confirmed).
 # Typical BofM heads: those, whoso, whatsoever, all, any, every, this, that, these.
 CATAPHORIC_UPOS = {"PRON", "DET"}
+
+# a47 (γ): the relation as the parser writes it, with and without its "acl:" prefix
+RELCL = {"acl:relcl", "relcl"}
 
 # PROPN head → anaphoric → STRONG-MERGE (95% TP, audit-confirmed).
 ANAPHORIC_UPOS = {"PROPN"}
@@ -111,7 +116,9 @@ def scan_book(book_id: str) -> list[dict]:
 
     results = []
     for sent in sentences:
-        for rel_root in sent.find(deprel="acl:relcl"):
+        # a47 (Stan 2026-12-01, option γ): the parser also writes a bare "relcl" (339 in the survey, 340 today;
+        # a 2026-05-16 survey found 94.4% genuine relatives, 4bd5281) - both are read
+        for rel_root in sent.find(deprel_in=RELCL):
             head = sent.head_of(rel_root)
             if head is None:
                 continue
@@ -150,10 +157,15 @@ def scan_book(book_id: str) -> list[dict]:
                 bucket = None
             elif direction == "anaphoric":
                 # PROPN head → anaphoric → merge required
-                if not on_same_line:
-                    bucket = "STRONG-MERGE"
-                else:
+                if on_same_line:
                     bucket = None   # already merged, conforms → skip
+                elif rel_line - head_line > 2 or rel_line <= head_line:
+                    # canon BOFM-R19 Exclusions 9 (gap > 2) and 11 (backward attachment):
+                    # a parser / line-map artifact, not a merge target → REVIEW (a47 audit:
+                    # 2 Ne 9:1, where a 2 Nephi parse block reuses token ids)
+                    bucket, reason = "REVIEW-REQUIRED", "exclusion-9-11-gap-or-backward"
+                else:
+                    bucket = "STRONG-MERGE"
             else:
                 # NOUN head or unclassified UPOS → needs discourse context
                 bucket = "REVIEW-REQUIRED"

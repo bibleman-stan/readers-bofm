@@ -1335,7 +1335,7 @@ PATRIARCH_DEITY_TRIAD_VARIANTS:
 **Decidability:** Mixed — UD-pattern for PROPN-head and PRON/DET-head branches; Discourse-context-needed for NOUN-head branch (routed to REVIEW-REQUIRED)
 **Layer:** 3
 
-**Rule.** A relative clause (UD `acl:relcl`) or non-complement *that*-clause (UD `acl`) attached to a head noun-phrase MUST be classified by the head token's UPOS:
+**Rule.** A relative clause (UD `acl:relcl`, or the bare `relcl` the parse also writes for it — readers-bofm a47) or non-complement *that*-clause (UD `acl`) attached to a head noun-phrase MUST be classified by the head token's UPOS:
 - **PROPN** head → anaphoric; the relative MUST be merged onto the head's line.
 - ~~**PRON** or **DET** head → cataphoric; a line break MUST be inserted before the relative pronoun (*which*, *that*, *who*, *whoso*, *whatsoever*)~~ **Superseded 2026-12-01 (a48).** A restrictive relative binds to its head whatever the head's part of speech — framework §2.1, restrictive relative clause binding (*"restrictive relatives bind to their head noun regardless of internal completeness … in doubt → v3/v4, not a default bind"*). The fabric binds them; parse repair R-REL keeps a relative with its light pronoun ("them that oppress thee"). The validator no longer flags PRON/DET-head relatives.
 - **NOUN** head → MUST be routed to REVIEW-REQUIRED. Mechanical resolution by lemma is NOT authorized.
@@ -1357,19 +1357,19 @@ Expletive *it* in cleft constructions and result/purpose clauses with new predic
 **UD signature.**
 ```yaml
 trigger_anaphoric_propn:
-  relation: [acl:relcl, acl]
+  relation: [acl:relcl, relcl, acl]   # relcl: the same relation without its acl: prefix, as the llm-direct parse writes it (a47)
   head: { upos: PROPN }
   excludes: { relation_at_head: ccomp }   # R17 wins
 action: MERGE_HEAD_AND_DEPENDENT
 
 trigger_cataphoric_pron_det:
-  relation: [acl:relcl, acl]
+  relation: [acl:relcl, relcl, acl]   # relcl: the same relation without its acl: prefix, as the llm-direct parse writes it (a47)
   head: { upos: [PRON, DET] }
   excludes: { relation_at_head: ccomp }   # R17 wins
 action: SPLIT_BEFORE_RELATIVE
 
 trigger_noun_head_review:
-  relation: [acl:relcl, acl]
+  relation: [acl:relcl, relcl, acl]   # relcl: the same relation without its acl: prefix, as the llm-direct parse writes it (a47)
   head: { upos: NOUN }
   excludes: { relation_at_head: ccomp }   # R17 wins
 action: REVIEW

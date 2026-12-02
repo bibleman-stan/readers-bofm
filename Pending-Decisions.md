@@ -30,16 +30,6 @@ place to look, in every repo.
 
 ---
 
-### a47 — [2026-05-16] BOFM-R19 bare-relative gap: validator accepts bare relatives (γ), or per-case overrides (β)?
-
-**Context.** 340 bare relative clauses are invisible to the BOFM-R19 validator; a survey found 94.4% are real relatives (4bd5281).
-
-**Recommend γ** (the validator accepts them) after a §7.3 audit — one rule instead of 109 overrides. Con: ~19 tokens would be checked as relatives when they are not.
-
-*(Surfaced 2026-12-01 by atu-method's historical-decision sweep; re-checked against the repo.)*
-
----
-
 ### a51 — [2026-08-12] Adopt wiki w4: "And it came to pass" on its own line?
 
 **Context.** Wiki w4 (yours, 2026-08-08) makes the formula a frame on its own line, yielding where no discrete thought follows. Canon BOFM-R1 keeps it with its clause: of the published lines opening with it, none stands alone.

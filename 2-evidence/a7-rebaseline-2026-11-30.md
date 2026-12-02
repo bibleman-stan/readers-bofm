@@ -192,3 +192,9 @@ No text change. Two validators change what they enforce, by ruling:
 | M4-BoFM-1 subject orphan | 31 → out of the gate | **ruled, a48**: BOFM-M4-1 is superseded (retraction log 2026-05-17); `run_all.py` RETIRED; the file stays on disk for the record |
 
 Then `run_all.py --update-baseline` on this text.
+
+## Re-baseline 11 — 2026-12-01: a47 (BOFM-R19 reads bare `relcl`; canon Exclusions 9 and 11 implemented)
+
+No text change. Rule 19: 6 → 5 — the a47 change adds one STRONG-MERGE (2 Ne 9:1, a line-map artifact) and the newly implemented Exclusions 9/11 route it and the Alma "Pachus" row (gap 9) to REVIEW. REVIEW 2583 → 2813 (the bare-`relcl` relatives). Audit: [`a47-audit-2026-12-01.md`](a47-audit-2026-12-01.md).
+
+Then `run_all.py --update-baseline` on this text.
