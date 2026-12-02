@@ -266,55 +266,189 @@ import os as _os_m45
 M45 = _os_m45.environ.get("BOFM_M45", "") not in ("", "0")
 
 
-def descriptive_participial(tok, by_id):
-    """atu-method m45 (ratified in principle 2026-12-01; enters canon after its §7.3 audit -
-    OFF unless BOFM_M45 is set): a participial phrase with no subject of its own that
-    DESCRIBES a noun just named is a reduced non-restrictive relative and takes its own line
-    ("…to a place which was called Mormon, / having received its name from the king, /
-    being in the borders of the land …", Mosiah 18:4). All five conditions:
-    (i)+(ii) it follows the noun's phrase directly - the word before it ends that phrase;
-    (iii) it has a complement or adjunct of its own; (iv) it describes, not identifies -
-    the noun already identified (no comma test - framework §2.1 punctuation invariance) (a name, or a noun that already
-    carries a modifier); anything weaker is in doubt and keeps its lines (m41);
-    (v) never inside a subject whose verb is still to come."""
-    if not M45:
-        return False
-    if (tok.deprel or "").split(":")[0] not in ("acl", "advcl", "conj"):
-        return False
+PERCEIVE = {"see", "behold", "hear", "find", "meet", "perceive", "view", "saw", "beheld", "found"}
+NAMING = {"call", "name"}
+M45_DOUBT = []          # (ref-free) in-doubt candidates seen this run: (reason, aside head form) - for the measurement
+
+
+def _participial(tok, by_id):
+    """A participle with no subject of its own: -ing / having- / being- forms, a bare -ed in
+    an aside position, or a copular "being …". Returns True/False."""
     f, lem = (tok.form or "").lower(), (tok.lemma or "").lower()
     ks = kids(tok, by_id)
-    # a participle, or a copular participial ("being in the borders of the land", Mosiah 18:4)
-    copular = any((c.deprel or "") == "cop" and (c.form or "").lower() == "being" for c in ks)
-    if not copular and (tok.upos != "VERB" or not ((f.endswith("ing") and f != lem) or any(
-            (c.form or "").lower() in ("having", "being") for c in ks if (c.deprel or "").startswith("aux")))):
+    if any((c.deprel or "") == "cop" and (c.form or "").lower() == "being" for c in ks):
+        return True
+    if tok.upos != "VERB":
         return False
-    if any((c.deprel or "").split(":")[0] in ("nsubj", "csubj", "expl", "mark") for c in ks):
-        return False                                    # subject-bearing: BOFM-R21's; marked: not an aside
-    n = by_id.get(_i(tok.head))
-    while n is not None and (tok.deprel or "").startswith("conj") and n.upos == "VERB":
-        n = by_id.get(_i(n.head))                       # a later participle of the same aside
-    if n is None or n.upos not in ("NOUN", "PROPN"):
+    if any((c.form or "").lower() in ("having", "being") for c in ks if (c.deprel or "").startswith("aux")):
+        return True
+    return f.endswith("ing") and f != lem
+
+
+def _aside_span(tok, by_id):
+    """The aside's own token ids: its subtree minus a stacked aside chained onto it (UD hangs
+    "being in the borders …" on "having received …")."""
+    own = {_i(t.id) for t in _subtree(tok, by_id)}
+    for c in kids(tok, by_id):
+        if (c.deprel or "").split(":")[0] in ("conj", "advcl", "acl") and _i(c.id) > _i(tok.id) \
+                and _participial(c, by_id) and not any((x.deprel or "") == "cc" for x in kids(c, by_id)):
+            own -= {_i(t.id) for t in _subtree(c, by_id)}
+    return own
+
+
+def _named(n, by_id):
+    """The noun is identified by its name: a proper noun, or a phrase that ends in the name
+    given it ("a place which was called Mormon"; "whose name was …")."""
+    if n.upos == "PROPN":
+        return True
+    for c in kids(n, by_id):
+        if "relcl" in (c.deprel or "") and (c.lemma or "").lower() in NAMING:
+            return True
+        if (c.deprel or "").split(":")[0] in ("appos", "flat") and c.upos == "PROPN":
+            return True
+    return False
+
+
+def descriptive_participial(tok, by_id, doubt=None):
+    """Framework §2.1 named class 1 - descriptive participial asides (atu-method m45, ruled as
+    m80/m81 2026-12-01; OFF unless BOFM_M45 is set). A participial phrase with no subject of its
+    own, describing a noun just named, takes its own line only when all of (i)-(vii) hold
+    ("…to a place which was called Mormon, / having received its name from the king, / …",
+    Mosiah 18:4). Every test keys on words and their relations, never on punctuation.
+
+    (iv) describe vs identify is decided on meaning; the one case the words settle is a noun
+    identified by its NAME (a proper noun, or a phrase ending in the name given it) - a name
+    already picks the thing out, so the aside can only describe it. Every other noun is in
+    doubt -> v3/v4 (m41): the aside stays joined and is recorded in `doubt`."""
+    if not M45:
         return False
-    sub = _subtree(tok, by_id)
-    start = min(_i(t.id) for t in sub if t.upos != "PUNCT")
-    nsub = {_i(t.id) for t in _subtree(n, by_id)} - {_i(t.id) for t in sub}
-    prev = [t for t in by_id.values() if _i(t.id) < start]
-    prev_word = next((t for t in sorted(prev, key=lambda x: -_i(x.id)) if t.upos != "PUNCT"), None)
-    if prev_word is None or _i(prev_word.id) not in nsub:
-        return False                                    # (i)+(ii)
-    if not copular and not any((c.deprel or "").split(":")[0] in ("obj", "obl", "xcomp", "ccomp", "advmod", "iobj")
-                               for c in ks):
-        return False                                    # (iii) (a copular aside carries its predicate)
-    # (iv) without a comma test: framework §2.1 - binding never keys on punctuation (atu-method,
-    # 2026-12-01, during the m45 audit); the noun must already be identified
-    identified = n.upos == "PROPN" or any(
-        (c.deprel or "").split(":")[0] in ("acl", "nmod", "appos", "amod") and _i(c.id) < start
-        and c is not tok for c in kids(n, by_id))
-    if not identified:
-        return False                                    # (iv) - in doubt keeps its lines
-    if (n.deprel or "").startswith("nsubj") and _i(n.head) > _i(tok.id):
-        return False                                    # (v)
+    rel = (tok.deprel or "").split(":")[0]
+    if rel not in ("acl", "advcl", "conj", "xcomp") or not _participial(tok, by_id):
+        return False
+    ks = kids(tok, by_id)
+    if any((c.deprel or "").split(":")[0] in ("nsubj", "csubj", "expl", "mark", "case") for c in ks):
+        return False            # subject-bearing (BOFM-R21's absolute) / subordinated / a gerund after a preposition (iii)
+    if rel == "conj" and any((c.deprel or "") == "cc" for c in ks):
+        return False            # (iii) a later conjunct of one aside, not an aside of its own
+    span = _aside_span(tok, by_id)
+    words = sorted(i for i in span if by_id[i].upos != "PUNCT")
+    if not words or words[-1] - words[0] + 1 != len([i for i in range(words[0], words[-1] + 1)
+                                                     if i in by_id and by_id[i].upos != "PUNCT"]) \
+            or any(i not in span for i in range(words[0], words[-1] + 1) if i in by_id and by_id[i].upos != "PUNCT"):
+        return False            # not one unbroken piece
+    start, end = words[0], words[-1]
+    if not any((c.deprel or "").split(":")[0] in ("obj", "obl", "xcomp", "ccomp", "advmod", "iobj", "nmod")
+               or (c.deprel or "") == "cop" for c in ks):
+        return False            # (iii) a complement or adjunct of its own
+    # (ii) the understood subject: the noun whose phrase ends directly before the aside - judged
+    # on position and role, not on where the parse hangs the aside. A stacked aside on the same
+    # head passes through to it.
+    prev = next((by_id[i] for i in range(start - 1, 0, -1) if i in by_id and by_id[i].upos != "PUNCT"), None)
+    if prev is None:
+        return False
+    # climb from the word before the aside through every phrase that ENDS there; the highest
+    # noun reached is the head. A naming relative ("which was called Mormon") is part of the
+    # noun's phrase; any other clause stops the climb. Reaching an earlier participial aside
+    # means the head is either that aside's noun (stacked) or a noun inside it (nested) - the
+    # words do not decide which, so the case is in doubt -> v3/v4.
+    n, node = None, prev
+    while node is not None:
+        own = [_i(t.id) for t in _subtree(node, by_id) if _i(t.id) < start and t.upos != "PUNCT"]
+        if not own or max(own) != _i(prev.id):
+            break
+        if node is not prev and node is not tok and (node.deprel or "").split(":")[0] in ("acl", "advcl", "conj", "xcomp") \
+                and _participial(node, by_id) and not any((c.deprel or "").split(":")[0] in ("nsubj", "csubj")
+                                                          for c in kids(node, by_id)):
+            if doubt is not None:
+                doubt.append(("stacked or nested aside", tok.form))
+            return False
+        if node.upos in ("NOUN", "PROPN"):
+            n = node
+            if "relcl" in (node.deprel or ""):
+                break           # the noun heads a relative clause of its own ("which was in the valley")
+        elif node.upos in ("VERB", "AUX") and not ("relcl" in (node.deprel or "") and (node.lemma or "").lower() in NAMING):
+            break
+        node = by_id.get(_i(node.head)) if node.head else None
+    if n is None:
+        return False            # (ii) no noun's phrase ends directly before the aside
+    nrel = (n.deprel or "").split(":")[0]
+    nk = kids(n, by_id)
+    has_cop = any((c.deprel or "") == "cop" for c in nk)
+    has_case = any((c.deprel or "").split(":")[0] == "case" for c in nk)
+    if has_cop and not has_case:
+        return False            # (ii) a predicate nominal is coreferent with the subject ("am a jealous God")
+    if nrel not in ("obj", "obl", "iobj", "nmod", "appos", "conj") and not (has_cop and has_case):
+        return False            # (ii) a role of its own (an argument, an adjunct, a place predicate
+                                # "which was in the valley"); never the subject (incl. "there came …")
+    # (v) never inside a subject before its verb; (i) never inside a clause whose main clause is still to come
+    up, seen = n, set()
+    while up is not None and up.head and _i(up.id) not in seen:
+        seen.add(_i(up.id))
+        h = by_id.get(_i(up.head))
+        r = (up.deprel or "").split(":")[0]
+        if h is not None and _i(h.id) > end and r in ("nsubj", "csubj", "dislocated", "advcl", "ccomp"):
+            return False
+        if h is not None and r in ("acl", "advcl", "conj", "xcomp") and _participial(up, by_id) and up is not tok:
+            if doubt is not None:
+                doubt.append(("nested aside", tok.form))
+            return False        # an aside nested in another -> v3/v4
+        up = h
+    # (vi) the predicative complement of a verb of seeing / hearing / finding / meeting binds
+    gov = by_id.get(_i(n.head))
+    if gov is not None and nrel in ("obj", "iobj") and (gov.lemma or "").lower() in PERCEIVE:
+        return False
+    # (vii) the break after it: the aside ends its sentence, or what follows is a clause of its own
+    after = [by_id[i] for i in sorted(by_id) if i > end and by_id[i].upos != "PUNCT"]
+    if after:
+        t = after[0]
+        while t.head and _i(t.head) > end and by_id.get(_i(t.head)) is not None:
+            t = by_id[_i(t.head)]
+        r = (t.deprel or "").split(":")[0]
+        if t.head and r not in ("conj", "parataxis", "advcl") or not any(
+                by_id[i].upos in ("VERB", "AUX") for i in {_i(x.id) for x in _subtree(t, by_id)} if i > end):
+            return False
+    # (iv) describes: the noun is identified by its name; anything else is in doubt
+    if not _named(n, by_id):
+        if doubt is not None:
+            doubt.append(("describe-or-identify", tok.form))
+        return False
+    # (ii) the understood subject, judged by meaning. A participial clause's implied subject is
+    # read by default as the main clause's subject ([ours]: the m45 audit's subject-oriented
+    # failures, 1 Ne 1:4, Alma 32:41, show the default; no grammar section checked), so the noun is the understood
+    # subject only where the aside's own words rule the main subject out: a pronoun in it that
+    # can refer only to the noun ("having received ITS name", Mosiah 18:4 - the subject is people),
+    # or a naming predicate on a named noun ("the valley that was called Gideon, / being called
+    # after the man", Alma 6:7). Otherwise the aside may be the subject's own activity ("I spake
+    # unto Sam, making known unto him …", 1 Ne 2:17) - in doubt -> v3/v4.
+    own_words = {(by_id[i].form or "").lower() for i in span if i in by_id}
+    naming = (tok.lemma or "").lower() in NAMING and any(
+        (c.deprel or "").startswith("aux:pass") or (c.form or "").lower() in ("being", "been") for c in ks)
+    neuter = bool(own_words & {"its", "itself"}) and _subject_not_neuter(n, by_id)
+    if not (naming or neuter):
+        if doubt is not None:
+            doubt.append(("understood subject may be the clause's subject", tok.form))
+        return False
     return True
+
+
+def _subject_not_neuter(n, by_id):
+    """The clause the noun belongs to has a subject that "its" cannot refer to: a personal
+    pronoun other than it, or a plural."""
+    v = by_id.get(_i(n.head))
+    while v is not None and v.upos not in ("VERB", "AUX"):
+        v = by_id.get(_i(v.head)) if v.head else None
+    while v is not None:
+        subj = [c for c in kids(v, by_id) if (c.deprel or "").split(":")[0] in ("nsubj", "csubj")]
+        if subj:
+            s = subj[0]
+            f = (s.form or "").lower()
+            return f in ("i", "me", "we", "us", "ye", "you", "they", "them", "he", "him", "she", "her", "thou", "thee",
+                         "many", "all", "those", "these") or \
+                (s.upos == "NOUN" and f.endswith("s")) or s.upos == "PROPN"
+        if (v.deprel or "").split(":")[0] != "conj":
+            return False
+        v = by_id.get(_i(v.head))
+    return False
 
 
 def _carries_clause(tok, by_id, skip=()):
