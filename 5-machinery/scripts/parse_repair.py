@@ -38,6 +38,9 @@ import scripts.bofm_generate  # noqa: F401 (ensures package import path)
 from scripts.bofm_v1_fabric import _VERBA_DICENDI
 
 
+import os as _os
+
+
 def _i(v):
     try:
         return int(v)
@@ -451,6 +454,78 @@ def _repair_light_relative(sent):
     return n
 
 
+def _participial(p, by_id):
+    """A participle (having/being + participle, a bare -ing form) or a copular participial
+    ("being in the borders of the land")."""
+    ks = [x for x in by_id.values() if _i(x.head) == _i(p.id)]
+    f, lem = (p.form or "").lower(), (p.lemma or "").lower()
+    if p.upos == "VERB" and (any((x.form or "").lower() in ("having", "being") and (x.deprel or "").startswith("aux")
+                                 for x in ks) or (f.endswith("ing") and f != lem)):
+        return True
+    return any((x.deprel or "") == "cop" and (x.form or "").lower() == "being" for x in ks)
+
+
+def _repair_descriptive_aside(sent):
+    """R-ASIDE (feeds atu-method m45). "…did go forth to a place which was called Mormon,
+    having received its name from the king, being in the borders of the land …" (Mosiah
+    18:4): stanza hangs the participial aside on the clause's VERB ("go", as a conj), so it
+    reads as something the subject did, and m45 - which asks for an aside on a noun - never
+    sees it. When the participle has no subject of its own, directly follows a noun
+    phrase of that verb's clause (no comma test - framework §2.1 punctuation invariance), and points back at that noun with "its" (which cannot
+    refer to people, so a participle describing the subject - "they went forth, having
+    received instructions" - is never moved), it is re-hung on the noun as `acl`. A second
+    aside chained straight after it ("being in the borders of the land") follows it onto
+    the same noun. Returns count."""
+    n = 0
+    toks = sorted(sent, key=lambda t: (_i(t.id) if _i(t.id) is not None else 0))
+    by_id = {_i(t.id): t for t in toks}
+
+    def kids(x):
+        return [y for y in toks if _i(y.head) == _i(x.id)]
+
+    def subtree(x):
+        out, front = {_i(x.id)}, [x]
+        while front:
+            nxt = [y for y in toks if _i(y.head) in {_i(f.id) for f in front} and _i(y.id) not in out]
+            out |= {_i(y.id) for y in nxt}; front = nxt
+        return out
+
+    def clean(x):
+        return not any((y.deprel or "").split(":")[0] in ("nsubj", "csubj", "expl", "mark") for y in kids(x))
+
+    for p in toks:
+        if (p.deprel or "").split(":")[0] not in ("conj", "advcl") or not _participial(p, by_id) or not clean(p):
+            continue
+        v = by_id.get(_i(p.head))
+        if v is None or v.upos not in ("VERB", "AUX") or _i(v.id) > _i(p.id):
+            continue
+        # the aside's own words: its subtree minus any further participial aside chained on it
+        chained = [q for q in kids(p) if (q.deprel or "").split(":")[0] in ("advcl", "conj")
+                   and _participial(q, by_id) and clean(q) and _i(q.id) > _i(p.id)]
+        own = subtree(p) - set().union(*[subtree(q) for q in chained]) if chained else subtree(p)
+        start = min(own)
+        # (no comma test: framework §2.1 - a binding decision never keys on punctuation)
+        prev = next((by_id[i] for i in range(start - 1, 0, -1) if i in by_id and by_id[i].upos != "PUNCT"), None)
+        if prev is None:
+            continue
+        # climb from the word before to the noun phrase that hangs on the verb
+        node, seen = prev, set()
+        while node is not None and _i(node.head) != _i(v.id) and _i(node.id) not in seen:
+            seen.add(_i(node.id)); node = by_id.get(_i(node.head))
+        if node is None or node.upos not in ("NOUN", "PROPN") or _i(node.id) < _i(v.id)                 or (node.deprel or "").split(":")[0] not in ("obl", "obj", "nmod", "iobj"):
+            continue
+        if not any((by_id[i].form or "").lower() == "its" for i in own):
+            continue
+        p.head, p.deprel = node.id, "acl"
+        n += 1
+        # a second aside chained straight after the first follows it onto the noun
+        for q in chained:
+            if min(subtree(q)) > max(own):
+                q.head, q.deprel = node.id, "acl"
+                n += 1
+    return n
+
+
 def _repair_there_being(sent):
     """R-THERE. The existential absolute "there being X" ("and Alma resorted thither, there
     being near the water a thicket of small trees", Mosiah 18:5): stanza hangs "there" on
@@ -602,6 +677,9 @@ def repair(parsed):
             counts["R-CC"] = counts.get("R-CC", 0) + _repair_fronted_coordinated_phrase(sent)
             counts["R-THERE"] = counts.get("R-THERE", 0) + _repair_there_being(sent)
             counts["R-REL"] = counts.get("R-REL", 0) + _repair_light_relative(sent)
+            # held (atu-method, 2026-12-01): on only with BOFM_R_ASIDE=1 until the m45 audit settles its wording
+            if _os.environ.get("BOFM_R_ASIDE", "") not in ("0", ""):
+                counts["R-ASIDE"] = counts.get("R-ASIDE", 0) + _repair_descriptive_aside(sent)
     return counts
 
 

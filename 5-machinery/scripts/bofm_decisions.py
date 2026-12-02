@@ -274,17 +274,19 @@ def descriptive_participial(tok, by_id):
     being in the borders of the land …", Mosiah 18:4). All five conditions:
     (i)+(ii) it follows the noun's phrase directly - the word before it ends that phrase;
     (iii) it has a complement or adjunct of its own; (iv) it describes, not identifies -
-    set off by a comma AND the noun already identified (a name, or a noun that already
+    the noun already identified (no comma test - framework §2.1 punctuation invariance) (a name, or a noun that already
     carries a modifier); anything weaker is in doubt and keeps its lines (m41);
     (v) never inside a subject whose verb is still to come."""
     if not M45:
         return False
-    if (tok.deprel or "").split(":")[0] not in ("acl", "advcl", "conj") or tok.upos != "VERB":
+    if (tok.deprel or "").split(":")[0] not in ("acl", "advcl", "conj"):
         return False
     f, lem = (tok.form or "").lower(), (tok.lemma or "").lower()
     ks = kids(tok, by_id)
-    if not ((f.endswith("ing") and f != lem) or any((c.form or "").lower() in ("having", "being")
-                                                  for c in ks if (c.deprel or "").startswith("aux"))):
+    # a participle, or a copular participial ("being in the borders of the land", Mosiah 18:4)
+    copular = any((c.deprel or "") == "cop" and (c.form or "").lower() == "being" for c in ks)
+    if not copular and (tok.upos != "VERB" or not ((f.endswith("ing") and f != lem) or any(
+            (c.form or "").lower() in ("having", "being") for c in ks if (c.deprel or "").startswith("aux")))):
         return False
     if any((c.deprel or "").split(":")[0] in ("nsubj", "csubj", "expl", "mark") for c in ks):
         return False                                    # subject-bearing: BOFM-R21's; marked: not an aside
@@ -294,20 +296,21 @@ def descriptive_participial(tok, by_id):
     if n is None or n.upos not in ("NOUN", "PROPN"):
         return False
     sub = _subtree(tok, by_id)
-    start = min(_i(t.id) for t in sub)
+    start = min(_i(t.id) for t in sub if t.upos != "PUNCT")
     nsub = {_i(t.id) for t in _subtree(n, by_id)} - {_i(t.id) for t in sub}
     prev = [t for t in by_id.values() if _i(t.id) < start]
     prev_word = next((t for t in sorted(prev, key=lambda x: -_i(x.id)) if t.upos != "PUNCT"), None)
     if prev_word is None or _i(prev_word.id) not in nsub:
         return False                                    # (i)+(ii)
-    if not any((c.deprel or "").split(":")[0] in ("obj", "obl", "xcomp", "ccomp", "advmod", "iobj")
-               for c in ks):
-        return False                                    # (iii)
-    comma = any(t.form == "," and _i(prev_word.id) < _i(t.id) < start for t in by_id.values())
+    if not copular and not any((c.deprel or "").split(":")[0] in ("obj", "obl", "xcomp", "ccomp", "advmod", "iobj")
+                               for c in ks):
+        return False                                    # (iii) (a copular aside carries its predicate)
+    # (iv) without a comma test: framework §2.1 - binding never keys on punctuation (atu-method,
+    # 2026-12-01, during the m45 audit); the noun must already be identified
     identified = n.upos == "PROPN" or any(
         (c.deprel or "").split(":")[0] in ("acl", "nmod", "appos", "amod") and _i(c.id) < start
         and c is not tok for c in kids(n, by_id))
-    if not (comma and identified):
+    if not identified:
         return False                                    # (iv) - in doubt keeps its lines
     if (n.deprel or "").startswith("nsubj") and _i(n.head) > _i(tok.id):
         return False                                    # (v)
