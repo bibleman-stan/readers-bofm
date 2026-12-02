@@ -15,6 +15,8 @@ Heuristic (v2 — UPOS-gated):
   - PROPN head → anaphoric (95% TP, audit-confirmed). STRONG-MERGE.
   - PRON or DET head → cataphoric (80% TP, audit-confirmed). STRONG-SPLIT.
     Common BofM examples: those, whoso, whatsoever, all, any, every, this, that.
+    SUPERSEDED 2026-12-01 (readers-bofm a48): a restrictive relative binds to its
+    head whatever its part of speech (framework §2.1); this branch no longer flags.
   - NOUN head → ambiguous. Cannot determine cataphoric vs anaphoric without
     discourse tracking. Route to REVIEW-REQUIRED.
     Rationale: audit showed most "things/words/men" cases are anaphoric, making
@@ -142,11 +144,10 @@ def scan_book(book_id: str) -> list[dict]:
 
             # Determine bucket (v2: UPOS-gated dispatch)
             if direction == "cataphoric":
-                # PRON/DET head → cataphoric → split required
-                if on_same_line:
-                    bucket = "STRONG-SPLIT"
-                else:
-                    bucket = None   # already split, conforms → skip
+                # PRON/DET split SUPERSEDED 2026-12-01 (readers-bofm a48): a restrictive
+                # relative binds to its head whatever its part of speech (framework §2.1,
+                # restrictive relative clause binding; parse repair R-REL). Not flagged.
+                bucket = None
             elif direction == "anaphoric":
                 # PROPN head → anaphoric → merge required
                 if not on_same_line:

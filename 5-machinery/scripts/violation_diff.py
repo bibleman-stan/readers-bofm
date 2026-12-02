@@ -174,7 +174,9 @@ def main():
     flat_copy(cand, flat_cand)
     anc_dep, anc_cand = Anchor(DEPLOYED), Anchor(cand)
 
-    vals = [p for sub in ("syntax", "colometry") for p in sorted((VAL / sub).glob("validate_*.py"))]
+    retired = {"validate_m4_bofm_1_subject_orphan.py"}   # out of the gate (run_all.RETIRED, a48)
+    vals = [p for sub in ("syntax", "colometry") for p in sorted((VAL / sub).glob("validate_*.py"))
+            if p.name not in retired]
     if a.only:
         vals = [p for p in vals if a.only in p.name]
     rows, detail = [], {}

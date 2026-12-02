@@ -40,18 +40,6 @@ place to look, in every repo.
 
 ---
 
-### a48 — [2026-05-16] Ratify the seeded retraction log?
-
-**Context.** `2-evidence/retraction-log.md:5` still reads "INAUGURAL SEEDING — PROPOSED, AWAITING STAN REVIEW", yet the 3-strike counter (m10) counts its entries.
-
-**Recommend ratify as drafted**, correcting any entry you mark. Con: needs a read of each entry's date and factor.
-
-**What ratifying carries with it.** The log's 2026-05-17 entry supersedes the M1–M4 merge-overrides (and J1–J5); the canon still lists `BOFM-M4-1` as Active (`1-method/colometry-canon.md:2649`, its validator still runs in the commit gate) and BOFM-R19 still describes the retired PRON/DET split. On ratification those are marked superseded and the M4 validator leaves the gate.
-
-*(Surfaced 2026-12-01 by atu-method's historical-decision sweep; re-checked against the repo.)*
-
----
-
 ### a49 — [2026-05-19] Delete the Firestore leftovers?
 
 **Context.** You called the experiment dead (2026-05-19). Still present: `annotations.js`, `firestore.rules`, `data/firebase-setup.md` (not published), and `index.html:5127` loads `firebase-app-compat.js` on every page.
