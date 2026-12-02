@@ -236,6 +236,16 @@ def _sig(x, by):
 COMING = {"come", "arise", "rise", "appear", "enter", "stand"}
 
 
+def _of_persons(n, by):
+    """The noun takes an "of" complement headed by a participant that is not itself a group/event
+    noun ("company of men", "party of Lamanites")."""
+    for x in by.values():
+        if x.head == n.id and (x.deprel or "").split(":")[0] == "nmod" and _participant(x) and not _ambiguous(x) \
+                and any(c.head == x.id and (c.form or "").lower() == "of" for c in by.values()):
+            return True
+    return False
+
+
 def presentative(t, by, ks, first_ids):
     """None if the clause has no expletive "there"; else "score" (a verb of coming or appearing
     presents a participant), "review" ("be" with a participant not yet in the sentence - the
@@ -243,10 +253,15 @@ def presentative(t, by, ks, first_ids):
     if not any((x.deprel or "") == "expl" and (x.form or "").lower() == "there" for x in ks):
         return None
     subj = [x for x in ks if (x.deprel or "").split(":")[0] == "nsubj"]
-    # a group/event noun after "there" reads as the event coming about ("there arose a division
-    # among the people", Hel 10:1): context decides it, and it is not cast [ours]
-    if not subj or not _participant(subj[0]) or _ambiguous(subj[0]) or not d.protagonist_shift(first_ids, t, by):
+    if not subj or not _participant(subj[0]) or not d.protagonist_shift(first_ids, t, by):
         return "none"
+    # a group/event noun after "there" (atu-nlp-wiki, on 65d1162): "there" is exactly where a group
+    # comes onto the scene, so the parse does not default to the event reading. One computable
+    # context decides it: an "of" complement headed by a person noun ("a large company of men",
+    # "a party of Lamanites") is the group reading, and the noun is taken as a participant. Any
+    # other ambiguous noun goes to review ("there arose a division among the people", Hel 10:1).
+    if _ambiguous(subj[0]) and not _of_persons(subj[0], by):
+        return "review"
     lem = (t.lemma or "").lower()
     if lem in COMING:
         return "score"
@@ -432,7 +447,7 @@ def calibrate():
     for book, cv, noun, want in (("1nephi", (1, 4), "prophets", ("score",)),
                                  ("1nephi", (13, 41), "god", ("review", "none")),
                                  ("alma", (1, 21), "man", ("score",)),
-                                 ("helaman", (10, 1), "division", ("none",))):   # an event, not cast
+                                 ("helaman", (10, 1), "division", ("review",))):   # group or event: the reviewer's call
         with contextlib.redirect_stderr(io.StringIO()):
             ss = g.parse_book(book)[cv]
         got = None
@@ -445,6 +460,13 @@ def calibrate():
                     if any((k.form or "").lower() == noun for k in ks):
                         got = presentative(t, by, ks, {i for i in by if i < int(x.id)})
         assert got in want, f"calibration: {book} {cv[0]}:{cv[1]} expletive there -> {got}, expected {want}"
+    # the group reading of a group/event noun: an "of" complement headed by a person noun
+    for book, cv, noun, want in (("alma", (63, 4), "company", True),        # "a large company of men"
+                                 ("helaman", (10, 1), "division", False)):  # "a division among the people"
+        with contextlib.redirect_stderr(io.StringIO()):
+            ss = g.parse_book(book)[cv]
+        got = any(_of_persons(x, {int(y.id): y for y in s}) for s in ss for x in s if (x.form or "").lower() == noun)
+        assert got == want, f"calibration: {book} {cv[0]}:{cv[1]} '{noun}' of-persons -> {got}, expected {want}"
 
 
 def run_gold(out):
