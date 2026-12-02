@@ -271,6 +271,31 @@ def _opens_with_reason(sentences, pos, offsets):
     return True
 
 
+PERSON12 = {"i", "me", "my", "mine", "myself", "we", "us", "our", "ours", "ourselves", "ye", "you",
+            "your", "yours", "yourselves", "thou", "thee", "thy", "thine", "thyself"}
+
+
+def _narrated(sentences):
+    """The verse reads as narration: no first- or second-person word, and a main clause in the
+    narrative past (did / had / could / would / was + verb, or a past form). Used only as a veto."""
+    toks = [t for s in sentences for t in s]
+    if not toks or any((t.form or "").lower() in PERSON12 for t in toks):
+        return False
+    for s in sentences:
+        for t in s:
+            if (t.deprel or "") != "root" or t.upos not in ("VERB", "AUX"):
+                continue
+            ks = [x for x in s if x.head == t.id]
+            if any((x.deprel or "").startswith("aux") and (x.form or "").lower() in
+                   ("did", "had", "could", "would", "might", "was", "were") for x in ks):
+                return True
+            f, lem = (t.form or "").lower(), (t.lemma or "").lower()
+            if not any((x.deprel or "").startswith("aux") for x in ks) and not (
+                    f == lem or f.endswith(("eth", "est", "ing")) or (f.endswith("s") and f[:-1] == lem)):
+                return True
+    return False
+
+
 FEAR = {"fear", "afraid", "fearful"}
 
 
@@ -334,6 +359,12 @@ def sites_to_break(lines, verse_text, sentences, book, cv):
             continue
         if not SELFCUE and D["D3"]:
             score -= 1          # the reason/purpose word that makes the join-default scored D3(c)
+        if D["D4"] and s["w"] and _narrated(sentences):
+            # wiki c21e823: "Narration is never part of [a speech span] … ('For he had said unto
+            # him …', Ether 3:26, is narration)". Register v2 cannot yet tell a narrated verse
+            # inside an open speech span (a verse-level test was ~50% precise and is not used
+            # for grading); here it only VETOES the heightened weight, which can only keep a join.
+            score -= D["D4"] * s["w"]
         line = next(((a, b, n) for a, b, n in spans if a < s["pos"] < b), None)
         if line is None:
             continue
@@ -372,7 +403,8 @@ MUST_NOT_GROUNDING = [("alma", (36, 7), "for the fear of the lord came"),  # abs
                       ("helaman", (6, 34), "while the lamanites began"),   # contrastive while, unratified (T004)
                       ("mosiah", (8, 13), "for that he ought not"),        # "for that": in doubt
                       ("moroni", (7, 27), "because christ hath ascended"), # a reason inside a question (m36)
-                      ("ether", (13, 11), "and the inhabitants thereof")]  # the "for" does not open the clause
+                      ("ether", (13, 11), "and the inhabitants thereof"),  # the "for" does not open the clause
+                      ("ether", (3, 26), "for he knew that the lord")]     # narration: no heightened weight (wiki c21e823)
 MUST_NOT = [("mosiah", (9, 14), "when my people were watering"),        # verbless frame cut from its verb
             ("mosiah", (9, 18), "even until we had driven"),           # wiki c5dc643: "even" is not a BoFM marker
             # guard audit round 2 (T014, T032, T040, T086, T061, T020)
