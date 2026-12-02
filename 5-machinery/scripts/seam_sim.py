@@ -43,6 +43,11 @@ al = sp.al
 RANK = {"S-a": 3, "S-g": 2}
 BANDS = {"oral": [(6, 0), (13, 1), (25, 3)], "silent": [(13, 0), (19, 1), (25, 3)]}
 OUTER, THRESHOLD, MIN_SIDE = 25, 5, 3
+# m84 redraft switches (see grammar_bar); set from the environment so variants run side by side
+import os
+MEMBER_TEST = os.environ.get("SEAM_M84_MEMBER", "line-taker")     # line-taker | every-member
+ADJ_COUNTS = os.environ.get("SEAM_M84_ADJ", "1") == "1"            # does an adjective count as a phrase of its own
+PAIR_RULE = os.environ.get("SEAM_M84_PAIR", "as-list")            # as-list | whole
 FUNCTION_END = {"CCONJ", "SCONJ", "ADP", "DET", "AUX", "PART"}
 SAYKNOW = {"say", "know", "testify", "declare", "speak", "tell", "write", "think", "suppose", "believe",
            "perceive", "command", "swear", "behold", "see", "hear", "promise", "show", "teach", "remember"}
@@ -218,16 +223,25 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i):
     # Stan ruled it, T3(b): "each member is an NP/PP with at least one dependent of its own"):
     # "all wisdom, / and all power" (Mosiah 4:9) stays; "the resurrection of the dead, / and the
     # redemption of the people" may split
-    # every list, not only pairs (blind audit round 3: "retain all their oaths, / and their
-    # covenants"). A possessive or other determiner ("their", "his", "all") is not a phrase of its
-    # own. Which members must qualify is the m84 redraft's V1/V2 question: until it is ruled, the
-    # member taking the line must qualify (V2), and in a pair both must (V1)
+    # m84 (Stan's ruling: T3(b)'s condition, "each member is an NP/PP with at least one dependent of
+    # its own"), applied to every list, not only pairs (blind audit round 3: "retain all their oaths,
+    # / and their covenants"). The questions m84's class-2 redraft has still to settle are switches
+    # (MEMBER_TEST, ADJ_COUNTS, PAIR_RULE), run side by side - none is decided here:
+    #   which members must qualify   "line-taker" (the member taking the line) | "every-member"
+    #   does an adjective count      True | False (Alma 42:15 "a perfect, just God, / and a merciful
+    #                                God also": both members qualify only through adjectives)
+    #   a pair                       "as-list" | "whole" (a pair under one predicate stays whole)
+    # A possessive or other determiner ("their", "his", "all") is never a phrase of its own: the
+    # simulation's default, recorded for the redraft to state (atu-method, 2026-12-02).
     if rel == "conj" and t.upos in ("NOUN", "PROPN", "PRON") and gov is not None:
-        own = lambda n: any((by[k].deprel or "").split(":")[0] in ("nmod", "amod", "acl", "nummod", "compound")
+        kinds = ("nmod", "acl", "nummod", "compound") + (("amod",) if ADJ_COUNTS else ())
+        own = lambda n: any((by[k].deprel or "").split(":")[0] in kinds
                             and (by[k].deprel or "") != "nmod:poss" for k in kids[int(n.id)])
-        pair = sum(1 for k in kids[int(gov.id)] if (by[k].deprel or "").startswith("conj")) == 1
-        if not own(t) or (pair and not own(gov)):
-            return "[ruling m84] a list member without a phrase of its own stays with its list (all wisdom, / and all power)"
+        members = [gov] + [by[k] for k in kids[int(gov.id)] if (by[k].deprel or "").startswith("conj")]
+        if len(members) == 2 and PAIR_RULE == "whole":
+            return "[ruling m84] a pair stays whole (setting PAIR_RULE=whole)"
+        if not own(t) or (MEMBER_TEST == "every-member" and not all(own(m) for m in members)):
+            return f"[ruling m84] a list member without a phrase of its own stays with its list (setting {MEMBER_TEST})"
     if rel == "conj" and gov is not None and (gov.deprel or "").split(":")[0] in ("amod", "det", "nummod") and gov.head \
             and int(gov.head) > i:
         return "[grammar] a noun phrase is cut inside itself (the plain / and most precious parts)"

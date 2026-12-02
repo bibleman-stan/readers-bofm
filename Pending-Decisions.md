@@ -9,7 +9,7 @@ several decisions carries one ID per decision, so each can be closed on its own.
 - **To close one, say so by ID:** *"close a7: waive"*.
 - **When closed, it leaves this file** and is entered in the log under the same ID.
 - **IDs are never renumbered or reused.** A new decision takes the next unused number
-  (next: **a62**).
+  (next: **a63**).
 - **No decision hides** (Stan, 2026-12-01): every open question for Stan — including one
   raised in chat, in a proposal or in an evidence file — has an entry here until he closes
   it. Method questions live in `atu-method/Pending-Decisions.md`, theory in
@@ -17,6 +17,22 @@ several decisions carries one ID per decision, so each can be closed on its own.
 
 Same name and format as `atu-nlp-wiki/Pending-Decisions.md`, deliberately — one
 place to look, in every repo.
+
+---
+
+### a62 — [2026-12-02] Make every standing ruling an executable test, so a later decision can't silently contradict it?
+
+**Context.** You asked: "where is the master list of these rulings? and what's the mechanism to make sure we're not making logical contradictions w/standing rules after we've made subsequent decisions?"
+- **The list.** There isn't one. Rulings live in three decision logs (readers-bofm a-IDs, atu-method m-IDs, atu-nlp-wiki w-IDs), the BoFM canon and the framework.
+- **The check.** The only one is framework §7.7: when a session adds two or more rules, "run a light self-consistency audit … No new rule contradicts an existing rule". It is manual, prose against prose, and depends on the session remembering. On 2026-12-02 it missed one: the w37 wording made complements weights that length could overrule, contradicting the framework's complement rule and your intent. You caught it.
+- **What did catch contradictions today.** The w37 simulation's test cases: verses that must split or must stay joined because of a ruling (a19, m40, m84, the grammar cases). Every regression I introduced failed one of them at once.
+
+**Options:**
+- **(a)** Every standing ruling gets at least one test case: a verse it forces to split or to stay joined. A shared index lists each ruling, where it lives and its test cases. Every new decision runs against all of them. A decision that breaks one is either a contradiction to fix, or an amendment that names the ruling it changes and goes to you as such.
+- **(b)** Keep §7.7 as is and just maintain a master list.
+- **(c)** Both: the list, with the tests.
+
+**Recommend: (c).** A list tells you what's ruled; only the tests catch a contradiction nobody remembered. Con: writing test cases for the existing rulings is real work, and some rulings, like the join-defaults, need several cases each. The index spans three repos, so its home is atu-method's to propose.
 
 ---
 
