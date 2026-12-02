@@ -10,13 +10,12 @@ sw.js
 manifest.json
 icon-192.png
 icon-512.png
-narration.js
 books/
-audio/
 data/search_index.json
 data/stem_index.json
 
 # Not CNAME: under Actions publishing the custom domain lives in the repo's
 # Pages settings, and Pages never served the CNAME file anyway.
-# audio/ is ~1.5 GB, above GitHub's documented 1 GB published-site limit. If a
-# deploy is ever refused for size, audio is the reason, not this list.
+# audio/ and narration.js retired 2026-12-01 (a50): ~1.5 GB, above the 1 GB Pages limit,
+# and keyed to old line numbers. To be regenerated once the lines are stable, hosted
+# outside Pages.

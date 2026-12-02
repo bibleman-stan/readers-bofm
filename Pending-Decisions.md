@@ -40,16 +40,6 @@ place to look, in every repo.
 
 ---
 
-### a50 — [2026-08-09] Keep the narration audio? (the question a28 deferred)
-
-**Context.** a28 hid the Listen button. The 478 audio files are keyed to old line numbers (most cues no longer match a line) and `audio/` is 1.5 GB against a 1 GB Pages limit.
-
-**Recommend retire it for now** and regenerate once the lines are stable, hosted outside Pages. Con: listeners lose it until then; regeneration costs credits.
-
-*(Surfaced 2026-12-01 by atu-method's historical-decision sweep; re-checked against the repo.)*
-
----
-
 ### a51 — [2026-08-12] Adopt wiki w4: "And it came to pass" on its own line?
 
 **Context.** Wiki w4 (yours, 2026-08-08) makes the formula a frame on its own line, yielding where no discrete thought follows. Canon BOFM-R1 keeps it with its clause: of the published lines opening with it, none stands alone.
