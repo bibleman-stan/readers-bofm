@@ -292,6 +292,11 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         return "[ruling] a stranded negator: it belongs with the verb before it (understood me / not)"
     if first2 == "than":
         return "[grammar] a comparison is cut from its second term (better … / than)"
+    # atu-method m98: a distributive "every one … according to" - does "according to" belong to the
+    # distributive phrase? With the wiki; held unsplit and listed (m41) - Mosiah 18:27
+    if first2 == "according" and len(w1) >= 2 and " ".join((x.form or "").lower() for x in w1[-2:]) in (
+            "every one", "each one", "every man", "every person"):
+        return "[undecided] a distributive (every one / according to …): with the wiki (m98, m41)"
     # atu-nlp-wiki w50: an exception is not split from its absolute head, even postponed to the
     # clause end (Quirk §9.58 pp.707-08) - "teach nothing / save it were the things" (Mosiah 18:19).
     # "except for …" used adverbially is a disjunct and stays a seam
@@ -624,11 +629,8 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     for o, tys, s, i in v.cands:
         if not (a < o < b) or o in skip:
             continue
-        # class 1 (vii), the other direction: an aside is not closed unless it was opened - a
-        # resumption seam whose aside opens INSIDE this line is not taken alone ("…their substance,
-        # every one / according to that which he had", Mosiah 18:27)
-        if "S-f" in tys and any(a < o2 < o and aside_end(v, s2, i2, b) == o for o2, _t2, s2, i2 in v.cands):
-            continue
+        # (atu-method m98, 2026-12-02: a resumption break taken without its opening is tested like
+        # any seam - licensed, guarded, scored; the blanket refusal that stood here is dropped)
         sc, rank, why = score(v, a, o, b, tys, s, i)
         if sc is None:
             continue
