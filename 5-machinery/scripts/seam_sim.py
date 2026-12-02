@@ -114,20 +114,22 @@ DEGREE = {"as", "so", "such", "too", "more", "less", "better", "rather"}
 
 
 def _named(gov, by, kids, i):
-    """The noun is already identified by a name: a name itself, or a name inside its own phrase
-    before the cut ("the words of Zenos", "a place which was called Mormon") - so a relative or
-    participle after it can only describe it (m45 (ii); Hoek-2018 p.373) [ours]."""
+    """The noun is a name, or is given a name in its own phrase ("a place which was called Mormon"),
+    with no demonstrative pointing ahead to what follows ("that God / who", "those / whom") - only
+    then can a relative or participle after it do nothing but describe (m45 (ii); Hoek-2018 p.373)
+    [ours]. A name further inside the phrase does not identify the head: "the power of God / which
+    is in us" still says which power (blind grammar audit, round 2, 2026-12-02)."""
+    if any((by[k].form or "").lower() in ("that", "those", "such", "same", "this", "these") for k in kids[int(gov.id)]) \
+            or (gov.form or "").lower() in ("those", "that", "these", "such"):
+        return False
     if gov.upos == "PROPN":
-        return True
-    stack, seen = [int(gov.id)], set()
-    while stack:
-        k = stack.pop()
-        if k in seen or k >= i:
-            continue
-        seen.add(k)
-        if by[k].upos == "PROPN":
+        # a name inside an "of" phrase ("the power of God / which is in us"): the relative may belong
+        # to the head noun instead - the parse cannot tell which, so it is not a describing case
+        return (gov.deprel or "").split(":")[0] not in ("nmod", "obl")
+    for k in kids[int(gov.id)]:
+        if k < i and "relcl" in (by[k].deprel or "") and (by[k].lemma or "").lower() in ("call", "name") \
+                and any(by[c].upos == "PROPN" for c in kids[k]):
             return True
-        stack += [c for c in kids[k] if c < i]
     return False
 
 
@@ -152,6 +154,11 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i):
     if first2 in ("when", "where", "whither", "whence") and w1[-1].upos in ("NOUN", "PROPN"):
         return "a relative when / where defines the noun before it (a day / when)"
     verbs = [x for x in w1 if x.upos == "VERB"]
+    if verbs and (verbs[-1].lemma or "").lower() in ("call", "name") and not any(
+            int(x.head or 0) == int(verbs[-1].id) and (x.deprel or "").split(":")[0] in ("obj", "xcomp")
+            and int(x.id) > int(verbs[-1].id) for x in w1):
+        # read from the line, not the attachment: the parse hangs the names on "people" (Jacob 1:11)
+        return "a naming verb is cut from the name (were called by the people, / second Nephi)"
     if verbs and (verbs[-1].lemma or "").lower() in ("say", "testify", "declare", "tell", "swear", "know", "command", "speak") \
             and all(x.upos in ("ADP", "PRON", "PUNCT", "PROPN", "DET", "NOUN") for x in w1[w1.index(verbs[-1]) + 1:]):
         return "a speech frame is cut from what it says (I say unto you, / there are)"
@@ -162,10 +169,38 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i):
     if rel == "conj" and gov is not None and any((by[k].deprel or "") == "cc:preconj" or (by[k].form or "").lower() in ("either", "both", "whether")
                                                   for k in kids[int(gov.id)] if k < int(gov.id)):
         return "a correlative pair (either / or)"
-    if gov is not None and rel in ("advcl", "xcomp", "ccomp", "csubj") and int(gov.id) < i and all(
+    nonfinite = not any((by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(t.id)]) and (
+        any((by[k].form or "").lower() in ("to", "about", "from", "of", "in") and (by[k].deprel or "") == "mark" for k in kids[int(t.id)])
+        or (t.form or "").lower().endswith(("ing", "ed", "en")))
+    if gov is not None and nonfinite and rel in ("advcl", "xcomp", "ccomp", "csubj") and int(gov.id) < i and all(
             by[j].upos in ("PART", "ADP", "SCONJ", "PUNCT") or (by[j].deprel or "") in ("compound:prt", "mark")
             for j in range(int(gov.id) + 1, i) if j in by):
         return "a verb is cut from the verb it governs (brought to pass, go about spreading)"
+    # a non-finite complement after the verb's own object or adverb is still the verb's complement:
+    # "preserved them / from being destroyed", "set himself again the second time / to recover them"
+    if gov is not None and rel in ("advcl", "xcomp") and int(gov.id) < i and gov.upos in ("VERB", "AUX") \
+            and (t.upos in ("VERB", "AUX") and (t.form or "").lower().endswith("ing") or any(
+                (by[k].form or "").lower() in ("to", "from") and (by[k].deprel or "") == "mark" for k in kids[int(t.id)])) \
+            and all(by[j].upos in ("PART", "ADP", "SCONJ", "PUNCT", "PRON", "DET", "ADV", "ADJ", "NUM")
+                    or (by[j].deprel or "").split(":")[0] in ("obj", "iobj", "expl", "advmod", "mark", "det", "amod", "compound")
+                    or (by[j].form or "").lower() in bm.TIME_NOUNS
+                    for j in range(int(gov.id) + 1, i) if j in by):
+        return "a verb is cut from the complement it takes after its object (preserved them / from being destroyed)"
+    if gov is not None and (gov.lemma or "").lower() in ("call", "name") and rel in ("xcomp", "obj", "appos", "conj") and int(gov.id) < i:
+        return "a naming verb is cut from the name (were called … / second Nephi)"
+    # a pair under one head stays whole unless both members carry a phrase of their own (m84 as
+    # Stan ruled it, T3(b): "each member is an NP/PP with at least one dependent of its own"):
+    # "all wisdom, / and all power" (Mosiah 4:9) stays; "the resurrection of the dead, / and the
+    # redemption of the people" may split
+    if rel == "conj" and t.upos in ("NOUN", "PROPN", "PRON") and gov is not None \
+            and sum(1 for k in kids[int(gov.id)] if (by[k].deprel or "").startswith("conj")) == 1:
+        own = lambda n: any((by[k].deprel or "").split(":")[0] in ("nmod", "amod", "acl", "nummod", "compound")
+                            or (by[k].deprel or "") == "nmod:poss" for k in kids[int(n.id)])
+        if not (own(t) and own(gov)):
+            return "a pair under one head stays whole (all wisdom, / and all power)"
+    if rel == "conj" and gov is not None and (gov.deprel or "").split(":")[0] in ("amod", "det", "nummod") and gov.head \
+            and int(gov.head) > i:
+        return "a noun phrase is cut inside itself (the plain / and most precious parts)"
     if rel in ("ccomp", "csubj", "xcomp"):
         return "a complement is cut from what requires it (suffered themselves to be slain)"
     if rel in ("advcl", "acl") and gov is not None and gov.upos == "ADJ":
@@ -334,7 +369,13 @@ MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that op
             ("2nephi", (27, 12), "it be that", None), ("3nephi", (15, 23), "not that the gentiles", None),
             ("1nephi", (14, 7), "or on the other", None), ("2nephi", (24, 29), "is broken", None),
             ("alma", (3, 1), "were not numbered", None), ("3nephi", (12, 30), "than that ye should", None),
-            ("mosiah", (25, 2), "as there were", None), ("mormon", (8, 27), "when the blood", None)]
+            ("mosiah", (25, 2), "as there were", None), ("mormon", (8, 27), "when the blood", None),
+            # blind grammar audit, round 2 (2026-12-02)
+            ("1nephi", (1, 20), "whom he hath chosen", None), ("mosiah", (2, 20), "who has created you", None),
+            ("alma", (14, 10), "which is in us", None), ("1nephi", (13, 32), "and most precious parts", None),
+            ("2nephi", (6, 14), "to recover them", None), ("alma", (49, 23), "were slain", None),
+            ("alma", (49, 23), "which was slain", None), ("alma", (9, 10), "from being destroyed", None),
+            ("mosiah", (7, 19), "who brought the children", None), ("jacob", (1, 11), "second nephi", None)]
 
 
 def anchor_report(get):

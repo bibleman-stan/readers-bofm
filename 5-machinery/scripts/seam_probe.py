@@ -16,8 +16,8 @@ that falls on punctuation moves to the next word, and no seam is detected from a
   S-e regulatory    a stand-alone "behold" or "yea" (discourse use) - closed list. A frame that
                     takes a complement ("I say unto you, that", "it came to pass that") is not one.
   S-f resumption    the far edge of an S-c / S-h insertion
-  S-g heavy subject end of an nsubj / csubj of 7+ words, or of an indefinite one (5 cut short
-                    subjects from their verbs in the blind reading audit, 2026-12-02)
+  S-g heavy subject end of an nsubj / csubj of 9+ words (shorter cuts failed the blind audits,
+                    2026-12-02)
 
     python 5-machinery/scripts/seam_probe.py            # calibrate, then report
 """
@@ -86,11 +86,11 @@ def seams(sent):
             add(i, "S-e")
         if rel in ("obl", "advcl", "dislocated", "discourse") and root and hi < root:
             add(hi + 1, "S-d")
-        # S-g (atu-nlp-wiki 603d832; Chafe-1988 p.421): a long subject (7+ words, a number to be
-        # tuned) or a short wholly new one - an indefinite noun phrase (the chapter-new name proxy
-        # is not built here)
-        if rel in ("nsubj", "csubj") and (nwords >= 7 or any(
-                (by[k].form or "").lower() in ("a", "an") and (by[k].deprel or "") == "det" for k in kids[i])):
+        # S-g (atu-nlp-wiki 603d832; Chafe-1988 p.421): a long subject - 9+ words, the length of
+        # Chafe's own case. His second trigger, a short subject that is wholly new, is not built: the
+        # indefinite-article proxy fired on known referents ("more than a thousand of the Lamanites /
+        # were slain", Alma 49:23) and 5- and 7-word cuts failed both blind audits (2026-12-02)
+        if rel in ("nsubj", "csubj") and nwords >= 9:
             add(hi + 1, "S-g")
         d = _disjunct(t, by, kids, sp)
         if d:
