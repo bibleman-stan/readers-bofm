@@ -404,7 +404,8 @@ MUST_NOT_GROUNDING = [("alma", (36, 7), "for the fear of the lord came"),  # abs
                       ("mosiah", (8, 13), "for that he ought not"),        # "for that": in doubt
                       ("moroni", (7, 27), "because christ hath ascended"), # a reason inside a question (m36)
                       ("ether", (13, 11), "and the inhabitants thereof"),  # the "for" does not open the clause
-                      ("ether", (3, 26), "for he knew that the lord")]     # narration: no heightened weight (wiki c21e823)
+                      ("ether", (3, 26), "for he knew that the lord"),     # narration: no heightened weight (wiki c21e823)
+                      ("1nephi", (13, 41), "for there is one god")]        # existential "there": no participant takes over (round 3, R16)
 MUST_NOT = [("mosiah", (9, 14), "when my people were watering"),        # verbless frame cut from its verb
             ("mosiah", (9, 18), "even until we had driven"),           # wiki c5dc643: "even" is not a BoFM marker
             # guard audit round 2 (T014, T032, T040, T086, T061, T020)

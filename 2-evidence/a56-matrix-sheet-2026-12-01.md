@@ -7,15 +7,6 @@ Each entry shows the published line, and below it the two lines the pass would m
 
 The reason word itself (*for*, *lest*, *that … may*) never counts toward the score.
 
-### 1nephi 13:41
-
-> wherefore they both shall be established in one; for there is one God and one Shepherd over all the earth.
-
-> wherefore they both shall be established in one;  
-> for there is one God and one Shepherd over all the earth.
-
-*Why:* a new participant takes over as subject · score 1 vs threshold 1 (line of 20 words)
-
 ### 1nephi 17:49
 
 > neither should they withhold their labor from me, for God had commanded me that I should build a ship.
@@ -153,6 +144,8 @@ The reason word itself (*for*, *lest*, *that … may*) never counts toward the s
 
 ---
 
-**Dropped after the sheet was first drawn:** Ether 3:26 ("…could not withhold anything from him, / for he knew …"). Its only cue was a "For … / for …" parallel weighted as heightened speech, but the verse is narration (atu-nlp-wiki c21e823, which names this verse). The pass no longer gives heightened weight to a verse that reads as narration: no first- or second-person word, and a main verb in the narrative past. The register grading itself is unchanged. A verse-level narration test was right only about half the time across the corpus (it fires on sermons and prophecies told in the past), so it serves only as a veto that can keep a join.
+**Dropped after the sheet was first drawn:**
+- **Ether 3:26** ("…could not withhold anything from him, / for he knew …"). Its only cue was a "For … / for …" parallel weighted as heightened speech, but the verse is narration (atu-nlp-wiki c21e823, which names this verse). The pass no longer gives heightened weight to a verse that reads as narration: no first- or second-person word, and a main verb in the narrative past. The register grading itself is unchanged. A verse-level narration test was right only about half the time across the corpus (it fires on sermons and prophecies told in the past), so it serves only as a veto that can keep a join.
+- **1 Ne 13:41** ("…established in one; / for there is one God and one Shepherd …"), 2026-12-02, round-3 grounding audit. "There is" states that something exists; no participant takes over as subject. The parse tags "God" as the subject, but the cue now reads the clause: an existential "there" clause never counts as a new participant.
 
 Audit record: [`matrix-pass-audit-2026-12-01.md`](matrix-pass-audit-2026-12-01.md).

@@ -222,7 +222,12 @@ def grade(t, by, pos, offsets, lines_before, reg):
     first_ids = {i for i, x in by.items() if offsets[id(x)] < pos}
     # D3(a), wiki c5dc643: a switched subject that names a PARTICIPANT (a person, a group or a
     # personified agent); a time or place noun counts only under (b)
-    a = int(bool(subj) and d.protagonist_shift(first_ids, t, by) and _participant(subj[0]))
+    # An existential clause switches no subject: its subject slot is the expletive "there", and
+    # the noun after the verb only states that something exists ("for there is one God and one
+    # Shepherd", 1 Ne 13:41). The parse tags that noun nsubj; the cue reads the clause, not the
+    # tag (grounding audit round 3, 2026-12-02 - the same class round 1 excluded from (b)/(c)) [ours]
+    existential = any((x.deprel or "") == "expl" and (x.form or "").lower() == "there" for x in ks)
+    a = int(bool(subj) and not existential and d.protagonist_shift(first_ids, t, by) and _participant(subj[0]))
     opener = [x for x in ks if offsets[id(x)] >= pos and int(x.id) <= int(t.id)]
     # grounding audit 2026-12-01: a cue word counts only in the job the dimension names - a
     # subordinator / clause adverb, never a preposition ("because of their yielding", "look for
