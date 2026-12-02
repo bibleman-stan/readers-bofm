@@ -24,11 +24,14 @@ def main():
     def strength(info):
         return "forced" if info["forced"] else f"{info['strength']}"
     L = ["# w37 seam simulation — reading sheet (2026-12-02)", "",
-         "Each verse is shown three ways: **published**, the **read-aloud band** (length pressure from about 6 "
-         "words) and the **silent band** (from about 13). A line the simulation added is marked `+`, with the "
-         "strength of the break before it (higher = surer; *forced* = the line was over 25 words) and its "
-         "reasons. Nothing here is published.", "",
-         "| | Read-aloud band | Silent band |", "|---|---:|---:|"]
+         "**The read-aloud band governs the first edition** (Stan, atu-nlp-wiki w40: \"for now, i envision our "
+         "primary target audience as children/non-native english readers\"): length pressure from about 6 words, "
+         "weak to 13, strong past it, forced past 25. The silent band (from about 13) is a secondary column; the "
+         "fluent-reader level is deferred, not rejected, and every break's strength is kept so it can be added later.", "",
+         "Each verse is shown as **published**, in the **read-aloud band** and in the silent band. A line the "
+         "simulation added is marked `+`, with the strength of the break before it (higher = surer; *forced* = the "
+         "line was over 25 words) and its reasons. Nothing here is published.", "",
+         "| | Read-aloud band (governs) | Silent band (secondary) |", "|---|---:|---:|"]
     for k, lab in (("words_per_line_before", "words per line, published"), ("words_per_line_after", "words per line, simulated"),
                    ("over25_before", "lines over 25 words, published"), ("over25_after", "lines over 25 words, simulated"),
                    ("verses_changed", "verses changed"), ("lines_after", "lines")):
@@ -38,7 +41,7 @@ def main():
         base = (bands["oral"].get(ref) or bands["silent"].get(ref))["before"]
         L += [f"## {ref}" + (" *(Stan's anchor)*" if ref in ANCHORS else ""), "", "**Published**", ""]
         L += [f"> {ln}  " for ln in base] + [""]
-        for b, name in (("oral", "Read-aloud band"), ("silent", "Silent band")):
+        for b, name in (("oral", "Read-aloud band (governs)"), ("silent", "Silent band (secondary)")):
             r = bands[b].get(ref)
             L += [f"**{name}**" + ("" if r else " — unchanged"), ""]
             if not r:
