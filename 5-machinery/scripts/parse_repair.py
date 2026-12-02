@@ -112,17 +112,25 @@ def _repair_desiderative_would(sent):
         clause_head = next((t for t in sent if _i(t.id) == _i(nxt.head)), None)
         if clause_head is None:
             continue
-        # LOOP guard (a64, 2026-12-02; lever-2 review Q3): when "would" already sits inside the
-        # that-clause, hanging the clause head on it closes a cycle (2 Ne 1:12; Mosiah 4:11, 4:24,
-        # 4:26). Walk up from "would": if the clause head is an ancestor, leave the parse as it is.
+        # NO-LOOP restructure (a64, 2026-12-02; lever-2 review Q3): when "would" already sits
+        # INSIDE the that-clause (the parse hung it under the clause head), hanging the clause head on
+        # it closes a cycle (2 Ne 1:12; Mosiah 4:11, 4:24, 4:26). The grammar is the same either way -
+        # "I would that ye would remember" = would + its that-complement - so "would" takes the
+        # clause head's place in the tree, and the clause hangs on it. One tree, the bond kept.
         by_id = {_i(t.id): t for t in sent}
-        anc, seen = w, set()
+        anc, seen, inside = w, set(), False
         while anc is not None and _i(anc.head) not in (None, 0) and _i(anc.id) not in seen:
             seen.add(_i(anc.id))
             if _i(anc.head) == _i(clause_head.id):
+                inside = True
                 break
             anc = by_id.get(_i(anc.head))
-        if anc is not None and _i(anc.head) == _i(clause_head.id):
+        if inside:
+            w.head, w.deprel = clause_head.head, clause_head.deprel
+            w.upos = "VERB"
+            clause_head.head = w.id
+            clause_head.deprel = "ccomp"
+            n += 1
             continue
         # Re-tag: "would" becomes the desiderative main VERB; the that-clause head
         # becomes its `ccomp`. Keep "would"'s own deprel/head (its slot in the tree
