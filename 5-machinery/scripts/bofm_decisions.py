@@ -1107,7 +1107,8 @@ def remnant_join(lines, verse_text, sentences):
     return L
 
 
-A51 = _os_a53.environ.get("BOFM_A51", "") not in ("", "0")
+# a55 (Stan 2026-12-01, "switch a51 on"): on by default; BOFM_A51=0 turns it off
+A51 = _os_a53.environ.get("BOFM_A51", "1") not in ("", "0")
 _AICTP = re.compile(r"^(\W*(?:(?:and|but|now|thus)[\s,]+)*it\s+came\s+to\s+pass,?)(?=\s+\S)", re.I)
 
 
@@ -1118,7 +1119,7 @@ def aictp_frame(lines, verse_text, sentences):
     arbiter: the frame YIELDS - stays with what follows - when no discrete thought follows
     on that line, i.e. the rest has no finite clause with a subject of its own ("And it came
     to pass in the commencement of the ninth year," with the clause on the next line).
-    Off unless BOFM_A51 is set (shown as a sheet before shipping)."""
+    On by default since a55; BOFM_A51=0 turns it off."""
     if not A51:
         return lines
     # a frame that opens a new sentence inside a line starts its own line too (two independent
