@@ -35,7 +35,9 @@ Original plan was to alternate Samuel and Sister M voices across books. Sister M
 ## SHELVED: Intertextual Italics
 Tried `font-style: italic` on `.quote-bible` class. Stan rejected the visual result. The markup exists for the toggle-activated quotation layer but won't have always-on visual treatment.
 
-## ON ICE: Annotations (Firebase)
+## RETIRED: Annotations (Firebase)
+
+**Deleted 2026-12-01 (a49):** `annotations.js`, `firestore.rules`, `data/firebase-setup.md` and the Firebase script tag are gone from HEAD; the old Google API key survives in git history only.
 Firebase-backed user annotation system exists in `annotations.js`. Functional but not actively developed. The pencil icon was removed from the topbar ("feature on ice").
 
 ## ON ICE: localStorage Persistence

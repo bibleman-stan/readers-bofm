@@ -19,7 +19,7 @@
 - Audio files (large MP3s) are committed directly to the repo (no LFS)
 
 ## Security Alerts
-- **GitHub secrets alert:** Google API key in `annotations.js` line 26. Needs restriction in Google Cloud Console.
+- **GitHub secrets alert:** Google API key formerly in `annotations.js` line 26 (file deleted 2026-12-01, a49; the key remains in git history). Needs restriction in Google Cloud Console.
 - **ElevenLabs API key** is in the Colab notebooks (not in the committed repo code — only in "Copy to Drive" versions with Find & Replace applied).
 
 ## Offline Support
