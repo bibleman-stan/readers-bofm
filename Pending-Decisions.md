@@ -20,14 +20,6 @@ place to look, in every repo.
 
 ---
 
-### a55 — [2026-12-01] a51: switch on "And it came to pass" on its own line (`BOFM_A51`)?
-
-**Context.** Built as approved in a51 and off. Of the 1,288 lines that open with the formula, 1,284 split ("And it came to pass / that I did deliver the plates unto my brother Chemish.") and 4 yield (bare time phrases whose clause is on the next line; one, Mosiah 18:18, yields from a parse error). 1,185 live verses change — about a fifth of the book. Sheet: [`2-evidence/a51-aictp-frame-sheet-2026-12-01.md`](2-evidence/a51-aictp-frame-sheet-2026-12-01.md).
-
-**Recommend on.** Con: the largest single change to the edition so far; every narrative page gains short frame lines.
-
----
-
 ### a46 — [2026-05-16] BOFM-R19: confirm the 8 drafted Isaiah parser-error overrides and build the file?
 
 **Context.** Canon BOFM-R19 (`1-method/colometry-canon.md:1353`) plans a per-case override file for 8 Isaiah-chapter verses the parser mislabels as relative clauses, to be built "once Stan-confirmation of action values lands" (drafts: e4b2eae). No file exists.

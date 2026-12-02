@@ -390,7 +390,7 @@ Upstream of all binding rules, `5-machinery/scripts/parse_repair.py` (`repair()`
 **Decidability:** Surface-pattern
 **Layer:** 3
 
-**Rule.** The fixed extraposition formula *And it came to pass* (and its closed-list variants, §AICTP-Variants) MUST be kept whole on a single v2-mine line. No line break MAY occur internal to the formula's token sequence. The formula's trailing subordinator *that* — when present — couples to BOFM-R16 (dangling-*that*), which governs the break placement at the formula's right edge. BOFM-R1 governs only the formula-internal span.
+**Rule.** The fixed extraposition formula *And it came to pass* (and its closed-list variants, §AICTP-Variants) MUST be kept whole on a single v2-mine line. No line break MAY occur internal to the formula's token sequence. The formula's trailing subordinator *that* — when present — couples to BOFM-R16 (dangling-*that*), which governs the break placement at the formula's right edge. BOFM-R1 governs only the formula-internal span. (Since a55 the formula stands on its own line; see BOFM-R16.)
 
 **UD signature.**
 ~~~yaml
@@ -1054,6 +1054,8 @@ action: SPLIT_BEFORE_SUBJECT
 **Layer:** 3
 
 **Rule.** When the fixed extraposition formula *And it came to pass* (BOFM-R1, §AICTP-Variants) is immediately followed by the subordinator *that* introducing the extraposed content clause, *that* MUST NOT be line-final. A line break SHALL be inserted before *that* whenever the formula and its content cannot share a single line without violating the atomic-thought test; *that* MUST then lead the content clause on the next line. The formula's internal span (through *pass*) remains whole per BOFM-R1.
+
+**Since a55 (Stan 2026-12-01, *"switch a51 on"*; atu-nlp-wiki w4).** The formula is a bleached discourse frame-marker, not a thought, so the break before *that* — or, with no *that*, before whatever follows *pass* — is **always taken** when a finite clause follows on the formula's line; the frame **yields** (stays with what follows) only when the rest of its line has no finite clause (a bare time phrase whose clause is on the next line). A frame that opens a new sentence inside a line starts its own line. Implemented by `aictp_frame` (`bofm_decisions.py`, `BOFM_A51`); it applies to pinned verses too.
 
 **UD signature.**
 ~~~yaml

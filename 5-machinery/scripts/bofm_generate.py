@@ -1338,6 +1338,9 @@ def generate(book, chap=None, stage="v2"):
         ref_str = f"{book} {c}:{v}"
         out.append(f"{c}:{v}")
         ov = None if stage == "v1" else _apply_override(verses[(c, v)], ref_str)
+        if ov is not None:
+            # a55: the frame split is a ruling that postdates the pins - it applies to them too
+            ov = _decisions.aictp_frame(ov, verses[(c, v)], parsed.get((c, v), []))
         atu_lines = ov if ov is not None else verse_atu_lines(verses[(c, v)], parsed.get((c, v), []), stage)
 
         # Skip ATUs that were merged into the prior verse's last ATU
