@@ -20,35 +20,6 @@ place to look, in every repo.
 
 ---
 
-### a63 — [2026-12-02] a20's "And I, / even I, …" line: keep it against m40, now that the literature names the construction?
-
-**Context.** a20 (2026-11-30) lets a bare subject stand on its own line when an amplifier repeating it interrupts at once:
-> And I,
-> even I, whom ye call your king,
-> am no better than ye yourselves are; (Mosiah 2:26)
-
-When you ruled it, it was an exception to the subject-orphan rule, BOFM-M4-1, which was superseded on 2026-12-01 (a48). The rulings review flagged it as now standing against the guard (atu-method d865507).
-
-**Correction (2026-12-02): this is not a grammar question.** You asked for the literature, and reading it sharpened the definition.
-- A break may fall between a clause's main parts, subject | predicate, or around an apposition. Ungrammatical means cutting a head from a word it requires inside a constituent.
-- "even I, whom ye call your king" is an apposition. Quirk et al. 1985 §17.80(c) describes this exact shape: a reformulation whose intention "may be rhetorical … to provide a climactic effect by repetition and expansion of the first noun phrase". §18.58 adds the reinforcing "reiteration … of a word or phrase for emphasis". The seam model counts appositions as natural breaks (seam S-c; Scheppers-2011 p.14).
-- So what bars the line is **m40** ("never inside a subject whose verb is still to come"), a ruling. a63 is one ruling against another.
-
-**Grounding found** (recommended for `atu-nlp-wiki/raw/`):
-- **Quirk-1985 §17.80(c), §18.58.** Already in raw/.
-- **Parry, *Preserved in Translation*, ch. "Emphatic First-Person Pronouns"** (BYU Religious Studies Center / Deseret Book; the chapter PDF is free at rsc.byu.edu). It cites Mosiah 2:26 by name, with Mosiah 10:10 and 2 Ne 28:3, and the Hebrew pattern אָנֹכִי אָנֹכִי, "I, even I" (Isa 43:11). Not on disk.
-- **Gesenius' Hebrew Grammar (Kautzsch–Cowley), pp. 438–39**, the Hebrew grammar Parry cites. Public domain, not on disk.
-- **Joüon–Muraoka** (raw/Jouon-2006.pdf) is a partial Logos export with almost no extractable text; its section on emphatic pronouns couldn't be checked.
-
-**Options:**
-- **(a)** Keep a20 as a named exception to m40: a reiterated subject with an apposition ("X, even X …") may take its own line. Grounded in Quirk §17.80(c) and Parry; it goes to atu-method's named-class route with Mosiah 2:26 as its worked case.
-- **(b)** Retire a20: m40 holds, and the line stays whole.
-- **(c)** Ask atu-method whether m40 itself should yield at an apposition (seam S-c), which would cover a20 without an exception.
-
-**Recommend: (a).** It is a named construction with a grammar description and a Book of Mormon study, and the exception is narrow. (c) is wider and would reach every apposition inside a subject, so it should be measured before it is ruled. Con of (a): one more named exception.
-
----
-
 ### a61 — [2026-12-02] Launch agents to check the parse where it decides a line?
 
 **Context.** You asked: "is it time to launch a horde on the UD and make sure it's correct?". With grammar a hard bar in the w37 simulation (your ruling, 2026-12-02), a wrong parse now blocks a good break or allows a bad one. The simulation's audits found parse errors deciding lines:
