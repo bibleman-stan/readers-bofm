@@ -391,11 +391,18 @@ def sp_split(line, rel):
 
 
 # Stan's own lines (atu-nlp-wiki session ae6672c8; readers-bofm a19 sheet; this repo's sessions)
-ANCHORS_SPLIT = {("1nephi", (19, 10)): [["according", "as", "to", "and", "and", "which", "which", "more"],
-                                        ["according", "as", "to", "according", "and", "according", "and",
-                                         "according", "which", "which", "more"]],
-                 ("mosiah", (18, 2)): [["and", "which", "and"]],
-                 ("mosiah", (18, 4)): [["having", "being", "having"]]}
+# Stan's own lines, as the OPENING WORDS of each line he starts inside the published line (matched
+# on those words, not on a first word alone: "and death of Christ" is not "and his resurrection" -
+# a first-word match overstated Mosiah 18:2 as 2 of 3, corrected 2026-12-02)
+ANCHORS_SPLIT = {("1nephi", (19, 10)): [
+                     ["according to the words of the angel", "as a man", "to be lifted up", "and to be crucified",
+                      "and to be buried", "which he spake", "which should be a sign", "more especially given"],
+                     ["according to the words of the angel", "as a man", "to be lifted up",
+                      "according to the words of zenock", "and to be crucified", "according to the words of neum",
+                      "and to be buried", "according to the words of zenos", "which he spake",
+                      "which should be a sign", "more especially given"]],
+                 ("mosiah", (18, 2)): [["and the redemption", "which was to be brought", "and his resurrection"]],
+                 ("mosiah", (18, 4)): [["having received its name", "being in the borders", "having been infested"]]}
 A19_JOINS = [("mosiah", (2, 21), "that ye may live"), ("mosiah", (2, 21), "yet ye would be"),
              ("mosiah", (12, 33), "if ye keep the commandments"), ("mosiah", (2, 40), "that ye might understand"),
              ("mosiah", (26, 17), "because thou hast established"), ("mosiah", (1, 6), "because we have them"),
@@ -431,13 +438,17 @@ def anchor_report(get):
     for (book, cv), layouts in ANCHORS_SPLIT.items():
         for band in BANDS:
             lines, sents = get(book, cv)
-            _o, added = simulate(lines, sents, band)
-            got = Counter((w.lower().strip(",.;:") for w, _i in added))
-            best = max(layouts, key=lambda L: sum(min(got[w], n) for w, n in Counter(L).items()))
-            need = Counter(best)
-            hit = sum(min(got[w], n) for w, n in need.items())
-            extra = sum(max(0, got[w] - need[w]) for w in got)
-            rep.append(f"{book} {cv[0]}:{cv[1]} {band}: {hit}/{sum(need.values())} of Stan's breaks, {extra} more")
+            out, _a = simulate(lines, sents, band)
+            # a new BREAK is a line that does not begin where a published line begins
+            starts = [al(ln) for ln in out if not any(al(pub).startswith(al(ln)) for pub in lines)]
+            def found(L):
+                return [x for x in L if any(st.startswith(al(x)) for st in starts)]
+            best = max(layouts, key=lambda L: len(found(L)))
+            hit = found(best)
+            extra = [st for st in starts if not any(st.startswith(al(x)) for x in best)]
+            missed = [x for x in best if x not in hit]
+            rep.append(f"{book} {cv[0]}:{cv[1]} {band}: {len(hit)}/{len(best)} of Stan's breaks, {len(extra)} more"
+                       + (f"; missed: {'; '.join(missed)}" if missed else ""))
     for kind, cases in (("a19 join", [c + (None,) for c in A19_JOINS]), ("must-not", MUST_NOT)):
         for book, cv, phrase, also in cases:
             for band in BANDS:
