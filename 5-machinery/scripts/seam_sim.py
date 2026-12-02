@@ -1,6 +1,7 @@
 """Seam simulation - atu-nlp-wiki w37 (b), ruled by Stan 2026-12-02 ("w37 - b"; readers-bofm a59).
 OFFLINE: writes candidate files and a sheet; changes nothing published. The guard narrowing it
-uses is simulation-only until atu-method ratifies m86-m88.
+uses (m86-m88) was ratified by atu-method's framework rewrite (m91, c80cf37, 2026-12-02);
+publication still waits on Stan's judgment of the simulation (w37).
 
 It starts from the published lines and only SPLITS (w37 is about lines too long; joins are not in
 its scope). Each line over its band's span is split at its best seam while the score clears the
@@ -189,6 +190,7 @@ SUBORDINATING_END = {"save", "except", "than", "whether", "if", "unless", "lest"
 STRANDED_END = {"either", "neither", "both", "nor", "or", "but", "even", "also"}   # "also": atu-method m91 rev 2
 DEGREE = {"as", "so", "such", "too", "more", "less", "better", "rather"}
 # Quirk §9.58: the absolute (universal / negative) heads an exception attaches to - a closed class
+FINITE_BE_HAVE = {"is", "was", "were", "be", "are", "hath", "had", "has", "have", "did", "doth", "do", "shall", "should", "will", "would"}
 ABSOLUTE = {"nothing", "none", "no", "all", "any", "every", "naught", "nought", "nobody", "anything",
             "everything", "anybody", "everybody", "everyone", "whatsoever"}
 
@@ -300,6 +302,9 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     if first2 in ("save", "except") and not (len(w2) > 1 and (w2[1].form or "").lower() == "for") \
             and any((x.form or "").lower() in ABSOLUTE for x in w1) \
             and not (len(w2) > 2 and (w2[1].form or "").lower() in ("it", "ye", "he", "she", "they", "we", "i", "thou", "there")):
+        # a noun-subject clause ("save the Lord had …") the pronoun test misses: listed, not settled
+        if any((x.form or "").lower() in FINITE_BE_HAVE or x.upos == "AUX" for x in w2[2:6]):
+            return "[undecided] save/except + a noun and a finite verb: an exception clause or phrase? (w50, listed)"
         return "[grammar] an exception phrase is cut from its absolute head (none … / save the meek; w50)"
     low1 = [(x.form or "").lower() for x in w1]
     if first2 == "as" and any(low1[j] in ("so", "as", "such") for j in range(len(low1) - 1)):
@@ -577,6 +582,7 @@ def score(v, a, o, b, tys, s, i):
 
 
 ASIDE_LOG = {"closed": 0, "refused": 0}
+FORCE_CLOSE = os.environ.get("SEAM_FORCE_CLOSE", "0") == "1"
 
 
 def aside_end(v, s, i, b):
@@ -592,6 +598,20 @@ def aside_end(v, s, i, b):
         return None                      # the aside ends its sentence
     e = v.off[id(by[j])]
     return e if e < b else None
+
+
+def licensed(v, a, o, b, s, i):
+    """Grammar allows a break at o in the span [a, b): no [grammar], [ruling], [ours] or [undecided]
+    bar (the side-length floor is not part of the licence)."""
+    first, second = v.toks(a, o), v.toks(o, b)
+    w1 = [t for t in first if t.upos != "PUNCT"]; w2 = [t for t in second if t.upos != "PUNCT"]
+    if not w1 or not w2:
+        return False
+    h, by, kids, span = _unit_head(s, i)
+    t = by[h]
+    rel = (t.deprel or "").split(":")[0]
+    gov = by.get(int(t.head)) if t.head else None
+    return grammar_bar(w1, w2, t, rel, gov, by, kids, i, []) is None
 
 
 def split_line(v, a, b, band, depth=0, skip=frozenset()):
@@ -636,17 +656,25 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     # unless it ends its sentence - "the king, / having discovered …, / sent" (Mosiah 18:32), never
     # "the king, / having discovered …, sent". Close it at its far edge if grammar allows; else the
     # opening break is not taken and the next-best seam is tried
+    # atu-method m80 / framework §2.1 as ratified (c80cf37): the break after the aside must be
+    # LICENSED (grammar allows it) whether or not it is taken - step 3's score decides. FORCE_CLOSE
+    # keeps the earlier stricter reading (rev 4: always take it) for comparison
     e = aside_end(v, s, i, b)
     if e is not None and o < e and e not in [pc[0] for pc in right]:
         k = next(n for n, pc in enumerate(right) if pc[0] < e < pc[1])
         pa, pb, inf = right[k]
         cj = [(tys2, s2, i2) for o2, tys2, s2, i2 in v.cands if o2 == e]
         sc2 = score(v, pa, e, pb, cj[0][0], cj[0][1], cj[0][2]) if cj else (None, 0, [])
-        if sc2[0] is None:
+        # licensed = grammar allows it; the 3-word floor is step 3's, not the licence (m80: "whether
+        # or not step 3 takes that break")
+        if not cj or not licensed(v, pa, e, pb, cj[0][1], cj[0][2]):
             ASIDE_LOG["refused"] += 1
             return split_line(v, a, b, band, depth, skip | {o})
-        ASIDE_LOG["closed"] += 1
-        right[k:k + 1] = [(pa, e, inf), (e, pb, (sc2[0], "", sc2[2] + ["aside closed (class 1 vii)"]))]
+        if FORCE_CLOSE:
+            ASIDE_LOG["closed"] += 1
+            right[k:k + 1] = [(pa, e, inf), (e, pb, (sc2[0], "", sc2[2] + ["aside closed (class 1 vii)"]))]
+        else:
+            ASIDE_LOG["licensed"] = ASIDE_LOG.get("licensed", 0) + 1
     strength = sc + (p if p is not None else 0)
     right[0] = (right[0][0], right[0][1], (strength, "forced" if p is None else "", why))
     return left + right
