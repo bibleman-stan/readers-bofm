@@ -31,7 +31,12 @@ BoFM-specific framing — Royal Skousen's *The Earliest Text* (2009/2022) as the
 
 ## 1. The Framework — Proposition-First, Syntax-Constrained
 
-**Pointer to framework.** The framework specification — generative principle (each proposition splits by default); three closed-list ways syntax forbids splits (Layer 1 mid-phrase prohibitions, complement integrity, formula integrity); image diagnostic (camera-angle test); five structural justifications J1–J5 (formally-marked parallel series, portrait accumulation, speech-act announcement, classical commata, substantive adjunct); four merge-overrides M1–M4 (Gorgianic bonded pair, verb-object clause-nucleus bond, bare-governor indivisibility, fragmented atomic thought-unit); the four forces summary; the five-step decision procedure; the application-order step-by-step (Step 0 input filter through Step 4 diagnostic); the N=2 Adjudication Principle and N=3+ cliff (Helaman 3:16 precedent); the punctuation-not-a-signal and versification-not-a-signal stances; the Parallel-List Uniformity Principle (Moroni 10:8-17 spiritual-gifts list canonical case); and the Authorial Asymmetry Principle (2 Nephi 9:27-38 wo-series canonical case) — is codified at [`atu-method/1-method/framework.md §1`](../../atu-method/1-method/framework.md). This canon does not duplicate that prose.
+**Pointer to framework.** The cross-corpus method is in [`atu-method/1-method/framework.md`](../../atu-method/1-method/framework.md), which this canon does not duplicate. Its main parts:
+- the criterion: a line's edges are licensed, guarded and not joined. It is applied in steps (§2): licence, guard, activation (with the boundary matrix), and outside witnesses.
+- the guard (§2.1): forward closure and backward containment, with the **named classes** (m46, ruled as m81 on 2026-12-01). Class 1 is m45, descriptive participial asides. Class 0 is this canon's six §F allowances, m40's heavy members and the cataphoric carve-out. Each is kept in its present scope and owes a re-audit under the class gate.
+- the explicit-marker licence (§2.2), the pipeline (§3), and change discipline (§7). The N=3+ cliff now lives in §2.1 and [`atu-method/1-method/cross-corpus-principles.md`](../../atu-method/1-method/cross-corpus-principles.md) §1.9.
+
+*(Until 2026-12-01 this pointer described an older framework §1. That §1 held a "generative principle (each proposition splits by default)", J1–J5, M1–M4, a five-step procedure and the camera-angle test. The current framework §1 is "Purpose" and carries none of them. M3 was retired 2026-06-06. Where those names appear below, they are BoFM's own rules or their history, and they are judged under framework §2.)*
 
 **BoFM-corpus instantiations of the framework:**
 
