@@ -1,4 +1,19 @@
 {
+ "ambiguous": [
+  "charity",
+  "church",
+  "company",
+  "division",
+  "feast",
+  "generation",
+  "government",
+  "labor",
+  "meeting",
+  "ministry",
+  "party",
+  "society",
+  "union"
+ ],
  "participant": {
   "abomination": true,
   "acre": false,
