@@ -40,16 +40,6 @@ place to look, in every repo.
 
 ---
 
-### a49 — [2026-05-19] Delete the Firestore leftovers?
-
-**Context.** You called the experiment dead (2026-05-19). Still present: `annotations.js`, `firestore.rules`, `data/firebase-setup.md` (not published), and `index.html:5127` loads `firebase-app-compat.js` on every page.
-
-**Recommend delete all four from HEAD** (the script tag included). Con: the API key stays in git history; restoring annotations later means digging in history.
-
-*(Surfaced 2026-12-01 by atu-method's historical-decision sweep; re-checked against the repo.)*
-
----
-
 ### a50 — [2026-08-09] Keep the narration audio? (the question a28 deferred)
 
 **Context.** a28 hid the Listen button. The 478 audio files are keyed to old line numbers (most cues no longer match a line) and `audio/` is 1.5 GB against a 1 GB Pages limit.
