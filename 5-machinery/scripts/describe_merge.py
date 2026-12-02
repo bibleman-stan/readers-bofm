@@ -8,7 +8,12 @@ IDENTIFIES. Any calibration miss by either reader: nothing is written.
 
 A case is settled only when both readers agree; disagreement or "unsure" stays [undecided].
 
-    python 5-machinery/scripts/describe_merge.py <dir with dq-out-A*.json, dq-out-B*.json, dq-calibration-key.json> <book>
+    python 5-machinery/scripts/describe_merge.py <dir with dq-out-A*.json, dq-out-B*.json, dq-calibration-key.json> <book> [<unpunctuated run dir>]
+
+With a second, UNPUNCTUATED run (framework §2: a decision may not be conditioned on punctuation;
+atu-nlp-wiki 2026-12-02), a case is settled only where all FOUR readers agree. The calibration then
+asks of the combined verdict what matters for a split: every expected *describes* is settled
+describes, and no expected *identifies* is settled describes (a single reader's miss is reported).
 """
 import sys, io, json, contextlib
 from collections import Counter
@@ -27,8 +32,24 @@ def main():
     B = {r["id"]: r for f in sorted(d.glob("dq-out-B*.json")) for r in json.loads(f.read_text(encoding="utf-8"))}
     key = json.loads((d / "dq-calibration-key.json").read_text(encoding="utf-8"))
     assert set(A) == set(B), "the readers answered different items"
-    fails = [(c, exp, A[c]["verdict"], B[c]["verdict"]) for c, exp in key.items()
-             if A[c]["verdict"] != exp or B[c]["verdict"] != exp]
+    runs = [(A, B)]
+    if len(sys.argv) > 3:
+        d2 = Path(sys.argv[3])
+        A2 = {r["id"]: r for f in sorted(d2.glob("dq-out-A*.json")) for r in json.loads(f.read_text(encoding="utf-8"))}
+        B2 = {r["id"]: r for f in sorted(d2.glob("dq-out-B*.json")) for r in json.loads(f.read_text(encoding="utf-8"))}
+        assert set(A2) == set(A) == set(B2), "the runs answered different items"
+        runs.append((A2, B2))
+    for n, (a_, b_) in enumerate(runs):
+        for c, exp in key.items():
+            for who, r in (("A", a_), ("B", b_)):
+                if r[c]["verdict"] != exp:
+                    print(f"calibration, run {n} reader {who}: {c} expected {exp}, got {r[c]['verdict']}")
+
+    def combined(cid):
+        vs = [r[cid]["verdict"] for pair in runs for r in pair]
+        return vs[0] if len(set(vs)) == 1 and vs[0] in ("describes", "identifies") else "undecided"
+    fails = [(c, exp, combined(c)) for c, exp in key.items()
+             if (exp == "describes" and combined(c) != "describes") or (exp == "identifies" and combined(c) == "describes")]
     for f in fails:
         print("CALIBRATION MISS", f)
     if fails:
@@ -43,7 +64,7 @@ def main():
             ref, cv_s = cid.split(" @")[0].split(" ")[0], cid.split(" @")[0].split(" ")[1]
             if ref != book:
                 continue
-        verdict = a if a == b and a in ("describes", "identifies") else "undecided"
+        verdict = combined(cid)
         tally[(a, b)] += 1
         ref, off = cid.rsplit(" @", 1)
         _bk, cv = ref.split(" ")
@@ -63,14 +84,16 @@ def main():
         h, by, kids, span = ss._unit_head(s, i)
         cases.append({"id": cid, "key": ss.clause_key(by, kids, h), "verdict": verdict,
                       "reader_a": [a, A[cid].get("noun"), A[cid].get("reason")],
-                      "reader_b": [b, B[cid].get("noun"), B[cid].get("reason")]})
+                      "reader_b": [b, B[cid].get("noun"), B[cid].get("reason")],
+                      "unpunctuated": [[r[cid]["verdict"] for r in pair] for pair in runs[1:]]})
     agree = sum(n for (x, y), n in tally.items() if x == y)
     total = sum(tally.values())
     summary = {"book": book, "cases": total, "agreement": round(agree / total, 3),
                "settled_describes": sum(c["verdict"] == "describes" for c in cases),
                "settled_identifies": sum(c["verdict"] == "identifies" for c in cases),
                "undecided": sum(c["verdict"] == "undecided" for c in cases),
-               "calibration": f"{len(key)} of {len(key)} held by both readers"}
+               "readers": 2 * len(runs), "unpunctuated_run": len(runs) > 1,
+               "calibration": f"{len(key)} of {len(key)} held on the combined verdict"}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     prev = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {"runs": [], "cases": []}
     ids = {c["id"] for c in cases}
