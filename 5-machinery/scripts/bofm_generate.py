@@ -1295,7 +1295,13 @@ def deployed_atu_lines(book, c, v, verse_text, sentences):
     token-exact), else the mechanical pipeline. Gate + detectors call this so they
     measure what actually ships, not the bare mechanical substrate."""
     ov = _apply_override(verse_text, f"{book} {c}:{v}")
-    return ov if ov is not None else verse_atu_lines(verse_text, sentences)
+    return ov if ov is not None else _matrix(verse_atu_lines(verse_text, sentences), verse_text, sentences, book, (c, v))
+
+
+def _matrix(lines, verse_text, sentences, book, cv):
+    """a56 / w36 (b): the boundary matrix's break at licensed join-default sites (off unless BOFM_MATRIX)."""
+    import matrix_pass
+    return matrix_pass.apply(lines, verse_text, sentences, book, cv) if matrix_pass.ON else lines
 
 
 _CROSS_VERSE_PATH = REPO / "data" / "text-files" / "v4-editorial" / "cross-verse-merges.json"
@@ -1328,6 +1334,9 @@ def generate(book, chap=None, stage="v2"):
     break v1's character-parity with v0)."""
     verses = read_v0(book)
     parsed = parse_book(book)
+    if os.environ.get("BOFM_MATRIX", "") not in ("", "0"):
+        import boundary_matrix as _bm, register_spans as _rs   # the matrix reads register v2 spans
+        _bm._SPAN_CACHE.setdefault(book, _rs.spans(verses, parsed))
     cross_verse = {} if stage == "v1" else _load_cross_verse_merges()
     out = []
     sorted_keys = sorted(verses)
@@ -1342,6 +1351,8 @@ def generate(book, chap=None, stage="v2"):
             # a55: the frame split is a ruling that postdates the pins - it applies to them too
             ov = _decisions.aictp_frame(ov, verses[(c, v)], parsed.get((c, v), []))
         atu_lines = ov if ov is not None else verse_atu_lines(verses[(c, v)], parsed.get((c, v), []), stage)
+        if ov is None and stage != "v1":
+            atu_lines = _matrix(atu_lines, verses[(c, v)], parsed.get((c, v), []), book, (c, v))
 
         # Skip ATUs that were merged into the prior verse's last ATU
         if (c, v) in skip_next_atu:
@@ -1355,7 +1366,9 @@ def generate(book, chap=None, stage="v2"):
             next_ref_str = f"{book} {next_c}:{next_v}"
             if f"{next_c}:{next_v}" == merge["second_ref"].rsplit(" ", 1)[1]:
                 next_ov = _apply_override(verses[(next_c, next_v)], next_ref_str)
-                next_atu_lines = next_ov if next_ov is not None else verse_atu_lines(verses[(next_c, next_v)], parsed.get((next_c, next_v), []))
+                next_atu_lines = next_ov if next_ov is not None else _matrix(
+                    verse_atu_lines(verses[(next_c, next_v)], parsed.get((next_c, next_v), [])),
+                    verses[(next_c, next_v)], parsed.get((next_c, next_v), []), book, (next_c, next_v))
                 take_n = merge.get("second_atu_count_from_start", 1)
                 drop_n = merge.get("first_atu_count_from_end", 1)
                 marker = merge.get("marker_char", "")
