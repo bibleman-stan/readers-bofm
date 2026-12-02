@@ -31,12 +31,24 @@
   - Stan's own breaks came back *describes*: 18:2 "which was to be brought …" and 18:4 "having been infested …".
   - The blind grammar audit's restrictive cases came back *identifies*: 1 Ne 1:20, Mosiah 2:20, Alma 14:10 and Mosiah 7:19.
   - So did Mosiah 18:30 "them who there came …".
-- **Agreement: 91.9%** (247 cases).
+- **Agreement: 91.9%** (247 cases; first, punctuated run, superseded by the four-reader rule below).
   - Settled: 68 *describes*, 154 *identifies*.
   - Undecided: 25 (disagreement or *unsure*), which stay unsplit and are listed for review.
 - **Written to** `data/text-files/v3-adjudication/describe-identify.json` (`5-machinery/scripts/describe_merge.py`). Both readers' verdicts, nouns and reasons are kept with each case.
 
-## w47's comma cue, measured against the readers
+## The unpunctuated rerun (atu-method m95; atu-nlp-wiki's check)
+
+The first readers saw the edition's commas, so punctuation could still have reached a verdict through them. Framework §2 forbids that. Both readers were run again on every case with all punctuation stripped from the verse and the clause, using the same tests and the same calibration (8 more agents).
+
+- **A case is now settled only where all four readers agree:** two that saw punctuation, two that did not.
+- **The calibration is checked on that combined verdict.** Every expected *describes* must be settled *describes*, and no expected *identifies* may be.
+  - Held, 7 of 7.
+  - One single-reader slip, in the unpunctuated run: Alma 14:10 "which is in us", reader B said *describes*. The other reader said *identifies*, so the case is not settled and is not split.
+- **Result:** 66 *describes*, 152 *identifies*, 34 undecided (four unpunctuated readers disagreed with the first pair).
+- **Comma + which/who relatives:** 49 of 58 *describes* without punctuation, against 50 of 58 with it. So the comma was not doing the work.
+- **Mosiah 18:2 "which was to be brought" and 18:4 "having been infested":** *describes* from all four readers.
+
+## w47's comma cue, measured against the readers (first, punctuated run)
 
 | comma + which/who relative | readers: describes | readers: identifies | undecided |
 |---|---:|---:|---:|

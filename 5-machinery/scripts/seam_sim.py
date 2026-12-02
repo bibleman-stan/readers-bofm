@@ -73,6 +73,8 @@ if V3_DESCRIBE.exists() and os.environ.get("SEAM_V3", "1") == "1":
 # w47 (iii), the comma cue: OFF - atu-method m94 declined it (framework §2: punctuation has zero
 # force; returned to the wiki). Kept behind a switch only so the wiki's measurement can be rerun
 COMMA_CUE = os.environ.get("SEAM_W47_COMMA", "0") == "1"
+JD_LOW = os.environ.get("SEAM_JD_LOW", "0") == "1"      # atu-method m91 rev 2 proposal, measured only
+BOOKS = [b for b in os.environ.get("SEAM_BOOKS", "").split(",") if b]   # restrict a run (speed)
 W48 = 2                  # [ours] w48: a series already broken weights its other members toward a break
 BROKEN_SERIES = set()    # (sentence, series head) broken in the verse being simulated
 
@@ -180,8 +182,11 @@ def _unit_head(s, i):
 # "so", "such" or "not": each can end a clause ("he did that", "and it was so").
 SUBORDINATING_END = {"save", "except", "than", "whether", "if", "unless", "lest", "because"}
 # Stranded coordinators and focusing words: barred by ruling (seam.md veto list), not by grammar
-STRANDED_END = {"either", "neither", "both", "nor", "or", "but", "even"}
+STRANDED_END = {"either", "neither", "both", "nor", "or", "but", "even", "also"}   # "also": atu-method m91 rev 2
 DEGREE = {"as", "so", "such", "too", "more", "less", "better", "rather"}
+# Quirk §9.58: the absolute (universal / negative) heads an exception attaches to - a closed class
+ABSOLUTE = {"nothing", "none", "no", "all", "any", "every", "naught", "nought", "nobody", "anything",
+            "everything", "anybody", "everybody", "everyone", "whatsoever"}
 
 
 def _named(gov, by, kids, i):
@@ -269,6 +274,12 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         return "[ruling] a stranded negator: it belongs with the verb before it (understood me / not)"
     if first2 == "than":
         return "[grammar] a comparison is cut from its second term (better … / than)"
+    # atu-nlp-wiki w50: an exception is not split from its absolute head, even postponed to the
+    # clause end (Quirk §9.58 pp.707-08) - "teach nothing / save it were the things" (Mosiah 18:19).
+    # "except for …" used adverbially is a disjunct and stays a seam
+    if first2 in ("save", "except") and not (len(w2) > 1 and (w2[1].form or "").lower() == "for") \
+            and any((x.form or "").lower() in ABSOLUTE for x in w1):
+        return "[grammar] an exception is cut from its absolute head (nothing / save it were; w50)"
     low1 = [(x.form or "").lower() for x in w1]
     if first2 == "as" and any(low1[j] in ("so", "as", "such") for j in range(len(low1) - 1)):
         return "[grammar] a comparison is cut from its second term (so many … / as)"
@@ -285,7 +296,19 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
     if first2 in ("as", "that", "than") and len(w1) >= 2 and ((w1[-2].form or "").lower() in DEGREE or last in DEGREE):
         return "[grammar] a comparison is cut from its second term (as many / as)"
-    if rel == "conj" and not [k for k in kids[int(t.id)] if (by[k].deprel or "").split(":")[0] not in ("punct", "cc", "case", "det")]:
+    bare = rel == "conj" and not [k for k in kids[int(t.id)] if (by[k].deprel or "").split(":")[0] not in ("punct", "cc", "case", "det")]
+    # atu-method m91 rev 2: a bare verb sharing the first verb's auxiliary is one predication (Quirk
+    # §13.53 p.949; graded GRAMMAR by the guard audit) - "ye should live and move" (Mosiah 2:21)
+    if bare and t.upos == "VERB" and gov is not None and gov.upos == "VERB" \
+            and any((by[k].deprel or "").startswith("aux") for k in kids[int(gov.id)]) \
+            and not any((by[k].deprel or "").startswith("aux") for k in kids[int(t.id)]):
+        return "[grammar] a bare verb is cut from the auxiliary it shares (live / and move)"
+    # a perception verb and its participle complement are one clause (1 Ne 11:24: "I beheld … going forth")
+    if gov is not None and (gov.lemma or "").lower() in ("see", "behold", "hear", "perceive", "view", "feel", "find", "observe") \
+            and rel in ("xcomp", "advcl", "acl") and (t.form or "").lower().endswith("ing") and int(gov.id) < i \
+            and not any((by[k].deprel or "").startswith(("nsubj", "mark")) for k in kids[int(t.id)]):
+        return "[grammar] a perception verb is cut from its participle complement (beheld … / going forth)"
+    if bare:
         wts.append((W["bare"], f"[ours m37 (c)/m39] a bare coordinated word ({W['bare']})"))
     # a clause opened by a coordinator is a coordinated member, never a complement: the parse that
     # reads "and also, …, to assemble" as worship's complement (Mosiah 18:25) does not bar it
@@ -516,6 +539,8 @@ def score(v, a, o, b, tys, s, i):
     aux = {(by[k].form or "").lower() for k in kids[h] if (by[k].deprel or "").startswith("aux")}
     if ow & {"because", "for", "lest", "insomuch"} or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}):
         sc -= 2; why.append("join-default: reason / purpose (-2)")
+        if JD_LOW:
+            why.append("JD_SITE")
     if (w1[0].form or "").lower() in ("if",) or any((x.form or "").lower() == "if" for x in w1[:3]):
         if rel in ("root", "conj", "parataxis") or h == int(t.id) and rel not in ("advcl",):
             sc -= 2; why.append("join-default: fronted if (-2)")
@@ -545,7 +570,10 @@ def split_line(v, a, b, band, depth=0):
     if best is None:
         return [(a, b, None)]
     (_k, o, sc, why, s, i) = best
-    if p is not None and sc + p < THRESHOLD:
+    # atu-method m91 rev 2 (proposal, measured behind SEAM_JD_LOW): at a join-default site in a line
+    # past the oral span, the threshold is 1
+    bar_at = 1 if (JD_LOW and "JD_SITE" in why and text_words > 6) else THRESHOLD
+    if p is not None and sc + p < bar_at:
         return [(a, b, None)]
     h, by, _kids, _span = _unit_head(s, i)
     if (by[h].deprel or "").startswith("conj") and by[h].head:
@@ -626,7 +654,8 @@ MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that op
             # one determiner over a series (Stan's Mosiah 18:2 layout breaks at "and his resurrection")
             ("mosiah", (18, 2), "and death of christ", None),
             # Stan's sampling chapter, read verse by verse (2026-12-02)
-            ("mosiah", (18, 20), "were repentance", None), ("mosiah", (18, 28), "and good desires", None)]
+            ("mosiah", (18, 20), "were repentance", None), ("mosiah", (18, 28), "and good desires", None),
+            ("mosiah", (18, 19), "save it were the things", None)]          # w50
 
 
 # Not rule failures: cases a reviewer judged poor that no grammar bar or ruling forbids, reported
@@ -705,7 +734,7 @@ def main():
         return
     stats = {b: Counter() for b in BANDS}
     changed = {b: [] for b in BANDS}
-    for book in g.BOOKFILE:
+    for book in (BOOKS or g.BOOKFILE):
         pub, p = load(book)
         for band in BANDS:
             body = []
