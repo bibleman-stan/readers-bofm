@@ -274,7 +274,7 @@ def descriptive_participial(tok, by_id):
                                                   for c in ks if (c.deprel or "").startswith("aux"))):
         return False
     if any((c.deprel or "").split(":")[0] in ("nsubj", "csubj", "expl", "mark") for c in ks):
-        return False                                    # subject-bearing: R21's; marked: not an aside
+        return False                                    # subject-bearing: BOFM-R21's; marked: not an aside
     n = by_id.get(_i(tok.head))
     while n is not None and (tok.deprel or "").startswith("conj") and n.upos == "VERB":
         n = by_id.get(_i(n.head))                       # a later participle of the same aside
@@ -468,7 +468,7 @@ def _clause_head(tok, by_id, mech):
         return res
     modal = any((c.deprel or "").startswith("aux") and (c.lemma or c.form or "").lower() in MODALS
                 for c in ks)
-    # R26 complements stay: check the word as written too - the parser lemmatises
+    # BOFM-R26 complements stay: check the word as written too - the parser lemmatises
     # "better" to "good", so a lemma-only test misses "better that … than that" (20:22)
     r26 = (head.lemma or "").lower() in R26_HEADS or (head.form or "").lower() in R26_HEADS
     # a comparison ("than that we should lose our lives") is not a purpose clause
@@ -778,7 +778,7 @@ def a21_reason(tok, head, sub, marks, by_id):
 
 # ============================================================== generator hooks
 def is_clausal_subject(that_tok, by_id):
-    """R26, structural: the clause this "that" introduces is the clausal SUBJECT
+    """BOFM-R26, structural: the clause this "that" introduces is the clausal SUBJECT
     (csubj / csubj:pass) of its predicate - "it were possible THAT you could have just
     men" (Mosiah 29:13), "it is expedient THAT he should be diligent" (Mosiah 4:27).
     Such a clause is an argument of its predicate, bound to it, and never a member of a
@@ -1026,6 +1026,72 @@ def for_job_join(lines, verse_text, sentences, clause_count):
 
 
 REUNION = _os_a53.environ.get("BOFM_REUNION", "1") not in ("0", "")
+REMNANT = _os_a53.environ.get("BOFM_REMNANT", "1") not in ("0", "")
+
+
+def remnant_join(lines, verse_text, sentences):
+    """framework §2.1 / m37 (b): a single remnant is a coordinated phrase, not a line. A line
+    that opens with and / or / nor, has no verb of its own, and hangs on the rest of the
+    verse only by coordinates (conj) of words on earlier lines - joins the line
+    before ("But they fought for their lives, / and for their wives, and for their
+    children", Mosiah 20:11). Two or more words hanging outside the line are the remnants of
+    a gapped clause, which may stand ("the women upon the flesh of their husbands, / and the
+    children upon the flesh of their fathers", Moroni 9:8). m40's two heavy members carry
+    clauses of their own, so they have a verb and are never touched here."""
+    if not REMNANT or len(lines) < 2:
+        return lines
+    spans, pos = [], 0
+    for ln in lines:
+        k = verse_text.find(ln.strip(), pos)
+        if k < 0:
+            return lines
+        spans.append([k, k + len(ln.strip())])
+        pos = k + len(ln.strip())
+    toks = [t for s in sentences for t in s]
+    sent_of = {id(t): s for s in sentences for t in s}
+    L = list(lines)
+    li = len(L) - 1
+    while li >= 1:
+        a, b = spans[li]
+        lt = [t for t in toks if a <= t.start < b]
+        words = [t for t in lt if WORD.search(t.form or "")]
+        ok = bool(words) and (words[0].form or "").lower() in ("and", "or", "nor") and not any(
+            t.upos in ("VERB", "AUX") and (t.deprel or "").split(":")[0] not in ("case", "mark", "fixed") for t in lt)
+        if ok:
+            ids = {id(t) for t in lt}
+            tops = []
+            for t in words:
+                s = sent_of[id(t)]
+                by = {int(x.id): x for x in s}
+                h = by.get(int(t.head)) if t.head else None
+                # a coordinator's own attachment says nothing (Mosiah 20:11 hangs "and" two
+                # clauses back); only content words count
+                if (h is None or id(h) not in ids) and \
+                        (t.deprel or "").split(":")[0] not in ("cc", "punct", "discourse"):
+                    tops.append((t, h))
+            # every word that hangs outside the line is a coordinate of something before it
+            # (one remnant, or a run of them: "and for their wives, and for their children");
+            # any other relation is a gapped clause's remnant and may stand
+            def _two_remnants(t):
+                # a bare noun phrase carrying its own prepositional phrase (not an of-genitive)
+                # is two remnants of a gapped clause: "and the children / upon the flesh of
+                # their fathers" (Moroni 9:8 - the parser hangs the second under the first)
+                s = sent_of[id(t)]
+                ks = [x for x in s if x.head and int(x.head) == int(t.id)]
+                if any((x.deprel or "") == "case" for x in ks):
+                    return False                       # the remnant is itself a PP
+                for x in ks:
+                    if (x.deprel or "").split(":")[0] in ("nmod", "obl", "advmod"):
+                        cs = [c for c in s if c.head and int(c.head) == int(x.id) and (c.deprel or "") == "case"]
+                        if (x.deprel or "").startswith("advmod") or (cs and (cs[0].form or "").lower() != "of"):
+                            return True
+                return False
+            if tops and all((t.deprel or "").split(":")[0] == "conj" and h is not None and h.start < a
+                            and not _two_remnants(t) for t, h in tops):
+                L[li - 1:li + 1] = [L[li - 1].rstrip() + " " + L[li].lstrip()]
+                spans[li - 1:li + 1] = [[spans[li - 1][0], b]]
+        li -= 1
+    return L
 
 
 def subject_reunion(lines, verse_text, sentences):

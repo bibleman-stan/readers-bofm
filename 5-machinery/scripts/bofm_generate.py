@@ -365,7 +365,7 @@ def _is_forward_frame(seg):
 
 
 def _is_forward_frame_mech(seg):
-    """The segment is a forward-incomplete FRAME (framework §2.1 + GNT R9 forward-frame
+    """The segment is a forward-incomplete FRAME (framework §2.1 + GNT-R9 forward-frame
     analog): its content is ONLY forward-governing leaders + a DEPENDENT clause, with
     NO independent predication of its own -- so it must bind FORWARD to the following
     segment (its apodosis/matrix). Punctuation-invariant + parse-robust:"""
@@ -830,7 +830,7 @@ def _detect_stack_leaders(sentences):
                     anchors.add(int(t.id))
                     candidates.append(t)
                 continue
-            # R26, structural (decisions on): a that-clause that is the clausal SUBJECT
+            # BOFM-R26, structural (decisions on): a that-clause that is the clausal SUBJECT
             # of its predicate ("it were possible THAT you could have just men", "it is
             # expedient THAT he should be diligent") belongs to that predicate and is
             # never a member of a parallel stack. Mosiah 29:13 and 4:27 were cut here.
@@ -1024,7 +1024,7 @@ def _rule_passes(segs, sentences=None):
         stack_leaders = _detect_stack_leaders(sentences)
         _split_at_stack_leaders(segs, stack_leaders)
         _mark_stack_members(segs, stack_leaders)
-    # R29 (bare infinitival orphan integrity): an infinitive segment opening with
+    # BOFM-R29 (bare infinitival orphan integrity): an infinitive segment opening with
     # "to <VERB|AUX>" is not its own thought — it binds to its governor in the
     # prior segment ("I ordain you to be a teacher) / to preach repentance").
     i = 1
@@ -1085,7 +1085,7 @@ def _rule_passes(segs, sentences=None):
     # rides backward in rendering). When the answer's beat-clause is the whole segment
     # tail it is left intact (only the bare answer word moves).
     out = _speech_answer_peel(out)
-    # Forward-frame bind (framework §2.1 forward-incompleteness; BoFM analog of GNT R9
+    # Forward-frame bind (framework §2.1 forward-incompleteness; BoFM analog of GNT-R9
     # forward-frame + "no line is only a forward-governing leader"). A segment that is
     # ONLY forward-governing leaders + a dependent clause, with NO independent
     # predication of its own ("that because ye were compelled to be humble" -- Alma
@@ -1121,6 +1121,7 @@ def verse_atu_lines(verse_text, sentences, stage="v2"):
     out = _decisions.for_job_join(out, verse_text, sentences,
                                   lambda toks: len(clause_atoms(Sent(toks))))
     # guard: a subject is never cut from its own predicate
+    out = _decisions.remnant_join(out, verse_text, sentences)
     return _decisions.subject_reunion(out, verse_text, sentences)
 
 
@@ -1132,7 +1133,7 @@ def _verse_atu_lines_mech(verse_text, sentences, stage="v2"):
     `stage` selects how far down framework §3's pipeline to run:
 
       "v2" (default, DEPLOYED) — clause atoms + the full `_rule_passes` binding
-            layer (R29, yea-B, AICTP, short-answer peel, forward-frame bind, §2.2
+            layer (BOFM-R29, yea-B, AICTP, short-answer peel, forward-frame bind, §2.2
             marker split). This is what ships; every existing caller gets it.
       "v1" (PARALLEL VIEW, ships nothing) — the bare `bofm_v1_fabric.clause_atoms`
             segmentation with `_rule_passes` SKIPPED. framework §3's v1 stage:
@@ -1198,7 +1199,7 @@ def _verse_atu_lines_mech(verse_text, sentences, stage="v2"):
     # Punctuation attaches BACKWARD (Stan's convention: a line ends with its
     # punctuation, never opens with it). Move any leading ,;:.!?)— onto the
     # previous line; this is a rendering concern, distinct from the canon's
-    # rule-level merges (R9 cc-forward, etc.) applied downstream.
+    # rule-level merges (BOFM-R9 cc-forward, etc.) applied downstream.
     fixed = []
     for ln in lines:
         m = re.match(r"^([,;:.!?)—–’\"]+)\s*(.*)$", ln)
@@ -1209,10 +1210,10 @@ def _verse_atu_lines_mech(verse_text, sentences, stage="v2"):
                 fixed.append(rest)
         else:
             fixed.append(ln)
-    # R9 + opener-integrity: a line that is ONLY a leader word (coordinating
+    # BOFM-R9 + opener-integrity: a line that is ONLY a leader word (coordinating
     # conjunction or a subordinate/relative opener) never stands alone — it LEADS
     # its content, so merge it forward into the clause it introduces.
-    _LEADERS = {"and", "or", "but", "nor", "yet", "yea",     # coordinators / launchers (R9, M3)
+    _LEADERS = {"and", "or", "but", "nor", "yet", "yea",     # coordinators / launchers (BOFM-R9, M3)
                 "that", "which", "who", "whom", "whose",     # relativizers / complementizer
                 "when", "where", "while", "if", "because",   # subordinate openers
                 "behold", "lo", "wherefore", "now", "for"}   # discourse launchers — lead, never alone
