@@ -1,22 +1,22 @@
 """Seam probe - scoping for atu-nlp-wiki w37 (seam.md, dff7264/cdaefc5). OFFLINE: reads the v0
 parse and the published lines, changes nothing.
 
-Counts the seams the parse shows INSIDE published lines, by type (seam.md's S-a..S-g, plus S-h,
-proposed here), after the veto list (a line may not end right after a preposition, determiner or
+Counts the seams the parse shows INSIDE published lines, by type (seam.md's S-a..S-g as revised in
+atu-nlp-wiki 2504cdf), after the veto list (a line may not end right after a preposition, determiner or
 auxiliary that introduces a later word). Punctuation has no force (framework §2.1): a boundary
 that falls on punctuation moves to the next word, and no seam is detected from a comma.
 
   S-a clause-like   advcl / acl / xcomp / ccomp / csubj / parataxis with its own dependents
   S-b member        conj
-  S-c non-integrated  appos / parataxis / vocative; and S-h's interposed adjunct
+  S-c non-integrated  appos / vocative, and a disjunct from a closed list (_disjunct: "according to
+                    the words of" + a speaker, "verily", an inverted "saith the Lord"), wherever it
+                    stands - never a place or manner adjunct ("in a sepulchre"). It must survive a
+                    parse of the text with punctuation stripped (asserted in calibrate()).
   S-d fronted       obl / advcl / dislocated / discourse ending before the main verb
-  S-e regulatory    behold, I say unto you, (and / now) it came to pass  - closed list
+  S-e regulatory    a stand-alone "behold" or "yea" (discourse use) - closed list. A frame that
+                    takes a complement ("I say unto you, that", "it came to pass that") is not one.
   S-f resumption    the far edge of an S-c / S-h insertion
-  S-g heavy subject end of an nsubj / csubj of 4+ words
-  S-h interposed    [proposed, ours] an obl or advmod phrase of 3+ words standing between its verb
-                    and a later dependent of the same verb ("yieldeth himself, according to the
-                    words of the angel, as a man", 1 Ne 19:10) - a structural, comma-free test
-                    for the parenthetical reading
+  S-g heavy subject end of an nsubj / csubj of 5+ words, or of an indefinite one
 
     python 5-machinery/scripts/seam_probe.py            # calibrate, then report
 """
@@ -28,7 +28,7 @@ import bofm_generate as g
 
 al = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
 CLAUSAL = {"advcl", "acl", "xcomp", "ccomp", "csubj", "parataxis"}
-REGULATORY = ("behold", "and it came to pass", "now it came to pass", "i say unto you")
+REGULATORY = {"behold", "yea"}
 
 
 def _tree(sent):
@@ -71,19 +71,53 @@ def seams(sent):
             add(lo, "S-a"); add(hi + 1, "S-a")
         if rel == "conj":
             add(lo, "S-b")
-        if rel in ("appos", "parataxis", "vocative"):
+        if rel in ("appos", "vocative"):
             add(lo, "S-c"); add(hi + 1, "S-f")
+        if (t.form or "").lower() in REGULATORY and rel in ("discourse", "advmod") and not kids[i]:
+            add(i, "S-e")
         if rel in ("obl", "advcl", "dislocated", "discourse") and root and hi < root:
             add(hi + 1, "S-d")
-        if rel in ("nsubj", "csubj") and nwords >= 4:
+        # S-g (atu-nlp-wiki 603d832; Chafe-1988 p.421): a long subject (5+ words, a number to be
+        # tuned) or a short wholly new one - an indefinite noun phrase (the chapter-new name proxy
+        # is not built here)
+        if rel in ("nsubj", "csubj") and (nwords >= 5 or any(
+                (by[k].form or "").lower() in ("a", "an") and (by[k].deprel or "") == "det" for k in kids[i])):
             add(hi + 1, "S-g")
-        if rel in ("obl", "advmod") and nwords >= 3 and t.head and int(t.head) in by:
-            h = int(t.head)
-            later = [k for k in kids[h] if k != i and sp[k][0] > hi
-                     and (by[k].deprel or "").split(":")[0] not in ("punct", "cc", "conj")]
-            if h < lo and later:
-                add(lo, "S-h"); add(lo, "S-c"); add(hi + 1, "S-f")
+        d = _disjunct(t, by, kids, sp)
+        if d:
+            add(lo, "S-c"); add(d + 1, "S-f")
     return out, by
+
+
+def _disjunct(t, by, kids, sp):
+    """S-c's disjuncts (atu-nlp-wiki 603d832; Quirk-1985 §8.121: "syntactically more detached",
+    scope over the sentence), a closed list [the list is ours]:
+      - "according to the words of" + a speaker: the source reading of BOFM-EP-1 ("according to
+        the words of the angel / of Zenock", 1 Ne 19:10) - "according to his word" (manner) is not;
+      - "verily" as a clause adverb;
+      - an inverted speech frame, "saith the Lord", set into the clause it attributes.
+    Lexical and structural, so it does not rest on punctuation (robustness()). Returns the id of the
+    disjunct's last word, or None. A source disjunct ends with its speaker's phrase: whatever the
+    parse hangs after it ("into the hands of wicked men" under "words", 1 Ne 19:10 - a mis-attach)
+    is the host clause resuming (S-f)."""
+    f, rel = (t.form or "").lower(), (t.deprel or "").split(":")[0]
+    if rel == "obl" and (t.lemma or "").lower() == "word" and any(
+            (by[k].form or "").lower() == "according" for k in kids[int(t.id)]):
+        for k in kids[int(t.id)]:
+            n = by[k]
+            if (n.deprel or "").split(":")[0] == "nmod" and (n.upos == "PROPN" or bm_participant(n)):
+                return sp[k][1]
+    if f == "verily" and rel == "advmod":
+        return sp[int(t.id)][1]
+    if (t.lemma or "").lower() in ("say", "saith") and f in ("saith", "sayeth") and rel == "parataxis" and any(
+            (by[k].deprel or "").startswith("nsubj") and int(k) > int(t.id) for k in kids[int(t.id)]):
+        return sp[int(t.id)][1]
+    return None
+
+
+def bm_participant(n):
+    import boundary_matrix as bm
+    return bm._participant(n)
 
 
 def vetoed(by, i):
@@ -141,12 +175,30 @@ def calibrate():
     words = [w for w, _ in found]
     for must in ("to", "according", "as", "which", "more"):     # lifted up / the aside / its resumption / relatives
         assert must in words, f"calibration: 1 Ne 19:10 no seam before '{must}' ({words})"
-    assert any(w == "according" and "S-h" in t for w, t in found), "calibration: the interposed aside (S-h)"
+    n = sum(1 for w, t in found if w == "according" and "S-c" in t)
+    assert n == 4, f"calibration: 1 Ne 19:10 has 4 source disjuncts 'according to the words of', found {n}"
+    assert "in" not in [w for w, t in found if "S-c" in t], "calibration: 'in a sepulchre' is an adjunct, not S-c"
+    assert robustness(), "calibration: S-c on 1 Ne 19:10 is lost when punctuation is stripped"
     lines, sents = _verse("mosiah", (18, 2))
     words = [w.lower() for _li, w, _t in line_seams(lines, sents)]
     for mustnot in ("resurrection", "redemption", "dead", "people"):    # inside "the resurrection of the dead"
         assert mustnot not in words, f"calibration: Mosiah 18:2 seam inside a phrase before '{mustnot}'"
     return True
+
+
+def robustness(book="1nephi", cv=(19, 10), word="according"):
+    """atu-nlp-wiki 2504cdf: S-c must survive a parse of the text with punctuation stripped.
+    History: the first, interposition-based S-c did NOT survive it (2026-12-02) - without commas the
+    parser hangs "to be lifted up …" under "the words of the angel", so "yieldeth" kept no dependent
+    after the aside. (Both parses also hang "into the hands of wicked men" on "words", a parse
+    error.) The disjunct list replaced it. A seam that flips with punctuation is
+    punctuation-conditioned (framework §2.1, parse-substrate corollary)."""
+    lines, _s = _verse(book, cv)
+    stripped = re.sub(r"[^\w\s]", " ", " ".join(lines))
+    with contextlib.redirect_stderr(io.StringIO()):
+        bare = g._parse_verse(stripped)
+    found = [(w.lower(), tys) for _li, w, tys in line_seams([stripped], bare)]
+    return any(w == word and "S-c" in t for w, t in found)
 
 
 def main():
@@ -164,10 +216,6 @@ def main():
                     tally[ty] += 1
             for li, ln in enumerate(lines):
                 n = len(ln.split()); words += n; nlines += 1
-                low = ln.lower()
-                for r in REGULATORY:
-                    if low.find(r, 1) > 0:
-                        tally["S-e"] += 1
                 if n > 25:
                     nlong += 1
                     tys = set().union(*[t for j, _w, t in found if j == li]) if any(j == li for j, _w, _t in found) else set()
