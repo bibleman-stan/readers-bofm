@@ -20,25 +20,32 @@ place to look, in every repo.
 
 ---
 
-### a63 — [2026-12-02] a20's bare-subject line now goes against the grammar guard itself — keep it as a named exception, or retire it?
+### a63 — [2026-12-02] a20's "And I, / even I, …" line: keep it against m40, now that the literature names the construction?
 
 **Context.** a20 (2026-11-30) lets a bare subject stand on its own line when an amplifier repeating it interrupts at once:
 > And I,
 > even I, whom ye call your king,
 > am no better than ye yourselves are; (Mosiah 2:26)
 
-When you ruled it, it was an exception to the subject-orphan rule, BOFM-M4-1. M4-1 was superseded on 2026-12-01 (a48), and its case is now the grammar guard's (framework §2.1). So the guard says a subject cut from its verb is not a line:
-- "And I," leaves its verb to come;
-- m40 bars a break inside a subject whose verb is still to come.
+When you ruled it, it was an exception to the subject-orphan rule, BOFM-M4-1, which was superseded on 2026-12-01 (a48). The rulings review flagged it as now standing against the guard (atu-method d865507).
 
-The canon's amplification allowance (§F) doesn't cover it either: it needs a finite verb on the line before. Flagged by atu-method's rulings review (d865507), confirmed here.
+**Correction (2026-12-02): this is not a grammar question.** You asked for the literature, and reading it sharpened the definition.
+- A break may fall between a clause's main parts, subject | predicate, or around an apposition. Ungrammatical means cutting a head from a word it requires inside a constituent.
+- "even I, whom ye call your king" is an apposition. Quirk et al. 1985 §17.80(c) describes this exact shape: a reformulation whose intention "may be rhetorical … to provide a climactic effect by repetition and expansion of the first noun phrase". §18.58 adds the reinforcing "reiteration … of a word or phrase for emphasis". The seam model counts appositions as natural breaks (seam S-c; Scheppers-2011 p.14).
+- So what bars the line is **m40** ("never inside a subject whose verb is still to come"), a ruling. a63 is one ruling against another.
+
+**Grounding found** (recommended for `atu-nlp-wiki/raw/`):
+- **Quirk-1985 §17.80(c), §18.58.** Already in raw/.
+- **Parry, *Preserved in Translation*, ch. "Emphatic First-Person Pronouns"** (BYU Religious Studies Center / Deseret Book; the chapter PDF is free at rsc.byu.edu). It cites Mosiah 2:26 by name, with Mosiah 10:10 and 2 Ne 28:3, and the Hebrew pattern אָנֹכִי אָנֹכִי, "I, even I" (Isa 43:11). Not on disk.
+- **Gesenius' Hebrew Grammar (Kautzsch–Cowley), pp. 438–39**, the Hebrew grammar Parry cites. Public domain, not on disk.
+- **Joüon–Muraoka** (raw/Jouon-2006.pdf) is a partial Logos export with almost no extractable text; its section on emphatic pronouns couldn't be checked.
 
 **Options:**
-- **(a)** Keep it, as a named class of the guard. The framework admits exceptions to the guard only that way (m46 / m81), so it goes to atu-method with Mosiah 2:26 as its worked case.
-- **(b)** Retire it: "And I, even I, whom ye call your king," stays on one line with its subject.
-- **(c)** Leave it as is.
+- **(a)** Keep a20 as a named exception to m40: a reiterated subject with an apposition ("X, even X …") may take its own line. Grounded in Quirk §17.80(c) and Parry; it goes to atu-method's named-class route with Mosiah 2:26 as its worked case.
+- **(b)** Retire a20: m40 holds, and the line stays whole.
+- **(c)** Ask atu-method whether m40 itself should yield at an apposition (seam S-c), which would cover a20 without an exception.
 
-**Recommend: (a).** You ruled it on the verse, and it is a real rhetorical shape (X, even X). Under today's rule, "grammar … can't be broken", it can only stand as a declared exception, never a quiet one. Con: it is the first named class from this repo since m45.
+**Recommend: (a).** It is a named construction with a grammar description and a Book of Mormon study, and the exception is narrow. (c) is wider and would reach every apposition inside a subject, so it should be measured before it is ruled. Con of (a): one more named exception.
 
 ---
 

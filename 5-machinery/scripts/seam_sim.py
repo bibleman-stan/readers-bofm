@@ -145,10 +145,14 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i):
     """Why a split here may not be made, tagged by KIND - the kinds are never blurred (Stan
     2026-12-02: "let's just make sure we are being VERY clear on what is 'ungrammatical'"):
 
-      [grammar]    UNGRAMMATICAL: the first line leaves open a slot the language requires a word
-                   on the next line to fill - "say what?", "allow them to what?", "as many as
-                   what?", "which God?". Grammar decides where a line MAY break, and nothing
-                   overrides it ("grammar and syntax ... can't be broken", Stan 2026-12-02).
+      [grammar]    UNGRAMMATICAL: the break cuts a head from a word it requires INSIDE a
+                   constituent, so the first line leaves that slot open - "say what?", "allow them
+                   to what?", "as many as what?", "which God?", "into what?". A break BETWEEN a
+                   clause's main parts (subject | predicate; Levelt-1989 p.304) or around an
+                   apposition (Quirk-1985 §17.80) is not ungrammatical - a subject waiting for its
+                   verb is the clause's own division, not an open slot. Grammar decides where a
+                   line MAY break, and nothing overrides it ("grammar and syntax ... can't be
+                   broken", Stan 2026-12-02).
       [undecided]  grammatical either way, and the words alone cannot tell which (does a relative
                    define its noun or describe it?): no split, the case goes to v4 (m41). Not
                    ungrammatical - unknown.
