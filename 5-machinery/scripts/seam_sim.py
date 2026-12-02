@@ -205,6 +205,11 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         return "[grammar] the line ends on the infinitive 'to'"
     if last in SUBORDINATING_END:
         return "[grammar] the line ends on a word that requires what follows (save, except, than, if, lest …)"
+    # a subordinator and a bare pronoun subject, with the clause's verb on the next line: the clause
+    # is cut open ("save it / were repentance", Mosiah 18:20; the parse reads "save" as a verb there)
+    if len(w1) >= 2 and (w1[-2].form or "").lower() in SUBORDINATING_END | {"when", "until", "till", "though", "although"} \
+            and lastw.upos == "PRON":
+        return "[grammar] a subordinate clause is cut after its subject (save it / were)"
     if lastw.upos == "CCONJ" or last in STRANDED_END:
         return "[ruling] a stranded coordinator or focusing word at the line's end (seam.md veto list)"
     if last in ("behold", "yea"):
@@ -276,6 +281,16 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     if rel == "conj" and gov is not None and (gov.deprel or "").split(":")[0] in ("amod", "det", "nummod") and gov.head \
             and int(gov.head) > i:
         return "[grammar] a noun phrase is cut inside itself (the plain / and most precious parts)"
+    # a series under ONE determiner is one noun phrase: "the power, and sufferings, / and death of
+    # Christ" - "death" has no determiner of its own, so "the" governs it across the break. A member
+    # with its own determiner starts a new phrase and may take a line ("…of Christ, / and his
+    # resurrection", Stan's Mosiah 18:2; "all wisdom, / and all power" is m84's matter, not this)
+    DETS = ("det", "nmod:poss")
+    if rel == "conj" and t.upos == "NOUN" and gov is not None and gov.upos == "NOUN" \
+            and any((by[k].deprel or "") in DETS and k < int(gov.id) for k in kids[int(gov.id)]) \
+            and not any((by[k].deprel or "") in DETS for k in kids[int(t.id)] if k < int(t.id)):
+        # an adjective is not a determiner: "their own free will / and good desires" (Mosiah 18:28)
+        return "[grammar] a noun phrase is cut inside itself: the member shares the first one's determiner (the power, and sufferings, / and death of Christ)"
     if rel in ("ccomp", "csubj", "xcomp"):
         return "[grammar] a complement is cut from what requires it (suffered themselves to be slain)"
     # an adjective's complement is "to"/"that" + clause or a clause with no subject of its own
@@ -495,7 +510,11 @@ MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that op
             # blind audit round 3 (2026-12-02): one grammar break, the rest m84 or weighing
             ("alma", (37, 27), "and their covenants", None),
             ("helaman", (8, 26), "and your fornication", None),
-            ("alma", (56, 51), "began to give way", None)]
+            ("alma", (56, 51), "began to give way", None),
+            # one determiner over a series (Stan's Mosiah 18:2 layout breaks at "and his resurrection")
+            ("mosiah", (18, 2), "and death of christ", None),
+            # Stan's sampling chapter, read verse by verse (2026-12-02)
+            ("mosiah", (18, 20), "were repentance", None), ("mosiah", (18, 28), "and good desires", None)]
 
 
 # Not rule failures: cases a reviewer judged poor that no grammar bar or ruling forbids, reported
@@ -512,10 +531,13 @@ def anchor_report(get):
         for band in BANDS:
             lines, sents = get(book, cv)
             out, _a = simulate(lines, sents, band)
-            # a new BREAK is a line that does not begin where a published line begins
+            # a hit is any line - published or added - that begins where Stan begins one: a break
+            # already shipped (Mosiah 18:4 "having received its name", a57) is not a miss. "more"
+            # counts only ADDED lines that are not his
+            every = [al(ln) for ln in out]
             starts = [al(ln) for ln in out if not any(al(pub).startswith(al(ln)) for pub in lines)]
             def found(L):
-                return [x for x in L if any(st.startswith(al(x)) for st in starts)]
+                return [x for x in L if any(st.startswith(al(x)) for st in every)]
             best = max(layouts, key=lambda L: len(found(L)))
             hit = found(best)
             extra = [st for st in starts if not any(st.startswith(al(x)) for x in best)]
