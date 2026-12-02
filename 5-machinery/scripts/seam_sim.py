@@ -293,9 +293,14 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # atu-nlp-wiki w50: an exception is not split from its absolute head, even postponed to the
     # clause end (Quirk §9.58 pp.707-08) - "teach nothing / save it were the things" (Mosiah 18:19).
     # "except for …" used adverbially is a disjunct and stays a seam
+    # w50 as narrowed (atu-nlp-wiki 58368cb): only an exception PHRASE is barred ("none is
+    # acceptable before God, / save the meek", Moroni 7:44); a finite exceptive CLAUSE with its own
+    # subject ("save it were the things", Quirk §15.44) is an adverbial clause and a seam. Told apart
+    # from the WORDS, not the parse label (the parse reads "save" as a verb, Mosiah 18:20)
     if first2 in ("save", "except") and not (len(w2) > 1 and (w2[1].form or "").lower() == "for") \
-            and any((x.form or "").lower() in ABSOLUTE for x in w1):
-        return "[grammar] an exception is cut from its absolute head (nothing / save it were; w50)"
+            and any((x.form or "").lower() in ABSOLUTE for x in w1) \
+            and not (len(w2) > 2 and (w2[1].form or "").lower() in ("it", "ye", "he", "she", "they", "we", "i", "thou", "there")):
+        return "[grammar] an exception phrase is cut from its absolute head (none … / save the meek; w50)"
     low1 = [(x.form or "").lower() for x in w1]
     if first2 == "as" and any(low1[j] in ("so", "as", "such") for j in range(len(low1) - 1)):
         return "[grammar] a comparison is cut from its second term (so many … / as)"
@@ -421,6 +426,12 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         ck = clause_key(by, kids, int(t.id))
         if "relcl" in (t.deprel or "") and first2 == "that":
             return "[grammar] a that relative defines its noun (w47; Quirk §17.22)"
+        # rev 4: a w47 defining cue is never overridden by a describes call - a head led by
+        # that / those / such points ahead to the clause
+        if (gov.form or "").lower() in ("those", "that", "these", "such") or any(
+                (by[k].form or "").lower() in ("that", "those", "such", "same", "these") and (by[k].deprel or "") == "det"
+                for k in kids[int(gov.id)]):
+            return "[grammar] a head led by that / those / such is defined by its clause (w47)"
         if ck in IDENTIFIED:
             return "[grammar] a relative that defines its noun (v3: both readers, a70)"
         if any((by[k].form or "").lower() == "having" and (by[k].deprel or "").startswith("aux") for k in kids[int(t.id)]):
@@ -565,7 +576,25 @@ def score(v, a, o, b, tys, s, i):
     return sc, rank, why
 
 
-def split_line(v, a, b, band, depth=0):
+ASIDE_LOG = {"closed": 0, "refused": 0}
+
+
+def aside_end(v, s, i, b):
+    """If the seam at token i OPENS an aside (an S-c seam, or a participle / apposition / describing
+    relative) that does not end its sentence, the offset where the aside ends within [.., b)."""
+    h, by, kids, span = _unit_head(s, i)
+    t = by[h]
+    if (t.deprel or "").split(":")[0] not in ("acl", "appos") and not (h == i and (t.deprel or "").startswith("vocative")):
+        return None
+    end = span[h][1]
+    j = min((k for k in by if k > end and by[k].upos != "PUNCT"), default=None)
+    if j is None or id(by[j]) not in v.off:
+        return None                      # the aside ends its sentence
+    e = v.off[id(by[j])]
+    return e if e < b else None
+
+
+def split_line(v, a, b, band, depth=0, skip=frozenset()):
     """[(start, end, strength-of-the-break-before or None)] for the line span [a, b)."""
     text_words = len(" ".join(x.form for x in v.toks(a, b) if x.upos != "PUNCT").split())
     p = pressure(band, text_words)
@@ -573,7 +602,12 @@ def split_line(v, a, b, band, depth=0):
         return [(a, b, None)]
     best = None
     for o, tys, s, i in v.cands:
-        if not (a < o < b):
+        if not (a < o < b) or o in skip:
+            continue
+        # class 1 (vii), the other direction: an aside is not closed unless it was opened - a
+        # resumption seam whose aside opens INSIDE this line is not taken alone ("…their substance,
+        # every one / according to that which he had", Mosiah 18:27)
+        if "S-f" in tys and any(a < o2 < o and aside_end(v, s2, i2, b) == o for o2, _t2, s2, i2 in v.cands):
             continue
         sc, rank, why = score(v, a, o, b, tys, s, i)
         if sc is None:
@@ -598,6 +632,21 @@ def split_line(v, a, b, band, depth=0):
         BROKEN_SERIES.add((id(s), int(by[h].head)))
     left = split_line(v, a, o, band, depth + 1)
     right = split_line(v, o, b, band, depth + 1)
+    # atu-method m91 rev 4, class 1 (vii): an aside broken off before it is broken off after it,
+    # unless it ends its sentence - "the king, / having discovered …, / sent" (Mosiah 18:32), never
+    # "the king, / having discovered …, sent". Close it at its far edge if grammar allows; else the
+    # opening break is not taken and the next-best seam is tried
+    e = aside_end(v, s, i, b)
+    if e is not None and o < e and e not in [pc[0] for pc in right]:
+        k = next(n for n, pc in enumerate(right) if pc[0] < e < pc[1])
+        pa, pb, inf = right[k]
+        cj = [(tys2, s2, i2) for o2, tys2, s2, i2 in v.cands if o2 == e]
+        sc2 = score(v, pa, e, pb, cj[0][0], cj[0][1], cj[0][2]) if cj else (None, 0, [])
+        if sc2[0] is None:
+            ASIDE_LOG["refused"] += 1
+            return split_line(v, a, b, band, depth, skip | {o})
+        ASIDE_LOG["closed"] += 1
+        right[k:k + 1] = [(pa, e, inf), (e, pb, (sc2[0], "", sc2[2] + ["aside closed (class 1 vii)"]))]
     strength = sc + (p if p is not None else 0)
     right[0] = (right[0][0], right[0][1], (strength, "forced" if p is None else "", why))
     return left + right
@@ -672,8 +721,9 @@ MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that op
             # one determiner over a series (Stan's Mosiah 18:2 layout breaks at "and his resurrection")
             ("mosiah", (18, 2), "and death of christ", None),
             # Stan's sampling chapter, read verse by verse (2026-12-02)
-            ("mosiah", (18, 20), "were repentance", None), ("mosiah", (18, 28), "and good desires", None),
-            ("mosiah", (18, 19), "save it were the things", None)]          # w50
+            ("mosiah", (18, 20), "were repentance", None), ("mosiah", (18, 28), "and good desires", None)]
+# (Mosiah 18:19 "save it were the things" left this list when the wiki narrowed w50 to exception
+# phrases, 58368cb: a finite exceptive clause is a seam)
 
 
 # Not rule failures: cases a reviewer judged poor that no grammar bar or ruling forbids, reported
@@ -778,7 +828,8 @@ def main():
                        words_per_line_before=round(stats[b]["words"] / stats[b]["lines_before"], 1),
                        words_per_line_after=round(stats[b]["words"] / stats[b]["lines_after"], 1)) for b in BANDS}
     anchors = anchor_report(get)
-    (out_dir / "summary.json").write_text(json.dumps({"bands": summary, "anchors": anchors}, indent=1), encoding="utf-8")
+    (out_dir / "summary.json").write_text(json.dumps({"bands": summary, "anchors": anchors, "asides": ASIDE_LOG}, indent=1), encoding="utf-8")
+    print("asides (class 1 vii):", ASIDE_LOG)
     print(json.dumps(summary, indent=1))
     print("\n".join(anchors))
 
