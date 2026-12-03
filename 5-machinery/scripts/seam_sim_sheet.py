@@ -5,6 +5,8 @@ from these). A seeded random sample, plus Stan's anchors.
     python 5-machinery/scripts/seam_sim_sheet.py <sim_dir> <sheet.md> [n=30] [seed=37]
 """
 import sys, json, random
+from pathlib import Path as _P
+sys.path.insert(0, str(_P(__file__).resolve().parent))
 from pathlib import Path
 
 ANCHORS = ["1nephi 19:10", "mosiah 18:2", "mosiah 18:4", "mosiah 2:21"]
@@ -30,7 +32,7 @@ def main():
          "fluent-reader level is deferred, not rejected, and every break's strength is kept so it can be added later.", "",
          "Each verse is shown as **published**, in the **read-aloud band** and in the silent band. A line the "
          "simulation added is marked `+`, with the strength of the break before it (higher = surer; *forced* = the "
-         "line was over 25 words) and its reasons. Nothing here is published.", "",
+         "line was over 25 words) and its reasons. Nothing here is published.", ""] + __import__("seam_sim").settings_block() + [
          "| | Read-aloud band (governs) | Silent band (secondary) |", "|---|---:|---:|"]
     for k, lab in (("words_per_line_before", "words per line, published"), ("words_per_line_after", "words per line, simulated"),
                    ("over25_before", "lines over 25 words, published"), ("over25_after", "lines over 25 words, simulated"),

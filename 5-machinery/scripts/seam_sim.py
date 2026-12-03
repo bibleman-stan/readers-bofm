@@ -1382,6 +1382,32 @@ def anchor_report(get):
     return rep
 
 
+def settings_block():
+    """The engine's current rulings and switches, read from the live values - every reading sheet
+    prints this in its header, so a sheet can never describe an engine it was not made by."""
+    on = lambda b: "on" if b else "off"
+    return [
+        "**Engine settings (read from `seam_sim.py` when this sheet was made).**", "",
+        f"- Bands: read-aloud {BANDS['oral']} (governs, wiki w40; m92's 0/2/3 curve), silent {BANDS['silent']}; "
+        f"threshold {THRESHOLD}; forced past {OUTER} words; a side under {MIN_SIDE} words never stands.",
+        "- Bars: only grammar bars a break (w46 (a′)); [ours] rulings keep force until tested; [undecided] cases "
+        "are not split and are listed for review (m41).",
+        f"- m40: {M40_MODE} (a bar inside a subject; a weight at an apposition, a describing relative, a 3+ series).",
+        f"- Join-defaults (a21-a23, a27): only the positive signs (D3, D4, D5) split one, against 2, or 1 past "
+        f"{JD_ONSET} words (framework §2 step 3); lowered threshold {on(JD_LOW)}.",
+        "- Seams S-a to S-h (framework §2 step 1; w52 S-h by the closed PREP_VERBS list, w53 even-phrase on a "
+        "filled slot, w55, w56); D3(b) only for a fronted frame (w54, ca366ba).",
+        f"- m101 pair under one auxiliary: {on(PAIR_MODAL)}. w48 all-or-none counting a member with no phrase "
+        f"of its own: {on(W48_PHRASE)}. m90 backward containment: {on(BC)}, reach {BC_REACH}.",
+        f"- Describe / identify (a70 v3): {len(DESCRIBED)} describes, {len(IDENTIFIED)} identifies on record; "
+        "grounding audit 1dc31e0 (when/where and indefinite-head perfective participles go to review).",
+        "- Parse: the a61 overlay (`data/text-files/v3-adjudication/a61-parse-overlay.json`), the irregular-past "
+        "lemma map, and the w54 / save-clause repairs are read by the simulation only; the live parse is "
+        "unchanged until the shipping gates.",
+        "",
+    ]
+
+
 def calibrate_new(get):
     """m23: each detector added on 2026-12-02 finds its known case and leaves its known non-case."""
     def tok(book, cv, form):
