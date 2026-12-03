@@ -158,3 +158,24 @@ until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
   - Alma 11:25 (a fronted object, m104).
 - **a61 parse-check class: the parse at a dash site is conditioned on the dash, so seam types come out wrong.** Must-finds: Alma 32:26, Alma 42:1, Enos 1:23, 2 Ne 29:1, Jacob 3:5. Jacob 6:1 dropped: its break is right under the wiki's reading (1082a79), and its parse checks out ('that the things … would come to pass'). Jacob 3:5 stays for an independent error: in 'that they should have, save it were one wife' the parse makes 'save' a VERB and 'have' its AUX, when 'save it were' is 'except' and 'have' is the clause's verb.
 - **SEAM_DASH_SPLIT** holds 9 verses (5 released as wiki-ruled reviewed cases, 1082a79) (`seam_sim.DASH_HELD`, each cited), released class by class. **Stan's review sheet for the other 41** is in his private folder (`~/Dropbox/bom-reader-private/reviews/dash-split-review-2026-12-03.md`; it carries Skousen's lines, so it stays out of git). The flag stays off until he has seen it.
+
+## From the w65 basis list and SEAM_QUOTE v3 (atu-method, 2026-12-03)
+
+- **`W57D_PURPOSE_CEIL` must default to its calibrated value before `SEAM_W57D` is turned on.**
+  - Today it falls back to `W57D_CEIL` = 25 (seam_sim l.~2053). The calibrated value is 17 (`2-evidence/m119-purpose-ceiling-2026-12-03.md`).
+  - It is inert while `SEAM_W57D=0`.
+  - When W57D next turns on, either set the default to the calibrated value, or make the flag refuse to run without it.
+- **1 Ne 21:25 "But thus saith / the Lord, even the captives …": the verb is cut from its postposed subject.** This is a detector gap under m105 (existing ruling, not w75).
+  - The cut is a **generator break that seam_sim keeps without testing**. The engine alone lays it out this way; the shipped override has "But thus saith the Lord,".
+  - Probe (`barprobe`, scratch): tested, the break would be refused, but by the **speech-frame bar** (frame cut from quote), not by a subject bar. The parse hangs "the Lord" as `nsubj:pass` of *taken*, so no subject relation links it to *saith*.
+  - Two fixes are needed:
+    - m105's bar must cover inverted order (verb before its subject);
+    - this a61 parse class must be fixed: the postposed subject of a frame verb is attached to the quote.
+  - Both need the two-lens audit before they ship.
+- **SEAM_QUOTE should ship with or after SEAM_DASH_SPLIT.** Alone it drops Alma 20:5's "Go / and deliver" break: the lift falls inside the glued "me--Go", which A1 drops silently. With both on, the verse reads "unto me-- / Go and deliver thy brethren,".
+- **`SEAM_M40_FINITE`** (0ed6507, default off) changes 0 verses (its one site, Alma 12:17, is overridden). It goes to the two-lens audit with the next batch.
+- **Held for the wiki's w75 grades (unaudited; build nothing):**
+  - the stale-comment and inventory fixes listed at the end of `2-evidence/w65-basis-2026-12-03/00-basis-list.md`;
+  - every a13 drop;
+  - the no-seam work order (atu-nlp-wiki ed0feff: 28 licensed seams never offered, 3 off-by-one generator breaks, 3 placement questions; then test every generator break);
+  - *insomuch* out of a21's join set, behind a flag, after SEAM_QUOTE v3. This one is not w75: it conflicts with F l.127.
