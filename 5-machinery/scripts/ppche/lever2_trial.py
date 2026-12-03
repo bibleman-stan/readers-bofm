@@ -21,6 +21,7 @@ from pathlib import Path
 
 SUB = Path.home() / "Dropbox/bom-reader-private/substrate/ppche-work"
 SEED = 111
+EXCLUDE = set()                     # calibration sentences (bracketed text) kept out of the example pool
 STRIP = lambda w: re.sub(r"[^\w'-]", "", w)
 
 
@@ -106,6 +107,8 @@ def examples_pool():
         T = g["tokens"]
         if [t["form"] for t in T][:5] == ["And", "Abram", "was", "very", "rich"]:
             continue
+        if EXCLUDE and text(T) in {re.sub(r"[\[\]]", "", e) for e in EXCLUDE}:
+            continue                         # a calibration item is never an example
         kids = defaultdict(list)
         for t in T:
             kids[t["head"]].append(t["id"])
@@ -209,6 +212,157 @@ def prepare(out, batch, n1, n2, n_single):
           f"{n_single} singles -> {out}")
 
 
+E2_HELD = ("hayward-1612-e2", "hooker-a-1614-e2", "hooker-b-1614-e2", "smith-1591-e2", "stow-1580-e2")
+# the PPCEME e2 sermons (Hooker, Smith) and histories (Hayward, Stow), by the corpus's own genre field
+
+
+def _questions(gs, parses, tagger):
+    key = lambda g: (g["file"], g["units"][0]["sid"])
+    gs = [g for g in gs if key(g) in parses and len(parses[key(g)]["head"]) == len(g["tokens"])]
+    doc = tagger([[t["norm"] for t in g["tokens"]] for g in gs])
+    qs = []
+    for g, s in zip(gs, doc.sentences):
+        tags = [w.upos for w in s.words]
+        for q in questions_for(g, parses[key(g)], tags):
+            q["member_upos"] = tags[q["member"] - 1]
+            q["ref"] = f"{g['file']}:{g['units'][0]['sid']}"
+            q["offered"] = q["gold"] in q["cands"].values()
+            qs.append(q)
+    return qs
+
+
+def _gold(pred):
+    out = []
+    for f in sorted(SUB.glob("gold/*.jsonl")):
+        if pred(f.name):
+            out += [json.loads(l) for l in open(f, encoding="utf-8")]
+    return out
+
+
+def prepare_full(out, per_call):
+    """The held-out trial (m111 (b); atu-method's go on 733b8e8): EVERY NT question - those whose options
+    miss the gold answer kept and marked, scored as their own row - plus every question from the PPCEME
+    e2 sermons and histories, two calibration items blind in every call, per_call questions a call."""
+    import stanza
+    tagger = stanza.Pipeline("en", processors="tokenize,pos", tokenize_pretokenized=True, verbose=False,
+                             download_method=None)
+    parses = {}
+    for ln in open(SUB / "eval/stanza-parses.jsonl", encoding="utf-8"):
+        d = json.loads(ln); parses[(d["file"], d["sid"])] = d
+    nt = _questions(load_gold(True), parses, tagger)
+    e2 = _questions(_gold(lambda n: any(s in n for s in E2_HELD)), parses, tagger)
+    for q in nt:
+        q["set"] = "nt"
+    for q in e2:
+        q["set"] = "e2"
+    # calibration (as a70; design s.4): Gen 13:2 "in cattell, in siluer, and in gold" must come back flat;
+    # one OT item the gold marks nested must come back nested. Both kept out of the example pool.
+    # Calibration tests the reader, not the parse: built from the GOLD tree's own shape (Stanza hangs Gen
+    # 13:2's "siluer" on "rich", so its view asks no series question there).
+    ot = []
+    for g in load_gold(False):
+        T = g["tokens"]
+        if len(T) > 40:
+            continue
+        gv = {"head": [t["head"] for t in T], "deprel": [t["deprel"] for t in T]}
+        for q in questions_for(g, gv, [t["upos"] for t in T]):
+            q["member_upos"] = T[q["member"] - 1]["upos"]
+            q["ref"] = f"{g['file']}:{g['units'][0]['sid']}"
+            q["offered"] = True
+            ot.append(q)
+    flat = [q for q in ot if q["class"] == "C1" and q["text"].startswith("And Abram was very rich") and "[gold]" in q["text"]]
+    assert flat and flat[0]["gold"] == flat[0]["cands"]["A"], "calibration: Gen 13:2 'gold' must be a flat-list item"
+    nested = sorted((q for q in ot if q["class"] == "C1" and q["gold"] == q["cands"]["B"]
+                     and len(q["text"].split()) < 30), key=lambda q: q["ref"])
+    assert nested, "calibration: no nested OT item"
+    cal = [flat[0], random.Random(SEED).choice(nested)]
+    EXCLUDE.update(c["text"] for c in cal)
+    pool = examples_pool()
+    rnd = random.Random(SEED)
+    test = nt + e2
+    rnd.shuffle(test)
+    for k, q in enumerate(test, 1):
+        q["id"] = f"T{k:04d}"
+        q["examples"] = pick_examples(q, pool, rnd)
+    n = per_call - len(cal)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "batches").mkdir(exist_ok=True); (out / "answers").mkdir(exist_ok=True)
+    allq = list(test)
+    for b in range(0, len(test), n):
+        chunk = test[b:b + n]
+        bno = b // n + 1
+        for j, c in enumerate(cal):
+            cq = dict(c, id=f"K{bno:03d}{'ab'[j]}", set="cal", batch=bno, examples=pick_examples(c, pool, rnd))
+            chunk = chunk + [cq]; allq.append(cq)
+        rnd.shuffle(chunk)
+        for q in chunk:
+            q["batch"] = bno
+        (out / "batches" / f"b{bno:03d}.json").write_text(
+            json.dumps([reader_view(q) for q in chunk], indent=1, ensure_ascii=False), encoding="utf-8")
+    (out / "questions.json").write_text(json.dumps(allq, indent=1, ensure_ascii=False), encoding="utf-8")
+    cnt = Counter((q["set"], q["class"], q["offered"]) for q in test)
+    print("held-out questions (set, class, gold offered): " + ", ".join(f"{k}: {v}" for k, v in sorted(cnt.items())))
+    print(f"wrote {len(list((out / 'batches').glob('*.json')))} calls of {per_call} ({n} test + {len(cal)} calibration) -> {out}")
+
+
+def score_full(out):
+    qs = {q["id"]: q for q in json.loads((out / "questions.json").read_text(encoding="utf-8"))}
+    ans = defaultdict(dict)                 # reader -> {qid: (option, why)}
+    for f in (out / "answers").glob("*.json"):
+        reader = f.stem.split("__")[0]
+        for a in json.loads(f.read_text(encoding="utf-8")):
+            ans[reader][a["id"]] = (a.get("answer"), a.get("why", ""))
+    readers = sorted(ans)
+    head = lambda q, o: q["cands"].get(o)
+    # calibration: a reader's call that misses either calibration item is not counted (as a70)
+    dropped = defaultdict(set)
+    for r in readers:
+        for k, q in qs.items():
+            if q["set"] == "cal" and k in ans[r] and head(q, ans[r][k][0]) != q["gold"]:
+                dropped[r].add(q["batch"])
+        nb = len({q["batch"] for q in qs.values()})
+        print(f"{r}: calibration missed in {len(dropped[r])} of {nb} calls (those calls not counted)")
+    usable = lambda r, k: k in ans[r] and qs[k]["batch"] not in dropped[r]
+    print("\n| set | class | questions (gold offered) | Stanza wrong | readers agree | fixed | broke | fixed:broke | coverage |")
+    print("|---|---|---|---|---|---|---|---|---|")
+    res = {}
+    for st in ("nt", "e2"):
+        for cls in ("C1", "C2"):
+            ks = [k for k, q in qs.items() if q["set"] == st and q["class"] == cls and q["offered"]
+                  and all(usable(r, k) for r in readers)]
+            ag = [k for k in ks if len({ans[r][k][0] for r in readers}) == 1 and ans[readers[0]][k][0] in qs[k]["cands"]]
+            sw = [k for k in ks if qs[k]["stanza"] != qs[k]["gold"]]
+            fx = sum(1 for k in ag if qs[k]["stanza"] != qs[k]["gold"] and head(qs[k], ans[readers[0]][k][0]) == qs[k]["gold"])
+            br = sum(1 for k in ag if qs[k]["stanza"] == qs[k]["gold"] and head(qs[k], ans[readers[0]][k][0]) != qs[k]["gold"])
+            res[(st, cls)] = (len(ks), len(ag), fx, br, len(sw))
+            ratio = f"{fx}:{br}" + (f" ({fx / br:.1f})" if br else "")
+            print(f"| {st} | {cls} | {len(ks)} | {len(sw)} | {len(ag)} ({100 * len(ag) / max(1, len(ks)):.0f}%) | {fx} | {br} | {ratio} | "
+                  f"{100 * fx / max(1, len(sw)):.0f}% |")
+    # questions whose options miss the gold answer: their own row, not-fixed against the gate
+    print("\nOptions miss the gold answer (scored not-fixed, not reader error):")
+    NONE = re.compile(r"\b(none|neither|not (among|offered|listed|one of)|no option|missing)\b", re.I)
+    for st in ("nt", "e2"):
+        for cls in ("C1", "C2"):
+            ks = [k for k, q in qs.items() if q["set"] == st and q["class"] == cls and not q["offered"]]
+            tot = len([k for k, q in qs.items() if q["set"] == st and q["class"] == cls])
+            line = []
+            for r in readers:
+                c = Counter()
+                for k in ks:
+                    if not usable(r, k):
+                        continue
+                    o, why = ans[r][k]
+                    c["unsure" if o not in qs[k]["cands"] else "said gold not offered" if NONE.search(why or "") else "least-bad"] += 1
+                line.append(f"{r} " + ", ".join(f"{a} {b}" for a, b in sorted(c.items())))
+            print(f"- {st} {cls}: {len(ks)} of {tot} ({100 * len(ks) / max(1, tot):.0f}%); " + "; ".join(line))
+    print("\nGate per class (fixed:broke >= 3:1 on agreed; agreement >= 85%; e2 not net negative):")
+    for cls in ("C1", "C2"):
+        n, a, fx, br, sw = res[("nt", cls)]
+        _, _, efx, ebr, _ = res[("e2", cls)]
+        ok = fx >= 3 * br and a >= 0.85 * n and efx >= ebr
+        print(f"- {cls}: {'PASS' if ok else 'FAIL'} (NT {fx}:{br}, agreement {100 * a / max(1, n):.0f}%; e2 {efx}:{ebr})")
+
+
 def score(out):
     qs = {q["id"]: q for q in json.loads((out / "questions.json").read_text(encoding="utf-8"))}
     ans = defaultdict(dict)             # (reader, arm) -> {qid: option}
@@ -251,5 +405,9 @@ if __name__ == "__main__":
     arg = lambda k, d: int(sys.argv[sys.argv.index(k) + 1]) if k in sys.argv else d
     if cmd == "prepare":
         prepare(out, arg("--batch", 20), arg("--n1", 50), arg("--n2", 50), arg("--single", 20))
+    elif cmd == "full":
+        prepare_full(out, arg("--batch", 20))
+    elif cmd == "score-full":
+        score_full(out)
     else:
         score(out)
