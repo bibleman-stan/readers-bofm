@@ -2781,3 +2781,275 @@ after:
     And now I come to that faith, of which I said
     I would speak; and I will tell you the way whereby ye may lay hold on every good thing.
 
+
+## Rebuild on the two-lens verdict (both FAIL on fb27985): the 8 classes
+
+`direct_quote` is rebuilt on atu-method's eight classes:
+- (6) speech verbs only, at all three sites;
+- (2) a relative-clause frame binds;
+- (8) a parenthetical frame (*saith the Lord*, *said he*) does not lift;
+- (7) a first-person non-past speech frame is performative and binds;
+- (4) a bar is lifted only at the quote's own first word, never inside it. The quote root is the frame's dependent that holds the first word after the break, including an obl (*saying: Wo, wo, unto Jerusalem*);
+- (3) a complementizer on the quote anywhere binds;
+- (1) the shift is read in the quote's FIRST clause only, the frame speaker's own person excluded, and a backshifted modal or perfect with that person marks indirect speech;
+- (5) an opening *O* or *behold* (an address) is no quote opener.
+
+Calibration passes (1 Ne 1:13 exempt, Alma 9:18 barred). The parse carries no morphological features, so tense and mood fall back to word forms.
+
+**Against the flag-off run (as atu-method requires): 13 verses**, all adds (0 removals), so the A1 dash drop no longer occurs. **Skousen** (settled file, 20a597f; 4 overridden or pinned verses left out): 9 compared, 13 breaks changed, 9 toward and 4 away.
+
+**Against the atomicity auditor's 100 tagged additions** (its probe.json):
+
+| cause tag | still added | now gone |
+|---|---|---|
+| BACKSHIFT? | 0 | 10 |
+| NONSPEECH-GOV | 0 | 23 |
+| REL-FRAME | 0 | 19 |
+| SAME-SPEAKER | 0 | 8 |
+| LATE-DEIXIS | 3 | 23 |
+| WH-OPEN | 1 | 4 |
+| (untagged) | 8 | 26 |
+
+**Reading it.** The failure classes are nearly gone (4 left), but most untagged additions went with them. The test is now conservative: it under-exempts, which the in-doubt rule tolerates (a42: binds) but which loses real quotations. Over-merge is not at stake here (0 removals).
+
+## The diff (flag on against flag off)
+
+### 1 nephi 11:31
+
+before:
+    And he spake unto me again, saying:
+    Look!
+    And I looked,
+    and I beheld the Lamb of God going forth among the children of men.
+    And I beheld multitudes of people who were sick, and who were afflicted with all manner of diseases, and with devils
+    and unclean spirits;
+    and the angel spake and showed all these things unto me.
+    And they were healed by the power of the Lamb of God;
+    and the devils and the unclean spirits were cast out.
+
+after:
+    And he spake unto me again, saying:
+    Look!
+    And I looked,
+    and I beheld the Lamb of God going forth among the children of men.
+    And I beheld multitudes of people who were sick, and who were afflicted with all manner of diseases, and with devils
+    and unclean spirits;
+    and the angel spake
+    and showed all these things unto me.
+    And they were healed by the power of the Lamb of God;
+    and the devils and the unclean spirits were cast out.
+
+### 2 nephi 4:14
+
+before:
+    For I, Nephi, was constrained to speak unto them, according to his word;
+    for I had spoken many things unto them, and also my father,
+    before his death; many of which sayings are written upon mine other plates; for a more history part are written upon mine other plates.
+
+after:
+    For I, Nephi, was constrained to speak unto them, according to his word;
+    for I had spoken many things unto them, and also my father,
+    before his death; many of which sayings are written upon mine other plates;
+    for a more history part are written upon mine other plates.
+
+### 2 nephi 16:7
+
+before:
+    And he laid it upon my mouth,
+    and said: Lo, this has touched thy lips;
+    and thine iniquity is taken away,
+    and thy sin purged.
+
+after:
+    And he laid it upon my mouth,
+    and said: Lo,
+    this has touched thy lips;
+    and thine iniquity is taken away,
+    and thy sin purged.
+
+### jacob 5:8
+
+before:
+    And behold, saith the Lord of the vineyard, I take away many of these young and tender branches,
+    and I will graft them whithersoever I will;
+    and it mattereth not that if it so be that the root of this tree will perish,
+    I may preserve the fruit thereof unto myself;
+    wherefore, I will take these young and tender branches,
+    and I will graft them whithersoever I will.
+
+after:
+    And behold, saith the Lord of the vineyard,
+    I take away many of these young and tender branches,
+    and I will graft them whithersoever I will;
+    and it mattereth not that if it so be that the root of this tree will perish,
+    I may preserve the fruit thereof unto myself;
+    wherefore, I will take these young and tender branches,
+    and I will graft them whithersoever I will.
+
+### jacob 7:16
+
+before:
+    And it came to pass that he said unto the people:
+    Gather together on the morrow,
+    for I shall die;
+    wherefore, I desire to speak unto the people before I shall die.
+
+after:
+    And it came to pass that he said unto the people:
+    Gather together on the morrow,
+    for I shall die;
+    wherefore, I desire to speak unto the people
+    before I shall die.
+
+### mosiah 12:37
+
+before:
+    Now Abinadi said unto them, Have ye done all this?
+    I say unto you, Nay, ye have not.
+    And have ye taught this people that they should do all these things?
+    I say unto you, Nay, ye have not.
+
+after:
+    Now Abinadi said unto them,
+    Have ye done all this?
+    I say unto you, Nay, ye have not.
+    And have ye taught this people that they should do all these things?
+    I say unto you, Nay, ye have not.
+
+### alma 5:50
+
+before:
+    Yea, thus saith the Spirit:
+    Repent, all ye ends of the earth, for the kingdom of heaven is soon at hand;
+    yea, the Son of God cometh in his glory,
+    in his might, majesty, power, and dominion.
+    Yea, my beloved brethren, I say unto you, that the Spirit saith:
+    Behold the glory of the King of all the earth;
+    and also the King of heaven shall very soon shine forth among all the children of men.
+
+after:
+    Yea, thus saith the Spirit:
+    Repent, all ye ends of the earth, for the kingdom of heaven is soon at hand;
+    yea, the Son of God cometh in his glory,
+    in his might, majesty, power, and dominion.
+    Yea, my beloved brethren,
+    I say unto you, that the Spirit saith:
+    Behold the glory of the King of all the earth;
+    and also the King of heaven shall very soon shine forth among all the children of men.
+
+### alma 21:6
+
+before:
+    Thou also sayest, except we repent we shall perish.
+    How knowest thou the thought and intent of our hearts?
+    How knowest thou that we have cause to repent?
+    How knowest thou that we are not a righteous people?
+    Behold, we have built sanctuaries,
+    and we do assemble ourselves together to worship God.
+    We do believe that God will save all men.
+
+after:
+    Thou also sayest,
+    except we repent we shall perish.
+    How knowest thou the thought and intent of our hearts?
+    How knowest thou that we have cause to repent?
+    How knowest thou that we are not a righteous people?
+    Behold, we have built sanctuaries,
+    and we do assemble ourselves together to worship God.
+    We do believe that God will save all men.
+
+### alma 30:44
+
+before:
+    But Alma said unto him:
+    Thou hast had signs enough;
+    will ye tempt your God?
+    Will ye say, Show unto me a sign, when ye have the testimony of all these thy brethren,
+    and also all the holy prophets?
+    The scriptures are laid before thee, yea,
+    and all things denote
+    there is a God;
+    yea, even the earth,
+    and all things that are upon the face of it, yea, and its motion,
+    yea, and also all the planets which move in their regular form do witness that there is a Supreme Creator.
+
+after:
+    But Alma said unto him:
+    Thou hast had signs enough;
+    will ye tempt your God?
+    Will ye say,
+    Show unto me a sign, when ye have the testimony of all these thy brethren,
+    and also all the holy prophets?
+    The scriptures are laid before thee, yea,
+    and all things denote
+    there is a God;
+    yea, even the earth,
+    and all things that are upon the face of it, yea, and its motion,
+    yea, and also all the planets which move in their regular form do witness that there is a Supreme Creator.
+
+### helaman 9:20
+
+before:
+    Saying unto him:
+    Thou art confederate;
+    who is this man that hath done this murder?
+    Now tell us, and acknowledge thy fault; saying, Behold here is money;
+    and also we will grant unto thee thy life
+    if thou wilt tell us, and acknowledge the agreement which thou hast made with him.
+
+after:
+    Saying unto him:
+    Thou art confederate;
+    who is this man that hath done this murder?
+    Now tell us,
+    and acknowledge thy fault; saying,
+    Behold here is money;
+    and also we will grant unto thee thy life
+    if thou wilt tell us, and acknowledge the agreement which thou hast made with him.
+
+### helaman 13:28
+
+before:
+    Yea, ye will lift him up,
+    and ye will give unto him of your substance;
+    ye will give unto him of your gold, and of your silver,
+    and ye will clothe him with costly apparel;
+    and because he speaketh flattering words unto you,
+    and he saith that all is well, then ye will not find fault with him.
+
+after:
+    Yea, ye will lift him up,
+    and ye will give unto him of your substance;
+    ye will give unto him of your gold, and of your silver,
+    and ye will clothe him with costly apparel;
+    and because he speaketh flattering words unto you,
+    and he saith that all is well,
+    then ye will not find fault with him.
+
+### helaman 14:26
+
+before:
+    And behold, thus hath the angel spoken unto me; for he said unto me that there should be thunderings
+    and lightnings for the space of many hours.
+
+after:
+    And behold, thus hath the angel spoken unto me;
+    for he said unto me that there should be thunderings and lightnings
+    for the space of many hours.
+
+### ether 8:24
+
+before:
+    Wherefore, the Lord commandeth you, when ye shall see these things come among you that ye shall awake
+    to a sense of your awful situation, because of this secret combination which shall be among you;
+    or wo be unto it, because of the blood of them who have been slain; for they cry from the dust for vengeance upon it,
+    and also upon those who built it up.
+
+after:
+    Wherefore, the Lord commandeth you,
+    when ye shall see these things
+    come among you that ye shall awake
+    to a sense of your awful situation, because of this secret combination which shall be among you;
+    or wo be unto it, because of the blood of them who have been slain; for they cry from the dust for vengeance upon it,
+    and also upon those who built it up.
+

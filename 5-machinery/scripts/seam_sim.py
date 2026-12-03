@@ -1083,7 +1083,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         return "[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
     if verbs and (verbs[-1].lemma or "").lower() in ("say", "testify", "declare", "tell", "swear", "know", "command", "speak") \
             and all(x.upos in ("ADP", "PRON", "PUNCT", "PROPN", "DET", "NOUN") for x in w1[w1.index(verbs[-1]) + 1:]) \
-            and (OLD_BARS or not said_slot_filled(verbs[-1], w1, w2, by, kids))             and not direct_quote(verbs[-1], w1, w2):
+            and (OLD_BARS or not said_slot_filled(verbs[-1], w1, w2, by, kids))             and not direct_quote(verbs[-1], w1, w2, by, kids):
         return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
     if first2 in ("as", "that", "than") and len(w1) >= 2 and ((w1[-2].form or "").lower() in DEGREE or last in DEGREE):
         return "[grammar] a comparison is cut from its second term (as many / as)"
@@ -1206,7 +1206,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # only when the governing word is on the line being split: a complement already parted from its
     # governor by an earlier line is not cut by this break ("And it came to pass / that I … did guide
     # the ship, / that we sailed", 1 Ne 18:22; atu-method m99 straddle classification)
-    if rel in ("ccomp", "csubj", "xcomp") and gov is not None and (OLD_BARS or any(x is gov for x in w1))             and not (rel == "ccomp" and (gov.lemma or "").lower() in SPEECH_VERBS and direct_quote(gov, w1, w2)):
+    if rel in ("ccomp", "csubj", "xcomp") and gov is not None and (OLD_BARS or any(x is gov for x in w1))             and not (rel == "ccomp" and (gov.lemma or "").lower() in SPEECH_VERBS and direct_quote(gov, w1, w2, by, kids, t)):
         # SEAM_QUOTE (atu-method, folded in): the parse makes a direct quotation the ccomp of its speech
         # verb; the same complement-vs-quote test that limits the speech-frame bar limits this one
         return "[grammar] a complement is cut from what requires it (suffered themselves to be slain)"
@@ -1239,7 +1239,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             any((by[k].form or "").lower() in ("to", "that") and (by[k].deprel or "") == "mark" for k in kids[int(t.id)])
             or not any((by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(t.id)])):
         return "[grammar] an adjective is cut from its complement (desirous to know)"
-    if rel == "parataxis" and gov is not None and (gov.lemma or "").lower() in SAYKNOW             and not direct_quote(gov, w1, w2):
+    if rel == "parataxis" and gov is not None and (gov.lemma or "").lower() in SAYKNOW             and not direct_quote(gov, w1, w2, by, kids, t):
         return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
     if rel in ("advcl", "acl") and gov is not None and (gov.lemma or "").lower() in SAYKNOW and any(
             (by[k].form or "").lower() == "that" and (by[k].deprel or "") == "mark" for k in kids[int(t.id)]):
@@ -1754,25 +1754,82 @@ SPEECH_VERBS = {"say", "speak", "cry", "answer", "declare", "testify", "tell", "
 _QUOTE_OPEN = {"o", "behold", "wo", "woe", "lo", "hear", "hearken", "verily", "yea", "nay", "alas"}
 
 
-def direct_quote(verb, w1, w2):
+_FIRST = {"i", "me", "my", "mine", "myself", "we", "us", "our", "ours", "ourselves"}
+_SECOND = {"thou", "thee", "thy", "thine", "thyself", "ye", "you", "your", "yours", "yourselves"}
+_BACKSHIFT = {"would", "should", "could", "might", "had", "wouldst", "shouldst", "couldst", "hadst"}
+_CLAUSE_RELS = ("advcl", "acl", "ccomp", "csubj", "xcomp", "parataxis", "conj")
+
+
+def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None):
     """framework §2.1 complement-vs-quote (step 2 (a)'s limit; m33): the speech-frame bar binds a content
     clause - "I say unto you that …", indirect speech, a first-person performative - but a quotative frame
-    before DISTINCT direct discourse stands, when a deictic shift shows the quote has its own speaker (person,
-    address, mood, "here" / "now"). Never reads punctuation. In doubt the BoFM reads indirect (a42): binds.
-    Known limit: a first-person form that belongs to the frame's own speaker (1 Ne 3:5) cannot be told apart."""
-    if not QUOTE:
+    before DISTINCT direct discourse stands, when a deictic shift shows the quote has its OWN speaker (person,
+    address, mood, "here" / "now"), "never by a first- or second-person form that belongs to the frame speaker
+    himself" (l.214). Never reads punctuation. In doubt the BoFM reads indirect (a42): binds.
+    Rebuilt on atu-method's two-lens verdict (8 classes): (6) speech verbs only; (2) a relative-clause frame
+    binds; (8) a parenthetical frame (saith the Lord, said he) does not lift; (7) a first-person non-past
+    speech frame is performative and binds, read from lemma and tense; (4) lift only at the quote's own first
+    word, never inside it; (3) a complementizer on the quote anywhere binds; (1) the shift is read in the
+    quote's FIRST clause only, the frame speaker's own person excluded, and a backshifted modal / perfect
+    marks indirect speech; (5) an opening O / behold (an address) is no quote opener."""
+    if not QUOTE or by is None:
         return False
-    words = [(x.form or "").lower() for x in w2 if x.upos != "PUNCT"]
-    if not words or words[0] in ("that", "whether", "if"):
-        return False                                    # a complementizer: content clause, binds
-    subj = [x for x in w1 if (x.deprel or "").startswith("nsubj") and x.head and int(x.head) == int(verb.id)]
-    if subj and (subj[0].form or "").lower() in ("i", "we") and (verb.form or "").lower() in (
-            "say", "declare", "testify", "tell", "command", "speak", "swear", "know"):
-        return False                                    # a first-person performative binds its content
-    head = words[:12]
-    if words[0] in _QUOTE_OPEN or any(w in _DEIXIS for w in head):
+    if (verb.lemma or "").lower() not in SPEECH_VERBS:                       # (6)
+        return False
+    vid, vk = int(verb.id), kids.get(int(verb.id), [])
+    vrel = (verb.deprel or "")
+    if vrel.startswith("acl") or any(by[k].upos == "PRON" and (by[k].form or "").lower() in (
+            "which", "whom", "whose", "who", "that") and k < vid for k in vk):  # (2)
+        return False
+    subj = [by[k] for k in vk if (by[k].deprel or "").startswith("nsubj")]
+    if subj and int(subj[0].id) > vid:                                       # (8) saith the Lord, said he
+        return False
+    sform = (subj[0].form or "").lower() if subj else ""
+    feats = getattr(verb, "feats", "") or ""
+    if sform in ("i", "we") and "Tense=Past" not in feats and (verb.form or "").lower() not in (
+            "said", "spake", "spoke", "cried", "answered", "told", "commanded", "asked", "prayed", "wrote", "declared"):
+        return False                                                         # (7) performative binds
+    # the quote's root: the clause the frame governs after it (ccomp / parataxis / obj), or the one given
+    w2w0 = next((x for x in w2 if x.upos != "PUNCT"), None)
+    if qroot is None:
+        # the frame's dependent after it whose words begin at the break (the parse may hang a quote as ccomp,
+        # parataxis, obj, or as an obl: "saying: Wo, wo, unto Jerusalem", 1 Ne 1:13)
+        def sub(k):
+            out, st = {k}, list(kids.get(k, []))
+            while st:
+                d = st.pop(); out.add(d); st += kids.get(d, [])
+            return out
+        cands = [by[k] for k in vk if k > vid and w2w0 is not None and int(w2w0.id) in sub(k)]
+        if not cands:
+            return False
+        qroot = cands[0]
+    qk = kids.get(int(qroot.id), [])
+    # (3) a complementizer anywhere on the quote's root
+    if any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() in ("that", "whether", "if") for k in qk):
+        return False
+    # (4) the break must fall exactly at the quote's first word
+    span, st = {int(qroot.id)}, list(qk)
+    while st:
+        d = st.pop(); span.add(d); st += kids.get(d, [])
+    w2w = [x for x in w2 if x.upos != "PUNCT"]
+    w1w = [x for x in w1 if x.upos != "PUNCT"]
+    if not w2w or int(w2w[0].id) != min(j for j in span if by[j].upos != "PUNCT") or (w1w and int(w1w[-1].id) in span):
+        return False
+    # (1) the quote's first clause: its root and dependents, nested clauses left out
+    first = {int(qroot.id)}
+    st = [k for k in qk if (by[k].deprel or "").split(":")[0] not in _CLAUSE_RELS]
+    while st:
+        d = st.pop(); first.add(d)
+        st += [k for k in kids.get(d, []) if (by[k].deprel or "").split(":")[0] not in _CLAUSE_RELS]
+    fw = [(by[j].form or "").lower() for j in sorted(first) if by[j].upos != "PUNCT"]
+    own = _FIRST if sform in ("i", "we", "me", "us") else set()             # the frame speaker's own person
+    if any(w in _BACKSHIFT for w in fw) and any(w in _FIRST or w in ("he", "she", "they") for w in fw):
+        return False                                                         # backshifted: indirect speech
+    if any((w in _FIRST or w in _SECOND or w in ("here", "now")) and w not in own for w in fw):
         return True
-    return any("Mood=Imp" in (getattr(x, "feats", "") or "") for x in w2[:6])
+    if fw and fw[0] in (_QUOTE_OPEN - {"o", "behold"}):                      # (5)
+        return True
+    return "Mood=Imp" in (getattr(qroot, "feats", "") or "")
 
 
 def is_bare(t, by, kids):
