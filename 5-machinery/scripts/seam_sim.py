@@ -83,11 +83,35 @@ PAIR_MODAL = os.environ.get("SEAM_PAIR_MODAL", "1") == "1"
 W48_PHRASE = os.environ.get("SEAM_W48_PHRASE", "1") == "1"   # w48 all-or-none counts a member with no phrase of its own (wiki: within w48; Stan 18:9)
 # D4 as the matrix defines it: an earlier SISTER unit on the first side opens with the same head,
 # subordinator or preposition in the same function (Stan, Mosiah 18:21 "having … / having …")
-D4_SISTER = os.environ.get("SEAM_D4_SISTER", "0") == "1"   # OFF: rev 2 keys on a comma (framework: punctuation has zero force)
-# a comma-set-off advcl participle is a free clause, not a complement (Mosiah 19:1 "returned, / having searched")
-SUPPLEMENTIVE = os.environ.get("SEAM_SUPPLEMENTIVE", "0") == "1"   # OFF: keys on a comma (framework: punctuation has zero force)
+# framework §2 step 3 D4 as amended by w60 (atu-method 1401c75): (i) a pair, the second directly after
+# the first with no coordinator between, repeating its head / subordinator / frame in the same
+# function; (ii) a series of three or more of the same type, coordinated or not. No punctuation test.
+D4_SISTER = os.environ.get("SEAM_D4_SISTER", "1") == "1"
+D4_REGISTER = os.environ.get("SEAM_D4_REGISTER", "0") == "1"   # D4 weighted by register (+2 heightened, else +1; m47, w37). OFF: +2 on a series outweighs w48 all-or-none and splits Stan's 18:9 and Helaman 8:26 must-nots - to atu-method
+# framework §2 step 1 S-a as amended by w60: a participle clause after its verb is S-a when its three
+# [ours] supplementive tests hold, otherwise review. No punctuation test.
+SUPPLEMENTIVE = os.environ.get("SEAM_SUPPLEMENTIVE", "1") == "1"
+# "1": w60 as framework text - a clause failing a test goes to review. "0" (default until the stand-in passes
+# Stan's 18:21): a passing clause is freed from the complement bars; a failing one is left as the engine had it
+PART_REVIEW = os.environ.get("SEAM_PART_REVIEW", "0") == "1"
+# test (2)'s noun phrase: "any" (w60 as written) or "obj" (only the verb's own object - measured alternative)
+PART_NP = os.environ.get("SEAM_PART_NP", "any")
+# [ours] stand-in lists, compiled for w60 after Quirk's complementation chapters (§16.39ff, §3.49 catenatives)
+# and §15.62 (position / motion verbs); the wiki's pointers, not page-checked here
+CAT_ING = {"avoid", "deny", "detest", "dislike", "enjoy", "escape", "finish", "mind", "miss", "postpone", "risk",
+           "admit", "appreciate", "consider", "delay", "resent", "resist", "begin", "start", "commence",
+           "continue", "cease", "stop", "quit", "keep", "like", "love", "hate", "prefer", "dread", "remember",
+           "forget", "regret", "try", "need", "deserve", "want", "require", "bear", "endure", "forbear",
+           "intend", "propose", "recall", "recollect", "anticipate", "contemplate", "excuse", "forgive",
+           "imagine", "justify", "mention", "suggest", "leave", "fear"}
+CAT_OBJ_ING = {"see", "behold", "hear", "watch", "feel", "notice", "observe", "perceive", "smell", "view", "find",
+               "catch", "keep", "have", "get", "set", "send", "discover", "spy", "leave"}
+POS_MOTION = {"sit", "stand", "lie", "lay", "come", "go", "run", "walk", "ride", "fly", "kneel", "lean", "hurry", "rush",
+              "flee", "hasten"}   # "lay": the parse keeps the past of lie as its own lemma (Alma 31:3 "which lay nearly bordering")
+PART_LOG = {"S-a": 0, "review": 0}
 A27 = os.environ.get("SEAM_A27", "1") == "1"   # a27 fronted-if join-default (ratified); 0 = measurement only
-D4_LOG = []                      # the D4 sister matches, counted for the run summary
+D4_LOG = []
+D4_CAL_BAD = ("alma", (2, 17))   # the D4 known non-case: "contend with the Nephites / with great strength"                      # the D4 sister matches, counted for the run summary
 GROUND_OLD = os.environ.get("SEAM_GROUND_OLD", "0") == "1"   # A/B only: w47/w50 before the grounding audit (1dc31e0)   # m101 applied (f0ac7f9); on once its calibration gate passes (calibrate_new)
 POSITIVE_SIGNS = ("(D3a)", "(D3b", "(D4", "(D5)")   # the only signs that split a join-default site (§2 step 3)
 OLD_BARS = os.environ.get("SEAM_OLD_BARS", "0") == "1"
@@ -642,6 +666,53 @@ def _in_sub(by, j, k):
     return False
 
 
+def _span_end(k, by, kids, seen=()):
+    """The last non-punctuation token of k's subtree."""
+    ends = [k] if by[k].upos != "PUNCT" else []
+    for c in kids.get(k, []):
+        if c not in seen:
+            e = _span_end(c, by, kids, seen + (k,))
+            if e:
+                ends.append(e)
+    return max(ends) if ends else 0
+
+
+def participle_status(t, rel, gov, by, kids, i):
+    """w60 / framework §2 step 1: a participle clause after its verb. None if the unit is not one;
+    "S-a" when all three [ours] supplementive tests hold; else "review". Punctuation is no test.
+    (1) the verb takes no -ing / participle complement ("denied having met"; see / find + object + -ing);
+    (2) no noun phrase the clause could postmodify stands directly before it, unless the clause opens
+        with an auxiliary or "be" (Quirk §15.61: those "generally cannot be postmodifiers");
+    (3) a simple -ing does not directly follow a position or motion verb (sat reading; §15.62)."""
+    if gov is None or gov.upos not in ("VERB", "AUX") or int(gov.id) >= i or rel not in ("advcl", "xcomp"):
+        return None
+    ch = [by[k] for k in kids[int(t.id)]]
+    if any((x.deprel or "").split(":")[0] in ("nsubj", "mark", "expl") for x in ch):
+        return None                      # a finite clause, or marked (to / from / in …): not a bare participle
+    first = by.get(i)
+    aux_open = first is not None and (first.form or "").lower() in ("having", "being") \
+        and (first.deprel or "").split(":")[0] in ("aux", "cop")
+    form = (t.form or "").lower()
+    if not (aux_open or form.endswith(("ing", "ed", "en")) or (t.lemma or "").lower() == "be" and form == "being"):
+        return None
+    if not any(x.upos != "PUNCT" and (x.deprel or "").split(":")[0] not in ("aux", "cop") for x in ch):
+        return None                      # no dependent of its own: not an S-a clause
+    g = (gov.lemma or "").lower()
+    if g in CAT_ING or g in CAT_OBJ_ING:
+        return "review"
+    prev = next((by[j] for j in range(i - 1, 0, -1) if j in by and by[j].upos != "PUNCT"), None)
+    np_before = prev is not None and prev.upos in ("NOUN", "PROPN", "PRON", "NUM")
+    if np_before and PART_NP == "obj":
+        # the noun phrase ending at prev is the governing verb's own object
+        np_before = any((by[k].deprel or "").split(":")[0] in ("obj", "iobj") and _span_end(k, by, kids) == int(prev.id)
+                        for k in kids[int(gov.id)])
+    if np_before and not aux_open and (t.lemma or "").lower() != "be":
+        return "review"
+    if not aux_open and form.endswith("ing") and prev is gov and g in POS_MOTION:
+        return "review"
+    return "S-a"
+
+
 def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     """Why a split here may not be made, tagged by KIND - the kinds are never blurred (Stan
     2026-12-02: "let's just make sure we are being VERY clear on what is 'ungrammatical'"):
@@ -816,9 +887,12 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # rev 2: the comma stands directly before the clause and is the only one after the verb - a pair
     # brackets an aside, and what follows it is still the complement ("were compelled, alone, / to
     # withstand"; "beat him, insomuch / that" is not set off at all)
-    free = SUPPLEMENTIVE and rel == "advcl" and gov is not None and int(gov.id) < i \
-        and (by.get(i - 1) is not None and by[i - 1].form == ",") \
-        and sum(1 for j in range(int(gov.id) + 1, i) if j in by and by[j].form == ",") == 1
+    # w60 (framework §2 step 1, atu-method 1401c75): a participle clause after its verb is S-a when
+    # supplementive - neither complement bar below holds it - and goes to review otherwise
+    ps = participle_status(t, rel, gov, by, kids, i) if SUPPLEMENTIVE else None
+    if ps == "review" and PART_REVIEW:
+        return "[undecided] a participle clause after its verb: complement, postmodifier or free (w60 tests; review)"
+    free = ps == "S-a"
     if gov is not None and nonfinite and not free and rel in ("advcl", "xcomp", "ccomp", "csubj") and int(gov.id) < i and all(
             by[j].upos in ("PART", "ADP", "SCONJ", "PUNCT") or (by[j].deprel or "") in ("compound:prt", "mark")
             for j in range(int(gov.id) + 1, i) if j in by):
@@ -1030,10 +1104,10 @@ def parallel_member(v, a, o, h, rel, by, kids, span):
         sis = [g] + [k for k in kids[g] if k < h and (by[k].deprel or "").startswith("conj")]
     else:
         sis = [k for k in kids[g] if k < h and (by[k].deprel or "") == (by[h].deprel or "")]
-    # rev 2 (all 41 first-run changes read): the twin is the unit just before, across a comma only
-    # ("out of the land of Egypt, / out of the house of bondage"); a twin further back, or with no
-    # comma between, is a second phrase of another kind ("did contend with the Nephites with great
-    # strength"); and the two fill the same slot (not "by night, / by the means of their cords")
+    # w60 (i): the twin is the unit just before - B starts at the token after A ends, with nothing
+    # between but punctuation, which decides nothing (framework: zero force); the two fill the same
+    # slot (not "by night, / by the means of their cords") and both or neither name a participant
+    # (not "contend with the Nephites / with great strength": opponent and manner are two functions)
     for k in sis:
         ok = _opener(k, by, kids, span)
         if not (ok and ok[1] == oh[1] and ok[2] == oh[2] and id(by[ok[0]]) in v.off
@@ -1041,12 +1115,44 @@ def parallel_member(v, a, o, h, rel, by, kids, span):
             continue
         last = max(j for j in range(span[k][0], span[k][1] + 1) if j in by and by[j].upos != "PUNCT")
         gap = [by[j] for j in range(last + 1, oh[0]) if j in by]
-        if not gap or any(x.upos != "PUNCT" for x in gap) or not any(x.form == "," for x in gap):
+        if any(x.upos != "PUNCT" for x in gap):
             continue
         if slot_of(k, by, kids) != slot_of(h, by, kids):
             continue
+        if oh[2] == "case" and bool(bm._participant(by[k])) != bool(bm._participant(by[h])):
+            continue
         return oh[1]
     return None
+
+
+def series_member(h, rel, by, kids, span):
+    """w60 (ii): the unit at the seam is the third or later of a run of sister units of the same type
+    (same head, same relation, same opener role and slot), each starting where the one before ends,
+    with at most a coordinator between - coordinated or not. Not for conj, which the S-b series test
+    above counts."""
+    if rel in ("pred", "root", "conj") or not by[h].head or int(by[h].head) not in by:
+        return False
+    oh = _opener(h, by, kids, span)
+    if not oh or oh[2] not in ("head", "mark", "case"):
+        return False
+    g = int(by[h].head)
+    run = sorted(k for k in kids[g] if k <= h and (by[k].deprel or "") == (by[h].deprel or ""))
+    chain, nxt = [h], h
+    for k in reversed(run[:-1] if run and run[-1] == h else run):
+        ok = _opener(k, by, kids, span)
+        if not ok or ok[2] != oh[2] or slot_of(k, by, kids) != slot_of(h, by, kids):
+            break
+        last = max(j for j in range(span[k][0], span[k][1] + 1) if j in by and by[j].upos != "PUNCT")
+        start = _opener(nxt, by, kids, span)[0]
+        if any(by[j].upos != "PUNCT" and (by[j].deprel or "").split(":")[0] != "cc" for j in range(last + 1, start) if j in by):
+            break
+        chain.append(k); nxt = k
+    return len(chain) >= 3
+
+
+def d4w(t):
+    """D4's weight by register (matrix D4 row; m47, w37): +2 in a heightened speech span, else +1."""
+    return 2 if D4_REGISTER and getattr(t, "register", None) == "HEIGHTENED" else 1
 
 
 def score(v, a, o, b, tys, s, i):
@@ -1105,7 +1211,7 @@ def score(v, a, o, b, tys, s, i):
     if "S-b" in tys:
         hh = int(t.head) if t.head else None
         if hh in by and sum(1 for k in kids[hh] if (by[k].deprel or "").startswith("conj")) >= 2:
-            sc += 1; why.append("[ours] series of three or more (D4; the N=3+ cliff, w46)")
+            sc += d4w(t); why.append(f"[ours] series of three or more (D4; the N=3+ cliff, w46) (+{d4w(t)})")
             if (id(s), hh) in BROKEN_SERIES:
                 sc += W48; why.append(f"[ours w48] the series is already broken: members alike (+{W48})")
             # w48's other half: all or none. A member that cannot stand as a line (under 3 words:
@@ -1132,12 +1238,14 @@ def score(v, a, o, b, tys, s, i):
             sc += 1; why.append("member with its own dependent")
     w0 = (w2[0].form or "").lower()
     if w0 not in ("and", "but", "or") and w0 == (w1[0].form or "").lower():
-        sc += 1; why.append("repeated opener (D4)")
+        sc += d4w(t); why.append(f"repeated opener (D4) (+{d4w(t)})")
     elif D4_SISTER:
         pm = parallel_member(v, a, o, h, rel, by, kids, span)
         if pm:
-            sc += 1; why.append(f"parallel member: repeats '{pm}' in the same function (D4)")
+            sc += d4w(t); why.append(f"parallel member: repeats '{pm}' in the same function (D4 i) (+{d4w(t)})")
             D4_LOG.append(pm)
+        elif series_member(h, rel, by, kids, span):
+            sc += d4w(t); why.append(f"series of three or more of the same type (D4 ii) (+{d4w(t)})")
     low2 = " ".join((x.form or "").lower() for x in w2[:2])
     if w0 == "yea" or low2 == "or rather":
         sc += 1; why.append("marker (D5)")
@@ -1379,7 +1487,10 @@ ANCHORS_SPLIT = {("1nephi", (19, 10)): [
                  # Stan's own lines, 2026-12-02: "... in all places that ye may be in, / even until death,"
                  ("mosiah", (18, 9)): [["even until death"]],
                  # and "... being baptized in the name of the Lord, / as a witness before him ..."
-                 ("mosiah", (18, 10)): [["as a witness before him", "that ye will serve him", "that he may pour"]]}
+                 ("mosiah", (18, 10)): [["as a witness before him", "that ye will serve him", "that he may pour"]],
+                 # Stan, 2026-12-02: "but that they should look forward with one eye, / having one faith and one
+                 # baptism, / having their hearts knit together in unity and in love one towards another."
+                 ("mosiah", (18, 21)): [["having one faith", "having their hearts"]]}
 A19_JOINS = [("mosiah", (2, 21), "that ye may live"), ("mosiah", (2, 21), "yet ye would be"),
              ("mosiah", (12, 33), "if ye keep the commandments"), ("mosiah", (2, 40), "that ye might understand"),
              ("mosiah", (26, 17), "because thou hast established"), ("mosiah", (1, 6), "because we have them"),
@@ -1420,6 +1531,7 @@ MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that op
             # many days there were ...", Stan: "feels like it should be attached, but maybe not?")
             ("mosiah", (18, 9), "and in all things", None),
             ("mosiah", (18, 9), "and in all places", None),     # same line of Stan's: the series stays whole
+            ("mosiah", (18, 21), "and one baptism", None),      # Stan's line, 2026-12-02: "/ having one faith and one baptism, /"
             ("mosiah", (18, 10), "and keep his commandments", None),
             ("mosiah", (18, 7), "there were a goodly number", None)]
 # (Mosiah 18:19 "save it were the things" left this list when the wiki narrowed w50 to exception
@@ -1497,8 +1609,10 @@ def settings_block():
         f"{JD_ONSET} words (framework §2 step 3); lowered threshold {on(JD_LOW)}.",
         "- Seams S-a to S-h (framework §2 step 1; w52 S-h by the closed PREP_VERBS list, w53 even-phrase on a "
         "filled slot, w55, w56); D3(b) only for a fronted frame (w54, ca366ba).",
-        f"- A comma-set-off participle clause (advcl) is free, not a complement: {on(SUPPLEMENTIVE)}.",
-        f"- D4 parallel member (an earlier sister unit repeats the opener in the same function): {on(D4_SISTER)}.",
+        f"- w60 participle clause after its verb: S-a when its three [ours] supplementive tests hold: {on(SUPPLEMENTIVE)}; "
+        f"a clause failing a test goes to review: {on(PART_REVIEW)} (off: left as the engine had it); test (2)'s noun: {PART_NP}.",
+        f"- w60 D4: (i) a pair, the twin directly before with no coordinator; (ii) a series of three or more of the same type: {on(D4_SISTER)}; "
+        f"weighted by register (+2 heightened, else +1): {on(D4_REGISTER)}. No punctuation test in either.",
         f"- m101 pair under one auxiliary: {on(PAIR_MODAL)}. w48 all-or-none counting a member with no phrase "
         f"of its own: {on(W48_PHRASE)}. m90 backward containment: {on(BC)}, reach {BC_REACH}.",
         f"- Describe / identify (a70 v3): {len(DESCRIBED)} describes, {len(IDENTIFIED)} identifies on record; "
@@ -1582,26 +1696,40 @@ def calibrate_new(get):
         "calibration: D4 must find 18:21 '/ having their hearts'"
     assert parallel_member(v, a0, v.off[id(hv[0])], int(hv[0].id), "advcl", by2, kids2, sp2) is None, \
         "calibration: D4 must not fire at 18:21's first 'having'"
+    if D4_CAL_BAD:
+        book, cv = D4_CAL_BAD
+        lines, sents = get(book, cv); v = Verse(lines, sents)
+        hit = [(tk, s2) for s2 in sents for tk in s2 if (tk.form or "").lower() == "with" and
+               [x for x in s2 if int(x.id) < int(tk.id) and x.upos != "PUNCT"][-1:] and
+               ([x for x in s2 if int(x.id) < int(tk.id) and x.upos != "PUNCT"][-1].form or "").lower() == "nephites"]
+        assert hit, f"calibration: {book} {cv} 'Nephites / with' not found"
+        tk, s2 = hit[0]; by2, kids2, sp2 = sp._tree(s2)
+        h2, _b, _k, _s = _unit_head(s2, int(tk.id))
+        assert parallel_member(v, 0, v.off[id(tk)], h2, (by2[h2].deprel or "").split(":")[0], by2, kids2, sp2) is None, \
+            f"calibration: D4 must not fire at {book} {cv} 'contend with the Nephites / with great strength'"
     if SUPPLEMENTIVE:
-        lines, sents = get("mosiah", (19, 1)); v = Verse(lines, sents)
-        hv = [(tk, s2) for s2 in sents for tk in s2 if (tk.form or "").lower() == "having"]
-        assert hv, "calibration: Mosiah 19:1 'having' not found"
-        tk, s2 = hv[0]; o0 = v.off[id(tk)]; b0 = len(al(" ".join(lines)))
-        assert licensed(v, 0, o0, b0, s2, int(tk.id)), "calibration: Mosiah 19:1 'returned, / having searched' must be licensed"
-        # the known non-cases: a complement with no comma ("go about spreading"), one after an aside's
-        # comma pair ("compelled, alone, to withstand"; "all men, everywhere, to repent") and one whose
-        # comma is not directly before it ("beat him, insomuch that") keep their bar. Keyed by the word
-        # before, so the seam itself is tested and not the verse's first "to"
+        # w60 participles: must-find S-a, must-review, and the bars that must hold (atu-method 1401c75)
+        def at(book, cv, form, prev):
+            lines, sents = get(book, cv); v = Verse(lines, sents)
+            for s2 in sents:
+                for tk in s2:
+                    pw = [x for x in s2 if int(x.id) < int(tk.id) and x.upos != "PUNCT"]
+                    if (tk.form or "").lower() == form and pw and (pw[-1].form or "").lower() == prev:
+                        return v, s2, tk, len(al(" ".join(lines)))
+            raise AssertionError(f"calibration: {book} {cv} '{prev} {form}' not found")
+        for book, cv, form, prev, want in (("mosiah", (19, 1), "having", "returned", "S-a"),
+                                           ("2nephi", (2, 11), "having", "dead", "S-a"),
+                                           ("mosiah", (18, 13), "having", "thee", "review")):
+            v, s2, tk, b0 = at(book, cv, form, prev)
+            by2, kids2, _x = sp._tree(s2)
+            h2, _b, _k, _s = _unit_head(s2, int(tk.id)); t2 = by2[h2]
+            got = participle_status(t2, (t2.deprel or "").split(":")[0], by2.get(int(t2.head)), by2, kids2, int(tk.id))
+            assert got == want, f"calibration: w60 {book} {cv} '{prev} / {form}' must be {want}, got {got}"
         for book, cv, form, prev in (("helaman", (16, 22), "spreading", "about"), ("alma", (9, 10), "from", "them"),
                                      ("alma", (43, 13), "to", "alone"), ("3nephi", (11, 32), "to", "everywhere"),
-                                     ("ether", (13, 23), "that", "insomuch")):
-            lines, sents = get(book, cv); v = Verse(lines, sents); b0 = len(al(" ".join(lines)))
-            hit = [(tk, s2) for s2 in sents for tk in s2 if (tk.form or "").lower() == form and [
-                x for x in s2 if int(x.id) < int(tk.id) and x.upos != "PUNCT"][-1:] and (
-                [x for x in s2 if int(x.id) < int(tk.id) and x.upos != "PUNCT"][-1].form or "").lower() == prev]
-            assert hit, f"calibration: {book} {cv} '{prev} {form}' not found"
-            tk, s2 = hit[0]
-            assert not licensed(v, 0, v.off[id(tk)], b0, s2, int(tk.id)), f"calibration: {book} {cv} '/ {form}' must stay barred"
+                                     ("1nephi", (11, 24), "going", "god")):
+            v, s2, tk, b0 = at(book, cv, form, prev)
+            assert not licensed(v, 0, v.off[id(tk)], b0, s2, int(tk.id)), f"calibration: {book} {cv} '{prev} / {form}' must stay barred"
     # a27's site: 1 Ne 4:34 "if thou wilt go down … to my father / thou shalt have place" is it;
     # Mosiah 2:33 "if he listeth to obey him, and remaineth / and dieth" (inside the if-part) is not
     for book, cv, prev, form, want in (("1nephi", (4, 34), "father", "thou", True),
