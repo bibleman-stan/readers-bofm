@@ -1,0 +1,59 @@
+# m111 (b): lever-2 held-out trial (2026-12-03)
+
+**Question (Stan's m111 (b); atu-method's go on 733b8e8):** can two AI readers answer the closed coordination questions well enough to correct the parse? This is the gate a class must pass before it runs on the Book of Mormon. The BoFM run is **not** covered by m111; it needs Stan's separate approval.
+
+**Setup.**
+- Questions: every New Testament question from the PPCHE gold (AV 1611: John, Acts 1–17; Tyndale's NT), plus every question from the PPCEME e2 sermons and histories (Hooker, Smith; Hayward, Stow, by the corpus's own genre field).
+- C1, series membership: does this member join the first member of its list or the one before it?
+- C2, shared subject: which verb heads the shared-subject run?
+- Format: unchanged from the batching check (733b8e8). Punctuation is removed and one word is bracketed. Worked examples come only from OT gold. Options are built from Stanza's own tags and heads, never the gold's.
+- Calls: 18 test questions plus 2 blind calibration items per call, 104 calls per reader, Sonnet and Opus (208 runs). A reader's call that misses either calibration item is not counted.
+  - The calibration items are Gen 13:2 "in cattle, in silver, and in [gold]" (flat) and Gen 4:1 "… and bare Cain and [said]" (nested). They are built from the gold tree and kept out of the example pool.
+- Script: `5-machinery/scripts/ppche/lever2_trial.py full` / `score-full` (fff3c65). Questions and answers stay private with the PPCHE substrate (CC BY-NC-SA).
+
+**Calibration:** Opus missed it in 0 of 104 calls, Sonnet in 1 of 104 (that call is not counted).
+
+## Result
+
+On questions whose options include the gold answer:
+
+| set | class | questions | Stanza wrong | readers agree | fixed | broke | fixed:broke | coverage |
+|---|---|---|---|---|---|---|---|---|
+| NT | C1 | 481 | 131 | 431 (90%) | 88 | 5 | 88:5 | 67% |
+| NT | C2 | 906 | 264 | 829 (92%) | 173 | 13 | 173:13 | 66% |
+| e2 | C1 | 28 | 11 | 26 (93%) | 7 | 0 | 7:0 | 64% |
+| e2 | C2 | 39 | 17 | 34 (87%) | 9 | 0 | 9:0 | 53% |
+
+- **fixed**: both readers gave the gold answer where Stanza was wrong.
+- **broke**: both readers left an answer Stanza had right.
+- **coverage**: fixed ÷ Stanza's wrong calls on these questions.
+
+**Gate (design §4 and atu-method's terms): both classes pass.**
+- C1: NT 88:5 (needs ≥ 3:1), agreement 90% (needs ≥ 85%), e2 7:0 (not net negative).
+- C2: NT 173:13, agreement 92%, e2 9:0.
+
+## Questions whose options miss the gold answer
+
+When Stanza's misparse puts the true partner or head outside the options, no reader can be right. These questions are scored not-fixed, never as reader errors:
+
+| set | class | options miss the gold | Opus answered | Sonnet answered |
+|---|---|---|---|---|
+| NT | C1 | 219 of 705 (31%) | least-bad 179, said not offered 6, unsure 34 | least-bad 214, said not offered 1, unsure 3 |
+| NT | C2 | 124 of 1,038 (12%) | least-bad 88, said not offered 5, unsure 31 | least-bad 119, unsure 4 |
+| e2 | C1 | 22 of 50 (44%) | least-bad 20, unsure 2 | least-bad 22 |
+| e2 | C2 | 24 of 64 (38%) | least-bad 17, said not offered 1, unsure 6 | least-bad 21, unsure 1 |
+
+**Coverage counting these.** Every one of these questions is a Stanza error. Counting them, the agreed answers fix:
+- NT C1: 88 of 350 Stanza errors (25%);
+- NT C2: 173 of 388 (45%);
+- e2 C1: 7 of 33;
+- e2 C2: 9 of 41.
+
+The gate passes on precision, but this is the class's ceiling as built.
+
+**Proposal for the BoFM round** (atu-method's trigger: over 10%): add an option "none of these: name the word" to both classes. Do not add it mid-trial. The share is 31% for C1 and 12% for C2. Readers already tend that way: Opus answered unsure 65 times on the NT questions of this kind, and Sonnet nearly always picked the least-bad option. The named word would be scored as its own answer.
+
+## Next
+
+- The BoFM run needs Stan's approval; the trial does not license it.
+- If approved, both classes are eligible. The "none of these" option is a design change for that round, to be decided first.
