@@ -78,7 +78,8 @@ Last checked against the repo: 2026-12-02.
    "he said"). Added 2026-12-02 from the D4 parallel-member read: 2 Ne 3:14 "of the fruit of my
    loins" hung on "obtained", not "promise" (the one wrong D4 break: "…of the Lord, / of the fruit
    of my loins, shall be fulfilled"); 1 Ne 16:10 "to his great astonishment" and 2 Ne 3:15 "by the
-   power of the Lord" hung on the earlier verb (right line, wrong reason).
+   power of the Lord" hung on the earlier verb (right line, wrong reason). Alma 5:16 "hear the
+   voice of the Lord, saying" hangs "saying" on "imagine" (the guard now bars it regardless, 0910c29).
 7b. **Rebuilt on w60 without the comma, done** (8839848 and the commit after it; framework:
    *"A binding boundary that flips on a comma is a punctuation-driven decision and is
    forbidden"*). D4 register weight on pairs only (m102). Test (2)'s cases settled by two rounds
