@@ -1,0 +1,6785 @@
+{
+ "about": "tree-valid subset of proposed-overlay.json",
+ "corrections": [
+  {
+   "case": "1nephi 13:5",
+   "sent": 0,
+   "id": 50,
+   "form": "bringeth",
+   "head": 24,
+   "deprel": "conj",
+   "was": 41,
+   "question": "B00116"
+  },
+  {
+   "case": "1nephi 13:5",
+   "sent": 0,
+   "id": 41,
+   "form": "yoketh",
+   "head": 24,
+   "deprel": "conj",
+   "was": 33,
+   "question": "B00115"
+  },
+  {
+   "case": "1nephi 18:17",
+   "sent": 0,
+   "id": 50,
+   "form": "suffered",
+   "head": 44,
+   "deprel": "conj",
+   "was": 36,
+   "question": "B00189"
+  },
+  {
+   "case": "1nephi 18:8",
+   "sent": 0,
+   "id": 18,
+   "form": "taken",
+   "head": 10,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00180"
+  },
+  {
+   "case": "1nephi 18:9",
+   "sent": 0,
+   "id": 46,
+   "form": "sing",
+   "head": 42,
+   "deprel": "conj",
+   "was": 40,
+   "question": "B00182"
+  },
+  {
+   "case": "1nephi 1:18",
+   "sent": 0,
+   "id": 43,
+   "form": "began",
+   "head": 36,
+   "deprel": "conj",
+   "was": 34,
+   "question": "B00012"
+  },
+  {
+   "case": "1nephi 1:16",
+   "sent": 0,
+   "id": 48,
+   "form": "spake",
+   "head": 46,
+   "deprel": "conj",
+   "was": 41,
+   "question": "B00011"
+  },
+  {
+   "case": "1nephi 8:30",
+   "sent": 0,
+   "id": 58,
+   "form": "partook",
+   "head": 52,
+   "deprel": "conj",
+   "was": 55,
+   "question": "B00083"
+  },
+  {
+   "case": "1nephi 8:19",
+   "sent": 0,
+   "id": 20,
+   "form": "led",
+   "head": 11,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00073"
+  },
+  {
+   "case": "1nephi 13:40",
+   "sent": 1,
+   "id": 50,
+   "form": "make",
+   "head": 14,
+   "deprel": "conj",
+   "was": 33,
+   "question": "B00126"
+  },
+  {
+   "case": "1nephi 15:11",
+   "sent": 0,
+   "id": 27,
+   "form": "believing",
+   "head": 22,
+   "deprel": "conj",
+   "was": 17,
+   "question": "B00137"
+  },
+  {
+   "case": "1nephi 22:31",
+   "sent": 0,
+   "id": 22,
+   "form": "taught",
+   "head": 18,
+   "deprel": "conj",
+   "was": 15,
+   "question": "B00225"
+  },
+  {
+   "case": "1nephi 13:5",
+   "sent": 0,
+   "id": 36,
+   "form": "bindeth",
+   "head": 24,
+   "deprel": "conj",
+   "was": 33,
+   "question": "B00114"
+  },
+  {
+   "case": "1nephi 12:1",
+   "sent": 0,
+   "id": 16,
+   "form": "behold",
+   "head": 13,
+   "deprel": "conj",
+   "was": 9,
+   "question": "B00105"
+  },
+  {
+   "case": "1nephi 8:6",
+   "sent": 0,
+   "id": 13,
+   "form": "bade",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00067"
+  },
+  {
+   "case": "1nephi 2:7",
+   "sent": 0,
+   "id": 15,
+   "form": "made",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00022"
+  },
+  {
+   "case": "1nephi 6:4",
+   "sent": 0,
+   "id": 35,
+   "form": "saved",
+   "head": 14,
+   "deprel": "conj",
+   "was": 11,
+   "question": "B00058"
+  },
+  {
+   "case": "1nephi 11:1",
+   "sent": 0,
+   "id": 21,
+   "form": "believing",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00095"
+  },
+  {
+   "case": "1nephi 14:16",
+   "sent": 0,
+   "id": 46,
+   "form": "behold",
+   "head": 32,
+   "deprel": "conj",
+   "was": 41,
+   "question": "B00130"
+  },
+  {
+   "case": "1nephi 16:9",
+   "sent": 0,
+   "id": 20,
+   "form": "commanded",
+   "head": 12,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00148"
+  },
+  {
+   "case": "1nephi 19:10",
+   "sent": 0,
+   "id": 95,
+   "form": "buried",
+   "head": 70,
+   "deprel": "conj",
+   "was": 83,
+   "question": "B00195"
+  },
+  {
+   "case": "1nephi 7:20",
+   "sent": 0,
+   "id": 27,
+   "form": "plead",
+   "head": 20,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00065"
+  },
+  {
+   "case": "1nephi 11:24",
+   "sent": 1,
+   "id": 30,
+   "form": "worship",
+   "head": 24,
+   "deprel": "conj",
+   "was": 22,
+   "question": "B00098"
+  },
+  {
+   "case": "1nephi 22:23",
+   "sent": 0,
+   "id": 66,
+   "form": "do",
+   "head": 51,
+   "deprel": "conj",
+   "was": 49,
+   "question": "B00222"
+  },
+  {
+   "case": "1nephi 16:32",
+   "sent": 1,
+   "id": 17,
+   "form": "give",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00156"
+  },
+  {
+   "case": "1nephi 5:9",
+   "sent": 0,
+   "id": 14,
+   "form": "offer",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00054"
+  },
+  {
+   "case": "1nephi 17:7",
+   "sent": 0,
+   "id": 40,
+   "form": "get",
+   "head": 37,
+   "deprel": "conj",
+   "was": 31,
+   "question": "B00163"
+  },
+  {
+   "case": "1nephi 21:1",
+   "sent": 0,
+   "id": 20,
+   "form": "driven",
+   "head": 16,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B00206"
+  },
+  {
+   "case": "1nephi 1:1",
+   "sent": 0,
+   "id": 42,
+   "form": "favored",
+   "head": 7,
+   "deprel": "conj",
+   "was": 15,
+   "question": "B00001"
+  },
+  {
+   "case": "1nephi 12:20",
+   "sent": 0,
+   "id": 11,
+   "form": "saw",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00112"
+  },
+  {
+   "case": "1nephi 16:34",
+   "sent": 0,
+   "id": 12,
+   "form": "buried",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00157"
+  },
+  {
+   "case": "1nephi 20:1",
+   "sent": 0,
+   "id": 22,
+   "form": "come",
+   "head": 13,
+   "deprel": "conj",
+   "was": 1,
+   "question": "B00203"
+  },
+  {
+   "case": "1nephi 18:9",
+   "sent": 0,
+   "id": 50,
+   "form": "speak",
+   "head": 42,
+   "deprel": "conj",
+   "was": 33,
+   "question": "B00183"
+  },
+  {
+   "case": "1nephi 10:17",
+   "sent": 0,
+   "id": 85,
+   "form": "know",
+   "head": 79,
+   "deprel": "conj",
+   "was": 74,
+   "question": "B00092"
+  },
+  {
+   "case": "1nephi 17:43",
+   "sent": 0,
+   "id": 55,
+   "form": "save",
+   "head": 53,
+   "deprel": "conj",
+   "was": 48,
+   "question": "B00173"
+  },
+  {
+   "case": "1nephi 2:1",
+   "sent": 0,
+   "id": 24,
+   "form": "said",
+   "head": 11,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B00018"
+  },
+  {
+   "case": "1nephi 3:24",
+   "sent": 0,
+   "id": 14,
+   "form": "desired",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00034"
+  },
+  {
+   "case": "1nephi 16:10",
+   "sent": 0,
+   "id": 16,
+   "form": "went",
+   "head": 10,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00149"
+  },
+  {
+   "case": "1nephi 8:22",
+   "sent": 0,
+   "id": 13,
+   "form": "commence",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00074"
+  },
+  {
+   "case": "1nephi 5:21",
+   "sent": 0,
+   "id": 18,
+   "form": "found",
+   "head": 4,
+   "deprel": "conj",
+   "was": 15,
+   "question": "B00057"
+  },
+  {
+   "case": "1nephi 19:14",
+   "sent": 0,
+   "id": 15,
+   "form": "despised",
+   "head": 4,
+   "deprel": "conj",
+   "was": 9,
+   "question": "B00197"
+  },
+  {
+   "case": "1nephi 14:9",
+   "sent": 0,
+   "id": 15,
+   "form": "behold",
+   "head": 12,
+   "deprel": "conj",
+   "was": 8,
+   "question": "B00128"
+  },
+  {
+   "case": "1nephi 19:13",
+   "sent": 0,
+   "id": 31,
+   "form": "turn",
+   "head": 24,
+   "deprel": "conj",
+   "was": 17,
+   "question": "B00196"
+  },
+  {
+   "case": "1nephi 15:24",
+   "sent": 0,
+   "id": 26,
+   "form": "hold",
+   "head": 17,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00142"
+  },
+  {
+   "case": "1nephi 16:26",
+   "sent": 0,
+   "id": 22,
+   "form": "behold",
+   "head": 16,
+   "deprel": "conj",
+   "was": 12,
+   "question": "B00153"
+  },
+  {
+   "case": "1nephi 17:30",
+   "sent": 0,
+   "id": 24,
+   "form": "giving",
+   "head": 15,
+   "deprel": "conj",
+   "was": 19,
+   "question": "B00168"
+  },
+  {
+   "case": "1nephi 13:34",
+   "sent": 0,
+   "id": 64,
+   "form": "smitten",
+   "head": 58,
+   "deprel": "conj",
+   "was": 48,
+   "question": "B00122"
+  },
+  {
+   "case": "2nephi 25:16",
+   "sent": 0,
+   "id": 88,
+   "form": "look",
+   "head": 68,
+   "deprel": "conj",
+   "was": 13,
+   "question": "B00403"
+  },
+  {
+   "case": "2nephi 8:13",
+   "sent": 0,
+   "id": 16,
+   "form": "laid",
+   "head": 10,
+   "deprel": "conj",
+   "was": 2,
+   "question": "B00283"
+  },
+  {
+   "case": "2nephi 25:27",
+   "sent": 0,
+   "id": 42,
+   "form": "know",
+   "head": 31,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B00412"
+  },
+  {
+   "case": "2nephi 1:18",
+   "sent": 0,
+   "id": 34,
+   "form": "led",
+   "head": 20,
+   "deprel": "conj",
+   "was": 30,
+   "question": "B00234"
+  },
+  {
+   "case": "2nephi 25:14",
+   "sent": 0,
+   "id": 20,
+   "form": "manifested",
+   "head": 13,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B00401"
+  },
+  {
+   "case": "2nephi 24:1",
+   "sent": 0,
+   "id": 17,
+   "form": "set",
+   "head": 5,
+   "deprel": "conj",
+   "was": 13,
+   "question": "B00389"
+  },
+  {
+   "case": "2nephi 10:20",
+   "sent": 0,
+   "id": 29,
+   "form": "lay",
+   "head": 25,
+   "deprel": "conj",
+   "was": 23,
+   "question": "B00317"
+  },
+  {
+   "case": "2nephi 31:20",
+   "sent": 1,
+   "id": 17,
+   "form": "endure",
+   "head": 6,
+   "deprel": "conj",
+   "was": 9,
+   "question": "B00479"
+  },
+  {
+   "case": "2nephi 16:9",
+   "sent": 0,
+   "id": 21,
+   "form": "see",
+   "head": 11,
+   "deprel": "conj",
+   "was": 17,
+   "question": "B00343"
+  },
+  {
+   "case": "2nephi 23:11",
+   "sent": 0,
+   "id": 30,
+   "form": "lay",
+   "head": 19,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B00387"
+  },
+  {
+   "case": "2nephi 24:4",
+   "sent": 0,
+   "id": 25,
+   "form": "say",
+   "head": 14,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B00390"
+  },
+  {
+   "case": "2nephi 31:13",
+   "sent": 0,
+   "id": 37,
+   "form": "repenting",
+   "head": 13,
+   "deprel": "conj",
+   "was": 23,
+   "question": "B00473"
+  },
+  {
+   "case": "2nephi 17:6",
+   "sent": 0,
+   "id": 22,
+   "form": "set",
+   "head": 14,
+   "deprel": "conj",
+   "was": 1,
+   "question": "B00353"
+  },
+  {
+   "case": "2nephi 13:12",
+   "sent": 1,
+   "id": 14,
+   "form": "destroy",
+   "head": 9,
+   "deprel": "conj",
+   "was": 12,
+   "question": "B00324"
+  },
+  {
+   "case": "2nephi 32:8",
+   "sent": 0,
+   "id": 65,
+   "form": "teacheth",
+   "head": 57,
+   "deprel": "conj",
+   "was": 47,
+   "question": "B00483"
+  },
+  {
+   "case": "2nephi 26:5",
+   "sent": 0,
+   "id": 53,
+   "form": "grind",
+   "head": 44,
+   "deprel": "conj",
+   "was": 48,
+   "question": "B00419"
+  },
+  {
+   "case": "2nephi 25:20",
+   "sent": 1,
+   "id": 58,
+   "form": "gave",
+   "head": 8,
+   "deprel": "conj",
+   "was": 26,
+   "question": "B00406"
+  },
+  {
+   "case": "2nephi 9:8",
+   "sent": 1,
+   "id": 31,
+   "form": "became",
+   "head": 20,
+   "deprel": "conj",
+   "was": 14,
+   "question": "B00293"
+  },
+  {
+   "case": "2nephi 2:8",
+   "sent": 0,
+   "id": 65,
+   "form": "taketh",
+   "head": 55,
+   "deprel": "conj",
+   "was": 37,
+   "question": "B00241"
+  },
+  {
+   "case": "2nephi 2:28",
+   "sent": 0,
+   "id": 33,
+   "form": "choose",
+   "head": 12,
+   "deprel": "conj",
+   "was": 27,
+   "question": "B00245"
+  },
+  {
+   "case": "2nephi 15:29",
+   "sent": 0,
+   "id": 23,
+   "form": "carry",
+   "head": 12,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00340"
+  },
+  {
+   "case": "2nephi 15:19",
+   "sent": 0,
+   "id": 9,
+   "form": "hasten",
+   "head": 6,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B00333"
+  },
+  {
+   "case": "2nephi 1:18",
+   "sent": 0,
+   "id": 30,
+   "form": "hated",
+   "head": 20,
+   "deprel": "conj",
+   "was": 7,
+   "question": "B00233"
+  },
+  {
+   "case": "2nephi 1:10",
+   "sent": 0,
+   "id": 60,
+   "form": "having",
+   "head": 30,
+   "deprel": "conj",
+   "was": 44,
+   "question": "B00228"
+  },
+  {
+   "case": "2nephi 28:9",
+   "sent": 0,
+   "id": 33,
+   "form": "seek",
+   "head": 10,
+   "deprel": "conj",
+   "was": 25,
+   "question": "B00452"
+  },
+  {
+   "case": "2nephi 27:15",
+   "sent": 1,
+   "id": 9,
+   "form": "deliver",
+   "head": 1,
+   "deprel": "conj",
+   "was": 7,
+   "question": "B00435"
+  },
+  {
+   "case": "2nephi 24:22",
+   "sent": 0,
+   "id": 16,
+   "form": "cut",
+   "head": 4,
+   "deprel": "conj",
+   "was": 9,
+   "question": "B00397"
+  },
+  {
+   "case": "2nephi 9:23",
+   "sent": 0,
+   "id": 13,
+   "form": "baptized",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00299"
+  },
+  {
+   "case": "2nephi 28:16",
+   "sent": 0,
+   "id": 23,
+   "form": "say",
+   "head": 5,
+   "deprel": "conj",
+   "was": 1,
+   "question": "B00455"
+  },
+  {
+   "case": "2nephi 9:50",
+   "sent": 0,
+   "id": 27,
+   "form": "eat",
+   "head": 24,
+   "deprel": "conj",
+   "was": 25,
+   "question": "B00310"
+  },
+  {
+   "case": "2nephi 28:15",
+   "sent": 0,
+   "id": 40,
+   "form": "pervert",
+   "head": 36,
+   "deprel": "conj",
+   "was": 28,
+   "question": "B00453"
+  },
+  {
+   "case": "2nephi 33:9",
+   "sent": 0,
+   "id": 35,
+   "form": "walk",
+   "head": 23,
+   "deprel": "conj",
+   "was": 18,
+   "question": "B00488"
+  },
+  {
+   "case": "2nephi 10:20",
+   "sent": 0,
+   "id": 36,
+   "form": "hang",
+   "head": 25,
+   "deprel": "conj",
+   "was": 23,
+   "question": "B00318"
+  },
+  {
+   "case": "2nephi 20:14",
+   "sent": 0,
+   "id": 45,
+   "form": "peeped",
+   "head": 35,
+   "deprel": "conj",
+   "was": 40,
+   "question": "B00378"
+  },
+  {
+   "case": "2nephi 16:10",
+   "sent": 0,
+   "id": 41,
+   "form": "converted",
+   "head": 22,
+   "deprel": "conj",
+   "was": 28,
+   "question": "B00347"
+  },
+  {
+   "case": "2nephi 27:32",
+   "sent": 0,
+   "id": 26,
+   "form": "turn",
+   "head": 4,
+   "deprel": "conj",
+   "was": 14,
+   "question": "B00442"
+  },
+  {
+   "case": "2nephi 9:18",
+   "sent": 0,
+   "id": 39,
+   "form": "despised",
+   "head": 31,
+   "deprel": "conj",
+   "was": 20,
+   "question": "B00298"
+  },
+  {
+   "case": "2nephi 25:20",
+   "sent": 1,
+   "id": 19,
+   "form": "gave",
+   "head": 8,
+   "deprel": "conj",
+   "was": 6,
+   "question": "B00405"
+  },
+  {
+   "case": "2nephi 1:10",
+   "sent": 0,
+   "id": 82,
+   "form": "brought",
+   "head": 60,
+   "deprel": "conj",
+   "was": 65,
+   "question": "B00230"
+  },
+  {
+   "case": "2nephi 26:15",
+   "sent": 0,
+   "id": 51,
+   "form": "raised",
+   "head": 33,
+   "deprel": "conj",
+   "was": 42,
+   "question": "B00423"
+  },
+  {
+   "case": "2nephi 3:11",
+   "sent": 0,
+   "id": 52,
+   "form": "convincing",
+   "head": 39,
+   "deprel": "conj",
+   "was": 45,
+   "question": "B00247"
+  },
+  {
+   "case": "2nephi 33:2",
+   "sent": 0,
+   "id": 35,
+   "form": "esteem",
+   "head": 27,
+   "deprel": "conj",
+   "was": 33,
+   "question": "B00484"
+  },
+  {
+   "case": "2nephi 28:30",
+   "sent": 0,
+   "id": 45,
+   "form": "lend",
+   "head": 39,
+   "deprel": "conj",
+   "was": 35,
+   "question": "B00459"
+  },
+  {
+   "case": "2nephi 25:16",
+   "sent": 0,
+   "id": 73,
+   "form": "worship",
+   "head": 68,
+   "deprel": "conj",
+   "was": 64,
+   "question": "B00402"
+  },
+  {
+   "case": "2nephi 9:2",
+   "sent": 0,
+   "id": 62,
+   "form": "established",
+   "head": 50,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B00288"
+  },
+  {
+   "case": "2nephi 9:9",
+   "sent": 0,
+   "id": 70,
+   "form": "stirreth",
+   "head": 60,
+   "deprel": "conj",
+   "was": 54,
+   "question": "B00295"
+  },
+  {
+   "case": "2nephi 24:21",
+   "sent": 0,
+   "id": 25,
+   "form": "fill",
+   "head": 17,
+   "deprel": "conj",
+   "was": 1,
+   "question": "B00396"
+  },
+  {
+   "case": "2nephi 5:15",
+   "sent": 0,
+   "id": 13,
+   "form": "work",
+   "head": 8,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B00266"
+  },
+  {
+   "case": "2nephi 12:3",
+   "sent": 0,
+   "id": 13,
+   "form": "let",
+   "head": 9,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B00321"
+  },
+  {
+   "case": "2nephi 12:6",
+   "sent": 0,
+   "id": 26,
+   "form": "hearken",
+   "head": 20,
+   "deprel": "conj",
+   "was": 8,
+   "question": "B00322"
+  },
+  {
+   "case": "2nephi 19:7",
+   "sent": 0,
+   "id": 29,
+   "form": "establish",
+   "head": 24,
+   "deprel": "conj",
+   "was": 9,
+   "question": "B00371"
+  },
+  {
+   "case": "2nephi 31:14",
+   "sent": 0,
+   "id": 64,
+   "form": "speak",
+   "head": 24,
+   "deprel": "conj",
+   "was": 51,
+   "question": "B00478"
+  },
+  {
+   "case": "2nephi 19:18",
+   "sent": 0,
+   "id": 18,
+   "form": "kindle",
+   "head": 10,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00372"
+  },
+  {
+   "case": "2nephi 18:1",
+   "sent": 0,
+   "id": 19,
+   "form": "write",
+   "head": 12,
+   "deprel": "conj",
+   "was": 8,
+   "question": "B00358"
+  },
+  {
+   "case": "2nephi 27:25",
+   "sent": 0,
+   "id": 23,
+   "form": "removed",
+   "head": 5,
+   "deprel": "conj",
+   "was": 18,
+   "question": "B00438"
+  },
+  {
+   "case": "2nephi 16:13",
+   "sent": 0,
+   "id": 17,
+   "form": "eaten",
+   "head": 12,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B00349"
+  },
+  {
+   "case": "2nephi 9:51",
+   "sent": 1,
+   "id": 38,
+   "form": "let",
+   "head": 1,
+   "deprel": "conj",
+   "was": 35,
+   "question": "B00313"
+  },
+  {
+   "case": "2nephi 3:24",
+   "sent": 0,
+   "id": 43,
+   "form": "do",
+   "head": 38,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B00251"
+  },
+  {
+   "case": "2nephi 20:6",
+   "sent": 0,
+   "id": 30,
+   "form": "take",
+   "head": 24,
+   "deprel": "conj",
+   "was": 19,
+   "question": "B00373"
+  },
+  {
+   "case": "2nephi 33:9",
+   "sent": 0,
+   "id": 46,
+   "form": "continue",
+   "head": 23,
+   "deprel": "conj",
+   "was": 35,
+   "question": "B00489"
+  },
+  {
+   "case": "2nephi 9:3",
+   "sent": 0,
+   "id": 19,
+   "form": "lift",
+   "head": 16,
+   "deprel": "conj",
+   "was": 8,
+   "question": "B00289"
+  },
+  {
+   "case": "2nephi 9:9",
+   "sent": 0,
+   "id": 34,
+   "form": "remain",
+   "head": 23,
+   "deprel": "conj",
+   "was": 13,
+   "question": "B00294"
+  },
+  {
+   "case": "2nephi 4:12",
+   "sent": 1,
+   "id": 12,
+   "form": "buried",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00254"
+  },
+  {
+   "case": "2nephi 9:5",
+   "sent": 0,
+   "id": 57,
+   "form": "die",
+   "head": 48,
+   "deprel": "conj",
+   "was": 39,
+   "question": "B00291"
+  },
+  {
+   "case": "2nephi 26:15",
+   "sent": 0,
+   "id": 42,
+   "form": "laid",
+   "head": 33,
+   "deprel": "conj",
+   "was": 12,
+   "question": "B00422"
+  },
+  {
+   "case": "4nephi 1:5",
+   "sent": 0,
+   "id": 29,
+   "form": "cause",
+   "head": 19,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02676"
+  },
+  {
+   "case": "4nephi 1:27",
+   "sent": 0,
+   "id": 61,
+   "form": "administer",
+   "head": 53,
+   "deprel": "conj",
+   "was": 41,
+   "question": "B02685"
+  },
+  {
+   "case": "4nephi 1:5",
+   "sent": 0,
+   "id": 24,
+   "form": "raise",
+   "head": 19,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02675"
+  },
+  {
+   "case": "4nephi 1:10",
+   "sent": 0,
+   "id": 26,
+   "form": "became",
+   "head": 16,
+   "deprel": "conj",
+   "was": 21,
+   "question": "B02678"
+  },
+  {
+   "case": "alma 56:33",
+   "sent": 1,
+   "id": 18,
+   "form": "came",
+   "head": 10,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B01888"
+  },
+  {
+   "case": "alma 51:15",
+   "sent": 0,
+   "id": 50,
+   "form": "put",
+   "head": 41,
+   "deprel": "conj",
+   "was": 45,
+   "question": "B01809"
+  },
+  {
+   "case": "alma 8:13",
+   "sent": 0,
+   "id": 20,
+   "form": "spit",
+   "head": 6,
+   "deprel": "conj",
+   "was": 10,
+   "question": "B01187"
+  },
+  {
+   "case": "alma 52:16",
+   "sent": 0,
+   "id": 22,
+   "form": "retake",
+   "head": 12,
+   "deprel": "conj",
+   "was": 9,
+   "question": "B01841"
+  },
+  {
+   "case": "alma 17:39",
+   "sent": 0,
+   "id": 29,
+   "form": "went",
+   "head": 14,
+   "deprel": "conj",
+   "was": 11,
+   "question": "B01360"
+  },
+  {
+   "case": "alma 10:16",
+   "sent": 0,
+   "id": 24,
+   "form": "contradict",
+   "head": 19,
+   "deprel": "conj",
+   "was": 17,
+   "question": "B01227"
+  },
+  {
+   "case": "alma 12:1",
+   "sent": 0,
+   "id": 32,
+   "form": "seeing",
+   "head": 4,
+   "deprel": "conj",
+   "was": 46,
+   "question": "B01239"
+  },
+  {
+   "case": "alma 47:36",
+   "sent": 0,
+   "id": 84,
+   "form": "forgetting",
+   "head": 61,
+   "deprel": "conj",
+   "was": 70,
+   "question": "B01754"
+  },
+  {
+   "case": "alma 51:15",
+   "sent": 0,
+   "id": 34,
+   "form": "give",
+   "head": 30,
+   "deprel": "conj",
+   "was": 8,
+   "question": "B01808"
+  },
+  {
+   "case": "alma 54:24",
+   "sent": 0,
+   "id": 25,
+   "form": "maintain",
+   "head": 19,
+   "deprel": "conj",
+   "was": 17,
+   "question": "B01868"
+  },
+  {
+   "case": "alma 26:5",
+   "sent": 0,
+   "id": 23,
+   "form": "reap",
+   "head": 16,
+   "deprel": "conj",
+   "was": 6,
+   "question": "B01484"
+  },
+  {
+   "case": "alma 5:41",
+   "sent": 0,
+   "id": 51,
+   "form": "follow",
+   "head": 44,
+   "deprel": "conj",
+   "was": 35,
+   "question": "B01146"
+  },
+  {
+   "case": "alma 14:19",
+   "sent": 0,
+   "id": 14,
+   "form": "said",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01298"
+  },
+  {
+   "case": "alma 53:1",
+   "sent": 0,
+   "id": 20,
+   "form": "compel",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01853"
+  },
+  {
+   "case": "alma 46:28",
+   "sent": 0,
+   "id": 20,
+   "form": "sent",
+   "head": 15,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B01719"
+  },
+  {
+   "case": "alma 51:14",
+   "sent": 0,
+   "id": 14,
+   "form": "saw",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01807"
+  },
+  {
+   "case": "alma 45:19",
+   "sent": 0,
+   "id": 32,
+   "form": "buried",
+   "head": 25,
+   "deprel": "conj",
+   "was": 17,
+   "question": "B01704"
+  },
+  {
+   "case": "alma 55:20",
+   "sent": 0,
+   "id": 28,
+   "form": "given",
+   "head": 11,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B01876"
+  },
+  {
+   "case": "alma 50:39",
+   "sent": 0,
+   "id": 65,
+   "form": "grant",
+   "head": 48,
+   "deprel": "conj",
+   "was": 53,
+   "question": "B01797"
+  },
+  {
+   "case": "alma 5:57",
+   "sent": 0,
+   "id": 35,
+   "form": "touch",
+   "head": 22,
+   "deprel": "conj",
+   "was": 32,
+   "question": "B01159"
+  },
+  {
+   "case": "alma 19:3",
+   "sent": 0,
+   "id": 15,
+   "form": "went",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01379"
+  },
+  {
+   "case": "alma 60:21",
+   "sent": 0,
+   "id": 22,
+   "form": "make",
+   "head": 15,
+   "deprel": "conj",
+   "was": 10,
+   "question": "B01947"
+  },
+  {
+   "case": "alma 8:1",
+   "sent": 0,
+   "id": 32,
+   "form": "established",
+   "head": 18,
+   "deprel": "conj",
+   "was": 9,
+   "question": "B01183"
+  },
+  {
+   "case": "alma 22:28",
+   "sent": 0,
+   "id": 79,
+   "form": "bordering",
+   "head": 23,
+   "deprel": "conj",
+   "was": 69,
+   "question": "B01433"
+  },
+  {
+   "case": "alma 34:38",
+   "sent": 0,
+   "id": 18,
+   "form": "take",
+   "head": 14,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01588"
+  },
+  {
+   "case": "alma 34:15",
+   "sent": 0,
+   "id": 39,
+   "form": "bringeth",
+   "head": 35,
+   "deprel": "conj",
+   "was": 27,
+   "question": "B01577"
+  },
+  {
+   "case": "alma 52:9",
+   "sent": 0,
+   "id": 17,
+   "form": "secure",
+   "head": 11,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B01833"
+  },
+  {
+   "case": "alma 56:7",
+   "sent": 0,
+   "id": 32,
+   "form": "take",
+   "head": 24,
+   "deprel": "conj",
+   "was": 30,
+   "question": "B01884"
+  },
+  {
+   "case": "alma 7:9",
+   "sent": 1,
+   "id": 20,
+   "form": "walk",
+   "head": 8,
+   "deprel": "conj",
+   "was": 1,
+   "question": "B01169"
+  },
+  {
+   "case": "alma 19:12",
+   "sent": 0,
+   "id": 42,
+   "form": "blessed",
+   "head": 34,
+   "deprel": "conj",
+   "was": 37,
+   "question": "B01382"
+  },
+  {
+   "case": "alma 10:19",
+   "sent": 0,
+   "id": 24,
+   "form": "having",
+   "head": 19,
+   "deprel": "conj",
+   "was": 17,
+   "question": "B01229"
+  },
+  {
+   "case": "alma 46:28",
+   "sent": 0,
+   "id": 35,
+   "form": "gathered",
+   "head": 15,
+   "deprel": "conj",
+   "was": 20,
+   "question": "B01720"
+  },
+  {
+   "case": "alma 7:9",
+   "sent": 1,
+   "id": 12,
+   "form": "prepare",
+   "head": 8,
+   "deprel": "conj",
+   "was": 1,
+   "question": "B01168"
+  },
+  {
+   "case": "alma 13:28",
+   "sent": 0,
+   "id": 21,
+   "form": "pray",
+   "head": 5,
+   "deprel": "conj",
+   "was": 19,
+   "question": "B01277"
+  },
+  {
+   "case": "alma 18:36",
+   "sent": 0,
+   "id": 38,
+   "form": "rehearsed",
+   "head": 10,
+   "deprel": "conj",
+   "was": 26,
+   "question": "B01371"
+  },
+  {
+   "case": "alma 52:2",
+   "sent": 0,
+   "id": 38,
+   "form": "sought",
+   "head": 15,
+   "deprel": "conj",
+   "was": 26,
+   "question": "B01830"
+  },
+  {
+   "case": "alma 52:12",
+   "sent": 0,
+   "id": 43,
+   "form": "marched",
+   "head": 9,
+   "deprel": "conj",
+   "was": 33,
+   "question": "B01838"
+  },
+  {
+   "case": "alma 57:13",
+   "sent": 0,
+   "id": 35,
+   "form": "put",
+   "head": 30,
+   "deprel": "conj",
+   "was": 25,
+   "question": "B01902"
+  },
+  {
+   "case": "alma 12:1",
+   "sent": 0,
+   "id": 26,
+   "form": "deceiving",
+   "head": 24,
+   "deprel": "conj",
+   "was": 20,
+   "question": "B01238"
+  },
+  {
+   "case": "alma 23:3",
+   "sent": 0,
+   "id": 113,
+   "form": "commit",
+   "head": 96,
+   "deprel": "conj",
+   "was": 108,
+   "question": "B01442"
+  },
+  {
+   "case": "alma 25:12",
+   "sent": 0,
+   "id": 56,
+   "form": "behold",
+   "head": 3,
+   "deprel": "conj",
+   "was": 61,
+   "question": "B01480"
+  },
+  {
+   "case": "alma 24:7",
+   "sent": 0,
+   "id": 50,
+   "form": "convince",
+   "head": 44,
+   "deprel": "conj",
+   "was": 33,
+   "question": "B01451"
+  },
+  {
+   "case": "alma 14:2",
+   "sent": 0,
+   "id": 47,
+   "form": "reviled",
+   "head": 41,
+   "deprel": "conj",
+   "was": 37,
+   "question": "B01283"
+  },
+  {
+   "case": "alma 56:57",
+   "sent": 0,
+   "id": 66,
+   "form": "took",
+   "head": 56,
+   "deprel": "conj",
+   "was": 28,
+   "question": "B01898"
+  },
+  {
+   "case": "alma 30:28",
+   "sent": 0,
+   "id": 32,
+   "form": "brought",
+   "head": 23,
+   "deprel": "conj",
+   "was": 6,
+   "question": "B01529"
+  },
+  {
+   "case": "alma 17:20",
+   "sent": 0,
+   "id": 57,
+   "form": "retain",
+   "head": 52,
+   "deprel": "conj",
+   "was": 44,
+   "question": "B01348"
+  },
+  {
+   "case": "alma 17:10",
+   "sent": 0,
+   "id": 17,
+   "form": "said",
+   "head": 10,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01340"
+  },
+  {
+   "case": "alma 37:37",
+   "sent": 0,
+   "id": 49,
+   "form": "let",
+   "head": 26,
+   "deprel": "conj",
+   "was": 35,
+   "question": "B01624"
+  },
+  {
+   "case": "alma 46:8",
+   "sent": 0,
+   "id": 28,
+   "form": "led",
+   "head": 22,
+   "deprel": "conj",
+   "was": 11,
+   "question": "B01707"
+  },
+  {
+   "case": "alma 11:44",
+   "sent": 0,
+   "id": 75,
+   "form": "arraigned",
+   "head": 53,
+   "deprel": "conj",
+   "was": 72,
+   "question": "B01237"
+  },
+  {
+   "case": "alma 1:22",
+   "sent": 0,
+   "id": 15,
+   "form": "began",
+   "head": 9,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B01093"
+  },
+  {
+   "case": "alma 60:2",
+   "sent": 0,
+   "id": 34,
+   "form": "arm",
+   "head": 29,
+   "deprel": "conj",
+   "was": 27,
+   "question": "B01938"
+  },
+  {
+   "case": "alma 26:29",
+   "sent": 0,
+   "id": 76,
+   "form": "bound",
+   "head": 71,
+   "deprel": "conj",
+   "was": 74,
+   "question": "B01498"
+  },
+  {
+   "case": "alma 2:9",
+   "sent": 0,
+   "id": 14,
+   "form": "consecrate",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01102"
+  },
+  {
+   "case": "alma 22:16",
+   "sent": 0,
+   "id": 34,
+   "form": "bow",
+   "head": 26,
+   "deprel": "conj",
+   "was": 16,
+   "question": "B01421"
+  },
+  {
+   "case": "alma 32:19",
+   "sent": 0,
+   "id": 35,
+   "form": "falleth",
+   "head": 25,
+   "deprel": "conj",
+   "was": 29,
+   "question": "B01554"
+  },
+  {
+   "case": "alma 47:27",
+   "sent": 1,
+   "id": 12,
+   "form": "pursue",
+   "head": 8,
+   "deprel": "conj",
+   "was": 2,
+   "question": "B01745"
+  },
+  {
+   "case": "alma 57:28",
+   "sent": 0,
+   "id": 21,
+   "form": "buried",
+   "head": 12,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B01907"
+  },
+  {
+   "case": "alma 44:7",
+   "sent": 0,
+   "id": 32,
+   "form": "inflict",
+   "head": 27,
+   "deprel": "conj",
+   "was": 21,
+   "question": "B01685"
+  },
+  {
+   "case": "alma 11:41",
+   "sent": 0,
+   "id": 45,
+   "form": "judged",
+   "head": 34,
+   "deprel": "conj",
+   "was": 30,
+   "question": "B01234"
+  },
+  {
+   "case": "alma 15:18",
+   "sent": 0,
+   "id": 36,
+   "form": "administer",
+   "head": 15,
+   "deprel": "conj",
+   "was": 27,
+   "question": "B01323"
+  },
+  {
+   "case": "alma 47:29",
+   "sent": 0,
+   "id": 35,
+   "form": "joined",
+   "head": 17,
+   "deprel": "conj",
+   "was": 27,
+   "question": "B01749"
+  },
+  {
+   "case": "alma 60:2",
+   "sent": 0,
+   "id": 55,
+   "form": "send",
+   "head": 29,
+   "deprel": "conj",
+   "was": 34,
+   "question": "B01939"
+  },
+  {
+   "case": "alma 62:38",
+   "sent": 0,
+   "id": 15,
+   "form": "came",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01996"
+  },
+  {
+   "case": "alma 21:4",
+   "sent": 0,
+   "id": 17,
+   "form": "began",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01412"
+  },
+  {
+   "case": "alma 37:4",
+   "sent": 0,
+   "id": 27,
+   "form": "kept",
+   "head": 15,
+   "deprel": "conj",
+   "was": 6,
+   "question": "B01613"
+  },
+  {
+   "case": "alma 30:39",
+   "sent": 0,
+   "id": 19,
+   "form": "deny",
+   "head": 9,
+   "deprel": "conj",
+   "was": 13,
+   "question": "B01533"
+  },
+  {
+   "case": "alma 26:14",
+   "sent": 0,
+   "id": 21,
+   "form": "loosed",
+   "head": 13,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B01486"
+  },
+  {
+   "case": "alma 18:41",
+   "sent": 0,
+   "id": 33,
+   "form": "have",
+   "head": 15,
+   "deprel": "conj",
+   "was": 26,
+   "question": "B01374"
+  },
+  {
+   "case": "alma 27:14",
+   "sent": 0,
+   "id": 29,
+   "form": "departed",
+   "head": 3,
+   "deprel": "conj",
+   "was": 20,
+   "question": "B01509"
+  },
+  {
+   "case": "alma 25:13",
+   "sent": 0,
+   "id": 47,
+   "form": "join",
+   "head": 30,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01481"
+  },
+  {
+   "case": "alma 59:9",
+   "sent": 0,
+   "id": 31,
+   "form": "knowing",
+   "head": 6,
+   "deprel": "conj",
+   "was": 10,
+   "question": "B01935"
+  },
+  {
+   "case": "alma 17:39",
+   "sent": 0,
+   "id": 18,
+   "form": "returned",
+   "head": 14,
+   "deprel": "conj",
+   "was": 11,
+   "question": "B01359"
+  },
+  {
+   "case": "alma 48:24",
+   "sent": 0,
+   "id": 49,
+   "form": "gone",
+   "head": 38,
+   "deprel": "conj",
+   "was": 45,
+   "question": "B01767"
+  },
+  {
+   "case": "alma 15:10",
+   "sent": 0,
+   "id": 23,
+   "form": "heal",
+   "head": 16,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B01314"
+  },
+  {
+   "case": "alma 33:23",
+   "sent": 0,
+   "id": 27,
+   "form": "nourish",
+   "head": 12,
+   "deprel": "conj",
+   "was": 8,
+   "question": "B01573"
+  },
+  {
+   "case": "alma 23:2",
+   "sent": 0,
+   "id": 25,
+   "form": "cast",
+   "head": 20,
+   "deprel": "conj",
+   "was": 14,
+   "question": "B01435"
+  },
+  {
+   "case": "alma 17:9",
+   "sent": 0,
+   "id": 40,
+   "form": "abide",
+   "head": 35,
+   "deprel": "conj",
+   "was": 26,
+   "question": "B01339"
+  },
+  {
+   "case": "alma 55:16",
+   "sent": 1,
+   "id": 32,
+   "form": "cast",
+   "head": 14,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B01874"
+  },
+  {
+   "case": "alma 47:1",
+   "sent": 0,
+   "id": 48,
+   "form": "stir",
+   "head": 27,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B01734"
+  },
+  {
+   "case": "alma 58:12",
+   "sent": 0,
+   "id": 28,
+   "form": "maintain",
+   "head": 22,
+   "deprel": "conj",
+   "was": 17,
+   "question": "B01916"
+  },
+  {
+   "case": "alma 12:15",
+   "sent": 0,
+   "id": 83,
+   "form": "bringeth",
+   "head": 78,
+   "deprel": "conj",
+   "was": 70,
+   "question": "B01251"
+  },
+  {
+   "case": "alma 35:15",
+   "sent": 0,
+   "id": 54,
+   "form": "seeing",
+   "head": 5,
+   "deprel": "conj",
+   "was": 34,
+   "question": "B01598"
+  },
+  {
+   "case": "alma 51:29",
+   "sent": 0,
+   "id": 19,
+   "form": "headed",
+   "head": 15,
+   "deprel": "conj",
+   "was": 14,
+   "question": "B01823"
+  },
+  {
+   "case": "alma 3:11",
+   "sent": 0,
+   "id": 19,
+   "form": "believed",
+   "head": 10,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01120"
+  },
+  {
+   "case": "alma 1:32",
+   "sent": 0,
+   "id": 51,
+   "form": "thieving",
+   "head": 32,
+   "deprel": "conj",
+   "was": 47,
+   "question": "B01097"
+  },
+  {
+   "case": "alma 44:8",
+   "sent": 0,
+   "id": 36,
+   "form": "said",
+   "head": 15,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B01687"
+  },
+  {
+   "case": "alma 11:2",
+   "sent": 0,
+   "id": 34,
+   "form": "sent",
+   "head": 30,
+   "deprel": "conj",
+   "was": 21,
+   "question": "B01230"
+  },
+  {
+   "case": "alma 40:21",
+   "sent": 0,
+   "id": 81,
+   "form": "judged",
+   "head": 59,
+   "deprel": "conj",
+   "was": 73,
+   "question": "B01641"
+  },
+  {
+   "case": "alma 24:21",
+   "sent": 0,
+   "id": 56,
+   "form": "began",
+   "head": 49,
+   "deprel": "conj",
+   "was": 45,
+   "question": "B01469"
+  },
+  {
+   "case": "alma 37:32",
+   "sent": 0,
+   "id": 27,
+   "form": "teach",
+   "head": 17,
+   "deprel": "conj",
+   "was": 7,
+   "question": "B01623"
+  },
+  {
+   "case": "alma 58:15",
+   "sent": 0,
+   "id": 42,
+   "form": "kill",
+   "head": 35,
+   "deprel": "conj",
+   "was": 38,
+   "question": "B01918"
+  },
+  {
+   "case": "alma 32:1",
+   "sent": 0,
+   "id": 13,
+   "form": "began",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01545"
+  },
+  {
+   "case": "alma 62:36",
+   "sent": 0,
+   "id": 23,
+   "form": "let",
+   "head": 12,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01994"
+  },
+  {
+   "case": "alma 25:6",
+   "sent": 0,
+   "id": 52,
+   "form": "believe",
+   "head": 43,
+   "deprel": "conj",
+   "was": 41,
+   "question": "B01476"
+  },
+  {
+   "case": "alma 10:13",
+   "sent": 0,
+   "id": 74,
+   "form": "witness",
+   "head": 71,
+   "deprel": "conj",
+   "was": 72,
+   "question": "B01225"
+  },
+  {
+   "case": "alma 2:19",
+   "sent": 0,
+   "id": 19,
+   "form": "slay",
+   "head": 10,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01103"
+  },
+  {
+   "case": "alma 14:20",
+   "sent": 0,
+   "id": 15,
+   "form": "came",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01300"
+  },
+  {
+   "case": "alma 3:23",
+   "sent": 0,
+   "id": 23,
+   "form": "drove",
+   "head": 13,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01125"
+  },
+  {
+   "case": "alma 47:13",
+   "sent": 0,
+   "id": 35,
+   "form": "surround",
+   "head": 23,
+   "deprel": "conj",
+   "was": 20,
+   "question": "B01739"
+  },
+  {
+   "case": "alma 58:11",
+   "sent": 0,
+   "id": 46,
+   "form": "cause",
+   "head": 30,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B01914"
+  },
+  {
+   "case": "alma 46:30",
+   "sent": 0,
+   "id": 61,
+   "form": "cause",
+   "head": 51,
+   "deprel": "conj",
+   "was": 47,
+   "question": "B01724"
+  },
+  {
+   "case": "alma 7:14",
+   "sent": 0,
+   "id": 13,
+   "form": "born",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01172"
+  },
+  {
+   "case": "alma 49:21",
+   "sent": 0,
+   "id": 23,
+   "form": "began",
+   "head": 12,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01774"
+  },
+  {
+   "case": "alma 8:29",
+   "sent": 0,
+   "id": 14,
+   "form": "say",
+   "head": 10,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B01196"
+  },
+  {
+   "case": "alma 56:52",
+   "sent": 0,
+   "id": 40,
+   "form": "began",
+   "head": 30,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01893"
+  },
+  {
+   "case": "alma 49:12",
+   "sent": 0,
+   "id": 13,
+   "form": "marched",
+   "head": 3,
+   "deprel": "conj",
+   "was": 9,
+   "question": "B01771"
+  },
+  {
+   "case": "alma 30:53",
+   "sent": 0,
+   "id": 23,
+   "form": "said",
+   "head": 12,
+   "deprel": "conj",
+   "was": 7,
+   "question": "B01535"
+  },
+  {
+   "case": "alma 56:23",
+   "sent": 0,
+   "id": 38,
+   "form": "bring",
+   "head": 29,
+   "deprel": "conj",
+   "was": 24,
+   "question": "B01886"
+  },
+  {
+   "case": "alma 16:5",
+   "sent": 0,
+   "id": 54,
+   "form": "heard",
+   "head": 42,
+   "deprel": "conj",
+   "was": 7,
+   "question": "B01327"
+  },
+  {
+   "case": "alma 62:27",
+   "sent": 0,
+   "id": 23,
+   "form": "become",
+   "head": 17,
+   "deprel": "conj",
+   "was": 15,
+   "question": "B01990"
+  },
+  {
+   "case": "alma 48:8",
+   "sent": 0,
+   "id": 37,
+   "form": "building",
+   "head": 6,
+   "deprel": "conj",
+   "was": 23,
+   "question": "B01759"
+  },
+  {
+   "case": "alma 52:5",
+   "sent": 0,
+   "id": 35,
+   "form": "seeing",
+   "head": 5,
+   "deprel": "conj",
+   "was": 29,
+   "question": "B01831"
+  },
+  {
+   "case": "alma 14:10",
+   "sent": 1,
+   "id": 10,
+   "form": "exercise",
+   "head": 4,
+   "deprel": "conj",
+   "was": 2,
+   "question": "B01292"
+  },
+  {
+   "case": "alma 14:10",
+   "sent": 1,
+   "id": 21,
+   "form": "save",
+   "head": 4,
+   "deprel": "conj",
+   "was": 10,
+   "question": "B01293"
+  },
+  {
+   "case": "alma 27:25",
+   "sent": 0,
+   "id": 43,
+   "form": "made",
+   "head": 15,
+   "deprel": "conj",
+   "was": 38,
+   "question": "B01512"
+  },
+  {
+   "case": "alma 42:3",
+   "sent": 0,
+   "id": 39,
+   "form": "live",
+   "head": 22,
+   "deprel": "conj",
+   "was": 37,
+   "question": "B01655"
+  },
+  {
+   "case": "alma 44:13",
+   "sent": 0,
+   "id": 44,
+   "form": "stretched",
+   "head": 21,
+   "deprel": "conj",
+   "was": 34,
+   "question": "B01692"
+  },
+  {
+   "case": "alma 23:6",
+   "sent": 0,
+   "id": 83,
+   "form": "converted",
+   "head": 76,
+   "deprel": "conj",
+   "was": 68,
+   "question": "B01445"
+  },
+  {
+   "case": "alma 9:22",
+   "sent": 0,
+   "id": 71,
+   "form": "kept",
+   "head": 60,
+   "deprel": "conj",
+   "was": 56,
+   "question": "B01210"
+  },
+  {
+   "case": "alma 30:60",
+   "sent": 0,
+   "id": 37,
+   "form": "drag",
+   "head": 26,
+   "deprel": "conj",
+   "was": 20,
+   "question": "B01540"
+  },
+  {
+   "case": "alma 8:13",
+   "sent": 0,
+   "id": 25,
+   "form": "caused",
+   "head": 6,
+   "deprel": "conj",
+   "was": 16,
+   "question": "B01188"
+  },
+  {
+   "case": "alma 51:9",
+   "sent": 0,
+   "id": 61,
+   "form": "preparing",
+   "head": 46,
+   "deprel": "conj",
+   "was": 57,
+   "question": "B01806"
+  },
+  {
+   "case": "alma 38:14",
+   "sent": 0,
+   "id": 21,
+   "form": "say",
+   "head": 3,
+   "deprel": "conj",
+   "was": 9,
+   "question": "B01629"
+  },
+  {
+   "case": "alma 48:14",
+   "sent": 0,
+   "id": 42,
+   "form": "raise",
+   "head": 33,
+   "deprel": "conj",
+   "was": 30,
+   "question": "B01761"
+  },
+  {
+   "case": "alma 58:11",
+   "sent": 0,
+   "id": 38,
+   "form": "grant",
+   "head": 30,
+   "deprel": "conj",
+   "was": 14,
+   "question": "B01913"
+  },
+  {
+   "case": "alma 12:37",
+   "sent": 0,
+   "id": 23,
+   "form": "harden",
+   "head": 20,
+   "deprel": "conj",
+   "was": 18,
+   "question": "B01262"
+  },
+  {
+   "case": "alma 14:27",
+   "sent": 0,
+   "id": 22,
+   "form": "obtain",
+   "head": 14,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01308"
+  },
+  {
+   "case": "alma 50:31",
+   "sent": 0,
+   "id": 11,
+   "form": "came",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01789"
+  },
+  {
+   "case": "alma 2:38",
+   "sent": 0,
+   "id": 18,
+   "form": "devoured",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01116"
+  },
+  {
+   "case": "alma 46:32",
+   "sent": 0,
+   "id": 22,
+   "form": "headed",
+   "head": 8,
+   "deprel": "conj",
+   "was": 15,
+   "question": "B01729"
+  },
+  {
+   "case": "alma 60:22",
+   "sent": 0,
+   "id": 54,
+   "form": "bleeding",
+   "head": 45,
+   "deprel": "conj",
+   "was": 52,
+   "question": "B01949"
+  },
+  {
+   "case": "alma 44:18",
+   "sent": 0,
+   "id": 34,
+   "form": "fall",
+   "head": 26,
+   "deprel": "conj",
+   "was": 12,
+   "question": "B01699"
+  },
+  {
+   "case": "alma 7:25",
+   "sent": 0,
+   "id": 45,
+   "form": "having",
+   "head": 20,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B01182"
+  },
+  {
+   "case": "alma 15:17",
+   "sent": 0,
+   "id": 42,
+   "form": "began",
+   "head": 24,
+   "deprel": "conj",
+   "was": 34,
+   "question": "B01319"
+  },
+  {
+   "case": "alma 15:15",
+   "sent": 0,
+   "id": 58,
+   "form": "believe",
+   "head": 48,
+   "deprel": "conj",
+   "was": 51,
+   "question": "B01317"
+  },
+  {
+   "case": "alma 22:2",
+   "sent": 0,
+   "id": 30,
+   "form": "said",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01419"
+  },
+  {
+   "case": "alma 17:32",
+   "sent": 0,
+   "id": 39,
+   "form": "gather",
+   "head": 23,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01355"
+  },
+  {
+   "case": "alma 29:11",
+   "sent": 0,
+   "id": 32,
+   "form": "establish",
+   "head": 22,
+   "deprel": "conj",
+   "was": 17,
+   "question": "B01521"
+  },
+  {
+   "case": "alma 4:4",
+   "sent": 0,
+   "id": 24,
+   "form": "joined",
+   "head": 16,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01128"
+  },
+  {
+   "case": "alma 44:8",
+   "sent": 0,
+   "id": 91,
+   "form": "suffer",
+   "head": 84,
+   "deprel": "conj",
+   "was": 76,
+   "question": "B01689"
+  },
+  {
+   "case": "alma 7:15",
+   "sent": 0,
+   "id": 13,
+   "form": "lay",
+   "head": 7,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B01176"
+  },
+  {
+   "case": "alma 19:14",
+   "sent": 0,
+   "id": 66,
+   "form": "thanksgiving",
+   "head": 64,
+   "deprel": "conj",
+   "was": 59,
+   "question": "B01385"
+  },
+  {
+   "case": "alma 40:21",
+   "sent": 0,
+   "id": 73,
+   "form": "brought",
+   "head": 59,
+   "deprel": "conj",
+   "was": 64,
+   "question": "B01640"
+  },
+  {
+   "case": "alma 36:23",
+   "sent": 0,
+   "id": 21,
+   "form": "manifest",
+   "head": 14,
+   "deprel": "conj",
+   "was": 7,
+   "question": "B01607"
+  },
+  {
+   "case": "alma 46:31",
+   "sent": 0,
+   "id": 25,
+   "form": "entered",
+   "head": 16,
+   "deprel": "conj",
+   "was": 10,
+   "question": "B01726"
+  },
+  {
+   "case": "alma 62:3",
+   "sent": 0,
+   "id": 36,
+   "form": "took",
+   "head": 8,
+   "deprel": "conj",
+   "was": 23,
+   "question": "B01973"
+  },
+  {
+   "case": "alma 2:23",
+   "sent": 0,
+   "id": 27,
+   "form": "struck",
+   "head": 24,
+   "deprel": "conj",
+   "was": 11,
+   "question": "B01104"
+  },
+  {
+   "case": "alma 50:39",
+   "sent": 0,
+   "id": 53,
+   "form": "keep",
+   "head": 48,
+   "deprel": "conj",
+   "was": 15,
+   "question": "B01796"
+  },
+  {
+   "case": "alma 42:29",
+   "sent": 0,
+   "id": 22,
+   "form": "let",
+   "head": 12,
+   "deprel": "conj",
+   "was": 8,
+   "question": "B01660"
+  },
+  {
+   "case": "alma 30:23",
+   "sent": 1,
+   "id": 46,
+   "form": "usurp",
+   "head": 39,
+   "deprel": "conj",
+   "was": 28,
+   "question": "B01527"
+  },
+  {
+   "case": "alma 9:34",
+   "sent": 0,
+   "id": 14,
+   "form": "began",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01219"
+  },
+  {
+   "case": "alma 52:2",
+   "sent": 0,
+   "id": 26,
+   "form": "retreated",
+   "head": 15,
+   "deprel": "conj",
+   "was": 11,
+   "question": "B01829"
+  },
+  {
+   "case": "alma 51:34",
+   "sent": 0,
+   "id": 18,
+   "form": "put",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01826"
+  },
+  {
+   "case": "alma 18:16",
+   "sent": 2,
+   "id": 31,
+   "form": "smote",
+   "head": 9,
+   "deprel": "conj",
+   "was": 17,
+   "question": "B01365"
+  },
+  {
+   "case": "alma 47:35",
+   "sent": 0,
+   "id": 16,
+   "form": "took",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01752"
+  },
+  {
+   "case": "alma 60:8",
+   "sent": 0,
+   "id": 46,
+   "form": "saved",
+   "head": 41,
+   "deprel": "conj",
+   "was": 34,
+   "question": "B01941"
+  },
+  {
+   "case": "alma 39:3",
+   "sent": 1,
+   "id": 20,
+   "form": "go",
+   "head": 14,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01631"
+  },
+  {
+   "case": "alma 56:52",
+   "sent": 0,
+   "id": 13,
+   "form": "began",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01892"
+  },
+  {
+   "case": "alma 15:17",
+   "sent": 0,
+   "id": 34,
+   "form": "began",
+   "head": 24,
+   "deprel": "conj",
+   "was": 19,
+   "question": "B01318"
+  },
+  {
+   "case": "alma 25:2",
+   "sent": 0,
+   "id": 31,
+   "form": "destroyed",
+   "head": 3,
+   "deprel": "conj",
+   "was": 27,
+   "question": "B01474"
+  },
+  {
+   "case": "alma 27:5",
+   "sent": 0,
+   "id": 28,
+   "form": "flee",
+   "head": 14,
+   "deprel": "conj",
+   "was": 1,
+   "question": "B01502"
+  },
+  {
+   "case": "alma 40:21",
+   "sent": 0,
+   "id": 64,
+   "form": "reunited",
+   "head": 59,
+   "deprel": "conj",
+   "was": 52,
+   "question": "B01639"
+  },
+  {
+   "case": "alma 23:2",
+   "sent": 0,
+   "id": 50,
+   "form": "scourge",
+   "head": 33,
+   "deprel": "conj",
+   "was": 38,
+   "question": "B01438"
+  },
+  {
+   "case": "alma 24:23",
+   "sent": 0,
+   "id": 40,
+   "form": "praised",
+   "head": 34,
+   "deprel": "conj",
+   "was": 19,
+   "question": "B01471"
+  },
+  {
+   "case": "alma 24:15",
+   "sent": 1,
+   "id": 93,
+   "form": "made",
+   "head": 86,
+   "deprel": "conj",
+   "was": 75,
+   "question": "B01454"
+  },
+  {
+   "case": "alma 52:13",
+   "sent": 0,
+   "id": 13,
+   "form": "draw",
+   "head": 7,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B01839"
+  },
+  {
+   "case": "alma 55:27",
+   "sent": 0,
+   "id": 31,
+   "form": "maintain",
+   "head": 18,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01882"
+  },
+  {
+   "case": "alma 46:30",
+   "sent": 0,
+   "id": 30,
+   "form": "take",
+   "head": 21,
+   "deprel": "conj",
+   "was": 19,
+   "question": "B01721"
+  },
+  {
+   "case": "alma 9:22",
+   "sent": 0,
+   "id": 60,
+   "form": "brought",
+   "head": 7,
+   "deprel": "conj",
+   "was": 56,
+   "question": "B01209"
+  },
+  {
+   "case": "alma 5:25",
+   "sent": 0,
+   "id": 20,
+   "form": "suppose",
+   "head": 10,
+   "deprel": "conj",
+   "was": 2,
+   "question": "B01140"
+  },
+  {
+   "case": "alma 58:15",
+   "sent": 0,
+   "id": 22,
+   "form": "fearing",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01917"
+  },
+  {
+   "case": "alma 24:20",
+   "sent": 0,
+   "id": 45,
+   "form": "destroying",
+   "head": 30,
+   "deprel": "conj",
+   "was": 36,
+   "question": "B01466"
+  },
+  {
+   "case": "alma 13:8",
+   "sent": 0,
+   "id": 24,
+   "form": "taking",
+   "head": 10,
+   "deprel": "conj",
+   "was": 17,
+   "question": "B01268"
+  },
+  {
+   "case": "alma 53:6",
+   "sent": 0,
+   "id": 27,
+   "form": "obtained",
+   "head": 10,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01857"
+  },
+  {
+   "case": "alma 39:9",
+   "sent": 1,
+   "id": 12,
+   "form": "cross",
+   "head": 3,
+   "deprel": "conj",
+   "was": 6,
+   "question": "B01635"
+  },
+  {
+   "case": "alma 50:31",
+   "sent": 0,
+   "id": 20,
+   "form": "told",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01790"
+  },
+  {
+   "case": "alma 19:17",
+   "sent": 0,
+   "id": 65,
+   "form": "supposing",
+   "head": 55,
+   "deprel": "conj",
+   "was": 89,
+   "question": "B01387"
+  },
+  {
+   "case": "alma 51:5",
+   "sent": 0,
+   "id": 47,
+   "form": "establish",
+   "head": 41,
+   "deprel": "conj",
+   "was": 36,
+   "question": "B01802"
+  },
+  {
+   "case": "alma 62:5",
+   "sent": 0,
+   "id": 16,
+   "form": "take",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01975"
+  },
+  {
+   "case": "alma 33:10",
+   "sent": 0,
+   "id": 18,
+   "form": "despised",
+   "head": 13,
+   "deprel": "conj",
+   "was": 7,
+   "question": "B01570"
+  },
+  {
+   "case": "alma 7:7",
+   "sent": 0,
+   "id": 16,
+   "form": "behold",
+   "head": 9,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B01166"
+  },
+  {
+   "case": "alma 58:10",
+   "sent": 0,
+   "id": 33,
+   "form": "give",
+   "head": 16,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B01912"
+  },
+  {
+   "case": "alma 9:30",
+   "sent": 0,
+   "id": 49,
+   "form": "seeing",
+   "head": 34,
+   "deprel": "conj",
+   "was": 41,
+   "question": "B01215"
+  },
+  {
+   "case": "alma 47:8",
+   "sent": 0,
+   "id": 50,
+   "form": "take",
+   "head": 40,
+   "deprel": "conj",
+   "was": 46,
+   "question": "B01738"
+  },
+  {
+   "case": "alma 46:20",
+   "sent": 0,
+   "id": 24,
+   "form": "enter",
+   "head": 14,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B01713"
+  },
+  {
+   "case": "alma 1:19",
+   "sent": 0,
+   "id": 31,
+   "form": "taken",
+   "head": 22,
+   "deprel": "conj",
+   "was": 16,
+   "question": "B01091"
+  },
+  {
+   "case": "alma 51:21",
+   "sent": 0,
+   "id": 64,
+   "form": "fight",
+   "head": 55,
+   "deprel": "conj",
+   "was": 52,
+   "question": "B01816"
+  },
+  {
+   "case": "alma 6:6",
+   "sent": 0,
+   "id": 17,
+   "form": "join",
+   "head": 11,
+   "deprel": "conj",
+   "was": 7,
+   "question": "B01164"
+  },
+  {
+   "case": "alma 9:17",
+   "sent": 0,
+   "id": 19,
+   "form": "know",
+   "head": 12,
+   "deprel": "conj",
+   "was": 10,
+   "question": "B01206"
+  },
+  {
+   "case": "alma 13:8",
+   "sent": 0,
+   "id": 17,
+   "form": "ordained",
+   "head": 10,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B01267"
+  },
+  {
+   "case": "alma 4:15",
+   "sent": 0,
+   "id": 37,
+   "form": "seeing",
+   "head": 11,
+   "deprel": "conj",
+   "was": 26,
+   "question": "B01135"
+  },
+  {
+   "case": "alma 46:10",
+   "sent": 0,
+   "id": 41,
+   "form": "seek",
+   "head": 34,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B01708"
+  },
+  {
+   "case": "mosiah 18:8",
+   "sent": 0,
+   "id": 45,
+   "form": "called",
+   "head": 35,
+   "deprel": "conj",
+   "was": 33,
+   "question": "B00896"
+  },
+  {
+   "case": "mosiah 8:13",
+   "sent": 0,
+   "id": 35,
+   "form": "translate",
+   "head": 32,
+   "deprel": "conj",
+   "was": 27,
+   "question": "B00780"
+  },
+  {
+   "case": "mosiah 28:20",
+   "sent": 0,
+   "id": 60,
+   "form": "conferred",
+   "head": 20,
+   "deprel": "conj",
+   "was": 44,
+   "question": "B01059"
+  },
+  {
+   "case": "mosiah 29:10",
+   "sent": 0,
+   "id": 15,
+   "form": "do",
+   "head": 5,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01069"
+  },
+  {
+   "case": "mosiah 3:19",
+   "sent": 0,
+   "id": 58,
+   "form": "becometh",
+   "head": 30,
+   "deprel": "conj",
+   "was": 40,
+   "question": "B00702"
+  },
+  {
+   "case": "mosiah 6:3",
+   "sent": 0,
+   "id": 40,
+   "form": "given",
+   "head": 13,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B00743"
+  },
+  {
+   "case": "mosiah 2:12",
+   "sent": 0,
+   "id": 28,
+   "form": "sought",
+   "head": 10,
+   "deprel": "conj",
+   "was": 2,
+   "question": "B00659"
+  },
+  {
+   "case": "mosiah 7:7",
+   "sent": 0,
+   "id": 46,
+   "form": "committed",
+   "head": 29,
+   "deprel": "conj",
+   "was": 38,
+   "question": "B00751"
+  },
+  {
+   "case": "mosiah 27:1",
+   "sent": 0,
+   "id": 30,
+   "form": "complain",
+   "head": 27,
+   "deprel": "conj",
+   "was": 25,
+   "question": "B01025"
+  },
+  {
+   "case": "mosiah 16:10",
+   "sent": 0,
+   "id": 20,
+   "form": "brought",
+   "head": 13,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B00883"
+  },
+  {
+   "case": "mosiah 2:11",
+   "sent": 0,
+   "id": 59,
+   "form": "kept",
+   "head": 23,
+   "deprel": "conj",
+   "was": 36,
+   "question": "B00655"
+  },
+  {
+   "case": "mosiah 15:9",
+   "sent": 0,
+   "id": 29,
+   "form": "broken",
+   "head": 2,
+   "deprel": "conj",
+   "was": 6,
+   "question": "B00864"
+  },
+  {
+   "case": "mosiah 1:5",
+   "sent": 0,
+   "id": 81,
+   "form": "believe",
+   "head": 71,
+   "deprel": "conj",
+   "was": 65,
+   "question": "B00642"
+  },
+  {
+   "case": "mosiah 1:18",
+   "sent": 0,
+   "id": 21,
+   "form": "proclaimed",
+   "head": 10,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B00646"
+  },
+  {
+   "case": "mosiah 7:19",
+   "sent": 0,
+   "id": 67,
+   "form": "fed",
+   "head": 40,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00766"
+  },
+  {
+   "case": "mosiah 11:2",
+   "sent": 2,
+   "id": 12,
+   "form": "do",
+   "head": 8,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B00810"
+  },
+  {
+   "case": "mosiah 4:18",
+   "sent": 0,
+   "id": 36,
+   "form": "hath",
+   "head": 32,
+   "deprel": "conj",
+   "was": 24,
+   "question": "B00727"
+  },
+  {
+   "case": "mosiah 21:1",
+   "sent": 0,
+   "id": 19,
+   "form": "began",
+   "head": 11,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00953"
+  },
+  {
+   "case": "mosiah 7:19",
+   "sent": 0,
+   "id": 53,
+   "form": "caused",
+   "head": 40,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00765"
+  },
+  {
+   "case": "mosiah 26:25",
+   "sent": 0,
+   "id": 25,
+   "form": "stand",
+   "head": 21,
+   "deprel": "conj",
+   "was": 19,
+   "question": "B01019"
+  },
+  {
+   "case": "mosiah 20:17",
+   "sent": 0,
+   "id": 33,
+   "form": "search",
+   "head": 28,
+   "deprel": "conj",
+   "was": 26,
+   "question": "B00944"
+  },
+  {
+   "case": "mosiah 20:25",
+   "sent": 1,
+   "id": 28,
+   "form": "plead",
+   "head": 20,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00950"
+  },
+  {
+   "case": "mosiah 29:20",
+   "sent": 0,
+   "id": 33,
+   "form": "doth",
+   "head": 25,
+   "deprel": "conj",
+   "was": 6,
+   "question": "B01073"
+  },
+  {
+   "case": "mosiah 21:16",
+   "sent": 0,
+   "id": 18,
+   "form": "began",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00963"
+  },
+  {
+   "case": "mosiah 27:16",
+   "sent": 1,
+   "id": 15,
+   "form": "seek",
+   "head": 10,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B01032"
+  },
+  {
+   "case": "mosiah 29:42",
+   "sent": 0,
+   "id": 35,
+   "form": "given",
+   "head": 27,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01078"
+  },
+  {
+   "case": "mosiah 27:35",
+   "sent": 0,
+   "id": 56,
+   "form": "explaining",
+   "head": 26,
+   "deprel": "conj",
+   "was": 46,
+   "question": "B01050"
+  },
+  {
+   "case": "mosiah 6:3",
+   "sent": 0,
+   "id": 73,
+   "form": "stir",
+   "head": 55,
+   "deprel": "conj",
+   "was": 87,
+   "question": "B00746"
+  },
+  {
+   "case": "mosiah 19:15",
+   "sent": 0,
+   "id": 52,
+   "form": "deliver",
+   "head": 40,
+   "deprel": "conj",
+   "was": 30,
+   "question": "B00924"
+  },
+  {
+   "case": "mosiah 2:1",
+   "sent": 0,
+   "id": 20,
+   "form": "made",
+   "head": 10,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00647"
+  },
+  {
+   "case": "mosiah 7:7",
+   "sent": 0,
+   "id": 42,
+   "form": "bound",
+   "head": 29,
+   "deprel": "conj",
+   "was": 38,
+   "question": "B00750"
+  },
+  {
+   "case": "mosiah 23:1",
+   "sent": 0,
+   "id": 23,
+   "form": "made",
+   "head": 6,
+   "deprel": "conj",
+   "was": 17,
+   "question": "B00976"
+  },
+  {
+   "case": "mosiah 11:20",
+   "sent": 0,
+   "id": 26,
+   "form": "began",
+   "head": 20,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00819"
+  },
+  {
+   "case": "mosiah 7:13",
+   "sent": 0,
+   "id": 38,
+   "form": "come",
+   "head": 30,
+   "deprel": "conj",
+   "was": 27,
+   "question": "B00756"
+  },
+  {
+   "case": "mosiah 2:20",
+   "sent": 0,
+   "id": 53,
+   "form": "granted",
+   "head": 33,
+   "deprel": "conj",
+   "was": 45,
+   "question": "B00667"
+  },
+  {
+   "case": "mosiah 15:5",
+   "sent": 0,
+   "id": 40,
+   "form": "scourged",
+   "head": 37,
+   "deprel": "conj",
+   "was": 33,
+   "question": "B00859"
+  },
+  {
+   "case": "mosiah 21:13",
+   "sent": 0,
+   "id": 28,
+   "form": "driven",
+   "head": 23,
+   "deprel": "conj",
+   "was": 19,
+   "question": "B00960"
+  },
+  {
+   "case": "mosiah 4:17",
+   "sent": 0,
+   "id": 33,
+   "form": "impart",
+   "head": 18,
+   "deprel": "conj",
+   "was": 25,
+   "question": "B00726"
+  },
+  {
+   "case": "mosiah 4:14",
+   "sent": 0,
+   "id": 31,
+   "form": "quarrel",
+   "head": 22,
+   "deprel": "conj",
+   "was": 29,
+   "question": "B00721"
+  },
+  {
+   "case": "mosiah 24:8",
+   "sent": 0,
+   "id": 26,
+   "form": "cause",
+   "head": 22,
+   "deprel": "conj",
+   "was": 20,
+   "question": "B00994"
+  },
+  {
+   "case": "mosiah 12:2",
+   "sent": 2,
+   "id": 46,
+   "form": "slain",
+   "head": 22,
+   "deprel": "conj",
+   "was": 39,
+   "question": "B00830"
+  },
+  {
+   "case": "mosiah 25:5",
+   "sent": 0,
+   "id": 12,
+   "form": "caused",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01004"
+  },
+  {
+   "case": "mosiah 4:26",
+   "sent": 0,
+   "id": 80,
+   "form": "administering",
+   "head": 68,
+   "deprel": "conj",
+   "was": 76,
+   "question": "B00732"
+  },
+  {
+   "case": "mosiah 15:11",
+   "sent": 0,
+   "id": 61,
+   "form": "looked",
+   "head": 44,
+   "deprel": "conj",
+   "was": 50,
+   "question": "B00869"
+  },
+  {
+   "case": "mosiah 19:12",
+   "sent": 0,
+   "id": 14,
+   "form": "stay",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00919"
+  },
+  {
+   "case": "mosiah 11:20",
+   "sent": 0,
+   "id": 52,
+   "form": "say",
+   "head": 48,
+   "deprel": "conj",
+   "was": 43,
+   "question": "B00820"
+  },
+  {
+   "case": "mosiah 8:21",
+   "sent": 0,
+   "id": 24,
+   "form": "devoured",
+   "head": 10,
+   "deprel": "conj",
+   "was": 8,
+   "question": "B00783"
+  },
+  {
+   "case": "mosiah 5:2",
+   "sent": 0,
+   "id": 71,
+   "form": "do",
+   "head": 66,
+   "deprel": "conj",
+   "was": 61,
+   "question": "B00735"
+  },
+  {
+   "case": "mosiah 27:16",
+   "sent": 0,
+   "id": 30,
+   "form": "remember",
+   "head": 7,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01031"
+  },
+  {
+   "case": "mosiah 8:8",
+   "sent": 0,
+   "id": 61,
+   "form": "covered",
+   "head": 48,
+   "deprel": "conj",
+   "was": 43,
+   "question": "B00779"
+  },
+  {
+   "case": "mosiah 9:1",
+   "sent": 0,
+   "id": 41,
+   "form": "sent",
+   "head": 7,
+   "deprel": "conj",
+   "was": 18,
+   "question": "B00784"
+  },
+  {
+   "case": "mosiah 4:11",
+   "sent": 0,
+   "id": 100,
+   "form": "humble",
+   "head": 68,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B00714"
+  },
+  {
+   "case": "mosiah 6:6",
+   "sent": 0,
+   "id": 20,
+   "form": "observe",
+   "head": 10,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00747"
+  },
+  {
+   "case": "mosiah 16:2",
+   "sent": 0,
+   "id": 19,
+   "form": "weep",
+   "head": 16,
+   "deprel": "conj",
+   "was": 13,
+   "question": "B00877"
+  },
+  {
+   "case": "mosiah 12:9",
+   "sent": 0,
+   "id": 26,
+   "form": "said",
+   "head": 15,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00833"
+  },
+  {
+   "case": "mosiah 25:19",
+   "sent": 0,
+   "id": 25,
+   "form": "gave",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01010"
+  },
+  {
+   "case": "mosiah 15:5",
+   "sent": 0,
+   "id": 47,
+   "form": "disowned",
+   "head": 37,
+   "deprel": "conj",
+   "was": 43,
+   "question": "B00861"
+  },
+  {
+   "case": "mosiah 7:26",
+   "sent": 0,
+   "id": 29,
+   "form": "prophesied",
+   "head": 20,
+   "deprel": "conj",
+   "was": 9,
+   "question": "B00770"
+  },
+  {
+   "case": "mosiah 4:1",
+   "sent": 0,
+   "id": 45,
+   "form": "behold",
+   "head": 35,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B00703"
+  },
+  {
+   "case": "mosiah 13:34",
+   "sent": 0,
+   "id": 27,
+   "form": "go",
+   "head": 9,
+   "deprel": "conj",
+   "was": 18,
+   "question": "B00849"
+  },
+  {
+   "case": "mosiah 26:39",
+   "sent": 0,
+   "id": 47,
+   "form": "give",
+   "head": 41,
+   "deprel": "conj",
+   "was": 37,
+   "question": "B01024"
+  },
+  {
+   "case": "mosiah 8:2",
+   "sent": 0,
+   "id": 14,
+   "form": "rehearse",
+   "head": 7,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00775"
+  },
+  {
+   "case": "mosiah 18:12",
+   "sent": 0,
+   "id": 29,
+   "form": "cried",
+   "head": 9,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B00904"
+  },
+  {
+   "case": "mosiah 27:16",
+   "sent": 0,
+   "id": 10,
+   "form": "remember",
+   "head": 7,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01030"
+  },
+  {
+   "case": "mosiah 8:4",
+   "sent": 0,
+   "id": 22,
+   "form": "caused",
+   "head": 17,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00777"
+  },
+  {
+   "case": "mosiah 28:20",
+   "sent": 0,
+   "id": 78,
+   "form": "keep",
+   "head": 71,
+   "deprel": "conj",
+   "was": 66,
+   "question": "B01062"
+  },
+  {
+   "case": "mosiah 4:3",
+   "sent": 0,
+   "id": 38,
+   "form": "having",
+   "head": 30,
+   "deprel": "conj",
+   "was": 25,
+   "question": "B00705"
+  },
+  {
+   "case": "mosiah 4:6",
+   "sent": 0,
+   "id": 85,
+   "form": "continue",
+   "head": 68,
+   "deprel": "conj",
+   "was": 78,
+   "question": "B00707"
+  },
+  {
+   "case": "mosiah 29:7",
+   "sent": 0,
+   "id": 83,
+   "form": "destroy",
+   "head": 56,
+   "deprel": "conj",
+   "was": 69,
+   "question": "B01066"
+  },
+  {
+   "case": "mosiah 12:9",
+   "sent": 0,
+   "id": 49,
+   "form": "saith",
+   "head": 42,
+   "deprel": "conj",
+   "was": 35,
+   "question": "B00834"
+  },
+  {
+   "case": "mosiah 29:8",
+   "sent": 0,
+   "id": 11,
+   "form": "consider",
+   "head": 8,
+   "deprel": "conj",
+   "was": 6,
+   "question": "B01067"
+  },
+  {
+   "case": "mosiah 9:15",
+   "sent": 0,
+   "id": 27,
+   "form": "call",
+   "head": 10,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B00794"
+  },
+  {
+   "case": "mosiah 4:2",
+   "sent": 1,
+   "id": 17,
+   "form": "apply",
+   "head": 13,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B00704"
+  },
+  {
+   "case": "mosiah 18:9",
+   "sent": 0,
+   "id": 16,
+   "form": "comfort",
+   "head": 7,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B00897"
+  },
+  {
+   "case": "mosiah 20:1",
+   "sent": 0,
+   "id": 27,
+   "form": "make",
+   "head": 19,
+   "deprel": "conj",
+   "was": 15,
+   "question": "B00931"
+  },
+  {
+   "case": "mosiah 12:11",
+   "sent": 0,
+   "id": 31,
+   "form": "trodden",
+   "head": 25,
+   "deprel": "conj",
+   "was": 29,
+   "question": "B00836"
+  },
+  {
+   "case": "mosiah 6:6",
+   "sent": 0,
+   "id": 29,
+   "form": "keep",
+   "head": 10,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00748"
+  },
+  {
+   "case": "mosiah 27:33",
+   "sent": 0,
+   "id": 20,
+   "form": "exhorting",
+   "head": 15,
+   "deprel": "conj",
+   "was": 8,
+   "question": "B01047"
+  },
+  {
+   "case": "mosiah 25:17",
+   "sent": 0,
+   "id": 18,
+   "form": "made",
+   "head": 10,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B01009"
+  },
+  {
+   "case": "mosiah 2:30",
+   "sent": 0,
+   "id": 41,
+   "form": "commanded",
+   "head": 25,
+   "deprel": "conj",
+   "was": 30,
+   "question": "B00674"
+  },
+  {
+   "case": "mosiah 19:10",
+   "sent": 0,
+   "id": 19,
+   "form": "began",
+   "head": 10,
+   "deprel": "conj",
+   "was": 15,
+   "question": "B00917"
+  },
+  {
+   "case": "mosiah 2:33",
+   "sent": 0,
+   "id": 27,
+   "form": "remaineth",
+   "head": 21,
+   "deprel": "conj",
+   "was": 23,
+   "question": "B00676"
+  },
+  {
+   "case": "mosiah 22:3",
+   "sent": 0,
+   "id": 17,
+   "form": "said",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00971"
+  },
+  {
+   "case": "mosiah 12:1",
+   "sent": 0,
+   "id": 28,
+   "form": "began",
+   "head": 15,
+   "deprel": "conj",
+   "was": 23,
+   "question": "B00825"
+  },
+  {
+   "case": "mosiah 6:3",
+   "sent": 0,
+   "id": 23,
+   "form": "consecrated",
+   "head": 13,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B00742"
+  },
+  {
+   "case": "mosiah 24:8",
+   "sent": 0,
+   "id": 20,
+   "form": "began",
+   "head": 9,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B00993"
+  },
+  {
+   "case": "mosiah 15:26",
+   "sent": 0,
+   "id": 69,
+   "form": "keep",
+   "head": 60,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B00874"
+  },
+  {
+   "case": "mosiah 5:14",
+   "sent": 0,
+   "id": 17,
+   "form": "keep",
+   "head": 7,
+   "deprel": "conj",
+   "was": 11,
+   "question": "B00738"
+  },
+  {
+   "case": "mosiah 2:38",
+   "sent": 0,
+   "id": 11,
+   "form": "dieth",
+   "head": 5,
+   "deprel": "conj",
+   "was": 9,
+   "question": "B00684"
+  },
+  {
+   "case": "mosiah 3:18",
+   "sent": 0,
+   "id": 42,
+   "form": "believe",
+   "head": 33,
+   "deprel": "conj",
+   "was": 25,
+   "question": "B00700"
+  },
+  {
+   "case": "mosiah 20:25",
+   "sent": 0,
+   "id": 13,
+   "form": "went",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00949"
+  },
+  {
+   "case": "mosiah 4:10",
+   "sent": 0,
+   "id": 23,
+   "form": "ask",
+   "head": 8,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B00710"
+  },
+  {
+   "case": "mosiah 3:9",
+   "sent": 0,
+   "id": 53,
+   "form": "crucify",
+   "head": 33,
+   "deprel": "conj",
+   "was": 48,
+   "question": "B00695"
+  },
+  {
+   "case": "mosiah 3:19",
+   "sent": 0,
+   "id": 46,
+   "form": "becometh",
+   "head": 30,
+   "deprel": "conj",
+   "was": 40,
+   "question": "B00701"
+  },
+  {
+   "case": "mosiah 2:20",
+   "sent": 0,
+   "id": 38,
+   "form": "kept",
+   "head": 33,
+   "deprel": "conj",
+   "was": 23,
+   "question": "B00664"
+  },
+  {
+   "case": "mosiah 2:4",
+   "sent": 0,
+   "id": 40,
+   "form": "appointed",
+   "head": 28,
+   "deprel": "conj",
+   "was": 6,
+   "question": "B00649"
+  },
+  {
+   "case": "mosiah 27:10",
+   "sent": 0,
+   "id": 39,
+   "form": "lead",
+   "head": 33,
+   "deprel": "conj",
+   "was": 23,
+   "question": "B01027"
+  },
+  {
+   "case": "mosiah 15:14",
+   "sent": 0,
+   "id": 24,
+   "form": "said",
+   "head": 20,
+   "deprel": "conj",
+   "was": 7,
+   "question": "B00870"
+  },
+  {
+   "case": "3nephi 16:9",
+   "sent": 0,
+   "id": 75,
+   "form": "cast",
+   "head": 60,
+   "deprel": "conj",
+   "was": 48,
+   "question": "B02495"
+  },
+  {
+   "case": "3nephi 14:6",
+   "sent": 0,
+   "id": 28,
+   "form": "turn",
+   "head": 21,
+   "deprel": "conj",
+   "was": 12,
+   "question": "B02477"
+  },
+  {
+   "case": "3nephi 23:9",
+   "sent": 0,
+   "id": 57,
+   "form": "minister",
+   "head": 44,
+   "deprel": "conj",
+   "was": 51,
+   "question": "B02613"
+  },
+  {
+   "case": "3nephi 24:10",
+   "sent": 0,
+   "id": 43,
+   "form": "pour",
+   "head": 35,
+   "deprel": "conj",
+   "was": 1,
+   "question": "B02619"
+  },
+  {
+   "case": "3nephi 23:11",
+   "sent": 1,
+   "id": 22,
+   "form": "did",
+   "head": 16,
+   "deprel": "conj",
+   "was": 18,
+   "question": "B02615"
+  },
+  {
+   "case": "3nephi 16:9",
+   "sent": 0,
+   "id": 65,
+   "form": "afflicted",
+   "head": 60,
+   "deprel": "conj",
+   "was": 55,
+   "question": "B02493"
+  },
+  {
+   "case": "3nephi 3:22",
+   "sent": 0,
+   "id": 68,
+   "form": "did",
+   "head": 37,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02340"
+  },
+  {
+   "case": "3nephi 10:14",
+   "sent": 0,
+   "id": 23,
+   "form": "see",
+   "head": 19,
+   "deprel": "conj",
+   "was": 17,
+   "question": "B02420"
+  },
+  {
+   "case": "3nephi 26:15",
+   "sent": 0,
+   "id": 43,
+   "form": "opened",
+   "head": 33,
+   "deprel": "conj",
+   "was": 26,
+   "question": "B02627"
+  },
+  {
+   "case": "3nephi 18:6",
+   "sent": 0,
+   "id": 26,
+   "form": "given",
+   "head": 20,
+   "deprel": "conj",
+   "was": 23,
+   "question": "B02526"
+  },
+  {
+   "case": "3nephi 12:44",
+   "sent": 0,
+   "id": 18,
+   "form": "do",
+   "head": 8,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02463"
+  },
+  {
+   "case": "3nephi 29:4",
+   "sent": 0,
+   "id": 40,
+   "form": "behold",
+   "head": 15,
+   "deprel": "conj",
+   "was": 37,
+   "question": "B02669"
+  },
+  {
+   "case": "3nephi 27:20",
+   "sent": 0,
+   "id": 17,
+   "form": "come",
+   "head": 7,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B02648"
+  },
+  {
+   "case": "3nephi 28:22",
+   "sent": 0,
+   "id": 30,
+   "form": "received",
+   "head": 17,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B02660"
+  },
+  {
+   "case": "3nephi 28:23",
+   "sent": 0,
+   "id": 21,
+   "form": "preach",
+   "head": 10,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02661"
+  },
+  {
+   "case": "3nephi 6:29",
+   "sent": 0,
+   "id": 23,
+   "form": "deliver",
+   "head": 18,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02386"
+  },
+  {
+   "case": "3nephi 16:15",
+   "sent": 0,
+   "id": 44,
+   "form": "tread",
+   "head": 37,
+   "deprel": "conj",
+   "was": 25,
+   "question": "B02502"
+  },
+  {
+   "case": "3nephi 17:16",
+   "sent": 1,
+   "id": 24,
+   "form": "heard",
+   "head": 22,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B02512"
+  },
+  {
+   "case": "3nephi 4:1",
+   "sent": 0,
+   "id": 25,
+   "form": "began",
+   "head": 20,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02341"
+  },
+  {
+   "case": "3nephi 6:30",
+   "sent": 0,
+   "id": 30,
+   "form": "establish",
+   "head": 24,
+   "deprel": "conj",
+   "was": 18,
+   "question": "B02387"
+  },
+  {
+   "case": "3nephi 4:1",
+   "sent": 0,
+   "id": 81,
+   "form": "began",
+   "head": 20,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02344"
+  },
+  {
+   "case": "3nephi 23:9",
+   "sent": 0,
+   "id": 51,
+   "form": "appear",
+   "head": 44,
+   "deprel": "conj",
+   "was": 39,
+   "question": "B02612"
+  },
+  {
+   "case": "3nephi 20:9",
+   "sent": 0,
+   "id": 31,
+   "form": "gave",
+   "head": 24,
+   "deprel": "conj",
+   "was": 16,
+   "question": "B02584"
+  },
+  {
+   "case": "3nephi 26:13",
+   "sent": 0,
+   "id": 47,
+   "form": "give",
+   "head": 30,
+   "deprel": "conj",
+   "was": 38,
+   "question": "B02625"
+  },
+  {
+   "case": "3nephi 6:17",
+   "sent": 0,
+   "id": 44,
+   "form": "do",
+   "head": 27,
+   "deprel": "conj",
+   "was": 39,
+   "question": "B02376"
+  },
+  {
+   "case": "3nephi 7:22",
+   "sent": 0,
+   "id": 43,
+   "form": "healed",
+   "head": 32,
+   "deprel": "conj",
+   "was": 24,
+   "question": "B02394"
+  },
+  {
+   "case": "3nephi 11:19",
+   "sent": 0,
+   "id": 16,
+   "form": "kiss",
+   "head": 3,
+   "deprel": "conj",
+   "was": 9,
+   "question": "B02436"
+  },
+  {
+   "case": "3nephi 9:22",
+   "sent": 1,
+   "id": 34,
+   "form": "saved",
+   "head": 20,
+   "deprel": "conj",
+   "was": 27,
+   "question": "B02411"
+  },
+  {
+   "case": "3nephi 3:4",
+   "sent": 0,
+   "id": 20,
+   "form": "knowing",
+   "head": 4,
+   "deprel": "conj",
+   "was": 11,
+   "question": "B02328"
+  },
+  {
+   "case": "3nephi 13:1",
+   "sent": 0,
+   "id": 20,
+   "form": "take",
+   "head": 13,
+   "deprel": "conj",
+   "was": 6,
+   "question": "B02466"
+  },
+  {
+   "case": "3nephi 8:25",
+   "sent": 0,
+   "id": 30,
+   "form": "killed",
+   "head": 19,
+   "deprel": "conj",
+   "was": 7,
+   "question": "B02400"
+  },
+  {
+   "case": "3nephi 4:4",
+   "sent": 0,
+   "id": 39,
+   "form": "having",
+   "head": 33,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02347"
+  },
+  {
+   "case": "3nephi 16:9",
+   "sent": 0,
+   "id": 70,
+   "form": "slain",
+   "head": 60,
+   "deprel": "conj",
+   "was": 55,
+   "question": "B02494"
+  },
+  {
+   "case": "3nephi 1:25",
+   "sent": 0,
+   "id": 14,
+   "form": "convinced",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02305"
+  },
+  {
+   "case": "3nephi 21:3",
+   "sent": 0,
+   "id": 25,
+   "form": "come",
+   "head": 15,
+   "deprel": "conj",
+   "was": 6,
+   "question": "B02593"
+  },
+  {
+   "case": "3nephi 11:38",
+   "sent": 0,
+   "id": 14,
+   "form": "baptized",
+   "head": 10,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02441"
+  },
+  {
+   "case": "3nephi 16:10",
+   "sent": 1,
+   "id": 50,
+   "form": "filled",
+   "head": 8,
+   "deprel": "conj",
+   "was": 25,
+   "question": "B02499"
+  },
+  {
+   "case": "3nephi 1:16",
+   "sent": 0,
+   "id": 22,
+   "form": "became",
+   "head": 17,
+   "deprel": "conj",
+   "was": 9,
+   "question": "B02303"
+  },
+  {
+   "case": "3nephi 4:31",
+   "sent": 0,
+   "id": 20,
+   "form": "praising",
+   "head": 17,
+   "deprel": "conj",
+   "was": 9,
+   "question": "B02365"
+  },
+  {
+   "case": "3nephi 26:15",
+   "sent": 0,
+   "id": 26,
+   "form": "gone",
+   "head": 10,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02626"
+  },
+  {
+   "case": "3nephi 12:19",
+   "sent": 0,
+   "id": 34,
+   "form": "come",
+   "head": 28,
+   "deprel": "conj",
+   "was": 20,
+   "question": "B02455"
+  },
+  {
+   "case": "3nephi 9:8",
+   "sent": 0,
+   "id": 37,
+   "form": "made",
+   "head": 31,
+   "deprel": "conj",
+   "was": 34,
+   "question": "B02404"
+  },
+  {
+   "case": "3nephi 1:11",
+   "sent": 0,
+   "id": 19,
+   "form": "cried",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02300"
+  },
+  {
+   "case": "3nephi 22:4",
+   "sent": 0,
+   "id": 48,
+   "form": "remember",
+   "head": 28,
+   "deprel": "conj",
+   "was": 38,
+   "question": "B02607"
+  },
+  {
+   "case": "3nephi 16:9",
+   "sent": 0,
+   "id": 83,
+   "form": "become",
+   "head": 60,
+   "deprel": "conj",
+   "was": 75,
+   "question": "B02496"
+  },
+  {
+   "case": "3nephi 12:33",
+   "sent": 0,
+   "id": 15,
+   "form": "perform",
+   "head": 10,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B02460"
+  },
+  {
+   "case": "3nephi 26:15",
+   "sent": 0,
+   "id": 50,
+   "form": "unstopped",
+   "head": 33,
+   "deprel": "conj",
+   "was": 43,
+   "question": "B02628"
+  },
+  {
+   "case": "3nephi 19:6",
+   "sent": 0,
+   "id": 30,
+   "form": "pray",
+   "head": 19,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B02558"
+  },
+  {
+   "case": "3nephi 26:15",
+   "sent": 0,
+   "id": 78,
+   "form": "shown",
+   "head": 10,
+   "deprel": "conj",
+   "was": 60,
+   "question": "B02631"
+  },
+  {
+   "case": "3nephi 18:13",
+   "sent": 0,
+   "id": 21,
+   "form": "built",
+   "head": 14,
+   "deprel": "conj",
+   "was": 6,
+   "question": "B02532"
+  },
+  {
+   "case": "3nephi 21:11",
+   "sent": 0,
+   "id": 36,
+   "form": "give",
+   "head": 25,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02597"
+  },
+  {
+   "case": "3nephi 11:40",
+   "sent": 0,
+   "id": 27,
+   "form": "built",
+   "head": 20,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02443"
+  },
+  {
+   "case": "3nephi 22:4",
+   "sent": 0,
+   "id": 38,
+   "form": "remember",
+   "head": 28,
+   "deprel": "conj",
+   "was": 21,
+   "question": "B02606"
+  },
+  {
+   "case": "3nephi 9:22",
+   "sent": 1,
+   "id": 23,
+   "form": "come",
+   "head": 20,
+   "deprel": "conj",
+   "was": 14,
+   "question": "B02410"
+  },
+  {
+   "case": "3nephi 15:2",
+   "sent": 0,
+   "id": 25,
+   "form": "wondered",
+   "head": 22,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02487"
+  },
+  {
+   "case": "3nephi 18:6",
+   "sent": 0,
+   "id": 23,
+   "form": "blessed",
+   "head": 20,
+   "deprel": "conj",
+   "was": 19,
+   "question": "B02525"
+  },
+  {
+   "case": "3nephi 28:13",
+   "sent": 0,
+   "id": 20,
+   "form": "heard",
+   "head": 12,
+   "deprel": "conj",
+   "was": 18,
+   "question": "B02656"
+  },
+  {
+   "case": "3nephi 27:1",
+   "sent": 0,
+   "id": 29,
+   "form": "baptizing",
+   "head": 13,
+   "deprel": "conj",
+   "was": 16,
+   "question": "B02638"
+  },
+  {
+   "case": "3nephi 19:19",
+   "sent": 0,
+   "id": 17,
+   "form": "went",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02568"
+  },
+  {
+   "case": "3nephi 2:16",
+   "sent": 0,
+   "id": 22,
+   "form": "called",
+   "head": 15,
+   "deprel": "conj",
+   "was": 8,
+   "question": "B02323"
+  },
+  {
+   "case": "3nephi 18:22",
+   "sent": 0,
+   "id": 37,
+   "form": "forbid",
+   "head": 28,
+   "deprel": "conj",
+   "was": 33,
+   "question": "B02540"
+  },
+  {
+   "case": "3nephi 14:6",
+   "sent": 0,
+   "id": 31,
+   "form": "rend",
+   "head": 21,
+   "deprel": "conj",
+   "was": 28,
+   "question": "B02478"
+  },
+  {
+   "case": "3nephi 20:11",
+   "sent": 0,
+   "id": 10,
+   "form": "said",
+   "head": 5,
+   "deprel": "conj",
+   "was": 2,
+   "question": "B02586"
+  },
+  {
+   "case": "3nephi 12:2",
+   "sent": 1,
+   "id": 23,
+   "form": "baptized",
+   "head": 8,
+   "deprel": "conj",
+   "was": 14,
+   "question": "B02449"
+  },
+  {
+   "case": "3nephi 3:7",
+   "sent": 0,
+   "id": 17,
+   "form": "become",
+   "head": 6,
+   "deprel": "conj",
+   "was": 13,
+   "question": "B02329"
+  },
+  {
+   "case": "3nephi 16:15",
+   "sent": 0,
+   "id": 75,
+   "form": "trodden",
+   "head": 69,
+   "deprel": "conj",
+   "was": 63,
+   "question": "B02503"
+  },
+  {
+   "case": "3nephi 4:21",
+   "sent": 0,
+   "id": 21,
+   "form": "cutting",
+   "head": 6,
+   "deprel": "conj",
+   "was": 15,
+   "question": "B02359"
+  },
+  {
+   "case": "3nephi 18:9",
+   "sent": 0,
+   "id": 13,
+   "form": "drink",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02528"
+  },
+  {
+   "case": "3nephi 14:22",
+   "sent": 0,
+   "id": 35,
+   "form": "done",
+   "head": 17,
+   "deprel": "conj",
+   "was": 27,
+   "question": "B02482"
+  },
+  {
+   "case": "3nephi 19:19",
+   "sent": 0,
+   "id": 25,
+   "form": "bowed",
+   "head": 8,
+   "deprel": "conj",
+   "was": 17,
+   "question": "B02569"
+  },
+  {
+   "case": "3nephi 18:25",
+   "sent": 0,
+   "id": 19,
+   "form": "commanded",
+   "head": 7,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02541"
+  },
+  {
+   "case": "3nephi 18:32",
+   "sent": 0,
+   "id": 41,
+   "form": "come",
+   "head": 36,
+   "deprel": "conj",
+   "was": 24,
+   "question": "B02551"
+  },
+  {
+   "case": "3nephi 19:16",
+   "sent": 0,
+   "id": 14,
+   "form": "commanded",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02567"
+  },
+  {
+   "case": "3nephi 27:20",
+   "sent": 0,
+   "id": 22,
+   "form": "baptized",
+   "head": 7,
+   "deprel": "conj",
+   "was": 17,
+   "question": "B02649"
+  },
+  {
+   "case": "3nephi 11:15",
+   "sent": 0,
+   "id": 13,
+   "form": "thrust",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02429"
+  },
+  {
+   "case": "3nephi 6:20",
+   "sent": 0,
+   "id": 14,
+   "form": "standing",
+   "head": 11,
+   "deprel": "conj",
+   "was": 7,
+   "question": "B02378"
+  },
+  {
+   "case": "3nephi 3:20",
+   "sent": 0,
+   "id": 14,
+   "form": "let",
+   "head": 8,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02338"
+  },
+  {
+   "case": "3nephi 11:38",
+   "sent": 0,
+   "id": 20,
+   "form": "become",
+   "head": 10,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02442"
+  },
+  {
+   "case": "3nephi 6:20",
+   "sent": 0,
+   "id": 11,
+   "form": "sent",
+   "head": 7,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02377"
+  },
+  {
+   "case": "3nephi 28:13",
+   "sent": 0,
+   "id": 18,
+   "form": "saw",
+   "head": 12,
+   "deprel": "conj",
+   "was": 7,
+   "question": "B02655"
+  },
+  {
+   "case": "helaman 13:24",
+   "sent": 0,
+   "id": 41,
+   "form": "do",
+   "head": 19,
+   "deprel": "conj",
+   "was": 37,
+   "question": "B02237"
+  },
+  {
+   "case": "helaman 3:3",
+   "sent": 0,
+   "id": 41,
+   "form": "went",
+   "head": 32,
+   "deprel": "conj",
+   "was": 26,
+   "question": "B02034"
+  },
+  {
+   "case": "helaman 12:2",
+   "sent": 0,
+   "id": 117,
+   "form": "forget",
+   "head": 111,
+   "deprel": "conj",
+   "was": 6,
+   "question": "B02209"
+  },
+  {
+   "case": "helaman 7:5",
+   "sent": 0,
+   "id": 26,
+   "form": "held",
+   "head": 1,
+   "deprel": "conj",
+   "was": 9,
+   "question": "B02126"
+  },
+  {
+   "case": "helaman 4:13",
+   "sent": 0,
+   "id": 38,
+   "form": "driven",
+   "head": 33,
+   "deprel": "conj",
+   "was": 29,
+   "question": "B02064"
+  },
+  {
+   "case": "helaman 9:3",
+   "sent": 0,
+   "id": 14,
+   "form": "came",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02150"
+  },
+  {
+   "case": "helaman 2:9",
+   "sent": 1,
+   "id": 16,
+   "form": "heard",
+   "head": 13,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02032"
+  },
+  {
+   "case": "helaman 5:43",
+   "sent": 0,
+   "id": 15,
+   "form": "saw",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02092"
+  },
+  {
+   "case": "helaman 1:27",
+   "sent": 0,
+   "id": 27,
+   "form": "taken",
+   "head": 17,
+   "deprel": "conj",
+   "was": 8,
+   "question": "B02021"
+  },
+  {
+   "case": "helaman 4:20",
+   "sent": 0,
+   "id": 38,
+   "form": "destroyed",
+   "head": 28,
+   "deprel": "conj",
+   "was": 35,
+   "question": "B02068"
+  },
+  {
+   "case": "helaman 7:13",
+   "sent": 0,
+   "id": 12,
+   "form": "said",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02134"
+  },
+  {
+   "case": "helaman 1:22",
+   "sent": 0,
+   "id": 37,
+   "form": "cast",
+   "head": 23,
+   "deprel": "conj",
+   "was": 29,
+   "question": "B02018"
+  },
+  {
+   "case": "helaman 3:8",
+   "sent": 0,
+   "id": 15,
+   "form": "go",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02036"
+  },
+  {
+   "case": "helaman 4:12",
+   "sent": 0,
+   "id": 53,
+   "form": "making",
+   "head": 30,
+   "deprel": "conj",
+   "was": 37,
+   "question": "B02054"
+  },
+  {
+   "case": "helaman 13:4",
+   "sent": 0,
+   "id": 35,
+   "form": "cried",
+   "head": 21,
+   "deprel": "conj",
+   "was": 30,
+   "question": "B02221"
+  },
+  {
+   "case": "helaman 6:39",
+   "sent": 0,
+   "id": 26,
+   "form": "turn",
+   "head": 17,
+   "deprel": "conj",
+   "was": 22,
+   "question": "B02122"
+  },
+  {
+   "case": "helaman 7:23",
+   "sent": 0,
+   "id": 39,
+   "form": "hearken",
+   "head": 33,
+   "deprel": "conj",
+   "was": 31,
+   "question": "B02139"
+  },
+  {
+   "case": "helaman 13:6",
+   "sent": 0,
+   "id": 51,
+   "form": "slain",
+   "head": 38,
+   "deprel": "conj",
+   "was": 45,
+   "question": "B02225"
+  },
+  {
+   "case": "helaman 8:27",
+   "sent": 0,
+   "id": 27,
+   "form": "behold",
+   "head": 14,
+   "deprel": "conj",
+   "was": 32,
+   "question": "B02149"
+  },
+  {
+   "case": "helaman 15:7",
+   "sent": 0,
+   "id": 46,
+   "form": "led",
+   "head": 23,
+   "deprel": "conj",
+   "was": 6,
+   "question": "B02273"
+  },
+  {
+   "case": "helaman 6:39",
+   "sent": 0,
+   "id": 24,
+   "form": "rend",
+   "head": 17,
+   "deprel": "conj",
+   "was": 22,
+   "question": "B02121"
+  },
+  {
+   "case": "helaman 13:24",
+   "sent": 0,
+   "id": 37,
+   "form": "slay",
+   "head": 19,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02236"
+  },
+  {
+   "case": "helaman 12:4",
+   "sent": 0,
+   "id": 52,
+   "form": "set",
+   "head": 41,
+   "deprel": "conj",
+   "was": 32,
+   "question": "B02211"
+  },
+  {
+   "case": "helaman 16:7",
+   "sent": 0,
+   "id": 41,
+   "form": "began",
+   "head": 17,
+   "deprel": "conj",
+   "was": 26,
+   "question": "B02293"
+  },
+  {
+   "case": "helaman 5:17",
+   "sent": 0,
+   "id": 49,
+   "form": "returned",
+   "head": 34,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02077"
+  },
+  {
+   "case": "helaman 3:16",
+   "sent": 0,
+   "id": 41,
+   "form": "scattered",
+   "head": 26,
+   "deprel": "conj",
+   "was": 34,
+   "question": "B02043"
+  },
+  {
+   "case": "helaman 5:50",
+   "sent": 0,
+   "id": 13,
+   "form": "did",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02096"
+  },
+  {
+   "case": "helaman 6:17",
+   "sent": 0,
+   "id": 77,
+   "form": "plunder",
+   "head": 68,
+   "deprel": "conj",
+   "was": 74,
+   "question": "B02106"
+  },
+  {
+   "case": "helaman 9:9",
+   "sent": 0,
+   "id": 17,
+   "form": "cast",
+   "head": 8,
+   "deprel": "conj",
+   "was": 14,
+   "question": "B02156"
+  },
+  {
+   "case": "helaman 11:24",
+   "sent": 0,
+   "id": 49,
+   "form": "taken",
+   "head": 42,
+   "deprel": "conj",
+   "was": 38,
+   "question": "B02200"
+  },
+  {
+   "case": "helaman 9:13",
+   "sent": 0,
+   "id": 32,
+   "form": "behold",
+   "head": 22,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02159"
+  },
+  {
+   "case": "helaman 13:6",
+   "sent": 0,
+   "id": 45,
+   "form": "suffer",
+   "head": 38,
+   "deprel": "conj",
+   "was": 20,
+   "question": "B02224"
+  },
+  {
+   "case": "helaman 1:33",
+   "sent": 0,
+   "id": 18,
+   "form": "caused",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02026"
+  },
+  {
+   "case": "helaman 6:4",
+   "sent": 0,
+   "id": 37,
+   "form": "exhort",
+   "head": 12,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02100"
+  },
+  {
+   "case": "helaman 16:15",
+   "sent": 0,
+   "id": 33,
+   "form": "began",
+   "head": 5,
+   "deprel": "conj",
+   "was": 18,
+   "question": "B02296"
+  },
+  {
+   "case": "helaman 12:2",
+   "sent": 0,
+   "id": 125,
+   "form": "trample",
+   "head": 111,
+   "deprel": "conj",
+   "was": 117,
+   "question": "B02210"
+  },
+  {
+   "case": "helaman 5:30",
+   "sent": 0,
+   "id": 13,
+   "form": "beheld",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02085"
+  },
+  {
+   "case": "helaman 6:21",
+   "sent": 0,
+   "id": 31,
+   "form": "enter",
+   "head": 22,
+   "deprel": "conj",
+   "was": 6,
+   "question": "B02107"
+  },
+  {
+   "case": "helaman 1:30",
+   "sent": 0,
+   "id": 17,
+   "form": "give",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02024"
+  },
+  {
+   "case": "helaman 6:38",
+   "sent": 0,
+   "id": 44,
+   "form": "seduced",
+   "head": 34,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02117"
+  },
+  {
+   "case": "helaman 1:27",
+   "sent": 0,
+   "id": 40,
+   "form": "marching",
+   "head": 17,
+   "deprel": "conj",
+   "was": 27,
+   "question": "B02022"
+  },
+  {
+   "case": "helaman 13:21",
+   "sent": 0,
+   "id": 60,
+   "form": "hearkened",
+   "head": 51,
+   "deprel": "conj",
+   "was": 47,
+   "question": "B02233"
+  },
+  {
+   "case": "helaman 3:8",
+   "sent": 0,
+   "id": 28,
+   "form": "spread",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02037"
+  },
+  {
+   "case": "helaman 12:5",
+   "sent": 0,
+   "id": 20,
+   "form": "do",
+   "head": 17,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02212"
+  },
+  {
+   "case": "helaman 11:33",
+   "sent": 0,
+   "id": 29,
+   "form": "carry",
+   "head": 6,
+   "deprel": "conj",
+   "was": 24,
+   "question": "B02203"
+  },
+  {
+   "case": "helaman 6:31",
+   "sent": 0,
+   "id": 64,
+   "form": "build",
+   "head": 35,
+   "deprel": "conj",
+   "was": 56,
+   "question": "B02113"
+  },
+  {
+   "case": "helaman 10:7",
+   "sent": 0,
+   "id": 31,
+   "form": "loosed",
+   "head": 18,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02177"
+  },
+  {
+   "case": "helaman 5:19",
+   "sent": 0,
+   "id": 37,
+   "form": "baptized",
+   "head": 21,
+   "deprel": "conj",
+   "was": 31,
+   "question": "B02078"
+  },
+  {
+   "case": "helaman 11:20",
+   "sent": 0,
+   "id": 31,
+   "form": "began",
+   "head": 13,
+   "deprel": "conj",
+   "was": 22,
+   "question": "B02197"
+  },
+  {
+   "case": "helaman 9:16",
+   "sent": 0,
+   "id": 20,
+   "form": "cry",
+   "head": 11,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02163"
+  },
+  {
+   "case": "helaman 6:34",
+   "sent": 0,
+   "id": 16,
+   "form": "grow",
+   "head": 11,
+   "deprel": "conj",
+   "was": 9,
+   "question": "B02114"
+  },
+  {
+   "case": "helaman 13:24",
+   "sent": 0,
+   "id": 26,
+   "form": "mock",
+   "head": 19,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02234"
+  },
+  {
+   "case": "helaman 1:8",
+   "sent": 0,
+   "id": 32,
+   "form": "condemned",
+   "head": 18,
+   "deprel": "conj",
+   "was": 22,
+   "question": "B02009"
+  },
+  {
+   "case": "helaman 6:38",
+   "sent": 0,
+   "id": 69,
+   "form": "join",
+   "head": 57,
+   "deprel": "conj",
+   "was": 54,
+   "question": "B02119"
+  },
+  {
+   "case": "helaman 12:2",
+   "sent": 0,
+   "id": 69,
+   "form": "softening",
+   "head": 14,
+   "deprel": "conj",
+   "was": 59,
+   "question": "B02207"
+  },
+  {
+   "case": "helaman 13:4",
+   "sent": 0,
+   "id": 42,
+   "form": "prophesied",
+   "head": 21,
+   "deprel": "conj",
+   "was": 30,
+   "question": "B02222"
+  },
+  {
+   "case": "helaman 15:7",
+   "sent": 0,
+   "id": 33,
+   "form": "know",
+   "head": 23,
+   "deprel": "conj",
+   "was": 6,
+   "question": "B02272"
+  },
+  {
+   "case": "helaman 6:4",
+   "sent": 0,
+   "id": 22,
+   "form": "declare",
+   "head": 12,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02099"
+  },
+  {
+   "case": "helaman 11:20",
+   "sent": 0,
+   "id": 22,
+   "form": "began",
+   "head": 13,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B02196"
+  },
+  {
+   "case": "helaman 13:20",
+   "sent": 0,
+   "id": 36,
+   "form": "hide",
+   "head": 27,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B02232"
+  },
+  {
+   "case": "helaman 5:29",
+   "sent": 1,
+   "id": 8,
+   "form": "seek",
+   "head": 4,
+   "deprel": "conj",
+   "was": 1,
+   "question": "B02084"
+  },
+  {
+   "case": "helaman 3:29",
+   "sent": 0,
+   "id": 41,
+   "form": "lead",
+   "head": 25,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02047"
+  },
+  {
+   "case": "helaman 7:4",
+   "sent": 0,
+   "id": 49,
+   "form": "doing",
+   "head": 17,
+   "deprel": "conj",
+   "was": 2,
+   "question": "B02124"
+  },
+  {
+   "case": "helaman 7:5",
+   "sent": 0,
+   "id": 36,
+   "form": "rule",
+   "head": 26,
+   "deprel": "conj",
+   "was": 9,
+   "question": "B02127"
+  },
+  {
+   "case": "helaman 2:9",
+   "sent": 1,
+   "id": 19,
+   "form": "done",
+   "head": 13,
+   "deprel": "conj",
+   "was": 16,
+   "question": "B02033"
+  },
+  {
+   "case": "helaman 3:16",
+   "sent": 0,
+   "id": 34,
+   "form": "driven",
+   "head": 20,
+   "deprel": "conj",
+   "was": 26,
+   "question": "B02041"
+  },
+  {
+   "case": "helaman 6:34",
+   "sent": 0,
+   "id": 50,
+   "form": "walk",
+   "head": 42,
+   "deprel": "conj",
+   "was": 40,
+   "question": "B02115"
+  },
+  {
+   "case": "helaman 3:16",
+   "sent": 0,
+   "id": 38,
+   "form": "slain",
+   "head": 26,
+   "deprel": "conj",
+   "was": 31,
+   "question": "B02042"
+  },
+  {
+   "case": "helaman 8:7",
+   "sent": 0,
+   "id": 20,
+   "form": "raised",
+   "head": 10,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02141"
+  },
+  {
+   "case": "helaman 7:3",
+   "sent": 0,
+   "id": 19,
+   "form": "returned",
+   "head": 14,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02123"
+  },
+  {
+   "case": "helaman 5:6",
+   "sent": 1,
+   "id": 67,
+   "form": "written",
+   "head": 63,
+   "deprel": "conj",
+   "was": 58,
+   "question": "B02070"
+  },
+  {
+   "case": "helaman 10:12",
+   "sent": 0,
+   "id": 50,
+   "form": "began",
+   "head": 22,
+   "deprel": "conj",
+   "was": 34,
+   "question": "B02182"
+  },
+  {
+   "case": "helaman 13:24",
+   "sent": 0,
+   "id": 30,
+   "form": "cast",
+   "head": 19,
+   "deprel": "conj",
+   "was": 26,
+   "question": "B02235"
+  },
+  {
+   "case": "helaman 12:2",
+   "sent": 0,
+   "id": 90,
+   "form": "doing",
+   "head": 14,
+   "deprel": "conj",
+   "was": 6,
+   "question": "B02208"
+  },
+  {
+   "case": "helaman 8:17",
+   "sent": 0,
+   "id": 19,
+   "form": "rejoice",
+   "head": 7,
+   "deprel": "conj",
+   "was": 14,
+   "question": "B02144"
+  },
+  {
+   "case": "helaman 10:6",
+   "sent": 1,
+   "id": 26,
+   "form": "smite",
+   "head": 18,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02176"
+  },
+  {
+   "case": "jacob 6:5",
+   "sent": 0,
+   "id": 29,
+   "form": "cleave",
+   "head": 18,
+   "deprel": "conj",
+   "was": 8,
+   "question": "B00585"
+  },
+  {
+   "case": "jacob 7:7",
+   "sent": 0,
+   "id": 20,
+   "form": "keep",
+   "head": 12,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B00593"
+  },
+  {
+   "case": "jacob 5:55",
+   "sent": 0,
+   "id": 19,
+   "form": "grafted",
+   "head": 8,
+   "deprel": "conj",
+   "was": 15,
+   "question": "B00567"
+  },
+  {
+   "case": "jacob 2:16",
+   "sent": 1,
+   "id": 23,
+   "form": "destroy",
+   "head": 16,
+   "deprel": "conj",
+   "was": 7,
+   "question": "B00508"
+  },
+  {
+   "case": "jacob 7:26",
+   "sent": 0,
+   "id": 65,
+   "form": "passed",
+   "head": 56,
+   "deprel": "conj",
+   "was": 79,
+   "question": "B00604"
+  },
+  {
+   "case": "jacob 7:19",
+   "sent": 0,
+   "id": 29,
+   "form": "said",
+   "head": 24,
+   "deprel": "conj",
+   "was": 18,
+   "question": "B00600"
+  },
+  {
+   "case": "jacob 5:76",
+   "sent": 0,
+   "id": 51,
+   "form": "dunged",
+   "head": 37,
+   "deprel": "conj",
+   "was": 42,
+   "question": "B00581"
+  },
+  {
+   "case": "jacob 5:75",
+   "sent": 0,
+   "id": 36,
+   "form": "said",
+   "head": 30,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00576"
+  },
+  {
+   "case": "jacob 4:3",
+   "sent": 0,
+   "id": 36,
+   "form": "look",
+   "head": 29,
+   "deprel": "conj",
+   "was": 7,
+   "question": "B00522"
+  },
+  {
+   "case": "jacob 5:23",
+   "sent": 3,
+   "id": 23,
+   "form": "lay",
+   "head": 19,
+   "deprel": "conj",
+   "was": 12,
+   "question": "B00550"
+  },
+  {
+   "case": "jacob 2:19",
+   "sent": 0,
+   "id": 50,
+   "form": "administer",
+   "head": 33,
+   "deprel": "conj",
+   "was": 45,
+   "question": "B00511"
+  },
+  {
+   "case": "jacob 6:5",
+   "sent": 0,
+   "id": 21,
+   "form": "come",
+   "head": 18,
+   "deprel": "conj",
+   "was": 8,
+   "question": "B00584"
+  },
+  {
+   "case": "jacob 4:14",
+   "sent": 1,
+   "id": 33,
+   "form": "delivered",
+   "head": 25,
+   "deprel": "conj",
+   "was": 19,
+   "question": "B00529"
+  },
+  {
+   "case": "jacob 2:29",
+   "sent": 0,
+   "id": 17,
+   "form": "cursed",
+   "head": 6,
+   "deprel": "conj",
+   "was": 10,
+   "question": "B00515"
+  },
+  {
+   "case": "jacob 2:19",
+   "sent": 0,
+   "id": 45,
+   "form": "liberate",
+   "head": 33,
+   "deprel": "conj",
+   "was": 39,
+   "question": "B00510"
+  },
+  {
+   "case": "jacob 5:56",
+   "sent": 0,
+   "id": 15,
+   "form": "grafted",
+   "head": 4,
+   "deprel": "conj",
+   "was": 11,
+   "question": "B00568"
+  },
+  {
+   "case": "jacob 5:19",
+   "sent": 0,
+   "id": 31,
+   "form": "behold",
+   "head": 21,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00549"
+  },
+  {
+   "case": "jacob 5:27",
+   "sent": 0,
+   "id": 21,
+   "form": "nourish",
+   "head": 12,
+   "deprel": "conj",
+   "was": 6,
+   "question": "B00554"
+  },
+  {
+   "case": "jacob 5:27",
+   "sent": 0,
+   "id": 16,
+   "form": "dig",
+   "head": 12,
+   "deprel": "conj",
+   "was": 10,
+   "question": "B00553"
+  },
+  {
+   "case": "jacob 1:8",
+   "sent": 0,
+   "id": 44,
+   "form": "bear",
+   "head": 30,
+   "deprel": "conj",
+   "was": 40,
+   "question": "B00498"
+  },
+  {
+   "case": "jacob 5:60",
+   "sent": 0,
+   "id": 32,
+   "form": "preserved",
+   "head": 19,
+   "deprel": "conj",
+   "was": 6,
+   "question": "B00570"
+  },
+  {
+   "case": "jacob 2:20",
+   "sent": 0,
+   "id": 26,
+   "form": "persecuted",
+   "head": 21,
+   "deprel": "conj",
+   "was": 9,
+   "question": "B00513"
+  },
+  {
+   "case": "jacob 1:15",
+   "sent": 0,
+   "id": 30,
+   "form": "indulge",
+   "head": 23,
+   "deprel": "conj",
+   "was": 21,
+   "question": "B00500"
+  },
+  {
+   "case": "jacob 5:38",
+   "sent": 1,
+   "id": 14,
+   "form": "behold",
+   "head": 3,
+   "deprel": "conj",
+   "was": 1,
+   "question": "B00556"
+  },
+  {
+   "case": "jacob 7:7",
+   "sent": 0,
+   "id": 33,
+   "form": "convert",
+   "head": 12,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B00594"
+  },
+  {
+   "case": "jacob 5:7",
+   "sent": 1,
+   "id": 25,
+   "form": "bring",
+   "head": 13,
+   "deprel": "conj",
+   "was": 7,
+   "question": "B00540"
+  },
+  {
+   "case": "jacob 6:3",
+   "sent": 0,
+   "id": 16,
+   "form": "cursed",
+   "head": 3,
+   "deprel": "conj",
+   "was": 8,
+   "question": "B00583"
+  },
+  {
+   "case": "jacob 2:11",
+   "sent": 0,
+   "id": 51,
+   "form": "declare",
+   "head": 40,
+   "deprel": "conj",
+   "was": 30,
+   "question": "B00505"
+  },
+  {
+   "case": "jacob 4:12",
+   "sent": 0,
+   "id": 26,
+   "form": "attain",
+   "head": 18,
+   "deprel": "conj",
+   "was": 10,
+   "question": "B00526"
+  },
+  {
+   "case": "jacob 1:7",
+   "sent": 0,
+   "id": 20,
+   "form": "partake",
+   "head": 15,
+   "deprel": "conj",
+   "was": 12,
+   "question": "B00494"
+  },
+  {
+   "case": "jacob 4:11",
+   "sent": 0,
+   "id": 57,
+   "form": "obtained",
+   "head": 53,
+   "deprel": "conj",
+   "was": 42,
+   "question": "B00525"
+  },
+  {
+   "case": "mormon 4:23",
+   "sent": 0,
+   "id": 29,
+   "form": "take",
+   "head": 21,
+   "deprel": "conj",
+   "was": 7,
+   "question": "B02729"
+  },
+  {
+   "case": "mormon 5:1",
+   "sent": 0,
+   "id": 17,
+   "form": "repent",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02730"
+  },
+  {
+   "case": "mormon 3:21",
+   "sent": 0,
+   "id": 43,
+   "form": "heard",
+   "head": 41,
+   "deprel": "conj",
+   "was": 34,
+   "question": "B02718"
+  },
+  {
+   "case": "mormon 4:2",
+   "sent": 0,
+   "id": 69,
+   "form": "take",
+   "head": 52,
+   "deprel": "conj",
+   "was": 61,
+   "question": "B02721"
+  },
+  {
+   "case": "mormon 2:15",
+   "sent": 0,
+   "id": 49,
+   "form": "heaped",
+   "head": 39,
+   "deprel": "conj",
+   "was": 35,
+   "question": "B02700"
+  },
+  {
+   "case": "mormon 4:14",
+   "sent": 0,
+   "id": 34,
+   "form": "offer",
+   "head": 5,
+   "deprel": "conj",
+   "was": 24,
+   "question": "B02726"
+  },
+  {
+   "case": "mormon 1:15",
+   "sent": 0,
+   "id": 28,
+   "form": "knew",
+   "head": 20,
+   "deprel": "conj",
+   "was": 26,
+   "question": "B02694"
+  },
+  {
+   "case": "mormon 9:7",
+   "sent": 0,
+   "id": 15,
+   "form": "say",
+   "head": 8,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02762"
+  },
+  {
+   "case": "mormon 8:31",
+   "sent": 0,
+   "id": 58,
+   "form": "do",
+   "head": 54,
+   "deprel": "conj",
+   "was": 52,
+   "question": "B02755"
+  },
+  {
+   "case": "mormon 3:12",
+   "sent": 0,
+   "id": 22,
+   "form": "loved",
+   "head": 13,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B02714"
+  },
+  {
+   "case": "mormon 9:27",
+   "sent": 1,
+   "id": 17,
+   "form": "come",
+   "head": 1,
+   "deprel": "conj",
+   "was": 6,
+   "question": "B02769"
+  },
+  {
+   "case": "mormon 5:8",
+   "sent": 0,
+   "id": 41,
+   "form": "knowing",
+   "head": 11,
+   "deprel": "conj",
+   "was": 33,
+   "question": "B02733"
+  },
+  {
+   "case": "mormon 4:2",
+   "sent": 0,
+   "id": 61,
+   "form": "slay",
+   "head": 52,
+   "deprel": "conj",
+   "was": 42,
+   "question": "B02720"
+  },
+  {
+   "case": "mormon 2:24",
+   "sent": 0,
+   "id": 24,
+   "form": "stand",
+   "head": 16,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B02706"
+  },
+  {
+   "case": "mormon 3:2",
+   "sent": 0,
+   "id": 33,
+   "form": "build",
+   "head": 19,
+   "deprel": "conj",
+   "was": 30,
+   "question": "B02710"
+  },
+  {
+   "case": "mormon 2:10",
+   "sent": 0,
+   "id": 17,
+   "form": "began",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02698"
+  },
+  {
+   "case": "mormon 9:29",
+   "sent": 0,
+   "id": 32,
+   "form": "do",
+   "head": 25,
+   "deprel": "conj",
+   "was": 22,
+   "question": "B02773"
+  },
+  {
+   "case": "mormon 4:8",
+   "sent": 1,
+   "id": 31,
+   "form": "took",
+   "head": 23,
+   "deprel": "conj",
+   "was": 15,
+   "question": "B02723"
+  },
+  {
+   "case": "mormon 6:15",
+   "sent": 0,
+   "id": 107,
+   "form": "return",
+   "head": 97,
+   "deprel": "conj",
+   "was": 104,
+   "question": "B02745"
+  },
+  {
+   "case": "mormon 6:6",
+   "sent": 0,
+   "id": 48,
+   "form": "commanded",
+   "head": 34,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02741"
+  },
+  {
+   "case": "mormon 6:15",
+   "sent": 0,
+   "id": 104,
+   "form": "crumble",
+   "head": 97,
+   "deprel": "conj",
+   "was": 87,
+   "question": "B02744"
+  },
+  {
+   "case": "mormon 3:10",
+   "sent": 0,
+   "id": 30,
+   "form": "cut",
+   "head": 20,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02713"
+  },
+  {
+   "case": "mormon 2:23",
+   "sent": 0,
+   "id": 16,
+   "form": "urge",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02704"
+  },
+  {
+   "case": "mormon 3:3",
+   "sent": 0,
+   "id": 31,
+   "form": "granted",
+   "head": 27,
+   "deprel": "conj",
+   "was": 19,
+   "question": "B02711"
+  },
+  {
+   "case": "mormon 9:28",
+   "sent": 0,
+   "id": 29,
+   "form": "ask",
+   "head": 16,
+   "deprel": "conj",
+   "was": 2,
+   "question": "B02771"
+  },
+  {
+   "case": "ether 9:23",
+   "sent": 0,
+   "id": 26,
+   "form": "administer",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02874"
+  },
+  {
+   "case": "ether 13:28",
+   "sent": 1,
+   "id": 13,
+   "form": "pursue",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02921"
+  },
+  {
+   "case": "ether 8:9",
+   "sent": 1,
+   "id": 15,
+   "form": "said",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02848"
+  },
+  {
+   "case": "ether 4:1",
+   "sent": 0,
+   "id": 24,
+   "form": "write",
+   "head": 10,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02814"
+  },
+  {
+   "case": "ether 4:6",
+   "sent": 0,
+   "id": 28,
+   "form": "become",
+   "head": 22,
+   "deprel": "conj",
+   "was": 11,
+   "question": "B02815"
+  },
+  {
+   "case": "ether 9:3",
+   "sent": 0,
+   "id": 30,
+   "form": "traveled",
+   "head": 20,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02862"
+  },
+  {
+   "case": "ether 7:9",
+   "sent": 0,
+   "id": 20,
+   "form": "made",
+   "head": 13,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02834"
+  },
+  {
+   "case": "ether 8:3",
+   "sent": 0,
+   "id": 30,
+   "form": "make",
+   "head": 21,
+   "deprel": "conj",
+   "was": 12,
+   "question": "B02847"
+  },
+  {
+   "case": "ether 6:13",
+   "sent": 0,
+   "id": 18,
+   "form": "began",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02826"
+  },
+  {
+   "case": "ether 8:25",
+   "sent": 0,
+   "id": 95,
+   "form": "stoned",
+   "head": 90,
+   "deprel": "conj",
+   "was": 82,
+   "question": "B02859"
+  },
+  {
+   "case": "ether 1:33",
+   "sent": 0,
+   "id": 37,
+   "form": "swore",
+   "head": 29,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02778"
+  },
+  {
+   "case": "ether 9:3",
+   "sent": 0,
+   "id": 38,
+   "form": "passed",
+   "head": 20,
+   "deprel": "conj",
+   "was": 35,
+   "question": "B02864"
+  },
+  {
+   "case": "ether 9:23",
+   "sent": 0,
+   "id": 19,
+   "form": "build",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02873"
+  },
+  {
+   "case": "ether 10:9",
+   "sent": 0,
+   "id": 34,
+   "form": "gave",
+   "head": 23,
+   "deprel": "conj",
+   "was": 31,
+   "question": "B02881"
+  },
+  {
+   "case": "ether 8:23",
+   "sent": 0,
+   "id": 31,
+   "form": "suffer",
+   "head": 25,
+   "deprel": "conj",
+   "was": 17,
+   "question": "B02857"
+  },
+  {
+   "case": "ether 15:32",
+   "sent": 0,
+   "id": 14,
+   "form": "became",
+   "head": 8,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02943"
+  },
+  {
+   "case": "ether 10:25",
+   "sent": 0,
+   "id": 25,
+   "form": "hoe",
+   "head": 16,
+   "deprel": "conj",
+   "was": 22,
+   "question": "B02888"
+  },
+  {
+   "case": "ether 6:30",
+   "sent": 0,
+   "id": 17,
+   "form": "remember",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02829"
+  },
+  {
+   "case": "ether 9:3",
+   "sent": 0,
+   "id": 35,
+   "form": "came",
+   "head": 20,
+   "deprel": "conj",
+   "was": 30,
+   "question": "B02863"
+  },
+  {
+   "case": "ether 9:15",
+   "sent": 1,
+   "id": 16,
+   "form": "fill",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02871"
+  },
+  {
+   "case": "ether 2:14",
+   "sent": 0,
+   "id": 29,
+   "form": "talked",
+   "head": 15,
+   "deprel": "conj",
+   "was": 24,
+   "question": "B02793"
+  },
+  {
+   "case": "ether 8:16",
+   "sent": 0,
+   "id": 38,
+   "form": "murder",
+   "head": 33,
+   "deprel": "conj",
+   "was": 27,
+   "question": "B02852"
+  },
+  {
+   "case": "ether 2:9",
+   "sent": 0,
+   "id": 30,
+   "form": "serve",
+   "head": 27,
+   "deprel": "conj",
+   "was": 6,
+   "question": "B02788"
+  },
+  {
+   "case": "ether 10:5",
+   "sent": 0,
+   "id": 33,
+   "form": "lay",
+   "head": 25,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02879"
+  },
+  {
+   "case": "ether 8:2",
+   "sent": 0,
+   "id": 11,
+   "form": "dwelt",
+   "head": 3,
+   "deprel": "conj",
+   "was": 9,
+   "question": "B02846"
+  },
+  {
+   "case": "ether 2:6",
+   "sent": 0,
+   "id": 16,
+   "form": "build",
+   "head": 9,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02786"
+  },
+  {
+   "case": "ether 9:3",
+   "sent": 0,
+   "id": 46,
+   "form": "came",
+   "head": 20,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02865"
+  },
+  {
+   "case": "ether 2:5",
+   "sent": 1,
+   "id": 16,
+   "form": "talk",
+   "head": 10,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02784"
+  },
+  {
+   "case": "ether 7:18",
+   "sent": 0,
+   "id": 47,
+   "form": "placed",
+   "head": 20,
+   "deprel": "conj",
+   "was": 33,
+   "question": "B02842"
+  },
+  {
+   "case": "ether 9:34",
+   "sent": 0,
+   "id": 19,
+   "form": "devour",
+   "head": 10,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02877"
+  },
+  {
+   "case": "ether 3:28",
+   "sent": 0,
+   "id": 25,
+   "form": "show",
+   "head": 14,
+   "deprel": "conj",
+   "was": 9,
+   "question": "B02813"
+  },
+  {
+   "case": "ether 12:19",
+   "sent": 0,
+   "id": 29,
+   "form": "saw",
+   "head": 21,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02906"
+  },
+  {
+   "case": "ether 7:4",
+   "sent": 0,
+   "id": 20,
+   "form": "dwelt",
+   "head": 11,
+   "deprel": "conj",
+   "was": 17,
+   "question": "B02831"
+  },
+  {
+   "case": "enos 1:19",
+   "sent": 0,
+   "id": 27,
+   "form": "testifying",
+   "head": 20,
+   "deprel": "conj",
+   "was": 12,
+   "question": "B00610"
+  },
+  {
+   "case": "enos 1:27",
+   "sent": 1,
+   "id": 17,
+   "form": "stand",
+   "head": 11,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B00619"
+  },
+  {
+   "case": "enos 1:26",
+   "sent": 0,
+   "id": 34,
+   "form": "declare",
+   "head": 26,
+   "deprel": "conj",
+   "was": 8,
+   "question": "B00618"
+  },
+  {
+   "case": "jarom 1:11",
+   "sent": 0,
+   "id": 54,
+   "form": "believe",
+   "head": 47,
+   "deprel": "conj",
+   "was": 44,
+   "question": "B00625"
+  },
+  {
+   "case": "moroni 4:3",
+   "sent": 0,
+   "id": 79,
+   "form": "remember",
+   "head": 68,
+   "deprel": "conj",
+   "was": 66,
+   "question": "B02948"
+  },
+  {
+   "case": "moroni 6:2",
+   "sent": 0,
+   "id": 22,
+   "form": "witnessed",
+   "head": 10,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02952"
+  },
+  {
+   "case": "moroni 7:45",
+   "sent": 0,
+   "id": 30,
+   "form": "thinketh",
+   "head": 3,
+   "deprel": "conj",
+   "was": 28,
+   "question": "B02984"
+  },
+  {
+   "case": "moroni 7:45",
+   "sent": 0,
+   "id": 35,
+   "form": "rejoiceth",
+   "head": 3,
+   "deprel": "conj",
+   "was": 28,
+   "question": "B02985"
+  },
+  {
+   "case": "moroni 7:16",
+   "sent": 0,
+   "id": 44,
+   "form": "persuade",
+   "head": 37,
+   "deprel": "conj",
+   "was": 39,
+   "question": "B02968"
+  },
+  {
+   "case": "moroni 7:13",
+   "sent": 0,
+   "id": 36,
+   "form": "serve",
+   "head": 26,
+   "deprel": "conj",
+   "was": 31,
+   "question": "B02967"
+  },
+  {
+   "case": "moroni 7:34",
+   "sent": 0,
+   "id": 27,
+   "form": "have",
+   "head": 6,
+   "deprel": "conj",
+   "was": 15,
+   "question": "B02980"
+  },
+  {
+   "case": "moroni 7:45",
+   "sent": 0,
+   "id": 53,
+   "form": "hopeth",
+   "head": 3,
+   "deprel": "conj",
+   "was": 49,
+   "question": "B02989"
+  },
+  {
+   "case": "moroni 7:31",
+   "sent": 0,
+   "id": 19,
+   "form": "do",
+   "head": 9,
+   "deprel": "conj",
+   "was": 16,
+   "question": "B02976"
+  },
+  {
+   "case": "moroni 7:17",
+   "sent": 0,
+   "id": 21,
+   "form": "serve",
+   "head": 7,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02972"
+  },
+  {
+   "case": "moroni 7:17",
+   "sent": 0,
+   "id": 11,
+   "form": "believe",
+   "head": 7,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02970"
+  },
+  {
+   "case": "moroni 10:31",
+   "sent": 0,
+   "id": 28,
+   "form": "strengthen",
+   "head": 2,
+   "deprel": "conj",
+   "was": 5,
+   "question": "B03006"
+  },
+  {
+   "case": "moroni 4:3",
+   "sent": 0,
+   "id": 83,
+   "form": "keep",
+   "head": 68,
+   "deprel": "conj",
+   "was": 79,
+   "question": "B02949"
+  },
+  {
+   "case": "moroni 7:45",
+   "sent": 0,
+   "id": 45,
+   "form": "beareth",
+   "head": 3,
+   "deprel": "conj",
+   "was": 35,
+   "question": "B02987"
+  },
+  {
+   "case": "moroni 7:31",
+   "sent": 0,
+   "id": 40,
+   "form": "prepare",
+   "head": 9,
+   "deprel": "conj",
+   "was": 19,
+   "question": "B02977"
+  },
+  {
+   "case": "moroni 7:17",
+   "sent": 0,
+   "id": 17,
+   "form": "deny",
+   "head": 7,
+   "deprel": "conj",
+   "was": 4,
+   "question": "B02971"
+  },
+  {
+   "case": "moroni 8:20",
+   "sent": 0,
+   "id": 17,
+   "form": "setteth",
+   "head": 10,
+   "deprel": "conj",
+   "was": 8,
+   "question": "B02993"
+  },
+  {
+   "case": "moroni 6:9",
+   "sent": 0,
+   "id": 56,
+   "form": "sing",
+   "head": 40,
+   "deprel": "conj",
+   "was": 36,
+   "question": "B02960"
+  },
+  {
+   "case": "moroni 7:45",
+   "sent": 0,
+   "id": 57,
+   "form": "endureth",
+   "head": 3,
+   "deprel": "conj",
+   "was": 53,
+   "question": "B02990"
+  },
+  {
+   "case": "moroni 2:3",
+   "sent": 0,
+   "id": 39,
+   "form": "fell",
+   "head": 26,
+   "deprel": "conj",
+   "was": 3,
+   "question": "B02944"
+  },
+  {
+   "case": "omni 1:6",
+   "sent": 0,
+   "id": 22,
+   "form": "preserved",
+   "head": 11,
+   "deprel": "conj",
+   "was": 20,
+   "question": "B00627"
+  },
+  {
+   "case": "omni 1:25",
+   "sent": 0,
+   "id": 58,
+   "form": "believe",
+   "head": 47,
+   "deprel": "conj",
+   "was": 36,
+   "question": "B00630"
+  }
+ ]
+}
