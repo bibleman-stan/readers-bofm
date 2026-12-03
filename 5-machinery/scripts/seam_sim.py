@@ -83,9 +83,10 @@ PAIR_MODAL = os.environ.get("SEAM_PAIR_MODAL", "1") == "1"
 W48_PHRASE = os.environ.get("SEAM_W48_PHRASE", "1") == "1"   # w48 all-or-none counts a member with no phrase of its own (wiki: within w48; Stan 18:9)
 # D4 as the matrix defines it: an earlier SISTER unit on the first side opens with the same head,
 # subordinator or preposition in the same function (Stan, Mosiah 18:21 "having … / having …")
-D4_SISTER = os.environ.get("SEAM_D4_SISTER", "1") == "1"
+D4_SISTER = os.environ.get("SEAM_D4_SISTER", "0") == "1"   # OFF: rev 2 keys on a comma (framework: punctuation has zero force)
 # a comma-set-off advcl participle is a free clause, not a complement (Mosiah 19:1 "returned, / having searched")
-SUPPLEMENTIVE = os.environ.get("SEAM_SUPPLEMENTIVE", "1") == "1"
+SUPPLEMENTIVE = os.environ.get("SEAM_SUPPLEMENTIVE", "0") == "1"   # OFF: keys on a comma (framework: punctuation has zero force)
+A27 = os.environ.get("SEAM_A27", "1") == "1"   # a27 fronted-if join-default (ratified); 0 = measurement only
 D4_LOG = []                      # the D4 sister matches, counted for the run summary
 GROUND_OLD = os.environ.get("SEAM_GROUND_OLD", "0") == "1"   # A/B only: w47/w50 before the grounding audit (1dc31e0)   # m101 applied (f0ac7f9); on once its calibration gate passes (calibrate_new)
 POSITIVE_SIGNS = ("(D3a)", "(D3b", "(D4", "(D5)")   # the only signs that split a join-default site (§2 step 3)
@@ -1163,7 +1164,9 @@ def score(v, a, o, b, tys, s, i):
         sc -= 2; why.append("join-default: reason / purpose (-2)")
         if JD_LOW:
             why.append("JD_SITE")
-    if (w1[0].form or "").lower() in ("if",) or any((x.form or "").lower() == "if" for x in w1[:3]):
+    # SEAM_A27=0: measurement only - what lifting a27's fronted-if join-default would change (Stan
+    # 2026-12-03: "less convinced that if-then constructs need to be on a single line")
+    if A27 and ((w1[0].form or "").lower() in ("if",) or any((x.form or "").lower() == "if" for x in w1[:3])):
         if rel in ("root", "conj", "parataxis") or h == int(t.id) and rel not in ("advcl",):
             sc -= 2; why.append("join-default: fronted if (-2)")
     return sc, rank, why
