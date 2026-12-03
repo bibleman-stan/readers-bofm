@@ -78,7 +78,9 @@ COMMA_CUE = os.environ.get("SEAM_W47_COMMA", "0") == "1"
 # Adopted 2026-12-02 after measurement: every A19_JOINS case holds (Mosiah 26:17's line is 13 words),
 # 0 must-not splits; Mosiah 18 gains 18:12 and 18:26. Onset 6 (rev 2) split Mosiah 26:17 - rejected
 JD_LOW = os.environ.get("SEAM_JD_LOW", "1") == "1"
-JD_ONSET = int(os.environ.get("SEAM_JD_ONSET", "17"))   # onset at the top of Stan's a19 joins (9-17 words; wiki matrix page); 13 split Mosiah 2:21 once the misfiring complement bar was fixed (m99)
+JD_ONSET = int(os.environ.get("SEAM_JD_ONSET", "14"))   # the canon's BoFM ceiling (framework §2 size, w36); 17 was non-canonical (atu-method, 2026-12-02)
+PAIR_MODAL = os.environ.get("SEAM_PAIR_MODAL", "0") == "1"
+OLD_BARS = os.environ.get("SEAM_OLD_BARS", "0") == "1"     # A/B only: the complement and speech-frame bars before m99's fixes
 BOOKS = [b for b in os.environ.get("SEAM_BOOKS", "").split(",") if b]   # restrict a run (speed)
 W48 = 2                  # [ours] w48: a series already broken weights its other members toward a break
 BROKEN_SERIES = set()    # (sentence, series head) broken in the verse being simulated
@@ -116,18 +118,88 @@ def pressure(band, n):
     return BANDS[band][-1][1]
 
 
-NOT_OWN = ("case", "det", "nmod:poss", "punct", "cc", "mark")
+# framework §2 step 1 S-h (m100, 85969a3): the closed BoFM list of verbs that take a prepositional
+# complement. The same list feeds the obligatory-prepositional-complement bar (§2 step 2 (a)). [ours]:
+# motion verbs' goal phrase, placement verbs' place phrase (put, set, lay - 2 Ne 8:23 "put it / into
+# the hand" is the bar's known-bad), prepositional verbs (enter into, hearken unto, believe on), and a
+# speech or giving verb's addressee or recipient phrase. On a listed verb the FIRST prepositional
+# phrase after it (and after its object) is required; any later one is an adjunct. On any other
+# verb every prepositional phrase is an adjunct. A break before a required phrase of an unlisted
+# verb is a defect: add the verb.
+PREP_VERBS = {
+    "put", "set", "lay", "place", "cast", "thrust", "plant", "hide",
+    "go", "come", "enter", "return", "depart", "flee", "journey", "travel", "pass", "walk", "proceed",
+    "ascend", "descend", "arrive", "march", "sail", "bring", "lead", "carry", "send", "drive", "deliver",
+    "dwell", "abide", "remain", "tarry", "sojourn", "belong", "pertain", "consist", "depend", "rely",
+    "trust", "believe", "hearken", "listen", "look", "call", "cry", "pray", "turn", "lean", "partake",
+    "say", "speak", "declare", "preach", "testify", "write", "give", "show", "impart", "minister",
+}
+SH_SUPPRESSED = set()       # first-phrase S-h candidates the list holds back, for review (wiki, 2026-12-02)
+SH_OWN = ("nmod", "acl", "nummod", "compound")
+SLOT_TIME = {"day", "days", "year", "years", "time", "times", "morning", "night", "month", "months",
+             "hour", "season", "seasons", "generation", "generations", "age", "ages", "life", "death"}
+SLOT_PLACE = {"land", "lands", "city", "cities", "place", "places", "earth", "world", "wilderness",
+              "country", "sea", "river", "valley", "mountain", "mountains", "hill", "house", "temple",
+              "borders", "ground", "heaven", "heavens"}
+SLOT_MANNER = {"manner", "way", "ways", "wise"}
+SLOT_EXTENT = {"end", "uttermost", "extent", "degree", "measure"}
+
+
+def required_pp(h, by, kids):
+    """The token id of the prepositional complement a LISTED verb requires: its first obl after it."""
+    v = by.get(h)
+    if v is None or (v.lemma or "").lower() not in PREP_VERBS:
+        return None
+    post = sorted(c for c in kids.get(h, []) if c > h and (by[c].deprel or "").split(":")[0] == "obl"
+                  and any((by[m].deprel or "") == "case" for m in kids.get(c, [])))
+    return post[0] if post else None
+
+
+def slot_of(k, by, kids):
+    """time / place / manner / extent of a prepositional phrase, from preposition + head noun."""
+    preps = {(by[m].form or "").lower() for m in kids.get(k, []) if (by[m].deprel or "") == "case"}
+    head = (by[k].lemma or by[k].form or "").lower()
+    if preps & {"until", "till"} or head in SLOT_TIME:
+        return "time"
+    if head in SLOT_PLACE:
+        return "place"
+    if head in SLOT_MANNER:
+        return "manner"
+    if head in SLOT_EXTENT:
+        return "extent"
+    return None
+
+
+def _ancestors(j, by):
+    out = []
+    while j in by:
+        out.append(j)
+        j = int(by[j].head) if by[j].head else 0
+    return out
+
+
+def _inside_subject_or_fronted_object(h, by):
+    for j in _ancestors(h, by):
+        rel = (by[j].deprel or "").split(":")[0]
+        if rel in ("nsubj", "csubj"):
+            return True
+        if rel == "obj" and by[j].head and int(by[j].head) > j:
+            return True
+    return False
 
 
 def extra_seams(x, k, by, kids, span):
-    """Seam types the probe does not generate, at the phrase headed by token k.
-    S-h (atu-nlp-wiki w52, 4a22cd8): an adjunct phrase on the clause's verb, after the verb and all
-      it requires, with a dependent of its own beyond its head word (a determiner or possessive does
-      not count) - "being baptized in the name of the Lord, / as a witness before him" (Mosiah 18:10).
-      Not a phrase on a noun, not inside a subject (m40), not an absolute's predicate (w51's bar).
-    S-c by w53 (atu-nlp-wiki 4a22cd8): an even-phrase that adds to a slot the clause has already
-      filled - "at all times …, / even until death" (Mosiah 18:9). Filled slot = an earlier obl on
-      the same head [ours]."""
+    """Seam types the probe does not generate, at the phrase headed by token k (framework §2 step 1,
+    m100, 85969a3; wiki w52, w53).
+    S-h: before an adjunct phrase on its clause's predicate, after the predicate and all it requires
+      (required = PREP_VERBS' first phrase), when the phrase has a dependent of its own (nmod, acl,
+      nummod, compound; an adjective only if ADJ_COUNTS) - "being baptized in the name of the Lord,
+      / as a witness before him" (Mosiah 18:10). Not a bare phrase, not a phrase on a noun, not
+      inside a subject or a fronted object whose verb is to come, not an absolute's predicate.
+    S-c (w53): an even-phrase adding to a slot already filled - same closed slot (time, place,
+      manner, extent; until/till = time) filled by an earlier phrase in its clause or a clause it
+      sits in ("at all times …, / even until death", Mosiah 18:9). Never between yea and even; not
+      inside a subject. A slot that cannot be placed opens nothing (v3/v4)."""
     rel = (x.deprel or "").split(":")[0]
     if rel != "obl" or not x.head or int(x.head) not in by:
         return []
@@ -135,27 +207,34 @@ def extra_seams(x, k, by, kids, span):
     if k < h or span[k][0] <= h:
         return []
     out = []
-    own = [c for c in kids.get(k, []) if (by[c].deprel or "") not in NOT_OWN and (by[c].deprel or "").split(":")[0] not in NOT_OWN]
     first = by.get(span[k][0])
-    if first is not None and (first.form or "").lower() == "even" and any(
-            (by[j].deprel or "").split(":")[0] == "obl" and j != k and span[j][1] < span[k][0] for j in kids.get(h, [])):
-        out.append("S-c")
-    if hv.upos == "VERB" and own and (first is None or (first.form or "").lower() != "even"):
-        req = [c for c in kids.get(h, []) if (by[c].deprel or "").split(":")[0] in ("obj", "iobj", "xcomp", "ccomp")]
-        # "everything the verb requires" includes an obligatory prepositional complement, which UD
-        # labels obl like any adjunct ("ye have entered / into a covenant", "did go forth / to a place").
-        # [ours] proxy: the first obl after the verb, with only particles / adverbs between, may be
-        # that complement - S-h opens only at a LATER adjunct ("in the name of the Lord, / as a witness")
-        between = [j for j in range(h + 1, span[k][0]) if j in by and by[j].upos != "PUNCT"
-                   and (by[j].deprel or "").split(":")[0] not in ("compound", "advmod", "aux", "cop")]
-        if between and all(span[c][1] < span[k][0] for c in req):
-            j, inside_subject = h, False
-            while j in by:
-                if (by[j].deprel or "").split(":")[0] in ("nsubj", "csubj"):
-                    inside_subject = True; break
-                j = int(by[j].head) if by[j].head else 0
-            if not inside_subject:
-                out.append("S-h")
+    fw = (first.form or "").lower() if first is not None else ""
+    if fw == "even":
+        prev = max((j for j in by if j < span[k][0] and by[j].upos != "PUNCT"), default=None)
+        sl = slot_of(k, by, kids)
+        if sl and not (prev and (by[prev].form or "").lower() == "yea") and not _inside_subject_or_fronted_object(h, by):
+            filled = any((by[c].deprel or "").split(":")[0] == "obl" and c != k and span[c][1] < span[k][0]
+                         and slot_of(c, by, kids) == sl for a in _ancestors(h, by) for c in kids.get(a, []))
+            if filled:
+                out.append("S-c")
+        return out
+    predicate = hv.upos == "VERB" or any((by[c].deprel or "").split(":")[0] == "cop" for c in kids.get(h, []))
+    kinds = SH_OWN + (("amod",) if ADJ_COUNTS else ())
+    own = [c for c in kids.get(k, []) if (by[c].deprel or "").split(":")[0] in kinds]
+    if not (predicate and own) or _inside_subject_or_fronted_object(h, by):
+        return out
+    req = [c for c in kids.get(h, []) if (by[c].deprel or "").split(":")[0] in ("obj", "iobj", "xcomp", "ccomp")]
+    if not all(span[c][1] < span[k][0] for c in req):
+        return out
+    if required_pp(h, by, kids) == k:
+        SH_SUPPRESSED.add(" ".join(by[j].form for j in range(span[h][0], span[k][1] + 1) if j in by)[:120])
+        return out
+    # an ungoverned every/each + noun right before the phrase may be an absolute off the closed
+    # distributive list: v3/v4, not opened
+    p = max((j for j in by if j < span[k][0] and by[j].upos != "PUNCT"), default=None)
+    if p is not None and by[p].upos in ("NOUN", "PRON") and (by[p].deprel or "").split(":")[0] not in ("obj", "iobj", "obl", "nmod")             and any((by[m].form or "").lower() in ("every", "each") for m in kids.get(p, []) + [p]):
+        return out
+    out.append("S-h")
     return out
 
 
@@ -431,7 +510,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         return "[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
     if verbs and (verbs[-1].lemma or "").lower() in ("say", "testify", "declare", "tell", "swear", "know", "command", "speak") \
             and all(x.upos in ("ADP", "PRON", "PUNCT", "PROPN", "DET", "NOUN") for x in w1[w1.index(verbs[-1]) + 1:]) \
-            and not said_slot_filled(verbs[-1], w1, w2, by, kids):
+            and (OLD_BARS or not said_slot_filled(verbs[-1], w1, w2, by, kids)):
         return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
     if first2 in ("as", "that", "than") and len(w1) >= 2 and ((w1[-2].form or "").lower() in DEGREE or last in DEGREE):
         return "[grammar] a comparison is cut from its second term (as many / as)"
@@ -518,8 +597,11 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # only when the governing word is on the line being split: a complement already parted from its
     # governor by an earlier line is not cut by this break ("And it came to pass / that I … did guide
     # the ship, / that we sailed", 1 Ne 18:22; atu-method m99 straddle classification)
-    if rel in ("ccomp", "csubj", "xcomp") and gov is not None and any(x is gov for x in w1):
+    if rel in ("ccomp", "csubj", "xcomp") and gov is not None and (OLD_BARS or any(x is gov for x in w1)):
         return "[grammar] a complement is cut from what requires it (suffered themselves to be slain)"
+    # framework §2 step 2 (a), m100: a listed verb's prepositional complement (PREP_VERBS)
+    if rel == "obl" and gov is not None and any(x is gov for x in w1) and required_pp(int(gov.id), by, kids) == int(t.id):
+        return "[grammar] an obligatory prepositional complement is cut from its verb (put it / into the hand)"
     # the framework's noun-phrase bar covers a member that shares the first member's postmodifier
     # ("a ruler / and a king over this people", Mosiah 2:11; m99). Whether a postmodifier on the
     # last member is shared the words cannot tell ("the feelings of his heart and the Spirit of the
@@ -656,9 +738,20 @@ def score(v, a, o, b, tys, s, i):
         sc += 1; why.append("new participant (D3a)")
     # w54 (atu-nlp-wiki cda1397): the time-frame point scores only the break BEFORE the frame - the
     # frame must open the second line (k >= i), never sit on the first ("after many days / there were")
+    # framework ca366ba: a fronted PLACE frame is a point of departure too, scored the same way
     if any((by[k].form or "").lower() in bm.TIME and i <= int(k) < h for k in kids[h]) or any(
             (by[k].deprel or "").split(":")[0] == "obl" and (by[k].form or "").lower() in bm.TIME_NOUNS and i <= int(k) < h for k in kids[h]):
         sc += 1; why.append("fronted time frame (D3b)")
+    elif any((by[k].deprel or "").split(":")[0] in ("obl", "advmod") and i <= int(k) < h
+             and ((by[k].form or "").lower() in bm.PLACE_NOUNS or (by[k].form or "").lower() in ("there", "thither", "thence", "hither"))
+             for k in kids[h]):
+        sc += 1; why.append("fronted place frame (D3b, ca366ba)")
+    # SEAM_PAIR_MODAL (atu-method on m99: calibrate Stan's 18:10 join by a criterion, measure the
+    # cost): a two-verb pair sharing one modal or auxiliary, neither bare, weighted toward one line
+    if PAIR_MODAL and "S-b" in tys and t.upos == "VERB" and rel == "conj" and t.head and int(t.head) in by:
+        gv = by[int(t.head)]
+        if sum(1 for c in kids[int(gv.id)] if (by[c].deprel or "").startswith("conj")) == 1                 and any((by[c].deprel or "").startswith("aux") for c in kids[int(gv.id)])                 and not any((by[c].deprel or "").startswith("aux") for c in kids[h]):
+            sc -= 1; why.append("[calibration] a pair under one modal (-1)")
     # w52: BOFM-EP-1 is the weight on an S-h "according to" seam (manner binds) [ours]
     if "S-h" in tys and len(tys) == 1 and w2 and (w2[0].form or "").lower() == "according":
         sc -= 1; why.append("[ours BOFM-EP-1] according to: manner binds (-1)")
@@ -900,6 +993,8 @@ MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that op
             ("mosiah", (18, 20), "were repentance", None), ("mosiah", (18, 28), "and good desires", None),
             # w51: no seam inside a distributive verbless clause (the detector's known case)
             ("mosiah", (18, 27), "according to that which he had", None),
+            # m100 gate: no break before "according to his works" (w51 distributive, bare S-h phrase)
+            ("mosiah", (3, 24), "according to his works", None),
             # Stan's lines, 2026-12-02: the series stays on one line (18:9 "at all times and in all
             # things, and in all places"); a pair under one modal stays whole (18:10 "that ye will serve
             # him and keep his commandments"); a short time frame stays with its clause (18:7 "after
@@ -920,6 +1015,8 @@ MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that op
 # one member split off its list). w46 (a') made m84 a weight and w48 breaks a broken series' members
 # alike, which now gives "all their oaths, / and their covenants, / and their agreements …" - the
 # objection was to one member alone, so it is watched, not forbidden (2026-12-02).
+# seams that qualify but Stan has not ruled on - shown on the chapter sheet; step 3 decides (atu-method, m100)
+NAMED_ROWS = [("mosiah", (18, 10), "in the name of the Lord", "S-h before an adjunct of *being baptized* (w52)")]
 WATCH = [("1nephi", (14, 7), "or on the other"), ("alma", (52, 31), "and the men of lehi on the other"),
          ("alma", (37, 27), "and their covenants")]
 
@@ -979,6 +1076,14 @@ def calibrate_new(get):
     assert (by[int(t.head)].form or "").lower() == "were", "calibration: w54 repair must hang 'after many days' on 'were'"
     t, s, by, kids, _sp, v = tok("mosiah", (18, 10), "as")
     assert any("S-h" in tys and i == int(t.id) for o, tys, s2, i in v.cands if s2 is s), "calibration: S-h must open at 18:10 'as a witness'"
+    t, s, by, kids, _sp, v = tok("mosiah", (18, 10), "in")
+    assert any("S-h" in tys and i == int(t.id) for o, tys, s2, i in v.cands if s2 is s), "calibration: 18:10 'being baptized / in the name' qualifies as S-h (named row)"
+    lines, sents = get("2nephi", (8, 23)); v = Verse(lines, sents)
+    for s2 in sents:
+        for tk in s2:
+            if (tk.form or "").lower() == "into":
+                o = v.off[id(tk)]; ii = int(tk.id); ss2 = s2
+    assert not licensed(v, 0, o, len(al(" ".join(lines[:1]))), ss2, ii), "calibration: 2 Ne 8:23 'put it / into the hand' must be barred"
     t, s, by, kids, _sp, v = tok("mosiah", (18, 9), "until")
     assert not any("S-h" in tys and i == int(t.id) for o, tys, s2, i in v.cands if s2 is s), "calibration: S-h must not open at a bare 'until death'"
 
@@ -1038,7 +1143,8 @@ def main():
                        words_per_line_after=round(stats[b]["words"] / stats[b]["lines_after"], 1)) for b in BANDS}
     anchors = anchor_report(get)
     (out_dir / "summary.json").write_text(json.dumps({"bands": summary, "anchors": anchors, "asides": ASIDE_LOG}, indent=1), encoding="utf-8")
-    print("asides (class 1 vii):", ASIDE_LOG)
+    (out_dir / "sh-suppressed.txt").write_text("\n".join(sorted(SH_SUPPRESSED)) + "\n", encoding="utf-8")
+    print("asides (class 1 vii):", ASIDE_LOG, "| S-h held by the verb list (review):", len(SH_SUPPRESSED))
     print(json.dumps(summary, indent=1))
     print("\n".join(anchors))
 

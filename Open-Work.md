@@ -39,15 +39,19 @@ Last checked against the repo: 2026-12-02.
 
 7a. **Stan's reactions on Mosiah 18 (2026-12-02) are calibration data, not fixes**
    (Stan: *"just my reactions; i don't want to swat flies; i want you to have some data to
-   feed into criteria/weights"*). In `seam_sim.py` as anchors / must-nots. Status:
+   feed into criteria/weights"*). In `seam_sim.py` as anchors / must-nots. Status (m100 build):
    - **met:** 18:7 joined (w54 + the frame repair); 18:10 "/ as a witness before him" split
-     (wiki w52's new S-h adjunct seam, which never opens at the first phrase after the verb, so
-     "entered into a covenant" stays whole).
-   - **missed:** 18:9 "/ even until death" — w53 makes it an S-c seam once the parse hangs it on
-     "stand" (a61); 18:9 "at all times and in all things" — split by the forced break, which
-     should move once the 18:9 seam opens; 18:10 "serve him and keep his commandments" joined — a
-     weighing question (m84 variant (ii) for verbs) with one data point against 18:23, which
-     the sim splits and Stan has not objected to.
+     (S-h, framework m100; "being baptized / in the name of the Lord" also qualifies and is a
+     named row on the sheet, not taken).
+   - **missed:** 18:9 "/ even until death" (w53 needs the parse to hang it on "stand": a61);
+     18:9 "at all times and in all things" (should resolve once that seam opens).
+   - **18:10 "serve him and keep his commandments":** held only by `SEAM_PAIR_MODAL=1` (a pair under
+     one modal, -1): costs 128 lines book-wide; 18:23 still splits (its line is longer). Off by
+     default until atu-method decides or takes it to Stan.
+   - **Mosiah 2:21's a19 join splits at the canonical onset 14** (lowered join-default threshold on).
+     `SEAM_JD_LOW=0` holds it and costs 347 lines. atu-method decides.
+   - **S-h candidates the verb list holds back** are written to `sh-suppressed.txt` in each run for
+     review (264 in Mosiah).
 
 ## After Stan judges the simulation, before anything ships
 

@@ -94,6 +94,21 @@ def main():
                         rest = " ".join(t.form for t in s if int(t.id) >= i)[:70]
                         review.append(f"- **{cv[0]}:{cv[1]}** … {noun} / *{rest}* - {why[0]}")
     L += ["## Review items (w47: unsettled, not split, listed)", ""] + (review or ["None in this chapter."]) + [""]
+    # named rows (atu-method on m100, 2026-12-02): seams that qualify but that Stan has not ruled on;
+    # step 3 decides them - shown with whether the simulation takes them
+    named = [(cv, ph, note) for (b2, cv, ph, note) in getattr(ss, "NAMED_ROWS", []) if b2 == book and cv[0] == ch]
+    if named:
+        L += ["## Named rows (qualify as a seam; Stan has not ruled; step 3 decides)", ""]
+        for cv, ph, note in named:
+            lines = (sim_r.get(f"{book} {cv[0]}:{cv[1]}") or {"after": pub[cv]})["after"]
+            taken = any(sp.al(l).startswith(sp.al(ph)) for l in lines)
+            L.append(f"- **{cv[0]}:{cv[1]}** / *{ph}* - {note}: **{'taken' if taken else 'not taken'}**")
+        L.append("")
+    if getattr(ss, "JD_ONSET", None) is not None:
+        L += [f"*Engine settings:* join-default lowered threshold {'on' if ss.JD_LOW else 'off'}, onset {ss.JD_ONSET} words "
+              f"(the canon's BoFM ceiling is 14, framework §2 size); pair-under-one-modal weight "
+              f"{'on' if getattr(ss, 'PAIR_MODAL', False) else 'off'}. At onset 14 with the lowered threshold on, "
+              "Stan's a19 join at Mosiah 2:21 (\"by lending you breath, that ye may live …\") splits; atu-method decides.", ""]
     out.write_text("\n".join(L) + "\n", encoding="utf-8")
     print(f"{out}: {changed} of {len(pub)} verses changed; lines {len(before)} -> {len(after)}; "
           f"words/line {words(before) / len(before):.1f} -> {words(after) / len(after):.1f}")
