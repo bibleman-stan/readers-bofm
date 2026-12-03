@@ -179,3 +179,5 @@ until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
   - every a13 drop;
   - the no-seam work order (atu-nlp-wiki ed0feff: 28 licensed seams never offered, 3 off-by-one generator breaks, 3 placement questions; then test every generator break);
   - *insomuch* out of a21's join set, behind a flag, after SEAM_QUOTE v3. This one is not w75: it conflicts with F l.127.
+- **m105 gap at an S-c disjunct seam (exposed by SEAM_INSOMUCH_SPLIT, 57c940a).** Alma 30:53 "insomuch that I / verily believed": the bare-pronoun bar does not stop a break before seam_probe's *verily* disjunct. It is a detector fix under m105 and needs the two-lens audit.
+- **The a73 frame test matches only "it came to pass".** It does not catch "it shall come to pass" (seen at 2 Ne 9:15, "And it shall come to pass / that when …"). The fix: test the frame by lemma, not by surface words. Under m105 / a73 as ruled.
