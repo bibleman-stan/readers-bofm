@@ -126,8 +126,8 @@ until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
      (Quirk §15.61). Calibrate it on the must-find cases Mosiah 19:1, 2 Ne 2:11, Mosiah 18:13 and the
      must-not cases 1 Ne 11:24, Alma 43:13, 3 Ne 11:32; report the line change against +79.
    - Report what holds Ether 13:23 "insomuch that" (atu-method).
-8. **a68: the 166 held verses** get the restored parse, then are measured. Due now: a68 held them until the w37 engine shipped, and it shipped on 2026-12-03 (2b7a325).
-   - **a46: the 8 Isaiah verses (BOFM-R19's drafted overrides, not built)** go to a61's aimed parse check, with the committed prompt (`5-machinery/scripts/a61_prompt.md`).
+8. **a68: the 166 held verses** get the restored parse, then are measured. **Measured 2026-12-03** (f81db3c, `2-evidence/a68-held-verses-on-the-w37-engine-2026-12-03.md`): in scratch, through the shipped engine, 110 change their lines. The live parse is written only after atu-method's over-merge audit passes.
+   - ~~**a46: the 8 Isaiah verses** go to a61's aimed parse check~~ **Done in a61 round 1** (the 8 from the 2102 scan: 2 Ne 17:23, 23:17, 24:2, 24:4, 24:12, 24:19, 24:26, 3 Ne 23:6). Both readers: 23:17 and 24:26 correct; the other six wrong, 16 corrections in `a61-parse-overlay.json`. Added here in error on 2026-12-03 and closed the same day.
 9. **Shipping gates:** `violation_diff.py` (a7's per-violation set-diff; built) on the
    candidate; `quality_meter.py`; a7's re-baseline from a known-good state (never done; the
    baseline has not controlled since 2026-05-29); bump `sw.js`; verify the live site.
