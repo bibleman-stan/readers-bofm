@@ -53,7 +53,35 @@ The gate passes on precision, but this is the class's ceiling as built.
 
 **Proposal for the BoFM round** (atu-method's trigger: over 10%): add an option "none of these: name the word" to both classes. Do not add it mid-trial. The share is 31% for C1 and 12% for C2. Readers already tend that way: Opus answered unsure 65 times on the NT questions of this kind, and Sonnet nearly always picked the least-bad option. The named word would be scored as its own answer.
 
+## Churn: agreed changes across all questions (atu-method's rescoring for m115)
+
+A BoFM run applies every agreed answer that differs from Stanza's call. Each such change is one of three kinds:
+- **fixed**: wrong to right;
+- **broke**: right to wrong;
+- **churn**: wrong to a different wrong.
+
+No gate on BoFM can see churn. The table uses the same answers as above, with Sonnet's failed-calibration call excluded:
+
+| set | class | options | questions | agree with Stanza | fixed | broke | churn | disagree or unsure |
+|---|---|---|---|---|---|---|---|---|
+| NT | C1 | gold offered | 481 | 338 | 88 | 5 | 0 | 50 |
+| NT | C1 | gold not offered | 218 | 108 | 0 | 0 | 42 | 68 |
+| NT | C1 | **all** | 699 | 446 | 88 | 5 | 42 | 118 |
+| NT | C2 | gold offered | 906 | 638 | 173 | 13 | 5 | 77 |
+| NT | C2 | gold not offered | 123 | 44 | 0 | 11 | 26 | 42 |
+| NT | C2 | **all** | 1,029 | 682 | 173 | 24 | 31 | 119 |
+| e2 | C1 | all | 50 | 32 | 7 | 0 | 3 | 8 |
+| e2 | C2 | all | 61 | 32 | 9 | 1 | 5 | 14 |
+
+**Counting churn as broken**, NT C1 is 88 : 47 (1.9:1, under the 3:1 gate) and NT C2 is 173 : 55 (3.1:1, borderline). Churn is material for C1, so the format should be re-tested before any BoFM run (m115).
+
+**A C2 question-builder flaw.** C2's options are the last four verbs before the bracketed word. Stanza's own head is added only when it is tagged VERB. So Stanza's own call is not among the options on 42 NT C2 questions (4%): 22 where Stanza was right and 20 where it was wrong (e2: 2 and 5). Where Stanza was right, the readers can only change it. That is the source of the 11 "broke" among C2's gold-not-offered questions.
+
+**Not dropped.** No built question was dropped. The builder asks only where it can form at least two options, so a two-member coordination, or a run with fewer than two earlier verbs, is outside the class rather than a loss.
+
+**A BoFM run at this size:** C1 4,115 + C2 3,011 = 7,126 questions. At 18 + 2 per call that is 396 calls per reader, or 792 runs for two readers.
+
 ## Next
 
 - The BoFM run needs Stan's approval; the trial does not license it.
-- If approved, both classes are eligible. The "none of these" option is a design change for that round, to be decided first.
+- m115 (atu-method e3824f9, open with Stan). The recommendation is to fix the format first: add "none of these: name the word" and always offer Stanza's own call. Then re-test on this held-out set, counting churn as broken, and run BoFM only for a class that passes.

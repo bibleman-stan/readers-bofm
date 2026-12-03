@@ -21,6 +21,7 @@ from pathlib import Path
 
 SUB = Path.home() / "Dropbox/bom-reader-private/substrate/ppche-work"
 SEED = 111
+FORMAT2 = False                     # m115's fixed format: Stanza's own call always offered; "none of these: name the word"
 EXCLUDE = set()                     # calibration sentences (bracketed text) kept out of the example pool
 STRIP = lambda w: re.sub(r"[^\w'-]", "", w)
 
@@ -91,12 +92,17 @@ def questions_for(g, p, tags):
             verbs = [k for k in range(1, i) if S[k - 1]["upos"] == "VERB"]
             if len(verbs) >= 2:
                 cands = verbs[-4:]
-                if h not in cands and S[h - 1]["upos"] == "VERB":
-                    cands = [h] + cands[-3:]
+                if h not in cands and (S[h - 1]["upos"] == "VERB" or FORMAT2):
+                    cands = [h] + cands[-3:]     # FORMAT2: Stanza's own call is always an option (m115)
+                cands = sorted(cands) if FORMAT2 else cands
                 out.append({"class": "C2", "member": i, "cands": {chr(65 + j): k for j, k in enumerate(cands)},
                             "stanza": h, "gold": gold_head.get(i), "text": text(S, (i,)),
                             "member_words": phrase(S, kids, i),
                             **{f"{chr(65 + j)}_head": STRIP(S[k - 1]["norm"]) for j, k in enumerate(cands)}})
+    if FORMAT2:
+        forms = [STRIP(x["norm"]) for x in S]
+        for q in out:
+            q["forms"] = forms
     return out
 
 
@@ -166,8 +172,49 @@ def reader_view(q):
            "The bracketed verb has no subject of its own; it continues a run of verbs that share one subject. "
            "Which earlier verb is the head of that run - the verb whose clause states the subject the bracketed "
            "verb takes over?")
+    if FORMAT2:
+        opts["N"] = "none of these"
+        ask += (' If none of the options is right, answer "N:" followed by the right word itself, exactly as it '
+                'appears in the sentence (for example "N:went"). If you cannot tell, answer "unsure".')
     return {"id": q["id"], "class": q["class"], "sentence": q["text"], "question": ask, "options": opts,
             "examples": q["examples"]}
+
+
+def resolve(q, a):
+    """FORMAT2: the token a reader's answer names - an option letter, or "N:<word>" resolved to that word in
+    the sentence (the nearest occurrence before the bracketed word; else the nearest after). None = unsure."""
+    if a in q["cands"]:
+        return q["cands"][a]
+    if isinstance(a, str) and a.upper().startswith("N:"):
+        w = STRIP(a[2:].strip()).lower()
+        ids = [k for k, f in enumerate(q.get("forms", []), 1) if f.lower() == w and k != q["member"]]
+        before = [k for k in ids if k < q["member"]]
+        return max(before) if before else (min(ids) if ids else None)
+    return None
+
+
+def outcome(q, heads):
+    """One question's outcome from the two readers' resolved heads (m115 scoring): disagree (or unsure),
+    agree with Stanza, fixed (wrong to right), broke (right to wrong), churn (wrong to another wrong)."""
+    if None in heads or len(set(heads)) != 1:
+        return "disagree or unsure"
+    h = heads[0]
+    if h == q["stanza"]:
+        return "agree with Stanza"
+    if h == q["gold"]:
+        return "fixed"
+    return "broke" if q["stanza"] == q["gold"] else "churn"
+
+
+def calibrate2():
+    """m23 for the m115 format: a scripted churn answer is churn, a named gold word is fixed, a named word
+    absent from the sentence is unsure, and the old C2 builder's known miss now offers Stanza's call."""
+    q = {"member": 6, "cands": {"A": 2, "B": 4}, "stanza": 2, "gold": 5,
+         "forms": ["And", "he", "came", "and", "went", "said"]}
+    assert outcome(q, [resolve(q, "B")] * 2) == "churn", "calibration: a scripted wrong-to-wrong change must be churn"
+    assert outcome(q, [resolve(q, "N:went")] * 2) == "fixed", "calibration: naming the gold word must be fixed"
+    assert resolve(q, "N:Pharaoh") is None, "calibration: a named word not in the sentence must be unsure"
+    assert outcome(q, [resolve(q, "A"), resolve(q, "B")]) == "disagree or unsure"
 
 
 def prepare(out, batch, n1, n2, n_single):
@@ -251,6 +298,12 @@ def prepare_full(out, per_call):
         d = json.loads(ln); parses[(d["file"], d["sid"])] = d
     nt = _questions(load_gold(True), parses, tagger)
     e2 = _questions(_gold(lambda n: any(s in n for s in E2_HELD)), parses, tagger)
+    if FORMAT2:
+        calibrate2()
+        c2 = [q for q in nt if q["class"] == "C2"]
+        assert all(q["stanza"] in q["cands"].values() for q in c2), "calibration: FORMAT2 must always offer Stanza's call"
+        known = [q for q in c2 if q["ref"].endswith("20J.1000") and q["member"] == 36]
+        assert known and known[0]["stanza"] == 33 and 33 in known[0]["cands"].values(),             "calibration: John 20:27's C2 question (Stanza's call 33, unoffered in the m111 trial) must offer it"
     for q in nt:
         q["set"] = "nt"
     for q in e2:
@@ -363,6 +416,42 @@ def score_full(out):
         print(f"- {cls}: {'PASS' if ok else 'FAIL'} (NT {fx}:{br}, agreement {100 * a / max(1, n):.0f}%; e2 {efx}:{ebr})")
 
 
+def score_full2(out):
+    """m115 scoring: options resolved (a letter, or a named word), churn and broke both against fixed."""
+    calibrate2()
+    qs = {q["id"]: q for q in json.loads((out / "questions.json").read_text(encoding="utf-8"))}
+    ans = defaultdict(dict)
+    for f in (out / "answers").glob("*.json"):
+        for a in json.loads(f.read_text(encoding="utf-8")):
+            ans[f.stem.split("__")[0]][a["id"]] = a.get("answer")
+    R = sorted(ans)
+    dropped = defaultdict(set)
+    for r in R:
+        for k, q in qs.items():
+            if q["set"] == "cal" and resolve(q, ans[r].get(k)) != q["gold"]:
+                dropped[r].add(q["batch"])
+        print(f"{r}: calibration missed in {len(dropped[r])} calls (not counted)")
+    cols = ["agree with Stanza", "fixed", "broke", "churn", "disagree or unsure"]
+    print("\n| set | class | questions | " + " | ".join(cols) + " | fixed : (broke + churn) |")
+    print("|---|---|---|" + "---|" * len(cols) + "---|")
+    res = {}
+    for st in ("nt", "e2"):
+        for cl in ("C1", "C2"):
+            c = Counter()
+            for k, q in qs.items():
+                if q["set"] == st and q["class"] == cl and all(k in ans[r] and q["batch"] not in dropped[r] for r in R):
+                    c[outcome(q, [resolve(q, ans[r][k]) for r in R])] += 1
+            res[(st, cl)] = c
+            n = sum(c.values())
+            print(f"| {st} | {cl} | {n} | " + " | ".join(str(c[x]) for x in cols) + f" | {c['fixed']} : {c['broke'] + c['churn']} |")
+    print("\nGate per class (fixed >= 3 x (broke + churn); agreement >= 85%; e2 fixed >= broke + churn):")
+    for cl in ("C1", "C2"):
+        c, e = res[("nt", cl)], res[("e2", cl)]
+        n = sum(c.values()); agree = n - c["disagree or unsure"]
+        ok = c["fixed"] >= 3 * (c["broke"] + c["churn"]) and agree >= 0.85 * n and e["fixed"] >= e["broke"] + e["churn"]
+        print(f"- {cl}: {'PASS' if ok else 'FAIL'}")
+
+
 def score(out):
     qs = {q["id"]: q for q in json.loads((out / "questions.json").read_text(encoding="utf-8"))}
     ans = defaultdict(dict)             # (reader, arm) -> {qid: option}
@@ -409,5 +498,11 @@ if __name__ == "__main__":
         prepare_full(out, arg("--batch", 20))
     elif cmd == "score-full":
         score_full(out)
+    elif cmd == "full2":                 # m115's fixed format (no reader runs until Stan rules m115)
+        FORMAT2 = True
+        prepare_full(out, arg("--batch", 20))
+    elif cmd == "score-full2":
+        FORMAT2 = True
+        score_full2(out)
     else:
         score(out)
