@@ -683,6 +683,9 @@ def _span_end(k, by, kids, seen=()):
     return max(ends) if ends else 0
 
 
+PERCEPTION = ("see", "behold", "hear", "perceive", "view", "feel", "find", "observe")
+
+
 def participle_status(t, rel, gov, by, kids, i, use_v3=True):
     """w60 / framework §2 step 1: a participle clause after its verb. None if the unit is not one;
     "S-a" when all three [ours] supplementive tests hold; else "review". Punctuation is no test.
@@ -890,10 +893,20 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             and not any((by[k].deprel or "").startswith("aux") for k in kids[int(t.id)]):
         return "[grammar] a bare verb is cut from the auxiliary it shares (live / and move)"
     # a perception verb and its participle complement are one clause (1 Ne 11:24: "I beheld … going forth")
-    if gov is not None and (gov.lemma or "").lower() in ("see", "behold", "hear", "perceive", "view", "feel", "find", "observe") \
+    if gov is not None and (gov.lemma or "").lower() in PERCEPTION \
             and rel in ("xcomp", "advcl", "acl") and (t.form or "").lower().endswith("ing") and int(gov.id) < i \
             and not any((by[k].deprel or "").startswith(("nsubj", "mark")) for k in kids[int(t.id)]):
         return "[grammar] a perception verb is cut from its participle complement (beheld … / going forth)"
+    # the same guard when the parse hangs the -ing elsewhere: it stands directly after the object of a
+    # perception verb (only punctuation between), with no subject or subordinator of its own
+    if (t.form or "").lower().endswith("ing") and rel in ("xcomp", "advcl", "acl") \
+            and not any((by[k].deprel or "").startswith(("nsubj", "mark")) for k in kids[int(t.id)]):
+        prev_w = next((j for j in range(i - 1, 0, -1) if j in by and by[j].upos != "PUNCT"), None)
+        for pv in by.values():
+            if (pv.lemma or "").lower() in PERCEPTION and int(pv.id) < i and prev_w is not None and any(
+                    (by[k].deprel or "").split(":")[0] == "obj" and _span_end(k, by, kids) == prev_w
+                    for k in kids[int(pv.id)]):
+                return "[grammar] a perception verb is cut from its participle complement, after its object (hear the voice … / saying)"
     if bare:
         wts.append((W["bare"], f"[ours m37 (c)/m39] a bare coordinated word ({W['bare']})"))
     # a clause opened by a coordinator is a coordinated member, never a complement: the parse that
@@ -1756,7 +1769,8 @@ def calibrate_new(get):
             assert (got or "").startswith(want), f"calibration: w60 {book} {cv} '{prev} / {form}' must be {want}, got {got}"
         for book, cv, form, prev in (("helaman", (16, 22), "spreading", "about"), ("alma", (9, 10), "from", "them"),
                                      ("alma", (43, 13), "to", "alone"), ("3nephi", (11, 32), "to", "everywhere"),
-                                     ("1nephi", (11, 24), "going", "god")):
+                                     ("1nephi", (11, 24), "going", "god"), ("alma", (5, 16), "saying", "lord"),
+                                     ("alma", (52, 28), "coming", "army")):
             v, s2, tk, b0 = at(book, cv, form, prev)
             assert not licensed(v, 0, v.off[id(tk)], b0, s2, int(tk.id)), f"calibration: {book} {cv} '{prev} / {form}' must stay barred"
     # a27's site: 1 Ne 4:34 "if thou wilt go down … to my father / thou shalt have place" is it;
