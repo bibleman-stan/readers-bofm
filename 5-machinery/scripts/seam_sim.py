@@ -1298,7 +1298,7 @@ def d4w(t, pair=True):
     return 2 if pair and D4_REGISTER and getattr(t, "register", None) == "HEIGHTENED" else 1
 
 
-PAIR_N = int(os.environ.get("SEAM_PAIR_N", "6"))        # m106 (a), Stan 2026-12-03; N=6 the finest that holds 18:23, 18:9 and, once the parse is repaired, 18:25 (0 = off)
+PAIR_N = int(os.environ.get("SEAM_PAIR_N", "0"))        # m106 (a): OFF after both audit lenses failed 35a8d00 (atu-method eae275f); 6 = the measured bound
 PAIR_XCOMP = os.environ.get("SEAM_PAIR_XCOMP", "1") == "1"   # m101's exclusion: a member with its own complement
 PAIR_LOG = []
 _MEMBER_OUT = ("conj", "cc", "punct", "nsubj", "csubj", "expl", "aux", "cop", "mark",
