@@ -184,7 +184,7 @@ until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
 - **Text integrity: fixed and gated (c137a00).** The generator's line-final-CCONJ travel duplicated a leading coordinator ("But, But,", "And, And,").
   - It was live in Alma 54:10 and Hel 1:24. Without its override, it also garbles Jacob 3:3.
   - The fix is in `bofm_generate.py`.
-  - `5-machinery/validators/text_integrity.py` checks every verse's words against the source (calibrated on an injected duplicate): v5-published 0, v4-assembled 0.
+  - `5-machinery/validators/colometry/validate_text_integrity.py` checks every verse's words against the source (calibrated on an injected duplicate): v5-published 0, v4-assembled 0.
   - **Still owed:**
-    - wire the check into the pre-commit gate set, so no layout can ship a changed word;
+    - ~~wire the check into the pre-commit gate set~~ done: it runs in `run_all.py --baseline-check` (baseline 0, so any differing verse blocks; its calibration runs every time);
     - rerun the engine-alone classification now that Jacob 3:3 comes out clean, and give the wiki its m105-yields-to-an-inserted-clause test there.

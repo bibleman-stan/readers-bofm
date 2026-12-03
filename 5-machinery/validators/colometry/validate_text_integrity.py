@@ -6,13 +6,15 @@ moves words between two verses, so the pair is compared as one (atu-method, 2026
 change a word. Calibrated before it reports (m23): an injected duplicate word must be caught, and the source
 compared with itself must pass.
 
-    python 5-machinery/validators/text_integrity.py [layout_dir]      (default: data/text-files/v5-published)
-Exit 1 on any mismatch.
+    python 5-machinery/validators/colometry/validate_text_integrity.py [layout_dir]   (default: v5-published)
+Exit 1 on any mismatch; prints "RESULT: violations=N" for run_all.py's gate (baseline 0, so any differing verse
+blocks a commit). The calibration runs on every call.
 """
 import sys, re
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO.parent / "atu-method"))   # bofm_generate imports atu_method; the hook runs bare py -3
 V0 = REPO / "data/text-files/v0-bofm-original"
 al = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
 norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
@@ -90,6 +92,7 @@ def main():
     folder = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "data/text-files/v5-published"
     n, bad = check(folder, src)
     print(f"{folder}: {n} verses checked, {len(bad)} differ from the source")
+    print(f"RESULT: violations={len(bad)}")
     for r, why in bad:
         print(f"  {r}: {why}")
     sys.exit(1 if bad else 0)
