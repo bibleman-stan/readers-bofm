@@ -13,9 +13,9 @@ public-domain texts themselves. Scripts: `5-machinery/scripts/ppche/`.
   786 files, about 6.4 million tokens in 238,612 sentences, every text given its period and genre from
   the corpus's own information files (all but two Chaucer files).
 - **Spelling**: MorphAdorner needs Java, which this machine lacks; its standard spellings are in the
-  EarlyPrint sample on disk, so the map is built from those (`build_spelling_map.py`): 40,768 forms,
+  EarlyPrint sample on disk, so the map is built from those (`5-machinery/scripts/ppche/build_spelling_map.py`): 40,768 forms,
   calibrated (vnto, fauour, heauen, euery, vpon standardised; loveth, seekest, hath, doth, thee kept).
-- **Gold by sentence** (`ppche_build.py`): PPCHE splits a sentence into clause-sized units and marks a
+- **Gold by sentence** (`5-machinery/scripts/ppche/ppche_build.py`): PPCHE splits a sentence into clause-sized units and marks a
   shared subject with an empty element (`*con*`). The sentence is rebuilt and a clause sharing the
   subject hangs as a conjunct on the clause that supplies it, so the shared-subject coordination class
   (the hidden series of m106) has exact gold. The PCEEC converter needed fixes for UD, each found by
@@ -23,7 +23,7 @@ public-domain texts themselves. Scripts: `5-machinery/scripts/ppche/`.
   first conjunct of the conjuncts' own category (Acts 2:19; Deut 3:6 "the men, women, and children");
   an apposition is `appos`; a noun conjunct coordinated at clause level hangs on the noun it joins (Acts
   7:14); a "For …" clause is the reason for the clause before it (John 7:12); Gen 4:1 and Acts 3:24.
-- **The measurement** (`ppche_eval.py`): Stanza run as the edition runs it (spelling map, then
+- **The measurement** (`5-machinery/scripts/ppche/ppche_eval.py`): Stanza run as the edition runs it (spelling map, then
   `archaic_normalize`, pre-tokenised on the gold tokens), on the 1611 AV and Tyndale in full and a fixed
   random sample of up to 3,000 tokens per period and genre: 20,659 sentences, 555,977 tokens.
 
@@ -245,7 +245,7 @@ verses changed: 15
 
 ## Round 2 of the measurement (converter gaps closed; atu-method on 49a8cf1)
 
-Fixed in `ppche_build.py`, each on a known 1611 tree (eleven asserted): coordination inside direct speech
+Fixed in `5-machinery/scripts/ppche/ppche_build.py`, each on a known 1611 tree (eleven asserted): coordination inside direct speech
 hangs on the speech's own clause, not "said" (John 16:29), using the outermost speech clause (Gen 20:6,
 a bug of the first version of this fix, found by the hand check below and fixed with it); "do" / "have"
 as main verbs head their chain (Num 14:28 "so will I doe"); a bare P before a clause in a clause is its
@@ -315,7 +315,7 @@ is trusted; where a class keys on a tag, it is tested with Stanza's tags on the 
 
 ## Narrowing C1 by structural shape (atu-method on 2bfa329): it barely narrows
 
-Shapes from Stanza's own parse and tags only, no punctuation (`lever2_c1_shapes.py`), chosen on the OT
+Shapes from Stanza's own parse and tags only, no punctuation (`5-machinery/scripts/ppche/lever2_c1_shapes.py`), chosen on the OT
 gold (the example pool; the calibration item Gen 13:2 left out):
 
 | shape | C1 questions | Stanza wrong | error rate |
