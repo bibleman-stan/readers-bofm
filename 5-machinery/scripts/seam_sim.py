@@ -1746,6 +1746,7 @@ def r7_failures(v, out):
 
 BARE_AUX = os.environ.get("SEAM_BARE_AUX", "0") == "1"
 QUOTE = os.environ.get("SEAM_QUOTE", "0") == "1"
+M119 = os.environ.get("SEAM_M119", "0") == "1"   # m119: a finite trailing reason clause is an ordinary clause seam
 _DEIXIS = {"i", "me", "my", "mine", "myself", "we", "us", "our", "ours", "thou", "thee", "thy", "thine", "ye", "you",
            "your", "yours", "here", "now"}
 SPEECH_VERBS = {"say", "speak", "cry", "answer", "declare", "testify", "tell", "command", "ask", "swear", "pray",
@@ -1901,7 +1902,12 @@ def score(v, a, o, b, tys, s, i):
     if r7inf:
         R7_HELD[o] = (s, h, int(gov.id))
         R7_EVER.add(o)
-    if ow & {"because", "for", "lest", "insomuch"} or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}) or r7inf:
+    # m119 (atu-method 68d7135; Stan: "for m119, let's follow the literature and split in a more nuanced
+    # fashion"): a FINITE trailing REASON clause (for, because; a22's in-sentence reason-for with it) is an
+    # ordinary clause seam - a21's join lifted for it, as a72 did for a27. Purpose (that + may/might, lest)
+    # and the infinitival purpose keep a21's join at ordinary seams. Behind SEAM_M119.
+    join_openers = {"lest", "insomuch"} if M119 else {"because", "for", "lest", "insomuch"}
+    if ow & join_openers or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}) or r7inf:
         sc -= 2; why.append("join-default: reason / purpose (-2)" + (" [R7: to + VERB on a motion verb]" if r7inf else ""))
         if JD_LOW:
             why.append("JD_SITE")

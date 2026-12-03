@@ -10,7 +10,7 @@ Third-party arrangement: Skousen's break positions never enter git. The full rep
 beside ours, goes to <local_report> (put it in the scratchpad or another ignored place); stdout carries
 counts only, which may be committed.
 
-    python 5-machinery/scripts/skousen_column.py <before_dir> <after_dir> <local_report.md> [--skousen DIR]
+    python 5-machinery/scripts/skousen_column.py <before_dir> <after_dir> <local_report.md> [--skousen DIR] [--exclude-overridden]
 """
 import sys, re
 from pathlib import Path
@@ -85,6 +85,15 @@ def main():
     before, after, report = sys.argv[1], sys.argv[2], Path(sys.argv[3])
     sk_dir = Path(sys.argv[sys.argv.index("--skousen") + 1]) if "--skousen" in sys.argv else SKOUSEN
     rows, skipped = compare(before, after, sk_dir)
+    if "--exclude-overridden" in sys.argv:       # atu-method: overridden / pinned verses never count toward agreement
+        import json
+        ov = set(json.loads((REPO / "data/text-files/v4-editorial/overrides.json").read_text(encoding="utf-8")))
+        ov |= set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
+        nk = lambda ref: re.sub(r"[^a-z0-9]", "", ref.rsplit(" ", 1)[0].lower()) + " " + ref.rsplit(" ", 1)[1]
+        ovn = {nk(k) for k in ov}
+        kept = [r for r in rows if nk(r["ref"]) not in ovn]
+        print(f"overridden or pinned verses in the diff, left out: {len(rows) - len(kept)}")
+        rows = kept
     t = sum(r["toward"] for r in rows); w = sum(r["away"] for r in rows)
     net_t = sum(r["toward"] > r["away"] for r in rows); net_w = sum(r["away"] > r["toward"] for r in rows)
     print(f"changed verses compared with Skousen: {len(rows)} (skipped, words differ: {len(skipped)})")
