@@ -44,3 +44,31 @@ The default output is byte-identical (both bands, diffed).
 - **The a73 frame test matches only "it came to pass".** An early version of this flag, which also caught *insomuch as*, split 2 Ne 9:15 as "And it shall come to pass / that when …". "it shall come to pass" passes the bar unseen.
 
 Default off. To both lenses.
+
+## Verdict on v1 and the v2 rebuild (2026-12-03)
+
+**atu-method's two-lens verdict on 57c940a: PASS-WITH-EXCLUSIONS.**
+- **Over-merge** excludes 1 Ne 16:39 (silent). "…with food, / that we did not perish" is lost, a real net merge. It is held as a named case for the THRESHOLD refit (w75 step 4).
+- **Atomicity** excludes Alma 30:53.
+
+**Corrections to the v1 write-up above:**
+- **Alma 30:53's bare-pronoun line is made by the flag, not merely exposed by it.** v1 lifted the −2 at every seam whose unit head the marker modifies, and that reached the interior S-c *verily* seam.
+- **Hel 14:3's "insomuch / that" cut is made by seam_sim** (S-a rank 3, strength 6), not kept from the generator.
+- **That strand is a class:** 49 oral / 31 silent lines end on a bare *insomuch*. It is fixed separately and independently by `SEAM_INSOMUCH_MARK` (9c51ce4, `insomuch-mark-move-2026-12-03.md`).
+- **Alma 12:13's oral cut survives with the flag on.** Its "in us, / then will" break belongs to group A (candidate generation), not to this flag.
+
+**v2:** the join-default lifts only at the seam that OPENS on "insomuch that": the seam's first word is *insomuch*, *that* follows it, and the marker is the clause's opener. The calibration is unchanged: Alma 17:37 splits, and 2 Ne 9:15 is untouched.
+
+**Against flag off** (the current default engine):
+
+| band | verses | change | Skousen toward / away |
+|---|---|---|---|
+| oral | 13 | +13 / −0 | 12 / 0 (1 overridden left out) |
+| silent | 7 | +6 / −1 | 7 / 0 |
+
+- Oral verses: Alma 17:37, 21:17, 51:32, 58:29, 62:51; Hel 1:20, 3:20, 9:18, 14:3; 3 Ne 10:18; 4 Ne 1:27; Mormon 3:7; Ether 8:11.
+- Silent verses: 1 Ne 16:39, Alma 17:37, 62:51, Hel 1:20, 14:3, 3 Ne 10:18, 4 Ne 1:27.
+- **Alma 30:53 and Alma 12:13 no longer change.**
+- The one removal is 1 Ne 16:39 (silent), the named THRESHOLD case.
+
+Default off. To both lenses, on what changed.

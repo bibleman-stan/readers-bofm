@@ -2055,8 +2055,10 @@ def score(v, a, o, b, tys, s, i):
     join_openers = {"lest", "insomuch"} if M119 else {"because", "for", "lest", "insomuch"}
     # framework l.127 / BOFM-R27 (w67 (a)): "insomuch THAT" (result) is a split default; "insomuch as" ('since',
     # 2 Ne 9:15, where the parse also gives the clause the frame's own "that") is not - "that" must follow it
-    if INSOMUCH_SPLIT and any((x.form or "").lower() == "insomuch" and int(x.id) + 1 in by
-                              and (by[int(x.id) + 1].form or "").lower() == "that" for x in opener):
+    # v2 (atu-method's verdict on 57c940a): only at the seam that OPENS on "insomuch that" - not at every seam
+    # whose unit head the marker modifies (v1 reached Alma 30:53's interior "verily" seam and Alma 12:13's "then")
+    if INSOMUCH_SPLIT and i in by and (by[i].form or "").lower() == "insomuch" and i + 1 in by \
+            and (by[i + 1].form or "").lower() == "that" and any(x is by[i] for x in opener):
         join_openers = join_openers - {"insomuch"}
     if ow & join_openers or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}) or r7inf:
         sc -= 2; why.append("join-default: reason / purpose (-2)" + (" [R7: to + VERB on a motion verb]" if r7inf else ""))
