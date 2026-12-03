@@ -3,6 +3,7 @@
 Open decisions only — each one **Stan's to make**. Each carries the ask, the options,
 a recommendation, and what happens next. If this file has no entries, nothing is
 waiting on you. Decisions already made are in [`Decision-Log.md`](Decision-Log.md).
+Work Claude still owes, which is not a decision, is in [`Open-Work.md`](Open-Work.md).
 
 **Every decision has a permanent ID — `a1`, `a2`, `a3` …** An entry that bundles
 several decisions carries one ID per decision, so each can be closed on its own.

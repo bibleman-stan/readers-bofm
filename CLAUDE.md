@@ -26,6 +26,7 @@ site. Bump `sw.js` after source changes.
 | For | Go to |
 |---|---|
 | **decisions waiting on Stan** | [`Pending-Decisions.md`](Pending-Decisions.md) — open only, each with an ID (`a1` …) |
+| **work Claude still owes (not decisions)** | [`Open-Work.md`](Open-Work.md) — "nothing pending" in the queue never means nothing left to do |
 | **decisions already made** | [`Decision-Log.md`](Decision-Log.md) — same IDs; read before re-asking anything |
 | the doc map (all five places) | [`3-project/00-index.md`](3-project/00-index.md) |
 | **how the work is meant to improve itself** | [`4-process/00-improvement-loops.md`](4-process/00-improvement-loops.md) |
