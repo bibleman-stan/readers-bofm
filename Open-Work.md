@@ -73,6 +73,13 @@ Rebuild after any engine change: `seam_sim.py <dir>` → copy `<dir>/oral/*.txt`
 is `index.html` with shared assets pointed one level up and a banner; regenerate it if `index.html`
 changes. Remove `preview/` when the simulation ships or is dropped.
 
+**m106 pair rule: passed the audit gate, held OFF** (2026-12-03). Built in four rounds on atu-method's
+two-lens audits (`2-evidence/m106-pair-rebuilt-2026-12-03.md`); round 4 (e3b95fa) verified by atu-method:
+52 verses at N=6. Default stays `SEAM_PAIR_N=0` because Stan wants the literature behind paired-verb rules
+first: atu-nlp-wiki's pass on verbal hendiadys, pseudo-coordination, serial verbs and the macro-event
+property may reshape it. Held with it: the under-join count (Mosiah 18:14 "and they arose / and came
+forth", 1 Ne 11:27) and m108 (Stan's).
+
 ## After Stan judges the simulation, before anything ships
 
 7. **a61 aimed parse check** — **run** (Stan, via atu-method: *"then what are you waiting for"*):
