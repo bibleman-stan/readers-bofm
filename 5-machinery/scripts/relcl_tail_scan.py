@@ -18,7 +18,7 @@ def verses_of(f):
     out, cur = {}, None
     for ln in f.read_text(encoding="utf-8").splitlines():
         x = ln.strip()
-        if re.fullmatch(r"d+:d+", x):
+        if re.fullmatch(r"\d+:\d+", x):
             cur = tuple(int(y) for y in x.split(":")); out[cur] = []
         elif cur and x:
             out[cur].append(x)
@@ -70,5 +70,5 @@ dep = [h for h in hits if h[4]]
 print(f"candidates (trailing obl/advmod on a relative's verb, head noun in a comparison or main predicate): {len(hits)}")
 print(f"  of which the SHIPPED layout opens a line on the trailing phrase: {len(dep)}")
 print(f"  of which the base line holding it is past 25 words (a forced split can fall in the span): {sum(h[6] for h in hits)}")
-for h in dep[:12]:
+for h in dep:
     print(f"  {h[0]} {h[1][0]}:{h[1][1]} | {'comparison' if h[5] else 'main predicate'} | '{h[3]}'")
