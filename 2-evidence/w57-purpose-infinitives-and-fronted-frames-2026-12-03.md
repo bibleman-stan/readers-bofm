@@ -835,3 +835,302 @@ moroni 10:3 | wisdom(advcl) | ort you that when ye shall read these things, / if
 moroni 10:4 | ask(advcl) | and if ye shall ask with a sincere heart, / with real intent, having faith in Christ,
 moroni 10:33 | perfect(advcl) | ye by the grace of God are perfect in Christ, / and deny not his power,
 ```
+
+## 3. The R7 purpose-infinitive join, built behind a switch (SEAM_R7INF, default off)
+
+atu-nlp-wiki (after this note): joining bare to + VERB purpose to its verb is canon R7 applied and does not
+wait on w57, given a purpose test. Built as a join-default like a21's (-2, positive signs still split),
+when: the unit is a to-infinitive adverbial; it FOLLOWS its verb (a21's trailing purpose; "Wherefore, I,
+Nephi, to be obedient …" stays out); the verb is one of motion or gathering (PREP_VERBS' motion verbs,
+PAIR_MOTION, gather, assemble - [ours] scope for "matrix motion verb"; an infinitive on any other verb may
+be its complement); and no coordinated to-infinitive follows (a21 (ii): "to teach the people, / and to
+worship the Lord their God", Mosiah 18:25, keeps Stan's layout).
+
+Measured on: 70 verses join (25,482 -> 25,412), 0 parity mismatches, every anchor and must-not as
+before; Mosiah 18:6 "went thither to hear his words", 18:7 "gathered together at the place of Mormon, to
+hear the words of Alma", 18:32 "assembling themselves together to hear the word of the Lord". Off by
+default until atu-method's two-lens audit; the default output is unchanged.
+
+```
+## 1_nephi 5:6 (4 -> 3)
+  - while we journeyed in the wilderness up to the land of Jerusalem,
+  - to obtain the record of the Jews.
+  + while we journeyed in the wilderness up to the land of Jerusalem, to obtain the record of the Jews.
+## 1_nephi 10:7 (2 -> 1)
+  - And he spake also concerning a prophet who should come before the Messiah,
+  - to prepare the way of the Lord--
+  + And he spake also concerning a prophet who should come before the Messiah, to prepare the way of the Lord--
+## 1_nephi 11:28 (5 -> 4)
+  - and the multitudes were gathered together
+  - to hear him;
+  + and the multitudes were gathered together to hear him;
+## 1_nephi 11:34 (4 -> 3)
+  - I saw the multitudes of the earth, that they were gathered together
+  - to fight against the apostles of the Lamb; for thus were the twelve
+  + I saw the multitudes of the earth, that they were gathered together to fight against the apostles of the Lamb; for thus were the twelve
+## 1_nephi 11:35 (6 -> 5)
+  - yea, behold the house of Israel hath gathered together
+  - to fight against the twelve apostles of the Lamb.
+  + yea, behold the house of Israel hath gathered together to fight against the twelve apostles of the Lamb.
+## 1_nephi 12:2 (5 -> 4)
+  - And it came to pass that I beheld multitudes gathered together
+  - to battle, one against the other;
+  + And it came to pass that I beheld multitudes gathered together to battle, one against the other;
+## 1_nephi 13:17 (2 -> 1)
+  - And I beheld that their mother Gentiles were gathered together upon the waters, and upon the land also,
+  - to battle against them.
+  + And I beheld that their mother Gentiles were gathered together upon the waters, and upon the land also, to battle against them.
+## 1_nephi 16:18 (6 -> 5)
+  - And it came to pass that as I, Nephi, went forth
+  - to slay food,
+  + And it came to pass that as I, Nephi, went forth to slay food,
+## 1_nephi 17:48 (11 -> 10)
+  - and as they came forth
+  - to lay their hands upon me
+  + and as they came forth to lay their hands upon me
+## 2_nephi 2:10 (5 -> 4)
+  - wherefore, they stand in the presence of him,
+  - to be judged of him according to the truth and holiness which is in him.
+  + wherefore, they stand in the presence of him, to be judged of him according to the truth and holiness which is in him.
+## 2_nephi 23:5 (4 -> 3)
+  - and the weapons of his indignation,
+  - to destroy the whole land.
+  + and the weapons of his indignation, to destroy the whole land.
+## 2_nephi 23:9 (4 -> 3)
+  - and fierce anger,
+  - to lay the land desolate;
+  + and fierce anger, to lay the land desolate;
+## jacob 2:8 (3 -> 2)
+  - And it supposeth me that they have come up hither
+  - to hear the pleasing word of God,
+  + And it supposeth me that they have come up hither to hear the pleasing word of God,
+## words_of_mormon 1:13 (6 -> 5)
+  - And it came to pass also that the armies of the Lamanites came down out of the land of Nephi,
+  - to battle against his people.
+  + And it came to pass also that the armies of the Lamanites came down out of the land of Nephi, to battle against his people.
+## mosiah 2:9 (9 -> 8)
+  - for I have not commanded you to come up hither
+  - to trifle with the words which I shall speak,
+  + for I have not commanded you to come up hither to trifle with the words which I shall speak,
+## mosiah 5:5 (5 -> 4)
+  - And we are willing to enter into a covenant with our God
+  - to do his will,
+  + And we are willing to enter into a covenant with our God to do his will,
+## mosiah 7:2 (2 -> 1)
+  - And it came to pass that king Mosiah granted that sixteen of their strong men might go up to the land of Lehi-Nephi,
+  - to inquire concerning their brethren.
+  + And it came to pass that king Mosiah granted that sixteen of their strong men might go up to the land of Lehi-Nephi, to inquire concerning their brethren.
+## mosiah 7:9 (7 -> 6)
+  - who came up out of the land of Zarahemla
+  - to inherit this land,
+  + who came up out of the land of Zarahemla to inherit this land,
+## mosiah 9:17 (4 -> 3)
+  - Yea, in the strength of the Lord did we go forth
+  - to battle against the Lamanites;
+  + Yea, in the strength of the Lord did we go forth to battle against the Lamanites;
+## mosiah 10:9 (6 -> 5)
+  - should gather themselves together
+  - to go to battle against the Lamanites;
+  + should gather themselves together to go to battle against the Lamanites;
+## mosiah 18:6 (2 -> 1)
+  - And it came to pass that as many as believed him went thither
+  - to hear his words.
+  + And it came to pass that as many as believed him went thither to hear his words.
+## mosiah 18:7 (5 -> 4)
+  - And it came to pass after many days there were a goodly number gathered together at the place of Mormon,
+  - to hear the words of Alma.
+  + And it came to pass after many days there were a goodly number gathered together at the place of Mormon, to hear the words of Alma.
+## mosiah 18:32 (6 -> 5)
+  - Therefore on the day that they were assembling themselves together
+  - to hear the word of the Lord
+  + Therefore on the day that they were assembling themselves together to hear the word of the Lord
+## mosiah 20:7 (4 -> 3)
+  - and they went up to the land of Nephi
+  - to destroy the people of Limhi.
+  + and they went up to the land of Nephi to destroy the people of Limhi.
+## mosiah 20:24 (5 -> 4)
+  - Let us go forth
+  - to meet my people, without arms;
+  + Let us go forth to meet my people, without arms;
+## mosiah 21:7 (4 -> 3)
+  - and went forth against the Lamanites
+  - to drive them out of their land.
+  + and went forth against the Lamanites to drive them out of their land.
+## mosiah 21:31 (5 -> 4)
+  - Now they would have gladly joined with them, for they themselves had entered into a covenant with God
+  - to serve him
+  + Now they would have gladly joined with them, for they themselves had entered into a covenant with God to serve him
+## mosiah 28:6 (4 -> 3)
+  - if he should let his sons go up among the Lamanites
+  - to preach the word.
+  + if he should let his sons go up among the Lamanites to preach the word.
+## alma 2:6 (3 -> 2)
+  - And thus they did assemble themselves together
+  - to cast in their voices concerning the matter;
+  + And thus they did assemble themselves together to cast in their voices concerning the matter;
+## alma 5:15 (5 -> 4)
+  - and this corruption raised in incorruption, to stand before God
+  - to be judged according to the deeds which have been done in the mortal body?
+  + and this corruption raised in incorruption, to stand before God to be judged according to the deeds which have been done in the mortal body?
+## alma 6:1 (4 -> 3)
+  - by laying on his hands according to the order of God,
+  - to preside and watch over the church.
+  + by laying on his hands according to the order of God, to preside and watch over the church.
+## alma 7:15 (7 -> 6)
+  - and enter into a covenant with him
+  - to keep his commandments,
+  + and enter into a covenant with him to keep his commandments,
+## alma 8:1 (7 -> 6)
+  - yea, he returned to his own house at Zarahemla
+  - to rest himself from the labors which he had performed.
+  + yea, he returned to his own house at Zarahemla to rest himself from the labors which he had performed.
+## alma 8:30 (4 -> 3)
+  - and also Amulek, among the people,
+  - to declare the words of God unto them;
+  + and also Amulek, among the people, to declare the words of God unto them;
+## alma 9:7 (5 -> 4)
+  - And they stood forth
+  - to lay their hands on me;
+  + And they stood forth to lay their hands on me;
+## alma 10:17 (8 -> 7)
+  - for ye are laying traps and snares
+  - to catch the holy ones of God.
+  + for ye are laying traps and snares to catch the holy ones of God.
+## alma 16:11 (6 -> 5)
+  - And now so great was the scent thereof that the people did not go in
+  - to possess the land of Ammonihah for many years.
+  + And now so great was the scent thereof that the people did not go in to possess the land of Ammonihah for many years.
+## alma 19:7 (6 -> 5)
+  - Therefore, he went in
+  - to see the king
+  + Therefore, he went in to see the king
+## alma 21:5 (9 -> 8)
+  - Therefore, as Aaron entered into one of their synagogues
+  - to preach unto the people,
+  + Therefore, as Aaron entered into one of their synagogues to preach unto the people,
+## alma 21:6 (8 -> 7)
+  - and we do assemble ourselves together
+  - to worship God.
+  + and we do assemble ourselves together to worship God.
+## alma 21:15 (4 -> 3)
+  - And they went forth again
+  - to declare the word,
+  + And they went forth again to declare the word,
+## alma 22:4 (4 -> 3)
+  - he has gone to the land of Ishmael,
+  - to teach the people of Lamoni.
+  + he has gone to the land of Ishmael, to teach the people of Lamoni.
+## alma 22:7 (9 -> 8)
+  - and I have granted unto them that they should build sanctuaries, that they may assemble themselves together
+  - to worship him.
+  + and I have granted unto them that they should build sanctuaries, that they may assemble themselves together to worship him.
+## alma 25:13 (5 -> 4)
+  - and many of them came over
+  - to dwell in the land of Ishmael and the land of Nephi,
+  + and many of them came over to dwell in the land of Ishmael and the land of Nephi,
+## alma 26:23 (4 -> 3)
+  - we go up to the land of Nephi,
+  - to preach unto our brethren, the Lamanites,
+  + we go up to the land of Nephi, to preach unto our brethren, the Lamanites,
+## alma 31:7 (5 -> 4)
+  - and these are the names of those who went with him among the Zoramites,
+  - to preach unto them the word.
+  + and these are the names of those who went with him among the Zoramites, to preach unto them the word.
+## alma 36:15 (3 -> 2)
+  - that I might not be brought to stand in the presence of my God,
+  - to be judged of my deeds.
+  + that I might not be brought to stand in the presence of my God, to be judged of my deeds.
+## alma 43:26 (4 -> 3)
+  - And he caused that all the people in that quarter of the land should gather themselves together
+  - to battle against the Lamanites,
+  + And he caused that all the people in that quarter of the land should gather themselves together to battle against the Lamanites,
+## alma 45:18 (5 -> 4)
+  - he departed out of the land of Zarahemla,
+  - as if to go into the land of Melek.
+  + he departed out of the land of Zarahemla, as if to go into the land of Melek.
+## alma 45:22 (4 -> 3)
+  - Therefore, Helaman and his brethren went forth
+  - to establish the church again in all the land,
+  + Therefore, Helaman and his brethren went forth to establish the church again in all the land,
+## alma 47:1 (8 -> 7)
+  - that they should gather themselves together again
+  - to go to battle against the Nephites.
+  + that they should gather themselves together again to go to battle against the Nephites.
+## alma 47:22 (6 -> 5)
+  - Amalickiah caused that his servants should go forth
+  - to meet the king.
+  + Amalickiah caused that his servants should go forth to meet the king.
+## alma 49:25 (4 -> 3)
+  - And it came to pass that they returned to the land of Nephi,
+  - to inform their king, Amalickiah, who was a Nephite by birth, concerning their great loss.
+  + And it came to pass that they returned to the land of Nephi, to inform their king, Amalickiah, who was a Nephite by birth, concerning their great loss.
+## alma 56:5 (3 -> 2)
+  - and we have come forth
+  - to defend our country.
+  + and we have come forth to defend our country.
+## alma 56:23 (7 -> 6)
+  - therefore we were desirous, if they should pass by us,
+  - to fall upon them in their rear,
+  + therefore we were desirous, if they should pass by us, to fall upon them in their rear,
+## alma 59:3 (4 -> 3)
+  - desiring that he should cause men to be gathered together
+  - to strengthen Helaman, or the armies of Helaman,
+  + desiring that he should cause men to be gathered together to strengthen Helaman, or the armies of Helaman,
+## helaman 1:17 (5 -> 4)
+  - and did cause that they should march down to the land of Zarahemla
+  - to battle against the Nephites.
+  + and did cause that they should march down to the land of Zarahemla to battle against the Nephites.
+## helaman 1:18 (3 -> 2)
+  - for they had supposed that the Lamanites durst not come into the heart of their lands
+  - to attack that great city Zarahemla.
+  + for they had supposed that the Lamanites durst not come into the heart of their lands to attack that great city Zarahemla.
+## helaman 5:14 (5 -> 4)
+  - keeping the commandments of God,
+  - to teach the word of God among all the people of Nephi,
+  + keeping the commandments of God, to teach the word of God among all the people of Nephi,
+## helaman 5:17 (7 -> 6)
+  - and immediately returned to the Nephites
+  - to endeavor to repair unto them the wrongs which they had done.
+  + and immediately returned to the Nephites to endeavor to repair unto them the wrongs which they had done.
+## helaman 6:6 (4 -> 3)
+  - and also Nephi and Lehi went into the land northward,
+  - to preach unto the people.
+  + and also Nephi and Lehi went into the land northward, to preach unto the people.
+## helaman 9:10 (3 -> 2)
+  - And it came to pass that on the morrow the people did assemble themselves together
+  - to mourn and to fast,
+  + And it came to pass that on the morrow the people did assemble themselves together to mourn and to fast,
+## helaman 16:3 (3 -> 2)
+  - there were many more who did believe on his words, insomuch that they went away unto Nephi
+  - to be baptized.
+  + there were many more who did believe on his words, insomuch that they went away unto Nephi to be baptized.
+## helaman 16:7 (6 -> 5)
+  - And as they went forth
+  - to lay their hands on him,
+  + And as they went forth to lay their hands on him,
+## 3_nephi 3:22 (6 -> 5)
+  - until they had all gone forth to the place which had been appointed that they should gather themselves together,
+  - to defend themselves against their enemies.
+  + until they had all gone forth to the place which had been appointed that they should gather themselves together, to defend themselves against their enemies.
+## 3_nephi 11:40 (7 -> 6)
+  - and the gates of hell stand open
+  - to receive such
+  + and the gates of hell stand open to receive such
+## mormon 3:7 (3 -> 2)
+  - And it came to pass that in the three hundred and sixty and first year the Lamanites did come down to the city of Desolation
+  - to battle against us;
+  + And it came to pass that in the three hundred and sixty and first year the Lamanites did come down to the city of Desolation to battle against us;
+## mormon 6:21 (7 -> 6)
+  - and then ye must stand before the judgment-seat of Christ,
+  - to be judged according to your works;
+  + and then ye must stand before the judgment-seat of Christ, to be judged according to your works;
+## ether 10:19 (6 -> 5)
+  - Wherefore they did go into the land southward,
+  - to hunt food for the people of the land,
+  + Wherefore they did go into the land southward, to hunt food for the people of the land,
+## ether 15:17 (5 -> 4)
+  - And it came to pass that on the morrow they did go again
+  - to battle, and great and terrible was that day;
+  + And it came to pass that on the morrow they did go again to battle, and great and terrible was that day;
+verses changed: 70
+```
