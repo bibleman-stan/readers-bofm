@@ -66,7 +66,7 @@ Last checked against the repo: 2026-12-02.
      "where" relative goes to the a70 readers.
 
 **Preview online (2026-12-03, Stan: *"Put the new ones online; it's easier to read them there"*):**
-bomreader.com/preview/ shows the simulation's read-aloud lines (engine with a73, 25,697 lines,
+bomreader.com/preview/ shows the simulation's read-aloud lines (engine with a73, m104, m105, m106, 24,969 lines,
 words checked identical to `v5-published`). The published edition at bomreader.com is unchanged.
 Rebuild after any engine change: `seam_sim.py <dir>` → copy `<dir>/oral/*.txt` to `preview/text/`
 → `build_book.py --all <booklist pointing at preview/text/> --out preview/books`. `preview/index.html`
@@ -88,6 +88,12 @@ changes. Remove `preview/` when the simulation ships or is dropped.
    of my loins, shall be fulfilled"); 1 Ne 16:10 "to his great astonishment" and 2 Ne 3:15 "by the
    power of the Lord" hung on the earlier verb (right line, wrong reason). Alma 5:16 "hear the
    voice of the Lord, saying" hangs "saying" on "imagine" (the guard now bars it regardless, 0910c29).
+   Added 2026-12-03 (`2-evidence/m104-m106-sim-deltas-2026-12-03.md`): **Mosiah 18:25**, Stan's
+   approved layout, an anchor not yet met - "worship" and "assemble" both hang on "gather" (teach /
+   worship is the pair; "assemble" restates "gather"), and "that they should gather" is read as a
+   complement of "set apart" (purpose-as-ccomp); Mosiah 18:3 "as many as" is the fronted object of
+   "teach", not an advmod; 2 Ne 27:27 two sentences run together ("he made me not? Or shall …" now
+   share a line); Alma 23:6 root "sure" (the forced break falls in "Ammon / and his brethren").
 7b. **Rebuilt on w60 without the comma, done** (8839848 and the commit after it; framework:
    *"A binding boundary that flips on a comma is a punctuation-driven decision and is
    forbidden"*). D4 register weight on pairs only (m102). Test (2)'s cases settled by two rounds

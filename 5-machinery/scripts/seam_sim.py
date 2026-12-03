@@ -352,6 +352,20 @@ class Verse:
                 tid = int(t.id)
                 if (t.deprel or "").split(":")[0] in ("acl", "appos") and t.head and int(t.head) in by:
                     subj = by[int(t.head)]
+                    # m105 (Stan 2026-12-03, (a)): with S-g retired this is the only break after a subject,
+                    # and only after a NONRESTRICTIVE aside - an apposition, a relative or participle on a
+                    # name ("that Alma, who had fled from the servants of king Noah, / repented", 18:1;
+                    # Quirk §17.5-17.6), or one both a70 readers judged describing. A defining relative
+                    # is part of the subject ("the priests whom he had ordained / should labor", 18:24)
+                    # w47 (ii): a perfective participle on a definite head describes ("the king, / having
+                    # discovered a movement among the people, / sent", 18:32)
+                    perfective_def = any((by[c].form or "").lower() == "having" and (by[c].deprel or "").startswith("aux")
+                                         for c in kids[tid]) and (subj.upos == "PROPN" or any(
+                        (by[c].form or "").lower() in ("the", "this", "that", "these", "those")
+                        or (by[c].deprel or "") == "nmod:poss" for c in kids[int(subj.id)]))
+                    if not SG and (t.deprel or "").split(":")[0] == "acl" and not (
+                            _named(subj, by, kids, tid) or clause_key(by, kids, tid) in DESCRIBED or perfective_def):
+                        continue
                     if (subj.deprel or "").startswith("nsubj") and subj.head and int(subj.head) > span[tid][1]:
                         j = min((k for k in by if k > span[tid][1] and by[k].upos != "PUNCT"), default=None)
                         if j is not None and j == int(subj.head) and j not in ss:
@@ -738,6 +752,83 @@ def participle_status(t, rel, gov, by, kids, i, use_v3=True):
     return "S-a"
 
 
+FRONT_OBJ = os.environ.get("SEAM_M104", "1") == "1"
+SG = os.environ.get("SEAM_SG", "0") == "1"      # m105: S-g retired; 1 = the pre-m105 engine, measurement only
+FRONT_OBJ_LOG = Counter()
+
+
+def fronted_object_cut(by, kids, i):
+    """atu-method m104: '<object head> / <verb>' when a break before token i falls between a fronted
+    object's end and its verb; else None."""
+    if i not in by:
+        return None
+    for v in by.values():
+        vi = int(v.id)
+        if v.upos not in ("VERB", "AUX") or vi < i:
+            continue
+        ks = kids.get(vi, [])
+        if any((by[k].deprel or "").split(":")[0] == "obj" and k > vi for k in ks):
+            has_obj_after = True
+        else:
+            has_obj_after = False
+        subj = [k for k in ks if (by[k].deprel or "").startswith(("nsubj", "expl"))]
+        for k in ks:
+            if k >= i:
+                continue
+            x = by[k]; r = (x.deprel or "").split(":")[0]
+            if x.upos not in ("NOUN", "PROPN", "PRON", "ADJ", "NUM", "DET"):
+                continue
+            if any((by[c].deprel or "") == "case" for c in kids.get(k, [])):
+                continue
+            if _span_end(k, by, kids) >= i:
+                continue                    # the break is inside it: m97's bar, not this one
+            if (x.form or "").lower() in ("that", "which", "whom", "who", "what", "whatsoever", "whosoever"):
+                continue                    # a relative or wh-word opens its own clause (m91 rev 3 bars it)
+            later = [s2 for s2 in subj if s2 > k and s2 != k]
+            # a pronoun after the verb's subject that takes up the fronted phrase ("as many as would hear
+            # their words, unto them they did impart", Alma 16:14): a dislocated topic, not an object
+            resumed = any(by[c].upos == "PRON" and c > vi and (by[c].deprel or "").split(":")[0] in ("obj", "obl", "iobj")
+                          for c in ks)
+            # subject-auxiliary inversion after the fronted phrase is EModE's mark of a fronted object
+            # ("did he ordain", 18:18; "a prophet would the Lord God raise up"; "will I gather in") - a
+            # subject named and taken up again by a pronoun does not invert ("I, Nephi, having been born
+            # of goodly parents, / therefore I was taught")
+            pre = [s2 for s2 in later if s2 < vi]
+            inverted = any((by[a].deprel or "").split(":")[0] == "aux" and k < a < max(pre) for a in ks) if pre else False
+            # the fronted phrase opens its clause: nothing of the verb's but a coordinator, discourse word
+            # or adverb before it ("because he hath done this, my beloved brethren, / have miracles
+            # ceased?" - an addressee, Moroni 7:29); never an addressed ye / thou ("O ye Gentiles, how can
+            # ye stand", Mormon 5:22); and the verb has no clause for its object ("do ye suppose that …",
+            # 1 Ne 17:33; "then shall ye know that …", Ether 4:15) - inversion there is a question or a
+            # fronted adverb, not a fronted object
+            opens = not any(c < k and (by[c].deprel or "").split(":")[0] not in ("cc", "discourse", "advmod", "punct", "mark", "obl")
+                            for c in ks)
+            clausal_obj = any((by[c].deprel or "").split(":")[0] == "ccomp" for c in ks)   # "ordain … to preach" keeps its object slot
+            copular = any((by[c].deprel or "").split(":")[0] == "cop" for c in ks)   # "the thing … is, that …" (1 Ne 15:13)
+            # the fronted object is the LAST nominal before the verb's own block: a list taken up again by
+            # "all these" ("the city of Gadiandi, … Gimgimno, / all these have I caused to be sunk", 3 Ne
+            # 9:8) is a topic, and "all these" the object
+            xe = _span_end(k, by, kids)
+            if any(xe < c < vi and c not in subj[-1:] and by[c].upos in ("NOUN", "PROPN", "PRON", "ADJ", "NUM", "DET")
+                   and (by[c].deprel or "").split(":")[0] in ("nsubj", "obj", "iobj", "obl", "advmod", "dislocated")
+                   and not any((by[d].deprel or "") == "case" for d in kids.get(c, []))
+                   and not (c in pre and any((by[a].deprel or "").split(":")[0] == "aux" and a < c for a in ks)) for c in ks):
+                continue
+            if (x.form or "").lower() in SECOND_PERSON or not opens or copular:
+                continue
+            if r in ("obj", "iobj"):
+                fronted = True
+            elif r == "advmod" and x.upos in ("ADJ", "NUM", "DET", "PRON"):
+                # a quantifier phrase ("as many as …") with the verb's own subject after it
+                fronted = bool(later) and not has_obj_after and not resumed
+            else:
+                fronted = r in ("nsubj", "obl") and inverted and not has_obj_after and not resumed and not clausal_obj
+            if fronted:
+                FRONT_OBJ_LOG[r] += 1
+                return f"{x.form} / {v.form}"
+    return None
+
+
 def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     """Why a split here may not be made, tagged by KIND - the kinds are never blurred (Stan
     2026-12-02: "let's just make sure we are being VERY clear on what is 'ungrammatical'"):
@@ -768,6 +859,16 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         wts = []
     last, first2 = (w1[-1].form or "").lower(), (w2[0].form or "").lower()
     lastw = w1[-1]
+    # atu-method m104 (Stan 2026-12-03, Mosiah 18:3 "And as many as would hear his word / he did teach":
+    # "two fails here: 1) grammar; 2) splitting the atu"): a fronted object waiting for its verb is never
+    # a seam - the verb-object bar covers it. A fronted object: a nominal before its verb with no
+    # preposition of its own, labelled obj / iobj, or mislabelled (nsubj, advmod, obl) while the verb has
+    # another subject after it and no object of its own ("even one priest to every fifty of their number
+    # / did he ordain", 18:18). A verb whose object slot is filled by a resumptive pronoun ("whatsoever
+    # thou desirest of me, I will grant it") has a dislocated topic, not a fronted object.
+    hit = fronted_object_cut(by, kids, i) if FRONT_OBJ else None
+    if hit:
+        return f"[grammar] a fronted object is cut from its verb (m104: {hit})"
     # atu-nlp-wiki 6bea26e (seam.md, "Not a seam"): grammar bars cut a head from a word it requires
     # inside a constituent; a stranded coordinator, a stranded negator and m40 are RULED bars; a
     # break between coordinated members - either ... or included - is a seam (S-b), and m84 decides
@@ -1197,6 +1298,47 @@ def d4w(t, pair=True):
     return 2 if pair and D4_REGISTER and getattr(t, "register", None) == "HEIGHTENED" else 1
 
 
+PAIR_N = int(os.environ.get("SEAM_PAIR_N", "6"))        # m106 (a), Stan 2026-12-03; N=6 the finest that holds 18:23, 18:9 and, once the parse is repaired, 18:25 (0 = off)
+PAIR_XCOMP = os.environ.get("SEAM_PAIR_XCOMP", "1") == "1"   # m101's exclusion: a member with its own complement
+PAIR_LOG = []
+_MEMBER_OUT = ("conj", "cc", "punct", "nsubj", "csubj", "expl", "aux", "cop", "mark",
+               "discourse", "vocative", "dislocated")
+
+
+def _member_words(k, by, kids):
+    """A coordinated member's own words: its head and what it governs, less its subject, auxiliaries,
+    subordinator, coordinator and its own further members (an infinitive's "to" counts)."""
+    out = {k}
+    for c in kids.get(k, []):
+        r = (by[c].deprel or "").split(":")[0]
+        if r in _MEMBER_OUT and not (r == "mark" and (by[c].form or "").lower() == "to"):
+            continue
+        stack = [c]
+        while stack:
+            j = stack.pop(); out.add(j); stack += kids.get(j, [])
+    return sum(1 for j in out if by[j].upos != "PUNCT")
+
+
+def pair_short(h, rel, gov, by, kids, span):
+    """atu-method m106 (Stan 2026-12-03, Mosiah 18:25 "to teach the people, and to worship the Lord
+    their God" - "yes, this looks much better"): two and-joined members under one governor stay on one
+    line when each is within PAIR_N words. Exactly two: the first member has no other conjunct. With
+    PAIR_XCOMP, not when the second has a complement of its own ("observe the sabbath day, / and keep
+    it holy", 18:23; m101's exclusion)."""
+    if rel != "conj" or gov is None:
+        return None
+    if not any((by[c].form or "").lower() == "and" and (by[c].deprel or "") == "cc" for c in kids.get(h, [])):
+        return None
+    if sum(1 for c in kids.get(int(gov.id), []) if (by[c].deprel or "").startswith("conj")) != 1:
+        return None
+    if PAIR_XCOMP and any((by[c].deprel or "").split(":")[0] in ("xcomp", "ccomp") for c in kids.get(h, [])):
+        return None
+    n1, n2 = _member_words(int(gov.id), by, kids), _member_words(h, by, kids)
+    if n1 <= PAIR_N and n2 <= PAIR_N:
+        return f"{gov.form} {n1} / {by[h].form} {n2}"
+    return None
+
+
 def score(v, a, o, b, tys, s, i):
     """(score or None if barred, rank, reasons) for a split of the line span [a, b) at offset o."""
     first, second = v.toks(a, o), v.toks(o, b)
@@ -1207,6 +1349,10 @@ def score(v, a, o, b, tys, s, i):
     t = by[h]
     rel = (t.deprel or "").split(":")[0]
     gov = by.get(int(t.head)) if t.head else None
+    pr = pair_short(h, rel, gov, by, kids, span) if PAIR_N else None
+    if pr:
+        PAIR_LOG.append(pr)
+        return None, 0, [f"[ruling m106] a short pair stays on one line ({pr})"]
     # no phrase begins here: the break falls INSIDE the clause headed by t, between its subject and
     # its verb - not between t and whatever governs t, so t's own relation (ccomp …) says nothing
     if span[h][0] < i and any((by[k].deprel or "").startswith("nsubj") and k < i for k in kids[h]):
@@ -1572,7 +1718,11 @@ ANCHORS_SPLIT = {("1nephi", (19, 10)): [
                  ("mosiah", (18, 10)): [["as a witness before him", "that ye will serve him", "that he may pour"]],
                  # Stan, 2026-12-02: "but that they should look forward with one eye, / having one faith and one
                  # baptism, / having their hearts knit together in unity and in love one towards another."
-                 ("mosiah", (18, 21)): [["having one faith", "having their hearts"]]}
+                 ("mosiah", (18, 21)): [["having one faith", "having their hearts"]],
+                 # atu-method c8dbb19 / m105: the aside on a name is its own unit wedged into the clause
+                 ("mosiah", (18, 1)): [["repented of his sins"]],
+                 # m106 (Stan 2026-12-03: "yes, this looks much better"), exactly as given
+                 ("mosiah", (18, 25)): [["that they should gather", "to teach the people", "and also"]]}
 A19_JOINS = [("mosiah", (2, 21), "that ye may live"), ("mosiah", (2, 21), "yet ye would be"),
              ("mosiah", (12, 33), "if ye keep the commandments"), ("mosiah", (2, 40), "that ye might understand"),
              ("mosiah", (26, 17), "because thou hast established"), ("mosiah", (1, 6), "because we have them"),
@@ -1589,6 +1739,14 @@ MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that op
             ("alma", (55, 17), "as were able", None), ("helaman", (16, 22), "about spreading", None),
             ("2nephi", (27, 12), "it be that", None), ("3nephi", (15, 23), "not that the gentiles", None),
             ("2nephi", (24, 29), "is broken", None),
+            # Stan 2026-12-03 via atu-method: "why would that not be one line? ... OSV" (fronted object)
+            ("mosiah", (18, 3), "he did teach", None),
+            # m104: Stan's published line keeps the fronted object with its verb
+            ("mosiah", (18, 18), "did he ordain", None),
+            # m105 (Stan 2026-12-03): a subject never ends a line alone; 18:1 no break inside "that Alma, who"
+            ("mosiah", (18, 1), "who had fled", None), ("mosiah", (18, 24), "should labor", None),
+            ("mosiah", (18, 34), "were apprised", None),
+            ("mosiah", (18, 25), "and to worship", None),   # m106: the short pair stays whole
             ("alma", (3, 1), "were not numbered", None), ("3nephi", (12, 30), "than that ye should", None),
             ("mosiah", (25, 2), "as there were", None), ("mormon", (8, 27), "when the blood", None),
             # blind grammar audit, round 2 (2026-12-02)

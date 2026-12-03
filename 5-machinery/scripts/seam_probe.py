@@ -21,7 +21,7 @@ that falls on punctuation moves to the next word, and no seam is detected from a
 
     python 5-machinery/scripts/seam_probe.py            # calibrate, then report
 """
-import sys, io, re, contextlib
+import sys, io, re, os, contextlib
 from collections import Counter
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -78,7 +78,25 @@ def seams(sent):
             # the far edge of a clause is a clause seam only when the clause is not inside a phrase:
             # where a relative or participle on a noun ends, its phrase (often a subject) ends - S-g
             # covers that ("the rod of him that smote thee / is broken", 2 Ne 24:29: a 7-word subject)
-            if rel != "acl":
+            # and only when its governor is a predicate - a verb, or a head with its own cop - on the
+            # clause's spine, not a word inside a phrase (atu-method on 604a1f3; Stan's must-not
+            # Mosiah 18:3 "And as many as would hear his word / he did teach": "hear" hangs on ADJ
+            # "many" inside the fronted object, so that edge is the object's end - S-d at most)
+            # A sentence's root is on the spine whatever its tag ("blessed are all the pure in heart, / for
+            # they shall see God", 3 Ne 12:8, parsed with ADJ "pure" as root). An ADVERB governor whose own
+            # head is a predicate is a complex subordinator - "inasmuch as ye shall keep my commandments,
+            # / ye shall prosper" (1 Ne 2:20), "as soon as Ammon had read the record, / the king inquired"
+            # (Mosiah 8:6): the clause with its adverb is an adverbial clause of that predicate, and its
+            # far edge is a clause edge. An adjective, noun or pronoun governor ("as MANY as", "him that")
+            # is a phrase, and its edge is not (measured 2026-12-03: without these two, 25 real fronted
+            # adverbial clauses lost their break)
+            def _pred(x):
+                return x is not None and (x.upos in ("VERB", "AUX") or (x.deprel or "") == "root" or any(
+                    (by[k].deprel or "").split(":")[0] == "cop" for k in kids[int(x.id)]))
+            gv = by.get(int(t.head)) if t.head else None
+            g_pred = _pred(gv) or (gv is not None and gv.upos == "ADV" and gv.head
+                                   and _pred(by.get(int(gv.head))))
+            if rel != "acl" and (g_pred or os.environ.get("SEAM_SA_PRED", "1") != "1"):
                 add(hi + 1, "S-a")
         if rel == "conj":
             add(lo, "S-b")
@@ -95,7 +113,9 @@ def seams(sent):
         # The length is the subject's own: a participle aside set after it ("the men of Antipus,
         # being confused because of the fall of their leaders, / began") is not subject weight
         # (blind audit round 3, Alma 56:51) - a weighing choice, not grammar
-        if rel in ("nsubj", "csubj"):
+        # retired as a seam of its own by atu-method m105 (Stan 2026-12-03, (a): "The cost is that long
+        # subjects with no aside lose their break. - agreed"); SEAM_SG=1 restores it for measurement
+        if rel in ("nsubj", "csubj") and os.environ.get("SEAM_SG", "0") == "1":
             aside = set()
             for k in kids[i]:
                 if (by[k].deprel or "") == "acl" and by[k].upos in ("VERB", "AUX") and k > i:
