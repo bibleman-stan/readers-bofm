@@ -20,7 +20,7 @@ override layer (`v2-adjudicated/overrides.json`, then `v4-editorial/overrides.js
 commit that introduced it and the commit that set its current lines (words and break positions; a spacing fix does
 not count). The setting commit's whole message decides:
 - **gold**: a Stan-gold deploy (084fa18, e8ce4ad). a43 retired that gold, so these count as evidence, like batch (atu-method's ruling).
-- **stan (hand-set)**: a "Stan adjustments" deploy, or a sentence naming Stan and the verse. These are his deliberate lines. Only a reason-clause join a21 holds waits on m121 (Mosiah 18:8, "for thus were they called"); every other hand-set break goes on the w65 basis list as evidence under its rule.
+- **stan (hand-set)**: a "Stan adjustments" deploy, or a sentence naming Stan and the verse. These are his deliberate lines. None waits on m121 (it covers only his earlier joins of a reason clause): Mosiah 18:8's split before "(for thus were they called)" agrees with m119, and the engine alone makes it with SEAM_M119=1. Every other hand-set break goes on the w65 basis list as evidence under its rule.
 - **stan-rule**: lines a ratified Stan ruling produced by class (a53). These are the rule's output.
 - **batch**: every other layout (agent adjudication, sprays, pilots, book audits).
 
@@ -36,7 +36,7 @@ Of the 470 differing breaks, with gold-set counted as batch:
 | set by | Skousen with engine | Skousen with override |
 |---|---|---|
 | batch | 136 (a13 drops) | 296 (evidence against the rule, a13 branch 1) |
-| hand-set | 2 | 13 (Mosiah 18:8 "for" reason clause waits on m121; the other 14 go to the basis list) |
+| hand-set | 2 | 13 (Mosiah 18:8's "for" break agrees with m119; the other 14 go to the basis list; none waits on m121) |
 | stan-rule | 10 | 13 |
 
 The drop / evidence split is per break; a verse with breaks on both sides appears in both. Nothing is dropped yet. The
@@ -186,7 +186,7 @@ Who set each override's current lines (override_provenance.py, every commit to b
 
 ## The Stan-set and gold-set verses
 
-atu-method's ruling (2026-12-03): **gold-set** (a Stan-gold deploy, retired by a43) = evidence, like batch; no question to Stan. **hand-set** (a commit naming Stan and the verse) = his deliberate lines; m121 covers only a hand-set reason-clause join that a21 holds; every other hand-set break is evidence against the rule that decides it, on the w65 basis list (atu-method, corrected 2026-12-03). The overrides stay as they are until the wiki grades the rules.
+atu-method's ruling (2026-12-03): **gold-set** (a Stan-gold deploy, retired by a43) = evidence, like batch; no question to Stan. **hand-set** (a commit naming Stan and the verse) = his deliberate lines; m121 covers only Stan's earlier JOINS of a reason clause against m119's split; a hand-set SPLIT of a finite reason clause the engine holds under a21 agrees with m119 (the engine joins only while SEAM_M119 is off; Mosiah 18:8 checked engine-alone: with SEAM_M119=1 it splits before '(for thus were they called)'). Every other hand-set break is evidence against the rule that decides it, on the w65 basis list (atu-method, corrected 2026-12-03). No hand-set override waits on m121. The overrides stay as they are until the wiki grades the rules.
 
 | verse | setting commit | differing breaks: engine class, Skousen's side, engine finer / coarser - **label** |
 |---|---|---|
@@ -211,7 +211,7 @@ atu-method's ruling (2026-12-03): **gold-set** (a Stan-gold deploy, retired by a
 | alma 7:11 | 084fa18 | taken: S-a, Skousen with override, finer - **gold-set (a43): evidence** |
 | jacob 5:43 | 084fa18 | taken: S-a, Skousen with engine, finer - **gold-set (a43): evidence** |
 | moroni 7:35 | 084fa18 | taken: S-a, Skousen with engine, finer - **gold-set (a43): evidence** |
-| mosiah 18:8 | 2862b0e | held: join-default: reason / purpose, Skousen with override, coarser - **hand-set: waits on m121 (reason clause, 'for')**; no seam opened, Skousen with override, coarser - **hand-set + Skousen: evidence against <no seam opened> (basis list)**; taken: no seam (a generator break kept), Skousen with engine, finer - **hand-set against <taken: no seam (a generator break kept)>, Skousen with the engine (basis list)** |
+| mosiah 18:8 | 2862b0e | held: join-default: reason / purpose, Skousen with override, coarser - **agrees with m119 (Stan split a 'for' reason clause; engine joins only while SEAM_M119 is off)**; no seam opened, Skousen with override, coarser - **hand-set + Skousen: evidence against <no seam opened> (basis list)**; taken: no seam (a generator break kept), Skousen with engine, finer - **hand-set against <taken: no seam (a generator break kept)>, Skousen with the engine (basis list)** |
 | mosiah 27:35 | ae56391 | barred: [undecided] a participle may define its noun or describe it - the words cannot tell, Skousen with override, coarser - **hand-set + Skousen: evidence against <barred: [undecided] a participle may define its noun or describe it - the words cannot tell> (basis list)** |
 
 ## Samples (3 per class)
