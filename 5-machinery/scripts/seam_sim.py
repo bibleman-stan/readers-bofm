@@ -131,7 +131,7 @@ R7_MOTION = {"go", "come", "depart", "return", "journey", "travel", "ascend", "d
              "sit", "gather", "assemble", "lift", "fall"}
 R7_HELD, R7_NO = {}, set()      # per verse: offset -> (sentence, infinitive head, governor); holds dropped after layout
 R7_CAP = 26                     # a held line past this many words drops the hold (Mosiah 18:7, an anchor, is 26)
-R7INF = os.environ.get("SEAM_R7INF", "1") == "1"   # ON: passed the two-lens audit (atu-method on ec20b4b); 0 = measurement
+R7INF = os.environ.get("SEAM_R7INF", "0") == "1"   # OFF (atu-method on BOFM-R7, 2026-12-03): the motion-verb form is retired (framework §2 size l.154, w57 (d), w67 (a)); its successor, the any-verb purpose keep-reason, counts only once C5 clears its detector on gold. 1 = the retired form, measurement only
 PART_REVIEW_LIST = set()        # w60 review cases (m102: listed), written to part-review.txt
 # a70-style verdicts on test (2)'s cases: both readers "supplementive" -> S-a
 V3_SUPPLEMENT = Path(__file__).resolve().parents[2] / "data/text-files/v3-adjudication/participle-supplement.json"
