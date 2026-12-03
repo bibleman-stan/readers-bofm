@@ -79,6 +79,17 @@ Last checked against the repo: 2026-12-02.
    loins" hung on "obtained", not "promise" (the one wrong D4 break: "…of the Lord, / of the fruit
    of my loins, shall be fulfilled"); 1 Ne 16:10 "to his great astonishment" and 2 Ne 3:15 "by the
    power of the Lord" hung on the earlier verb (right line, wrong reason).
+7b. **Rebuild bf84e1b's two rules without the comma** (both OFF since 2026-12-02; framework: *"A
+   binding boundary that flips on a comma is a punctuation-driven decision and is forbidden"*).
+   Waiting for atu-nlp-wiki's audited grounding text, which it asked for before any rebuild.
+   - **D4 parallel member:** the twin directly before, with no coordinator between (the wiki's test),
+     and the matrix's register weight (atu-method: build it, +1 narration / +2 heightened, by
+     speech span).
+   - **Free participle clause:** release a non-finite participial advcl with its own dependents (no
+     "to"); keep the bar for to-infinitives and perception verbs. The participle's form is the test
+     (Quirk §15.61). Calibrate it on the must-find cases Mosiah 19:1, 2 Ne 2:11, Mosiah 18:13 and the
+     must-not cases 1 Ne 11:24, Alma 43:13, 3 Ne 11:32; report the line change against +79.
+   - Report what holds Ether 13:23 "insomuch that" (atu-method).
 8. **a68: the 166 held verses** get the restored parse, then are measured.
 9. **Shipping gates:** `violation_diff.py` (a7's per-violation set-diff; built) on the
    candidate; `quality_meter.py`; a7's re-baseline from a known-good state (never done; the

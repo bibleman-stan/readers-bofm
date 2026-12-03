@@ -10,7 +10,7 @@ several decisions carries one ID per decision, so each can be closed on its own.
 - **To close one, say so by ID:** *"close a7: waive"*.
 - **When closed, it leaves this file** and is entered in the log under the same ID.
 - **IDs are never renumbered or reused.** A new decision takes the next unused number
-  (next: **a71**).
+  (next: **a73**).
 - **No decision hides** (Stan, 2026-12-01): every open question for Stan — including one
   raised in chat, in a proposal or in an evidence file — has an entry here until he closes
   it. Method questions live in `atu-method/Pending-Decisions.md`, theory in
@@ -18,6 +18,21 @@ several decisions carries one ID per decision, so each can be closed on its own.
 
 Same name and format as `atu-nlp-wiki/Pending-Decisions.md`, deliberately — one
 place to look, in every repo.
+
+---
+
+## Open — Stan's to make
+
+Evidence for both: [`2-evidence/a27-lift-and-skousen-witness-2026-12-02.md`](2-evidence/a27-lift-and-skousen-witness-2026-12-02.md).
+
+- **a71: Skousen's lines as a weight in the matrix?** (Stan, 2026-12-02: *"He made line breaking choices for a reason and perhaps they can sometimes shed a ray of light here and there?"*)
+  - **(a) A weight.** Where Skousen breaks, the score goes up. This reverses a framework ruling (§2 step 3 and the punctuation rule: *"the te'amim and Skousen's lines are admitted only as outside witnesses"*), so it goes to atu-method as a method change.
+  - **(b) A witness that finds classes (recommended).** We list where he breaks and we don't, grouped by structure, and treat each large group as a question about our own rules. The first run does exactly that: his biggest groups sit on our reason / purpose join-defaults and our relative-clause bar. Any change then comes from a rule, which works on every verse alike.
+  - **Why (b):** a weight uses up the witness, because we can no longer measure against what we copied. An editor's line choice is an overlay, like punctuation, which has zero force in the canon. And a weight would carry part of his arrangement, which is not public domain, into the published edition.
+- **a72: Lift a27 (a fronted *if*-clause joins its main clause by default)?** (Stan, 2026-12-02: *"I'm becoming less convinced that if-then constructs need to be on a single line in most instances."*)
+  - **(a) Keep a27.**
+  - **(b) Lift it (recommended):** the seam between the *if*-part and its main clause becomes an ordinary clause seam. Measured in the simulation: 140 verses change, +157 lines. Every must-not and a19 join holds, including your Mosiah 2:21 join. Skousen breaks at 61% of the added places.
+  - Either way, the engine's a27 code also holds breaks *inside* the *if*-part, which the ruling never said. That gets fixed under (a); under (b) it goes away.
 
 ---
 
