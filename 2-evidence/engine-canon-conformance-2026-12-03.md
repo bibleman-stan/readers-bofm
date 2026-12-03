@@ -7,7 +7,7 @@
 **Sources.**
 - C = `1-method/colometry-canon.md`
 - F = `atu-method/1-method/framework.md`
-- DLa = this repo's `Decision-Log.md`; DLm = `atu-method/Decision-Log.md`; DLw = `atu-nlp-wiki/Decision-Log.md`
+- DLa = this repo's `Decision-Log.md`; DLm = `atu-method/Decision-Log.md`; DLw = the wiki's Decision-Log ([atu-nlp-wiki](../../../work/atu-nlp-wiki/Decision-Log.md))
 - RL = `atu-method/Rulings.md` (the generated master list; "in force" is its status column)
 
 **Status words.** *live bar*, *live weight*, *default*, *retired*, *held*, *pending gold-score*, *measurement-only*, *tooling*, *unknown*. "unknown" means I did not find the status in a source this session.
