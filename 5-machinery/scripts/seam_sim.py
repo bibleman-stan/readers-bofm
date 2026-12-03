@@ -66,6 +66,25 @@ PAIR_RULE = os.environ.get("SEAM_M84_PAIR", "as-list")            # as-list | wh
 # only GRAMMAR verdicts stay hard bars. TENDENCY rules are weights here; OURS rules are tagged [ours]
 # and tested by the sheet. m40's subject bar is [ours]: run as a bar and as a weight, side by side.
 M40_MODE = os.environ.get("SEAM_M40", "m93")                       # bar | weight | m93 (atu-method m93, refines a69)
+# m40 waits for a subject's VERB: an absolute participle clause ("he having subjected them", Alma 12:17, which the
+# parse makes the root with the sentence before as its outer subject) has no finite verb to wait for
+# (atu-method on the w65 basis list, 2026-12-03: a detector fault, fixed behind a flag). Only the OUTER subject the
+# parse hangs on such a clause is released: the participle's own subject stays bound ("I, Jacob, / having
+# ministered" - Jacob 4:1 and Alma 9:1 must keep "I, Jacob," / "I, Alma," whole, m117)
+M40_FINITE = os.environ.get("SEAM_M40_FINITE", "0") == "1"
+
+
+def nonfinite_head(v, by, kids):
+    """A verb whose auxiliary chain opens on a participle or gerund (having / being) and carries no finite
+    auxiliary or copula: the head of an absolute clause, not a finite verb."""
+    if v is None:
+        return False
+    aux = sorted(k for k in kids.get(int(v.id), []) if (by[k].deprel or "").split(":")[0] in ("aux", "cop"))
+    return bool(aux) and (by[aux[0]].form or "").lower() in ("having", "being") and not any(
+        (by[k].form or "").lower() in ("is", "are", "was", "were", "am", "art", "shall", "will", "hath",
+                                       "has", "have", "had", "did", "do", "doth", "may", "might", "must", "should",
+                                       "would", "could", "can", "shalt", "wilt", "hast", "hadst", "didst")
+        for k in aux[1:])
 # a70 (m41's v3): relatives and participles that two line-blind readers both judged DESCRIBING. Only
 # these lift the [undecided] bar; anything else keeps it
 V3_DESCRIBE = Path(__file__).resolve().parents[2] / "data/text-files/v3-adjudication/describe-identify.json"
@@ -1307,7 +1326,9 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         # m97: a fronted object before its verb is treated as a subject is
         fronted_obj = (anc.deprel or "").startswith(("obj", "iobj")) and anc.head and int(anc.id) < int(anc.head)
         if ((anc.deprel or "").startswith(("nsubj", "csubj")) or fronted_obj) and anc.head and int(anc.head) > i \
-                and (first_word(int(anc.id)) or i) < i:
+                and (first_word(int(anc.id)) or i) < i \
+                and not (M40_FINITE and (anc.deprel or "") == "nsubj:outer"
+                         and nonfinite_head(by.get(int(anc.head)), by, kids)):
             # atu-method m93: inside a subject, the bar holds between two coordinated members and
             # before a bare member; it is the -2 weight only at an apposition, a relative w47 classes
             # as describing, and between members of a series of three or more (w48)
@@ -2764,6 +2785,22 @@ def calibrate_new(get):
         finally:
             globals()["CURRENT_VERSE"] = saved
             LIFTS.clear()
+    # SEAM_M40_FINITE: an absolute participle clause has no finite verb for a subject to wait for - Alma 12:17
+    # "he having subjected them" is non-finite; Mosiah 18:3 "he did teach" (m97's fronted object) is finite; and
+    # Alma 12:17's break "… for ever and ever; / and then is the time" is no longer barred by m40
+    if M40_FINITE:
+        t, s, by, kids, _sp, _v = tok("alma", (12, 17), "subjected")
+        assert nonfinite_head(t, by, kids), "calibration: Alma 12:17 'having subjected' must be non-finite"
+        t, s, by, kids, _sp, _v = tok("mosiah", (18, 3), "teach")
+        assert not nonfinite_head(t, by, kids), "calibration: Mosiah 18:3 'did teach' must be finite"
+        lines, sents = get("alma", (12, 17))
+        one = [" ".join(lines)]
+        vv = Verse(one, sents)
+        o = len(al("Then is the time when their torments shall be as a lake of fire and brimstone, whose flame ascendeth up forever and ever;"))
+        c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+        assert c, "calibration: SEAM_M40_FINITE - Alma 12:17 'ever; / and then' must open a seam"
+        r = score(vv, 0, o, len(al(one[0])), *c[0])
+        assert not any("m40" in w for w in r[2]), f"calibration: SEAM_M40_FINITE - Alma 12:17 must not be barred by m40 ({r})"
     # SEAM_BARE_AUX (atu-method on the C2 audit): aux / cop / mark are not a complement or adjunct
     if BARE_AUX:
         t, s, by, kids, _sp, _v = tok("helaman", (8, 17), "rejoice")
