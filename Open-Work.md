@@ -144,3 +144,8 @@ until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
 
 - a25 (b): restrict or rotate the old Google API key in the Google console.
 - a28: audio stays hidden until you decide whether the edition has audio.
+
+## Added 2026-12-03 (atu-nlp-wiki w73, Stan)
+
+- **Ether 1:43 is Stan's counter-example to the defining-relative bar** (w66 (6)): he adopted Skousen-2009's *none greater than the nation / which I will raise up unto me of thy seed / upon all the face of the earth*. **Not built** while the bar stands until the gold pilot. Its *upon* break waits on w72. Sentence 1's series (*of thy seed, / and of the seed of thy brother, / and they who shall go with thee, / a great nation*) is a test case for a same-function D4.
+- **Skousen beside every simulation report** (Stan: "a validation of skousen as an external check and a failure to have done so"). Each changed line is to be listed with Skousen's lineation, marked toward or away. It is evidence only: never a pass criterion, and Stan's marks govern (m92). The comparison runs locally: Skousen's break positions stay out of git (third-party arrangement); only counts may be committed.
