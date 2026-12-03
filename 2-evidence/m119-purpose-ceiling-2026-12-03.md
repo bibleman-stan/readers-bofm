@@ -17,6 +17,6 @@
 - 18:12: *O Lord, pour out thy Spirit upon thy servant, / that he may do this work with holiness of heart.*
 - 18:26: *… they were to receive the grace of God, / that they might wax strong in the Spirit,*
 
-**This conflicts with Stan's earlier w57 remark:** "18:12 and 18:26 as presented both feel correctly fused as a single ATU (to me)" (source: Stan's own turn in the atu-nlp-wiki session, 2026-12-03 18:39:47; quoted in the wiki's w57 entry under "Your direction (2026-12-03)", Pending-Decisions at 64aa913). His pilot (one grader, not blind) splits purpose clauses of the same length. Both are his lines under m92, so which governs is his call.
+**This conflicts with Stan's earlier w57 remark:** "18:12 and 18:26 as presented both feel correctly fused as a single ATU (to me)" (source: Stan's own turn in the atu-nlp-wiki session, 2026-12-03 18:39:47; quoted in the wiki's w57 entry under "Your direction (2026-12-03)", added in wiki commit 61d83c7; still in the file at 64aa913). His pilot (one grader, not blind) splits purpose clauses of the same length. Both are his lines under m92, so which governs is his call.
 
 Until the purpose opener passes w74, the keep-reason does not count at all. In the engine's terms, its ceiling is the 13-word strong point, so 18:12 and 18:26 split under w57 (d) either way. The ceiling matters only once it is cleared.
