@@ -45,11 +45,12 @@ Last checked against the repo: 2026-12-02.
      named row on the sheet, not taken).
    - **missed:** 18:9 "/ even until death" (w53 needs the parse to hang it on "stand": a61);
      18:9 "at all times and in all things" (should resolve once that seam opens).
-   - **18:10 "serve him and keep his commandments":** held only by `SEAM_PAIR_MODAL=1` (a pair under
-     one modal, -1): costs 128 lines book-wide; 18:23 still splits (its line is longer). Off by
-     default until atu-method decides or takes it to Stan.
-   - **Mosiah 2:21's a19 join splits at the canonical onset 14** (lowered join-default threshold on).
-     `SEAM_JD_LOW=0` holds it and costs 347 lines. atu-method decides.
+   - ~~Mosiah 2:21's a19 join splits at onset 14~~ — **fixed** (atu-method on 05a652c): at a
+     join-default site only the positive signs (D3, D4, D5) count, against 2, or 1 past onset 14
+     (framework §2 step 3); all seven a19 joins hold.
+   - **18:10 pair weight** — atu-method deciding as m101; its sites are in
+     [`2-evidence/m101-pair-modal-sites-2026-12-02.md`](2-evidence/m101-pair-modal-sites-2026-12-02.md)
+     (123 joined lines, 26,299 -> 26,180).
    - **S-h candidates the verb list holds back** are written to `sh-suppressed.txt` in each run for
      review (264 in Mosiah).
 

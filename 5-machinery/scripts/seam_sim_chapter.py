@@ -107,8 +107,8 @@ def main():
     if getattr(ss, "JD_ONSET", None) is not None:
         L += [f"*Engine settings:* join-default lowered threshold {'on' if ss.JD_LOW else 'off'}, onset {ss.JD_ONSET} words "
               f"(the canon's BoFM ceiling is 14, framework §2 size); pair-under-one-modal weight "
-              f"{'on' if getattr(ss, 'PAIR_MODAL', False) else 'off'}. At onset 14 with the lowered threshold on, "
-              "Stan's a19 join at Mosiah 2:21 (\"by lending you breath, that ye may live …\") splits; atu-method decides.", ""]
+              f"{'on' if getattr(ss, 'PAIR_MODAL', False) else 'off'}. At a join-default site only the positive signs "
+              "(D3, D4, D5) count, against 2, or 1 past the onset (framework §2 step 3).", ""]
     out.write_text("\n".join(L) + "\n", encoding="utf-8")
     print(f"{out}: {changed} of {len(pub)} verses changed; lines {len(before)} -> {len(after)}; "
           f"words/line {words(before) / len(before):.1f} -> {words(after) / len(after):.1f}")
