@@ -11,11 +11,13 @@ Last checked against the repo: 2026-12-02.
 
 ## Before Stan judges the w37 simulation (`5-machinery/scripts/seam_sim.py`)
 
-1. **m90 backward containment is not in the simulation.** Ruled (atu-method m90 via
-   w46 (a′)): a guard, `[ours]`, its reach a tuned number fitted to m92's target. A new
-   line whose pronoun or anaphoric phrase ("these things", *therefore*) reaches back past
-   the line before, with no chain-continuity, must not be made. `seam_sim.py` has no such
-   check.
+1. ~~m90 backward containment is not in the simulation~~ — **built** (`bc_fails`, `SEAM_BC=1`,
+   reach 1, `[ours]`): a new line's third-person pronoun needs a possible antecedent before it on its
+   own line or on the line just before, or the same pronoun there (chain-continuity). Not tested:
+   "it" (mostly non-referential here), reflexives, a pronoun heading a relative ("they that …"),
+   anaphoric demonstratives ("these things") - a gap, listed. Calibrated: 2 Ne 7:4 "/ he waketh"
+   refused; Alma 44:15 "their" (many) passes. Refuses 17 verses' breaks book-wide (e.g. 1 Ne 17:43,
+   2 Ne 16:9, Moroni 7:48); none in Mosiah; every anchor holds. Reach 2 untested.
 2. ~~A short time phrase left alone on a line~~ — **done** (wiki w54): the frame is re-attached
    to the clause it opens in the simulation (`repair_frame_time`; the live parse is a61's), and
    the time-frame point scores only the break before the frame. Mosiah 18:7 is whole again.
