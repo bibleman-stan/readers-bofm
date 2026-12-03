@@ -13,7 +13,9 @@ This canon is the BoFM-corpus instantiation of the ATU methodology framework. Un
 
 **For humans** reviewing the method or wanting WHY-content: see [`atu-method/1-method/framework.md`](../../atu-method/1-method/framework.md) (universal framework) + [`atu-method/2-evidence/scholarship/bofm/`](../../atu-method/2-evidence/scholarship/bofm/) (per-rule rationale, grammatical grounding, empirical evidence, intellectual lineage, adversarial history).
 
-**For robots** applying the method to v2-mine sources: read **Part II — Operating Rules** below (§3 Quick-Reference, §3.5 Precedence Hierarchy, §4 Layer 1 Pointers, §5 Rule Detail, §6 Validator Suite). The §3.5 Precedence Hierarchy is the single source of cross-rule precedence ordering — per-rule Precedence fields reference it by tier. Validator output is a **work queue**, not a review queue. `STRONG-*-CANDIDATE` tags are application-ready Category A by default; `REVIEW-REQUIRED` items are the only flags requiring per-item editorial judgment.
+*Citation repair (2026-12-03, from the atu-nlp-wiki hostile canon audit under w65).* Several companions give this method a lineage in the "per-cola" layout of Codex Vaticanus and Codex Sinaiticus. That claim is false. Aland-1995 describes both as column codices: Sinaiticus "4 cols., 48 ll." (p.107), Vaticanus "3 cols., 42 ll." (p.109). The codex Aland calls "written in sense lines" is D 05 (p.109). Read every Vaticanus/Sinaiticus per-cola claim in a companion as corrected here; the companion files are atu-method's to fix.
+
+**For robots** applying the method to v2-mine sources: read **Part II — Operating Rules** below (§3 Quick-Reference, §3.5 Precedence Hierarchy, §4 Layer 1 Pointers, §5 Rule Detail, §6 Validator Suite). Each rule's force is now set by its basis (atu-nlp-wiki w65 (a), Stan 2026-12-03); see the force summary under §3. ~~The §3.5 Precedence Hierarchy is the single source of cross-rule precedence ordering — per-rule Precedence fields reference it by tier. Validator output is a **work queue**, not a review queue. `STRONG-*-CANDIDATE` tags are application-ready Category A by default; `REVIEW-REQUIRED` items are the only flags requiring per-item editorial judgment.~~ *Retired (readers-bofm a48, Stan 2026-12-01):* the ratified retraction log (readers-bofm a48) retracts validators as producers, and w65 (a) replaces strict tier precedence with weighing below the bars. Validator output is a list of candidates, not application-ready edits; in doubt a case goes to v3/v4 with the published line kept (atu-method m41).
 
 **For updating this document:** see [`atu-method/1-method/framework.md §7 Change Protocol`](../../atu-method/1-method/framework.md) for the universal change protocol (12 mandatory-audit triggers, audit-skippable categories, commit-msg discipline). BoFM-canon-specific extensions to that protocol (audit-trail file convention, scholarship-companion convention) are noted in §7 below.
 
@@ -38,16 +40,18 @@ BoFM-specific framing — Royal Skousen's *The Earliest Text* (2009/2022) as the
 
 *(Until 2026-12-01 this pointer described an older framework §1. That §1 held a "generative principle (each proposition splits by default)", J1–J5, M1–M4, a five-step procedure and the camera-angle test. The current framework §1 is "Purpose" and carries none of them. M3 was retired 2026-06-06. Where those names appear below, they are BoFM's own rules or their history, and they are judged under framework §2.)*
 
+*(Since 2026-12-03, atu-nlp-wiki w67 (a), Stan: "w67 - a": J2 (portrait accumulation) is retired; J5 (substantive adjunct) is retired into framework S-h, so a J5 pointer below now means an S-h seam; Parallel-List Uniformity is retired into w48. readers-bofm a48 already retracted J1–J5, M1–M4 and the N=2/N≥3 adjudication; under atu-nlp-wiki w66 (5) the N≥3 cliff survives only as w46's weight.)*
+
 **BoFM-corpus instantiations of the framework:**
 
 - **M1 bonded-pair list (verb pairs, corpus-attested):** `{repent, believe}`, `{weep, gnash}` (verbal-extrapolated from canonical nominal hendiadys), `{fight, quarrel}`, `{bless, sanctify}`, `{fear, tremble}`, `{murmur, complain}`, `{hunger, thirst}`. M1 verb-pair protection fires only on N=2 verb-coordination per the N=2-only caveat in atu-method/1-method/framework.md §1.5. Detector reference: `5-machinery/validators/colometry/validate_polysyndetic_verb_chain_ud.py`.
 - **M1 nominal-pair canonical cases:** *grace and mercy*, *heaven and earth*, *dust and ashes*, *flesh and blood*, *soul and body*, *weeping and gnashing of teeth*, *faith and repentance*.
 - **J3 named patterns** (operational sub-rules under speech-act announcement):
-  - **Verily formula** — *"Verily I say unto you"* / *"Verily, verily, I say unto you"*: 32 instances total, all in 3 Nephi. Formula stands on its own line; content clause leads next line. See §5 J3-pattern documentation.
+  - **Verily formula** — *"Verily I say unto you"* / *"Verily, verily, I say unto you"*: 32 instances total, all in 3 Nephi. ~~Formula stands on its own line; content clause leads next line.~~ *Retired (readers-bofm a17, Stan 2026-11-30; reverses a3):* the formula frames the speaker's own words, so it joins what follows. See §5 J3-pattern documentation.
   - ***Saith the Lord* parenthetical** — mid-prophecy oracle-authentication tag. ~54 corpus instances stacked as own line; ~26 corpus splits applied per the 2026-04-26 sweep. See §5 J3-pattern documentation.
-- **J5 substantive-adjunct canonical case:** Alma 52:18 year-formula temporal PP (15-word filling of AICTP "when" slot). See §5 BOFM-R23 (Date Colophon) for the year-formula operational signature.
-- **Authorial Asymmetry corpus precedents:** 2 Nephi 9:27-38 wo-series (9:30 expanded; 9:31-37 compact; 9:38 closes with embedded triad); 3 Nephi 12:1-12 Sermon-at-the-Temple expansions vs Matthean parallels.
-- **Parallel-List Uniformity canonical case:** Moroni 10:8-17 spiritual-gifts list (9 members; 3 outliers per 2026-04-26 sweep; merge-dominant treatment).
+- **J5 substantive-adjunct canonical case** (*J5 retired into framework S-h, atu-nlp-wiki w67 (a), Stan 2026-12-03; kept as an S-h example*)**:** Alma 52:18 year-formula temporal PP (15-word filling of AICTP "when" slot). See §5 BOFM-R23 (Date Colophon) for the year-formula operational signature.
+- **Authorial Asymmetry corpus precedents** (*a default since atu-nlp-wiki w67 (a), Stan 2026-12-03*)**:** 2 Nephi 9:27-38 wo-series (9:30 expanded; 9:31-37 compact; 9:38 closes with embedded triad); 3 Nephi 12:1-12 Sermon-at-the-Temple expansions vs Matthean parallels.
+- ~~**Parallel-List Uniformity canonical case:** Moroni 10:8-17 spiritual-gifts list (9 members; 3 outliers per 2026-04-26 sweep; merge-dominant treatment).~~ *Retired (atu-nlp-wiki w67 (a), Stan 2026-12-03):* Parallel-List Uniformity is retired into w48 (every member of a broken series is weighted to break alike).
 
 ---
 
@@ -58,7 +62,7 @@ BoFM-specific framing — Royal Skousen's *The Earliest Text* (2009/2022) as the
 Per-rule Category assignments are in each §5 entry's `Category:` header field.
 
 **BoFM-specific instances:**
-- Category A: clean mechanical-rule hits per §5 detector verdicts (e.g., BOFM-R7 purpose-clauses, BOFM-R17 complement integrity, BOFM-R10 V+DO bond).
+- Category A: clean mechanical-rule hits per §5 detector verdicts (e.g., ~~BOFM-R7 purpose-clauses,~~ BOFM-R17 complement integrity, BOFM-R10 V+DO bond). *Since readers-bofm a48 (Stan 2026-12-01), Category A no longer means "auto-apply" (see §3, Category semantics). [BOFM-R7](<#BOFM-R7: Purpose Clauses Break>) left Category A when it folded into a purpose keep-reason (atu-nlp-wiki w57 (d), Stan 2026-12-03). [BOFM-R10](<#BOFM-R10: Never Split Verb from Direct Object>) and [BOFM-R17](<#BOFM-R17: Complement Integrity>) are now pointers to the framework guard's grammar bars (atu-nlp-wiki w71 (b), Stan 2026-12-03).*
 - Category B: rhetorical-shape decisions (e.g., BOFM-R22 INTRODUCING-vs-REFERENCING divine title appositive at first occurrence; BOFM-EP-3 inverted-predicate own-line treatment).
 - Category C: doctrinal weight (e.g., Moroni 4:3 / 5:2 sacrament-prayer divine-title vocative under BOFM-R15 precedence; 1 Nephi 22 millennial-prophecy line breaks where break placement affects covenant theology).
 
@@ -72,10 +76,10 @@ Per-rule operational detail lives in §5. Each rule's full template entry (Statu
 
 | # | Name | Status | Category | Layer | §5 Anchor | Detector |
 |---|------|--------|----------|-------|----------|----------|
-| BOFM-R1 | AICTP formula integrity | Active | A | 3 | §5 BOFM-R1 | `5-machinery/validators/colometry/validate_rule_01_ud.py` |
+| BOFM-R1 | AICTP formula integrity | Retired as a standalone rule 2026-12-03 (w67 (a)); variants moved to the frame registry under BOFM-R16 | A | 3 | §5 BOFM-R1 | `5-machinery/validators/colometry/validate_rule_01_ud.py` |
 | BOFM-R5 | Equivalence "or" as appositive | Active | B | 3 | §5 BOFM-R5 | `5-machinery/validators/colometry/validate_rule_05_ud.py` |
 | BOFM-R6 | Causal clauses break | Active | A | 3 | §5 BOFM-R6 | `5-machinery/validators/colometry/validate_rule_06_ud.py` |
-| BOFM-R7 | Purpose clauses break | Active | A | 3 | §5 BOFM-R7 | `5-machinery/validators/colometry/validate_rule_07_ud.py` |
+| BOFM-R7 | Purpose clauses break | Folded into a purpose keep-reason 2026-12-03 (w57 (d)); counts once gold-scored | — | 3 | §5 BOFM-R7 | `5-machinery/validators/colometry/validate_rule_07_ud.py` |
 | BOFM-R9 | Line-final CCONJ forbidden | Active | A | 1 | §5 BOFM-R9 (Layer-1 pointer) | `5-machinery/validators/syntax/validate_line_final_tokens.py` |
 | BOFM-R10 | V + DO split forbidden | Active | A | 1 | §5 BOFM-R10 | `5-machinery/validators/colometry/validate_rule_10_ud.py` |
 | BOFM-R11 | Line-final DET forbidden | Active | A | 1 | §5 BOFM-R11 (Layer-1 pointer) | `5-machinery/validators/syntax/validate_line_final_tokens.py` |
@@ -86,10 +90,10 @@ Per-rule operational detail lives in §5. Each rule's full template entry (Statu
 | BOFM-R17 | Complement integrity | Active | A | 3 | §5 BOFM-R17 | `5-machinery/validators/colometry/validate_rule_17_ud.py` |
 | BOFM-R18 | Fixed idiom integrity | Active | A | 3 | §5 BOFM-R18 | `5-machinery/validators/colometry/validate_rule_18_ud.py` |
 | BOFM-R18a | Patriarch-deity-triad fixed formula | Active | A | 3 | §5 BOFM-R18a | `5-machinery/validators/colometry/validate_rule_18a_patriarch_triad.py` |
-| BOFM-R19 | Cataphoric / anaphoric relative | Active | A (PROPN/PRON/DET + obligatory-reference NOUN closed-list) + B (NOUN-REVIEW for non-closed-list) | 3 | §5 BOFM-R19 | `5-machinery/validators/colometry/validate_rule_19_ud.py` |
+| BOFM-R19 | Cataphoric / anaphoric relative | Active for the NOUN branch only (a weight, w67 (a)); PRON/DET split superseded (a48); PROPN merge retired (w67 (a)) | ~~A (PROPN/PRON/DET + obligatory-reference NOUN closed-list) +~~ B (NOUN-REVIEW for non-closed-list) | 3 | §5 BOFM-R19 | `5-machinery/validators/colometry/validate_rule_19_ud.py` |
 | BOFM-R20 | No-anchor (structural floor) | Active | B | 3 | §5 BOFM-R20 | `5-machinery/validators/syntax/validate_rule_20_ud.py` |
 | BOFM-R21 | Participial absolute integrity | Active | A | 3 | §5 BOFM-R21 | `5-machinery/validators/colometry/validate_rule_21_ud.py` + `5-machinery/validators/colometry/validate_participial_phrases.py` |
-| BOFM-R22 | Divine title appositives | Active | B | 3 | §5 BOFM-R22 | (no dedicated validator yet; Cat B = Stan-eye-check) |
+| BOFM-R22 | Divine title appositives | Retired as written 2026-12-03 (w67 (a)) | B | 3 | §5 BOFM-R22 | (no dedicated validator yet; Cat B = Stan-eye-check) |
 | BOFM-R23 | Date colophon integrity | Active | A | 3 | §5 BOFM-R23 | `5-machinery/validators/colometry/validate_rule_23_ud.py` |
 | BOFM-R26 | Adjective (or NOUN-as-predicate) + "that" | Active | A | 3 | §5 BOFM-R26 | `5-machinery/validators/colometry/validate_rule_26_ud.py` |
 | BOFM-R27 | "Insomuch that" binding | Active | A | 3 | §5 BOFM-R27 | `5-machinery/validators/colometry/validate_rule_27_ud.py` |
@@ -101,34 +105,45 @@ Per-rule operational detail lives in §5. Each rule's full template entry (Statu
 | BOFM-EP-5 | Virtue/vice lists | Active | B | 3 | §5 BOFM-EP-5 | (no dedicated validator yet; Cat B = Stan-eye-check) |
 | BOFM-M4-1 | Subject-orphan predicate completion | Superseded 2026-12-01 (a48) | A (closed-list shapes) + B (length-backstop) | 3 | §5 BOFM-M4-1 | `5-machinery/validators/colometry/validate_m4_bofm_1_subject_orphan.py` |
 
-**Status semantics:** Active = settled, fires per detector signatures. Proposed = awaiting corpus-sweep verification per the framework's adoption protocol at [`atu-method/1-method/framework.md §7.8`](../../atu-method/1-method/framework.md). Retired = no longer governs (none in current canon; retired rules would be archived).
+**Status semantics:** Active = settled, fires per detector signatures. Proposed = awaiting corpus-sweep verification per the framework's adoption protocol at [`atu-method/1-method/framework.md §7.8`](../../atu-method/1-method/framework.md). Retired = no longer governs. Since 2026-12-03, when w67 (a) retired several rules, this canon keeps retired rules and retired clauses in place (its own convention, after a55's), struck through and marked "Retired (ruling, date)", so the history stays readable. ~~(none in current canon; retired rules would be archived)~~
 
-**Category semantics:** A = Mechanical, mandatory (rule firing IS the approval; auto-apply by default). B = Editorial, judgment-required (flag and discuss). C = Theological / textual-critical (hand-curation only).
+**Category semantics:** A = Mechanical, mandatory ~~(rule firing IS the approval; auto-apply by default)~~. B = Editorial, judgment-required (flag and discuss). C = Theological / textual-critical (hand-curation only). *Retired (readers-bofm a48, Stan 2026-12-01): "rule firing IS the approval; auto-apply by default". The ratified retraction log retracts validators as producers. A rule's force is now its level under w65 (a) (bar, weight, default, ground first), given in the force summary below and in each entry's **Force** line.*
 
-**Layer semantics:** 1 = generic English-grammar break-legality (refer to [`data/syntax-reference/ud-taxonomy.md`](../../data/syntax-reference/ud-taxonomy.md) §7). 3 = project-specific editorial overlay (BoFM rule detail in §5). Layer-1 pointer rules (BOFM-R9, BOFM-R11, BOFM-R13a) have short §5 entries that cross-reference the ud-taxonomy table.
+**Layer semantics:** 1 = generic English-grammar break-legality (refer to [`data/syntax-reference/ud-taxonomy.md`](../../data/syntax-reference/ud-taxonomy.md) §7). 3 = project-specific editorial overlay (BoFM rule detail in §5). Layer-1 pointer rules (BOFM-R9, BOFM-R11, BOFM-R13a) have short §5 entries that cross-reference the ud-taxonomy table. *Relabeled (atu-nlp-wiki w67 (a), Stan 2026-12-03): the Layer-1 bars are ruled transfers of a speech tendency (Levelt-1989 p.304 (v), as the canon audit reads it), not "generic English grammar".*
 
-**Guidelines** (useful tendencies, not strict rules): line length as signal; vocative splitting nuances; fronted adverbials; line reordering (rare). (Compound list break signals are now a named sub-rule under structural justification 1 — no longer in this guideline list.)
+**Guidelines** (useful tendencies, not strict rules): line length as signal; vocative splitting nuances; fronted adverbials; ~~line reordering (rare)~~ *(line reordering retired, atu-nlp-wiki w67 (a), Stan 2026-12-03)*. (Compound list break signals are now a named sub-rule under structural justification 1 — no longer in this guideline list.)
+
+**Force of each rule** (atu-nlp-wiki w65 (a) and w67 (a), Stan 2026-12-03: *"w65 - a"*, *"w67 - a"*; w66, *"we'll go w/your recs"*). A rule's force may not exceed its basis. Below the bars, strict tier order gives way to weighing.
+- **Bars** (ruled transfers, not "generic grammar"): [BOFM-R9](<#BOFM-R9: Never End a Line on a Conjunction>), [BOFM-R11](<#BOFM-R11: Never End a Line on an Article (Determiner)>), [BOFM-R12](<#BOFM-R12: Never Split Auxiliary from Main Verb>) (a), [BOFM-R13a](<#BOFM-R13a: Never End a Line on a Preposition Seeking Its Object>); [BOFM-R18](<#BOFM-R18: Fixed Idiom Integrity>) narrowed to the short idioms; [BOFM-R18a](<#BOFM-R18a: Patriarch-Deity-Triad Fixed Formula>)'s internal span; the punctuation input filter. The restrictive-relative bind (a48, w47) and the subject bar (m105) stay bars for now (w66 (6)).
+- **Weights:** [BOFM-R5](<#BOFM-R5: Equivalence "Or" as Appositive>), [BOFM-R6](<#BOFM-R6: Causal Clauses Break>), [BOFM-R12](<#BOFM-R12: Never Split Auxiliary from Main Verb>) (b), [BOFM-R19](<#BOFM-R19: Cataphoric "That"/Relative Clauses Break; Anaphoric Merge>)'s noun branch, [BOFM-R20](<#BOFM-R20: No-Anchor Rule>), [BOFM-R21](<#BOFM-R21: Participial Absolute Integrity>) (split-leaning, w66 (2)), [BOFM-R23](<#BOFM-R23: Date Colophon Integrity>), [BOFM-R28](<#BOFM-R28: Speech-Act Announcement After Frame>) (heavy, toward the split), [BOFM-R29](<#BOFM-R29: Bare Infinitival Orphan Integrity>), [BOFM-EP-4](<#BOFM-EP-4: Title/Role Stays With Its Domain>), the §2.2 marker registry, §F-1.
+- **Defaults:** [BOFM-R27](<#BOFM-R27: "Insomuch That" Binding>) (split; its merge conditions become weights), [BOFM-EP-3](<#BOFM-EP-3: Inverted Predicate>), [BOFM-EP-5](<#BOFM-EP-5: Virtue/Vice Lists>), the "that"-cluster order (classifier order only), the verbum-dicendi deixis test, Authorial Asymmetry, a27's forward-frame join, and a73 (a strong default, not a grammar bar, w66 (1)).
+- **Ground first:** [BOFM-EP-1](<#BOFM-EP-1: "According To" Manner vs. Source>), BOFM-R-INV, BOFM-R-WLD.
+- **Purpose keep-reason:** [BOFM-R7](<#BOFM-R7: Purpose Clauses Break>) (w57 (d)); it counts once its detector is scored on gold.
+- **Retired:** [BOFM-R15](<#BOFM-R15: Vocative Units Are Indivisible>)'s own-line MUST; BOFM-R7's motion list, cap and infinitive MUST NOT; BOFM-R19's proper-noun merge; [BOFM-R22](<#BOFM-R22: Divine Title Appositives>) as written; BOFM-R17's ≥8-word speech exception; [BOFM-R1](<#BOFM-R1: AICTP Formula Integrity>) as a standalone rule (its variants move to the frame registry under [BOFM-R16](<#BOFM-R16: Dangling "That" After AICTP>)); BOFM-R12 (b)'s N≥3 clause; J2; J5 (into S-h); Parallel-List Uniformity (into w48); line reordering; the ≥80% adoption threshold; §F-5; the 130-character length backstop.
+- **Pointers to the framework guard:** [BOFM-R10](<#BOFM-R10: Never Split Verb from Direct Object>), [BOFM-R17](<#BOFM-R17: Complement Integrity>) and, folded into BOFM-R17 under w67 (a), [BOFM-R26](<#BOFM-R26: Adjective (or NOUN-as-Predicate) + "That" Complement Stays Together>) (atu-nlp-wiki w71 (b), Stan 2026-12-03: *"w71b"*). The verb–object and verb–complement bars stay bars until the gold pilot tests them; they live in one place, the framework guard (m86, framework §2 step 2 (a)). w67's demotion removes only this canon's duplicate MUST; the bar's behavior is unchanged.
 
 ---
 
 ## 3.5. Precedence Hierarchy
 
-When two or more rules fire on the same v2-mine location, the following precedence resolves them. Higher tiers win over lower tiers; within a tier, more specific rules win over more general ones. Detectors should encode this hierarchy by filtering candidates that match higher-tier rules out of lower-tier buckets.
+> **Status (readers-bofm a48, Stan 2026-12-01; atu-nlp-wiki w65 (a), Stan 2026-12-03).** a48 ratified the retraction log, whose 2026-05-17 entries retract J1–J5, M1–M4, the N=2/N≥3 adjudication, the Layer 1/Layer 3 stack and validators as producers. w65 (a): below the bars, strict tier order gives way to weighing. The strict-tier reading of this section is retired. The tiers below are kept as an index of which rules touch which sites and as history; each rule's force is its **Force** line (summary under §3).
+
+~~When two or more rules fire on the same v2-mine location, the following precedence resolves them. Higher tiers win over lower tiers; within a tier, more specific rules win over more general ones. Detectors should encode this hierarchy by filtering candidates that match higher-tier rules out of lower-tier buckets.~~
 
 **TIER 0 — Input filters** (operate before split/merge analysis)
-- Punctuation is not a break signal (see §1)
+- Punctuation is not a break signal (see §1) — *kept as a bar, an input filter (atu-nlp-wiki w67 (a), Stan 2026-12-03)*
 - Versification is not a break signal (see §1)
-- **Authorial Asymmetry** (a framework principle, not an R-rule; BOFM-R28 is the speech-act rule) — preserves asymmetric series before any uniformity sweep (see §1)
-- **Parallel-List Uniformity** — multi-verse list with shared frame settles uniform treatment (see §1; e.g., Moroni 10:8-17 spiritual gifts)
+- **Authorial Asymmetry** (a framework principle, not an R-rule; BOFM-R28 is the speech-act rule) — preserves asymmetric series before any uniformity sweep (see §1) — *a default (atu-nlp-wiki w67 (a), Stan 2026-12-03)*
+- ~~**Parallel-List Uniformity** — multi-verse list with shared frame settles uniform treatment (see §1; e.g., Moroni 10:8-17 spiritual gifts)~~ *Retired into w48 (atu-nlp-wiki w67 (a), Stan 2026-12-03).*
 
-**TIER 1 — Layer 1 syntax vetoes** (generic English; hard-fatal)
+**TIER 1 — Layer 1 syntax vetoes** ~~(generic English; hard-fatal)~~ *(bars, relabeled as ruled transfers, not generic grammar: atu-nlp-wiki w67 (a), Stan 2026-12-03; BOFM-R10 is a pointer to the framework guard's verb–object bar, atu-nlp-wiki w71 (b))*
 - **BOFM-R9** Line-final CCONJ forbidden — REQUIRED-MERGE
 - **BOFM-R11** Line-final DET (article) forbidden — REQUIRED-MERGE
 - **BOFM-R12** Line-final AUX seeking main verb forbidden (simple case) — REQUIRED-MERGE
 - **BOFM-R13a** Line-final ADP seeking object forbidden — REQUIRED-MERGE
 - **BOFM-R10** V + DO bond — REQUIRED-MERGE
 
-Layer 1 violations are MALFORMED, not editorial. Always wins. *Note:* BOFM-R12 simple-case is the within-predication AUX+verb bond; it does NOT apply BETWEEN coordinate members of a polysyndetic chain that share AUX (see Tier 5 / Justification 1 below; Helaman 3:16 precedent).
+~~Layer 1 violations are MALFORMED, not editorial. Always wins.~~ *Relabeled (atu-nlp-wiki w67 (a), Stan 2026-12-03):* the line-final function-word bars hold as ruled transfers; they are not "generic English grammar". *Note:* BOFM-R12 simple-case is the within-predication AUX+verb bond; it does NOT apply BETWEEN coordinate members of a polysyndetic chain that share AUX (see Tier 5 / Justification 1 below; Helaman 3:16 precedent).
 
 **TIER 2 — Indivisibility / formula / vocative**
 - **BOFM-R1** AICTP formula integrity (most specific — closed token sequence)
@@ -144,7 +159,7 @@ Lexicalized closed-list units. Triggers leave no room for proposition-level anal
   - Wins over BOFM-R7 when matrix lemma ∈ BOFM-R26 closed list (see §5 BOFM-R26 `RULE_26_HEAD_LEMMAS`; current state: `{possible, expedient, desirous, necessary, needful, impossible, better, well, requisite}` ADJ + `{wisdom}` NOUN-as-predicate; `meet` dropped 2026-05-10 per zero-corpus-fit)
 - **BOFM-R17** Verb + complement (six closed verb classes + topic-PP extension)
   - Yields to BOFM-R26 when ADJ is the direct head; wins over BOFM-R19 when both apply
-  - Yields to **J3 (speech-act announcement)** when the ccomp body is ≥8 word tokens under a short speech-tag (see §5 BOFM-R17 speech-indirect long-complement exception)
+  - ~~Yields to **J3 (speech-act announcement)** when the ccomp body is ≥8 word tokens under a short speech-tag (see §5 BOFM-R17 speech-indirect long-complement exception)~~ *Retired (atu-nlp-wiki w67 (a), Stan 2026-12-03): the ≥8-word speech exception.*
   - Yields to **J1 (formally-marked parallel that-series)** at N≥3 — coordinate that-clauses under one matrix verb fall under Justification 1 stacking
   - Other named exceptions (§5 BOFM-R17): direct discourse, AICTP-that, purpose-that, divine recitativum
 
@@ -154,40 +169,40 @@ Matrix predication is grammatically incomplete without complement.
 - **M1** Gorgianic Bonded Pair (N=2 synonymy/cognate/hendiadys merge)
   - True synonymy only; sequential narrative bonding is NOT M1 (see §1 M1 SCOPE)
 - **M2** = BOFM-R17 (alias)
-- **M3** Bare-Governor Indivisibility (extension: bare trailing participials)
-- **M4** Fragmented atomic thought-unit
+- ~~**M3** Bare-Governor Indivisibility (extension: bare trailing participials)~~ *Retired 2026-06-06; listing struck under readers-bofm a48.*
+- **M4** Fragmented atomic thought-unit *(M1–M4 retracted, readers-bofm a48; M4's case is the framework §2.1 guard)*
   - Does NOT fire on members of justification-1 series at N≥3 or justification-5 substantive adjuncts (§1 M4 SCOPE)
 
 Split-trigger fires but resulting fragment fails atomic-thought.
 
-**TIER 5 — Split-triggers (generative principle + structural justifications)**
+**TIER 5 — Split-triggers (generative principle + structural justifications)** *(the generative principle and J1–J5 were retracted by readers-bofm a48; [BOFM-R6](<#BOFM-R6: Causal Clauses Break>), [BOFM-R7](<#BOFM-R7: Purpose Clauses Break>) and [BOFM-R27](<#BOFM-R27: "Insomuch That" Binding>) are no longer split-triggers. readers-bofm a21 (Stan 2026-11-30) made all three join their main clause by default; atu-nlp-wiki w67 (a) (Stan 2026-12-03) then set BOFM-R6 as a weight and BOFM-R27 as a split default, and w57 (d) folded BOFM-R7 into a purpose keep-reason)*
 - **Generative principle:** each proposition splits by default (see §1)
 - **Justification 1:** formally-marked parallel series — at N≥3 wins over Tier 4 merge-overrides (Helaman 3:16 cliff). At N=2, see Tier 6 N=2 adjudication.
   - Compound-list break-signals govern object-lists
   - Polysyndetic verb-chains: each member earns own beat, even with shared AUX (BOFM-R12 protects WITHIN one predication, not BETWEEN coordinate members)
-- **Justification 2:** portrait accumulation
+- ~~**Justification 2:** portrait accumulation~~ *Retired (atu-nlp-wiki w67 (a), Stan 2026-12-03).*
 - **Justification 3:** speech-act announcement (incl. *saith the Lord* parenthetical)
 - **Justification 4:** classical commata
-- **Justification 5:** substantive adjunct as own focus
+- ~~**Justification 5:** substantive adjunct as own focus~~ *Retired into framework S-h (atu-nlp-wiki w67 (a), Stan 2026-12-03).*
 - **BOFM-R6** Causal "because" — yields to "because of NP" PP-construction (advcl head must be VERB or ADJ); fronted-because routes to REVIEW
 - **BOFM-R7** Purpose finite "that + MODAL"
   - Yields to **BOFM-R27** when compound mark is *insomuch that*
   - Yields to **BOFM-R26** when matrix is ADJ/NOUN in the BOFM-R26 closed list (see §5 BOFM-R26; pointer-only here to avoid drift)
   - Yields to **result-clause reading** when *so/such* (as advmod or amod) scopes the matrix's modifier AND the *that*-clause is in advcl-result attachment (consecutive consequence). Surface presence of *so/such* alone is not sufficient — *such great X (NP) that ye may Y* is genuine BOFM-R7 purpose.
-  - Yields to **Parallel-List Uniformity** within multi-verse lists (e.g., Moroni 10:8-17)
+  - ~~Yields to **Parallel-List Uniformity** within multi-verse lists (e.g., Moroni 10:8-17)~~ *(Parallel-List Uniformity retired into w48, atu-nlp-wiki w67 (a))*
 - **BOFM-R19** Cataphoric vs anaphoric "that"/which
-  - Cataphoric STRONG-SPLIT requires PRON or DET head (generic forward-pointer)
-  - PROPN head → STRONG-MERGE (anaphoric, named referent)
-  - NOUN head → REVIEW (ambiguous without discourse context)
+  - ~~Cataphoric STRONG-SPLIT requires PRON or DET head (generic forward-pointer)~~ *Superseded (readers-bofm a48): a restrictive relative binds to its head.*
+  - ~~PROPN head → STRONG-MERGE (anaphoric, named referent)~~ *Retired (atu-nlp-wiki w67 (a), Stan 2026-12-03).*
+  - NOUN head → REVIEW (ambiguous without discourse context) — *a weight (atu-nlp-wiki w67 (a))*
   - Yields to BOFM-R17 when both apply
 - **BOFM-R21** Participial absolute (subject-bearing)
-- **BOFM-R22** Divine title appositive INTRODUCING (yields to BOFM-R15 in vocative env)
-- **BOFM-R27** *Insomuch that* consecutive (3-condition test for merge: rc≤8 words, subject continuity, no camera shift)
+- ~~**BOFM-R22** Divine title appositive INTRODUCING (yields to BOFM-R15 in vocative env)~~ *Retired as written (atu-nlp-wiki w67 (a)).*
+- **BOFM-R27** *Insomuch that* consecutive (3-condition test for merge: rc≤8 words, subject continuity, no camera shift) — *a split default; the merge conditions are weights (atu-nlp-wiki w67 (a))*
 - **BOFM-R28** Speech-act announcement after intervening frame
 
 These GENERATE breaks. Each yields to higher tiers when those fire.
 
-**TIER 6 — N=2 adjudication** (cross-cuts Tier 4 vs Tier 5)
+**TIER 6 — N=2 adjudication** (cross-cuts Tier 4 vs Tier 5) *(the N=2/N≥3 adjudication is retracted, readers-bofm a48; under atu-nlp-wiki w66 (5) the N≥3 cliff survives only as w46's weight)*
 
 When a coordinate construction has exactly 2 members, apply the M1 verb-synonymy paraphrase test:
 - Synonymous / cognate / intensification → merge (Tier 4 wins)
@@ -199,14 +214,14 @@ Does NOT apply to: appositives (BOFM-R22, BOFM-R15+appositive).
 At **N≥3** the test is moot — Justification 1 wins over merge-rules unconditionally (Helaman 3:16 cliff).
 
 **TIER 7 — Editorial tiebreakers** (post-hoc only; fire after Tiers 1-6 settle)
-- **BOFM-EP-1** *according to* manner vs source
-- **BOFM-EP-3** Inverted predicate
-- **BOFM-EP-4** Title + domain
-- **BOFM-EP-5** Virtue/vice lists
+- **BOFM-EP-1** *according to* manner vs source — *ground first (atu-nlp-wiki w67 (a))*
+- **BOFM-EP-3** Inverted predicate — *a default (w67 (a))*
+- **BOFM-EP-4** Title + domain — *a weight (w67 (a))*
+- **BOFM-EP-5** Virtue/vice lists — *a default (w67 (a))*
 - Single-image / camera-angle diagnostic (image-test)
 
 **TIER 8 — Structural fallback**
-- **BOFM-R20** No-anchor: every line must carry an anchor; failures resolve via merge or restructure
+- **BOFM-R20** No-anchor: every line must carry an anchor; failures resolve via merge or restructure — *a weight (atu-nlp-wiki w67 (a), Stan 2026-12-03)*
   - Exemptions: single-line verses, speech-intro prefixes, sentence-connectives, lines passing any structural justification (J1-J5)
 
 Floor-check after all generative/subtractive rules have fired.
@@ -222,14 +237,16 @@ The "that" complementizer is the most-collided token in the canon. Six rules can
 5. **BOFM-R7** Purpose advcl + modal — advcl with mark "that" + modal aux
 6. **BOFM-R19** Relative "that"/which — acl:relcl
 
-Detectors should test in this order; the first match wins.
+~~Detectors should test in this order; the first match wins.~~ *A default, as classifier order only (atu-nlp-wiki w67 (a), Stan 2026-12-03).* Detectors classify a *that*-clause in this order; the order says which rule a clause belongs to, not which rule outranks another. Each outcome takes its own rule's force.
 
 ### 3.5.2 N=2 vs N=3+ cliff
+
+*Retracted (readers-bofm a48, Stan 2026-12-01): the N=2/N≥3 adjudication. Under atu-nlp-wiki w66 (5) the N≥3 cliff survives only as w46's weight. Kept below as history.*
 
 The N=2 Adjudication Principle and the N≥3 Justification-1 cliff (Helaman 3:16 precedent) are load-bearing across M1, BOFM-R12, BOFM-R17, and the polysyndetic-verb-chain detector. Any rule operating on a coordinate construction must distinguish the two cases:
 
 - **N=2:** apply the M1 synonymy test (Tier 6 above)
-- **N≥3:** Justification 1 wins; each member earns its own beat regardless of shared AUX
+- ~~**N≥3:** Justification 1 wins; each member earns its own beat regardless of shared AUX~~
 
 ---
 
@@ -244,7 +261,7 @@ Authoritative table: [`data/syntax-reference/ud-taxonomy.md`](../../data/syntax-
 **Quick orientation:**
 - Complementizer (verb/adj/noun complement, extraposed subject) → Rules 17, 26, 19, 1/16/18
 - Relative pronoun → Rule 19 (content-dependent)
-- Adverbial subordinator (purpose) → Rule 7 (BREAK before *that*)
+- Adverbial subordinator (purpose) → Rule 7 (~~BREAK before *that*~~ a purpose keep-reason since atu-nlp-wiki w57 (d), Stan 2026-12-03)
 - Adverbial subordinator (result, *insomuch that*) → Rule 27 proposed (conditional)
 - Demonstrative → not clause-introducing, no colometric rule applies
 
@@ -266,7 +283,8 @@ See [`data/syntax-reference/ud-taxonomy.md`](../../data/syntax-reference/ud-taxo
 ### §2.2 Marker Registry — BoFM instantiation
 
 **Status:** Active
-**Category:** A (Mechanical, mandatory — registry membership + the three entry conditions ARE the approval)
+**Category:** ~~A (Mechanical, mandatory — registry membership + the three entry conditions ARE the approval)~~
+**Force:** a weight (atu-nlp-wiki w67 (a), Stan 2026-12-03: *"w67 - a"*). The registry is the closed list of a break-favouring motivation, not a Category A licence; "ARE the approval" is retired with Category A auto-apply (readers-bofm a48).
 **Layer:** 3
 **Framework pointer:** [`atu-method/1-method/framework.md §2.2`](../../atu-method/1-method/framework.md) — "The explicit-marker license (secondary criterion)". This section is the BoFM-corpus instantiation of that license; it is the corpus's FIRST registered §2.2 instance and is recorded here per the framework's "Registry discipline" mandate (each marker + bidirectional-test status + worked example).
 
@@ -304,6 +322,8 @@ All three conditions verified on this verse; bidirectional test holds on each co
 
 #### Verbum-dicendi complement-vs-quote rule (§2.1 corollary) + quote-guard
 
+**Force:** a default, decided by the deixis test (atu-nlp-wiki w67 (a), Stan 2026-12-03; framework m33; readers-bofm a17, a42). The MUST and MUST NOT below read at that force. The own-subject quote-guard is how the detector approximates the deixis test.
+
 Distinct from the marker license but governed by the same firewall: the content clause of a **verbum dicendi** (speech verb — "I say unto you", "he said", etc.) is a **complement** that binds to its speech frame (per framework §2.1 performative-assertion-matrix; the parse-substrate corollary treats `parataxis ≡ ccomp` punctuation-invariantly — a finite content clause of a speech verb binds whether the parser tagged it `ccomp` or `parataxis`). Canonical bind: Alma 32:12 "I say unto you, it is well that ye are cast out…" — the proposition binds to the speech frame.
 
 **Quote-guard (the recitative-pierce guard).** The bind fires ONLY when the reported material is a single bound proposition. It MUST NOT fire — the speech line MUST split — when the reported material is a **quote performance**: an independent following clause. The guard (`_is_multiclause_quote`, ccomp-aware + copular-aware) treats the following material as an independent predication, and therefore BLOCKS the bind, when any of:
@@ -333,7 +353,9 @@ The existing **yea-B merge** consolidates a `yea`-led segment that lacks its own
 
 ### Forward-frame bind (§2.1 forward-incompleteness — subordinator-led frames)
 
-**Status:** Active · **Category:** A (Mechanical, mandatory) · **Decidability:** Surface-lexeme + parse-deprel (punctuation-invariant)
+**Status:** Active · **Category:** ~~A (Mechanical, mandatory)~~ · **Decidability:** Surface-lexeme + parse-deprel (punctuation-invariant)
+
+**Force:** a default (atu-nlp-wiki w67 (a), Stan 2026-12-03: "a27's forward-frame join"). readers-bofm a12 changed the bind from mandatory to default, and a27 set its *if* case: an *if*-clause before its main clause joins it by default and splits when the main clause carries clauses of its own.
 
 A segment whose content is **only a forward-governing subordinate clause** — a subordinator leader plus a dependent clause, with **no independent main predication of its own** — fails forward closure on the idea-unit (bidirectional) bar: it cannot stand as a thought because it points forward to a matrix/apodosis it does not contain. Such a frame **binds FORWARD** into the following segment (its apodosis). This is the BoFM instantiation of framework §2.1 forward-incompleteness (the GNT-R9 forward-frame analog), distinct from BOFM-R29 which covers forward-incomplete **infinitival** orphans (`to`-INF); this rule covers **finite subordinator-led** frames.
 
@@ -376,6 +398,8 @@ The middle line is the framework's own worked example: "that because ye were com
 
 #### Parse-repair layer slot (BOFM-R-INV, BOFM-R-WLD)
 
+**Force:** ground first (atu-nlp-wiki w67 (a), Stan 2026-12-03). Both repairs are to be scored on gold (atu-method m109); one render regression test (Alma 32:22) is not that grounding.
+
 Upstream of all binding rules, `5-machinery/scripts/parse_repair.py` (`repair()`, applied at parse load-time, idempotent — the same architectural slot as `archaic_normalize`, but repairing ATTACHMENT not morphology) corrects two named, structurally-detectable stanza mis-parse classes of Early-Modern English before the rules run:
 
 - **BOFM-R-INV** (inverted speech-attribution) — re-attaches a postposed speech-subject ("thus saith THE LORD, …"; "said HE, …") that stanza grabbed as a non-subject of the quoted verb, restoring it as `nsubj` of the verbum dicendi so the M2 direct-speech release renders the frame line correctly. (Pre-existing.)
@@ -390,12 +414,12 @@ Upstream of all binding rules, `5-machinery/scripts/parse_repair.py` (`repair()`
 <!-- ===== BOFM-R1 ===== -->
 ### BOFM-R1: AICTP Formula Integrity
 
-**Status:** Active
-**Category:** A (Mechanical, mandatory)
+**Status:** Retired as a standalone rule 2026-12-03 (atu-nlp-wiki w67 (a), Stan: *"w67 - a"*). Every internal break it forbade is already barred by another rule ([BOFM-R9](<#BOFM-R9: Never End a Line on a Conjunction>) after *And*, the subject bar m105 after *it*, the verb-chain and function-word bars inside *came to pass*). Its variant list moves to the frame registry under [BOFM-R16](<#BOFM-R16: Dangling "That" After AICTP>) (the m103 no-count list). The entry below is kept as history.
+**Category:** ~~A (Mechanical, mandatory)~~
 **Decidability:** Surface-pattern
 **Layer:** 3
 
-**Rule.** The fixed extraposition formula *And it came to pass* (and its closed-list variants, §AICTP-Variants) MUST be kept whole on a single v2-mine line. No line break MAY occur internal to the formula's token sequence. The formula's trailing subordinator *that* — when present — couples to BOFM-R16 (dangling-*that*), which governs the break placement at the formula's right edge. BOFM-R1 governs only the formula-internal span. (Since a55 the formula stands on its own line; see BOFM-R16.)
+**Rule.** ~~The fixed extraposition formula *And it came to pass* (and its closed-list variants, §AICTP-Variants) MUST be kept whole on a single v2-mine line. No line break MAY occur internal to the formula's token sequence. The formula's trailing subordinator *that* — when present — couples to BOFM-R16 (dangling-*that*), which governs the break placement at the formula's right edge. BOFM-R1 governs only the formula-internal span.~~ ~~(Since a55 the formula stands on its own line; see BOFM-R16.)~~ *(a55's own-line frame was reversed by readers-bofm a73, Stan 2026-12-03.)*
 
 **UD signature.**
 ~~~yaml
@@ -416,7 +440,7 @@ AICTP_VARIANTS:
 **Scope.** The formula's token-sequence span, beginning at *And* (or *And now*) and ending at *pass*. Trailing-*that* boundary handling is delegated to BOFM-R16. Layer 3 editorial rule; supersedes Layer 1 mid-phrase prohibitions only at the formula-internal level (no Layer 1 break could occur inside the formula because the formula contains no eligible split-point — but BOFM-R1 codifies the indivisibility for editorial sweep purposes).
 
 **Exclusions (closed list — each cites dominating rule).**
-1. Trailing *that* placement (whether *that* line-leads vs. line-trails) → BOFM-R16 (couples to BOFM-R1; BOFM-R16 forces break before *that*).
+1. Trailing *that* placement (whether *that* line-leads vs. line-trails) → BOFM-R16 (couples to BOFM-R1; ~~BOFM-R16 forces break before *that*~~ *the break before* that *was reversed by readers-bofm a73*).
 2. AICTP followed by a substantive temporal/locative/causal slot-filler PP earning its own line → J5 (substantive adjunct as own focus; AICTP integrity is preserved, and the slot-filler simply follows on its own line).
 
 **Precedence.** §3.5 Tier 1 (most specific — closed token sequence). Wins over all subtractive vetoes and merge-overrides at the formula-internal level. Couples to BOFM-R16 at the formula's right edge.
@@ -445,6 +469,7 @@ AICTP_VARIANTS:
 **Category:** B (Editorial, judgment-required) — the substitution test is the discriminator and is not mechanically decidable for the general case; the validator routes corpus-attested patterns to STRONG-MERGE-CANDIDATE vs REVIEW-REQUIRED on a UD-detectable heuristic.
 **Decidability:** UD-pattern for the STRONG branch (same-UPOS + short-conjunct heuristic); Discourse-context-needed for the REVIEW branch.
 **Layer:** 3
+**Force:** a join weight, not a merge mandate (atu-nlp-wiki w67 (a), Stan 2026-12-03: *"w67 - a"*). The MUSTs below read at that force. Its Tier 4 "merge-override" placement went with M1–M4 (readers-bofm a48).
 
 **Rule.** A coordinating *or* connecting two semantically equivalent reformulations (the second restating the first in other words) is appositive — NOT a disjunction — and the two conjuncts together with the linking *or* MUST occupy a single v2-mine line. When the substitution test (replace *or* with *that is to say* or *in other words*; meaning preserved) succeeds, the construction is equivalence-*or* and MUST merge. When the substitution test fails, the *or* marks a genuine disjunction (two distinct alternatives) and the existing line treatment MUST be preserved (the rule does not fire). Cases where the substitution test is not mechanically decidable from UD signature alone MUST be routed to REVIEW-REQUIRED; the applier MUST NOT auto-merge REVIEW-bucket findings.
 
@@ -513,17 +538,18 @@ The substitution probes used by human reviewers applying the substitution test (
 - Closed-list / threshold definitions: `SHORT_CONJUNCT_THRESHOLD = 4` in validator source
 - Bucketing logic: STRONG = same-UPOS ∧ (both-short ∨ second-short); REVIEW = otherwise
 - Audit trail: `readers-bofm/private/audit-trail/R5.md` (to be populated during BoFM canon migration)
-- Scholarship: [`atu-method/2-evidence/scholarship/bofm/R5.md`](atu-method/2-evidence/scholarship/bofm/R5.md)
+- Scholarship: [`atu-method/2-evidence/scholarship/bofm/R5.md`](atu-method/2-evidence/scholarship/bofm/R5.md). *Citation repair (2026-12-03, atu-nlp-wiki canon audit):* the companion's Smyth §2890 is about καὶ δὴ καί ("and especially, and in particular", Smyth p.653), not equivalence *or*; it is no support for this rule.
 
 <!-- ===== BOFM-R6 ===== -->
 ### BOFM-R6: Causal Clauses Break
 
 **Status:** Active
-**Category:** A (Mechanical, mandatory)
+**Category:** ~~A (Mechanical, mandatory)~~
 **Decidability:** UD-pattern
 **Layer:** 3
+**Force:** a weight (atu-nlp-wiki w67 (a), Stan 2026-12-03). It is no longer a Tier 5 split-trigger: a trailing reason clause joins its main clause by default and starts its own line only on a21's conditions (readers-bofm a21, Stan 2026-11-30; a41: weights decide). The "MUST be split" below is struck as a rule and kept as history.
 
-**Rule.** A finite causal clause MUST be split from its matrix when the clause is in `advcl` attachment to a matrix VERB or ADJ head, is marked by the subordinator *because*, and the *because*-clause is NOT inside a clausal complement (`ccomp`) under a Rule-17 governor. The break MUST be inserted before the *because* mark. Non-clausal *because of* + NP prepositional constructions are NOT in scope and MUST NOT be split by this rule. Fronted-*because* (causal clause preceding the matrix) MUST be routed to REVIEW rather than mechanically split.
+**Rule.** *Retired as a mandate (readers-bofm a21; atu-nlp-wiki w67 (a)); the former text, kept as history:* A finite causal clause MUST be split from its matrix when the clause is in `advcl` attachment to a matrix VERB or ADJ head, is marked by the subordinator *because*, and the *because*-clause is NOT inside a clausal complement (`ccomp`) under a Rule-17 governor. The break MUST be inserted before the *because* mark. Non-clausal *because of* + NP prepositional constructions are NOT in scope and MUST NOT be split by this rule. Fronted-*because* (causal clause preceding the matrix) MUST be routed to REVIEW rather than mechanically split.
 
 **UD signature.**
 ```yaml
@@ -562,7 +588,7 @@ action: SPLIT_BEFORE_MARK
 
 *Note on Exclusion 3 — Rule 17 precedence guard.* The check is structural: when the causal `advcl` attaches inside an enclosing `ccomp` whose `ccomp` head lemma is in BOFM-R17's unified `GOVERNING_LEMMAS` (imported from `validate_rule_17_ud.py`), BOFM-R17's complement-integrity bond between the BOFM-R17 governor and its *that*-complement takes priority. Applying BOFM-R6 inside such a configuration produces a Rule-17 violation (matrix governor severed from its *that*-complement across the embedded because-clause). The detector MUST traverse the parent chain of the *because*-advcl to verify no enclosing R17-governed ccomp before firing.
 
-**Precedence.** §3.5 Tier 5. Yields to BOFM-R17 (when the *because*-clause is inside a `ccomp` under an R17-class governor), to §1.12 Parallel-List Uniformity (within multi-verse parallel lists), and to M4 (short-line atomic-thought merge).
+**Precedence.** §3.5 Tier 5. Yields to BOFM-R17 (when the *because*-clause is inside a `ccomp` under an R17-class governor), ~~to §1.12 Parallel-List Uniformity (within multi-verse parallel lists)~~ *(retired into w48, atu-nlp-wiki w67 (a))*, and to M4 (short-line atomic-thought merge).
 
 **Examples.**
 
@@ -583,12 +609,18 @@ action: SPLIT_BEFORE_MARK
 <!-- ===== BOFM-R7 ===== -->
 ### BOFM-R7: Purpose Clauses Break
 
-**Status:** Active
-**Category:** A (Mechanical, mandatory)
+**Status:** Active as a purpose keep-reason (atu-nlp-wiki w57 (d), Stan 2026-12-03: *"w57 - d"*). Not yet counted: see the last sentence of **Rule**.
+**Category:** ~~A (Mechanical, mandatory)~~
 **Decidability:** UD-pattern
 **Layer:** 3
 
-**Rule.** A finite purpose clause MUST be split from its matrix when the clause is in `advcl` attachment to a matrix VERB, is marked by the simple subordinator *that*, and contains a modal auxiliary (`may`, `might`, `shall`, `should`, `will`, `would`, `can`, `could`, `must`). The break MUST be inserted before the *that* mark. Non-finite infinitival purpose adjuncts (*to + VERB + complement*, without subject or modal) are NOT in scope and MUST NOT be split from their matrix motion verb by this rule.
+**Rule** (since atu-nlp-wiki w57 (d) and w67 (a), Stan 2026-12-03). A trailing purpose clause tied to its own main clause is one **keep-reason**: a named reason that lets a long line stay whole (framework §2, "Length is a cost on keeping a line whole, never a reason to split"). It applies with any matrix verb, and to a finite purpose clause (*that … may / might*) and a purpose infinitive (*to* + verb) alike. It is capped by a word ceiling. Past its ceiling the reason no longer pays the cost of length, and the line splits at its best licensed, guarded seam. The ceiling is set from Stan's approved joins (atu-method m92), Skousen's sense lines and the gold pilot; this canon fixes no number for it. This is readers-bofm a21's join-default for a trailing purpose clause, stated as a keep-reason. **It counts only once its detector is scored on gold** (purpose: PPCEME `IP-INF-PRP`, atu-method m109).
+
+*Retired (atu-nlp-wiki w57 (d) and w67 (a), Stan 2026-12-03):* the "MUST be split" of a finite *that* + modal purpose clause; the infinitive's "MUST NOT be split from their matrix motion verb"; the motion-verb list (`MOTION_VERBS` in the validators); and the 26-word cap as a fixed number (`R7_CAP` in the simulation). The former rule text, kept as history:
+
+> ~~A finite purpose clause MUST be split from its matrix when the clause is in `advcl` attachment to a matrix VERB, is marked by the simple subordinator *that*, and contains a modal auxiliary (`may`, `might`, `shall`, `should`, `will`, `would`, `can`, `could`, `must`). The break MUST be inserted before the *that* mark. Non-finite infinitival purpose adjuncts (*to + VERB + complement*, without subject or modal) are NOT in scope and MUST NOT be split from their matrix motion verb by this rule.~~
+
+*The UD signature, Scope, Exclusions, Precedence and Examples below describe the retired split detector and are kept as history. Its `SPLIT_BEFORE_MARK` action, the "Compliant (SPLIT)" and "Non-compliant (one line)" labels, the Tier 5 placement and Exclusion 5 (Parallel-List Uniformity, retired into w48) no longer govern. The classification parts (what counts as purpose rather than result, *insomuch that*, or a BOFM-R26 predicate) still say which clauses the keep-reason covers.*
 
 **UD signature.**
 ```yaml
@@ -630,7 +662,7 @@ RESULT_DEGREE_MARKERS:
   - such
 ```
 
-**Scope.** Finite *that* + MODAL purpose clauses with VERB matrix head. Non-finite infinitival purpose adjuncts (bare *to + VERB*) are out of scope and merge with their matrix motion verb. Matrix ADJ or NOUN-as-predicate heads are out of scope (route to BOFM-R26).
+**Scope.** Finite *that* + MODAL purpose clauses with VERB matrix head. ~~Non-finite infinitival purpose adjuncts (bare *to + VERB*) are out of scope and merge with their matrix motion verb.~~ *(Retired, w57 (d): the keep-reason covers purpose infinitives after any verb.)* Matrix ADJ or NOUN-as-predicate heads are out of scope (route to BOFM-R26).
 
 **Exclusions (closed list — each cites dominating rule).**
 
@@ -638,13 +670,13 @@ RESULT_DEGREE_MARKERS:
 2. Matrix head lemma in `RULE_26_HEAD_LEMMAS` (ADJ predicate or NOUN-as-predicate *wisdom*) — the LLM annotation is likely mistagged; structural truth is ccomp/acl complement-integrity → BOFM-R26
 3. Consecutive-result construction: matrix's modifier (ADJ or ADV) carries `advmod` or `amod` dependent in `RESULT_DEGREE_MARKERS`, AND the *that*-clause is in `advcl` attachment as the consequence (*"so numerous that they could not be numbered"*, *"such great force that the city was destroyed"*) — result-clause reading governs; no BOFM-R7 split
 4. Idiomatic *even so that* result connector — pre-mark token sequence *even ... so* in the preceding 3 tokens → result-clause reading
-5. Multi-verse list with parallel-list uniformity scope (e.g., Moroni 10:8-17) → §1.12 Parallel-List Uniformity wins
+5. ~~Multi-verse list with parallel-list uniformity scope (e.g., Moroni 10:8-17) → §1.12 Parallel-List Uniformity wins~~ *(retired into w48, atu-nlp-wiki w67 (a))*
 6. Short-line context where the combined line passes the atomic-thought test → MAY merge under M4 (fragmented atomic thought-unit)
 7. **Elided-predicate `(and|or) (all) this` matrix** (codified 2026-05-15): analogous to BOFM-R6 Exclusion 5. When the *that*-marked advcl's head is the PRON `this` (lemma=`this`, upos=PRON, deprel=`conj`) that is itself `conj` of a VERB/AUX on the PRIOR v2-mine line, and the head's line begins with a CCONJ fragment-marker, BOFM-R7's split-mandate YIELDS to §1.5 M4. Closed lexical signature: PRON `this` only. Helper `is_elided_this_matrix` shared with BOFM-R6 validator. 1 corpus instance under BOFM-R7 (Helaman 6:22 `and this / that they might distinguish a brother...`); 4 sibling cases governed by BOFM-R6 Exclusion 5.
 
 *Note on Exclusion 3 discriminator:* Surface presence of *so/such* alone is not sufficient. The discriminator is the UD attachment. *Such great X (NP) that ye may Y* — where *such* attaches as `det` to the head noun, not as `advmod`/`amod` scoping a modifier — is genuine BOFM-R7 purpose territory, not consecutive-result.
 
-**Precedence.** §3.5 Tier 5. Yields to BOFM-R27 (insomuch-that compound mark), BOFM-R26 (matrix ADJ/NOUN-as-predicate complement), result-clause reading (so/such as advmod/amod scoping matrix modifier), and §1.12 Parallel-List Uniformity (multi-verse parallel lists).
+**Precedence.** ~~§3.5 Tier 5.~~ Yields to BOFM-R27 (insomuch-that compound mark), BOFM-R26 (matrix ADJ/NOUN-as-predicate complement), result-clause reading (so/such as advmod/amod scoping matrix modifier)~~, and §1.12 Parallel-List Uniformity (multi-verse parallel lists)~~. *(As a keep-reason it is weighed, not tiered: atu-nlp-wiki w57 (d), w65 (a).)*
 
 **Examples.**
 
@@ -669,7 +701,8 @@ RESULT_DEGREE_MARKERS:
 **Status:** Active
 **Category:** A (Mechanical, mandatory)
 **Decidability:** Surface-pattern (UD-confirmable)
-**Layer:** 1 (generic English grammar)
+**Layer:** 1 ~~(generic English grammar)~~
+**Force:** a bar, kept as a ruled transfer, not "generic English grammar" (atu-nlp-wiki w67 (a), Stan 2026-12-03). Its source states a speech tendency: function words that are not phrase-final are "seldom followed by a break" (Levelt-1989 p.304 (v), as the canon audit quotes it). Carrying that to the reading line is the project's ruling. The Scope's "generic English-grammatical fact" reads at this label.
 
 **Rule.** A v2-mine line MUST NOT end on a coordinating conjunction (`CCONJ`). When the line-final token is tagged `CCONJ`, that token MUST be moved to lead the next line.
 
@@ -703,12 +736,14 @@ action: MERGE_FORWARD
 <!-- ===== BOFM-R10 ===== -->
 ### BOFM-R10: Never Split Verb from Direct Object
 
-**Status:** Active
+**Status:** Active, as a pointer to the framework guard (atu-nlp-wiki w71 (b), Stan 2026-12-03: *"w71b"*).
 **Category:** A (Mechanical, mandatory)
 **Decidability:** UD-pattern
 **Layer:** 1
 
-**Rule.** A transitive verb and its direct object MUST appear on the same v2-mine line. When a line ends on a `VERB` whose `obj` relation points to a bare noun-phrase head on the immediately following line, the two lines MUST be merged. Intervening adverbials or prepositional phrases attached to the verb MUST remain with the verb, not the object.
+**Force: a pointer.** The verb–object bar is a grammar bar of the framework guard: a break may not "separate a verb from a complement it requires", which covers its object ([framework §2 step 2 (a)](../../atu-method/1-method/framework.md); atu-method m86). It stays a bar until the gold pilot tests it (atu-nlp-wiki w71 (b), as w66 (6) holds the restrictive-relative and subject bars). w67 (a) removes only this canon's duplicate MUST; the bar lives in the guard, and its behavior is unchanged. The text below is this corpus's detector for that bar, kept for its signature, exclusions and examples; where it and the guard differ, the guard governs.
+
+**Rule.** *(Duplicate MUST, removed as a rule by atu-nlp-wiki w67 (a) and w71 (b); kept as the detector's description:)* A transitive verb and its direct object MUST appear on the same v2-mine line. When a line ends on a `VERB` whose `obj` relation points to a bare noun-phrase head on the immediately following line, the two lines MUST be merged. Intervening adverbials or prepositional phrases attached to the verb MUST remain with the verb, not the object.
 
 **UD signature.**
 ```yaml
@@ -778,7 +813,8 @@ action: MERGE_FORWARD
 **Status:** Active
 **Category:** A (Mechanical, mandatory)
 **Decidability:** Surface-pattern (UD-confirmable)
-**Layer:** 1 (generic English grammar)
+**Layer:** 1 ~~(generic English grammar)~~
+**Force:** a bar, kept as a ruled transfer, not "generic English grammar" (atu-nlp-wiki w67 (a), Stan 2026-12-03), on the same basis as [BOFM-R9](<#BOFM-R9: Never End a Line on a Conjunction>).
 
 **Rule.** A v2-mine line MUST NOT end on a determiner (`DET`). When the line-final token is tagged `DET`, that token MUST be moved to lead the next line (with its head noun phrase).
 
@@ -816,6 +852,7 @@ action: MERGE_FORWARD
 **Category:** A (Mechanical, mandatory)
 **Decidability:** UD-pattern
 **Layer:** 1 (simple AUX+V profile) / 3 (compound-verb-under-shared-auxiliary extension)
+**Force** (atu-nlp-wiki w67 (a), Stan 2026-12-03): profile (a) is a bar, kept as a ruled transfer on the same basis as [BOFM-R9](<#BOFM-R9: Never End a Line on a Conjunction>), not "generic English grammar". Profile (b) is a join weight; its "MUST be merged" reads at that force. Its N≥3 clause ("split into N lines, one per participle") is retired.
 
 **Rule.** BOFM-R12 has two operational profiles, both of which MUST be honored.
 
@@ -898,21 +935,21 @@ MODAL_AUX_PATTERN:
 4. Phrasal-verb particles tagged `compound:prt` are not auxiliaries — line-final particles are governed by Layer 1's compound:prt row, not this rule.
 5. Archaic verb forms (*goeth*, *giveth*, *hath* as main lexical verb) misparsed as `AUX` when functioning as full lexical `VERB` — confirm via dependency direction before merging; out of scope when the token is the predication's main verb.
 
-**Precedence.** §3.5 Tier 1 (Layer 1 syntactic veto) for profile (a). §3.5 Tier 4 (merge-overrides) for profile (b), governed by §3.5 Tier 6 N=2 adjudication when exactly two participles share the auxiliary. Wins over J1 at N=2 when the participles satisfy the M1 verb-synonymy test; yields to J1 at N≥3 unconditionally (§3.5.2 cliff). The N≥3 cliff is the same precedent across M1, BOFM-R12, and BOFM-R17.
+**Precedence.** §3.5 Tier 1 (Layer 1 syntactic veto) for profile (a). §3.5 Tier 4 (merge-overrides) for profile (b), governed by §3.5 Tier 6 N=2 adjudication when exactly two participles share the auxiliary. Wins over J1 at N=2 when the participles satisfy the M1 verb-synonymy test; ~~yields to J1 at N≥3 unconditionally (§3.5.2 cliff). The N≥3 cliff is the same precedent across M1, BOFM-R12, and BOFM-R17.~~ *Retired (atu-nlp-wiki w67 (a), Stan 2026-12-03): the N≥3 clause. The N≥3 cliff survives only as w46's weight (w66 (5)).*
 
 **N=2 sub-rule (coordinated participles under shared auxiliary).** When profile (b) fires on exactly two coordinated participles under one shared modal+auxiliary, apply the §1.9 N=2 Adjudication Principle / M1 verb-synonymy test:
 
 - Synonymous / cognate / intensification variants (*"rose and went"*, *"tried and failed"*, *"came and saw"*) → MERGE.
 - Distinct non-synonymous actions, each with its own object or independent predicative force → SPLIT per J1 (each participle is its own atomic beat under the shared auxiliary).
 
-At N≥3 coordinated participles under one shared auxiliary, J1 wins unconditionally (Helaman 3:16 six-verb-cascade precedent).
+~~At N≥3 coordinated participles under one shared auxiliary, J1 wins unconditionally (Helaman 3:16 six-verb-cascade precedent).~~ *Retired (atu-nlp-wiki w67 (a), Stan 2026-12-03).*
 
 **Examples.**
 
 - *Compliant — profile (a) MERGE:* "the people which shall / be brought to pass" → "the people which shall be brought to pass" (line-final `shall` with `aux` to following `brought`; merged).
 - *Compliant — profile (b) MERGE (N=2, synonymous/cognate, Alma 12:26):* "could have gone forth and partaken of the tree of life" (one line; *could have* scopes over both participles; line 2 of the pre-merge state had no subject and no finite verb).
 - *Compliant — profile (b) SPLIT (N=2, distinct non-synonymous, Alma 24:10):* "hath forgiven us of those our many sins and murders which we have committed, / and taken away the guilt from our hearts" (shared *hath* scopes over *forgiven* and *taken away*; the two actions are distinct non-synonymous with distinct objects; each earns its own atomic beat per J1).
-- *Compliant — profile (b) SPLIT at N≥3 (Helaman 3:16 cliff):* coordinated participles at N≥3 under one shared auxiliary split into N lines, one per participle.
+- ~~*Compliant — profile (b) SPLIT at N≥3 (Helaman 3:16 cliff):* coordinated participles at N≥3 under one shared auxiliary split into N lines, one per participle.~~ *Retired (atu-nlp-wiki w67 (a), Stan 2026-12-03).*
 - *Non-compliant — profile (a) violation:* "could have / gone forth and partaken" (line-final *have* stranded from its participle; merge required).
 - *Non-compliant — profile (b) violation:* "could have gone forth / and partaken of the tree of life" (dangling coordinated participle stranded from shared *could have*; subject and finite verb absent from line 2; merge required at N=2 cognate).
 - *Excluded by Exclusion 1 (J1 governs):* "could have gone forth / and they partaken of the tree of life" (line N+1 introduces overt subject *they*; coordinate clause, not shared-auxiliary ellipsis).
@@ -932,7 +969,8 @@ At N≥3 coordinated participles under one shared auxiliary, J1 wins uncondition
 **Status:** Active
 **Category:** A (Mechanical, mandatory)
 **Decidability:** Surface-pattern (UD-confirmable)
-**Layer:** 1 (generic English grammar)
+**Layer:** 1 ~~(generic English grammar)~~
+**Force:** a bar, kept as a ruled transfer, not "generic English grammar" (atu-nlp-wiki w67 (a), Stan 2026-12-03), on the same basis as [BOFM-R9](<#BOFM-R9: Never End a Line on a Conjunction>).
 
 **Rule.** A v2-mine line MUST NOT end on an adposition (`ADP`) that has a pending `case` relation to an object on the following line. When the line-final token is tagged `ADP` and its object-NP is on the next line, the `ADP` MUST be moved to lead the next line (joined with its object).
 
@@ -973,7 +1011,9 @@ action: MERGE_FORWARD
 **Decidability:** UD-pattern
 **Layer:** 3
 
-**Rule.** A true vocative — a multi-word direct-address unit identifiable by the UD `vocative` relation — MUST occupy its own v2-mine line and MUST NOT contain an internal line break. The vocative MUST NOT be merged with the matrix clause that follows or precedes it. NP-object uses of phrases that are lexically vocative-shaped (e.g., *my brethren*, *my son*) but function as the syntactic object of a verb or preposition fall outside BOFM-R15's scope and are not governed by this rule.
+**Force** (readers-bofm a35, Stan 2026-11-30; atu-nlp-wiki w67 (a), Stan 2026-12-03): the own-line MUST and the never-merge MUST are retired. A vocative sits where the grammar puts it; it never by itself breaks a complement or a joining reason, and heads a line only when it opens an address (a35). The no-internal-break half is not re-ruled and stands. Wherever the text below gives the vocative its own line or lets it win over [BOFM-R17](<#BOFM-R17: Complement Integrity>) or [BOFM-R22](<#BOFM-R22: Divine Title Appositives>), read it as history.
+
+**Rule.** A true vocative — a multi-word direct-address unit identifiable by the UD `vocative` relation — ~~MUST occupy its own v2-mine line and~~ MUST NOT contain an internal line break. ~~The vocative MUST NOT be merged with the matrix clause that follows or precedes it.~~ *Retired (a35; w67 (a)): the own-line and never-merge MUSTs.* NP-object uses of phrases that are lexically vocative-shaped (e.g., *my brethren*, *my son*) but function as the syntactic object of a verb or preposition fall outside BOFM-R15's scope and are not governed by this rule.
 
 **UD signature.**
 ```yaml
@@ -1029,14 +1069,14 @@ action: SPLIT_BEFORE_SUBJECT
 2. Vocative + close divine-title appositive within a vocative environment (e.g., *"O God, the Eternal Father"*) → BOFM-R15 still wins; the appositive joins the vocative as one indivisible address unit. (BOFM-R22's INTRODUCING stack-split does not fire inside a vocative environment.)
 3. Speech-tag introductions terminating in a colon (*"saying:"* followed by directly-quoted address) → J3 (speech-act announcement) governs the speech-tag break; BOFM-R15 still governs the vocative occurring within the quoted material.
 
-**Precedence.** §3.5 Tier 2. Wins over BOFM-R22 in vocative environment. Wins over BOFM-R17 when a true vocative sits on the matrix line (the matrix-complement merge yields to BOFM-R15's own-line mandate for the vocative).
+**Precedence.** §3.5 Tier 2. Wins over BOFM-R22 in vocative environment. ~~Wins over BOFM-R17 when a true vocative sits on the matrix line (the matrix-complement merge yields to BOFM-R15's own-line mandate for the vocative).~~ *Retired (a35): a vocative never by itself breaks a complement.*
 
 **Examples.**
 
 - *Compliant:* "O Lord God, / how long wilt thou suffer..." (vocative own line; main clause on next line)
 - *Compliant:* "My son, / I would that ye should make a proclamation..." (vocative own line; matrix follows)
 - *Compliant (vocative + appositive bonded — BOFM-R22 yields):* "O God, the Eternal Father," (Moroni 4:3, 5:2 sacrament prayer; appositive merged into vocative unit)
-- *Non-compliant (matrix merge):* "My sons, I would that ye should remember..." (vocative merged with main clause on one line)
+- ~~*Non-compliant (matrix merge):* "My sons, I would that ye should remember..." (vocative merged with main clause on one line)~~ *Retired (a35): no longer a violation.*
 - *Non-compliant (internal split):* "O Lord / God" (vocative split internally — always forbidden)
 - *Excluded — NP-object:* "I spake unto my brethren, saying:" (*my brethren* is prepositional object of *unto*; no second-person or imperative confirmer in the predication; BOFM-R15 does not apply)
 - *Excluded — NP-object:* "I went unto my brethren," (*my brethren* is prepositional object; no confirmer; BOFM-R15 does not apply)
@@ -1058,9 +1098,18 @@ action: SPLIT_BEFORE_SUBJECT
 **Decidability:** Surface-pattern
 **Layer:** 3
 
-**Rule.** When the fixed extraposition formula *And it came to pass* (BOFM-R1, §AICTP-Variants) is immediately followed by the subordinator *that* introducing the extraposed content clause, *that* MUST NOT be line-final. A line break SHALL be inserted before *that* whenever the formula and its content cannot share a single line without violating the atomic-thought test; *that* MUST then lead the content clause on the next line. The formula's internal span (through *pass*) remains whole per BOFM-R1.
+**Rule.** When the fixed extraposition formula *And it came to pass* (BOFM-R1, §AICTP-Variants) is immediately followed by the subordinator *that* introducing the extraposed content clause, *that* MUST NOT be line-final. ~~A line break SHALL be inserted before *that* whenever the formula and its content cannot share a single line without violating the atomic-thought test; *that* MUST then lead the content clause on the next line.~~ *Retired (readers-bofm a73, Stan 2026-12-03).* The formula's internal span (through *pass*) remains whole per BOFM-R1.
 
-**Since a73 (Stan 2026-12-03, reverses a55; atu-method 2866d38 framework §2 step 1 S-e; atu-nlp-wiki 7c921e8).** *"the AICTP breaks are wrong; they're breaking something that is intrinsically a temporal framer; they should get special consideration and not be part of the word count; this IS a grammar thing."* The formula is a temporal frame-marker that belongs to the clause it frames. The break before *that* is **no longer taken**: the formula, its *that*, and the clause it frames start one line. The formula, with or without its *that*, is never a line of its own and never a line's last words (a grammar bar). Its words are not counted in the line's length (atu-method m103: the size rule exempts a corpus's ratified frame-marker). This rule's first sentence (*that* never line-final) stands. The second sentence (insert a break before *that*) is reversed. a51's other half stands: a frame that opens a new sentence inside a line starts a line. Implemented in the simulation (`seam_sim.py`: `aictp_join`, `frame_words`, `SEAM_AICTP`). The published edition keeps the a55 shape until the simulation ships, then `BOFM_A51` goes off.
+**Force** (atu-nlp-wiki w66 (1), Stan 2026-12-03: *"we'll go w/your recs"*): a73 is a **strong default, not a grammar bar**. Skousen-2009-full ends 248 of 1,436 formula lines on *that*, and 1,168 continue on the line. Its no-count rule is unchanged.
+
+**Since a73 (Stan 2026-12-03, reverses a55; atu-method 2866d38 framework §2 step 1 S-e; atu-nlp-wiki 7c921e8).** *"the AICTP breaks are wrong; they're breaking something that is intrinsically a temporal framer; they should get special consideration and not be part of the word count; this IS a grammar thing, in my mind"* The formula is a temporal frame-marker that belongs to the clause it frames. The break before *that* is **no longer taken**: the formula, its *that*, and the clause it frames start one line. The formula, with or without its *that*, is never a line of its own and never a line's last words (~~a grammar bar~~ a strong default since w66 (1)). Its words are not counted in the line's length (atu-method m103: the size rule exempts a corpus's ratified frame-marker). This rule's first sentence (*that* never line-final) stands. The second sentence (insert a break before *that*) is reversed. a51's other half stands: a frame that opens a new sentence inside a line starts a line. Implemented in the simulation (`seam_sim.py`: `aictp_join`, `frame_words`, `SEAM_AICTP`). The published edition keeps the a55 shape until the simulation ships, then `BOFM_A51` goes off.
+
+**Frame registry: frame formulas not counted in a line's length** (atu-method m103; readers-bofm a73; extended by atu-nlp-wiki w57 (d), Stan 2026-12-03: *"w57 - d"*). The no-count rule extends to a closed, named list of frame formulas:
+- the AICTP formula and its variants (moved here from [BOFM-R1](<#BOFM-R1: AICTP Formula Integrity>) under atu-nlp-wiki w67 (a)): *And it came to pass*, *And now it came to pass*, *And it shall come to pass*;
+- a lone *behold* (atu-nlp-wiki w62);
+- speech frames and performative frames.
+
+The members of the speech-frame and performative-frame classes are not yet listed in this canon. Adding a member to this list is a closed-list extension (framework §7.3).
 
 ~~**Since a55 (Stan 2026-12-01, *"switch a51 on"*; atu-nlp-wiki w4).**~~ *(Superseded by a73.)* The formula is a bleached discourse frame-marker, not a thought, so the break before *that* — or, with no *that*, before whatever follows *pass* — is **always taken** when a finite clause follows on the formula's line; the frame **yields** (stays with what follows) only when the rest of its line has no finite clause (a bare time phrase whose clause is on the next line). A frame that opens a new sentence inside a line starts its own line. Implemented by `aictp_frame` (`bofm_decisions.py`, `BOFM_A51`); it applies to pinned verses too.
 
@@ -1071,7 +1120,7 @@ trigger:
   ud_anchor: { relation: expl, head: { lemma: come }, dependent: { lemma: it } }
   mark: { lemma: that, position: immediately_following_pass }
   condition: that_would_be_line_final
-action: SPLIT_BEFORE_MARK
+action: SPLIT_BEFORE_MARK   # RETIRED (readers-bofm a73, 2026-12-03): the break before "that" is no longer taken; the formula, "that" and its clause start one line
 ~~~
 
 **Closed lists** (machine-readable).
@@ -1082,7 +1131,7 @@ AICTP_VARIANTS:  # inherited from R1
   - "And it shall come to pass"
 ~~~
 
-**Scope.** The right-edge boundary of an AICTP token-sequence (BOFM-R1) when the formula is followed by subordinator *that*. BOFM-R16 governs ONLY the placement of the break relative to *that*: *that* leads its content clause, never trails the formula. BOFM-R1 governs the formula-internal span; BOFM-R16 governs the formula-to-content seam. When AICTP content is short enough to keep AICTP-*that*-content all on one line under the atomic-thought test, no BOFM-R16 break is required.
+**Scope.** The right-edge boundary of an AICTP token-sequence (BOFM-R1) when the formula is followed by subordinator *that*. BOFM-R16 governs ONLY the placement of the break relative to *that*: ~~*that* leads its content clause, never trails the formula.~~ *(retired by readers-bofm a73: the formula, its* that *and the clause it frames start one line).* BOFM-R1 governs the formula-internal span; BOFM-R16 governs the formula-to-content seam. When AICTP content is short enough to keep AICTP-*that*-content all on one line under the atomic-thought test, no BOFM-R16 break is required.
 
 **Exclusions (closed list — each cites dominating rule).**
 1. AICTP not followed by *that* (formula stands as scene-marker without an extraposed clause) → no BOFM-R16 trigger; BOFM-R1 keep-whole alone applies.
@@ -1094,7 +1143,7 @@ AICTP_VARIANTS:  # inherited from R1
 **Examples.**
 
 - *Compliant (short content; one line):* "And it came to pass that I, Nephi, returned to my tent." (formula + *that* + short content all on one line; BOFM-R16's break trigger does not fire because *that* is not line-final)
-- *Compliant (long content; BOFM-R16 break before *that*):* "And it shall come to pass / that whosoever shall believe on the Son of God, the same shall have everlasting life" (BOFM-R16 break before *that* so *that* leads its content clause)
+- ~~*Compliant (long content; BOFM-R16 break before *that*):* "And it shall come to pass / that whosoever shall believe on the Son of God, the same shall have everlasting life" (BOFM-R16 break before *that* so *that* leads its content clause)~~ *Retired (readers-bofm a73, Stan 2026-12-03): the break before* that *is no longer taken.*
 - *Non-compliant (BOFM-R16 violation — *that* line-trails the formula):* "And it came to pass that / whosoever shall believe on the Son of God..." (the formula's *that* is stranded line-final; reader's attention dangles forward expecting "that what?")
 - *Non-compliant (BOFM-R1 violation — formula severed):* "And it came / to pass that whosoever..." (this is an BOFM-R1 violation of the formula-internal span; BOFM-R16 does not separately fire because BOFM-R1 takes precedence at the formula-internal level)
 - *Excluded by BOFM-R17:* "And it came to pass that he said unto them that they should depart" (the second *that* is governed by BOFM-R17 speech-class complement-integrity, not BOFM-R16; BOFM-R16 governs only the *that* immediately following *pass*)
@@ -1110,12 +1159,14 @@ AICTP_VARIANTS:  # inherited from R1
 <!-- ===== BOFM-R17 ===== -->
 ### BOFM-R17: Complement Integrity
 
-**Status:** Active
+**Status:** Active, as a pointer to the framework guard (atu-nlp-wiki w71 (b), Stan 2026-12-03: *"w71b"*).
 **Category:** A (Mechanical, mandatory)
 **Decidability:** UD-pattern
 **Layer:** 3
 
-**Rule.** A matrix verb's clausal complement MUST be on the same v2-mine line as the matrix verb when the verb's lemma belongs to one of the six closed verb classes (§Verb-Classes-R17) and the complement is marked by *that* (ccomp), an infinitival *to* (xcomp), or — by canon-prose intent — *whether*, *if*, or a WH-word. The validator currently implements the *that*-ccomp and *to*-xcomp branches.
+**Force: a pointer.** The verb–complement bar is a grammar bar of the framework guard: a break may not "separate a verb from a complement it requires", including a clausal object and "a performative or speech frame and a content clause it takes as complement" ([framework §2 step 2 (a)](../../atu-method/1-method/framework.md); atu-method m86). It stays a bar until the gold pilot tests it (atu-nlp-wiki w71 (b)). w67 (a) removes only this canon's duplicate MUST; the bar lives in the guard, and its behavior is unchanged. [BOFM-R26](<#BOFM-R26: Adjective (or NOUN-as-Predicate) + "That" Complement Stays Together>) folds into this entry (w67 (a)) and points to the guard the same way. The text below is this corpus's detector for that bar, kept for its verb classes, exclusions and examples; where it and the guard differ, the guard governs.
+
+**Rule.** *(Duplicate MUST, removed as a rule by atu-nlp-wiki w67 (a) and w71 (b); kept as the detector's description:)* A matrix verb's clausal complement MUST be on the same v2-mine line as the matrix verb when the verb's lemma belongs to one of the six closed verb classes (§Verb-Classes-R17) and the complement is marked by *that* (ccomp), an infinitival *to* (xcomp), or — by canon-prose intent — *whether*, *if*, or a WH-word. The validator currently implements the *that*-ccomp and *to*-xcomp branches.
 
 Speech-class verbs (canon-prose intent) require their obligatory topic-PP complement (*of*/*concerning*/*unto*/*against*) on the same line. Experience verbs (`repent`, `partake`, `forgive`) require their obligatory *of*-PP complement on the same line. The validator does NOT currently fire on these obl branches — topic-PP and experience-of-PP merges remain Category B editorial enforcement, awaiting future codification.
 
@@ -1172,9 +1223,9 @@ Note: the validator does not maintain a separate topic-PP-taking subset constant
 4. Parallel that-series at N≥3 → J1 (per N=3+ cliff)
 5. Meta-announcement (BE-verb + predicate-noun + appositive-that) — *that*-clause is appositive to the noun, not complement of the verb
 6. Direct divine speech with recitativum-*that* (*saith the Lord, that [first-person content]*) → J3
-7. Speech-indirect long-complement: matrix lemma in `{say, speak, tell, declare}` AND ccomp body ≥8 word tokens → J3 (long-complement exception)
+7. ~~Speech-indirect long-complement: matrix lemma in `{say, speak, tell, declare}` AND ccomp body ≥8 word tokens → J3 (long-complement exception)~~ *Retired (atu-nlp-wiki w67 (a), Stan 2026-12-03): the ≥8-word speech exception. Length alone does not split a bar.*
 8. Petition-frame ambiguity: matrix lemma in `PETITION_FRAME_VERBS` AND ccomp body has modal aux (`may`, `might`, `will`, `would`, `shall`, `should`, `can`, `could`, `must`) → REVIEW-REQUIRED (not auto-applied)
-9. Vocative on matrix line → BOFM-R15 (vocative-aware filter — vocative wins; matrix's complement merge yields to BOFM-R15's own-line mandate for the vocative)
+9. ~~Vocative on matrix line → BOFM-R15 (vocative-aware filter — vocative wins; matrix's complement merge yields to BOFM-R15's own-line mandate for the vocative)~~ *Retired (readers-bofm a35): a vocative never by itself breaks a complement; BOFM-R15's own-line MUST is retired.*
 
 **Precedence.** §3.5 Tier 3. Yields to BOFM-R26 (when ADJ is direct head). Wins over BOFM-R19 (when both apply on a *that*-clause).
 
@@ -1193,7 +1244,7 @@ The sub-rule fires only when the matrix governor is in `GOVERNING_LEMMAS`. Out-o
 - Compliant (experience of-PP): *"he hath forgiven us of those our many sins"* (experience verb + of-PP merged; Alma 24:10)
 - Non-compliant (violates BOFM-R17): *"He caused / that his servants should stand forth"* (matrix severed from complement)
 - Excluded by J3: *"And he said unto them: / Take what ye need..."* (colon-marked direct discourse)
-- Excluded by long-complement exception (split is correct): *"said unto them / that they were a hard-hearted and a stiffnecked people"* (Alma 9:31; ccomp body ≥8 words)
+- ~~Excluded by long-complement exception (split is correct): *"said unto them / that they were a hard-hearted and a stiffnecked people"* (Alma 9:31; ccomp body ≥8 words)~~ *Retired with Exclusion 7 (atu-nlp-wiki w67 (a)).*
 
 **Implementation.**
 
@@ -1201,7 +1252,7 @@ The sub-rule fires only when the matrix governor is in `GOVERNING_LEMMAS`. Out-o
 - Applier: [`5-machinery/validators/apply_rule_17_ud.py`](../../../readers-bofm/5-machinery/validators/apply_rule_17_ud.py)
 - Verb-class definitions: §Verb-Classes-R17 (in BoFM canon, supplementary section)
 - Audit trail: `readers-bofm/private/audit-trail/R17.md` (to be populated during BoFM canon migration)
-- Scholarship: [`atu-method/2-evidence/scholarship/bofm/R17.md`](atu-method/2-evidence/scholarship/bofm/R17.md)
+- Scholarship: [`atu-method/2-evidence/scholarship/bofm/R17.md`](atu-method/2-evidence/scholarship/bofm/R17.md). *Citation repair (2026-12-03, atu-nlp-wiki canon audit):* a quotation the companion attributes to "1 Ne 16:25" is from 1 Ne 17:49.
 
 ---
 
@@ -1213,6 +1264,8 @@ The sub-rule fires only when the matrix governor is in `GOVERNING_LEMMAS`. Out-o
 **Category:** A (Mechanical, mandatory)
 **Decidability:** Surface-pattern
 **Layer:** 3
+
+**Force:** a bar, narrowed to the short idioms, kept as a ruled transfer (atu-nlp-wiki w67 (a), Stan 2026-12-03). The ruling does not name which list members are "short idioms". The canon audit's evidence questions two: *it is expedient that* (an adjective-predicate frame, also governed by [BOFM-R26](<#BOFM-R26: Adjective (or NOUN-as-Predicate) + "That" Complement Stays Together>)) and *put an end to* (Skousen splits before its *to*-phrase). Until a ruling names the members, the list below is unchanged.
 
 **Rule.** A token sequence matching any member of the closed list §Fixed-Idioms-R18 MUST be kept whole on a single v2-mine line. No line break MAY occur internal to a matched idiom's token sequence, regardless of resulting line length.
 
@@ -1280,7 +1333,9 @@ Date-colophon formulas are governed by BOFM-R23 (sister rule, same KEEP_WHOLE lo
 
 **Rule.** A v2-mine line containing the patriarch-deity-triad surface pattern — the substring `God of Abraham` followed (within the same line, in order, with arbitrary intervening conjunctions/prepositions/punctuation) by `Isaac` followed by `Jacob` — MUST keep the entire spanning sequence (from `God of Abraham` through the final `Jacob` token) whole on a single line. No internal line break MAY occur within the matched span, regardless of resulting line length. The triad functions as a single fixed referring expression to YHWH; severing it across lines fractures a unitary deity-reference into the apparent enumeration of three deities.
 
-**Note:** the subject-orphan-predicate fragmenting pattern (when the triad functions as grammatical subject of a finite-verb predicate orphaned on the following line) is governed by the corpus-wide rule **BOFM-M4-1** (§5 BOFM-M4-1, codified 2026-05-11 after a broader hostile audit revealed the pattern recurs across many non-triad subject shapes). The triad-as-subject case is one instance of that broader rule; BOFM-R18a's KEEP_WHOLE mandate covers only the triad-internal token sequence.
+**Force:** a bar for the internal span only, kept as a ruled transfer (atu-nlp-wiki w67 (a), Stan 2026-12-03).
+
+**Note:** ~~the subject-orphan-predicate fragmenting pattern (when the triad functions as grammatical subject of a finite-verb predicate orphaned on the following line) is governed by the corpus-wide rule **BOFM-M4-1** (§5 BOFM-M4-1, codified 2026-05-11 after a broader hostile audit revealed the pattern recurs across many non-triad subject shapes). The triad-as-subject case is one instance of that broader rule;~~ *[BOFM-M4-1](<#BOFM-M4-1: Subject-Orphan Predicate Completion>) is superseded (readers-bofm a48, Stan 2026-12-01). Whether the triad as subject joins its predicate is decided by the framework §2.1 guard, not by this rule.* BOFM-R18a's KEEP_WHOLE mandate covers only the triad-internal token sequence.
 
 **UD signature.**
 ~~~yaml
@@ -1321,12 +1376,12 @@ PATRIARCH_DEITY_TRIAD_VARIANTS:
 **Examples.**
 
 - *Compliant (fully-distributed merged):* `except it was the God of Abraham, and the God of Isaac, and the God of Jacob;` (Alma 36:2 — span whole on one line)
-- *Compliant (with subject-predicate merged per BOFM-M4-1):* `yea, the Lord God, the God of Abraham, the God of Isaac, and the God of Jacob, did deliver them out of bondage.` (Alma 29:11 after merge — triad-as-subject + finite predicate; the triad-internal span obeys BOFM-R18a KEEP_WHOLE; the subject+predicate merge is governed by BOFM-M4-1)
+- ~~*Compliant (with subject-predicate merged per BOFM-M4-1):* `yea, the Lord God, the God of Abraham, the God of Isaac, and the God of Jacob, did deliver them out of bondage.` (Alma 29:11 after merge — triad-as-subject + finite predicate; the triad-internal span obeys BOFM-R18a KEEP_WHOLE; the subject+predicate merge is governed by BOFM-M4-1)~~ *Struck (readers-bofm a48): BOFM-M4-1 is superseded; the subject-predicate join is the guard's to decide. The triad-internal span is whole either way.*
 - *Compliant (partially-distributed):* `yea, the God of Abraham, and of Isaac, and the God of Jacob,` (1 Ne 19:10 — span whole on one line)
 - *Compliant (compressed):* `in that God who was the God of Abraham, and Isaac, and Jacob;` (Mosiah 7:19 — span whole on one line)
 - *Excluded (Exclusion #1 — personal-name list):* `yea, even Abraham, Isaac, and Jacob;` (1 Ne 17:40 — no `God of` anchor; coordinate personal-name list, BOFM-R18a does not fire)
 - *Excluded (Exclusion #1 — personal-name list):* `that ye may at last be brought to sit down with Abraham, Isaac, and Jacob,` (Alma 7:25 — no `God of` anchor; BOFM-R18a does not fire)
-- *Excluded (triad-as-PP-object):* `For the fulness of mine intent is that I may persuade men to come unto the God of Abraham, and the God of Isaac, and the God of Jacob,` / `and be saved.` (1 Ne 6:4 — triad is object of `come unto`; `and be saved.` is a coordinate verb of the matrix `may persuade`. Both BOFM-R18a KEEP_WHOLE and BOFM-M4-1 are satisfied as-is.)
+- *Excluded (triad-as-PP-object):* `For the fulness of mine intent is that I may persuade men to come unto the God of Abraham, and the God of Isaac, and the God of Jacob,` / `and be saved.` (1 Ne 6:4 — triad is object of `come unto`; `and be saved.` is a coordinate verb of the matrix `may persuade`. BOFM-R18a KEEP_WHOLE is satisfied as-is. ~~Both BOFM-R18a KEEP_WHOLE and BOFM-M4-1 are satisfied as-is.~~ *(BOFM-M4-1 superseded, readers-bofm a48.)*)
 
 **Implementation.**
 
@@ -1339,15 +1394,16 @@ PATRIARCH_DEITY_TRIAD_VARIANTS:
 <!-- ===== BOFM-R19 ===== -->
 ### BOFM-R19: Cataphoric "That"/Relative Clauses Break; Anaphoric Merge
 
-**Status:** Active for the PROPN and NOUN branches; the **PRON/DET split is superseded** 2026-12-01 (readers-bofm a48) — see the note under **Rule**.
-**Category:** A (Mechanical, mandatory) for the PROPN and PRON/DET branches; B (Editorial, judgment-required) for the NOUN branch routed to REVIEW
-**Decidability:** Mixed — UD-pattern for PROPN-head and PRON/DET-head branches; Discourse-context-needed for NOUN-head branch (routed to REVIEW-REQUIRED)
+**Status:** Active for the NOUN branch (a weight, atu-nlp-wiki w67 (a)); the **proper-noun (PROPN) merge is retired** (w67 (a), Stan 2026-12-03) and the **PRON/DET split is superseded** 2026-12-01 (readers-bofm a48) — see the note under **Rule**.
+**Category:** ~~A (Mechanical, mandatory) for the PROPN and PRON/DET branches;~~ B (Editorial, judgment-required) for the NOUN branch routed to REVIEW
+**Decidability:** Discourse-context-needed for the NOUN-head branch (routed to REVIEW-REQUIRED). ~~UD-pattern for PROPN-head and PRON/DET-head branches~~ (retired, as above)
 **Layer:** 3
+**Force** (atu-nlp-wiki w67 (a), Stan 2026-12-03): the PROPN merge branch is retired; the NOUN-head branch is a weight. The PRON/DET split was already superseded (readers-bofm a48). The restrictive-relative bind (a48, w47) is not this rule's and stays a bar (atu-nlp-wiki w66 (6)). The PRON/DET signature, closed list and examples below are kept only as history.
 
 **Rule.** A relative clause (UD `acl:relcl`, or the bare `relcl` the parse also writes for it — readers-bofm a47) or non-complement *that*-clause (UD `acl`) attached to a head noun-phrase MUST be classified by the head token's UPOS:
-- **PROPN** head → anaphoric; the relative MUST be merged onto the head's line.
+- ~~**PROPN** head → anaphoric; the relative MUST be merged onto the head's line.~~ *Retired (atu-nlp-wiki w67 (a), Stan 2026-12-03): the proper-noun merge.*
 - ~~**PRON** or **DET** head → cataphoric; a line break MUST be inserted before the relative pronoun (*which*, *that*, *who*, *whoso*, *whatsoever*)~~ **Superseded 2026-12-01 (a48).** A restrictive relative binds to its head whatever the head's part of speech — framework §2.1, restrictive relative clause binding (*"restrictive relatives bind to their head noun regardless of internal completeness … in doubt → v3/v4, not a default bind"*). The fabric binds them; parse repair BOFM-R-REL keeps a relative with its light pronoun ("them that oppress thee"). The validator no longer flags PRON/DET-head relatives.
-- **NOUN** head → MUST be routed to REVIEW-REQUIRED. Mechanical resolution by lemma is NOT authorized.
+- **NOUN** head → MUST be routed to REVIEW-REQUIRED. Mechanical resolution by lemma is NOT authorized. *(A weight since atu-nlp-wiki w67 (a).)*
 
 **REVIEW-REQUIRED output subtypes** (codified 2026-05-16 per directive `2026-05-16-2100-r19-output-restructure.md`). The validator surfaces two structurally-different editorial questions under the REVIEW-REQUIRED bucket; each NOUN-head case is tagged `review_subtype`:
 - **`same-line`** — head and relative-clause root are already on the SAME v2-mine line. The editorial question is *"verify this existing merge is correct"* (the resolver audits a structure that is already merged).
@@ -1365,13 +1421,13 @@ Expletive *it* in cleft constructions and result/purpose clauses with new predic
 
 **UD signature.**
 ```yaml
-trigger_anaphoric_propn:
+trigger_anaphoric_propn:   # RETIRED (atu-nlp-wiki w67 (a), 2026-12-03): the proper-noun merge; history only
   relation: [acl:relcl, relcl, acl]   # relcl: the same relation without its acl: prefix, as the llm-direct parse writes it (a47)
   head: { upos: PROPN }
   excludes: { relation_at_head: ccomp }   # R17 wins
 action: MERGE_HEAD_AND_DEPENDENT
 
-trigger_cataphoric_pron_det:
+trigger_cataphoric_pron_det:   # SUPERSEDED (readers-bofm a48, 2026-12-01): a restrictive relative binds to its head; history only
   relation: [acl:relcl, relcl, acl]   # relcl: the same relation without its acl: prefix, as the llm-direct parse writes it (a47)
   head: { upos: [PRON, DET] }
   excludes: { relation_at_head: ccomp }   # R17 wins
@@ -1389,7 +1445,7 @@ action: REVIEW
 ANAPHORIC_UPOS:
   - PROPN
 
-CATAPHORIC_UPOS:
+CATAPHORIC_UPOS:   # SUPERSEDED with the PRON/DET split (readers-bofm a48); history only
   - PRON
   - DET
 ```
@@ -1420,13 +1476,15 @@ V2 dispatch is UPOS-only; no lemma list. Typical BoFM `CATAPHORIC_UPOS` heads pa
 
 **Examples.**
 
-- *Compliant (cataphoric SPLIT, PRON head):* "I say unto you / that the good shepherd doth call you" — *that*-clause advances new image and new action under a generic forward-pointing head
-- *Compliant (cataphoric SPLIT, DET head):* "those / which shall keep my commandments" — *those* is a generic forward-pointer; relative introduces qualifying predication
-- *Compliant (anaphoric MERGE, PROPN head):* "the brass plates which Lehi obtained" — *Lehi* is a named referent; relative is backward-pointing characterization
+*The struck examples below are superseded (PRON/DET split, readers-bofm a48) or retired (PROPN merge, atu-nlp-wiki w67 (a)) and kept as history.*
+
+- ~~*Compliant (cataphoric SPLIT, PRON head):* "I say unto you / that the good shepherd doth call you" — *that*-clause advances new image and new action under a generic forward-pointing head~~
+- ~~*Compliant (cataphoric SPLIT, DET head):* "those / which shall keep my commandments" — *those* is a generic forward-pointer; relative introduces qualifying predication~~
+- ~~*Compliant (anaphoric MERGE, PROPN head):* "the brass plates which Lehi obtained" — *Lehi* is a named referent; relative is backward-pointing characterization~~
 - *Compliant (anaphoric MERGE, established discourse):* "The Spirit hath not said unto me that this should be the case" — *this* and *the case* both point back; merge
 - *Compliant (predicative-identifier MERGE, NOUN head sub-rule):* "commandment which is the word of God" — *which is + classifier-NP* names/classifies the head without advancing new action
-- *Non-compliant (BOFM-R19 violation — cataphoric not split):* "I say unto you that the good shepherd doth call you" (one line — generic frame not separated from new image)
-- *Non-compliant (BOFM-R19 violation — anaphoric improperly split):* "Adam / which was the first man" (PROPN head; anaphoric relative wrongly broken from named referent)
+- ~~*Non-compliant (BOFM-R19 violation — cataphoric not split):* "I say unto you that the good shepherd doth call you" (one line — generic frame not separated from new image)~~
+- ~~*Non-compliant (BOFM-R19 violation — anaphoric improperly split):* "Adam / which was the first man" (PROPN head; anaphoric relative wrongly broken from named referent)~~
 - *Excluded by BOFM-R17 (complement integrity wins):* "He caused that his servants should stand forth" — *that*-clause is the `ccomp` of the causative VERB *cause*; BOFM-R17 governs the merge, BOFM-R19 does not fire
 - *Excluded by BOFM-R26:* "if it were possible that our first parents..." — matrix is ADJ *possible* in BOFM-R26's `RULE_26_HEAD_LEMMAS`; BOFM-R26 governs the merge
 - *Routed to REVIEW (NOUN head, ambiguous):* "records which were engraven upon the plates of brass" — anaphoricity depends on whether *plates of brass* was established earlier in the passage; mechanical resolution not authorized
@@ -1449,6 +1507,8 @@ V2 dispatch is UPOS-only; no lemma list. Typical BoFM `CATAPHORIC_UPOS` heads pa
 **Category:** B (Editorial, judgment-required) — violation diagnosis is mechanical; remediation (MERGE_FORWARD vs. restructure) requires per-case judgment
 **Decidability:** UD-pattern
 **Layer:** 3
+
+**Force:** a weight (atu-nlp-wiki w67 (a), Stan 2026-12-03): an anchorless line is penalized, not barred. The MUSTs below read at that force.
 
 **Rule.** Every v2-mine line MUST carry at least one thought-marking anchor. An anchor is one of: a finite `VERB`, an infinitival `VERB`, a `VERB` participle functioning predicatively on the line, or a substantive head independently predicated on the line via an attached `cop` or own predicate. A line containing zero anchors MUST be remediated by merging forward with the next line, unless the line satisfies one of the four exemptions in §Exemptions below. Bare noun-phrases that continue a prior line's predicate as object continuations or appositional extensions do NOT count as anchors regardless of their nominal content.
 
@@ -1563,7 +1623,9 @@ The `CONNECTIVE_LEMMAS` list captures discourse connectives that legitimately oc
 **Decidability:** UD-pattern
 **Layer:** 3
 
-**Rule.** A participial absolute — a subject-bearing participial clause of the form *"X having Y-ed"* or *"X being Y"* — MUST occupy its own v2-mine line, distinct from its matrix predication. The participial absolute is identified by the UD pattern of an `nsubj`-bearing non-finite VERB (participial form, no finite `aux`) attached as an adjunct (`advcl`, `acl`, or `parataxis`) to a matrix clause. The matrix's own subject and finite predication MUST appear on the following line. The participial absolute MUST NOT be split internally; subject, participle, and any complement of the participial remain on the one shared line.
+**Force** (atu-nlp-wiki w66 (2), Stan 2026-12-03: *"we'll go w/your recs"*; w67 (a)): the participial absolute is one cross-corpus rule, a **clause seam (S-a) with a split-leaning weight** (Scheppers-2011; Marschall-2024 p.162; Nässelqvist). The own-line MUST (readers-bofm a40) gives way to it, and the rule as a whole is a weight (w67 (a)), so its "MUST NOT be split internally" reads as a join weight. Inside the absolute the framework guard still governs: a break may not strand its subject (m105) or cut the participle from a complement it requires (framework §2 step 2 (a); w66 (6), w71 (b)); where this entry and the guard differ, the guard governs. The MUSTs below are kept as history.
+
+**Rule.** A participial absolute — a subject-bearing participial clause of the form *"X having Y-ed"* or *"X being Y"* — ~~MUST occupy its own v2-mine line, distinct from its matrix predication~~ *(retired as a MUST, w66 (2))*. The participial absolute is identified by the UD pattern of an `nsubj`-bearing non-finite VERB (participial form, no finite `aux`) attached as an adjunct (`advcl`, `acl`, or `parataxis`) to a matrix clause. The matrix's own subject and finite predication MUST appear on the following line. The participial absolute MUST NOT be split internally; subject, participle, and any complement of the participial remain on the one shared line.
 
 **UD signature.**
 ```yaml
@@ -1617,7 +1679,7 @@ action: STAND_OWN_LINE
 <!-- ===== BOFM-R22 ===== -->
 ### BOFM-R22: Divine Title Appositives
 
-**Status:** Active
+**Status:** Retired as written 2026-12-03 (atu-nlp-wiki w67 (a), Stan: *"w67 - a"*). It has no held source, its signature requires an anchor and no anchor at once, and its "first instance governs" exclusions swallow the anchor test (canon audit). The entry below is kept as history; no rule replaces it until one is ruled.
 **Category:** B (Editorial, judgment-required) — for INTRODUCING detection. Once a case is classified INTRODUCING via a formal anchor (closed-list), the stack-split action is mechanical.
 **Decidability:** UD-pattern + Discourse-context-needed
 **Layer:** 3
@@ -1755,6 +1817,8 @@ FORMAL_ANCHORS_R22:
 **Decidability:** Surface-pattern
 **Layer:** 3
 
+**Force:** a weight (atu-nlp-wiki w67 (a), Stan 2026-12-03): a pull to keep the date formula together, not a bar. The MUSTs and "regardless of resulting line length" below read at that force.
+
 **Rule.** A token sequence matching any member of the closed list §Date-Colophons-R23 MUST be kept whole on a single v2-mine line. No line break MAY occur internal to a matched date-colophon span, regardless of resulting line length. When the matched span occupies its own line as a fronted or trailing temporal adjunct of an adjacent matrix predication, that own-line treatment is licensed by J5 (substantive adjunct as own focus) and does not affect BOFM-R23's internal-indivisibility mandate.
 
 **UD signature.**
@@ -1887,6 +1951,8 @@ The closed list admits compound-ordinal variants of the form *"<number-word> and
 **Decidability:** UD-pattern
 **Layer:** 3
 
+**Force: a pointer.** This rule folds into [BOFM-R17](<#BOFM-R17: Complement Integrity>) (atu-nlp-wiki w67 (a), Stan 2026-12-03) and, like it, points to the framework guard: a break may not "separate an adjective from its complement" ([framework §2 step 2 (a)](../../atu-method/1-method/framework.md); atu-method m86). The bar stays a bar until the gold pilot tests it (atu-nlp-wiki w71 (b), Stan 2026-12-03). w67 removes only this canon's duplicate MUST; the bar's behavior is unchanged. The text below is the detector's description.
+
 **Rule.** A predicate complement-taker's clausal *that*-complement MUST be on the same v2-mine line as its predicate head when the head lemma is in `RULE_26_HEAD_LEMMAS` (the unified ADJ + NOUN-as-predicate closed list). The ADJ-predicate sub-class fires when the head UPOS is `ADJ` and the lemma is in the unified set. The NOUN-as-predicate sub-class fires when the head UPOS is `NOUN`, the lemma is in the unified set (currently the single lemma *wisdom*), and the head bears a copular dependent (`cop`) plus an `acl` *that*-clause. When the LLM annotator tags the *that*-clause as `advcl` but the matrix head lemma is in `RULE_26_HEAD_LEMMAS`, the annotation MUST be overridden and treated as `ccomp` (ADJ branch) or `acl` (NOUN branch) for purposes of this rule.
 
 BOFM-R26 routing is currently dispatched from inside `validate_rule_07_ud.py` via the `is_rule_26_class()` filter; matches are routed away from BOFM-R7 and resolve to MERGE. A dedicated BOFM-R26 detector entry-point is not yet split out.
@@ -1962,10 +2028,11 @@ RULE_26_HEAD_LEMMAS:
 <!-- ===== BOFM-R27 ===== -->
 ### BOFM-R27: "Insomuch That" Binding
 
-**Status:** Active (promoted from Proposed 2026-05-12; corpus-fit verified 96.5% clean categorization, well over §7.8 adoption threshold of 80%)
-**Category:** A (Mechanical, mandatory)
+**Status:** Active (promoted from Proposed 2026-05-12; corpus-fit verified 96.5% clean categorization~~, well over §7.8 adoption threshold of 80%~~) *(the ≥80% adoption threshold is retired, atu-nlp-wiki w67 (a), Stan 2026-12-03)*
+**Category:** ~~A (Mechanical, mandatory)~~
 **Decidability:** UD-pattern
 **Layer:** 3
+**Force:** a split default; its three merge conditions (≤ 8 words, subject continuity, no camera shift) become weights, not an all-three gate (atu-nlp-wiki w67 (a), Stan 2026-12-03). The MUSTs below read at that force. *(readers-bofm a21 had listed this rule among trailing clauses that join by default; w67 (a) sets it as a split default. See §3.5 Tier 5.)*
 
 **Rule.** A consecutive-result clause introduced by the compound subordinator *insomuch that* attaching as `advcl` to its matrix MUST be split from the matrix by default. The merge MAY be applied only when **all three** conditions hold: (1) the result clause is ≤ 8 non-PUNCT word tokens; (2) the result clause's subject is co-referential with the matrix subject (`nsubj` of advcl equals `nsubj` of matrix, or the result-clause subject is elided and co-referential); and (3) no camera-angle shift occurs across the boundary (single-image diagnostic passes). When any condition fails, the break MUST be inserted before the *insomuch that* mark.
 
@@ -2102,6 +2169,8 @@ EXPLETIVE_THERE_VERBS:
 **Decidability:** UD-pattern
 **Layer:** 3
 
+**Force:** a heavy weight toward the split, not a bar (atu-nlp-wiki w67 (a), Stan 2026-12-03). The MUSTs below read at that force.
+
 **Rule.** A speech verb's matrix predication (subject + finite speech verb + colon-introduced quote) MUST be split from a preceding scene-setting adverbial frame when (a) the speech verb's lemma is in `SPEECH_LEMMAS`, (b) the verb carries an `nsubj` dependent, and (c) the verb has an `advcl` sibling (or direct `advcl` dependent) whose mark lemma is in `FRAME_MARK_LEMMAS`. The break MUST be inserted before the leftmost non-PUNCT token of the speech-clause subtree that follows the rightmost advcl-subtree token on the line; any trailing frame-closing comma stays on the frame line. Participial speech-continuation advcl (`saying`-headed) and result/comparative advcl MUST NOT trigger this rule.
 
 **UD signature.**
@@ -2185,6 +2254,8 @@ RESULT_MARK_LEMMAS:           # consequence-not-frame when speech precedes advcl
 **Decidability:** UD-pattern
 **Layer:** 3
 
+**Force:** a weight (atu-nlp-wiki w67 (a), Stan 2026-12-03): a line-initial bare *to*-infinitive pulls toward its governor. The MUST below reads at that force. Its references to BOFM-R7's `MOTION_VERBS` point to a list retired by w57 (d) and w67 (a).
+
 **Rule.** A v2-mine line that BEGINS with an infinitival `to` + VERB (the `to` is the line-initial token; UD `mark` with `lemma=to`, parent VERB attached via `xcomp` / `advcl` / `acl`) MUST merge with the line carrying the infinitival's governor when the governor sits on the immediately-preceding line (gap = 1). A bare infinitival clause has an unexpressed subject controlled by its matrix; severed from the governor it is subject-gapped and forward-incomplete — it cannot stand as an atomic thought unit. The governor's part-of-speech is immaterial (VERB, NOUN, or ADJ governors all qualify): the determination is the forward-incompleteness of the *orphan line*, not the completeness of the governor line.
 
 **Generalization note.** BOFM-R29 is the GENERAL rule of which BOFM-R7 SCOPE-merge (motion-verb + purpose-INF) and BOFM-R17's `to`-INF complement clause are NARROWER SLICES. BOFM-R7 and BOFM-R17 remain as the verb-class-specific statements; BOFM-R29 is the governing principle and extends mechanical coverage to all non-R7/non-R17 governors (the residual ~168 verb-governors, plus NOUN and ADJ governors). Where BOFM-R7 or BOFM-R17 already fires, that firing satisfies BOFM-R29; BOFM-R29's validator covers the residual.
@@ -2254,6 +2325,8 @@ A §7.3 audit (2026-05-14, 2 parallel adversarial agents) determined this sub-va
 **Category:** B (Editorial, judgment-required)
 **Decidability:** Discourse-context-needed
 **Layer:** 3
+
+**Force:** ground first (atu-nlp-wiki w67 (a), Stan 2026-12-03). It needs a source that separates the standard reading of *according to* from the warrant reading; until then it stays a REVIEW tiebreaker.
 
 **Rule.** When a PP headed by *according to* attaches to a matrix predication as `obl` or `advmod` and Tiers 1-6 leave the break decision open, the PP's semantic function SHOULD determine the break:
 
@@ -2348,6 +2421,8 @@ MANNER_INDICATORS:
 **Category:** B (Editorial, judgment-required)
 **Decidability:** Discourse-context-needed
 **Layer:** 3
+
+**Force:** a default (atu-nlp-wiki w67 (a), Stan 2026-12-03), its present tiebreaker force.
 
 **Rule.** When a copular construction surfaces with its predicate complement (ADJ, NOUN, or participial) fronted before its subject — producing the marked word-order *Pred + Cop + Subj* rather than the default *Subj + Cop + Pred* — and Tiers 1-6 leave the break decision open, the inverted predicate construction SHOULD earn its own line (SPLIT before the inverted predicate, or render the whole inverted construction as a single own-line ATU when the construction is short and bonded). Cases where the inversion is the rhetorical device SHOULD be revealed by the line break; cases where the inversion is grammatically forced (e.g., interrogative inversion, presentational *there is*) MUST NOT be treated as BOFM-EP-3 candidates. When the inversion's rhetorical force is genuinely indeterminate, the case SHOULD route to REVIEW and MUST NOT be auto-applied. BOFM-EP-3 is a Category B editorial tiebreaker; it does not authorize mechanical application without per-case judgment.
 
@@ -2444,6 +2519,8 @@ EP_3_GRAMMATICAL_FORCING_EXCLUSIONS:
 **Category:** B (Editorial, judgment-required)
 **Decidability:** UD-pattern
 **Layer:** 3
+
+**Force:** a weight toward keeping title and domain together (atu-nlp-wiki w67 (a), Stan 2026-12-03). Its SHOULD and MUST NOT below read at that force; they do not bar a break.
 
 **Rule.** When a title or role NOUN (e.g., *king*, *high priest*, *chief judge*, *ruler*, *teacher*, *governor*) heads a noun phrase modified by a PP naming the jurisdictional, institutional, or geographic domain over which the title applies, and Tiers 1-6 leave the break decision open, the title-NP and its domain PP SHOULD remain on the same v2-mine line. A break between title and domain MUST NOT be introduced on the basis of punctuation alone, line-length pressure, or local PP-trailing convention; the title's reference is incomplete without the domain. When the PP is itself a J5 substantive adjunct (its own when/where/why frame) or when discourse context shifts the PP from defining the title to predicating an independent claim about the role-holder, the case SHOULD route to REVIEW.
 
@@ -2542,6 +2619,8 @@ DOMAIN_HEADWORD_INDICATORS:
 **Decidability:** Discourse-context-needed
 **Layer:** 3
 
+**Force:** a default (atu-nlp-wiki w67 (a), Stan 2026-12-03). Its N≥3 "unconditional" stacking (Exclusion 3) rests on the N≥3 cliff, which readers-bofm a48 retracted and which survives only as w46's weight (atu-nlp-wiki w66 (5)).
+
 **Rule.** When a line contains a stack of coordinated moral-quality NPs or ADJs (virtue list or vice list) and Tiers 1-6 leave the break decision open, the editor SHOULD first examine the stack for a formally-marked rhetorical parallel pattern (dual / triadic / crescendo / antithetic pairing). When a parallel pattern is detected and the stack qualifies under J1's formally-marked parallel series, the members SHOULD each receive their own line per J1 (Tier 5 stacking). When no parallel pattern is detected, the stack SHOULD MERGE as a single compound-list complement of its governing predicate. Genuinely ambiguous cases (pattern weakly attested, member count or marker irregular) SHOULD route to REVIEW and MUST NOT be auto-applied. BOFM-EP-5 is a Category B editorial tiebreaker; it does not authorize mechanical application without per-case judgment.
 
 **UD signature.**
@@ -2612,10 +2691,10 @@ FORMULAIC_VIRTUE_TRIADS:
 
 1. Virtue/vice stack inside a vocative environment → BOFM-R15 (vocative indivisibility wins).
 2. Virtue/vice stack inside an AICTP formula span → BOFM-R1 (formula integrity wins).
-3. Virtue/vice stack at N≥3 with formally-marked parallel structure (repeated possessive, repeated demonstrative, repeated preposition, polysyndetic *and*) → J1 (Tier 5 wins before BOFM-EP-5 is consulted; BOFM-EP-5 only confirms J1's stacking direction). The N=3+ cliff (§1.9) makes this unconditional.
+3. Virtue/vice stack at N≥3 with formally-marked parallel structure (repeated possessive, repeated demonstrative, repeated preposition, polysyndetic *and*) → J1 (Tier 5 wins before BOFM-EP-5 is consulted; BOFM-EP-5 only confirms J1's stacking direction). ~~The N=3+ cliff (§1.9) makes this unconditional.~~ *(Retracted, readers-bofm a48; the cliff is now w46's weight, atu-nlp-wiki w66 (5).)*
 4. Virtue/vice N=2 pair governed by §1.9 N=2 Adjudication — synonymy/cognate test resolves before BOFM-EP-5 fires (synonymous → M1 merge; distinct → J1 split / BOFM-EP-5 confirms).
 5. Virtue/vice stack that is itself a member of a higher-level J1 series (e.g., a triad inside a larger catalogue) → the higher-level J1 governs the outer split; BOFM-EP-5 governs only the internal disposition of the stack treated as a single member.
-6. Virtue/vice stack appearing in a multi-verse parallel list with a shared explicit frame (Parallel-List Uniformity Principle, §1.12) → list-uniformity governs; BOFM-EP-5 yields.
+6. ~~Virtue/vice stack appearing in a multi-verse parallel list with a shared explicit frame (Parallel-List Uniformity Principle, §1.12) → list-uniformity governs; BOFM-EP-5 yields.~~ *(Parallel-List Uniformity retired into w48, atu-nlp-wiki w67 (a).)*
 
 **Precedence.** §3.5 Tier 7. Fires only after Tiers 1-6 settle. Yields to all higher tiers without exception (Tier 7 is post-hoc by construction — see §3.5 and §1.8 Step 4). When a parallel pattern is detected at N≥3, J1 (Tier 5) has already settled the outcome via the N=3+ cliff (§1.9); BOFM-EP-5 confirms rather than generates. No BOFM-EP-5 cross-rule precedence is asserted within Tier 7; BOFM-EP-5 and the other EP-rules / image-test are co-equal tiebreakers within the tier.
 
@@ -2658,12 +2737,12 @@ FORMULAIC_VIRTUE_TRIADS:
 ### BOFM-M4-1: Subject-Orphan Predicate Completion
 
 **Status:** Superseded 2026-12-01 (readers-bofm a48, Stan: *"approved per your rec"*). The retraction log's 2026-05-17 entry supersedes the M1–M4 merge-overrides this rule instantiates. Its case — a subject cut from its own predicate — is now decided by the guard (framework §2.1, forward closure; `subject_reunion` in `bofm_decisions.py`). Kept for the record; its validator has left the commit gate (`run_all.py` RETIRED).
-**Category:** A (Mechanical, mandatory) for closed-list-eligible subject shapes; B (Editorial) for length-backstop or multi-line restructuring cases
+**Category:** ~~A (Mechanical, mandatory) for closed-list-eligible subject shapes; B (Editorial) for length-backstop or multi-line restructuring cases~~ *None: the rule is superseded (readers-bofm a48). Its "MUST be merged" body, signature and examples below are history and govern nothing; its 130-character length backstop is retired (atu-nlp-wiki w67 (a), Stan 2026-12-03).*
 **Decidability:** Surface-pattern + UD-aware (Stage 2 filter recommended; surface-only viable with explicit SCOPE-exclusions)
 **Layer:** 3
 **Framework anchor:** Corpus-specific operational instantiation of framework M4 (fragmented atomic thought-unit; see [`atu-method/1-method/framework.md §1.5`](../../atu-method/1-method/framework.md)).
 
-**Rule.** When a v2-mine line whose content is a **subject NP** (any of the closed-list-eligible shapes below) terminates in `,` or `;`, AND the immediately-next v2-mine line is a **bare finite predicate** (starts with auxiliary or finite main verb; has no leading connective; has no independent subject NP on the same line), the predicate-line MUST be merged onto the subject-line as a single ATU. The atomic-thought principle governs: a subject NP standing alone is not an atomic thought (no predication), a bare predicate standing alone is not an atomic thought (no anchor on the line), and the merged subject+predicate IS one atomic thought (one proposition / one image).
+**Rule.** *Superseded (readers-bofm a48, Stan 2026-12-01); former text, kept as history:* When a v2-mine line whose content is a **subject NP** (any of the closed-list-eligible shapes below) terminates in `,` or `;`, AND the immediately-next v2-mine line is a **bare finite predicate** (starts with auxiliary or finite main verb; has no leading connective; has no independent subject NP on the same line), the predicate-line MUST be merged onto the subject-line as a single ATU. The atomic-thought principle governs: a subject NP standing alone is not an atomic thought (no predication), a bare predicate standing alone is not an atomic thought (no anchor on the line), and the merged subject+predicate IS one atomic thought (one proposition / one image).
 
 **UD signature.**
 ~~~yaml
@@ -2680,7 +2759,7 @@ trigger:
     not_J3_speech_tag: true      # not "saith X"
     not_J5_save_clause: true     # not "save ..."
 action: MERGE_FORWARD
-length_backstop: merged > 130 chars -> REVIEW
+length_backstop: merged > 130 chars -> REVIEW   # RETIRED (atu-nlp-wiki w67 (a), 2026-12-03): the 130-character backstop
 ~~~
 
 **Closed lists** (machine-readable).
@@ -2721,7 +2800,7 @@ length_backstop: merged > 130 chars -> REVIEW
 #   `saith the (Lord|God|Father|prophet|Spirit|Lord of Hosts)` (line-end)
 #
 # LENGTH_BACKSTOP = 130 chars — merged length > 130 routes to LONG-REVIEW
-#   rather than auto-merge.
+#   rather than auto-merge. RETIRED (atu-nlp-wiki w67 (a), Stan 2026-12-03).
 #
 # The conceptual SUBJECT_SHAPES_M4_BOFM1 taxonomy (A1 triad / A2 AICTP-head /
 # B1 NP-with-relcl / B2 NP-with-appositive / B3 NP-with-participial /
@@ -2821,11 +2900,16 @@ After any pipeline-changing pass (new rule, reformatter update, build script cha
 
 **Next candidate on the bench:** Alma 22 (dialogue register, 35 vv) — add as sixth fixture if a dialogue-specific rule is formalized.
 
-### Validator design constraint — no length caps on merge candidates
+### Validator design constraint — length is a cost on keeping a line whole
 
-Merge validators and sweep scripts must not reject a candidate merge because the resulting line would exceed N characters. The atomic-thought test is the gate, not line length. A long correctly-merged line is evidence that the original text contains a long single thought. Length is diagnostic (may trigger Category B/C review for unusually long results) but is never a mechanical gate. This overrides any intuition to add "safety" character caps. (Stan 2026-04-17 directive, recovered from handoffs 2026-04-22.)
+**Since atu-nlp-wiki w57 (d) and w59 (a)** (Stan 2026-12-03: *"w57 - d"*; *"on w59 - 18:5, 18:28 both look correct in their longer form"*). The 2026-04-17 directive below is amended:
+- **Length is a cost on keeping a line whole, never a reason to split.** As a line grows, keeping it whole costs more. A long line stays whole only on a named, weighted keep-reason, each with a word ceiling set from Stan's approved joins (atu-method m92), Skousen's sense lines and the gold pilot. A grammar bar always holds, at any length. A keep-reason counts only once its detector is scored on gold (atu-method m109).
+- **It acts at clause seams (S-a) only** (w59 (a)). A seam below the clause still needs a motivation; length alone never reaches it (w37 (5) stands). Mosiah 18:5 (23 words) and 18:28 (18 words) stay whole as calibration anchors.
+- **What survives of the directive:** no character cap rejects a merge on its own. The ceilings are word ceilings, and the frame formulas on the no-count list are not counted ([BOFM-R16](<#BOFM-R16: Dangling "That" After AICTP>), frame registry).
 
-**Validator output is a work queue, not a review queue.** When a colometry validator categorizes instances as `STRONG-MERGE-CANDIDATE`, `STRONG-SPLIT-CANDIDATE`, or similar unambiguous labels, those items are **application-ready** — Category A by default per §2 "Mechanical-rule authority." Apply them mechanically. The only items that require per-item editorial judgment are those the validator itself flags as `REVIEW-REQUIRED` (heuristic-ambiguous — e.g., Rule 27's expletive-*there* cases prior to the 2026-04-19 PM refinement). Do not invert this discipline by treating the entire output as "candidates for review" — that replicates the failure mode §2 warns against.
+*The 2026-04-17 directive, as history (amended by w57 (d), not deleted):* "Merge validators and sweep scripts must not reject a candidate merge because the resulting line would exceed N characters. The atomic-thought test is the gate, not line length. A long correctly-merged line is evidence that the original text contains a long single thought. Length is diagnostic (may trigger Category B/C review for unusually long results) but is never a mechanical gate. This overrides any intuition to add "safety" character caps." (Stan 2026-04-17 directive, recovered from handoffs 2026-04-22.)
+
+~~**Validator output is a work queue, not a review queue.** When a colometry validator categorizes instances as `STRONG-MERGE-CANDIDATE`, `STRONG-SPLIT-CANDIDATE`, or similar unambiguous labels, those items are **application-ready** — Category A by default per §2 "Mechanical-rule authority." Apply them mechanically. The only items that require per-item editorial judgment are those the validator itself flags as `REVIEW-REQUIRED` (heuristic-ambiguous — e.g., Rule 27's expletive-*there* cases prior to the 2026-04-19 PM refinement). Do not invert this discipline by treating the entire output as "candidates for review" — that replicates the failure mode §2 warns against.~~ *Retired (readers-bofm a48, Stan 2026-12-01): the ratified retraction log retracts validators as producers. A validator's label is its own confidence, not measured accuracy; its output is a list of candidates.*
 
 ---
 
@@ -2833,7 +2917,7 @@ Merge validators and sweep scripts must not reject a candidate merge because the
 
 ## 7. Change Protocol
 
-**Pointer to framework.** The universal change protocol — proposal requirements (state the syntactic fact, provide corpus evidence, survive adversarial audit, apply uniformly, defensibility capture, re-evaluate deferred items, update the canon); the 12 mandatory-audit triggers; audit-skippable categories; audit-evidence-in-commit-message conventions; self-test before commit; self-consistency audit trigger; and the proposed-rule adoption protocol (≥80% clean categorization threshold, sweep-then-decide workflow) — is codified at [`atu-method/1-method/framework.md §7`](../../atu-method/1-method/framework.md). This canon does not duplicate that prose.
+**Pointer to framework.** The universal change protocol — proposal requirements (state the syntactic fact, provide corpus evidence, survive adversarial audit, apply uniformly, defensibility capture, re-evaluate deferred items, update the canon); the 12 mandatory-audit triggers; audit-skippable categories; audit-evidence-in-commit-message conventions; self-test before commit; self-consistency audit trigger; and the proposed-rule adoption protocol (~~≥80% clean categorization threshold,~~ sweep-then-decide workflow) — is codified at [`atu-method/1-method/framework.md §7`](../../atu-method/1-method/framework.md). This canon does not duplicate that prose. *Retired for this canon (atu-nlp-wiki w67 (a), Stan 2026-12-03): the ≥80% adoption threshold. "Clean" meant unambiguous by the detector's own labels, not correct; a rule's force now follows its basis and gold-scored detector (w65 (a)).*
 
 **BoFM-canon-specific change-protocol artefacts:**
 
@@ -2859,7 +2943,9 @@ For per-change audit trail, see `git log -- 1-method/colometry-canon.md` (commit
 
 *Moved here verbatim from `atu-method/1-method/framework.md` §2.1 on 2026-11-30 (atu-method decision m31 — relocation only). They remain **framework allowances that hold in every corpus**; this file holds them because every worked example is Book of Mormon English. Changes to them go through framework §7.3. The only edit: in-page links now carry the framework's path so they still resolve.*
 
-**Serial circumstantial participial chains (EME English narrative; cross-corpus parallel to Hebrew waw-prefixed chains).** When a finite main clause is followed by **two or more coordinated `-ing` (or `-ed`) participial phrases, each carrying its own complement, each describing a distinct concurrent activity** rather than serving as a manner-modifier of the main verb, each participial constitutes its own ATU. Forward closure is satisfied under the participial-predication allowance (same as `Alma having seen these things,` absolute construction); backward containment is satisfied through chain-continuity carry of the main clause's subject + finite tense. **The discriminator is "distinct activity vs manner-modifier":**
+*Force since 2026-12-03 (atu-nlp-wiki w67 (a), Stan: "w67 - a"): §F-1 (serial circumstantial participial chains) is a weight, an S-a calibration; §F-5 (discourse-particle amplification) is retired. The other allowances keep their present force.*
+
+**Serial circumstantial participial chains (EME English narrative; cross-corpus parallel to Hebrew waw-prefixed chains).** *(§F-1; a weight, w67 (a): "each participial constitutes its own ATU" below reads as a weight toward the split.)* When a finite main clause is followed by **two or more coordinated `-ing` (or `-ed`) participial phrases, each carrying its own complement, each describing a distinct concurrent activity** rather than serving as a manner-modifier of the main verb, each participial constitutes its own ATU. Forward closure is satisfied under the participial-predication allowance (same as `Alma having seen these things,` absolute construction); backward containment is satisfied through chain-continuity carry of the main clause's subject + finite tense. **The discriminator is "distinct activity vs manner-modifier":**
 
 - **SPLIT** when each participial is a distinct concurrent activity (Mosiah 27:35: "they traveled... / zealously striving to repair injuries, / confessing sins, / publishing things seen, / explaining the prophecies" — four distinct missionary activities under the framing journey).
 - **KEEP-AS-IS** when the participial is a tightly-bound manner modifier of the main verb ("He walked into the room **laughing**" — manner of walking, not a distinct activity).
@@ -2884,7 +2970,9 @@ Minimum criterion: ≥2 coordinated/stacked circumstance clauses each carrying i
 - Particle must be from the closed list: yea, behold, verily, lo, amen, yes
 - The content following the particle must be a finite clause
 
-**Discourse-particle amplification (yea / verily / lo + non-finite content).** The existing [§2.1](<../../atu-method/1-method/framework.md#§2.1 The bidirectional test (the guard)>) discourse-particle-headed-unit allowance applies primarily to discourse-marker + finite VP (BOFM-R1 class: "nevertheless he did..."). The **amplification variant** extends to **discourse-particle + non-finite content (PP, NP, relative clause) that amplifies the immediately prior line under chain-continuity**. The amplification ATU borrows the prior line's subject + finite verb through chain-continuity carry-over (the same mechanism the framework uses for ellipsis-restoration). **The discriminator is "amplification vs new content":**
+*§F-5, retired (atu-nlp-wiki w67 (a), Stan 2026-12-03). It contradicted §2.2's entry condition (ii) (a prepositional phrase is not eligible) and is looser than readers-bofm a1, which governs a verbless* yea *amplifier. Kept as history:*
+
+~~**Discourse-particle amplification (yea / verily / lo + non-finite content).**~~ The existing [§2.1](<../../atu-method/1-method/framework.md#§2.1 The bidirectional test (the guard)>) discourse-particle-headed-unit allowance applies primarily to discourse-marker + finite VP (BOFM-R1 class: "nevertheless he did..."). The **amplification variant** extends to **discourse-particle + non-finite content (PP, NP, relative clause) that amplifies the immediately prior line under chain-continuity**. The amplification ATU borrows the prior line's subject + finite verb through chain-continuity carry-over (the same mechanism the framework uses for ellipsis-restoration). **The discriminator is "amplification vs new content":**
 
 - **SPLIT** when "yea, X" amplifies/resumes prior-line content with no new subject or finite predicate of its own (1 Ne 11:1: "yea, into an exceedingly high mountain..." amplifies the locative of L3's "I was caught away in the Spirit of the Lord").
 - **KEEP-AS-IS** when "yea, X" introduces new finite predication (in which case the standard discourse-particle-headed allowance applies, not this variant).
