@@ -77,7 +77,7 @@ The facts below are standing rules, not a snapshot:
 - **The live parse is `data/parses/v0-cache/<book>.json`** (`bofm_generate.py` CACHE_DIR).
   `data/parses/v0-cache-conllu/` is its CoNLL-U export (`bofm_generate.py` writes it), and it
   can drift from the live parse. The validators read neither: they read the May
-  `data/parses/llm-direct/` parse (`validators/parsing/line_mapping.py`, unless `BOFM_CONLLU_DIR`
+  `data/parses/llm-direct/` parse (`5-machinery/validators/parsing/line_mapping.py`, unless `BOFM_CONLLU_DIR`
   is set) until the owed a26 repoint lands. Never `data/parses/ensemble/stanza/` (superseded
   reference only).
 - `5-machinery/scripts/bofm_generate.py --stage v1` renders the bare clause layer to
