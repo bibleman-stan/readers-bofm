@@ -20,7 +20,7 @@ override layer (`v2-adjudicated/overrides.json`, then `v4-editorial/overrides.js
 commit that introduced it and the commit that set its current lines (words and break positions; a spacing fix does
 not count). The setting commit's whole message decides:
 - **gold**: a Stan-gold deploy (084fa18, e8ce4ad). a43 retired that gold, so these count as evidence, like batch (atu-method's ruling).
-- **stan (hand-set)**: a "Stan adjustments" deploy, or a sentence naming Stan and the verse. These are his deliberate lines; they wait on m121.
+- **stan (hand-set)**: a "Stan adjustments" deploy, or a sentence naming Stan and the verse. These are his deliberate lines. Only a reason-clause join a21 holds waits on m121 (Mosiah 18:8, "for thus were they called"); every other hand-set break goes on the w65 basis list as evidence under its rule.
 - **stan-rule**: lines a ratified Stan ruling produced by class (a53). These are the rule's output.
 - **batch**: every other layout (agent adjudication, sprays, pilots, book audits).
 
@@ -36,7 +36,7 @@ Of the 470 differing breaks, with gold-set counted as batch:
 | set by | Skousen with engine | Skousen with override |
 |---|---|---|
 | batch | 136 (a13 drops) | 296 (evidence against the rule, a13 branch 1) |
-| hand-set | 2 | 13 |
+| hand-set | 2 | 13 (Mosiah 18:8 "for" reason clause waits on m121; the other 14 go to the basis list) |
 | stan-rule | 10 | 13 |
 
 The drop / evidence split is per break; a verse with breaks on both sides appears in both. Nothing is dropped yet. The
@@ -186,33 +186,33 @@ Who set each override's current lines (override_provenance.py, every commit to b
 
 ## The Stan-set and gold-set verses
 
-atu-method's ruling (2026-12-03): **gold-set** (a Stan-gold deploy, retired by a43) = evidence, like batch; no question to Stan. **hand-set** (a commit naming Stan and the verse) = his deliberate lines; they wait on m121 and are applied by class once it is ruled.
+atu-method's ruling (2026-12-03): **gold-set** (a Stan-gold deploy, retired by a43) = evidence, like batch; no question to Stan. **hand-set** (a commit naming Stan and the verse) = his deliberate lines; m121 covers only a hand-set reason-clause join that a21 holds; every other hand-set break is evidence against the rule that decides it, on the w65 basis list (atu-method, corrected 2026-12-03). The overrides stay as they are until the wiki grades the rules.
 
-| verse | label | setting commit | differing breaks: engine class, Skousen's side, engine finer / coarser |
-|---|---|---|---|
-| 1nephi 13:34 | gold-set (a43): evidence | 084fa18 | barred: a side under 3 words, Skousen with override, coarser; taken: S-a, Skousen with override, finer; taken: no seam (a generator break kept), Skousen with engine, finer; barred: a side under 3 words, Skousen with engine, coarser |
-| 2nephi 1:5 | gold-set (a43): evidence | 084fa18 | taken: S-a, Skousen with override, finer |
-| 2nephi 23:3 | gold-set (a43): evidence | 084fa18 | barred: [grammar] a speech frame is cut from what it says, Skousen with override, coarser |
-| 3nephi 17:18 | gold-set (a43): evidence | 084fa18 | taken: S-a, Skousen with override, finer; barred: a side under 3 words, Skousen with override, coarser |
-| 3nephi 18:18 | gold-set (a43): evidence | 084fa18 | taken: S-a; JD_SITE, Skousen with override, finer; below threshold: S-h without a motivation, Skousen with override, coarser |
-| alma 12:15 | hand-set: waits on m121 | 365fd33 | taken: S-a, Skousen with override, finer; no seam opened, Skousen with override, coarser |
-| alma 12:17 | hand-set: waits on m121 | 7041a6d | barred: [ours m40] inside a subject whose verb is still to come, Skousen with override, coarser |
-| alma 12:21 | hand-set: waits on m121 | 7041a6d | taken: S-a, Skousen with override, finer; no seam opened, Skousen with engine, coarser |
-| alma 32:12 | gold-set (a43): evidence | e8ce4ad | taken: S-a; JD_SITE, Skousen with engine, finer; barred: [grammar] an adjective is cut from its complement, Skousen with override, coarser; below threshold: S-h without a motivation, Skousen with engine, coarser |
-| alma 32:13 | gold-set (a43): evidence | e8ce4ad | taken: S-a/S-d; new referent, Skousen with override, finer; no seam opened, Skousen with override, coarser; taken: S-a/S-d, Skousen with override, finer; barred: a side under 3 words, Skousen with override, coarser |
-| alma 32:16 | gold-set (a43): evidence | e8ce4ad | barred: [grammar] a speech frame is cut from what it says, Skousen with override, coarser |
-| alma 32:17 | hand-set: waits on m121 | eac497b | barred: [grammar] a speech frame is cut from what it says, Skousen with override, coarser; barred: [grammar] a complement is cut from what requires it, Skousen with override, coarser |
-| alma 32:21 | gold-set (a43): evidence | e8ce4ad | below threshold: S-a/S-d without a motivation, Skousen with override, coarser |
-| alma 32:24 | hand-set: waits on m121 | b576a87 | taken: S-a; JD_SITE, Skousen with override, finer |
-| alma 32:26 | gold-set (a43): evidence | e8ce4ad | taken: S-a, Skousen with engine, finer |
-| alma 32:41 | gold-set (a43): evidence | e8ce4ad | barred: [undecided] a participle may define its noun or describe it - the words cannot tell, Skousen with override, coarser; no seam opened, Skousen with override, coarser |
-| alma 37:10 | hand-set: waits on m121 | 8e74ab7 | taken: S-b, Skousen with override, finer; barred: a side under 3 words, Skousen with override, coarser |
-| alma 37:14 | hand-set: waits on m121 | 8e74ab7 | barred: [ours] a head led by that / those / such is defined by its clause, Skousen with override, coarser |
-| alma 7:11 | gold-set (a43): evidence | 084fa18 | taken: S-a, Skousen with override, finer |
-| jacob 5:43 | gold-set (a43): evidence | 084fa18 | taken: S-a, Skousen with engine, finer |
-| moroni 7:35 | gold-set (a43): evidence | 084fa18 | taken: S-a, Skousen with engine, finer |
-| mosiah 18:8 | hand-set: waits on m121 | 2862b0e | held: join-default: reason / purpose, Skousen with override, coarser; no seam opened, Skousen with override, coarser; taken: no seam (a generator break kept), Skousen with engine, finer |
-| mosiah 27:35 | hand-set: waits on m121 | ae56391 | barred: [undecided] a participle may define its noun or describe it - the words cannot tell, Skousen with override, coarser |
+| verse | setting commit | differing breaks: engine class, Skousen's side, engine finer / coarser - **label** |
+|---|---|---|
+| 1nephi 13:34 | 084fa18 | barred: a side under 3 words, Skousen with override, coarser - **gold-set (a43): evidence**; taken: S-a, Skousen with override, finer - **gold-set (a43): evidence**; taken: no seam (a generator break kept), Skousen with engine, finer - **gold-set (a43): evidence**; barred: a side under 3 words, Skousen with engine, coarser - **gold-set (a43): evidence** |
+| 2nephi 1:5 | 084fa18 | taken: S-a, Skousen with override, finer - **gold-set (a43): evidence** |
+| 2nephi 23:3 | 084fa18 | barred: [grammar] a speech frame is cut from what it says, Skousen with override, coarser - **gold-set (a43): evidence** |
+| 3nephi 17:18 | 084fa18 | taken: S-a, Skousen with override, finer - **gold-set (a43): evidence**; barred: a side under 3 words, Skousen with override, coarser - **gold-set (a43): evidence** |
+| 3nephi 18:18 | 084fa18 | taken: S-a; JD_SITE, Skousen with override, finer - **gold-set (a43): evidence**; below threshold: S-h without a motivation, Skousen with override, coarser - **gold-set (a43): evidence** |
+| alma 12:15 | 365fd33 | taken: S-a, Skousen with override, finer - **hand-set + Skousen: evidence against <taken: S-a> (basis list)**; no seam opened, Skousen with override, coarser - **hand-set + Skousen: evidence against <no seam opened> (basis list)** |
+| alma 12:17 | 7041a6d | barred: [ours m40] inside a subject whose verb is still to come, Skousen with override, coarser - **hand-set + Skousen: evidence against <barred: [ours m40] inside a subject whose verb is still to come> (basis list)** |
+| alma 12:21 | 7041a6d | taken: S-a, Skousen with override, finer - **hand-set + Skousen: evidence against <taken: S-a> (basis list)**; no seam opened, Skousen with engine, coarser - **hand-set against <no seam opened>, Skousen with the engine (basis list)** |
+| alma 32:12 | e8ce4ad | taken: S-a; JD_SITE, Skousen with engine, finer - **gold-set (a43): evidence**; barred: [grammar] an adjective is cut from its complement, Skousen with override, coarser - **gold-set (a43): evidence**; below threshold: S-h without a motivation, Skousen with engine, coarser - **gold-set (a43): evidence** |
+| alma 32:13 | e8ce4ad | taken: S-a/S-d; new referent, Skousen with override, finer - **gold-set (a43): evidence**; no seam opened, Skousen with override, coarser - **gold-set (a43): evidence**; taken: S-a/S-d, Skousen with override, finer - **gold-set (a43): evidence**; barred: a side under 3 words, Skousen with override, coarser - **gold-set (a43): evidence** |
+| alma 32:16 | e8ce4ad | barred: [grammar] a speech frame is cut from what it says, Skousen with override, coarser - **gold-set (a43): evidence** |
+| alma 32:17 | eac497b | barred: [grammar] a speech frame is cut from what it says, Skousen with override, coarser - **hand-set + Skousen: evidence against <barred: [grammar] a speech frame is cut from what it says> (basis list)**; barred: [grammar] a complement is cut from what requires it, Skousen with override, coarser - **hand-set + Skousen: evidence against <barred: [grammar] a complement is cut from what requires it> (basis list)** |
+| alma 32:21 | e8ce4ad | below threshold: S-a/S-d without a motivation, Skousen with override, coarser - **gold-set (a43): evidence** |
+| alma 32:24 | b576a87 | taken: S-a; JD_SITE, Skousen with override, finer - **hand-set + Skousen: evidence against <taken: S-a; JD_SITE> (basis list)** |
+| alma 32:26 | e8ce4ad | taken: S-a, Skousen with engine, finer - **gold-set (a43): evidence** |
+| alma 32:41 | e8ce4ad | barred: [undecided] a participle may define its noun or describe it - the words cannot tell, Skousen with override, coarser - **gold-set (a43): evidence**; no seam opened, Skousen with override, coarser - **gold-set (a43): evidence** |
+| alma 37:10 | 8e74ab7 | taken: S-b, Skousen with override, finer - **hand-set + Skousen: evidence against <taken: S-b> (basis list)**; barred: a side under 3 words, Skousen with override, coarser - **hand-set + Skousen: evidence against <barred: a side under 3 words> (basis list)** |
+| alma 37:14 | 8e74ab7 | barred: [ours] a head led by that / those / such is defined by its clause, Skousen with override, coarser - **hand-set + Skousen: evidence against <barred: [ours] a head led by that / those / such is defined by its clause> (basis list)** |
+| alma 7:11 | 084fa18 | taken: S-a, Skousen with override, finer - **gold-set (a43): evidence** |
+| jacob 5:43 | 084fa18 | taken: S-a, Skousen with engine, finer - **gold-set (a43): evidence** |
+| moroni 7:35 | 084fa18 | taken: S-a, Skousen with engine, finer - **gold-set (a43): evidence** |
+| mosiah 18:8 | 2862b0e | held: join-default: reason / purpose, Skousen with override, coarser - **hand-set: waits on m121 (reason clause, 'for')**; no seam opened, Skousen with override, coarser - **hand-set + Skousen: evidence against <no seam opened> (basis list)**; taken: no seam (a generator break kept), Skousen with engine, finer - **hand-set against <taken: no seam (a generator break kept)>, Skousen with the engine (basis list)** |
+| mosiah 27:35 | ae56391 | barred: [undecided] a participle may define its noun or describe it - the words cannot tell, Skousen with override, coarser - **hand-set + Skousen: evidence against <barred: [undecided] a participle may define its noun or describe it - the words cannot tell> (basis list)** |
 
 ## Samples (3 per class)
 
