@@ -17,7 +17,12 @@ Last checked against the repo: 2026-12-02.
    "it" (mostly non-referential here), reflexives, a pronoun heading a relative ("they that …"),
    anaphoric demonstratives ("these things") - a gap, listed. Calibrated: 2 Ne 7:4 "/ he waketh"
    refused; Alma 44:15 "their" (many) passes. Refuses 17 verses' breaks book-wide (e.g. 1 Ne 17:43,
-   2 Ne 16:9, Moroni 7:48); none in Mosiah; every anchor holds. Reach 2 untested.
+   2 Ne 16:9, Moroni 7:48); none in Mosiah; every anchor holds. Reach counts the simulation's
+   OUTPUT lines (checked after layout, refused breaks re-laid). Measured (atu-method on aaebb10):
+   reach 1 rejoins 21 verses, reach 2 rejoins 3, reach 3 none; at reach 2 and 3 the must-find
+   2 Ne 7:4 is no longer refused ("house of Israel" two lines up counts as a possible antecedent),
+   so reach 1 is adopted by atu-method's rule. A reach that runs past the verse start passes
+   (the previous verse is not in view) - a gap, listed.
 2. ~~A short time phrase left alone on a line~~ — **done** (wiki w54): the frame is re-attached
    to the clause it opens in the simulation (`repair_frame_time`; the live parse is a61's), and
    the time-frame point scores only the break before the frame. Mosiah 18:7 is whole again.

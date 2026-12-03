@@ -82,8 +82,10 @@ JD_ONSET = int(os.environ.get("SEAM_JD_ONSET", "14"))   # the canon's BoFM ceili
 PAIR_MODAL = os.environ.get("SEAM_PAIR_MODAL", "1") == "1"   # m101 applied (f0ac7f9); on once its calibration gate passes (calibrate_new)
 POSITIVE_SIGNS = ("(D3a)", "(D3b", "(D4", "(D5)")   # the only signs that split a join-default site (§2 step 3)
 OLD_BARS = os.environ.get("SEAM_OLD_BARS", "0") == "1"
-BC = os.environ.get("SEAM_BC", "1") == "1"                  # m90 backward containment guard (reach 1)
+BC = os.environ.get("SEAM_BC", "1") == "1"                  # m90 backward containment guard
+BC_REACH = int(os.environ.get("SEAM_BC_REACH", "1"))       # lines back the antecedent may sit (m90: a tuned number)
 BC_LOG = []
+FORBID = set()            # breaks m90 refused for the verse being laid out
 RETRY_OLD = os.environ.get("SEAM_RETRY_OLD", "0") == "1"   # A/B only: hold the line when its best seam fails (before the m101 audit)
 BARE_OLD = os.environ.get("SEAM_BARE_OLD", "0") == "1"     # A/B only: the bare-first-member test before the m101 audit     # A/B only: the complement and speech-frame bars before m99's fixes
 BOOKS = [b for b in os.environ.get("SEAM_BOOKS", "").split(",") if b]   # restrict a run (speed)
@@ -991,7 +993,7 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         return [(a, b, None)]
     best = None
     for o, tys, s, i in v.cands:
-        if not (a < o < b) or o in skip:
+        if not (a < o < b) or o in skip or o in FORBID:
             continue
         # (atu-method m98, 2026-12-02: a resumption break taken without its opening is tested like
         # any seam - licensed, guarded, scored; the blanket refusal that stood here is dropped)
@@ -1026,9 +1028,6 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         return split_line(v, a, b, band, depth, skip | {o})
     elif p is not None and sc + p < THRESHOLD:
         return [(a, b, None)]
-    if BC and p is not None and bc_fails(v, a, o, b):       # m90: the guard, not weighed
-        BC_LOG.append(o)
-        return split_line(v, a, b, band, depth, skip | {o})
     h, by, _kids, _span = _unit_head(s, i)
     if (by[h].deprel or "").startswith("conj") and by[h].head:
         BROKEN_SERIES.add((id(s), int(by[h].head)))
@@ -1063,12 +1062,44 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
 
 
 def simulate(lines, sents, band):
-    """The verse's lines after the simulation, and the breaks it added with their strength."""
+    """The verse's lines after the simulation, and the breaks it added with their strength. m90's
+    guard is checked on the laid-out lines (reach counts OUTPUT lines, atu-method on aaebb10): a break
+    whose new line fails it is refused and the verse is laid out again."""
     v = Verse(lines, sents)
+    forbid = set()
+    for _round in range(8):
+        out, added, offs = _simulate_once(v, lines, band, forbid)
+        bad = bc_failures(v, out, offs) if BC else []
+        if not bad:
+            return out, added
+        BC_LOG.extend(bad); forbid |= set(bad)
+    return out, added
+
+
+def bc_failures(v, out, offs):
+    """Offsets of ADDED breaks whose new line fails backward containment at reach BC_REACH."""
+    starts, acc = [], 0
+    for ln in out:
+        starts.append(acc); acc += len(al(ln))
+    ends = starts[1:] + [acc]
+    bad = []
+    for j in range(1, len(out)):
+        if starts[j] not in offs:
+            continue
+        k0 = j - BC_REACH
+        if k0 < 0:
+            continue                    # the reach runs past the verse start: the context is not here
+        if bc_fails(v, starts[k0], starts[j], ends[j]):
+            bad.append(starts[j])
+    return bad
+
+
+def _simulate_once(v, lines, band, forbid):
     BROKEN_SERIES.clear()
-    out, added, acc = [], [], 0
+    out, added, acc, offs = [], [], 0, set()
     for ln in lines:
         a, b = acc, acc + len(al(ln)); acc = b
+        FORBID.clear(); FORBID.update(forbid)
         pieces = split_line(v, a, b, band)
         cur, base = ln, a
         for (pa, pb, info) in pieces[1:]:
@@ -1076,9 +1107,9 @@ def simulate(lines, sents, band):
             if spl is None:
                 continue
             out.append(spl[0]); cur, base = spl[1], pa
-            added.append((spl[1].split(" ")[0], info))
+            added.append((spl[1].split(" ")[0], info)); offs.add(pa)
         out.append(cur)
-    return out, added
+    return out, added, offs
 
 
 def sp_split(line, rel):
@@ -1250,6 +1281,9 @@ def calibrate_new(get):
     j = next(k for k, ln in enumerate(lines) if "he waketh" in ln.lower())
     A = al(" ".join(lines)); a0 = sum(len(al(x)) for x in lines[:j]); o0 = a0 + A[a0:].find("hewaketh")
     assert bc_fails(v, a0, o0, a0 + len(al(lines[j]))), "calibration: m90 must refuse 2 Ne 7:4 '/ he waketh'"
+    if BC and os.environ.get("SEAM_BC_MEASURE") != "1":     # measurement runs only: report a failing reach
+        out_, _ = simulate(lines, sents, "oral")
+        assert not any(ln.lower().startswith("he waketh morning") for ln in out_),             f"calibration: at reach {BC_REACH} the simulation still makes 2 Ne 7:4 '/ he waketh' - this reach is too long"
     lines, sents = get("alma", (44, 15)); v = Verse(lines, sents)
     j = next(k for k, ln in enumerate(lines) if "threw down their weapons" in ln.lower())
     a0 = sum(len(al(x)) for x in lines[:j]); A = al(" ".join(lines)); o0 = a0 + A[a0:].find("andthrewdown")
