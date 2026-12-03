@@ -181,3 +181,10 @@ until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
   - *insomuch* out of a21's join set, behind a flag, after SEAM_QUOTE v3. This one is not w75: it conflicts with F l.127.
 - **m105 gap at an S-c disjunct seam (exposed by SEAM_INSOMUCH_SPLIT, 57c940a).** Alma 30:53 "insomuch that I / verily believed": the bare-pronoun bar does not stop a break before seam_probe's *verily* disjunct. It is a detector fix under m105 and needs the two-lens audit.
 - **The a73 frame test matches only "it came to pass".** It does not catch "it shall come to pass" (seen at 2 Ne 9:15, "And it shall come to pass / that when …"). The fix: test the frame by lemma, not by surface words. Under m105 / a73 as ruled.
+- **Text integrity: fixed and gated (c137a00).** The generator's line-final-CCONJ travel duplicated a leading coordinator ("But, But,", "And, And,").
+  - It was live in Alma 54:10 and Hel 1:24. Without its override, it also garbles Jacob 3:3.
+  - The fix is in `bofm_generate.py`.
+  - `5-machinery/validators/text_integrity.py` checks every verse's words against the source (calibrated on an injected duplicate): v5-published 0, v4-assembled 0.
+  - **Still owed:**
+    - wire the check into the pre-commit gate set, so no layout can ship a changed word;
+    - rerun the engine-alone classification now that Jacob 3:3 comes out clean, and give the wiki its m105-yields-to-an-inserted-clause test there.
