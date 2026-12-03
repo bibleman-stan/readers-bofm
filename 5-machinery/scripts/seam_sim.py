@@ -81,6 +81,12 @@ JD_LOW = os.environ.get("SEAM_JD_LOW", "1") == "1"
 JD_ONSET = int(os.environ.get("SEAM_JD_ONSET", "14"))   # the canon's BoFM ceiling (framework §2 size, w36); 17 was non-canonical (atu-method, 2026-12-02)
 PAIR_MODAL = os.environ.get("SEAM_PAIR_MODAL", "1") == "1"
 W48_PHRASE = os.environ.get("SEAM_W48_PHRASE", "1") == "1"   # w48 all-or-none counts a member with no phrase of its own (wiki: within w48; Stan 18:9)
+# D4 as the matrix defines it: an earlier SISTER unit on the first side opens with the same head,
+# subordinator or preposition in the same function (Stan, Mosiah 18:21 "having … / having …")
+D4_SISTER = os.environ.get("SEAM_D4_SISTER", "1") == "1"
+# a comma-set-off advcl participle is a free clause, not a complement (Mosiah 19:1 "returned, / having searched")
+SUPPLEMENTIVE = os.environ.get("SEAM_SUPPLEMENTIVE", "1") == "1"
+D4_LOG = []                      # the D4 sister matches, counted for the run summary
 GROUND_OLD = os.environ.get("SEAM_GROUND_OLD", "0") == "1"   # A/B only: w47/w50 before the grounding audit (1dc31e0)   # m101 applied (f0ac7f9); on once its calibration gate passes (calibrate_new)
 POSITIVE_SIGNS = ("(D3a)", "(D3b", "(D4", "(D5)")   # the only signs that split a join-default site (§2 step 3)
 OLD_BARS = os.environ.get("SEAM_OLD_BARS", "0") == "1"
@@ -802,7 +808,17 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     nonfinite = not coordinated and not any((by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(t.id)]) and (
         any((by[k].form or "").lower() in ("to", "about", "from", "of", "in") and (by[k].deprel or "") == "mark" for k in kids[int(t.id)])
         or (t.form or "").lower().endswith(("ing", "ed", "en")))
-    if gov is not None and nonfinite and rel in ("advcl", "xcomp", "ccomp", "csubj") and int(gov.id) < i and all(
+    # a participle clause the parse itself reads as advcl, set off from its verb by a comma, is a free
+    # clause, not a complement: neither complement bar below holds it ("the army of the king returned,
+    # / having searched in vain for the people of the Lord", Mosiah 19:1). A complement is never set off
+    # by a comma; one with no comma ("go about spreading") keeps the bar
+    # rev 2: the comma stands directly before the clause and is the only one after the verb - a pair
+    # brackets an aside, and what follows it is still the complement ("were compelled, alone, / to
+    # withstand"; "beat him, insomuch / that" is not set off at all)
+    free = SUPPLEMENTIVE and rel == "advcl" and gov is not None and int(gov.id) < i \
+        and (by.get(i - 1) is not None and by[i - 1].form == ",") \
+        and sum(1 for j in range(int(gov.id) + 1, i) if j in by and by[j].form == ",") == 1
+    if gov is not None and nonfinite and not free and rel in ("advcl", "xcomp", "ccomp", "csubj") and int(gov.id) < i and all(
             by[j].upos in ("PART", "ADP", "SCONJ", "PUNCT") or (by[j].deprel or "") in ("compound:prt", "mark")
             for j in range(int(gov.id) + 1, i) if j in by):
         return "[grammar] a verb is cut from the verb it governs (brought to pass, go about spreading)"
@@ -811,7 +827,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # together / to teach the people", Mosiah 18:25; atu-nlp-wiki sweep 210840a)
     # a non-finite complement after the verb's own object or adverb is still the verb's complement:
     # "preserved them / from being destroyed", "set himself again the second time / to recover them"
-    if gov is not None and not coordinated and rel in ("advcl", "xcomp") and int(gov.id) < i and gov.upos in ("VERB", "AUX") \
+    if gov is not None and not coordinated and not free and rel in ("advcl", "xcomp") and int(gov.id) < i and gov.upos in ("VERB", "AUX") \
             and (t.upos in ("VERB", "AUX") and (t.form or "").lower().endswith("ing") or any(
                 (by[k].form or "").lower() == "from" and (by[k].deprel or "") == "mark" for k in kids[int(t.id)]) or (
                 (gov.lemma or "").lower() in OBJ_CONTROL and any(
@@ -978,6 +994,60 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     return None
 
 
+def _opener(k, by, kids, span):
+    """(token id, word, role) of the first word of unit k, past punctuation and k's own coordinator.
+    role is "head" when the unit opens on its head ("having …"), else the opener's relation."""
+    lo, hi = span[k]
+    for j in range(lo, hi + 1):
+        x = by.get(j)
+        if x is None or x.upos == "PUNCT":
+            continue
+        if (x.deprel or "").split(":")[0] == "cc" and x.head and int(x.head) == k:
+            continue
+        return j, (x.form or "").lower(), ("head" if j == k else (x.deprel or "").split(":")[0])
+    return None
+
+
+def parallel_member(v, a, o, h, rel, by, kids, span):
+    """Matrix D4 (atu-nlp-wiki boundary-decision-matrix): "the second side repeats a head, subordinator
+    or frame of the first in the same function". The unit opening at the seam and an earlier unit whose
+    opener lies on the first side [a, o) must (1) be sisters in the same relation - same head, same
+    deprel - so a word in two functions never matches (complement that / purpose that; sentence For /
+    reason for), and (2) open with the same word in the same role: the unit's own head ("having … /
+    having …"), its subordinator (mark) or its preposition (case). A coordinated pair is not its own
+    parallel (m37 (c)): a member joined by and / or / nor is left to the series test above; an
+    asyndetic member, held to its sister only by the repeated word, counts."""
+    if rel in ("pred", "root") or not by[h].head or int(by[h].head) not in by:
+        return None
+    oh = _opener(h, by, kids, span)
+    if not oh or oh[2] not in ("head", "mark", "case") or oh[1] in ("and", "but", "or", "nor"):
+        return None
+    if any((by[c].deprel or "").split(":")[0] == "cc" for c in kids[h]):
+        return None
+    g = int(by[h].head)
+    if rel == "conj":
+        sis = [g] + [k for k in kids[g] if k < h and (by[k].deprel or "").startswith("conj")]
+    else:
+        sis = [k for k in kids[g] if k < h and (by[k].deprel or "") == (by[h].deprel or "")]
+    # rev 2 (all 41 first-run changes read): the twin is the unit just before, across a comma only
+    # ("out of the land of Egypt, / out of the house of bondage"); a twin further back, or with no
+    # comma between, is a second phrase of another kind ("did contend with the Nephites with great
+    # strength"); and the two fill the same slot (not "by night, / by the means of their cords")
+    for k in sis:
+        ok = _opener(k, by, kids, span)
+        if not (ok and ok[1] == oh[1] and ok[2] == oh[2] and id(by[ok[0]]) in v.off
+                and a <= v.off[id(by[ok[0]])] < o):
+            continue
+        last = max(j for j in range(span[k][0], span[k][1] + 1) if j in by and by[j].upos != "PUNCT")
+        gap = [by[j] for j in range(last + 1, oh[0]) if j in by]
+        if not gap or any(x.upos != "PUNCT" for x in gap) or not any(x.form == "," for x in gap):
+            continue
+        if slot_of(k, by, kids) != slot_of(h, by, kids):
+            continue
+        return oh[1]
+    return None
+
+
 def score(v, a, o, b, tys, s, i):
     """(score or None if barred, rank, reasons) for a split of the line span [a, b) at offset o."""
     first, second = v.toks(a, o), v.toks(o, b)
@@ -1062,6 +1132,11 @@ def score(v, a, o, b, tys, s, i):
     w0 = (w2[0].form or "").lower()
     if w0 not in ("and", "but", "or") and w0 == (w1[0].form or "").lower():
         sc += 1; why.append("repeated opener (D4)")
+    elif D4_SISTER:
+        pm = parallel_member(v, a, o, h, rel, by, kids, span)
+        if pm:
+            sc += 1; why.append(f"parallel member: repeats '{pm}' in the same function (D4)")
+            D4_LOG.append(pm)
     low2 = " ".join((x.form or "").lower() for x in w2[:2])
     if w0 == "yea" or low2 == "or rather":
         sc += 1; why.append("marker (D5)")
@@ -1402,6 +1477,8 @@ def settings_block():
         f"{JD_ONSET} words (framework §2 step 3); lowered threshold {on(JD_LOW)}.",
         "- Seams S-a to S-h (framework §2 step 1; w52 S-h by the closed PREP_VERBS list, w53 even-phrase on a "
         "filled slot, w55, w56); D3(b) only for a fronted frame (w54, ca366ba).",
+        f"- A comma-set-off participle clause (advcl) is free, not a complement: {on(SUPPLEMENTIVE)}.",
+        f"- D4 parallel member (an earlier sister unit repeats the opener in the same function): {on(D4_SISTER)}.",
         f"- m101 pair under one auxiliary: {on(PAIR_MODAL)}. w48 all-or-none counting a member with no phrase "
         f"of its own: {on(W48_PHRASE)}. m90 backward containment: {on(BC)}, reach {BC_REACH}.",
         f"- Describe / identify (a70 v3): {len(DESCRIBED)} describes, {len(IDENTIFIED)} identifies on record; "
@@ -1474,6 +1551,37 @@ def calibrate_new(get):
         for tk in s2:
             if (tk.form or "").lower() == "live" and (tk.deprel or "").startswith("conj"):
                 assert not pair_modal(tk, {"S-b", "S-a"}, by2, kids2), "calibration: m101 rev 2 must fail 1 Ne 4:32 'and as I live'"
+    # D4 sister: Mosiah 18:21 "with one eye, having one faith and one baptism, / having their hearts"
+    # must find its parallel; the first "having" (no sister before it) must not
+    lines, sents = get("mosiah", (18, 21)); v = Verse(lines, sents)
+    hv = [tk for s2 in sents for tk in s2 if (tk.form or "").lower() == "having"]
+    assert len(hv) == 2, "calibration: 18:21 must have two 'having'"
+    s2 = next(x for x in sents if hv[0] in x); by2, kids2, sp2 = sp._tree(s2)
+    a0 = v.off[id(next(tk for tk in s2 if (tk.form or "").lower() == "but"))]
+    assert parallel_member(v, a0, v.off[id(hv[1])], int(hv[1].id), "advcl", by2, kids2, sp2) == "having", \
+        "calibration: D4 must find 18:21 '/ having their hearts'"
+    assert parallel_member(v, a0, v.off[id(hv[0])], int(hv[0].id), "advcl", by2, kids2, sp2) is None, \
+        "calibration: D4 must not fire at 18:21's first 'having'"
+    if SUPPLEMENTIVE:
+        lines, sents = get("mosiah", (19, 1)); v = Verse(lines, sents)
+        hv = [(tk, s2) for s2 in sents for tk in s2 if (tk.form or "").lower() == "having"]
+        assert hv, "calibration: Mosiah 19:1 'having' not found"
+        tk, s2 = hv[0]; o0 = v.off[id(tk)]; b0 = len(al(" ".join(lines)))
+        assert licensed(v, 0, o0, b0, s2, int(tk.id)), "calibration: Mosiah 19:1 'returned, / having searched' must be licensed"
+        # the known non-cases: a complement with no comma ("go about spreading"), one after an aside's
+        # comma pair ("compelled, alone, to withstand"; "all men, everywhere, to repent") and one whose
+        # comma is not directly before it ("beat him, insomuch that") keep their bar. Keyed by the word
+        # before, so the seam itself is tested and not the verse's first "to"
+        for book, cv, form, prev in (("helaman", (16, 22), "spreading", "about"), ("alma", (9, 10), "from", "them"),
+                                     ("alma", (43, 13), "to", "alone"), ("3nephi", (11, 32), "to", "everywhere"),
+                                     ("ether", (13, 23), "that", "insomuch")):
+            lines, sents = get(book, cv); v = Verse(lines, sents); b0 = len(al(" ".join(lines)))
+            hit = [(tk, s2) for s2 in sents for tk in s2 if (tk.form or "").lower() == form and [
+                x for x in s2 if int(x.id) < int(tk.id) and x.upos != "PUNCT"][-1:] and (
+                [x for x in s2 if int(x.id) < int(tk.id) and x.upos != "PUNCT"][-1].form or "").lower() == prev]
+            assert hit, f"calibration: {book} {cv} '{prev} {form}' not found"
+            tk, s2 = hit[0]
+            assert not licensed(v, 0, v.off[id(tk)], b0, s2, int(tk.id)), f"calibration: {book} {cv} '/ {form}' must stay barred"
     t, s, by, kids, _sp, v = tok("mosiah", (18, 9), "until")
     assert not any("S-h" in tys and i == int(t.id) for o, tys, s2, i in v.cands if s2 is s), "calibration: S-h must not open at a bare 'until death'"
 

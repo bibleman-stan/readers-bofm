@@ -75,7 +75,10 @@ Last checked against the repo: 2026-12-02.
    "are they"), Alma 56:51 (two subjects on "began"; "and" hung on it), 2 Ne 24:4 / 24:2 / 24:19 /
    3 Ne 23:6 tokens the readers split on, and the extras the readers flagged outside their questions
    (Mosiah 18:13 "as a testimony that", Mosiah 2:11 "kept", 2 Ne 24:12 "O Lucifer", 3 Ne 23:6
-   "he said").
+   "he said"). Added 2026-12-02 from the D4 parallel-member read: 2 Ne 3:14 "of the fruit of my
+   loins" hung on "obtained", not "promise" (the one wrong D4 break: "…of the Lord, / of the fruit
+   of my loins, shall be fulfilled"); 1 Ne 16:10 "to his great astonishment" and 2 Ne 3:15 "by the
+   power of the Lord" hung on the earlier verb (right line, wrong reason).
 8. **a68: the 166 held verses** get the restored parse, then are measured.
 9. **Shipping gates:** `violation_diff.py` (a7's per-violation set-diff; built) on the
    candidate; `quality_meter.py`; a7's re-baseline from a known-good state (never done; the
