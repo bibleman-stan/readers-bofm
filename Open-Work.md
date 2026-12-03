@@ -66,7 +66,7 @@ Last checked against the repo: 2026-12-02.
      "where" relative goes to the a70 readers.
 
 **Preview online (2026-12-03, Stan: *"Put the new ones online; it's easier to read them there"*):**
-bomreader.com/preview/ shows the simulation's read-aloud lines (engine with a73, 25,699 lines,
+bomreader.com/preview/ shows the simulation's read-aloud lines (engine with a73, 25,697 lines,
 words checked identical to `v5-published`). The published edition at bomreader.com is unchanged.
 Rebuild after any engine change: `seam_sim.py <dir>` → copy `<dir>/oral/*.txt` to `preview/text/`
 → `build_book.py --all <booklist pointing at preview/text/> --out preview/books`. `preview/index.html`
