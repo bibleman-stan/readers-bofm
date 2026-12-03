@@ -2276,6 +2276,7 @@ def _simulate_once(v, lines, band, forbid):
         for (pa, pb, info) in pieces[1:]:
             spl = sp_split(cur, pa - base)
             if spl is None:
+                SPLIT_DROPS.append((cur, pa - base))     # A1: never silent - counted and reported
                 continue
             out.append(spl[0]); cur, base = spl[1], pa
             added.append((spl[1].split(" ")[0], info)); offs.add(pa)
@@ -2283,9 +2284,30 @@ def _simulate_once(v, lines, band, forbid):
     return out, added, offs
 
 
+SPLIT_DROPS = []      # A1 (atu-method, a68 over-merge audit): chosen breaks the layout could not take
+DASH_SPLIT = os.environ.get("SEAM_DASH_SPLIT", "0") == "1"
+
+
 def sp_split(line, rel):
+    """Split a line at alnum offset rel on a word boundary. With SEAM_DASH_SPLIT (A1), a break chosen inside a
+    dash-joined token ("saying--Repent", Alma 8:29) splits at the dash, the dash ending the first line as the
+    edition writes it ("borne--"). Returns None only where neither is possible."""
     import matrix_pass as mp
-    return mp._split_at(line, rel)
+    r = mp._split_at(line, rel)
+    if r is not None or not DASH_SPLIT:
+        return r
+    acc = 0
+    for m in re.finditer(r"\S+", line):
+        w = m.group(); wl = len(al(w))
+        if acc < rel < acc + wl and "--" in w:
+            parts, off = w.split("--"), acc
+            for k, part in enumerate(parts[:-1]):
+                off += len(al(part))
+                if off == rel:
+                    cut = m.start() + len("--".join(parts[:k + 1])) + 2
+                    return line[:cut].rstrip(), line[cut:].lstrip()
+        acc += wl
+    return None
 
 
 # Stan's own lines (atu-nlp-wiki session ae6672c8; readers-bofm a19 sheet; this repo's sessions)
@@ -2549,6 +2571,18 @@ def calibrate_new(get):
         nf = frame_words_tok([type("T", (), {"form": w, "upos": "PUNCT" if w == "," else "X"})() for w in
                               "And behold , I say unto you , that".split()])
         assert nf == 6, f"calibration: the frame list must not count 'And behold, I say unto you' (counted {nf})"
+    # A1 (SEAM_DASH_SPLIT): a break chosen inside a dash-joined token is taken at the dash, never dropped
+    # silently - Mormon 3:2 "Cry unto this people-- / Repent ye" must split; Alma 3:1 (no break chosen at its
+    # dashes on this parse) must not change
+    if DASH_SPLIT:
+        out_, _ = simulate(*get("mormon", (3, 2)), "oral")
+        assert any(x.rstrip().endswith("people--") for x in out_), f"calibration: A1 Mormon 3:2 must split at 'people--' ({out_})"
+        globals()["DASH_SPLIT"] = False
+        try:
+            off_ = simulate(*get("alma", (3, 1)), "oral")[0]
+        finally:
+            globals()["DASH_SPLIT"] = True
+        assert simulate(*get("alma", (3, 1)), "oral")[0] == off_, "calibration: A1 must leave Alma 3:1 as laid out"
     # SEAM_QUOTE (atu-method on class 2): the speech-frame bar exempts distinct direct discourse and still
     # binds a content clause - scored on the published boundaries themselves
     if QUOTE:
