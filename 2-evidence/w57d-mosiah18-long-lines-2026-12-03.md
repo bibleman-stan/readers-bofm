@@ -6,7 +6,7 @@
 
 **Reading it:**
 - **Most long lines are held by a grammar bar** (a defining relative, a speech frame, a complement, a cleft), or **have only phrase seams**, which length never reaches (w59 (a)).
-- **The purpose keep-reason holds four:** 18:12 and 18:26 through a21's join-default, and 18:7 and 18:32 through R7.
+- **The purpose keep-reason holds four:** 18:12 and 18:26 through a21's join-default, and 18:7 and 18:32 through the simulation's old motion-verb form of BOFM-R7.
 - **18:31** (*that they might not come to the knowledge of the king*) is held by a complement bar. That is the parse reading a purpose clause as a complement (w57 (d)'s detector issue, m112 / C5).
 - **18:7**'s seam before *after* is listed with no keep-reason, yet the line stays whole. Another test refuses it (the frame join or the displacement veto). To trace.
 - **18:5, 18:10, 18:24 and 18:32** are held by an [undecided] define-or-describe bar (v3 / v4 territory).
