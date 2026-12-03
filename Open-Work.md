@@ -188,3 +188,5 @@ until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
   - **Still owed:**
     - ~~wire the check into the pre-commit gate set~~ done: it runs in `run_all.py --baseline-check` (baseline 0, so any differing verse blocks; its calibration runs every time);
     - rerun the engine-alone classification now that Jacob 3:3 comes out clean, and give the wiki its m105-yields-to-an-inserted-clause test there.
+- **SEAM_QUOTE recall misses (parse classes, later):** Mormon 8:31, 2 Ne 12:3, 2 Ne 32:3 ("feast" tagged NOUN), Alma 8:29 (a conj root). From the v3 atomicity lens (atu-method, 2026-12-03).
+- **SEAM_INSOMUCH_SPLIT held case:** 1 Ne 16:39 (silent) loses "food, / that we did not perish". The over-merge lens excluded it; release it at the THRESHOLD refit (w75 step 4).

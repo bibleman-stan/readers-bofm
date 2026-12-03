@@ -1780,6 +1780,21 @@ _FIRST = {"i", "me", "my", "mine", "myself", "we", "us", "our", "ours", "ourselv
 _SECOND = {"thou", "thee", "thy", "thine", "thyself", "ye", "you", "your", "yours", "yourselves"}
 _BACKSHIFT = {"would", "should", "could", "might", "had", "wouldst", "shouldst", "couldst", "hadst"}
 _CLAUSE_RELS = ("advcl", "acl", "ccomp", "csubj", "xcomp", "parataxis", "conj")
+_BE = {"be", "is", "are", "was", "were", "been", "being", "am", "art", "wast", "wert"}
+_PAST_SPEECH = {"said", "spake", "spoke", "cried", "answered", "told", "commanded", "asked", "prayed", "wrote",
+                "declared", "testified", "preached", "prophesied", "exclaimed", "proclaimed", "replied", "called"}
+_PRESENT_AUX = {"am", "is", "are", "art", "will", "shall", "wilt", "shalt", "do", "doth", "dost", "have", "hath",
+                "hast", "has", "can", "canst", "may", "mayest", "must"}
+
+
+def _present_anchored(q, by, kids):
+    """The quote's first verb is not backshifted: a present auxiliary, or a bare / -eth / -est / -s form
+    (no morphology in the live parse, so read from the form; "know", "loveth", "knowest")."""
+    aux = [(by[k].form or "").lower() for k in kids.get(int(q.id), []) if (by[k].deprel or "").startswith(("aux", "cop"))]
+    if aux:
+        return aux[0] in _PRESENT_AUX
+    f, l = (q.form or "").lower(), (q.lemma or "").lower()
+    return f == l or f.endswith(("eth", "est")) or (f == l + "s")
 
 
 LIFTS = {}          # (verse, frame verb id, quote root id) -> (frame form, quote root deprel); every True verdict
@@ -1809,8 +1824,13 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None):
         return False
     if not any(x is verb for x in w1):                                       # (10) the frame precedes the break
         return False
-    if any((by[k].deprel or "").split(":")[-1] == "pass" for k in kids.get(int(verb.id), [])):
-        return False      # (13) a passive frame names no speaker ("were written and sent forth …, / save", Alma 63:12)
+    # (13) a passive frame names no speaker ("were written and sent forth …, / save", Alma 63:12). v3.1 (N2): only
+    # with a form of BE - an inverted active perfect is tagged nsubj:pass too ("thus hath the angel spoken",
+    # Hel 14:26; "thus hath the Lord commanded me", Hel 14:9): have + participle with no be is active
+    _vk = kids.get(int(verb.id), [])
+    if any((by[k].deprel or "").split(":")[-1] == "pass" for k in _vk) and any(
+            (by[k].deprel or "").startswith("aux") and (by[k].form or "").lower() in _BE for k in _vk):
+        return False
     vid, vk = int(verb.id), kids.get(int(verb.id), [])
     vrel = (verb.deprel or "")
     if vrel.startswith("acl") or any(by[k].upos == "PRON" and (by[k].form or "").lower() in (
@@ -1904,8 +1924,39 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None):
         own |= _FIRST
     if frame_forms & _SECOND:
         own |= _SECOND
+    # (14) v3.1, framework l.214's own exception: a narrator quoting his own earlier words is a separate speech
+    # event - under a PAST first-person frame, an un-backshifted (present-anchored) quote's first person is the
+    # quoted self, not the frame's ("And I said unto him: / I know that he loveth his children", 1 Ne 11:17)
+    past_frame = "Tense=Past" in feats or (verb.form or "").lower() in _PAST_SPEECH
+    if sform in ("i", "we") and past_frame and _present_anchored(qroot, by, kids):
+        own -= _FIRST
     if any(w in _BACKSHIFT for w in fw) and any(w in _FIRST or w in ("he", "she", "they") for w in fw):
         return False                                                         # backshifted: indirect speech
+    # (1'') v3.1: backshift ANYWHERE in the reported words (l.214), clause by clause: a backshifted modal or
+    # perfect with a first- or third-person subject in the same clause marks indirect speech. A may / might in a
+    # "that" purpose clause is not a backshift marker - it follows present main clauses throughout the text
+    # ("Let there be a famine, that the pestilence of the sword might cease", Hel 11:14)
+    for c in sorted(span):
+        x = by[c]
+        if c != int(qroot.id) and (x.deprel or "").split(":")[0] not in _CLAUSE_RELS:
+            continue
+        ck = kids.get(c, [])
+        auxf = {(by[k].form or "").lower() for k in ck if (by[k].deprel or "").startswith("aux")}
+        purpose = any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "that" for k in ck) and \
+            auxf & {"may", "might", "mayest", "mightest"}
+        subjf = {(by[k].form or "").lower() for k in ck if (by[k].deprel or "").startswith("nsubj")}
+        if not purpose and auxf & _BACKSHIFT and subjf & (_FIRST | {"he", "she", "they"}) - own:
+            return False
+    # the addressee spoken of in the third person ("said unto him … he should"): indirect
+    addressee = {(by[j].form or "").lower() for k in vk if k not in span and k < b0
+                 and (by[k].deprel or "").split(":")[0] in ("obl", "iobj") for j in sub(k)} & {"him", "her", "them"}
+    if addressee:
+        third = {"him": {"he"}, "her": {"she"}, "them": {"they"}}
+        want = set().union(*(third[a] for a in addressee))
+        if any((by[k].deprel or "").startswith("nsubj") and (by[k].form or "").lower() in want
+               for c in span for k in kids.get(c, []) if k in span) and \
+                any(w in _BACKSHIFT for w in ((by[j].form or "").lower() for j in span)):
+            return False
     lift = (any((w in _FIRST or w in _SECOND or w in ("here", "now")) and w not in own for w in fw)
             or (fw and fw[0] in (_QUOTE_OPEN - {"o", "behold"}))            # (5)
             or "Mood=Imp" in (getattr(qroot, "feats", "") or "")
@@ -1913,6 +1964,7 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None):
             # root verb, bare (its form is its lemma), with no subject, auxiliary or subordinator ("Will ye say, /
             # Show unto me a sign", Alma 30:44)
             or (qroot.upos == "VERB" and int(qroot.id) == words[0]
+                and (qroot.form or "").lower() not in ("o", "behold", "lo")   # v3.1 N1: never the opener that proves it (5)
                 and (qroot.form or "").lower() == (qroot.lemma or "").lower()
                 and not any((by[k].deprel or "").split(":")[0] in ("nsubj", "expl", "aux", "mark", "cop")
                             for k in kids.get(int(qroot.id), []))))
@@ -2814,6 +2866,20 @@ def calibrate_new(get):
                         f"calibration: SEAM_QUOTE v3 must license Mosiah 12:37 'unto them, / Have ye' ({lifted}; {out[:2]})"
                 else:
                     assert not lifted, f"calibration: SEAM_QUOTE v3 must not lift in {ref} ({lifted})"
+            # v3.1: the canon's own worked case lifts (l.214: a narrator quoting his own earlier words, 1 Ne 11:17),
+            # and a purpose clause's might is no backshift - Hel 11:14 "Let there be a famine" stays lifted
+            # 1 Ne 11:17's break is the generator's, which seam_sim keeps without asking, so it is scored on the
+            # published boundary itself (as 1 Ne 1:13 above)
+            lines, sents = get("1nephi", (11, 17))
+            hits = [r for r in _ba.boundary_verdicts(lines, sents) if r[1].rstrip().endswith("unto him:")]
+            assert not hits, \
+                f"calibration: SEAM_QUOTE v3.1 - 1 Ne 11:17 'And I said unto him: / I know' must be licensed (l.214) ({hits})"
+            ref = "helaman 11:14"
+            globals()["CURRENT_VERSE"] = ref
+            for k in [k for k in LIFTS if k[0] == ref]:
+                del LIFTS[k]
+            simulate(*get("helaman", (11, 14)), "oral")
+            assert any(k[0] == ref for k in LIFTS), f"calibration: SEAM_QUOTE v3.1 must still lift in {ref}"
             # (4'): the lift is placed at the quote's first word, never one word inside it
             globals()["CURRENT_VERSE"] = "2nephi 16:7"
             out = simulate(*get("2nephi", (16, 7)), "oral")[0]

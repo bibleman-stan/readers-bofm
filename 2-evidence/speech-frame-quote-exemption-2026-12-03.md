@@ -3121,3 +3121,42 @@ Of v2's atomicity failures, none lifts now: 1 Ne 11:31, 2 Ne 4:14, Jacob 7:16, A
 - silent: 1 compared, 1 toward / 0 away.
 
 Default off. Back to both lenses.
+
+## v3 verdict and the v3.1 follow-ups (2026-12-03)
+
+**atu-method's combined verdict on v3 (669b871): PASS-WITH-EXCLUSIONS.**
+- Over-merge excludes Alma 20:5 alone. Without the dash split, the live "me--Go / and deliver" break is removed and nothing replaces it. **QUOTE ships only with or after DASH_SPLIT.**
+- Atomicity: pass, 7 of 7 lifts.
+
+**Notes the over-merge lens asked for:**
+- The Alma 20:5 break is live in v5-published.
+- SPLIT_DROPS is the only place the A1 drop shows.
+- Under QUOTE alone, Alma 11:25 has a second drop. That verse's change waits for its release from DASH_HELD.
+- With both flags on: 5 verses change, Skousen 5 toward / 0 away. With the dash split alone: the 46-verse dash diff.
+
+**v3.1** (same flag):
+1. **(14) framework l.214's exception.** A narrator quoting his own earlier words is a separate speech event. Under a past first-person frame, if the quote's first verb is present-anchored (un-backshifted), its first person is the quoted self. The live parse has no morphology, so "present-anchored" is read from the form: a present auxiliary, or a bare / -eth / -est / -s verb.
+   - 1 Ne 11:17 "And I said unto him: / I know that he loveth his children" is now **licensed**: it is the canon's worked case, scored on the published boundary.
+   - **Measured: it lifts one new verse, Jacob 5:22**, "wherefore, I said unto thee, / I have nourished it this long time". Skousen keeps that line whole (1 away), as the lens predicted.
+2. **(1'') Backshift anywhere, clause by clause.**
+   - A backshifted modal or perfect with a first- or third-person subject, in any clause of the reported words, marks indirect speech.
+   - A *may / might* inside a *that* purpose clause is not a backshift marker. Hel 11:14 "Let there be a famine, that … might cease" stays lifted; this is calibrated.
+   - An addressee spoken of in the third person ("said unto him … he should") also marks indirect speech.
+   - Tense backshift without a modal or perfect is not read: a past verb in a quote is not by itself a backshift, and the parse carries no tense.
+3. **N1.** O / behold / lo never pass test (12). Alma 11:25 no longer lifts, with no output change.
+4. **N2.** Test (13) counts a frame as passive only with a form of *be*. The inverted active perfect is active: "thus hath the angel spoken" (Hel 14:26), "thus hath the Lord commanded me" (Hel 14:9).
+
+**Lifts corpus-wide: 7** (parataxis 6, ccomp 1): Mosiah 12:37, Alma 20:5, Alma 30:44, Hel 9:20, Hel 11:14, Mosiah 11:20, and Jacob 5:22 (new). Alma 11:25 drops out under N1.
+
+**v3.1 against v3:** one verse changes, Jacob 5:22 (+1). Alma 54:10 and Hel 1:24 appear in a raw diff only because the duplicate-word fix (c137a00) shifted their offsets.
+
+**v3.1 against flag off:**
+
+| band | verses | change | Skousen toward / away |
+|---|---|---|---|
+| oral | 6 | +5 / −1 | 4 / 1 (Jacob 5:22); Alma 30:44 overridden, left out |
+| silent | 2 | +2 | 1 / 0 |
+
+The one oral removal is Alma 20:5, which DASH_SPLIT resolves.
+
+**Recall misses** (parse classes, later; on Open-Work): Mormon 8:31, 2 Ne 12:3, 2 Ne 32:3 ("feast" tagged NOUN), Alma 8:29 (a conj root).
