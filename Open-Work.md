@@ -16,16 +16,20 @@ Last checked against the repo: 2026-12-02.
    line whose pronoun or anaphoric phrase ("these things", *therefore*) reaches back past
    the line before, with no chain-continuity, must not be made. `seam_sim.py` has no such
    check.
-2. **A short time phrase left alone on a line** — "And it came to pass / after many days /
-   there were …" (Mosiah 18:7; also 1 Ne 7:7, Omni 1:20, Alma 47:31, 3 Ne 2:11, 3 Ne 3:22,
-   Mormon 2:1; 12 other such verses keep the phrase with its clause). The parse hangs the
-   phrase on "came to pass", so the break after it is scored as a clause seam (rank 3)
-   when it is a frame before its clause. Fix as a class.
-3. **New lines that run from the end of one clause into the next** — 59 added breaks,
-   11 in Mosiah, none in Mosiah 18 (Mosiah 2:11 "that I should be a ruler / and a king
-   over this people; and have been kept"). Not m90. The framework's "neither line carries
-   a constituent of the other's phrase" is stated only for asides (class 1 (vii)) and the
-   relative release. To atu-method as a question before any rule is written.
+2. ~~A short time phrase left alone on a line~~ — **done** (wiki w54): the frame is re-attached
+   to the clause it opens in the simulation (`repair_frame_time`; the live parse is a61's), and
+   the time-frame point scores only the break before the frame. Mosiah 18:7 is whole again.
+3. **Lines that run from the end of one clause into the next** — atu-method ruled m99: a check,
+   not a guard or weight; classify and fix the engine. Fixed: the complement bar now needs its
+   governor on the line (1 Ne 18:22), the speech-frame bar releases a filled "said" slot
+   (1 Ne 7:16; calibrated on Alma 44:17), the shared-auxiliary bar covers a bare first member,
+   a shared postmodifier on a pair is listed as undecided (Mosiah 2:11 "a ruler and a king over
+   this people"). 58 -> 32 straddling breaks; the rest are listed in the classifier output
+   (scratch `classify_straddle.py`). Mosiah 2:11 "kept / and preserved" still splits: the parse
+   hangs "to serve you" on "kept" (a61). **Open:** atu-method read "bare" as "no auxiliary of its
+   own"; the framework (§2.1, m37 (c)) says "with no complement or adjunct of its own". The sim
+   keeps the framework's wording until atu-method rules (its reading would join 89 Mosiah breaks,
+   e.g. 18:23 "observe the sabbath day, / and keep it holy").
 4. **Rank-first selection loses breaks Stan made** (1 Ne 19:10, Jacob 3:3, Mosiah 3:5).
 5. **a70's v3 readers ran on Mosiah only.** Other books' unclassified relatives are not
    split (1 Ne 19:10: 6 of Stan's 11 breaks).
@@ -35,30 +39,25 @@ Last checked against the repo: 2026-12-02.
 
 7a. **Stan's reactions on Mosiah 18 (2026-12-02) are calibration data, not fixes**
    (Stan: *"just my reactions; i don't want to swat flies; i want you to have some data to
-   feed into criteria/weights"*). Entered in `seam_sim.py` as anchors (his breaks) and
-   must-nots (his joins). The simulation misses all five today; each is fixed only through a
-   criterion or weight that covers its class:
-   - **18:7 "after many days there were …" joined** → item 2 (a verbless time frame anchors
-     the clause after it; Levinsohn's point of departure).
-   - **18:9 "at all times and in all things, and in all places" joined** → a short series of
-     bare phrases stays whole even under a forced break (m84 / w48's all-or-none).
-   - **18:9 "… may be in, / even until death," split** → the parse hangs "even until death"
-     on "that ye may be in" (a61); and whether an *even* + phrase afterthought is an S-c seam
-     (wiki).
-   - **18:10 "that ye will serve him and keep his commandments" joined** → a pair under one
-     subject and modal stays whole in the oral band (the framework's m84 variant (ii), "a pair
-     under one predicate stays whole", here for verbs; Marschall's "grouped by two").
-   - **18:10 "… in the name of the Lord, / as a witness before him …" split** → "as a witness"
-     is an adjunct of *baptized*, which no seam type covers (S-c excludes adjuncts). Evidence
-     for Levelt's "end of a multi-word phrase" as a ranked seam — a wiki question. The parse also
-     misreads "that ye have entered" as a relative on *him* (a61).
+   feed into criteria/weights"*). In `seam_sim.py` as anchors / must-nots. Status:
+   - **met:** 18:7 joined (w54 + the frame repair); 18:10 "/ as a witness before him" split
+     (wiki w52's new S-h adjunct seam, which never opens at the first phrase after the verb, so
+     "entered into a covenant" stays whole).
+   - **missed:** 18:9 "/ even until death" — w53 makes it an S-c seam once the parse hangs it on
+     "stand" (a61); 18:9 "at all times and in all things" — split by the forced break, which
+     should move once the 18:9 seam opens; 18:10 "serve him and keep his commandments" joined — a
+     weighing question (m84 variant (ii) for verbs) with one data point against 18:23, which
+     the sim splits and Stan has not objected to.
 
 ## After Stan judges the simulation, before anything ships
 
 7. **a61 aimed parse check** — queued cases: Mosiah 18:9 (the series misread; "even until
    death" hung on "that ye may be in", which bars Stan's "… may be in, / even until
    death,"), Mosiah 18:13 ("a covenant to serve him"), 1 Ne 1:6 ("which he saw and heard
-   he did quake" parsed as "heard [that] he did quake"), a46's 8 Isaiah verses.
+   he did quake" parsed as "heard [that] he did quake"), Mosiah 2:11 ("to serve you" hung on
+   "kept"), Mosiah 19:9 ("that they should flee" read as a relative on "people"), Mosiah 18:10
+   ("that ye have entered" read as a relative on "him"), the "it came to pass + time frame"
+   attachment for the live parse (w54), a46's 8 Isaiah verses.
 8. **a68: the 166 held verses** get the restored parse, then are measured.
 9. **Shipping gates:** `violation_diff.py` (a7's per-violation set-diff; built) on the
    candidate; `quality_meter.py`; a7's re-baseline from a known-good state (never done; the
