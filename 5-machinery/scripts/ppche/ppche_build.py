@@ -46,12 +46,61 @@ def _coordinated(t):
     return any(isinstance(c, Tree) and cv._phrase_base(c.label()) == "CONJP" for c in t)
 
 
+_NOUNS = {"N", "NS", "NPR", "NPRS", "N$", "NS$", "NPR$", "NX", "PRO", "ONE", "ONES"}
+
+
+def _cat(label):
+    """A coordination category: the phrase type, or the word class family for a bare word."""
+    b = cv._phrase_base(label)
+    if b == "NX":
+        return "N"                     # a noun group in a CONJP matches a bare noun ("men, women, and children")
+    if b != cv.base_pos(label) or b in ("NP", "PP", "ADJP", "ADVP", "IP", "CP", "QP", "WNP"):
+        return b
+    p = cv.base_pos(label)
+    if p in _NOUNS:
+        return "N"
+    if p in cv._VERB_LEX or p in cv._AUX:
+        return "V"
+    if p.startswith("ADJ"):
+        return "ADJ"
+    return p
+
+
+def reattach_nominal_conj(rows):
+    """A noun or prepositional conjunct that a clause-level CONJP hangs on the verb coordinates with the
+    nearest nominal dependent of that verb before it ("called his father Iacob to him, and all his
+    kinred", Acts 7:14): UD heads it on that nominal."""
+    rows = [list(r) for r in rows]
+    upos = {r[0]: r[2] for r in rows}
+    for r in rows:
+        i, form, up, xp, gov, rel = r
+        if rel == "conj" and up in ("NOUN", "PROPN", "PRON", "NUM") and upos.get(gov) in ("VERB", "AUX"):
+            has_case = any(x[4] == i and x[5] == "case" for x in rows)
+            for c in sorted((x for x in rows if x[4] == gov and x[0] < i and x[2] in ("NOUN", "PROPN", "PRON", "NUM")
+                             and x[5] in (("obl", "nmod") if has_case else ("obj", "iobj", "nsubj", "xcomp"))),
+                            key=lambda x: -x[0]):
+                r[4] = c[0]
+                break
+    return [tuple(r) for r in rows]
+
+
 def head_child_index(tree):
     base = cv._phrase_base(tree.label())
     labels = [cv._child_label(c) for c in tree]
     if base in _PHRASAL and _coordinated(tree):
-        # the first conjunct: the first phrase or word before the first CONJP that is not punctuation,
-        # a coordinator, an apposition or a discourse word ("both", "either" are CONJ)
+        # the first conjunct is the first child of the CONJP conjunct's own category - a shared
+        # determiner is not a conjunct ("the men, women, and children", Deut 3:6 1611)
+        cj = next(c for c in tree if isinstance(c, Tree) and cv._phrase_base(c.label()) == "CONJP")
+        inner = next((c for c in cj if isinstance(c, Tree) and cv.base_pos(c.label()) != "CONJ"), None)
+        if inner is not None:
+            cat = _cat(inner.label())
+            for i, l in enumerate(labels):
+                if cv._phrase_base(l) == "CONJP":
+                    break
+                if _cat(l) == cat and "PRN" not in l.split("-")[1:]:
+                    return i
+        # else: the first phrase or word before the first CONJP that is not punctuation, a coordinator,
+        # an apposition or a discourse word ("both", "either" are CONJ)
         for i, l in enumerate(labels):
             b = cv._phrase_base(l)
             if b == "CONJP":
@@ -180,6 +229,7 @@ def build_file(rel, psd, genre, date):
             rows, _p = cv.convert_sentence(cleaned, None)
         except Exception:
             continue
+        rows = reattach_nominal_conj(rows)
         if rows:
             units.append((sid, rows) + unit_info(raw))
     groups, cur = [], []
@@ -195,7 +245,7 @@ def build_file(rel, psd, genre, date):
         groups.append(cur)
     out = []
     for g in groups:
-        toks, heads_of_units, off, overt_head = [], [], 0, None
+        toks, heads_of_units, off, overt_head, prev_head = [], [], 0, None, None
         for k, (sid, rows, starts_cc, con, overt, ends) in enumerate(g):
             uroot = None
             for (i, form, upos, xpos, gov, rel_) in rows:
@@ -204,6 +254,11 @@ def build_file(rel, psd, genre, date):
                 toks.append([i + off, form, upos, xpos, (gov + off) if gov else 0, rel_])
             if k == 0:
                 root = uroot
+            elif rows and rows[0][1].lower() == "for":
+                # a "for" clause gives the reason for the clause just before it, not a coordinate of the
+                # sentence's first verb ("… concerning him: For some said …", John 7:12)
+                t = toks[uroot - 1]
+                t[4], t[5] = prev_head, "parataxis"
             else:
                 att = overt_head if (con and overt_head) else root
                 t = toks[uroot - 1]
@@ -211,6 +266,7 @@ def build_file(rel, psd, genre, date):
             heads_of_units.append({"sid": sid, "head": uroot, "con": con, "overt": overt, "cc": starts_cc})
             if overt or k == 0:
                 overt_head = uroot
+            prev_head = uroot
             off += len(rows)
         out.append({"rel": rel, "file": psd.stem, "period": period(rel, psd.stem), "genre": genre, "date": date,
                     "units": heads_of_units,
@@ -235,11 +291,14 @@ def calibrate():
             f"calibration: Gen 4:1 {w} -> {form.get(t['head'])}/{t['deprel']} (want {h}/{r})"
     assert by["Eue"]["norm"] == "Eve" and by["conceiued"]["norm"] == "conceived", (by["Eue"]["norm"], by["conceiued"]["norm"])
     # a coordination heads on its first conjunct, an apposition on the noun it renames (Acts 2:19, 3:24)
-    f2 = PPCHE / "PPCEME-RELEASE-4/data/penn1/parsed/authnew-1611-e2-p1.psd"
-    gs = build_file("PPCEME-RELEASE-4", f2, "BIBLE", "1611")
+    gs = [x for f2 in sorted((PPCHE / "PPCEME-RELEASE-4/data").rglob("auth*-1611-*.psd"))
+          for x in build_file("PPCEME-RELEASE-4", f2, "BIBLE", "1611")]
     for start, want2 in ((["And", "I", "wil", "shew", "wonders"],
                           {"wonders": ("shew", "obj"), "signes": ("wonders", "conj"), "blood": ("wonders", "appos"),
                            "fire": ("blood", "conj"), "vapour": ("blood", "conj")}),
+                         (["his", "father", "Iacob", "to", "him"], {"kinred": ("father", "conj")}),
+                         (["destroying", "the", "men", ",", "women"], {"women": ("men", "conj"), "children": ("men", "conj")}),
+                         (["concerning", "him", ":", "For", "some"], {"said": ("was", "parataxis")}),
                          (["Yea", "and", "all", "the", "Prophets"],
                           {"Prophets": ("foretold", "nsubj"), "those": ("Prophets", "conj"), "follow": ("those", None)})):
         def at(x):
