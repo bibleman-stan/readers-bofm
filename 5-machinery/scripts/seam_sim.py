@@ -1993,6 +1993,7 @@ AICTP_JOIN = os.environ.get("SEAM_AICTP", "1") == "1"
 W57D = os.environ.get("SEAM_W57D", "0")          # "0" off | "V1" | "V2"
 W57D_STRONG = int(os.environ.get("SEAM_W57D_STRONG", "13"))   # w40's strong point, about 13 words
 W57D_CEIL = int(os.environ.get("SEAM_W57D_CEIL", "25"))       # a keep-reason's ceiling; 25 = the outer bound
+W57D_PURPOSE_CEIL = int(os.environ.get("SEAM_W57D_PURPOSE_CEIL", str(W57D_CEIL)))   # m119 item 2: the purpose join's own
 A73_PEN = int(os.environ.get("SEAM_A73_PEN", "4"))
 W59_STRICT = os.environ.get("SEAM_W59_STRICT", "0") == "1"   # below the clause, no size pressure at all
 W59_OUTER = os.environ.get("SEAM_W59_OUTER", "0") == "1"     # below the clause, no pressure past the outer bound
@@ -2089,7 +2090,9 @@ def w57d_decide(sc, p, why, tys, n, band):
     keeps = w57d_keeps(why)
     if not keeps:
         return "take"
-    if n > W57D_CEIL or p is None:
+    # m119 item 2: the purpose keep-reason (a join-default) has its own ceiling, calibrated on Stan's lines
+    ceil = W57D_PURPOSE_CEIL if all(k.startswith("join-default:") for k in keeps) else W57D_CEIL
+    if n > ceil or p is None:
         W57D_LOG["keep-reason past its ceiling"] += 1
         return "take"
     W57D_LOG["held by a keep-reason"] += 1
