@@ -6,7 +6,9 @@ every commit touching either file is loaded, and a key's first appearance (and t
 recorded, so a key mentioned elsewhere in the file cannot match by accident.
 
 Each override is sorted by the commit that SET ITS CURRENT LINES, read from the whole commit message:
-  stan        - Stan's own marks for THIS verse: a Stan-gold or "Stan adjustments" deploy, or a passage of the
+  gold        - set by a Stan-gold deploy (his yardstick marks, retired by a43: evidence like batch, atu-method
+                2026-12-03 - "my vote is we need to dump the current 'gold' and use our other criteria");
+  stan        - Stan's hand-set lines for THIS verse: a "Stan adjustments" deploy, or a passage of the
                 message (a sentence or bullet) that names both Stan and this verse (his hand edits, a Stan-
                 flagged or Stan-adjudicated verse);
   stan-rule   - a ruling of Stan's applied by class (the message quotes "Stan:" with an a-ID class
@@ -17,7 +19,7 @@ Lines are compared by words and break positions only, so a spacing or dash-rende
 reset the commit.
 Calibration (m23): Jacob 3:5 must come out introduced by batch a73b5fe (atu-method's own trace) and last set by
 13ef17e (a53 class 3, a pin join turned into a break by the method's tests); Alma 32:28 must come out
-introduced as stan (e8ce4ad, "deploy Stan-gold Alma 32") and set by a later commit (3cede43, a Rule-5 merge);
+introduced as gold (e8ce4ad, "deploy Stan-gold Alma 32") and set by a later commit (3cede43, a Rule-5 merge);
 Alma 12:15 must come out stan (Stan's hand edit, 365fd33 / 7041a6d); a verse the a13 agent corrections replaced
 (6ce127c, whose message names Stan's verses only to EXCLUDE them) must come out batch.
 
@@ -93,7 +95,9 @@ def bucket(h, key):
     if not b:
         return "unknown"
     subject = b.split(chr(10), 1)[0]
-    if re.search(r"Stan-gold|Stan adjustments", subject):
+    if re.search(r"Stan-gold", subject):
+        return "gold"
+    if re.search(r"Stan adjustments", subject):
         return "stan"
     # a commit about this verse alone whose body says Stan flagged / adjudicated it (c970324, Alma 37:4)
     if refs(subject) == {key} and re.search(r"Stan[- ](?:flagged|adjudicated)", b):
@@ -138,7 +142,7 @@ def calibrate(P):
     j = P.get("jacob 3:5")
     assert j and j["first_bucket"] == "batch" and j["first"][0].startswith("a73b5fe") and j["set"][0].startswith("13ef17e"),         f"calibration: Jacob 3:5 must be introduced by batch a73b5fe, its lines last set by a53 class 3 13ef17e ({j})"
     a = P.get("alma 32:28")
-    assert a and a["first_bucket"] == "stan" and a["first"][0].startswith("e8ce4ad") and a["set"][0].startswith("3cede43"),         f"calibration: Alma 32:28 must be introduced by Stan-gold e8ce4ad, set by 3cede43 ({a})"
+    assert a and a["first_bucket"] == "gold" and a["first"][0].startswith("e8ce4ad") and a["set"][0].startswith("3cede43"),         f"calibration: Alma 32:28 must be introduced by Stan-gold e8ce4ad, set by 3cede43 ({a})"
     assert bucket("365fd33", "alma 12:15") == "stan", "calibration: Alma 12:15 (Stan's hand edit) must be stan"
     assert bucket("6ce127c", "alma 12:15") != "stan", "calibration: 6ce127c names Stan's verses only to exclude them"
     assert refs("Mosiah 2:21, 18:8-10; Alma 11:22") >= {"mosiah 2:21", "mosiah 18:9", "alma 11:22"}, "calibration: refs"
