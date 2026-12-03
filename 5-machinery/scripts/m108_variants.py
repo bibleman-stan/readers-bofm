@@ -64,12 +64,29 @@ def signs(s):
         cc = [k for k in ks if rel(k) == "cc"]
         if cc and any(j in by and by[j].upos != "PUNCT" for j in range(min(cc) + 1, h)):
             sg.append("between")
-        a1 = {rel(k) for k in kids.get(r, []) if rel(k) in ARGS and k > r}
-        a2 = {rel(k) for k in ks if rel(k) in ARGS}
-        if a1 ^ a2:
+        # an argument or adjunct of one verb only: in UD a shared one hangs on the first verb AFTER the
+        # second ("came and stood before me" shares nothing; "raiseth up a nation and destroyeth the
+        # nations" gives each verb its own object) - so: any on the second verb, or any on the first that
+        # stands before the second verb (atu-method on f58563b: compare dependents, not labels)
+        if any(rel(k) in ARGS for k in ks) or any(rel(k) in ARGS and r < k < h for k in kids.get(r, [])):
             sg.append("one-only")
         out.append(f"{by[r].form} + {t.form}: {', '.join(sg) or 'none'}")
     return out
+
+
+def calibrate(cache):
+    """m23: the sign reader flags its known case and leaves its known non-case."""
+    def pairs(book, c, v):
+        if book not in cache:
+            with contextlib.redirect_stderr(io.StringIO()):
+                p = g.parse_book(book)
+            ss.apply_a61(book, p)
+            cache[book] = p
+        return [x for s in cache[book].get((c, v), []) for x in signs(s)]
+    p1737 = [x for x in pairs("1nephi", 17, 37) if x.startswith("raiseth + destroyeth")]
+    assert p1737 and "one-only" in p1737[0], f"calibration: 1 Ne 17:37 must show one-only ({p1737})"
+    p85 = [x for x in pairs("1nephi", 8, 5) if x.startswith("came + stood")]
+    assert p85 and "between" not in p85[0] and "subject" not in p85[0],         f"calibration: 1 Ne 8:5 'came and stood' must show neither between nor subject ({p85})"
 
 
 def main():
@@ -78,6 +95,7 @@ def main():
     dirs = [Path(a) / "oral" for a in sys.argv[1:5]]
     names = ["N=0", "V0", "V1", "V2"]
     cache = {}
+    calibrate(cache)
     for book, c, v in ANCHORS:
         if book not in cache:
             with contextlib.redirect_stderr(io.StringIO()):
