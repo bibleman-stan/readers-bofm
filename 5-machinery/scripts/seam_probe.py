@@ -31,8 +31,8 @@ al = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
 CLAUSAL = {"advcl", "acl", "xcomp", "ccomp", "csubj", "parataxis"}
 REGULATORY = {"behold", "yea"}
 # atu-nlp-wiki w62 (c0feeb1): a lone "behold" sets no line edge of its own - the clause around it decides.
-# SEAM_W62=1 drops it from S-e (measurement; the framework's S-e still lists it until atu-method amends)
-if os.environ.get("SEAM_W62", "0") == "1":
+# on by default since the fronted clause's own edge carries the break (framework S-e lists only yea, atu-method 284ae10); 0 = the old S-e at behold
+if os.environ.get("SEAM_W62", "1") == "1":
     REGULATORY = {"yea"}
 
 
@@ -110,6 +110,24 @@ def seams(sent):
             add(i, "S-e")
         if rel in ("obl", "advcl", "dislocated", "discourse") and root and hi < root:
             add(hi + 1, "S-d")
+        # w62 / framework S-d (atu-method 284ae10, wiki 760d4cd): a lone "behold" opens the main clause, so
+        # a fronted adverbial before it ends at "behold" - "while I was harrowed up by the memory of my
+        # many sins, / behold, I remembered" (Alma 36:17). The parse can hang the comma after "behold" on
+        # the fronted clause and make the main verb a parataxis, so the edge is found from the words: the
+        # clause's last word, then only punctuation (or a coordinator), then a lone behold whose head is
+        # the clause's own governor, after it
+        if rel in ("obl", "advcl") and t.head:
+            desc, stack = {i}, list(kids[i])
+            while stack:
+                d = stack.pop(); desc.add(d); stack += kids[d]
+            c_end = max(j for j in desc if by[j].upos != "PUNCT")   # its own words, not the span's range
+            bj = c_end + 1
+            while bj in by and by[bj].upos == "PUNCT":
+                bj += 1
+            bh = by.get(bj)
+            if bh is not None and (bh.form or "").lower() == "behold" and not kids[bj] and bh.head \
+                    and int(bh.head) == int(t.head) and int(t.head) > bj:
+                add(bj, "S-d")
         # S-g (atu-nlp-wiki 603d832; Chafe-1988 p.421): a long subject - 9+ words, the length of
         # Chafe's own case. His second trigger, a short subject that is wholly new, is not built: the
         # indefinite-article proxy fired on known referents ("more than a thousand of the Lamanites /
