@@ -21,7 +21,10 @@ Last checked against the repo: 2026-12-02.
    OUTPUT lines (checked after layout, refused breaks re-laid). Measured (atu-method on aaebb10):
    reach 1 rejoins 21 verses, reach 2 rejoins 3, reach 3 none; at reach 2 and 3 the must-find
    2 Ne 7:4 is no longer refused ("house of Israel" two lines up counts as a possible antecedent),
-   so reach 1 is adopted by atu-method's rule. A reach that runs past the verse start passes
+   so reach 1 is adopted by atu-method's rule. An addressed noun (a vocative phrase, or apposition
+   to thee / thou / you / ye) is never an antecedent (atu-method on 560101a); with it, reach 1
+   rejoins 27 verses, and reach 2 still loses 2 Ne 7:4 to "word" and "season" two lines up (no
+   animacy check, by atu-method's choice), so reach 1 stays. A reach that runs past the verse start passes
    (the previous verse is not in view) - a gap, listed.
 2. ~~A short time phrase left alone on a line~~ — **done** (wiki w54): the frame is re-attached
    to the clause it opens in the simulation (`repair_frame_time`; the live parse is a61's), and

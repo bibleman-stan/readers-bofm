@@ -384,6 +384,29 @@ def _bc_nominal(x):
         x.upos in ("PRON", "ADJ", "NUM", "DET") and (x.deprel or "").split(":")[0] in BC_NOMINAL)
 
 
+SECOND_PERSON = {"thee", "thou", "you", "ye"}
+
+
+def _addressed(x, v):
+    """An addressed noun is never a third-person pronoun's referent (atu-method on 560101a): a word in
+    a vocative phrase ("O house of Israel"), or in apposition to thee / thou / you / ye."""
+    s = next((s for s in v.sents if any(t is x for t in s)), None)
+    if s is None:
+        return False
+    by = {int(t.id): t for t in s if str(t.id).isdigit()}
+    j, seen = int(x.id), 0
+    while j in by and seen < 40:
+        t = by[j]; rel = (t.deprel or "").split(":")[0]
+        if rel == "vocative":
+            return True
+        if rel == "appos" and t.head and int(t.head) in by and (by[int(t.head)].form or "").lower() in SECOND_PERSON:
+            return True
+        if t.upos in ("VERB", "AUX") or rel in ("root", "nsubj", "obj", "obl", "iobj"):
+            return False
+        j = int(t.head) if t.head else 0; seen += 1
+    return False
+
+
 def bc_fails(v, a, o, b):
     """m90 backward containment (framework §2 step 2 (b), [ours], reach 1): the new second line [o, b)
     has a third-person pronoun with no possible antecedent before it on its own line or on the line
@@ -392,11 +415,11 @@ def bc_fails(v, a, o, b):
     as it were, save it were); a pronoun heading a relative ("they that …") introduces itself.
     2 Ne 7:4 "When ye are weary / he waketh morning by morning" fails."""
     L1, L2 = v.toks(a, o), v.toks(o, b)
-    seen = any(_bc_nominal(x) and (x.form or "").lower() not in FIRST_SECOND for x in L1)
+    seen = any(_bc_nominal(x) and (x.form or "").lower() not in FIRST_SECOND and not _addressed(x, v) for x in L1)
     prons1 = {PRON_NORM.get((x.form or "").lower()) for x in L1 if x.upos == "PRON"}
     for k, x in enumerate(L2):
         f = (x.form or "").lower()
-        if x.upos in ("NOUN", "PROPN") or (_bc_nominal(x) and f not in BC_THIRD):
+        if (x.upos in ("NOUN", "PROPN") or (_bc_nominal(x) and f not in BC_THIRD)) and not _addressed(x, v):
             seen = True
         if x.upos == "PRON" and f in BC_THIRD and (x.deprel or "") != "expl":
             nxt = (L2[k + 1].form or "").lower() if k + 1 < len(L2) else ""
