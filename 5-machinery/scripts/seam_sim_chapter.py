@@ -76,6 +76,7 @@ def main():
     import seam_sim as ss, bofm_generate as g
     with contextlib.redirect_stderr(io.StringIO()):
         parse = g.parse_book(book)
+    ss.apply_a61(book, parse)          # the a61 overlay the simulation reads
     review = []
     for cv in sorted(pub):
         lines = (sim_r.get(f"{book} {cv[0]}:{cv[1]}") or {"after": pub[cv]})["after"]
