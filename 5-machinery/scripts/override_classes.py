@@ -79,7 +79,8 @@ def main():
         by_book[book].append(cv)
     prov = op.provenance()
     op.calibrate(prov)
-    global STANV, NOSEAM
+    global STANV, NOSEAM, GARBLED
+    GARBLED = []
     NOSEAM = []
     STANV = {}
     classes = defaultdict(lambda: {"verses": set(), "breaks": 0, "finer": 0, "coarser": 0, "sk": Counter(),
@@ -98,6 +99,10 @@ def main():
             S_, E_ = VS.get(cv), VE.get(cv)
             if not S_ or not E_ or S_ == E_:
                 continue
+            if sc.al(" ".join(S_)) != sc.al(" ".join(E_)):
+                # the engine-alone text differs (the generator garbles this verse without its override: Jacob 3:3
+                # "But, But, wo, wo,"); offsets cannot be compared - listed, never classified
+                GARBLED.append(f"{book} {cv}"); continue
             c, vv = map(int, cv.split(":"))
             sents = parsed.get((c, vv), [])
             bs, be = sc.breaks(S_), sc.breaks(E_)
@@ -161,12 +166,17 @@ def main():
             for i, (ref, ctx, E_, lab) in enumerate(rows, 1):
                 f.write(f"### {i}. {ref} - `{ctx}` ({lab})\n\nengine alone:\n" + "".join(f"    {x}\n" for x in E_) + "\n")
         print(f"no-seam list: {len(rows)} breaks -> {out}")
+    with open(table, "w", encoding="utf-8") as f:
         f.write("# The overrides that differ from the engine, by engine decision (2026-12-03)\n\n"
                 "Each break where the shipped layout (override as starting layout, then seam_sim) and the engine "
                 "alone differ is classed by seam_sim's own decision there. *coarser*: the override breaks and the "
                 "engine does not; *finer*: the engine breaks and the override does not. Skousen (settled file, "
                 "20a597f) sides with the override or the engine at each break. Samples: override and engine lines; "
                 "Skousen's lines stay local.\n\n")
+        if GARBLED:
+            f.write(f"**Not classified ({len(GARBLED)}): the engine-alone words differ from the override's** "
+                    f"(the generator garbles the verse without its override, so break offsets cannot be compared): "
+                    + ", ".join(GARBLED) + ".\n\n")
         f.write("| class | verses | breaks | engine coarser | engine finer | Skousen: override | engine | n/a |\n|---|---|---|---|---|---|---|---|\n")
         for cls, C in order:
             f.write(f"| {cls} | {len(C['verses'])} | {C['breaks']} | {C.get('coarser', 0)} | {C.get('finer', 0)} | "
