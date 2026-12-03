@@ -1423,6 +1423,8 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             continue
         if AICTP_JOIN:
             left_w = [x.form.lower() for x in v.toks(a, o) if x.upos != "PUNCT"]
+            if left_w and left_w[-1] == "that":
+                left_w = left_w[:-1]     # "And it came to pass that / before the dawn" (Alma 56:39) too
             if left_w[-4:] == ["it", "came", "to", "pass"]:
                 continue        # a73 [grammar]: the frame is never cut from the clause it frames
         # (atu-method m98, 2026-12-02: a resumption break taken without its opening is tested like
@@ -1721,9 +1723,9 @@ def calibrate_new(get):
         for (bk, cv, first) in (("mosiah", (18, 4), "And it came to pass that as many as"),):
             out_, _ = simulate(*get(bk, cv), "oral")
             assert out_[0].startswith(first), f"calibration: a73 {bk} {cv} must open '{first}', got {out_[0][:50]!r}"
-        for (bk, cv) in (("alma", (8, 14)), ("mosiah", (18, 4))):
+        for (bk, cv) in (("alma", (8, 14)), ("mosiah", (18, 4)), ("alma", (56, 39)), ("3nephi", (26, 15))):
             out_, _ = simulate(*get(bk, cv), "oral")
-            assert not any(re.search(r"it came to pass\W*$", x, re.I) for x in out_), \
+            assert not any(re.search(r"it came to pass,?( that)?\W*$", x, re.I) for x in out_), \
                 f"calibration: a73 {bk} {cv} leaves the frame at a line's end"
     t, s, by, kids, _sp, _v = tok("1nephi", (7, 16), "spoken")
     assert said_slot_filled(t, [], [], by, kids), "calibration: 1 Ne 7:16 'spoken these words' must release the speech bar"
