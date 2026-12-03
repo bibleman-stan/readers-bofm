@@ -119,7 +119,12 @@ def main():
                 C["sk"][side] += 1
                 pb = prov.get(f"{book} {cv}", {}).get("bucket", "unknown")
                 if pb in ("gold", "stan"):
-                    STANV.setdefault(f"{book} {cv}", []).append((cls, side, kind))
+                    lines_here = S_ if off in bs else E_
+                    st = [0]
+                    for ln in lines_here:
+                        st.append(st[-1] + len(sc.al(ln)))
+                    opener = re.sub(r"[^a-z]", "", lines_here[st.index(off)].split()[0].lower()) if off in st[:-1] else ""
+                    STANV.setdefault(f"{book} {cv}", []).append((cls, side, kind, opener))
                 if pb == "gold":                        # a43: gold-set lines are evidence, like batch (atu-method)
                     C["gold"] += 1; pb = "batch"
                 C["prov"][pb] += 1
@@ -161,13 +166,23 @@ def main():
         f.write("\n## The Stan-set and gold-set verses\n\n"
                 "atu-method's ruling (2026-12-03): **gold-set** (a Stan-gold deploy, retired by a43) = evidence, like "
                 "batch; no question to Stan. **hand-set** (a commit naming Stan and the verse) = his deliberate lines; "
-                "they wait on m121 and are applied by class once it is ruled.\n\n"
-                "| verse | label | setting commit | differing breaks: engine class, Skousen's side, engine finer / coarser |\n|---|---|---|---|\n")
+                "m121 covers only a hand-set reason-clause join that a21 holds; every other hand-set break is evidence "
+                "against the rule that decides it, on the w65 basis list (atu-method, corrected 2026-12-03). The "
+                "overrides stay as they are until the wiki grades the rules.\n\n"
+                "| verse | setting commit | differing breaks: engine class, Skousen's side, engine finer / coarser - **label** |\n|---|---|---|\n")
         for v in sorted(STANV):
             P = prov[v]
-            lab = "gold-set (a43): evidence" if P["bucket"] == "gold" else "hand-set: waits on m121"
-            f.write(f"| {v} | {lab} | {P['set'][0]} | " +
-                    "; ".join(f"{c}, Skousen with {sd}, {k}" for c, sd, k in STANV[v]) + " |\n")
+
+            def lab(c, o, sd):
+                if P["bucket"] == "gold":
+                    return "gold-set (a43): evidence"
+                if c.startswith("held: join-default") and o in ("for", "because"):
+                    return f"hand-set: waits on m121 (reason clause, '{o}')"
+                if sd == "override":
+                    return f"hand-set + Skousen: evidence against <{c}> (basis list)"
+                return f"hand-set against <{c}>, Skousen with the engine (basis list)"
+            f.write(f"| {v} | {P['set'][0]} | " +
+                    "; ".join(f"{c}, Skousen with {sd}, {k} - **{lab(c, o, sd)}**" for c, sd, k, o in STANV[v]) + " |\n")
         f.write("\n## Samples (3 per class)\n\n")
         for cls, C in order:
             f.write(f"### {cls}\n\n")
