@@ -27,4 +27,6 @@ Most entries came from the v2-spray LLM adjudications. Per-entry reasons have to
 
 **The full list** of every differing verse, shipped beside the engine alone, plus the redundant list: [`pin-audit-full-engine-2026-12-03-list.md`](pin-audit-full-engine-2026-12-03-list.md).
 
-**For the simulations.** These 430 verses are out of reach of any rule change (m119, SEAM_QUOTE …), so every simulation under-reports by them. From now on they are left out of agreement and calibration numbers, and each report says how many.
+**Correction (atu-method, verified):** an override is **not** a freeze. `bofm_generate.py` puts the override in as the generator's *starting layout*, and `seam_sim.py` still weighs it and adds breaks: 203 of the 288 overridden verses ship lines that differ from `overrides.json`. Rule changes in the simulation reach these verses; rule changes in the generator do not. Only Stan's four final pins are fixed (applied after the simulation). Reports say "starting layout from an override", not "bypassed".
+
+**For calibration.** Overridden verses are still left out of agreement and calibration numbers, because their base layout is an LLM layout. Each report says how many were left out.
