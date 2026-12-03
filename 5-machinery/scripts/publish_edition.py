@@ -20,8 +20,9 @@ _norm = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
 
 
 def apply_pins(folder):
-    """Lever-3 final pins (Stan's rulings, final-pins.json): replace each pinned verse's lines verbatim, after the
-    simulation. Refuses if a pin's words differ from the verse's. Returns the pinned verse names."""
+    """Lever-3 per-verse pins (final-pins.json): Stan's per-verse judgment, applied after the simulation; checked
+    against the engine on every build and reported where it differs (pin_vs_rules.py). Refuses if a pin's words
+    differ from the verse's. Returns the pinned verse names."""
     if not PINS.exists():
         return []
     pins = json.loads(PINS.read_text(encoding="utf-8"))["pins"]
