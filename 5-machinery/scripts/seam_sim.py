@@ -122,8 +122,15 @@ PAIR_MOTION = POS_MOTION | {"return", "arise", "rise"}
 # ("assembling themselves together / to hear the word of the Lord", Mosiah 18:32; "gathered together at
 # the place of Mormon, / to hear the words of Alma", 18:7). An infinitive on any other verb may be its
 # complement (the parse labels some advcl) and is left alone. [ours] scope, measured behind SEAM_R7INF
-PURPOSE_MOTION = PAIR_MOTION | {"go", "come", "enter", "return", "depart", "flee", "journey", "travel", "pass",
-                                "proceed", "ascend", "descend", "arrive", "march", "sail", "gather", "assemble"}
+# R7's own closed list (5-machinery/validators/colometry/validate_rule_07_inf_merge_ud.py MOTION_VERBS,
+# = validate_rule_29_ud.py R7_MOTION_VERBS): subject-control motion verbs; causative motion (send,
+# command, suffer + to) is R17's. Replaces the hand-written list of 7f7b740 (audit: it let in lay, stand
+# and enter, whose infinitives belong elsewhere - "laying traps", "stand open", "a covenant … to do")
+R7_MOTION = {"go", "come", "depart", "return", "journey", "travel", "ascend", "descend", "march", "run", "walk",
+             "flee", "retreat", "arise", "rise", "hasten", "pass", "wander", "tarry", "stay", "remain", "abide",
+             "sit", "gather", "assemble", "lift", "fall"}
+R7_HELD, R7_NO = {}, set()      # per verse: offset -> (sentence, infinitive head, governor); holds dropped after layout
+R7_CAP = 26                     # a held line past this many words drops the hold (Mosiah 18:7, an anchor, is 26)
 R7INF = os.environ.get("SEAM_R7INF", "0") == "1"
 PART_REVIEW_LIST = set()        # w60 review cases (m102: listed), written to part-review.txt
 # a70-style verdicts on test (2)'s cases: both readers "supplementive" -> S-a
@@ -1527,6 +1534,88 @@ def _line_is_pair(v, s_, by, kids, span, i, starts, j, total):
     return True
 
 
+def r7_site(h, rel, gov, ow, by, kids):
+    """canon BOFM-R7: a trailing bare to + VERB purpose on a motion verb (R7_MOTION) joins it by default.
+    Not when: it is fronted (a21 is about the trailing purpose); "as if" opens it (an aside: "as if to go
+    into the land of Melek", Alma 45:18); or any LATER purpose infinitive follows in the same clause -
+    a coordinated "and to …", a bare "and keep …" conjunct, a second advcl, "to" tagged case or mark
+    alike (a21 (ii) / R29 Exclusion 1: "to teach the people, / and to worship", Mosiah 18:25; "to do his
+    will, / and to be obedient", Mosiah 5:5; "to battle …, / to defend their lands", Alma 43:26)."""
+    if "to" not in ow or rel != "advcl" or gov is None or gov.upos != "VERB" or h < int(gov.id):
+        return False
+    if (gov.lemma or "").lower() not in R7_MOTION or ow & {"as", "if"}:
+        return False
+    # a coordinated member - a verb, or anything carrying its own "to" ("to mourn and to fast", Hel 9:10,
+    # where the parse tags "fast" ADV and "to" case)
+    if any((by[c].deprel or "").split(":")[0] == "conj" and (by[c].upos in ("VERB", "AUX") or any(
+            (by[m].form or "").lower() == "to" for m in kids.get(c, []))) for c in kids.get(h, [])):
+        return False
+    own, st = {h}, list(kids.get(h, []))
+    while st:
+        d = st.pop(); own.add(d); st += kids.get(d, [])
+    own_to = {k for k in kids.get(h, []) if (by[k].form or "").lower() == "to"}
+    first = min(j for j in own if by[j].upos != "PUNCT")
+    for j in sorted(k for k in by if k > first):
+        x = by[j]
+        if j not in own and (x.deprel or "").split(":")[0] in ("nsubj", "csubj", "expl"):
+            break                                   # a clause with its own subject: the clause ends
+        if (x.form or "").lower() == "to" and j not in own_to:
+            nxt = by.get(j + 1)
+            if nxt is not None and nxt.upos in ("VERB", "AUX"):
+                return False
+    return True
+
+
+def r7_failures(v, out):
+    """atu-method on 7f7b740: a hold is checked on the laid-out lines (the bc_failures shape). It is
+    dropped when the governor ends on another line (a later split stranded it: "keeping the commandments
+    of God, to teach …", Hel 5:14; R29 Exclusion 5), when a later clause with its own subject shares the
+    joined line ("…; for thus were the twelve", 1 Ne 11:34), or when the line passes R7_CAP words."""
+    if not R7_HELD:
+        return []
+    starts, acc = [], 0
+    for ln in out:
+        starts.append(acc); acc += len(al(ln))
+    ends = starts[1:] + [acc]
+    line_of = lambda off: max(k for k, st in enumerate(starts) if st <= off)
+    bad = []
+    for o, (s_, h, g) in R7_HELD.items():
+        if o in starts:
+            continue                                # the break was taken after all: nothing held
+        by, kids, span = sp._tree(s_)
+        gt = by.get(g)
+        if gt is None or id(gt) not in v.off:
+            continue
+        k = line_of(o)
+        if line_of(v.off[id(gt)]) != k:
+            bad.append(o); continue
+        # the infinitive's own words, less any conjunct the parse hangs inside it ("to battle, and great
+        # and terrible was that day", Ether 15:17)
+        has_subj = lambda c: any((by[x].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for x in kids.get(c, []))
+        own, st = {h}, [c for c in kids.get(h, []) if (by[c].deprel or "").split(":")[0] != "conj" and not has_subj(c)]
+        while st:
+            d = st.pop(); own.add(d); st += [c for c in kids.get(d, []) if not has_subj(c)]   # a clause of its own is not the infinitive's
+        lo_k, hi_k = starts[k], ends[k]
+        on_line = [x for x in v.toks(lo_k, hi_k) if x.upos != "PUNCT"]
+        if any(not any(x is y for y in s_) for x in on_line if v.off[id(x)] > o):
+            bad.append(o); continue                 # another sentence shares the line (1 Ne 11:34 "; for thus were the twelve")
+        if any(lo_k <= v.off.get(id(x), -1) < hi_k and int(x.id) > h and int(x.id) not in own
+               and (x.deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for x in s_):
+            bad.append(o); continue
+        # a clause coordinated with or set beside the governor or anything above it ("to battle, and great
+        # and terrible was that day", Ether 15:17: "day" is a conj of "go", with a copula and no subject)
+        above, a_ = {g}, g
+        while by.get(a_) is not None and by[a_].head and int(by[a_].head) in by:
+            a_ = int(by[a_].head); above.add(a_)
+        if any(lo_k <= v.off.get(id(x), -1) < hi_k and int(x.id) > h and int(x.id) not in own and x.head
+               and int(x.head) in above and (x.deprel or "").split(":")[0] in ("conj", "parataxis") for x in s_):
+            bad.append(o); continue
+        jw = re.findall(r"[\w'-]+", out[k])
+        if len(jw) - frame_words(jw) > R7_CAP:
+            bad.append(o)
+    return bad
+
+
 def score(v, a, o, b, tys, s, i):
     """(score or None if barred, rank, reasons) for a split of the line span [a, b) at offset o."""
     first, second = v.toks(a, o), v.toks(o, b)
@@ -1642,12 +1731,10 @@ def score(v, a, o, b, tys, s, i):
     aux = {(by[k].form or "").lower() for k in kids[h] if (by[k].deprel or "").startswith("aux")}
     # a TRAILING purpose (a21's scope): the infinitive follows its verb ("Wherefore, I, Nephi, to be
     # obedient … , went" is fronted and stays out)
-    r7inf = R7INF and "to" in ow and rel == "advcl" and gov is not None and gov.upos == "VERB" \
-        and h > int(gov.id) and (gov.lemma or "").lower() in PURPOSE_MOTION and not any((by[c].deprel or "").split(":")[0] == "conj" and c > h and any(
-            (by[m].form or "").lower() == "to" and (by[m].deprel or "") == "mark" for m in kids.get(c, []))
-            for c in kids.get(h, []) + kids.get(int(gov.id), []))
-    # a21 (ii): a member of a parallel series of purposes keeps its line ("to teach the people, and to
-    # worship the Lord their God", Mosiah 18:25 - the parse hangs "to worship" on "gather")
+    r7inf = R7INF and o not in R7_NO and r7_site(h, rel, gov, ow, by, kids)
+    if r7inf:
+        R7_HELD[o] = (s, h, int(gov.id))
+        R7_EVER.add(o)
     if ow & {"because", "for", "lest", "insomuch"} or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}) or r7inf:
         sc -= 2; why.append("join-default: reason / purpose (-2)" + (" [R7: to + VERB on a motion verb]" if r7inf else ""))
         if JD_LOW:
@@ -1834,13 +1921,46 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
 def simulate(lines, sents, band):
     """The verse's lines after the simulation, and the breaks it added with their strength. m90's
     guard is checked on the laid-out lines (reach counts OUTPUT lines, atu-method on aaebb10): a break
-    whose new line fails it is refused and the verse is laid out again."""
+    whose new line fails it is refused and the verse is laid out again.
+    R7 holds take the displacement veto (as m106's pair pass): a verse whose holds would move a break
+    rather than only close one keeps the layout it has without them (silent band, 1 Ne 5:6, Mosiah 18:32)."""
+    global R7INF
+    if not R7INF:
+        return _simulate_r7(lines, sents, band)
+    out1, added1 = _simulate_r7(lines, sents, band)
+    if not R7_EVER:
+        return out1, added1
+    R7INF = False
+    try:
+        out0, added0 = _simulate_r7(lines, sents, band)
+    finally:
+        R7INF = True
+
+    def bnd(ls):
+        acc, b = 0, set()
+        for ln in ls[:-1]:
+            acc += len(al(ln)); b.add(acc)
+        return b
+    return (out1, added1) if bnd(out1) <= bnd(out0) else (out0, added0)
+
+
+R7_EVER = set()
+
+
+def _simulate_r7(lines, sents, band):
     if AICTP_JOIN:
         lines = aictp_join(lines)
     v = Verse(lines, sents)
     forbid = set()
+    R7_NO.clear()
+    R7_EVER.clear()
     for _round in range(8):
+        R7_HELD.clear()
         out, added, offs = _simulate_once(v, lines, band, forbid)
+        r7bad = r7_failures(v, out) if R7INF else []
+        if r7bad:
+            R7_NO.update(r7bad)
+            continue
         bad = bc_failures(v, out, offs) if BC else []
         if not bad:
             return pair_join(v, out), added
@@ -2069,6 +2189,23 @@ def calibrate_new(get):
                     by, kids, span = sp._tree(s)
                     return t, s, by, kids, span, Verse(lines, sents)
         raise AssertionError(f"calibration: {form!r} not in {book} {cv}")
+    # R7 purpose infinitive (atu-method's audit of 7f7b740): joins its known cases and leaves the audited
+    # non-cases exactly as laid out without it
+    if R7INF:
+        must_join = (("mosiah", (18, 32), "assembling themselves together to hear the word of the lord"),
+                     ("alma", (22, 4), "gone to the land of ishmael, to teach the people of lamoni"))
+        leave = (("helaman", (5, 14)), ("mosiah", (5, 5)), ("helaman", (9, 10)), ("ether", (15, 17)),
+                 ("1nephi", (11, 34)), ("mosiah", (18, 25)), ("alma", (45, 18)), ("alma", (43, 26)))
+        on = {k: simulate(*get(*k), "oral")[0] for k in [m[:2] for m in must_join] + list(leave)}
+        globals()["R7INF"] = False
+        try:
+            off = {k: simulate(*get(*k), "oral")[0] for k in leave}
+        finally:
+            globals()["R7INF"] = True
+        for bk, cv, frag in must_join:
+            assert any(frag in x.lower() for x in on[(bk, cv)]), f"calibration: R7 must join {bk} {cv} '{frag}'"
+        for k in leave:
+            assert on[k] == off[k], f"calibration: R7 must leave {k} as laid out"
     # m106 as audited (atu-method eae275f (7)): the pair pass refuses to run unless it joins its known
     # pair and leaves every known non-pair exactly as the engine laid it out
     if PAIR_N:

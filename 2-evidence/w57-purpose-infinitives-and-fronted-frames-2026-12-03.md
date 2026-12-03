@@ -1134,3 +1134,243 @@ default until atu-method's two-lens audit; the default output is unchanged.
   + And it came to pass that on the morrow they did go again to battle, and great and terrible was that day;
 verses changed: 70
 ```
+
+## 4. R7 round 2, on atu-method's two-lens audit of 7f7b740 (both lenses failed it)
+
+Built (SEAM_R7INF, still off):
+1. **Governor on the joined line** - checked after layout (the bc_failures shape, `r7_failures`): a hold
+   is dropped when the governor ends on another line (Hel 5:14, 2 Ne 23:5, 23:9, Alma 8:30; R29 Excl. 5).
+2. **The whole coordination** - no hold when any later purpose infinitive follows in the same clause,
+   whatever its head, tag or "to": a conjunct that is a verb or carries its own "to" (Hel 9:10 "to mourn
+   and to fast", "fast" tagged ADV), or any later "to" + verb before a clause with its own subject
+   (Mosiah 5:5, Mosiah 21:31, Alma 43:26). Found on the way: a comma the parse hangs on the infinitive
+   made its own "to" look like a later one (Mosiah 18:7 had lost its join); the infinitive's first word
+   is now its first non-punctuation word.
+3. **What it is: a join-default (a hold), as a21.** split_line skips a held seam unless the positive
+   signs reach the threshold (2; 1 past the onset), or the line is forced past 25 words (`p is None`), as
+   for every a21 site. The 18:32 / Alma 6:5 "tie" is that release: Alma 6:5's line is forced. The score's
+   -2 is not what holds it; the join-default branch is.
+4. **R7's own list** - `R7_MOTION` is now canon R7's closed `MOTION_VERBS`
+   (`validate_rule_07_inf_merge_ud.py`), replacing the hand-written list: no lay, stand or enter, so
+   "laying traps", "laying on his hands … to preside", "stand open" and "enter into a covenant … to do"
+   (R29's noun-governor case) drop out.
+5. **A later clause on the joined line** drops the hold: another sentence (1 Ne 11:34 "; for thus were
+   the twelve"), a subject outside the infinitive's own words (where a clause with its own subject is
+   never the infinitive's), or a clause coordinated with / set beside the governor or anything above it
+   (Ether 15:17 "and great and terrible was that day": "day" a conj of "go", copula, no subject label).
+6. **"as if"** opens an aside (Alma 45:18): no hold.
+7. **Silent band and cap.** A held line past 26 words drops the hold (Mosiah 18:7, an anchor, is 26;
+   under a73 "And it came to pass" is not counted, so Mormon 3:7 and Mosiah 7:2 are 24 and 23). The
+   displacement veto, as m106's: a verse whose holds would move a break keeps its layout without them.
+   Before it the silent band moved breaks in 5 verses (1 Ne 5:6, Mosiah 7:9, Mosiah 18:32, Alma 51:18,
+   Alma 59:3); after it, none.
+
+Calibration asserted (the switch refuses to run otherwise): joins Mosiah 18:32 and Alma 22:4 (canon's
+example); leaves Hel 5:14, Mosiah 5:5, Hel 9:10, Ether 15:17, 1 Ne 11:34, Mosiah 18:25, Alma 45:18, Alma
+43:26 exactly as laid out without it.
+
+**Result:** read-aloud band 49 verses, every one a clean removal (25,482 -> 25,433), 0 added, 0 moved;
+silent band 12 removals, 0 added, 0 moved; 0 parity mismatches; every anchor and must-not as before; the
+default output unchanged. Mosiah 18:6, 18:7, 18:32 and Alma 22:4 join. Left to judgment, as the audit
+said: Alma 49:25, Alma 5:15. Under-joins from wrong attachments (Mosiah 9:2, Alma 46:31, 52:17, 3 Ne 1:13)
+are for after.
+
+```
+## 1_nephi 5:6 (4 -> 3)
+  - while we journeyed in the wilderness up to the land of Jerusalem,
+  - to obtain the record of the Jews.
+  + while we journeyed in the wilderness up to the land of Jerusalem, to obtain the record of the Jews.
+## 1_nephi 10:7 (2 -> 1)
+  - And he spake also concerning a prophet who should come before the Messiah,
+  - to prepare the way of the Lord--
+  + And he spake also concerning a prophet who should come before the Messiah, to prepare the way of the Lord--
+## 1_nephi 11:28 (5 -> 4)
+  - and the multitudes were gathered together
+  - to hear him;
+  + and the multitudes were gathered together to hear him;
+## 1_nephi 11:35 (6 -> 5)
+  - yea, behold the house of Israel hath gathered together
+  - to fight against the twelve apostles of the Lamb.
+  + yea, behold the house of Israel hath gathered together to fight against the twelve apostles of the Lamb.
+## 1_nephi 12:2 (5 -> 4)
+  - And it came to pass that I beheld multitudes gathered together
+  - to battle, one against the other;
+  + And it came to pass that I beheld multitudes gathered together to battle, one against the other;
+## 1_nephi 13:17 (2 -> 1)
+  - And I beheld that their mother Gentiles were gathered together upon the waters, and upon the land also,
+  - to battle against them.
+  + And I beheld that their mother Gentiles were gathered together upon the waters, and upon the land also, to battle against them.
+## 1_nephi 16:18 (6 -> 5)
+  - And it came to pass that as I, Nephi, went forth
+  - to slay food,
+  + And it came to pass that as I, Nephi, went forth to slay food,
+## 1_nephi 17:48 (11 -> 10)
+  - and as they came forth
+  - to lay their hands upon me
+  + and as they came forth to lay their hands upon me
+## jacob 2:8 (3 -> 2)
+  - And it supposeth me that they have come up hither
+  - to hear the pleasing word of God,
+  + And it supposeth me that they have come up hither to hear the pleasing word of God,
+## words_of_mormon 1:13 (6 -> 5)
+  - And it came to pass also that the armies of the Lamanites came down out of the land of Nephi,
+  - to battle against his people.
+  + And it came to pass also that the armies of the Lamanites came down out of the land of Nephi, to battle against his people.
+## mosiah 7:2 (2 -> 1)
+  - And it came to pass that king Mosiah granted that sixteen of their strong men might go up to the land of Lehi-Nephi,
+  - to inquire concerning their brethren.
+  + And it came to pass that king Mosiah granted that sixteen of their strong men might go up to the land of Lehi-Nephi, to inquire concerning their brethren.
+## mosiah 7:9 (7 -> 6)
+  - who came up out of the land of Zarahemla
+  - to inherit this land,
+  + who came up out of the land of Zarahemla to inherit this land,
+## mosiah 9:17 (4 -> 3)
+  - Yea, in the strength of the Lord did we go forth
+  - to battle against the Lamanites;
+  + Yea, in the strength of the Lord did we go forth to battle against the Lamanites;
+## mosiah 10:9 (6 -> 5)
+  - should gather themselves together
+  - to go to battle against the Lamanites;
+  + should gather themselves together to go to battle against the Lamanites;
+## mosiah 18:6 (2 -> 1)
+  - And it came to pass that as many as believed him went thither
+  - to hear his words.
+  + And it came to pass that as many as believed him went thither to hear his words.
+## mosiah 18:7 (5 -> 4)
+  - And it came to pass after many days there were a goodly number gathered together at the place of Mormon,
+  - to hear the words of Alma.
+  + And it came to pass after many days there were a goodly number gathered together at the place of Mormon, to hear the words of Alma.
+## mosiah 18:32 (6 -> 5)
+  - Therefore on the day that they were assembling themselves together
+  - to hear the word of the Lord
+  + Therefore on the day that they were assembling themselves together to hear the word of the Lord
+## mosiah 20:7 (4 -> 3)
+  - and they went up to the land of Nephi
+  - to destroy the people of Limhi.
+  + and they went up to the land of Nephi to destroy the people of Limhi.
+## mosiah 20:24 (5 -> 4)
+  - Let us go forth
+  - to meet my people, without arms;
+  + Let us go forth to meet my people, without arms;
+## mosiah 21:7 (4 -> 3)
+  - and went forth against the Lamanites
+  - to drive them out of their land.
+  + and went forth against the Lamanites to drive them out of their land.
+## mosiah 28:6 (4 -> 3)
+  - if he should let his sons go up among the Lamanites
+  - to preach the word.
+  + if he should let his sons go up among the Lamanites to preach the word.
+## alma 2:6 (3 -> 2)
+  - And thus they did assemble themselves together
+  - to cast in their voices concerning the matter;
+  + And thus they did assemble themselves together to cast in their voices concerning the matter;
+## alma 12:14 (9 -> 8)
+  - to fall upon us
+  - to hide us from his presence.
+  + to fall upon us to hide us from his presence.
+## alma 16:11 (6 -> 5)
+  - And now so great was the scent thereof that the people did not go in
+  - to possess the land of Ammonihah for many years.
+  + And now so great was the scent thereof that the people did not go in to possess the land of Ammonihah for many years.
+## alma 19:7 (6 -> 5)
+  - Therefore, he went in
+  - to see the king
+  + Therefore, he went in to see the king
+## alma 19:22 (6 -> 5)
+  - and went forth that he might let it fall upon Ammon,
+  - to slay him;
+  + and went forth that he might let it fall upon Ammon, to slay him;
+## alma 21:6 (8 -> 7)
+  - and we do assemble ourselves together
+  - to worship God.
+  + and we do assemble ourselves together to worship God.
+## alma 21:15 (4 -> 3)
+  - And they went forth again
+  - to declare the word,
+  + And they went forth again to declare the word,
+## alma 22:4 (4 -> 3)
+  - he has gone to the land of Ishmael,
+  - to teach the people of Lamoni.
+  + he has gone to the land of Ishmael, to teach the people of Lamoni.
+## alma 22:7 (9 -> 8)
+  - and I have granted unto them that they should build sanctuaries, that they may assemble themselves together
+  - to worship him.
+  + and I have granted unto them that they should build sanctuaries, that they may assemble themselves together to worship him.
+## alma 25:13 (5 -> 4)
+  - and many of them came over
+  - to dwell in the land of Ishmael and the land of Nephi,
+  + and many of them came over to dwell in the land of Ishmael and the land of Nephi,
+## alma 26:23 (4 -> 3)
+  - we go up to the land of Nephi,
+  - to preach unto our brethren, the Lamanites,
+  + we go up to the land of Nephi, to preach unto our brethren, the Lamanites,
+## alma 31:7 (5 -> 4)
+  - and these are the names of those who went with him among the Zoramites,
+  - to preach unto them the word.
+  + and these are the names of those who went with him among the Zoramites, to preach unto them the word.
+## alma 45:22 (4 -> 3)
+  - Therefore, Helaman and his brethren went forth
+  - to establish the church again in all the land,
+  + Therefore, Helaman and his brethren went forth to establish the church again in all the land,
+## alma 47:1 (8 -> 7)
+  - that they should gather themselves together again
+  - to go to battle against the Nephites.
+  + that they should gather themselves together again to go to battle against the Nephites.
+## alma 47:22 (6 -> 5)
+  - Amalickiah caused that his servants should go forth
+  - to meet the king.
+  + Amalickiah caused that his servants should go forth to meet the king.
+## alma 51:18 (5 -> 4)
+  - insomuch that as they did lift their weapons of war
+  - to fight against the men of Moroni
+  + insomuch that as they did lift their weapons of war to fight against the men of Moroni
+## alma 56:5 (3 -> 2)
+  - and we have come forth
+  - to defend our country.
+  + and we have come forth to defend our country.
+## alma 56:23 (7 -> 6)
+  - therefore we were desirous, if they should pass by us,
+  - to fall upon them in their rear,
+  + therefore we were desirous, if they should pass by us, to fall upon them in their rear,
+## alma 59:3 (4 -> 3)
+  - desiring that he should cause men to be gathered together
+  - to strengthen Helaman, or the armies of Helaman,
+  + desiring that he should cause men to be gathered together to strengthen Helaman, or the armies of Helaman,
+## helaman 1:17 (5 -> 4)
+  - and did cause that they should march down to the land of Zarahemla
+  - to battle against the Nephites.
+  + and did cause that they should march down to the land of Zarahemla to battle against the Nephites.
+## helaman 1:18 (3 -> 2)
+  - for they had supposed that the Lamanites durst not come into the heart of their lands
+  - to attack that great city Zarahemla.
+  + for they had supposed that the Lamanites durst not come into the heart of their lands to attack that great city Zarahemla.
+## helaman 6:6 (4 -> 3)
+  - and also Nephi and Lehi went into the land northward,
+  - to preach unto the people.
+  + and also Nephi and Lehi went into the land northward, to preach unto the people.
+## helaman 16:3 (3 -> 2)
+  - there were many more who did believe on his words, insomuch that they went away unto Nephi
+  - to be baptized.
+  + there were many more who did believe on his words, insomuch that they went away unto Nephi to be baptized.
+## helaman 16:7 (6 -> 5)
+  - And as they went forth
+  - to lay their hands on him,
+  + And as they went forth to lay their hands on him,
+## 3_nephi 3:22 (6 -> 5)
+  - until they had all gone forth to the place which had been appointed that they should gather themselves together,
+  - to defend themselves against their enemies.
+  + until they had all gone forth to the place which had been appointed that they should gather themselves together, to defend themselves against their enemies.
+## mormon 3:7 (3 -> 2)
+  - And it came to pass that in the three hundred and sixty and first year the Lamanites did come down to the city of Desolation
+  - to battle against us;
+  + And it came to pass that in the three hundred and sixty and first year the Lamanites did come down to the city of Desolation to battle against us;
+## mormon 8:3 (7 -> 6)
+  - and I even remain alone
+  - to write the sad tale of the destruction of my people.
+  + and I even remain alone to write the sad tale of the destruction of my people.
+## ether 10:19 (6 -> 5)
+  - Wherefore they did go into the land southward,
+  - to hunt food for the people of the land,
+  + Wherefore they did go into the land southward, to hunt food for the people of the land,
+verses changed: 49
+```
