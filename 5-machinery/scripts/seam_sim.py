@@ -1379,9 +1379,41 @@ def licensed(v, a, o, b, s, i):
     return grammar_bar(w1, w2, t, rel, gov, by, kids, i, []) is None
 
 
+AICTP_JOIN = os.environ.get("SEAM_AICTP", "1") == "1"
+_FRAME_LEAD = ("and", "but", "now", "thus")
+_FRAME = re.compile(r"^\W*(?:(?:and|but|now|thus)[\s,]+)*it\s+came\s+to\s+pass\W*$", re.I)
+
+
+def frame_words(words):
+    """a73: how many of these words (no punctuation) are the "And it came to pass" frame at their start."""
+    k = 0
+    while k < len(words) and words[k].lower() in _FRAME_LEAD:
+        k += 1
+    if [w.lower() for w in words[k:k + 4]] == ["it", "came", "to", "pass"]:
+        return k + 4
+    return 0
+
+
+def aictp_join(lines):
+    """a73 (Stan 2026-12-03: "the AICTP breaks are wrong; they're breaking something that is
+    intrinsically a temporal framer; they should get special consideration and not be part of the word
+    count; this IS a grammar thing"; reverses a55): a published line that is the frame alone joins the
+    line it frames. a51's other half - a frame opening a new sentence starts a line - stands."""
+    out = []
+    for n, ln in enumerate(lines):
+        if out and _FRAME.match(out[-1]) and not _FRAME.match(ln):
+            out[-1] = out[-1] + " " + ln
+        else:
+            out.append(ln)
+    return out
+
+
 def split_line(v, a, b, band, depth=0, skip=frozenset()):
     """[(start, end, strength-of-the-break-before or None)] for the line span [a, b)."""
-    text_words = len(" ".join(x.form for x in v.toks(a, b) if x.upos != "PUNCT").split())
+    span_words = [x.form for x in v.toks(a, b) if x.upos != "PUNCT"]
+    text_words = len(" ".join(span_words).split())
+    if AICTP_JOIN:
+        text_words -= frame_words(span_words)        # a73: the frame is not part of the word count
     p = pressure(band, text_words)
     if p == 0 or depth > 12:
         return [(a, b, None)]
@@ -1389,6 +1421,10 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     for o, tys, s, i in v.cands:
         if not (a < o < b) or o in skip or o in FORBID:
             continue
+        if AICTP_JOIN:
+            left_w = [x.form.lower() for x in v.toks(a, o) if x.upos != "PUNCT"]
+            if left_w[-4:] == ["it", "came", "to", "pass"]:
+                continue        # a73 [grammar]: the frame is never cut from the clause it frames
         # (atu-method m98, 2026-12-02: a resumption break taken without its opening is tested like
         # any seam - licensed, guarded, scored; the blanket refusal that stood here is dropped)
         sc, rank, why = score(v, a, o, b, tys, s, i)
@@ -1459,6 +1495,8 @@ def simulate(lines, sents, band):
     """The verse's lines after the simulation, and the breaks it added with their strength. m90's
     guard is checked on the laid-out lines (reach counts OUTPUT lines, atu-method on aaebb10): a break
     whose new line fails it is refused and the verse is laid out again."""
+    if AICTP_JOIN:
+        lines = aictp_join(lines)
     v = Verse(lines, sents)
     forbid = set()
     for _round in range(8):
@@ -1677,6 +1715,16 @@ def calibrate_new(get):
                     by, kids, span = sp._tree(s)
                     return t, s, by, kids, span, Verse(lines, sents)
         raise AssertionError(f"calibration: {form!r} not in {book} {cv}")
+    # a73: the published frame-only line joins its clause (Mosiah 18:4); a frame the simulation would
+    # leave at a line's end is refused (Alma 8:14 "…, / it came to pass / while Alma …" before a73)
+    if AICTP_JOIN:
+        for (bk, cv, first) in (("mosiah", (18, 4), "And it came to pass that as many as"),):
+            out_, _ = simulate(*get(bk, cv), "oral")
+            assert out_[0].startswith(first), f"calibration: a73 {bk} {cv} must open '{first}', got {out_[0][:50]!r}"
+        for (bk, cv) in (("alma", (8, 14)), ("mosiah", (18, 4))):
+            out_, _ = simulate(*get(bk, cv), "oral")
+            assert not any(re.search(r"it came to pass\W*$", x, re.I) for x in out_), \
+                f"calibration: a73 {bk} {cv} leaves the frame at a line's end"
     t, s, by, kids, _sp, _v = tok("1nephi", (7, 16), "spoken")
     assert said_slot_filled(t, [], [], by, kids), "calibration: 1 Ne 7:16 'spoken these words' must release the speech bar"
     t, s, by, kids, _sp, _v = tok("alma", (44, 17), "commanded")
