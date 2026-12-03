@@ -1769,6 +1769,7 @@ BARE_AUX = os.environ.get("SEAM_BARE_AUX", "0") == "1"
 QUOTE = os.environ.get("SEAM_QUOTE", "0") == "1"
 M119 = os.environ.get("SEAM_M119", "0") == "1"   # m119: a finite trailing reason clause is an ordinary clause seam
 INSOMUCH_SPLIT = os.environ.get("SEAM_INSOMUCH_SPLIT", "0") == "1"   # F l.127, BOFM-R27 (w67 (a)): insomuch that splits by default
+INSOMUCH_HELD = {("1nephi 16:39", "silent")}   # over-merge lens exclusion; release at the THRESHOLD refit (w75 step 4)
 _DEIXIS = {"i", "me", "my", "mine", "myself", "we", "us", "our", "ours", "thou", "thee", "thy", "thine", "ye", "you",
            "your", "yours", "here", "now"}
 SPEECH_VERBS = {"say", "speak", "cry", "answer", "declare", "testify", "tell", "command", "ask", "swear", "pray",
@@ -2109,7 +2110,10 @@ def score(v, a, o, b, tys, s, i):
     # 2 Ne 9:15, where the parse also gives the clause the frame's own "that") is not - "that" must follow it
     # v2 (atu-method's verdict on 57c940a): only at the seam that OPENS on "insomuch that" - not at every seam
     # whose unit head the marker modifies (v1 reached Alma 30:53's interior "verily" seam and Alma 12:13's "then")
-    if INSOMUCH_SPLIT and i in by and (by[i].form or "").lower() == "insomuch" and i + 1 in by \
+    # held: 1 Ne 16:39 (silent) - the insomuch seam wins the forced split and "food, / that we did not perish" is
+    # lost (over-merge lens, atu-method 2026-12-03); released at the THRESHOLD refit (w75 step 4)
+    if INSOMUCH_SPLIT and (CURRENT_VERSE, CURRENT_BAND) not in INSOMUCH_HELD \
+            and i in by and (by[i].form or "").lower() == "insomuch" and i + 1 in by \
             and (by[i + 1].form or "").lower() == "that" and any(x is by[i] for x in opener):
         join_openers = join_openers - {"insomuch"}
     if ow & join_openers or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}) or r7inf:
@@ -2428,7 +2432,12 @@ def insomuch_mark(out):
     return out
 
 
+CURRENT_BAND = None   # the band simulate is laying out (for band-specific held cases)
+
+
 def simulate(lines, sents, band):
+    global CURRENT_BAND
+    CURRENT_BAND = band
     out, added = _simulate_all(lines, sents, band)
     return (insomuch_mark(out) if INSOMUCH_MARK else out), added
 
