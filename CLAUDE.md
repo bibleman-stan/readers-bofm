@@ -15,8 +15,7 @@ readers, children, and newcomers. Each line renders one **atomic thought unit**
 Pipeline (stage numbers per atu-method m34): `v0` source → `v1` parse (Stanza; the live parse
 is `data/parses/v0-cache/<book>.json`) → clause atoms (`bofm_v1_fabric.py`) → `v2` binding rules →
 `v3` adjudication: correction layers two line-blind LLM readers agreed on, in
-`data/text-files/v3-adjudication/` (`a61-parse-overlay.json` parse fixes, `describe-identify.json`,
-`participle-supplement.json`) → `v4` editorial review (hand-pins, cross-verse merges,
+`data/text-files/v3-adjudication/` (the a61 parse-fix overlay, the describe / identify calls, the participle supplement) → `v4` editorial review (hand-pins, cross-verse merges,
 `data/text-files/v4-editorial/`) → the assembled lines, `data/text-files/v4-assembled/`
 (`bofm_generate.py` writes here) → the w37 seam simulation, `5-machinery/scripts/seam_sim.py`,
 run by `publish_edition.py` (it checks the words are unchanged) → `v5` published edition
@@ -53,7 +52,7 @@ is cheap; see [`4-process/00-improvement-loops.md`](4-process/00-improvement-loo
 ## Live state, and standing facts
 
 **What is live** (which edition, built from what, when) is recorded in one place:
-atu-method's [`2-evidence/deployment-status.md`](../atu-method/2-evidence/deployment-status.md).
+atu-method's [deployment status record](../atu-method/2-evidence/deployment-status.md).
 Read it there and verify against git and the live site. This file keeps no dated snapshot, so it
 cannot go stale the way the 2026-08-07 one did (that one described the coarse pre-w37 edition; the
 w37 seam-simulation edition shipped 2026-12-03, 2b7a325).
