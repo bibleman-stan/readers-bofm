@@ -312,3 +312,28 @@ edition failed it, because the gold test runs on the gold's own correct word tag
 does not have them ("needy" tagged VERB in Alma 1:27). This is the first repair to pass on gold and fail
 on BoFM for that reason. Every future class tested on gold must also be read on BoFM's own tags before it
 is trusted; where a class keys on a tag, it is tested with Stanza's tags on the gold too.
+
+## Narrowing C1 by structural shape (atu-method on 2bfa329): it barely narrows
+
+Shapes from Stanza's own parse and tags only, no punctuation (`lever2_c1_shapes.py`), chosen on the OT
+gold (the example pool; the calibration item Gen 13:2 left out):
+
+| shape | C1 questions | Stanza wrong | error rate |
+|---|---|---|---|
+| member of a different word class (mixed) | 298 | 210 | 70% |
+| more than 3 members (many) | 847 | 495 | 58% |
+| member with its own dependents (heavy) | 908 | 472 | 52% |
+| member with its own conj (nested) | 188 | 108 | 57% |
+| a verb between the members | 13 | 11 | 85% |
+| the member is a verb | 653 | 292 | 45% |
+| more than 8 words apart | 677 | 330 | 49% |
+| **all C1 questions** | **1,345** | **764** | **57%** |
+
+Stanza is wrong on 57% of C1 questions, and every shape sits between 45% and 85%: there is no large set
+of easy lists to cut. Greedy choice reaches 74% of the errors with three shapes (verb between, mixed,
+many: 968 of 1,345 questions) and 92% with four (plus heavy: 1,261). On the NT test the four-shape
+detector keeps 930 of 998 questions at 91% recall of Stanza's errors; on BoFM 4,115 of 4,342. Part of the
+57% is gold convention (about a third of disagreements in the hand checks), so the true error rate is
+lower, but the conclusion holds: C1 is error-dense as it stands. The Gen 20:6 speech-anchor fix, re-run,
+changes no table figure at the precision shown (verified in the gold: "tell" and "heard" now hang on
+"wote").
