@@ -306,3 +306,9 @@ Calls with two readers (Sonnet + Opus): one question per call, 3,980 for the tes
 BoFM; 20 questions per call, 200 and 736. No Isaiah in the example pool: the AV and Tyndale Old Testament
 samples are Genesis 1-22, Numbers 13-20 and Deuteronomy 1-11; Gen 13:2 ("in cattell, in siluer, and in
 gold", a calibration item) comes out of the pool.
+
+**The lesson of this class (atu-method on 2bfa329):** the gold test passed the unguarded repair and the
+edition failed it, because the gold test runs on the gold's own correct word tags and the edition's parse
+does not have them ("needy" tagged VERB in Alma 1:27). This is the first repair to pass on gold and fail
+on BoFM for that reason. Every future class tested on gold must also be read on BoFM's own tags before it
+is trusted; where a class keys on a tag, it is tested with Stanza's tags on the gold too.
