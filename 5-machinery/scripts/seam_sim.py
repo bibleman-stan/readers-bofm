@@ -108,6 +108,11 @@ CAT_OBJ_ING = {"see", "behold", "hear", "watch", "feel", "notice", "observe", "p
                "catch", "keep", "have", "get", "set", "send", "discover", "spy", "leave"}
 POS_MOTION = {"sit", "stand", "lie", "lay", "come", "go", "run", "walk", "ride", "fly", "kneel", "lean", "hurry", "rush",
               "flee", "hasten"}   # "lay": the parse keeps the past of lie as its own lemma (Alma 31:3 "which lay nearly bordering")
+# the m107 guard's motion / posture exemption (a pair of verbs joins when the first is one: "came and stood
+# before me", 1 Ne 8:5), grounded in GKC §120d,g and Quirk §13.98 (atu-method 2-evidence/motion-verb-
+# coordination.md, 977e6cc / 52ac372), which add return ("he returned and digged", Gn 26:18) and arise /
+# rise (§120g). Kept apart from POS_MOTION, which w60 test (3) calibrates on its own cases
+PAIR_MOTION = POS_MOTION | {"return", "arise", "rise"}
 PART_REVIEW_LIST = set()        # w60 review cases (m102: listed), written to part-review.txt
 # a70-style verdicts on test (2)'s cases: both readers "supplementive" -> S-a
 V3_SUPPLEMENT = Path(__file__).resolve().parents[2] / "data/text-files/v3-adjudication/participle-supplement.json"
@@ -1365,7 +1370,7 @@ def pair_site(by, kids, span, i):
     pos = lambda x: "V" if x.upos in ("VERB", "AUX") else x.upos
     if pos(by[r]) != pos(by[h]):
         return None
-    if PAIR_A67 and pos(by[r]) == "V" and (by[r].lemma or "").lower() not in POS_MOTION and all(
+    if PAIR_A67 and pos(by[r]) == "V" and (by[r].lemma or "").lower() not in PAIR_MOTION and all(
             any((by[c].deprel or "").split(":")[0] in _COMPL for c in kids.get(m, [])) for m in (r, h)):
         return None
     n1, n2 = _member_words(r, by, kids), _member_words(h, by, kids)
