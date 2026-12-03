@@ -1386,6 +1386,11 @@ def generate(book, chap=None, stage="v2"):
 
 OUT_DIR = REPO / "data" / "text-files" / "v5-published"
 V1_OUT_DIR = REPO / "data" / "text-files" / "v1-clauses"
+# Since the w37 simulation shipped (Stan 2026-12-03, "ship the preview version; it's an improvement"), this
+# generator's output is the simulation's BASE, not the edition: it is written to v4-assembled/ (binding
+# rules + the v4 editorial pins, assembled), and publish_edition.py lays it out with seam_sim.py into
+# v5-published/, which the build and the validators read. Writing here never touches the published text.
+ASSEMBLED_DIR = REPO / "data" / "text-files" / "v4-assembled"
 
 
 def _published_target(book):
@@ -1410,7 +1415,7 @@ def _stage_target(book, stage):
     builds or deploys from (build_book.py + the validators read booklist.txt, so
     they never see this directory)."""
     v2 = _published_target(book)
-    return v2 if stage != "v1" else V1_OUT_DIR / v2.name
+    return ASSEMBLED_DIR / v2.name if stage != "v1" else V1_OUT_DIR / v2.name
 
 
 CONLLU_OUT = REPO / "data" / "parses" / "v0-cache-conllu"
@@ -1471,7 +1476,7 @@ def build_all(stage="v2"):
             write_conllu(b)
         print(f"built {b}", flush=True)
     print(f"DONE: {len(BOOKFILE)} books -> "
-          f"{V1_OUT_DIR if stage == 'v1' else OUT_DIR}")
+          f"{V1_OUT_DIR if stage == 'v1' else ASSEMBLED_DIR} (publish with 5-machinery/scripts/publish_edition.py)")
 
 
 def _pop_stage(argv):
