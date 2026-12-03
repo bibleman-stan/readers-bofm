@@ -139,7 +139,7 @@ SUPPLEMENT_V3 = set()
 if V3_SUPPLEMENT.exists() and os.environ.get("SEAM_V3", "1") == "1":
     SUPPLEMENT_V3 = {r["key"] for r in json.loads(V3_SUPPLEMENT.read_text(encoding="utf-8"))["cases"]
                      if r["verdict"] == "supplementive"}
-A27 = os.environ.get("SEAM_A27", "1") == "1"   # a27 fronted-if join-default (ratified); 0 = measurement only
+A27 = os.environ.get("SEAM_A27", "0") == "1"   # a27 fronted-if join-default LIFTED by a72 (b) (Stan 2026-12-03, "a72 - b"); 1 = the old join-default
 D4_LOG = []
 D4_CAL_BAD = ("alma", (2, 17))   # the D4 known non-case: "contend with the Nephites / with great strength"                      # the D4 sister matches, counted for the run summary
 GROUND_OLD = os.environ.get("SEAM_GROUND_OLD", "0") == "1"   # A/B only: w47/w50 before the grounding audit (1dc31e0)   # m101 applied (f0ac7f9); on once its calibration gate passes (calibrate_new)
@@ -816,6 +816,10 @@ def participle_status(t, rel, gov, by, kids, i, use_v3=True):
     return "S-a"
 
 
+PREPOSITIONS = {"in", "at", "on", "upon", "unto", "to", "into", "through", "from", "of", "with", "by", "for",
+                "among", "against", "before", "after", "under", "over", "towards", "toward", "about", "concerning"}
+AUX_FORMS = {"had", "hath", "has", "have", "hast", "hadst", "was", "were", "is", "are", "be", "been", "did", "do",
+             "doth", "didst", "shall", "will", "would", "should", "may", "might", "can", "could", "must"}
 FRONT_OBJ = os.environ.get("SEAM_M104", "1") == "1"
 SG = os.environ.get("SEAM_SG", "0") == "1"      # m105: S-g retired; 1 = the pre-m105 engine, measurement only
 FRONT_OBJ_LOG = Counter()
@@ -939,6 +943,25 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # whether a member may take a line
     if lastw.upos in ("ADP", "DET", "AUX", "SCONJ") and lastw.head and int(lastw.head) >= i:
         return "[grammar] the line ends on a preposition, determiner, auxiliary or subordinator whose word is on the next line"
+    # the same, where the parse hides it (found by the ship's per-violation set-diff, 2026-12-03):
+    # a preposition sharing its object with the next line's coordinated member ("redemption cometh in /
+    # and through the Holy Messiah", 2 Ne 2:6; "those who had come at / and were partaking of the
+    # fruit", 1 Ne 8:27) ...
+    # (two prepositions sharing one object; a verb particle - "broke through / and fled", "came over / and
+    # dwelt" - needs nothing after it and stays free)
+    if last in PREPOSITIONS and len(w2) > 1 and w2[0].upos == "CCONJ" and (w2[1].form or "").lower() in PREPOSITIONS:
+        return "[grammar] a preposition is cut from the object it shares with the next member (in / and through)"
+    # ... and an auxiliary whose verb follows past at most an adverb ("according as he had / before
+    # done", Alma). Main-verb "did" / "had" stays free: "he did / according as the Lord had commanded
+    # him", "if I had / I would give"
+    if last in AUX_FORMS and (lastw.upos == "AUX" or (lastw.lemma or "").lower() in ("have", "be", "do")):
+        for x in w2[:3]:
+            if x.upos in ("ADV", "SCONJ", "PART"):  # "had / before done": the parse tags "before" SCONJ
+                continue
+            f_ = (x.form or "").lower()
+            if x.upos == "VERB" and f_ != (x.lemma or "").lower() and not f_.endswith("ing"):
+                return "[grammar] an auxiliary is cut from its verb (had / before done)"
+            break
     # an auxiliary or copula on one line and its verb or predicate on the other, in either order:
     # "did my brother Laman / stir up" (inverted), "blessed / are ye" (the a64 blind read)
     # (token identity, not ids: a line can hold words of two sentences, whose ids repeat)
@@ -1366,6 +1389,12 @@ PAIR_N = int(os.environ.get("SEAM_PAIR_N", "0"))        # m106 (a): OFF after bo
 PAIR_A67 = os.environ.get("SEAM_PAIR_A67", "1") == "1"   # m107 (open for Stan): 1 = two verbs that each carry their own complement do not join
 PAIR_LOG = []
 PAIR_N_SAVED = 0
+# m108 design space, measurement only (default V0 = the audited rule): V1 the literature's closed class at
+# any size, otherwise the size bound alone; V2 = V1 plus m107's forced split for both-complement pairs
+PAIR_VARIANT = os.environ.get("SEAM_PAIR_VARIANT", "V0")
+# the wiki's closed class (w63, wiki/seam.md): Hopper go / come / stand / sit / try; de Vos go / sit / come;
+# the Hebrew grammars' return, add, hasten, rise (early)
+PAIR_CLOSED = {"go", "come", "stand", "sit", "try", "return", "add", "hasten", "rise", "arise"}
 PAIR_OUT = ("cc", "punct", "conj")
 
 
@@ -1459,8 +1488,21 @@ def pair_site(by, kids, span, i):
     # m107 as ruled: "lay" with an object is not posture ("lay snares and catch fowls", Ether 2:2)
     motion = (by[r].lemma or "").lower() in PAIR_MOTION and not (
         (by[r].lemma or "").lower() == "lay" and any((by[c].deprel or "").split(":")[0] == "obj" for c in kids.get(r, [])))
-    if PAIR_A67 and pos(by[r]) == "V" and not motion and all(
-            any((by[c].deprel or "").split(":")[0] in _COMPL for c in kids.get(m, [])) for m in (r, h)):
+    both_compl = pos(by[r]) == "V" and all(
+        any((by[c].deprel or "").split(":")[0] in _COMPL for c in kids.get(m, [])) for m in (r, h))
+    if PAIR_VARIANT in ("V1", "V2"):
+        # m108 design space (atu-method 13c6e53; the wiki's w63 sweep, f7534ab): a BARE first verb of the
+        # literature's closed class - nothing of its own but a particle or adverb ("come up and", "stand
+        # there and"), nothing between "and" and the second verb - joins at any size
+        cc_h = min(c for c in kids.get(h, []) if (by[c].deprel or "") == "cc")
+        bare = (by[r].lemma or "").lower() in PAIR_CLOSED and not any(
+            (by[c].deprel or "").split(":")[0] not in ("nsubj", "aux", "cc", "punct", "compound", "advmod", "expl", "conj", "mark")
+            for c in kids.get(r, [])) and not any(j in by and by[j].upos != "PUNCT" for j in range(cc_h + 1, h))
+        if bare:
+            return f"{by[r].form} / {by[h].form} (closed class)"
+        if PAIR_VARIANT == "V2" and both_compl:
+            return None                                 # m107's forced split, no motion exemption
+    elif PAIR_A67 and both_compl and not motion:
         return None
     n1, n2 = _member_words(r, by, kids), _member_words(h, by, kids)
     if n1 <= PAIR_N and n2 <= PAIR_N:
@@ -1471,13 +1513,20 @@ def pair_site(by, kids, span, i):
 def _unit_head_of(i, by, kids, span):
     """The unit a line starting at token i opens: the highest head whose span starts at i (past its
     coordinator and punctuation)."""
+    # i may be the unit's first word, its first word past punctuation (a comma the parse hangs on the
+    # conjunct: ", and destroyeth", 1 Ne 17:37), or its first word past punctuation and its coordinator
     best = None
     for k in by:
         lo = span[k][0]
+        starts = {lo}
+        while lo in by and by[lo].upos == "PUNCT" and lo < span[k][1]:
+            lo += 1
+        starts.add(lo)
         while lo in by and (by[lo].upos == "PUNCT" or ((by[lo].deprel or "") == "cc" and by[lo].head and int(by[lo].head) == k)) \
                 and lo < span[k][1]:
             lo += 1
-        if (lo == i or span[k][0] == i) and (best is None or span[k][1] - span[k][0] > span[best][1] - span[best][0]):
+        starts.add(lo)
+        if i in starts and (best is None or span[k][1] - span[k][0] > span[best][1] - span[best][0]):
             best = k
     return best, by, kids, span
 
@@ -1583,7 +1632,8 @@ def r7_site(h, rel, gov, ow, by, kids):
     will, / and to be obedient", Mosiah 5:5; "to battle …, / to defend their lands", Alma 43:26)."""
     if "to" not in ow or rel != "advcl" or gov is None or gov.upos != "VERB" or h < int(gov.id):
         return False
-    if (gov.lemma or "").lower() not in R7_MOTION or ow & {"as", "if"}:
+    if (not (W57D != "0" and W57D_R7FOLD) and (gov.lemma or "").lower() not in R7_MOTION) or ow & {"as", "if"}:
+        # w57 (d): BOFM-R7 folds into the purpose keep-reason - any governing verb, not the motion list
         return False
     # a coordinated member - a verb, or anything carrying its own "to" ("to mourn and to fast", Hel 9:10,
     # where the parse tags "fast" ADV and "to" case)
@@ -1651,7 +1701,7 @@ def r7_failures(v, out):
                and int(x.head) in above and (x.deprel or "").split(":")[0] in ("conj", "parataxis") for x in s_):
             bad.append(o); continue
         jw = re.findall(r"[\w'-]+", out[k])
-        if len(jw) - frame_words(jw) > R7_CAP:
+        if len(jw) - frame_words(jw) > (W57D_CEIL if W57D != "0" else R7_CAP):
             bad.append(o)
     return bad
 
@@ -1845,6 +1895,34 @@ def licensed(v, a, o, b, s, i):
 
 
 AICTP_JOIN = os.environ.get("SEAM_AICTP", "1") == "1"
+# atu-nlp-wiki w57 (d) (Stan 2026-12-03 "w57 - d"), narrowed by w59 (a) ("on w59 - 18:5, 18:28 both look
+# correct in their longer form"); framework §2 size, atu-method 08b55dd / 1564290. MEASUREMENT behind
+# SEAM_W57D until Stan sees which of his marked joins change. Length is a cost on keeping a line whole,
+# never a reason to split, and acts at clause seams (S-a) only:
+#   - past the strong point (W57D_STRONG words, frame formulas not counted) a clause seam is taken unless a
+#     named keep-reason holds it, and a keep-reason holds only up to its word ceiling (W57D_CEIL);
+#   - a seam below the clause keeps w37 (5): it still needs a motivation, and past the outer bound it is
+#     not forced (w59 (a): "length pressure alone never reaches it");
+#   - V1: the keep-reasons are the ratified join-defaults only (a21 purpose / reason, BOFM-R7 folded in:
+#     any matrix verb, finite or not); V2: every named counterforce in the score is a keep-reason too.
+# With it: BOFM-R7's motion list goes (any governing verb), its cap is the purpose ceiling; the no-count
+# rule covers the closed frame list (a lone "behold", w62; speech and performative frames); and a73 is a
+# strong default (w66 (1)): a line ending on the frame is penalized A73_PEN, not barred.
+W57D = os.environ.get("SEAM_W57D", "0")          # "0" off | "V1" | "V2"
+W57D_STRONG = int(os.environ.get("SEAM_W57D_STRONG", "13"))   # w40's strong point, about 13 words
+W57D_CEIL = int(os.environ.get("SEAM_W57D_CEIL", "25"))       # a keep-reason's ceiling; 25 = the outer bound
+A73_PEN = int(os.environ.get("SEAM_A73_PEN", "4"))
+W59_STRICT = os.environ.get("SEAM_W59_STRICT", "0") == "1"   # below the clause, no size pressure at all
+W59_OUTER = os.environ.get("SEAM_W59_OUTER", "0") == "1"     # below the clause, no pressure past the outer bound
+# BOFM-R7's fold to ANY governing verb waits on its detector: the parse's purpose call is 56% precise on
+# the AV gold, R7's motion test 80% (2-evidence/w57d-purpose-call-on-gold, d643946), and Stan's m112 on
+# the unreliable call is open. Measured behind SEAM_W57D_R7FOLD; off, R7 keeps its motion test.
+W57D_R7FOLD = os.environ.get("SEAM_W57D_R7FOLD", "0") == "1"
+W57D_LOG = Counter()
+_SPEECH_FRAMES = (("verily", "i", "say", "unto", "you"), ("verily", "verily", "i", "say", "unto", "you"),
+                  ("i", "say", "unto", "you"), ("i", "say", "unto", "thee"), ("verily", "i", "say", "unto", "thee"),
+                  ("thus", "saith", "the", "lord", "god"), ("thus", "saith", "the", "lord"),
+                  ("saith", "the", "lord", "god"), ("saith", "the", "lord"))
 _FRAME_LEAD = ("and", "but", "now", "thus")
 _FRAME = re.compile(r"^\W*(?:(?:and|but|now|thus)[\s,]+)*it\s+came\s+to\s+pass\W*$", re.I)
 
@@ -1857,6 +1935,32 @@ def frame_words(words):
     if [w.lower() for w in words[k:k + 4]] == ["it", "came", "to", "pass"]:
         return k + 4
     return 0
+
+
+def frame_words_tok(toks):
+    """w57 (d)'s closed frame list, counted at a line's start: a73's frame; a lone "behold" (one followed
+    by punctuation, w62); a speech or performative frame (_SPEECH_FRAMES). Leading and / but / now / for /
+    yea / o count with the frame they open. Returns the number of words not to count."""
+    ws = [(x.form or "").lower() for x in toks]
+    punct = [x.upos == "PUNCT" for x in toks]
+    n, k, words = 0, 0, 0
+    while True:
+        while k < len(ws) and punct[k]:
+            k += 1
+        j, lead = k, 0
+        while j < len(ws) and (ws[j] in ("and", "but", "now", "for", "yea", "o") or punct[j]):
+            lead += not punct[j]; j += 1
+        if ws[j:j + 4] == ["it", "came", "to", "pass"]:
+            n += lead + 4; k = j + 4; continue
+        if j < len(ws) and ws[j] == "behold" and j + 1 < len(ws) and punct[j + 1]:
+            n += lead + 1; k = j + 1; continue
+        f = next((f for f in _SPEECH_FRAMES if tuple(w for w, p in zip(ws[j:j + 12], punct[j:j + 12]) if not p)[:len(f)] == f), None)
+        if f:
+            m, c = j, 0
+            while c < len(f):
+                c += not punct[m]; m += 1
+            n += lead + len(f); k = m; continue
+        return n
 
 
 def aictp_join(lines):
@@ -1873,11 +1977,50 @@ def aictp_join(lines):
     return out
 
 
+def w57d_keeps(why):
+    """The named keep-reasons a seam's reasons carry (w57 (d)). V1: the ratified join-defaults only (a21,
+    with BOFM-R7 folded in) and a73's frame default. V2: also every named counterforce (a negative weight)."""
+    ks = [w for w in why if w.startswith("join-default:") or w == "W57D_KEEP"]
+    if W57D == "V2":
+        ks += [w for w in why if re.search(r"\(-\d", w) and not w.startswith("join-default:")]
+    return ks
+
+
+def w57d_decide(sc, p, why, tys, n, band):
+    """'take' | 'skip' | 'score' for the best seam of a line of n counted words (w57 (d), w59 (a))."""
+    clause = "S-a" in tys
+    if not clause and W59_STRICT:
+        # the strict reading of w59 (a), measured: below the clause size adds nothing at all - the seam's
+        # own motivations must reach the threshold
+        return "take" if (sc >= THRESHOLD and not any(w.startswith("join-default:") for w in why)) else "skip"
+    if not clause:
+        # w59 (a): below the clause, w37 (5) stands - a motivation is needed and length never forces it
+        if p is None:
+            last = 0 if W59_OUTER else BANDS[band][-1][1]
+            if sc + last < THRESHOLD:
+                W57D_LOG["phrase seam not forced past the outer bound"] += 1
+                return "skip"
+            return "take"
+        return "score"
+    if n <= W57D_STRONG:
+        return "score"
+    keeps = w57d_keeps(why)
+    if not keeps:
+        return "take"
+    if n > W57D_CEIL or p is None:
+        W57D_LOG["keep-reason past its ceiling"] += 1
+        return "take"
+    W57D_LOG["held by a keep-reason"] += 1
+    return "score"           # held: the ordinary decision (a join-default's positive signs; the threshold)
+
+
 def split_line(v, a, b, band, depth=0, skip=frozenset()):
     """[(start, end, strength-of-the-break-before or None)] for the line span [a, b)."""
     span_words = [x.form for x in v.toks(a, b) if x.upos != "PUNCT"]
     text_words = len(" ".join(span_words).split())
-    if AICTP_JOIN:
+    if W57D != "0":
+        text_words -= frame_words_tok(v.toks(a, b))  # w57 (d): the closed frame list is not counted
+    elif AICTP_JOIN:
         text_words -= frame_words(span_words)        # a73: the frame is not part of the word count
     p = pressure(band, text_words)
     if p == 0 or depth > 12:
@@ -1886,27 +2029,39 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     for o, tys, s, i in v.cands:
         if not (a < o < b) or o in skip or o in FORBID:
             continue
+        frame_end = False
         if AICTP_JOIN:
             left_w = [x.form.lower() for x in v.toks(a, o) if x.upos != "PUNCT"]
             if left_w and left_w[-1] == "that":
                 left_w = left_w[:-1]     # "And it came to pass that / before the dawn" (Alma 56:39) too
             if left_w[-4:] == ["it", "came", "to", "pass"]:
-                continue        # a73 [grammar]: the frame is never cut from the clause it frames
+                if W57D == "0":
+                    continue    # a73 [grammar]: the frame is never cut from the clause it frames
+                frame_end = True    # w66 (1): a strong default - heavily penalized, not barred
         # (atu-method m98, 2026-12-02: a resumption break taken without its opening is tested like
         # any seam - licensed, guarded, scored; the blanket refusal that stood here is dropped)
         sc, rank, why = score(v, a, o, b, tys, s, i)
         if sc is None:
             continue
+        if frame_end:
+            sc -= A73_PEN; why = why + [f"[default a73, w66 (1)] the line ends on the frame (-{A73_PEN})", "W57D_KEEP"]
         n1 = len([x for x in v.toks(a, o) if x.upos != "PUNCT"]); n2 = len([x for x in v.toks(o, b) if x.upos != "PUNCT"])
         # rank first (Levelt-1989 p.304: a clause end before a phrase end), then the score, then
         # balance, then the earlier seam: a weak seam is never taken while a clause seam in the same
         # line goes unused (blind reading audit, 2026-12-02)
         key = (rank, sc, -abs(n1 - n2), -o)
         if best is None or key > best[0]:
-            best = (key, o, sc, why, s, i)
+            best = (key, o, sc, why, s, i, tys)
     if best is None:
         return [(a, b, None)]
-    (_k, o, sc, why, s, i) = best
+    (_k, o, sc, why, s, i, tys) = best
+    d57 = w57d_decide(sc, p, why, tys, text_words, band) if W57D != "0" else "score"
+    if d57 == "skip":
+        return split_line(v, a, b, band, depth, skip | {o})
+    if d57 == "take":
+        why = why + ["w57 (d): no keep-reason holds past the strong point"]
+        W57D_LOG["taken"] += 1
+    # d57 == "score": the ordinary decision below
     # atu-method m91 rev 2 (proposal, measured behind SEAM_JD_LOW): at a join-default site in a line
     # past the oral span, the threshold is 1
     # framework §2 step 3 (atu-method on 05a652c): at a site a ratified join-default holds, "the join
@@ -1914,7 +2069,9 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     # author marker - reach the threshold": 2, or 1 inside a line past the calibrated onset (w36/w37).
     # Seam rank, weights and size pressure do not count there. A held join leaves the line's other
     # seams to be tried.
-    if any(w.startswith("join-default:") for w in why):
+    if d57 == "take":
+        pass
+    elif any(w.startswith("join-default:") for w in why):
         positive = sum(1 for w in why if any(m in w for m in POSITIVE_SIGNS))
         need = 1 if (JD_LOW and text_words > JD_ONSET) else 2
         if positive < need and p is not None:
@@ -2261,7 +2418,7 @@ def calibrate_new(get):
             assert on[k] == off[k], f"calibration: R7 must leave {k} as laid out"
     # m106 as audited (atu-method eae275f (7)): the pair pass refuses to run unless it joins its known
     # pair and leaves every known non-pair exactly as the engine laid it out
-    if PAIR_N:
+    if PAIR_N and PAIR_VARIANT == "V0":   # the audited rule; V1 / V2 are measurements of what it would change
         global PAIR_N_SAVED
         out_on = {}
         for (bk, cv) in (("1nephi", (8, 5)), ("mosiah", (18, 9)), ("1nephi", (2, 4)), ("1nephi", (22, 14)),
@@ -2269,7 +2426,7 @@ def calibrate_new(get):
                          # eee01f6 (7)
                          ("2nephi", (27, 3)), ("3nephi", (18, 9)), ("alma", (5, 10)),
                          # 8e74ea9, hidden series
-                         ("mosiah", (22, 3)), ("alma", (3, 23)), ("3nephi", (1, 11)), ("alma", (14, 20)),
+                         ("mosiah", (22, 3)), ("alma", (3, 23)), ("3nephi", (1, 11)),
                          ("1nephi", (1, 6))):
             out_on[(bk, cv)] = simulate(*get(bk, cv), "oral")[0]
         PAIR_N_SAVED = PAIR_N
@@ -2285,6 +2442,10 @@ def calibrate_new(get):
         # 1 Ne 1:6: the audited fusion "and he saw and heard much; and because of … he did quake" must not
         # form (its other pair, "there came a pillar of fire and dwelt upon a rock", may)
         assert not any(x.lower().startswith("and he saw and heard") for x in out_on[("1nephi", (1, 6))]),             "calibration: m106 must not fuse 1 Ne 1:6 'and he saw and heard much; and because …'"
+        # Alma 14:20: the hidden series "departed / and went their ways, / but came again" stays apart; the
+        # verse's later real pair "many came forth also, and smote them" may join
+        a1420 = simulate(*get("alma", (14, 20)), "oral")[0]
+        assert not any("departed and went" in x for x in a1420), "calibration: m106 must not join Alma 14:20's hidden series"
     # a73: the published frame-only line joins its clause (Mosiah 18:4); a frame the simulation would
     # leave at a line's end is refused (Alma 8:14 "…, / it came to pass / while Alma …" before a73)
     if AICTP_JOIN:
@@ -2295,6 +2456,17 @@ def calibrate_new(get):
             out_, _ = simulate(*get(bk, cv), "oral")
             assert not any(re.search(r"it came to pass,?( that)?\W*$", x, re.I) for x in out_), \
                 f"calibration: a73 {bk} {cv} leaves the frame at a line's end"
+    # w59 (a) (Stan 2026-12-03, "on w59 - 18:5, 18:28 both look correct in their longer form"): under
+    # w57 (d) the two lines stay whole - the anchors (m92) the length cost must not reach. The 18:28 line
+    # is the 18-word one Stan was shown (wiki 5fb0a1c Pending l.34), after the break before "of their own"
+    if W57D != "0" and os.environ.get("SEAM_W57D_DIAG_SKIP59") != "1":   # DIAG: diagnosis runs only, never a report
+        for bk, cv, whole in (("mosiah", (18, 5), "there being near the water a thicket of small trees, where he did hide himself in the daytime from the searches of the king."),
+                              ("mosiah", (18, 28), "of their own free will and good desires towards God, and to those priests that stood in need,")):
+            out_, _ = simulate(*get(bk, cv), "oral")
+            assert any(whole in x for x in out_), f"calibration: w59 (a) {bk} {cv} must keep '{whole[:40]}…' whole"
+        nf = frame_words_tok([type("T", (), {"form": w, "upos": "PUNCT" if w == "," else "X"})() for w in
+                              "And behold , I say unto you , that".split()])
+        assert nf == 6, f"calibration: the frame list must not count 'And behold, I say unto you' (counted {nf})"
     t, s, by, kids, _sp, _v = tok("1nephi", (7, 16), "spoken")
     assert said_slot_filled(t, [], [], by, kids), "calibration: 1 Ne 7:16 'spoken these words' must release the speech bar"
     t, s, by, kids, _sp, _v = tok("alma", (44, 17), "commanded")

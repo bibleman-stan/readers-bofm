@@ -189,8 +189,10 @@ def vetoed(by, i):
 
 
 def published(book):
+    """The simulation's input: the generator's assembled lines (v4-assembled/), not the published edition,
+    which since 2026-12-03 is the simulation's own output (re-reading it would re-split split lines)."""
     out, cur = {}, None
-    for ln in g._published_target(book).read_text(encoding="utf-8").split("\n"):
+    for ln in (g.ASSEMBLED_DIR / g._published_target(book).name).read_text(encoding="utf-8").split("\n"):
         m = re.fullmatch(r"(\d+):(\d+)", ln.strip())
         if m:
             cur = (int(m.group(1)), int(m.group(2))); out[cur] = []
