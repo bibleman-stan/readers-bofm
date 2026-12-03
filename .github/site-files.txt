@@ -14,6 +14,10 @@ books/
 data/search_index.json
 data/stem_index.json
 
+# Preview of the w37 simulation (Stan, 2026-12-03); remove with preview/ when it ships or is dropped.
+preview/index.html
+preview/books/
+
 # Not CNAME: under Actions publishing the custom domain lives in the repo's
 # Pages settings, and Pages never served the CNAME file anyway.
 # audio/ and narration.js retired 2026-12-01 (a50): ~1.5 GB, above the 1 GB Pages limit,
