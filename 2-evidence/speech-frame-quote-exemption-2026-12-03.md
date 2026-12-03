@@ -3062,3 +3062,62 @@ after:
   - (1) person is read from the grammatical subject, not the speaker;
   - (9) the quote root can be any dependent after the verb (obl, advcl, parataxis, conj, ccomp, xcomp).
 - **The rebuild (v3)** follows atu-method's six fixes, with a strengthened calibration: Mosiah 12:37 must be licensed; Alma 21:6, Alma 5:50, Ether 8:24 and Hel 9:2 must not lift.
+
+## v3 (2026-12-03): rebuilt on the six fixes, plus three classes the runs exposed
+
+**What changed in `direct_quote`** (seam_sim.py; default off; the default output is byte-identical, checked on both bands):
+
+*atu-method's six fixes:*
+- **(9)** The quote root must be a ccomp, parataxis or obj of the frame. An obl counts only when it opens on a quote opener (1 Ne 1:13 "Wo"). An advcl, conj or xcomp never counts.
+- **(10)** The frame verb must come before the break.
+- **(1')** Person is read against the speaker:
+  - under a *thou / ye* subject, the first person belongs to the speaker;
+  - a person form inside the frame itself ("spoken unto me") belongs to the frame.
+- **(3')** A complementizer on any clausal dependent of the frame after the break binds.
+- **(4')** An interjection or quote opener between the frame and the quote root is the quote's first word, wherever the parse hangs it. In 2 Ne 16:7 the parse hangs "Lo" on "laid".
+- **The calibration is strengthened:**
+  - Mosiah 12:37 must actually be *licensed* ("unto them, / Have ye");
+  - Alma 21:6, Alma 5:50, Ether 8:24 and Hel 9:2 must record no lift at all;
+  - 2 Ne 16:7 must not break after "Lo,".
+
+*New classes, each found in a run:*
+- **(11) A frame whose speech slot is already filled before the break** does not lift. The slot is filled by a content clause or a noun object. Example: Hel 13:28, "he saith that all is well, / then ye will not find fault", where the parse hangs the main clause on "saith".
+- **(12) An imperative read from structure.** The live parse carries no mood features, so the test is a quote-initial bare verb with no subject, auxiliary or subordinator. Example: Alma 30:44, "Will ye say, / Show unto me a sign".
+- **(13) A passive frame names no speaker.** Example: Alma 63:12, "were written and sent forth …, / save it were", where the parse tags *save* as a bare verb.
+
+**Corpus-wide lifts: 7**, against v2's 28. By quote-root relation: parataxis 6, ccomp 1 (`quote-lifts.txt` from the run):
+
+| verse | frame | the lift | effect |
+|---|---|---|---|
+| Mosiah 12:37 | said | "Now Abinadi said unto them, / Have ye done all this?" | changes the output |
+| Alma 30:44 | say | "Will ye say, / Show unto me a sign" | changes the output |
+| Hel 9:20 | saying | "acknowledge thy fault; saying, / Behold here is money" (9:20b) | changes the output |
+| Hel 11:14 | said | "when I said, / Let there be a famine" | changes the output |
+| Alma 20:5 | said | "unto me-- / Go" | see below |
+| Mosiah 11:20 | saying | — | no change in output |
+| Alma 11:25 | saidst | — | no change in output; held for the dash split |
+
+Of v2's atomicity failures, none lifts now: 1 Ne 11:31, 2 Ne 4:14, Jacob 7:16, Alma 5:50, Alma 21:6, Hel 13:28, Hel 14:26, Ether 8:24, and Hel 9:20a ("Now tell us, / and acknowledge"). 2 Ne 16:7 keeps its published lines: the lift now sits at "Lo", and the 3-word floor refuses "and said: /".
+
+**Lost against v2 (the in-doubt rule binds):** Jacob 5:8. The parse makes "the Lord of the vineyard" the *object* of "saith", so (11) reads the slot as filled. It is also a postposed-subject frame, which class (8) excludes anyway.
+
+**Against the flag-off run:**
+
+| band | verses | breaks added | breaks removed |
+|---|---|---|---|
+| oral | 5 | 4 | 1 |
+| silent | 2 | 2 | 0 |
+
+- Oral changes: Mosiah 12:37, Alma 30:44, Hel 9:20, Hel 11:14 add; Alma 20:5 removes one.
+- Silent changes: Alma 30:44, Hel 11:14.
+- **The one removal is Alma 20:5, a dash interaction, not a join of frame and quote.**
+  - The lift licenses the break before "Go", inside the dash-glued token "me--Go".
+  - With `SEAM_DASH_SPLIT` off, A1 drops that break silently, and the line falls back to "unto me--Go and deliver thy brethren," (the old "Go / and deliver" break is gone).
+  - With `SEAM_QUOTE=1 SEAM_DASH_SPLIT=1` the verse reads "and he said unto me-- / Go and deliver thy brethren," as Skousen has it.
+  - So SEAM_QUOTE should ship only with, or after, SEAM_DASH_SPLIT.
+
+**Skousen** (settled file; overridden or pinned verses left out — Alma 30:44 is overridden):
+- oral: 4 compared, 4 breaks changed, 4 toward / 0 away;
+- silent: 1 compared, 1 toward / 0 away.
+
+Default off. Back to both lenses.
