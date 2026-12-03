@@ -107,6 +107,18 @@ def head_child_index(tree):
                 break
             if cv.base_pos(l) not in ("PUNC", "CONJ", "INTJ") and "PRN" not in l.split("-")[1:]:
                 return i
+    if base in ("IP", "RRC", "FRAG", "VP", "QTP"):
+        lex = [i for i, l in enumerate(labels) if cv.base_pos(l) in cv._VERB_LEX]
+        prd = [i for i, l in enumerate(labels) if l.startswith(("NP-PRD", "ADJP-PRD", "PP-PRD", "IP-PPL"))]
+        auxs = [i for i, l in enumerate(labels) if cv.base_pos(l) in cv._AUX]
+        if not lex and not prd and len(auxs) >= 2:
+            # "so will I doe to you", "that they might haue to accuse him": do / have as the main verb
+            # are tagged DO / HV; the last verb of the chain heads it, the others are its auxiliaries
+            return auxs[-1]
+        if not lex and not prd and not auxs and not any(cv._phrase_base(l) == "IP" for l in labels):
+            cps = [i for i, l in enumerate(labels) if cv._phrase_base(l) == "CP"]
+            if cps and cv.base_pos(labels[0]) == "P":
+                return cps[0]               # "(IP-MAT-PRN (P When) (CP-ADV …))", John 6:24: the clause heads
     if base in ("NP", "NX", "WNP"):
         # a noun phrase made of noun phrases heads on the FIRST (apposition, "his brother Abel"): only
         # when it has no noun word of its own
@@ -126,6 +138,13 @@ def deprel_for(child, parent, is_root_clause=False):
     pb = cv._phrase_base(parent.label()) if isinstance(parent, Tree) else ""
     cb = cv._phrase_base(clabel)
     fset = set(clabel.split("-")[1:])
+    if cb == "IP" and isinstance(child, Tree):
+        words = [t for t in child.subtrees() if cv._is_leaf_tree(t) and cv.base_pos(t.label()) != "PUNC"]
+        if len(words) == 1 and words[0][0].lower() in ("behold", "beholde", "lo", "loe", "loo"):
+            return "discourse"          # "(IP-IMP-PRN (VBI Behold))", John 4:35: UD's discourse word
+    if cv.base_pos(clabel) == "P" and pb == "IP" and isinstance(parent, Tree) and any(
+            isinstance(c, Tree) and cv._phrase_base(c.label()) == "CP" for c in parent):
+        return "mark"
     if pb in ("NP", "NX", "WNP") and cb in ("NP", "NX") and "PRN" in fset:
         return "appos"
     if pb in _PHRASAL and isinstance(parent, Tree) and _coordinated(parent) and cb == cv._phrase_base(
@@ -218,6 +237,29 @@ def unit_info(raw):
     return starts_cc, con, overt, ends
 
 
+def speech_info(raw, cleaned):
+    """(the unit is itself speech, the 1-based token of the last speech clause embedded in it or None,
+    whether that clause has an overt subject). PPCHE marks direct speech -SPE."""
+    top = next((c for c in raw if isinstance(c, Tree) and cv._phrase_base(c.label()) in ("IP", "CP", "FRAG")), None)
+    is_spe = top is not None and "SPE" in top.label().split("-")[1:]
+    if is_spe:
+        return True, None, False
+    pre = []
+    cv.leaves_in_order(cleaned, pre)
+    idx = {id(x): i + 1 for i, x in enumerate(pre)}
+    last = None
+    for t in cleaned.subtrees():
+        if t is not cleaned and cv._phrase_base(t.label()) == "IP" and "SPE" in t.label().split("-")[1:]:
+            last = t                                   # subtrees() is pre-order: the last one found is last
+    if last is None:
+        return False, None, False
+    node = last
+    while not cv._is_leaf_tree(node):
+        node = node[head_child_index(node)]
+    overt = any(isinstance(c, Tree) and c.label().startswith("NP-SBJ") for c in last)
+    return False, idx.get(id(node)), overt
+
+
 def build_file(rel, psd, genre, date):
     text = psd.read_text(encoding="utf-8", errors="replace")
     units = []
@@ -231,10 +273,10 @@ def build_file(rel, psd, genre, date):
             continue
         rows = reattach_nominal_conj(rows)
         if rows:
-            units.append((sid, rows) + unit_info(raw))
+            units.append((sid, rows) + unit_info(raw) + speech_info(raw, cleaned))
     groups, cur = [], []
     for u in units:
-        sid, rows, starts_cc, con, overt, ends = u
+        sid, rows, starts_cc, con, overt, ends = u[:6]
         if cur and not cur[-1][5] and (starts_cc or con):
             cur.append(u)
         else:
@@ -246,7 +288,8 @@ def build_file(rel, psd, genre, date):
     out = []
     for g in groups:
         toks, heads_of_units, off, overt_head, prev_head = [], [], 0, None, None
-        for k, (sid, rows, starts_cc, con, overt, ends) in enumerate(g):
+        sp_root = sp_overt = None
+        for k, (sid, rows, starts_cc, con, overt, ends, is_spe, sp_head, sp_ov) in enumerate(g):
             uroot = None
             for (i, form, upos, xpos, gov, rel_) in rows:
                 if gov == 0:
@@ -259,6 +302,12 @@ def build_file(rel, psd, genre, date):
                 # sentence's first verb ("… concerning him: For some said …", John 7:12)
                 t = toks[uroot - 1]
                 t[4], t[5] = prev_head, "parataxis"
+            elif is_spe and sp_root is not None:
+                # inside direct speech a coordinated clause belongs to the speech, not the narrative verb
+                # ("His disciples said vnto him, Loe, now speakest thou plainly, and speakest no
+                # prouerbe", John 16:29)
+                t = toks[uroot - 1]
+                t[4], t[5] = (sp_overt if (con and sp_overt) else sp_root), "conj"
             else:
                 att = overt_head if (con and overt_head) else root
                 t = toks[uroot - 1]
@@ -267,6 +316,16 @@ def build_file(rel, psd, genre, date):
             if overt or k == 0:
                 overt_head = uroot
             prev_head = uroot
+            if is_spe:
+                if sp_root is None:
+                    sp_root = uroot
+                if overt or sp_overt is None:
+                    sp_overt = uroot
+            elif sp_head:
+                sp_root = sp_head + off
+                sp_overt = sp_head + off if sp_ov else None
+            else:
+                sp_root = sp_overt = None
             off += len(rows)
         out.append({"rel": rel, "file": psd.stem, "period": period(rel, psd.stem), "genre": genre, "date": date,
                     "units": heads_of_units,
@@ -297,6 +356,10 @@ def calibrate():
                           {"wonders": ("shew", "obj"), "signes": ("wonders", "conj"), "blood": ("wonders", "appos"),
                            "fire": ("blood", "conj"), "vapour": ("blood", "conj")}),
                          (["his", "father", "Iacob", "to", "him"], {"kinred": ("father", "conj")}),
+                         ([",", "and", "speakest", "no", "prouerbe"], {"speakest": ("speakest", "conj")}),
+                         (["so", "will", "I", "doe", "to"], {"will": ("doe", "aux")}),
+                         (["Behold", ",", "I", "say", "vnto"], {"Behold": ("Lift", "discourse")}),
+                         (["When", "the", "people", "therefore", "saw"], {"When": ("saw", "mark")}),
                          (["destroying", "the", "men", ",", "women"], {"women": ("men", "conj"), "children": ("men", "conj")}),
                          (["concerning", "him", ":", "For", "some"], {"said": ("was", "parataxis")}),
                          (["Yea", "and", "all", "the", "Prophets"],
