@@ -33,6 +33,26 @@ Last checked against the repo: 2026-12-02.
    wiki's matrix page now describes the w37 design. The self-consistency audit runs, but
    it cannot judge phrase-level breaks.
 
+7a. **Stan's reactions on Mosiah 18 (2026-12-02) are calibration data, not fixes**
+   (Stan: *"just my reactions; i don't want to swat flies; i want you to have some data to
+   feed into criteria/weights"*). Entered in `seam_sim.py` as anchors (his breaks) and
+   must-nots (his joins). The simulation misses all five today; each is fixed only through a
+   criterion or weight that covers its class:
+   - **18:7 "after many days there were …" joined** → item 2 (a verbless time frame anchors
+     the clause after it; Levinsohn's point of departure).
+   - **18:9 "at all times and in all things, and in all places" joined** → a short series of
+     bare phrases stays whole even under a forced break (m84 / w48's all-or-none).
+   - **18:9 "… may be in, / even until death," split** → the parse hangs "even until death"
+     on "that ye may be in" (a61); and whether an *even* + phrase afterthought is an S-c seam
+     (wiki).
+   - **18:10 "that ye will serve him and keep his commandments" joined** → a pair under one
+     subject and modal stays whole in the oral band (the framework's m84 variant (ii), "a pair
+     under one predicate stays whole", here for verbs; Marschall's "grouped by two").
+   - **18:10 "… in the name of the Lord, / as a witness before him …" split** → "as a witness"
+     is an adjunct of *baptized*, which no seam type covers (S-c excludes adjuncts). Evidence
+     for Levelt's "end of a multi-word phrase" as a ranked seam — a wiki question. The parse also
+     misreads "that ye have entered" as a relative on *him* (a61).
+
 ## After Stan judges the simulation, before anything ships
 
 7. **a61 aimed parse check** — queued cases: Mosiah 18:9 (the series misread; "even until

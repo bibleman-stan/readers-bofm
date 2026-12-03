@@ -733,7 +733,11 @@ ANCHORS_SPLIT = {("1nephi", (19, 10)): [
                  ("mosiah", (18, 2)): [["and the redemption", "which was to be brought", "and his resurrection"]],
                  ("mosiah", (18, 4)): [["having received its name", "being in the borders", "having been infested"]],
                  # a63 (a), Stan's own layout: "And I, / even I, whom ye call your king, / am no better ..."
-                 ("mosiah", (2, 26)): [["am no better"]]}
+                 ("mosiah", (2, 26)): [["am no better"]],
+                 # Stan's own lines, 2026-12-02: "... in all places that ye may be in, / even until death,"
+                 ("mosiah", (18, 9)): [["even until death"]],
+                 # and "... being baptized in the name of the Lord, / as a witness before him ..."
+                 ("mosiah", (18, 10)): [["as a witness before him", "that ye will serve him", "that he may pour"]]}
 A19_JOINS = [("mosiah", (2, 21), "that ye may live"), ("mosiah", (2, 21), "yet ye would be"),
              ("mosiah", (12, 33), "if ye keep the commandments"), ("mosiah", (2, 40), "that ye might understand"),
              ("mosiah", (26, 17), "because thou hast established"), ("mosiah", (1, 6), "because we have them"),
@@ -766,7 +770,14 @@ MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that op
             # Stan's sampling chapter, read verse by verse (2026-12-02)
             ("mosiah", (18, 20), "were repentance", None), ("mosiah", (18, 28), "and good desires", None),
             # w51: no seam inside a distributive verbless clause (the detector's known case)
-            ("mosiah", (18, 27), "according to that which he had", None)]
+            ("mosiah", (18, 27), "according to that which he had", None),
+            # Stan's lines, 2026-12-02: the series stays on one line (18:9 "at all times and in all
+            # things, and in all places"); a pair under one modal stays whole (18:10 "that ye will serve
+            # him and keep his commandments"); a short time frame stays with its clause (18:7 "after
+            # many days there were ...", Stan: "feels like it should be attached, but maybe not?")
+            ("mosiah", (18, 9), "and in all things", None),
+            ("mosiah", (18, 10), "and keep his commandments", None),
+            ("mosiah", (18, 7), "there were a goodly number", None)]
 # (Mosiah 18:19 "save it were the things" left this list when the wiki narrowed w50 to exception
 # phrases, 58368cb: a finite exceptive clause is a seam)
 
