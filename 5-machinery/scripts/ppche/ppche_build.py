@@ -247,10 +247,20 @@ def speech_info(raw, cleaned):
     pre = []
     cv.leaves_in_order(cleaned, pre)
     idx = {id(x): i + 1 for i, x in enumerate(pre)}
+    # the last OUTERMOST speech clause: one inside another speech clause ("I wote not who hath done this
+    # thing", Gen 20:6 - "who hath done" is speech too) is not where the speech's coordination hangs
     last = None
-    for t in cleaned.subtrees():
-        if t is not cleaned and cv._phrase_base(t.label()) == "IP" and "SPE" in t.label().split("-")[1:]:
-            last = t                                   # subtrees() is pre-order: the last one found is last
+
+    def walk(t, inside):
+        nonlocal last
+        for c in t:
+            if not isinstance(c, Tree):
+                continue
+            spe = cv._phrase_base(c.label()) == "IP" and "SPE" in c.label().split("-")[1:]
+            if spe and not inside:
+                last = c
+            walk(c, inside or spe)
+    walk(cleaned, False)
     if last is None:
         return False, None, False
     node = last
@@ -357,6 +367,7 @@ def calibrate():
                            "fire": ("blood", "conj"), "vapour": ("blood", "conj")}),
                          (["his", "father", "Iacob", "to", "him"], {"kinred": ("father", "conj")}),
                          ([",", "and", "speakest", "no", "prouerbe"], {"speakest": ("speakest", "conj")}),
+                         (["I", "wote", "not", "who", "hath"], {"tell": ("wote", "conj")}),
                          (["so", "will", "I", "doe", "to"], {"will": ("doe", "aux")}),
                          (["Behold", ",", "I", "say", "vnto"], {"Behold": ("Lift", "discourse")}),
                          (["When", "the", "people", "therefore", "saw"], {"When": ("saw", "mark")}),

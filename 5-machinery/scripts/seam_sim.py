@@ -673,6 +673,19 @@ def repair_verb_conj(s):
         h = by.get(int(t.head))
         if h is None or h.upos not in ("NOUN", "PROPN", "PRON"):
             continue
+        # the mis-tag guard (atu-method on 49a8cf1): a VERB tag alone is not enough - "to the poor, and the
+        # needy, and the sick" (Alma 1:27) has "needy" tagged VERB. The conjunct must carry a verb's own
+        # dependents
+        vdeps = [k for k in s if k.head and str(k.head) == str(t.id)
+                 and (k.deprel or "").split(":")[0] in ("obj", "obl", "aux", "nsubj", "xcomp", "ccomp", "advmod", "compound")]
+        if not vdeps or any((k.deprel or "") == "det" and k.head and str(k.head) == str(t.id) for k in s):
+            continue
+        # a noun that heads its own clause (a copula or a subject on it) is a predicate: a conjunct on it is
+        # a coordinated clause, rightly attached in UD ("their works are in the dark; and they say",
+        # 2 Ne 27:27)
+        if any(k.head and str(k.head) == str(h.id) and (k.deprel or "").split(":")[0] in ("cop", "nsubj", "expl")
+               for k in s):
+            continue
         j, n = int(h.head) if h.head else 0, 0
         while j and j in by and by[j].upos not in ("VERB", "AUX") and n < 10:
             j = int(by[j].head) if by[j].head else 0; n += 1
@@ -2216,6 +2229,19 @@ def calibrate_new(get):
                     by, kids, span = sp._tree(s)
                     return t, s, by, kids, span, Verse(lines, sents)
         raise AssertionError(f"calibration: {form!r} not in {book} {cv}")
+    # the verb-conjunct repair (m109): a true noun-hung verb conjunct moves, a mis-tagged adjective in a
+    # list does not
+    if VCONJ:
+        _l, sents = get("mosiah", (12, 11))
+        Verse(_l, sents)
+        tr = next(t for s_ in sents for t in s_ if (t.form or "").lower() == "trodden")
+        hd = next(t for s_ in sents for t in s_ if str(t.id) == str(tr.head) and any(x is tr for x in s_))
+        assert hd.upos in ("VERB", "AUX"), f"calibration: VCONJ must move Mosiah 12:11 'trodden' off 'beasts' (on {hd.form})"
+        _l, sents = get("alma", (1, 27))
+        Verse(_l, sents)
+        nd = next(t for s_ in sents for t in s_ if (t.form or "").lower() == "needy")
+        hd = next(t for s_ in sents for t in s_ if str(t.id) == str(nd.head) and any(x is nd for x in s_))
+        assert hd.upos not in ("VERB", "AUX"), f"calibration: VCONJ must leave Alma 1:27 'needy' in its list (moved to {hd.form})"
     # R7 purpose infinitive (atu-method's audit of 7f7b740): joins its known cases and leaves the audited
     # non-cases exactly as laid out without it
     if R7INF:
