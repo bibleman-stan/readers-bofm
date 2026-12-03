@@ -47,6 +47,11 @@ across sentences.
 Signs: *subject* the second verb has its own subject or auxiliary; *negated*; *tense* the two differ;
 *between* a word between "and" and the second verb; *one-only* an argument or adjunct of one verb only.
 They license a break; they do not force one.
+*Corrected after atu-method's check (on f58563b):* "one-only" first compared relation labels, so two verbs
+each with its own object showed nothing (1 Ne 17:37); it now compares the dependents themselves, with
+asserts (17:37 must flag one-only; 1 Ne 8:5 "came and stood" must flag neither between nor subject). Read
+that way, one-only marks almost every pair - it does not tell the anchors apart; the subject, tense and
+between signs do.
 
 ### mosiah 18:16
 
@@ -58,7 +63,7 @@ They license a break; they do not force one.
 - **V0**: as N=0
 - **V1**: as N=0
 - **V2**: as N=0
-- verb pairs and two-event signs: baptize + baptized: subject, tense, between, one-only; baptized + filled: subject, between
+- verb pairs and two-event signs: baptize + baptized: subject, tense, between, one-only; baptized + filled: subject, between, one-only
 
 ### mosiah 18:23
 
@@ -92,7 +97,7 @@ They license a break; they do not force one.
 - **V1**:
   > And he raiseth up a righteous nation, and destroyeth the nations of the wicked.
 - **V2**: as N=0
-- verb pairs and two-event signs: raiseth + destroyeth: none
+- verb pairs and two-event signs: raiseth + destroyeth: one-only
 
 ### 1nephi 8:5
 
@@ -184,7 +189,7 @@ They license a break; they do not force one.
   > And it came to pass that he stood before Alma and pled for himself with much boldness.
 - **V1**: as V0
 - **V2**: as N=0
-- verb pairs and two-event signs: stood + pled: none
+- verb pairs and two-event signs: stood + pled: one-only
 
 ### helaman 9:9
 
