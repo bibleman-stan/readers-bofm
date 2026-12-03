@@ -5,7 +5,10 @@ A change is kept only where BOTH readers propose the identical (sentence, token,
 kept changes are applied together and must leave a valid tree (one root per sentence, no cycles,
 every head inside the sentence) - the tree-validity gate; a case that fails it keeps none.
 
-    python 5-machinery/scripts/a61_merge.py <cases.json> <reader-A.json> <reader-B.json>
+    python 5-machinery/scripts/a61_merge.py <cases.json> <reader-A.json> <reader-B.json> [--append]
+
+--append (round 2 on, 2026-12-03): keep the overlay's existing corrections and case records and add this
+round's; a new correction for a token the overlay already corrects is refused, never overwritten.
 
 Writes data/text-files/v3-adjudication/a61-parse-overlay.json (corrections + per-case record). The
 live parse (data/parses/v0-cache-conllu) is not touched: that waits for the shipping gates."""
@@ -66,6 +69,15 @@ def main():
         record.append({"case": name, "A": a.get("verdict"), "B": b.get("verdict"), "agreed_changes": len(agreed),
                        "kept": len(kept), "tree_gate": "pass" if ok else why,
                        "disagreed": sorted((ka | kb) - agreed), "A_reason": a.get("reason", ""), "B_reason": b.get("reason", "")})
+    if "--append" in sys.argv and OUT.exists():
+        old = json.loads(OUT.read_text(encoding="utf-8"))
+        have = {(c["case"], c["sent"], c["id"]) for c in old["corrections"]}
+        clash = [c for c in corrections if (c["case"], c["sent"], c["id"]) in have]
+        assert not clash, f"--append: these tokens are already corrected in the overlay: {clash}"
+        n_old = len(old["corrections"])
+        corrections = old["corrections"] + corrections
+        record = old.get("cases", []) + record
+        print(f"appended to the {n_old} existing corrections")
     OUT.write_text(json.dumps({"about": "a61 aimed parse check - corrections both line-blind UD readers agreed on; "
                                         "read by seam_sim.py only (live v0-cache waits for the shipping gates)",
                                "corrections": corrections, "cases": record}, indent=1, ensure_ascii=False), encoding="utf-8")
