@@ -12,6 +12,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 rel = lambda t: (t.deprel or "").split(":")[0]
 hits = []
+CASES = {}
 
 
 def verses_of(f):
@@ -64,6 +65,17 @@ for book in g.BOOKFILE:
                 base = next((ln for ln in lines if phrase.lower() in ln.lower()), "")
                 forced = len(re.findall(r"[A-Za-z']+", base)) > 25
                 hits.append((book, cv, (by[first].form or ""), " ".join(words)[:60], brk, comp, forced))
+                sent_i = sents.index(s)
+                CASES[(book, cv, tail)] = {
+                    "case": f"{book} {cv[0]}:{cv[1]}",
+                    "text": " ".join(x.form for x in s if str(x.id).isdigit()),
+                    "focus_words": [by[tail].form, t.form, n.form],
+                    "question": (f"The phrase '{' '.join(words)}' has its head '{by[tail].form}' (id {tail}) attached as "
+                                 f"{by[tail].deprel} to '{t.form}' (id {v}), the verb of a relative clause (acl:relcl) on "
+                                 f"'{n.form}' (id {n.id}). Is that attachment right under UD v2, or does the phrase belong "
+                                 f"to another head?"),
+                    "tokens": [{"sent": sent_i, "id": int(x.id), "form": x.form, "lemma": x.lemma, "upos": x.upos,
+                                "head": int(x.head or 0), "deprel": x.deprel} for x in s if str(x.id).isdigit()]}
 cal = [h for h in hits if h[0] == "ether" and h[1] == (1, 43) and h[3].lower().startswith("upon all the face")]
 assert cal, "calibration: Ether 1:43 'upon all the face of the earth' must be found"
 dep = [h for h in hits if h[4]]
@@ -72,3 +84,15 @@ print(f"  of which the SHIPPED layout opens a line on the trailing phrase: {len(
 print(f"  of which the base line holding it is past 25 words (a forced split can fall in the span): {sum(h[6] for h in hits)}")
 for h in dep:
     print(f"  {h[0]} {h[1][0]}:{h[1][1]} | {'comparison' if h[5] else 'main predicate'} | '{h[3]}'")
+if "--cases" in sys.argv:          # a61's input for the layout-dependent cases (atu-method, 2026-12-03)
+    import json
+    out = Path(sys.argv[sys.argv.index("--cases") + 1])
+    sel = [CASES[k] for k in CASES if any(h[0] == k[0] and h[1] == k[1] and h[4] for h in hits)]
+    sel = [c for c in sel if any(c["case"] == f"{h[0]} {h[1][0]}:{h[1][1]}" and h[4] and h[3].split()[0] in c["question"] for h in hits)]
+    out.write_text(json.dumps(sel, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(f"wrote {len(sel)} a61 cases -> {out}")
+if "--watch" in sys.argv:          # the a61 watch set: past 25 words, not layout-dependent today
+    w = [h for h in hits if h[6] and not h[4]]
+    print(f"\na61 watch set ({len(w)}): long-line candidates not layout-dependent today")
+    for h in w:
+        print(f"  {h[0]} {h[1][0]}:{h[1][1]} | '{h[3]}'")
