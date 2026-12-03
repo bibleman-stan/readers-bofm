@@ -1760,22 +1760,35 @@ _BACKSHIFT = {"would", "should", "could", "might", "had", "wouldst", "shouldst",
 _CLAUSE_RELS = ("advcl", "acl", "ccomp", "csubj", "xcomp", "parataxis", "conj")
 
 
+LIFTS = {}          # (verse, frame verb id, quote root id) -> (frame form, quote root deprel); every True verdict
+
+
 def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None):
     """framework §2.1 complement-vs-quote (step 2 (a)'s limit; m33): the speech-frame bar binds a content
     clause - "I say unto you that …", indirect speech, a first-person performative - but a quotative frame
     before DISTINCT direct discourse stands, when a deictic shift shows the quote has its OWN speaker (person,
     address, mood, "here" / "now"), "never by a first- or second-person form that belongs to the frame speaker
     himself" (l.214). Never reads punctuation. In doubt the BoFM reads indirect (a42): binds.
-    Rebuilt on atu-method's two-lens verdict (8 classes): (6) speech verbs only; (2) a relative-clause frame
-    binds; (8) a parenthetical frame (saith the Lord, said he) does not lift; (7) a first-person non-past
-    speech frame is performative and binds, read from lemma and tense; (4) lift only at the quote's own first
-    word, never inside it; (3) a complementizer on the quote anywhere binds; (1) the shift is read in the
-    quote's FIRST clause only, the frame speaker's own person excluded, and a backshifted modal / perfect
-    marks indirect speech; (5) an opening O / behold (an address) is no quote opener."""
+    v2 (8 classes): (6) speech verbs only; (2) a relative-clause frame binds; (8) a parenthetical frame
+    (saith the Lord, said he) does not lift; (7) a first-person non-past speech frame is performative and
+    binds; (4) lift only at the quote's own first word; (3) a complementizer binds; (1) the shift is read in the
+    quote's FIRST clause, and a backshifted modal / perfect marks indirect speech; (5) O / behold is no opener.
+    v3 (atu-method's two-lens verdict on v2): (9) the quote root is a ccomp, parataxis or obj of the frame -
+    an obl only when it opens on a quote opener (1 Ne 1:13 "Wo"), never advcl / conj / xcomp (Hel 9:2
+    "commanded him / to prophesy"); (10) the frame verb stands before the break (Alma 5:50); (1') person is
+    read against the SPEAKER: under a thou / ye subject the first person is the speaker's own (Alma 21:6),
+    and a person form inside the frame itself ("spoken unto me") belongs to the frame; (3') a complementizer
+    on ANY clausal dependent of the frame after the break binds (Ether 8:24 "that ye shall awake"); (4') an
+    interjection the parse hangs on the frame just before the quote ("Lo", 2 Ne 16:7) is the quote's first
+    word."""
     if not QUOTE or by is None:
         return False
     if (verb.lemma or "").lower() not in SPEECH_VERBS:                       # (6)
         return False
+    if not any(x is verb for x in w1):                                       # (10) the frame precedes the break
+        return False
+    if any((by[k].deprel or "").split(":")[-1] == "pass" for k in kids.get(int(verb.id), [])):
+        return False      # (13) a passive frame names no speaker ("were written and sent forth …, / save", Alma 63:12)
     vid, vk = int(verb.id), kids.get(int(verb.id), [])
     vrel = (verb.deprel or "")
     if vrel.startswith("acl") or any(by[k].upos == "PRON" and (by[k].form or "").lower() in (
@@ -1789,47 +1802,101 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None):
     if sform in ("i", "we") and "Tense=Past" not in feats and (verb.form or "").lower() not in (
             "said", "spake", "spoke", "cried", "answered", "told", "commanded", "asked", "prayed", "wrote", "declared"):
         return False                                                         # (7) performative binds
-    # the quote's root: the clause the frame governs after it (ccomp / parataxis / obj), or the one given
-    w2w0 = next((x for x in w2 if x.upos != "PUNCT"), None)
+    w2w = [x for x in w2 if x.upos != "PUNCT"]
+    w1w = [x for x in w1 if x.upos != "PUNCT"]
+    if not w2w:
+        return False
+    b0 = int(w2w[0].id)                                                      # the first word after the break
+
+    def sub(k):
+        out, st = {k}, list(kids.get(k, []))
+        while st:
+            d = st.pop(); out.add(d); st += kids.get(d, [])
+        return out
+    # (3') a complementizer on any clausal dependent of the frame after the break binds
+    for k in vk:
+        if k >= b0 and (by[k].deprel or "").split(":")[0] in _CLAUSE_RELS and any(
+                (by[j].deprel or "") == "mark" and (by[j].form or "").lower() in ("that", "whether", "if")
+                for j in kids.get(k, [])):
+            return False
     if qroot is None:
-        # the frame's dependent after it whose words begin at the break (the parse may hang a quote as ccomp,
-        # parataxis, obj, or as an obl: "saying: Wo, wo, unto Jerusalem", 1 Ne 1:13)
-        def sub(k):
-            out, st = {k}, list(kids.get(k, []))
-            while st:
-                d = st.pop(); out.add(d); st += kids.get(d, [])
-            return out
-        cands = [by[k] for k in vk if k > vid and w2w0 is not None and int(w2w0.id) in sub(k)]
+        cands = [by[k] for k in vk if k > vid and b0 in sub(k)]
         if not cands:
             return False
         qroot = cands[0]
-    qk = kids.get(int(qroot.id), [])
-    # (3) a complementizer anywhere on the quote's root
-    if any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() in ("that", "whether", "if") for k in qk):
+    qrel = (qroot.deprel or "").split(":")[0]
+    span = sub(int(qroot.id))
+    # (4') an interjection or quote opener between the frame and the quote root, wherever the parse hangs it,
+    # is the quote's first word: "said: Lo, / this has touched" (2 Ne 16:7, "Lo" hung on "laid") - unless it is
+    # the frame's own material
+    frame_own = {vid}
+    for k in vk:
+        if k not in span:
+            frame_own |= sub(k)
+    while True:
+        j = min(span) - 1
+        while j > vid and j in by and by[j].upos == "PUNCT":
+            j -= 1
+        if j <= vid or j not in by or j in frame_own or not (
+                (by[j].form or "").lower() in _QUOTE_OPEN or by[j].upos == "INTJ"
+                or (by[j].deprel or "").split(":")[0] in ("discourse", "vocative")):
+            break
+        span |= {j} | {m for m in kids.get(j, []) if by[m].upos == "PUNCT"}
+    words = sorted(j for j in span if by[j].upos != "PUNCT")
+    if not words:
         return False
-    # (4) the break must fall exactly at the quote's first word
-    span, st = {int(qroot.id)}, list(qk)
-    while st:
-        d = st.pop(); span.add(d); st += kids.get(d, [])
-    w2w = [x for x in w2 if x.upos != "PUNCT"]
-    w1w = [x for x in w1 if x.upos != "PUNCT"]
-    if not w2w or int(w2w[0].id) != min(j for j in span if by[j].upos != "PUNCT") or (w1w and int(w1w[-1].id) in span):
+    first_form = (by[words[0]].form or "").lower()
+    if qrel not in ("ccomp", "parataxis", "obj") and not (qrel == "obl" and first_form in _QUOTE_OPEN):
+        return False                                                         # (9)
+    if any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() in ("that", "whether", "if")
+           for k in kids.get(int(qroot.id), [])):                            # (3)
+        return False
+    # (11) the frame's slot for what is said is already filled before the break - a content clause ("he saith
+    # that all is well, / then ye will not find fault", Hel 13:28, where the parse hangs the main clause on the
+    # frame) or a noun object ("had spoken these words") - so what follows is not its quote
+    for k in vk:
+        if k < b0 and k not in span:
+            r = (by[k].deprel or "").split(":")[0]
+            if r in ("ccomp", "csubj") or (r == "obj" and by[k].upos in ("NOUN", "PROPN")) or (
+                    r in _CLAUSE_RELS and any((by[j].deprel or "") == "mark" and (by[j].form or "").lower() in (
+                        "that", "whether", "if") for j in kids.get(k, []))):
+                return False
+    if b0 != words[0] or (w1w and int(w1w[-1].id) in span):                 # (4)
         return False
     # (1) the quote's first clause: its root and dependents, nested clauses left out
     first = {int(qroot.id)}
-    st = [k for k in qk if (by[k].deprel or "").split(":")[0] not in _CLAUSE_RELS]
+    st = [k for k in kids.get(int(qroot.id), []) if (by[k].deprel or "").split(":")[0] not in _CLAUSE_RELS]
     while st:
         d = st.pop(); first.add(d)
         st += [k for k in kids.get(d, []) if (by[k].deprel or "").split(":")[0] not in _CLAUSE_RELS]
     fw = [(by[j].form or "").lower() for j in sorted(first) if by[j].upos != "PUNCT"]
-    own = _FIRST if sform in ("i", "we", "me", "us") else set()             # the frame speaker's own person
+    # (1') the speaker's own person: the frame subject's, the first person under a thou / ye subject, and any
+    # person form inside the frame itself (outside the quote)
+    own = set()
+    if sform in ("i", "we", "me", "us"):
+        own |= _FIRST
+    if sform in _SECOND:
+        own |= _FIRST
+    frame_forms = {(by[j].form or "").lower() for k in vk if k not in span and k < b0 for j in sub(k)}
+    if frame_forms & _FIRST:
+        own |= _FIRST
+    if frame_forms & _SECOND:
+        own |= _SECOND
     if any(w in _BACKSHIFT for w in fw) and any(w in _FIRST or w in ("he", "she", "they") for w in fw):
         return False                                                         # backshifted: indirect speech
-    if any((w in _FIRST or w in _SECOND or w in ("here", "now")) and w not in own for w in fw):
-        return True
-    if fw and fw[0] in (_QUOTE_OPEN - {"o", "behold"}):                      # (5)
-        return True
-    return "Mood=Imp" in (getattr(qroot, "feats", "") or "")
+    lift = (any((w in _FIRST or w in _SECOND or w in ("here", "now")) and w not in own for w in fw)
+            or (fw and fw[0] in (_QUOTE_OPEN - {"o", "behold"}))            # (5)
+            or "Mood=Imp" in (getattr(qroot, "feats", "") or "")
+            # (12) the live parse carries no mood: an imperative read from structure - the quote opens on its
+            # root verb, bare (its form is its lemma), with no subject, auxiliary or subordinator ("Will ye say, /
+            # Show unto me a sign", Alma 30:44)
+            or (qroot.upos == "VERB" and int(qroot.id) == words[0]
+                and (qroot.form or "").lower() == (qroot.lemma or "").lower()
+                and not any((by[k].deprel or "").split(":")[0] in ("nsubj", "expl", "aux", "mark", "cop")
+                            for k in kids.get(int(qroot.id), []))))
+    if lift:
+        LIFTS[(CURRENT_VERSE, vid, int(qroot.id))] = (verb.form, qrel)
+    return bool(lift)
 
 
 def is_bare(t, by, kids):
@@ -2671,6 +2738,32 @@ def calibrate_new(get):
             hits = [r for r in _ba.boundary_verdicts(lines, sents) if r[1].rstrip().endswith(l1_end)]
             barred = any(r[3] == "bar" and "speech frame" in r[4] for r in hits)
             assert hits and barred == want, f"calibration: SEAM_QUOTE {bk} {cv} '{l1_end} /' must {'stay barred' if want else 'be exempt'} ({hits})"
+        # v3 (atu-method's verdict on v2): a lift must actually LICENSE a break - Mosiah 12:37 "Now Abinadi said
+        # unto them, / Have ye done all this?" - and the four known-bads must not lift at all: Alma 21:6 (person is
+        # the speaker's, under a thou subject), Alma 5:50 (frame verb after the break), Ether 8:24 (a complementizer
+        # on a sibling clause; a perception complement), Hel 9:2 (an xcomp is no quote: "commanded him / to prophesy")
+        saved = CURRENT_VERSE
+        try:
+            for bk, cv, must in (("mosiah", (12, 37), True), ("alma", (21, 6), False), ("alma", (5, 50), False),
+                                 ("ether", (8, 24), False), ("helaman", (9, 2), False)):
+                ref = f"{bk} {cv[0]}:{cv[1]}"
+                globals()["CURRENT_VERSE"] = ref
+                for k in [k for k in LIFTS if k[0] == ref]:
+                    del LIFTS[k]
+                out = simulate(*get(bk, cv), "oral")[0]
+                lifted = [v for k, v in LIFTS.items() if k[0] == ref]
+                if must:
+                    assert lifted and any(ln.rstrip().endswith("unto them,") for ln in out), \
+                        f"calibration: SEAM_QUOTE v3 must license Mosiah 12:37 'unto them, / Have ye' ({lifted}; {out[:2]})"
+                else:
+                    assert not lifted, f"calibration: SEAM_QUOTE v3 must not lift in {ref} ({lifted})"
+            # (4'): the lift is placed at the quote's first word, never one word inside it
+            globals()["CURRENT_VERSE"] = "2nephi 16:7"
+            out = simulate(*get("2nephi", (16, 7)), "oral")[0]
+            assert not any(ln.rstrip().endswith("Lo,") for ln in out), f"calibration: SEAM_QUOTE v3 must not break after 'Lo,' in 2 Ne 16:7 ({out})"
+        finally:
+            globals()["CURRENT_VERSE"] = saved
+            LIFTS.clear()
     # SEAM_BARE_AUX (atu-method on the C2 audit): aux / cop / mark are not a complement or adjunct
     if BARE_AUX:
         t, s, by, kids, _sp, _v = tok("helaman", (8, 17), "rejoice")
@@ -2857,6 +2950,13 @@ def main():
     summary = {b: dict(stats[b], verses_changed=len(changed[b]),
                        words_per_line_before=round(stats[b]["words"] / stats[b]["lines_before"], 1),
                        words_per_line_after=round(stats[b]["words"] / stats[b]["lines_after"], 1)) for b in BANDS}
+    if QUOTE:      # SEAM_QUOTE: every lift the corpus run made, by the quote root's relation (atu-method's report)
+        from collections import Counter as _C
+        lifts = dict(LIFTS)
+        (out_dir / "quote-lifts.txt").write_text("\n".join(
+            f"{k[0]}\tframe {v[0]} (t{k[1]})\tquote root t{k[2]} {v[1]}" for k, v in sorted(lifts.items(), key=str)) + "\n",
+            encoding="utf-8")
+        print(f"SEAM_QUOTE lifts: {len(lifts)}; by quote-root relation:", dict(_C(v[1] for v in lifts.values())))
     anchors = anchor_report(get)
     (out_dir / "summary.json").write_text(json.dumps({"bands": summary, "anchors": anchors, "asides": ASIDE_LOG}, indent=1), encoding="utf-8")
     (out_dir / "sh-suppressed.txt").write_text("\n".join(sorted(SH_SUPPRESSED)) + "\n", encoding="utf-8")
