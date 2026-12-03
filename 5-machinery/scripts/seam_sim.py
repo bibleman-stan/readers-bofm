@@ -2351,7 +2351,35 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     return left + right
 
 
+INSOMUCH_MARK = os.environ.get("SEAM_INSOMUCH_MARK", "0") == "1"
+
+
+def insomuch_mark(out):
+    """BOFM-R27 ("the break MUST be inserted before the *insomuch that* mark") and framework l.59 (a
+    subordinator never ends a line with its clause still to come): "insomuch that" / "insomuch as" is one
+    marker. The parse hangs "insomuch" as an advmod on the word before it, so the clause seam opens at
+    "that" and 49 published lines end on a bare "insomuch" (atu-method, 2026-12-03). A line ending on
+    "insomuch" whose next line opens with "that" / "as" gives the word to the next line - a pure move of one
+    word, no break added or removed (a line that held nothing else disappears into its clause)."""
+    out = list(out)
+    for k in range(len(out) - 1, 0, -1):
+        prev, cur = out[k - 1].rstrip(), out[k].lstrip()
+        if re.search(r"(?:^|\s)insomuch$", prev, re.I) and re.match(r"(that|as)\b", cur, re.I):
+            out[k] = prev[-len("insomuch"):] + " " + cur
+            rest = prev[:-len("insomuch")].rstrip()
+            if rest:
+                out[k - 1] = rest
+            else:
+                del out[k - 1]
+    return out
+
+
 def simulate(lines, sents, band):
+    out, added = _simulate_all(lines, sents, band)
+    return (insomuch_mark(out) if INSOMUCH_MARK else out), added
+
+
+def _simulate_all(lines, sents, band):
     """The verse's lines after the simulation, and the breaks it added with their strength. m90's
     guard is checked on the laid-out lines (reach counts OUTPUT lines, atu-method on aaebb10): a break
     whose new line fails it is refused and the verse is laid out again.
@@ -2791,6 +2819,16 @@ def calibrate_new(get):
         finally:
             globals()["CURRENT_VERSE"] = saved
             LIFTS.clear()
+    # SEAM_INSOMUCH_MARK (BOFM-R27, F l.59): "insomuch that" is one marker - a line never ends on a bare "insomuch";
+    # the word moves onto its clause and nothing else changes (1 Ne 7:4 "in the sight of Ishmael, insomuch / that
+    # we did speak"). Unit cases: the move, a line that held only "insomuch", and "insomuch" before anything else
+    if INSOMUCH_MARK:
+        assert insomuch_mark(["a b c, insomuch", "that d e f"]) == ["a b c,", "insomuch that d e f"], "calibration: MARK move"
+        assert insomuch_mark(["a b c", "insomuch", "as d e"]) == ["a b c", "insomuch as d e"], "calibration: MARK lone line"
+        assert insomuch_mark(["a b insomuch", "the c d"]) == ["a b insomuch", "the c d"], "calibration: MARK only before that / as"
+        out = simulate(*get("1nephi", (7, 4)), "oral")[0]
+        assert not any(re.search(r"\binsomuch$", ln) for ln in out) and any(ln.startswith("insomuch that we did speak") for ln in out), \
+            f"calibration: SEAM_INSOMUCH_MARK must move 1 Ne 7:4's 'insomuch' onto its clause ({out})"
     # SEAM_INSOMUCH_SPLIT (F l.127, BOFM-R27 under w67 (a)): "insomuch that" is a split default - Alma 17:37 must
     # break before "insomuch that they began"; "insomuch as" is not touched - 2 Ne 9:15 lays out as with the flag off
     if INSOMUCH_SPLIT:
