@@ -82,6 +82,8 @@ JD_ONSET = int(os.environ.get("SEAM_JD_ONSET", "14"))   # the canon's BoFM ceili
 PAIR_MODAL = os.environ.get("SEAM_PAIR_MODAL", "1") == "1"   # m101 applied (f0ac7f9); on once its calibration gate passes (calibrate_new)
 POSITIVE_SIGNS = ("(D3a)", "(D3b", "(D4", "(D5)")   # the only signs that split a join-default site (§2 step 3)
 OLD_BARS = os.environ.get("SEAM_OLD_BARS", "0") == "1"
+BC = os.environ.get("SEAM_BC", "1") == "1"                  # m90 backward containment guard (reach 1)
+BC_LOG = []
 RETRY_OLD = os.environ.get("SEAM_RETRY_OLD", "0") == "1"   # A/B only: hold the line when its best seam fails (before the m101 audit)
 BARE_OLD = os.environ.get("SEAM_BARE_OLD", "0") == "1"     # A/B only: the bare-first-member test before the m101 audit     # A/B only: the complement and speech-frame bars before m99's fixes
 BOOKS = [b for b in os.environ.get("SEAM_BOOKS", "").split(",") if b]   # restrict a run (speed)
@@ -366,6 +368,38 @@ PRON_NORM = {"i": "i", "me": "i", "my": "i", "mine": "i", "myself": "i",
              "their": "they", "theirs": "they", "themselves": "they"}
 PRON_NUM = {"he": "s", "she": "s", "it": "s", "they": "p"}      # third person only agrees with a noun
 OWN_DEP = ("obj", "iobj", "obl", "xcomp", "ccomp", "advcl", "advmod")
+
+
+# reflexives are not tested: they bind to their own clause's subject ("and to make themselves merry")
+BC_THIRD = {"he", "him", "his", "she", "her", "hers", "they", "them", "their", "theirs"}
+BC_QUANT = {"many", "all", "none", "few", "some", "any", "whosoever", "whoso", "whoever", "both", "each"}
+BC_NOMINAL = ("nsubj", "obj", "iobj", "obl", "nmod", "appos", "conj", "root", "vocative", "dislocated")
+FIRST_SECOND = {"i", "me", "we", "us", "ye", "you", "thou", "thee"}
+
+
+def _bc_nominal(x):
+    return x.upos in ("NOUN", "PROPN") or (x.form or "").lower() in BC_QUANT or (
+        x.upos in ("PRON", "ADJ", "NUM", "DET") and (x.deprel or "").split(":")[0] in BC_NOMINAL)
+
+
+def bc_fails(v, a, o, b):
+    """m90 backward containment (framework §2 step 2 (b), [ours], reach 1): the new second line [o, b)
+    has a third-person pronoun with no possible antecedent before it on its own line or on the line
+    just before [a, o) - a noun, proper noun, or word in a nominal function (many, none), or a
+    pronoun of the same person (chain-continuity). "it" is not tested (mostly non-referential here:
+    as it were, save it were); a pronoun heading a relative ("they that …") introduces itself.
+    2 Ne 7:4 "When ye are weary / he waketh morning by morning" fails."""
+    L1, L2 = v.toks(a, o), v.toks(o, b)
+    seen = any(_bc_nominal(x) and (x.form or "").lower() not in FIRST_SECOND for x in L1)
+    prons1 = {PRON_NORM.get((x.form or "").lower()) for x in L1 if x.upos == "PRON"}
+    for k, x in enumerate(L2):
+        f = (x.form or "").lower()
+        if x.upos in ("NOUN", "PROPN") or (_bc_nominal(x) and f not in BC_THIRD):
+            seen = True
+        if x.upos == "PRON" and f in BC_THIRD and (x.deprel or "") != "expl":
+            nxt = (L2[k + 1].form or "").lower() if k + 1 < len(L2) else ""
+            return not seen and PRON_NORM.get(f) not in prons1 and nxt not in ("that", "which", "who", "whom")
+    return False
 
 
 def pair_modal(t, tys, by, kids):
@@ -992,6 +1026,9 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         return split_line(v, a, b, band, depth, skip | {o})
     elif p is not None and sc + p < THRESHOLD:
         return [(a, b, None)]
+    if BC and p is not None and bc_fails(v, a, o, b):       # m90: the guard, not weighed
+        BC_LOG.append(o)
+        return split_line(v, a, b, band, depth, skip | {o})
     h, by, _kids, _span = _unit_head(s, i)
     if (by[h].deprel or "").startswith("conj") and by[h].head:
         BROKEN_SERIES.add((id(s), int(by[h].head)))
@@ -1207,6 +1244,16 @@ def calibrate_new(get):
                     tested += 1
                     assert not pair_modal(tk, {"S-b"}, by2, kids2), f"calibration: m101 must fail {book} {cv} '{form}'"
         assert tested, f"calibration: {book} {cv} '{form}' not found - the known-bad was not exercised"
+    # m90: 2 Ne 7:4 "When ye are weary / he waketh" fails; Alma 44:15 "and many came forth / and threw
+    # down their weapons" passes (their -> many)
+    lines, sents = get("2nephi", (7, 4)); v = Verse(lines, sents)
+    j = next(k for k, ln in enumerate(lines) if "he waketh" in ln.lower())
+    A = al(" ".join(lines)); a0 = sum(len(al(x)) for x in lines[:j]); o0 = a0 + A[a0:].find("hewaketh")
+    assert bc_fails(v, a0, o0, a0 + len(al(lines[j]))), "calibration: m90 must refuse 2 Ne 7:4 '/ he waketh'"
+    lines, sents = get("alma", (44, 15)); v = Verse(lines, sents)
+    j = next(k for k, ln in enumerate(lines) if "threw down their weapons" in ln.lower())
+    a0 = sum(len(al(x)) for x in lines[:j]); A = al(" ".join(lines)); o0 = a0 + A[a0:].find("andthrewdown")
+    assert not bc_fails(v, a0, o0, a0 + len(al(lines[j]))), "calibration: m90 must pass Alma 44:15 'their' (many)"
     lines, sents = get("1nephi", (4, 32))
     for s2 in sents:
         by2, kids2, _x = sp._tree(s2)
