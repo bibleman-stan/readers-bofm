@@ -416,6 +416,119 @@ def score_full(out):
         print(f"- {cls}: {'PASS' if ok else 'FAIL'} (NT {fx}:{br}, agreement {100 * a / max(1, n):.0f}%; e2 {efx}:{ebr})")
 
 
+def _calibration_items():
+    """Gen 13:2 (flat) and Gen 4:1 (nested), built from the gold tree; kept out of the example pool."""
+    ot = []
+    for g in load_gold(False):
+        T = g["tokens"]
+        if len(T) > 40:
+            continue
+        gv = {"head": [t["head"] for t in T], "deprel": [t["deprel"] for t in T]}
+        for q in questions_for(g, gv, [t["upos"] for t in T]):
+            q["member_upos"] = T[q["member"] - 1]["upos"]
+            q["ref"] = f"{g['file']}:{g['units'][0]['sid']}"
+            q["offered"] = True
+            ot.append(q)
+    flat = [q for q in ot if q["class"] == "C1" and q["text"].startswith("And Abram was very rich") and "[gold]" in q["text"]]
+    assert flat and flat[0]["gold"] == flat[0]["cands"]["A"], "calibration: Gen 13:2 'gold' must be a flat-list item"
+    nested = sorted((q for q in ot if q["class"] == "C1" and q["gold"] == q["cands"]["B"]
+                     and len(q["text"].split()) < 30), key=lambda q: q["ref"])
+    cal = [flat[0], random.Random(SEED).choice(nested)]
+    EXCLUDE.update(c["text"] for c in cal)
+    return cal
+
+
+def prepare_bofm(out, per_call, classes=("C2",)):
+    """m115 (a): a class that passed the held-out gate, asked of the Book of Mormon's own parse (the
+    edition's v0-cache-conllu with the a61 overlay, as seam_sim reads it), in the m115 format, 18 + 2
+    calibration a call. No gold: the answers become a PROPOSED overlay (overlay-bofm), audited by
+    atu-method before anything enters v0-cache."""
+    import io, contextlib
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import bofm_generate as gen, seam_sim as ss
+    calibrate2()
+    cal = _calibration_items()
+    pool = examples_pool()
+    rnd = random.Random(SEED)
+    qs = []
+    for book in gen.BOOKFILE:
+        with contextlib.redirect_stderr(io.StringIO()):
+            parsed = gen.parse_book(book)
+        ss.apply_a61(book, parsed)
+        for (c, v), sents in sorted(parsed.items()):
+            for si, snt in enumerate(sents):
+                toks = [t for t in snt if str(t.id).isdigit()]
+                if [int(t.id) for t in toks] != list(range(1, len(toks) + 1)):
+                    continue
+                g = {"tokens": [{"id": int(t.id), "form": t.form, "norm": t.form, "head": int(t.head or 0)} for t in toks]}
+                pv = {"head": [int(t.head or 0) for t in toks], "deprel": [t.deprel or "" for t in toks]}
+                for q in questions_for(g, pv, [t.upos for t in toks]):
+                    if q["class"] not in classes:
+                        continue
+                    q["member_upos"] = toks[q["member"] - 1].upos
+                    q["bofm"] = {"case": f"{book} {c}:{v}", "sent": si, "id": q["member"], "form": toks[q["member"] - 1].form}
+                    q["gold"] = None; q["offered"] = None; q["set"] = "bofm"
+                    qs.append(q)
+    assert all(q["stanza"] in q["cands"].values() for q in qs if q["class"] == "C2"), "calibration: Stanza's call always offered"
+    for k, q in enumerate(qs, 1):
+        q["id"] = f"B{k:05d}"
+        q["examples"] = pick_examples(q, pool, rnd)
+    rnd.shuffle(qs)
+    n = per_call - len(cal)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "batches").mkdir(exist_ok=True); (out / "answers").mkdir(exist_ok=True)
+    allq = list(qs)
+    for b in range(0, len(qs), n):
+        bno = b // n + 1
+        chunk = qs[b:b + n]
+        for j, c in enumerate(cal):
+            cq = dict(c, id=f"K{bno:03d}{'ab'[j]}", set="cal", examples=pick_examples(c, pool, rnd))
+            chunk = chunk + [cq]; allq.append(cq)
+        rnd.shuffle(chunk)
+        for q in chunk:
+            q["batch"] = bno
+        (out / "batches" / f"b{bno:03d}.json").write_text(
+            json.dumps([reader_view(q) for q in chunk], indent=1, ensure_ascii=False), encoding="utf-8")
+    (out / "questions.json").write_text(json.dumps(allq, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(f"BoFM questions: {Counter(q['class'] for q in qs)}; {len(list((out / 'batches').glob('*.json')))} calls of "
+          f"{per_call} ({n} + {len(cal)} calibration) -> {out}")
+
+
+def overlay_bofm(out):
+    """The proposed overlay: every BoFM question both readers (calibration passed) resolve to the same
+    head, different from the parse's. Written to <out>/proposed-overlay.json in the a61 overlay's shape."""
+    qs = {q["id"]: q for q in json.loads((out / "questions.json").read_text(encoding="utf-8"))}
+    ans = defaultdict(dict)
+    for f in (out / "answers").glob("*.json"):
+        for a in json.loads(f.read_text(encoding="utf-8")):
+            ans[f.stem.split("__")[0]][a["id"]] = a.get("answer")
+    R = sorted(ans)
+    dropped = defaultdict(set)
+    for r in R:
+        for k, q in qs.items():
+            if q["set"] == "cal" and resolve(q, ans[r].get(k)) != q["gold"]:
+                dropped[r].add(q["batch"])
+        print(f"{r}: calibration missed in {len(dropped[r])} calls (not counted)")
+    tally, corr = Counter(), []
+    for k, q in qs.items():
+        if q["set"] != "bofm":
+            continue
+        if any(q["batch"] in dropped[r] or k not in ans[r] for r in R):
+            tally["not counted (calibration or missing)"] += 1; continue
+        hs = [resolve(q, ans[r][k]) for r in R]
+        if None in hs or len(set(hs)) != 1:
+            tally["disagree or unsure"] += 1
+        elif hs[0] == q["stanza"]:
+            tally["agree with the parse"] += 1
+        else:
+            tally["proposed change"] += 1
+            corr.append(dict(q["bofm"], head=hs[0], deprel="conj", was=q["stanza"], question=k))
+    (out / "proposed-overlay.json").write_text(json.dumps(
+        {"about": "m115 (a) lever-2 C2 on the BoFM parse: changes both readers agreed on - PROPOSED, not applied; "
+                  "atu-method's two-lens audit decides", "corrections": corr}, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(dict(tally)); print(f"{len(corr)} proposed corrections -> {out / 'proposed-overlay.json'}")
+
+
 def score_full2(out):
     """m115 scoring: options resolved (a letter, or a named word), churn and broke both against fixed."""
     calibrate2()
@@ -501,6 +614,12 @@ if __name__ == "__main__":
     elif cmd == "full2":                 # m115's fixed format (no reader runs until Stan rules m115)
         FORMAT2 = True
         prepare_full(out, arg("--batch", 20))
+    elif cmd == "bofm":                  # m115 (a): a passing class on the BoFM parse (C2)
+        FORMAT2 = True
+        prepare_bofm(out, arg("--batch", 20))
+    elif cmd == "overlay-bofm":
+        FORMAT2 = True
+        overlay_bofm(out)
     elif cmd == "score-full2":
         FORMAT2 = True
         score_full2(out)
