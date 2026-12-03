@@ -15,6 +15,8 @@ Each row gives:
 - Mosiah 2:26's published "And I,";
 - Hoek p.363.
 
+**Correction (2026-12-03).** The override counts in this list come from the first classification run. Jacob 3:3 is now excluded (the generator garbles it without its override; see `override-classes-2026-12-03.md`). That changes S-a to 99 breaks (Skousen 67 / 32), generator break kept to 59 (41 / 18), no seam opened to 35 (29 / 6), and batch drops / evidence to 135 / 286. Every finding stands.
+
 **One fact about every size.** No weight's *size* and no threshold has a literature basis. The wiki matrix says so (`boundary-decision-matrix.md` l.15: "No source supplies the weights or thresholds"), and Stan adopted the sizes only as starting points (w20). Where a row says *literature*, the literature grounds a direction or a concept, never the number.
 
 ---

@@ -2,6 +2,10 @@
 
 Each break where the shipped layout (override as starting layout, then seam_sim) and the engine alone differ is classed by seam_sim's own decision there. *coarser*: the override breaks and the engine does not; *finer*: the engine breaks and the override does not. Skousen (settled file, 20a597f) sides with the override or the engine at each break. Samples: override and engine lines; Skousen's lines stay local.
 
+**Not classified (1): the engine-alone words differ from the override's** (the generator garbles the verse without its override, so break offsets cannot be compared): jacob 3:3.
+
+**Correction (2026-12-03, after the wiki's sort).** Jacob 3:3 is no longer classified. Without its override the generator garbles the verse ("But, But, wo, wo,"), so the engine-alone words differ from the override's and break offsets cannot be compared (`override_classes.py` now skips and lists such verses). Its 11 breaks were invalid. The tables below are recomputed: **459 differing breaks** (was 470). Batch with Skousen siding with the engine is **135** (a13 drops; was 136); batch with Skousen siding with the override is **286** (was 296). Main classes: S-a 99 (Skousen 67 / 32), generator break kept 59 (41 / 18), no seam opened 35 (29 / 6). Where the prose below still gives the first run's numbers, the tables govern.
+
 **Scope.** 287 overrides differ from the engine alone: 470 differing breaks in 64 classes. The engine alone is the generator without overrides, then seam_sim at default switches, measured before the 138 redundant overrides were dropped (identical for these verses). Until a class is ruled, its overrides stay as they are (m41). Where Skousen sides with the override, the engine probably lacks a rule; that is evidence, not grounding (w73).
 
 **The classes that carry most of it:**
@@ -20,7 +24,7 @@ override layer (`v2-adjudicated/overrides.json`, then `v4-editorial/overrides.js
 commit that introduced it and the commit that set its current lines (words and break positions; a spacing fix does
 not count). The setting commit's whole message decides:
 - **gold**: a Stan-gold deploy (084fa18, e8ce4ad). a43 retired that gold, so these count as evidence, like batch (atu-method's ruling).
-- **stan (hand-set)**: a "Stan adjustments" deploy, or a sentence naming Stan and the verse. These are his deliberate lines. None waits on m121 (it covers only his earlier joins of a reason clause): Mosiah 18:8's split before "(for thus were they called)" agrees with m119, and the engine alone makes it with SEAM_M119=1. Every other hand-set break goes on the w65 basis list as evidence under its rule.
+- **stan (hand-set)**: a "Stan adjustments" deploy, or a sentence naming Stan and the verse. These are his deliberate lines; they wait on m121.
 - **stan-rule**: lines a ratified Stan ruling produced by class (a53). These are the rule's output.
 - **batch**: every other layout (agent adjudication, sprays, pilots, book audits).
 
@@ -35,8 +39,8 @@ Of the 470 differing breaks, with gold-set counted as batch:
 
 | set by | Skousen with engine | Skousen with override |
 |---|---|---|
-| batch | 136 (a13 drops) | 296 (evidence against the rule, a13 branch 1) |
-| hand-set | 2 | 13 (Mosiah 18:8's "for" break agrees with m119; the other 14 go to the basis list; none waits on m121) |
+| batch | 135 (a13 drops) | 286 (evidence against the rule, a13 branch 1) |
+| hand-set | 2 | 13 |
 | stan-rule | 10 | 13 |
 
 The drop / evidence split is per break; a verse with breaks on both sides appears in both. Nothing is dropped yet. The
@@ -44,16 +48,16 @@ drops go out as one commit after the w65 basis list, each with a zero-regression
 
 | class | verses | breaks | engine coarser | engine finer | Skousen: override | engine | n/a |
 |---|---|---|---|---|---|---|---|
-| taken: S-a | 90 | 100 | 0 | 100 | 68 | 32 | 0 |
-| taken: no seam (a generator break kept) | 54 | 62 | 0 | 62 | 44 | 18 | 0 |
-| no seam opened | 34 | 40 | 40 | 0 | 33 | 7 | 0 |
+| taken: S-a | 89 | 99 | 0 | 99 | 67 | 32 | 0 |
+| taken: no seam (a generator break kept) | 53 | 59 | 0 | 59 | 41 | 18 | 0 |
 | taken: S-a; JD_SITE | 35 | 37 | 0 | 37 | 11 | 26 | 0 |
+| no seam opened | 33 | 35 | 35 | 0 | 29 | 6 | 0 |
 | barred: a side under 3 words | 27 | 30 | 30 | 0 | 20 | 10 | 0 |
 | held: join-default: reason / purpose | 26 | 28 | 28 | 0 | 26 | 2 | 0 |
 | taken: S-b | 17 | 18 | 0 | 18 | 10 | 8 | 0 |
 | barred: [grammar] a speech frame is cut from what it says | 15 | 15 | 15 | 0 | 11 | 4 | 0 |
-| taken: S-b; [ours] series of three or more | 8 | 10 | 0 | 10 | 8 | 2 | 0 |
 | barred: [grammar] a complement is cut from what requires it | 9 | 10 | 10 | 0 | 8 | 2 | 0 |
+| taken: S-b; [ours] series of three or more | 7 | 9 | 0 | 9 | 7 | 2 | 0 |
 | taken: S-b; member with its own dependent | 7 | 7 | 0 | 7 | 5 | 2 | 0 |
 | barred: [grammar] a that relative defines its noun | 5 | 7 | 7 | 0 | 7 | 0 | 0 |
 | taken: S-a/S-d | 6 | 6 | 0 | 6 | 3 | 3 | 0 |
@@ -68,11 +72,11 @@ drops go out as one commit after the w65 basis list, each with a zero-regression
 | below threshold: [ours m37 | 3 | 3 | 3 | 0 | 2 | 1 | 0 |
 | barred: [grammar] a naming verb is cut from the name | 3 | 3 | 3 | 0 | 3 | 0 | 0 |
 | taken: S-a/S-b | 3 | 3 | 0 | 3 | 2 | 1 | 0 |
-| taken: S-d | 3 | 3 | 0 | 3 | 1 | 2 | 0 |
 | below threshold: S-a without a motivation | 3 | 3 | 3 | 0 | 2 | 1 | 0 |
 | below threshold: S-d without a motivation | 3 | 3 | 3 | 0 | 2 | 1 | 0 |
 | below threshold: [ours w48] all or none: a member cannot stand as a line | 3 | 3 | 3 | 0 | 3 | 0 | 0 |
 | taken: S-f | 2 | 2 | 0 | 2 | 2 | 0 | 0 |
+| taken: S-d | 2 | 2 | 0 | 2 | 0 | 2 | 0 |
 | below threshold: S-a/S-d without a motivation | 2 | 2 | 2 | 0 | 2 | 0 | 0 |
 | barred: [undecided] a when / where relative may define or describe its noun | 2 | 2 | 2 | 0 | 2 | 0 | 0 |
 | below threshold: S-f without a motivation | 2 | 2 | 2 | 0 | 1 | 1 | 0 |
@@ -115,16 +119,16 @@ Who set each override's current lines (override_provenance.py, every commit to b
 
 | class | breaks | stan | stan-rule | batch | batch, Skousen with engine (drop) | batch, Skousen with override (evidence) | stan: Skousen override / engine |
 |---|---|---|---|---|---|---|---|
-| taken: S-a | 100 | 2 | 7 | 91 | 30 | 61 | 2 / 0 |
-| taken: no seam (a generator break kept) | 62 | 1 | 7 | 54 | 15 | 39 | 0 / 1 |
-| no seam opened | 40 | 3 | 1 | 36 | 6 | 30 | 2 / 1 |
+| taken: S-a | 99 | 2 | 7 | 90 | 30 | 60 | 2 / 0 |
+| taken: no seam (a generator break kept) | 59 | 1 | 7 | 51 | 15 | 36 | 0 / 1 |
 | taken: S-a; JD_SITE | 37 | 1 | 0 | 36 | 26 | 10 | 1 / 0 |
+| no seam opened | 35 | 3 | 1 | 31 | 5 | 26 | 2 / 1 |
 | barred: a side under 3 words | 30 | 1 | 1 | 28 | 10 | 18 | 1 / 0 |
 | held: join-default: reason / purpose | 28 | 1 | 1 | 26 | 2 | 24 | 1 / 0 |
 | taken: S-b | 18 | 1 | 1 | 16 | 7 | 9 | 1 / 0 |
 | barred: [grammar] a speech frame is cut from what it says | 15 | 1 | 0 | 14 | 4 | 10 | 1 / 0 |
-| taken: S-b; [ours] series of three or more | 10 | 0 | 1 | 9 | 1 | 8 | 0 / 0 |
 | barred: [grammar] a complement is cut from what requires it | 10 | 1 | 0 | 9 | 2 | 7 | 1 / 0 |
+| taken: S-b; [ours] series of three or more | 9 | 0 | 1 | 8 | 1 | 7 | 0 / 0 |
 | taken: S-b; member with its own dependent | 7 | 0 | 1 | 6 | 1 | 5 | 0 / 0 |
 | barred: [grammar] a that relative defines its noun | 7 | 0 | 0 | 7 | 0 | 7 | 0 / 0 |
 | taken: S-a/S-d | 6 | 0 | 0 | 6 | 3 | 3 | 0 / 0 |
@@ -139,11 +143,11 @@ Who set each override's current lines (override_provenance.py, every commit to b
 | below threshold: [ours m37 | 3 | 0 | 0 | 3 | 1 | 2 | 0 / 0 |
 | barred: [grammar] a naming verb is cut from the name | 3 | 0 | 0 | 3 | 0 | 3 | 0 / 0 |
 | taken: S-a/S-b | 3 | 0 | 0 | 3 | 1 | 2 | 0 / 0 |
-| taken: S-d | 3 | 0 | 0 | 3 | 2 | 1 | 0 / 0 |
 | below threshold: S-a without a motivation | 3 | 0 | 0 | 3 | 1 | 2 | 0 / 0 |
 | below threshold: S-d without a motivation | 3 | 0 | 0 | 3 | 1 | 2 | 0 / 0 |
 | below threshold: [ours w48] all or none: a member cannot stand as a line | 3 | 0 | 0 | 3 | 0 | 3 | 0 / 0 |
 | taken: S-f | 2 | 0 | 0 | 2 | 0 | 2 | 0 / 0 |
+| taken: S-d | 2 | 0 | 0 | 2 | 2 | 0 | 0 / 0 |
 | below threshold: S-a/S-d without a motivation | 2 | 0 | 0 | 2 | 0 | 2 | 0 / 0 |
 | barred: [undecided] a when / where relative may define or describe its noun | 2 | 0 | 0 | 2 | 0 | 2 | 0 / 0 |
 | below threshold: S-f without a motivation | 2 | 0 | 0 | 2 | 1 | 1 | 0 / 0 |
@@ -180,7 +184,7 @@ Who set each override's current lines (override_provenance.py, every commit to b
 | taken: S-a/S-b/S-d | 1 | 0 | 0 | 1 | 0 | 1 | 0 / 0 |
 | barred: [undecided] a participle clause after its verb: complement, postmodifier or free | 1 | 0 | 0 | 1 | 0 | 1 | 0 / 0 |
 
-**All classes:** batch, Skousen with engine: 136; batch, Skousen with override: 296; stan, Skousen with engine: 2; stan, Skousen with override: 13; stan-rule, Skousen with engine: 10; stan-rule, Skousen with override: 13
+**All classes:** batch, Skousen with engine: 135; batch, Skousen with override: 286; stan, Skousen with engine: 2; stan, Skousen with override: 13; stan-rule, Skousen with engine: 10; stan-rule, Skousen with override: 13
 
 **Gold-set columns:** gold-set breaks (a43) are counted inside the batch columns above: 25 breaks.
 
@@ -360,56 +364,6 @@ engine alone:
     even before the day when thou heardest them not
     they were declared unto thee, lest thou shouldst say--Behold I knew them.
 
-### no seam opened
-
-**1nephi 21:9**
-
-override (shipped):
-    That thou mayest say to the prisoners:
-    Go forth;
-    to them that sit in darkness:
-    Show yourselves.
-    They shall feed in the ways,
-    and their pastures shall be in all high places.
-
-engine alone:
-    That thou mayest say to the prisoners:
-    Go forth; to them that sit in darkness:
-    Show yourselves.
-    They shall feed in the ways,
-    and their pastures shall be in all high places.
-
-**1nephi 21:25**
-
-override (shipped):
-    But thus saith the Lord,
-    even the captives of the mighty shall be taken away,
-    and the prey of the terrible shall be delivered;
-    for I will contend with him that contendeth with thee,
-    and I will save thy children.
-
-engine alone:
-    But thus saith
-    the Lord, even the captives of the mighty shall be taken away,
-    and the prey of the terrible shall be delivered;
-    for I will contend with him that contendeth with thee,
-    and I will save thy children.
-
-**1nephi 3:15**
-
-override (shipped):
-    But behold I said unto them
-    that: As the Lord liveth, and as we live,
-    we will not go down unto our father in the wilderness
-    until we have accomplished the thing which the Lord hath commanded us.
-
-engine alone:
-    But behold I said unto them that:
-    As the Lord liveth,
-    and as we live,
-    we will not go down unto our father in the wilderness
-    until we have accomplished the thing which the Lord hath commanded us.
-
 ### taken: S-a; JD_SITE
 
 **1nephi 17:10**
@@ -462,6 +416,56 @@ engine alone:
     that I might have wherewith to blow the fire,
     I did smite two stones together
     that I might make fire.
+
+### no seam opened
+
+**1nephi 21:9**
+
+override (shipped):
+    That thou mayest say to the prisoners:
+    Go forth;
+    to them that sit in darkness:
+    Show yourselves.
+    They shall feed in the ways,
+    and their pastures shall be in all high places.
+
+engine alone:
+    That thou mayest say to the prisoners:
+    Go forth; to them that sit in darkness:
+    Show yourselves.
+    They shall feed in the ways,
+    and their pastures shall be in all high places.
+
+**1nephi 21:25**
+
+override (shipped):
+    But thus saith the Lord,
+    even the captives of the mighty shall be taken away,
+    and the prey of the terrible shall be delivered;
+    for I will contend with him that contendeth with thee,
+    and I will save thy children.
+
+engine alone:
+    But thus saith
+    the Lord, even the captives of the mighty shall be taken away,
+    and the prey of the terrible shall be delivered;
+    for I will contend with him that contendeth with thee,
+    and I will save thy children.
+
+**1nephi 3:15**
+
+override (shipped):
+    But behold I said unto them
+    that: As the Lord liveth, and as we live,
+    we will not go down unto our father in the wilderness
+    until we have accomplished the thing which the Lord hath commanded us.
+
+engine alone:
+    But behold I said unto them that:
+    As the Lord liveth,
+    and as we live,
+    we will not go down unto our father in the wilderness
+    until we have accomplished the thing which the Lord hath commanded us.
 
 ### barred: a side under 3 words
 
@@ -680,63 +684,6 @@ engine alone:
     Yea, my beloved brethren, I say unto you, that the Spirit saith: Behold the glory of the King of all the earth;
     and also the King of heaven shall very soon shine forth among all the children of men.
 
-### taken: S-b; [ours] series of three or more
-
-**1nephi 17:44**
-
-override (shipped):
-    Wherefore, the Lord commanded my father that he should depart into the wilderness;
-    and the Jews also sought to take away his life;
-    yea, and ye also have sought to take away his life;
-    wherefore, ye are murderers in your hearts
-    and ye are like unto them.
-
-engine alone:
-    Wherefore, the Lord commanded my father that he should depart into the wilderness;
-    and the Jews also sought to take away his life;
-    yea, and ye also have sought to take away his life;
-    wherefore, ye are murderers in your hearts
-    and ye are
-    like unto them.
-
-**jacob 3:3**
-
-override (shipped):
-    But, wo, wo, unto you that are not pure in heart, that are filthy this day before God;
-    for except ye repent
-    the land is cursed for your sakes;
-    and the Lamanites, which are not filthy like unto you,
-    nevertheless they are cursed with a sore cursing,
-    shall scourge you even unto destruction.
-
-engine alone:
-    But, But, wo, wo,
-    unto you that are not pure in heart, that are filthy this day before God; for except ye repent
-    the land is cursed for your sakes;
-    and the Lamanites, which are not filthy like unto you,
-    nevertheless they are cursed with a sore cursing,
-    shall scourge you
-    even unto destruction.
-
-**jacob 3:5**
-
-override (shipped):
-    Behold, the Lamanites your brethren,
-    whom ye hate because of their filthiness and the cursing which hath come upon their skins,
-    are more righteous than you;
-    for they have not forgotten the commandment of the Lord, which was given unto our father--that they should have save it were one wife,
-    and concubines they should have none, and there should not be whoredoms committed among them.
-
-engine alone:
-    Behold, the Lamanites your brethren,
-    whom ye hate because of their filthiness and the cursing which hath come upon their skins,
-    are more righteous than you;
-    for they have not forgotten the commandment of the Lord, which was given unto our father--
-    that they should have save it
-    were one wife, and concubines
-    they should have none,
-    and there should not be whoredoms committed among them.
-
 ### barred: [grammar] a complement is cut from what requires it
 
 **alma 32:35**
@@ -781,6 +728,64 @@ engine alone:
     Ye cannot say, when ye are brought to that awful crisis, that I will repent, that I will return to my God. Nay,
     ye cannot say this; for that same spirit which doth possess your bodies
     at the time that ye go out of this life, that same spirit will have power to possess your body in that eternal world.
+
+### taken: S-b; [ours] series of three or more
+
+**1nephi 17:44**
+
+override (shipped):
+    Wherefore, the Lord commanded my father that he should depart into the wilderness;
+    and the Jews also sought to take away his life;
+    yea, and ye also have sought to take away his life;
+    wherefore, ye are murderers in your hearts
+    and ye are like unto them.
+
+engine alone:
+    Wherefore, the Lord commanded my father that he should depart into the wilderness;
+    and the Jews also sought to take away his life;
+    yea, and ye also have sought to take away his life;
+    wherefore, ye are murderers in your hearts
+    and ye are
+    like unto them.
+
+**jacob 3:5**
+
+override (shipped):
+    Behold, the Lamanites your brethren,
+    whom ye hate because of their filthiness and the cursing which hath come upon their skins,
+    are more righteous than you;
+    for they have not forgotten the commandment of the Lord, which was given unto our father--that they should have save it were one wife,
+    and concubines they should have none, and there should not be whoredoms committed among them.
+
+engine alone:
+    Behold, the Lamanites your brethren,
+    whom ye hate because of their filthiness and the cursing which hath come upon their skins,
+    are more righteous than you;
+    for they have not forgotten the commandment of the Lord, which was given unto our father--
+    that they should have save it
+    were one wife, and concubines
+    they should have none,
+    and there should not be whoredoms committed among them.
+
+**alma 1:30**
+
+override (shipped):
+    And thus, in their prosperous circumstances,
+    they did not send away any who were naked, or that were hungry, or that were athirst, or that were sick,
+    or that had not been nourished;
+    and they did not set their hearts upon riches;
+    therefore they were liberal to all, both old and young, both bond and free,
+    both male and female, whether out of the church or in the church, having no respect to persons as to those who stood in need.
+
+engine alone:
+    And thus, in their prosperous circumstances, they did not send away any who were naked,
+    or that were hungry,
+    or that were athirst,
+    or that were sick,
+    or that had not been nourished;
+    and they did not set their hearts upon riches;
+    therefore they were liberal to all, both old and young, both bond and free,
+    both male and female, whether out of the church or in the church, having no respect to persons as to those who stood in need.
 
 ### taken: S-b; member with its own dependent
 
@@ -1553,58 +1558,6 @@ engine alone:
     but they understood not; and see ye indeed,
     but they perceived not.
 
-### taken: S-d
-
-**jacob 3:3**
-
-override (shipped):
-    But, wo, wo, unto you that are not pure in heart, that are filthy this day before God;
-    for except ye repent
-    the land is cursed for your sakes;
-    and the Lamanites, which are not filthy like unto you,
-    nevertheless they are cursed with a sore cursing,
-    shall scourge you even unto destruction.
-
-engine alone:
-    But, But, wo, wo,
-    unto you that are not pure in heart, that are filthy this day before God; for except ye repent
-    the land is cursed for your sakes;
-    and the Lamanites, which are not filthy like unto you,
-    nevertheless they are cursed with a sore cursing,
-    shall scourge you
-    even unto destruction.
-
-**alma 42:2**
-
-override (shipped):
-    Now behold, my son, I will explain this thing unto thee.
-    For behold, after the Lord God sent our first parents forth from the garden of Eden, to till the ground,
-    from whence they were taken--
-    yea, he drew out the man,
-    and he placed at the east end of the garden of Eden, cherubim,
-    and a flaming sword which turned every way, to keep the tree of life--
-
-engine alone:
-    Now behold, my son,
-    I will explain this thing unto thee. For behold, after the Lord God sent our first parents forth from the garden of Eden,
-    to till the ground,
-    from whence
-    they were taken--
-    yea, he drew out the man,
-    and he placed at the east end of the garden of Eden, cherubim,
-    and a flaming sword which turned every way, to keep the tree of life--
-
-**3nephi 13:3**
-
-override (shipped):
-    But when thou doest alms let not thy left hand know what thy right hand doeth;
-
-engine alone:
-    But when thou
-    doest
-    alms
-    let not thy left hand know what thy right hand doeth;
-
 ### below threshold: S-a without a motivation
 
 **alma 43:16**
@@ -1777,6 +1730,39 @@ engine alone:
     Behold, I do not destroy the prophets, for as many as have not been fulfilled in me,
     verily
     I say unto you, shall all be fulfilled.
+
+### taken: S-d
+
+**alma 42:2**
+
+override (shipped):
+    Now behold, my son, I will explain this thing unto thee.
+    For behold, after the Lord God sent our first parents forth from the garden of Eden, to till the ground,
+    from whence they were taken--
+    yea, he drew out the man,
+    and he placed at the east end of the garden of Eden, cherubim,
+    and a flaming sword which turned every way, to keep the tree of life--
+
+engine alone:
+    Now behold, my son,
+    I will explain this thing unto thee. For behold, after the Lord God sent our first parents forth from the garden of Eden,
+    to till the ground,
+    from whence
+    they were taken--
+    yea, he drew out the man,
+    and he placed at the east end of the garden of Eden, cherubim,
+    and a flaming sword which turned every way, to keep the tree of life--
+
+**3nephi 13:3**
+
+override (shipped):
+    But when thou doest alms let not thy left hand know what thy right hand doeth;
+
+engine alone:
+    But when thou
+    doest
+    alms
+    let not thy left hand know what thy right hand doeth;
 
 ### below threshold: S-a/S-d without a motivation
 

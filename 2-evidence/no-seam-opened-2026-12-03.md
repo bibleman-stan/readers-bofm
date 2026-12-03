@@ -4,6 +4,8 @@ For atu-nlp-wiki's data request (atu-method, 2026-12-03): every break an overrid
 
 **40 breaks in 34 verses.**
 
+**Correction (2026-12-03): breaks 4-8 (Jacob 3:3) are withdrawn.** Without its override the generator garbles that verse ("But, But, wo, wo,"), so the engine-alone words differ from the override's and the offsets were misread: 3 of the 5 do not even fall on a token boundary of the engine's text. The numbering is kept, because atu-nlp-wiki's sort (ed0feff) refers to it. The valid list is **35 breaks in 33 verses**. Jacob 3:3's breaks (the inserted clause at 7 and 8) are real override breaks, but the engine alone cannot be compared on them until the generator stops garbling the verse.
+
 ### 1. 1nephi 21:9 - `prisoners: Go forth; / to them that` (batch)
 
 engine alone:
