@@ -80,6 +80,7 @@ COMMA_CUE = os.environ.get("SEAM_W47_COMMA", "0") == "1"
 JD_LOW = os.environ.get("SEAM_JD_LOW", "1") == "1"
 JD_ONSET = int(os.environ.get("SEAM_JD_ONSET", "14"))   # the canon's BoFM ceiling (framework §2 size, w36); 17 was non-canonical (atu-method, 2026-12-02)
 PAIR_MODAL = os.environ.get("SEAM_PAIR_MODAL", "0") == "1"
+POSITIVE_SIGNS = ("(D3a)", "(D3b", "(D4", "(D5)")   # the only signs that split a join-default site (§2 step 3)
 OLD_BARS = os.environ.get("SEAM_OLD_BARS", "0") == "1"     # A/B only: the complement and speech-frame bars before m99's fixes
 BOOKS = [b for b in os.environ.get("SEAM_BOOKS", "").split(",") if b]   # restrict a run (speed)
 W48 = 2                  # [ours] w48: a series already broken weights its other members toward a break
@@ -881,8 +882,17 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     (_k, o, sc, why, s, i) = best
     # atu-method m91 rev 2 (proposal, measured behind SEAM_JD_LOW): at a join-default site in a line
     # past the oral span, the threshold is 1
-    bar_at = 1 if (JD_LOW and "JD_SITE" in why and text_words > JD_ONSET) else THRESHOLD
-    if p is not None and sc + p < bar_at:
+    # framework §2 step 3 (atu-method on 05a652c): at a site a ratified join-default holds, "the join
+    # stands unless the positive signs - a shift of vantage, parallelism weighted by register (m47), an
+    # author marker - reach the threshold": 2, or 1 inside a line past the calibrated onset (w36/w37).
+    # Seam rank, weights and size pressure do not count there. A held join leaves the line's other
+    # seams to be tried.
+    if any(w.startswith("join-default:") for w in why):
+        positive = sum(1 for w in why if any(m in w for m in POSITIVE_SIGNS))
+        need = 1 if (JD_LOW and text_words > JD_ONSET) else 2
+        if positive < need and p is not None:
+            return split_line(v, a, b, band, depth, skip | {o})
+    elif p is not None and sc + p < THRESHOLD:
         return [(a, b, None)]
     h, by, _kids, _span = _unit_head(s, i)
     if (by[h].deprel or "").startswith("conj") and by[h].head:
