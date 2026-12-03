@@ -1087,7 +1087,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
     if first2 in ("as", "that", "than") and len(w1) >= 2 and ((w1[-2].form or "").lower() in DEGREE or last in DEGREE):
         return "[grammar] a comparison is cut from its second term (as many / as)"
-    bare = rel == "conj" and not [k for k in kids[int(t.id)] if (by[k].deprel or "").split(":")[0] not in ("punct", "cc", "case", "det")]
+    bare = rel == "conj" and is_bare(t, by, kids)
     # atu-method m91 rev 2: a bare verb sharing the first verb's auxiliary is one predication (Quirk
     # §13.53 p.949; graded GRAMMAR by the guard audit) - "ye should live and move" (Mosiah 2:21)
     # m37 (c) as framework §2.1 words it: a series under one shared auxiliary or modal "in which any
@@ -1740,6 +1740,17 @@ def r7_failures(v, out):
         if len(jw) - frame_words(jw) > (W57D_CEIL if W57D != "0" else R7_CAP):
             bad.append(o)
     return bad
+
+
+BARE_AUX = os.environ.get("SEAM_BARE_AUX", "0") == "1"
+
+
+def is_bare(t, by, kids):
+    """framework §2.1: a bare member has "no complement or adjunct of its own". With SEAM_BARE_AUX (atu-method,
+    2026-12-03, mode (a)) an auxiliary, copula or subordinator is neither, so "and did rejoice" is bare;
+    without it, the shipped test (only punct / cc / case / det ignored)."""
+    ignore = ("punct", "cc", "case", "det") + (("aux", "cop", "mark") if BARE_AUX else ())
+    return not [k for k in kids[int(t.id)] if (by[k].deprel or "").split(":")[0] not in ignore]
 
 
 def score(v, a, o, b, tys, s, i):
@@ -2503,6 +2514,16 @@ def calibrate_new(get):
         nf = frame_words_tok([type("T", (), {"form": w, "upos": "PUNCT" if w == "," else "X"})() for w in
                               "And behold , I say unto you , that".split()])
         assert nf == 6, f"calibration: the frame list must not count 'And behold, I say unto you' (counted {nf})"
+    # SEAM_BARE_AUX (atu-method on the C2 audit): aux / cop / mark are not a complement or adjunct
+    if BARE_AUX:
+        t, s, by, kids, _sp, _v = tok("helaman", (8, 17), "rejoice")
+        assert is_bare(t, by, kids), "calibration: Hel 8:17 'and did rejoice' must be bare"
+        t, s, by, kids, _sp, _v = tok("helaman", (8, 17), "filled")
+        assert not is_bare(t, by, kids), "calibration: Hel 8:17 'was filled with gladness' must not be bare (obl)"
+        t, s, by, kids, _sp, _v = tok("mosiah", (18, 23), "keep")
+        assert not is_bare(t, by, kids), "calibration: Mosiah 18:23 'and keep it holy' must not be bare (object)"
+        t, s, by, kids, _sp, _v = tok("alma", (17, 17), "went")
+        assert not is_bare(t, by, kids), "calibration: Alma 17:17 'and went forth among them' must not be bare (adjunct)"
     t, s, by, kids, _sp, _v = tok("1nephi", (7, 16), "spoken")
     assert said_slot_filled(t, [], [], by, kids), "calibration: 1 Ne 7:16 'spoken these words' must release the speech bar"
     t, s, by, kids, _sp, _v = tok("alma", (44, 17), "commanded")
