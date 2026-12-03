@@ -15,7 +15,7 @@ import sys, io, re, json, contextlib
 from collections import Counter, defaultdict
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import seam_sim as ss, bofm_generate as g, skousen_column as sc
+import seam_sim as ss, bofm_generate as g, skousen_column as sc, override_provenance as op
 
 REPO = Path(__file__).resolve().parents[2]
 SHIPPED = REPO / "data/text-files/v5-published"
@@ -77,7 +77,10 @@ def main():
     for key in ov:
         book, cv = key.rsplit(" ", 1)
         by_book[book].append(cv)
-    classes = defaultdict(lambda: {"verses": set(), "breaks": 0, "finer": 0, "coarser": 0, "sk": Counter(), "samples": []})
+    prov = op.provenance()
+    op.calibrate(prov)
+    classes = defaultdict(lambda: {"verses": set(), "breaks": 0, "finer": 0, "coarser": 0, "sk": Counter(),
+                                   "prov": Counter(), "cross": Counter(), "samples": []})
     for book, cvs in by_book.items():
         fn = files.get(norm(book))
         if fn is None:
@@ -110,10 +113,11 @@ def main():
                     cls, kind = f"error: {type(e).__name__}", "?"
                 C = classes[cls]
                 C["verses"].add(f"{book} {cv}"); C["breaks"] += 1; C[kind] = C.get(kind, 0) + 1
-                if bk is not None:
-                    C["sk"]["override" if (off in bs) == (off in bk) else "engine"] += 1
-                else:
-                    C["sk"]["n/a"] += 1
+                side = "n/a" if bk is None else ("override" if (off in bs) == (off in bk) else "engine")
+                C["sk"][side] += 1
+                pb = prov.get(f"{book} {cv}", {}).get("bucket", "unknown")
+                C["prov"][pb] += 1
+                C["cross"][(pb, side)] += 1
                 if len(C["samples"]) < 3 and f"{book} {cv}" not in [x[0] for x in C["samples"]]:
                     C["samples"].append((f"{book} {cv}", S_, E_, sk))
     order = sorted(classes.items(), key=lambda kv: -kv[1]["breaks"])
@@ -128,6 +132,26 @@ def main():
         for cls, C in order:
             f.write(f"| {cls} | {len(C['verses'])} | {C['breaks']} | {C.get('coarser', 0)} | {C.get('finer', 0)} | "
                     f"{C['sk']['override']} | {C['sk']['engine']} | {C['sk']['n/a']} |\n")
+        f.write("\n## Provenance by class\n\n"
+                "Who set each override's current lines (override_provenance.py, every commit to both homes of the "
+                "layer). Breaks, by provenance and by Skousen's side. Under atu-method's reading of a13 (2026-12-03): "
+                "**batch, Skousen with the engine** = drop; **batch, Skousen with the override** = keep as evidence "
+                "against the rule (a13 branch 1, to the w65 basis list); **stan** = a question for Stan (m121-style); "
+                "**stan-rule** = lines a ratified Stan ruling produced by class.\n\n")
+        f.write("| class | breaks | stan | stan-rule | batch | batch, Skousen with engine (drop) | "
+                "batch, Skousen with override (evidence) | stan: Skousen override / engine |\n"
+                "|---|---|---|---|---|---|---|---|\n")
+        for cls, C in order:
+            X = C["cross"]
+            f.write(f"| {cls} | {C['breaks']} | {C['prov']['stan']} | {C['prov']['stan-rule']} | {C['prov']['batch']} | "
+                    f"{X[('batch', 'engine')]} | {X[('batch', 'override')]} | "
+                    f"{X[('stan', 'override')]} / {X[('stan', 'engine')]} |\n")
+        T = Counter()
+        for C in classes.values():
+            T.update(C["cross"])
+        f.write("\n**All classes:** " + "; ".join(f"{b}, Skousen with {sd}: {n}" for (b, sd), n in sorted(T.items())) + "\n")
+        stan_v = sorted({v for C in classes.values() for v in C["verses"] if prov.get(v, {}).get("bucket") == "stan"})
+        f.write(f"\n**Stan-set overrides among the differing verses ({len(stan_v)}):** " + ", ".join(stan_v) + "\n")
         f.write("\n## Samples (3 per class)\n\n")
         for cls, C in order:
             f.write(f"### {cls}\n\n")
@@ -142,7 +166,9 @@ def main():
                     f.write(f"## {ref} ({cls})\n" + "".join(f"    {x}\n" for x in sk) + "\n")
     print(f"classes: {len(classes)}; differing breaks: {sum(C['breaks'] for C in classes.values())}")
     for cls, C in order[:25]:
-        print(f"  {C['breaks']:4d} br  {len(C['verses']):3d} v  sk o/e {C['sk']['override']}/{C['sk']['engine']}  {cls}")
+        print(f"  {C['breaks']:4d} br  {len(C['verses']):3d} v  sk o/e {C['sk']['override']}/{C['sk']['engine']}  "
+              f"stan {C['prov']['stan']} rule {C['prov']['stan-rule']} batch {C['prov']['batch']} "
+              f"(drop {C['cross'][('batch', 'engine')]}, evidence {C['cross'][('batch', 'override')]})  {cls}")
 
 
 if __name__ == "__main__":
