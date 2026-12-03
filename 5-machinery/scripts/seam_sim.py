@@ -1768,6 +1768,7 @@ def r7_failures(v, out):
 BARE_AUX = os.environ.get("SEAM_BARE_AUX", "0") == "1"
 QUOTE = os.environ.get("SEAM_QUOTE", "0") == "1"
 M119 = os.environ.get("SEAM_M119", "0") == "1"   # m119: a finite trailing reason clause is an ordinary clause seam
+INSOMUCH_SPLIT = os.environ.get("SEAM_INSOMUCH_SPLIT", "0") == "1"   # F l.127, BOFM-R27 (w67 (a)): insomuch that splits by default
 _DEIXIS = {"i", "me", "my", "mine", "myself", "we", "us", "our", "ours", "thou", "thee", "thy", "thine", "ye", "you",
            "your", "yours", "here", "now"}
 SPEECH_VERBS = {"say", "speak", "cry", "answer", "declare", "testify", "tell", "command", "ask", "swear", "pray",
@@ -2052,6 +2053,11 @@ def score(v, a, o, b, tys, s, i):
     # ordinary clause seam - a21's join lifted for it, as a72 did for a27. Purpose (that + may/might, lest)
     # and the infinitival purpose keep a21's join at ordinary seams. Behind SEAM_M119.
     join_openers = {"lest", "insomuch"} if M119 else {"because", "for", "lest", "insomuch"}
+    # framework l.127 / BOFM-R27 (w67 (a)): "insomuch THAT" (result) is a split default; "insomuch as" ('since',
+    # 2 Ne 9:15, where the parse also gives the clause the frame's own "that") is not - "that" must follow it
+    if INSOMUCH_SPLIT and any((x.form or "").lower() == "insomuch" and int(x.id) + 1 in by
+                              and (by[int(x.id) + 1].form or "").lower() == "that" for x in opener):
+        join_openers = join_openers - {"insomuch"}
     if ow & join_openers or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}) or r7inf:
         sc -= 2; why.append("join-default: reason / purpose (-2)" + (" [R7: to + VERB on a motion verb]" if r7inf else ""))
         if JD_LOW:
@@ -2785,6 +2791,18 @@ def calibrate_new(get):
         finally:
             globals()["CURRENT_VERSE"] = saved
             LIFTS.clear()
+    # SEAM_INSOMUCH_SPLIT (F l.127, BOFM-R27 under w67 (a)): "insomuch that" is a split default - Alma 17:37 must
+    # break before "insomuch that they began"; "insomuch as" is not touched - 2 Ne 9:15 lays out as with the flag off
+    if INSOMUCH_SPLIT:
+        out = simulate(*get("alma", (17, 37)), "oral")[0]
+        assert any(ln.startswith("insomuch that they began") for ln in out), f"calibration: SEAM_INSOMUCH_SPLIT must split Alma 17:37 ({out})"
+        on_ = simulate(*get("2nephi", (9, 15)), "oral")[0]
+        globals()["INSOMUCH_SPLIT"] = False
+        try:
+            off_ = simulate(*get("2nephi", (9, 15)), "oral")[0]
+        finally:
+            globals()["INSOMUCH_SPLIT"] = True
+        assert on_ == off_, "calibration: SEAM_INSOMUCH_SPLIT must leave 'insomuch as' (2 Ne 9:15) alone"
     # SEAM_M40_FINITE: an absolute participle clause has no finite verb for a subject to wait for - Alma 12:17
     # "he having subjected them" is non-finite; Mosiah 18:3 "he did teach" (m97's fronted object) is finite; and
     # Alma 12:17's break "… for ever and ever; / and then is the time" is no longer barred by m40
