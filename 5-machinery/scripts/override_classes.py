@@ -79,7 +79,8 @@ def main():
         by_book[book].append(cv)
     prov = op.provenance()
     op.calibrate(prov)
-    global STANV
+    global STANV, NOSEAM
+    NOSEAM = []
     STANV = {}
     classes = defaultdict(lambda: {"verses": set(), "breaks": 0, "finer": 0, "coarser": 0, "sk": Counter(),
                                    "prov": Counter(), "cross": Counter(), "gold": 0, "samples": []})
@@ -131,8 +132,35 @@ def main():
                 C["cross"][(pb, side)] += 1
                 if len(C["samples"]) < 3 and f"{book} {cv}" not in [x[0] for x in C["samples"]]:
                     C["samples"].append((f"{book} {cv}", S_, E_, sk))
+                if cls == "no seam opened":             # the wiki's data request: each break with its context
+                    NOSEAM.append((f"{book} {cv}", off, S_, E_, prov.get(f"{book} {cv}", {}).get("bucket", "unknown")))
     order = sorted(classes.items(), key=lambda kv: -kv[1]["breaks"])
-    with open(table, "w", encoding="utf-8") as f:
+    if "--no-seam" in sys.argv:
+        # every override break where the engine opens no seam: the verse, three words either side, the engine-alone
+        # lines and who set the override. Skousen is left out (third-party arrangement): no side, no lines.
+        out = Path(sys.argv[sys.argv.index("--no-seam") + 1])
+        rows = []
+        for ref, off, S_, E_, lab in NOSEAM:
+            ws = " ".join(S_).split()
+            acc, k = 0, None
+            for i, w in enumerate(ws):
+                acc += len(sc.al(w))
+                if acc == off:
+                    k = i + 1; break
+            ctx = (" ".join(ws[max(0, k - 3):k]) + " / " + " ".join(ws[k:k + 3])) if k else "?"
+            rows.append((ref, ctx, E_, lab))
+        with open(out, "w", encoding="utf-8") as f:
+            f.write("# The override breaks where the engine opens no seam (2026-12-03)\n\n"
+                    "For atu-nlp-wiki's data request (atu-method, 2026-12-03): every break an override makes where "
+                    "seam_sim finds no candidate seam at all, so the wiki can sort them by the seam type each one "
+                    "needs. Each row: the verse, three words either side of the break, the engine-alone lines "
+                    "(generator without overrides, then seam_sim at default switches), and who set the override "
+                    "(override_provenance.py: batch / gold (a43) / stan = hand-set / stan-rule). Skousen is left "
+                    "out (third-party arrangement); his side is counted only in override-classes-2026-12-03.md.\n\n"
+                    f"**{len(rows)} breaks in {len({r[0] for r in rows})} verses.**\n\n")
+            for i, (ref, ctx, E_, lab) in enumerate(rows, 1):
+                f.write(f"### {i}. {ref} - `{ctx}` ({lab})\n\nengine alone:\n" + "".join(f"    {x}\n" for x in E_) + "\n")
+        print(f"no-seam list: {len(rows)} breaks -> {out}")
         f.write("# The overrides that differ from the engine, by engine decision (2026-12-03)\n\n"
                 "Each break where the shipped layout (override as starting layout, then seam_sim) and the engine "
                 "alone differ is classed by seam_sim's own decision there. *coarser*: the override breaks and the "
