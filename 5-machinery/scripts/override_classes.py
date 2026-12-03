@@ -166,9 +166,12 @@ def main():
         f.write("\n## The Stan-set and gold-set verses\n\n"
                 "atu-method's ruling (2026-12-03): **gold-set** (a Stan-gold deploy, retired by a43) = evidence, like "
                 "batch; no question to Stan. **hand-set** (a commit naming Stan and the verse) = his deliberate lines; "
-                "m121 covers only a hand-set reason-clause join that a21 holds; every other hand-set break is evidence "
-                "against the rule that decides it, on the w65 basis list (atu-method, corrected 2026-12-03). The "
-                "overrides stay as they are until the wiki grades the rules.\n\n"
+                "m121 covers only Stan's earlier JOINS of a reason clause against m119's split; a hand-set SPLIT of a "
+                "finite reason clause the engine holds under a21 agrees with m119 (the engine joins only while "
+                "SEAM_M119 is off; Mosiah 18:8 checked engine-alone: with SEAM_M119=1 it splits before '(for thus were "
+                "they called)'). Every other hand-set break is evidence against the rule that decides it, on the w65 "
+                "basis list (atu-method, corrected 2026-12-03). No hand-set override waits on m121. The overrides stay "
+                "as they are until the wiki grades the rules.\n\n"
                 "| verse | setting commit | differing breaks: engine class, Skousen's side, engine finer / coarser - **label** |\n|---|---|---|\n")
         for v in sorted(STANV):
             P = prov[v]
@@ -177,7 +180,7 @@ def main():
                 if P["bucket"] == "gold":
                     return "gold-set (a43): evidence"
                 if c.startswith("held: join-default") and o in ("for", "because"):
-                    return f"hand-set: waits on m121 (reason clause, '{o}')"
+                    return f"agrees with m119 (Stan split a '{o}' reason clause; engine joins only while SEAM_M119 is off)"
                 if sd == "override":
                     return f"hand-set + Skousen: evidence against <{c}> (basis list)"
                 return f"hand-set against <{c}>, Skousen with the engine (basis list)"
