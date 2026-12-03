@@ -1166,10 +1166,27 @@ def score(v, a, o, b, tys, s, i):
             why.append("JD_SITE")
     # SEAM_A27=0: measurement only - what lifting a27's fronted-if join-default would change (Stan
     # 2026-12-03: "less convinced that if-then constructs need to be on a single line")
-    if A27 and ((w1[0].form or "").lower() in ("if",) or any((x.form or "").lower() == "if" for x in w1[:3])):
-        if rel in ("root", "conj", "parataxis") or h == int(t.id) and rel not in ("advcl",):
-            sc -= 2; why.append("join-default: fronted if (-2)")
+    if A27 and a27_site(s, i, w1):
+        sc -= 2; why.append("join-default: fronted if (-2)")
     return sc, rank, why
+
+
+def a27_site(s, i, w1):
+    """a27's one seam: the end of an if-clause placed BEFORE its main clause, where the main clause
+    begins - the if-clause (advcl marked "if") ends on the first line's last word and its head verb
+    comes after the seam. A seam inside the if-part ("if he listeth to obey him, and remaineth /
+    and dieth in his sins", Mosiah 2:33) is not a27's site (atu-method on 98b2327: an engine defect
+    against a27's own text; the line-start "if" test held both)."""
+    by, kids, span = sp._tree(s)
+    last = next((x for x in reversed(w1) if any(x is y for y in s)), None)
+    if last is None:
+        return False
+    for k, x in by.items():
+        if (x.deprel or "").startswith("advcl") and k < i and x.head and int(x.head) >= i                 and any((by[m].form or "").lower() == "if" and (by[m].deprel or "") == "mark" for m in kids[k]):
+            end = max(j for j in range(span[k][0], span[k][1] + 1) if j in by and by[j].upos != "PUNCT")
+            if end == int(last.id):
+                return True
+    return False
 
 
 ASIDE_LOG = {"closed": 0, "refused": 0}
@@ -1585,6 +1602,17 @@ def calibrate_new(get):
             assert hit, f"calibration: {book} {cv} '{prev} {form}' not found"
             tk, s2 = hit[0]
             assert not licensed(v, 0, v.off[id(tk)], b0, s2, int(tk.id)), f"calibration: {book} {cv} '/ {form}' must stay barred"
+    # a27's site: 1 Ne 4:34 "if thou wilt go down … to my father / thou shalt have place" is it;
+    # Mosiah 2:33 "if he listeth to obey him, and remaineth / and dieth" (inside the if-part) is not
+    for book, cv, prev, form, want in (("1nephi", (4, 34), "father", "thou", True),
+                                       ("mosiah", (2, 33), "remaineth", "and", False)):
+        lines, sents = get(book, cv); v = Verse(lines, sents)
+        hit = [(tk, s2) for s2 in sents for tk in s2 if (tk.form or "").lower() == form and (
+            [x for x in s2 if int(x.id) < int(tk.id) and x.upos != "PUNCT"][-1:] or [tk])[-1].form.lower() == prev]
+        assert hit, f"calibration: {book} {cv} '{prev} / {form}' not found"
+        tk, s2 = hit[0]
+        w1 = [x for x in v.toks(0, v.off[id(tk)]) if x.upos != "PUNCT"]
+        assert a27_site(s2, int(tk.id), w1) is want, f"calibration: a27 site at {book} {cv} '{prev} / {form}' must be {want}"
     t, s, by, kids, _sp, v = tok("mosiah", (18, 9), "until")
     assert not any("S-h" in tys and i == int(t.id) for o, tys, s2, i in v.cands if s2 is s), "calibration: S-h must not open at a bare 'until death'"
 
