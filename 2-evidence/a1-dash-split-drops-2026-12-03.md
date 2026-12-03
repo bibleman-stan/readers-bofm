@@ -864,3 +864,6 @@ after:
     and become a holy city of the Lord;
     and it should be built unto the house of Israel--
 
+
+
+**Count after the held list and the wiki's releases (1aef6b0), reconciled:** 46 verses change against flag off. 4 start from an override and are left out (2 Ne 9:42, Jacob 3:5, Jacob 6:1, Enos 1:13). The 42 measured verses gain 43 breaks (Helaman 10:3 gains two): 43 toward Skousen, 0 away, 0 neither; 42 verses net toward. (Earlier "41 / 0" was 40 measured verses carrying 41 breaks: the units were verses and breaks mixed.) In all 4 overridden verses the dash break goes against the override's lines.
