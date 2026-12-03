@@ -8,7 +8,9 @@
 
 **Stan's anchors:**
 - **Mosiah 26:17 *because thou hast established*, one of Stan's a19 joins, now SPLITS.** His earlier mark joins this reason clause; m119 now splits it. That conflict is for Stan.
-- Mosiah 18:9 and Mosiah 2:26 each gain one break beyond Stan's.
+- Mosiah 2:26 gains one break beyond Stan's (*/ for I am also of the dust*; Skousen splits there too).
+- *Corrected:* Mosiah 18:9 does **not** change under m119. Its lines are identical in the shipped edition, the current default and SEAM_M119. The "one more break" came from comparing against an anchor file made earlier in the day.
+- Mosiah 26:17 and 2:26 are now **m121** for Stan (atu-method 83206b9).
 
 **Not in this run:** the purpose keep-reason's long-line ceiling (m119 item 2, under SEAM_W57D, below 18 words per Stan's pilot), and the a36 sentence-initial *For* count (item 4). Both follow.
 
