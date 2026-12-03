@@ -24,7 +24,11 @@ Last checked against the repo: 2026-12-02.
    so reach 1 is adopted by atu-method's rule. An addressed noun (a vocative phrase, or apposition
    to thee / thou / you / ye) is never an antecedent (atu-method on 560101a); with it, reach 1
    rejoins 27 verses, and reach 2 still loses 2 Ne 7:4 to "word" and "season" two lines up (no
-   animacy check, by atu-method's choice), so reach 1 stays. A reach that runs past the verse start passes
+   animacy check, by atu-method's choice), so reach 1 stays. m90 closed on atu-method's side.
+   **The way to reach 2 (not built; only when worth its calibration):** an animacy test for
+   he / him / she / her only - the antecedent must be a proper noun, a word on a closed person-noun
+   list, or a quantifier, never "word" / "season"; they / them unchanged (collectives: "people …
+   they"). A reach that runs past the verse start passes
    (the previous verse is not in view) - a gap, listed.
 2. ~~A short time phrase left alone on a line~~ — **done** (wiki w54): the frame is re-attached
    to the clause it opens in the simulation (`repair_frame_time`; the live parse is a61's), and
@@ -77,7 +81,8 @@ Last checked against the repo: 2026-12-02.
    he did quake" parsed as "heard [that] he did quake"), Mosiah 2:11 ("to serve you" hung on
    "kept"), Mosiah 19:9 ("that they should flee" read as a relative on "people"), Mosiah 18:10
    ("that ye have entered" read as a relative on "him"), the "it came to pass + time frame"
-   attachment for the live parse (w54), a46's 8 Isaiah verses.
+   attachment for the live parse (w54), 2 Ne 25:2 ("I, Nephi" parsed with Nephi as a vocative;
+   it is an apposition to "I"), a46's 8 Isaiah verses.
 8. **a68: the 166 held verses** get the restored parse, then are measured.
 9. **Shipping gates:** `violation_diff.py` (a7's per-violation set-diff; built) on the
    candidate; `quality_meter.py`; a7's re-baseline from a known-good state (never done; the
