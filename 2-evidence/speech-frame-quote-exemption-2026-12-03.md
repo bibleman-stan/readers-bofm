@@ -2796,7 +2796,7 @@ after:
 
 Calibration passes (1 Ne 1:13 exempt, Alma 9:18 barred). The parse carries no morphological features, so tense and mood fall back to word forms.
 
-**Against the flag-off run (as atu-method requires): 13 verses**, all adds (0 removals), so the A1 dash drop no longer occurs. **Skousen** (settled file, 20a597f; 4 overridden or pinned verses left out): 9 compared, 13 breaks changed, 9 toward and 4 away.
+**Against the flag-off run (as atu-method requires): 13 verses** in the oral band, 16 breaks added and **1 removed**: Hel 14:26 loses "thunderings / and lightnings" (corrected 2026-12-03; the first report said "all adds (0 removals)", which was false). The A1 dash drop no longer occurs. **Silent band** (not reported at first): 5 verses, 6 added and 1 removed - 2 Ne 4:14, Alma 30:44, Hel 13:28, Hel 14:26 (the same removal), Ether 8:24. **Skousen** (settled file, 20a597f; 4 overridden or pinned verses left out): 9 compared, 13 breaks changed, 9 toward and 4 away.
 
 **Against the atomicity auditor's 100 tagged additions** (its probe.json):
 
@@ -2810,7 +2810,7 @@ Calibration passes (1 Ne 1:13 exempt, Alma 9:18 barred). The parse carries no mo
 | WH-OPEN | 1 | 4 |
 | (untagged) | 8 | 26 |
 
-**Reading it.** The failure classes are nearly gone (4 left), but most untagged additions went with them. The test is now conservative: it under-exempts, which the in-doubt rule tolerates (a42: binds) but which loses real quotations. Over-merge is not at stake here (0 removals).
+**Reading it.** The failure classes are nearly gone (4 left), but most untagged additions went with them. The test is now conservative: it under-exempts, which the in-doubt rule tolerates (a42: binds) but which loses real quotations. Over-merge is at stake in one place (Hel 14:26's removed break, in both bands).
 
 ## The diff (flag on against flag off)
 
@@ -3053,3 +3053,12 @@ after:
     or wo be unto it, because of the blood of them who have been slain; for they cry from the dust for vengeance upon it,
     and also upon those who built it up.
 
+
+## Verdict on v2 (atu-method's two-lens audit, 2026-12-03): FAIL, flag stays off
+
+- **Over-merge lens:** passes with exclusions.
+- **Atomicity lens:** fails. 4 of the 16 added breaks are fragments: Alma 5:50, Alma 21:6, and both breaks in Ether 8:24. Two more are unsure: 2 Ne 16:7 and Hel 9:20a.
+- **The open classes:**
+  - (1) person is read from the grammatical subject, not the speaker;
+  - (9) the quote root can be any dependent after the verb (obl, advcl, parataxis, conj, ccomp, xcomp).
+- **The rebuild (v3)** follows atu-method's six fixes, with a strengthened calibration: Mosiah 12:37 must be licensed; Alma 21:6, Alma 5:50, Ether 8:24 and Hel 9:2 must not lift.
