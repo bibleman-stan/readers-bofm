@@ -79,8 +79,10 @@ def main():
         by_book[book].append(cv)
     prov = op.provenance()
     op.calibrate(prov)
+    global STANV
+    STANV = {}
     classes = defaultdict(lambda: {"verses": set(), "breaks": 0, "finer": 0, "coarser": 0, "sk": Counter(),
-                                   "prov": Counter(), "cross": Counter(), "samples": []})
+                                   "prov": Counter(), "cross": Counter(), "gold": 0, "samples": []})
     for book, cvs in by_book.items():
         fn = files.get(norm(book))
         if fn is None:
@@ -116,6 +118,10 @@ def main():
                 side = "n/a" if bk is None else ("override" if (off in bs) == (off in bk) else "engine")
                 C["sk"][side] += 1
                 pb = prov.get(f"{book} {cv}", {}).get("bucket", "unknown")
+                if pb in ("gold", "stan"):
+                    STANV.setdefault(f"{book} {cv}", []).append((cls, side, kind))
+                if pb == "gold":                        # a43: gold-set lines are evidence, like batch (atu-method)
+                    C["gold"] += 1; pb = "batch"
                 C["prov"][pb] += 1
                 C["cross"][(pb, side)] += 1
                 if len(C["samples"]) < 3 and f"{book} {cv}" not in [x[0] for x in C["samples"]]:
@@ -150,8 +156,18 @@ def main():
         for C in classes.values():
             T.update(C["cross"])
         f.write("\n**All classes:** " + "; ".join(f"{b}, Skousen with {sd}: {n}" for (b, sd), n in sorted(T.items())) + "\n")
-        stan_v = sorted({v for C in classes.values() for v in C["verses"] if prov.get(v, {}).get("bucket") == "stan"})
-        f.write(f"\n**Stan-set overrides among the differing verses ({len(stan_v)}):** " + ", ".join(stan_v) + "\n")
+        f.write(f"\n**Gold-set columns:** gold-set breaks (a43) are counted inside the batch columns above: "
+                f"{sum(C['gold'] for C in classes.values())} breaks.\n")
+        f.write("\n## The Stan-set and gold-set verses\n\n"
+                "atu-method's ruling (2026-12-03): **gold-set** (a Stan-gold deploy, retired by a43) = evidence, like "
+                "batch; no question to Stan. **hand-set** (a commit naming Stan and the verse) = his deliberate lines; "
+                "they wait on m121 and are applied by class once it is ruled.\n\n"
+                "| verse | label | setting commit | differing breaks: engine class, Skousen's side, engine finer / coarser |\n|---|---|---|---|\n")
+        for v in sorted(STANV):
+            P = prov[v]
+            lab = "gold-set (a43): evidence" if P["bucket"] == "gold" else "hand-set: waits on m121"
+            f.write(f"| {v} | {lab} | {P['set'][0]} | " +
+                    "; ".join(f"{c}, Skousen with {sd}, {k}" for c, sd, k in STANV[v]) + " |\n")
         f.write("\n## Samples (3 per class)\n\n")
         for cls, C in order:
             f.write(f"### {cls}\n\n")
