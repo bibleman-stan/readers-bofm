@@ -79,9 +79,11 @@ Last checked against the repo: 2026-12-02.
    loins" hung on "obtained", not "promise" (the one wrong D4 break: "…of the Lord, / of the fruit
    of my loins, shall be fulfilled"); 1 Ne 16:10 "to his great astonishment" and 2 Ne 3:15 "by the
    power of the Lord" hung on the earlier verb (right line, wrong reason).
-7b. **Rebuild bf84e1b's two rules without the comma** (both OFF since 2026-12-02; framework: *"A
-   binding boundary that flips on a comma is a punctuation-driven decision and is forbidden"*).
-   Waiting for atu-nlp-wiki's audited grounding text, which it asked for before any rebuild.
+7b. **Rebuilt on w60 without the comma** (8839848; framework: *"A binding boundary that flips on
+   a comma is a punctuation-driven decision and is forbidden"*). **Still open:** the D4 register
+   weight is built but off (it outweighs w48 and splits Stan's 18:9 must-not; atu-method to rule);
+   the participle "review" half is off (as written it loses Stan's 18:21; atu-method / wiki to
+   rule on test (2)). Original spec, for the record:
    - **D4 parallel member:** the twin directly before, with no coordinator between (the wiki's test),
      and the matrix's register weight (atu-method: build it, +1 narration / +2 heightened, by
      speech span).
