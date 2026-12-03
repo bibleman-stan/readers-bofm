@@ -126,7 +126,8 @@ until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
      (Quirk §15.61). Calibrate it on the must-find cases Mosiah 19:1, 2 Ne 2:11, Mosiah 18:13 and the
      must-not cases 1 Ne 11:24, Alma 43:13, 3 Ne 11:32; report the line change against +79.
    - Report what holds Ether 13:23 "insomuch that" (atu-method).
-8. **a68: the 166 held verses** get the restored parse, then are measured.
+8. **a68: the 166 held verses** get the restored parse, then are measured. Due now: a68 held them until the w37 engine shipped, and it shipped on 2026-12-03 (2b7a325).
+   - **a46: the 8 Isaiah verses (BOFM-R19's drafted overrides, not built)** go to a61's aimed parse check, with the committed prompt (`5-machinery/scripts/a61_prompt.md`).
 9. **Shipping gates:** `violation_diff.py` (a7's per-violation set-diff; built) on the
    candidate; `quality_meter.py`; a7's re-baseline from a known-good state (never done; the
    baseline has not controlled since 2026-05-29); bump `sw.js`; verify the live site.
