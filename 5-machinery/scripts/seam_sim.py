@@ -1310,6 +1310,16 @@ PAIR_N_SAVED = 0
 PAIR_OUT = ("cc", "punct", "conj")
 
 
+def _member_set(k, by, kids):
+    """The token ids of a member: its head and all it governs, less its coordinator, punctuation and the
+    pair's other member (a conj directly under it)."""
+    out, stack = {k}, [c for c in kids.get(k, []) if (by[c].deprel or "").split(":")[0] not in PAIR_OUT]
+    while stack:
+        j = stack.pop(); out.add(j)
+        stack += kids.get(j, [])
+    return out
+
+
 def _member_words(k, by, kids):
     """atu-method eae275f (3): a member's words are its head and everything it governs - subject,
     auxiliary, copula, subordinator included - less its coordinator and the pair's other member."""
@@ -1370,7 +1380,27 @@ def pair_site(by, kids, span, i):
     pos = lambda x: "V" if x.upos in ("VERB", "AUX") else x.upos
     if pos(by[r]) != pos(by[h]):
         return None
-    if PAIR_A67 and pos(by[r]) == "V" and (by[r].lemma or "").lower() not in PAIR_MOTION and all(
+    # eee01f6 (5): a misparse guard - "did so … / and filled" (3 Ne 18:9: "do" is the first member), and a
+    # pair hung as xcomp / ccomp under a verb that is itself a likely member (2 Ne 13:12 err / cause;
+    # 3 Ne 18:22 come / suffer)
+    if (by[r].lemma or "").lower() == "do":
+        return None
+    g = by.get(int(by[r].head)) if by[r].head else None
+    if (by[r].deprel or "").split(":")[0] in ("xcomp", "ccomp") and g is not None and (
+            (g.deprel or "").split(":")[0] == "conj" or any((by[c].deprel or "").split(":")[0] == "conj" for c in kids.get(int(g.id), []))):
+        return None
+    # (3): no finite subject anywhere in the second member ("but he awaketh and behold he is faint", 2 Ne 27:3)
+    if any((by[j].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for j in _member_set(h, by, kids) if j != h):
+        return None
+    # (2): adjacency - the first member's own words end directly before the second's coordinator
+    m1 = [j for j in _member_set(r, by, kids) if by[j].upos != "PUNCT"]
+    cc_h = min(c for c in kids.get(h, []) if (by[c].deprel or "") == "cc")
+    if not m1 or any(j in by and by[j].upos != "PUNCT" for j in range(max(m1) + 1, cc_h)):
+        return None
+    # m107 as ruled: "lay" with an object is not posture ("lay snares and catch fowls", Ether 2:2)
+    motion = (by[r].lemma or "").lower() in PAIR_MOTION and not (
+        (by[r].lemma or "").lower() == "lay" and any((by[c].deprel or "").split(":")[0] == "obj" for c in kids.get(r, [])))
+    if PAIR_A67 and pos(by[r]) == "V" and not motion and all(
             any((by[c].deprel or "").split(":")[0] in _COMPL for c in kids.get(m, [])) for m in (r, h)):
         return None
     n1, n2 = _member_words(r, by, kids), _member_words(h, by, kids)
@@ -1413,16 +1443,55 @@ def pair_join(v, out):
         joined = res[-1] + " " + out[j]
         jw = re.findall(r"[\w'-]+", joined)
         nw = len(jw) - frame_words(jw)
-        if t_s is not None:
+        if t_s is not None and res[-1] == out[j - 1]:          # never chain joins
             t, s_ = t_s
             by, kids, span = sp._tree(s_)
             pr = pair_site(by, kids, span, int(t.id))
-            if pr and nw <= OUTER:
+            if pr and nw <= OUTER and _line_is_pair(v, s_, by, kids, span, int(t.id), starts, j, acc):
                 PAIR_LOG.append(pr)
                 res[-1] = joined
                 continue
         res.append(out[j])
     return res
+
+
+_FRONT_OK = ("cc", "discourse", "advmod", "mark", "punct")
+
+
+def _line_is_pair(v, s_, by, kids, span, i, starts, j, total):
+    """atu-method eee01f6 (1): the joined line IS the pair - the host line holds the first member (after
+    at most a fronting coordinator, discourse word, adverb, subordinator or "And it came to pass") and
+    the moved line holds the coordinator and the second member, with nothing after it but a phrase with
+    no verb of its own (1 Ne 1:6 "and he saw and heard much; and because of … he did quake" fused two
+    clauses). (4) a second member opened by "and also" or "yea, and" stays apart, as m106 reads 18:25."""
+    h, *_x = _unit_head_of(i, by, kids, span)
+    r, _chain_ = _chain(h, by, kids)
+    lo_host, lo_moved = starts[j - 1], starts[j]
+    hi_moved = starts[j + 1] if j + 1 < len(starts) else total
+    host = [t for t in v.toks(lo_host, lo_moved) if t.upos != "PUNCT"]
+    moved = [t for t in v.toks(lo_moved, hi_moved) if t.upos != "PUNCT"]
+    if any(not any(t is x for x in s_) for t in host + moved):
+        return False                                        # another sentence shares a line
+    m1, m2 = _member_set(r, by, kids), _member_set(h, by, kids)
+    ccs = {c for c in kids.get(h, []) if (by[c].deprel or "") == "cc"}
+    hw = [x.form.lower() for x in host]
+    k = frame_words(hw)
+    rest = host[k:]
+    while rest and int(rest[0].id) not in m1 and (rest[0].deprel or "").split(":")[0] in _FRONT_OK:
+        rest = rest[1:]
+    if not rest or any(int(x.id) not in m1 for x in rest):
+        return False
+    mw = [x.form.lower() for x in moved]
+    if mw[:1] == ["yea"] or mw[:2] == ["and", "also"]:
+        return False
+    body = [x for x in moved if int(x.id) not in ccs]
+    tail = []
+    for x in body:
+        if int(x.id) not in m2:
+            tail.append(x)
+        elif tail:
+            return False                                    # the member resumes after something else
+    return not any(x.upos in ("VERB", "AUX") for x in tail)
 
 
 def score(v, a, o, b, tys, s, i):
@@ -1965,7 +2034,9 @@ def calibrate_new(get):
         global PAIR_N_SAVED
         out_on = {}
         for (bk, cv) in (("1nephi", (8, 5)), ("mosiah", (18, 9)), ("1nephi", (2, 4)), ("1nephi", (22, 14)),
-                         ("3nephi", (11, 22)), ("3nephi", (15, 17)), ("1nephi", (17, 37)), ("mosiah", (18, 16))):
+                         ("3nephi", (11, 22)), ("3nephi", (15, 17)), ("1nephi", (17, 37)), ("mosiah", (18, 16)),
+                         # eee01f6 (7)
+                         ("2nephi", (27, 3)), ("3nephi", (18, 9)), ("alma", (5, 10)), ("1nephi", (1, 6))):
             out_on[(bk, cv)] = simulate(*get(bk, cv), "oral")[0]
         PAIR_N_SAVED = PAIR_N
         globals()["PAIR_N"] = 0
@@ -1975,8 +2046,11 @@ def calibrate_new(get):
             globals()["PAIR_N"] = PAIR_N_SAVED
         assert any(x.startswith("and he came and stood") for x in out_on[("1nephi", (8, 5))]), \
             "calibration: m106 must join 1 Ne 8:5 'came and stood before me'"
-        for k in list(out_on)[1:]:
+        for k in list(out_on)[1:-1]:
             assert out_on[k] == out_off[k], f"calibration: m106 must leave {k} as laid out (a series, a new clause, or a sentence)"
+        # 1 Ne 1:6: the audited fusion "and he saw and heard much; and because of … he did quake" must not
+        # form (its other pair, "there came a pillar of fire and dwelt upon a rock", may)
+        assert not any(x.lower().startswith("and he saw and heard") for x in out_on[("1nephi", (1, 6))]),             "calibration: m106 must not fuse 1 Ne 1:6 'and he saw and heard much; and because …'"
     # a73: the published frame-only line joins its clause (Mosiah 18:4); a frame the simulation would
     # leave at a line's end is refused (Alma 8:14 "…, / it came to pass / while Alma …" before a73)
     if AICTP_JOIN:
@@ -2101,6 +2175,10 @@ def calibrate_new(get):
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    # argv[1] is the output directory; "--help" or a missing argument made a folder of that name
+    # (atu-method's auditor, eee01f6)
+    if len(sys.argv) < 2 or sys.argv[1].startswith("-"):
+        print(__doc__); sys.exit(0 if len(sys.argv) > 1 else 2)
     out_dir = Path(sys.argv[1]); out_dir.mkdir(parents=True, exist_ok=True)
     sp.calibrate()
     cache = {}

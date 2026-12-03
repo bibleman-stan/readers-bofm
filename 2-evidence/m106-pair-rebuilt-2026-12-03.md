@@ -709,3 +709,249 @@ only for a member with nothing of its own) or other counterforce applies; the pa
   + except they repent and return unto him.
 verses changed: 165
 ```
+
+## Round 3, on the second two-lens audit (atu-method eee01f6)
+
+Built: (1) line = pair - the host line holds the first member (after at most a coordinator, discourse
+word, adverb, subordinator or "And it came to pass") and the moved line the coordinator and the second
+member, with nothing after it but a phrase with no verb; never a join onto an already joined line;
+(2) adjacency - the first member's words end directly before the second's coordinator; (3) no subject,
+clausal subject or expletive anywhere in the second member; (4) a second member opened by "and also" or
+"yea" stays apart; (5) no join when the first member is "do", or when the pair hangs as xcomp / ccomp
+under a verb that is itself a conjunct or has one; (6) "lay" with an object is not posture.
+Calibration added: 2 Ne 27:3, 3 Ne 18:9 and Alma 5:10 left exactly as laid out; 1 Ne 1:6 never forms
+"and he saw and heard much; and because of … he did quake" (its other pair, "there came a pillar of fire
+and dwelt upon a rock before him", may join: a motion verb, the line is the pair).
+
+N=6, m107 guard on: 25,482 -> 25,426, **56 verses**; 0 parity mismatches; every anchor and must-not as
+before (18:25 still waits on a61). Two joins are m108 cases waiting on Stan (not built either way):
+Hel 9:9 "had been taken and were cast into prison" (a bare first verb, then the result) and Alma 1:11
+"stood before Alma and pled for himself" (a motion verb with its own complement). Default stays OFF.
+
+```
+## 1_nephi 1:6 (5 -> 4)
+  - there came a pillar of fire
+  - and dwelt upon a rock before him;
+  + there came a pillar of fire and dwelt upon a rock before him;
+## 1_nephi 8:5 (4 -> 3)
+  - and he came
+  - and stood before me.
+  + and he came and stood before me.
+## 1_nephi 8:11 (4 -> 3)
+  - And it came to pass that I did go forth
+  - and partake of the fruit thereof;
+  + And it came to pass that I did go forth and partake of the fruit thereof;
+## 1_nephi 8:16 (2 -> 1)
+  - And it came to pass that they did come unto me
+  - and partake of the fruit also.
+  + And it came to pass that they did come unto me and partake of the fruit also.
+## 1_nephi 8:18 (3 -> 2)
+  - but they would not come unto me
+  - and partake of the fruit.
+  + but they would not come unto me and partake of the fruit.
+## 1_nephi 10:8 (6 -> 5)
+  - Yea, even he should go forth
+  - and cry in the wilderness:
+  + Yea, even he should go forth and cry in the wilderness:
+## 1_nephi 11:8 (8 -> 7)
+  - And I looked
+  - and beheld a tree;
+  + And I looked and beheld a tree;
+## 1_nephi 11:14 (5 -> 4)
+  - and an angel came down
+  - and stood before me;
+  + and an angel came down and stood before me;
+## 1_nephi 11:27 (10 -> 9)
+  - And the Lamb of God went forth
+  - and was baptized of him;
+  + And the Lamb of God went forth and was baptized of him;
+## 1_nephi 12:1 (6 -> 5)
+  - And I looked
+  - and beheld the land of promise;
+  + And I looked and beheld the land of promise;
+## 1_nephi 12:6 (4 -> 3)
+  - and he came down
+  - and showed himself unto them.
+  + and he came down and showed himself unto them.
+## 1_nephi 13:1 (4 -> 3)
+  - And I looked
+  - and beheld many nations and kingdoms.
+  + And I looked and beheld many nations and kingdoms.
+## 1_nephi 13:10 (3 -> 2)
+  - And it came to pass that I looked
+  - and beheld many waters;
+  + And it came to pass that I looked and beheld many waters;
+## 1_nephi 14:19 (3 -> 2)
+  - And I looked
+  - and beheld a man,
+  + And I looked and beheld a man,
+## 2_nephi 4:24 (4 -> 3)
+  - and angels came down
+  - and ministered unto me.
+  + and angels came down and ministered unto me.
+## 2_nephi 7:10 (4 -> 3)
+  - that walketh in darkness
+  - and hath no light?
+  + that walketh in darkness and hath no light?
+## 2_nephi 18:3 (5 -> 4)
+  - and she conceived
+  - and bare a son.
+  + and she conceived and bare a son.
+## mosiah 2:2 (3 -> 2)
+  - for they had multiplied exceedingly
+  - and waxed great in the land.
+  + for they had multiplied exceedingly and waxed great in the land.
+## mosiah 11:21 (5 -> 4)
+  - And except they repent
+  - and turn to the Lord their God,
+  + And except they repent and turn to the Lord their God,
+## mosiah 22:3 (4 -> 3)
+  - Now it came to pass that Gideon went forth
+  - and stood before the king,
+  + Now it came to pass that Gideon went forth and stood before the king,
+## mosiah 23:29 (4 -> 3)
+  - And Alma and his brethren went forth
+  - and delivered themselves up into their hands;
+  + And Alma and his brethren went forth and delivered themselves up into their hands;
+## mosiah 24:17 (4 -> 3)
+  - and I will go with thee
+  - and deliver this people out of bondage.
+  + and I will go with thee and deliver this people out of bondage.
+## mosiah 26:9 (4 -> 3)
+  - yea, the people stood
+  - and testified of their iniquity in abundance.
+  + yea, the people stood and testified of their iniquity in abundance.
+## alma 1:11 (2 -> 1)
+  - And it came to pass that he stood before Alma
+  - and pled for himself with much boldness.
+  + And it came to pass that he stood before Alma and pled for himself with much boldness.
+## alma 2:33 (3 -> 2)
+  - until he slew
+  - and drove them back.
+  + until he slew and drove them back.
+## alma 3:23 (4 -> 3)
+  - and they went up
+  - and slew many of the Lamanites,
+  + and they went up and slew many of the Lamanites,
+## alma 5:35 (3 -> 2)
+  - Yea, come unto me
+  - and bring forth works of righteousness,
+  + Yea, come unto me and bring forth works of righteousness,
+## alma 14:20 (10 -> 9)
+  - And it came to pass that they departed
+  - and went their ways,
+  + And it came to pass that they departed and went their ways,
+## alma 14:25 (7 -> 6)
+  - and they rose
+  - and stood upon their feet.
+  + and they rose and stood upon their feet.
+## alma 22:25 (3 -> 2)
+  - But the king stood forth among them
+  - and administered unto them.
+  + But the king stood forth among them and administered unto them.
+## alma 27:11 (3 -> 2)
+  - And it came to pass that Ammon went
+  - and inquired of the Lord,
+  + And it came to pass that Ammon went and inquired of the Lord,
+## alma 30:47 (7 -> 6)
+  - by thy lying
+  - and by thy flattering words;
+  + by thy lying and by thy flattering words;
+## alma 43:24 (6 -> 5)
+  - And those messengers went
+  - and delivered the message unto Moroni.
+  + And those messengers went and delivered the message unto Moroni.
+## alma 51:36 (3 -> 2)
+  - lest the Lamanites had awakened
+  - and should come upon them.
+  + lest the Lamanites had awakened and should come upon them.
+## alma 52:31 (7 -> 6)
+  - all of whom were fresh
+  - and full of strength;
+  + all of whom were fresh and full of strength;
+## alma 57:33 (5 -> 4)
+  - and the remainder of them broke through
+  - and fled from us.
+  + and the remainder of them broke through and fled from us.
+## alma 60:23 (6 -> 5)
+  - while ye sit still
+  - and behold these things?
+  + while ye sit still and behold these things?
+## helaman 5:48 (7 -> 6)
+  - and angels came down out of heaven
+  - and ministered unto them.
+  + and angels came down out of heaven and ministered unto them.
+## helaman 9:9 (6 -> 5)
+  - and that the murderers had been taken
+  - and were cast into prison.
+  + and that the murderers had been taken and were cast into prison.
+## helaman 16:1 (7 -> 6)
+  - and when they had come forth
+  - and found him
+  + and when they had come forth and found him
+## 3_nephi 1:11 (4 -> 3)
+  - And it came to pass that he went out
+  - and bowed himself down upon the earth,
+  + And it came to pass that he went out and bowed himself down upon the earth,
+## 3_nephi 2:2 (7 -> 6)
+  - to lead away
+  - and deceive the hearts of the people;
+  + to lead away and deceive the hearts of the people;
+## 3_nephi 9:20 (9 -> 8)
+  - a broken heart
+  - and a contrite spirit.
+  + a broken heart and a contrite spirit.
+## 3_nephi 11:8 (10 -> 9)
+  - and he came down
+  - and stood in the midst of them;
+  + and he came down and stood in the midst of them;
+## 3_nephi 11:11 (5 -> 4)
+  - And behold, I am the light
+  - and the life of the world;
+  + And behold, I am the light and the life of the world;
+## 3_nephi 11:16 (3 -> 2)
+  - And when they had all gone forth
+  - and had witnessed for themselves,
+  + And when they had all gone forth and had witnessed for themselves,
+## 3_nephi 11:20 (3 -> 2)
+  - And he arose
+  - and stood before him.
+  + And he arose and stood before him.
+## 3_nephi 11:23 (5 -> 4)
+  - --Behold, ye shall go down
+  - and stand in the water,
+  + --Behold, ye shall go down and stand in the water,
+## 3_nephi 17:24 (8 -> 7)
+  - and they came down
+  - and encircled those little ones about,
+  + and they came down and encircled those little ones about,
+## 3_nephi 19:7 (3 -> 2)
+  - And it came to pass that they arose
+  - and ministered unto the people.
+  + And it came to pass that they arose and ministered unto the people.
+## 3_nephi 20:2 (3 -> 2)
+  - And they arose up
+  - and stood upon their feet.
+  + And they arose up and stood upon their feet.
+## 3_nephi 25:6 (4 -> 3)
+  - lest I come
+  - and smite the earth with a curse.
+  + lest I come and smite the earth with a curse.
+## 3_nephi 26:16 (5 -> 4)
+  - and they both saw
+  - and heard these children;
+  + and they both saw and heard these children;
+## ether 11:13 (4 -> 3)
+  - and the prophets mourned
+  - and withdrew from among the people.
+  + and the prophets mourned and withdrew from among the people.
+## moroni 6:8 (3 -> 2)
+  - But as oft as they repented
+  - and sought forgiveness,
+  + But as oft as they repented and sought forgiveness,
+## moroni 9:22 (7 -> 6)
+  - except they repent
+  - and return unto him.
+  + except they repent and return unto him.
+verses changed: 56
+```
