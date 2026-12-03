@@ -1,6 +1,6 @@
 # m108 design space: three paired-verb variants against Stan's anchors (2026-12-03)
 
-Asked by atu-method (13c6e53, m108) after the wiki's literature sweep (atu-nlp-wiki f7534ab, wiki/seam.md
+Asked by atu-method (13c6e53, m108) after the wiki's literature sweep (atu-nlp-wiki f7534ab, [the seam page](../../../work/atu-nlp-wiki/wiki/seam.md)
 "What the paired-verb literature gives (w63)"). Preview evidence only: nothing published, no default
 changed, no audit yet. Engine: the shipping candidate (w37 + a72), read-aloud band.
 
