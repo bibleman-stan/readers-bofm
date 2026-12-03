@@ -157,6 +157,7 @@ def deprel_for(child, parent, is_root_clause=False):
 
 cv.head_child_index, cv.deprel_for = head_child_index, deprel_for
 FINAL = {".", "?", "!"}
+MARKS = {}                       # unit id -> {token: purpose / complement mark} (phrase_marks)
 
 
 def stanza_form(w):
@@ -237,6 +238,43 @@ def unit_info(raw):
     return starts_cc, con, overt, ends
 
 
+def phrase_marks(cleaned):
+    """{1-based token: mark} for the head word of each clause the w57 measurement scores (atu-method on
+    b475bbc): inf_prp an IP-INF-PRP (a purpose infinitive); inf_other any other IP-INF (complement,
+    subject); fin_prp a CP-ADV opened by "that" whose clause has may / might (a finite purpose clause);
+    fin_tht a CP-THT whose clause has may / might (a complement that-clause of the same shape)."""
+    pre = []
+    cv.leaves_in_order(cleaned, pre)
+    idx = {id(x): i + 1 for i, x in enumerate(pre)}
+
+    def head_of(node):
+        while not cv._is_leaf_tree(node):
+            node = node[head_child_index(node)]
+        return idx.get(id(node))
+
+    def words(node):
+        return [t for t in node.subtrees() if cv._is_leaf_tree(t)]
+    marks = {}
+    for t in cleaned.subtrees():
+        lab = t.label()
+        base, fs = cv._phrase_base(lab), set(lab.split("-")[1:])
+        if base == "IP" and "INF" in fs:
+            h = head_of(t)
+            if h:
+                marks.setdefault(h, "inf_prp" if "PRP" in fs else "inf_other")
+        elif base == "CP" and ("ADV" in fs or "THT" in fs):
+            ws = words(t)
+            that = any(cv.base_pos(w.label()) == "C" and w[0].lower() == "that" for w in ws[:3])
+            ip = next((c for c in t if isinstance(c, Tree) and cv._phrase_base(c.label()) == "IP"), None)
+            modal = ip is not None and any(cv._is_leaf_tree(c) and cv.base_pos(c.label()) in ("MD", "MD0")
+                                           and c[0].lower() in ("may", "might", "mayest", "mightest") for c in ip)
+            if that and modal:
+                h = head_of(ip)
+                if h:
+                    marks.setdefault(h, "fin_prp" if "ADV" in fs else "fin_tht")
+    return marks
+
+
 def speech_info(raw, cleaned):
     """(the unit is itself speech, the 1-based token of the last speech clause embedded in it or None,
     whether that clause has an overt subject). PPCHE marks direct speech -SPE."""
@@ -283,6 +321,7 @@ def build_file(rel, psd, genre, date):
             continue
         rows = reattach_nominal_conj(rows)
         if rows:
+            MARKS[sid] = phrase_marks(cleaned)
             units.append((sid, rows) + unit_info(raw) + speech_info(raw, cleaned))
     groups, cur = [], []
     for u in units:
@@ -304,7 +343,7 @@ def build_file(rel, psd, genre, date):
             for (i, form, upos, xpos, gov, rel_) in rows:
                 if gov == 0:
                     uroot = i + off
-                toks.append([i + off, form, upos, xpos, (gov + off) if gov else 0, rel_])
+                toks.append([i + off, form, upos, xpos, (gov + off) if gov else 0, rel_, MARKS.get(sid, {}).get(i)])
             if k == 0:
                 root = uroot
             elif rows and rows[0][1].lower() == "for":
@@ -339,8 +378,8 @@ def build_file(rel, psd, genre, date):
             off += len(rows)
         out.append({"rel": rel, "file": psd.stem, "period": period(rel, psd.stem), "genre": genre, "date": date,
                     "units": heads_of_units,
-                    "tokens": [{"id": t[0], "form": t[1], "norm": stanza_form(t[1]), "upos": t[2], "xpos": t[3],
-                                "head": t[4], "deprel": t[5]} for t in toks]})
+                    "tokens": [dict({"id": t[0], "form": t[1], "norm": stanza_form(t[1]), "upos": t[2], "xpos": t[3],
+                                     "head": t[4], "deprel": t[5]}, **({"mark": t[6]} if t[6] else {})) for t in toks]})
     return out
 
 
