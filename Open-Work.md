@@ -53,25 +53,17 @@ Last checked against the repo: 2026-12-02.
 
 7a. **Stan's reactions on Mosiah 18 (2026-12-02) are calibration data, not fixes**
    (Stan: *"just my reactions; i don't want to swat flies; i want you to have some data to
-   feed into criteria/weights"*). In `seam_sim.py` as anchors / must-nots. Status (m100 build):
-   - **met:** 18:7 joined (w54 + the frame repair); 18:10 "/ as a witness before him" split
-     (S-h, framework m100; "being baptized / in the name of the Lord" also qualifies and is a
-     named row on the sheet, not taken).
-   - **missed:** 18:9 "/ even until death" (w53 needs the parse to hang it on "stand": a61);
-     18:9 "at all times and in all things" (should resolve once that seam opens).
-   - ~~Mosiah 2:21's a19 join splits at onset 14~~ — **fixed** (atu-method on 05a652c): at a
-     join-default site only the positive signs (D3, D4, D5) count, against 2, or 1 past onset 14
-     (framework §2 step 3); all seven a19 joins hold.
-   - ~~18:10 pair weight~~ — **done**: atu-method m101 applied (framework f0ac7f9), on by default
-     since its calibration gate passes (18:10 fires; 18:9, 1 Ne 4:32, Hel 5:26, 3 Ne 19:14,
-     Alma 62:36, 3 Ne 12:43, 2 Ne 14:1 do not). 12 joins book-wide:
-     [`2-evidence/m101-pair-sites-2026-12-02.md`](2-evidence/m101-pair-sites-2026-12-02.md).
-   - **Irregular pasts lemmatized as themselves** (slain, slew, withstood, rent, borne, forsaken,
-     awoke, swore, stricken, clave, wrung, brake, sware: 210 tokens) are repaired where the
-     simulation loads the parse (`irregular_pasts.py`). Writing them into `v0-cache-conllu`
-     changes what the live generator reads, so it goes with the shipping gates (item 9).
-   - **S-h candidates the verb list holds back** are written to `sh-suppressed.txt` in each run for
-     review (264 in Mosiah).
+   feed into criteria/weights"*). **All five met** (2026-12-03): 18:7 joined (w54 + frame repair);
+   18:9 "/ even until death" (a61 attachment + w53) with the series whole (w48 all-or-none counts a
+   member with no phrase of its own, `SEAM_W48_PHRASE`, -77 lines book-wide); 18:10 "/ as a witness"
+   (S-h) and the pair joined (m101). D3(b) no longer scores a trailing time phrase (w54).
+   - Alma 56:51 moved to WATCH (atu-method on eb4dec1).
+   - **Parse class, not yet repaired:** a purpose "that + might / should" clause parsed as a
+     complement (Mosiah 18:3, 18:25, 18:31) - barred as a complement instead of joined as a21
+     purpose; same line either way today. For a61 round 2 or a class repair.
+   - **Long lines the wiki asked about** (18:5, 18:24, 18:28, 18:34): each has only an S-h or a
+     sub-9-word subject seam, which cannot reach 5 at pressure 3 without a motivation; 18:5's
+     "where" relative goes to the a70 readers.
 
 ## After Stan judges the simulation, before anything ships
 

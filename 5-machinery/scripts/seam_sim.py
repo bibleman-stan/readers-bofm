@@ -79,7 +79,9 @@ COMMA_CUE = os.environ.get("SEAM_W47_COMMA", "0") == "1"
 # 0 must-not splits; Mosiah 18 gains 18:12 and 18:26. Onset 6 (rev 2) split Mosiah 26:17 - rejected
 JD_LOW = os.environ.get("SEAM_JD_LOW", "1") == "1"
 JD_ONSET = int(os.environ.get("SEAM_JD_ONSET", "14"))   # the canon's BoFM ceiling (framework §2 size, w36); 17 was non-canonical (atu-method, 2026-12-02)
-PAIR_MODAL = os.environ.get("SEAM_PAIR_MODAL", "1") == "1"   # m101 applied (f0ac7f9); on once its calibration gate passes (calibrate_new)
+PAIR_MODAL = os.environ.get("SEAM_PAIR_MODAL", "1") == "1"
+W48_PHRASE = os.environ.get("SEAM_W48_PHRASE", "1") == "1"   # w48 all-or-none counts a member with no phrase of its own (wiki: within w48; Stan 18:9)
+GROUND_OLD = os.environ.get("SEAM_GROUND_OLD", "0") == "1"   # A/B only: w47/w50 before the grounding audit (1dc31e0)   # m101 applied (f0ac7f9); on once its calibration gate passes (calibrate_new)
 POSITIVE_SIGNS = ("(D3a)", "(D3b", "(D4", "(D5)")   # the only signs that split a join-default site (§2 step 3)
 OLD_BARS = os.environ.get("SEAM_OLD_BARS", "0") == "1"
 BC = os.environ.get("SEAM_BC", "1") == "1"                  # m90 backward containment guard
@@ -734,9 +736,11 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             return "[undecided] save/except + a noun and a finite verb: an exception clause or phrase? (w50, listed)"
         # grounding audit (atu-nlp-wiki 1dc31e0, framework f0e91e1): a save / except PHRASE after an
         # absolute head is not split and is LISTED for review, not barred
+        if GROUND_OLD:
+            return "[grammar] an exception phrase is cut from its absolute head (none … / save the meek; w50)"
         return "[undecided] a save / except phrase after an absolute head (none … / save the meek; w50 as re-grounded, listed)"
     # the hard bar stays only for "but" + a phrase after an absolute head ("none … / but the Lord")
-    if first2 == "but" and any((x.form or "").lower() in ABSOLUTE for x in w1) and len(w2) > 1 \
+    if not GROUND_OLD and first2 == "but" and any((x.form or "").lower() in ABSOLUTE for x in w1) and len(w2) > 1 \
             and (w2[1].form or "").lower() not in ("it", "ye", "he", "she", "they", "we", "i", "thou", "there", "behold") \
             and not any(x.upos in ("VERB", "AUX") for x in w2[1:6]):
         return "[grammar] an exception phrase is cut from its absolute head (none … / but the Lord; w50)"
@@ -745,6 +749,8 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         return "[grammar] a comparison is cut from its second term (so many … / as)"
     if first2 in ("when", "where", "whither", "whence") and w1[-1].upos in ("NOUN", "PROPN"):
         # grounding audit (1dc31e0): Quirk §17.24 gives ", where …" as non-defining too - review (m41)
+        if GROUND_OLD:
+            return "[grammar] a relative when / where defines the noun before it (a day / when)"
         return "[undecided] a when / where relative may define or describe its noun (w47 as re-grounded; v3)"
     verbs = [x for x in w1 if x.upos == "VERB"]
     if verbs and (verbs[-1].lemma or "").lower() in ("call", "name") and not any(
@@ -914,7 +920,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             definite = gov.upos == "PROPN" or any(
                 (by[k].form or "").lower() in ("the", "this", "that", "these", "those") or (by[k].deprel or "") == "nmod:poss"
                 for k in kids[int(gov.id)] if (by[k].deprel or "").split(":")[0] in ("det", "nmod"))
-            if not definite and ck not in DESCRIBED:
+            if not definite and ck not in DESCRIBED and not GROUND_OLD:
                 return "[undecided] a perfective participle on an indefinite head may define or describe (w47 as re-grounded; v3)"
             amplified = True; wts.append((0, "[w47 (ii)] a perfective participle describes (definite head)"))
         elif ck in DESCRIBED:
@@ -925,6 +931,8 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     if "relcl" in (t.deprel or "") and gov is not None and not amplified:
         if any((by[k].lemma or "").lower() == "it" and (by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(gov.id)])                 and any((by[k].deprel or "") == "cop" for k in kids[int(gov.id)]):
             return "[grammar] a cleft (it is X that) is one statement"
+        if first2 in ("when", "where", "whither", "whence") and GROUND_OLD:
+            return "[grammar] a relative when / where defines its noun (a day / when)"
         if first2 in ("when", "where", "whither", "whence") and clause_key(by, kids, int(t.id)) not in DESCRIBED:
             return "[undecided] a when / where relative may define or describe its noun (w47 as re-grounded; v3)"
         if not _named(gov, by, kids, i) and clause_key(by, kids, int(t.id)) not in DESCRIBED:
@@ -998,7 +1006,13 @@ def score(v, a, o, b, tys, s, i):
     # w54 (atu-nlp-wiki cda1397): the time-frame point scores only the break BEFORE the frame - the
     # frame must open the second line (k >= i), never sit on the first ("after many days / there were")
     # framework ca366ba: a fronted PLACE frame is a point of departure too, scored the same way
-    if any((by[k].form or "").lower() in bm.TIME and i <= int(k) < h for k in kids[h]) or any(
+    # A time word that is the unit's OWN marker or preposition ("even until death", "until you are
+    # dead") makes the unit itself the frame: it is a point of departure only when it comes BEFORE the
+    # clause it belongs to. A trailing time phrase or clause scores nothing (atu-nlp-wiki on eb4dec1).
+    own_marker = lambda k: (by[k].deprel or "").split(":")[0] in ("case", "mark")
+    unit_fronted = bool(t.head) and int(t.head) in by and int(t.head) > h
+    if any((by[k].form or "").lower() in bm.TIME and i <= int(k) < h and (unit_fronted or not own_marker(k))
+           for k in kids[h]) or any(
             (by[k].deprel or "").split(":")[0] == "obl" and (by[k].form or "").lower() in bm.TIME_NOUNS and i <= int(k) < h for k in kids[h]):
         sc += 1; why.append("fronted time frame (D3b)")
     elif any((by[k].deprel or "").split(":")[0] in ("obl", "advmod") and i <= int(k) < h
@@ -1028,7 +1042,11 @@ def score(v, a, o, b, tys, s, i):
                 return (by[k].upos != "PUNCT") + sum(words(c, seen + (k,)) for c in kids[k] if c not in seen)
             short = [k for k in kids[hh] if (by[k].deprel or "").startswith("conj") and k != h
                      and not (first_det and not any((by[c].deprel or "") in DETS for c in kids[k]))
-                     and words(k) < MIN_SIDE]
+                     and (words(k) < MIN_SIDE or (W48_PHRASE and not any(
+                         (by[c].deprel or "").split(":")[0] in ("nmod", "amod", "acl", "obl", "obj", "nummod", "compound")
+                         for c in kids[k])))]
+            # SEAM_W48_PHRASE (atu-method on eb4dec1, measured not adopted): a member with no phrase of
+            # its own cannot take a line either ("and in all things", Mosiah 18:9, Stan's line)
             if short:
                 sc -= 2; why.append("[ours w48] all or none: a member cannot stand as a line (-2)")
         # a member with a dependent of its own carries a separate idea unit (Hoek-2018 p.363;
@@ -1288,7 +1306,6 @@ MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that op
             ("mosiah", (7, 19), "who brought the children", None), ("jacob", (1, 11), "second nephi", None),
             # blind audit round 3 (2026-12-02): one grammar break, the rest m84 or weighing
             ("helaman", (8, 26), "and your fornication", None),
-            ("alma", (56, 51), "began to give way", None),
             # one determiner over a series (Stan's Mosiah 18:2 layout breaks at "and his resurrection")
             ("mosiah", (18, 2), "and death of christ", None),
             # Stan's sampling chapter, read verse by verse (2026-12-02)
@@ -1298,7 +1315,7 @@ MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that op
             # m100 gate: no break before "according to his works" (w51 distributive, bare S-h phrase)
             ("mosiah", (3, 24), "according to his works", None),
             # Stan's lines, 2026-12-02: the series stays on one line (18:9 "at all times and in all
-            # things, and in all places"); a pair under one modal stays whole (18:10 "that ye will serve
+            # things, and in all places" - Stan's line + w48 all-or-none, not m37 (c)); a pair under one modal stays whole (18:10 "that ye will serve
             # him and keep his commandments"); a short time frame stays with its clause (18:7 "after
             # many days there were ...", Stan: "feels like it should be attached, but maybe not?")
             ("mosiah", (18, 9), "and in all things", None),
@@ -1320,8 +1337,13 @@ MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that op
 # objection was to one member alone, so it is watched, not forbidden (2026-12-02).
 # seams that qualify but Stan has not ruled on - shown on the chapter sheet; step 3 decides (atu-method, m100)
 NAMED_ROWS = [("mosiah", (18, 10), "in the name of the Lord", "S-h before an adjunct of *being baptized* (w52)")]
+# Alma 56:51 "…being confused because of the fall of their leaders, / began to give way" was a blind-
+# audit must-not (round 3). It held only through a parse error ("and" hung on "began"). atu-method on
+# eb4dec1: the break is licensed and guarded (S-g after a heavy subject; m93/m96 make m40 a weight at
+# a describing participle; m98 weighs the resumption), and m92 takes Stan's lines first, then the finer
+# setting - so it stands, watched, not forbidden (2026-12-03)
 WATCH = [("1nephi", (14, 7), "or on the other"), ("alma", (52, 31), "and the men of lehi on the other"),
-         ("alma", (37, 27), "and their covenants")]
+         ("alma", (37, 27), "and their covenants"), ("alma", (56, 51), "began to give way")]
 
 
 def anchor_report(get):
