@@ -116,6 +116,15 @@ POS_MOTION = {"sit", "stand", "lie", "lay", "come", "go", "run", "walk", "ride",
 # coordination.md, 977e6cc / 52ac372), which add return ("he returned and digged", Gn 26:18) and arise /
 # rise (§120g). Kept apart from POS_MOTION, which w60 test (3) calibrates on its own cases
 PAIR_MOTION = POS_MOTION | {"return", "arise", "rise"}
+# canon BOFM-R7: "Non-finite infinitival purpose adjuncts (bare to + VERB) are out of scope and merge with
+# their matrix motion verb" (colometry-canon.md). The purpose test: the infinitive is an adverbial on a
+# verb of motion or gathering - the motion verbs of PREP_VERBS and PAIR_MOTION, and the gathering verbs
+# ("assembling themselves together / to hear the word of the Lord", Mosiah 18:32; "gathered together at
+# the place of Mormon, / to hear the words of Alma", 18:7). An infinitive on any other verb may be its
+# complement (the parse labels some advcl) and is left alone. [ours] scope, measured behind SEAM_R7INF
+PURPOSE_MOTION = PAIR_MOTION | {"go", "come", "enter", "return", "depart", "flee", "journey", "travel", "pass",
+                                "proceed", "ascend", "descend", "arrive", "march", "sail", "gather", "assemble"}
+R7INF = os.environ.get("SEAM_R7INF", "0") == "1"
 PART_REVIEW_LIST = set()        # w60 review cases (m102: listed), written to part-review.txt
 # a70-style verdicts on test (2)'s cases: both readers "supplementive" -> S-a
 V3_SUPPLEMENT = Path(__file__).resolve().parents[2] / "data/text-files/v3-adjudication/participle-supplement.json"
@@ -1631,8 +1640,16 @@ def score(v, a, o, b, tys, s, i):
     opener = [by[k] for k in kids[h] if int(k) < h and (by[k].deprel or "").split(":")[0] in ("mark", "advmod", "cc")]
     ow = {(x.form or "").lower() for x in opener}
     aux = {(by[k].form or "").lower() for k in kids[h] if (by[k].deprel or "").startswith("aux")}
-    if ow & {"because", "for", "lest", "insomuch"} or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}):
-        sc -= 2; why.append("join-default: reason / purpose (-2)")
+    # a TRAILING purpose (a21's scope): the infinitive follows its verb ("Wherefore, I, Nephi, to be
+    # obedient … , went" is fronted and stays out)
+    r7inf = R7INF and "to" in ow and rel == "advcl" and gov is not None and gov.upos == "VERB" \
+        and h > int(gov.id) and (gov.lemma or "").lower() in PURPOSE_MOTION and not any((by[c].deprel or "").split(":")[0] == "conj" and c > h and any(
+            (by[m].form or "").lower() == "to" and (by[m].deprel or "") == "mark" for m in kids.get(c, []))
+            for c in kids.get(h, []) + kids.get(int(gov.id), []))
+    # a21 (ii): a member of a parallel series of purposes keeps its line ("to teach the people, and to
+    # worship the Lord their God", Mosiah 18:25 - the parse hangs "to worship" on "gather")
+    if ow & {"because", "for", "lest", "insomuch"} or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}) or r7inf:
+        sc -= 2; why.append("join-default: reason / purpose (-2)" + (" [R7: to + VERB on a motion verb]" if r7inf else ""))
         if JD_LOW:
             why.append("JD_SITE")
     # SEAM_A27=0: measurement only - what lifting a27's fronted-if join-default would change (Stan
