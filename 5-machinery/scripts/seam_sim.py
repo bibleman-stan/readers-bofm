@@ -2336,7 +2336,8 @@ def _simulate_once(v, lines, band, forbid):
         for (pa, pb, info) in pieces[1:]:
             spl = sp_split(cur, pa - base)
             if spl is None:
-                SPLIT_DROPS.append((cur, pa - base))     # A1: never silent - counted and reported
+                if (CURRENT_VERSE, cur, pa - base) not in SPLIT_DROPS:   # unique: a re-layout round re-finds it
+                    SPLIT_DROPS.append((CURRENT_VERSE, cur, pa - base))     # A1: never silent - counted and reported
                 continue
             out.append(spl[0]); cur, base = spl[1], pa
             added.append((spl[1].split(" ")[0], info)); offs.add(pa)
@@ -2346,6 +2347,25 @@ def _simulate_once(v, lines, band, forbid):
 
 SPLIT_DROPS = []      # A1 (atu-method, a68 over-merge audit): chosen breaks the layout could not take
 DASH_SPLIT = os.environ.get("SEAM_DASH_SPLIT", "0") == "1"
+CURRENT_VERSE = None  # "book c:v" while the main loop lays a verse out (None in probes)
+# atu-method's two-lens verdict on SEAM_DASH_SPLIT (2026-12-03): these verses keep their published lines (m41)
+# until their class is fixed or ruled - each released when its class is. Listed in the build report.
+DASH_HELD = {
+    "alma 32:26": "barred fragment hidden by a misparse (indirect 'that it was' cut from 'said')",
+    "alma 42:19": "barred fragment hidden by a misparse ('law' cut from its content)",
+    "alma 42:1": "open relative / participle the engine must not split (l.66); typed S-h, bypassing the check",
+    "enos 1:23": "open relative / participle the engine must not split (l.66)",
+    "alma 11:25": "inherited: isolates a line whose other edge is a published barred break (m104 fronted object)",
+    "alma 22:27": "inherited: isolates a line whose other edge is a published barred break (m40 subject cut)",
+    "3nephi 6:17": "inherited: isolates a line whose other edge is a published barred break (headless free relative)",
+    "jacob 3:5": "wiki, class C: noun / cataphoric 'this' + dash + content clause - apposition (S-c) or noun complement?",
+    "jacob 6:1": "wiki, class C",
+    "enos 1:13": "wiki, class C",
+    "alma 52:19": "wiki, class C",
+    "alma 47:32": "wiki, class F: hanging subject in an anacoluthon (m105)",
+    "alma 56:3": "wiki, class F: hanging subject in an anacoluthon (m105)",
+    "2nephi 29:1": "trailing PP given D3b by a misparse (w54)",
+}
 
 
 def sp_split(line, rel):
@@ -2354,7 +2374,7 @@ def sp_split(line, rel):
     edition writes it ("borne--"). Returns None only where neither is possible."""
     import matrix_pass as mp
     r = mp._split_at(line, rel)
-    if r is not None or not DASH_SPLIT:
+    if r is not None or not DASH_SPLIT or CURRENT_VERSE in DASH_HELD:
         return r
     acc = 0
     for m in re.finditer(r"\S+", line):
@@ -2817,6 +2837,7 @@ def main():
         for band in BANDS:
             body = []
             for cv, lines in pub.items():
+                globals()["CURRENT_VERSE"] = f"{book} {cv[0]}:{cv[1]}"
                 out, added = simulate(lines, p.get(cv, []), band)
                 body += [f"{cv[0]}:{cv[1]}"] + out + [""]
                 st = stats[band]
