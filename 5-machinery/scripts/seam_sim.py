@@ -1354,6 +1354,9 @@ def parallel_member(v, a, o, h, rel, by, kids, span):
     return None
 
 
+D4_SAMEWORD = os.environ.get("SEAM_D4_SAMEWORD", "0") == "1"
+
+
 def series_member(h, rel, by, kids, span):
     """w60 (ii): the unit at the seam is the third or later of a run of sister units of the same type
     (same head, same relation, same opener role and slot), each starting where the one before ends,
@@ -1370,6 +1373,12 @@ def series_member(h, rel, by, kids, span):
     for k in reversed(run[:-1] if run and run[-1] == h else run):
         ok = _opener(k, by, kids, span)
         if not ok or ok[2] != oh[2] or slot_of(k, by, kids) != slot_of(h, by, kids):
+            break
+        # D4 "in the same function": members opened by a preposition or subordinator share that word;
+        # a shared relation alone is not a match (Mosiah 18:28: impart "of their substance" / "of their
+        # own free will" / "to those priests" are partitive, manner and recipient - atu-nlp-wiki on
+        # w59). Measured behind SEAM_D4_SAMEWORD until atu-method's over-merge audit.
+        if D4_SAMEWORD and oh[2] in ("mark", "case") and ok[1] != oh[1]:
             break
         last = max(j for j in range(span[k][0], span[k][1] + 1) if j in by and by[j].upos != "PUNCT")
         start = _opener(nxt, by, kids, span)[0]
@@ -2475,6 +2484,12 @@ def calibrate_new(get):
     assert (by[int(t.head)].form or "").lower() == "were", "calibration: w54 repair must hang 'after many days' on 'were'"
     t, s, by, kids, _sp, v = tok("mosiah", (18, 10), "as")
     assert any("S-h" in tys and i == int(t.id) for o, tys, s2, i in v.cands if s2 is s), "calibration: S-h must open at 18:10 'as a witness'"
+    # D4 (ii) "of the same type" (atu-method / atu-nlp-wiki on w59): a mixed run is not a series; a true one is
+    if D4_SAMEWORD:
+        t, s, by, kids, sp_, v = tok("mosiah", (18, 28), "priests")
+        assert not series_member(int(t.id), (t.deprel or "").split(":")[0], by, kids, sp_),             "calibration: 18:28 'of their substance / of their own free will / to those priests' must not count as a series"
+        t, s, by, kids, sp_, v = tok("mosiah", (10, 7), "come")
+        assert series_member(int(t.id), (t.deprel or "").split(":")[0], by, kids, sp_),             "calibration: Mosiah 10:7 'that I might discover … / that I might guard … / that they might not come' must still count as a series"
     t, s, by, kids, _sp, v = tok("mosiah", (18, 10), "in")
     assert any("S-h" in tys and i == int(t.id) for o, tys, s2, i in v.cands if s2 is s), "calibration: 18:10 'being baptized / in the name' qualifies as S-h (named row)"
     lines, sents = get("2nephi", (8, 23)); v = Verse(lines, sents)
