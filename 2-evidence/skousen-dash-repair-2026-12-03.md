@@ -32,3 +32,9 @@ Only A1 flips. Every other figure moves by under 2 points, or only by leaving th
 - **Settled from the extractor (`--settle`):** 35 of the 42 unresolved dash sites. Where ours broke after a glued *a--b* and the extractor breaks after *a*, the break moves before *b*.
 - **After:** **99.6%** agreement (27,580 shared; 64 ours only, 55 extractor only; 104 verses). The remaining differences cluster in Omni 1:26–30 (the extractor's known label slip) and in scattered single breaks. Per atu-nlp-wiki, a disagreement there is something to look at on the rendered page, not proof either way.
 - **Dash-glued line ends left in our file: 8.** One is confirmed as printed; 7 are still unresolved.
+
+**The dash sites still open** (a line in our derived file ends in a dash-glued token). Neither the adjacent-line match nor the extractor's `--settle` could resolve them; each needs a look at the rendered page:
+- 1 Ne 10:17, 2 Ne 26:8, Jacob 5:48, Mosiah 11:20, Alma 1:29, Alma 46:24, Mormon 8:20 (7; the extractor disagrees with our break in each);
+- Alma 5:51 is the one confirmed as printed (the extractor agrees).
+
+Every Skousen figure from here on reads this settled file, at commit 20a597f.
