@@ -79,11 +79,16 @@ Last checked against the repo: 2026-12-02.
    loins" hung on "obtained", not "promise" (the one wrong D4 break: "…of the Lord, / of the fruit
    of my loins, shall be fulfilled"); 1 Ne 16:10 "to his great astonishment" and 2 Ne 3:15 "by the
    power of the Lord" hung on the earlier verb (right line, wrong reason).
-7b. **Rebuilt on w60 without the comma** (8839848; framework: *"A binding boundary that flips on
-   a comma is a punctuation-driven decision and is forbidden"*). **Still open:** the D4 register
-   weight is built but off (it outweighs w48 and splits Stan's 18:9 must-not; atu-method to rule);
-   the participle "review" half is off (as written it loses Stan's 18:21; atu-method / wiki to
-   rule on test (2)). Original spec, for the record:
+7b. **Rebuilt on w60 without the comma, done** (8839848 and the commit after it; framework:
+   *"A binding boundary that flips on a comma is a punctuation-driven decision and is
+   forbidden"*). D4 register weight on pairs only (m102). Test (2)'s cases settled by two rounds
+   of a70-style readers (`participle_queue.py` / `participle_merge.py`,
+   `data/text-files/v3-adjudication/participle-supplement.json`; calibration 5/5 from both, 97%
+   agreement), so framework S-a now runs as written with Stan's 18:21 intact. **Left:** the review
+   list each run writes (`part-review.txt`: test (1) complement cases, test (3) motion cases, and
+   the test-(2) cases the readers left undecided), and two test-(1) misses the readers flagged
+   (perception verb + object + -ing: "hear the voice of the Lord, saying"; "beheld Lehi … coming").
+   Original spec, for the record:
    - **D4 parallel member:** the twin directly before, with no coordinator between (the wiki's test),
      and the matrix's register weight (atu-method: build it, +1 narration / +2 heightened, by
      speech span).
