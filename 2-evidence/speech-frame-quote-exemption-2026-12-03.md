@@ -3085,7 +3085,7 @@ after:
 - **(12) An imperative read from structure.** The live parse carries no mood features, so the test is a quote-initial bare verb with no subject, auxiliary or subordinator. Example: Alma 30:44, "Will ye say, / Show unto me a sign".
 - **(13) A passive frame names no speaker.** Example: Alma 63:12, "were written and sent forth …, / save it were", where the parse tags *save* as a bare verb.
 
-**Corpus-wide lifts: 7**, against v2's 28. By quote-root relation: parataxis 6, ccomp 1 (`quote-lifts.txt` from the run):
+**Corpus-wide lifts: 7**, against v2's 28. By quote-root relation: parataxis 6, ccomp 1 (the lift list each run writes to its output folder):
 
 | verse | frame | the lift | effect |
 |---|---|---|---|
