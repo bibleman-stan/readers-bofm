@@ -30,6 +30,10 @@ import bofm_generate as g
 al = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
 CLAUSAL = {"advcl", "acl", "xcomp", "ccomp", "csubj", "parataxis"}
 REGULATORY = {"behold", "yea"}
+# atu-nlp-wiki w62 (c0feeb1): a lone "behold" sets no line edge of its own - the clause around it decides.
+# SEAM_W62=1 drops it from S-e (measurement; the framework's S-e still lists it until atu-method amends)
+if os.environ.get("SEAM_W62", "0") == "1":
+    REGULATORY = {"yea"}
 
 
 def _tree(sent):
