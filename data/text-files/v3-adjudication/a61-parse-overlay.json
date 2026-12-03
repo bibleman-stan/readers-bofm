@@ -272,6 +272,110 @@
    "form": ".",
    "head": 6,
    "deprel": "punct"
+  },
+  {
+   "case": "1nephi 22:22",
+   "sent": 1,
+   "id": 24,
+   "form": "established",
+   "head": 5,
+   "deprel": "acl:relcl"
+  },
+  {
+   "case": "2nephi 25:3",
+   "sent": 0,
+   "id": 15,
+   "form": "hereafter",
+   "head": 14,
+   "deprel": "advmod"
+  },
+  {
+   "case": "2nephi 25:3",
+   "sent": 0,
+   "id": 17,
+   "form": "things",
+   "head": 14,
+   "deprel": "obj"
+  },
+  {
+   "case": "alma 14:26",
+   "sent": 1,
+   "id": 18,
+   "form": "deliverance",
+   "head": 4,
+   "deprel": "obl"
+  },
+  {
+   "case": "alma 31:3",
+   "sent": 0,
+   "id": 26,
+   "form": "lay",
+   "head": 10,
+   "deprel": "acl:relcl"
+  },
+  {
+   "case": "alma 31:3",
+   "sent": 0,
+   "id": 35,
+   "form": "south",
+   "head": 10,
+   "deprel": "acl:relcl"
+  },
+  {
+   "case": "alma 31:3",
+   "sent": 0,
+   "id": 44,
+   "form": "bordered",
+   "head": 10,
+   "deprel": "acl:relcl"
+  },
+  {
+   "case": "alma 46:40",
+   "sent": 0,
+   "id": 36,
+   "form": "qualities",
+   "head": 28,
+   "deprel": "obl"
+  },
+  {
+   "case": "helaman 7:26",
+   "sent": 0,
+   "id": 36,
+   "form": "riches",
+   "head": 23,
+   "deprel": "obl"
+  },
+  {
+   "case": "helaman 13:16",
+   "sent": 0,
+   "id": 28,
+   "form": "wickedness",
+   "head": 9,
+   "deprel": "obl"
+  },
+  {
+   "case": "3nephi 20:27",
+   "sent": 1,
+   "id": 48,
+   "form": "house",
+   "head": 12,
+   "deprel": "vocative"
+  },
+  {
+   "case": "ether 1:2",
+   "sent": 0,
+   "id": 23,
+   "form": "called",
+   "head": 5,
+   "deprel": "acl:relcl"
+  },
+  {
+   "case": "ether 1:43",
+   "sent": 1,
+   "id": 24,
+   "form": "face",
+   "head": 5,
+   "deprel": "obl"
   }
  ],
  "cases": [
@@ -515,6 +619,167 @@
    ],
    "A_reason": "Sense: 'I would (= wish) that ye should write other scriptures, which ye have not.' 'would' is the main predicate (root) taking the content clause 'that ye should write' (ccomp, 'that' = mark); 'other scriptures' is the fronted object of 'write' (obj, non-projective topicalization), not dislocated from 'have'; 'that ye have not' is a relative clause on 'scriptures' ('that' stays obj of 'have'), not the root. 'Behold' and the final '.' re-attach to the new root. (UPOS of 'would' VERB, 'that'(7) SCONJ, 'have' VERB should also change.) Outside the question (not changed): sent 0 'he said unto them again' is wrongly acl:relcl on 'words'.",
    "B_reason": "Meaning: 'I would [= wish] that ye should write other scriptures, [scriptures] that ye have not.' 'would' is the main (volitional) verb and root, with 'I' as nsubj (already headed to 6). 'that ye should write' is its clausal complement (ccomp), 'that' a complementizer (mark), not a relative clause on 'scriptures'. 'other scriptures' is the fronted object of 'write' (obj, non-projective topicalization; no resumptive, so not dislocated). 'that ye have not' is an extraposed relative clause on 'scriptures' (acl:relcl), with relative 'that' as obj of 'have'; it is not the root. 'Behold' and the final '.' re-attach to the new root. (UPOS of 'would' and 'have' should be VERB; not changeable here. Sent 0 not asked: 'which they had received' -> 'scriptures' is correct; '15 said' as acl:relcl of 'words' is wrong.)"
+  },
+  {
+   "case": "1nephi 22:22",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'among the children of men' (17) is correctly obl of 'built' (13): the kingdom is built up among the children of men. But the subtree of 17 wrongly contains 'which kingdom is established among them which are in the flesh' (24): 'which kingdom' resumes 'the kingdom (of the devil)' (5), not 'children', so 24 is a relative clause on 'kingdom' (5). Noted, not changed (outside the question): 'which' (21) is better det of 'kingdom' (22) rather than a second nsubj:pass; and 'which shall be built up' (13) arguably also modifies 'kingdom' (5) rather than 'devil' (8).",
+   "B_reason": "'among the children of men' (17) is correctly obl of 'built' (13): the kingdom is built up among the children of men. But the phrase as given also carries 'which kingdom is established among them...' (24) as a relative clause on 'children'. 'which kingdom' explicitly repeats its antecedent: the kingdom of the devil, head 'kingdom' (5), not 'children'. Move 24 to 5. Noted but not changed, because the question does not need it: 'built' (13) is also a relcl on 'devil' (8), but by meaning it is the kingdom (5) that is built up. And 'which' (21) should be det of 'kingdom' (22), not a second nsubj:pass."
+  },
+  {
+   "case": "2nephi 25:3",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 2,
+   "kept": 2,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "Head is right ('receive'), relation is wrong. 'these things which I write' is what 'those' shall receive: the direct object of 'receive', with 'hereafter' a time adverb modifying the verb (not a preposition, so not case on 'things').",
+   "B_reason": "'these things which I write' is what they shall receive, so it is the direct object of 'receive' (14), not an oblique. 'hereafter' is a time adverb (= afterwards) on 'receive', not a preposition marking 'things'. The head stays 'receive'. Only the relations change."
+  },
+  {
+   "case": "mosiah 1:5",
+   "A": "correct",
+   "B": "correct",
+   "agreed_changes": 0,
+   "kept": 0,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'by the hand of God' is the agent of the passive 'kept and preserved'; as a dependent shared by the coordinated verbs it attaches to the first conjunct 'kept' (19). It does not belong to 'things' or to the main clause. (Other oddities in this verse, e.g. 'that we might read' as ccomp of 'things', are outside the question.)",
+   "B_reason": "'by the hand of God' is the agent of the passive 'have been kept and preserved'. A dependent shared by coordinated verbs attaches to the first conjunct, 'kept' (19). obl:agent on 'kept' is right, and the phrase stays inside the relative clause on 'things'. The surrounding parse is odd ('things' as ccomp of 'say'), but that is outside this question."
+  },
+  {
+   "case": "mosiah 12:34",
+   "A": "correct",
+   "B": "correct",
+   "agreed_changes": 0,
+   "kept": 0,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'out of the house of bondage' restates 'out of the land of Egypt'; both are source obliques of 'brought' (who brought thee out of ...). Attaching it as a second obl of 'brought' is right; it does not belong to 'God' or the main clause. (An appos reading on 'land' would also keep it inside the relative clause; the obl reading is the conventional one when each restatement carries its own preposition.)",
+   "B_reason": "'out of the house of bondage' restates 'out of the land of Egypt' as a second source phrase of 'brought'. Both are obliques of the relative-clause verb 'brought' (10). An appos on 'land' could also be argued, but either way the phrase belongs inside the relative clause. obl on 'brought' is valid."
+  },
+  {
+   "case": "alma 14:26",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'even unto deliverance' states the extent/goal of the requested strength: 'give us strength ... even unto deliverance'. It does not modify 'is in Christ' (faith is not 'in Christ unto deliverance'). It is an oblique of the imperative 'give' (4). (Attachment to 'strength' as nmod would be a possible alternative; either way it leaves the relative clause.)",
+   "B_reason": "'even unto deliverance' gives the goal or extent of the prayer 'give us strength', i.e. strength to the point of deliverance. It does not modify the nominal predicate 'in Christ' of the relative clause 'which is in Christ', because faith is not 'in Christ unto deliverance'. Attach it to the main verb 'give' (4) as obl. A less likely reading is nmod on 'strength' (6). Either way it is outside the relative clause."
+  },
+  {
+   "case": "alma 30:13",
+   "A": "correct",
+   "B": "correct",
+   "agreed_changes": 0,
+   "kept": 0,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'under a foolish and a vain hope' is where/how 'ye' are bound down: obl of 'bound' (5) inside the relative clause on 'ye'. Correct. (Unrelated: 'For no man can know' (37) is attached to 'are' (4), which is an aux; outside the question.)",
+   "B_reason": "'under a foolish and a vain hope' says what they are bound down under. It is an oblique of the passive relative verb 'bound' (5) inside the vocative 'O ye that are bound down...'. obl on 'bound' is right. Unrelated oddity, outside scope: 'know' (37) of the third sentence hangs on 'are' (4)."
+  },
+  {
+   "case": "alma 31:3",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 3,
+   "kept": 3,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'of the land of Zarahemla' (21) is correctly obl of 'east' (18): Antionum was east of Zarahemla. But the following stacked relatives all describe the land Antionum (10), not Zarahemla, the seashore, or Jershon: it is Antionum that lay nearly bordering upon the seashore, was south of the land of Jershon, and bordered upon the wilderness south ('also' marks a further property of the same land). So 'lay' (26), 'south' (35) and 'bordered' (44) are each acl:relcl on 'land' (10). 'which wilderness was full of the Lamanites' (53) stays on the wilderness phrase (48).",
+   "B_reason": "'of the land of Zarahemla' (21) is correctly obl of 'east' (18), meaning east of Zarahemla. The chained relatives after it all describe Antionum, 'a land' (10), not the nearest noun. 'which lay nearly bordering upon the seashore': Zarahemla is inland, and Antionum lies by the east sea. 'which was south of the land of Jershon': the seashore (31) cannot be south of Jershon, but Antionum is. 'which also bordered upon the wilderness south': 'also' marks the same subject as the earlier 'bordering', which is Antionum. Re-head 26, 35 and 44 on 'land' (10). 'which wilderness was full of the Lamanites' (53) keeps its head, 'wilderness south' (48), because the repeated noun fixes its antecedent."
+  },
+  {
+   "case": "alma 46:40",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'because of the excellent qualities of the many plants and roots ...' gives the reason for the contrast 'but not so much so with fevers' (deaths were not so frequent with fevers because of the plants). It is not the reason the fevers were frequent. It belongs to the elliptical clause headed by 'so' (28), not to 'frequent' (19). Noted, not changed: the elliptical clause itself (28) would better be conj of 19 rather than advmod, and 'which' (43) is the object of 'prepared' (46), not of 'remove' (48), which already has obj 'cause'.",
+   "B_reason": "'because of the excellent qualities of the many plants...' does not explain why fevers were very frequent, since the plants reduced harm and did not cause frequency. It explains the contrast 'but not so much so with fevers': fevers were less deadly because of the plants. The parse's head of that elliptical remnant is 'so' (28), so 36 moves to 28 as obl. Noted but not changed: 'frequent' (19) is a relcl on 'some' (4), but plural 'which ... were very frequent' refers to 'fevers' (8), not to the people. The elliptical remnant 24-30 is also loosely built. A full UD ellipsis analysis (promotion plus orphan) would restructure it, but the question needs only the reason phrase moved out of 'were very frequent'."
+  },
+  {
+   "case": "helaman 7:26",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'beyond that which is good' (27) is correctly obl of 'lifted' (23). But 'because of your exceedingly great riches' gives the cause of the lifting up (pride has lifted you up ... because of your riches); 'that which is good' is not good because of riches. So 'riches' (36) is obl of 'lifted' (23), not of 'good' (30).",
+   "B_reason": "'beyond that' (27) is correctly obl of 'lifted' (23), and 'which is good' is correctly a relcl on 'that'. But 'because of your exceedingly great riches' (36) is attached to 'good' (30), which reads as 'that which is good because of your riches', a misreading. The riches are the cause of the pride lifting them up, so 36 belongs to 'lifted' (23) as obl. A parallel with the opening 'because of that pride' could put it on 'come' (5). Either way it is not inside 'that which is good'. 23 is the nearer and more natural head."
+  },
+  {
+   "case": "helaman 13:16",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [
+    [
+     0,
+     20,
+     9,
+     "acl:relcl"
+    ]
+   ],
+   "A_reason": "'which are possessed by the Nephites' agrees in number with 'cities' (plural 'are'), so it is a relative on 'cities' (9), not 'land'. 'because of the wickedness and abominations which are in them' is the reason for the woe pronounced on the cities, not for their being possessed by the Nephites, so it attaches to the main predicate 'cities' (9, the root of 'wo be unto all the cities'). (The root analysis with 'wo' as conj is itself odd, but outside the question.)",
+   "B_reason": "'because of the wickedness and abominations which are in them' gives the reason for the woe pronounced on the cities. The cities are not possessed by the Nephites because of their wickedness, and 'them' refers to the cities. It belongs to the main predication 'wo be unto all the cities', whose head in this parse is the root 'cities' (9). Attach it there as obl. Noted but not changed: 'possessed' (20) is a relcl on 'land' (14), but plural 'which are possessed' refers to 'cities' (9). The parse of 'wo' as conj is also wrong, but outside this question."
+  },
+  {
+   "case": "3nephi 5:10",
+   "A": "correct",
+   "B": "correct",
+   "agreed_changes": 0,
+   "kept": 0,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'on the plates which were called the plates of Nephi' is where the record was engraven: obl of 'engraven' (19), which is a relative on 'record' (13). Correct.",
+   "B_reason": "'on the plates which were called the plates of Nephi' says where the record was engraven. It is an oblique of 'engraven' (19), the relative verb on 'record' (13). The phrase's own relcl on 'plates' is also right."
+  },
+  {
+   "case": "3nephi 20:27",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'unto the scattering of my people' (42) as obl of 'make' (34) is defensible: the blessing makes the Gentiles mighty above all, unto (to the point of) the scattering of Israel (cf. v.28, they shall be a scourge). A parallel reading with 'unto the pouring out' as a second obl of 'blessed' (12) is possible, so I keep the parse's head. What is clearly wrong is 'O house of Israel' (48): it is the addressee, not an apposition to 'scattering'; vocatives attach to the host clause's main predicate, 'blessed' (12). ('O' (47) would better be discourse of 48; left as is.)",
+   "B_reason": "'unto the scattering of my people' as obl of 'make' (34) is acceptable. The blessing makes the Gentiles mighty above all, to the point of scattering Israel, which is consistent with v.28 ('they shall be a scourge'). So that attachment stands. But 'O house of Israel' is not an apposition of 'scattering'. It is a direct address to Israel, marked by 'O', and so a vocative on the host sentence's root 'blessed' (12). Noted but not changed: 'O' (47) is better INTJ/discourse than PROPN/compound."
+  },
+  {
+   "case": "ether 1:2",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'by the people of Limhi' (17) is correctly obl:agent of 'found' (14). But 'which is called the Book of Ether' names the record, not the people of Limhi. Singular 'is' points to 'account' (5), Moroni's account, which is the Book of Ether (a collective reading on 'plates' (11) is the alternative); either way it is not a relative on 'people'. I attach it to 'account' (5).",
+   "B_reason": "'by the people of Limhi' (17) is correctly obl:agent of 'found' (14). But the phrase also carries 'which is called the Book of Ether' (23) as a relcl on 'people'. The people of Limhi are not called the Book of Ether. What is called the Book of Ether is the account, singular 'is', so the head is 'account' (5). The plates (11) are a weaker alternative because they are plural. Move 23 to 'account' (5)."
+  },
+  {
+   "case": "ether 1:43",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'upon all the face of the earth' is the domain of the comparison: there shall be none greater ... upon all the face of the earth. It is not where the Lord will raise up the nation. It attaches to the existential predicate 'none' (5, the root), not to 'raise' (13) inside the relative clause.",
+   "B_reason": "'upon all the face of the earth' is the domain of the existential claim: there shall be none greater, anywhere on all the face of the earth, than the nation I will raise up. It does not say where the nation is raised up. The comma sets it off from the relative clause. Attach it to the main predicate 'none' (5, the root of the existential) as obl. Attaching it to 'greater' (6) as the comparison domain would also be outside the relative clause."
   }
  ]
 }
