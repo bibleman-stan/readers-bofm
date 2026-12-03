@@ -1206,7 +1206,9 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # only when the governing word is on the line being split: a complement already parted from its
     # governor by an earlier line is not cut by this break ("And it came to pass / that I … did guide
     # the ship, / that we sailed", 1 Ne 18:22; atu-method m99 straddle classification)
-    if rel in ("ccomp", "csubj", "xcomp") and gov is not None and (OLD_BARS or any(x is gov for x in w1)):
+    if rel in ("ccomp", "csubj", "xcomp") and gov is not None and (OLD_BARS or any(x is gov for x in w1))             and not (rel == "ccomp" and (gov.lemma or "").lower() in SPEECH_VERBS and direct_quote(gov, w1, w2)):
+        # SEAM_QUOTE (atu-method, folded in): the parse makes a direct quotation the ccomp of its speech
+        # verb; the same complement-vs-quote test that limits the speech-frame bar limits this one
         return "[grammar] a complement is cut from what requires it (suffered themselves to be slain)"
     # framework §2 step 2 (a), m100: a listed verb's prepositional complement (PREP_VERBS)
     if rel == "obl" and gov is not None and any(x is gov for x in w1) and required_pp(int(gov.id), by, kids) == int(t.id):
@@ -1746,6 +1748,8 @@ BARE_AUX = os.environ.get("SEAM_BARE_AUX", "0") == "1"
 QUOTE = os.environ.get("SEAM_QUOTE", "0") == "1"
 _DEIXIS = {"i", "me", "my", "mine", "myself", "we", "us", "our", "ours", "thou", "thee", "thy", "thine", "ye", "you",
            "your", "yours", "here", "now"}
+SPEECH_VERBS = {"say", "speak", "cry", "answer", "declare", "testify", "tell", "command", "ask", "swear", "pray",
+                "call", "write", "read", "reply", "preach", "prophesy", "exclaim", "proclaim"}
 _QUOTE_OPEN = {"o", "behold", "wo", "woe", "lo", "hear", "hearken", "verily", "yea", "nay", "alas"}
 
 
