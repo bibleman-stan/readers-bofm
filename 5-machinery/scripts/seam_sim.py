@@ -81,7 +81,9 @@ JD_LOW = os.environ.get("SEAM_JD_LOW", "1") == "1"
 JD_ONSET = int(os.environ.get("SEAM_JD_ONSET", "14"))   # the canon's BoFM ceiling (framework §2 size, w36); 17 was non-canonical (atu-method, 2026-12-02)
 PAIR_MODAL = os.environ.get("SEAM_PAIR_MODAL", "0") == "1"
 POSITIVE_SIGNS = ("(D3a)", "(D3b", "(D4", "(D5)")   # the only signs that split a join-default site (§2 step 3)
-OLD_BARS = os.environ.get("SEAM_OLD_BARS", "0") == "1"     # A/B only: the complement and speech-frame bars before m99's fixes
+OLD_BARS = os.environ.get("SEAM_OLD_BARS", "0") == "1"
+RETRY_OLD = os.environ.get("SEAM_RETRY_OLD", "0") == "1"   # A/B only: hold the line when its best seam fails (before the m101 audit)
+BARE_OLD = os.environ.get("SEAM_BARE_OLD", "0") == "1"     # A/B only: the bare-first-member test before the m101 audit     # A/B only: the complement and speech-frame bars before m99's fixes
 BOOKS = [b for b in os.environ.get("SEAM_BOOKS", "").split(",") if b]   # restrict a run (speed)
 W48 = 2                  # [ours] w48: a series already broken weights its other members toward a break
 BROKEN_SERIES = set()    # (sentence, series head) broken in the verse being simulated
@@ -349,6 +351,77 @@ def _named(gov, by, kids, i):
 
 
 CLAUSAL_COMP = ("ccomp", "parataxis", "xcomp", "csubj")
+MODAL_DO = {"will", "shall", "may", "might", "can", "could", "would", "should", "must", "do", "wilt", "shalt",
+            "mayest", "mightest", "canst", "couldst", "wouldst", "shouldst"}
+AUX_LEMMAS = MODAL_DO | {"have", "be"}
+PRON_NORM = {"he": "he", "him": "he", "his": "he", "himself": "he", "she": "she", "her": "she", "hers": "she",
+             "it": "it", "its": "it", "itself": "it", "they": "they", "them": "they", "their": "they",
+             "theirs": "they", "themselves": "they"}
+PRON_NUM = {"he": "s", "she": "s", "it": "s", "they": "p"}
+OWN_DEP = ("obj", "iobj", "obl", "xcomp", "ccomp", "advcl", "advmod")
+
+
+def pair_modal(t, tys, by, kids):
+    """m101 rev 2: the break between two verbs that are exactly a pair under ONE auxiliary token,
+    neither bare, the second's object (or its possessor) a pronoun referring back to the first's
+    object or oblique. Forms stand in for morphology the parse lacks: under a modal or do, both verbs
+    are base forms (form == lemma); under have / be, past participles (form != lemma, not -ing)."""
+    ti = int(t.id)
+    if t.upos != "VERB" or not t.head or int(t.head) not in by:
+        return False
+    gv = by[int(t.head)]; gi = int(gv.id)
+    rel_of = lambda k: (by[k].deprel or "").split(":")[0]
+    tk, gk = kids.get(ti, []), kids.get(gi, [])
+    if "S-a" in tys or any(rel_of(k) in ("nsubj", "mark") for k in tk):                       # (a)
+        return False
+    if (t.lemma or "").lower() in ("behold", "yea") or any(
+            rel_of(k) == "ccomp" and any(rel_of(m) == "nsubj" for m in kids.get(k, [])) for k in tk):   # (b)
+        return False
+    if gv.upos != "VERB":                                                                    # (f)
+        return False
+    if any(rel_of(k) == "aux" for k in tk) or ((t.lemma or "").lower() in AUX_LEMMAS
+                                               and any(by[k].upos == "VERB" for k in tk)):   # (d)
+        return False
+    auxs = sorted(k for k in gk if rel_of(k) == "aux" and k < gi)
+    if not auxs:
+        return False
+    al_ = (by[auxs[-1]].lemma or by[auxs[-1]].form or "").lower()                            # (c)
+    base = lambda x: (x.form or "").lower() == (x.lemma or "").lower()
+    part = lambda x: not base(x) and not (x.form or "").lower().endswith("ing")
+    if al_ in MODAL_DO or (by[auxs[-1]].form or "").lower() in MODAL_DO:
+        if not (base(t) and base(gv)):
+            return False
+    elif al_ in ("have", "be"):
+        if not (part(t) and part(gv)):
+            return False
+    else:
+        return False
+    if any(rel_of(k) == "conj" for k in tk) or sum(1 for k in tk if rel_of(k) == "cc") != 1:  # (e)
+        return False
+    if sum(1 for k in gk if rel_of(k) == "conj") != 1 or (
+            any(rel_of(k) == "cc" for k in gk) and not any(rel_of(k) == "nsubj" for k in gk)):
+        return False
+    g_own = [k for k in gk if gi < k < ti and rel_of(k) in OWN_DEP]                          # (g)
+    t_own = [k for k in tk if k > ti and rel_of(k) in OWN_DEP]
+    if not g_own or not t_own:
+        return False
+    tobj = [k for k in tk if rel_of(k) == "obj"]                                             # (h)
+    cand = [k for k in tobj if by[k].upos == "PRON"] + [m for k in tobj for m in kids.get(k, [])
+                                                         if (by[m].deprel or "") == "nmod:poss" and by[m].upos == "PRON"]
+    refs = [k for k in g_own if rel_of(k) in ("obj", "obl")]
+    for c in cand:
+        pn = PRON_NORM.get((by[c].form or "").lower())
+        if pn is None:
+            continue
+        for r in refs:
+            rf = by[r]
+            if rf.upos == "PRON" and PRON_NORM.get((rf.form or "").lower()) == pn:
+                return True
+            if rf.upos in ("NOUN", "PROPN"):
+                num = "p" if ((rf.form or "").lower() != (rf.lemma or "").lower() and (rf.form or "").lower().endswith("s")) else "s"
+                if PRON_NUM.get(pn) == num:
+                    return True
+    return False
 
 
 def said_slot_filled(vh, w1, w2, by, kids):
@@ -524,7 +597,12 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # (atu-method read "bare" as "no auxiliary of its own", which would also bar "should observe the
     # sabbath day, / and keep it holy", Mosiah 18:23 - put back to atu-method, 2026-12-02; until it
     # rules, the framework's own definition stands)
-    gov_bare = rel == "conj" and gov is not None and not [k for k in kids[int(gov.id)] if (by[k].deprel or "").split(":")[0]
+    # its own dependents are those AFTER it and before the second member: a clause-opening "when"
+    # before the verb is not its own, and an object after the second member is shared ("had read /
+    # and seen many great and marvelous things", 1 Ne 1:14; m101 audit)
+    gov_bare = rel == "conj" and gov is not None and not [k for k in kids[int(gov.id)]
+                                                          if (BARE_OLD or int(gov.id) < k < int(t.id))
+                                                          and (by[k].deprel or "").split(":")[0]
                                                           in ("obj", "iobj", "obl", "xcomp", "ccomp", "advcl", "advmod")]
     if (bare or gov_bare) and t.upos == "VERB" and gov is not None and gov.upos == "VERB" \
             and any((by[k].deprel or "").startswith("aux") for k in kids[int(gov.id)]) \
@@ -747,12 +825,10 @@ def score(v, a, o, b, tys, s, i):
              and ((by[k].form or "").lower() in bm.PLACE_NOUNS or (by[k].form or "").lower() in ("there", "thither", "thence", "hither"))
              for k in kids[h]):
         sc += 1; why.append("fronted place frame (D3b, ca366ba)")
-    # SEAM_PAIR_MODAL (atu-method on m99: calibrate Stan's 18:10 join by a criterion, measure the
-    # cost): a two-verb pair sharing one modal or auxiliary, neither bare, weighted toward one line
-    if PAIR_MODAL and "S-b" in tys and t.upos == "VERB" and rel == "conj" and t.head and int(t.head) in by:
-        gv = by[int(t.head)]
-        if sum(1 for c in kids[int(gv.id)] if (by[c].deprel or "").startswith("conj")) == 1                 and any((by[c].deprel or "").startswith("aux") for c in kids[int(gv.id)])                 and not any((by[c].deprel or "").startswith("aux") for c in kids[h]):
-            sc -= 1; why.append("[calibration] a pair under one modal (-1)")
+    # SEAM_PAIR_MODAL: atu-method m101 rev 2 (4-process/proposal-m101-pair-weight-2026-12-02.md,
+    # 1ba79b2) - Stan's 18:10 "that ye will serve him and keep his commandments" as a criterion
+    if PAIR_MODAL and "S-b" in tys and rel == "conj" and pair_modal(t, tys, by, kids):
+        sc -= 1; why.append("[m101 rev 2] a pair under one auxiliary, the second refers back (-1)")
     # w52: BOFM-EP-1 is the weight on an S-h "according to" seam (manner binds) [ours]
     if "S-h" in tys and len(tys) == 1 and w2 and (w2[0].form or "").lower() == "according":
         sc -= 1; why.append("[ours BOFM-EP-1] according to: manner binds (-1)")
@@ -892,6 +968,10 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         need = 1 if (JD_LOW and text_words > JD_ONSET) else 2
         if positive < need and p is not None:
             return split_line(v, a, b, band, depth, skip | {o})
+    elif p is not None and sc + p < THRESHOLD and not RETRY_OLD:
+        # the best-ranked seam failing does not hold the line: its other seams are tried (m101 audit,
+        # Ether 4:6 "until the day"), as at a held join-default
+        return split_line(v, a, b, band, depth, skip | {o})
     elif p is not None and sc + p < THRESHOLD:
         return [(a, b, None)]
     h, by, _kids, _span = _unit_head(s, i)
@@ -1094,6 +1174,16 @@ def calibrate_new(get):
             if (tk.form or "").lower() == "into":
                 o = v.off[id(tk)]; ii = int(tk.id); ss2 = s2
     assert not licensed(v, 0, o, len(al(" ".join(lines[:1]))), ss2, ii), "calibration: 2 Ne 8:23 'put it / into the hand' must be barred"
+    t, s, by, kids, _sp, v = tok("mosiah", (18, 10), "keep")
+    assert pair_modal(t, {"S-b"}, by, kids), "calibration: m101 rev 2 must pass 18:10 'serve him / and keep his commandments'"
+    t, s, by, kids, _sp, v = tok("mosiah", (18, 9), "numbered")
+    assert not pair_modal(t, {"S-b"}, by, kids), "calibration: m101 rev 2 must fail 18:9 'redeemed of God, / and be numbered'"
+    lines, sents = get("1nephi", (4, 32))
+    for s2 in sents:
+        by2, kids2, _x = sp._tree(s2)
+        for tk in s2:
+            if (tk.form or "").lower() == "live" and (tk.deprel or "").startswith("conj"):
+                assert not pair_modal(tk, {"S-b", "S-a"}, by2, kids2), "calibration: m101 rev 2 must fail 1 Ne 4:32 'and as I live'"
     t, s, by, kids, _sp, v = tok("mosiah", (18, 9), "until")
     assert not any("S-h" in tys and i == int(t.id) for o, tys, s2, i in v.cands if s2 is s), "calibration: S-h must not open at a bare 'until death'"
 
