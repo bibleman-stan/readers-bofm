@@ -149,3 +149,12 @@ until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
 
 - **Ether 1:43 is Stan's counter-example to the defining-relative bar** (w66 (6)): he adopted Skousen-2009's *none greater than the nation / which I will raise up unto me of thy seed / upon all the face of the earth*. **Not built** while the bar stands until the gold pilot. Its *upon* break waits on w72. Sentence 1's series (*of thy seed, / and of the seed of thy brother, / and they who shall go with thee, / a great nation*) is a test case for a same-function D4.
 - **Skousen beside every simulation report** (Stan: "a validation of skousen as an external check and a failure to have done so"). Each changed line is to be listed with Skousen's lineation, marked toward or away. It is evidence only: never a pass criterion, and Stan's marks govern (m92). The comparison runs locally: Skousen's break positions stay out of git (third-party arrangement); only counts may be committed.
+
+## From the SEAM_DASH_SPLIT two-lens verdict (atu-method, 2026-12-03)
+
+- **Three published breaks that are live defects in v5, whatever the flag does** (queue as fixes):
+  - Alma 22:27 *the Lamanites / and the Nephites divided* (m40, a subject cut);
+  - 3 Ne 6:17 (a headless free relative);
+  - Alma 11:25 (a fronted object, m104).
+- **a61 parse-check class: the parse at a dash site is conditioned on the dash, so seam types come out wrong.** Must-finds: Alma 32:26, Alma 42:1, Enos 1:23, 2 Ne 29:1, Jacob 3:5, Jacob 6:1.
+- **SEAM_DASH_SPLIT** holds 14 verses (`seam_sim.DASH_HELD`, each cited), released class by class. **Stan's review sheet for the other 41** is in his private folder (`~/Dropbox/bom-reader-private/reviews/dash-split-review-2026-12-03.md`; it carries Skousen's lines, so it stays out of git). The flag stays off until he has seen it.

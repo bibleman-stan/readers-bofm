@@ -16,8 +16,9 @@ for book in g.BOOKFILE:
     ss.apply_a61(book, p)
     for cv, lines in pub.items():
         n0 = len(ss.SPLIT_DROPS)
+        ss.CURRENT_VERSE = f"{book} {cv[0]}:{cv[1]}"
         ss.simulate(lines, p.get(cv, []), "oral")
-        for line, rel in ss.SPLIT_DROPS[n0:]:
+        for _v, line, rel in ss.SPLIT_DROPS[n0:]:
             where.append((book, cv, line, rel))
 dash = [w for w in where if "--" in w[2]]
 print(f"chosen breaks dropped (DASH_SPLIT={ss.DASH_SPLIT}): {len(where)}; in a line with '--': {len(dash)}")
