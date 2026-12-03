@@ -48,9 +48,10 @@ Last checked against the repo: 2026-12-02.
    - ~~Mosiah 2:21's a19 join splits at onset 14~~ — **fixed** (atu-method on 05a652c): at a
      join-default site only the positive signs (D3, D4, D5) count, against 2, or 1 past onset 14
      (framework §2 step 3); all seven a19 joins hold.
-   - **18:10 pair weight** — atu-method deciding as m101; its sites are in
-     [`2-evidence/m101-pair-modal-sites-2026-12-02.md`](2-evidence/m101-pair-modal-sites-2026-12-02.md)
-     (123 joined lines, 26,299 -> 26,180).
+   - **18:10 pair weight** — atu-method m101 rev 2 built behind `SEAM_PAIR_MODAL=1` (off by
+     default); rev 1 failed its audit (123 joins). Rev 2 joins 10 lines, 18:10 among them:
+     [`2-evidence/m101-rev2-pair-sites-2026-12-02.md`](2-evidence/m101-rev2-pair-sites-2026-12-02.md).
+     Awaiting its audit. Known: Alma 62:36 joins because the parse lemmatizes "slew" as "slew".
    - **S-h candidates the verb list holds back** are written to `sh-suppressed.txt` in each run for
      review (264 in Mosiah).
 
