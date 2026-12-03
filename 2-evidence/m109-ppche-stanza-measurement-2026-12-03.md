@@ -100,3 +100,145 @@ fails and should not be built. Every future class can be scored this way before 
 spread: coordination and series, then speech and parataxis. That argues for trying targeted, gold-tested
 repairs and lever-2 examples first; a fine-tune would have to beat those on the same gold and pass the
 same blind two-adjudicator gate that closed the route.
+
+## The verb-conjunct repair (SEAM_VCONJ), measured on the edition (2026-12-03, default off)
+
+Built as a parse repair in `seam_sim.py` (`repair_verb_conj`), applied before seam detection, behind
+`SEAM_VCONJ` (default off). Against the current default engine: every anchor, must-not and a19 join as
+before; 0 parity mismatches. **Lines move**, so it goes to the two-lens audit before it goes on:
+- read-aloud band: 13 verses - 9 lose a break, 4 gain one (Jacob 3:5, Alma 1:27, Alma 19:12, Ether 9:12);
+- silent band: 15 verses - 4 removals, 7 additions, 4 displacements (Mosiah 2:4, 11:9, Alma 1:27, 3 Ne 29:4).
+Two suspect outcomes come from tagging, not attachment: where the parse tags an adjective or noun as a
+VERB, the repair moves it ("to the poor, / and the needy, and the sick, and the afflicted", Alma 1:27).
+A VERB tag test on the gold's own tags would not show this, since the gold test used the gold's tags.
+
+Read-aloud verses:
+
+```
+## jacob 3:5 (5 -> 6)
+  - and concubines they should have none, and there should not be whoredoms committed among them.
+  + and concubines they should have none,
+  + and there should not be whoredoms committed among them.
+## jacob 7:26 (10 -> 8)
+  - by saying that the time passed away with us,
+  - and also our lives passed away like
+  - we being a lonesome
+  - and a solemn people, wanderers, cast out from Jerusalem, born in tribulation, in a wilderness,
+  + by saying that the time passed away with us, and also our lives passed away like
+  + we being a lonesome and a solemn people, wanderers, cast out from Jerusalem, born in tribulation, in a wilderness,
+## mosiah 2:4 (8 -> 7)
+  - and had appointed just men to be their teachers, and also a just man
+  - to be their king,
+  + and had appointed just men to be their teachers, and also a just man to be their king,
+## mosiah 7:13 (5 -> 4)
+  - For I am Ammon,
+  - and am a descendant of Zarahemla,
+  + For I am Ammon, and am a descendant of Zarahemla,
+## mosiah 11:9 (3 -> 2)
+  - And he also built him a spacious palace, and a throne in the midst thereof,
+  - all of which was of fine wood
+  + And he also built him a spacious palace, and a throne in the midst thereof, all of which was of fine wood
+## mosiah 12:11 (3 -> 2)
+  - by the beasts
+  - and trodden under foot.
+  + by the beasts and trodden under foot.
+## alma 1:27 (4 -> 5)
+  - every man according to that which he had, to the poor, and the needy, and the sick, and the afflicted;
+  + every man according to that which he had, to the poor,
+  + and the needy, and the sick, and the afflicted;
+## alma 19:12 (4 -> 5)
+  - and said: Blessed be the name of God, and blessed art thou.
+  + and said: Blessed be the name of God,
+  + and blessed art thou.
+## alma 52:33 (3 -> 2)
+  - and having an unconquerable spirit,
+  - he led the Lamanites forth to battle with exceeding fury against Moroni.
+  + and having an unconquerable spirit, he led the Lamanites forth to battle with exceeding fury against Moroni.
+## helaman 1:13 (7 -> 6)
+  - to be a chief judge
+  - and a governor over the people,
+  + to be a chief judge and a governor over the people,
+## 3_nephi 4:7 (10 -> 9)
+  - and great and terrible was the appearance of the armies of Giddianhi, because of their armor,
+  - and because of their being dyed in blood.
+  + and great and terrible was the appearance of the armies of Giddianhi, because of their armor, and because of their being dyed in blood.
+## 3_nephi 29:4 (5 -> 4)
+  - then ye need not any longer spurn at the doings of the Lord,
+  - for the sword of his justice is in his right hand;
+  + then ye need not any longer spurn at the doings of the Lord, for the sword of his justice is in his right hand;
+## ether 9:12 (3 -> 4)
+  - yea, even all, save it were thirty souls, and they who fled with the house of Omer.
+  + yea, even all, save it were thirty souls,
+  + and they who fled with the house of Omer.
+verses changed: 13
+```
+
+Silent verses:
+
+```
+## 1_nephi 2:11 (5 -> 6)
+  - because he was a visionary man, and had led them out of the land of Jerusalem,
+  + because he was a visionary man,
+  + and had led them out of the land of Jerusalem,
+## jacob 7:26 (9 -> 8)
+  - we being a lonesome
+  - and a solemn people, wanderers, cast out from Jerusalem, born in tribulation, in a wilderness,
+  + we being a lonesome and a solemn people, wanderers, cast out from Jerusalem, born in tribulation, in a wilderness,
+## mosiah 2:4 (7 -> 7)
+  - and had appointed just men to be their teachers, and also a just man
+  - to be their king, who had established peace in the land of Zarahemla,
+  + and had appointed just men to be their teachers, and also a just man to be their king,
+  + who had established peace in the land of Zarahemla,
+## mosiah 11:9 (2 -> 2)
+  - And he also built him a spacious palace, and a throne in the midst thereof,
+  - all of which was of fine wood and was ornamented with gold and silver and with precious things.
+  + And he also built him a spacious palace, and a throne in the midst thereof, all of which was of fine wood
+  + and was ornamented with gold and silver and with precious things.
+## mosiah 12:11 (3 -> 2)
+  - by the beasts
+  - and trodden under foot.
+  + by the beasts and trodden under foot.
+## mosiah 21:24 (3 -> 4)
+  - but that they were his brethren, and had come from the land of Zarahemla,
+  + but that they were his brethren,
+  + and had come from the land of Zarahemla,
+## alma 1:27 (4 -> 4)
+  - And they did impart of their substance,
+  - every man according to that which he had, to the poor, and the needy, and the sick, and the afflicted;
+  + And they did impart of their substance, every man according to that which he had, to the poor,
+  + and the needy, and the sick, and the afflicted;
+## alma 15:15 (4 -> 5)
+  - for they were of the profession of Nehor, and did not believe in the repentance of their sins.
+  + for they were of the profession of Nehor,
+  + and did not believe in the repentance of their sins.
+## alma 39:5 (2 -> 3)
+  - yea, most abominable above all sins save it be the shedding of innocent blood or denying the Holy Ghost?
+  + yea, most abominable above all sins save it be the shedding of innocent blood
+  + or denying the Holy Ghost?
+## alma 52:33 (3 -> 2)
+  - and having an unconquerable spirit,
+  - he led the Lamanites forth to battle with exceeding fury against Moroni.
+  + and having an unconquerable spirit, he led the Lamanites forth to battle with exceeding fury against Moroni.
+## helaman 7:23 (5 -> 6)
+  - save it be unto those who repent of their sins, and hearken unto my words.
+  + save it be unto those who repent of their sins,
+  + and hearken unto my words.
+## helaman 13:18 (4 -> 5)
+  - save he be a righteous man and shall hide it up unto the Lord.
+  + save he be a righteous man
+  + and shall hide it up unto the Lord.
+## 3_nephi 4:7 (10 -> 9)
+  - and great and terrible was the appearance of the armies of Giddianhi, because of their armor,
+  - and because of their being dyed in blood.
+  + and great and terrible was the appearance of the armies of Giddianhi, because of their armor, and because of their being dyed in blood.
+## 3_nephi 29:4 (4 -> 4)
+  - then ye need not any longer spurn at the doings of the Lord,
+  - for the sword of his justice is in his right hand; and behold, at that day,
+  + then ye need not any longer spurn at the doings of the Lord, for the sword of his justice is in his right hand;
+  + and behold, at that day,
+## moroni 7:12 (4 -> 5)
+  - for the devil is an enemy unto God, and fighteth against him continually, and inviteth and enticeth to sin,
+  + for the devil is an enemy unto God, and fighteth against him continually,
+  + and inviteth and enticeth to sin,
+verses changed: 15
+```

@@ -359,6 +359,8 @@ class Verse:
             repair_frame_time(s)
             repair_save_clause(s)
             repair_lemmas(s)        # m101 rev 3: irregular pasts the parse lemmatized as themselves
+            if VCONJ:
+                repair_verb_conj(s)
             ss, by = sp.seams(s)
             _b, _k, _sp = sp._tree(s)
             for k, x in _b.items():
@@ -652,6 +654,31 @@ def apply_a61(book, parsed):
             raise AssertionError(f"a61 overlay does not match the parse at {c}")
         tok.head, tok.deprel = str(c["head"]), c["deprel"]; n += 1
     return n
+
+
+VCONJ = os.environ.get("SEAM_VCONJ", "0") == "1"
+VCONJ_LOG = []
+
+
+def repair_verb_conj(s):
+    """m109 parse_repair class, tested on PPCHE gold before use (2-evidence/m109-ppche-stanza-measurement):
+    a VERB conjunct that the parse hangs on a noun or pronoun is a conjunct of the nearest verb above that
+    noun ("Iudge not according to the appearance, but iudge righteous iudgement", John 7:24 1611: the
+    second "iudge" hung on "appearance"). On the gold it fixed 13 / broke 6 heads in the AV, 15 / 9 in
+    Tyndale, 78 / 3 in Middle English. Behind SEAM_VCONJ (default off) until atu-method's audit."""
+    by = {int(t.id): t for t in s if str(t.id).isdigit()}
+    for t in s:
+        if (t.deprel or "").split(":")[0] != "conj" or t.upos != "VERB" or not t.head:
+            continue
+        h = by.get(int(t.head))
+        if h is None or h.upos not in ("NOUN", "PROPN", "PRON"):
+            continue
+        j, n = int(h.head) if h.head else 0, 0
+        while j and j in by and by[j].upos not in ("VERB", "AUX") and n < 10:
+            j = int(by[j].head) if by[j].head else 0; n += 1
+        if j and j in by and j < int(t.id):
+            VCONJ_LOG.append(f"{t.form}: {h.form} -> {by[j].form}")
+            t.head = str(j) if isinstance(t.head, str) else j
 
 
 def repair_save_clause(s):
