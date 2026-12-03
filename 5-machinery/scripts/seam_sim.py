@@ -1299,44 +1299,125 @@ def d4w(t, pair=True):
 
 
 PAIR_N = int(os.environ.get("SEAM_PAIR_N", "0"))        # m106 (a): OFF after both audit lenses failed 35a8d00 (atu-method eae275f); 6 = the measured bound
-PAIR_XCOMP = os.environ.get("SEAM_PAIR_XCOMP", "1") == "1"   # m101's exclusion: a member with its own complement
+PAIR_A67 = os.environ.get("SEAM_PAIR_A67", "1") == "1"   # m107 (open for Stan): 1 = two verbs that each carry their own complement do not join
 PAIR_LOG = []
-_MEMBER_OUT = ("conj", "cc", "punct", "nsubj", "csubj", "expl", "aux", "cop", "mark",
-               "discourse", "vocative", "dislocated")
+PAIR_N_SAVED = 0
+PAIR_OUT = ("cc", "punct", "conj")
 
 
 def _member_words(k, by, kids):
-    """A coordinated member's own words: its head and what it governs, less its subject, auxiliaries,
-    subordinator, coordinator and its own further members (an infinitive's "to" counts)."""
-    out = {k}
-    for c in kids.get(k, []):
-        r = (by[c].deprel or "").split(":")[0]
-        if r in _MEMBER_OUT and not (r == "mark" and (by[c].form or "").lower() == "to"):
-            continue
-        stack = [c]
-        while stack:
-            j = stack.pop(); out.add(j); stack += kids.get(j, [])
+    """atu-method eae275f (3): a member's words are its head and everything it governs - subject,
+    auxiliary, copula, subordinator included - less its coordinator and the pair's other member."""
+    out, stack = {k}, [c for c in kids.get(k, []) if (by[c].deprel or "").split(":")[0] not in PAIR_OUT]
+    while stack:
+        j = stack.pop(); out.add(j)
+        stack += [c for c in kids.get(j, []) if (by[c].deprel or "").split(":")[0] != "conj" or j != k]
     return sum(1 for j in out if by[j].upos != "PUNCT")
 
 
-def pair_short(h, rel, gov, by, kids, span):
-    """atu-method m106 (Stan 2026-12-03, Mosiah 18:25 "to teach the people, and to worship the Lord
-    their God" - "yes, this looks much better"): two and-joined members under one governor stay on one
-    line when each is within PAIR_N words. Exactly two: the first member has no other conjunct. With
-    PAIR_XCOMP, not when the second has a complement of its own ("observe the sabbath day, / and keep
-    it holy", 18:23; m101's exclusion)."""
-    if rel != "conj" or gov is None:
+def _chain(k, by, kids):
+    """The whole coordination k belongs to: its root (followed up through conj) and every conj below."""
+    # a conjunct with a subject of its own is a new clause, not a member of this coordination ("and he
+    # came / and stood before me": "came" opens its own clause, 1 Ne 8:5; "and also … they should give
+    # thanks" is not a third member of "observe … and keep", 18:23)
+    own_subj = lambda j: any((by[c].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for c in kids.get(j, []))
+    r = k
+    while (by[r].deprel or "").split(":")[0] == "conj" and not own_subj(r) and by[r].head and int(by[r].head) in by:
+        r = int(by[r].head)
+    out, stack = [r], [r]
+    while stack:
+        j = stack.pop()
+        for c in kids.get(j, []):
+            if (by[c].deprel or "").split(":")[0] == "conj" and not own_subj(c):
+                out.append(c); stack.append(c)
+    return r, sorted(out)
+
+
+_COMPL = ("obj", "iobj", "obl", "ccomp", "xcomp")
+
+
+def pair_site(by, kids, span, i):
+    """atu-method m106 as audited (eae275f): '<first> n1 / <second> n2' when a break before token i is
+    the seam before the second member of a real pair; else None.
+    (1) exactly two members in the whole conj chain - a series belongs to w48 (1 Ne 2:4);
+    (2) the second has no subject of its own and is not a gapped clause (3 Ne 11:22 "and there shall be
+        no disputations"; 2 Ne 13:5), and both are the same part of speech (1 Ne 22:24 reign / might);
+    (3) both within PAIR_N words, counted whole;
+    (4) only at the seam before the second member's first word (1 Ne 22:14);
+    m107 guard (PAIR_A67): no join when both verbs carry an object, oblique or clausal complement,
+    unless the first is a motion or posture verb ("came and stood before me", 1 Ne 8:5)."""
+    if i not in by:
+        return None
+    h, _by, _kids, _span = _unit_head_of(i, by, kids, span)
+    if h is None or (by[h].deprel or "").split(":")[0] != "conj":
+        return None
+    r, chain = _chain(h, by, kids)
+    if len(chain) != 2 or chain[1] != h:
         return None
     if not any((by[c].form or "").lower() == "and" and (by[c].deprel or "") == "cc" for c in kids.get(h, [])):
         return None
-    if sum(1 for c in kids.get(int(gov.id), []) if (by[c].deprel or "").startswith("conj")) != 1:
+    first = min(j for j in range(span[h][0], span[h][1] + 1) if j in by and by[j].upos != "PUNCT")
+    if first != i:
         return None
-    if PAIR_XCOMP and any((by[c].deprel or "").split(":")[0] in ("xcomp", "ccomp") for c in kids.get(h, [])):
+    if any((by[c].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl", "orphan") or (by[c].form or "").lower() == "there"
+           for c in kids.get(h, [])):
         return None
-    n1, n2 = _member_words(int(gov.id), by, kids), _member_words(h, by, kids)
+    pos = lambda x: "V" if x.upos in ("VERB", "AUX") else x.upos
+    if pos(by[r]) != pos(by[h]):
+        return None
+    if PAIR_A67 and pos(by[r]) == "V" and (by[r].lemma or "").lower() not in POS_MOTION and all(
+            any((by[c].deprel or "").split(":")[0] in _COMPL for c in kids.get(m, [])) for m in (r, h)):
+        return None
+    n1, n2 = _member_words(r, by, kids), _member_words(h, by, kids)
     if n1 <= PAIR_N and n2 <= PAIR_N:
-        return f"{gov.form} {n1} / {by[h].form} {n2}"
+        return f"{by[r].form} {n1} / {by[h].form} {n2}"
     return None
+
+
+def _unit_head_of(i, by, kids, span):
+    """The unit a line starting at token i opens: the highest head whose span starts at i (past its
+    coordinator and punctuation)."""
+    best = None
+    for k in by:
+        lo = span[k][0]
+        while lo in by and (by[lo].upos == "PUNCT" or ((by[lo].deprel or "") == "cc" and by[lo].head and int(by[lo].head) == k)) \
+                and lo < span[k][1]:
+            lo += 1
+        if (lo == i or span[k][0] == i) and (best is None or span[k][1] - span[k][0] > span[best][1] - span[best][0]):
+            best = k
+    return best, by, kids, span
+
+
+def pair_join(v, out):
+    """The displacement veto (atu-method eae275f (5), [ours]): a pair join removes that one break and
+    moves no other - the laid-out lines are kept and only the pair's seam is closed, when the joined
+    line is not past the forced length."""
+    if not PAIR_N:
+        return out
+    starts, acc = [], 0
+    for ln in out:
+        starts.append(acc); acc += len(al(ln))
+    tok_at = {}
+    for s_ in v.sents:
+        for t in s_:
+            if id(t) in v.off:
+                tok_at.setdefault(v.off[id(t)], (t, s_))
+    res = [out[0]]
+    for j in range(1, len(out)):
+        t_s = tok_at.get(starts[j])
+        joined = res[-1] + " " + out[j]
+        jw = re.findall(r"[\w'-]+", joined)
+        nw = len(jw) - frame_words(jw)
+        if t_s is not None:
+            t, s_ = t_s
+            by, kids, span = sp._tree(s_)
+            pr = pair_site(by, kids, span, int(t.id))
+            if pr and nw <= OUTER:
+                PAIR_LOG.append(pr)
+                res[-1] = joined
+                continue
+        res.append(out[j])
+    return res
 
 
 def score(v, a, o, b, tys, s, i):
@@ -1349,10 +1430,6 @@ def score(v, a, o, b, tys, s, i):
     t = by[h]
     rel = (t.deprel or "").split(":")[0]
     gov = by.get(int(t.head)) if t.head else None
-    pr = pair_short(h, rel, gov, by, kids, span) if PAIR_N else None
-    if pr:
-        PAIR_LOG.append(pr)
-        return None, 0, [f"[ruling m106] a short pair stays on one line ({pr})"]
     # no phrase begins here: the break falls INSIDE the clause headed by t, between its subject and
     # its verb - not between t and whatever governs t, so t's own relation (ccomp …) says nothing
     if span[h][0] < i and any((by[k].deprel or "").startswith("nsubj") and k < i for k in kids[h]):
@@ -1651,7 +1728,7 @@ def simulate(lines, sents, band):
         out, added, offs = _simulate_once(v, lines, band, forbid)
         bad = bc_failures(v, out, offs) if BC else []
         if not bad:
-            return out, added
+            return pair_join(v, out), added
         BC_LOG.extend(bad); forbid |= set(bad)
     return out, added
 
@@ -1722,7 +1799,9 @@ ANCHORS_SPLIT = {("1nephi", (19, 10)): [
                  # atu-method c8dbb19 / m105: the aside on a name is its own unit wedged into the clause
                  ("mosiah", (18, 1)): [["repented of his sins"]],
                  # m106 (Stan 2026-12-03: "yes, this looks much better"), exactly as given
-                 ("mosiah", (18, 25)): [["that they should gather", "to teach the people", "and also"]]}
+                 ("mosiah", (18, 25)): [["that they should gather", "to teach the people", "and also"]],
+                 # m107 (a), Stan 2026-12-03: "a happened, and resultant b happened"
+                 ("mosiah", (18, 16)): [["and were filled with the grace"]]}
 A19_JOINS = [("mosiah", (2, 21), "that ye may live"), ("mosiah", (2, 21), "yet ye would be"),
              ("mosiah", (12, 33), "if ye keep the commandments"), ("mosiah", (2, 40), "that ye might understand"),
              ("mosiah", (26, 17), "because thou hast established"), ("mosiah", (1, 6), "because we have them"),
@@ -1875,6 +1954,24 @@ def calibrate_new(get):
                     by, kids, span = sp._tree(s)
                     return t, s, by, kids, span, Verse(lines, sents)
         raise AssertionError(f"calibration: {form!r} not in {book} {cv}")
+    # m106 as audited (atu-method eae275f (7)): the pair pass refuses to run unless it joins its known
+    # pair and leaves every known non-pair exactly as the engine laid it out
+    if PAIR_N:
+        global PAIR_N_SAVED
+        out_on = {}
+        for (bk, cv) in (("1nephi", (8, 5)), ("mosiah", (18, 9)), ("1nephi", (2, 4)), ("1nephi", (22, 14)),
+                         ("3nephi", (11, 22)), ("3nephi", (15, 17)), ("1nephi", (17, 37)), ("mosiah", (18, 16))):
+            out_on[(bk, cv)] = simulate(*get(bk, cv), "oral")[0]
+        PAIR_N_SAVED = PAIR_N
+        globals()["PAIR_N"] = 0
+        try:
+            out_off = {k: simulate(*get(*k), "oral")[0] for k in out_on}
+        finally:
+            globals()["PAIR_N"] = PAIR_N_SAVED
+        assert any(x.startswith("and he came and stood") for x in out_on[("1nephi", (8, 5))]), \
+            "calibration: m106 must join 1 Ne 8:5 'came and stood before me'"
+        for k in list(out_on)[1:]:
+            assert out_on[k] == out_off[k], f"calibration: m106 must leave {k} as laid out (a series, a new clause, or a sentence)"
     # a73: the published frame-only line joins its clause (Mosiah 18:4); a frame the simulation would
     # leave at a line's end is refused (Alma 8:14 "…, / it came to pass / while Alma …" before a73)
     if AICTP_JOIN:
