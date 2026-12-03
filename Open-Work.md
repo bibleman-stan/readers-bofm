@@ -80,6 +80,13 @@ first: atu-nlp-wiki's pass on verbal hendiadys, pseudo-coordination, serial verb
 property may reshape it. Held with it: the under-join count (Mosiah 18:14 "and they arose / and came
 forth", 1 Ne 11:27) and m108 (Stan's).
 
+**m109 / lever-2 pilot: held on Stan's m111** (call budget, atu-method 2026-12-03). Built and measured:
+PPCHE gold, Stanza measured (`2-evidence/m109-ppche-stanza-measurement-2026-12-03.md`), design approved
+for a held-out pilot (`4-process/proposal-lever2-ppche-examples-2026-12-03.md`), C1 / C2 detectors counted,
+C1 narrowing dropped (no easy subset). Waiting: m111 - atu-method recommends (b) a 50-run batching check,
+then the held-out C1 + C2 trial at 20 per call (~200 runs); the BoFM run (~736) gated separately. No calls
+until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
+
 ## After Stan judges the simulation, before anything ships
 
 7. **a61 aimed parse check** — **run** (Stan, via atu-method: *"then what are you waiting for"*):
