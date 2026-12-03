@@ -653,7 +653,27 @@ def apply_a61(book, parsed):
         if tok is None or (tok.form or "") != c["form"]:
             raise AssertionError(f"a61 overlay does not match the parse at {c}")
         tok.head, tok.deprel = str(c["head"]), c["deprel"]; n += 1
+    # m115 (a): a PROPOSED lever-2 overlay (same shape), read only when SEAM_L2_OVERLAY names it - for the
+    # with / without line diff atu-method audits before anything enters v0-cache
+    if os.environ.get("SEAM_L2_OVERLAY"):
+        global _L2
+        if _L2 is None:
+            _L2 = json.loads(Path(os.environ["SEAM_L2_OVERLAY"]).read_text(encoding="utf-8"))["corrections"]
+        for c in _L2:
+            bk, cv = c["case"].split()
+            if bk != book:
+                continue
+            sents = parsed.get(tuple(int(x) for x in cv.split(":")))
+            if not sents or c["sent"] >= len(sents):
+                continue
+            tok = next((t for t in sents[c["sent"]] if str(t.id).isdigit() and int(t.id) == c["id"]), None)
+            if tok is None or (tok.form or "") != c["form"]:
+                raise AssertionError(f"lever-2 overlay does not match the parse at {c}")
+            tok.head, tok.deprel = str(c["head"]), c["deprel"]; n += 1
     return n
+
+
+_L2 = None
 
 
 VCONJ = os.environ.get("SEAM_VCONJ", "0") == "1"
