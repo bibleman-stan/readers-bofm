@@ -87,13 +87,13 @@ W48_PHRASE = os.environ.get("SEAM_W48_PHRASE", "1") == "1"   # w48 all-or-none c
 # the first with no coordinator between, repeating its head / subordinator / frame in the same
 # function; (ii) a series of three or more of the same type, coordinated or not. No punctuation test.
 D4_SISTER = os.environ.get("SEAM_D4_SISTER", "1") == "1"
-D4_REGISTER = os.environ.get("SEAM_D4_REGISTER", "0") == "1"   # D4 weighted by register (+2 heightened, else +1; m47, w37). OFF: +2 on a series outweighs w48 all-or-none and splits Stan's 18:9 and Helaman 8:26 must-nots - to atu-method
+D4_REGISTER = os.environ.get("SEAM_D4_REGISTER", "1") == "1"   # D4 weighted by register: +2 on a PAIR in a heightened span, else +1; a series stays +1 under w48 (atu-method m102; on a series the +2 split Stan's 18:9 must-not)
 # framework §2 step 1 S-a as amended by w60: a participle clause after its verb is S-a when its three
 # [ours] supplementive tests hold, otherwise review. No punctuation test.
 SUPPLEMENTIVE = os.environ.get("SEAM_SUPPLEMENTIVE", "1") == "1"
 # "1": w60 as framework text - a clause failing a test goes to review. "0" (default until the stand-in passes
 # Stan's 18:21): a passing clause is freed from the complement bars; a failing one is left as the engine had it
-PART_REVIEW = os.environ.get("SEAM_PART_REVIEW", "0") == "1"
+PART_REVIEW = os.environ.get("SEAM_PART_REVIEW", "1") == "1"   # ON since the a70-style readers ran (participle-supplement.json, 2 rounds, calibration 5/5 both): framework S-a as written (atu-method 9a98ca7)
 # test (2)'s noun phrase: "any" (w60 as written) or "obj" (only the verb's own object - measured alternative)
 PART_NP = os.environ.get("SEAM_PART_NP", "any")
 # [ours] stand-in lists, compiled for w60 after Quirk's complementation chapters (§16.39ff, §3.49 catenatives)
@@ -108,7 +108,13 @@ CAT_OBJ_ING = {"see", "behold", "hear", "watch", "feel", "notice", "observe", "p
                "catch", "keep", "have", "get", "set", "send", "discover", "spy", "leave"}
 POS_MOTION = {"sit", "stand", "lie", "lay", "come", "go", "run", "walk", "ride", "fly", "kneel", "lean", "hurry", "rush",
               "flee", "hasten"}   # "lay": the parse keeps the past of lie as its own lemma (Alma 31:3 "which lay nearly bordering")
-PART_LOG = {"S-a": 0, "review": 0}
+PART_REVIEW_LIST = set()        # w60 review cases (m102: listed), written to part-review.txt
+# a70-style verdicts on test (2)'s cases: both readers "supplementive" -> S-a
+V3_SUPPLEMENT = Path(__file__).resolve().parents[2] / "data/text-files/v3-adjudication/participle-supplement.json"
+SUPPLEMENT_V3 = set()
+if V3_SUPPLEMENT.exists() and os.environ.get("SEAM_V3", "1") == "1":
+    SUPPLEMENT_V3 = {r["key"] for r in json.loads(V3_SUPPLEMENT.read_text(encoding="utf-8"))["cases"]
+                     if r["verdict"] == "supplementive"}
 A27 = os.environ.get("SEAM_A27", "1") == "1"   # a27 fronted-if join-default (ratified); 0 = measurement only
 D4_LOG = []
 D4_CAL_BAD = ("alma", (2, 17))   # the D4 known non-case: "contend with the Nephites / with great strength"                      # the D4 sister matches, counted for the run summary
@@ -677,7 +683,7 @@ def _span_end(k, by, kids, seen=()):
     return max(ends) if ends else 0
 
 
-def participle_status(t, rel, gov, by, kids, i):
+def participle_status(t, rel, gov, by, kids, i, use_v3=True):
     """w60 / framework §2 step 1: a participle clause after its verb. None if the unit is not one;
     "S-a" when all three [ours] supplementive tests hold; else "review". Punctuation is no test.
     (1) the verb takes no -ing / participle complement ("denied having met"; see / find + object + -ing);
@@ -689,6 +695,11 @@ def participle_status(t, rel, gov, by, kids, i):
     ch = [by[k] for k in kids[int(t.id)]]
     if any((x.deprel or "").split(":")[0] in ("nsubj", "mark", "expl") for x in ch):
         return None                      # a finite clause, or marked (to / from / in …): not a bare participle
+    # an auxiliary other than having / being makes it finite or a bare infinitive ("for such WERE
+    # punished", "let … BE placed"): both readers of the first a70-style round flagged these as no participle
+    if any((x.deprel or "").split(":")[0] in ("aux", "cop") and (x.form or "").lower() not in ("having", "being")
+           for x in ch):
+        return None
     first = by.get(i)
     aux_open = first is not None and (first.form or "").lower() in ("having", "being") \
         and (first.deprel or "").split(":")[0] in ("aux", "cop")
@@ -698,8 +709,15 @@ def participle_status(t, rel, gov, by, kids, i):
     if not any(x.upos != "PUNCT" and (x.deprel or "").split(":")[0] not in ("aux", "cop") for x in ch):
         return None                      # no dependent of its own: not an S-a clause
     g = (gov.lemma or "").lower()
-    if g in CAT_ING or g in CAT_OBJ_ING:
-        return "review"
+    # test (1) by the complement's own pattern (Quirk's V + -ing and V + NP + -ing), not the verb alone:
+    # "kept them waiting" is a complement, "kept them down by the seashore, / leaving men in every city"
+    # and "sent unto Amalickiah, / desiring him" are not (atu-method m102 measurement, 27 joins read)
+    between = [by[j] for j in range(int(gov.id) + 1, i) if j in by and by[j].upos != "PUNCT"]
+    objs = [k for k in kids[int(gov.id)] if (by[k].deprel or "").split(":")[0] in ("obj", "iobj") and k < i]
+    if g in CAT_OBJ_ING and objs and _span_end(max(objs), by, kids) == (int(between[-1].id) if between else 0):
+        return "review:complement"
+    if g in CAT_ING and all(x.upos in ("ADV", "PART") or (x.deprel or "").split(":")[0] in ("advmod", "compound") for x in between):
+        return "review:complement"
     prev = next((by[j] for j in range(i - 1, 0, -1) if j in by and by[j].upos != "PUNCT"), None)
     np_before = prev is not None and prev.upos in ("NOUN", "PROPN", "PRON", "NUM")
     if np_before and PART_NP == "obj":
@@ -707,9 +725,13 @@ def participle_status(t, rel, gov, by, kids, i):
         np_before = any((by[k].deprel or "").split(":")[0] in ("obj", "iobj") and _span_end(k, by, kids) == int(prev.id)
                         for k in kids[int(gov.id)])
     if np_before and not aux_open and (t.lemma or "").lower() != "be":
-        return "review"
+        # the define / supplement question, settled like a70's relatives: two line-blind readers on
+        # stripped text; where both say supplementive, the clause is S-a (atu-nlp-wiki on 8839848)
+        if use_v3 and clause_key(by, kids, int(t.id)) in SUPPLEMENT_V3:
+            return "S-a"
+        return "review:postmodifier"
     if not aux_open and form.endswith("ing") and prev is gov and g in POS_MOTION:
-        return "review"
+        return "review:motion"
     return "S-a"
 
 
@@ -890,7 +912,10 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # w60 (framework §2 step 1, atu-method 1401c75): a participle clause after its verb is S-a when
     # supplementive - neither complement bar below holds it - and goes to review otherwise
     ps = participle_status(t, rel, gov, by, kids, i) if SUPPLEMENTIVE else None
-    if ps == "review" and PART_REVIEW:
+    if ps and ps.startswith("review"):
+        # atu-method m102: listed for review whether or not it holds the break
+        PART_REVIEW_LIST.add(f"{ps[7:]}\t{clause_key(by, kids, int(t.id))}")
+    if ps and ps.startswith("review") and PART_REVIEW:
         return "[undecided] a participle clause after its verb: complement, postmodifier or free (w60 tests; review)"
     free = ps == "S-a"
     if gov is not None and nonfinite and not free and rel in ("advcl", "xcomp", "ccomp", "csubj") and int(gov.id) < i and all(
@@ -1119,6 +1144,9 @@ def parallel_member(v, a, o, h, rel, by, kids, span):
             continue
         if slot_of(k, by, kids) != slot_of(h, by, kids):
             continue
+        # [ours] (atu-nlp-wiki on 8839848: accepted inside the D4 row as a coarse proxy for "a shared
+        # word in two functions is not a match"; two non-participant phrases of different roles -
+        # manner vs instrument - will over-match: note them when seen)
         if oh[2] == "case" and bool(bm._participant(by[k])) != bool(bm._participant(by[h])):
             continue
         return oh[1]
@@ -1150,9 +1178,10 @@ def series_member(h, rel, by, kids, span):
     return len(chain) >= 3
 
 
-def d4w(t):
-    """D4's weight by register (matrix D4 row; m47, w37): +2 in a heightened speech span, else +1."""
-    return 2 if D4_REGISTER and getattr(t, "register", None) == "HEIGHTENED" else 1
+def d4w(t, pair=True):
+    """D4's weight by register (matrix D4 row; m47, w37): +2 in a heightened speech span, else +1.
+    atu-method m102: the +2 applies to a PAIR only; a series stays +1 under w48 (a weight, not a hold)."""
+    return 2 if pair and D4_REGISTER and getattr(t, "register", None) == "HEIGHTENED" else 1
 
 
 def score(v, a, o, b, tys, s, i):
@@ -1211,7 +1240,7 @@ def score(v, a, o, b, tys, s, i):
     if "S-b" in tys:
         hh = int(t.head) if t.head else None
         if hh in by and sum(1 for k in kids[hh] if (by[k].deprel or "").startswith("conj")) >= 2:
-            sc += d4w(t); why.append(f"[ours] series of three or more (D4; the N=3+ cliff, w46) (+{d4w(t)})")
+            sc += d4w(t, False); why.append("[ours] series of three or more (D4; the N=3+ cliff, w46) (+1)")
             if (id(s), hh) in BROKEN_SERIES:
                 sc += W48; why.append(f"[ours w48] the series is already broken: members alike (+{W48})")
             # w48's other half: all or none. A member that cannot stand as a line (under 3 words:
@@ -1245,7 +1274,7 @@ def score(v, a, o, b, tys, s, i):
             sc += d4w(t); why.append(f"parallel member: repeats '{pm}' in the same function (D4 i) (+{d4w(t)})")
             D4_LOG.append(pm)
         elif series_member(h, rel, by, kids, span):
-            sc += d4w(t); why.append(f"series of three or more of the same type (D4 ii) (+{d4w(t)})")
+            sc += d4w(t, False); why.append("series of three or more of the same type (D4 ii) (+1)")
     low2 = " ".join((x.form or "").lower() for x in w2[:2])
     if w0 == "yea" or low2 == "or rather":
         sc += 1; why.append("marker (D5)")
@@ -1610,9 +1639,9 @@ def settings_block():
         "- Seams S-a to S-h (framework §2 step 1; w52 S-h by the closed PREP_VERBS list, w53 even-phrase on a "
         "filled slot, w55, w56); D3(b) only for a fronted frame (w54, ca366ba).",
         f"- w60 participle clause after its verb: S-a when its three [ours] supplementive tests hold: {on(SUPPLEMENTIVE)}; "
-        f"a clause failing a test goes to review: {on(PART_REVIEW)} (off: left as the engine had it); test (2)'s noun: {PART_NP}.",
+        f"a clause failing a test goes to review: {on(PART_REVIEW)} (off: left as the engine had it); test (2)'s noun: {PART_NP}; a test-(2) case both a70-style readers judged supplementive is S-a ({len(SUPPLEMENT_V3)} on record).",
         f"- w60 D4: (i) a pair, the twin directly before with no coordinator; (ii) a series of three or more of the same type: {on(D4_SISTER)}; "
-        f"weighted by register (+2 heightened, else +1): {on(D4_REGISTER)}. No punctuation test in either.",
+        f"weighted by register (+2 on a pair in a heightened speech span, else +1; a series stays +1, m102): {on(D4_REGISTER)}. No punctuation test in either.",
         f"- m101 pair under one auxiliary: {on(PAIR_MODAL)}. w48 all-or-none counting a member with no phrase "
         f"of its own: {on(W48_PHRASE)}. m90 backward containment: {on(BC)}, reach {BC_REACH}.",
         f"- Describe / identify (a70 v3): {len(DESCRIBED)} describes, {len(IDENTIFIED)} identifies on record; "
@@ -1723,8 +1752,8 @@ def calibrate_new(get):
             v, s2, tk, b0 = at(book, cv, form, prev)
             by2, kids2, _x = sp._tree(s2)
             h2, _b, _k, _s = _unit_head(s2, int(tk.id)); t2 = by2[h2]
-            got = participle_status(t2, (t2.deprel or "").split(":")[0], by2.get(int(t2.head)), by2, kids2, int(tk.id))
-            assert got == want, f"calibration: w60 {book} {cv} '{prev} / {form}' must be {want}, got {got}"
+            got = participle_status(t2, (t2.deprel or "").split(":")[0], by2.get(int(t2.head)), by2, kids2, int(tk.id), use_v3=False)
+            assert (got or "").startswith(want), f"calibration: w60 {book} {cv} '{prev} / {form}' must be {want}, got {got}"
         for book, cv, form, prev in (("helaman", (16, 22), "spreading", "about"), ("alma", (9, 10), "from", "them"),
                                      ("alma", (43, 13), "to", "alone"), ("3nephi", (11, 32), "to", "everywhere"),
                                      ("1nephi", (11, 24), "going", "god")):
@@ -1802,6 +1831,7 @@ def main():
     anchors = anchor_report(get)
     (out_dir / "summary.json").write_text(json.dumps({"bands": summary, "anchors": anchors, "asides": ASIDE_LOG}, indent=1), encoding="utf-8")
     (out_dir / "sh-suppressed.txt").write_text("\n".join(sorted(SH_SUPPRESSED)) + "\n", encoding="utf-8")
+    (out_dir / "part-review.txt").write_text("\n".join(sorted(PART_REVIEW_LIST)) + "\n", encoding="utf-8")
     print("asides (class 1 vii):", ASIDE_LOG, "| S-h held by the verb list (review):", len(SH_SUPPRESSED))
     print(json.dumps(summary, indent=1))
     print("\n".join(anchors))
