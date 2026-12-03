@@ -20,7 +20,7 @@ Each break where the shipped layout (override as starting layout, then seam_sim)
 These are rule questions, one per class. They go into the w65 basis list.
 
 **Provenance (added 2026-12-03, atu-method).** `override_provenance.py` walks every commit to both homes of the
-override layer (`v2-adjudicated/overrides.json`, then `v4-editorial/overrides.json`) and records, per override, the
+override layer (first the overrides file in the retired v2-adjudicated folder, then `data/text-files/v4-editorial/overrides.json`) and records, per override, the
 commit that introduced it and the commit that set its current lines (words and break positions; a spacing fix does
 not count). The setting commit's whole message decides:
 - **gold**: a Stan-gold deploy (084fa18, e8ce4ad). a43 retired that gold, so these count as evidence, like batch (atu-method's ruling).

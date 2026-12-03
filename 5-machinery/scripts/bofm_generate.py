@@ -1188,13 +1188,15 @@ def _verse_atu_lines_mech(verse_text, sentences, stage="v2"):
         if trailing is None:
             continue
         idx = cur["toks"].index(trailing)
-        tail_after = cur["toks"][idx + 1:]
-        cur["toks"] = cur["toks"][:idx] + tail_after
-        # The transferred CCONJ must leave cur's char-range too. Otherwise an
-        # empty cur (no toks left) still slices the CCONJ at lo:hi, and the
-        # leader-carry pass then prepends it AGAIN to nxt -> "And And", "Or Or".
+        tail_after = cur["toks"][idx + 1:]      # only punctuation (the loop above skipped it)
+        # The transferred CCONJ must leave cur's char-range too, and so must the punctuation after
+        # it ("But," / "And,"): left behind, a comma kept cur's range over the CCONJ while nxt now
+        # starts at it, so the word was sliced twice - "But, But, as the Lord liveth" (Alma 54:10),
+        # "And, And, supposing" (Hel 1:24), "But, But, wo, wo" (Jacob 3:3); caught by
+        # 5-machinery/validators/text_integrity.py, 2026-12-03. The punctuation travels with its word.
+        cur["toks"] = cur["toks"][:idx]
         cur["hi"] = cur["toks"][-1].end if cur["toks"] else trailing.start
-        nxt["toks"] = [trailing] + nxt["toks"]
+        nxt["toks"] = [trailing] + tail_after + nxt["toks"]
         nxt["lo"] = trailing.start
     lines = [verse_text[s["lo"]:s["hi"]].strip() for s in segs]
     lines = [ln for ln in lines if ln]
