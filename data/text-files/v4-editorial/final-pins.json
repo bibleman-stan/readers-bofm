@@ -1,0 +1,37 @@
+{
+ "about": "Lever-3 final pins (Stan's rulings): a verse's published lines, verbatim, applied by publish_edition.py AFTER the seam simulation, so no engine rule or parse can undo them. Words must match the assembled verse exactly. Each entry cites its ruling.",
+ "pins": {
+  "1nephi 1:4": {
+   "ruling": "atu-method m118 (c), Stan 2026-12-03: no rule; Skousen's lineation for 1 Ne 1:4, no break after 'my father, Lehi,'",
+   "lines": [
+    "For it came to pass in the commencement of the first year",
+    "of the reign of Zedekiah, king of Judah,",
+    "(my father, Lehi, having dwelt at Jerusalem in all his days);",
+    "and in that same year there came many prophets, prophesying unto the people",
+    "that they must repent, or the great city Jerusalem must be destroyed."
+   ]
+  },
+  "mosiah 18:23": {
+   "ruling": "atu-method m114 (a), Stan 2026-12-03: 'that they should observe the sabbath day, and keep it holy' on one line, as Stan's judgment, not a rule",
+   "lines": [
+    "And he commanded them that they should observe the sabbath day, and keep it holy,",
+    "and also every day they should give thanks to the Lord their God."
+   ]
+  },
+  "mosiah 18:25": {
+   "ruling": "atu-method m114 (a), Stan 2026-12-03: 'to teach the people, and to worship the Lord their God' on one line, as Stan's judgment, not a rule; pinned as layout, independent of the gather/worship misparse",
+   "lines": [
+    "And there was one day in every week that was set apart that they should gather themselves together",
+    "to teach the people, and to worship the Lord their God,",
+    "and also, as often as it was in their power, to assemble themselves together."
+   ]
+  },
+  "1nephi 1:5": {
+   "ruling": "atu-method m118 (c) and m120 (a), Stan 2026-12-03 ('m120 - a'): only the break after 'my father, Lehi,' changes; the frame keeps a73",
+   "lines": [
+    "Wherefore it came to pass that my father, Lehi, as he went forth prayed unto the Lord,",
+    "yea, even with all his heart, in behalf of his people."
+   ]
+  }
+ }
+}

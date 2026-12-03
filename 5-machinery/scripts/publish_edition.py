@@ -9,12 +9,38 @@ breaks may differ) and the simulation's own calibration passed (it exits non-zer
     PYTHONPATH=../atu-method .venv/Scripts/python.exe 5-machinery/scripts/publish_edition.py [--dry-run]
 then: py -3 build_book.py --all booklist.txt --out books/ ; bump sw.js
 """
-import re, sys, shutil, subprocess, tempfile, os
+import re, sys, shutil, subprocess, tempfile, os, json
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 ASSEMBLED = REPO / "data/text-files/v4-assembled"
 PUBLISHED = REPO / "data/text-files/v5-published"
+PINS = REPO / "data/text-files/v4-editorial/final-pins.json"
+_norm = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
+
+
+def apply_pins(folder):
+    """Lever-3 final pins (Stan's rulings, final-pins.json): replace each pinned verse's lines verbatim, after the
+    simulation. Refuses if a pin's words differ from the verse's. Returns the pinned verse names."""
+    if not PINS.exists():
+        return []
+    pins = json.loads(PINS.read_text(encoding="utf-8"))["pins"]
+    done = []
+    for key, pin in pins.items():
+        book, cv = key.rsplit(" ", 1)
+        f = next((f for f in Path(folder).glob("*-v5.txt") if _norm(re.sub(r"^\d+-|-2020.*$", "", f.stem)) == _norm(book)), None)
+        assert f is not None, f"pin {key}: no book file"
+        L = f.read_text(encoding="utf-8").splitlines()
+        i = L.index(cv)
+        j = i + 1
+        while j < len(L) and L[j].strip() and not re.fullmatch(r"\d+:\d+", L[j].strip()):
+            j += 1
+        old = L[i + 1:j]
+        assert " ".join(old).split() == " ".join(pin["lines"]).split(), f"pin {key}: words differ from the verse - refused"
+        L[i + 1:j] = pin["lines"]
+        f.write_text("\n".join(L) + "\n", encoding="utf-8")
+        done.append(key)
+    return done
 
 
 def blocks(text):
@@ -34,6 +60,8 @@ def blocks(text):
 
 def main():
     dry = "--dry-run" in sys.argv
+    if "--pins-only" in sys.argv:          # apply the pins to the current edition, no simulation run
+        print("pinned:", ", ".join(apply_pins(PUBLISHED)) or "none"); return
     with tempfile.TemporaryDirectory() as td:
         r = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/seam_sim.py"), td],
                            cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
@@ -41,6 +69,7 @@ def main():
             print(r.stdout[-2000:], r.stderr[-3000:])
             sys.exit("seam_sim failed (calibration or error): nothing written")
         oral = Path(td) / "oral"
+        print("pinned:", ", ".join(apply_pins(oral)) or "none")
         bad, lines_old, lines_new = 0, 0, 0
         for f in sorted(ASSEMBLED.glob("*-v5.txt")):
             A, B = blocks(f.read_text(encoding="utf-8")), blocks((oral / f.name).read_text(encoding="utf-8"))
