@@ -1,0 +1,285 @@
+"""m109: the Penn Parsed Corpora of Historical English (2024 release) as UD gold, by sentence.
+
+PPCHE splits a sentence into clause-sized units: "And Adam knew Eue his wife, / and shee conceiued, / and
+bare Cain, / and said, I haue gotten a man from the Lord." is four IP-MAT units, and a clause that shares
+the last overt subject carries an empty subject (NP-SBJ *con*). This script converts each unit with the
+PCEEC converter (pceec_to_conllu.py, Penn -> UD, first conjunct as head) and rebuilds the sentence:
+units run together until one ends in . ? or !, each later unit opening with a coordinator or a *con*
+subject. A later unit's head attaches as `conj`
+  - to the head of the nearest earlier unit with an overt subject, when its own subject is *con*
+    (the shared-subject verb coordination: "shee conceiued, and bare Cain, and said");
+  - to the sentence's first head otherwise.
+Gold trees are never changed by normalisation; the form Stanza is fed is stored beside the original.
+
+    python 5-machinery/scripts/ppche/ppche_build.py
+writes <substrate>/ppche-work/gold/<release>__<file>.jsonl (private: CC BY-NC-SA 4.0 derived data)
+"""
+import re, sys, json
+from pathlib import Path
+
+SUB = Path.home() / "Dropbox/bom-reader-private/substrate"
+PPCHE = SUB / "ppche-2024"
+OUT = SUB / "ppche-work/gold"
+sys.path.insert(0, str(SUB / "emode-substrate"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))   # build_book (archaic_normalize imports it)
+import pceec_to_conllu as cv          # noqa: E402
+from nltk.tree import Tree            # noqa: E402
+from archaic_normalize import normalize as archaic   # noqa: E402
+
+SMAP = json.loads((SUB / "ppche-work/spelling-map.json").read_text(encoding="utf-8"))
+
+# --- coordination and apposition, fixed for UD (the PCEEC converter is left as it is; its training-data
+# use did not need these). Found on the first measurement: in "(NP (NP wonders …) , (CONJP and (NP signes
+# …)) : (NP-PRN (NP blood) , (CONJP and (NP fire)) …))" (Acts 2:19) the converter's rightmost-NP rule
+# made "blood" head the object and hung "wonders" on it as nmod; UD heads a coordination on its first
+# conjunct and an apposition on the noun it renames.
+_PHRASAL = ("NP", "NX", "WNP", "QP", "ADJP", "ADVP", "PP", "WPP", "NUMP")
+_orig_head, _orig_rel = cv.head_child_index, cv.deprel_for
+
+
+def _kids(t):
+    return [c for c in t if isinstance(c, Tree)]
+
+
+def _coordinated(t):
+    return any(isinstance(c, Tree) and cv._phrase_base(c.label()) == "CONJP" for c in t)
+
+
+def head_child_index(tree):
+    base = cv._phrase_base(tree.label())
+    labels = [cv._child_label(c) for c in tree]
+    if base in _PHRASAL and _coordinated(tree):
+        # the first conjunct: the first phrase or word before the first CONJP that is not punctuation,
+        # a coordinator, an apposition or a discourse word ("both", "either" are CONJ)
+        for i, l in enumerate(labels):
+            b = cv._phrase_base(l)
+            if b == "CONJP":
+                break
+            if cv.base_pos(l) not in ("PUNC", "CONJ", "INTJ") and "PRN" not in l.split("-")[1:]:
+                return i
+    if base in ("NP", "NX", "WNP"):
+        # a noun phrase made of noun phrases heads on the FIRST (apposition, "his brother Abel"): only
+        # when it has no noun word of its own
+        if not any(cv.base_pos(l) in {"N", "NS", "NPR", "NPRS", "N$", "NS$", "NPR$", "NX", "PRO", "PRO$", "WPRO",
+                                       "EX", "ONE", "ONES", "Q", "QR", "QS", "NUM", "ADJ"} for l in labels):
+            for i, l in enumerate(labels):
+                if cv._phrase_base(l) in ("NP", "NX") and "PRN" not in l.split("-")[1:]:
+                    return i
+            for i, l in enumerate(labels):                      # "those that follow": D heads
+                if cv.base_pos(l) in ("D", "WD"):
+                    return i
+    return _orig_head(tree)
+
+
+def deprel_for(child, parent, is_root_clause=False):
+    clabel = child.label() if isinstance(child, Tree) else child
+    pb = cv._phrase_base(parent.label()) if isinstance(parent, Tree) else ""
+    cb = cv._phrase_base(clabel)
+    fset = set(clabel.split("-")[1:])
+    if pb in ("NP", "NX", "WNP") and cb in ("NP", "NX") and "PRN" in fset:
+        return "appos"
+    if pb in _PHRASAL and isinstance(parent, Tree) and _coordinated(parent) and cb == cv._phrase_base(
+            cv._child_label(parent[head_child_index(parent)])) and cb != "CONJP" and "PRN" not in fset:
+        return "conj"                                           # a series member with no "and" of its own
+    if pb in ("NP", "NX") and cb in ("NP", "NX") and not fset:
+        return "appos"                                          # "(NP (NP his brother) (NP Abel))"
+    return _orig_rel(child, parent, is_root_clause)
+
+
+cv.head_child_index, cv.deprel_for = head_child_index, deprel_for
+FINAL = {".", "?", "!"}
+
+
+def stanza_form(w):
+    """The 1611-style spelling standardised (EarlyPrint map), then the edition's own archaic normaliser."""
+    lw = w.lower()
+    if lw in SMAP:
+        r = SMAP[lw]
+        w = r.capitalize() if w[:1].isupper() else r
+    return archaic(w)
+
+
+def info_map():
+    """file key -> (genre, date) from each release's philological info files."""
+    out = {}
+    for rel in ("PPCME2-RELEASE-5", "PPCEME-RELEASE-4", "PPCMBE2-RELEASE-2"):
+        for f in (PPCHE / rel / "docs/philological_info_files").glob("*.html"):
+            t = re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", f.read_text(encoding="utf-8", errors="replace")))
+            g = re.search(r"Genre (.+?) (?:Edition|Sample|Remarks|Dialect|Manuscript|Text name)", t)
+            d = re.search(r"Date(?:&nbsp;of&nbsp;composition| of composition)? ([0-9][^ ]*)", t)
+            out[(rel, key_info(rel, f.stem))] = ((g.group(1).strip() if g else "?"), (d.group(1) if d else "?"))
+    return out
+
+
+def key_info(rel, stem):
+    if rel.startswith("PPCME2"):
+        return re.sub(r"-m\d+$", "", stem)
+    return stem                                              # authnew-e2 / adams-1787
+
+
+def key_psd(rel, stem):
+    if rel.startswith("PPCME2"):
+        return re.sub(r"-m\d+$", "", stem)
+    if rel.startswith("PPCEME"):
+        return re.sub(r"-(p1|p2|h)$", "", re.sub(r"-\d{4}(?=-e\d)", "", stem))
+    return re.sub(r"-\d+$", "", stem)
+
+
+def info_fallback(info, rel, stem):
+    """Multi-part texts whose info file has a shorter name: "hooker-a-1614-e2-h" -> hooker-e2,
+    "stat-1543-e1-h" -> stat-period1-e1, "morelet1-1529" -> morelet-e1, "turner4-1756-2" ->
+    turner4-1756-1761-1765, "cmancriw-1-m1" -> cmancriw-m1. Author prefix, then the period."""
+    s = re.sub(r"-\d+(?=-m\d)", "", stem) if rel.startswith("PPCME2") else stem
+    if (rel, re.sub(r"-m\d+$", "", s)) in info:
+        return info[(rel, re.sub(r"-m\d+$", "", s))]
+    m = re.match(r"[a-z]+\d?", stem)
+    if not m:
+        return ("?", "?")
+    p, p0 = m.group(0), re.sub(r"\d$", "", m.group(0))
+    per = re.search(r"-e(\d)", stem)
+    keys = [k for (r, k) in info if r == rel and (k.startswith(p + "-") or k.startswith(p0 + "-") or p.startswith(k.split("-")[0]))]
+    if per:
+        keys = sorted(keys, key=lambda k: (per.group(1) not in re.sub(r"[^\d]", "", k.split("-")[-1]), k))
+    return info[(rel, keys[0])] if keys else ("?", "?")
+
+
+def period(rel, stem):
+    if rel.startswith("PPCME2"):
+        m = re.search(r"-(m\d)", stem); return m.group(1) if m else "m?"
+    if rel.startswith("PPCEME"):
+        m = re.search(r"-(e\d)", stem); return m.group(1) if m else "e?"
+    m = re.search(r"-(\d{4})", stem)
+    y = int(m.group(1)) if m else 0
+    return "b1 1700-1769" if y < 1770 else ("b2 1770-1839" if y < 1840 else "b3 1840-1914")
+
+
+def unit_info(raw):
+    """(starts with a coordinator, has a *con* subject, ends in final punctuation) for a raw unit."""
+    top = next((c for c in raw if isinstance(c, Tree) and cv._phrase_base(c.label()) in ("IP", "CP", "FRAG")), None)
+    leaves = [t for t in raw.subtrees() if cv._is_leaf_tree(t) and not cv.is_trace_leaf(t[0])
+              and cv.base_pos(t.label()) not in cv.DROP_LABELS]
+    first = next((t for t in leaves if cv.base_pos(t.label()) != "PUNC"), None)
+    starts_cc = first is not None and cv.base_pos(first.label()) == "CONJ"
+    con = top is not None and any(isinstance(c, Tree) and c.label().startswith("NP-SBJ") and len(c) == 1
+                                  and not isinstance(c[0], Tree) and c[0].startswith("*con*") for c in top)
+    overt = top is not None and any(isinstance(c, Tree) and c.label().startswith("NP-SBJ") and not
+                                    (len(c) == 1 and not isinstance(c[0], Tree) and cv.is_trace_leaf(c[0])) for c in top)
+    ends = bool(leaves) and leaves[-1][0] in FINAL
+    return starts_cc, con, overt, ends
+
+
+def build_file(rel, psd, genre, date):
+    text = psd.read_text(encoding="utf-8", errors="replace")
+    units = []
+    for sid, raw in cv.iter_sentences(text):
+        cleaned = cv.clean(raw)
+        if cleaned is None or len(cleaned) == 0:
+            continue
+        try:
+            rows, _p = cv.convert_sentence(cleaned, None)
+        except Exception:
+            continue
+        if rows:
+            units.append((sid, rows) + unit_info(raw))
+    groups, cur = [], []
+    for u in units:
+        sid, rows, starts_cc, con, overt, ends = u
+        if cur and not cur[-1][5] and (starts_cc or con):
+            cur.append(u)
+        else:
+            if cur:
+                groups.append(cur)
+            cur = [u]
+    if cur:
+        groups.append(cur)
+    out = []
+    for g in groups:
+        toks, heads_of_units, off, overt_head = [], [], 0, None
+        for k, (sid, rows, starts_cc, con, overt, ends) in enumerate(g):
+            uroot = None
+            for (i, form, upos, xpos, gov, rel_) in rows:
+                if gov == 0:
+                    uroot = i + off
+                toks.append([i + off, form, upos, xpos, (gov + off) if gov else 0, rel_])
+            if k == 0:
+                root = uroot
+            else:
+                att = overt_head if (con and overt_head) else root
+                t = toks[uroot - 1]
+                t[4], t[5] = att, "conj"
+            heads_of_units.append({"sid": sid, "head": uroot, "con": con, "overt": overt, "cc": starts_cc})
+            if overt or k == 0:
+                overt_head = uroot
+            off += len(rows)
+        out.append({"rel": rel, "file": psd.stem, "period": period(rel, psd.stem), "genre": genre, "date": date,
+                    "units": heads_of_units,
+                    "tokens": [{"id": t[0], "form": t[1], "norm": stanza_form(t[1]), "upos": t[2], "xpos": t[3],
+                                "head": t[4], "deprel": t[5]} for t in toks]})
+    return out
+
+
+def calibrate():
+    """A known tree must convert as UD reads it (m23): Gen 4:1 in the 1611 AV."""
+    f = PPCHE / "PPCEME-RELEASE-4/data/penn1/parsed/authold-1611-e2-p1.psd"
+    g = next(x for x in build_file("PPCEME-RELEASE-4", f, "BIBLE", "1611")
+             if [t["form"] for t in x["tokens"]][:3] == ["And", "Adam", "knew"])
+    by = {t["form"]: t for t in g["tokens"]}
+    form = {t["id"]: t["form"] for t in g["tokens"]}
+    want = {"Adam": ("knew", "nsubj"), "Eue": ("knew", "obj"), "conceiued": ("knew", "conj"),
+            "shee": ("conceiued", "nsubj"), "bare": ("conceiued", "conj"), "Cain": ("bare", "obj"),
+            "said": ("conceiued", "conj"), "gotten": ("said", None)}
+    for w, (h, r) in want.items():
+        t = by[w]
+        assert form.get(t["head"]) == h and (r is None or t["deprel"] == r), \
+            f"calibration: Gen 4:1 {w} -> {form.get(t['head'])}/{t['deprel']} (want {h}/{r})"
+    assert by["Eue"]["norm"] == "Eve" and by["conceiued"]["norm"] == "conceived", (by["Eue"]["norm"], by["conceiued"]["norm"])
+    # a coordination heads on its first conjunct, an apposition on the noun it renames (Acts 2:19, 3:24)
+    f2 = PPCHE / "PPCEME-RELEASE-4/data/penn1/parsed/authnew-1611-e2-p1.psd"
+    gs = build_file("PPCEME-RELEASE-4", f2, "BIBLE", "1611")
+    for start, want2 in ((["And", "I", "wil", "shew", "wonders"],
+                          {"wonders": ("shew", "obj"), "signes": ("wonders", "conj"), "blood": ("wonders", "appos"),
+                           "fire": ("blood", "conj"), "vapour": ("blood", "conj")}),
+                         (["Yea", "and", "all", "the", "Prophets"],
+                          {"Prophets": ("foretold", "nsubj"), "those": ("Prophets", "conj"), "follow": ("those", None)})):
+        def at(x):
+            fs = [t["form"] for t in x["tokens"]]
+            return next((k for k in range(len(fs) - 4) if fs[k:k + 5] == start), None)
+        g2 = next(x for x in gs if at(x) is not None)
+        k0 = at(g2)
+        b2 = {}
+        for t in g2["tokens"][k0:]:
+            b2.setdefault(t["form"], t)
+        f2m = {t["id"]: t["form"] for t in g2["tokens"]}
+        for w, (h, r) in want2.items():
+            t = b2[w]
+            assert f2m.get(t["head"]) == h and (r is None or t["deprel"] == r), \
+                f"calibration: {' '.join(start)} … {w} -> {f2m.get(t['head'])}/{t['deprel']} (want {h}/{r})"
+    print("calibration passed: Gen 4:1 (1611) -", " ".join(t["form"] for t in g["tokens"]))
+
+
+def main():
+    calibrate()
+    OUT.mkdir(parents=True, exist_ok=True)
+    info = info_map()
+    tot = {}
+    for rel in ("PPCME2-RELEASE-5", "PPCEME-RELEASE-4", "PPCMBE2-RELEASE-2"):
+        for psd in sorted((PPCHE / rel / "data").rglob("*.psd")):
+            genre, date = info.get((rel, key_psd(rel, psd.stem))) or info_fallback(info, rel, psd.stem)
+            groups = build_file(rel, psd, genre, date)
+            sub = psd.parent.parent.name if rel.startswith("PPCEME") else ""
+            name = f"{rel}__{sub + '__' if sub else ''}{psd.stem}.jsonl"
+            with open(OUT / name, "w", encoding="utf-8") as fh:
+                for g in groups:
+                    fh.write(json.dumps(g, ensure_ascii=False) + "\n")
+            n = tot.setdefault(rel, [0, 0, 0, 0])
+            n[0] += 1; n[1] += len(groups); n[2] += sum(len(g["tokens"]) for g in groups)
+            n[3] += genre == "?"
+    for rel, (f, s, t, unk) in tot.items():
+        print(f"{rel}: {f} files, {s} sentences, {t} tokens, genre unknown for {unk} files")
+
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    main()
