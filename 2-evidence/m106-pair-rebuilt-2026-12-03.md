@@ -955,3 +955,13 @@ Hel 9:9 "had been taken and were cast into prison" (a bare first verb, then the 
   + except they repent and return unto him.
 verses changed: 56
 ```
+
+## Round 4, on the third audit (atu-method 8e74ea9: atomicity pass, over-merge fail on hidden series)
+
+Built: a join is refused when the line after the second member opens with a coordinator and a verb
+(past at most an adverb) with no subject of its own, wherever the parse hung it - a third member of a
+series the parse split. Calibration asserts the four as left as laid out: Mosiah 22:3 "went forth and
+stood before the king, / and said unto him"; Alma 3:23; 3 Ne 1:11; Alma 14:20. Exactly those four joins
+go; nothing else changes: N=6, guard on, 25,482 -> 25,430, **52 verses**, 0 parity mismatches. N=0
+output unchanged. Usage now prints before the pipeline imports (no PYTHONPATH needed). Not built: the
+optional under-join count (Mosiah 18:14, 1 Ne 11:27). Default stays OFF.
