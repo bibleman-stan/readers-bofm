@@ -36,6 +36,9 @@ The weights, the curve and the threshold are starting values [ours], to be fit o
     python 5-machinery/scripts/seam_sim.py <out_dir>
 """
 import sys, io, re, json, contextlib, random
+# usage before the pipeline imports, which need PYTHONPATH=atu-method (atu-method 8e74ea9)
+if __name__ == "__main__" and (len(sys.argv) < 2 or sys.argv[1].startswith("-")):
+    print(__doc__); sys.exit(0 if len(sys.argv) > 1 else 2)
 from collections import Counter
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -1491,7 +1494,28 @@ def _line_is_pair(v, s_, by, kids, span, i, starts, j, total):
             tail.append(x)
         elif tail:
             return False                                    # the member resumes after something else
-    return not any(x.upos in ("VERB", "AUX") for x in tail)
+    if any(x.upos in ("VERB", "AUX") for x in tail):
+        return False
+    # atu-method 8e74ea9, hidden series: the line after the second member opens with a coordinator and a
+    # verb with no subject of its own - a third member, wherever the parse hung it ("went forth and stood
+    # before the king, / and said unto him", Mosiah 22:3)
+    if j + 1 < len(starts):
+        hi_next = starts[j + 2] if j + 2 < len(starts) else total
+        nxt = [t for t in v.toks(hi_moved, hi_next) if t.upos != "PUNCT"]
+        if nxt and nxt[0].upos == "CCONJ":
+            for x in nxt[1:4]:
+                if x.upos in ("VERB", "AUX"):
+                    sx = next((s2 for s2 in v.sents if any(y is x for y in s2)), None)
+                    hv = x
+                    if (x.deprel or "").split(":")[0] in ("aux", "cop") and sx is not None:
+                        hv = next((y for y in sx if int(y.id) == int(x.head)), x)
+                    if sx is not None and not any(y.head and int(y.head) == int(hv.id) and
+                                                  (y.deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for y in sx):
+                        return False
+                    break
+                if x.upos not in ("ADV", "PART"):
+                    break
+    return True
 
 
 def score(v, a, o, b, tys, s, i):
@@ -2036,7 +2060,10 @@ def calibrate_new(get):
         for (bk, cv) in (("1nephi", (8, 5)), ("mosiah", (18, 9)), ("1nephi", (2, 4)), ("1nephi", (22, 14)),
                          ("3nephi", (11, 22)), ("3nephi", (15, 17)), ("1nephi", (17, 37)), ("mosiah", (18, 16)),
                          # eee01f6 (7)
-                         ("2nephi", (27, 3)), ("3nephi", (18, 9)), ("alma", (5, 10)), ("1nephi", (1, 6))):
+                         ("2nephi", (27, 3)), ("3nephi", (18, 9)), ("alma", (5, 10)),
+                         # 8e74ea9, hidden series
+                         ("mosiah", (22, 3)), ("alma", (3, 23)), ("3nephi", (1, 11)), ("alma", (14, 20)),
+                         ("1nephi", (1, 6))):
             out_on[(bk, cv)] = simulate(*get(bk, cv), "oral")[0]
         PAIR_N_SAVED = PAIR_N
         globals()["PAIR_N"] = 0
