@@ -34,11 +34,12 @@ def main():
     after = [l for cv in sorted(pub) for l in (sim_r.get(f"{book} {cv[0]}:{cv[1]}") or {"after": pub[cv]})["after"]]
     changed = sum(1 for cv in pub if f"{book} {cv[0]}:{cv[1]}" in sim_r)
     longest = lambda ls: max(len(l.split()) for l in ls)
-    L = [f"# {name} {ch}: published lines next to the w46 (a′) simulation (2026-12-02)", "",
+    import seam_sim as ss
+    L = [f"# {name} {ch}: published lines next to the w37 simulation (2026-12-02)", "",
          "**Why this chapter.** Stan's sampling passage: *\"I will not be happy until I see better, more granular "
          f"splits in Mosiah 18.\"* Every verse is shown. **Nothing here is published**: the right column is the w37 "
-         "simulation (`seam_sim.py`) in the read-aloud band, which governs (wiki w40), under w46 (a′): only grammar "
-         "bars a break; m84, the bare member, a67 and a63 are weights; m40's subject bar is on.", "",
+         "simulation (`seam_sim.py`) in the read-aloud band, which governs (wiki w40); the settings it ran with "
+         "are listed below.", ""] + ss.settings_block() + [
          "**How to read it.** A line marked **＋** is a break the new rules add. Under each changed verse, every "
          "added break is listed with its **strength** (the score plus length pressure; 5 is the bar to clear, "
          "*forced* means the line was over 25 words) and the reasons that produced it.", "",
