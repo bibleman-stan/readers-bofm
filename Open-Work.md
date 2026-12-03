@@ -65,6 +65,14 @@ Last checked against the repo: 2026-12-02.
      sub-9-word subject seam, which cannot reach 5 at pressure 3 without a motivation; 18:5's
      "where" relative goes to the a70 readers.
 
+**Preview online (2026-12-03, Stan: *"Put the new ones online; it's easier to read them there"*):**
+bomreader.com/preview/ shows the simulation's read-aloud lines (engine at 5c73196, 27,028 lines,
+words checked identical to `v5-published`). The published edition at bomreader.com is unchanged.
+Rebuild after any engine change: `seam_sim.py <dir>` → copy `<dir>/oral/*.txt` to `preview/text/`
+→ `build_book.py --all <booklist pointing at preview/text/> --out preview/books`. `preview/index.html`
+is `index.html` with shared assets pointed one level up and a banner; regenerate it if `index.html`
+changes. Remove `preview/` when the simulation ships or is dropped.
+
 ## After Stan judges the simulation, before anything ships
 
 7. **a61 aimed parse check** — **run** (Stan, via atu-method: *"then what are you waiting for"*):
