@@ -1083,7 +1083,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         return "[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
     if verbs and (verbs[-1].lemma or "").lower() in ("say", "testify", "declare", "tell", "swear", "know", "command", "speak") \
             and all(x.upos in ("ADP", "PRON", "PUNCT", "PROPN", "DET", "NOUN") for x in w1[w1.index(verbs[-1]) + 1:]) \
-            and (OLD_BARS or not said_slot_filled(verbs[-1], w1, w2, by, kids)):
+            and (OLD_BARS or not said_slot_filled(verbs[-1], w1, w2, by, kids))             and not direct_quote(verbs[-1], w1, w2):
         return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
     if first2 in ("as", "that", "than") and len(w1) >= 2 and ((w1[-2].form or "").lower() in DEGREE or last in DEGREE):
         return "[grammar] a comparison is cut from its second term (as many / as)"
@@ -1237,7 +1237,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             any((by[k].form or "").lower() in ("to", "that") and (by[k].deprel or "") == "mark" for k in kids[int(t.id)])
             or not any((by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(t.id)])):
         return "[grammar] an adjective is cut from its complement (desirous to know)"
-    if rel == "parataxis" and gov is not None and (gov.lemma or "").lower() in SAYKNOW:
+    if rel == "parataxis" and gov is not None and (gov.lemma or "").lower() in SAYKNOW             and not direct_quote(gov, w1, w2):
         return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
     if rel in ("advcl", "acl") and gov is not None and (gov.lemma or "").lower() in SAYKNOW and any(
             (by[k].form or "").lower() == "that" and (by[k].deprel or "") == "mark" for k in kids[int(t.id)]):
@@ -1743,6 +1743,31 @@ def r7_failures(v, out):
 
 
 BARE_AUX = os.environ.get("SEAM_BARE_AUX", "0") == "1"
+QUOTE = os.environ.get("SEAM_QUOTE", "0") == "1"
+_DEIXIS = {"i", "me", "my", "mine", "myself", "we", "us", "our", "ours", "thou", "thee", "thy", "thine", "ye", "you",
+           "your", "yours", "here", "now"}
+_QUOTE_OPEN = {"o", "behold", "wo", "woe", "lo", "hear", "hearken", "verily", "yea", "nay", "alas"}
+
+
+def direct_quote(verb, w1, w2):
+    """framework §2.1 complement-vs-quote (step 2 (a)'s limit; m33): the speech-frame bar binds a content
+    clause - "I say unto you that …", indirect speech, a first-person performative - but a quotative frame
+    before DISTINCT direct discourse stands, when a deictic shift shows the quote has its own speaker (person,
+    address, mood, "here" / "now"). Never reads punctuation. In doubt the BoFM reads indirect (a42): binds.
+    Known limit: a first-person form that belongs to the frame's own speaker (1 Ne 3:5) cannot be told apart."""
+    if not QUOTE:
+        return False
+    words = [(x.form or "").lower() for x in w2 if x.upos != "PUNCT"]
+    if not words or words[0] in ("that", "whether", "if"):
+        return False                                    # a complementizer: content clause, binds
+    subj = [x for x in w1 if (x.deprel or "").startswith("nsubj") and x.head and int(x.head) == int(verb.id)]
+    if subj and (subj[0].form or "").lower() in ("i", "we") and (verb.form or "").lower() in (
+            "say", "declare", "testify", "tell", "command", "speak", "swear", "know"):
+        return False                                    # a first-person performative binds its content
+    head = words[:12]
+    if words[0] in _QUOTE_OPEN or any(w in _DEIXIS for w in head):
+        return True
+    return any("Mood=Imp" in (getattr(x, "feats", "") or "") for x in w2[:6])
 
 
 def is_bare(t, by, kids):
@@ -2514,6 +2539,15 @@ def calibrate_new(get):
         nf = frame_words_tok([type("T", (), {"form": w, "upos": "PUNCT" if w == "," else "X"})() for w in
                               "And behold , I say unto you , that".split()])
         assert nf == 6, f"calibration: the frame list must not count 'And behold, I say unto you' (counted {nf})"
+    # SEAM_QUOTE (atu-method on class 2): the speech-frame bar exempts distinct direct discourse and still
+    # binds a content clause - scored on the published boundaries themselves
+    if QUOTE:
+        import bar_audit as _ba
+        for bk, cv, l1_end, want in (("1nephi", (1, 13), "saying:", False), ("alma", (9, 18), "I say unto you", True)):
+            lines, sents = get(bk, cv)
+            hits = [r for r in _ba.boundary_verdicts(lines, sents) if r[1].rstrip().endswith(l1_end)]
+            barred = any(r[3] == "bar" and "speech frame" in r[4] for r in hits)
+            assert hits and barred == want, f"calibration: SEAM_QUOTE {bk} {cv} '{l1_end} /' must {'stay barred' if want else 'be exempt'} ({hits})"
     # SEAM_BARE_AUX (atu-method on the C2 audit): aux / cop / mark are not a complement or adjunct
     if BARE_AUX:
         t, s, by, kids, _sp, _v = tok("helaman", (8, 17), "rejoice")
