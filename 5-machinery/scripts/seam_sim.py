@@ -2358,14 +2358,13 @@ DASH_HELD = {
     "alma 11:25": "inherited: isolates a line whose other edge is a published barred break (m104 fronted object)",
     "alma 22:27": "inherited: isolates a line whose other edge is a published barred break (m40 subject cut)",
     "3nephi 6:17": "inherited: isolates a line whose other edge is a published barred break (headless free relative)",
-    "jacob 3:5": "wiki, class C: noun / cataphoric 'this' + dash + content clause - apposition (S-c) or noun complement?",
-    "jacob 6:1": "wiki, class C",
-    "enos 1:13": "wiki, class C",
     "alma 52:19": "wiki, class C",
-    "alma 47:32": "wiki, class F: hanging subject in an anacoluthon (m105)",
-    "alma 56:3": "wiki, class F: hanging subject in an anacoluthon (m105)",
     "2nephi 29:1": "trailing PP given D3b by a misparse (w54)",
 }
+# Released as wiki-ruled REVIEWED CASES (atu-nlp-wiki 1082a79, Quirk §17.26 / §17.68 / App. III.26), not by a
+# rule - "already identified head" is not a detector; a general class-C release waits on one scored under w74:
+#   jacob 3:5, jacob 6:1, enos 1:13 - class C: a nonrestrictive appositive clause after an identified head (S-c)
+#   alma 47:32, alma 56:3          - class F: an anacoluthon's hanging subject has no verb for m105 to bind
 
 
 def sp_split(line, rel):
