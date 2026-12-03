@@ -140,9 +140,16 @@ PREP_VERBS = {
     "dwell", "abide", "remain", "tarry", "sojourn", "belong", "pertain", "consist", "depend", "rely",
     "trust", "believe", "hearken", "listen", "look", "call", "cry", "pray", "turn", "lean", "partake",
     "say", "speak", "declare", "preach", "testify", "write", "give", "show", "impart", "minister",
+    "eat", "drink", "taste", "partake",              # partitive of-objects (w55): "impart of their substance"
 }
 SH_SUPPRESSED = set()       # first-phrase S-h candidates the list holds back, for review (wiki, 2026-12-02)
 SH_OWN = ("nmod", "acl", "nummod", "compound")
+# verbs that take an object plus a to-infinitive complement ("caused them to", "set himself to",
+# "suffered themselves to be slain"); after any other verb, object + to-infinitive is purpose [ours]
+OBJ_CONTROL = {"cause", "command", "suffer", "set", "persuade", "compel", "constrain", "entice", "bid",
+               "charge", "exhort", "beseech", "desire", "will", "want", "teach", "help", "enable", "permit",
+               "allow", "lead", "stir", "warn", "call", "ordain", "appoint", "choose", "send", "inspire",
+               "deliver", "give", "grant", "make", "let", "require", "tell", "ask", "pray", "begin"}
 SLOT_TIME = {"day", "days", "year", "years", "time", "times", "morning", "night", "month", "months",
              "hour", "season", "seasons", "generation", "generations", "age", "ages", "life", "death"}
 SLOT_PLACE = {"land", "lands", "city", "cities", "place", "places", "earth", "world", "wilderness",
@@ -152,12 +159,25 @@ SLOT_MANNER = {"manner", "way", "ways", "wise"}
 SLOT_EXTENT = {"end", "uttermost", "extent", "degree", "measure"}
 
 
+# w56 (framework fb622df): S-h's predicate is the clause's predicate head, a copular clause's adjective
+# included; an adjective's OWN selected complement stays required ("full of", "desirous of") [ours]
+ADJ_PREP = {"full", "desirous", "worthy", "unworthy", "mindful", "ashamed", "afraid", "sure", "guilty",
+            "free", "subject", "like", "nigh", "near", "faithful", "diligent", "obedient", "acquainted",
+            "fond", "jealous", "glad", "sorry", "weary", "partaker", "heir", "conscious", "aware", "capable",
+            "fit", "ready", "slow", "quick", "swift", "zealous", "anxious", "careful", "grateful", "thankful"}
+
+
 def required_pp(h, by, kids):
-    """The token id of the prepositional complement a LISTED verb requires: its first obl after it."""
+    """The token id of the prepositional complement a LISTED verb (or selecting adjective) requires:
+    its first obl after it."""
     v = by.get(h)
-    if v is None or (v.lemma or "").lower() not in PREP_VERBS:
+    if v is None or ((v.lemma or "").lower() not in PREP_VERBS
+                     and not (v.upos == "ADJ" and (v.lemma or "").lower() in ADJ_PREP)):
         return None
+    # a passive verb's by-agent is an adjunct, never its required phrase ("had been spoken / by the mouth
+    # of the holy prophets", Mosiah 18:19; atu-nlp-wiki sweep)
     post = sorted(c for c in kids.get(h, []) if c > h and (by[c].deprel or "").split(":")[0] == "obl"
+                  and (by[c].deprel or "") != "obl:agent"
                   and any((by[m].deprel or "") == "case" for m in kids.get(c, [])))
     return post[0] if post else None
 
@@ -179,7 +199,7 @@ def slot_of(k, by, kids):
 
 def _ancestors(j, by):
     out = []
-    while j in by:
+    while j in by and j not in out:          # a cycle in a repaired parse must not hang the run
         out.append(j)
         j = int(by[j].head) if by[j].head else 0
     return out
@@ -214,10 +234,13 @@ def extra_seams(x, k, by, kids, span):
     if k < h or span[k][0] <= h:
         return []
     out = []
-    first = by.get(span[k][0])
+    lo = span[k][0]
+    while lo in by and by[lo].upos == "PUNCT" and lo < span[k][1]:
+        lo += 1                         # a comma the parse hangs on the phrase is not its first word (18:9)
+    first = by.get(lo)
     fw = (first.form or "").lower() if first is not None else ""
     if fw == "even":
-        prev = max((j for j in by if j < span[k][0] and by[j].upos != "PUNCT"), default=None)
+        prev = max((j for j in by if j < lo and by[j].upos != "PUNCT"), default=None)
         sl = slot_of(k, by, kids)
         if sl and not (prev and (by[prev].form or "").lower() == "yea") and not _inside_subject_or_fronted_object(h, by):
             filled = any((by[c].deprel or "").split(":")[0] == "obl" and c != k and span[c][1] < span[k][0]
@@ -228,6 +251,10 @@ def extra_seams(x, k, by, kids, span):
     predicate = hv.upos == "VERB" or any((by[c].deprel or "").split(":")[0] == "cop" for c in kids.get(h, []))
     kinds = SH_OWN + (("amod",) if ADJ_COUNTS else ())
     own = [c for c in kids.get(k, []) if (by[c].deprel or "").split(":")[0] in kinds]
+    # w55 (framework 08cfaef): a dependent anywhere inside the phrase counts, a coordinated member's
+    # own included ("of their own free will and good desires towards God"); the coordination does not
+    own += [d for c in kids.get(k, []) if (by[c].deprel or "").split(":")[0] == "conj"
+            for d in kids.get(c, []) if (by[d].deprel or "").split(":")[0] in kinds]
     if not (predicate and own) or _inside_subject_or_fronted_object(h, by):
         return out
     req = [c for c in kids.get(h, []) if (by[c].deprel or "").split(":")[0] in ("obj", "iobj", "xcomp", "ccomp")]
@@ -262,6 +289,7 @@ class Verse:
         self.cands = []                 # (offset, types, sentence, token id)
         for s in sents:
             repair_frame_time(s)
+            repair_save_clause(s)
             repair_lemmas(s)        # m101 rev 3: irregular pasts the parse lemmatized as themselves
             ss, by = sp.seams(s)
             _b, _k, _sp = sp._tree(s)
@@ -517,6 +545,59 @@ def said_slot_filled(vh, w1, w2, by, kids):
     return filled and not clausal
 
 
+A61_OVERLAY = Path(__file__).resolve().parents[2] / "data/text-files/v3-adjudication/a61-parse-overlay.json"
+_A61 = None
+
+
+def apply_a61(book, parsed):
+    """a61 (aimed parse check): head / deprel corrections both line-blind readers agreed on, applied
+    to the parse the SIMULATION reads (the live v0-cache waits for the shipping gates). Each entry:
+    {"case": "mosiah 18:9", "sent": 0, "id": 52, "form": "death", "head": 27, "deprel": "obl"}."""
+    global _A61
+    if _A61 is None:
+        _A61 = json.loads(A61_OVERLAY.read_text(encoding="utf-8"))["corrections"] if A61_OVERLAY.exists() else []
+    n = 0
+    for c in _A61:
+        bk, cv = c["case"].split()
+        if bk != book:
+            continue
+        cv = tuple(int(x) for x in cv.split(":"))
+        sents = parsed.get(cv)
+        if not sents or c["sent"] >= len(sents):
+            continue
+        tok = next((t for t in sents[c["sent"]] if int(t.id) == c["id"]), None)
+        if tok is None or (tok.form or "") != c["form"]:
+            raise AssertionError(f"a61 overlay does not match the parse at {c}")
+        tok.head, tok.deprel = str(c["head"]), c["deprel"]; n += 1
+    return n
+
+
+def repair_save_clause(s):
+    """w50 as narrowed: "save it were repentance …" is a finite exception clause. The parse can hang
+    "save it" on the noun before it ("nothing save it were", Mosiah 18:20), so the clause appears to
+    open at "were"; re-attach "save" as its marker and the pronoun as its subject (simulation only;
+    the live parse is a61's). 18:19's "save it were the things" is parsed so already."""
+    by = {int(t.id): t for t in s if str(t.id).isdigit()}
+    for j, t in by.items():
+        if (t.form or "").lower() not in ("save", "except") or j + 2 not in by:
+            continue
+        pr, be = by[j + 1], by[j + 2]
+        if pr.upos != "PRON" or (be.lemma or "").lower() != "be" or (be.deprel or "") not in ("cop", "aux") or not be.head:
+            continue
+        h = int(be.head)
+        if h not in by or (t.head and int(t.head) == h):
+            continue
+        # never make a cycle: the clause head must not already sit under "save" or its pronoun
+        # (2 Ne 2:8 hung the run when it did)
+        anc, k = set(), h
+        while k in by and k not in anc:
+            anc.add(k); k = int(by[k].head) if by[k].head else 0
+        if j in anc or (j + 1) in anc:
+            continue
+        t.head, t.deprel = str(h), "mark"
+        pr.head, pr.deprel = str(h), "nsubj"
+
+
 def repair_frame_time(s):
     """w54 (atu-nlp-wiki cda1397): in "it came to pass + a fronted time frame + clause" the parse hangs
     the frame on "came to pass", the frame-marker; the frame belongs to the clause it opens ("And it
@@ -595,7 +676,11 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         # a coordinator on this line whose member's head is on the next, an aside between them: the
         # stranded-coordinator bar (seam.md veto list) - "and also, as often as it was in their
         # power, / to assemble" (Mosiah 18:25, atu-nlp-wiki 2026-12-02)
-        if hd is not None and (x.deprel or "") == "cc" and id(x) in ids1 and id(hd) in ids2:
+        # A member that is a clause with its own subject is not stranded: the coordinator opens the
+        # clause and a fronted frame may stand before it ("And after Alma had said these words, / both
+        # Alma and Helam were buried", Mosiah 18:14; atu-nlp-wiki sweep 210840a)
+        if hd is not None and (x.deprel or "") == "cc" and id(x) in ids1 and id(hd) in ids2 \
+                and not any((by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids.get(int(hd.id), [])):
             return "[ruling] a coordinator is cut from its member by an aside (and also, …, / to assemble)"
     if lastw.upos == "PART" and last == "to" and lastw.head and int(lastw.head) >= i:
         return "[grammar] the line ends on the infinitive 'to'"
@@ -647,12 +732,20 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         # a noun-subject clause ("save the Lord had …") the pronoun test misses: listed, not settled
         if any((x.form or "").lower() in FINITE_BE_HAVE or x.upos == "AUX" for x in w2[2:6]):
             return "[undecided] save/except + a noun and a finite verb: an exception clause or phrase? (w50, listed)"
-        return "[grammar] an exception phrase is cut from its absolute head (none … / save the meek; w50)"
+        # grounding audit (atu-nlp-wiki 1dc31e0, framework f0e91e1): a save / except PHRASE after an
+        # absolute head is not split and is LISTED for review, not barred
+        return "[undecided] a save / except phrase after an absolute head (none … / save the meek; w50 as re-grounded, listed)"
+    # the hard bar stays only for "but" + a phrase after an absolute head ("none … / but the Lord")
+    if first2 == "but" and any((x.form or "").lower() in ABSOLUTE for x in w1) and len(w2) > 1 \
+            and (w2[1].form or "").lower() not in ("it", "ye", "he", "she", "they", "we", "i", "thou", "there", "behold") \
+            and not any(x.upos in ("VERB", "AUX") for x in w2[1:6]):
+        return "[grammar] an exception phrase is cut from its absolute head (none … / but the Lord; w50)"
     low1 = [(x.form or "").lower() for x in w1]
     if first2 == "as" and any(low1[j] in ("so", "as", "such") for j in range(len(low1) - 1)):
         return "[grammar] a comparison is cut from its second term (so many … / as)"
     if first2 in ("when", "where", "whither", "whence") and w1[-1].upos in ("NOUN", "PROPN"):
-        return "[grammar] a relative when / where defines the noun before it (a day / when)"
+        # grounding audit (1dc31e0): Quirk §17.24 gives ", where …" as non-defining too - review (m41)
+        return "[undecided] a when / where relative may define or describe its noun (w47 as re-grounded; v3)"
     verbs = [x for x in w1 if x.upos == "VERB"]
     if verbs and (verbs[-1].lemma or "").lower() in ("call", "name") and not any(
             int(x.head or 0) == int(verbs[-1].id) and (x.deprel or "").split(":")[0] in ("obj", "xcomp")
@@ -702,11 +795,16 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             by[j].upos in ("PART", "ADP", "SCONJ", "PUNCT") or (by[j].deprel or "") in ("compound:prt", "mark")
             for j in range(int(gov.id) + 1, i) if j in by):
         return "[grammar] a verb is cut from the verb it governs (brought to pass, go about spreading)"
+    # The "to" branch is only for verbs that take an object plus an infinitive complement (OBJ_CONTROL,
+    # [ours]); after any other verb a "to" infinitive is purpose, an S-a seam ("gather themselves
+    # together / to teach the people", Mosiah 18:25; atu-nlp-wiki sweep 210840a)
     # a non-finite complement after the verb's own object or adverb is still the verb's complement:
     # "preserved them / from being destroyed", "set himself again the second time / to recover them"
     if gov is not None and not coordinated and rel in ("advcl", "xcomp") and int(gov.id) < i and gov.upos in ("VERB", "AUX") \
             and (t.upos in ("VERB", "AUX") and (t.form or "").lower().endswith("ing") or any(
-                (by[k].form or "").lower() in ("to", "from") and (by[k].deprel or "") == "mark" for k in kids[int(t.id)])) \
+                (by[k].form or "").lower() == "from" and (by[k].deprel or "") == "mark" for k in kids[int(t.id)]) or (
+                (gov.lemma or "").lower() in OBJ_CONTROL and any(
+                    (by[k].form or "").lower() == "to" and (by[k].deprel or "") == "mark" for k in kids[int(t.id)]))) \
             and all(by[j].upos in ("PART", "ADP", "SCONJ", "PUNCT", "PRON", "DET", "ADV", "ADJ", "NUM")
                     or (by[j].deprel or "").split(":")[0] in ("obj", "iobj", "expl", "advmod", "mark", "det", "amod", "compound")
                     or (by[j].form or "").lower() in bm.TIME_NOUNS
@@ -809,11 +907,16 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         if (gov.form or "").lower() in ("those", "that", "these", "such") or any(
                 (by[k].form or "").lower() in ("that", "those", "such", "same", "these") and (by[k].deprel or "") == "det"
                 for k in kids[int(gov.id)]):
-            return "[grammar] a head led by that / those / such is defined by its clause (w47)"
+            return "[ours] a head led by that / those / such is defined by its clause (w47)"
         if ck in IDENTIFIED:
             return "[grammar] a relative that defines its noun (v3: both readers, a70)"
         if any((by[k].form or "").lower() == "having" and (by[k].deprel or "").startswith("aux") for k in kids[int(t.id)]):
-            amplified = True; wts.append((0, "[w47 (ii)] a perfective participle describes"))
+            definite = gov.upos == "PROPN" or any(
+                (by[k].form or "").lower() in ("the", "this", "that", "these", "those") or (by[k].deprel or "") == "nmod:poss"
+                for k in kids[int(gov.id)] if (by[k].deprel or "").split(":")[0] in ("det", "nmod"))
+            if not definite and ck not in DESCRIBED:
+                return "[undecided] a perfective participle on an indefinite head may define or describe (w47 as re-grounded; v3)"
+            amplified = True; wts.append((0, "[w47 (ii)] a perfective participle describes (definite head)"))
         elif ck in DESCRIBED:
             amplified = True; wts.append((0, "[a70 v3] both readers: describes"))
         elif COMMA_CUE and first2 in ("which", "who", "whom", "whose") and (i - 1) in by \
@@ -822,8 +925,8 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     if "relcl" in (t.deprel or "") and gov is not None and not amplified:
         if any((by[k].lemma or "").lower() == "it" and (by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(gov.id)])                 and any((by[k].deprel or "") == "cop" for k in kids[int(gov.id)]):
             return "[grammar] a cleft (it is X that) is one statement"
-        if first2 in ("when", "where", "whither", "whence"):
-            return "[grammar] a relative when / where defines its noun (a day / when)"
+        if first2 in ("when", "where", "whither", "whence") and clause_key(by, kids, int(t.id)) not in DESCRIBED:
+            return "[undecided] a when / where relative may define or describe its noun (w47 as re-grounded; v3)"
         if not _named(gov, by, kids, i) and clause_key(by, kids, int(t.id)) not in DESCRIBED:
             return "[undecided] a relative may define its noun or describe it - the words cannot tell (v4)"
     if rel == "acl" and gov is not None and gov.upos in ("NOUN", "PRON") and not amplified and not _named(gov, by, kids, i) \
@@ -1199,6 +1302,7 @@ MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that op
             # him and keep his commandments"); a short time frame stays with its clause (18:7 "after
             # many days there were ...", Stan: "feels like it should be attached, but maybe not?")
             ("mosiah", (18, 9), "and in all things", None),
+            ("mosiah", (18, 9), "and in all places", None),     # same line of Stan's: the series stays whole
             ("mosiah", (18, 10), "and keep his commandments", None),
             ("mosiah", (18, 7), "there were a goodly number", None)]
 # (Mosiah 18:19 "save it were the things" left this list when the wiki narrowed w50 to exception
@@ -1332,6 +1436,7 @@ def main():
         if book not in cache:
             with contextlib.redirect_stderr(io.StringIO()):
                 cache[book] = (sp.published(book), g.parse_book(book))
+            apply_a61(book, cache[book][1])
         return cache[book]
 
     def get(book, cv):

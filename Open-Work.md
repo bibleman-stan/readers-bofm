@@ -75,14 +75,15 @@ Last checked against the repo: 2026-12-02.
 
 ## After Stan judges the simulation, before anything ships
 
-7. **a61 aimed parse check** — queued cases: Mosiah 18:9 (the series misread; "even until
-   death" hung on "that ye may be in", which bars Stan's "… may be in, / even until
-   death,"), Mosiah 18:13 ("a covenant to serve him"), 1 Ne 1:6 ("which he saw and heard
-   he did quake" parsed as "heard [that] he did quake"), Mosiah 2:11 ("to serve you" hung on
-   "kept"), Mosiah 19:9 ("that they should flee" read as a relative on "people"), Mosiah 18:10
-   ("that ye have entered" read as a relative on "him"), the "it came to pass + time frame"
-   attachment for the live parse (w54), 2 Ne 25:2 ("I, Nephi" parsed with Nephi as a vocative;
-   it is an apposition to "I"), a46's 8 Isaiah verses.
+7. **a61 aimed parse check** — **run** (Stan, via atu-method: *"then what are you waiting for"*):
+   two line-blind UD readers on 16 queued verses; 34 corrections both agreed on, all passing the
+   tree-validity gate, in `data/text-files/v3-adjudication/a61-parse-overlay.json`
+   (`5-machinery/scripts/a61_merge.py`). The SIMULATION reads it; writing it into `v0-cache-conllu`
+   waits for the shipping gates. **Round 2 queue:** Mosiah 18:30 ("eyes" made the predicate of
+   "are they"), Alma 56:51 (two subjects on "began"; "and" hung on it), 2 Ne 24:4 / 24:2 / 24:19 /
+   3 Ne 23:6 tokens the readers split on, and the extras the readers flagged outside their questions
+   (Mosiah 18:13 "as a testimony that", Mosiah 2:11 "kept", 2 Ne 24:12 "O Lucifer", 3 Ne 23:6
+   "he said").
 8. **a68: the 166 held verses** get the restored parse, then are measured.
 9. **Shipping gates:** `violation_diff.py` (a7's per-violation set-diff; built) on the
    candidate; `quality_meter.py`; a7's re-baseline from a known-good state (never done; the

@@ -1,0 +1,520 @@
+{
+ "about": "a61 aimed parse check - corrections both line-blind UD readers agreed on; read by seam_sim.py only (live v0-cache waits for the shipping gates)",
+ "corrections": [
+  {
+   "case": "mosiah 18:9",
+   "sent": 0,
+   "id": 38,
+   "form": "things",
+   "head": 34,
+   "deprel": "conj"
+  },
+  {
+   "case": "mosiah 18:9",
+   "sent": 0,
+   "id": 43,
+   "form": "places",
+   "head": 34,
+   "deprel": "conj"
+  },
+  {
+   "case": "mosiah 18:9",
+   "sent": 0,
+   "id": 52,
+   "form": "death",
+   "head": 27,
+   "deprel": "obl"
+  },
+  {
+   "case": "mosiah 18:10",
+   "sent": 0,
+   "id": 37,
+   "form": "entered",
+   "head": 31,
+   "deprel": "acl"
+  },
+  {
+   "case": "mosiah 18:13",
+   "sent": 0,
+   "id": 46,
+   "form": "serve",
+   "head": 44,
+   "deprel": "acl"
+  },
+  {
+   "case": "mosiah 18:28",
+   "sent": 0,
+   "id": 13,
+   "form": "will",
+   "head": 5,
+   "deprel": "obl"
+  },
+  {
+   "case": "mosiah 18:28",
+   "sent": 0,
+   "id": 23,
+   "form": "priests",
+   "head": 5,
+   "deprel": "obl"
+  },
+  {
+   "case": "mosiah 18:28",
+   "sent": 0,
+   "id": 37,
+   "form": "soul",
+   "head": 23,
+   "deprel": "conj"
+  },
+  {
+   "case": "mosiah 19:9",
+   "sent": 0,
+   "id": 7,
+   "form": "that",
+   "head": 10,
+   "deprel": "mark"
+  },
+  {
+   "case": "mosiah 19:9",
+   "sent": 0,
+   "id": 10,
+   "form": "flee",
+   "head": 4,
+   "deprel": "ccomp"
+  },
+  {
+   "case": "1nephi 1:6",
+   "sent": 0,
+   "id": 33,
+   "form": ";",
+   "head": 46,
+   "deprel": "punct"
+  },
+  {
+   "case": "1nephi 1:6",
+   "sent": 0,
+   "id": 34,
+   "form": "and",
+   "head": 46,
+   "deprel": "cc"
+  },
+  {
+   "case": "1nephi 1:6",
+   "sent": 0,
+   "id": 38,
+   "form": "things",
+   "head": 46,
+   "deprel": "obl"
+  },
+  {
+   "case": "1nephi 1:6",
+   "sent": 0,
+   "id": 44,
+   "form": "he",
+   "head": 46,
+   "deprel": "nsubj"
+  },
+  {
+   "case": "1nephi 1:6",
+   "sent": 0,
+   "id": 45,
+   "form": "did",
+   "head": 46,
+   "deprel": "aux"
+  },
+  {
+   "case": "1nephi 1:6",
+   "sent": 0,
+   "id": 46,
+   "form": "quake",
+   "head": 3,
+   "deprel": "conj"
+  },
+  {
+   "case": "1nephi 1:6",
+   "sent": 0,
+   "id": 48,
+   "form": "tremble",
+   "head": 46,
+   "deprel": "conj"
+  },
+  {
+   "case": "2nephi 25:2",
+   "sent": 0,
+   "id": 4,
+   "form": "Nephi",
+   "head": 2,
+   "deprel": "appos"
+  },
+  {
+   "case": "2nephi 17:23",
+   "sent": 0,
+   "id": 18,
+   "form": "were",
+   "head": 12,
+   "deprel": "acl:relcl"
+  },
+  {
+   "case": "2nephi 17:23",
+   "sent": 0,
+   "id": 31,
+   "form": "briers",
+   "head": 12,
+   "deprel": "acl:relcl"
+  },
+  {
+   "case": "2nephi 24:2",
+   "sent": 1,
+   "id": 33,
+   "form": "captives",
+   "head": 27,
+   "deprel": "acl:relcl"
+  },
+  {
+   "case": "2nephi 24:4",
+   "sent": 0,
+   "id": 26,
+   "form": ":",
+   "head": 31,
+   "deprel": "punct"
+  },
+  {
+   "case": "2nephi 24:12",
+   "sent": 1,
+   "id": 11,
+   "form": "weaken",
+   "head": 2,
+   "deprel": "acl:relcl"
+  },
+  {
+   "case": "2nephi 24:19",
+   "sent": 0,
+   "id": 14,
+   "form": "and",
+   "head": 16,
+   "deprel": "cc"
+  },
+  {
+   "case": "2nephi 24:19",
+   "sent": 0,
+   "id": 16,
+   "form": "remnant",
+   "head": 12,
+   "deprel": "conj"
+  },
+  {
+   "case": "2nephi 24:19",
+   "sent": 0,
+   "id": 23,
+   "form": "thrust",
+   "head": 18,
+   "deprel": "acl"
+  },
+  {
+   "case": "2nephi 24:19",
+   "sent": 0,
+   "id": 30,
+   "form": "go",
+   "head": 18,
+   "deprel": "acl:relcl"
+  },
+  {
+   "case": "3nephi 23:6",
+   "sent": 1,
+   "id": 1,
+   "form": "Behold",
+   "head": 6,
+   "deprel": "discourse"
+  },
+  {
+   "case": "3nephi 23:6",
+   "sent": 1,
+   "id": 4,
+   "form": "scriptures",
+   "head": 10,
+   "deprel": "obj"
+  },
+  {
+   "case": "3nephi 23:6",
+   "sent": 1,
+   "id": 6,
+   "form": "would",
+   "head": 0,
+   "deprel": "root"
+  },
+  {
+   "case": "3nephi 23:6",
+   "sent": 1,
+   "id": 7,
+   "form": "that",
+   "head": 10,
+   "deprel": "mark"
+  },
+  {
+   "case": "3nephi 23:6",
+   "sent": 1,
+   "id": 10,
+   "form": "write",
+   "head": 6,
+   "deprel": "ccomp"
+  },
+  {
+   "case": "3nephi 23:6",
+   "sent": 1,
+   "id": 14,
+   "form": "have",
+   "head": 4,
+   "deprel": "acl:relcl"
+  },
+  {
+   "case": "3nephi 23:6",
+   "sent": 1,
+   "id": 16,
+   "form": ".",
+   "head": 6,
+   "deprel": "punct"
+  }
+ ],
+ "cases": [
+  {
+   "case": "mosiah 18:9",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 3,
+   "kept": 3,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'at all times', 'in all things', 'in all places' are three coordinated adjuncts of 'stand' (27). 'times' (34) is correctly obl of 'stand'; 'things' is wrongly conj of 'witnesses' (29) and 'places' is a separate obl of 'stand' — both must be conj of the first conjunct 'times'. 'even until death' bounds the standing as witnesses ('stand as witnesses ... even until death'), not the locative relative clause 'that ye may be in'; it is obl of 'stand'. Outside the question (not changed): 'redeemed' (58) as conj of 'willing' is a purpose clause and would be advcl.",
+   "B_reason": "'at all times and in all things, and in all places' is one coordination of three obliques of 'stand'; the first conjunct 'times' (obl of stand, correct) must head the others, so 'things' (wrongly conj of 'witnesses') and 'places' (wrongly a second obl of 'stand') become conj of 'times'. 'even until death' bounds how long they stand as witnesses (stand ... until death), not where 'ye may be in'; it is obl of 'stand' (27), not of the stranded 'in' inside the relative clause. (Out of scope, not changed: the relative clause 'that ye may be in' is headed by the stranded ADP 'in'; the 'that ye may be redeemed' purpose clause is conj of root.)"
+  },
+  {
+   "case": "mosiah 18:10",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'that ye have entered into a covenant with him' is the content of the witness (a witness that ...), not a relative clause on 'him': no role is missing inside the clause and 'that' is a complementizer (its deprel mark is already right; its UPOS PRON should be SCONJ, not a head/deprel matter). It is a noun-complement clause on 'witness' (31): acl, not acl:relcl.",
+   "B_reason": "'that ye have entered into a covenant with him' is the content of the witness (a witness that X), a complement clause of the noun 'witness' with no gap, not a relative clause on 'him' (nothing is missing from the clause; 'that' is a complementizer, already deprel mark). So 'entered' -> head 'witness' (31), deprel acl (not acl:relcl). Its conj 'serve' and the purpose clause under it follow along unchanged. (Out of scope: 'what have you against being baptized' is misparsed.)"
+  },
+  {
+   "case": "mosiah 18:13",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'to serve him until you are dead' states the content of the covenant ('a covenant to serve him'), an infinitival clause modifying the noun 'covenant' (44), not an adverbial/purpose modifier of 'entered'. Outside the question (not changed): 'that ye have entered' (41) is likewise a content clause on 'testimony' (acl, 'that' = mark), not acl:relcl with 'that' as obj — same pattern as Mosiah 18:10.",
+   "B_reason": "'to serve him until ...' states the content of the covenant (a covenant to serve him), an infinitival clause modifying the noun 'covenant', not a purpose/adverbial clause of 'entered'. Head 'covenant' (44), deprel acl. (Out of scope, not changed: 'as a testimony that ye have entered ...' is likewise a noun-complement content clause - 'that' should be mark and 'entered' acl, not acl:relcl with 'that' as obj.)"
+  },
+  {
+   "case": "mosiah 18:28",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 3,
+   "kept": 3,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'of their own free will and good desires towards God' is a manner adjunct of 'impart' (they impart willingly), not a partitive/modifier of 'substance': obl of 5 ('desires' stays conj of 'will'). 'to those priests' and 'to every needy, naked soul' are the recipients of impart: 'priests' is obl of 'impart' (not conj of 'will'), and 'soul' is coordinated with 'priests' (not conj of 'need'). Residual ambiguity not changed: 'towards God' could alternatively be read as a first recipient of impart with priests/soul coordinated to it; the reading kept here (desires towards God) leaves 'God' as nmod of 'desires'.",
+   "B_reason": "'of their own free will and good desires towards God' says how they impart (manner adjunct), so it is obl of 'impart', not nmod of 'substance' ('their substance of their own free will' is not a kind of substance). 'to those priests that stood in need' and 'to every needy, naked soul' are the recipients of imparting (v.26-28 context: the people impart to the priests who stood in need); 'priests' is obl of 'impart', not conj of 'will'. 'soul' is coordinated with 'priests' (to X, yea, and to Y), so conj of 'priests', not conj of 'need'. The leading 'and' before 'to those priests' stays as cc on 'priests'."
+  },
+  {
+   "case": "mosiah 2:11",
+   "A": "correct",
+   "B": "correct",
+   "agreed_changes": 0,
+   "kept": 0,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'to serve you' is a purpose clause of 'kept (and preserved)': advcl of 'kept' (59), the first conjunct, is right. 'preserved' (61) is conj of 'kept' with cc 'and': right. Outside the question (not changed): 'kept' (59) is conj of 'suffered' (36) though by the first-conjunct convention it should attach to 'chosen' (23) like 'consecrated' and 'suffered'; 'might/mind/strength' are mis-tagged and 'granted' is advcl:relcl (should be acl:relcl on 'might').",
+   "B_reason": "'preserved' is conj of 'kept' (have been kept and preserved), correct. 'to serve you ...' is a purpose infinitive (kept and preserved [in order] to serve you), advcl of the first conjunct 'kept', correct. (Out of scope, not changed: 'kept' is conj of 'suffered' rather than of the first predicate conjunct 'chosen'; 'might, mind and strength' is badly tagged - 'might' AUX, 'mind'/'strength' VERB conj of 'serve' - and the 'which' clause is advcl:relcl.)"
+  },
+  {
+   "case": "mosiah 19:9",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 2,
+   "kept": 2,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'that they should flee before the Lamanites' is what the king commanded: a content clause, core argument of 'commanded' (ccomp), not a relative clause on 'people' — 'they' fills the subject and no role is gapped. 'that' is the complementizer (mark; its UPOS PRON should be SCONJ).",
+   "B_reason": "'commanded the people that they should flee' = commanded them to flee: the that-clause is the content of the command, a clausal complement of 'commanded', with no gap (they = the people, overt subject). Not a relative clause on 'people'. 'flee' -> head 'commanded', ccomp; 'that' is a complementizer -> mark (its UPOS should also be SCONJ, not PRON; only head/deprel given here)."
+  },
+  {
+   "case": "1nephi 1:6",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 7,
+   "kept": 7,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'he did quake and tremble exceedingly' is the main clause of the third coordinated member, with 'because of the things which he saw and heard' fronted as its causal adjunct; it is not a complement of 'heard'. The parse makes 'did' a lexical verb with 'quake' (mis-tagged NOUN) as its object. Fix: 'quake' heads the clause, conj of the first conjunct 'came' (3) like 'saw' (29); 'did' aux and 'he' nsubj of 'quake'; 'tremble' conj of 'quake'; 'things' obl of 'quake'; the clause-initial 'and' and ';' attach to 'quake'. (UPOS of 'did' AUX and 'quake' VERB should also change; not a head/deprel field.)",
+   "B_reason": "'he did quake and tremble exceedingly' is the main clause of the third conjunct; 'because of the things which he saw and heard' is a fronted causal oblique of 'quake'. Do-support 'did' is aux, 'quake' (mis-tagged NOUN) is the predicate. 'heard' has no clausal complement (its object is the relative 'which'). Fix: 'quake' conj of the root 'came' (parallel to 'saw', conj of 3); 'did' aux and 'he' nsubj of 'quake'; 'tremble' conj of 'quake'; 'things' obl of 'quake'; the clause-initial 'and' and ';' move to 'quake'."
+  },
+  {
+   "case": "2nephi 25:2",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [
+    [
+     0,
+     1,
+     8,
+     "cc"
+    ],
+    [
+     0,
+     2,
+     8,
+     "nsubj"
+    ]
+   ],
+   "A_reason": "Nephi is the speaker naming himself, not a participant being addressed; 'Nephi' renames the immediately preceding 'I'. Apposition to 'I' (2), not vocative. Outside the question (not changed): 'I' is wrongly obl with 'For' as case; 'I' should be nsubj of 'taught' and 'For' cc (clause-linking 'for').",
+   "B_reason": "'I, Nephi' names the speaker, not an addressee; Nephi is not being spoken to, so it cannot be vocative. It is an appositive renaming 'I' -> appos of 'I'. Because 'I' is a focus word and its current parse ('For' case + 'I' obl) makes the appositive head an oblique, also fix: 'I' is the subject of 'taught' (nsubj) and causal 'For' is a clause-linking conjunction (cc; mark also defensible, its UPOS ADP is wrong)."
+  },
+  {
+   "case": "2nephi 17:23",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 2,
+   "kept": 2,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "Sense: every place where there were a thousand vines ... shall be for briers and thorns. 'where there were a thousand vines at a thousand silverlings' is a relative clause on 'place' (12), not an adverbial clause of 'come'. 'which shall be for briers and thorns' also takes 'place' as antecedent — silverlings (coins) cannot be 'for briers and thorns' — so it is acl:relcl on 'place', not on 'silverlings'. Both are extraposed after 'shall be' (non-projective, which UD permits).",
+   "B_reason": "Both relative clauses describe 'every place': 'where there were a thousand vines ...' is a where-relative on 'place' (not an adverbial clause of 'come'), and 'which shall be for briers and thorns' says the place becomes briers (KJV Isa 7:23 '...it shall even be for briers and thorns', it = every place); 'which' does not refer to 'silverlings'. Both -> acl:relcl of 'place' (12)."
+  },
+  {
+   "case": "2nephi 23:17",
+   "A": "correct",
+   "B": "correct",
+   "agreed_changes": 0,
+   "kept": 0,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'which shall not regard silver and gold' is a relative clause on 'Medes' (8): acl:relcl correct. 'nor shall they delight in it' has its own overt subject and no gap, so it is not part of the relative clause; conj of the main verb 'stir' is defensible and left as is.",
+   "B_reason": "'which shall not regard silver and gold' refers to the Medes; acl:relcl on 'Medes' (8) is correct. 'nor shall they delight in it' has its own subject and is coordinated at clause level; not a relative-clause question."
+  },
+  {
+   "case": "2nephi 24:2",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [
+    [
+     1,
+     28,
+     26,
+     "xcomp"
+    ],
+    [
+     1,
+     30,
+     33,
+     "nmod"
+    ],
+    [
+     1,
+     30,
+     33,
+     "obl"
+    ]
+   ],
+   "A_reason": "'unto whom they were captives' is a relative clause whose antecedent is 'them' (27, the former captors: Israel takes captive those to whom they had been captive). Inside it 'whom' is the oblique ('unto whom') of the predicate 'captives' (33), and the clause (headed by 33) is acl:relcl on 'them'. The parse inverts this (whom = obl of 'take', clause hanging off 'whom'). Also 'captives' (28) is not a second obj of 'take' (a verb has one obj): 'take them captives' is an object predicative, xcomp. The relcl arc 27->33 crosses 26->28 (non-projective, permitted).",
+   "B_reason": "'unto whom they were captives' = 'whose captives they were' (KJV Isa 14:2): Israel takes captive those to whom they had been captives. 'whom' stands for 'them' (27) and is a dependent inside the relative clause, whose predicate is the nominal 'captives' (33). So the relative clause attaches to 'them' as acl:relcl, and 'whom' attaches to 'captives' (33) - nmod since it is the possessor-like complement of the noun 'captives' (obl also defensible); it is not obl of 'take', and 'captives' is not a relative clause on 'whom'. (Out of scope: 'them captives' - 28 should be xcomp, not a second obj.)"
+  },
+  {
+   "case": "2nephi 24:4",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [
+    [
+     0,
+     36,
+     31,
+     "conj"
+    ],
+    [
+     0,
+     36,
+     31,
+     "parataxis"
+    ]
+   ],
+   "A_reason": "'How hath the oppressor ceased, the golden city ceased!' is one quoted exclamation of two parallel, asyndetically coordinated clauses (the second reuses 'how hath' by ellipsis). The second 'ceased' (36) is conj of the first (31), not a second ccomp of 'say'. The ':' introducing the quotation must then attach to the quotation's head 31 (attached to 36 it would be non-projective punctuation, invalid in UD).",
+   "B_reason": "'the golden city ceased' is a second, gapped exclamation parallel to 'How hath the oppressor ceased' (how hath ... understood), juxtaposed with a comma and no conjunction. It is not a second clausal complement of 'say'; it attaches to the first quoted clause 'ceased' (31) as parataxis (asyndetic conj also defensible). The ':' must then attach to 31 to stay projective."
+  },
+  {
+   "case": "2nephi 24:12",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'which did weaken the nations' describes the one addressed (Lucifer, 'thou'), not 'the ground': antecedent 'thou' (2). acl:relcl on 'thou' (non-projective over the root, permitted). Outside the question (not changed): in sent 0 'O Lucifer, son of the morning' is addressed and should be vocative of 'fallen', not appos of 'heaven'.",
+   "B_reason": "'which did weaken the nations' refers to the one addressed, thou (Lucifer; KJV Isa 14:12 'which didst weaken the nations'), not to 'the ground'. acl:relcl of 'thou' (sent 1, id 2). (Out of scope: sent 0 'O Lucifer, son of the morning' is parsed as appos of 'heaven' but is vocative.)"
+  },
+  {
+   "case": "2nephi 24:19",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 4,
+   "kept": 4,
+   "tree_gate": "pass",
+   "disagreed": [
+    [
+     0,
+     13,
+     16,
+     "punct"
+    ],
+    [
+     0,
+     22,
+     23,
+     "punct"
+    ]
+   ],
+   "A_reason": "'that go down to the stones of the pit' describes the slain ('those'), not the sword: acl:relcl on 'those' (18). 'thrust through with a sword' is a participial modifier of the same 'those' (the slain, thrust through), set off by commas: acl on 18, not a finite main verb with 'remnant' as its passive subject (there is no auxiliary, and 'art' belongs to 'thou'). With 'thrust' no longer a clause, 'the remnant of those that are slain' is the second member of the comparison, coordinated with 'branch' (cf. Isa 14:19 'like an abominable branch, and as the raiment of those that are slain'): conj of 12, with its 'and' and comma re-attached to it. Outside the question (not changed): 'as a carcass trodden under feet' (41) more likely modifies 'cast' (obl of 4) than 'go'.",
+   "B_reason": "KJV Isa 14:19 '...like an abominable branch, and as the raiment of those that are slain, thrust through with a sword, that go down to the stones of the pit'. 'thrust through with a sword' is a participial modifier of 'those' (the slain), acl of 'those' (18), not a passive main clause with 'remnant' as subject. 'that go down to the stones of the pit' also describes the slain ('those'), acl:relcl of 'those', not of 'sword'. Consequent fixes required for a valid tree (otherwise remnant->thrust->those->remnant is a cycle): 'remnant' is the second comparison, conj of 'branch' (like an abominable branch, and [like] the remnant ...); its 'and' moves to it; the comma before 'thrust' attaches to 'thrust' to stay projective. (Out of scope: 'as a carcass trodden under feet' is obl of 'go' but describes thou.)"
+  },
+  {
+   "case": "2nephi 24:26",
+   "A": "correct",
+   "B": "correct",
+   "agreed_changes": 0,
+   "kept": 0,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "'that is stretched out upon all nations' is a relative clause on 'hand' (17), 'that' as nsubj:pass: correct.",
+   "B_reason": "'that is stretched out upon all nations' modifies 'the hand'; acl:relcl on 'hand' (17), 'that' nsubj:pass, 'out' compound:prt, all correct."
+  },
+  {
+   "case": "3nephi 23:6",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 7,
+   "kept": 7,
+   "tree_gate": "pass",
+   "disagreed": [
+    [
+     1,
+     12,
+     14,
+     "obj"
+    ]
+   ],
+   "A_reason": "Sense: 'I would (= wish) that ye should write other scriptures, which ye have not.' 'would' is the main predicate (root) taking the content clause 'that ye should write' (ccomp, 'that' = mark); 'other scriptures' is the fronted object of 'write' (obj, non-projective topicalization), not dislocated from 'have'; 'that ye have not' is a relative clause on 'scriptures' ('that' stays obj of 'have'), not the root. 'Behold' and the final '.' re-attach to the new root. (UPOS of 'would' VERB, 'that'(7) SCONJ, 'have' VERB should also change.) Outside the question (not changed): sent 0 'he said unto them again' is wrongly acl:relcl on 'words'.",
+   "B_reason": "Meaning: 'I would [= wish] that ye should write other scriptures, [scriptures] that ye have not.' 'would' is the main (volitional) verb and root, with 'I' as nsubj (already headed to 6). 'that ye should write' is its clausal complement (ccomp), 'that' a complementizer (mark), not a relative clause on 'scriptures'. 'other scriptures' is the fronted object of 'write' (obj, non-projective topicalization; no resumptive, so not dislocated). 'that ye have not' is an extraposed relative clause on 'scriptures' (acl:relcl), with relative 'that' as obj of 'have'; it is not the root. 'Behold' and the final '.' re-attach to the new root. (UPOS of 'would' and 'have' should be VERB; not changeable here. Sent 0 not asked: 'which they had received' -> 'scriptures' is correct; '15 said' as acl:relcl of 'words' is wrong.)"
+  }
+ ]
+}
