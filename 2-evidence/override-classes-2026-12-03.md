@@ -15,6 +15,25 @@ Each break where the shipped layout (override as starting layout, then seam_sim)
 
 These are rule questions, one per class. They go into the w65 basis list.
 
+**Provenance (added 2026-12-03, atu-method).** `override_provenance.py` walks every commit to both homes of the
+override layer (`v2-adjudicated/overrides.json`, then `v4-editorial/overrides.json`) and records, per override, the
+commit that introduced it and the commit that set its current lines (words and break positions; a spacing fix does
+not count). The setting commit's whole message decides: **stan** = Stan's own marks for that verse (a Stan-gold or
+"Stan adjustments" deploy, or a sentence naming Stan and the verse); **stan-rule** = lines a ratified Stan ruling
+produced by class (a53); **batch** = every other layout (agent adjudication, sprays, pilots, book audits).
+Calibrated: Jacob 3:5 introduced by batch a73b5fe and last set by 13ef17e (a53 class 3); Alma 32:28 introduced by
+Stan-gold e8ce4ad, then reset by a Rule-5 merge (3cede43); Alma 12:15 Stan's hand edit; 6ce127c, which names
+Stan's verses only to exclude them, is not his mark.
+
+Of the 288 overrides: 250 batch-set, 24 Stan-set, 14 stan-rule-set (10 more were Stan's once and were later reset by
+a batch or rule commit). Mosiah 2:14 is batch (the Mosiah book audit, 23e9b01), not Stan's.
+
+Of the 470 differing breaks: **batch with Skousen siding with the engine 129** (a13 drops), **batch with Skousen
+siding with the override 278** (kept as evidence against the rule, a13 branch 1), Stan-set 40 (31 / 9), stan-rule
+23 (13 / 10). The 23 Stan-set verses among them are listed under the provenance table. Note: the drop / evidence
+split is per break; a verse with breaks on both sides appears in both. The Stan-gold marks (084fa18, e8ce4ad) are
+Stan's own, though retired as a yardstick (a43).
+
 | class | verses | breaks | engine coarser | engine finer | Skousen: override | engine | n/a |
 |---|---|---|---|---|---|---|---|
 | taken: S-a | 90 | 100 | 0 | 100 | 68 | 32 | 0 |
@@ -81,6 +100,81 @@ These are rule questions, one per class. They go into the w65 basis list.
 | taken: S-a; new participant | 1 | 1 | 0 | 1 | 1 | 0 | 0 |
 | taken: S-a/S-b/S-d | 1 | 1 | 0 | 1 | 1 | 0 | 0 |
 | barred: [undecided] a participle clause after its verb: complement, postmodifier or free | 1 | 1 | 1 | 0 | 1 | 0 | 0 |
+
+## Provenance by class
+
+Who set each override's current lines (override_provenance.py, every commit to both homes of the layer). Breaks, by provenance and by Skousen's side. Under atu-method's reading of a13 (2026-12-03): **batch, Skousen with the engine** = drop; **batch, Skousen with the override** = keep as evidence against the rule (a13 branch 1, to the w65 basis list); **stan** = a question for Stan (m121-style); **stan-rule** = lines a ratified Stan ruling produced by class.
+
+| class | breaks | stan | stan-rule | batch | batch, Skousen with engine (drop) | batch, Skousen with override (evidence) | stan: Skousen override / engine |
+|---|---|---|---|---|---|---|---|
+| taken: S-a | 100 | 9 | 7 | 84 | 27 | 57 | 6 / 3 |
+| taken: no seam (a generator break kept) | 62 | 2 | 7 | 53 | 14 | 39 | 0 / 2 |
+| no seam opened | 40 | 5 | 1 | 34 | 6 | 28 | 4 / 1 |
+| taken: S-a; JD_SITE | 37 | 3 | 0 | 34 | 25 | 9 | 2 / 1 |
+| barred: a side under 3 words | 30 | 5 | 1 | 24 | 9 | 15 | 4 / 1 |
+| held: join-default: reason / purpose | 28 | 1 | 1 | 26 | 2 | 24 | 1 / 0 |
+| taken: S-b | 18 | 1 | 1 | 16 | 7 | 9 | 1 / 0 |
+| barred: [grammar] a speech frame is cut from what it says | 15 | 3 | 0 | 12 | 4 | 8 | 3 / 0 |
+| taken: S-b; [ours] series of three or more | 10 | 0 | 1 | 9 | 1 | 8 | 0 / 0 |
+| barred: [grammar] a complement is cut from what requires it | 10 | 1 | 0 | 9 | 2 | 7 | 1 / 0 |
+| taken: S-b; member with its own dependent | 7 | 0 | 1 | 6 | 1 | 5 | 0 / 0 |
+| barred: [grammar] a that relative defines its noun | 7 | 0 | 0 | 7 | 0 | 7 | 0 / 0 |
+| taken: S-a/S-d | 6 | 1 | 0 | 5 | 3 | 2 | 1 / 0 |
+| below threshold: S-h without a motivation | 6 | 2 | 0 | 4 | 2 | 2 | 1 / 1 |
+| barred: [undecided] a participle may define its noun or describe it - the words cannot tell | 5 | 2 | 0 | 3 | 1 | 2 | 2 / 0 |
+| taken: S-h | 5 | 0 | 0 | 5 | 1 | 4 | 0 / 0 |
+| taken: S-a/S-c | 4 | 0 | 0 | 4 | 0 | 4 | 0 / 0 |
+| below threshold: S-b without a motivation | 4 | 0 | 0 | 4 | 0 | 4 | 0 / 0 |
+| barred: [undecided] a relative may define its noun or describe it - the words cannot tell | 4 | 0 | 1 | 3 | 2 | 1 | 0 / 0 |
+| taken: S-a/S-b; [ours] series of three or more | 4 | 0 | 0 | 4 | 2 | 2 | 0 / 0 |
+| below threshold: [tendency m84] a list member without a phrase of its own | 4 | 0 | 1 | 3 | 2 | 1 | 0 / 0 |
+| below threshold: [ours m37 | 3 | 0 | 0 | 3 | 1 | 2 | 0 / 0 |
+| barred: [grammar] a naming verb is cut from the name | 3 | 0 | 0 | 3 | 0 | 3 | 0 / 0 |
+| taken: S-a/S-b | 3 | 0 | 0 | 3 | 1 | 2 | 0 / 0 |
+| taken: S-d | 3 | 0 | 0 | 3 | 2 | 1 | 0 / 0 |
+| below threshold: S-a without a motivation | 3 | 0 | 0 | 3 | 1 | 2 | 0 / 0 |
+| below threshold: S-d without a motivation | 3 | 0 | 0 | 3 | 1 | 2 | 0 / 0 |
+| below threshold: [ours w48] all or none: a member cannot stand as a line | 3 | 0 | 0 | 3 | 0 | 3 | 0 / 0 |
+| taken: S-f | 2 | 0 | 0 | 2 | 0 | 2 | 0 / 0 |
+| below threshold: S-a/S-d without a motivation | 2 | 1 | 0 | 1 | 0 | 1 | 1 / 0 |
+| barred: [undecided] a when / where relative may define or describe its noun | 2 | 0 | 0 | 2 | 0 | 2 | 0 / 0 |
+| below threshold: S-f without a motivation | 2 | 0 | 0 | 2 | 1 | 1 | 0 / 0 |
+| below threshold: S-c without a motivation | 2 | 0 | 0 | 2 | 2 | 0 | 0 / 0 |
+| taken: S-a; marker | 2 | 0 | 0 | 2 | 2 | 0 | 0 / 0 |
+| barred: [undecided] a postmodifier on the last member may be shared by the first | 2 | 0 | 0 | 2 | 0 | 2 | 0 / 0 |
+| taken: S-a/S-b; member with its own dependent | 1 | 0 | 0 | 1 | 0 | 1 | 0 / 0 |
+| taken: S-b/S-f; new participant | 1 | 0 | 0 | 1 | 0 | 1 | 0 / 0 |
+| taken: S-b/S-d; [ours] series of three or more | 1 | 0 | 0 | 1 | 0 | 1 | 0 / 0 |
+| taken: S-f; interruption | 1 | 0 | 0 | 1 | 0 | 1 | 0 / 0 |
+| barred: [ruling] a coordinator is cut from its member by an aside | 1 | 0 | 0 | 1 | 0 | 1 | 0 / 0 |
+| barred: [grammar] an adjective is cut from its complement | 1 | 1 | 0 | 0 | 0 | 0 | 1 / 0 |
+| taken: S-a/S-d; new referent | 1 | 1 | 0 | 0 | 0 | 0 | 1 / 0 |
+| taken: S-a/S-f | 1 | 0 | 0 | 1 | 0 | 1 | 0 / 0 |
+| taken: S-a/S-c; interruption | 1 | 0 | 0 | 1 | 0 | 1 | 0 / 0 |
+| barred: [ours] a head led by that / those / such is defined by its clause | 1 | 1 | 0 | 0 | 0 | 0 | 1 / 0 |
+| taken: S-d; repeated opener | 1 | 0 | 0 | 1 | 0 | 1 | 0 / 0 |
+| taken: S-a; [tendency a67] shared subject, own complement | 1 | 0 | 0 | 1 | 1 | 0 | 0 / 0 |
+| barred: [ours m40] inside a subject whose verb is still to come | 1 | 1 | 0 | 0 | 0 | 0 | 1 / 0 |
+| below threshold: S-c/S-h without a motivation | 1 | 0 | 0 | 1 | 1 | 0 | 0 / 0 |
+| taken: S-a; repeated opener | 1 | 0 | 0 | 1 | 0 | 1 | 0 / 0 |
+| barred: [grammar] a subordinate clause is cut after its subject | 1 | 0 | 0 | 1 | 0 | 1 | 0 / 0 |
+| barred: [grammar] an obligatory prepositional complement is cut from its verb | 1 | 0 | 0 | 1 | 0 | 1 | 0 / 0 |
+| taken: S-a/S-b; fronted time frame | 1 | 0 | 1 | 0 | 0 | 0 | 0 / 0 |
+| barred: [grammar] a bare verb is cut from the auxiliary it shares | 1 | 0 | 0 | 1 | 1 | 0 | 0 / 0 |
+| taken: S-b/S-d | 1 | 0 | 0 | 1 | 1 | 0 | 0 / 0 |
+| taken: S-a/S-d; JD_SITE | 1 | 0 | 0 | 1 | 0 | 1 | 0 / 0 |
+| taken: S-c | 1 | 0 | 0 | 1 | 1 | 0 | 0 / 0 |
+| barred: [grammar] a verb is cut from the complement it takes after its object | 1 | 0 | 0 | 1 | 1 | 0 | 0 / 0 |
+| taken: S-c; interruption | 1 | 0 | 0 | 1 | 0 | 1 | 0 / 0 |
+| taken: S-b; JD_SITE | 1 | 0 | 0 | 1 | 1 | 0 | 0 / 0 |
+| taken: S-h; repeated opener | 1 | 0 | 0 | 1 | 0 | 1 | 0 / 0 |
+| taken: S-a; new participant | 1 | 0 | 0 | 1 | 0 | 1 | 0 / 0 |
+| taken: S-a/S-b/S-d | 1 | 0 | 0 | 1 | 0 | 1 | 0 / 0 |
+| barred: [undecided] a participle clause after its verb: complement, postmodifier or free | 1 | 0 | 0 | 1 | 0 | 1 | 0 / 0 |
+
+**All classes:** batch, Skousen with engine: 129; batch, Skousen with override: 278; stan, Skousen with engine: 9; stan, Skousen with override: 31; stan-rule, Skousen with engine: 10; stan-rule, Skousen with override: 13
+
+**Stan-set overrides among the differing verses (23):** 1nephi 13:34, 2nephi 1:5, 2nephi 23:3, 3nephi 17:18, 3nephi 18:18, alma 12:15, alma 12:17, alma 12:21, alma 32:12, alma 32:13, alma 32:16, alma 32:17, alma 32:21, alma 32:24, alma 32:26, alma 32:41, alma 37:10, alma 37:14, alma 7:11, jacob 5:43, moroni 7:35, mosiah 18:8, mosiah 27:35
 
 ## Samples (3 per class)
 
