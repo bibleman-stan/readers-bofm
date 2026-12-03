@@ -79,7 +79,7 @@ COMMA_CUE = os.environ.get("SEAM_W47_COMMA", "0") == "1"
 # 0 must-not splits; Mosiah 18 gains 18:12 and 18:26. Onset 6 (rev 2) split Mosiah 26:17 - rejected
 JD_LOW = os.environ.get("SEAM_JD_LOW", "1") == "1"
 JD_ONSET = int(os.environ.get("SEAM_JD_ONSET", "14"))   # the canon's BoFM ceiling (framework §2 size, w36); 17 was non-canonical (atu-method, 2026-12-02)
-PAIR_MODAL = os.environ.get("SEAM_PAIR_MODAL", "0") == "1"
+PAIR_MODAL = os.environ.get("SEAM_PAIR_MODAL", "1") == "1"   # m101 applied (f0ac7f9); on once its calibration gate passes (calibrate_new)
 POSITIVE_SIGNS = ("(D3a)", "(D3b", "(D4", "(D5)")   # the only signs that split a join-default site (§2 step 3)
 OLD_BARS = os.environ.get("SEAM_OLD_BARS", "0") == "1"
 RETRY_OLD = os.environ.get("SEAM_RETRY_OLD", "0") == "1"   # A/B only: hold the line when its best seam fails (before the m101 audit)
@@ -258,6 +258,7 @@ class Verse:
         self.cands = []                 # (offset, types, sentence, token id)
         for s in sents:
             repair_frame_time(s)
+            repair_lemmas(s)        # m101 rev 3: irregular pasts the parse lemmatized as themselves
             ss, by = sp.seams(s)
             _b, _k, _sp = sp._tree(s)
             for k, x in _b.items():
@@ -350,14 +351,20 @@ def _named(gov, by, kids, i):
     return False
 
 
+from irregular_pasts import repair_lemmas  # noqa: E402
 CLAUSAL_COMP = ("ccomp", "parataxis", "xcomp", "csubj")
 MODAL_DO = {"will", "shall", "may", "might", "can", "could", "would", "should", "must", "do", "wilt", "shalt",
             "mayest", "mightest", "canst", "couldst", "wouldst", "shouldst"}
 AUX_LEMMAS = MODAL_DO | {"have", "be"}
-PRON_NORM = {"he": "he", "him": "he", "his": "he", "himself": "he", "she": "she", "her": "she", "hers": "she",
-             "it": "it", "its": "it", "itself": "it", "they": "they", "them": "they", "their": "they",
-             "theirs": "they", "themselves": "they"}
-PRON_NUM = {"he": "s", "she": "s", "it": "s", "they": "p"}
+# m101 (framework §2 step 3, f0ac7f9): ONE closed table, every form -> its personal pronoun
+PRON_NORM = {"i": "i", "me": "i", "my": "i", "mine": "i", "myself": "i",
+             "we": "we", "us": "we", "our": "we", "ours": "we", "ourselves": "we",
+             "thou": "thou", "thee": "thou", "thy": "thou", "thine": "thou", "thyself": "thou",
+             "you": "you", "ye": "you", "your": "you", "yours": "you", "yourself": "you", "yourselves": "you",
+             "he": "he", "him": "he", "his": "he", "himself": "he", "she": "she", "her": "she", "hers": "she",
+             "herself": "she", "it": "it", "its": "it", "itself": "it", "they": "they", "them": "they",
+             "their": "they", "theirs": "they", "themselves": "they"}
+PRON_NUM = {"he": "s", "she": "s", "it": "s", "they": "p"}      # third person only agrees with a noun
 OWN_DEP = ("obj", "iobj", "obl", "xcomp", "ccomp", "advcl", "advmod")
 
 
@@ -376,6 +383,10 @@ def pair_modal(t, tys, by, kids):
         return False
     if (t.lemma or "").lower() in ("behold", "yea") or any(
             rel_of(k) == "ccomp" and any(rel_of(m) == "nsubj" for m in kids.get(k, [])) for k in tk):   # (b)
+        return False
+    if any(rel_of(k) in ("ccomp", "xcomp") or by[k].upos == "ADJ" for k in tk):              # rev 3: a predicate adjective too
+        return False
+    if (gv.deprel or "").startswith("conj") and not any(rel_of(k) == "nsubj" for k in gk):   # rev 3: middle member
         return False
     if gv.upos != "VERB":                                                                    # (f)
         return False
@@ -409,9 +420,16 @@ def pair_modal(t, tys, by, kids):
     cand = [k for k in tobj if by[k].upos == "PRON"] + [m for k in tobj for m in kids.get(k, [])
                                                          if (by[m].deprel or "") == "nmod:poss" and by[m].upos == "PRON"]
     refs = [k for k in g_own if rel_of(k) in ("obj", "obl")]
+    # rev 3: the first object's possessor is a referent too ("lengthen out their days and increase
+    # their seed", Hel 7:24); a pronoun repeating the first verb's SUBJECT pronoun is not a back-reference
+    refs += [m for k in g_own if rel_of(k) == "obj" for m in kids.get(k, []) if (by[m].deprel or "") == "nmod:poss"]
+    subj = [k for k in gk if rel_of(k) == "nsubj" and by[k].upos == "PRON"]
+    if not subj and gv.head and int(gv.head) in by:
+        subj = [k for k in kids.get(int(gv.head), []) if rel_of(k) == "nsubj" and by[k].upos == "PRON"]
+    subj_norm = {PRON_NORM.get((by[k].form or "").lower(), (by[k].form or "").lower()) for k in subj}
     for c in cand:
         pn = PRON_NORM.get((by[c].form or "").lower())
-        if pn is None:
+        if pn is None or pn in subj_norm:
             continue
         for r in refs:
             rf = by[r]
@@ -1178,6 +1196,17 @@ def calibrate_new(get):
     assert pair_modal(t, {"S-b"}, by, kids), "calibration: m101 rev 2 must pass 18:10 'serve him / and keep his commandments'"
     t, s, by, kids, _sp, v = tok("mosiah", (18, 9), "numbered")
     assert not pair_modal(t, {"S-b"}, by, kids), "calibration: m101 rev 2 must fail 18:9 'redeemed of God, / and be numbered'"
+    for book, cv, form in (("helaman", (5, 26), "began"), ("3nephi", (19, 14), "minister"), ("alma", (62, 36), "slew"),
+                           ("3nephi", (12, 43), "hate"), ("2nephi", (14, 1), "wear")):
+        lines2, sents2 = get(book, cv); Verse(lines2, sents2)
+        tested = 0
+        for s2 in sents2:
+            by2, kids2, _x = sp._tree(s2)
+            for tk in s2:
+                if (tk.form or "").lower() == form:
+                    tested += 1
+                    assert not pair_modal(tk, {"S-b"}, by2, kids2), f"calibration: m101 must fail {book} {cv} '{form}'"
+        assert tested, f"calibration: {book} {cv} '{form}' not found - the known-bad was not exercised"
     lines, sents = get("1nephi", (4, 32))
     for s2 in sents:
         by2, kids2, _x = sp._tree(s2)
