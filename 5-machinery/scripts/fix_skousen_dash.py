@@ -7,6 +7,8 @@ printed edition decides (pdftotext -layout of raw/Skousen-2009-full.pdf):
   - a printed line ends at "b" and the next begins with the derived next line -> the derived line is right;
   - neither found -> unresolved, listed, left as it is.
 Calibration (m23): Alma 8:29 must come out "… saying-- / Repent ye," and Alma 20:5 "… unto me-- / Go …".
+Run once, on the unrepaired file: once Alma 8:29 is repaired its calibration case no longer occurs, and the
+script refuses (by design). Remaining sites are settled by skousen_crosscheck.py --settle (the wiki's extractor).
 Writes the repaired files in place only with --write; otherwise reports. Counts and verse names only.
 
     python 5-machinery/scripts/fix_skousen_dash.py <skousen-full.txt> [--write]

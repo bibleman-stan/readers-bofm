@@ -23,3 +23,12 @@
 | m105 bare / bare-aux / C2 reduced / D4 same-word | 94/12 · 11/3 · 33/12 · 5/2 | 89/12 · 11/3 · 33/10 · 5/2 |
 
 Only A1 flips. Every other figure moves by under 2 points, or only by leaving the overridden verses out.
+
+## Cross-check against atu-nlp-wiki's extractor (cde474a)
+
+`5-machinery/scripts/skousen_crosscheck.py`: our repaired file against the wiki's extractor, which reads the PDF directly (`sk.tsv`). Aligned by text, not label, because the extractor's labels slip around Enos / Jarom / Omni.
+
+- **Before settling:** 99.3% break agreement (27,545 shared breaks; 99 ours only, 90 extractor only; 136 verses).
+- **Settled from the extractor (`--settle`):** 35 of the 42 unresolved dash sites. Where ours broke after a glued *a--b* and the extractor breaks after *a*, the break moves before *b*.
+- **After:** **99.6%** agreement (27,580 shared; 64 ours only, 55 extractor only; 104 verses). The remaining differences cluster in Omni 1:26–30 (the extractor's known label slip) and in scattered single breaks. Per atu-nlp-wiki, a disagreement there is something to look at on the rendered page, not proof either way.
+- **Dash-glued line ends left in our file: 8.** One is confirmed as printed; 7 are still unresolved.
