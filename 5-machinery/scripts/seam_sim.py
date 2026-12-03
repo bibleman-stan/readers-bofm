@@ -392,6 +392,12 @@ class Verse:
                     if not SG and (t.deprel or "").split(":")[0] == "acl" and not (
                             _named(subj, by, kids, tid) or clause_key(by, kids, tid) in DESCRIBED or perfective_def):
                         continue
+                    # m105's aside must carry content of its own (the relative of 18:1; a20 / a63's "X, even X"):
+                    # a bare name in apposition ("I, Nephi,") is not one, and the subject does not end a line on
+                    # it (1 Ne 16:1, Stan 2026-12-03; atu-nlp-wiki). Measured behind SEAM_M105_BARE.
+                    if M105_BARE and (t.deprel or "") == "appos" and not any(
+                            _by[c].upos != "PUNCT" for c in kids.get(tid, [])):
+                        continue
                     if (subj.deprel or "").startswith("nsubj") and subj.head and int(subj.head) > span[tid][1]:
                         j = min((k for k in by if k > span[tid][1] and by[k].upos != "PUNCT"), default=None)
                         if j is not None and j == int(subj.head) and j not in ss:
@@ -841,7 +847,8 @@ PREPOSITIONS = {"in", "at", "on", "upon", "unto", "to", "into", "through", "from
 AUX_FORMS = {"had", "hath", "has", "have", "hast", "hadst", "was", "were", "is", "are", "be", "been", "did", "do",
              "doth", "didst", "shall", "will", "would", "should", "may", "might", "can", "could", "must"}
 FRONT_OBJ = os.environ.get("SEAM_M104", "1") == "1"
-SG = os.environ.get("SEAM_SG", "0") == "1"      # m105: S-g retired; 1 = the pre-m105 engine, measurement only
+SG = os.environ.get("SEAM_SG", "0") == "1"
+M105_BARE = os.environ.get("SEAM_M105_BARE", "0") == "1"   # a bare-name apposition opens no resumption seam      # m105: S-g retired; 1 = the pre-m105 engine, measurement only
 FRONT_OBJ_LOG = Counter()
 
 

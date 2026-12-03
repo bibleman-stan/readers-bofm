@@ -104,7 +104,13 @@ def seams(sent):
                 add(hi + 1, "S-a")
         if rel == "conj":
             add(lo, "S-b")
-        if rel in ("appos", "vocative"):
+        # m105: a subject ends a line only after a nonrestrictive aside with content of its own (the relative
+        # of Mosiah 18:1; a20 / a63's "X, even X"). A bare name in apposition to a subject ("I, Nephi,") is
+        # not one - it opens no seam on either side (1 Ne 16:1, Stan 2026-12-03; measured behind SEAM_M105_BARE)
+        bare_subj_appos = (rel == "appos" and os.environ.get("SEAM_M105_BARE", "0") == "1"
+                           and not any(by[k].upos != "PUNCT" for k in kids[i])
+                           and t.head and int(t.head) in by and (by[int(t.head)].deprel or "").startswith("nsubj"))
+        if rel in ("appos", "vocative") and not bare_subj_appos:
             add(lo, "S-c"); add(hi + 1, "S-f")
         if (t.form or "").lower() in REGULATORY and rel in ("discourse", "advmod") and not kids[i]:
             add(i, "S-e")
