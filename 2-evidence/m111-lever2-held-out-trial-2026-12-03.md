@@ -85,3 +85,47 @@ No gate on BoFM can see churn. The table uses the same answers as above, with So
 
 - The BoFM run needs Stan's approval; the trial does not license it.
 - m115 (atu-method e3824f9, open with Stan). The recommendation is to fix the format first: add "none of these: name the word" and always offer Stanza's own call. Then re-test on this held-out set, counting churn as broken, and run BoFM only for a class that passes.
+
+## m115 (a) re-test in the fixed format (2026-12-03)
+
+Stan: "m115 - a" (atu-method 943db90).
+
+**What changed in the format** (`lever2_trial.py full2` / `score-full2`, 5e766a8):
+- Stanza's own call is always an option.
+- A reader may answer "N:" and the right word.
+- Churn and broke both count against fixed.
+
+**What stayed the same:** the held-out set, 18 test + 2 calibration questions per call, and the two readers. That makes 104 calls × 2 = 208 runs, all 208 answer files checked against their batch ids. Calibration was missed in 0 calls (Opus) and 2 calls (Sonnet); those calls are not counted.
+
+| set | class | questions | agree with Stanza | fixed | broke | churn | disagree or unsure | fixed : (broke + churn) | agreement |
+|---|---|---|---|---|---|---|---|---|---|
+| NT | C1 | 687 | 392 | 131 | 9 | 25 | 130 | 131 : 34 (3.9) | 81% |
+| NT | C2 | 1,023 | 661 | 181 | 14 | 25 | 142 | 181 : 39 (4.6) | 86% |
+| e2 | C1 | 48 | 23 | 12 | 0 | 2 | 11 | 12 : 2 | — |
+| e2 | C2 | 63 | 33 | 7 | 1 | 5 | 17 | 7 : 6 | — |
+
+**Gate:**
+- **C2 passes:** 4.6:1, agreement 86%, and e2 7 against 6.
+- **C1 fails on agreement (81%, under 85%).** Under m115 a class that fails is dropped, not re-tuned.
+
+**Where the gold is not among the options** (the readers may now name it):
+
+| set | class | questions | agree with Stanza | fixed | broke | churn | disagree or unsure | named a word (Opus / Sonnet) |
+|---|---|---|---|---|---|---|---|---|
+| NT | C1 | 213 | 58 | 44 | 0 | 22 | 89 | 122 / 58 |
+| NT | C2 | 102 | 32 | 10 | 0 | 17 | 43 | 41 / 20 |
+| e2 | C1 | 20 | 5 | 5 | 0 | 2 | 8 | 10 / 7 |
+| e2 | C2 | 22 | 7 | 0 | 0 | 4 | 11 | 5 / 2 |
+
+**C1's disagreement sits almost entirely here.** Opus names a word about twice as often as Sonnet. Where the gold is offered, C1 agrees on 433 of 474 questions (91%).
+
+**Coverage** (fixed ÷ all of Stanza's wrong calls):
+- NT C1: 131 / 339 (39%), up from 25%;
+- NT C2: 181 / 365 (50%), up from 45%;
+- e2 C1: 12 / 31;
+- e2 C2: 7 / 39.
+
+**Next under m115 (a):**
+- C2 runs on the Book of Mormon.
+- The answers become a proposed v0-cache overlay only.
+- atu-method runs the two-lens audit before anything enters v0-cache.
