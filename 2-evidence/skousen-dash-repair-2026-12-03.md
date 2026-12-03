@@ -34,7 +34,7 @@ Only A1 flips. Every other figure moves by under 2 points, or only by leaving th
 - **Dash-glued line ends left in our file: 8.** One is confirmed as printed; 7 are still unresolved.
 
 **The dash sites still open** (a line in our derived file ends in a dash-glued token). Neither the adjacent-line match nor the extractor's `--settle` could resolve them; each needs a look at the rendered page:
-- 1 Ne 10:17, 2 Ne 26:8, Jacob 5:48, Mosiah 11:20, Alma 1:29, Alma 46:24, Mormon 8:20 (7; the extractor disagrees with our break in each);
+- 1 Ne 10:17, 2 Ne 26:8, Jacob 5:48, Mosiah 11:20, Alma 46:24, Mormon 8:20 (6; the extractor disagrees with our break in each). Alma 1:29 was settled by hand from the PDF (*stood in need: / abundance*; our *need-- / an abundance*), as atu-method's over-merge lens pointed out;
 - Alma 5:51 is the one confirmed as printed (the extractor agrees).
 
 Every Skousen figure from here on reads this settled file, at commit 20a597f.
