@@ -242,3 +242,67 @@ Silent verses:
   + and inviteth and enticeth to sin,
 verses changed: 15
 ```
+
+## Round 2 of the measurement (converter gaps closed; atu-method on 49a8cf1)
+
+Fixed in `ppche_build.py`, each on a known 1611 tree (eleven asserted): coordination inside direct speech
+hangs on the speech's own clause, not "said" (John 16:29), using the outermost speech clause (Gen 20:6,
+a bug of the first version of this fix, found by the hand check below and fixed with it); "do" / "have"
+as main verbs head their chain (Num 14:28 "so will I doe"); a bare P before a clause in a clause is its
+mark (John 6:24 "When"); a one-word "Behold" clause is discourse (John 4:35).
+
+Head attachment and the BoFM constructions, round 2 (the speech-anchor fix re-measures after this):
+
+| | head | conj | shared-subject clause conj | own-subject clause conj | series all right | fronted frame | speech clause | parataxis |
+|---|---|---|---|---|---|---|---|---|
+| AV 1611 | 85.4% | 63% | 83% | 63% | 42% | 80% | 70% | 46% |
+| Tyndale | 82.3% | 63% | 80% | 59% | 38% | 78% | 66% | 39% |
+| Early Modern (PPCEME) | 79.4% | 58% | 77% | 57% | 33% | 71% | 68% | 37% |
+| Late Modern (PPCMBE) | 81.7% | 62% | 80% | 70% | 40% | 78% | 75% | 47% |
+| Middle English (PPCME2) | 53.1% | 36% | 40% | 35% | 15% | 38% | 41% | 21% |
+
+**The hand check, re-drawn** (30 AV disagreements, new seed: 9 conjuncts, 8 clause conjuncts, 7 fronted
+frames, 6 others): **16 Stanza wrong, 10 gold or convention, 4 ambiguous** (round 1: 14 / 11 / 5).
+Gold-side gaps left: Penn's flat names and NP-internal pairs head on the rightmost word ("Simon
+Zelotes", "Cretes and Arabians", "lower, second, and third"); a copula with a PP predicate heads on
+"was" where UD heads on the PP's noun; a clause headed by "behold" as a verb; an infinitive Penn hangs
+on the main verb where it complements an earlier verb; the speech-anchor bug above (now fixed). Real
+Stanza errors again mostly in coordination: a member hung on a verb or on the wrong member ("the heauens
+and the earth were finished, and all the hoste of them" with "hoste" on "finished"; "Canaan begate
+Sidon …, and Heth, …, and the Arkite" with each name on "borne"), a shared-subject clause on the nearest
+verb instead of the first ("hath euerlasting life, and shall not come …: but is passed"), fronted
+clauses made the root ("as the lame man … helde Peter and Iohn, all the people ranne").
+
+## The verb-conjunct repair, with the mis-tag guard: drop it
+
+atu-method asked for a guard (the conjunct must carry a verb's own dependents) after Alma 1:27's
+mis-tagged "needy". Reading the guarded moves on BoFM added a second guard: a noun that heads its own
+clause (a copula or subject on it) is a predicate, and a conjunct on it is rightly attached ("their works
+are in the dark; and they say", 2 Ne 27:27). With both guards the class moves 10 conjuncts in the whole
+Book of Mormon, about half right on reading (Enos 1:23 "and stirring them up" to "reminding", right;
+3 Ne 8:23 "mourning and howling and weeping", a mis-tagged noun, wrong). On the gold, against atu-method's
+gate for a mechanical repair (net positive in every period and on AV + Tyndale combined):
+
+| | unguarded | guarded |
+|---|---|---|
+| AV 1611 | +10 / -7 | +1 / -1 |
+| Tyndale | +14 / -9 | 0 / 0 |
+| Early Modern | +30 / -15 | +4 / -3 |
+| Late Modern | +21 / -13 | +6 / -2 |
+| Middle English | +80 / -4 | +18 / 0 |
+
+Guarded, AV + Tyndale combined is +1 / -1: not net positive, so it fails the gate. Unguarded it passes on
+the gold but splits lists in BoFM, because the tags it trusts are wrong there. **Recommendation: drop the
+class.** It stays in the code behind `SEAM_VCONJ` (off), with Alma 1:27 asserted, as the record.
+
+## The lever-2 pilot, step 0: detector counts (no calls made)
+
+| | sentences | C1 series-membership questions | C2 shared-subject questions |
+|---|---|---|---|
+| held-out test (AV + Tyndale New Testament) | 3,555 | 998 | 992 |
+| Book of Mormon | 8,190 | 4,342 | 3,011 |
+
+Calls with two readers (Sonnet + Opus): one question per call, 3,980 for the test set and 14,706 for
+BoFM; 20 questions per call, 200 and 736. No Isaiah in the example pool: the AV and Tyndale Old Testament
+samples are Genesis 1-22, Numbers 13-20 and Deuteronomy 1-11; Gen 13:2 ("in cattell, in siluer, and in
+gold", a calibration item) comes out of the pool.
