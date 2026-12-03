@@ -178,8 +178,10 @@ def required_pp(h, by, kids):
         return None
     # a passive verb's by-agent is an adjunct, never its required phrase ("had been spoken / by the mouth
     # of the holy prophets", Mosiah 18:19; atu-nlp-wiki sweep)
+    # a time phrase is never the required place / goal / recipient phrase ("did hide himself / in the
+    # daytime / from the searches of the king": the required phrase is of the verb's kind, wiki on a75ab27)
     post = sorted(c for c in kids.get(h, []) if c > h and (by[c].deprel or "").split(":")[0] == "obl"
-                  and (by[c].deprel or "") != "obl:agent"
+                  and (by[c].deprel or "") != "obl:agent" and slot_of(c, by, kids) != "time"
                   and any((by[m].deprel or "") == "case" for m in kids.get(c, [])))
     return post[0] if post else None
 
@@ -208,9 +210,12 @@ def _ancestors(j, by):
 
 
 def _inside_subject_or_fronted_object(h, by):
+    """Inside a subject still waiting for its verb, or a fronted object before its verb (seam.md: "inside
+    a subject BEFORE ITS VERB"). A postposed subject ("there being near the water a thicket …, where he
+    did hide …", Mosiah 18:5) waits for nothing (atu-nlp-wiki on a75ab27)."""
     for j in _ancestors(h, by):
         rel = (by[j].deprel or "").split(":")[0]
-        if rel in ("nsubj", "csubj"):
+        if rel in ("nsubj", "csubj") and by[j].head and int(by[j].head) > j:
             return True
         if rel == "obj" and by[j].head and int(by[j].head) > j:
             return True
