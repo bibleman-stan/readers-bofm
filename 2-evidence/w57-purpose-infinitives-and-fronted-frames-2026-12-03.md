@@ -2,7 +2,7 @@
 
 Measured 2026-12-03 on the simulation's current output (read-aloud band, engine f207757 + e3b95fa, pair
 rule off). Asked by atu-nlp-wiki after Stan flagged Mosiah 18:32 ("these longer temporal frames really
-are kind of irreducible"). No canon change; w57 is Stan's. Script: scratch `frame_purpose.py` (logic
+are kind of irreducible"). No canon change; w57 is Stan's. Script: a scratch script, not kept (logic
 quoted below).
 
 ## 1. a21 does not see a purpose to-infinitive anywhere, not only inside a relative clause

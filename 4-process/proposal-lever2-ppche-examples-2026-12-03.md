@@ -52,7 +52,7 @@ gate still runs).
 
 As a61: two line-blind readers answer each question independently on punctuation-stripped text (m95);
 a correction is accepted only when both agree, and is written to an overlay
-(`data/text-files/v3-adjudication/`, like `a61-parse-overlay.json`), never straight into
+(`data/text-files/v3-adjudication/`, like `data/text-files/v3-adjudication/a61-parse-overlay.json`), never straight into
 `v0-cache-conllu`. The simulation reads the overlay; v0-cache changes only through the shipping gates.
 
 ## 4. Scoring each class on held-out gold before it touches BoFM

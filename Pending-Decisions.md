@@ -23,18 +23,7 @@ place to look, in every repo.
 
 ## Open — Stan's to make
 
-Evidence for both: [`2-evidence/a27-lift-and-skousen-witness-2026-12-02.md`](2-evidence/a27-lift-and-skousen-witness-2026-12-02.md).
-
-- **a71: Skousen's lines as a weight in the matrix?** (Stan, 2026-12-02: *"He made line breaking choices for a reason and perhaps they can sometimes shed a ray of light here and there?"*)
-  - **(a) A weight.** Where Skousen breaks, the score goes up. This reverses a framework ruling (§2 step 3 and the punctuation rule: *"the te'amim and Skousen's lines are admitted only as outside witnesses"*), so it goes to atu-method as a method change.
-  - **(b) A witness that finds classes (recommended).** We list where he breaks and we don't, grouped by structure, and treat each large group as a question about our own rules. The first run does exactly that: his biggest groups sit on our reason / purpose join-defaults and our relative-clause bar. Any change then comes from a rule, which works on every verse alike.
-  - **Why (b):** a weight uses up the witness, because we can no longer measure against what we copied. An editor's line choice is an overlay, like punctuation, which has zero force in the canon. And a weight would carry part of his arrangement, which is not public domain, into the published edition.
-- **a72: Lift a27 (a fronted *if*-clause joins its main clause by default)?** (Stan, 2026-12-02: *"I'm becoming less convinced that if-then constructs need to be on a single line in most instances."*)
-  - **(a) Keep a27.**
-  - **(b) Lift it (recommended):** the seam between the *if*-part and its main clause becomes an ordinary clause seam. Measured in the current simulation: 110 verses change, +114 lines. Every must-not and a19 join holds, including your Mosiah 2:21 join. Skousen breaks at 63% of the added places.
-  - **The one caution:** in spoken English, about 7 in 10 if-then pairs are said as one unit, mostly when both halves are short (the wiki, citing Croft via Scheppers). Lifting splits 10 such pairs, for example "If thou eat / thou shalt surely die". The evidence file lists all 10, so you can judge them.
-  - The wiki finds no theory objection to (b).
-  - *Already fixed, whatever you decide:* the engine's a27 code held breaks *inside* the *if*-part too (f6a2b76).
+Nothing open here right now (a71 and a72 ruled 2026-12-03).
 
 ---
 
