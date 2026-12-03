@@ -5,7 +5,7 @@
 - w59 (a): "on w59 - 18:5, 18:28 both look correct in their longer form";
 - w66 (1): a73 becomes a strong default.
 
-The framework carries them in atu-method 08b55dd, 1564290 and 5165b1f. This is a measurement; the published edition does not change. The code sits behind `SEAM_W57D` in `5-machinery/scripts/seam_sim.py`. With the switch off, the output is byte-identical to the shipped preview: a full run differs from `data/text-files/v5-published/` in 0 of 15 files. The code commits with the ship.
+The framework carries them in atu-method 08b55dd, 1564290 and 5165b1f. This is a measurement; the published edition does not change. The code sits behind `SEAM_W57D` in `5-machinery/scripts/seam_sim.py`. With the switch off, the output is byte-identical to the shipped preview: a full run differs from `data/text-files/v5-published/` in 0 of 15 files. The code shipped, switched off, in 2b7a325.
 
 ## What is built
 
@@ -37,28 +37,7 @@ The framework carries them in atu-method 08b55dd, 1564290 and 5165b1f. This is a
 - The w59 text Stan saw scored that break 4. The series sign has fired there since then.
 - The calibration now asserts that line, and V2 fails it.
 - **The open method question (atu-method):** may size pressure lift a phrase seam that carries one motivation? The two pressure-only readings above say no. They keep 18:28 whole but lose Stan's own breaks at 18:9, 18:10 and 1 Ne 19:10.
-
-**BOFM-R7 folded to any verb** sits behind `SEAM_W57D_R7FOLD`, off by default (see below).
-- **Calibration (m23):** under the switch, the simulation refuses to report unless Mosiah 18:5's line and 18:28's 18-word line stay whole.
-
-## Stan's anchors, oral band, against the current engine
-
-| variant | changes to Stan's breaks, a19 joins and must-nots | 18:5 | 18:28 |
-|---|---|---|---|
-| V1 | splits the must-not 18:1 "who had fled" | whole | split |
-| **V2** | none (1 Ne 19:10: one fewer break beyond Stan's) | whole | **split before "and to those priests"** |
-| V2, no pressure at any phrase seam | loses 18:9 "even until death", 18:10 "as a witness before him", 18:16, 18:2 ×2, 18:1, 1 Ne 19:10 ×6 | whole | whole |
-| V2, no phrase pressure past the outer bound | loses 18:9, 18:10, 1 Ne 19:10 ×6 | whole | whole |
-
-**Why 18:28 splits.** The cause is not the length cost.
-- Its published line, *And thus they should impart of their substance of their own free will and good desires towards God, and to those priests that stood in need,*, is 26 words. That is past the outer bound, so a split is forced.
-- The split takes the phrase seam that carries one motivation: D4 (i), "parallel member: repeats 'of' in the same function". That sign pairs the partitive *impart of their substance* with the manner phrase *of their own free will*, which do different jobs.
-- The shipped preview has the same split today.
-- The two readings of w59 that stop it also remove Stan's own phrase breaks in long lines.
-
-So no length-only reading satisfies every anchor. What separates 18:28 from 18:9 and 18:10 is whether the sign is valid. **The fix is a class fix to D4 (i). It is a method call, put to atu-method.**
-
-**BOFM-R7 folded to any verb** (`SEAM_W57D_R7FOLD=1`) breaks the audited non-case Mosiah 18:25. The gather/worship misparse reads *to assemble* as the purpose of *worship*, and that reading becomes a keep-reason. This matches the measured precision of the parse's purpose call: 56% for any verb, against 80% for R7's motion test (`w57d-purpose-call-on-gold-2026-12-03.md`). The fold stays off until m112 is ruled.
+**BOFM-R7 folded to any verb** (`SEAM_W57D_R7FOLD=1`) breaks the audited non-case Mosiah 18:25. The gather/worship misparse reads *to assemble* as the purpose of *worship*, and that reading becomes a keep-reason. This matches the measured precision of the parse's purpose call: 56% for any verb, against 80% for R7's motion test (`w57d-purpose-call-on-gold-2026-12-03.md`). The fold stays off. Under m112 (a) (Stan 2026-12-03) the purpose call goes to lever 2 as a closed question (C5); the fold counts only once that detector passes its gold gate.
 
 **BOFM-R21 (w66 (2))** is outside the simulation's reach. The simulation starts from lines that already carry R21's own-line layout from the v1 fabric, so making R21 a weight means changing the fabric.
 
