@@ -12,7 +12,7 @@
 
 **Against the flag-off run:** 55 verses each gain the break the engine had chosen (0 removals).
 
-**The finding: Skousen keeps every one of these joined.** With the 6 overridden or pinned verses left out: 49 compared, 50 breaks changed, **0 toward Skousen, 50 away.** The silent drop had been matching Skousen by accident. Whether the engine should break at a dash interruption at all (the *--* aside opening or closing) is a rule question for atu-method and the wiki, not plumbing. The flag stays off.
+**Skousen, corrected.** The first reading (0 toward / 50 away) came from our derived Skousen file, which glued *people--Repent* and pushed his break after the token. Repaired from the printed PDF (`skousen-dash-repair-2026-12-03.md`), the same comparison gives **39 toward Skousen, 11 away** (6 overridden or pinned verses left out). He breaks where the engine chose, e.g. Alma 8:29 *saying: / Repent ye,* (our text has *saying--Repent*). The flag stays off until atu-method's two-lens audit.
 
 ## The diff (flag on against flag off)
 
