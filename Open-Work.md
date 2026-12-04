@@ -204,3 +204,4 @@ until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
 - **a61 parse class: an inverted subject read as an object** ("then cometh speedy destruction": 2 Ne 26:11, Mosiah 29:27, 3 Ne 20:27). From the FRONT_NOT_ASIDE lenses.
 - **Engine gap: a licensed, guarded S-a break is taken on size, not by default** (framework l.80 says by default). Mosiah 12:8 "except they repent, / I will utterly destroy"; Alma 43:2 before "except that"; Hel 14:26 before "for he said". From the FRAME_FUTURE and PAIR lenses.
 - **Ether 15:23** ends a line on *save* ("by the sword save / it were …"), against the step 2(a) bar.
+- **To v3/v4 (m41), not a rule:** Alma 43:3 "between the Nephites / and the Lamanites" and Alma 3:20 "by the Lamanites / and the Amlicites". Only the meaning of *between* / *by* ties the pair, and a word list would be a registry (l.279).
