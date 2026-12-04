@@ -2837,7 +2837,8 @@ he stretched forth his hand,
 and besought them that they would heal him.
 
 15:6
-And it came to pass that Alma said unto him, taking him by the hand:
+And it came to pass that Alma said unto him,
+taking him by the hand:
 Believest thou in the power of Christ unto salvation?
 
 15:7
@@ -5932,9 +5933,9 @@ while others shall perish.
 Yea, and they say that thou hast made it known unto them that there shall be no Christ.
 
 31:30
-O Lord God,
-how long wilt thou suffer that such wickedness and infidelity shall be among this people?
-O Lord, wilt thou give me strength, that I may bear with mine infirmities. For I am infirm,
+O Lord God, how long wilt thou suffer that such wickedness and infidelity shall be among this people?
+O Lord, wilt thou give me strength, that I may bear with mine infirmities.
+For I am infirm,
 and such wickedness among this people doth pain my soul.
 
 31:31
@@ -8344,7 +8345,8 @@ and the Lord shall prosper thee in this land.
 45:9
 But behold, I have somewhat to prophesy unto thee;
 but what I prophesy unto thee ye shall not make known;
-yea, what I prophesy unto thee shall not be made known, even until the prophecy is fulfilled;
+yea, what I prophesy unto thee shall not be made known,
+even until the prophecy is fulfilled;
 therefore write the words which I shall say.
 
 45:10
@@ -8908,8 +8910,8 @@ yea, and all the people who were in the land, the Nephites as well as the Lamani
 Therefore he had accomplished his design,
 for he had hardened the hearts of the Lamanites
 and blinded their minds,
-and stirred them up to anger, insomuch
-that he had gathered together a numerous host to go to battle against the Nephites.
+and stirred them up to anger,
+insomuch that he had gathered together a numerous host to go to battle against the Nephites.
 
 48:4
 For he was determined, because of the greatness of the number of his people, to overpower the Nephites

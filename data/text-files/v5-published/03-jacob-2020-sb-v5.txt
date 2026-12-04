@@ -1021,9 +1021,9 @@ And then cometh the season and the end;
 and my vineyard will I cause to be burned with fire.
 
 6:1
-And now, behold, my brethren,
-as I said unto you that I would prophesy,
-behold, this is my prophecy--that the things which this prophet Zenos spake, concerning the house of Israel, in the which he likened them unto a tame olive tree, must surely come to pass.
+And now, behold, my brethren, as I said unto you that I would prophesy,
+behold, this is my prophecy--
+that the things which this prophet Zenos spake, concerning the house of Israel, in the which he likened them unto a tame olive tree, must surely come to pass.
 
 6:2
 And the day that he shall set his hand again the second time to recover his people, is the day,
@@ -1200,7 +1200,8 @@ And it came to pass that he was nourished for the space of many days.
 And it came to pass that he said unto the people:
 Gather together on the morrow,
 for I shall die;
-wherefore, I desire to speak unto the people before I shall die.
+wherefore, I desire to speak unto the people
+before I shall die.
 
 7:17
 And it came to pass that on the morrow the multitude were gathered together;
