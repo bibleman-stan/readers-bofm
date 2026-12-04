@@ -106,6 +106,17 @@ to-infinitives and *that … may / might* clauses, tested on the AV + Tyndale he
 only, and `purpose_eval.py` (d643946) measures Stanza's own call, not C5. It is the clearance SEAM_W57D waits on (w77).
 Folded into the C6 + C7 trial design (same m115 format, its own gate numbers).
 
+**w89 "a group met before" - audited (atu-nlp-wiki 2982be1), not built (ledger W89_MET_BEFORE_NOT_BUILT).** Queued
+after the SA set, CONJ_CLAUSE's rebuild and the G4 / G6 fixes. Route: (1) re-cut the inventory on the sign's definition
+first - no earlier inventory figure is cited as the sign's; (2) a §7.3 design note to atu-method before code: the
+met-before weight toward one line on whole-series nominal sets, pairs and trios only (4+ waits until measured), three
+fixed nearness steps (same chapter / within five chapters / farther), association minimum 2, fit inside the frozen
+by-book split; (3) membership: a group closed by a shared postmodifier (Mosiah 18:2); other w84 (2) firings to review;
+"the FIRST member has a determiner" (the any-member reading misfires at Alma 43:44 - a must-not); Mosiah 22:12 one
+series, to review; (4) build behind a flag, fit against Skousen, the two-lens audit, then the framework step 3 text at
+ship. (w88's four this / these anchors - Mosiah 8:4, Alma 13:16, Alma 26:30, Moroni 9:11 - become class checks "sent to
+review" when w88 passes, never MUST_NOT entries: v4 already breaks three.)
+
 **m116 / w72 (a): the forced split - ruled, never built (ledger W72_FORCED_SPLIT_NOT_BUILT).** A line past the outer
 bound with no named keep-reason splits at the licensed, guarded seam with the highest boundary strength (a node count
 with function words attached); balance breaks only a near-tie; the count ranks seams and never licenses one. Owed: the
