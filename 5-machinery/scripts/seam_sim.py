@@ -821,12 +821,12 @@ def bc_fails(v, a, o, b):
 
 
 def pair_modal(t, tys, by, kids):
-    if CONJ_CLAUSE and any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl")) for c in kids.get(int(t.id), [])):
-        return False                    # w83: a clause conjunct is no member of a pair under one auxiliary
     """m101 rev 2: the break between two verbs that are exactly a pair under ONE auxiliary token,
     neither bare, the second's object (or its possessor) a pronoun referring back to the first's
     object or oblique. Forms stand in for morphology the parse lacks: under a modal or do, both verbs
     are base forms (form == lemma); under have / be, past participles (form != lemma, not -ing)."""
+    if CONJ_CLAUSE and sp.clause_conjunct(int(t.id), by, kids):
+        return False                    # w83: a clause conjunct is no member of a pair under one auxiliary
     ti = int(t.id)
     if t.upos != "VERB" or not t.head or int(t.head) not in by:
         return False
@@ -863,7 +863,8 @@ def pair_modal(t, tys, by, kids):
         return False
     if any(rel_of(k) == "conj" for k in tk) or sum(1 for k in tk if rel_of(k) == "cc") != 1:  # (e)
         return False
-    if sum(1 for k in gk if rel_of(k) == "conj") != 1 or (
+    # F4: the pair's member count by w83 - a clause conjunct ("became", Mosiah 27:7) is no member
+    if sum(1 for k in gk if rel_of(k) == "conj" and not (CONJ_CLAUSE and sp.clause_conjunct(k, by, kids))) != 1 or (
             any(rel_of(k) == "cc" for k in gk) and not any(rel_of(k) == "nsubj" for k in gk)):
         return False
     g_own = [k for k in gk if gi < k < ti and rel_of(k) in OWN_DEP]                          # (g)
@@ -3032,12 +3033,14 @@ def score(v, a, o, b, tys, s, i):
     if "S-h" in tys and len(tys) == 1 and w2 and (w2[0].form or "").lower() == "according" and not C_ON("ep1"):
         # w75 C (ep1): off - "ground first" (w67 (a)); the canon calls it a REVIEW tiebreaker (C l.2329)
         sc -= 1; why.append("[ours BOFM-EP-1] according to: manner binds (-1)")
-    if "S-b" in tys and not CLAUSE_CONJ_NOW:
+    # F3 (atu-method's lens verdict): at a clause conjunct only the list holds drop (m84's -2, w48's hold, the series
+    # weights); the positives the seam earned stay - the own-dependent +1 (Alma 38:8 "; and never,", Jacob 7:6, ...)
+    if "S-b" in tys:
         hh = int(t.head) if t.head else None
-        is_member = lambda k: (by[k].deprel or "").startswith("conj") and not (CONJ_CLAUSE and any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl")) for c in kids.get(k, [])))
+        is_member = lambda k: (by[k].deprel or "").startswith("conj") and not (CONJ_CLAUSE and sp.clause_conjunct(k, by, kids))
         w84m = "member" in W84_PARTS and hh in by and (by[h].deprel or "").startswith("conj")
         ser = _w84_series(h, hh, by, kids) if w84m else None
-        if hh in by and ((len(ser) >= 3) if w84m else sum(1 for k in kids[hh] if is_member(k)) >= 2):
+        if not CLAUSE_CONJ_NOW and hh in by and ((len(ser) >= 3) if w84m else sum(1 for k in kids[hh] if is_member(k)) >= 2):
             sc += d4w(t, False); why.append("[ours] series of three or more (D4; the N=3+ cliff, w46) (+1)")
             if (id(s), hh, _cat(by[h])) in BROKEN_SERIES if w84m else (id(s), hh) in BROKEN_SERIES:
                 sc += W48; why.append(f"[ours w48] the series is already broken: members alike (+{W48})")
@@ -3963,7 +3966,7 @@ def _clause_conj_at(by, kids, span, i):
             if lo == i:
                 break
             lo += 1
-        if lo == i and any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl")) for c in kids.get(k, [])):
+        if lo == i and sp.clause_conjunct(k, by, kids):          # F1 / F2 (atu-method's lens verdict)
             return True
     return False
 

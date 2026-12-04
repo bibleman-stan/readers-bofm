@@ -66,6 +66,68 @@ def _w79(part):
     return os.environ.get("SEAM_W79", "0") == "1" and part in os.environ.get("SEAM_W79_PARTS", "conj,floor,tail,appos").split(",")
 
 
+REL_PRON = {"who", "which", "that", "whom", "whose", "whosoever", "whatsoever", "whoso", "what"}
+
+
+def clause_conjunct(k, by, kids):
+    """w83 (SEAM_CONJ_CLAUSE) with F1-F4 (atu-method's lens verdict): the conjunct k is a clause conjunct.
+    F1: a REAL subject of its own - on a verb or copular head, not a relative pronoun, not a vocative, and k not inside a
+        relative clause (Alma 1:30, 3 Ne 17:7, Hel 5:8 are relatives); read through a lone "behold" (2 Ne 27:3 "and behold
+        he is faint": the subject sits under behold).
+    F2: a gapped conjoin (l.25 "an elliptical clause and counts", within §2.1's two-remnant floor): no verb or copula of
+        its own, its first conjoin verbal, and a second remnant that contrasts - a non-genitive prepositional phrase or a
+        clause ("and the word of the Lord / from Jerusalem", 2 Ne 12:3; "and the Father in me", 3 Ne 9:15)."""
+    t = by[k]
+    ck = kids.get(k, [])
+    # F1, behold-through
+    if (t.lemma or "").lower() == "behold" and not any((by[c].deprel or "").startswith(("nsubj", "obj")) for c in ck):
+        for c in ck:
+            if (by[c].deprel or "").split(":")[0] in ("parataxis", "ccomp", "conj", "advcl") and clause_conjunct_subject(c, by, kids):
+                return True
+    if clause_conjunct_subject(k, by, kids):
+        return True
+    # F2, gapped
+    if t.upos in ("NOUN", "PROPN", "PRON", "ADJ") and not any((by[c].deprel or "").split(":")[0] in ("cop", "aux") for c in ck):
+        g = by.get(int(t.head)) if t.head else None
+        if g is None:
+            return False
+        verbal = g.upos in ("VERB", "AUX") or any((by[c].deprel or "").split(":")[0] in ("cop", "aux") for c in kids.get(int(g.id), []))
+        if not verbal and g.head and int(g.head) in by and (g.deprel or "").split(":")[0] in ("nsubj", "obj", "iobj", "obl"):
+            gg = by[int(g.head)]
+            verbal = gg.upos in ("VERB", "AUX") or any((by[c].deprel or "").split(":")[0] in ("cop", "aux") for c in kids.get(int(gg.id), []))
+        if not verbal:
+            return False
+        for c in ck:
+            rel_c = (by[c].deprel or "").split(":")[0]
+            preps = [(by[m].form or "").lower() for m in kids.get(c, []) if (by[m].deprel or "") == "case"]
+            if rel_c in ("nmod", "obl") and preps and preps[0] != "of" and c > k:
+                return True
+            if rel_c in ("acl", "advcl") and any((by[m].deprel or "") == "mark" for m in kids.get(c, [])) and c > k \
+                    and (by[c].deprel or "") != "acl:relcl":
+                return True
+    return False
+
+
+def clause_conjunct_subject(k, by, kids):
+    """F1's real-subject test on the clause head k."""
+    t = by[k]
+    ck = kids.get(k, [])
+    # an auxiliary makes the head verbal whatever its tag ("he did quake": "quake" tagged NOUN, 1 Ne 1:6)
+    head_ok = t.upos in ("VERB", "AUX") or any((by[c].deprel or "").split(":")[0] in ("cop", "aux") for c in ck)
+    if not head_ok:
+        return False
+    subs = [c for c in ck if (by[c].deprel or "").startswith(("nsubj", "csubj", "expl"))]
+    if not subs or all((by[c].form or "").lower() in REL_PRON for c in subs):
+        return False
+    a, seen = by.get(int(t.head)) if t.head else None, set()
+    while a is not None and int(a.id) not in seen:              # not inside a relative clause
+        seen.add(int(a.id))
+        if (a.deprel or "") == "acl:relcl":
+            return False
+        a = by.get(int(a.head)) if a.head else None
+    return True
+
+
 def part_clause(i, lo, by, kids):
     """w86: the conj unit i is a nonfinite participle clause (Quirk §14.5 p.992) with dependents of its own: an -ing head
     with no finite auxiliary, or a head opened by "being" / "having" (aux or copula); not an infinitive (w61 / m108 keep
@@ -184,7 +246,7 @@ def seams(sent):
                 add(hi + 1, "S-a")
         if rel == "conj":
             # w83 (SEAM_CONJ_CLAUSE): a conjunct with a subject of its own is a clause conjunct - its seam is S-a
-            if os.environ.get("SEAM_CONJ_CLAUSE", "0") == "1" and any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl")) for c in kids.get(i, [])):
+            if os.environ.get("SEAM_CONJ_CLAUSE", "0") == "1" and clause_conjunct(i, by, kids):
                 add(lo, "S-a")
             # w86 (SEAM_PART_CONJ; framework l.25): a coordinated participle clause with dependents of its own that is not a
             # complement takes the S-a seam whatever its conj label (1 Ne 2:16 "being exceedingly young, / nevertheless
