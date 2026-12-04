@@ -130,8 +130,14 @@ def seams(sent):
             gi = int(gv_.id)
             if gv_.upos == "NOUN" and gi < i and not any(j in by and by[j].upos != "PUNCT" for j in range(gi + 1, lo)) \
                     and any((by[k].deprel or "").split(":")[0] == "det" or (by[k].deprel or "") == "nmod:poss" for k in kids[gi]):
-                restrictive = True
-                W79_APPOS_LOG.add((VERSE_TAG, " ".join(by[j].form for j in range(sp[gi][0], gi + 1) if j in by), t.form))
+                head_ = " ".join(by[j].form for j in range(sp[gi][0], gi + 1) if j in by)
+                # atu-method on 7ebfcd9 (framework l.28): the "my father Lehi" kind - a possessed "father" + a name -
+                # stays open, its S-c kept, until atu-nlp-wiki rules whether it is restrictive in form only
+                if (gv_.lemma or "").lower() == "father" and any((by[k].deprel or "") == "nmod:poss" for k in kids[gi]):
+                    W79_APPOS_LOG.add((VERSE_TAG, head_, t.form, "open (kept)"))
+                else:
+                    restrictive = True
+                    W79_APPOS_LOG.add((VERSE_TAG, head_, t.form, "no S-c"))
         if rel in ("appos", "vocative") and not bare_subj_appos and not restrictive:
             add(lo, "S-c"); add(hi + 1, "S-f")
         if (t.form or "").lower() in REGULATORY and rel in ("discourse", "advmod") and not kids[i]:

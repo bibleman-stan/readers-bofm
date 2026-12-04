@@ -380,8 +380,9 @@ def extra_seams(x, k, by, kids, span):
         ELLIPSIS_LOG.add((CURRENT_VERSE, hv.form, x.form))
     # SEAM_L39 (framework l.39, group C verdict item 2): a possessive does not count, and an attributive adjective does
     # not count "until m84's redraft settles the count" - S-h's own switch, apart from m84's frozen ADJ_COUNTS
-    kinds = SH_OWN + (("amod",) if ADJ_COUNTS and not L39 else ())
-    counts = lambda c: (by[c].deprel or "").split(":")[0] in kinds and not (L39 and (by[c].deprel or "") == "nmod:poss")
+    l39 = L39 and CURRENT_VERSE not in L39_HELD
+    kinds = SH_OWN + (("amod",) if ADJ_COUNTS and not l39 else ())
+    counts = lambda c: (by[c].deprel or "").split(":")[0] in kinds and not (l39 and (by[c].deprel or "") == "nmod:poss")
     own = [c for c in kids.get(k, []) if counts(c)]
     # w55 (framework 08cfaef): a dependent anywhere inside the phrase counts, a coordinated member's
     # own included ("of their own free will and good desires towards God"); the coordination does not
@@ -1231,14 +1232,14 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # is the same bare subject ("And I, / behold, I will give", 2 Ne 3:18)
     if lastw.upos in ("PRON", "DET") and lastw.head and int(lastw.head) >= i and (
             (lastw.deprel or "").startswith(("obj", "nsubj", "expl"))
-            or (BARE_PRON and lastw.upos == "PRON" and (lastw.deprel or "").startswith(("vocative", "dislocated")))) and (
+            or (_bp() and lastw.upos == "PRON" and (lastw.deprel or "").startswith(("vocative", "dislocated")))) and (
             len(w1) < 2 or (w1[-2].form or "").lower() in ("and", "but", "or", "yea", "now", "for")
             or w1[-2].upos in ("CCONJ", "PUNCT", "INTJ")):
         return "[grammar] a bare pronoun is left at the line's end before its verb (And this / he said)"
     # SEAM_BARE_PRON, m117 (framework l.26): a subject with only a bare name in apposition never ends a line - "I, Nephi,
     # / did make" (1 Ne 16:23), "my father, Lehi, / also found" (1 Ne 5:14); a pronoun with a bare name is a bare
     # pronoun subject. The name has no word of its own, so it is no aside with content to resume after (m105)
-    if BARE_PRON and (lastw.deprel or "") == "appos" and by.get(int(lastw.id)) is lastw and lastw.head and int(lastw.head) in by \
+    if _bp() and (lastw.deprel or "") == "appos" and by.get(int(lastw.id)) is lastw and lastw.head and int(lastw.head) in by \
             and not any(by[k].upos != "PUNCT" for k in kids.get(int(lastw.id), [])):
         subj = by[int(lastw.head)]
         if (subj.deprel or "").startswith("nsubj") and subj.head and int(subj.head) >= i:
@@ -1628,7 +1629,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # the break right after the subject's head, before its aside, is a RULED bar, not m40's weight ("that Alma, / who
     # had fled" is barred; the aside's resumption "…king Noah, / repented" is the break m105 licenses). a63 (a)'s
     # reiterated subject is the named exception. m40's weight keeps only the breaks further inside the subject
-    if BARE_PRON and not reiterated and rel in ("appos", "acl") and gov is not None \
+    if _bp() and not reiterated and rel in ("appos", "acl") and gov is not None \
             and (gov.deprel or "").startswith(("nsubj", "csubj")) and gov.head and int(gov.head) > i:
         return "[ruling m105] a subject never ends a line alone: no break before its aside (that Alma, / who had fled)"
     def first_word(k, seen=()):
@@ -1871,9 +1872,19 @@ def pair_site(by, kids, span, i):
         # literature's closed class - nothing of its own but a particle or adverb ("come up and", "stand
         # there and"), nothing between "and" and the second verb - joins at any size
         cc_h = min(c for c in kids.get(h, []) if (by[c].deprel or "") == "cc")
+        # the first verb's WHOLE subtree is read, not only its children (atu-method 14b1dff: 3 Ne 19:31 "went again a
+        # little way off / and prayed" - "a little way" hangs under the advmod "off"); the other member is left out
+        ok_rel = ("nsubj", "aux", "cc", "punct", "compound", "advmod", "expl", "mark")
+        sub, stack, seen_ = [], [c for c in kids.get(r, []) if (by[c].deprel or "").split(":")[0] != "conj"], set()
+        while stack:
+            c = stack.pop()
+            if c in seen_:
+                continue
+            seen_.add(c); sub.append(c)
+            stack += [d for d in kids.get(c, []) if (by[d].deprel or "").split(":")[0] != "conj"]
         bare = (by[r].lemma or "").lower() in PAIR_CLOSED and not any(
-            (by[c].deprel or "").split(":")[0] not in ("nsubj", "aux", "cc", "punct", "compound", "advmod", "expl", "conj", "mark")
-            for c in kids.get(r, [])) and not any(j in by and by[j].upos != "PUNCT" for j in range(cc_h + 1, h))
+            (by[c].deprel or "").split(":")[0] not in ok_rel for c in sub) \
+            and not any(j in by and by[j].upos != "PUNCT" for j in range(cc_h + 1, h))
         if bare:
             return f"{by[r].form} / {by[h].form} (closed class)"
         if PAIR_VARIANT == "V2" and both_compl:
@@ -1927,7 +1938,11 @@ def pair_join(v, out):
         joined = res[-1] + " " + out[j]
         jw = re.findall(r"[\w'-]+", joined)
         nw = len(jw) - frame_words(jw)
-        if t_s is not None and res[-1] == out[j - 1]:          # never chain joins
+        # m108 V2 as framework §2 step 3 carries it (atu-method 14b1dff): an [ours] weight never acts at a clause seam
+        # (l.80) - 2 Ne 13:13 "standeth up to plead, / and standeth to judge" is S-a. 3 Ne 9:15's gapped conjoin (the
+        # parse makes "the Father" a nominal conj) is held, not detected
+        at_sa = PAIR_VARIANT in ("V1", "V2") and any("S-a" in ty for oo, ty, _s, _i in v.cands if oo == starts[j])
+        if t_s is not None and res[-1] == out[j - 1] and not at_sa and CURRENT_VERSE not in V2_HELD:   # never chain joins
             t, s_ = t_s
             by, kids, span = sp._tree(s_)
             pr = pair_site(by, kids, span, int(t.id))
@@ -3069,6 +3084,7 @@ PAIR_BAR = os.environ.get("SEAM_PAIR_BAR", "0") == "1"   # the NP bar over prope
 # no licensed seam to move to and joins into a 37-48-word run-on - release when group A's opener rework offers the
 # clause seam (1 Ne 18:6 before "we did go down", Jacob 2:5 before "I can tell you", Ether 11:7 before "insomuch")
 PAIR_HELD = {"1nephi 18:6", "jacob 2:5", "ether 11:7"}
+V2_HELD = {"3nephi 9:15"}   # m108 V2: a gapped conjoin is S-a; the parse makes "the Father" a nominal conj (held, not detected)
 _QUANT = {"much", "many", "few", "more", "most", "all", "both", "every", "each", "several", "some", "any", "no"}  # a closed class
 
 
@@ -3171,6 +3187,12 @@ def _whole_sentence(side, v):
 G7 = os.environ.get("SEAM_G7", "0") == "1"   # the complement bar: not the a73 frame's pass; only at the complement's start
 COMPOUND_SUB = os.environ.get("SEAM_COMPOUND_SUB", "0") == "1"   # l.59: "inasmuch / as" is a subordinator cut in two
 L39 = os.environ.get("SEAM_L39", "0") == "1"   # framework l.39: S-h's own-dependent count drops possessives, adjectives
+# atu-method's two-lens verdict on SEAM_L39 (2026-12-03): these keep their default output (m41)
+L39_HELD = {"2nephi 1:14": "a fronted time frame pulled onto the previous sentence's line (l.79)",
+            "mosiah 1:15": "a knock-on drops the S-a break after the fronted after-clause",
+            "3nephi 28:31": "'the great and coming day when …' has a relative - outside l.39; misparse (advcl)",
+            "2nephi 25:6": "'mention … concerning' (a noun's complement) and the resumed 'unto my children'",
+            "3nephi 5:25": "is 'restore … unto' a required goal? undecided - not PREP_VERBS on one verse"}
 BAR_SENT = os.environ.get("SEAM_BAR_SENT", "0") == "1"   # Jacob 4:13: a word-anywhere bar reads from the sentence start
 ELLIPSIS = os.environ.get("SEAM_ELLIPSIS", "0") == "1"   # the Alma 46:40 drift hold: an elliptical conjunct's adjunct
 ELLIPSIS_LOG = set()
@@ -3233,6 +3255,15 @@ C_ON = lambda part: GROUP_C and part in C_PARTS
 MIN_WEIGHT = os.environ.get("SEAM_MIN_WEIGHT", "0") == "1"   # w75 group B: the 3-word floor as a weight
 PERC_ACL = os.environ.get("SEAM_PERC_ACL", "0") == "1"   # l.61: a participle hung on the perceived object
 BARE_PRON = os.environ.get("SEAM_BARE_PRON", "0") == "1"   # m105: a vocative / dislocated bare pronoun subject
+# atu-method's two-lens verdict on SEAM_BARE_PRON (2026-12-03): these keep their default output (m41) until their class is
+# fixed. 2 Ne 4:12, Alma 9:31 and 1 Ne 18:22 were released by SEAM_G7
+BP_HELD = {"1nephi 5:6": "'my mother, / Sariah' - restrictive by form, no seam (l.28)",
+           "2nephi 17:1": "a subject conjunct before its aside - m105 keys on nsubj only (G4)",
+           "2nephi 31:1": "'my beloved brethren.' alone (l.76)",
+           "mosiah 2:30": "a member sharing a postmodifier (l.65)",
+           "mosiah 3:5": "an extraposed relative (l.66, v3/v4)",
+           "helaman 13:2": "a zero relative defines (l.66)"}
+_bp = lambda: BARE_PRON and CURRENT_VERSE not in BP_HELD
 LONE_WORD = os.environ.get("SEAM_LONE_WORD", "0") == "1"   # l.76: a lone interjection / address / function word
 LONE_LOG = set()        # lone conjunctive adverbs and one-word verbs, logged for atu-method
 HEAD_WEIGHT = os.environ.get("SEAM_HEAD_WEIGHT", "0") == "1"   # w75 group B: the those/such head as a weight
@@ -4326,7 +4357,8 @@ def main():
     if _w79("appos"):
         rows = sorted({r for r in sp.W79_APPOS_LOG if r[0]}, key=str)
         (out_dir / "w79-appos.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
-        print(f"SEAM_W79 appos: {len(rows)} restrictive appositions opened no S-c (listed in w79-appos.txt)")
+        print(f"SEAM_W79 appos: {sum(r[-1] == 'no S-c' for r in rows)} restrictive appositions opened no S-c; "
+              f"{sum(r[-1] != 'no S-c' for r in rows)} 'my father Lehi' kept open (listed in w79-appos.txt)")
     if SA_DEFAULT:
         (out_dir / "sa-default.txt").write_text("\n".join(f"{v}\t{b}\t{o}" for v, b, o in sorted(SA_LOG, key=str)) + "\n", encoding="utf-8")
         print(f"SEAM_SA_DEFAULT ({','.join(sorted(SA_PARTS))}): {len(SA_LOG)} S-a breaks taken that the threshold refused "
