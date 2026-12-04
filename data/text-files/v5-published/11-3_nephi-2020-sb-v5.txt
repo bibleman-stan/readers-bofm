@@ -457,9 +457,7 @@ and they should be strong with armor, and with shields, and with bucklers, after
 4:1
 And it came to pass that in the latter end of the eighteenth year those armies of robbers had prepared for battle,
 and began to come down
-and to sally forth from the hills, and out of the mountains, and the wilderness,
-and their strongholds,
-and their secret places,
+and to sally forth from the hills, and out of the mountains, and the wilderness, and their strongholds, and their secret places,
 and began to take possession of the lands, both which were in the land south
 and which were in the land north,
 and began to take possession of all the lands which had been deserted by the Nephites,
@@ -786,8 +784,7 @@ and all things whatsoever did belong unto them.
 
 6:2
 And it came to pass that they had not eaten up all their provisions;
-therefore they did take with them all that they had not devoured, of all their grain of every kind,
-and their gold, and their silver,
+therefore they did take with them all that they had not devoured, of all their grain of every kind, and their gold, and their silver,
 and all their precious things,
 and they did return to their own lands
 and their possessions, both on the north and on the south, both on the land northward and on the land southward.

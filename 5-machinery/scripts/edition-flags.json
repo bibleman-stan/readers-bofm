@@ -1,5 +1,5 @@
 {
-  "about": "The switches the published edition ships with (edition_flags.py). Each was cleared by atu-method's two lenses and is on Stan's review sheet. Increment 1, 2026-12-03 (Stan: ship cleared work in small increments). Increment 2, 2026-12-04: SEAM_STAN_OV (Stan's hand-set overrides are never split inside; atu-method's miss audit, priority 1). Increment 4, 2026-12-04: SEAM_M119 (R1-R5 + holds; R5 oral-only, atu-method (b)), SEAM_LEMMA_FIX, SEAM_HEAVY_PAIR (m127, Stan 'M127 - yes it may') - cleared by atu-method (rev 2 read, 2f67b70). Increment 5, 2026-12-04: SEAM_PREP_LIST (framework l.42ff, atu-method 84ea2d9), SEAM_DO_AS (audited wiki grading; Stan on 1 Ne 2:3) - both cleared by atu-method; SEAM_M123 (Mosiah 2:26 only, generator; cleared with M119). Increment 6, 2026-12-04: m108 V2 pair joins (SEAM_PAIR_N=6, SEAM_PAIR_VARIANT=V2; walk narrowed, _pair_guards on every join), cleared by atu-method (all 72 joins read, 9fef83e). Increment 7, 2026-12-04: the switches cleared but never shipped (atu-method's ledger, cleared_vs_shipped.py): BARE_AUX, DASH_SPLIT, QUOTE, INSOMUCH_MARK, INSOMUCH_SPLIT, CANDS (sent,front,insomuch), PURPOSE_EXEMPT, FRAME_FUTURE, VETO_FRAME, GROUP_C (ep1), G1, COMPOUND_SUB - each with its verdict's holds; interaction verses held for atu-method's read. Increment 8, 2026-12-04: SEAM_SPEECH_ADJ (rev 2, cleared); the COMPOUND_SUB x INSOMUCH_MARK fix (8b82cb9, code); released holds 3 Ne 20:27, 3 Ne 21:6, Alma 31:30, Hel 8:11, Jacob 6:1, Alma 48:3 (atu-method's rulings) and 2 Ne 9:15 (fixed).",
+  "about": "The switches the published edition ships with (edition_flags.py). Each was cleared by atu-method's two lenses and is on Stan's review sheet. Increment 1, 2026-12-03 (Stan: ship cleared work in small increments). Increment 2, 2026-12-04: SEAM_STAN_OV (Stan's hand-set overrides are never split inside; atu-method's miss audit, priority 1). Increment 4, 2026-12-04: SEAM_M119 (R1-R5 + holds; R5 oral-only, atu-method (b)), SEAM_LEMMA_FIX, SEAM_HEAVY_PAIR (m127, Stan 'M127 - yes it may') - cleared by atu-method (rev 2 read, 2f67b70). Increment 5, 2026-12-04: SEAM_PREP_LIST (framework l.42ff, atu-method 84ea2d9), SEAM_DO_AS (audited wiki grading; Stan on 1 Ne 2:3) - both cleared by atu-method; SEAM_M123 (Mosiah 2:26 only, generator; cleared with M119). Increment 6, 2026-12-04: m108 V2 pair joins (SEAM_PAIR_N=6, SEAM_PAIR_VARIANT=V2; walk narrowed, _pair_guards on every join), cleared by atu-method (all 72 joins read, 9fef83e). Increment 7, 2026-12-04: the switches cleared but never shipped (atu-method's ledger, cleared_vs_shipped.py): BARE_AUX, DASH_SPLIT, QUOTE, INSOMUCH_MARK, INSOMUCH_SPLIT, CANDS (sent,front,insomuch), PURPOSE_EXEMPT, FRAME_FUTURE, VETO_FRAME, GROUP_C (ep1), G1, COMPOUND_SUB - each with its verdict's holds; interaction verses held for atu-method's read. Increment 8, 2026-12-04: SEAM_SPEECH_ADJ (rev 2, cleared); the COMPOUND_SUB x INSOMUCH_MARK fix (8b82cb9, code); released holds 3 Ne 20:27, 3 Ne 21:6, Alma 31:30, Hel 8:11, Jacob 6:1, Alma 48:3 (atu-method's rulings) and 2 Ne 9:15 (fixed). Increment 9, 2026-12-04: framework l.45's count alone (SEAM_W84 part poss: a possessive is no dependent of a member's own), cleared by atu-method's full read (ledger f3e1072), seven verses held.",
   "flags": {
     "SEAM_FRONT_NOT_ASIDE": "1",
     "SEAM_SHARED_OBJ": "1",
@@ -33,7 +33,9 @@
     "SEAM_C_PARTS": "ep1",
     "SEAM_G1": "1",
     "SEAM_COMPOUND_SUB": "1",
-    "SEAM_SPEECH_ADJ": "1"
+    "SEAM_SPEECH_ADJ": "1",
+    "SEAM_W84": "1",
+    "SEAM_W84_PARTS": "poss"
   },
   "holds": {
     "2nephi 16:1": "increment 1 interaction: the flags together give a layout none gave alone (PERC_ACL moves it alone) - kept at v5 until audited",
@@ -47,6 +49,13 @@
     "alma 40:1": "SEAM_G1 hold (atu-method batch 5 verdict)",
     "helaman 3:8": "SEAM_COMPOUND_SUB hold (atu-method batch 5 verdict)",
     "1nephi 13:34": "SEAM_COMPOUND_SUB hold (atu-method batch 5 verdict)",
-    "2nephi 25:6": "SEAM_GROUP_C hold (atu-method 8655c38 verdict)"
+    "2nephi 25:6": "SEAM_GROUP_C hold (atu-method 8655c38 verdict)",
+    "mosiah 25:21": "increment 9 (l.45 possessive fix) hold, atu-method f3e1072: two absolute clauses joined (w66 (2): S-a) - CLAUSE_SEAM_TYPED_AS_MEMBER",
+    "helaman 13:23": "increment 9 (l.45 possessive fix) hold, atu-method f3e1072: 'and this because' joined - CLAUSE_SEAM_TYPED_AS_MEMBER",
+    "3nephi 15:24": "increment 9 (l.45 possessive fix) hold, atu-method f3e1072: m107 verb pair - held until the m107 check",
+    "alma 18:37": "increment 9 (l.45 possessive fix) hold, atu-method f3e1072: joins across an S-f resumption",
+    "alma 50:21": "increment 9 (l.45 possessive fix) hold, atu-method f3e1072: new 3-word pair line - PAIR_UNDER_SHARED_MODIFIER",
+    "alma 38:3": "increment 9 (l.45 possessive fix) hold, atu-method f3e1072: pair split under a shared modifier - PAIR_UNDER_SHARED_MODIFIER",
+    "3nephi 17:9": "increment 9 (l.45 possessive fix) hold, atu-method f3e1072: 'and with their dumb,' alone - PAIR_UNDER_SHARED_MODIFIER"
   }
 }
