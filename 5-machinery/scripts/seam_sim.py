@@ -4540,7 +4540,7 @@ MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that op
             ("alma", (3, 1), "were not numbered", None), ("3nephi", (12, 30), "than that ye should", None),
             ("mosiah", (25, 2), "as there were", None), ("mormon", (8, 27), "when the blood", None),
             # blind grammar audit, round 2 (2026-12-02)
-            ("1nephi", (1, 20), "whom he hath chosen", None), ("mosiah", (2, 20), "who has created you", None),
+            ("mosiah", (2, 20), "who has created you", None),
             ("alma", (14, 10), "which is in us", None), ("1nephi", (13, 32), "and most precious parts", None),
             ("2nephi", (6, 14), "to recover them", None), ("alma", (49, 23), "were slain", None),
             ("alma", (49, 23), "which was slain", None), ("alma", (9, 10), "from being destroyed", None),
@@ -4585,7 +4585,10 @@ NAMED_ROWS = [("mosiah", (18, 10), "in the name of the Lord", "S-h before an adj
 # a describing participle; m98 weighs the resumption), and m92 takes Stan's lines first, then the finer
 # setting - so it stands, watched, not forbidden (2026-12-03)
 WATCH = [("1nephi", (14, 7), "or on the other"), ("alma", (52, 31), "and the men of lehi on the other"),
-         ("alma", (37, 27), "and their covenants"), ("alma", (56, 51), "began to give way")]
+         ("alma", (37, 27), "and their covenants"), ("alma", (56, 51), "began to give way"),
+         # moved from MUST_NOT (atu-method 2026-12-04, on audited w87 (b) + w88): a clause-final relative is a length-weighted
+         # seam, no longer a bar
+         ("1nephi", (1, 20), "whom he hath chosen")]
 
 
 def anchor_report(get):
