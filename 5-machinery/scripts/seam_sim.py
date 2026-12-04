@@ -11,16 +11,19 @@ break records its strength.
     score = rank + motivations - counterforces + pressure(words)
 
   rank          seam_probe.py's seams: S-a clause 3; S-g after a heavy subject 2; the others 1
-                (Levelt-1989 p.304: clause end, then subject/predicate end, then phrase end)
+                (Levelt-1989 pp.304-305 give a qualitative order of options for completing a phonological
+                phrase, no numeric rank; the numbers are ours - w75)
   motivations   +1 each: a new participant takes over as subject (D3a); a fronted time frame (D3b);
                 a member of a series of three or more, or a repeated opener (D4, any register); a
                 registry marker, yea / or rather (D5); an interruption or its resumption (S-c / S-f);
                 a new referent introduced by "a / an"
   counterforces binding: a complement (ccomp, or "that" + clause under a verb of saying/knowing)
                 -3; a relative clause on a common noun or pronoun (may be restrictive) -2; a relative
-                on a name 0 (non-restrictive, Hoek-2018 p.373). Continuity: a verb sharing the
+                on a name 0 (non-restrictive, Quirk §17.5 p.1241; Hoek p.373 covers only nonrestrictive
+                relatives - w75). Continuity: a verb sharing the
                 subject of the verb before it -1 (D6)
-  never         the veto list (seam_probe.vetoed); a side under 3 words (Nasselqvist-2015 p.130);
+  never         the veto list (seam_probe.vetoed); a side under 3 words ([ours]: Nasselqvist p.129 counts
+                syllables, 7-30, and Marschall pp.146-147 rejects any floor - w75, w79);
                 a side ending on a function word; any [grammar] bar (grammar_bar)
   w46 (a')      (atu-nlp-wiki, Stan 2026-12-02) only GRAMMAR verdicts are bars. Weights: m84 -2,
                 a bare coordinated member -3 (m37 (c) / m39, [ours]), a shared-subject verb with its own
@@ -98,7 +101,8 @@ if V3_DESCRIBE.exists() and os.environ.get("SEAM_V3", "1") == "1":
 # w47 (iii), the comma cue: OFF - atu-method m94 declined it (framework §2: punctuation has zero
 # force; returned to the wiki). Kept behind a switch only so the wiki's measurement can be rerun
 COMMA_CUE = os.environ.get("SEAM_W47_COMMA", "0") == "1"
-# atu-method m91 rev 3 / m92: at a join-default site in a line past 13 words, the threshold is 1.
+# atu-method m91 rev 3 / m92: at a join-default site in a line past JD_ONSET words (14, the canon's ceiling;
+# 132b66f's 13 was moved back by 05a652c), the threshold is 1.
 # Adopted 2026-12-02 after measurement: every A19_JOINS case holds (Mosiah 26:17's line is 13 words),
 # 0 must-not splits; Mosiah 18 gains 18:12 and 18:26. Onset 6 (rev 2) split Mosiah 26:17 - rejected
 JD_LOW = os.environ.get("SEAM_JD_LOW", "1") == "1"
@@ -192,7 +196,7 @@ def clause_key(by, kids, h):
 W = {"m84": -2,          # TENDENCY: Marschall T3(b) p.154 "they tend to correspond to ... qualified by at least one dependent"
      "bare": -3,         # [ours] m37 (c) / m39 tail, narrowed by w46 to lexicalized or given pairs (Scheppers p.30)
      "m40": -2,          # [ours] m40's subject bar, when SEAM_M40=weight
-     "a67": 1,           # TENDENCY: Chafe-1994 p.118 "whenever the conjuncts do express separate new ideas, we find
+     "a67": 1,           # TENDENCY (p.118 as a direction only, w75): Chafe-1994 p.118 "whenever the conjuncts do express separate new ideas, we find
                          #   them in separate intonation units"; "own complement" stands in for "new idea" [ours]
      "a63": 1}           # TENDENCY: Quirk §17.68 pp.1303-04, nonrestrictive appositives in "separate tone units"
 FUNCTION_END = {"CCONJ", "SCONJ", "ADP", "DET", "AUX", "PART"}
@@ -624,7 +628,8 @@ ABSOLUTE = {"nothing", "none", "no", "all", "any", "every", "naught", "nought", 
 def _named(gov, by, kids, i):
     """The noun is a name, or is given a name in its own phrase ("a place which was called Mormon"),
     with no demonstrative pointing ahead to what follows ("that God / who", "those / whom") - only
-    then can a relative or participle after it do nothing but describe (m45 (ii); Hoek-2018 p.373)
+    then can a relative or participle after it do nothing but describe (m45 (ii); a name takes a nonrestrictive
+    relative, Quirk §17.5 p.1241 - Hoek-2018 p.373 speaks of nonrestrictive relatives only, w75)
     [ours]. A name further inside the phrase does not identify the head: "the power of God / which
     is in us" still says which power (blind grammar audit, round 2, 2026-12-02)."""
     if any((by[k].form or "").lower() in ("that", "those", "such", "same", "this", "these") for k in kids[int(gov.id)]) \
@@ -1099,7 +1104,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
       [grammar]    UNGRAMMATICAL: the break cuts a head from a word it requires INSIDE a
                    constituent, so the first line leaves that slot open - "say what?", "allow them
                    to what?", "as many as what?", "which God?", "into what?". A break BETWEEN a
-                   clause's main parts (subject | predicate; Levelt-1989 p.304) or around an
+                   clause's main parts (subject | predicate; Levelt-1989 pp.304-305) or around an
                    apposition (Quirk-1985 §17.80) is not ungrammatical - a subject waiting for its
                    verb is the clause's own division, not an open slot. Grammar decides where a
                    line MAY break, and nothing overrides it ("grammar and syntax ... can't be
@@ -2443,7 +2448,7 @@ def score(v, a, o, b, tys, s, i):
     if tys & {"S-c", "S-f"}:
         sc += 1; why.append("interruption")
     if any((x.form or "").lower() in ("a", "an") and (x.deprel or "") == "det" for x in w2[:4]) and not C_ON("newref"):
-        # w75 C (newref): off - no ruling or citation; Lambrecht p.185 speaks of the clause, not the line
+        # w75 C (newref): off - no ruling or citation; Lambrecht pp.184-186 speak of the clause, not the line
         sc += 1; why.append("new referent")
     if ("relcl" in (t.deprel or "") or rel == "acl") and gov is not None:
         why.append("describes a named noun (0)")
@@ -2764,7 +2769,8 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         if frame_end:
             sc -= A73_PEN; why = why + [f"[default a73, w66 (1)] the line ends on the frame (-{A73_PEN})", "W57D_KEEP"]
         n1 = len([x for x in v.toks(a, o) if x.upos != "PUNCT"]); n2 = len([x for x in v.toks(o, b) if x.upos != "PUNCT"])
-        # rank first (Levelt-1989 p.304: a clause end before a phrase end), then the score, then
+        # rank first (a clause end before a phrase end: ours, after Levelt-1989 pp.304-305's qualitative
+        # order, which has no numeric rank - w75), then the score, then
         # balance, then the earlier seam: a weak seam is never taken while a clause seam in the same
         # line goes unused (blind reading audit, 2026-12-02)
         key = (rank, sc, -abs(n1 - n2), -o)
@@ -2979,7 +2985,11 @@ def _simulate_all(lines, sents, band):
 VETO_FRAME = os.environ.get("SEAM_VETO_FRAME", "0") == "1"
 GROUP_F = os.environ.get("SEAM_GROUP_F", "0") == "1"   # w75 group F: detector narrowing
 F_PARTS = set(os.environ.get("SEAM_F_PARTS", "a63,m37").split(","))
-F_ON = lambda part: GROUP_F and part in F_PARTS
+# a63's nonrestrictive test is the DEFAULT (atu-method on cd0c3c6: 0 verses change in either band, and it is the
+# cited form of the weight); SEAM_F_A63=0 restores the old reading. m37's narrowing stays behind SEAM_GROUP_F
+# (not recommended: it cuts fixed pairs; the wiki is asked for a structural test)
+F_A63 = os.environ.get("SEAM_F_A63", "1") == "1"
+F_ON = lambda part: (F_A63 if part == "a63" else GROUP_F and part in F_PARTS)
 _PAIRS = None
 
 
@@ -3532,7 +3542,7 @@ def calibrate_new(get):
     # SEAM_GROUP_F (w75): a63 keeps its +1 for 1 Ne 7:8 "I, / your younger brother" (an appositive with dependents)
     # and drops it for 1 Ne 13:16 "I, / Nephi" (a bare name); m37 (c) keeps its -3 for 1 Ne 13:7 "gold, / and silver"
     # (lexicalized: 27 corpus pairs) and drops it for "gold ... / and silks" (1 pair, not given)
-    if GROUP_F:
+    if F_ON("a63") or F_ON("m37"):
         def why_at(bk, cv, after):
             lines, sents = get(bk, cv)
             j_ = " ".join(lines)
@@ -3541,12 +3551,12 @@ def calibrate_new(get):
             c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
             assert c, f"calibration: SEAM_GROUP_F - no seam at {bk} {cv} before '{after}'"
             return " ".join(score(vv, 0, o, len(al(j_)), *c[0])[2])
-        if "a63" in F_PARTS:
+        if F_ON("a63"):
             assert "[tendency a63]" in why_at("1nephi", (7, 8), " your younger brother"), \
                 "calibration: SEAM_GROUP_F a63 must keep 1 Ne 7:8 'I, / your younger brother'"
             assert "[tendency a63]" not in why_at("1nephi", (13, 16), " Nephi, beheld"), \
                 "calibration: SEAM_GROUP_F a63 must drop 1 Ne 13:16 'I, / Nephi'"
-        if "m37" in F_PARTS:
+        if F_ON("m37"):
             assert "bare coordinated word" in why_at("1nephi", (13, 7), " and silver"), \
                 "calibration: SEAM_GROUP_F m37 must keep 1 Ne 13:7 'gold, / and silver'"
             assert "bare coordinated word" not in why_at("1nephi", (13, 7), " and silks"), \
