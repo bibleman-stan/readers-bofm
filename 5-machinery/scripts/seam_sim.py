@@ -5088,6 +5088,18 @@ def calibrate_new(get):
             out = simulate(*get("1nephi", (1, 6)), band)[0]
             assert any(ln.startswith("and because of the things which he saw") for ln in out), \
                 f"calibration: SEAM_CONJ_CLAUSE must start a line at 1 Ne 1:6 '/ and because of the things' ({band}: {out})"
+        # F1-F4 + (6) anchors (atu-method 2026-12-04, from the lens-(c) reverts) are typed S-a: gapped (2 Ne 12:3,
+        # 3 Ne 25:6, 2 Ne 8:3), own subject (2 Ne 9:41), verbless "and this because" (Morm 5:15, Alma 59:12, Hel 13:23)
+        for bk, cv, ph in (("2nephi", (12, 3), " and the word of the Lord from Jerusalem"), ("3nephi", (25, 6), " and the heart of the children"),
+                           ("2nephi", (8, 3), " and her desert like"), ("2nephi", (9, 41), " for the Lord God is his name"),
+                           ("mormon", (5, 15), " and this because"), ("alma", (59, 12), " and this because"), ("helaman", (13, 23), " and this because")):
+            globals()["CURRENT_VERSE"] = None
+            l_, s_ = get(bk, cv)
+            j_ = " ".join(l_)
+            vv_ = Verse([j_], s_)
+            o_ = len(al(j_[:j_.index(ph)]))
+            assert any("S-a" in ty for oo, ty, s2_, i2_ in vv_.cands if oo == o_), \
+                f"calibration: SEAM_CONJ_CLAUSE must type {bk} {cv} '{ph.strip()}' S-a"
             if SHARED_OBJ:
                 assert "and he saw and heard much;" in [ln.strip() for ln in out], \
                     f"calibration: SEAM_CONJ_CLAUSE + SHARED_OBJ - 1 Ne 1:6 'and he saw and heard much;' ({band}: {out})"
