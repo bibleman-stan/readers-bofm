@@ -1029,9 +1029,26 @@ def _get_swap_engine(swap_list):
         _SWAP_ENGINE = _build_general_swap_engine(swap_list)
     return _SWAP_ENGINE
 
+HIDE_THAT_MARK = ''   # set by _fix_double_that on a line whose opening 'that' the modern view drops
+
+
 def apply_swaps(text, swap_list):
     placeholders = []
     result = text
+
+    # ---- PRE-PASS: the orphan AICTP 'that' (_fix_double_that) ----
+    # Hidden in the modern view only: a swap span with an empty modern form, so the original view keeps the word.
+    # "That x" capitalizes x in the modern view, so the span takes the next word with it when it is a plain word.
+    if result.startswith(HIDE_THAT_MARK):
+        result = result[len(HIDE_THAT_MARK):]
+        m = re.match(r'(That|that)(\s+)([a-z]+)\b', result)
+        sentinel = f"\x00T{len(placeholders)}\x00"
+        if m and m.group(1) == 'That':
+            placeholders.append((sentinel, m.group(0), m.group(3).capitalize()))
+            result = sentinel + result[m.end():]
+        elif result.startswith('that'):
+            placeholders.append((sentinel, 'that', ''))
+            result = sentinel + result[4:]
 
     # ---- PRE-PASS: AICTP-gated redundant "that" hider ----
     # When a line contains "And it came to pass that" AND a later ", that"
@@ -1693,17 +1710,23 @@ def fix_participles(text):
     return text
 
 def fix_articles(text):
-    """Fix 'an' → 'a' before consonant sounds introduced by swaps (e.g. 'an very')."""
-    # Match: an <span class="swap..."...data-mod="[consonant-starting]"...>
-    # Note: class may be "swap" or "swap swap-quiet", so match with [^>]* after "swap
-    def _fix_an(m):
-        return 'a' + m.group(0)[2:]  # replace 'an' with 'a'
-    text = re.sub(r'\ban\s+(<span class="swap[^"]*"[^>]*data-mod="[bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ])', _fix_an, text)
-    # Also fix 'a' → 'an' before vowel-starting swap output
-    def _fix_a(m):
-        return 'an' + m.group(0)[1:]  # replace 'a' with 'an'
-    text = re.sub(r'\ba\s+(<span class="swap[^"]*"[^>]*data-mod="[aeiouAEIOU])', _fix_a, text)
-    return text
+    """A swap that needs a different article than the original ('an abridgment' -> 'a summary') carries the article
+    INSIDE its span, so each view keeps its own: data-orig="an abridgment" data-mod="a summary". The earlier version
+    rewrote the article outside the span to fit the modern word, so the original-wording view read "a abridgment"
+    (1 Ne 1:17; atu-method 2026-12-04: a text-integrity defect on the live site)."""
+    def need(word):
+        return 'an' if word[:1].lower() in 'aeiou' else 'a'
+    pat = re.compile(r'\b(an|a|An|A)(\s+)<span class="(swap[^"]*)" data-orig="([^"]*)" data-mod="([^"]*)">([^<]*)</span>')
+
+    def _merge(m):
+        art, sp_, cls, orig, mod, shown = m.groups()
+        want = need(mod)
+        if art.lower() == want:
+            return m.group(0)                       # the article fits both words: it stays outside
+        mod_art = want.capitalize() if art[0].isupper() else want
+        return (f'<span class="{cls}" data-orig="{art} {orig}" data-mod="{mod_art} {mod}">'
+                f'{art}{sp_}{shown}</span>')
+    return pat.sub(_merge, text)
 
 def wrap_punctuation(text):
     text = text.replace('--', '\u2014')
@@ -1800,6 +1823,18 @@ def load_v0_paragraphs(book_name):
         # Join remaining lines as paragraph text (some long verses wrap in the file)
         para_text = ' '.join(l.strip() for l in lines[1:] if l.strip())
         result[(ch, vs)] = para_text
+    # The four Skousen 1830 restorations (data/text-files/v0-skousen-restorations.json) are part of the source the
+    # lines are built from, so the paragraph view carries them too - the generator's own helpers, so the two cannot
+    # drift. Without them the paragraph of Alma 37:41, 39:11, Ether 1:43 and Mosiah 26:36 read the post-1837 words
+    # while the lines read the restored ones (found 2026-12-04 by validate_text_integrity's page arm).
+    _scripts = str(Path(__file__).resolve().parent / '5-machinery' / 'scripts')
+    if _scripts not in sys.path:
+        sys.path.insert(0, _scripts)
+    from bofm_generate import _load_skousen_restorations, _apply_skousen_restoration
+    for (rb, rc, rv), rs in _load_skousen_restorations().items():
+        if rb == book_name and (rc, rv) in result:
+            for r in rs:
+                result[(rc, rv)] = _apply_skousen_restoration(result[(rc, rv)], r)
     _v0_cache[book_name] = result
     return result
 
@@ -2306,11 +2341,12 @@ def _fix_double_that(lines):
             continue
 
         # Case 2: LINE-SPLIT AICTP — strip the orphan 'that' unconditionally
+        # The 'that' is never deleted from the line: it is MARKED, and apply_swaps wraps it in a swap span whose modern
+        # form is empty, so the original-wording view keeps it (2026-12-04: deleting it here, before any swap ran,
+        # dropped the word from the original view of 7 verses - 3 Ne 27:16, Alma 20:1, 23:4, 50:37, Ether 9:33,
+        # Mosiah 5:10, 8:4).
         if LINE_SPLIT_AICTP.search(result[i]):
-            rest = nxt[5:]  # drop "that "
-            if nxt.startswith('That ') and rest and rest[0].islower():
-                rest = rest[0].upper() + rest[1:]
-            result[i + 1] = rest
+            result[i + 1] = HIDE_THAT_MARK + nxt
             continue
 
         # Case 1: DOUBLE-THAT — strip only if not a genuine new clause
@@ -2319,7 +2355,7 @@ def _fix_double_that(lines):
             first_word = rest.split()[0].lower().rstrip('.,;:') if rest.split() else ''
             if first_word in CLAUSE_STARTERS:
                 continue  # genuine clause — don't strip
-            result[i + 1] = rest
+            result[i + 1] = HIDE_THAT_MARK + nxt
     return result
 
 

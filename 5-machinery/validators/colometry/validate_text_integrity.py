@@ -84,6 +84,70 @@ def calibrate(src):
         assert check(bad, src)[1], "calibration: an injected duplicate word ('But, But,') must be caught"
 
 
+# ---- The PAGE arm (atu-method 2026-12-04): the built pages' original-wording view against the layout, word for word.
+# The text files were right while the live page of 1 Ne 1:17 read "I make a abridgment": the swap layer changed an
+# article outside its swap span to fit the modern word. Both renderings of every verse are read (the paragraph span
+# "line-para" and the "line" spans); their visible text is the original view (each swap span shows its data-orig).
+
+def page_verses(html):
+    out = {}
+    # Two verse kinds: plain, and "has-kjv-diff" (551 verses, the Isaiah / KJV parallels), whose lines carry
+    # "line verse-normal" and are followed by a KJV comparison line - KJV text, not the edition's, so it is not read.
+    nxt = r'(?=<span data-line-index|<span class="line verse-diff"|$)'
+    for m in re.finditer(r'<div class="verse(?: has-kjv-diff)?"><span class="verse-num">(\d+:\d+)</span>(.*?)</div>', html, flags=re.S):
+        ref, body = m.group(1), m.group(2)
+        para = re.search(r'<span class="line-para">(.*?)</span>\s*' + nxt, body, flags=re.S)
+        lines = re.findall(r'<span data-line-index="\d+" class="line(?: verse-normal)?">(.*?)</span>\s*' + nxt, body, flags=re.S)
+        strip = lambda s: al(re.sub(r"<[^>]+>", " ", s))
+        out[ref] = (strip(para.group(1)) if para else "", strip(" ".join(lines)))
+    return out
+
+
+def check_pages(folder, pages):
+    bad, n = [], 0
+    lay = {}
+    for f in Path(folder).glob("*.txt"):
+        lay[norm(re.sub(r"^\d+-|-2020.*$", "", f.stem))] = layout(f)
+    pairs = {(b, v1): v2 for b, v1, v2 in merges()}
+    seconds = {(b, v2): v1 for b, v1, v2 in merges()}
+    for book, html in pages.items():
+        pv = page_verses(html)
+        for ref, (para, lines) in pv.items():
+            n += 1
+            want = al(" ".join(lay.get(book, {}).get(ref, [])))
+            if not want and (book, ref) not in seconds:
+                continue
+            # A cross-verse merge (cross-verse-merges.json) moves words into the first verse's lines; the paragraph view
+            # keeps the source verse division. The paragraph of the pair is compared as one, against the pair's layout.
+            para_got, para_want = para, want
+            if (book, ref) in pairs:
+                v2 = pairs[(book, ref)]
+                para_got = para + pv.get(v2, ("", ""))[0]
+                para_want = want + al(" ".join(lay.get(book, {}).get(v2, [])))
+            elif (book, ref) in seconds:
+                para_got = ""                       # compared with its pair's first verse
+            for view, got, want in (("paragraph", para_got, para_want), ("lines", lines, want)):
+                if got and got != want:
+                    k = next((i for i in range(min(len(got), len(want))) if got[i] != want[i]), min(len(got), len(want)))
+                    bad.append((f"{book} {ref} [page, {view}]", f"page '…{got[max(0, k - 15):k + 15]}…' vs layout '…{want[max(0, k - 15):k + 15]}…'"))
+    return n, bad
+
+
+def calibrate_pages(folder, pages):
+    planted = dict(pages)
+    planted["1nephi"] = planted["1nephi"].replace(">an abridgment</span>", ">a abridgment</span>", 1)
+    assert planted["1nephi"] != pages["1nephi"], "calibration: could not plant the 1 Ne 1:17 'a abridgment' defect"
+    assert any(r.startswith("1nephi 1:17") for r, _ in check_pages(folder, planted)[1]), \
+        "calibration: the planted 'a abridgment' (1 Ne 1:17) must be caught"
+    n = check_pages(folder, pages)[0]
+    want = sum(len(layout(f)) for f in Path(folder).glob("*.txt"))
+    assert n == want, f"calibration: {n} verses read from the pages, the layout has {want} - the markup reader is blind to some"
+    # a KJV-diff verse (1 Ne 20:1, Isaiah 48) must be read, and its KJV comparison line must not be
+    pv = page_verses(pages["1nephi"])
+    assert "20:1" in pv and "hearkenandhearthis" in pv["20:1"][1] and "hearyethis" not in pv["20:1"][1], \
+        "calibration: the KJV-diff verse 1 Ne 20:1 must be read, without its KJV line"
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
@@ -92,8 +156,16 @@ def main():
     folder = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "data/text-files/v5-published"
     n, bad = check(folder, src)
     print(f"{folder}: {n} verses checked, {len(bad)} differ from the source")
+    books = REPO / "books"
+    if len(sys.argv) <= 1 and books.exists():
+        pages = {norm(f.stem): f.read_text(encoding="utf-8") for f in books.glob("*.html")}
+        pages = {b: h for b, h in pages.items() if b in {norm(re.sub(r"^\d+-|-2020.*$", "", f.stem)) for f in folder.glob("*.txt")}}
+        calibrate_pages(folder, pages)
+        pn, pbad = check_pages(folder, pages)
+        print(f"books/: {pn} verses read from {len(pages)} pages, {len(pbad)} differ from the layout in the original-wording view")
+        bad += pbad
     print(f"RESULT: violations={len(bad)}")
-    for r, why in bad:
+    for r, why in bad[:60]:
         print(f"  {r}: {why}")
     sys.exit(1 if bad else 0)
 
