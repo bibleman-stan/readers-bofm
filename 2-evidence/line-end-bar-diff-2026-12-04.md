@@ -1,6 +1,6 @@
 # SEAM_LINE_END (framework l.73 / l.74) - every read-aloud line it changes
 
-**25 verses**, plus 1 Ne 13:34's COMPOUND_SUB hold lifted at "insomuch / that" (atu-method: a hold may not keep a line the canon forbids; the engine's lines differ from the published only there: "…in that day, / insomuch that I will bring forth…").
+**24 verses**, plus 1 Ne 13:34's COMPOUND_SUB hold lifted at "insomuch / that" (atu-method: a hold may not keep a line the canon forbids; the engine's lines differ from the published only there: "…in that day, / insomuch that I will bring forth…").
 
 Built to atu-method's corrections (2026-12-04): l.74 same clause only; "if it so be that" / "to the intent that" / "insomuch that" as complex subordinators; 2 Ne 5:16 is a preposition; exempt: stranded words and particles before punctuation, a33's citing complementizer, a pronoun "that", the parse-led copulas of 3 Ne 16:4 / 1 Ne 15:13. A bare inverted "do" the parse tags a main verb counts as l.74's auxiliary ("did / my brother Laman stir up", 1 Ne 16:38). Direction: the barred line joins the next, and the merged line is checked again, so the word joins the line its partner is on.
 
@@ -24,7 +24,7 @@ after:
 
 ## 1nephi 11:8
 
-- input break joined: 'and the beauty thereof was / far' - [grammar l.74] a copula is cut from its predicate (as much as it was / in their power)
+- input break joined: 'and the beauty thereof was / far' - [grammar l.74] a copula is cut from its subject or predicate (as much as it was / in their power)
 - input break joined: 'and the beauty thereof was far / beyond, yea, exceeding of all ' - [grammar l.74] an auxiliary or copula is cut from its verb (did my brother Laman / stir up)
 
 before:
@@ -78,23 +78,9 @@ after:
     that he may do with us according to his will and pleasure.
     And after this manner did my brother Laman stir up their hearts to anger.
 
-## 2nephi 1:3
-
-- (no input join: the bar refused a new seam the engine would have taken)
-
-before:
-
-    And he also spake unto them concerning the land of promise, which they had obtained--how merciful the Lord had been
-    in warning us that we should flee out of the land of Jerusalem.
-
-after:
-
-    And he also spake unto them concerning the land of promise, which they had obtained--how merciful the Lord had been in warning us that we should flee
-    out of the land of Jerusalem.
-
 ## 2nephi 4:34
 
-- input break joined: 'Yea, cursed is / he that putteth his trust in m' - [grammar l.74] a copula is cut from its predicate (as much as it was / in their power)
+- input break joined: 'Yea, cursed is / he that putteth his trust in m' - [grammar l.74] a copula is cut from its subject or predicate (as much as it was / in their power)
 
 before:
 
@@ -140,7 +126,7 @@ after:
 
 ## 2nephi 26:29
 
-- input break joined: ' for, behold, priestcrafts are / that men preach and set themse' - [grammar l.74] a copula is cut from its predicate (as much as it was / in their power)
+- input break joined: ' for, behold, priestcrafts are / that men preach and set themse' - [grammar l.74] a copula is cut from its subject or predicate (as much as it was / in their power)
 
 before:
 
@@ -214,7 +200,7 @@ after:
 
 ## alma 52:13
 
-- input break joined: ' their lands as much as it was / in their power, according to t' - [grammar l.74] a copula is cut from its predicate (as much as it was / in their power)
+- input break joined: ' their lands as much as it was / in their power, according to t' - [grammar l.74] a copula is cut from its subject or predicate (as much as it was / in their power)
 - input break joined: 'sion of their lands as much as / it was' - [grammar l.73] a line ends on a subordinator whose word is still to come
 
 before:
@@ -284,7 +270,7 @@ after:
 
 ## helaman 8:27
 
-- input break joined: 'Yea, behold it is / now even at your doors;' - [grammar l.74] a copula is cut from its predicate (as much as it was / in their power)
+- input break joined: 'Yea, behold it is / now even at your doors;' - [grammar l.74] a copula is cut from its subject or predicate (as much as it was / in their power)
 
 before:
 
@@ -377,7 +363,7 @@ after:
 
 ## 3nephi 12:37
 
-- input break joined: 'But let your communication be / Yea, yea; Nay, nay; for whatso' - [grammar l.74] a copula is cut from its predicate (as much as it was / in their power)
+- input break joined: 'But let your communication be / Yea, yea; Nay, nay; for whatso' - [grammar l.74] a copula is cut from its subject or predicate (as much as it was / in their power)
 
 before:
 
