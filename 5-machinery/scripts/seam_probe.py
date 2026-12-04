@@ -131,9 +131,12 @@ def seams(sent):
             if gv_.upos == "NOUN" and gi < i and not any(j in by and by[j].upos != "PUNCT" for j in range(gi + 1, lo)) \
                     and any((by[k].deprel or "").split(":")[0] == "det" or (by[k].deprel or "") == "nmod:poss" for k in kids[gi]):
                 head_ = " ".join(by[j].form for j in range(sp[gi][0], gi + 1) if j in by)
-                # atu-method on 7ebfcd9 (framework l.28): the "my father Lehi" kind - a possessed "father" + a name -
-                # stays open, its S-c kept, until atu-nlp-wiki rules whether it is restrictive in form only
-                if (gv_.lemma or "").lower() == "father" and any((by[k].deprel or "") == "nmod:poss" for k in kids[gi]):
+                # atu-nlp-wiki w81 (571edb2; framework l.28, 1f22319): a possessor + father or mother + a PERSONAL name
+                # keeps its S-c - an interim [ours] rule under test against Stan's gold. A plural group name is no
+                # personal name ("their mother Gentiles", 1 Ne 13:17: the name's lemma differs from its form)
+                personal = (t.form or "").lower() == (t.lemma or "").lower()
+                if (gv_.lemma or "").lower() in ("father", "mother") and personal \
+                        and any((by[k].deprel or "") == "nmod:poss" for k in kids[gi]):
                     W79_APPOS_LOG.add((VERSE_TAG, head_, t.form, "open (kept)"))
                 else:
                     restrictive = True

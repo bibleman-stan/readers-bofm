@@ -42,3 +42,12 @@ w79 shrinks the floor's net effect from 46 oral verses (group B) to 14, but what
 **The floor stays a bar.**
 
 Reproduce: `SEAM_W79=1 [SEAM_W79_PARTS=…] [SEAM_MIN_WEIGHT=1 SEAM_BARE_PRON=1 SEAM_LONE_WORD=1] seam_sim.py <out>`.
+
+## After w81 (atu-nlp-wiki 571edb2; framework l.28, 1f22319)
+
+A possessor + *father* or *mother* + a personal name keeps its S-c. This is an interim [ours] rule under test against Stan's gold. The appos part excludes **by that form**: a plural group name is no personal name, read as the name's lemma differing from its form. Calibrated: 1 Ne 8:14 and Alma 4:4 keep S-c; 1 Ne 13:17 "their mother Gentiles" and Mosiah 2:30 "my son Mosiah" do not.
+
+- **The form catches 38 sites**, listed in the run's `w79-appos.txt` as "open (kept)", for the gold rule-under-test list:
+  1 Ne 1:4, 1:5, 5:1, 5:6 (×2), 5:10, 5:14, 5:16, 7:1, 8:14, 15:18, 18:17; 2 Ne 1:1, 4:12; Jacob 2:34; Jarom 1:1; Omni 1:1; Mosiah 1:4, 2:32, 2:34; Alma 4:4, 5:3, 5:11, 9:9, 13:15, 17:6, 18:36, 36:22, 56:3; Hel 5:5, 8:22; 3 Ne 10:17, 20:22; Mormon 8:1; Ether 7:9, 13:11; Moroni 7:1, 8:1.
+- **Not caught:** Ether 7:15 "his father Corihor", which the wiki's audit names. The parse does not make it an appositive there.
+- **appos with w81:** oral 21 verses, Skousen 22 / 5 (excl 22 / 5); silent 16 verses, 12 / 9 (excl 12 / 9). 154 appositions open no S-c.

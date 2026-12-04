@@ -3101,9 +3101,37 @@ _QUANT = {"much", "many", "few", "more", "most", "all", "both", "every", "each",
 CURRENT_BAND = None   # the band simulate is laying out (for band-specific held cases)
 
 
+def g1_join(lines, sents):
+    """SEAM_G1 for the INPUT's own lines (atu-method's verdict on NUM_BAR + LONE_WORD): l.76 bars a lone line wherever
+    it came from - an input line of only conjuncts, interjections or an address ("Nevertheless,", 2 Ne 11:3; "O
+    Lord,", Ether 12:29) joins the line of the clause it opens. A whole-sentence address (m33 / m65) stands."""
+    if len(lines) < 2:
+        return lines
+    v = Verse(lines, sents)
+    out, acc, k = [], 0, 0
+    spans_ = []
+    for ln in lines:
+        spans_.append((acc, acc + len(al(ln)))); acc += len(al(ln))
+    while k < len(lines):
+        a, b = spans_[k]
+        w = [x for x in v.toks(a, b) if x.upos != "PUNCT"]
+        if k + 1 < len(lines) and w and all(_address_like(x, v) for x in w) and not _whole_sentence(w, v):
+            G1_JOINED.add((CURRENT_VERSE, lines[k]))
+            lines = lines[:k] + [lines[k] + " " + lines[k + 1]] + lines[k + 2:]
+            spans_ = spans_[:k] + [(a, spans_[k + 1][1])] + spans_[k + 2:]
+            continue
+        out.append(lines[k]); k += 1
+    return out
+
+
+G1_JOINED = set()
+
+
 def simulate(lines, sents, band):
     global CURRENT_BAND
     CURRENT_BAND = band
+    if G1:
+        lines = g1_join(lines, sents)
     if GEN_MOVE:
         lines = move_gen_breaks(lines, sents)
     out, added = _simulate_all(lines, sents, band)
@@ -3176,10 +3204,28 @@ def _address_like(x, v):
     s = _sent_of(x, v)
     if s is None:
         return False
+    # a verbless sentence headed by a noun or name is an address by its structure: the parse makes "O Lord," a sentence
+    # of its own with "Lord" as root (Ether 12:29)
+    if not any(t.upos in ("VERB", "AUX") for t in s) and (x.deprel or "") == "root" and x.upos in ("NOUN", "PROPN"):
+        return True
+    if x.upos in ("VERB", "AUX"):
+        return False                    # a verb is never part of an address line
     by_ = {int(t.id): t for t in s}
+    # the vocative particle O marks its head as an address whatever relation the parse gives it ("O Lord, / thy
+    # righteous will be done", Ether 12:29: "O" as case, "Lord" as the subject of "be done") - when the head is a name,
+    # "ye" / "thou", or a noun without a definite or demonstrative determiner: "O the wisdom of God" is an
+    # exclamation, not an address (2 Ne 9:8)
+    has_o = lambda k: any((t.form or "").lower() == "o" and t.head and int(t.head) == k for t in s)
+    no_def = lambda k: not any((t.form or "").lower() in ("the", "this", "that", "these", "those") and t.head
+                               and int(t.head) == k for t in s)
     seen, a = set(), x
     while a is not None and int(a.id) not in seen:
         seen.add(int(a.id))
+        if a is not x and a.upos in ("VERB", "AUX"):
+            return False                # the climb stops at a verb: a clause hung under an address is no address
+        if has_o(int(a.id)) and (a.upos == "PROPN" or (a.form or "").lower() in ("ye", "thou")
+                                 or (a.upos == "NOUN" and no_def(int(a.id)))):
+            return True
         # the parse often tags an address "dislocated" ("And now my brethren, / if ye were", 1 Ne 16:3)
         if (a.deprel or "").split(":")[0] in ("vocative", "dislocated"):
             return True
@@ -3188,10 +3234,16 @@ def _address_like(x, v):
 
 
 def _whole_sentence(side, v):
-    """m33 / m65: the side is a whole sentence (every word of the one sentence it lies in)."""
+    """m33 / m65: the side is a whole-turn ADDRESS - every word of the one sentence it lies in, with an addressee in it.
+    A lone conjunct or interjection the parse makes a sentence of its own ("Nevertheless,", 2 Ne 11:3; "Hosanna!") is
+    no address and is not exempt."""
+    # framework l.55 (m33): "a form of address that is the quoted speaker's whole turn" - the whole quotation; inside a
+    # longer turn it stays with its clause (m65). Read here as: a whole-sentence address with nothing after it in the
+    # verse ("O Lord," at Ether 12:29 opens a longer prayer and is not exempt)
     s = _sent_of(side[0], v)
     return s is not None and all(any(y is x for y in s) for x in side) and \
-        len(side) == sum(1 for t in s if t.upos != "PUNCT")
+        len(side) == sum(1 for t in s if t.upos != "PUNCT") and any(x.upos in ("NOUN", "PROPN", "PRON") for x in side) \
+        and s is v.sents[-1]
 
 
 G7 = os.environ.get("SEAM_G7", "0") == "1"   # the complement bar: not the a73 frame's pass; only at the complement's start
@@ -3271,7 +3323,7 @@ PERC_ACL = os.environ.get("SEAM_PERC_ACL", "0") == "1"   # l.61: a participle hu
 BARE_PRON = os.environ.get("SEAM_BARE_PRON", "0") == "1"   # m105: a vocative / dislocated bare pronoun subject
 # atu-method's two-lens verdict on SEAM_BARE_PRON (2026-12-03): these keep their default output (m41) until their class is
 # fixed. 2 Ne 4:12, Alma 9:31 and 1 Ne 18:22 were released by SEAM_G7
-BP_HELD = {"1nephi 5:6": "'my mother, / Sariah' - restrictive by form, no seam (l.28)",
+BP_HELD = {"1nephi 5:6": "'did my father, Lehi, / comfort' - m117 misses it (w81 keeps 'my mother, Sariah' open)",
            "2nephi 17:1": "a subject conjunct before its aside - m105 keys on nsubj only (G4)",
            "2nephi 31:1": "'my beloved brethren.' alone (l.76)",
            "mosiah 2:30": "a member sharing a postmodifier (l.65)",
@@ -3814,6 +3866,13 @@ def calibrate_new(get):
             "calibration: SEAM_G1 must bar Alma 33:21 'O my brethren, /'"
         assert "never stands alone" not in g1_why("moroni", (8, 30), "Farewell, my son", " or shall meet you again"), \
             "calibration: SEAM_G1 must not bar Moroni 8:30 '… until I shall write unto you, / or shall meet you again'"
+        # the input's own lone lines join the clause they open: 2 Ne 11:3 "Nevertheless," and Ether 12:29 "O Lord,"
+        for bk, cv, lone in (("2nephi", (11, 3), "Nevertheless,"), ("ether", (12, 29), "O Lord,")):
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            lines_, sents_ = get(bk, cv)
+            assert lone in [ln.strip() for ln in lines_], f"calibration: SEAM_G1 - {bk} {cv}'s input has no lone '{lone}'"
+            out = simulate(lines_, sents_, "oral")[0]
+            assert lone not in [ln.strip() for ln in out], f"calibration: SEAM_G1 must join {bk} {cv}'s lone '{lone}' ({out[:3]})"
     # SEAM_G7: 2 Ne 4:12's "… which was in him, / he waxed old" is not a complement cut (the a73 frame's "pass" governs
     # nothing); 1 Ne 1:8 "he thought / he saw God" still is
     if G7:
@@ -3869,6 +3928,10 @@ def calibrate_new(get):
             assert not s_c_at("mosiah", (2, 30), " Mosiah is a king"), "calibration: w79 appos - Mosiah 2:30 'my son / Mosiah' opens no S-c"
             assert s_c_at("1nephi", (18, 13), " yea, a great and terrible tempest"), \
                 "calibration: w79 appos - 1 Ne 18:13's contentful appositive keeps its S-c"
+            # w81: a possessor + father / mother + a personal name keeps its S-c; "their mother Gentiles" is no name
+            assert s_c_at("1nephi", (8, 14), " Sariah"), "calibration: w81 - 1 Ne 8:14 'your mother / Sariah' keeps S-c"
+            assert s_c_at("alma", (4, 4), " Alma."), "calibration: w81 - Alma 4:4 'his father / Alma' keeps S-c"
+            assert not s_c_at("1nephi", (13, 17), " Gentiles"), "calibration: w81 - 1 Ne 13:17 'their mother / Gentiles' is excluded"
     # SEAM_COMPOUND_SUB (l.59): Alma 36:30 "that inasmuch / as ye shall keep" is barred; 1 Ne 8:25 "they did cast their
     # eyes about / as if they were ashamed" (a plain adverb before an as-clause) is not
     if COMPOUND_SUB:
@@ -4393,6 +4456,10 @@ def main():
     (out_dir / "split-drops.txt").write_text("\n".join(f"{v}\t{off}\t{ln}" for v, off, ln in drops) + "\n", encoding="utf-8")
     print(f"SPLIT_DROPS: {len(drops)} chosen breaks the layout could not take, in "
           f"{len({d[0] for d in drops})} verses:", sorted({d[0] for d in drops}) or "none")
+    if G1:
+        rows = sorted({r for r in G1_JOINED if r[0]}, key=str)
+        (out_dir / "g1-joined-input.txt").write_text("\n".join(f"{v}\t{ln}" for v, ln in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_G1: {len(rows)} lone input lines joined to the clause they open (g1-joined-input.txt)")
     if _w79("appos"):
         rows = sorted({r for r in sp.W79_APPOS_LOG if r[0]}, key=str)
         (out_dir / "w79-appos.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
