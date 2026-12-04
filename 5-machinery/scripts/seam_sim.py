@@ -1308,6 +1308,27 @@ def _anacoluthon(v_, by, kids, span):
     f1, f2 = (t1.form or "").lower(), (t2.form or "").lower()
     if t2.upos != "PRON" or not ((t1.upos == "PRON" and f1 == f2) or (t1.upos in ("NOUN", "PROPN") and f2 in _PERS3)):
         return None
+    # the lenses on the first build (2026-12-04): a resumed MAIN clause only - no subordinator on the verb (Ether 6:22
+    # "desired of them / that they should", Ether 13:5's fronted "after" clause); the resumer outside the topic's own span
+    # (Jacob 4:2 "whatsoever things we write"); a noun topic agreeing in number (Mosiah 11:11 "the seats … / he did ornament":
+    # a fronted object, not a topic)
+    # a subordinator BEFORE the topic introduces the whole construction ("it came to pass that Ammon, …, therefore he
+    # perceived", Alma 18:16); one AFTER it puts the second subject in a subordinate clause (Ether 6:22)
+    if any((by[c].deprel or "") == "mark" and c > subs[0] for c in kids.get(v_, [])):
+        return None
+    if span[subs[0]][0] <= subs[1] <= span[subs[0]][1]:
+        return None
+    # a "topic" opened by a subordinator other than the frame's "that" sits inside a subordinate clause ("--after it
+    # should be destroyed / it should be built up again", Ether 13:5)
+    j0 = span[subs[0]][0] - 1
+    while j0 in by and by[j0].upos == "PUNCT":
+        j0 -= 1
+    if j0 in by and by[j0].upos == "SCONJ" and (by[j0].form or "").lower() != "that":
+        return None
+    if t1.upos in ("NOUN", "PROPN"):
+        plural = (f1 != (t1.lemma or "").lower() and f1.endswith(("s", "en"))) or f1.endswith("ites")
+        if plural != (f2 in ("they", "them")):
+            return None
     hi1 = span[subs[0]][1]
     lo2 = span[subs[1]][0]
     aside = [k for k in by if hi1 < k < lo2 or (subs[0] < k <= hi1 and k != subs[0])]
@@ -1315,7 +1336,12 @@ def _anacoluthon(v_, by, kids, span):
                and sum(1 for j in range(span[k][0], span[k][1] + 1) if j in by and by[j].upos != "PUNCT") >= 3]
     if not clauses:
         return None
-    j = max(span[c][1] for c in clauses if span[c][1] < lo2) + 1 if any(span[c][1] < lo2 for c in clauses) else None
+    # the seam follows the last NONFINITE aside ("I, Nephi, being grieved …, / therefore I spake"); a finite subordinate
+    # clause before the resumption belongs to the resumed clause ("the Jerusalem from whence Lehi should come-- / after it
+    # should be destroyed it should be built up again", Ether 13:5), so without a nonfinite aside the seam follows the topic
+    nonfin = [c for c in clauses if span[c][1] < lo2 and not any((by[m].deprel or "") == "mark" for m in kids.get(c, []))
+              and not (span[subs[0]][0] <= c <= span[subs[0]][1])]
+    j = (max(span[c][1] for c in nonfin) + 1) if nonfin else (hi1 + 1 if any(span[subs[0]][0] <= c <= hi1 for c in clauses) else None)
     while j is not None and j in by and by[j].upos == "PUNCT":
         j += 1
     return j if j is not None and j in by and j <= subs[1] else None
@@ -4780,6 +4806,13 @@ def calibrate_new(get):
         assert any(x.startswith("therefore I spake") for x in out_), f"calibration: SEAM_G4_ANAC must keep 1 Ne 7:8 '/ therefore I spake' ({out_})"
         globals()["CURRENT_VERSE"] = None
         assert not any("S-f" in ty for ty in ga_seam("alma", (51, 4), " were angry with him")), "calibration: SEAM_G4_ANAC must open no seam at Alma 51:4"
+        # the first build's lens reverts (2026-12-04) are must-nots: no anacoluthon found there
+        for bk, cv in (("mosiah", (11, 11)), ("jacob", (4, 2)), ("2nephi", (3, 12)), ("ether", (6, 22)), ("ether", (13, 5))):
+            _l, _s = get(bk, cv)
+            for s_ in _s:
+                by_, kids_, sp_ = sp._tree(s_)
+                hits = [v_ for v_ in by_ if _anacoluthon(v_, by_, kids_, sp_) is not None]
+                assert not hits or (bk, cv) == ("ether", (13, 5)), f"calibration: SEAM_G4_ANAC must find no anacoluthon in {bk} {cv} ({hits})"
     # SEAM_PART_CONJ (w86): 1 Ne 2:16 splits before "nevertheless being large in stature" (Skousen agrees); 1 Ne 1:1 and
     # Stan's Mosiah 18:25 (coordinated infinitives, w61 / m108) keep their lines; every ANCHORS_SPLIT line of Stan's holds
     if os.environ.get("SEAM_PART_CONJ", "0") == "1":
