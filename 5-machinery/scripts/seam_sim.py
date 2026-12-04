@@ -3399,6 +3399,12 @@ def calibrate_new(get):
         finally:
             globals()["CURRENT_VERSE"] = saved
             LIFTS.clear()
+    # Stan's own 18:9 line (his w53 reaction): "… in all places that ye may be in, / even until death," - a must-keep in
+    # every run (atu-method, 2026-12-03: SEAM_W48_MEMBER undid it while the old 18:9 checks still passed)
+    globals()["CURRENT_VERSE"] = "mosiah 18:9"
+    out = simulate(*get("mosiah", (18, 9)), "oral")[0]
+    assert any(ln.rstrip().endswith("ye may be in,") and k + 1 < len(out) and out[k + 1].startswith("even until death")
+               for k, ln in enumerate(out)), f"calibration: Stan's Mosiah 18:9 '…ye may be in, / even until death' must keep ({out})"
     # SEAM_VETO_FRAME: silent Mosiah 18:32 keeps the purpose with its verb and breaks before the main clause
     if VETO_FRAME:
         globals()["CURRENT_VERSE"] = "mosiah 18:32"
