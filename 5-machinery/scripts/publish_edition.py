@@ -44,6 +44,43 @@ def apply_pins(folder):
     return done
 
 
+# Verses whose engine lines drifted from v5-published and failed the two-lens audit (atu-method's drift verdict on
+# 2ae96b6, 2026-12-03, PASS-WITH-EXCLUSIONS): each keeps its v5 lines (l.144 / m41: "published lines kept
+# meanwhile") until its engine fix passes. The lines are read from v5-published at publish time, so they cannot
+# drift; words are checked as for a pin.
+DRIFT_HELD = {
+    # one line of 60 counted words (l.139); loses the licensed break before "because of the excellent qualities";
+    # release when the "--but" elliptical conjunct / a61 round 3 fix passes
+    "alma 46:40": "drift verdict 2ae96b6: 60-word line",
+    # "unto me / of thy seed, upon all the face of the earth" is a fragment (l.127); drops l.128's ruled break;
+    # release when the relative-end-outranks-inside fix passes
+    "ether 1:43": "drift verdict 2ae96b6: relative-tail fragment",
+}
+
+
+def hold_drift(folder):
+    """Put each DRIFT_HELD verse's current v5-published lines into the laid-out folder. Returns the held names."""
+    done = []
+    for key in DRIFT_HELD:
+        book, cv = key.rsplit(" ", 1)
+        name = next(f.name for f in PUBLISHED.glob("*-v5.txt") if _norm(re.sub(r"^\d+-|-2020.*$", "", f.stem)) == _norm(book))
+        src = (PUBLISHED / name).read_text(encoding="utf-8").splitlines()
+        i = src.index(cv); j = i + 1
+        while j < len(src) and src[j].strip() and not re.fullmatch(r"\d+:\d+", src[j].strip()):
+            j += 1
+        keep = src[i + 1:j]
+        f = Path(folder) / name
+        L = f.read_text(encoding="utf-8").splitlines()
+        a = L.index(cv); b = a + 1
+        while b < len(L) and L[b].strip() and not re.fullmatch(r"\d+:\d+", L[b].strip()):
+            b += 1
+        assert " ".join(L[a + 1:b]).split() == " ".join(keep).split(), f"drift hold {key}: words differ - refused"
+        L[a + 1:b] = keep
+        f.write_text("\n".join(L) + "\n", encoding="utf-8")
+        done.append(key)
+    return done
+
+
 def blocks(text):
     out, cur = [], None
     for ln in text.splitlines():
@@ -71,6 +108,7 @@ def main():
             sys.exit("seam_sim failed (calibration or error): nothing written")
         oral = Path(td) / "oral"
         print("pinned:", ", ".join(apply_pins(oral)) or "none")
+        print("drift held at v5:", ", ".join(hold_drift(oral)) or "none")
         bad, lines_old, lines_new = 0, 0, 0
         for f in sorted(ASSEMBLED.glob("*-v5.txt")):
             A, B = blocks(f.read_text(encoding="utf-8")), blocks((oral / f.name).read_text(encoding="utf-8"))
