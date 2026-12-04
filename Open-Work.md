@@ -226,3 +226,24 @@ until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
 - **Ether 15:23** ends a line on *save* ("by the sword save / it were …"), against the step 2(a) bar.
 - **To v3/v4 (m41), not a rule:** Alma 43:3 "between the Nephites / and the Lamanites" and Alma 3:20 "by the Lamanites / and the Amlicites". Only the meaning of *between* / *by* ties the pair, and a word list would be a registry (l.279).
 - **Ship condition (w77, atu-method): SEAM_W57D cannot ship until R7 (or C5) passes w74 (b)'s 0.90 per opener, or Stan's Mosiah 18:32 splits.** Proposing it before then is a Stan decision; it goes to atu-method first. The run lists 18:32 and Alma 22:4 as ANCHOR AT RISK.
+
+## From atu-method's 2026-12-04 lens verdicts (queue order is atu-method's)
+
+- **Next batch: SEAM_M119 (R1-R5 + holds) with SEAM_LEMMA_FIX**, then the interaction check, both bands, and the diff to atu-method for its own read. The LEMMA_FIX narrowing is a class question, not yet built to ship. SEAM_MOTION_DIR (a motion verb's required phrase is directional only) is off by default: on its own it moves 10 verses, Skousen 5 toward / 7 away. It goes to atu-method / the wiki with "fled before X" and "dwelt in captivity".
+- **SEAM_HEAVY_PAIR (m127): cleared after the Mosiah 15:22 guard (2f1437a).** It ships with or after the M119 batch. Log a74 as superseded in the Decision-Log at the same time.
+- **SEAM_DO_AS rebuild** per the audited wiki rule (see the m-queue in atu-method's message).
+- **SEAM_TITLE_NAME, not cleared:** bar the far edge too. Reuse seam_probe.py's restrictive-by-form branch (the W79 appos part), calibrate the far edge, reset CURRENT_VERSE in the probe, and list 1 Ne 17:6 and Hel 3:37 as out of class.
+- **SEAM_INV_COP, not cleared:** `inv_cop_join` should join only when the fronted predicate is the whole previous line; otherwise move the predicate down. Fix its 1 Ne 2:1 calibration so it asserts that the frame break is taken.
+- **The speech-frame bar misfires (a class):**
+  - 1 Ne 2:1 "said unto him: / Blessed art thou" (direct discourse, l.61 carve-out);
+  - 1 Ne 9:1 "speak, / as he dwelt" (a time clause).
+- **Inherited m105 cuts:** the subject|verb breaks the generator made and the engine never removes. Examples: Mosiah 10:9 "…bear arms, / should gather", Alma 11:1 "…to be judges, / should receive". Measure them, then build an input pass that moves the member down rather than pulling lines up.
+- **A speech verb cut from its postposed subject** ("Thus saith / the Lord"): Alma 45:16, a 12:2 site in another book, and Alma 45:19 (l.60 / l.61). Also check 45:16's frame/quote fusion.
+- **Engine gaps:**
+  - (a) S-d after a fronted frame inside "it came to pass that …" is never generated: seam_probe.py compares against the root *came*. Ether 13:18 and Alma 47:13 are cases. High priority after M119.
+  - (b) The coordinator-aside bar (l.59) fires on fronted frames and participle clauses: 1 Ne 19:13, Alma 9:22, Mormon 1:3.
+  - (c) There is no seam at a fronted because-clause's far edge: Alma 32:13.
+- **a61 parse cases:**
+  - Alma 17:29 "this his heart" read as an object;
+  - Mormon 6:15, whose "and" is hung on "fallen", so no seam opens before "a few who had deserted";
+  - Mosiah 15:22, two nsubj on "come".
