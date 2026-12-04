@@ -2005,6 +2005,30 @@ def parallel_member(v, a, o, h, rel, by, kids, span):
 D4_SAMEWORD = os.environ.get("SEAM_D4_SAMEWORD", "0") == "1"
 
 
+W84_PARTS = set(os.environ.get("SEAM_W84_PARTS", "member").split(",")) if os.environ.get("SEAM_W84", "0") == "1" else set()
+
+
+def _cat(x):
+    """w84 membership: the category a conjoin shares with its fellow members - nominal, adjectival, verbal, else its tag."""
+    u = x.upos or ""
+    return "N" if u in ("NOUN", "PROPN", "PRON", "NUM") else "V" if u in ("VERB", "AUX") else u
+
+
+def _w84_series(h, hh, by, kids):
+    """The series the conj unit h belongs to (w84 (1), Quirk §13.82): the conjoins under hh of h's own category, hh itself
+    when it shares it, and their own conj children of that category ("firm / and steadfast" under "firm") - never a
+    conjoin of another category ("like unto this valley, firm and steadfast, and immovable": the noun is no member of the
+    adjectives' series, 1 Ne 2:10)."""
+    c = _cat(by[h])
+    mem = [k for k in kids.get(hh, []) if (by[k].deprel or "").startswith("conj") and _cat(by[k]) == c]
+    if _cat(by[hh]) == c:
+        mem.append(hh)
+    for k in list(mem):
+        if k != hh:
+            mem += [j for j in kids.get(k, []) if (by[j].deprel or "").startswith("conj") and _cat(by[j]) == c and j not in mem]
+    return sorted(set(mem))
+
+
 def series_member(h, rel, by, kids, span):
     """w60 (ii): the unit at the seam is the third or later of a run of sister units of the same type
     (same head, same relation, same opener role and slot), each starting where the one before ends,
@@ -2918,9 +2942,11 @@ def score(v, a, o, b, tys, s, i):
     if "S-b" in tys and not CLAUSE_CONJ_NOW:
         hh = int(t.head) if t.head else None
         is_member = lambda k: (by[k].deprel or "").startswith("conj") and not (CONJ_CLAUSE and any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl")) for c in kids.get(k, [])))
-        if hh in by and sum(1 for k in kids[hh] if is_member(k)) >= 2:
+        w84m = "member" in W84_PARTS and hh in by and (by[h].deprel or "").startswith("conj")
+        ser = _w84_series(h, hh, by, kids) if w84m else None
+        if hh in by and ((len(ser) >= 3) if w84m else sum(1 for k in kids[hh] if is_member(k)) >= 2):
             sc += d4w(t, False); why.append("[ours] series of three or more (D4; the N=3+ cliff, w46) (+1)")
-            if (id(s), hh) in BROKEN_SERIES:
+            if (id(s), hh, _cat(by[h])) in BROKEN_SERIES if w84m else (id(s), hh) in BROKEN_SERIES:
                 sc += W48; why.append(f"[ours w48] the series is already broken: members alike (+{W48})")
             # w48's other half: all or none. A member that cannot stand as a line (under 3 words:
             # "and redemption,") holds the whole series; members sharing the first one's determiner
@@ -2938,7 +2964,7 @@ def score(v, a, o, b, tys, s, i):
             def np_member(k):
                 return by[k].upos in ("NOUN", "PROPN", "PRON", "NUM") or any((by[c].deprel or "") == "case" for c in kids[k])
             pool = [h] if (W48_MEMBER and (by[h].deprel or "").startswith("conj") and int(by[h].head or 0) == hh) else \
-                ([] if W48_MEMBER else [k for k in kids[hh] if is_member(k) and k != h])
+                ([] if W48_MEMBER else [k for k in (ser if w84m else kids[hh]) if (w84m or is_member(k)) and k != h])
             short = [k for k in pool
                      if not (first_det and not any((by[c].deprel or "") in DETS for c in kids[k]))
                      and (words(k) < MIN_SIDE or (W48_PHRASE and (not W48_NP or np_member(k)) and not any(
@@ -3398,7 +3424,13 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         return [(a, b, None)]
     h, by, _kids, _span = _unit_head(s, i)
     if (by[h].deprel or "").startswith("conj") and by[h].head:
-        BROKEN_SERIES.add((id(s), int(by[h].head)))
+        if "member" in W84_PARTS:
+            # w84 (1): broken only by a line end BETWEEN two of the series' own members - not before its first member
+            # ("this valley, / firm and steadfast, and immovable" breaks no series, 1 Ne 2:10)
+            if int(by[h].head) in by and any(k < h for k in _w84_series(h, int(by[h].head), by, _kids)):
+                BROKEN_SERIES.add((id(s), int(by[h].head), _cat(by[h])))
+        else:
+            BROKEN_SERIES.add((id(s), int(by[h].head)))
     left = split_line(v, a, o, band, depth + 1)
     right = split_line(v, o, b, band, depth + 1)
     # atu-method m91 rev 4, class 1 (vii): an aside broken off before it is broken off after it,
@@ -4545,6 +4577,18 @@ def calibrate_new(get):
     # SEAM_DO_AS / SEAM_PREP_MANIFEST (Stan 2026-12-04): 1 Ne 2:3 "wherefore he did / as the Lord commanded him" is barred,
     # and its earlier seam "of the Lord, / wherefore he did" is not; 1 Ne 1:19 "manifested plainly / of the coming of a
     # Messiah" opens no open seam, while "testified / of their wickedness" elsewhere is untouched by the addition
+    # SEAM_W84 (member): Stan's 1 Ne 2:10 trio on one line, keeping "valley, /"; Stan's Mosiah 18:9 "… ye may be in, / even
+    # until death," holds (both bands)
+    if "member" in W84_PARTS:
+        for band in ("oral", "silent"):
+            globals()["CURRENT_VERSE"] = "1nephi 2:10"
+            out_ = [x.strip() for x in simulate(*get("1nephi", (2, 10)), band)[0]]
+            assert "firm and steadfast, and immovable in keeping the commandments of the Lord!" in out_ and \
+                any(x.endswith("this valley,") for x in out_), f"calibration: SEAM_W84 must join 1 Ne 2:10's trio, keeping 'valley, /' ({band}: {out_})"
+            globals()["CURRENT_VERSE"] = "mosiah 18:9"
+            out_ = [x.strip() for x in simulate(*get("mosiah", (18, 9)), band)[0]]
+            assert any(x.startswith("even until death") for x in out_), f"calibration: SEAM_W84 must keep Mosiah 18:9 '/ even until death,' ({band}: {out_})"
+        globals()["CURRENT_VERSE"] = None
     # SEAM_SPEECH_ADJ: 1 Ne 2:17 "spake unto Sam, / making known" and 1 Ne 9:1 "speak, / as he dwelt" are not speech-frame
     # cuts; "I say unto you, / there are" (Alma 60:12, 3 Ne 19:36) still is
     if SPEECH_ADJ:
