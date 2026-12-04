@@ -313,11 +313,17 @@ def required_pp(h, by, kids):
                 and (v.deprel or "").startswith("xcomp")) or (lem == "come" and any(
                 (by[c].lemma or "").lower() == "pass" and (by[c].deprel or "").startswith("xcomp") for c in ck)):
             return None
-        if lem in ("come", "go", "enter") and any(c > h and ((by[c].deprel or "") == "compound:prt" or (
-                (by[c].deprel or "").startswith("advmod") and (by[c].form or "").lower() in ("forth", "out", "in"))) for c in ck):
+        # the particle is forth / out / in only (l.42ff): "go down / into the ship", "came up / upon the north" keep the bar
+        if lem in ("come", "go", "enter") and any(c > h and (by[c].form or "").lower() in ("forth", "out", "in") and (
+                (by[c].deprel or "") == "compound:prt" or (by[c].deprel or "").startswith("advmod")) for c in ck):
             return None
         if lem in ("come", "go"):
-            if any(c > h and (by[c].deprel or "").startswith("conj") and by[c].upos == "VERB" for c in ck):
+            # "came and stood": the coordinated verb comes before any phrase of come / go's own - not a later clause's
+            # verb ("they had come to an agreement that they would not go", "and came to a place … and", "I come to that
+            # faith …; and I will tell")
+            obls = [c for c in ck if c > h and (by[c].deprel or "").split(":")[0] == "obl"]
+            if any(c > h and (by[c].deprel or "").startswith("conj") and by[c].upos == "VERB"
+                   and (not obls or c < min(obls)) for c in ck):
                 return None
             post = [c for c in post if {(by[m].form or "").lower() for m in kids.get(c, [])
                                         if (by[m].deprel or "") in ("case", "fixed")} & DIRECTIONAL]
