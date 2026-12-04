@@ -5161,21 +5161,46 @@ def calibrate_new(get):
             out = simulate(*get("1nephi", (1, 6)), band)[0]
             assert any(ln.startswith("and because of the things which he saw") for ln in out), \
                 f"calibration: SEAM_CONJ_CLAUSE must start a line at 1 Ne 1:6 '/ and because of the things' ({band}: {out})"
-        # F1-F4 + (6) anchors (atu-method 2026-12-04, from the lens-(c) reverts) are typed S-a: gapped (2 Ne 12:3,
-        # 3 Ne 25:6, 2 Ne 8:3), own subject (2 Ne 9:41), verbless "and this because" (Morm 5:15, Alma 59:12, Hel 13:23)
-        for bk, cv, ph in (("2nephi", (12, 3), " and the word of the Lord from Jerusalem"), ("3nephi", (25, 6), " and the heart of the children"),
-                           ("2nephi", (8, 3), " and her desert like"), ("2nephi", (9, 41), " for the Lord God is his name"),
-                           ("mormon", (5, 15), " and this because"), ("alma", (59, 12), " and this because"), ("helaman", (13, 23), " and this because")):
+            if SHARED_OBJ:
+                assert "and he saw and heard much;" in [ln.strip() for ln in out], \
+                    f"calibration: SEAM_CONJ_CLAUSE + SHARED_OBJ - 1 Ne 1:6 'and he saw and heard much;' ({band}: {out})"
+        # the narrowed rule (atu-method 2026-12-04): must-finds typed S-a; must-nots typed non-S-a (F2 removed; Alma 11:39's
+        # second nsubj); 2 Ne 15:20's gapped conjoin keeps its licence (S-b, m37 (a), l.301) and is not taken; Hel 13:23
+        # is a watch while it waits on a61
+        def cc_types(bk, cv, ph):
             globals()["CURRENT_VERSE"] = None
             l_, s_ = get(bk, cv)
             j_ = " ".join(l_)
             vv_ = Verse([j_], s_)
             o_ = len(al(j_[:j_.index(ph)]))
-            assert any("S-a" in ty for oo, ty, s2_, i2_ in vv_.cands if oo == o_), \
-                f"calibration: SEAM_CONJ_CLAUSE must type {bk} {cv} '{ph.strip()}' S-a"
-            if SHARED_OBJ:
-                assert "and he saw and heard much;" in [ln.strip() for ln in out], \
-                    f"calibration: SEAM_CONJ_CLAUSE + SHARED_OBJ - 1 Ne 1:6 'and he saw and heard much;' ({band}: {out})"
+            return set().union(*[ty for oo, ty, s2_, i2_ in vv_.cands if oo == o_]) if any(oo == o_ for oo, *_ in vv_.cands) else set()
+        for bk, cv, ph in (("2nephi", (9, 41), " for the Lord God is his name"), ("mormon", (5, 15), " and this because"),
+                           ("alma", (59, 12), " and this because")):
+            assert "S-a" in cc_types(bk, cv, ph), f"calibration: SEAM_CONJ_CLAUSE must type {bk} {cv} '{ph.strip()}' S-a"
+        # a must-not is CONJ_CLAUSE's own S-a: typed S-a with the switch on and not with it off (seam_probe reads the switch
+        # at call time). Jacob 4:13 "and of things / as they really will be" is not one: its S-a is the base far edge of
+        # "as they really are" - an SA_DEFAULT revert, reported with that switch
+        def cc_own_sa(bk, cv, ph):
+            on_ = cc_types(bk, cv, ph)
+            os.environ["SEAM_CONJ_CLAUSE"] = "0"
+            try:
+                off_ = cc_types(bk, cv, ph)
+            finally:
+                os.environ["SEAM_CONJ_CLAUSE"] = "1"
+            return "S-a" in on_ and "S-a" not in off_
+        for bk, cv, ph in (("alma", (30, 29), " and the chief judge who was governor"), ("alma", (11, 39), " and all things which in them are"),
+                           ("2nephi", (15, 20), " and sweet for bitter"), ("3nephi", (25, 6), " and the heart of the children")):
+            assert not cc_own_sa(bk, cv, ph), f"calibration: SEAM_CONJ_CLAUSE must not type {bk} {cv} '{ph.strip()}' S-a"
+        assert "S-b" in cc_types("2nephi", (15, 20), " and sweet for bitter"), \
+            "calibration: SEAM_CONJ_CLAUSE - 2 Ne 15:20's gapped conjoin keeps its licence (S-b; m37 (a), l.301)"
+        globals()["CURRENT_VERSE"] = "2nephi 15:20"
+        for band in BANDS:
+            out_ = [x.strip() for x in simulate(*get("2nephi", (15, 20)), band)[0]]
+            assert not any(x.startswith("and sweet for bitter") for x in out_), \
+                f"calibration: SEAM_CONJ_CLAUSE - 2 Ne 15:20 'and sweet for bitter' is licensed but not taken ({band}: {out_})"
+        globals()["CURRENT_VERSE"] = None
+        print(f"watch (pending a61): SEAM_CONJ_CLAUSE Hel 13:23 'and this because' typed {sorted(cc_types('helaman', (13, 23), ' and this because'))}",
+              file=sys.stderr)
     # SEAM_G2 / G3 / G4 / G6: each guard's known case and its known non-case
     if G2 or G3 or G4 or G6:
         def g_why(bk, cv, before):
