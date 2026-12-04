@@ -1220,6 +1220,11 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # come ("Christ, whom / he has prepared"; "what / have you")
     if last in ("which", "whom", "whose", "what", "who") and lastw.head and int(lastw.head) >= i:
         return "[grammar] a relative or interrogative word is cut from its clause (whom / he has prepared)"
+    # SEAM_COMPOUND_SUB (framework l.59, atu-method on 3f07e51): a line may not end on a subordinator whose clause is
+    # still to come - nor on the first half of a compound one ("that inasmuch / as ye shall keep", Alma 36:30). The
+    # closed class of such first halves; the parse hangs "inasmuch" as an adverb on the main verb, so it is named
+    if COMPOUND_SUB and last in ("inasmuch", "insomuch", "forasmuch") and first2 in ("as", "that"):
+        return "[grammar] a compound subordinator is cut in two (that inasmuch / as ye shall keep)"
     # a bare pronoun or demonstrative cannot stand as a fronted object ("And this / he said"), nor a
     # bare pronoun subject be left at the line's end ("and they, / having supposed")
     # SEAM_BARE_PRON (m105, l.26; m123's reiterated subject): a personal pronoun the parse tags vocative or dislocated
@@ -3072,6 +3077,7 @@ F_PARTS = set(os.environ.get("SEAM_F_PARTS", "a63,m37").split(","))
 F_A63 = os.environ.get("SEAM_F_A63", "1") == "1"
 REL_END = os.environ.get("SEAM_REL_END", "0") == "1"   # the Ether 1:43 drift hold: a relative's end outranks inside
 REL_END_LOG = set()
+COMPOUND_SUB = os.environ.get("SEAM_COMPOUND_SUB", "0") == "1"   # l.59: "inasmuch / as" is a subordinator cut in two
 L39 = os.environ.get("SEAM_L39", "0") == "1"   # framework l.39: S-h's own-dependent count drops possessives, adjectives
 BAR_SENT = os.environ.get("SEAM_BAR_SENT", "0") == "1"   # Jacob 4:13: a word-anywhere bar reads from the sentence start
 ELLIPSIS = os.environ.get("SEAM_ELLIPSIS", "0") == "1"   # the Alma 46:40 drift hold: an elliptical conjunct's adjunct
@@ -3653,6 +3659,21 @@ def calibrate_new(get):
     # SEAM_GROUP_F (w75): a63 keeps its +1 for 1 Ne 18:13 "a great storm, / yea, a great and terrible tempest" (an
     # appositive with dependents) and drops it for 1 Ne 13:16 "I, / Nephi" (a bare name); m37 (c) keeps its -3 for 1 Ne 13:7 "gold, / and silver"
     # (lexicalized: 27 corpus pairs) and drops it for "gold ... / and silks" (1 pair, not given)
+    # SEAM_COMPOUND_SUB (l.59): Alma 36:30 "that inasmuch / as ye shall keep" is barred; 1 Ne 8:25 "they did cast their
+    # eyes about / as if they were ashamed" (a plain adverb before an as-clause) is not
+    if COMPOUND_SUB:
+        def why_before(bk, cv, before):
+            lines, sents = get(bk, cv)
+            j_ = " ".join(lines)
+            vv = Verse([j_], sents)
+            o = len(al(j_[:j_.index(before)]))
+            c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+            assert c, f"calibration: SEAM_COMPOUND_SUB - no seam at {bk} {cv} before '{before}'"
+            return " ".join(score(vv, 0, o, len(al(j_)), *c[0])[2])
+        assert "compound subordinator" in why_before("alma", (36, 30), " as ye shall keep"), \
+            "calibration: SEAM_COMPOUND_SUB must bar Alma 36:30 'inasmuch / as'"
+        assert "compound subordinator" not in why_before("1nephi", (8, 25), " as if they were ashamed"), \
+            "calibration: SEAM_COMPOUND_SUB must not bar 1 Ne 8:25 'about / as if'"
     # SEAM_L39 (framework l.39): 1 Ne 7:12 "all things / according to his will" opens no S-h (a possessive is no
     # dependent); Mosiah 18:28 "of their own free will and good desires towards God" still does (towards God, w55)
     if L39:

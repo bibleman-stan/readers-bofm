@@ -205,6 +205,8 @@ until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
   - w50's save / except bar holds Alma 43:2 "no more … / except that they preached" [undecided], though the clause is finite (w50 was narrowed to phrases, 58368cb).
   - The speech-frame bar reads Hel 14:26's reason clause "; for he said unto me" as what "spoken" says (it is an advcl, not a complement).
   - A bar that reads the first side's words depends on where the line starts: Jacob 4:13's comparison bar fires inside the full line and not inside the sub-line the layout splits.
+- **A class with no rule yet: an *as*-clause postmodifying a noun** (Jacob 4:13 "of things / as they really will be"). No degree head governs its *as*, so it is not the comparison bar's (atu-method on 3f07e51). It needs its own class.
+- **a61 parse case: Alma 26:24** "as stiffnecked a people / as they are": *stiffnecked* is tagged VERB, so the comparison bar's degree test (the next word's class) misses this real correlative. Do not widen the test to verbs.
 - **a73 frame under positive signs, parked (atu-method's review of 197edd3, (c)):** how many "it came to pass" frames would two positive signs split if the frame were a join-default rather than never split? A separate measurement, not part of SEAM_SA_DEFAULT.
 - **Optional measurements, parked (w80; not to build now):**
   - (a) Quirk §13.98 p.978's closed class of pseudo-coordination first verbs (go / come / try / sit / stand / stop / run / lie and …) as a sign of one unit (Jacob 5:49 "go to / and hew");
