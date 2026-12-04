@@ -3047,6 +3047,10 @@ def _rel_pos(s, i):
         if (t.deprel or "") != "acl:relcl":
             continue
         lo, hi = span[k]
+        # the relative's span may open on its comma: the seam before its first WORD ("…, / which") is its opening
+        # edge, not inside it (atu-method's audit of f0b07c3: 9 of 15 rel-end verses)
+        while lo in by and by[lo].upos == "PUNCT" and lo < hi:
+            lo += 1
         if lo < i <= hi:
             ins.append(k)
         elif hi < i and all(by[m].upos == "PUNCT" for m in range(hi + 1, i) if m in by):
@@ -3644,6 +3648,17 @@ def calibrate_new(get):
     # SEAM_REL_END: Ether 1:43 breaks after the relative ("... unto me of thy seed, / upon all the face of the earth"),
     # never inside it ("unto me / of thy seed")
     if REL_END:
+        # the opening edge: Alma 11:44's seam right before ", which is one Eternal God" (after the relative's comma) is
+        # not inside that relative (the bug atu-method's audit found in f0b07c3)
+        _l, sents_ = get("alma", (11, 44))
+        for s_ in sents_:
+            for t_ in s_:
+                if (t_.deprel or "") == "acl:relcl" and (t_.form or "") == "is":
+                    by_, _k, span_ = sp._tree(s_)
+                    first = min(k for k in range(span_[int(t_.id)][0], span_[int(t_.id)][1] + 1)
+                                if k in by_ and by_[k].upos != "PUNCT")
+                    assert (by_[first].form or "").lower() == "which" and int(t_.id) not in _rel_pos(s_, first)[0], \
+                        "calibration: SEAM_REL_END - the seam before a relative's 'which' is not inside it (Alma 11:44)"
         globals()["CURRENT_VERSE"] = "ether 1:43"
         for band in BANDS:
             out = simulate(*get("ether", (1, 43)), band)[0]
@@ -4026,6 +4041,12 @@ def main():
         moved = sorted({(v, a, b) for v, a, b in GEN_MOVED if v}, key=str)
         (out_dir / "gen-moved.txt").write_text("\n".join(f"{v}\t{a} -> {b}" for v, a, b in moved) + "\n", encoding="utf-8")
         print(f"SEAM_GEN_MOVE: {len(moved)} generator breaks moved, in {len({m[0] for m in moved})} verses")
+    # A1: a chosen break the layout could not take (a dash-joined token, without SEAM_DASH_SPLIT) is never silent -
+    # every run prints the count and writes the list (atu-method's audit of f0b07c3: Mosiah 10:12, 2 Ne 26:8 went unseen)
+    drops = sorted({(v or "(calibration)", off, ln) for v, ln, off in SPLIT_DROPS}, key=str)
+    (out_dir / "split-drops.txt").write_text("\n".join(f"{v}\t{off}\t{ln}" for v, off, ln in drops) + "\n", encoding="utf-8")
+    print(f"SPLIT_DROPS: {len(drops)} chosen breaks the layout could not take, in "
+          f"{len({d[0] for d in drops})} verses:", sorted({d[0] for d in drops}) or "none")
     if SA_DEFAULT:
         (out_dir / "sa-default.txt").write_text("\n".join(f"{v}\t{b}\t{o}" for v, b, o in sorted(SA_LOG, key=str)) + "\n", encoding="utf-8")
         print(f"SEAM_SA_DEFAULT ({','.join(sorted(SA_PARTS))}): {len(SA_LOG)} S-a breaks taken that the threshold refused "

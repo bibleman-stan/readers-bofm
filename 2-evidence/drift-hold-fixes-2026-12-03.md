@@ -30,6 +30,12 @@ The changes:
   - Alma 62:42: "until they were sufficiently strong, / he returned".
   - Mosiah 10:12: "a blood-thirsty people, / believing in the tradition of their fathers, which is this--Believing …". This new line is **27 words**, past 25: the break moves to a seam inside the dash-joined token "this--Believing", which the layout cannot split without `SEAM_DASH_SPLIT`.
 
+**Corrected after atu-method's audit (2026-12-03).** `_rel_pos` counted the seam right before a relative's *which* as inside the relative, because the relative's span opens on its comma. Now fixed, with a calibration on Alma 11:44's ", / which is one Eternal God". After the fix:
+- **Oral:** unchanged, 4 verses. **Cleared.** Ether 1:43 is byte-identical to v5.
+- **Silent:** 6 verses. Mosiah 10:12 and Alma 11:44 no longer change. **Silent Mosiah 2:20 is held**: its join comes from a misparse.
+- **Mormon 3:14 is not a repair.** "Savior Jesus Christ" rejoins, but the break still cuts *sworn* from its content clause: an a61 parse case.
+- Ether 1:43's DRIFT_HELD is released in the same change that turns `SEAM_REL_END` on for the publish run. All four oral verses are on Stan's sheet.
+
 ## Alma 46:40: a misparse, then a missing seam
 
 **Diagnosis.** The 60-word line is the parse first.
