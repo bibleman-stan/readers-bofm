@@ -52,16 +52,22 @@ DRIFT_HELD = {
     # one line of 60 counted words (l.139); loses the licensed break before "because of the excellent qualities";
     # release when the "--but" elliptical conjunct / a61 round 3 fix passes
     "alma 46:40": "drift verdict 2ae96b6: 60-word line",
-    # "unto me / of thy seed, upon all the face of the earth" is a fragment (l.127); drops l.128's ruled break;
-    # release when the relative-end-outranks-inside fix passes
-    "ether 1:43": "drift verdict 2ae96b6: relative-tail fragment",
 }
+# "unto me / of thy seed, upon all the face of the earth" was a fragment (l.127): released with SEAM_REL_END (cleared in
+# the oral band by atu-method's lenses, dd9fca4), which ships in edition-flags.json
+if os.environ.get("SEAM_REL_END", "0") != "1" and \
+        json.loads((REPO / "5-machinery/scripts/edition-flags.json").read_text(encoding="utf-8"))["flags"].get("SEAM_REL_END") != "1":
+    DRIFT_HELD["ether 1:43"] = "drift verdict 2ae96b6: relative-tail fragment"
 
 
 def hold_drift(folder):
     """Put each DRIFT_HELD verse's current v5-published lines into the laid-out folder. Returns the held names."""
     done = []
-    for key in DRIFT_HELD:
+    # an increment's interaction holds (edition-flags.json "holds"): verses where the shipped switches together give a
+    # layout no single switch gave alone keep their published lines until that interaction is audited
+    holds = dict(DRIFT_HELD)
+    holds.update(json.loads((REPO / "5-machinery/scripts/edition-flags.json").read_text(encoding="utf-8")).get("holds", {}))
+    for key in holds:
         book, cv = key.rsplit(" ", 1)
         name = next(f.name for f in PUBLISHED.glob("*-v5.txt") if _norm(re.sub(r"^\d+-|-2020.*$", "", f.stem)) == _norm(book))
         src = (PUBLISHED / name).read_text(encoding="utf-8").splitlines()
@@ -100,6 +106,16 @@ def main():
     dry = "--dry-run" in sys.argv
     if "--pins-only" in sys.argv:          # apply the pins to the current edition, no simulation run
         print("pinned:", ", ".join(apply_pins(PUBLISHED)) or "none"); return
+    # the edition is laid out with exactly the shipped switches (edition-flags.json): an environment that overrides one,
+    # or sets an unshipped SEAM_ switch, would publish an edition no file records - refused
+    sys.path.insert(0, str(REPO / "5-machinery/scripts"))
+    import edition_flags
+    shipped = edition_flags.load()
+    stray = sorted(k for k in os.environ if k.startswith("SEAM_") and k not in shipped)
+    if edition_flags.overrides() or stray:
+        sys.exit(f"publish refused: the environment overrides shipped flags {edition_flags.overrides()} or sets unshipped "
+                 f"ones {stray} - ship a switch by adding it to edition-flags.json")
+    print("edition flags:", ", ".join(f"{k}={v}" for k, v in sorted(shipped.items())) or "none")
     with tempfile.TemporaryDirectory() as td:
         r = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/seam_sim.py"), td],
                            cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")

@@ -45,6 +45,8 @@ if __name__ == "__main__" and (len(sys.argv) < 2 or sys.argv[1].startswith("-"))
 from collections import Counter
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import edition_flags                       # the shipped switches are the defaults (edition-flags.json); env overrides
+edition_flags.apply()
 import bofm_generate as g
 import seam_probe as sp
 import boundary_matrix as bm
@@ -3456,7 +3458,11 @@ BP_HELD = {"1nephi 5:6": "'did my father, Lehi, / comfort' - m117 misses it (w81
            "mosiah 2:30": "a member sharing a postmodifier (l.65)",
            "mosiah 3:5": "an extraposed relative (l.66, v3/v4)",
            "helaman 13:2": "a zero relative defines (l.66)"}
-_bp = lambda: BARE_PRON and CURRENT_VERSE not in BP_HELD
+# the three SEAM_G7 releases hold again while G7 is off (its atomicity lens rejected it as built, 2026-12-03)
+BP_HELD_NO_G7 = {"2nephi 4:12": "the frame's 'pass' read as a complement governor (G7)",
+                 "alma 9:31": "the frame's 'pass' read as a complement governor (G7)",
+                 "1nephi 18:22": "the frame's 'pass' read as a complement governor (G7)"}
+_bp = lambda: BARE_PRON and CURRENT_VERSE not in BP_HELD and (G7 or CURRENT_VERSE not in BP_HELD_NO_G7)
 LONE_WORD = os.environ.get("SEAM_LONE_WORD", "0") == "1"   # l.76: a lone interjection / address / function word
 LONE_LOG = set()        # lone conjunctive adverbs and one-word verbs, logged for atu-method
 HEAD_WEIGHT = os.environ.get("SEAM_HEAD_WEIGHT", "0") == "1"   # w75 group B: the those/such head as a weight
