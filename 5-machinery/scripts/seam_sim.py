@@ -289,8 +289,10 @@ def required_pp(h, by, kids):
     """The token id of the prepositional complement a LISTED verb (or selecting adjective) requires:
     its first obl after it."""
     v = by.get(h)
-    if v is None or ((v.lemma or "").lower() not in PREP_VERBS
-                     and not (v.upos == "ADJ" and (v.lemma or "").lower() in ADJ_PREP)):
+    listed = (v.lemma or "").lower() in PREP_VERBS if v is not None else False
+    if PREP_LIST and v is not None:
+        listed = ((v.lemma or "").lower() in PREP_VERBS | PREP_LIST_ON) and (v.lemma or "").lower() not in PREP_LIST_OFF
+    if v is None or (not listed and not (v.upos == "ADJ" and (v.lemma or "").lower() in ADJ_PREP)):
         return None
     # a passive verb's by-agent is an adjunct, never its required phrase ("had been spoken / by the mouth
     # of the holy prophets", Mosiah 18:19; atu-nlp-wiki sweep)
@@ -299,22 +301,36 @@ def required_pp(h, by, kids):
     post = sorted(c for c in kids.get(h, []) if c > h and (by[c].deprel or "").split(":")[0] == "obl"
                   and (by[c].deprel or "") != "obl:agent" and slot_of(c, by, kids) != "time"
                   and any((by[m].deprel or "") == "case" for m in kids.get(c, [])))
-    # SEAM_MOTION_DIR (atu-method's lens verdict on SEAM_LEMMA_FIX, 2026-12-04): a motion verb's required phrase is
-    # DIRECTIONAL - its goal, source or path (Quirk §9.15-9.17: to / into / from / out of / through / toward(s) ...).
-    # A manner or accompaniment phrase is an adjunct: "fled / in much confusion" (Alma 52:28), "fled / with a small
-    # number of his men" (46:33). The class, not a verb: every motion verb of the list. A motion verb with no
-    # directional phrase has no required phrase
-    if MOTION_DIR and (v.lemma or "").lower() in MOTION_VERBS_PREP:
-        post = [c for c in post if {(by[m].form or "").lower() for m in kids.get(c, [])
-                                    if (by[m].deprel or "") in ("case", "fixed")} & DIRECTIONAL
-                or any((by[m].deprel or "") == "case" and (by[m].form or "").lower() == "out" for m in kids.get(c, []))]
+    # SEAM_PREP_LIST (framework l.42ff as amended, atu-method 84ea2d9 / 4f18eda, on atu-nlp-wiki's audited grading 767771f;
+    # Quirk §10.9 (c)(i), §8.38, §16.3): come / go bar only their FIRST DIRECTION phrase, and none when a particle (forth,
+    # out, in) carries the direction ("come out / in the fulness of his wrath", 2 Ne 1:17) or a finite verb is coordinated
+    # with them ("came and stood"); "come to pass" is a chain - nothing after it is its required phrase ("came to pass /
+    # because of their rebellion", Alma 57:33); "enter in" is complete
+    if PREP_LIST:
+        lem = (v.lemma or "").lower()
+        ck = kids.get(h, [])
+        if (lem == "pass" and v.head and int(v.head) in by and (by[int(v.head)].lemma or "").lower() == "come"
+                and (v.deprel or "").startswith("xcomp")) or (lem == "come" and any(
+                (by[c].lemma or "").lower() == "pass" and (by[c].deprel or "").startswith("xcomp") for c in ck)):
+            return None
+        if lem in ("come", "go", "enter") and any(c > h and ((by[c].deprel or "") == "compound:prt" or (
+                (by[c].deprel or "").startswith("advmod") and (by[c].form or "").lower() in ("forth", "out", "in"))) for c in ck):
+            return None
+        if lem in ("come", "go"):
+            if any(c > h and (by[c].deprel or "").startswith("conj") and by[c].upos == "VERB" for c in ck):
+                return None
+            post = [c for c in post if {(by[m].form or "").lower() for m in kids.get(c, [])
+                                        if (by[m].deprel or "") in ("case", "fixed")} & DIRECTIONAL]
+        # 3 Ne 28:12's idiom: "the three who should tarry" (4 Ne 1:14, Morm 9:22) - tarry in a relative clause stands bare
+        if (v.form or "").lower().startswith("tarr") and (v.deprel or "").startswith("acl"):
+            return None
     return post[0] if post else None
 
 
-MOTION_DIR = os.environ.get("SEAM_MOTION_DIR", "0") == "1"
-MOTION_VERBS_PREP = {"go", "come", "enter", "return", "depart", "flee", "journey", "travel", "pass", "walk", "proceed",
-                     "ascend", "descend", "march", "sail"}     # the motion verbs of PREP_VERBS (its line 2) but "arrive", whose goal
-#                                                          is phrased as a position ("arrived in the land", "at")
+PREP_LIST = os.environ.get("SEAM_PREP_LIST", "0") == "1"
+PREP_LIST_OFF = {"flee", "depart", "return", "arrive"}      # stand bare in their motion sense ("and fled", Mosiah 19:12)
+PREP_LIST_ON = {"dwell", "tarry", "remain", "stay", "live"}  # a place or state fills the slot (Quirk §8.38 "lived in poverty");
+#                                                             the parse lemmatizes every "tarry" as stay
 # goal / source / path prepositions (Quirk §9.15-9.17); "in" / "on" / "at" are position, "with" accompaniment
 DIRECTIONAL = {"to", "unto", "into", "onto", "upon", "toward", "towards", "from", "out", "through", "throughout",
                "over", "across", "along", "up", "down", "by", "before", "after", "forth", "away", "round", "around",
@@ -3255,7 +3271,9 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             # join's own ceiling holds with M119 itself. It is the length of the LINE the join makes - the span's other
             # seams taken first - not of the span being split (that released 13-word joins: 1 Ne 3:25 "to slay us, / that
             # he might obtain"). Only at a seam that opens on the purpose subordinator
-            if M119 and W57D == "0" and "JD_PURPOSE" in why and _opens_purpose(v, o, b):
+            # (b), atu-method 2026-12-04: m122 is calibrated on Stan's oral lines - its scope is the oral band; in silent the
+            # purpose join yields only to silent's own line limit
+            if M119 and W57D == "0" and band == "oral" and "JD_PURPOSE" in why and _opens_purpose(v, o, b):
                 piece = next(((pa, pb) for pa, pb, _ in held if pa < o < pb), None)
                 if piece is not None and _line_words(v, *piece) > W57D_PURPOSE_CEIL:
                     M119_OUT["R5 the purpose join's line passes 17"] += 1
@@ -4524,23 +4542,26 @@ def calibrate_new(get):
         probe = [_NS(form="beheld", lemma="see", upos="VERB"), _NS(form="dwelt", lemma="dwell", upos="VERB")]
         repair_malformed_lemmas(probe)
         assert probe[0].lemma == "see" and probe[1].lemma == "dwell", "calibration: SEAM_LEMMA_FIX keeps real-word and correct lemmas"
-    # SEAM_MOTION_DIR (with LEMMA_FIX, which makes "fled" flee): "fled / in much confusion" (Alma 52:28) and "fled / with
-    # a small number of his men" (46:33) have no required phrase; "fled into the east wilderness" (25:5) keeps its goal
-    if MOTION_DIR and LEMMA_FIX:
-        def _req(bk, cv, word):
+    # SEAM_PREP_LIST (atu-method's calibration): must find "dwelt / in a tent" (1 Ne 9:1) and "dwelt / in captivity" (Ether
+    # 7:7) as required phrases; must not: "fled / in much confusion" (Alma 52:28), "come out / in the fulness of his wrath"
+    # (2 Ne 1:17), "came to pass / because of" (Alma 57:33). The lemma repair is applied (get() returns the raw parse)
+    if PREP_LIST:
+        def _req2(bk, cv, form):
             for s_ in get(bk, cv)[1]:
-                repair_malformed_lemmas(s_)                 # get() returns the raw parse; Verse() repairs it
+                repair_lemmas(s_)
+                repair_malformed_lemmas(s_)
                 by_, kids_, _ = sp._tree(s_)
-                assert all((x.lemma or "").lower() == "flee" for x in s_ if (x.form or "").lower() == "fled"),                     f"calibration: SEAM_MOTION_DIR - {bk} {cv} 'fled' not repaired to flee (the asserts would test nothing)"
                 for k_, x in by_.items():
-                    if (x.form or "").lower() == "fled":
+                    if (x.form or "").lower() == form:
                         r_ = required_pp(k_, by_, kids_)
                         return None if r_ is None else (by_[r_].form or "").lower()
-            raise AssertionError(f"calibration: SEAM_MOTION_DIR - no 'fled' in {bk} {cv}")
-        assert _req("alma", (52, 28), "fled") != "confusion", "calibration: SEAM_MOTION_DIR - 'fled in much confusion' is no required phrase"
-        assert _req("alma", (46, 33), "fled") != "number", "calibration: SEAM_MOTION_DIR - 'fled with a small number' is no required phrase"
-        _r255 = _req("alma", (25, 5), "fled")
-        assert _r255 == "wilderness", f"calibration: SEAM_MOTION_DIR - 'fled into the east wilderness' keeps its goal ({_r255})"
+            raise AssertionError(f"calibration: SEAM_PREP_LIST - no '{form}' in {bk} {cv}")
+        for bk, cv, form, want in (("1nephi", (9, 1), "dwelt", "tent"), ("ether", (7, 7), "dwelt", "captivity")):
+            r_ = _req2(bk, cv, form)
+            assert r_ == want, f"calibration: SEAM_PREP_LIST must find {bk} {cv} '{form} / ... {want}' required ({r_})"
+        for bk, cv, form in (("alma", (52, 28), "fled"), ("2nephi", (1, 17), "come"), ("alma", (57, 33), "came")):
+            r_ = _req2(bk, cv, form)
+            assert r_ is None, f"calibration: SEAM_PREP_LIST must not make a required phrase after {bk} {cv} '{form}' ({r_})"
     # SEAM_INV_COP: 1 Ne 2:1 "Blessed / art thou Lehi" is barred; 1 Ne 2:1's "and said unto him: / Blessed …" is not
     if INV_COP:
         lines_, sents_ = get("1nephi", (2, 1))
