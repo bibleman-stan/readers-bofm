@@ -2095,9 +2095,13 @@ def _w84_series(h, hh, by, kids):
     # "the power, and sufferings, and death of Christ, / and his resurrection" (Stan's Mosiah 18:2). When no member shares
     # (each has its own: "our gold, and our silver, and our precious things") the series stays whole
     own_det = lambda k: any((by[d].deprel or "") in ("det", "nmod:poss", "det:predet") and d < k for d in kids.get(k, []))
+    # narrowed (atu-method 2026-12-04, the wiki's w84 fixes c4d61d9): only a group CLOSED by a shared postmodifier sets the
+    # following own-determiner member one level up ("death of Christ, / and his resurrection"); a missing determiner alone
+    # closes nothing - "all their gold, and silver, and their precious things" (Mosiah 22:12) is one series
     if len(mem) >= 2 and own_det(mem[0]) and not own_det(mem[1]):
         cut = next((n for n, k in enumerate(mem) if n >= 1 and own_det(k)), None)
-        if cut is not None:
+        if cut is not None and any((by[d].deprel or "").split(":")[0] == "nmod" and (by[d].deprel or "") != "nmod:poss" and d > mem[cut - 1]
+                                   for d in kids.get(mem[cut - 1], [])):
             mem = mem[:cut] if h in mem[:cut] else mem[cut:]
     return mem
 
