@@ -201,6 +201,11 @@ until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
   - **PAIR:** a pair of bare nouns cut. 15 verses, e.g. Jacob 2:5 "Creator of heaven / and earth", Alma 3:20 "the Lamanites / and the Amlicites". Some hits sit inside longer lists (1 Ne 18:6), so review per verse.
   - **A73:** the future frame "it shall come to pass" alone on a line. 13 verses; the a73 test matches only "came".
   - **ZREL:** a noun cut from a relative with no relative word (Ether 1:33 "at the time / the Lord confounded"). Not scannable: the parse reads it as parataxis, so it is an a61 parse class.
+- **Why we miss what Stan sees (Stan 2026-12-03, on 1 Ne 1:6: "what is preventing you from seeing that … make sure the other projects are also auditing why you are missing what you do").**
+  - The cause, for 1 Ne 1:6: the parse made "he did quake" a third list member, seam typing called every conjunct a list seam (only the pair rule checked for an own subject), and the list weights (m84, D4, w48) held the line. The fix is SEAM_CONJ_CLAUSE, in atu-method's lens queue.
+  - The deeper cause: the audits read only lines a change touches, so a wrong line the default already produces is seen by Stan alone.
+  - Asked of atu-method: a miss audit over every line Stan has flagged, a calibrated standing-output detector (two subject-bearing clauses on one line with an unused seam, and the other miss classes it finds), and lens passes that sample unchanged lines.
+  - Asked of atu-wiki: whether any list weight can ground a clause-level member, and a reading-side "two ATUs on one line" test.
 - **Bar misfires found by the S-a default's calibration (2026-12-03):**
   - w50's save / except bar holds Alma 43:2 "no more … / except that they preached" [undecided], though the clause is finite (w50 was narrowed to phrases, 58368cb).
   - The speech-frame bar reads Hel 14:26's reason clause "; for he said unto me" as what "spoken" says (it is an advcl, not a complement).
