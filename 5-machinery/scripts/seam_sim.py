@@ -1495,7 +1495,8 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # common noun is not cut from the bare name that restricts it - "the prophet / Samuel" (3 Ne 8:3), "king / Benjamin"
     # (W of M 1:16), "the river / Sidon". The name is the very next word, has no word of its own, and hangs on the noun.
     # w81's form - a possessor + father / mother + a personal name ("your mother / Sariah") - stays open (l.28)
-    if TITLE_NAME and w2 and by.get(int(lastw.id)) is lastw and lastw.upos in ("NOUN", "PROPN") and w2[0].upos == "PROPN" \
+    if TITLE_NAME and w2 and w2[0].id and int(w2[0].id) in by and by[int(w2[0].id)] is w2[0] and sp.title_name_unit(int(w2[0].id), by, kids) \
+            and by.get(int(lastw.id)) is lastw and lastw.upos in ("NOUN", "PROPN") and w2[0].upos == "PROPN" \
             and w2[0].head and int(w2[0].head) == int(lastw.id) and int(w2[0].id) == int(lastw.id) + 1 \
             and (w2[0].deprel or "").split(":")[0] in ("appos", "flat", "compound", "nmod") \
             and not any(by[k].upos != "PUNCT" for k in kids.get(int(w2[0].id), [])) \
@@ -4858,16 +4859,24 @@ def calibrate_new(get):
     # 1 Ne 18:13's contentful appositive "a great storm, / yea, a great and terrible tempest" is not
     if TITLE_NAME:
         def tn_why(bk, cv, before):
+            globals()["CURRENT_VERSE"] = None          # the calibration probe writes no reach row
             lines_, sents_ = get(bk, cv)
             j_ = " ".join(lines_)
             vv = Verse([j_], sents_)
             o = len(al(j_[:j_.index(before)]))
             c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
             return " ".join(score(vv, 0, o, len(al(j_)), *c[0])[2]) if c else "no seam"
-        assert "restricts it" in tn_why("3nephi", (8, 3), " Samuel"), "calibration: SEAM_TITLE_NAME must bar 3 Ne 8:3 'the prophet / Samuel'"
+        assert tn_why("3nephi", (8, 3), " Samuel") in ("no seam",) or "restricts it" in tn_why("3nephi", (8, 3), " Samuel"), "calibration: SEAM_TITLE_NAME must bar (or open no seam at) 3 Ne 8:3 'the prophet / Samuel'"
         assert "restricts it" not in tn_why("1nephi", (8, 14), " Sariah"), "calibration: SEAM_TITLE_NAME must leave w81's 'your mother / Sariah'"
         assert "restricts it" not in tn_why("1nephi", (18, 13), " yea, a great and terrible tempest"), \
             "calibration: SEAM_TITLE_NAME must leave a contentful appositive"
+        # the far edge: 3 Ne 8:3 opens no seam right after "Samuel" (atu-method's lens verdict)
+        lines_, sents_ = get("3nephi", (8, 3))
+        j_ = " ".join(lines_)
+        vv_ = Verse([j_], sents_)
+        o_ = len(al(j_[:j_.index("Samuel") + len("Samuel")]))
+        assert not [ty for oo, ty, s_, i_ in vv_.cands if oo == o_ and "S-f" in ty], \
+            "calibration: SEAM_TITLE_NAME - no far-edge S-f after 3 Ne 8:3's 'the prophet Samuel' (the S-c of the contentful 'the Lamanite' stays)"
     # SEAM_M119 R1-R5 (atu-method's verdict on M119 + M123, 2026-12-04), oral band: no line may OPEN on a must-not phrase,
     # and a line must open on each must phrase
     if M119:
