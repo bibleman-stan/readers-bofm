@@ -31,6 +31,14 @@
     "Wherefore it came to pass that my father, Lehi, as he went forth prayed unto the Lord,",
     "yea, even with all his heart, in behalf of his people."
    ]
+  },
+  "1nephi 2:10": {
+   "ruling": "w84 (atu-nlp-wiki, audited c187406), framework l.109 anchor \"1 Ne 2:10's trio on one line (must join)\"; Stan 2026-12-04: \"firm and steadfast, / and immovable in keeping the commandments of the Lord - this should be one line as a trio, not a duo + 1\". Pinned until W84 part member (narrowed with the w89 work) ships; it was live as the two-plus-one layout because W84's join assert is gated on the unshipped part member",
+   "lines": [
+    "And he also spake unto Lemuel:",
+    "O that thou mightest be like unto this valley,",
+    "firm and steadfast, and immovable in keeping the commandments of the Lord!"
+   ]
   }
  }
 }
