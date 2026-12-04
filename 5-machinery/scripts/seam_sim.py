@@ -1311,6 +1311,13 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             and rel in ("xcomp", "advcl", "acl") and (t.form or "").lower().endswith("ing") and int(gov.id) < i \
             and not any((by[k].deprel or "").startswith(("nsubj", "mark")) for k in kids[int(t.id)]):
         return "[grammar] a perception verb is cut from its participle complement (beheld … / going forth)"
+    # SEAM_PERC_ACL (atu-method, l.61 names 1 Ne 11:24): the participle the parse hangs on the perceived noun itself,
+    # when that noun is the perception verb's object - "I beheld the Son of God / going forth" ("going" acl of "Son")
+    if PERC_ACL and rel == "acl" and (t.form or "").lower().endswith("ing") and gov is not None \
+            and (gov.deprel or "").split(":")[0] == "obj" and gov.head and int(gov.head) in by \
+            and (by[int(gov.head)].lemma or "").lower() in PERCEPTION and int(gov.head) < i \
+            and not any((by[k].deprel or "").startswith(("nsubj", "mark")) for k in kids[int(t.id)]):
+        return "[grammar] a perception verb is cut from its participle complement, hung on the object (beheld the Son of God / going forth)"
     # the same guard when the parse hangs the -ing elsewhere: it stands directly after the object of a
     # perception verb (only punctuation between), with no subject or subordinator of its own
     if (t.form or "").lower().endswith("ing") and rel in ("xcomp", "advcl", "acl") \
@@ -2940,6 +2947,7 @@ def _simulate_all(lines, sents, band):
 
 VETO_FRAME = os.environ.get("SEAM_VETO_FRAME", "0") == "1"
 MIN_WEIGHT = os.environ.get("SEAM_MIN_WEIGHT", "0") == "1"   # w75 group B: the 3-word floor as a weight
+PERC_ACL = os.environ.get("SEAM_PERC_ACL", "0") == "1"   # l.61: a participle hung on the perceived object
 HEAD_WEIGHT = os.environ.get("SEAM_HEAD_WEIGHT", "0") == "1"   # w75 group B: the those/such head as a weight
 PART_WEIGHT = os.environ.get("SEAM_PART_WEIGHT", "0") == "1"   # w75 group B: the undecided participle as a weight
 MIN_PEN = int(os.environ.get("SEAM_MIN_PEN", "3"))              # its size: a starting value [ours]
@@ -3431,6 +3439,20 @@ def calibrate_new(get):
         globals()["CURRENT_VERSE"] = "mosiah 18:32"
         out = simulate(*get("mosiah", (18, 32)), "silent")[0]
         assert any(ln.endswith("to hear the word of the Lord") for ln in out) and             any(ln.startswith("they were discovered") for ln in out), f"calibration: SEAM_VETO_FRAME - silent Mosiah 18:32 ({out})"
+    # SEAM_PERC_ACL: must bar 1 Ne 11:24 "the Son of God / going forth"; must not fire anywhere in 1 Ne 10:2 ("made an
+    # end of speaking": the participle hangs on the object of a verb that is no perception verb)
+    if PERC_ACL:
+        def reasons_at(bk, cv, prefix=None):
+            lines, sents = get(bk, cv)
+            j_ = " ".join(lines)
+            vv = Verse([j_], sents)
+            out = []
+            for oo, ty, s_, i_ in vv.cands:
+                if prefix is None or oo == len(al(j_[:j_.index(prefix) + len(prefix)])):
+                    out += score(vv, 0, oo, len(al(j_)), ty, s_, i_)[2]
+            return out
+        assert any("hung on the object" in w for w in reasons_at("1nephi", (11, 24), "and I beheld the Son of God")),             "calibration: SEAM_PERC_ACL must bar 1 Ne 11:24 'the Son of God / going forth'"
+        assert not any("hung on the object" in w for w in reasons_at("1nephi", (10, 2))),             "calibration: SEAM_PERC_ACL must not fire in 1 Ne 10:2"
     # SEAM_PAIR_BAR (atu-method on the PAIR proposal): must bar 3 Ne 7:21 "the power / and Spirit of God" (a shared
     # determiner); must not bar Hel 11:31 "the mountains / and the wilderness" (each member has its own)
     if PAIR_BAR:
