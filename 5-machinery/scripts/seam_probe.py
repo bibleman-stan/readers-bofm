@@ -94,6 +94,34 @@ def part_clause(i, lo, by, kids):
     return True
 
 
+def title_name_unit(i, by, kids):
+    """SEAM_TITLE_NAME's form (framework l.28): token i is a bare proper name, the very next word after the title or common
+    noun it hangs on (appos / flat / compound / nmod), with no word of its own. Not w81's possessor + father / mother; not
+    a naming verb's complement ("called the place / Bountiful", 1 Ne 17:6); not a head made unique by a superlative or an
+    ordinal ("his eldest son / Nephi", Hel 3:37: nonrestrictive)."""
+    if os.environ.get("SEAM_TITLE_NAME", "0") != "1":
+        return False
+    t = by[i]
+    if t.upos != "PROPN" or not t.head or int(t.head) not in by or int(t.head) != i - 1:
+        return False
+    if (t.deprel or "").split(":")[0] not in ("appos", "flat", "compound", "nmod") or any(by[k].upos != "PUNCT" for k in kids.get(i, [])):
+        return False
+    hd = by[int(t.head)]
+    if hd.upos not in ("NOUN", "PROPN"):
+        return False
+    hk = kids.get(int(hd.id), [])
+    if (hd.lemma or "").lower() in ("father", "mother") and any((by[k].deprel or "") == "nmod:poss" for k in hk):
+        return False
+    if any((by[k].deprel or "").startswith("amod") and ((by[k].form or "").lower().endswith("est") or
+                                                       (by[k].form or "").lower() in ("first", "firstborn", "second", "third", "only"))
+           for k in hk):
+        return False
+    gv = by.get(int(hd.head)) if hd.head else None
+    if gv is not None and (gv.lemma or "").lower() in ("call", "name"):
+        return False
+    return True
+
+
 def seams(sent):
     """{token id the line would START with: set of seam types} for one sentence."""
     by, kids, sp = _tree(sent)
@@ -178,6 +206,11 @@ def seams(sent):
                 else:
                     restrictive = True
                     W79_APPOS_LOG.add((VERSE_TAG, head_, t.form, "no S-c"))
+        # SEAM_TITLE_NAME (framework l.28; atu-method's lens verdict 2026-12-04): a title or noun with the bare name that
+        # restricts it right after it ("the prophet Samuel", "the river Sidon") is one unit - no S-c before the name and no
+        # far-edge S-f after it either (the far edge was scoring +1 "interruption")
+        if not restrictive and title_name_unit(i, by, kids):
+            restrictive = True
         if rel in ("appos", "vocative") and not bare_subj_appos and not restrictive:
             add(lo, "S-c"); add(hi + 1, "S-f")
         if (t.form or "").lower() in REGULATORY and rel in ("discourse", "advmod") and not kids[i]:
