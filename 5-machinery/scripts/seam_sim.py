@@ -1449,7 +1449,10 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # conformity sense (Jacob 5:10, 3 Ne 3:16); 1 Ne 19:8 "he cometh, / according to the words of the angel" is no "do"
     if DO_AS and _do_as_bar(lastw, w2, by, kids):
         return "[grammar] 'do' with no object of its own is cut from the as-clause that completes it (wherefore he did / as)"
-    if COMPOUND_SUB and last in COMPOUND_FIRST and first2 in ("as", "that"):
+    # with SEAM_INSOMUCH_MARK on, an "insomuch / as|that" break is not barred: MARK moves the word onto its clause after the
+    # layout, so the break lands before "insomuch" - the bar instead DROPPED it (2 Ne 9:15 "…unto life, insomuch as they
+    # have become immortal," as one 19-word line; atu-method 2026-12-04, the failure it rejected COMPOUND_SUB for at 03:12)
+    if COMPOUND_SUB and last in COMPOUND_FIRST and first2 in ("as", "that") and not (INSOMUCH_MARK and last == "insomuch"):
         return "[grammar] a compound subordinator is cut in two (that inasmuch / as ye shall keep)"
     # a bare pronoun or demonstrative cannot stand as a fronted object ("And this / he said"), nor a
     # bare pronoun subject be left at the line's end ("and they, / having supposed")
@@ -5147,6 +5150,14 @@ def calibrate_new(get):
     # SEAM_INSOMUCH_MARK (BOFM-R27, F l.59): "insomuch that" is one marker - a line never ends on a bare "insomuch";
     # the word moves onto its clause and nothing else changes (1 Ne 7:4 "in the sight of Ishmael, insomuch / that
     # we did speak"). Unit cases: the move, a line that held only "insomuch", and "insomuch" before anything else
+    # COMPOUND_SUB x INSOMUCH_MARK: 2 Ne 9:15 gets MARK's lines ("…unto life, / insomuch as they have become immortal,");
+    # Alma 48:3 keeps "…to anger, / insomuch that he had gathered"
+    if COMPOUND_SUB and INSOMUCH_MARK:
+        for bk, cv, ph in (("2nephi", (9, 15), "insomuch as they have become immortal,"), ("alma", (48, 3), "insomuch that he had gathered")):
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            out_ = [x.strip() for x in simulate(*get(bk, cv), "oral")[0]]
+            globals()["CURRENT_VERSE"] = None
+            assert any(x.startswith(ph) for x in out_), f"calibration: COMPOUND_SUB x INSOMUCH_MARK - {bk} {cv} must open a line on '{ph}' ({out_})"
     if INSOMUCH_MARK:
         assert insomuch_mark(["a b c, insomuch", "that d e f"]) == ["a b c,", "insomuch that d e f"], "calibration: MARK move"
         assert insomuch_mark(["a b c", "insomuch", "as d e"]) == ["a b c", "insomuch as d e"], "calibration: MARK lone line"
