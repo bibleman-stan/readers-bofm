@@ -1285,11 +1285,16 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             and any((by[k].deprel or "").split(":")[0] == "obj" and k > int(t.id) for k in kids[int(t.id)]) \
             and transitive(gov.lemma) \
             and not any((by[k].deprel or "").endswith(":pass") for k in kids[int(gov.id)]) \
-            and not _object_gap_above(gov, by, kids):
-        # (not a passive first verb - no object slot: "graves shall be opened, / and shall yield up", Hel 14:25;
-        # not a relative whose own subject is another word - its object is the relativized noun: "which Moroni
-        # had fortified, / or had built forts", Alma 49:13)
-        return "[grammar] a shared object is cut from its first verb (and he saw / and heard much)"
+            and not any((by[k].deprel or "") in ("acl", "ccomp") for o in kids[int(t.id)]
+                        if (by[o].deprel or "").split(":")[0] == "obj" for k in kids[o]) \
+            and CURRENT_VERSE not in SHARED_HELD:
+        # not a passive first verb - no object slot ("graves shall be opened, / and shall yield up", Hel 14:25);
+        # not when the second verb's object has a clause of its own - the light-verb idiom ("the disciples saw /
+        # and did bear record that he ascended", 3 Ne 18:39: "saw record" is no shared object; atu-method's lenses)
+        if _object_gap_above(gov, by, kids):
+            OBJ_GAP_LOG.append(CURRENT_VERSE)       # measured: does a relativized object ever reach here?
+        else:
+            return "[grammar] a shared object is cut from its first verb (and he saw / and heard much)"
     # a perception verb and its participle complement are one clause (1 Ne 11:24: "I beheld … going forth")
     if gov is not None and (gov.lemma or "").lower() in PERCEPTION \
             and rel in ("xcomp", "advcl", "acl") and (t.form or "").lower().endswith("ing") and int(gov.id) < i \
@@ -1955,13 +1960,19 @@ _PRESENT_AUX = {"am", "is", "are", "art", "will", "shall", "wilt", "shalt", "do"
 
 CURRENT_SENTS = []    # the verse's sentences, set by Verse (for tests that look across the verse)
 SHARED_OBJ = os.environ.get("SEAM_SHARED_OBJ", "0") == "1"   # Stan on 1 Ne 1:6
+# held (both lenses, 2026-12-03): Alma 49:13 "For they knew not that Moroni had fortified, / or had built forts of
+# security" - "fortified" is used without an object (nobody fortifies forts), which the parse cannot show; the verse
+# keeps its v5 lines. Release: when an absolute use of a transitive verb can be detected
+SHARED_HELD = {"alma 49:13"}
+OBJ_GAP_LOG = []      # verses where a relativized object (not the shared one) stopped the bar - reported per run
 _TRANS = None
 
 
 def _object_gap_above(v, by, kids):
-    """Is v inside a relative clause - its own or one above it ("the places which they knew not that Moroni had
-    fortified", Alma 49:13) - whose relative word is NOT that clause's subject? Then the relativized noun can be
-    v's object, and nothing after the next verb is shared."""
+    """Is v inside a relative clause - its own or one above it - whose relative word is NOT that clause's subject?
+    Then the relativized noun can be v's object, and nothing after the next verb is shared: "even one half of all we
+    have or possess the king of the Lamanites doth exact" (Mosiah 7:22, the calibration case; the parse makes "the
+    king" the object of "possess"). Each corpus run logs where it stops the bar (OBJ_GAP_LOG)."""
     x, seen = v, set()
     while x is not None and int(x.id) not in seen:
         seen.add(int(x.id))
@@ -2008,8 +2019,9 @@ def _fronted_not_aside(cc, hd, w1, w2, by, kids):
     nevertheless, having been highly favored" (1 Ne 1:1). Mosiah 18:25 "and also, as often as it was in their
     power, / to assemble" is not: its next line opens on the infinitive's "to", no connective of the member."""
     hk = kids.get(int(hd.id), [])
-    # a finite auxiliary on a member the parse left without a subject is a misparse, not a fronted structure
-    # ("And after that he came men / also were saved", Moroni 7:26: "men" hung on "came")
+    # a patch for one misparse, not a finiteness test: it refuses only a member with an auxiliary (a finite simple
+    # verb - cometh, fulfilleth, nourish - has none and passes). It stops Moroni 7:26 "And after that he came men /
+    # also were saved", where the parse hangs the subject "men" on "came" (atu-method's lenses, 2026-12-03)
     if any((by[k].deprel or "").startswith("aux") for k in hk) and not nonfinite_head(hd, by, kids):
         return False
     mid = [t for t in w1 if int(t.id) > int(cc.id) and t.upos != "PUNCT" and by.get(int(t.id)) is t]
@@ -3249,6 +3261,10 @@ def calibrate_new(get):
                        "Lord came and did speak many words unto them,")
         assert not any("shared object" in w for w in r), f"calibration: SEAM_SHARED_OBJ - 1 Ne 16:39 must not be ({r})"
         assert transitive("see") and not transitive("fall"), "calibration: SEAM_SHARED_OBJ - see is transitive, fall is not"
+        t, s_, by, kids, _sp, _v = tok("mosiah", (7, 22), "have")
+        assert _object_gap_above(t, by, kids), "calibration: SEAM_SHARED_OBJ - Mosiah 7:22 'all we have or possess' is a relativized object"
+        r = bar_reason("3nephi", (18, 39), "And while they were overshadowed he departed from them, and ascended into heaven. And the disciples saw")
+        assert not any("shared object" in w for w in r), f"calibration: SEAM_SHARED_OBJ - 3 Ne 18:39 'saw / and did bear record that' is no shared object ({r})"
     # SEAM_FRONT_NOT_ASIDE (Stan on 1 Ne 1:1): a fronted adverbial before the member's own connective is not an
     # aside - 1 Ne 1:1 "…in the course of my days, / nevertheless, having been highly favored" is not barred by the
     # coordinator-and-aside bar; Mosiah 18:25 "and also, as often as it was in their power, / to assemble" still is
@@ -3525,6 +3541,8 @@ def main():
         moved = sorted({(v, a, b) for v, a, b in GEN_MOVED if v}, key=str)
         (out_dir / "gen-moved.txt").write_text("\n".join(f"{v}\t{a} -> {b}" for v, a, b in moved) + "\n", encoding="utf-8")
         print(f"SEAM_GEN_MOVE: {len(moved)} generator breaks moved, in {len({m[0] for m in moved})} verses")
+    if SHARED_OBJ:
+        print("SEAM_SHARED_OBJ: a relativized object stopped the bar in", sorted({v for v in OBJ_GAP_LOG if v}) or "no verse")
     if PURPOSE_EXEMPT:     # every verse where the SAYKNOW complement bar met a that + may/might purpose clause
         seen = sorted({v for v, _ in PURPOSE_BAR_LOG if v})
         (out_dir / "purpose-exempt.txt").write_text("\n".join(seen) + "\n", encoding="utf-8")
