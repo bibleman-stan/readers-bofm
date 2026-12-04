@@ -274,7 +274,7 @@ after:
 
 ## 3nephi 27:19
 
-- input break joined: 'ng entereth into his rest save / it be those who have washed th' - [grammar l.73] a line ends on a preposition whose word is still to come
+- input break joined: 'ng entereth into his rest save / it be those who have washed th' - [grammar l.73] a line ends on a subordinator whose word is still to come
 
 before:
 
