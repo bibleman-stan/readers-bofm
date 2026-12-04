@@ -624,14 +624,13 @@ and thou shalt be even like unto thy brother, and thy seed like unto his seed;
 and thou shalt be blessed in all thy days.
 
 4:12
-And it came to pass after my father, Lehi,
-had spoken unto all his household, according to the feelings of his heart and the Spirit of the Lord which was in him,
+And it came to pass after my father, Lehi, had spoken unto all his household, according to the feelings of his heart and the Spirit of the Lord which was in him,
 he waxed old.
 And it came to pass that he died, and was buried.
 
 4:13
-And it came to pass that not many days after his death, Laman and Lemuel
-and the sons of Ishmael were angry with me because of the admonitions of the Lord.
+And it came to pass that not many days after his death,
+Laman and Lemuel and the sons of Ishmael were angry with me because of the admonitions of the Lord.
 
 4:14
 For I, Nephi, was constrained to speak unto them, according to his word;
@@ -3329,7 +3328,8 @@ and my heart doth magnify his holy name.
 25:14
 And behold it shall come to pass that after the Messiah hath risen from the dead,
 and hath manifested himself unto his people,
-unto as many as will believe on his name, behold, Jerusalem shall be destroyed again;
+unto as many as will believe on his name,
+behold, Jerusalem shall be destroyed again;
 for wo unto them that fight against God and the people of his church.
 
 25:15
