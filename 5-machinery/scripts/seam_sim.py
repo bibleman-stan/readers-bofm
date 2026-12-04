@@ -387,7 +387,7 @@ def extra_seams(x, k, by, kids, span):
 
 CANDS = os.environ.get("SEAM_CANDS", "0") == "1"      # w75 group A: offer every seam the framework licenses
 # measurement only: which parts of group A run (sent = across sentences, open = clause opener, restate = S-c restatement)
-CANDS_PARTS = set(os.environ.get("SEAM_CANDS_PARTS", "sent,open,front,restate").split(","))
+CANDS_PARTS = set(os.environ.get("SEAM_CANDS_PARTS", "sent,front,insomuch").split(","))
 
 
 def opener_seams(s):
@@ -439,7 +439,7 @@ def opener_seams(s):
         if o - 1 in by and (by[o - 1].form or "").lower() in ("insomuch", "inasmuch") and \
                 (by[o].form or "").lower() in ("that", "as"):
             o -= 1
-            if "open" in CANDS_PARTS:
+            if "insomuch" in CANDS_PARTS:      # its own part (atu-method: the reach-back passed; the general opener is held)
                 out.append((o, "S-a"))
             continue
         if o > span[h][0] and o > min(by) and "open" in CANDS_PARTS:
@@ -3164,7 +3164,7 @@ def calibrate_new(get):
         for bk, cv, prefix, part in (
                 ("alma", (42, 2), "Now behold, my son, I will explain this thing unto thee.", "sent"),
                 ("3nephi", (3, 25), "And they did fortify themselves against their enemies; and they did dwell in one land, and in one body,", "open"),
-                ("alma", (61, 7), "And they have come unto us,", "open"),
+                ("alma", (61, 7), "And they have come unto us,", "insomuch"),
                 ("3nephi", (24, 18), "Then shall ye return and discern between the righteous and the wicked,", "restate")):
             if part in CANDS_PARTS:
                 assert has_cand(bk, cv, prefix), f"calibration: SEAM_CANDS ({part}) must offer a seam in {bk} {cv} after '{prefix[-30:]}'"
