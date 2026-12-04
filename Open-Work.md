@@ -117,6 +117,16 @@ series, to review; (4) build behind a flag, fit against Skousen, the two-lens au
 ship. (w88's four this / these anchors - Mosiah 8:4, Alma 13:16, Alma 26:30, Moroni 9:11 - become class checks "sent to
 review" when w88 passes, never MUST_NOT entries: v4 already breaks three.)
 
+**w88 four kinds of relative clause - audited (atu-nlp-wiki d300168; framework l.79), not built (ledger W88_NOT_BUILT).**
+Folded into the w85 / w87 §7.3 design note: (1) pronoun heads (*those* + relative, *that which*) barred wherever the
+relative does not end its clause (anchors Alma 14:14; Hel 2:8 "all those which belonged to his band / to murder" must not
+split); clause-final takes w87's defining lean; the not-final bar covers every defining or unclassed relative; (2)
+sentential relatives: only *which thing* / *for which cause* give S-a (2 Ne 26:21 must not match; Mosiah 7:27 must not
+break); other *which* + noun to review; (3) free relatives: no seam after the wh-word, m104 / m105 hold; (4) *this* /
+*these* + relative to review - Mosiah 8:4, Alma 13:16, Alma 26:30, Moroni 9:11 as class checks "sent to review"; (5) 1 Ne
+1:20 moved from MUST_NOT to WATCH (done 2026-12-04); (6) Jacob 2:24 measured, outcome reported. C6's part-1 calls are the
+parse-side evidence if the trial runs first.
+
 **m116 / w72 (a): the forced split - ruled, never built (ledger W72_FORCED_SPLIT_NOT_BUILT).** A line past the outer
 bound with no named keep-reason splits at the licensed, guarded seam with the highest boundary strength (a node count
 with function words attached); balance breaks only a near-tie; the count ranks seams and never licenses one. Owed: the
