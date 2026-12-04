@@ -209,6 +209,8 @@ until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
 - **Optional measurements, parked (w80; not to build now):**
   - (a) Quirk §13.98 p.978's closed class of pseudo-coordination first verbs (go / come / try / sit / stand / stop / run / lie and …) as a sign of one unit (Jacob 5:49 "go to / and hew");
   - (b) a repeated determiner or preposition as a sign against unity ("with thunder / and with earthquake").
+- **a61 parse case: Mormon 3:14.** "when they had sworn … / that they would go up" - the parse makes *go* the root, so the break cuts *sworn* from its content clause (l.61). Found by the SEAM_REL_END lenses (atu-method, 2026-12-03); not a REL_END repair.
+- **Silent Mosiah 2:20 under SEAM_REL_END is held:** its join "who has created you, and has kept and preserved you," comes from *kept* parsed as conj of *has* (against w48's series). An a61 parse case.
 - **a61 parse class: a word misread as an appositive to a subject** (Moroni 5:1 "manner / Behold"; Alma 41:15 "word / restoration"). The a63 weight was firing on them. From the w75 group F probe (atu-method, 2026-12-03).
 - **a61 parse class: an inverted subject read as an object** ("then cometh speedy destruction": 2 Ne 26:11, Mosiah 29:27, 3 Ne 20:27). From the FRONT_NOT_ASIDE lenses.
 - **Engine gap: a licensed, guarded S-a break is taken on size, not by default** (framework l.80 says by default). Mosiah 12:8 "except they repent, / I will utterly destroy"; Alma 43:2 before "except that"; Hel 14:26 before "for he said". From the FRAME_FUTURE and PAIR lenses.
