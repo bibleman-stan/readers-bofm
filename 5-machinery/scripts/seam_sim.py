@@ -364,6 +364,8 @@ class Verse:
 
     def __init__(self, lines, sents):
         self.lines, self.sents = lines, sents
+        global CURRENT_SENTS
+        CURRENT_SENTS = sents
         A = al(" ".join(lines))
         self.off, pos = {}, 0
         for s in sents:
@@ -1788,6 +1790,26 @@ _PRESENT_AUX = {"am", "is", "are", "art", "will", "shall", "wilt", "shalt", "do"
                 "hast", "has", "can", "canst", "may", "mayest", "must"}
 
 
+CURRENT_SENTS = []    # the verse's sentences, set by Verse (for tests that look across the verse)
+
+
+def _inside_quotation(verb, by):
+    """Is this speech frame itself inside someone's quoted words? It descends from an earlier speech verb, or a
+    speech verb comes before it in the verse (an a17 quote split leaves the quotation in a later sentence)."""
+    k, seen = verb, set()
+    while k is not None and k.head and int(k.head) in by and int(k.id) not in seen:
+        seen.add(int(k.id)); k = by[int(k.head)]
+        if (k.lemma or "").lower() in SPEECH_VERBS and k.upos == "VERB":
+            return True
+    for s in CURRENT_SENTS:
+        for t in s:
+            if t is verb:
+                return False
+            if t.upos == "VERB" and (t.lemma or "").lower() in SPEECH_VERBS:
+                return True
+    return False
+
+
 def _present_anchored(q, by, kids):
     """The quote's first verb is not backshifted: a present auxiliary, or a bare / -eth / -est / -s form
     (no morphology in the live parse, so read from the form; "know", "loveth", "knowest")."""
@@ -1928,8 +1950,11 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None):
     # (14) v3.1, framework l.214's own exception: a narrator quoting his own earlier words is a separate speech
     # event - under a PAST first-person frame, an un-backshifted (present-anchored) quote's first person is the
     # quoted self, not the frame's ("And I said unto him: / I know that he loveth his children", 1 Ne 11:17)
+    # v3.2 (atu-method on Jacob 5:22): only in the NARRATOR's voice - not when the frame is itself inside a
+    # quotation ("And the Lord of the vineyard said unto him: … wherefore, I said unto thee, / I have nourished
+    # it", Jacob 5:22): the frame descends from an earlier speech verb, or a speech verb comes before it in the verse
     past_frame = "Tense=Past" in feats or (verb.form or "").lower() in _PAST_SPEECH
-    if sform in ("i", "we") and past_frame and _present_anchored(qroot, by, kids):
+    if sform in ("i", "we") and past_frame and _present_anchored(qroot, by, kids) and not _inside_quotation(verb, by):
         own -= _FIRST
     if any(w in _BACKSHIFT for w in fw) and any(w in _FIRST or w in ("he", "she", "they") for w in fw):
         return False                                                         # backshifted: indirect speech
@@ -2883,6 +2908,14 @@ def calibrate_new(get):
             hits = [r for r in _ba.boundary_verdicts(lines, sents) if r[1].rstrip().endswith("unto him:")]
             assert not hits, \
                 f"calibration: SEAM_QUOTE v3.1 - 1 Ne 11:17 'And I said unto him: / I know' must be licensed (l.214) ({hits})"
+            # v3.2: a frame inside a quotation is not the narrator's - Jacob 5:22 "I said unto thee, / I have
+            # nourished it" (inside the Lord's speech) must not lift
+            ref = "jacob 5:22"
+            globals()["CURRENT_VERSE"] = ref
+            for k in [k for k in LIFTS if k[0] == ref]:
+                del LIFTS[k]
+            simulate(*get("jacob", (5, 22)), "oral")
+            assert not any(k[0] == ref for k in LIFTS), "calibration: SEAM_QUOTE v3.2 must not lift in Jacob 5:22"
             ref = "helaman 11:14"
             globals()["CURRENT_VERSE"] = ref
             for k in [k for k in LIFTS if k[0] == ref]:

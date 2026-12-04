@@ -3160,3 +3160,16 @@ Default off. Back to both lenses.
 The one oral removal is Alma 20:5, which DASH_SPLIT resolves.
 
 **Recall misses** (parse classes, later; on Open-Work): Mormon 8:31, 2 Ne 12:3, 2 Ne 32:3 ("feast" tagged NOUN), Alma 8:29 (a conj root).
+
+## v3.2 (2026-12-03): (14) only in the narrator's voice
+
+**atu-method's verdict on v3.1: PASS-WITH-EXCLUSION, Jacob 5:22.** Its "wherefore, I said unto thee, / I have nourished it this long time" is inside the Lord's own quoted speech. It is not narration, and no earlier saying is recorded for it to quote. In doubt it is a performative-like frame, which l.61 bars cutting from its content, and Skousen keeps the line whole.
+
+**The fix.** (14) applies only when the frame is in the narrator's voice. It does not apply if the frame verb descends from an earlier speech verb, or if a speech verb comes before it in the verse (an a17 quote split leaves the quotation in a later sentence). This is `_inside_quotation`. Verse records the verse's sentences for it.
+
+**Calibration:**
+- 1 Ne 11:17 is still licensed (on its published boundary);
+- Jacob 5:22 records no lift;
+- Hel 11:14 still lifts.
+
+**Against v3.1:** one verse changes, Jacob 5:22, which loses the v3.1 break. Nothing else changes in either band. **Lifts: 6** (parataxis 5, ccomp 1).
