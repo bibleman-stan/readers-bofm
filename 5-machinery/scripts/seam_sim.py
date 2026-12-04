@@ -299,7 +299,26 @@ def required_pp(h, by, kids):
     post = sorted(c for c in kids.get(h, []) if c > h and (by[c].deprel or "").split(":")[0] == "obl"
                   and (by[c].deprel or "") != "obl:agent" and slot_of(c, by, kids) != "time"
                   and any((by[m].deprel or "") == "case" for m in kids.get(c, [])))
+    # SEAM_MOTION_DIR (atu-method's lens verdict on SEAM_LEMMA_FIX, 2026-12-04): a motion verb's required phrase is
+    # DIRECTIONAL - its goal, source or path (Quirk §9.15-9.17: to / into / from / out of / through / toward(s) ...).
+    # A manner or accompaniment phrase is an adjunct: "fled / in much confusion" (Alma 52:28), "fled / with a small
+    # number of his men" (46:33). The class, not a verb: every motion verb of the list. A motion verb with no
+    # directional phrase has no required phrase
+    if MOTION_DIR and (v.lemma or "").lower() in MOTION_VERBS_PREP:
+        post = [c for c in post if {(by[m].form or "").lower() for m in kids.get(c, [])
+                                    if (by[m].deprel or "") in ("case", "fixed")} & DIRECTIONAL
+                or any((by[m].deprel or "") == "case" and (by[m].form or "").lower() == "out" for m in kids.get(c, []))]
     return post[0] if post else None
+
+
+MOTION_DIR = os.environ.get("SEAM_MOTION_DIR", "0") == "1"
+MOTION_VERBS_PREP = {"go", "come", "enter", "return", "depart", "flee", "journey", "travel", "pass", "walk", "proceed",
+                     "ascend", "descend", "march", "sail"}     # the motion verbs of PREP_VERBS (its line 2) but "arrive", whose goal
+#                                                          is phrased as a position ("arrived in the land", "at")
+# goal / source / path prepositions (Quirk §9.15-9.17); "in" / "on" / "at" are position, "with" accompaniment
+DIRECTIONAL = {"to", "unto", "into", "onto", "upon", "toward", "towards", "from", "out", "through", "throughout",
+               "over", "across", "along", "up", "down", "by", "before", "after", "forth", "away", "round", "around",
+               "past", "beyond", "via", "against", "behind", "back"}
 
 
 def slot_of(k, by, kids):
@@ -1746,11 +1765,24 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             # its weight. Keyed to the members' clauses, never to "and also"; a pair with a bare member stays barred
             # (Jacob 6:9, 3 Ne 20:24); a series of three or more keeps m93's weight (Mosiah 2:40, Alma 35:14, 60:3);
             # m105's bar before the verb is a different seam and stands
+            def _coord_before(k):
+                j = k - 1
+                while j in by and by[j].upos == "PUNCT":
+                    j -= 1
+                return j in by and by[j].upos == "CCONJ"
+
             def _own_clause(k):
                 return any((by[c].deprel or "").split(":")[0] in ("acl",) for c in kids.get(k, []))
             if HEAVY_PAIR and rel == "conj" and anc is gov and not series3 \
                     and not any((by[k].deprel or "").startswith("conj") for k in kids.get(int(t.id), [])) \
-                    and _own_clause(int(gov.id)) and _own_clause(int(t.id)):
+                    and _own_clause(int(gov.id)) and _own_clause(int(t.id)) \
+                    and not any((by[k].deprel or "").startswith(("nsubj", "csubj")) and k != int(gov.id)
+                                for k in kids.get(int(gov.head), [])) \
+                    and not _coord_before(first_word(int(gov.id)) or int(gov.id)):
+                # (atu-method's verdict, 2026-12-04, Mosiah 15:22) the pair's first member must BE the verb's one
+                # subject, and open the coordination: a verb with a second subject, or a coordinator just before the
+                # first member, means the pair is the tail of a longer one ("the resurrection of all the prophets, /
+                # and all those ..., / or all those ...", a three-member series inside the of-phrase - m93's site)
                 HEAVY_PAIR_REACH.add((CURRENT_VERSE, f"{gov.form} … / {t.form}"))
                 wts.append((0, "[ruling m127] a heavy subject pair: each member carries its own clause (licensed, weighed)"))
                 break
@@ -4278,7 +4310,7 @@ def calibrate_new(get):
             f"calibration: SEAM_HEAVY_PAIR must leave the break before 1 Ne 1:19's verb barred ({r})"
         for bk, cv, before in (("jacob", (6, 9), " and the resurrection"), ("3nephi", (20, 24), " and those that follow"),
                                ("mosiah", (2, 40), " and also ye young men"), ("alma", (35, 14), " and also the two sons"),
-                               ("alma", (60, 3), " and also my men")):
+                               ("alma", (60, 3), " and also my men"), ("mosiah", (15, 22), " or all those that have kept")):
             r = hp_why(bk, cv, before)
             assert "m127" not in r, f"calibration: SEAM_HEAVY_PAIR must not reach {bk} {cv} ({r})"
     # SEAM_LEMMA_FIX: 1 Ne 9:1 "as he dwelt / in a tent" is barred (dwell's required place phrase) once "dwele" is
@@ -4296,6 +4328,23 @@ def calibrate_new(get):
         probe = [_NS(form="beheld", lemma="see", upos="VERB"), _NS(form="dwelt", lemma="dwell", upos="VERB")]
         repair_malformed_lemmas(probe)
         assert probe[0].lemma == "see" and probe[1].lemma == "dwell", "calibration: SEAM_LEMMA_FIX keeps real-word and correct lemmas"
+    # SEAM_MOTION_DIR (with LEMMA_FIX, which makes "fled" flee): "fled / in much confusion" (Alma 52:28) and "fled / with
+    # a small number of his men" (46:33) have no required phrase; "fled into the east wilderness" (25:5) keeps its goal
+    if MOTION_DIR and LEMMA_FIX:
+        def _req(bk, cv, word):
+            for s_ in get(bk, cv)[1]:
+                repair_malformed_lemmas(s_)                 # get() returns the raw parse; Verse() repairs it
+                by_, kids_, _ = sp._tree(s_)
+                assert all((x.lemma or "").lower() == "flee" for x in s_ if (x.form or "").lower() == "fled"),                     f"calibration: SEAM_MOTION_DIR - {bk} {cv} 'fled' not repaired to flee (the asserts would test nothing)"
+                for k_, x in by_.items():
+                    if (x.form or "").lower() == "fled":
+                        r_ = required_pp(k_, by_, kids_)
+                        return None if r_ is None else (by_[r_].form or "").lower()
+            raise AssertionError(f"calibration: SEAM_MOTION_DIR - no 'fled' in {bk} {cv}")
+        assert _req("alma", (52, 28), "fled") != "confusion", "calibration: SEAM_MOTION_DIR - 'fled in much confusion' is no required phrase"
+        assert _req("alma", (46, 33), "fled") != "number", "calibration: SEAM_MOTION_DIR - 'fled with a small number' is no required phrase"
+        _r255 = _req("alma", (25, 5), "fled")
+        assert _r255 == "wilderness", f"calibration: SEAM_MOTION_DIR - 'fled into the east wilderness' keeps its goal ({_r255})"
     # SEAM_INV_COP: 1 Ne 2:1 "Blessed / art thou Lehi" is barred; 1 Ne 2:1's "and said unto him: / Blessed …" is not
     if INV_COP:
         lines_, sents_ = get("1nephi", (2, 1))
