@@ -616,6 +616,13 @@ class Verse:
                         # only address or inversion stands between the clause's start and its subordinator - never
                         # "and this / because" (Mosiah 25:13, R4: the break is before "and this")
                         ss.setdefault(k, set()).add("S-a")
+            # SEAM_G4_ANAC: a topic resumed by a second subject of the same verb ("Ammon, being filled with the Spirit of God,
+            # / therefore he perceived", Alma 18:16) - the seam before the resumption is S-f
+            if G4_ANAC:
+                for v_ in _b:
+                    j = _anacoluthon(v_, _b, _k, _sp)
+                    if j is not None:
+                        ss.setdefault(j, set()).add("S-f")
             # an aside inside a subject is closed where it opens: its far edge, before the subject's
             # verb, is a resumption seam (S-f) - "the king, / having discovered a movement among the
             # people, / sent his servants" (Mosiah 18:32)
@@ -1282,6 +1289,36 @@ def _adverbial_unit(t, by, kids):
         return True
     return not marks and (t.form or "").lower().endswith("ing") and not any(
         (by[c].deprel or "").split(":")[0] in ("aux", "cop", "nsubj") for c in ck)
+
+
+_PERS3 = {"he", "she", "it", "they", "him", "her", "them"}
+
+
+def _anacoluthon(v_, by, kids, span):
+    """SEAM_G4_ANAC: the token opening the resumption when verb v_ has a dislocated topic resumed by its own subject -
+    (a) a first nominal before the verb, (b) a contentful aside (a clause or participle of 3+ words, on the topic or on
+    the verb) between the topic and the resumption, (c) a resumptive personal pronoun as the verb's later subject that
+    agrees with the topic: the same pronoun ("I, Nephi, being grieved …, / therefore I spake", 1 Ne 7:8) or a third-person
+    pronoun after a noun ("Ammon, being filled with the Spirit of God, / therefore he perceived", Alma 18:16). Vocatives,
+    expletives and subjects the parse borrows from another clause have no such aside or agreement."""
+    subs = sorted(c for c in kids.get(v_, []) if (by[c].deprel or "").startswith(("nsubj", "dislocated")))
+    if len(subs) < 2 or subs[0] > v_ or subs[1] > v_:
+        return None
+    t1, t2 = by[subs[0]], by[subs[1]]
+    f1, f2 = (t1.form or "").lower(), (t2.form or "").lower()
+    if t2.upos != "PRON" or not ((t1.upos == "PRON" and f1 == f2) or (t1.upos in ("NOUN", "PROPN") and f2 in _PERS3)):
+        return None
+    hi1 = span[subs[0]][1]
+    lo2 = span[subs[1]][0]
+    aside = [k for k in by if hi1 < k < lo2 or (subs[0] < k <= hi1 and k != subs[0])]
+    clauses = [k for k in aside if (by[k].deprel or "").split(":")[0] in ("acl", "advcl", "appos", "parataxis")
+               and sum(1 for j in range(span[k][0], span[k][1] + 1) if j in by and by[j].upos != "PUNCT") >= 3]
+    if not clauses:
+        return None
+    j = max(span[c][1] for c in clauses if span[c][1] < lo2) + 1 if any(span[c][1] < lo2 for c in clauses) else None
+    while j is not None and j in by and by[j].upos == "PUNCT":
+        j += 1
+    return j if j is not None and j in by and j <= subs[1] else None
 
 
 def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
@@ -2877,6 +2914,10 @@ def score(v, a, o, b, tys, s, i):
     if G4 and (by[ph].upos in ("VERB", "AUX") or any((by[k].deprel or "").split(":")[0] == "cop" for k in kids[ph])):
         for k in kids[ph]:
             if (by[k].deprel or "").startswith(("nsubj", "csubj")) and k < i and int(ph) >= i:
+                # SEAM_G4_ANAC: a first nominal resumed by a second subject of the same predicate is a dislocated topic,
+                # not this clause's subject - the break before the resumption is S-f, not a subject cut
+                if G4_ANAC and any((by[c].deprel or "").startswith("nsubj") and c > k for c in kids[ph]):
+                    continue
                 lo_k, hi_k = span[k]
                 if any(j in by and by[j].upos != "PUNCT" for j in range(hi_k + 1, i)):
                     continue                        # something else stands between the subject and the break
@@ -3888,6 +3929,7 @@ def _clause_conj_at(by, kids, span, i):
 G2 = os.environ.get("SEAM_G2", "0") == "1"   # l.25 / l.66: a clause on a noun is no S-a
 G3 = os.environ.get("SEAM_G3", "0") == "1"   # l.61: the complement bar before the S-a label
 G4 = os.environ.get("SEAM_G4", "0") == "1"   # l.26: no subject -> predicate break without an aside
+G4_ANAC = os.environ.get("SEAM_G4_ANAC", "0") == "1"   # G4's anacoluthon exception (atu-method 2026-12-04 03:43)
 G6 = os.environ.get("SEAM_G6", "0") == "1"   # not S-a at all: the S-a default does not force these
 G2_LOG = set()
 # G3's content-clause verbs (atu-method's verdict: swear / promise / suppose / exhort / inquire, and their kin)
@@ -4723,6 +4765,21 @@ def calibrate_new(get):
             out_ = [x.strip() for x in simulate(*get("mosiah", (18, 9)), band)[0]]
             assert any(x.startswith("even until death") for x in out_), f"calibration: SEAM_W84 must keep Mosiah 18:9 '/ even until death,' ({band}: {out_})"
         globals()["CURRENT_VERSE"] = None
+    # SEAM_G4_ANAC: Alma 18:16 opens the S-f before "therefore he perceived"; 1 Ne 7:8 keeps "/ therefore I spake"; Alma 51:4
+    # "/ were angry" and 1 Ne 5:6 "did my father, Lehi, / comfort" get no new seam (one subject)
+    if G4_ANAC:
+        def ga_seam(bk, cv, before):
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            vv = Verse([j_], sents_)
+            o = len(al(j_[:j_.index(before)]))
+            return [ty for oo, ty, s_, i_ in vv.cands if oo == o]
+        assert any("S-f" in ty for ty in ga_seam("alma", (18, 16), " therefore he perceived")), "calibration: SEAM_G4_ANAC must open Alma 18:16's resumption"
+        globals()["CURRENT_VERSE"] = "1nephi 7:8"
+        out_ = [x.strip() for x in simulate(*get("1nephi", (7, 8)), "oral")[0]]
+        assert any(x.startswith("therefore I spake") for x in out_), f"calibration: SEAM_G4_ANAC must keep 1 Ne 7:8 '/ therefore I spake' ({out_})"
+        globals()["CURRENT_VERSE"] = None
+        assert not any("S-f" in ty for ty in ga_seam("alma", (51, 4), " were angry with him")), "calibration: SEAM_G4_ANAC must open no seam at Alma 51:4"
     # SEAM_PART_CONJ (w86): 1 Ne 2:16 splits before "nevertheless being large in stature" (Skousen agrees); 1 Ne 1:1 and
     # Stan's Mosiah 18:25 (coordinated infinitives, w61 / m108) keep their lines; every ANCHORS_SPLIT line of Stan's holds
     if os.environ.get("SEAM_PART_CONJ", "0") == "1":
