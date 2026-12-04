@@ -1295,6 +1295,15 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             OBJ_GAP_LOG.append(CURRENT_VERSE)       # measured: does a relativized object ever reach here?
         else:
             return "[grammar] a shared object is cut from its first verb (and he saw / and heard much)"
+    # SEAM_NUM_BAR (atu-method, 2026-12-03): a compound numeral is one noun-phrase head, and F l.65 bars cutting a noun
+    # phrase inside itself - "save it were twenty / and four of us" (Mormon 6:11), "three hundred and forty / and
+    # sixth year" (Mormon 2:22, an ordinal tail). Every such cut is the simulation's own (v4-assembled has them
+    # whole), so this is a selection bar. From the NUM tag and the ordinal's form (-th / first / second / third), no
+    # word list; a line ending on a COMPLETE ordinal is not cut inside a number ("the thirty and ninth, / and forty
+    # and first", 4 Ne 1:6: two numbered phrases)
+    if NUM_BAR and w1 and len(w2) > 1 and w1[-1].upos == "NUM" and (w2[0].form or "").lower() == "and" \
+            and (w2[1].upos == "NUM" or (w2[1].upos == "ADJ" and re.search(r"(th|first|second|third)$", (w2[1].form or "").lower()))):
+        return "[grammar] a number is cut inside itself (twenty / and four)"
     # a perception verb and its participle complement are one clause (1 Ne 11:24: "I beheld … going forth")
     if gov is not None and (gov.lemma or "").lower() in PERCEPTION \
             and rel in ("xcomp", "advcl", "acl") and (t.form or "").lower().endswith("ing") and int(gov.id) < i \
@@ -2813,39 +2822,13 @@ def move_gen_breaks(lines, sents):
     return lines
 
 
-NUM_JOIN = os.environ.get("SEAM_NUM_JOIN", "0") == "1"
+NUM_BAR = os.environ.get("SEAM_NUM_BAR", "0") == "1"   # a compound numeral is one noun-phrase head (F l.65)
 PAIR_BAR = os.environ.get("SEAM_PAIR_BAR", "0") == "1"   # the NP bar over proper nouns and quantifiers (PAIR)
 # held at v5 (atu-method's lenses wanted these MOVED to a clause seam, not joined): with the pair barred, the engine has
 # no licensed seam to move to and joins into a 37-48-word run-on - release when group A's opener rework offers the
 # clause seam (1 Ne 18:6 before "we did go down", Jacob 2:5 before "I can tell you", Ether 11:7 before "insomuch")
 PAIR_HELD = {"1nephi 18:6", "jacob 2:5", "ether 11:7"}
 _QUANT = {"much", "many", "few", "more", "most", "all", "both", "every", "each", "several", "some", "any", "no"}  # a closed class
-
-
-def num_join(out, sents):
-    """A compound numeral is one noun-phrase head; F l.65 bars cutting a noun phrase inside itself (atu-method,
-    2026-12-03). A line ending on a number word whose next line opens "and" + a number word ("save it were twenty /
-    and four of us", Mormon 6:11; "being an hundred / and two years old", Ether 9:24) joins that line. Read from the
-    parse's NUM tag, adjacent words only (the parse links a numeral's parts inconsistently, so heads are not used);
-    no word list. "The captain of fifty, / and the honorable man" (2 Ne 13:3) is not a numeral and stays."""
-    out = list(out)
-    k = 1
-    while k < len(out):
-        v = Verse(out, sents)
-        starts, acc = [], 0
-        for ln in out:
-            starts.append(acc); acc += len(al(ln))
-        toks = sorted(((v.off[id(t)], t) for s in sents for t in s if id(t) in v.off and t.upos != "PUNCT"),
-                      key=lambda x: x[0])
-        before = [t for o, t in toks if o < starts[k]]
-        after = [t for o, t in toks if o >= starts[k]]
-        if before and len(after) > 1 and before[-1].upos == "NUM" and (after[0].form or "").lower() == "and" \
-                and after[1].upos == "NUM":
-            out[k - 1] = out[k - 1] + " " + out[k]
-            del out[k]
-            continue
-        k += 1
-    return out
 
 
 CURRENT_BAND = None   # the band simulate is laying out (for band-specific held cases)
@@ -2857,8 +2840,6 @@ def simulate(lines, sents, band):
     if GEN_MOVE:
         lines = move_gen_breaks(lines, sents)
     out, added = _simulate_all(lines, sents, band)
-    if NUM_JOIN:
-        out = num_join(out, sents)
     return (insomuch_mark(out) if INSOMUCH_MARK else out), added
 
 
@@ -3340,13 +3321,22 @@ def calibrate_new(get):
         lines, _s = get("helaman", (11, 31))
         j = " ".join(lines)
         assert not pair_bar("helaman", (11, 31), j[:j.index(" and the wilderness")]), "calibration: SEAM_PAIR_BAR must not bar Hel 11:31"
-    # SEAM_NUM_JOIN: a compound numeral is one noun-phrase head - Mormon 6:11 "twenty / and four of us" joins;
-    # 2 Ne 13:3 "The captain of fifty, / and the honorable man" does not
-    if NUM_JOIN:
-        out = simulate(*get("mormon", (6, 11)), "oral")[0]
-        assert any("twenty and four of us" in ln for ln in out), f"calibration: SEAM_NUM_JOIN must join Mormon 6:11 ({out[:3]})"
-        out = simulate(*get("2nephi", (13, 3)), "oral")[0]
-        assert not any("fifty, and the honorable" in ln for ln in out), f"calibration: SEAM_NUM_JOIN must not join 2 Ne 13:3 ({out})"
+    # SEAM_NUM_BAR: Mormon 6:11 "twenty and four of us" and Mormon 2:22 "three hundred and forty and sixth year" stay
+    # whole; 4 Ne 1:6 "the thirty and ninth, / and forty and first" (two numbered phrases) and 2 Ne 13:3 "the captain of
+    # fifty, / and the honorable man" are not this bar's
+    if NUM_BAR:
+        for bk, cv, whole in (("mormon", (6, 11), "twenty and four of us"), ("mormon", (2, 22), "forty and sixth year")):
+            out = simulate(*get(bk, cv), "oral")[0]
+            assert any(whole in ln for ln in out), f"calibration: SEAM_NUM_BAR must keep {bk} {cv} '{whole}' whole ({out[:3]})"
+        for bk, cv, pre in (("4nephi", (1, 6), "the thirty and ninth,"), ("2nephi", (13, 3), "The captain of fifty,")):
+            lines, sents = get(bk, cv)
+            j_ = " ".join(lines)
+            vv = Verse([j_], sents)
+            o = len(al(j_[:j_.index(pre) + len(pre)]))
+            c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+            if c:
+                assert not any("number is cut" in w for w in score(vv, 0, o, len(al(j_)), *c[0])[2]), \
+                    f"calibration: SEAM_NUM_BAR must not bar {bk} {cv} after '{pre}'"
     # SEAM_FRAME_FUTURE: "it shall come to pass" is the a73 frame - 2 Ne 24:4 "And it shall come to pass / in that
     # day" may not leave the frame alone on a line; "things which are spiritual, which shall come to pass" (1 Ne 22:1)
     # has its own subject and is no frame
