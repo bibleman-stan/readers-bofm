@@ -24,6 +24,8 @@ PINS = REPO / "data/text-files/v4-editorial/final-pins.json"
 ASSERTED = {"1nephi 2:16", "1nephi 1:6", "mosiah 18:9", "mosiah 26:37", "2nephi 25:14", "1nephi 1:8"}
 FINITE = {"is", "are", "was", "were", "am", "art", "shall", "will", "hath", "has", "have", "had", "did", "do", "doth",
           "may", "might", "must", "should", "would", "could", "can", "shalt", "wilt", "hast", "hadst", "didst"}
+# rows reported as the parse gives them and flagged (35bed89)
+REVIEW = {"helaman 7:4": "REVIEW: member order as parsed (the verse-opening 'And' hangs on 'usurped')"}
 PREPS = {"of", "in", "by", "with", "for", "from", "without", "upon", "unto", "on", "at", "through", "after", "before"}
 
 
@@ -63,11 +65,22 @@ def series_in(sent):
         return max((j for j in range(span[k][0], span[k][1] + 1) if j in by and by[j].upos != "PUNCT"), default=k)
     cand = [k for k in by if ptc(k, by, kids)]
     cs = set(cand)
+
+    def such_as(k):
+        """an example after "such as" ("such as healing the sick", Mosiah 3:5): it illustrates the participle before it
+        and is no member alongside it (the wiki's membership guidance, atu-nlp-wiki 35bed89)"""
+        ws = [(by[j].form or "").lower() for j in range(span[k][0], span[k][1] + 1) if j in by and by[j].upos != "PUNCT"]
+        return ws[:2] == ["such", "as"]
     for k in cand:
         t = by[k]
         h = int(t.head) if t.head and int(t.head) in by else None
         rel = (t.deprel or "").split(":")[0]
-        if rel == "conj" and h in cs and sp.part_clause(k, span[k][0], by, kids):
+        if h in cs and such_as(k) and not such_as(h):
+            continue
+        # a coordinated sister skips w86's noun condition (35bed89): "being large in stature, / and also having great
+        # desires" (1 Ne 2:16) - tied by its coordinator to a sister that meets the arm
+        sister = any((by[c].deprel or "") == "cc" for c in kids.get(k, []))
+        if rel == "conj" and h in cs and (sp.part_clause(k, span[k][0], by, kids) or sister):
             link(h, k)
         if rel == "advcl" and h in cs and k > h:
             # asyndetic: the member before ends, then only punctuation, then this one (its own material excluded)
@@ -78,6 +91,8 @@ def series_in(sent):
     for h in set(int(by[k].head) for k in cand if by[k].head):
         sib = sorted(k for k in cand if by[k].head and int(by[k].head) == h and (by[k].deprel or "").split(":")[0] == "advcl")
         for a, b in zip(sib, sib[1:]):
+            if such_as(b) and not such_as(a):
+                continue
             if only_punct(end_of(a) + 1, span[b][0]):
                 link(a, b)
     seen, out = set(), []
@@ -153,6 +168,8 @@ def main():
                            for r in (base, cand) for band in ("oral", "silent")}
                     stan = [n for n, S in (("ANCHORS_SPLIT", anchors), ("MUST_NOT", mustnot), ("STAN_OV", ss.STAN_OV_VERSES),
                                            ("final pin", pins), ("calibration assert", ASSERTED)) if key in S]
+                    if key in REVIEW:
+                        stan = stan + [REVIEW[key]]
                     rows.append((key, [by[m].form for m in comp], seg_words, alike, lay, stan))
     # calibration: must find Mosiah 26:37 (walking / receiving / baptizing); must not find 1 Ne 1:8's gerunds under a
     # preposition ("in the attitude of singing and praising"). 1 Ne 2:16 is NOT a series under w91's "each meeting w86's
@@ -161,6 +178,10 @@ def main():
     keys = {r[0]: r for r in rows}
     assert "mosiah 26:37" in keys and {"walking", "receiving", "baptizing"} <= set(keys["mosiah 26:37"][1]), \
         "calibration: w91 witness must find Mosiah 26:37's walking / receiving / baptizing"
+    assert "1nephi 2:16" in keys and {"young", "large", "having"} <= set(keys["1nephi 2:16"][1]), \
+        "calibration: w91 witness must find 1 Ne 2:16's three (the coordinated sister, 35bed89)"
+    assert not ("mosiah 3:5" in keys and "working" in keys["mosiah 3:5"][1] and "healing" in keys["mosiah 3:5"][1]), \
+        "calibration: w91 witness must not put Mosiah 3:5's 'working' in a series with its such-as examples"
     assert not any(r[0] == "1nephi 1:8" and {"singing", "praising"} & set(r[1]) for r in rows), \
         "calibration: w91 witness must not count 1 Ne 1:8's gerunds under a preposition"
     b, c = base.name, cand.name
