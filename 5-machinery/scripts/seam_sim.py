@@ -367,7 +367,15 @@ def extra_seams(x, k, by, kids, span):
             if filled:
                 out.append("S-c")
         return out
-    predicate = hv.upos == "VERB" or any((by[c].deprel or "").split(":")[0] == "cop" for c in kids.get(h, []))
+    is_pred = lambda j: by[j].upos == "VERB" or any((by[c].deprel or "").split(":")[0] == "cop" for c in kids.get(j, []))
+    predicate = is_pred(h)
+    # SEAM_ELLIPSIS (Alma 46:40's drift hold): an elliptical conjunct stands in for its elided predicate - "--but not
+    # so much so with fevers, / because of the excellent qualities" - so an adjunct on the remnant's head is on a
+    # predicate when the conjunct it coordinates with is one (UD's promotion: the remnant heads the clause)
+    if not predicate and ELLIPSIS and (hv.deprel or "").split(":")[0] == "conj" and hv.head and int(hv.head) in by \
+            and is_pred(int(hv.head)) and hv.upos not in ("NOUN", "PROPN", "PRON"):
+        predicate = True
+        ELLIPSIS_LOG.add((CURRENT_VERSE, hv.form, x.form))
     kinds = SH_OWN + (("amod",) if ADJ_COUNTS else ())
     own = [c for c in kids.get(k, []) if (by[c].deprel or "").split(":")[0] in kinds]
     # w55 (framework 08cfaef): a dependent anywhere inside the phrase counts, a coordinated member's
@@ -2749,6 +2757,7 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     if p == 0 or depth > 12:
         return [(a, b, None)]
     best = None
+    entries = []
     for o, tys, s, i in v.cands:
         if not (a < o < b) or o in skip or o in FORBID:
             continue
@@ -2774,8 +2783,21 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         # balance, then the earlier seam: a weak seam is never taken while a clause seam in the same
         # line goes unused (blind reading audit, 2026-12-02)
         key = (rank, sc, -abs(n1 - n2), -o)
-        if best is None or key > best[0]:
+        if REL_END:
+            entries.append((key, o, sc, why, s, i, tys))
+        elif best is None or key > best[0]:
             best = (key, o, sc, why, s, i, tys)
+    if REL_END and entries:
+        # SEAM_REL_END (atu-method, the Ether 1:43 drift hold): a relative clause's end outranks a seam inside that
+        # relative - when the line offers a licensed seam right after the relative, a seam inside it drops below
+        # every seam of its rank ("the nation which I will raise up unto me / of thy seed" loses to "... of thy
+        # seed, / upon all the face of the earth"). Rank still comes first: a clause seam is never passed over
+        ends = {(id(e[4]), r) for e in entries for r in _rel_pos(e[4], e[5])[1]}
+        inside = lambda e: any((id(e[4]), r) in ends for r in _rel_pos(e[4], e[5])[0])
+        plain = max(entries, key=lambda e: e[0])
+        best = max(entries, key=lambda e: (e[0][0], -1 if inside(e) else 0) + e[0][1:])
+        if best[1] != plain[1]:
+            REL_END_LOG.add((CURRENT_VERSE, CURRENT_BAND))
     if best is None:
         return [(a, b, None)]
     (_k, o, sc, why, s, i, tys) = best
@@ -2989,6 +3011,27 @@ F_PARTS = set(os.environ.get("SEAM_F_PARTS", "a63,m37").split(","))
 # cited form of the weight); SEAM_F_A63=0 restores the old reading. m37's narrowing stays behind SEAM_GROUP_F
 # (not recommended: it cuts fixed pairs; the wiki is asked for a structural test)
 F_A63 = os.environ.get("SEAM_F_A63", "1") == "1"
+REL_END = os.environ.get("SEAM_REL_END", "0") == "1"   # the Ether 1:43 drift hold: a relative's end outranks inside
+REL_END_LOG = set()
+ELLIPSIS = os.environ.get("SEAM_ELLIPSIS", "0") == "1"   # the Alma 46:40 drift hold: an elliptical conjunct's adjunct
+ELLIPSIS_LOG = set()
+
+
+def _rel_pos(s, i):
+    """(relatives the seam before token i falls strictly inside, relatives it closes): ids of acl:relcl heads.
+    Inside: the relative began before i and runs past it. Closes: only punctuation lies between the relative's last
+    token and i."""
+    by, kids, span = sp._tree(s)
+    ins, ends = [], []
+    for k, t in by.items():
+        if (t.deprel or "") != "acl:relcl":
+            continue
+        lo, hi = span[k]
+        if lo < i <= hi:
+            ins.append(k)
+        elif hi < i and all(by[m].upos == "PUNCT" for m in range(hi + 1, i) if m in by):
+            ends.append(k)
+    return ins, ends
 F_ON = lambda part: (F_A63 if part == "a63" else GROUP_F and part in F_PARTS)
 _PAIRS = None
 
@@ -3542,6 +3585,35 @@ def calibrate_new(get):
     # SEAM_GROUP_F (w75): a63 keeps its +1 for 1 Ne 7:8 "I, / your younger brother" (an appositive with dependents)
     # and drops it for 1 Ne 13:16 "I, / Nephi" (a bare name); m37 (c) keeps its -3 for 1 Ne 13:7 "gold, / and silver"
     # (lexicalized: 27 corpus pairs) and drops it for "gold ... / and silks" (1 pair, not given)
+    # SEAM_ELLIPSIS: 1 Ne 14:23 "and most precious and easy / to the understanding of all men" opens S-h (the second
+    # adjective shares the copula); Mosiah 3:19 "full / of love" opens nothing ("full" is a conjunct of "child", which
+    # is no predicate)
+    if ELLIPSIS:
+        def sh_before(bk, cv, after):
+            lines, sents = get(bk, cv)
+            j_ = " ".join(lines)
+            vv = Verse([j_], sents)
+            o = len(al(j_[:j_.index(after)]))
+            return any("S-h" in ty for oo, ty, s_, i_ in vv.cands if oo == o)
+        assert sh_before("1nephi", (14, 23), " to the understanding of all men"), \
+            "calibration: SEAM_ELLIPSIS must open S-h at 1 Ne 14:23 'easy / to the understanding'"
+        assert not sh_before("mosiah", (3, 19), " of love"), "calibration: SEAM_ELLIPSIS must not open S-h at Mosiah 3:19 'full / of love'"
+    # SEAM_REL_END: Ether 1:43 breaks after the relative ("... unto me of thy seed, / upon all the face of the earth"),
+    # never inside it ("unto me / of thy seed")
+    if REL_END:
+        globals()["CURRENT_VERSE"] = "ether 1:43"
+        for band in BANDS:
+            out = simulate(*get("ether", (1, 43)), band)[0]
+            assert any(ln.endswith("which I will raise up unto me of thy seed,") for ln in out) and \
+                any(ln.startswith("upon all the face of the earth") for ln in out), \
+                f"calibration: SEAM_REL_END must break Ether 1:43 after the relative ({band}: {out})"
+        # known-good: a seam inside a relative that runs to the line's end has no end to lose to - 1 Ne 11:25 keeps
+        # "which led to the fountain of living waters, / or to the tree of life"
+        globals()["CURRENT_VERSE"] = "1nephi 11:25"
+        out = simulate(*get("1nephi", (11, 25)), "oral")[0]
+        assert any(ln.endswith("the fountain of living waters,") for ln in out) and \
+            any(ln.startswith("or to the tree of life") for ln in out), \
+            f"calibration: SEAM_REL_END must keep 1 Ne 11:25's break inside the relative ({out})"
     if F_ON("a63") or F_ON("m37"):
         def why_at(bk, cv, after):
             lines, sents = get(bk, cv)
@@ -3911,6 +3983,11 @@ def main():
         moved = sorted({(v, a, b) for v, a, b in GEN_MOVED if v}, key=str)
         (out_dir / "gen-moved.txt").write_text("\n".join(f"{v}\t{a} -> {b}" for v, a, b in moved) + "\n", encoding="utf-8")
         print(f"SEAM_GEN_MOVE: {len(moved)} generator breaks moved, in {len({m[0] for m in moved})} verses")
+    if ELLIPSIS:
+        print("SEAM_ELLIPSIS: an elliptical conjunct's adjunct opened S-h in", sorted({v[0] for v in ELLIPSIS_LOG if v[0]}) or "no verse")
+    if REL_END:
+        (out_dir / "rel-end.txt").write_text("\n".join(f"{v}\t{b}" for v, b in sorted(REL_END_LOG, key=str)) + "\n", encoding="utf-8")
+        print(f"SEAM_REL_END: a relative's end took the line from a seam inside it {len(REL_END_LOG)} times")
     if SHARED_OBJ:
         print("SEAM_SHARED_OBJ: a relativized object stopped the bar in", sorted({v for v in OBJ_GAP_LOG if v}) or "no verse")
     if PURPOSE_EXEMPT:     # every verse where the SAYKNOW complement bar met a that + may/might purpose clause
