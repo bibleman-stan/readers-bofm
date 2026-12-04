@@ -101,3 +101,13 @@ If a factor still raises Skousen's join rate inside the 'dependent' rows at the 
 - uncapped: Skousen one line 67% (n 273), ours 61% (n 274)
 - each set capped at 5 occurrences (seed 20261204): Skousen 67% (n 263), ours 62% (n 264)
 
+
+### Previous-mention cells, capped per set (dependent, 9+ words)
+
+| previous mention | units | distinct sets | largest set | Skousen | ours | Skousen capped at 5 | ours capped at 5 |
+|---|---|---|---|---|---|---|---|
+| first mention | 797 | 796 | daughter + son 2 | 42% (n 797) | 47% (n 797) | 42% (n 797) | 47% (n 797) |
+| farther | 205 | 145 | thing + thing 5 | 61% (n 204) | 55% (n 205) | 61% (n 204) | 55% (n 205) |
+| within 5 chapters | 63 | 58 | land + land 4 | 68% (n 63) | 61% (n 63) | 68% (n 63) | 61% (n 63) |
+| same chapter | 47 | 42 | daughter + son 3 | 80% (n 47) | 72% (n 47) | 80% (n 47) | 72% (n 47) |
+
