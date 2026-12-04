@@ -2596,6 +2596,24 @@ M119 = os.environ.get("SEAM_M119", "0") == "1"   # m119: a finite trailing reaso
 # keeps only part of the clause it claims to keep. Other seams of the span (outside the clause) are still taken first
 # (1 Ne 3:25)
 M122_WHOLE = os.environ.get("SEAM_M122_WHOLE", "0") == "1"
+# SEAM_D3B_FRONT (atu-method 2026-12-04 on the D3 frame-edge report; framework l.104: "A trailing time or place phrase or
+# clause scores nothing under D3; only a fronted frame does"): D3b's frame must OPEN the second line (only connectives
+# before it), and the clause it frames must open on that line too (nothing of that clause but connectives before the
+# break) and be a predication. Refuses: a trailing phrase on an adverb (Jacob 6:7 "/ all the day long"), a trailing
+# clause the parse made the root (3 Ne 28:1 "/ after that I am gone"), a phrase inside a predicate whose subject is
+# before the break (2 Ne 30:18 "/ shall at that day be revealed"). Keeps: Mosiah 18:7 "/ after many days there were"
+D3B_FRONT = os.environ.get("SEAM_D3B_FRONT", "0") == "1"
+_D3B_CONNECT = ("cc", "mark", "punct", "discourse")
+
+
+def _d3b_fronted(f_lo, c, i, by, kids, span):
+    """SEAM_D3B_FRONT: the frame whose first token is f_lo opens the line at i, and its clause c opens there too."""
+    rel = lambda k: (by[k].deprel or "").split(":")[0]
+    if c not in by or not (by[c].upos in ("VERB", "AUX") or any(rel(k) in ("nsubj", "cop", "expl") for k in kids[c])):
+        return False
+    if any(j in by and by[j].upos != "PUNCT" and rel(j) not in _D3B_CONNECT for j in range(i, f_lo)):
+        return False
+    return all(rel(k) in _D3B_CONNECT for k in kids[c] if span[k][0] < i)
 # atu-method's verdict on M119 + M123 (2026-12-04): held at A, per band. Oral: 1 Ne 16:35 (the "saying" belongs to the line
 # before), Mosiah 16:2 and Mormon 4:13 (verbless "and this because", l.203's copula default). Silent, while SA_DEFAULT is
 # off: the knock-on joins at clause seams (l.80's gap - a join at a clause seam is never an acceptable side effect)
@@ -3109,13 +3127,17 @@ def score(v, a, o, b, tys, s, i):
     # clause it belongs to. A trailing time phrase or clause scores nothing (atu-nlp-wiki on eb4dec1).
     own_marker = lambda k: (by[k].deprel or "").split(":")[0] in ("case", "mark")
     unit_fronted = bool(t.head) and int(t.head) in by and int(t.head) > h
-    if any((by[k].form or "").lower() in bm.TIME and i <= int(k) < h and (unit_fronted or not own_marker(k))
+    # SEAM_D3B_FRONT: the frame k (or, where k is the unit's own marker, the unit itself) and the clause it opens
+    fr = lambda k: (not D3B_FRONT) or (_d3b_fronted(span[h][0], int(t.head), i, by, kids, span) if (unit_fronted and own_marker(k))
+                                       else _d3b_fronted(span[k][0], h, i, by, kids, span))
+    if any((by[k].form or "").lower() in bm.TIME and i <= int(k) < h and (unit_fronted or not own_marker(k)) and fr(k)
            for k in kids[h]) or any(
-            (by[k].deprel or "").split(":")[0] == "obl" and (by[k].form or "").lower() in bm.TIME_NOUNS and i <= int(k) < h for k in kids[h]):
+            (by[k].deprel or "").split(":")[0] == "obl" and (by[k].form or "").lower() in bm.TIME_NOUNS and i <= int(k) < h and fr(k)
+            for k in kids[h]):
         sc += 1; why.append("fronted time frame (D3b)")
     elif any((by[k].deprel or "").split(":")[0] in ("obl", "advmod") and i <= int(k) < h
              and ((by[k].form or "").lower() in bm.PLACE_NOUNS or (by[k].form or "").lower() in ("there", "thither", "thence", "hither"))
-             for k in kids[h]):
+             and fr(k) for k in kids[h]):
         # w75 C (place): Levinsohn §17.2.2 - a place change is "not independent evidence" without a change of cast
         # or time; the time frame is the branch above, so here it needs a new participant (D3a)
         if not (C_ON("place") and "new participant (D3a)" not in why):
@@ -4934,6 +4956,23 @@ def calibrate_new(get):
             for band in BANDS:
                 assert le_run(bk, cv, band, True) == le_run(bk, cv, band, False), \
                     f"calibration: SEAM_LINE_END must leave {bk} {cv} ({band}) as laid out without it"
+        globals()["CURRENT_VERSE"] = None
+    # SEAM_D3B_FRONT (atu-method 2026-12-04): must-find Mosiah 18:7's seam before "after many days"; must-not Jacob 6:7
+    # "/ all the day long", 3 Ne 28:1 "/ after that I am gone", 2 Ne 30:18 "/ shall at that day", and Alma 1:2's frame
+    # edge "/ there was a man" (the break AFTER the frame)
+    if D3B_FRONT:
+        def d3b_at(bk, cv, phrase):
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            v_ = Verse([j_], sents_)
+            o_ = len(al(j_[:j_.index(phrase)]))
+            ty_, s_, i_ = next((ty, s0, i0) for oo, ty, s0, i0 in v_.cands if oo == o_)
+            return any("(D3b" in w for w in score(v_, 0, o_, len(al(j_)), ty_, s_, i_)[2])
+        assert d3b_at("mosiah", (18, 7), "after many days"), "calibration: SEAM_D3B_FRONT must score Mosiah 18:7 before 'after many days'"
+        for bk, cv, ph in (("jacob", (6, 7), "all the day long"), ("3nephi", (28, 1), "after that I am gone"),
+                           ("2nephi", (30, 18), "shall at that day"), ("alma", (1, 2), "there was a man")):
+            assert not d3b_at(bk, cv, ph), f"calibration: SEAM_D3B_FRONT must not score D3b at {bk} {cv} before {ph!r}"
         globals()["CURRENT_VERSE"] = None
     # SEAM_M122_WHOLE (Stan 2026-12-04): 1 Ne 4:36 splits before "lest" and keeps the pair; Mosiah 18:32 (Stan's 17-word
     # join) and 1 Ne 3:25 ("to slay us, / that he might obtain", the 13-word join) come out as without the switch
