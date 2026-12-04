@@ -117,6 +117,15 @@
     "But let your communication be Yea, yea; Nay, nay;",
     "for whatsoever cometh of more than these is evil."
    ]
+  },
+  "alma 9:26": {
+   "ruling": "atu-method 2026-12-04: the published break fell INSIDE the frame phrase 'not many days hence' - no seam licenses it, and line 2 read 'hence' as 'therefore'. The parse hangs 'hence' on 'come'. Comes OFF once a61's correction ('hence' on 'days') lets the engine keep the frame whole; the lines after the frame are the published ones",
+   "lines": [
+    "And not many days hence the Son of God shall come in his glory;",
+    "and his glory shall be the glory of the Only Begotten of the Father, full of grace, equity, and truth, full of patience, mercy,",
+    "and long-suffering, quick to hear the cries of his people",
+    "and to answer their prayers."
+   ]
   }
  }
 }
