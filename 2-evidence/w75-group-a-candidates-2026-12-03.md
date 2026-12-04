@@ -70,3 +70,32 @@ Offered, never forced: scoring and every bar still decide.
 **Changed verses** (oral): 1_nephi 7:14 (+1/-1), 1_nephi 7:19 (+1/-0), 1_nephi 8:23 (+1/-0), 1_nephi 15:25 (+1/-0), 1_nephi 16:23 (+1/-1), 1_nephi 16:25 (+1/-1), 1_nephi 16:31 (+1/-1), 1_nephi 17:47 (+1/-1), 1_nephi 17:52 (+1/-1), 1_nephi 18:6 (+1/-0), 1_nephi 18:9 (+1/-1), 1_nephi 18:12 (+1/-0), 1_nephi 18:20 (+1/-1), 2_nephi 2:22 (+1/-0), 2_nephi 3:12 (+1/-1), 2_nephi 5:18 (+1/-0), 2_nephi 8:12 (+1/-0), 2_nephi 9:41 (+1/-1), 2_nephi 9:53 (+1/-1), 2_nephi 15:14 (+1/-0), 2_nephi 18:4 (+2/-0), 2_nephi 24:4 (+1/-0), 2_nephi 29:11 (+1/-0), jacob 1:2 (+1/-1), jacob 2:23 (+1/-0), jacob 4:6 (+1/-0), jacob 5:30 (+1/-0), jacob 7:3 (+1/-1), jacob 7:8 (+1/-1), jacob 7:15 (+1/-1), enos 1:25 (+1/-0), jarom 1:8 (+1/-2), jarom 1:13 (+1/-1), omni 1:3 (+1/-0), mosiah 1:10 (+1/-0), mosiah 2:1 (+1/-0), mosiah 4:11 (+1/-0), mosiah 5:12 (+1/-1), mosiah 9:9 (+1/-1), mosiah 9:16 (+2/-1), mosiah 12:29 (+1/-0), mosiah 13:30 (+1/-0), mosiah 15:21 (+1/-1), mosiah 15:22 (+1/-0), mosiah 25:13 (+1/-1), alma 1:32 (+1/-1), alma 2:31 (+1/-0), alma 3:14 (+1/-1), alma 3:20 (+1/-0), alma 5:24 (+1/-2), alma 5:43 (+1/-0), alma 8:3 (+1/-0), alma 8:31 (+1/-0), alma 13:5 (+1/-0), alma 16:5 (+1/-1), alma 17:27 (+1/-0), alma 17:36 (+1/-1), alma 19:15 (+1/-0), alma 21:8 (+1/-0), alma 22:1 (+1/-0), alma 22:31 (+1/-0), alma 43:51 (+1/-0), alma 45:2 (+1/-0), alma 45:19 (+1/-0), alma 47:10 (+1/-0), alma 48:3 (+1/-2), alma 48:15 (+1/-0), alma 49:21 (+1/-1), alma 51:11 (+1/-1), alma 55:16 (+1/-0), alma 58:17 (+1/-0), alma 58:19 (+1/-1), alma 60:10 (+1/-0), alma 60:16 (+1/-0), alma 62:7 (+1/-1), alma 62:30 (+1/-0), alma 62:36 (+1/-1), alma 63:4 (+1/-0), helaman 1:14 (+1/-0), helaman 1:22 (+1/-0), helaman 1:30 (+1/-0), helaman 3:8 (+1/-0), helaman 3:14 (+1/-1), helaman 3:24 (+1/-1), helaman 4:3 (+1/-0), helaman 6:2 (+1/-1), helaman 6:21 (+1/-0), helaman 6:39 (+1/-0), helaman 7:3 (+1/-1), helaman 7:22 (+1/-0), helaman 8:10 (+1/-1), helaman 8:11 (+1/-1), helaman 9:4 (+1/-0), helaman 9:14 (+1/-0), helaman 9:15 (+1/-1), helaman 9:32 (+1/-0), helaman 9:38 (+1/-0), helaman 10:18 (+1/-0), helaman 11:10 (+1/-1), helaman 11:23 (+1/-0), helaman 13:5 (+1/-0), 3_nephi 4:6 (+1/-1), 3_nephi 4:12 (+1/-1), 3_nephi 4:20 (+1/-0), 3_nephi 5:4 (+1/-0), 3_nephi 7:7 (+1/-0), 3_nephi 8:6 (+1/-0), 3_nephi 9:5 (+2/-1), 3_nephi 10:12 (+1/-0), 3_nephi 10:18 (+1/-0), 3_nephi 11:36 (+1/-0), 3_nephi 13:18 (+1/-0), 3_nephi 16:9 (+2/-1), 3_nephi 16:10 (+1/-0), 3_nephi 17:10 (+1/-1), 3_nephi 20:23 (+1/-0), 4_nephi 1:5 (+1/-0), 4_nephi 1:23 (+1/-0), mormon 2:2 (+1/-0), mormon 2:3 (+1/-1), mormon 2:9 (+1/-2), mormon 2:24 (+1/-1), mormon 4:20 (+1/-1), mormon 6:5 (+1/-0), mormon 6:11 (+1/-0), mormon 8:15 (+1/-1), mormon 9:12 (+1/-0), ether 1:33 (+1/-0), ether 3:2 (+1/-0), ether 6:22 (+1/-0), ether 9:16 (+1/-1), ether 13:11 (+1/-1)
 
 Default off. To atu-method's two-lens audit. Part 2, moving off-by-one generator breaks to a licensed seam within two words, follows.
+
+## Part 2: moving a generator break that has no seam (`SEAM_GEN_MOVE`), measured and not recommended
+
+**The wiki's step 2:** when a generator break has no seam, look for a licensed seam within two words and move the break there.
+
+**Built as specified** (`move_gen_breaks`):
+- the nearest licensed seam (offered, and not barred in the two-line window) within two words, nearest first, with a tie going forward;
+- it respects a73's frame and leaves an "And it came to pass" line to the AICTP join (Alma 56:39 is the calibration that caught the first form);
+- the text is re-split, never changed (integrity 0).
+
+**The wiki's three off-by-one cases are not off-by-one generator breaks.**
+- Alma 32:13 and Alma 12:15: the generator makes no break near either place; those layouts were the engine's own.
+- Hel 12:2 is a parse error. *art* (craft) is tagged AUX, so the "sparing their lives" seam is vetoed. The generator's "kind / and art" break is an S-b seam already.
+
+**Measured against Skousen:**
+
+| run | breaks moved | Skousen toward / away |
+|---|---|---|
+| move alone | 215 in 208 verses | 25 / 360 |
+| move with SEAM_CANDS on (the wiki's order) | 45 in 45 verses | 15 / 53 |
+
+- **Alone**, it pushes correct sentence breaks one word on ("…the words of the prophets. Wherefore, / if my father …", 1 Ne 3:18), because without part 1 a sentence boundary is no candidate.
+- **With SEAM_CANDS**, most moves are at quotation onsets. "And he read, saying: / Wo, wo, unto Jerusalem" becomes "And he read, / saying: Wo, wo …" (1 Ne 1:13), because the quotation onset has no seam (the wiki's group 4, ungraded).
+
+**Reading it.** A generator break where the engine opens no seam is usually the right break. The gap is in the engine's seam inventory, as the no-seam class already showed: Skousen sided with the override 29 / 6. Moving such breaks does harm. **Recommendation: do not proceed with step 2 as specified.**
+- Once the quotation onset is graded (group 4) and the parse classes above are fixed, re-measure.
+- Step 3 (testing every generator break) should treat a no-seam generator break as a question for the seam inventory, not as a defect.
+
+The flag stays in the code as measurement only. Default off.

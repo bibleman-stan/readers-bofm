@@ -2591,12 +2591,79 @@ def insomuch_mark(out):
     return out
 
 
+GEN_MOVE = os.environ.get("SEAM_GEN_MOVE", "0") == "1"   # w75 group A part 2
+GEN_MOVED = []        # (verse, from offset, to offset) - reported per run
+
+
+def _split_text_at(text, k):
+    """Split text where its k-th alphanumeric character begins a word (punctuation stays on the left line)."""
+    n = 0
+    for pos, ch in enumerate(text):
+        if n == k and ch.isalnum():
+            ws = pos
+            while ws > 0 and not text[ws - 1].isspace() and not text[ws - 1].isalnum() and text[ws - 1] in "([\"'‘“":
+                ws -= 1
+            return text[:ws].rstrip(), text[ws:].lstrip()
+        if ch.isalnum():
+            n += 1
+    return text, ""
+
+
+def move_gen_breaks(lines, sents):
+    """w75 group A part 2 (atu-nlp-wiki's no-seam sort, group 3): a break the GENERATOR made where the engine opens
+    no seam, but a licensed seam (offered, and not barred in the two-line window) lies within two words, moves
+    there - instead of being dropped or kept where no seam is. Nearest first; a tie goes forward. A break with no
+    licensed seam within two words is left as it is (testing every generator break comes later, w75 step 3).
+    Text is unchanged: the two lines are re-split at the new place."""
+    lines = list(lines)
+    k = 1
+    while k < len(lines):
+        v = Verse(lines, sents)
+        starts, acc = [], 0
+        for ln in lines:
+            starts.append(acc); acc += len(al(ln))
+        starts.append(acc)
+        a, o, b = starts[k - 1], starts[k], starts[k + 1]
+        cand = {}
+        for oo, tys, s, i in v.cands:
+            cand.setdefault(oo, (tys, s, i))
+        # a frame line ("And it came to pass") is the AICTP join's business, not a misplaced break (Alma 56:39)
+        if o not in cand and not _FRAME.match(lines[k - 1]):
+            words = sorted({v.off[id(t)] for s in sents for t in s if id(t) in v.off and t.upos != "PUNCT"})
+            if o in words:
+                idx = words.index(o)
+                best = None
+                for d in (1, -1, 2, -2):
+                    j = idx + d
+                    if not (0 <= j < len(words)):
+                        continue
+                    c = words[j]
+                    if not (a < c < b) or c not in cand:
+                        continue
+                    sc, rank, why = score(v, a, c, b, *cand[c])
+                    # the selection loop's own checks, which score() does not make: a73 (the frame never ends a
+                    # line; Alma 56:39 is the calibration case)
+                    left_w = [(t.form or "").lower() for t in v.toks(a, c) if t.upos != "PUNCT"]
+                    if sc is not None and left_w[-4:] != ["it", "came", "to", "pass"] \
+                            and left_w[-5:] != ["it", "shall", "come", "to", "pass"]:
+                        best = c; break
+                if best is not None:
+                    left, right = _split_text_at(lines[k - 1] + " " + lines[k], best - a)
+                    if left and right and al(left + right) == al(lines[k - 1] + lines[k]):
+                        GEN_MOVED.append((CURRENT_VERSE, o, best))
+                        lines[k - 1], lines[k] = left, right
+        k += 1
+    return lines
+
+
 CURRENT_BAND = None   # the band simulate is laying out (for band-specific held cases)
 
 
 def simulate(lines, sents, band):
     global CURRENT_BAND
     CURRENT_BAND = band
+    if GEN_MOVE:
+        lines = move_gen_breaks(lines, sents)
     out, added = _simulate_all(lines, sents, band)
     return (insomuch_mark(out) if INSOMUCH_MARK else out), added
 
@@ -3314,6 +3381,10 @@ def main():
     summary = {b: dict(stats[b], verses_changed=len(changed[b]),
                        words_per_line_before=round(stats[b]["words"] / stats[b]["lines_before"], 1),
                        words_per_line_after=round(stats[b]["words"] / stats[b]["lines_after"], 1)) for b in BANDS}
+    if GEN_MOVE:           # every generator break moved to a licensed seam within two words
+        moved = sorted({(v, a, b) for v, a, b in GEN_MOVED if v}, key=str)
+        (out_dir / "gen-moved.txt").write_text("\n".join(f"{v}\t{a} -> {b}" for v, a, b in moved) + "\n", encoding="utf-8")
+        print(f"SEAM_GEN_MOVE: {len(moved)} generator breaks moved, in {len({m[0] for m in moved})} verses")
     if PURPOSE_EXEMPT:     # every verse where the SAYKNOW complement bar met a that + may/might purpose clause
         seen = sorted({v for v, _ in PURPOSE_BAR_LOG if v})
         (out_dir / "purpose-exempt.txt").write_text("\n".join(seen) + "\n", encoding="utf-8")
