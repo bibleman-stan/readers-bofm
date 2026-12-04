@@ -1331,7 +1331,9 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
                     (by[k].deprel or "").split(":")[0] == "obj" and _span_end(k, by, kids) == prev_w
                     for k in kids[int(pv.id)]):
                 return "[grammar] a perception verb is cut from its participle complement, after its object (hear the voice … / saying)"
-    if bare:
+    # w75 F (m37): w46 (a') narrowed m37 (c) / m39 to LEXICALIZED or GIVEN pairs - read from the corpus (the same verb
+    # pair coordinated 3+ times) or from the verse (the member's lemma already used before it); no word list
+    if bare and not (F_ON("m37") and gov is not None and not (_pair_count(gov.lemma, t.lemma) >= 3 or _given(t, gov))):
         wts.append((W["bare"], f"[ours m37 (c)/m39] a bare coordinated word ({W['bare']})"))
     # a clause opened by a coordinator is a coordinated member, never a complement: the parse that
     # reads "and also, …, to assemble" as worship's complement (Mosiah 18:25) does not bar it
@@ -2346,7 +2348,10 @@ def score(v, a, o, b, tys, s, i):
     if short_side:
         sc -= MIN_PEN; why.append(f"[w75 B] a side under 3 words (-{MIN_PEN})")
     # a63: an appositive to a subject ("And I, / even I, whom ye call your king") - its own unit
-    if rel == "appos" and gov is not None and (gov.deprel or "").startswith("nsubj"):
+    # w75 F (a63): Quirk §17.68 is about NONRESTRICTIVE apposition only; read structurally - the appositive has a
+    # determiner or a dependent of its own (a bare name after its head is restrictive: "my son Mosiah")
+    if rel == "appos" and gov is not None and (gov.deprel or "").startswith("nsubj") and not (
+            F_ON("a63") and not any((by[k].deprel or "").split(":")[0] not in ("punct", "cc") for k in kids[h])):
         sc += W["a63"]; why.append(f"[tendency a63] appositive to a subject (+{W['a63']})")
     first_lemmas = {(x.lemma or "").lower() for x in first}
     subj = [by[k] for k in kids[h] if (by[k].deprel or "").startswith("nsubj")]
@@ -2972,6 +2977,40 @@ def _simulate_all(lines, sents, band):
 
 
 VETO_FRAME = os.environ.get("SEAM_VETO_FRAME", "0") == "1"
+GROUP_F = os.environ.get("SEAM_GROUP_F", "0") == "1"   # w75 group F: detector narrowing
+F_PARTS = set(os.environ.get("SEAM_F_PARTS", "a63,m37").split(","))
+F_ON = lambda part: GROUP_F and part in F_PARTS
+_PAIRS = None
+
+
+def _pair_count(l1, l2):
+    """How often the corpus parse coordinates these two lemmas (either order, any part of speech) - lexicalized
+    pairs recur ("gold and silver" 27, "saw and heard" 40)."""
+    global _PAIRS
+    if _PAIRS is None:
+        _PAIRS = Counter()
+        with contextlib.redirect_stderr(io.StringIO()):
+            for book in g.BOOKFILE:
+                for sents in g.parse_book(book).values():
+                    for s_ in sents:
+                        by_, kids_, _sp_ = sp._tree(s_)
+                        for k, x in by_.items():
+                            if (x.deprel or "").startswith("conj") and x.head and int(x.head) in by_:
+                                a_, b_ = (by_[int(x.head)].lemma or "").lower(), (x.lemma or "").lower()
+                                _PAIRS[tuple(sorted((a_, b_)))] += 1
+    return _PAIRS[tuple(sorted(((l1 or "").lower(), (l2 or "").lower())))]
+
+
+def _given(t, gov):
+    """Is the member's lemma already used earlier in the verse, before the first member?"""
+    lem = (t.lemma or "").lower()
+    for s_ in CURRENT_SENTS:
+        for x in s_:
+            if x is gov:
+                return False
+            if (x.lemma or "").lower() == lem and x.upos in ("VERB", "NOUN", "ADJ"):
+                return True
+    return False
 GROUP_C = os.environ.get("SEAM_GROUP_C", "0") == "1"   # w75 group C: weights re-graded
 C_PARTS = set(os.environ.get("SEAM_C_PARTS", "place,owndep,ep1,newref").split(","))
 C_ON = lambda part: GROUP_C and part in C_PARTS
@@ -3490,6 +3529,28 @@ def calibrate_new(get):
             return out
         assert any("hung on the object" in w for w in reasons_at("1nephi", (11, 24), "and I beheld the Son of God")),             "calibration: SEAM_PERC_ACL must bar 1 Ne 11:24 'the Son of God / going forth'"
         assert not any("hung on the object" in w for w in reasons_at("1nephi", (10, 2))),             "calibration: SEAM_PERC_ACL must not fire in 1 Ne 10:2"
+    # SEAM_GROUP_F (w75): a63 keeps its +1 for 1 Ne 7:8 "I, / your younger brother" (an appositive with dependents)
+    # and drops it for 1 Ne 13:16 "I, / Nephi" (a bare name); m37 (c) keeps its -3 for 1 Ne 13:7 "gold, / and silver"
+    # (lexicalized: 27 corpus pairs) and drops it for "gold ... / and silks" (1 pair, not given)
+    if GROUP_F:
+        def why_at(bk, cv, after):
+            lines, sents = get(bk, cv)
+            j_ = " ".join(lines)
+            vv = Verse([j_], sents)
+            o = len(al(j_[:j_.index(after)]))
+            c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+            assert c, f"calibration: SEAM_GROUP_F - no seam at {bk} {cv} before '{after}'"
+            return " ".join(score(vv, 0, o, len(al(j_)), *c[0])[2])
+        if "a63" in F_PARTS:
+            assert "[tendency a63]" in why_at("1nephi", (7, 8), " your younger brother"), \
+                "calibration: SEAM_GROUP_F a63 must keep 1 Ne 7:8 'I, / your younger brother'"
+            assert "[tendency a63]" not in why_at("1nephi", (13, 16), " Nephi, beheld"), \
+                "calibration: SEAM_GROUP_F a63 must drop 1 Ne 13:16 'I, / Nephi'"
+        if "m37" in F_PARTS:
+            assert "bare coordinated word" in why_at("1nephi", (13, 7), " and silver"), \
+                "calibration: SEAM_GROUP_F m37 must keep 1 Ne 13:7 'gold, / and silver'"
+            assert "bare coordinated word" not in why_at("1nephi", (13, 7), " and silks"), \
+                "calibration: SEAM_GROUP_F m37 must drop 1 Ne 13:7 '/ and silks'"
     # SEAM_PAIR_BAR (atu-method on the PAIR proposal): must bar 3 Ne 7:21 "the power / and Spirit of God" (a shared
     # determiner); must not bar Hel 11:31 "the mountains / and the wilderness" (each member has its own)
     if PAIR_BAR:
