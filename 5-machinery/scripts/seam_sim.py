@@ -1254,6 +1254,8 @@ SPEECH_ADJ = os.environ.get("SEAM_SPEECH_ADJ", "0") == "1"
 # Mosiah 15:6 "as a sheep / before the shearer is dumb": "before" is a preposition the parse tags SCONJ, so the break cuts
 # the subject "a sheep" from "is dumb" (m105) - held, the parse case routed to a61 (atu-method 2026-12-04)
 SPEECH_ADJ_HELD = {"mosiah 15:6"}
+# silent only (atu-method 2026-12-04): the new break moves an old one - a knock-on join at a clause seam (l.80)
+SPEECH_ADJ_HELD_BAND = {("alma 45:9", "silent"), ("helaman 8:10", "silent")}
 # not "as" (after a speech verb it is mostly manner: "spake unto him / as if it had been Laban", "spake / as it were") nor "if"
 # (after say / know it is mostly the content: "I say unto you, / if ye have come", "to know of his people / if they believed").
 # So 1 Ne 9:1's temporal "speak, / as he dwelt" stays barred: the words cannot tell its "as" from the manner one
@@ -1267,7 +1269,8 @@ def _adverbial_unit(t, by, kids):
     what the frame says when it is an ADVERBIAL clause - an advcl that is a bare -ing participle (no auxiliary; the a70
     readers both read 2:17's as supplementive: "what I did while speaking to Sam") or that opens on an adverbial
     subordinator (as, when, while, because ...). A that-clause, a quotation or a bare clause stays the frame's content."""
-    if t is None or (t.deprel or "").split(":")[0] != "advcl" or CURRENT_VERSE in SPEECH_ADJ_HELD:
+    if t is None or (t.deprel or "").split(":")[0] != "advcl" or CURRENT_VERSE in SPEECH_ADJ_HELD \
+            or (CURRENT_VERSE, CURRENT_BAND) in SPEECH_ADJ_HELD_BAND:
         return False
     # a participle of "say" is the quotative frame itself (l.219), never after the frame: "commanded me, saying:" stays
     # on the frame line (Mosiah 11:20, 12:1; the corpus's "…unto me, saying:", 1 Ne 2:19)
