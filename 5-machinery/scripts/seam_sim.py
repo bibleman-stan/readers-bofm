@@ -1499,7 +1499,33 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # only when the governing word is on the line being split: a complement already parted from its
     # governor by an earlier line is not cut by this break ("And it came to pass / that I … did guide
     # the ship, / that we sailed", 1 Ne 18:22; atu-method m99 straddle classification)
-    if rel in ("ccomp", "csubj", "xcomp") and gov is not None and (OLD_BARS or any(x is gov for x in w1))             and not (rel == "ccomp" and (gov.lemma or "").lower() in SPEECH_VERBS and direct_quote(gov, w1, w2, by, kids, t)):
+    # SEAM_G7 (atu-method's lens verdict on BARE_PRON): the complement bar never takes the a73 frame's "pass" as a
+    # governor - the frame "is not a verb with its complement" (framework l.35) - and fires only where the complement
+    # itself begins at the break (Alma 9:31: the break before "behold" is inside the frame's complement, not its start)
+    def _starts_here(k):
+        sub, seen, stack = [], set(), [k]
+        while stack:
+            j = stack.pop()
+            if j in seen:               # the loaded parse has a few cycles (2 Ne 1:12, Mosiah 4:11 …)
+                continue
+            seen.add(j)
+            if by[j].upos != "PUNCT":
+                sub.append(j)
+            stack += kids.get(j, [])
+        return min(sub) == i if sub else False
+    # the frame is "come … to pass": the parse hangs the framed clause on "pass" or on "come" itself (1 Ne 1:12)
+    frame_pass = gov is not None and (
+        ((gov.lemma or "").lower() == "pass" and gov.head and int(gov.head) in by and (by[int(gov.head)].lemma or "").lower() == "come")
+        or ((gov.lemma or "").lower() == "come" and any((by[c].lemma or "").lower() == "pass" and (by[c].deprel or "").startswith("xcomp")
+                                                        for c in kids.get(int(gov.id), []))))
+    # measured: the frame skip alone splits the frame from what it frames wherever no a73 rule guards it ("And it shall
+    # come to pass / that", the future frames FRAME_FUTURE would hold), and the starts-here test over-fires where the
+    # parse hangs a vocative inside the complement ("I would, my brethren, / that ye should know"). So: the frame's
+    # verb is no governor only for a break further into what it frames - never right after the frame itself
+    tail1 = [(x.form or "").lower() for x in w1[-2:]]
+    right_after_frame = tail1[-1:] == ["pass"] or tail1 == ["pass", "that"]
+    g7_skip = G7 and frame_pass and not right_after_frame
+    if rel in ("ccomp", "csubj", "xcomp") and gov is not None and not g7_skip and (OLD_BARS or any(x is gov for x in w1))             and not (rel == "ccomp" and (gov.lemma or "").lower() in SPEECH_VERBS and direct_quote(gov, w1, w2, by, kids, t)):
         # SEAM_QUOTE (atu-method, folded in): the parse makes a direct quotation the ccomp of its speech
         # verb; the same complement-vs-quote test that limits the speech-frame bar limits this one
         return "[grammar] a complement is cut from what requires it (suffered themselves to be slain)"
@@ -2382,6 +2408,14 @@ def score(v, a, o, b, tys, s, i):
     short_side = len(w1) < MIN_SIDE or len(w2) < MIN_SIDE
     # w75 group B (SEAM_MIN_WEIGHT): the 3-word floor becomes a weight - its citation (Nasselqvist p.130) counts
     # Greek syllables of a comma, and Marschall pp.146-147 rejects any floor; an empty side is still refused
+    # SEAM_G1 (framework l.76, step 1's form-of-address paragraph; atu-method's lens verdict on SA_DEFAULT): a line
+    # that is only conjuncts, interjections or behold / O, and a vocative never stands alone, at any length ("And now
+    # my brethren, /", "O my brethren, /", "Farewell, my son, /", "O then, /"). m33 / m65's whole-turn address (the
+    # side is its whole sentence) is exempt
+    if G1:
+        for side in (w1, w2):
+            if side and all(_address_like(x, v) for x in side) and not _whole_sentence(side, v):
+                return None, 0, ["[ruling l.76] an address, interjection or conjunct never stands alone (And now my brethren, / if ye)"]
     # w79 (1) (part conj): a lone conjunct opening its clause joins the line it opens - a ruled [ours] bar on a closed
     # per-corpus list (w79; Chafe-1994 pp.63-64, such markers "may also be expressed as parts of larger units"). The
     # list: the conjunctive adverbs the corpus run found standing alone (lone-words, SEAM_LONE_WORD), and no other word.
@@ -3096,6 +3130,45 @@ REL_END_LOG = set()
 _w79 = sp._w79          # SEAM_W79 with SEAM_W79_PARTS (conj, floor, tail, appos): atu-nlp-wiki w79, audited 5707a3f
 # w79 (1): the closed per-corpus list of lone conjuncts - those the corpus run logged standing alone on a line
 LONE_CONJ = {"wherefore", "therefore", "now", "nevertheless", "thus", "again", "then"}
+G1 = os.environ.get("SEAM_G1", "0") == "1"   # l.76: an address / interjection / conjunct line never stands alone
+
+
+def _sent_of(x, v):
+    for s in v.sents:
+        if any(y is x for y in s):
+            return s
+    return None
+
+
+def _address_like(x, v):
+    """A word of an address line: a coordinator, a lone conjunct, an interjection (O, behold, yea, farewell), a
+    discourse word, or any word inside a vocative phrase."""
+    f = (x.form or "").lower()
+    if x.upos in ("CCONJ", "INTJ") or f in LONE_CONJ | {"o", "behold", "yea", "farewell"} \
+            or (x.deprel or "").split(":")[0] in ("discourse", "vocative", "dislocated"):
+        return True
+    s = _sent_of(x, v)
+    if s is None:
+        return False
+    by_ = {int(t.id): t for t in s}
+    seen, a = set(), x
+    while a is not None and int(a.id) not in seen:
+        seen.add(int(a.id))
+        # the parse often tags an address "dislocated" ("And now my brethren, / if ye were", 1 Ne 16:3)
+        if (a.deprel or "").split(":")[0] in ("vocative", "dislocated"):
+            return True
+        a = by_.get(int(a.head)) if a.head else None
+    return False
+
+
+def _whole_sentence(side, v):
+    """m33 / m65: the side is a whole sentence (every word of the one sentence it lies in)."""
+    s = _sent_of(side[0], v)
+    return s is not None and all(any(y is x for y in s) for x in side) and \
+        len(side) == sum(1 for t in s if t.upos != "PUNCT")
+
+
+G7 = os.environ.get("SEAM_G7", "0") == "1"   # the complement bar: not the a73 frame's pass; only at the complement's start
 COMPOUND_SUB = os.environ.get("SEAM_COMPOUND_SUB", "0") == "1"   # l.59: "inasmuch / as" is a subordinator cut in two
 L39 = os.environ.get("SEAM_L39", "0") == "1"   # framework l.39: S-h's own-dependent count drops possessives, adjectives
 BAR_SENT = os.environ.get("SEAM_BAR_SENT", "0") == "1"   # Jacob 4:13: a word-anywhere bar reads from the sentence start
@@ -3678,6 +3751,39 @@ def calibrate_new(get):
     # SEAM_GROUP_F (w75): a63 keeps its +1 for 1 Ne 18:13 "a great storm, / yea, a great and terrible tempest" (an
     # appositive with dependents) and drops it for 1 Ne 13:16 "I, / Nephi" (a bare name); m37 (c) keeps its -3 for 1 Ne 13:7 "gold, / and silver"
     # (lexicalized: 27 corpus pairs) and drops it for "gold ... / and silks" (1 pair, not given)
+    # SEAM_G1: 1 Ne 16:3 "And now my brethren, / if ye were righteous" and Alma 33:21 "O my brethren, / if ye could" are
+    # barred; Moroni 8:30 "Farewell, my son, until I shall write unto you, / or shall meet you again" (content) is not
+    if G1:
+        def g1_why(bk, cv, start, before):
+            lines, sents = get(bk, cv)
+            j_ = " ".join(lines)
+            vv = Verse([j_], sents)
+            a_ = len(al(j_[:j_.index(start)]))
+            o = len(al(j_[:j_.index(before)]))
+            c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+            assert c, f"calibration: SEAM_G1 - no seam at {bk} {cv} before '{before}'"
+            return " ".join(score(vv, a_, o, len(al(j_)), *c[0])[2])
+        assert "never stands alone" in g1_why("1nephi", (16, 3), "And now my brethren", " if ye were righteous"), \
+            "calibration: SEAM_G1 must bar 1 Ne 16:3 'And now my brethren, /'"
+        assert "never stands alone" in g1_why("alma", (33, 21), "O my brethren", " if ye could be healed"), \
+            "calibration: SEAM_G1 must bar Alma 33:21 'O my brethren, /'"
+        assert "never stands alone" not in g1_why("moroni", (8, 30), "Farewell, my son", " or shall meet you again"), \
+            "calibration: SEAM_G1 must not bar Moroni 8:30 '… until I shall write unto you, / or shall meet you again'"
+    # SEAM_G7: 2 Ne 4:12's "… which was in him, / he waxed old" is not a complement cut (the a73 frame's "pass" governs
+    # nothing); 1 Ne 1:8 "he thought / he saw God" still is
+    if G7:
+        def comp_why(bk, cv, before):
+            lines, sents = get(bk, cv)
+            j_ = " ".join(lines)
+            vv = Verse([j_], sents)
+            o = len(al(j_[:j_.index(before)]))
+            c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+            assert c, f"calibration: SEAM_G7 - no seam at {bk} {cv} before '{before}'"
+            return " ".join(score(vv, 0, o, len(al(j_)), *c[0])[2])
+        assert "complement is cut" not in comp_why("2nephi", (4, 12), " he waxed old"), \
+            "calibration: SEAM_G7 - 2 Ne 4:12 '/ he waxed old' must not be a complement cut"
+        assert "complement is cut" in comp_why("1nephi", (1, 8), " he saw God sitting"), \
+            "calibration: SEAM_G7 - 1 Ne 1:8 'he thought / he saw God' (a content clause) must stay barred"
     # SEAM_W79 (atu-nlp-wiki w79): each part's known case and its known non-case
     if any(_w79(p) for p in ("conj", "floor", "tail", "appos")):
         def score_at(bk, cv, start, end, before):
