@@ -1841,6 +1841,27 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # verb is no governor only for a break further into what it frames - never right after the frame itself
     tail1 = [(x.form or "").lower() for x in w1[-2:]]
     right_after_frame = tail1[-1:] == ["pass"] or tail1 == ["pass", "that"]
+    # the G7 rebuild (atu-method's batch-5 verdict): "right after the frame" looks through the frame's own time phrase and
+    # "also" - "And it came to pass in that day / that …" is still the frame's edge (13 oral lines the first G7 split)
+    if G7 and not right_after_frame:
+        lw = [x for x in w1]
+        k_ = max((n for n, x in enumerate(lw) if (x.lemma or "").lower() == "pass" and (x.form or "").lower() == "pass"), default=None)
+        if k_ is not None:
+            rest = lw[k_ + 1:]
+            def _time_or_also(x):
+                f_ = (x.form or "").lower()
+                if f_ in ("also", "that", "in", "on", "at", "the", "this", "same", "a", "an", "after", "about"):
+                    return True
+                anc = x
+                for _ in range(4):
+                    if (anc.lemma or anc.form or "").lower() in SLOT_TIME or (anc.form or "").lower() in SLOT_TIME:
+                        return True
+                    if not anc.head or int(anc.head) not in by:
+                        break
+                    anc = by[int(anc.head)]
+                return x.upos in ("NUM", "ADJ") and any((by[c].lemma or "").lower() in SLOT_TIME for c in kids.get(int(x.head or 0), []))
+            if rest and all(_time_or_also(x) for x in rest):
+                right_after_frame = True
     g7_skip = G7 and frame_pass and not right_after_frame
     if rel in ("ccomp", "csubj", "xcomp") and gov is not None and not g7_skip and (OLD_BARS or any(x is gov for x in w1))             and not (rel == "ccomp" and (gov.lemma or "").lower() in SPEECH_VERBS and direct_quote(gov, w1, w2, by, kids, t)):
         # SEAM_QUOTE (atu-method, folded in): the parse makes a direct quotation the ccomp of its speech
