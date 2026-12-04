@@ -99,3 +99,36 @@ Default off. To atu-method's two-lens audit. Part 2, moving off-by-one generator
 - Step 3 (testing every generator break) should treat a no-seam generator break as a question for the seam inventory, not as a defect.
 
 The flag stays in the code as measurement only. Default off.
+
+## Verdict and corrections (2026-12-03)
+
+**atu-method's two-lens verdict on 421e214: FAIL as one flag. Three parts are clean.**
+- **Cleared:** `sent` (7), `front` (1), and the *insomuch / inasmuch* reach-back (58; now its own part, `insomuch`).
+- **Held:**
+  - the general opener: 23 of 57 breaks are fragments;
+  - `restate`: only 1 of its 8 breaks is a restatement.
+
+**The default part set is now the cleared subset (49c58ec).** atu-method matched every subset change to a graded run: oral 66 of 66, silent 33 of 33. MARK stays separate: on top of the subset, 23 oral / 17 silent lines still end on a bare *insomuch*.
+
+**Corrections to the text above:**
+- **"143 toward" should be 138.** Five of those breaks are ones the guard forbids (2 Ne 3:12, Hel 7:22, 3 Ne 10:18, Alma 62:30, Ether 6:22); under l.128 they are witness divergence, not agreement.
+- **"0 net merges" was false.** In the oral band, Jarom 1:8, Alma 5:24, Alma 48:3 and Mormon 2:9 each go +1 / −2. In the silent band, Alma 16:5 and Mormon 6:11 net-merge too. My check counted verses with any added break, not verses where breaks fell overall.
+- **Quirk §17.80 (c), p.1312, has no coordinated-pair condition.** The pair rule was ours, so restate's basis is gone. It stays held until it detects a reformulation, not a repeated preposition.
+- **Part 2's wording, per the wiki's w76 audit:**
+  - breaks 2 and 20 sit two words off, not one, and break 20's engine break is itself an S-b seam;
+  - the 45-move run had SEAM_CANDS on with all four parts (15 of the 23 in-scope breaks offered);
+  - the order's steps 4 and 5 were swapped in my text.
+- **w76 (audited, atu-nlp-wiki 4c20951) drops step 2.** SEAM_GEN_MOVE stays measurement only. In step 3, a generator break with no seam is listed for the wiki to sort, not removed or kept on that ground.
+
+**The general opener's failure classes, for its later rework.** The left edge landed on:
+- a coordinator inside a numeral;
+- a coordinator inside a coordinated subject;
+- the *that* of a complement clause;
+- mistagged words;
+- a bare-name subject (m117);
+- a bare "and this";
+- markers and addresses left alone.
+
+It also dropped licensed far-edge S-a breaks (Jacob 1:2, 3 Ne 5:4).
+
+Alma 48:3 and Hel 8:11 are not questions for Stan: m119 and m105 govern them.
