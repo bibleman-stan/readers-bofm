@@ -359,6 +359,113 @@ def extra_seams(x, k, by, kids, span):
     return out
 
 
+CANDS = os.environ.get("SEAM_CANDS", "0") == "1"      # w75 group A: offer every seam the framework licenses
+# measurement only: which parts of group A run (sent = across sentences, open = clause opener, restate = S-c restatement)
+CANDS_PARTS = set(os.environ.get("SEAM_CANDS_PARTS", "sent,open,front,restate").split(","))
+
+
+def opener_seams(s):
+    """w75 group A (2): a clause's seam is at its OWN opener - its first coordinator, subordinator or subject
+    (with a subordinating adverb right before the subordinator: "insomuch that", "inasmuch as") - not where the
+    parse's span begins. The parse often hangs the material before a clause on the clause's verb ("…in one body,
+    and they did fear", 3 Ne 3:25: "in one body" hung on "fear"), so the span-start seam falls before that
+    material and the clause's own edge is never offered. Returns [(token id, seam type)]: S-b for a conjunct, S-a
+    otherwise. Only clauses (a verb, an auxiliary, or a head with its own copula); only openers after the
+    clause's span start; the seams are offered, never forced - scoring and every bar still decide."""
+    by, kids, span = sp._tree(s)
+    out = []
+    for h, t in by.items():
+        if not (t.upos in ("VERB", "AUX") or any((by[k].deprel or "").split(":")[0] == "cop" for k in kids[h])):
+            continue
+        # the clause's own left edge: walk left from the verb over its dependents' subtrees while they belong to the
+        # clause's core (subject, auxiliary, copula, subordinator, coordinator, adverb, discourse word, punctuation);
+        # the first other phrase stops it ("…, and in one body, / and they did fear": "in one body" stops the walk,
+        # so the edge is the second "and")
+        core = ("nsubj", "expl", "aux", "cop", "mark", "cc", "advmod", "punct", "discourse")
+        own_np = ("det", "amod", "nummod", "compound", "nmod:poss")     # a nominal predicate's own words
+        left = sorted((k for k in kids[h] if k < h), reverse=True)
+        o, any_core, seen = h, False, set()
+        for k in left:
+            d = by[k].deprel or ""
+            if (d.split(":")[0] not in core and d not in own_np) or span[k][1] >= o:
+                break
+            role = d.split(":")[0]
+            if role in ("nsubj", "cc", "mark") and role in seen:
+                break                               # one subject, one coordinator, one subordinator per clause
+            seen.add(role)
+            if span[k][1] != o - 1 and any(j in by and by[j].upos != "PUNCT" for j in range(span[k][1] + 1, o)):
+                break                                   # a word between belongs to something else
+            o = span[k][0]
+            any_core = any_core or (by[k].deprel or "").split(":")[0] in ("nsubj", "expl", "mark", "cc")
+        # the edge must be the clause's own coordinator or subordinator: a walk that ends on the subject means the
+        # material before it is the clause's own fronted adverbial, not stray material ("and in the morning he
+        # arose" opens at "and"; that is the span start already) - measured: without this, 676 verses changed,
+        # Skousen 324 toward / 494 away
+        lead = o
+        while lead in by and by[lead].upos == "PUNCT" and lead < h:
+            lead += 1
+        if not any_core or (by[lead].deprel or "").split(":")[0] not in ("cc", "mark") and                 (by[lead].form or "").lower() not in ("insomuch", "inasmuch"):
+            continue
+        while o in by and by[o].upos == "PUNCT" and o < h:
+            o += 1
+        # "insomuch that" / "inasmuch as" is one marker (BOFM-R27; as SEAM_INSOMUCH_MARK): the parse hangs the
+        # adverb on the clause BEFORE (Alma 61:7, Hel 5:17), so the clause's opener reaches back over it
+        if o - 1 in by and (by[o - 1].form or "").lower() in ("insomuch", "inasmuch") and \
+                (by[o].form or "").lower() in ("that", "as"):
+            o -= 1
+            if "open" in CANDS_PARTS:
+                out.append((o, "S-a"))
+            continue
+        if o > span[h][0] and o > min(by) and "open" in CANDS_PARTS:
+            out.append((o, "S-b" if (t.deprel or "").split(":")[0] == "conj" else "S-a"))
+    # (2b) S-d after a fronted adverbial CLAUSE inside any clause, not only the sentence root (seam_probe's S-d is
+    # root-only): "if ye will nourish the word …, / it shall take root" (Alma 32:41, a conjunct clause)
+    if "front" in CANDS_PARTS:
+        for h, t in by.items():
+            if not (t.upos in ("VERB", "AUX") or any((by[k].deprel or "").split(":")[0] == "cop" for k in kids[h])):
+                continue
+            if (t.deprel or "") == "root":
+                continue                                    # seam_probe already has it
+            for k in kids[h]:
+                if (by[k].deprel or "").split(":")[0] == "advcl" and span[k][1] < h and span[k][0] > span[h][0] - 1:
+                    j = span[k][1] + 1
+                    while j in by and by[j].upos == "PUNCT" and j < h:
+                        j += 1
+                    if j < h:
+                        out.append((j, "S-d"))
+        # (3) a prepositional phrase restating the one just before it with the same preposition ("between the
+        # righteous and the wicked, / between him that serveth God", 3 Ne 24:18; Quirk §17.80 (c) p.1312) - S-c
+    for k, t in by.items():
+        if (t.deprel or "").split(":")[0] not in ("obl", "nmod"):
+            continue
+        cs = [c for c in kids[k] if (by[c].deprel or "") == "case"]
+        lo_w = next((j for j in range(span[k][0], span[k][1] + 1) if j in by and by[j].upos != "PUNCT"), None)
+        if not cs or lo_w != min(cs):               # the phrase opens on its preposition (a comma before it aside)
+            continue
+        prep = (by[min(cs)].form or "").lower()
+        if prep == "of":
+            continue                                # "of" chains are possession / partition, not restatement
+        # the phrase it restates: the head of the nearest earlier same preposition, which is either k's own head
+        # (the restatement hangs on it) or k's sister (both on one head), with no verb between them
+        c0 = max((c for c in by if c < lo_w and (by[c].deprel or "") == "case"
+                  and (by[c].form or "").lower() == prep), default=None)
+        if c0 is None or not by[c0].head or int(by[c0].head) not in by:
+            continue
+        prev = int(by[c0].head)
+        if any(by[j].upos == "VERB" for j in range(c0, lo_w) if j in by):
+            continue
+        # Quirk §17.80 (c): repetition and expansion - the restated phrase is a coordinated pair or series
+        # ("between the righteous and the wicked, / between him that serveth God and him that serveth him not");
+        # measured: without this, 406 verses changed, Skousen 97 toward / 431 away
+        paired = any((by[c].deprel or "").split(":")[0] == "conj" for c in kids.get(prev, []))
+        if paired and (int(t.head or 0) == prev or (by[prev].head and int(t.head or 0) == int(by[prev].head))):
+            if "restate" in CANDS_PARTS:
+                out.append((lo_w, "S-c"))
+    return out
+
+
+
+
 class Verse:
     """The published lines of one verse with every token placed at its alnum offset."""
 
@@ -423,9 +530,21 @@ class Verse:
                         j = min((k for k in by if k > span[tid][1] and by[k].upos != "PUNCT"), default=None)
                         if j is not None and j == int(subj.head) and j not in ss:
                             ss[j] = {"S-f"}
+            if CANDS:
+                for i, ty in opener_seams(s):
+                    ss.setdefault(i, {ty})
             for i, tys in ss.items():
                 if id(by[i]) in self.off and not sp.vetoed(by, i):
                     self.cands.append((self.off[id(by[i])], tys, s, i))
+        if CANDS and "sent" in CANDS_PARTS:
+            # w75 group A (1): the boundary between two parsed sentences of one verse is a clause seam. The parser
+            # splits sentences at . ? ! (and some ;), and candidates were built inside each sentence only - so
+            # sentence punctuation decided which clause boundaries existed, against the zero-force rule
+            have = {o for o, *_ in self.cands}
+            for s in sents[1:]:
+                t0 = next((t for t in s if t.upos != "PUNCT" and str(t.id).isdigit()), None)
+                if t0 is not None and id(t0) in self.off and self.off[id(t0)] not in have:
+                    self.cands.append((self.off[id(t0)], {"S-a"}, s, int(t0.id)))
 
     def toks(self, a, b):
         return [t for s in self.sents for t in s if id(t) in self.off and a <= self.off[id(t)] < b]
@@ -2929,6 +3048,25 @@ def calibrate_new(get):
         finally:
             globals()["CURRENT_VERSE"] = saved
             LIFTS.clear()
+    # SEAM_CANDS (w75 group A): seams the framework licenses are offered - a sentence boundary inside the verse
+    # (Alma 42:2), a clause's own coordinator after stray material the parse hung on it (3 Ne 3:25), the
+    # "insomuch that" marker (Alma 61:7), a restated coordinated pair (3 Ne 24:18). Offered, never forced: m104
+    # still bars Mosiah 18:3's fronted object ("And as many as would hear his word / he did teach")
+    if CANDS:
+        def has_cand(bk, cv, prefix):
+            lines, sents = get(bk, cv)
+            vv = Verse([" ".join(lines)], sents)
+            return len(al(prefix)) in {x[0] for x in vv.cands}
+        for bk, cv, prefix, part in (
+                ("alma", (42, 2), "Now behold, my son, I will explain this thing unto thee.", "sent"),
+                ("3nephi", (3, 25), "And they did fortify themselves against their enemies; and they did dwell in one land, and in one body,", "open"),
+                ("alma", (61, 7), "And they have come unto us,", "open"),
+                ("3nephi", (24, 18), "Then shall ye return and discern between the righteous and the wicked,", "restate")):
+            if part in CANDS_PARTS:
+                assert has_cand(bk, cv, prefix), f"calibration: SEAM_CANDS ({part}) must offer a seam in {bk} {cv} after '{prefix[-30:]}'"
+        out = simulate(*get("mosiah", (18, 3)), "oral")[0]
+        assert any(ln.startswith("And as many as would hear his word he did teach") for ln in out), \
+            f"calibration: SEAM_CANDS must leave Mosiah 18:3's fronted object whole (m104) ({out})"
     # SEAM_INSOMUCH_MARK (BOFM-R27, F l.59): "insomuch that" is one marker - a line never ends on a bare "insomuch";
     # the word moves onto its clause and nothing else changes (1 Ne 7:4 "in the sight of Ishmael, insomuch / that
     # we did speak"). Unit cases: the move, a line that held only "insomuch", and "insomuch" before anything else
