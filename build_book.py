@@ -138,6 +138,14 @@ COMPOUND_SWAPS = [
     # an archaic "within a month" idiom. Must fire BEFORE "on the morrow".
     ("on the morrow month", "within a month"), ("On the morrow month", "Within a month"),
     ("on the morrow", "the next day"), ("On the morrow", "The next day"),
+    # Stan 2026-12-04 ("without the walls - this feels like it needs an archaic swap as well to 'outside'"): spatial
+    # "without" = outside. Only the place phrases - every other "without" in the corpus means "lacking" ("without
+    # faith", "without ceasing") and stays. 1 Ne 4:4, 4:5, 4:24, 4:27 and Mosiah 21:19 (walls); Mosiah 21:23 (gates);
+    # Mosiah 7:10 (gate); Ether 12:21 (veil); and the one adverb, Alma 55:22 "surrounded by the Nephites without"
+    ("without the walls", "outside the walls"), ("Without the walls", "Outside the walls"),
+    ("without the gates", "outside the gates"), ("without the gate", "outside the gate"),
+    ("without the veil", "outside the veil"),
+    ("by the Nephites without", "by the Nephites outside"),
 
     ("from this time henceforth", "from now on"), ("From this time henceforth", "From now on"),
     ("from that time henceforth", "from then on"), ("From that time henceforth", "From then on"),
