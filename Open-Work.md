@@ -87,6 +87,20 @@ C1 narrowing dropped (no easy subset). Waiting: m111 - atu-method recommends (b)
 then the held-out C1 + C2 trial at 20 per call (~200 runs); the BoFM run (~736) gated separately. No calls
 until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
 
+**m115 C2: audited, never applied (stalled since 2026-12-03; atu-method's ledger, 2026-12-04).** The reduced overlay
+(603 entries) re-simulated at cd21f29: 38 verses, no residue. Owed: (a) re-run it on the current base (increment 12 +
+the shipped switches) - verse count, and every move / removal checked against the auditors' graded-fine list (a new
+move is residue, to atu-method); (b) a short committed line-diff doc for Stan, both bands, before / after; (c) on his OK,
+apply to v0-cache as its own commit, then ship the live-text change as an increment. Runs alongside the SA batch.
+
+**m128 / m129: lever-2 C6 (relative clauses) + C7 (participle clauses) trial on PPCEME - ruled yes, never started.**
+C6 (m128, Stan: *"Let's do the relative clause trial"*): what kind a *which / who / that* clause is and which node it
+hangs on, scored on PPCEME release 4 (CP-REL, CP-REL-SPE, CP-FRL, CP-CLF, CP-THT). C7 (m129): whether an *-ing* clause
+describes a noun or adds a circumstance (IP-PPL, RRC). About 100 runs each, trial only; a Book of Mormon run needs its
+own approval after a pass. Owed first: the trial design to atu-method - m115's question format ("none of these" and
+Stanza's own call always offered), the label-to-option map, the held-out split, calibration items, run count, gate
+numbers. **No runs until atu-method has read the design.**
+
 ## After Stan judges the simulation, before anything ships
 
 7. **a61 aimed parse check** — **run** (Stan, via atu-method: *"then what are you waiting for"*):
