@@ -475,7 +475,8 @@ def opener_seams(s):
                 out.append((o, "S-a"))
             continue
         if o > span[h][0] and o > min(by) and "open" in CANDS_PARTS:
-            out.append((o, "S-b" if (t.deprel or "").split(":")[0] == "conj" else "S-a"))
+            out.append((o, "S-b" if (t.deprel or "").split(":")[0] == "conj"
+                        and not (CONJ_CLAUSE and any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl")) for c in kids.get(h, []))) else "S-a"))
     # (2b) S-d after a fronted adverbial CLAUSE inside any clause, not only the sentence root (seam_probe's S-d is
     # root-only): "if ye will nourish the word …, / it shall take root" (Alma 32:41, a conjunct clause)
     if "front" in CANDS_PARTS:
@@ -515,7 +516,8 @@ def opener_seams(s):
         # Quirk §17.80 (c): repetition and expansion - the restated phrase is a coordinated pair or series
         # ("between the righteous and the wicked, / between him that serveth God and him that serveth him not");
         # measured: without this, 406 verses changed, Skousen 97 toward / 431 away
-        paired = any((by[c].deprel or "").split(":")[0] == "conj" for c in kids.get(prev, []))
+        paired = any((by[c].deprel or "").split(":")[0] == "conj" and not (CONJ_CLAUSE and any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl")) for c in kids.get(c, [])))
+                     for c in kids.get(prev, []))
         if paired and (int(t.head or 0) == prev or (by[prev].head and int(t.head or 0) == int(by[prev].head))):
             if "restate" in CANDS_PARTS:
                 out.append((lo_w, "S-c"))
@@ -754,6 +756,8 @@ def bc_fails(v, a, o, b):
 
 
 def pair_modal(t, tys, by, kids):
+    if CONJ_CLAUSE and any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl")) for c in kids.get(int(t.id), [])):
+        return False                    # w83: a clause conjunct is no member of a pair under one auxiliary
     """m101 rev 2: the break between two verbs that are exactly a pair under ONE auxiliary token,
     neither bare, the second's object (or its possessor) a pronoun referring back to the first's
     object or oblique. Forms stand in for morphology the parse lacks: under a modal or do, both verbs
@@ -1545,6 +1549,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             return "[grammar] a noun phrase is cut inside itself: the member shares the first one's quantifier or preposition (of heaven / and earth)"
     _N, _D = (NOUNS, DETS) if pair_ok else (("NOUN",), ("det", "nmod:poss"))    # the extension only on a bare pair
     if rel == "conj" and t.upos in _N and gov is not None and gov.upos in _N \
+            and not (CONJ_CLAUSE and any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl")) for c in kids.get(int(t.id), []))) \
             and any((by[k].deprel or "") in _D and k < int(gov.id) for k in kids[int(gov.id)]) \
             and not any((by[k].deprel or "") in _D for k in kids[int(t.id)] if k < int(t.id)):
         # an adjective is not a determiner: "their own free will / and good desires" (Mosiah 18:28)
@@ -2612,7 +2617,8 @@ def score(v, a, o, b, tys, s, i):
         sc -= 1; why.append("[ours BOFM-EP-1] according to: manner binds (-1)")
     if "S-b" in tys and not CLAUSE_CONJ_NOW:
         hh = int(t.head) if t.head else None
-        if hh in by and sum(1 for k in kids[hh] if (by[k].deprel or "").startswith("conj")) >= 2:
+        is_member = lambda k: (by[k].deprel or "").startswith("conj") and not (CONJ_CLAUSE and any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl")) for c in kids.get(k, [])))
+        if hh in by and sum(1 for k in kids[hh] if is_member(k)) >= 2:
             sc += d4w(t, False); why.append("[ours] series of three or more (D4; the N=3+ cliff, w46) (+1)")
             if (id(s), hh) in BROKEN_SERIES:
                 sc += W48; why.append(f"[ours w48] the series is already broken: members alike (+{W48})")
@@ -2632,7 +2638,7 @@ def score(v, a, o, b, tys, s, i):
             def np_member(k):
                 return by[k].upos in ("NOUN", "PROPN", "PRON", "NUM") or any((by[c].deprel or "") == "case" for c in kids[k])
             pool = [h] if (W48_MEMBER and (by[h].deprel or "").startswith("conj") and int(by[h].head or 0) == hh) else \
-                ([] if W48_MEMBER else [k for k in kids[hh] if (by[k].deprel or "").startswith("conj") and k != h])
+                ([] if W48_MEMBER else [k for k in kids[hh] if is_member(k) and k != h])
             short = [k for k in pool
                      if not (first_det and not any((by[c].deprel or "") in DETS for c in kids[k]))
                      and (words(k) < MIN_SIDE or (W48_PHRASE and (not W48_NP or np_member(k)) and not any(
