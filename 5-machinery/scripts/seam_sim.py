@@ -2334,6 +2334,14 @@ def pair_site(by, kids, span, i):
         (by[r].lemma or "").lower() == "lay" and any((by[c].deprel or "").split(":")[0] == "obj" for c in kids.get(r, [])))
     both_compl = pos(by[r]) == "V" and all(
         any((by[c].deprel or "").split(":")[0] in _COMPL for c in kids.get(m, [])) for m in (r, h))
+    # SEAM_V2_SHARED (atu-method 2026-12-04, measurement): advcls on the first verb outside the pair's own span are the
+    # pair's, not the first verb's (Alma 19:5: "if this is the case" before "go", "for he has been laid…" after "see")
+    shared = set()
+    if V2_SHARED:
+        h_end = max(j for j in _member_set(h, by, kids) if by[j].upos != "PUNCT")
+        for c in kids.get(r, []):
+            if (by[c].deprel or "").split(":")[0] == "advcl" and (c < r or c > h_end):
+                shared |= _sub_ids(c, kids)
     if PAIR_VARIANT in ("V1", "V2"):
         # m108 design space (atu-method 13c6e53; the wiki's w63 sweep, f7534ab): a BARE first verb of the
         # literature's closed class - nothing of its own but a particle or adverb ("come up and", "stand
@@ -2345,8 +2353,9 @@ def pair_site(by, kids, span, i):
         # atu-method's batch-5 verdict: the walk reads the verb's OWN dependents that FOLLOW it - the subject's dependents
         # are not the verb's ("whole subtree" lost Alma 44:23 and Hel 16:1). Dependents before the verb are checked by
         # their own relation only
-        pre = [c for c in kids.get(r, []) if c < r and (by[c].deprel or "").split(":")[0] != "conj"]
-        sub, stack, seen_ = list(pre), [c for c in kids.get(r, []) if c > r and (by[c].deprel or "").split(":")[0] != "conj"], set()
+        pre = [c for c in kids.get(r, []) if c < r and (by[c].deprel or "").split(":")[0] != "conj" and c not in shared]
+        sub, stack, seen_ = list(pre), [c for c in kids.get(r, []) if c > r and (by[c].deprel or "").split(":")[0] != "conj"
+                                         and c not in shared], set()
         while stack:
             c = stack.pop()
             if c in seen_:
@@ -2363,6 +2372,8 @@ def pair_site(by, kids, span, i):
     elif PAIR_A67 and both_compl and not motion:
         return None
     n1, n2 = _member_words(r, by, kids), _member_words(h, by, kids)
+    if shared:
+        n1 -= sum(1 for j in shared if j in by and by[j].upos != "PUNCT")
     if n1 <= PAIR_N and n2 <= PAIR_N:
         return f"{by[r].form} {n1} / {by[h].form} {n2}"
     return None
@@ -4057,6 +4068,8 @@ G4 = os.environ.get("SEAM_G4", "0") == "1"   # l.26: no subject -> predicate bre
 G4_ANAC = os.environ.get("SEAM_G4_ANAC", "0") == "1"   # G4's anacoluthon exception (atu-method 2026-12-04 03:43)
 # G4's subject reach by its own words, not its span's range (atu-method's G4 verdict (b), 2026-12-04, 2 Ne 10:20)
 G4_OWN = os.environ.get("SEAM_G4_OWN", "0") == "1"
+# m108 V2 read with shared clause-level advcls left out of the first member (atu-method 2026-12-04; measurement, Alma 19:5)
+V2_SHARED = os.environ.get("SEAM_V2_SHARED", "0") == "1"
 
 
 def _sub_ids(k, kids):
@@ -4718,6 +4731,17 @@ def settings_block():
 
 def calibrate_new(get):
     """m23: each detector added on 2026-12-02 finds its known case and leaves its known non-case."""
+    # SEAM_V2_SHARED (atu-method cleared 2026-12-04): a shared clause-level advcl is not the first verb's own - Mosiah 28:6
+    # "went and inquired of the Lord" joins; with CONJ_CLAUSE, Alma 19:5 "go in and see my husband" joins
+    if V2_SHARED:
+        for bk, cv, ph, need in (("mosiah", (28, 6), "And king Mosiah went and inquired of the Lord", True),
+                                 ("alma", (19, 5), "I would that ye should go in and see my husband,", CONJ_CLAUSE)):
+            if not need:
+                continue
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            out_ = [x.strip() for x in simulate(*get(bk, cv), "oral")[0]]
+            assert ph in out_, f"calibration: SEAM_V2_SHARED must join {bk} {cv} ({out_[:3]})"
+        globals()["CURRENT_VERSE"] = None
     # the review reason names a finite appositive that-clause as such, not as a participle (atu-method 2026-12-04, 1 Ne 4:17)
     if not PART_WEIGHT:
         globals()["CURRENT_VERSE"] = "1nephi 4:17"
