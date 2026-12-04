@@ -59,9 +59,11 @@ if _os.environ.get("SEAM_ORAL"):
 OUTER, THRESHOLD, MIN_SIDE = 25, 5, 3
 # m84 redraft switches (see grammar_bar); set from the environment so variants run side by side
 import os
-MEMBER_TEST = os.environ.get("SEAM_M84_MEMBER", "line-taker")     # line-taker | every-member
-ADJ_COUNTS = os.environ.get("SEAM_M84_ADJ", "1") == "1"            # does an adjective count as a phrase of its own
-PAIR_RULE = os.environ.get("SEAM_M84_PAIR", "as-list")            # as-list | whole
+# frozen at their defaults (w75 "off" = no variant switching, atu-method 2026-12-03): the wiki found no basis for
+# choosing among the variants; m84's -2 weight stays (l.72). A different value is a new measured proposal.
+MEMBER_TEST = "line-taker"     # a list member without a phrase of its own takes the weight
+ADJ_COUNTS = True              # an adjective counts as a phrase of its own
+PAIR_RULE = "as-list"          # a pair is weighed as a list
 # atu-nlp-wiki w46 (a'), ruled by Stan 2026-12-02 ("w46: a'"; evidence wiki/guard-grounding-audit.md):
 # only GRAMMAR verdicts stay hard bars. TENDENCY rules are weights here; OURS rules are tagged [ours]
 # and tested by the sheet. m40's subject bar is [ours]: run as a bar and as a weight, side by side.
@@ -1383,9 +1385,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         own = lambda n: any((by[k].deprel or "").split(":")[0] in kinds
                             and (by[k].deprel or "") != "nmod:poss" for k in kids[int(n.id)])
         members = [gov] + [by[k] for k in kids[int(gov.id)] if (by[k].deprel or "").startswith("conj")]
-        if len(members) == 2 and PAIR_RULE == "whole":
-            wts.append((W["m84"], f"[tendency m84] a pair stays whole (setting PAIR_RULE=whole) ({W['m84']})"))
-        elif not own(t) or (MEMBER_TEST == "every-member" and not all(own(m) for m in members)):
+        if not own(t):
             wts.append((W["m84"], f"[tendency m84] a list member without a phrase of its own ({MEMBER_TEST}) ({W['m84']})"))
     if rel == "conj" and gov is not None and (gov.deprel or "").split(":")[0] in ("amod", "det", "nummod") and gov.head \
             and int(gov.head) > i:
