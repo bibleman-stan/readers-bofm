@@ -4688,6 +4688,12 @@ def calibrate_new(get):
         globals()["CURRENT_VERSE"] = "1nephi 3:22"
         out_ = [x.strip() for x in simulate(*get("1nephi", (3, 22)), "oral")[0]]
         assert any("our gold, and our silver, and our precious things" in x for x in out_), f"calibration: SEAM_W84 alike must join 1 Ne 3:22's trinomial ({out_})"
+        # Stan's Mosiah 18:2 anchor (ANCHORS_SPLIT): "/ and his resurrection and ascension into heaven" - a member with its own
+        # determiner after the members sharing "the" starts a new unit (w48's first_det); alike must not join it in
+        for band in ("oral", "silent"):
+            globals()["CURRENT_VERSE"] = "mosiah 18:2"
+            out_ = [x.strip() for x in simulate(*get("mosiah", (18, 2)), band)[0]]
+            assert any(x.startswith("and his resurrection") for x in out_), f"calibration: SEAM_W84 alike must keep Stan's Mosiah 18:2 '/ and his resurrection' ({band}: {out_})"
         for cv in ((2, 4), (3, 24)):
             globals()["CURRENT_VERSE"] = f"1nephi {cv[0]}:{cv[1]}"
             out_ = [x.strip() for x in simulate(*get("1nephi", cv), "oral")[0]]
