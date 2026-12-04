@@ -39,6 +39,70 @@
     "O that thou mightest be like unto this valley,",
     "firm and steadfast, and immovable in keeping the commandments of the Lord!"
    ]
+  },
+  "1nephi 2:1": {
+   "ruling": "INV_COP class (atu-method 2026-12-04): a fronted predicate is never cut from its inverted copula + subject (framework l.217 'a verb with its required complement'; l.60) - the published lines minus that break (and said unto him: Blessed / art thou Lehi, because of the ). Held until SEAM_INV_COP ships.",
+   "lines": [
+    "For behold, it came to pass that the Lord spake unto my father,",
+    "yea, even in a dream,",
+    "and said unto him: Blessed art thou Lehi, because of the things which thou hast done;",
+    "and because thou hast been faithful",
+    "and declared unto this people the things which I commanded thee,",
+    "behold, they seek to take away thy life."
+   ]
+  },
+  "jacob 6:3": {
+   "ruling": "INV_COP class (atu-method 2026-12-04): a fronted predicate is never cut from its inverted copula + subject (framework l.217 'a verb with its required complement'; l.60) - the published lines minus that break (And how blessed / are they who have labored dili; and how cursed / are they who shall be cast out). Held until SEAM_INV_COP ships.",
+   "lines": [
+    "And how blessed are they who have labored diligently in his vineyard;",
+    "and how cursed are they who shall be cast out into their own place!",
+    "And the world shall be burned with fire."
+   ]
+  },
+  "alma 19:10": {
+   "ruling": "INV_COP class (atu-method 2026-12-04): a fronted predicate is never cut from its inverted copula + subject (framework l.217 'a verb with its required complement'; l.60) - the published lines minus that break (Blessed / art thou because of thy exceed). Held until SEAM_INV_COP ships.",
+   "lines": [
+    "And Ammon said unto her:",
+    "Blessed art thou because of thy exceeding faith;",
+    "I say unto thee, woman, there has not been such great faith among all the people of the Nephites."
+   ]
+  },
+  "alma 32:19": {
+   "ruling": "INV_COP class (atu-method 2026-12-04): a fronted predicate is never cut from its inverted copula + subject (framework l.217 'a verb with its required complement'; l.60) - the published lines minus that break (And now, how much more cursed / is he that knoweth the will of). Held until SEAM_INV_COP ships.",
+   "lines": [
+    "And now, how much more cursed is he that knoweth the will of God and doeth it not, than he that only believeth, or only hath cause to believe,",
+    "and falleth into transgression?"
+   ]
+  },
+  "helaman 13:11": {
+   "ruling": "INV_COP class (atu-method 2026-12-04): a fronted predicate is never cut from its inverted copula + subject (framework l.217 'a verb with its required complement'; l.60) - the published lines minus that break (blessed / are they who will repent and t). Held until SEAM_INV_COP ships.",
+   "lines": [
+    "But if ye will repent and return unto the Lord your God",
+    "I will turn away mine anger,",
+    "saith the Lord;",
+    "yea, thus saith the Lord,",
+    "blessed are they who will repent and turn unto me,",
+    "but wo unto him that repenteth not."
+   ]
+  },
+  "3nephi 12:2": {
+   "ruling": "INV_COP class (atu-method 2026-12-04): a fronted predicate is never cut from its inverted copula + subject (framework l.217 'a verb with its required complement'; l.60) - the published lines minus that break (And again, more blessed / are they who shall believe in ; Yea, blessed / are they who shall believe in ). Held until SEAM_INV_COP ships.",
+   "lines": [
+    "And again, more blessed are they who shall believe in your words",
+    "because that ye shall testify that ye have seen me, and that ye know that I am.",
+    "Yea, blessed are they who shall believe in your words,",
+    "and come down into the depths of humility and be baptized,",
+    "for they shall be visited with fire and with the Holy Ghost,",
+    "and shall receive a remission of their sins."
+   ]
+  },
+  "ether 13:10": {
+   "ruling": "INV_COP class (atu-method 2026-12-04): a fronted predicate is never cut from its inverted copula + subject (framework l.217 'a verb with its required complement'; l.60) - the published lines minus that break (the New Jerusalem; and blessed / are they who dwell therein,). Held until SEAM_INV_COP ships.",
+   "lines": [
+    "And then cometh the New Jerusalem; and blessed are they who dwell therein,",
+    "for it is they whose garments are white through the blood of the Lamb;",
+    "and they are they who are numbered among the remnant of the seed of Joseph, who were of the house of Israel."
+   ]
   }
  }
 }
