@@ -86,6 +86,12 @@ def clause_conjunct(k, by, kids):
                 return True
     if clause_conjunct_subject(k, by, kids):
         return True
+    # (6), atu-method's ruling 2026-12-04: a verbless "and this because …" - the demonstrative is a subject of its own, the
+    # copula understood (framework fn 5; l.203's copula default): Morm 5:15, Alma 59:12, Hel 13:23, Mosiah 16:2, Mormon 4:13
+    if t.upos in ("PRON", "DET") and (t.form or "").lower() in ("this", "that") and any(
+            (by[m].form or "").lower() in ("because", "for") and (by[m].deprel or "") in ("case", "mark")
+            for c in ck for m in kids.get(c, [])):
+        return True
     # F2, gapped
     if t.upos in ("NOUN", "PROPN", "PRON", "ADJ") and not any((by[c].deprel or "").split(":")[0] in ("cop", "aux") for c in ck):
         g = by.get(int(t.head)) if t.head else None
@@ -97,6 +103,30 @@ def clause_conjunct(k, by, kids):
             verbal = gg.upos in ("VERB", "AUX") or any((by[c].deprel or "").split(":")[0] in ("cop", "aux") for c in kids.get(int(gg.id), []))
         if not verbal:
             return False
+        # a nominal conjunct hung straight on a VERB is the strong gapping sign: its second remnant may sit anywhere in its
+        # own subtree ("the law, and the word of the Lord / from Jerusalem": "from Jerusalem" under "Lord", 2 Ne 12:3)
+        if g.upos in ("VERB", "AUX"):
+            sub, stack = [], [c for c in ck if (by[c].deprel or "").split(":")[0] not in ("conj", "cc", "punct")]
+            while stack:
+                d = stack.pop(); sub.append(d)
+                stack += [e for e in kids.get(d, []) if (by[e].deprel or "").split(":")[0] not in ("conj", "cc", "punct")]
+            for d in sub:
+                preps = [(by[m].form or "").lower() for m in kids.get(d, []) if (by[m].deprel or "") == "case"]
+                if d > k and preps and preps[0] != "of":
+                    return True
+        # an NP conjunct under the verb's argument: a remnant PP anywhere in its subtree whose preposition matches a PP of
+        # the shared verb - the contrast ("turn the heart of the fathers to the children, and the heart of the children /
+        # to their fathers", 3 Ne 25:6)
+        if g.upos not in ("VERB", "AUX") and g.head and int(g.head) in by:
+            vv_ = int(g.head)
+            vpreps = {(by[m].form or "").lower() for c in kids.get(vv_, []) if (by[c].deprel or "").split(":")[0] == "obl"
+                      for m in kids.get(c, []) if (by[m].deprel or "") == "case"} - {"of"}
+            sub, stack = [], [c for c in ck if (by[c].deprel or "").split(":")[0] not in ("conj", "cc", "punct")]
+            while stack:
+                d = stack.pop(); sub.append(d)
+                stack += [e for e in kids.get(d, []) if (by[e].deprel or "").split(":")[0] not in ("conj", "cc", "punct")]
+            if any(d > k and {(by[m].form or "").lower() for m in kids.get(d, []) if (by[m].deprel or "") == "case"} & vpreps for d in sub):
+                return True
         for c in ck:
             rel_c = (by[c].deprel or "").split(":")[0]
             preps = [(by[m].form or "").lower() for m in kids.get(c, []) if (by[m].deprel or "") == "case"]
