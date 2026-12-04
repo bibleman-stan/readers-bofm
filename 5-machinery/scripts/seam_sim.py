@@ -1251,6 +1251,9 @@ def _do_as_bar(lastw, w2, by, kids):
 
 
 SPEECH_ADJ = os.environ.get("SEAM_SPEECH_ADJ", "0") == "1"
+# Mosiah 15:6 "as a sheep / before the shearer is dumb": "before" is a preposition the parse tags SCONJ, so the break cuts
+# the subject "a sheep" from "is dumb" (m105) - held, the parse case routed to a61 (atu-method 2026-12-04)
+SPEECH_ADJ_HELD = {"mosiah 15:6"}
 # not "as" (after a speech verb it is mostly manner: "spake unto him / as if it had been Laban", "spake / as it were") nor "if"
 # (after say / know it is mostly the content: "I say unto you, / if ye have come", "to know of his people / if they believed").
 # So 1 Ne 9:1's temporal "speak, / as he dwelt" stays barred: the words cannot tell its "as" from the manner one
@@ -1264,7 +1267,11 @@ def _adverbial_unit(t, by, kids):
     what the frame says when it is an ADVERBIAL clause - an advcl that is a bare -ing participle (no auxiliary; the a70
     readers both read 2:17's as supplementive: "what I did while speaking to Sam") or that opens on an adverbial
     subordinator (as, when, while, because ...). A that-clause, a quotation or a bare clause stays the frame's content."""
-    if t is None or (t.deprel or "").split(":")[0] != "advcl":
+    if t is None or (t.deprel or "").split(":")[0] != "advcl" or CURRENT_VERSE in SPEECH_ADJ_HELD:
+        return False
+    # a participle of "say" is the quotative frame itself (l.219), never after the frame: "commanded me, saying:" stays
+    # on the frame line (Mosiah 11:20, 12:1; the corpus's "…unto me, saying:", 1 Ne 2:19)
+    if (t.lemma or "").lower() == "say":
         return False
     ck = kids.get(int(t.id), [])
     marks = {(by[c].form or "").lower() for c in ck if (by[c].deprel or "") == "mark"}
@@ -4548,9 +4555,10 @@ def calibrate_new(get):
         for bk, cv, before in (("1nephi", (2, 17), " making known"),):
             r_ = sa_why(bk, cv, before)
             assert "speech frame" not in r_ and r_ != "no seam", f"calibration: SEAM_SPEECH_ADJ must open {bk} {cv} '{before.strip()}' ({r_})"
-        for bk, cv, before in (("alma", (60, 12), " there are many who have fallen"), ("3nephi", (19, 36), " there are none of them")):
+        for bk, cv, before in (("alma", (60, 12), " there are many who have fallen"), ("3nephi", (19, 36), " there are none of them"),
+                               ("mosiah", (11, 20), " saying, Go forth"), ("mosiah", (12, 1), " saying--Abinadi")):
             r_ = sa_why(bk, cv, before)
-            assert "speech frame" in r_, f"calibration: SEAM_SPEECH_ADJ must keep the speech-frame bar at {bk} {cv} ({r_})"
+            assert ("speech frame" in r_ if "saying" not in before else not r_.startswith("S-")), f"calibration: SEAM_SPEECH_ADJ must keep the speech-frame bar at {bk} {cv} ({r_})"
     # SEAM_DO_AS (rebuilt, audited): must bar 1 Ne 2:3 "he did / as", Mormon 3:16 "I did / even as", Jacob 5:10 "did /
     # according to", 3 Ne 3:16 "to do / according to"; must not: 1 Ne 10:16 "were done / as" (passive), 1 Ne 16:6 "said
     # and done / as" (conjoined passive), 3 Ne 21:11 "be done / even as Moses said" (passive), 3 Ne 18:6 (fronted object),
