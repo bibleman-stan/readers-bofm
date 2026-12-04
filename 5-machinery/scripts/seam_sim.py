@@ -2969,6 +2969,7 @@ def score(v, a, o, b, tys, s, i):
                      if not (first_det and not any((by[c].deprel or "") in DETS for c in kids[k]))
                      and (words(k) < MIN_SIDE or (W48_PHRASE and (not W48_NP or np_member(k)) and not any(
                          (by[c].deprel or "").split(":")[0] in ("nmod", "amod", "acl", "obl", "obj", "nummod", "compound")
+                         and not ("c" in W84_PARTS and (by[c].deprel or "") == "nmod:poss")
                          for c in kids[k])))]
             # SEAM_W48_PHRASE (on by default): a member with no phrase of its own cannot take a line either ("and in
             # all things", Mosiah 18:9, Stan's line). [ours] calibration on Stan's Mosiah 18:9 (w78); Levelt p.386
@@ -2978,9 +2979,12 @@ def score(v, a, o, b, tys, s, i):
         # a member with a dependent of its own carries a separate idea unit: Marschall-2024 pp.153-154 (phrase-cola
         # "qualified by dependents" can "stand on their own as cola"; Hoek p.363 was the wrong citation - its ex. (7)
         # refuses exactly this case). Held at 0 for the gold pilot (w75) under SEAM_GROUP_C
+        # SEAM_W84 part c (atu-method 2026-12-04): w75 set this weight to 0 until the gold pilot (the ruled state), and
+        # framework l.45: "What does not count: … a determiner, a possessive" - "and our silver" has no dependent of its own
         if any((by[k].deprel or "").split(":")[0] in ("nmod", "amod", "acl", "obl", "obj", "nummod", "compound")
+               and not ("c" in W84_PARTS and (by[k].deprel or "") == "nmod:poss")
                for k in kids[h]):
-            if C_ON("owndep"):
+            if C_ON("owndep") or "c" in W84_PARTS:
                 why.append("member with its own dependent (0, held for the gold pilot, w75)")
             else:
                 sc += 1; why.append("member with its own dependent")
@@ -4087,9 +4091,110 @@ def _simulate_r7(lines, sents, band):
             continue
         bad = bc_failures(v, out, offs) if BC else []
         if not bad:
-            return pair_join(v, out), added
+            return w84_alike(v, pair_join(v, out)), added
         BC_LOG.extend(bad); forbid |= set(bad)
     return out, added
+
+
+W84_COORD = os.environ.get("SEAM_W84_COORD", "0") == "1"   # w84 (2)'s measured coordinator weight
+W84_JOIN_ONLY = os.environ.get("SEAM_W84_JOIN_ONLY", "0") == "1"   # measured: alike only ever joins (the split choice ran Skousen 215/403)
+W84_ALIKE_LOG = []
+
+
+def _w84_short(m, by, kids):
+    """A member that cannot take a line of its own (w48's all-or-none, with l.45's count): under 3 words, or a nominal
+    member with no phrase of its own (a possessive or determiner is none)."""
+    def words(k, seen=()):
+        return (by[k].upos != "PUNCT") + sum(words(c, seen + (k,)) for c in kids.get(k, []) if c not in seen
+                                             and (by[c].deprel or "").split(":")[0] != "conj")
+    if words(m) < MIN_SIDE:
+        return True
+    nominal = by[m].upos in ("NOUN", "PROPN", "PRON", "NUM") or any((by[c].deprel or "") == "case" for c in kids.get(m, []))
+    return nominal and not any((by[c].deprel or "").split(":")[0] in ("nmod", "amod", "acl", "obl", "obj", "nummod", "compound")
+                               and (by[c].deprel or "") != "nmod:poss" for c in kids.get(m, []))
+
+
+def w84_alike(v, out):
+    """SEAM_W84 part alike (w84 (2); framework D4, atu-method 2f00e34): a series of three or more is laid out alike - a
+    line per member (the first member staying with its head) or the whole list on one line, never a partial split
+    (1 Ne 3:22 "our gold, / and our silver, / and our precious things" against 2:4, 2:11, 3:24's other layouts). The size
+    weights and w48's all-or-none choose: a member that cannot take a line (_w84_short) keeps the whole list on one line;
+    otherwise every member seam is taken, only where licensed and unbarred (else the list joins). SEAM_W84_COORD: "and"
+    before every member leans to one line, asyndeton to a line each (measured beside)."""
+    if "alike" not in W84_PARTS or len(out) < 2:
+        return out
+    out = list(out)
+    for s_ in v.sents:
+        by, kids, span = sp._tree(s_)
+        seen = set()
+        for hh in sorted(by):
+            for c in kids.get(hh, []):
+                if not (by[c].deprel or "").startswith("conj"):
+                    continue
+                ser = _w84_series(c, hh, by, kids)
+                if len(ser) < 3 or tuple(ser) in seen:
+                    continue
+                seen.add(tuple(ser))
+                seams = []
+                for m in ser[1:]:
+                    toks = [j for j in range(span[m][0], span[m][1] + 1) if j in by and by[j].upos != "PUNCT"]
+                    if toks and id(by[toks[0]]) in v.off:
+                        seams.append((v.off[id(by[toks[0]])], m))
+                if len(seams) != len(ser) - 1:
+                    continue
+                starts, acc = [], 0
+                for ln in out:
+                    starts.append(acc); acc += len(al(ln))
+                broken = [o in starts for o, _m in seams]
+                if not any(broken):
+                    continue
+                short = any(_w84_short(m, by, kids) for m in ser)
+                poly = all(any((by[x].deprel or "") == "cc" for x in kids.get(m, [])) for m in ser[1:])
+                join = poly if W84_COORD else short
+                if all(broken):
+                    # a line per member is alike too - but w48's all-or-none: a member that cannot take a line holds the
+                    # whole list (1 Ne 3:24 "our gold, / and our silver, / and all our precious things")
+                    if not join:
+                        continue
+                    new = _w84_apply(v, out, starts, acc, seams, True, s_)
+                elif W84_JOIN_ONLY:
+                    new = _w84_apply(v, out, starts, acc, seams, True, s_) if join else None
+                else:
+                    new = _w84_apply(v, out, starts, acc, seams, join, s_) or _w84_apply(v, out, starts, acc, seams, not join, s_)
+                if new:
+                    W84_ALIKE_LOG.append((CURRENT_VERSE, CURRENT_BAND, "join" if new[1] else "split"))
+                    out = new[0]
+    return out
+
+
+def _w84_apply(v, out, starts, total, seams, join, s_):
+    """Join every member seam (no joined line past OUTER) or split at every member seam (each licensed, unbarred);
+    (new lines, join) or None when it cannot be done."""
+    if join:
+        res = list(out)
+        for o, _m in sorted(seams, reverse=True):
+            if o in starts:
+                j = starts.index(o)
+                res[j - 1:j + 1] = [res[j - 1] + " " + res[j]]
+                starts = starts[:j] + starts[j + 1:]
+        if any(len(re.findall(r"[\w'-]+", ln)) > OUTER for ln in res):
+            return None
+        return res, True
+    res, st = list(out), list(starts)
+    for o, _m in sorted(seams, reverse=True):
+        if o in st:
+            continue
+        j = max(k for k, x in enumerate(st) if x < o)
+        a = st[j]; b = st[j + 1] if j + 1 < len(st) else total
+        c = [(ty, s2, i2) for oo, ty, s2, i2 in v.cands if oo == o]
+        if not c or score(v, a, o, b, *c[0])[0] is None:
+            return None
+        left, right = _split_text_at(res[j], o - a)
+        if not left or not right:
+            return None
+        res[j:j + 1] = [left, right]
+        st = st[:j + 1] + [o] + st[j + 1:]
+    return res, False
 
 
 def bc_failures(v, out, offs):
@@ -4577,6 +4682,19 @@ def calibrate_new(get):
     # SEAM_DO_AS / SEAM_PREP_MANIFEST (Stan 2026-12-04): 1 Ne 2:3 "wherefore he did / as the Lord commanded him" is barred,
     # and its earlier seam "of the Lord, / wherefore he did" is not; 1 Ne 1:19 "manifested plainly / of the coming of a
     # Messiah" opens no open seam, while "testified / of their wickedness" elsewhere is untouched by the addition
+    # SEAM_W84 alike: Stan's 1 Ne 3:22 trinomial on one line; the gold / silver / precious things list is never split
+    # partially in 2:4, 3:22, 3:24 (atu-method 2026-12-04, the consistency case)
+    if "alike" in W84_PARTS:
+        globals()["CURRENT_VERSE"] = "1nephi 3:22"
+        out_ = [x.strip() for x in simulate(*get("1nephi", (3, 22)), "oral")[0]]
+        assert any("our gold, and our silver, and our precious things" in x for x in out_), f"calibration: SEAM_W84 alike must join 1 Ne 3:22's trinomial ({out_})"
+        for cv in ((2, 4), (3, 24)):
+            globals()["CURRENT_VERSE"] = f"1nephi {cv[0]}:{cv[1]}"
+            out_ = [x.strip() for x in simulate(*get("1nephi", cv), "oral")[0]]
+            j_ = " / ".join(out_)
+            assert not (("silver, /" in j_ or "/ and his silver" in j_ or "/ and our silver" in j_) and "gold, and" in j_.replace(" / ", " ")
+                        and ("gold, /" in j_) != ("silver, /" in j_)), f"calibration: SEAM_W84 alike - 1 Ne {cv} gold / silver list split partially ({out_})"
+        globals()["CURRENT_VERSE"] = None
     # SEAM_W84 (member): Stan's 1 Ne 2:10 trio on one line, keeping "valley, /"; Stan's Mosiah 18:9 "… ye may be in, / even
     # until death," holds (both bands)
     if "member" in W84_PARTS:
@@ -4685,7 +4803,14 @@ def calibrate_new(get):
                     f"calibration: SEAM_M119 {r_} - {bk} {cv}: the seam before '{ph}' must keep a21's join ({w_})"
             else:
                 ls = m119_lines(bk, cv)
-                assert not any(x.startswith(ph) for x in ls), f"calibration: SEAM_M119 {r_} - {bk} {cv} must not open a line on '{ph}' ({ls})"
+                # R5's must-nots mean "no purpose split while the join's line is 17 words or fewer" (m122): a layout change
+                # elsewhere that lengthens the line past 17 releases the join as ruled (2 Ne 27:22 under SEAM_W84 part c)
+                hits = [n_ for n_, x in enumerate(ls) if x.startswith(ph)]
+                if r_ == "R5" and hits and hits[0] > 0:
+                    jw_ = re.findall(r"[\w'-]+", ls[hits[0] - 1] + " " + ls[hits[0]])
+                    if len(jw_) - frame_words(jw_) > W57D_PURPOSE_CEIL:
+                        hits = []
+                assert not hits, f"calibration: SEAM_M119 {r_} - {bk} {cv} must not open a line on '{ph}' ({ls})"
         for bk, cv, ph, r_ in MUST:          # oral: the band that takes these breaks (silent may keep the line whole)
             ls = m119_lines(bk, cv)
             assert any(x.startswith(ph) for x in ls), f"calibration: SEAM_M119 {r_} - {bk} {cv} must open a line on '{ph}' ({ls})"
