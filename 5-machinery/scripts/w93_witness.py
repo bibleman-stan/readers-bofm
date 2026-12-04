@@ -1,15 +1,15 @@
-"""w93 witness (atu-nlp-wiki a9ecfec, UNAUDITED; atu-method's request 2026-12-04). Report only - builds nothing.
+"""w93 witness, revised (atu-nlp-wiki 86f067a, UNAUDITED; atu-method's request 2026-12-04). Report only - builds nothing.
 
-w93: framework l.80's noun-complement bar covers only RESTRICTIVE appositive that-clauses; "this / these" + an abstract
-head + a that-clause reads nonrestrictive and opens an S-c seam ("for this cause-- / that I might obtain", 1 Ne 4:17).
-This lists every "this / these" + noun + appositive that-clause in the read-aloud band (v5): the that-clause is the
-noun's acl with the mark "that", or - the same construction misparsed - a "that"-marked clause starting right after the
-noun (only punctuation between) hung elsewhere. Per item: the published layout at the seam (break before "that" or
-not), whether it is fronted (the noun before its governor) or after its verb, any Stan line or pin, and the engine's
-current reason there. Skousen's layout is third-party: the committed report carries his COUNTS only; the per-verse
-column goes to --local (keep it out of git).
+Candidates: an abstract head (the wiki's cause / intent / purpose / end / fact / reason class, with the near kin listed
+below) or any "these" + noun, followed by a GAPLESS that-clause - "that" as a subordinator (mark), so the clause has no
+gap, unlike a relative "that" - with any determiner, the clause standing right after the head's phrase or apart from it
+(separated: other words between, the clause hung on the head's own clause). Per candidate: the parse's attachment
+(appositive = the head's acl / appos; purpose = an advcl; complement = a ccomp; relative = acl:relcl), the published
+layout at "that" (break or joined), any Stan line or pin, and the engine's current reason. Skousen is third-party:
+counts only in the committed report, the per-verse column to --local. The one-line readings are added by hand to the
+report (a judgment, not computed).
 
-usage: w93_witness.py --out <report.md> --local <skousen_column.md>"""
+usage: w93_witness.py --out <report.md> --local <skousen_column.md> [--json <candidates.json>]"""
 import sys, io, re, json, contextlib
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -19,12 +19,26 @@ import seam_sim as ss, bofm_generate as g, skousen_column as sc
 REPO = Path(__file__).resolve().parents[2]
 V5 = REPO / "data/text-files/v5-published"
 PINS = set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
+# the wiki's class (cause, intent, purpose, end, fact, reason) and its near kin: heads that name a content or a goal
+ABSTRACT = {"cause", "causes", "intent", "intents", "purpose", "purposes", "end", "fact", "reason", "object", "design", "designs",
+            "covenant", "oath", "promise", "decree", "desire", "desires", "hope", "sign", "token", "testimony", "witness",
+            "assurance", "evidence", "knowledge", "belief", "commandment", "command", "condition", "manner", "proclamation"}
+MUST = ["1nephi 4:17", "1nephi 4:36", "2nephi 10:15", "alma 46:21", "2nephi 31:17", "jacob 4:4", "mosiah 7:11", "mormon 3:20", "ether 4:1"]
 
 
 def v5_verses(book):
     stem = Path(g.BOOKFILE[book]).stem.lower()
     f = next(x for x in V5.glob("*-v5.txt") if re.sub(r"^\d+-|-2020.*$", "", x.stem) == stem)
     return f, {tuple(int(x) for x in k.split(":")): v for k, v in sc.verses(f).items()}
+
+
+def attach(c):
+    rel = c.deprel or ""
+    if rel == "acl:relcl":
+        return "relative"
+    r0 = rel.split(":")[0]
+    return {"acl": "appositive", "appos": "appositive", "advcl": "purpose", "ccomp": "complement", "csubj": "subject clause",
+            "parataxis": "parataxis", "conj": "conjunct"}.get(r0, r0)
 
 
 def find(sent):
@@ -38,32 +52,42 @@ def find(sent):
         if t.upos not in ("NOUN", "PROPN"):
             continue
         dets = [(by[c].form or "").lower() for c in kids.get(n, []) if (by[c].deprel or "").startswith("det")]
-        if not any(d in ("this", "these") for d in dets):
+        if (t.lemma or "").lower() not in ABSTRACT and (t.form or "").lower() not in ABSTRACT and "these" not in dets:
             continue
-        for k, c in by.items():
-            if k <= n:
-                continue
-            mk = [m for m in kids.get(k, []) if (by[m].deprel or "") == "mark" and (by[m].form or "").lower() == "that"]
-            if not mk:
-                continue
-            first = min([k] + [j for j in ss._sub_ids(k, kids) if j in by and by[j].upos != "PUNCT"])
-            hung_on_noun = c.head and int(c.head) == n and (c.deprel or "").split(":")[0] in ("acl", "ccomp", "appos")
-            adjacent = all(j in by and by[j].upos == "PUNCT" for j in range(n + 1, first))
-            if hung_on_noun or adjacent:
-                gov = by.get(int(t.head)) if t.head else None
-                in_pp = any((by[m].deprel or "") == "case" for m in kids.get(n, []))
-                tier = 1 if (hung_on_noun or in_pp) else 2
-                out.append((tier, n, first, "acl on the noun" if hung_on_noun else "misparsed (hung on " + (by[int(c.head)].form if c.head and int(c.head) in by else "?") + ")",
-                            "fronted" if gov is not None and int(gov.id) > n else "after its verb"))
+        phrase_end = max(j for j in ss._sub_ids(n, kids) if j in by and by[j].upos != "PUNCT")
+        # the head's chain of governors (its clause), two steps up
+        chain, a = [n], t
+        for _ in range(3):
+            if not a.head or int(a.head) not in by:
                 break
+            a = by[int(a.head)]; chain.append(int(a.id))
+        for k in sorted(by):
+            if k <= n or k > phrase_end + 14:
+                continue
+            c = by[k]
+            marks = [m for m in kids.get(k, []) if (by[m].deprel or "") == "mark" and (by[m].form or "").lower() == "that"]
+            if not marks:
+                continue
+            governs_head = k in chain[1:]          # the parse makes the that-clause govern the head ("for this cause, that my
+            #                                        covenants may be fulfilled", 2 Ne 10:15: "cause" obl of "fulfilled")
+            if not governs_head and (not c.head or int(c.head) not in chain):
+                continue
+            first = min(marks) if governs_head else min(j for j in ss._sub_ids(k, kids) if j in by and by[j].upos != "PUNCT")
+            if first <= n:
+                continue
+            gap = [j for j in range(phrase_end + 1, first) if j in by and by[j].upos != "PUNCT"]
+            out.append({"n": n, "first": first, "attach": ("governs the head (" + attach(c) + ")") if governs_head else attach(c) + ("" if int(c.head) == n else f" (hung on '{by[int(c.head)].form}')"),
+                        "separated": bool(gap), "these": "these" in dets})
+            break
     return out
 
 
 def main():
     outp = Path(sys.argv[sys.argv.index("--out") + 1])
     local = Path(sys.argv[sys.argv.index("--local") + 1])
+    js = Path(sys.argv[sys.argv.index("--json") + 1]) if "--json" in sys.argv else None
     anchors = {f"{b} {c[0]}:{c[1]}" for b, c in ss.ANCHORS_SPLIT}
-    rows, sk_rows, sk_n = [], [], {}
+    rows, sk_rows, skn = [], [], {}
     for bk in g.BOOKFILE:
         with contextlib.redirect_stderr(io.StringIO()):
             p = g.parse_book(bk)
@@ -74,50 +98,49 @@ def main():
         for cv in sorted(pub):
             if cv not in p:
                 continue
-            ss.CURRENT_VERSE = f"{bk} {cv[0]}:{cv[1]}"
+            ss.CURRENT_VERSE = key = f"{bk} {cv[0]}:{cv[1]}"
             lines = pub[cv]
             j = " ".join(lines)
             v = ss.Verse([j], p[cv])
             for s in p[cv]:
-                for tier, n, first, how, place in find(s):
-                    tok = next(x for x in s if str(x.id).isdigit() and int(x.id) == first)
+                for d in find(s):
+                    tok = next(x for x in s if str(x.id).isdigit() and int(x.id) == d["first"])
+                    head = next(x for x in s if str(x.id).isdigit() and int(x.id) == d["n"])
                     o = v.off.get(id(tok))
                     if o is None:
                         continue
-                    pub_break = o in sc.breaks(lines)
                     c = [(ty, s_, i_) for oo, ty, s_, i_ in v.cands if oo == o]
                     why = " ".join(ss.score(v, 0, o, len(ss.al(j)), *c[0])[2]) if c else "no seam"
-                    key = f"{bk} {cv[0]}:{cv[1]}"
-                    noun = next(x for x in s if str(x.id).isdigit() and int(x.id) == n).form
                     stan = [nm for nm, S in (("ANCHORS_SPLIT", anchors), ("STAN_OV", ss.STAN_OV_VERSES), ("final pin", PINS)) if key in S]
-                    rows.append((key, noun, how, place, "break" if pub_break else "joined", why[:150], ", ".join(stan), tier))
                     ls = skv.get(f"{cv[0]}:{cv[1]}")
-                    if ls is None or ss.al(" ".join(ls)) != ss.al(j):
-                        sk = "words differ"
-                    else:
-                        sk = "break" if o in sc.breaks(ls) else "join"
-                    sk_n[(tier, sk)] = sk_n.get((tier, sk), 0) + 1
-                    sk_rows.append(f"| {key} | {noun} | tier {tier} | {sk} |")
-    # calibration: must find 1 Ne 4:17 "this cause-- / that I might obtain"
-    assert any(r[0] == "1nephi 4:17" and r[1] == "cause" for r in rows), "calibration: w93 witness must find 1 Ne 4:17 'this cause … that'"
+                    sk = "words differ" if ls is None or ss.al(" ".join(ls)) != ss.al(j) else ("break" if o in sc.breaks(ls) else "join")
+                    skn[sk] = skn.get(sk, 0) + 1
+                    wpos = len(ss.al(j[:0]))
+                    ctx = j[max(0, j.lower().find((head.form or "").lower()) - 40):][:160]
+                    rows.append({"verse": key, "head": head.form, "these": d["these"], "attach": d["attach"], "separated": d["separated"],
+                                 "published": "break" if o in sc.breaks(lines) else "joined", "why": why[:140], "stan": ", ".join(stan),
+                                 "context": ctx})
+                    sk_rows.append(f"| {key} | {head.form} | {sk} |")
+    found = {r["verse"] for r in rows}
+    missing = [m for m in MUST if m not in found]
+    assert "1nephi 4:17" in found, "calibration: the w93 witness must find 1 Ne 4:17"
     from collections import Counter
-    t1 = [r for r in rows if r[7] == 1]
-    t2 = [r for r in rows if r[7] == 2]
-    skc = lambda t: ", ".join(f"{k[1]} {v}" for k, v in sorted(sk_n.items()) if k[0] == t)
-    out = [f"# w93 witness - this / these + noun + appositive that-clause, read-aloud band", "",
-           "Report only (w93 unaudited). Published = a break before \"that\" in v5. Skousen is third-party: counts only here; "
-           "the per-verse column is local.", "",
-           "**Tier 1** - the that-clause is the noun's acl, or the noun sits in a prepositional phrase (\"for this cause-- that\"): "
-           f"{len(t1)} items. Published {dict(Counter(r[4] for r in t1))}; placement {dict(Counter(r[3] for r in t1))}; Skousen: {skc(1)}.", "",
-           "**Tier 2** - a that-clause right after a this / these noun that is not in a PP (mostly a purpose or complement clause after an "
-           f"object, \"these things, that ye may know\"): {len(t2)} items, listed by head only. Published {dict(Counter(r[4] for r in t2))}; "
-           f"Skousen: {skc(2)}. Heads: " + ", ".join(f"{h} {c}" for h, c in Counter(r[1].lower() for r in t2).most_common()), "",
-           "Alma 55:19 \"and for this cause he might not bring…\" has no that-clause (an asyndetic clause after the frame), so it is outside the class.", "",
-           "## Tier 1", "", "| verse | noun | parse | placement | published | engine's reason at the seam | Stan line / pin |", "|---|---|---|---|---|---|---|"]
-    out += [f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} | {r[4]} | {r[5]} | {r[6]} |" for r in t1]
+    out = ["# w93 witness, revised - abstract head / these + noun + gapless that-clause (read-aloud band)", "",
+           "Report only (w93 as revised, atu-nlp-wiki 86f067a, unaudited). Published = a break before \"that\" in v5. Skousen is "
+           f"third-party: counts only here (break {skn.get('break', 0)}, join {skn.get('join', 0)}, words differ {skn.get('words differ', 0)}); "
+           "the per-verse column is local. Restrictive vs nonrestrictive is a review call (namely / i.e. test), not computed.", "",
+           f"- {len(rows)} candidates; attachment by the parse: {dict(Counter(r['attach'].split(' (')[0] for r in rows))}; "
+           f"separated {sum(r['separated'] for r in rows)}; these + noun {sum(r['these'] for r in rows)}; published {dict(Counter(r['published'] for r in rows))}",
+           f"- requested verses not found by the detector: {', '.join(missing) or 'none'}", "",
+           "| verse | head | these | parse attachment | separated | published | engine's reason at the seam | Stan line / pin | reading |",
+           "|---|---|---|---|---|---|---|---|---|"]
+    out += [f"| {r['verse']} | {r['head']} | {'yes' if r['these'] else ''} | {r['attach']} | {'yes' if r['separated'] else ''} | "
+            f"{r['published']} | {r['why']} | {r['stan']} | |" for r in rows]
     outp.write_text("\n".join(out) + "\n", encoding="utf-8")
-    local.write_text("# w93 - Skousen column (LOCAL ONLY, third-party arrangement)\n\n| verse | noun | Skousen |\n|---|---|---|\n" + "\n".join(sk_rows) + "\n", encoding="utf-8")
-    print("\n".join(out[:6]))
+    local.write_text("# w93 revised - Skousen column (LOCAL ONLY, third-party arrangement)\n\n| verse | head | Skousen |\n|---|---|---|\n" + "\n".join(sk_rows) + "\n", encoding="utf-8")
+    if js:
+        json.dump(rows, open(js, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    print("\n".join(out[:7]))
 
 
 if __name__ == "__main__":
