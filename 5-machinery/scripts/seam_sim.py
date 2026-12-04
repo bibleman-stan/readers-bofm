@@ -2598,6 +2598,12 @@ def score(v, a, o, b, tys, s, i):
             sc += 1; why.append("fronted place frame (D3b, ca366ba)")
     # SEAM_PAIR_MODAL: atu-method m101 rev 2 (4-process/proposal-m101-pair-weight-2026-12-02.md,
     # 1ba79b2) - Stan's 18:10 "that ye will serve him and keep his commandments" as a criterion
+    # SEAM_PAIR_SCORE (m106 / m108 V2 as framework §2 step 3 carries it, atu-method 14b1dff: "an [ours] weight"): at the
+    # seam INSIDE a short pair under one governor the weight acts in the scoring, so the layout does not choose that
+    # seam - not only the after-the-fact join, which acts only when the joined line is the pair itself. Stan 2026-12-03
+    # on 1 Ne 1:8 "… in the attitude of singing / and praising their God.": "too short". Never at S-a (l.80)
+    if PAIR_SCORE and PAIR_N and "S-b" in tys and "S-a" not in tys and pair_site(by, kids, span, i):
+        sc -= PAIR_PEN; why.append(f"[ours m106 / V2] a short pair under one governor stays on one line (-{PAIR_PEN})")
     if PAIR_MODAL and "S-b" in tys and rel == "conj" and pair_modal(t, tys, by, kids):
         sc -= 1; why.append("[m101 rev 2] a pair under one auxiliary, the second refers back (-1)")
     # w52: BOFM-EP-1 is the weight on an S-h "according to" seam (manner binds) [ours]
@@ -3169,6 +3175,8 @@ PAIR_BAR = os.environ.get("SEAM_PAIR_BAR", "0") == "1"   # the NP bar over prope
 # no licensed seam to move to and joins into a 37-48-word run-on - release when group A's opener rework offers the
 # clause seam (1 Ne 18:6 before "we did go down", Jacob 2:5 before "I can tell you", Ether 11:7 before "insomuch")
 PAIR_HELD = {"1nephi 18:6", "jacob 2:5", "ether 11:7"}
+PAIR_SCORE = os.environ.get("SEAM_PAIR_SCORE", "0") == "1"   # the V2 pair weight in the scoring (1 Ne 1:8)
+PAIR_PEN = 2
 V2_HELD = {"3nephi 9:15"}   # m108 V2: a gapped conjoin is S-a; the parse makes "the Father" a nominal conj (held, not detected)
 _QUANT = {"much", "many", "few", "more", "most", "all", "both", "every", "each", "several", "some", "any", "no"}  # a closed class
 
@@ -4006,6 +4014,15 @@ def calibrate_new(get):
             assert lone in [ln.strip() for ln in lines_], f"calibration: SEAM_G1 - {bk} {cv}'s input has no lone '{lone}'"
             out = simulate(lines_, sents_, "oral")[0]
             assert lone not in [ln.strip() for ln in out], f"calibration: SEAM_G1 must join {bk} {cv}'s lone '{lone}' ({out[:3]})"
+    # SEAM_PAIR_SCORE (Stan on 1 Ne 1:8, "too short"): no line opens on "and praising their God"; Stan's Mosiah 18:2
+    # "/ and the redemption" still splits (its members pass the pair's bound)
+    if PAIR_SCORE and PAIR_N:
+        globals()["CURRENT_VERSE"] = "1nephi 1:8"
+        out = simulate(*get("1nephi", (1, 8)), "oral")[0]
+        assert not any(ln.startswith("and praising their God") for ln in out), f"calibration: SEAM_PAIR_SCORE - 1 Ne 1:8 ({out[-2:]})"
+        globals()["CURRENT_VERSE"] = "mosiah 18:2"
+        out = simulate(*get("mosiah", (18, 2)), "oral")[0]
+        assert any(ln.startswith("and the redemption") for ln in out), f"calibration: SEAM_PAIR_SCORE - Mosiah 18:2 must keep '/ and the redemption' ({out})"
     # SEAM_CONJ_CLAUSE (Stan on 1 Ne 1:6): "/ and because of the things which he saw and heard he did quake" starts a
     # line (a conjunct with its own subject); with SHARED_OBJ, "and he saw and heard much;" stays whole. The list
     # weights still hold a member with no subject: Stan's Mosiah 18:9 series line (asserted on every run) is the non-case
