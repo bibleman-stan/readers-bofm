@@ -126,6 +126,17 @@
     "and long-suffering, quick to hear the cries of his people",
     "and to answer their prayers."
    ]
+  },
+  "1nephi 5:8": {
+   "ruling": "Stan 2026-12-04 (v4 reader): \"This feels like it should be one line: and given them power by which they could accomplish the thing which the Lord has commanded them\". 'whereby' = 'by which': a relative on 'power' that says which power - restrictive, so it binds to its head (framework §2.1, the restrictive-relative corollary). The parse reads 'whereby' as the mark of an adverbial clause on 'given', so the engine saw a clause seam. Class sweep: 2-evidence/where-relative-sweep-2026-12-04.md",
+   "lines": [
+    "And she spake, saying:",
+    "Now I know of a surety that the Lord hath commanded my husband to flee into the wilderness;",
+    "yea, and I also know of a surety that the Lord hath protected my sons,",
+    "and delivered them out of the hands of Laban,",
+    "and given them power whereby they could accomplish the thing which the Lord hath commanded them.",
+    "And after this manner of language did she speak."
+   ]
   }
  }
 }
