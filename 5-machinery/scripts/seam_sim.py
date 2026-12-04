@@ -204,7 +204,19 @@ PURPOSE_BAR_LOG = []       # (verse, clause head) where the bar meets a purpose 
 
 
 def is_purpose_that(t, by, kids):
-    """A that-clause whose modal is may / might (mayest, mightest): the purpose reading. Logged when seen."""
+    """A that-clause whose modal is may / might (mayest, mightest): the purpose reading. Logged when seen.
+    v2 (atu-method's verdict on e6a453a): an ADVCL only, never an acl (a that … might clause on "promise" is a noun
+    complement, l.66), and "that" must be its SOLE subordinator - "if it so be that God may give" (Mormon 7:1) is
+    a conditional whose that-clause is the extraposed subject of "be"."""
+    if (t.deprel or "").split(":")[0] != "advcl":
+        return False
+    marks = {(by[k].form or "").lower() for k in kids[int(t.id)] if (by[k].deprel or "") == "mark"}
+    if marks != {"that"}:
+        return False
+    anc = by.get(int(t.head)) if t.head else None      # a subordinator on the clause above ("if it so be / that")
+    if anc is not None and any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() != "that"
+                               for k in kids.get(int(anc.id), [])) and (anc.lemma or "").lower() == "be":
+        return False
     aux = {(by[k].form or "").lower() for k in kids[int(t.id)] if (by[k].deprel or "").startswith("aux")}
     hit = bool(aux & {"may", "might", "mayest", "mightest"})
     if hit:
@@ -3137,6 +3149,8 @@ def calibrate_new(get):
         assert is_purpose_that(t, by, kids), "calibration: SEAM_PURPOSE_EXEMPT - 2 Ne 25:3 'that they may know' is purpose"
         t, s, by, kids, _sp, _v = tok("1nephi", (11, 17), "loveth")
         assert not is_purpose_that(t, by, kids), "calibration: SEAM_PURPOSE_EXEMPT - 1 Ne 11:17 'that he loveth' is not purpose"
+        t, s, by, kids, _sp, _v = tok("mormon", (7, 1), "give")
+        assert not is_purpose_that(t, by, kids), "calibration: SEAM_PURPOSE_EXEMPT v2 - Mormon 7:1 'if it so be that God may give' is not purpose"
         PURPOSE_BAR_LOG.clear()
     # SEAM_CANDS (w75 group A): seams the framework licenses are offered - a sentence boundary inside the verse
     # (Alma 42:2), a clause's own coordinator after stray material the parse hung on it (3 Ne 3:25), the

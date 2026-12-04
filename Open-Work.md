@@ -190,3 +190,9 @@ until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
     - rerun the engine-alone classification now that Jacob 3:3 comes out clean, and give the wiki its m105-yields-to-an-inserted-clause test there.
 - **SEAM_QUOTE recall misses (parse classes, later):** Mormon 8:31, 2 Ne 12:3, 2 Ne 32:3 ("feast" tagged NOUN), Alma 8:29 (a conj root). From the v3 atomicity lens (atu-method, 2026-12-03).
 - **SEAM_INSOMUCH_SPLIT held case:** 1 Ne 16:39 (silent) would lose "food, / that we did not perish" (over-merge lens). It is held inside the flag (`INSOMUCH_HELD`, silent band); release it at the THRESHOLD refit (w75 step 4). With the hold, the silent band is 6 verses, +6, no removals.
+- **Mormon 7:1 "if it so be / that God may give":** the input and v5 cut *be* from its clausal subject (l.61). Skousen keeps the clause on one line. It needs a generator or seam_sim fix, not SEAM_PURPOSE_EXEMPT.
+- **THRESHOLD refit named cases** (w75 step 4): 1 Ne 16:39 (silent; INSOMUCH_HELD) and 2 Ne 25:3 ("my people, / unto all those" scores 4 against 5 under SEAM_PURPOSE_EXEMPT).
+- **a61 parse class:** Hel 12:2 "of every kind and art": *art* (craft) is tagged AUX, so the "sparing their lives" seam is vetoed.
+- **Stan-flagged class fixes (2026-12-03), behind flags, to audit:**
+  - 1 Ne 1:1: the coordinator-and-aside bar treats a fronted concessive ("and having seen many afflictions …, / nevertheless, having been highly favored") as an aside;
+  - 1 Ne 1:6: "and he saw / and heard much", a shared object after two verbs, read by the parse as the second verb's alone.
