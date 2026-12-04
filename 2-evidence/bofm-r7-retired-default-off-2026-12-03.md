@@ -1,6 +1,6 @@
 # WITHDRAWN - BOFM-R7's motion-verb form: default off, measured (2026-12-03)
 
-**Withdrawn the same day by atu-method.** The code is not BOFM-R7 as a rule; it is a21's interim detector for a trailing infinitival purpose clause, and a21's join-default (step 3, l.80) still joins these. Turning it off splits exactly what a21 joins, which matches Skousen's joins at Mosiah 18:7 and 18:32. `SEAM_R7INF` is back to 1. This diff is not shipped and will not be. Kept as the record of the measurement.
+**Withdrawn the same day by atu-method.** The code is not BOFM-R7 as a rule; it is a21's interim detector for a trailing infinitival purpose clause, and a21's join-default (step 3, l.80) still joins these. Turning it off splits exactly what a21 joins, which matches Skousen's join at Mosiah 18:7 ("at the place of Mormon, to hear the words of Alma"). **Correction (2026-12-03, atu-wiki's w77 audit):** at 18:32 Skousen *splits* ("assembling themselves together / to hear the word of the Lord", his derived file) - it is Stan's 18:32 line that joins (the m122 anchor). `SEAM_R7INF` is back to 1. This diff is not shipped and will not be. Kept as the record of the measurement.
 
 **Why.** Stan asked whether BOFM-R7 is still a rule or now a tendency, and noted that it isn't grounded. atu-method ruled from the canon:
 - The motion-verb form is **retired**: framework §2 size l.154, "BOFM-R7 folds into one purpose keep-reason … Its motion-verb list and its 'MUST split' retire"; w57 (d), w67 (a).
