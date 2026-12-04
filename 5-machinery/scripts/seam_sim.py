@@ -589,6 +589,15 @@ class Verse:
             if CANDS:
                 for i, ty in opener_seams(s):
                     ss.setdefault(i, {ty})
+            # SEAM_COMPOUND_SUB repair (atu-method's verdict, 14b1dff): when the break after the first half is barred,
+            # the clause seam is BEFORE the first half - the compound subordinator heads its clause wherever the parse
+            # hangs it ("And he did minister unto them, / insomuch that his whole household", Alma 22:23; framework
+            # l.25's "inasmuch as ye shall keep my commandments, / ye shall prosper", 1 Ne 2:20). Activation decides
+            if COMPOUND_SUB:
+                words_ = [t for t in s if t.upos != "PUNCT" and str(t.id).isdigit()]
+                for a_, b_ in zip(words_, words_[1:]):
+                    if (a_.form or "").lower() in COMPOUND_FIRST and (b_.form or "").lower() in ("as", "that"):
+                        ss.setdefault(int(a_.id), set()).add("S-a")
             for i, tys in ss.items():
                 if id(by[i]) in self.off and not sp.vetoed(by, i):
                     self.cands.append((self.off[id(by[i])], tys, s, i))
@@ -1224,7 +1233,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # SEAM_COMPOUND_SUB (framework l.59, atu-method on 3f07e51): a line may not end on a subordinator whose clause is
     # still to come - nor on the first half of a compound one ("that inasmuch / as ye shall keep", Alma 36:30). The
     # closed class of such first halves; the parse hangs "inasmuch" as an adverb on the main verb, so it is named
-    if COMPOUND_SUB and last in ("inasmuch", "insomuch", "forasmuch") and first2 in ("as", "that"):
+    if COMPOUND_SUB and last in COMPOUND_FIRST and first2 in ("as", "that"):
         return "[grammar] a compound subordinator is cut in two (that inasmuch / as ye shall keep)"
     # a bare pronoun or demonstrative cannot stand as a fronted object ("And this / he said"), nor a
     # bare pronoun subject be left at the line's end ("and they, / having supposed")
@@ -2612,7 +2621,8 @@ def score(v, a, o, b, tys, s, i):
     # whose unit head the marker modifies (v1 reached Alma 30:53's interior "verily" seam and Alma 12:13's "then")
     # held: 1 Ne 16:39 (silent) - the insomuch seam wins the forced split and "food, / that we did not perish" is
     # lost (over-merge lens, atu-method 2026-12-03); released at the THRESHOLD refit (w75 step 4)
-    if INSOMUCH_SPLIT and (CURRENT_VERSE, CURRENT_BAND) not in INSOMUCH_HELD \
+    # SEAM_COMPOUND_SUB moves the insomuch seam before "insomuch" - w67 (a)'s split default goes with it
+    if (INSOMUCH_SPLIT or COMPOUND_SUB) and (CURRENT_VERSE, CURRENT_BAND) not in INSOMUCH_HELD \
             and i in by and (by[i].form or "").lower() == "insomuch" and i + 1 in by \
             and (by[i + 1].form or "").lower() == "that" and any(x is by[i] for x in opener):
         join_openers = join_openers - {"insomuch"}
@@ -3186,6 +3196,10 @@ def _whole_sentence(side, v):
 
 G7 = os.environ.get("SEAM_G7", "0") == "1"   # the complement bar: not the a73 frame's pass; only at the complement's start
 COMPOUND_SUB = os.environ.get("SEAM_COMPOUND_SUB", "0") == "1"   # l.59: "inasmuch / as" is a subordinator cut in two
+COMPOUND_FIRST = ("inasmuch", "insomuch", "forasmuch")
+if COMPOUND_SUB:
+    # atu-method's verdict on the COMPOUND_SUB audit (l.43: "the fix is to add the verb"): rob X of Y (Alma 54:17)
+    PREP_VERBS.add("rob")
 L39 = os.environ.get("SEAM_L39", "0") == "1"   # framework l.39: S-h's own-dependent count drops possessives, adjectives
 # atu-method's two-lens verdict on SEAM_L39 (2026-12-03): these keep their default output (m41)
 L39_HELD = {"2nephi 1:14": "a fronted time frame pulled onto the previous sentence's line (l.79)",
@@ -3870,6 +3884,31 @@ def calibrate_new(get):
             "calibration: SEAM_COMPOUND_SUB must bar Alma 36:30 'inasmuch / as'"
         assert "compound subordinator" not in why_before("1nephi", (8, 25), " as if they were ashamed"), \
             "calibration: SEAM_COMPOUND_SUB must not bar 1 Ne 8:25 'about / as if'"
+        # the repair: the seam moves before the first half (atu-method on the COMPOUND_SUB audit). In the silent band
+        # Alma 22:23's 15-word line gives a bare S-a 3 + 1 < 5: only the S-a default (l.80) takes it there
+        for band in BANDS:
+            globals()["CURRENT_VERSE"] = "alma 22:23"
+            out = simulate(*get("alma", (22, 23)), band)[0]
+            assert any(ln.startswith("insomuch that his whole household") for ln in out) or (band == "silent" and not SA_ON("over")), \
+                f"calibration: SEAM_COMPOUND_SUB must split Alma 22:23 '/ insomuch that his whole household' ({band}: {out})"
+            globals()["CURRENT_VERSE"] = "1nephi 2:20"
+            out = simulate(*get("1nephi", (2, 20)), band)[0]
+            assert any(ln.startswith("ye shall prosper") for ln in out), \
+                f"calibration: SEAM_COMPOUND_SUB - 1 Ne 2:20 keeps its break before 'ye shall prosper' ({band}: {out})"
+            globals()["CURRENT_VERSE"] = "alma 36:30"
+            out = simulate(*get("alma", (36, 30)), band)[0]
+            assert not any(ln.rstrip(",;").endswith("inasmuch") for ln in out), \
+                f"calibration: SEAM_COMPOUND_SUB - no Alma 36:30 line ends on 'inasmuch' ({band}: {out})"
+        # rob X of Y (PREP_VERBS): at Alma 54:17 "did rob them / of their right" the required complement opens no S-h
+        # (the list's first job, §2 step 2 (a)), and any other seam there is barred
+        lines, sents = get("alma", (54, 17))
+        j_ = " ".join(lines)
+        vv = Verse([j_], sents)
+        o = len(al(j_[:j_.index(" of their right to the government")]))
+        c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+        assert not c or score(vv, 0, o, len(al(j_)), *c[0])[0] is None, \
+            f"calibration: SEAM_COMPOUND_SUB - Alma 54:17 'rob them / of their right' must offer no open seam ({c})"
+        assert "rob" in PREP_VERBS, "calibration: SEAM_COMPOUND_SUB - rob must be in PREP_VERBS"
     # SEAM_L39 (framework l.39): 1 Ne 7:12 "all things / according to his will" opens no S-h (a possessive is no
     # dependent); Mosiah 18:28 "of their own free will and good desires towards God" still does (towards God, w55)
     if L39:
