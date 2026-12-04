@@ -37,3 +37,25 @@
 - **The one away: Alma 49:13** "Moroni had fortified, or had built forts of security". *fortified* is used absolutely (no object), which the structure cannot show. It is flagged for the lenses.
 
 Default off. To both lenses.
+
+## Lens verdict and v2 (2026-12-03)
+
+**Both lenses: cleared, with two holds.** Both reproduced the counts (12 oral / 4 silent).
+
+- **Alma 49:13: rejected, and now held** (`SHARED_HELD`). The verse reads "For they knew not that Moroni had fortified, / or had built forts of security". *fortified* is used without an object, and the parse cannot show that.
+  - **Correction:** v1's code comment and the `_object_gap_above` docstring claimed a relative-clause guard covered this verse. The verse has a *that* clause, not a relative, so both comments were wrong; they are corrected.
+  - Release: when an absolute use of a transitive verb can be detected.
+- **3 Ne 18:39: held by a narrowing.** "the disciples saw / and did bear record that he ascended": "saw record" is no shared object.
+  - The bar no longer fires when the second verb's object has a content clause of its own (acl or ccomp, not a relative): the light-verb idiom, "bear record that".
+  - A first form of this test also counted relatives and dropped two joins both lenses had passed: Mosiah 5:12 "know the voice by which …" and 3 Ne 26:18 "heard unspeakable things, which …". Relatives are excluded.
+- **`_object_gap_above` now has its calibration case:** Mosiah 7:22 "even one half of all we have or possess the king of the Lamanites doth exact". *have* sits in a relative whose object is the relativized "all", and the parse makes "the king" the object of *possess*. It is the only verse where the guard stops the bar; each run logs it.
+- **The "+1 elsewhere"** is a single moved break, Alma 49:7 "bondage, / or slay and massacre them", toward Skousen. It is not one per join.
+
+**v2 against v1:** only Alma 49:13 and 3 Ne 18:39 change, both back to their v5 lines.
+
+**v2 against flag off:**
+
+| band | verses | change | Skousen toward / away |
+|---|---|---|---|
+| oral | 10 | 10 joins + the Alma 49:7 move | 11 / 0 |
+| silent | 4 | | 5 / 0 |

@@ -201,3 +201,4 @@ until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
   - **PAIR:** a pair of bare nouns cut. 15 verses, e.g. Jacob 2:5 "Creator of heaven / and earth", Alma 3:20 "the Lamanites / and the Amlicites". Some hits sit inside longer lists (1 Ne 18:6), so review per verse.
   - **A73:** the future frame "it shall come to pass" alone on a line. 13 verses; the a73 test matches only "came".
   - **ZREL:** a noun cut from a relative with no relative word (Ether 1:33 "at the time / the Lord confounded"). Not scannable: the parse reads it as parataxis, so it is an a61 parse class.
+- **a61 parse class: an inverted subject read as an object** ("then cometh speedy destruction": 2 Ne 26:11, Mosiah 29:27, 3 Ne 20:27). From the FRONT_NOT_ASIDE lenses.

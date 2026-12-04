@@ -32,3 +32,13 @@ The released breaks (oral). *nevertheless* opens the line only in 1 Ne 1:1; the 
 - 3 Ne 20:27 "And after that ye were blessed / then fulfilleth the Father the covenant" (toward).
 
 Default off. To both lenses.
+
+## Lens verdict (2026-12-03)
+
+**Both lenses: cleared.**
+- 1 Ne 1:1, 2 Ne 26:11, Mosiah 29:27 and 3 Ne 20:27 pass.
+- **Alma 33:23 was held, and is now released.** atu-wiki ruled (787e641; Quirk §14.13 pp.999–1000, §15.51 p.1111) that the proportional *as … (even) so* is not a bound correlative. The *as*-clause is an S-d frame, and *so* is a conjunct opening the main clause. So "as it beginneth to swell / even so nourish it" is licensed, and the weights decide (Skousen away). The framework says so at the correlative bar (atu-method ac3d65a).
+
+**Correction: the third condition above is not "the member carries no finite auxiliary".** The guard refuses only a member that has an auxiliary. A finite simple verb (cometh, fulfilleth, nourish) has none and passes. It is a patch for one misparse, Moroni 7:26, where the parse hangs the subject "men" on "came". The code comment now says so.
+
+**Parse class for a61.** 2 Ne 26:11, Mosiah 29:27 and 3 Ne 20:27 are released only because the parse misses an inverted subject: "then cometh speedy destruction", with *destruction* parsed as an object. On a correct parse, the existing subject exemption would release them without this flag.
