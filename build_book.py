@@ -1283,6 +1283,26 @@ def apply_swaps(text, swap_list):
     # readers understand "suffer" in the endurance sense, so we leave every
     # occurrence untouched here. The "suffereth" → "suffers" inflection still
     # runs via the -eth fallback elsewhere.
+    # EXCEPT the two PERMISSION frames (Stan 2026-12-03: "Allow for suffer is
+    # approved"): "suffer(ed) that …" and "suffer them to …" mean "allow" in every
+    # one of their 45 occurrences (34 "suffer that", 8 "suffered that", 3 "suffer
+    # them to"; each read in context - "the Lord would not suffer that they should
+    # stop"). Only the verb is swapped, as a visible swap; no modal, passive or
+    # endurance context is touched (the 2026-04-12 misfires).
+    def _suffer_allow(m):
+        verb = m.group(1)
+        mod = {"suffer": "allow", "suffered": "allowed"}[verb.lower()]
+        if verb[0].isupper():
+            mod = mod.capitalize()
+        idx = len(placeholders); sent = f"\x00W{idx}\x00"
+        placeholders.append((sent, verb, mod))
+        return sent + m.group(2)
+    result = re.sub(r'\b(suffer|suffered)(\s+(?:that|them\s+to)\b)', _suffer_allow, result, flags=re.IGNORECASE)
+    # an earlier quiet swap has already taken "doth suffer" -> "suffers" (Alma 14:11 "he doth suffer that they may do
+    # this thing"): in the permission frame that reads "allows"
+    for n, (sent, orig, mod) in enumerate(placeholders):
+        if orig.lower() == "doth suffer" and re.match(r'\s+(?:that|them\s+to)\b', result[result.find(sent) + len(sent):] if sent in result else ""):
+            placeholders[n] = (sent, orig, "allows")
 
     # ---- PHRASE-LEVEL swaps (multi-word idioms before single-word pass) ----
 

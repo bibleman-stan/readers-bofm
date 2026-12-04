@@ -85,6 +85,7 @@ Output format: `<span class="swap" data-orig="archaic" data-mod="modern">archaic
 - "meet" → "fitting" (only after is/was/be)
 - "bowels" — figurative → "depths of mercy" / "heart is filled with"; literal → "body"/"womb"
 - "loins" — figurative (lineage) → "lineage"; literal → "waist"
+- "suffer" → "allow" ONLY in the permission frames "suffer(ed) that …" and "suffer them to …" (Stan 2026-12-03, "Allow for suffer is approved"; 45 occurrences, each read as permission; Alma 14:11's "doth suffer that" → "allows"). Every other "suffer" (endurance: "I will suffer even until death") stays, per the 2026-04-12 audit.
 
 ### TTS Text Preference
 Stan's stated rule (paraphrased to current terminology): "I want our modified ATUs, but I do NOT want modernized language for the voice. I want the authentic wording of the Book of Mormon." This means:
