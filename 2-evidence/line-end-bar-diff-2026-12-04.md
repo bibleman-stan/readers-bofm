@@ -1,6 +1,6 @@
 # SEAM_LINE_END (framework l.73 / l.74) - every read-aloud line it changes
 
-**17 verses**, plus 1 Ne 13:34's COMPOUND_SUB hold lifted at "insomuch / that" (atu-method: a hold may not keep a line the canon forbids; the engine's lines differ from the published only there: "…in that day, / insomuch that I will bring forth…").
+**25 verses**, plus 1 Ne 13:34's COMPOUND_SUB hold lifted at "insomuch / that" (atu-method: a hold may not keep a line the canon forbids; the engine's lines differ from the published only there: "…in that day, / insomuch that I will bring forth…").
 
 Built to atu-method's corrections (2026-12-04): l.74 same clause only; "if it so be that" / "to the intent that" / "insomuch that" as complex subordinators; 2 Ne 5:16 is a preposition; exempt: stranded words and particles before punctuation, a33's citing complementizer, a pronoun "that", the parse-led copulas of 3 Ne 16:4 / 1 Ne 15:13. A bare inverted "do" the parse tags a main verb counts as l.74's auxiliary ("did / my brother Laman stir up", 1 Ne 16:38). Direction: the barred line joins the next, and the merged line is checked again, so the word joins the line its partner is on.
 
@@ -24,7 +24,7 @@ after:
 
 ## 1nephi 11:8
 
-- input break joined: 'and the beauty thereof was / far' - [grammar l.74] an auxiliary or copula is cut from its verb (did my brother Laman / stir up)
+- input break joined: 'and the beauty thereof was / far' - [grammar l.74] a copula is cut from its predicate (as much as it was / in their power)
 - input break joined: 'and the beauty thereof was far / beyond, yea, exceeding of all ' - [grammar l.74] an auxiliary or copula is cut from its verb (did my brother Laman / stir up)
 
 before:
@@ -78,6 +78,42 @@ after:
     that he may do with us according to his will and pleasure.
     And after this manner did my brother Laman stir up their hearts to anger.
 
+## 2nephi 1:3
+
+- (no input join: the bar refused a new seam the engine would have taken)
+
+before:
+
+    And he also spake unto them concerning the land of promise, which they had obtained--how merciful the Lord had been
+    in warning us that we should flee out of the land of Jerusalem.
+
+after:
+
+    And he also spake unto them concerning the land of promise, which they had obtained--how merciful the Lord had been in warning us that we should flee
+    out of the land of Jerusalem.
+
+## 2nephi 4:34
+
+- input break joined: 'Yea, cursed is / he that putteth his trust in m' - [grammar l.74] a copula is cut from its predicate (as much as it was / in their power)
+
+before:
+
+    O Lord, I have trusted in thee,
+    and I will trust in thee forever.
+    I will not put my trust in the arm of flesh;
+    for I know that cursed is he that putteth his trust in the arm of flesh.
+    Yea, cursed is
+    he that putteth his trust in man or maketh flesh his arm.
+
+after:
+
+    O Lord, I have trusted in thee,
+    and I will trust in thee forever.
+    I will not put my trust in the arm of flesh;
+    for I know that cursed is he that putteth his trust in the arm of flesh.
+    Yea, cursed is he that putteth his trust in man
+    or maketh flesh his arm.
+
 ## 2nephi 5:16
 
 - input break joined: 'and I did construct it after / the manner of the temple of So' - [grammar l.73] a line ends on a preposition whose word is still to come
@@ -104,7 +140,7 @@ after:
 
 ## 2nephi 26:29
 
-- input break joined: ' for, behold, priestcrafts are / that men preach and set themse' - [grammar l.74] an auxiliary or copula is cut from its verb (did my brother Laman / stir up)
+- input break joined: ' for, behold, priestcrafts are / that men preach and set themse' - [grammar l.74] a copula is cut from its predicate (as much as it was / in their power)
 
 before:
 
@@ -158,8 +194,27 @@ after:
     And behold, now I say unto you, ye cannot dethrone an iniquitous king
     save it be through much contention, and the shedding of much blood.
 
+## alma 47:14
+
+- (no input join: the bar refused a new seam the engine would have taken)
+
+before:
+
+    And it came to pass that Lehonti came down with his men
+    and surrounded the men of Amalickiah, so that
+    before they awoke at the dawn of day
+    they were surrounded by the armies of Lehonti.
+
+after:
+
+    And it came to pass that Lehonti came down with his men
+    and surrounded the men of Amalickiah,
+    so that before they awoke at the dawn of day
+    they were surrounded by the armies of Lehonti.
+
 ## alma 52:13
 
+- input break joined: ' their lands as much as it was / in their power, according to t' - [grammar l.74] a copula is cut from its predicate (as much as it was / in their power)
 - input break joined: 'sion of their lands as much as / it was' - [grammar l.73] a line ends on a subordinator whose word is still to come
 
 before:
@@ -178,8 +233,7 @@ after:
     and to draw away a part of their forces to that part of the land,
     while he had commanded those whom he had left to possess the cities which he had taken, that they should also harass the Nephites
     on the borders by the east sea,
-    and should take possession of their lands as much as it was
-    in their power, according to the power of their armies.
+    and should take possession of their lands as much as it was in their power, according to the power of their armies.
 
 ## alma 55:22
 
@@ -194,8 +248,8 @@ before:
 
 after:
 
-    Now behold this was done in the night-time, so that
-    when the Lamanites awoke in the morning
+    Now behold this was done in the night-time,
+    so that when the Lamanites awoke in the morning
     they beheld that they were surrounded by the Nephites without,
     and that their prisoners were armed within.
 
@@ -230,7 +284,7 @@ after:
 
 ## helaman 8:27
 
-- input break joined: 'Yea, behold it is / now even at your doors;' - [grammar l.74] an auxiliary or copula is cut from its verb (did my brother Laman / stir up)
+- input break joined: 'Yea, behold it is / now even at your doors;' - [grammar l.74] a copula is cut from its predicate (as much as it was / in their power)
 
 before:
 
@@ -271,6 +325,68 @@ after:
     a righteous judgment might come upon them;
     and also if they are condemned
     they bring upon themselves their own condemnation.
+
+## 3nephi 6:22
+
+- (no input join: the bar refused a new seam the engine would have taken)
+
+before:
+
+    Now there was
+    no lawyer nor judge nor high priest that could have power to condemn any one to death save their condemnation
+    was signed by the governor of the land.
+
+after:
+
+    Now there was no lawyer nor judge nor high priest that could have power to condemn any one to death save their condemnation
+    was signed by the governor of the land.
+
+## 3nephi 8:23
+
+- (no input join: the bar refused a new seam the engine would have taken)
+
+before:
+
+    And it came to pass that it did last for the space of three days that there was no light seen;
+    and there was great mourning and howling
+    and weeping among all the people continually;
+    yea, great were
+    the groanings of the people, because of the darkness and the great destruction which had come upon them.
+
+after:
+
+    And it came to pass that it did last for the space of three days that there was no light seen;
+    and there was great mourning and howling
+    and weeping among all the people continually;
+    yea, great were the groanings of the people, because of the darkness and the great destruction which had come upon them.
+
+## 3nephi 12:8
+
+- (no input join: the bar refused a new seam the engine would have taken)
+
+before:
+
+    And blessed are
+    all the pure in heart,
+    for they shall see God.
+
+after:
+
+    And blessed are all the pure in heart,
+    for they shall see God.
+
+## 3nephi 12:37
+
+- input break joined: 'But let your communication be / Yea, yea; Nay, nay; for whatso' - [grammar l.74] a copula is cut from its predicate (as much as it was / in their power)
+
+before:
+
+    But let your communication be
+    Yea, yea; Nay, nay; for whatsoever cometh of more than these is evil.
+
+after:
+
+    But let your communication be Yea, yea; Nay, nay; for whatsoever cometh of more than these is evil.
 
 ## 3nephi 27:19
 
@@ -331,6 +447,25 @@ after:
     that they may know of the things of their fathers;
     yea, I speak unto you, ye remnant of the house of Israel;
     and these are the words which I speak:
+
+## ether 4:19
+
+- (no input join: the bar refused a new seam the engine would have taken)
+
+before:
+
+    And blessed is
+    he that is found faithful unto my name at the last day,
+    for he shall be lifted up to dwell in the kingdom prepared for him from the foundation of the world.
+    And behold it is I that hath spoken it.
+    Amen.
+
+after:
+
+    And blessed is he that is found faithful unto my name at the last day,
+    for he shall be lifted up to dwell in the kingdom prepared for him from the foundation of the world.
+    And behold it is I that hath spoken it.
+    Amen.
 
 ## ether 15:23
 
