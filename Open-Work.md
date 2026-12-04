@@ -201,6 +201,9 @@ until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
   - **PAIR:** a pair of bare nouns cut. 15 verses, e.g. Jacob 2:5 "Creator of heaven / and earth", Alma 3:20 "the Lamanites / and the Amlicites". Some hits sit inside longer lists (1 Ne 18:6), so review per verse.
   - **A73:** the future frame "it shall come to pass" alone on a line. 13 verses; the a73 test matches only "came".
   - **ZREL:** a noun cut from a relative with no relative word (Ether 1:33 "at the time / the Lord confounded"). Not scannable: the parse reads it as parataxis, so it is an a61 parse class.
+- **Optional measurements, parked (w80; not to build now):**
+  - (a) Quirk §13.98 p.978's closed class of pseudo-coordination first verbs (go / come / try / sit / stand / stop / run / lie and …) as a sign of one unit (Jacob 5:49 "go to / and hew");
+  - (b) a repeated determiner or preposition as a sign against unity ("with thunder / and with earthquake").
 - **a61 parse class: a word misread as an appositive to a subject** (Moroni 5:1 "manner / Behold"; Alma 41:15 "word / restoration"). The a63 weight was firing on them. From the w75 group F probe (atu-method, 2026-12-03).
 - **a61 parse class: an inverted subject read as an object** ("then cometh speedy destruction": 2 Ne 26:11, Mosiah 29:27, 3 Ne 20:27). From the FRONT_NOT_ASIDE lenses.
 - **Engine gap: a licensed, guarded S-a break is taken on size, not by default** (framework l.80 says by default). Mosiah 12:8 "except they repent, / I will utterly destroy"; Alma 43:2 before "except that"; Hel 14:26 before "for he said". From the FRAME_FUTURE and PAIR lenses.
