@@ -3029,10 +3029,17 @@ def score(v, a, o, b, tys, s, i):
                 if G4_ANAC and any((by[c].deprel or "").startswith("nsubj") and c > k for c in kids[ph]):
                     continue
                 lo_k, hi_k = span[k]
-                if any(j in by and by[j].upos != "PUNCT" for j in range(hi_k + 1, i)):
+                # the subject's OWN words (its subtree), not its span's range: a comma the parse hangs on the subject from
+                # far off stretches the range over a whole fronted clause ("my beloved brethren, seeing that … things, /
+                # let us remember him", 2 Ne 10:20: the vocative parsed nsubj of "let", the comma after "things" on it) -
+                # atu-method's G4 verdict (b)
+                own_k = _sub_ids(k, kids)
+                if G4_OWN and any(j in by and by[j].upos != "PUNCT" and j not in own_k for j in range(lo_k, i) if j > k):
+                    continue                        # something else stands between the subject and the break
+                if not G4_OWN and any(j in by and by[j].upos != "PUNCT" for j in range(hi_k + 1, i)):
                     continue                        # something else stands between the subject and the break
                 last_dep = max((c for c in kids[k] if by[c].upos != "PUNCT"), default=None)
-                hi_w = max((j for j in range(lo_k, hi_k + 1) if j in by and by[j].upos != "PUNCT"), default=hi_k)
+                hi_w = max((j for j in (own_k if G4_OWN else range(lo_k, hi_k + 1)) if j in by and by[j].upos != "PUNCT"), default=hi_k)
                 aside = last_dep is not None and span[last_dep][1] >= hi_w and (
                     (by[last_dep].deprel or "").split(":")[0] in ("acl", "advcl", "appos", "parataxis")
                     or by[last_dep].upos in ("VERB", "AUX")) and any(by[c].upos != "PUNCT" for c in kids[last_dep])
@@ -4042,6 +4049,20 @@ G2 = os.environ.get("SEAM_G2", "0") == "1"   # l.25 / l.66: a clause on a noun i
 G3 = os.environ.get("SEAM_G3", "0") == "1"   # l.61: the complement bar before the S-a label
 G4 = os.environ.get("SEAM_G4", "0") == "1"   # l.26: no subject -> predicate break without an aside
 G4_ANAC = os.environ.get("SEAM_G4_ANAC", "0") == "1"   # G4's anacoluthon exception (atu-method 2026-12-04 03:43)
+# G4's subject reach by its own words, not its span's range (atu-method's G4 verdict (b), 2026-12-04, 2 Ne 10:20)
+G4_OWN = os.environ.get("SEAM_G4_OWN", "0") == "1"
+
+
+def _sub_ids(k, kids):
+    """the token ids of k's subtree (cycle-safe)"""
+    seen, stack = set(), [k]
+    while stack:
+        j = stack.pop()
+        if j in seen:
+            continue
+        seen.add(j)
+        stack += kids.get(j, [])
+    return seen
 G6 = os.environ.get("SEAM_G6", "0") == "1"   # not S-a at all: the S-a default does not force these
 G2_LOG = set()
 # G3's content-clause verbs (atu-method's verdict: swear / promise / suppose / exhort / inquire, and their kin)
@@ -4058,6 +4079,20 @@ def _g6_not_sa(s, i):
     t = by[h]
     ch = [by[k] for k in kids[h]]
     is_clause = t.upos in ("VERB", "AUX") or any((c.deprel or "").split(":")[0] in ("cop", "aux", "nsubj") for c in ch)
+    # (a) fixed (atu-method 2026-12-04, from the SA lens): the unit at the seam may be the clause's own subject, expletive,
+    # adverb or oblique ("being grieved … / I cried unto the Lord", 1 Ne 2:18) - test the clause it opens, not that first
+    # word. Framework l.103: "A frame that is a clause keeps S-a's default"; a phrase frame's S-d "stays licensed and is
+    # taken only on size or another motivation". So: S-a when nothing of the clause is fronted before the seam or a
+    # fronted part is a clause; not S-a (S-d) when only phrases are fronted
+    if not is_clause and t.head and int(t.head) in by and int(t.head) > h \
+            and (t.deprel or "").split(":")[0] in ("nsubj", "csubj", "expl", "advmod", "obl", "discourse"):
+        v = by[int(t.head)]
+        vk = kids.get(int(v.id), [])
+        if v.upos in ("VERB", "AUX") or any((by[c].deprel or "").split(":")[0] in ("cop", "aux") for c in vk):
+            fronted = [c for c in vk if c < i and (by[c].deprel or "").split(":")[0] not in ("cc", "punct", "mark", "discourse")]
+            if any((by[c].deprel or "").split(":")[0] in ("advcl", "csubj", "ccomp") for c in fronted):
+                return False                # a clause frame: S-a's default
+            return bool(fronted)            # a phrase frame: S-d on size; nothing fronted: the clause's own start, S-a
     if not is_clause:
         return True
     gov = by.get(int(t.head)) if t.head else None
@@ -5231,6 +5266,13 @@ def calibrate_new(get):
             assert _g6_not_sa(s_, i_), "calibration: G6 - Mosiah 18:14 '/ rejoicing' is no clause seam for the S-a default"
             (ty_, s_, i_), _r = g_why("1nephi", (2, 3), " wherefore he did")
             assert not _g6_not_sa(s_, i_), "calibration: G6 - 1 Ne 2:3 '/ wherefore he did' is a clause seam"
+            # (a) fixed: a clause frame keeps S-a ("being grieved … / I cried", 1 Ne 2:18); a phrase frame is S-d, taken on
+            # size ("after many days / there were", Mosiah 18:7; l.103)
+            (ty_, s_, i_), _r = g_why("1nephi", (2, 18), " I cried unto the Lord")
+            assert not _g6_not_sa(s_, i_), "calibration: G6 - 1 Ne 2:18 '/ I cried' after a clause frame keeps S-a's default"
+            if G7:                          # the seam exists inside "it came to pass" only with G7's 5(a)
+                (ty_, s_, i_), _r = g_why("alma", (1, 2), " there was a man brought")
+                assert _g6_not_sa(s_, i_), "calibration: G6 - Alma 1:2 'in the first year … / there was' is a phrase frame (S-d)"
     # SEAM_WO_CLAUSE: 2 Ne 25:14 "…destroyed again; / for wo unto them that fight against God" - a verbless reason clause
     # (M119's site) is typed S-a and splits in both bands (atu-method's ruling 2026-12-04)
     if WO_CLAUSE:
