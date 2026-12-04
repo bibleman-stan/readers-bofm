@@ -32,6 +32,8 @@ CAL = [
     ("newref", "oral", "mosiah", "18:32", "having discovered a movement", {"S-a"}, True),   # a participial clause
     ("newref", "oral", "mosiah", "9:2", "and a blood-thirsty man", {"S-b"}, False),        # inside one noun phrase
     ("newref", "oral", "1nephi", "10:4", "a prophet would the Lord God", {"S-d"}, True),  # not S-a; a finite clause each side
+    ("v2", "oral", "1nephi", "8:5", "and stood before me.", {"S-b"}, False),     # m108 V2: the closed class (came / stood)
+    ("v2", "oral", "1nephi", "11:8", "and beheld a tree;", {"S-b"}, False),      # m108 V2: the size bound (looked / beheld)
 ]
 
 # --added: (part, band, book, c:v, the first words of the line the added break starts, expected class set)
@@ -219,7 +221,11 @@ def book_of(fname):
 
 
 def calibrate(runs, off):
+    missing = [p for p in runs if not any(c[0] == p for c in CAL)]
+    assert not missing, f"calibration: join_triage has no known joins for part(s) {missing} - add them to CAL first (m23)"
     for part, band, book, ref, start, cls, clause in CAL:
+        if part not in runs:
+            continue
         f = g._published_target(book).name
         A, B = sc.verses(off / band / f), sc.verses(runs[part] / band / f)
         hit = [r for r in joins(book, ref, A[ref], B[ref], band) if r["second"].startswith(start)]
