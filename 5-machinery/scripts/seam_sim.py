@@ -2979,7 +2979,7 @@ def score(v, a, o, b, tys, s, i):
                      if not (first_det and not any((by[c].deprel or "") in DETS for c in kids[k]))
                      and (words(k) < MIN_SIDE or (W48_PHRASE and (not W48_NP or np_member(k)) and not any(
                          (by[c].deprel or "").split(":")[0] in ("nmod", "amod", "acl", "obl", "obj", "nummod", "compound")
-                         and not (W84_PARTS & {"c", "cn"} and (by[c].deprel or "") == "nmod:poss")
+                         and not (W84_PARTS & {"c", "cn", "poss"} and (by[c].deprel or "") == "nmod:poss")
                          for c in kids[k])))]
             # SEAM_W48_PHRASE (on by default): a member with no phrase of its own cannot take a line either ("and in
             # all things", Mosiah 18:9, Stan's line). [ours] calibration on Stan's Mosiah 18:9 (w78); Levelt p.386
@@ -2992,7 +2992,7 @@ def score(v, a, o, b, tys, s, i):
         # SEAM_W84 part c (atu-method 2026-12-04): w75 set this weight to 0 until the gold pilot (the ruled state), and
         # framework l.45: "What does not count: … a determiner, a possessive" - "and our silver" has no dependent of its own
         if any((by[k].deprel or "").split(":")[0] in ("nmod", "amod", "acl", "obl", "obj", "nummod", "compound")
-               and not (W84_PARTS & {"c", "cn"} and (by[k].deprel or "") == "nmod:poss")
+               and not (W84_PARTS & {"c", "cn", "poss"} and (by[k].deprel or "") == "nmod:poss")
                for k in kids[h]):
             if C_ON("owndep") or "c" in W84_PARTS or ("cn" in W84_PARTS and _cat(by[h]) == "N"):   # cn: nominal members only (the lenses on c: verbal / clausal members lean on this +1 until CONJ_CLAUSE, PART_CONJ and m107 ship)
                 why.append("member with its own dependent (0, held for the gold pilot, w75)")
