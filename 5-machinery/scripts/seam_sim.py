@@ -2022,7 +2022,13 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             return "[undecided] a relative may define its noun or describe it - the words cannot tell (v4)"
     if rel == "acl" and gov is not None and gov.upos in ("NOUN", "PRON") and not amplified and not _named(gov, by, kids, i) \
             and clause_key(by, kids, int(t.id)) not in DESCRIBED:
+        # the reason names what the clause is (atu-method 2026-12-04, 1 Ne 4:17 "for this cause-- / that I might obtain": a
+        # finite that-clause on "cause", not a participle) - the review list must say which kind it holds. Text only
+        finite_acl = any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "that" for k in kids[int(t.id)]) or any(
+            (by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(t.id)])
         if not PART_WEIGHT:
+            if finite_acl:
+                return "[undecided] a finite clause on a noun (a that-clause: its content or a relative) may restrict it or not - the words cannot tell (v4)"
             return "[undecided] a participle may define its noun or describe it - the words cannot tell (v4)"
         # w75 group B (SEAM_PART_WEIGHT): where the words cannot decide, a weight, not a bar
         wts.append((-2, "[undecided w60] a participle may define its noun (-2)"))
@@ -4712,6 +4718,17 @@ def settings_block():
 
 def calibrate_new(get):
     """m23: each detector added on 2026-12-02 finds its known case and leaves its known non-case."""
+    # the review reason names a finite appositive that-clause as such, not as a participle (atu-method 2026-12-04, 1 Ne 4:17)
+    if not PART_WEIGHT:
+        globals()["CURRENT_VERSE"] = "1nephi 4:17"
+        l_, s_ = get("1nephi", (4, 17))
+        j_ = " ".join(l_)
+        vv_ = Verse([j_], s_)
+        o_ = len(al(j_[:j_.index("that I might obtain")]))
+        c_ = [(ty, s2_, i2_) for oo, ty, s2_, i2_ in vv_.cands if oo == o_]
+        r_ = " ".join(score(vv_, 0, o_, len(al(j_)), *c_[0])[2]) if c_ else ""
+        assert "finite clause on a noun" in r_, f"calibration: 1 Ne 4:17's that-clause must be named a finite clause ({r_})"
+        globals()["CURRENT_VERSE"] = None
     def tok(book, cv, form):
         lines, sents = get(book, cv)
         Verse(lines, sents)                      # applies repair_frame_time
