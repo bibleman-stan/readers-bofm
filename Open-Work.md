@@ -101,6 +101,17 @@ own approval after a pass. Owed first: the trial design to atu-method - m115's q
 Stanza's own call always offered), the label-to-option map, the held-out split, calibration items, run count, gate
 numbers. **No runs until atu-method has read the design.**
 
+**m112: lever-2 C5 "purpose or complement?" - ruled (a), never built (ledger LEVER2_C5_NOT_BUILT).** Trailing
+to-infinitives and *that … may / might* clauses, tested on the AV + Tyndale held-out set; `lever2_trial.py` has C1 and C2
+only, and `purpose_eval.py` (d643946) measures Stanza's own call, not C5. It is the clearance SEAM_W57D waits on (w77).
+Folded into the C6 + C7 trial design (same m115 format, its own gate numbers).
+
+**m116 / w72 (a): the forced split - ruled, never built (ledger W72_FORCED_SPLIT_NOT_BUILT).** A line past the outer
+bound with no named keep-reason splits at the licensed, guarded seam with the highest boundary strength (a node count
+with function words attached); balance breaks only a near-tie; the count ranks seams and never licenses one. Owed: the
+§7.3 design to atu-method first, then a build behind a flag, simulated on the anchors and the whole book with the
+Skousen column (Ether 1:43 must reach "/ upon"), then the two-lens audit. Queued after the SA batch.
+
 ## After Stan judges the simulation, before anything ships
 
 7. **a61 aimed parse check** — **run** (Stan, via atu-method: *"then what are you waiting for"*):
