@@ -1280,6 +1280,14 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # SEAM_COMPOUND_SUB (framework l.59, atu-method on 3f07e51): a line may not end on a subordinator whose clause is
     # still to come - nor on the first half of a compound one ("that inasmuch / as ye shall keep", Alma 36:30). The
     # closed class of such first halves; the parse hangs "inasmuch" as an adverb on the main verb, so it is named
+    # SEAM_INV_COP (framework l.60: never "separate an auxiliary or copula from its verb, even across the subject";
+    # atu-method 2026-12-04 from 1 Ne 2:1 "and said unto him: Blessed / art thou Lehi"): a fronted predicate is not cut
+    # from its inverted copula - the line ends on the predicate and the next opens on that predicate's own copula
+    # read from the words as well as the relation: the parse often misreads the inversion ("Blessed art thou Lehi" with
+    # "art" as the copula of "Lehi"). The line ends on an adjective or past participle; the next opens on a form of
+    # "be" and its subject. A noun-final line ("… the souls of men / is the thing", Alma 40:9) is no fronted predicate
+    if INV_COP and _inv_cop(lastw, w2):
+        return "[grammar l.60] a fronted predicate is cut from its inverted copula (Blessed / art thou)"
     # SEAM_DO_AS (Stan 2026-12-04 on 1 Ne 2:3 "wherefore he did / as the Lord commanded him."): "do" as a main verb with
     # no object of its own is completed by its as-clause - "did what? as the Lord commanded" (l.61); Mormon 3:16 "and I did
     # / even as the Lord had commanded me" is the same shape
@@ -3292,6 +3300,53 @@ def g1_join(lines, sents):
 G1_JOINED = set()
 
 
+def inv_cop_join(lines, sents):
+    """SEAM_INV_COP for the INPUT's own breaks: the generator's "Blessed / art thou Lehi" (1 Ne 2:1) is the same l.60
+    cut, and the engine only adds breaks - so an input break between a fronted predicate (an adjective or past
+    participle ending the line) and its inverted copula + subject opening the next joins the two lines."""
+    if len(lines) < 2:
+        return lines
+    v = Verse(lines, sents)
+    out, acc = [lines[0]], len(al(lines[0]))
+    for ln in lines[1:]:
+        prev = [x for x in v.toks(acc - len(al(out[-1])), acc) if x.upos != "PUNCT"]
+        nxt = [x for x in v.toks(acc, acc + len(al(ln))) if x.upos != "PUNCT"]
+        acc += len(al(ln))
+        if prev and _inv_cop(prev[-1], nxt):
+            INV_COP_JOINED.add((CURRENT_VERSE, out[-1][-30:] + " / " + ln[:30]))
+            out[-1] = out[-1] + " " + ln
+        else:
+            out.append(ln)
+    return out
+
+
+INV_COP_JOINED = set()
+FINITE_BE = ("art", "is", "are", "was", "were", "wast", "wert")
+
+
+def _inv_cop(lastw, w2):
+    """A fronted predicate (an adjective or past participle ending the first side) before its inverted FINITE copula and
+    its SUBJECT, all in one sentence: "Blessed / art thou Lehi", "how cursed / are they who". Not a sentence edge
+    ("…thou hast spoken. / Art thou sent", Alma 18:33), not the noun "being" (Hel 6:28), not an imperative "Be thou"
+    (Hel 12:16), not a predicate nominal after the copula ("which, being interpreted, / is the holy stand", Alma 31:21),
+    not a "being …" participle aside."""
+    if len(w2) < 2 or (w2[0].form or "").lower() not in FINITE_BE:
+        return False
+    if not (lastw.upos == "ADJ" or (lastw.upos == "VERB" and (lastw.form or "").lower().endswith(("ed", "en")))):
+        return False
+    s1 = next((s for s in CURRENT_SENTS if any(x is lastw for x in s)), None)
+    if s1 is None or not any(x is w2[0] for x in s1):
+        return False
+    by_ = {int(x.id): x for x in s1}
+    if any((x.form or "").lower() == "being" and x.head and int(x.head) == int(lastw.id) for x in s1):
+        return False
+    subj = w2[1]
+    is_subj = (subj.deprel or "").startswith("nsubj") or (
+        (subj.deprel or "").split(":")[0] in ("det", "amod", "nmod") and subj.head and int(subj.head) in by_
+        and (by_[int(subj.head)].deprel or "").startswith("nsubj"))
+    return is_subj
+
+
 def simulate(lines, sents, band):
     """SEAM_PAIR_SCORE takes m106's displacement veto: the layout with the pair weight is used only when its breaks are a
     subset of the layout without it - the weight may close a pair's break, never move one elsewhere."""
@@ -3318,6 +3373,8 @@ def _simulate_inner(lines, sents, band):
     CURRENT_BAND = band
     if G1:
         lines = g1_join(lines, sents)
+    if INV_COP:
+        lines = inv_cop_join(lines, sents)
     if GEN_MOVE:
         lines = move_gen_breaks(lines, sents)
     out, added = _simulate_all(lines, sents, band)
@@ -3489,6 +3546,7 @@ def _g6_not_sa(s, i):
 G7 = os.environ.get("SEAM_G7", "0") == "1"   # the complement bar: not the a73 frame's pass; only at the complement's start
 COMPOUND_SUB = os.environ.get("SEAM_COMPOUND_SUB", "0") == "1"   # l.59: "inasmuch / as" is a subordinator cut in two
 COMPOUND_FIRST = ("inasmuch", "insomuch", "forasmuch")
+INV_COP = os.environ.get("SEAM_INV_COP", "0") == "1"   # l.60: a fronted predicate is not cut from its inverted copula
 DO_AS = os.environ.get("SEAM_DO_AS", "0") == "1"   # Stan on 1 Ne 2:3: "did / as the Lord commanded" is no seam
 PREP_MANIFEST = os.environ.get("SEAM_PREP_MANIFEST", "0") == "1"
 if PREP_MANIFEST:
@@ -4126,6 +4184,20 @@ def calibrate_new(get):
     # SEAM_DO_AS / SEAM_PREP_MANIFEST (Stan 2026-12-04): 1 Ne 2:3 "wherefore he did / as the Lord commanded him" is barred,
     # and its earlier seam "of the Lord, / wherefore he did" is not; 1 Ne 1:19 "manifested plainly / of the coming of a
     # Messiah" opens no open seam, while "testified / of their wickedness" elsewhere is untouched by the addition
+    # SEAM_INV_COP: 1 Ne 2:1 "Blessed / art thou Lehi" is barred; 1 Ne 2:1's "and said unto him: / Blessed …" is not
+    if INV_COP:
+        lines_, sents_ = get("1nephi", (2, 1))
+        j_ = " ".join(lines_)
+        vv = Verse([j_], sents_)
+        for before, barred in ((" art thou Lehi", True), (" Blessed art thou", False)):
+            o = len(al(j_[:j_.index(before)]))
+            c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+            why_ = " ".join(score(vv, 0, o, len(al(j_)), *c[0])[2]) if c else ""
+            assert ("inverted copula" in why_) == barred, f"calibration: SEAM_INV_COP at 1 Ne 2:1 '{before}' ({why_})"
+        # and the input's own cut joins: no line of 1 Ne 2:1 ends on "Blessed"
+        globals()["CURRENT_VERSE"] = "1nephi 2:1"
+        out = simulate(lines_, sents_, "oral")[0]
+        assert not any(ln.rstrip().endswith("Blessed") for ln in out), f"calibration: SEAM_INV_COP - 1 Ne 2:1's input cut must join ({out})"
     if DO_AS or PREP_MANIFEST:
         def seam_r(bk, cv, before):
             lines_, sents_ = get(bk, cv)
