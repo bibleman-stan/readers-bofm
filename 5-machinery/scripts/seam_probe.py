@@ -74,9 +74,12 @@ def clause_conjunct(k, by, kids):
     F1: a REAL subject of its own - on a verb or copular head, not a relative pronoun, not a vocative, and k not inside a
         relative clause (Alma 1:30, 3 Ne 17:7, Hel 5:8 are relatives); read through a lone "behold" (2 Ne 27:3 "and behold
         he is faint": the subject sits under behold).
-    F2: a gapped conjoin (l.25 "an elliptical clause and counts", within §2.1's two-remnant floor): no verb or copula of
-        its own, its first conjoin verbal, and a second remnant that contrasts - a non-genitive prepositional phrase or a
-        clause ("and the word of the Lord / from Jerusalem", 2 Ne 12:3; "and the Father in me", 3 Ne 9:15)."""
+    F1 narrowed (atu-method 2026-12-04): the head is finite (l.25 with w86: participle conjuncts are PART_CONJ's), and
+        nothing of the conjunct's own stands before its subject but a coordinator, adverb, subordinator, discourse word or
+        a fronted adverbial - the seam opens the clause (Alma 11:39: a second nsubj "all things which in them are" before
+        "he is the beginning" is no clause opening; 1 Ne 1:6's fronted "because of the things" is).
+    (6) the verbless "and this / that because | for"; "wo unto X" is typed through seam_sim's repair_wo_clause.
+    F2 (gapped / NP conjuncts) is removed: those stay S-b, licensed (l.301, m37 (a))."""
     t = by[k]
     ck = kids.get(k, [])
     # F1, behold-through
@@ -92,50 +95,27 @@ def clause_conjunct(k, by, kids):
             (by[m].form or "").lower() in ("because", "for") and (by[m].deprel or "") in ("case", "mark")
             for c in ck for m in kids.get(c, [])):
         return True
-    # F2, gapped
-    if t.upos in ("NOUN", "PROPN", "PRON", "ADJ") and not any((by[c].deprel or "").split(":")[0] in ("cop", "aux") for c in ck):
-        g = by.get(int(t.head)) if t.head else None
-        if g is None:
-            return False
-        verbal = g.upos in ("VERB", "AUX") or any((by[c].deprel or "").split(":")[0] in ("cop", "aux") for c in kids.get(int(g.id), []))
-        if not verbal and g.head and int(g.head) in by and (g.deprel or "").split(":")[0] in ("nsubj", "obj", "iobj", "obl"):
-            gg = by[int(g.head)]
-            verbal = gg.upos in ("VERB", "AUX") or any((by[c].deprel or "").split(":")[0] in ("cop", "aux") for c in kids.get(int(gg.id), []))
-        if not verbal:
-            return False
-        # a nominal conjunct hung straight on a VERB is the strong gapping sign: its second remnant may sit anywhere in its
-        # own subtree ("the law, and the word of the Lord / from Jerusalem": "from Jerusalem" under "Lord", 2 Ne 12:3)
-        if g.upos in ("VERB", "AUX"):
-            sub, stack = [], [c for c in ck if (by[c].deprel or "").split(":")[0] not in ("conj", "cc", "punct")]
-            while stack:
-                d = stack.pop(); sub.append(d)
-                stack += [e for e in kids.get(d, []) if (by[e].deprel or "").split(":")[0] not in ("conj", "cc", "punct")]
-            for d in sub:
-                preps = [(by[m].form or "").lower() for m in kids.get(d, []) if (by[m].deprel or "") == "case"]
-                if d > k and preps and preps[0] != "of":
-                    return True
-        # an NP conjunct under the verb's argument: a remnant PP anywhere in its subtree whose preposition matches a PP of
-        # the shared verb - the contrast ("turn the heart of the fathers to the children, and the heart of the children /
-        # to their fathers", 3 Ne 25:6)
-        if g.upos not in ("VERB", "AUX") and g.head and int(g.head) in by:
-            vv_ = int(g.head)
-            vpreps = {(by[m].form or "").lower() for c in kids.get(vv_, []) if (by[c].deprel or "").split(":")[0] == "obl"
-                      for m in kids.get(c, []) if (by[m].deprel or "") == "case"} - {"of"}
-            sub, stack = [], [c for c in ck if (by[c].deprel or "").split(":")[0] not in ("conj", "cc", "punct")]
-            while stack:
-                d = stack.pop(); sub.append(d)
-                stack += [e for e in kids.get(d, []) if (by[e].deprel or "").split(":")[0] not in ("conj", "cc", "punct")]
-            if any(d > k and {(by[m].form or "").lower() for m in kids.get(d, []) if (by[m].deprel or "") == "case"} & vpreps for d in sub):
-                return True
-        for c in ck:
-            rel_c = (by[c].deprel or "").split(":")[0]
-            preps = [(by[m].form or "").lower() for m in kids.get(c, []) if (by[m].deprel or "") == "case"]
-            if rel_c in ("nmod", "obl") and preps and preps[0] != "of" and c > k:
-                return True
-            if rel_c in ("acl", "advcl") and any((by[m].deprel or "") == "mark" for m in kids.get(c, [])) and c > k \
-                    and (by[c].deprel or "") != "acl:relcl":
-                return True
+    # F2 (gapped / NP conjuncts) removed - atu-method's lens verdict 2026-12-04 (15 of 26 reverts, mostly stranded single
+    # remnants): a gapped or NP conjunct is no clause for the S-a default. It keeps its licence - an elliptical clause
+    # is "licensed by §2 step 1 and taken like any other break" (framework l.301, m37 (a)) - typed S-b, decided by the
+    # member and list weights
     return False
+
+
+FINITE_AUX = {"is", "are", "was", "were", "am", "art", "be", "shall", "will", "hath", "has", "have", "had", "did", "do", "doth",
+              "may", "might", "must", "should", "would", "could", "can", "shalt", "wilt", "hast", "hadst", "didst", "dost"}
+PRE_SUBJECT_OK = ("cc", "punct", "advmod", "mark", "discourse", "obl", "advcl")
+
+
+def _subtree(k, by, kids):
+    seen, stack = set(), [k]
+    while stack:
+        j = stack.pop()
+        if j in seen:
+            continue
+        seen.add(j)
+        stack += kids.get(j, [])
+    return seen
 
 
 def clause_conjunct_subject(k, by, kids):
@@ -148,6 +128,24 @@ def clause_conjunct_subject(k, by, kids):
         return False
     subs = [c for c in ck if (by[c].deprel or "").startswith(("nsubj", "csubj", "expl"))]
     if not subs or all((by[c].form or "").lower() in REL_PRON for c in subs):
+        return False
+    # a finite head: not an -ing head with no auxiliary or copula, not an aux chain opened by being / having with no finite
+    # one, not an infinitive (atu-method 2026-12-04: w83's clause needs its own finite verb)
+    aux = sorted(c for c in ck if (by[c].deprel or "").split(":")[0] in ("aux", "cop"))
+    if any((by[c].deprel or "") == "mark" and (by[c].form or "").lower() == "to" for c in ck):
+        return False
+    if not aux and (t.form or "").lower().endswith("ing"):
+        return False
+    if aux and (by[aux[0]].form or "").lower() in ("being", "having") and not any(
+            (by[c].form or "").lower() in FINITE_AUX for c in aux[1:]):
+        return False
+    # the seam opens the clause: nothing of the conjunct's own before its subject (the one nearest the head) but a
+    # coordinator, adverb, subordinator, discourse word or fronted adverbial
+    real = [c for c in subs if (by[c].form or "").lower() not in REL_PRON]
+    before = [c for c in real if c < k]
+    sj = max(before) if before else min(real)
+    sj_lo = min(_subtree(sj, by, kids))
+    if any(c < sj_lo and (by[c].deprel or "").split(":")[0] not in PRE_SUBJECT_OK for c in ck):
         return False
     a, seen = by.get(int(t.head)) if t.head else None, set()
     while a is not None and int(a.id) not in seen:              # not inside a relative clause
