@@ -4637,6 +4637,32 @@ def anchor_report(get):
             held = f"{book} {cv[0]}:{cv[1]}" in pins
             rep.append(f"must-join {book} {cv[0]}:{cv[1]} {band}: " + ("joined" if joined else
                        "SPLIT by the engine" + (" (held at Stan's line by a final pin)" if held else " - LIVE DEFECT")) + f" [{why}]")
+    # class check, report only (atu-method 2026-12-04): any LIVE cut between a fronted predicate and its inverted copula +
+    # subject in the published v5 lines (INV_COP's own detection). Pre-filtered on the text: a line opening on a finite
+    # "be" after another line
+    v5 = Path(__file__).resolve().parents[2] / "data/text-files/v5-published"
+    live = []
+    for f in sorted(v5.glob("*-v5.txt")):
+        stem = re.sub(r"^\d+-|-2020.*$", "", f.stem)
+        book = next((b for b, src in g.BOOKFILE.items() if Path(src).stem.lower() == stem), None)
+        cur, verses = None, {}
+        for ln in f.read_text(encoding="utf-8").split("\n"):
+            m = re.fullmatch(r"(\d+):(\d+)", ln.strip())
+            if m:
+                cur = (int(m.group(1)), int(m.group(2))); verses[cur] = []
+            elif ln.strip() and cur:
+                verses[cur].append(ln.strip())
+        for cv, L in verses.items():
+            if not any((b.split()[0].lower().strip(",;:") in FINITE_BE) for b in L[1:] if b.split()):
+                continue
+            _lines, sents = get(book, cv)
+            globals()["CURRENT_VERSE"] = f"{book} {cv[0]}:{cv[1]}"
+            INV_COP_JOINED.clear()
+            if inv_cop_join(list(L), sents) != list(L):
+                live += [f"{book} {cv[0]}:{cv[1]} '{c}'" for _, c in sorted(INV_COP_JOINED)]
+    globals()["CURRENT_VERSE"] = None
+    rep.append(f"class check INV_COP (live v5 cuts, fronted predicate / inverted copula): {len(live)}" +
+               (" - " + "; ".join(live) if live else ""))
     return rep
 
 
