@@ -1282,6 +1282,18 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # SEAM_COMPOUND_SUB (framework l.59, atu-method on 3f07e51): a line may not end on a subordinator whose clause is
     # still to come - nor on the first half of a compound one ("that inasmuch / as ye shall keep", Alma 36:30). The
     # closed class of such first halves; the parse hangs "inasmuch" as an adverb on the main verb, so it is named
+    # SEAM_TITLE_NAME (framework l.28, restrictive apposition by form; atu-method's miss audit 2026-12-04): a title or
+    # common noun is not cut from the bare name that restricts it - "the prophet / Samuel" (3 Ne 8:3), "king / Benjamin"
+    # (W of M 1:16), "the river / Sidon". The name is the very next word, has no word of its own, and hangs on the noun.
+    # w81's form - a possessor + father / mother + a personal name ("your mother / Sariah") - stays open (l.28)
+    if TITLE_NAME and w2 and by.get(int(lastw.id)) is lastw and lastw.upos in ("NOUN", "PROPN") and w2[0].upos == "PROPN" \
+            and w2[0].head and int(w2[0].head) == int(lastw.id) and int(w2[0].id) == int(lastw.id) + 1 \
+            and (w2[0].deprel or "").split(":")[0] in ("appos", "flat", "compound", "nmod") \
+            and not any(by[k].upos != "PUNCT" for k in kids.get(int(w2[0].id), [])) \
+            and not ((lastw.lemma or "").lower() in ("father", "mother")
+                     and any((by[k].deprel or "") == "nmod:poss" for k in kids.get(int(lastw.id), []))):
+        TITLE_NAME_REACH.add((CURRENT_VERSE, f"{lastw.form} / {w2[0].form}"))
+        return "[grammar l.28] a title or noun is cut from the bare name that restricts it (the prophet / Samuel)"
     # SEAM_INV_COP (framework l.60: never "separate an auxiliary or copula from its verb, even across the subject";
     # atu-method 2026-12-04 from 1 Ne 2:1 "and said unto him: Blessed / art thou Lehi"): a fronted predicate is not cut
     # from its inverted copula - the line ends on the predicate and the next opens on that predicate's own copula
@@ -3548,6 +3560,8 @@ def _g6_not_sa(s, i):
 G7 = os.environ.get("SEAM_G7", "0") == "1"   # the complement bar: not the a73 frame's pass; only at the complement's start
 COMPOUND_SUB = os.environ.get("SEAM_COMPOUND_SUB", "0") == "1"   # l.59: "inasmuch / as" is a subordinator cut in two
 COMPOUND_FIRST = ("inasmuch", "insomuch", "forasmuch")
+TITLE_NAME = os.environ.get("SEAM_TITLE_NAME", "0") == "1"   # l.28: "the prophet / Samuel" is no seam
+TITLE_NAME_REACH = set()
 LEMMA_FIX = os.environ.get("SEAM_LEMMA_FIX", "0") == "1"   # malformed irregular-past lemmas ("dwelt" -> "dwele")
 _CORPUS_FORMS = None
 
@@ -4213,6 +4227,20 @@ def calibrate_new(get):
     # SEAM_DO_AS / SEAM_PREP_MANIFEST (Stan 2026-12-04): 1 Ne 2:3 "wherefore he did / as the Lord commanded him" is barred,
     # and its earlier seam "of the Lord, / wherefore he did" is not; 1 Ne 1:19 "manifested plainly / of the coming of a
     # Messiah" opens no open seam, while "testified / of their wickedness" elsewhere is untouched by the addition
+    # SEAM_TITLE_NAME: 3 Ne 8:3 "the prophet / Samuel" is barred; 1 Ne 8:14 "your mother / Sariah" (w81's form) is not;
+    # 1 Ne 18:13's contentful appositive "a great storm, / yea, a great and terrible tempest" is not
+    if TITLE_NAME:
+        def tn_why(bk, cv, before):
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            vv = Verse([j_], sents_)
+            o = len(al(j_[:j_.index(before)]))
+            c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+            return " ".join(score(vv, 0, o, len(al(j_)), *c[0])[2]) if c else "no seam"
+        assert "restricts it" in tn_why("3nephi", (8, 3), " Samuel"), "calibration: SEAM_TITLE_NAME must bar 3 Ne 8:3 'the prophet / Samuel'"
+        assert "restricts it" not in tn_why("1nephi", (8, 14), " Sariah"), "calibration: SEAM_TITLE_NAME must leave w81's 'your mother / Sariah'"
+        assert "restricts it" not in tn_why("1nephi", (18, 13), " yea, a great and terrible tempest"), \
+            "calibration: SEAM_TITLE_NAME must leave a contentful appositive"
     # SEAM_LEMMA_FIX: 1 Ne 9:1 "as he dwelt / in a tent" is barred (dwell's required place phrase) once "dwele" is
     # repaired; a real-word lemma is kept ("beheld" stays "see"), and a correct lemma is untouched
     if LEMMA_FIX:
@@ -4917,6 +4945,10 @@ def main():
         rows = sorted({r for r in G1_JOINED if r[0]}, key=str)
         (out_dir / "g1-joined-input.txt").write_text("\n".join(f"{v}\t{ln}" for v, ln in rows) + "\n", encoding="utf-8")
         print(f"SEAM_G1: {len(rows)} lone input lines joined to the clause they open (g1-joined-input.txt)")
+    if TITLE_NAME:
+        rows = sorted({r for r in TITLE_NAME_REACH if r[0]}, key=str)
+        (out_dir / "title-name-reach.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_TITLE_NAME reach: the bar fired at {len(rows)} seams in {len({r[0] for r in rows})} verses")
     if _w79("appos"):
         rows = sorted({r for r in sp.W79_APPOS_LOG if r[0]}, key=str)
         (out_dir / "w79-appos.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
