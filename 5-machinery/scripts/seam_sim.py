@@ -196,6 +196,20 @@ W = {"m84": -2,          # TENDENCY: Marschall T3(b) p.154 "they tend to corresp
 FUNCTION_END = {"CCONJ", "SCONJ", "ADP", "DET", "AUX", "PART"}
 SAYKNOW = {"say", "know", "testify", "declare", "speak", "tell", "write", "think", "suppose", "believe",
            "perceive", "command", "swear", "behold", "see", "hear", "promise", "show", "teach", "remember"}
+# atu-method on the drift audit (2026-12-03): the complement bar under a SAYKNOW verb also caught a PURPOSE clause
+# ("I write unto my people, … that they may know the judgments of God", 2 Ne 25:3) - a purpose clause is an
+# adjunct, not the verb's complement. Exempted behind a flag: "that" + may / might (the purpose modal)
+PURPOSE_EXEMPT = os.environ.get("SEAM_PURPOSE_EXEMPT", "0") == "1"
+PURPOSE_BAR_LOG = []       # (verse, clause head) where the bar meets a purpose clause - reported per run
+
+
+def is_purpose_that(t, by, kids):
+    """A that-clause whose modal is may / might (mayest, mightest): the purpose reading. Logged when seen."""
+    aux = {(by[k].form or "").lower() for k in kids[int(t.id)] if (by[k].deprel or "").startswith("aux")}
+    hit = bool(aux & {"may", "might", "mayest", "mightest"})
+    if hit:
+        PURPOSE_BAR_LOG.append((CURRENT_VERSE, t.form))
+    return hit
 
 
 def pressure(band, n):
@@ -1382,7 +1396,8 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     if rel == "parataxis" and gov is not None and (gov.lemma or "").lower() in SAYKNOW             and not direct_quote(gov, w1, w2, by, kids, t):
         return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
     if rel in ("advcl", "acl") and gov is not None and (gov.lemma or "").lower() in SAYKNOW and any(
-            (by[k].form or "").lower() == "that" and (by[k].deprel or "") == "mark" for k in kids[int(t.id)]):
+            (by[k].form or "").lower() == "that" and (by[k].deprel or "") == "mark" for k in kids[int(t.id)]) \
+            and not (PURPOSE_EXEMPT and is_purpose_that(t, by, kids)):
         return "[grammar] a complement is cut from what requires it"
     # an amplifier opens an added elaboration, never a defining phrase ("which should be a sign …,
     # more especially given unto those …", 1 Ne 19:10; canon §F discourse-particle amplification)
@@ -3048,6 +3063,14 @@ def calibrate_new(get):
         finally:
             globals()["CURRENT_VERSE"] = saved
             LIFTS.clear()
+    # SEAM_PURPOSE_EXEMPT: a that + may/might purpose clause is not a SAYKNOW verb's complement - 2 Ne 25:3's "know"
+    # in "that they may know" reads as purpose; 1 Ne 11:17's "that he loveth" (a content clause) does not
+    if PURPOSE_EXEMPT:
+        t, s, by, kids, _sp, _v = tok("2nephi", (25, 3), "know")
+        assert is_purpose_that(t, by, kids), "calibration: SEAM_PURPOSE_EXEMPT - 2 Ne 25:3 'that they may know' is purpose"
+        t, s, by, kids, _sp, _v = tok("1nephi", (11, 17), "loveth")
+        assert not is_purpose_that(t, by, kids), "calibration: SEAM_PURPOSE_EXEMPT - 1 Ne 11:17 'that he loveth' is not purpose"
+        PURPOSE_BAR_LOG.clear()
     # SEAM_CANDS (w75 group A): seams the framework licenses are offered - a sentence boundary inside the verse
     # (Alma 42:2), a clause's own coordinator after stray material the parse hung on it (3 Ne 3:25), the
     # "insomuch that" marker (Alma 61:7), a restated coordinated pair (3 Ne 24:18). Offered, never forced: m104
@@ -3291,6 +3314,10 @@ def main():
     summary = {b: dict(stats[b], verses_changed=len(changed[b]),
                        words_per_line_before=round(stats[b]["words"] / stats[b]["lines_before"], 1),
                        words_per_line_after=round(stats[b]["words"] / stats[b]["lines_after"], 1)) for b in BANDS}
+    if PURPOSE_EXEMPT:     # every verse where the SAYKNOW complement bar met a that + may/might purpose clause
+        seen = sorted({v for v, _ in PURPOSE_BAR_LOG if v})
+        (out_dir / "purpose-exempt.txt").write_text("\n".join(seen) + "\n", encoding="utf-8")
+        print(f"SEAM_PURPOSE_EXEMPT: the complement bar met a purpose clause in {len(seen)} verses")
     if QUOTE:      # SEAM_QUOTE: every lift the corpus run made, by the quote root's relation (atu-method's report)
         from collections import Counter as _C
         lifts = dict(LIFTS)
