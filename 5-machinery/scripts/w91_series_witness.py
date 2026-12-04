@@ -82,14 +82,16 @@ def series_in(sent):
         sister = any((by[c].deprel or "") == "cc" for c in kids.get(k, []))
         if rel == "conj" and h in cs and (sp.part_clause(k, span[k][0], by, kids) or sister):
             link(h, k)
-        if rel == "advcl" and h in cs and k > h:
+        # parataxis too: the parse labels an asyndetic sister after a semicolon parataxis ("Having been visited by the
+        # Spirit of God; having conversed with angels", Alma 9:21 - the wiki's check, 2026-12-04)
+        if rel in ("advcl", "parataxis") and h in cs and k > h:
             # asyndetic: the member before ends, then only punctuation, then this one (its own material excluded)
             prior = max((j for j in by if j < span[k][0] and by[j].upos != "PUNCT"), default=None)
             if prior is not None and ss._in_sub(by, prior, h) and only_punct(prior + 1, span[k][0]):
                 link(h, k)
     # adjacent participle advcl siblings of one head
     for h in set(int(by[k].head) for k in cand if by[k].head):
-        sib = sorted(k for k in cand if by[k].head and int(by[k].head) == h and (by[k].deprel or "").split(":")[0] == "advcl")
+        sib = sorted(k for k in cand if by[k].head and int(by[k].head) == h and (by[k].deprel or "").split(":")[0] in ("advcl", "parataxis"))
         for a, b in zip(sib, sib[1:]):
             if such_as(b) and not such_as(a):
                 continue
