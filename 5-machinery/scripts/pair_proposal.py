@@ -45,7 +45,7 @@ def main():
                 by, kids, span = sp._tree(sa)
                 longer = (a.deprel or "").split(":")[0] == "conj" or sum(
                     1 for c_ in kids.get(int(a.head or 0), []) if (by[c_].deprel or "").split(":")[0] == "conj") > 1 \
-                    or bool(re.match(r"^\W*(and|or)\b", lines[k + 1], re.I)) if k + 1 < len(lines) else False
+                    or (k + 1 < len(lines) and bool(re.match(r"^\W*(and|or)\b", lines[k + 1], re.I)))
                 rows.append((f"{book} {cv}", lines, prop, "inside a longer list" if longer else "bare two-member pair",
                              SK.get(cv)))
     head = ("# The PAIR class, verse by verse: a proposal (2026-12-03)\n\n"
