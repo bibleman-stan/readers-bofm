@@ -2090,19 +2090,9 @@ def _w84_series(h, hh, by, kids):
         if k != hh:
             mem += [j for j in kids.get(k, []) if (by[j].deprel or "").startswith("conj") and _cat(by[j]) == c and j not in mem]
     mem = sorted(set(mem))
-    # w48's subgroup rule inside w84's membership (framework l.107; Langacker p.475; atu-method 2026-12-04): members sharing
-    # the first one's determiner form the first unit, and a member with its own determiner after them starts a new unit -
-    # "the power, and sufferings, and death of Christ, / and his resurrection" (Stan's Mosiah 18:2). When no member shares
-    # (each has its own: "our gold, and our silver, and our precious things") the series stays whole
-    own_det = lambda k: any((by[d].deprel or "") in ("det", "nmod:poss", "det:predet") and d < k for d in kids.get(k, []))
-    # narrowed (atu-method 2026-12-04, the wiki's w84 fixes c4d61d9): only a group CLOSED by a shared postmodifier sets the
-    # following own-determiner member one level up ("death of Christ, / and his resurrection"); a missing determiner alone
-    # closes nothing - "all their gold, and silver, and their precious things" (Mosiah 22:12) is one series
-    if len(mem) >= 2 and own_det(mem[0]) and not own_det(mem[1]):
-        cut = next((n for n, k in enumerate(mem) if n >= 1 and own_det(k)), None)
-        if cut is not None and any((by[d].deprel or "").split(":")[0] == "nmod" and (by[d].deprel or "") != "nmod:poss" and d > mem[cut - 1]
-                                   for d in kids.get(mem[cut - 1], [])):
-            mem = mem[:cut] if h in mem[:cut] else mem[cut:]
+    # (retired 2026-12-04, atu-method / the wiki's w89-w90 third audit: the missing-determiner cut is rejected - a missing
+    # determiner never closes a group. The audited group test - first member with a determiner, a run without, the run's
+    # last member with a postmodifier, the next with its own determiner - is built only when atu-method relays it)
     return mem
 
 
