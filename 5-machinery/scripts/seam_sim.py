@@ -1194,8 +1194,11 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         return "[grammar] a relative or interrogative word is cut from its clause (whom / he has prepared)"
     # a bare pronoun or demonstrative cannot stand as a fronted object ("And this / he said"), nor a
     # bare pronoun subject be left at the line's end ("and they, / having supposed")
+    # SEAM_BARE_PRON (m105, l.26; m123's reiterated subject): a personal pronoun the parse tags vocative or dislocated
+    # is the same bare subject ("And I, / behold, I will give", 2 Ne 3:18)
     if lastw.upos in ("PRON", "DET") and lastw.head and int(lastw.head) >= i and (
-            (lastw.deprel or "").startswith(("obj", "nsubj", "expl"))) and (
+            (lastw.deprel or "").startswith(("obj", "nsubj", "expl"))
+            or (BARE_PRON and lastw.upos == "PRON" and (lastw.deprel or "").startswith(("vocative", "dislocated")))) and (
             len(w1) < 2 or (w1[-2].form or "").lower() in ("and", "but", "or", "yea", "now", "for")
             or w1[-2].upos in ("CCONJ", "PUNCT", "INTJ")):
         return "[grammar] a bare pronoun is left at the line's end before its verb (And this / he said)"
@@ -2310,6 +2313,20 @@ def score(v, a, o, b, tys, s, i):
     # Greek syllables of a comma, and Marschall pp.146-147 rejects any floor; an empty side is still refused
     if short_side and (not MIN_WEIGHT or not w1 or not w2):
         return None, 0, ["a side under 3 words"]
+    # SEAM_LONE_WORD (l.76): a side that is only interjections, discourse words, forms of address or bare function
+    # words never stands alone ("O then, / why", Jacob 4:9). A lone conjunctive adverb ("Wherefore, /") or a one-word
+    # verb ("Look, /") is not clearly l.76's - logged for atu-method, not barred
+    if LONE_WORD:
+        for side in (w1, w2):
+            if not side or len(side) > 2:
+                continue
+            fn = lambda x: x.upos in ("INTJ", "CCONJ", "SCONJ", "ADP", "DET", "PART", "AUX") or \
+                (x.deprel or "").split(":")[0] in ("discourse", "vocative")
+            intj = lambda x: x.upos == "INTJ" or (x.deprel or "").split(":")[0] in ("discourse", "vocative")
+            if all(fn(x) for x in side) or (any(intj(x) for x in side) and all(fn(x) or x.upos == "ADV" for x in side)):
+                return None, 0, ["[l.76] an interjection, address or bare function word stands alone"]
+            if all(fn(x) or x.upos in ("ADV", "VERB") for x in side):
+                LONE_LOG.add((CURRENT_VERSE, " ".join(x.form for x in side)))
     h, by, kids, span = _unit_head(s, i)
     t = by[h]
     rel = (t.deprel or "").split(":")[0]
@@ -2948,6 +2965,9 @@ def _simulate_all(lines, sents, band):
 VETO_FRAME = os.environ.get("SEAM_VETO_FRAME", "0") == "1"
 MIN_WEIGHT = os.environ.get("SEAM_MIN_WEIGHT", "0") == "1"   # w75 group B: the 3-word floor as a weight
 PERC_ACL = os.environ.get("SEAM_PERC_ACL", "0") == "1"   # l.61: a participle hung on the perceived object
+BARE_PRON = os.environ.get("SEAM_BARE_PRON", "0") == "1"   # m105: a vocative / dislocated bare pronoun subject
+LONE_WORD = os.environ.get("SEAM_LONE_WORD", "0") == "1"   # l.76: a lone interjection / address / function word
+LONE_LOG = set()        # lone conjunctive adverbs and one-word verbs, logged for atu-method
 HEAD_WEIGHT = os.environ.get("SEAM_HEAD_WEIGHT", "0") == "1"   # w75 group B: the those/such head as a weight
 PART_WEIGHT = os.environ.get("SEAM_PART_WEIGHT", "0") == "1"   # w75 group B: the undecided participle as a weight
 MIN_PEN = int(os.environ.get("SEAM_MIN_PEN", "3"))              # its size: a starting value [ours]
@@ -3439,6 +3459,11 @@ def calibrate_new(get):
         globals()["CURRENT_VERSE"] = "mosiah 18:32"
         out = simulate(*get("mosiah", (18, 32)), "silent")[0]
         assert any(ln.endswith("to hear the word of the Lord") for ln in out) and             any(ln.startswith("they were discovered") for ln in out), f"calibration: SEAM_VETO_FRAME - silent Mosiah 18:32 ({out})"
+    # SEAM_BARE_PRON + SEAM_LONE_WORD under SEAM_MIN_WEIGHT: 2 Ne 3:18 never leaves "And I," alone; Jacob 4:9 never "O then,"
+    if MIN_WEIGHT and BARE_PRON and LONE_WORD:
+        for bk, cv, lone in (("2nephi", (3, 18), "And I,"), ("jacob", (4, 9), "O then,")):
+            out = simulate(*get(bk, cv), "oral")[0]
+            assert lone not in [ln.strip() for ln in out], f"calibration: {bk} {cv} must not leave '{lone}' alone ({out[:3]})"
     # SEAM_PERC_ACL: must bar 1 Ne 11:24 "the Son of God / going forth"; must not fire anywhere in 1 Ne 10:2 ("made an
     # end of speaking": the participle hangs on the object of a verb that is no perception verb)
     if PERC_ACL:
@@ -3796,6 +3821,9 @@ def main():
     summary = {b: dict(stats[b], verses_changed=len(changed[b]),
                        words_per_line_before=round(stats[b]["words"] / stats[b]["lines_before"], 1),
                        words_per_line_after=round(stats[b]["words"] / stats[b]["lines_after"], 1)) for b in BANDS}
+    if LONE_WORD:
+        (out_dir / "lone-words.txt").write_text("\n".join(f"{v}\t{w}" for v, w in sorted(LONE_LOG, key=str)) + "\n", encoding="utf-8")
+        print(f"SEAM_LONE_WORD: {len(LONE_LOG)} lone conjunctive adverbs / one-word verbs logged (not barred)")
     if GEN_MOVE:           # every generator break moved to a licensed seam within two words
         moved = sorted({(v, a, b) for v, a, b in GEN_MOVED if v}, key=str)
         (out_dir / "gen-moved.txt").write_text("\n".join(f"{v}\t{a} -> {b}" for v, a, b in moved) + "\n", encoding="utf-8")
