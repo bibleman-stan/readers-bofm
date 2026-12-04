@@ -3889,7 +3889,7 @@ def line_end_reason(w1, w2, by_of):
     h = int(x.head) if x.head and int(x.head) in bx else None
     i_x = int(x.id)
     nx = bx.get(i_x + 1)                             # the token right after x (punctuation included)
-    punct_after = nx is not None and nx.upos == "PUNCT" and (nx.form or "") in (",", ";", ":")
+    punct_after = nx is not None and nx.upos == "PUNCT" and (nx.form or "") in (",", ";", ":", ".", "?", "!", "--", "-", "—")
     nxt_raw = nx
     # a citation frame (a33): the clause hangs on "write" ("it is written …, that"), or on "say" whose subject is not a
     # personal pronoun ("which saith that / God", Alma 12:21) - its citing complementizer stays on the frame line
@@ -3925,8 +3925,18 @@ def line_end_reason(w1, w2, by_of):
         cls = None if (a33 or pron) else ("a preposition" if noun_head else "a subordinator")
     elif (up == "CCONJ" or rel == "cc") and after(h):
         cls = "a coordinator"
+    # the last word of a multiword subordinator the parse labels "fixed" ("so that / when …", Alma 55:22: "that" fixed
+    # under "so", "so" the mark of a later verb)
+    if not cls and rel == "fixed" and h is not None and ((bx[h].deprel or "") == "mark" or bx[h].upos == "SCONJ") \
+            and bx[h].head and after(int(bx[h].head)):
+        cls = "a subordinator"
     if cls:
         return f"[grammar l.73] a line ends on {cls} whose word is still to come"
+    # a "be" ending the line with nothing of its own after it while its sentence goes on: a copula cut from its
+    # predicate, whatever the parse calls it ("as much as it was / in their power", Alma 52:13: "was" parsed a head)
+    if f in ("is", "are", "was", "were", "be", "been", "am", "art", "wast", "wert") and up in ("AUX", "VERB") \
+            and not punct_after and not any(kx[c] if False else (bx[c].upos != "PUNCT" and c > i_x) for c in kx.get(i_x, [])):
+        return "[grammar l.74] a copula is cut from its predicate (as much as it was / in their power)"
     # l.74: an aux / copula before the break, its verb after it, in the same clause
     for a_ in c1:
         if by_of(a_)[0] is not bx or not a_.head:
