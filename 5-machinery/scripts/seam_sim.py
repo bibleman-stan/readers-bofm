@@ -1280,6 +1280,14 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # SEAM_COMPOUND_SUB (framework l.59, atu-method on 3f07e51): a line may not end on a subordinator whose clause is
     # still to come - nor on the first half of a compound one ("that inasmuch / as ye shall keep", Alma 36:30). The
     # closed class of such first halves; the parse hangs "inasmuch" as an adverb on the main verb, so it is named
+    # SEAM_DO_AS (Stan 2026-12-04 on 1 Ne 2:3 "wherefore he did / as the Lord commanded him."): "do" as a main verb with
+    # no object of its own is completed by its as-clause - "did what? as the Lord commanded" (l.61); Mormon 3:16 "and I did
+    # / even as the Lord had commanded me" is the same shape
+    if DO_AS and (lastw.lemma or "").lower() == "do" and by.get(int(lastw.id)) is lastw \
+            and not (lastw.deprel or "").startswith("aux") \
+            and not any((by[k].deprel or "").split(":")[0] in ("obj", "ccomp", "xcomp") for k in kids.get(int(lastw.id), [])) \
+            and (first2 == "as" or (first2 == "even" and len(w2) > 1 and (w2[1].form or "").lower() == "as")):
+        return "[grammar] 'do' with no object of its own is cut from the as-clause that completes it (wherefore he did / as)"
     if COMPOUND_SUB and last in COMPOUND_FIRST and first2 in ("as", "that"):
         return "[grammar] a compound subordinator is cut in two (that inasmuch / as ye shall keep)"
     # a bare pronoun or demonstrative cannot stand as a fronted object ("And this / he said"), nor a
@@ -3481,6 +3489,12 @@ def _g6_not_sa(s, i):
 G7 = os.environ.get("SEAM_G7", "0") == "1"   # the complement bar: not the a73 frame's pass; only at the complement's start
 COMPOUND_SUB = os.environ.get("SEAM_COMPOUND_SUB", "0") == "1"   # l.59: "inasmuch / as" is a subordinator cut in two
 COMPOUND_FIRST = ("inasmuch", "insomuch", "forasmuch")
+DO_AS = os.environ.get("SEAM_DO_AS", "0") == "1"   # Stan on 1 Ne 2:3: "did / as the Lord commanded" is no seam
+PREP_MANIFEST = os.environ.get("SEAM_PREP_MANIFEST", "0") == "1"
+if PREP_MANIFEST:
+    # Stan 2026-12-04 on 1 Ne 1:19 "manifested plainly / of the coming of a Messiah": "manifest of" = testify of, a
+    # required prepositional complement like "testify of" already on the list (l.43: "the fix is to add the verb")
+    PREP_VERBS.add("manifest")
 if COMPOUND_SUB:
     # atu-method's verdict on the COMPOUND_SUB audit (l.43: "the fix is to add the verb"): rob X of Y (Alma 54:17)
     PREP_VERBS.add("rob")
@@ -4109,6 +4123,25 @@ def calibrate_new(get):
             assert lone in [ln.strip() for ln in lines_], f"calibration: SEAM_G1 - {bk} {cv}'s input has no lone '{lone}'"
             out = simulate(lines_, sents_, "oral")[0]
             assert lone not in [ln.strip() for ln in out], f"calibration: SEAM_G1 must join {bk} {cv}'s lone '{lone}' ({out[:3]})"
+    # SEAM_DO_AS / SEAM_PREP_MANIFEST (Stan 2026-12-04): 1 Ne 2:3 "wherefore he did / as the Lord commanded him" is barred,
+    # and its earlier seam "of the Lord, / wherefore he did" is not; 1 Ne 1:19 "manifested plainly / of the coming of a
+    # Messiah" opens no open seam, while "testified / of their wickedness" elsewhere is untouched by the addition
+    if DO_AS or PREP_MANIFEST:
+        def seam_r(bk, cv, before):
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            vv = Verse([j_], sents_)
+            o = len(al(j_[:j_.index(before)]))
+            c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+            return score(vv, 0, o, len(al(j_)), *c[0]) if c else (None, 0, ["no seam"])
+        if DO_AS:
+            assert "as-clause that completes it" in " ".join(seam_r("1nephi", (2, 3), " as the Lord commanded him")[2]), \
+                "calibration: SEAM_DO_AS must bar 1 Ne 2:3 'did / as'"
+            assert "as-clause" not in " ".join(seam_r("1nephi", (2, 3), " wherefore he did")[2]), \
+                "calibration: SEAM_DO_AS must leave 1 Ne 2:3 '/ wherefore he did'"
+        if PREP_MANIFEST:
+            r_ = seam_r("1nephi", (1, 19), " of the coming of a Messiah")
+            assert r_[0] is None, f"calibration: SEAM_PREP_MANIFEST - 1 Ne 1:19 '/ of the coming' must offer no open seam ({r_})"
     # SEAM_STAN_OV: Alma 12:15 comes out exactly as Stan's override (the input lines); Alma 32:28, a non-Stan (gold)
     # override, is still laid out by the engine
     if STAN_OV:
