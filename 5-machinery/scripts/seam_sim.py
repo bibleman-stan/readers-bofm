@@ -1428,6 +1428,10 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     merely poor, and left to the weighing (score())."""
     if wts is None:
         wts = []
+    if LINE_END:
+        _r = line_end_reason(w1, w2, _by_of_factory(CURRENT_SENTS))
+        if _r:
+            return _r
     last, first2 = (w1[-1].form or "").lower(), (w2[0].form or "").lower()
     lastw = w1[-1]
     # atu-method m104 (Stan 2026-12-03, Mosiah 18:3 "And as many as would hear his word / he did teach":
@@ -3846,6 +3850,146 @@ def g1_join(lines, sents):
 G1_JOINED = set()
 
 
+# SEAM_LINE_END (framework l.73 / l.74; atu-method's build ruling 2026-12-04 on the reach report, ledger LINE_END_BAR_NOT_BUILT)
+LINE_END = os.environ.get("SEAM_LINE_END", "0") == "1"
+LINE_END_JOINED = set()
+_L73_REL = {"which", "whom", "whose", "what", "who", "whosoever", "whither", "wherein", "whoso", "whatsoever", "whence"}
+# complex subordinators with no seam inside ([ours], atu-method 2026-12-04): purpose / conditional / result
+_L73_COMPLEX = [(("to", "the", "intent"), "that"), (("on", "condition"), "that"), (("on", "conditions"), "that"),
+                (("if", "it", "so", "be"), "that"), (("insomuch",), "that")]   # inasmuch / forasmuch: COMPOUND_SUB
+
+
+def line_end_reason(w1, w2, by_of):
+    """Why a break between token lists w1 | w2 is barred by framework l.73 / l.74, or None. by_of(t) gives (by, kids) for
+    t's sentence. l.73: the line may not end on a preposition, determiner, auxiliary, subordinator, relative word on its
+    own, coordinator, focusing word (also / even), lone behold or infinitive "to" whose word is still to come (its head
+    after the break, same sentence); exceptions as written - a stranded preposition or postposed "also" ending its clause
+    (their head is before), a33's citing complementizer before a quotation (the next word capitalised, or ":"), and a
+    "that" followed by a comma is a pronoun (Alma 7:17). A complex subordinator is never cut inside (Hel 14:29 "to the
+    intent / that"; "if it so be / that"). l.74: an auxiliary or copula is never cut from its verb, even across the
+    subject - same clause only: no other verb, auxiliary of another verb or subordinator between them (3 Ne 16:4's
+    "it so be that …", 1 Ne 15:13 are parse-led and stay out)."""
+    c1 = [x for x in w1 if x.upos != "PUNCT"]
+    c2 = [x for x in w2 if x.upos != "PUNCT"]
+    if not c1 or not c2:
+        return None
+    x, nxt = c1[-1], c2[0]
+    words1 = [(t.form or "").lower() for t in c1]
+    for pre, second in _L73_COMPLEX:
+        if pre == ("insomuch",) and INSOMUCH_MARK:
+            continue                                 # INSOMUCH_MARK breaks there and moves "insomuch" down itself
+        if tuple(words1[-len(pre):]) == pre and (nxt.form or "").lower() == second:
+            return "[grammar l.73] a complex subordinator is cut inside (to the intent / that)"
+    bx, kx = by_of(x)
+    if bx is None or by_of(nxt)[0] is not bx:
+        return None                                  # a sentence edge: nothing of x's waits on the next line
+    bpos = int(nxt.id)
+    after = lambda k: k is not None and k >= bpos
+    f, up, rel = (x.form or "").lower(), x.upos, (x.deprel or "").split(":")[0]
+    h = int(x.head) if x.head and int(x.head) in bx else None
+    i_x = int(x.id)
+    nx = bx.get(i_x + 1)                             # the token right after x (punctuation included)
+    punct_after = nx is not None and nx.upos == "PUNCT" and (nx.form or "") in (",", ";", ":")
+    nxt_raw = nx
+    # a citation frame (a33): the clause hangs on "write" ("it is written …, that"), or on "say" whose subject is not a
+    # personal pronoun ("which saith that / God", Alma 12:21) - its citing complementizer stays on the frame line
+    gov = bx.get(h) if h else None
+    gg = bx.get(int(gov.head)) if gov is not None and gov.head and int(gov.head) in bx else None
+    def _citing():
+        if gg is None or (gov.deprel or "").split(":")[0] != "ccomp":
+            return False
+        lem = (gg.lemma or "").lower()
+        if lem == "write":
+            return True
+        subj = [bx[c] for c in kx.get(int(gg.id), []) if (bx[c].deprel or "").startswith("nsubj")]
+        return lem in ("say", "saith") and any((t.form or "").lower() not in ("i", "we", "ye", "you", "thou", "he", "she", "they")
+                                              for t in subj)
+    cls = None
+    if f in ("also", "even") and rel == "advmod" and after(h):
+        cls = "a focusing word"
+    elif f == "behold" and (after(h) or any(after(c) for c in kx.get(i_x, []))):
+        cls = "a lone behold"
+    elif f == "to" and up == "PART" and after(h):
+        cls = "the infinitive to"
+    elif f in _L73_REL and up in ("PRON", "DET", "ADV") and after(h):
+        cls = "a relative word on its own"
+    elif up == "ADP" and rel in ("case", "mark") and after(h) and not punct_after:
+        cls = "a preposition"                        # a stranded word / particle before punctuation ends its clause
+    elif up == "DET" and rel.startswith("det") and after(h):
+        cls = "a determiner"
+    elif (up == "SCONJ" or rel == "mark") and after(h):
+        a33 = f == "that" and ((nxt.form or "")[:1].isupper() or (nxt_raw is not None and (nxt_raw.form or "") == ":") or _citing())
+        pron = f == "that" and nxt_raw is not None and (nxt_raw.form or "") in (",", ";")
+        # a "subordinator" whose head is a noun is a preposition ("construct it after / the manner", 2 Ne 5:16)
+        noun_head = (h is not None and bx[h].upos in ("NOUN", "PROPN", "PRON")) or (f != "that" and nxt.upos in ("DET", "NOUN", "PROPN", "NUM"))
+        cls = None if (a33 or pron) else ("a preposition" if noun_head else "a subordinator")
+    elif (up == "CCONJ" or rel == "cc") and after(h):
+        cls = "a coordinator"
+    if cls:
+        return f"[grammar l.73] a line ends on {cls} whose word is still to come"
+    # l.74: an aux / copula before the break, its verb after it, in the same clause
+    for a_ in c1:
+        if by_of(a_)[0] is not bx or not a_.head:
+            continue
+        # the parse can tag the inverted "do" a main verb ("And after this manner did / my brother Laman stir up", 1 Ne
+        # 16:38: "did" advcl of "stir") - a bare do-form with nothing of its own, its head a verb further on, is the aux
+        do_aux = (a_.form or "").lower() in ("did", "do", "doth", "dost", "didst") and int(a_.head) in bx \
+            and int(a_.head) > int(a_.id) and bx[int(a_.head)].upos == "VERB" \
+            and not any(bx[c].upos != "PUNCT" and c > int(a_.id) for c in kx.get(int(a_.id), [])) \
+            and not (int(a_.id) + 1 in bx and bx[int(a_.id) + 1].upos == "PUNCT")
+        # (not the pro-verb "do" ending its own clause: "for if ye do, / ye will revile", 2 Ne 9:40 - punctuation follows
+        # it; the inverted aux runs straight into its subject: "did my brother Laman")
+        if (a_.deprel or "").split(":")[0] not in ("aux", "cop") and not do_aux:
+            continue
+        hd = int(a_.head)
+        if hd not in bx or not after(hd):
+            continue
+        ia = int(a_.id)
+        # words of ANOTHER clause between them block it; the head's own mark / subject do not ("priestcrafts are / that
+        # men preach", 2 Ne 26:29: "that" is the mark of "preach" itself)
+        between = [bx[k] for k in range(ia + 1, hd) if k in bx and int(bx[k].head or 0) != hd]
+        if any(t.upos == "VERB" or (t.upos == "AUX" and int(t.head or 0) != hd) or (t.deprel or "") == "mark" for t in between):
+            continue                                 # another clause stands between: parse-led, not one clause
+        return "[grammar l.74] an auxiliary or copula is cut from its verb (did my brother Laman / stir up)"
+    return None
+
+
+def _by_of_factory(sents):
+    memo = {}
+    for s in sents:
+        by = {int(t.id): t for t in s if str(t.id).isdigit()}
+        kids = {}
+        for t in by.values():
+            if t.head and int(t.head) in by:
+                kids.setdefault(int(t.head), []).append(int(t.id))
+        for t in s:
+            memo[id(t)] = (by, kids)
+    return lambda t: memo.get(id(t), (None, None))
+
+
+def line_end_join(lines, sents):
+    """SEAM_LINE_END for the INPUT's own breaks: a break l.73 / l.74 bars joins the two lines; the merged line is checked
+    against the next, so a word joins the line its partner is on ("the beauty thereof was / far / beyond, yea, exceeding
+    of all beauty;" -> one line, 1 Ne 11:8)."""
+    if len(lines) < 2:
+        return lines
+    v = Verse(lines, sents)
+    by_of = _by_of_factory(sents)
+    total = len(al(" ".join(lines)))
+    out, acc = [lines[0]], len(al(lines[0]))
+    for ln in lines[1:]:
+        prev = v.toks(acc - len(al(out[-1])), acc)
+        rest = v.toks(acc, total)
+        acc += len(al(ln))
+        r = line_end_reason(prev, rest, by_of)
+        if r:
+            LINE_END_JOINED.add((CURRENT_VERSE, out[-1][-30:] + " / " + ln[:30], r))
+            out[-1] = out[-1] + " " + ln
+        else:
+            out.append(ln)
+    return out
+
+
 def inv_cop_join(lines, sents):
     """SEAM_INV_COP for the INPUT's own breaks: the generator's "Blessed / art thou Lehi" (1 Ne 2:1) is the same l.60
     cut, and the engine only adds breaks - so an input break between a fronted predicate (an adjective or past
@@ -3928,6 +4072,8 @@ def _simulate_inner(lines, sents, band):
         lines = g1_join(lines, sents)
     if INV_COP:
         lines = inv_cop_join(lines, sents)
+    if LINE_END:
+        lines = line_end_join(lines, sents)
     if GEN_MOVE:
         lines = move_gen_breaks(lines, sents)
     out, added = _simulate_all(lines, sents, band)
@@ -4731,6 +4877,30 @@ def settings_block():
 
 def calibrate_new(get):
     """m23: each detector added on 2026-12-02 finds its known case and leaves its known non-case."""
+    # SEAM_LINE_END (framework l.73 / l.74; atu-method 2026-12-04): must-finds change their lines as expected; must-nots
+    # (l.73's exceptions, a33, parse-led copulas) come out exactly as without the switch, in both bands
+    if LINE_END:
+        def le_run(bk, cv, band, on):
+            globals()["LINE_END"] = on
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            try:
+                return [x.strip() for x in simulate(*get(bk, cv), band)[0]]
+            finally:
+                globals()["LINE_END"] = True
+        out_ = le_run("1nephi", (11, 8), "oral", True)
+        assert "and the beauty thereof was far beyond, yea, exceeding of all beauty;" in out_, f"calibration: SEAM_LINE_END 1 Ne 11:8 ({out_})"
+        out_ = le_run("helaman", (14, 29), "oral", True)
+        assert not any(x.endswith("to the intent") for x in out_), f"calibration: SEAM_LINE_END Hel 14:29 ({out_})"
+        out_ = le_run("mormon", (6, 21), "oral", True)
+        assert not any(x.endswith("if it so be") for x in out_), f"calibration: SEAM_LINE_END Mormon 6:21 ({out_})"
+        out_ = le_run("1nephi", (16, 38), "silent", True)
+        assert not any(x.endswith(" did") for x in out_), f"calibration: SEAM_LINE_END 1 Ne 16:38 'did / my brother Laman' ({out_})"
+        for bk, cv in (("alma", (31, 28)), ("1nephi", (8, 33)), ("3nephi", (12, 27)), ("3nephi", (16, 4)), ("1nephi", (15, 13)),
+                       ("alma", (43, 52))):
+            for band in BANDS:
+                assert le_run(bk, cv, band, True) == le_run(bk, cv, band, False), \
+                    f"calibration: SEAM_LINE_END must leave {bk} {cv} ({band}) as laid out without it"
+        globals()["CURRENT_VERSE"] = None
     # SEAM_V2_SHARED (atu-method cleared 2026-12-04): a shared clause-level advcl is not the first verb's own - Mosiah 28:6
     # "went and inquired of the Lord" joins; with CONJ_CLAUSE, Alma 19:5 "go in and see my husband" joins
     if V2_SHARED:
