@@ -2117,7 +2117,11 @@ def pair_site(by, kids, span, i):
         # the first verb's WHOLE subtree is read, not only its children (atu-method 14b1dff: 3 Ne 19:31 "went again a
         # little way off / and prayed" - "a little way" hangs under the advmod "off"); the other member is left out
         ok_rel = ("nsubj", "aux", "cc", "punct", "compound", "advmod", "expl", "mark")
-        sub, stack, seen_ = [], [c for c in kids.get(r, []) if (by[c].deprel or "").split(":")[0] != "conj"], set()
+        # atu-method's batch-5 verdict: the walk reads the verb's OWN dependents that FOLLOW it - the subject's dependents
+        # are not the verb's ("whole subtree" lost Alma 44:23 and Hel 16:1). Dependents before the verb are checked by
+        # their own relation only
+        pre = [c for c in kids.get(r, []) if c < r and (by[c].deprel or "").split(":")[0] != "conj"]
+        sub, stack, seen_ = list(pre), [c for c in kids.get(r, []) if c > r and (by[c].deprel or "").split(":")[0] != "conj"], set()
         while stack:
             c = stack.pop()
             if c in seen_:
@@ -2189,7 +2193,8 @@ def pair_join(v, out):
             by, kids, span = sp._tree(s_)
             pr = pair_site(by, kids, span, int(t.id))
             tys_j = set().union(*(set(ty) for oo, ty, _s, _i in v.cands if oo == starts[j])) if pr else set()
-            if pr and (not PAIR_SCORE or _pair_guards(v, s_, by, kids, span, int(t.id), tys_j)) \
+            # _pair_guards on every V2 join (atu-method 2026-12-04: V2 ships alone, without PAIR_SCORE, with its guards)
+            if pr and (not (PAIR_SCORE or PAIR_VARIANT == "V2") or _pair_guards(v, s_, by, kids, span, int(t.id), tys_j)) \
                     and nw <= OUTER and _line_is_pair(v, s_, by, kids, span, int(t.id), starts, j, acc):
                 PAIR_LOG.append(pr)
                 res[-1] = joined
