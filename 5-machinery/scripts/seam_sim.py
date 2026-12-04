@@ -378,12 +378,15 @@ def extra_seams(x, k, by, kids, span):
             and is_pred(int(hv.head)) and hv.upos not in ("NOUN", "PROPN", "PRON"):
         predicate = True
         ELLIPSIS_LOG.add((CURRENT_VERSE, hv.form, x.form))
-    kinds = SH_OWN + (("amod",) if ADJ_COUNTS else ())
-    own = [c for c in kids.get(k, []) if (by[c].deprel or "").split(":")[0] in kinds]
+    # SEAM_L39 (framework l.39, group C verdict item 2): a possessive does not count, and an attributive adjective does
+    # not count "until m84's redraft settles the count" - S-h's own switch, apart from m84's frozen ADJ_COUNTS
+    kinds = SH_OWN + (("amod",) if ADJ_COUNTS and not L39 else ())
+    counts = lambda c: (by[c].deprel or "").split(":")[0] in kinds and not (L39 and (by[c].deprel or "") == "nmod:poss")
+    own = [c for c in kids.get(k, []) if counts(c)]
     # w55 (framework 08cfaef): a dependent anywhere inside the phrase counts, a coordinated member's
     # own included ("of their own free will and good desires towards God"); the coordination does not
     own += [d for c in kids.get(k, []) if (by[c].deprel or "").split(":")[0] == "conj"
-            for d in kids.get(c, []) if (by[d].deprel or "").split(":")[0] in kinds]
+            for d in kids.get(c, []) if counts(d)]
     if not (predicate and own) or _inside_subject_or_fronted_object(h, by):
         return out
     req = [c for c in kids.get(h, []) if (by[c].deprel or "").split(":")[0] in ("obj", "iobj", "xcomp", "ccomp")]
@@ -1279,7 +1282,22 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             and not any(x.upos in ("VERB", "AUX") for x in w2[1:6]):
         return "[grammar] an exception phrase is cut from its absolute head (none … / but the Lord; w50)"
     low1 = [(x.form or "").lower() for x in wide1]
-    if first2 == "as" and any(low1[j] in ("so", "as", "such") for j in range(len(low1) - 1)):
+    # SEAM_BAR_SENT narrows the trigger too (atu-method; l.63's correlative pairs): only a DEGREE word heads the
+    # as-clause - so / as before an adjective, adverb, numeral or quantifier ("as easy … / as it was", "as many of them
+    # / as were expedient", "as well … / as"), or such. Read from the next word's class, because the parse tags the
+    # first term's as three ways (case: as many; mark: as stiffnecked; advmod: as easy). An incidental as or so
+    # earlier in the sentence ("as I said unto you, … / as it were"; "as though"; "even as the Lord") is no degree word
+    def degree(n):
+        f = (wide1[n].form or "").lower()
+        if f == "such":
+            return True
+        nxt = wide1[n + 1] if n + 1 < len(wide1) else None
+        return f in ("so", "as") and nxt is not None and (
+            nxt.upos in ("ADJ", "ADV", "NUM") or (nxt.form or "").lower() in ("many", "much", "few", "great"))
+    if first2 == "as" and BAR_SENT:
+        if any(degree(n) for n in range(len(wide1) - 1)):
+            return "[grammar] a comparison is cut from its second term (so many … / as)"
+    elif first2 == "as" and any(low1[j] in ("so", "as", "such") for j in range(len(low1) - 1)):
         return "[grammar] a comparison is cut from its second term (so many … / as)"
     if first2 in ("when", "where", "whither", "whence") and w1[-1].upos in ("NOUN", "PROPN"):
         # grounding audit (1dc31e0): Quirk §17.24 gives ", where …" as non-defining too - review (m41)
@@ -3054,6 +3072,7 @@ F_PARTS = set(os.environ.get("SEAM_F_PARTS", "a63,m37").split(","))
 F_A63 = os.environ.get("SEAM_F_A63", "1") == "1"
 REL_END = os.environ.get("SEAM_REL_END", "0") == "1"   # the Ether 1:43 drift hold: a relative's end outranks inside
 REL_END_LOG = set()
+L39 = os.environ.get("SEAM_L39", "0") == "1"   # framework l.39: S-h's own-dependent count drops possessives, adjectives
 BAR_SENT = os.environ.get("SEAM_BAR_SENT", "0") == "1"   # Jacob 4:13: a word-anywhere bar reads from the sentence start
 ELLIPSIS = os.environ.get("SEAM_ELLIPSIS", "0") == "1"   # the Alma 46:40 drift hold: an elliptical conjunct's adjunct
 ELLIPSIS_LOG = set()
@@ -3631,12 +3650,21 @@ def calibrate_new(get):
             return out
         assert any("hung on the object" in w for w in reasons_at("1nephi", (11, 24), "and I beheld the Son of God")),             "calibration: SEAM_PERC_ACL must bar 1 Ne 11:24 'the Son of God / going forth'"
         assert not any("hung on the object" in w for w in reasons_at("1nephi", (10, 2))),             "calibration: SEAM_PERC_ACL must not fire in 1 Ne 10:2"
-    # SEAM_GROUP_F (w75): a63 keeps its +1 for 1 Ne 7:8 "I, / your younger brother" (an appositive with dependents)
-    # and drops it for 1 Ne 13:16 "I, / Nephi" (a bare name); m37 (c) keeps its -3 for 1 Ne 13:7 "gold, / and silver"
+    # SEAM_GROUP_F (w75): a63 keeps its +1 for 1 Ne 18:13 "a great storm, / yea, a great and terrible tempest" (an
+    # appositive with dependents) and drops it for 1 Ne 13:16 "I, / Nephi" (a bare name); m37 (c) keeps its -3 for 1 Ne 13:7 "gold, / and silver"
     # (lexicalized: 27 corpus pairs) and drops it for "gold ... / and silks" (1 pair, not given)
-    # SEAM_BAR_SENT: Jacob 4:13's seam before "as they really will be", scored inside the sub-line "and of things as
-    # they really will be;", is barred as it is inside the full line; 1 Ne 1:5 "… my father, Lehi, / as he went forth"
-    # has no so / as / such before it in its sentence and is not
+    # SEAM_L39 (framework l.39): 1 Ne 7:12 "all things / according to his will" opens no S-h (a possessive is no
+    # dependent); Mosiah 18:28 "of their own free will and good desires towards God" still does (towards God, w55)
+    if L39:
+        def sh_opens(bk, cv, before):
+            lines, sents = get(bk, cv)
+            j_ = " ".join(lines)
+            vv = Verse([j_], sents)
+            o = len(al(j_[:j_.index(before)]))
+            return any("S-h" in ty for oo, ty, s_, i_ in vv.cands if oo == o)
+        assert not sh_opens("1nephi", (7, 12), " according to his will"), "calibration: SEAM_L39 - 1 Ne 7:12 must open no S-h"
+        assert sh_opens("mosiah", (18, 28), " of their own free will"), "calibration: SEAM_L39 - Mosiah 18:28 must still open S-h"
+    # SEAM_BAR_SENT: the comparison bar reads its degree word from the sentence start, and only a degree word counts
     if BAR_SENT:
         def comp_bar(bk, cv, start, end, before):
             lines, sents = get(bk, cv)
@@ -3647,8 +3675,13 @@ def calibrate_new(get):
             c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
             assert c, f"calibration: SEAM_BAR_SENT - no seam at {bk} {cv} before '{before}'"
             return any("comparison is cut" in w for w in score(vv, a_, o, b_, *c[0])[2])
-        assert comp_bar("jacob", (4, 13), "and of things as they really will", "really will be;", " as they really will be"), \
-            "calibration: SEAM_BAR_SENT must bar Jacob 4:13 'and of things / as they really will be' inside the sub-line"
+        # must bar, and from a sub-line that starts past the degree word: Alma 37:44 "as easy … / as it was"
+        assert comp_bar("alma", (37, 44), "a straight course to eternal bliss", "the promised land.", " as it was for our fathers"), \
+            "calibration: SEAM_BAR_SENT must bar Alma 37:44 'as easy … / as it was' from the sub-line"
+        # must not: Mosiah 27:11 "he descended / as it were" - the sentence's earlier as ("as I said unto you") is no degree
+        # word. (Jacob 4:13's "of things / as they really will be" has no degree head either: not this bar's - Open-Work)
+        assert not comp_bar("mosiah", (27, 11), "and he descended", "in a cloud;", " as it were in a cloud"), \
+            "calibration: SEAM_BAR_SENT must not bar Mosiah 27:11 'descended / as it were'"
         assert not comp_bar("1nephi", (1, 5), "Wherefore it came to pass", "in behalf of his people.", " as he went forth"), \
             "calibration: SEAM_BAR_SENT must not bar 1 Ne 1:5 'Lehi, / as he went forth'"
     # SEAM_BARE_PRON, m105 + m117: Mosiah 18:1 "that Alma, / who had fled" is barred (m105) and its resumption "…king
@@ -3736,10 +3769,11 @@ def calibrate_new(get):
             c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
             assert c, f"calibration: SEAM_GROUP_F - no seam at {bk} {cv} before '{after}'"
             return " ".join(score(vv, 0, o, len(al(j_)), *c[0])[2])
-        if F_ON("a63") and not BARE_PRON:
-            assert "[tendency a63]" in why_at("1nephi", (7, 8), " your younger brother"), \
-                "calibration: SEAM_GROUP_F a63 must keep 1 Ne 7:8 'I, / your younger brother'"
         if F_ON("a63"):
+            # known-good m105 cannot reach (m123 (a): m105 governs a subject's aside while its verb is to come; 1 Ne 7:8
+            # "I, / your younger brother" is barred by it): a subject AFTER its verb, with a contentful appositive
+            assert "[tendency a63]" in why_at("1nephi", (18, 13), " yea, a great and terrible tempest"), \
+                "calibration: SEAM_GROUP_F a63 must keep 1 Ne 18:13 'a great storm, / yea, a great and terrible tempest'"
             assert "[tendency a63]" not in why_at("1nephi", (13, 16), " Nephi, beheld"), \
                 "calibration: SEAM_GROUP_F a63 must drop 1 Ne 13:16 'I, / Nephi'"
         if F_ON("m37"):
