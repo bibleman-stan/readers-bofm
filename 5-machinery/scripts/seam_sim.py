@@ -4723,6 +4723,13 @@ def calibrate_new(get):
             out_ = [x.strip() for x in simulate(*get("mosiah", (18, 9)), band)[0]]
             assert any(x.startswith("even until death") for x in out_), f"calibration: SEAM_W84 must keep Mosiah 18:9 '/ even until death,' ({band}: {out_})"
         globals()["CURRENT_VERSE"] = None
+    # SEAM_PART_CONJ (w86): 1 Ne 2:16 splits before "nevertheless being large in stature" (Skousen agrees); 1 Ne 1:1 and
+    # Stan's Mosiah 18:25 (coordinated infinitives, w61 / m108) keep their lines; every ANCHORS_SPLIT line of Stan's holds
+    if os.environ.get("SEAM_PART_CONJ", "0") == "1":
+        globals()["CURRENT_VERSE"] = "1nephi 2:16"
+        out_ = [x.strip() for x in simulate(*get("1nephi", (2, 16)), "oral")[0]]
+        assert any(x.startswith("nevertheless being large in stature") for x in out_), f"calibration: SEAM_PART_CONJ must split 1 Ne 2:16 ({out_})"
+        globals()["CURRENT_VERSE"] = None
     # SEAM_SPEECH_ADJ: 1 Ne 2:17 "spake unto Sam, / making known" and 1 Ne 9:1 "speak, / as he dwelt" are not speech-frame
     # cuts; "I say unto you, / there are" (Alma 60:12, 3 Ne 19:36) still is
     if SPEECH_ADJ:

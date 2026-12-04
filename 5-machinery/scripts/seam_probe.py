@@ -66,6 +66,34 @@ def _w79(part):
     return os.environ.get("SEAM_W79", "0") == "1" and part in os.environ.get("SEAM_W79_PARTS", "conj,floor,tail,appos").split(",")
 
 
+def part_clause(i, lo, by, kids):
+    """w86: the conj unit i is a nonfinite participle clause (Quirk §14.5 p.992) with dependents of its own: an -ing head
+    with no finite auxiliary, or a head opened by "being" / "having" (aux or copula); not an infinitive (w61 / m108 keep
+    Stan's Mosiah 18:25); not a clause with its own subject (w83's); and not right after a noun it could postmodify,
+    unless it opens with an auxiliary or "be" (Quirk §15.61) - those stay with w47 / S-c / class 1."""
+    t = by[i]
+    ck = kids.get(i, [])
+    if any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl")) for c in ck):
+        return False
+    if any((by[c].deprel or "") == "mark" and (by[c].form or "").lower() == "to" for c in ck):
+        return False
+    auxs = [by[c] for c in ck if (by[c].deprel or "").split(":")[0] in ("aux", "cop")]
+    opens_be = any((x.form or "").lower() in ("being", "having") for x in auxs)
+    finite_aux = any((x.form or "").lower() not in ("being", "having", "been") for x in auxs)
+    ing = (t.form or "").lower().endswith("ing") and t.upos == "VERB"
+    if not (opens_be or (ing and not finite_aux)) or (finite_aux and not opens_be):
+        return False
+    own = [c for c in ck if (by[c].deprel or "").split(":")[0] not in ("cc", "punct", "aux", "cop", "advmod", "discourse", "conj", "mark")]
+    if not own:
+        return False
+    j = lo - 1
+    while j in by and (by[j].upos == "PUNCT" or (by[j].deprel or "") == "cc"):
+        j -= 1
+    if j in by and by[j].upos in ("NOUN", "PROPN") and not opens_be:
+        return False
+    return True
+
+
 def seams(sent):
     """{token id the line would START with: set of seam types} for one sentence."""
     by, kids, sp = _tree(sent)
@@ -113,6 +141,11 @@ def seams(sent):
         if rel == "conj":
             # w83 (SEAM_CONJ_CLAUSE): a conjunct with a subject of its own is a clause conjunct - its seam is S-a
             if os.environ.get("SEAM_CONJ_CLAUSE", "0") == "1" and any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl")) for c in kids.get(i, [])):
+                add(lo, "S-a")
+            # w86 (SEAM_PART_CONJ; framework l.25): a coordinated participle clause with dependents of its own that is not a
+            # complement takes the S-a seam whatever its conj label (1 Ne 2:16 "being exceedingly young, / nevertheless
+            # being large in stature"); no phrase member under w48 or m84, so it is no S-b
+            elif os.environ.get("SEAM_PART_CONJ", "0") == "1" and part_clause(i, lo, by, kids):
                 add(lo, "S-a")
             else:
                 add(lo, "S-b")
