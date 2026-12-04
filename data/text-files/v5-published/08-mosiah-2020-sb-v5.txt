@@ -2929,7 +2929,8 @@ and like dragons did they fight.
 
 20:12
 And it came to pass that they found the king of the Lamanites among the number of their dead;
-yet he was not dead, having been wounded and left upon the ground,
+yet he was not dead,
+having been wounded and left upon the ground,
 so speedy was the flight of his people.
 
 20:13
