@@ -1298,10 +1298,27 @@ def apply_swaps(text, swap_list):
         placeholders.append((sent, verb, mod))
         return sent + m.group(2)
     result = re.sub(r'\b(suffer|suffered)(\s+(?:that|them\s+to)\b)', _suffer_allow, result, flags=re.IGNORECASE)
+    # the same permission frame with the person (or "not") between the verb and "that" (Stan 2026-12-03, 1 Ne 1:14
+    # "suffer those who come unto thee that they shall perish"): 18 occurrences, each read as permission. A definite
+    # noun there is the THING endured with its relative ("suffer the pains that I do suffer", endurance) - left alone.
+    # The words after the verb must open with a person or "not" (a pronoun, a possessive / demonstrative, "not"): "the
+    # Son of God suffereth according to the flesh that he might take upon him" (Alma 7:13) is endurance
+    def _suffer_allow_obj(m):
+        verb = m.group(1)
+        mod = {"suffer": "allow", "suffered": "allowed", "suffereth": "allows"}[verb.lower()]
+        if verb[0].isupper():
+            mod = mod.capitalize()
+        idx = len(placeholders); sent = f"\x00W{idx}\x00"
+        placeholders.append((sent, verb, mod))
+        return sent + m.group(2)
+    result = re.sub(r'\b(suffer|suffered|suffereth)(\s+(?:not|them|you|ye|me|it|him|her|us|thee|this|these|those|myself|themselves|himself|ourselves|yourselves|thyself|your|their|his|my|our|thy)\b(?:\s+[A-Za-z]+){0,5}\s+that\b)', _suffer_allow_obj,
+                    result, flags=re.IGNORECASE)
     # an earlier quiet swap has already taken "doth suffer" -> "suffers" (Alma 14:11 "he doth suffer that they may do
     # this thing"): in the permission frame that reads "allows"
     for n, (sent, orig, mod) in enumerate(placeholders):
-        if orig.lower() == "doth suffer" and re.match(r'\s+(?:that|them\s+to)\b', result[result.find(sent) + len(sent):] if sent in result else ""):
+        nxt = result[result.find(sent) + len(sent):] if sent in result else ""
+        if orig.lower() in ("doth suffer", "suffereth") and (re.match(r'\s+(?:that|them\s+to)\b', nxt) or re.match(
+                r'\s+(?:not|them|you|ye|me|it|him|her|us|thee|this|these|those|myself|themselves|himself|ourselves|yourselves|thyself|your|their|his|my|our|thy)\b(?:\s+[A-Za-z]+){0,5}\s+that\b', nxt, flags=re.IGNORECASE)):
             placeholders[n] = (sent, orig, "allows")
 
     # ---- PHRASE-LEVEL swaps (multi-word idioms before single-word pass) ----
