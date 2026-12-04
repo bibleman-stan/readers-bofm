@@ -2382,7 +2382,16 @@ def score(v, a, o, b, tys, s, i):
     short_side = len(w1) < MIN_SIDE or len(w2) < MIN_SIDE
     # w75 group B (SEAM_MIN_WEIGHT): the 3-word floor becomes a weight - its citation (Nasselqvist p.130) counts
     # Greek syllables of a comma, and Marschall pp.146-147 rejects any floor; an empty side is still refused
-    if short_side and (not MIN_WEIGHT or not w1 or not w2):
+    # w79 (1) (part conj): a lone conjunct opening its clause joins the line it opens - a ruled [ours] bar on a closed
+    # per-corpus list (w79; Chafe-1994 pp.63-64, such markers "may also be expressed as parts of larger units"). The
+    # list: the conjunctive adverbs the corpus run found standing alone (lone-words, SEAM_LONE_WORD), and no other word.
+    # Tested before the floor, so the more specific ruling is the one named
+    if _w79("conj") and w1 and len(w1) <= 2 and any((x.form or "").lower() in LONE_CONJ for x in w1) \
+            and all((x.form or "").lower() in LONE_CONJ or x.upos == "CCONJ" for x in w1):
+        return None, 0, ["[ruling w79] a lone conjunct joins the line it opens (Wherefore, / after my father)"]
+    # w79 (2) (SEAM_W79, part floor): under the weighted floor, a one- or two-word CLAUSE side stays barred ("Look, /",
+    # "Repent ye, /") - [ours], until Stan's gold lines test it
+    if short_side and (not MIN_WEIGHT or not w1 or not w2 or (_w79("floor") and "S-a" in tys)):
         return None, 0, ["a side under 3 words"]
     # SEAM_LONE_WORD (l.76): a side that is only interjections, discourse words, forms of address or bare function
     # words never stands alone ("O then, / why", Jacob 4:9). A lone conjunctive adverb ("Wherefore, /") or a one-word
@@ -2402,6 +2411,13 @@ def score(v, a, o, b, tys, s, i):
     t = by[h]
     rel = (t.deprel or "").split(":")[0]
     gov = by.get(int(t.head)) if t.head else None
+    # w79 (3) (part tail): a two-word tail with no dependent of its own ("/ to battle", Mosiah 9:16) is no seam, neither
+    # S-a nor S-h (S-h w52 needs a dependent; the weak tendency of w77) - so it is no candidate. A tail with a word of
+    # its own ("/ having faith", Jacob 4:11) is not bare: it falls under the floor (part floor)
+    if _w79("tail") and 0 < len(w2) <= 2 and tys & {"S-a", "S-h"} and not any(
+            by[k].upos != "PUNCT" and (by[k].deprel or "").split(":")[0] not in ("case", "det", "cc", "mark", "fixed")
+            for k in kids.get(h, [])):
+        return None, 0, ["[w79] a bare two-word tail is no seam (/ to battle)"]
     # no phrase begins here: the break falls INSIDE the clause headed by t, between its subject and
     # its verb - not between t and whatever governs t, so t's own relation (ccomp …) says nothing
     if span[h][0] < i and any((by[k].deprel or "").startswith("nsubj") and k < i for k in kids[h]):
@@ -3077,6 +3093,9 @@ F_PARTS = set(os.environ.get("SEAM_F_PARTS", "a63,m37").split(","))
 F_A63 = os.environ.get("SEAM_F_A63", "1") == "1"
 REL_END = os.environ.get("SEAM_REL_END", "0") == "1"   # the Ether 1:43 drift hold: a relative's end outranks inside
 REL_END_LOG = set()
+_w79 = sp._w79          # SEAM_W79 with SEAM_W79_PARTS (conj, floor, tail, appos): atu-nlp-wiki w79, audited 5707a3f
+# w79 (1): the closed per-corpus list of lone conjuncts - those the corpus run logged standing alone on a line
+LONE_CONJ = {"wherefore", "therefore", "now", "nevertheless", "thus", "again", "then"}
 COMPOUND_SUB = os.environ.get("SEAM_COMPOUND_SUB", "0") == "1"   # l.59: "inasmuch / as" is a subordinator cut in two
 L39 = os.environ.get("SEAM_L39", "0") == "1"   # framework l.39: S-h's own-dependent count drops possessives, adjectives
 BAR_SENT = os.environ.get("SEAM_BAR_SENT", "0") == "1"   # Jacob 4:13: a word-anywhere bar reads from the sentence start
@@ -3659,6 +3678,46 @@ def calibrate_new(get):
     # SEAM_GROUP_F (w75): a63 keeps its +1 for 1 Ne 18:13 "a great storm, / yea, a great and terrible tempest" (an
     # appositive with dependents) and drops it for 1 Ne 13:16 "I, / Nephi" (a bare name); m37 (c) keeps its -3 for 1 Ne 13:7 "gold, / and silver"
     # (lexicalized: 27 corpus pairs) and drops it for "gold ... / and silks" (1 pair, not given)
+    # SEAM_W79 (atu-nlp-wiki w79): each part's known case and its known non-case
+    if any(_w79(p) for p in ("conj", "floor", "tail", "appos")):
+        def score_at(bk, cv, start, end, before):
+            lines, sents = get(bk, cv)
+            j_ = " ".join(lines)
+            vv = Verse([j_], sents)
+            a_ = len(al(j_[:j_.index(start)]))
+            b_ = len(al(j_[:j_.index(end) + len(end)]))
+            o = len(al(j_[:j_.index(before)]))
+            c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+            assert c, f"calibration: SEAM_W79 - no seam at {bk} {cv} before '{before}'"
+            return " ".join(score(vv, a_, o, b_, *c[0])[2])
+        if _w79("conj"):
+            assert "lone conjunct" in score_at("2nephi", (4, 3), "Wherefore, after", "said unto them:", " after my father"), \
+                "calibration: w79 conj must join 2 Ne 4:3 'Wherefore, /'"
+        if _w79("conj"):
+            assert "lone conjunct" not in score_at("1nephi", (2, 3), "And it came to pass", "commanded him.", " wherefore he did"), \
+                "calibration: w79 conj must leave 1 Ne 2:3 '/ wherefore he did' alone"
+        if _w79("floor") and MIN_WEIGHT:
+            assert "a side under 3 words" in score_at("jacob", (4, 11), "and ye may obtain", "having faith,", " having faith"), \
+                "calibration: w79 floor must bar Jacob 4:11's two-word clause side '/ having faith'"
+            assert score_at("jacob", (2, 5), "Creator of heaven", "and earth", " and earth") != "a side under 3 words", \
+                "calibration: w79 floor is no bar at Jacob 2:5's member side '/ and earth' (not S-a)"
+        if _w79("tail") and MIN_WEIGHT:
+            # the parse makes "to battle" a bare infinitive clause (advcl), so with the floor part on the floor bars it first
+            r_ = score_at("mosiah", (9, 16), "and with arrows", "to battle", " to battle")
+            assert "bare two-word tail" in r_ or (_w79("floor") and "a side under 3 words" in r_), \
+                f"calibration: w79 tail must offer no seam at Mosiah 9:16 '/ to battle' ({r_})"
+            assert "bare two-word tail" not in score_at("jacob", (4, 11), "and ye may obtain", "having faith,", " having faith"), \
+                "calibration: w79 tail: Jacob 4:11 '/ having faith' has a word of its own"
+        if _w79("appos"):
+            def s_c_at(bk, cv, before):
+                lines, sents = get(bk, cv)
+                j_ = " ".join(lines)
+                vv = Verse([j_], sents)
+                o = len(al(j_[:j_.index(before)]))
+                return any("S-c" in ty for oo, ty, s_, i_ in vv.cands if oo == o)
+            assert not s_c_at("mosiah", (2, 30), " Mosiah is a king"), "calibration: w79 appos - Mosiah 2:30 'my son / Mosiah' opens no S-c"
+            assert s_c_at("1nephi", (18, 13), " yea, a great and terrible tempest"), \
+                "calibration: w79 appos - 1 Ne 18:13's contentful appositive keeps its S-c"
     # SEAM_COMPOUND_SUB (l.59): Alma 36:30 "that inasmuch / as ye shall keep" is barred; 1 Ne 8:25 "they did cast their
     # eyes about / as if they were ashamed" (a plain adverb before an as-clause) is not
     if COMPOUND_SUB:
@@ -4124,7 +4183,7 @@ def main():
         for band in BANDS:
             body = []
             for cv, lines in pub.items():
-                globals()["CURRENT_VERSE"] = f"{book} {cv[0]}:{cv[1]}"
+                globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{book} {cv[0]}:{cv[1]}"
                 out, added = simulate(lines, p.get(cv, []), band)
                 body += [f"{cv[0]}:{cv[1]}"] + out + [""]
                 st = stats[band]
@@ -4158,6 +4217,10 @@ def main():
     (out_dir / "split-drops.txt").write_text("\n".join(f"{v}\t{off}\t{ln}" for v, off, ln in drops) + "\n", encoding="utf-8")
     print(f"SPLIT_DROPS: {len(drops)} chosen breaks the layout could not take, in "
           f"{len({d[0] for d in drops})} verses:", sorted({d[0] for d in drops}) or "none")
+    if _w79("appos"):
+        rows = sorted({r for r in sp.W79_APPOS_LOG if r[0]}, key=str)
+        (out_dir / "w79-appos.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_W79 appos: {len(rows)} restrictive appositions opened no S-c (listed in w79-appos.txt)")
     if SA_DEFAULT:
         (out_dir / "sa-default.txt").write_text("\n".join(f"{v}\t{b}\t{o}" for v, b, o in sorted(SA_LOG, key=str)) + "\n", encoding="utf-8")
         print(f"SEAM_SA_DEFAULT ({','.join(sorted(SA_PARTS))}): {len(SA_LOG)} S-a breaks taken that the threshold refused "

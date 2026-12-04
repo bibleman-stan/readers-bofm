@@ -58,6 +58,14 @@ def _tree(sent):
     return by, kids, {i: span(i) for i in by}
 
 
+W79_APPOS_LOG = set()   # (verse, head phrase, name): the restrictive appositions w79 (4) opens no S-c for
+VERSE_TAG = None        # set by seam_sim while it lays a verse out
+
+
+def _w79(part):
+    return os.environ.get("SEAM_W79", "0") == "1" and part in os.environ.get("SEAM_W79_PARTS", "conj,floor,tail,appos").split(",")
+
+
 def seams(sent):
     """{token id the line would START with: set of seam types} for one sentence."""
     by, kids, sp = _tree(sent)
@@ -110,7 +118,21 @@ def seams(sent):
         bare_subj_appos = (rel == "appos" and os.environ.get("SEAM_M105_BARE", "0") == "1"
                            and not any(by[k].upos != "PUNCT" for k in kids[i])
                            and t.head and int(t.head) in by and (by[int(t.head)].deprel or "").startswith("nsubj"))
-        if rel in ("appos", "vocative") and not bare_subj_appos:
+        # w79 (4) (SEAM_W79, part appos): S-c opens at an apposition only when it is nonrestrictive BY FORM, not by the
+        # appos label. A determiner or possessive + a common noun + a bare name right after it (no indicator - namely,
+        # even, yea - which would be the name's own word) is strict restrictive apposition: "my son / Mosiah" (Mosiah
+        # 2:30; Quirk §17.88 p.1316, "[same information unit]" §17.70 p.1305). Every hit is listed (W79_APPOS_LOG):
+        # the "my father Lehi" cases stay open for review, not ruled
+        restrictive = False
+        if rel == "appos" and _w79("appos") and t.upos == "PROPN" and not any(by[k].upos != "PUNCT" for k in kids[i]) \
+                and t.head and int(t.head) in by:
+            gv_ = by[int(t.head)]
+            gi = int(gv_.id)
+            if gv_.upos == "NOUN" and gi < i and not any(j in by and by[j].upos != "PUNCT" for j in range(gi + 1, lo)) \
+                    and any((by[k].deprel or "").split(":")[0] == "det" or (by[k].deprel or "") == "nmod:poss" for k in kids[gi]):
+                restrictive = True
+                W79_APPOS_LOG.add((VERSE_TAG, " ".join(by[j].form for j in range(sp[gi][0], gi + 1) if j in by), t.form))
+        if rel in ("appos", "vocative") and not bare_subj_appos and not restrictive:
             add(lo, "S-c"); add(hi + 1, "S-f")
         if (t.form or "").lower() in REGULATORY and rel in ("discourse", "advmod") and not kids[i]:
             add(i, "S-e")
