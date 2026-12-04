@@ -2003,7 +2003,9 @@ def pair_join(v, out):
             t, s_ = t_s
             by, kids, span = sp._tree(s_)
             pr = pair_site(by, kids, span, int(t.id))
-            if pr and nw <= OUTER and _line_is_pair(v, s_, by, kids, span, int(t.id), starts, j, acc):
+            tys_j = set().union(*(set(ty) for oo, ty, _s, _i in v.cands if oo == starts[j])) if pr else set()
+            if pr and (not PAIR_SCORE or _pair_guards(v, s_, by, kids, span, int(t.id), tys_j)) \
+                    and nw <= OUTER and _line_is_pair(v, s_, by, kids, span, int(t.id), starts, j, acc):
                 PAIR_LOG.append(pr)
                 res[-1] = joined
                 continue
@@ -2607,7 +2609,8 @@ def score(v, a, o, b, tys, s, i):
     # seam INSIDE a short pair under one governor the weight acts in the scoring, so the layout does not choose that
     # seam - not only the after-the-fact join, which acts only when the joined line is the pair itself. Stan 2026-12-03
     # on 1 Ne 1:8 "… in the attitude of singing / and praising their God.": "too short". Never at S-a (l.80)
-    if PAIR_SCORE and PAIR_N and "S-b" in tys and "S-a" not in tys and pair_site(by, kids, span, i):
+    if PAIR_SCORE and PAIR_SCORE_LIVE and PAIR_N and "S-b" in tys and "S-a" not in tys and pair_site(by, kids, span, i) \
+            and _pair_guards(v, s, by, kids, span, i, tys):
         sc -= PAIR_PEN; why.append(f"[ours m106 / V2] a short pair under one governor stays on one line (-{PAIR_PEN})")
     if PAIR_MODAL and "S-b" in tys and rel == "conj" and pair_modal(t, tys, by, kids):
         sc -= 1; why.append("[m101 rev 2] a pair under one auxiliary, the second refers back (-1)")
@@ -3182,6 +3185,68 @@ PAIR_BAR = os.environ.get("SEAM_PAIR_BAR", "0") == "1"   # the NP bar over prope
 # clause seam (1 Ne 18:6 before "we did go down", Jacob 2:5 before "I can tell you", Ether 11:7 before "insomuch")
 PAIR_HELD = {"1nephi 18:6", "jacob 2:5", "ether 11:7"}
 PAIR_SCORE = os.environ.get("SEAM_PAIR_SCORE", "0") == "1"   # the V2 pair weight in the scoring (1 Ne 1:8)
+PAIR_SCORE_LIVE = True
+
+
+def _pair_guards(v, s, by, kids, span, i, tys):
+    """The guards the audited V2 join depends on, shared by the score weight and pair_join (atu-method on 5998b34):
+    V2_HELD; no S-a, a non-finite member with dependents of its own counting as S-a (l.25: Mormon 1:15, 2 Ne 9:7);
+    no "and also" / "yea" member (m106 round 2); no hidden third member - a later coordinator and a verb with no subject
+    (Mosiah 22:3); and the misparse guard - the second member does not open a subordinate or relative clause its
+    partner is outside of (Mosiah 4:22, Alma 30:39)."""
+    if CURRENT_VERSE in V2_HELD or "S-a" in tys:
+        return False
+    h, *_x = _unit_head_of(i, by, kids, span)
+    if h is None:
+        return False
+    r, _c = _chain(h, by, kids)
+    words = [by[k] for k in sorted(by) if k >= i and by[k].upos != "PUNCT"]
+    if [(x.form or "").lower() for x in words[:2]] == ["and", "also"] or (words[:1] and (words[0].form or "").lower() == "yea"):
+        return False
+    # class 1 (iii): a gerund governed by a preposition is no clause seam ("in the attitude of singing and praising their
+    # God", 1 Ne 1:8) - only a free participle or infinitive clause is (Mormon 1:15, 2 Ne 9:7)
+    # (the parse tags the gerund's "of" SCONJ / mark, so the preposition is read from the word)
+    prep_gerund = any((by[c].deprel or "").split(":")[0] in ("case", "mark") and (by[c].upos == "ADP" or (by[c].form or "").lower() in (
+        "of", "in", "by", "with", "for", "from", "without", "upon", "unto", "on", "at", "through", "after", "before"))
+        for c in kids.get(r, []))
+    for m in (r, h):
+        if prep_gerund:
+            break
+        nonfinite = any((by[c].form or "").lower() == "to" and (by[c].deprel or "") == "mark" for c in kids.get(m, [])) \
+            or ((by[m].form or "").lower().endswith("ing") and not any((by[c].deprel or "").startswith("aux") for c in kids.get(m, [])))
+        if nonfinite and any((by[c].deprel or "").split(":")[0] in ("obj", "obl", "advmod", "xcomp", "ccomp") for c in kids.get(m, [])) \
+                and by[m].upos == "VERB" and m == h:
+            return False
+        # a participle clause on a copula or auxiliary ("and being somewhat of a sober mind", Mormon 1:15): S-a (l.25)
+        if m == h and any((by[c].deprel or "").split(":")[0] in ("cop", "aux") and (by[c].form or "").lower().endswith("ing")
+                          for c in kids.get(m, [])):
+            return False
+    sub = lambda m: any((by[c].deprel or "") == "mark" or ((by[c].form or "").lower() in ("which", "who", "whom", "whose")
+                                                             and (by[c].deprel or "").startswith(("nsubj", "obj")))
+                        for c in kids.get(m, []))
+    if sub(h) and not sub(r):
+        return False
+    # a misparsed pair: the second member's object pronoun matches the first member's subject pronoun, so the two cannot
+    # share that subject (a plain pronoun cannot refer to its own clause's subject): Mosiah 4:22 "that he perish not,
+    # and condemn him" - "condemn" belongs with "judge" outside the relative, not with "perish"
+    subj_r = next((by[c] for c in kids.get(r, []) if (by[c].deprel or "").startswith("nsubj") and by[c].upos == "PRON"), None)
+    obj_h = next((by[c] for c in kids.get(h, []) if (by[c].deprel or "").split(":")[0] == "obj" and by[c].upos == "PRON"), None)
+    if subj_r is not None and obj_h is not None and (subj_r.lemma or "").lower() == (obj_h.lemma or "").lower() \
+            and (obj_h.form or "").lower() not in ("himself", "herself", "themselves", "myself", "ourselves", "yourselves", "thyself", "itself"):
+        return False
+    hi = span[h][1]
+    after = [by[k] for k in sorted(by) if k > hi and by[k].upos != "PUNCT"]
+    if after and after[0].upos == "CCONJ":
+        for x in after[1:4]:
+            if x.upos in ("VERB", "AUX"):
+                hv = by.get(int(x.head)) if (x.deprel or "").split(":")[0] in ("aux", "cop") and x.head else x
+                if hv is not None and not any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl"))
+                                              for c in kids.get(int(hv.id), [])):
+                    return False
+                break
+            if x.upos not in ("ADV", "PART"):
+                break
+    return True
 PAIR_PEN = 2
 V2_HELD = {"3nephi 9:15"}   # m108 V2: a gapped conjoin is S-a; the parse makes "the Father" a nominal conj (held, not detected)
 _QUANT = {"much", "many", "few", "more", "most", "all", "both", "every", "each", "several", "some", "any", "no"}  # a closed class
@@ -3217,6 +3282,22 @@ G1_JOINED = set()
 
 
 def simulate(lines, sents, band):
+    """SEAM_PAIR_SCORE takes m106's displacement veto: the layout with the pair weight is used only when its breaks are a
+    subset of the layout without it - the weight may close a pair's break, never move one elsewhere."""
+    global PAIR_SCORE_LIVE
+    if not PAIR_SCORE:
+        return _simulate_inner(lines, sents, band)
+    PAIR_SCORE_LIVE = False
+    try:
+        out0, added0 = _simulate_inner(lines, sents, band)
+    finally:
+        PAIR_SCORE_LIVE = True
+    out1, added1 = _simulate_inner(lines, sents, band)
+    bnd = lambda ls: {sum(len(al(x)) for x in ls[:k + 1]) for k in range(len(ls) - 1)}
+    return (out1, added1) if bnd(out1) <= bnd(out0) else (out0, added0)
+
+
+def _simulate_inner(lines, sents, band):
     global CURRENT_BAND
     CURRENT_BAND = band
     if G1:
@@ -4029,6 +4110,18 @@ def calibrate_new(get):
         globals()["CURRENT_VERSE"] = "mosiah 18:2"
         out = simulate(*get("mosiah", (18, 2)), "oral")[0]
         assert any(ln.startswith("and the redemption") for ln in out), f"calibration: SEAM_PAIR_SCORE - Mosiah 18:2 must keep '/ and the redemption' ({out})"
+        # must not join (atu-method's over-merge lens on 5998b34): each verse's breaks under the weight are the same
+        # as without it, or only fewer at a guarded pair - checked as: no break removed in these verses
+        global PAIR_SCORE_LIVE
+        for bk, cv in (("mosiah", (22, 3)), ("3nephi", (9, 15)), ("alma", (58, 5)), ("mosiah", (4, 22)), ("mormon", (1, 15))):
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            PAIR_SCORE_LIVE = False
+            try:
+                off_ = simulate.__wrapped__(*get(bk, cv), "oral")[0] if hasattr(simulate, "__wrapped__") else _simulate_inner(*get(bk, cv), "oral")[0]
+            finally:
+                PAIR_SCORE_LIVE = True
+            on_ = simulate(*get(bk, cv), "oral")[0]
+            assert len(on_) >= len(off_), f"calibration: SEAM_PAIR_SCORE must not join {bk} {cv} ({on_})"
     # SEAM_CONJ_CLAUSE (Stan on 1 Ne 1:6): "/ and because of the things which he saw and heard he did quake" starts a
     # line (a conjunct with its own subject); with SHARED_OBJ, "and he saw and heard much;" stays whole. The list
     # weights still hold a member with no subject: Stan's Mosiah 18:9 series line (asserted on every run) is the non-case
