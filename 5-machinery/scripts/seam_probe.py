@@ -111,7 +111,11 @@ def seams(sent):
             if rel != "acl" and (g_pred or os.environ.get("SEAM_SA_PRED", "1") != "1"):
                 add(hi + 1, "S-a")
         if rel == "conj":
-            add(lo, "S-b")
+            # w83 (SEAM_CONJ_CLAUSE): a conjunct with a subject of its own is a clause conjunct - its seam is S-a
+            if os.environ.get("SEAM_CONJ_CLAUSE", "0") == "1" and any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl")) for c in kids.get(i, [])):
+                add(lo, "S-a")
+            else:
+                add(lo, "S-b")
         # m105: a subject ends a line only after a nonrestrictive aside with content of its own (the relative
         # of Mosiah 18:1; a20 / a63's "X, even X"). A bare name in apposition to a subject ("I, Nephi,") is
         # not one - it opens no seam on either side (1 Ne 16:1, Stan 2026-12-03; measured behind SEAM_M105_BARE)
