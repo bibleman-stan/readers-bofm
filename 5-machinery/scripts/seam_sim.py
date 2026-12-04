@@ -5301,6 +5301,9 @@ def calibrate_new(get):
         lines, _s = get("3nephi", (7, 21))
         j = " ".join(lines)
         assert pair_bar("3nephi", (7, 21), j[:j.index(" and Spirit of God")]), "calibration: SEAM_PAIR_BAR must bar 3 Ne 7:21"
+        lines, _s = get("1nephi", (3, 20))
+        j = " ".join(lines)
+        assert pair_bar("1nephi", (3, 20), j[:j.index(" and power of God")]), "calibration: SEAM_PAIR_BAR must bar 1 Ne 3:20 'by the Spirit / and power of God' (Stan, via the wiki)"
         lines, _s = get("helaman", (11, 31))
         j = " ".join(lines)
         assert not pair_bar("helaman", (11, 31), j[:j.index(" and the wilderness")]), "calibration: SEAM_PAIR_BAR must not bar Hel 11:31"
