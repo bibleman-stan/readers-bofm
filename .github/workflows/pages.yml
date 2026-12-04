@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry1.outputs.page_url || steps.deployment_retry2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -53,5 +53,30 @@ jobs:
         with:
           path: _site
 
+      # m130 (Stan 2026-12-04, "Yes ty deploy"; atu-method Decision-Log dd14b31): GitHub's deploy step sometimes cannot
+      # find the artifact just uploaded (a timing error, e.g. run 47395981490). Retry it at most twice, after a short
+      # wait, and log each retry in the run. The live check after each deploy is unchanged.
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Retry 1 of 2 - wait before redeploying
+        if: steps.deployment.outcome == 'failure'
+        run: |
+          echo "::warning::deploy attempt 1 failed (likely GitHub's artifact-not-found timing error); retry 1 of 2 in 30s"
+          sleep 30
+
+      - id: deployment_retry1
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Retry 2 of 2 - wait before redeploying
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry1.outcome == 'failure'
+        run: |
+          echo "::warning::deploy attempt 2 failed; retry 2 of 2 in 60s"
+          sleep 60
+
+      - id: deployment_retry2
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry1.outcome == 'failure'
         uses: actions/deploy-pages@v4
