@@ -625,6 +625,12 @@ class Verse:
                     j = _anacoluthon(v_, _b, _k, _sp)
                     if j is not None:
                         ss.setdefault(j, set()).add("S-f")
+            # SEAM_CONJ_PART (framework l.26): a supplementive participle the parse hangs as a conjunct takes S-a, not S-b
+            if CONJ_PART:
+                for k_ in _b:
+                    lo_ = conj_part_unit(k_, _b, _k, _sp)
+                    if lo_ is not None and lo_ > min(_b):
+                        ss[lo_] = (ss.get(lo_, set()) - {"S-b"}) | {"S-a"}
             # an aside inside a subject is closed where it opens: its far edge, before the subject's
             # verb, is a resumption seam (S-f) - "the king, / having discovered a movement among the
             # people, / sent his servants" (Mosiah 18:32)
@@ -1785,7 +1791,9 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # withstand"; "beat him, insomuch / that" is not set off at all)
     # w60 (framework §2 step 1, atu-method 1401c75): a participle clause after its verb is S-a when
     # supplementive - neither complement bar below holds it - and goes to review otherwise
-    ps = participle_status(t, rel, gov, by, kids, i) if SUPPLEMENTIVE else None
+    # SEAM_CONJ_PART: w60's tests run on a conjunct-hung supplementive as on an advcl (framework l.26 / l.25)
+    rel_ps = "advcl" if (CONJ_PART and rel == "conj" and conj_part_unit(int(t.id), by, kids, None) is not None) else rel
+    ps = participle_status(t, rel_ps, gov, by, kids, i) if SUPPLEMENTIVE else None
     if ps and ps.startswith("review"):
         # atu-method m102: listed for review whether or not it holds the break
         PART_REVIEW_LIST.add(f"{ps[7:]}\t{clause_key(by, kids, int(t.id))}")
@@ -2604,6 +2612,51 @@ M122_WHOLE = os.environ.get("SEAM_M122_WHOLE", "0") == "1"
 # before the break (2 Ne 30:18 "/ shall at that day be revealed"). Keeps: Mosiah 18:7 "/ after many days there were"
 D3B_FRONT = os.environ.get("SEAM_D3B_FRONT", "0") == "1"
 _D3B_CONNECT = ("cc", "mark", "punct", "discourse")
+# SEAM_CONJ_PART (atu-method 2026-12-04, from tracing Mosiah 29:45; framework l.26: "A coordinated participle clause that has
+# dependents of its own and is not a complement takes the S-a seam before it, whatever its conj label"): a participle clause
+# the parse hangs as a CONJUNCT with no coordinator opening it, on a FINITE governor ("his father died, / being eighty and
+# two years old") is typed S-a, and w60's tests (l.25) run on it as on an advcl. A participle governor makes an asyndetic
+# series of participles ("robbing, plundering, murdering, committing adultery"): real members, untouched.
+# 2-evidence/conj-participle-gap-2026-12-04.md
+CONJ_PART = os.environ.get("SEAM_CONJ_PART", "0") == "1"
+
+
+def _finite_gov(g_, by, kids):
+    """SEAM_CONJ_PART: the governor is a finite clause head, read from the tree (the parse carries no features)."""
+    r_ = lambda k: (by[k].deprel or "").split(":")[0]
+    if any(r_(c) in ("nsubj", "csubj", "expl") for c in kids[g_]):
+        return True
+    if any(r_(c) == "aux" and (by[c].form or "").lower() in AUX_FORMS for c in kids[g_]):
+        return True
+    f = (by[g_].form or "").lower()
+    if f.endswith("ing") or (f.endswith(("ed", "en")) and r_(g_) in ("advcl", "acl", "xcomp", "conj", "amod")):
+        return False
+    return r_(g_) in ("root", "parataxis", "ccomp", "conj") and by[g_].upos in ("VERB", "AUX")
+
+
+def conj_part_unit(k, by, kids, span):
+    """SEAM_CONJ_PART: the first word of the participle clause headed by k (a conj with no opening coordinator, no subject,
+    opened by having / being or headed by a participle form, dependents of its own, after a finite governor), else None."""
+    t = by[k]
+    r_ = lambda j: (by[j].deprel or "").split(":")[0]
+    lo = min(_sub_ids(k, kids)) if span is None else span[k][0]
+    if r_(k) != "conj" or not t.head or int(t.head) not in by or int(t.head) >= lo:
+        return None
+    g_ = int(t.head)
+    if by[g_].upos not in ("VERB", "AUX") and not any(r_(c) == "cop" for c in kids[g_]):
+        return None
+    while lo in by and by[lo].upos == "PUNCT":
+        lo += 1
+    if lo not in by or r_(lo) == "cc" or any(r_(c) in ("nsubj", "csubj", "expl", "mark") for c in kids[k]):
+        return None
+    opener = (by[lo].form or "").lower() in ("having", "being") and r_(lo) in ("aux", "cop")
+    part = t.upos == "VERB" and (t.form or "").lower().endswith(("ing", "ed", "en")) and lo == k \
+        and (t.form or "").lower() != (t.lemma or "").lower()
+    if not (opener or part):
+        return None
+    if not any(by[c].upos != "PUNCT" and r_(c) not in ("aux", "cop", "cc") for c in kids[k]):
+        return None                       # l.26: dependents of its own
+    return lo if _finite_gov(g_, by, kids) else None
 
 
 def _d3b_fronted(f_lo, c, i, by, kids, span):
@@ -4973,6 +5026,27 @@ def calibrate_new(get):
         for bk, cv, ph in (("jacob", (6, 7), "all the day long"), ("3nephi", (28, 1), "after that I am gone"),
                            ("2nephi", (30, 18), "shall at that day"), ("alma", (1, 2), "there was a man")):
             assert not d3b_at(bk, cv, ph), f"calibration: SEAM_D3B_FRONT must not score D3b at {bk} {cv} before {ph!r}"
+        globals()["CURRENT_VERSE"] = None
+    # SEAM_CONJ_PART (atu-method 2026-12-04): must-find Mosiah 29:45's "/ being eighty" typed S-a; must-not-change Stan's
+    # Mosiah 18:4 anchor and the participle-governed series (Alma 1:32, Hel 4:12, Mosiah 3:5), both bands
+    if CONJ_PART:
+        lines_, sents_ = get("mosiah", (29, 45))
+        j_ = " ".join(lines_)
+        v_ = Verse([j_], sents_)
+        o_ = len(al(j_[:j_.index("being eighty")]))
+        assert any(oo == o_ and "S-a" in ty and "S-b" not in ty for oo, ty, _s, _i in v_.cands), \
+            "calibration: SEAM_CONJ_PART must type Mosiah 29:45 '/ being eighty' S-a"
+        def cp_run(bk, cv, band, on):
+            globals()["CONJ_PART"] = on
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            try:
+                return [x.strip() for x in simulate(*get(bk, cv), band)[0]]
+            finally:
+                globals()["CONJ_PART"] = True
+        for bk, cv in (("mosiah", (18, 4)), ("alma", (1, 32)), ("helaman", (4, 12)), ("mosiah", (3, 5))):
+            for band in BANDS:
+                assert cp_run(bk, cv, band, True) == cp_run(bk, cv, band, False), \
+                    f"calibration: SEAM_CONJ_PART must leave {bk} {cv} ({band}) as without it"
         globals()["CURRENT_VERSE"] = None
     # SEAM_M122_WHOLE (Stan 2026-12-04): 1 Ne 4:36 splits before "lest" and keeps the pair; Mosiah 18:32 (Stan's 17-word
     # join) and 1 Ne 3:25 ("to slay us, / that he might obtain", the 13-word join) come out as without the switch
