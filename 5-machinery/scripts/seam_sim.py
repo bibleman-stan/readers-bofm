@@ -1171,7 +1171,8 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         # clause and a fronted frame may stand before it ("And after Alma had said these words, / both
         # Alma and Helam were buried", Mosiah 18:14; atu-nlp-wiki sweep 210840a)
         if hd is not None and (x.deprel or "") == "cc" and id(x) in ids1 and id(hd) in ids2 \
-                and not any((by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids.get(int(hd.id), [])):
+                and not any((by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids.get(int(hd.id), [])) \
+                and not (FRONT_NOT_ASIDE and _fronted_not_aside(x, hd, w1, w2, by, kids)):
             return "[ruling] a coordinator is cut from its member by an aside (and also, …, / to assemble)"
     if lastw.upos == "PART" and last == "to" and lastw.head and int(lastw.head) >= i:
         return "[grammar] the line ends on the infinitive 'to'"
@@ -1937,6 +1938,37 @@ _PRESENT_AUX = {"am", "is", "are", "art", "will", "shall", "wilt", "shalt", "do"
 
 
 CURRENT_SENTS = []    # the verse's sentences, set by Verse (for tests that look across the verse)
+# Stan 2026-12-03 on 1 Ne 1:1 (atu-method approved): the coordinator-and-aside bar counts only S-c parentheticals as
+# asides, never S-d fronted adverbial material
+FRONT_NOT_ASIDE = os.environ.get("SEAM_FRONT_NOT_ASIDE", "0") == "1"
+
+
+def _fronted_not_aside(cc, hd, w1, w2, by, kids):
+    """The words between a coordinator and its member's head are the member's own FRONTED adverbial (S-d), not an
+    inserted aside: everything between the coordinator and the break is one advcl / obl dependent of the member,
+    and the next line opens on the member's own connective (an advmod / discourse dependent of it), so the
+    member resumes after its fronted part - "and having seen many afflictions in the course of my days, /
+    nevertheless, having been highly favored" (1 Ne 1:1). Mosiah 18:25 "and also, as often as it was in their
+    power, / to assemble" is not: its next line opens on the infinitive's "to", no connective of the member."""
+    hk = kids.get(int(hd.id), [])
+    # a finite auxiliary on a member the parse left without a subject is a misparse, not a fronted structure
+    # ("And after that he came men / also were saved", Moroni 7:26: "men" hung on "came")
+    if any((by[k].deprel or "").startswith("aux") for k in hk) and not nonfinite_head(hd, by, kids):
+        return False
+    mid = [t for t in w1 if int(t.id) > int(cc.id) and t.upos != "PUNCT" and by.get(int(t.id)) is t]
+    if not mid:
+        return False
+    fr = [k for k in hk if (by[k].deprel or "").split(":")[0] in ("advcl", "obl") and k < int(hd.id)]
+    def sub(k):
+        out, st = {k}, list(kids.get(k, []))
+        while st:
+            d = st.pop(); out.add(d); st += kids.get(d, [])
+        return out
+    if not any({int(t.id) for t in mid} <= sub(k) for k in fr):
+        return False
+    first = next((t for t in w2 if t.upos != "PUNCT"), None)
+    return first is not None and int(first.head or 0) == int(hd.id) and \
+        (first.deprel or "").split(":")[0] in ("advmod", "discourse")    # a coordinator is no connective of the member (Mormon 7:10)
 
 
 def _inside_quotation(verb, by):
@@ -3142,6 +3174,25 @@ def calibrate_new(get):
         finally:
             globals()["CURRENT_VERSE"] = saved
             LIFTS.clear()
+    # SEAM_FRONT_NOT_ASIDE (Stan on 1 Ne 1:1): a fronted adverbial before the member's own connective is not an
+    # aside - 1 Ne 1:1 "…in the course of my days, / nevertheless, having been highly favored" is not barred by the
+    # coordinator-and-aside bar; Mosiah 18:25 "and also, as often as it was in their power, / to assemble" still is
+    if FRONT_NOT_ASIDE:
+        def aside_barred(bk, cv, prefix):
+            lines, sents = get(bk, cv)
+            vv = Verse([" ".join(lines)], sents)
+            o = len(al(prefix))
+            c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+            assert c, f"calibration: SEAM_FRONT_NOT_ASIDE - no seam at {bk} {cv} '{prefix[-25:]}'"
+            r = score(vv, 0, o, len(al(" ".join(lines))), *c[0])
+            return any("coordinator is cut from its member by an aside" in w for w in r[2])
+        assert not aside_barred("1nephi", (1, 1), "I, Nephi, having been born of goodly parents, therefore I was taught "
+                                "somewhat in all the learning of my father; and having seen many afflictions in the course of my days,"), \
+            "calibration: SEAM_FRONT_NOT_ASIDE - 1 Ne 1:1's break before 'nevertheless' must not be the aside bar's"
+        assert aside_barred("mosiah", (18, 25), "And there was one day in every week that was set apart that they should "
+                            "gather themselves together to teach the people, and to worship the Lord their God, and also, "
+                            "as often as it was in their power,"), \
+            "calibration: SEAM_FRONT_NOT_ASIDE - Mosiah 18:25 'and also, as often as …, / to assemble' must stay barred"
     # SEAM_PURPOSE_EXEMPT: a that + may/might purpose clause is not a SAYKNOW verb's complement - 2 Ne 25:3's "know"
     # in "that they may know" reads as purpose; 1 Ne 11:17's "that he loveth" (a content clause) does not
     if PURPOSE_EXEMPT:
