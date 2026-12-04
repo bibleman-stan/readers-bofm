@@ -196,3 +196,8 @@ until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
 - **Stan-flagged class fixes (2026-12-03), behind flags, to audit:**
   - 1 Ne 1:1: the coordinator-and-aside bar treats a fronted concessive ("and having seen many afflictions …, / nevertheless, having been highly favored") as an aside;
   - 1 Ne 1:6: "and he saw / and heard much", a shared object after two verbs, read by the parse as the second verb's alone.
+- **Defects in the published edition, by class** (`5-machinery/scripts/v5_defect_scan.py`, calibrated; atu-method's audits, 2026-12-03). Each needs a class fix behind a flag:
+  - **NUM:** a number cut inside itself. 3 verses: Ether 9:24 "an hundred / and two years old", Ether 15:23, Mormon 6:11 "twenty / and four of us".
+  - **PAIR:** a pair of bare nouns cut. 15 verses, e.g. Jacob 2:5 "Creator of heaven / and earth", Alma 3:20 "the Lamanites / and the Amlicites". Some hits sit inside longer lists (1 Ne 18:6), so review per verse.
+  - **A73:** the future frame "it shall come to pass" alone on a line. 13 verses; the a73 test matches only "came".
+  - **ZREL:** a noun cut from a relative with no relative word (Ether 1:33 "at the time / the Lord confounded"). Not scannable: the parse reads it as parataxis, so it is an a61 parse class.
