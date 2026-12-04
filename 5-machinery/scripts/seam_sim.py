@@ -586,7 +586,13 @@ class Verse:
                 for k, x in _b.items():
                     if (x.form or "").lower() in ("for", "because") and x.upos in ("SCONJ", "CCONJ") \
                             and (x.deprel or "").split(":")[0] in ("mark", "cc") and x.head and int(x.head) in _b \
-                            and int(x.head) > k and _sp[int(x.head)][0] < k:
+                            and int(x.head) > k and _sp[int(x.head)][0] < k \
+                            and all(_b[j].upos == "PUNCT" or (_b[j].deprel or "").split(":")[0] in (
+                                "discourse", "vocative", "dislocated", "cop", "reparandum", "nsubj", "expl")
+                                    or _b[j].upos == "INTJ"
+                                    for j in range(_sp[int(x.head)][0], k) if j in _b):
+                        # only address or inversion stands between the clause's start and its subordinator - never
+                        # "and this / because" (Mosiah 25:13, R4: the break is before "and this")
                         ss.setdefault(k, set()).add("S-a")
             # an aside inside a subject is closed where it opens: its far edge, before the subject's
             # verb, is a resumption seam (S-f) - "the king, / having discovered a movement among the
@@ -2888,7 +2894,9 @@ def score(v, a, o, b, tys, s, i):
         sc -= 2; why.append("join-default: reason / purpose (-2)" + (" [R7: to + VERB on a motion verb]" if r7inf else ""))
         # m122's ceiling is the PURPOSE join's (SEAM_M119 R5): lest, that + may / might, the infinitival purpose
         # (R7's, and "for to" + infinitive) - not a reason clause that keeps a21's join
-        if "lest" in ow or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}) or r7inf or (
+        if any((by[k].deprel or "") == "cop" and k < h for k in kids[h]):
+            pass                    # a predicative that-clause ("intent / is that I may persuade", 1 Ne 6:4) is no purpose
+        elif "lest" in ow or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}) or r7inf or (
                 "for" in ow and any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "to" for k in kids[h])):
             why.append("JD_PURPOSE")
         if JD_LOW:
@@ -3140,6 +3148,25 @@ def w57d_decide(sc, p, why, tys, n, band):
     return "score"           # held: the ordinary decision (a join-default's positive signs; the threshold)
 
 
+def _line_words(v, a, b):
+    """Counted words of the line [a, b), as split_line counts them (the frame not counted)."""
+    w = [x.form for x in v.toks(a, b) if x.upos != "PUNCT"]
+    n = len(" ".join(w).split())
+    if W57D != "0":
+        n -= frame_words_tok(v.toks(a, b))
+    elif AICTP_JOIN:
+        n -= frame_words(w)
+    return n
+
+
+def _opens_purpose(v, o, b):
+    """The line after offset o opens on a purpose subordinator: that / lest / in order that / so that / for to / to."""
+    w = [(x.form or "").lower() for x in v.toks(o, b) if x.upos != "PUNCT"][:3]
+    if w and w[0] in ("and", "or", "but", "yea"):
+        w = w[1:]
+    return bool(w) and (w[0] in ("that", "lest", "to") or w[:2] in (["for", "to"], ["so", "that"], ["in", "order"]))
+
+
 def split_line(v, a, b, band, depth=0, skip=frozenset()):
     """[(start, end, strength-of-the-break-before or None)] for the line span [a, b)."""
     span_words = [x.form for x in v.toks(a, b) if x.upos != "PUNCT"]
@@ -3219,16 +3246,24 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         SA_LOG.add((CURRENT_VERSE, CURRENT_BAND, o))
     if d57 == "take" or sa_take:
         pass
-    elif jd and M119 and W57D == "0" and text_words > W57D_PURPOSE_CEIL and "JD_PURPOSE" in why:
-        # SEAM_M119 R5 (m122, Stan: "default to be set to 17"): the purpose join's own ceiling holds with M119 itself,
-        # not only under W57D - a join-default line past 17 counted words is not held (1 Ne 7:16, Ether 5:1)
-        M119_OUT["R5 join-default past the purpose ceiling"] += 1
-        why = why + ["[m122] the purpose join's ceiling (17) is passed"]
     elif jd:
         positive = sum(1 for w in why if any(m in w for m in POSITIVE_SIGNS))
         need = 1 if (JD_LOW and text_words > JD_ONSET) else 2
         if positive < need and p is not None:
-            return split_line(v, a, b, band, depth, skip | {o})
+            held = split_line(v, a, b, band, depth, skip | {o})
+            # SEAM_M119 R5 (m122, Stan: "default to be set to 17"; atu-method's read of the batch, 2026-12-04): the purpose
+            # join's own ceiling holds with M119 itself. It is the length of the LINE the join makes - the span's other
+            # seams taken first - not of the span being split (that released 13-word joins: 1 Ne 3:25 "to slay us, / that
+            # he might obtain"). Only at a seam that opens on the purpose subordinator
+            if M119 and W57D == "0" and "JD_PURPOSE" in why and _opens_purpose(v, o, b):
+                piece = next(((pa, pb) for pa, pb, _ in held if pa < o < pb), None)
+                if piece is not None and _line_words(v, *piece) > W57D_PURPOSE_CEIL:
+                    M119_OUT["R5 the purpose join's line passes 17"] += 1
+                    why = why + ["[m122] the purpose join's line passes its ceiling (17)"]
+                else:
+                    return held
+            else:
+                return held
     elif p is not None and sc + p < THRESHOLD and not RETRY_OLD:
         # the best-ranked seam failing does not hold the line: its other seams are tried (m101 audit,
         # Ether 4:6 "until the day"), as at a held join-default
@@ -4415,9 +4450,16 @@ def calibrate_new(get):
                     ("3nephi", (28, 7), "are ye, for", "R2"), ("alma", (8, 26), "because thou hast fed", "R3"),
                     ("alma", (41, 10), "because it has been spoken", "R3"), ("alma", (32, 39), "because the fruit thereof", "R3"),
                     ("alma", (32, 25), "believe that there are", "R4"), ("mosiah", (20, 21), "because we would not hearken", "R4"),
-                    ("alma", (31, 38), "because he prayed in faith", "R4"), ("alma", (8, 29), "for thus saith the Lord", "R4")]
+                    ("alma", (31, 38), "because he prayed in faith", "R4"), ("alma", (8, 29), "for thus saith the Lord", "R4"),
+                    ("1nephi", (6, 4), "is that I may persuade", "R5"),
+                    ("1nephi", (3, 25), "that he might obtain our property", "R5"), ("1nephi", (16, 17), "that we might again rest", "R5"),
+                    ("2nephi", (27, 22), "that I may preserve the words", "R5"), ("jacob", (5, 4), "that perhaps it may shoot", "R5"), ("jacob", (5, 20), "that I may preserve it", "R5"),
+                    ("mosiah", (2, 3), "that they might offer", "R5"), ("mosiah", (2, 41), "that thereby they may dwell", "R5"),
+                    ("alma", (26, 25), "lest they overrun us", "R5"), ("alma", (30, 23), "that they may not lift", "R5"),
+                    ("helaman", (2, 10), "that they might be executed", "R5"), ("3nephi", (12, 16), "that they may see", "R5")]
         MUST = [("1nephi", (1, 15), "for his soul did rejoice", "R1"), ("alma", (20, 29), "for behold they were naked", "R1"),
-                ("1nephi", (7, 16), "that they might leave me", "R5"), ("ether", (5, 1), "in order that ye may translate", "R5")]
+                ("1nephi", (7, 16), "that they might leave me", "R5"), ("ether", (5, 1), "in order that ye may translate", "R5"),
+                ("mosiah", (25, 13), "and this because the kingdom", "R4")]
         def m119_why(bk, cv, ph):
             lines_, sents_ = get(bk, cv)
             j_ = " ".join(lines_)
