@@ -201,6 +201,11 @@ until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
   - **PAIR:** a pair of bare nouns cut. 15 verses, e.g. Jacob 2:5 "Creator of heaven / and earth", Alma 3:20 "the Lamanites / and the Amlicites". Some hits sit inside longer lists (1 Ne 18:6), so review per verse.
   - **A73:** the future frame "it shall come to pass" alone on a line. 13 verses; the a73 test matches only "came".
   - **ZREL:** a noun cut from a relative with no relative word (Ether 1:33 "at the time / the Lord confounded"). Not scannable: the parse reads it as parataxis, so it is an a61 parse class.
+- **Bar misfires found by the S-a default's calibration (2026-12-03):**
+  - w50's save / except bar holds Alma 43:2 "no more … / except that they preached" [undecided], though the clause is finite (w50 was narrowed to phrases, 58368cb).
+  - The speech-frame bar reads Hel 14:26's reason clause "; for he said unto me" as what "spoken" says (it is an advcl, not a complement).
+  - A bar that reads the first side's words depends on where the line starts: Jacob 4:13's comparison bar fires inside the full line and not inside the sub-line the layout splits.
+- **a73 frame under positive signs, parked (atu-method's review of 197edd3, (c)):** how many "it came to pass" frames would two positive signs split if the frame were a join-default rather than never split? A separate measurement, not part of SEAM_SA_DEFAULT.
 - **Optional measurements, parked (w80; not to build now):**
   - (a) Quirk §13.98 p.978's closed class of pseudo-coordination first verbs (go / come / try / sit / stand / stop / run / lie and …) as a sign of one unit (Jacob 5:49 "go to / and hew");
   - (b) a repeated determiner or preposition as a sign against unity ("with thunder / and with earthquake").

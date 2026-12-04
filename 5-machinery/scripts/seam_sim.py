@@ -404,6 +404,16 @@ def extra_seams(x, k, by, kids, span):
 CANDS = os.environ.get("SEAM_CANDS", "0") == "1"      # w75 group A: offer every seam the framework licenses
 # measurement only: which parts of group A run (sent = across sentences, open = clause opener, restate = S-c restatement)
 CANDS_PARTS = set(os.environ.get("SEAM_CANDS_PARTS", "sent,front,insomuch").split(","))
+# SEAM_SA_DEFAULT (framework step 3, l.80; design 197edd3, approved by atu-method's §7.3 review 2026-12-03): at a
+# licensed, guarded clause seam (S-a) the break is TAKEN unless a ratified join-default holds and its positive signs
+# fall short - no weight, [ours] weight or counterforce joins there. Parts: over (lines past the band's span),
+# under (lines at or under it, m87; cleared separately), sent (group A's cross-sentence candidates, l.79)
+SA_DEFAULT = os.environ.get("SEAM_SA_DEFAULT", "0") == "1"
+SA_PARTS = set(os.environ.get("SEAM_SA_PARTS", "over,sent").split(","))
+SA_ON = lambda part: SA_DEFAULT and part in SA_PARTS
+if SA_ON("sent") and not CANDS:
+    CANDS, CANDS_PARTS = True, {"sent"}
+SA_LOG = set()        # (verse, band, offset): an S-a break the default took that the threshold would have refused
 
 
 def opener_seams(s):
@@ -2757,12 +2767,15 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     elif AICTP_JOIN:
         text_words -= frame_words(span_words)        # a73: the frame is not part of the word count
     p = pressure(band, text_words)
-    if p == 0 or depth > 12:
+    sa_under = SA_ON("under") and p == 0          # m87: under the span only clause seams are tried
+    if (p == 0 and not sa_under) or depth > 12:
         return [(a, b, None)]
     best = None
     entries = []
     for o, tys, s, i in v.cands:
         if not (a < o < b) or o in skip or o in FORBID:
+            continue
+        if sa_under and "S-a" not in tys:
             continue
         frame_end = False
         if AICTP_JOIN:
@@ -2818,9 +2831,13 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     # author marker - reach the threshold": 2, or 1 inside a line past the calibrated onset (w36/w37).
     # Seam rank, weights and size pressure do not count there. A held join leaves the line's other
     # seams to be tried.
-    if d57 == "take":
+    jd = any(w.startswith("join-default:") for w in why)
+    sa_take = "S-a" in tys and not jd and SA_ON("under" if p == 0 else "over")
+    if sa_take and (p == 0 or (p is not None and sc + p < THRESHOLD)):
+        SA_LOG.add((CURRENT_VERSE, CURRENT_BAND, o))
+    if d57 == "take" or sa_take:
         pass
-    elif any(w.startswith("join-default:") for w in why):
+    elif jd:
         positive = sum(1 for w in why if any(m in w for m in POSITIVE_SIGNS))
         need = 1 if (JD_LOW and text_words > JD_ONSET) else 2
         if positive < need and p is not None:
@@ -3248,6 +3265,7 @@ A19_JOINS = [("mosiah", (2, 21), "that ye may live"), ("mosiah", (2, 21), "yet y
              ("mosiah", (12, 33), "if ye keep the commandments"), ("mosiah", (2, 40), "that ye might understand"),
              ("mosiah", (26, 17), "because thou hast established"), ("mosiah", (1, 6), "because we have them"),
              ("mosiah", (29, 13), "that ye should always have kings")]
+A19_REASON = {("mosiah", (26, 17)), ("mosiah", (1, 6))}   # the two reason-clause (because) joins, out under M119
 # (book, cv, a line may not start with this, unless that line also holds this): a series under one
 # head stays whole - m37 (c); the m84 audit's members (2 Ne 2:11, Alma 34:21) - and a restrictive
 # relative stays with its pronoun
@@ -3338,7 +3356,9 @@ def anchor_report(get):
             missed = [x for x in best if x not in hit]
             rep.append(f"{book} {cv[0]}:{cv[1]} {band}: {len(hit)}/{len(best)} of Stan's breaks, {len(extra)} more"
                        + (f"; missed: {'; '.join(missed)}" if missed else ""))
-    for kind, cases in (("a19 join", [c + (None,) for c in A19_JOINS]), ("must-not", MUST_NOT)):
+    # m121 (a): a reason-clause join made under a21 is no must-hold once m119 lifts it (atu-method's review of 197edd3)
+    a19 = [c for c in A19_JOINS if not (M119 and (c[0], c[1]) in A19_REASON)]
+    for kind, cases in (("a19 join", [c + (None,) for c in a19]), ("must-not", MUST_NOT)):
         for book, cv, phrase, also in cases:
             for band in BANDS:
                 lines, sents = get(book, cv)
@@ -3588,6 +3608,26 @@ def calibrate_new(get):
     # SEAM_GROUP_F (w75): a63 keeps its +1 for 1 Ne 7:8 "I, / your younger brother" (an appositive with dependents)
     # and drops it for 1 Ne 13:16 "I, / Nephi" (a bare name); m37 (c) keeps its -3 for 1 Ne 13:7 "gold, / and silver"
     # (lexicalized: 27 corpus pairs) and drops it for "gold ... / and silks" (1 pair, not given)
+    # SEAM_SA_DEFAULT: the Open-Work engine-gap cases split by default (framework l.80) - Mosiah 12:8 "except they
+    # repent / I will utterly destroy";
+    # with the sent part, Mormon 2:9's two sentences on one input line. Anchors and a19 joins are REPORTED at risk
+    # (anchor_report), never asserted, under the flag (atu-method's review of 197edd3)
+    if SA_ON("over"):
+        # (Alma 43:2 "except that they preached" is not this flag's: w50's save / except bar holds it [undecided], though
+        # it is a finite exceptive clause - a detector fault, logged on Open-Work)
+        # (nor Hel 14:26 "; for he said unto me": the speech-frame bar reads the reason advcl as what "spoken" says)
+        # Mosiah 12:8 splits on size in the default run too; 1 Ne 2:3 (silent, 20 words) discriminates: the default's
+        # bare S-a scores 3 + 1 < 5 there and joins "unto the word of the Lord, / wherefore he did as the Lord commanded"
+        cases = [("mosiah", (12, 8), "I will utterly destroy", BANDS),
+                 ("1nephi", (2, 3), "wherefore he did as the Lord", ["silent"])]
+        if SA_ON("sent"):
+            cases.append(("mormon", (2, 9), "And behold, I withstood him", BANDS))
+        for bk, cv, start, bands in cases:
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            for band in bands:
+                out = simulate(*get(bk, cv), band)[0]
+                assert any(ln.startswith(start) for ln in out), \
+                    f"calibration: SEAM_SA_DEFAULT must start a line at {bk} {cv} '{start}' ({band}: {out})"
     # SEAM_ELLIPSIS: 1 Ne 14:23 "and most precious and easy / to the understanding of all men" opens S-h (the second
     # adjective shares the copula); Mosiah 3:19 "full / of love" opens nothing ("full" is a conjunct of "child", which
     # is no predicate)
@@ -3986,6 +4026,10 @@ def main():
         moved = sorted({(v, a, b) for v, a, b in GEN_MOVED if v}, key=str)
         (out_dir / "gen-moved.txt").write_text("\n".join(f"{v}\t{a} -> {b}" for v, a, b in moved) + "\n", encoding="utf-8")
         print(f"SEAM_GEN_MOVE: {len(moved)} generator breaks moved, in {len({m[0] for m in moved})} verses")
+    if SA_DEFAULT:
+        (out_dir / "sa-default.txt").write_text("\n".join(f"{v}\t{b}\t{o}" for v, b, o in sorted(SA_LOG, key=str)) + "\n", encoding="utf-8")
+        print(f"SEAM_SA_DEFAULT ({','.join(sorted(SA_PARTS))}): {len(SA_LOG)} S-a breaks taken that the threshold refused "
+              f"(any layout round; the run diff is the count of record)")
     if ELLIPSIS:
         print("SEAM_ELLIPSIS: an elliptical conjunct's adjunct opened S-h in", sorted({v[0] for v in ELLIPSIS_LOG if v[0]}) or "no verse")
     if REL_END:
