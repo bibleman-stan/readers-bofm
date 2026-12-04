@@ -75,6 +75,22 @@ def part_clause(i, lo, by, kids):
     ck = kids.get(i, [])
     if any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl")) for c in ck):
         return False
+    # the coordination's first member decides its function (the lens batch, atu-method 2026-12-04): a gerund governed by a
+    # preposition is no clause ("in the attitude of singing / and praising their God", 1 Ne 1:8, Alma 36:22), and a member
+    # that is a verb's complement stays with it ("see … and coming to the Lord", Alma 29:10: class 1 (vi))
+    r = i
+    while (by[r].deprel or "").startswith("conj") and by[r].head and int(by[r].head) in by:
+        r = int(by[r].head)
+    if any((by[c].deprel or "").split(":")[0] in ("case", "mark") and (by[c].upos == "ADP" or (by[c].form or "").lower() in (
+            "of", "in", "by", "with", "for", "from", "without", "upon", "unto", "on", "at", "through", "after", "before"))
+           for c in kids.get(r, [])):
+        return False
+    # the parse may hang the second predicative member on the verb itself ("when I see many of my brethren truly penitent,
+    # / and coming to the Lord their God": "coming" conj of "see", Alma 29:10) - a verb with an xcomp before the conjunct
+    if any((by[c].deprel or "").split(":")[0] == "xcomp" and c < i for c in kids.get(r, [])):
+        return False
+    if (by[r].deprel or "").split(":")[0] in ("xcomp", "obj"):   # not ccomp: the parse tags 1 Ne 2:16's "being exceedingly young" ccomp
+        return False
     if any((by[c].deprel or "") == "mark" and (by[c].form or "").lower() == "to" for c in ck):
         return False
     auxs = [by[c] for c in ck if (by[c].deprel or "").split(":")[0] in ("aux", "cop")]
