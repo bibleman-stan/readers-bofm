@@ -1227,6 +1227,14 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             len(w1) < 2 or (w1[-2].form or "").lower() in ("and", "but", "or", "yea", "now", "for")
             or w1[-2].upos in ("CCONJ", "PUNCT", "INTJ")):
         return "[grammar] a bare pronoun is left at the line's end before its verb (And this / he said)"
+    # SEAM_BARE_PRON, m117 (framework l.26): a subject with only a bare name in apposition never ends a line - "I, Nephi,
+    # / did make" (1 Ne 16:23), "my father, Lehi, / also found" (1 Ne 5:14); a pronoun with a bare name is a bare
+    # pronoun subject. The name has no word of its own, so it is no aside with content to resume after (m105)
+    if BARE_PRON and (lastw.deprel or "") == "appos" and by.get(int(lastw.id)) is lastw and lastw.head and int(lastw.head) in by \
+            and not any(by[k].upos != "PUNCT" for k in kids.get(int(lastw.id), [])):
+        subj = by[int(lastw.head)]
+        if (subj.deprel or "").startswith("nsubj") and subj.head and int(subj.head) >= i:
+            return "[ruling m117] a subject with a bare name never ends a line (I, Nephi, / did make)"
     if last in ("behold", "yea"):
         return "[ruling] an interjection stays on the line it opens (framework §2 step 1)"
     if first2 == "not":
@@ -1248,8 +1256,14 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # acceptable before God, / save the meek", Moroni 7:44); a finite exceptive CLAUSE with its own
     # subject ("save it were the things", Quirk §15.44) is an adverbial clause and a seam. Told apart
     # from the WORDS, not the parse label (the parse reads "save" as a verb, Mosiah 18:20)
+    # SEAM_BAR_SENT (atu-method, Jacob 4:13): a bar that looks for a word anywhere on the first side reads from the
+    # sentence start, not the current sub-line's start - else an earlier break hides the trigger and evades the bar
+    # ("and of things / as they really will be"). Bars that test the first side's last words, or that the governor
+    # sits on it, stay line-local: an earlier break that cut a governor was judged when it was taken
+    # (a seam at a sentence's start has no first side in its sentence: no word-anywhere trigger, as it should be)
+    wide1 = [x for k, x in sorted(by.items()) if k < i and x.upos != "PUNCT"] if BAR_SENT else w1
     if first2 in ("save", "except") and not (len(w2) > 1 and (w2[1].form or "").lower() == "for") \
-            and any((x.form or "").lower() in ABSOLUTE for x in w1) \
+            and any((x.form or "").lower() in ABSOLUTE for x in wide1) \
             and not (len(w2) > 2 and (w2[1].form or "").lower() in ("it", "ye", "he", "she", "they", "we", "i", "thou", "there")):
         # a noun-subject clause ("save the Lord had …") the pronoun test misses: listed, not settled
         if any((x.form or "").lower() in FINITE_BE_HAVE or x.upos == "AUX" for x in w2[2:6]):
@@ -1260,11 +1274,11 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             return "[grammar] an exception phrase is cut from its absolute head (none … / save the meek; w50)"
         return "[undecided] a save / except phrase after an absolute head (none … / save the meek; w50 as re-grounded, listed)"
     # the hard bar stays only for "but" + a phrase after an absolute head ("none … / but the Lord")
-    if not GROUND_OLD and first2 == "but" and any((x.form or "").lower() in ABSOLUTE for x in w1) and len(w2) > 1 \
+    if not GROUND_OLD and first2 == "but" and any((x.form or "").lower() in ABSOLUTE for x in wide1) and len(w2) > 1 \
             and (w2[1].form or "").lower() not in ("it", "ye", "he", "she", "they", "we", "i", "thou", "there", "behold") \
             and not any(x.upos in ("VERB", "AUX") for x in w2[1:6]):
         return "[grammar] an exception phrase is cut from its absolute head (none … / but the Lord; w50)"
-    low1 = [(x.form or "").lower() for x in w1]
+    low1 = [(x.form or "").lower() for x in wide1]
     if first2 == "as" and any(low1[j] in ("so", "as", "such") for j in range(len(low1) - 1)):
         return "[grammar] a comparison is cut from its second term (so many … / as)"
     if first2 in ("when", "where", "whither", "whence") and w1[-1].upos in ("NOUN", "PROPN"):
@@ -1561,6 +1575,13 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # call your king, / am") is a named exception to m40 - the bar does not reach it
     reiterated = rel == "appos" and gov is not None and (gov.deprel or "").startswith("nsubj") and (
         (t.lemma or "").lower() == (gov.lemma or "").lower() or first2 == "even")
+    # SEAM_BARE_PRON, m105 (framework l.26, l.74 as amended by atu-method 3b7e1ec): a subject never ends a line alone -
+    # the break right after the subject's head, before its aside, is a RULED bar, not m40's weight ("that Alma, / who
+    # had fled" is barred; the aside's resumption "…king Noah, / repented" is the break m105 licenses). a63 (a)'s
+    # reiterated subject is the named exception. m40's weight keeps only the breaks further inside the subject
+    if BARE_PRON and not reiterated and rel in ("appos", "acl") and gov is not None \
+            and (gov.deprel or "").startswith(("nsubj", "csubj")) and gov.head and int(gov.head) > i:
+        return "[ruling m105] a subject never ends a line alone: no break before its aside (that Alma, / who had fled)"
     def first_word(k, seen=()):
         ws = [k] if by[k].upos != "PUNCT" else []
         ws += [f for c in kids[k] if c not in seen for f in [first_word(c, seen + (k,))] if f is not None]
@@ -3033,6 +3054,7 @@ F_PARTS = set(os.environ.get("SEAM_F_PARTS", "a63,m37").split(","))
 F_A63 = os.environ.get("SEAM_F_A63", "1") == "1"
 REL_END = os.environ.get("SEAM_REL_END", "0") == "1"   # the Ether 1:43 drift hold: a relative's end outranks inside
 REL_END_LOG = set()
+BAR_SENT = os.environ.get("SEAM_BAR_SENT", "0") == "1"   # Jacob 4:13: a word-anywhere bar reads from the sentence start
 ELLIPSIS = os.environ.get("SEAM_ELLIPSIS", "0") == "1"   # the Alma 46:40 drift hold: an elliptical conjunct's adjunct
 ELLIPSIS_LOG = set()
 
@@ -3612,6 +3634,39 @@ def calibrate_new(get):
     # SEAM_GROUP_F (w75): a63 keeps its +1 for 1 Ne 7:8 "I, / your younger brother" (an appositive with dependents)
     # and drops it for 1 Ne 13:16 "I, / Nephi" (a bare name); m37 (c) keeps its -3 for 1 Ne 13:7 "gold, / and silver"
     # (lexicalized: 27 corpus pairs) and drops it for "gold ... / and silks" (1 pair, not given)
+    # SEAM_BAR_SENT: Jacob 4:13's seam before "as they really will be", scored inside the sub-line "and of things as
+    # they really will be;", is barred as it is inside the full line; 1 Ne 1:5 "… my father, Lehi, / as he went forth"
+    # has no so / as / such before it in its sentence and is not
+    if BAR_SENT:
+        def comp_bar(bk, cv, start, end, before):
+            lines, sents = get(bk, cv)
+            j_ = " ".join(lines)
+            vv = Verse([j_], sents)
+            a_, b_ = len(al(j_[:j_.index(start)])), len(al(j_[:j_.index(end) + len(end)]))
+            o = len(al(j_[:j_.index(before)]))
+            c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+            assert c, f"calibration: SEAM_BAR_SENT - no seam at {bk} {cv} before '{before}'"
+            return any("comparison is cut" in w for w in score(vv, a_, o, b_, *c[0])[2])
+        assert comp_bar("jacob", (4, 13), "and of things as they really will", "really will be;", " as they really will be"), \
+            "calibration: SEAM_BAR_SENT must bar Jacob 4:13 'and of things / as they really will be' inside the sub-line"
+        assert not comp_bar("1nephi", (1, 5), "Wherefore it came to pass", "in behalf of his people.", " as he went forth"), \
+            "calibration: SEAM_BAR_SENT must not bar 1 Ne 1:5 'Lehi, / as he went forth'"
+    # SEAM_BARE_PRON, m105 + m117: Mosiah 18:1 "that Alma, / who had fled" is barred (m105) and its resumption "…king
+    # Noah, / repented" stays licensed; 1 Ne 16:23 "that I, Nephi, / did make" is barred (m117: a bare name)
+    if BARE_PRON:
+        def seam_why(bk, cv, before):
+            lines, sents = get(bk, cv)
+            j_ = " ".join(lines)
+            vv = Verse([j_], sents)
+            o = len(al(j_[:j_.index(before)]))
+            c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+            return score(vv, 0, o, len(al(j_)), *c[0]) if c else (None, 0, ["no seam"])
+        r = seam_why("mosiah", (18, 1), " who had fled")
+        assert r[0] is None and any("m105" in w for w in r[2]), f"calibration: m105 must bar Mosiah 18:1 'Alma, / who' ({r})"
+        r = seam_why("mosiah", (18, 1), " repented of his sins")
+        assert r[0] is not None, f"calibration: m105 must leave Mosiah 18:1's resumption '/ repented' licensed ({r})"
+        r = seam_why("1nephi", (16, 23), " did make out of wood")
+        assert r[0] is None, f"calibration: m117 must bar 1 Ne 16:23 'I, Nephi, / did make' ({r})"
     # SEAM_SA_DEFAULT: the Open-Work engine-gap cases split by default (framework l.80) - Mosiah 12:8 "except they
     # repent / I will utterly destroy";
     # with the sent part, Mormon 2:9's two sentences on one input line. Anchors and a19 joins are REPORTED at risk
@@ -3681,9 +3736,10 @@ def calibrate_new(get):
             c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
             assert c, f"calibration: SEAM_GROUP_F - no seam at {bk} {cv} before '{after}'"
             return " ".join(score(vv, 0, o, len(al(j_)), *c[0])[2])
-        if F_ON("a63"):
+        if F_ON("a63") and not BARE_PRON:
             assert "[tendency a63]" in why_at("1nephi", (7, 8), " your younger brother"), \
                 "calibration: SEAM_GROUP_F a63 must keep 1 Ne 7:8 'I, / your younger brother'"
+        if F_ON("a63"):
             assert "[tendency a63]" not in why_at("1nephi", (13, 16), " Nephi, beheld"), \
                 "calibration: SEAM_GROUP_F a63 must drop 1 Ne 13:16 'I, / Nephi'"
         if F_ON("m37"):

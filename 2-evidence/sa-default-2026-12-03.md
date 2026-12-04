@@ -40,6 +40,18 @@ Added-break triage tables: `sa-default-2026-12-03/added-*.md` (our lines only; S
 - **Oral band.** Only 32 breaks, and they split evenly against Skousen. Most are breaks a weight was holding (next section).
 - **`under`.** It moves away from Skousen (241 / 396) and makes 395 lines of 4 words or fewer in the silent band. It waits for its own lens pass, as planned.
 
+## The lens configuration: over + sent, M119 and m105 / m117 on
+
+After atu-method's ruling that m105 is a bar (`SEAM_BARE_PRON`, see `m105-m117-bar-sent-2026-12-03.md`). Table: `sa-default-2026-12-03/added-over-sent-m119-bp.md`, against M119 + BARE_PRON without the flag.
+
+| band | breaks added (removed) | verses | new lines ≤ 4 words | input lines with 2+ S-a added | Skousen raw | excluded |
+|---|---|---|---|---|---|---|
+| oral | 23 (4) | 22 | 11 | 1 | 15 / 8 | 15 / 8 |
+| silent | 938 (10) | 874 | 152 | 8 | 708 / 229 | 661 / 204 |
+
+- All 11 oral m40 overrides return to joined, Mosiah 18:1 among them. No anchor or must-not changes against the run without the flag.
+- Mosiah 18:25 "and to worship" (m106's pair) is split in every run, the plain default included. It predates this flag: PAIR_N has been off since m106's audits failed.
+
 ## What the oral band shows: the weights that were holding rulings
 
 Of the 25 `over` breaks in the oral band, the weights the default overrode were:
