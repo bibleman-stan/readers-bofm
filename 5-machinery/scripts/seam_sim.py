@@ -1481,10 +1481,16 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             return "[grammar] a that relative defines its noun (w47; Quirk §17.22)"
         # rev 4: a w47 defining cue is never overridden by a describes call - a head led by
         # that / those / such points ahead to the clause
-        if (gov.form or "").lower() in ("those", "that", "these", "such") or any(
-                (by[k].form or "").lower() in ("that", "those", "such", "same", "these") and (by[k].deprel or "") == "det"
+        # w75 group B (SEAM_HEAD_WEIGHT): w47 names only that / those / such - "these" and "same" go - and an [ours]
+        # cue is a weight, not a bar
+        heads = ("those", "that", "such") if HEAD_WEIGHT else ("those", "that", "these", "such")
+        dets = ("that", "those", "such") if HEAD_WEIGHT else ("that", "those", "such", "same", "these")
+        if (gov.form or "").lower() in heads or any(
+                (by[k].form or "").lower() in dets and (by[k].deprel or "") == "det"
                 for k in kids[int(gov.id)]):
-            return "[ours] a head led by that / those / such is defined by its clause (w47)"
+            if not HEAD_WEIGHT:
+                return "[ours] a head led by that / those / such is defined by its clause (w47)"
+            wts.append((-2, "[ours w47] a head led by that / those / such: defined by its clause (-2)"))
         if ck in IDENTIFIED:
             return "[grammar] a relative that defines its noun (v3: both readers, a70)"
         if any((by[k].form or "").lower() == "having" and (by[k].deprel or "").startswith("aux") for k in kids[int(t.id)]):
@@ -1510,7 +1516,10 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             return "[undecided] a relative may define its noun or describe it - the words cannot tell (v4)"
     if rel == "acl" and gov is not None and gov.upos in ("NOUN", "PRON") and not amplified and not _named(gov, by, kids, i) \
             and clause_key(by, kids, int(t.id)) not in DESCRIBED:
-        return "[undecided] a participle may define its noun or describe it - the words cannot tell (v4)"
+        if not PART_WEIGHT:
+            return "[undecided] a participle may define its noun or describe it - the words cannot tell (v4)"
+        # w75 group B (SEAM_PART_WEIGHT): where the words cannot decide, a weight, not a bar
+        wts.append((-2, "[undecided w60] a participle may define its noun (-2)"))
     # a63 (a), Stan 2026-12-02: a reiterated subject with an apposition ("And I, / even I, whom ye
     # call your king, / am") is a named exception to m40 - the bar does not reach it
     reiterated = rel == "appos" and gov is not None and (gov.deprel or "").startswith("nsubj") and (
@@ -2289,7 +2298,10 @@ def score(v, a, o, b, tys, s, i):
     """(score or None if barred, rank, reasons) for a split of the line span [a, b) at offset o."""
     first, second = v.toks(a, o), v.toks(o, b)
     w1 = [t for t in first if t.upos != "PUNCT"]; w2 = [t for t in second if t.upos != "PUNCT"]
-    if len(w1) < MIN_SIDE or len(w2) < MIN_SIDE:
+    short_side = len(w1) < MIN_SIDE or len(w2) < MIN_SIDE
+    # w75 group B (SEAM_MIN_WEIGHT): the 3-word floor becomes a weight - its citation (Nasselqvist p.130) counts
+    # Greek syllables of a comma, and Marschall pp.146-147 rejects any floor; an empty side is still refused
+    if short_side and (not MIN_WEIGHT or not w1 or not w2):
         return None, 0, ["a side under 3 words"]
     h, by, kids, span = _unit_head(s, i)
     t = by[h]
@@ -2307,6 +2319,8 @@ def score(v, a, o, b, tys, s, i):
     sc, why = max(rank, 1), [f"{'/'.join(sorted(tys))} rank {rank}"]
     for d, r in wts:
         sc += d; why.append(r)
+    if short_side:
+        sc -= MIN_PEN; why.append(f"[w75 B] a side under 3 words (-{MIN_PEN})")
     # a63: an appositive to a subject ("And I, / even I, whom ye call your king") - its own unit
     if rel == "appos" and gov is not None and (gov.deprel or "").startswith("nsubj"):
         sc += W["a63"]; why.append(f"[tendency a63] appositive to a subject (+{W['a63']})")
@@ -2347,6 +2361,8 @@ def score(v, a, o, b, tys, s, i):
             # w48's other half: all or none. A member that cannot stand as a line (under 3 words:
             # "and redemption,") holds the whole series; members sharing the first one's determiner
             # belong to the first unit ("the power, and sufferings, and death of Christ", Mosiah 18:2)
+            # [ours] calibration on Stan's Mosiah 18:9 (w78); Levelt p.386 points the other way (listing intonation,
+            # one phrase per member); a weight, never more without a source
             DETS = ("det", "nmod:poss")
             first_det = any((by[k].deprel or "") in DETS for k in kids[hh])
 
@@ -2364,8 +2380,9 @@ def score(v, a, o, b, tys, s, i):
                      and (words(k) < MIN_SIDE or (W48_PHRASE and (not W48_NP or np_member(k)) and not any(
                          (by[c].deprel or "").split(":")[0] in ("nmod", "amod", "acl", "obl", "obj", "nummod", "compound")
                          for c in kids[k])))]
-            # SEAM_W48_PHRASE (atu-method on eb4dec1, measured not adopted): a member with no phrase of
-            # its own cannot take a line either ("and in all things", Mosiah 18:9, Stan's line)
+            # SEAM_W48_PHRASE (on by default): a member with no phrase of its own cannot take a line either ("and in
+            # all things", Mosiah 18:9, Stan's line). [ours] calibration on Stan's Mosiah 18:9 (w78); Levelt p.386
+            # points the other way (listing intonation, one phrase per member); a weight, never more without a source
             if short:
                 sc -= 2; why.append("[ours w48] all or none: a member cannot stand as a line (-2)")
         # a member with a dependent of its own carries a separate idea unit (Hoek-2018 p.363;
@@ -2922,6 +2939,10 @@ def _simulate_all(lines, sents, band):
 
 
 VETO_FRAME = os.environ.get("SEAM_VETO_FRAME", "0") == "1"
+MIN_WEIGHT = os.environ.get("SEAM_MIN_WEIGHT", "0") == "1"   # w75 group B: the 3-word floor as a weight
+HEAD_WEIGHT = os.environ.get("SEAM_HEAD_WEIGHT", "0") == "1"   # w75 group B: the those/such head as a weight
+PART_WEIGHT = os.environ.get("SEAM_PART_WEIGHT", "0") == "1"   # w75 group B: the undecided participle as a weight
+MIN_PEN = int(os.environ.get("SEAM_MIN_PEN", "3"))              # its size: a starting value [ours]
 R7_PASSED_W74 = False   # set True only when R7 (or C5) passes w74 (b)'s 0.90 per opener
 W48_NP = os.environ.get("SEAM_W48_NP", "0") == "1"           # w77: the phrase test for noun / PP members only
 W48_MEMBER = os.environ.get("SEAM_W48_MEMBER", "0") == "1"   # w77: the hold weighs only the member broken off
