@@ -292,6 +292,11 @@ def seams(sent):
         # a clause on "be" has its predicate noun or adjective as head ("which should be a sign",
         # 1 Ne 19:10): a cop dependent makes it a clause (found by the stripped-parse check)
         copular = any((by[k].deprel or "").split(":")[0] == "cop" for k in kids[i])
+        # SEAM_WO_CLAUSE (atu-method 2026-12-04): "wo unto X" is a verbless clause with an understood "be" (footnote 5);
+        # seam_sim's repair_wo_clause makes its predicate the head with "wo" as nsubj - a clause like a copular one
+        if os.environ.get("SEAM_WO_CLAUSE", "0") == "1" and any(
+                (by[k].deprel or "").startswith("nsubj") and (by[k].form or "").lower() == "wo" for k in kids[i]):
+            copular = True
         if rel in CLAUSAL and (t.upos in ("VERB", "AUX") or rel == "parataxis" or copular) and kids[i]:
             add(lo, "S-a")
             # the far edge of a clause is a clause seam only when the clause is not inside a phrase:

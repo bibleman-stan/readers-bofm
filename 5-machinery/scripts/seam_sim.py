@@ -587,6 +587,8 @@ class Verse:
         for s in sents:
             repair_frame_time(s)
             repair_save_clause(s)
+            if WO_CLAUSE:
+                repair_wo_clause(s)
             repair_lemmas(s)        # m101 rev 3: irregular pasts the parse lemmatized as themselves
             if LEMMA_FIX:
                 repair_malformed_lemmas(s)
@@ -1022,6 +1024,56 @@ def repair_save_clause(s):
             continue
         t.head, t.deprel = str(h), "mark"
         pr.head, pr.deprel = str(h), "nsubj"
+
+
+# SEAM_WO_CLAUSE (atu-method's ruling 2026-12-04 on the SA batch's 2 Ne 25:14 check; an application of CONJ_CLAUSE (6)
+# and framework footnote 5's understood copula): "wo unto X" is a verbless clause, not a noun phrase
+WO_CLAUSE = os.environ.get("SEAM_WO_CLAUSE", "0") == "1"
+
+
+def repair_wo_clause(s):
+    """"wo unto X" (the noun "wo" with an unto-phrase of its own) is a verbless clause with an understood "be": "wo" is
+    its subject and the unto-phrase its predicate. Re-shape it as UD's verbless clause - the unto-phrase's nominal heads
+    it, "wo" is its nsubj, and the subordinator / coordinator hung on "wo" moves to the head (a "for" tagged as a
+    preposition becomes the mark). Simulation only; the live parse is a61's. The parse read 2 Ne 25:14 "; for wo unto
+    them that fight against God" as a PP on "destroyed", so the reason clause was typed S-h."""
+    by = {int(t.id): t for t in s if str(t.id).isdigit()}
+    kids = {}
+    for t in by.values():
+        if t.head and int(t.head) in by:
+            kids.setdefault(int(t.head), []).append(int(t.id))
+    for w, t in sorted(by.items()):
+        if (t.form or "").lower() != "wo" or t.upos not in ("NOUN", "INTJ", "PROPN"):
+            continue
+        pr = next((c for c in kids.get(w, []) if c > w and (by[c].deprel or "").split(":")[0] in ("nmod", "obl")
+                   and any((by[m].form or "").lower() == "unto" and (by[m].deprel or "") == "case" for m in kids.get(c, []))), None)
+        if pr is None:
+            continue
+        old_h, old_rel = t.head, (t.deprel or "")
+        if old_h and int(old_h) in by and _in_sub(by, int(old_h), pr):
+            continue                                    # never make a cycle
+        rel0 = old_rel.split(":")[0]
+        new_rel = old_rel if rel0 in ("root", "conj", "parataxis", "advcl", "ccomp", "acl") else "advcl"
+        by[pr].head, by[pr].deprel = old_h, new_rel
+        t.head, t.deprel = str(pr), "nsubj"
+        # the unto-phrase keeps its own dependents (the ruling): a relative word right after its nominal belongs to it,
+        # though the parse hung the relative clause further on ("wo unto them that fight against God", 2 Ne 25:14:
+        # "that fight" read as a noun phrase on "destroyed") - the relative's head joins the nominal as acl:relcl
+        rw = by.get(pr + 1)
+        if rw is not None and (rw.form or "").lower() in ("that", "who", "whom", "which", "whoso", "whosoever") \
+                and rw.head and int(rw.head) in by and int(rw.head) > pr + 1 and not _in_sub(by, int(rw.head), pr):
+            rh = by[int(rw.head)]
+            if not (rh.head and int(rh.head) in by and _in_sub(by, int(rh.head), pr)):     # hung outside the phrase
+                rh.head, rh.deprel = str(pr), "acl:relcl"
+                if (rw.deprel or "").split(":")[0] == "det":
+                    rw.deprel = "nsubj"
+        for c in kids.get(w, []):
+            x = by[c]
+            r_ = (x.deprel or "").split(":")[0]
+            if c < w and r_ in ("case", "mark") and (x.form or "").lower() in ("for", "because"):
+                x.head, x.deprel = str(pr), "mark"
+            elif c < w and r_ == "cc":
+                x.head = str(pr)
 
 
 def repair_frame_time(s):
@@ -5152,6 +5204,16 @@ def calibrate_new(get):
             assert _g6_not_sa(s_, i_), "calibration: G6 - Mosiah 18:14 '/ rejoicing' is no clause seam for the S-a default"
             (ty_, s_, i_), _r = g_why("1nephi", (2, 3), " wherefore he did")
             assert not _g6_not_sa(s_, i_), "calibration: G6 - 1 Ne 2:3 '/ wherefore he did' is a clause seam"
+    # SEAM_WO_CLAUSE: 2 Ne 25:14 "…destroyed again; / for wo unto them that fight against God" - a verbless reason clause
+    # (M119's site) is typed S-a and splits in both bands (atu-method's ruling 2026-12-04)
+    if WO_CLAUSE:
+        globals()["CURRENT_VERSE"] = "2nephi 25:14"
+        for band in BANDS:
+            out_ = [x.strip() for x in simulate(*get("2nephi", (25, 14)), band)[0]]
+            assert any(x.startswith("for wo unto them") for x in out_), f"calibration: SEAM_WO_CLAUSE must split 2 Ne 25:14 ({band}: {out_})"
+            assert not any(x.startswith("that fight against God") for x in out_), \
+                f"calibration: SEAM_WO_CLAUSE must keep 'them that fight' whole at 2 Ne 25:14 ({band}: {out_})"
+        globals()["CURRENT_VERSE"] = None
     # SEAM_G7: 2 Ne 4:12's "… which was in him, / he waxed old" is not a complement cut (the a73 frame's "pass" governs
     # nothing); 1 Ne 1:8 "he thought / he saw God" still is
     if G7:
