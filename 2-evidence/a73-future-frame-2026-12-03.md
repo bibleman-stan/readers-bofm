@@ -38,3 +38,31 @@ Text integrity 0 in both bands; the default output is unchanged.
 - **The 2 aways are frame joins** where Skousen keeps the frame on its own: 2 Ne 14:3 and 2 Ne 17:22.
 
 Default off. To both lenses.
+
+## Lens verdict and v2 (2026-12-03)
+
+**Both lenses: cleared, with holds.** All 18 oral joins pass.
+- **Held in the silent band** (`FRAME_FUTURE_HELD`, at flag-off output): 2 Ne 10:8, 2 Ne 24:3, Mosiah 12:8.
+  - These changes do not come from the frame join. a73 (2)'s no-count rule lowers the size pressure, so a split elsewhere in the line is no longer taken.
+  - In 2 Ne 10:8 and 24:3 a three-member series ends up broken unevenly (w48).
+  - In Mosiah 12:8 an S-a break is lost; the engine takes S-a on size where l.80 says by default (Open-Work).
+  - Release with the THRESHOLD refit.
+- **A referential *it* is no frame.** Two guards, both calibrated must-nots:
+  - after a complementizer ("I know that it shall come to pass;", 2 Ne 26:10);
+  - when the sentence ends right after "pass", framing nothing ("…, it shall come to pass.", Hel 10:10).
+  - My v1 claim that only non-*it* subjects occur was false.
+
+**Corrections to the v1 text above:**
+- **Skousen, raw and with overridden verses excluded:**
+
+| band | raw | overridden excluded |
+|---|---|---|
+| oral | 14 / 4 | 14 / 2 |
+| silent | 10 / 2 | 10 / 1 (with the holds) |
+
+- **The four oral aways** are 2 Ne 13:24, 14:3, 17:22 and 29:14. So "Skousen sides with all four knock-ons" was false for 29:14.
+- **The knock-on mechanism is the no-count rule**, not "a generator break not restored": v4-assembled has those lines whole.
+
+**v2 against v1:** the oral band is identical; in the silent band only the three held verses return to flag-off.
+
+**The Decision-Log's a73 row is annotated:** w66 (1) made a73 a strong default; the row had still said "a grammar bar".

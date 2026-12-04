@@ -2522,8 +2522,38 @@ _FRAME_LEAD = ("and", "but", "now", "thus")
 # a73 future form (atu-method, 2026-12-03): "it shall come to pass" is the same construction as "it came to pass" -
 # extraposed it, come to pass, the framed clause - only the tense differs (2 Ne 24:4 "And it shall come to pass /")
 FRAME_FUTURE = os.environ.get("SEAM_FRAME_FUTURE", "0") == "1"
-_FRAME = re.compile(r"^\W*(?:(?:and|but|now|thus)[\s,]+)*it\s+" + (r"(?:came|shall\s+come|will\s+come)" if FRAME_FUTURE else "came")
-                    + r"\s+to\s+pass\W*$", re.I)
+# held at flag-off output (both lenses, 2026-12-03): the no-count rule lowers the size pressure and a split elsewhere
+# is no longer taken - 2 Ne 10:8 and 24:3 (a three-member series broken unevenly, w48), Mosiah 12:8 (an S-a break
+# lost; the engine takes S-a on size where l.80 says by default - Open-Work). Release with the THRESHOLD refit
+FRAME_FUTURE_HELD = {("2nephi 10:8", "silent"), ("2nephi 24:3", "silent"), ("mosiah 12:8", "silent")}
+
+
+def _future_on():
+    return FRAME_FUTURE and (CURRENT_VERSE, CURRENT_BAND) not in FRAME_FUTURE_HELD
+
+
+_FRAME_PAST = re.compile(r"^\W*(?:(?:and|but|now|thus)[\s,]+)*it\s+came\s+to\s+pass\W*$", re.I)
+_FRAME_ALL = re.compile(r"^\W*(?:(?:and|but|now|thus)[\s,]+)*it\s+(?:came|shall\s+come|will\s+come)\s+to\s+pass\W*$", re.I)
+
+
+class _FrameRe:
+    """The frame-line pattern; the future form only where SEAM_FRAME_FUTURE applies to this verse and band."""
+    def match(self, line):
+        return (_FRAME_ALL if _future_on() else _FRAME_PAST).match(line)
+
+
+_FRAME = _FrameRe()
+
+
+def _frames_nothing(v, a, o):
+    """v2: the future form whose sentence ends right after "pass" frames nothing - a referential "it" ("…, it shall
+    come to pass.", Hel 10:10)."""
+    toks = [x for x in v.toks(a, o) if x.upos != "PUNCT"]
+    p = next((x for x in reversed(toks) if (x.form or "").lower() == "pass"), None)
+    if p is None:
+        return False
+    s = next((sn for sn in v.sents if any(x is p for x in sn)), None)
+    return s is not None and not any(x.upos != "PUNCT" and str(x.id).isdigit() and int(x.id) > int(p.id) for x in s)
 
 
 def frame_len(ws):
@@ -2531,15 +2561,17 @@ def frame_len(ws):
     5 for the future "it shall / will come to pass" (SEAM_FRAME_FUTURE), else 0."""
     if ws[:4] == ["it", "came", "to", "pass"]:
         return 4
-    if FRAME_FUTURE and len(ws) >= 5 and ws[0] == "it" and ws[1] in ("shall", "will") and ws[2:5] == ["come", "to", "pass"]:
+    if _future_on() and len(ws) >= 5 and ws[0] == "it" and ws[1] in ("shall", "will") and ws[2:5] == ["come", "to", "pass"]:
         return 5
     return 0
 
 
 def frame_tail(ws):
     """Do the words end with the a73 frame?"""
-    return ws[-4:] == ["it", "came", "to", "pass"] or (FRAME_FUTURE and len(ws) >= 5 and ws[-5] == "it"
-                                                      and ws[-4] in ("shall", "will") and ws[-3:] == ["come", "to", "pass"])
+    # v2: a referential "it" after a complementizer is no frame ("I know that it shall come to pass;", 2 Ne 26:10)
+    return ws[-4:] == ["it", "came", "to", "pass"] or (_future_on() and len(ws) >= 5 and ws[-5] == "it"
+                                                      and ws[-4] in ("shall", "will") and ws[-3:] == ["come", "to", "pass"]
+                                                      and not (len(ws) >= 6 and ws[-6] == "that"))
 
 
 def frame_words(words):
@@ -2653,7 +2685,7 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             left_w = [x.form.lower() for x in v.toks(a, o) if x.upos != "PUNCT"]
             if left_w and left_w[-1] == "that":
                 left_w = left_w[:-1]     # "And it came to pass that / before the dawn" (Alma 56:39) too
-            if frame_tail(left_w):
+            if frame_tail(left_w) and not (left_w[-4] in ("shall", "will") and _frames_nothing(v, a, o)):
                 if W57D == "0":
                     continue    # a73 [grammar]: the frame is never cut from the clause it frames
                 frame_end = True    # w66 (1): a strong default - heavily penalized, not barred
@@ -3347,6 +3379,13 @@ def calibrate_new(get):
             "which are spiritual which shall come to pass".split()), "calibration: SEAM_FRAME_FUTURE - frame test"
         assert not _FRAME.match("Behold, are they to be understood according to things which are spiritual, which shall come to pass"), \
             "calibration: SEAM_FRAME_FUTURE - 1 Ne 22:1's 'which shall come to pass' is no frame"
+        # v2: a referential "it" is no frame - 2 Ne 26:10 (after a complementizer), Hel 10:10 (frames nothing)
+        assert not frame_tail("i know that it shall come to pass".split()), "calibration: SEAM_FRAME_FUTURE - 2 Ne 26:10"
+        lines, sents = get("helaman", (10, 10))
+        j_ = " ".join(lines)
+        k_ = j_.index("it shall come to pass") + len("it shall come to pass")
+        vv = Verse([j_], sents)
+        assert _frames_nothing(vv, 0, len(al(j_[:k_]))), "calibration: SEAM_FRAME_FUTURE - Hel 10:10 frames nothing"
     # SEAM_SHARED_OBJ (Stan on 1 Ne 1:6): "and he saw / and heard much" is barred (a shared object); a pair whose
     # verbs each have their own object still splits - 1 Ne 16:39 "and did speak many words unto them, / and did
     # chasten them exceedingly"; and an intransitive first verb never shares ("see" transitive, "fall" not)
