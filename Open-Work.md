@@ -247,3 +247,4 @@ until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
   - Alma 17:29 "this his heart" read as an object;
   - Mormon 6:15, whose "and" is hung on "fallen", so no seam opens before "a few who had deserted";
   - Mosiah 15:22, two nsubj on "come".
+- **Standing report, from Mormon 3:16 (atu-method, DO_AS read):** "the things which I saw / and heard" (a short pair split inside a relative; V2 / PAIR_SCORE territory); "and I did stand / as an idle witness" (*stand* + a predicative *as*-phrase: check whether it is l.61's open complement; not DO_AS's class). Also the short-line list: Alma 44:11 "except ye depart" (a 3-word clause line, PREP_LIST) for Stan's gold.

@@ -264,8 +264,7 @@ And now, in the first place, he hath created you,
 and granted unto you your lives, for which ye are indebted unto him.
 
 2:24
-And secondly, he doth require that ye should do
-as he hath commanded you;
+And secondly, he doth require that ye should do as he hath commanded you;
 for which if ye do,
 he doth immediately bless you;
 and therefore he hath paid you.
@@ -281,8 +280,7 @@ yet ye were created of the dust of the earth;
 but behold, it belongeth to him who created you.
 
 2:26
-And I,
-even I, whom ye call your king, am no better than ye yourselves are; for I am also of the dust.
+And I, even I, whom ye call your king, am no better than ye yourselves are; for I am also of the dust.
 And ye behold that I am old,
 and am about to yield up this mortal frame to its mother earth.
 
@@ -2550,7 +2548,8 @@ And he taught them privately, that it might not come to the knowledge of the kin
 And many did believe his words.
 
 18:4
-And it came to pass that as many as did believe him did go forth to a place which was called Mormon,
+And it came to pass that as many as did believe him did go forth
+to a place which was called Mormon,
 having received its name from the king,
 being in the borders of the land
 having been infested, by times or at seasons, by wild beasts.
