@@ -54,6 +54,12 @@ def find(sent):
         dets = [(by[c].form or "").lower() for c in kids.get(n, []) if (by[c].deprel or "").startswith("det")]
         if (t.lemma or "").lower() not in ABSTRACT and (t.form or "").lower() not in ABSTRACT and "these" not in dets:
             continue
+        # complex subordinators, not candidates (atu-method's ruling 2026-12-04, [ours]): "to the intent that" (purpose, a21;
+        # Quirk p.998 "in order that") and "on condition that" (conditional, S-a like "if")
+        w = lambda j: (by[j].form or "").lower() if j in by else ""
+        if (w(n) == "intent" and w(n - 1) == "the" and w(n - 2) == "to" and w(n + 1) == "that") or \
+                (w(n) in ("condition", "conditions") and w(n - 1) == "on" and w(n + 1) == "that"):
+            continue
         phrase_end = max(j for j in ss._sub_ids(n, kids) if j in by and by[j].upos != "PUNCT")
         # the head's chain of governors (its clause), two steps up
         chain, a = [n], t
@@ -61,8 +67,9 @@ def find(sent):
             if not a.head or int(a.head) not in by:
                 break
             a = by[int(a.head)]; chain.append(int(a.id))
+        quals = []
         for k in sorted(by):
-            if k <= n or k > phrase_end + 14:
+            if k <= n:
                 continue
             c = by[k]
             marks = [m for m in kids.get(k, []) if (by[m].deprel or "") == "mark" and (by[m].form or "").lower() == "that"]
@@ -70,15 +77,30 @@ def find(sent):
                 continue
             governs_head = k in chain[1:]          # the parse makes the that-clause govern the head ("for this cause, that my
             #                                        covenants may be fulfilled", 2 Ne 10:15: "cause" obl of "fulfilled")
-            if not governs_head and (not c.head or int(c.head) not in chain):
+            # a later that-clause hung on an earlier verb-complement clause also qualifies ("suffered that ye should be
+            # preserved, that I might inquire", Mosiah 7:11: "inquire" hangs on "preserved")
+            nested = c.head and int(c.head) in {q["clause"] for vc, q in quals if vc} \
+                and (by[int(c.head)].lemma or "").lower() not in ss.SAYKNOW
+            # ... but not the complement of a say / know verb inside it ("that ye may know that ye must all stand",
+            # Mormon 3:20 - "stand" is what they know, not the content of "this cause")
+            if not governs_head and not nested and (not c.head or int(c.head) not in chain):
                 continue
             first = min(marks) if governs_head else min(j for j in ss._sub_ids(k, kids) if j in by and by[j].upos != "PUNCT")
-            if first <= n:
+            # the window is measured on where the clause starts ("that"), not its head (3 Ne 21:6: "repent" lies 16 on)
+            if first <= n or first > phrase_end + 20:
                 continue
+            # the wiki's revision (86f067a+): a verb's complement standing between the head and the clause is not the
+            # candidate ("for this cause … suffered that I should…, that I might inquire", Mosiah 7:11: the clause that goes
+            # with "cause" is the second) - it is passed over when a later that-clause qualifies; a lone one stays (Mormon
+            # 3:20 "for this cause I write unto you, that ye may know" - parsed ccomp of "write", the only clause)
+            verb_compl = not nested and (c.deprel or "").split(":")[0] == "ccomp" and c.head and int(c.head) in by and n < int(c.head) < first \
+                and by[int(c.head)].upos in ("VERB", "AUX")
             gap = [j for j in range(phrase_end + 1, first) if j in by and by[j].upos != "PUNCT"]
-            out.append({"n": n, "first": first, "attach": ("governs the head (" + attach(c) + ")") if governs_head else attach(c) + ("" if int(c.head) == n else f" (hung on '{by[int(c.head)].form}')"),
-                        "separated": bool(gap), "these": "these" in dets})
-            break
+            quals.append((verb_compl, {"clause": k, "n": n, "first": first, "attach": ("governs the head (" + attach(c) + ")") if governs_head else attach(c) + ("" if int(c.head) == n else f" (hung on '{by[int(c.head)].form}')"),
+                                       "separated": bool(gap), "these": "these" in dets}))
+        if quals:
+            pick = next((q for vc, q in quals if not vc), None) if quals[0][0] else quals[0][1]
+            out.append(pick or quals[0][1])
     return out
 
 
