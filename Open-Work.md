@@ -168,7 +168,7 @@ Skousen column (Ether 1:43 must reach "/ upon"), then the two-lens audit. Queued
    worship is the pair; "assemble" restates "gather"), and "that they should gather" is read as a
    complement of "set apart" (purpose-as-ccomp); Mosiah 18:3 "as many as" is the fronted object of
    "teach", not an advmod; 2 Ne 27:27 two sentences run together ("he made me not? Or shall …" now
-   share a line); Alma 23:6 root "sure" (the forced break falls in "Ammon / and his brethren"). Added 2026-12-04 (atu-method, SEAM_LINE_END): **3 Ne 12:37** "for" is the mark of "cometh" (parsed ADP), and "yea / nay" hang under "be"; the verse is pinned in final-pins.json until this lands, then the pin comes off.
+   share a line); Alma 23:6 root "sure" (the forced break falls in "Ammon / and his brethren"). Added 2026-12-04 (atu-method, SEAM_LINE_END): **3 Ne 12:37** "for" is the mark of "cometh" (parsed ADP), and "yea / nay" hang under "be"; the verse is pinned in final-pins.json until this lands, then the pin comes off. Added 2026-12-04 (SEAM_D3B_FRONT's reach): **Alma 12:13** "insomuch" (of "insomuch that it has not been found in us") hangs on "awful" instead of the protasis, so "/ then will our state be awful" takes a result join-default.
 7b. **Rebuilt on w60 without the comma, done** (8839848 and the commit after it; framework:
    *"A binding boundary that flips on a comma is a punctuation-driven decision and is
    forbidden"*). D4 register weight on pairs only (m102). Test (2)'s cases settled by two rounds
