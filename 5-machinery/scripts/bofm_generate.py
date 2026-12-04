@@ -1117,9 +1117,11 @@ def verse_atu_lines(verse_text, sentences, stage="v2"):
         base = _verse_atu_lines_mech(verse_text, sentences, stage)
     lines = _verse_atu_lines_mech(verse_text, sentences, stage)
     out = _decisions.post(base, lines)
-    # a36 (a): a sentence-initial "For" is judged by its job, not by the full stop
-    out = _decisions.for_job_join(out, verse_text, sentences,
-                                  lambda toks: len(clause_atoms(Sent(toks))))
+    # a36 (a): a sentence-initial "For" is judged by its job, not by the full stop. Retired by m124 (Stan 2026-12-03,
+    # "m124 - a"): a sentence-initial reason "For" follows m119 and splits by default - behind SEAM_M119
+    if os.environ.get("SEAM_M119", "0") != "1":
+        out = _decisions.for_job_join(out, verse_text, sentences,
+                                      lambda toks: len(clause_atoms(Sent(toks))))
     # guard: a subject is never cut from its own predicate
     out = _decisions.remnant_join(out, verse_text, sentences)
     out = _decisions.subject_reunion(out, verse_text, sentences)
@@ -1392,7 +1394,7 @@ V1_OUT_DIR = REPO / "data" / "text-files" / "v1-clauses"
 # generator's output is the simulation's BASE, not the edition: it is written to v4-assembled/ (binding
 # rules + the v4 editorial pins, assembled), and publish_edition.py lays it out with seam_sim.py into
 # v5-published/, which the build and the validators read. Writing here never touches the published text.
-ASSEMBLED_DIR = REPO / "data" / "text-files" / "v4-assembled"
+ASSEMBLED_DIR = Path(os.environ["BOFM_ASSEMBLED_DIR"]) if os.environ.get("BOFM_ASSEMBLED_DIR") else REPO / "data" / "text-files" / "v4-assembled"   # tooling: regenerate into scratch to measure a generator change
 
 
 def _published_target(book):

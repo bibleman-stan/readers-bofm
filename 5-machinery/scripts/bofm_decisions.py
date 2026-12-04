@@ -1518,7 +1518,10 @@ def post(base, lines):
         end_new = (i + 1 < len(L) and st[i + 1] not in bstarts)
         nw = [w.lower() for w in words(L[i + 1])] if i + 1 < len(L) else []
         cw = [w.lower() for w in words(L[i])]
-        x_even_x = len(nw) >= 2 and nw[0] == "even" and cw and nw[1] == cw[-1]
+        # a20's exception ("And I, / even I, …" may stand) retires under m123 (Stan 2026-12-03, "m123 - a"): m105
+        # governs Mosiah 2:26, "And I," no longer stands alone - behind SEAM_M123
+        x_even_x = len(nw) >= 2 and nw[0] == "even" and cw and nw[1] == cw[-1] \
+            and _os_a53.environ.get("SEAM_M123", "0") != "1"
         if len(words(L[i])) < 3 and not x_even_x and (st[i] not in bstarts or end_new) and L[i] not in base:
             if i + 1 < len(L):
                 L[i + 1] = L[i].rstrip() + " " + L[i + 1].lstrip()
