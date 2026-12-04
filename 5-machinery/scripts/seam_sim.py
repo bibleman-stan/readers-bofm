@@ -579,6 +579,15 @@ class Verse:
                         lo += 1
                     if lo in _b and lo > min(_b):
                         ss.setdefault(lo, set()).add(ty)
+            # SEAM_M119 R2: the reason clause's seam falls at its subordinator. When the parse hangs a vocative or an
+            # inverted copula + subject on the clause ("We thank thee, O God, / for we are", Alma 31:28), the clause's
+            # own seam opens before them; one is added at the subordinator itself
+            if M119:
+                for k, x in _b.items():
+                    if (x.form or "").lower() in ("for", "because") and x.upos in ("SCONJ", "CCONJ") \
+                            and (x.deprel or "").split(":")[0] in ("mark", "cc") and x.head and int(x.head) in _b \
+                            and int(x.head) > k and _sp[int(x.head)][0] < k:
+                        ss.setdefault(k, set()).add("S-a")
             # an aside inside a subject is closed where it opens: its far edge, before the subject's
             # verb, is a resumption seam (S-f) - "the king, / having discovered a movement among the
             # people, / sent his servants" (Mosiah 18:32)
@@ -1341,6 +1350,18 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             len(w1) < 2 or (w1[-2].form or "").lower() in ("and", "but", "or", "yea", "now", "for")
             or w1[-2].upos in ("CCONJ", "PUNCT", "INTJ")):
         return "[grammar] a bare pronoun is left at the line's end before its verb (And this / he said)"
+    # SEAM_M119 R4 (Alma 32:25 "for I verily / believe"): a bare pronoun subject followed only by adverbs on its verb is
+    # still a bare subject left at the line's end (l.26). Behind M119, so the shipped output does not move without it
+    if M119 and _bp() and len(w1) >= 2 and lastw.upos == "ADV" and lastw.head and int(lastw.head) >= i:
+        k_ = len(w1) - 1
+        while k_ > 0 and w1[k_].upos == "ADV" and w1[k_].head and int(w1[k_].head) >= i:
+            k_ -= 1
+        pw = w1[k_]
+        if pw.upos == "PRON" and (pw.deprel or "").startswith("nsubj") and pw.head and int(pw.head) >= i and (
+                k_ == 0 or (w1[k_ - 1].form or "").lower() in ("and", "but", "or", "yea", "now", "for")
+                or w1[k_ - 1].upos in ("CCONJ", "PUNCT", "INTJ", "SCONJ")):
+            M119_OUT["R4 bare pronoun + adverb barred"] += 1
+            return "[grammar] a bare pronoun is left at the line's end before its verb, past an adverb (for I verily / believe)"
     # SEAM_BARE_PRON, m117 (framework l.26): a subject with only a bare name in apposition never ends a line - "I, Nephi,
     # / did make" (1 Ne 16:23), "my father, Lehi, / also found" (1 Ne 5:14); a pronoun with a bare name is a bare
     # pronoun subject. The name has no word of its own, so it is no aside with content to resume after (m105)
@@ -2236,6 +2257,14 @@ def r7_failures(v, out):
 BARE_AUX = os.environ.get("SEAM_BARE_AUX", "0") == "1"
 QUOTE = os.environ.get("SEAM_QUOTE", "0") == "1"
 M119 = os.environ.get("SEAM_M119", "0") == "1"   # m119: a finite trailing reason clause is an ordinary clause seam
+# atu-method's verdict on M119 + M123 (2026-12-04): held at A, per band. Oral: 1 Ne 16:35 (the "saying" belongs to the line
+# before), Mosiah 16:2 and Mormon 4:13 (verbless "and this because", l.203's copula default). Silent, while SA_DEFAULT is
+# off: the knock-on joins at clause seams (l.80's gap - a join at a clause seam is never an acceptable side effect)
+# plus the R1-R4 cases the rules do not clear (held, oral): 3 Ne 13:34 "take thought / for the things" (l.61, a prepositional
+# verb - no structural sign without a word list) and 3 Ne 9:13 "O all ye that are spared / because" (l.76, an address-only line)
+M119_HELD = {(v_, "oral") for v_ in ("1nephi 16:35", "mosiah 16:2", "mormon 4:13", "3nephi 13:34", "3nephi 9:13")} | {(v_, "silent") for v_ in (
+    "alma 51:6", "2nephi 12:3", "1nephi 17:12", "mosiah 13:3", "alma 39:9", "3nephi 13:5", "ether 5:1", "moroni 10:25",
+    "2nephi 26:24", "3nephi 27:30", "1nephi 17:41", "ether 3:15", "mosiah 14:9")}
 INSOMUCH_SPLIT = os.environ.get("SEAM_INSOMUCH_SPLIT", "0") == "1"   # F l.127, BOFM-R27 (w67 (a)): insomuch that splits by default
 INSOMUCH_HELD = {("1nephi 16:39", "silent")}   # over-merge lens exclusion; release at the THRESHOLD refit (w75 step 4)
 _DEIXIS = {"i", "me", "my", "mine", "myself", "we", "us", "our", "ours", "thou", "thee", "thy", "thine", "ye", "you",
@@ -2552,6 +2581,67 @@ def is_bare(t, by, kids):
     return not [k for k in kids[int(t.id)] if (by[k].deprel or "").split(":")[0] not in ignore]
 
 
+M119_OUT = Counter()      # why a for / because seam stayed a join under M119 (R1-R4), counted per run
+
+
+def _m119_site(h, w2, by, kids):
+    """m119's site (atu-method's verdict on M119 + M123, 2026-12-04, R1-R4): the seam OPENS on the subordinator
+    (for / because; past a coordinator) of a FINITE clause with its own subject, the clause TRAILS its governor, and
+    no existing bar's form is at the seam. Anything else keeps a21's join-default.
+      R1 "for" + NP / "for to" + infinitive / "for" + gerund / "because of" are no m119 clause (Jacob 5:37, Mosiah
+         13:25, 4:22, Alma 20:29); a "for" the parse tags a preposition is a verb's particle (Mosiah 8:13 "look / for
+         that he ought not", l.61).
+      R2 the break falls AT the subordinator: a vocative or an inverted copula + subject the parse hangs inside the
+         clause stays on the main clause's line (Alma 31:28 "We thank thee, O God, / for we are").
+      R3 a fronted or interposed because is outside m119 (Alma 8:26; Alma 41:10 "Do not suppose, because …, that
+         ye shall"), and so is a predicative one ("neither is it / because", Alma 32:39: the copula's complement).
+      R4 "and (all) this because": the because-clause is the predicate of a verbless clause on the demonstrative;
+         the break goes before "and this", never after it (Mosiah 20:21, Alma 31:38)."""
+    k0 = 1 if len(w2) > 1 and w2[0].upos == "CCONJ" else 0
+    if not w2 or (w2[k0].form or "").lower() not in ("for", "because"):
+        M119_OUT["R2 not at the subordinator"] += 1; return False
+    op = w2[k0]
+    if op.upos not in ("SCONJ", "CCONJ", "ADP") or (op.deprel or "").split(":")[0] not in ("mark", "cc") \
+            or not op.head or int(op.head) not in by or int(op.head) <= int(op.id):
+        M119_OUT["R1 not a subordinator"] += 1; return False
+    ch = int(op.head)
+    if any((by[k].deprel or "") == "fixed" for k in kids.get(int(op.id), [])):
+        M119_OUT["R1 because of"] += 1; return False
+    ck = kids.get(ch, [])
+    if not any((by[k].deprel or "").startswith(("nsubj", "csubj", "expl")) for k in ck) \
+            or any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "to" for k in ck) \
+            or nonfinite_head(by[ch], by, kids) \
+            or ((by[ch].form or "").lower().endswith("ing") and not any((by[k].deprel or "").split(":")[0] in ("aux", "cop") for k in ck)):
+        M119_OUT["R1 not finite with its own subject"] += 1; return False
+    gid = int(by[ch].head) if by[ch].head else 0
+    if gid and int(op.id) - 1 == gid:
+        # nothing at all between the governing verb and "for": the verb's own particle ("lest he should look / for that
+        # he ought not", Mosiah 8:13; l.61), not a reason clause after a complete one
+        M119_OUT["R1 the verb's particle"] += 1; return False
+    if gid and gid > ch:
+        M119_OUT["R3 fronted"] += 1; return False
+    gv = by.get(gid)
+    if gv is not None and (gv.lemma or "").lower() in SAYKNOW \
+            and not any((by[k].deprel or "").split(":")[0] in ("ccomp", "obj", "xcomp") for k in kids.get(gid, [])) \
+            and any((by[k].form or "").lower() == "that" and (by[k].deprel or "") == "mark" for k in by if k > int(op.id)):
+        M119_OUT["R3 interposed before its governor's complement"] += 1; return False
+    j = int(op.id) - 1
+    while j in by and by[j].upos == "PUNCT":
+        j -= 1
+    prev = by.get(j)
+    if prev is not None and (prev.lemma or "").lower() == "be":
+        M119_OUT["R3 predicative"] += 1; return False
+    if prev is not None and prev.upos == "PRON":
+        j2 = j - 1
+        while j2 in by and by[j2].upos == "PUNCT":
+            j2 -= 1
+        if (by[j2].lemma or "").lower() == "be" if j2 in by else False:
+            M119_OUT["R3 predicative"] += 1; return False
+        if (prev.form or "").lower() in ("this", "that"):
+            M119_OUT["R4 and this because"] += 1; return False
+    return True
+
+
 def score(v, a, o, b, tys, s, i):
     """(score or None if barred, rank, reasons) for a split of the line span [a, b) at offset o."""
     first, second = v.toks(a, o), v.toks(o, b)
@@ -2781,7 +2871,8 @@ def score(v, a, o, b, tys, s, i):
     # fashion"): a FINITE trailing REASON clause (for, because; a22's in-sentence reason-for with it) is an
     # ordinary clause seam - a21's join lifted for it, as a72 did for a27. Purpose (that + may/might, lest)
     # and the infinitival purpose keep a21's join at ordinary seams. Behind SEAM_M119.
-    join_openers = {"lest", "insomuch"} if M119 else {"because", "for", "lest", "insomuch"}
+    join_openers = {"lest", "insomuch"} if (M119 and ow & {"because", "for"} and _m119_site(h, w2, by, kids)) \
+        else {"because", "for", "lest", "insomuch"}
     # framework l.127 / BOFM-R27 (w67 (a)): "insomuch THAT" (result) is a split default; "insomuch as" ('since',
     # 2 Ne 9:15, where the parse also gives the clause the frame's own "that") is not - "that" must follow it
     # v2 (atu-method's verdict on 57c940a): only at the seam that OPENS on "insomuch that" - not at every seam
@@ -2795,6 +2886,11 @@ def score(v, a, o, b, tys, s, i):
         join_openers = join_openers - {"insomuch"}
     if ow & join_openers or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}) or r7inf:
         sc -= 2; why.append("join-default: reason / purpose (-2)" + (" [R7: to + VERB on a motion verb]" if r7inf else ""))
+        # m122's ceiling is the PURPOSE join's (SEAM_M119 R5): lest, that + may / might, the infinitival purpose
+        # (R7's, and "for to" + infinitive) - not a reason clause that keeps a21's join
+        if "lest" in ow or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}) or r7inf or (
+                "for" in ow and any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "to" for k in kids[h])):
+            why.append("JD_PURPOSE")
         if JD_LOW:
             why.append("JD_SITE")
     # SEAM_A27=0: measurement only - what lifting a27's fronted-if join-default would change (Stan
@@ -3123,6 +3219,11 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         SA_LOG.add((CURRENT_VERSE, CURRENT_BAND, o))
     if d57 == "take" or sa_take:
         pass
+    elif jd and M119 and W57D == "0" and text_words > W57D_PURPOSE_CEIL and "JD_PURPOSE" in why:
+        # SEAM_M119 R5 (m122, Stan: "default to be set to 17"): the purpose join's own ceiling holds with M119 itself,
+        # not only under W57D - a join-default line past 17 counted words is not held (1 Ne 7:16, Ether 5:1)
+        M119_OUT["R5 join-default past the purpose ceiling"] += 1
+        why = why + ["[m122] the purpose join's ceiling (17) is passed"]
     elif jd:
         positive = sum(1 for w in why if any(m in w for m in POSITIVE_SIGNS))
         need = 1 if (JD_LOW and text_words > JD_ONSET) else 2
@@ -3411,7 +3512,14 @@ def _inv_cop(lastw, w2):
 def simulate(lines, sents, band):
     """SEAM_PAIR_SCORE takes m106's displacement veto: the layout with the pair weight is used only when its breaks are a
     subset of the layout without it - the weight may close a pair's break, never move one elsewhere."""
-    global PAIR_SCORE_LIVE
+    global PAIR_SCORE_LIVE, M119
+    # SEAM_M119's holds (atu-method's verdict, per band): the held verse is laid out with M119 off - at A
+    if M119 and (CURRENT_VERSE, band) in M119_HELD:
+        M119 = False
+        try:
+            return simulate(lines, sents, band)
+        finally:
+            M119 = True
     # SEAM_STAN_OV (atu-method's miss audit, 2026-12-04, priority 1): Stan's hand-set overrides (override_provenance's
     # "stan" class, stan-overrides.json) are protected like final pins - the engine splits nothing inside them. It was
     # re-splitting six of them live (Alma 12:15 "…stand before him in his glory, and in his power, …" as three lines)
@@ -4290,6 +4398,52 @@ def calibrate_new(get):
         assert "restricts it" not in tn_why("1nephi", (8, 14), " Sariah"), "calibration: SEAM_TITLE_NAME must leave w81's 'your mother / Sariah'"
         assert "restricts it" not in tn_why("1nephi", (18, 13), " yea, a great and terrible tempest"), \
             "calibration: SEAM_TITLE_NAME must leave a contentful appositive"
+    # SEAM_M119 R1-R5 (atu-method's verdict on M119 + M123, 2026-12-04), oral band: no line may OPEN on a must-not phrase,
+    # and a line must open on each must phrase
+    if M119:
+        def m119_lines(bk, cv, band="oral"):
+            global CURRENT_VERSE
+            CURRENT_VERSE = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
+            try:
+                return [ln.strip() for ln in simulate(*get(bk, cv), band)[0]]
+            finally:
+                CURRENT_VERSE = None
+        MUST_NOT = [("jacob", (5, 37), "for it to preserve it", "R1"), ("mosiah", (13, 25), "for to keep", "R1"),
+                    ("mosiah", (4, 22), "for withholding", "R1"), ("alma", (20, 29), "because of being bound", "R1"),
+                    ("mosiah", (8, 13), "for that he ought not", "R1"),
+                    ("alma", (31, 28), "O God, for we are", "R2"), ("alma", (33, 4), "O God, for thou hast", "R2"),
+                    ("3nephi", (28, 7), "are ye, for", "R2"), ("alma", (8, 26), "because thou hast fed", "R3"),
+                    ("alma", (41, 10), "because it has been spoken", "R3"), ("alma", (32, 39), "because the fruit thereof", "R3"),
+                    ("alma", (32, 25), "believe that there are", "R4"), ("mosiah", (20, 21), "because we would not hearken", "R4"),
+                    ("alma", (31, 38), "because he prayed in faith", "R4"), ("alma", (8, 29), "for thus saith the Lord", "R4")]
+        MUST = [("1nephi", (1, 15), "for his soul did rejoice", "R1"), ("alma", (20, 29), "for behold they were naked", "R1"),
+                ("1nephi", (7, 16), "that they might leave me", "R5"), ("ether", (5, 1), "in order that ye may translate", "R5")]
+        def m119_why(bk, cv, ph):
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            vv = Verse([j_], sents_)
+            o_ = len(al(j_[:j_.index(ph)]))
+            c_ = [(ty, s2, i2) for oo, ty, s2, i2 in vv.cands if oo == o_]
+            return " ".join(score(vv, 0, o_, len(al(j_)), *c_[0])[2]) if c_ else "no seam"
+        for bk, cv, ph, r_ in MUST_NOT:
+            if r_ in ("R1", "R3") or ph.startswith("because"):
+                # the m119 lift must not reach the seam: it is still a join-default (or no seam / barred)
+                w_ = m119_why(bk, cv, ph)
+                assert "join-default" in w_ or w_ == "no seam" or "[" in w_.split("rank")[0], \
+                    f"calibration: SEAM_M119 {r_} - {bk} {cv}: the seam before '{ph}' must keep a21's join ({w_})"
+            else:
+                ls = m119_lines(bk, cv)
+                assert not any(x.startswith(ph) for x in ls), f"calibration: SEAM_M119 {r_} - {bk} {cv} must not open a line on '{ph}' ({ls})"
+        for bk, cv, ph, r_ in MUST:          # oral: the band that takes these breaks (silent may keep the line whole)
+            ls = m119_lines(bk, cv)
+            assert any(x.startswith(ph) for x in ls), f"calibration: SEAM_M119 {r_} - {bk} {cv} must open a line on '{ph}' ({ls})"
+        # the held verse is at A: Mosiah 16:2 oral is laid out as with M119 off
+        globals()["M119"] = False
+        try:
+            a_ = m119_lines("mosiah", (16, 2)); a2_ = m119_lines("3nephi", (13, 34))
+        finally:
+            globals()["M119"] = True
+        assert m119_lines("mosiah", (16, 2)) == a_ and m119_lines("3nephi", (13, 34)) == a2_, "calibration: SEAM_M119 - held verses (Mosiah 16:2, 3 Ne 13:34 oral) must be at A"
     # SEAM_HEAVY_PAIR (m127): 1 Ne 1:19 opens the seam before "and also the things which he read in the book" and m40 no
     # longer reaches it; a pair with a bare member stays barred (Jacob 6:9, 3 Ne 20:24); a series keeps m93's weight
     # (Mosiah 2:40, Alma 35:14, 60:3) and m105's bar before the verb stands ("…read in the book, / manifested")
