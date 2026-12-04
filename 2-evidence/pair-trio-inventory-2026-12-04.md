@@ -93,3 +93,11 @@ If a factor still raises Skousen's join rate inside the 'dependent' rows at the 
 | dependent | 5-8 | 368 / 83% / 86% | 145 / 90% / 84% | 42 / 100% / 80% | 46 / 97% / 89% |
 | dependent | 9+ | 797 / 42% / 47% | 205 / 61% / 55% | 63 / 68% / 61% | 47 / 80% / 72% |
 
+
+### Concentration of the dependent x 9+ x recurrence 4+ cell
+
+- units 274, distinct lemma sets 150; largest set 'land + land' with 10 units (3%)
+- top sets: land + land 10; thing + thing 6; that + that 6; daughter + son 6; king + ruler 6
+- uncapped: Skousen one line 67% (n 273), ours 61% (n 274)
+- each set capped at 5 occurrences (seed 20261204): Skousen 67% (n 263), ours 62% (n 264)
+
