@@ -111,6 +111,13 @@
     "while we journeyed in the wilderness up to the land of Jerusalem,",
     "to obtain the record of the Jews."
    ]
+  },
+  "3nephi 12:37": {
+   "ruling": "atu-method 2026-12-04 on SEAM_LINE_END: the published 'be / Yea, yea' is a copula cut (l.74) and a hold may not keep it; the parse reads 'for' as ADP so the engine cannot see the reason clause. Both lines are canon: the copula keeps its predicate, and the in-sentence 'for' takes S-a by default (m119 (a)). Comes OFF once a61's parse correction lands ('for' the mark of 'cometh'; 'yea / nay' under 'be') and the engine produces the line itself",
+   "lines": [
+    "But let your communication be Yea, yea; Nay, nay;",
+    "for whatsoever cometh of more than these is evil."
+   ]
   }
  }
 }
