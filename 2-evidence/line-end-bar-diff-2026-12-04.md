@@ -146,7 +146,7 @@ after:
 
 ## mosiah 29:21
 
-- input break joined: 'throne an iniquitous king save / it be through much contention,' - [grammar l.73] a line ends on a preposition whose word is still to come
+- input break joined: 'throne an iniquitous king save / it be through much contention,' - [grammar l.73] a line ends on a subordinator whose word is still to come
 
 before:
 
@@ -160,7 +160,7 @@ after:
 
 ## alma 52:13
 
-- input break joined: 'sion of their lands as much as / it was' - [grammar l.73] a line ends on a preposition whose word is still to come
+- input break joined: 'sion of their lands as much as / it was' - [grammar l.73] a line ends on a subordinator whose word is still to come
 
 before:
 

@@ -3921,7 +3921,7 @@ def line_end_reason(w1, w2, by_of):
         a33 = f == "that" and ((nxt.form or "")[:1].isupper() or (nxt_raw is not None and (nxt_raw.form or "") == ":") or _citing())
         pron = f == "that" and nxt_raw is not None and (nxt_raw.form or "") in (",", ";")
         # a "subordinator" whose head is a noun is a preposition ("construct it after / the manner", 2 Ne 5:16)
-        noun_head = (h is not None and bx[h].upos in ("NOUN", "PROPN")) or (f != "that" and nxt.upos in ("DET", "NOUN", "PROPN", "NUM"))
+        noun_head = f != "that" and nxt.upos in ("DET", "NOUN", "PROPN", "NUM")
         cls = None if (a33 or pron) else ("a preposition" if noun_head else "a subordinator")
     elif (up == "CCONJ" or rel == "cc") and after(h):
         cls = "a coordinator"
