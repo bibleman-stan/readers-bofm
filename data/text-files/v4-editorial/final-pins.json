@@ -139,11 +139,10 @@
    ]
   },
   "alma 38:5": {
-   "ruling": "Stan 2026-12-04 (v4 reader): 'that feels very over broken'. The published lines carried two input breaks no seam licenses ('… in God / even so much / ye shall be delivered'); 'even so much' has no verb and points forward to its clause, so it rejoins it. The break before it ends the fronted 'as much as …' clause (S-a, a clause frame keeps the default). Stan chose two lines (the last line joined too); that line would be 27 words, past the outer bound (l.160), so this pin is the three lines both options share, pending his answer on an exception",
+   "ruling": "Stan 2026-12-04 (v4 reader): \"that feels very over broken\", then \"Two lines\". 'even so much' has no verb and rejoins its clause; the break before it ends the fronted 'as much as …' clause. The second line is 35 syllables, not past the outer bound (framework l.160: 'Marschall L2, 35 syllables, about 25 English words'; atu-method: the word figure is an estimate - the engine's 25-word proxy is stricter than the rule, OUTER_BOUND_WORD_PROXY)",
    "lines": [
     "And now my son, Shiblon, I would that ye should remember, that as much as ye shall put your trust in God",
-    "even so much ye shall be delivered out of your trials, and your troubles, and your afflictions,",
-    "and ye shall be lifted up at the last day."
+    "even so much ye shall be delivered out of your trials, and your troubles, and your afflictions, and ye shall be lifted up at the last day."
    ]
   }
  }
