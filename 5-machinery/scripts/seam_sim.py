@@ -2589,6 +2589,13 @@ def r7_failures(v, out):
 BARE_AUX = os.environ.get("SEAM_BARE_AUX", "0") == "1"
 QUOTE = os.environ.get("SEAM_QUOTE", "0") == "1"
 M119 = os.environ.get("SEAM_M119", "0") == "1"   # m119: a finite trailing reason clause is an ordinary clause seam
+# SEAM_M122_WHOLE (Stan 2026-12-04 on 1 Ne 4:36, "that the Jews might not know concerning our flight into the wilderness, /
+# lest they should pursue us and destroy us."): m122's ceiling is the length of the line the purpose join makes, and the
+# join keeps the purpose clause with its main clause - so the clause counts whole. A held layout that breaks INSIDE the
+# purpose clause ("lest they should pursue us / and destroy us") does not shorten the join's line under 17: that layout
+# keeps only part of the clause it claims to keep. Other seams of the span (outside the clause) are still taken first
+# (1 Ne 3:25)
+M122_WHOLE = os.environ.get("SEAM_M122_WHOLE", "0") == "1"
 # atu-method's verdict on M119 + M123 (2026-12-04): held at A, per band. Oral: 1 Ne 16:35 (the "saying" belongs to the line
 # before), Mosiah 16:2 and Mormon 4:13 (verbless "and this because", l.203's copula default). Silent, while SA_DEFAULT is
 # off: the knock-on joins at clause seams (l.80's gap - a join at a clause seam is never an acceptable side effect)
@@ -3604,6 +3611,15 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             # purpose join yields only to silent's own line limit
             if M119 and W57D == "0" and band == "oral" and "JD_PURPOSE" in why and _opens_purpose(v, o, b):
                 piece = next(((pa, pb) for pa, pb, _ in held if pa < o < pb), None)
+                if M122_WHOLE and piece is not None:
+                    hh_, by_, _k_, sp_ = _unit_head(s, i)
+                    last_ = max((j for j in range(sp_[hh_][0], sp_[hh_][1] + 1) if j in by_ and by_[j].upos != "PUNCT"
+                                 and id(by_[j]) in v.off), default=None)
+                    if last_ is not None:
+                        end_ = min(b, v.off[id(by_[last_])] + len(al(by_[last_].form or "")))
+                        if end_ > piece[1]:
+                            M119_OUT["M122_WHOLE the purpose clause counted whole"] += 1
+                            piece = (piece[0], end_)
                 if piece is not None and _line_words(v, *piece) > W57D_PURPOSE_CEIL:
                     M119_OUT["R5 the purpose join's line passes 17"] += 1
                     why = why + ["[m122] the purpose join's line passes its ceiling (17)"]
@@ -4918,6 +4934,21 @@ def calibrate_new(get):
             for band in BANDS:
                 assert le_run(bk, cv, band, True) == le_run(bk, cv, band, False), \
                     f"calibration: SEAM_LINE_END must leave {bk} {cv} ({band}) as laid out without it"
+        globals()["CURRENT_VERSE"] = None
+    # SEAM_M122_WHOLE (Stan 2026-12-04): 1 Ne 4:36 splits before "lest" and keeps the pair; Mosiah 18:32 (Stan's 17-word
+    # join) and 1 Ne 3:25 ("to slay us, / that he might obtain", the 13-word join) come out as without the switch
+    if M122_WHOLE and M119:
+        def mw_run(bk, cv, on):
+            globals()["M122_WHOLE"] = on
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            try:
+                return [x.strip() for x in simulate(*get(bk, cv), "oral")[0]]
+            finally:
+                globals()["M122_WHOLE"] = True
+        out_ = mw_run("1nephi", (4, 36), True)
+        assert "lest they should pursue us and destroy us." in out_, f"calibration: SEAM_M122_WHOLE 1 Ne 4:36 ({out_})"
+        for bk, cv in (("mosiah", (18, 32)), ("1nephi", (3, 25))):
+            assert mw_run(bk, cv, True) == mw_run(bk, cv, False), f"calibration: SEAM_M122_WHOLE must leave {bk} {cv}"
         globals()["CURRENT_VERSE"] = None
     # SEAM_V2_SHARED (atu-method cleared 2026-12-04): a shared clause-level advcl is not the first verb's own - Mosiah 28:6
     # "went and inquired of the Lord" joins; with CONJ_CLAUSE, Alma 19:5 "go in and see my husband" joins
