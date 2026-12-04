@@ -16,22 +16,7 @@ the correction goes into the live parse; then it ships like any other change.
 - Alma 48:8 - it would join two members of a participle-clause series (w91 gives a line per member);
 - 3 Ne 26:15 - it would join the aside "the second time that he showed himself unto them" to its clause.
 
-## Read-aloud view - 38 verses
-
-### 1 Nephi 6:4 (moves / removes a break (graded fine))
-
-Now:
-
-    For the fulness of mine intent is that I may persuade men to come unto the God of Abraham,
-    and the God of Isaac,
-    and the God of Jacob,
-    and be saved.
-
-With the fix:
-
-    For the fulness of mine intent is that I may persuade men to come unto the God of Abraham,
-    and the God of Isaac,
-    and the God of Jacob, and be saved.
+## Read-aloud view - 32 verses
 
 ### 1 Nephi 13:34 (moves / removes a break (graded fine))
 
@@ -103,25 +88,6 @@ With the fix:
     neither can be corrupted,
     and let your soul delight in fatness.
 
-### 2 Nephi 12:3 (adds a break)
-
-Now:
-
-    And many people shall go and say, Come ye, and let us go up to the mountain of the Lord,
-    to the house of the God of Jacob;
-    and he will teach us of his ways,
-    and we will walk in his paths; for out of Zion shall go forth the law,
-    and the word of the Lord from Jerusalem.
-
-With the fix:
-
-    And many people shall go and say, Come ye,
-    and let us go up to the mountain of the Lord,
-    to the house of the God of Jacob;
-    and he will teach us of his ways,
-    and we will walk in his paths; for out of Zion shall go forth the law,
-    and the word of the Lord from Jerusalem.
-
 ### 2 Nephi 24:21 (moves / removes a break (graded fine))
 
 Now:
@@ -171,23 +137,6 @@ With the fix:
     that it hath no place in them;
     wherefore, they cast many things away which are written
     and esteem them as things of naught.
-
-### Jacob 6:5 (moves / removes a break (graded fine))
-
-Now:
-
-    Wherefore, my beloved brethren, I beseech of you in words of soberness that ye would repent,
-    and come with full purpose of heart,
-    and cleave unto God
-    as he cleaveth unto you.
-    And while his arm of mercy is extended towards you in the light of the day, harden not your hearts.
-
-With the fix:
-
-    Wherefore, my beloved brethren, I beseech of you in words of soberness that ye would repent, and come with full purpose of heart,
-    and cleave unto God
-    as he cleaveth unto you.
-    And while his arm of mercy is extended towards you in the light of the day, harden not your hearts.
 
 ### Mosiah 2:33 (moves / removes a break (graded fine))
 
@@ -672,31 +621,6 @@ With the fix:
     and build up again my church,
     and ye shall be spared.
 
-### Mormon 8:31 (adds a break)
-
-Now:
-
-    Yea, it shall come in a day when there shall be great pollutions upon the face of the earth;
-    there shall be murders, and robbing, and lying, and deceivings, and whoredoms,
-    and all manner of abominations; when there shall be many who will say, Do this, or do that,
-    and it mattereth not,
-    for the Lord will uphold such at the last day.
-    But wo unto such,
-    for they are in the gall of bitterness
-    and in the bonds of iniquity.
-
-With the fix:
-
-    Yea, it shall come in a day when there shall be great pollutions upon the face of the earth;
-    there shall be murders, and robbing, and lying, and deceivings, and whoredoms,
-    and all manner of abominations; when there shall be many who will say, Do this,
-    or do that,
-    and it mattereth not,
-    for the Lord will uphold such at the last day.
-    But wo unto such,
-    for they are in the gall of bitterness
-    and in the bonds of iniquity.
-
 ### Mormon 9:27 (adds a break)
 
 Now:
@@ -716,23 +640,6 @@ With the fix:
     and come unto the Lord with all your heart,
     and work out your own salvation with fear and trembling before him.
 
-### Ether 8:16 (moves / removes a break (graded fine))
-
-Now:
-
-    And they were kept up by the power of the devil
-    to administer these oaths unto the people, to keep them in darkness, to help such as sought power
-    to gain power,
-    and to murder, and to plunder, and to lie,
-    and to commit all manner of wickedness and whoredoms.
-
-With the fix:
-
-    And they were kept up by the power of the devil
-    to administer these oaths unto the people, to keep them in darkness, to help such as sought power
-    to gain power, and to murder, and to plunder, and to lie,
-    and to commit all manner of wickedness and whoredoms.
-
 ### Moroni 6:9 (moves / removes a break (graded fine))
 
 Now:
@@ -749,25 +656,3 @@ With the fix:
     and by the power of the Holy Ghost;
     for as the power of the Holy Ghost led them whether to preach, or to exhort, or to pray, or to supplicate, or to sing,
     even so it was done.
-
-### Moroni 7:45 (adds a break)
-
-Now:
-
-    And charity suffereth long, and is kind, and envieth not, and is not puffed up,
-    seeketh not her own,
-    is not easily provoked, thinketh no evil, and rejoiceth not in iniquity
-    but rejoiceth in the truth,
-    beareth all things, believeth all things,
-    hopeth all things, endureth all things.
-
-With the fix:
-
-    And charity suffereth long, and is kind, and envieth not, and is not puffed up,
-    seeketh not her own,
-    is not easily provoked,
-    thinketh no evil,
-    and rejoiceth not in iniquity
-    but rejoiceth in the truth,
-    beareth all things, believeth all things,
-    hopeth all things, endureth all things.
