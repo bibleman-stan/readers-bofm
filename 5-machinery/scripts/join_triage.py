@@ -34,6 +34,12 @@ CAL = [
     ("newref", "oral", "1nephi", "10:4", "a prophet would the Lord God", {"S-d"}, True),  # not S-a; a finite clause each side
 ]
 
+# --added: (part, band, book, c:v, the first words of the line the added break starts, expected class set)
+CAL_ADDED = [
+    ("over", "silent", "1nephi", "2:3", "wherefore he did as the Lord", {"S-a"}),   # the S-a default's own known case
+    ("under", "silent", "1nephi", "1:12", "he was filled with the Spirit", {"S-a"}),  # a 9-word line, under the span
+]
+
 _parse = {}
 
 
@@ -99,6 +105,115 @@ def joins(book, ref, off_lines, on_lines, band):
     return rows
 
 
+def adds(book, ref, off_lines, on_lines, band):
+    """One dict per break the flag run ADDS in this verse: its class, the two new lines' words, the weights
+    scored at it inside the off-run line that held it, and the input (v4-assembled) line it falls in."""
+    c, v = (int(x) for x in ref.split(":"))
+    sents = parse(book).get((c, v), [])
+    j = " ".join(off_lines)
+    ss.CURRENT_VERSE = f"{book} {ref}"
+    ss.CURRENT_BAND = band
+    vv = ss.Verse([j], sents)
+    off_sp, on_sp = spans(off_lines), spans(on_lines)
+    inp = _input(book).get((c, v), [])
+    in_sp = spans(inp) if al(" ".join(inp)) == al(j) else []
+    rows = []
+    for pos in sorted(sc.breaks(on_lines) - sc.breaks(off_lines)):
+        cand = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == pos]
+        tys = set().union(*(set(x[0]) for x in cand)) if cand else set()
+        a, b = next((a, b) for a, b, _ln in off_sp if a < pos < b)
+        why = ss.score(vv, a, pos, b, *cand[0])[2] if cand else []
+        left = next(ln for a2, b2, ln in on_sp if b2 == pos)
+        right = next(ln for a2, b2, ln in on_sp if a2 == pos)
+        line_in = next((n for n, (a2, b2, _ln) in enumerate(in_sp) if a2 < pos < b2), None)
+        rows.append({"pos": pos, "cls": tys, "left": left, "right": right, "why": why, "input_line": line_in})
+    return rows
+
+
+_inputs = {}
+
+
+def _input(book):
+    if book not in _inputs:
+        with contextlib.redirect_stderr(io.StringIO()):
+            _inputs[book] = sp.published(book)
+    return _inputs[book]
+
+
+def main_added(off, runs, out, priv, ovn, nk):
+    """--added: the triage of the breaks a flag run adds (atu-method's review of 197edd3)."""
+    for part, band, book, ref, start, cls in CAL_ADDED:
+        if part not in runs:
+            continue
+        f = g._published_target(book).name
+        A, B = sc.verses(off / band / f), sc.verses(runs[part] / band / f)
+        hit = [r for r in adds(book, ref, A[ref], B[ref], band) if r["right"].startswith(start)]
+        assert hit and hit[0]["cls"] == cls, f"calibration: join_triage --added - {book} {ref} '{start}': {hit[:1]}"
+    rows, sk_lines = [], {}
+    for part, on in runs.items():
+        for band in ("oral", "silent"):
+            for f in sorted((off / band).glob("*.txt")):
+                book = book_of(f.name)
+                A, B = sc.verses(f), sc.verses(on / band / f.name)
+                fs = sc.skousen_file(f, sc.SKOUSEN)
+                S = sc.verses(fs) if fs else {}
+                for ref, la in A.items():
+                    lb = B.get(ref, [])
+                    if la == lb:
+                        continue
+                    ls = S.get(ref)
+                    aligned = ls is not None and al(" ".join(ls)) == al(" ".join(la))
+                    name = f"{book} {ref}"
+                    new_lines = [ln for ln in lb if ln not in la]
+                    for r in adds(book, ref, la, lb, band):
+                        r.update(part=part, band=band, verse=name, over=nk(name) in ovn,
+                                 sk=("toward" if r["pos"] in sc.breaks(ls) else "away") if aligned else "n/a",
+                                 short=[ln for ln in (r["left"], r["right"]) if ln in new_lines and len(ln.split()) <= 4])
+                        rows.append(r)
+                        if aligned:
+                            sk_lines[name] = ls
+    esc = lambda s: s.replace("|", "\\|")
+    head, body = [], []
+    for part in runs:
+        for band in ("oral", "silent"):
+            rs = [r for r in rows if r["part"] == part and r["band"] == band]
+            ex = [r for r in rs if not r["over"]]
+            short = {(r["verse"], ln) for r in rs for ln in r["short"]}
+            per_line = {}
+            for r in rs:
+                if "S-a" in r["cls"] and r["input_line"] is not None:
+                    per_line.setdefault((r["verse"], r["input_line"]), []).append(r)
+            multi = {k: v for k, v in per_line.items() if len(v) >= 2}
+            head.append(f"| {part} | {band} | {len(rs)} | {len({r['verse'] for r in rs})} | {sum('S-a' in r['cls'] for r in rs)} | "
+                        f"{len(short)} | {len(multi)} | {sum(r['sk'] == 'toward' for r in rs)} / {sum(r['sk'] == 'away' for r in rs)} | "
+                        f"{sum(r['sk'] == 'toward' for r in ex)} / {sum(r['sk'] == 'away' for r in ex)} |")
+            if multi:
+                body.append(f"\n**{part} {band}: input lines with two or more S-a breaks added ({len(multi)})**\n")
+                body += [f"- {k[0]}, input line {k[1] + 1}: " + " / ".join(esc(x["right"][:40]) for x in v) for k, v in sorted(multi.items())]
+            if short:
+                body.append(f"\n**{part} {band}: new lines of 4 words or fewer ({len(short)})**\n")
+                body += [f"- {v}: {esc(ln)}" for v, ln in sorted(short)]
+    table = ["| part | band | verse | class | words (left / right) | weights at the seam | Skousen | overridden | new line (ours) |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        wts = "; ".join(w for w in r["why"] if not w.startswith(("S-", "JD_SITE")))
+        table.append(f"| {r['part']} | {r['band']} | {r['verse']} | {'/'.join(sorted(r['cls'])) or 'none'} | "
+                     f"{len(r['left'].split())} / {len(r['right'].split())} | {esc(wts)} | {r['sk']} | "
+                     f"{'yes' if r['over'] else 'no'} | {esc(r['right'])} |")
+    intro = [f"# Added-break triage: {', '.join(runs)} against flag off", "",
+             "Written by `5-machinery/scripts/join_triage.py --added`. One row per break the flag run adds: the engine's seam "
+             "class, the words of the two lines it makes, the weights scored at that seam (the ones a default overrode), "
+             "Skousen (toward: he breaks there too), and whether the verse is overridden or pinned (left out of excluded). "
+             "Our lines only; Skousen's lines are in the private copy.", "",
+             "| part | band | breaks added | verses | S-a | new lines ≤ 4 words | input lines with 2+ S-a added | Skousen raw toward / away | excluded |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    out.write_text("\n".join(intro + head + body) + "\n\n" + "\n".join(table) + "\n", encoding="utf-8")
+    if priv:
+        priv.write_text("\n".join(f"## {k}\n" + "\n".join(v) + "\n" for k, v in sorted(sk_lines.items())), encoding="utf-8")
+    print("\n".join(intro[-2:] + head))
+    print(f"{len(rows)} added-break rows -> {out}")
+
+
 def book_of(fname):
     return {g._published_target(b).name: b for b in g.BOOKFILE}[fname]
 
@@ -127,6 +242,8 @@ def main():
     ov |= set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
     nk = lambda r: re.sub(r"[^a-z0-9]", "", r.rsplit(" ", 1)[0].lower()) + " " + r.rsplit(" ", 1)[1]
     ovn = {nk(k) for k in ov}
+    if "--added" in args:
+        return main_added(off, runs, out, priv, ovn, nk)
     calibrate(runs, off)
     rows, sk_lines = [], {}
     for part, on in runs.items():
