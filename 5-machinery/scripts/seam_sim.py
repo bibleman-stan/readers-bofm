@@ -4485,7 +4485,9 @@ A19_REASON = {("mosiah", (26, 17)), ("mosiah", (1, 6))}   # the two reason-claus
 # relative stays with its pronoun
 MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that oppress thee", None),
             ("2nephi", (2, 11), "neither wickedness", "neither holiness"),
-            ("alma", (34, 21), "mid-day", "evening"), ("mosiah", (18, 2), "to pass", None),
+            # Alma 34:21: no exemption - "both morning, / mid-day, and evening" kept "evening" on the cut line and
+            # reported kept (atu-nlp-wiki's w90 audit, 86227c5)
+            ("alma", (34, 21), "mid-day", None), ("mosiah", (18, 2), "to pass", None),
             # grammar breaks found by Stan (Alma 27:3) and by the blind audit of 2026-12-02
             ("alma", (27, 3), "to be slain", None), ("mosiah", (28, 12), "to know concerning", None),
             ("alma", (60, 12), "there are many", None), ("mormon", (4, 5), "that stir up", None),
