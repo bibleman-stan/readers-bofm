@@ -547,6 +547,8 @@ class Verse:
             repair_frame_time(s)
             repair_save_clause(s)
             repair_lemmas(s)        # m101 rev 3: irregular pasts the parse lemmatized as themselves
+            if LEMMA_FIX:
+                repair_malformed_lemmas(s)
             if VCONJ:
                 repair_verb_conj(s)
             ss, by = sp.seams(s)
@@ -3546,6 +3548,33 @@ def _g6_not_sa(s, i):
 G7 = os.environ.get("SEAM_G7", "0") == "1"   # the complement bar: not the a73 frame's pass; only at the complement's start
 COMPOUND_SUB = os.environ.get("SEAM_COMPOUND_SUB", "0") == "1"   # l.59: "inasmuch / as" is a subordinator cut in two
 COMPOUND_FIRST = ("inasmuch", "insomuch", "forasmuch")
+LEMMA_FIX = os.environ.get("SEAM_LEMMA_FIX", "0") == "1"   # malformed irregular-past lemmas ("dwelt" -> "dwele")
+_CORPUS_FORMS = None
+
+
+def repair_malformed_lemmas(sent):
+    """atu-method 2026-12-04 (miss audit): every "dwelt" is lemmatized "dwele" and every "fled" "flead", so the PREP_VERBS
+    bars on dwell / flee never fire ("as he dwelt / in a tent", 1 Ne 9:1). An irregular past VERB / AUX whose lemma is
+    neither its form nor its base, and is no word the corpus ever uses ("dwele", "flead", "wring", "goot", "knolt"), gets
+    its base. A real word the parse chose instead ("beheld" -> "see", "smote" -> "strike", "begat" -> "father") is kept:
+    rules read those lemmas on purpose. Returns the count."""
+    global _CORPUS_FORMS
+    from irregular_pasts import PAST_TO_BASE
+    if _CORPUS_FORMS is None:
+        _CORPUS_FORMS = set()
+        with contextlib.redirect_stderr(io.StringIO()):
+            for book in g.BOOKFILE:
+                for sents_ in g.parse_book(book).values():
+                    for s_ in sents_:
+                        _CORPUS_FORMS.update((t.form or "").lower() for t in s_)
+    n = 0
+    for t in sent:
+        f, l = (t.form or "").lower(), (t.lemma or "").lower()
+        if t.upos in ("VERB", "AUX") and f in PAST_TO_BASE and l not in (f, PAST_TO_BASE[f]) and l not in _CORPUS_FORMS:
+            t.lemma = PAST_TO_BASE[f]; n += 1
+    return n
+
+
 INV_COP = os.environ.get("SEAM_INV_COP", "0") == "1"   # l.60: a fronted predicate is not cut from its inverted copula
 DO_AS = os.environ.get("SEAM_DO_AS", "0") == "1"   # Stan on 1 Ne 2:3: "did / as the Lord commanded" is no seam
 PREP_MANIFEST = os.environ.get("SEAM_PREP_MANIFEST", "0") == "1"
@@ -4184,6 +4213,21 @@ def calibrate_new(get):
     # SEAM_DO_AS / SEAM_PREP_MANIFEST (Stan 2026-12-04): 1 Ne 2:3 "wherefore he did / as the Lord commanded him" is barred,
     # and its earlier seam "of the Lord, / wherefore he did" is not; 1 Ne 1:19 "manifested plainly / of the coming of a
     # Messiah" opens no open seam, while "testified / of their wickedness" elsewhere is untouched by the addition
+    # SEAM_LEMMA_FIX: 1 Ne 9:1 "as he dwelt / in a tent" is barred (dwell's required place phrase) once "dwele" is
+    # repaired; a real-word lemma is kept ("beheld" stays "see"), and a correct lemma is untouched
+    if LEMMA_FIX:
+        lines_, sents_ = get("1nephi", (9, 1))
+        j_ = " ".join(lines_)
+        vv = Verse([j_], sents_)
+        dw = [t for s_ in sents_ for t in s_ if (t.form or "").lower() == "dwelt"]
+        assert dw and all((t.lemma or "").lower() == "dwell" for t in dw), "calibration: SEAM_LEMMA_FIX - 1 Ne 9:1 'dwelt' -> dwell"
+        o = len(al(j_[:j_.index(" in a tent")]))
+        c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+        assert not c or score(vv, 0, o, len(al(j_)), *c[0])[0] is None, "calibration: SEAM_LEMMA_FIX - 1 Ne 9:1 'dwelt / in a tent' must not open"
+        from types import SimpleNamespace as _NS
+        probe = [_NS(form="beheld", lemma="see", upos="VERB"), _NS(form="dwelt", lemma="dwell", upos="VERB")]
+        repair_malformed_lemmas(probe)
+        assert probe[0].lemma == "see" and probe[1].lemma == "dwell", "calibration: SEAM_LEMMA_FIX keeps real-word and correct lemmas"
     # SEAM_INV_COP: 1 Ne 2:1 "Blessed / art thou Lehi" is barred; 1 Ne 2:1's "and said unto him: / Blessed …" is not
     if INV_COP:
         lines_, sents_ = get("1nephi", (2, 1))
