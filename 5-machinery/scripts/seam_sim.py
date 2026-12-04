@@ -2488,7 +2488,27 @@ _SPEECH_FRAMES = (("verily", "i", "say", "unto", "you"), ("verily", "verily", "i
                   ("thus", "saith", "the", "lord", "god"), ("thus", "saith", "the", "lord"),
                   ("saith", "the", "lord", "god"), ("saith", "the", "lord"))
 _FRAME_LEAD = ("and", "but", "now", "thus")
-_FRAME = re.compile(r"^\W*(?:(?:and|but|now|thus)[\s,]+)*it\s+came\s+to\s+pass\W*$", re.I)
+# a73 future form (atu-method, 2026-12-03): "it shall come to pass" is the same construction as "it came to pass" -
+# extraposed it, come to pass, the framed clause - only the tense differs (2 Ne 24:4 "And it shall come to pass /")
+FRAME_FUTURE = os.environ.get("SEAM_FRAME_FUTURE", "0") == "1"
+_FRAME = re.compile(r"^\W*(?:(?:and|but|now|thus)[\s,]+)*it\s+" + (r"(?:came|shall\s+come|will\s+come)" if FRAME_FUTURE else "came")
+                    + r"\s+to\s+pass\W*$", re.I)
+
+
+def frame_len(ws):
+    """Words of the a73 frame at the start of ws (lower-case words, no punctuation): 4 for "it came to pass",
+    5 for the future "it shall / will come to pass" (SEAM_FRAME_FUTURE), else 0."""
+    if ws[:4] == ["it", "came", "to", "pass"]:
+        return 4
+    if FRAME_FUTURE and len(ws) >= 5 and ws[0] == "it" and ws[1] in ("shall", "will") and ws[2:5] == ["come", "to", "pass"]:
+        return 5
+    return 0
+
+
+def frame_tail(ws):
+    """Do the words end with the a73 frame?"""
+    return ws[-4:] == ["it", "came", "to", "pass"] or (FRAME_FUTURE and len(ws) >= 5 and ws[-5] == "it"
+                                                      and ws[-4] in ("shall", "will") and ws[-3:] == ["come", "to", "pass"])
 
 
 def frame_words(words):
@@ -2496,8 +2516,9 @@ def frame_words(words):
     k = 0
     while k < len(words) and words[k].lower() in _FRAME_LEAD:
         k += 1
-    if [w.lower() for w in words[k:k + 4]] == ["it", "came", "to", "pass"]:
-        return k + 4
+    m = frame_len([w.lower() for w in words[k:k + 5]])
+    if m:
+        return k + m
     return 0
 
 
@@ -2514,8 +2535,9 @@ def frame_words_tok(toks):
         j, lead = k, 0
         while j < len(ws) and (ws[j] in ("and", "but", "now", "for", "yea", "o") or punct[j]):
             lead += not punct[j]; j += 1
-        if ws[j:j + 4] == ["it", "came", "to", "pass"]:
-            n += lead + 4; k = j + 4; continue
+        m = frame_len([w for w, p in zip(ws[j:j + 5], punct[j:j + 5]) if not p])
+        if m:
+            n += lead + m; k = j + m; continue
         if j < len(ws) and ws[j] == "behold" and j + 1 < len(ws) and punct[j + 1]:
             n += lead + 1; k = j + 1; continue
         f = next((f for f in _SPEECH_FRAMES if tuple(w for w, p in zip(ws[j:j + 12], punct[j:j + 12]) if not p)[:len(f)] == f), None)
@@ -2600,7 +2622,7 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             left_w = [x.form.lower() for x in v.toks(a, o) if x.upos != "PUNCT"]
             if left_w and left_w[-1] == "that":
                 left_w = left_w[:-1]     # "And it came to pass that / before the dawn" (Alma 56:39) too
-            if left_w[-4:] == ["it", "came", "to", "pass"]:
+            if frame_tail(left_w):
                 if W57D == "0":
                     continue    # a73 [grammar]: the frame is never cut from the clause it frames
                 frame_end = True    # w66 (1): a strong default - heavily penalized, not barred
@@ -3243,6 +3265,16 @@ def calibrate_new(get):
         finally:
             globals()["CURRENT_VERSE"] = saved
             LIFTS.clear()
+    # SEAM_FRAME_FUTURE: "it shall come to pass" is the a73 frame - 2 Ne 24:4 "And it shall come to pass / in that
+    # day" may not leave the frame alone on a line; "things which are spiritual, which shall come to pass" (1 Ne 22:1)
+    # has its own subject and is no frame
+    if FRAME_FUTURE:
+        out = simulate(*get("2nephi", (24, 4)), "oral")[0]
+        assert not any(_FRAME.match(ln) for ln in out), f"calibration: SEAM_FRAME_FUTURE - 2 Ne 24:4's frame stands alone ({out[:2]})"
+        assert frame_len(["it", "shall", "come", "to", "pass", "in"]) == 5 and not frame_tail(
+            "which are spiritual which shall come to pass".split()), "calibration: SEAM_FRAME_FUTURE - frame test"
+        assert not _FRAME.match("Behold, are they to be understood according to things which are spiritual, which shall come to pass"), \
+            "calibration: SEAM_FRAME_FUTURE - 1 Ne 22:1's 'which shall come to pass' is no frame"
     # SEAM_SHARED_OBJ (Stan on 1 Ne 1:6): "and he saw / and heard much" is barred (a shared object); a pair whose
     # verbs each have their own object still splits - 1 Ne 16:39 "and did speak many words unto them, / and did
     # chasten them exceedingly"; and an intransitive first verb never shares ("see" transitive, "fall" not)
