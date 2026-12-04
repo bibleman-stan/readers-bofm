@@ -1739,6 +1739,21 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             # as describing, and between members of a series of three or more (w48)
             series3 = rel == "conj" and gov is not None and sum(
                 1 for k in kids[int(gov.id)] if (by[k].deprel or "").startswith("conj")) >= 2
+            # SEAM_HEAVY_PAIR, m127 (Stan 2026-12-04, "M127 - yes it may"; framework l.32 exception + step 2 (c)): two
+            # coordinated members of the subject itself, each carrying a clause of its own (a relative or participle
+            # clause hung on it), may part before the second member - "the things which he saw and heard, / and also
+            # the things which he read in the book" (1 Ne 1:19). A licensed seam the weights decide: neither m40's bar nor
+            # its weight. Keyed to the members' clauses, never to "and also"; a pair with a bare member stays barred
+            # (Jacob 6:9, 3 Ne 20:24); a series of three or more keeps m93's weight (Mosiah 2:40, Alma 35:14, 60:3);
+            # m105's bar before the verb is a different seam and stands
+            def _own_clause(k):
+                return any((by[c].deprel or "").split(":")[0] in ("acl",) for c in kids.get(k, []))
+            if HEAVY_PAIR and rel == "conj" and anc is gov and not series3 \
+                    and not any((by[k].deprel or "").startswith("conj") for k in kids.get(int(t.id), [])) \
+                    and _own_clause(int(gov.id)) and _own_clause(int(t.id)):
+                HEAVY_PAIR_REACH.add((CURRENT_VERSE, f"{gov.form} … / {t.form}"))
+                wts.append((0, "[ruling m127] a heavy subject pair: each member carries its own clause (licensed, weighed)"))
+                break
             soft = rel == "appos" or (rel == "acl" and gov is not None and (
                 _named(gov, by, kids, i) or clause_key(by, kids, int(t.id)) in DESCRIBED
                 or any((by[k].form or "").lower() == "having" for k in kids[int(t.id)]))) or series3
@@ -3562,6 +3577,8 @@ COMPOUND_SUB = os.environ.get("SEAM_COMPOUND_SUB", "0") == "1"   # l.59: "inasmu
 COMPOUND_FIRST = ("inasmuch", "insomuch", "forasmuch")
 TITLE_NAME = os.environ.get("SEAM_TITLE_NAME", "0") == "1"   # l.28: "the prophet / Samuel" is no seam
 TITLE_NAME_REACH = set()
+HEAVY_PAIR = os.environ.get("SEAM_HEAVY_PAIR", "0") == "1"   # m127: a subject pair whose members each carry a clause may part
+HEAVY_PAIR_REACH = set()
 LEMMA_FIX = os.environ.get("SEAM_LEMMA_FIX", "0") == "1"   # malformed irregular-past lemmas ("dwelt" -> "dwele")
 _CORPUS_FORMS = None
 
@@ -4241,6 +4258,29 @@ def calibrate_new(get):
         assert "restricts it" not in tn_why("1nephi", (8, 14), " Sariah"), "calibration: SEAM_TITLE_NAME must leave w81's 'your mother / Sariah'"
         assert "restricts it" not in tn_why("1nephi", (18, 13), " yea, a great and terrible tempest"), \
             "calibration: SEAM_TITLE_NAME must leave a contentful appositive"
+    # SEAM_HEAVY_PAIR (m127): 1 Ne 1:19 opens the seam before "and also the things which he read in the book" and m40 no
+    # longer reaches it; a pair with a bare member stays barred (Jacob 6:9, 3 Ne 20:24); a series keeps m93's weight
+    # (Mosiah 2:40, Alma 35:14, 60:3) and m105's bar before the verb stands ("…read in the book, / manifested")
+    if HEAVY_PAIR:
+        def hp_why(bk, cv, before):
+            global CURRENT_VERSE
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            vv = Verse([j_], sents_)
+            o = len(al(j_[:j_.index(before)]))
+            c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+            CURRENT_VERSE = None                    # calibration probes write no reach rows
+            return " ".join(score(vv, 0, o, len(al(j_)), *c[0])[2]) if c else "no seam"
+        r = hp_why("1nephi", (1, 19), " and also the things which he read")
+        assert "m127" in r and "m40" not in r and "[grammar" not in r, f"calibration: SEAM_HEAVY_PAIR must open 1 Ne 1:19's pair ({r})"
+        r = hp_why("1nephi", (1, 19), " manifested plainly")
+        assert "m127" not in r and ("m105" in r or "m40" in r or "no seam" in r or "[grammar" in r), \
+            f"calibration: SEAM_HEAVY_PAIR must leave the break before 1 Ne 1:19's verb barred ({r})"
+        for bk, cv, before in (("jacob", (6, 9), " and the resurrection"), ("3nephi", (20, 24), " and those that follow"),
+                               ("mosiah", (2, 40), " and also ye young men"), ("alma", (35, 14), " and also the two sons"),
+                               ("alma", (60, 3), " and also my men")):
+            r = hp_why(bk, cv, before)
+            assert "m127" not in r, f"calibration: SEAM_HEAVY_PAIR must not reach {bk} {cv} ({r})"
     # SEAM_LEMMA_FIX: 1 Ne 9:1 "as he dwelt / in a tent" is barred (dwell's required place phrase) once "dwele" is
     # repaired; a real-word lemma is kept ("beheld" stays "see"), and a correct lemma is untouched
     if LEMMA_FIX:
@@ -4949,6 +4989,10 @@ def main():
         rows = sorted({r for r in TITLE_NAME_REACH if r[0]}, key=str)
         (out_dir / "title-name-reach.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_TITLE_NAME reach: the bar fired at {len(rows)} seams in {len({r[0] for r in rows})} verses")
+    if HEAVY_PAIR:
+        rows = sorted({r for r in HEAVY_PAIR_REACH if r[0]}, key=str)
+        (out_dir / "heavy-pair-reach.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_HEAVY_PAIR reach: m127 opened {len(rows)} subject-pair seams in {len({r[0] for r in rows})} verses")
     if _w79("appos"):
         rows = sorted({r for r in sp.W79_APPOS_LOG if r[0]}, key=str)
         (out_dir / "w79-appos.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
