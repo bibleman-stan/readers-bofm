@@ -117,6 +117,21 @@ series, to review; (4) build behind a flag, fit against Skousen, the two-lens au
 ship. (w88's four this / these anchors - Mosiah 8:4, Alma 13:16, Alma 26:30, Moroni 9:11 - become class checks "sent to
 review" when w88 passes, never MUST_NOT entries: v4 already breaks three.)
 
+**w90 a member with a dependent of its own - audited (atu-nlp-wiki f1c5c2f), not built (ledger W90_NOT_BUILT, replacing
+OWNDEP_WEIGHT_RULED_ZERO).** Queued after increment 15, the w93 witness and the bar traces / V2 reach. Route (wiki/seam.md):
+(1) seam typing and membership by function first - the live +1 for any member with its own dependent narrows to this
+weight; (2) re-cut the inventory by both members at the seam on framework §2's count, series by function, and report the
+overlap with w89's met-before sign; (3) the weight behind a flag: nominal series only; both members at the seam conjoins
+of one series by function, each with a dependent of its own (no determiner, possessive or - for now - attributive
+adjective); 0 below 9 words of coordination; "and"-built cardinals excluded; sized against Skousen under w85; (4) the
+must-nots Mosiah 18:28 "and to those priests that stood in need" and Ether 6:11 "and forty and four days" (added
+2026-12-04); (5) anchor_report must-passes: Mosiah 18:2 "/ and the redemption of the people", 3 Ne 30:2, the m107 four;
+then the two-lens audit. Review: Hel 8:24 with w89; Alma 52:31 on the watch list.
+
+**Validator update owed: validate_frame_predication_merges** still encodes pre-w37 a73 (a frame line ending on a comma is a
+violation); framework l.103 licenses the S-d seam after a time / place frame. Update it to check the current canon; the diff
+to atu-method before it lands (the +5 of increment 15 were this).
+
 **w88 four kinds of relative clause - audited (atu-nlp-wiki d300168; framework l.79), not built (ledger W88_NOT_BUILT).**
 Folded into the w85 / w87 §7.3 design note: (1) pronoun heads (*those* + relative, *that which*) barred wherever the
 relative does not end its clause (anchors Alma 14:14; Hel 2:8 "all those which belonged to his band / to murder" must not

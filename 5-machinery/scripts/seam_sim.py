@@ -4541,6 +4541,8 @@ MUST_NOT = [("mosiah", (2, 21), "and move", None), ("1nephi", (21, 26), "that op
             ("mosiah", (25, 2), "as there were", None), ("mormon", (8, 27), "when the blood", None),
             # blind grammar audit, round 2 (2026-12-02)
             ("mosiah", (2, 20), "who has created you", None),
+            # w90 (atu-nlp-wiki, audited f1c5c2f): a member with a dependent of its own - must-nots added on the audit
+            ("mosiah", (18, 28), "and to those priests that stood in need", None), ("ether", (6, 11), "and forty and four days", None),
             ("alma", (14, 10), "which is in us", None), ("1nephi", (13, 32), "and most precious parts", None),
             ("2nephi", (6, 14), "to recover them", None), ("alma", (49, 23), "were slain", None),
             ("alma", (49, 23), "which was slain", None), ("alma", (9, 10), "from being destroyed", None),
