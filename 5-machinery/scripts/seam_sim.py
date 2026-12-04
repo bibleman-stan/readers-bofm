@@ -3934,9 +3934,17 @@ def line_end_reason(w1, w2, by_of):
         return f"[grammar l.73] a line ends on {cls} whose word is still to come"
     # a "be" ending the line with nothing of its own after it while its sentence goes on: a copula cut from its
     # predicate, whatever the parse calls it ("as much as it was / in their power", Alma 52:13: "was" parsed a head)
-    if f in ("is", "are", "was", "were", "be", "been", "am", "art", "wast", "wert") and up in ("AUX", "VERB") \
-            and not punct_after and not any(kx[c] if False else (bx[c].upos != "PUNCT" and c > i_x) for c in kx.get(i_x, [])):
-        return "[grammar l.74] a copula is cut from its predicate (as much as it was / in their power)"
+    # only when its subject or its predicate lies after the break (atu-method 2026-12-04): "how merciful the Lord had been
+    # / in warning us" (2 Ne 1:3) has both before it - "in warning us" is an adjunct - and is no cut
+    if f in ("is", "are", "was", "were", "be", "been", "am", "art", "wast", "wert") and up in ("AUX", "VERB") and not punct_after:
+        pred = h if rel in ("cop", "aux") and h is not None else i_x
+        subj = [c for c in kx.get(pred, []) if (bx[c].deprel or "").startswith(("nsubj", "expl", "csubj"))]
+        bare_head = pred == i_x and not any(bx[c].upos != "PUNCT" and c > i_x for c in kx.get(i_x, []))
+        # a predicate before the break with no subject before it: its (postposed) subject is still to come ("cursed is /
+        # he that putteth", 2 Ne 4:34 - the parse hangs "he" on "putteth")
+        subj_to_come = pred != i_x and not after(pred) and not any(not after(c) for c in subj)
+        if any(after(c) for c in subj) or (pred != i_x and after(pred)) or bare_head or subj_to_come:
+            return "[grammar l.74] a copula is cut from its subject or predicate (as much as it was / in their power)"
     # l.74: an aux / copula before the break, its verb after it, in the same clause
     for a_ in c1:
         if by_of(a_)[0] is not bx or not a_.head:
