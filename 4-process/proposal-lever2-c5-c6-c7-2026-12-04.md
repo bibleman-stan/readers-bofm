@@ -1,4 +1,4 @@
-# Proposal: lever-2 C5 + C6 + C7 trial on PPCEME (design, not built; no runs until atu-method has read it)
+# Proposal: lever-2 C5 + C6 + C7 trial on PPCEME (design approved by atu-method 2026-12-04 with the changes below; not yet built)
 
 **Rulings:**
 - m112 (a): C5, "purpose or complement?".
@@ -55,11 +55,14 @@ CP-FRL and CP-CLF are too few to gate on their own. They are reported, and they 
 - Part 2, the attachment (only when the gold is a relative):
   - The options are the nearest noun, up to two farther nouns in the same clause, and "the whole clause before it" (the 1 Ne 3:20 farther-noun case and the Jacob 2:24 sentential case). Stanza's head is always among them.
   - Gold head = the head of the NP that dominates the CP-REL. An extraposed CP-REL-n is resolved through its *ICH*-n trace to the NP that holds the trace.
-  - A CP-REL whose parent is not an NP counts as "the whole clause".
+  - **Part 2 is scored and gated on noun attachments only.** "The whole clause" is offered and **reported, never gated** (atu-method 2026-12-04): reading a CP-REL not under an NP as sentential is our reading of the annotation, uncalibrated. Before the runs, 20 such gold cases are hand-checked and the report says how many are truly sentential.
 - Restrictive against nonrestrictive is not asked: PPCEME doesn't tag it (Quirk §17.3), and it stays with the gold pilot (m128).
 
 **C7: does an -ing clause describe a noun or add a circumstance?** (m129)
-- Detector: an *-ing* verb, or a clause opened by *being / having*, that Stanza tags acl / advcl / xcomp / conj, with a noun within the three words before it.
+- Detector: an *-ing* verb, or a clause opened by *being / having*, that Stanza tags acl / advcl / xcomp / conj, in either of two shapes, **reported and gated per shape** (atu-method 2026-12-04, widened for m129's "Ammon, being filled …, therefore" class):
+  - **post-noun:** a noun within the three words before it;
+  - **fronted or subject-adjacent:** the clause opens the sentence or clause, or sits right after the subject, before the main verb.
+  - The run budget stays the same: the questions are stratified across the two shapes, not added.
 - Question: "Does [clause] (A) describe [noun], saying which one or what it is doing, or (B) add a circumstance to [main verb]: when, how, why? (N) None of these: name the word."
 - Stanza's call maps acl → A and advcl / xcomp / conj → B.
 - Gold:
@@ -73,7 +76,7 @@ CP-FRL and CP-CLF are too few to gate on their own. They are reported, and they 
 - **Retrieval:** k = 4 worked examples per question, 2 for each answer where the gold has both, matched on the governor's lemma, the wh-word and the clause length. Examples are shown as words with the answer in words, never trees. Nothing is written to the repository (licence).
 - **Second test:** the e2 sermons and histories already held out for C1 / C2 (`E2_HELD`: Hayward, Hooker a / b, Smith, Stow).
 - **Calibration:** two items per call, blind and mixed in. A reader's call that misses either one is not counted (as in a70 / m115). The builder picks them from the OT gold and asserts each in-script before any batch is written:
-  - C5: John 1:7 "to beare witnesse", which must come back purpose (purpose_eval's anchor), and a "began to …" complement, which must come back complement.
+  - C5: Gen 2:15 "to dresse it" (AV, gold IP-INF-PRP, AUTHOLD 2G.151), which must come back purpose, and an OT "began to …" complement, which must come back complement. **Not John 1:7**, purpose_eval's anchor: the NT is the test split, so it would leak (atu-method's read, 2026-12-04). The builder asserts in-script that no calibration item, and no AV / Tyndale parallel of one, is in the test set, and keeps each calibration item out of the example pool.
   - C6: one CP-REL on the nearest noun, and one extraposed CP-REL whose gold head is the farther noun.
   - C7: one IP-PPL inside an NP (describes), and one IP-PPL adjoined to IP (circumstance).
 
@@ -100,8 +103,9 @@ Each call has 20 questions (18 test + 2 calibration) and is answered by 2 reader
 - Questions whose options miss the gold answer get their own row and count as not fixed (as in score-full2).
 - Reported beside the gate, not gating: per label, Stanza's own accuracy (the baseline the readers have to beat), and churn listed separately.
 
-## Open for atu-method
+## atu-method's read (2026-12-04): approved to run with these changes
 
-1. **C6 part 2's "the whole clause" option:** PPCEME has no sentential-relative label. Scoring it as "a CP-REL not under an NP" is our reading of the annotation — accept it, or drop the option from the gold score and report it only?
-2. **C7's "noun within three words" detector:** this is the BoFM shape (a participle right after a noun). Widening it would reach the absolutes ("Ammon, being filled …") through their nsubj. Keep it narrow for the trial?
-3. **The 3:1 ratio, carried from m115:** C2 passed it at 181:39. If you want a different bar for C6 / C7, say so before any runs.
+1. **C6 part 2's "the whole clause":** offered, reported, ungated; 20 gold cases hand-checked first. Part 2 is scored on noun attachments only.
+2. **C7's detector:** widened to the fronted or subject-adjacent shape, gated per shape, on the same budget.
+3. **The gate:** 3:1, 85% agreement and e2 not net negative for all three classes, the same bar as C2.
+4. **The leak:** C5's anchor moves from John 1:7 (in the NT test split) to Gen 2:15, with the no-leak assert in-script.
