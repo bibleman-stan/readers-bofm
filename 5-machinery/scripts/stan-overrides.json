@@ -1,0 +1,13 @@
+{
+ "about": "Stan's hand-set overrides (override_provenance.py 'stan' class): the engine splits nothing inside them (atu-method's miss audit, 2026-12-04). Regenerate with this list when overrides.json changes.",
+ "verses": [
+  "alma 12:15",
+  "alma 12:17",
+  "alma 12:21",
+  "alma 32:17",
+  "alma 32:24",
+  "alma 37:10",
+  "alma 37:14",
+  "mosiah 27:35"
+ ]
+}
