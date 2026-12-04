@@ -2505,7 +2505,9 @@ AICTP_JOIN = os.environ.get("SEAM_AICTP", "1") == "1"
 W57D = os.environ.get("SEAM_W57D", "0")          # "0" off | "V1" | "V2"
 W57D_STRONG = int(os.environ.get("SEAM_W57D_STRONG", "13"))   # w40's strong point, about 13 words
 W57D_CEIL = int(os.environ.get("SEAM_W57D_CEIL", "25"))       # a keep-reason's ceiling; 25 = the outer bound
-W57D_PURPOSE_CEIL = int(os.environ.get("SEAM_W57D_PURPOSE_CEIL", str(W57D_CEIL)))   # m119 item 2: the purpose join's own
+# m122 (Stan 2026-12-03, "m122 - a"; atu-method 738fe0b): the purpose join's own ceiling is 17 - calibrated on Stan's
+# 18:32 (17 words, joined) against his pilot splits (18, 20); Mosiah 18:12 and 18:26 split before "that"
+W57D_PURPOSE_CEIL = int(os.environ.get("SEAM_W57D_PURPOSE_CEIL", "17"))   # m119 item 2: the purpose join's own
 A73_PEN = int(os.environ.get("SEAM_A73_PEN", "4"))
 W59_STRICT = os.environ.get("SEAM_W59_STRICT", "0") == "1"   # below the clause, no size pressure at all
 W59_OUTER = os.environ.get("SEAM_W59_OUTER", "0") == "1"     # below the clause, no pressure past the outer bound
@@ -3200,6 +3202,10 @@ def calibrate_new(get):
         nd = next(t for s_ in sents for t in s_ if (t.form or "").lower() == "needy")
         hd = next(t for s_ in sents for t in s_ if str(t.id) == str(nd.head) and any(x is nd for x in s_))
         assert hd.upos not in ("VERB", "AUX"), f"calibration: VCONJ must leave Alma 1:27 'needy' in its list (moved to {hd.form})"
+    # m122: under w57 (d) the purpose ceiling (17) splits Mosiah 18:12 before "that he may do this work"
+    if W57D != "0" and W57D_PURPOSE_CEIL == 17:
+        out = simulate(*get("mosiah", (18, 12)), "oral")[0]
+        assert any(ln.startswith("that he may do this work") for ln in out), f"calibration: m122 must split Mosiah 18:12 ({out})"
     # R7 purpose infinitive (atu-method's audit of 7f7b740): joins its known cases and leaves the audited
     # non-cases exactly as laid out without it
     if R7INF:
