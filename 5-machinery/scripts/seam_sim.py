@@ -4623,7 +4623,30 @@ def anchor_report(get):
             out, _a = simulate(lines, sents, band)
             cut = any(al(ln).startswith(al(phrase)) and ln not in lines for ln in out)
             rep.append(f"watch {book} {cv[0]}:{cv[1]} '{phrase}' {band}: {'split' if cut else 'kept'} (not a rule failure)")
+    # MUST_JOIN, ungated (atu-method 2026-12-04): Stan's lines that must stay one line, reported on every anchor run
+    # whatever switch is on - the engine's own output, before any final pin
+    pins = set(json.loads(_PINS_FILE.read_text(encoding="utf-8"))["pins"]) if _PINS_FILE.exists() else set()
+    for book, cv, parts, why in MUST_JOIN:
+        for band in BANDS:
+            lines, sents = get(book, cv)
+            out, _a = simulate(lines, sents, band)
+            joined = any(all(al(x) in al(ln) for x in parts) for ln in out)
+            held = f"{book} {cv[0]}:{cv[1]}" in pins
+            rep.append(f"must-join {book} {cv[0]}:{cv[1]} {band}: " + ("joined" if joined else
+                       "SPLIT by the engine" + (" (held at Stan's line by a final pin)" if held else " - LIVE DEFECT")) + f" [{why}]")
     return rep
+
+
+# Stan's must-join lines, always reported (not gated on any switch). Each: the parts that must share one line, the ruling
+_PINS_FILE = Path(__file__).resolve().parents[2] / "data/text-files/v4-editorial/final-pins.json"
+MUST_JOIN = [("1nephi", (2, 10), ("firm and steadfast", "and immovable in keeping"),
+              "w84 / framework l.109: 1 Ne 2:10's trio on one line (Stan 2026-12-04)"),
+             # moved here from asserts gated on unshipped parts (atu-method 2026-12-04): W84 alike's 1 Ne 3:22 trinomial
+             # (Stan 2026-12-04), R7INF's Mosiah 18:32 join (Stan's 18:32 line)
+             ("1nephi", (3, 22), ("our gold", "and our silver", "and our precious things"),
+              "Stan 2026-12-04: the gold / silver / precious things trinomial is one unit (W84 alike assert is gated)"),
+             ("mosiah", (18, 32), ("assembling themselves together", "to hear the word of the lord"),
+              "Stan's Mosiah 18:32 line (R7INF's must-join is gated)")]
 
 
 def settings_block():
