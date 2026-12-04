@@ -1385,10 +1385,32 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # Christ" - "death" has no determiner of its own, so "the" governs it across the break. A member
     # with its own determiner starts a new phrase and may take a line ("…of Christ, / and his
     # resurrection", Stan's Mosiah 18:2; "all wisdom, / and all power" is m84's matter, not this)
-    DETS = ("det", "nmod:poss")
-    if rel == "conj" and t.upos == "NOUN" and gov is not None and gov.upos == "NOUN" \
-            and any((by[k].deprel or "") in DETS and k < int(gov.id) for k in kids[int(gov.id)]) \
-            and not any((by[k].deprel or "") in DETS for k in kids[int(t.id)] if k < int(t.id)):
+    DETS = ("det", "nmod:poss") + (("det:predet", "nummod") if PAIR_BAR else ())
+    NOUNS = ("NOUN", "PROPN") if PAIR_BAR else ("NOUN",)
+    # SEAM_PAIR_BAR (atu-method on the PAIR proposal, 2026-12-03): the same bar for a proper-noun member ("the power
+    # / and Spirit of God", 3 Ne 7:21) and with a quantifier or possessive as the shared determiner (l.65) - a
+    # SELECTION bar: the sim picks another licensed seam (the forced split past the outer bound took this one)
+    # PAIR_BAR's own reach is a bare two-member pair only: the first noun has exactly one conjunct, the second
+    # member opens on its coordinator and has nothing else of its own (measured: wider, it joined lists - "Nephi, /
+    # Jacob, and Joseph" - a misparsed apposition - "your mother / Sariah" - and members with phrases of their own)
+    pair_ok = PAIR_BAR and CURRENT_VERSE not in PAIR_HELD and gov is not None and t is not None and \
+        sum(1 for k in kids[int(gov.id)] if (by[k].deprel or "").split(":")[0] == "conj") == 1 and \
+        any((by[k].deprel or "") == "cc" for k in kids[int(t.id)]) and \
+        all((by[k].deprel or "") in ("cc", "punct", "det") for k in kids[int(t.id)])
+    if pair_ok and rel == "conj" and t.upos in NOUNS and gov.upos in NOUNS and not any(
+            (by[k].deprel or "") in DETS + ("case",) or (by[k].deprel or "").startswith("amod")
+            for k in kids[int(t.id)] if k < int(t.id)):
+        # the second member is bare; it shares what the first has before it: a quantifier ("so much afflictions / and
+        # sorrow", Alma 7:5 - the quantifiers are a closed class, like the determiners), or the preposition when the
+        # first member is bare too ("of heaven / and earth", Jacob 2:5)
+        gk = [k for k in kids[int(gov.id)] if k < int(gov.id)]
+        if any((by[k].deprel or "").startswith("amod") and (by[k].form or "").lower() in _QUANT for k in gk) or (
+                any((by[k].deprel or "") == "case" for k in gk) and not any((by[k].deprel or "") in DETS for k in gk)):
+            return "[grammar] a noun phrase is cut inside itself: the member shares the first one's quantifier or preposition (of heaven / and earth)"
+    _N, _D = (NOUNS, DETS) if pair_ok else (("NOUN",), ("det", "nmod:poss"))    # the extension only on a bare pair
+    if rel == "conj" and t.upos in _N and gov is not None and gov.upos in _N \
+            and any((by[k].deprel or "") in _D and k < int(gov.id) for k in kids[int(gov.id)]) \
+            and not any((by[k].deprel or "") in _D for k in kids[int(t.id)] if k < int(t.id)):
         # an adjective is not a determiner: "their own free will / and good desires" (Mosiah 18:28)
         return "[grammar] a noun phrase is cut inside itself: the member shares the first one's determiner (the power, and sufferings, / and death of Christ)"
     # only when the governing word is on the line being split: a complement already parted from its
@@ -2792,6 +2814,12 @@ def move_gen_breaks(lines, sents):
 
 
 NUM_JOIN = os.environ.get("SEAM_NUM_JOIN", "0") == "1"
+PAIR_BAR = os.environ.get("SEAM_PAIR_BAR", "0") == "1"   # the NP bar over proper nouns and quantifiers (PAIR)
+# held at v5 (atu-method's lenses wanted these MOVED to a clause seam, not joined): with the pair barred, the engine has
+# no licensed seam to move to and joins into a 37-48-word run-on - release when group A's opener rework offers the
+# clause seam (1 Ne 18:6 before "we did go down", Jacob 2:5 before "I can tell you", Ether 11:7 before "insomuch")
+PAIR_HELD = {"1nephi 18:6", "jacob 2:5", "ether 11:7"}
+_QUANT = {"much", "many", "few", "more", "most", "all", "both", "every", "each", "several", "some", "any", "no"}  # a closed class
 
 
 def num_join(out, sents):
@@ -3296,6 +3324,22 @@ def calibrate_new(get):
         finally:
             globals()["CURRENT_VERSE"] = saved
             LIFTS.clear()
+    # SEAM_PAIR_BAR (atu-method on the PAIR proposal): must bar 3 Ne 7:21 "the power / and Spirit of God" (a shared
+    # determiner); must not bar Hel 11:31 "the mountains / and the wilderness" (each member has its own)
+    if PAIR_BAR:
+        def pair_bar(bk, cv, prefix):
+            lines, sents = get(bk, cv)
+            vv = Verse([" ".join(lines)], sents)
+            o = len(al(prefix))
+            c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+            assert c, f"calibration: SEAM_PAIR_BAR - no seam at {bk} {cv}"
+            return any("noun phrase is cut inside itself" in w for w in score(vv, 0, o, len(al(" ".join(lines))), *c[0])[2])
+        lines, _s = get("3nephi", (7, 21))
+        j = " ".join(lines)
+        assert pair_bar("3nephi", (7, 21), j[:j.index(" and Spirit of God")]), "calibration: SEAM_PAIR_BAR must bar 3 Ne 7:21"
+        lines, _s = get("helaman", (11, 31))
+        j = " ".join(lines)
+        assert not pair_bar("helaman", (11, 31), j[:j.index(" and the wilderness")]), "calibration: SEAM_PAIR_BAR must not bar Hel 11:31"
     # SEAM_NUM_JOIN: a compound numeral is one noun-phrase head - Mormon 6:11 "twenty / and four of us" joins;
     # 2 Ne 13:3 "The captain of fifty, / and the honorable man" does not
     if NUM_JOIN:
