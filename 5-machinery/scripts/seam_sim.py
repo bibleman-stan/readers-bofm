@@ -2791,6 +2791,35 @@ def move_gen_breaks(lines, sents):
     return lines
 
 
+NUM_JOIN = os.environ.get("SEAM_NUM_JOIN", "0") == "1"
+
+
+def num_join(out, sents):
+    """A compound numeral is one noun-phrase head; F l.65 bars cutting a noun phrase inside itself (atu-method,
+    2026-12-03). A line ending on a number word whose next line opens "and" + a number word ("save it were twenty /
+    and four of us", Mormon 6:11; "being an hundred / and two years old", Ether 9:24) joins that line. Read from the
+    parse's NUM tag, adjacent words only (the parse links a numeral's parts inconsistently, so heads are not used);
+    no word list. "The captain of fifty, / and the honorable man" (2 Ne 13:3) is not a numeral and stays."""
+    out = list(out)
+    k = 1
+    while k < len(out):
+        v = Verse(out, sents)
+        starts, acc = [], 0
+        for ln in out:
+            starts.append(acc); acc += len(al(ln))
+        toks = sorted(((v.off[id(t)], t) for s in sents for t in s if id(t) in v.off and t.upos != "PUNCT"),
+                      key=lambda x: x[0])
+        before = [t for o, t in toks if o < starts[k]]
+        after = [t for o, t in toks if o >= starts[k]]
+        if before and len(after) > 1 and before[-1].upos == "NUM" and (after[0].form or "").lower() == "and" \
+                and after[1].upos == "NUM":
+            out[k - 1] = out[k - 1] + " " + out[k]
+            del out[k]
+            continue
+        k += 1
+    return out
+
+
 CURRENT_BAND = None   # the band simulate is laying out (for band-specific held cases)
 
 
@@ -2800,6 +2829,8 @@ def simulate(lines, sents, band):
     if GEN_MOVE:
         lines = move_gen_breaks(lines, sents)
     out, added = _simulate_all(lines, sents, band)
+    if NUM_JOIN:
+        out = num_join(out, sents)
     return (insomuch_mark(out) if INSOMUCH_MARK else out), added
 
 
@@ -3265,6 +3296,13 @@ def calibrate_new(get):
         finally:
             globals()["CURRENT_VERSE"] = saved
             LIFTS.clear()
+    # SEAM_NUM_JOIN: a compound numeral is one noun-phrase head - Mormon 6:11 "twenty / and four of us" joins;
+    # 2 Ne 13:3 "The captain of fifty, / and the honorable man" does not
+    if NUM_JOIN:
+        out = simulate(*get("mormon", (6, 11)), "oral")[0]
+        assert any("twenty and four of us" in ln for ln in out), f"calibration: SEAM_NUM_JOIN must join Mormon 6:11 ({out[:3]})"
+        out = simulate(*get("2nephi", (13, 3)), "oral")[0]
+        assert not any("fifty, and the honorable" in ln for ln in out), f"calibration: SEAM_NUM_JOIN must not join 2 Ne 13:3 ({out})"
     # SEAM_FRAME_FUTURE: "it shall come to pass" is the a73 frame - 2 Ne 24:4 "And it shall come to pass / in that
     # day" may not leave the frame alone on a line; "things which are spiritual, which shall come to pass" (1 Ne 22:1)
     # has its own subject and is no frame
