@@ -3185,6 +3185,9 @@ PAIR_BAR = os.environ.get("SEAM_PAIR_BAR", "0") == "1"   # the NP bar over prope
 # clause seam (1 Ne 18:6 before "we did go down", Jacob 2:5 before "I can tell you", Ether 11:7 before "insomuch")
 PAIR_HELD = {"1nephi 18:6", "jacob 2:5", "ether 11:7"}
 PAIR_SCORE = os.environ.get("SEAM_PAIR_SCORE", "0") == "1"   # the V2 pair weight in the scoring (1 Ne 1:8)
+STAN_OV = os.environ.get("SEAM_STAN_OV", "0") == "1"          # Stan's hand-set overrides are never split inside
+_SOV = Path(__file__).resolve().parent / "stan-overrides.json"
+STAN_OV_VERSES = set(json.loads(_SOV.read_text(encoding="utf-8"))["verses"]) if _SOV.exists() else set()
 PAIR_SCORE_LIVE = True
 
 
@@ -3285,6 +3288,11 @@ def simulate(lines, sents, band):
     """SEAM_PAIR_SCORE takes m106's displacement veto: the layout with the pair weight is used only when its breaks are a
     subset of the layout without it - the weight may close a pair's break, never move one elsewhere."""
     global PAIR_SCORE_LIVE
+    # SEAM_STAN_OV (atu-method's miss audit, 2026-12-04, priority 1): Stan's hand-set overrides (override_provenance's
+    # "stan" class, stan-overrides.json) are protected like final pins - the engine splits nothing inside them. It was
+    # re-splitting six of them live (Alma 12:15 "…stand before him in his glory, and in his power, …" as three lines)
+    if STAN_OV and CURRENT_VERSE in STAN_OV_VERSES:
+        return list(lines), []
     if not PAIR_SCORE:
         return _simulate_inner(lines, sents, band)
     PAIR_SCORE_LIVE = False
@@ -4101,6 +4109,15 @@ def calibrate_new(get):
             assert lone in [ln.strip() for ln in lines_], f"calibration: SEAM_G1 - {bk} {cv}'s input has no lone '{lone}'"
             out = simulate(lines_, sents_, "oral")[0]
             assert lone not in [ln.strip() for ln in out], f"calibration: SEAM_G1 must join {bk} {cv}'s lone '{lone}' ({out[:3]})"
+    # SEAM_STAN_OV: Alma 12:15 comes out exactly as Stan's override (the input lines); Alma 32:28, a non-Stan (gold)
+    # override, is still laid out by the engine
+    if STAN_OV:
+        assert "alma 12:15" in STAN_OV_VERSES and "alma 32:28" not in STAN_OV_VERSES, "calibration: SEAM_STAN_OV list"
+        for bk, cv, protected in (("alma", (12, 15), True), ("alma", (32, 28), False)):
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            lines_, sents_ = get(bk, cv)
+            out = simulate(lines_, sents_, "oral")[0]
+            assert (out == list(lines_)) == protected, f"calibration: SEAM_STAN_OV - {bk} {cv} protected={protected} ({out[:2]})"
     # SEAM_PAIR_SCORE (Stan on 1 Ne 1:8, "too short"): no line opens on "and praising their God"; Stan's Mosiah 18:2
     # "/ and the redemption" still splits (its members pass the pair's bound)
     if PAIR_SCORE and PAIR_N:

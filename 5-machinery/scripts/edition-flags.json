@@ -1,5 +1,5 @@
 {
-  "about": "The switches the published edition ships with (edition_flags.py). Each was cleared by atu-method's two lenses and is on Stan's review sheet. Increment 1, 2026-12-03 (Stan: ship cleared work in small increments).",
+  "about": "The switches the published edition ships with (edition_flags.py). Each was cleared by atu-method's two lenses and is on Stan's review sheet. Increment 1, 2026-12-03 (Stan: ship cleared work in small increments). Increment 2, 2026-12-04: SEAM_STAN_OV (Stan's hand-set overrides are never split inside; atu-method's miss audit, priority 1).",
   "flags": {
     "SEAM_FRONT_NOT_ASIDE": "1",
     "SEAM_SHARED_OBJ": "1",
@@ -9,7 +9,8 @@
     "SEAM_L39": "1",
     "SEAM_BARE_PRON": "1",
     "SEAM_PERC_ACL": "1",
-    "SEAM_HEAD_WEIGHT": "1"
+    "SEAM_HEAD_WEIGHT": "1",
+    "SEAM_STAN_OV": "1"
   },
   "holds": {
     "2nephi 16:1": "increment 1 interaction: the flags together give a layout none gave alone (PERC_ACL moves it alone) - kept at v5 until audited"
