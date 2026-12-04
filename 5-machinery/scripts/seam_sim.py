@@ -1226,6 +1226,47 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # a postposed "also" that ends its clause ("…the Lamanites also") is not stranded (m91 rev 3)
     if lastw.upos == "CCONJ" or (last in STRANDED_END and not (last == "also" and lastw.head and int(lastw.head) < i)):
         return "[ruling] a stranded coordinator or focusing word at the line's end (seam.md veto list)"
+    # SEAM_G2 (framework l.25, l.66): a relative, infinitive or complement clause on a NOUN is never S-a - read from the
+    # words, because the parse often hangs it on a verb (advcl / parataxis: "the power / to baptize", 3 Ne 12:1; "a
+    # witness … / that I am God", 2 Ne 29:8; "many things / which we know not", Hel 16:20). It is a seam (S-c) only when
+    # v3 classed it describing or its head is a singular name (w47); otherwise no seam, listed for v3 / v4. A plural
+    # group name (Nephites, Lamanites) is no name cue (Hel 5:27)
+    if G2 and lastw.upos in ("NOUN", "PROPN") and by.get(int(lastw.id)) is lastw:
+        rel_w = first2 in ("which", "who", "whom", "whose", "whereby", "wherein", "whereof", "whereunto", "wherewith")
+        inf_w = first2 == "to" and len(w2) > 1 and w2[1].upos in ("VERB", "AUX")
+        that_w = first2 == "that" and gov is not None and gov.upos == "NOUN" and rel in ("advcl", "acl", "ccomp", "parataxis")
+        if rel_w or inf_w or that_w:
+            k0 = int(w2[0].head) if rel_w and w2[0].head and int(w2[0].head) in by else int(t.id)
+            single_name = lastw.upos == "PROPN" and (lastw.form or "").lower() == (lastw.lemma or "").lower() \
+                and (lastw.deprel or "").split(":")[0] not in ("nmod", "obl")
+            if clause_key(by, kids, k0) not in DESCRIBED and not (rel_w and single_name):
+                G2_LOG.add((CURRENT_VERSE, lastw.form, " ".join(x.form for x in w2[:4])))
+                return "[undecided G2] a clause on a noun: no seam unless classed describing (v3 / v4)"
+    # SEAM_G3 (framework l.61): the complement bar comes before the S-a label - a question or free relative after its
+    # verb ("inquire / whether he was dead", Hel 9:12; "/ whither we shall go", Ether 1:38; "/ whatsoever your heart
+    # desireth", Hel 13:27), a content clause of swear / promise / suppose / exhort / inquire ("/ that if they would
+    # show them", Mosiah 23:36), and a fronted object cut from its verb (m104: "/ shall ye also do", 3 Ne 27:21;
+    # "/ I know not", 3 Ne 28:17)
+    if G3:
+        verbs1 = [x for x in w1[-6:] if x.upos == "VERB" and by.get(int(x.id)) is x]
+        if first2 in ("whether", "whither", "whence", "whatsoever", "whoso", "whosoever", "whomsoever", "what", "how") \
+                and verbs1 and not any(x.upos == "VERB" for x in w1[w1.index(verbs1[-1]) + 1:]):
+            return "[grammar G3] a question or free relative is cut from its verb (inquire / whether)"
+        if first2 in ("that", "to") and verbs1 and (verbs1[-1].lemma or "").lower() in G3_VERBS \
+                and not any(x.upos in ("VERB", "AUX") for x in w1[w1.index(verbs1[-1]) + 1:]):
+            return "[grammar G3] a content clause is cut from its verb (swear / promise / suppose / exhort / inquire)"
+        if t.upos in ("VERB", "AUX") and any((by[k].deprel or "").split(":")[0] in ("obj", "ccomp", "csubj") and k < i
+                                            and k < int(t.id) for k in kids.get(int(t.id), [])):
+            return "[grammar G3, m104] a fronted object is cut from its verb (… / shall ye also do)"
+        # the parse may not hang the fronted object on its verb: an inverted "shall ye … do" opening the line, whose
+        # transitive verb has no object of its own, has its object before the break (3 Ne 27:21)
+        if len(w2) >= 3 and w2[0].upos == "AUX" and w2[1].upos == "PRON" and (w2[1].deprel or "").startswith("nsubj")                 and t.upos == "VERB" and transitive((t.lemma or "").lower())                 and not any((by[k].deprel or "").split(":")[0] in ("obj", "ccomp") for k in kids.get(int(t.id), [])):
+            return "[grammar G3, m104] a fronted object is cut from its inverted verb (… / shall ye also do)"
+    # SEAM_G6 (l.63): a correlative under inversion - a fronted degree head is not cut from its inverted clause
+    # ("so great / were their afflictions that", Mosiah 24:10)
+    if G6 and len(w1) >= 2 and (w1[-2].form or "").lower() in ("so", "such", "as") and w1[-1].upos in ("ADJ", "ADV") \
+            and w2[0].upos in ("AUX", "VERB"):
+        return "[grammar l.63, G6] a fronted degree head is cut from its inverted clause (so great / were)"
     # atu-method m91 rev 3: a relative or interrogative word cannot end a line when its clause is to
     # come ("Christ, whom / he has prepared"; "what / have you")
     if last in ("which", "whom", "whose", "what", "who") and lastw.head and int(lastw.head) >= i:
@@ -1464,7 +1505,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     #   a pair                       "as-list" | "whole" (a pair under one predicate stays whole)
     # A possessive or other determiner ("their", "his", "all") is never a phrase of its own: the
     # simulation's default, recorded for the redraft to state (atu-method, 2026-12-02).
-    if rel == "conj" and t.upos in ("NOUN", "PROPN", "PRON") and gov is not None:
+    if rel == "conj" and t.upos in ("NOUN", "PROPN", "PRON") and gov is not None and not CLAUSE_CONJ_NOW:
         kinds = ("nmod", "acl", "nummod", "compound") + (("amod",) if ADJ_COUNTS else ())
         own = lambda n: any((by[k].deprel or "").split(":")[0] in kinds
                             and (by[k].deprel or "") != "nmod:poss" for k in kids[int(n.id)])
@@ -2469,6 +2510,13 @@ def score(v, a, o, b, tys, s, i):
     t = by[h]
     rel = (t.deprel or "").split(":")[0]
     gov = by.get(int(t.head)) if t.head else None
+    # SEAM_CONJ_CLAUSE (Stan 2026-12-03 on 1 Ne 1:6: "and he saw and heard much / and because of the things which he
+    # saw and heard he did quake"): a conjunct with a subject of its own opening at this seam is a new clause, not a list
+    # member - S-a, and the list weights stay off it (the pair rule's _chain already reads it so)
+    global CLAUSE_CONJ_NOW
+    CLAUSE_CONJ_NOW = CONJ_CLAUSE and _clause_conj_at(by, kids, span, i)
+    if CLAUSE_CONJ_NOW:
+        tys = set(tys) | {"S-a"}
     # w79 (3) (part tail): a two-word tail with no dependent of its own ("/ to battle", Mosiah 9:16) is no seam, neither
     # S-a nor S-h (S-h w52 needs a dependent; the weak tendency of w77) - so it is no candidate. A tail with a word of
     # its own ("/ having faith", Jacob 4:11) is not bare: it falls under the floor (part floor)
@@ -2480,6 +2528,31 @@ def score(v, a, o, b, tys, s, i):
     # its verb - not between t and whatever governs t, so t's own relation (ccomp …) says nothing
     if span[h][0] < i and any((by[k].deprel or "").startswith("nsubj") and k < i for k in kids[h]):
         rel, gov = "pred", None
+    # SEAM_G4 (framework l.26, l.74, l.61): a subject never ends a line alone - no break between a subject (clausal,
+    # conjoined or inverted ones too) and its predicate unless a contentful aside on the subject stands between them,
+    # and then it is that aside's resumption ("…king Noah, / repented", Mosiah 18:1). "Amalickiah and his brethren /
+    # were angry" (Alma 51:4), "did my father, Lehi, / comfort" (1 Ne 5:6) are barred
+    # the unit at the break may be the copula or auxiliary ("/ were angry", Alma 51:4): the subject hangs on the predicate
+    ph = int(by[h].head) if (by[h].deprel or "").split(":")[0] in ("cop", "aux") and by[h].head and int(by[h].head) in by else h
+    if G4 and (by[ph].upos in ("VERB", "AUX") or any((by[k].deprel or "").split(":")[0] == "cop" for k in kids[ph])):
+        for k in kids[ph]:
+            if (by[k].deprel or "").startswith(("nsubj", "csubj")) and k < i and int(ph) >= i:
+                lo_k, hi_k = span[k]
+                if any(j in by and by[j].upos != "PUNCT" for j in range(hi_k + 1, i)):
+                    continue                        # something else stands between the subject and the break
+                last_dep = max((c for c in kids[k] if by[c].upos != "PUNCT"), default=None)
+                hi_w = max((j for j in range(lo_k, hi_k + 1) if j in by and by[j].upos != "PUNCT"), default=hi_k)
+                aside = last_dep is not None and span[last_dep][1] >= hi_w and (
+                    (by[last_dep].deprel or "").split(":")[0] in ("acl", "advcl", "appos", "parataxis")
+                    or by[last_dep].upos in ("VERB", "AUX")) and any(by[c].upos != "PUNCT" for c in kids[last_dep])
+                # a relative or participle on the subject is an aside only when it describes - its head a name, or
+                # v3 classed it describing; "those who were desirous ... / were angry" (Alma 51:4) and "he that is
+                # found faithful ... /" (Ether 4:19) define their head
+                if aside and (by[last_dep].deprel or "").split(":")[0] == "acl" \
+                        and not (_named(by[k], by, kids, i) or clause_key(by, kids, last_dep) in DESCRIBED):
+                    aside = False
+                if not aside:
+                    return None, 0, ["[ruling l.26, G4] a subject never ends a line alone (Amalickiah and his brethren / were)"]
     wts = []
     bar = grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts)
     if bar:
@@ -2529,7 +2602,7 @@ def score(v, a, o, b, tys, s, i):
     if "S-h" in tys and len(tys) == 1 and w2 and (w2[0].form or "").lower() == "according" and not C_ON("ep1"):
         # w75 C (ep1): off - "ground first" (w67 (a)); the canon calls it a REVIEW tiebreaker (C l.2329)
         sc -= 1; why.append("[ours BOFM-EP-1] according to: manner binds (-1)")
-    if "S-b" in tys:
+    if "S-b" in tys and not CLAUSE_CONJ_NOW:
         hh = int(t.head) if t.head else None
         if hh in by and sum(1 for k in kids[hh] if (by[k].deprel or "").startswith("conj")) >= 2:
             sc += d4w(t, False); why.append("[ours] series of three or more (D4; the N=3+ cliff, w46) (+1)")
@@ -2951,7 +3024,7 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     # Seam rank, weights and size pressure do not count there. A held join leaves the line's other
     # seams to be tried.
     jd = any(w.startswith("join-default:") for w in why)
-    sa_take = "S-a" in tys and not jd and SA_ON("under" if p == 0 else "over")
+    sa_take = "S-a" in tys and not jd and SA_ON("under" if p == 0 else "over") and not (G6 and _g6_not_sa(s, i))
     if sa_take and (p == 0 or (p is not None and sc + p < THRESHOLD)):
         SA_LOG.add((CURRENT_VERSE, CURRENT_BAND, o))
     if d57 == "take" or sa_take:
@@ -3244,6 +3317,60 @@ def _whole_sentence(side, v):
     return s is not None and all(any(y is x for y in s) for x in side) and \
         len(side) == sum(1 for t in s if t.upos != "PUNCT") and any(x.upos in ("NOUN", "PROPN", "PRON") for x in side) \
         and s is v.sents[-1]
+
+
+CONJ_CLAUSE = os.environ.get("SEAM_CONJ_CLAUSE", "0") == "1"   # a conjunct with its own subject is a clause (1 Ne 1:6)
+CLAUSE_CONJ_NOW = False
+
+
+def _clause_conj_at(by, kids, span, i):
+    """A conjunct whose span opens at token i (past its coordinator and punctuation) and has a subject of its own."""
+    for k, t in by.items():
+        if not (t.deprel or "").startswith("conj"):
+            continue
+        lo = span[k][0]
+        while lo in by and (by[lo].upos == "PUNCT" or ((by[lo].deprel or "") == "cc" and by[lo].head and int(by[lo].head) == k)) \
+                and lo < span[k][1]:
+            if lo == i:
+                break
+            lo += 1
+        if lo == i and any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl")) for c in kids.get(k, [])):
+            return True
+    return False
+
+
+G2 = os.environ.get("SEAM_G2", "0") == "1"   # l.25 / l.66: a clause on a noun is no S-a
+G3 = os.environ.get("SEAM_G3", "0") == "1"   # l.61: the complement bar before the S-a label
+G4 = os.environ.get("SEAM_G4", "0") == "1"   # l.26: no subject -> predicate break without an aside
+G6 = os.environ.get("SEAM_G6", "0") == "1"   # not S-a at all: the S-a default does not force these
+G2_LOG = set()
+# G3's content-clause verbs (atu-method's verdict: swear / promise / suppose / exhort / inquire, and their kin)
+G3_VERBS = {"swear", "promise", "suppose", "exhort", "inquire", "covenant", "command", "beseech", "entreat", "persuade",
+            "charge", "desire", "ask"}
+
+
+def _g6_not_sa(s, i):
+    """G6: seams the engine types S-a that are none - (a) a prepositional phrase with no clause ("because of your
+    afflictions"); (b) a coordinated required complement (S-b by l.61: "began to dance, / and to sing", 1 Ne 18:9);
+    (c) a conjunct sharing its modal (l.73: "must repent, / and be born again", Alma 7:14); (d) a simple -ing after a
+    motion verb (l.25, Quirk §15.62: "came forth / rejoicing", Mosiah 18:14)."""
+    h, by, kids, span = _unit_head(s, i)
+    t = by[h]
+    ch = [by[k] for k in kids[h]]
+    is_clause = t.upos in ("VERB", "AUX") or any((c.deprel or "").split(":")[0] in ("cop", "aux", "nsubj") for c in ch)
+    if not is_clause:
+        return True
+    gov = by.get(int(t.head)) if t.head else None
+    if (t.deprel or "").startswith("conj") and gov is not None:
+        if (gov.deprel or "").split(":")[0] in ("ccomp", "xcomp"):
+            return True
+        if not any((c.deprel or "").startswith("aux") for c in ch) and any(
+                (by[k].deprel or "").startswith("aux") and (by[k].lemma or "").lower() in MODAL_DO for k in kids[int(gov.id)]):
+            return True
+    if (t.form or "").lower().endswith("ing") and gov is not None and (gov.lemma or "").lower() in PAIR_MOTION \
+            and not any((c.deprel or "").split(":")[0] in ("obj", "obl", "ccomp", "xcomp") for c in ch):
+        return True
+    return False
 
 
 G7 = os.environ.get("SEAM_G7", "0") == "1"   # the complement bar: not the a73 frame's pass; only at the complement's start
@@ -3873,6 +4000,48 @@ def calibrate_new(get):
             assert lone in [ln.strip() for ln in lines_], f"calibration: SEAM_G1 - {bk} {cv}'s input has no lone '{lone}'"
             out = simulate(lines_, sents_, "oral")[0]
             assert lone not in [ln.strip() for ln in out], f"calibration: SEAM_G1 must join {bk} {cv}'s lone '{lone}' ({out[:3]})"
+    # SEAM_CONJ_CLAUSE (Stan on 1 Ne 1:6): "/ and because of the things which he saw and heard he did quake" starts a
+    # line (a conjunct with its own subject); with SHARED_OBJ, "and he saw and heard much;" stays whole. The list
+    # weights still hold a member with no subject: Stan's Mosiah 18:9 series line (asserted on every run) is the non-case
+    if CONJ_CLAUSE:
+        globals()["CURRENT_VERSE"] = "1nephi 1:6"
+        for band in BANDS:
+            out = simulate(*get("1nephi", (1, 6)), band)[0]
+            assert any(ln.startswith("and because of the things which he saw") for ln in out), \
+                f"calibration: SEAM_CONJ_CLAUSE must start a line at 1 Ne 1:6 '/ and because of the things' ({band}: {out})"
+            if SHARED_OBJ:
+                assert "and he saw and heard much;" in [ln.strip() for ln in out], \
+                    f"calibration: SEAM_CONJ_CLAUSE + SHARED_OBJ - 1 Ne 1:6 'and he saw and heard much;' ({band}: {out})"
+    # SEAM_G2 / G3 / G4 / G6: each guard's known case and its known non-case
+    if G2 or G3 or G4 or G6:
+        def g_why(bk, cv, before):
+            lines, sents = get(bk, cv)
+            j_ = " ".join(lines)
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            vv = Verse([j_], sents)
+            o = len(al(j_[:j_.index(before)]))
+            c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+            assert c, f"calibration: SEAM_G - no seam at {bk} {cv} before '{before}'"
+            return c[0], " ".join(score(vv, 0, o, len(al(j_)), *c[0])[2])
+        if G2:
+            assert "G2" in g_why("helaman", (16, 20), " which we know not")[1], "calibration: G2 must bar Hel 16:20 '/ which we know not'"
+            assert "G2" not in g_why("mosiah", (18, 1), " who had fled")[1], "calibration: G2 must leave Mosiah 18:1 'Alma, / who' (a name)"
+        if G3:
+            assert "G3" in g_why("helaman", (9, 12), " whether he was dead")[1], "calibration: G3 must bar Hel 9:12 '/ whether'"
+            assert "G3" in g_why("3nephi", (27, 21), " shall ye also do")[1], "calibration: G3 must bar 3 Ne 27:21's fronted object"
+            assert "G3" not in g_why("1nephi", (2, 3), " wherefore he did")[1], "calibration: G3 must leave 1 Ne 2:3 '/ wherefore'"
+        if G4:
+            assert "G4" in g_why("alma", (51, 4), " were angry with him")[1], "calibration: G4 must bar Alma 51:4 '/ were angry'"
+            r_ = g_why("1nephi", (5, 6), " comfort my mother")[1]
+            assert "G4" in r_ or "m117" in r_, f"calibration: G4 must bar 1 Ne 5:6 'did my father, Lehi, / comfort' ({r_})"
+            assert "G4" not in g_why("mosiah", (18, 1), " repented of his sins")[1], \
+                "calibration: G4 must leave Mosiah 18:1's resumption '…king Noah, / repented'"
+        if G6:
+            assert "G6" in g_why("mosiah", (24, 10), " were their afflictions")[1], "calibration: G6 must bar Mosiah 24:10 'so great / were'"
+            (ty_, s_, i_), _r = g_why("mosiah", (18, 14), " rejoicing")
+            assert _g6_not_sa(s_, i_), "calibration: G6 - Mosiah 18:14 '/ rejoicing' is no clause seam for the S-a default"
+            (ty_, s_, i_), _r = g_why("1nephi", (2, 3), " wherefore he did")
+            assert not _g6_not_sa(s_, i_), "calibration: G6 - 1 Ne 2:3 '/ wherefore he did' is a clause seam"
     # SEAM_G7: 2 Ne 4:12's "… which was in him, / he waxed old" is not a complement cut (the a73 frame's "pass" governs
     # nothing); 1 Ne 1:8 "he thought / he saw God" still is
     if G7:
