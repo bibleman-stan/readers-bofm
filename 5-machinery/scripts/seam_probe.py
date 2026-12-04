@@ -230,6 +230,49 @@ def title_name_unit(i, by, kids):
     return True
 
 
+def frame_verb(k, by, kids):
+    """a73's frame: token k is "pass" under "come", or "come" with an xcomp "pass" (the parse hangs the framed clause on
+    either, 1 Ne 1:12)."""
+    t = by.get(k)
+    if t is None:
+        return False
+    lem = (t.lemma or "").lower()
+    if lem == "pass":
+        return bool(t.head) and int(t.head) in by and (by[int(t.head)].lemma or "").lower() == "come"
+    return lem == "come" and any((by[c].lemma or "").lower() == "pass" and (by[c].deprel or "").startswith("xcomp")
+                                 for c in kids.get(k, []))
+
+
+def right_bare_adverb(k, by, kids):
+    """the adverbial headed by k ends in a bare adverb hung on k from its right ("when the second trump shall sound
+    then / shall they", Mosiah 26:25): a resuming adverb the parse may have pulled into the fronted clause, so the
+    clause's far edge is in doubt (atu-method's HELD_BY_MISFIRE: "then" resuming a when-clause joins its clause)."""
+    seen, stack, ids = set(), [k], []
+    while stack:
+        j = stack.pop()
+        if j in seen:
+            continue
+        seen.add(j)
+        if by[j].upos != "PUNCT":
+            ids.append(j)
+        stack += kids.get(j, [])
+    if not ids:
+        return False
+    e = max(ids)
+    te = by[e]
+    # hung from the right on any head inside the adverbial: "in which he was cast out from among the people there /
+    # began to be a great war" (Ether 13:15) - the expletive parsed into the relative
+    return te.upos == "ADV" and bool(te.head) and int(te.head) in seen and int(te.head) < e \
+        and not any(by[c].upos != "PUNCT" for c in kids.get(e, []))
+
+
+def framed_clause(k, by, kids):
+    """token k heads the clause an a73 frame frames (ccomp / xcomp / csubj of the frame verb)."""
+    t = by.get(k)
+    return t is not None and bool(t.head) and (t.deprel or "").split(":")[0] in ("ccomp", "xcomp", "csubj") \
+        and int(t.head) in by and frame_verb(int(t.head), by, kids)
+
+
 def seams(sent):
     """{token id the line would START with: set of seam types} for one sentence."""
     by, kids, sp = _tree(sent)
@@ -324,6 +367,13 @@ def seams(sent):
         if (t.form or "").lower() in REGULATORY and rel in ("discourse", "advmod") and not kids[i]:
             add(i, "S-e")
         if rel in ("obl", "advcl", "dislocated", "discourse") and root and hi < root:
+            add(hi + 1, "S-d")
+        # 5(a) (atu-method's lens finding, built with SEAM_G7's narrow scope 2026-12-04): inside "it came to pass (that)
+        # …" the framed clause has its own fronted frame - the test above measures against the sentence root ("came"),
+        # so it never fired there. "that in the first year that Ether dwelt in the cavity of a rock, / there were" (Ether
+        # 13:18): an obl / advcl ending before its own verb, that verb being the clause the frame frames
+        if os.environ.get("SEAM_G7", "0") == "1" and rel in ("obl", "advcl") and t.head and int(t.head) in by \
+                and hi < int(t.head) and framed_clause(int(t.head), by, kids) and not right_bare_adverb(i, by, kids):
             add(hi + 1, "S-d")
         # w62 / framework S-d (atu-method 284ae10, wiki 760d4cd): a lone "behold" opens the main clause, so
         # a fronted adverbial before it ends at "behold" - "while I was harrowed up by the memory of my

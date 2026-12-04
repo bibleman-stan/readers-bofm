@@ -1842,28 +1842,43 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # verb is no governor only for a break further into what it frames - never right after the frame itself
     tail1 = [(x.form or "").lower() for x in w1[-2:]]
     right_after_frame = tail1[-1:] == ["pass"] or tail1 == ["pass", "that"]
-    # the G7 rebuild (atu-method's batch-5 verdict): "right after the frame" looks through the frame's own time phrase and
-    # "also" - "And it came to pass in that day / that …" is still the frame's edge (13 oral lines the first G7 split)
-    if G7 and not right_after_frame:
-        lw = [x for x in w1]
-        k_ = max((n for n, x in enumerate(lw) if (x.lemma or "").lower() == "pass" and (x.form or "").lower() == "pass"), default=None)
-        if k_ is not None:
-            rest = lw[k_ + 1:]
-            def _time_or_also(x):
-                f_ = (x.form or "").lower()
-                if f_ in ("also", "that", "in", "on", "at", "the", "this", "same", "a", "an", "after", "about"):
-                    return True
-                anc = x
-                for _ in range(4):
-                    if (anc.lemma or anc.form or "").lower() in SLOT_TIME or (anc.form or "").lower() in SLOT_TIME:
-                        return True
-                    if not anc.head or int(anc.head) not in by:
+    # SEAM_G7, narrow scope with 5(a) (atu-method's ruling 2026-12-04): the complement bar governs the framed clause as
+    # a whole against "it came to pass that" (a73: no break after "that"); it was never a bar on the clause's interior
+    # seams. Inside the framed clause, a fronted adverbial (advcl / obl) followed by the clause's own subject or verb is
+    # an ordinary S-d frame seam (framework l.103: "The S-d seam after such a frame stays licensed"), so the bar lifts
+    # exactly there: "And it came to pass after my father had made an end … which was in him, / he waxed old" (2 Ne
+    # 4:12), "… / there were" (Ether 13:18). Nowhere else: not after a resuming "then" (an advmod), not before the
+    # adverbial itself ("/ after Moroni"), not inside it
+    g7_skip = False
+    if G7 and frame_pass and t is not None and by.get(int(t.id)) is t:
+        def _sub_min_max(k):
+            seen, stack, ids = set(), [k], []
+            while stack:
+                j = stack.pop()
+                if j in seen:
+                    continue
+                seen.add(j)
+                if by[j].upos != "PUNCT":
+                    ids.append(j)
+                stack += kids.get(j, [])
+            return (min(ids), max(ids)) if ids else (k, k)
+        ti = int(t.id)
+        ck = kids.get(ti, [])
+        core = [ti] + [c for c in ck if (by[c].deprel or "").split(":")[0] in ("aux", "cop")] + \
+            [_sub_min_max(c)[0] for c in ck if (by[c].deprel or "").startswith(("nsubj", "csubj", "expl"))]
+        lw_ = [x for x in w1 if x.upos != "PUNCT" and x.id and by.get(int(x.id)) is x]
+        if min(core) == i and lw_:
+            last_id = int(lw_[-1].id)
+            # the adverbial is the framed clause's own, or one the parse hangs on the frame verb between the frame and
+            # the framed clause ("came to pass after my father … had spoken …, / he waxed old", 2 Ne 4:12: "after" -> pass)
+            gi_ = int(gov.id)
+            fronted = [c for c in ck if c < ti] + [c for c in kids.get(gi_, []) if gi_ < c < ti]
+            for c in fronted:
+                if (by[c].deprel or "").split(":")[0] in ("advcl", "obl") and not sp.right_bare_adverb(c, by, kids):
+                    lo_c, hi_c = _sub_min_max(c)
+                    if hi_c == last_id and lo_c < i:
+                        g7_skip = True
                         break
-                    anc = by[int(anc.head)]
-                return x.upos in ("NUM", "ADJ") and any((by[c].lemma or "").lower() in SLOT_TIME for c in kids.get(int(x.head or 0), []))
-            if rest and all(_time_or_also(x) for x in rest):
-                right_after_frame = True
-    g7_skip = G7 and frame_pass and not right_after_frame
     if rel in ("ccomp", "csubj", "xcomp") and gov is not None and not g7_skip and (OLD_BARS or any(x is gov for x in w1))             and not (rel == "ccomp" and (gov.lemma or "").lower() in SPEECH_VERBS and direct_quote(gov, w1, w2, by, kids, t)):
         # SEAM_QUOTE (atu-method, folded in): the parse makes a direct quotation the ccomp of its speech
         # verb; the same complement-vs-quote test that limits the speech-frame bar limits this one
@@ -4131,7 +4146,11 @@ BP_HELD = {"1nephi 5:6": "'did my father, Lehi, / comfort' - m117 misses it (w81
 BP_HELD_NO_G7 = {"2nephi 4:12": "the frame's 'pass' read as a complement governor (G7)",
                  "alma 9:31": "the frame's 'pass' read as a complement governor (G7)",
                  "1nephi 18:22": "the frame's 'pass' read as a complement governor (G7)"}
-_bp = lambda: BARE_PRON and CURRENT_VERSE not in BP_HELD and (G7 or CURRENT_VERSE not in BP_HELD_NO_G7)
+# the narrow G7 (atu-method's ruling 2026-12-04: drop a hold only where the narrow G7 resolves it) resolves 2 Ne 4:12 only:
+# "… which was in him, / he waxed old". Alma 9:31 still loses the w62 edge before "behold" and 1 Ne 18:22 "/ that we sailed"
+G7_RESOLVES = {"2nephi 4:12"}
+_bp = lambda: BARE_PRON and CURRENT_VERSE not in BP_HELD and (
+    CURRENT_VERSE not in BP_HELD_NO_G7 or (G7 and CURRENT_VERSE in G7_RESOLVES))
 LONE_WORD = os.environ.get("SEAM_LONE_WORD", "0") == "1"   # l.76: a lone interjection / address / function word
 LONE_LOG = set()        # lone conjunctive adverbs and one-word verbs, logged for atu-method
 HEAD_WEIGHT = os.environ.get("SEAM_HEAD_WEIGHT", "0") == "1"   # w75 group B: the those/such head as a weight
@@ -5146,6 +5165,26 @@ def calibrate_new(get):
             return " ".join(score(vv, 0, o, len(al(j_)), *c[0])[2])
         assert "complement is cut" not in comp_why("2nephi", (4, 12), " he waxed old"), \
             "calibration: SEAM_G7 - 2 Ne 4:12 '/ he waxed old' must not be a complement cut"
+        assert "complement is cut" not in comp_why("ether", (13, 18), " there were"), \
+            "calibration: SEAM_G7 - Ether 13:18 '/ there were' must not be a complement cut"
+        j15 = " ".join(get("ether", (13, 15))[0])
+        o15 = len(al(j15[:j15.index(" began to be a great war")]))
+        v15 = Verse([j15], get("ether", (13, 15))[1])
+        assert not any(oo == o15 for oo, *_ in v15.cands) or "complement is cut" in comp_why("ether", (13, 15), " began to be a great war"), \
+            "calibration: SEAM_G7 - Ether 13:15 'the people there / began' (a right-edge bare adverb) must stay barred"
+        # the six batch-5 sites (atu-method's ruling 2026-12-04) are must-nots: the narrow G7 moves none of them
+        for bk, cv in (("helaman", (13, 2)), ("mosiah", (26, 25)), ("ether", (15, 29)), ("alma", (59, 1)),
+                       ("mosiah", (4, 1)), ("1nephi", (18, 25))):
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            for band in BANDS:
+                try:
+                    globals()["G7"] = False
+                    off_ = simulate(*get(bk, cv), band)[0]
+                finally:
+                    globals()["G7"] = True
+                on_ = simulate(*get(bk, cv), band)[0]
+                assert on_ == off_, f"calibration: SEAM_G7 must not move {bk} {cv} ({band}: {off_} -> {on_})"
+        globals()["CURRENT_VERSE"] = None
         assert "complement is cut" in comp_why("1nephi", (1, 8), " he saw God sitting"), \
             "calibration: SEAM_G7 - 1 Ne 1:8 'he thought / he saw God' (a content clause) must stay barred"
     # SEAM_W79 (atu-nlp-wiki w79): each part's known case and its known non-case
