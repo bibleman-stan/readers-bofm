@@ -171,3 +171,33 @@ From the v5 defect scan: a pair of bare nouns cut by a line break. atu-method: n
     I ordain you to be a teacher) to preach repentance and remission of sins through Jesus Christ, by the endurance of faith on his name to the end.
     Amen.
 
+
+## Lens verdict and the selection bar (`SEAM_PAIR_BAR`, 2026-12-03)
+
+**atu-method's lenses:** 5 go (1 Ne 3:20, Alma 7:5, Alma 43:3, 3 Ne 7:21, Ether 14:21), 4 to rework as moves (1 Ne 18:6, Jacob 2:5, Alma 3:20, Ether 11:7), 6 keep v5. All 15 pairs are whole in v4-assembled, so the cuts are the simulation's own, and the fix is a selection bar, not a join.
+
+**The bar** (behind the flag) applies to a bare two-member pair only: the first noun has exactly one conjunct, and the second opens on its coordinator and has nothing of its own. In that case the second member shares what the first has before it:
+- a determiner, now including a proper-noun member, a possessive, a predeterminer or a number ("the power / and Spirit of God", 3 Ne 7:21);
+- a quantifier ("so much afflictions / and sorrow", Alma 7:5). The quantifiers are a closed class, like the determiners.
+- the preposition, when both members are bare ("of bloodshed / and carnage", Ether 14:21).
+
+**Measured on the way:** an unnarrowed form also joined lists ("Nephi, / Jacob, and Joseph"), a misparsed apposition ("your mother / Sariah") and members with phrases of their own. That was 26 verses, Skousen 22 toward / 14 away.
+
+**Calibration:** must bar 3 Ne 7:21; must not bar Hel 11:31 "the mountains / and the wilderness".
+
+**Not covered:** Alma 43:3 "between the Nephites / and the Lamanites" and Alma 3:20 "by the Lamanites / and the Amlicites". Each member has its own determiner, the same structure as Hel 11:31. Only the meaning of *between* / *by* ties them, which no structural test sees.
+
+**The moves do not happen.** With the pair barred, the engine has no licensed clause seam in 1 Ne 18:6, Jacob 2:5 or Ether 11:7, so it joins them into 37–48-word lines. Those three are **held at v5** (`PAIR_HELD`). Release them when group A's opener rework offers the clause seam.
+
+**Against flag off:**
+
+| band | verses | breaks | Skousen toward / away |
+|---|---|---|---|
+| oral | 4 | 4 pairs joined, 3 moved | 4 / 3 |
+| silent | 4 | the same | 4 / 3 |
+
+- The four pair joins all go toward Skousen: 1 Ne 3:20, Alma 7:5, 3 Ne 7:21, Ether 14:21.
+- The 3 aways are where the engine then put the break, which its weights chose: "which I have had / for the brethren" (Alma 7:5), "visited / by the power" (3 Ne 7:21), "covered / with the bodies" (Ether 14:21).
+- Text integrity 0.
+
+Default off. To atu-method for the subset check.
