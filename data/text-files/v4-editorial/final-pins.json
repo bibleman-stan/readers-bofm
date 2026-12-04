@@ -2,10 +2,9 @@
  "about": "Lever-3 per-verse pins: Stan's per-verse judgment, each citing its ruling. Applied after the seam simulation by publish_edition.py (words must match the assembled verse exactly); checked against what the engine alone would produce on every build, and reported where it differs (pin_vs_rules.py). A last resort under the weighed criteria, not a freeze: nothing here is exempt from review.",
  "pins": {
   "1nephi 1:4": {
-   "ruling": "atu-method m118 (c), Stan 2026-12-03: no rule; Skousen's lineation for 1 Ne 1:4, no break after 'my father, Lehi,'",
+   "ruling": "atu-method m118 (c), Stan 2026-12-03: no rule; Skousen's lineation for 1 Ne 1:4, no break after 'my father, Lehi,'; Stan 2026-12-03 (later): 'first year / of the reign' over-broken - joined (the noun phrase keeps its of-phrase, F l.65)",
    "lines": [
-    "For it came to pass in the commencement of the first year",
-    "of the reign of Zedekiah, king of Judah,",
+    "For it came to pass in the commencement of the first year of the reign of Zedekiah, king of Judah,",
     "(my father, Lehi, having dwelt at Jerusalem in all his days);",
     "and in that same year there came many prophets, prophesying unto the people",
     "that they must repent, or the great city Jerusalem must be destroyed."
