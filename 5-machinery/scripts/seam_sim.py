@@ -1250,6 +1250,30 @@ def _do_as_bar(lastw, w2, by, kids):
     return True
 
 
+SPEECH_ADJ = os.environ.get("SEAM_SPEECH_ADJ", "0") == "1"
+# not "as" (after a speech verb it is mostly manner: "spake unto him / as if it had been Laban", "spake / as it were") nor "if"
+# (after say / know it is mostly the content: "I say unto you, / if ye have come", "to know of his people / if they believed").
+# So 1 Ne 9:1's temporal "speak, / as he dwelt" stays barred: the words cannot tell its "as" from the manner one
+_ADV_MARKS = {"when", "while", "whilst", "because", "until", "till", "before", "after", "since", "though", "although",
+              "lest", "whereas"}   # not except / unless: conditionals after a speech verb are its content, as "if" ("Thou also sayest, / except we repent")
+
+
+def _adverbial_unit(t, by, kids):
+    """SEAM_SPEECH_ADJ (Stan 2026-12-04 on 1 Ne 2:17 "And I spake unto Sam, / making known unto him …"; atu-method's
+    speech-frame misfire class, 1 Ne 9:1 "and speak, / as he dwelt in a tent"): the line after a speech frame is not
+    what the frame says when it is an ADVERBIAL clause - an advcl that is a bare -ing participle (no auxiliary; the a70
+    readers both read 2:17's as supplementive: "what I did while speaking to Sam") or that opens on an adverbial
+    subordinator (as, when, while, because ...). A that-clause, a quotation or a bare clause stays the frame's content."""
+    if t is None or (t.deprel or "").split(":")[0] != "advcl":
+        return False
+    ck = kids.get(int(t.id), [])
+    marks = {(by[c].form or "").lower() for c in ck if (by[c].deprel or "") == "mark"}
+    if marks & _ADV_MARKS and "as" not in marks:   # "as though" is manner ("I spake / as though I had authority")
+        return True
+    return not marks and (t.form or "").lower().endswith("ing") and not any(
+        (by[c].deprel or "").split(":")[0] in ("aux", "cop", "nsubj") for c in ck)
+
+
 def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     """Why a split here may not be made, tagged by KIND - the kinds are never blurred (Stan
     2026-12-02: "let's just make sure we are being VERY clear on what is 'ungrammatical'"):
@@ -1531,7 +1555,8 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         return "[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
     if verbs and (verbs[-1].lemma or "").lower() in ("say", "testify", "declare", "tell", "swear", "know", "command", "speak") \
             and all(x.upos in ("ADP", "PRON", "PUNCT", "PROPN", "DET", "NOUN") for x in w1[w1.index(verbs[-1]) + 1:]) \
-            and (OLD_BARS or not said_slot_filled(verbs[-1], w1, w2, by, kids))             and not direct_quote(verbs[-1], w1, w2, by, kids):
+            and (OLD_BARS or not said_slot_filled(verbs[-1], w1, w2, by, kids))             and not direct_quote(verbs[-1], w1, w2, by, kids) \
+            and not (SPEECH_ADJ and _adverbial_unit(t, by, kids)):
         return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
     if first2 in ("as", "that", "than") and len(w1) >= 2 and ((w1[-2].form or "").lower() in DEGREE or last in DEGREE):
         return "[grammar] a comparison is cut from its second term (as many / as)"
@@ -4507,6 +4532,22 @@ def calibrate_new(get):
     # SEAM_DO_AS / SEAM_PREP_MANIFEST (Stan 2026-12-04): 1 Ne 2:3 "wherefore he did / as the Lord commanded him" is barred,
     # and its earlier seam "of the Lord, / wherefore he did" is not; 1 Ne 1:19 "manifested plainly / of the coming of a
     # Messiah" opens no open seam, while "testified / of their wickedness" elsewhere is untouched by the addition
+    # SEAM_SPEECH_ADJ: 1 Ne 2:17 "spake unto Sam, / making known" and 1 Ne 9:1 "speak, / as he dwelt" are not speech-frame
+    # cuts; "I say unto you, / there are" (Alma 60:12, 3 Ne 19:36) still is
+    if SPEECH_ADJ:
+        def sa_why(bk, cv, before):
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            vv = Verse([j_], sents_)
+            o = len(al(j_[:j_.index(before)]))
+            c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+            return " ".join(score(vv, 0, o, len(al(j_)), *c[0])[2]) if c else "no seam"
+        for bk, cv, before in (("1nephi", (2, 17), " making known"),):
+            r_ = sa_why(bk, cv, before)
+            assert "speech frame" not in r_ and r_ != "no seam", f"calibration: SEAM_SPEECH_ADJ must open {bk} {cv} '{before.strip()}' ({r_})"
+        for bk, cv, before in (("alma", (60, 12), " there are many who have fallen"), ("3nephi", (19, 36), " there are none of them")):
+            r_ = sa_why(bk, cv, before)
+            assert "speech frame" in r_, f"calibration: SEAM_SPEECH_ADJ must keep the speech-frame bar at {bk} {cv} ({r_})"
     # SEAM_DO_AS (rebuilt, audited): must bar 1 Ne 2:3 "he did / as", Mormon 3:16 "I did / even as", Jacob 5:10 "did /
     # according to", 3 Ne 3:16 "to do / according to"; must not: 1 Ne 10:16 "were done / as" (passive), 1 Ne 16:6 "said
     # and done / as" (conjoined passive), 3 Ne 21:11 "be done / even as Moses said" (passive), 3 Ne 18:6 (fronted object),
