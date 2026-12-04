@@ -2026,7 +2026,17 @@ def _w84_series(h, hh, by, kids):
     for k in list(mem):
         if k != hh:
             mem += [j for j in kids.get(k, []) if (by[j].deprel or "").startswith("conj") and _cat(by[j]) == c and j not in mem]
-    return sorted(set(mem))
+    mem = sorted(set(mem))
+    # w48's subgroup rule inside w84's membership (framework l.107; Langacker p.475; atu-method 2026-12-04): members sharing
+    # the first one's determiner form the first unit, and a member with its own determiner after them starts a new unit -
+    # "the power, and sufferings, and death of Christ, / and his resurrection" (Stan's Mosiah 18:2). When no member shares
+    # (each has its own: "our gold, and our silver, and our precious things") the series stays whole
+    own_det = lambda k: any((by[d].deprel or "") in ("det", "nmod:poss", "det:predet") and d < k for d in kids.get(k, []))
+    if len(mem) >= 2 and own_det(mem[0]) and not own_det(mem[1]):
+        cut = next((n for n, k in enumerate(mem) if n >= 1 and own_det(k)), None)
+        if cut is not None:
+            mem = mem[:cut] if h in mem[:cut] else mem[cut:]
+    return mem
 
 
 def series_member(h, rel, by, kids, span):
@@ -2969,7 +2979,7 @@ def score(v, a, o, b, tys, s, i):
                      if not (first_det and not any((by[c].deprel or "") in DETS for c in kids[k]))
                      and (words(k) < MIN_SIDE or (W48_PHRASE and (not W48_NP or np_member(k)) and not any(
                          (by[c].deprel or "").split(":")[0] in ("nmod", "amod", "acl", "obl", "obj", "nummod", "compound")
-                         and not ("c" in W84_PARTS and (by[c].deprel or "") == "nmod:poss")
+                         and not (W84_PARTS & {"c", "cn"} and (by[c].deprel or "") == "nmod:poss")
                          for c in kids[k])))]
             # SEAM_W48_PHRASE (on by default): a member with no phrase of its own cannot take a line either ("and in
             # all things", Mosiah 18:9, Stan's line). [ours] calibration on Stan's Mosiah 18:9 (w78); Levelt p.386
@@ -2982,9 +2992,9 @@ def score(v, a, o, b, tys, s, i):
         # SEAM_W84 part c (atu-method 2026-12-04): w75 set this weight to 0 until the gold pilot (the ruled state), and
         # framework l.45: "What does not count: … a determiner, a possessive" - "and our silver" has no dependent of its own
         if any((by[k].deprel or "").split(":")[0] in ("nmod", "amod", "acl", "obl", "obj", "nummod", "compound")
-               and not ("c" in W84_PARTS and (by[k].deprel or "") == "nmod:poss")
+               and not (W84_PARTS & {"c", "cn"} and (by[k].deprel or "") == "nmod:poss")
                for k in kids[h]):
-            if C_ON("owndep") or "c" in W84_PARTS:
+            if C_ON("owndep") or "c" in W84_PARTS or ("cn" in W84_PARTS and _cat(by[h]) == "N"):   # cn: nominal members only (the lenses on c: verbal / clausal members lean on this +1 until CONJ_CLAUSE, PART_CONJ and m107 ship)
                 why.append("member with its own dependent (0, held for the gold pilot, w75)")
             else:
                 sc += 1; why.append("member with its own dependent")
