@@ -1792,8 +1792,9 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # w60 (framework §2 step 1, atu-method 1401c75): a participle clause after its verb is S-a when
     # supplementive - neither complement bar below holds it - and goes to review otherwise
     # SEAM_CONJ_PART: w60's tests run on a conjunct-hung supplementive as on an advcl (framework l.26 / l.25)
-    rel_ps = "advcl" if (CONJ_PART and rel == "conj" and conj_part_unit(int(t.id), by, kids, None) is not None) else rel
-    ps = participle_status(t, rel_ps, gov, by, kids, i) if SUPPLEMENTIVE else None
+    cp_ = CONJ_PART and rel == "conj" and conj_part_unit(int(t.id), by, kids, None) is not None
+    rel_ps = "advcl" if cp_ else rel
+    ps = participle_status(t, rel_ps, _conj_part_gov(t, gov, by, kids) if cp_ else gov, by, kids, i) if SUPPLEMENTIVE else None
     if ps and ps.startswith("review"):
         # atu-method m102: listed for review whether or not it holds the break
         PART_REVIEW_LIST.add(f"{ps[7:]}\t{clause_key(by, kids, int(t.id))}")
@@ -2656,7 +2657,31 @@ def conj_part_unit(k, by, kids, span):
         return None
     if not any(by[c].upos != "PUNCT" and r_(c) not in ("aux", "cop", "cc") for c in kids[k]):
         return None                       # l.26: dependents of its own
+    # atu-method's read of the diff (2026-12-04), each an in-script must-not:
+    # a form of address governs it (l.90: "O thou afflicted, / tossed with tempest", 3 Ne 22:11) - not a finite clause
+    if any((by[c].form or "").lower() == "o" or r_(c) == "vocative" for c in kids[g_]):
+        return None
+    # a bare imperative governs an unopened verb: another imperative of the series ("Let him make speed, hasten his work",
+    # 2 Ne 15:19), not a participle
+    gf = (by[g_].form or "").lower()
+    if not opener and not any(r_(c) in ("nsubj", "csubj", "expl", "aux") for c in kids[g_]) \
+            and r_(g_) in ("root", "parataxis", "conj") and not gf.endswith(("ing", "ed", "en")):
+        return None
+    # a bare -ed / -en form after a subordinate clause may be that clause's matrix verb in the past ("the thing which John …,
+    # before that I was lifted up by the Jews, desired of me", 3 Ne 28:6): unopened, it counts only on a main clause
+    if not opener and (t.form or "").lower().endswith(("ed", "en")) and any(r_(c) == "mark" for c in kids[g_]):
+        return None
     return lo if _finite_gov(g_, by, kids) else None
+
+
+def _conj_part_gov(t, gov, by, kids):
+    """SEAM_CONJ_PART: the governor w60's tests read. A copular adjective governor ("yet he was not dead, / having been
+    wounded"; "as if he were dead, and also Aaron and his brethren / standing", Alma 22:19) is read through its copula, so
+    the tests run (participle_status takes a verb or auxiliary governor)."""
+    if gov is not None and gov.upos not in ("VERB", "AUX"):
+        cop = next((by[c] for c in kids.get(int(gov.id), []) if (by[c].deprel or "").split(":")[0] == "cop"), None)
+        return cop or gov
+    return gov
 
 
 def _d3b_fronted(f_lo, c, i, by, kids, span):
@@ -5043,7 +5068,12 @@ def calibrate_new(get):
                 return [x.strip() for x in simulate(*get(bk, cv), band)[0]]
             finally:
                 globals()["CONJ_PART"] = True
-        for bk, cv in (("mosiah", (18, 4)), ("alma", (1, 32)), ("helaman", (4, 12)), ("mosiah", (3, 5))):
+        # atu-method's read (2026-12-04): Mosiah 20:12 is the second must-find; Alma 22:19 (a perception verb's predicative
+        # complement, l.75), 3 Ne 22:11 (a form of address, l.90), 2 Ne 15:19 and 3 Ne 28:6 (not participles) must not change
+        assert "having been wounded and left upon the ground," in cp_run("mosiah", (20, 12), "oral", True), \
+            "calibration: SEAM_CONJ_PART must split Mosiah 20:12 before 'having been wounded'"
+        for bk, cv in (("mosiah", (18, 4)), ("alma", (1, 32)), ("helaman", (4, 12)), ("mosiah", (3, 5)), ("alma", (22, 19)),
+                       ("3nephi", (22, 11)), ("2nephi", (15, 19)), ("3nephi", (28, 6))):
             for band in BANDS:
                 assert cp_run(bk, cv, band, True) == cp_run(bk, cv, band, False), \
                     f"calibration: SEAM_CONJ_PART must leave {bk} {cv} ({band}) as without it"
