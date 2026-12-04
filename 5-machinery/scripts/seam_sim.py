@@ -1194,6 +1194,62 @@ def fronted_object_cut(by, kids, i):
     return None
 
 
+DO_AS_REACH, DO_AS_REVIEW = set(), set()     # fired sites; "do / according to" sites the rule leaves (for review)
+
+
+def _do_as_bar(lastw, w2, by, kids):
+    """SEAM_DO_AS's test (see grammar_bar): the line ends on an active, objectless main-verb "do" and the next opens on
+    the as-clause (or "according to" phrase) that depends on it."""
+    if (lastw.lemma or "").lower() != "do" or by.get(int(lastw.id)) is not lastw or (lastw.deprel or "").startswith("aux") \
+            or not w2:
+        return False
+    k = int(lastw.id)
+    ck = kids.get(k, [])
+    ws = [(x.form or "").lower() for x in w2[:3]]
+    j = 1 if ws[0] == "even" else 0
+    if len(ws) <= j:
+        return False
+    according = ws[j] == "according" and len(ws) > j + 1 and ws[j + 1] == "to"
+    if ws[j] != "as" and not according:
+        return False
+    # the phrase must depend on this "do": the as-clause's head is the do's advcl / the according-phrase its obl
+    op = w2[j]
+    dep = by.get(int(op.head)) if op.head else None
+    if according:
+        dep = by.get(int(dep.head)) if dep is not None and dep.head and int(dep.head) in by and (dep.deprel or "") == "fixed" else dep
+        tgt = dep if dep is not None and int(dep.id) != k else None
+        ok = tgt is not None and tgt.head and int(tgt.head) == k and (tgt.deprel or "").split(":")[0] == "obl"
+    else:
+        ok = dep is not None and dep.head and int(dep.head) == k
+    if not ok:
+        if according:
+            DO_AS_REVIEW.add((CURRENT_VERSE, " ".join(x.form for x in w2[:4])))
+        return False
+    # passive: its own passive marks, a participle after a form of "be", or a conjoined passive head ("said and done")
+    if any((by[c].deprel or "") in ("nsubj:pass", "aux:pass") for c in ck):
+        return False
+    hd = by.get(int(lastw.head)) if lastw.head else None
+    if (lastw.deprel or "").startswith("conj") and hd is not None and any(
+            (by[c].deprel or "") in ("nsubj:pass", "aux:pass") for c in kids.get(int(hd.id), [])):
+        return False
+    # objectless: no object of its own, nor so / it / that / the same
+    if any((by[c].deprel or "").split(":")[0] in ("obj", "ccomp", "xcomp", "iobj") for c in ck) or any(
+            (by[c].form or "").lower() in ("so", "it", "that", "same") and c > k for c in ck):
+        return False
+    # a "do" inside its own as-clause ("even as I have done, / even as I have broken bread", 3 Ne 18:6)
+    if any((by[c].deprel or "") == "mark" and (by[c].form or "").lower() == "as" for c in ck):
+        return False
+    # a fronted object: an object before the do, or (the parse's form of it) a governor of the to-infinitive with two
+    # subjects ("And this shall ye always observe to do", 3 Ne 18:6 - routed to a61)
+    if any((by[c].deprel or "").split(":")[0] == "obj" and c < k for c in ck):
+        return False
+    if (lastw.deprel or "").startswith("xcomp") and hd is not None and sum(
+            1 for c in kids.get(int(hd.id), []) if (by[c].deprel or "").startswith("nsubj")) >= 2:
+        return False
+    DO_AS_REACH.add((CURRENT_VERSE, " ".join(x.form for x in w2[:4])))
+    return True
+
+
 def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     """Why a split here may not be made, tagged by KIND - the kinds are never blurred (Stan
     2026-12-02: "let's just make sure we are being VERY clear on what is 'ungrammatical'"):
@@ -1358,13 +1414,16 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # "be" and its subject. A noun-final line ("… the souls of men / is the thing", Alma 40:9) is no fronted predicate
     if INV_COP and _inv_cop(lastw, w2):
         return "[grammar l.60] a fronted predicate is cut from its inverted copula (Blessed / art thou)"
-    # SEAM_DO_AS (Stan 2026-12-04 on 1 Ne 2:3 "wherefore he did / as the Lord commanded him."): "do" as a main verb with
-    # no object of its own is completed by its as-clause - "did what? as the Lord commanded" (l.61); Mormon 3:16 "and I did
-    # / even as the Lord had commanded me" is the same shape
-    if DO_AS and (lastw.lemma or "").lower() == "do" and by.get(int(lastw.id)) is lastw \
-            and not (lastw.deprel or "").startswith("aux") \
-            and not any((by[k].deprel or "").split(":")[0] in ("obj", "ccomp", "xcomp") for k in kids.get(int(lastw.id), [])) \
-            and (first2 == "as" or (first2 == "even" and len(w2) > 1 and (w2[1].form or "").lower() == "as")):
+    # SEAM_DO_AS (Stan 2026-12-04 on 1 Ne 2:3 "wherefore he did / as the Lord commanded him."; rebuilt on atu-nlp-wiki's
+    # AUDITED grading, seam.md fn s87-s89, s92): an active, objectless main-verb "do" is not cut from the as-clause that
+    # completes it. CLAUDE'S ANALYSIS on l.61's own definition (a verb with its required complement; Quirk §15.22 p.1074,
+    # p.444: "do" without an object is completed by its comparison clause) - not a source finding. Mormon 3:16 "and I did
+    # / even as the Lord had commanded me" is the same shape. Excluded: a passive (1 Ne 10:16 "were done / as"; a conjoined
+    # passive head, 1 Ne 16:6 "said and done / as"); do so / it / that / the same; a bare "he did" (no as-clause follows);
+    # a "do" inside its own as-clause; a fronted object (3 Ne 18:6, whose "this" the parse hangs on "observe" - a61); the
+    # as-clause must depend on the "do" itself. The "according to" extension: only directly after an objectless "do", the
+    # conformity sense (Jacob 5:10, 3 Ne 3:16); 1 Ne 19:8 "he cometh, / according to the words of the angel" is no "do"
+    if DO_AS and _do_as_bar(lastw, w2, by, kids):
         return "[grammar] 'do' with no object of its own is cut from the as-clause that completes it (wherefore he did / as)"
     if COMPOUND_SUB and last in COMPOUND_FIRST and first2 in ("as", "that"):
         return "[grammar] a compound subordinator is cut in two (that inasmuch / as ye shall keep)"
@@ -4443,6 +4502,29 @@ def calibrate_new(get):
     # SEAM_DO_AS / SEAM_PREP_MANIFEST (Stan 2026-12-04): 1 Ne 2:3 "wherefore he did / as the Lord commanded him" is barred,
     # and its earlier seam "of the Lord, / wherefore he did" is not; 1 Ne 1:19 "manifested plainly / of the coming of a
     # Messiah" opens no open seam, while "testified / of their wickedness" elsewhere is untouched by the addition
+    # SEAM_DO_AS (rebuilt, audited): must bar 1 Ne 2:3 "he did / as", Mormon 3:16 "I did / even as", Jacob 5:10 "did /
+    # according to", 3 Ne 3:16 "to do / according to"; must not: 1 Ne 10:16 "were done / as" (passive), 1 Ne 16:6 "said
+    # and done / as" (conjoined passive), 3 Ne 21:11 "be done / even as Moses said" (passive), 3 Ne 18:6 (fronted object),
+    # 1 Ne 19:8 "he cometh, / according to" (no do)
+    if DO_AS:
+        def da_why(bk, cv, before):
+            global CURRENT_VERSE
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            vv = Verse([j_], sents_)
+            o = len(al(j_[:j_.index(before)]))
+            c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+            CURRENT_VERSE = None
+            return " ".join(score(vv, 0, o, len(al(j_)), *c[0])[2]) if c else "no seam"
+        for bk, cv, before in (("1nephi", (2, 3), " as the Lord commanded him"), ("mormon", (3, 16), " even as the Lord"),
+                               ("jacob", (5, 10), " according to the word"), ("3nephi", (3, 16), " according to the words")):
+            r_ = da_why(bk, cv, before)
+            assert "completes it" in r_, f"calibration: SEAM_DO_AS must bar {bk} {cv} '{before.strip()}' ({r_})"
+        for bk, cv, before in (("1nephi", (10, 16), " as my father dwelt"), ("1nephi", (16, 6), " as my father dwelt"),
+                               ("3nephi", (21, 11), " even as Moses said"), ("3nephi", (18, 6), " even as I have done"),
+                               ("1nephi", (19, 8), " according to the words of the angel")):
+            r_ = da_why(bk, cv, before)
+            assert "completes it" not in r_, f"calibration: SEAM_DO_AS must not bar {bk} {cv} '{before.strip()}' ({r_})"
     # SEAM_TITLE_NAME: 3 Ne 8:3 "the prophet / Samuel" is barred; 1 Ne 8:14 "your mother / Sariah" (w81's form) is not;
     # 1 Ne 18:13's contentful appositive "a great storm, / yea, a great and terrible tempest" is not
     if TITLE_NAME:
@@ -5261,6 +5343,13 @@ def main():
         rows = sorted({r for r in TITLE_NAME_REACH if r[0]}, key=str)
         (out_dir / "title-name-reach.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_TITLE_NAME reach: the bar fired at {len(rows)} seams in {len({r[0] for r in rows})} verses")
+    if DO_AS:
+        rows = sorted({r for r in DO_AS_REACH if r[0]}, key=str)
+        (out_dir / "do-as-reach.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        rev = sorted({r for r in DO_AS_REVIEW if r[0]}, key=str)
+        (out_dir / "do-as-review.txt").write_text("\n".join("\t".join(r) for r in rev) + "\n", encoding="utf-8")
+        print(f"SEAM_DO_AS reach: barred {len(rows)} seams in {len({r[0] for r in rows})} verses; "
+              f"{len(rev)} 'do / according to' sites left for review")
     if HEAVY_PAIR:
         rows = sorted({r for r in HEAVY_PAIR_REACH if r[0]}, key=str)
         (out_dir / "heavy-pair-reach.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
