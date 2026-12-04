@@ -2900,7 +2900,45 @@ def _simulate_all(lines, sents, band):
         for ln in ls[:-1]:
             acc += len(al(ln)); b.add(acc)
         return b
-    return (out1, added1) if bnd(out1) <= bnd(out0) else (out0, added0)
+    if bnd(out1) <= bnd(out0):
+        return out1, added1
+    # SEAM_VETO_FRAME (atu-method on silent Mosiah 18:32, Stan's anchor): the veto may not keep a layout that splits
+    # a fronted frame and runs the frame's tail into the main clause - "Therefore on the day that they were
+    # assembling themselves together / to hear the word of the Lord they were discovered unto the king" (the tail is
+    # not contained, §2.1) - when the hold's own layout does not
+    if VETO_FRAME and _frame_tail_runs_on(out0, sents) and not _frame_tail_runs_on(out1, sents):
+        return out1, added1
+    return out0, added0
+
+
+VETO_FRAME = os.environ.get("SEAM_VETO_FRAME", "0") == "1"
+
+
+def _frame_tail_runs_on(out, sents):
+    """Does a line hold the tail of a fronted frame (an obl / advcl before its clause's verb, begun on an earlier
+    line) together with the start of that clause's own core (its subject or verb)?"""
+    v = Verse(out, sents)
+    starts, acc = [], 0
+    for ln in out:
+        starts.append(acc); acc += len(al(ln))
+    line_of = lambda t: max(k for k in range(len(out)) if starts[k] <= v.off[id(t)])
+    for s in sents:
+        by, kids, span = sp._tree(s)
+        for h, t in by.items():
+            if id(t) not in v.off:
+                continue
+            core = [t] + [by[k] for k in kids[h] if (by[k].deprel or "").startswith(("nsubj", "aux"))]
+            for f in kids[h]:
+                if (by[f].deprel or "").split(":")[0] not in ("obl", "advcl") or span[f][1] >= h:
+                    continue
+                ws = [by[j] for j in range(span[f][0], span[f][1] + 1) if j in by and id(by[j]) in v.off and by[j].upos != "PUNCT"]
+                if not ws:
+                    continue
+                first, last = line_of(ws[0]), line_of(ws[-1])
+                core_lines = {line_of(c) for c in core if id(c) in v.off}
+                if first < last and last in core_lines:
+                    return True
+    return False
 
 
 R7_EVER = set()
@@ -3343,6 +3381,11 @@ def calibrate_new(get):
         finally:
             globals()["CURRENT_VERSE"] = saved
             LIFTS.clear()
+    # SEAM_VETO_FRAME: silent Mosiah 18:32 keeps the purpose with its verb and breaks before the main clause
+    if VETO_FRAME:
+        globals()["CURRENT_VERSE"] = "mosiah 18:32"
+        out = simulate(*get("mosiah", (18, 32)), "silent")[0]
+        assert any(ln.endswith("to hear the word of the Lord") for ln in out) and             any(ln.startswith("they were discovered") for ln in out), f"calibration: SEAM_VETO_FRAME - silent Mosiah 18:32 ({out})"
     # SEAM_PAIR_BAR (atu-method on the PAIR proposal): must bar 3 Ne 7:21 "the power / and Spirit of God" (a shared
     # determiner); must not bar Hel 11:31 "the mountains / and the wilderness" (each member has its own)
     if PAIR_BAR:
