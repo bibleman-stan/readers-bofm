@@ -109,3 +109,7 @@ Each call has 20 questions (18 test + 2 calibration) and is answered by 2 reader
 2. **C7's detector:** widened to the fronted or subject-adjacent shape, gated per shape, on the same budget.
 3. **The gate:** 3:1, 85% agreement and e2 not net negative for all three classes, the same bar as C2.
 4. **The leak:** C5's anchor moves from John 1:7 (in the NT test split) to Gen 2:15, with the no-leak assert in-script.
+
+## Downstream use: w93 needs C6's noun attachment (atu-method 2026-12-04)
+
+The w93 witness (`2-evidence/w93-witness-2026-12-04.md`) found that Stanza hangs nearly every appositive that-clause after an abstract head ("for this cause, that I might obtain…", 1 Ne 4:17) on the VERB (as advcl / ccomp), not on the noun; of the "this / these" cases only 4 were acl on the noun. So a w93 build needs either C6's attachment calls (part 1's kind, which separates a content clause from a relative, and part 2's head) or an adjacency detector. C6's BoFM run, once it passes, is w93's parse-side evidence; C5 bears on the same items wherever Stanza reads the clause as purpose.
