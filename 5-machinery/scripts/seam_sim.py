@@ -194,7 +194,9 @@ def clause_key(by, kids, h):
     sent = " ".join(by[k].form or "" for k in sorted(by))
     return al(clause)[:120] + "|" + al(sent)[:80]
 W = {"m84": -2,          # TENDENCY: Marschall T3(b) p.154 "they tend to correspond to ... qualified by at least one dependent"
-     "bare": -3,         # [ours] m37 (c) / m39 tail, narrowed by w46 to lexicalized or given pairs (Scheppers p.30)
+     "bare": -3,         # m37 (c) / m39: grounded as a tendency for lexicalized or given pairs (Scheppers p.30;
+                         #   Chafe-1994 pp.113, 118-119); applied to every bare pair it exceeds that basis, erring
+                         #   toward joining, and is [ours] there (w80). Unnarrowed; SEAM_GROUP_F's m37 part is the record
      "m40": -2,          # [ours] m40's subject bar, when SEAM_M40=weight
      "a67": 1,           # TENDENCY (p.118 as a direction only, w75): Chafe-1994 p.118 "whenever the conjuncts do express separate new ideas, we find
                          #   them in separate intonation units"; "own complement" stands in for "new idea" [ours]
@@ -2361,8 +2363,9 @@ def score(v, a, o, b, tys, s, i):
     if short_side:
         sc -= MIN_PEN; why.append(f"[w75 B] a side under 3 words (-{MIN_PEN})")
     # a63: an appositive to a subject ("And I, / even I, whom ye call your king") - its own unit
-    # w75 F (a63): Quirk §17.68 is about NONRESTRICTIVE apposition only; read structurally - the appositive has a
-    # determiner or a dependent of its own (a bare name after its head is restrictive: "my son Mosiah")
+    # w75 F (a63): the appositive has a determiner or a dependent of its own - an [ours] stand-in for Quirk §17.68's
+    # nonrestrictive apposition (w80). It misses a bare-name nonrestrictive appositive such as "The President of the
+    # company, Mrs Louise Parsons"
     if rel == "appos" and gov is not None and (gov.deprel or "").startswith("nsubj") and not (
             F_ON("a63") and not any((by[k].deprel or "").split(":")[0] not in ("punct", "cc") for k in kids[h])):
         sc += W["a63"]; why.append(f"[tendency a63] appositive to a subject (+{W['a63']})")
