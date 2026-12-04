@@ -205,3 +205,4 @@ until he rules. SEAM_VCONJ dropped (kept at 0 as the record).
 - **Engine gap: a licensed, guarded S-a break is taken on size, not by default** (framework l.80 says by default). Mosiah 12:8 "except they repent, / I will utterly destroy"; Alma 43:2 before "except that"; Hel 14:26 before "for he said". From the FRAME_FUTURE and PAIR lenses.
 - **Ether 15:23** ends a line on *save* ("by the sword save / it were …"), against the step 2(a) bar.
 - **To v3/v4 (m41), not a rule:** Alma 43:3 "between the Nephites / and the Lamanites" and Alma 3:20 "by the Lamanites / and the Amlicites". Only the meaning of *between* / *by* ties the pair, and a word list would be a registry (l.279).
+- **Ship condition (w77, atu-method): SEAM_W57D cannot ship until R7 (or C5) passes w74 (b)'s 0.90 per opener, or Stan's Mosiah 18:32 splits.** Proposing it before then is a Stan decision; it goes to atu-method first. The run lists 18:32 and Alma 22:4 as ANCHOR AT RISK.

@@ -2352,9 +2352,16 @@ def score(v, a, o, b, tys, s, i):
 
             def words(k, seen=()):
                 return (by[k].upos != "PUNCT") + sum(words(c, seen + (k,)) for c in kids[k] if c not in seen)
-            short = [k for k in kids[hh] if (by[k].deprel or "").startswith("conj") and k != h
-                     and not (first_det and not any((by[c].deprel or "") in DETS for c in kids[k]))
-                     and (words(k) < MIN_SIDE or (W48_PHRASE and not any(
+            # SEAM_W48_NP (w77, audited): the phrase test only for a NOUN or PREPOSITIONAL member - Marschall T3(b)
+            # speaks only of cola below the clause; SEAM_W48_MEMBER (w77): the hold weighs only the member being
+            # broken off, not any short member anywhere in the series
+            def np_member(k):
+                return by[k].upos in ("NOUN", "PROPN", "PRON", "NUM") or any((by[c].deprel or "") == "case" for c in kids[k])
+            pool = [h] if (W48_MEMBER and (by[h].deprel or "").startswith("conj") and int(by[h].head or 0) == hh) else \
+                ([] if W48_MEMBER else [k for k in kids[hh] if (by[k].deprel or "").startswith("conj") and k != h])
+            short = [k for k in pool
+                     if not (first_det and not any((by[c].deprel or "") in DETS for c in kids[k]))
+                     and (words(k) < MIN_SIDE or (W48_PHRASE and (not W48_NP or np_member(k)) and not any(
                          (by[c].deprel or "").split(":")[0] in ("nmod", "amod", "acl", "obl", "obj", "nummod", "compound")
                          for c in kids[k])))]
             # SEAM_W48_PHRASE (atu-method on eb4dec1, measured not adopted): a member with no phrase of
@@ -2632,6 +2639,9 @@ def w57d_keeps(why):
     """The named keep-reasons a seam's reasons carry (w57 (d)). V1: the ratified join-defaults only (a21,
     with BOFM-R7 folded in) and a73's frame default. V2: also every named counterforce (a negative weight)."""
     ks = [w for w in why if w.startswith("join-default:") or w == "W57D_KEEP"]
+    # w77 (b), as atu-method ruled (2026-12-03): R7's hold is a join default, not a long-line keep-reason, until R7 or
+    # C5 passes w74 (b)'s 0.90 per opener. SHIP CONDITION: W57D cannot ship until then, or Stan's 18:32 splits.
+    ks = [w for w in ks if "[R7:" not in w or R7_PASSED_W74]
     if W57D == "V2":
         ks += [w for w in why if re.search(r"\(-\d", w) and not w.startswith("join-default:")]
     return ks
@@ -2912,6 +2922,9 @@ def _simulate_all(lines, sents, band):
 
 
 VETO_FRAME = os.environ.get("SEAM_VETO_FRAME", "0") == "1"
+R7_PASSED_W74 = False   # set True only when R7 (or C5) passes w74 (b)'s 0.90 per opener
+W48_NP = os.environ.get("SEAM_W48_NP", "0") == "1"           # w77: the phrase test for noun / PP members only
+W48_MEMBER = os.environ.get("SEAM_W48_MEMBER", "0") == "1"   # w77: the hold weighs only the member broken off
 
 
 def _frame_tail_runs_on(out, sents):
@@ -3258,6 +3271,11 @@ def calibrate_new(get):
         finally:
             globals()["R7INF"] = True
         for bk, cv, frag in must_join:
+            if W57D != "0" and not R7_PASSED_W74:     # every R7 join case is at risk under w57 (d) until w74 (b)
+                if not any(frag in x.lower() for x in on[(bk, cv)]):
+                    print(f"ANCHOR AT RISK: {bk} {cv} splits under w57 (d) (Stan's 18:32 among these) - R7 is no keep-reason until it "
+                          "passes w74 (b); W57D cannot ship until then (atu-method's w77 ruling)", file=sys.stderr)
+                continue
             assert any(frag in x.lower() for x in on[(bk, cv)]), f"calibration: R7 must join {bk} {cv} '{frag}'"
         for k in leave:
             assert on[k] == off[k], f"calibration: R7 must leave {k} as laid out"
