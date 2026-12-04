@@ -54,3 +54,42 @@ Units: 3103 pairs and trios (2626 pairs, 477 trios); series of 4+: 301.
 | land + land + city | 14 | 1 / 13 | split 2, uneven 1, one line 4 | 3 | 0.2, 0.9 |
 
 Calibration receipts: the gold / silver / precious things set links ['2:11', '2:4', '3:22', '3:24'] (1 Nephi); 1 Ne 2:10 'valley ... firm' is no series; 'gold' + 'silver': f = 60, 52, O = 36, E = 0.034, MI = 10.04.
+
+## Confound check: is recurrence a sign of its own? (counts only)
+
+Each factor crossed with l.45's own-dependent flag and the coordination's total words. Cells: units / Skousen one line / ours one line (oral).
+If a factor still raises Skousen's join rate inside the 'dependent' rows at the same length, it is a sign of its own; if not, it is the bare-member effect already weighted.
+
+### recurrence
+
+| members | length | 1 | 2-3 | 4+ |
+|---|---|---|---|---|
+| bare | <=4 | 189 / 96% / 96% | 171 / 97% / 98% | 454 / 99% / 97% |
+| bare | 5-8 | 149 / 81% / 91% | 72 / 91% / 97% | 162 / 96% / 93% |
+| bare | 9+ | 29 / 68% / 79% | 16 / 62% / 81% | 15 / 66% / 73% |
+| dependent | <=4 | 25 / 100% / 76% | 47 / 100% / 76% | 61 / 100% / 83% |
+| dependent | 5-8 | 249 / 80% / 87% | 143 / 87% / 87% | 209 / 95% / 81% |
+| dependent | 9+ | 618 / 40% / 46% | 220 / 50% / 50% | 274 / 67% / 61% |
+
+### order
+
+| members | length | first only | reversed | never reversed |
+|---|---|---|---|---|
+| bare | <=4 | 189 / 96% / 96% | 233 / 99% / 97% | 392 / 98% / 97% |
+| bare | 5-8 | 149 / 81% / 91% | 121 / 95% / 94% | 113 / 93% / 95% |
+| bare | 9+ | 29 / 68% / 79% | 16 / 50% / 68% | 15 / 80% / 86% |
+| dependent | <=4 | 25 / 100% / 76% | 30 / 100% / 83% | 78 / 100% / 79% |
+| dependent | 5-8 | 249 / 80% / 87% | 154 / 92% / 81% | 198 / 91% / 85% |
+| dependent | 9+ | 618 / 40% / 46% | 262 / 56% / 52% | 232 / 63% / 60% |
+
+### previous mention
+
+| members | length | first mention | farther | within 5 chapters | same chapter |
+|---|---|---|---|---|---|
+| bare | <=4 | 332 / 96% / 97% | 216 / 99% / 98% | 107 / 100% / 97% | 159 / 100% / 95% |
+| bare | 5-8 | 221 / 85% / 92% | 88 / 93% / 95% | 33 / 100% / 96% | 41 / 97% / 92% |
+| bare | 9+ | 40 / 67% / 80% | 12 / 50% / 66% | 3 / 100% / 100% | 5 / 80% / 80% |
+| dependent | <=4 | 60 / 100% / 75% | 44 / 100% / 75% | 8 / 100% / 100% | 21 / 100% / 95% |
+| dependent | 5-8 | 368 / 83% / 86% | 145 / 90% / 84% | 42 / 100% / 80% | 46 / 97% / 89% |
+| dependent | 9+ | 797 / 42% / 47% | 205 / 61% / 55% | 63 / 68% / 61% | 47 / 80% / 72% |
+
