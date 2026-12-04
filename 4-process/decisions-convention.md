@@ -16,8 +16,8 @@ several decisions carries one ID per decision, so each can be closed on its own.
   (the counter is kept at the head of Pending-Decisions.md).
 - **No decision hides** (Stan, 2026-12-01): every open question for Stan — including one
   raised in chat, in a proposal or in an evidence file — has an entry here until he closes
-  it. Method questions live in `atu-method/Pending-Decisions.md`, theory in
-  `atu-nlp-wiki/Pending-Decisions.md`.
+  it. Method questions live in atu-method's Pending-Decisions.md, theory in
+  atu-nlp-wiki's Pending-Decisions.md.
 
-Same name and format as `atu-nlp-wiki/Pending-Decisions.md`, deliberately — one
+Same name and format as atu-nlp-wiki's Pending-Decisions.md, deliberately — one
 place to look, in every repo.

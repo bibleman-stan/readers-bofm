@@ -40,7 +40,7 @@ Stan's **a19 joins** (`A19_JOINS`) and **anchors** (`ANCHORS_SPLIT`) are calibra
 
 ## The read-aloud test
 
-**It is not represented in the engine.** Neither is the both-tail-signs join: "the second side continues the same referents and names the same event or its result" is a per-token judgment with no detector. Those joins stay where they are today: v3 / v4 (`overrides.json`, the describe / identify calls). So at an S-a seam the engine's only join is a ratified join-default. Where the read-aloud test would join, the over-split shows up in the atomicity lens, and the fix is a v3 / v4 call, not a weight.
+**It is not represented in the engine.** Neither is the both-tail-signs join: "the second side continues the same referents and names the same event or its result" is a per-token judgment with no detector. Those joins stay where they are today: v3 / v4 (`data/text-files/v4-editorial/overrides.json`, the describe / identify calls). So at an S-a seam the engine's only join is a ratified join-default. Where the read-aloud test would join, the over-split shows up in the atomicity lens, and the fix is a v3 / v4 call, not a weight.
 
 ## The input's existing lines
 

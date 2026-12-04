@@ -26,6 +26,8 @@ sys.path.insert(0, str(REPO / "5-machinery" / "scripts"))
 # which needs the directory CONTAINING `scripts` on the path. That used to be the
 # repo root and became 5-machinery/ in the 2026-08-08 move.
 sys.path.insert(0, str(REPO / "5-machinery"))
+import edition_flags  # noqa: E402  the shipped switches (edition-flags.json) are the defaults; env overrides
+edition_flags.apply()
 from bofm_v1_fabric import clause_atoms  # noqa: E402  (duck-typed tokens)
 import bofm_decisions as _decisions      # noqa: E402  Stan's 2026-11-30 decisions (a1–a23)
 
