@@ -14,7 +14,14 @@ the correction goes into the live parse; then it ships like any other change.
 - Mosiah 18:12 - it would rejoin "and cried, saying:" (the third verb, a new event and a quote frame, keeps its line);
 - Alma 32:1 - it would join "did go forth, and began to preach the word of God unto the people," into one long line;
 - Alma 48:8 - it would join two members of a participle-clause series (w91 gives a line per member);
-- 3 Ne 26:15 - it would join the aside "the second time that he showed himself unto them" to its clause.
+- 3 Ne 26:15 - it would join the aside "the second time that he showed himself unto them" to its clause;
+- 1 Ne 6:4 - it would glue "and be saved" onto the last name of "the God of Abraham, and the God of Isaac, and the God of
+  Jacob";
+- 2 Ne 12:3 and Mormon 8:31 - each would leave a two-word clause on its own line ("Come ye," / "Do this,");
+- Jacob 6:5 - it would split three short verbs under one "would" two-plus-one (neither layout settles that class yet);
+- Ether 8:16 - "to gain power, and to murder, and to plunder, and to lie" may be one purpose series, not what "gain" governs;
+  kept apart while the text leaves it open;
+- Moroni 7:45 - charity's long list would be broken unevenly (the list-layout rule is still owed).
 
 ## Read-aloud view - 32 verses
 
