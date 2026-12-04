@@ -37,7 +37,7 @@ def apply_pins(folder):
         while j < len(L) and L[j].strip() and not re.fullmatch(r"\d+:\d+", L[j].strip()):
             j += 1
         old = L[i + 1:j]
-        assert " ".join(old).split() == " ".join(pin["lines"]).split(), f"pin {key}: words differ from the verse - refused"
+        assert _norm(" ".join(old)) == _norm(" ".join(pin["lines"])), f"pin {key}: words differ from the verse - refused"
         L[i + 1:j] = pin["lines"]
         f.write_text("\n".join(L) + "\n", encoding="utf-8")
         done.append(key)
@@ -80,7 +80,9 @@ def hold_drift(folder):
         a = L.index(cv); b = a + 1
         while b < len(L) and L[b].strip() and not re.fullmatch(r"\d+:\d+", L[b].strip()):
             b += 1
-        assert " ".join(L[a + 1:b]).split() == " ".join(keep).split(), f"drift hold {key}: words differ - refused"
+        # letters and digits compared (as validate_text_integrity does): a break at a dash ("blessed-- / unto", SEAM_DASH_SPLIT)
+        # changes the whitespace split, not the words
+        assert _norm(" ".join(L[a + 1:b])) == _norm(" ".join(keep)), f"drift hold {key}: words differ - refused"
         L[a + 1:b] = keep
         f.write_text("\n".join(L) + "\n", encoding="utf-8")
         done.append(key)
@@ -131,7 +133,7 @@ def main():
             if [x[0] for x in A] != [x[0] for x in B]:
                 print(f.name, "verse headers or order differ"); bad += 1; continue
             for x, y in zip(A, B):
-                if " ".join(x[1]).split() != " ".join(y[1]).split():
+                if _norm(" ".join(x[1])) != _norm(" ".join(y[1])):   # letters and digits: a break at a dash (SEAM_DASH_SPLIT) is no word change
                     print(f.name, x[0], "words differ"); bad += 1
             lines_old += sum(len(x[1]) for x in A); lines_new += sum(len(x[1]) for x in B)
         if bad:
