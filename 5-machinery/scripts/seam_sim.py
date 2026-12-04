@@ -1274,6 +1274,22 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             and any((by[k].deprel or "").startswith("aux") for k in kids[int(gov.id)]) \
             and not any((by[k].deprel or "").startswith("aux") for k in kids[int(t.id)]):
         return "[grammar] a bare verb is cut from the auxiliary it shares (live / and move)"
+    # Stan on 1 Ne 1:6 (atu-method approved; l.61, l.201 valency): "and he saw / and heard much" - a transitive
+    # first conjunct with no object of its own, coordinated with a verb whose object follows, shares that object
+    # (right-node coordination); the parse hangs "much" on "heard" alone. Transitivity is read from the corpus
+    # parse itself (how often the lemma takes an object), never from a word list
+    if SHARED_OBJ and rel == "conj" and t.upos == "VERB" and gov is not None and gov.upos == "VERB" \
+            and w1 and w1[-1] is gov \
+            and not any((by[k].deprel or "").split(":")[0] in ("obj", "iobj", "ccomp", "xcomp")
+                        for k in kids[int(gov.id)]) \
+            and any((by[k].deprel or "").split(":")[0] == "obj" and k > int(t.id) for k in kids[int(t.id)]) \
+            and transitive(gov.lemma) \
+            and not any((by[k].deprel or "").endswith(":pass") for k in kids[int(gov.id)]) \
+            and not _object_gap_above(gov, by, kids):
+        # (not a passive first verb - no object slot: "graves shall be opened, / and shall yield up", Hel 14:25;
+        # not a relative whose own subject is another word - its object is the relativized noun: "which Moroni
+        # had fortified, / or had built forts", Alma 49:13)
+        return "[grammar] a shared object is cut from its first verb (and he saw / and heard much)"
     # a perception verb and its participle complement are one clause (1 Ne 11:24: "I beheld … going forth")
     if gov is not None and (gov.lemma or "").lower() in PERCEPTION \
             and rel in ("xcomp", "advcl", "acl") and (t.form or "").lower().endswith("ing") and int(gov.id) < i \
@@ -1938,6 +1954,47 @@ _PRESENT_AUX = {"am", "is", "are", "art", "will", "shall", "wilt", "shalt", "do"
 
 
 CURRENT_SENTS = []    # the verse's sentences, set by Verse (for tests that look across the verse)
+SHARED_OBJ = os.environ.get("SEAM_SHARED_OBJ", "0") == "1"   # Stan on 1 Ne 1:6
+_TRANS = None
+
+
+def _object_gap_above(v, by, kids):
+    """Is v inside a relative clause - its own or one above it ("the places which they knew not that Moroni had
+    fortified", Alma 49:13) - whose relative word is NOT that clause's subject? Then the relativized noun can be
+    v's object, and nothing after the next verb is shared."""
+    x, seen = v, set()
+    while x is not None and int(x.id) not in seen:
+        seen.add(int(x.id))
+        if (x.deprel or "").startswith("acl"):
+            rel = [k for k in kids.get(int(x.id), []) if (by[k].form or "").lower() in ("which", "whom", "that", "who")
+                   and by[k].upos == "PRON"]
+            subj_rel = any((by[k].deprel or "").startswith("nsubj") for k in rel)
+            if not subj_rel:
+                return True
+        x = by.get(int(x.head)) if x.head and int(x.head) in by else None
+    return False
+
+
+def transitive(lemma, share=0.5, min_n=5):
+    """Is this verb lemma transitive in THIS text? Read from the whole corpus parse: the share of its uses that
+    carry an object (obj / ccomp; not xcomp, which "came to pass" gives "come"). No word list; a lemma seen fewer than min_n times is not called
+    transitive (in doubt, the shared-object bar does not fire)."""
+    global _TRANS
+    if _TRANS is None:
+        n, o = Counter(), Counter()
+        with contextlib.redirect_stderr(io.StringIO()):
+            for book in g.BOOKFILE:
+                for sents in g.parse_book(book).values():
+                    for s in sents:
+                        by, kids, _sp = sp._tree(s)
+                        for i, t in by.items():
+                            if t.upos == "VERB":
+                                l = (t.lemma or "").lower(); n[l] += 1
+                                if any((by[k].deprel or "").split(":")[0] in ("obj", "ccomp") for k in kids[i]):   # not xcomp: "came to pass"
+                                    o[l] += 1
+        _TRANS = {l: (o[l] / n[l], n[l]) for l in n}
+    r, c = _TRANS.get((lemma or "").lower(), (0, 0))
+    return c >= min_n and r >= share
 # Stan 2026-12-03 on 1 Ne 1:1 (atu-method approved): the coordinator-and-aside bar counts only S-c parentheticals as
 # asides, never S-d fronted adverbial material
 FRONT_NOT_ASIDE = os.environ.get("SEAM_FRONT_NOT_ASIDE", "0") == "1"
@@ -3174,6 +3231,24 @@ def calibrate_new(get):
         finally:
             globals()["CURRENT_VERSE"] = saved
             LIFTS.clear()
+    # SEAM_SHARED_OBJ (Stan on 1 Ne 1:6): "and he saw / and heard much" is barred (a shared object); a pair whose
+    # verbs each have their own object still splits - 1 Ne 16:39 "and did speak many words unto them, / and did
+    # chasten them exceedingly"; and an intransitive first verb never shares ("see" transitive, "fall" not)
+    if SHARED_OBJ:
+        def bar_reason(bk, cv, prefix):
+            lines, sents = get(bk, cv)
+            vv = Verse([" ".join(lines)], sents)
+            o = len(al(prefix))
+            c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+            assert c, f"calibration: SEAM_SHARED_OBJ - no seam at {bk} {cv} '{prefix[-25:]}'"
+            return score(vv, 0, o, len(al(" ".join(lines))), *c[0])[2]
+        r = bar_reason("1nephi", (1, 6), "And it came to pass as he prayed unto the Lord, there came a pillar of fire "
+                       "and dwelt upon a rock before him; and he saw")
+        assert any("shared object" in w for w in r), f"calibration: SEAM_SHARED_OBJ - 1 Ne 1:6 'saw / and heard much' must be barred ({r})"
+        r = bar_reason("1nephi", (16, 39), "And it came to pass that the Lord was with us, yea, even the voice of the "
+                       "Lord came and did speak many words unto them,")
+        assert not any("shared object" in w for w in r), f"calibration: SEAM_SHARED_OBJ - 1 Ne 16:39 must not be ({r})"
+        assert transitive("see") and not transitive("fall"), "calibration: SEAM_SHARED_OBJ - see is transitive, fall is not"
     # SEAM_FRONT_NOT_ASIDE (Stan on 1 Ne 1:1): a fronted adverbial before the member's own connective is not an
     # aside - 1 Ne 1:1 "…in the course of my days, / nevertheless, having been highly favored" is not barred by the
     # coordinator-and-aside bar; Mosiah 18:25 "and also, as often as it was in their power, / to assemble" still is
