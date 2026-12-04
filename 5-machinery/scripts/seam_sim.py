@@ -2368,13 +2368,17 @@ def score(v, a, o, b, tys, s, i):
     elif any((by[k].deprel or "").split(":")[0] in ("obl", "advmod") and i <= int(k) < h
              and ((by[k].form or "").lower() in bm.PLACE_NOUNS or (by[k].form or "").lower() in ("there", "thither", "thence", "hither"))
              for k in kids[h]):
-        sc += 1; why.append("fronted place frame (D3b, ca366ba)")
+        # w75 C (place): Levinsohn §17.2.2 - a place change is "not independent evidence" without a change of cast
+        # or time; the time frame is the branch above, so here it needs a new participant (D3a)
+        if not (C_ON("place") and "new participant (D3a)" not in why):
+            sc += 1; why.append("fronted place frame (D3b, ca366ba)")
     # SEAM_PAIR_MODAL: atu-method m101 rev 2 (4-process/proposal-m101-pair-weight-2026-12-02.md,
     # 1ba79b2) - Stan's 18:10 "that ye will serve him and keep his commandments" as a criterion
     if PAIR_MODAL and "S-b" in tys and rel == "conj" and pair_modal(t, tys, by, kids):
         sc -= 1; why.append("[m101 rev 2] a pair under one auxiliary, the second refers back (-1)")
     # w52: BOFM-EP-1 is the weight on an S-h "according to" seam (manner binds) [ours]
-    if "S-h" in tys and len(tys) == 1 and w2 and (w2[0].form or "").lower() == "according":
+    if "S-h" in tys and len(tys) == 1 and w2 and (w2[0].form or "").lower() == "according" and not C_ON("ep1"):
+        # w75 C (ep1): off - "ground first" (w67 (a)); the canon calls it a REVIEW tiebreaker (C l.2329)
         sc -= 1; why.append("[ours BOFM-EP-1] according to: manner binds (-1)")
     if "S-b" in tys:
         hh = int(t.head) if t.head else None
@@ -2409,11 +2413,15 @@ def score(v, a, o, b, tys, s, i):
             # points the other way (listing intonation, one phrase per member); a weight, never more without a source
             if short:
                 sc -= 2; why.append("[ours w48] all or none: a member cannot stand as a line (-2)")
-        # a member with a dependent of its own carries a separate idea unit (Hoek-2018 p.363;
-        # Chafe-1994 p.118): "and the redemption of the people"
+        # a member with a dependent of its own carries a separate idea unit: Marschall-2024 pp.153-154 (phrase-cola
+        # "qualified by dependents" can "stand on their own as cola"; Hoek p.363 was the wrong citation - its ex. (7)
+        # refuses exactly this case). Held at 0 for the gold pilot (w75) under SEAM_GROUP_C
         if any((by[k].deprel or "").split(":")[0] in ("nmod", "amod", "acl", "obl", "obj", "nummod", "compound")
                for k in kids[h]):
-            sc += 1; why.append("member with its own dependent")
+            if C_ON("owndep"):
+                why.append("member with its own dependent (0, held for the gold pilot, w75)")
+            else:
+                sc += 1; why.append("member with its own dependent")
     w0 = (w2[0].form or "").lower()
     if w0 not in ("and", "but", "or") and w0 == (w1[0].form or "").lower():
         sc += d4w(t); why.append(f"repeated opener (D4) (+{d4w(t)})")
@@ -2429,7 +2437,8 @@ def score(v, a, o, b, tys, s, i):
         sc += 1; why.append("marker (D5)")
     if tys & {"S-c", "S-f"}:
         sc += 1; why.append("interruption")
-    if any((x.form or "").lower() in ("a", "an") and (x.deprel or "") == "det" for x in w2[:4]):
+    if any((x.form or "").lower() in ("a", "an") and (x.deprel or "") == "det" for x in w2[:4]) and not C_ON("newref"):
+        # w75 C (newref): off - no ruling or citation; Lambrecht p.185 speaks of the clause, not the line
         sc += 1; why.append("new referent")
     if ("relcl" in (t.deprel or "") or rel == "acl") and gov is not None:
         why.append("describes a named noun (0)")
@@ -2963,6 +2972,9 @@ def _simulate_all(lines, sents, band):
 
 
 VETO_FRAME = os.environ.get("SEAM_VETO_FRAME", "0") == "1"
+GROUP_C = os.environ.get("SEAM_GROUP_C", "0") == "1"   # w75 group C: weights re-graded
+C_PARTS = set(os.environ.get("SEAM_C_PARTS", "place,owndep,ep1,newref").split(","))
+C_ON = lambda part: GROUP_C and part in C_PARTS
 MIN_WEIGHT = os.environ.get("SEAM_MIN_WEIGHT", "0") == "1"   # w75 group B: the 3-word floor as a weight
 PERC_ACL = os.environ.get("SEAM_PERC_ACL", "0") == "1"   # l.61: a participle hung on the perceived object
 BARE_PRON = os.environ.get("SEAM_BARE_PRON", "0") == "1"   # m105: a vocative / dislocated bare pronoun subject
