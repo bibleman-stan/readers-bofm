@@ -1592,6 +1592,10 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     hit = fronted_object_cut(by, kids, i) if FRONT_OBJ else None
     if hit:
         return f"[grammar] a fronted object is cut from its verb (m104: {hit})"
+    if FROM_OBJ:
+        hit = w112e_bar(w1, w2, by, kids)
+        if hit:
+            return hit
     # atu-nlp-wiki 6bea26e (seam.md, "Not a seam"): grammar bars cut a head from a word it requires
     # inside a constituent; a stranded coordinator, a stranded negator and m40 are RULED bars; a
     # break between coordinated members - either ... or included - is a seam (S-b), and m84 decides
@@ -3091,11 +3095,61 @@ D3_INSIDE = os.environ.get("SEAM_D3_INSIDE", "0") == "1"
 # directly, the join-default is removed at that S-f seam, which is then weighed like any other (m123)". Reach report:
 # 2-evidence/w105-reach-2026-12-04.md (3 Ne 7:1, 3 Ne 6:17 live candidates; review cases keep their lines)
 W105 = os.environ.get("SEAM_W105", "0") == "1"
-# SEAM_FROM_OBJ (default off; NOT cleared - atu-method 2026-12-04, ledger FROM_COMPLEMENT_FORCE_UNGROUNDED): the
-# complement-after-object bar reaching past a coordinated object for a from-complement (Stan's question on 1 Ne 5:14).
-# Waits on the wiki: is a from-phrase after preserve / keep / defend / deliver / save + object required (a bar) or
-# omissible (an S-a seam weighed)? Reach: 1 Ne 5:14, Alma 58:8 (both bands; Skousen breaks at both)
+# SEAM_FROM_OBJ (default off): atu-nlp-wiki w112 (e), Stan 2026-12-05 ("w112 - e"); framework FW-BAR-COMP as amended
+# (atu-method 6f63093): a verb is not separated "from its prepositional object" (Quirk Type II, §16.7, §16.56-58) "whether
+# or not it can be omitted, so that preserve, save, deliver, defend, protect or keep with an object stays with its
+# from-phrase, coordinated objects included". Ledger FROM_COMPLEMENT_FORCE_UNGROUNDED. Must-finds 1 Ne 5:14, Alma 58:8,
+# Omni 1:6, Omni 1:2; Alma 9:10 stays barred; must-nots: a from-phrase on a verb off the list (2 Ne 10:8 "gathered in
+# from their long dispersion, / from the isles"), a time from-phrase (2 Ne 1:24 "kept the commandments from the time")
 FROM_OBJ = os.environ.get("SEAM_FROM_OBJ", "0") == "1"
+W112E_VERBS = {"preserve", "save", "deliver", "defend", "protect", "keep"}
+_W112E_TIME = {"time", "times", "day", "days", "year", "years", "hour", "henceforth", "thenceforth", "hence",
+               "beginning", "generation", "generations", "age", "ages", "youth", "childhood", "infancy"}
+
+
+def _w112e_from_ids(by, kids):
+    """{from-token id: verb id} for each list verb that has an object and a from-phrase after it. The from-phrase is the
+    verb's own (an obl with case from, or a clause with mark from), or - where the parse hangs it elsewhere - the one that
+    opens right after the end of the verb's object phrase (Omni 1:2 \"to preserve my people, the Nephites, from falling\",
+    parsed advcl>fought). A from-phrase naming a time is never the prepositional object."""
+    out = {}
+    for vid, v in by.items():
+        if v.upos != "VERB" or (v.lemma or "").lower() not in W112E_VERBS:
+            continue
+        objs = [k for k in kids.get(vid, []) if k > vid and (by[k].deprel or "").split(":")[0] in ("obj", "iobj")]
+        if not objs:
+            continue
+        obj_end = max(j for k in objs for j in _sub_ids(k, kids))
+        cands = []
+        for k in kids.get(vid, []):
+            if k <= obj_end:
+                continue
+            for m in kids.get(k, []):
+                if (by[m].form or "").lower() == "from" and (by[m].deprel or "") in ("case", "mark"):
+                    cands.append((m, k))
+        nxt = obj_end + 1
+        while nxt in by and by[nxt].upos == "PUNCT":
+            nxt += 1
+        if nxt in by and (by[nxt].form or "").lower() == "from" and by[nxt].head and int(by[nxt].head) in by:
+            cands.append((nxt, int(by[nxt].head)))
+        for m, k in cands:
+            words = {(by[j].form or "").lower() for j in _sub_ids(k, kids)} | {(by[k].form or "").lower()}
+            if (by[k].form or "").lower() in _W112E_TIME or (by[k].upos in ("NOUN", "ADV") and words & _W112E_TIME
+                                                                 and (by[k].form or "").lower() in _W112E_TIME):
+                continue
+            out.setdefault(m, vid)
+    return out
+
+
+def w112e_bar(w1, w2, by, kids):
+    """The w112 (e) bar: the list verb is on the first line and the from of its prepositional object on the second."""
+    ids1 = {int(x.id) for x in w1 if x.id and by.get(int(x.id)) is x}
+    ids2 = {int(x.id) for x in w2 if x.id and by.get(int(x.id)) is x}
+    for m, vid in _w112e_from_ids(by, kids).items():
+        if vid in ids1 and m in ids2:
+            return ("[grammar] a verb is cut from its prepositional object (w112 (e): preserve … his household / from "
+                    "perishing)")
+    return None
 # SEAM_ADV_MARK: an adverbially-marked participle clause is no complement (Moroni 9:9; atu-method 2026-12-04)
 ADV_MARK = os.environ.get("SEAM_ADV_MARK", "0") == "1"
 ADV_SUBORD = {"after", "before", "when", "while", "until", "till", "since", "as", "if", "though", "although", "because", "whilst"}
@@ -5769,16 +5823,38 @@ def settings_block():
 
 def calibrate_new(get):
     """m23: each detector added on 2026-12-02 finds its known case and leaves its known non-case."""
-    # SEAM_FROM_OBJ: the complement-after-object bar reaches past a coordinated object (Stan's question, 1 Ne 5:14)
-    lines_, sents_ = get("1nephi", (5, 14)) if FROM_OBJ else (None, None)
+    # SEAM_FROM_OBJ, w112 (e): must-finds barred at the from-phrase, must-nots not barred by this bar
     if FROM_OBJ:
-        j_ = " ".join(lines_)
-        globals()["CURRENT_VERSE"] = "1nephi 5:14"
-        v_ = Verse([j_], sents_)
-        o_ = len(al(j_[:j_.index("from perishing")]))
-        r_ = [score(v_, 0, o, len(al(j_)), ty, s_, i_) for o, ty, s_, i_ in v_.cands if o == o_]
-        assert r_ and all(x[0] is None for x in r_), "calibration: l.75 - 1 Ne 5:14 'preserve … household / from perishing' must be barred"
-        globals()["CURRENT_VERSE"] = None
+        def w112e_at(bk, cv, before, at):
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            v_ = Verse([j_], sents_)
+            o_ = len(al(j_[:j_.index(before + at) + len(before)]))
+            r_ = [score(v_, 0, o, len(al(j_)), ty, s_, i_) for o, ty, s_, i_ in v_.cands if o == o_]
+            globals()["CURRENT_VERSE"] = None
+            return r_
+        for bk, cv, before, at in (("1nephi", (5, 14), "household ", "from perishing"),
+                                   ("alma", (58, 8), "country ", "from falling"),
+                                   ("omni", (1, 6), "preserved them ", "from falling"),
+                                   ("omni", (1, 2), "the Nephites, ", "from falling"),
+                                   ("alma", (9, 10), "preserved them ", "from being destroyed")):
+            r_ = w112e_at(bk, cv, before, at)
+            assert r_ and all(x[0] is None and "w112 (e)" in " ".join(x[2]) for x in r_), \
+                f"calibration: w112 (e) - {bk} {cv} '/ {at}' must be barred by w112 (e) ({r_})"
+        # must-finds on the parse: every one has its from-phrase found (the scored seam may not exist where the line is short)
+        for bk, cv, vb in (("1nephi", (5, 14), "preserve"), ("alma", (58, 8), "defend"), ("omni", (1, 6), "kept"),
+                           ("omni", (1, 2), "preserve")):
+            _, sents_ = get(bk, cv)
+            assert any(any((sp._tree(s)[0][vid].form or "") == vb for vid in _w112e_from_ids(*sp._tree(s)[:2]).values())
+                       for s in sents_), f"calibration: w112 (e) - {bk} {cv}: no from-phrase found on '{vb}'"
+        # must-nots: a verb off the list (2 Ne 10:8 gathered … from), a time from-phrase (2 Ne 1:24 kept … from the time)
+        for bk, cv, word in (("2nephi", (10, 8), "gathered"), ("2nephi", (1, 24), "kept")):
+            _, sents_ = get(bk, cv)
+            for s in sents_:
+                by_, kids_, _ = sp._tree(s)
+                assert not any((by_[vid].form or "") == word for vid in _w112e_from_ids(by_, kids_).values()), \
+                    f"calibration: w112 (e) must not reach {bk} {cv} '{word} … from'"
     # SEAM_W105 (atu-method 2026-12-04): the resumption after a frame + its aside is an S-f seam whose join is lifted
     if W105:
         def w105_scored(bk, cv):
