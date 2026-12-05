@@ -288,6 +288,33 @@ Skousen column (Ether 1:43 must reach "/ upon"), then the two-lens audit. Queued
 - **To v3/v4 (m41), not a rule:** Alma 43:3 "between the Nephites / and the Lamanites" and Alma 3:20 "by the Lamanites / and the Amlicites". Only the meaning of *between* / *by* ties the pair, and a word list would be a registry (l.279).
 - **Ship condition (w77, atu-method): SEAM_W57D cannot ship until R7 (or C5) passes w74 (b)'s 0.90 per opener, or Stan's Mosiah 18:32 splits.** Proposing it before then is a Stan decision; it goes to atu-method first. The run lists 18:32 and Alma 22:4 as ANCHOR AT RISK.
 
+## UD maturation - a standing program (Stan 2026-12-04: "the more mature the UD, the better a tool it becomes"; atu-method ledger 1f0e039)
+
+Correct the trees to standard UD, one class at a time, ranked by the published breaks each class affects. Per class: a
+sweep with an in-script must-find / must-not; route by mode (one rule decides -> a deterministic repair at load; judgment
+per case -> two line-blind lever-2 readers into v0-cache, validate.py gate); precision on a held-out sample before the
+engine relies on it; then the line rule over the corrected trees (theory to the wiki); the diff to atu-method. A tag layer
+(MISC) only where a ruled line rule needs a pairing the tree cannot give - the likely first: the comparative correlative.
+A better tree makes the rules see more; it does not make the lines right by itself.
+
+1. **Correlatives (CORRELATIVE_FAMILY_MISPARSE)** - lever 2: protasis = advcl of the apodosis verb, multiword
+   subordinator mark + fixed, correlate advmod; two readers per case. Recall today: inasmuch as 0/31, as much as 1/8,
+   according as 2/20 (`2-evidence/correlative-inventory-2026-12-04.md`). Candidate list owed.
+2. **Where-relatives (WHERE_RELATIVE_MISPARSE)** - a deterministic repair like WO_CLAUSE: a where-relative right after a
+   common noun is acl:relcl on it. Must-find 1 Ne 5:8, 1 Ne 17:3, 3 Ne 27:3, Alma 61:21; must-not 2 Ne 31:6 (after a
+   vocative), 3 Ne 12:13 (interrogative). Then w47's cues; open cases to the a70 readers (`2-evidence/where-relative-sweep-2026-12-04.md`).
+3. **That-appositive misattached (w96's eight + one)** - a61 round: the reviewed-nonrestrictive that-clause hangs as ccomp
+   of a verb (3 Ne 12:19, Alma 56:6, Ether 2:9, Hel 14:18, Jacob 2:21, Jacob 4:4, Mormon 3:20, Mosiah 5:8 - Alma 56:6 and
+   Mosiah 5:8, past the outer bound, first) -> acl on its head noun where both readers agree; and 3 Ne 21:6, where the
+   parse puts "for this cause" INSIDE the clause it heads ("cause" obl of "repent", "the Gentiles" dislocated), so no seam
+   falls at "that the Gentiles". w96 then reaches them on its own (`2-evidence/w96-reach-2026-12-04.md`).
+4. **"for" read as ADP** - 3 Ne 12:37 (pinned until it lands), 2 Ne 9:33 (a61 queue above).
+5. **Conj-hung participles** - handled engine-side (SEAM_CONJ_PART, increment 19).
+6. **PP on a noun that belongs to the verb** - Alma 57:6: "from the land of Zarahemla, and from the land round about" and
+   "besides sixty of the sons …" are obl of "received" (now inside the object noun phrase), so the 40-word line has no seam.
+7. **Unlicensed input breaks (UNLICENSED_INPUT_BREAK)** - triage of the 442 (`2-evidence/unlicensed-break-sweep-2026-12-04.md`)
+   into speech / quote frames, "even unto X" (S-h), parse faults hiding a clause seam, the correlative family, residue.
+
 ## From atu-method's 2026-12-04 lens verdicts (queue order is atu-method's)
 
 - **Next batch: SEAM_M119 (R1-R5 + holds) with SEAM_LEMMA_FIX**, then the interaction check, both bands, and the diff to atu-method for its own read. The LEMMA_FIX narrowing is a class question, not yet built to ship. SEAM_MOTION_DIR (a motion verb's required phrase is directional only) is off by default: on its own it moves 10 verses, Skousen 5 toward / 7 away. It goes to atu-method / the wiki with "fled before X" and "dwelt in captivity".
