@@ -60,6 +60,18 @@ if os.environ.get("SEAM_REL_END", "0") != "1" and \
     DRIFT_HELD["ether 1:43"] = "drift verdict 2ae96b6: relative-tail fragment"
 
 
+def _dash_held():
+    """seam_sim.DASH_HELD, read as a literal from seam_sim.py (no import of the engine here)."""
+    import ast
+    tree = ast.parse((REPO / "5-machinery/scripts/seam_sim.py").read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "DASH_HELD" for t in node.targets):
+            d = ast.literal_eval(node.value)
+            assert "3nephi 6:17" in d, "DASH_HELD: 3 Ne 6:17 must be on the list (calibration)"
+            return d
+    raise AssertionError("DASH_HELD not found in seam_sim.py")
+
+
 def hold_drift(folder):
     """Put each DRIFT_HELD verse's current v5-published lines into the laid-out folder. Returns the held names."""
     done = []
@@ -67,6 +79,9 @@ def hold_drift(folder):
     # layout no single switch gave alone keep their published lines until that interaction is audited
     holds = dict(DRIFT_HELD)
     holds.update(json.loads((REPO / "5-machinery/scripts/edition-flags.json").read_text(encoding="utf-8")).get("holds", {}))
+    # seam_sim's DASH_HELD verses "keep their published lines (m41)" - held here too, at publish, not only at the dash split
+    # (atu-method 2026-12-04, ledger DASH_HELD_NOT_A_HOLD). Read from seam_sim.py's source, so there is one list
+    holds.update(_dash_held())
     for key in holds:
         book, cv = key.rsplit(" ", 1)
         name = next(f.name for f in PUBLISHED.glob("*-v5.txt") if _norm(re.sub(r"^\d+-|-2020.*$", "", f.stem)) == _norm(book))
