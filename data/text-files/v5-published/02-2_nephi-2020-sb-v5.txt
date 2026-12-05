@@ -1295,8 +1295,8 @@ when they shall be gathered home to the lands of their inheritance,
 and shall be established in all their lands of promise.
 
 9:3
-Behold, my beloved brethren, I speak unto you these things that ye may rejoice,
-and lift up your heads forever, because of the blessings which the Lord God shall bestow upon your children.
+Behold, my beloved brethren, I speak unto you these things that ye may rejoice, and lift up your heads forever,
+because of the blessings which the Lord God shall bestow upon your children.
 
 9:4
 For I know that ye have searched much, many of you,
@@ -1620,7 +1620,8 @@ Hearken diligently unto me,
 and remember the words which I have spoken;
 and come unto the Holy One of Israel,
 and feast upon that which perisheth not,
-neither can be corrupted, and let your soul delight in fatness.
+neither can be corrupted,
+and let your soul delight in fatness.
 
 9:52
 Behold, my beloved brethren, remember the words of your God; pray unto him continually by day,
@@ -3173,8 +3174,7 @@ the seed of evil-doers shall never be renowned.
 
 24:21
 Prepare slaughter for his children for the iniquities of their fathers,
-that they do not rise, nor possess the land,
-nor fill the face of the world with cities.
+that they do not rise, nor possess the land, nor fill the face of the world with cities.
 
 24:22
 For I will rise up against them,
@@ -4498,7 +4498,8 @@ the power of the Holy Ghost carrieth it unto the hearts of the children of men.
 33:2
 But behold, there are many that harden their hearts against the Holy Spirit,
 that it hath no place in them;
-wherefore, they cast many things away which are written and esteem them as things of naught.
+wherefore, they cast many things away which are written
+and esteem them as things of naught.
 
 33:3
 But I, Nephi, have written what I have written,
