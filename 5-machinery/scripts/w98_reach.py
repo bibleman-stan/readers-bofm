@@ -156,7 +156,12 @@ def main():
                     rows.append({"verse": key, "end": lines[k - 1][-45:], "start": lines[k][:45], "rule": rule, "release": release or "",
                                  "joins": release is None, "words": joined, "stan": stan_col(key, cv, bk, lines[k], pins),
                                  "held": key in holds, "sk": (o in sb) if sb is not None else None,
-                                 "frame": " ".join(by[x].form for x in sub(by, kids, F))[:50]})
+                                 "frame": " ".join(by[x].form for x in sub(by, kids, F))[:50],
+                                 # w106 (atu-nlp-wiki efe5820): given = the tightened rule (1); new event = a circumstance
+                                 # with its own verb; phrase = a frame with no verb of its own
+                                 "event": "given" if rule == "(1) wholly given" else (
+                                     "new event" if by[F].upos in ("VERB", "AUX") or any(rel(by, x) in ("nsubj", "cop") for x in kids.get(F, []))
+                                     else "phrase")})
                 prev_sent_verbs = {(t.lemma or "").lower() for t in s if t.upos == "VERB"}
             prev_text = lines
     # calibration: 1 Ne 4:20's shape and the three w97 anchors' frame type, on their joined text
@@ -177,6 +182,20 @@ def main():
     assert not rule_after((10, 10), {"baptize", "baptized"}), \
         "calibration: 1 Ne 10:10 'after he had baptized the Messiah with water' must not be rule (1), even with 'baptize' before"
     joins = [r for r in rows if r["joins"]]
+    # w106 calibration: 1 Ne 4:20 is given, 1 Ne 2:6 ("when he had traveled three days in the wilderness") a new event
+    ev = {r["verse"]: r["event"] for r in rows}
+    assert ev.get("1nephi 4:20") == "given", f"calibration: w106 - 1 Ne 4:20 must be given ({ev.get('1nephi 4:20')})"
+    assert ev.get("1nephi 2:6") == "new event", f"calibration: w106 - 1 Ne 2:6 must be a new event ({ev.get('1nephi 2:6')})"
+    def grp(kind):
+        g_ = [r for r in joins if r["event"] == kind]
+        k_ = [r for r in g_ if r["sk"] is not None]
+        return f"{kind}: {len(g_)} would join; Skousen breaks at {sum(1 for r in k_ if r['sk'])} of {len(k_)}" + (
+            f" ({sum(1 for r in k_ if r['sk']) / len(k_):.0%})" if k_ else "")
+    W106 = ["", "## w106 column (atu-nlp-wiki efe5820): does a circumstance reporting a new event take its own line?", "",
+            "- " + grp("given"), "- " + grp("new event"), "- " + grp("phrase"),
+            "", "given = the tightened rule (1) (whole content given: a pro-form or demonstrative object, or the previous clause's "
+            "verb restated with nothing new); new event = a circumstance with its own verb; phrase = a frame with no verb. "
+            "Calibrated: 1 Ne 4:20 given, 1 Ne 2:6 a new event. Per-site Skousen column local."]
     yn = lambda x: "" if x is None else ("break" if x else "joined")
     out = ["# w98 reach - published read-aloud breaks w98 would join (report only; no flag)", "",
            f"{len(rows)} published breaks fall between a fronted circumstance and its main clause under w98 (1) or (2); "
@@ -186,8 +205,8 @@ def main():
            "time / place phrase frames after a fronted frame already joined live in increment 20 (Alma 1:2, 57:6, 63:4), so "
            "they no longer appear as published breaks. Detector precision on the m109 gold: owed (a PPCEME mapping of fronted "
            "temporal clauses). Tool: `5-machinery/scripts/w98_reach.py`.", "",
-           "## Would join", "", "| verse | line ends | next starts | rule | joined words | Stan / pin | held |", "|---|---|---|---|---|---|---|"]
-    out += [f"| {r['verse']} | … {r['end']} | {r['start']} … | {r['rule']} | {r['words']}{' **(>20)**' if r['words'] > 20 else ''} | "
+           ] + W106 + ["", "## Would join", "", "| verse | line ends | next starts | rule | w106 | joined words | Stan / pin | held |", "|---|---|---|---|---|---|---|---|"]
+    out += [f"| {r['verse']} | … {r['end']} | {r['start']} … | {r['rule']} | {r['event']} | {r['words']}{' **(>20)**' if r['words'] > 20 else ''} | "
             f"{r['stan']} | {'held' if r['held'] else ''} |" for r in sorted(joins, key=lambda r: r["verse"])]
     out += ["", "## Kept on a release (3)", "", "| verse | line ends | next starts | rule | release |", "|---|---|---|---|---|"]
     out += [f"| {r['verse']} | … {r['end']} | {r['start']} … | {r['rule']} | {r['release']} |" for r in sorted(rows, key=lambda r: r["verse"]) if not r["joins"]]
