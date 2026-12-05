@@ -1960,6 +1960,16 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     adv_marked = ADV_MARK and any((by[k].deprel or "") == "mark" and (
         (by[k].form or "").lower() in ADV_SUBORD - {"as"} or ((by[k].form or "").lower() == "as" and any(
             (by[c].deprel or "").startswith("nsubj") for c in kids[int(t.id)]))) for k in kids[int(t.id)])
+    # the verb's object phrase is the verb's own, whatever it holds - a coordinated object included (Stan 2026-12-04, 1 Ne 5:14
+    # "that he might preserve his father, Jacob, and all his household / from perishing with famine": the conjuncts failed
+    # the word test below and the bar stood down)
+    # only for a "from" complement (preserve / keep / defend X from …-ing): widening the -ing and "to" branches past a long
+    # object joined purpose and means clauses ("did make all manner of cloth … / to clothe their nakedness")
+    obj_sub = set()
+    if FROM_OBJ and gov is not None and any((by[k].form or "").lower() == "from" and (by[k].deprel or "") == "mark" for k in kids[int(t.id)]):
+        for k_ in kids.get(int(gov.id), []):
+            if (by[k_].deprel or "").split(":")[0] in ("obj", "iobj") and k_ < i:
+                obj_sub |= {j_ for j_ in _sub_ids(k_, kids)}
     if gov is not None and not coordinated and not adv_marked and not free and rel in ("advcl", "xcomp") and int(gov.id) < i and gov.upos in ("VERB", "AUX") \
             and (t.upos in ("VERB", "AUX") and (t.form or "").lower().endswith("ing") or any(
                 (by[k].form or "").lower() == "from" and (by[k].deprel or "") == "mark" for k in kids[int(t.id)]) or (
@@ -1967,7 +1977,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
                     (by[k].form or "").lower() == "to" and (by[k].deprel or "") == "mark" for k in kids[int(t.id)]))) \
             and all(by[j].upos in ("PART", "ADP", "SCONJ", "PUNCT", "PRON", "DET", "ADV", "ADJ", "NUM")
                     or (by[j].deprel or "").split(":")[0] in ("obj", "iobj", "expl", "advmod", "mark", "det", "amod", "compound")
-                    or (by[j].form or "").lower() in bm.TIME_NOUNS
+                    or (by[j].form or "").lower() in bm.TIME_NOUNS or j in obj_sub
                     for j in range(int(gov.id) + 1, i) if j in by):
         return "[grammar] a verb is cut from the complement it takes after its object (preserved them / from being destroyed)"
     if gov is not None and (gov.lemma or "").lower() in ("call", "name") and rel in ("xcomp", "obj", "appos", "conj") and int(gov.id) < i:
@@ -3081,6 +3091,11 @@ D3_INSIDE = os.environ.get("SEAM_D3_INSIDE", "0") == "1"
 # directly, the join-default is removed at that S-f seam, which is then weighed like any other (m123)". Reach report:
 # 2-evidence/w105-reach-2026-12-04.md (3 Ne 7:1, 3 Ne 6:17 live candidates; review cases keep their lines)
 W105 = os.environ.get("SEAM_W105", "0") == "1"
+# SEAM_FROM_OBJ (default off; NOT cleared - atu-method 2026-12-04, ledger FROM_COMPLEMENT_FORCE_UNGROUNDED): the
+# complement-after-object bar reaching past a coordinated object for a from-complement (Stan's question on 1 Ne 5:14).
+# Waits on the wiki: is a from-phrase after preserve / keep / defend / deliver / save + object required (a bar) or
+# omissible (an S-a seam weighed)? Reach: 1 Ne 5:14, Alma 58:8 (both bands; Skousen breaks at both)
+FROM_OBJ = os.environ.get("SEAM_FROM_OBJ", "0") == "1"
 # SEAM_ADV_MARK: an adverbially-marked participle clause is no complement (Moroni 9:9; atu-method 2026-12-04)
 ADV_MARK = os.environ.get("SEAM_ADV_MARK", "0") == "1"
 ADV_SUBORD = {"after", "before", "when", "while", "until", "till", "since", "as", "if", "though", "although", "because", "whilst"}
@@ -5754,6 +5769,16 @@ def settings_block():
 
 def calibrate_new(get):
     """m23: each detector added on 2026-12-02 finds its known case and leaves its known non-case."""
+    # SEAM_FROM_OBJ: the complement-after-object bar reaches past a coordinated object (Stan's question, 1 Ne 5:14)
+    lines_, sents_ = get("1nephi", (5, 14)) if FROM_OBJ else (None, None)
+    if FROM_OBJ:
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = "1nephi 5:14"
+        v_ = Verse([j_], sents_)
+        o_ = len(al(j_[:j_.index("from perishing")]))
+        r_ = [score(v_, 0, o, len(al(j_)), ty, s_, i_) for o, ty, s_, i_ in v_.cands if o == o_]
+        assert r_ and all(x[0] is None for x in r_), "calibration: l.75 - 1 Ne 5:14 'preserve … household / from perishing' must be barred"
+        globals()["CURRENT_VERSE"] = None
     # SEAM_W105 (atu-method 2026-12-04): the resumption after a frame + its aside is an S-f seam whose join is lifted
     if W105:
         def w105_scored(bk, cv):
