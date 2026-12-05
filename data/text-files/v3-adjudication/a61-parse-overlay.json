@@ -1,374 +1,6 @@
 {
- "about": "a61 aimed parse check - corrections both line-blind UD readers agreed on; read by seam_sim.py only (live v0-cache waits for the shipping gates) 2026-12-04: eight shifted objects the parse hung as appositions on a prepositional noun (1 Ne 5:14 'found upon the plates of brass a genealogy') re-hung on their verb as obj - two blind readers agreed (36/38 overall), tree gate passed.",
+ "about": "a61 aimed parse check - corrections both line-blind UD readers agreed on; read by seam_sim.py only (live v0-cache waits for the shipping gates) 2026-12-04: eight shifted objects the parse hung as appositions on a prepositional noun (1 Ne 5:14 'found upon the plates of brass a genealogy') re-hung on their verb as obj - two blind readers agreed (36/38 overall), tree gate passed. 2026-12-04 (m135, increment 29): the corrections were FOLDED into data/parses/v0-cache (fold_overlay_to_v0.py) - 54 a61 + 583 C2. This overlay now keeps only what the cache cannot carry: Ether 1:43 (a verse the loader re-parses live), five C2 fixes the loader's repairs undo (2 Ne 16:9, 2 Ne 27:25, 3 Ne 27:20 x2, Mormon 3:2), and the 1 Ne 12:1 pin ('seed' head 18, the audited value; atu-method). The cases list stays as the record.",
  "corrections": [
-  {
-   "case": "mosiah 18:9",
-   "sent": 0,
-   "id": 38,
-   "form": "things",
-   "head": 34,
-   "deprel": "conj"
-  },
-  {
-   "case": "mosiah 18:9",
-   "sent": 0,
-   "id": 43,
-   "form": "places",
-   "head": 34,
-   "deprel": "conj"
-  },
-  {
-   "case": "mosiah 18:9",
-   "sent": 0,
-   "id": 52,
-   "form": "death",
-   "head": 27,
-   "deprel": "obl"
-  },
-  {
-   "case": "mosiah 18:10",
-   "sent": 0,
-   "id": 37,
-   "form": "entered",
-   "head": 31,
-   "deprel": "acl"
-  },
-  {
-   "case": "mosiah 18:13",
-   "sent": 0,
-   "id": 46,
-   "form": "serve",
-   "head": 44,
-   "deprel": "acl"
-  },
-  {
-   "case": "mosiah 18:28",
-   "sent": 0,
-   "id": 13,
-   "form": "will",
-   "head": 5,
-   "deprel": "obl"
-  },
-  {
-   "case": "mosiah 18:28",
-   "sent": 0,
-   "id": 23,
-   "form": "priests",
-   "head": 5,
-   "deprel": "obl"
-  },
-  {
-   "case": "mosiah 18:28",
-   "sent": 0,
-   "id": 37,
-   "form": "soul",
-   "head": 23,
-   "deprel": "conj"
-  },
-  {
-   "case": "mosiah 19:9",
-   "sent": 0,
-   "id": 7,
-   "form": "that",
-   "head": 10,
-   "deprel": "mark"
-  },
-  {
-   "case": "mosiah 19:9",
-   "sent": 0,
-   "id": 10,
-   "form": "flee",
-   "head": 4,
-   "deprel": "ccomp"
-  },
-  {
-   "case": "1nephi 1:6",
-   "sent": 0,
-   "id": 33,
-   "form": ";",
-   "head": 46,
-   "deprel": "punct"
-  },
-  {
-   "case": "1nephi 1:6",
-   "sent": 0,
-   "id": 34,
-   "form": "and",
-   "head": 46,
-   "deprel": "cc"
-  },
-  {
-   "case": "1nephi 1:6",
-   "sent": 0,
-   "id": 38,
-   "form": "things",
-   "head": 46,
-   "deprel": "obl"
-  },
-  {
-   "case": "1nephi 1:6",
-   "sent": 0,
-   "id": 44,
-   "form": "he",
-   "head": 46,
-   "deprel": "nsubj"
-  },
-  {
-   "case": "1nephi 1:6",
-   "sent": 0,
-   "id": 45,
-   "form": "did",
-   "head": 46,
-   "deprel": "aux"
-  },
-  {
-   "case": "1nephi 1:6",
-   "sent": 0,
-   "id": 46,
-   "form": "quake",
-   "head": 3,
-   "deprel": "conj"
-  },
-  {
-   "case": "1nephi 1:6",
-   "sent": 0,
-   "id": 48,
-   "form": "tremble",
-   "head": 46,
-   "deprel": "conj"
-  },
-  {
-   "case": "2nephi 25:2",
-   "sent": 0,
-   "id": 4,
-   "form": "Nephi",
-   "head": 2,
-   "deprel": "appos"
-  },
-  {
-   "case": "2nephi 17:23",
-   "sent": 0,
-   "id": 18,
-   "form": "were",
-   "head": 12,
-   "deprel": "acl:relcl"
-  },
-  {
-   "case": "2nephi 17:23",
-   "sent": 0,
-   "id": 31,
-   "form": "briers",
-   "head": 12,
-   "deprel": "acl:relcl"
-  },
-  {
-   "case": "2nephi 24:2",
-   "sent": 1,
-   "id": 33,
-   "form": "captives",
-   "head": 27,
-   "deprel": "acl:relcl"
-  },
-  {
-   "case": "2nephi 24:4",
-   "sent": 0,
-   "id": 26,
-   "form": ":",
-   "head": 31,
-   "deprel": "punct"
-  },
-  {
-   "case": "2nephi 24:12",
-   "sent": 1,
-   "id": 11,
-   "form": "weaken",
-   "head": 2,
-   "deprel": "acl:relcl"
-  },
-  {
-   "case": "2nephi 24:19",
-   "sent": 0,
-   "id": 14,
-   "form": "and",
-   "head": 16,
-   "deprel": "cc"
-  },
-  {
-   "case": "2nephi 24:19",
-   "sent": 0,
-   "id": 16,
-   "form": "remnant",
-   "head": 12,
-   "deprel": "conj"
-  },
-  {
-   "case": "2nephi 24:19",
-   "sent": 0,
-   "id": 23,
-   "form": "thrust",
-   "head": 18,
-   "deprel": "acl"
-  },
-  {
-   "case": "2nephi 24:19",
-   "sent": 0,
-   "id": 30,
-   "form": "go",
-   "head": 18,
-   "deprel": "acl:relcl"
-  },
-  {
-   "case": "3nephi 23:6",
-   "sent": 1,
-   "id": 1,
-   "form": "Behold",
-   "head": 6,
-   "deprel": "discourse"
-  },
-  {
-   "case": "3nephi 23:6",
-   "sent": 1,
-   "id": 4,
-   "form": "scriptures",
-   "head": 10,
-   "deprel": "obj"
-  },
-  {
-   "case": "3nephi 23:6",
-   "sent": 1,
-   "id": 6,
-   "form": "would",
-   "head": 0,
-   "deprel": "root"
-  },
-  {
-   "case": "3nephi 23:6",
-   "sent": 1,
-   "id": 7,
-   "form": "that",
-   "head": 10,
-   "deprel": "mark"
-  },
-  {
-   "case": "3nephi 23:6",
-   "sent": 1,
-   "id": 10,
-   "form": "write",
-   "head": 6,
-   "deprel": "ccomp"
-  },
-  {
-   "case": "3nephi 23:6",
-   "sent": 1,
-   "id": 14,
-   "form": "have",
-   "head": 4,
-   "deprel": "acl:relcl"
-  },
-  {
-   "case": "3nephi 23:6",
-   "sent": 1,
-   "id": 16,
-   "form": ".",
-   "head": 6,
-   "deprel": "punct"
-  },
-  {
-   "case": "1nephi 22:22",
-   "sent": 1,
-   "id": 24,
-   "form": "established",
-   "head": 5,
-   "deprel": "acl:relcl"
-  },
-  {
-   "case": "2nephi 25:3",
-   "sent": 0,
-   "id": 15,
-   "form": "hereafter",
-   "head": 14,
-   "deprel": "advmod"
-  },
-  {
-   "case": "2nephi 25:3",
-   "sent": 0,
-   "id": 17,
-   "form": "things",
-   "head": 14,
-   "deprel": "obj"
-  },
-  {
-   "case": "alma 14:26",
-   "sent": 1,
-   "id": 18,
-   "form": "deliverance",
-   "head": 4,
-   "deprel": "obl"
-  },
-  {
-   "case": "alma 31:3",
-   "sent": 0,
-   "id": 26,
-   "form": "lay",
-   "head": 10,
-   "deprel": "acl:relcl"
-  },
-  {
-   "case": "alma 31:3",
-   "sent": 0,
-   "id": 35,
-   "form": "south",
-   "head": 10,
-   "deprel": "acl:relcl"
-  },
-  {
-   "case": "alma 31:3",
-   "sent": 0,
-   "id": 44,
-   "form": "bordered",
-   "head": 10,
-   "deprel": "acl:relcl"
-  },
-  {
-   "case": "alma 46:40",
-   "sent": 0,
-   "id": 36,
-   "form": "qualities",
-   "head": 28,
-   "deprel": "obl"
-  },
-  {
-   "case": "helaman 7:26",
-   "sent": 0,
-   "id": 36,
-   "form": "riches",
-   "head": 23,
-   "deprel": "obl"
-  },
-  {
-   "case": "helaman 13:16",
-   "sent": 0,
-   "id": 28,
-   "form": "wickedness",
-   "head": 9,
-   "deprel": "obl"
-  },
-  {
-   "case": "3nephi 20:27",
-   "sent": 1,
-   "id": 48,
-   "form": "house",
-   "head": 12,
-   "deprel": "vocative"
-  },
-  {
-   "case": "ether 1:2",
-   "sent": 0,
-   "id": 23,
-   "form": "called",
-   "head": 5,
-   "deprel": "acl:relcl"
-  },
   {
    "case": "ether 1:43",
    "sent": 1,
@@ -378,68 +10,52 @@
    "deprel": "obl"
   },
   {
-   "case": "1nephi 5:14",
+   "case": "2nephi 16:9",
    "sent": 0,
-   "id": 20,
-   "form": "genealogy",
-   "head": 13,
-   "deprel": "obj"
+   "id": 21,
+   "form": "see",
+   "head": 11,
+   "deprel": "conj"
   },
   {
-   "case": "1nephi 8:4",
+   "case": "2nephi 27:25",
    "sent": 0,
-   "id": 29,
-   "form": "wilderness",
-   "head": 20,
-   "deprel": "obj"
+   "id": 23,
+   "form": "removed",
+   "head": 5,
+   "deprel": "conj"
   },
   {
-   "case": "jacob 5:36",
+   "case": "3nephi 27:20",
    "sent": 0,
-   "id": 39,
-   "form": "fruit",
-   "head": 30,
-   "deprel": "obj"
+   "id": 17,
+   "form": "come",
+   "head": 7,
+   "deprel": "conj"
   },
   {
-   "case": "alma 11:3",
-   "sent": 0,
-   "id": 14,
-   "form": "senine",
-   "head": 4,
-   "deprel": "obj"
-  },
-  {
-   "case": "alma 51:27",
-   "sent": 0,
-   "id": 16,
-   "form": "cities",
-   "head": 6,
-   "deprel": "obj"
-  },
-  {
-   "case": "3nephi 5:24",
+   "case": "3nephi 27:20",
    "sent": 0,
    "id": 22,
-   "form": "remnant",
-   "head": 11,
-   "deprel": "obj"
+   "form": "baptized",
+   "head": 7,
+   "deprel": "conj"
   },
   {
-   "case": "3nephi 9:20",
+   "case": "mormon 3:2",
    "sent": 0,
-   "id": 12,
-   "form": "heart",
-   "head": 4,
-   "deprel": "obj"
+   "id": 33,
+   "form": "build",
+   "head": 19,
+   "deprel": "conj"
   },
   {
-   "case": "mormon 1:4",
+   "case": "1nephi 12:1",
    "sent": 0,
-   "id": 38,
-   "form": "things",
-   "head": 30,
-   "deprel": "obj"
+   "id": 23,
+   "form": "seed",
+   "head": 18,
+   "deprel": "conj"
   }
  ],
  "cases": [
