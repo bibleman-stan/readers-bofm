@@ -1,5 +1,5 @@
 {
- "about": "a61 aimed parse check - corrections both line-blind UD readers agreed on; read by seam_sim.py only (live v0-cache waits for the shipping gates)",
+ "about": "a61 aimed parse check - corrections both line-blind UD readers agreed on; read by seam_sim.py only (live v0-cache waits for the shipping gates) 2026-12-04: eight shifted objects the parse hung as appositions on a prepositional noun (1 Ne 5:14 'found upon the plates of brass a genealogy') re-hung on their verb as obj - two blind readers agreed (36/38 overall), tree gate passed.",
  "corrections": [
   {
    "case": "mosiah 18:9",
@@ -376,6 +376,70 @@
    "form": "face",
    "head": 5,
    "deprel": "obl"
+  },
+  {
+   "case": "1nephi 5:14",
+   "sent": 0,
+   "id": 20,
+   "form": "genealogy",
+   "head": 13,
+   "deprel": "obj"
+  },
+  {
+   "case": "1nephi 8:4",
+   "sent": 0,
+   "id": 29,
+   "form": "wilderness",
+   "head": 20,
+   "deprel": "obj"
+  },
+  {
+   "case": "jacob 5:36",
+   "sent": 0,
+   "id": 39,
+   "form": "fruit",
+   "head": 30,
+   "deprel": "obj"
+  },
+  {
+   "case": "alma 11:3",
+   "sent": 0,
+   "id": 14,
+   "form": "senine",
+   "head": 4,
+   "deprel": "obj"
+  },
+  {
+   "case": "alma 51:27",
+   "sent": 0,
+   "id": 16,
+   "form": "cities",
+   "head": 6,
+   "deprel": "obj"
+  },
+  {
+   "case": "3nephi 5:24",
+   "sent": 0,
+   "id": 22,
+   "form": "remnant",
+   "head": 11,
+   "deprel": "obj"
+  },
+  {
+   "case": "3nephi 9:20",
+   "sent": 0,
+   "id": 12,
+   "form": "heart",
+   "head": 4,
+   "deprel": "obj"
+  },
+  {
+   "case": "mormon 1:4",
+   "sent": 0,
+   "id": 38,
+   "form": "things",
+   "head": 30,
+   "deprel": "obj"
   }
  ],
  "cases": [
@@ -780,6 +844,102 @@
    "disagreed": [],
    "A_reason": "'upon all the face of the earth' is the domain of the comparison: there shall be none greater ... upon all the face of the earth. It is not where the Lord will raise up the nation. It attaches to the existential predicate 'none' (5, the root), not to 'raise' (13) inside the relative clause.",
    "B_reason": "'upon all the face of the earth' is the domain of the existential claim: there shall be none greater, anywhere on all the face of the earth, than the nation I will raise up. It does not say where the nation is raised up. The comma sets it off from the relative clause. Attach it to the main predicate 'none' (5, the root of the existential) as obl. Attaching it to 'greater' (6) as the comparison domain would also be outside the relative clause."
+  },
+  {
+   "case": "1nephi 5:14",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "Lehi found a genealogy upon the plates; the genealogy is what was found.",
+   "B_reason": "Lehi found a genealogy upon the plates; the genealogy is what he found.",
+   "round": "shifted object read as apposition 2026-12-04 (Stan's 1 Ne 5:14; atu-method SHIFTED_OBJECT_READ_AS_APPOS)"
+  },
+  {
+   "case": "1nephi 8:4",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "He saw a dark and dreary wilderness in his dream; it is what was seen.",
+   "B_reason": "He saw a dark and dreary wilderness in his dream.",
+   "round": "shifted object read as apposition 2026-12-04 (Stan's 1 Ne 5:14; atu-method SHIFTED_OBJECT_READ_AS_APPOS)"
+  },
+  {
+   "case": "jacob 5:36",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "The roots have brought forth good fruit; the fruit is what is brought forth.",
+   "B_reason": "The roots have brought forth good fruit from the wild branches; the fruit is what they brought.",
+   "round": "shifted object read as apposition 2026-12-04 (Stan's 1 Ne 5:14; atu-method SHIFTED_OBJECT_READ_AS_APPOS)"
+  },
+  {
+   "case": "alma 11:3",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "The judge received a senine of gold for a day as his wages; that is what was received.",
+   "B_reason": "The judge received a senine of gold for his wages; that is what he received.",
+   "round": "shifted object read as apposition 2026-12-04 (Stan's 1 Ne 5:14; atu-method SHIFTED_OBJECT_READ_AS_APPOS)"
+  },
+  {
+   "case": "alma 51:27",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "The Lamanites obtained so many cities; the cities are what was obtained.",
+   "B_reason": "The Lamanites obtained so many cities; the cities are what they obtained.",
+   "round": "shifted object read as apposition 2026-12-04 (Stan's 1 Ne 5:14; atu-method SHIFTED_OBJECT_READ_AS_APPOS)"
+  },
+  {
+   "case": "3nephi 5:24",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "The Lord will gather in all the remnant of the seed of Jacob; that is what is gathered.",
+   "B_reason": "He will gather in all the remnant; the remnant is what is gathered.",
+   "round": "shifted object read as apposition 2026-12-04 (Stan's 1 Ne 5:14; atu-method SHIFTED_OBJECT_READ_AS_APPOS)"
+  },
+  {
+   "case": "3nephi 9:20",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "They shall offer a broken heart and a contrite spirit; that is what is offered.",
+   "B_reason": "They shall offer a broken heart and a contrite spirit as the sacrifice.",
+   "round": "shifted object read as apposition 2026-12-04 (Stan's 1 Ne 5:14; atu-method SHIFTED_OBJECT_READ_AS_APPOS)"
+  },
+  {
+   "case": "mormon 1:4",
+   "A": "wrong",
+   "B": "wrong",
+   "agreed_changes": 1,
+   "kept": 1,
+   "tree_gate": "pass",
+   "disagreed": [],
+   "A_reason": "He shall engrave all the things observed on the plates; the things are what is engraved.",
+   "B_reason": "You shall engrave all the things on the plates; those are what is engraved.",
+   "round": "shifted object read as apposition 2026-12-04 (Stan's 1 Ne 5:14; atu-method SHIFTED_OBJECT_READ_AS_APPOS)"
   }
  ]
 }
