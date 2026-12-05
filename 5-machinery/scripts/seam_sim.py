@@ -2694,16 +2694,35 @@ def _conj_part_gov(t, gov, by, kids):
 D3_INSIDE = os.environ.get("SEAM_D3_INSIDE", "0") == "1"
 
 
+def _w54_slot(F, by, kids, span):
+    """SEAM_D3_INSIDE: the phrase frame F is a time or place frame (its slot, or a time / place word heading it or the
+    noun it measures: "in the commencement of the twenty and ninth year")."""
+    if slot_of(F, by, kids) in ("time", "place"):
+        return True
+    TP = set(SLOT_TIME) | set(SLOT_PLACE) | set(bm.TIME_NOUNS) | set(bm.PLACE_NOUNS) | {"then", "now", "there", "thence", "hence"}
+    lem = lambda j: (by[j].lemma or by[j].form or "").lower()
+    if lem(F) in TP:
+        return True
+    # the head only measures a time noun it governs ("in the commencement of the twenty and ninth year") - never any word
+    # deeper in the phrase ("because of the glory of the WORLD" is a cause frame, 2 Ne 27:16)
+    return lem(F) in ("commencement", "beginning", "end", "close", "space", "course", "midst", "middle") and any(
+        (by[c].deprel or "").split(":")[0] == "nmod" and lem(c) in TP for c in kids.get(F, []))
+
+
 def frame_edge_at(i, by, kids, span):
-    """SEAM_D3_INSIDE: the break before token i falls between a fronted frame and the clause it opens."""
+    """SEAM_D3_INSIDE: the fronted frame (its token id) when the break before token i falls between it and the clause it
+    opens, else None."""
     r_ = lambda k: (by[k].deprel or "").split(":")[0]
     before = [k for k in sorted(by) if k < i and by[k].upos != "PUNCT"]
     after = [k for k in sorted(by) if k >= i and by[k].upos != "PUNCT"]
     if not before or not after:
-        return False
+        return None
     last, first = before[-1], after[0]
-    clausal = lambda k: any(j in by and (r_(j) == "mark" or (by[j].upos in ("VERB", "AUX") and any(
-        r_(x) in ("nsubj", "csubj") for x in kids.get(j, [])))) for j in range(span[k][0], span[k][1] + 1))
+    # a clause inside: a subordinator, or a predicate with a subject of its own - a verb, or a non-verb with its copula
+    # ("because of their cursing which was upon them", 2 Ne 5:24; "the people that were in the land", Alma 15:15)
+    clausal = lambda k: any(j in by and (r_(j) == "mark" or ((by[j].upos in ("VERB", "AUX") or any(r_(x) == "cop" for x in kids.get(j, [])))
+                                                         and any(r_(x) in ("nsubj", "csubj") for x in kids.get(j, []))))
+                            for j in range(span[k][0], span[k][1] + 1))
     for F in by:
         if r_(F) not in ("obl", "advmod", "advcl") or not by[F].head or int(by[F].head) not in by:
             continue
@@ -2726,8 +2745,14 @@ def frame_edge_at(i, by, kids, span):
         if any(x != F and span[x][0] < first and r_(x) not in _D3B_CONNECT
                and not (r_(x) in ("obl", "advmod", "advcl") and (r_(x) == "advcl" or not clausal(x))) for x in kids[c]):
             continue                       # the clause began before the frame
-        return True
-    return False
+        # the word after the break belongs to the clause itself (its subject, auxiliary, verb or a connective of it), not to a
+        # second stacked frame: "because of the glory of the world / and to get gain / will they say" (2 Ne 27:16) and
+        # "after three days, / having counseled with his priests, / he caused" (Mosiah 17:6) break between frames
+        x0 = next((x for x in kids[c] if span[x][0] <= first <= span[x][1]), c)
+        if x0 != c and r_(x0) not in ("nsubj", "csubj", "expl", "aux", "cop", "cc", "mark", "discourse", "punct"):
+            continue
+        return F
+    return None
 
 
 def _d3b_fronted(f_lo, c, i, by, kids, span):
@@ -3242,7 +3267,8 @@ def score(v, a, o, b, tys, s, i):
     first_lemmas = {(x.lemma or "").lower() for x in first}
     subj = [by[k] for k in kids[h] if (by[k].deprel or "").startswith("nsubj")]
     # SEAM_D3_INSIDE (w97, l.105): no D3 point at the break between a fronted frame and its clause
-    d3_edge = D3_INSIDE and frame_edge_at(i, by, kids, span)
+    d3_frame = frame_edge_at(i, by, kids, span) if D3_INSIDE else None
+    d3_edge = d3_frame is not None
     if d3_edge:
         D3_INSIDE_LOG.add((CURRENT_VERSE, i))
     if subj and not any((by[k].deprel or "") == "expl" for k in kids[h]) and bm._participant(subj[0]) \
@@ -3352,8 +3378,8 @@ def score(v, a, o, b, tys, s, i):
         sc += 1; why.append("marker (D5)")
     if tys & {"S-c", "S-f"}:
         sc += 1; why.append("interruption")
-    if any((x.form or "").lower() in ("a", "an") and (x.deprel or "") == "det" for x in w2[:4]) and not C_ON("newref") \
-            and not d3_edge:
+    # (SEAM_D3_INSIDE leaves the new-referent point alone: l.114 lists it apart from D3, and w97 reaches D3 (a)-(c) only)
+    if any((x.form or "").lower() in ("a", "an") and (x.deprel or "") == "det" for x in w2[:4]) and not C_ON("newref"):
         # w75 C (newref): off - no ruling or citation; Lambrecht pp.184-186 speak of the clause, not the line
         sc += 1; why.append("new referent")
     if ("relcl" in (t.deprel or "") or rel == "acl") and gov is not None:
@@ -3368,6 +3394,12 @@ def score(v, a, o, b, tys, s, i):
             sc -= 1; why.append("same subject continues (D6 -1)")
     # a ratified join-default holds here (readers-bofm a21-a23 reason / purpose, a27 fronted if):
     # w37 weighs it, it does not repeal it
+    # SEAM_D3_INSIDE + w54's frame join-default (framework l.101: "w54's frame join-default is time and place only"; l.105:
+    # "The S-d seam after such a frame stays licensed and is taken only on size or another motivation"): at the edge of a
+    # fronted time / place PHRASE frame the join holds unless the positive signs (l.149: a shift of vantage, parallelism, an
+    # author marker - not a new referent) reach the threshold. A clause frame keeps S-a's default
+    if d3_edge and (by[d3_frame].deprel or "").split(":")[0] in ("obl", "advmod") and _w54_slot(d3_frame, by, kids, span):
+        sc -= 2; why.append("join-default: time / place frame (w54) (-2)")
     opener = [by[k] for k in kids[h] if int(k) < h and (by[k].deprel or "").split(":")[0] in ("mark", "advmod", "cc")]
     ow = {(x.form or "").lower() for x in opener}
     aux = {(by[k].form or "").lower() for k in kids[h] if (by[k].deprel or "").startswith("aux")}
@@ -5087,9 +5119,10 @@ def calibrate_new(get):
                 assert le_run(bk, cv, band, True) == le_run(bk, cv, band, False), \
                     f"calibration: SEAM_LINE_END must leave {bk} {cv} ({band}) as laid out without it"
         globals()["CURRENT_VERSE"] = None
-    # SEAM_D3_INSIDE (w97): Alma 1:2's frame edge ("…in the judgment-seat, / there was a man") scores no D3 point and its
-    # oral layout keeps the frame with its clause (Stan: "DOES feel like an over break to me"); the break before a frame
-    # keeps its D3 (Mosiah 18:7 "/ after many days")
+    # SEAM_D3_INSIDE (w97; rebuilt on atu-method's read, ledger 8ec9238): Alma 1:2's frame edge scores no D3a / D3b and joins
+    # through w54's time-frame join-default (Stan: "DOES feel like an over break to me"); Alma 57:6 and 63:4 join too;
+    # Mosiah 18:7 keeps its D3b before "after many days"; the five frames with no ratified join-default keep their breaks
+    # (the new-referent point stays live there): 2 Ne 5:24, Alma 15:15, Alma 57:16, Alma 5:12, Ether 12:11
     if D3_INSIDE:
         def d3_why(bk, cv, phrase):
             lines_, sents_ = get(bk, cv)
@@ -5100,11 +5133,22 @@ def calibrate_new(get):
             ty_, s_, i_ = next((ty, s0, i0) for oo, ty, s0, i0 in v_.cands if oo == o_)
             return score(v_, 0, o_, len(al(j_)), ty_, s_, i_)[2]
         w_ = d3_why("alma", (1, 2), "there was a man")
-        assert not any(x in " ".join(w_) for x in ("D3a", "D3b", "new referent")), f"calibration: SEAM_D3_INSIDE - Alma 1:2's frame edge ({w_})"
+        assert not any("D3a" in x or "D3b" in x for x in w_) and any("(w54)" in x for x in w_), \
+            f"calibration: SEAM_D3_INSIDE - Alma 1:2's frame edge: no D3, the w54 join-default ({w_})"
         assert any("D3b" in x for x in d3_why("mosiah", (18, 7), "after many days")), "calibration: SEAM_D3_INSIDE - Mosiah 18:7 keeps its D3b"
-        globals()["CURRENT_VERSE"] = "alma 1:2"
-        out_ = [x.strip() for x in simulate(*get("alma", (1, 2)), "oral")[0]]
-        assert not any(x.endswith("in the judgment-seat,") for x in out_), f"calibration: SEAM_D3_INSIDE - Alma 1:2 must not break after the frame ({out_})"
+        def d3_run(bk, cv, on):
+            globals()["D3_INSIDE"] = on
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            try:
+                return [x.strip() for x in simulate(*get(bk, cv), "oral")[0]]
+            finally:
+                globals()["D3_INSIDE"] = True
+        for bk, cv, frame_end in (("alma", (1, 2), "in the judgment-seat,"), ("alma", (57, 6), "twenty and ninth year,"),
+                                  ("alma", (63, 4), "reign of the judges,")):
+            out_ = d3_run(bk, cv, True)
+            assert not any(x.endswith(frame_end) for x in out_), f"calibration: SEAM_D3_INSIDE must join {bk} {cv} after its frame ({out_})"
+        for bk, cv in (("2nephi", (5, 24)), ("alma", (15, 15)), ("alma", (57, 16)), ("alma", (5, 12)), ("ether", (12, 11))):
+            assert d3_run(bk, cv, True) == d3_run(bk, cv, False), f"calibration: SEAM_D3_INSIDE must leave {bk} {cv} (no ratified join-default)"
         globals()["CURRENT_VERSE"] = None
     # SEAM_D3B_FRONT (atu-method 2026-12-04): must-find Mosiah 18:7's seam before "after many days"; must-not Jacob 6:7
     # "/ all the day long", 3 Ne 28:1 "/ after that I am gone", 2 Ne 30:18 "/ shall at that day", and Alma 1:2's frame
