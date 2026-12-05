@@ -2744,8 +2744,10 @@ def _conj_part_gov(t, gov, by, kids):
 # frame and the clause it opens"; "Where the frame is itself a clause, a change of subject between it and its main clause is
 # not a D3 point at that seam"; "No D3 point ever moves to the frame-clause seam (Alma 1:2 …)"). At a frame edge - the
 # line before ends a fronted frame (an obl / advmod phrase, or an advcl) of a clause that opens after the break with its own
-# subject - D3a, D3b and the new-referent point score nothing. The point is not moved: where the break before the frame is
-# barred or joined, it lapses. The edge test is d3_frame_breaks.py's calibrated detector (32f0fc1), widened to clause frames
+# subject - D3a and D3b score nothing (the new-referent point stays live: l.114 lists it apart from D3; atu-nlp-wiki 21c1828),
+# and at a time / place phrase frame w54's frame join-default holds the join. The point is not moved: where the break before
+# the frame is barred or joined, it lapses. The edge test is d3_frame_breaks.py's calibrated detector (32f0fc1), widened to
+# clause frames; never at an interruption seam (S-c / S-f) nor before a non-finite clause (1 Ne 1:4's parenthetical absolute)
 D3_INSIDE = os.environ.get("SEAM_D3_INSIDE", "0") == "1"
 
 
@@ -2792,6 +2794,10 @@ def frame_edge_at(i, by, kids, span):
         if r_(F) == "advcl" and any(r_(m) == "mark" and (by[m].form or "").lower() in ("to", "that", "lest") for m in kids.get(F, [])):
             continue
         c = int(by[F].head)
+        # the clause it opens is finite: not a participle or infinitive clause ("my father, Lehi, having dwelt at Jerusalem
+        # in all his days", 1 Ne 1:4 - a parenthetical absolute the parse hangs "commencement" on)
+        if any(r_(x) in ("aux", "cop", "mark") and (by[x].form or "").lower() in ("having", "being", "to") for x in kids.get(c, [])):
+            continue
         if c < first or not any(r_(x) in ("nsubj", "csubj", "expl") and span[x][0] >= first for x in kids[c]):
             continue
         if any(r_(x) == "mark" and x >= first for x in kids[c]):
@@ -3322,7 +3328,8 @@ def score(v, a, o, b, tys, s, i):
     first_lemmas = {(x.lemma or "").lower() for x in first}
     subj = [by[k] for k in kids[h] if (by[k].deprel or "").startswith("nsubj")]
     # SEAM_D3_INSIDE (w97, l.105): no D3 point at the break between a fronted frame and its clause
-    d3_frame = frame_edge_at(i, by, kids, span) if D3_INSIDE else None
+    # never at an interruption seam: "king of Judah, / (my father, Lehi, having dwelt …)" is S-f (1 Ne 1:4)
+    d3_frame = frame_edge_at(i, by, kids, span) if D3_INSIDE and not (tys & {"S-c", "S-f"}) else None
     d3_edge = d3_frame is not None
     if d3_edge:
         D3_INSIDE_LOG.add((CURRENT_VERSE, i))
@@ -5209,19 +5216,37 @@ def calibrate_new(get):
         assert not any("D3a" in x or "D3b" in x for x in w_) and any("(w54)" in x for x in w_), \
             f"calibration: SEAM_D3_INSIDE - Alma 1:2's frame edge: no D3, the w54 join-default ({w_})"
         assert any("D3b" in x for x in d3_why("mosiah", (18, 7), "after many days")), "calibration: SEAM_D3_INSIDE - Mosiah 18:7 keeps its D3b"
-        def d3_run(bk, cv, on):
+        def d3_run(bk, cv, on, band="oral"):
             globals()["D3_INSIDE"] = on
             globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
             try:
-                return [x.strip() for x in simulate(*get(bk, cv), "oral")[0]]
+                return [x.strip() for x in simulate(*get(bk, cv), band)[0]]
             finally:
                 globals()["D3_INSIDE"] = True
         for bk, cv, frame_end in (("alma", (1, 2), "in the judgment-seat,"), ("alma", (57, 6), "twenty and ninth year,"),
                                   ("alma", (63, 4), "reign of the judges,")):
             out_ = d3_run(bk, cv, True)
             assert not any(x.endswith(frame_end) for x in out_), f"calibration: SEAM_D3_INSIDE must join {bk} {cv} after its frame ({out_})"
+        # both bands (atu-method's lens note): the five frames with no ratified join-default keep their layout - save Ether 12:11
+        # in the silent band, where the D3a that scored "in the gift of his Son, / hath God" is gone (w97) and the new
+        # referent alone does not carry the break at silent size; there the frame joins its clause (consistent with 21c1828)
         for bk, cv in (("2nephi", (5, 24)), ("alma", (15, 15)), ("alma", (57, 16)), ("alma", (5, 12)), ("ether", (12, 11))):
-            assert d3_run(bk, cv, True) == d3_run(bk, cv, False), f"calibration: SEAM_D3_INSIDE must leave {bk} {cv} (no ratified join-default)"
+            for band in BANDS:
+                if (bk, cv, band) == ("ether", (12, 11), "silent"):
+                    assert "But in the gift of his Son hath God prepared a more excellent way;" in d3_run(bk, cv, True, band), \
+                        "calibration: SEAM_D3_INSIDE - Ether 12:11 (silent): the means frame joins its clause"
+                    continue
+                assert d3_run(bk, cv, True, band) == d3_run(bk, cv, False, band), \
+                    f"calibration: SEAM_D3_INSIDE must leave {bk} {cv} ({band}; no ratified join-default)"
+        # never at an interruption seam or before a non-finite clause: 1 Ne 1:4 "king of Judah, / (my father, Lehi, having dwelt …"
+        lines_, sents_ = get("1nephi", (1, 4))
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = "1nephi 1:4"
+        v_ = Verse([j_], sents_)
+        o_ = len(al(j_[:j_.index("my father, Lehi")]))
+        ty_, s_, i_ = next((ty, s0, i0) for oo, ty, s0, i0 in v_.cands if oo == o_)
+        w_ = score(v_, 0, o_, len(al(j_)), ty_, s_, i_)[2]
+        assert not any("(w54)" in x for x in w_), f"calibration: SEAM_D3_INSIDE - 1 Ne 1:4's S-f seam takes no frame join ({w_})"
         globals()["CURRENT_VERSE"] = None
     # SEAM_D3B_FRONT (atu-method 2026-12-04): must-find Mosiah 18:7's seam before "after many days"; must-not Jacob 6:7
     # "/ all the day long", 3 Ne 28:1 "/ after that I am gone", 2 Ne 30:18 "/ shall at that day", and Alma 1:2's frame
