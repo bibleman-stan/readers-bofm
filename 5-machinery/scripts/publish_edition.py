@@ -82,6 +82,11 @@ def hold_drift(folder):
     # seam_sim's DASH_HELD verses "keep their published lines (m41)" - held here too, at publish, not only at the dash split
     # (atu-method 2026-12-04, ledger DASH_HELD_NOT_A_HOLD). Read from seam_sim.py's source, so there is one list
     holds.update(_dash_held())
+    # the engine's review list (w102 (2): verses past the bound in an "it came to pass" verse keep their published layout
+    # until Stan rules w103), written by seam_sim beside its band folders
+    rv = Path(folder).parent / "review-held.txt"
+    if rv.exists():
+        holds.update({k.strip(): "engine review (w102 (2))" for k in rv.read_text(encoding="utf-8").splitlines() if k.strip()})
     for key in holds:
         book, cv = key.rsplit(" ", 1)
         name = next(f.name for f in PUBLISHED.glob("*-v5.txt") if _norm(re.sub(r"^\d+-|-2020.*$", "", f.stem)) == _norm(book))

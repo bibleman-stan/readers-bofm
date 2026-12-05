@@ -41,6 +41,10 @@ def main():
     pins = json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"]
     holds = json.loads((REPO / "5-machinery/scripts/edition-flags.json").read_text(encoding="utf-8"))["holds"]
     stem2bk = {Path(src).stem.lower(): bk for bk, src in g.BOOKFILE.items()}
+    # w102 (2): verses the engine kept for review publish their held lines - counted apart, never as changes
+    rv = new / "review-held.txt"
+    review = {k.strip() for k in rv.read_text(encoding="utf-8").splitlines() if k.strip()} if rv.exists() else set()
+    holds = dict(holds); holds.update({k: "w102 (2) review" for k in review})
     rows, allv = [], {}
     for f in sorted((base / "oral").glob("*.txt")):
         A, B = sc.verses(f), sc.verses(new / "oral" / f.name)
@@ -48,16 +52,23 @@ def main():
         for r in A:
             allv[f"{bk} {r}"] = (A[r], B.get(r, []))
             if A[r] != B.get(r):
-                rows.append((f"{bk} {r}", kind(A[r], B[r]), A[r], B[r]))
+                if f"{bk} {r}" not in review:
+                    rows.append((f"{bk} {r}", kind(A[r], B[r]), A[r], B[r]))
     from collections import Counter
     kc = Counter(k for _, k, _, _ in rows)
-    flag = lambda v: " (pinned)" if v in pins else (" (held)" if v in holds else "")
+    # count every line's syllables BEFORE the header, so the fallback list is complete when the header names its size
+    for v_, (a_, b_) in allv.items():
+        for x in a_ + b_:
+            syl(x)
+    flag = lambda v: " (pinned)" if v in pins else (" (held: w102 (2) review)" if v in review else (" (held)" if v in holds else ""))
     out = ["# w102 reach - the outer bound in syllables; score-first past it (report only)", "",
            f"SEAM_W102 against the edition's simulation (read-aloud band): **{len(rows)} verses change** - joined {kc['joined']}, "
-           f"split {kc['split']}, moved {kc['moved']}. Held / pinned verses publish their held / pinned lines (flagged). "
-           "**Calibration conflict (found in reach mode, SEAM_REACH_MODE):** M119 R4's must-open at Mosiah 25:13 \"/ and this "
-           "because the kingdom\" is lost - the 29-word sentence is past the bound either way, and score-first takes a different "
-           "seam (see below). Syllables: the CMU dictionary's lower count, the stated fallback for words it lacks "
+           f"split {kc['split']}, moved {kc['moved']}; **{len(review)} verses kept for review** under w102 (2) (past the bound in an "
+           "\"it came to pass\" verse - they publish their held lines and are not counted as changes; listed below). Held / "
+           "pinned verses publish their held / pinned lines (flagged). "
+           "Run with SEAM_W102 and SEAM_EXCEPT_BUT (the exceptive-\"but\" repair that keeps M119 R4 at Mosiah 25:13), every "
+           "calibration passing. w102 (2): a past-the-bound line in an \"it came to pass\" sentence is kept for review, not "
+           "force-split. Syllables: the CMU dictionary's lower count, the stated fallback for words it lacks "
            f"({len(ss.W102_FALLBACK)} fallback words, listed at the end). Tool: `5-machinery/scripts/w102_reach.py`.", ""]
     for grp, vs in NAMED.items():
         out += [f"## {grp}", ""]
@@ -72,6 +83,7 @@ def main():
                 continue
             out += [f"### {v}{flag(v)}", "", "before:", ""] + [f"    {x}  [{syl(x)} syl]" for x in A] + ["", "after:", ""] + \
                    [f"    {x}  [{syl(x)} syl]" for x in B] + [""]
+    out += ["## Kept for review under w102 (2) (publish their held lines)", "", ", ".join(sorted(review)) or "none", ""]
     out += ["## Fallback words (not in the CMU dictionary)", "", ", ".join(f"{w} ({ss._syl_fallback(w)})" for w in sorted(ss.W102_FALLBACK)), ""]
     outp.write_text("\n".join(out) + "\n", encoding="utf-8")
     print(len(rows), dict(kc), "fallback words:", len(ss.W102_FALLBACK))

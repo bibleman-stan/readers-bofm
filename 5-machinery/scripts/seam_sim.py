@@ -591,6 +591,8 @@ class Verse:
                 repair_wo_clause(s)
             if WHERE_REL:
                 repair_where_rel(s)
+            if EXCEPT_BUT:
+                repair_except_but(s)
             repair_lemmas(s)        # m101 rev 3: irregular pasts the parse lemmatized as themselves
             if LEMMA_FIX:
                 repair_malformed_lemmas(s)
@@ -1058,6 +1060,34 @@ def repair_save_clause(s):
 WHERE_REL = os.environ.get("SEAM_WHERE_REL", "0") == "1"
 WHERE_WORDS = ("whereby", "wherein", "wherewith", "whereof", "whereunto", "whereon", "whereupon", "wherefrom", "whereinto")
 WHERE_REL_LOG = set()
+
+
+# SEAM_EXCEPT_BUT (atu-method 2026-12-04, on w102's Mosiah 25:13 "conferred upon none but those who were descendants of
+# Nephi"): after none / nothing / nobody / naught / no man / all, a "but" right after them means "except" - a preposition
+# (UD case) with its noun phrase an nmod of the quantifier - not a coordinator. The parse made "those" a conjunct of "none",
+# so the cut "none / but those" scored as a member seam and, past the bound, outscored R4's "/ and this because"
+EXCEPT_BUT = os.environ.get("SEAM_EXCEPT_BUT", "0") == "1"
+EXCEPT_HEADS = {"none", "nothing", "nobody", "naught", "nought", "all", "man", "one"}
+
+
+def repair_except_but(s):
+    """SEAM_EXCEPT_BUT: an exceptive 'but' becomes the case marker of its noun phrase, which hangs on the quantifier."""
+    by = {int(t.id): t for t in s if str(t.id).isdigit()}
+    for k, t in sorted(by.items()):
+        if (t.form or "").lower() != "but" or (t.deprel or "") != "cc" or not t.head or int(t.head) not in by:
+            continue
+        x = by[int(t.head)]                              # the noun phrase after "but"
+        if not (x.deprel or "").startswith("conj") or not x.head or int(x.head) not in by:
+            continue
+        q = by[int(x.head)]                              # the quantifier it was coordinated with
+        ql = (q.form or "").lower()
+        if ql not in EXCEPT_HEADS or int(q.id) != k - 1:
+            continue                                     # right after the quantifier, nothing between
+        if ql in ("man", "one") and not any((by[c].form or "").lower() == "no" for c in by if by[c].head and int(by[c].head) == int(q.id)):
+            continue                                     # "no man / no one but", not any "man but"
+        t.head, t.deprel = str(x.id), "case"
+        t.upos = "ADP"
+        x.deprel = "nmod"
 
 
 def repair_where_rel(s):
@@ -3811,6 +3841,7 @@ def frame_tail(ws):
 W102 = os.environ.get("SEAM_W102", "0") == "1"
 W102_SYL = int(os.environ.get("SEAM_W102_SYL", "35"))
 W102_FALLBACK = Counter()
+W102_REVIEW = set()       # w102 (2): verses past the bound in an "it came to pass" sentence, kept for review (not force-split)
 _SYL_CACHE = {}
 
 
@@ -3978,6 +4009,13 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     if W102:
         syl_ = line_syllables(span_words)
         if syl_ > W102_SYL:
+            # w102 (2) (framework l.161): past the bound, a line holding an "And it came to pass" + circumstance frame is not
+            # force-split - it goes to review with its layout kept until Stan rules w103. Keyed on a73's own frame detector:
+            # the line's sentence opens with the formula (Hel 11:24, Mormon 4:1 - not "stirred up / to anger by them")
+            # the verse opens with the formula (the parse may split the verse into several sentences, Hel 11:24)
+            if frame_words(re.sub(r"[^A-Za-z ]", " ", " ".join(v.lines)).split()[:12]):
+                W102_REVIEW.add((CURRENT_VERSE, CURRENT_BAND))
+                return [(a, b, None)]
             p = None
         elif p is None:
             p = pressure(band, OUTER)
@@ -5437,6 +5475,12 @@ def calibrate_new(get):
         w_ = score(v_, 0, o_, len(al(j_)), ty_, s_, i_)[2]
         assert not any(x.startswith("join-default") for x in w_), f"calibration: SEAM_W96 1 Ne 4:36 takes no purpose join ({w_})"
         globals()["CURRENT_VERSE"] = None
+    # SEAM_EXCEPT_BUT (atu-method 2026-12-04): Mosiah 25:13's "but" becomes the case of "those"
+    if EXCEPT_BUT:
+        lines_, sents_ = get("mosiah", (25, 13))
+        Verse(lines_, sents_)
+        bt = next(x for s_ in sents_ for x in s_ if (x.form or "").lower() == "but")
+        assert (bt.deprel or "") == "case", f"calibration: SEAM_EXCEPT_BUT - Mosiah 25:13 'none but those' ({bt.deprel})"
     # SEAM_W102 (atu-method 2026-12-04): Alma 38:5's 35-syllable line 2 is within the bound; Alma 12:15 and 12:17 hold; the
     # syllable count meets the hand counts it was given (Alma 38:5 line 2 = 35)
     if W102:
@@ -5451,6 +5495,16 @@ def calibrate_new(get):
             finally:
                 globals()["W102"] = True
         # (within the bound means not FORCED to split; ordinary scoring may still split a line - Alma 38:5 is Stan's pin)
+        # w102 ships with the exceptive-"but" repair: without it, score-first takes Mosiah 25:13's "none / but those" over
+        # M119 R4's "/ and this because" (atu-method 2026-12-04)
+        assert EXCEPT_BUT, "calibration: SEAM_W102 needs SEAM_EXCEPT_BUT (Mosiah 25:13, M119 R4)"
+        # w102 (2): a past-the-bound line in an "it came to pass" sentence is kept for review, never force-split
+        # (the engine keeps the span unsplit and lists the verse; publish_edition holds it at its published lines)
+        for bk, cv in (("helaman", (11, 24)), ("mormon", (4, 1))):
+            W102_REVIEW.clear()
+            w102_run(bk, cv, True)
+            assert (f"{bk} {cv[0]}:{cv[1]}", "oral") in W102_REVIEW, f"calibration: SEAM_W102 (2) must send {bk} {cv} to review"
+        W102_REVIEW.clear()
         for bk, cv in (("alma", (12, 15)), ("alma", (12, 17))):
             assert w102_run(bk, cv, True) == w102_run(bk, cv, False), f"calibration: SEAM_W102 must hold {bk} {cv}"
         globals()["CURRENT_VERSE"] = None
@@ -6895,6 +6949,9 @@ def main():
     # every run prints the count and writes the list (atu-method's audit of f0b07c3: Mosiah 10:12, 2 Ne 26:8 went unseen)
     drops = sorted({(v or "(calibration)", off, ln) for v, ln, off in SPLIT_DROPS}, key=str)
     (out_dir / "split-drops.txt").write_text("\n".join(f"{v}\t{off}\t{ln}" for v, off, ln in drops) + "\n", encoding="utf-8")
+    # w102 (2): read-aloud verses kept for review (past the bound in an "it came to pass" verse) - publish_edition holds them
+    # at their published lines (their layout is kept until Stan rules w103)
+    (out_dir / "review-held.txt").write_text("".join(f"{v}\n" for v, b in sorted(W102_REVIEW) if b == "oral"), encoding="utf-8")
     print(f"SPLIT_DROPS: {len(drops)} chosen breaks the layout could not take, in "
           f"{len({d[0] for d in drops})} verses:", sorted({d[0] for d in drops}) or "none")
     if G1:
