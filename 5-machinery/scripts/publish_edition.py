@@ -209,6 +209,30 @@ def blocks(text):
     return out
 
 
+def _v5_dirty(head_text):
+    """The v5 book files whose working text differs from HEAD's (head_text(name) -> HEAD's text, or None if untracked)."""
+    out = []
+    for f in sorted(PUBLISHED.glob("*-v5.txt")):
+        h = head_text(f.name)
+        if h is None or h.replace("\r\n", "\n") != f.read_text(encoding="utf-8").replace("\r\n", "\n"):
+            out.append(f.name)
+    return out
+
+
+def _git_head_text(name):
+    r = subprocess.run(["git", "show", f"HEAD:data/text-files/v5-published/{name}"], cwd=REPO, capture_output=True)
+    return r.stdout.decode("utf-8") if r.returncode == 0 else None
+
+
+def _calibrate_clean_v5():
+    """m23: the dirty check finds a changed file and passes an unchanged one (on stubbed HEAD texts, no git needed)."""
+    files = sorted(PUBLISHED.glob("*-v5.txt"))
+    real = {f.name: f.read_text(encoding="utf-8") for f in files}
+    assert _v5_dirty(lambda n: real[n]) == [], "calibration: an unchanged v5 must read clean"
+    first = files[0].name
+    assert _v5_dirty(lambda n: real[n] + ("x" if n == first else "")) == [first], "calibration: a changed v5 file must be found"
+
+
 def main():
     dry = "--dry-run" in sys.argv
     if "--pins-only" in sys.argv:          # apply the pins to the current edition, no simulation run
@@ -218,6 +242,14 @@ def main():
     sys.path.insert(0, str(REPO / "5-machinery/scripts"))
     import edition_flags
     shipped = edition_flags.load()
+    # holds restore from the working-tree v5: a v5 an earlier publish already wrote makes every hold hollow - refused
+    # (atu-method 2026-12-04, after increment 29's 2 Ne 27:15 hold did nothing). Restore with git checkout first
+    _calibrate_clean_v5()
+    if not dry and "--pins-only" not in sys.argv:
+        dirty = _v5_dirty(_git_head_text)
+        if dirty:
+            sys.exit(f"publish refused: v5 differs from HEAD in {len(dirty)} file(s) ({', '.join(dirty[:3])}) - holds would "
+                     "restore from it; run git checkout -- data/text-files/v5-published/ first")
     stray = sorted(k for k in os.environ if k.startswith("SEAM_") and k not in shipped)
     if edition_flags.overrides() or stray:
         sys.exit(f"publish refused: the environment overrides shipped flags {edition_flags.overrides()} or sets unshipped "
