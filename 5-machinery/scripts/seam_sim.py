@@ -593,6 +593,8 @@ class Verse:
                 repair_where_rel(s)
             if EXCEPT_BUT:
                 repair_except_but(s)
+            if LEAD_ON:
+                repair_lead_on(s)
             repair_lemmas(s)        # m101 rev 3: irregular pasts the parse lemmatized as themselves
             if LEMMA_FIX:
                 repair_malformed_lemmas(s)
@@ -1088,6 +1090,26 @@ def repair_except_but(s):
         t.head, t.deprel = str(x.id), "case"
         t.upos = "ADP"
         x.deprel = "nmod"
+
+
+# SEAM_LEAD_ON (atu-method 2026-12-04, Alma 4:11 "to lead those who were unbelievers on from one piece of iniquity to
+# another"): an "on" the parse makes a preposition right before another preposition of the same noun is the verb's particle
+# (lead on, go on, pass on) - compound:prt of the nearest verb before it; no seam then opens at "on"
+LEAD_ON = os.environ.get("SEAM_LEAD_ON", "0") == "1"
+
+
+def repair_lead_on(s):
+    by = {int(x.id): x for x in s if str(x.id).isdigit()}
+    for k, x in sorted(by.items()):
+        if (x.form or "").lower() != "on" or (x.deprel or "") != "case" or k + 1 not in by:
+            continue
+        nx = by[k + 1]
+        if (nx.deprel or "") != "case" or nx.upos != "ADP" or nx.head != x.head:
+            continue
+        v_ = max((j for j in by if j < k and by[j].upos == "VERB"), default=None)
+        if v_ is None:
+            continue
+        x.head, x.deprel, x.upos = str(v_), "compound:prt", "ADP"
 
 
 def repair_where_rel(s):
@@ -2752,6 +2774,107 @@ W104_VERBS = {"act": {"as"}, "count": {"as"}, "pass": {"for"}, "pose": {"as"}, "
               "stand": {"as", "for"}, "set": {"for", "as"}}
 
 
+# W102 AT-1 bars (atu-method's ruling 2026-12-04; each a grammar bar, each behind its own switch):
+# SEAM_BAR_COMP (l.75: "separate a verb from a complement it requires. That covers its object …, an obligatory prepositional
+#   complement, a clausal object or subject"): a break after a verb whose obj / iobj / ccomp / xcomp / csubj begins past it
+#   (the complement at the seam itself is the existing bars' case; a speech verb's content is the quote logic's); and a closed
+#   [ours] list of obligatory prepositional complements Stanza gives as plain obl (confer … upon; grant / give / deliver … unto)
+# SEAM_BAR_CPREP (l.73: a line never ends after a preposition whose phrase is still to come): the first word of a complex
+#   preposition (previous to, prior to, according to, because of, instead of, owing to) is part of it
+# SEAM_BAR_NAME (l.35: "a determiner or possessive + a common noun + a name with no indicator such as namely … opens no
+#   seam"), extended to a coordinated title head ("our Lord and Savior / Jesus Christ"); l.35's exception kept: possessor +
+#   father / mother + personal name keeps S-c
+# SEAM_BAR_SHNAME (l.79: a member that shares the first member's postmodifier): a name after the second conjunct that UD hangs
+#   on the FIRST conjunct (the coordination's shared dependent) - no break between the conjuncts
+BAR_COMP = os.environ.get("SEAM_BAR_COMP", "0") == "1"
+BAR_CPREP = os.environ.get("SEAM_BAR_CPREP", "0") == "1"
+BAR_NAME = os.environ.get("SEAM_BAR_NAME", "0") == "1"
+BAR_SHNAME = os.environ.get("SEAM_BAR_SHNAME", "0") == "1"
+OBL_PREP = {"confer": {"upon"}, "grant": {"unto"}, "give": {"unto"}, "deliver": {"unto"}}
+SPEECH_LEMMAS = {"say", "speak", "cry", "write", "answer", "declare", "tell", "ask", "pray", "testify", "prophesy",
+                 "preach", "exhort", "shout", "call", "command", "reply", "sing"}
+CPREP_FIRST = {"previous": ("to",), "prior": ("to",), "according": ("to",), "because": ("of",), "instead": ("of",),
+               "owing": ("to",)}
+
+
+def at1_bar(i, by, kids, span):
+    """The confirmed AT-1 bars at the break before token i: a reason string, or None."""
+    r_ = lambda k: (by[k].deprel or "").split(":")[0]
+    first = next((k for k in sorted(by) if k >= i and by[k].upos != "PUNCT"), None)
+    last = max((k for k in by if k < i and by[k].upos != "PUNCT"), default=None)
+    if first is None or last is None:
+        return None
+    # a subtree's first WORD (a comma the parse hangs on the phrase is not its start: Alma 63:11 ", upon the son of Helaman")
+    sub_lo = lambda k: min((j for j in _sub_ids(k, kids) if j in by and by[j].upos != "PUNCT"), default=k)
+    if BAR_COMP:
+        CLAUSAL = ("advcl", "ccomp", "xcomp", "csubj", "acl", "parataxis", "conj", "list", "dislocated")
+        def in_own_clause(j, V):
+            # j hangs under V through plain dependents only - no clause of its own between (a break AFTER the verb, in its
+            # own clause; never a verb far back whose complement happens to come later)
+            k_, seen = j, 0
+            while k_ in by and k_ != V and seen < 40:
+                if r_(k_) in CLAUSAL:
+                    return False
+                k_ = int(by[k_].head) if by[k_].head else 0; seen += 1
+            return k_ == V
+        for V in by:
+            if V >= first or by[V].upos not in ("VERB", "AUX"):
+                continue
+            lem = (by[V].lemma or by[V].form or "").lower()
+            # not the formula's verb ("it came / shall come to pass that …": its content is a73 / w98's), nor a verb with an
+            # expletive "it" (an extraposed subject: w108, Stan's ruling, not built)
+            if lem == "come" and any((by[c].form or "").lower() == "pass" for c in _sub_ids(V, kids) if c in by):
+                continue
+            if any(r_(c) == "expl" or (r_(c) == "nsubj" and (by[c].form or "").lower() == "it") for c in kids.get(V, [])) \
+                    and any(r_(c) in ("ccomp", "csubj") for c in kids.get(V, [])):
+                continue                              # "it was noised abroad … that …" (3 Ne 19:2): an anticipatory "it" (w108)
+            if any(r_(c) == "expl" for c in kids.get(V, [])):
+                continue
+            if not all(in_own_clause(j, V) for j in by if V < j < first and by[j].upos != "PUNCT"):
+                continue
+            for c in kids.get(V, []):
+                rc = r_(c)
+                # the words between the break and the complement are the verb's own too - never another clause's core ("granted
+                # him; / and this promise is unto all": "unto all" is no complement of "granted", Mormon 9:21)
+                if not all(in_own_clause(j, V) for j in by if first <= j < c and by[j].upos != "PUNCT" and j not in _sub_ids(c, kids)) \
+                        or (rc in ("obl", "obj", "iobj") and not all(in_own_clause(j, V) for j in _sub_ids(c, kids)
+                                                                       if j in by and first <= j < c and r_(j) in ("nsubj", "cop", "conj"))):
+                    continue
+                if rc in ("obj", "iobj", "ccomp", "xcomp", "csubj") and sub_lo(c) > first:
+                    if rc == "ccomp" and lem in SPEECH_LEMMAS:
+                        continue
+                    if any(r_(m) == "mark" and (by[m].form or "").lower() in ADV_SUBORD | {"insomuch", "lest", "so"} for m in kids.get(c, [])):
+                        continue                      # a result / adverbial clause ("insomuch that I could not move") is no complement
+                    if rc == "ccomp" and any(r_(m) == "advmod" and (by[m].form or "").lower() in ("insomuch", "so") for m in kids.get(V, [])):
+                        continue                      # the parse hangs "insomuch" on the verb and the that-clause as its ccomp (1 Ne 18:12)
+                    return f"[grammar l.75] a verb is cut from its {rc} still to come (and they granted / unto those robbers … lands)"
+                if rc == "obl" and lem in OBL_PREP and sub_lo(c) >= first and not any(
+                        r_(x) in ("nsubj", "cop", "expl") for x in kids.get(c, [])) and any(
+                        r_(m) == "case" and (by[m].form or "").lower() in OBL_PREP[lem] for m in kids.get(c, [])):
+                    return "[grammar l.75] a verb is cut from its obligatory prepositional complement (confer … / upon the son of Helaman)"
+    if BAR_CPREP and (by[last].form or "").lower() in CPREP_FIRST and (by[first].form or "").lower() in CPREP_FIRST[(by[last].form or "").lower()]:
+        return "[grammar l.73] a complex preposition is never cut (previous / to the time)"
+    if BAR_NAME and by[first].upos == "PROPN" and r_(first) in ("appos", "flat") and by[first].head and int(by[first].head) in by:
+        g_ = int(by[first].head)
+        heads = [g_] + [c for c in kids.get(g_, []) if r_(c) == "conj" and c < first]
+        has_det = any(r_(c) in ("det", "nmod") and ((by[c].deprel or "") == "nmod:poss" or r_(c) == "det") for c in kids.get(g_, []))
+        kin = (by[g_].lemma or by[g_].form or "").lower() in ("father", "mother") and any((by[c].deprel or "") == "nmod:poss" for c in kids.get(g_, []))
+        indicator = any((by[k].form or "").lower() in ("namely", "even", "yea") for k in range(g_ + 1, first) if k in by)
+        if has_det and not kin and not indicator and all(by[h_].upos in ("NOUN", "PROPN") for h_ in heads):
+            return "[grammar l.35] a name after a determiner or possessive + common noun is restrictive (the river / Sidon)"
+    if BAR_SHNAME:
+        for C2 in by:
+            if r_(C2) != "conj" or not by[C2].head or int(by[C2].head) not in by:
+                continue
+            C1 = int(by[C2].head)
+            # only a break BETWEEN the two members: after C1, at or before C2 itself (not any break near C2: 2 Ne 25:30 "/ until")
+            if not (C1 < first <= C2) or by[C1].upos != "NOUN" or by[C2].upos != "NOUN":
+                continue
+            if any(by[n_].upos == "PROPN" and r_(n_) in ("appos", "flat", "nmod") and n_ > C2 for n_ in kids.get(C1, [])):
+                return "[grammar l.79] a name the two members share is never cut between them (the land, / or the city, Bountiful)"
+    return None
+
+
 def w104_site(i, by, kids, span):
     """SEAM_W104: ('role', verb) when the break before token i cuts a listed verb from its role phrase, else None."""
     r_ = lambda k: (by[k].deprel or "").split(":")[0]
@@ -3527,6 +3650,11 @@ def score(v, a, o, b, tys, s, i):
         return None, 0, [bar]
     # SEAM_W99 (l.79 / l.80): a measure is never cut from its before / after; a defining before / after on a time noun is
     # barred inside its clause, and leans to join where it ends its clause
+    # W102 AT-1 bars (atu-method 2026-12-04): l.75 complement, l.73 complex preposition, l.35 restrictive name, l.79 shared name
+    if BAR_COMP or BAR_CPREP or BAR_NAME or BAR_SHNAME:
+        ab_ = at1_bar(i, by, kids, span)
+        if ab_:
+            return None, 0, [ab_]
     # SEAM_W104 (l.75): a listed copular prepositional verb is never cut from its role phrase
     if W104 and w104_site(i, by, kids, span):
         return None, 0, ["[grammar w104] a copular prepositional verb is never cut from its role phrase (stand / for an ensign)"]
@@ -5511,6 +5639,40 @@ def settings_block():
 
 def calibrate_new(get):
     """m23: each detector added on 2026-12-02 finds its known case and leaves its known non-case."""
+    # W102 AT-1 bars and the particle repair (atu-method 2026-12-04): each finds its anchor and leaves its non-case
+    if BAR_COMP or BAR_CPREP or BAR_NAME or BAR_SHNAME or LEAD_ON:
+        def bar_at(bk, cv, phrase):
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            v_ = Verse([j_], sents_)
+            o_ = len(al(j_[:j_.index(phrase)]))
+            for s_ in sents_:
+                tok = next((x for x in s_ if id(x) in v_.off and v_.off[id(x)] == o_), None)
+                if tok is not None:
+                    by_, k_, sp_ = sp._tree(s_)
+                    return at1_bar(int(tok.id), by_, k_, sp_)
+            raise AssertionError(f"calibration: no token at {bk} {cv} {phrase!r}")
+        if BAR_COMP:
+            assert bar_at("3nephi", (6, 3), "unto those robbers"), "calibration: SEAM_BAR_COMP - 3 Ne 6:3 'granted / unto'"
+            assert bar_at("alma", (63, 11), "upon the son of Helaman"), "calibration: SEAM_BAR_COMP - Alma 63:11 'confer … / upon'"
+            assert not bar_at("alma", (24, 1), "to anger"), "calibration: SEAM_BAR_COMP - Alma 24:1 'stirred up / to anger' is no bar"
+        if BAR_CPREP:
+            assert bar_at("alma", (18, 9), "to the time"), "calibration: SEAM_BAR_CPREP - Alma 18:9 'previous / to'"
+            assert not bar_at("mosiah", (18, 7), "to hear the words"), "calibration: SEAM_BAR_CPREP - Mosiah 18:7 '/ to hear'"
+        if BAR_NAME:
+            assert bar_at("alma", (43, 22), "Sidon"), "calibration: SEAM_BAR_NAME - Alma 43:22 'the river / Sidon'"
+            assert bar_at("mormon", (3, 14), "Jesus Christ"), "calibration: SEAM_BAR_NAME - Mormon 3:14 'our Lord and Savior / Jesus Christ'"
+            assert not bar_at("1nephi", (5, 6), "Lehi"), "calibration: SEAM_BAR_NAME - 1 Ne 5:6 'my father, / Lehi' keeps S-c (l.35's exception)"
+        if BAR_SHNAME:
+            assert bar_at("1nephi", (17, 22), "and judgments"), "calibration: SEAM_BAR_SHNAME - 1 Ne 17:22 'statutes / and judgments of the Lord'"
+            assert not bar_at("1nephi", (4, 38), "and the servant of Laban"), "calibration: SEAM_BAR_SHNAME - 1 Ne 4:38 (the name is the second member's)"
+        if LEAD_ON:
+            lines_, sents_ = get("alma", (4, 11))
+            Verse(lines_, sents_)
+            on_ = next(x for s_ in sents_ for x in s_ if (x.form or "").lower() == "on")
+            assert (on_.deprel or "") == "compound:prt", f"calibration: SEAM_LEAD_ON - Alma 4:11 'lead … on' ({on_.deprel})"
+        globals()["CURRENT_VERSE"] = None
     # SEAM_ADV_MARK (atu-method 2026-12-04): Moroni 9:9's "/ and after depriving them" is no complement of "taken" (S-a, not
     # barred); 2 Ne 6:14's "set himself again the second time / to recover them" stays barred (the bar's own anchor)
     if ADV_MARK:
