@@ -631,6 +631,21 @@ class Verse:
                     j = _anacoluthon(v_, _b, _k, _sp)
                     if j is not None:
                         ss.setdefault(j, set()).add("S-f")
+            # SEAM_W105 (atu-method 2026-12-04): the resumption after a fronted w54 frame + nonrestrictive aside "stays licensed
+            # and is weighed" - so it must exist: an S-f seam at the main clause's subject ("in this same year, yea, the thirtieth
+            # year, / they did destroy", 3 Ne 7:1; "in the commencement of this, the thirtieth year, / they were", 3 Ne 6:17)
+            if W105:
+                for c_ in _b:
+                    subj_ = [x for x in _k.get(c_, []) if (_b[x].deprel or "").split(":")[0] in ("nsubj", "expl")]
+                    if not subj_:
+                        continue
+                    s0 = min(j for j in _sub_ids(subj_[0], _k) if j in _b and _b[j].upos != "PUNCT")
+                    for F_ in _k.get(c_, []):
+                        if (_b[F_].deprel or "").split(":")[0] in ("obl", "advmod") and _sp[F_][1] < s0 \
+                                and _w54_slot(F_, _b, _k, _sp) and w105_aside(F_, s0, _b, _k, _sp):
+                            ss.setdefault(s0, set()).add("S-f")
+                            W105_LOG.add((CURRENT_VERSE, "seam", s0))
+                            break
             # SEAM_W96: a reviewed-nonrestrictive that-clause after its main verb is a clause seam (S-a)
             if W96:
                 for k_ in _b:
@@ -2845,6 +2860,15 @@ def at1_bar(i, by, kids, span):
                         continue
                     if any(r_(m) == "mark" and (by[m].form or "").lower() in ADV_SUBORD | {"insomuch", "lest", "so"} for m in kids.get(c, [])):
                         continue                      # a result / adverbial clause ("insomuch that I could not move") is no complement
+                    # a purpose clause ("that ye may know", Ether 2:11; "lest …") is no complement - it joins through a21, or splits
+                    # past m122's ceiling, never by this bar
+                    # (the engine's own purpose call, is_purpose_that, takes an advcl only; the parse makes Ether 2:11's clause a
+                    # ccomp of "cometh". A motion verb takes no that-clause object - POS_MOTION, the engine's list - so a "that …
+                    # may" clause on it is a purpose; on "grant" it is the content: "may God grant unto you … that ye may begin")
+                    if rc == "ccomp" and (any(r_(m) == "mark" and (by[m].form or "").lower() == "lest" for m in kids.get(c, [])) or (
+                            (lem in POS_MOTION or is_purpose_that(by[c], by, kids))
+                            and any(r_(m) == "mark" and (by[m].form or "").lower() == "that" for m in kids.get(c, [])))):
+                        continue
                     if rc == "ccomp" and any(r_(m) == "advmod" and (by[m].form or "").lower() in ("insomuch", "so") for m in kids.get(V, [])):
                         continue                      # the parse hangs "insomuch" on the verb and the that-clause as its ccomp (1 Ne 18:12)
                     return f"[grammar l.75] a verb is cut from its {rc} still to come (and they granted / unto those robbers … lands)"
@@ -2860,7 +2884,13 @@ def at1_bar(i, by, kids, span):
         has_det = any(r_(c) in ("det", "nmod") and ((by[c].deprel or "") == "nmod:poss" or r_(c) == "det") for c in kids.get(g_, []))
         kin = (by[g_].lemma or by[g_].form or "").lower() in ("father", "mother") and any((by[c].deprel or "") == "nmod:poss" for c in kids.get(g_, []))
         indicator = any((by[k].form or "").lower() in ("namely", "even", "yea") for k in range(g_ + 1, first) if k in by)
-        if has_det and not kin and not indicator and all(by[h_].upos in ("NOUN", "PROPN") for h_ in heads):
+        # atu-method's lenses (2026-12-04): the head stands right before the name (only punctuation between, or the coordinated
+        # title: "our Lord and Savior / Jesus Christ") - never a vocative after a pronoun ("… unto thee, / Nephi", 2 Ne 29:2) -
+        # and the name has no conjunct of its own ("the line / Bountiful and the land Desolation", Alma 22:32)
+        adjacent = all(by[k].upos == "PUNCT" or k in heads or any(j in heads for j in [int(by[k].head)] if by[k].head)
+                       for k in range(max(heads) + 1, first) if k in by)
+        has_conj = any((by[c].deprel or "").split(":")[0] == "conj" for c in kids.get(first, []))
+        if has_det and not kin and not indicator and adjacent and not has_conj and all(by[h_].upos in ("NOUN", "PROPN") for h_ in heads):
             return "[grammar l.35] a name after a determiner or possessive + common noun is restrictive (the river / Sidon)"
     if BAR_SHNAME:
         for C2 in by:
@@ -3071,6 +3101,15 @@ def w105_aside(F, i, by, kids, span):
     before = max((k for k in by if k < lo and by[k].upos != "PUNCT"), default=None)
     if before is not None and (by[before].form or "").lower() in ("yea", "even") and not any(r_(c) == "case" for c in kids.get(F, [])):
         return True
+    # ... or an appositive restatement with no marker: a bare noun phrase right after a sister frame ending on a pronoun or noun
+    # ("in the commencement of this, the thirtieth year, / they were", 3 Ne 6:17 - the parse hangs "the thirtieth year" on the
+    # clause beside the frame)
+    if before is not None and by[before].upos in ("PRON", "NOUN", "PROPN") and not any(r_(c) == "case" for c in kids.get(F, [])) \
+            and F in by and by[F].head and int(by[F].head) in by:
+        for S0 in kids.get(int(by[F].head), []):
+            if S0 != F and r_(S0) in ("obl", "advmod") and S0 < F and max(
+                    (k for k in _sub_ids(S0, kids) if k in by and by[k].upos != "PUNCT"), default=None) == before:
+                return True
     for A in by:
         if r_(A) not in ("appos", "acl") or not by[A].head or not (span[F][0] <= int(by[A].head) <= span[F][1]):
             continue
@@ -5664,6 +5703,8 @@ def calibrate_new(get):
             assert bar_at("alma", (43, 22), "Sidon"), "calibration: SEAM_BAR_NAME - Alma 43:22 'the river / Sidon'"
             assert bar_at("mormon", (3, 14), "Jesus Christ"), "calibration: SEAM_BAR_NAME - Mormon 3:14 'our Lord and Savior / Jesus Christ'"
             assert not bar_at("1nephi", (5, 6), "Lehi"), "calibration: SEAM_BAR_NAME - 1 Ne 5:6 'my father, / Lehi' keeps S-c (l.35's exception)"
+            assert not bar_at("2nephi", (29, 2), "Nephi"), "calibration: SEAM_BAR_NAME - 2 Ne 29:2 '… unto thee, / Nephi' (a vocative, not the head's name)"
+            assert not bar_at("alma", (22, 32), "Bountiful and the land"), "calibration: SEAM_BAR_NAME - Alma 22:32 (a name with its own conjunct)"
         if BAR_SHNAME:
             assert bar_at("1nephi", (17, 22), "and judgments"), "calibration: SEAM_BAR_SHNAME - 1 Ne 17:22 'statutes / and judgments of the Lord'"
             assert not bar_at("1nephi", (4, 38), "and the servant of Laban"), "calibration: SEAM_BAR_SHNAME - 1 Ne 4:38 (the name is the second member's)"
