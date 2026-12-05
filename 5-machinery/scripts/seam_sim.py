@@ -625,6 +625,20 @@ class Verse:
                     j = _anacoluthon(v_, _b, _k, _sp)
                     if j is not None:
                         ss.setdefault(j, set()).add("S-f")
+            # SEAM_W96: a reviewed-nonrestrictive that-clause after its main verb is a clause seam (S-a)
+            if W96:
+                for k_ in _b:
+                    w96_ = w96_clause(k_, _b, _k)
+                    if w96_:
+                        lo_ = _sp[k_][0]
+                        while lo_ in _b and _b[lo_].upos == "PUNCT":
+                            lo_ += 1
+                        if w96_ == "after":
+                            ss.setdefault(lo_, set()).add("S-a")
+                        else:
+                            # fronted ("And now for this cause, / that ye may not be destroyed, / the Lord has sent", Alma
+                            # 9:25): no clause default - the noun | that seam keeps the below-the-clause activation (S-c)
+                            ss[lo_] = (ss.get(lo_, set()) - {"S-a"}) or {"S-c"}
             # SEAM_CONJ_PART (framework l.26): a supplementive participle the parse hangs as a conjunct takes S-a, not S-b
             if CONJ_PART:
                 for k_ in _b:
@@ -2039,12 +2053,16 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         # finite that-clause on "cause", not a participle) - the review list must say which kind it holds. Text only
         finite_acl = any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "that" for k in kids[int(t.id)]) or any(
             (by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(t.id)])
-        if not PART_WEIGHT:
+        w96_ = finite_acl and w96_clause(int(t.id), by, kids)
+        if w96_:
+            W96_LOG.add((CURRENT_VERSE, (gov.form or "").lower()))     # reviewed nonrestrictive: no bar (w96)
+        elif not PART_WEIGHT:
             if finite_acl:
                 return "[undecided] a finite clause on a noun (a that-clause: its content or a relative) may restrict it or not - the words cannot tell (v4)"
             return "[undecided] a participle may define its noun or describe it - the words cannot tell (v4)"
         # w75 group B (SEAM_PART_WEIGHT): where the words cannot decide, a weight, not a bar
-        wts.append((-2, "[undecided w60] a participle may define its noun (-2)"))
+        if not w96_:
+            wts.append((-2, "[undecided w60] a participle may define its noun (-2)"))
     # a63 (a), Stan 2026-12-02: a reiterated subject with an apposition ("And I, / even I, whom ye
     # call your king, / am") is a named exception to m40 - the bar does not reach it
     reiterated = rel == "appos" and gov is not None and (gov.deprel or "").startswith("nsubj") and (
@@ -2613,6 +2631,43 @@ M122_WHOLE = os.environ.get("SEAM_M122_WHOLE", "0") == "1"
 # before the break (2 Ne 30:18 "/ shall at that day be revealed"). Keeps: Mosiah 18:7 "/ after many days there were"
 D3B_FRONT = os.environ.get("SEAM_D3B_FRONT", "0") == "1"
 _D3B_CONNECT = ("cc", "mark", "punct", "discourse")
+# SEAM_W96 (atu-nlp-wiki w96, audited 8876928 / 94073c3; framework l.100): a finite that-clause on a noun that the w93
+# review's two blind readers both read NONRESTRICTIVE (2-evidence/w93-review-2026-12-04.md, the 21 agreed) is a clause
+# boundary: after its main clause's verb it takes the clause default (S-a); fronted before its main clause ("for this cause,
+# that …": 2 Ne 10:15, Alma 9:25, Hel 12:22) no default - its seams keep the below-the-clause activation. a21's purpose
+# join-default reaches neither (l.250: a21 does not reach an appositive that-clause on a noun). Keyed by verse + head noun
+W96 = os.environ.get("SEAM_W96", "0") == "1"
+W96_NONRESTRICTIVE = {("1nephi 4:17", "cause"), ("1nephi 4:36", "cause"), ("2nephi 10:15", "cause"), ("2nephi 29:2", "promise"),
+                      ("2nephi 31:17", "cause"), ("jacob 2:21", "end"), ("jacob 4:4", "intent"), ("enos 1:13", "desire"),
+                      ("mosiah 5:8", "covenant"), ("alma 9:25", "cause"), ("alma 56:6", "covenant"), ("helaman 6:21", "covenant"),
+                      ("helaman 6:21", "oath"), ("helaman 12:22", "cause"), ("helaman 14:11", "intent"), ("helaman 14:18", "condition"),
+                      ("3nephi 12:19", "commandment"), ("3nephi 21:1", "thing"), ("3nephi 21:6", "cause"), ("mormon 3:20", "cause"),
+                      ("ether 2:9", "decree")}
+W96_LOG = set()
+
+
+def w96_clause(k, by, kids):
+    """SEAM_W96: token k heads a finite that-clause on a noun the w93 review read nonrestrictive here: 'after' (its main
+    clause's verb precedes the noun), 'fronted', or None."""
+    t = by[k]
+    if not W96 or (t.deprel or "").split(":")[0] not in ("acl", "advcl", "ccomp", "parataxis"):
+        return None
+    if not any((by[c].deprel or "") == "mark" and (by[c].form or "").lower() == "that" for c in kids.get(k, [])):
+        return None
+    # the noun the clause stands on is the word right before it, whatever the parse attaches the clause to (1 Ne 4:36: the
+    # parse hangs "that the Jews might not know" on "tarry" as an advcl; the review read it on "cause")
+    lo = min(_sub_ids(k, kids))
+    n = next((by[j] for j in range(lo - 1, 0, -1) if j in by and by[j].upos != "PUNCT"), None)
+    if n is None or n.upos not in ("NOUN", "PROPN"):
+        return None
+    lem = (n.lemma or n.form or "").lower()
+    if (CURRENT_VERSE, lem) not in W96_NONRESTRICTIVE and (CURRENT_VERSE, lem.rstrip("s")) not in W96_NONRESTRICTIVE:
+        return None
+    j = int(n.id)
+    while j in by and by[j].upos not in ("VERB", "AUX") and not any((by[c].deprel or "") == "cop" for c in kids.get(j, [])) \
+            and by[j].head and int(by[j].head) in by:
+        j = int(by[j].head)
+    return "after" if j < int(n.id) else "fronted"
 # SEAM_CONJ_PART (atu-method 2026-12-04, from tracing Mosiah 29:45; framework l.26: "A coordinated participle clause that has
 # dependents of its own and is not a complement takes the S-a seam before it, whatever its conj label"): a participle clause
 # the parse hangs as a CONJUNCT with no coordinator opening it, on a FINITE governor ("his father died, / being eighty and
@@ -3426,7 +3481,9 @@ def score(v, a, o, b, tys, s, i):
             and i in by and (by[i].form or "").lower() == "insomuch" and i + 1 in by \
             and (by[i + 1].form or "").lower() == "that" and any(x is by[i] for x in opener):
         join_openers = join_openers - {"insomuch"}
-    if ow & join_openers or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}) or r7inf:
+    # SEAM_W96: a21 does not reach an appositive that-clause on a noun (l.250) - no purpose join-default at its seam
+    w96_seam = W96 and w96_clause(h, by, kids) is not None
+    if not w96_seam and (ow & join_openers or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}) or r7inf):
         sc -= 2; why.append("join-default: reason / purpose (-2)" + (" [R7: to + VERB on a motion verb]" if r7inf else ""))
         # m122's ceiling is the PURPOSE join's (SEAM_M119 R5): lest, that + may / might, the infinitival purpose
         # (R7's, and "for to" + infinitive) - not a reason clause that keeps a21's join
@@ -5119,6 +5176,22 @@ def calibrate_new(get):
                 assert le_run(bk, cv, band, True) == le_run(bk, cv, band, False), \
                     f"calibration: SEAM_LINE_END must leave {bk} {cv} ({band}) as laid out without it"
         globals()["CURRENT_VERSE"] = None
+    # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
+    # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
+    # keeps its bar (outside the set by construction)
+    if W96:
+        globals()["CURRENT_VERSE"] = "1nephi 4:17"
+        out_ = [x.strip() for x in simulate(*get("1nephi", (4, 17)), "oral")[0]]
+        assert any(x.startswith("that I might obtain the records") for x in out_), f"calibration: SEAM_W96 1 Ne 4:17 ({out_})"
+        lines_, sents_ = get("1nephi", (4, 36))
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = "1nephi 4:36"
+        v_ = Verse([j_], sents_)
+        o_ = len(al(j_[:j_.index("that the Jews")]))
+        ty_, s_, i_ = next((ty, s0, i0) for oo, ty, s0, i0 in v_.cands if oo == o_)
+        w_ = score(v_, 0, o_, len(al(j_)), ty_, s_, i_)[2]
+        assert not any(x.startswith("join-default") for x in w_), f"calibration: SEAM_W96 1 Ne 4:36 takes no purpose join ({w_})"
+        globals()["CURRENT_VERSE"] = None
     # SEAM_D3_INSIDE (w97; rebuilt on atu-method's read, ledger 8ec9238): Alma 1:2's frame edge scores no D3a / D3b and joins
     # through w54's time-frame join-default (Stan: "DOES feel like an over break to me"); Alma 57:6 and 63:4 join too;
     # Mosiah 18:7 keeps its D3b before "after many days"; the five frames with no ratified join-default keep their breaks
@@ -5220,7 +5293,7 @@ def calibrate_new(get):
             assert ph in out_, f"calibration: SEAM_V2_SHARED must join {bk} {cv} ({out_[:3]})"
         globals()["CURRENT_VERSE"] = None
     # the review reason names a finite appositive that-clause as such, not as a participle (atu-method 2026-12-04, 1 Ne 4:17)
-    if not PART_WEIGHT:
+    if not PART_WEIGHT and not W96:          # SEAM_W96 lifts this bar for 1 Ne 4:17 (reviewed nonrestrictive) by design
         globals()["CURRENT_VERSE"] = "1nephi 4:17"
         l_, s_ = get("1nephi", (4, 17))
         j_ = " ".join(l_)
