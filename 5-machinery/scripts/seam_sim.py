@@ -3841,6 +3841,7 @@ def frame_tail(ws):
 W102 = os.environ.get("SEAM_W102", "0") == "1"
 W102_SYL = int(os.environ.get("SEAM_W102_SYL", "35"))
 W102_FALLBACK = Counter()
+W102_MULTI = {}           # words the CMU lists with more than one syllable count (first-listed taken)
 W102_REVIEW_BROAD = set()  # diagnostic: verses the verse-wide key would hold
 W102_REVIEW = set()       # w102 (2): verses past the bound in an "it came to pass" sentence, kept for review (not force-split)
 _SYL_CACHE = {}
@@ -3855,7 +3856,11 @@ def _syl_fallback(w):
         n -= 1                                     # silent final e ("wherefore")
     if w.endswith("ed") and not w.endswith(("ted", "ded")) and n > 1:
         n -= 1                                     # -ed after a non-t/d ("called")
-    if w.endswith("es") and not re.search(r"(s|x|z|ch|sh|ce|ge)es$", w) and n > 1:
+    if re.match(r"(where|there|here)[a-z]", w):
+        n -= 1                                     # the silent e of where- / there- / here- compounds: where-with, there-fore
+    if re.search(r"[aeiouy](eth|est)$", w):
+        n += 1                                     # a vowel + -eth / -est is its own syllable: cri-eth, go-eth, see-eth, pray-eth
+    elif w.endswith("es") and not re.search(r"(s|x|z|ch|sh|ce|ge)es$", w) and n > 1:
         n -= 1
     return max(n, 1)
 
@@ -3870,7 +3875,12 @@ def syllables(word):
     import pronouncing
     ph = pronouncing.phones_for_word(w)
     if ph:
-        n = min(pronouncing.syllable_count(x) for x in ph)
+        # the CMU's FIRST-listed pronunciation (atu-method's lens 2026-12-04: the lowest count was generous to the bound, and
+        # over-merge is the red line); words where the choice moves a line across the bound are reported (W102_MULTI)
+        n = pronouncing.syllable_count(ph[0])
+        alt = {pronouncing.syllable_count(x) for x in ph}
+        if len(alt) > 1:
+            W102_MULTI[w] = sorted(alt)
     else:
         n = _syl_fallback(w); W102_FALLBACK[w] += 1
     _SYL_CACHE[w] = n
@@ -5497,7 +5507,11 @@ def calibrate_new(get):
     # syllable count meets the hand counts it was given (Alma 38:5 line 2 = 35)
     if W102:
         l2 = "even so much ye shall be delivered out of your trials, and your troubles, and your afflictions, and ye shall be lifted up at the last day."
-        # atu-method's hand count: 35, or 34 with "trials" as one syllable - the lower count this counter takes
+        # the fallback (atu-method's lens): a vowel + -eth / -est is its own syllable; where- compounds keep their silent e
+        for w_, n_ in (("crieth", 2), ("goeth", 2), ("dieth", 2), ("doeth", 2), ("seeth", 2), ("lieth", 2), ("prayeth", 2),
+                       ("wherewith", 2), ("whereby", 2)):
+            assert syllables(w_) == n_, f"calibration: SEAM_W102 syllables('{w_}') = {syllables(w_)}, not {n_}"
+        # atu-method's hand count: 35 (the CMU's first-listed "trials", 2 syllables)
         assert line_syllables(l2.split()) in (34, 35), f"calibration: SEAM_W102 Alma 38:5 line 2 is 34-35 syllables ({line_syllables(l2.split())})"
         def w102_run(bk, cv, on, band="oral"):
             globals()["W102"] = on
