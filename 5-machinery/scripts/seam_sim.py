@@ -3841,6 +3841,7 @@ def frame_tail(ws):
 W102 = os.environ.get("SEAM_W102", "0") == "1"
 W102_SYL = int(os.environ.get("SEAM_W102_SYL", "35"))
 W102_FALLBACK = Counter()
+W102_REVIEW_BROAD = set()  # diagnostic: verses the verse-wide key would hold
 W102_REVIEW = set()       # w102 (2): verses past the bound in an "it came to pass" sentence, kept for review (not force-split)
 _SYL_CACHE = {}
 
@@ -4006,17 +4007,28 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         text_words -= frame_words(span_words)        # a73: the frame is not part of the word count
     p = pressure(band, text_words)
     # SEAM_W102: past the bound only above 35 syllables; a line within it keeps the top pressure, never a forced split
+    w102_review = False
     if W102:
         syl_ = line_syllables(span_words)
         if syl_ > W102_SYL:
             # w102 (2) (framework l.161): past the bound, a line holding an "And it came to pass" + circumstance frame is not
             # force-split - it goes to review with its layout kept until Stan rules w103. Keyed on a73's own frame detector:
             # the line's sentence opens with the formula (Hel 11:24, Mormon 4:1 - not "stirred up / to anger by them")
-            # the verse opens with the formula (the parse may split the verse into several sentences, Hel 11:24)
-            if frame_words(re.sub(r"[^A-Za-z ]", " ", " ".join(v.lines)).split()[:12]):
+            # the verse opens with the formula (the parse may split the verse into several sentences, Hel 11:24) AND this line
+            # holds the frame - it contains the formula's end, or begins right after it (atu-method: the key is the line, not
+            # the verse; W102_REVIEW_BROAD counts what the verse-wide key would have held besides)
+            vw = re.sub(r"[^A-Za-z ]", " ", " ".join(v.lines)).split()
+            fw = frame_words(vw[:12])
+            fe = len(al(" ".join(vw[:fw]))) if fw else None
+            if fw:
+                W102_REVIEW_BROAD.add((CURRENT_VERSE, CURRENT_BAND))
+            if fw and a <= fe < b:
+                # review: the engine keeps its present behaviour here (word proxy, rank-first) and only flags the verse;
+                # publish_edition holds it at its published lines (review-held.txt) - so no other calibration moves
                 W102_REVIEW.add((CURRENT_VERSE, CURRENT_BAND))
-                return [(a, b, None)]
-            p = None
+                w102_review = True
+            else:
+                p = None
         elif p is None:
             p = pressure(band, OUTER)
     sa_under = SA_ON("under") and p == 0          # m87: under the span only clause seams are tried
@@ -4051,7 +4063,7 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         # balance, then the earlier seam: a weak seam is never taken while a clause seam in the same
         # line goes unused (blind reading audit, 2026-12-02)
         key = (rank, sc, -abs(n1 - n2), -o)
-        if W102 and p is None:
+        if W102 and p is None and not w102_review:
             # w102 (l.161): past the bound, "the licensed, guarded seam the weights score highest"; rank only breaks ties
             key = (sc, rank, -abs(n1 - n2), -o)
         if REL_END:
@@ -5495,6 +5507,9 @@ def calibrate_new(get):
             finally:
                 globals()["W102"] = True
         # (within the bound means not FORCED to split; ordinary scoring may still split a line - Alma 38:5 is Stan's pin)
+        # Stan's lines are must-holds: Ether 1:43's w73 "/ upon all the face of the earth" is carried by its pin
+        _pins = json.loads((Path(__file__).resolve().parents[2] / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"]
+        assert "upon all the face of the earth." in _pins.get("ether 1:43", {}).get("lines", []), "calibration: SEAM_W102 - Ether 1:43's pin (Stan w73)"
         # w102 ships with the exceptive-"but" repair: without it, score-first takes Mosiah 25:13's "none / but those" over
         # M119 R4's "/ and this because" (atu-method 2026-12-04)
         assert EXCEPT_BUT, "calibration: SEAM_W102 needs SEAM_EXCEPT_BUT (Mosiah 25:13, M119 R4)"
@@ -6544,7 +6559,9 @@ def calibrate_new(get):
                     assert (by_[first].form or "").lower() == "which" and int(t_.id) not in _rel_pos(s_, first)[0], \
                         "calibration: SEAM_REL_END - the seam before a relative's 'which' is not inside it (Alma 11:44)"
         globals()["CURRENT_VERSE"] = "ether 1:43"
-        for band in BANDS:
+        # with SEAM_W102 the 26-word, 30-syllable line is within the bound and no longer forced: Ether 1:43's "/ upon" is
+        # Stan's w73 line, carried by its final pin (m92), not by size - read through the pin (atu-method 2026-12-04)
+        for band in (() if W102 else BANDS):
             out = simulate(*get("ether", (1, 43)), band)[0]
             assert any(ln.endswith("which I will raise up unto me of thy seed,") for ln in out) and \
                 any(ln.startswith("upon all the face of the earth") for ln in out), \
@@ -6951,7 +6968,8 @@ def main():
     (out_dir / "split-drops.txt").write_text("\n".join(f"{v}\t{off}\t{ln}" for v, off, ln in drops) + "\n", encoding="utf-8")
     # w102 (2): read-aloud verses kept for review (past the bound in an "it came to pass" verse) - publish_edition holds them
     # at their published lines (their layout is kept until Stan rules w103)
-    (out_dir / "review-held.txt").write_text("".join(f"{v}\n" for v, b in sorted(W102_REVIEW) if b == "oral"), encoding="utf-8")
+    (out_dir / "review-broad.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W102_REVIEW_BROAD if x[0]) if b == "oral"), encoding="utf-8")
+    (out_dir / "review-held.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W102_REVIEW if x[0]) if b == "oral"), encoding="utf-8")
     print(f"SPLIT_DROPS: {len(drops)} chosen breaks the layout could not take, in "
           f"{len({d[0] for d in drops})} verses:", sorted({d[0] for d in drops}) or "none")
     if G1:
