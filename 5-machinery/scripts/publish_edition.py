@@ -72,6 +72,100 @@ def _dash_held():
     raise AssertionError("DASH_HELD not found in seam_sim.py")
 
 
+# w111 (b), Stan 2026-12-04 (atu-nlp-wiki f194dad): a FREEZE - no rule change takes effect at the gold pilot's places until
+# outside readers score them. The list is the wiki's, LOCAL and gitignored, read from disk by path; it is never copied into
+# this repo (code, flags, reports, ship notes) - only counts are printed. Missing or unreadable: publish FAILS (a silent zero
+# would ship frozen verses).
+PILOT_PLACES = Path(r"C:\Users\bibleman\work\atu-nlp-wiki\admin\gold-pilot\pilot-places.tsv")
+
+
+def _pilot_held():
+    """The verse references of the pilot list (column "reference"), or SystemExit."""
+    try:
+        rows = PILOT_PLACES.read_text(encoding="utf-8").splitlines()
+    except OSError as e:
+        raise SystemExit(f"publish refused: the w111 pilot list cannot be read ({type(e).__name__}) - {PILOT_PLACES}")
+    head = rows[0].split("\t") if rows else []
+    if "reference" not in head:
+        raise SystemExit(f"publish refused: the w111 pilot list has no 'reference' column - {PILOT_PLACES}")
+    col = head.index("reference")
+    refs = {r.split("\t")[col].strip() for r in rows[1:] if r.strip() and len(r.split("\t")) > col}
+    bad = [r for r in refs if not re.fullmatch(r".+ \d+:\d+", r)]
+    if not refs or bad:
+        raise SystemExit(f"publish refused: the w111 pilot list is empty or has {len(bad)} unreadable references - {PILOT_PLACES}")
+    return {r: "w111 (b) pilot freeze" for r in refs}
+
+
+def _verse_span(lines, cv):
+    a = lines.index(cv); b = a + 1
+    while b < len(lines) and lines[b].strip() and not re.fullmatch(r"\d+:\d+", lines[b].strip()):
+        b += 1
+    return a + 1, b
+
+
+def _restore(folder, key):
+    """Put verse `key`'s current v5-published lines into the laid-out folder (words must be identical)."""
+    book, cv = key.rsplit(" ", 1)
+    name = next(f.name for f in PUBLISHED.glob("*-v5.txt") if _norm(re.sub(r"^\d+-|-2020.*$", "", f.stem)) == _norm(book))
+    src = (PUBLISHED / name).read_text(encoding="utf-8").splitlines()
+    i, j = _verse_span(src, cv)
+    keep = src[i:j]
+    f = Path(folder) / name
+    L = f.read_text(encoding="utf-8").splitlines()
+    a, b = _verse_span(L, cv)
+    # letters and digits compared (as validate_text_integrity does): a break at a dash ("blessed-- / unto", SEAM_DASH_SPLIT)
+    # changes the whitespace split, not the words
+    assert _norm(" ".join(L[a:b])) == _norm(" ".join(keep)), f"drift hold {key}: words differ - refused"
+    L[a:b] = keep
+    f.write_text("\n".join(L) + "\n", encoding="utf-8")
+
+
+def _calibrate_pilot(pilot, other_holds):
+    """m23: on a scratch copy of v5, a synthetic edit to a listed verse is restored (must-find) and an edit to an unlisted,
+    unheld verse passes (must-not). Messages name no verse (the list stays blind)."""
+    import tempfile, shutil
+    with tempfile.TemporaryDirectory() as tmp:
+        for f in PUBLISHED.glob("*-v5.txt"):
+            shutil.copy(f, Path(tmp) / f.name)
+        def join_verse(key):
+            book, cv = key.rsplit(" ", 1)
+            name = next(f.name for f in PUBLISHED.glob("*-v5.txt") if _norm(re.sub(r"^\d+-|-2020.*$", "", f.stem)) == _norm(book))
+            f = Path(tmp) / name
+            L = f.read_text(encoding="utf-8").splitlines()
+            a, b = _verse_span(L, cv)
+            if b - a < 2:
+                return None
+            L[a:b] = [" ".join(x.strip() for x in L[a:b])]
+            f.write_text("\n".join(L) + "\n", encoding="utf-8")
+            return f, a
+        hit = next(((k, r) for k in sorted(pilot) for r in [join_verse(k)] if r), None)
+        assert hit, "calibration: no multi-line pilot verse to edit"
+        free = None
+        for f in sorted(PUBLISHED.glob("*-v5.txt")):
+            book = re.sub(r"^\d+-|-2020.*$", "", f.stem)
+            for ln in f.read_text(encoding="utf-8").splitlines():
+                if re.fullmatch(r"\d+:\d+", ln.strip()):
+                    k = f"{book} {ln.strip()}"
+                    if not any(_norm(h.rsplit(' ', 1)[0]) == _norm(book) and h.rsplit(' ', 1)[1] == ln.strip()
+                               for h in list(pilot) + list(other_holds)):
+                        r = join_verse(k)
+                        if r:
+                            free = (k, r); break
+            if free:
+                break
+        assert free, "calibration: no unheld multi-line verse to edit"
+        for k in pilot:
+            _restore(tmp, k)
+        def span_of(key, folder):
+            book, cv = key.rsplit(" ", 1)
+            name = next(f.name for f in PUBLISHED.glob("*-v5.txt") if _norm(re.sub(r"^\d+-|-2020.*$", "", f.stem)) == _norm(book))
+            L = (Path(folder) / name).read_text(encoding="utf-8").splitlines()
+            i, j = _verse_span(L, cv)
+            return L[i:j]
+        assert span_of(hit[0], tmp) == span_of(hit[0], PUBLISHED), "calibration: the pilot freeze did not restore an edited listed verse"
+        assert span_of(free[0], tmp) != span_of(free[0], PUBLISHED), "calibration: the pilot freeze restored an unlisted verse"
+
+
 def hold_drift(folder):
     """Put each DRIFT_HELD verse's current v5-published lines into the laid-out folder. Returns the held names."""
     done = []
@@ -87,25 +181,16 @@ def hold_drift(folder):
     rv = Path(folder).parent / "review-held.txt"
     if rv.exists():
         holds.update({k.strip(): "engine review (w102 (2))" for k in rv.read_text(encoding="utf-8").splitlines() if k.strip()})
+    pilot = _pilot_held()
+    _calibrate_pilot(pilot, holds)
     for key in holds:
-        book, cv = key.rsplit(" ", 1)
-        name = next(f.name for f in PUBLISHED.glob("*-v5.txt") if _norm(re.sub(r"^\d+-|-2020.*$", "", f.stem)) == _norm(book))
-        src = (PUBLISHED / name).read_text(encoding="utf-8").splitlines()
-        i = src.index(cv); j = i + 1
-        while j < len(src) and src[j].strip() and not re.fullmatch(r"\d+:\d+", src[j].strip()):
-            j += 1
-        keep = src[i + 1:j]
-        f = Path(folder) / name
-        L = f.read_text(encoding="utf-8").splitlines()
-        a = L.index(cv); b = a + 1
-        while b < len(L) and L[b].strip() and not re.fullmatch(r"\d+:\d+", L[b].strip()):
-            b += 1
-        # letters and digits compared (as validate_text_integrity does): a break at a dash ("blessed-- / unto", SEAM_DASH_SPLIT)
-        # changes the whitespace split, not the words
-        assert _norm(" ".join(L[a + 1:b])) == _norm(" ".join(keep)), f"drift hold {key}: words differ - refused"
-        L[a + 1:b] = keep
-        f.write_text("\n".join(L) + "\n", encoding="utf-8")
+        _restore(folder, key)
         done.append(key)
+    for key in pilot:
+        if key not in holds:
+            _restore(folder, key)
+    # counts only: the pilot list stays blind (w111 (b))
+    done.append(f"[w111 pilot freeze: {len(pilot)} verses held, by path {PILOT_PLACES.name}]")
     return done
 
 
