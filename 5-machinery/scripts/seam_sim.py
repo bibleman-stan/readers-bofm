@@ -4991,6 +4991,10 @@ def _address_like(x, v):
 G1_NP = os.environ.get("SEAM_G1_NP", "0") == "1"
 G1_NP_LOG = set()
 _G1_LEAD = {"and", "but", "or", "now", "yea", "behold", "o", "wherefore", "therefore", "then", "nevertheless", "thus", "again"}
+# the common-noun forms of address (the same closed class validate_rule_15_vocative reads; [ours]): "my" marks an address
+# only on these - "for my sake", "all my days", "my little band" are no address
+_G1_ADDR = {"brethren", "brother", "brothers", "son", "sons", "daughter", "daughters", "children", "people", "friends",
+            "kindred", "servants", "laborers", "men"}
 
 
 def _np_address_side(side, v):
@@ -5026,11 +5030,21 @@ def _np_address_side(side, v):
     if any(x.upos == "AUX" for x in rest) or any(x.upos == "VERB" and not (x is n and vocal) for x in rest):
         return False
     kids_ = lambda j: [x for x in s if x.head and int(x.head) == j]
-    if not vocal and not any((c.form or "").lower() == "my" for c in kids_(int(n.id))):
+    if not vocal and not ((n.form or "").lower() in _G1_ADDR and any((c.form or "").lower() == "my" for c in kids_(int(n.id)))):
+        return False
+    # "O the wisdom of God", "O how great the holiness": an exclamation, not an address (as _address_like: 2 Ne 9:8)
+    if any((c.form or "").lower() in ("the", "this", "that", "these", "those", "how") for c in rest):
         return False
     lo = min(int(x.id) for x in side)
     rel = (n.deprel or "").split(":")[0]
     if rel in ("obj", "obl", "iobj", "nmod", "conj") and n.head and 0 < int(n.head) < lo:
+        return False
+    # an apposition on an earlier word is an address only on a second-person pronoun ("exhort you, / my beloved brethren,");
+    # otherwise it restates ("yea, even all my people,")
+    if rel == "appos" and n.head and 0 < int(n.head) < lo and (by_[int(n.head)].form or "").lower() not in ("you", "ye", "thee", "thou"):
+        return False
+    # a line that ends its sentence joins no next line: a join never crosses two sentences (m37 (e))
+    if not any(int(x.id) > max(int(y.id) for y in side) and x.upos != "PUNCT" for x in s if str(x.id).isdigit()):
         return False
     hi = max(int(x.id) for x in side)
     if any(int(c.id) > hi and (c.deprel or "").split(":")[0] not in ("conj", "cc", "punct") for c in kids_(int(n.id))):
