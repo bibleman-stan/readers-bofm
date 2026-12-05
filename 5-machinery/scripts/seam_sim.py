@@ -3602,7 +3602,8 @@ def score(v, a, o, b, tys, s, i):
     # side is its whole sentence) is exempt
     if G1:
         for side in (w1, w2):
-            if side and all(_address_like(x, v) for x in side) and not _whole_sentence(side, v):
+            if side and (all(_address_like(x, v) for x in side) or (G1_NP and _np_address_side(side, v))) \
+                    and not _whole_sentence(side, v):
                 return None, 0, ["[ruling l.76] an address, interjection or conjunct never stands alone (And now my brethren, / if ye)"]
     # w79 (1) (part conj): a lone conjunct opening its clause joins the line it opens - a ruled [ours] bar on a closed
     # per-corpus list (w79; Chafe-1994 pp.63-64, such markers "may also be expressed as parts of larger units"). The
@@ -4596,8 +4597,11 @@ def g1_join(lines, sents):
     while k < len(lines):
         a, b = spans_[k]
         w = [x for x in v.toks(a, b) if x.upos != "PUNCT"]
-        if k + 1 < len(lines) and w and all(_address_like(x, v) for x in w) and not _whole_sentence(w, v):
+        np_ = G1_NP and w and not all(_address_like(x, v) for x in w) and _np_address_side(w, v)
+        if k + 1 < len(lines) and w and (all(_address_like(x, v) for x in w) or np_) and not _whole_sentence(w, v):
             G1_JOINED.add((CURRENT_VERSE, lines[k]))
+            if np_:
+                G1_NP_LOG.add((CURRENT_VERSE, lines[k]))
             lines = lines[:k] + [lines[k] + " " + lines[k + 1]] + lines[k + 2:]
             spans_ = spans_[:k] + [(a, spans_[k + 1][1])] + spans_[k + 2:]
             continue
@@ -4978,6 +4982,60 @@ def _address_like(x, v):
             return True
         a = by_.get(int(a.head)) if a.head else None
     return False
+
+
+# SEAM_G1_NP (atu-method 2026-12-04 on the Rule 15 rewrite; framework l.69 / l.90): G1 trusts the parse's "vocative", and the
+# parse reads many addresses as a subject ("And now, my beloved brethren, / seeing that", 2 Ne 10:20), behold's object ("But
+# behold my brethren, / the Lamanites", Hel 15:4) or an apposition ("exhort you, / my beloved brethren, / that ye", Moroni 10:18).
+# A line that is only an address joins its clause whatever the label - and were the phrase a subject, m105 joins it the same way.
+G1_NP = os.environ.get("SEAM_G1_NP", "0") == "1"
+G1_NP_LOG = set()
+_G1_LEAD = {"and", "but", "or", "now", "yea", "behold", "o", "wherefore", "therefore", "then", "nevertheless", "thus", "again"}
+
+
+def _np_address_side(side, v):
+    """SEAM_G1_NP: the side (a line's words, punctuation dropped) is opening particles (conjuncts, O, behold, yea; a
+    sentence-opening "For"; "ye" after O) and then ONE noun phrase with no verb of its own, marked as an address by "my" on
+    its head or by a leading O / ye. Not an address: a phrase that is an argument of a word on an earlier line (object,
+    oblique, conjunct - "I spake unto / my brethren,", "and / my sons,"), and a phrase whose own dependents run on past the
+    line ("Behold my Beloved Son, / in whom I am well pleased", 3 Ne 11:7: behold's object with its relative)."""
+    if not side:
+        return False
+    s = _sent_of(side[0], v)
+    if s is None or not all(any(y is x for y in s) for x in side):
+        return False
+    by_ = {int(x.id): x for x in s if str(x.id).isdigit()}
+    first_word = min((k for k, x in by_.items() if x.upos != "PUNCT"), default=None)
+    k, lead = 0, []
+    while k < len(side):
+        x = side[k]; f = (x.form or "").lower()
+        if f in _G1_LEAD or x.upos in ("CCONJ", "INTJ") or (f == "for" and int(x.id) == first_word) \
+                or (f == "ye" and lead and lead[-1] == "o"):
+            lead.append(f); k += 1
+        else:
+            break
+    rest = side[k:]
+    if not rest:
+        return False
+    ids = {int(x.id) for x in rest}
+    heads = [x for x in rest if not x.head or int(x.head) not in ids]
+    if len(heads) != 1:
+        return False
+    n = heads[0]
+    vocal = "o" in lead or "ye" in lead
+    if any(x.upos == "AUX" for x in rest) or any(x.upos == "VERB" and not (x is n and vocal) for x in rest):
+        return False
+    kids_ = lambda j: [x for x in s if x.head and int(x.head) == j]
+    if not vocal and not any((c.form or "").lower() == "my" for c in kids_(int(n.id))):
+        return False
+    lo = min(int(x.id) for x in side)
+    rel = (n.deprel or "").split(":")[0]
+    if rel in ("obj", "obl", "iobj", "nmod", "conj") and n.head and 0 < int(n.head) < lo:
+        return False
+    hi = max(int(x.id) for x in side)
+    if any(int(c.id) > hi and (c.deprel or "").split(":")[0] not in ("conj", "cc", "punct") for c in kids_(int(n.id))):
+        return False
+    return True
 
 
 def _whole_sentence(side, v):
