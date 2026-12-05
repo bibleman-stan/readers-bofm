@@ -4061,29 +4061,29 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     p = pressure(band, text_words)
     # SEAM_W102: past the bound only above 35 syllables; a line within it keeps the top pressure, never a forced split
     w102_review = False
+    w102_past = False
     if W102:
         syl_ = line_syllables(span_words)
         if syl_ > W102_SYL:
-            # w102 (2) (framework l.161): past the bound, a line holding an "And it came to pass" + circumstance frame is not
-            # force-split - it goes to review with its layout kept until Stan rules w103. Keyed on a73's own frame detector:
-            # the line's sentence opens with the formula (Hel 11:24, Mormon 4:1 - not "stirred up / to anger by them")
-            # the verse opens with the formula (the parse may split the verse into several sentences, Hel 11:24) AND this line
-            # holds the frame - it contains the formula's end, or begins right after it (atu-method: the key is the line, not
-            # the verse; W102_REVIEW_BROAD counts what the verse-wide key would have held besides)
-            vw = re.sub(r"[^A-Za-z ]", " ", " ".join(v.lines)).split()
-            fw = frame_words(vw[:12])
-            fe = len(al(" ".join(vw[:fw]))) if fw else None
-            if fw:
+            # w102 (2) (framework l.161): past the bound, a line holding an "it came to pass" + circumstance frame is not
+            # force-split - review, its layout kept until Stan rules w103. The key is the LINE that holds the formula's end
+            # (or begins right after it), wherever the formula falls in the verse (AT-4: Ether 9:1 "Therefore, behold, it came
+            # to pass that …"); the engine keeps its present behaviour there and only flags the verse - publish_edition
+            # holds it (review-held.txt). W102_REVIEW_BROAD counts verses with the formula anywhere
+            J = " ".join(v.lines)
+            fes = [len(al(J[:m.end()])) for m in re.finditer(r"\bit\s+(?:came|cometh|shall\s+come|will\s+come)\s+to\s+pass\b(?:\s+that\b)?", J, re.I)]
+            if fes:
                 W102_REVIEW_BROAD.add((CURRENT_VERSE, CURRENT_BAND))
-            if fw and a <= fe < b:
-                # review: the engine keeps its present behaviour here (word proxy, rank-first) and only flags the verse;
-                # publish_edition holds it at its published lines (review-held.txt) - so no other calibration moves
+            if any(a <= fe < b for fe in fes):
                 W102_REVIEW.add((CURRENT_VERSE, CURRENT_BAND))
                 w102_review = True
             else:
                 p = None
-        elif p is None:
-            p = pressure(band, OUTER)
+                w102_past = True
+        # (B) a line WITHIN 35 syllables keeps the word proxy's behaviour, its forced split included - an interim departure
+        # from w59 (a) (atu-method 2026-12-04), retired when the in-bound classes ship (A21_JD_ON_CORRELATIVE,
+        # CLAUSE_FRAME_TYPED_SD, A21_EXCEPTIONS_NOT_BUILT, the M119 "for I know" gap, CONJ_CLAUSE, G4's own-content aside):
+        # the lenses found those joins only because the proxy had been hiding them
     sa_under = SA_ON("under") and p == 0          # m87: under the span only clause seams are tried
     if (p == 0 and not sa_under) or depth > 12:
         return [(a, b, None)]
@@ -4116,7 +4116,7 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         # balance, then the earlier seam: a weak seam is never taken while a clause seam in the same
         # line goes unused (blind reading audit, 2026-12-02)
         key = (rank, sc, -abs(n1 - n2), -o)
-        if W102 and p is None and not w102_review:
+        if W102 and w102_past:
             # w102 (l.161): past the bound, "the licensed, guarded seam the weights score highest"; rank only breaks ties
             key = (sc, rank, -abs(n1 - n2), -o)
         if REL_END:
