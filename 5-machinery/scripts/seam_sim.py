@@ -2915,6 +2915,43 @@ def _conj_part_gov(t, gov, by, kids):
 D3_INSIDE = os.environ.get("SEAM_D3_INSIDE", "0") == "1"
 
 
+# SEAM_W105 (atu-nlp-wiki w105, audited c69536e; framework l.183): "where the frame's last noun or pronoun carries a
+# nonrestrictive aside of any S-c kind (l.35; a bare name in apposition is not one, m117) and the main clause follows the aside
+# directly, the join-default is removed at that S-f seam, which is then weighed like any other (m123)". Reach report:
+# 2-evidence/w105-reach-2026-12-04.md (3 Ne 7:1, 3 Ne 6:17 live candidates; review cases keep their lines)
+W105 = os.environ.get("SEAM_W105", "0") == "1"
+W105_LOG = set()
+
+
+def w105_aside(F, i, by, kids, span):
+    """SEAM_W105: the line before the break (at token i) ends a nonrestrictive aside on the frame F's last noun - an
+    appositive (not a bare name), a which / who relative on a named or reviewed-describing head, or a yea / even restatement
+    of the frame (F itself, a bare noun phrase after yea / even: "in this same year, yea, the thirtieth year, / they", 3 Ne
+    7:1). A that- or zero relative defines (no aside); other relatives and participles are review cases (no lift)."""
+    r_ = lambda k: (by[k].deprel or "").split(":")[0]
+    last = max((k for k in by if k < i and by[k].upos != "PUNCT"), default=None)
+    if last is None:
+        return False
+    # the yea / even restatement: F has no preposition and a yea / even stands right before it
+    lo = min(ss_ for ss_ in range(span[F][0], span[F][1] + 1) if ss_ in by and by[ss_].upos != "PUNCT")
+    before = max((k for k in by if k < lo and by[k].upos != "PUNCT"), default=None)
+    if before is not None and (by[before].form or "").lower() in ("yea", "even") and not any(r_(c) == "case" for c in kids.get(F, [])):
+        return True
+    for A in by:
+        if r_(A) not in ("appos", "acl") or not by[A].head or not (span[F][0] <= int(by[A].head) <= span[F][1]):
+            continue
+        if max(k for k in range(span[A][0], span[A][1] + 1) if k in by and by[k].upos != "PUNCT") != last:
+            continue
+        n = int(by[A].head)
+        if r_(A) == "appos":
+            return not (by[A].upos == "PROPN" and not any(by[k].upos != "PUNCT" for k in kids.get(A, [])))
+        rw = [k for k in range(span[A][0], span[A][1] + 1) if k in by and (by[k].form or "").lower() in ("which", "who", "whom", "whose")]
+        if rw and (by[n].upos == "PROPN" or clause_key(by, kids, A) in DESCRIBED):
+            return True
+        return False
+    return False
+
+
 def _w54_slot(F, by, kids, span):
     """SEAM_D3_INSIDE: the phrase frame F is a time or place frame (its slot, or a time / place word heading it or the
     noun it measures: "in the commencement of the twenty and ninth year")."""
@@ -3638,7 +3675,13 @@ def score(v, a, o, b, tys, s, i):
     # fronted time / place PHRASE frame the join holds unless the positive signs (l.149: a shift of vantage, parallelism, an
     # author marker - not a new referent) reach the threshold. A clause frame keeps S-a's default
     if d3_edge and (by[d3_frame].deprel or "").split(":")[0] in ("obl", "advmod") and _w54_slot(d3_frame, by, kids, span):
-        sc -= 2; why.append("join-default: time / place frame (w54) (-2)")
+        if W105 and w105_aside(d3_frame, i, by, kids, span):
+            # w105 (framework l.183): a nonrestrictive aside on the frame's last noun lifts the frame join at this S-f
+            # resumption, which is then weighed like any other (m123); w97's bar still holds (no D3 here)
+            W105_LOG.add((CURRENT_VERSE, i))
+            why.append("[w105] an aside on the frame's last noun lifts its join at the resumption (weighed)")
+        else:
+            sc -= 2; why.append("join-default: time / place frame (w54) (-2)")
     opener = [by[k] for k in kids[h] if int(k) < h and (by[k].deprel or "").split(":")[0] in ("mark", "advmod", "cc")]
     ow = {(x.form or "").lower() for x in opener}
     aux = {(by[k].form or "").lower() for k in kids[h] if (by[k].deprel or "").startswith("aux")}
