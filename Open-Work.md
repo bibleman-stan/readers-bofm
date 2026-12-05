@@ -362,3 +362,19 @@ A corrected tree shows rules the engine applies wrongly. Each needs a calibrated
 - [ ] **Nothing is built until Stan rules w112** (a from-phrase after a verb's object: (a) split by verb, (b) no bar, (c) status quo, or a join). SEAM_FROM_OBJ (d4e16f5) stays off. atu-method refused a tail-join weight: D7 is semantic, FW-CALIB gates the tail-join behind audits, and FW-ACT lets no weight join at a clause seam.
 - [ ] **On any ruling, the reach report goes to atu-method before anything ships.** For 1 Ne 5:14 it must show the verse's WHOLE layout under both joins that bear on it, the from-phrase join (15 words) and the a21 purpose join, not each join alone (atu-method 2026-12-05).
 - Logged, not acted on: boundary_matrix grades 1 Ne 5:14's "that he might preserve" site 5a, join (D3=1), where v5 breaks. The joined line would be 36 words, against m122's 17, and the matrix is not the engine's decider. Stan's "Optimally, the matrix is doing that right" is agreement, not a ruling.
+
+## The 21 gold-pilot places where Stan and NTN agree against v5 (w113 weights; atu-method's triage 2026-12-05)
+
+Read-only triage. The verse list and Skousen's sides stay local, never committed. Counts and classes only:
+- **Canon bars what all three witnesses do (to the wiki; build nothing): 5.**
+  - 3 under FW-PERFORMATIVE ([ours], [^11]): a first-person frame before a direct question, and before a leave-taking formula. Traced: direct_quote returns at rule (7).
+  - 1 under FW-BAR-COMP's speech frame + content clause.
+  - 1 under FW-ADDRESS / m65 (a lone address line).
+- **v3/v4 review, m41 keeps the joins: 3** describing-or-defining relatives that the w47 cues leave open. All three witnesses break; the input already joins. Put them on the W93 review lister's queue when it exists.
+- **Parse classes, not engine rules: 3.**
+  - A catenative "continue … to pray" read as purpose advcl. With xcomp, the l.2107 bar holds (probe). This is m112's C5 (LEVER2_C5_NOT_BUILT).
+  - "likened / unto their being nourished": the gerund complement is read as advcl with "unto" as mark. "liken" also needs the wiki's grade for PREP_VERBS (FW l.55).
+  - An extraposed noun-content clause read as ccomp of "came". Re-headed to acl>word, it scores "[undecided] … (v4)" (measured), so the repair changes no line. Whether a break may fall before it goes to the wiki.
+- **Already on their own tracks: 6.** UNLICENSED_INPUT_BREAK 2, W98 1, SERIES_LAYOUT 1, PASSIVE_AGENT_CUT 1, plus one w54 frame join lost as the knock-on of the ccomp misread.
+- **No rule yet (to the wiki as theory): 4.** w108 kin (an extraposed if-clause), phrasal for + NP purpose, S-h before "according to" at 18 words, and apposition on a pronoun. The second and third bear on w114.
+- **a61 round items:** an address read as nsubj ("my beloved brethren"); "Farewell" tagged PROPN; an until-clause hung on the frame verb.
