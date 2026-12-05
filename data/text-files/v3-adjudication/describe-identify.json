@@ -21,6 +21,17 @@
    "readers": 2,
    "unpunctuated_run": true,
    "note": "atu-method 2026-12-04: 1 Ne 5:8 excluded (Stan's pin); 2 Ne 31:21 both readers other_head ('name') - undecided"
+  },
+  {
+   "book": "which-relatives (Alma 12:9, 3 Ne 20:29)",
+   "cases": 4,
+   "agreement": 0.75,
+   "settled_describes": 1,
+   "settled_identifies": 1,
+   "undecided": 2,
+   "readers": 2,
+   "unpunctuated_run": true,
+   "note": "atu-method 2026-12-04: the relatives left undecided in the held BAR_COMP lines. R02: A other_head ('heed and diligence', identifies), B identifies. R03: both other_head + describes, on different heads (A 'inheritance', B the land of their fathers)."
   }
  ],
  "cases": [
@@ -5734,6 +5745,94 @@
     ]
    ],
    "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)"
+  },
+  {
+   "id": "alma 12:9 @37",
+   "key": "whichhedothgrantuntothechildrenofmenaccordingtotheheedanddiligencewhichtheygiveuntohim|itisgivenuntomanytoknowthemysteriesofgodneverthelesstheyarelaidunderastrictcomma",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "word",
+    "The portion of his word is only the amount he chooses to grant according to heed; without the clause, which portion is unspecified."
+   ],
+   "reader_b": [
+    "identifies",
+    "word",
+    "Only that portion of his word which he grants according to heed is what may be imparted; the clause fixes which portion is meant."
+   ],
+   "unpunctuated": [
+    [
+     "identifies",
+     "identifies"
+    ]
+   ],
+   "round": "which-relatives 2026-12-04 (BAR_COMP holds)"
+  },
+  {
+   "id": "alma 12:9 @52",
+   "key": "whichtheygiveuntohim|itisgivenuntomanytoknowthemysteriesofgodneverthelesstheyarelaidunderastrictcomma",
+   "verdict": "undecided",
+   "reader_a": [
+    "other_head",
+    "heed",
+    "The clause belongs to the coordinated 'heed and diligence'; it identifies that heed and diligence."
+   ],
+   "reader_b": [
+    "identifies",
+    "heed",
+    "The heed meant is the heed they give to him, which sets the measure of the portion granted; it specifies which heed."
+   ],
+   "unpunctuated": [
+    [
+     "other_head",
+     "identifies"
+    ]
+   ],
+   "round": "which-relatives 2026-12-04 (BAR_COMP holds)"
+  },
+  {
+   "id": "3nephi 20:29 @52",
+   "key": "whichisthelandofjerusalemwhichisthepromisedlanduntothemforever|andiwillrememberthecovenantwhichihavemadewithmypeopleandihavecovenantedwiththemt",
+   "verdict": "undecided",
+   "reader_a": [
+    "other_head",
+    "land",
+    "The clause belongs to 'inheritance' (their inheritance is the land of Jerusalem), and it describes that inheritance."
+   ],
+   "reader_b": [
+    "other_head",
+    "land",
+    "The clause modifies the land of their fathers and describes it, adding that it is the land of Jerusalem and the promised land."
+   ],
+   "unpunctuated": [
+    [
+     "other_head",
+     "other_head"
+    ]
+   ],
+   "round": "which-relatives 2026-12-04 (BAR_COMP holds)"
+  },
+  {
+   "id": "3nephi 20:29 @60",
+   "key": "whichisthepromisedlanduntothemforever|andiwillrememberthecovenantwhichihavemadewithmypeopleandihavecovenantedwiththemt",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "land",
+    "The land of Jerusalem is already a specific named place, and the clause adds that it is the promised land forever."
+   ],
+   "reader_b": [
+    "describes",
+    "land",
+    "'The land of Jerusalem' is already fully fixed by its own name; the clause only adds that it is the promised land to them forever."
+   ],
+   "unpunctuated": [
+    [
+     "describes",
+     "describes"
+    ]
+   ],
+   "round": "which-relatives 2026-12-04 (BAR_COMP holds)"
   }
  ]
 }
