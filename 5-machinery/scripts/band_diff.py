@@ -16,6 +16,11 @@ def main():
     intro = sys.argv[6] if len(sys.argv) > 6 else ""
     pins = json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"]
     holds = json.loads((REPO / "5-machinery/scripts/edition-flags.json").read_text(encoding="utf-8"))["holds"]
+    # the w102 (2) review set (atu-method 2026-12-04): verses frozen at published lines until Stan rules w103 - every reach
+    # counts how many of its changes fall there, so the frozen work stays counted
+    rv = REPO / "5-machinery/scripts/w102-review-held.txt"
+    review = {k.strip() for k in rv.read_text(encoding="utf-8").splitlines() if k.strip()} if rv.exists() else set()
+    in_review = 0
     stem2bk = {Path(src).stem.lower(): bk for bk, src in g.BOOKFILE.items()}
     out, n = [], 0
     for f in sorted((base / band).glob("*.txt")):
@@ -27,10 +32,13 @@ def main():
             n += 1
             key = f"{bk} {r}"
             note = " (pinned: publishes its pin)" if key in pins else (" (held: publishes its v5 lines)" if key in holds else "")
+            if key in review:
+                in_review += 1
+                note += " (w102 review set: frozen until w103)"
             out += [f"## {key}{note}", "", "before:", ""] + [f"    {x}" for x in A[r]] + ["", "after:", ""] + \
                    [f"    {x}" for x in B.get(r, [])] + [""]
-    outp.write_text("\n".join([f"# {title}", "", f"**{n} verses** ({band} band).", ""] + ([intro, ""] if intro else []) + out) + "\n",
-                    encoding="utf-8")
+    head = f"**{n} verses** ({band} band); {in_review} of them in the w102 review set (frozen until w103, `5-machinery/scripts/w102-review-held.txt`)."
+    outp.write_text("\n".join([f"# {title}", "", head, ""] + ([intro, ""] if intro else []) + out) + "\n", encoding="utf-8")
     print(n, "verses")
 
 
