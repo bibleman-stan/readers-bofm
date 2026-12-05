@@ -1,0 +1,133 @@
+# SEAM_W115A final reach lines (ours only)
+
+## oral
+== mosiah 1:5
+  before: I say unto you, my sons, were it not for these things, which have been kept and preserved / by the hand of God, that we might read and understand of his mysteries, / and have his commandments always before our eyes, / that even our fathers would have dwindled in unbelief, / and we should have been like unto our brethren, the Lamanites, who know nothing concerning these things, / or even do not believe them / when they are taught them, / because of the traditions of their fathers, which are not correct.
+  after : I say unto you, / my sons, were it not for these things, which have been kept and preserved / by the hand of God, that we might read and understand of his mysteries, / and have his commandments always before our eyes, / that even our fathers would have dwindled in unbelief, / and we should have been like unto our brethren, the Lamanites, who know nothing concerning these things, / or even do not believe them / when they are taught them, / because of the traditions of their fathers, which are not correct.
+== mosiah 5:12
+  before: I say unto you, I would that ye should remember to retain the name written always in your hearts, that ye are not found / on the left hand of God, / but that ye hear and know the voice by which ye shall be called, / and also, the name by which he shall call you.
+  after : I say unto you, / I would that ye should remember to retain the name written always in your hearts, that ye are not found / on the left hand of God, / but that ye hear and know the voice by which ye shall be called, / and also, the name by which he shall call you.
+== mosiah 29:8
+  before: Now I say unto you let us be wise / and consider these things, / for we have no right to destroy my son, / neither should we have any right to destroy another / if he should be appointed in his stead.
+  after : Now I say unto you / let us be wise / and consider these things, / for we have no right to destroy my son, / neither should we have any right to destroy another / if he should be appointed in his stead.
+== alma 5:6
+  before: And now behold, I say unto you, my brethren, you that belong to this church, have you sufficiently retained in remembrance the captivity of your fathers? / Yea, and have you sufficiently retained in remembrance his mercy and long-suffering towards them? / And moreover, have ye sufficiently retained in remembrance that he has delivered their souls from hell?
+  after : And now behold, I say unto you, my brethren, you that belong to this church, / have you sufficiently retained in remembrance the captivity of your fathers? / Yea, and have you sufficiently retained in remembrance his mercy and long-suffering towards them? / And moreover, have ye sufficiently retained in remembrance that he has delivered their souls from hell?
+== alma 5:9
+  before: And again I ask, were the bands of death broken, / and the chains of hell which encircled them about, were they loosed? / I say unto you, Yea, they were loosed, / and their souls did expand, / and they did sing redeeming love. / And I say unto you that they are saved.
+  after : And again I ask, / were the bands of death broken, / and the chains of hell which encircled them about, were they loosed? / I say unto you, Yea, they were loosed, / and their souls did expand, / and they did sing redeeming love. / And I say unto you that they are saved.
+== alma 5:11
+  before: Behold, I can tell you--did not my father Alma believe in the words which were delivered by the mouth of Abinadi? / And was he not a holy prophet? / Did he not speak the words of God, / and my father Alma believe them?
+  after : Behold, I can tell you-- / did not my father Alma believe in the words which were delivered by the mouth of Abinadi? / And was he not a holy prophet? / Did he not speak the words of God, / and my father Alma believe them?
+== alma 5:19
+  before: I say unto you, can ye look up to God at that day / with a pure heart and clean hands? / I say unto you, can you look up, / having the image of God / engraven upon your countenances?
+  after : I say unto you, / can ye look up to God at that day / with a pure heart and clean hands? / I say unto you, / can you look up, / having the image of God / engraven upon your countenances?
+== alma 5:20
+  before: I say unto you, can ye think of being saved / when you have yielded yourselves to become subjects to the devil?
+  after : I say unto you, / can ye think of being saved / when you have yielded yourselves to become subjects to the devil?
+== alma 5:30
+  before: And again I say unto you, is there one among you that doth make a mock of his brother, / or that heapeth upon him persecutions?
+  after : And again I say unto you, / is there one among you that doth make a mock of his brother, / or that heapeth upon him persecutions?
+== alma 26:33
+  before: And now behold I say unto you, has there been so great love in all the land? / Behold, I say unto you, Nay, there has not, even among the Nephites.
+  after : And now behold I say unto you, / has there been so great love in all the land? / Behold, I say unto you, Nay, there has not, even among the Nephites.
+== alma 32:10
+  before: Behold I say unto you, do ye suppose that ye cannot worship God / save it be in your synagogues only?
+  after : Behold I say unto you, / do ye suppose that ye cannot worship God / save it be in your synagogues only?
+== alma 32:29
+  before: Now behold, would not this increase your faith? / I say unto you, Yea; nevertheless it hath not grown up to a perfect knowledge.
+  after : Now behold, would not this increase your faith? / I say unto you, / Yea; nevertheless it hath not grown up to a perfect knowledge.
+== alma 37:45
+  before: And now I say, is there not a type in this thing? / For just as surely as this director did bring our fathers, by following its course, to the promised land, / shall the words of Christ, if we follow their course, carry us beyond this vale of sorrow / into a far better land of promise.
+  after : And now I say, / is there not a type in this thing? / For just as surely as this director did bring our fathers, by following its course, to the promised land, / shall the words of Christ, if we follow their course, carry us beyond this vale of sorrow / into a far better land of promise.
+== alma 40:19
+  before: Now, whether the souls and the bodies of those of whom has been spoken shall all be reunited at once, / the wicked as well as the righteous, / I do not say; let it suffice, that I say that they all come forth; / or in other words, their resurrection cometh to pass before the resurrection of those who die after the resurrection of Christ.
+  after : Now, whether the souls and the bodies of those of whom has been spoken shall all be reunited at once, / the wicked as well as the righteous, / I do not say; / let it suffice, that I say that they all come forth; / or in other words, their resurrection cometh to pass before the resurrection of those who die after the resurrection of Christ.
+== helaman 9:26
+  before: Behold I say unto you: Go to the house of Seantum, who is the brother of Seezoram, / and say unto him--
+  after : Behold I say unto you: / Go to the house of Seantum, who is the brother of Seezoram, / and say unto him--
+== 3nephi 10:15
+  before: Behold, I say unto you, Yea, many have testified of these things at the coming of Christ, and were slain / because they testified of these things.
+  after : Behold, I say unto you, / Yea, many have testified of these things at the coming of Christ, and were slain because they testified of these things.
+== 3nephi 12:34
+  before: But verily, verily, I say unto you, swear not at all; / neither by heaven, for it is God's throne;
+  after : But verily, verily, I say unto you, / swear not at all; / neither by heaven, for it is God's throne;
+== 3nephi 12:44
+  before: But behold I say unto you, love your enemies, bless them that curse you, / do good to them that hate you, / and pray for them who despitefully use you / and persecute you;
+  after : But behold I say unto you, / love your enemies, bless them that curse you, / do good to them that hate you, / and pray for them who despitefully use you / and persecute you;
+== 3nephi 13:25
+  before: And now it came to pass that when Jesus had spoken these words / he looked upon the twelve whom he had chosen, / and said unto them: / Remember the words which I have spoken. / For behold, ye are they whom I have chosen to minister unto this people. / Therefore I say unto you, take no thought for your life, / what ye shall eat, / or what ye shall drink; / nor yet for your body, what ye shall put on. / Is not the life more than meat, and the body than raiment?
+  after : And now it came to pass that when Jesus had spoken these words / he looked upon the twelve whom he had chosen, / and said unto them: / Remember the words which I have spoken. / For behold, ye are they whom I have chosen to minister unto this people. / Therefore I say unto you, / take no thought for your life, what ye shall eat, / or what ye shall drink; / nor yet for your body, what ye shall put on. / Is not the life more than meat, and the body than raiment?
+== 3nephi 21:1
+  before: And verily I say unto you, I give unto you a sign, that ye may know the time when these things shall be about to take place-- / that I shall gather in, from their long dispersion, my people, O house of Israel, / and shall establish again among them my Zion;
+  after : And verily I say unto you, / I give unto you a sign, that ye may know the time when these things shall be about to take place-- / that I shall gather in, from their long dispersion, my people, O house of Israel, / and shall establish again among them my Zion;
+
+## silent
+== mosiah 1:5
+  before: I say unto you, my sons, were it not for these things, which have been kept and preserved / by the hand of God, that we might read and understand of his mysteries, / and have his commandments always before our eyes, / that even our fathers would have dwindled in unbelief, / and we should have been like unto our brethren, the Lamanites, who know nothing concerning these things, / or even do not believe them / when they are taught them, because of the traditions of their fathers, which are not correct.
+  after : I say unto you, / my sons, were it not for these things, which have been kept and preserved / by the hand of God, that we might read and understand of his mysteries, / and have his commandments always before our eyes, / that even our fathers would have dwindled in unbelief, / and we should have been like unto our brethren, the Lamanites, who know nothing concerning these things, / or even do not believe them / when they are taught them, because of the traditions of their fathers, which are not correct.
+== mosiah 5:12
+  before: I say unto you, I would that ye should remember to retain the name written always in your hearts, that ye are not found / on the left hand of God, / but that ye hear and know the voice by which ye shall be called, / and also, the name by which he shall call you.
+  after : I say unto you, / I would that ye should remember to retain the name written always in your hearts, that ye are not found / on the left hand of God, / but that ye hear and know the voice by which ye shall be called, / and also, the name by which he shall call you.
+== alma 5:6
+  before: And now behold, I say unto you, my brethren, you that belong to this church, have you sufficiently retained in remembrance the captivity of your fathers? / Yea, and have you sufficiently retained in remembrance his mercy and long-suffering towards them? / And moreover, have ye sufficiently retained in remembrance that he has delivered their souls from hell?
+  after : And now behold, I say unto you, my brethren, you that belong to this church, / have you sufficiently retained in remembrance the captivity of your fathers? / Yea, and have you sufficiently retained in remembrance his mercy and long-suffering towards them? / And moreover, have ye sufficiently retained in remembrance that he has delivered their souls from hell?
+== alma 5:11
+  before: Behold, I can tell you--did not my father Alma believe in the words which were delivered by the mouth of Abinadi? / And was he not a holy prophet? / Did he not speak the words of God, / and my father Alma believe them?
+  after : Behold, I can tell you-- / did not my father Alma believe in the words which were delivered by the mouth of Abinadi? / And was he not a holy prophet? / Did he not speak the words of God, / and my father Alma believe them?
+== alma 5:19
+  before: I say unto you, can ye look up to God at that day / with a pure heart and clean hands? / I say unto you, can you look up, / having the image of God engraven upon your countenances?
+  after : I say unto you, / can ye look up to God at that day with a pure heart and clean hands? / I say unto you, can you look up, / having the image of God engraven upon your countenances?
+== alma 5:30
+  before: And again I say unto you, is there one among you that doth make a mock of his brother, / or that heapeth upon him persecutions?
+  after : And again I say unto you, / is there one among you that doth make a mock of his brother, or that heapeth upon him persecutions?
+== alma 26:33
+  before: And now behold I say unto you, has there been so great love in all the land? / Behold, I say unto you, Nay, there has not, even among the Nephites.
+  after : And now behold I say unto you, / has there been so great love in all the land? / Behold, I say unto you, Nay, there has not, even among the Nephites.
+== alma 32:10
+  before: Behold I say unto you, do ye suppose that ye cannot worship God / save it be in your synagogues only?
+  after : Behold I say unto you, / do ye suppose that ye cannot worship God / save it be in your synagogues only?
+== alma 32:29
+  before: Now behold, would not this increase your faith? / I say unto you, Yea; nevertheless it hath not grown up to a perfect knowledge.
+  after : Now behold, would not this increase your faith? / I say unto you, / Yea; nevertheless it hath not grown up to a perfect knowledge.
+== alma 40:19
+  before: Now, whether the souls and the bodies of those of whom has been spoken shall all be reunited at once, / the wicked as well as the righteous, / I do not say; let it suffice, that I say that they all come forth; / or in other words, their resurrection cometh to pass before the resurrection of those who die after the resurrection of Christ.
+  after : Now, whether the souls and the bodies of those of whom has been spoken shall all be reunited at once, / the wicked as well as the righteous, / I do not say; / let it suffice, that I say that they all come forth; / or in other words, their resurrection cometh to pass before the resurrection of those who die after the resurrection of Christ.
+== helaman 9:26
+  before: Behold I say unto you: Go to the house of Seantum, who is the brother of Seezoram, / and say unto him--
+  after : Behold I say unto you: / Go to the house of Seantum, who is the brother of Seezoram, and say unto him--
+== 3nephi 10:15
+  before: Behold, I say unto you, Yea, many have testified of these things at the coming of Christ, and were slain / because they testified of these things.
+  after : Behold, I say unto you, / Yea, many have testified of these things at the coming of Christ, and were slain because they testified of these things.
+== 3nephi 12:44
+  before: But behold I say unto you, love your enemies, bless them that curse you, / do good to them that hate you, / and pray for them who despitefully use you and persecute you;
+  after : But behold I say unto you, / love your enemies, bless them that curse you, / do good to them that hate you, / and pray for them who despitefully use you and persecute you;
+== 3nephi 13:25
+  before: And now it came to pass that when Jesus had spoken these words / he looked upon the twelve whom he had chosen, and said unto them: / Remember the words which I have spoken. / For behold, ye are they whom I have chosen to minister unto this people. / Therefore I say unto you, take no thought for your life, what ye shall eat, / or what ye shall drink; nor yet for your body, what ye shall put on. / Is not the life more than meat, and the body than raiment?
+  after : And now it came to pass that when Jesus had spoken these words / he looked upon the twelve whom he had chosen, and said unto them: / Remember the words which I have spoken. / For behold, ye are they whom I have chosen to minister unto this people. / Therefore I say unto you, / take no thought for your life, what ye shall eat, / or what ye shall drink; nor yet for your body, what ye shall put on. / Is not the life more than meat, and the body than raiment?
+== 3nephi 21:1
+  before: And verily I say unto you, I give unto you a sign, that ye may know the time when these things shall be about to take place-- / that I shall gather in, from their long dispersion, my people, O house of Israel, / and shall establish again among them my Zion;
+  after : And verily I say unto you, / I give unto you a sign, that ye may know the time when these things shall be about to take place-- / that I shall gather in, from their long dispersion, my people, O house of Israel, / and shall establish again among them my Zion;
+
+## Deciding rule per added oral break
+mosiah 1:5: '…I say unto you / my sons were it not for these …' -> join-default (weighed) | score [2] | S-a/S-c rank 3; join-default: a first-person performative frame joins its content (w115 (a)) (-2); interruption
+mosiah 5:12: '…I say unto you / I would that ye should remembe…' -> join-default (weighed) | score [3] | S-a rank 3; join-default: a first-person performative frame joins its content (w115 (a)) (-2); repeated opener (D4) (+2)
+mosiah 29:8: '…Now I say unto you / let us be wise…' -> mood / clause seam | score [3] | S-a rank 3
+alma 5:6: '…you that belong to this church / have you sufficiently retained…' -> mood / clause seam | score [4] | S-a/S-f rank 3; interruption
+alma 5:9: '…And again I ask / were the bands of death broken…' -> mood / clause seam | score [4] | S-a rank 3; new participant (D3a)
+alma 5:11: '…Behold I can tell you / did not my father Alma believe…' -> mood / clause seam | score [4] | S-a rank 3; new participant (D3a)
+alma 5:19: '…I say unto you / can ye look up to God at that …' -> mood / clause seam | score [3] | S-a rank 3
+alma 5:19: '…I say unto you / can you look up…' -> mood / clause seam | score [3] | S-a rank 3
+alma 5:20: '…I say unto you / can ye think of being saved…' -> mood / clause seam | score [3] | S-a rank 3
+alma 5:30: '…And again I say unto you / is there one among you that do…' -> mood / clause seam | score [3] | S-a rank 3
+alma 26:33: '…And now behold I say unto you / has there been so great love i…' -> mood / clause seam | score [3] | S-a rank 3
+alma 32:10: '…Behold I say unto you / do ye suppose that ye can not …' -> mood / clause seam | score [3] | S-a rank 3
+alma 32:29: '…I say unto you / Yea nevertheless it hath not g…' -> join-default (weighed) | score [2] | S-a rank 3; join-default: a first-person performative frame joins its content (w115 (a)) (-2); marker (D5)
+alma 37:45: '…And now I say / is there not a type in this th…' -> mood / clause seam | score [4] | S-a rank 3; new referent
+alma 40:19: '…I do not say / let it suffice that I say that…' -> mood / clause seam | score [3] | S-a rank 3
+helaman 9:26: '…Behold I say unto you / Go to the house of Seantum who…' -> mood / clause seam | score [3] | S-a rank 3
+3nephi 10:15: '…Behold I say unto you / Yea many have testified of the…' -> join-default (weighed) | score [2] | S-a rank 3; join-default: a first-person performative frame joins its content (w115 (a)) (-2); marker (D5)
+3nephi 12:34: '…t verily verily I say unto you / swear not at all…' -> mood / clause seam | score [3] | S-a rank 3
+3nephi 12:44: '…But behold I say unto you / love your enemies bless them t…' -> mood / clause seam | score [3] | S-a rank 3
+3nephi 13:25: '…Therefore I say unto you / take no thought for your life …' -> mood / clause seam | score [3] | S-a rank 3
+3nephi 21:1: '…And verily I say unto you / I give unto you a sign that ye…' -> join-default (weighed) | score [1] | S-a rank 3; join-default: a first-person performative frame joins its content (w115 (a)) (-2)
