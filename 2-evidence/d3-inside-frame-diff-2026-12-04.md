@@ -1,8 +1,25 @@
-# SEAM_D3_INSIDE (w97: no D3 point at the frame / clause seam) - every read-aloud line it changes
+# SEAM_D3_INSIDE rebuilt (w97 D3a / D3b only; w54 frame join-default) - every read-aloud line it changes
 
-**22 verses** (oral band).
+**17 verses** (oral band).
 
-SEAM_D3_INSIDE (default off; w97 in canon, framework l.105; ledger D3_SCORE_INSIDE_FRAME): at a frame edge - the line before ends a fronted frame (an obl / advmod phrase with no clause inside, or a circumstance advcl - never one marked to / that / lest) of a clause that opens after the break with its own subject, its own subordinator not after the break - D3a, D3b and the new-referent point score nothing; nothing is moved elsewhere. Calibrated in-script: Alma 1:2 frame edge scores no D3 point and its oral layout no longer ends a line on "in the judgment-seat," (Stan: "DOES feel like an over break to me"); Mosiah 18:7 keeps its D3b before "after many days". Reach: 22 oral verses, 68 changed lines (over 50: your read or a two-lens audit); silent 11 verses, 38 lines. Against the 24 D3-decisive breaks of 32f0fc1: 22 join (Alma 9:26 publishes its pin, Hel 13:23 its hold); 2 Ne 25:21 and 3 Ne 21:9 keep the frame break - their sentences run past the outer bound and the frame seam stays the best licensed one (size decides). Two misfires found and fixed on the way (both parse faults that look like clause frames): 2 Ne 20:2 (a fronted purpose infinitive) and Alma 9:18 (an if-clause before "for …", whose subordinator follows the break). Seen in passing, not this switch: Mormon 2:28 "a treaty with the Lamanites / and the robbers of Gadianton" (a coordinated object cut; pre-existing). Tool: `5-machinery/scripts/band_diff.py`.
+SEAM_D3_INSIDE, rebuilt on atu-method's read (ledger 8ec9238; wiki 21c1828): at the break between a fronted frame and the clause it opens, D3a and D3b score nothing (the new-referent point stays live, l.114); at a time / place PHRASE frame, w54's frame join-default holds the join (l.101), which a new referent cannot release (l.149). Frame edge: the line before ends a fronted obl / advmod phrase (no clause inside - a copular relative counts as one) or a circumstance advcl of a clause that opens after the break with its own subject, the word after the break belonging to that clause itself (not a second stacked frame), its own subordinator not after the break. Time / place: the frame head's slot or word, or a time noun its measure head governs ("in the commencement of the … year"). Calibrated in-script: Alma 1:2, 57:6, 63:4 join after their frames; Mosiah 18:7 keeps its D3b; 2 Ne 5:24, Alma 15:15, Alma 57:16, Alma 5:12, Ether 12:11 unchanged. Reach: 17 oral verses, 55 changed lines; silent 8 verses, 30 lines. **Proposed holds:** 2 Ne 4:13 (the held frame join moves the forced break inside the subject: "Laman and Lemuel / and the sons of Ishmael were angry") and Mosiah 13:18 (it moves inside the frame: "But the seventh day, / the sabbath of the Lord thy God, thou shalt not do any work"). 1 Ne 1:4 publishes its pin, Hel 13:23 its hold. Tool: `5-machinery/scripts/band_diff.py`.
+
+## 1nephi 1:4 (pinned: publishes its pin)
+
+before:
+
+    For it came to pass in the commencement of the first year of the reign of Zedekiah,
+    king of Judah,
+    (my father, Lehi, having dwelt at Jerusalem in all his days);
+    and in that same year there came many prophets, prophesying unto the people that they must repent,
+    or the great city Jerusalem must be destroyed.
+
+after:
+
+    For it came to pass in the commencement of the first year of the reign of Zedekiah,
+    king of Judah, (my father, Lehi, having dwelt at Jerusalem in all his days);
+    and in that same year there came many prophets, prophesying unto the people that they must repent,
+    or the great city Jerusalem must be destroyed.
 
 ## 1nephi 17:22
 
@@ -29,18 +46,17 @@ after:
     yea, and our brother is like unto him.
     And after this manner of language did my brethren murmur and complain against us.
 
-## 2nephi 5:24
+## 2nephi 4:13
 
 before:
 
-    And because of their cursing which was upon them
-    they did become an idle people, full of mischief and subtlety,
-    and did seek in the wilderness for beasts of prey.
+    And it came to pass that not many days after his death,
+    Laman and Lemuel and the sons of Ishmael were angry with me because of the admonitions of the Lord.
 
 after:
 
-    And because of their cursing which was upon them they did become an idle people, full of mischief and subtlety,
-    and did seek in the wilderness for beasts of prey.
+    And it came to pass that not many days after his death, Laman and Lemuel
+    and the sons of Ishmael were angry with me because of the admonitions of the Lord.
 
 ## 2nephi 21:10
 
@@ -58,6 +74,22 @@ after:
     for an ensign of the people;
     to it shall the Gentiles seek;
     and his rest shall be glorious.
+
+## mosiah 13:18
+
+before:
+
+    But the seventh day, the sabbath of the Lord thy God,
+    thou shalt not do any work, thou, nor thy son, nor thy daughter, thy man-servant,
+    nor thy maid-servant, nor thy cattle,
+    nor thy stranger that is within thy gates;
+
+after:
+
+    But the seventh day,
+    the sabbath of the Lord thy God, thou shalt not do any work, thou, nor thy son, nor thy daughter, thy man-servant,
+    nor thy maid-servant, nor thy cattle,
+    nor thy stranger that is within thy gates;
 
 ## mosiah 24:19
 
@@ -88,55 +120,6 @@ after:
     to be judged,
     a man who was large,
     and was noted for his much strength.
-
-## alma 5:12
-
-before:
-
-    And according to his faith
-    there was a mighty change wrought in his heart.
-    Behold I say unto you that this is all true.
-
-after:
-
-    And according to his faith there was a mighty change wrought in his heart.
-    Behold I say unto you that this is all true.
-
-## alma 9:26 (pinned: publishes its pin)
-
-before:
-
-    And not many days
-    hence the Son of God shall come in his glory;
-    and his glory shall be the glory of the Only Begotten of the Father, full of grace, equity, and truth, full of patience, mercy,
-    and long-suffering, quick to hear the cries of his people
-    and to answer their prayers.
-
-after:
-
-    And not many days hence the Son of God shall come in his glory;
-    and his glory shall be the glory of the Only Begotten of the Father, full of grace, equity, and truth, full of patience, mercy,
-    and long-suffering, quick to hear the cries of his people
-    and to answer their prayers.
-
-## alma 15:15
-
-before:
-
-    But as to the people that were in the land of Ammonihah,
-    they yet remained a hard-hearted and a stiffnecked people;
-    and they repented not of their sins,
-    ascribing all the power of Alma and Amulek to the devil;
-    for they were of the profession of Nehor,
-    and did not believe in the repentance of their sins.
-
-after:
-
-    But as to the people that were in the land of Ammonihah, they yet remained a hard-hearted and a stiffnecked people;
-    and they repented not of their sins,
-    ascribing all the power of Alma and Amulek to the devil;
-    for they were of the profession of Nehor,
-    and did not believe in the repentance of their sins.
 
 ## alma 16:12
 
@@ -171,25 +154,6 @@ after:
     my little band of two thousand.
     And now behold, we were strong,
     yea, and we had also plenty of provisions brought unto us.
-
-## alma 57:16
-
-before:
-
-    And now, in those critical circumstances,
-    it became a very serious matter to determine concerning these prisoners of war;
-    nevertheless, we did resolve to send them down to the land of Zarahemla;
-    therefore we selected a part of our men,
-    and gave them charge over our prisoners
-    to go down to the land of Zarahemla.
-
-after:
-
-    And now, in those critical circumstances, it became a very serious matter to determine concerning these prisoners of war;
-    nevertheless, we did resolve to send them down to the land of Zarahemla;
-    therefore we selected a part of our men,
-    and gave them charge over our prisoners
-    to go down to the land of Zarahemla.
 
 ## alma 63:4
 
@@ -247,34 +211,6 @@ after:
 
     And not at any time hath the Father given me commandment that I should tell it unto your brethren at Jerusalem.
 
-## 3nephi 28:32
-
-before:
-
-    Yea even among the Gentiles
-    shall there be a great and marvelous work wrought by them, before that judgment day.
-
-after:
-
-    Yea even among the Gentiles shall there be a great and marvelous work wrought by them, before that judgment day.
-
-## mormon 2:18
-
-before:
-
-    And upon the plates of Nephi
-    I did make a full account of all the wickedness and abominations;
-    but upon these plates I did forbear to make a full account of their wickedness and abominations,
-    for behold, a continual scene of wickedness and abominations has been before mine eyes
-    ever since I have been sufficient to behold the ways of man.
-
-after:
-
-    And upon the plates of Nephi I did make a full account of all the wickedness and abominations;
-    but upon these plates I did forbear to make a full account of their wickedness and abominations,
-    for behold, a continual scene of wickedness and abominations has been before mine eyes
-    ever since I have been sufficient to behold the ways of man.
-
 ## mormon 2:28
 
 before:
@@ -323,21 +259,6 @@ after:
     And for the space of three hours did the Lord talk with the brother of Jared,
     and chastened him
     because he remembered not to call upon the name of the Lord.
-
-## ether 12:11
-
-before:
-
-    Wherefore, by faith was the law of Moses given.
-    But in the gift of his Son
-    hath God prepared a more excellent way;
-    and it is by faith that it hath been fulfilled.
-
-after:
-
-    Wherefore, by faith was the law of Moses given.
-    But in the gift of his Son hath God prepared a more excellent way;
-    and it is by faith that it hath been fulfilled.
 
 ## moroni 8:9
 
