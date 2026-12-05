@@ -1,17 +1,22 @@
 """
-Rule 7 (Purpose Clauses Break) — UD-query implementation.
+Rule 7 (purpose clauses) - UD-query implementation, CORRECTED 2026-12-04 to the current canon (atu-method, on the
+increment-29 gate rise at 2 Ne 27:15).
 
-UD signature (per canon §3):
-    advcl with mark='that' and aux ∈ {may, might, shall, should, will, would, ...}
+SUPERSESSION. The 2026-05 version ("BREAK before 'that'": any matrix + purpose that-clause on one line was a violation)
+enforced BOFM-R7's retired "MUST split". Canon now (atu-method 1-method/framework.md):
+  FW-KEEP-R7  "BOFM-R7 folds into one purpose keep-reason: any main verb, finite or not, capped. Its motion-verb list and
+              its 'MUST split' retire."
+  FW-REASON   "... a finite purpose clause keeps a21's join ..."
+  m122        "The purpose ceiling stays at 17 words" (Stan 2026-12-03), measured as the engine measures it: the words of the
+              line the join makes, an opening "(And) it came to pass (that)" frame not counted.
 
-Action: BREAK before 'that'.
-
-Violation: the matrix and the 'that' mark sit on the SAME v2-mine line
-(no break) — the purpose clause hasn't been split off.
-
-This rule existed previously only as an exception filter inside the regex
-Rule 17 validator. As a first-class detector it closes a gap in mechanical
-coverage: cases where a purpose clause never got its own line.
+UD signature: advcl with mark 'that' and a modal aux (may, might, shall, should, will, would, ...).
+Violation now: the matrix and the 'that' sit on the SAME line AND that line passes the 17-word ceiling. A joined purpose
+line within the ceiling is the canon reading (2 Ne 27:15 "and deliver them to another, that he may show them unto the
+learned, saying:", 14 words). Infinitival purpose ("to obtain the record") is not checked: its cap is m134, unruled.
+The result / insomuch / so-that / Rule-26 / gifts-list filters stay (those clauses are not purpose).
+In-script calibration (m23): the ceiling test must find a 20-word joined line and pass 2 Ne 27:15's line and a line
+whose excess is only the "it came to pass" frame; the scan must not flag 2 Ne 27:15. A failed calibration exits 2.
 """
 from __future__ import annotations
 
@@ -144,11 +149,37 @@ def is_moroni_gifts_list(book_id: str, line_num: int, v2_path: Path) -> bool:
     return False
 
 
+PURPOSE_CEIL = 17   # m122
+_FRAME_RE = __import__("re").compile(r"^\s*(?:and\s+)?(?:now\s+)?it\s+came\s+to\s+pass(?:\s+that)?\b", __import__("re").I)
+
+
+def line_words(text: str) -> int:
+    """Words of a line as the engine counts them for m122: an opening "(And) it came to pass (that)" frame not counted."""
+    import re
+    m = _FRAME_RE.match(text)
+    rest = text[m.end():] if m else text
+    return len(re.findall(r"[\w'-]+", rest))
+
+
+def past_ceiling(text: str) -> bool:
+    return line_words(text) > PURPOSE_CEIL
+
+
+def calibrate():
+    assert past_ceiling("and he went forth into the wilderness with all his household and all his flocks that he might "
+                        "preserve them alive"), "calibration: a 20-word joined purpose line must be past the ceiling"
+    assert not past_ceiling("and deliver them to another, that he may show them unto the learned, saying:"), \
+        "calibration: 2 Ne 27:15's joined line (14 words) is within the ceiling"
+    assert not past_ceiling("And it came to pass that he went forth into the wilderness that he might preserve them alive"), \
+        "calibration: the it-came-to-pass frame is not counted"
+
+
 def scan_book(book_id: str) -> list[dict]:
     v2_path, conllu_path = book_paths(book_id)
     sentences = load_conllu(conllu_path)
     line_map_full = build_line_map_full(v2_path, conllu_path)
     line_map = {k: v[0] for k, v in line_map_full.items()}
+    v2_lines = Path(v2_path).read_text(encoding="utf-8").splitlines()
 
     violations = []
     review = []
@@ -176,6 +207,9 @@ def scan_book(book_id: str) -> list[dict]:
                 continue
             if head_line != mark_line:
                 continue  # split already exists; no violation
+            # FW-KEEP-R7 / FW-REASON / m122: a joined finite purpose clause is the canon reading within the ceiling
+            if not past_ceiling(v2_lines[head_line - 1] if 0 < head_line <= len(v2_lines) else ""):
+                continue
 
             # Filters per audit findings (2026-05-10):
             skip_reason = None
@@ -220,6 +254,11 @@ def main():
     ap.add_argument("--verbose", "-v", action="store_true")
     args = ap.parse_args()
 
+    try:
+        calibrate()
+    except AssertionError as e:
+        print(f"CALIBRATION FAILED - refusing to report: {e}")
+        sys.exit(2)
     book_ids = [args.book] if args.book else BOOKS
     all_violations: list[dict] = []
     all_review: list[dict] = []
@@ -235,7 +274,7 @@ def main():
             print(f"{bid}: {len(vs)} STRONG, {len(rev)} REVIEW (filtered)")
 
     print("=" * 72)
-    print("Rule 7 UD-query — BofM corpus (purpose-clause missing-break)")
+    print("Rule 7 UD-query — BofM corpus (joined purpose clause past the m122 ceiling)")
     print("=" * 72)
     print(f"Books scanned: {len(book_ids)}")
     print(f"STRONG-SPLIT-CANDIDATE: {len(all_violations)}")
@@ -258,6 +297,13 @@ def main():
         for reason, items in sorted(by_reason.items()):
             print(f"  {reason}: {len(items)}")
 
+    # m23 must-not on real text: 2 Ne 27:15's joined purpose line is never flagged
+    for v in all_violations:
+        if v["book"] == "2nephi":
+            ln = Path(v["v2_path"]).read_text(encoding="utf-8").splitlines()[v["line"] - 1]
+            if "that he may show them unto the learned" in ln:
+                print("CALIBRATION FAILED - 2 Ne 27:15 flagged; refusing to report")
+                sys.exit(2)
     print(f"RESULT: violations={len(all_violations)} strong={len(all_violations)} review={len(all_review)}")
     sys.exit(1 if all_violations else 0)
 
