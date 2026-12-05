@@ -50,10 +50,23 @@ def classify(by, kids, span, F, prev_lemmas, prev_verbs):
     marks = {(by[c].form or "").lower() for c in kids.get(F, []) if rel(by, c) == "mark"}
     rule = None
     if r_F == "advcl" and marks & TEMPORAL:
-        objs = [c for c in kids.get(F, []) if rel(by, c) in ("obj", "obl")]
-        given_obj = any((by[c].form or "").lower() in PROFORMS or (by[c].lemma or "").lower() == "thing" and any(
-            (by[d].form or "").lower() in ("these", "those", "this", "that", "all") for d in kids.get(c, [])) for c in objs)
-        restated = (by[F].lemma or "").lower() in prev_verbs
+        # w98 (1), atu-method's tightening (2026-12-04): the circumstance's WHOLE content is given - every dependent is a
+        # connective, an auxiliary, a pronoun subject, or a given object: a pro-form ("this") or a demonstrative noun phrase
+        # with nothing else in it ("these words", "these things"); or the previous clause's verb restated with nothing new.
+        # 1 Ne 4:20 "after I had done this" and 1 Ne 11:24 "after he had said these words" qualify; 1 Ne 10:10 "after he had
+        # baptized the Messiah with water" does not (new object, new means)
+        FUNC = ("mark", "aux", "cop", "punct", "cc", "advmod", "discourse", "compound")
+        def given_np(c):
+            if (by[c].form or "").lower() in PROFORMS and by[c].upos in ("PRON", "DET", "ADV"):
+                return True
+            ch = kids.get(c, [])
+            return by[c].upos == "NOUN" and ch and all(rel(by, d) in ("det", "case") for d in ch) and any(
+                (by[d].form or "").lower() in ("these", "those", "this", "that") for d in ch)
+        deps = [c for c in kids.get(F, []) if rel(by, c) not in FUNC]
+        pron_subj = lambda c: rel(by, c) in ("nsubj", "expl") and by[c].upos == "PRON"
+        others = [c for c in deps if not pron_subj(c)]
+        given_obj = bool(others) and all(rel(by, c) in ("obj", "obl") and given_np(c) for c in others)
+        restated = (by[F].lemma or "").lower() in prev_verbs and all(given_np(c) for c in others)
         if given_obj or restated:
             rule = "(1) wholly given"
     if rule is None and aictp(by, kids, F):
@@ -150,13 +163,19 @@ def main():
     with contextlib.redirect_stderr(io.StringIO()):
         p1 = g.parse_book("1nephi")
     ss.apply_a61("1nephi", p1)
-    ok = False
-    for s in p1[(4, 20)]:
-        by, kids, span = ss.sp._tree(s)
-        for F in by:
-            if rel(by, F) == "advcl" and any((by[c].form or "").lower() == "after" for c in kids.get(F, [])):
-                ok = classify(by, kids, span, F, set(), set())[0] == "(1) wholly given" or ok
-    assert ok, "calibration: 1 Ne 4:20 'And after I had done this' must be rule (1)"
+    def rule_after(cv, prev_verbs):
+        for s in p1[cv]:
+            by, kids, span = ss.sp._tree(s)
+            for F in by:
+                if rel(by, F) == "advcl" and any((by[c].form or "").lower() == "after" for c in kids.get(F, [])):
+                    r_ = classify(by, kids, span, F, set(), prev_verbs)[0]
+                    if r_ == "(1) wholly given":
+                        return r_
+        return None
+    assert rule_after((4, 20), set()), "calibration: 1 Ne 4:20 'And after I had done this' must be rule (1)"
+    assert rule_after((11, 24), set()), "calibration: 1 Ne 11:24 'And after he had said these words' must be rule (1)"
+    assert not rule_after((10, 10), {"baptize", "baptized"}), \
+        "calibration: 1 Ne 10:10 'after he had baptized the Messiah with water' must not be rule (1), even with 'baptize' before"
     joins = [r for r in rows if r["joins"]]
     yn = lambda x: "" if x is None else ("break" if x else "joined")
     out = ["# w98 reach - published read-aloud breaks w98 would join (report only; no flag)", "",
