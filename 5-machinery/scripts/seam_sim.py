@@ -589,6 +589,8 @@ class Verse:
             repair_save_clause(s)
             if WO_CLAUSE:
                 repair_wo_clause(s)
+            if WHERE_REL:
+                repair_where_rel(s)
             repair_lemmas(s)        # m101 rev 3: irregular pasts the parse lemmatized as themselves
             if LEMMA_FIX:
                 repair_malformed_lemmas(s)
@@ -1044,6 +1046,53 @@ def repair_save_clause(s):
             continue
         t.head, t.deprel = str(h), "mark"
         pr.head, pr.deprel = str(h), "nsubj"
+
+
+# SEAM_WHERE_REL (atu-method 2026-12-04, ledger WHERE_RELATIVE_MISPARSE; Stan's 1 Ne 5:8, "and given them power whereby
+# they could accomplish …"): a relative adverb (whereby, wherein, wherewith, whereof, whereunto, whereon, whereupon, wherefrom,
+# whereinto) right after a common noun opens a relative clause on that noun. The parse reads it as the mark of an adverbial
+# clause on an earlier verb (2-evidence/where-relative-sweep-2026-12-04.md: 32 of 44 misread), so the seam before it looked
+# like an ordinary clause seam. Re-attached as acl:relcl on the noun; then w47's cues decide (l.80 bars a defining one;
+# open cases go to the a70 readers, published lines kept, m41). Not after a vocative (2 Ne 31:6 "my beloved brethren,
+# wherein"), not in a question (3 Ne 12:13 "wherewith shall the earth be salted?")
+WHERE_REL = os.environ.get("SEAM_WHERE_REL", "0") == "1"
+WHERE_WORDS = ("whereby", "wherein", "wherewith", "whereof", "whereunto", "whereon", "whereupon", "wherefrom", "whereinto")
+WHERE_REL_LOG = set()
+
+
+def repair_where_rel(s):
+    """SEAM_WHERE_REL: hang a where-relative's clause on the common noun right before it (acl:relcl)."""
+    by = {int(t.id): t for t in s if str(t.id).isdigit()}
+    kids = {}
+    for t in by.values():
+        if t.head and int(t.head) in by:
+            kids.setdefault(int(t.head), []).append(int(t.id))
+    r_ = lambda k: (by[k].deprel or "").split(":")[0]
+    for w, t in sorted(by.items()):
+        if (t.form or "").lower() not in WHERE_WORDS or not t.head or int(t.head) not in by:
+            continue
+        prev = max((k for k in by if k < w and by[k].upos != "PUNCT"), default=None)
+        if prev is None or by[prev].upos != "NOUN":
+            continue                                    # a common noun right before it
+        anc, k = set(), prev
+        while k in by and k not in anc:
+            anc.add(k); k = int(by[k].head) if by[k].head else 0
+        if any(r_(a_) == "vocative" for a_ in anc):
+            continue                                    # after a form of address (2 Ne 31:6)
+        cl = int(t.head)                                # the clause the where-word opens
+        # _in_sub(by, j, k): k is j or an ancestor of j
+        if cl == prev or _in_sub(by, prev, cl) or int(by[cl].head or 0) == prev:
+            continue                                    # already on the noun, or the noun sits inside the clause (a cycle)
+        sub_ = {j for j in by if _in_sub(by, j, cl)}
+        last = max(sub_)
+        subj = [c for c in kids.get(cl, []) if r_(c) in ("nsubj", "expl")]
+        aux_first = any(r_(c) in ("aux", "cop") and subj and c < min(subj) and c > w for c in kids.get(cl, []))
+        if aux_first and any((by[j].form or "") == "?" for j in by if j > last - 1 and j <= last + 1):
+            continue                                    # a question (3 Ne 12:13)
+        by[cl].head, by[cl].deprel = str(prev), "acl:relcl"
+        if r_(w) == "mark":
+            t.deprel = "advmod"                         # the relative adverb inside its clause
+        WHERE_REL_LOG.add((CURRENT_VERSE, (by[prev].form or "") + " " + (t.form or "")))
 
 
 # SEAM_WO_CLAUSE (atu-method's ruling 2026-12-04 on the SA batch's 2 Ne 25:14 check; an application of CONJ_CLAUSE (6)
@@ -5314,6 +5363,27 @@ def calibrate_new(get):
         ty_, s_, i_ = next((ty, s0, i0) for oo, ty, s0, i0 in v_.cands if oo == o_)
         w_ = score(v_, 0, o_, len(al(j_)), ty_, s_, i_)[2]
         assert not any(x.startswith("join-default") for x in w_), f"calibration: SEAM_W96 1 Ne 4:36 takes no purpose join ({w_})"
+        globals()["CURRENT_VERSE"] = None
+    # SEAM_WHERE_REL (atu-method 2026-12-04): must-find 1 Ne 5:8, 1 Ne 17:3, 3 Ne 27:3, Alma 61:21 re-attached on the noun;
+    # must-not 2 Ne 31:6 (after a vocative), 3 Ne 12:13 (a question)
+    if WHERE_REL:
+        def wr_on_noun(bk, cv, word):
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            lines_, sents_ = get(bk, cv)
+            Verse(lines_, sents_)
+            for s_ in sents_:
+                by_ = {int(x.id): x for x in s_ if str(x.id).isdigit()}
+                for k_, x in by_.items():
+                    if (x.form or "").lower() == word:
+                        cl_ = by_.get(int(x.head)) if x.head else None
+                        prev_ = max((j for j in by_ if j < k_ and by_[j].upos != "PUNCT"), default=None)
+                        return cl_ is not None and (cl_.deprel or "") == "acl:relcl" and cl_.head and int(cl_.head) == prev_
+            return False
+        for bk, cv, w_ in (("1nephi", (5, 8), "whereby"), ("1nephi", (17, 3), "whereby"), ("3nephi", (27, 3), "whereby"),
+                           ("alma", (61, 21), "wherewith")):
+            assert wr_on_noun(bk, cv, w_), f"calibration: SEAM_WHERE_REL must hang {bk} {cv} '{w_}' on its noun"
+        for bk, cv, w_ in (("2nephi", (31, 6), "wherein"), ("3nephi", (12, 13), "wherewith")):
+            assert not wr_on_noun(bk, cv, w_), f"calibration: SEAM_WHERE_REL must leave {bk} {cv} '{w_}'"
         globals()["CURRENT_VERSE"] = None
     # SEAM_W104 (atu-method 2026-12-04): must-find 2 Ne 21:10, 2 Ne 25:28, Mosiah 3:24, Mosiah 17:10, Alma 39:8, Mormon 3:16,
     # Ether 5:4 joined at the role phrase; Stan's Mosiah 18:9 "stand as witnesses" stays joined; must-not Alma 37:14, Ether
