@@ -365,7 +365,7 @@ A corrected tree shows rules the engine applies wrongly. Each needs a calibrated
 
 ## The 21 gold-pilot places where Stan and NTN agree against v5 (w113 weights; atu-method's triage 2026-12-05)
 
-Read-only triage. The verse list and Skousen's sides stay local, never committed. Counts and classes only:
+Read-only triage. The verse list and Skousen's sides stay local, never committed. The full table is in Stan's private folder (`~/Dropbox/bom-reader-private/reviews/pilot-vs-edition-2026-12-05.md`), and its script and probes are in that folder's `05-scripts/` (`pilot_vs_edition.py`, which reads the wiki's local pilot files by path). Counts and classes only:
 - **Canon bars what all three witnesses do (to the wiki; build nothing): 5.**
   - 3 under FW-PERFORMATIVE ([ours], [^11]): a first-person frame before a direct question, and before a leave-taking formula. Traced: direct_quote returns at rule (7).
   - 1 under FW-BAR-COMP's speech frame + content clause.
