@@ -2631,6 +2631,48 @@ M122_WHOLE = os.environ.get("SEAM_M122_WHOLE", "0") == "1"
 # before the break (2 Ne 30:18 "/ shall at that day be revealed"). Keeps: Mosiah 18:7 "/ after many days there were"
 D3B_FRONT = os.environ.get("SEAM_D3B_FRONT", "0") == "1"
 _D3B_CONNECT = ("cc", "mark", "punct", "discourse")
+# SEAM_W99 (atu-nlp-wiki w99, audited ccbe020; framework l.79: "A measure is never cut from the before / after phrase or
+# clause it measures" - a quantity of time units, or a nearness word, standing directly before before / after, with nothing
+# and no comma between; a subject or object is never a measure. l.80: "A before / after phrase or clause that stands
+# directly after a time noun and defines it takes this treatment by position: inside its clause it is barred (Hel 14:3);
+# ending its clause, it is w87 (b)'s length-weighted seam with the defining lean"). The parse cannot place a measure (it
+# hangs "many hundred years" and "soon" on the verb), so the measure is read by the canon's own surface test
+W99 = os.environ.get("SEAM_W99", "0") == "1"
+W99_NEAR = {"soon", "long", "shortly", "just", "right", "immediately"}
+W99_QUANT = {"many", "few", "several", "some", "a", "an", "one"}
+W99_LEAN = int(os.environ.get("SEAM_W99_LEAN", "2"))   # the defining lean at a clause-final seam ([ours] stand-in until w85 sizes w87 (b))
+
+
+def w99_site(i, by, kids, span):
+    """SEAM_W99: ('measure' | 'inside' | 'final', prev) when the break before token i falls between a measure / time noun and
+    the before / after it measures or that defines it, else None."""
+    r_ = lambda k: (by[k].deprel or "").split(":")[0]
+    first = next((k for k in sorted(by) if k >= i and by[k].upos != "PUNCT"), None)
+    if first is None or (by[first].form or "").lower() not in ("before", "after"):
+        return None
+    if any(j in by and by[j].upos == "PUNCT" for j in range(first - 1, 0, -1) if j >= i - 1 and j < first):
+        return None                            # a comma between: not "directly before"
+    prev = max((k for k in by if k < first and by[k].upos != "PUNCT"), default=None)
+    if prev is None or prev != first - 1:
+        return None
+    pf, pl = (by[prev].form or "").lower(), (by[prev].lemma or by[prev].form or "").lower()
+    timeword = pl in SLOT_TIME or pl in bm.TIME_NOUNS
+    if r_(prev) in ("nsubj", "obj", "iobj", "csubj"):
+        return None                            # a subject or object is never a measure
+    if pf in W99_NEAR or (timeword and any((by[c].deprel or "").split(":")[0] in ("nummod", "amod", "det")
+                                           and ((by[c].form or "").lower() in W99_QUANT or by[c].upos == "NUM") for c in kids.get(prev, []))):
+        return "measure", prev
+    if timeword:
+        # the time noun's clause: inside it, the before / after unit is followed by more of that clause
+        unit = int(by[first].head) if by[first].head and int(by[first].head) in by else first
+        c = prev
+        while c in by and not (by[c].upos in ("VERB", "AUX") or any(r_(x) in ("cop", "nsubj") for x in kids.get(c, []))) \
+                and by[c].head and int(by[c].head) in by:
+            c = int(by[c].head)
+        end_unit = max(k for k in range(span[unit][0], span[unit][1] + 1) if k in by and by[k].upos != "PUNCT")
+        end_c = max((k for k in range(span[c][0], span[c][1] + 1) if k in by and by[k].upos != "PUNCT"), default=end_unit)
+        return ("inside" if end_c > end_unit else "final"), prev
+    return None
 # SEAM_W96 (atu-nlp-wiki w96, audited 8876928 / 94073c3; framework l.100): a finite that-clause on a noun that the w93
 # review's two blind readers both read NONRESTRICTIVE (2-evidence/w93-review-2026-12-04.md, the 21 agreed) is a clause
 # boundary: after its main clause's verb it takes the clause default (S-a); fronted before its main clause ("for this cause,
@@ -3148,6 +3190,7 @@ def is_bare(t, by, kids):
     return not [k for k in kids[int(t.id)] if (by[k].deprel or "").split(":")[0] not in ignore]
 
 
+W99_JOINED = set()        # SEAM_W99: input breaks joined at a w99 site
 D3_INSIDE_LOG = set()     # SEAM_D3_INSIDE: frame-edge seams whose D3 points were withheld
 M119_OUT = Counter()      # why a for / because seam stayed a join under M119 (R1-R4), counted per run
 
@@ -3312,8 +3355,17 @@ def score(v, a, o, b, tys, s, i):
     bar = grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts)
     if bar:
         return None, 0, [bar]
+    # SEAM_W99 (l.79 / l.80): a measure is never cut from its before / after; a defining before / after on a time noun is
+    # barred inside its clause, and leans to join where it ends its clause
+    w99_ = w99_site(i, by, kids, span) if W99 else None
+    if w99_ and w99_[0] == "measure":
+        return None, 0, ["[grammar w99] a measure is never cut from the before / after it measures (many hundred years / before)"]
+    if w99_ and w99_[0] == "inside":
+        return None, 0, ["[grammar w99] a before / after defining a time noun is never cut off inside its clause (in the night / before he cometh)"]
     rank = max(RANK.get(x, 1) for x in tys)
     sc, why = max(rank, 1), [f"{'/'.join(sorted(tys))} rank {rank}"]
+    if w99_ and w99_[0] == "final":
+        sc -= W99_LEAN; why.append(f"[w99 / w87 (b)] a before / after defining a time noun, ending its clause: the defining lean (-{W99_LEAN})")
     for d, r in wts:
         sc += d; why.append(r)
     if short_side:
@@ -3841,7 +3893,8 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     # Seam rank, weights and size pressure do not count there. A held join leaves the line's other
     # seams to be tried.
     jd = any(w.startswith("join-default:") for w in why)
-    sa_take = "S-a" in tys and not jd and SA_ON("under" if p == 0 else "over") and not (G6 and _g6_not_sa(s, i))
+    sa_take = "S-a" in tys and not jd and SA_ON("under" if p == 0 else "over") and not (G6 and _g6_not_sa(s, i)) \
+        and not any(w.startswith("[w99") for w in why)   # SEAM_W99 (l.80): the clause-final site is w87 (b)'s seam "in place of S-a"
     if sa_take and (p == 0 or (p is not None and sc + p < THRESHOLD)):
         SA_LOG.add((CURRENT_VERSE, CURRENT_BAND, o))
     if d57 == "take" or sa_take:
@@ -4272,6 +4325,32 @@ def line_end_join(lines, sents):
     return out
 
 
+def w99_join(lines, sents):
+    """SEAM_W99 for the INPUT's own breaks: a break at a w99 site (a measure / before, a time noun / its defining before or
+    after) joins the two lines; at a clause-final site the merged line is re-split by the score, where the defining lean
+    weighs against that seam (Jacob 4:4 "many hundred years / before his coming", Hel 14:4 "the night / before he is born")."""
+    if len(lines) < 2:
+        return lines
+    v = Verse(lines, sents)
+    out, acc = [lines[0]], len(al(lines[0]))
+    for ln in lines[1:]:
+        hit = None
+        for s in sents:
+            tok = next((x for x in s if id(x) in v.off and v.off[id(x)] == acc and x.upos != "PUNCT"), None)
+            if tok is not None:
+                by, kids, span = sp._tree(s)
+                if any(id(x) in v.off and v.off[id(x)] < acc for x in s):
+                    hit = w99_site(int(tok.id), by, kids, span)
+                break
+        acc += len(al(ln))
+        if hit:
+            W99_JOINED.add((CURRENT_VERSE, out[-1][-30:] + " / " + ln[:30], hit[0]))
+            out[-1] = out[-1] + " " + ln
+        else:
+            out.append(ln)
+    return out
+
+
 def inv_cop_join(lines, sents):
     """SEAM_INV_COP for the INPUT's own breaks: the generator's "Blessed / art thou Lehi" (1 Ne 2:1) is the same l.60
     cut, and the engine only adds breaks - so an input break between a fronted predicate (an adjective or past
@@ -4356,6 +4435,8 @@ def _simulate_inner(lines, sents, band):
         lines = inv_cop_join(lines, sents)
     if LINE_END:
         lines = line_end_join(lines, sents)
+    if W99:
+        lines = w99_join(lines, sents)
     if GEN_MOVE:
         lines = move_gen_breaks(lines, sents)
     out, added = _simulate_all(lines, sents, band)
@@ -5198,6 +5279,24 @@ def calibrate_new(get):
         ty_, s_, i_ = next((ty, s0, i0) for oo, ty, s0, i0 in v_.cands if oo == o_)
         w_ = score(v_, 0, o_, len(al(j_)), ty_, s_, i_)[2]
         assert not any(x.startswith("join-default") for x in w_), f"calibration: SEAM_W96 1 Ne 4:36 takes no purpose join ({w_})"
+        globals()["CURRENT_VERSE"] = None
+    # SEAM_W99 (atu-method 2026-12-04): must-find Jacob 4:4, Alma 61:1, Hel 14:3, Hel 14:4 joined at the measure / time
+    # noun; must-not 3 Ne 19:2, Enos 1:8, Alma 8:27, Alma 57:12, Hel 13:9, Hel 2:1 (the time phrase belongs to the verb)
+    if W99:
+        def w99_run(bk, cv, on, band="oral"):
+            globals()["W99"] = on
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            try:
+                return [x.strip() for x in simulate(*get(bk, cv), band)[0]]
+            finally:
+                globals()["W99"] = True
+        for bk, cv, end_ in (("jacob", (4, 4), "many hundred years"), ("alma", (61, 1), "soon"),
+                             ("helaman", (14, 3), "in the night"), ("helaman", (14, 4), "the night")):
+            out_ = w99_run(bk, cv, True)
+            assert not any(x.rstrip(",;").endswith(end_) for x in out_), f"calibration: SEAM_W99 must join {bk} {cv} after '{end_}' ({out_})"
+        for bk, cv in (("3nephi", (19, 2)), ("enos", (1, 8)), ("alma", (8, 27)), ("alma", (57, 12)), ("helaman", (13, 9)), ("helaman", (2, 1))):
+            for band in BANDS:
+                assert w99_run(bk, cv, True, band) == w99_run(bk, cv, False, band), f"calibration: SEAM_W99 must leave {bk} {cv} ({band})"
         globals()["CURRENT_VERSE"] = None
     # SEAM_D3_INSIDE (w97; rebuilt on atu-method's read, ledger 8ec9238): Alma 1:2's frame edge scores no D3a / D3b and joins
     # through w54's time-frame join-default (Stan: "DOES feel like an over break to me"); Alma 57:6 and 63:4 join too;
