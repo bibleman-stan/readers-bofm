@@ -1074,6 +1074,18 @@ def repair_where_rel(s):
         prev = max((k for k in by if k < w and by[k].upos != "PUNCT"), default=None)
         if prev is None or by[prev].upos != "NOUN":
             continue                                    # a common noun right before it
+        # the noun right before is a preposition's object ("nor name given under HEAVEN whereby", 2 Ne 31:21; "the night of
+        # DARKNESS wherein", Alma 34:33): the relative's head is the nearest noun above that phrase - both a70 readers put
+        # 2 Ne 31:21's on "name" (atu-method 2026-12-04)
+        # Only where that phrase modifies a noun (nmod) or a participle on a noun (acl) - a phrase on the verb keeps its own
+        # noun as the head ("stand fast in that liberty wherewith", Alma 61:21)
+        if any(r_(c) == "case" for c in kids.get(prev, [])) and by[prev].head and int(by[prev].head) in by:
+            h_ = int(by[prev].head)
+            if r_(prev) == "nmod" and by[h_].upos == "NOUN":
+                prev = h_
+            elif r_(prev) == "obl" and r_(h_) in ("acl", "amod") and by[h_].head and int(by[h_].head) in by \
+                    and by[int(by[h_].head)].upos == "NOUN":
+                prev = int(by[h_].head)
         anc, k = set(), prev
         while k in by and k not in anc:
             anc.add(k); k = int(by[k].head) if by[k].head else 0
@@ -5367,7 +5379,7 @@ def calibrate_new(get):
     # SEAM_WHERE_REL (atu-method 2026-12-04): must-find 1 Ne 5:8, 1 Ne 17:3, 3 Ne 27:3, Alma 61:21 re-attached on the noun;
     # must-not 2 Ne 31:6 (after a vocative), 3 Ne 12:13 (a question)
     if WHERE_REL:
-        def wr_on_noun(bk, cv, word):
+        def wr_on_noun(bk, cv, word, head=None):
             globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
             lines_, sents_ = get(bk, cv)
             Verse(lines_, sents_)
@@ -5376,12 +5388,21 @@ def calibrate_new(get):
                 for k_, x in by_.items():
                     if (x.form or "").lower() == word:
                         cl_ = by_.get(int(x.head)) if x.head else None
+                        if cl_ is None or (cl_.deprel or "") != "acl:relcl" or not cl_.head:
+                            return False
+                        if head is not None:
+                            return (by_[int(cl_.head)].form or "").lower() in head
                         prev_ = max((j for j in by_ if j < k_ and by_[j].upos != "PUNCT"), default=None)
-                        return cl_ is not None and (cl_.deprel or "") == "acl:relcl" and cl_.head and int(cl_.head) == prev_
+                        return int(cl_.head) == prev_
             return False
         for bk, cv, w_ in (("1nephi", (5, 8), "whereby"), ("1nephi", (17, 3), "whereby"), ("3nephi", (27, 3), "whereby"),
                            ("alma", (61, 21), "wherewith")):
             assert wr_on_noun(bk, cv, w_), f"calibration: SEAM_WHERE_REL must hang {bk} {cv} '{w_}' on its noun"
+        # the true head above a preposition's object (both a70 readers on 2 Ne 31:21; atu-method on Alma 34:33)
+        # (2 Ne 31:21: "none other way nor name given under heaven whereby" - UD hangs a modifier shared by "way nor name" on the
+        # first conjunct, so "way" or "name" is the head; never "heaven")
+        assert wr_on_noun("2nephi", (31, 21), "whereby", ("name", "way")), "calibration: SEAM_WHERE_REL 2 Ne 31:21 'whereby' on 'way / name'"
+        assert wr_on_noun("alma", (34, 33), "wherein", ("night",)), "calibration: SEAM_WHERE_REL Alma 34:33 'wherein' on 'night'"
         for bk, cv, w_ in (("2nephi", (31, 6), "wherein"), ("3nephi", (12, 13), "wherewith")):
             assert not wr_on_noun(bk, cv, w_), f"calibration: SEAM_WHERE_REL must leave {bk} {cv} '{w_}'"
         globals()["CURRENT_VERSE"] = None
