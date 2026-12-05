@@ -1,5 +1,7 @@
 # Where-relatives - a70 round (two blind readers, punctuation-stripped) and the settled band diff
 
+> **SUPERSEDED in part (atu-method 2026-12-04).** The reading below that an identifying relative "is barred from its head (l.80), so the line joins" was corrected: l.80's bar holds only inside the relative's clause; a relative that ENDS its clause is w87 (b)'s length-weighted seam (identifying leans to a join, describing to a break). The six clause-final joins this page shows (1 Ne 5:20, Mosiah 2:27, Hel 8:12, 3 Ne 21:27, 3 Ne 21:28, 3 Ne 27:3) were reverted in increment 24 (640b277) and are held. The readers' verdicts stand; the layouts argued below do not.
+
 atu-method 2026-12-04 (ledger WHERE_RELATIVE_MISPARSE): the 19 verses SEAM_WHERE_REL reaches besides Stan's pinned 1 Ne 5:8. Two blind Sonnet readers on punctuation-stripped text (m95), each labelling identifies / describes / other_head; both read all 19 (receipts). Inputs and verdicts merged into `data/text-files/v3-adjudication/describe-identify.json` (a new run; agreed verdicts settle, the rest stay undecided).
 
 **Agreed 15 of 19:** identifies 9, describes 5, other head 1 (2 Ne 31:21: both readers put the clause on "name", not the marked "heaven" - the repair's nearest-noun head is wrong there; recorded undecided). **Split 4, to Stan's v4 list with both readings:** Mosiah 23:13 and Alma 61:21 ("this / that liberty wherewith"), Alma 34:33 ("the night of darkness wherein"), 3 Ne 12:30 ("these things wherein").
