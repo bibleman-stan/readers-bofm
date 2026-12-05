@@ -1915,7 +1915,15 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # together / to teach the people", Mosiah 18:25; atu-nlp-wiki sweep 210840a)
     # a non-finite complement after the verb's own object or adverb is still the verb's complement:
     # "preserved them / from being destroyed", "set himself again the second time / to recover them"
-    if gov is not None and not coordinated and not free and rel in ("advcl", "xcomp") and int(gov.id) < i and gov.upos in ("VERB", "AUX") \
+    # SEAM_ADV_MARK (atu-method 2026-12-04, Moroni 9:9 "taken prisoners; / and after depriving them …"): a unit opened by an
+    # adverbial subordinator is an adverbial clause (an S-a seam, l.25), never the verb's complement - the parse hung it on
+    # "taken" because its main clause lies in the next verse, and hung its "and" elsewhere, so "coordinated" missed it
+    # ("as" only where it opens a clause with its own subject: "as he was pouring" yes, "as yet concerning these things" no,
+    # 1 Ne 22:29)
+    adv_marked = ADV_MARK and any((by[k].deprel or "") == "mark" and (
+        (by[k].form or "").lower() in ADV_SUBORD - {"as"} or ((by[k].form or "").lower() == "as" and any(
+            (by[c].deprel or "").startswith("nsubj") for c in kids[int(t.id)]))) for k in kids[int(t.id)])
+    if gov is not None and not coordinated and not adv_marked and not free and rel in ("advcl", "xcomp") and int(gov.id) < i and gov.upos in ("VERB", "AUX") \
             and (t.upos in ("VERB", "AUX") and (t.form or "").lower().endswith("ing") or any(
                 (by[k].form or "").lower() == "from" and (by[k].deprel or "") == "mark" for k in kids[int(t.id)]) or (
                 (gov.lemma or "").lower() in OBJ_CONTROL and any(
@@ -2920,6 +2928,9 @@ D3_INSIDE = os.environ.get("SEAM_D3_INSIDE", "0") == "1"
 # directly, the join-default is removed at that S-f seam, which is then weighed like any other (m123)". Reach report:
 # 2-evidence/w105-reach-2026-12-04.md (3 Ne 7:1, 3 Ne 6:17 live candidates; review cases keep their lines)
 W105 = os.environ.get("SEAM_W105", "0") == "1"
+# SEAM_ADV_MARK: an adverbially-marked participle clause is no complement (Moroni 9:9; atu-method 2026-12-04)
+ADV_MARK = os.environ.get("SEAM_ADV_MARK", "0") == "1"
+ADV_SUBORD = {"after", "before", "when", "while", "until", "till", "since", "as", "if", "though", "although", "because", "whilst"}
 W105_LOG = set()
 
 
@@ -5500,6 +5511,22 @@ def settings_block():
 
 def calibrate_new(get):
     """m23: each detector added on 2026-12-02 finds its known case and leaves its known non-case."""
+    # SEAM_ADV_MARK (atu-method 2026-12-04): Moroni 9:9's "/ and after depriving them" is no complement of "taken" (S-a, not
+    # barred); 2 Ne 6:14's "set himself again the second time / to recover them" stays barred (the bar's own anchor)
+    if ADV_MARK:
+        def why_at(bk, cv, phrase):
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            v_ = Verse([j_], sents_)
+            o_ = len(al(j_[:j_.index(phrase)]))
+            ty_, s_, i_ = next((ty, s0, i0) for oo, ty, s0, i0 in v_.cands if oo == o_)
+            return score(v_, 0, o_, len(al(j_)), ty_, s_, i_)
+        r_ = why_at("moroni", (9, 9), "and after depriving")
+        assert r_[0] is not None, f"calibration: SEAM_ADV_MARK - Moroni 9:9 '/ and after depriving' must not be barred ({r_[2]})"
+        r_ = why_at("2nephi", (6, 14), "to recover them")
+        assert r_[0] is None and "complement it takes after its object" in r_[2][0], f"calibration: SEAM_ADV_MARK - 2 Ne 6:14 must stay barred ({r_[2]})"
+        globals()["CURRENT_VERSE"] = None
     # SEAM_LINE_END (framework l.73 / l.74; atu-method 2026-12-04): must-finds change their lines as expected; must-nots
     # (l.73's exceptions, a33, parse-led copulas) come out exactly as without the switch, in both bands
     if LINE_END:
