@@ -10,6 +10,17 @@
    "readers": 4,
    "unpunctuated_run": true,
    "calibration": "7 of 7 held on the combined verdict"
+  },
+  {
+   "book": "where-relatives (all books)",
+   "cases": 19,
+   "agreement": 0.789,
+   "settled_describes": 5,
+   "settled_identifies": 9,
+   "undecided": 5,
+   "readers": 2,
+   "unpunctuated_run": true,
+   "note": "atu-method 2026-12-04: 1 Ne 5:8 excluded (Stan's pin); 2 Ne 31:21 both readers other_head ('name') - undecided"
   }
  ],
  "cases": [
@@ -5304,6 +5315,424 @@
      "describes"
     ]
    ]
+  },
+  {
+   "id": "1nephi 5:20 @21",
+   "key": "wherewiththelordhadcommandedus|anditcametopassthatthusfariandmyfatherhadkeptthecommandmentswherewiththelordhadc",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "commandments",
+    "Which commandments? Those the Lord commanded them (the specific ones given to them), picked out by the clause."
+   ],
+   "reader_b": [
+    "identifies",
+    "commandments",
+    "Which commandments? The ones the Lord had commanded us, so the clause fixes the set."
+   ],
+   "unpunctuated": [
+    [
+     "identifies",
+     "identifies"
+    ]
+   ],
+   "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)"
+  },
+  {
+   "id": "1nephi 17:3 @31",
+   "key": "wherebytheycanaccomplishthethingwhichhehascommandedthem|andifitsobethatthechildrenofmenkeepthecommandmentsofgodhedothnourishthemandstren",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "means",
+    "Means 'whereby they can accomplish the thing' is bare indefinite 'means' defined by the clause."
+   ],
+   "reader_b": [
+    "identifies",
+    "means",
+    "The 'means' is defined by what it enables, namely means by which they can accomplish the thing. The clause says what kind of means."
+   ],
+   "unpunctuated": [
+    [
+     "identifies",
+     "identifies"
+    ]
+   ],
+   "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)"
+  },
+  {
+   "id": "2nephi 31:21 @30",
+   "key": "wherebymancanbesavedinthekingdomofgod|andnowbeholdmybelovedbrethrenthisisthewayandthereisnoneotherwaynornamegivenunder",
+   "verdict": "undecided",
+   "reader_a": [
+    "other_head",
+    "heaven",
+    "The clause belongs to 'name' (and 'way'), not 'heaven'; it identifies 'name'."
+   ],
+   "reader_b": [
+    "other_head",
+    "heaven",
+    "The clause modifies 'name' (no other name given under heaven by which man can be saved), not 'heaven', and it identifies that name."
+   ],
+   "unpunctuated": [
+    [
+     "other_head",
+     "other_head"
+    ]
+   ],
+   "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)"
+  },
+  {
+   "id": "mosiah 2:27 @69",
+   "key": "whereofhehathcommandedmeconcerningyou|thereforeasisaiduntoyouthatihadservedyouwalkingwithaclearconsciencebeforegodeven",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "things",
+    "The 'things' are those which he commanded concerning you; the clause says which things."
+   ],
+   "reader_b": [
+    "identifies",
+    "things",
+    "Which things? Those of which he has commanded me, so the clause specifies them."
+   ],
+   "unpunctuated": [
+    [
+     "identifies",
+     "identifies"
+    ]
+   ],
+   "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)"
+  },
+  {
+   "id": "mosiah 3:24 @27",
+   "key": "whereoftheyshallbejudgedeverymanaccordingtohisworkswhethertheybegoodorwhethertheybeevil|andthussaiththelordtheyshallstandasabrighttestimonyagainstthispeopleatthejudgmen",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "day",
+    "The clause attaches to the marked 'day' (judgment day), a known specific day, and adds information about it."
+   ],
+   "reader_b": [
+    "describes",
+    "day",
+    "'The judgment day' is already a fixed referent, and the clause adds that on it they shall be judged."
+   ],
+   "unpunctuated": [
+    [
+     "describes",
+     "describes"
+    ]
+   ],
+   "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)"
+  },
+  {
+   "id": "mosiah 5:4 @32",
+   "key": "wherebywedorejoicewithsuchexceedinglygreatjoy|anditisthefaithwhichwehavehadonthethingswhichourkinghasspokenuntousthathasbrough",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "knowledge",
+    "'This great knowledge' is already specific and known; 'and by it we rejoice' can be inserted."
+   ],
+   "reader_b": [
+    "describes",
+    "knowledge",
+    "'This great knowledge' is already fixed by 'this', and the clause adds that by it we rejoice."
+   ],
+   "unpunctuated": [
+    [
+     "describes",
+     "describes"
+    ]
+   ],
+   "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)"
+  },
+  {
+   "id": "mosiah 7:10 @14",
+   "key": "wherebyyeweresoboldastocomenearthewallsofthecitywhenimyselfwaswithmyguardswithoutthegate|andnowidesiretoknowthecausewherebyyeweresoboldastocomenearthewallsofthecitywheni",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "cause",
+    "'The cause' is specified by the clause: the cause by which you were so bold."
+   ],
+   "reader_b": [
+    "identifies",
+    "cause",
+    "Which cause? The one by which ye were so bold, so the clause supplies the cause sought."
+   ],
+   "unpunctuated": [
+    [
+     "identifies",
+     "identifies"
+    ]
+   ],
+   "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)"
+  },
+  {
+   "id": "mosiah 23:13 @56",
+   "key": "wherewithyehavebeenmadefree|andnowasyehavebeendeliveredbythepowerofgodoutofthesebondsyeaevenoutofthehandsofk",
+   "verdict": "undecided",
+   "reader_a": [
+    "describes",
+    "liberty",
+    "'This liberty' is already a known specific thing; the clause adds that they were made free by it."
+   ],
+   "reader_b": [
+    "identifies",
+    "liberty",
+    "Which liberty? The one with which ye have been made free, so the clause specifies it."
+   ],
+   "unpunctuated": [
+    [
+     "describes",
+     "identifies"
+    ]
+   ],
+   "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)"
+  },
+  {
+   "id": "alma 2:21 @27",
+   "key": "wherebyhemightguardhimselfagainstthem|andalmasentspiestofollowtheremnantoftheamlicitesthathemightknowoftheirplansandth",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "plots",
+    "'Their plots' are already specific; the clause adds purpose, 'by which he might guard himself'."
+   ],
+   "reader_b": [
+    "describes",
+    "plots",
+    "Their plans and plots are already fixed, and the clause adds the purpose they served for the enemy. The 'whereby he might guard' clause is loose and adverbial."
+   ],
+   "unpunctuated": [
+    [
+     "describes",
+     "describes"
+    ]
+   ],
+   "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)"
+  },
+  {
+   "id": "alma 34:33 @78",
+   "key": "whereintherecanbenolaborperformed|andnowasisaiduntoyoubeforeasyehavehadsomanywitnessesthereforeibeseechofyouthatye",
+   "verdict": "undecided",
+   "reader_a": [
+    "identifies",
+    "darkness",
+    "'The night of darkness wherein no labor can be performed' defines which night/darkness is meant, the end-of-life one."
+   ],
+   "reader_b": [
+    "describes",
+    "darkness",
+    "'The night of darkness' is already a specific, fixed time, and the clause adds that no labor can be done in it."
+   ],
+   "unpunctuated": [
+    [
+     "identifies",
+     "describes"
+    ]
+   ],
+   "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)"
+  },
+  {
+   "id": "alma 61:21 @39",
+   "key": "wherewithgodhathmadethemfree|seethatyestrengthenlehiandteancuminthelordtellthemtofearnotforgodwilldeliverthem",
+   "verdict": "undecided",
+   "reader_a": [
+    "describes",
+    "liberty",
+    "'That liberty' is a known specific liberty and the clause adds how God made them free."
+   ],
+   "reader_b": [
+    "identifies",
+    "liberty",
+    "Which liberty? The one with which God hath made them free, so the clause specifies it."
+   ],
+   "unpunctuated": [
+    [
+     "describes",
+     "identifies"
+    ]
+   ],
+   "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)"
+  },
+  {
+   "id": "helaman 5:12 @115",
+   "key": "whereonifmenbuildtheycannotfall|andnowmysonsrememberrememberthatitisupontherockofourredeemerwhoischristthesonofg",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "foundation",
+    "The foundation was already specified as the rock of the Redeemer; the clause adds 'on which if men build they cannot fall'."
+   ],
+   "reader_b": [
+    "describes",
+    "foundation",
+    "'A sure foundation' is already determined, and the clause adds a further fact about it, that men who build on it can not fall."
+   ],
+   "unpunctuated": [
+    [
+     "describes",
+     "describes"
+    ]
+   ],
+   "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)"
+  },
+  {
+   "id": "helaman 8:12 @35",
+   "key": "wherebyimayknowconcerningthejudgmentsthatshallcomeuponyouexceptyerepent|andnowbeholdifgodgaveuntothismansuchpowerthenwhyshouldyedisputeamongyourselvesan",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "power",
+    "'No power whereby I may know' names the kind of power being denied, defined by the clause."
+   ],
+   "reader_b": [
+    "identifies",
+    "power",
+    "What power is meant? The power by which I may know the judgments, so the clause says which power is denied."
+   ],
+   "unpunctuated": [
+    [
+     "identifies",
+     "identifies"
+    ]
+   ],
+   "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)"
+  },
+  {
+   "id": "3nephi 12:30 @17",
+   "key": "whereinyewilltakeupyourcrossthanthatyeshouldbecastintohell|foritisbetterthatyeshoulddenyyourselvesofthesethingswhereinyewilltakeupyourcross",
+   "verdict": "undecided",
+   "reader_a": [
+    "identifies",
+    "things",
+    "'These things wherein ye will take up your cross' picks out which things (those that involve the cross) to deny."
+   ],
+   "reader_b": [
+    "describes",
+    "things",
+    "'These things' is already fixed by 'these', and the clause adds that in them ye will take up your cross."
+   ],
+   "unpunctuated": [
+    [
+     "identifies",
+     "describes"
+    ]
+   ],
+   "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)"
+  },
+  {
+   "id": "3nephi 21:27 @25",
+   "key": "wherebytheymaycomeuntome|yeatheworkshallcommenceamongallthedispersedofmypeoplewiththefathertopreparethewa",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "way",
+    "'The way whereby they may come unto me' defines which way is prepared."
+   ],
+   "reader_b": [
+    "identifies",
+    "way",
+    "Which way? The one by which they may come unto me, so the clause defines it."
+   ],
+   "unpunctuated": [
+    [
+     "identifies",
+     "identifies"
+    ]
+   ],
+   "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)"
+  },
+  {
+   "id": "3nephi 21:28 @25",
+   "key": "wherebyhispeoplemaybegatheredhometothelandoftheirinheritance|yeaandthenshalltheworkcommencewiththefatheramongallnationsinpreparingthewaywhere",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "way",
+    "'The way whereby his people may be gathered home' defines which way."
+   ],
+   "reader_b": [
+    "identifies",
+    "way",
+    "Which way? The one by which his people may be gathered home, so the clause defines it."
+   ],
+   "unpunctuated": [
+    [
+     "identifies",
+     "identifies"
+    ]
+   ],
+   "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)"
+  },
+  {
+   "id": "3nephi 27:3 @21",
+   "key": "wherebyweshallcallthischurch|andtheysaiduntohimlordwewillthatthouwouldsttellusthenamewherebyweshallcallthisch",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "name",
+    "'The name whereby we shall call this church' defines which name they ask for."
+   ],
+   "reader_b": [
+    "identifies",
+    "name",
+    "Which name? The one by which we shall call this church, so the clause fixes the name asked for."
+   ],
+   "unpunctuated": [
+    [
+     "identifies",
+     "identifies"
+    ]
+   ],
+   "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)"
+  },
+  {
+   "id": "3nephi 28:2 @21",
+   "key": "whereinthouhastcalledus|wedesirethatafterwehaveliveduntotheageofmanthatourministrywhereinthouhastcalledu",
+   "verdict": "describes",
+   "reader_a": [
+    "describes",
+    "ministry",
+    "'Our ministry' is already specific; the clause adds 'in which thou hast called us'."
+   ],
+   "reader_b": [
+    "describes",
+    "ministry",
+    "'Our ministry' is already fixed by 'our', and the clause adds the fact that thou hast called us in it."
+   ],
+   "unpunctuated": [
+    [
+     "describes",
+     "describes"
+    ]
+   ],
+   "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)"
+  },
+  {
+   "id": "ether 8:8 @26",
+   "key": "wherebyshecouldredeemthekingdomuntoherfather|nowthedaughterofjaredbeingexceedinglyexpertandseeingthesorrowsofherfatherthought",
+   "verdict": "identifies",
+   "reader_a": [
+    "identifies",
+    "plan",
+    "'A plan whereby she could redeem the kingdom' is an indefinite noun defined by the clause."
+   ],
+   "reader_b": [
+    "identifies",
+    "plan",
+    "What plan? One by which she could redeem the kingdom, so the clause says what kind of plan."
+   ],
+   "unpunctuated": [
+    [
+     "identifies",
+     "identifies"
+    ]
+   ],
+   "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)"
   }
  ]
 }
