@@ -356,3 +356,9 @@ A corrected tree shows rules the engine applies wrongly. Each needs a calibrated
 - [ ] Alma 56:7 - FW-KEEP-JD review case, published lines kept.
 - [ ] The loader's load-time repairs (parse_repair) undo five C2 fixes on the folded tree (2 Ne 16:9, 2 Ne 27:25, 3 Ne 27:20 x2, Mormon 3:2) and re-hang 1 Ne 12:1 "seed"; they stay in the a61 overlay until the repair and the readers' tree are reconciled.
 - [ ] data/parses/v0-cache-conllu is not regenerated after the fold (bofm_generate writes it, with v4-assembled); the validators still read llm-direct (a26 repoint owed).
+
+## Waiting on w112 (atu-nlp-wiki, Stan's; 1 Ne 5:14, 2026-12-05)
+
+- [ ] **Nothing is built until Stan rules w112** (a from-phrase after a verb's object: (a) split by verb, (b) no bar, (c) status quo, or a join). SEAM_FROM_OBJ (d4e16f5) stays off. atu-method refused a tail-join weight: D7 is semantic, FW-CALIB gates the tail-join behind audits, and FW-ACT lets no weight join at a clause seam.
+- [ ] **On any ruling, the reach report goes to atu-method before anything ships.** For 1 Ne 5:14 it must show the verse's WHOLE layout under both joins that bear on it, the from-phrase join (15 words) and the a21 purpose join, not each join alone (atu-method 2026-12-05).
+- Logged, not acted on: boundary_matrix grades 1 Ne 5:14's "that he might preserve" site 5a, join (D3=1), where v5 breaks. The joined line would be 36 words, against m122's 17, and the matrix is not the engine's decider. Stan's "Optimally, the matrix is doing that right" is agreement, not a ruling.
