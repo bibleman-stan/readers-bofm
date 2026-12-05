@@ -16,8 +16,8 @@
    "cases": 19,
    "agreement": 0.789,
    "settled_describes": 5,
-   "settled_identifies": 9,
-   "undecided": 5,
+   "settled_identifies": 10,
+   "undecided": 4,
    "readers": 2,
    "unpunctuated_run": true,
    "note": "atu-method 2026-12-04: 1 Ne 5:8 excluded (Stan's pin); 2 Ne 31:21 both readers other_head ('name') - undecided"
@@ -5363,7 +5363,7 @@
   {
    "id": "2nephi 31:21 @30",
    "key": "wherebymancanbesavedinthekingdomofgod|andnowbeholdmybelovedbrethrenthisisthewayandthereisnoneotherwaynornamegivenunder",
-   "verdict": "undecided",
+   "verdict": "identifies",
    "reader_a": [
     "other_head",
     "heaven",
@@ -5380,7 +5380,8 @@
      "other_head"
     ]
    ],
-   "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)"
+   "round": "where-relatives 2026-12-04 (SEAM_WHERE_REL)",
+   "note": "both readers: other_head - the clause identifies 'name' (way nor name), not the marked 'heaven'; the repair now attaches it there (atu-method 2026-12-04), so the agreed verdict applies"
   },
   {
    "id": "mosiah 2:27 @69",
