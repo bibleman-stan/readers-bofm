@@ -2643,6 +2643,37 @@ W99_QUANT = {"many", "few", "several", "some", "a", "an", "one"}
 W99_LEAN = int(os.environ.get("SEAM_W99_LEAN", "2"))   # the defining lean at a clause-final seam ([ours] stand-in until w85 sizes w87 (b))
 
 
+# SEAM_W104 (atu-nlp-wiki w104, audited aba8a76; framework l.75, bed03ac): a copular prepositional verb is never cut from
+# its role phrase - a closed list (act as, count as, pass for, pose as, serve as / for, stand as / for, passive be set for /
+# as), only where the noun names the subject's role ("as" can replace "for"): an indefinite or bare noun ("for an
+# ensign", "as a testimony", "as witnesses"). A "for" of purpose or benefit, or a role phrase naming what an act is,
+# is not on the list's verbs (Alma 37:14, Ether 2:7, Mosiah 21:35, Mosiah 18:10)
+W104 = os.environ.get("SEAM_W104", "0") == "1"
+W104_VERBS = {"act": {"as"}, "count": {"as"}, "pass": {"for"}, "pose": {"as"}, "serve": {"as", "for"},
+              "stand": {"as", "for"}, "set": {"for", "as"}}
+
+
+def w104_site(i, by, kids, span):
+    """SEAM_W104: ('role', verb) when the break before token i cuts a listed verb from its role phrase, else None."""
+    r_ = lambda k: (by[k].deprel or "").split(":")[0]
+    first = next((k for k in sorted(by) if k >= i and by[k].upos != "PUNCT"), None)
+    if first is None or (by[first].form or "").lower() not in ("as", "for") or r_(first) != "case" or not by[first].head:
+        return None
+    n = int(by[first].head)
+    if n not in by or by[n].upos != "NOUN" or r_(n) != "obl" or not by[n].head or int(by[n].head) not in by:
+        return None
+    v_ = int(by[n].head)
+    lem = (by[v_].lemma or by[v_].form or "").lower()
+    if v_ >= first or lem not in W104_VERBS or (by[first].form or "").lower() not in W104_VERBS[lem]:
+        return None
+    if lem == "set" and not any((by[c].deprel or "") == "aux:pass" for c in kids.get(v_, [])):
+        return None                            # "set" only in the passive
+    dets = [(by[c].form or "").lower() for c in kids.get(n, []) if r_(c) == "det"]
+    if any(d not in ("a", "an") for d in dets):
+        return None                            # the role noun is indefinite or bare ("as" can replace "for")
+    return "role", v_
+
+
 def w99_site(i, by, kids, span):
     """SEAM_W99: ('measure' | 'inside' | 'final', prev) when the break before token i falls between a measure / time noun and
     the before / after it measures or that defines it, else None."""
@@ -3357,6 +3388,9 @@ def score(v, a, o, b, tys, s, i):
         return None, 0, [bar]
     # SEAM_W99 (l.79 / l.80): a measure is never cut from its before / after; a defining before / after on a time noun is
     # barred inside its clause, and leans to join where it ends its clause
+    # SEAM_W104 (l.75): a listed copular prepositional verb is never cut from its role phrase
+    if W104 and w104_site(i, by, kids, span):
+        return None, 0, ["[grammar w104] a copular prepositional verb is never cut from its role phrase (stand / for an ensign)"]
     w99_ = w99_site(i, by, kids, span) if W99 else None
     if w99_ and w99_[0] == "measure":
         return None, 0, ["[grammar w99] a measure is never cut from the before / after it measures (many hundred years / before)"]
@@ -4340,7 +4374,8 @@ def w99_join(lines, sents):
             if tok is not None:
                 by, kids, span = sp._tree(s)
                 if any(id(x) in v.off and v.off[id(x)] < acc for x in s):
-                    hit = w99_site(int(tok.id), by, kids, span)
+                    hit = (w99_site(int(tok.id), by, kids, span) if W99 else None) or \
+                          (w104_site(int(tok.id), by, kids, span) if W104 else None)
                 break
         acc += len(al(ln))
         if hit:
@@ -4435,8 +4470,8 @@ def _simulate_inner(lines, sents, band):
         lines = inv_cop_join(lines, sents)
     if LINE_END:
         lines = line_end_join(lines, sents)
-    if W99:
-        lines = w99_join(lines, sents)
+    if W99 or W104:
+        lines = w99_join(lines, sents)     # SEAM_W99 / SEAM_W104 input breaks
     if GEN_MOVE:
         lines = move_gen_breaks(lines, sents)
     out, added = _simulate_all(lines, sents, band)
@@ -5279,6 +5314,26 @@ def calibrate_new(get):
         ty_, s_, i_ = next((ty, s0, i0) for oo, ty, s0, i0 in v_.cands if oo == o_)
         w_ = score(v_, 0, o_, len(al(j_)), ty_, s_, i_)[2]
         assert not any(x.startswith("join-default") for x in w_), f"calibration: SEAM_W96 1 Ne 4:36 takes no purpose join ({w_})"
+        globals()["CURRENT_VERSE"] = None
+    # SEAM_W104 (atu-method 2026-12-04): must-find 2 Ne 21:10, 2 Ne 25:28, Mosiah 3:24, Mosiah 17:10, Alma 39:8, Mormon 3:16,
+    # Ether 5:4 joined at the role phrase; Stan's Mosiah 18:9 "stand as witnesses" stays joined; must-not Alma 37:14, Ether
+    # 2:7, Mosiah 21:35, Mosiah 18:10 (both bands)
+    if W104:
+        def w104_run(bk, cv, on, band="oral"):
+            globals()["W104"] = on
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            try:
+                return [x.strip() for x in simulate(*get(bk, cv), band)[0]]
+            finally:
+                globals()["W104"] = True
+        for bk, cv in (("2nephi", (21, 10)), ("2nephi", (25, 28)), ("mosiah", (3, 24)), ("mosiah", (17, 10)), ("alma", (39, 8)),
+                       ("mormon", (3, 16)), ("ether", (5, 4)), ("mosiah", (18, 9))):
+            out_ = w104_run(bk, cv, True)
+            assert not any(re.search(r"\b(stand|stood)\b[^,;]*$", x) and nx.lower().startswith(("as ", "for "))
+                           for x, nx in zip(out_, out_[1:])), f"calibration: SEAM_W104 must join {bk} {cv} at the role phrase ({out_})"
+        for bk, cv in (("alma", (37, 14)), ("ether", (2, 7)), ("mosiah", (21, 35)), ("mosiah", (18, 10))):
+            for band in BANDS:
+                assert w104_run(bk, cv, True, band) == w104_run(bk, cv, False, band), f"calibration: SEAM_W104 must leave {bk} {cv} ({band})"
         globals()["CURRENT_VERSE"] = None
     # SEAM_W99 (atu-method 2026-12-04): must-find Jacob 4:4, Alma 61:1, Hel 14:3, Hel 14:4 joined at the measure / time
     # noun; must-not 3 Ne 19:2, Enos 1:8, Alma 8:27, Alma 57:12, Hel 13:9, Hel 2:1 (the time phrase belongs to the verb)
