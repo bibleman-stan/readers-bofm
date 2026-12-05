@@ -3801,6 +3801,57 @@ def frame_tail(ws):
                                                       and not (len(ws) >= 6 and ws[-6] == "that"))
 
 
+# SEAM_W102 (atu-nlp-wiki w102, audited c69536e; framework l.161 / l.160: "Past the outer bound (Marschall L2, 35 syllables
+# …)"): the bound is counted in SYLLABLES, the frame-marker words ("And it came to pass") not counted; a line of exactly 35
+# is within it. Past it the forced split takes the seam the weights score highest (rank only breaks ties) - the rank-first
+# key below the bound is untouched. Syllables: the CMU Pronouncing Dictionary (package `pronouncing`, installed with Stan's
+# OK 2026-12-04), the LOWER count where it gives two ("trials" 1 / 2: the generous reading for the bound); words it lacks
+# (names, archaic forms: Zarahemla, wherewith, hath-forms) by the stated fallback, a vowel-group count with silent -e and
+# -ed / -es adjustments. W102_FALLBACK logs every fallback word
+W102 = os.environ.get("SEAM_W102", "0") == "1"
+W102_SYL = int(os.environ.get("SEAM_W102_SYL", "35"))
+W102_FALLBACK = Counter()
+_SYL_CACHE = {}
+
+
+def _syl_fallback(w):
+    w = re.sub(r"[^a-z]", "", w.lower())
+    if not w:
+        return 0
+    n = len(re.findall(r"[aeiouy]+", w))
+    if w.endswith("e") and not w.endswith(("le", "ee", "ye")) and n > 1:
+        n -= 1                                     # silent final e ("wherefore")
+    if w.endswith("ed") and not w.endswith(("ted", "ded")) and n > 1:
+        n -= 1                                     # -ed after a non-t/d ("called")
+    if w.endswith("es") and not re.search(r"(s|x|z|ch|sh|ce|ge)es$", w) and n > 1:
+        n -= 1
+    return max(n, 1)
+
+
+def syllables(word):
+    """SEAM_W102: syllables of one word - the CMU dictionary's lower count, else the stated fallback."""
+    w = re.sub(r"[^A-Za-z']", "", word).lower().strip("'")
+    if not w:
+        return 0
+    if w in _SYL_CACHE:
+        return _SYL_CACHE[w]
+    import pronouncing
+    ph = pronouncing.phones_for_word(w)
+    if ph:
+        n = min(pronouncing.syllable_count(x) for x in ph)
+    else:
+        n = _syl_fallback(w); W102_FALLBACK[w] += 1
+    _SYL_CACHE[w] = n
+    return n
+
+
+def line_syllables(words):
+    """SEAM_W102: a line's syllables, its "And it came to pass" frame not counted (m103 / a73)."""
+    words = [w for w in words if re.sub(r"[^A-Za-z]", "", w)]
+    k = frame_words(words)
+    return sum(syllables(w) for x in words[k:] for w in re.split(r"[-–—]+", x) if w)
+
+
 def frame_words(words):
     """a73: how many of these words (no punctuation) are the "And it came to pass" frame at their start."""
     k = 0
@@ -3923,6 +3974,13 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     elif AICTP_JOIN:
         text_words -= frame_words(span_words)        # a73: the frame is not part of the word count
     p = pressure(band, text_words)
+    # SEAM_W102: past the bound only above 35 syllables; a line within it keeps the top pressure, never a forced split
+    if W102:
+        syl_ = line_syllables(span_words)
+        if syl_ > W102_SYL:
+            p = None
+        elif p is None:
+            p = pressure(band, OUTER)
     sa_under = SA_ON("under") and p == 0          # m87: under the span only clause seams are tried
     if (p == 0 and not sa_under) or depth > 12:
         return [(a, b, None)]
@@ -3955,6 +4013,9 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         # balance, then the earlier seam: a weak seam is never taken while a clause seam in the same
         # line goes unused (blind reading audit, 2026-12-02)
         key = (rank, sc, -abs(n1 - n2), -o)
+        if W102 and p is None:
+            # w102 (l.161): past the bound, "the licensed, guarded seam the weights score highest"; rank only breaks ties
+            key = (sc, rank, -abs(n1 - n2), -o)
         if REL_END:
             entries.append((key, o, sc, why, s, i, tys))
         elif best is None or key > best[0]:
@@ -5376,6 +5437,23 @@ def calibrate_new(get):
         w_ = score(v_, 0, o_, len(al(j_)), ty_, s_, i_)[2]
         assert not any(x.startswith("join-default") for x in w_), f"calibration: SEAM_W96 1 Ne 4:36 takes no purpose join ({w_})"
         globals()["CURRENT_VERSE"] = None
+    # SEAM_W102 (atu-method 2026-12-04): Alma 38:5's 35-syllable line 2 is within the bound; Alma 12:15 and 12:17 hold; the
+    # syllable count meets the hand counts it was given (Alma 38:5 line 2 = 35)
+    if W102:
+        l2 = "even so much ye shall be delivered out of your trials, and your troubles, and your afflictions, and ye shall be lifted up at the last day."
+        # atu-method's hand count: 35, or 34 with "trials" as one syllable - the lower count this counter takes
+        assert line_syllables(l2.split()) in (34, 35), f"calibration: SEAM_W102 Alma 38:5 line 2 is 34-35 syllables ({line_syllables(l2.split())})"
+        def w102_run(bk, cv, on, band="oral"):
+            globals()["W102"] = on
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            try:
+                return [x.strip() for x in simulate(*get(bk, cv), band)[0]]
+            finally:
+                globals()["W102"] = True
+        # (within the bound means not FORCED to split; ordinary scoring may still split a line - Alma 38:5 is Stan's pin)
+        for bk, cv in (("alma", (12, 15)), ("alma", (12, 17))):
+            assert w102_run(bk, cv, True) == w102_run(bk, cv, False), f"calibration: SEAM_W102 must hold {bk} {cv}"
+        globals()["CURRENT_VERSE"] = None
     # SEAM_WHERE_REL (atu-method 2026-12-04): must-find 1 Ne 5:8, 1 Ne 17:3, 3 Ne 27:3, Alma 61:21 re-attached on the noun;
     # must-not 2 Ne 31:6 (after a vocative), 3 Ne 12:13 (a question)
     if WHERE_REL:
@@ -6761,7 +6839,14 @@ def main():
     def get(book, cv):
         pub, p = load(book)
         return pub[cv], p.get(cv, [])
-    calibrate_new(get)
+    # SEAM_REACH_MODE (reach reports only, never a publish): a calibration conflict is printed as a finding instead of
+    # stopping the run, so a switch's reach can be measured where it collides with an existing must (w102 x M119 R4)
+    try:
+        calibrate_new(get)
+    except AssertionError as e:
+        if os.environ.get("SEAM_REACH_MODE", "0") != "1":
+            raise
+        print(f"REACH MODE - CALIBRATION CONFLICT (a finding, not a pass; later calibrations not run): {e}")
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
         for book, cv in list(ANCHORS_SPLIT):
