@@ -1,0 +1,308 @@
+# SEAM_W48_CLAUSE reach lines (our lines only; Skousen's are in Stan's private folder)
+
+## oral
+== 1nephi 5:17
+  before: And now when my father saw all these things, / he was filled with the Spirit, and began to prophesy concerning his seed--
+  after : And now when my father saw all these things, / he was filled with the Spirit, / and began to prophesy concerning his seed--
+== 1nephi 10:8
+  before: Yea, even he should go forth and cry in the wilderness: / Prepare ye the way of the Lord, and make his paths straight; / for there standeth one among you whom ye know not; / and he is mightier than I, whose shoe's latchet I am not worthy to unloose. / And much spake my father concerning this thing.
+  after : Yea, even he should go forth and cry in the wilderness: / Prepare ye the way of the Lord, / and make his paths straight; / for there standeth one among you whom ye know not; / and he is mightier than I, whose shoe's latchet I am not worthy to unloose. / And much spake my father concerning this thing.
+== 1nephi 17:20
+  before: And thou art like unto our father, led away by the foolish imaginations of his heart; / yea, he hath led us out of the land of Jerusalem, / and we have wandered in the wilderness for these many years; / and our women have toiled, / being big with child; / and they have borne children in the wilderness and suffered all things, / save it were death; / and it would have been better that they had died / before they came out of Jerusalem than to have suffered these afflictions.
+  after : And thou art like unto our father, led away by the foolish imaginations of his heart; / yea, he hath led us out of the land of Jerusalem, / and we have wandered in the wilderness for these many years; / and our women have toiled, / being big with child; / and they have borne children in the wilderness / and suffered all things, / save it were death; / and it would have been better that they had died / before they came out of Jerusalem than to have suffered these afflictions.
+== 1nephi 20:12
+  before: Hearken unto me, O Jacob, and Israel my called, / for I am he; / I am the first, / and I am also the last.
+  after : Hearken unto me, O Jacob, / and Israel my called, / for I am he; / I am the first, / and I am also the last.
+== 2nephi 15:25
+  before: Therefore, is the anger of the Lord kindled against his people, / and he hath stretched forth his hand against them, and hath smitten them; / and the hills did tremble, / and their carcasses were torn in the midst of the streets. / For all this his anger is not turned away, / but his hand is stretched out still.
+  after : Therefore, is the anger of the Lord kindled against his people, / and he hath stretched forth his hand against them, / and hath smitten them; / and the hills did tremble, / and their carcasses were torn in the midst of the streets. / For all this his anger is not turned away, / but his hand is stretched out still.
+== 2nephi 27:3
+  before: And all the nations that fight against Zion, and that distress her, shall be as a dream of a night vision; / yea, it shall be unto them, even as unto a hungry man which dreameth, / and behold he eateth / but he awaketh / and his soul is empty; / or like unto a thirsty man which dreameth, and behold he drinketh / but he awaketh / and behold he is faint, / and his soul hath appetite; / yea, even so shall the multitude of all the nations be that fight against Mount Zion.
+  after : And all the nations that fight against Zion, and that distress her, shall be as a dream of a night vision; / yea, it shall be unto them, even as unto a hungry man which dreameth, / and behold he eateth / but he awaketh / and his soul is empty; / or like unto a thirsty man which dreameth, / and behold he drinketh / but he awaketh / and behold he is faint, / and his soul hath appetite; / yea, even so shall the multitude of all the nations be that fight against Mount Zion.
+== 2nephi 29:5
+  before: O ye Gentiles, have ye remembered the Jews, mine ancient covenant people? / Nay; but ye have cursed them, and have hated them, / and have not sought to recover them. / But behold, I will return all these things upon your own heads; / for I the Lord have not forgotten my people.
+  after : O ye Gentiles, have ye remembered the Jews, mine ancient covenant people? / Nay; but ye have cursed them, / and have hated them, / and have not sought to recover them. / But behold, I will return all these things upon your own heads; / for I the Lord have not forgotten my people.
+== omni 1:26
+  before: And now, my beloved brethren, I would that ye should come unto Christ, who is the Holy One of Israel, / and partake of his salvation, and the power of his redemption. / Yea, come unto him, / and offer your whole souls / as an offering unto him, and continue in fasting and praying, / and endure to the end; / and as the Lord liveth / ye will be saved.
+  after : And now, my beloved brethren, I would that ye should come unto Christ, who is the Holy One of Israel, / and partake of his salvation, and the power of his redemption. / Yea, come unto him, / and offer your whole souls as an offering unto him, / and continue in fasting and praying, / and endure to the end; / and as the Lord liveth / ye will be saved.
+== mosiah 3:4
+  before: For the Lord hath heard thy prayers, and hath judged of thy righteousness, / and hath sent me to declare unto thee that thou mayest rejoice; and that thou mayest declare unto thy people, that they may also be filled with joy.
+  after : For the Lord hath heard thy prayers, / and hath judged of thy righteousness, / and hath sent me to declare unto thee that thou mayest rejoice; and that thou mayest declare unto thy people, that they may also be filled with joy.
+== mosiah 4:20
+  before: And behold, even at this time, ye have been calling on his name, and begging / for a remission of your sins. / And has he suffered that ye have begged in vain? / Nay; he has poured out his Spirit upon you, and has caused that your hearts should be filled with joy, / and has caused that your mouths should be stopped that ye could not find utterance, / so exceedingly great was your joy.
+  after : And behold, even at this time, ye have been calling on his name, and begging / for a remission of your sins. / And has he suffered that ye have begged in vain? / Nay; he has poured out his Spirit upon you, / and has caused that your hearts should be filled with joy, / and has caused that your mouths should be stopped that ye could not find utterance, / so exceedingly great was your joy.
+== mosiah 7:18
+  before: And it came to pass that when they had gathered themselves together that he spake unto them in this wise, saying: / O ye, my people, lift up your heads and be comforted; / for behold, the time is at hand, or is not far distant, / when we shall no longer be in subjection to our enemies, notwithstanding our many strugglings, / which have been in vain; / yet I trust there remaineth an effectual struggle to be made.
+  after : And it came to pass that when they had gathered themselves together that he spake unto them in this wise, saying: / O ye, my people, lift up your heads / and be comforted; / for behold, the time is at hand, or is not far distant, / when we shall no longer be in subjection to our enemies, notwithstanding our many strugglings, / which have been in vain; / yet I trust there remaineth an effectual struggle to be made.
+== mosiah 9:1
+  before: I, Zeniff, having been taught in all the language of the Nephites, / and having had a knowledge of the land of Nephi, / or of the land of our fathers' first inheritance, / and having been sent as a spy among the Lamanites that I might spy out their forces, / that our army might come upon them and destroy them / --but when I saw that which was good among them / I was desirous that they should not be destroyed.
+  after : I, Zeniff, having been taught in all the language of the Nephites, / and having had a knowledge of the land of Nephi, / or of the land of our fathers' first inheritance, / and having been sent as a spy among the Lamanites that I might spy out their forces, / that our army might come upon them / and destroy them / --but when I saw that which was good among them / I was desirous that they should not be destroyed.
+== mosiah 12:25
+  before: And now Abinadi said unto them: / Are you priests, and pretend to teach this people, / and to understand the spirit of prophesying, / and yet desire to know of me what these things mean?
+  after : And now Abinadi said unto them: / Are you priests, / and pretend to teach this people, / and to understand the spirit of prophesying, / and yet desire to know of me what these things mean?
+== mosiah 12:29
+  before: And again he said unto them: / If ye teach the law of Moses / why do ye not keep it? / Why do ye set your hearts upon riches? / Why do ye commit whoredoms and spend your strength with harlots, / yea, and cause this people to commit sin, / that the Lord has cause to send me to prophesy against this people, / yea, even a great evil against this people?
+  after : And again he said unto them: / If ye teach the law of Moses / why do ye not keep it? / Why do ye set your hearts upon riches? / Why do ye commit whoredoms / and spend your strength with harlots, / yea, and cause this people to commit sin, / that the Lord has cause to send me to prophesy against this people, / yea, even a great evil against this people?
+== mosiah 13:19
+  before: For in six days the Lord made heaven and earth, and the sea, / and all that in them is; / wherefore the Lord blessed the sabbath day, and hallowed it.
+  after : For in six days the Lord made heaven and earth, and the sea, / and all that in them is; / wherefore the Lord blessed the sabbath day, / and hallowed it.
+== mosiah 17:17
+  before: Yea, and ye shall be smitten on every hand, and shall be driven and scattered to and fro, / even as a wild flock is driven by wild and ferocious beasts.
+  after : Yea, and ye shall be smitten on every hand, / and shall be driven and scattered to and fro, / even as a wild flock is driven by wild and ferocious beasts.
+== mosiah 19:29
+  before: And now king Limhi did have continual peace in his kingdom for the space of two years, / that the Lamanites did not molest them nor seek to destroy them.
+  after : And now king Limhi did have continual peace in his kingdom for the space of two years, / that the Lamanites did not molest them / nor seek to destroy them.
+== mosiah 23:17
+  before: And it came to pass that none received authority to preach or to teach / except it were by him from God. / Therefore he consecrated all their priests and all their teachers; / and none were consecrated / except they were just men.
+  after : And it came to pass that none received authority to preach / or to teach / except it were by him from God. / Therefore he consecrated all their priests and all their teachers; / and none were consecrated / except they were just men.
+== mosiah 27:7
+  before: And the Lord did visit them and prosper them, / and they became a large and wealthy people.
+  after : And the Lord did visit them / and prosper them, / and they became a large and wealthy people.
+== mosiah 27:19
+  before: And now the astonishment of Alma was so great that he became dumb, that he could not open his mouth; / yea, and he became weak, even that he could not move his hands; / therefore he was taken by those that were with him, and carried helpless, / even until he was laid before his father.
+  after : And now the astonishment of Alma was so great that he became dumb, that he could not open his mouth; / yea, and he became weak, even that he could not move his hands; / therefore he was taken by those that were with him, / and carried helpless, even until he was laid before his father.
+== alma 1:30
+  before: And thus, in their prosperous circumstances, / they did not send away any who were naked, or that were hungry, or that were athirst, or that were sick, / or that had not been nourished; / and they did not set their hearts upon riches; / therefore they were liberal to all, both old and young, both bond and free, / both male and female, whether out of the church or in the church, having no respect to persons as to those who stood in need.
+  after : And thus, in their prosperous circumstances, they did not send away any who were naked, / or that were hungry, / or that were athirst, / or that were sick, or that had not been nourished; / and they did not set their hearts upon riches; / therefore they were liberal to all, both old and young, both bond and free, / both male and female, whether out of the church or in the church, having no respect to persons as to those who stood in need.
+== alma 3:2
+  before: Now many women and children had been slain with the sword, and also many of their flocks and their herds; / and also many of their fields of grain were destroyed, / for they were trodden down by the hosts of men.
+  after : Now many women and children had been slain with the sword, / and also many of their flocks and their herds; / and also many of their fields of grain were destroyed, / for they were trodden down by the hosts of men.
+== alma 8:32
+  before: And it came to pass that they went forth and began to preach / and to prophesy unto the people, according to the spirit and power which the Lord had given them.
+  after : And it came to pass that they went forth / and began to preach / and to prophesy unto the people, according to the spirit and power which the Lord had given them.
+== alma 12:1
+  before: Now Alma, seeing that the words of Amulek had silenced Zeezrom, / for he beheld that Amulek had caught him in his lying and deceiving to destroy him, / and seeing that he began to tremble under a consciousness of his guilt, / he opened his mouth / and began to speak unto him, and to establish the words of Amulek, / and to explain things beyond, / or to unfold the scriptures beyond that which Amulek had done.
+  after : Now Alma, seeing that the words of Amulek had silenced Zeezrom, / for he beheld that Amulek had caught him in his lying / and deceiving to destroy him, / and seeing that he began to tremble under a consciousness of his guilt, / he opened his mouth / and began to speak unto him, and to establish the words of Amulek, / and to explain things beyond, / or to unfold the scriptures beyond that which Amulek had done.
+== alma 12:31
+  before: Wherefore, he gave commandments unto men, / they having first transgressed the first commandments as to things which were temporal, / and becoming as gods, / knowing good from evil, / placing themselves in a state to act, / or being placed in a state to act according to their wills and pleasures, / whether to do evil or to do good--
+  after : Wherefore, he gave commandments unto men, / they having first transgressed the first commandments as to things which were temporal, / and becoming as gods, / knowing good from evil, / placing themselves in a state to act, / or being placed in a state to act according to their wills and pleasures, / whether to do evil / or to do good--
+== alma 17:34
+  before: Therefore, they did as Ammon commanded them, / and he went forth and stood to contend with those who stood by the waters of Sebus; / and they were in number not a few.
+  after : Therefore, they did as Ammon commanded them, / and he went forth / and stood to contend with those who stood by the waters of Sebus; / and they were in number not a few.
+== alma 19:2
+  before: Now the queen having heard of the fame of Ammon, / therefore she sent and desired that he should come in unto her.
+  after : Now the queen having heard of the fame of Ammon, / therefore she sent / and desired that he should come in unto her.
+== alma 19:17
+  before: Thus, having been converted to the Lord, and never having made it known, / therefore, when she saw that all the servants of Lamoni had fallen to the earth, / and also her mistress, the queen, and the king, and Ammon lay prostrate upon the earth, / she knew that it was the power of God; / and supposing that this opportunity, / by making known unto the people what had happened among them, / that by beholding this scene / it would cause them to believe in the power of God, / therefore she ran forth from house to house, / making it known unto the people.
+  after : Thus, having been converted to the Lord, / and never having made it known, / therefore, when she saw that all the servants of Lamoni had fallen to the earth, / and also her mistress, the queen, and the king, and Ammon lay prostrate upon the earth, / she knew that it was the power of God; / and supposing that this opportunity, / by making known unto the people what had happened among them, / that by beholding this scene / it would cause them to believe in the power of God, / therefore she ran forth from house to house, / making it known unto the people.
+== alma 19:18
+  before: And they began to assemble themselves together unto the house of the king. / And there came a multitude, and to their astonishment, they beheld the king, / and the queen, and their servants prostrate upon the earth, / and they all lay there / as though they were dead; / and they also saw Ammon, / and behold, he was a Nephite.
+  after : And they began to assemble themselves together unto the house of the king. / And there came a multitude, / and to their astonishment, they beheld the king, / and the queen, and their servants prostrate upon the earth, / and they all lay there / as though they were dead; / and they also saw Ammon, / and behold, he was a Nephite.
+== alma 19:30
+  before: And when she had said this, she clasped her hands, / being filled with joy, / speaking many words which were not understood; / and when she had done this, / she took the king, Lamoni, by the hand, and behold he arose / and stood upon his feet.
+  after : And when she had said this, she clasped her hands, / being filled with joy, / speaking many words which were not understood; / and when she had done this, / she took the king, Lamoni, by the hand, / and behold he arose / and stood upon his feet.
+== alma 22:17
+  before: And it came to pass that when Aaron had said these words, / the king did bow down before the Lord, upon his knees; / yea, even he did prostrate himself upon the earth, and cried mightily, saying:
+  after : And it came to pass that when Aaron had said these words, / the king did bow down before the Lord, upon his knees; / yea, even he did prostrate himself upon the earth, / and cried mightily, saying:
+== alma 30:16
+  before: Ye look forward and say that ye see a remission of your sins. / But behold, it is the effect of a frenzied mind; / and this derangement of your minds comes / because of the traditions of your fathers, which lead you away into a belief of things which are not so.
+  after : Ye look forward / and say that ye see a remission of your sins. / But behold, it is the effect of a frenzied mind; / and this derangement of your minds comes / because of the traditions of your fathers, which lead you away into a belief of things which are not so.
+== alma 30:52
+  before: And Korihor put forth his hand and wrote, saying: / I know that I am dumb, / for I cannot speak; / and I know that nothing save it were the power of God / could bring this upon me; / yea, and I always knew that there was a God.
+  after : And Korihor put forth his hand / and wrote, saying: / I know that I am dumb, / for I cannot speak; / and I know that nothing save it were the power of God / could bring this upon me; / yea, and I always knew that there was a God.
+== alma 31:26
+  before: And he lifted up his voice to heaven, and cried, saying: / O, how long, / O Lord, wilt thou suffer that thy servants shall dwell here below in the flesh, to behold such gross wickedness among the children of men?
+  after : And he lifted up his voice to heaven, / and cried, saying: / O, how long, / O Lord, wilt thou suffer that thy servants shall dwell here below in the flesh, to behold such gross wickedness among the children of men?
+== alma 32:19
+  before: And now, how much more cursed / is he that knoweth the will of God and doeth it not, than he that only believeth, or only hath cause to believe, / and falleth into transgression?
+  after : And now, how much more cursed / is he that knoweth the will of God and doeth it not, than he that only believeth, / or only hath cause to believe, / and falleth into transgression?
+== alma 32:30
+  before: But behold, as the seed swelleth, and sprouteth, and beginneth to grow, / then you must needs say that the seed is good; for behold it swelleth, and sprouteth, and beginneth to grow. / And now, behold, will not this strengthen your faith? / Yea, it will strengthen your faith: / for ye will say / I know that this is a good seed; / for behold it sprouteth and beginneth to grow.
+  after : But behold, as the seed swelleth, and sprouteth, and beginneth to grow, / then you must needs say that the seed is good; for behold it swelleth, and sprouteth, / and beginneth to grow. / And now, behold, will not this strengthen your faith? / Yea, it will strengthen your faith: / for ye will say / I know that this is a good seed; / for behold it sprouteth and beginneth to grow.
+== alma 35:15
+  before: Now Alma, being grieved for the iniquity of his people, / yea for the wars, / and the bloodsheds, and the contentions which were among them; / and having been to declare the word, or sent to declare the word, among all the people in every city; / and seeing that the hearts of the people began to wax hard, / and that they began to be offended because of the strictness of the word, / his heart was exceedingly sorrowful.
+  after : Now Alma, being grieved for the iniquity of his people, / yea for the wars, / and the bloodsheds, and the contentions which were among them; / and having been to declare the word, / or sent to declare the word, among all the people in every city; / and seeing that the hearts of the people began to wax hard, / and that they began to be offended because of the strictness of the word, / his heart was exceedingly sorrowful.
+== alma 36:26
+  before: For because of the word which he has imparted unto me, behold, many have been born of God, and have tasted / as I have tasted, / and have seen eye to eye / as I have seen; / therefore they do know of these things of which I have spoken, as I do know; / and the knowledge which I have is of God.
+  after : For because of the word which he has imparted unto me, behold, many have been born of God, / and have tasted / as I have tasted, / and have seen eye to eye / as I have seen; / therefore they do know of these things of which I have spoken, as I do know; / and the knowledge which I have is of God.
+== alma 41:14
+  before: Therefore, my son, see that you are merciful unto your brethren; deal justly, judge righteously, and do good continually; / and if ye do all these things / then shall ye receive your reward; / yea, ye shall have mercy restored unto you again; / ye shall have justice restored unto you again; / ye shall have a righteous judgment restored unto you again; / and ye shall have good rewarded unto you again.
+  after : Therefore, my son, see that you are merciful unto your brethren; deal justly, / judge righteously, and do good continually; / and if ye do all these things / then shall ye receive your reward; / yea, ye shall have mercy restored unto you again; / ye shall have justice restored unto you again; / ye shall have a righteous judgment restored unto you again; / and ye shall have good rewarded unto you again.
+== alma 42:23
+  before: But God ceaseth not to be God, / and mercy claimeth / the penitent, and mercy cometh because of the atonement; and the atonement bringeth to pass the resurrection of the dead; / and the resurrection of the dead bringeth back men into the presence of God; / and thus they are restored into his presence, to be judged according to their works, according to the law and justice.
+  after : But God ceaseth not to be God, / and mercy claimeth / the penitent, and mercy cometh because of the atonement; / and the atonement bringeth to pass the resurrection of the dead; / and the resurrection of the dead bringeth back men into the presence of God; / and thus they are restored into his presence, to be judged according to their works, according to the law and justice.
+== alma 45:14
+  before: But whosoever remaineth, and is not destroyed in that great and dreadful day, / shall be numbered among the Lamanites, / and shall become like unto them, / all, save it be a few who shall be called the disciples of the Lord; / and them shall the Lamanites pursue / even until they shall become extinct. / And now, because of iniquity, this prophecy shall be fulfilled.
+  after : But whosoever remaineth, / and is not destroyed in that great and dreadful day, / shall be numbered among the Lamanites, / and shall become like unto them, / all, save it be a few who shall be called the disciples of the Lord; / and them shall the Lamanites pursue / even until they shall become extinct. / And now, because of iniquity, this prophecy shall be fulfilled.
+== alma 47:27
+  before: And it came to pass that Amalickiah commanded that his armies should march forth / and see what had happened to the king; / and when they had come to the spot, / and found the king lying in his gore, / Amalickiah pretended to be wroth, and said: / Whosoever loved the king, / let him go forth, and pursue his servants that they may be slain.
+  after : And it came to pass that Amalickiah commanded that his armies should march forth / and see what had happened to the king; / and when they had come to the spot, / and found the king lying in his gore, / Amalickiah pretended to be wroth, and said: / Whosoever loved the king, / let him go forth, / and pursue his servants that they may be slain.
+== helaman 3:9
+  before: And the people who were in the land northward did dwell in tents, and in houses of cement, / and they did suffer whatsoever tree should spring up upon the face of the land that it should grow up, / that in time they might have timber to build their houses, / yea, their cities, and their temples, and their synagogues, and their sanctuaries, and all manner of their buildings.
+  after : And the people who were in the land northward did dwell in tents, / and in houses of cement, / and they did suffer whatsoever tree should spring up upon the face of the land that it should grow up, / that in time they might have timber to build their houses, / yea, their cities, and their temples, and their synagogues, and their sanctuaries, and all manner of their buildings.
+== helaman 4:13
+  before: And because of this their great wickedness, and their boastings in their own strength, they were left in their own strength; / therefore they did not prosper, but were afflicted and smitten, and driven before the Lamanites, / until they had lost possession of almost all their lands.
+  after : And because of this their great wickedness, and their boastings in their own strength, they were left in their own strength; / therefore they did not prosper, / but were afflicted and smitten, and driven before the Lamanites, / until they had lost possession of almost all their lands.
+== helaman 5:25
+  before: For they saw that the Lamanites durst not lay their hands upon them; / neither durst they come near unto them, but stood / as if they were struck dumb with amazement.
+  after : For they saw that the Lamanites durst not lay their hands upon them; / neither durst they come near unto them, / but stood as if they were struck dumb with amazement.
+== helaman 9:6
+  before: Now, immediately when the judge had been murdered-- / he being stabbed by his brother by a garb of secrecy, / and he fled, / and the servants ran and told the people, / raising the cry of murder among them;
+  after : Now, immediately when the judge had been murdered-- / he being stabbed by his brother by a garb of secrecy, / and he fled, / and the servants ran / and told the people, / raising the cry of murder among them;
+== helaman 9:33
+  before: And then shall he tremble, and shall look pale, / even as if death had come upon him.
+  after : And then shall he tremble, / and shall look pale, / even as if death had come upon him.
+== helaman 10:9
+  before: And if ye shall say unto this mountain, / Be thou cast down and become smooth, / it shall be done.
+  after : And if ye shall say unto this mountain, / Be thou cast down / and become smooth, / it shall be done.
+== helaman 11:16
+  before: And now, O Lord, wilt thou turn away thine anger, and try again / if they will serve thee? / And if so, O Lord, / thou canst bless them according to thy words which thou hast said.
+  after : And now, O Lord, wilt thou turn away thine anger, / and try again if they will serve thee? / And if so, O Lord, / thou canst bless them according to thy words which thou hast said.
+== helaman 14:15
+  before: For behold, he surely must die / that salvation may come; / yea, it behooveth him and becometh expedient that he dieth, / to bring to pass the resurrection of the dead, / that thereby men may be brought into the presence of the Lord.
+  after : For behold, he surely must die / that salvation may come; / yea, it behooveth him / and becometh expedient that he dieth, / to bring to pass the resurrection of the dead, / that thereby men may be brought into the presence of the Lord.
+== helaman 15:12
+  before: Yea, I say unto you, that in the latter times / the promises of the Lord have been extended to our brethren, the Lamanites; / and notwithstanding the many afflictions which they shall have, and notwithstanding they shall be driven to / and fro upon the face of the earth, and be hunted, / and shall be smitten and scattered abroad, / having no place for refuge, / the Lord shall be merciful unto them.
+  after : Yea, I say unto you, that in the latter times / the promises of the Lord have been extended to our brethren, the Lamanites; / and notwithstanding the many afflictions which they shall have, and notwithstanding they shall be driven to and fro upon the face of the earth, / and be hunted, / and shall be smitten and scattered abroad, / having no place for refuge, / the Lord shall be merciful unto them.
+== 3nephi 6:4
+  before: And they began again to prosper and to wax great; / and the twenty and sixth and seventh years passed away, / and there was great order in the land; / and they had formed their laws according to equity and justice.
+  after : And they began again to prosper / and to wax great; / and the twenty and sixth and seventh years passed away, / and there was great order in the land; / and they had formed their laws according to equity and justice.
+== 3nephi 8:1
+  before: And now it came to pass that according to our record, and we know our record to be true, / for behold, it was a just man who did keep the record / --for he truly did many miracles in the name of Jesus; / and there was not any man who could do a miracle in the name of Jesus / save he were cleansed every whit from his iniquity--
+  after : And now it came to pass that according to our record, / and we know our record to be true, / for behold, it was a just man who did keep the record / --for he truly did many miracles in the name of Jesus; / and there was not any man who could do a miracle in the name of Jesus / save he were cleansed every whit from his iniquity--
+== 3nephi 12:1
+  before: And it came to pass that when Jesus had spoken these words unto Nephi, / and to those who had been called, / (now the number of them who had been called, and received power and authority / to baptize, was twelve) / and behold, he stretched forth his hand unto the multitude, / and cried unto them, saying: / Blessed are ye / if ye shall give heed unto the words of these twelve whom I have chosen from among you to minister unto you, / and to be your servants; / and unto them I have given power that they may baptize you with water; / and after that ye are baptized with water, behold, I will baptize you with fire / and with the Holy Ghost; / therefore blessed are ye / if ye shall believe in me and be baptized, / after that ye have seen me and know that I am.
+  after : And it came to pass that when Jesus had spoken these words unto Nephi, / and to those who had been called, / (now the number of them who had been called, and received power and authority / to baptize, was twelve) / and behold, he stretched forth his hand unto the multitude, / and cried unto them, saying: / Blessed are ye / if ye shall give heed unto the words of these twelve whom I have chosen from among you to minister unto you, / and to be your servants; / and unto them I have given power that they may baptize you with water; / and after that ye are baptized with water, behold, I will baptize you with fire / and with the Holy Ghost; / therefore blessed are ye / if ye shall believe in me and be baptized, / after that ye have seen me / and know that I am.
+== 3nephi 15:9
+  before: Behold, I am the law, and the light. / Look unto me, and endure to the end, / and ye shall live; / for unto him that endureth to the end will I give eternal life.
+  after : Behold, I am the law, and the light. / Look unto me, / and endure to the end, / and ye shall live; / for unto him that endureth to the end will I give eternal life.
+== 3nephi 15:24
+  before: But behold, ye have both heard my voice, and seen me; / and ye are my sheep, / and ye are numbered among those whom the Father hath given me.
+  after : But behold, ye have both heard my voice, / and seen me; / and ye are my sheep, / and ye are numbered among those whom the Father hath given me.
+== 3nephi 19:12
+  before: And he came up out of the water and began to baptize. / And he baptized all those whom Jesus had chosen.
+  after : And he came up out of the water / and began to baptize. / And he baptized all those whom Jesus had chosen.
+== 3nephi 26:16
+  before: Behold, it came to pass on the morrow that the multitude gathered themselves together, / and they both saw and heard these children; / yea, even babes did open their mouths and utter marvelous things; / and the things which they did utter were forbidden that there should not any man write them.
+  after : Behold, it came to pass on the morrow that the multitude gathered themselves together, / and they both saw and heard these children; / yea, even babes did open their mouths / and utter marvelous things; / and the things which they did utter were forbidden that there should not any man write them.
+== 4nephi 1:6
+  before: And thus did the thirty and eighth year pass away, and also the thirty and ninth, / and forty and first, and the forty and second, / yea, even until forty and nine years had passed away, and also the fifty and first, / and the fifty and second; / yea, and even until fifty and nine years had passed away.
+  after : And thus did the thirty and eighth year pass away, and also the thirty and ninth, / and forty and first, and the forty and second, / yea, even until forty and nine years had passed away, / and also the fifty and first, and the fifty and second; / yea, and even until fifty and nine years had passed away.
+== 4nephi 1:10
+  before: And now, behold, it came to pass that the people of Nephi did wax strong, and did multiply exceedingly fast, / and became an exceedingly fair and delightsome people.
+  after : And now, behold, it came to pass that the people of Nephi did wax strong, / and did multiply exceedingly fast, / and became an exceedingly fair and delightsome people.
+== 4nephi 1:14
+  before: And it came to pass that the seventy and first year passed away, and also the seventy and second year, / yea, and in fine, till the seventy and ninth year had passed away; / yea, even an hundred years had passed away, / and the disciples of Jesus, whom he had chosen, had all gone to the paradise of God, / save it were the three who should tarry; / and there were other disciples ordained in their stead; / and also many of that generation had passed away.
+  after : And it came to pass that the seventy and first year passed away, / and also the seventy and second year, / yea, and in fine, till the seventy and ninth year had passed away; / yea, even an hundred years had passed away, / and the disciples of Jesus, whom he had chosen, had all gone to the paradise of God, / save it were the three who should tarry; / and there were other disciples ordained in their stead; / and also many of that generation had passed away.
+== mormon 2:14
+  before: And they did not come unto Jesus with broken hearts and contrite spirits, / but they did curse God, and wish to die. / Nevertheless they would struggle with the sword for their lives.
+  after : And they did not come unto Jesus with broken hearts and contrite spirits, / but they did curse God, / and wish to die. / Nevertheless they would struggle with the sword for their lives.
+== ether 3:4
+  before: And I know, O Lord, that thou hast all power, and can do / whatsoever thou wilt for the benefit of man; / therefore touch these stones, / O Lord, with thy finger, / and prepare them that they may shine forth in darkness; / and they shall shine forth unto us in the vessels which we have prepared, that we may have light / while we shall cross the sea.
+  after : And I know, O Lord, that thou hast all power, / and can do / whatsoever thou wilt for the benefit of man; / therefore touch these stones, / O Lord, with thy finger, / and prepare them that they may shine forth in darkness; / and they shall shine forth unto us in the vessels which we have prepared, that we may have light / while we shall cross the sea.
+== ether 12:25
+  before: Thou hast also made our words powerful and great, / even that we cannot write them; / wherefore, when we write / we behold our weakness, and stumble because of the placing of our words; / and I fear lest the Gentiles shall mock at our words.
+  after : Thou hast also made our words powerful and great, / even that we cannot write them; / wherefore, when we write / we behold our weakness, / and stumble because of the placing of our words; / and I fear lest the Gentiles shall mock at our words.
+== moroni 10:6
+  before: And whatsoever thing is good is just and true; / wherefore, nothing that is good denieth the Christ, but acknowledgeth that he is.
+  after : And whatsoever thing is good is just and true; / wherefore, nothing that is good denieth the Christ, / but acknowledgeth that he is.
+
+## silent
+== 1nephi 8:26
+  before: And I also cast my eyes round about, and beheld, on the other side of the river of water, / a great and spacious building; / and it stood as it were in the air, high above the earth.
+  after : And I also cast my eyes round about, / and beheld, on the other side of the river of water, a great and spacious building; / and it stood as it were in the air, high above the earth.
+== 1nephi 15:11
+  before: Do ye not remember the things which the Lord hath said?--If ye will not harden your hearts, / and ask me in faith, believing that ye shall receive, with diligence in keeping my commandments, / surely these things shall be made known unto you.
+  after : Do ye not remember the things which the Lord hath said?--If ye will not harden your hearts, / and ask me in faith, / believing that ye shall receive, with diligence in keeping my commandments, / surely these things shall be made known unto you.
+== 1nephi 18:15
+  before: And it came to pass that we were about to be swallowed up in the depths of the sea. / And after we had been driven back upon the waters for the space of four days, / my brethren began to see that the judgments of God were upon them, / and that they must perish save that they should repent of their iniquities; / wherefore, they came unto me, and loosed the bands which were upon my wrists, / and behold they had swollen exceedingly; / and also mine ankles were much swollen, / and great was the soreness thereof.
+  after : And it came to pass that we were about to be swallowed up in the depths of the sea. / And after we had been driven back upon the waters for the space of four days, / my brethren began to see that the judgments of God were upon them, / and that they must perish save that they should repent of their iniquities; / wherefore, they came unto me, / and loosed the bands which were upon my wrists, / and behold they had swollen exceedingly; / and also mine ankles were much swollen, / and great was the soreness thereof.
+== 1nephi 21:2
+  before: And he hath made my mouth like a sharp sword; / in the shadow of his hand hath he hid me, and made me a polished shaft; / in his quiver hath he hid me;
+  after : And he hath made my mouth like a sharp sword; / in the shadow of his hand hath he hid me, / and made me a polished shaft; / in his quiver hath he hid me;
+== 2nephi 1:9
+  before: Wherefore, I, Lehi, have obtained a promise, that inasmuch as those whom the Lord God shall bring out of the land of Jerusalem shall keep his commandments, / they shall prosper upon the face of this land; / and they shall be kept from all other nations, that they may possess this land unto themselves. / And if it so be that they shall keep his commandments they shall be blessed upon the face of this land, / and there shall be none to molest them, / nor to take away the land of their inheritance; / and they shall dwell safely forever.
+  after : Wherefore, I, Lehi, have obtained a promise, that inasmuch as those whom the Lord God shall bring out of the land of Jerusalem shall keep his commandments, / they shall prosper upon the face of this land; / and they shall be kept from all other nations, that they may possess this land unto themselves. / And if it so be that they shall keep his commandments they shall be blessed upon the face of this land, / and there shall be none to molest them, nor to take away the land of their inheritance; / and they shall dwell safely forever.
+== jacob 7:26
+  before: And it came to pass that I, Jacob, began to be old; / and the record of this people being kept on the other plates of Nephi, wherefore, I conclude this record, / declaring that I have written according to the best of my knowledge, / by saying that the time passed away with us, and also our lives passed away like / as it were unto us a dream, / we being a lonesome / and a solemn people, wanderers, cast out from Jerusalem, born in tribulation, in a wilderness, / and hated of our brethren, which caused wars and contentions; / wherefore, we did mourn out our days.
+  after : And it came to pass that I, Jacob, began to be old; / and the record of this people being kept on the other plates of Nephi, wherefore, I conclude this record, / declaring that I have written according to the best of my knowledge, / by saying that the time passed away with us, / and also our lives passed away like / as it were unto us a dream, / we being a lonesome / and a solemn people, wanderers, cast out from Jerusalem, born in tribulation, in a wilderness, / and hated of our brethren, which caused wars and contentions; / wherefore, we did mourn out our days.
+== omni 1:26
+  before: And now, my beloved brethren, I would that ye should come unto Christ, who is the Holy One of Israel, / and partake of his salvation, and the power of his redemption. / Yea, come unto him, / and offer your whole souls as an offering unto him, and continue in fasting and praying, / and endure to the end; / and as the Lord liveth ye will be saved.
+  after : And now, my beloved brethren, I would that ye should come unto Christ, who is the Holy One of Israel, / and partake of his salvation, and the power of his redemption. / Yea, come unto him, / and offer your whole souls as an offering unto him, / and continue in fasting and praying, / and endure to the end; / and as the Lord liveth ye will be saved.
+== mosiah 3:9
+  before: And lo, he cometh unto his own, that salvation might come unto the children of men / even through faith on his name; / and even after all this they shall consider him a man, and say that he hath a devil, / and shall scourge him, and shall crucify him.
+  after : And lo, he cometh unto his own, that salvation might come unto the children of men / even through faith on his name; / and even after all this they shall consider him a man, / and say that he hath a devil, / and shall scourge him, and shall crucify him.
+== mosiah 4:20
+  before: And behold, even at this time, ye have been calling on his name, and begging / for a remission of your sins. / And has he suffered that ye have begged in vain? / Nay; he has poured out his Spirit upon you, and has caused that your hearts should be filled with joy, / and has caused that your mouths should be stopped that ye could not find utterance, / so exceedingly great was your joy.
+  after : And behold, even at this time, ye have been calling on his name, and begging / for a remission of your sins. / And has he suffered that ye have begged in vain? / Nay; he has poured out his Spirit upon you, / and has caused that your hearts should be filled with joy, / and has caused that your mouths should be stopped that ye could not find utterance, / so exceedingly great was your joy.
+== mosiah 12:25
+  before: And now Abinadi said unto them: / Are you priests, and pretend to teach this people, / and to understand the spirit of prophesying, and yet desire to know of me what these things mean?
+  after : And now Abinadi said unto them: / Are you priests, and pretend to teach this people, and to understand the spirit of prophesying, / and yet desire to know of me what these things mean?
+== mosiah 19:10
+  before: And it came to pass that the Lamanites did pursue them, and did overtake them, and began to slay them.
+  after : And it came to pass that the Lamanites did pursue them, / and did overtake them, and began to slay them.
+== mosiah 21:15
+  before: And now the Lord was slow to hear their cry because of their iniquities; / nevertheless the Lord did hear their cries, and began to soften the hearts of the Lamanites / that they began to ease their burdens; / yet the Lord did not see fit to deliver them out of bondage.
+  after : And now the Lord was slow to hear their cry because of their iniquities; / nevertheless the Lord did hear their cries, / and began to soften the hearts of the Lamanites / that they began to ease their burdens; / yet the Lord did not see fit to deliver them out of bondage.
+== mosiah 22:7
+  before: And I will go according to thy command and pay the last tribute of wine to the Lamanites, / and they will be drunken; / and we will pass through the secret pass on the left of their camp when they are drunken and asleep.
+  after : And I will go according to thy command / and pay the last tribute of wine to the Lamanites, / and they will be drunken; / and we will pass through the secret pass on the left of their camp when they are drunken and asleep.
+== alma 1:30
+  before: And thus, in their prosperous circumstances, / they did not send away any who were naked, or that were hungry, or that were athirst, or that were sick, / or that had not been nourished; / and they did not set their hearts upon riches; / therefore they were liberal to all, both old and young, both bond and free, / both male and female, whether out of the church or in the church, having no respect to persons as to those who stood in need.
+  after : And thus, in their prosperous circumstances, they did not send away any who were naked, / or that were hungry, or that were athirst, / or that were sick, or that had not been nourished; / and they did not set their hearts upon riches; / therefore they were liberal to all, both old and young, both bond and free, / both male and female, whether out of the church or in the church, having no respect to persons as to those who stood in need.
+== alma 3:2
+  before: Now many women and children had been slain with the sword, and also many of their flocks and their herds; / and also many of their fields of grain were destroyed, / for they were trodden down by the hosts of men.
+  after : Now many women and children had been slain with the sword, / and also many of their flocks and their herds; / and also many of their fields of grain were destroyed, / for they were trodden down by the hosts of men.
+== alma 8:13
+  before: Now when the people had said this, and withstood all his words, and reviled him, and spit upon him, / and caused that he should be cast out of their city, / he departed thence and took his journey towards the city which was called Aaron.
+  after : Now when the people had said this, and withstood all his words, / and reviled him, and spit upon him, / and caused that he should be cast out of their city, / he departed thence and took his journey towards the city which was called Aaron.
+== alma 14:1
+  before: And it came to pass after he had made an end of speaking unto the people many of them did believe on his words, / and began to repent, / and to search the scriptures.
+  after : And it came to pass after he had made an end of speaking unto the people many of them did believe on his words, / and began to repent, and to search the scriptures.
+== alma 17:34
+  before: Therefore, they did as Ammon commanded them, / and he went forth and stood to contend with those who stood by the waters of Sebus; / and they were in number not a few.
+  after : Therefore, they did as Ammon commanded them, / and he went forth / and stood to contend with those who stood by the waters of Sebus; / and they were in number not a few.
+== alma 30:2
+  before: Now their dead were not numbered because of the greatness of their numbers; / neither were the dead of the Nephites numbered / --but it came to pass after they had buried their dead, and also after the days of fasting, and mourning, and prayer, / (and it was in the sixteenth year of the reign of the judges over the people of Nephi) there began to be continual peace throughout all the land.
+  after : Now their dead were not numbered because of the greatness of their numbers; / neither were the dead of the Nephites numbered / --but it came to pass after they had buried their dead, / and also after the days of fasting, and mourning, and prayer, / (and it was in the sixteenth year of the reign of the judges over the people of Nephi) there began to be continual peace throughout all the land.
+== alma 32:19
+  before: And now, how much more cursed / is he that knoweth the will of God and doeth it not, than he that only believeth, or only hath cause to believe, / and falleth into transgression?
+  after : And now, how much more cursed / is he that knoweth the will of God and doeth it not, than he that only believeth, / or only hath cause to believe, / and falleth into transgression?
+== alma 32:30
+  before: But behold, as the seed swelleth, and sprouteth, and beginneth to grow, / then you must needs say that the seed is good; for behold it swelleth, and sprouteth, and beginneth to grow. / And now, behold, will not this strengthen your faith? / Yea, it will strengthen your faith: for ye will say / I know that this is a good seed; / for behold it sprouteth and beginneth to grow.
+  after : But behold, as the seed swelleth, and sprouteth, and beginneth to grow, / then you must needs say that the seed is good; for behold it swelleth, and sprouteth, / and beginneth to grow. / And now, behold, will not this strengthen your faith? / Yea, it will strengthen your faith: for ye will say / I know that this is a good seed; / for behold it sprouteth and beginneth to grow.
+== alma 35:15
+  before: Now Alma, being grieved for the iniquity of his people, / yea for the wars, / and the bloodsheds, and the contentions which were among them; / and having been to declare the word, or sent to declare the word, among all the people in every city; / and seeing that the hearts of the people began to wax hard, / and that they began to be offended because of the strictness of the word, / his heart was exceedingly sorrowful.
+  after : Now Alma, being grieved for the iniquity of his people, / yea for the wars, / and the bloodsheds, and the contentions which were among them; / and having been to declare the word, / or sent to declare the word, among all the people in every city; / and seeing that the hearts of the people began to wax hard, / and that they began to be offended because of the strictness of the word, / his heart was exceedingly sorrowful.
+== alma 36:26
+  before: For because of the word which he has imparted unto me, behold, many have been born of God, and have tasted / as I have tasted, / and have seen eye to eye as I have seen; / therefore they do know of these things of which I have spoken, as I do know; / and the knowledge which I have is of God.
+  after : For because of the word which he has imparted unto me, behold, many have been born of God, / and have tasted / as I have tasted, / and have seen eye to eye as I have seen; / therefore they do know of these things of which I have spoken, as I do know; / and the knowledge which I have is of God.
+== alma 40:21
+  before: But whether it be at his resurrection or after, I do not say; / but this much I say, that there is a space between death and the resurrection of the body, / and a state of the soul in happiness or in misery until the time which is appointed of God that the dead shall come forth, / and be reunited, / both soul and body, and be brought to stand before God, / and be judged according to their works.
+  after : But whether it be at his resurrection or after, I do not say; / but this much I say, that there is a space between death and the resurrection of the body, / and a state of the soul in happiness or in misery until the time which is appointed of God that the dead shall come forth, / and be reunited, / both soul and body, / and be brought to stand before God, / and be judged according to their works.
+== alma 42:23
+  before: But God ceaseth not to be God, / and mercy claimeth / the penitent, and mercy cometh because of the atonement; and the atonement bringeth to pass the resurrection of the dead; / and the resurrection of the dead bringeth back men into the presence of God; / and thus they are restored into his presence, to be judged according to their works, according to the law and justice.
+  after : But God ceaseth not to be God, / and mercy claimeth / the penitent, and mercy cometh because of the atonement; / and the atonement bringeth to pass the resurrection of the dead; / and the resurrection of the dead bringeth back men into the presence of God; / and thus they are restored into his presence, to be judged according to their works, according to the law and justice.
+== helaman 5:25
+  before: For they saw that the Lamanites durst not lay their hands upon them; / neither durst they come near unto them, but stood / as if they were struck dumb with amazement.
+  after : For they saw that the Lamanites durst not lay their hands upon them; / neither durst they come near unto them, / but stood as if they were struck dumb with amazement.
+== helaman 15:12
+  before: Yea, I say unto you, that in the latter times / the promises of the Lord have been extended to our brethren, the Lamanites; / and notwithstanding the many afflictions which they shall have, and notwithstanding they shall be driven to / and fro upon the face of the earth, and be hunted, / and shall be smitten and scattered abroad, having no place for refuge, / the Lord shall be merciful unto them.
+  after : Yea, I say unto you, that in the latter times / the promises of the Lord have been extended to our brethren, the Lamanites; / and notwithstanding the many afflictions which they shall have, and notwithstanding they shall be driven to and fro upon the face of the earth, / and be hunted, / and shall be smitten and scattered abroad, having no place for refuge, / the Lord shall be merciful unto them.
+== helaman 16:7
+  before: And as they went forth to lay their hands on him, / behold, he did cast himself down from the wall, and did flee out of their lands, / yea, even unto his own country, and began to preach and to prophesy among his own people.
+  after : And as they went forth to lay their hands on him, / behold, he did cast himself down from the wall, / and did flee out of their lands, / yea, even unto his own country, / and began to preach and to prophesy among his own people.
+== 3nephi 9:13
+  before: O all ye that are spared because ye were more righteous / than they, will ye not now return unto me, / and repent of your sins, / and be converted, that I may heal you?
+  after : O all ye that are spared because ye were more righteous / than they, will ye not now return unto me, / and repent of your sins, and be converted, that I may heal you?
+== 3nephi 12:23
+  before: Therefore, if ye shall come unto me, or shall desire to come unto me, / and rememberest that thy brother hath aught against thee--
+  after : Therefore, if ye shall come unto me, / or shall desire to come unto me, / and rememberest that thy brother hath aught against thee--
+== 3nephi 19:30
+  before: And when Jesus had spoken these words / he came again unto his disciples; and behold they did pray steadfastly, without ceasing, unto him; / and he did smile upon them again; and behold they were white, even as Jesus.
+  after : And when Jesus had spoken these words / he came again unto his disciples; / and behold they did pray steadfastly, without ceasing, unto him; / and he did smile upon them again; and behold they were white, even as Jesus.
+== 3nephi 28:22
+  before: And twice were they cast into a den of wild beasts; / and behold they did play with the beasts as a child with a suckling lamb, / and received no harm.
+  after : And twice were they cast into a den of wild beasts; / and behold they did play with the beasts as a child with a suckling lamb, and received no harm.
+== 4nephi 1:6
+  before: And thus did the thirty and eighth year pass away, and also the thirty and ninth, / and forty and first, and the forty and second, / yea, even until forty and nine years had passed away, and also the fifty and first, / and the fifty and second; / yea, and even until fifty and nine years had passed away.
+  after : And thus did the thirty and eighth year pass away, and also the thirty and ninth, / and forty and first, and the forty and second, / yea, even until forty and nine years had passed away, / and also the fifty and first, and the fifty and second; / yea, and even until fifty and nine years had passed away.
+== 4nephi 1:10
+  before: And now, behold, it came to pass that the people of Nephi did wax strong, and did multiply exceedingly fast, / and became an exceedingly fair and delightsome people.
+  after : And now, behold, it came to pass that the people of Nephi did wax strong, / and did multiply exceedingly fast, / and became an exceedingly fair and delightsome people.
+== ether 3:3
+  before: Behold, O Lord, thou hast smitten us because of our iniquity, / and hast driven us forth, / and for these many years we have been in the wilderness; / nevertheless, thou hast been merciful unto us. / O Lord, look upon me in pity, and turn away thine anger from this thy people, / and suffer not that they shall go forth across this raging deep in darkness; / but behold these things which I have molten out of the rock.
+  after : Behold, O Lord, thou hast smitten us because of our iniquity, / and hast driven us forth, / and for these many years we have been in the wilderness; / nevertheless, thou hast been merciful unto us. / O Lord, look upon me in pity, / and turn away thine anger from this thy people, / and suffer not that they shall go forth across this raging deep in darkness; / but behold these things which I have molten out of the rock.
+== moroni 7:12
+  before: Wherefore, all things which are good cometh of God; / and that which is evil cometh of the devil; / for the devil is an enemy unto God, and fighteth against him continually, and inviteth and enticeth to sin, / and to do that which is evil continually.
+  after : Wherefore, all things which are good cometh of God; / and that which is evil cometh of the devil; / for the devil is an enemy unto God, and fighteth against him continually, / and inviteth and enticeth to sin, / and to do that which is evil continually.

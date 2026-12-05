@@ -997,6 +997,9 @@ def apply_a61(book, parsed):
             if tok is None or (tok.form or "") != c["form"]:
                 raise AssertionError(f"lever-2 overlay does not match the parse at {c}")
             tok.head, tok.deprel = str(c["head"]), c["deprel"]; n += 1
+            # atu-method's parse audit (2026-12-05) also corrects the word class: an entry may carry "upos"
+            if c.get("upos"):
+                tok.upos = c["upos"]
     return n
 
 
@@ -1841,7 +1844,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         return "[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
     if verbs and (verbs[-1].lemma or "").lower() in ("say", "testify", "declare", "tell", "swear", "know", "command", "speak") \
             and all(x.upos in ("ADP", "PRON", "PUNCT", "PROPN", "DET", "NOUN") for x in w1[w1.index(verbs[-1]) + 1:]) \
-            and (OLD_BARS or not said_slot_filled(verbs[-1], w1, w2, by, kids))             and not direct_quote(verbs[-1], w1, w2, by, kids) \
+            and (OLD_BARS or not said_slot_filled(verbs[-1], w1, w2, by, kids))             and not direct_quote(verbs[-1], w1, w2, by, kids, wts=wts) \
             and not (SPEECH_ADJ and _adverbial_unit(t, by, kids)):
         return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
     if first2 in ("as", "that", "than") and len(w1) >= 2 and ((w1[-2].form or "").lower() in DEGREE or last in DEGREE):
@@ -2108,7 +2111,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
                     if hi_c == last_id and lo_c < i:
                         g7_skip = True
                         break
-    if rel in ("ccomp", "csubj", "xcomp") and gov is not None and not g7_skip and (OLD_BARS or any(x is gov for x in w1))             and not (rel == "ccomp" and (gov.lemma or "").lower() in SPEECH_VERBS and direct_quote(gov, w1, w2, by, kids, t)):
+    if rel in ("ccomp", "csubj", "xcomp") and gov is not None and not g7_skip and (OLD_BARS or any(x is gov for x in w1))             and not (rel == "ccomp" and (gov.lemma or "").lower() in SPEECH_VERBS and direct_quote(gov, w1, w2, by, kids, t, wts=wts)):
         # SEAM_QUOTE (atu-method, folded in): the parse makes a direct quotation the ccomp of its speech
         # verb; the same complement-vs-quote test that limits the speech-frame bar limits this one
         return "[grammar] a complement is cut from what requires it (suffered themselves to be slain)"
@@ -2141,7 +2144,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             any((by[k].form or "").lower() in ("to", "that") and (by[k].deprel or "") == "mark" for k in kids[int(t.id)])
             or not any((by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(t.id)])):
         return "[grammar] an adjective is cut from its complement (desirous to know)"
-    if rel == "parataxis" and gov is not None and (gov.lemma or "").lower() in SAYKNOW             and not direct_quote(gov, w1, w2, by, kids, t):
+    if rel == "parataxis" and gov is not None and (gov.lemma or "").lower() in SAYKNOW             and not direct_quote(gov, w1, w2, by, kids, t, wts=wts):
         return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
     if rel in ("advcl", "acl") and gov is not None and (gov.lemma or "").lower() in SAYKNOW and any(
             (by[k].form or "").lower() == "that" and (by[k].deprel or "") == "mark" for k in kids[int(t.id)]) \
@@ -3141,6 +3144,58 @@ def _w112e_from_ids(by, kids):
     return out
 
 
+# SEAM_W115A (default off): atu-nlp-wiki w115 (a), Stan 2026-12-05 ("w115 - a+b+c1"); FW-PERFORMATIVE as amended (atu-method
+# 6f63093): a first-person performative frame "joins its content" by "a ratified join-default weighed by length, not a
+# bar"; FW-QUOTE's moods gain interrogative. Must-find: Alma 5:9 "And again I ask, / were the bands of death broken" is
+# no longer barred and carries the join-default weight. The indirect-speech bar stays (a complementizer, backshift)
+W115A = os.environ.get("SEAM_W115A", "0") == "1"
+W115A_JD = -2      # the join-default's weight, the size of the other ratified join-defaults (w54); a calibration start
+_WH_Q = {"what", "who", "whom", "whose", "which", "why", "how", "where", "whither", "whence", "when"}
+
+
+def _interrogative(qroot, first_id, by, kids):
+    """w115 (a) as Stan narrowed it (atu-method 817b24c): the content's own clause is a direct question - subject-operator
+    inversion, an auxiliary / copula or the verb itself before the clause's subject, standing first or right after a
+    fronted wh-word, and no mark or subordinator on the clause (\"were the bands of death broken\", \"what shall we do\",
+    \"believest thou\"). Never the verb 'ask', never a question mark (FW-PUNCT): \"asked whether / if …\", \"asked that …\"
+    and a declarative-order \"what they did\" are indirect and stay bound."""
+    q = int(qroot.id)
+    qk = kids.get(q, [])
+    if any((by[k].deprel or "").split(":")[0] == "mark" for k in qk):
+        return False
+    subj = [k for k in qk if (by[k].deprel or "").startswith("nsubj")]
+    if not subj:
+        return False
+    ops = [k for k in qk if (by[k].deprel or "").split(":")[0] in ("aux", "cop")] + [q]
+    lead = min(ops)
+    if lead > min(subj):
+        return False
+    # an inverted CONDITIONAL is no question (Quirk §15.36: "were it not for these things, Ammon … could not have
+    # convinced", Alma 37:9; Mosiah 15:19): a finite clause with its own subject follows it in the sentence with no
+    # coordinator, subordinator or relative word opening it - the apodosis. A question's following clause is coordinated
+    # ("were the bands of death broken, and the chains …, were they loosed", Alma 5:9) or absent
+    def _sub_(k):
+        out_, st_ = {k}, list(kids.get(k, []))
+        while st_:
+            d_ = st_.pop(); out_.add(d_); st_ += kids.get(d_, [])
+        return out_
+    for c in sorted(by):
+        if c <= q or (by[c].deprel or "").split(":")[0] in ("acl", "nsubj", "obj", "obl", "nmod", "appos", "conj") \
+                or not any((by[k].deprel or "").startswith("nsubj") for k in kids.get(c, [])):
+            continue
+        first_c = min(j for j in _sub_(c) if by[j].upos != "PUNCT")
+        if first_c <= q or c in _sub_(q) and (by[c].deprel or "").split(":")[0] in ("advcl", "ccomp", "csubj", "xcomp"):
+            continue
+        fw_ = by[first_c]
+        if (fw_.deprel or "").split(":")[0] not in ("cc", "mark") and (fw_.form or "").lower() not in (
+                "which", "who", "whom", "whose", "that", "what", "where", "when", "whither"):
+            return False
+    if lead == first_id:
+        return True
+    words = [j for j in range(first_id, lead) if j in by and by[j].upos != "PUNCT"]
+    return len(words) == 1 and (by[words[0]].form or "").lower() in _WH_Q
+
+
 def w112e_bar(w1, w2, by, kids):
     """The w112 (e) bar: the list verb is on the first line and the from of its prepositional object on the second."""
     ids1 = {int(x.id) for x in w1 if x.id and by.get(int(x.id)) is x}
@@ -3411,7 +3466,7 @@ def _present_anchored(q, by, kids):
 LIFTS = {}          # (verse, frame verb id, quote root id) -> (frame form, quote root deprel); every True verdict
 
 
-def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None):
+def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
     """framework §2.1 complement-vs-quote (step 2 (a)'s limit; m33): the speech-frame bar binds a content
     clause - "I say unto you that …", indirect speech, a first-person performative - but a quotative frame
     before DISTINCT direct discourse stands, when a deictic shift shows the quote has its OWN speaker (person,
@@ -3452,8 +3507,9 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None):
         return False
     sform = (subj[0].form or "").lower() if subj else ""
     feats = getattr(verb, "feats", "") or ""
-    if sform in ("i", "we") and "Tense=Past" not in feats and (verb.form or "").lower() not in (
-            "said", "spake", "spoke", "cried", "answered", "told", "commanded", "asked", "prayed", "wrote", "declared"):
+    performative = sform in ("i", "we") and "Tense=Past" not in feats and (verb.form or "").lower() not in (
+            "said", "spake", "spoke", "cried", "answered", "told", "commanded", "asked", "prayed", "wrote", "declared")
+    if performative and not W115A:
         return False                                                         # (7) performative binds
     w2w = [x for x in w2 if x.upos != "PUNCT"]
     w1w = [x for x in w1 if x.upos != "PUNCT"]
@@ -3474,11 +3530,18 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None):
             return False
     if qroot is None:
         cands = [by[k] for k in vk if k > vid and b0 in sub(k)]
+        # SEAM_W115A: the parse may hang a performative frame on its own content ("for I say unto you, there are many",
+        # Alma 60:12: say advcl>are) - the content's root is then the frame's head, after the frame
+        if not cands and W115A and performative and verb.head and int(verb.head) > vid and int(verb.head) in by \
+                and b0 in sub(int(verb.head)):
+            cands = [by[int(verb.head)]]
         if not cands:
             return False
         qroot = cands[0]
     qrel = (qroot.deprel or "").split(":")[0]
     span = sub(int(qroot.id))
+    if verb.head and int(verb.head) == int(qroot.id):
+        span -= sub(vid)            # SEAM_W115A's inverted parse: the frame is not part of its content
     # (4') an interjection or quote opener between the frame and the quote root, wherever the parse hangs it,
     # is the quote's first word: "said: Lo, / this has touched" (2 Ne 16:7, "Lo" hung on "laid") - unless it is
     # the frame's own material
@@ -3582,6 +3645,31 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None):
                 and (qroot.form or "").lower() == (qroot.lemma or "").lower()
                 and not any((by[k].deprel or "").split(":")[0] in ("nsubj", "expl", "aux", "mark", "cop")
                             for k in kids.get(int(qroot.id), []))))
+    # SEAM_W115A: under a performative frame the quote never opens on a preposition - that is the frame's own addressee
+    # the parse hung on the quote's verb (Alma 7:15 "Yea, I say / unto you come and fear not")
+    if performative and W115A and by[words[0]].upos == "ADP":
+        return False
+    if W115A and performative:
+        # w115 (a), FW-PERFORMATIVE (atu-method 98d03f5): under a first-person frame a change of MOOD in the content is the
+        # detector - imperative (the parse's mood, or (12)'s structure), a vocative opening, or a question. Its ground is
+        # w115 (a)'s principle (content that predicates something can be a complete part), not quote status: at Alma 5:9
+        # the asker is the frame speaker. With it, the break is a clause seam taken by default; without it, the frame's
+        # join is a ratified join-default weighed by length (FW-CALIB). A caller that cannot carry the weight keeps the bar
+        imperative = "Mood=Imp" in (getattr(qroot, "feats", "") or "") or (
+            qroot.upos == "VERB" and int(qroot.id) == words[0] and (qroot.form or "").lower() not in ("o", "behold", "lo")
+            and (qroot.form or "").lower() == (qroot.lemma or "").lower()
+            and not any((by[k].deprel or "").split(":")[0] in ("nsubj", "expl", "aux", "mark", "cop")
+                        for k in kids.get(int(qroot.id), [])))
+        vocative = (by[words[0]].deprel or "").split(":")[0] == "vocative"
+        if imperative or vocative or _interrogative(qroot, words[0], by, kids):
+            LIFTS[(CURRENT_VERSE, vid, int(qroot.id))] = (verb.form, qrel)
+            return True
+        if wts is None:
+            return False
+        jd_ = f"join-default: a first-person performative frame joins its content (w115 (a)) ({W115A_JD})"
+        if not any(w_ == jd_ for _, w_ in wts):
+            wts.append((W115A_JD, jd_))
+        return True
     if lift:
         LIFTS[(CURRENT_VERSE, vid, int(qroot.id))] = (verb.form, qrel)
     return bool(lift)
@@ -3868,12 +3956,13 @@ def score(v, a, o, b, tys, s, i):
                 return by[k].upos in ("NOUN", "PROPN", "PRON", "NUM") or any((by[c].deprel or "") == "case" for c in kids[k])
             pool = [h] if (W48_MEMBER and (by[h].deprel or "").startswith("conj") and int(by[h].head or 0) == hh) else \
                 ([] if W48_MEMBER else [k for k in (ser if w84m else kids[hh]) if (w84m or is_member(k)) and k != h])
+            pool = [k for k in pool if not _own_subject(k, by, kids)]
             short = [k for k in pool
                      if not (first_det and not any((by[c].deprel or "") in DETS for c in kids[k]))
                      and (words(k) < MIN_SIDE or (W48_PHRASE and (not W48_NP or np_member(k)) and not any(
                          (by[c].deprel or "").split(":")[0] in ("nmod", "amod", "acl", "obl", "obj", "nummod", "compound")
                          and not (W84_PARTS & {"c", "cn", "poss"} and (by[c].deprel or "") == "nmod:poss")
-                         for c in kids[k])))]
+                         for c in kids[k]) and not _clausal_content(k, by, kids)))]
             # SEAM_W48_PHRASE (on by default): a member with no phrase of its own cannot take a line either ("and in
             # all things", Mosiah 18:9, Stan's line). [ours] calibration on Stan's Mosiah 18:9 (w78); Levelt p.386
             # points the other way (listing intonation, one phrase per member); a weight, never more without a source
@@ -3886,7 +3975,7 @@ def score(v, a, o, b, tys, s, i):
         # framework l.45: "What does not count: … a determiner, a possessive" - "and our silver" has no dependent of its own
         if any((by[k].deprel or "").split(":")[0] in ("nmod", "amod", "acl", "obl", "obj", "nummod", "compound")
                and not (W84_PARTS & {"c", "cn", "poss"} and (by[k].deprel or "") == "nmod:poss")
-               for k in kids[h]):
+               for k in kids[h]) or _clausal_content(h, by, kids):
             if C_ON("owndep") or "c" in W84_PARTS or ("cn" in W84_PARTS and _cat(by[h]) == "N"):   # cn: nominal members only (the lenses on c: verbal / clausal members lean on this +1 until CONJ_CLAUSE, PART_CONJ and m107 ship)
                 why.append("member with its own dependent (0, held for the gold pilot, w75)")
             else:
@@ -3916,7 +4005,7 @@ def score(v, a, o, b, tys, s, i):
         # a67 (w46 (a')): a shared-subject verb carrying its own complement is a new idea, weighted
         # toward its own line; one without stays a continuation (D6)
         if any((by[k].deprel or "").split(":")[0] in ("obj", "iobj", "obl", "ccomp", "xcomp", "parataxis")
-               for k in kids[h]):
+               for k in kids[h]) or _clausal_content(h, by, kids):
             sc += W["a67"]; why.append(f"[tendency a67] shared subject, own complement (+{W['a67']})")
         else:
             sc -= 1; why.append("same subject continues (D6 -1)")
@@ -5357,6 +5446,21 @@ MIN_PEN = int(os.environ.get("SEAM_MIN_PEN", "3"))              # its size: a st
 R7_PASSED_W74 = False   # set True only when R7 (or C5) passes w74 (b)'s 0.90 per opener
 W48_NP = os.environ.get("SEAM_W48_NP", "0") == "1"           # w77: the phrase test for noun / PP members only
 W48_MEMBER = os.environ.get("SEAM_W48_MEMBER", "0") == "1"   # w77: the hold weighs only the member broken off
+# SEAM_W48_CLAUSE (default off; atu-method 2026-12-05, Omni 1:26): (a) a verbal member's clausal dependent is its own
+# content in the w48 phrase test, the own-dependent +1 and a67; (b) a conjunct with its own subject leaves the w48 pool
+W48_CLAUSE = os.environ.get("SEAM_W48_CLAUSE", "0") == "1"
+_CLAUSAL_CONTENT = ("advcl", "xcomp", "ccomp")
+
+
+def _clausal_content(k, by, kids):
+    """SEAM_W48_CLAUSE (a): a verbal member k has a clausal dependent of its own."""
+    return W48_CLAUSE and by[k].upos in ("VERB", "AUX") and any(
+        (by[c].deprel or "").split(":")[0] in _CLAUSAL_CONTENT for c in kids.get(k, []))
+
+
+def _own_subject(k, by, kids):
+    """SEAM_W48_CLAUSE (b): a conjunct with its own subject is a clause conjunct, not a series member."""
+    return W48_CLAUSE and any((by[c].deprel or "").split(":")[0] in ("nsubj", "expl") for c in kids.get(k, []))
 
 
 def _frame_tail_runs_on(out, sents):
@@ -5823,6 +5927,90 @@ def settings_block():
 
 def calibrate_new(get):
     """m23: each detector added on 2026-12-02 finds its known case and leaves its known non-case."""
+    # SEAM_W48_CLAUSE (atu-method 2026-12-05): Omni 1:26 takes '/ and continue', not '/ as an offering' (oral); Mosiah 2:21's
+    # bare members under one modal stay one line (m37 (c)); FW-WT-PAIR's Mosiah 18:16 pair still splits (m107)
+    if W48_CLAUSE:
+        def sim_(bk, cv, band):
+            lines_, sents_ = get(bk, cv)
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"; globals()["CURRENT_BAND"] = band
+            BROKEN_SERIES.clear()
+            out_ = simulate(lines_, sents_, band)
+            globals()["CURRENT_VERSE"] = None
+            return [x.strip() for x in (out_[0] if isinstance(out_, tuple) else out_)]
+        L_ = sim_("omni", (1, 26), "oral")
+        assert any(x.startswith("and continue in fasting") for x in L_) and not any(x.startswith("as an offering") for x in L_), \
+            f"calibration: SEAM_W48_CLAUSE - Omni 1:26 must take '/ and continue', not '/ as an offering' ({L_})"
+        for band_ in BANDS:
+            L_ = sim_("mosiah", (2, 21), band_)
+            assert any("may live and move and do according to your own will" in x for x in L_), \
+                f"calibration: SEAM_W48_CLAUSE - Mosiah 2:21 'may live and move and do …' must stay one line ({band_}: {L_})"
+        # must-not: Alma 22:19 (a perception verb's predicative participle, l.75) as without the switch, both bands, under the
+        # shipped CONJ_PART
+        for band_ in BANDS:
+            on_ = sim_("alma", (22, 19), band_)
+            globals()["W48_CLAUSE"] = False
+            try:
+                off_ = sim_("alma", (22, 19), band_)
+            finally:
+                globals()["W48_CLAUSE"] = True
+            assert on_ == off_, f"calibration: SEAM_W48_CLAUSE must leave Alma 22:19 ({band_}) as without it ({on_})"
+        # FW-WT-PAIR's own case, Stan's read-aloud line (m107); the silent band joins it with the switch off too
+        L_ = sim_("mosiah", (18, 16), "oral")
+        assert any(x.startswith("and were filled with the grace of God") for x in L_), \
+            f"calibration: SEAM_W48_CLAUSE - Mosiah 18:16 '/ and were filled' must still split (oral: {L_})"
+    # SEAM_W115A: Alma 5:9 'And again I ask, / were the bands of death broken' is weighed with the join-default; a
+    # performative frame + a that content clause stays barred (Alma 5:9's own 'And I say unto you / that they are saved')
+    if W115A:
+        lines_, sents_ = get("alma", (5, 9))
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = "alma 5:9"
+        v_ = Verse([j_], sents_)
+        def at_(before, at):
+            o_ = len(al(j_[:j_.index(before + at) + len(before)]))
+            return [score(v_, 0, o, len(al(j_)), ty, s_, i_) for o, ty, s_, i_ in v_.cands if o == o_]
+        r_ = at_("And again I ask, ", "were the bands")
+        assert r_ and all(x[0] is not None and not any("join-default" in w for w in x[2]) for x in r_), \
+            f"calibration: SEAM_W115A - Alma 5:9 '/ were the bands' must be a quotation by mood (no join-default) ({r_})"
+        r_ = at_("And I say unto you ", "that they are saved")
+        assert r_ and all(x[0] is None for x in r_), f"calibration: SEAM_W115A - '/ that they are saved' must stay barred ({r_})"
+        globals()["CURRENT_VERSE"] = None
+        globals()["CURRENT_VERSE"] = None
+        # must-find, imperative mood: 3 Ne 12:44 'But behold I say unto you, / love your enemies' - a quotation, no join-default
+        lines_, sents_ = get("3nephi", (12, 44))
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = "3nephi 12:44"
+        v_ = Verse([j_], sents_)
+        r_ = at_("But behold I say unto you, ", "love your enemies")
+        assert r_ and all(x[0] is not None and not any("join-default" in w for w in x[2]) for x in r_), \
+            f"calibration: SEAM_W115A - 3 Ne 12:44 '/ love your enemies' must be a quotation by mood ({r_})"
+        # must-not: the frame is never cut from its own addressee (Alma 7:15 'Yea, I say / unto you come and fear not')
+        lines_, sents_ = get("alma", (7, 15))
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = "alma 7:15"
+        v_ = Verse([j_], sents_)
+        r_ = at_("Yea, I say ", "unto you come")
+        assert all(x[0] is None for x in r_), f"calibration: SEAM_W115A - Alma 7:15 '/ unto you' must stay barred ({r_})"
+        globals()["CURRENT_VERSE"] = None
+        # must-nots (Stan's narrowing): an if-question and a that-request stay bound under the indirect-speech bar
+        for bk_, cv_, before_, at__ in (("2nephi", (31, 19), "I would ask ", "if all is done"),
+                                       ("mosiah", (4, 10), "ask in sincerity of heart ", "that he would forgive you")):
+            lines_, sents_ = get(bk_, cv_)
+            j_ = " ".join(lines_)
+            globals()["CURRENT_VERSE"] = f"{bk_} {cv_[0]}:{cv_[1]}"
+            v_ = Verse([j_], sents_)
+            r_ = at_(before_, at__)
+            assert r_ and all(x[0] is None for x in r_), \
+                f"calibration: SEAM_W115A - {bk_} {cv_} '/ {at__}' (indirect) must stay bound ({r_})"
+        # must-not: an inverted CONDITIONAL is no change of mood - Alma 37:9 'Yea, I say unto you, / were it not for these
+        # things, … Ammon … could not have convinced' carries the join-default (weighed), not the mood's clause seam
+        lines_, sents_ = get("alma", (37, 9))
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = "alma 37:9"
+        v_ = Verse([j_], sents_)
+        r_ = at_("Yea, I say unto you, ", "were it not for these things")
+        assert r_ and all(any("join-default: a first-person performative" in w for w in x[2]) for x in r_), \
+            f"calibration: SEAM_W115A - Alma 37:9 '/ were it not' is a conditional, not a question ({r_})"
+        globals()["CURRENT_VERSE"] = None
     # SEAM_FROM_OBJ, w112 (e): must-finds barred at the from-phrase, must-nots not barred by this bar
     if FROM_OBJ:
         def w112e_at(bk, cv, before, at):
@@ -6153,12 +6341,18 @@ def calibrate_new(get):
         assert any(oo == o_ and "S-a" in ty and "S-b" not in ty for oo, ty, _s, _i in v_.cands), \
             "calibration: SEAM_CONJ_PART must type Mosiah 29:45 '/ being eighty' S-a"
         def cp_run(bk, cv, band, on):
+            # CONJ_PART's own effect, measured with SEAM_W48_CLAUSE at its default (off): with W48_CLAUSE on and CONJ_PART
+            # off, Alma 22:19 breaks "Aaron and his brethren / standing" - W48_CLAUSE's interaction, asserted in its own
+            # calibration (the live pair, both on, leaves the verse as it is)
+            w48c_ = globals()["W48_CLAUSE"]
             globals()["CONJ_PART"] = on
+            globals()["W48_CLAUSE"] = False
             globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
             try:
                 return [x.strip() for x in simulate(*get(bk, cv), band)[0]]
             finally:
                 globals()["CONJ_PART"] = True
+                globals()["W48_CLAUSE"] = w48c_
         # atu-method's read (2026-12-04): Mosiah 20:12 is the second must-find; Alma 22:19 (a perception verb's predicative
         # complement, l.75), 3 Ne 22:11 (a form of address, l.90), 2 Ne 15:19 and 3 Ne 28:6 (not participles) must not change
         assert "having been wounded and left upon the ground," in cp_run("mosiah", (20, 12), "oral", True), \
@@ -6511,7 +6705,10 @@ def calibrate_new(get):
         for bk, cv, before in (("alma", (60, 12), " there are many who have fallen"), ("3nephi", (19, 36), " there are none of them"),
                                ("mosiah", (11, 20), " saying, Go forth"), ("mosiah", (12, 1), " saying--Abinadi")):
             r_ = sa_why(bk, cv, before)
-            assert ("speech frame" in r_ if "saying" not in before else not r_.startswith("S-")), f"calibration: SEAM_SPEECH_ADJ must keep the speech-frame bar at {bk} {cv} ({r_})"
+            # under SEAM_W115A (w115 (a)) a first-person performative frame with no change of mood is weighed under its
+            # join-default, not barred (Alma 60:12, 3 Ne 19:36 'I say unto you, / there are')
+            want_ = ("join-default: a first-person performative" if W115A and "saying" not in before else "speech frame")
+            assert (want_ in r_ if "saying" not in before else not r_.startswith("S-")), f"calibration: SEAM_SPEECH_ADJ must keep the speech-frame bar at {bk} {cv} ({r_})"
     # SEAM_DO_AS (rebuilt, audited): must bar 1 Ne 2:3 "he did / as", Mormon 3:16 "I did / even as", Jacob 5:10 "did /
     # according to", 3 Ne 3:16 "to do / according to"; must not: 1 Ne 10:16 "were done / as" (passive), 1 Ne 16:6 "said
     # and done / as" (conjoined passive), 3 Ne 21:11 "be done / even as Moses said" (passive), 3 Ne 18:6 (fronted object),

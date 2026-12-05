@@ -1,0 +1,167 @@
+# Parse-audit pilot overlay: changed lines (ours only; Skousen's are in Stan's private folder)
+
+## oral
+== 2nephi 24:8
+  before: Yea, the fir trees rejoice at thee, / and also the cedars of Lebanon, saying: / Since thou art laid down no feller / is come up against us.
+  after : Yea, the fir trees rejoice at thee, and also the cedars of Lebanon, saying: / Since thou art laid down / no feller is come up against us.
+== 2nephi 24:18
+  before: All the kings of the nations, / yea, all of them, lie in glory, / every one of them in his own house.
+  after : All the kings of the nations, / yea, all of them, / lie in glory, / every one of them in his own house.
+== 2nephi 24:24
+  before: The Lord of Hosts hath sworn, saying: / Surely as I have thought, so shall it come to pass; / and as I have purposed, / so shall it stand--
+  after : The Lord of Hosts hath sworn, saying: / Surely as I have thought, / so shall it come to pass; / and as I have purposed, / so shall it stand--
+== 2nephi 24:29
+  before: Rejoice not thou, whole Palestina, / because the rod of him that smote thee is broken; for out of the serpent's root shall come forth a cockatrice, / and his fruit shall be a fiery flying serpent.
+  after : Rejoice not thou, whole Palestina, / because the rod of him that smote thee is broken; / for out of the serpent's root shall come forth a cockatrice, / and his fruit shall be a fiery flying serpent.
+== 2nephi 24:31
+  before: Howl, O gate; cry, O city; / thou, whole Palestina, art dissolved; / for there shall come from the north a smoke, / and none shall be alone in his appointed times.
+  after : Howl, O gate; / cry, O city; / thou, whole Palestina, art dissolved; / for there shall come from the north a smoke, / and none shall be alone in his appointed times.
+== 2nephi 33:7
+  before: I have charity for my people, and great faith in Christ / that I shall meet many souls spotless at his judgment-seat.
+  after : I have charity for my people, and great faith in Christ that I shall meet many souls spotless at his judgment-seat.
+== 2nephi 33:9
+  before: I also have charity for the Gentiles. But behold, for none of these can I hope except they shall be reconciled unto Christ, / and enter into the narrow gate, / and walk in the strait path which leads to life, / and continue in the path until the end of the day of probation.
+  after : I also have charity for the Gentiles. / But behold, for none of these can I hope / except they shall be reconciled unto Christ, / and enter into the narrow gate, / and walk in the strait path which leads to life, / and continue in the path until the end of the day of probation.
+== 2nephi 33:10
+  before: And now, my beloved brethren, and also Jew, and all ye ends of the earth, hearken unto these words / and believe in Christ; / and if ye believe not in these words believe in Christ. / And if ye shall believe in Christ / ye will believe in these words, / for they are the words of Christ, / and he hath given them unto me; / and they teach all men that they should do good.
+  after : And now, my beloved brethren, and also Jew, and all ye ends of the earth, hearken unto these words / and believe in Christ; / and if ye believe not in these words believe in Christ. / And if ye shall believe in Christ / ye will believe in these words, for they are the words of Christ, / and he hath given them unto me; / and they teach all men that they should do good.
+== 2nephi 33:11
+  before: And if they are not the words of Christ, / judge ye--for Christ will show unto you, with power / and great glory, / that they are his words, at the last day; / and you and I shall stand face to face before his bar; / and ye shall know that I have been commanded of him to write these things, / notwithstanding my weakness.
+  after : And if they are not the words of Christ, / judge ye--for Christ will show unto you, with power / and great glory, / that they are his words, / at the last day; / and you and I shall stand face to face before his bar; / and ye shall know that I have been commanded of him to write these things, / notwithstanding my weakness.
+== 2nephi 33:13
+  before: And now, my beloved brethren, all those who are of the house of Israel, / and all ye ends of the earth, / I speak unto you as the voice of one crying from the dust: Farewell / until that great day shall come.
+  after : And now, my beloved brethren, all those who are of the house of Israel, / and all ye ends of the earth, I speak unto you as the voice of one crying from the dust: Farewell / until that great day shall come.
+== 3nephi 5:1
+  before: And now behold, there was not a living soul among all the people of the Nephites who did doubt / in the least the words of all the holy prophets who had spoken; for they knew that it must needs be that they must be fulfilled.
+  after : And now behold, there was not a living soul among all the people of the Nephites who did doubt in the least the words of all the holy prophets who had spoken; for they knew that it must needs be that they must be fulfilled.
+== 3nephi 5:3
+  before: Therefore they did forsake all their sins, / and their abominations, and their whoredoms, and did serve God with all diligence day and night.
+  after : Therefore they did forsake all their sins, / and their abominations, and their whoredoms, / and did serve God with all diligence day and night.
+== 3nephi 5:4
+  before: And now it came to pass that when they had taken all the robbers prisoners, / insomuch that none did escape who were not slain, / they did cast their prisoners into prison, / and did cause the word of God to be preached unto them; / and as many as would repent of their sins / and enter into a covenant that they would murder no more were set at liberty.
+  after : And now it came to pass that when they had taken all the robbers prisoners, / insomuch that none did escape who were not slain, / they did cast their prisoners into prison, / and did cause the word of God to be preached unto them; / and as many as would repent of their sins and enter into a covenant that they would murder no more were set at liberty.
+== 3nephi 5:7
+  before: And thus had the twenty and second year passed away, / and the twenty and third year also, and the twenty and fourth, / and the twenty and fifth; / and thus had twenty and five years passed away.
+  after : And thus had the twenty and second year passed away, / and the twenty and third year also, / and the twenty and fourth, and the twenty and fifth; / and thus had twenty and five years passed away.
+== 3nephi 5:14
+  before: And it hath become expedient that I, according to the will of God, / that the prayers of those who have gone hence, who were the holy ones, should be fulfilled according to their faith, should make a record of these things which have been done--
+  after : And it hath become expedient that I, according to the will of God, / that the prayers of those who have gone hence, who were the holy ones, should be fulfilled according to their faith, / should make a record of these things which have been done--
+== 3nephi 5:20
+  before: I am Mormon, and a pure descendant of Lehi. / I have reason to bless my God and my Savior Jesus Christ, that he brought our fathers out of the land of Jerusalem, / (and no one knew it save it were himself / and those whom he brought out of that land) / and that he hath given me and my people so much knowledge unto the salvation of our souls.
+  after : I am Mormon, and a pure descendant of Lehi. / I have reason to bless my God and my Savior Jesus Christ, / that he brought our fathers out of the land of Jerusalem, / (and no one knew it save it were himself / and those whom he brought out of that land) / and that he hath given me and my people so much knowledge unto the salvation of our souls.
+== 3nephi 5:26
+  before: And then shall they know their Redeemer, / who is Jesus Christ, the Son of God; / and then shall they be gathered in from the four quarters of the earth unto their own lands, from whence they have been dispersed; / yea, as the Lord liveth so / shall it be. / Amen.
+  after : And then shall they know their Redeemer, who is Jesus Christ, / the Son of God; / and then shall they be gathered in from the four quarters of the earth unto their own lands, from whence they have been dispersed; / yea, as the Lord liveth so shall it be. / Amen.
+== 3nephi 19:3
+  before: Yea, and even all the night it was noised abroad concerning Jesus; / and insomuch did they send forth unto the people / that there were many, / yea, an exceedingly great number, / did labor exceedingly all that night, that they might be on the morrow in the place where Jesus should show himself unto the multitude.
+  after : Yea, and even all the night it was noised abroad concerning Jesus; / and insomuch did they send forth unto the people / that there were many, / yea, an exceedingly great number, did labor exceedingly all that night, / that they might be on the morrow in the place where Jesus should show himself unto the multitude.
+== 3nephi 19:4
+  before: And it came to pass that on the morrow, when the multitude was gathered together, behold, Nephi / and his brother whom he had raised from the dead, whose name was Timothy, / and also his son, whose name was Jonas, and also Mathoni, / and Mathonihah, his brother, and Kumen, and Kumenonhi, and Jeremiah, and Shemnon, and Jonas, and Zedekiah, and Isaiah-- / now these were the names of the disciples whom Jesus had chosen-- / and it came to pass that they went forth and stood in the midst of the multitude.
+  after : And it came to pass that on the morrow, when the multitude was gathered together, behold, Nephi / and his brother whom he had raised from the dead, whose name was Timothy, / and also his son, whose name was Jonas, and also Mathoni, and Mathonihah, / his brother, and Kumen, and Kumenonhi, and Jeremiah, and Shemnon, and Jonas, and Zedekiah, and Isaiah-- / now these were the names of the disciples whom Jesus had chosen-- / and it came to pass that they went forth and stood in the midst of the multitude.
+== 3nephi 19:23
+  before: And now Father, I pray unto thee for them, / and also for all those who shall believe on their words, that they may believe in me, / that I may be in them as thou, Father, art in me, / that we may be one.
+  after : And now Father, I pray unto thee for them, / and also for all those who shall believe on their words, / that they may believe in me, / that I may be in them / as thou, Father, art in me, / that we may be one.
+== 3nephi 19:24
+  before: And it came to pass that when Jesus had thus prayed unto the Father, / he came unto his disciples, / and behold, they did still continue, without ceasing, / to pray unto him; / and they did not multiply many words, / for it was given unto them what they should pray, / and they were filled with desire.
+  after : And it came to pass that when Jesus had thus prayed unto the Father, / he came unto his disciples, / and behold, they did still continue, without ceasing, to pray unto him; / and they did not multiply many words, / for it was given unto them what they should pray, / and they were filled with desire.
+== 3nephi 19:27
+  before: And he turned from them again, / and went a little way off / and bowed himself to the earth; / and he prayed again unto the Father, saying:
+  after : And he turned from them again, and went a little way off / and bowed himself to the earth; / and he prayed again unto the Father, saying:
+== 3nephi 19:28
+  before: Father, I thank thee that thou hast purified those whom I have chosen, because of their faith, / and I pray for them, / and also for them who shall believe on their words, that they may be purified in me, through faith on their words, / even as they are purified in me.
+  after : Father, I thank thee that thou hast purified those whom I have chosen, because of their faith, / and I pray for them, / and also for them who shall believe on their words, / that they may be purified in me, through faith on their words, / even as they are purified in me.
+== 3nephi 19:29
+  before: Father, I pray not for the world, but for those whom thou hast given me out of the world, because of their faith, that they may be purified in me, / that I may be in them as thou, Father, art in me, / that we may be one, / that I may be glorified in them.
+  after : Father, I pray not for the world, / but for those whom thou hast given me out of the world, because of their faith, / that they may be purified in me, / that I may be in them / as thou, Father, art in me, / that we may be one, / that I may be glorified in them.
+== 3nephi 19:32
+  before: And tongue cannot speak the words which he prayed, neither can be written by man the words which he prayed.
+  after : And tongue cannot speak the words which he prayed, / neither can be written by man the words which he prayed.
+== ether 13:5
+  before: And he spake also concerning the house of Israel, / and the Jerusalem from whence Lehi should come-- / after it should be destroyed / it should be built up again, / a holy city unto the Lord; / wherefore, it could not be a new Jerusalem / for it had been in a time of old; / but it should be built up again, / and become a holy city of the Lord; / and it should be built unto the house of Israel--
+  after : And he spake also concerning the house of Israel, / and the Jerusalem from whence Lehi should come--after it should be destroyed / it should be built up again, / a holy city unto the Lord; / wherefore, it could not be a new Jerusalem / for it had been in a time of old; / but it should be built up again, / and become a holy city of the Lord; / and it should be built unto the house of Israel--
+== ether 13:11
+  before: And then also cometh the Jerusalem of old; / and the inhabitants thereof, blessed are they, for they have been washed / in the blood of the Lamb; and they are they who were scattered and gathered in from the four quarters of the earth, / and from the north countries, / and are partakers of the fulfilling of the covenant which God made with their father, Abraham.
+  after : And then also cometh the Jerusalem of old; / and the inhabitants thereof, blessed are they, / for they have been washed in the blood of the Lamb; / and they are they who were scattered and gathered in from the four quarters of the earth, / and from the north countries, / and are partakers of the fulfilling of the covenant which God made with their father, Abraham.
+== ether 13:12
+  before: And when these things come, bringeth to pass the scripture which saith, / there are they who were first, who shall be last; / and there are they who were last, / who shall be first.
+  after : And when these things come, bringeth to pass / the scripture which saith, / there are they who were first, who shall be last; / and there are they who were last, / who shall be first.
+== ether 13:16
+  before: And now Coriantumr, / having studied, himself, in all the arts of war / and all the cunning of the world, / wherefore he gave battle unto them who sought to destroy him.
+  after : And now Coriantumr, having studied, himself, in all the arts of war / and all the cunning of the world, / wherefore he gave battle unto them who sought to destroy him.
+== ether 13:17
+  before: But he repented not, neither his fair sons nor daughters; / neither the fair sons and daughters of Cohor; / neither the fair sons and daughters of Corihor; / and in fine, there were none of the fair sons and daughters upon the face of the whole earth who repented of their sins.
+  after : But he repented not, / neither his fair sons nor daughters; / neither the fair sons and daughters of Cohor; / neither the fair sons and daughters of Corihor; / and in fine, there were none of the fair sons and daughters upon the face of the whole earth who repented of their sins.
+== ether 13:23
+  before: And it came to pass that there arose up Shared, / and he also gave battle unto Coriantumr; / and he did beat him, / insomuch that in the third year he did bring him into captivity.
+  after : And it came to pass that there arose up Shared, / and he also gave battle unto Coriantumr; / and he did beat him, insomuch that in the third year he did bring him into captivity.
+== ether 13:31
+  before: And Shared wounded Coriantumr in his thigh, that he did not go to battle again / for the space of two years, in which time all the people upon the face of the land were shedding blood, / and there was none to restrain them.
+  after : And Shared wounded Coriantumr in his thigh, / that he did not go to battle again / for the space of two years, in which time all the people upon the face of the land were shedding blood, / and there was none to restrain them.
+
+## silent
+== 2nephi 24:29
+  before: Rejoice not thou, whole Palestina, / because the rod of him that smote thee is broken; for out of the serpent's root shall come forth a cockatrice, / and his fruit shall be a fiery flying serpent.
+  after : Rejoice not thou, whole Palestina, / because the rod of him that smote thee is broken; / for out of the serpent's root shall come forth a cockatrice, / and his fruit shall be a fiery flying serpent.
+== 2nephi 24:31
+  before: Howl, O gate; cry, O city; / thou, whole Palestina, art dissolved; / for there shall come from the north a smoke, / and none shall be alone in his appointed times.
+  after : Howl, O gate; / cry, O city; / thou, whole Palestina, art dissolved; / for there shall come from the north a smoke, / and none shall be alone in his appointed times.
+== 2nephi 33:7
+  before: I have charity for my people, and great faith in Christ / that I shall meet many souls spotless at his judgment-seat.
+  after : I have charity for my people, and great faith in Christ that I shall meet many souls spotless at his judgment-seat.
+== 2nephi 33:9
+  before: I also have charity for the Gentiles. But behold, for none of these can I hope except they shall be reconciled unto Christ, / and enter into the narrow gate, / and walk in the strait path which leads to life, / and continue in the path until the end of the day of probation.
+  after : I also have charity for the Gentiles. But behold, for none of these can I hope / except they shall be reconciled unto Christ, and enter into the narrow gate, / and walk in the strait path which leads to life, / and continue in the path until the end of the day of probation.
+== 2nephi 33:11
+  before: And if they are not the words of Christ, / judge ye--for Christ will show unto you, with power / and great glory, that they are his words, at the last day; / and you and I shall stand face to face before his bar; / and ye shall know that I have been commanded of him to write these things, notwithstanding my weakness.
+  after : And if they are not the words of Christ, / judge ye--for Christ will show unto you, with power and great glory, that they are his words, / at the last day; / and you and I shall stand face to face before his bar; / and ye shall know that I have been commanded of him to write these things, notwithstanding my weakness.
+== 2nephi 33:13
+  before: And now, my beloved brethren, all those who are of the house of Israel, / and all ye ends of the earth, / I speak unto you as the voice of one crying from the dust: Farewell / until that great day shall come.
+  after : And now, my beloved brethren, all those who are of the house of Israel, / and all ye ends of the earth, I speak unto you as the voice of one crying from the dust: Farewell / until that great day shall come.
+== 3nephi 5:1
+  before: And now behold, there was not a living soul among all the people of the Nephites who did doubt / in the least the words of all the holy prophets who had spoken; for they knew that it must needs be that they must be fulfilled.
+  after : And now behold, there was not a living soul among all the people of the Nephites who did doubt in the least the words of all the holy prophets who had spoken; for they knew that it must needs be that they must be fulfilled.
+== 3nephi 5:4
+  before: And now it came to pass that when they had taken all the robbers prisoners, / insomuch that none did escape who were not slain, / they did cast their prisoners into prison, / and did cause the word of God to be preached unto them; / and as many as would repent of their sins / and enter into a covenant that they would murder no more were set at liberty.
+  after : And now it came to pass that when they had taken all the robbers prisoners, / insomuch that none did escape who were not slain, / they did cast their prisoners into prison, / and did cause the word of God to be preached unto them; / and as many as would repent of their sins and enter into a covenant that they would murder no more were set at liberty.
+== 3nephi 5:14
+  before: And it hath become expedient that I, according to the will of God, / that the prayers of those who have gone hence, who were the holy ones, should be fulfilled according to their faith, should make a record of these things which have been done--
+  after : And it hath become expedient that I, according to the will of God, / that the prayers of those who have gone hence, who were the holy ones, should be fulfilled according to their faith, / should make a record of these things which have been done--
+== 3nephi 5:20
+  before: I am Mormon, and a pure descendant of Lehi. / I have reason to bless my God and my Savior Jesus Christ, that he brought our fathers out of the land of Jerusalem, / (and no one knew it save it were himself and those whom he brought out of that land) / and that he hath given me and my people so much knowledge unto the salvation of our souls.
+  after : I am Mormon, and a pure descendant of Lehi. / I have reason to bless my God and my Savior Jesus Christ, / that he brought our fathers out of the land of Jerusalem, / (and no one knew it save it were himself and those whom he brought out of that land) / and that he hath given me and my people so much knowledge unto the salvation of our souls.
+== 3nephi 5:26
+  before: And then shall they know their Redeemer, / who is Jesus Christ, the Son of God; / and then shall they be gathered in from the four quarters of the earth unto their own lands, from whence they have been dispersed; / yea, as the Lord liveth so shall it be. / Amen.
+  after : And then shall they know their Redeemer, who is Jesus Christ, the Son of God; / and then shall they be gathered in from the four quarters of the earth unto their own lands, from whence they have been dispersed; / yea, as the Lord liveth so shall it be. / Amen.
+== 3nephi 19:2
+  before: And it was noised abroad among the people immediately, / before it was yet dark, that the multitude had seen Jesus, / and that he had ministered unto them, / and that he would also show himself on the morrow unto the multitude.
+  after : And it was noised abroad among the people immediately, / before it was yet dark, / that the multitude had seen Jesus, and that he had ministered unto them, / and that he would also show himself on the morrow unto the multitude.
+== 3nephi 19:3
+  before: Yea, and even all the night it was noised abroad concerning Jesus; / and insomuch did they send forth unto the people that there were many, / yea, an exceedingly great number, / did labor exceedingly all that night, that they might be on the morrow in the place where Jesus should show himself unto the multitude.
+  after : Yea, and even all the night it was noised abroad concerning Jesus; / and insomuch did they send forth unto the people that there were many, / yea, an exceedingly great number, did labor exceedingly all that night, / that they might be on the morrow in the place where Jesus should show himself unto the multitude.
+== 3nephi 19:4
+  before: And it came to pass that on the morrow, when the multitude was gathered together, behold, Nephi / and his brother whom he had raised from the dead, whose name was Timothy, / and also his son, whose name was Jonas, and also Mathoni, / and Mathonihah, his brother, and Kumen, and Kumenonhi, and Jeremiah, and Shemnon, and Jonas, and Zedekiah, and Isaiah-- / now these were the names of the disciples whom Jesus had chosen-- / and it came to pass that they went forth and stood in the midst of the multitude.
+  after : And it came to pass that on the morrow, when the multitude was gathered together, behold, Nephi / and his brother whom he had raised from the dead, whose name was Timothy, / and also his son, whose name was Jonas, and also Mathoni, and Mathonihah, / his brother, and Kumen, and Kumenonhi, and Jeremiah, and Shemnon, and Jonas, and Zedekiah, and Isaiah-- / now these were the names of the disciples whom Jesus had chosen-- / and it came to pass that they went forth and stood in the midst of the multitude.
+== 3nephi 19:23
+  before: And now Father, I pray unto thee for them, / and also for all those who shall believe on their words, that they may believe in me, / that I may be in them as thou, Father, art in me, / that we may be one.
+  after : And now Father, I pray unto thee for them, / and also for all those who shall believe on their words, / that they may believe in me, / that I may be in them as thou, Father, art in me, / that we may be one.
+== 3nephi 19:28
+  before: Father, I thank thee that thou hast purified those whom I have chosen, because of their faith, / and I pray for them, / and also for them who shall believe on their words, that they may be purified in me, through faith on their words, / even as they are purified in me.
+  after : Father, I thank thee that thou hast purified those whom I have chosen, because of their faith, / and I pray for them, and also for them who shall believe on their words, / that they may be purified in me, through faith on their words, / even as they are purified in me.
+== 3nephi 19:29
+  before: Father, I pray not for the world, but for those whom thou hast given me out of the world, because of their faith, that they may be purified in me, / that I may be in them as thou, Father, art in me, / that we may be one, / that I may be glorified in them.
+  after : Father, I pray not for the world, / but for those whom thou hast given me out of the world, because of their faith, that they may be purified in me, / that I may be in them as thou, Father, art in me, / that we may be one, / that I may be glorified in them.
+== 3nephi 19:32
+  before: And tongue cannot speak the words which he prayed, neither can be written by man the words which he prayed.
+  after : And tongue cannot speak the words which he prayed, / neither can be written by man the words which he prayed.
+== ether 13:5
+  before: And he spake also concerning the house of Israel, / and the Jerusalem from whence Lehi should come-- / after it should be destroyed it should be built up again, / a holy city unto the Lord; / wherefore, it could not be a new Jerusalem / for it had been in a time of old; / but it should be built up again, / and become a holy city of the Lord; / and it should be built unto the house of Israel--
+  after : And he spake also concerning the house of Israel, / and the Jerusalem from whence Lehi should come--after it should be destroyed / it should be built up again, / a holy city unto the Lord; / wherefore, it could not be a new Jerusalem / for it had been in a time of old; / but it should be built up again, / and become a holy city of the Lord; / and it should be built unto the house of Israel--
+== ether 13:11
+  before: And then also cometh the Jerusalem of old; / and the inhabitants thereof, blessed are they, for they have been washed / in the blood of the Lamb; and they are they who were scattered and gathered in from the four quarters of the earth, / and from the north countries, / and are partakers of the fulfilling of the covenant which God made with their father, Abraham.
+  after : And then also cometh the Jerusalem of old; / and the inhabitants thereof, blessed are they, / for they have been washed in the blood of the Lamb; / and they are they who were scattered and gathered in from the four quarters of the earth, / and from the north countries, / and are partakers of the fulfilling of the covenant which God made with their father, Abraham.
+== ether 13:16
+  before: And now Coriantumr, / having studied, himself, in all the arts of war and all the cunning of the world, / wherefore he gave battle unto them who sought to destroy him.
+  after : And now Coriantumr, having studied, himself, in all the arts of war and all the cunning of the world, / wherefore he gave battle unto them who sought to destroy him.
+== ether 13:31
+  before: And Shared wounded Coriantumr in his thigh, that he did not go to battle again / for the space of two years, in which time all the people upon the face of the land were shedding blood, / and there was none to restrain them.
+  after : And Shared wounded Coriantumr in his thigh, / that he did not go to battle again / for the space of two years, in which time all the people upon the face of the land were shedding blood, / and there was none to restrain them.

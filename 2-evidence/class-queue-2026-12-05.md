@@ -28,6 +28,9 @@ In working order. Each build is default-off, calibrated in-script, and gets a re
 | 14 | INDIRECT_SPEECH_CUT, COMPLEMENTIZER_ON_QUOTE_LINE, L75_COMPLEMENT_CUT_SWEEP | Measure each class; l.75 bar build + two-lens audit |
 | 15 | LINE_END_CONJUNCT, HELD_BY_MISFIRE | bar_gate + input pass; each held verse's own bar |
 | 16 | A73_RUNS_AS_BAR, BC_GUARD_RULED_WEIGHT, W72_FORCED_SPLIT / FORCED_SPLIT_RANK_FIRST (W102 rerun + both lenses) | Probe + §7.3 designs; the W102 fix list and rerun |
+| 16a | OUTER_BOUND_WORD_PROXY | The syllable measure of the outer bound (framework l.161), with a reach report |
+| 16b | LINE_END_BAR remainder | Three fixes: 2 Ne 1:3 (copula rule misfire), 3 Ne 12:37 (the join swallowed the for-clause, m119 (a)), 2 Ne 4:34 (a pair under one relative, m106) |
+| 16c | The l.75 perception-verb bar misses Alma 22:19 | With SEAM_W48_CLAUSE on and CONJ_PART off, "Aaron and his brethren / standing as though …" breaks. Shipped CONJ_PART covers it, but the bar should not depend on it. Trace the parse and fix the bar |
 | 17 | W88, W89, W90, W91 | Design notes and builds after seam typing (#12) |
 | 18 | SERIES_LAYOUT, TWO_RELATIVES_ON_ONE_NOUN | After the W84 / w89 batch and seam typing |
 | 19 | UNLICENSED_INPUT_BREAK | Calibrated cause classifier, then join the residue behind a switch |
@@ -54,6 +57,15 @@ In working order. Each build is default-off, calibrated in-script, and gets a re
 - **a76** (the Rule 07 allowance, 348 to 127) and **a77** (1 Ne 5:11), in readers-bofm's Pending-Decisions.
 - **The SEAM_W57D ship condition** (Mosiah 18:32).
 
-## Closed or live (leave the list when atu-method has re-read them)
+## Closed (atu-method dc794b3, 2026-12-05)
 
-INV_COP (pins live), D3_SCORE_INSIDE_FRAME (phrase-frame edge live), TIME_NOUN_BEFORE_CUT (live, inc 21), W96 (live, inc 20), W104 (live, inc 22), LINE_END_BAR (live, inc 17), LEVER2_C2 (live, inc 29, remainder in #6), OUTER_BOUND_WORD_PROXY (carried into W102).
+INV_COP (increment 14), D3_SCORE_INSIDE_FRAME (20), TIME_NOUN_BEFORE_CUT (21), W96_NOT_BUILT (20), W104_ROLE_PHRASE_NOT_BUILT (22). LEVER2_C2 is live; its remainder is #6.
+
+## Routing
+
+The wiki (atu-wiki, 2026-12-05) holds B's items:
+- liken, the extraposed noun-content clause and the four pilot places are in its current delegated batch, then its fresh-context audit. Nothing is built from an unaudited row (w58).
+- PLACE_PHRASE_AFTER_PASSIVE goes into its next batch.
+- The correlative family is checked against Stan's pending w101.
+
+Future asks go through atu-method. atu-method is putting w106 and w108 in front of Stan.
