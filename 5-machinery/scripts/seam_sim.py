@@ -3099,12 +3099,16 @@ def w105_aside(F, i, by, kids, span):
     # the yea / even restatement: F has no preposition and a yea / even stands right before it
     lo = min(ss_ for ss_ in range(span[F][0], span[F][1] + 1) if ss_ in by and by[ss_].upos != "PUNCT")
     before = max((k for k in by if k < lo and by[k].upos != "PUNCT"), default=None)
-    if before is not None and (by[before].form or "").lower() in ("yea", "even") and not any(r_(c) == "case" for c in kids.get(F, [])):
+    # a bare noun phrase: F is nominal and the phrase does not open on a preposition (its own first word, not F's case
+    # children - a misattached preposition escapes those: 4 Ne 1:35 "yea, in the two hundred … year", "in" on "hundred")
+    bare_np = by[F].upos in ("NOUN", "PROPN", "NUM") and by[lo].upos != "ADP" \
+        and not any(r_(c) == "case" for c in kids.get(F, []))
+    if before is not None and (by[before].form or "").lower() in ("yea", "even") and bare_np:
         return True
     # ... or an appositive restatement with no marker: a bare noun phrase right after a sister frame ending on a pronoun or noun
     # ("in the commencement of this, the thirtieth year, / they were", 3 Ne 6:17 - the parse hangs "the thirtieth year" on the
     # clause beside the frame)
-    if before is not None and by[before].upos in ("PRON", "NOUN", "PROPN") and not any(r_(c) == "case" for c in kids.get(F, [])) \
+    if before is not None and by[before].upos in ("PRON", "NOUN", "PROPN") and bare_np \
             and F in by and by[F].head and int(by[F].head) in by:
         for S0 in kids.get(int(by[F].head), []):
             if S0 != F and r_(S0) in ("obl", "advmod") and S0 < F and max(
@@ -5678,6 +5682,28 @@ def settings_block():
 
 def calibrate_new(get):
     """m23: each detector added on 2026-12-02 finds its known case and leaves its known non-case."""
+    # SEAM_W105 (atu-method 2026-12-04): the resumption after a frame + its aside is an S-f seam whose join is lifted
+    if W105:
+        def w105_scored(bk, cv):
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            tag_ = f"{bk} {cv[0]}:{cv[1]}"
+            globals()["CURRENT_VERSE"] = tag_
+            v_ = Verse([j_], sents_)
+            n_ = len(al(j_))
+            return j_, tag_, {o: (ty, score(v_, 0, o, n_, ty, s_, i_)) for o, ty, s_, i_ in v_.cands}
+        for bk, cv, pre in (("3nephi", (7, 1), "yea, the thirtieth year, "),
+                            ("3nephi", (6, 17), "of this, the thirtieth year, ")):
+            j_, tag_, c_ = w105_scored(bk, cv)
+            o_ = len(al(j_[:j_.index(pre) + len(pre)]))
+            # the seam must exist, be W105's, and be weighed (not barred); no frame join applies at an S-f, so none is lifted
+            assert o_ in c_ and "S-f" in c_[o_][0] and c_[o_][1][0] is not None \
+                and any(e[0] == tag_ and e[1] == "seam" for e in W105_LOG), \
+                f"calibration: SEAM_W105 - {tag_} has no weighed W105 S-f seam after {pre!r}"
+        for bk, cv in (("mosiah", (9, 14)), ("alma", (34, 33))):
+            j_, tag_, c_ = w105_scored(bk, cv)
+            assert not any(e[0] == tag_ for e in W105_LOG), f"calibration: SEAM_W105 - {tag_} must not be reached"
+        globals()["CURRENT_VERSE"] = None
     # W102 AT-1 bars and the particle repair (atu-method 2026-12-04): each finds its anchor and leaves its non-case
     if BAR_COMP or BAR_CPREP or BAR_NAME or BAR_SHNAME or LEAD_ON:
         def bar_at(bk, cv, phrase):
