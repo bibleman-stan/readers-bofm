@@ -83,7 +83,8 @@
     "SEAM_W164": "1",
     "SEAM_SPEECH_ADVCL": "1",
     "SEAM_W156": "1",
-    "SEAM_PAIR_WALK": "1"
+    "SEAM_PAIR_WALK": "1",
+    "SEAM_W146_PAIRFIX": "1"
   },
   "holds": {
     "2nephi 16:1": "increment 1 interaction: the flags together give a layout none gave alone (PERC_ACL moves it alone) - kept at v5 until audited",
