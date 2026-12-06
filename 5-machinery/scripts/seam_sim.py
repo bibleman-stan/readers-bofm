@@ -1983,6 +1983,35 @@ def _postposed_tag(vb, w2, by, kids):
     return rel_(path[-1]) in ("conj", "advcl", "parataxis")
 
 
+# SEAM_BAR_SPEECHFRAME_FIX, part 2 (atu-method's hold on aa73eed, 2026-12-06): FW-QUOTE's a34 sentence - "A speech tag after
+# the words it attributes (…, saith the Lord; 1 Ne 8:35 …, said my father) joins their line" - has no final / medial split
+# (SEAM_A34_TAG's final-only limit is that switch's design, not canon). So at every tag _postposed_tag releases (tagged words
+# first, a new unit of the tagged head after it) the tag also joins back: score() bars the seam before it and the input
+# pass (a34_join with _medial_tag) joins an input break before it - within the outer bound only (within_bound); past it the
+# site is logged (SPEECHFRAME_TAG_PAST) and left. A tag _postposed_tag keeps closed (between a frame and its complement,
+# before an adjunct: Hel 13:12, Hel 13:19, 2 Ne 10:19, Hel 13:17) is not touched on either side. A sentence-final tag is
+# SEAM_A34_TAG's (nothing follows it, so _medial_tag never reads it).
+_LINEEND_SPEECH = ("say", "testify", "declare", "tell", "swear", "know", "command", "speak")   # grammar_bar's line-end verbs
+SPEECHFRAME_TAG_LOG = set()    # (verse, band, "words / tag", "joined" | "barred"): every tag joined back
+SPEECHFRAME_TAG_PAST = set()   # (verse, band, "words / tag", syllables): a tag whose joined line would pass 35 syllables
+
+
+def _medial_tag(x, by, kids, span=None):
+    """SEAM_BAR_SPEECHFRAME_FIX's a34 join: x opens a postposed tag that _postposed_tag releases - one of the bar's line-end
+    speech verbs, its own words contiguous, with words after them in its parser sentence that open a new unit of the head
+    it tags (so the tag is medial, never sentence-final)"""
+    if x is None or x.upos != "VERB" or (x.lemma or "").lower() not in _LINEEND_SPEECH or not str(x.id).isdigit() \
+            or by.get(int(x.id)) is not x:
+        return False
+    k = int(x.id)
+    sub = _sub_ids(k, kids)
+    hi = max(sub)
+    if any(j in by and j not in sub and by[j].upos != "PUNCT" for j in range(k, hi + 1)):
+        return False                   # the tag's words are not one stretch
+    after = [j for j in sorted(by) if j > hi and by[j].upos != "PUNCT"]
+    return bool(after) and _postposed_tag(x, [by[after[0]]], by, kids)
+
+
 def _anacoluthon(v_, by, kids, span):
     """SEAM_G4_ANAC: the token opening the resumption when verb v_ has a dislocated topic resumed by its own subject -
     (a) a first nominal before the verb, (b) a contentful aside (a clause or participle of 3+ words, on the topic or on
@@ -6113,6 +6142,17 @@ def score(v, a, o, b, tys, s, i):
             A34_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", shown_, "barred"))
             return None, 0, ["[a34] a sentence-final speech tag joins the words it attributes (…of the fruit, / said my father)"]
         A34_PAST.add((CURRENT_VERSE or "", CURRENT_BAND or "", shown_, str(line_syllables(jw_))))
+    # SEAM_BAR_SPEECHFRAME_FIX (a34): the postposed tag the switch releases joins the words it attributes - the seam BEFORE
+    # it is barred, within the outer bound (the line being split, as SEAM_A34_TAG reads it); past it, logged for review
+    x0_ = next((x for x in w2 if x.upos != "PUNCT"), None) if SPEECHFRAME_FIX and w2 else None
+    if x0_ is not None and _medial_tag(x0_, by, kids):
+        shown_ = " ".join(x.form or "" for x in w1[-5:]) + " / " + " ".join(x.form or "" for x in w2[:4])
+        jw_ = [x.form for x in v.toks(a, b) if x.upos != "PUNCT"]
+        if within_bound(jw_):
+            SPEECHFRAME_TAG_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", shown_, "barred"))
+            return None, 0, ["[a34] a postposed speech tag joins the words it attributes (…my word only, / saith the Lord, "
+                             "but …; SEAM_BAR_SPEECHFRAME_FIX)"]
+        SPEECHFRAME_TAG_PAST.add((CURRENT_VERSE or "", CURRENT_BAND or "", shown_, str(line_syllables(jw_))))
     # SEAM_W157 (FW-SEAM-SC, w157 (b)): within the outer bound (35 syllables, the line being split) the "but" seam of a
     # restating corrective not X, but Y is held by a join weight; past it no weight, w134 (a) unqualified, and no seam opens
     # before the aside
@@ -8227,9 +8267,13 @@ def a34_final_tag(x, by, kids, span):
     return not any(j > span[k][1] and by[j].upos != "PUNCT" for j in by)
 
 
-def a34_join(lines, sents):
+def a34_join(lines, sents, test=None, log=None, past=None):
     """SEAM_A34_TAG's input pass: an input break right before a sentence-final reporting clause joins the two lines, when
-    the joined line is within the outer bound"""
+    the joined line is within the outer bound. SEAM_BAR_SPEECHFRAME_FIX reuses it for the medial tag it releases
+    (test=_medial_tag, its own logs); the defaults are SEAM_A34_TAG's, unchanged"""
+    test = a34_final_tag if test is None else test
+    log = A34_LOG if log is None else log
+    past = A34_PAST if past is None else past
     if len(lines) < 2:
         return lines
     k = 1
@@ -8240,14 +8284,14 @@ def a34_join(lines, sents):
         s = _guard_sent_of(v, nw[0]) if nw else None
         if s is not None:
             by, kids, span = sp._tree(s)
-            if a34_final_tag(nw[0], by, kids, span):
+            if test(nw[0], by, kids, span):
                 shown = lines[k - 1][-40:] + " / " + lines[k][:30]
                 jw = [x.form for x in v.toks(o - len(al(lines[k - 1])), o + len(al(lines[k]))) if x.upos != "PUNCT"]
                 if within_bound(jw):
-                    A34_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", shown, "joined"))
+                    log.add((CURRENT_VERSE or "", CURRENT_BAND or "", shown, "joined"))
                     lines = lines[:k - 1] + [lines[k - 1] + " " + lines[k]] + lines[k + 1:]
                     continue
-                A34_PAST.add((CURRENT_VERSE or "", CURRENT_BAND or "", shown, str(line_syllables(jw))))
+                past.add((CURRENT_VERSE or "", CURRENT_BAND or "", shown, str(line_syllables(jw))))
         k += 1
     return lines
 
@@ -8774,6 +8818,8 @@ def _input_passes(lines, sents):
         lines = w99_join(lines, sents)     # SEAM_W99 / SEAM_W104 input breaks
     if A34_TAG:
         lines = a34_join(lines, sents)     # SEAM_A34_TAG: an input break before a sentence-final speech tag
+    if SPEECHFRAME_FIX:                    # SEAM_BAR_SPEECHFRAME_FIX: an input break before a released medial tag (a34)
+        lines = a34_join(lines, sents, test=_medial_tag, log=SPEECHFRAME_TAG_LOG, past=SPEECHFRAME_TAG_PAST)
     if FRAME_JOIN:
         lines = frame_input_join(lines, sents)   # SEAM_FRAME_JOIN: an input break between a fronted frame and its clause
     if W143:
@@ -12025,9 +12071,9 @@ def calibrate_new(get):
             assert line_ in on_, f"calibration: SEAM_SPEECH_ADVCL must-not - {bk_} {cv_} ({band_}) keeps '/ {line_}' ({on_})"
         SPEECH_ADVCL_LOG.clear()
     # SEAM_BAR_SPEECHFRAME_FIX (ENGINE_BAR_MISFIRES family 2; atu-method gates sec. 23, both lenses refuted the bar):
-    # must-not - the three postposed tags keep their published break: score() no longer bars the seam after the tag, the
-    # switch logs it as a postposed tag, and the read-aloud build opens a line there (the band the gate read); the switch-off
-    # bar is shown to fire there first, so the must-not tests the switch and not an absent bar.
+    # must-not - the three postposed tags: score() no longer bars the seam after the tag with the speech-frame bar, and the
+    # switch logs it as a postposed tag; the switch-off bar is shown to fire there first, so the must-not tests the switch and
+    # not an absent bar. The read-aloud build (the band the gate read) is asserted below, with part 2's a34 join.
     # must-find - a pre-posed frame keeps the bar: 1 Ne 15:12 "Behold, I say unto you, / that the house of Israel" (first
     # person, subject before: never a tag; under SEAM_W121 w121 (b)'s join weight instead, as SEAM_SPEECH_ADVCL asserts), and
     # Alma 8:29 "for thus saith the Lord, / except ye repent I will visit" - inverted, but its quotation hangs on it (visit
@@ -12053,9 +12099,47 @@ def calibrate_new(get):
             assert on_ and not barred_(on_) and any(r[0] == key_ for r in log_), \
                 f"calibration: SEAM_BAR_SPEECHFRAME_FIX must-not - {key_} '{before_.strip()} / {at_}' is a postposed tag, not " \
                 f"a frame cut from its content ({on_}; {sorted(log_)})"
+        # the oral build (part 2, a34): the tag joins the words it attributes; after it, 2 Ne 3:11 and 2 Ne 28:32 keep their
+        # published break. 3 Ne 24:10 does not: with the tag joined, "prove" is on the line and its ccomp "if I will not
+        # open …" (an indirect question, the verb's clausal object - the lenses' own reading) is closed by FW-BAR-COMP's
+        # complement bar, not by the speech-frame bar - asserted as found, a finding for atu-method, not hand-fixed
+        for bk_, cv_, tagline_, at_ in (("2nephi", (3, 11), "and not to the bringing forth my word only, saith the Lord,",
+                                         "but to the convincing"),
+                                        ("2nephi", (28, 32), "nevertheless, I will be merciful unto them, saith the Lord God,",
+                                         "if they will repent"),
+                                        ("3nephi", (24, 10), "and prove me now herewith, saith the Lord of Hosts,", None)):
             out_ = [al(x) for x in sim_(bk_, cv_, "oral")[0]]
-            assert any(x.startswith(al(at_)) for x in out_), \
-                f"calibration: SEAM_BAR_SPEECHFRAME_FIX must-not - {key_} (oral) keeps its published break '/ {at_}' ({out_})"
+            assert any(x.startswith(al(tagline_)) for x in out_) and (at_ is None or any(x.startswith(al(at_)) for x in out_)), \
+                f"calibration: SEAM_BAR_SPEECHFRAME_FIX must-not - {bk_} {cv_} (oral): the tag on its words' line " \
+                f"'{tagline_}'" + (f" and the published break '/ {at_}' kept" if at_ else "") + f" ({out_})"
+        r_ = seam_why("3nephi", (24, 10), "saith the Lord of Hosts, ", "if I will not open")
+        assert r_ and all(x[0] is None and "complement is cut from what requires it" in x[2][0] for x in r_), \
+            f"calibration: SEAM_BAR_SPEECHFRAME_FIX - 3 Ne 24:10 '/ if I will not open' is closed by FW-BAR-COMP's complement " \
+            f"bar once the tag joins 'prove' ({r_})"
+        # must-find (a34, part 2): 2 Ne 24:22 and 3 Ne 25:1 put the tag on the first clause's line, with no lone tag line;
+        # Mormon 8:20 stays as built (tag on "for judgment is mine,", then "/ and vengeance is mine also,")
+        for bk_, cv_, tagline_ in (("2nephi", (24, 22), "For I will rise up against them, saith the Lord of Hosts,"),
+                                   ("3nephi", (25, 1), "and the day that cometh shall burn them up, saith the Lord of Hosts,")):
+            out_ = [x.strip() for x in sim_(bk_, cv_, "oral")[0]]
+            assert tagline_ in out_ and "saith the Lord of Hosts," not in out_, \
+                f"calibration: SEAM_BAR_SPEECHFRAME_FIX must-find - {bk_} {cv_} (oral) joins the tag back: '{tagline_}' ({out_})"
+        out_ = [x.strip() for x in sim_("mormon", (8, 20), "oral")[0]]
+        assert out_[2:4] == ["for judgment is mine, saith the Lord,", "and vengeance is mine also,"], \
+            f"calibration: SEAM_BAR_SPEECHFRAME_FIX must-find - Mormon 8:20 (oral) stays as built ({out_})"
+        # must-not (part 2): a tag _postposed_tag keeps closed (between a frame and its complement, before an adjunct) is
+        # untouched on both sides - each verse's layout is the switch-off one, both bands
+        def lay_(bk, cv, band, on):
+            was_ = SPEECHFRAME_FIX
+            try:
+                globals()["SPEECHFRAME_FIX"] = on
+                return [x.strip() for x in sim_(bk, cv, band)[0]]
+            finally:
+                globals()["SPEECHFRAME_FIX"] = was_
+        for bk_, cv_ in (("helaman", (13, 12)), ("helaman", (13, 19)), ("2nephi", (10, 19)), ("helaman", (13, 17))):
+            for band_ in BANDS:
+                on_, off_ = lay_(bk_, cv_, band_, True), lay_(bk_, cv_, band_, False)
+                assert on_ == off_, \
+                    f"calibration: SEAM_BAR_SPEECHFRAME_FIX must-not - {bk_} {cv_} ({band_}) is untouched ({on_} / {off_})"
         on_, log_ = sf_("1nephi", (15, 12), "I say unto you, ", "that the house of Israel", True)
         assert on_ and not log_ and all((x[0] is None and "speech frame is cut" in x[2][0])
                                         or (W121 and any("w121 (b)" in w for w in x[2])) for x in on_), \
@@ -12066,10 +12150,13 @@ def calibrate_new(get):
         assert not log_ and [x[:2] + (list(x[2]),) for x in on_] == [x[:2] + (list(x[2]),) for x in off_], \
             f"calibration: SEAM_BAR_SPEECHFRAME_FIX must-find - Alma 8:29's pre-posed 'thus saith the Lord, / except' is no " \
             f"postposed tag (its quotation hangs on it) ({on_} / {off_}; {sorted(log_)})"
-        SPEECHFRAME_FIX_LOG.clear()
-        print("calibration: SEAM_BAR_SPEECHFRAME_FIX - must-not 2 Ne 3:11, 2 Ne 28:32, 3 Ne 24:10 keep their published break "
-              "after the tag (bar fires switch-off, stands aside switch-on, oral build opens the line); must-find 1 Ne 15:12 "
-              "'I say unto you, / that' keeps the bar, Alma 8:29 'thus saith the Lord, / except' is no postposed tag - pass")
+        SPEECHFRAME_FIX_LOG.clear(); SPEECHFRAME_TAG_LOG.clear(); SPEECHFRAME_TAG_PAST.clear()
+        print("calibration: SEAM_BAR_SPEECHFRAME_FIX - must-not: 2 Ne 3:11, 2 Ne 28:32, 3 Ne 24:10 - the speech-frame bar fires "
+              "switch-off and stands aside switch-on after the tag; oral build puts the tag on its words' line and keeps "
+              "'/ but to the convincing', '/ if they will repent'; 3 Ne 24:10's '/ if I will not open' closed by FW-BAR-COMP "
+              "once the tag joins 'prove' (finding); Hel 13:12, Hel 13:19, 2 Ne 10:19, Hel 13:17 untouched both bands. "
+              "must-find: 2 Ne 24:22, 3 Ne 25:1 tag joined back, no lone tag line; Mormon 8:20 as built; 1 Ne 15:12 keeps the "
+              "bar; Alma 8:29 no postposed tag - pass")
     # SEAM_SLOT_FILLED (ledger COMPLEMENT_BAR_SLOT_FILLED): must-find 1 Ne 10:9 (Stan's pinned line; asserted on the engine's
     # own output, read-aloud band) - "said he should baptize with water; / even that he should baptize the Messiah with water"
     # opens at an S-b seam the complement bar no longer bars. Must-not: a single content clause after its verb keeps its bar
@@ -15229,7 +15316,8 @@ def main():
     for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG, W144_REVIEW,
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, SPEECHFRAME_FIX_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, SPEECHFRAME_FIX_LOG,
+                 SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -15361,6 +15449,13 @@ def main():
         (out_dir / "speechframe-fix.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_BAR_SPEECHFRAME_FIX: the speech-frame bar stood aside for a postposed tag at {len(rows)} sites in "
               f"{len({r[0] for r in rows})} verses (speechframe-fix.txt)")
+        rows = sorted({r for r in SPEECHFRAME_TAG_LOG if r[0]}, key=str)
+        past = sorted({r for r in SPEECHFRAME_TAG_PAST if r[0]}, key=str)
+        (out_dir / "speechframe-tag.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        (out_dir / "speechframe-tag-past-bound.txt").write_text("\n".join("\t".join(r) for r in past) + "\n", encoding="utf-8")
+        print(f"SEAM_BAR_SPEECHFRAME_FIX (a34): {len(rows)} medial tags joined back / barred before in "
+              f"{len({r[0] for r in rows})} verses (speechframe-tag.txt); {len(past)} past the bound left for review in "
+              f"{len({r[0] for r in past})} verses (speechframe-tag-past-bound.txt)")
     if SLOT_FILLED:
         rows = sorted({r for r in SLOT_FILLED_LOG if r[0]}, key=str)
         (out_dir / "slot-filled.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
