@@ -1248,8 +1248,8 @@ The sub-rule fires only when the matrix governor is in `GOVERNING_LEMMAS`. Out-o
 
 **Implementation.**
 
-- Validator: [`5-machinery/validators/colometry/validate_rule_17_ud.py`](../../../readers-bofm/5-machinery/validators/colometry/validate_rule_17_ud.py)
-- Applier: [`5-machinery/validators/apply_rule_17_ud.py`](../../../readers-bofm/5-machinery/validators/apply_rule_17_ud.py)
+- Validator: [`5-machinery/validators/colometry/validate_rule_17_ud.py`](../5-machinery/validators/colometry/validate_rule_17_ud.py)
+- Applier: [`5-machinery/validators/apply_rule_17_ud.py`](../5-machinery/validators/apply_rule_17_ud.py)
 - Verb-class definitions: §Verb-Classes-R17 (in BoFM canon, supplementary section)
 - Audit trail: `readers-bofm/private/audit-trail/R17.md` (to be populated during BoFM canon migration)
 - Scholarship: [`atu-method/2-evidence/scholarship/bofm/R17.md`](atu-method/2-evidence/scholarship/bofm/R17.md). *Citation repair (2026-12-03, atu-nlp-wiki canon audit):* a quotation the companion attributes to "1 Ne 16:25" is from 1 Ne 17:49.
