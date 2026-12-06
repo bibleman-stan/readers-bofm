@@ -4328,14 +4328,30 @@ def d4_mark_not_conjoin(x1, x2):
     return not hit
 
 
+# SEAM_D4_CONJOIN (default off; atu-method's ruling on the D4 scope, 2026-12-06): the structural conjoin test at EVERY D4
+# repeated-opener site, independent of W124. Canon: FW-MOT-D4 (i), a pair that "repeats its head, subordinator or frame in the
+# same function"; w84, "members are conjoins of the same function under the same head … never the parse's conj chain". A
+# repeated subordinator (mark) is a D4 sign only where the clauses it opens are such conjoins (d4_mark_not_conjoin); a
+# nested that (Alma 55:1), a purpose that and then a content that (Hel 16:4, 3 Ne 11:14) earn none. FW-MARKER's parallel
+# subordinator-stack - "a stack of ≥2 coordinate indicative complement/appositive clauses ... marked by a repeated
+# subordinator" - still scores (Mosiah 18:10). Logged to d4-conjoin.txt
+D4_CONJOIN = os.environ.get("SEAM_D4_CONJOIN", "0") == "1"
+D4_CONJOIN_LOG = set()   # (verse, band, the two openers, whether the seam is one W124 weighs)
+
+
 def d4_conjoin_refuses(x1, x2, why):
     """True where the structural conjoin test (d4_mark_not_conjoin) withholds the D4 repeated-opener sign at this seam:
-    under SEAM_W124_V4 at a seam W124 weighs (its w124 (a) join-default on the seam; atu-method's scope ruling on gate sec. 30)"""
+    everywhere under SEAM_D4_CONJOIN; under SEAM_W124_V4 only at a seam W124 weighs (its w124 (a) join-default on the seam;
+    atu-method's scope ruling on gate sec. 30)"""
     w124_ = W124_V4 and any("(w124 (a)" in w for w in why)
-    if not w124_ or not d4_mark_not_conjoin(x1, x2):
+    if not (w124_ or D4_CONJOIN) or not d4_mark_not_conjoin(x1, x2):
         return False
-    W124_V4_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "D4_REPEATED_OPENER_MISFIRE",
-                     f"'{x1.form} …' / '{x2.form} …' not conjoins"))
+    if w124_:
+        W124_V4_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "D4_REPEATED_OPENER_MISFIRE",
+                         f"'{x1.form} …' / '{x2.form} …' not conjoins"))
+    if D4_CONJOIN:
+        D4_CONJOIN_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", f"'{x1.form} …' / '{x2.form} …' not conjoins",
+                            "W124 seam" if any("(w124 (a)" in w for w in why) else "-"))
     return True
 
 
@@ -11965,6 +11981,45 @@ def calibrate_new(get):
               "'Know ye not' (both bands); still barred: Mosiah 4:15 'teach them / to walk', Mormon 2:14 'wish / to die', 1 Ne "
               "3:2 'commanded me / that', 1 Ne 4:5 'caused / that', 1 Ne 17:12 'suffered / that', 1 Ne 13:38 'beheld … / "
               "that', Mosiah 23:36 'promised … / that', Alma 7:1 'seeing / that'")
+    # SEAM_D4_CONJOIN (FW-MOT-D4 (i), w84): the repeated-opener D4 sign only between conjoins of one function under one head
+    if D4_CONJOIN:
+        def d4c_span(bk, cv, start, before, at):
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            v_ = Verse([j_], sents_)
+            a_ = len(al(j_[:j_.index(start)]))
+            o_ = len(al(j_[:j_.index(before + at) + len(before)]))
+            r_ = [score(v_, a_, o, len(al(j_)), ty, s_, i_) for o, ty, s_, i_ in v_.cands if o == o_]
+            globals()["CURRENT_VERSE"] = None
+            return r_
+        d4_ = lambda r: any("repeated opener (D4)" in w for x in r for w in x[2])
+        # MUST-NOT: no D4 credit - Alma 55:1 (a nested that), Hel 16:4 (purpose, then content), 3 Ne 11:14 (a purpose-series
+        # member, then know's content); and FW-MARKER's own distinction, "from adverbial-purpose that": Mosiah 18:10's "/ that
+        # he may pour out his Spirit" after "that ye will serve him" (a purpose advcl of serve). Each fires with the switch off
+        for bk_, cv_, start_, before_, at__ in (("alma", (55, 1), "that Ammoron knew", "that Ammoron knew ", "that it was not"),
+                                               ("helaman", (16, 4), "that they might know", "that they might know ", "that the Christ"),
+                                               ("3nephi", (11, 14), "that ye may know", "that ye may know ", "that I am the God"),
+                                               ("mosiah", (18, 10), "that ye will serve", "and keep his commandments, ", "that he may pour")):
+            r_ = d4c_span(bk_, cv_, start_, before_, at__)
+            assert r_ and not d4_(r_), f"calibration: SEAM_D4_CONJOIN - {bk_} {cv_} '/ {at__}' earns no D4 credit ({r_})"
+            globals()["D4_CONJOIN"] = False
+            try:
+                r0_ = d4c_span(bk_, cv_, start_, before_, at__)
+            finally:
+                globals()["D4_CONJOIN"] = True
+            assert r0_ and (d4_(r0_) or (W124_V4 and any("(w124 (a)" in w for x in r0_ for w in x[2]))), \
+                f"calibration: SEAM_D4_CONJOIN - {bk_} {cv_} '/ {at__}': the D4 sign must fire with the switch off ({r0_})"
+        # MUST-FIND: a true repeated-subordinator pair still scores - FW-MARKER's parallel subordinator-stack, "a stack of ≥2
+        # coordinate indicative complement/appositive clauses ... marked by a repeated subordinator" (its cases: Mosiah 18:10,
+        # Alma 12:15). Alma 12:15's "that all his judgments are just; / that he is just in all his works" (the second the conj
+        # of the first, ccomp of acknowledge). Mosiah 18:10's later members are not conjoins in the live parse ("that ye will
+        # serve him": acl of "covenant", nested in "that ye have entered into a covenant") - a lever-2 parse item, reported
+        r_ = d4c_span("alma", (12, 15), "that all his judgments", "judgments are just; ", "that he is just")
+        assert r_ and d4_(r_), f"calibration: SEAM_D4_CONJOIN - Alma 12:15 '/ that he is just' must keep its D4 credit ({r_})"
+        D4_CONJOIN_LOG.clear()
+        print("calibration: SEAM_D4_CONJOIN passed - no D4 credit at Alma 55:1, Hel 16:4, 3 Ne 11:14, Mosiah 18:10 '/ that he may "
+              "pour' (each fires with the switch off); Alma 12:15's that-stack keeps its D4 credit")
     # SEAM_W124_V4 (atu-method gate sec. 30): the clause counted on the joined line; D4 only between conjoins; the frame's identity
     if W124 and W124_V4:
         def v4_span(bk, cv, start, before, at):
@@ -12008,7 +12063,7 @@ def calibrate_new(get):
                 r0_ = v4_span(bk_, cv_, start_, before_, at__)
             finally:
                 globals()["W124_V4"] = True
-            assert r0_ and any("repeated opener (D4)" in w for x in r0_ for w in x[2]), \
+            assert r0_ and (D4_CONJOIN or any("repeated opener (D4)" in w for x in r0_ for w in x[2])), \
                 f"calibration: SEAM_W124_V4 - {bk_} {cv_} '/ {at__}': the D4 sign must fire with V4 off (the test is live) ({r0_})"
         # (3) MUST-NOT: the frame is the thought verb itself - not causative "make known" (1 Ne 13:40), not a relative clause's
         # verb that the parse gave pray's that-clause (3 Ne 19:28, a lever-2 parse item)
@@ -16882,7 +16937,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_W124_V4", "W124_V4")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -17158,7 +17213,7 @@ def main():
     for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG, W144_REVIEW,
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, W124_V4_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -17303,6 +17358,11 @@ def main():
         print(f"SEAM_W124: an -ing frame at its that (FW-REASON's forms: subordinator / review / weighed) at {len(rows)} seams in "
               f"{len({r[0] for r in rows})} verses (w124-participle.txt); review-held for supposing that: "
               f"{sorted({v for v, b in W124_REVIEW if v and b == 'oral'})}")
+    if D4_CONJOIN:
+        rows = sorted({r for r in D4_CONJOIN_LOG if r[0]}, key=str)
+        (out_dir / "d4-conjoin.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_D4_CONJOIN: the repeated-opener D4 sign withheld at {len(rows)} sites in {len({r[0] for r in rows})} "
+              f"verses (d4-conjoin.txt)")
     if W124_V4:
         rows = sorted({r for r in W124_V4_LOG if r[0]}, key=str)
         (out_dir / "w124-v4.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
