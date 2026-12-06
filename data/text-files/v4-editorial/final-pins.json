@@ -227,6 +227,20 @@
     "and waxed old,",
     "and began to decay."
    ]
+  },
+  "1nephi 9:1": {
+   "ruling": "atu-method m143, Stan 2026-12-06 ('as he dwelt in a tent, / in the valley of Lemuel, - second line but ATU'): w130's trailing-phrase join (26 syllables, below the bound); the published 'and also' break kept (m41, undecided shared postmodifier). a13: the engine's own layout is one 37-word line in review (its speech-frame bar misfires on 'as he dwelt' after see/hear/speak - GATE_20261206_ENGINE_MISREADS); drop once the batch reproduces it",
+   "lines": [
+    "And all these things did my father see, and hear, and speak, as he dwelt in a tent, in the valley of Lemuel,",
+    "and also a great many more things, which cannot be written upon these plates."
+   ]
+  },
+  "1nephi 10:4": {
+   "ruling": "atu-method m144, Stan 2026-12-06 ('six hundred years from the time that my father left Jerusalem, + a prophet would the Lord God raise up among the Jews--'): the fronted time frame joins its clause (FW-KEEP-JD, w54), 32 syllables. a13: the engine breaks it only on FW-MOT-REF's retired a/an test ('a prophet'); drop once the introduction-then-mention test (SEAM_MOTREF) ships and reproduces it",
+   "lines": [
+    "Yea, even six hundred years from the time that my father left Jerusalem, a prophet would the Lord God raise up among the Jews--",
+    "even a Messiah, or, in other words, a Savior of the world."
+   ]
   }
  }
 }
