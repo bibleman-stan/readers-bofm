@@ -1858,7 +1858,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     if verbs and (verbs[-1].lemma or "").lower() in ("say", "testify", "declare", "tell", "swear", "know", "command", "speak") \
             and all(x.upos in ("ADP", "PRON", "PUNCT", "PROPN", "DET", "NOUN") for x in w1[w1.index(verbs[-1]) + 1:]) \
             and (OLD_BARS or not said_slot_filled(verbs[-1], w1, w2, by, kids))             and not direct_quote(verbs[-1], w1, w2, by, kids, wts=wts) \
-            and not (SPEECH_ADJ and _adverbial_unit(t, by, kids)):
+            and not (SPEECH_ADJ and _adverbial_unit(t, by, kids)) and not _w121(verbs[-1], wts):
         return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
     if first2 in ("as", "that", "than") and len(w1) >= 2 and ((w1[-2].form or "").lower() in DEGREE or last in DEGREE):
         return "[grammar] a comparison is cut from its second term (as many / as)"
@@ -2126,8 +2126,10 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
                         break
     if rel in ("ccomp", "csubj", "xcomp") and gov is not None and not g7_skip and (OLD_BARS or any(x is gov for x in w1))             and not (rel == "ccomp" and (gov.lemma or "").lower() in SPEECH_VERBS and direct_quote(gov, w1, w2, by, kids, t, wts=wts)):
         # SEAM_QUOTE (atu-method, folded in): the parse makes a direct quotation the ccomp of its speech
-        # verb; the same complement-vs-quote test that limits the speech-frame bar limits this one
-        return "[grammar] a complement is cut from what requires it (suffered themselves to be slain)"
+        # verb; the same complement-vs-quote test that limits the speech-frame bar limits this one. SEAM_W121: a speech
+        # verb's content clause is weighed, not barred (w121 (b)); xcomp / csubj and cognition frames stay barred
+        if not (rel == "ccomp" and _w121(gov, wts)):
+            return "[grammar] a complement is cut from what requires it (suffered themselves to be slain)"
     # framework §2 step 2 (a), m100: a listed verb's prepositional complement (PREP_VERBS)
     if rel == "obl" and gov is not None and any(x is gov for x in w1) and required_pp(int(gov.id), by, kids) == int(t.id):
         return "[grammar] an obligatory prepositional complement is cut from its verb (put it / into the hand)"
@@ -2157,11 +2159,12 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             any((by[k].form or "").lower() in ("to", "that") and (by[k].deprel or "") == "mark" for k in kids[int(t.id)])
             or not any((by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(t.id)])):
         return "[grammar] an adjective is cut from its complement (desirous to know)"
-    if rel == "parataxis" and gov is not None and (gov.lemma or "").lower() in SAYKNOW             and not direct_quote(gov, w1, w2, by, kids, t, wts=wts):
+    if rel == "parataxis" and gov is not None and (gov.lemma or "").lower() in SAYKNOW             and not direct_quote(gov, w1, w2, by, kids, t, wts=wts) \
+            and not _w121(gov, wts):
         return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
     if rel in ("advcl", "acl") and gov is not None and (gov.lemma or "").lower() in SAYKNOW and any(
             (by[k].form or "").lower() == "that" and (by[k].deprel or "") == "mark" for k in kids[int(t.id)]) \
-            and not (PURPOSE_EXEMPT and is_purpose_that(t, by, kids)):
+            and not (PURPOSE_EXEMPT and is_purpose_that(t, by, kids)) and not _w121(gov, wts, indirect=True):
         return "[grammar] a complement is cut from what requires it"
     # an amplifier opens an added elaboration, never a defining phrase ("which should be a sign …,
     # more especially given unto those …", 1 Ne 19:10; canon §F discourse-particle amplification)
@@ -2782,6 +2785,29 @@ def r7_failures(v, out):
 BARE_AUX = os.environ.get("SEAM_BARE_AUX", "0") == "1"
 QUOTE = os.environ.get("SEAM_QUOTE", "0") == "1"
 M119 = os.environ.get("SEAM_M119", "0") == "1"   # m119: a finite trailing reason clause is an ordinary clause seam
+# SEAM_M119_BECAUSE (default off): the m119 site's verb-particle rule (R1) reads only "for" - "because" right after its verb
+# is still a reason clause (3 Ne 10:15 "and were slain / because they testified"; must-not Mosiah 8:13 "look / for that")
+M119_BECAUSE = os.environ.get("SEAM_M119_BECAUSE", "0") == "1"
+# SEAM_W121 (default off): w121 (b) - indirect speech is a heavy join-default weighed by length, not a bar (FW-BAR-COMP,
+# atu-method 6eec951; Croft-1995 Tables 12 and 17). Speech verbs only: a cognition frame's content clause is not ruled
+W121 = os.environ.get("SEAM_W121", "0") == "1"
+W121_JD = -3        # Croft-1995 Table 12 p.861: 91% (135 of 149) whole (atu-method 736d123); a calibration start
+DQ_WHY = ["structural"]   # why direct_quote last refused: "indirect" (complementizer, backshift, addressee, no shift)
+
+
+def _w121(verb, wts, indirect=None):
+    """w121 (b): True (and the join-default recorded once) where a speech frame's content would have been barred AS
+    INDIRECT SPEECH - by default, direct_quote's last verdict (DQ_WHY)."""
+    if indirect is None:
+        indirect = DQ_WHY[0] == "indirect"
+    if not W121 or verb is None or wts is None or (verb.lemma or "").lower() not in SPEECH_VERBS:
+        return False
+    if not indirect:
+        return False                    # a structural refusal (participial / relative frame, filled slot …) keeps its bar
+    jd_ = f"join-default: indirect speech joins its frame (w121 (b), Croft-1995) ({W121_JD})"
+    if not any(w_ == jd_ for _, w_ in wts):
+        wts.append((W121_JD, jd_))
+    return True
 # SEAM_M122_WHOLE (Stan 2026-12-04 on 1 Ne 4:36, "that the Jews might not know concerning our flight into the wilderness, /
 # lest they should pursue us and destroy us."): m122's ceiling is the length of the line the purpose join makes, and the
 # join keeps the purpose clause with its main clause - so the clause counts whole. A held layout that breaks INSIDE the
@@ -3532,6 +3558,7 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
     on ANY clausal dependent of the frame after the break binds (Ether 8:24 "that ye shall awake"); (4') an
     interjection the parse hangs on the frame just before the quote ("Lo", 2 Ne 16:7) is the quote's first
     word."""
+    DQ_WHY[0] = "structural"
     if not QUOTE or by is None:
         return False
     if (verb.lemma or "").lower() not in SPEECH_VERBS:                       # (6)
@@ -3558,6 +3585,7 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
     performative = sform in ("i", "we") and "Tense=Past" not in feats and (verb.form or "").lower() not in (
             "said", "spake", "spoke", "cried", "answered", "told", "commanded", "asked", "prayed", "wrote", "declared")
     if performative and not W115A:
+        DQ_WHY[0] = "indirect"              # w121 (b): "I say unto you [that] …" is the canon's own indirect-speech case
         return False                                                         # (7) performative binds
     w2w = [x for x in w2 if x.upos != "PUNCT"]
     w1w = [x for x in w1 if x.upos != "PUNCT"]
@@ -3575,6 +3603,7 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
         if k >= b0 and (by[k].deprel or "").split(":")[0] in _CLAUSE_RELS and any(
                 (by[j].deprel or "") == "mark" and (by[j].form or "").lower() in ("that", "whether", "if")
                 for j in kids.get(k, [])):
+            DQ_WHY[0] = "indirect"
             return False
     if qroot is None:
         cands = [by[k] for k in vk if k > vid and b0 in sub(k)]
@@ -3590,6 +3619,7 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
     span = sub(int(qroot.id))
     if verb.head and int(verb.head) == int(qroot.id):
         span -= sub(vid)            # SEAM_W115A's inverted parse: the frame is not part of its content
+        qrel = "ccomp"              # ... and the content stands to the frame as its complement, whatever its own label
     # (4') an interjection or quote opener between the frame and the quote root, wherever the parse hangs it,
     # is the quote's first word: "said: Lo, / this has touched" (2 Ne 16:7, "Lo" hung on "laid") - unless it is
     # the frame's own material
@@ -3610,10 +3640,17 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
     if not words:
         return False
     first_form = (by[words[0]].form or "").lower()
+    # (3) before (9): a that / whether / if clause after the speech verb is its content - indirect speech - whatever label the
+    # parse gives it (Alma 9:18 "I say unto you / that if ye persist …": the clause hangs on "say" as advcl)
+    # the content's first word is a complementizer, whichever clause inside it the parse hangs it on (Alma 9:18: "that" mark>sent)
+    if (by[words[0]].deprel or "") == "mark" and first_form in ("that", "whether", "if"):
+        DQ_WHY[0] = "indirect"
+        return False
     if qrel not in ("ccomp", "parataxis", "obj") and not (qrel == "obl" and first_form in _QUOTE_OPEN):
         return False                                                         # (9)
     if any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() in ("that", "whether", "if")
            for k in kids.get(int(qroot.id), [])):                            # (3)
+        DQ_WHY[0] = "indirect"
         return False
     # (11) the frame's slot for what is said is already filled before the break - a content clause ("he saith
     # that all is well, / then ye will not find fault", Hel 13:28, where the parse hangs the main clause on the
@@ -3656,6 +3693,7 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
     if sform in ("i", "we") and past_frame and _present_anchored(qroot, by, kids) and not _inside_quotation(verb, by):
         own -= _FIRST
     if any(w in _BACKSHIFT for w in fw) and any(w in _FIRST or w in ("he", "she", "they") for w in fw):
+        DQ_WHY[0] = "indirect"
         return False                                                         # backshifted: indirect speech
     # (1'') v3.1: backshift ANYWHERE in the reported words (l.214), clause by clause: a backshifted modal or
     # perfect with a first- or third-person subject in the same clause marks indirect speech. A may / might in a
@@ -3671,6 +3709,7 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
             auxf & {"may", "might", "mayest", "mightest"}
         subjf = {(by[k].form or "").lower() for k in ck if (by[k].deprel or "").startswith("nsubj")}
         if not purpose and auxf & _BACKSHIFT and subjf & (_FIRST | {"he", "she", "they"}) - own:
+            DQ_WHY[0] = "indirect"
             return False
     # the addressee spoken of in the third person ("said unto him … he should"): indirect
     addressee = {(by[j].form or "").lower() for k in vk if k not in span and k < b0
@@ -3681,6 +3720,7 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
         if any((by[k].deprel or "").startswith("nsubj") and (by[k].form or "").lower() in want
                for c in span for k in kids.get(c, []) if k in span) and \
                 any(w in _BACKSHIFT for w in ((by[j].form or "").lower() for j in span)):
+            DQ_WHY[0] = "indirect"
             return False
     lift = (any((w in _FIRST or w in _SECOND or w in ("here", "now")) and w not in own for w in fw)
             or (fw and fw[0] in (_QUOTE_OPEN - {"o", "behold"}))            # (5)
@@ -3738,6 +3778,8 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
         return True
     if lift:
         LIFTS[(CURRENT_VERSE, vid, int(qroot.id))] = (verb.form, qrel)
+    else:
+        DQ_WHY[0] = "indirect"                                              # no deictic shift: in doubt, indirect (a42)
     return bool(lift)
 
 
@@ -3784,9 +3826,11 @@ def _m119_site(h, w2, by, kids):
             or ((by[ch].form or "").lower().endswith("ing") and not any((by[k].deprel or "").split(":")[0] in ("aux", "cop") for k in ck)):
         M119_OUT["R1 not finite with its own subject"] += 1; return False
     gid = int(by[ch].head) if by[ch].head else 0
-    if gid and int(op.id) - 1 == gid:
+    if gid and int(op.id) - 1 == gid and not (M119_BECAUSE and (op.form or "").lower() == "because"):
         # nothing at all between the governing verb and "for": the verb's own particle ("lest he should look / for that
-        # he ought not", Mosiah 8:13; l.61), not a reason clause after a complete one
+        # he ought not", Mosiah 8:13; l.61), not a reason clause after a complete one. SEAM_M119_BECAUSE (default off;
+        # the over-merge lens on SEAM_W115A, 3 Ne 10:15 "and were slain / because they testified"): "because" is never a
+        # verb's particle, so the test is for "for" alone
         M119_OUT["R1 the verb's particle"] += 1; return False
     if gid and gid > ch:
         M119_OUT["R3 fronted"] += 1; return False
@@ -6051,6 +6095,35 @@ def settings_block():
 
 def calibrate_new(get):
     """m23: each detector added on 2026-12-02 finds its known case and leaves its known non-case."""
+    # SEAM_W121 (w121 (b)): a speech frame's content is weighed under a heavy join-default; a cognition frame stays barred
+    if W121:
+        def w121_at(bk, cv, before, at):
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            v_ = Verse([j_], sents_)
+            o_ = len(al(j_[:j_.index(before + at) + len(before)]))
+            r_ = [score(v_, 0, o, len(al(j_)), ty, s_, i_) for o, ty, s_, i_ in v_.cands if o == o_]
+            globals()["CURRENT_VERSE"] = None
+            return r_
+        for bk_, cv_, before_, at__ in (("ether", (13, 20), "prophesy unto Coriantumr ", "that, if he would repent"),
+                                       ("1nephi", (3, 5), "saying ", "it is a hard thing")):
+            r_ = w121_at(bk_, cv_, before_, at__)
+            assert r_ and all(x[0] is not None and any("(w121 (b)" in w for w in x[2]) for x in r_), \
+                f"calibration: SEAM_W121 - {bk_} {cv_} '/ {at__}' must be weighed under the indirect-speech join-default ({r_})"
+        r_ = w121_at("alma", (7, 17), "I know ", "that ye believe them")
+        assert r_ and all(x[0] is None for x in r_), f"calibration: SEAM_W121 - Alma 7:17 'I know / that' (cognition) must stay barred ({r_})"
+    # SEAM_M119_BECAUSE: 3 Ne 10:15 '/ because they testified' is an m119 site; Mosiah 8:13 'look / for that' stays a particle
+    if M119_BECAUSE:
+        def site_(bk, cv, word, prev_form):
+            for s_ in get(bk, cv)[1]:
+                by_, kids_, _ = sp._tree(s_)
+                for k_, x_ in by_.items():
+                    if (x_.form or "").lower() == word and k_ - 1 in by_ and (by_[k_ - 1].form or "").lower() == prev_form:
+                        return _m119_site(k_, [by_[j] for j in sorted(by_) if j >= k_], by_, kids_)
+            raise AssertionError(f"calibration: SEAM_M119_BECAUSE - {bk} {cv} '{prev_form} {word}' not found")
+        assert site_("3nephi", (10, 15), "because", "slain"), "calibration: SEAM_M119_BECAUSE - 3 Ne 10:15 must be an m119 site"
+        assert not site_("mosiah", (8, 13), "for", "look"), "calibration: SEAM_M119_BECAUSE - Mosiah 8:13 'look / for' is a particle"
     # SEAM_W115C (w115 (c2)): on the parse audit's adjudicated 2 Ne 33:13 (brethren vocative, ends NOUN conj>brethren with its
     # determiners, Farewell INTJ, 'come' advcl>Farewell; applied in memory), 'my beloved brethren, / all those …' splits
     if W115C:
@@ -6147,7 +6220,9 @@ def calibrate_new(get):
         assert r_ and all(x[0] is not None and not any("join-default" in w for w in x[2]) for x in r_), \
             f"calibration: SEAM_W115A - Alma 5:9 '/ were the bands' must be a quotation by mood (no join-default) ({r_})"
         r_ = at_("And I say unto you ", "that they are saved")
-        assert r_ and all(x[0] is None for x in r_), f"calibration: SEAM_W115A - '/ that they are saved' must stay barred ({r_})"
+        # bound as indirect speech: barred, or under SEAM_W121 (w121 (b)) weighed under its heavy join-default - never a mood seam
+        bound_ = lambda x: x[0] is None or (W121 and any("(w121 (b)" in w for w in x[2]))
+        assert r_ and all(bound_(x) for x in r_), f"calibration: SEAM_W115A - '/ that they are saved' must stay barred ({r_})"
         globals()["CURRENT_VERSE"] = None
         globals()["CURRENT_VERSE"] = None
         # must-find, imperative mood: 3 Ne 12:44 'But behold I say unto you, / love your enemies' - a quotation, no join-default
@@ -6174,7 +6249,7 @@ def calibrate_new(get):
             globals()["CURRENT_VERSE"] = f"{bk_} {cv_[0]}:{cv_[1]}"
             v_ = Verse([j_], sents_)
             r_ = at_(before_, at__)
-            assert r_ and all(x[0] is None for x in r_), \
+            assert r_ and all(bound_(x) for x in r_), \
                 f"calibration: SEAM_W115A - {bk_} {cv_} '/ {at__}' (indirect) must stay bound ({r_})"
         # w115 (a) wish (Quirk §3.60): Mosiah 4:23 and 12:26 'I say unto you, / wo be unto …' are a change of mood
         for bk_, cv_, before_, at__ in (("mosiah", (4, 23), "I say unto you, ", "wo be unto that man"),
@@ -6758,6 +6833,10 @@ def calibrate_new(get):
             lines, sents = get(bk, cv)
             hits = [r for r in _ba.boundary_verdicts(lines, sents) if r[1].rstrip().endswith(l1_end)]
             barred = any(r[3] == "bar" and "speech frame" in r[4] for r in hits)
+            if W121 and want:
+                # w121 (b): Alma 9:18's 'I say unto you / that if ye persist' is indirect speech - weighed, no longer barred
+                assert not barred, f"calibration: SEAM_W121 - {bk} {cv} '{l1_end} /' (indirect speech) must not be barred ({hits})"
+                continue
             assert hits and barred == want, f"calibration: SEAM_QUOTE {bk} {cv} '{l1_end} /' must {'stay barred' if want else 'be exempt'} ({hits})"
         # v3 (atu-method's verdict on v2): a lift must actually LICENSE a break - Mosiah 12:37 "Now Abinadi said
         # unto them, / Have ye done all this?" - and the four known-bads must not lift at all: Alma 21:6 (person is
@@ -6946,7 +7025,8 @@ def calibrate_new(get):
             r_ = sa_why(bk, cv, before)
             # under SEAM_W115A (w115 (a)) a first-person performative frame with no change of mood is weighed under its
             # join-default, not barred (Alma 60:12, 3 Ne 19:36 'I say unto you, / there are')
-            want_ = ("join-default: a first-person performative" if W115A and "saying" not in before else "speech frame")
+            # under SEAM_W121 (w121 (b)) the content is weighed under the indirect-speech join-default instead
+            want_ = ("join-default:" if (W115A or W121) and "saying" not in before else "speech frame")
             assert (want_ in r_ if "saying" not in before else not r_.startswith("S-")), f"calibration: SEAM_SPEECH_ADJ must keep the speech-frame bar at {bk} {cv} ({r_})"
     # SEAM_DO_AS (rebuilt, audited): must bar 1 Ne 2:3 "he did / as", Mormon 3:16 "I did / even as", Jacob 5:10 "did /
     # according to", 3 Ne 3:16 "to do / according to"; must not: 1 Ne 10:16 "were done / as" (passive), 1 Ne 16:6 "said
