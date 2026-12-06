@@ -41,7 +41,38 @@ def rel_shape(sent, pron, v, old_head):
     return "pp-genitive" if p == "of" else "pp-other"
 
 
+def changes(repair_name):
+    """Every token the named repair moves (replayed in parse_repair.repair's order, as fold_overlay_to_v0.REPAIR_ORDER):
+    [(verse, sent, id, word, value before the repair, value after)] - 'value' = deprel>head-word#id."""
+    import fold_overlay_to_v0 as fo
+    out = []
+    for book in g.BOOKFILE:
+        raw = json.loads((g.CACHE_DIR / f"{book}.json").read_text(encoding="utf-8"))
+        skip = set(g._skousen_affected_verses(book))
+        for k, sents in raw.items():
+            if tuple(int(x) for x in k.split(":")) in skip:
+                continue
+            for sn, s in enumerate(sents):
+                sent = [g.Tok.from_dict(d) for d in s]
+                by = {pr._i(t.id): t for t in sent}
+                for name, fn in fo.REPAIR_ORDER:
+                    before = {i: (t.head, t.deprel, t.upos) for i, t in by.items()}
+                    getattr(pr, fn)(sent)
+                    if name != repair_name:
+                        continue
+                    for i, t in by.items():
+                        if (t.head, t.deprel, t.upos) != before[i]:
+                            hb, rb, _ = before[i]
+                            val = lambda h, r: f"{r}>{by[pr._i(h)].form if pr._i(h) in by else 'ROOT'}#{h}"
+                            out.append((f"{book} {k}", sn, i, t.form, val(hb, rb), val(t.head, t.deprel)))
+    return out
+
+
 def main():
+    if "--changes" in sys.argv:
+        rows = changes(sys.argv[sys.argv.index("--changes") + 1])
+        print(json.dumps(rows, ensure_ascii=False))
+        return
     rel_list = "--rel-list" in sys.argv
     counts, own, shapes, listing = Counter(), Counter(), Counter(), []
     for book in g.BOOKFILE:
@@ -82,6 +113,9 @@ def main():
             print("CALIBRATION FAILED - BOFM-R-REL still re-hangs Alma 5:29's partitive relative onto 'you'"); sys.exit(2)
         if "mosiah 4:12" not in fired:
             print("CALIBRATION FAILED - BOFM-R-REL no longer re-hangs Mosiah 4:12 'of him that created'"); sys.exit(2)
+        # the partitive must-not (atu-method 2026-12-05): 3 Ne 19:36 'none of them that have seen' - 'none' heads
+        if "3nephi 19:36" in fired:
+            print("CALIBRATION FAILED - BOFM-R-REL re-hangs 3 Ne 19:36's partitive 'none of them that have seen'"); sys.exit(2)
     print("cache:", g.CACHE_DIR)
     print("firings by repair: " + "; ".join(f"{k} {n}" for k, n in sorted(own.items(), key=lambda x: -x[1])))
     print("BOFM-R-REL by shape: " + "; ".join(f"{k} {n}" for k, n in shapes.most_common()))
