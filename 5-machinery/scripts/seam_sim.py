@@ -1604,7 +1604,11 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         _r = line_end_reason(w1, w2, _by_of_factory(CURRENT_SENTS))
         if _r:
             return _r
-    last, first2 = (w1[-1].form or "").lower(), (w2[0].form or "").lower()
+    if LINEEND_LONE:                     # SEAM_LINEEND_LONE: the engine's own seams (lone_end_reason, by the line-end bar)
+        _r = lone_end_reason(w1, w2, _by_of_factory(CURRENT_SENTS))
+        if _r:
+            return _r[0]
+    last, first2 =(w1[-1].form or "").lower(), (w2[0].form or "").lower()
     lastw = w1[-1]
     # atu-method m104 (Stan 2026-12-03, Mosiah 18:3 "And as many as would hear his word / he did teach":
     # "two fails here: 1) grammar; 2) splitting the atu"): a fronted object waiting for its verb is never
@@ -5354,6 +5358,93 @@ def line_end_join(lines, sents):
     return out
 
 
+# SEAM_LINEEND_LONE (default off; FW-BAR-LINEEND "a relative or interrogative word on its own … when its … clause is still
+# to come", and FW-SEAM-SE "a stand-alone yea … stays on the line of the clause it opens"). SEAM_LINE_END reads the first
+# from a word list (_L73_REL: which / whom / whose / what / who / whosoever / whither / wherein / whoso / whatsoever /
+# whence), so a line still ends on how / why / whithersoever (2 Ne 30:4 "know concerning us, how / that we came out", Alma
+# 58:34 "know why / we have not received", Moroni 1:3 "I wander whithersoever / I can"); and the input break after a
+# stand-alone yea is never re-examined (2 Ne 28:21 "All is well in Zion; yea, / Zion prospereth" - grammar_bar's
+# interjection ruling bars only the engine's own seams). Read structurally, from the tree only - no word list, no
+# punctuation: the line's last word has no word of its own, its head lies after the break in the same sentence, and no
+# other word of its head's subtree is on that line but a coordinator ("and how / that it was his object", Hel 2:8). Then
+#   (a) an adverb (advmod) whose head opens a dependent clause - a subordinate relation (ccomp, csubj, advcl, acl, xcomp)
+#       or a subordinator of its own ("how that we came") - is a relative or interrogative word cut from its clause: the
+#       two lines are joined and the engine lays the line out again (as SEAM_LINE_END does);
+#   (b) an interjection (INTJ, discourse) is the S-e word: it moves to the head of the next line, the clause it opens.
+# A conjunctive adverb whose head is a main clause ("therefore, / of what have ye to boast?", Mosiah 2:24) is not (a): it
+# opens no dependent clause. A word whose head is before the break ends its clause and is never barred.
+LINEEND_LONE = os.environ.get("SEAM_LINEEND_LONE", "0") == "1"
+LINEEND_LONE_LOG = set()          # (verse, "… word / next …", "join" | "move") - the input breaks the switch changed
+_LONE_SUBCLAUSE = ("ccomp", "csubj", "advcl", "acl", "xcomp")
+
+
+def lone_end_reason(w1, w2, by_of):
+    """(reason, move) when the break w1 | w2 leaves a lone relative / interrogative word or a stand-alone interjection at
+    the end of w1 with its clause still to come (SEAM_LINEEND_LONE), else None. move: the word goes down to the clause it
+    opens (S-e) rather than the lines being joined."""
+    c1 = [x for x in w1 if x.upos != "PUNCT"]
+    c2 = [x for x in w2 if x.upos != "PUNCT"]
+    if not c1 or not c2:
+        return None
+    x, nxt = c1[-1], c2[0]
+    bx, kx = by_of(x)
+    if bx is None or by_of(nxt)[0] is not bx or bx.get(int(x.id)) is not x or not x.head or int(x.head) not in bx:
+        return None
+    h, ix = int(x.head), int(x.id)
+    if h < int(nxt.id):
+        return None                                  # its head is on this line or before: its clause is not still to come
+    if any(bx[c].upos != "PUNCT" for c in kx.get(ix, [])):
+        return None                                  # not on its own
+    sub = _sub_ids(h, kx)
+    on_line = [int(t.id) for t in c1 if by_of(t)[0] is bx and bx.get(int(t.id)) is t]
+    if any(k in sub and k != ix and (bx[k].deprel or "").split(":")[0] != "cc" for k in on_line):
+        return None                                  # another word of its clause is on the line: the word is not alone
+    rel = (x.deprel or "").split(":")[0]
+    if rel == "discourse" and x.upos == "INTJ":
+        return ("[grammar FW-SEAM-SE] a stand-alone interjection ends a line before the clause it opens (yea, / Zion "
+                "prospereth)", True)
+    hrel = (bx[h].deprel or "").split(":")[0]
+    if rel == "advmod" and (hrel in _LONE_SUBCLAUSE or any((bx[c].deprel or "") == "mark" for c in kx.get(h, []))):
+        return ("[grammar l.73] a line ends on a relative or interrogative word on its own, its clause still to come "
+                "(whither / they had fled)", False)
+    return None
+
+
+def lone_end_join(lines, sents):
+    """SEAM_LINEEND_LONE for the INPUT's own breaks: (a) joins the two lines; (b) moves the interjection (with what is
+    attached to it on the line) to the head of the next line - a pure move, no break added or removed (a line that held
+    nothing else disappears into its clause, as insomuch_mark)."""
+    if len(lines) < 2:
+        return lines
+    v = Verse(lines, sents)
+    by_of = _by_of_factory(sents)
+    total = len(al(" ".join(lines)))
+    out, acc = [lines[0]], len(al(lines[0]))
+    for ln in lines[1:]:
+        prev = v.toks(acc - len(al(out[-1])), acc)
+        rest = v.toks(acc, total)
+        acc += len(al(ln))
+        r = lone_end_reason(prev, rest, by_of)
+        if not r:
+            out.append(ln)
+            continue
+        word = [x for x in prev if x.upos != "PUNCT"][-1]
+        parts = out[-1].rstrip().split(" ")
+        if r[1] and al(parts[-1]) == al(word.form or "") and al(parts[-1]):
+            LINEEND_LONE_LOG.add((CURRENT_VERSE, out[-1][-30:] + " / " + ln[:30], "move"))
+            head_ = " ".join(parts[:-1]).rstrip()
+            moved = parts[-1] + " " + ln.lstrip()
+            if head_:
+                out[-1] = head_
+                out.append(moved)
+            else:
+                out[-1] = moved
+        else:
+            LINEEND_LONE_LOG.add((CURRENT_VERSE, out[-1][-30:] + " / " + ln[:30], "join"))
+            out[-1] = out[-1] + " " + ln
+    return out
+
+
 def w99_join(lines, sents):
     """SEAM_W99 for the INPUT's own breaks: a break at a w99 site (a measure / before, a time noun / its defining before or
     after) joins the two lines; at a clause-final site the merged line is re-split by the score, where the defining lean
@@ -5465,6 +5556,8 @@ def _simulate_inner(lines, sents, band):
         lines = inv_cop_join(lines, sents)
     if LINE_END:
         lines = line_end_join(lines, sents)
+    if LINEEND_LONE:
+        lines = lone_end_join(lines, sents)
     if W99 or W104:
         lines = w99_join(lines, sents)     # SEAM_W99 / SEAM_W104 input breaks
     if GEN_MOVE:
@@ -6942,6 +7035,98 @@ def calibrate_new(get):
             if fx_:
                 calib_shape_note(get, bk, cv, "commit", "SEAM_LINE_END's must-not (known gap)")
         globals()["CURRENT_VERSE"] = None
+    # SEAM_LINEEND_LONE: the detector fires at each must-find's input break (the 13 published lines of
+    # class_size_asyndetic_conj.py part (2), and Hel 2:8 "and how / that", the same class behind a coordinator), and with
+    # the switch on no line of the verse ends on the word, in either band; 2 Ne 28:21's yea moves down to "yea, Zion
+    # prospereth". Must-nots: a conjunctive adverb opening a main clause (Mosiah 2:24 "therefore, / of what have ye to
+    # boast?" - no dependent clause; Stan's flag there is the parse's, class_size_asyndetic_conj.py part (1)); an
+    # interjection that ends its clause ("I say unto you, Nay; /", 2 Ne 26:25, Alma 5:25); planted: a wh-adverb whose head
+    # is before the break, and an adverb whose clause has begun on the line (Alma 37:12's tree, "if I only / say")
+    if LINEEND_LONE:
+        def ll_run(bk, cv, band, on):
+            globals()["LINEEND_LONE"] = on
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            try:
+                return [x.strip() for x in simulate(*get(bk, cv), band)[0]]
+            finally:
+                globals()["LINEEND_LONE"] = True
+                globals()["CURRENT_VERSE"] = None
+
+        def ll_at(lines_, sents_, k_):
+            """lone_end_reason at the break after the k_-th line of lines_ (the input's own break)"""
+            v_ = Verse(lines_, sents_)
+            a_ = sum(len(al(x)) for x in lines_[:k_ + 1])
+            return lone_end_reason(v_.toks(a_ - len(al(lines_[k_])), a_), v_.toks(a_, len(al(" ".join(lines_)))),
+                                   _by_of_factory(sents_))
+        last_ = lambda ln: al(ln.split()[-1]) if ln.split() else ""
+        for bk, cv, w in (("1nephi", (15, 14), "how"), ("2nephi", (7, 4), "how"), ("2nephi", (28, 21), "yea"),
+                          ("2nephi", (30, 4), "how"), ("mosiah", (21, 31), "whither"), ("alma", (7, 12), "how"),
+                          ("alma", (39, 17), "why"), ("alma", (58, 34), "why"), ("helaman", (10, 4), "how"),
+                          ("3nephi", (6, 17), "whithersoever"), ("3nephi", (14, 11), "how"), ("3nephi", (16, 1), "whither"),
+                          ("moroni", (1, 3), "whithersoever"), ("helaman", (2, 8), "how")):
+            # the detector is checked at the PUBLISHED break (v5; seven of the fourteen are generator input breaks, the
+            # rest the published lines the UD-fold hold keeps), the layout on the engine's input
+            sents_ = get(bk, cv)[1]
+            pub_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-published" / g._published_target(bk).name
+            lines_, cur_ = [], None
+            for x in pub_.read_text(encoding="utf-8").splitlines():
+                if re.fullmatch(r"\d+:\d+", x.strip()):
+                    cur_ = x.strip()
+                elif cur_ == f"{cv[0]}:{cv[1]}" and x.strip():
+                    lines_.append(x.strip())
+            ks_ = [k for k, x in enumerate(lines_[:-1]) if last_(x) == w]
+            assert ks_, f"calibration: SEAM_LINEEND_LONE - {bk} {cv}: the published text no longer ends a line on '{w}' (re-anchor)"
+            r_ = ll_at(lines_, sents_, ks_[0])
+            assert r_ and r_[1] == (w == "yea"), f"calibration: SEAM_LINEEND_LONE must find {bk} {cv} '{w} /' ({r_})"
+            for band in BANDS:
+                out_ = ll_run(bk, cv, band, True)
+                assert not any(last_(x) == w for x in out_[:-1]), \
+                    f"calibration: SEAM_LINEEND_LONE - {bk} {cv} ({band}) still ends a line on '{w}' ({out_})"
+                if (bk, cv) == ("2nephi", (28, 21)):
+                    assert "All is well in Zion;" in out_ and any(x.startswith("yea, Zion prospereth") for x in out_), \
+                        f"calibration: SEAM_LINEEND_LONE - 2 Ne 28:21 ({band}): yea moves to the clause it opens ({out_})"
+        # must-not (real): Mosiah 2:24 "therefore, / of what have ye to boast?" - the switch leaves it in both bands
+        lines_, sents_ = get("mosiah", (2, 24))
+        j_ = " ".join(lines_)
+        k_ = j_.index("therefore, of what") + len("therefore,")
+        assert ll_at([j_[:k_], j_[k_:].strip()], sents_, 0) is None, "calibration: SEAM_LINEEND_LONE must not bar Mosiah 2:24 'therefore, /'"
+        for band in BANDS:
+            assert ll_run("mosiah", (2, 24), band, True) == ll_run("mosiah", (2, 24), band, False), \
+                f"calibration: SEAM_LINEEND_LONE must leave Mosiah 2:24 ({band}) as laid out without it"
+        # must-not (real): an interjection that ends its clause - the answer "Nay" on "say" - keeps its line end (2 Ne 26:25
+        # "Behold, I say unto you, Nay; / but he hath given it free for all men"; Alma 5:25 "I say unto you, Nay; / except")
+        for bk, cv, at_ in (("2nephi", (26, 25), "unto you, Nay;"), ("alma", (5, 25), "unto you, Nay;")):
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            k_ = j_.index(at_) + len(at_)
+            assert ll_at([j_[:k_], j_[k_:].strip()], sents_, 0) is None, f"calibration: SEAM_LINEEND_LONE must not bar {bk} {cv} 'Nay; /'"
+            for band in BANDS:
+                # (the engine's own layout of Alma 5:25 joins "Nay; except …" - the published line end is the UD-fold
+                # hold's; the detector check above is the must-not there)
+                on_ = ll_run(bk, cv, band, True)
+                assert on_ == ll_run(bk, cv, band, False), \
+                    f"calibration: SEAM_LINEEND_LONE must leave {bk} {cv} ({band}) as laid out without it ({on_})"
+        # planted: "they knew not whither , / and they went" (whither on knew: its clause has ended) and "whither they /
+        # went" (its subject already on the line)
+        class _T:
+            def __init__(s, i, f, h, r, u):
+                s.id, s.form, s.head, s.deprel, s.upos, s.lemma = str(i), f, str(h), r, u, f
+        pl_ = [_T(1, "they", 2, "nsubj", "PRON"), _T(2, "knew", 0, "root", "VERB"), _T(3, "not", 2, "advmod", "PART"),
+               _T(4, "whither", 2, "advmod", "ADV"), _T(5, "and", 7, "cc", "CCONJ"), _T(6, "they", 7, "nsubj", "PRON"),
+               _T(7, "went", 2, "conj", "VERB")]
+        bof_ = _by_of_factory([pl_])
+        assert lone_end_reason(pl_[:4], pl_[4:], bof_) is None, "calibration: SEAM_LINEEND_LONE - planted 'whither /' with its head before"
+        pl2_ = [_T(1, "they", 2, "nsubj", "PRON"), _T(2, "knew", 0, "root", "VERB"), _T(3, "not", 2, "advmod", "PART"),
+                _T(4, "whither", 7, "advmod", "ADV"), _T(5, "they", 7, "nsubj", "PRON"), _T(6, "had", 7, "aux", "AUX"),
+                _T(7, "fled", 2, "ccomp", "VERB")]
+        bof2_ = _by_of_factory([pl2_])
+        assert lone_end_reason(pl2_[:4], pl2_[4:], bof2_), "calibration: SEAM_LINEEND_LONE - planted control 'whither / they had fled'"
+        # an adverb with its clause already begun on the line is not alone: Alma 37:12's tree, a break planted at "if I only
+        # / say" ("only" on "say", an if-clause, its subject "I" on the line)
+        lines_, sents_ = get("alma", (37, 12))
+        j_ = " ".join(lines_)
+        k_ = j_.index("if I only say") + len("if I only")
+        assert ll_at([j_[:k_], j_[k_:].strip()], sents_, 0) is None, "calibration: SEAM_LINEEND_LONE - Alma 37:12 'if I only / say'"
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -8619,6 +8804,11 @@ def main():
         rows = sorted({r for r in G1_JOINED if r[0]}, key=str)
         (out_dir / "g1-joined-input.txt").write_text("\n".join(f"{v}\t{ln}" for v, ln in rows) + "\n", encoding="utf-8")
         print(f"SEAM_G1: {len(rows)} lone input lines joined to the clause they open (g1-joined-input.txt)")
+    if LINEEND_LONE:
+        rows = sorted({r for r in LINEEND_LONE_LOG if r[0]}, key=str)
+        (out_dir / "lineend-lone.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_LINEEND_LONE: {len(rows)} input breaks changed ({sum(r[2] == 'move' for r in rows)} moved, "
+              f"{sum(r[2] == 'join' for r in rows)} joined) in {len({r[0] for r in rows})} verses, both bands (lineend-lone.txt)")
     if TITLE_NAME:
         rows = sorted({r for r in TITLE_NAME_REACH if r[0]}, key=str)
         (out_dir / "title-name-reach.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
