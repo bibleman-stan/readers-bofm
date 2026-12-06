@@ -3153,6 +3153,36 @@ W115A_JD = -2      # the join-default's weight, the size of the other ratified j
 _WH_Q = {"what", "who", "whom", "whose", "which", "why", "how", "where", "whither", "whence", "when"}
 
 
+W115A_WISH_LOG = set()     # (verse, form) of every bare 'be' + plural subject the wish test catches - reported, not excluded
+_SG3 = {"he", "she", "it"}
+
+
+def _wish(qroot, by, kids):
+    """w115 (a) as narrowed (FW-PERFORMATIVE, 817b24c: a direct question, command or wish): the formulaic subjunctive,
+    Quirk §3.60 pp.157-158 - the content root, or its copula, is a bare-form verb (be; a lexical verb whose form is its lemma)
+    with a subject before it, no auxiliary and no mark (\"wo be unto that man\", Mosiah 4:23; \"God save the Queen\"). The
+    subject may be the nominal or interjection the parse hangs before the verb as reparandum / dislocated (\"wo\"). A lexical
+    verb needs a third-person singular subject, so a plural present indicative is never a wish."""
+    q = int(qroot.id)
+    qk = kids.get(q, [])
+    if any((by[k].deprel or "").split(":")[0] in ("mark", "aux") for k in qk):
+        return False
+    cop = [k for k in qk if (by[k].deprel or "").split(":")[0] == "cop"]
+    v = cop[0] if cop else q
+    vf, vl = (by[v].form or "").lower(), (by[v].lemma or "").lower()
+    if by[v].upos not in ("VERB", "AUX") or vf != vl:
+        return False
+    subj = [k for k in qk if k < v and (by[k].deprel or "").split(":")[0] in ("nsubj", "expl", "reparandum", "dislocated")]
+    if not subj:
+        return False
+    s = by[subj[0]]
+    if vl == "be":
+        if (s.form or "").lower() in ("they", "these", "those", "we", "ye", "you") or "Number=Plur" in (getattr(s, "feats", "") or ""):
+            W115A_WISH_LOG.add((CURRENT_VERSE, " ".join((by[j].form or "") for j in sorted(kids.get(q, []) + [q])[:6])))
+        return True
+    return (s.form or "").lower() in _SG3 or "Number=Sing" in (getattr(s, "feats", "") or "") or s.upos == "PROPN"
+
+
 def _interrogative(qroot, first_id, by, kids):
     """w115 (a) as Stan narrowed it (atu-method 817b24c): the content's own clause is a direct question - subject-operator
     inversion, an auxiliary / copula or the verb itself before the clause's subject, standing first or right after a
@@ -3660,8 +3690,16 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
             and (qroot.form or "").lower() == (qroot.lemma or "").lower()
             and not any((by[k].deprel or "").split(":")[0] in ("nsubj", "expl", "aux", "mark", "cop")
                         for k in kids.get(int(qroot.id), [])))
-        vocative = (by[words[0]].deprel or "").split(":")[0] == "vocative"
-        if imperative or vocative or _interrogative(qroot, words[0], by, kids):
+        def _subtree_(k):
+            out_, st_ = {k}, list(kids.get(k, []))
+            while st_:
+                d_ = st_.pop(); out_.add(d_); st_ += kids.get(d_, [])
+            return out_
+        vocative = any((by[c].deprel or "").split(":")[0] == "vocative" and words[0] in _subtree_(c)
+                       and min(j for j in _subtree_(c) if by[j].upos != "PUNCT") == words[0]
+                       for c in kids.get(int(qroot.id), []))
+        wish = _wish(qroot, by, kids)
+        if imperative or vocative or wish or _interrogative(qroot, words[0], by, kids):
             LIFTS[(CURRENT_VERSE, vid, int(qroot.id))] = (verb.form, qrel)
             return True
         if wts is None:
@@ -6001,6 +6039,36 @@ def calibrate_new(get):
             r_ = at_(before_, at__)
             assert r_ and all(x[0] is None for x in r_), \
                 f"calibration: SEAM_W115A - {bk_} {cv_} '/ {at__}' (indirect) must stay bound ({r_})"
+        # w115 (a) wish (Quirk §3.60): Mosiah 4:23 and 12:26 'I say unto you, / wo be unto …' are a change of mood
+        for bk_, cv_, before_, at__ in (("mosiah", (4, 23), "I say unto you, ", "wo be unto that man"),
+                                       ("mosiah", (12, 26), "I say unto you, ", "wo be unto you"),
+                                       ("mosiah", (1, 5), "I say unto you, ", "my sons")):
+            lines_, sents_ = get(bk_, cv_)
+            j_ = " ".join(lines_)
+            globals()["CURRENT_VERSE"] = f"{bk_} {cv_[0]}:{cv_[1]}"
+            v_ = Verse([j_], sents_)
+            r_ = at_(before_, at__)
+            assert r_ and all(x[0] is not None and not any("join-default" in w for w in x[2]) for x in r_), \
+                f"calibration: SEAM_W115A - {bk_} {cv_} '/ {at__}' must be a change of mood (wish / address) ({r_})"
+        # must-not: a mandative 'that … be' has a mark - never a wish (2 Ne 2:? 'that ye be cut off' found at run time)
+        hit_ = False
+        for s_ in get("2nephi", (1, 17))[1] + get("2nephi", (1, 21))[1] + get("2nephi", (1, 22))[1]:
+            by_, kids_, _ = sp._tree(s_)
+            for k_, x_ in by_.items():
+                if (x_.form or "").lower() == "be" and x_.head and int(x_.head) in by_ and any(
+                        (by_[m].form or "").lower() == "that" and (by_[m].deprel or "") == "mark" for m in kids_.get(int(x_.head), [])):
+                    hit_ = True
+                    assert not _wish(by_[int(x_.head)], by_, kids_), "calibration: SEAM_W115A - a mandative 'that … be' is no wish"
+        assert hit_, "calibration: SEAM_W115A - the mandative must-not (2 Ne 1:17 'that ye be cut off') was not found"
+        # must-not: Alma 5:6's address hangs on the frame ('my brethren' appos>you): the break after the address stays
+        lines_, sents_ = get("alma", (5, 6))
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = "alma 5:6"
+        v_ = Verse([j_], sents_)
+        r_ = at_("I say unto you, ", "my brethren")
+        assert not any(x[0] is not None and not any("join-default" in w for w in x[2]) for x in r_), \
+            f"calibration: SEAM_W115A - Alma 5:6 '/ my brethren' must not open as the content's address ({r_})"
+        globals()["CURRENT_VERSE"] = None
         # must-not: an inverted CONDITIONAL is no change of mood - Alma 37:9 'Yea, I say unto you, / were it not for these
         # things, … Ammon … could not have convinced' carries the join-default (weighed), not the mood's clause seam
         lines_, sents_ = get("alma", (37, 9))
@@ -7701,6 +7769,11 @@ def main():
             f"{k[0]}\tframe {v[0]} (t{k[1]})\tquote root t{k[2]} {v[1]}" for k, v in sorted(lifts.items(), key=str)) + "\n",
             encoding="utf-8")
         print(f"SEAM_QUOTE lifts: {len(lifts)}; by quote-root relation:", dict(_C(v[1] for v in lifts.values())))
+    if W115A:
+        # atu-method 2026-12-05: every bare 'be' + plural subject the wish test catches (archaic indicative "these be"), listed
+        (out_dir / "w115a-wish-plural.txt").write_text("\n".join(f"{v}\t{s}" for v, s in sorted(W115A_WISH_LOG, key=str)) + "\n",
+                                                       encoding="utf-8")
+        print(f"SEAM_W115A wish test, bare 'be' with a plural subject: {len(W115A_WISH_LOG)} (w115a-wish-plural.txt)")
     anchors = anchor_report(get)
     (out_dir / "summary.json").write_text(json.dumps({"bands": summary, "anchors": anchors, "asides": ASIDE_LOG}, indent=1), encoding="utf-8")
     (out_dir / "sh-suppressed.txt").write_text("\n".join(sorted(SH_SUPPRESSED)) + "\n", encoding="utf-8")
