@@ -4413,6 +4413,24 @@ def score(v, a, o, b, tys, s, i):
         if k_cc is not None and id(by[k_cc]) not in {id(x) for x in second} and b not in in_ends_ \
                 and not any(x.upos in ("VERB", "AUX") for x in second):
             return None, 0, ["[grammar FW-TEST-FWD] a clause conjunct's line never stops before its predicate (or in other words, / if)"]
+    # SEAM_CONJ_CLAUSE (c), the same class from the other side (main e7b2db5's calibration failure, Alma 48:15 once OUTER_ATU's
+    # forced split lands at "/ or in other words"): the bar above reads only the seam that OPENS the clause conjunct's line.
+    # A seam INSIDE that line cuts it as surely: "or in other words, / if they were faithful" leaves the coordinator and the
+    # fronted words with no predicate of their own. So no seam may end a line that opens on a clause conjunct (its coordinator
+    # first) before the conjunct's predicate when the line holds no verb at all (FW-TEST-FWD; FW-BAR-LINEEND). A line with a
+    # verb of its own (Alma 30:9 "or rather, if he believed in God / it was his privilege", the must-not) stays open, and so
+    # does W105's S-f resumption after a frame and its aside ("but in this same year, yea, the thirtieth year, / they did
+    # destroy", 3 Ne 7:1), the line W105 licenses (framework l.183)
+    if CONJ_CLAUSE and "S-f" not in tys and first and not any(x.upos in ("VERB", "AUX") for x in first):
+        f0_ = first[0]
+        try:
+            j0_ = int(f0_.id)
+        except (TypeError, ValueError):
+            j0_ = None
+        if j0_ is not None and j0_ in by and by[j0_] is f0_:
+            k0_ = _clause_conj_at(by, kids, span, j0_, want_head=True)
+            if k0_ is not None and id(by[k0_]) not in {id(x) for x in first}:
+                return None, 0, ["[grammar FW-TEST-FWD] a clause conjunct's line never stops before its predicate (or in other words, / if)"]
     # w79 (3) (part tail): a two-word tail with no dependent of its own ("/ to battle", Mosiah 9:16) is no seam, neither
     # S-a nor S-h (S-h w52 needs a dependent; the weak tendency of w77) - so it is no candidate. A tail with a word of
     # its own ("/ having faith", Jacob 4:11) is not bare: it falls under the floor (part floor)
@@ -8486,6 +8504,9 @@ def calibrate_new(get):
         # before its predicate (CONJ_CLAUSE (c))
         gm_never("(vi)", "mosiah", (10, 13), "and all this")
         gm_never("(vi)", "alma", (48, 15), "or in other words,")
+        # the same bar from inside the line (main e7b2db5, OUTER_ATU's forced split at "/ or"): the conjunct's line keeps its
+        # fronted clause with its coordinator (published v5's line)
+        gm_holds("(vi)", "alma", (48, 15), "or in other words, if they were faithful in keeping the commandments of God")
         # (vii) w141's frame does not reach a participle clause's pair (w86)
         gm_opens("(vii)", "mosiah", (23, 14), "and keeping his commandments")
         # must-nots: verses the gate cleared in these classes keep their lines; and each fix's own must-not (Alma 11:39 for
@@ -8514,6 +8535,10 @@ def calibrate_new(get):
             ("3nephi", (19, 31)): ["And it came to pass that he went again a little way off", "and prayed unto the Father;"],
             ("1nephi", (8, 5)): ["And it came to pass that I saw a man,", "and he was dressed in a white robe;",
                                  "and he came and stood before me."],
+            # W105's frame + aside line and its S-f resumption (CONJ_CLAUSE (c) from inside the line leaves it open)
+            ("3nephi", (7, 1)): ["Now behold, I will show unto you that they did not establish a king over the land;",
+                                 "but in this same year,", "yea, the thirtieth year, they did destroy upon the judgment-seat,",
+                                 "yea, did murder the chief judge of the land."],
         }
         for (bk, cv), want_ in GM_KEEP.items():
             got_ = gm_(bk, cv)
