@@ -6118,6 +6118,15 @@ def score(v, a, o, b, tys, s, i):
                 and _cc_pair_holds(hh, h, by, kids, whole=True):
             sc -= PAIR_PEN; why.append(f"[ours m106 / V2, w140 / w146] a short complement pair stays on one line (-{PAIR_PEN})")
             W146_LOG.add((CURRENT_VERSE, f"{by[h].form}/{h}", "pair hold (FW-WT-PAIR, members whole)"))
+        # SEAM_W146_PAIRFIX (class W146_SILENT_PAIR_OVERJOIN): a pair FW-WT-PAIR declines, left by w146 (2)'s clause
+        # conjuncts, keeps the series' weight at its seam (2 Ne 6:6, 20:13, 31:11)
+        if W146_PAIRFIX and W146 and "def" in W146_PARTS and not CLAUSE_CONJ_NOW and not series_ and not w84m \
+                and hh in by and (by[h].deprel or "").startswith("conj") and is_member(h) \
+                and not _cc_pair_holds(hh, h, by, kids, whole=True) and _w146_series_lost(h, hh, by, kids, is_member, grp_):
+            sc += d4w(t, False)
+            why.append("[ours W146_PAIRFIX] a pair FW-WT-PAIR declines (m107 / past the bound), left by w146 (2)'s clause "
+                       "conjuncts: the seam keeps the series' weight (+1)")
+            W146_LOG.add((CURRENT_VERSE, f"{by[h].form}/{h}", "pairfix: series weight kept (FW-WT-PAIR declines the pair)"))
         if not CLAUSE_CONJ_NOW and series_:
             sc += d4w(t, False); why.append("[ours] series of three or more (D4; the N=3+ cliff, w46) (+1)")
             if (id(s), hh, _cat(by[h])) in BROKEN_SERIES if w84m else (id(s), hh) in BROKEN_SERIES:
@@ -9001,12 +9010,24 @@ def _w146_marked(k, by, kids):
     return by[k].upos in ("VERB", "AUX") and _interrogative(by[k], min(own), by, kids)
 
 
-def _w146_complement(k, by, kids):
+def _w146_complement(k, by, kids, excl2=True):
     """SEAM_W146 part def (w146 (a)): the conjunct k is a complement conjunct - its coordination stands inside a verb's
     object or indirect content (the coordination's first member is the verb's object or complement clause, w140 (a), or the
     coordination is wholly inside such a clause); not an appended "and this" clause (exclusion (1)), not a clause inside
     direct speech after a quotative frame, not a performative's content carrying a direct-speech mark (exclusion (2)).
-    a73's "it came to pass (that)" is no verb with its complement (as w140 (a) reads it)."""
+    a73's "it came to pass (that)" is no verb with its complement (as w140 (a) reads it).
+    excl2=False (SEAM_W146_PAIRFIX's counterfactual): the same reading without exclusion (2), nothing logged."""
+    if not excl2:
+        hold_ = set(W146_LOG)
+        try:
+            return _w146_complement_read(k, by, kids, False)
+        finally:
+            W146_LOG.clear(); W146_LOG.update(hold_)
+    return _w146_complement_read(k, by, kids, True)
+
+
+def _w146_complement_read(k, by, kids, excl2):
+    """_w146_complement's body; excl2 False skips exclusion (2)."""
     r = k
     while (by[r].deprel or "").startswith("conj") and by[r].head and int(by[r].head) in by:
         r = int(by[r].head)
@@ -9036,10 +9057,10 @@ def _w146_complement(k, by, kids):
     gv = by[g]
     subj = [by[j] for j in kids.get(g, []) if (by[j].deprel or "").startswith("nsubj") and int(by[j].id) < g]
     perf = (gv.lemma or "").lower() in SPEECH_VERBS and _performative_frame(gv, (subj[0].form or "").lower() if subj else "")
-    if (gv.lemma or "").lower() in SPEECH_VERBS and not perf and _quote_root(c, by, kids):
+    if excl2 and (gv.lemma or "").lower() in SPEECH_VERBS and not perf and _quote_root(c, by, kids):
         W146_LOG.add((CURRENT_VERSE, tag, f"exclusion (2): direct speech after '{gv.form}'"))
         return False
-    if perf and _w146_marked(k, by, kids):
+    if excl2 and perf and _w146_marked(k, by, kids):
         W146_LOG.add((CURRENT_VERSE, tag, f"exclusion (2): a direct-speech mark in a performative's content ('{gv.form}')"))
         return False
     W146_LOG.add((CURRENT_VERSE, tag, f"complement conjunct ({by[c].deprel} of '{gv.form}')"))
@@ -9052,6 +9073,43 @@ if W146 and "def" in W146_PARTS and sp.COMPLEMENT_W146 is None:
     sp.COMPLEMENT_W146 = _w146_complement
 if W146 and "app" in W146_PARTS:
     sp.APPENDED_S_A = True
+
+# SEAM_W146_PAIRFIX (default off; class W146_SILENT_PAIR_OVERJOIN, atu-method's W146 gate 2026-12-06: both lenses rejected
+# three silent-band joins, 2 Ne 6:6 "lift up … / and set up my standard", 2 Ne 20:13 "moved the borders … / and have robbed
+# their treasures", 2 Ne 31:11 "Repent ye, repent ye, / and be baptized …"). Found by running the code: W146's pair part
+# never fires there (its conjunct is subjectless; _cc_pair_holds(whole=True) is False on all three - m107 on the first two,
+# the 6-word bound on all three). The def part does it: w146 (a)(2) (direct speech after a quotative frame) makes the
+# sibling conjuncts that carry a subject of their own ("and they shall bring", "and I have put", "repent ye") clause
+# conjuncts, which leave the coordination (w83: "never counts toward a series' three"); the subjectless pair left behind
+# loses the series' D4 +1 (score 4 -> 3), and with the silent band's pressure (+1 at 13-19 words) the seam falls under the
+# threshold, so the published break closes. The read-aloud band's pressure still takes it. The fix [ours, a weight, w65]:
+# where w146 (2)'s reading alone took the series away (read without exclusion (2), the seam is a series member's) and
+# FW-WT-PAIR does not hold the pair left (m107, or a member past the bound, counted whole as the pair part counts it), the
+# member's seam keeps the series' weight - w146 decides how the clause conjunct's own seam is typed, not whether a pair the
+# pair rule declines closes up. Counter-pressure: w83's count (the clause conjunct is no member) - the weight is the
+# series' kept, not a series counted.
+W146_PAIRFIX = os.environ.get("SEAM_W146_PAIRFIX", "0") == "1"
+
+
+def _w146_series_lost(h, hh, by, kids, is_member, grp_):
+    """SEAM_W146_PAIRFIX: read with w146 (a) less exclusion (2), the seam before the member h is a series member's - the
+    count of score()'s series test, the CONJ_CLAUSE chain reading included - so the series was lost to exclusion (2) alone
+    (a first build that read the pre-w146 hook instead reached 9 more verses, Jacob 5:63 and Alma 37:33 in the read-aloud
+    band among them: the other differences of w146's def reading). The hook is restored whatever happens."""
+    hook = sp.COMPLEMENT_W146
+    sp.COMPLEMENT_W146 = lambda k_, by_, kids_: _w146_complement(k_, by_, kids_, excl2=False)
+    try:
+        n = sum(1 for k in grp_[1] if k != grp_[0] and is_member(k)) if grp_ is not None else \
+            sum(1 for k in kids[hh] if is_member(k))
+        if n >= 2:
+            return True
+        if CONJ_CLAUSE and grp_ is None and (by[h].deprel or "").startswith("conj") \
+                and any((by[k].deprel or "").startswith("conj") and not is_member(k) for k in kids[hh]):
+            r_ch, ch_ = _chain(h, by, kids)
+            return sum(1 for k in ch_ if k != r_ch and is_member(k)) >= 2
+        return False
+    finally:
+        sp.COMPLEMENT_W146 = hook
 
 
 # The W48_CLAUSE re-gate (atu-method's two-lens gate, defect_classes_owed W48_CLAUSE_REACH B1-B5 and W131_PAIR_OR_NOR_COUNT,
@@ -10966,6 +11024,33 @@ def calibrate_new(get):
             by_, kids_, k_ = tok_("jacob", (7, 26), "passed", 1)
             assert not _cc_pair_holds(int(by_[k_].head), k_, by_, kids_, whole=True), \
                 "calibration: SEAM_W146 - Jacob 7:26's complement pair is past the bound"
+        if W146_PAIRFIX:
+            def simw_(bk_, cv_, band_):
+                lines_, sents_ = get(bk_, cv_)
+                globals()["CURRENT_VERSE"] = f"{bk_} {cv_[0]}:{cv_[1]}"; globals()["CURRENT_BAND"] = band_
+                BROKEN_SERIES.clear()
+                try:
+                    out_ = simulate(lines_, sents_, band_)
+                finally:
+                    globals()["CURRENT_VERSE"] = None
+                return [x.strip() for x in (out_[0] if isinstance(out_, tuple) else out_)]
+            # must-find (W146_SILENT_PAIR_OVERJOIN, both lenses at atu-method's W146 gate): the pair FW-WT-PAIR declines stays
+            # split in the silent band - m107 + the bound (2 Ne 6:6, 20:13), the bound (2 Ne 31:11: "Repent ye" + 9 words)
+            for bk_, cv_, end_, start_ in (("2nephi", (6, 6), "lift up mine hand to the Gentiles,", "and set up my standard to the people;"),
+                                           ("2nephi", (20, 13), "and I have moved the borders of the people,", "and have robbed their treasures,"),
+                                           ("2nephi", (31, 11), "Repent ye, repent ye,", "and be baptized in the name of my Beloved Son.")):
+                for band_ in BANDS:
+                    L_ = simw_(bk_, cv_, band_)
+                    assert any(x.endswith(end_) for x in L_) and start_ in L_, \
+                        f"calibration: SEAM_W146_PAIRFIX - {bk_} {cv_[0]}:{cv_[1]} must stay split at '/ {start_[:20]}' ({band_}: {L_})"
+            # must-not: W146's released verses keep their lines (both bands)
+            for bk_, cv_, band_, want_ in (
+                    ("1nephi", (3, 29), "oral", ["Know ye not that the Lord hath chosen him to be a ruler over you,", "and this because of your iniquities?"]),
+                    ("1nephi", (3, 29), "silent", ["Know ye not that the Lord hath chosen him to be a ruler over you,", "and this because of your iniquities?"]),
+                    ("mosiah", (12, 12), "oral", ["except thou repent,", "and this because of thine iniquities."]),
+                    ("mosiah", (12, 12), "silent", ["except thou repent, and this because of thine iniquities."])):
+                L_ = simw_(bk_, cv_, band_)
+                assert all(w_ in L_ for w_ in want_), f"calibration: SEAM_W146_PAIRFIX - {bk_} {cv_[0]}:{cv_[1]} must keep its lines ({band_}: {L_})"
     if PAIR_HOST:
         assert joined_("3nephi", (6, 4), "oral", "And they began again to prosper and to wax great;"), \
             f"calibration: SEAM_PAIR_HOST - 3 Ne 6:4 ({sim2_('3nephi', (6, 4), 'oral')})"
@@ -14307,7 +14392,7 @@ def _batch_on():
     """the default-off switches of the 2026-12-06 integration batch that are on in this run (never shipped: the input
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
-                           ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
+                           ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
                            ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP")) if globals().get(f)]
 
 
