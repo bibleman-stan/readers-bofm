@@ -5876,6 +5876,374 @@ def _inv_cop(lastw, w2):
     return is_subj
 
 
+# SEAM_INPUT_GUARD (the input-break guard; design 2-evidence/input-break-guard-design-2026-12-05.md, revision 2 e18df85;
+# atu-method's §7.3 re-audit, 4-process/records/audit-input-break-guard-2026-12-06.md: SUBJ cleared to build, PASS-WITH-
+# CHANGES). The passes above re-examine an input break for one bar each; every other bar judges only the engine's own
+# candidate seams, so an input break with NO seam at all goes through to the published text. The guard judges the INPUT
+# lines (the generator's v4-assembled lines as they stand after w99_join), each input break once, on its own two input
+# lines - never the published v5 lines. Tags (comma list, default empty):
+#   SUBJ   no candidate seam at the break, and a subject cut from its predicate (FW-RBAR-SUBJ, m105: "the break right
+#          after the subject's head before its aside" is barred; a subject alone never ends a line)
+# TRAIL_BARE is BLOCKED (atu-method N1 / N3, w149 with Stan) and TRAIL_DEP is out of the design: neither is built, and
+# naming either here refuses the run. A kept join is laid out by the normal splitter (no new splitting logic); it is kept
+# only if the displacement veto V0-V6 (guard_veto) passes. A vetoed join keeps the published lines (the engine simply does
+# not join) and the site goes to the v3/v4 queue (m41): input-guard-review.txt, beside review-held.txt in the run folder.
+INPUT_GUARD = {t for t in os.environ.get("SEAM_INPUT_GUARD", "").split(",") if t}
+if INPUT_GUARD - {"SUBJ"}:
+    raise SystemExit(f"SEAM_INPUT_GUARD: only SUBJ is built ({sorted(INPUT_GUARD - {'SUBJ'})} refused: TRAIL_BARE is blocked "
+                     "by atu-method's re-audit (N1, N3; w149), TRAIL_DEP failed its audit and is out of the design)")
+GUARD_TRIAL = False       # re-entrancy: a guard trial lays the verse out with the guard OFF (no pass inside a trial)
+INPUT_GUARD_LOG = []      # every detector site: (verse, band, tag, 'end / start', verdict, before, after)
+_GUARD_PROT = None        # V0's protection lists, read once
+
+
+def _breaks(lines):
+    """the alnum offset of every break between `lines`"""
+    out, acc = [], 0
+    for ln in lines[:-1]:
+        acc += len(al(ln)); out.append(acc)
+    return out
+
+
+def _guard_sent_of(v, x):
+    return next((s_ for s_ in v.sents if any(y is x for y in s_)), None)
+
+
+def subj_cut(v, o, pw, nw):
+    """SUBJ's structural test at the input break at offset o (pw / nw: the words of the line before / after it): the last
+    word before the break lies inside a subject (nsubj / csubj) whose subtree is wholly before the break and whose predicate
+    head is after it, in one parser sentence. Runs ONLY where the break is no candidate seam: called at a candidate it
+    raises (atu-method's re-audit, tactical N4 / N5: the assert sits inside the detector, and calibrate_new plants a call that proves it
+    fires). The head chain is walked up from the last word, so a relative or an aside inside the subject is found."""
+    if any(oo == o for oo, *_ in v.cands):
+        raise AssertionError(f"subj_cut: called at a candidate seam ({CURRENT_VERSE} @{o}) - SUBJ judges no-seam breaks only")
+    return _subj_shape(v, o, pw, nw)
+
+
+def _subj_shape(v, o, pw, nw):
+    """subj_cut's shape alone, wherever the break is (calibration and reach only: the detector is subj_cut)"""
+    x = pw[-1]
+    s = _guard_sent_of(v, x)
+    if s is None or not any(y is nw[0] for y in s):
+        return False
+    by, kids, span = sp._tree(s)
+    k, seen = int(x.id), set()
+    while k in by and k not in seen:
+        seen.add(k)
+        t = by[k]
+        if (t.deprel or "").startswith(("nsubj", "csubj")) and t.head and int(t.head) in by:
+            h = by[int(t.head)]
+            sub = [j for j in range(span[k][0], span[k][1] + 1) if j in by and by[j].upos != "PUNCT"]
+            if id(h) in v.off and v.off[id(h)] >= o and all(id(by[j]) in v.off and v.off[id(by[j])] < o for j in sub):
+                return True
+        if not t.head or int(t.head) == 0:
+            break
+        k = int(t.head)
+    return False
+
+
+def input_guard_sites(lines, sents):
+    """[(k, o, tag)]: the input breaks of `lines` a built tag detects - k the index of the line after the break, o its
+    offset. A break that is a candidate seam is never passed to a detector."""
+    if len(lines) < 2:
+        return []
+    v = Verse(lines, sents)
+    have = {oo for oo, *_ in v.cands}
+    out, acc = [], 0
+    for k in range(1, len(lines)):
+        a, acc = acc, acc + len(al(lines[k - 1]))
+        if acc in have:
+            continue
+        pw = [x for x in v.toks(a, acc) if x.upos != "PUNCT"]
+        nw = [x for x in v.toks(acc, acc + len(al(lines[k]))) if x.upos != "PUNCT"]
+        if pw and nw and "SUBJ" in INPUT_GUARD and subj_cut(v, acc, pw, nw):
+            out.append((k, acc, "SUBJ"))
+    return out
+
+
+def _guard_protections():
+    """V0 (design §4): every list that protects a verse's lines. Pins, Stan's overrides and overrides.json; the edition's
+    holds (edition-flags.json), ud-fold-held.txt, switch-gate-held.txt, DASH_HELD, publish_edition's DRIFT_HELD; and every
+    seam_sim *_HELD set ('book c:v', or (verse, band) for the band it names). The frozen pre-guard review list is the verse's
+    own guard-off layout (guard_trial's review flag), checked per verse in input_guard_join."""
+    global _GUARD_PROT
+    if _GUARD_PROT is None:
+        S = Path(__file__).resolve().parent
+        R = S.parents[1]
+
+        def listfile(p):
+            return {k.strip() for k in p.read_text(encoding="utf-8").splitlines()
+                    if k.strip() and not k.startswith("#")} if p.exists() else set()
+        import publish_edition as _pe
+        prot = {
+            "pin": set(json.loads(_PINS_FILE.read_text(encoding="utf-8"))["pins"]) if _PINS_FILE.exists() else set(),
+            "stan-override": set(STAN_OV_VERSES),
+            "override": set(json.loads((R / "data/text-files/v4-editorial/overrides.json").read_text(encoding="utf-8"))),
+            "edition-flags hold": set(json.loads((S / "edition-flags.json").read_text(encoding="utf-8")).get("holds", {})),
+            "ud-fold-held": listfile(S / "ud-fold-held.txt"),
+            "switch-gate-held": listfile(S / "switch-gate-held.txt"),
+            "DASH_HELD": set(DASH_HELD),
+            "DRIFT_HELD": set(_pe.DRIFT_HELD),
+        }
+        for n, x in list(globals().items()):
+            if n.endswith("_HELD") and n not in ("DASH_HELD",) and isinstance(x, (set, dict)):
+                for e in x:
+                    if isinstance(e, str) and re.fullmatch(r"\S+ \d+:\d+", e):
+                        prot.setdefault(n, set()).add(e)
+                    elif isinstance(e, tuple) and len(e) == 2 and isinstance(e[0], str) and e[1] in BANDS:
+                        prot.setdefault(n, set()).add(e)
+        _GUARD_PROT = prot
+    return _GUARD_PROT
+
+
+def guard_protected(verse, band, lines):
+    """V0: the names of the protections that hold this verse (empty: unprotected). A line holding a verse marker (a
+    cross-verse line, cross-verse-merges.json) is never joined."""
+    hit = [n for n, S in _guard_protections().items() if verse in S or (verse, band) in S]
+    if any(re.search(r"[¹²³⁰-⁹]", ln) for ln in lines):
+        hit.append("cross-verse line")
+    return hit
+
+
+# every module-level log, list, set and dict of the engine and of seam_probe is restored after a trial: a trial is a layout
+# that never happened (atu-method's re-audit: OUTER_REVIEW leaks into review-held.txt via split_line; SPLIT_DROPS,
+# DO_AS_REVIEW, PART_REVIEW_LIST and W99_JOINED take rows from vetoed trials). The scalar state simulate() and Verse() move
+# is restored too (PAIR_SCORE_LIVE, M119, R7INF, CURRENT_BAND, CURRENT_SENTS) - a trial never goes through simulate(), so
+# simulate's own finally (which sets PAIR_SCORE_LIVE back to True) cannot fire inside an enclosing pair-score round
+_GUARD_SCALARS = ("PAIR_SCORE_LIVE", "M119", "R7INF", "CURRENT_BAND", "CURRENT_SENTS", "CURRENT_VERSE")
+
+
+def _guard_snapshot():
+    snap = []
+    for mod in (globals(), vars(sp)):
+        for n, x in list(mod.items()):
+            if not n.isupper() or n.startswith("_"):
+                continue
+            if isinstance(x, dict):
+                snap.append((x, {k: (set(y) if isinstance(y, set) else list(y) if isinstance(y, list) else
+                                     dict(y) if isinstance(y, dict) else y) for k, y in x.items()}))
+            elif isinstance(x, (set, list)):
+                snap.append((x, list(x)))
+    return snap, {n: globals()[n] for n in _GUARD_SCALARS}
+
+
+def _guard_restore(state):
+    snap, scal = state
+    for x, saved in snap:
+        if isinstance(x, list):
+            x[:] = saved
+        else:
+            x.clear(); x.update(saved)
+    globals().update(scal)
+
+
+def _layout_tail(lines, sents, band):
+    """_simulate_inner after its input passes: GEN_MOVE, the layout, the insomuch mark"""
+    if GEN_MOVE:
+        lines = move_gen_breaks(lines, sents)
+    out, added = _simulate_all(lines, sents, band)
+    return (insomuch_mark(out) if INSOMUCH_MARK else out), added
+
+
+def guard_trial(lines, sents, band, k=None):
+    """(out, added, review): the engine's own layout of `lines` (the input after w99_join) with the input break before
+    line k joined (k=None: no join), everything it logs undone afterwards. `review` - the trial put the verse on
+    OUTER_REVIEW or W102_REVIEW for this band."""
+    global GUARD_TRIAL
+    L = list(lines) if k is None else lines[:k - 1] + [lines[k - 1] + " " + lines[k]] + lines[k + 1:]
+    state = _guard_snapshot()
+    GUARD_TRIAL = True
+    try:
+        OUTER_REVIEW.clear(); W102_REVIEW.clear()
+        out, added = _layout_tail(L, sents, band)
+        rev = (CURRENT_VERSE, band) in (OUTER_REVIEW | W102_REVIEW)
+    finally:
+        GUARD_TRIAL = False
+        _guard_restore(state)
+    return out, added, rev
+
+
+def _is_indep(k, by, kids, seen=()):
+    """an independent clause head (design §3 V6): a root, or a conj / parataxis with its own subject whose head is one"""
+    x = by[k]
+    r = (x.deprel or "").split(":")[0]
+    if r == "root" or not x.head or int(x.head) == 0:
+        return True
+    if r in ("conj", "parataxis") and k not in seen and int(x.head) in by \
+            and any((by[c].deprel or "").startswith(("nsubj", "expl")) for c in kids.get(k, [])):
+        return _is_indep(int(x.head), by, kids, seen + (k,))
+    return False
+
+
+def _indep_clause(t, by, kids):
+    """the head id of the independent clause token t belongs to: the first independent clause head on its head chain
+    (itself included). None if the chain breaks (the caller's key then falls back to the parser sentence)."""
+    k, seen = int(t.id), set()
+    while k in by and k not in seen:
+        seen.add(k)
+        if _is_indep(k, by, kids):
+            return k
+        k = int(by[k].head)
+    return None
+
+
+def _clause_ids(v, a, b):
+    """{clause key} for the words in [a, b): (sentence index, independent clause head); the parser sentence is the floor
+    (a chain that breaks keys on its sentence alone), so two parser sentences never share a key"""
+    out = set()
+    for si, s in enumerate(v.sents):
+        by, kids, _span = sp._tree(s)
+        for t in s:
+            if t.upos != "PUNCT" and id(t) in v.off and a <= v.off[id(t)] < b:
+                out.add((si, _indep_clause(t, by, kids)))
+    return out
+
+
+def guard_veto(lines, sents, k, o, out0, outj, revj, join_default=False):
+    """The displacement veto (design §3, revision 2, with the re-audit's fixes) for the join of the input break at o (before
+    line k of `lines`): out0 / outj are the guard-off layout and the layout with this join alone. Returns (verdict, detail);
+    a verdict starting 'pass' keeps the join.
+      V1 locality   every out0 break outside the joined span is unchanged
+      V2 span       every out0 break inside the span, other than o, survives in outj
+      V3 window     every break outj adds inside the span is a candidate seam and passes score() on its own two outj lines
+                    (live flags only: SEAM_G4 is NOT applied - the re-audit's choice (a): G4 is uncleared, its calibration
+                    never runs in a trial, and its one V3 fire, Alma 20:23, was a false veto)
+      V4 bound      the trial puts the verse on OUTER_REVIEW / W102_REVIEW, or leaves a line in the span past W102_SYL (35)
+                    syllables: review, published lines kept
+      V4b proxy     the join adds a break with no S-a type while the joined span is over OUTER (25) counted words and within
+                    35 syllables (a proxy-forced split inside the bound); an S-a break is exempt (FW-ACT takes it by
+                    default; Hel 9:36 is the must-not)
+      V5 subset     a join-default tag only (join_default=True; no built tag is one): outj's breaks are a subset of out0's
+      V6 clauses    no line of outj in the span holds two independent clauses the input kept on different lines (each word
+                    mapped to its independent clause through its head chain, the parser sentence as a floor: 1 Ne 4:35
+                    'which I spake. / Now Zoram' must not join)"""
+    st = [0] + _breaks(lines) + [len(al(" ".join(lines)))]
+    lo, hi = st[k - 1], st[k + 1]
+    B0, B1 = set(_breaks(out0)), set(_breaks(outj))
+    inside = lambda x: lo < x < hi
+    if o in B1:
+        return "no-op", "the break came back"
+    if {x for x in B0 if not inside(x)} != {x for x in B1 if not inside(x)}:
+        return "VETO V1", "a break outside the joined span moved"
+    in0, in1 = {x for x in B0 if inside(x)}, {x for x in B1 if inside(x)}
+    lost = sorted((in0 - in1) - {o})
+    if lost:
+        return "VETO V2", f"span breaks lost at {lost}"
+    add = sorted(in1 - in0)
+    v = Verse([" ".join(outj)], sents)
+    nst = [0] + _breaks(outj) + [len(al(" ".join(outj)))]
+    state = _guard_snapshot()           # score() logs (DO_AS_REVIEW, PART_REVIEW_LIST ...): undone below
+    try:
+        bad, nosa = [], []
+        for x in add:
+            j = nst.index(x)
+            a_, b_ = nst[j - 1], nst[j + 1]
+            c = [(tys, s_, i_) for oo, tys, s_, i_ in v.cands if oo == x]
+            if not c:
+                bad.append(f"@{x} no candidate")
+                nosa.append(x)
+                continue
+            FORBID.clear()
+            sc_, _r, why = score(v, a_, x, b_, *c[0])
+            if sc_ is None:
+                bad.append(f"@{x} barred: {(why[0] if why else '')[:80]}")
+            if "S-a" not in c[0][0]:
+                nosa.append(x)
+        jt = [t.form for t in v.toks(lo, hi) if t.upos != "PUNCT"]
+        jsyl = line_syllables(jt)
+        jw = len(" ".join(jt).split()) - frame_words(jt)
+        long_ = [(a_, b_) for a_, b_ in zip(nst, nst[1:]) if lo <= a_ and b_ <= hi
+                 and line_syllables([t.form for t in v.toks(a_, b_) if t.upos != "PUNCT"]) > W102_SYL]
+        # V6: clause keys per INPUT line, and per output line of the span
+        # (offsets do not depend on where the lines break: one Verse serves the input lines and outj)
+        kept_apart = lambda c1, c2: not any(c1 in S and c2 in S for S in (
+            _clause_ids(v, st[n], st[n + 1]) for n in range(len(st) - 1)))
+        v6 = []
+        for a_, b_ in zip(nst, nst[1:]):
+            if b_ <= lo or a_ >= hi:
+                continue
+            before, after = _clause_ids(v, max(a_, lo), o), _clause_ids(v, o, min(b_, hi))
+            v6 += [(c1, c2) for c1 in before for c2 in after if c1 != c2 and kept_apart(c1, c2)]
+    finally:
+        _guard_restore(state)
+    if bad:
+        return "VETO V3", "; ".join(bad)
+    if revj or long_:
+        return "REVIEW V4", "the trial goes on the review list" if revj else f"a span line past {W102_SYL} syllables"
+    if nosa and jw > OUTER and jsyl <= W102_SYL:
+        return "VETO V4b", f"an added break with no S-a type, span {jw} words / {jsyl} syllables"
+    if join_default and not B1 <= B0:
+        return "VETO V5", "a join-default join may only remove breaks"
+    if v6:
+        return "VETO V6", f"independent clauses kept apart in the input share a line ({len(v6)} pairs)"
+    return ("pass: join + re-split" if add else "pass: pure join"), f"span {jw} words / {jsyl} syllables"
+
+
+def guard_judge(lines, sents, band, k, out0=None, join_default=False):
+    """(verdict, detail, out0, outj): the trial join of the input break before line k of `lines` (the input after the
+    input passes) judged by guard_veto - V0 not applied (the caller's; the calibration fixtures call this directly)"""
+    if out0 is None:
+        out0 = guard_trial(lines, sents, band)[0]
+    outj, _aj, revj = guard_trial(lines, sents, band, k)
+    o = _breaks(lines)[k - 1]
+    verdict, why = guard_veto(lines, sents, k, o, out0, outj, revj, join_default=join_default)
+    return verdict, why, out0, outj
+
+
+def input_guard_join(lines, sents, band):
+    """SEAM_INPUT_GUARD's pass (after w99_join, before GEN_MOVE): each detected input break is judged once, on its own two
+    input lines, and vetoed against the guard-off layout alone. Accepted joins are applied together only if no two are
+    adjacent (a run of three or more input lines goes to review) and the combined layout equals each join's own; else the
+    verse goes to review with no join."""
+    if not INPUT_GUARD or GUARD_TRIAL or len(lines) < 2:
+        return lines
+    sites = input_guard_sites(lines, sents)
+    if not sites:
+        return lines
+    at = lambda k: lines[k - 1][-40:] + " / " + lines[k][:40]
+    log = lambda k, tag, verdict, after=None: INPUT_GUARD_LOG.append(
+        (CURRENT_VERSE, band, tag, at(k), verdict, " / ".join(lines), " / ".join(after) if after else ""))
+    prot = guard_protected(CURRENT_VERSE, band, lines)
+    if prot:
+        for k, o, tag in sites:
+            log(k, tag, "V0 protected: " + ", ".join(prot))
+        return lines
+    out0, _a0, rev0 = guard_trial(lines, sents, band)
+    if rev0:                       # the frozen pre-guard review list: the verse's own guard-off layout is on review
+        for k, o, tag in sites:
+            log(k, tag, "V0 protected: pre-guard review list")
+        return lines
+    ok = []
+    for k, o, tag in sites:
+        verdict, why, _o0, outj = guard_judge(lines, sents, band, k, out0=out0)
+        log(k, tag, f"{verdict} ({why})", outj)
+        if verdict.startswith("pass"):
+            ok.append((k, o, outj))
+    if not ok:
+        return lines
+    ks = sorted(k for k, _o, _j in ok)
+    if any(b_ - a_ == 1 for a_, b_ in zip(ks, ks[1:])):
+        for k in ks:
+            log(k, "SUBJ", "REVIEW several: the joins would merge three or more input lines")
+        return lines
+    L = list(lines)
+    for k in sorted(ks, reverse=True):
+        L = L[:k - 1] + [L[k - 1] + " " + L[k]] + L[k + 1:]
+    if len(ok) > 1:
+        st = [0] + _breaks(lines) + [len(al(" ".join(lines)))]
+        outc, _ac, _rc = guard_trial(L, sents, band)
+        Bc = set(_breaks(outc))
+        want = set(_breaks(out0))
+        for k, o, outj in ok:
+            lo, hi = st[k - 1], st[k + 1]
+            want = {x for x in want if not lo < x < hi} | {x for x in _breaks(outj) if lo < x < hi}
+        if Bc != want:
+            for k, _o, _j in ok:
+                log(k, "SUBJ", "REVIEW several: the joins are not separable")
+            return lines
+    return L
+
+
 def simulate(lines, sents, band):
     """SEAM_PAIR_SCORE takes m106's displacement veto: the layout with the pair weight is used only when its breaks are a
     subset of the layout without it - the weight may close a pair's break, never move one elsewhere."""
@@ -5907,6 +6275,14 @@ def simulate(lines, sents, band):
 def _simulate_inner(lines, sents, band):
     global CURRENT_BAND
     CURRENT_BAND = band
+    lines = _input_passes(lines, sents)
+    if INPUT_GUARD:
+        lines = input_guard_join(lines, sents, band)   # SEAM_INPUT_GUARD: no-seam input breaks (off inside a guard trial)
+    return _layout_tail(lines, sents, band)
+
+
+def _input_passes(lines, sents):
+    """the passes that re-examine the INPUT's own breaks, each for one bar (the guard runs after them)"""
     if G1:
         lines = g1_join(lines, sents)
     if INV_COP:
@@ -5917,10 +6293,7 @@ def _simulate_inner(lines, sents, band):
         lines = lone_end_join(lines, sents)
     if W99 or W104:
         lines = w99_join(lines, sents)     # SEAM_W99 / SEAM_W104 input breaks
-    if GEN_MOVE:
-        lines = move_gen_breaks(lines, sents)
-    out, added = _simulate_all(lines, sents, band)
-    return (insomuch_mark(out) if INSOMUCH_MARK else out), added
+    return lines
 
 
 def _simulate_all(lines, sents, band):
@@ -9936,6 +10309,221 @@ def calibrate_new(get):
         assert a27_site(s2, int(tk.id), w1) is want, f"calibration: a27 site at {book} {cv} '{prev} / {form}' must be {want}"
     t, s, by, kids, _sp, v = tok("mosiah", (18, 9), "until")
     assert not any("S-h" in tys and i == int(t.id) for o, tys, s2, i in v.cands if s2 is s), "calibration: S-h must not open at a bare 'until death'"
+    if INPUT_GUARD:
+        calibrate_input_guard(_live_get)
+
+
+# SEAM_INPUT_GUARD's fixtures (design §5, re-audit N4 / N5), each asserted on its frozen tree (calibration-fixtures.json,
+# frozen 2026-12-06 on the live parse); expected verdicts are for the read-aloud band, on the shipped flags. When a shipped
+# switch or a parse fix changes one, the run says so: re-derive the fixture and record why - never drop it silently.
+GUARD_MUST_FIND = [   # the nine unprotected SUBJ sites of the design (§2): detected, and the veto passes them
+    ("ether 2:9", "possess it", "shall serve God", "pass: pure join"),
+    ("ether 2:12", "possess it", "shall be free", "pass: pure join"),
+    ("2nephi 24:18", "of the nations,", "yea, all of them", "pass: pure join"),
+    ("3nephi 1:7", "who believed", "began to be", "pass: pure join"),
+    ("alma 5:40", "whatsoever is good", "cometh from God", "pass: join + re-split"),
+    ("alma 42:27", "whosoever will come", "may come", "pass: pure join"),
+    ("helaman 9:36", "the matter save it", "were given", "pass: join + re-split"),   # V4b's S-a exemption (must-not)
+    ("3nephi 18:25", "this commandment", "suffereth himself", "pass: pure join"),
+    ("3nephi 23:3", "that he spake", "have been", "pass: pure join")]
+GUARD_NO_CAND_MUST_NOT = [   # no candidate at the break, so SUBJ's detector runs there - and must not fire
+    ("mosiah 26:32", "of his sins", "the same", "a dislocated topic resumed (S-f), not a subject cut"),
+    ("3nephi 11:33", "is baptized,", "the same", "a dislocated topic resumed (S-f)"),
+    ("1nephi 4:19", "own body;", "yea, even", "a1 / registry marker"),
+    ("alma 7:18", "your brethren,", "even so", "a proportional frame"),
+    ("3nephi 24:1", "his temple,", "even the messenger", "apposition"),
+    ("alma 16:2", "of the land,", "even into", "RESTATE: w53 S-c (a candidate-list fix)"),
+    ("helaman 4:7", "west sea,", "even unto the east", "RANGE: with the wiki"),
+    ("ether 2:13", "brethren forth", "even to that", "held: the particle question with the wiki (w147)"),
+    ("ether 2:7", "come forth", "even unto the land", "held: the particle question with the wiki (w147)")]
+GUARD_BAR_MUST_NOT = [   # a candidate the engine's score bars: the guard never judges it (no tag joins). 3 Ne 12:22 replaces
+    # 1 Ne 19:1 (switch-gate held, so it could not fail): SUBJ's own shape holds there, so only the candidate check stops it
+    ("mosiah 27:31", "shall bow,", "and every tongue", False),
+    ("3nephi 12:22", "Thou fool,", "shall be in danger", True)]
+GUARD_VETO_FIXTURES = [   # forced trials (no tag joins these): the veto alone must give the verdict
+    ("alma 10:17", "of their designs.", "But it came", "VETO V1"),
+    ("alma 47:11", "to come down.", "And it came", "VETO V1"),
+    ("1nephi 10:13", "he said", "it must needs", "VETO V2"),
+    ("1nephi 11:27", "had spoken;", "and I also", "VETO V2"),
+    ("2nephi 6:4", "unto you.", "And I speak", "REVIEW V4"),
+    ("2nephi 6:4", "are to come;", "wherefore, I will", "VETO V4b"),
+    ("mosiah 2:8", "from the tower;", "and they could", "VETO V4b"),
+    ("1nephi 4:35", "the servant;", "and he promised", "VETO V6"),
+    ("1nephi 4:35", "which I spake.", "Now Zoram", "VETO V6")]   # the re-audit's under-fire: must not join
+
+
+def _relayout(lines, offs):
+    """the words of `lines` broken at exactly the alnum offsets `offs`"""
+    cur, base, out = " ".join(lines), 0, []
+    for o in sorted(offs):
+        spl = sp_split(cur, o - base)
+        assert spl is not None, f"_relayout: no word boundary at {o}"
+        out.append(spl[0]); cur, base = spl[1], o
+    return out + [cur]
+
+
+def calibrate_input_guard(live_get):
+    """m23 for SEAM_INPUT_GUARD: the detector's in-code assert fires when planted; every must-find, must-not and veto
+    fixture holds on its frozen tree; a trial leaves no trace (review lists, report logs, scalar state); a trial runs with
+    the guard off; Stan's ANCHORS_SPLIT lines come out unchanged."""
+    state = _guard_snapshot()
+    try:
+        _calibrate_input_guard(live_get)
+    finally:
+        _guard_restore(state)
+
+
+def _calibrate_input_guard(live_get):
+    global GUARD_TRIAL, PAIR_SCORE_LIVE
+
+    def site(key, end, start, band="oral", live=False):
+        bk, c = key.split()
+        cv = tuple(int(x) for x in c.split(":"))
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key
+        globals()["CURRENT_BAND"] = band
+        lines, sents = live_get(bk, cv) if live else calib_fixture(bk, cv)
+        L = _input_passes(list(lines), sents)
+        k = next((k for k in range(1, len(L)) if L[k - 1].rstrip().endswith(end) and L[k].startswith(start)), None)
+        assert k is not None, f"calibration: SEAM_INPUT_GUARD fixture {key} '{end} / {start}' is not an input break " \
+                              f"after the input passes{' (live)' if live else ''} - re-derive the fixture"
+        return L, sents, k
+
+    def no_cand(L, sents, k):
+        return not any(oo == _breaks(L)[k - 1] for oo, *_ in Verse(L, sents).cands)
+    # (1) the no-candidate assert inside subj_cut fires when a call is planted at a candidate seam (re-audit N4)
+    L, sents, k = site("ether 2:12", "possess it", "shall be free")
+    v = Verse(L, sents)
+    o_c = next(oo for oo, *_ in sorted(v.cands, key=lambda c: c[0]) if 0 < oo)
+    pw = [x for x in v.toks(0, o_c) if x.upos != "PUNCT"]
+    nw = [x for x in v.toks(o_c, len(al(" ".join(L)))) if x.upos != "PUNCT"]
+    try:
+        subj_cut(v, o_c, pw, nw)
+        raise RuntimeError("planted")
+    except AssertionError:
+        pass
+    except RuntimeError:
+        raise AssertionError("calibration: SEAM_INPUT_GUARD - subj_cut called at a candidate seam must raise (planted call)")
+    # (2) must-finds: detected at a no-candidate break, judged pass, with the expected shape of pass
+    for key, end, start, want in GUARD_MUST_FIND:
+        L, sents, k = site(key, end, start)
+        assert no_cand(L, sents, k) and (k, _breaks(L)[k - 1], "SUBJ") in input_guard_sites(L, sents), \
+            f"calibration: SEAM_INPUT_GUARD must-find {key} '{end} / {start}' - SUBJ must detect it"
+        verdict, why, _o0, _oj = guard_judge(L, sents, "oral", k)
+        assert verdict == want, f"calibration: SEAM_INPUT_GUARD must-find {key} must be '{want}', got '{verdict}' ({why}) " \
+                                f"- re-derive the fixture if a shipped switch changed it"
+        if key == "helaman 9:36":
+            # V4b's S-a exemption: the span is over 25 counted words and within 35 syllables, so only the exemption keeps it
+            m = re.search(r"span (\d+) words / (\d+) syllables", why)
+            assert m and int(m[1]) > OUTER and int(m[2]) <= W102_SYL, \
+                f"calibration: SEAM_INPUT_GUARD Hel 9:36 must sit in V4b's size window (so the S-a exemption is exercised): {why}"
+        # the live verse: a changed verdict, or a protection, is a note (the reach report carries it), not a failure
+        Ll, sl, kl = site(key, end, start, live=True)
+        lv = guard_judge(Ll, sl, "oral", kl)[0] if (kl, _breaks(Ll)[kl - 1], "SUBJ") in input_guard_sites(Ll, sl) else "not detected"
+        prot = guard_protected(key, "oral", Ll)
+        if lv != want or prot:
+            print(f"calibration note: SEAM_INPUT_GUARD must-find {key}: live verdict '{lv}'"
+                  + (f", protected ({', '.join(prot)})" if prot else ""))
+    # (3) no-candidate must-nots: the detector runs there (no candidate) and must not fire
+    for key, end, start, why in GUARD_NO_CAND_MUST_NOT:
+        L, sents, k = site(key, end, start)
+        assert no_cand(L, sents, k), f"calibration: SEAM_INPUT_GUARD must-not {key} sits at a candidate now - it cannot " \
+                                     f"fail; re-derive it"
+        assert not any(kk == k for kk, _o, _t in input_guard_sites(L, sents)), \
+            f"calibration: SEAM_INPUT_GUARD must-not {key} '{end} / {start}' ({why}) - SUBJ must not fire"
+    # (4) bar must-nots: a candidate the score bars; the guard never judges it
+    for key, end, start, shape in GUARD_BAR_MUST_NOT:
+        L, sents, k = site(key, end, start)
+        st = [0] + _breaks(L) + [len(al(" ".join(L)))]
+        v = Verse(L, sents)
+        c = [(tys, s_, i_) for oo, tys, s_, i_ in v.cands if oo == st[k]]
+        FORBID.clear()
+        assert c and score(v, st[k - 1], st[k], st[k + 1], *c[0])[0] is None, \
+            f"calibration: SEAM_INPUT_GUARD bar must-not {key} - the engine's bar no longer fires; re-derive it"
+        if shape:
+            pw = [x for x in v.toks(st[k - 1], st[k]) if x.upos != "PUNCT"]
+            nw = [x for x in v.toks(st[k], st[k + 1]) if x.upos != "PUNCT"]
+            assert _subj_shape(v, st[k], pw, nw), f"calibration: SEAM_INPUT_GUARD bar must-not {key} - SUBJ's shape must " \
+                                                  f"hold there (else the must-not cannot fail)"
+        assert not any(kk == k for kk, _o, _t in input_guard_sites(L, sents)), \
+            f"calibration: SEAM_INPUT_GUARD bar must-not {key} '{end} / {start}' - the guard must not judge a candidate"
+    # (5) the veto fixtures V1 - V6, as forced trials
+    for key, end, start, want in GUARD_VETO_FIXTURES:
+        L, sents, k = site(key, end, start)
+        verdict, why, _o0, _oj = guard_judge(L, sents, "oral", k)
+        assert verdict == want, f"calibration: SEAM_INPUT_GUARD veto fixture {key} '{end} / {start}' must be '{want}', got " \
+                                f"'{verdict}' ({why}) - re-derive the fixture if a shipped switch changed it"
+    # V3, planted (SEAM_G4 is not applied in V3, so its one corpus fire is gone): Ether 2:12's joined span re-split at the
+    # barred 'whatsoever nation / shall possess it' (a relative that may define its noun) - and at a no-candidate point
+    L, sents, k = site("ether 2:12", "possess it", "shall be free")
+    st = [0] + _breaks(L) + [len(al(" ".join(L)))]
+    out0 = guard_trial(L, sents, "oral")[0]
+    B0 = set(_breaks(out0))
+    assert {x for x in B0 if st[k - 1] < x < st[k + 1]} == {st[k]}, "calibration: SEAM_INPUT_GUARD V3 plant - Ether 2:12's " \
+                                                                       "span must hold only the input break"
+    v = Verse(L, sents)
+    barred = []
+    for oo, tys, s_, i_ in sorted(v.cands, key=lambda c: c[0]):
+        FORBID.clear()
+        if st[k - 1] < oo < st[k] and score(v, st[k - 1], oo, st[k + 1], tys, s_, i_)[0] is None:
+            barred.append(oo)
+    nocand = next(v.off[id(x)] for x in v.toks(st[k - 1], st[k]) if x.upos != "PUNCT" and v.off[id(x)] > st[k - 1]
+                  and v.off[id(x)] not in {oo for oo, *_ in v.cands})
+    assert barred, "calibration: SEAM_INPUT_GUARD V3 plant - Ether 2:12 must hold a barred candidate in the subject"
+    for x in (barred[0], nocand):
+        planted = _relayout(out0, (B0 - {st[k]}) | {x})
+        verdict, why = guard_veto(L, sents, k, st[k], out0, planted, False)
+        assert verdict == "VETO V3", f"calibration: SEAM_INPUT_GUARD V3 must veto a planted break at {x}: {verdict} ({why})"
+    # V5, planted: the subset rule for a join-default tag (none is built) vetoes Hel 9:36's re-split; and passes a pure join
+    L, sents, k = site("helaman 9:36", "the matter save it", "were given")
+    assert guard_judge(L, sents, "oral", k, join_default=True)[0] == "VETO V5", \
+        "calibration: SEAM_INPUT_GUARD V5 must veto a join-default join that adds a break (Hel 9:36, planted tag)"
+    L, sents, k = site("ether 2:9", "possess it", "shall serve God")
+    assert guard_judge(L, sents, "oral", k, join_default=True)[0] == "pass: pure join", \
+        "calibration: SEAM_INPUT_GUARD V5 must pass a join-default join that only removes the break (Ether 2:9)"
+    # (6) a trial leaves no trace: 2 Ne 6:4's V4 trial writes the verse onto the review list - gone afterwards - and every
+    # module log, list and scalar is as it was
+    L, sents, k = site("2nephi 6:4", "unto you.", "And I speak")
+    before = _guard_snapshot()
+    PAIR_SCORE_LIVE = False
+    _out, _a, rev = guard_trial(L, sents, "oral", k)
+    assert rev, "calibration: SEAM_INPUT_GUARD - 2 Ne 6:4's trial must write the review list (else the restore is untested)"
+    assert ("2nephi 6:4", "oral") not in OUTER_REVIEW | W102_REVIEW and PAIR_SCORE_LIVE is False and not GUARD_TRIAL, \
+        "calibration: SEAM_INPUT_GUARD - a trial leaked into the review list, PAIR_SCORE_LIVE or GUARD_TRIAL"
+    PAIR_SCORE_LIVE = True
+    moved = [x for x, saved in before[0] if (set(saved) != x if isinstance(x, set) else saved != x)]
+    assert not moved, f"calibration: SEAM_INPUT_GUARD - a trial left rows in {len(moved)} module log(s) / list(s) / set(s)"
+    # (7) re-entrancy: inside a trial the pass is off
+    L, sents, k = site("ether 2:9", "possess it", "shall serve God")
+    GUARD_TRIAL = True
+    try:
+        assert input_guard_join(list(L), sents, "oral") == L, "calibration: SEAM_INPUT_GUARD - the pass must be off in a trial"
+    finally:
+        GUARD_TRIAL = False
+    assert input_guard_join(list(L), sents, "oral") != L or guard_protected("ether 2:9", "oral", L), \
+        "calibration: SEAM_INPUT_GUARD - outside a trial the pass must join Ether 2:9 (unless V0 protects it)"
+    # (8) Stan's lines: every ANCHORS_SPLIT verse comes out unchanged in both bands; 1 Ne 7:12 and 1 Ne 6:6 (engine-made
+    # breaks, OUTER_BOUND_WORD_PROXY's) give the guard no site
+    for (bk, cv) in ANCHORS_SPLIT:
+        for band in BANDS:
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
+            lines, sents = live_get(bk, cv)
+            on = simulate(list(lines), sents, band)[0]
+            keep = set(INPUT_GUARD)
+            INPUT_GUARD.clear()
+            try:
+                off = simulate(list(lines), sents, band)[0]
+            finally:
+                INPUT_GUARD.update(keep)
+            assert on == off, f"calibration: SEAM_INPUT_GUARD changed Stan's ANCHORS_SPLIT verse {bk} {cv} ({band})"
+    for bk, cv in (("1nephi", (7, 12)), ("1nephi", (6, 6))):
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
+        lines, sents = live_get(bk, cv)
+        assert not input_guard_sites(_input_passes(list(lines), sents), sents), \
+            f"calibration: SEAM_INPUT_GUARD - {bk} {cv}'s breaks are engine-made, not the guard's"
+    print(f"calibration: SEAM_INPUT_GUARD passed - planted detector assert; {len(GUARD_MUST_FIND)} must-finds; "
+          f"{len(GUARD_NO_CAND_MUST_NOT)} no-candidate and {len(GUARD_BAR_MUST_NOT)} bar must-nots; {len(GUARD_VETO_FIXTURES)} "
+          f"veto fixtures + V3 and V5 planted; trial restore and re-entrancy; {len(ANCHORS_SPLIT)} ANCHORS_SPLIT verses "
+          f"unchanged in both bands")
 
 
 def main():
@@ -10045,6 +10633,17 @@ def main():
         (out_dir / "w108b-review.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W108B_REVIEW if x[0]) if b == "oral"),
                                                   encoding="utf-8")
         print(f"SEAM_W108B: {len({v for v, b in W108B_REVIEW if v and b == 'oral'})} verses to review (w108 (b) (2))")
+    if INPUT_GUARD:
+        # SEAM_INPUT_GUARD: every detector site with its verdict (input-guard.txt); the vetoed / review sites, whose published
+        # lines are kept because the engine does not join, are the v3/v4 queue (m41): input-guard-review.txt
+        rows = sorted({r for r in INPUT_GUARD_LOG if r[0]}, key=str)
+        (out_dir / "input-guard.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        queue = [r for r in rows if not r[4].startswith(("pass", "V0", "no-op"))]
+        (out_dir / "input-guard-review.txt").write_text("\n".join("\t".join(r[:5]) for r in queue) + "\n", encoding="utf-8")
+        verdicts = Counter((r[1], r[4].split(" (")[0].split(":")[0]) for r in rows)
+        print(f"SEAM_INPUT_GUARD ({','.join(sorted(INPUT_GUARD))}): {len({r[0] for r in rows})} verses with a detector site; "
+              f"by band and verdict {dict(sorted(verdicts.items()))} (input-guard.txt; the v3/v4 queue: input-guard-review.txt, "
+              f"{len(queue)} rows)")
     print(f"SPLIT_DROPS: {len(drops)} chosen breaks the layout could not take, in "
           f"{len({d[0] for d in drops})} verses:", sorted({d[0] for d in drops}) or "none")
     if G1:
