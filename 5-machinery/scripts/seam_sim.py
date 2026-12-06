@@ -1970,6 +1970,10 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         _r = lone_end_reason(w1, w2, _by_of_factory(CURRENT_SENTS))
         if _r:
             return _r[0]
+    if LINEEND_PREP:                     # SEAM_LINEEND_PREP: a preposition with no object before the break, its object to come
+        _r = lineend_prep_reason(w1, w2, _by_of_factory(CURRENT_SENTS))
+        if _r:
+            return _r
     last, first2 =(w1[-1].form or "").lower(), (w2[0].form or "").lower()
     lastw = w1[-1]
     # atu-method m104 (Stan 2026-12-03, Mosiah 18:3 "And as many as would hear his word / he did teach":
@@ -2006,10 +2010,16 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             return ("[grammar] the break before an interrupting adjunct leaves the predicate at a line's end, its postponed "
                     "subject to come (w108 (b) (2), w50)")
     # SEAM_W119 (w119): 'liken' cut from its 'unto' / 'like unto' complement, at the seam that opens the complement - the
-    # parse makes it an obl (case unto) or a clause (mark unto: 1 Ne 22:8 'likened / unto their being nourished')
+    # parse makes it an obl (case unto) or a clause (mark unto: 1 Ne 22:8 'likened / unto their being nourished'). The
+    # bare verb 'liken' carries lemma liken by parse_repair's BOFM-R-LIKEN (3 Ne 14:24 'I will liken him / unto a wise man').
+    # Never across a vocative (FW-ADDRESS): an address standing between the verb and the seam closes on its own line
+    # ('I will liken thee, O house of Israel, / like unto a tame olive tree', Jacob 5:3)
     if W119 and gov is not None and (gov.lemma or "").lower() == "liken" and any(x is gov for x in w1) \
             and (w2[0].form or "").lower() in ("unto", "like") and any(
-                (by[k].form or "").lower() == "unto" and (by[k].deprel or "") in ("case", "mark") for k in kids.get(int(t.id), [])):
+                (by[k].form or "").lower() == "unto" and (by[k].deprel or "") in ("case", "mark") for k in kids.get(int(t.id), [])) \
+            and not any(j in by and ((by[j].deprel or "").split(":")[0] == "vocative"
+                                     or ((by[j].form or "") == "O" and by[j].upos == "INTJ"))
+                        for j in range(int(gov.id) + 1, i)):
         return "[grammar] an obligatory prepositional complement is cut from its verb (w119: likened / unto)"
     # atu-nlp-wiki 6bea26e (seam.md, "Not a seam"): grammar bars cut a head from a word it requires
     # inside a constituent; a stranded coordinator, a stranded negator and m40 are RULED bars; a
@@ -7364,6 +7374,126 @@ def lone_end_join(lines, sents):
     return out
 
 
+# SEAM_LINEEND_PREP (default off; FW-BAR-LINEEND, atu-method/1-method/framework.md: "end a line right after any of these,
+# when its word, phrase or clause is still to come: a preposition, ..."; "A stranded preposition ... that ends its clause is
+# not barred"). Stan 2026-12-06 on 1 Ne 8:27 "towards those who had come at / and were partaking of the fruit": "you can't
+# end a line on at". SEAM_LINE_END reads a preposition only by its deprel (case / mark, its head after the break), and the
+# parse makes the right-node-raised "at" an obl of "come" with no word of its own (its object is the one it shares with "of
+# the fruit"), so neither that test nor grammar_bar's "head after the break" fires. Read from the tree, whatever the deprel,
+# never from punctuation: a line may not end on an ADP that has no object of its own before the line's end, when its
+# object is still to come.
+#   no object before   - not a case / mark whose head (its object) is before the break ("which they are ornamented with");
+#                        no word of its own before the break; and no gap before it that its object fills: the subject of a
+#                        be + participle verb ("they were fallen upon", "to be acted upon"), or the relativized slot of a
+#                        relative / infinitival relative clause whose relative word is not its subject ("the disadvantages
+#                        they labored under", "no one to confer it upon"; not "those who had come at", where "who" is the
+#                        subject)
+#   still to come      - a case / mark whose head is after the break (Alma 13:3 "prepared with, / and according to, a
+#                        preparatory redemption", the comma notwithstanding); a word of its own after the break; or a
+#                        conjunct of its head after the break that carries an object of its own (right-node raising: "come
+#                        at / and were partaking of the fruit")
+# A verb particle (compound:prt, or an adverb: "rose up", "went forth", "came over / and dwelt") is no preposition and stays
+# free; so is a preposition whose object is nowhere after the break (it is stranded, its object before).
+LINEEND_PREP = os.environ.get("SEAM_LINEEND_PREP", "0") == "1"
+LINEEND_PREP_LOG = set()          # (verse, "… word / next …") - the input breaks the switch joined
+_LEP_REL = {"who", "whom", "which", "that", "whose", "what", "whoso", "whosoever", "whatsoever"}
+
+
+def _lep_be_participle(bx, kx, v):
+    """v (or the first member of the conjunct chain v belongs to, when v has no subject or auxiliary of its own) is a passive
+    or a be + participle: its subject is a stranded preposition's object"""
+    for _ in range(12):
+        ks = kx.get(v, [])
+        if any((bx[c].deprel or "") in ("nsubj:pass", "aux:pass", "csubj:pass") for c in ks):
+            return True
+        if any((bx[c].deprel or "").split(":")[0] == "aux" and (bx[c].lemma or "").lower() == "be" for c in ks) \
+                and not (bx[v].form or "").lower().endswith("ing"):
+            return True
+        if (bx[v].deprel or "").split(":")[0] == "conj" and bx[v].head and int(bx[v].head) in bx \
+                and not any((bx[c].deprel or "").startswith(("nsubj", "aux", "expl")) for c in ks):
+            v = int(bx[v].head)
+            continue
+        return False
+    return False
+
+
+def _lep_gap_before(ix, bx, kx):
+    """the preposition ix stands where its object was moved from: a be + participle subject, or a relative / infinitival
+    relative clause's relativized slot (its relative word, if any, is not its subject)"""
+    h = int(bx[ix].head) if bx[ix].head and int(bx[ix].head) in bx else None
+    if h is not None and _lep_be_participle(bx, kx, h):
+        return True
+    n = ix
+    for _ in range(12):
+        full = bx[n].deprel or ""
+        if full == "acl:relcl" or full.split(":")[0] == "acl":
+            return not any((bx[c].deprel or "").startswith("nsubj") and (bx[c].form or "").lower() in _LEP_REL
+                           for c in kx.get(n, []))
+        if full.split(":")[0] in ("root", "ccomp", "advcl", "csubj", "parataxis", "conj") or not bx[n].head \
+                or int(bx[n].head) not in bx:
+            return False                             # the clause's edge: no relative gap above it
+        n = int(bx[n].head)
+    return False
+
+
+def lineend_prep_reason(w1, w2, by_of):
+    """Why the break w1 | w2 leaves a preposition at the end of w1 with no object of its own before the break and its
+    object still to come (SEAM_LINEEND_PREP), else None."""
+    c1 = [x for x in w1 if x.upos != "PUNCT"]
+    c2 = [x for x in w2 if x.upos != "PUNCT"]
+    if not c1 or not c2:
+        return None
+    x, nxt = c1[-1], c2[0]
+    if x.upos != "ADP":
+        return None
+    bx, kx = by_of(x)
+    if bx is None or by_of(nxt)[0] is not bx or bx.get(int(x.id)) is not x:
+        return None                                  # a sentence edge: nothing of x's waits on the next line
+    if (x.deprel or "") == "compound:prt":
+        return None                                  # a verb particle ("rose up", "broken off / and")
+    ix, bpos = int(x.id), int(nxt.id)
+    rel = (x.deprel or "").split(":")[0]
+    h = int(x.head) if x.head and int(x.head) in bx else None
+    own = [c for c in kx.get(ix, []) if bx[c].upos != "PUNCT"]
+    if rel in ("case", "mark"):
+        if h is None or h < bpos:
+            return None                              # its object (its head) is before the break: stranded
+        return "[grammar FW-BAR-LINEEND] a line ends on a preposition whose object is on the next line"
+    if any(c < bpos for c in own) or _lep_gap_before(ix, bx, kx):
+        return None                                  # an object of its own before the break
+    if any(c >= bpos for c in own):
+        return "[grammar FW-BAR-LINEEND] a line ends on a preposition whose object is on the next line"
+    # right-node raising: a conjunct of its head after the break carries the object the preposition shares
+    if h is not None:
+        for c in kx.get(h, []):
+            if c >= bpos and (bx[c].deprel or "").split(":")[0] == "conj" and any(
+                    (bx[k].deprel or "").split(":")[0] in ("obj", "obl") and k > c for k in kx.get(c, [])):
+                return ("[grammar FW-BAR-LINEEND] a line ends on a preposition whose object it shares with the next "
+                        "line's member (come at / and were partaking of the fruit)")
+    return None
+
+
+def lineend_prep_join(lines, sents):
+    """SEAM_LINEEND_PREP for the INPUT's own breaks: a barred break joins the two lines (the engine lays the line out
+    again), as SEAM_LINE_END does."""
+    if len(lines) < 2:
+        return lines
+    v = Verse(lines, sents)
+    by_of = _by_of_factory(sents)
+    total = len(al(" ".join(lines)))
+    out, acc = [lines[0]], len(al(lines[0]))
+    for ln in lines[1:]:
+        prev = v.toks(acc - len(al(out[-1])), acc)
+        rest = v.toks(acc, total)
+        acc += len(al(ln))
+        if lineend_prep_reason(prev, rest, by_of):
+            LINEEND_PREP_LOG.add((CURRENT_VERSE, out[-1][-30:] + " / " + ln[:30]))
+            out[-1] = out[-1] + " " + ln
+        else:
+            out.append(ln)
+    return out
+
+
 def w99_join(lines, sents):
     """SEAM_W99 for the INPUT's own breaks: a break at a w99 site (a measure / before, a time noun / its defining before or
     after) joins the two lines; at a clause-final site the merged line is re-split by the score, where the defining lean
@@ -8042,6 +8172,8 @@ def _input_passes(lines, sents):
         lines = line_end_join(lines, sents)
     if LINEEND_LONE:
         lines = lone_end_join(lines, sents)
+    if LINEEND_PREP:
+        lines = lineend_prep_join(lines, sents)
     if W99 or W104:
         lines = w99_join(lines, sents)     # SEAM_W99 / SEAM_W104 input breaks
     if A34_TAG:
@@ -9752,6 +9884,10 @@ def calibrate_new(get):
         if (bk, tuple(cv)) in CALIB_ON_FIXTURE:
             return calib_fixture(bk, cv)
         return _live_get(bk, cv)
+    # BOFM-R-LIKEN (parse_repair, always on): the bare verb "liken" carries lemma liken; the adjective "like" keeps like
+    from parse_repair import calibrate_liken
+    with contextlib.redirect_stderr(io.StringIO()):
+        calibrate_liken(g.parse_book)
     # SEAM_W121 (w121 (b)): a speech frame's content is weighed under a heavy join-default; a cognition frame stays barred
     if W121:
         def w121_at(bk, cv, before, at):
@@ -9794,8 +9930,15 @@ def calibrate_new(get):
             return r_
         r_ = w119_at("1nephi", (22, 8), "it is likened ", "unto their being nourished")
         assert r_ and all(x[0] is None and "w119" in x[2][0] for x in r_), f"calibration: SEAM_W119 - 1 Ne 22:8 must be barred ({r_})"
+        # must-find through the lemma repair (BOFM-R-LIKEN): the bare verb 'liken', lemmatized 'like' by the parser
+        r_ = w119_at("3nephi", (14, 24), "I will liken him ", "unto a wise man")
+        assert r_ and all(x[0] is None and "w119" in x[2][0] for x in r_), f"calibration: SEAM_W119 - 3 Ne 14:24 must be barred ({r_})"
         r_ = w119_at("jacob", (5, 3), "I will liken thee, ", "O house of Israel")
         assert not any("w119" in " ".join(x[2]) for x in r_), f"calibration: SEAM_W119 - Jacob 5:3's address seam is FW-ADDRESS's ({r_})"
+        # must-not: never across a vocative (FW-ADDRESS) - 'I will liken thee, O house of Israel, / like unto a tame olive tree'
+        r_ = w119_at("jacob", (5, 3), "O house of Israel, ", "like unto a tame olive tree")
+        assert r_ and not any("w119" in " ".join(x[2]) for x in r_), \
+            f"calibration: SEAM_W119 - Jacob 5:3 '/ like unto' must be a scored seam that W119 leaves alone (vocative) ({r_})"
     # SEAM_W118: Mormon 3:18 '/ twelve tribes of Israel' carries the join-default; 1 Ne 20:17 (3rd person) does not
     if W118:
         # the live parse hangs 'tribes' as appos of 'ends' (10), not of 'you' (18) - a misparse routed to the parse audit; the
@@ -11613,6 +11756,54 @@ def calibrate_new(get):
         j_ = " ".join(lines_)
         k_ = j_.index("if I only say") + len("if I only")
         assert ll_at([j_[:k_], j_[k_:].strip()], sents_, 0) is None, "calibration: SEAM_LINEEND_LONE - Alma 37:12 'if I only / say'"
+    # SEAM_LINEEND_PREP (FW-BAR-LINEEND; Stan 2026-12-06 on 1 Ne 8:27, "you can't end a line on at"). Must-find: the
+    # detector fires at "those who had come at / and were partaking of the fruit" (the parse: "at" obl of "come", no word of
+    # its own) and, switch on, no line of 1 Ne 8:27 ends on "at" in either band; and at Alma 13:3 "prepared with, / and
+    # according to, a preparatory redemption" (a case "with" whose object is after the break, a comma between). Must-nots,
+    # a break planted after each, and each verse laid out the same with the switch on or off in both bands: a verb particle
+    # before a conjunct with an object of its own (3 Ne 20:2 "arose up / and stood upon their feet", 1 Ne 8:30 "fell down /
+    # and partook of the fruit", Ether 9:9 "came over / and dwelt with Omer", Alma 3:20 "came in / upon the people of
+    # Nephi", Alma 14:5 "went forth / and witnessed against them"); a stranded preposition whose object is the subject of a
+    # be + participle (3 Ne 10:13 "were they fallen upon / and crushed to death", Moroni 6:4 "were wrought upon / and
+    # cleansed") or a relative's gap (Mosiah 29:35 "the disadvantages they labored under, / by having", Alma 10:19 "no one
+    # to confer it upon, / causing"); and a preposition whose object is nowhere after the break (Mosiah 11:11 "rest their
+    # bodies and their arms upon / while they should speak" - its relative "that" parsed a mark)
+    if LINEEND_PREP:
+        def lp_run(bk, cv, band, on):
+            globals()["LINEEND_PREP"] = on
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            try:
+                return [x.strip() for x in simulate(*get(bk, cv), band)[0]]
+            finally:
+                globals()["LINEEND_PREP"] = True
+                globals()["CURRENT_VERSE"] = None
+
+        def lp_at(bk, cv, at_):
+            """lineend_prep_reason at a break planted right after the text at_ (the verse's input lines joined)"""
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            assert at_ in j_, f"calibration: SEAM_LINEEND_PREP - {bk} {cv} has no '{at_}'"
+            k_ = j_.index(at_) + len(at_)
+            ls_ = [j_[:k_], j_[k_:].strip()]
+            v_ = Verse(ls_, sents_)
+            a_ = len(al(ls_[0]))
+            return lineend_prep_reason(v_.toks(0, a_), v_.toks(a_, len(al(j_))), _by_of_factory(sents_))
+        assert lp_at("1nephi", (8, 27), "who had come at"), "calibration: SEAM_LINEEND_PREP must find 1 Ne 8:27 'come at /'"
+        assert lp_at("alma", (13, 3), "prepared with,"), "calibration: SEAM_LINEEND_PREP must find Alma 13:3 'prepared with, /'"
+        for band in BANDS:
+            out_ = lp_run("1nephi", (8, 27), band, True)
+            assert not any(x.split()[-1] == "at" for x in out_[:-1] if x.split()) \
+                and any("come at and were partaking" in x for x in out_), \
+                f"calibration: SEAM_LINEEND_PREP - 1 Ne 8:27 ({band}) still ends a line on 'at' ({out_})"
+        for bk, cv, at_ in (("3nephi", (20, 2), "they arose up"), ("1nephi", (8, 30), "and fell down"),
+                            ("ether", (9, 9), "and came over"), ("alma", (3, 20), "Lamanites came in"),
+                            ("alma", (14, 5), "the people went forth"), ("3nephi", (10, 13), "were they fallen upon"),
+                            ("moroni", (6, 4), "were wrought upon"), ("mosiah", (29, 35), "they labored under,"),
+                            ("alma", (10, 19), "to confer it upon,"), ("mosiah", (11, 11), "their arms upon")):
+            assert lp_at(bk, cv, at_) is None, f"calibration: SEAM_LINEEND_PREP must not bar {bk} {cv} '{at_} /'"
+            for band in BANDS:
+                assert lp_run(bk, cv, band, True) == lp_run(bk, cv, band, False), \
+                    f"calibration: SEAM_LINEEND_PREP must leave {bk} {cv} ({band}) as laid out without it"
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -13680,7 +13871,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -14103,6 +14294,11 @@ def main():
         (out_dir / "lineend-lone.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_LINEEND_LONE: {len(rows)} input breaks changed ({sum(r[2] == 'move' for r in rows)} moved, "
               f"{sum(r[2] == 'join' for r in rows)} joined) in {len({r[0] for r in rows})} verses, both bands (lineend-lone.txt)")
+    if LINEEND_PREP:
+        rows = sorted({r for r in LINEEND_PREP_LOG if r[0]}, key=str)
+        (out_dir / "lineend-prep.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_LINEEND_PREP: {len(rows)} input breaks joined in {len({r[0] for r in rows})} verses, both bands "
+              f"(lineend-prep.txt)")
     if W144:
         rows = sorted({r for r in W144_LOG if r[0]}, key=str)
         (out_dir / "w144-nested.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")

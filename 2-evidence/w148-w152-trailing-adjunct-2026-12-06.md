@@ -1,14 +1,14 @@
 # SEAM_W130 as w148 (a), w152 (a) and w145 (a) rule it (W130_TRAILING_ADJUNCT_JOIN, build order 7 + 4)
 
-**Origin.** atu-method's ledger, `2-evidence/bofm-cleared-switches.json`:
+**Origin.** atu-method's ledger, the bofm-cleared-switches file in the private review folder:
 - W130_TRAILING_ADJUNCT_JOIN, note of 2026-12-06: w148 (a) + w152 (a) ruled (atu-nlp-wiki cb837f4, audited; Stan 2026-12-06 "All are approved", and on Mosiah 18:10 "that feels like the ATU to me").
 - OUTER_BOUND_WORD_PROXY, note of 2026-12-06: w145 (a) and w152 (a)'s size reading.
 
 **Revision 2 (after atu-method held 80e4b70 for two fixes).**
 - *(2) The bound.* "Within the outer bound" means 35 syllables or fewer and nothing else. 80e4b70 also let any line of 25 words or fewer through; 3 Ne 2:18's 24-word, 43-syllable line showed the gap. w130 now reads the bound through `within_bound`, the same test `SEAM_SYLLABLE_BOUND` (merged from frame-batch 07b52a4) uses for its forced-split exemption. There is one syllable-bound implementation. 80e4b70's own exemption is withdrawn.
-- *(1) The new-referent exemption is kept but logged.* Every join it alone releases is listed apart (`SEAM_W130_SHELL=0` turns it off; `w130-shell.txt` lists the seam-level joins). The wiki is being asked how FW-MOT-REF reads at a role phrase.
+- *(1) The new-referent exemption is kept but logged.* Every join it alone releases is listed apart (`SEAM_W130_SHELL=0` turns it off; the w130-shell output lists the seam-level joins). The wiki is being asked how FW-MOT-REF reads at a role phrase.
 
-**Default build.** Everything is behind `SEAM_W130` (default off). The branch's default build (main 4bcab5c + frame-batch + this change) is byte-identical to main 4bcab5c's default build in both bands. The only other difference is `summary.json`'s anchor report: Mosiah 18:10's withdrawn anchor reads 2/2 instead of 3/3.
+**Default build.** Everything is behind `SEAM_W130` (default off). The branch's default build (main 4bcab5c + frame-batch + this change) is byte-identical to main 4bcab5c's default build in both bands. The only other difference is the summary output's anchor report: Mosiah 18:10's withdrawn anchor reads 2/2 instead of 3/3.
 
 **Scripts.**
 - The build is `5-machinery/scripts/seam_sim.py`.
@@ -78,7 +78,7 @@ The tail of the SEAM_SYLLABLE_BOUND=1 + SEAM_W130=1 run:
 
 ```
 SEAM_W130: 288 joins on a span past the 25-word proxy but within 35 syllables, in 138 verses (w130-syllable-bound.txt; w152 (a); SEAM_SYLLABLE_BOUND=1)
-SEAM_W130: the content-clause noun's new-referent exemption (SEAM_W130_SHELL=1) released 17 seam joins in 8 verses (w130-shell.txt; held for the wiki)
+SEAM_W130: the content-clause noun's new-referent exemption (SEAM_W130_SHELL=1) released 17 seam joins in 8 verses (the w130-shell output; held for the wiki)
 rc 0
 ```
 
@@ -112,7 +112,7 @@ The joined breaks below are typed by the phrase that opened the line, read from 
 - Mosiah 18:10 and 21:35;
 - Alma 24:16, 30:41 (two phrases), 34:41, 44:11, 47:6.
 
-At the seam level the exemption released 17 joins in 8 verses (`w130-shell.txt`). Alma 24:16's read-aloud join also moves a break, to "bury them deep in the earth, / that they may be kept bright, as a testimony …". The full list is `w130-shell-only.txt` in the private folder.
+At the seam level the exemption released 17 joins in 8 verses (the w130-shell output). Alma 24:16's read-aloud join also moves a break, to "bury them deep in the earth, / that they may be kept bright, as a testimony …". The full list is the w130-shell-only output in the private folder.
 
 **Moved breaks, flagged for the two-lens gate.**
 - Jacob 1:2 (silent): the *concerning*-phrase joins the exception "save it were lightly", not its verb *touch*, and the break moves before "save it were lightly". In the read-aloud band the same join happens with no move.

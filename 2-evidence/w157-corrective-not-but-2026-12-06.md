@@ -114,8 +114,8 @@ The first pair's own S-c seam (*myself-- / not of the temporal*) is barred by th
 - The published text does not break there. The gate should read this one.
 
 **Unchanged and review-tier (no layout of their own, past the bound):**
-- **Hel 3:33** (its line is 42 syllables). The switch adds nothing past the bound. The engine keeps the verse whole and sends it to review (`outer-review.txt`). The published line is Stan's pin (`final-pins.json`). The verse is also on `switch-gate-held.txt`.
+- **Hel 3:33** (its line is 42 syllables). The switch adds nothing past the bound. The engine keeps the verse whole and sends it to review (the outer-review output). The published line is Stan's pin (`data/text-files/v4-editorial/final-pins.json`). The verse is also on `switch-gate-held.txt`.
 - **2 Ne 3:5** (its line is 51 syllables). The same: review, and on `switch-gate-held.txt`.
 
 **For the gate:** the three breaks counted away from Skousen (2 read-aloud, 1 silent) are named in the private report,
-bom-reader-private `reviews/w157-build-2026-12-06/reach-local.md`.
+bom-reader-private the reach-local file in the private review folder.
