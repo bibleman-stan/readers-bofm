@@ -11,7 +11,8 @@ enforced BOFM-R7's retired "MUST split". Canon now (atu-method 1-method/framewor
               line the join makes, an opening "(And) it came to pass (that)" frame not counted.
 
 UD signature: advcl with mark 'that' and a modal aux (may, might, shall, should, will, would, ...).
-Violation now: the matrix and the 'that' sit on the SAME line AND that line passes the 17-word ceiling. A joined purpose
+Violation now: none on this path - FW-KEEP-CEIL (2026-12-06): m122's 17 is a calibration point, not a cut-off, so a joined
+purpose line past 17 words is reported as a WEIGHT row (review), never counted. Before: matrix + 'that' on one line past 17. A joined purpose
 line within the ceiling is the canon reading (2 Ne 27:15 "and deliver them to another, that he may show them unto the
 learned, saying:", 14 words). Infinitival purpose ("to obtain the record") is not checked: its cap is m134, unruled.
 The result / insomuch / so-that / Rule-26 / gifts-list filters stay (those clauses are not purpose).
@@ -250,7 +251,12 @@ def scan_book(book_id: str) -> list[dict]:
                 entry["skip_reason"] = skip_reason
                 review.append(entry)
             else:
-                violations.append(entry)
+                # FW-KEEP-CEIL (atu-method on 014152d, ledger "R07 reads a calibration point as a cut-off"): "A former
+                # ceiling (m122's 17 for purpose) is a calibration point, the length at which an average alternative
+                # break wins, not a cut-off" - a joined purpose line past 17 words is a WEIGHT to report, not a violation
+                # (1 Ne 16:17's W141 pair join, 22 words, cleared by both lenses)
+                entry["skip_reason"] = "weight: past m122's 17-word calibration point (FW-KEEP-CEIL), not a cut-off"
+                review.append(entry)
     return violations, review
 
 
