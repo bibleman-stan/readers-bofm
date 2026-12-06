@@ -14,8 +14,9 @@ Each break that differs between twin and ET is marked NEAR a row (within 3 token
 ATU problems (A1; m141's defaults, with atu-method's ruling on N2 - "barred" means barred by the canon at its current
 force, an engine [grammar] tag is not enough):
   unclosed  a line past the outer bound (25 words), or the verse on seam_sim's OUTER_REVIEW (no complete-ATU seam)
-  review    a w60 participle review case, or a break whose bar is [undecided]; also a [grammar] bar the canon weighs
-            instead (w121 (b), FW-BAR-COMP: re-scored with SEAM_W121 on, it no longer fires)
+  review    a w60 participle review case, or a break whose bar is [undecided]
+  weighed   the speech-frame bar, and any [grammar] bar SEAM_W121's re-score frees: a weight in the canon (w121 (b),
+            FW-BAR-COMP), so listed, never a problem
   barred    a break of the layout where every score is None for a [grammar] verdict the canon keeps, a [ruling ...], the
             subject-cut shape (FW-RBAR-SUBJ), or FW-RBAR-FLOOR (a one- or two-word side at an S-a seam)
   soft      any other None (another floor, an [ours] tendency): listed, never a problem; w102 / w108 (b) review: listed
@@ -143,7 +144,7 @@ def lay(book, cv, variant, band, tag):
         elif kind in ("barred", "review"):
             probs.append((kind, at + (f" [{why}]" if why else "")))
         else:
-            info.append(f"soft: {at}")
+            info.append(f"{kind}: {at}" + (f" [{why}]" if why else ""))
     return {"L": L, "lines_in": lines, "out": out, "probs": probs, "noseam": noseam, "info": info,
             "conflicts": conflicts, "breaks": break_chars(out, L["text"], ss)}
 
@@ -157,8 +158,13 @@ def classify(r):
       - FW-RBAR-FLOOR bars a one- or two-word side at an S-a seam; every other floor is soft;
       - [undecided] is review; anything else is soft."""
     why = r["why"]
+    # the speech-frame return is [grammar] in the engine only because SEAM_W121 is off; in the canon (FW-BAR-COMP, w121 (b))
+    # it is a weight - "review at most", and review is w60 + [undecided] only, so it is listed, never a problem (atu-method:
+    # Mosiah 2:21 leaves the list unless another problem keeps it). The same for any bar W121's re-score frees.
+    if why.startswith("[grammar] a speech frame is cut from what it says") or (why.startswith("[grammar]") and r["w121_free"]):
+        return "weighed", "w121 (b): a weight in the canon (FW-BAR-COMP), not a bar"
     if why.startswith("[grammar]"):
-        return ("review", "w121 (b): weighed in the canon (FW-BAR-COMP), not barred") if r["w121_free"] else ("barred", "")
+        return "barred", ""
     if why.startswith("[ruling") or why.startswith("a subject cut"):
         return "barred", ""
     if why == "a side under 3 words":
