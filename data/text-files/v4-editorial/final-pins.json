@@ -314,6 +314,24 @@
     "and they shall be established,",
     "and they shall be my people."
    ]
+  },
+  "1nephi 8:7": {
+   "ruling": "Stan 2026-12-06 ('And it came to pass that as I followed him / I beheld myself that I was in a dark and dreary waste - another broken FAC + complement that are an ATU'), pinned under the m147 train: the fronted temporal clause joins its main clause below the outer bound (w106 (f); w100 (a) after 'And it came to pass'), 22 syllables; atu-method's 2.1/2.2 walkthrough confirmed. Class SEAM_FRAME_JOIN must-find.",
+   "lines": [
+    "And it came to pass that as I followed him I beheld myself that I was in a dark and dreary waste."
+   ]
+  },
+  "1nephi 10:3": {
+   "ruling": "Stan 2026-12-06 ('and after they should be brought back out of captivity + they should possess again the land of their inheritance.'), pinned under the m147 train: the fronted temporal clause joins its main clause below the outer bound (w106 (f)); atu-method's 2.1/2.2 walkthrough confirmed. Class SEAM_FRAME_JOIN must-find. Other lines as published",
+   "lines": [
+    "That after they should be destroyed,",
+    "even that great city Jerusalem,",
+    "and many be carried away captive into Babylon,",
+    "according to the own due time of the Lord,",
+    "they should return again,",
+    "yea, even be brought back out of captivity;",
+    "and after they should be brought back out of captivity they should possess again the land of their inheritance."
+   ]
   }
  }
 }
