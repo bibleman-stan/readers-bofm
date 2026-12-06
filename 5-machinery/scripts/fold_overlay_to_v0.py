@@ -25,7 +25,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 def load_corrections(paths, exclude):
     out = []
     for p in paths:
-        for c in json.loads(Path(p).read_text(encoding="utf-8"))["corrections"]:
+        doc_ = json.loads(Path(p).read_text(encoding="utf-8"))
+        # a61 / m115 "corrections", or the parse audit's collect.py "entries" (its "review" items never folded)
+        for c in (doc_["corrections"] if "corrections" in doc_ else doc_["entries"]):
             if c["case"] not in exclude:
                 out.append(dict(c, _src=Path(p).name))
     return out
@@ -37,6 +39,7 @@ def main():
     ap.add_argument("--out")
     ap.add_argument("--in-place", action="store_true")
     ap.add_argument("--exclude", default="")
+    ap.add_argument("--include", default="", help="a file of 'book c:v' lines: fold only these verses (stage A)")
     a = ap.parse_args()
     assert bool(a.out) != a.in_place, "give exactly one of --out / --in-place"
     exclude = {x.strip() for x in a.exclude.split(",") if x.strip()}
@@ -53,6 +56,9 @@ def main():
         shutil.copytree(SRC, target)
     import bofm_generate as g
     corr = load_corrections(a.overlays, exclude)
+    if a.include:
+        keep = {ln.strip() for ln in Path(a.include).read_text(encoding="utf-8").splitlines() if ln.strip()}
+        corr = [c for c in corr if c["case"] in keep]
     # "was" is the head the loader gave when the readers were asked (cache + load-time repairs, + earlier overlays)
     base = {}
     for b in {c["case"].split()[0] for c in corr}:
@@ -79,8 +85,17 @@ def main():
             now = seen_fix.get((c["case"], c["sent"], c["id"]), int(lt.head))
             if now != c["was"] and now != c["head"]:
                 refused.append((c, f"conflict: parse head {now}, overlay was {c['was']}")); continue
+        if c.get("old"):
+            # the audit's "old" is what the loader read (cache + repairs + earlier files): refuse a token that is now
+            # neither that nor the entry's target (made on another base)
+            lt = next(t for t in base[bk][key][c["sent"]] if int(t.id) == c["id"])
+            now = seen_fix.get((c["case"], c["sent"], c["id"]), (int(lt.head), lt.deprel))
+            if now != (int(c["old"]["head"]), c["old"]["deprel"]) and now != (c["head"], c["deprel"]):
+                refused.append((c, f"conflict: parse {now}, entry's old {c['old']}")); continue
         tok[1], tok[2] = c["head"], c["deprel"]
-        seen_fix[(c["case"], c["sent"], c["id"])] = c["head"]
+        if c.get("upos"):
+            tok[3] = c["upos"]
+        seen_fix[(c["case"], c["sent"], c["id"])] = (c["head"], c["deprel"]) if c.get("old") else c["head"]
         folded.append(c)
     for bk, d in raw.items():
         (target / f"{bk}.json").write_text(json.dumps(d), encoding="utf-8")
@@ -96,8 +111,8 @@ def main():
                 parsed[bk] = g.parse_book(bk)
         s = parsed[bk][tuple(int(x) for x in cv.split(":"))][c["sent"]]
         t = next(t for t in s if int(t.id) == c["id"])
-        if (int(t.head), t.deprel) != (c["head"], c["deprel"]):
-            undone.append((c, f"loader gives head {t.head} {t.deprel}"))
+        if (int(t.head), t.deprel) != (c["head"], c["deprel"]) or (c.get("upos") and t.upos != c["upos"]):
+            undone.append((c, f"loader gives head {t.head} {t.deprel} {t.upos}"))
     # m23 calibration of the check itself: a planted wrong head is caught, an untouched token passes
     if folded:
         c0 = folded[0]; bk, cv = c0["case"].split()

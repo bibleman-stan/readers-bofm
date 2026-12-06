@@ -3915,8 +3915,12 @@ def _m119_site(h, w2, by, kids):
     if gid and gid > ch:
         M119_OUT["R3 fronted"] += 1; return False
     gv = by.get(gid)
+    # interposed: either the parse gives the governor no complement (the old misparse this test was written on), or - on a
+    # correct tree (the parse audit's staged fold, Alma 41:10 "Do not suppose, because …, that ye shall be restored": the
+    # that-clause ccomp of suppose) - the governor's complement clause begins after the because-clause
     if gv is not None and (gv.lemma or "").lower() in SAYKNOW \
-            and not any((by[k].deprel or "").split(":")[0] in ("ccomp", "obj", "xcomp") for k in kids.get(gid, [])) \
+            and (not any((by[k].deprel or "").split(":")[0] in ("ccomp", "obj", "xcomp") for k in kids.get(gid, []))
+                 or any((by[k].deprel or "").split(":")[0] in ("ccomp", "xcomp") and k > ch for k in kids.get(gid, []))) \
             and any((by[k].form or "").lower() == "that" and (by[k].deprel or "") == "mark" for k in by if k > int(op.id)):
         M119_OUT["R3 interposed before its governor's complement"] += 1; return False
     j = int(op.id) - 1
@@ -6887,8 +6891,15 @@ def calibrate_new(get):
                 globals()["W48_CLAUSE"] = w48c_
         # atu-method's read (2026-12-04): Mosiah 20:12 is the second must-find; Alma 22:19 (a perception verb's predicative
         # complement, l.75), 3 Ne 22:11 (a form of address, l.90), 2 Ne 15:19 and 3 Ne 28:6 (not participles) must not change
-        assert "having been wounded and left upon the ground," in cp_run("mosiah", (20, 12), "oral", True), \
-            "calibration: SEAM_CONJ_PART must split Mosiah 20:12 before 'having been wounded'"
+        # the must-find tests a participle the parse hangs as CONJ; the parse audit's fold (atu-method staged fold, 2026-12-05)
+        # re-labels Mosiah 20:12's "having been wounded" advcl - the shape CONJ_PART repairs is gone there, so the must-find
+        # applies only while the parse still carries it (the verse's line is held by the UD-fold hold until gated)
+        _w20 = [x for s_ in get("mosiah", (20, 12))[1] for x in s_ if (x.form or "") == "wounded"]
+        if _w20 and (_w20[0].deprel or "").startswith("conj"):
+            assert "having been wounded and left upon the ground," in cp_run("mosiah", (20, 12), "oral", True), \
+                "calibration: SEAM_CONJ_PART must split Mosiah 20:12 before 'having been wounded'"
+        else:
+            print("calibration note: SEAM_CONJ_PART's Mosiah 20:12 must-find skipped - the parse no longer hangs 'wounded' as conj")
         for bk, cv in (("mosiah", (18, 4)), ("alma", (1, 32)), ("helaman", (4, 12)), ("mosiah", (3, 5)), ("alma", (22, 19)),
                        ("3nephi", (22, 11)), ("2nephi", (15, 19)), ("3nephi", (28, 6))):
             for band in BANDS:
@@ -6916,6 +6927,13 @@ def calibrate_new(get):
         for bk, cv, ph, need in (("mosiah", (28, 6), "And king Mosiah went and inquired of the Lord", True),
                                  ("alma", (19, 5), "I would that ye should go in and see my husband,", CONJ_CLAUSE)):
             if not need:
+                continue
+            # the must-find tests a SHARED advcl hung on the first verb; the parse audit's fold re-heads Mosiah 28:6's
+            # "if he should let …" as ccomp of "inquired" (atu-method staged fold) - the shape is gone, so the check applies
+            # only while the parse carries it (the pair then meets B1, pair guard (3) on 'he' inside the content clause)
+            if (bk, cv) == ("mosiah", (28, 6)) and not any(
+                    (x.form or "") == "let" and (x.deprel or "").startswith("advcl") for s_ in get(bk, cv)[1] for x in s_):
+                print("calibration note: SEAM_V2_SHARED's Mosiah 28:6 must-find skipped - 'let' is no longer a shared advcl")
                 continue
             globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
             out_ = [x.strip() for x in simulate(*get(bk, cv), "oral")[0]]
@@ -7249,7 +7267,10 @@ def calibrate_new(get):
             # join-default, not barred (Alma 60:12, 3 Ne 19:36 'I say unto you, / there are')
             # under SEAM_W121 (w121 (b)) the content is weighed under the indirect-speech join-default instead
             want_ = ("join-default:" if (W115A or W121) and "saying" not in before else "speech frame")
-            assert (want_ in r_ if "saying" not in before else not r_.startswith("S-")), f"calibration: SEAM_SPEECH_ADJ must keep the speech-frame bar at {bk} {cv} ({r_})"
+            # "no seam": the corrected parse (the parse audit's staged fold) opens no seam there at all - the break is still
+            # never taken, which is what the bar protects
+            assert (want_ in r_ or r_ == "no seam" if "saying" not in before else not r_.startswith("S-")), \
+                f"calibration: SEAM_SPEECH_ADJ must keep the speech-frame bar at {bk} {cv} ({r_})"
     # SEAM_DO_AS (rebuilt, audited): must bar 1 Ne 2:3 "he did / as", Mormon 3:16 "I did / even as", Jacob 5:10 "did /
     # according to", 3 Ne 3:16 "to do / according to"; must not: 1 Ne 10:16 "were done / as" (passive), 1 Ne 16:6 "said
     # and done / as" (conjoined passive), 3 Ne 21:11 "be done / even as Moses said" (passive), 3 Ne 18:6 (fronted object),
