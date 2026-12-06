@@ -1,0 +1,173 @@
+# SEAM_W48_CLAUSE re-gate reach lines (our lines only; Skousen's are in Stan's private folder)
+
+## oral
+
+== 1nephi 1:18  [ud-fold-held]
+  published: Therefore, I would that ye should know, that after the Lord had shown so many marvelous things unto my father, Lehi, / yea, concerning the destruction of Jerusalem, / behold he went forth among the people, / and began to prophesy and to declare unto them concerning the things which he had both seen and heard.
+  off      : Therefore, I would that ye should know, that after the Lord had shown so many marvelous things unto my father, Lehi, / yea, concerning the destruction of Jerusalem, / behold he went forth among the people, and began to prophesy / and to declare unto them concerning the things which he had both seen and heard.
+  on       : Therefore, I would that ye should know, that after the Lord had shown so many marvelous things unto my father, Lehi, / yea, concerning the destruction of Jerusalem, / behold he went forth among the people, / and began to prophesy / and to declare unto them concerning the things which he had both seen and heard.
+    + people, / and  (published yes)
+== 1nephi 5:17
+  published: And now when my father saw all these things, / he was filled with the Spirit, and began to prophesy concerning his seed--
+  off      : And now when my father saw all these things, / he was filled with the Spirit, and began to prophesy concerning his seed--
+  on       : And now when my father saw all these things, / he was filled with the Spirit, / and began to prophesy concerning his seed--
+    + Spirit, / and  (published no)
+== 1nephi 17:2
+  published: And so great were the blessings of the Lord upon us, / that while we did live upon raw meat in the wilderness, / our women did give plenty of suck for their children, and were strong, / yea, even like unto the men; / and they began to bear their journeyings without murmurings.
+  off      : And so great were the blessings of the Lord upon us, / that while we did live upon raw meat in the wilderness, / our women did give plenty of suck for their children, and were strong, / yea, even like unto the men; / and they began to bear their journeyings without murmurings.
+  on       : And so great were the blessings of the Lord upon us, / that while we did live upon raw meat in the wilderness, / our women did give plenty of suck for their children, / and were strong, / yea, even like unto the men; / and they began to bear their journeyings without murmurings.
+    + children, / and  (published no)
+== 1nephi 17:18
+  published: And thus my brethren did complain against me, and were desirous that they might not labor, / for they did not believe that I could build a ship; / neither would they believe that I was instructed of the Lord.
+  off      : And thus my brethren did complain against me, and were desirous that they might not labor, / for they did not believe that I could build a ship; / neither would they believe that I was instructed of the Lord.
+  on       : And thus my brethren did complain against me, / and were desirous that they might not labor, / for they did not believe that I could build a ship; / neither would they believe that I was instructed of the Lord.
+    + me, / and  (published no)
+== 1nephi 17:48  [ud-fold-held]
+  published: And now it came to pass that when I had spoken these words / they were angry with me, and were desirous to throw me into the depths of the sea; / and as they came forth to lay their hands upon me / I spake unto them, saying: / In the name of the Almighty God, I command you that ye touch me not, / for I am filled with the power of God, even unto the consuming of my flesh; / and whoso shall lay his hands upon me / shall wither even as a dried reed; / and he shall be as naught before the power of God, / for God shall smite him.
+  off      : And now it came to pass that when I had spoken these words / they were angry with me, and were desirous to throw me into the depths of the sea; / and as they came forth to lay their hands upon me / I spake unto them, saying: / In the name of the Almighty God, I command you that ye touch me not, / for I am filled with the power of God, even unto the consuming of my flesh; / and whoso shall lay his hands upon me shall wither even as a dried reed; / and he shall be as naught before the power of God, / for God shall smite him.
+  on       : And now it came to pass that when I had spoken these words / they were angry with me, / and were desirous to throw me into the depths of the sea; / and as they came forth to lay their hands upon me / I spake unto them, saying: / In the name of the Almighty God, I command you that ye touch me not, / for I am filled with the power of God, even unto the consuming of my flesh; / and whoso shall lay his hands upon me shall wither even as a dried reed; / and he shall be as naught before the power of God, / for God shall smite him.
+    + me, / and  (published no)
+== 1nephi 17:55  [ud-fold-held]
+  published: And now, they said: / We know of a surety that the Lord is with thee, / for we know that it is the power of the Lord that has shaken us. / And they fell down before me, and were about to worship me, / but I would not suffer them, saying: / I am thy brother, / yea, even thy younger brother; / wherefore, worship the Lord thy God, / and honor thy father and thy mother, that thy days may be long in the land which the Lord thy God shall give thee.
+  off      : And now, they said: / We know of a surety that the Lord is with thee, / for we know that it is the power of the Lord that has shaken us. / And they fell down before me, and were about to worship me, / but I would not suffer them, saying: / I am thy brother, / yea, even thy younger brother; / wherefore, worship the Lord thy God, / and honor thy father and thy mother, that thy days may be long in the land which the Lord thy God / shall give thee.
+  on       : And now, they said: / We know of a surety that the Lord is with thee, / for we know that it is the power of the Lord that has shaken us. / And they fell down before me, / and were about to worship me, / but I would not suffer them, saying: / I am thy brother, / yea, even thy younger brother; / wherefore, worship the Lord thy God, / and honor thy father and thy mother, that thy days may be long in the land which the Lord thy God / shall give thee.
+    + me, / and  (published no)
+== enos 1:13  [ud-fold-held]
+  published: And now behold, this was the desire which I desired of him-- / that if it should so be, that my people, the Nephites, should fall into transgression, / and by any means be destroyed, / and the Lamanites should not be destroyed, / that the Lord God would preserve a record of my people, the Nephites; / even if it so be by the power of his holy arm, / that it might be brought forth at some future day unto the Lamanites, / that, perhaps, they might be brought unto salvation--
+  off      : And now behold, this was the desire which I desired of him--that if it should so be, that my people, the Nephites, / should fall into transgression, and by any means be destroyed, / and the Lamanites should not be destroyed, / that the Lord God would preserve a record of my people, the Nephites; / even if it so be by the power of his holy arm, / that it might be brought forth at some future day unto the Lamanites, / that, perhaps, they might be brought unto salvation--
+  on       : And now behold, this was the desire which I desired of him--that if it should so be, that my people, the Nephites, / should fall into transgression, / and by any means be destroyed, / and the Lamanites should not be destroyed, / that the Lord God would preserve a record of my people, the Nephites; / even if it so be by the power of his holy arm, / that it might be brought forth at some future day unto the Lamanites, / that, perhaps, they might be brought unto salvation--
+    + transgression, / and  (published yes)
+== mosiah 9:1
+  published: I, Zeniff, having been taught in all the language of the Nephites, / and having had a knowledge of the land of Nephi, / or of the land of our fathers' first inheritance, / and having been sent as a spy among the Lamanites that I might spy out their forces, / that our army might come upon them and destroy them / --but when I saw that which was good among them / I was desirous that they should not be destroyed.
+  off      : I, Zeniff, having been taught in all the language of the Nephites, / and having had a knowledge of the land of Nephi, / or of the land of our fathers' first inheritance, / and having been sent as a spy among the Lamanites that I might spy out their forces, / that our army might come upon them and destroy them / --but when I saw that which was good among them / I was desirous that they should not be destroyed.
+  on       : I, Zeniff, having been taught in all the language of the Nephites, / and having had a knowledge of the land of Nephi, / or of the land of our fathers' first inheritance, / and having been sent as a spy among the Lamanites that I might spy out their forces, / that our army might come upon them / and destroy them / --but when I saw that which was good among them / I was desirous that they should not be destroyed.
+    + them / and  (published no)
+== mosiah 10:2
+  published: And I set guards round about the land, / that the Lamanites might not come upon us again unawares and destroy us; / and thus I did guard my people and my flocks, / and keep them from falling into the hands of our enemies.
+  off      : And I set guards round about the land, / that the Lamanites might not come upon us again unawares and destroy us; / and thus I did guard my people and my flocks, / and keep them from falling into the hands of our enemies.
+  on       : And I set guards round about the land, / that the Lamanites might not come upon us again unawares / and destroy us; / and thus I did guard my people and my flocks, / and keep them from falling into the hands of our enemies.
+    + unawares / and  (published no)
+== mosiah 19:29
+  published: And now king Limhi did have continual peace in his kingdom for the space of two years, / that the Lamanites did not molest them nor seek to destroy them.
+  off      : And now king Limhi did have continual peace in his kingdom for the space of two years, / that the Lamanites did not molest them nor seek to destroy them.
+  on       : And now king Limhi did have continual peace in his kingdom for the space of two years, / that the Lamanites did not molest them / nor seek to destroy them.
+    + them / nor  (published no)
+== mosiah 21:15  [ud-fold-held]
+  published: And now the Lord was slow to hear their cry because of their iniquities; / nevertheless the Lord did hear their cries, / and began to soften the hearts of the Lamanites / that they began to ease their burdens; / yet the Lord did not see fit to deliver them out of bondage.
+  off      : And now the Lord was slow to hear their cry because of their iniquities; / nevertheless the Lord did hear their cries, and began to soften the hearts of the Lamanites / that they began to ease their burdens; / yet the Lord did not see fit to deliver them out of bondage.
+  on       : And now the Lord was slow to hear their cry because of their iniquities; / nevertheless the Lord did hear their cries, / and began to soften the hearts of the Lamanites / that they began to ease their burdens; / yet the Lord did not see fit to deliver them out of bondage.
+    + cries, / and  (published yes)
+== mosiah 21:31  [ud-fold-held]
+  published: Yea, they did mourn for their departure, / for they knew not whither / they had fled. / Now they would have gladly joined with them, / for they themselves had entered into a covenant with God / to serve him / and keep his commandments.
+  off      : Yea, they did mourn for their departure, / for they knew not whither they had fled. / Now they would have gladly joined with them, / for they themselves had entered into a covenant with God / to serve him / and keep his commandments.
+  on       : Yea, they did mourn for their departure, / for they knew not whither they had fled. / Now they would have gladly joined with them, / for they themselves had entered into a covenant with God / to serve him and keep his commandments.
+    - him / and  (published yes)
+== mosiah 21:32
+  published: And now since the coming of Ammon, king Limhi had also entered into a covenant with God, / and also many of his people, / to serve him / and keep his commandments.
+  off      : And now since the coming of Ammon, king Limhi had also entered into a covenant with God, / and also many of his people, / to serve him / and keep his commandments.
+  on       : And now since the coming of Ammon, king Limhi had also entered into a covenant with God, / and also many of his people, / to serve him and keep his commandments.
+    - him / and  (published yes)
+== mosiah 24:7
+  published: And thus the Lamanites began to increase in riches, / and began to trade one with another and wax great, / and began to be a cunning / and a wise people, as to the wisdom of the world, / yea, a very cunning people, delighting in all manner of wickedness and plunder, / except it were among their own brethren.
+  off      : And thus the Lamanites began to increase in riches, / and began to trade one with another and wax great, / and began to be a cunning / and a wise people, as to the wisdom of the world, / yea, a very cunning people, delighting in all manner of wickedness and plunder, / except it were among their own brethren.
+  on       : And thus the Lamanites began to increase in riches, / and began to trade one with another / and wax great, / and began to be a cunning / and a wise people, as to the wisdom of the world, / yea, a very cunning people, delighting in all manner of wickedness and plunder, / except it were among their own brethren.
+    + another / and  (published no)
+== mosiah 27:19  [ud-fold-held]
+  published: And now the astonishment of Alma was so great that he became dumb, that he could not open his mouth; / yea, and he became weak, even that he could not move his hands; / therefore he was taken by those that were with him, and carried helpless, / even until he was laid before his father.
+  off      : And now the astonishment of Alma was so great that he became dumb, / that he could not open his mouth; / yea, and he became weak, / even that he could not move his hands; / therefore he was taken by those that were with him, and carried helpless, / even until he was laid before his father.
+  on       : And now the astonishment of Alma was so great that he became dumb, / that he could not open his mouth; / yea, and he became weak, / even that he could not move his hands; / therefore he was taken by those that were with him, / and carried helpless, / even until he was laid before his father.
+    + him, / and  (published no)
+== alma 3:3  [ud-fold-held]
+  published: And now as many of the Lamanites and the Amlicites who had been slain upon the bank of the river Sidon were cast into the waters of Sidon; / and behold their bones are in the depths of the sea, / and they are many.
+  off      : And now as many of the Lamanites and the Amlicites who had been slain upon the bank of the river Sidon / were cast into the waters of Sidon; and behold their bones are in the depths of the sea, / and they are many.
+  on       : And now as many of the Lamanites and the Amlicites who had been slain upon the bank of the river Sidon / were cast into the waters of Sidon; / and behold their bones are in the depths of the sea, / and they are many.
+    + Sidon; / and  (published yes)
+== alma 5:57  [ud-fold-held]
+  published: And now I say unto you, all you that are desirous to follow the voice of the good shepherd, come ye out from the wicked, / and be ye separate, and touch not their unclean things; / and behold, their names shall be blotted out, that the names of the wicked shall not be numbered among the names of the righteous, / that the word of God may be fulfilled, / which saith: / The names of the wicked shall not be mingled with the names of my people;
+  off      : And now I say unto you, all you that are desirous to follow the voice of the good shepherd, come ye out from the wicked, / and be ye separate, and touch not their unclean things; / and behold, their names shall be blotted out, / that the names of the wicked shall not be numbered among the names of the righteous, / that the word of God may be fulfilled, / which saith: / The names of the wicked shall not be mingled with the names of my people;
+  on       : And now I say unto you, all you that are desirous to follow the voice of the good shepherd, come ye out from the wicked, / and be ye separate, / and touch not their unclean things; / and behold, their names shall be blotted out, / that the names of the wicked shall not be numbered among the names of the righteous, / that the word of God may be fulfilled, / which saith: / The names of the wicked shall not be mingled with the names of my people;
+    + separate, / and  (published no)
+== alma 32:33  [ud-fold-held]
+  published: And now, behold, because ye have tried the experiment, / and planted the seed, / and it swelleth and sprouteth, / and beginneth to grow, / ye must needs know that the seed is good.
+  off      : And now, behold, because ye have tried the experiment, and planted the seed, / and it swelleth and sprouteth, / and beginneth to grow, / ye must needs know that the seed is good.
+  on       : And now, behold, because ye have tried the experiment, / and planted the seed, / and it swelleth and sprouteth, / and beginneth to grow, / ye must needs know that the seed is good.
+    + experiment, / and  (published yes)
+== alma 44:4  [ud-fold-held]
+  published: Now ye see that this is the true faith of God; / yea, ye see that God will support, and keep, and preserve us, so long as we are faithful unto him, / and unto our faith, and our religion; / and never will the Lord suffer that we shall be destroyed / except we should fall into transgression / and deny our faith.
+  off      : Now ye see that this is the true faith of God; / yea, ye see that God will support, and keep, and preserve us, / so long as we are faithful unto him, and unto our faith, and our religion; / and never will the Lord suffer that we shall be destroyed / except we should fall into transgression / and deny our faith.
+  on       : Now ye see that this is the true faith of God; / yea, ye see that God will support, and keep, and preserve us, / so long as we are faithful unto him, and unto our faith, and our religion; / and never will the Lord suffer that we shall be destroyed / except we should fall into transgression and deny our faith.
+    - transgression / and  (published yes)
+== alma 53:13
+  published: But it came to pass that when they saw the danger, and the many afflictions and tribulations which the Nephites bore for them, / they were moved with compassion and were desirous to take up arms in the defence of their country.
+  off      : But it came to pass that when they saw the danger, and the many afflictions and tribulations which the Nephites bore for them, / they were moved with compassion and were desirous to take up arms in the defence of their country.
+  on       : But it came to pass that when they saw the danger, and the many afflictions and tribulations which the Nephites bore for them, / they were moved with compassion / and were desirous to take up arms in the defence of their country.
+    + compassion / and  (published no)
+== alma 58:15  [ud-fold-held]
+  published: And it came to pass that when they saw that we were not strong, according to our numbers, / and fearing that we should cut them off from their support / except they should come out to battle against us / and kill us, and also supposing that they could easily destroy us with their numerous hosts, / therefore they began to make preparations to come out against us to battle.
+  off      : And it came to pass that when they saw that we were not strong, according to our numbers, / and fearing that we should cut them off from their support / except they should come out to battle against us and kill us, / and also supposing that they could easily destroy us with their numerous hosts, / therefore they began to make preparations to come out against us to battle.
+  on       : And it came to pass that when they saw that we were not strong, according to our numbers, / and fearing that we should cut them off from their support / except they should come out to battle against us / and kill us, / and also supposing that they could easily destroy us with their numerous hosts, / therefore they began to make preparations to come out against us to battle.
+    + us / and  (published yes)
+== alma 62:51
+  published: And they did pray unto the Lord their God continually, / insomuch that the Lord did bless them, according to his word, / so that they did wax strong / and prosper in the land.
+  off      : And they did pray unto the Lord their God continually, / insomuch that the Lord did bless them, according to his word, / so that they did wax strong / and prosper in the land.
+  on       : And they did pray unto the Lord their God continually, / insomuch that the Lord did bless them, according to his word, / so that they did wax strong and prosper in the land.
+    - strong / and  (published yes)
+== helaman 9:24  [ud-fold-held]
+  published: And because I have done this, / ye say that I have agreed with a man that he should do this thing; / yea, because I showed unto you this sign ye are angry with me, / and seek to destroy my life.
+  off      : And because I have done this, / ye say that I have agreed with a man that he should do this thing; / yea, because I showed unto you this sign / ye are angry with me, and seek to destroy my life.
+  on       : And because I have done this, / ye say that I have agreed with a man that he should do this thing; / yea, because I showed unto you this sign / ye are angry with me, / and seek to destroy my life.
+    + me, / and  (published yes)
+== helaman 9:30  [ud-fold-held]
+  published: And he shall stand with fear, / and wist not what to say. / And behold, he shall deny unto you; / and he shall make / as if he were astonished; / nevertheless, he shall declare unto you that he is innocent.
+  off      : And he shall stand with fear, and wist not what to say. / And behold, he shall deny unto you; / and he shall make / as if he were astonished; / nevertheless, he shall declare unto you that he is innocent.
+  on       : And he shall stand with fear, / and wist not what to say. / And behold, he shall deny unto you; / and he shall make / as if he were astonished; / nevertheless, he shall declare unto you that he is innocent.
+    + fear, / and  (published yes)
+== helaman 16:6
+  published: But the more part of them did not believe in the words of Samuel; / therefore when they saw that they could not hit him with their stones and their arrows, / they cried unto their captains, saying: / Take this fellow and bind him, / for behold he hath a devil; / and because of the power of the devil which is in him we cannot hit him with our stones and our arrows; / therefore take him / and bind him, / and away with him.
+  off      : But the more part of them did not believe in the words of Samuel; / therefore when they saw that they could not hit him with their stones and their arrows, / they cried unto their captains, saying: / Take this fellow and bind him, / for behold he hath a devil; / and because of the power of the devil which is in him we cannot hit him with our stones and our arrows; / therefore take him / and bind him, / and away with him.
+  on       : But the more part of them did not believe in the words of Samuel; / therefore when they saw that they could not hit him with their stones and their arrows, / they cried unto their captains, saying: / Take this fellow / and bind him, / for behold he hath a devil; / and because of the power of the devil which is in him we cannot hit him with our stones and our arrows; / therefore take him / and bind him, / and away with him.
+    + fellow / and  (published no)
+== 3nephi 12:1  [ud-fold-held]
+  published: And it came to pass that when Jesus had spoken these words unto Nephi, / and to those who had been called, / (now the number of them who had been called, and received power and authority / to baptize, was twelve) / and behold, he stretched forth his hand unto the multitude, / and cried unto them, saying: / Blessed are ye / if ye shall give heed unto the words of these twelve whom I have chosen from among you to minister unto you, / and to be your servants; / and unto them I have given power that they may baptize you with water; / and after that ye are baptized with water, behold, I will baptize you with fire / and with the Holy Ghost; / therefore blessed are ye / if ye shall believe in me and be baptized, / after that ye have seen me and know that I am.
+  off      : And it came to pass that when Jesus had spoken these words unto Nephi, / and to those who had been called, / (now the number of them who had been called, and received power and authority to baptize, was twelve) / and behold, he stretched forth his hand unto the multitude, / and cried unto them, saying: / Blessed are ye / if ye shall give heed unto the words of these twelve whom I have chosen from among you to minister unto you, / and to be your servants; / and unto them I have given power that they may baptize you with water; / and after that ye are baptized with water, behold, I will baptize you with fire / and with the Holy Ghost; / therefore blessed are ye / if ye shall believe in me and be baptized, / after that ye have seen me and know that I am.
+  on       : And it came to pass that when Jesus had spoken these words unto Nephi, / and to those who had been called, / (now the number of them who had been called, and received power and authority to baptize, was twelve) / and behold, he stretched forth his hand unto the multitude, / and cried unto them, saying: / Blessed are ye / if ye shall give heed unto the words of these twelve whom I have chosen from among you to minister unto you, / and to be your servants; / and unto them I have given power that they may baptize you with water; / and after that ye are baptized with water, behold, I will baptize you with fire / and with the Holy Ghost; / therefore blessed are ye / if ye shall believe in me and be baptized, / after that ye have seen me / and know that I am.
+    + me / and  (published no)
+== 3nephi 15:9
+  published: Behold, I am the law, and the light. / Look unto me, and endure to the end, / and ye shall live; / for unto him that endureth to the end will I give eternal life.
+  off      : Behold, I am the law, and the light. / Look unto me, and endure to the end, / and ye shall live; / for unto him that endureth to the end will I give eternal life.
+  on       : Behold, I am the law, and the light. / Look unto me, / and endure to the end, / and ye shall live; / for unto him that endureth to the end will I give eternal life.
+    + me, / and  (published no)
+== 3nephi 19:12
+  published: And he came up out of the water and began to baptize. / And he baptized all those whom Jesus had chosen.
+  off      : And he came up out of the water and began to baptize. / And he baptized all those whom Jesus had chosen.
+  on       : And he came up out of the water / and began to baptize. / And he baptized all those whom Jesus had chosen.
+    + water / and  (published no)
+== 3nephi 26:16
+  published: Behold, it came to pass on the morrow that the multitude gathered themselves together, / and they both saw and heard these children; / yea, even babes did open their mouths and utter marvelous things; / and the things which they did utter were forbidden that there should not any man write them.
+  off      : Behold, it came to pass on the morrow that the multitude gathered themselves together, / and they both saw and heard these children; / yea, even babes did open their mouths and utter marvelous things; / and the things which they did utter were forbidden that there should not any man write them.
+  on       : Behold, it came to pass on the morrow that the multitude gathered themselves together, / and they both saw and heard these children; / yea, even babes did open their mouths / and utter marvelous things; / and the things which they did utter were forbidden that there should not any man write them.
+    + mouths / and  (published no)
+== mormon 2:14
+  published: And they did not come unto Jesus with broken hearts and contrite spirits, / but they did curse God, and wish to die. / Nevertheless they would struggle with the sword for their lives.
+  off      : And they did not come unto Jesus with broken hearts and contrite spirits, / but they did curse God, and wish to die. / Nevertheless they would struggle with the sword for their lives.
+  on       : And they did not come unto Jesus with broken hearts and contrite spirits, / but they did curse God, / and wish to die. / Nevertheless they would struggle with the sword for their lives.
+    + God, / and  (published no)
+== ether 12:25
+  published: Thou hast also made our words powerful and great, / even that we cannot write them; / wherefore, when we write / we behold our weakness, and stumble because of the placing of our words; / and I fear lest the Gentiles shall mock at our words.
+  off      : Thou hast also made our words powerful and great, / even that we cannot write them; / wherefore, when we write / we behold our weakness, and stumble because of the placing of our words; / and I fear lest the Gentiles shall mock at our words.
+  on       : Thou hast also made our words powerful and great, / even that we cannot write them; / wherefore, when we write / we behold our weakness, / and stumble because of the placing of our words; / and I fear lest the Gentiles shall mock at our words.
+    + weakness, / and  (published no)
+== moroni 8:21  [ud-fold-held]
+  published: Wo unto such, for they are in danger of death, hell, / and an endless torment. / I speak it boldly; God hath commanded me. / Listen unto them and give heed, / or they stand against you at the judgment-seat of Christ.
+  off      : Wo unto such, / for they are in danger of death, hell, and an endless torment. / I speak it boldly; God hath commanded me. / Listen unto them and give heed, / or they stand against you at the judgment-seat of Christ.
+  on       : Wo unto such, / for they are in danger of death, hell, and an endless torment. / I speak it boldly; God hath commanded me. / Listen unto them / and give heed, / or they stand against you at the judgment-seat of Christ.
+    + them / and  (published no)
+== moroni 10:6
+  published: And whatsoever thing is good is just and true; / wherefore, nothing that is good denieth the Christ, but acknowledgeth that he is.
+  off      : And whatsoever thing is good is just and true; / wherefore, nothing that is good denieth the Christ, but acknowledgeth that he is.
+  on       : And whatsoever thing is good is just and true; / wherefore, nothing that is good denieth the Christ, / but acknowledgeth that he is.
+    + Christ, / but  (published no)
+
+## silent
+
+

@@ -863,7 +863,7 @@ def bc_fails(v, a, o, b):
     return False
 
 
-def pair_modal(t, tys, by, kids):
+def pair_modal(t, tys, by, kids, clause_out=False):
     """m101 rev 2: the break between two verbs that are exactly a pair under ONE auxiliary token,
     neither bare, the second's object (or its possessor) a pronoun referring back to the first's
     object or oblique. Forms stand in for morphology the parse lacks: under a modal or do, both verbs
@@ -907,7 +907,9 @@ def pair_modal(t, tys, by, kids):
     if any(rel_of(k) == "conj" for k in tk) or sum(1 for k in tk if rel_of(k) == "cc") != 1:  # (e)
         return False
     # F4: the pair's member count by w83 - a clause conjunct ("became", Mosiah 27:7) is no member
-    if sum(1 for k in gk if rel_of(k) == "conj" and not (CONJ_CLAUSE and sp.clause_conjunct(k, by, kids))) != 1 or (
+    # SEAM_W48_SERIES (B5): and whatever CONJ_CLAUSE says, a conjunct with its own subject (Mosiah 27:7 "and they became")
+    if sum(1 for k in gk if rel_of(k) == "conj" and not (CONJ_CLAUSE and sp.clause_conjunct(k, by, kids))
+           and not _series_clause(k, by, kids) and not (clause_out and _own_subject_raw(k, by, kids))) != 1 or (
             any(rel_of(k) == "cc" for k in gk) and not any(rel_of(k) == "nsubj" for k in gk)):
         return False
     g_own = [k for k in gk if gi < k < ti and rel_of(k) in OWN_DEP]                          # (g)
@@ -921,6 +923,11 @@ def pair_modal(t, tys, by, kids):
     # rev 3: the first object's possessor is a referent too ("lengthen out their days and increase
     # their seed", Hel 7:24); a pronoun repeating the first verb's SUBJECT pronoun is not a back-reference
     refs += [m for k in g_own if rel_of(k) == "obj" for m in kids.get(k, []) if (by[m].deprel or "") == "nmod:poss"]
+    # SEAM_M107_SPLIT: a reflexive object is the subject's own referent, so a pronoun matching it maps to the subject and does
+    # not count (the rule's 3 Ne 12:43 condition, read through the reflexive: "hell hath enlarged herself, and opened her
+    # mouth", 2 Ne 15:14, where the subject is a noun the subject-pronoun test cannot see)
+    if M107_SPLIT:
+        refs = [k for k in refs if not (by[k].upos == "PRON" and (by[k].form or "").lower().endswith(("self", "selves")))]
     subj = [k for k in gk if rel_of(k) == "nsubj" and by[k].upos == "PRON"]
     if not subj and gv.head and int(gv.head) in by:
         subj = [k for k in kids.get(int(gv.head), []) if rel_of(k) == "nsubj" and by[k].upos == "PRON"]
@@ -2531,10 +2538,12 @@ def pair_site(by, kids, span, i):
     h, _by, _kids, _span = _unit_head_of(i, by, kids, span)
     if h is None or (by[h].deprel or "").split(":")[0] != "conj":
         return None
-    r, chain = _chain(h, by, kids)
+    # SEAM_W131 (1): or / nor as and; a nested coordination is read by its coordinators (_coord_group)
+    r, chain = _coord_group(h, by, kids)
     if len(chain) != 2 or chain[1] != h:
         return None
-    if not any((by[c].form or "").lower() == "and" and (by[c].deprel or "") == "cc" for c in kids.get(h, [])):
+    if not any((by[c].form or "").lower() in (_PAIR_CC if W131 else ("and",)) and (by[c].deprel or "") == "cc"
+               for c in kids.get(h, [])):
         return None
     first = min(j for j in range(span[h][0], span[h][1] + 1) if j in by and by[j].upos != "PUNCT")
     if first != i:
@@ -2554,12 +2563,18 @@ def pair_site(by, kids, span, i):
     # F5 (w83 / FW-SEAM-SA: "every rule that reads the parse's coordination tests the conjunct's own subject"): with
     # SEAM_CONJ_CLAUSE a clause conjunct is no member, so neither the governor's own clause-conjunct label nor a clause
     # conjunct under it makes the governor "a likely member" (Alma 19:5: "and some say …" under "would")
-    is_mem = lambda k: (by[k].deprel or "").split(":")[0] == "conj" and not (CONJ_CLAUSE and sp.clause_conjunct(k, by, kids))
+    # SEAM_PAIR_HOST (B3, 3 Ne 6:4 traced) reads the same with the W48_CLAUSE (b) own-subject test, whatever CONJ_CLAUSE says
+    # ("and the twenty and sixth … years passed away" is a clause, which does not make 'began' a member)
+    is_mem = lambda k: (by[k].deprel or "").split(":")[0] == "conj" and not (CONJ_CLAUSE and sp.clause_conjunct(k, by, kids)) \
+        and not (PAIR_HOST and _own_subject_raw(k, by, kids))
     if (by[r].deprel or "").split(":")[0] in ("xcomp", "ccomp") and g is not None and (
             is_mem(int(g.id)) or any(is_mem(c) for c in kids.get(int(g.id), []))):
         return None
     # (3): no finite subject anywhere in the second member ("but he awaketh and behold he is faint", 2 Ne 27:3)
-    if any((by[j].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for j in _member_set(h, by, kids) if j != h):
+    # SEAM_PAIR_OWN_SUBJ (B1): the conjunct's OWN subject only - a relative, purpose or content clause inside the member
+    # keeps its subject ("went forth and began to preach … which the Lord had given them", Alma 8:32)
+    if (_conj_own_subject(h, by, kids) if PAIR_OWN_SUBJ else
+            any((by[j].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for j in _member_set(h, by, kids) if j != h)):
         return None
     # (2): adjacency - the first member's own words end directly before the second's coordinator
     m1 = [j for j in _member_set(r, by, kids) if by[j].upos != "PUNCT"]
@@ -2604,13 +2619,20 @@ def pair_site(by, kids, span, i):
             and not any(j in by and by[j].upos != "PUNCT" for j in range(cc_h + 1, h))
         if bare:
             return f"{by[r].form} / {by[h].form} (closed class)"
-        if PAIR_VARIANT == "V2" and both_compl:
+        # SEAM_W141 (w141 (a), FW-WT-PAIR): m107 does not act inside a purpose / lest / except frame - the size rule decides
+        w141_ = W141 and both_compl and _w141_frame(r, h, by, kids)
+        if PAIR_VARIANT == "V2" and both_compl and not w141_:
             return None                                 # m107's forced split, no motion exemption
-    elif PAIR_A67 and both_compl and not motion:
+    elif PAIR_A67 and both_compl and not motion and not (W141 and _w141_frame(r, h, by, kids)):
         return None
-    n1, n2 = _member_words(r, by, kids), _member_words(h, by, kids)
-    if shared:
-        n1 -= sum(1 for j in shared if j in by and by[j].upos != "PUNCT")
+    if W131 or (W141 and both_compl and _w141_frame(r, h, by, kids)):
+        # w131 (3): each member's own words, whole (FW-WT-PAIR "What the 6 words count"), never the UD subtree
+        own1 = _own_word_ids(r, by, kids, True, h) - shared
+        n1, n2 = len(own1), len(_own_word_ids(h, by, kids, False))
+    else:
+        n1, n2 = _member_words(r, by, kids), _member_words(h, by, kids)
+        if shared:
+            n1 -= sum(1 for j in shared if j in by and by[j].upos != "PUNCT")
     if n1 <= PAIR_N and n2 <= PAIR_N:
         return f"{by[r].form} {n1} / {by[h].form} {n2}"
     return None
@@ -2686,7 +2708,7 @@ def _line_is_pair(v, s_, by, kids, span, i, starts, j, total):
     no verb of its own (1 Ne 1:6 "and he saw and heard much; and because of … he did quake" fused two
     clauses). (4) a second member opened by "and also" or "yea, and" stays apart, as m106 reads 18:25."""
     h, *_x = _unit_head_of(i, by, kids, span)
-    r, _chain_ = _chain(h, by, kids)
+    r, _chain_ = _coord_group(h, by, kids)
     lo_host, lo_moved = starts[j - 1], starts[j]
     hi_moved = starts[j + 1] if j + 1 < len(starts) else total
     host = [t for t in v.toks(lo_host, lo_moved) if t.upos != "PUNCT"]
@@ -2700,6 +2722,22 @@ def _line_is_pair(v, s_, by, kids, span, i, starts, j, total):
     rest = host[k:]
     while rest and int(rest[0].id) not in m1 and (rest[0].deprel or "").split(":")[0] in _FRONT_OK:
         rest = rest[1:]
+    if PAIR_HOST and rest:
+        # SEAM_PAIR_HOST (B3): before the first member the host line may hold the pair's governor - r's ancestors and their
+        # own non-clausal words before the pair ("And they began again / to prosper and to wax great", 3 Ne 6:4) - so the
+        # joined line is the pair with its governor, no other clause
+        lo_r = min(m1)
+        anc, a_ = set(), r
+        while by[a_].head and int(by[a_].head) in by:
+            a_ = int(by[a_].head); anc.add(a_)
+        gov_ok = set(anc)
+        for g_ in anc:
+            for c in kids.get(g_, []):
+                if c < lo_r and c not in anc and c not in m1 and \
+                        (by[c].deprel or "").split(":")[0] not in ("advcl", "ccomp", "csubj", "parataxis", "conj", "acl", "xcomp"):
+                    gov_ok |= sp._subtree(c, by, kids)
+        while rest and int(rest[0].id) not in m1 and int(rest[0].id) in gov_ok:
+            rest = rest[1:]
     if not rest or any(int(x.id) not in m1 for x in rest):
         return False
     mw = [x.form.lower() for x in moved]
@@ -2720,15 +2758,20 @@ def _line_is_pair(v, s_, by, kids, span, i, starts, j, total):
     if j + 1 < len(starts):
         hi_next = starts[j + 2] if j + 2 < len(starts) else total
         nxt = [t for t in v.toks(hi_moved, hi_next) if t.upos != "PUNCT"]
-        if nxt and nxt[0].upos == "CCONJ":
+        if nxt and nxt[0].upos == "CCONJ" and not _nested_cc(_cc_word(h, by, kids), nxt[0].form):
             for x in nxt[1:4]:
                 if x.upos in ("VERB", "AUX"):
                     sx = next((s2 for s2 in v.sents if any(y is x for y in s2)), None)
                     hv = x
                     if (x.deprel or "").split(":")[0] in ("aux", "cop") and sx is not None:
                         hv = next((y for y in sx if int(y.id) == int(x.head)), x)
-                    if sx is not None and not any(y.head and int(y.head) == int(hv.id) and
-                                                  (y.deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for y in sx):
+                    # SEAM_PAIR_HOST (B3, Alma 8:32 traced): a conjunct of a complement INSIDE the second member ("began to
+                    # preach / and to prophesy": prophesy conj>preach, preach xcomp>began) is the member's own coordination,
+                    # not a third member of the pair - one hung on the second verb itself still is (Mosiah 22:3)
+                    inner = PAIR_HOST and sx is s_ and int(hv.id) in m2 and (hv.deprel or "").startswith("conj") \
+                        and hv.head and int(hv.head) != h and int(hv.head) in m2
+                    if sx is not None and not inner and not any(y.head and int(y.head) == int(hv.id) and
+                                                                (y.deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for y in sx):
                         return False
                     break
                 if x.upos not in ("ADV", "PART"):
@@ -4351,10 +4394,20 @@ def score(v, a, o, b, tys, s, i):
     # weights); the positives the seam earned stay - the own-dependent +1 (Alma 38:8 "; and never,", Jacob 7:6, ...)
     if "S-b" in tys:
         hh = int(t.head) if t.head else None
-        is_member = lambda k: (by[k].deprel or "").startswith("conj") and not (CONJ_CLAUSE and sp.clause_conjunct(k, by, kids))
+        # SEAM_W48_SERIES (B5): a conjunct with its own subject is no member, whatever CONJ_CLAUSE says (FW-SEAM-SA);
+        # SEAM_W131: a nested coordination counts only the conjuncts that share the seam's coordinator (_coord_group)
+        grp_ = None
+        if W131 and (by[h].deprel or "").startswith("conj"):
+            f_, g_ = _coord_group(h, by, kids)
+            grp_ = (f_, set(g_)) if set(g_) != set(_chain(h, by, kids)[1]) else None
+        is_member = lambda k: (by[k].deprel or "").startswith("conj") and not (CONJ_CLAUSE and sp.clause_conjunct(k, by, kids)) \
+            and not _series_clause(k, by, kids) and (grp_ is None or k in grp_[1])
         w84m = "member" in W84_PARTS and hh in by and (by[h].deprel or "").startswith("conj")
         ser = _w84_series(h, hh, by, kids) if w84m else None
-        series_ = hh in by and ((len(ser) >= 3) if w84m else sum(1 for k in kids[hh] if is_member(k)) >= 2)
+        # a nested group counts its own members, its first one included wherever the parse hung it (members beyond the first)
+        n_ser = (sum(1 for k in grp_[1] if k != grp_[0] and is_member(k))) if grp_ is not None else \
+            (sum(1 for k in kids[hh] if is_member(k)) if hh in by else 0)
+        series_ = hh in by and ((len(ser) >= 3) if w84m else n_ser >= 2)
         # SEAM_CONJ_CLAUSE class (a) (atu-method's gate 2026-12-05, ledger CONJ_CLAUSE_SUBJECTLESS_BREAK; FW-SEAM-SA: "A
         # conjunct without its own subject stays under the member rules"). With the switch off, a clause conjunct sat in the
         # coordination's w48 pool, and its own shortness held its subjectless sisters by proxy; with the switch on it leaves
@@ -5148,7 +5201,11 @@ def _pair_guards(v, s, by, kids, span, i, tys):
     h, *_x = _unit_head_of(i, by, kids, span)
     if h is None:
         return False
-    r, _c = _chain(h, by, kids)
+    r, _c = _coord_group(h, by, kids)
+    # SEAM_PAIR_HOST (B3): the pair is a complement its governor requires ("began again to prosper and to wax great", 3 Ne
+    # 6:4; "authority to preach or to teach", Mosiah 23:17) - its non-finite member is no S-a clause (l.25)
+    complement_pair = PAIR_HOST and ((by[r].deprel or "").split(":")[0] in ("xcomp", "ccomp", "csubj")
+                                     or (by[r].deprel or "") == "acl")
     words = [by[k] for k in sorted(by) if k >= i and by[k].upos != "PUNCT"]
     if [(x.form or "").lower() for x in words[:2]] == ["and", "also"] or (words[:1] and (words[0].form or "").lower() == "yea"):
         return False
@@ -5164,7 +5221,7 @@ def _pair_guards(v, s, by, kids, span, i, tys):
         nonfinite = any((by[c].form or "").lower() == "to" and (by[c].deprel or "") == "mark" for c in kids.get(m, [])) \
             or ((by[m].form or "").lower().endswith("ing") and not any((by[c].deprel or "").startswith("aux") for c in kids.get(m, [])))
         if nonfinite and any((by[c].deprel or "").split(":")[0] in ("obj", "obl", "advmod", "xcomp", "ccomp") for c in kids.get(m, [])) \
-                and by[m].upos == "VERB" and m == h:
+                and by[m].upos == "VERB" and m == h and not complement_pair:
             return False
         # a participle clause on a copula or auxiliary ("and being somewhat of a sober mind", Mormon 1:15): S-a (l.25)
         if m == h and any((by[c].deprel or "").split(":")[0] in ("cop", "aux") and (by[c].form or "").lower().endswith("ing")
@@ -5185,7 +5242,7 @@ def _pair_guards(v, s, by, kids, span, i, tys):
         return False
     hi = span[h][1]
     after = [by[k] for k in sorted(by) if k > hi and by[k].upos != "PUNCT"]
-    if after and after[0].upos == "CCONJ":
+    if after and after[0].upos == "CCONJ" and not _nested_cc(_cc_word(h, by, kids), after[0].form):
         for x in after[1:4]:
             if x.upos in ("VERB", "AUX"):
                 hv = by.get(int(x.head)) if (x.deprel or "").split(":")[0] in ("aux", "cop") and x.head else x
@@ -6045,9 +6102,22 @@ W48_CLAUSE = os.environ.get("SEAM_W48_CLAUSE", "0") == "1"
 _CLAUSAL_CONTENT = ("advcl", "xcomp", "ccomp")
 
 
+def _nominal_coordination(k, by, kids):
+    """The coordination k belongs to is nominal: its first conjunct is no verb, or is governed by a preposition (a gerund
+    pair in a PP, "caught him in his lying and deceiving to destroy him", Alma 12:1; FW-SEAM-SA-SERIES: "a gerund in a PP
+    is no member", Ether 12:3)."""
+    r = k
+    while (by[r].deprel or "").startswith("conj") and by[r].head and int(by[r].head) in by:
+        r = int(by[r].head)
+    return by[r].upos not in ("VERB", "AUX") or any(
+        (by[c].deprel or "").split(":")[0] == "case" and by[c].upos == "ADP" for c in kids.get(r, []))
+
+
 def _clausal_content(k, by, kids):
-    """SEAM_W48_CLAUSE (a): a verbal member k has a clausal dependent of its own."""
-    return W48_CLAUSE and by[k].upos in ("VERB", "AUX") and any(
+    """SEAM_W48_CLAUSE (a): a verbal member k has a clausal dependent of its own. Not a verb coordinated with a noun or
+    inside a prepositional phrase: there the member is a gerund, a noun-phrase member, and has no clause of its own to
+    carry (the gate's Alma 12:1 bar, 2026-12-05)."""
+    return W48_CLAUSE and by[k].upos in ("VERB", "AUX") and not _nominal_coordination(k, by, kids) and any(
         (by[c].deprel or "").split(":")[0] in _CLAUSAL_CONTENT for c in kids.get(k, []))
 
 
@@ -6071,12 +6141,128 @@ def _cc_pair_holds(r, h, by, kids):
     return not both_compl and _member_words(r, by, kids) <= bound and _member_words(h, by, kids) <= bound
 
 
-def _own_subject(k, by, kids):
-    """SEAM_W48_CLAUSE (b): a conjunct with its own subject is a clause conjunct, not a series member. A relative clause's
-    conjunct is not: its subject is the relative word that opens it (\"any who were naked, or that were hungry\", Alma
-    1:30) - the coordination's first conjunct is an adnominal clause (acl) and the subject is a pronoun opening the member."""
-    if not W48_CLAUSE:
-        return False
+# The W48_CLAUSE re-gate (atu-method's two-lens gate, defect_classes_owed W48_CLAUSE_REACH B1-B5 and W131_PAIR_OR_NOR_COUNT,
+# 2026-12-05), each default off:
+# SEAM_PAIR_OWN_SUBJ (B1): the pair's guard (3) reads only the second conjunct's OWN subject (through a lone "behold", 2 Ne
+#   27:3), not a subject inside a relative, purpose or content clause it carries ('went forth and began to preach … which the
+#   Lord had given them', Alma 8:32; 17:34; 47:27). FW-SEAM-SA: "Every rule that reads the parse's coordination tests the
+#   conjunct's own subject".
+# SEAM_W131 (w131 (1)-(3), framework FW-WT-PAIR; B2): the pair rule takes or / nor as it takes and; whether … or is a pair (no
+#   correlative bar exists in the engine for it, so (2) needs only (1)); the 6-word bound counts each member's own words.
+# SEAM_PAIR_HOST (B3): the joined line may hold the pair's governor (3 Ne 6:4 'And they began again to prosper and to wax
+#   great'), and a non-finite member of a complement pair is no S-a clause (l.25: "not a complement its verb ... requires").
+# SEAM_W48_SERIES (B5): a conjunct with its own subject counts toward no series' three (FW-SEAM-SA, w83) and is no member of
+#   FW-WT-SHAREDAUX's pair - independent of CONJ_CLAUSE, which still owns the S-a typing of the clause conjunct's own seam.
+# SEAM_REMNANT_SIM (the gate's m37 (b) bars): the generator's single-remnant floor (bofm_decisions.remnant_join) applied to the
+#   simulation's own lines, which re-split the generator's output without it (4 Ne 1:14 '/ and also the seventy and second
+#   year').
+PAIR_OWN_SUBJ = os.environ.get("SEAM_PAIR_OWN_SUBJ", "0") == "1"
+W131 = os.environ.get("SEAM_W131", "0") == "1"
+PAIR_HOST = os.environ.get("SEAM_PAIR_HOST", "0") == "1"
+W48_SERIES = os.environ.get("SEAM_W48_SERIES", "0") == "1"
+REMNANT_SIM = os.environ.get("SEAM_REMNANT_SIM", "0") == "1"
+_PAIR_CC = ("and", "or", "nor")
+
+
+def _subj_of(k, by, kids):
+    return any((by[c].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for c in kids.get(k, []))
+
+
+def _conj_own_subject(h, by, kids):
+    """SEAM_PAIR_OWN_SUBJ: the conjunct h has a subject of its own - on h, or on the clause a lone 'behold' carries
+    ("but he awaketh and behold he is faint", 2 Ne 27:3; seam_probe.clause_conjunct's behold-through)."""
+    if _subj_of(h, by, kids):
+        return True
+    if (by[h].lemma or "").lower() == "behold" and not any(
+            (by[c].deprel or "").startswith(("nsubj", "obj")) for c in kids.get(h, [])):
+        return any((by[c].deprel or "").split(":")[0] in ("parataxis", "ccomp", "conj", "advcl") and _subj_of(c, by, kids)
+                   for c in kids.get(h, []))
+    return False
+
+
+def _cc_word(k, by, kids):
+    """The coordinator (and / or / nor) a conjunct carries, else None."""
+    for c in sorted(kids.get(k, [])):
+        if (by[c].deprel or "") == "cc" and (by[c].form or "").lower() in _PAIR_CC:
+            return (by[c].form or "").lower()
+    return None
+
+
+def _coord_group(h, by, kids):
+    """SEAM_W131: the coordination h belongs to, read by its coordinators. One coordination repeats one coordinator; where
+    every later conjunct carries its own and / or / nor and they differ, the conjuncts nest ("he that only believeth, or only
+    hath cause to believe, and falleth into transgression", Alma 32:19: [believeth or hath] and falleth). The coordinator the
+    chain carries most often spans it (its group is the first conjunct and every conjunct carrying it); a less frequent one
+    nests: its run of adjacent conjuncts groups with the conjunct just before the run ("to speak …, and to establish …, and to
+    explain things beyond, or to unfold the scriptures", Alma 12:1: or-group explain / unfold, and-group speak / establish /
+    explain; "in sorceries, and in idolatry or idleness, and in babblings, and in envyings", Alma 1:32). On a tie the later
+    coordinator spans and the earlier nests (Alma 32:19). `[ours]`: the nesting is read off the coordinators alone.
+    Otherwise the whole chain (_chain)."""
+    r, chain = _chain(h, by, kids)
+    if not W131 or h == r:
+        return r, chain
+    later = [m for m in chain if m != r]
+    words = [_cc_word(m, by, kids) for m in later]
+    if all(words) and len(set(words)) > 1 and h in later:
+        cnt = {w: words.count(w) for w in words}
+        top = max(cnt.values())
+        major = next(w for w in reversed(words) if cnt[w] == top)
+        n = later.index(h)
+        w = words[n]
+        if w == major:
+            return r, [r] + [m for m, x in zip(later, words) if x == major]
+        lo = n
+        while lo > 0 and words[lo - 1] == w:
+            lo -= 1
+        hi = n
+        while hi + 1 < len(later) and words[hi + 1] == w:
+            hi += 1
+        first = later[lo - 1] if lo > 0 else r
+        return first, [first] + later[lo:hi + 1]
+    return r, chain
+
+
+def _nested_cc(pair_cc, nxt):
+    """SEAM_W131: a later coordinator other than the pair's own (and / or / nor) opens the next level, not a hidden third
+    member of the pair (Alma 32:19's '/ and falleth' after 'believeth, or only hath cause to believe')."""
+    return W131 and pair_cc in _PAIR_CC and (nxt or "").lower() in _PAIR_CC and (nxt or "").lower() != pair_cc
+
+
+def _quote_root(c, by, kids):
+    """A direct quote hung on a speech verb: a ccomp / parataxis / obj clause with no complementizer (that, whether, if) -
+    direct_quote's (3') complementizer test, read without its layout conditions."""
+    return (by[c].deprel or "").split(":")[0] in ("ccomp", "parataxis", "obj") and (
+        by[c].upos in ("VERB", "AUX") or any((by[j].deprel or "").split(":")[0] in ("cop", "aux", "nsubj") for j in kids.get(c, []))) \
+        and not any((by[j].deprel or "") == "mark" and (by[j].form or "").lower() in ("that", "whether", "if")
+                    for j in kids.get(c, []))
+
+
+def _own_word_ids(m, by, kids, first, h=None):
+    """SEAM_W131 (3) (framework FW-WT-PAIR, "What the 6 words count"): a member's own words, whole - subject, auxiliary,
+    copula, subordinator included - never the parser's whole subtree. Left out: the coordinator (and any coordinator or
+    discourse word hung on the member's head), the other members, a clause of its own the member carries (an adverbial or
+    paratactic clause with a subject of its own: "shall look pale, / even as if death had come upon him", Hel 9:33), and a
+    direct quote after a speech verb ("and cried, saying:" counts 2 words, Alma 31:26). For the first member, a dependent
+    after the second member is shared, not its own. A shared subject hung on the first member counts there."""
+    skip_rel = ("cc", "punct", "conj", "discourse")
+    out, stack = {m}, [c for c in kids.get(m, []) if (by[c].deprel or "").split(":")[0] not in skip_rel
+                       and not (first and h is not None and c > h)]
+    while stack:
+        j = stack.pop()
+        rel = (by[j].deprel or "").split(":")[0]
+        g = int(by[j].head) if by[j].head else None
+        if rel == "parataxis" or (rel == "advcl" and _subj_of(j, by, kids)):
+            continue
+        if g in by and (by[g].lemma or "").lower() in SPEECH_VERBS and _quote_root(j, by, kids):
+            continue
+        out.add(j)
+        stack += [c for c in kids.get(j, []) if (by[c].deprel or "").split(":")[0] not in ("punct",)
+                  and not ((by[c].deprel or "").split(":")[0] == "conj" and j == m)]
+    return {j for j in out if by[j].upos != "PUNCT"}
+
+
+def _own_subject_raw(k, by, kids):
+    """The test under _own_subject, without its switch (SEAM_W48_SERIES reads it too)."""
     r = k
     while (by[r].deprel or "").startswith("conj") and by[r].head and int(by[r].head) in by:
         r = int(by[r].head)
@@ -6091,6 +6277,289 @@ def _own_subject(k, by, kids):
                 continue
             return True
     return False
+
+
+def _own_subject(k, by, kids):
+    """SEAM_W48_CLAUSE (b): a conjunct with its own subject is a clause conjunct, not a series member. A relative clause's
+    conjunct is not: its subject is the relative word that opens it (\"any who were naked, or that were hungry\", Alma
+    1:30) - the coordination's first conjunct is an adnominal clause (acl) and the subject is a pronoun opening the member."""
+    return W48_CLAUSE and _own_subject_raw(k, by, kids)
+
+
+def _series_clause(k, by, kids):
+    """SEAM_W48_SERIES (B5): a conjunct with its own subject counts toward no series' three and is no member of a pair under
+    one auxiliary (FW-SEAM-SA, w83) - the w48 pool's own test (_own_subject), read whatever CONJ_CLAUSE says."""
+    return W48_SERIES and _own_subject_raw(k, by, kids)
+
+
+_NOT_REMNANT = {"also", "even"}   # FW-TEST-FWD's own words: "an additive or focusing particle (also, even ...) ... are not remnants"
+
+
+def _two_remnants_sim(t, s):
+    """bofm_decisions.remnant_join's _two_remnants, on the simulation's tokens: a bare noun phrase carrying its own
+    prepositional phrase (not an of-genitive) or adverb is two remnants of a gapped clause (Moroni 9:8). UD's orphan is
+    a second remnant by definition (Moroni 9:8 on the live parse: flesh orphan>children). An additive or focusing particle
+    or a negator is no remnant (FW-TEST-FWD; "and also the seventy and second year", 4 Ne 1:14)."""
+    ks = [x for x in s if x.head and int(x.head) == int(t.id)]
+    # a subject, object or orphan of its own is a second remnant whatever else the conjunct carries ("and their queens thy
+    # nursing mothers", 2 Ne 6:7; the verbless "and this because of the hardness of their hearts", Mosiah 13:32)
+    if any((x.deprel or "").split(":")[0] in ("orphan", "nsubj", "csubj", "expl", "obj", "iobj", "xcomp") for x in ks):
+        return True
+    if any((x.deprel or "") == "case" for x in ks):
+        return False
+    for x in ks:
+        if (x.deprel or "").startswith("advmod") and ((x.form or "").lower() in _NOT_REMNANT or x.upos == "PART"):
+            continue
+        if (x.deprel or "").split(":")[0] in ("nmod", "obl", "advmod"):
+            cs = [c for c in s if c.head and int(c.head) == int(x.id) and (c.deprel or "") == "case"]
+            if (x.deprel or "").startswith("advmod") or (cs and (cs[0].form or "").lower() != "of"):
+                return True
+    return False
+
+
+def _gapped_remnant(t, s):
+    """The conjunct t is the remnant of a gapped clause, not a member of a phrase coordination: UD promotes the remnant to a
+    conjunct of the verb itself ("passed away, and also the seventy and second year", 4 Ne 1:14), or the verb of the first
+    conjunct's clause stands between that conjunct and t ("many women and children had been slain with the sword, and also
+    many of their flocks", Alma 3:2). A conjunct of a phrase with no verb between ("he beheld the garments and also the
+    sword", 1 Ne 4:21; Mosiah 18:2), or of a copular predicate, is a phrase member, left to m84 and w48."""
+    by_ = {int(x.id): x for x in s}
+    r0 = int(t.id)
+    # up through conjuncts that are no clause of their own (a run of remnants), stopping at one with a subject, copula or
+    # auxiliary ("but it shall be for the sending forth of oxen, and the treading", 2 Ne 17:25: treading is sending's)
+    own_clause = lambda k: any(x.head and int(x.head) == k and (x.deprel or "").split(":")[0] in ("nsubj", "expl", "cop", "aux")
+                               for x in s)
+    while (by_[r0].deprel or "").startswith("conj") and by_[r0].head and int(by_[r0].head) in by_ and \
+            (r0 == int(t.id) or not own_clause(r0)):
+        r0 = int(by_[r0].head)
+        if own_clause(r0):
+            break
+    # (a copular predicate's conjunct is a coordinated predicate phrase - "were in a lost / and in a fallen state", 1 Ne
+    # 10:6 - left to the member rules like any phrase)
+    # the verb heads a clause of its own - a subject or an auxiliary - not a gerund or participle phrase whose noun conjunct
+    # is a list member ("for the sending forth of oxen, and the treading of lesser cattle", 2 Ne 17:25; "persecuting, lying,
+    # …, and murdering, and all manner of wickedness", Alma 1:32)
+    def clause_verb(k):
+        # finite: a subject, or a finite auxiliary (not "being lifted up", Alma 1:32)
+        return by_[k].upos == "VERB" and any(x.head and int(x.head) == k and (
+            (x.deprel or "").split(":")[0] in ("nsubj", "expl")
+            or ((x.deprel or "").split(":")[0] == "aux" and (x.form or "").lower() in sp.FINITE_AUX)) for x in s) \
+            and not any(x.head and int(x.head) == k and (x.deprel or "").split(":")[0] == "cop" for x in s)
+    if clause_verb(r0):
+        return True
+    g0 = int(by_[r0].head) if by_[r0].head else 0
+    return g0 in by_ and r0 < g0 < int(t.id) and clause_verb(g0)
+
+
+def remnant_floor(v, out):
+    """SEAM_REMNANT_SIM - framework FW-TEST-FWD / m37 (b): "a single remnant is a coordinated phrase, not a closed clause"
+    (1 Ne 4:21 "and also the sword girded about my loins"). The generator joins such a line (bofm_decisions.remnant_join);
+    the simulation re-splits the generator's lines and never applied it. Same test: a line that opens with and / or / nor,
+    has no verb of its own, and hangs on the verse only by conjuncts of words on earlier lines, not two remnants, joins the
+    line before (4 Ne 1:14 "passed away, / and also the seventy and second year"). Additive particles (also, even) are no
+    remnants (they hang inside the line)."""
+    if len(out) < 2:
+        return out
+    starts, acc = [], 0
+    for ln in out:
+        starts.append(acc); acc += len(al(ln))
+    sent_of = {id(t): s for s in v.sents for t in s}
+    L, S = list(out), list(starts)
+    li = len(L) - 1
+    while li >= 1:
+        a = S[li]
+        b = S[li + 1] if li + 1 < len(S) else acc
+        lt = v.toks(a, b)
+        words = [t for t in lt if t.upos != "PUNCT"]
+        ok = bool(words) and (words[0].form or "").lower() in _PAIR_CC and not any(
+            t.upos in ("VERB", "AUX") and (t.deprel or "").split(":")[0] not in ("case", "mark", "fixed") for t in lt)
+        if ok:
+            ids = {id(t) for t in lt}
+            tops = []
+            for t in words:
+                s = sent_of[id(t)]
+                by_ = {int(x.id): x for x in s}
+                hd = by_.get(int(t.head)) if t.head else None
+                if (hd is None or id(hd) not in ids) and (t.deprel or "").split(":")[0] not in ("cc", "punct", "discourse"):
+                    tops.append((t, hd, s))
+            if tops and all((t.deprel or "").split(":")[0] == "conj" and hd is not None and id(hd) in v.off and v.off[id(hd)] < a
+                            and _gapped_remnant(t, s) and not _two_remnants_sim(t, s) for t, hd, s in tops):
+                REMNANT_SIM_LOG.add((CURRENT_VERSE, L[li]))
+                L[li - 1:li + 1] = [L[li - 1].rstrip() + " " + L[li].lstrip()]
+                del S[li]
+        li -= 1
+    return L
+
+
+REMNANT_SIM_LOG = set()
+
+# SEAM_M107_SPLIT (default off; atu-method's CONJ_CLAUSE gate 2026-12-05, class (b): "m107's split is missing from the pair
+# weight's path"). FW-WT-PAIR: "Two verbs that each carry an object, oblique or clausal complement still split (m107, Stan's
+# reading; Mosiah 18:16)" and "m107 splits whatever the coordinator". The engine enforced it only as pair_site's refusal to
+# JOIN; a pair the layout's own scoring left on one line (below the threshold, e.g. once CONJ_CLAUSE takes a clause conjunct
+# out of the series and its +1 goes) stayed joined. This pass splits it after the layout, where the seam is licensed and no
+# bar or floor refuses it (score is not None). Not where FW-WT-SHAREDAUX's pair holds (Stan's Mosiah 18:10 "that ye will
+# serve him and keep his commandments", known-good).
+M107_SPLIT = os.environ.get("SEAM_M107_SPLIT", "0") in ("1", "both")
+# the read-aloud band by default: m107 is Stan's reading of read-aloud lines (Mosiah 18:16), and the silent band joins such
+# pairs by design (measured: in silent the split reaches 450 verses, +464 breaks); SEAM_M107_SPLIT=both measures it there too
+M107_BANDS = {"oral", "silent"} if os.environ.get("SEAM_M107_SPLIT") == "both" else {"oral"}
+M107_LOG = set()
+_M107_CC = ("and", "or", "nor", "but")
+
+
+def _m107_site(by, kids, span, i, tys):
+    """The seam before i opens the second member of an m107 pair: exactly two verbal members under one coordination (a
+    conjunct with its own subject is a clause, no member), joined by and / or / nor / but, each carrying its own object,
+    oblique or clausal complement; a copular predicate counts as verbal ("thou didst hear my cries, / and wast angry with
+    mine enemies", Alma 33:10)."""
+    if i not in by:
+        return False
+    h = _unit_head_of(i, by, kids, span)[0]
+    if h is None or not (by[h].deprel or "").startswith("conj") or _subj_of(h, by, kids):
+        return False
+    if not any((by[c].deprel or "") == "cc" and (by[c].form or "").lower() in _M107_CC for c in kids.get(h, [])):
+        return False
+    first = min(j for j in range(span[h][0], span[h][1] + 1) if j in by and by[j].upos != "PUNCT")
+    if first != i:
+        return False
+    r, chain = _chain(h, by, kids)
+    chain = [m for m in chain if not (CONJ_CLAUSE and m != r and sp.clause_conjunct(m, by, kids))]
+    if len(chain) != 2 or chain[1] != h:
+        return False
+    verbal = lambda m: by[m].upos in ("VERB", "AUX") or any((by[c].deprel or "").split(":")[0] == "cop" for c in kids.get(m, []))
+    if not (verbal(r) and verbal(h)):
+        return False
+    lo_h = min(span[h][0], i)
+    compl = lambda m, lim: any((by[c].deprel or "").split(":")[0] in _COMPL and c < lim for c in kids.get(m, []))
+    if not (compl(r, lo_h) and compl(h, 10 ** 6)):
+        return False
+    if CURRENT_VERSE in V2_HELD:
+        return False
+    # w141 (a) (FW-WT-PAIR, m131 ruled 2026-12-05): inside a purpose / lest / except frame m107 does not act - the size rule
+    # (2) decides, on the members' own words: split only when a member is past the bound. Read before SHAREDAUX: in the frame
+    # the size rule decides (Alma 58:15 8+2 and Mormon 5:24 16+4 split, though each is a shared-modal pair with a back-reference)
+    if _w141_frame(r, h, by, kids):
+        n1 = len(_own_word_ids(r, by, kids, True, h))
+        n2 = len(_own_word_ids(h, by, kids, False))
+        return n1 > (PAIR_N or 6) or n2 > (PAIR_N or 6)
+    # FW-WT-SHAREDAUX's pair keeps its join (Stan's Mosiah 18:10), its member count read with clause conjuncts out (the
+    # w83 count; Mosiah 27:7 "did visit them and prosper them, and they became")
+    if pair_modal(by[h], tys, by, kids, clause_out=True):
+        return False
+    return True
+
+
+W141 = os.environ.get("SEAM_W141", "0") == "1"   # W141_PURPOSE_PAIR_JOIN: in the frame, the pair join's size rule decides
+_W141_SIX = {"can", "could", "may", "might", "should", "would", "canst", "couldst", "mayest", "mightest", "shouldst", "wouldst"}
+_W141_FUT = {"will", "shall", "wilt", "shalt"}
+_W141_OPERATOR = (set(sp.FINITE_AUX) - {"be"}) | set(MODAL_DO)
+
+
+# (book, (c, v), second member's form, in the w141 frame, an m107 site) - Mosiah 2:4's "rejoice" carries no complement, so
+# it is no m107 site at all; it splits on size through the pair rule declining (4+8)
+W141_ANCHORS = (("1nephi", (4, 36), "destroy", True, False), ("alma", (26, 25), "destroy", True, False),
+                ("mormon", (5, 22), "turn", True, False), ("mosiah", (2, 4), "filled", True, False),
+                ("alma", (58, 15), "kill", True, True), ("alma", (44, 14), "depart", True, True),
+                ("mormon", (5, 24), "tear", True, True), ("mosiah", (19, 29), "seek", False, True),
+                ("mosiah", (18, 16), "filled", False, True))
+
+
+def w141_sites_(get, bk, cv, second):
+    """(in the w141 frame, an m107 site, pair_site) for the pair whose second member is `second` (calibration)."""
+    for s_ in get(bk, cv)[1]:
+        by_, kids_, span_ = sp._tree(s_)
+        for k_, t_ in sorted(by_.items()):
+            if (t_.deprel or "") == "cc" and t_.head and int(t_.head) in by_ and (by_[int(t_.head)].form or "") == second:
+                h_ = int(t_.head)
+                r_ = _chain(h_, by_, kids_)[0]
+                globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+                try:
+                    return (_w141_frame(r_, h_, by_, kids_), _m107_site(by_, kids_, span_, k_, {"S-b"}),
+                            pair_site(by_, kids_, span_, k_))
+                finally:
+                    globals()["CURRENT_VERSE"] = None
+    raise AssertionError(f"calibration: w141 - {bk} {cv}: no pair onto '{second}'")
+
+
+def _w141_frame(r, h, by, kids):
+    """w141 (a) (FW-WT-PAIR; atu-nlp-wiki, Stan 2026-12-05; m131): the pair r / h stands in a that, so that, in order that,
+    lest, except or for fear that clause (that-forms only as an adverbial clause, the purpose clause), or a purpose to-clause
+    with one to; the clause has a modal from {can, could, may, might, should, would} - lest, except and for fear that also
+    take will, shall, wilt, shalt (w141 row amended, Quirk p.1108) - or none; and the second member repeats no subject or
+    operator, has no negation of its own and keeps its tense. Read from the clause's own mark (with its fixed / advmod
+    words) and aux. 1 Ne 4:36 "lest they should pursue us and destroy us"; Alma 58:15 "except they should come out …"."""
+    k = r
+    while k in by:
+        ks = kids.get(k, [])
+        rel = lambda c: (by[c].deprel or "").split(":")[0]
+        marks = [c for c in ks if rel(c) == "mark"]
+        words = set()
+        for m in marks:
+            words.add((by[m].form or "").lower())
+            words |= {(by[x].form or "").lower() for x in kids.get(m, []) if rel(x) in ("fixed", "advmod", "case")}
+        words |= {(by[c].form or "").lower() for c in ks if rel(c) == "advmod" and (by[c].form or "").lower() == "so"
+                  and any(c < m for m in marks)}
+        subj = any(rel(c) in ("nsubj", "csubj", "expl") for c in ks)
+        if marks or subj:
+            break
+        if not by[k].head or int(by[k].head) not in by:
+            return False
+        k = int(by[k].head)
+    else:
+        return False
+    adverbial = (by[k].deprel or "").split(":")[0] == "advcl"
+    if words & {"lest", "except"} or {"for", "fear", "that"} <= words:
+        allowed = _W141_SIX | _W141_FUT
+    elif "that" in words and adverbial:
+        allowed = _W141_SIX
+    elif "to" in words and adverbial and not subj:
+        allowed = _W141_SIX
+        if any((by[c].deprel or "") == "mark" and (by[c].form or "").lower() == "to" for c in kids.get(h, [])):
+            return False                                          # a second "to": two purposes, not one
+    else:
+        return False
+    mods = [(by[c].form or "").lower() for c in kids.get(k, []) if (by[c].deprel or "").split(":")[0] == "aux"
+            and (by[c].form or "").lower() in (MODAL_DO | _W141_FUT) - {"do"}]
+    if any(m not in allowed for m in mods):
+        return False
+    hk = kids.get(h, [])
+    if any((by[c].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for c in hk):
+        return False                                              # repeats a subject
+    if any((by[c].deprel or "").split(":")[0] == "aux" and (by[c].form or "").lower() in _W141_OPERATOR for c in hk):
+        return False                                              # repeats an operator
+    if any((by[c].form or "").lower() in ("not", "never") or ((by[c].deprel or "") == "advmod" and by[c].upos == "PART")
+           for c in hk) or any((by[c].form or "").lower() == "nor" for c in hk):
+        return False                                              # a negation of its own
+    base = lambda x: (x.form or "").lower() == (x.lemma or "").lower()
+    ing = lambda x: (x.form or "").lower().endswith("ing")
+    if (base(by[r]) != base(by[h]) or ing(by[r]) != ing(by[h])) and not any(
+            (by[c].deprel or "") == "aux:pass" for c in hk):
+        return False                                              # changes its tense (a passive "be filled" keeps it)
+    return True
+
+
+def m107_split(v, out):
+    """SEAM_M107_SPLIT: split each line at an m107 site inside it, where the seam is licensed and not barred."""
+    res, acc = [], 0
+    for ln in out:
+        a, b = acc, acc + len(al(ln)); acc = b
+        cur, base = ln, a
+        for o, tys, s, i in sorted(v.cands, key=lambda c: c[0]):
+            if not (base < o < b) or "S-a" in tys:
+                continue
+            by, kids, span = sp._tree(s)
+            if not _m107_site(by, kids, span, i, tys):
+                continue
+            if score(v, base, o, b, tys, s, i)[0] is None:
+                continue
+            spl = sp_split(cur, o - base)
+            if spl is None:
+                continue
+            res.append(spl[0]); cur, base = spl[1], o
+            M107_LOG.add((CURRENT_VERSE, CURRENT_BAND, o))
+        res.append(cur)
+    return res
 
 
 def _frame_tail_runs_on(out, sents):
@@ -6139,7 +6608,8 @@ def _simulate_r7(lines, sents, band):
             continue
         bad = bc_failures(v, out, offs) if BC else []
         if not bad:
-            return w84_alike(v, pair_join(v, out)), added
+            res_ = w84_alike(v, pair_join(v, m107_split(v, out) if (M107_SPLIT and band in M107_BANDS) else out))
+            return (remnant_floor(v, res_) if REMNANT_SIM else res_), added
         BC_LOG.extend(bad); forbid |= set(bad)
     return out, added
 
@@ -6819,6 +7289,183 @@ def calibrate_new(get):
         L_ = sim_("mosiah", (18, 16), "oral")
         assert any(x.startswith("and were filled with the grace of God") for x in L_), \
             f"calibration: SEAM_W48_CLAUSE - Mosiah 18:16 '/ and were filled' must still split (oral: {L_})"
+        # the gate's Alma 12:1 bar: a gerund pair in a PP has no clausal content ("in his lying and deceiving to destroy him")
+        for band_ in BANDS:
+            L_ = sim_("alma", (12, 1), band_)
+            assert any("in his lying and deceiving to destroy him" in x for x in L_), \
+                f"calibration: SEAM_W48_CLAUSE - Alma 12:1's gerund pair in a PP must stay whole ({band_}: {L_})"
+    # the W48_CLAUSE re-gate switches (atu-method's gate 2026-12-05, W48_CLAUSE_REACH B1-B5, W131_PAIR_OR_NOR_COUNT)
+    if PAIR_OWN_SUBJ or W131 or PAIR_HOST or W48_SERIES or REMNANT_SIM:
+        def sim2_(bk, cv, band):
+            lines_, sents_ = get(bk, cv)
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"; globals()["CURRENT_BAND"] = band
+            BROKEN_SERIES.clear()
+            try:
+                out_ = simulate(lines_, sents_, band)
+            finally:
+                globals()["CURRENT_VERSE"] = None
+            return [x.strip() for x in (out_[0] if isinstance(out_, tuple) else out_)]
+
+        def at_(bk, cv, before, word, nth=0):
+            """(by, kids, span, i) at the nth token `word` directly after the token `before`."""
+            hits_ = []
+            for s_ in get(bk, cv)[1]:
+                by_, kids_, span_ = sp._tree(s_)
+                ws_ = [k for k in sorted(by_) if by_[k].upos != "PUNCT"]
+                for a_, b_ in zip(ws_, ws_[1:]):
+                    if (by_[a_].form or "").lower() == before and (by_[b_].form or "").lower() == word:
+                        hits_.append((by_, kids_, span_, b_))
+            if len(hits_) <= nth:
+                raise AssertionError(f"calibration: '{before} {word}' ({nth}) not found in {bk} {cv}")
+            return hits_[nth]
+
+        def joined_(bk, cv, band, phrase):
+            return any(phrase in x for x in sim2_(bk, cv, band))
+    if PAIR_OWN_SUBJ:
+        # B1 must-finds: 'go forth and V' with a relative / purpose subject inside the second member joins (closed class)
+        assert joined_("alma", (8, 32), "oral", "they went forth and began to preach"), \
+            f"calibration: SEAM_PAIR_OWN_SUBJ - Alma 8:32 'went forth and began to preach' ({sim2_('alma', (8, 32), 'oral')})"
+        assert joined_("alma", (17, 34), "oral", "and he went forth and stood to contend"), \
+            "calibration: SEAM_PAIR_OWN_SUBJ - Alma 17:34 'went forth and stood to contend'"
+        # must-not: a subject of the conjunct's own, through a lone behold, still stops the pair (2 Ne 27:3)
+        by_, kids_, span_, i_ = at_("2nephi", (27, 3), "awaketh", "and", 1)
+        assert [by_[k].form for k in sorted(by_) if i_ <= k <= i_ + 2] == ["and", "behold", "he"] and \
+            pair_site(by_, kids_, span_, i_) is None, "calibration: SEAM_PAIR_OWN_SUBJ - 2 Ne 27:3 'and behold he is faint' is no pair"
+    if W131:
+        # (3) the count: Alma 22:17's first member is 8 words (splits); Alma 31:26 'and cried, saying:' is 2
+        by_, kids_, span_, i_ = at_("alma", (22, 17), "earth", "and")
+        h_ = _unit_head_of(i_, by_, kids_, span_)[0]
+        r_ = _coord_group(h_, by_, kids_)[0]
+        n1_ = len(_own_word_ids(r_, by_, kids_, True, h_))
+        assert n1_ == 8 and pair_site(by_, kids_, span_, i_) is None, f"calibration: SEAM_W131 - Alma 22:17 first member 8 words ({n1_})"
+        by_, kids_, span_, i_ = at_("alma", (31, 26), "heaven", "and")
+        h_ = _unit_head_of(i_, by_, kids_, span_)[0]
+        n2_ = len(_own_word_ids(h_, by_, kids_, False))
+        assert n2_ == 2, f"calibration: SEAM_W131 - Alma 31:26 'and cried, saying:' counts 2 words ({n2_})"
+        # (1) / (2) must split (m107: both verbs carry a complement): Mosiah 19:29 nor, Alma 12:31 whether ... or
+        for bk_, cv_, b_, w_ in (("mosiah", (19, 29), "them", "nor"), ("alma", (12, 31), "evil", "or")):
+            by_, kids_, span_, i_ = at_(bk_, cv_, b_, w_)
+            assert pair_site(by_, kids_, span_, i_) is None, f"calibration: SEAM_W131 - {bk_} {cv_} '{b_} / {w_}' must split (m107)"
+        # must join within the bound: Mosiah 23:17 'to preach or to teach' (a pair), Alma 32:19 (oral)
+        by_, kids_, span_, i_ = at_("mosiah", (23, 17), "preach", "or")
+        assert pair_site(by_, kids_, span_, i_), "calibration: SEAM_W131 - Mosiah 23:17 'to preach or to teach' is a pair"
+        for band_ in BANDS:
+            assert joined_("mosiah", (23, 17), band_, "authority to preach or to teach"), f"calibration: SEAM_W131 - Mosiah 23:17 ({band_})"
+        # (the join is the pair join's, so it needs SEAM_PAIR_HOST: the host line 'and doeth it not, than he that' is all inside
+        # the governor's own clause - the subject's relative and the comparative - and W131's nesting alone leaves the seam
+        # weighed at 6)
+        assert not PAIR_HOST or joined_("alma", (32, 19), "oral", "only believeth, or only hath cause to believe"), \
+            f"calibration: SEAM_W131 - Alma 32:19 must join 'only believeth, or only hath cause to believe' ({sim2_('alma', (32, 19), 'oral')})"
+        # the nesting: Alma 32:19's or-group is believeth / hath, and '/ and falleth' is no hidden third member of it
+        by_, kids_, span_, i_ = at_("alma", (32, 19), "believeth", "or")
+        h_ = _unit_head_of(i_, by_, kids_, span_)[0]
+        f_, g_ = _coord_group(h_, by_, kids_)
+        assert [by_[k].form for k in g_] == ["believeth", "hath"], f"calibration: SEAM_W131 - Alma 32:19 group ({[by_[k].form for k in g_]})"
+    if PAIR_HOST:
+        assert joined_("3nephi", (6, 4), "oral", "And they began again to prosper and to wax great;"), \
+            f"calibration: SEAM_PAIR_HOST - 3 Ne 6:4 ({sim2_('3nephi', (6, 4), 'oral')})"
+        # must-not: a third member hung on the second verb is still a hidden series (Mosiah 22:3, 8e74ea9)
+        assert not joined_("mosiah", (22, 3), "oral", "went forth and stood before the king, and said"), \
+            "calibration: SEAM_PAIR_HOST - Mosiah 22:3's hidden series must stay apart"
+    if W48_SERIES:
+        # B5: the clause conjunct 'and they became' is no member - FW-WT-SHAREDAUX's -1 applies, no series +1
+        assert joined_("mosiah", (27, 7), "oral", "And the Lord did visit them and prosper them,"), \
+            f"calibration: SEAM_W48_SERIES - Mosiah 27:7 ({sim2_('mosiah', (27, 7), 'oral')})"
+        assert joined_("3nephi", (15, 24), "oral", "ye have both heard my voice, and seen me;"), \
+            f"calibration: SEAM_W48_SERIES - 3 Ne 15:24 ({sim2_('3nephi', (15, 24), 'oral')})"
+        # must-not: Mosiah 18:16's pair still splits (m107, Stan's line)
+        assert joined_("mosiah", (18, 16), "oral", "and were filled with the grace of God") and not joined_(
+            "mosiah", (18, 16), "oral", "Mormon, and were filled"), "calibration: SEAM_W48_SERIES - Mosiah 18:16 must split"
+    if REMNANT_SIM:
+        assert joined_("4nephi", (1, 14), "oral", "passed away, and also the seventy and second year,"), \
+            f"calibration: SEAM_REMNANT_SIM - 4 Ne 1:14 ({sim2_('4nephi', (1, 14), 'oral')})"
+        # must-nots: two remnants stand (Moroni 9:8, orphan); a phrase member is m84's (Mosiah 18:2, Stan's line)
+        assert any(x.startswith("and the children upon the flesh of their fathers") for x in sim2_("moroni", (9, 8), "oral")), \
+            "calibration: SEAM_REMNANT_SIM - Moroni 9:8's two remnants stand"
+        assert any(x.startswith("and also concerning the resurrection of the dead") for x in sim2_("mosiah", (18, 2), "oral")), \
+            "calibration: SEAM_REMNANT_SIM - Mosiah 18:2 keeps '/ and also concerning the resurrection'"
+        # must-nots, as laid out without the floor: two remnants with a subject of their own (2 Ne 6:7, Mosiah 13:32's verbless
+        # this-because clause) and a copular predicate's conjunct, a phrase member (1 Ne 10:6)
+        # and a gerund phrase's noun conjunct, a list member (2 Ne 17:25 "the sending forth of oxen, / and the treading")
+        for bk_, cv_ in (("2nephi", (6, 7)), ("mosiah", (13, 32)), ("1nephi", (10, 6)), ("2nephi", (17, 25))):
+            on_ = sim2_(bk_, cv_, "oral")
+            globals()["REMNANT_SIM"] = False
+            try:
+                off_ = sim2_(bk_, cv_, "oral")
+            finally:
+                globals()["REMNANT_SIM"] = True
+            assert on_ == off_, f"calibration: SEAM_REMNANT_SIM must leave {bk_} {cv_} as laid out ({on_})"
+    if M107_SPLIT:
+        def sim3_(bk, cv, band):
+            lines_, sents_ = get(bk, cv)
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"; globals()["CURRENT_BAND"] = band
+            BROKEN_SERIES.clear()
+            try:
+                out_ = simulate(lines_, sents_, band)
+            finally:
+                globals()["CURRENT_VERSE"] = None
+            return [x.strip() for x in (out_[0] if isinstance(out_, tuple) else out_)]
+        # must-finds (atu-method's CONJ_CLAUSE gate, class (b)): reported-event pairs, each verb with its own complement,
+        # split before the second verb, in the switch's bands (oral by default), with or without CONJ_CLAUSE
+        for bk_, cv_, start_ in (("2nephi", (15, 14), "and opened her mouth without measure"),
+                                 ("2nephi", (28, 22), "and telleth them there is no hell"),
+                                 ("mosiah", (19, 6), "and was about to get upon the tower"),
+                                 ("alma", (33, 10), "and wast angry with mine enemies"),
+                                 ("jacob", (3, 6), "but will be merciful unto them")):
+            for band_ in sorted(M107_BANDS):
+                L_ = sim3_(bk_, cv_, band_)
+                assert any(x.startswith(start_) for x in L_), f"calibration: SEAM_M107_SPLIT must split {bk_} {cv_} '/ {start_}' ({band_}: {L_})"
+        # w141 (a) (m131 ruled): inside a purpose / lest / except frame m107 does not act and the size rule decides - in-frame
+        # pairs within the bound are no m107 site; those past it are (on size); outside the frame m107 acts
+        for bk_, cv_, second_, frame_, site_ in W141_ANCHORS:
+            got_ = w141_sites_(get, bk_, cv_, second_)
+            assert got_[:2] == (frame_, site_), f"calibration: SEAM_M107_SPLIT / w141 - {bk_} {cv_} '/ {second_}' (frame, m107 site) {got_[:2]}"
+        # the splits the frame's size rule leaves to m107, in the switch's bands
+        for bk_, cv_, start_ in (("alma", (58, 15), "and kill us"), ("alma", (44, 14), "and depart with a covenant of peace"),
+                                 ("mormon", (5, 24), "and tear you in pieces")):
+            for band_ in sorted(M107_BANDS):
+                L_ = sim3_(bk_, cv_, band_)
+                assert any(x.startswith(start_) for x in L_), f"calibration: SEAM_M107_SPLIT / w141 - {bk_} {cv_} must split on size '/ {start_}' ({band_}: {L_})"
+        # FW-WT-SHAREDAUX's pairs keep their join, the switch on or off (Mosiah 18:10 Stan's, Mosiah 27:7)
+        for bk_, cv_ in (("mosiah", (18, 10)), ("mosiah", (27, 7))):
+            for band_ in BANDS:
+                on_ = sim3_(bk_, cv_, band_)
+                globals()["M107_SPLIT"] = False
+                try:
+                    off_ = sim3_(bk_, cv_, band_)
+                finally:
+                    globals()["M107_SPLIT"] = True
+                assert on_ == off_, f"calibration: SEAM_M107_SPLIT must leave {bk_} {cv_} ({band_}) as built ({on_})"
+    if W141:
+        # W141_PURPOSE_PAIR_JOIN (w141 (a)): in the frame the pair join's size rule decides - must-join 1 Ne 4:36 (5+2, Stan's line),
+        # Alma 26:25 (4+2), Mormon 5:22 (4+5); must-split on size Mosiah 2:4 (4+8), Alma 58:15 (8+2), Alma 44:14, Mormon 5:24;
+        # outside the frame (m107 still splits) Mosiah 19:29, Mosiah 18:16
+        for bk_, cv_, second_, frame_, site_ in W141_ANCHORS:
+            got_ = w141_sites_(get, bk_, cv_, second_)
+            want_ = (bk_, cv_) in (("1nephi", (4, 36)), ("alma", (26, 25)), ("mormon", (5, 22)))
+            assert bool(got_[2]) == want_, f"calibration: SEAM_W141 - {bk_} {cv_} '/ {second_}' pair join {got_[2]} (want {want_})"
+        # the lines: the pair join can rejoin a split pair only where its host line is the pair (or, with SEAM_PAIR_HOST, the pair
+        # and its governor's clause). On base d8e4007 the default layout already splits 1 Ne 4:36 and Alma 26:25 with "that the
+        # Jews might not know …" / "that we destroy them …" on the host line, so the must-join lines need PAIR_HOST
+        for bk_, cv_, phrase_ in ((("1nephi", (4, 36), "lest they should pursue us and destroy us."),
+                                   ("alma", (26, 25), "lest they overrun us and destroy us.")) if PAIR_HOST else ()):
+            for band_ in BANDS:
+                lines_, sents_ = get(bk_, cv_)
+                globals()["CURRENT_VERSE"] = f"{bk_} {cv_[0]}:{cv_[1]}"; globals()["CURRENT_BAND"] = band_
+                BROKEN_SERIES.clear()
+                try:
+                    L_ = [x.strip() for x in simulate(lines_, sents_, band_)[0]]
+                finally:
+                    globals()["CURRENT_VERSE"] = None
+                assert any(phrase_ in x for x in L_), f"calibration: SEAM_W141 must join {bk_} {cv_} '{phrase_}' ({band_}: {L_})"
+    if (PAIR_OWN_SUBJ or W131 or PAIR_HOST or W48_SERIES or REMNANT_SIM) and W48_CLAUSE:
+        # the whole set: Omni 1:26 (Stan's three predications) and Mosiah 2:21 unchanged, both bands
+        L_ = sim2_("omni", (1, 26), "oral")
+        assert "and offer your whole souls as an offering unto him," in L_ and "and continue in fasting and praying," in L_ \
+            and any(x.startswith("and endure to the end") for x in L_), f"calibration: W48_CLAUSE set - Omni 1:26 ({L_})"
+        for band_ in BANDS:
+            assert any("may live and move and do according to your own will" in x for x in sim2_("mosiah", (2, 21), band_)), \
+                f"calibration: W48_CLAUSE set - Mosiah 2:21 ({band_})"
     # SEAM_W115A: Alma 5:9 'And again I ask, / were the bands of death broken' is weighed with the join-default; a
     # performative frame + a that content clause stays barred (Alma 5:9's own 'And I say unto you / that they are saved')
     if W115A:
