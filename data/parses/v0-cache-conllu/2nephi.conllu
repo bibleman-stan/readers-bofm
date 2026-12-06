@@ -198,10 +198,10 @@
 24	all	all	DET	_	_	26	det	_	_
 25	other	other	ADJ	_	_	26	amod	_	_
 26	lands	land	NOUN	_	_	22	nmod	_	_
-27	;	;	PUNCT	_	_	41	punct	_	_
+27	;	;	PUNCT	_	_	29	punct	_	_
 28	a	a	DET	_	_	29	det	_	_
-29	land	land	NOUN	_	_	41	nsubj	_	_
-30	which	which	PRON	_	_	35	obj	_	_
+29	land	land	NOUN	_	_	14	appos	_	_
+30	which	which	PRON	_	_	41	nsubj	_	_
 31	the	the	DET	_	_	33	det	_	_
 32	Lord	Lord	PROPN	_	_	33	compound	_	_
 33	God	God	PROPN	_	_	35	nsubj	_	_
@@ -212,7 +212,7 @@
 38	should	should	AUX	_	_	41	aux	_	_
 39	be	be	AUX	_	_	41	cop	_	_
 40	a	a	DET	_	_	41	det	_	_
-41	land	land	NOUN	_	_	12	conj	_	_
+41	land	land	NOUN	_	_	35	ccomp	_	_
 42	for	for	ADP	_	_	44	case	_	_
 43	the	the	DET	_	_	44	det	_	_
 44	inheritance	inheritance	NOUN	_	_	41	nmod	_	_
@@ -7869,7 +7869,7 @@
 44	Lord	Lord	PROPN	_	_	45	compound	_	_
 45	God	God	PROPN	_	_	47	nsubj	_	_
 46	did	do	AUX	_	_	47	aux	_	_
-47	cause	cause	VERB	_	_	6	conj	_	_
+47	cause	cause	VERB	_	_	6	parataxis	_	_
 48	a	a	DET	_	_	49	det	_	_
 49	skin	skin	NOUN	_	_	47	obj	_	_
 50	of	of	ADP	_	_	51	case	_	_
@@ -24841,12 +24841,12 @@
 1	For	for	SCONJ	_	_	4	mark	_	_
 2	I	I	PRON	_	_	4	nsubj	_	_
 3	will	will	AUX	_	_	4	aux	_	_
-4	rise	rise	VERB	_	_	32	ccomp	_	_
+4	rise	rise	VERB	_	_	0	root	_	_
 5	up	up	ADP	_	_	4	compound:prt	_	_
 6	against	against	ADP	_	_	7	case	_	_
 7	them	they	PRON	_	_	4	obl	_	_
-8	,	,	PUNCT	_	_	4	punct	_	_
-9	saith	say	VERB	_	_	0	root	_	_
+8	,	,	PUNCT	_	_	9	punct	_	_
+9	saith	say	VERB	_	_	4	parataxis	_	_
 10	the	the	DET	_	_	11	det	_	_
 11	Lord	Lord	PROPN	_	_	9	nsubj	_	_
 12	of	of	ADP	_	_	13	case	_	_
@@ -24868,11 +24868,11 @@
 28	,	,	PUNCT	_	_	30	punct	_	_
 29	and	and	CCONJ	_	_	30	cc	_	_
 30	nephew	nephew	NOUN	_	_	21	conj	_	_
-31	,	,	PUNCT	_	_	4	punct	_	_
-32	saith	say	VERB	_	_	9	conj	_	_
+31	,	,	PUNCT	_	_	32	punct	_	_
+32	saith	say	VERB	_	_	4	parataxis	_	_
 33	the	the	DET	_	_	34	det	_	_
 34	Lord	Lord	PROPN	_	_	32	nsubj	_	_
-35	.	.	PUNCT	_	_	9	punct	_	_
+35	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 725
 # text = I will also make it a possession for the bittern, and pools of water; and I will sweep it with the besom of destruction, saith the Lord of Hosts.
@@ -36046,7 +36046,7 @@
 28	unto	to	SCONJ	_	_	29	mark	_	_
 29	speaking	speak	VERB	_	_	23	advcl	_	_
 30	;	;	PUNCT	_	_	49	punct	_	_
-31	for	for	ADP	_	_	49	mark	_	_
+31	for	for	SCONJ	_	_	49	mark	_	_
 32	when	when	ADV	_	_	35	advmod	_	_
 33	a	a	DET	_	_	34	det	_	_
 34	man	man	NOUN	_	_	35	nsubj	_	_
@@ -36064,7 +36064,7 @@
 46	the	the	DET	_	_	48	det	_	_
 47	Holy	Holy	ADJ	_	_	48	amod	_	_
 48	Ghost	Ghost	PROPN	_	_	44	nmod	_	_
-49	carrieth	carry	VERB	_	_	9	conj	_	_
+49	carrieth	carry	VERB	_	_	23	advcl	_	_
 50	it	it	PRON	_	_	49	obj	_	_
 51	unto	to	ADP	_	_	53	case	_	_
 52	the	the	DET	_	_	53	det	_	_
@@ -36704,12 +36704,12 @@
 
 # sent_id = 998
 # text = And you that will not partake of the goodness of God, and respect the words of the Jews, and also my words, and the words which shall proceed forth out of the mouth of the Lamb of God, behold, I bid you an everlasting farewell, for these words shall condemn you at the last day.
-1	And	and	CCONJ	_	_	6	cc	_	_
-2	you	you	PRON	_	_	6	nsubj	_	_
+1	And	and	CCONJ	_	_	46	cc	_	_
+2	you	you	PRON	_	_	46	vocative	_	_
 3	that	that	PRON	_	_	6	nsubj	_	_
 4	will	will	AUX	_	_	6	aux	_	_
 5	not	not	PART	_	_	6	advmod	_	_
-6	partake	partake	VERB	_	_	0	root	_	_
+6	partake	partake	VERB	_	_	2	acl:relcl	_	_
 7	of	of	ADP	_	_	9	case	_	_
 8	the	the	DET	_	_	9	det	_	_
 9	goodness	goodness	NOUN	_	_	6	obl	_	_
@@ -36749,7 +36749,7 @@
 43	behold	behold	INTJ	_	_	46	discourse	_	_
 44	,	,	PUNCT	_	_	43	punct	_	_
 45	I	I	PRON	_	_	46	nsubj	_	_
-46	bid	bid	VERB	_	_	6	conj	_	_
+46	bid	bid	VERB	_	_	0	root	_	_
 47	you	you	PRON	_	_	46	iobj	_	_
 48	an	a	DET	_	_	50	det	_	_
 49	everlasting	everlasting	ADJ	_	_	50	amod	_	_
@@ -36765,7 +36765,7 @@
 59	the	the	DET	_	_	61	det	_	_
 60	last	last	ADJ	_	_	61	amod	_	_
 61	day	day	NOUN	_	_	56	obl	_	_
-62	.	.	PUNCT	_	_	6	punct	_	_
+62	.	.	PUNCT	_	_	46	punct	_	_
 
 # sent_id = 999
 # text = For what I seal on earth, shall be brought against you at the judgment bar; for thus hath the Lord commanded me, and I must obey.

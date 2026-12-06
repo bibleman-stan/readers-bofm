@@ -841,11 +841,11 @@
 38	land	land	NOUN	_	_	34	obl	_	_
 39	of	of	ADP	_	_	40	case	_	_
 40	Zarahemla	Zarahemla	PROPN	_	_	38	nmod	_	_
-41	to	to	PART	_	_	42	mark	_	_
-42	battle	battle	VERB	_	_	34	advcl	_	_
+41	to	to	ADP	_	_	42	case	_	_
+42	battle	battle	NOUN	_	_	34	obl	_	_
 43	against	against	ADP	_	_	45	case	_	_
 44	the	the	DET	_	_	45	det	_	_
-45	Nephites	Nephites	PROPN	_	_	42	obl	_	_
+45	Nephites	Nephites	PROPN	_	_	42	nmod	_	_
 46	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 20
@@ -4462,8 +4462,8 @@
 12	against	against	ADP	_	_	14	case	_	_
 13	the	the	DET	_	_	14	det	_	_
 14	Nephites	Nephites	PROPN	_	_	10	obl	_	_
-15	to	to	PART	_	_	16	mark	_	_
-16	battle	battle	VERB	_	_	10	advcl	_	_
+15	to	to	ADP	_	_	16	case	_	_
+16	battle	battle	NOUN	_	_	10	obl	_	_
 17	,	,	PUNCT	_	_	21	punct	_	_
 18	and	and	CCONJ	_	_	21	cc	_	_
 19	they	they	PRON	_	_	21	nsubj	_	_
@@ -9967,7 +9967,7 @@
 37	,	,	PUNCT	_	_	36	punct	_	_
 38	they	they	PRON	_	_	40	nsubj	_	_
 39	did	do	AUX	_	_	40	aux	_	_
-40	begin	begin	VERB	_	_	25	conj	_	_
+40	begin	begin	VERB	_	_	25	parataxis	_	_
 41	to	to	PART	_	_	42	mark	_	_
 42	keep	keep	VERB	_	_	40	xcomp	_	_
 43	his	his	PRON	_	_	44	nmod:poss	_	_
@@ -14593,7 +14593,7 @@
 35	,	,	PUNCT	_	_	34	punct	_	_
 36	he	he	PRON	_	_	38	nsubj	_	_
 37	shall	shall	AUX	_	_	38	aux	_	_
-38	declare	declare	VERB	_	_	4	conj	_	_
+38	declare	declare	VERB	_	_	4	parataxis	_	_
 39	unto	to	ADP	_	_	40	case	_	_
 40	you	you	PRON	_	_	38	obl	_	_
 41	that	that	SCONJ	_	_	44	mark	_	_
@@ -16376,7 +16376,7 @@
 20	sackcloth	sackcloth	NOUN	_	_	17	obl	_	_
 21	,	,	PUNCT	_	_	9	punct	_	_
 22	he	he	PRON	_	_	23	nsubj	_	_
-23	cried	cry	VERB	_	_	3	conj	_	_
+23	cried	cry	VERB	_	_	5	ccomp	_	_
 24	again	again	ADV	_	_	23	advmod	_	_
 25	unto	to	ADP	_	_	27	case	_	_
 26	the	the	DET	_	_	27	det	_	_
@@ -24021,7 +24021,7 @@
 31	arrows	arrow	NOUN	_	_	28	conj	_	_
 32	,	,	PUNCT	_	_	19	punct	_	_
 33	they	they	PRON	_	_	34	nsubj	_	_
-34	cried	cry	VERB	_	_	9	conj	_	_
+34	cried	cry	VERB	_	_	9	parataxis	_	_
 35	unto	to	ADP	_	_	37	case	_	_
 36	their	their	PRON	_	_	37	nmod:poss	_	_
 37	captains	captain	NOUN	_	_	34	obl	_	_

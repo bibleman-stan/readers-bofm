@@ -726,11 +726,11 @@
 19	of	of	ADP	_	_	20	case	_	_
 20	Nephi	Nephi	PROPN	_	_	18	nmod	_	_
 21	,	,	PUNCT	_	_	23	punct	_	_
-22	to	to	PART	_	_	23	mark	_	_
-23	battle	battle	VERB	_	_	13	advcl	_	_
+22	to	to	ADP	_	_	23	case	_	_
+23	battle	battle	NOUN	_	_	13	obl	_	_
 24	against	against	ADP	_	_	26	case	_	_
 25	his	his	PRON	_	_	26	nmod:poss	_	_
-26	people	person	NOUN	_	_	23	obl	_	_
+26	people	person	NOUN	_	_	13	obl	_	_
 27	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 17

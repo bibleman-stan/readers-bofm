@@ -1891,7 +1891,7 @@
 72	I	I	PRON	_	_	75	nsubj	_	_
 73	did	do	AUX	_	_	75	aux	_	_
 74	not	not	PART	_	_	75	advmod	_	_
-75	rebel	rebel	VERB	_	_	38	conj	_	_
+75	rebel	rebel	VERB	_	_	38	parataxis	_	_
 76	against	against	ADP	_	_	77	case	_	_
 77	him	he	PRON	_	_	75	obl	_	_
 78	like	like	ADP	_	_	81	case	_	_
@@ -6562,7 +6562,7 @@
 35	families	family	NOUN	_	_	15	conj	_	_
 36	,	,	PUNCT	_	_	20	punct	_	_
 37	did	do	AUX	_	_	38	aux	_	_
-38	rebel	rebel	VERB	_	_	3	conj	_	_
+38	rebel	rebel	VERB	_	_	5	ccomp	_	_
 39	against	against	ADP	_	_	40	case	_	_
 40	us	we	PRON	_	_	38	obl	_	_
 41	;	;	PUNCT	_	_	42	punct	_	_
@@ -9379,7 +9379,7 @@
 30	diligence	diligence	NOUN	_	_	26	obl	_	_
 31	,	,	PUNCT	_	_	26	punct	_	_
 32	he	he	PRON	_	_	33	nsubj	_	_
-33	spake	speak	VERB	_	_	5	conj	_	_
+33	spake	speak	VERB	_	_	7	ccomp	_	_
 34	unto	to	ADP	_	_	35	case	_	_
 35	them	they	PRON	_	_	33	obl	_	_
 36	concerning	concern	VERB	_	_	38	case	_	_
@@ -12141,10 +12141,10 @@
 9	multitudes	multitude	NOUN	_	_	8	obj	_	_
 10	gathered	gather	VERB	_	_	9	acl	_	_
 11	together	together	ADV	_	_	10	advmod	_	_
-12	to	to	PART	_	_	13	mark	_	_
-13	battle	battle	VERB	_	_	10	advcl	_	_
+12	to	to	ADP	_	_	13	case	_	_
+13	battle	battle	NOUN	_	_	10	obl	_	_
 14	,	,	PUNCT	_	_	15	punct	_	_
-15	one	one	NUM	_	_	13	obl	_	_
+15	one	one	NUM	_	_	10	obl	_	_
 16	against	against	ADP	_	_	18	case	_	_
 17	the	the	DET	_	_	18	det	_	_
 18	other	other	ADJ	_	_	15	nmod	_	_
@@ -12742,8 +12742,8 @@
 29	were	be	AUX	_	_	30	aux:pass	_	_
 30	gathered	gather	VERB	_	_	3	conj	_	_
 31	together	together	ADV	_	_	30	advmod	_	_
-32	to	to	PART	_	_	33	mark	_	_
-33	battle	battle	VERB	_	_	30	advcl	_	_
+32	to	to	ADP	_	_	33	case	_	_
+33	battle	battle	NOUN	_	_	30	obl	_	_
 34	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 349
@@ -13764,10 +13764,10 @@
 18	land	land	NOUN	_	_	13	conj	_	_
 19	also	also	ADV	_	_	18	advmod	_	_
 20	,	,	PUNCT	_	_	22	punct	_	_
-21	to	to	PART	_	_	22	mark	_	_
-22	battle	battle	VERB	_	_	9	advcl	_	_
+21	to	to	ADP	_	_	22	case	_	_
+22	battle	battle	NOUN	_	_	9	obl	_	_
 23	against	against	ADP	_	_	24	case	_	_
-24	them	they	PRON	_	_	22	obl	_	_
+24	them	they	PRON	_	_	9	obl	_	_
 25	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 377
@@ -13801,8 +13801,8 @@
 27	together	together	ADV	_	_	26	advmod	_	_
 28	against	against	ADP	_	_	29	case	_	_
 29	them	they	PRON	_	_	26	obl	_	_
-30	to	to	PART	_	_	31	mark	_	_
-31	battle	battle	VERB	_	_	26	advcl	_	_
+30	to	to	ADP	_	_	31	case	_	_
+31	battle	battle	NOUN	_	_	26	obl	_	_
 32	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 378
@@ -15313,7 +15313,7 @@
 53	both	both	DET	_	_	52	det	_	_
 54	shall	shall	AUX	_	_	56	aux	_	_
 55	be	be	AUX	_	_	56	aux:pass	_	_
-56	established	establish	VERB	_	_	4	conj	_	_
+56	established	establish	VERB	_	_	4	parataxis	_	_
 57	in	in	ADP	_	_	58	case	_	_
 58	one	one	NUM	_	_	56	obl	_	_
 59	;	;	PUNCT	_	_	62	punct	_	_
@@ -17583,7 +17583,7 @@
 68	,	,	PUNCT	_	_	67	punct	_	_
 69	they	they	PRON	_	_	71	nsubj	_	_
 70	shall	shall	AUX	_	_	71	aux	_	_
-71	come	come	VERB	_	_	11	conj	_	_
+71	come	come	VERB	_	_	11	parataxis	_	_
 72	to	to	ADP	_	_	74	case	_	_
 73	the	the	DET	_	_	74	det	_	_
 74	knowledge	knowledge	NOUN	_	_	71	obl	_	_
@@ -19748,7 +19748,7 @@
 31	springs	spring	NOUN	_	_	29	obj	_	_
 32	,	,	PUNCT	_	_	20	punct	_	_
 33	it	it	PRON	_	_	34	nsubj	_	_
-34	began	begin	VERB	_	_	3	conj	_	_
+34	began	begin	VERB	_	_	5	ccomp	_	_
 35	to	to	PART	_	_	38	mark	_	_
 36	be	be	AUX	_	_	38	cop	_	_
 37	exceedingly	exceedingly	ADV	_	_	38	advmod	_	_
@@ -21257,7 +21257,7 @@
 19	that	that	SCONJ	_	_	22	mark	_	_
 20	I	I	PRON	_	_	22	nsubj	_	_
 21	might	might	AUX	_	_	22	aux	_	_
-22	make	make	VERB	_	_	9	advcl	_	_
+22	make	make	VERB	_	_	14	advcl	_	_
 23	tools	tool	NOUN	_	_	22	obj	_	_
 24	.	.	PUNCT	_	_	3	punct	_	_
 
@@ -22755,7 +22755,7 @@
 35	,	,	PUNCT	_	_	34	punct	_	_
 36	he	he	PRON	_	_	38	nsubj	_	_
 37	did	do	AUX	_	_	38	aux	_	_
-38	bring	bring	VERB	_	_	26	conj	_	_
+38	bring	bring	VERB	_	_	4	parataxis	_	_
 39	them	they	PRON	_	_	38	obj	_	_
 40	out	out	ADP	_	_	43	case	_	_
 41	of	of	ADP	_	_	43	case	_	_
@@ -24144,7 +24144,7 @@
 77	we	we	PRON	_	_	80	nsubj	_	_
 78	did	do	AUX	_	_	80	aux	_	_
 79	all	all	ADV	_	_	80	advmod	_	_
-80	go	go	VERB	_	_	45	conj	_	_
+80	go	go	VERB	_	_	45	parataxis	_	_
 81	down	down	ADP	_	_	80	compound:prt	_	_
 82	into	into	ADP	_	_	84	case	_	_
 83	the	the	DET	_	_	84	det	_	_
@@ -25468,7 +25468,7 @@
 79	,	,	PUNCT	_	_	78	punct	_	_
 80	more	more	ADV	_	_	81	advmod	_	_
 81	particularly	particularly	ADV	_	_	82	advmod	_	_
-82	made	make	VERB	_	_	52	conj	_	_
+82	made	make	VERB	_	_	3	parataxis	_	_
 83	mention	mention	NOUN	_	_	82	obj	_	_
 84	upon	upon	ADP	_	_	87	case	_	_
 85	the	the	DET	_	_	87	det	_	_
@@ -26483,7 +26483,7 @@
 26	people	person	NOUN	_	_	20	conj	_	_
 27	shall	shall	AUX	_	_	29	aux	_	_
 28	be	be	AUX	_	_	29	aux:pass	_	_
-29	blessed	bless	VERB	_	_	8	conj	_	_
+29	blessed	bless	VERB	_	_	8	parataxis	_	_
 30	.	.	PUNCT	_	_	8	punct	_	_
 
 # sent_id = 660
@@ -26819,7 +26819,7 @@
 33	broken	break	VERB	_	_	29	acl:relcl	_	_
 34	off	off	ADP	_	_	33	compound:prt	_	_
 35	;	;	PUNCT	_	_	36	punct	_	_
-36	hear	hear	VERB	_	_	9	conj	_	_
+36	hear	hear	VERB	_	_	9	parataxis	_	_
 37	ye	you	PRON	_	_	36	nsubj	_	_
 38	the	the	DET	_	_	39	det	_	_
 39	words	word	NOUN	_	_	36	obj	_	_
@@ -26838,7 +26838,7 @@
 52	Israel	Israel	PROPN	_	_	50	nmod	_	_
 53	,	,	PUNCT	_	_	55	punct	_	_
 54	and	and	CCONJ	_	_	55	cc	_	_
-55	liken	like	VERB	_	_	9	conj	_	_
+55	liken	like	VERB	_	_	36	conj	_	_
 56	them	they	PRON	_	_	55	obj	_	_
 57	unto	to	ADP	_	_	58	case	_	_
 58	yourselves	yourselves	PRON	_	_	55	obl	_	_
@@ -27586,7 +27586,7 @@
 39	go	go	VERB	_	_	36	acl:relcl	_	_
 40	,	,	PUNCT	_	_	22	punct	_	_
 41	hath	have	AUX	_	_	42	aux	_	_
-42	done	do	VERB	_	_	18	conj	_	_
+42	done	do	VERB	_	_	18	parataxis	_	_
 43	it	it	PRON	_	_	42	obj	_	_
 44	.	.	PUNCT	_	_	3	punct	_	_
 
@@ -30089,7 +30089,7 @@
 28	of	of	ADP	_	_	29	case	_	_
 29	smoke	smoke	NOUN	_	_	27	nmod	_	_
 30	must	must	AUX	_	_	31	aux	_	_
-31	come	come	VERB	_	_	7	conj	_	_
+31	come	come	VERB	_	_	16	parataxis	_	_
 32	;	;	PUNCT	_	_	36	punct	_	_
 33	and	and	CCONJ	_	_	40	cc	_	_
 34	it	it	PRON	_	_	40	nsubj	_	_
