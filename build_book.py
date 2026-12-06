@@ -955,6 +955,15 @@ IRREGULAR_PAST = {
     # propagate the past-tense swap from V1 (Alma 33:19 'did look and live'
     # rendered as 'looked and live' instead of 'looked and lived').
     'live': 'lived', 'die': 'died', 'serve': 'served', 'love': 'loved',
+    # Every remaining second verb of a 'did V1 and V2' chain in the corpus (Stan 2026-12-06: 1 Ne 8:11 'did go forth and
+    # partake' rendered 'went forth and partake'). Found by 5-machinery/scripts/did_chain_census.py from the live parse: a
+    # bare VERB that is a conj of a verb carrying 'did', with no auxiliary or subject of its own. Rerun it after a text or
+    # parse change; it lists any lemma still missing. ('slew' is already past; 3 Ne 19:33 'do bear' is an auxiliary.)
+    'partake': 'partook', 'pray': 'prayed', 'bless': 'blessed', 'complain': 'complained', 'progress': 'progressed',
+    'afflict': 'afflicted', 'doom': 'doomed', 'strengthen': 'strengthened', 'defend': 'defended', 'defeat': 'defeated',
+    'protect': 'protected', 'maintain': 'maintained', 'observe': 'observed', 'spin': 'spun', 'support': 'supported',
+    'glorify': 'glorified', 'unite': 'united', 'destroy': 'destroyed', 'appear': 'appeared', 'wish': 'wished',
+    'join': 'joined', 'catch': 'caught', 'praise': 'praised', 'glory': 'gloried', 'sell': 'sold',
 }
 
 # ============================================================================

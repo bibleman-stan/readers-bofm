@@ -1,6 +1,6 @@
 # Seams and w37: what the parse can see, and what a simulation would take (2026-12-02)
 
-**Asked by:** atu-nlp-wiki (w37, [the seam page](../../../work/atu-nlp-wiki/wiki/seam.md)), at Stan's request "so we're on the same page". This is scoping only. Nothing in the edition changes.
+**Asked by:** atu-nlp-wiki (w37, the wiki's seam page), at Stan's request "so we're on the same page". This is scoping only. Nothing in the edition changes.
 **Instrument:** `5-machinery/scripts/seam_probe.py`. It reads the v0 parse and the published lines. It is revised to the wiki's 2504cdf / 603d832 wording; the first counts are in commit f83e75a.
 
 It is calibrated (m23). The calibration must:

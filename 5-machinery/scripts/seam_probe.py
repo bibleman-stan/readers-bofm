@@ -135,8 +135,7 @@ def gapped_conjoin(k, by, kids):
     ks = kids.get(k, [])
     if any(rel_(c) in ("cop", "aux") for c in ks) or not any(rel_(c) == "orphan" for c in ks):
         return False
-    if (t.form or "").lower() in APPENDED_DEM and t.upos == "PRON" and not any(
-            rel_(c) not in ("cc", "punct", "det", "orphan", "advmod") for c in ks):
+    if appended_clause(k, by, kids):          # w146 (a)(1)'s appended clause - the one detector, shared with SEAM_W146
         return False
     g_ = int(t.head)
     pred = lambda x: by[x].upos in ("VERB", "AUX") or any(rel_(c) == "cop" for c in kids.get(x, []))
@@ -186,6 +185,9 @@ def clause_conjunct(k, by, kids):
     ck = kids.get(k, [])
     if complement_conjunct(k, by, kids) or shares_later_argument(k, by, kids):
         return False
+    # SEAM_W146 (w146 (a)(1)): an appended "and this / that" (+ be) + adverbial is a clause conjunct, S-a
+    if APPENDED_S_A and appended_clause(k, by, kids):
+        return True
     # F1, behold-through
     if (t.lemma or "").lower() == "behold" and not any((by[c].deprel or "").startswith(("nsubj", "obj")) for c in ck):
         for c in ck:
@@ -212,6 +214,51 @@ def clause_conjunct(k, by, kids):
     return False
 
 
+# SEAM_W146 part def (atu-nlp-wiki w146 (a)): seam_sim sets this to its w146 reading of the complement conjunct when the switch
+# is on - the test reads seam_sim's speech-frame helpers (SPEECH_VERBS, _quote_root, the performative frame, _interrogative)
+COMPLEMENT_W146 = None
+# SEAM_W146 part appended: seam_sim sets this True - w146 (a)(1)'s appended clause is a clause conjunct (S-a)
+APPENDED_S_A = False
+
+
+def appended_clause(k, by, kids):
+    """w146 (a)(1): the conjunct k is an appended clause, "and this / that" (+ be) + an adverbial (APPENDED_DEM above) - the
+    one detector, read by SEAM_W146 (the clause is S-a, and no complement conjunct) and by the remnant test (gapped_conjoin
+    (1): no gapped conjoin; its own test, from gate-misreads cfe138f, is the first shape here, verbatim). Three parse shapes:
+    (a) UD's elliptical shape - the demonstrative heads the conjunct and the rest are its orphans ("and this because the
+        kingdom had been conferred upon none", Mosiah 25:13; "and this that the word might be fulfilled", Alma 7:11);
+    (b) the demonstrative heads with an adverbial of its own ("and this because of their iniquities");
+    (c) the folded shape - a head with no verb of its own but be, whose subject is the demonstrative opening the conjunct,
+        with an adverbial after it ("and this because of your iniquities": iniquities, this nsubj, because case; 1 Ne 3:29)."""
+    rel_ = lambda c: (by[c].deprel or "").split(":")[0]
+    t = by.get(k)
+    if t is None:
+        return False
+    ks = kids.get(k, [])
+    dem_ = lambda j: by[j].upos in ("PRON", "DET") and (by[j].form or "").lower() in APPENDED_DEM
+    if (t.form or "").lower() in APPENDED_DEM and t.upos == "PRON" and any(rel_(c) == "orphan" for c in ks) and not any(
+            rel_(c) not in ("cc", "punct", "det", "orphan", "advmod") for c in ks):
+        return True                                                                   # (a)
+    dem = k if dem_(k) else next((c for c in ks if rel_(c) == "nsubj" and dem_(c)), None)
+    if dem is None or any(c < dem and rel_(c) not in ("cc", "punct", "advmod", "det") for c in ks if c != dem):
+        return False
+    # "and this / and that": a coordinator opens it; and no relative's conjunct ("unto you that are of the church, that are
+    # the peaceable followers of Christ", Moroni 7:3 - the relative "that")
+    if not any(rel_(c) == "cc" and c < dem for c in ks):
+        return False
+    r = k
+    while rel_(r) == "conj" and by[r].head and int(by[r].head) in by:
+        r = int(by[r].head)
+    if (by[r].deprel or "") == "acl:relcl":
+        return False
+    if t.upos == "VERB" or (t.upos == "AUX" and (t.lemma or "").lower() != "be") or any(
+            rel_(c) == "aux" and (by[c].lemma or "").lower() != "be" for c in ks):
+        return False
+    if dem == k:                                                                     # (b): the demonstrative's own adverbial
+        return any(c > dem and rel_(c) in ("case", "mark", "obl", "advmod", "advcl", "nmod") for c in ks)
+    return any(c > dem and rel_(c) in ("case", "mark", "obl", "advmod", "advcl") for c in ks)   # (c): not a noun's own modifier
+
+
 def complement_conjunct(k, by, kids):
     """w140 (a) (atu-nlp-wiki w140 (a), framework FW-SEAM-SA, atu-method 54260da; Stan 2026-12-05 "w140-a"): the
     coordination k belongs to has, as its first member, a verb's object or complement clause (obj / ccomp / xcomp), so k
@@ -220,6 +267,8 @@ def complement_conjunct(k, by, kids):
     me" (two content clauses of a thought verb). a73's "it came to pass (that)" is no verb with its complement (framework
     l.35, as SEAM_G7 reads it): "And it came to pass that the people were more angry …, / and they cried out" (Alma
     10:24) keeps its clause conjunct."""
+    if COMPLEMENT_W146 is not None:
+        return COMPLEMENT_W146(k, by, kids)
     r = k
     while (by[r].deprel or "").startswith("conj") and by[r].head and int(by[r].head) in by:
         r = int(by[r].head)
