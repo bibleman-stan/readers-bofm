@@ -1974,6 +1974,10 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         hit = w142_bar(w1, w2, by, kids)
         if hit:
             return hit
+    if W164:
+        hit = w164_bar(w1, w2, by, kids)
+        if hit:
+            return hit
     if W108:
         hit = w108_bar(w1, w2, by, kids)
         if hit:
@@ -4148,6 +4152,80 @@ def w142_review_check(out, sents, band):
                 W142_REVIEW.add((CURRENT_VERSE, band))
 
 
+# SEAM_W164 (default off; atu-nlp-wiki w164 (a), w167 (a), w165 (a), audited 52be987; carried in framework FW-BAR-COMP,
+# atu-method 1bc8731): FW-BAR-COMP's prepositional-object list. The canon (FW-BAR-COMP, graded list): "Added by atu-nlp-wiki
+# w164 (a) ... sourced, leave unto (2 Ne 4:9 ...), resolve upon (Alma 52:21, 54:3 ...), wait for (2 Ne 6:13 ...), and grant
+# unto (Alma 12:9 ...), already listed by readers-bofm, now sourced; carried, the wiki's analysis, stand before (Alma 24:15,
+# 3 Ne 28:31 ...), rejoice over (Alma 48:25 ...) and attain to (Jacob 4:12 ...). A join weight, not a bar: awake to, make
+# unto/to, beg for, reign over, rest for, sorrow for, stand against. ... approach + its place phrase (towards, Alma 49:1;
+# near, Alma 50:5) is a carried bar too (atu-nlp-wiki w167 (a) ...). The listed pairs are barred in the passive too
+# (atu-nlp-wiki w165 (a) ...): deprive of (Alma 6:5), confine to (Alma 7:1), fill with (Alma 22:31, Moroni 7:48), cover with
+# (Ether 14:21), and compare ... unto (1 Ne 10:12, 15:12) by w119's carry ... This lifts w142's active-only limit for these
+# pairs only, not w112's passive. Unlisted passives (people with Mosiah 8:8, consign to Alma 42:1, raise to Alma 11:45,
+# receive into Alma 40:12, rack with Mormon 9:3) stay in review."
+# Site, as required_pp reads a listed verb (framework l.42ff): the verb's FIRST prepositional phrase after it (its own obl,
+# not a by-agent, not a time phrase), when that phrase's preposition (its case / fixed word, by form: the parse lemmatizes
+# "unto" as "to") is the listed one; the break falls anywhere between the verb and that preposition. The bar pairs hold in
+# either voice ([ours]: w165's "the listed pairs are barred in the passive too"; for deprive of / confine to / compare unto
+# the active is FW-BAR-COMP's list itself); fill with / cover with in the active stay W142's (object then with), so here they
+# bar the passive only - w165's lift of w142's active-only limit, these pairs only. The weight pairs take a join weight of
+# the join-default's size (-2, FW-KEEP-JD's magnitude; [ours]: the canon names no size) at the same site, either voice.
+# Lemmas are the parse's: "begged" / "begging" are lemmatized "begg" (Mosiah 4:20), a parse gap (lever 2), not patched here
+W164 = os.environ.get("SEAM_W164", "0") == "1"
+W164_BAR = {"leave": {"unto"}, "resolve": {"upon"}, "wait": {"for"}, "grant": {"unto"}, "stand": {"before"},
+            "rejoice": {"over"}, "attain": {"to"}, "approach": {"towards", "toward", "near"},
+            "deprive": {"of"}, "confine": {"to"}, "compare": {"unto", "like"}, "fill": {"with"}, "cover": {"with"}}
+W164_PASSIVE_ONLY = {"fill", "cover"}       # the active is W142's (object + with)
+W164_WEIGHT = {"awake": {"to"}, "make": {"unto", "to"}, "beg": {"for"}, "reign": {"over"}, "rest": {"for"},
+               "sorrow": {"for"}, "stand": {"against"}}
+W164_W = 2
+W164_LOG = set()          # (verse, band, kind, verb lemma, preposition): every bar / weight the list fired
+
+
+def _w164_sites(by, kids, table, passive_only=frozenset()):
+    """{preposition-token id: (verb id, lemma, preposition)} for each verb in `table` whose first prepositional phrase
+    after it opens on a listed preposition"""
+    out = {}
+    for vid, v in by.items():
+        lem = (v.lemma or "").lower()
+        if v.upos not in ("VERB", "AUX") or lem not in table:
+            continue
+        if lem in passive_only and not _w142_passive(vid, by, kids):
+            continue
+        post = sorted(c for c in kids.get(vid, []) if c > vid and (by[c].deprel or "").split(":")[0] == "obl"
+                      and (by[c].deprel or "") != "obl:agent" and slot_of(c, by, kids) != "time"
+                      and any((by[m].deprel or "") in ("case", "fixed") for m in kids.get(c, [])))
+        if not post:
+            continue
+        c = post[0]
+        cs = sorted(m for m in kids.get(c, []) if (by[m].deprel or "") in ("case", "fixed") and m > vid)
+        if cs and (by[cs[0]].form or "").lower() in table[lem]:
+            out[cs[0]] = (vid, lem, (by[cs[0]].form or "").lower())
+    return out
+
+
+def w164_bar(w1, w2, by, kids):
+    """The w164 / w165 / w167 bar: a listed verb on the first line, the listed preposition of its first phrase on the second."""
+    ids1 = {int(x.id) for x in w1 if x.id and by.get(int(x.id)) is x}
+    ids2 = {int(x.id) for x in w2 if x.id and by.get(int(x.id)) is x}
+    for m, (vid, lem, prep) in _w164_sites(by, kids, W164_BAR, W164_PASSIVE_ONLY).items():
+        if vid in ids1 and m in ids2:
+            W164_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "bar", lem, prep))
+            return (f"[grammar] a verb is cut from its prepositional object (FW-BAR-COMP, w164 (a) / w165 (a) / w167 (a): "
+                    f"{lem} / {prep})")
+    return None
+
+
+def w164_weight(w1, w2, by, kids):
+    """The w164 (a) join weight pairs at the same site: (lemma, preposition) or None."""
+    ids1 = {int(x.id) for x in w1 if x.id and by.get(int(x.id)) is x}
+    ids2 = {int(x.id) for x in w2 if x.id and by.get(int(x.id)) is x}
+    for m, (vid, lem, prep) in _w164_sites(by, kids, W164_WEIGHT).items():
+        if vid in ids1 and m in ids2:
+            return lem, prep
+    return None
+
+
 # SEAM_W108 (default off): FW-BAR-COMP "reaches an extraposed subject next to its predicate" (atu-nlp-wiki w108 (b), audited
 # b13d4bc; Stan 2026-12-05: "'it is expedient' or whatever, to me, doesn't pass the 'i am an ATU' bar"): "it is expedient /
 # that …" never breaks, for a that-, to- or if-clause after anticipatory 'it' (Quirk p.89; §18.33 p.1391 "the POSTPONED
@@ -5362,6 +5440,12 @@ def score(v, a, o, b, tys, s, i):
                                      f"outer bound ({syl_} syllables): a join weight at its but seam (-{W157_W})"))
             else:
                 W157_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "but past the bound (no weight)", txt_))
+    # SEAM_W164 (w164 (a)): a W-graded verb's first prepositional phrase takes a join weight, not a bar
+    if W164:
+        wp_ = w164_weight(w1, w2, by, kids)
+        if wp_:
+            W164_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "weight", wp_[0], wp_[1]))
+            wts.append((-W164_W, f"[FW-BAR-COMP, w164 (a)] {wp_[0]} … {wp_[1]}: a join weight, not a bar (-{W164_W})"))
     # SEAM_GAP_FLOOR (FW-TEST-FWD, m37 (b); FW-BAR-CLOSURE): no line opens on a single remnant of a gapped clause
     if GAP_FLOOR:
         gk_ = gap_single_remnant(h, by, kids, {id(x) for x in second})
@@ -10324,6 +10408,45 @@ def calibrate_new(get):
         assert within_bound("Wherefore, I shall give commandment unto my seed, that they shall not occupy these plates with "
                                      "things which are not of worth unto the children of men.".split()), \
             "calibration: SEAM_SYLLABLE_BOUND - 1 Ne 6:6 (26 words, 35 syllables) must be within the bound"
+    # SEAM_W164 (w164 (a), w167 (a), w165 (a); FW-BAR-COMP's prepositional-object list)
+    if W164:
+        def w164_at_(bk, cv, end, start):
+            """(candidates at the seam end / start, the w164 reasons among them) - the whole verse as one line"""
+            r_ = seam_why(bk, cv, end + " ", start)
+            return r_, [x for x in r_ if any("w164" in w or "w165" in w or "w167" in w for w in x[2])]
+        # must-finds (bars): Stan's Alma 48:25 "rejoice / over" (w164 (a)) and Alma 50:5 "approach / near" (w167 (a)); the
+        # sourced and carried pairs at their graded sites; the passives w165 (a) lists. Every candidate there is barred by
+        # the list (a site with no candidate cannot break: nothing to bar)
+        for bk_, cv_, end_, start_ in (("alma", (48, 25), "should rejoice", "over"), ("alma", (50, 5), "approach", "near"),
+                                       ("alma", (49, 1), "approaching", "towards"),
+                                       ("2nephi", (4, 9), "I leave", "unto"), ("alma", (52, 21), "resolved", "upon"),
+                                       ("2nephi", (6, 13), "who wait", "for"), ("alma", (24, 15), "stand", "before"),
+                                       ("jacob", (4, 12), "and attain", "to"),
+                                       ("alma", (6, 5), "deprived", "of"), ("alma", (7, 1), "confined", "to"),
+                                       ("alma", (22, 31), "filled", "with"), ("moroni", (7, 48), "filled", "with"),
+                                       ("ether", (14, 21), "covered", "with"), ("1nephi", (10, 12), "compared", "like"),
+                                       ("1nephi", (15, 12), "compared", "unto")):
+            r_, hit_ = w164_at_(bk_, cv_, end_, start_)
+            assert all(x[0] is None for x in r_) and (not r_ or hit_), \
+                f"calibration: SEAM_W164 must-find {bk_} {cv_} '{end_} / {start_}' must be barred by the list ({r_})"
+        # Alma 48:25's published break (an engine break) is gone in both bands
+        for band_ in BANDS:
+            out_, _rv = sim_("alma", (48, 25), band_)
+            assert not any(a_.rstrip(",;:").endswith("rejoice") and b_.startswith("over") for a_, b_ in zip(out_, out_[1:])), \
+                f"calibration: SEAM_W164 - Alma 48:25 ({band_}) must not break 'rejoice / over' ({out_})"
+        # weights, not bars: the W rows score a join weight and stay licensed (Alma 21:21 "reign / over", Mormon 5:11
+        # "sorrow / for", 3 Ne 3:3 "stand / against")
+        for bk_, cv_, end_, start_ in (("alma", (21, 21), "reign", "over"), ("mormon", (5, 11), "sorrow", "for"),
+                                       ("3nephi", (3, 3), "stand", "against")):
+            r_ = seam_why(bk_, cv_, end_ + " ", start_)
+            assert r_ and all(x[0] is not None and any("w164 (a)" in w and "join weight" in w for w in x[2]) for x in r_), \
+                f"calibration: SEAM_W164 weight {bk_} {cv_} '{end_} / {start_}' must be a join weight, not a bar ({r_})"
+        # must-nots: the unlisted passives stay in review, no bar (w165 (a)): Mosiah 8:8 "peopled / with", Alma 42:1
+        # "consigned / to"; and an active fill / cover with stays W142's, not this list's (1 Ne 6:6 occupy is W142's too)
+        for bk_, cv_, end_, start_ in (("mosiah", (8, 8), "peopled", "with"), ("alma", (42, 1), "consigned", "to")):
+            r_, hit_ = w164_at_(bk_, cv_, end_, start_)
+            assert not hit_, f"calibration: SEAM_W164 must-not {bk_} {cv_} '{end_} / {start_}' is unlisted ({r_})"
+        W164_LOG.clear()
     # SEAM_W142 (w142 (b); ledger W142_WITH_OBJECT_BAR)
     if W142:
         # must-find: 1 Ne 6:6 (pinned in final-pins.json; seam_sim never reads the pins) - "/ with things" barred; with
@@ -13480,6 +13603,11 @@ def main():
         freed = sorted({r for r in W156_FREED if r[0]}, key=str)
         print(f"SEAM_W156: the degree-correlative weight reached {len(rows)} seam-scorings in {len({r[0] for r in rows})} verses "
               f"(w156-sites.txt); {len(freed)} verse-bands kept a within-bound line from the 25-word proxy's forced split")
+    if W164:
+        rows = sorted({r for r in W164_LOG if r[0]}, key=str)
+        (out_dir / "w164-sites.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_W164: the prepositional-object list fired at {len(rows)} seam-scorings in {len({r[0] for r in rows})} "
+              f"verses (bars {sum(r[2] == 'bar' for r in rows)}, weights {sum(r[2] == 'weight' for r in rows)}; w164-sites.txt)")
     if TITLE_NAME:
         rows = sorted({r for r in TITLE_NAME_REACH if r[0]}, key=str)
         (out_dir / "title-name-reach.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
