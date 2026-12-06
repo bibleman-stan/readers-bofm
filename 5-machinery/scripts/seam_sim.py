@@ -3037,7 +3037,10 @@ _PRON12 = {"i", "me", "we", "us", "thou", "thee", "ye", "you"}
 W130 = os.environ.get("SEAM_W130", "0") == "1"
 _W130_AMP = {"especially", "even", "yea", "namely"}   # the engine's own amplifier list (w53, a1): never joined by w130
 W130_SYL_LOG = set()   # (verse, band, phrase): a w130 join on a span past the 25-word proxy but within 35 syllables (w152)
-W130_UNFORCED = set()  # (verse, band): a span past the proxy, within 35 syllables, holding a w130 join - not force-split
+# SEAM_W130_SHELL (default on with SEAM_W130): the content-clause noun's exemption from w130's new-referent exclusion
+# (_w148_shell, w152 (a); our reading, held for the wiki's read of FW-MOT-REF). Off = the exclusion as before w148
+W130_SHELL = os.environ.get("SEAM_W130_SHELL", "1") == "1"
+W130_SHELL_LOG = set()  # (verse, band, phrase): a w130 join the exemption alone releases (the "a / an" would exclude it)
 
 
 def _w130_phrase(w2, h, by, kids):
@@ -3937,6 +3940,13 @@ def frame_edge_at(i, by, kids, span):
 # main clause: outer_open (3)) - not duplicated here. The input's own breaks at a site join (frame_input_join)
 FRAME_JOIN = os.environ.get("SEAM_FRAME_JOIN", "0") == "1"
 SYLLABLE_BOUND = os.environ.get("SEAM_SYLLABLE_BOUND", "0") == "1"   # the outer bound in syllables (split_line)
+
+
+def within_bound(words):
+    """FW-SIZE-OUTER: is a line of these words within the outer bound - 35 syllables (W102_SYL), the frame-marker not counted,
+    exactly 35 within; nothing else (atu-method). The one syllable-bound test: SEAM_SYLLABLE_BOUND's forced-split exemption
+    and SEAM_W130's span test both read it."""
+    return line_syllables(words) <= W102_SYL
 FRAME_JOIN_LOG = set()      # (verse, band, kind, frame words, main-clause words): a seam the frame join held (scored)
 FRAME_JOIN_INPUT = set()    # (verse, kind, break shown): an input break joined at a frame site
 FRAME_JD_TAG = "FRAME_JD"   # marks the frame join-default in a seam's reasons (no length-lowered threshold)
@@ -4805,14 +4815,14 @@ def score(v, a, o, b, tys, s, i):
         sc -= W99_LEAN; why.append(f"[w99 / w87 (b)] a before / after defining a time noun, ending its clause: the defining lean (-{W99_LEAN})")
     # SEAM_W130 (w130 / w126): below the outer bound, a trailing adjunct phrase that predicates nothing is not broken off
     # on length or seam typing alone - unless a motivation of its own fires there (D4, D5, a new referent, S-f, S-c)
-    # w152 (a) / w145 (a) (OUTER_BOUND_WORD_PROXY): "below the outer bound" counts syllables too - FW-SIZE-OUTER's 35, the
-    # frame-marker not counted, exactly 35 within - so a line past the 25-word proxy but within 35 syllables is below it here
-    # (Mosiah 18:10's joined line, 26 words / 35 syllables; 1 Ne 7:12's, 27 / 33). Past the bound is past BOTH, as
-    # SEAM_OUTER_ATU reads it (the interim W102 (B) reading): a line within the proxy but over 35 syllables keeps w130 as
-    # before (Mosiah 18:13 "having authority from the Almighty God, as a testimony that …" is joined on a 23-word, 38-syllable
-    # span; the syllable count alone would take that break, a must-find of the same ruling)
+    # w152 (a) / w145 (a) (OUTER_BOUND_WORD_PROXY; atu-method's hold of 80e4b70, fix 2): "below the outer bound" is counted in
+    # SYLLABLES only - FW-SIZE-OUTER's 35, the frame-marker not counted, exactly 35 within - read through within_bound, the
+    # test SEAM_SYLLABLE_BOUND's forced-split exemption reads (one implementation). Within: Mosiah 18:10's joined line (26
+    # words / 35 syllables), 1 Ne 7:12's (27 / 33), Mosiah 18:13's "having authority from the Almighty God, as a testimony
+    # that …" (19 / 32). Past it, whatever its words: 3 Ne 2:18's 24-word line (43 syllables). A span past the 25-word proxy
+    # but within 35 syllables escapes the proxy's forced split only under SEAM_SYLLABLE_BOUND: SEAM_W130 is meant to run with it
     w130_n_ = len([x for x in v.toks(a, b) if x.upos != "PUNCT"]) if W130 else 0
-    if W130 and (w130_n_ <= OUTER or line_syllables([x.form for x in v.toks(a, b) if x.upos != "PUNCT"]) <= W102_SYL) \
+    if W130 and within_bound([x.form for x in v.toks(a, b) if x.upos != "PUNCT"]) \
             and _w130_phrase(w2, h, by, kids):
         w0_ = (w2[0].form or "").lower()
         # SEAM_EVEN_SLOT: "even" leaves the amplifier exclusion - w53's filled slot is typed S-c (excluded just below); the
@@ -4825,10 +4835,17 @@ def score(v, a, o, b, tys, s, i):
                 amp_ = _W130_AMP
                 W147_HELD_LOG.add((CURRENT_VERSE or "", sh_, " ".join(x.form or "" for x in w2)[:80]))
         excl_ = (tys & {"S-c", "S-f"}) or w0_ in amp_ or " ".join((x.form or "").lower() for x in w2[:2]) == "or rather" \
-            or (w0_ not in ("and", "but", "or") and w0_ == (w1[0].form or "").lower()) \
-            or any((x.form or "").lower() in ("a", "an") and (x.deprel or "") == "det"
-                   and not _w148_shell(x, by, kids) for x in w2[:4])
+            or (w0_ not in ("and", "but", "or") and w0_ == (w1[0].form or "").lower())
+        # FW-MOT-REF's stand-in (an "a / an" opening the phrase); the content-clause noun is exempt (w152 (a), our reading,
+        # held for the wiki's read of FW-MOT-REF: atu-method's hold of 80e4b70, fix 1). SEAM_W130_SHELL=0 turns the
+        # exemption off, so the joins it ALONE releases can be read off a build; W130_SHELL_LOG lists them per seam
+        arts_ = [x for x in w2[:4] if (x.form or "").lower() in ("a", "an") and (x.deprel or "") == "det"]
+        ref_plain_ = bool(arts_)
+        ref_ = any(not (W130_SHELL and _w148_shell(x, by, kids)) for x in arts_)
+        excl_ = excl_ or ref_
         if not excl_:
+            if ref_plain_:
+                W130_SHELL_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", " ".join(x.form or "" for x in w2)[:80]))
             if w130_n_ > OUTER:
                 W130_SYL_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", " ".join(x.form or "" for x in w2)[:80]))
             return None, 0, ["[w130] a trailing adjunct phrase that predicates nothing joins its line (below the outer bound)"]
@@ -5681,7 +5698,7 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     # line past the 25-word proxy but within 35 syllables keeps the top pressure and is never FORCED to split - the interim
     # departure from w59 (a) below (W102 (B), OUTER_ATU's proxy band) is retired under the switch. Ordinary scoring may still
     # split such a line (w37 (5)); past 35 syllables p stays None (forced; OUTER_ATU's complete-ATU rule)
-    if SYLLABLE_BOUND and p is None and line_syllables(span_words) <= W102_SYL:
+    if SYLLABLE_BOUND and p is None and within_bound(span_words):
         p = BANDS[band][-1][1]
     # SEAM_W102: past the bound only above 35 syllables; a line within it keeps the top pressure, never a forced split
     w102_review = False
@@ -5711,15 +5728,6 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     # SEAM_OUTER_ATU: the canon's bound is 35 syllables (FW-SIZE-OUTER; the frame-marker not counted); a line past the 25-word
     # proxy but within 35 syllables keeps the proxy's forced split (the interim W102 (B) departure - Stan's Mosiah 18:9 line,
     # 26 words / 31 syllables, splits "…ye may be in, / even until death" only so)
-    # SEAM_W130 (w152 (a)): a span past the 25-word proxy but within 35 syllables is within the bound. Where w130 joins a
-    # trailing phrase in it, the proxy's forced split does not reach it either - the line takes the top pressure and the
-    # ordinary score, so the refused seam is not traded for a forced cut elsewhere (Hel 16:12 "and do more / and more of
-    # that which …", Alma 1:14 "by Mosiah, / our last king" in the build without this). Elsewhere the proxy stands (W102 (B))
-    if W130 and p is None and text_words > OUTER and line_syllables(span_words) <= W102_SYL and any(
-            a < o_ < b and any("[w130]" in w_ for w_ in score(v, a, o_, b, tys_, s_, i_)[2])
-            for o_, tys_, s_, i_ in v.cands):
-        p = BANDS[band][-1][1]
-        W130_UNFORCED.add((CURRENT_VERSE or "", CURRENT_BAND or ""))
     outer_past = OUTER_ATU and p is None and line_syllables(span_words) > W102_SYL
     sa_under = SA_ON("under") and p == 0          # m87: under the span only clause seams are tried
     if (p == 0 and not sa_under) or depth > 12:
@@ -8180,13 +8188,38 @@ def calibrate_new(get):
                 return [al(x) for x in simulate(*get(bk, cv), band)[0]]
             finally:
                 globals()["W130"] = True; globals()["CURRENT_VERSE"] = None
+        # the bound is syllables only (FW-SIZE-OUTER; atu-method's hold of 80e4b70, fix 2), by the engine's one counter
+        for words_, want_, past_ in (
+                ("what have you against being baptized in the name of the Lord, as a witness before him that ye have "
+                 "entered into a covenant with him,", 35, False),                                   # Mosiah 18:10
+                ("having authority from the Almighty God, as a testimony that ye have entered into a covenant to serve "
+                 "him", None, False),                                                               # Mosiah 18:13
+                ("and because of the wickedness of the people of Nephi, and their many contentions and dissensions, the "
+                 "Gadianton robbers did gain many advantages over them.", 43, True)):               # 3 Ne 2:18, 24 words
+            n_ = line_syllables(words_.split())
+            assert (want_ is None or n_ == want_) and (n_ > W102_SYL) == past_, \
+                f"calibration: SEAM_W130 - '{words_[:40]}…' is {n_} syllables (want {want_}, past the bound {past_})"
+        # Mosiah 18:13: its input line (32 words) is past the bound, and so is the 23-word span "Helam, I baptize thee, …
+        # serve him" (38 syllables), where w130 does not act; its w148 join is asserted within the bound, on the 19-word,
+        # 32-syllable span it heads (as 1 Ne 3:24's below) - both bands
+        if W130_SHELL:
+            lines_, sents_ = get("mosiah", (18, 13))
+            j_ = " ".join(lines_)
+            a_ = len(al(j_[:j_.index("having authority")])); b_ = len(al(j_[:j_.index("serve him") + len("serve him")]))
+            o_t = len(al(j_[:j_.index("as a testimony")]))
+            for band_ in BANDS:
+                globals()["CURRENT_VERSE"] = "mosiah 18:13"; globals()["CURRENT_BAND"] = band_
+                pieces_ = split_line(Verse([j_], sents_), a_, b_, band_)
+                globals()["CURRENT_VERSE"] = None
+                assert not any(pa == o_t for pa, pb, _ in pieces_[1:]), \
+                    f"calibration: SEAM_W130 / w148 - Mosiah 18:13 'God, / as a testimony' must join within the bound ({band_}: {pieces_})"
         # must-join (w152 (a), Stan's withdrawn 2026-12-02 break): Mosiah 18:10's phrase stays on its line - 26 words / 35
         # syllables, past the 25-word proxy, within the bound; the w148 releases (a content clause inside the noun) and w145's
         # 1 Ne 7:12 "according to his will, / for the children of men" (27 words / 33 syllables) join, both bands. Hel 16:5
-        # "/ to the intent that they might believe" was already joined in the build: it must stay so
+        # "/ to the intent that they might believe" was already joined in the build: it must stay so. The content-clause
+        # sites with an "a / an" need the new-referent exemption (SEAM_W130_SHELL): asserted only with it on
         w148_finds_ = (("mosiah", (18, 10), "as a witness before him that ye have entered",
                         "being baptized in the name of the lord as a witness before him that ye have entered into a covenant with him"),
-                       ("mosiah", (18, 13), "as a testimony that ye have entered", None),
                        ("mosiah", (21, 35), "as a witness and a testimony that", None),
                        ("alma", (24, 16), "as a testimony that we have never used them", None),
                        ("alma", (30, 41), "as a testimony that these things are true", None),
@@ -8197,6 +8230,8 @@ def calibrate_new(get):
                        ("helaman", (16, 5), "to the intent that they might believe", None),
                        ("1nephi", (7, 12), "for the children of men", "according to his will for the children of men"))
         for bk_, cv_, phrase_, whole_ in w148_finds_:
+            if not W130_SHELL and bk_ != "helaman" and bk_ != "1nephi":
+                continue
             for band_ in BANDS:
                 on_ = w130_lines_(bk_, cv_, band_)
                 assert not any(x.startswith(al(phrase_)) for x in on_), \
@@ -10940,7 +10975,7 @@ def main():
             raise
         print(f"REACH MODE - CALIBRATION CONFLICT (a finding, not a pass; later calibrations not run): {e}")
     # the fold re-gate's three switches: rows a calibration probe left (under whatever CURRENT_VERSE it set) are not the run's
-    for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, W130_SYL_LOG, W130_UNFORCED):
+    for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, W130_SYL_LOG, W130_SHELL_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -11053,8 +11088,11 @@ def main():
         rows = sorted({r for r in W130_SYL_LOG if r[0]}, key=str)
         (out_dir / "w130-syllable-bound.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_W130: {len(rows)} joins on a span past the 25-word proxy but within 35 syllables, in "
-              f"{len({r[0] for r in rows})} verses (w130-syllable-bound.txt; w152 (a)); "
-              f"{len({v_ for v_, b_ in W130_UNFORCED if v_ and b_ == 'oral'})} oral verses kept from the proxy's forced split")
+              f"{len({r[0] for r in rows})} verses (w130-syllable-bound.txt; w152 (a); SEAM_SYLLABLE_BOUND={'1' if SYLLABLE_BOUND else '0'})")
+        rows = sorted({r for r in W130_SHELL_LOG if r[0]}, key=str)
+        (out_dir / "w130-shell.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_W130: the content-clause noun's new-referent exemption (SEAM_W130_SHELL={'1' if W130_SHELL else '0'}) "
+              f"released {len(rows)} seam joins in {len({r[0] for r in rows})} verses (w130-shell.txt; held for the wiki)")
     if TITLE_NAME:
         rows = sorted({r for r in TITLE_NAME_REACH if r[0]}, key=str)
         (out_dir / "title-name-reach.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
