@@ -9504,6 +9504,12 @@ def _bare_topic_side(w1, o, v):
         seen.add(int(d.id)); d = by_[int(d.head)]
     if (d.deprel or "").split(":")[0] != "dislocated" or _address_like_fix(d, v):
         return False
+    # a series topic (three or more members) is not (T)'s: its member seams are S-b (FW-SEAM-SB, "between coordinated
+    # members"), weighted alike by w48, and whether the whole series may stand before its resumption is a wiki question, not
+    # code (atu-method's gate of 835a5b8; Mosiah 18:30 "yea, the place of Mormon, / the waters of Mormon, / the forest of
+    # Mormon, / how beautiful are they"). w128 (ii) governs a single or paired topic's seam to its resumption
+    if sum(1 for c in kids_.get(int(d.id), []) if (by_[c].deprel or "").split(":")[0] in ("conj", "appos")) >= 2:
+        return False
     if any(x.upos in ("VERB", "AUX") or (x.deprel or "").split(":")[0] in _ADDR_CLAUSAL for x in top):
         return False                    # w128 (i): the topic's line carries a predication of its own
     if any((by_[c].deprel or "").split(":")[0] == "appos" and c in ids for c in kids_.get(int(d.id), [])):
@@ -14197,6 +14203,18 @@ def calibrate_new(get):
             assert "plates of Nephi, / which contain" in " / ".join(out), \
                 f"calibration: SEAM_BAR_ADDRESS_FIX2 (T) must not join Mosiah 1:6's topic past the bound ({out})"
             res2_.append("T-not mosiah 1:6")
+            # must-not of (T) (atu-method's gate of 835a5b8): a series topic's member seams are S-b, not (T)'s - Mosiah 18:30's
+            # member lines stay, and the verse lays out exactly as with FIX2 off
+            lines_, sents_, out = ba_out("mosiah", (18, 30))
+            assert "yea, the place of Mormon, / the waters of Mormon, / the forest of Mormon," in " / ".join(out), \
+                f"calibration: SEAM_BAR_ADDRESS_FIX2 (T) must not join Mosiah 18:30's series topic members ({out})"
+            globals()["BAR_ADDRESS_FIX2"] = False
+            try:
+                out_off = simulate(lines_, sents_, "oral")[0]
+            finally:
+                globals()["BAR_ADDRESS_FIX2"] = True
+            assert out == out_off, f"calibration: SEAM_BAR_ADDRESS_FIX2 must leave Mosiah 18:30 as FIX2 off lays it out ({out} vs {out_off})"
+            res2_.append("T-not mosiah 18:30 (= FIX2 off)")
             print(f"calibration: SEAM_BAR_ADDRESS_FIX2 - {len(res2_)} checks pass: " + ", ".join(res2_))
             # the gate's other must-nots belong to other classes: reported each run, not asserted
             for bk, cv, bad, cls in (
