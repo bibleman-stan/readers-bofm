@@ -79,9 +79,15 @@ def clause_conjunct(k, by, kids):
         a fronted adverbial - the seam opens the clause (Alma 11:39: a second nsubj "all things which in them are" before
         "he is the beginning" is no clause opening; 1 Ne 1:6's fronted "because of the things" is).
     (6) the verbless "and this / that because | for"; "wo unto X" is typed through seam_sim's repair_wo_clause.
-    F2 (gapped / NP conjuncts) is removed: those stay S-b, licensed (l.301, m37 (a))."""
+    F2 (gapped / NP conjuncts) is removed: those stay S-b, licensed (l.301, m37 (a)).
+    w140 (a) (FW-SEAM-SA, atu-method 54260da): a conjunct whose first member is a verb's object or complement clause is no
+        clause conjunct - its seam is S-b, a break between coordinated complements, and FW-WT-PAIR decides it.
+    Class (a) (atu-method's gate 2026-12-05, ledger CONJ_CLAUSE_SUBJECTLESS_BREAK): a conjunct that its governor's own
+        subject or object follows shares that argument with it - the seam does not open a clause."""
     t = by[k]
     ck = kids.get(k, [])
+    if complement_conjunct(k, by, kids) or shares_later_argument(k, by, kids):
+        return False
     # F1, behold-through
     if (t.lemma or "").lower() == "behold" and not any((by[c].deprel or "").startswith(("nsubj", "obj")) for c in ck):
         for c in ck:
@@ -106,6 +112,39 @@ def clause_conjunct(k, by, kids):
     # is "licensed by §2 step 1 and taken like any other break" (framework l.301, m37 (a)) - typed S-b, decided by the
     # member and list weights
     return False
+
+
+def complement_conjunct(k, by, kids):
+    """w140 (a) (atu-nlp-wiki w140 (a), framework FW-SEAM-SA, atu-method 54260da; Stan 2026-12-05 "w140-a"): the
+    coordination k belongs to has, as its first member, a verb's object or complement clause (obj / ccomp / xcomp), so k
+    is one of the verb's complements, not a clause conjunct: 1 Ne 3:25 "when Laban saw our property, and that it was
+    exceedingly great" (a noun phrase + a content clause), 1 Ne 4:28 "they supposed it was Laban, and that he had slain
+    me" (two content clauses of a thought verb). a73's "it came to pass (that)" is no verb with its complement (framework
+    l.35, as SEAM_G7 reads it): "And it came to pass that the people were more angry …, / and they cried out" (Alma
+    10:24) keeps its clause conjunct."""
+    r = k
+    while (by[r].deprel or "").startswith("conj") and by[r].head and int(by[r].head) in by:
+        r = int(by[r].head)
+    if r == k or (by[r].deprel or "").split(":")[0] not in ("obj", "ccomp", "xcomp"):
+        return False
+    g = by.get(int(by[r].head)) if by[r].head else None
+    return g is not None and g.upos in ("VERB", "AUX") and not frame_verb(int(g.id), by, kids)
+
+
+SHARED_ARG = ("nsubj", "csubj", "obj", "iobj")
+
+
+def shares_later_argument(k, by, kids):
+    """Class (a) of atu-method's SEAM_CONJ_CLAUSE gate (2026-12-05): the conjunct k stands between the conjunct it
+    coordinates with and that conjunct's own subject or object - the argument comes after k's last word, so both
+    conjuncts frame it (right-node raising) and the seam before k opens no clause: Alma 34:13 "and then shall there be,
+    or it is expedient there should be, a stop to the shedding of blood" ("stop" is the subject of "be", after "or it is
+    expedient there should be")."""
+    g = int(by[k].head) if by[k].head else 0
+    if g not in by:
+        return False
+    end = max(_subtree(k, by, kids))
+    return any((by[c].deprel or "").split(":")[0] in SHARED_ARG and c > end for c in kids.get(g, []))
 
 
 FINITE_AUX = {"is", "are", "was", "were", "am", "art", "be", "shall", "will", "hath", "has", "have", "had", "did", "do", "doth",

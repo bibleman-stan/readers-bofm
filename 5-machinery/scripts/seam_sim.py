@@ -4354,7 +4354,26 @@ def score(v, a, o, b, tys, s, i):
         is_member = lambda k: (by[k].deprel or "").startswith("conj") and not (CONJ_CLAUSE and sp.clause_conjunct(k, by, kids))
         w84m = "member" in W84_PARTS and hh in by and (by[h].deprel or "").startswith("conj")
         ser = _w84_series(h, hh, by, kids) if w84m else None
-        if not CLAUSE_CONJ_NOW and hh in by and ((len(ser) >= 3) if w84m else sum(1 for k in kids[hh] if is_member(k)) >= 2):
+        series_ = hh in by and ((len(ser) >= 3) if w84m else sum(1 for k in kids[hh] if is_member(k)) >= 2)
+        # SEAM_CONJ_CLAUSE class (a) (atu-method's gate 2026-12-05, ledger CONJ_CLAUSE_SUBJECTLESS_BREAK; FW-SEAM-SA: "A
+        # conjunct without its own subject stays under the member rules"). With the switch off, a clause conjunct sat in the
+        # coordination's w48 pool, and its own shortness held its subjectless sisters by proxy; with the switch on it leaves
+        # (right: it is no member), and the hold went with it. What the member rules then say, at a subjectless member's seam
+        # in a coordination a clause conjunct has left (cc_left):
+        #  - a series of three or more phrase members: w48's all-or-none is read on the phrase members, the member being
+        #    broken off included ("and went over", Ether 7:4: a phrasal verb's particle (compound:prt) is part of its verb,
+        #    no phrase of the member's own - [ours], on this path only; the shipped test counts it under "compound"). A
+        #    verbal member's clausal content counts as its own (FW-WT-PAIR's "object, oblique or clausal complement";
+        #    atu-method's SEAM_W48_CLAUSE (a) ruling): Omni 1:26 "and continue in fasting and praying" can stand as a line;
+        #  - a pair (the clause conjunct "never counts toward a series' three", so two phrase members are left): FW-WT-PAIR,
+        #    weighed in the scoring as SEAM_PAIR_SCORE weighs it (PAIR_PEN) - each member within the bound, counted whole,
+        #    not both verbs with a complement (m107): 1 Ne 17:52 "they were confounded / and could not contend against me".
+        #    The post-layout pair join misses it (pair_site's same-part-of-speech test: "confounded" is a copular ADJ)
+        cc_left = CONJ_CLAUSE and not CLAUSE_CONJ_NOW and not w84m and not W48_MEMBER and hh in by and is_member(h) \
+            and any((by[k].deprel or "").startswith("conj") and not is_member(k) for k in kids[hh])
+        if cc_left and not series_ and _cc_pair_holds(hh, h, by, kids):
+            sc -= PAIR_PEN; why.append(f"[ours m106 / V2, w83] a short pair a clause conjunct has left stays on one line (-{PAIR_PEN})")
+        if not CLAUSE_CONJ_NOW and series_:
             sc += d4w(t, False); why.append("[ours] series of three or more (D4; the N=3+ cliff, w46) (+1)")
             if (id(s), hh, _cat(by[h])) in BROKEN_SERIES if w84m else (id(s), hh) in BROKEN_SERIES:
                 sc += W48; why.append(f"[ours w48] the series is already broken: members alike (+{W48})")
@@ -4375,17 +4394,24 @@ def score(v, a, o, b, tys, s, i):
                 return by[k].upos in ("NOUN", "PROPN", "PRON", "NUM") or any((by[c].deprel or "") == "case" for c in kids[k])
             pool = [h] if (W48_MEMBER and (by[h].deprel or "").startswith("conj") and int(by[h].head or 0) == hh) else \
                 ([] if W48_MEMBER else [k for k in (ser if w84m else kids[hh]) if (w84m or is_member(k)) and k != h])
+            if cc_left:      # class (a): the member being broken off is read too
+                pool = pool + [h]
             pool = [k for k in pool if not _own_subject(k, by, kids)]
             short = [k for k in pool
                      if not (first_det and not any((by[c].deprel or "") in DETS for c in kids[k]))
                      and (words(k) < MIN_SIDE or (W48_PHRASE and (not W48_NP or np_member(k)) and not any(
                          (by[c].deprel or "").split(":")[0] in ("nmod", "amod", "acl", "obl", "obj", "nummod", "compound")
                          and not (W84_PARTS & {"c", "cn", "poss"} and (by[c].deprel or "") == "nmod:poss")
-                         for c in kids[k]) and not _clausal_content(k, by, kids)))]
+                         and not (cc_left and (by[c].deprel or "") == "compound:prt")
+                         for c in kids[k]) and not _clausal_content(k, by, kids)
+                         and not (cc_left and _verb_clausal(k, by, kids))))]
             # SEAM_W48_PHRASE (on by default): a member with no phrase of its own cannot take a line either ("and in
             # all things", Mosiah 18:9, Stan's line). [ours] calibration on Stan's Mosiah 18:9 (w78); Levelt p.386
             # points the other way (listing intonation, one phrase per member); a weight, never more without a source
-            if short:
+            if short and cc_left:
+                sc -= 2; why.append("[ours w48 / w83] all or none, read on the phrase members a clause conjunct left "
+                                    "(the member broken off included): a member cannot stand as a line (-2)")
+            elif short:
                 sc -= 2; why.append("[ours w48] all or none: a member cannot stand as a line (-2)")
         # a member with a dependent of its own carries a separate idea unit: Marschall-2024 pp.153-154 (phrase-cola
         # "qualified by dependents" can "stand on their own as cola"; Hoek p.363 was the wrong citation - its ex. (7)
@@ -4975,7 +5001,10 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             # ("this valley, / firm and steadfast, and immovable" breaks no series, 1 Ne 2:10)
             if int(by[h].head) in by and any(k < h for k in _w84_series(h, int(by[h].head), by, _kids)):
                 BROKEN_SERIES.add((id(s), int(by[h].head), _cat(by[h])))
-        else:
+        elif not (CONJ_CLAUSE and sp.clause_conjunct(h, by, _kids)):
+            # SEAM_CONJ_CLAUSE class (a): a line end before a clause conjunct breaks no series - it is no member (FW-SEAM-SA:
+            # w48's series hold never applies to it; FW-MOT-D4 w84: a series is broken only by a line end between two of its
+            # own members), so it gives its subjectless sisters no "members alike" weight
             BROKEN_SERIES.add((id(s), int(by[h].head)))
     left = split_line(v, a, o, band, depth + 1)
     right = split_line(v, o, b, band, depth + 1)
@@ -6020,6 +6049,26 @@ def _clausal_content(k, by, kids):
     """SEAM_W48_CLAUSE (a): a verbal member k has a clausal dependent of its own."""
     return W48_CLAUSE and by[k].upos in ("VERB", "AUX") and any(
         (by[c].deprel or "").split(":")[0] in _CLAUSAL_CONTENT for c in kids.get(k, []))
+
+
+def _verb_clausal(k, by, kids):
+    """SEAM_CONJ_CLAUSE class (a): a verbal member k has a clausal dependent of its own (advcl / xcomp / ccomp) - its own
+    content in w48's phrase test where a clause conjunct has left the coordination (_clausal_content's reading, not gated
+    on SEAM_W48_CLAUSE there; Omni 1:26 "and continue in fasting and praying")."""
+    return by[k].upos in ("VERB", "AUX") and any(
+        (by[c].deprel or "").split(":")[0] in _CLAUSAL_CONTENT for c in kids.get(k, []))
+
+
+def _cc_pair_holds(r, h, by, kids):
+    """SEAM_CONJ_CLAUSE class (a): FW-WT-PAIR (2) on the pair (r, h) a clause conjunct's leaving has left - each member
+    within the bound (SEAM_PAIR_N, the shipped 6), counted whole (_member_words: subject, auxiliary, copula, subordinator
+    included, the coordinator left out), and not two verbs that each carry an object, oblique or clausal complement (m107,
+    V2: no motion exemption)."""
+    bound = PAIR_N or 6
+    verbal = lambda k: by[k].upos in ("VERB", "AUX") or any((by[c].deprel or "").split(":")[0] == "cop" for c in kids.get(k, []))
+    both_compl = verbal(r) and verbal(h) and all(
+        any((by[c].deprel or "").split(":")[0] in _COMPL for c in kids.get(m, [])) for m in (r, h))
+    return not both_compl and _member_words(r, by, kids) <= bound and _member_words(h, by, kids) <= bound
 
 
 def _own_subject(k, by, kids):
@@ -8123,6 +8172,59 @@ def calibrate_new(get):
         globals()["CURRENT_VERSE"] = None
         print(f"watch (pending a61): SEAM_CONJ_CLAUSE Hel 13:23 'and this because' typed {sorted(cc_types('helaman', (13, 23), ' and this because'))}",
               file=sys.stderr)
+
+        def cc_lines(bk, cv, band):
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            try:
+                return [x.strip() for x in simulate(*get(bk, cv), band)[0]]
+            finally:
+                globals()["CURRENT_VERSE"] = None
+        # class (a) (atu-method's gate 2026-12-05, wf_cfd3c74b-1aa / wf_95467e5d-816, ledger CONJ_CLAUSE_SUBJECTLESS_BREAK):
+        # must-finds - the switch breaks before no conjunct without a subject of its own. 1 Ne 17:52: the clause conjunct's
+        # leaving turned the series into a pair and took w48's hold - FW-WT-PAIR holds it (_cc_pair_holds); Ether 7:4: it
+        # took the hold from the pool ("went over" itself cannot stand); Alma 34:13: "or it is expedient there should be"
+        # shares "a stop" with "then shall there be" (seam_probe.shares_later_argument)
+        for bk, cv, ph in (("1nephi", (17, 52), "and could not contend against me"), ("ether", (7, 4), "and went over"),
+                           ("alma", (34, 13), "or it is expedient there should be")):
+            for band in BANDS:
+                out_ = cc_lines(bk, cv, band)
+                assert not any(x.startswith(ph) for x in out_), \
+                    f"calibration: SEAM_CONJ_CLAUSE class (a) - {bk} {cv[0]}:{cv[1]} must not break before '{ph}' ({band}: {out_})"
+        # Mormon 5:24 (the gate's fifth): "Therefore, repent ye, / and humble yourselves …" is no hold lifted - the seam
+        # scores alike with the switch off; the switch's own S-a at "/ lest a remnant" takes the first split, and the
+        # 17-word rest is split at the pair. FW-WT-PAIR's in-scoring weight (SEAM_PAIR_SCORE, owed: PAIR_SCORE_1NE_1_8)
+        # holds it; the post-layout pair join cannot (the moved line carries the lest-clause). A watch until that ships
+        m524_ = cc_lines("mormon", (5, 24), "oral")
+        print(f"watch (SEAM_PAIR_SCORE owed): SEAM_CONJ_CLAUSE Mormon 5:24 oral breaks before 'and humble': "
+              f"{any(x.startswith('and humble yourselves') for x in m524_)}", file=sys.stderr)
+        # Mormon 5:15: the pair left is "this people shall be scattered" / "shall become a dark, … the Lamanites", whose
+        # second member is far past FW-WT-PAIR's bound, so the canon licenses "/ and shall become" (the published text
+        # breaks there too); the gate's bad line "and shall become a dark, a filthy," comes from the "a filthy, / and a
+        # loathsome people" cut, which the default build makes as well. A watch, for atu-method's ruling
+        m515_ = cc_lines("mormon", (5, 15), "oral")
+        print(f"watch (atu-method): SEAM_CONJ_CLAUSE Mormon 5:15 oral line 'and shall become a dark, a filthy,': "
+              f"{'and shall become a dark, a filthy,' in m515_}", file=sys.stderr)
+        # w140 (a) (framework FW-SEAM-SA, atu-method 54260da): a complement conjunct is no clause conjunct - joined as
+        # with the switch off
+        for bk, cv, ph in (("1nephi", (3, 25), "saw our property, and that it was exceedingly great"),
+                           ("1nephi", (4, 28), "supposed it was Laban, and that he had slain me")):
+            for band in BANDS:
+                out_ = cc_lines(bk, cv, band)
+                assert any(ph in x for x in out_), \
+                    f"calibration: SEAM_CONJ_CLAUSE w140 (a) - {bk} {cv[0]}:{cv[1]} keeps '{ph}' on one line ({band}: {out_})"
+        # must-nots: the gate's cleared lines stay as the switch-on build had them (1 Ne 1:6 and Mosiah 2:24 above)
+        for bk, cv, bands_, ln in (
+                ("omni", (1, 26), ("oral",), "and offer your whole souls as an offering unto him,"),
+                ("omni", (1, 26), ("oral",), "and continue in fasting and praying,"),
+                ("1nephi", (4, 2), BANDS, "and our fathers came through, out of captivity, on dry ground,"),
+                ("1nephi", (15, 20), BANDS, "neither should they be scattered again."),
+                ("mosiah", (25, 13), BANDS, "And now all the people of Zarahemla were numbered with the Nephites,"),
+                ("alma", (30, 9), ("oral",), "or rather, if he believed in God"),
+                ("3nephi", (14, 25), ("oral",), "and the winds blew, and beat upon that house;"),
+                ("3nephi", (14, 25), ("silent",), "and the floods came, and the winds blew, and beat upon that house;")):
+            for band in bands_:
+                out_ = cc_lines(bk, cv, band)
+                assert ln in out_, f"calibration: SEAM_CONJ_CLAUSE must-not - {bk} {cv[0]}:{cv[1]} keeps '{ln}' ({band}: {out_})"
     # SEAM_G2 / G3 / G4 / G6: each guard's known case and its known non-case
     if G2 or G3 or G4 or G6:
         def g_why(bk, cv, before):
