@@ -398,7 +398,6 @@ alma 14:5
 alma 14:21
 alma 14:23
 alma 14:24
-alma 14:28
 alma 16:11
 alma 17:9
 alma 17:29

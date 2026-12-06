@@ -1,9 +1,9 @@
 # SEAM_OUTER_ATU: each part must predicate and close (2026-12-06)
 
 atu-method's two-lens gate of set D (SEAM_OUTER_ATU + SEAM_PARA_FRAME + SEAM_GAP_FLOOR, readers-bofm 91fa6c4) rejected 25
-verses. The record is atu-method `2-evidence/bofm-gates-2026-12-05.md` section 5, with the ledger entry
-`OUTER_ATU_SPLIT_NOT_COMPLETE` in `bofm-cleared-switches.json`. The 25 are the D rejects in
-`bofm-gate-2026-12-06-release.json` `hold_at_default`; they were read from the gate run wf_4bf0cced-c16, whose 12 other
+verses. The record is atu-method `atu-method/2-evidence/bofm-gates-2026-12-05.md` section 5, with the ledger entry
+`OUTER_ATU_SPLIT_NOT_COMPLETE` in `atu-method/2-evidence/bofm-cleared-switches.json`. The 25 are the D rejects in
+`atu-method/2-evidence/bofm-gate-2026-12-06-release.json` `hold_at_default`; they were read from the gate run wf_4bf0cced-c16, whose 12 other
 rejects are its planted decoys. Most of the 25 are splits past the bound that leave a part which is not a complete ATU.
 FW-SIZE-OUTER (framework l.162, w103 (d) / w134 (a)) allows the forced split "only at a licensed, guarded seam where both
 parts predicate and close, each a complete ATU". It also says: "a seam before a trailing phrase is not open"; "a frame
@@ -109,7 +109,7 @@ the conj / pair / series code was edited.
 - **Mosiah 7:1.** The old must-find asserted a line opening "he was desirous to know". That is the frame–clause cut,
   "after king Mosiah had had continual peace … / he was desirous". The wiki places Mosiah 7:1's seam outside the frame:
   "A line with a seam outside the frame splits there only if each part is a complete ATU (Mosiah 7:1, at a clause
-  seam)" (atu-nlp-wiki `boundary-decision-matrix.md` l.51; w103 (d), w106 (f)). It now must split at "/ for his people
+  seam)" (atu-nlp-wiki's boundary decision matrix page, l.51; w103 (d), w106 (f)). It now must split at "/ for his people
   had heard nothing" and must not cut "/ he was desirous". Its first line is past the bound with no complete-ATU seam,
   so the verse goes to review.
 - **M119 R4, Mosiah 25:13 (l.8998).** This is asserted on its frozen pre-fold tree. In that tree *this* is conj of
@@ -124,13 +124,13 @@ the conj / pair / series code was edited.
 ## Verification
 
 - **Default build** (no SEAM_* env): byte-identical to the pre-fix default. That covers all 15 book files in each band,
-  plus review-held.txt, changed-oral.json and changed-silent.json. It was compared against the default build of this
+  plus the review-held output, changed-oral.json and changed-silent.json. It was compared against the default build of this
   branch's base, made in this session.
 - **Full calibration with all twelve switches on** (SEAM_CONJ_CLAUSE SEAM_M107_SPLIT SEAM_W141 SEAM_W48_CLAUSE
   SEAM_PAIR_OWN_SUBJ SEAM_W131 SEAM_PAIR_HOST SEAM_W48_SERIES SEAM_REMNANT_SIM SEAM_OUTER_ATU SEAM_PARA_FRAME
   SEAM_GAP_FLOOR = 1): passes, and the full build exits 0. The tail of the log:
 
-      SEAM_OUTER_ATU: 873 verses with a read-aloud line past the bound and no complete-ATU seam (review, layout kept; outer-review.txt); 2721 verse-bands had a licensed seam shut
+      SEAM_OUTER_ATU: 873 verses with a read-aloud line past the bound and no complete-ATU seam (review, layout kept; the outer-review output); 2721 verse-bands had a licensed seam shut
       …
       class check INV_COP (live v5 cuts, fronted predicate / inverted copula): 1 - alma 26:5 …
       exit 0
@@ -184,7 +184,7 @@ Owner: atu-method's review queue. The outer test sends them to review, and revie
 
 ### Routed, not this class
 
-Each of these was traced with switch subsets, `probe.py` (listed under scripts below).
+Each of these was traced with switch subsets, the probe script (listed under scripts below).
 
 - **Helaman 14:20, 3 Ne 5:7, Mormon 9:31 and Ether 9:3: SEAM_GAP_FLOOR.** Each of the four changes with SEAM_GAP_FLOOR
   alone and does not change with SEAM_OUTER_ATU alone.
@@ -269,12 +269,12 @@ is the improvement withheld. 40 of the 256 differed from the default build.
 
 **Scripts** (bom-reader-private `05-scripts/outer-atu-split-2026-12-06/`):
 
-- `run.sh`: a build with or without the twelve switches.
-- `probe.py` / `probe.sh` / `probe_env.sh`: lay out named verses with a switch set, printing the review flag and
+- the run script: a build with or without the twelve switches.
+- the probe script / the probe script / the probe_env script: lay out named verses with a switch set, printing the review flag and
   OUTER_WHY.
-- `calib_only.py`: the calibrations alone.
-- `compare.py` and `reach_md.py`: the reach tables.
-- The data is in bom-reader-private `02-research/outer-atu-split-2026-12-06/` (`reach.json`, `rejects.txt` with the
+- the calib_only script: the calibrations alone.
+- the compare script and the reach_md script: the reach tables.
+- The data is in bom-reader-private `02-research/outer-atu-split-2026-12-06/` (the reach output, the rejects output with the
   gate's 25 reasons).
 
 
