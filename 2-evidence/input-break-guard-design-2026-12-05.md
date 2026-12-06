@@ -1,6 +1,8 @@
 # Design note, revision 2: the input-break guard (§7.3 gate before code)
 
-**Status: design only. Nothing is built.** Revision 1 (f349c7f) went to atu-method's §7.3 audit. The record is `atu-method/4-process/records/audit-input-break-guard-2026-12-06.md` (atu-method 2a101d3; ledger INPUT_BREAK_GUARD, INPUT_BREAK_BARS_UNCALIBRATED). The verdict:
+**Status (2026-12-06): SUBJ is built, default off** (`SEAM_INPUT_GUARD=SUBJ`), after atu-method's re-audit of this revision cleared it (PASS-WITH-CHANGES). The build, its calibration and its reach are in `2-evidence/input-guard-subj-2026-12-06.md`, with how each of the re-audit's should-fix items was applied. TRAIL_BARE stayed blocked (N1, N3) until w149 (c) was ruled. atu-method's build order 6 then had it built, with a RANGE tag for w147 (a)'s verb-hung ranges, both default off: `2-evidence/w147-w149-build-order-6-2026-12-06.md`. Nothing ships until the gate and `switch_gate_hold.py` run on each tag's release list.
+
+Revision 1 (f349c7f) went to atu-method's §7.3 audit. The record is `atu-method/4-process/records/audit-input-break-guard-2026-12-06.md` (atu-method 2a101d3; ledger INPUT_BREAK_GUARD, INPUT_BREAK_BARS_UNCALIBRATED). The verdict:
 - **SUBJ: pass with changes.**
 - **TRAIL_BARE: blocked** until w53's slot test runs first.
 - **TRAIL_DEP: fail.** It is removed from this note.
@@ -129,6 +131,8 @@ Each such tag must be calibrated at input breaks before it is ever a trigger. Ne
 **Where.** A new pass, `input_guard_join(lines, sents)`, sits in `_simulate_inner` after `w99_join` and before `GEN_MOVE`.
 - The prototype is measured in exactly that place: a hook on `w99_join` joins the target break after it returns.
 - The guard judges each input break once, on its own two input lines.
+- **It judges INPUT lines, never published ones** (a low item of the re-audit): the generator's `v4-assembled` lines as they stand after the input passes (`g1_join` … `w99_join`). The design scan classified kept breaks on their published lines. That gives the same verdicts, because a candidate does not depend on the lines and the detector reads only the words on each side of the break.
+- A vetoed or review site goes to the v3/v4 queue file `input-guard-review.txt`, which the run writes beside `review-held.txt`. Every detector site and its verdict goes to `input-guard.txt` (a low item of the re-audit).
 - Each detector carries an in-code assert that the break is no candidate (`Verse.cands`), and the scan carries it too.
 - Revision 1's GUARD_FORBID is **deleted** (B2): it was dead code. A re-split lands only on candidates (l.5103), a join leaves the candidate list unchanged, and both detectors require "no candidate", so it could never fire.
 

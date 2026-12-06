@@ -279,7 +279,9 @@ SLOT_EXTENT = {"end", "uttermost", "extent", "degree", "measure"}
 # note): a repeated-preposition even-phrase is w53's filled-slot afterthought, a licensed S-c, when an EARLIER phrase with
 # the SAME ROLE on the SAME PREDICATE fills the slot ("into the borders of the land, / even into the city of Ammonihah",
 # Alma 16:2; Hel 3:31; Ether 14:23). The repeated preposition is the cue, not the test: "unto him … / even unto the ends of
-# the earth" (Mormon 9:25) is a recipient then an extent, no filled slot. Same role = both phrases placed in one slot of the
+# the earth" (Mormon 9:25) is a recipient then an extent, no filled slot. The two prepositions must give the same role
+# (PREP_ROLE, a closed class: goal, place, source, path; atu-method's EVEN_PHRASE ledger order of 2026-12-06 for Alma 50:9
+# "into the east wilderness, / even to the borders"), and the phrases must fill one slot: both placed in one slot of the
 # closed list (time / place / manner / extent), or the even-phrase restates the earlier phrase's own head noun; a slot the
 # list cannot place on either side opens nothing (v3/v4, m41). The phrase must hang on the verb (obl): a parse that hangs it
 # on a noun is a parse item, not patched here. Under the same switch, w130's amplifier exclusion (_W130_AMP) drops "even"
@@ -289,6 +291,15 @@ SLOT_EXTENT = {"end", "uttermost", "extent", "degree", "measure"}
 EVEN_SLOT = os.environ.get("SEAM_EVEN_SLOT", "0") == "1"
 EVEN_SLOT_LOG = set()      # (verse, even-phrase head form, earlier filler form): the S-c this switch adds
 W147_HELD_LOG = set()      # (verse, shape, phrase): an even-phrase w130 would join, kept out pending atu-nlp-wiki w147
+# SEAM_EVEN_SH (default off; atu-method's ledger EVEN_PHRASE_SH_SKIPPED, 2026-12-06): extra_seams returned from its even
+# branch before the S-h test, so a heavy even-phrase never opened S-h, against FW-SEAM-SC's w53 bullet 2 ("a heavy phrase
+# may still open S-h"). Under the switch an even-phrase without S-c takes the S-h test (see extra_seams). It adds
+# candidates only: it licenses breaks, keeps the published breaks at those sites (the engine never re-judges an input
+# break), and is no ground for any join. Below the outer bound w130 (SEAM_W130, with SEAM_EVEN_SLOT) still declines a
+# break the switch's S-h would add inside a line ("a typed S-h is not taken on its typing alone"): that leaves the line
+# as it was, joins nothing
+EVEN_SH = os.environ.get("SEAM_EVEN_SH", "0") == "1"
+EVEN_SH_LOG = set()        # (verse, even-phrase): the S-h this switch adds
 _RANGE_TO = {"to", "unto", "until", "till"}   # a from … to range's second preposition (Quirk §9.37, §8.59)
 
 
@@ -317,16 +328,31 @@ def _opens_before(c, k, by, kids, span):
     return c < span[k][0] and (not cs or min(cs) < span[k][0])
 
 
+# The role a preposition gives its phrase: a closed grammatical class (Quirk §9.15-9.17: destination, position, source,
+# path), stated once. A preposition outside these classes is its own class (the repeated preposition stays the cue).
+# Alma 50:9 "go forth into the east wilderness, / even to the borders by the seashore": goal, then goal
+PREP_ROLE = {"goal": {"to", "unto", "into", "onto", "toward", "towards"},
+             "place": {"in", "at", "on", "upon", "within", "among", "amongst"},
+             "source": {"from", "out"},
+             "path": {"through", "throughout", "across", "along", "over", "past", "via"}}
+_PREP_ROLE_OF = {p_: r_ for r_, ps_ in PREP_ROLE.items() for p_ in ps_}
+
+
+def prep_role(p):
+    return _PREP_ROLE_OF.get(p, p)
+
+
 def even_same_role(k, h, by, kids, span):
-    """SEAM_EVEN_SLOT: the earlier phrase on the same predicate h, with k's own preposition (the cue), that fills k's slot
-    in the same role - or None."""
+    """SEAM_EVEN_SLOT: the earlier phrase on the same predicate h whose preposition has k's role (PREP_ROLE: same class,
+    or the same preposition outside the classes) and that fills k's slot - or None."""
     p = _case_word(k, by, kids)
     if p is None:
         return None
     sk = _slot_any(k, by, kids)
     for c in sorted(kids.get(h, [])):
         if c == k or (by[c].deprel or "").split(":")[0] != "obl" or (by[c].deprel or "") == "obl:agent" \
-                or not _opens_before(c, k, by, kids, span) or _case_word(c, by, kids) != p:
+                or not _opens_before(c, k, by, kids, span) or _case_word(c, by, kids) is None \
+                or prep_role(_case_word(c, by, kids)) != prep_role(p):
             continue
         sc = _slot_any(c, by, kids)
         if (sc and sk and sc == sk) or ((by[c].lemma or "").lower() == (by[k].lemma or "").lower() and not (sc and sk)):
@@ -362,6 +388,178 @@ def w147_shape(k, by, kids, span):
     if p in DIRECTIONAL and any(c < span[k][0] and dirv(c) for c in kids.get(gov, [])):
         return "particle"
     return None
+
+
+# SEAM_W147 / SEAM_W149 (default off): atu-nlp-wiki w147 (a) and w149 (c), audited cb837f4; Stan 2026-12-06 "All are
+# approved"; carried into FW-SEAM-SC and FW-MARKER-A1 (atu-method fbf7f65). atu-method's build order 6 (bofm-cleared-switches
+# .json, INPUT_BREAK_GUARD, the 2026-12-06 w147 / w149 note).
+#   W147 (a)  the slot is filled by CLASS (time; place and direction), a direction particle included: a direction particle
+#             on the governor before a goal or place even-phrase fills its slot - S-c (Ether 2:7, 2:13, 14:26, Hel 1:9,
+#             11:29, 1 Ne 8:20, 13:12, Alma 50:9). An even-phrase of extent or result after a particle is not settled by w147
+#             and goes to review (m41): no S-c, logged.
+#             A from … to range is one construction: its second half adds to nothing and opens no S-c (Alma 19:11, 22:27,
+#             Ether 12:3 lose it). A verb-hung range joins below the outer bound (w122 (a); the guard's RANGE tag at an input
+#             break, w130 at an engine seam); a noun-hung one is w130's (Ether 1:3, 1 Ne 5:12-13, Hel 8:16): no tag joins it.
+#             "from time to time" (Alma 36:29) is a frequency answer, not a range's first half.
+#   W149 (c)  an even that fills an EMPTY slot: where it interrupts and the main thought resumes after it, a2 governs (the
+#             marker motivates the break; a18's shape, Mosiah 1:3 "we must have suffered in ignorance, / even at this present
+#             time, / not knowing ..."); clause-finally it does not - it joins below the bound under w130 (Alma 27:27, Alma
+#             44:12, Moroni 9:10). Under SEAM_W130, _W130_AMP keeps "even" out of the join only for an interrupting one.
+# Which phrases a particle fills (w147_particle_fills): one the slot list places as a place; never one it places in another
+# class (time, manner, extent: Alma 23:5 "handed down / even to the present time"); an unplaced goal / place phrase only
+# after a direction ADVERB (forth, back, along, eastward), not after a phrasal verb's own particle (compound:prt: bring
+# down, lift up, puff up - Alma 31:27 "puffed up, / even to greatness"), whose phrase reads as extent or result ([ours]).
+# On the ruling's 13 published sites that test agrees 12 times; Alma 29:16 "carried away" (an adverb) is the 13th. So the
+# ruling's extent / result sites stay its own REVIEWED CASES (W147_EXTENT_REVIEW), keyed by verse and the phrase's head
+# word so a second even-phrase in the verse is not caught; a structural extent / result test that reaches the 13th is owed.
+W147 = os.environ.get("SEAM_W147", "0") == "1"
+W149 = os.environ.get("SEAM_W149", "0") == "1"
+W147_LOG = set()        # (verse, what, phrase): S-c given by a particle, S-c removed at a range, extent / result to review
+W147_EXTENT_REVIEW = {("alma 10:18", "destruction"), ("alma 27:17", "exhausting"), ("alma 29:16", "separation"),
+                      ("alma 54:9", "destruction"), ("helaman 3:34", "persecution")}
+
+
+def _retarget_adv(k, by, kids):
+    """an adverb that carries the phrase ("even down to this time") stands for the prepositional phrase hung on it"""
+    if _case_word(k, by, kids) is None and by[k].upos == "ADV":
+        return min((c for c in kids.get(k, []) if c > k and _case_word(c, by, kids)), default=k)
+    return k
+
+
+def _phrase_gov(u, by):
+    """the governor of the phrase unit u: its head, an adverb chain (advmod) passed over, as w147_shape reads it"""
+    gov = int(by[u].head) if by[u].head and int(by[u].head) in by else None
+    while gov is not None and by[gov].upos == "ADV" and (by[gov].deprel or "").startswith("advmod") \
+            and by[gov].head and int(by[gov].head) in by:
+        gov = int(by[gov].head)
+    return gov
+
+
+def w147_range(k, by, kids, span):
+    """the second half of a from … to range (w147_shape's 'range'), unless every from-phrase it would pair with already
+    carries its own to-half ("from time to time / even down to the present day", Alma 36:29: a frequency answer)"""
+    if w147_shape(k, by, kids, span) != "range":
+        return False
+    k = _retarget_adv(k, by, kids)
+    gov = _phrase_gov(k, by)
+    froms = [c for c in kids.get(gov, []) if c != k and _case_word(c, by, kids) == "from" and _opens_before(c, k, by, kids, span)] \
+        if gov is not None else []
+    froms += [a for a in _ancestors(int(by[k].head), by) if _case_word(a, by, kids) == "from"] if by[k].head else []
+    own_to = lambda c: any(_case_word(d, by, kids) in _RANGE_TO and d < span[k][0] for d in kids.get(c, []))
+    return any(not own_to(c) for c in froms)
+
+
+def w147_particle_fills(k, by, kids, span):
+    """w147 (a): a direction particle on the governor before the phrase fills the place-and-direction slot of a goal or
+    place even-phrase (its preposition's role is goal or place, or the slot list places its head as a place)"""
+    if w147_shape(k, by, kids, span) != "particle":
+        return False
+    sl = _slot_any(k, by, kids)
+    if sl == "place":
+        return True
+    if sl is not None:
+        return False        # the particle fills the place-and-direction class only ("handed down / even to the present time")
+    # an unplaced head: a goal / place phrase after a direction ADVERB (forth, back, along, eastward: advmod) has its slot
+    # filled; after a phrasal verb's own particle (compound:prt: bring down, lift up, puff up) the phrase reads as extent or
+    # result and goes to review ([ours], calibrated on the ruling's 13 published sites: 12 of 13; Alma 29:16 "carried away",
+    # an adverb, stays in the ruled list)
+    gov = _phrase_gov(k, by)
+    adv = [c for c in kids.get(gov, []) if c < span[k][0] and (by[c].deprel or "").startswith("advmod") and by[c].upos == "ADV"
+           and ((by[c].form or "").lower() in DIRECTIONAL or re.search(r"wards?$", (by[c].form or "").lower()))] \
+        if gov is not None else []
+    return bool(adv) and prep_role(_case_word(k, by, kids)) in ("goal", "place")
+
+
+def _shared_subject_pair_after(gov, end, by, kids):
+    """w149 (c) as atu-nlp-wiki 2bb4950 reads it with a18: the even-phrase ends ONE PREDICATE OF A PAIR THAT SHARES ONE
+    SUBJECT - one clause with a conjoint predicate (Quirk §13.52 p.948) - so the thought resumes after it and the even is not
+    clause-final: "as I have been suffered to spend my days in your service, / even up to this time, / and have not sought
+    gold" (Mosiah 2:12). The predicate is the governor climbed through open complements (xcomp: spend > suffered); a later
+    conjunct of it (or, where it is itself a conjunct, of its first conjunct) that predicates with no subject of its own
+    shares the subject. A later conjunct with its own subject is a second clause: the even ends its clause (Alma 44:12
+    "smote it / even to the earth, / and it broke")."""
+    j = gov
+    while (by[j].deprel or "").split(":")[0] == "xcomp" and by[j].head and int(by[j].head) in by:
+        j = int(by[j].head)
+    tops = [j] + ([int(by[j].head)] if (by[j].deprel or "").split(":")[0] == "conj" and by[j].head
+                  and int(by[j].head) in by else [])
+    own = lambda d: any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl")) for c in kids.get(d, []))
+    pred = lambda d: by[d].upos in ("VERB", "AUX") or any((by[c].deprel or "").split(":")[0] == "cop" for c in kids.get(d, []))
+    return any(d > end and (by[d].deprel or "").split(":")[0] == "conj" and pred(d) and not own(d)
+               for t in tops for d in kids.get(t, []))
+
+
+def even_reading(e, by, kids, span):
+    """w147 / w149's reading of the even-phrase opened by the token e (focusing 'even'). None if e opens no prepositional
+    phrase. Else a dict: u (the unit e hangs on), k (the phrase head), gov, verdict, bare, interrupts. The verdict:
+      yea            'yea, even': the registry marker's seam, before yea (FW-SEAM-SC)
+      range-verb     the second half of a range on a verb: joins below the bound (w147 (a), w122 (a))
+      range-noun     the same on a noun: w130's, no tag
+      particle       a direction particle fills the slot: S-c (w147 (a))
+      review-extent  an extent / result phrase after a particle: review (w147 (a), the ruled cases)
+      adjcomp        the selected complement of an adjective (FW-BAR-ADJCOMP; Mosiah 15:7 "subject / even unto death"):
+                     refiled under the adjective-complement tag (INPUT_BREAK_BARS_UNCALIBRATED), not w149's
+      filled         an earlier adjunct of the same class fills the slot (w53's S-c; Mosiah 18:9)
+      unplaceable    the slot list cannot place the phrase: review (m41)
+      interrupting   an empty slot, and the phrase's own predicate goes on after it - a later dependent of the governor,
+                     or a later conjoint predicate sharing its subject (_shared_subject_pair_after; atu-nlp-wiki 2bb4950,
+                     Mosiah 2:12): a2's break stands (w149 (c))
+      empty          an empty slot, clause-final: joins below the bound under w130 (w149 (c))
+    The filler scope is w53's: an earlier obl of the same slot on the governor or a clause above it (extra_seams), the
+    same-role test, and - w147 (a) - a direction particle; a slot-bearing adverbial CLAUSE is not read as a filler."""
+    if not by[e].head or int(by[e].head) not in by:
+        return None
+    u = int(by[e].head)
+    # an adverb that carries no phrase of its own hangs on the phrase it introduces ("even down until the time that ye
+    # shall receive", Moroni 10:3; "even down to the commencement", 1 Ne 5:12): that phrase is the unit
+    if by[u].upos == "ADV" and _case_word(u, by, kids) is None \
+            and not any(c > u and _case_word(c, by, kids) for c in kids.get(u, [])) \
+            and by[u].head and int(by[u].head) in by and int(by[u].head) > u and _case_word(int(by[u].head), by, kids):
+        u = int(by[u].head)
+    first = next((j for j in range(span[u][0], span[u][1] + 1) if j in by and by[j].upos != "PUNCT"), None)
+    if first != e:
+        return None
+    k = _retarget_adv(u, by, kids)
+    if _case_word(k, by, kids) is None:
+        return None
+    gov = _phrase_gov(u, by)
+    if gov is None:
+        return None
+    sub = set(_sub_ids(k, kids)) | {k}
+    bare = not any(c != k and (by[c].deprel or "").split(":")[0] not in ("case", "det", "advmod", "cc", "punct", "fixed")
+                   and (by[c].deprel or "") != "nmod:poss" for c in sub) and not any(by[c].upos in ("VERB", "AUX") for c in sub)
+    after = [d for d in kids.get(gov, []) if d > span[u][1] and (by[d].deprel or "").split(":")[0] not in (
+        "conj", "parataxis", "punct", "cc", "discourse")]
+    r = dict(u=u, k=k, gov=gov, bare=bare, interrupts=bool(after) or _shared_subject_pair_after(gov, span[u][1], by, kids),
+             verdict=None)
+    prev = max((j for j in by if j < e and by[j].upos != "PUNCT"), default=None)
+    if prev is not None and (by[prev].form or "").lower() == "yea":
+        r["verdict"] = "yea"
+    elif w147_range(u, by, kids, span):
+        r["verdict"] = "range-verb" if by[gov].upos in ("VERB", "AUX") or any(
+            (by[c].deprel or "").split(":")[0] == "cop" for c in kids.get(gov, [])) else "range-noun"
+    elif w147_shape(k, by, kids, span) == "particle" and (CURRENT_VERSE, (by[k].form or "").lower()) in W147_EXTENT_REVIEW:
+        r["verdict"] = "review-extent"
+    elif w147_particle_fills(k, by, kids, span):
+        r["verdict"] = "particle"
+    elif by[gov].upos == "ADJ" and (by[gov].lemma or by[gov].form or "").lower() in ADJ_PREP and min(
+            (c for c in kids.get(gov, []) if c > gov and (by[c].deprel or "").split(":")[0] in ("obl", "nmod")
+             and _case_word(c, by, kids)), default=None) in (u, k):
+        # the adjective's selected complement - its first prepositional phrase (the engine's ADJ_PREP list, as
+        # required_pp reads it, but whatever its slot: "subject / even unto death")
+        r["verdict"] = "adjcomp"
+    else:
+        sl = slot_of(k, by, kids) or _slot_any(k, by, kids)
+        filled = sl is not None and any(
+            (by[c].deprel or "").split(":")[0] == "obl" and c != k and span[c][1] < span[u][0] and slot_of(c, by, kids) == sl
+            for a in _ancestors(gov, by) for c in kids.get(a, []))
+        if filled or even_same_role(k, gov, by, kids, span) is not None:
+            r["verdict"] = "filled"
+        elif sl is None:
+            r["verdict"] = "unplaceable"
+        else:
+            r["verdict"] = "interrupting" if r["interrupts"] else "empty"
+    return r
 
 
 # w56 (framework fb622df): S-h's predicate is the clause's predicate head, a copular clause's adjective
@@ -506,8 +704,35 @@ def extra_seams(x, k, by, kids, span):
             if c_ is not None:
                 out.append("S-c")
                 EVEN_SLOT_LOG.add((CURRENT_VERSE or "", by[k].form or "", by[c_].form or ""))
-        return out
-    is_pred = lambda j: by[j].upos == "VERB" or any((by[c].deprel or "").split(":")[0] == "cop" for c in kids.get(j, []))
+        # SEAM_W147 (w147 (a)): a range's second half opens no S-c, whatever filled it above; a direction particle fills
+        # a goal or place phrase's slot (S-c); an extent / result phrase after a particle goes to review (no S-c)
+        if W147 and not (prev and (by[prev].form or "").lower() == "yea") and not _inside_subject_or_fronted_object(h, by):
+            ph_ = " ".join(by[j].form or "" for j in range(span[k][0], span[k][1] + 1) if j in by)[:60]
+            if w147_range(k, by, kids, span):
+                if out:
+                    W147_LOG.add((CURRENT_VERSE or "", "range: its second half opens no S-c", ph_))
+                out = [t_ for t_ in out if t_ != "S-c"]
+            elif not out and w147_shape(k, by, kids, span) == "particle":
+                if (CURRENT_VERSE, (by[k].form or "").lower()) in W147_EXTENT_REVIEW:
+                    W147_LOG.add((CURRENT_VERSE or "", "review: extent / result after a particle (ruled, m41)", ph_))
+                elif w147_particle_fills(k, by, kids, span):
+                    out.append("S-c")
+                    W147_LOG.add((CURRENT_VERSE or "", "particle fills the slot: S-c", ph_))
+                else:
+                    W147_LOG.add((CURRENT_VERSE or "", "no S-c: after a particle, not a goal / place phrase it fills", ph_))
+        # SEAM_EVEN_SH (FW-SEAM-SC, w53 bullet 2: "Where even focuses a phrase that fills an empty slot, or a word inside
+        # a constituent (not even one), it opens no S-c seam; a heavy phrase may still open S-h"): an even-phrase with no
+        # S-c goes on to the S-h test below, by that test's own conditions. Never after "yea" (the registry marker's seam
+        # falls before it, never between yea and even). Where even hangs on a word inside the phrase (a numeral or
+        # quantifier: "even forty days"), that focused word is the focus, not a dependent of the phrase's own, so it does
+        # not make the phrase heavy. Adds candidates only: no join rests on it
+        if not (EVEN_SH and not out and not (prev and (by[prev].form or "").lower() == "yea")):
+            return out
+        ef_ = int(first.head) if first.head and int(first.head) in by else None
+        even_focus = ef_ if ef_ is not None and ef_ != k else -1
+    else:
+        even_focus = None
+    is_pred =lambda j: by[j].upos == "VERB" or any((by[c].deprel or "").split(":")[0] == "cop" for c in kids.get(j, []))
     predicate = is_pred(h)
     # SEAM_ELLIPSIS (Alma 46:40's drift hold): an elliptical conjunct stands in for its elided predicate - "--but not
     # so much so with fevers, / because of the excellent qualities" - so an adjunct on the remnant's head is on a
@@ -526,6 +751,8 @@ def extra_seams(x, k, by, kids, span):
     # own included ("of their own free will and good desires towards God"); the coordination does not
     own += [d for c in kids.get(k, []) if (by[c].deprel or "").split(":")[0] == "conj"
             for d in kids.get(c, []) if counts(d)]
+    if even_focus is not None:
+        own = [c for c in own if c != even_focus]
     if not (predicate and own) or _inside_subject_or_fronted_object(h, by):
         return out
     req = [c for c in kids.get(h, []) if (by[c].deprel or "").split(":")[0] in ("obj", "iobj", "xcomp", "ccomp")]
@@ -540,6 +767,9 @@ def extra_seams(x, k, by, kids, span):
     if p is not None and by[p].upos in ("NOUN", "PRON") and (by[p].deprel or "").split(":")[0] not in ("obj", "iobj", "obl", "nmod")             and any((by[m].form or "").lower() in ("every", "each") for m in kids.get(p, []) + [p]):
         return out
     out.append("S-h")
+    if even_focus is not None:
+        EVEN_SH_LOG.add((CURRENT_VERSE or "", " ".join(by[j].form or "" for j in range(span[k][0], span[k][1] + 1)
+                                                       if j in by)[:80]))
     return out
 
 
@@ -4553,6 +4783,13 @@ def score(v, a, o, b, tys, s, i):
             if sh_:
                 amp_ = _W130_AMP
                 W147_HELD_LOG.add((CURRENT_VERSE or "", sh_, " ".join(x.form or "" for x in w2)[:80]))
+        # SEAM_W147 / SEAM_W149 (w147 (a), w149 (c)): the even-phrase leaves the amplifier exclusion where the rulings join
+        # it below the bound - a verb-hung range's second half (W147), a clause-final empty-slot even (W149); an
+        # interrupting one keeps a2's marker (D5) and stays excluded, as does everything else
+        if (W147 or W149) and w0_ == "even" and int(w2[0].id) in by and by[int(w2[0].id)] is w2[0]:
+            rd_ = even_reading(int(w2[0].id), by, kids, span)
+            vd_ = rd_["verdict"] if rd_ else None
+            amp_ = _W130_AMP - {"even"} if ((W147 and vd_ == "range-verb") or (W149 and vd_ == "empty")) else _W130_AMP
         excl_ = (tys & {"S-c", "S-f"}) or w0_ in amp_ or " ".join((x.form or "").lower() for x in w2[:2]) == "or rather" \
             or (w0_ not in ("and", "but", "or") and w0_ == (w1[0].form or "").lower()) \
             or any((x.form or "").lower() in ("a", "an") and (x.deprel or "") == "det" for x in w2[:4])
@@ -6095,6 +6332,429 @@ def _inv_cop(lastw, w2):
     return is_subj
 
 
+# SEAM_INPUT_GUARD (the input-break guard; design 2-evidence/input-break-guard-design-2026-12-05.md, revision 2 e18df85;
+# atu-method's §7.3 re-audit, 4-process/records/audit-input-break-guard-2026-12-06.md: SUBJ cleared to build, PASS-WITH-
+# CHANGES). The passes above re-examine an input break for one bar each; every other bar judges only the engine's own
+# candidate seams, so an input break with NO seam at all goes through to the published text. The guard judges the INPUT
+# lines (the generator's v4-assembled lines as they stand after w99_join), each input break once, on its own two input
+# lines - never the published v5 lines. Tags (comma list, default empty):
+#   SUBJ   no candidate seam at the break, and a subject cut from its predicate (FW-RBAR-SUBJ, m105: "the break right
+#          after the subject's head before its aside" is barred; a subject alone never ends a line)
+# TRAIL_BARE is BLOCKED (atu-method N1 / N3, w149 with Stan) and TRAIL_DEP is out of the design: neither is built, and
+# naming either here refuses the run. A kept join is laid out by the normal splitter (no new splitting logic); it is kept
+# only if the displacement veto V0-V6 (guard_veto) passes. A vetoed join keeps the published lines (the engine simply does
+# not join) and the site goes to the v3/v4 queue (m41): input-guard-review.txt, beside review-held.txt in the run folder.
+#   TRAIL_BARE  (w149 (c), w147 (a); atu-method's build order 6) no candidate at the break, and the next line is a bare
+#          even-phrase (no dependent of its own, nothing predicating) hung back on the line before, whose slot is placed and
+#          EMPTY and which ends its clause (even_reading's 'empty'). A labelled join-default (w65, w130): it acts only where
+#          the line the join makes is within 35 syllables, under V5's subset rule. N1 is settled by w149 (c): a2 reaches
+#          only an interrupting even (no join); N2: an adjective's selected complement is refiled ('adjcomp', Mosiah 15:7);
+#          N3: the slot test is calibrated in calibrate_input_guard (Mosiah 18:9 filled, Alma 27:27 empty, particle, review)
+#   RANGE  (w147 (a), w122 (a)) no candidate at the break, and the next line is the second half of a from … to range hung
+#          on a verb ('range-verb'): one construction, joined below the bound - a join-default as TRAIL_BARE
+# Both need SEAM_W147 (the slot by class; a range's half without S-c) and TRAIL_BARE needs SEAM_W149; TRAIL_DEP (a phrase
+# with dependents of its own) is not built.
+INPUT_GUARD = {t for t in os.environ.get("SEAM_INPUT_GUARD", "").split(",") if t}
+GUARD_JOIN_DEFAULT = {"TRAIL_BARE", "RANGE"}
+if INPUT_GUARD - {"SUBJ", "TRAIL_BARE", "RANGE"}:
+    raise SystemExit(f"SEAM_INPUT_GUARD: {sorted(INPUT_GUARD - {'SUBJ', 'TRAIL_BARE', 'RANGE'})} refused - built: SUBJ, "
+                     "TRAIL_BARE, RANGE (TRAIL_DEP is out of the design)")
+if (INPUT_GUARD & GUARD_JOIN_DEFAULT and not W147) or ("TRAIL_BARE" in INPUT_GUARD and not W149):
+    raise SystemExit("SEAM_INPUT_GUARD: TRAIL_BARE needs SEAM_W147=1 and SEAM_W149=1, RANGE needs SEAM_W147=1 (the slot by "
+                     "class, a range's second half without S-c)")
+GUARD_EVEN_LOG = set()    # (verse, 'end / start', reading): every no-candidate input break opening on a focusing even
+GUARD_TRIAL = False       # re-entrancy: a guard trial lays the verse out with the guard OFF (no pass inside a trial)
+INPUT_GUARD_LOG = []      # every detector site: (verse, band, tag, 'end / start', verdict, before, after)
+_GUARD_PROT = None        # V0's protection lists, read once
+
+
+def _breaks(lines):
+    """the alnum offset of every break between `lines`"""
+    out, acc = [], 0
+    for ln in lines[:-1]:
+        acc += len(al(ln)); out.append(acc)
+    return out
+
+
+def _guard_sent_of(v, x):
+    return next((s_ for s_ in v.sents if any(y is x for y in s_)), None)
+
+
+def subj_cut(v, o, pw, nw):
+    """SUBJ's structural test at the input break at offset o (pw / nw: the words of the line before / after it): the last
+    word before the break lies inside a subject (nsubj / csubj) whose subtree is wholly before the break and whose predicate
+    head is after it, in one parser sentence. Runs ONLY where the break is no candidate seam: called at a candidate it
+    raises (atu-method's re-audit, tactical N4 / N5: the assert sits inside the detector, and calibrate_new plants a call that proves it
+    fires). The head chain is walked up from the last word, so a relative or an aside inside the subject is found."""
+    if any(oo == o for oo, *_ in v.cands):
+        raise AssertionError(f"subj_cut: called at a candidate seam ({CURRENT_VERSE} @{o}) - SUBJ judges no-seam breaks only")
+    return _subj_shape(v, o, pw, nw)
+
+
+def _subj_shape(v, o, pw, nw):
+    """subj_cut's shape alone, wherever the break is (calibration and reach only: the detector is subj_cut)"""
+    x = pw[-1]
+    s = _guard_sent_of(v, x)
+    if s is None or not any(y is nw[0] for y in s):
+        return False
+    by, kids, span = sp._tree(s)
+    k, seen = int(x.id), set()
+    while k in by and k not in seen:
+        seen.add(k)
+        t = by[k]
+        if (t.deprel or "").startswith(("nsubj", "csubj")) and t.head and int(t.head) in by:
+            h = by[int(t.head)]
+            sub = [j for j in range(span[k][0], span[k][1] + 1) if j in by and by[j].upos != "PUNCT"]
+            if id(h) in v.off and v.off[id(h)] >= o and all(id(by[j]) in v.off and v.off[id(by[j])] < o for j in sub):
+                return True
+        if not t.head or int(t.head) == 0:
+            break
+        k = int(t.head)
+    return False
+
+
+def input_guard_sites(lines, sents):
+    """[(k, o, tag)]: the input breaks of `lines` a built tag detects - k the index of the line after the break, o its
+    offset. A break that is a candidate seam is never passed to a detector."""
+    if len(lines) < 2:
+        return []
+    v = Verse(lines, sents)
+    have = {oo for oo, *_ in v.cands}
+    out, acc = [], 0
+    for k in range(1, len(lines)):
+        a, acc = acc, acc + len(al(lines[k - 1]))
+        if acc in have:
+            continue
+        pw = [x for x in v.toks(a, acc) if x.upos != "PUNCT"]
+        nw = [x for x in v.toks(acc, acc + len(al(lines[k]))) if x.upos != "PUNCT"]
+        if pw and nw and "SUBJ" in INPUT_GUARD and subj_cut(v, acc, pw, nw):
+            out.append((k, acc, "SUBJ"))
+        elif pw and nw and INPUT_GUARD & GUARD_JOIN_DEFAULT and (nw[0].form or "").lower() == "even":
+            tag = even_trail_cut(v, acc, pw, nw, lines[k - 1][-40:] + " / " + lines[k][:40])
+            if tag in INPUT_GUARD:
+                out.append((k, acc, tag))
+    return out
+
+
+def even_trail_cut(v, o, pw, nw, at=""):
+    """TRAIL_BARE's and RANGE's test at the no-candidate input break at offset o, whose next line (nw) opens on a focusing
+    even: 'TRAIL_BARE', 'RANGE', or None. The next line must be the even-phrase itself (every word in its unit), hung back on
+    a word of the line before. Every reading is logged (GUARD_EVEN_LOG; review cases there are the v3/v4 queue's). Raises at a
+    candidate seam, as subj_cut does."""
+    if any(oo == o for oo, *_ in v.cands):
+        raise AssertionError(f"even_trail_cut: called at a candidate seam ({CURRENT_VERSE} @{o}) - the tags judge no-seam breaks only")
+    e = nw[0]
+    s = _guard_sent_of(v, e)
+    if s is None:
+        return None
+    by, kids, span = sp._tree(s)
+    rd = even_reading(int(e.id), by, kids, span)
+    if rd is None:
+        return None
+    unit = _sub_ids(rd["u"], kids)
+    whole = all(any(t is by.get(j) for j in unit) for t in nw)
+    back = id(by[rd["gov"]]) in v.off and v.off[id(by[rd["gov"]])] < o
+    vd = rd["verdict"]
+    tag = None
+    if whole and back and not _inside_subject_or_fronted_object(rd["gov"], by):
+        if vd == "empty" and rd["bare"]:
+            tag = "TRAIL_BARE"
+        elif vd == "range-verb":
+            tag = "RANGE"
+    GUARD_EVEN_LOG.add((CURRENT_VERSE or "", at, f"{vd}{', its predicate goes on after it' if rd['interrupts'] and vd != 'interrupting' else ''}"
+                        f"{'' if rd['bare'] else ', has a dependent'}"
+                        f"{'' if whole else ', line runs past the phrase'}{'' if back else ', not hung back'}"
+                        f"{' -> ' + tag if tag else ''}"))
+    return tag
+
+
+def _guard_protections():
+    """V0 (design §4): every list that protects a verse's lines. Pins, Stan's overrides and overrides.json; the edition's
+    holds (edition-flags.json), ud-fold-held.txt, switch-gate-held.txt, DASH_HELD, publish_edition's DRIFT_HELD; and every
+    seam_sim *_HELD set ('book c:v', or (verse, band) for the band it names). The frozen pre-guard review list is the verse's
+    own guard-off layout (guard_trial's review flag), checked per verse in input_guard_join."""
+    global _GUARD_PROT
+    if _GUARD_PROT is None:
+        S = Path(__file__).resolve().parent
+        R = S.parents[1]
+
+        def listfile(p):
+            return {k.strip() for k in p.read_text(encoding="utf-8").splitlines()
+                    if k.strip() and not k.startswith("#")} if p.exists() else set()
+        import publish_edition as _pe
+        prot = {
+            "pin": set(json.loads(_PINS_FILE.read_text(encoding="utf-8"))["pins"]) if _PINS_FILE.exists() else set(),
+            "stan-override": set(STAN_OV_VERSES),
+            "override": set(json.loads((R / "data/text-files/v4-editorial/overrides.json").read_text(encoding="utf-8"))),
+            "edition-flags hold": set(json.loads((S / "edition-flags.json").read_text(encoding="utf-8")).get("holds", {})),
+            "ud-fold-held": listfile(S / "ud-fold-held.txt"),
+            "switch-gate-held": listfile(S / "switch-gate-held.txt"),
+            "DASH_HELD": set(DASH_HELD),
+            "DRIFT_HELD": set(_pe.DRIFT_HELD),
+        }
+        for n, x in list(globals().items()):
+            if n.endswith("_HELD") and n not in ("DASH_HELD",) and isinstance(x, (set, dict)):
+                for e in x:
+                    if isinstance(e, str) and re.fullmatch(r"\S+ \d+:\d+", e):
+                        prot.setdefault(n, set()).add(e)
+                    elif isinstance(e, tuple) and len(e) == 2 and isinstance(e[0], str) and e[1] in BANDS:
+                        prot.setdefault(n, set()).add(e)
+        _GUARD_PROT = prot
+    return _GUARD_PROT
+
+
+def guard_protected(verse, band, lines):
+    """V0: the names of the protections that hold this verse (empty: unprotected). A line holding a verse marker (a
+    cross-verse line, cross-verse-merges.json) is never joined."""
+    hit = [n for n, S in _guard_protections().items() if verse in S or (verse, band) in S]
+    if any(re.search(r"[¹²³⁰-⁹]", ln) for ln in lines):
+        hit.append("cross-verse line")
+    return hit
+
+
+# every module-level log, list, set and dict of the engine and of seam_probe is restored after a trial: a trial is a layout
+# that never happened (atu-method's re-audit: OUTER_REVIEW leaks into review-held.txt via split_line; SPLIT_DROPS,
+# DO_AS_REVIEW, PART_REVIEW_LIST and W99_JOINED take rows from vetoed trials). The scalar state simulate() and Verse() move
+# is restored too (PAIR_SCORE_LIVE, M119, R7INF, CURRENT_BAND, CURRENT_SENTS) - a trial never goes through simulate(), so
+# simulate's own finally (which sets PAIR_SCORE_LIVE back to True) cannot fire inside an enclosing pair-score round
+_GUARD_SCALARS = ("PAIR_SCORE_LIVE", "M119", "R7INF", "CURRENT_BAND", "CURRENT_SENTS", "CURRENT_VERSE")
+
+
+def _guard_snapshot():
+    snap = []
+    for mod in (globals(), vars(sp)):
+        for n, x in list(mod.items()):
+            if not n.isupper() or n.startswith("_"):
+                continue
+            if isinstance(x, dict):
+                snap.append((x, {k: (set(y) if isinstance(y, set) else list(y) if isinstance(y, list) else
+                                     dict(y) if isinstance(y, dict) else y) for k, y in x.items()}))
+            elif isinstance(x, (set, list)):
+                snap.append((x, list(x)))
+    return snap, {n: globals()[n] for n in _GUARD_SCALARS}
+
+
+def _guard_restore(state):
+    snap, scal = state
+    for x, saved in snap:
+        if isinstance(x, list):
+            x[:] = saved
+        else:
+            x.clear(); x.update(saved)
+    globals().update(scal)
+
+
+def _layout_tail(lines, sents, band):
+    """_simulate_inner after its input passes: GEN_MOVE, the layout, the insomuch mark"""
+    if GEN_MOVE:
+        lines = move_gen_breaks(lines, sents)
+    out, added = _simulate_all(lines, sents, band)
+    return (insomuch_mark(out) if INSOMUCH_MARK else out), added
+
+
+def guard_trial(lines, sents, band, k=None):
+    """(out, added, review): the engine's own layout of `lines` (the input after w99_join) with the input break before
+    line k joined (k=None: no join), everything it logs undone afterwards. `review` - the trial put the verse on
+    OUTER_REVIEW or W102_REVIEW for this band."""
+    global GUARD_TRIAL
+    L = list(lines) if k is None else lines[:k - 1] + [lines[k - 1] + " " + lines[k]] + lines[k + 1:]
+    state = _guard_snapshot()
+    GUARD_TRIAL = True
+    try:
+        OUTER_REVIEW.clear(); W102_REVIEW.clear()
+        out, added = _layout_tail(L, sents, band)
+        rev = (CURRENT_VERSE, band) in (OUTER_REVIEW | W102_REVIEW)
+    finally:
+        GUARD_TRIAL = False
+        _guard_restore(state)
+    return out, added, rev
+
+
+def _is_indep(k, by, kids, seen=()):
+    """an independent clause head (design §3 V6): a root, or a conj / parataxis with its own subject whose head is one"""
+    x = by[k]
+    r = (x.deprel or "").split(":")[0]
+    if r == "root" or not x.head or int(x.head) == 0:
+        return True
+    if r in ("conj", "parataxis") and k not in seen and int(x.head) in by \
+            and any((by[c].deprel or "").startswith(("nsubj", "expl")) for c in kids.get(k, [])):
+        return _is_indep(int(x.head), by, kids, seen + (k,))
+    return False
+
+
+def _indep_clause(t, by, kids):
+    """the head id of the independent clause token t belongs to: the first independent clause head on its head chain
+    (itself included). None if the chain breaks (the caller's key then falls back to the parser sentence)."""
+    k, seen = int(t.id), set()
+    while k in by and k not in seen:
+        seen.add(k)
+        if _is_indep(k, by, kids):
+            return k
+        k = int(by[k].head)
+    return None
+
+
+def _clause_ids(v, a, b):
+    """{clause key} for the words in [a, b): (sentence index, independent clause head); the parser sentence is the floor
+    (a chain that breaks keys on its sentence alone), so two parser sentences never share a key"""
+    out = set()
+    for si, s in enumerate(v.sents):
+        by, kids, _span = sp._tree(s)
+        for t in s:
+            if t.upos != "PUNCT" and id(t) in v.off and a <= v.off[id(t)] < b:
+                out.add((si, _indep_clause(t, by, kids)))
+    return out
+
+
+def guard_veto(lines, sents, k, o, out0, outj, revj, join_default=False):
+    """The displacement veto (design §3, revision 2, with the re-audit's fixes) for the join of the input break at o (before
+    line k of `lines`): out0 / outj are the guard-off layout and the layout with this join alone. Returns (verdict, detail);
+    a verdict starting 'pass' keeps the join.
+      V1 locality   every out0 break outside the joined span is unchanged
+      V2 span       every out0 break inside the span, other than o, survives in outj
+      V3 window     every break outj adds inside the span is a candidate seam and passes score() on its own two outj lines
+                    (live flags only: SEAM_G4 is NOT applied - the re-audit's choice (a): G4 is uncleared, its calibration
+                    never runs in a trial, and its one V3 fire, Alma 20:23, was a false veto)
+      V4 bound      the trial puts the verse on OUTER_REVIEW / W102_REVIEW, or leaves a line in the span past W102_SYL (35)
+                    syllables: review, published lines kept
+      V4b proxy     the join adds a break with no S-a type while the joined span is over OUTER (25) counted words and within
+                    35 syllables (a proxy-forced split inside the bound); an S-a break is exempt (FW-ACT takes it by
+                    default; Hel 9:36 is the must-not)
+      V5 subset     a join-default tag only (join_default=True; no built tag is one): outj's breaks are a subset of out0's
+      V6 clauses    no line of outj in the span holds two independent clauses the input kept on different lines (each word
+                    mapped to its independent clause through its head chain, the parser sentence as a floor: 1 Ne 4:35
+                    'which I spake. / Now Zoram' must not join)"""
+    st = [0] + _breaks(lines) + [len(al(" ".join(lines)))]
+    lo, hi = st[k - 1], st[k + 1]
+    B0, B1 = set(_breaks(out0)), set(_breaks(outj))
+    inside = lambda x: lo < x < hi
+    if o in B1:
+        return "no-op", "the break came back"
+    if {x for x in B0 if not inside(x)} != {x for x in B1 if not inside(x)}:
+        return "VETO V1", "a break outside the joined span moved"
+    in0, in1 = {x for x in B0 if inside(x)}, {x for x in B1 if inside(x)}
+    lost = sorted((in0 - in1) - {o})
+    if lost:
+        return "VETO V2", f"span breaks lost at {lost}"
+    add = sorted(in1 - in0)
+    v = Verse([" ".join(outj)], sents)
+    nst = [0] + _breaks(outj) + [len(al(" ".join(outj)))]
+    state = _guard_snapshot()           # score() logs (DO_AS_REVIEW, PART_REVIEW_LIST ...): undone below
+    try:
+        bad, nosa = [], []
+        for x in add:
+            j = nst.index(x)
+            a_, b_ = nst[j - 1], nst[j + 1]
+            c = [(tys, s_, i_) for oo, tys, s_, i_ in v.cands if oo == x]
+            if not c:
+                bad.append(f"@{x} no candidate")
+                nosa.append(x)
+                continue
+            FORBID.clear()
+            sc_, _r, why = score(v, a_, x, b_, *c[0])
+            if sc_ is None:
+                bad.append(f"@{x} barred: {(why[0] if why else '')[:80]}")
+            if "S-a" not in c[0][0]:
+                nosa.append(x)
+        jt = [t.form for t in v.toks(lo, hi) if t.upos != "PUNCT"]
+        jsyl = line_syllables(jt)
+        jw = len(" ".join(jt).split()) - frame_words(jt)
+        long_ = [(a_, b_) for a_, b_ in zip(nst, nst[1:]) if lo <= a_ and b_ <= hi
+                 and line_syllables([t.form for t in v.toks(a_, b_) if t.upos != "PUNCT"]) > W102_SYL]
+        seg_ = next(((a_, b_) for a_, b_ in zip(nst, nst[1:]) if a_ < o < b_), None)
+        lsyl = line_syllables([t.form for t in v.toks(*seg_) if t.upos != "PUNCT"]) if seg_ else 0
+        # V6: clause keys per INPUT line, and per output line of the span
+        # (offsets do not depend on where the lines break: one Verse serves the input lines and outj)
+        kept_apart = lambda c1, c2: not any(c1 in S and c2 in S for S in (
+            _clause_ids(v, st[n], st[n + 1]) for n in range(len(st) - 1)))
+        v6 = []
+        for a_, b_ in zip(nst, nst[1:]):
+            if b_ <= lo or a_ >= hi:
+                continue
+            before, after = _clause_ids(v, max(a_, lo), o), _clause_ids(v, o, min(b_, hi))
+            v6 += [(c1, c2) for c1 in before for c2 in after if c1 != c2 and kept_apart(c1, c2)]
+    finally:
+        _guard_restore(state)
+    if bad:
+        return "VETO V3", "; ".join(bad)
+    if revj or long_:
+        return "REVIEW V4", "the trial goes on the review list" if revj else f"a span line past {W102_SYL} syllables"
+    if nosa and jw > OUTER and jsyl <= W102_SYL:
+        return "VETO V4b", f"an added break with no S-a type, span {jw} words / {jsyl} syllables"
+    if join_default and lsyl > W102_SYL:
+        return "OUT OF SCOPE", f"a join-default acts below the outer bound only: the joined line has {lsyl} syllables"
+    if join_default and not B1 <= B0:
+        return "VETO V5", "a join-default join may only remove breaks"
+    if v6:
+        return "VETO V6", f"independent clauses kept apart in the input share a line ({len(v6)} pairs)"
+    return ("pass: join + re-split" if add else "pass: pure join"), f"span {jw} words / {jsyl} syllables"
+
+
+def guard_judge(lines, sents, band, k, out0=None, join_default=False):
+    """(verdict, detail, out0, outj): the trial join of the input break before line k of `lines` (the input after the
+    input passes) judged by guard_veto - V0 not applied (the caller's; the calibration fixtures call this directly)"""
+    if out0 is None:
+        out0 = guard_trial(lines, sents, band)[0]
+    outj, _aj, revj = guard_trial(lines, sents, band, k)
+    o = _breaks(lines)[k - 1]
+    verdict, why = guard_veto(lines, sents, k, o, out0, outj, revj, join_default=join_default)
+    return verdict, why, out0, outj
+
+
+def input_guard_join(lines, sents, band):
+    """SEAM_INPUT_GUARD's pass (after w99_join, before GEN_MOVE): each detected input break is judged once, on its own two
+    input lines, and vetoed against the guard-off layout alone. Accepted joins are applied together only if no two are
+    adjacent (a run of three or more input lines goes to review) and the combined layout equals each join's own; else the
+    verse goes to review with no join."""
+    if not INPUT_GUARD or GUARD_TRIAL or len(lines) < 2:
+        return lines
+    sites = input_guard_sites(lines, sents)
+    if not sites:
+        return lines
+    at = lambda k: lines[k - 1][-40:] + " / " + lines[k][:40]
+    log = lambda k, tag, verdict, after=None: INPUT_GUARD_LOG.append(
+        (CURRENT_VERSE, band, tag, at(k), verdict, " / ".join(lines), " / ".join(after) if after else ""))
+    prot = guard_protected(CURRENT_VERSE, band, lines)
+    if prot:
+        for k, o, tag in sites:
+            log(k, tag, "V0 protected: " + ", ".join(prot))
+        return lines
+    out0, _a0, rev0 = guard_trial(lines, sents, band)
+    if rev0:                       # the frozen pre-guard review list: the verse's own guard-off layout is on review
+        for k, o, tag in sites:
+            log(k, tag, "V0 protected: pre-guard review list")
+        return lines
+    ok = []
+    for k, o, tag in sites:
+        verdict, why, _o0, outj = guard_judge(lines, sents, band, k, out0=out0, join_default=tag in GUARD_JOIN_DEFAULT)
+        log(k, tag, f"{verdict} ({why})", outj)
+        if verdict.startswith("pass"):
+            ok.append((k, o, outj, tag))
+    if not ok:
+        return lines
+    ks = sorted(k for k, _o, _j, _t in ok)
+    if any(b_ - a_ == 1 for a_, b_ in zip(ks, ks[1:])):
+        for k, _o, _j, tag in ok:
+            log(k, tag, "REVIEW several: the joins would merge three or more input lines")
+        return lines
+    L = list(lines)
+    for k in sorted(ks, reverse=True):
+        L = L[:k - 1] + [L[k - 1] + " " + L[k]] + L[k + 1:]
+    if len(ok) > 1:
+        st = [0] + _breaks(lines) + [len(al(" ".join(lines)))]
+        outc, _ac, _rc = guard_trial(L, sents, band)
+        Bc = set(_breaks(outc))
+        want = set(_breaks(out0))
+        for k, o, outj, _t in ok:
+            lo, hi = st[k - 1], st[k + 1]
+            want = {x for x in want if not lo < x < hi} | {x for x in _breaks(outj) if lo < x < hi}
+        if Bc != want:
+            for k, _o, _j, tag in ok:
+                log(k, tag, "REVIEW several: the joins are not separable")
+            return lines
+    return L
+
+
 def simulate(lines, sents, band):
     """SEAM_PAIR_SCORE takes m106's displacement veto: the layout with the pair weight is used only when its breaks are a
     subset of the layout without it - the weight may close a pair's break, never move one elsewhere."""
@@ -6126,6 +6786,14 @@ def simulate(lines, sents, band):
 def _simulate_inner(lines, sents, band):
     global CURRENT_BAND
     CURRENT_BAND = band
+    lines = _input_passes(lines, sents)
+    if INPUT_GUARD:
+        lines = input_guard_join(lines, sents, band)   # SEAM_INPUT_GUARD: no-seam input breaks (off inside a guard trial)
+    return _layout_tail(lines, sents, band)
+
+
+def _input_passes(lines, sents):
+    """the passes that re-examine the INPUT's own breaks, each for one bar (the guard runs after them)"""
     if G1:
         lines = g1_join(lines, sents)
     if INV_COP:
@@ -6136,10 +6804,7 @@ def _simulate_inner(lines, sents, band):
         lines = lone_end_join(lines, sents)
     if W99 or W104:
         lines = w99_join(lines, sents)     # SEAM_W99 / SEAM_W104 input breaks
-    if GEN_MOVE:
-        lines = move_gen_breaks(lines, sents)
-    out, added = _simulate_all(lines, sents, band)
-    return (insomuch_mark(out) if INSOMUCH_MARK else out), added
+    return lines
 
 
 def _simulate_all(lines, sents, band):
@@ -7701,8 +8366,10 @@ def calibrate_new(get):
             o_ = len(al(j_[:j_.index(at)]))
             return set().union(*[ty for o, ty, _s, _i in v_.cands if o == o_] or [set()])
         # must-finds: Alma 16:2 (goal: into … into, "borders" placed by its form), Ether 14:23 (upon … upon, the head restated)
+        # and Alma 50:9 (into … to: different prepositions, one role - goal, PREP_ROLE)
         for bk_, cv_, at_ in (("alma", (16, 2), "even into the city of Ammonihah"),
-                              ("ether", (14, 23), "even upon all the face of the land")):
+                              ("ether", (14, 23), "even upon all the face of the land"),
+                              ("alma", (50, 9), "even to the borders by the seashore")):
             assert "S-c" in even_types(bk_, cv_, at_), f"calibration: SEAM_EVEN_SLOT - {bk_} {cv_} '/ {at_}' must be S-c (w53 filled slot)"
             assert any(r_[0] == f"{bk_} {cv_[0]}:{cv_[1]}" for r_ in EVEN_SLOT_LOG), \
                 f"calibration: SEAM_EVEN_SLOT - {bk_} {cv_}'s S-c must come from the same-role test"
@@ -7754,7 +8421,8 @@ def calibrate_new(get):
         globals()["W130"] = True
         try:
             for bk_, cv_, at_ in (("alma", (16, 2), "even into the city of Ammonihah"),
-                                  ("ether", (14, 23), "even upon all the face of the land")):
+                                  ("ether", (14, 23), "even upon all the face of the land"),
+                                  ("alma", (50, 9), "even to the borders by the seashore")):
                 lines_, sents_ = get(bk_, cv_)
                 i_ = next(n for n, l_ in enumerate(lines_) if l_.startswith(at_))
                 a_, o_, b_ = (len(al(" ".join(lines_[:n]))) for n in (i_ - 1, i_, i_ + 1))
@@ -7767,6 +8435,45 @@ def calibrate_new(get):
         finally:
             globals()["W130"] = w130_was
         EVEN_SLOT_LOG.clear()
+    # SEAM_EVEN_SH (FW-SEAM-SC, w53 bullet 2: a heavy even-phrase may still open S-h)
+    if EVEN_SH:
+        def cand_types(bk, cv, at):
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            v_ = Verse([j_], sents_)
+            globals()["CURRENT_VERSE"] = None
+            o_ = len(al(j_[:j_.index(at)]))
+            return set().union(*[ty for o, ty, _s, _i in v_.cands if o == o_] or [set()])
+        # must-find: a heavy even-phrase at a published break - Mosiah 4:11 "even in the depths of humility" (depths has
+        # its own nmod) - now has S-h, from this switch
+        assert "S-h" in cand_types("mosiah", (4, 11), "even in the depths of humility"), \
+            "calibration: SEAM_EVEN_SH - Mosiah 4:11 '/ even in the depths of humility' (heavy) must have S-h"
+        assert any(r_[0] == "mosiah 4:11" for r_ in EVEN_SH_LOG), "calibration: SEAM_EVEN_SH - Mosiah 4:11's S-h must be this switch's"
+        # must-not: a light even-phrase - 1 Ne 2:2 "commanded my father, / even in a dream" (no dependent of its own)
+        assert "S-h" not in cand_types("1nephi", (2, 2), "even in a dream"), \
+            "calibration: SEAM_EVEN_SH - 1 Ne 2:2 '/ even in a dream' is light: no S-h"
+        # must-not: w53's S-c keeps its typing (Mosiah 18:9 "/ even until death"): S-h is only for a phrase with no S-c
+        assert cand_types("mosiah", (18, 9), "even until death") & {"S-c", "S-h"} == {"S-c"}, \
+            "calibration: SEAM_EVEN_SH - Mosiah 18:9 '/ even until death' stays S-c only"
+        # must-not: even focusing a word inside a constituent ("not even one"): the focused word is no dependent of the
+        # phrase's own. The corpus has no such phrase after its verb (Mosiah 7:4's "even forty days" is fronted; 1 Ne
+        # 10:4's follows yea), so it is asserted on a built tree: "they wandered even forty days" opens none; its twin
+        # with a dependent of its own, "they wandered even forty days of sorrow", opens S-h
+        from types import SimpleNamespace as _NS
+
+        def built(words):
+            return [_NS(id=str(n + 1), form=f, lemma=l, upos=u, head=str(hd), deprel=d)
+                    for n, (f, l, u, hd, d) in enumerate(words)]
+        base_ = [("they", "they", "PRON", 2, "nsubj"), ("wandered", "wander", "VERB", 0, "root"),
+                 ("even", "even", "ADV", 4, "advmod"), ("forty", "forty", "NUM", 5, "nummod"),
+                 ("days", "day", "NOUN", 2, "obl:unmarked")]
+        for words_, want_ in ((base_, False),
+                              (base_ + [("of", "of", "ADP", 7, "case"), ("sorrow", "sorrow", "NOUN", 5, "nmod")], True)):
+            by_, kids_, span_ = sp._tree(built(words_))
+            got_ = "S-h" in extra_seams(by_[5], 5, by_, kids_, span_)
+            assert got_ == want_, f"calibration: SEAM_EVEN_SH - built '{' '.join(w[0] for w in words_)}' S-h must be {want_}"
+        EVEN_SH_LOG.clear()
     # SEAM_W130: 1 Ne 3:24 'engraven / upon the plates of brass' and Alma 50:39 '/ in the stead of his father' joined; no
     # ANCHORS_SPLIT break lost (both bands)
     if W130:
@@ -10373,6 +11080,386 @@ def calibrate_new(get):
         assert a27_site(s2, int(tk.id), w1) is want, f"calibration: a27 site at {book} {cv} '{prev} / {form}' must be {want}"
     t, s, by, kids, _sp, v = tok("mosiah", (18, 9), "until")
     assert not any("S-h" in tys and i == int(t.id) for o, tys, s2, i in v.cands if s2 is s), "calibration: S-h must not open at a bare 'until death'"
+    if W147 or W149:
+        calibrate_w147(_live_get)
+    if INPUT_GUARD:
+        calibrate_input_guard(_live_get)
+
+
+W147_PARTICLE_S_C = [("ether", (2, 7), "land"), ("ether", (2, 13), "sea"), ("ether", (14, 26), "borders"),
+                     ("helaman", (1, 9), "seat"), ("helaman", (11, 29), "lands"), ("1nephi", (8, 20), "tree"),
+                     ("1nephi", (13, 12), "seed"), ("alma", (50, 9), "borders")]
+W147_RANGE_NO_S_C = [("alma", (19, 11), "time"), ("alma", (22, 27), "sea"), ("ether", (12, 3), "going")]
+W149_CLAUSE_FINAL = [("alma", (27, 27), "end"), ("alma", (44, 12), "earth"), ("moroni", (9, 10), "death")]
+W149_MOSIAH_TRIAL = [("mosiah", (2, 18)), ("mosiah", (4, 6)), ("mosiah", (4, 11)), ("mosiah", (4, 30))]
+
+
+def calibrate_w147(get):
+    """m23 for SEAM_W147 / SEAM_W149 (w147 (a), w149 (c); build order 6), on the live parse: every reading the rulings name"""
+    state = _guard_snapshot()
+    try:
+        def readings(bk, cv):
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
+            lines, sents = get(bk, cv)
+            v = Verse(lines, sents)
+            out = []
+            for s in sents:
+                by, kids, span = sp._tree(s)
+                for e, t in by.items():
+                    if (t.form or "").lower() == "even":
+                        rd = even_reading(e, by, kids, span)
+                        if rd:
+                            rd["tys"] = {ty for oo, ts, s_, i_ in v.cands if oo == v.off.get(id(t)) for ty in ts}
+                            rd["head"] = (by[rd["k"]].form or "").lower()
+                            out.append(rd)
+            return out
+
+        def one(bk, cv, head, want=None):
+            hit = [r for r in readings(bk, cv) if r["head"] == head and (want is None or r["verdict"] in want)]
+            assert hit, f"calibration: SEAM_W147 / W149 - {bk} {cv} has no even-phrase on '{head}'" + \
+                        (f" read {want}" if want else "") + f": {[(r['head'], r['verdict']) for r in readings(bk, cv)]}"
+            return hit[0]
+        if W147:
+            for bk, cv, head in W147_PARTICLE_S_C:      # w147 (a): the particle fills the goal / place slot
+                r = one(bk, cv, head)
+                assert r["verdict"] == "particle" and "S-c" in r["tys"], \
+                    f"calibration: SEAM_W147 - {bk} {cv} '{head}' must be particle-filled with S-c: {r['verdict']} {r['tys']}"
+            for (vk, head) in sorted(W147_EXTENT_REVIEW):   # the ruled extent / result cases: review, no S-c
+                bk, c = vk.split()
+                cv = tuple(int(x) for x in c.split(":"))
+                r = one(bk, cv, head)
+                assert r["verdict"] == "review-extent" and "S-c" not in r["tys"], \
+                    f"calibration: SEAM_W147 - {vk} '{head}' must go to review without S-c: {r['verdict']} {r['tys']}"
+            for bk, cv, head in W147_RANGE_NO_S_C:      # a range's second half opens no S-c
+                r = one(bk, cv, head, ("range-verb", "range-noun"))
+                assert "S-c" not in r["tys"], f"calibration: SEAM_W147 - {bk} {cv} '{head}' (a range's half) must lose S-c"
+            # must-nots: w53's filled slot keeps S-c (Mosiah 18:9); a frequency idiom is no range (Alma 36:29); a recipient
+            # then an extent fills nothing (Mormon 9:25); a noun-hung range is w130's, not a verb's (Ether 1:3, Hel 8:16)
+            r = one("mosiah", (18, 9), "death")
+            assert r["verdict"] == "filled" and "S-c" in r["tys"], f"calibration: SEAM_W147 - Mosiah 18:9 must stay S-c: {r}"
+            r = one("alma", (36, 29), "day")
+            assert not r["verdict"].startswith("range"), "calibration: SEAM_W147 - Alma 36:29 'from time to time' is no range"
+            r = one("mormon", (9, 25), "ends")
+            assert "S-c" not in r["tys"] and r["verdict"] != "particle", f"calibration: SEAM_W147 - Mormon 9:25 must open no S-c"
+            # the fill test's own must-nots: a time phrase after a particle (Alma 23:5); an extent / result phrase after a
+            # phrasal verb's particle (Alma 31:27) - and on the ruled extent cases it agrees except at Alma 29:16 (an adverb)
+            for bk, cv, head in (("alma", (23, 5), "time"), ("alma", (31, 27), "greatness")):
+                r = one(bk, cv, head)
+                assert r["verdict"] != "particle" and "S-c" not in r["tys"], \
+                    f"calibration: SEAM_W147 - {bk} {cv} '{head}' must get no S-c from the particle: {r['verdict']} {r['tys']}"
+            for (vk, head) in sorted(W147_EXTENT_REVIEW):
+                bk, c = vk.split()
+                cv = tuple(int(x) for x in c.split(":"))
+                globals()["CURRENT_VERSE"] = sp.VERSE_TAG = vk
+                lines_, sents_ = get(bk, cv)
+                fills = [w147_particle_fills(int(t.head), *sp._tree(s_)) for s_ in sents_ for t in s_
+                         if (t.form or "").lower() == "even" and t.head and (sp._tree(s_)[0].get(int(t.head)).form or "").lower() == head]
+                assert fills and fills[0] == (vk == "alma 29:16"), \
+                    f"calibration: SEAM_W147 - the fill test alone must leave {vk} unfilled (Alma 29:16 alone excepted): {fills}"
+            for bk, cv, head in (("ether", (1, 3), "tower"), ("helaman", (8, 16), "days")):
+                assert one(bk, cv, head)["verdict"] == "range-noun", f"calibration: SEAM_W147 - {bk} {cv} is a noun-hung range"
+        if W149:
+            for bk, cv, head in W149_CLAUSE_FINAL:      # w149 (c): clause-final, empty slot, bare - joins under w130
+                r = one(bk, cv, head)
+                assert r["verdict"] == "empty" and r["bare"] and not r["interrupts"], \
+                    f"calibration: SEAM_W149 - {bk} {cv} '{head}' must read clause-final empty-slot: {r['verdict']}"
+            r = one("mosiah", (1, 3), "time")           # a18's shape: interrupting - a2's break stands
+            assert r["verdict"] == "interrupting", f"calibration: SEAM_W149 - Mosiah 1:3 must read interrupting: {r['verdict']}"
+            # atu-nlp-wiki 2bb4950: one subject with a conjoint predicate - the even ends one predicate of the pair, not the
+            # clause (Mosiah 2:12 'spend my days … / even up to this time, / and have not sought'); Alma 44:12's next
+            # conjunct has its own subject (two clauses), so it stays clause-final (asserted above)
+            r = one("mosiah", (2, 12), "time")
+            assert r["verdict"] == "interrupting", \
+                f"calibration: SEAM_W149 - Mosiah 2:12 (a shared-subject predicate pair) must read interrupting: {r['verdict']}"
+            r = one("mosiah", (15, 7), "death")         # the adjective's complement: refiled (N2)
+            assert r["verdict"] == "adjcomp", f"calibration: SEAM_W149 - Mosiah 15:7 must read adjcomp: {r['verdict']}"
+            for bk, cv in W149_MOSIAH_TRIAL:            # the Mosiah trial's other a2 tags: reported, each
+                rs = readings(bk, cv)
+                print(f"calibration report: SEAM_W149 - {bk} {cv[0]}:{cv[1]}: " + (
+                    "; ".join(f"even ... {r['head']}: {r['verdict']}{' (bare)' if r['bare'] else ''}"
+                              f"{', its predicate goes on after it' if r['interrupts'] else ''}" for r in rs)
+                    or "no even-phrase in this verse (nothing to test)"))
+    finally:
+        _guard_restore(state)
+
+
+# SEAM_INPUT_GUARD's fixtures (design §5, re-audit N4 / N5), each asserted on its frozen tree (calibration-fixtures.json,
+# frozen 2026-12-06 on the live parse); expected verdicts are for the read-aloud band, on the shipped flags. When a shipped
+# switch or a parse fix changes one, the run says so: re-derive the fixture and record why - never drop it silently.
+GUARD_MUST_FIND = [   # the nine unprotected SUBJ sites of the design (§2): detected, and the veto passes them
+    ("ether 2:9", "possess it", "shall serve God", "pass: pure join"),
+    ("ether 2:12", "possess it", "shall be free", "pass: pure join"),
+    ("2nephi 24:18", "of the nations,", "yea, all of them", "pass: pure join"),
+    ("3nephi 1:7", "who believed", "began to be", "pass: pure join"),
+    ("alma 5:40", "whatsoever is good", "cometh from God", "pass: join + re-split"),
+    ("alma 42:27", "whosoever will come", "may come", "pass: pure join"),
+    ("helaman 9:36", "the matter save it", "were given", "pass: join + re-split"),   # V4b's S-a exemption (must-not)
+    ("3nephi 18:25", "this commandment", "suffereth himself", "pass: pure join"),
+    ("3nephi 23:3", "that he spake", "have been", "pass: pure join")]
+GUARD_NO_CAND_MUST_NOT = [   # no candidate at the break, so SUBJ's detector runs there - and must not fire
+    ("mosiah 26:32", "of his sins", "the same", "a dislocated topic resumed (S-f), not a subject cut"),
+    ("3nephi 11:33", "is baptized,", "the same", "a dislocated topic resumed (S-f)"),
+    ("1nephi 4:19", "own body;", "yea, even", "a1 / registry marker"),
+    ("alma 7:18", "your brethren,", "even so", "a proportional frame"),
+    ("3nephi 24:1", "his temple,", "even the messenger", "apposition"),
+    ("alma 16:2", "of the land,", "even into", "RESTATE: w53 S-c (a candidate-list fix)"),
+    ("helaman 4:7", "west sea,", "even unto the east", "RANGE: with the wiki"),
+    ("ether 2:13", "brethren forth", "even to that", "held: the particle question with the wiki (w147)"),
+    ("ether 2:7", "come forth", "even unto the land", "held: the particle question with the wiki (w147)")]
+GUARD_BAR_MUST_NOT = [   # a candidate the engine's score bars: the guard never judges it (no tag joins). 3 Ne 12:22 replaces
+    # 1 Ne 19:1 (switch-gate held, so it could not fail): SUBJ's own shape holds there, so only the candidate check stops it
+    ("mosiah 27:31", "shall bow,", "and every tongue", False),
+    ("3nephi 12:22", "Thou fool,", "shall be in danger", True)]
+GUARD_VETO_FIXTURES = [   # forced trials (no tag joins these): the veto alone must give the verdict
+    ("alma 10:17", "of their designs.", "But it came", "VETO V1"),
+    ("alma 47:11", "to come down.", "And it came", "VETO V1"),
+    ("1nephi 10:13", "he said", "it must needs", "VETO V2"),
+    ("1nephi 11:27", "had spoken;", "and I also", "VETO V2"),
+    ("2nephi 6:4", "unto you.", "And I speak", "REVIEW V4"),
+    ("2nephi 6:4", "are to come;", "wherefore, I will", "VETO V4b"),
+    ("mosiah 2:8", "from the tower;", "and they could", "VETO V4b"),
+    ("1nephi 4:35", "the servant;", "and he promised", "VETO V6"),
+    ("1nephi 4:35", "which I spake.", "Now Zoram", "VETO V6")]   # the re-audit's under-fire: must not join
+
+
+GUARD_TRAIL_MUST_FIND = [   # w149 (c): clause-final, empty slot, bare - joins below the bound
+    ("alma 27:27", "the faith of Christ,", "even unto the end."),
+    ("alma 44:12", "smote it", "even to the earth,"),
+    ("moroni 9:10", "torturing their bodies", "even unto death;")]
+GUARD_RANGE_MUST_FIND = [   # w147 (a): a verb-hung range's second half joins below the bound (w122 (a))
+    ("helaman 4:7", "from the west sea,", "even unto the east;"),
+    ("helaman 6:29", "the beginning of man", "even down to this time."),
+    ("3nephi 5:15", "Lehi left Jerusalem,", "even down until the present time.")]
+GUARD_EVEN_MUST_NOT = [   # no join-default tag fires; each reads as named (the slot test's calibration, N3)
+    ("mosiah 1:3", "in ignorance,", "even at this present time,", "interrupting"),   # a18's shape: a2's break stands
+    ("mosiah 2:12", "in your service,", "even up to this time,", "interrupting"),    # one subject, a predicate pair (2bb4950)
+    ("mosiah 15:7", "becoming subject", "even unto death,", "adjcomp"),             # N2: the adjective's complement
+    ("alma 10:18", "upon your heads,", "even to the utter", "review-extent"),         # w147 (a): extent after a particle
+    ("mosiah 4:11", "humble yourselves", "even in the depths", "unplaceable"),        # the slot list cannot place it
+    ("alma 36:29", "from time to time", "even down to the present day", "empty"),     # an idiom, no range; has a dependent
+    ("mosiah 4:30", "of our Lord,", "even unto the end of your lives,", "empty"),     # clause-final, but has a dependent
+    ("helaman 8:16", "from his days", "even to the days of Abraham.", "range-noun"),  # w130's, no tag
+    ("ether 2:7", "come forth", "even unto the land", "particle")]                     # S-c under W147: never judged
+
+
+def _relayout(lines, offs):
+    """the words of `lines` broken at exactly the alnum offsets `offs`"""
+    cur, base, out = " ".join(lines), 0, []
+    for o in sorted(offs):
+        spl = sp_split(cur, o - base)
+        assert spl is not None, f"_relayout: no word boundary at {o}"
+        out.append(spl[0]); cur, base = spl[1], o
+    return out + [cur]
+
+
+def calibrate_input_guard(live_get):
+    """m23 for SEAM_INPUT_GUARD: the detector's in-code assert fires when planted; every must-find, must-not and veto
+    fixture holds on its frozen tree; a trial leaves no trace (review lists, report logs, scalar state); a trial runs with
+    the guard off; Stan's ANCHORS_SPLIT lines come out unchanged."""
+    state = _guard_snapshot()
+    try:
+        _calibrate_input_guard(live_get)
+    finally:
+        _guard_restore(state)
+
+
+def _calibrate_input_guard(live_get):
+    global GUARD_TRIAL, PAIR_SCORE_LIVE
+
+    def site(key, end, start, band="oral", live=False):
+        bk, c = key.split()
+        cv = tuple(int(x) for x in c.split(":"))
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key
+        globals()["CURRENT_BAND"] = band
+        lines, sents = live_get(bk, cv) if live else calib_fixture(bk, cv)
+        L = _input_passes(list(lines), sents)
+        k = next((k for k in range(1, len(L)) if L[k - 1].rstrip().endswith(end) and L[k].startswith(start)), None)
+        assert k is not None, f"calibration: SEAM_INPUT_GUARD fixture {key} '{end} / {start}' is not an input break " \
+                              f"after the input passes{' (live)' if live else ''} - re-derive the fixture"
+        return L, sents, k
+
+    def no_cand(L, sents, k):
+        return not any(oo == _breaks(L)[k - 1] for oo, *_ in Verse(L, sents).cands)
+    # (1) the no-candidate assert inside subj_cut fires when a call is planted at a candidate seam (re-audit N4)
+    L, sents, k = site("ether 2:12", "possess it", "shall be free")
+    v = Verse(L, sents)
+    o_c = next(oo for oo, *_ in sorted(v.cands, key=lambda c: c[0]) if 0 < oo)
+    pw = [x for x in v.toks(0, o_c) if x.upos != "PUNCT"]
+    nw = [x for x in v.toks(o_c, len(al(" ".join(L)))) if x.upos != "PUNCT"]
+    try:
+        subj_cut(v, o_c, pw, nw)
+        raise RuntimeError("planted")
+    except AssertionError:
+        pass
+    except RuntimeError:
+        raise AssertionError("calibration: SEAM_INPUT_GUARD - subj_cut called at a candidate seam must raise (planted call)")
+    # (2) must-finds: detected at a no-candidate break, judged pass, with the expected shape of pass
+    for key, end, start, want in GUARD_MUST_FIND:
+        L, sents, k = site(key, end, start)
+        assert no_cand(L, sents, k) and (k, _breaks(L)[k - 1], "SUBJ") in input_guard_sites(L, sents), \
+            f"calibration: SEAM_INPUT_GUARD must-find {key} '{end} / {start}' - SUBJ must detect it"
+        verdict, why, _o0, _oj = guard_judge(L, sents, "oral", k)
+        assert verdict == want, f"calibration: SEAM_INPUT_GUARD must-find {key} must be '{want}', got '{verdict}' ({why}) " \
+                                f"- re-derive the fixture if a shipped switch changed it"
+        if key == "helaman 9:36":
+            # V4b's S-a exemption: the span is over 25 counted words and within 35 syllables, so only the exemption keeps it
+            m = re.search(r"span (\d+) words / (\d+) syllables", why)
+            assert m and int(m[1]) > OUTER and int(m[2]) <= W102_SYL, \
+                f"calibration: SEAM_INPUT_GUARD Hel 9:36 must sit in V4b's size window (so the S-a exemption is exercised): {why}"
+        # the live verse: a changed verdict, or a protection, is a note (the reach report carries it), not a failure
+        Ll, sl, kl = site(key, end, start, live=True)
+        lv = guard_judge(Ll, sl, "oral", kl)[0] if (kl, _breaks(Ll)[kl - 1], "SUBJ") in input_guard_sites(Ll, sl) else "not detected"
+        prot = guard_protected(key, "oral", Ll)
+        if lv != want or prot:
+            print(f"calibration note: SEAM_INPUT_GUARD must-find {key}: live verdict '{lv}'"
+                  + (f", protected ({', '.join(prot)})" if prot else ""))
+    # (3) no-candidate must-nots: the detector runs there (no candidate) and must not fire
+    for key, end, start, why in GUARD_NO_CAND_MUST_NOT:
+        L, sents, k = site(key, end, start)
+        if W147 and (key in ("ether 2:13", "ether 2:7") or not no_cand(L, sents, k)):
+            # w147 (a) ruled: a slot filled by class, a direction particle included, is S-c - Ether 2:13 / 2:7 (the
+            # particle), Alma 16:2 (RESTATE, which w53 already licensed): a candidate now, and it must be that S-c
+            o_ = _breaks(L)[k - 1]
+            assert any(oo == o_ and "S-c" in tys for oo, tys, *_ in Verse(L, sents).cands), \
+                f"calibration: SEAM_W147 - {key} must carry S-c at '{end} / {start}'"
+            continue
+        assert no_cand(L, sents, k), f"calibration: SEAM_INPUT_GUARD must-not {key} sits at a candidate now - it cannot " \
+                                     f"fail; re-derive it"
+        assert not any(kk == k and t_ == "SUBJ" for kk, _o, t_ in input_guard_sites(L, sents)), \
+            f"calibration: SEAM_INPUT_GUARD must-not {key} '{end} / {start}' ({why}) - SUBJ must not fire"
+    # (4) bar must-nots: a candidate the score bars; the guard never judges it
+    for key, end, start, shape in GUARD_BAR_MUST_NOT:
+        L, sents, k = site(key, end, start)
+        st = [0] + _breaks(L) + [len(al(" ".join(L)))]
+        v = Verse(L, sents)
+        c = [(tys, s_, i_) for oo, tys, s_, i_ in v.cands if oo == st[k]]
+        FORBID.clear()
+        assert c and score(v, st[k - 1], st[k], st[k + 1], *c[0])[0] is None, \
+            f"calibration: SEAM_INPUT_GUARD bar must-not {key} - the engine's bar no longer fires; re-derive it"
+        if shape:
+            pw = [x for x in v.toks(st[k - 1], st[k]) if x.upos != "PUNCT"]
+            nw = [x for x in v.toks(st[k], st[k + 1]) if x.upos != "PUNCT"]
+            assert _subj_shape(v, st[k], pw, nw), f"calibration: SEAM_INPUT_GUARD bar must-not {key} - SUBJ's shape must " \
+                                                  f"hold there (else the must-not cannot fail)"
+        assert not any(kk == k for kk, _o, _t in input_guard_sites(L, sents)), \
+            f"calibration: SEAM_INPUT_GUARD bar must-not {key} '{end} / {start}' - the guard must not judge a candidate"
+    # (5) the veto fixtures V1 - V6, as forced trials
+    for key, end, start, want in GUARD_VETO_FIXTURES:
+        L, sents, k = site(key, end, start)
+        verdict, why, _o0, _oj = guard_judge(L, sents, "oral", k)
+        assert verdict == want, f"calibration: SEAM_INPUT_GUARD veto fixture {key} '{end} / {start}' must be '{want}', got " \
+                                f"'{verdict}' ({why}) - re-derive the fixture if a shipped switch changed it"
+    # V3, planted (SEAM_G4 is not applied in V3, so its one corpus fire is gone): Ether 2:12's joined span re-split at the
+    # barred 'whatsoever nation / shall possess it' (a relative that may define its noun) - and at a no-candidate point
+    L, sents, k = site("ether 2:12", "possess it", "shall be free")
+    st = [0] + _breaks(L) + [len(al(" ".join(L)))]
+    out0 = guard_trial(L, sents, "oral")[0]
+    B0 = set(_breaks(out0))
+    assert {x for x in B0 if st[k - 1] < x < st[k + 1]} == {st[k]}, "calibration: SEAM_INPUT_GUARD V3 plant - Ether 2:12's " \
+                                                                       "span must hold only the input break"
+    v = Verse(L, sents)
+    barred = []
+    for oo, tys, s_, i_ in sorted(v.cands, key=lambda c: c[0]):
+        FORBID.clear()
+        if st[k - 1] < oo < st[k] and score(v, st[k - 1], oo, st[k + 1], tys, s_, i_)[0] is None:
+            barred.append(oo)
+    nocand = next(v.off[id(x)] for x in v.toks(st[k - 1], st[k]) if x.upos != "PUNCT" and v.off[id(x)] > st[k - 1]
+                  and v.off[id(x)] not in {oo for oo, *_ in v.cands})
+    assert barred, "calibration: SEAM_INPUT_GUARD V3 plant - Ether 2:12 must hold a barred candidate in the subject"
+    for x in (barred[0], nocand):
+        planted = _relayout(out0, (B0 - {st[k]}) | {x})
+        verdict, why = guard_veto(L, sents, k, st[k], out0, planted, False)
+        assert verdict == "VETO V3", f"calibration: SEAM_INPUT_GUARD V3 must veto a planted break at {x}: {verdict} ({why})"
+    # V5, planted: the subset rule for a join-default tag (none is built) vetoes Hel 9:36's re-split; and passes a pure join
+    L, sents, k = site("helaman 9:36", "the matter save it", "were given")
+    assert guard_judge(L, sents, "oral", k, join_default=True)[0] == "VETO V5", \
+        "calibration: SEAM_INPUT_GUARD V5 must veto a join-default join that adds a break (Hel 9:36, planted tag)"
+    L, sents, k = site("ether 2:9", "possess it", "shall serve God")
+    assert guard_judge(L, sents, "oral", k, join_default=True)[0] == "pass: pure join", \
+        "calibration: SEAM_INPUT_GUARD V5 must pass a join-default join that only removes the break (Ether 2:9)"
+    # (6) a trial leaves no trace: 2 Ne 6:4's V4 trial writes the verse onto the review list - gone afterwards - and every
+    # module log, list and scalar is as it was
+    L, sents, k = site("2nephi 6:4", "unto you.", "And I speak")
+    before = _guard_snapshot()
+    PAIR_SCORE_LIVE = False
+    _out, _a, rev = guard_trial(L, sents, "oral", k)
+    assert rev, "calibration: SEAM_INPUT_GUARD - 2 Ne 6:4's trial must write the review list (else the restore is untested)"
+    assert ("2nephi 6:4", "oral") not in OUTER_REVIEW | W102_REVIEW and PAIR_SCORE_LIVE is False and not GUARD_TRIAL, \
+        "calibration: SEAM_INPUT_GUARD - a trial leaked into the review list, PAIR_SCORE_LIVE or GUARD_TRIAL"
+    PAIR_SCORE_LIVE = True
+    moved = [x for x, saved in before[0] if (set(saved) != x if isinstance(x, set) else saved != x)]
+    assert not moved, f"calibration: SEAM_INPUT_GUARD - a trial left rows in {len(moved)} module log(s) / list(s) / set(s)"
+    # (7) re-entrancy: inside a trial the pass is off
+    L, sents, k = site("ether 2:9", "possess it", "shall serve God")
+    GUARD_TRIAL = True
+    try:
+        assert input_guard_join(list(L), sents, "oral") == L, "calibration: SEAM_INPUT_GUARD - the pass must be off in a trial"
+    finally:
+        GUARD_TRIAL = False
+    assert input_guard_join(list(L), sents, "oral") != L or guard_protected("ether 2:9", "oral", L), \
+        "calibration: SEAM_INPUT_GUARD - outside a trial the pass must join Ether 2:9 (unless V0 protects it)"
+    # (8) Stan's lines: every ANCHORS_SPLIT verse comes out unchanged in both bands; 1 Ne 7:12 and 1 Ne 6:6 (engine-made
+    # breaks, OUTER_BOUND_WORD_PROXY's) give the guard no site
+    for (bk, cv) in ANCHORS_SPLIT:
+        for band in BANDS:
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
+            lines, sents = live_get(bk, cv)
+            on = simulate(list(lines), sents, band)[0]
+            keep = set(INPUT_GUARD)
+            INPUT_GUARD.clear()
+            try:
+                off = simulate(list(lines), sents, band)[0]
+            finally:
+                INPUT_GUARD.update(keep)
+            assert on == off, f"calibration: SEAM_INPUT_GUARD changed Stan's ANCHORS_SPLIT verse {bk} {cv} ({band})"
+    for bk, cv in (("1nephi", (7, 12)), ("1nephi", (6, 6))):
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
+        lines, sents = live_get(bk, cv)
+        assert not input_guard_sites(_input_passes(list(lines), sents), sents), \
+            f"calibration: SEAM_INPUT_GUARD - {bk} {cv}'s breaks are engine-made, not the guard's"
+    # (9) TRAIL_BARE and RANGE (build order 6), on frozen trees: the planted assert; the must-finds join below the bound
+    # (read-aloud); the must-nots are not tag sites; the slot test (N3) reads its filled, empty, particle and review cases
+    if INPUT_GUARD & GUARD_JOIN_DEFAULT:
+        L, sents, k = site("ether 2:12", "possess it", "shall be free")
+        v = Verse(L, sents)
+        o_c = next(oo for oo, *_ in sorted(v.cands, key=lambda c: c[0]) if 0 < oo)
+        try:
+            even_trail_cut(v, o_c, [x for x in v.toks(0, o_c) if x.upos != "PUNCT"],
+                           [x for x in v.toks(o_c, len(al(" ".join(L)))) if x.upos != "PUNCT"])
+            raise RuntimeError("planted")
+        except AssertionError:
+            pass
+        except RuntimeError:
+            raise AssertionError("calibration: SEAM_INPUT_GUARD - even_trail_cut at a candidate seam must raise (planted)")
+        tagged = lambda L, sents, k, tag: any(kk == k and t_ == tag for kk, _o, t_ in input_guard_sites(L, sents))
+        for tag, cases in (("TRAIL_BARE", GUARD_TRAIL_MUST_FIND), ("RANGE", GUARD_RANGE_MUST_FIND)):
+            if tag not in INPUT_GUARD:
+                continue
+            for key, end, start in cases:
+                L, sents, k = site(key, end, start)
+                assert no_cand(L, sents, k) and tagged(L, sents, k, tag), \
+                    f"calibration: SEAM_INPUT_GUARD {tag} must-find {key} '{end} / {start}' - not detected"
+                verdict, why, _o0, _oj = guard_judge(L, sents, "oral", k, join_default=True)
+                assert verdict == "pass: pure join", f"calibration: SEAM_INPUT_GUARD {tag} must-find {key} must join " \
+                                                     f"(read-aloud): '{verdict}' ({why}) - re-derive if a shipped switch changed it"
+        for key, end, start, want in GUARD_EVEN_MUST_NOT:
+            L, sents, k = site(key, end, start)
+            if no_cand(L, sents, k):
+                GUARD_EVEN_LOG.clear()
+                sites_ = input_guard_sites(L, sents)
+                assert not any(kk == k and t_ in GUARD_JOIN_DEFAULT for kk, _o, t_ in sites_), \
+                    f"calibration: SEAM_INPUT_GUARD must-not {key} '{end} / {start}' ({want}) - a join-default tag fired"
+                got = [r[2] for r in GUARD_EVEN_LOG if r[1].endswith(" / " + L[k][:40])]
+                assert got and got[0].split(",")[0].split(" ->")[0] == want, \
+                    f"calibration: SEAM_INPUT_GUARD must-not {key} must read '{want}' (the slot test, N3): {got}"
+            else:
+                assert want in ("particle", "filled"), f"calibration: SEAM_INPUT_GUARD must-not {key} sits at a candidate"
+    print(f"calibration: SEAM_INPUT_GUARD passed - planted detector assert; {len(GUARD_MUST_FIND)} must-finds; "
+          f"{len(GUARD_NO_CAND_MUST_NOT)} no-candidate and {len(GUARD_BAR_MUST_NOT)} bar must-nots; {len(GUARD_VETO_FIXTURES)} "
+          f"veto fixtures + V3 and V5 planted; trial restore and re-entrancy; {len(ANCHORS_SPLIT)} ANCHORS_SPLIT verses "
+          f"unchanged in both bands" + (f"; TRAIL_BARE / RANGE: planted assert, {len(GUARD_TRAIL_MUST_FIND)} + "
+                                        f"{len(GUARD_RANGE_MUST_FIND)} must-finds, {len(GUARD_EVEN_MUST_NOT)} slot-test must-nots"
+                                        if INPUT_GUARD & GUARD_JOIN_DEFAULT else ""))
 
 
 def main():
@@ -10486,6 +11573,26 @@ def main():
         (out_dir / "w108b-review.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W108B_REVIEW if x[0]) if b == "oral"),
                                                   encoding="utf-8")
         print(f"SEAM_W108B: {len({v for v, b in W108B_REVIEW if v and b == 'oral'})} verses to review (w108 (b) (2))")
+    if W147:
+        rows = sorted({r for r in W147_LOG if r[0]}, key=str)
+        (out_dir / "w147.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_W147: {dict(Counter(r[1] for r in rows))} (w147.txt)")
+    if INPUT_GUARD:
+        # SEAM_INPUT_GUARD: every detector site with its verdict (input-guard.txt); the vetoed / review sites, whose published
+        # lines are kept because the engine does not join, are the v3/v4 queue (m41): input-guard-review.txt
+        rows = sorted({r for r in INPUT_GUARD_LOG if r[0]}, key=str)
+        (out_dir / "input-guard.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        queue = [r for r in rows if not r[4].startswith(("pass", "V0", "no-op"))]
+        (out_dir / "input-guard-review.txt").write_text("\n".join("\t".join(r[:5]) for r in queue) + "\n", encoding="utf-8")
+        verdicts = Counter((r[1], r[4].split(" (")[0].split(":")[0]) for r in rows)
+        ev = sorted({r for r in GUARD_EVEN_LOG if r[0]}, key=str)
+        (out_dir / "input-guard-even.txt").write_text("\n".join("\t".join(r) for r in ev) + "\n", encoding="utf-8")
+        print(f"SEAM_INPUT_GUARD even-led no-candidate input breaks read: {len(ev)}, by reading "
+              f"{dict(Counter(r[2].split(',')[0].split(' ->')[0] for r in ev))} (input-guard-even.txt; 'unplaceable' and "
+              f"'review-extent' are the v3/v4 queue's, published lines kept)")
+        print(f"SEAM_INPUT_GUARD ({','.join(sorted(INPUT_GUARD))}): {len({r[0] for r in rows})} verses with a detector site; "
+              f"by band and verdict {dict(sorted(verdicts.items()))} (input-guard.txt; the v3/v4 queue: input-guard-review.txt, "
+              f"{len(queue)} rows)")
     print(f"SPLIT_DROPS: {len(drops)} chosen breaks the layout could not take, in "
           f"{len({d[0] for d in drops})} verses:", sorted({d[0] for d in drops}) or "none")
     if G1:
@@ -10504,6 +11611,10 @@ def main():
         (out_dir / "w147-held.txt").write_text("\n".join("\t".join(r) for r in held_) + "\n", encoding="utf-8")
         print(f"SEAM_EVEN_SLOT: the same-role test typed {len(rows)} even-phrases S-c in {len({r[0] for r in rows})} verses "
               f"(even-slot.txt); w130 kept {len(held_)} w147 shapes out (w147-held.txt; only with SEAM_W130)")
+    if EVEN_SH:
+        rows = sorted({r for r in EVEN_SH_LOG if r[0]}, key=str)
+        (out_dir / "even-sh.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_EVEN_SH: {len(rows)} even-phrases opened S-h in {len({r[0] for r in rows})} verses (even-sh.txt)")
     if TITLE_NAME:
         rows = sorted({r for r in TITLE_NAME_REACH if r[0]}, key=str)
         (out_dir / "title-name-reach.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
