@@ -1,4 +1,4 @@
-# Parse-overlay line diff: `g5-mormon-ether-moroni-2026-12-05-confirmed.json` (applied in that order)
+# Parse-overlay line diff: `atu-method/2-evidence/parse-audit/runs/g5-mormon-ether-moroni-2026-12-05-confirmed.json` (applied in that order)
 
 Entries: 2658 (single-auditor: 252); held for review in the file, never applied: 47; failed verses in the file: 0; skipped as made on another base: 0.
 

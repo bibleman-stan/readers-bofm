@@ -1,6 +1,6 @@
 # atu-method's parse-audit pilot as a proposed overlay: the line diff, and the engine rules its conventions touch
 
-**Input.** atu-method `2-evidence/parse-audit/runs/pilot-2026-12-05-confirmed.json` (6d658d3): 380 adjudicated corrections in five chapters (2 Ne 24, 2 Ne 33, Ether 13, 3 Ne 5, 3 Ne 19), all passing the tree gate, a61-shaped plus `upos`.
+**Input.** `atu-method/2-evidence/parse-audit/runs/pilot-2026-12-05-confirmed.json` (6d658d3): 380 adjudicated corrections in five chapters (2 Ne 24, 2 Ne 33, Ether 13, 3 Ne 5, 3 Ne 19), all passing the tree gate, a61-shaped plus `upos`.
 
 **How it was run.** Read-only: nothing was folded, and `publish_edition` refuses `SEAM_L2_OVERLAY`.
 - The corrections were run as `SEAM_L2_OVERLAY`. `apply_a61`'s L2 path now also sets `upos` when an entry carries it (this commit; simulation only).

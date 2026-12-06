@@ -1,6 +1,6 @@
 # SEAM_W48_CLAUSE reach: a series member's clausal content, and clause conjuncts out of the w48 pool (default off)
 
-**Origin.** Stan's flag on Omni 1:26 (2026-12-05): *"and offer your whole souls as an offering to him, / and continue in fasting and praying"*. The trace (scratchpad `omni126_trace.py`, also in Stan's private `05-scripts/`) showed two things.
+**Origin.** Stan's flag on Omni 1:26 (2026-12-05): *"and offer your whole souls as an offering to him, / and continue in fasting and praying"*. The trace (a scratchpad trace script, also kept in Stan's private scripts folder) showed two things.
 - "/ and continue" lost on "[ours w48] all or none: a member cannot stand as a line (-2)", tripped by "ye will be saved". That is a conjunct with its own subject, sitting in the series pool.
 - It also missed the own-dependent +1 and a67's +1, because its content "in fasting and praying" is a clause (advcl).
 

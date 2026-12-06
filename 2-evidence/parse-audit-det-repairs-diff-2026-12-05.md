@@ -1,4 +1,4 @@
-# Parse-overlay line diff: `det-repairs-if-it-so-be-lord-god-2026-12-05.json` (applied in that order)
+# Parse-overlay line diff: `2-evidence/parse-audit/det-repairs-if-it-so-be-lord-god-2026-12-05.json` (applied in that order)
 
 Entries: 326 (single-auditor: 0); held for review in the file, never applied: 0; failed verses in the file: 0; skipped as made on another base: 0.
 

@@ -17,7 +17,7 @@
 ## The combined change for 2 Ne 33:13 (ships together, per atu-method)
 
 Three pieces ship as one change:
-- the parse audit's eight confirmed entries (atu-method `2-evidence/parse-audit/runs/pilot-2026-12-05-confirmed.json`: brethren → vocative; ends → NOUN conj of brethren, with ye / all / earth; one → PRON; Farewell → INTJ; "come" → advcl of Farewell);
+- the parse audit's eight confirmed entries (`atu-method/2-evidence/parse-audit/runs/pilot-2026-12-05-confirmed.json`: brethren → vocative; ends → NOUN conj of brethren, with ye / all / earth; one → PRON; Farewell → INTJ; "come" → advcl of Farewell);
 - SEAM_W115C;
 - SEAM_W115A (for "Farewell until …", FW-PERFORMATIVE's "a quoted Farewell").
 

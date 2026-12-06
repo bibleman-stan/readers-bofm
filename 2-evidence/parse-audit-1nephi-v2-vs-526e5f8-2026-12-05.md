@@ -1,4 +1,4 @@
-# Parse-overlay line diff: `det-repairs-if-it-so-be-lord-god-2026-12-05.json`, `1nephi-2026-12-05-confirmed.json`, `1nephi-2026-12-05-held-recollected.json` (applied in that order)
+# Parse-overlay line diff: `2-evidence/parse-audit/det-repairs-if-it-so-be-lord-god-2026-12-05.json`, `atu-method/2-evidence/parse-audit/runs/1nephi-2026-12-05-confirmed.json`, `atu-method/2-evidence/parse-audit/runs/1nephi-2026-12-05-held-recollected.json` (applied in that order)
 
 Entries: 2093 (single-auditor: 151); held for review in the file, never applied: 61; failed verses in the file: 2; skipped as made on another base: 38.
 

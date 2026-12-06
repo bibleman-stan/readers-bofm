@@ -24,7 +24,7 @@
 4. **(d) a51, structurally** (item 3). *Lᵢ* and *Lᵢ₊₁* must lie in one parser sentence, and the seam at *k* must not open a coordinated or paratactic clause with its own subject on a verb of *Lᵢ*. That covers the "; therefore / for / wherefore / nevertheless" clauses the parse hangs on a speech verb: Helaman 7:13 (two sentences), Alma 49:17, 1 Ne 2:11, 2 Ne 32:3, 3 Ne 19:26, Ether 12:25.
 5. **(e) The outer bound** (OUTER; W102's syllable count when it ships) on the joined line.
 6. **(f) Held verses** (item 8). The pass never acts in:
-   - every `overrides.json` verse (m41: "Until a class is ruled, its overrides stay as they are");
+   - every `data/text-files/v4-editorial/overrides.json` verse (m41: "Until a class is ruled, its overrides stay as they are");
    - every `stan-overrides.json` verse, by name (the 10 vs 8 hand-set entries reconciled first);
    - seam_sim's own `*_HELD` sets.
 

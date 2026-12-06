@@ -45,7 +45,7 @@ Stan's narrowing, verbatim: *"i ask (you all a question): did x happen? is diffe
   - The live parse reads "wo" as reparandum, so the subject may be that.
   - A lexical verb needs a third-person singular subject.
   - Must-finds: Mosiah 4:23 and 12:26 "/ wo be unto". Must-not: the mandative "that ye be cut off" (2 Ne 1:17).
-  - The test also catches **Alma 7:15's neighbour Alma 7:7, "For behold I say unto you, / there be many things to come"**. That is an archaic indicative *there be* (expletive subject), not a wish. It is listed and not excluded, as asked. The plural-subject log (`w115a-wish-plural.txt`) is empty, so *there be* is the only such catch.
+  - The test also catches **Alma 7:15's neighbour Alma 7:7, "For behold I say unto you, / there be many things to come"**. That is an archaic indicative *there be* (expletive subject), not a wish. It is listed and not excluded, as asked. The plural-subject log (the build's w115a-wish-plural list) is empty, so *there be* is the only such catch.
 - **A multi-word address:** the content opens inside a vocative's subtree, the vocative being a child of the content root. Must-find Mosiah 1:5 "/ my sons, were it not …" (now mood). Must-not Alma 5:6, where "my brethren" hangs on the frame's "you" and stays on the frame line.
 
 All lines, both bands, and the deciding rule per added break are in `w115a-performative-reach-lines-2026-12-05.txt`. Skousen's lines are in Stan's private folder (`reviews/w115a-final-skousen-*`).
