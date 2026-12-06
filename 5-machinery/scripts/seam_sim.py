@@ -275,6 +275,93 @@ SLOT_PLACE = {"land", "lands", "city", "cities", "place", "places", "earth", "wo
               "borders", "ground", "heaven", "heavens"}
 SLOT_MANNER = {"manner", "way", "ways", "wise"}
 SLOT_EXTENT = {"end", "uttermost", "extent", "degree", "measure"}
+# SEAM_EVEN_SLOT (default off; atu-nlp-wiki 2655cc6, settled under w53, relayed by atu-method's INPUT_BREAK_GUARD ledger
+# note): a repeated-preposition even-phrase is w53's filled-slot afterthought, a licensed S-c, when an EARLIER phrase with
+# the SAME ROLE on the SAME PREDICATE fills the slot ("into the borders of the land, / even into the city of Ammonihah",
+# Alma 16:2; Hel 3:31; Ether 14:23). The repeated preposition is the cue, not the test: "unto him … / even unto the ends of
+# the earth" (Mormon 9:25) is a recipient then an extent, no filled slot. Same role = both phrases placed in one slot of the
+# closed list (time / place / manner / extent), or the even-phrase restates the earlier phrase's own head noun; a slot the
+# list cannot place on either side opens nothing (v3/v4, m41). The phrase must hang on the verb (obl): a parse that hangs it
+# on a noun is a parse item, not patched here. Under the same switch, w130's amplifier exclusion (_W130_AMP) drops "even"
+# except where w53 fires (S-c, typed here) - and except the shapes w147 holds open (a direction particle before the phrase;
+# the second half of a from … to range), which stay excluded until the wiki rules (bofm-cleared-switches.json,
+# W130_TRAILING_ADJUNCT_JOIN, 2026-12-06)
+EVEN_SLOT = os.environ.get("SEAM_EVEN_SLOT", "0") == "1"
+EVEN_SLOT_LOG = set()      # (verse, even-phrase head form, earlier filler form): the S-c this switch adds
+W147_HELD_LOG = set()      # (verse, shape, phrase): an even-phrase w130 would join, kept out pending atu-nlp-wiki w147
+_RANGE_TO = {"to", "unto", "until", "till"}   # a from … to range's second preposition (Quirk §9.37, §8.59)
+
+
+def _slot_any(k, by, kids):
+    """slot_of, also reading the head's own form: the slot lists carry plural forms ("borders", "lands") that the
+    lemma lookup never meets (the parse lemmatizes "borders" as border)."""
+    sl = slot_of(k, by, kids)
+    if sl:
+        return sl
+    f = (by[k].form or "").lower()
+    for name, lst in (("time", SLOT_TIME), ("place", SLOT_PLACE), ("manner", SLOT_MANNER), ("extent", SLOT_EXTENT)):
+        if f in lst:
+            return name
+    return None
+
+
+def _case_word(k, by, kids):
+    cs = [m for m in kids.get(k, []) if (by[m].deprel or "") == "case"]
+    return (by[min(cs)].form or "").lower() if cs else None
+
+
+def _opens_before(c, k, by, kids, span):
+    """phrase c begins before phrase k: c's head and its preposition precede k's first token (c's subtree may run past k
+    where the parse hangs later material on it: Alma 22:27 'from the sea east … even to the sea west')"""
+    cs = [m for m in kids.get(c, []) if (by[m].deprel or "") == "case"]
+    return c < span[k][0] and (not cs or min(cs) < span[k][0])
+
+
+def even_same_role(k, h, by, kids, span):
+    """SEAM_EVEN_SLOT: the earlier phrase on the same predicate h, with k's own preposition (the cue), that fills k's slot
+    in the same role - or None."""
+    p = _case_word(k, by, kids)
+    if p is None:
+        return None
+    sk = _slot_any(k, by, kids)
+    for c in sorted(kids.get(h, [])):
+        if c == k or (by[c].deprel or "").split(":")[0] != "obl" or (by[c].deprel or "") == "obl:agent" \
+                or not _opens_before(c, k, by, kids, span) or _case_word(c, by, kids) != p:
+            continue
+        sc = _slot_any(c, by, kids)
+        if (sc and sk and sc == sk) or ((by[c].lemma or "").lower() == (by[k].lemma or "").lower() and not (sc and sk)):
+            return c
+    return None
+
+
+def w147_shape(k, by, kids, span):
+    """The two shapes atu-nlp-wiki w147 holds open, at an even-phrase headed by k: 'range' - k is the second half of a
+    from … to range: a from-phrase is its sister before it, or k lies inside one ("from the west sea, / even unto the east",
+    Hel 4:7; "from the time that Lehi left Jerusalem, / even down until the present time", 3 Ne 5:15); 'particle' - a
+    direction adverb (a particle, compound:prt, DIRECTIONAL, or a -ward(s) adverb) on k's governor before the phrase, and
+    k's preposition directional ("come forth / even unto the land of promise", Ether 2:7; "pursue Coriantumr eastward, /
+    even to the borders", Ether 14:26). None otherwise. An adverb that carries the phrase ("even down to this time") is
+    passed over to its own governor; one that heads the phrase (w130's unit head at "even down to this time", Hel 6:29)
+    stands for the prepositional phrase hung on it."""
+    if _case_word(k, by, kids) is None and by[k].upos == "ADV":
+        k = min((c for c in kids.get(k, []) if c > k and _case_word(c, by, kids)), default=k)
+    p = _case_word(k, by, kids)
+    gov = int(by[k].head) if by[k].head and int(by[k].head) in by else None
+    while gov is not None and by[gov].upos == "ADV" and (by[gov].deprel or "").startswith("advmod")             and by[gov].head and int(by[gov].head) in by:
+        gov = int(by[gov].head)
+    if gov is None:
+        return None
+    if p in _RANGE_TO:
+        if any(_case_word(c, by, kids) == "from" and _opens_before(c, k, by, kids, span) for c in kids.get(gov, []) if c != k):
+            return "range"
+        if any(_case_word(a, by, kids) == "from" for a in _ancestors(int(by[k].head), by)):
+            return "range"
+    dirv = lambda c: (by[c].deprel or "") == "compound:prt" or ((by[c].deprel or "").startswith("advmod") and by[c].upos == "ADV"
+                                                                and ((by[c].form or "").lower() in DIRECTIONAL
+                                                                     or re.search(r"wards?$", (by[c].form or "").lower())))
+    if p in DIRECTIONAL and any(c < span[k][0] and dirv(c) for c in kids.get(gov, [])):
+        return "particle"
+    return None
 
 
 # w56 (framework fb622df): S-h's predicate is the clause's predicate head, a copular clause's adjective
@@ -411,6 +498,14 @@ def extra_seams(x, k, by, kids, span):
                          and slot_of(c, by, kids) == sl for a in _ancestors(h, by) for c in kids.get(a, []))
             if filled:
                 out.append("S-c")
+        # SEAM_EVEN_SLOT: the same-role filler on the same predicate (Alma 16:2's "into … / even into", whose "borders"
+        # the lemma lookup above never places)
+        if EVEN_SLOT and not out and not (prev and (by[prev].form or "").lower() == "yea") \
+                and not _inside_subject_or_fronted_object(h, by):
+            c_ = even_same_role(k, h, by, kids, span)
+            if c_ is not None:
+                out.append("S-c")
+                EVEN_SLOT_LOG.add((CURRENT_VERSE or "", by[k].form or "", by[c_].form or ""))
         return out
     is_pred = lambda j: by[j].upos == "VERB" or any((by[c].deprel or "").split(":")[0] == "cop" for c in kids.get(j, []))
     predicate = is_pred(h)
@@ -4336,7 +4431,16 @@ def score(v, a, o, b, tys, s, i):
     # on length or seam typing alone - unless a motivation of its own fires there (D4, D5, a new referent, S-f, S-c)
     if W130 and len([x for x in v.toks(a, b) if x.upos != "PUNCT"]) <= OUTER and _w130_phrase(w2, h, by, kids):
         w0_ = (w2[0].form or "").lower()
-        excl_ = (tys & {"S-c", "S-f"}) or w0_ in _W130_AMP or " ".join((x.form or "").lower() for x in w2[:2]) == "or rather" \
+        # SEAM_EVEN_SLOT: "even" leaves the amplifier exclusion - w53's filled slot is typed S-c (excluded just below); the
+        # shapes w147 holds open (a direction particle, a from … to range) stay excluded until the wiki rules
+        amp_ = _W130_AMP
+        if EVEN_SLOT and w0_ == "even":
+            amp_ = _W130_AMP - {"even"}
+            sh_ = w147_shape(h, by, kids, span) if not (tys & {"S-c", "S-f"}) else None
+            if sh_:
+                amp_ = _W130_AMP
+                W147_HELD_LOG.add((CURRENT_VERSE or "", sh_, " ".join(x.form or "" for x in w2)[:80]))
+        excl_ = (tys & {"S-c", "S-f"}) or w0_ in amp_ or " ".join((x.form or "").lower() for x in w2[:2]) == "or rather" \
             or (w0_ not in ("and", "but", "or") and w0_ == (w1[0].form or "").lower()) \
             or any((x.form or "").lower() in ("a", "an") and (x.deprel or "") == "det" for x in w2[:4])
         if not excl_:
@@ -7325,6 +7429,87 @@ def calibrate_new(get):
                 g_ = by_.get(int(x_.head)) if x_.head else None
                 if (x_.deprel or "") == "appos" and g_ is not None and g_.upos == "PRON":
                     assert (g_.form or "").lower() not in _PRON12, "calibration: SEAM_W118 - 1 Ne 20:17's appositive is on a 3rd-person head"
+    # SEAM_EVEN_SLOT (w53, atu-nlp-wiki 2655cc6): the same-role filler on the same predicate types the even-phrase S-c
+    if EVEN_SLOT:
+        import copy as _copy
+
+        def even_types(bk, cv, at, sents=None):
+            lines_, sents_ = get(bk, cv)
+            if sents is not None:
+                sents_ = sents
+            j_ = " ".join(lines_)
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            v_ = Verse([j_], sents_)
+            globals()["CURRENT_VERSE"] = None
+            o_ = len(al(j_[:j_.index(at)]))
+            return set().union(*[ty for o, ty, _s, _i in v_.cands if o == o_] or [set()])
+        # must-finds: Alma 16:2 (goal: into … into, "borders" placed by its form), Ether 14:23 (upon … upon, the head restated)
+        for bk_, cv_, at_ in (("alma", (16, 2), "even into the city of Ammonihah"),
+                              ("ether", (14, 23), "even upon all the face of the land")):
+            assert "S-c" in even_types(bk_, cv_, at_), f"calibration: SEAM_EVEN_SLOT - {bk_} {cv_} '/ {at_}' must be S-c (w53 filled slot)"
+            assert any(r_[0] == f"{bk_} {cv_[0]}:{cv_[1]}" for r_ in EVEN_SLOT_LOG), \
+                f"calibration: SEAM_EVEN_SLOT - {bk_} {cv_}'s S-c must come from the same-role test"
+        # must-not: Mormon 9:25 'unto him … / even unto the ends of the earth' - a recipient, then an extent: no filled slot
+        assert "S-c" not in even_types("mormon", (9, 25), "even unto the ends of the earth"), \
+            "calibration: SEAM_EVEN_SLOT - Mormon 9:25 is no filled slot (recipient then extent; the repeated 'unto' is a cue only)"
+        # Hel 3:31: the live parse hangs both place phrases on nouns (rejoicing / regions: nmod), so the phrase is on no
+        # predicate and nothing opens - a parse item, not patched here. With the two phrases hung on the existential verb
+        # (a copy, the shape the w53 test is owed), the test must find it
+        sents_ = get("helaman", (3, 31))[1]
+        live_ = even_types("helaman", (3, 31), "even in all the land which")
+        cp_ = [[_copy.copy(t_) for t_ in s_] for s_ in sents_]
+        for s_ in cp_:
+            by_, kids_, _ = sp._tree(s_)
+            ev_ = next((k_ for k_, x_ in by_.items() if (x_.form or "").lower() == "even"), None)
+            if ev_ is None:
+                continue
+            k_ = int(by_[ev_].head)
+            p_ = _case_word(k_, by_, kids_)
+            c_ = min(j_ for j_, x_ in by_.items() if j_ < ev_ and (x_.deprel or "") == "case" and (x_.form or "").lower() == p_
+                     and (by_[int(x_.head)].deprel or "").startswith("nmod"))     # the misattached one, not "in this year"
+            root_ = next(j_ for j_, x_ in by_.items() if (x_.deprel or "") == "root")
+            for n_ in (int(by_[c_].head), k_):
+                by_[n_].head, by_[n_].deprel = root_, "obl"
+        assert "S-c" in even_types("helaman", (3, 31), "even in all the land which", cp_), \
+            "calibration: SEAM_EVEN_SLOT - Hel 3:31 with its place phrases on the verb must be S-c (in … in, land / land)"
+        if "S-c" not in live_:
+            print("calibration note: SEAM_EVEN_SLOT - Hel 3:31's live parse hangs 'in the land of Zarahemla' on 'rejoicing' and "
+                  "'even in all the land' on 'regions' (nmod): no S-c until the parse puts them on 'was' (parse item)")
+        # the shapes w147 holds open (kept out of w130's join under this switch): Ether 2:7 / Ether 14:26 particle,
+        # Hel 4:7 / Hel 6:29 range; Mormon 9:25's "unto the ends" is neither (no from-phrase, no direction adverb)
+        def shape_at(bk, cv, head_form):
+            for s_ in get(bk, cv)[1]:
+                by_, kids_, span_ = sp._tree(s_)
+                for e_, x_ in by_.items():
+                    if (x_.form or "").lower() == "even" and x_.head:
+                        k_ = int(x_.head)
+                        under_ = min((c for c in kids_.get(k_, []) if _case_word(c, by_, kids_)), default=k_)
+                        if head_form in ((by_[k_].form or ""), (by_[under_].form or "")):
+                            return w147_shape(k_, by_, kids_, span_)     # Hel 6:29: k_ is "down", the unit head
+            raise AssertionError(f"calibration: SEAM_EVEN_SLOT - {bk} {cv} has no even-phrase on '{head_form}'")
+        for bk_, cv_, hf_, want_ in (("ether", (2, 7), "land", "particle"), ("ether", (14, 26), "borders", "particle"),
+                                     ("helaman", (4, 7), "east", "range"), ("helaman", (6, 29), "time", "range"),
+                                     ("mormon", (9, 25), "ends", None)):
+            got_ = shape_at(bk_, cv_, hf_)
+            assert got_ == want_, f"calibration: SEAM_EVEN_SLOT - {bk_} {cv_} '{hf_}' must be w147 shape {want_} (got {got_})"
+        # w130 x w53: with SEAM_W130 on, the w53 must-finds stay out of w130's join (their S-c excludes them)
+        w130_was = W130
+        globals()["W130"] = True
+        try:
+            for bk_, cv_, at_ in (("alma", (16, 2), "even into the city of Ammonihah"),
+                                  ("ether", (14, 23), "even upon all the face of the land")):
+                lines_, sents_ = get(bk_, cv_)
+                i_ = next(n for n, l_ in enumerate(lines_) if l_.startswith(at_))
+                a_, o_, b_ = (len(al(" ".join(lines_[:n]))) for n in (i_ - 1, i_, i_ + 1))
+                globals()["CURRENT_VERSE"] = f"{bk_} {cv_[0]}:{cv_[1]}"; globals()["CURRENT_BAND"] = "oral"
+                v_ = Verse([" ".join(lines_)], sents_)
+                r_ = [score(v_, a_, o, b_, ty, s_, t_) for o, ty, s_, t_ in v_.cands if o == o_]
+                globals()["CURRENT_VERSE"] = None
+                assert r_ and not any(any("[w130]" in w for w in x[2]) for x in r_), \
+                    f"calibration: SEAM_EVEN_SLOT - {bk_} {cv_} '/ {at_}' is w53's S-c: w130 must not join it ({r_})"
+        finally:
+            globals()["W130"] = w130_was
+        EVEN_SLOT_LOG.clear()
     # SEAM_W130: 1 Ne 3:24 'engraven / upon the plates of brass' and Alma 50:39 '/ in the stead of his father' joined; no
     # ANCHORS_SPLIT break lost (both bands)
     if W130:
@@ -9871,6 +10056,13 @@ def main():
         (out_dir / "lineend-lone.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_LINEEND_LONE: {len(rows)} input breaks changed ({sum(r[2] == 'move' for r in rows)} moved, "
               f"{sum(r[2] == 'join' for r in rows)} joined) in {len({r[0] for r in rows})} verses, both bands (lineend-lone.txt)")
+    if EVEN_SLOT:
+        rows = sorted({r for r in EVEN_SLOT_LOG if r[0]}, key=str)
+        (out_dir / "even-slot.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        held_ = sorted({r for r in W147_HELD_LOG if r[0]}, key=str)
+        (out_dir / "w147-held.txt").write_text("\n".join("\t".join(r) for r in held_) + "\n", encoding="utf-8")
+        print(f"SEAM_EVEN_SLOT: the same-role test typed {len(rows)} even-phrases S-c in {len({r[0] for r in rows})} verses "
+              f"(even-slot.txt); w130 kept {len(held_)} w147 shapes out (w147-held.txt; only with SEAM_W130)")
     if TITLE_NAME:
         rows = sorted({r for r in TITLE_NAME_REACH if r[0]}, key=str)
         (out_dir / "title-name-reach.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
