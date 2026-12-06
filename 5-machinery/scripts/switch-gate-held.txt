@@ -862,3 +862,4 @@ words-of-mormon 1:11
 words-of-mormon 1:16
 words-of-mormon 1:18
 words-of-mormon 1:3
+ether 3:14
