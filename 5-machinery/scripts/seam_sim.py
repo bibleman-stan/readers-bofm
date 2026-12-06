@@ -3489,10 +3489,21 @@ _PRON12 = {"i", "me", "we", "us", "thou", "thee", "ye", "you"}
 W130 = os.environ.get("SEAM_W130", "0") == "1"
 _W130_AMP = {"especially", "even", "yea", "namely"}   # the engine's own amplifier list (w53, a1): never joined by w130
 W130_SYL_LOG = set()   # (verse, band, phrase): a w130 join on a span past the 25-word proxy but within 35 syllables (w152)
-# SEAM_W130_SHELL (default on with SEAM_W130): the content-clause noun's exemption from w130's new-referent exclusion
-# (_w148_shell, w152 (a); our reading, held for the wiki's read of FW-MOT-REF). Off = the exclusion as before w148
-W130_SHELL = os.environ.get("SEAM_W130_SHELL", "1") == "1"
-W130_SHELL_LOG = set()  # (verse, band, phrase): a w130 join the exemption alone releases (the "a / an" would exclude it)
+# w163 (a) (atu-nlp-wiki, audited 52be987; Stan 2026-12-06: "w163 - a"; carried in framework FW-MOT-REF, atu-method
+# 1bc8731), built under SEAM_W130 (on with it): "{FW-MOT-REF} a new referent. A clause-level motivation only: a referent
+# introduced and then talked about. Predicate and role nouns never count, and it never fires at the break before a trailing
+# phrase below the outer bound (S-h) ... An a/an noun is no test (w75 removed that weight); the engine's any-a/an blocker
+# and its patch retire. Mosiah 18:10 and w152 (a)'s class (Mosiah 18:13, 21:35, Alma 24:16, 30:41, 34:41, 44:11, 47:6,
+# Hel 16:5) join below the bound with no patch. A simile's standard (even as a garment) is not a referent introduced and
+# then talked about." So under SEAM_W130 w130's exclusion list has no FW-MOT-REF member below the bound (the old
+# any-a/an stand-in and SEAM_W130_SHELL's content-clause-noun exemption, _w148_shell, are gone), and the engine's a/an
+# "new referent" point is not scored at a trailing-phrase break within the bound. W163_LOG lists every w130 join the
+# retired blocker would have refused (an a/an in the phrase's first four words)
+W163_LOG = set()  # (verse, band, phrase): a w130 join the retired any-a/an blocker would have refused
+W163_FLAGGED = {"mosiah 18:10", "mosiah 21:35", "alma 24:16", "alma 30:41", "alma 34:41", "alma 44:11", "alma 47:6",
+                "mosiah 18:13", "helaman 16:5"}   # w163 (a)'s named verses: reach rows on them are marked w163
+W163_SIMILES = (("2nephi", (27, 3), "even as unto a hungry man"), ("mosiah", (12, 3), "even as a garment"),
+                ("mormon", (4, 18), "even as a dew"), ("ether", (15, 22), "even as a man who is drunken"))
 
 
 def _w130_phrase(w2, h, by, kids):
@@ -3538,25 +3549,6 @@ def _w148_content(n, by, kids):
     """The noun n takes a content clause of its own: an acl (not a relative) with a subject of its own."""
     return any((by[c].deprel or "").split(":")[0] == "acl" and (by[c].deprel or "") != "acl:relcl" and any(
         (by[d].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for d in kids.get(c, [])) for c in kids.get(n, []))
-
-
-def _w148_shell(x, by, kids):
-    """w152 (a): the indefinite article x is on a noun whose content clause states what it is - "as a witness … that ye have
-    entered into a covenant" (Mosiah 18:10), "as a testimony that" (Mosiah 18:13, Alma 24:16, 30:41), "with an oath that"
-    (Alma 44:11), "with a firm hope that" (Alma 34:41); in a coordination, any conjunct's ("a witness and a testimony that",
-    Mosiah 21:35). Such a noun introduces no participant: w130's new-referent exclusion (FW-MOT-REF's stand-in, an "a / an")
-    does not fire on it - the class FW-KEEP-SCOPE names as joining below the bound (w148 (a), w152 (a))."""
-    try:
-        n = int(x.head)
-    except (TypeError, ValueError):
-        return False
-    if n not in by or by.get(int(x.id)) is not x:
-        return False
-    grp = {n} | {c for c in kids.get(n, []) if (by[c].deprel or "").split(":")[0] == "conj"}
-    if (by[n].deprel or "").split(":")[0] == "conj" and by[n].head and int(by[n].head) in by:
-        r = int(by[n].head)
-        grp |= {r} | {c for c in kids.get(r, []) if (by[c].deprel or "").split(":")[0] == "conj"}
-    return any(_w148_content(m, by, kids) for m in grp)
 
 
 def _w130_cprep(j, by, kids):
@@ -5399,7 +5391,8 @@ def score(v, a, o, b, tys, s, i):
     if w99_ and w99_[0] == "final":
         sc -= W99_LEAN; why.append(f"[w99 / w87 (b)] a before / after defining a time noun, ending its clause: the defining lean (-{W99_LEAN})")
     # SEAM_W130 (w130 / w126): below the outer bound, a trailing adjunct phrase that predicates nothing is not broken off
-    # on length or seam typing alone - unless a motivation of its own fires there (D4, D5, a new referent, S-f, S-c)
+    # on length or seam typing alone - unless a motivation of its own fires there (D4, D5, S-f, S-c; FW-MOT-REF never does
+    # here since w163 (a))
     # w152 (a) / w145 (a) (OUTER_BOUND_WORD_PROXY; atu-method's hold of 80e4b70, fix 2): "below the outer bound" is counted in
     # SYLLABLES only - FW-SIZE-OUTER's 35, the frame-marker not counted, exactly 35 within - read through within_bound, the
     # test SEAM_SYLLABLE_BOUND's forced-split exemption reads (one implementation). Within: Mosiah 18:10's joined line (26
@@ -5429,16 +5422,12 @@ def score(v, a, o, b, tys, s, i):
                 else _W130_AMP
         excl_ = (tys & {"S-c", "S-f"}) or w0_ in amp_ or " ".join((x.form or "").lower() for x in w2[:2]) == "or rather" \
             or (w0_ not in ("and", "but", "or") and w0_ == (w1[0].form or "").lower())
-        # FW-MOT-REF's stand-in (an "a / an" opening the phrase); the content-clause noun is exempt (w152 (a), our reading,
-        # held for the wiki's read of FW-MOT-REF: atu-method's hold of 80e4b70, fix 1). SEAM_W130_SHELL=0 turns the
-        # exemption off, so the joins it ALONE releases can be read off a build; W130_SHELL_LOG lists them per seam
+        # w163 (a): FW-MOT-REF never fires here - no a/an stand-in, no exemption patch (W163_LOG: the joins the retired
+        # blocker would have refused)
         arts_ = [x for x in w2[:4] if (x.form or "").lower() in ("a", "an") and (x.deprel or "") == "det"]
-        ref_plain_ = bool(arts_)
-        ref_ = any(not (W130_SHELL and _w148_shell(x, by, kids)) for x in arts_)
-        excl_ = excl_ or ref_
         if not excl_:
-            if ref_plain_:
-                W130_SHELL_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", " ".join(x.form or "" for x in w2)[:80]))
+            if arts_:
+                W163_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", " ".join(x.form or "" for x in w2)[:80]))
             if w130_n_ > OUTER:
                 W130_SYL_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", " ".join(x.form or "" for x in w2)[:80]))
             return None, 0, ["[w130] a trailing adjunct phrase that predicates nothing joins its line (below the outer bound)"]
@@ -5652,7 +5641,9 @@ def score(v, a, o, b, tys, s, i):
         # person: "thee--thy desolation and destruction" (2 Ne 8:19))
         sc += W118_JD; why.append(f"join-default: an appositive joins its 1st / 2nd-person pronoun (w118) ({W118_JD})")
     # (SEAM_D3_INSIDE leaves the new-referent point alone: l.114 lists it apart from D3, and w97 reaches D3 (a)-(c) only)
-    if any((x.form or "").lower() in ("a", "an") and (x.deprel or "") == "det" for x in w2[:4]) and not C_ON("newref"):
+    if any((x.form or "").lower() in ("a", "an") and (x.deprel or "") == "det" for x in w2[:4]) and not C_ON("newref") \
+            and not (W130 and within_bound([x.form for x in v.toks(a, b) if x.upos != "PUNCT"]) and _w130_phrase(w2, h, by, kids)):
+        # (SEAM_W130 with w163 (a): FW-MOT-REF is clause-level only - no new-referent point at a trailing phrase within the bound)
         # w75 C (newref): off - no ruling or citation; Lambrecht pp.184-186 speak of the clause, not the line
         sc += 1; why.append("new referent")
     if ("relcl" in (t.deprel or "") or rel == "acl") and gov is not None:
@@ -9586,7 +9577,7 @@ def calibrate_new(get):
         # Mosiah 18:13: its input line (32 words) is past the bound, and so is the 23-word span "Helam, I baptize thee, …
         # serve him" (38 syllables), where w130 does not act; its w148 join is asserted within the bound, on the 19-word,
         # 32-syllable span it heads (as 1 Ne 3:24's below) - both bands
-        if W130_SHELL:
+        if True:   # w163 (a): no patch needed (SEAM_W130_SHELL retired)
             lines_, sents_ = get("mosiah", (18, 13))
             j_ = " ".join(lines_)
             a_ = len(al(j_[:j_.index("having authority")])); b_ = len(al(j_[:j_.index("serve him") + len("serve him")]))
@@ -9600,8 +9591,8 @@ def calibrate_new(get):
         # must-join (w152 (a), Stan's withdrawn 2026-12-02 break): Mosiah 18:10's phrase stays on its line - 26 words / 35
         # syllables, past the 25-word proxy, within the bound; the w148 releases (a content clause inside the noun) and w145's
         # 1 Ne 7:12 "according to his will, / for the children of men" (27 words / 33 syllables) join, both bands. Hel 16:5
-        # "/ to the intent that they might believe" was already joined in the build: it must stay so. The content-clause
-        # sites with an "a / an" need the new-referent exemption (SEAM_W130_SHELL): asserted only with it on
+        # "/ to the intent that they might believe" was already joined in the build: it must stay so. Since w163 (a) the
+        # content-clause sites with an "a / an" join with no exemption patch (FW-MOT-REF never fires there): flagged w163
         w148_finds_ = (("mosiah", (18, 10), "as a witness before him that ye have entered",
                         "being baptized in the name of the lord as a witness before him that ye have entered into a covenant with him"),
                        ("mosiah", (21, 35), "as a witness and a testimony that", None),
@@ -9613,15 +9604,22 @@ def calibrate_new(get):
                        ("alma", (47, 6), "with a determined resolution that they would not", None),
                        ("helaman", (16, 5), "to the intent that they might believe", None),
                        ("1nephi", (7, 12), "for the children of men", "according to his will for the children of men"))
+        assert {f"{b_} {c_[0]}:{c_[1]}" for b_, c_, *_r in w148_finds_} - {"1nephi 7:12"} <= W163_FLAGGED, \
+            "calibration: SEAM_W130 / w163 - every w152 content-clause must-join is a w163-flagged verse"
         for bk_, cv_, phrase_, whole_ in w148_finds_:
-            if not W130_SHELL and bk_ != "helaman" and bk_ != "1nephi":
-                continue
             for band_ in BANDS:
                 on_ = w130_lines_(bk_, cv_, band_)
                 assert not any(x.startswith(al(phrase_)) for x in on_), \
                     f"calibration: SEAM_W130 / w148 - {bk_} {cv_} '/ {phrase_}' must join ({band_}: {on_})"
                 assert whole_ is None or any(al(whole_) in x for x in on_), \
                     f"calibration: SEAM_W130 / w152 - {bk_} {cv_} must hold '{whole_}' on one line ({band_}: {on_})"
+        # w163 (a): "A simile's standard (even as a garment) is not a referent introduced and then talked about" - the four
+        # even-as similes stay joined in both bands
+        for bk_, cv_, phrase_ in W163_SIMILES:
+            for band_ in BANDS:
+                on_ = w130_lines_(bk_, cv_, band_)
+                assert not any(x.startswith(al(phrase_)) for x in on_), \
+                    f"calibration: SEAM_W130 / w163 - {bk_} {cv_} '/ {phrase_}' must stay joined ({band_}: {on_})"
         # must-not (w145 (a)): Alma 41:2 stays the only "according to" aside - w130 leaves its layout as built; and the w147
         # particle-extent sites go to review, nothing built on them (Alma 10:18, 27:17, 29:16, 54:9, Hel 3:34)
         for bk_, cv_ in (("alma", (41, 2)), ("alma", (10, 18)), ("alma", (27, 17)), ("alma", (29, 16)), ("alma", (54, 9)),
@@ -13300,7 +13298,7 @@ def main():
     # the fold re-gate's three switches: rows a calibration probe left (under whatever CURRENT_VERSE it set) are not the run's
     for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG, W144_REVIEW,
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, W135_LOG,
-                 W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W130_SHELL_LOG):
+                 W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -13471,10 +13469,11 @@ def main():
         (out_dir / "w130-syllable-bound.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_W130: {len(rows)} joins on a span past the 25-word proxy but within 35 syllables, in "
               f"{len({r[0] for r in rows})} verses (w130-syllable-bound.txt; w152 (a); SEAM_SYLLABLE_BOUND={'1' if SYLLABLE_BOUND else '0'})")
-        rows = sorted({r for r in W130_SHELL_LOG if r[0]}, key=str)
-        (out_dir / "w130-shell.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
-        print(f"SEAM_W130: the content-clause noun's new-referent exemption (SEAM_W130_SHELL={'1' if W130_SHELL else '0'}) "
-              f"released {len(rows)} seam joins in {len({r[0] for r in rows})} verses (w130-shell.txt; held for the wiki)")
+        rows = sorted({r for r in W163_LOG if r[0]}, key=str)
+        (out_dir / "w163-released.txt").write_text("\n".join("\t".join(r + (("w163",) if r[0] in W163_FLAGGED else ()))
+                                                              for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_W130 / w163 (a): {len(rows)} seam joins in {len({r[0] for r in rows})} verses the retired any-a/an blocker "
+              f"would have refused ({len({r[0] for r in rows} & W163_FLAGGED)} of w163's named verses; w163-released.txt)")
     if W156:
         rows = sorted({r for r in W156_LOG if r[0]}, key=str)
         (out_dir / "w156-sites.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
