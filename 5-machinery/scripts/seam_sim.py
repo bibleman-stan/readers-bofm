@@ -2791,6 +2791,15 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             wts.append((W["m40"], f"[ours m40] inside a subject whose verb is still to come ({W['m40']})"))
             break
         anc = by.get(int(anc.head)) if anc.head else None
+    # SEAM_ASIDE_STRANDED (FW-SEAM-SF, FW-BAR-COMP): a verb left at a line's end before an aside, its complement past the
+    # aside. Tested last, where no other bar holds, so every earlier reading still runs and logs (SPEECH_ADVCL's Alma 36:30)
+    if ASIDE_STRANDED:
+        _r = aside_stranded_reason(w1, w2, _by_of_factory(CURRENT_SENTS))
+        if _r:
+            ASIDE_STRANDED_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                                    " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:6]),
+                                    "seam"))
+            return _r
     return None
 
 
@@ -7986,6 +7995,109 @@ def lineend_prep_join(lines, sents):
     return out
 
 
+# SEAM_ASIDE_STRANDED (default off; class ASIDE_STRANDED_VERB, atu-method hold-lift gate 1, 2-evidence/bofm-gates-2026-12-05.md
+# § 21, 2026-12-06). FW-SEAM-SF: "an aside never leaves at the end of a line … a verb whose required complement lies past
+# the aside"; FW-BAR-COMP: never "separate a verb from a complement it requires". Mosiah 14:3 "and we hid / as it were our
+# faces from him": the parse hangs "as it were" on "hid" (advcl), so the seam before it is typed S-a and nothing barred it,
+# though "our faces", hid's object, lies past the aside (both lenses: barred). The break is the ENGINE's own (v4-assembled
+# has "and we hid as it were our faces from him;" whole); the same test runs on the input's breaks too. From the tree only -
+# no word list, no punctuation:
+#   the verb        a VERB on the line before the break whose words end that line (every word after it on the line is in
+#                   its subtree), with no obj / ccomp / xcomp of its own before the break (its complement is not complete);
+#                   not a verb with an expletive subject, whose clause is its postponed subject, nor a line ending on the
+#                   a73 frame (frame_tail): w66 / a73 govern "And it came to pass / when …"
+#   the aside       the next line opens on whole dependents of that verb, each S-c material - a disjunct or conjunct
+#                   (advcl, advmod), an interjection (discourse), a parenthetical (parataxis)
+#   the complement  an obj / ccomp / xcomp of the verb that begins right after the aside
+# An adjunct in its ordinary place (obl: "said / unto them that …") and a form of address (FW-ADDRESS keeps a vocative on its
+# clause's line) are not read as asides here. A verb whose complement is complete before the aside keeps its break (1 Ne
+# 12:1 "and I beheld multitudes of people, / yea, even as it were in number as many as the sand of the sea").
+ASIDE_STRANDED = os.environ.get("SEAM_ASIDE_STRANDED", "0") == "1"
+ASIDE_STRANDED_LOG = set()        # (verse, band, "… verb / aside …", "seam" | "input") - every break the test barred or joined
+_AS_COMP = ("obj", "ccomp", "xcomp")
+_AS_ASIDE = ("advcl", "advmod", "discourse", "parataxis")
+
+
+def aside_stranded_reason(w1, w2, by_of):
+    """Why the break w1 | w2 leaves a verb at the end of w1 before an aside whose verb's required complement lies past the
+    aside (SEAM_ASIDE_STRANDED), else None."""
+    c1 = [x for x in w1 if x.upos != "PUNCT"]
+    c2 = [x for x in w2 if x.upos != "PUNCT"]
+    if not c1 or not c2:
+        return None
+    nxt = c2[0]
+    bx, kx = by_of(nxt)
+    if bx is None or not str(nxt.id).isdigit() or bx.get(int(nxt.id)) is not nxt:
+        return None
+    bpos = int(nxt.id)
+    # the a73 frame's own break ("And it came to pass / when …", the engine's frame_tail): w66 / a73 govern it - the parse
+    # may tag its "it" nsubj, not expl (Mosiah 22:15), so the expletive test below does not always see it
+    if frame_tail([(x.form or "").lower() for x in c1]):
+        return None
+    on1 = [x for x in c1 if str(x.id).isdigit() and by_of(x)[0] is bx and bx.get(int(x.id)) is x]
+    rel_ = lambda k: (bx[k].deprel or "").split(":")[0]
+    words = lambda k: {j for j in _sub_ids(k, kx) if j in bx and bx[j].upos != "PUNCT"}
+    for vx in reversed(on1):
+        if vx.upos != "VERB":
+            continue
+        v = int(vx.id)
+        if any(int(x.id) > v and int(x.id) not in _sub_ids(v, kx) for x in on1):
+            continue                                 # the verb's words do not end the line
+        ks = kx.get(v, [])
+        # an expletive's clause is its postponed subject (FW-BAR-COMP's extraposed subject; "And it came to pass / when …",
+        # w66's frame), not a complement this class reads - the expletive on the verb or up its open-complement chain
+        # (the parse hangs the clause on "pass", the xcomp of "came", whose subject is the expletive "it")
+        ch_, exp_ = v, False
+        for _ in range(8):
+            if any(rel_(c) == "expl" for c in kx.get(ch_, [])):
+                exp_ = True
+                break
+            if rel_(ch_) != "xcomp" or not bx[ch_].head or int(bx[ch_].head) not in bx:
+                break
+            ch_ = int(bx[ch_].head)
+        if exp_:
+            continue
+        comp_ = lambda c: rel_(c) in _AS_COMP
+        if any(comp_(c) and c < bpos for c in ks):
+            continue                                 # its complement is complete before the break
+        comps = [c for c in ks if comp_(c) and c >= bpos]
+        if not comps:
+            continue
+        k = min(comps)
+        lo_k = min(words(k) or {k})
+        if lo_k <= bpos:
+            continue                                 # nothing stands between the break and the complement: no aside
+        between = {j for j in range(bpos, lo_k) if j in bx and bx[j].upos != "PUNCT"}
+        asides = [c for c in ks if c not in comps and words(c) and min(words(c)) >= bpos and max(words(c)) < lo_k]
+        cover = set().union(*(words(c) for c in asides)) if asides else set()
+        if not between or not between <= cover or any(rel_(c) not in _AS_ASIDE for c in asides):
+            continue
+        return (f"[grammar FW-SEAM-SF, FW-BAR-COMP] a verb is left at a line's end before an aside, its {rel_(k)} past the "
+                f"aside (and we hid / as it were our faces)")
+    return None
+
+
+def aside_stranded_join(lines, sents):
+    """SEAM_ASIDE_STRANDED for the INPUT's own breaks: a barred break joins the two lines (the engine lays the line out
+    again), as SEAM_LINEEND_PREP does."""
+    if len(lines) < 2:
+        return lines
+    v = Verse(lines, sents)
+    by_of = _by_of_factory(sents)
+    total = len(al(" ".join(lines)))
+    out, acc = [lines[0]], len(al(lines[0]))
+    for ln in lines[1:]:
+        prev = v.toks(acc - len(al(out[-1])), acc)
+        rest = v.toks(acc, total)
+        acc += len(al(ln))
+        if aside_stranded_reason(prev, rest, by_of):
+            ASIDE_STRANDED_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", out[-1][-30:] + " / " + ln[:30], "input"))
+            out[-1] = out[-1] + " " + ln
+        else:
+            out.append(ln)
+    return out
+
+
 def w99_join(lines, sents):
     """SEAM_W99 for the INPUT's own breaks: a break at a w99 site (a measure / before, a time noun / its defining before or
     after) joins the two lines; at a clause-final site the merged line is re-split by the score, where the defining lean
@@ -8705,6 +8817,8 @@ def _input_passes(lines, sents):
         lines = lone_end_join(lines, sents)
     if LINEEND_PREP:
         lines = lineend_prep_join(lines, sents)
+    if ASIDE_STRANDED:
+        lines = aside_stranded_join(lines, sents)   # SEAM_ASIDE_STRANDED: a verb left before an aside, its complement past it
     if W99 or W104:
         lines = w99_join(lines, sents)     # SEAM_W99 / SEAM_W104 input breaks
     if A34_TAG:
@@ -12715,6 +12829,47 @@ def calibrate_new(get):
             for band in BANDS:
                 assert lp_run(bk, cv, band, True) == lp_run(bk, cv, band, False), \
                     f"calibration: SEAM_LINEEND_PREP must leave {bk} {cv} ({band}) as laid out without it"
+    # SEAM_ASIDE_STRANDED (class ASIDE_STRANDED_VERB; atu-method hold-lift gate 1, bofm-gates-2026-12-05.md § 21; FW-SEAM-SF,
+    # FW-BAR-COMP). Must-find: Mosiah 14:3 "and we hid / as it were our faces from him" is barred ("our faces" is hid's
+    # object), and both bands lay out "and we hid as it were our faces from him;" as one line. (The gate's other half -
+    # v5's series lines "He is despised and rejected of men; / a man of sorrows, / and acquainted with grief;" - is NOT
+    # this class: SEAM_GAP_FLOOR's gap_single_remnant bars the seam before "a man of sorrows", the parse hanging "man" on
+    # "despised" as a conjunct; reported as its own class, not fixed here.) Must-not: a verb whose complement is complete
+    # before the aside keeps its break - 1 Ne 12:1 "and I beheld multitudes of people, / yea, even as it were in number as
+    # many as the sand of the sea"
+    if ASIDE_STRANDED:
+        def as_run(bk, cv, band, on):
+            globals()["ASIDE_STRANDED"] = on
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            try:
+                return [x.strip() for x in simulate(*get(bk, cv), band)[0]]
+            finally:
+                globals()["ASIDE_STRANDED"] = True
+                globals()["CURRENT_VERSE"] = None
+
+        def as_at(bk, cv, at_):
+            """aside_stranded_reason at a break planted right after the text at_ (the verse's input lines joined)"""
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            assert at_ in j_, f"calibration: SEAM_ASIDE_STRANDED - {bk} {cv} has no '{at_}'"
+            k_ = j_.index(at_) + len(at_)
+            ls_ = [j_[:k_], j_[k_:].strip()]
+            v_ = Verse(ls_, sents_)
+            a_ = len(al(ls_[0]))
+            return aside_stranded_reason(v_.toks(0, a_), v_.toks(a_, len(al(j_))), _by_of_factory(sents_))
+        assert as_at("mosiah", (14, 3), "and we hid"), "calibration: SEAM_ASIDE_STRANDED must bar Mosiah 14:3 'and we hid /'"
+        for band in BANDS:
+            out_ = as_run("mosiah", (14, 3), band, True)
+            assert "and we hid as it were our faces from him;" in out_ and "and we hid" not in out_, \
+                f"calibration: SEAM_ASIDE_STRANDED - Mosiah 14:3 ({band}) must join 'and we hid as it were our faces' ({out_})"
+        for bk, cv, at_ in (("1nephi", (12, 1), "and I beheld multitudes of people,"),):
+            assert as_at(bk, cv, at_) is None, f"calibration: SEAM_ASIDE_STRANDED must not bar {bk} {cv} '{at_} /'"
+            for band in BANDS:
+                assert as_run(bk, cv, band, True) == as_run(bk, cv, band, False), \
+                    f"calibration: SEAM_ASIDE_STRANDED must leave {bk} {cv} ({band}) as laid out without it"
+        out_ = as_run("1nephi", (12, 1), "oral", True)
+        assert any(x.startswith("yea, even as it were in number") for x in out_), \
+            f"calibration: SEAM_ASIDE_STRANDED - 1 Ne 12:1 (oral) must keep its break before the aside ({out_})"
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -14841,7 +14996,8 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"),
+                           ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -15117,7 +15273,7 @@ def main():
     for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG, W144_REVIEW,
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -15307,6 +15463,12 @@ def main():
         (out_dir / "lineend-prep.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_LINEEND_PREP: {len(rows)} input breaks joined in {len({r[0] for r in rows})} verses, both bands "
               f"(lineend-prep.txt)")
+    if ASIDE_STRANDED:
+        rows = sorted({r for r in ASIDE_STRANDED_LOG if r[0]}, key=str)
+        (out_dir / "aside-stranded.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_ASIDE_STRANDED: {sum(r[3] == 'input' for r in rows)} input breaks joined, {sum(r[3] == 'seam' for r in rows)} "
+              f"engine seams barred (candidates, taken or not), in {len({r[0] for r in rows})} verses (aside-stranded.txt; "
+              f"the run diff is the count of record)")
     if W144:
         rows = sorted({r for r in W144_LOG if r[0]}, key=str)
         (out_dir / "w144-nested.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
