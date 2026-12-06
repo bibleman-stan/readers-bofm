@@ -194,8 +194,13 @@ def clause_conjunct_subject(k, by, kids):
     # be scattered again", 1 Ne 15:20 - the 1 Nephi fold's class 2; Quirk §10.60-61 subject-operator inversion after a
     # negative), so an auxiliary or copula there is the clause's own opening, not material before it
     neg_inv = any((by[c].deprel or "") == "cc" and (by[c].form or "").lower() in ("neither", "nor") for c in ck)
-    if any(c < sj_lo and (by[c].deprel or "").split(":")[0] not in PRE_SUBJECT_OK
-           and not (neg_inv and (by[c].deprel or "").split(":")[0] in ("aux", "cop")) for c in ck):
+    # the gate of 2026-12-06 (ledger GATE_20261206_ENGINE_MISREADS, class (i), Ether 13:11 "and the inhabitants thereof,
+    # blessed are they"): a left-dislocated topic is the clause's own (its subject resumes it; UD "dislocated"), and in a
+    # subject-complement inversion the fronted predicate (the head itself, before its subject) puts the copula or operator
+    # before the subject (Quirk-1985 §18.23 "subject-complement inversion") - the seam opens the clause either way
+    inv = k < sj
+    if any(c < sj_lo and (by[c].deprel or "").split(":")[0] not in PRE_SUBJECT_OK + ("dislocated",)
+           and not ((neg_inv or inv) and (by[c].deprel or "").split(":")[0] in ("aux", "cop")) for c in ck):
         return False
     a, seen = by.get(int(t.head)) if t.head else None, set()
     while a is not None and int(a.id) not in seen:              # not inside a relative clause
