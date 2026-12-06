@@ -1000,6 +1000,15 @@ class Verse:
                     lo_ = conj_part_unit(k_, _b, _k, _sp)
                     if lo_ is not None and lo_ > min(_b):
                         ss[lo_] = (ss.get(lo_, set()) - {"S-b"}) | {"S-a"}
+            # SEAM_SLOT_FILLED (FW-BAR-COMP): a verb's later content clause, its earlier one before the seam, is a restating
+            # member - an S-b seam, not a clause seam (1 Ne 10:9 "said he should baptize with water; / even that he should")
+            if SLOT_FILLED:
+                for k_ in _b:
+                    lo_ = slot_filled_seam(k_, _b, _k, _sp)
+                    if lo_ is not None and lo_ > min(_b):
+                        ss[lo_] = (ss.get(lo_, set()) - {"S-a"}) | {"S-b"}
+                        SLOT_FILLED_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", _b[int(_b[k_].head)].form or "",
+                                             _b[k_].form or "", "typed S-b"))
             # an aside inside a subject is closed where it opens: its far edge, before the subject's
             # verb, is a resumption seam (S-f) - "the king, / having discovered a movement among the
             # people, / sent his servants" (Mosiah 18:32)
@@ -1872,13 +1881,46 @@ def _adverbial_unit(t, by, kids):
         as_it_were_ = (t.form or "").lower() in ("were", "was") and all(
             (by[c].deprel or "").split(":")[0] in ("mark", "nsubj", "expl", "punct") for c in ck) and any(
             (by[c].form or "").lower() == "it" for c in ck)
-        if not (marks | fixed_) & {"if", "though"} and not as_it_were_:
+        if not (marks | fixed_) & {"if", "though"} and not as_it_were_ and not _speech_advcl_misfire(t, by, kids):
             return True                            # SEAM_SPEECH_ADVCL: a temporal / adverbial clause, not the content
     return not marks and (t.form or "").lower().endswith("ing") and not any(
         (by[c].deprel or "").split(":")[0] in ("aux", "cop", "nsubj") for c in ck)
 
 
 _PERS3 = {"he", "she", "it", "they", "him", "her", "them"}
+# SEAM_SPEECH_ADVCL's misfires (atu-method gate sec. 13, ledger SPEECH_ADVCL_MISFIRES; Lane B, m147): three shapes where an
+# as-clause after a speech frame is no free adverbial, so the frame's bar stands (each a must-find in the calibration):
+#   (a) the hedge "as it were" read through a predicate noun - the parse makes the noun the clause head and "were" its
+#       copula (Alma 36:7 "spake unto us, as it were the voice of thunder"); the old test read only a "were" head
+#   (b) an elliptical as-clause: the predicate is a bare "be" with nothing to complete it, recovered from what comes before -
+#       a comparative, not a temporal clause (Jacob 4:13 "speaketh of things as they really are": it qualifies "things";
+#       3 Ne 27:27 "Verily I say unto you, even as I am": the performative's elliptical content, FW-PERFORMATIVE). A temporal
+#       "as" always has a full predicate ("as he dwelt", "as they went", "as he touched them")
+#   (c) an interrupting as-clause: the frame verb's content clause (ccomp) is still to come after it, so a break before the
+#       as-clause leaves the frame's slot open (Alma 36:30 "ye ought to know / as I do know, that inasmuch as …": FW-BAR-COMP)
+SPEECH_ADVCL_LOG = set()   # (verse, band, shape, clause head)
+
+
+def _speech_advcl_misfire(t, by, kids):
+    """SEAM_SPEECH_ADVCL: 'a' / 'b' / 'c' (above) when the as-clause headed by t is no adverbial unit, else None."""
+    ck = kids.get(int(t.id), [])
+    rel_ = lambda k: (by[k].deprel or "").split(":")[0]
+    ms = sorted(c for c in ck if rel_(c) == "mark" and (by[c].form or "").lower() == "as")
+    shape = None
+    if ms and (by.get(ms[0] + 1) is not None and (by[ms[0] + 1].form or "").lower() == "it"
+               and by.get(ms[0] + 2) is not None and (by[ms[0] + 2].form or "").lower() in ("were", "was")
+               and rel_(ms[0] + 2) == "cop" and int(by[ms[0] + 2].head or 0) == int(t.id)
+               and int(by[ms[0] + 1].head or 0) == int(t.id)):
+        shape = "a"
+    elif (t.lemma or "").lower() == "be" and t.upos == "AUX" and all(
+            rel_(c) in ("mark", "nsubj", "expl", "advmod", "aux", "punct") for c in ck):
+        shape = "b"
+    elif t.head and int(t.head) in by and any(
+            rel_(k) in ("ccomp", "csubj") and k > int(t.id) for k in kids.get(int(t.head), [])):
+        shape = "c"
+    if shape:
+        SPEECH_ADVCL_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", shape, t.form or ""))
+    return shape
 
 
 def _anacoluthon(v_, by, kids, span):
@@ -2545,7 +2587,10 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         # SEAM_QUOTE (atu-method, folded in): the parse makes a direct quotation the ccomp of its speech
         # verb; the same complement-vs-quote test that limits the speech-frame bar limits this one. SEAM_W121: a speech
         # verb's content clause is weighed, not barred (w121 (b)); xcomp / csubj and cognition frames stay barred
-        if not (rel == "ccomp" and _w121(gov, wts)):
+        if SLOT_FILLED and rel == "ccomp" and t is not None and para_slot_filled(gov, t, by, kids, clause_only=True, before=i):
+            # SEAM_SLOT_FILLED: the verb's earlier content clause is on the line - this one is a restating member (S-b)
+            SLOT_FILLED_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", gov.form or "", t.form or "", "bar stands aside"))
+        elif not (rel == "ccomp" and _w121(gov, wts)):
             return "[grammar] a complement is cut from what requires it (suffered themselves to be slain)"
     # framework §2 step 2 (a), m100: a listed verb's prepositional complement (PREP_VERBS)
     if rel == "obl" and gov is not None and any(x is gov for x in w1) and required_pp(int(gov.id), by, kids) == int(t.id):
@@ -6885,12 +6930,47 @@ PARA_FRAME = os.environ.get("SEAM_PARA_FRAME", "0") == "1"
 PARA_FRAME_LOG = set()     # (verse, frame verb, parataxis verb)
 
 
-def para_slot_filled(gov, t, by, kids):
+def para_slot_filled(gov, t, by, kids, clause_only=False, before=None):
     """SEAM_PARA_FRAME: the frame verb gov has its complement - a nominal object, or a content clause (ccomp) - standing
-    between it and the parataxis t ("ye also know that an angel hath spoken unto you; / wherefore can ye doubt?", 1 Ne 4:3)."""
+    between it and the parataxis t ("ye also know that an angel hath spoken unto you; / wherefore can ye doubt?", 1 Ne 4:3).
+    SEAM_SLOT_FILLED reads it with clause_only (a content clause only - an addressee object with a content clause still to
+    come stays open, as said_slot_filled reads Alma 44:17) and before (the seam: the earlier clause ends before it)."""
     g_ = int(gov.id)
+    if clause_only:
+        # a content clause: no subordinator but "that". An earlier "ccomp" opened by an adverbial subordinator is a fronted
+        # frame the parse hung on the verb, and the later "that" resumes the ONE content clause after it ("it came to pass
+        # that after king Benjamin had made an end of teaching his sons, that he waxed old", Mosiah 1:9; 1 Ne 22:7)
+        return any((by[k].deprel or "").split(":")[0] == "ccomp" and g_ < k < int(t.id)
+                   and (before is None or max(_sub_ids(k, kids)) < before)
+                   and all((by[m].form or "").lower() == "that" for m in kids.get(k, []) if (by[m].deprel or "") == "mark")
+                   for k in kids.get(g_, []))
     return any(((by[k].deprel or "").split(":")[0] == "obj" and by[k].upos in ("NOUN", "PROPN")
                 or (by[k].deprel or "").split(":")[0] == "ccomp") and g_ < k < int(t.id) for k in kids.get(g_, []))
+
+
+# SEAM_SLOT_FILLED (default off; atu-method ledger COMPLEMENT_BAR_SLOT_FILLED, Lane B, m147; Stan's 1 Ne 10:9): the
+# complement-cut bar ("[grammar] a complement is cut from what requires it") fired on a verb's SECOND content clause when the
+# first already sits on the line: "and he also said he should baptize with water; / even that he should baptize the Messiah
+# with water" (said > ccomp baptize, ccomp baptize). FW-BAR-COMP: "A break between coordinated complements, with the first
+# kept on its head's line, is an S-b seam, not a cut." Under the switch the later content clause of a verb whose earlier
+# content clause ends before the seam is a restating member: its seam is typed S-b (not S-a) and the bar stands aside.
+# A single content clause after its verb keeps the bar (indirect speech stays w121 (b)'s join-default)
+SLOT_FILLED = os.environ.get("SEAM_SLOT_FILLED", "0") == "1"
+SLOT_FILLED_LOG = set()    # (verse, band, governor, later clause head, what)
+
+
+def slot_filled_seam(k, by, kids, span):
+    """SEAM_SLOT_FILLED's typing: the seam id before ccomp k when k's governor has an earlier ccomp, else None."""
+    t = by.get(k)
+    if t is None or (t.deprel or "").split(":")[0] != "ccomp" or not t.head or int(t.head) not in by:
+        return None
+    gov = by[int(t.head)]
+    lo = span[k][0]
+    while lo in by and by[lo].upos == "PUNCT":
+        lo += 1
+    if lo not in by or lo <= int(gov.id) or not para_slot_filled(gov, t, by, kids, clause_only=True, before=lo):
+        return None
+    return lo
 
 
 GAP_FLOOR = os.environ.get("SEAM_GAP_FLOOR", "0") == "1"
@@ -11844,6 +11924,83 @@ def calibrate_new(get):
                           or (W121 and any("w121 (b)" in w for w in x[2])) for x in r_), \
             f"calibration: SEAM_SPEECH_ADVCL must-not - 1 Ne 15:12's content clause keeps the speech-frame bar (or, under " \
             f"SEAM_W121, w121 (b)'s join weight) ({r_})"
+        # the gate's misfires (atu-method sec. 13, ledger SPEECH_ADVCL_MISFIRES), one must-find each: the switch no longer
+        # changes the verse (both bands equal the switch-off layout, which publish keeps as v5), the bad line is not produced,
+        # and the as-clause is read as its shape (_speech_advcl_misfire)
+        def adv_(bk, cv, band, on):
+            was_ = SPEECH_ADVCL
+            try:
+                globals()["SPEECH_ADVCL"] = on
+                return [x.strip() for x in sim_(bk, cv, band)[0]]
+            finally:
+                globals()["SPEECH_ADVCL"] = was_
+        for bk_, cv_, bad_, shape_ in (("jacob", (4, 13), lambda L: "Wherefore, it speaketh of things" in L, "b"),
+                                      ("alma", (36, 7), lambda L: any(x.startswith("as it were") for x in L), "a"),
+                                      ("alma", (36, 30), lambda L: any(x.endswith("ought to know") for x in L), "c"),
+                                      ("3nephi", (27, 27), lambda L: "even as I am." in L, "b")):
+            SPEECH_ADVCL_LOG.clear()
+            for band_ in BANDS:
+                on_, off_ = adv_(bk_, cv_, band_, True), adv_(bk_, cv_, band_, False)
+                assert on_ == off_ and not bad_(on_), \
+                    f"calibration: SEAM_SPEECH_ADVCL must-find - {bk_} {cv_} ({band_}) keeps its layout ({on_})"
+            assert any(r[0] == f"{bk_} {cv_[0]}:{cv_[1]}" and r[2] == shape_ for r in SPEECH_ADVCL_LOG), \
+                f"calibration: SEAM_SPEECH_ADVCL - {bk_} {cv_} must read as shape ({shape_}) ({sorted(SPEECH_ADVCL_LOG)})"
+        # Alma 36:30: the reason-clause break the default takes (m119 (a)) stays
+        assert "But behold, my son, this is not all;" in adv_("alma", (36, 30), "oral", True), \
+            "calibration: SEAM_SPEECH_ADVCL must-find - Alma 36:30 keeps '/ for ye ought to know'"
+        # Alma 36:26: the switch's only change is its own sound break "of which I have spoken, / as I do know"; the join of
+        # the series member "and have tasted" is the default build's (held at v5 by switch-gate-held since c25a3c8), so the
+        # switch must leave that seam as it finds it
+        for band_ in BANDS:
+            on_, off_ = adv_("alma", (36, 26), band_, True), adv_("alma", (36, 26), band_, False)
+            assert on_[0] == off_[0] and "as I do know;" in on_ and "as I do know;" not in off_, \
+                f"calibration: SEAM_SPEECH_ADVCL - Alma 36:26 ({band_}) changes only '/ as I do know' ({on_} / {off_})"
+        # must-not: the four released verses keep their gated breaks (both lenses ACCEPT, sec. 13)
+        for bk_, cv_, band_, line_ in (("1nephi", (11, 11), "oral", "as a man speaketh with another."),
+                                       ("helaman", (9, 1), "oral", "as they went:"),
+                                       ("3nephi", (18, 36), "oral", "as he touched them."),
+                                       ("moroni", (7, 1), "oral", "as he taught them in the synagogue which they had built for the place of worship."),
+                                       ("moroni", (7, 1), "silent", "as he taught them in the synagogue which they had built for the place of worship.")):
+            on_ = adv_(bk_, cv_, band_, True)
+            assert line_ in on_, f"calibration: SEAM_SPEECH_ADVCL must-not - {bk_} {cv_} ({band_}) keeps '/ {line_}' ({on_})"
+        SPEECH_ADVCL_LOG.clear()
+    # SEAM_SLOT_FILLED (ledger COMPLEMENT_BAR_SLOT_FILLED): must-find 1 Ne 10:9 (Stan's pinned line; asserted on the engine's
+    # own output, read-aloud band) - "said he should baptize with water; / even that he should baptize the Messiah with water"
+    # opens at an S-b seam the complement bar no longer bars. Must-not: a single content clause after its verb keeps its bar
+    # (1 Ne 10:9 "and he also said / he should baptize": the speech frame, or w121 (b)'s join weight; Alma 36:30 "ye ought to
+    # know also, / that inasmuch as": the complement bar); the 12 other "even that" lines (none a second content clause: the
+    # parse makes 11 an advcl / parataxis of a non-speech verb, Ether 2:17 an acl of "manner") are untouched by the switch
+    if SLOT_FILLED:
+        out_ = [x.strip() for x in sim_("1nephi", (10, 9), "oral")[0]]
+        assert "and he also said he should baptize with water;" in out_ \
+            and "even that he should baptize the Messiah with water." in out_, \
+            f"calibration: SEAM_SLOT_FILLED must-find - 1 Ne 10:9 (oral) must open '/ even that he should baptize' ({out_})"
+        r_ = seam_why("1nephi", (10, 9), "with water; ", "even that he should")
+        assert r_ and all(x[0] is not None and any("S-b" in w for w in x[2]) for x in r_), \
+            f"calibration: SEAM_SLOT_FILLED must-find - 1 Ne 10:9's '/ even that' is an open S-b seam ({r_})"
+        r_ = seam_why("1nephi", (10, 9), "and he also said ", "he should baptize with water")
+        assert r_ and all((x[0] is None and "speech frame is cut" in x[2][0])
+                          or (W121 and any("w121 (b)" in w for w in x[2])) for x in r_), \
+            f"calibration: SEAM_SLOT_FILLED must-not - 1 Ne 10:9's first content clause keeps its frame ({r_})"
+        r_ = seam_why("alma", (36, 30), "ye ought to know also, ", "that inasmuch as ye will not")
+        assert r_ and all(x[0] is None and "complement is cut" in x[2][0] for x in r_), \
+            f"calibration: SEAM_SLOT_FILLED must-not - Alma 36:30's single content clause keeps the complement bar ({r_})"
+        # must-not too (the first build's over-reach): a resumptive "that" after a fronted adverbial frame the parse hangs as
+        # an earlier ccomp is ONE content clause, not two - Mosiah 1:9, 1:15 ("it came to pass that after …, that he"), 1 Ne 22:7
+        for ref_ in ("1nephi 1:8", "1nephi 12:3", "1nephi 18:9", "2nephi 26:15", "2nephi 26:24", "jacob 5:40", "mosiah 27:19",
+                     "alma 29:10", "alma 58:41", "alma 62:38", "ether 2:17", "ether 12:25",
+                     "mosiah 1:9", "mosiah 1:15", "1nephi 22:7"):
+            bk_, c_ = ref_.split()
+            cv_ = tuple(int(x) for x in c_.split(":"))
+            for band_ in BANDS:
+                try:
+                    globals()["SLOT_FILLED"] = False
+                    off_ = sim_(bk_, cv_, band_)[0]
+                finally:
+                    globals()["SLOT_FILLED"] = True
+                assert sim_(bk_, cv_, band_)[0] == off_, \
+                    f"calibration: SEAM_SLOT_FILLED must-not - {ref_} ({band_}), no second content clause, is unchanged"
+        SLOT_FILLED_LOG.clear()
     # SEAM_W130 must-join (w123 (a), the Alma 37:12 case; atu-method): 1 Ne 9:5 "Wherefore, the Lord hath commanded me to make
     # these plates for a wise purpose in him," one line in both bands; "/ which purpose I know not." keeps its own seam
     if W130:
@@ -14689,7 +14846,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -14965,7 +15122,7 @@ def main():
     for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG, W144_REVIEW,
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -15088,6 +15245,14 @@ def main():
         rows = sorted({r for r in PARA_FRAME_LOG if r[0]}, key=str)
         (out_dir / "para-frame.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_PARA_FRAME: the parataxis speech-frame bar stood aside at {len(rows)} sites in {len({r[0] for r in rows})} verses")
+    if SPEECH_ADVCL:
+        rows = sorted({r for r in SPEECH_ADVCL_LOG if r[0]}, key=str)
+        (out_dir / "speech-advcl-misfires.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_SPEECH_ADVCL: an as-clause kept as the frame's (shapes a / b / c) at {len(rows)} sites in {len({r[0] for r in rows})} verses")
+    if SLOT_FILLED:
+        rows = sorted({r for r in SLOT_FILLED_LOG if r[0]}, key=str)
+        (out_dir / "slot-filled.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_SLOT_FILLED: a later content clause read as a restating member at {len(rows)} rows in {len({r[0] for r in rows})} verses")
     if PSEUDO_COORD:
         rows = sorted({r for r in PSEUDO_LOG if r[0]}, key=str)
         (out_dir / "pseudo-coord.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
