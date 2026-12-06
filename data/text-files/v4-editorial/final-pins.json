@@ -267,6 +267,32 @@
     "And he also spake concerning the prophets, how great a number had testified of these things, concerning this Messiah, of whom he had spoken,",
     "or this Redeemer of the world."
    ]
+  },
+  "1nephi 10:9": {
+   "ruling": "Stan 2026-12-06 (to atu-method, recorded 53a1556): 'and he also said he should baptize with water; / even that he should baptize the Messiah with water.' The canon takes the break (a second, restating content clause of 'said' - S-b; a2's even; a32). a13: the engine's complement bar fires because it has no slot-filled test on that branch (ledger COMPLEMENT_BAR_SLOT_FILLED); drop when that ships",
+   "lines": [
+    "And my father said he should baptize in Bethabara, beyond Jordan;",
+    "and he also said he should baptize with water;",
+    "even that he should baptize the Messiah with water."
+   ]
+  },
+  "1nephi 10:11": {
+   "ruling": "Stan 2026-12-06 ('And after they had slain the Messiah, + who should come, / and after he had been slain + he should rise from the dead, / and should make himself manifest …'), m92. Crosses two unruled classes sent to atu-nlp-wiki with 10:11 as anchor: the join of a frame past a second coordinated frame, and a short describing relative on a name joined below the bound. First two lines as published",
+   "lines": [
+    "And it came to pass after my father had spoken these words he spake unto my brethren concerning the gospel which should be preached among the Jews,",
+    "and also concerning the dwindling of the Jews in unbelief.",
+    "And after they had slain the Messiah, who should come,",
+    "and after he had been slain he should rise from the dead,",
+    "and should make himself manifest, by the Holy Ghost, unto the Gentiles."
+   ]
+  },
+  "1nephi 10:13": {
+   "ruling": "Stan 2026-12-06 ('it must needs be that we should be led with one accord + into the land of promise, unto the fulfilling of the word of the Lord,'), m92: 'led … into the land of promise' keeps the verb's goal phrase (FW-BAR-COMP, w164 (a) lead + into); the other lines as published",
+   "lines": [
+    "Wherefore, he said",
+    "it must needs be that we should be led with one accord into the land of promise, unto the fulfilling of the word of the Lord,",
+    "that we should be scattered upon all the face of the earth."
+   ]
   }
  }
 }
