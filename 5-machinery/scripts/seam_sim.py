@@ -2685,7 +2685,14 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             # SEAM_SLOT_FILLED: the verb's earlier content clause is on the line - this one is a restating member (S-b)
             SLOT_FILLED_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", gov.form or "", t.form or "", "bar stands aside"))
         elif not (rel == "ccomp" and _w121(gov, wts)):
-            return "[grammar] a complement is cut from what requires it (suffered themselves to be slain)"
+            # SEAM_BAR_COMP_FIX: the break does not part the governor from this complement - it has opened on the line, or
+            # it is a coordinated second complement (S-b) - so the bar stands aside and the seam is weighed
+            fx_ = bar_comp_fix(t, gov, by, kids, i) if BAR_COMP_FIX else None
+            if fx_ is None:
+                return "[grammar] a complement is cut from what requires it (suffered themselves to be slain)"
+            BAR_COMP_FIX_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", fx_[0], gov.form or "", t.form or "",
+                                  " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4])))
+            wts.append((0, f"{BCF_TAG} the complement-cut bar stands aside ({fx_[0]}): the seam is weighed"))
     # framework §2 step 2 (a), m100: a listed verb's prepositional complement (PREP_VERBS)
     if rel == "obl" and gov is not None and any(x is gov for x in w1) and required_pp(int(gov.id), by, kids) == int(t.id):
         return "[grammar] an obligatory prepositional complement is cut from its verb (put it / into the hand)"
@@ -2751,7 +2758,12 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     if rel in ("advcl", "acl") and gov is not None and (gov.lemma or "").lower() in SAYKNOW and any(
             (by[k].form or "").lower() == "that" and (by[k].deprel or "") == "mark" for k in kids[int(t.id)]) \
             and not (PURPOSE_EXEMPT and is_purpose_that(t, by, kids)) and not _w121(gov, wts, indirect=True):
-        return "[grammar] a complement is cut from what requires it"
+        fx_ = bar_comp_fix(t, gov, by, kids, i) if BAR_COMP_FIX else None
+        if fx_ is None:
+            return "[grammar] a complement is cut from what requires it"
+        BAR_COMP_FIX_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", fx_[0], gov.form or "", t.form or "",
+                              " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4])))
+        wts.append((0, f"{BCF_TAG} the complement-cut bar stands aside ({fx_[0]}): the seam is weighed"))
     # an amplifier opens an added elaboration, never a defining phrase ("which should be a sign …,
     # more especially given unto those …", 1 Ne 19:10; canon §F discourse-particle amplification)
     amplified = first2 in ("especially", "even", "yea", "namely") or " ".join(
@@ -6319,6 +6331,14 @@ def score(v, a, o, b, tys, s, i):
     fj_ = frame_join_site(i, by, kids, span) if FRAME_JOIN else None
     if fj_ is not None:
         d3_edge = True
+    # SEAM_BAR_COMP_FIX: where the complement-cut bar stood aside, the seam it held is often a fronted frame's seam with its
+    # main clause INSIDE the complement - which the canon joins (w98 (f) / w106 (f), w100 (a), w101 (a): a join-default that
+    # length does not release below the bound; past it the frame never leaves its main clause, outer_open (3)). The bar had
+    # been holding that join under the wrong name; here the join keeps its strength under its own (FW-KEEP-JD)
+    bcf_fj_ = bcf_frame_join(t, gov, by, kids, span, i) if (
+        BAR_COMP_FIX and fj_ is None and any(str(r_).startswith(BCF_TAG) for _d, r_ in wts)) else None
+    if bcf_fj_ is not None:
+        d3_edge = True
     if subj and not any((by[k].deprel or "") == "expl" for k in kids[h]) and bm._participant(subj[0]) \
             and not bm._ambiguous(subj[0]) and (subj[0].lemma or "").lower() not in first_lemmas and not d3_edge:
         sc += 1; why.append("new participant (D3a)")
@@ -6623,6 +6643,15 @@ def score(v, a, o, b, tys, s, i):
         FRAME_JOIN_LOG.add((CURRENT_VERSE or "", CURRENT_BAND, fj_[1],
                             " ".join(by[k].form or "" for k in range(span[fj_[0]][0], span[fj_[0]][1] + 1) if k in by)[:60],
                             " ".join(x.form or "" for x in w2[:6])))
+    if bcf_fj_ is not None:
+        if not any(w.startswith("join-default: time / place frame (w54)") for w in why):
+            sc -= 2
+        why.append(f"join-default: a fronted frame joins its main clause inside the complement ({bcf_fj_}; w98 (f) / "
+                   f"w106 (f), w100 (a), w101 (a); FW-KEEP-JD) (-2)")
+        why.append(FRAME_JD_TAG)
+        why.append(BCF_FJ_TAG)
+        BAR_COMP_FIX_FJ_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", bcf_fj_,
+                                 " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4])))
     # SEAM_W156 (w156 (b), w154 (a)): a seam inside a degree correlative - before its that-clause or anywhere between the
     # degree word and it - takes the join weight; below the bound no length pressure takes it, past it it leans (split_line)
     w156_ = w156_straddle(i, by, kids) if W156 else None
@@ -7079,6 +7108,121 @@ def para_slot_filled(gov, t, by, kids, clause_only=False, before=None):
 # A single content clause after its verb keeps the bar (indirect speech stays w121 (b)'s join-default)
 SLOT_FILLED = os.environ.get("SEAM_SLOT_FILLED", "0") == "1"
 SLOT_FILLED_LOG = set()    # (verse, band, governor, later clause head, what)
+# SEAM_BAR_COMP_FIX (default off; Lane B class ENGINE_BAR_MISFIRES, family 3, m147): the complement-cut bar ("[grammar] a
+# complement is cut from what requires it") as grammar_bar applies it reads only the unit's relation - the unit at the break is
+# a ccomp / csubj / xcomp of a governor on the line - and never asks whether the break separates the governor FROM that
+# complement. atu-method's two-lens re-gates (gates sec. 23 and 25, 2026-12-06; regate-rerun 2da63f9) refuted the bar it named
+# in 42 verses; two structural shapes are fixed here, both read from the parse only (no word list, no punctuation):
+#   (a) OPENED - the complement clause has already begun on the governor's line: a constituent of its own (a fronted adverbial
+#       clause or phrase, a dislocated topic, its subject or object) stands wholly between the governor and the break, so the
+#       break falls INSIDE the complement - between its fronted frame and its main clause, or at the resumption after an
+#       aside - and the clause's own seams govern it (the frame join-default, FW-SEAM-SF's resumption), not this bar. 1 Ne 7:6
+#       "And it came to pass that as we journeyed in the wilderness, / behold Laman and Lemuel … did rebel" (the lenses: "a
+#       frame join-default, not a complement cut"); Alma 46:10, Hel 11:23 ("'see that' stays on line 1"). The same reading
+#       score() already makes when the clause's subject stands before the break (rel "pred"). A vocative, a discourse word or
+#       punctuation the parse hangs on the complement does not open it: "And I would, my brethren, / that ye should know"
+#       (1 Ne 22:10) keeps the bar (the over-fire that stopped SEAM_G7's starts-here test). Where the seam ends a fronted
+#       frame of the complement (bcf_frame_join: a frame SEAM_FRAME_JOIN's class reaches, or any circumstance after "it came
+#       to pass"), the bar was holding the canon's frame join under the wrong name: score() puts the frame join-default there
+#       instead (w98 (f) / w106 (f), w100 (a), w101 (a); FW-KEEP-JD), and split_line's 25-word forced split does not take
+#       it within 35 syllables - so the layout keeps the join, now under its own name (a join-default, which m140 does not
+#       treat as a barred cut; past the bound outer_open (3) rules, as before)
+#   (b) COORDINATED - the complement opens on its own coordinator and the governor has an earlier complement of its own
+#       wholly on the line: FW-BAR-COMP "A break between coordinated complements, with the first kept on its head's line, is
+#       an S-b seam, not a cut of the head from its complement" (1 Ne 7:11 "… / and also that we should obtain the record";
+#       Mosiah 19:22 "… / and that the Lamanites had granted"); the engine's own principle at the non-finite bars ("a clause
+#       opened by a coordinator is a coordinated member, never a complement"), carried to this bar
+# The confirmed complement cuts keep the bar (Enos 1:20, Alma 58:22, Jacob 2:9, Mormon 6:6, Hel 1:13; the canon's "suffered
+# themselves / to be slain", Alma 27:3, planted). Not fixed here (separate mechanisms, reported): a content clause of a speech,
+# thought or knowledge verb (w121 (b), w124 (a): weighed, not barred), a noun's appositive that-clause (2 Ne 31:18, Alma
+# 60:29), and the other FW-BAR-COMP messages' misfires (from-complement, naming verb, verb it governs)
+BAR_COMP_FIX = os.environ.get("SEAM_BAR_COMP_FIX", "0") == "1"
+BAR_COMP_FIX_LOG = set()   # (verse, band, shape, governor, complement head, the words at the break)
+BCF_TAG = "[BAR_COMP_FIX]"   # marks a seam whose complement-cut bar stood aside (score() then reads the frame join there)
+BCF_FJ_TAG = "BCF_FJ"        # marks the frame join score() read at such a seam (split_line's forced split passes it by)
+BAR_COMP_FIX_FJ_LOG = set()  # (verse, band, frame kind, the words at the break): the frame join-default read there
+_COMP_OWN = ("advcl", "obl", "dislocated", "nsubj", "csubj", "expl", "obj", "iobj", "xcomp", "ccomp")
+_COMP_FIRST = ("obj", "iobj", "obl", "ccomp", "xcomp", "csubj")
+
+
+def bar_comp_fix(t, gov, by, kids, i):
+    """SEAM_BAR_COMP_FIX: ("opened" | "coordinated", the deciding dependent) where the break before token i does not cut the
+    governor gov from its complement clause t (see above), else None."""
+    if t is None or gov is None:
+        return None
+    try:
+        ti, g_ = int(t.id), int(gov.id)
+    except (TypeError, ValueError):
+        return None
+    if by.get(ti) is not t or not g_ < i:
+        return None
+    rel_ = lambda k: (by[k].deprel or "").split(":")[0]
+
+    def words(k):
+        return [j for j in _sub_ids(k, kids) if j in by and by[j].upos != "PUNCT"]
+    # (a) a constituent of the complement's own, wholly between the governor and the break - and after the complement's own
+    # subordinator where it has one: nothing of a clause stands before its "that", so a phrase the parse hangs on the
+    # complement ahead of it ("I say unto you, / that …" read with "unto you" on the content verb) is the governor's, not the
+    # complement's opening
+    lo_ = min((c for c in kids.get(ti, []) if rel_(c) == "mark"), default=g_)
+    for c in sorted(kids.get(ti, [])):
+        if rel_(c) in _COMP_OWN:
+            w_ = words(c)
+            if w_ and max(g_, lo_) < min(w_) and max(w_) < i:
+                return "opened", c
+    # (b) the complement's own coordinator opens the line, and the governor's earlier complement is wholly on it. Between the
+    # coordinator and the complement's head stand only its own clause-opening words (subordinator, subject, auxiliary, an
+    # adverb such as "also"): a coordinator the parse hangs on a content verb from across a phrase of its own ("I pray not for
+    # the world, / but for those whom …, that they may be purified", 3 Ne 19:29: "but" coordinates the two for-phrases) opens
+    # no coordinated complement
+    first = min((j for j in by if j >= i and by[j].upos != "PUNCT"), default=None)
+    opening_ = set()
+    for c in kids.get(ti, []):
+        if rel_(c) in ("mark", "advmod", "nsubj", "expl", "aux", "cop", "discourse") and c < ti:
+            opening_ |= set(_sub_ids(c, kids))
+    if first is not None and any((by[c].deprel or "") == "cc" and c == first for c in kids.get(ti, [])) \
+            and all(j in opening_ or by[j].upos == "PUNCT" for j in range(first + 1, ti) if j in by):
+        for c in sorted(kids.get(g_, [])):
+            if c != ti and rel_(c) in _COMP_FIRST:
+                w_ = words(c)
+                if w_ and g_ < min(w_) and max(w_) < i:
+                    return "coordinated", c
+    return None
+
+
+def bcf_frame_join(t, gov, by, kids, span, i):
+    """SEAM_BAR_COMP_FIX: the frame's kind where the break before token i ends a fronted frame of the complement clause t (its
+    last word is the last word before the break) that the canon joins to its main clause - a frame SEAM_FRAME_JOIN's class
+    reaches (frame_kind: temporal, conditional, causal, concessive, as, whether, free-choice, fronted purpose), or any
+    circumstance of the clause "it came to pass" introduces (w98 (2), w100 (a)) - else None. Unlike frame_join_site it reads
+    the seam whatever opens the main clause after it (a resumptive "that", "behold", "then"): that seam was the bar's."""
+    if t is None or gov is None:
+        return None
+    try:
+        ti = int(t.id)
+    except (TypeError, ValueError):
+        return None
+    if by.get(ti) is not t:
+        return None
+    last = max((k for k in by if k < i and by[k].upos != "PUNCT"), default=None)
+    if last is None:
+        return None
+    gl_ = (gov.lemma or "").lower()
+    formula = (gl_ == "pass" and gov.head and int(gov.head) in by and (by[int(gov.head)].lemma or "").lower() == "come") or (
+        gl_ == "come" and any((by[c].lemma or "").lower() == "pass" and (by[c].deprel or "").startswith("xcomp")
+                              for c in kids.get(int(gov.id), [])))
+    for c in sorted(kids.get(ti, [])):
+        if (by[c].deprel or "").split(":")[0] not in ("advcl", "obl", "dislocated", "advmod"):
+            continue
+        w_ = [j for j in _sub_ids(c, kids) if j in by and by[j].upos != "PUNCT"]
+        if not w_ or max(w_) != last:
+            continue
+        kind, reached = frame_kind(c, by, kids, span)
+        if reached:
+            return kind
+        if formula:
+            return f"w98 (2) {kind}"
+    return None
 
 
 def slot_filled_seam(k, by, kids, span):
@@ -7426,6 +7570,12 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         # any seam - licensed, guarded, scored; the blanket refusal that stood here is dropped)
         sc, rank, why = score(v, a, o, b, tys, s, i)
         if sc is None:
+            continue
+        # SEAM_BAR_COMP_FIX: a frame's seam inside a complement (bcf_frame_join) is not released by length below the canon's
+        # bound (FW-KEEP-JD: "not released by length below the outer bound"), so the 25-word proxy's forced split, an interim
+        # departure within 35 syllables, does not take it - as the complement-cut bar it replaces did not (Mosiah 29:13 "if this
+        # could always be the case / then it would be expedient", 26 words / 33 syllables). Past the bound outer_open rules
+        if BAR_COMP_FIX and p is None and not outer_past and BCF_FJ_TAG in why:
             continue
         # SEAM_OUTER_ATU (FW-SIZE-OUTER, w134 (a)): past the bound only a seam where both parts predicate and close is open
         if outer_past and not outer_open(v, a, o, b, s, i):
@@ -12814,6 +12964,88 @@ def calibrate_new(get):
                 f"calibration: SEAM_GAP_FLOOR_PRED - {bk} {cv} '/ {before}' is a subject remnant and stays floored ({r_})"
         GAP_FLOOR_LOG.clear()
         GAP_FLOOR_PRED_LOG.clear()
+    # SEAM_BAR_COMP_FIX (FW-BAR-COMP; Lane B ENGINE_BAR_MISFIRES family 3). Each site is the verse as one line, the seam right
+    # before the words given, scored with the switch off and on. MUST-NOT: the published breaks atu-method's two lenses refuted
+    # the complement-cut bar on (regate-rerun 2da63f9, gates sec. 23 / 25) - with the switch off the bar is named there (the
+    # misfire is live), with it on the seam is weighed, not barred, and the shape is the one expected. MUST-FIND: the confirmed
+    # complement cuts keep the bar with the switch on, as off; the canon's own "suffered themselves / to be slain" (Alma 27:3,
+    # planted: v5 keeps it on one line) stays barred by FW-BAR-COMP; a vocative the parse hangs inside the complement does not
+    # open it ("And I would, my brethren, / that ye should know", 1 Ne 22:10, planted)
+    if BAR_COMP_FIX:
+        comp_ = "a complement is cut from what requires it"
+
+        def bcf_at(bk, cv, before, on):
+            was_ = globals()["BAR_COMP_FIX"]
+            globals()["BAR_COMP_FIX"] = on
+            try:
+                r_ = fr_seam(bk, cv, before)
+            finally:
+                globals()["BAR_COMP_FIX"] = was_
+            assert r_, f"calibration: SEAM_BAR_COMP_FIX - {bk} {cv} '/ {before}' is no candidate seam"
+            return r_
+        BAR_COMP_FIX_LOG.clear()
+        # (shape, frame): frame = the seam ends a fronted frame of the complement, so the canon's frame join-default holds it
+        # (bcf_frame_join; w98 (f) / w106 (f), w100 (a), w101 (a)) - the join the bar had held under the wrong name
+        for bk, cv, before, shape, frame in (
+                ("1nephi", (7, 6), "behold Laman and Lemuel", "opened", True),       # "as we journeyed …" / main clause
+                ("mosiah", (23, 36), "that they would grant", "opened", True),       # fronted if-frame / resumptive that
+                ("alma", (1, 1), "nevertheless he had established", "opened", True),   # the formula's circumstance (w98 (2))
+                ("alma", (19, 17), "that by beholding this scene", "opened", False),   # a by + -ing piece: no frame class
+                ("alma", (42, 11), "as soon as they were dead", "opened", True),     # between two stacked frames (w138 (c))
+                ("alma", (43, 10), "that whosoever should worship", "opened", True),
+                ("alma", (46, 10), "that he led away", "opened", True),              # resumption after the because-clause
+                ("alma", (51, 22), "behold, the Lamanites had come", "opened", True),
+                ("alma", (52, 21), "therefore, he resolved", "opened", True),        # m105 resumption, after the formula
+                ("helaman", (11, 23), "therefore they did preach", "opened", True),
+                ("3nephi", (29, 1), "then ye may know", "opened", True),             # when-frame / main clause in say's content
+                ("moroni", (10, 3), "that ye would remember", "opened", True),
+                ("1nephi", (7, 11), "and also that we should obtain", "coordinated", False),   # S-b, coordinated complements
+                ("mosiah", (19, 22), "and that the Lamanites had granted", "coordinated", False)):
+            off_, on_ = bcf_at(bk, cv, before, False), bcf_at(bk, cv, before, True)
+            assert all(x[1][0] is None and comp_ in x[1][2][0] for x in off_), \
+                f"calibration: SEAM_BAR_COMP_FIX - {bk} {cv} '/ {before}': without the switch the complement-cut bar must be " \
+                f"named here (the refuted misfire) ({off_})"
+            assert all(x[1][0] is not None for x in on_), \
+                f"calibration: SEAM_BAR_COMP_FIX must-not - {bk} {cv} '/ {before}' is not a complement cut: weighed, not barred ({on_})"
+            key_ = f"{bk} {cv[0]}:{cv[1]}"
+            assert any(r[0] == key_ and r[2] == shape for r in BAR_COMP_FIX_LOG), \
+                f"calibration: SEAM_BAR_COMP_FIX - {key_} must stand aside as '{shape}' ({sorted(BAR_COMP_FIX_LOG)})"
+            assert all((BCF_FJ_TAG in x[1][2] and any(w.startswith("join-default: a fronted frame joins its main clause inside")
+                                                      for w in x[1][2])) == frame for x in on_), \
+                f"calibration: SEAM_BAR_COMP_FIX - {key_} '/ {before}': the frame join-default must {'' if frame else 'not '}" \
+                f"hold the seam ({on_})"
+        # the forced split in the 25-word proxy band (within 35 syllables) does not take the frame's seam the bar held: Mosiah
+        # 29:13 "I say unto you, if this could always be the case / then it would be expedient …" (26 words / 33 syllables) and
+        # Ether 12:35 "… if the Gentiles have not charity, because of our weakness, / that thou wilt prove them" lay out as
+        # without the switch, both bands; and the published-unchanged frame verses the first switch-on reach split (Ether
+        # 15:31, Alma 47:13, Hel 6:15) keep their joined frames
+        for bk, cv in (("mosiah", (29, 13)), ("ether", (12, 35)), ("ether", (15, 31)), ("alma", (47, 13)), ("helaman", (6, 15))):
+            for band in BANDS:
+                assert fr_run(bk, cv, band, "BAR_COMP_FIX", True) == fr_run(bk, cv, band, "BAR_COMP_FIX", False), \
+                    f"calibration: SEAM_BAR_COMP_FIX must-not - {bk} {cv} ({band}) keeps its frame joined: the bar's join " \
+                    f"holds under its own name"
+        # the coordinated second complement takes its own line again, as v5 has it (1 Ne 7:11; S-b)
+        out_ = fr_run("1nephi", (7, 11), "oral", "BAR_COMP_FIX", True)
+        assert out_ and out_[-1] == "and also that we should obtain the record?", \
+            f"calibration: SEAM_BAR_COMP_FIX - oral 1 Ne 7:11 must end on v5's line 'and also that we should obtain the record?' ({out_})"
+        for bk, cv, before in (("enos", (1, 20), "to restore the Lamanites"),       # did seek diligently / to restore
+                               ("alma", (58, 22), "to be led away"),               # did suffer their whole army … / to be led
+                               ("jacob", (2, 9), "to admonish you"),               # constrained … / to admonish
+                               ("mormon", (6, 6), "to fall into the hands"),       # suffer these records … / to fall
+                               ("helaman", (1, 13), "to be a chief judge"),        # appointed … / to be a chief judge
+                               ("1nephi", (22, 10), "that ye should know")):       # I would, my brethren, / that (vocative)
+            off_, on_ = bcf_at(bk, cv, before, False), bcf_at(bk, cv, before, True)
+            assert off_ == on_ and all(x[1][0] is None and comp_ in x[1][2][0] for x in on_), \
+                f"calibration: SEAM_BAR_COMP_FIX must-find - {bk} {cv} '/ {before}' is a complement cut and keeps the bar " \
+                f"(off {off_}; on {on_})"
+        off_, on_ = bcf_at("alma", (27, 3), "to be slain", False), bcf_at("alma", (27, 3), "to be slain", True)
+        assert off_ == on_ and all(x[1][0] is None and "[grammar]" in x[1][2][0] and "complement" in x[1][2][0] for x in on_), \
+            f"calibration: SEAM_BAR_COMP_FIX must-find - the canon's 'suffered themselves / to be slain' (Alma 27:3) stays " \
+            f"barred by FW-BAR-COMP (off {off_}; on {on_})"
+        BAR_COMP_FIX_LOG.clear()
+        print("calibration: SEAM_BAR_COMP_FIX passed - 12 opened + 2 coordinated refuted bars stand aside (11 held by the frame "
+              "join-default instead); 5 frame verses lay out as without the switch; 1 Ne 7:11 regains v5's last line; 6 confirmed / "
+              "planted complement cuts and Alma 27:3's 'suffered themselves / to be slain' keep FW-BAR-COMP")
     # SEAM_PARA_FRAME (FW-BAR-COMP). Must-find: 1 Ne 19:24 "/ hear ye the words of the prophet, which were written" - the first
     # "Hear" has its object ('the words of the prophet') before the parataxis, so the seam is not barred, and the read-aloud
     # layout opens a line there. Must-not (planted): the same tree with the first verb's object taken away ('words' re-hung as an
@@ -15512,7 +15744,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -15788,7 +16020,7 @@ def main():
     for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG, W144_REVIEW,
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -15912,6 +16144,16 @@ def main():
         (out_dir / "gap-floor-pred.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_GAP_FLOOR_PRED: a predicative series member was not read as a single remnant at {len(rows)} sites in "
               f"{len({r[0] for r in rows})} verses (gap-floor-pred.txt)")
+    if BAR_COMP_FIX:
+        rows = sorted({r for r in BAR_COMP_FIX_LOG if r[0]}, key=str)
+        (out_dir / "bar-comp-fix.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_BAR_COMP_FIX: the complement-cut bar stood aside at {len(rows)} sites in {len({r[0] for r in rows})} "
+              f"verses (opened {sum(1 for r in rows if r[2] == 'opened')}, coordinated "
+              f"{sum(1 for r in rows if r[2] == 'coordinated')}; bar-comp-fix.txt)")
+        rows = sorted({r for r in BAR_COMP_FIX_FJ_LOG if r[0]}, key=str)
+        (out_dir / "bar-comp-fix-frame.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_BAR_COMP_FIX: the frame join-default held {len(rows)} of those seams in {len({r[0] for r in rows})} verses "
+              f"(bar-comp-fix-frame.txt)")
     if PARA_FRAME:
         rows = sorted({r for r in PARA_FRAME_LOG if r[0]}, key=str)
         (out_dir / "para-frame.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
