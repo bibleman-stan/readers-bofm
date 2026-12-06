@@ -6048,6 +6048,20 @@ def score(v, a, o, b, tys, s, i):
                 BAR_ADDRESS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", why_.split("] ")[1][:20],
                                      " ".join(x.form for x in w1[-4:]), " ".join(x.form for x in w2[:4])))
                 return None, 0, [why_]
+            # SEAM_BAR_ADDRESS_FIX2 (T): w128 (ii) / m105 - a bare topic stays with its resumption, below the outer bound
+            bt_ = BAR_ADDRESS_FIX2 and w1 and w2 and within_bound([x.form for x in w1 + w2]) and _bare_topic_side(w1, o, v)
+            if bt_ == "pair" and not BAR_ADDRESS_PAIR_OPEN:
+                # unruled: held off the layout and, where that changes the verse, routed to review like OUTER_REVIEW /
+                # W142_REVIEW (bar_address_pair_review; never a [grammar] or [ruling] bar, so no barred-cut gate or w128
+                # must-find can cite it)
+                BAR_ADDRESS_PAIR_SEEN.add((CURRENT_VERSE or "", CURRENT_BAND or ""))
+                BAR_ADDRESS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "pair topic (review)", " ".join(x.form for x in w1[-4:]),
+                                     " ".join(x.form for x in w2[:4])))
+                return None, 0, ["[w128 (ii) applied to a pair topic: unruled, review]"]
+            if bt_ == "single":
+                BAR_ADDRESS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "bare topic", " ".join(x.form for x in w1[-4:]),
+                                     " ".join(x.form for x in w2[:4])))
+                return None, 0, ["[w128 (ii), m105] a bare topic never ends a line alone: it stays with its resumption (And the Lamanites, / thus seeing)"]
     # w79 (1) (part conj): a lone conjunct opening its clause joins the line it opens - a ruled [ours] bar on a closed
     # per-corpus list (w79; Chafe-1994 pp.63-64, such markers "may also be expressed as parts of larger units"). The
     # list: the conjunctive adverbs the corpus run found standing alone (lone-words, SEAM_LONE_WORD), and no other word.
@@ -8273,7 +8287,7 @@ def g1_join(lines, sents):
         np_ = G1_NP and w and not all(_addr_word(x, v) for x in w) and _np_address_side(w, v)
         # SEAM_BAR_ADDRESS_FIX (C): an input line that is whole member(s) of a multi-member address stands (w115 (c2),
         # FW-ADDRESS; Hel 9:21) - the input pass keeps the break it already has, as SEAM_W115C's score() exemption would
-        member_ = BAR_ADDRESS_FIX and w and _address_member_side(w, v)
+        member_ = BAR_ADDRESS_FIX and w and (_address_member_side2(w, v) if BAR_ADDRESS_FIX2 else _address_member_side(w, v))
         if k + 1 < len(lines) and w and (all(_addr_word(x, v) for x in w) or np_) and not _whole_sentence(w, v) \
                 and not member_:
             G1_JOINED.add((CURRENT_VERSE, lines[k]))
@@ -9895,10 +9909,165 @@ def _address_edge_bar(w1, w2, o, v):
                 h = int(by_[h].head)
             if h in ids_:
                 continue
+            if BAR_ADDRESS_FIX2 and _member_opens_here(r, w2, o, v):
+                continue                # (M): a member of a multi-member address opens its own line (w115 (c2))
             cl = _addr_clause(h, by_, kids_)
             if any(0 <= pos(by_[j]) < o and by_[j].upos != "PUNCT" and not _addr_word(by_[j], v) for j in cl):
                 return "[FW-ADDRESS] a vocative heads a line only when it opens an address (war against thee, / O house of Israel, shall be)"
     return None
+
+
+# SEAM_BAR_ADDRESS_FIX2 (default off; only with SEAM_BAR_ADDRESS_FIX): part 2, on atu-method's gate of part 1 (gates sec. 28):
+#  (T) a bare topic never ends a line alone (atu-nlp-wiki w128 (ii): "A bare topic with no aside predicates nothing. It
+#      stays with its resumption: m105"). Part (A) frees a dislocated topic from the address bar ("And the Lamanites, /
+#      thus seeing", Alma 56:29; "Now, the leader of the Nephites, / or the man who", Alma 43:16); m105's subject bar keys
+#      on nsubj and never saw it. A line of conjuncts plus a dislocated topic (or the topic's first members) with no
+#      predication of its own, its resumption after the break, is barred - below the outer bound; past it FW-SIZE-OUTER
+#      decides (Mosiah 1:6's 37-syllable "And behold, also the plates of Nephi, which contain ..." keeps its published split).
+#      A topic line that carries its aside's predication stands (w128 (i): Alma 18:16 "Ammon, being filled ..., /").
+#  (M) w115 (c2)'s members, read as the address's own grouping: two or more vocatives on one governor are each one member,
+#      with any coordination inside one of them kept whole (Hel 13:29 "O ye wicked and ye perverse generation; / ye hardened
+#      and ye stiffnecked people," - never "ye hardened / and ye stiffnecked people", FW-BAR-NP); one vocative with two or
+#      more appos / conj members splits between them (Hel 9:21, Mosiah 2:9); a single address or a pair does not. g1_join's
+#      member exemption (C) reads these members, and arm (B2) stands down for a vocative that opens a member of its own
+#      after another member (Mosiah 2:9 "all ye that have assembled yourselves together, / you that can hear my words").
+BAR_ADDRESS_FIX2 = os.environ.get("SEAM_BAR_ADDRESS_FIX2", "0") == "1"
+
+
+def _addr_lead(x):
+    """a conjunct, interjection or discourse word (the words an address or topic line may open with)"""
+    return x.upos in ("CCONJ", "INTJ") or (x.form or "").lower() in LONE_CONJ | {"o", "behold", "yea", "farewell"} \
+        or (x.deprel or "").split(":")[0] == "discourse"
+
+
+def _address_members2(by_, kids_):
+    """(M): [[member id-set, ...], ...] - one list per address that may split between its members"""
+    def sub_(k):
+        out_, st_ = {k}, list(kids_.get(k, []))
+        while st_:
+            d_ = st_.pop(); out_.add(d_); st_ += kids_.get(d_, [])
+        return out_
+    govs = {}
+    for k, t in by_.items():
+        if (t.deprel or "").split(":")[0] == "vocative":
+            govs.setdefault(int(t.head) if t.head else 0, []).append(k)
+    groups = []
+    for g_, vocs in govs.items():
+        vocs = sorted(vocs)
+        if len(vocs) >= 2:
+            groups.append([sub_(vk) for vk in vocs])
+            continue
+        vk = vocs[0]
+        extra = [c for c in kids_.get(vk, []) if (by_[c].deprel or "").split(":")[0] in ("appos", "conj")]
+        if len(extra) >= 2:
+            groups.append([sub_(vk) - set().union(*(sub_(c) for c in extra))] + [sub_(c) for c in extra])
+    return groups
+
+
+def _address_member_side2(side, v):
+    """(M): the side's address words are whole member(s) of an address that may split, some member stays off the line, and
+    every other word is an address word (a conjunct, an interjection: 'And now,')"""
+    by_, kids_ = _addr_tree(side[0], v)
+    if by_ is None:
+        return False
+    ids = {int(x.id) for x in side if str(x.id).isdigit() and by_.get(int(x.id)) is x}
+    content = lambda m: {j for j in m if by_[j].upos != "PUNCT" and (by_[j].deprel or "").split(":")[0] != "cc"}
+    for members in _address_members2(by_, kids_):
+        whole = [m for m in members if content(m) and content(m) <= ids]
+        outside = [m for m in members if content(m) and not (content(m) & ids)]
+        inside = set().union(*members)
+        if whole and outside and all(j in inside or _addr_word(by_[j], v) for j in ids):
+            return True
+    return False
+
+
+def _member_opens_here(r, w2, o, v):
+    """(M) for arm (B2): r's vocative member begins the line after the break (past its coordinator) and another member of
+    the same address lies before the break - a split between members, which w115 (c2) allows"""
+    by_, kids_ = _addr_tree(r, v)
+    if by_ is None:
+        return False
+    pos = lambda j: v.off.get(id(by_[j]), -1)
+    first = next((x for x in w2 if not (x.upos == "CCONJ" or (x.deprel or "").split(":")[0] == "cc")), None)
+    if first is None or by_.get(int(first.id)) is not first:
+        return False
+    content = lambda m: {j for j in m if by_[j].upos != "PUNCT" and (by_[j].deprel or "").split(":")[0] != "cc"}
+    for members in _address_members2(by_, kids_):
+        mine = next((m for m in members if int(r.id) in m), None)
+        if mine is None or min(content(mine)) != int(first.id):
+            continue
+        if any(m is not mine and content(m) and max(content(m)) < int(first.id) and 0 <= pos(max(content(m))) < o
+               for m in members):
+            return True
+    return False
+
+
+def _bare_topic_side(w1, o, v):
+    """(T): w1 (a line's words before the break at o) is conjuncts and a dislocated topic - or its first members - that is
+    no address, with no predication of its own on the line, and the clause that resumes it lies after the break"""
+    k = 0
+    while k < len(w1) and _addr_lead(w1[k]):
+        k += 1
+    top = w1[k:]
+    if not top:
+        return False
+    by_, kids_ = _addr_tree(top[0], v)
+    if by_ is None or any(by_.get(int(x.id)) is not x for x in top if str(x.id).isdigit()):
+        return False
+    ids = {int(x.id) for x in top}
+    heads = [x for x in top if not x.head or int(x.head) not in ids]
+    if len(heads) != 1:
+        return False
+    d = heads[0]
+    seen = set()
+    while (d.deprel or "").split(":")[0] in ("conj", "appos") and d.head and int(d.head) in by_ and int(d.id) not in seen:
+        seen.add(int(d.id)); d = by_[int(d.head)]
+    if (d.deprel or "").split(":")[0] != "dislocated" or _address_like_fix(d, v):
+        return False
+    # a series topic (three or more members) is not (T)'s: its member seams are S-b (FW-SEAM-SB, "between coordinated
+    # members"), weighted alike by w48, and whether the whole series may stand before its resumption is a wiki question, not
+    # code (atu-method's gate of 835a5b8; Mosiah 18:30 "yea, the place of Mormon, / the waters of Mormon, / the forest of
+    # Mormon, / how beautiful are they"). w128 (ii) governs a single or paired topic's seam to its resumption
+    n_members = sum(1 for c in kids_.get(int(d.id), []) if (by_[c].deprel or "").split(":")[0] in ("conj", "appos"))
+    if n_members >= 2:
+        return False
+    if any(x.upos in ("VERB", "AUX") or (x.deprel or "").split(":")[0] in _ADDR_CLAUSAL for x in top):
+        return False                    # w128 (i): the topic's line carries a predication of its own
+    if any((by_[c].deprel or "").split(":")[0] == "appos" and c in ids for c in kids_.get(int(d.id), [])):
+        return False                    # the topic with its appositive on the line: two remnants, a gapped copular clause that
+                                        # closes (w131; both lenses on 3 Ne 22:5 "and thy Redeemer, the Holy One of Israel--")
+    gov = by_.get(int(d.head)) if d.head else None
+    if gov is None or v.off.get(id(gov), -1) < o:
+        return False
+    # a pair topic (one conj / appos member: Alma 43:16 "the leader of the Nephites, or the man who ...") is no ruled case:
+    # w48's series exemption needs three members, a pair falls under FW-WT-PAIR's weights, and "or the man" may be a
+    # reformulation (LONE_REFORMULATION_MARKER); both lenses gave DOUBT (atu-method on 627e261) - review, m41
+    return "pair" if n_members == 1 else "single"
+
+
+BAR_ADDRESS_REVIEW = set()   # (verse, band): (T)'s pair-topic hold changed the layout - unruled, review (review-held.txt; m41)
+BAR_ADDRESS_PAIR_SEEN = set()   # (verse, band): (T) met a pair topic at some candidate seam
+BAR_ADDRESS_PAIR_OPEN = False   # the counterfactual: the pair topic's seams left to the default
+
+
+def bar_address_pair_review(lines, sents, band, out):
+    """(T)'s pair topic goes to review only where holding it changed the verse's layout: lay the verse out again with the pair
+    topic's seams left to the default (the review lists a trial adds are restored) and compare"""
+    global BAR_ADDRESS_PAIR_OPEN
+    if not (BAR_ADDRESS_FIX2 and (CURRENT_VERSE, band) in BAR_ADDRESS_PAIR_SEEN):
+        return False
+    keep_ = [set(s_) for s_ in (OUTER_REVIEW, W102_REVIEW, W102_REVIEW_BROAD, W108B_REVIEW, W142_REVIEW, FRAME_WHETHER, OUTER_SHUT)]
+    BAR_ADDRESS_PAIR_OPEN = True
+    try:
+        out_open = simulate(lines, sents, band)[0]
+    finally:
+        BAR_ADDRESS_PAIR_OPEN = False
+        for s_, k_ in zip((OUTER_REVIEW, W102_REVIEW, W102_REVIEW_BROAD, W108B_REVIEW, W142_REVIEW, FRAME_WHETHER, OUTER_SHUT), keep_):
+            s_.clear(); s_.update(k_)
+    if out_open != out:
+        BAR_ADDRESS_REVIEW.add((CURRENT_VERSE, band))
+        return True
+    return False
 
 
 CONJ_CLAUSE = os.environ.get("SEAM_CONJ_CLAUSE", "0") == "1"   # a conjunct with its own subject is a clause (1 Ne 1:6)
@@ -14750,6 +14919,74 @@ def calibrate_new(get):
             assert lone not in [ln.strip() for ln in out], f"calibration: SEAM_BAR_ADDRESS_FIX must still join {bk} {cv}'s lone '{lone}' ({out})"
             res_.append(f"JOIN {bk} {cv[0]}:{cv[1]}")
         print(f"calibration: SEAM_BAR_ADDRESS_FIX - {len(res_)} checks pass: " + ", ".join(res_))
+        # SEAM_BAR_ADDRESS_FIX2: atu-method's must-nots on part 1 (gates sec. 28), each a both-lens REJECT
+        if BAR_ADDRESS_FIX2:
+            res2_ = []
+            _l, _s, out = ba_out("alma", (56, 29))
+            assert "And the Lamanites," not in [ln.strip() for ln in out], \
+                f"calibration: SEAM_BAR_ADDRESS_FIX2 (T) - Alma 56:29's bare topic 'And the Lamanites,' ends a line alone ({out})"
+            res2_.append("T alma 56:29")
+            # a pair topic is unruled: review (m41), never a ruled bar - Alma 43:16 lands on review with (T)'s review reason,
+            # and its published line is kept
+            BAR_ADDRESS_REVIEW.clear(); BAR_ADDRESS_PAIR_SEEN.clear()
+            lines43_, sents_, out = ba_out("alma", (43, 16))
+            bar_address_pair_review(lines43_, sents_, "oral", out)
+            pub_ = "Now, the leader of the Nephites, or the man who had been appointed to be the chief captain over the Nephites--"
+            assert ("alma 43:16", "oral") in BAR_ADDRESS_REVIEW, \
+                f"calibration: SEAM_BAR_ADDRESS_FIX2 - Alma 43:16's pair topic must go to review ({sorted(BAR_ADDRESS_REVIEW)})"
+            assert pub_ in [ln.strip() for ln in out], f"calibration: SEAM_BAR_ADDRESS_FIX2 - Alma 43:16's published line must be kept ({out})"
+            j_ = " ".join(out); o_ = len(al(j_[:j_.index("or the man who")]))
+            vv_ = Verse(out, sents_)
+            c_ = [(ty, s_, i_) for oo, ty, s_, i_ in vv_.cands if oo == o_]
+            span_ = next((p_, p_ + len(al(ln))) for p_, ln in zip([sum(len(al(x)) for x in out[:n_]) for n_ in range(len(out))], out)
+                         if p_ <= o_ < p_ + len(al(ln)))
+            why43_ = score(vv_, span_[0], o_, span_[1], *c_[0])[2] if c_ else ["(no seam)"]
+            assert why43_ == ["[w128 (ii) applied to a pair topic: unruled, review]"], \
+                f"calibration: SEAM_BAR_ADDRESS_FIX2 - Alma 43:16's reason must be the unruled review reason ({why43_})"
+            res2_.append("REVIEW alma 43:16")
+            # review only where holding the pair changes the layout: 2 Ne 19:12 "The Syrians before and the Philistines behind;
+            # and they shall devour" meets a pair topic, but its lines are the same either way - no review
+            BAR_ADDRESS_PAIR_SEEN.clear()
+            lines_, sents_, out = ba_out("2nephi", (19, 12))
+            assert ("2nephi 19:12", "oral") in BAR_ADDRESS_PAIR_SEEN and not bar_address_pair_review(lines_, sents_, "oral", out), \
+                f"calibration: SEAM_BAR_ADDRESS_FIX2 - 2 Ne 19:12's pair topic changes nothing and must not go to review ({out})"
+            res2_.append("REVIEW-not 2nephi 19:12")
+            _l, _s, out = ba_out("mosiah", (2, 9))
+            assert "assembled yourselves together, / you that can hear" in " / ".join(out), \
+                f"calibration: SEAM_BAR_ADDRESS_FIX2 (M) - Mosiah 2:9's member 'you that can hear' must open its own line ({out})"
+            res2_.append("M mosiah 2:9")
+            _l, _s, out = ba_out("helaman", (13, 29))
+            assert "ye hardened / and ye stiffnecked" not in " / ".join(out) and \
+                "ye hardened and ye stiffnecked people," in [ln.strip() for ln in out], \
+                f"calibration: SEAM_BAR_ADDRESS_FIX2 (M) - Hel 13:29 must not cut inside 'ye hardened and ye stiffnecked people' ({out})"
+            res2_.append("M helaman 13:29")
+            # must-not of (T): past the bound FW-SIZE-OUTER decides - Mosiah 1:6's published topic line and its relative stay
+            _l, _s, out = ba_out("mosiah", (1, 6))
+            assert "plates of Nephi, / which contain" in " / ".join(out), \
+                f"calibration: SEAM_BAR_ADDRESS_FIX2 (T) must not join Mosiah 1:6's topic past the bound ({out})"
+            res2_.append("T-not mosiah 1:6")
+            # must-not of (T) (atu-method's gate of 835a5b8): a series topic's member seams are S-b, not (T)'s - Mosiah 18:30's
+            # member lines stay, and the verse lays out exactly as with FIX2 off
+            lines_, sents_, out = ba_out("mosiah", (18, 30))
+            assert "yea, the place of Mormon, / the waters of Mormon, / the forest of Mormon," in " / ".join(out), \
+                f"calibration: SEAM_BAR_ADDRESS_FIX2 (T) must not join Mosiah 18:30's series topic members ({out})"
+            globals()["BAR_ADDRESS_FIX2"] = False
+            try:
+                out_off = simulate(lines_, sents_, "oral")[0]
+            finally:
+                globals()["BAR_ADDRESS_FIX2"] = True
+            assert out == out_off, f"calibration: SEAM_BAR_ADDRESS_FIX2 must leave Mosiah 18:30 as FIX2 off lays it out ({out} vs {out_off})"
+            res2_.append("T-not mosiah 18:30 (= FIX2 off)")
+            print(f"calibration: SEAM_BAR_ADDRESS_FIX2 - {len(res2_)} checks pass: " + ", ".join(res2_))
+            # the gate's other must-nots belong to other classes: reported each run, not asserted
+            for bk, cv, bad, cls in (
+                    ("helaman", (9, 21), "the Lord your God / will suffer", "W143_SUBJ: a bare appositive opens no resumption seam (SEAM_W143_SUBJ, default off, gives v5)"),
+                    ("alma", (40, 3), "bringeth to pass / the resurrection", "BAR_COMP_XCOMP_OBJ: a verb's object cut after its xcomp; PARSE_SENTENCE_FUSION: 'But behold, my son, the resurrection is not yet' parsed as a conj typed S-b"),
+                    ("moroni", (7, 37), "unto men; wherefore, if these", "SPEECHFRAME_PARATAXIS_REACH: the speech-frame bar holds 'men; / wherefore' (the parse hangs 'wo be' on 'say')"),
+                    ("alma", (31, 26), "in the flesh, / to behold", "OUTER_SPLIT_PURPOSE_INF: the 36-syllable line's forced split (FW-SIZE-OUTER) takes the purpose seam")):
+                _l, _s, out = ba_out(bk, cv)
+                print(f"calibration note: SEAM_BAR_ADDRESS_FIX2 - {bk} {cv[0]}:{cv[1]} "
+                      f"{'still has' if bad in ' / '.join(out) else 'no longer has'} '{bad}' - class {cls}")
     # SEAM_DO_AS / SEAM_PREP_MANIFEST (Stan 2026-12-04): 1 Ne 2:3 "wherefore he did / as the Lord commanded him" is barred,
     # and its earlier seam "of the Lord, / wherefore he did" is not; 1 Ne 1:19 "manifested plainly / of the coming of a
     # Messiah" opens no open seam, while "testified / of their wickedness" elsewhere is untouched by the addition
@@ -16218,8 +16455,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"),
-                           ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -16495,7 +16731,7 @@ def main():
     for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG, W144_REVIEW,
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -16515,6 +16751,7 @@ def main():
             for cv, lines in pub.items():
                 globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{book} {cv[0]}:{cv[1]}"
                 out, added = simulate(lines, p.get(cv, []), band)
+                bar_address_pair_review(lines, p.get(cv, []), band, out)   # SEAM_BAR_ADDRESS_FIX2 (T): a pair topic - review
                 if W142:              # SEAM_W142: a review verb's object broken from its with-phrase - review (m41)
                     w142_review_check(out, p.get(cv, []), band)
                 # SEAM_W143: a w159 row is flagged only where the switch changes the verse's lines (the weight is logged on
@@ -16567,7 +16804,7 @@ def main():
     (out_dir / "review-broad.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W102_REVIEW_BROAD if x[0]) if b == "oral"), encoding="utf-8")
     (out_dir / "review-held.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W102_REVIEW | W108B_REVIEW | OUTER_REVIEW
                                                                                   | {(r[0], r[1]) for r in FRAME_WHETHER}
-                                                                                  | W142_REVIEW if x[0]) if b == "oral"), encoding="utf-8")
+                                                                                  | W142_REVIEW | BAR_ADDRESS_REVIEW if x[0]) if b == "oral"), encoding="utf-8")
     if W135:
         rows = sorted({r for r in W135_LOG if r[0]}, key=str)
         (out_dir / "w135-log.txt").write_text("\n".join("\t".join(map(str, r)) for r in rows) + "\n", encoding="utf-8")
