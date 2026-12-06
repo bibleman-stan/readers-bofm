@@ -985,10 +985,14 @@ def apply_a61(book, parsed):
     if os.environ.get("SEAM_L2_OVERLAY"):
         global _L2
         if _L2 is None:
-            doc_ = json.loads(Path(os.environ["SEAM_L2_OVERLAY"]).read_text(encoding="utf-8"))
-            # m115's proposal format ("corrections") or atu-method's parse-audit collect.py output ("entries"; its "review"
-            # items are held there and never applied, and its "failed" verses carry no entries)
-            _L2 = doc_["corrections"] if "corrections" in doc_ else doc_["entries"]
+            # one file, or several joined by the path separator and applied IN ORDER (atu-method 2026-12-05: the parse audit's
+            # held re-collections are made on top of the deterministic repairs - their "old" is the value after the repair)
+            _L2 = []
+            for path_ in [x for x in os.environ["SEAM_L2_OVERLAY"].split(os.pathsep) if x.strip()]:
+                doc_ = json.loads(Path(path_).read_text(encoding="utf-8"))
+                # m115's proposal format ("corrections") or atu-method's collect.py output ("entries"; its "review" items are
+                # held there and never applied, and its "failed" verses carry no entries)
+                _L2 += doc_["corrections"] if "corrections" in doc_ else doc_["entries"]
         for c in _L2:
             bk, cv = c["case"].split()
             if bk != book:

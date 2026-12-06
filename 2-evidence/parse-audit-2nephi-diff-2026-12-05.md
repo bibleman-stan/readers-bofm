@@ -1,0 +1,1004 @@
+# Parse-overlay line diff: `2nephi-2026-12-05-confirmed.json` (applied in that order)
+
+Entries: 2744 (single-auditor: 196); held for review in the file, never applied: 100; failed verses in the file: 0; skipped as made on another base: 0.
+
+| book | band | verses | added | removed | Skousen toward / away |
+|---|---|---|---|---|---|
+| 2_nephi | oral | 189 | 154 | 131 | 161 / 124 |
+| 2_nephi | silent | 141 | 120 | 107 | 130 / 97 |
+
+## Stale entries (skipped)
+
+
+## Changed verses (our lines)
+
+- **2_nephi 1:2** (oral)
+  - before: And he spake unto them concerning their rebellions upon the waters, and the mercies of God in sparing their lives, that they were not swallowed up in the sea.
+  - after : And he spake unto them concerning their rebellions upon the waters, / and the mercies of God in sparing their lives, / that they were not swallowed up in the sea.
+- **2_nephi 1:3** (oral)
+  - before: And he also spake unto them concerning the land of promise, which they had obtained--how merciful the Lord had been / in warning us that we should flee out of the land of Jerusalem.
+  - after : And he also spake unto them concerning the land of promise, which they had obtained--how merciful the Lord had been in warning us that we should flee / out of the land of Jerusalem.
+- **2_nephi 1:7** (oral)
+  - before: Wherefore, this land is consecrated unto him whom he shall bring. / And if it so be that they shall serve him according to the commandments which he hath given, it shall be a land of liberty unto them; / wherefore, they shall never be brought down into captivity; / if so, it shall be because of iniquity; for if iniquity shall abound cursed shall be the land for their sakes, / but unto the righteous it shall be blessed forever.
+  - after : Wherefore, this land is consecrated unto him whom he shall bring. / And if it so be that they shall serve him according to the commandments which he hath given, / it shall be a land of liberty unto them; / wherefore, they shall never be brought down into captivity; / if so, it shall be because of iniquity; / for if iniquity shall abound cursed shall be the land for their sakes, / but unto the righteous it shall be blessed forever.
+- **2_nephi 1:10** (oral)
+  - before: But behold, when the time cometh that they shall dwindle in unbelief, / after they have received so great blessings from the hand of the Lord / --having a knowledge of the creation of the earth, and all men, / knowing the great and marvelous works of the Lord from the creation of the world; / having power given them to do all things by faith; / having all the commandments from the beginning, / and having been brought by his infinite goodness into this precious land of promise / --behold, I say, if the day shall come that they will reject the Holy One of Israel, the true Messiah, their Redeemer and their God, / behold, the judgments of him that is just shall rest upon them.
+  - after : But behold, when the time cometh that they shall dwindle in unbelief, / after they have received so great blessings from the hand of the Lord / --having a knowledge of the creation of the earth, and all men, / knowing the great and marvelous works of the Lord from the creation of the world; / having power given them to do all things by faith; / having all the commandments from the beginning, / and having been brought by his infinite goodness into this precious land of promise / --behold, I say, if the day shall come that they will reject the Holy One of Israel, / the true Messiah, their Redeemer and their God, / behold, the judgments of him that is just shall rest upon them.
+- **2_nephi 1:17** (oral)
+  - before: My heart hath been weighed down with sorrow from time to time, / for I have feared, lest for the hardness of your hearts the Lord your God should come out / in the fulness of his wrath upon you, / that ye be cut off and destroyed forever;
+  - after : My heart hath been weighed down with sorrow from time to time, / for I have feared, lest for the hardness of your hearts the Lord your God / should come out in the fulness of his wrath upon you, / that ye be cut off and destroyed forever;
+- **2_nephi 1:19** (oral)
+  - before: O my sons, that these things might not come upon you, but that ye might be a choice and a favored people of the Lord. / But behold, his will be done; / for his ways are righteousness forever.
+  - after : O my sons, that these things might not come upon you, but that ye might be a choice / and a favored people of the Lord. / But behold, his will be done; / for his ways are righteousness forever.
+- **2_nephi 1:21** (oral)
+  - before: And now that my soul might have joy in you, / and that my heart might leave this world with gladness because of you, / that I might not be brought down with grief and sorrow to the grave, / arise from the dust, my sons, and be men, / and be determined in one mind and in one heart, united in all things, / that ye may not come down into captivity;
+  - after : And now that my soul might have joy in you, / and that my heart might leave this world with gladness because of you, / that I might not be brought down with grief and sorrow to the grave, / arise from the dust, my sons, and be men, / and be determined in one mind / and in one heart, united in all things, / that ye may not come down into captivity;
+- **2_nephi 1:23** (oral)
+  - before: Awake, my sons; put on the armor of righteousness. / Shake off the chains with which ye are bound, / and come forth out of obscurity, / and arise from the dust.
+  - after : Awake, my sons; / put on the armor of righteousness. / Shake off the chains with which ye are bound, / and come forth out of obscurity, / and arise from the dust.
+- **2_nephi 1:26** (oral)
+  - before: And ye have murmured because he hath been plain unto you. / Ye say that he hath used sharpness; / ye say that he hath been angry with you; / but behold, his sharpness was the sharpness of the power of the word of God, which was in him; / and that which ye call anger was the truth, according to that which is in God, which he could not restrain, manifesting boldly concerning your iniquities.
+  - after : And ye have murmured because he hath been plain unto you. / Ye say that he hath used sharpness; / ye say that he hath been angry with you; / but behold, his sharpness was the sharpness of the power of the word of God, which was in him; / and that which ye call anger was the truth, according to that which is in God, which he could not restrain, / manifesting boldly concerning your iniquities.
+- **2_nephi 1:28** (oral)
+  - before: And now my son, Laman, and also Lemuel and Sam, / and also my sons who are the sons of Ishmael, behold, if ye will hearken unto the voice of Nephi / ye shall not perish. / And if ye will hearken unto him / I leave unto you a blessing, / yea, even my first blessing.
+  - after : And now my son, Laman, and also Lemuel and Sam, and also my sons who are the sons of Ishmael, / behold, if ye will hearken unto the voice of Nephi / ye shall not perish. / And if ye will hearken unto him / I leave unto you a blessing, / yea, even my first blessing.
+- **2_nephi 2:5** (oral)
+  - before: And men are instructed sufficiently that they know good from evil. / And the law is given unto men. / And by the law no flesh is justified; / or, by the law men are cut off. / Yea, by the temporal law they were cut off; / and also, by the spiritual law they perish from that which is good, / and become miserable forever.
+  - after : And men are instructed sufficiently / that they know good from evil. / And the law is given unto men. / And by the law no flesh is justified; / or, by the law men are cut off. / Yea, by the temporal law they were cut off; / and also, by the spiritual law they perish from that which is good, / and become miserable forever.
+- **2_nephi 2:8** (oral)
+  - before: Wherefore, how great the importance to make these things known unto the inhabitants of the earth, / that they may know that there is no flesh that can dwell in the presence of God, / save it be through the merits, and mercy, and grace of the Holy Messiah, who layeth down his life according to the flesh, / and taketh it again by the power of the Spirit, / that he may bring to pass the resurrection of the dead, / being the first that should rise.
+  - after : Wherefore, how great the importance to make these things known unto the inhabitants of the earth, / that they may know that there is no flesh that can dwell in the presence of God, / save it be through the merits, and mercy, and grace of the Holy Messiah, who layeth down his life according to the flesh, / and taketh it again by the power of the Spirit, / that he may bring to pass / the resurrection of the dead, / being the first that should rise.
+- **2_nephi 2:11** (oral)
+  - before: For it must needs be, / that there is an opposition in all things. / If not so, my firstborn in the wilderness, righteousness could not be brought to pass, / neither wickedness, neither holiness nor misery, / neither good nor bad. / Wherefore, all things must needs be a compound in one; / wherefore, if it should be one body / it must needs remain as dead, having no life neither death, nor corruption nor incorruption, happiness nor misery, neither sense nor insensibility.
+  - after : For it must needs be, / that there is an opposition in all things. / If not so, my firstborn in the wilderness, / righteousness could not be brought to pass, neither wickedness, neither holiness nor misery, neither good nor bad. / Wherefore, all things must needs be a compound in one; / wherefore, if it should be one body / it must needs remain as dead, having no life neither death, nor corruption nor incorruption, happiness nor misery, neither sense nor insensibility.
+- **2_nephi 2:13** (oral)
+  - before: And if ye shall say there is no law, / ye shall also say there is no sin. / If ye shall say there is no sin, / ye shall also say there is no righteousness. / And if there be no righteousness / there be no happiness. / And if there be no righteousness nor happiness / there be no punishment nor misery. / And if these things are not / there is no God. / And if there is no God / we are not, / neither the earth; / for there could have been no creation of things, / neither to act / nor to be acted upon; / wherefore, all things must have vanished away.
+  - after : And if ye shall say there is no law, / ye shall also say there is no sin. / If ye shall say there is no sin, / ye shall also say there is no righteousness. / And if there be no righteousness / there be no happiness. / And if there be no righteousness nor happiness / there be no punishment nor misery. / And if these things are not / there is no God. / And if there is no God / we are not, / neither the earth; / for there could have been no creation of things, neither to act / nor to be acted upon; / wherefore, all things must have vanished away.
+- **2_nephi 2:14** (oral)
+  - before: And now, my sons, I speak unto you these things for your profit and learning; / for there is a God, / and he hath created all things, both the heavens and the earth, / and all things that in them are, both things to act / and things to be acted upon.
+  - after : And now, my sons, I speak unto you these things for your profit and learning; / for there is a God, / and he hath created all things, both the heavens and the earth, / and all things that in them are, / both things to act and things to be acted upon.
+- **2_nephi 2:19** (oral)
+  - before: And after Adam and Eve had partaken of the forbidden fruit / they were driven out of the garden of Eden, to till the earth.
+  - after : And after Adam and Eve had partaken of the forbidden fruit / they were driven out of the garden of Eden, / to till the earth.
+- **2_nephi 2:21** (oral)
+  - before: And the days of the children of men were prolonged, according to the will of God, that they might repent while in the flesh; / wherefore, their state became a state of probation, / and their time was lengthened, according to the commandments which the Lord God gave unto the children of men. / For he gave commandment that all men must repent; / for he showed unto all men that they were lost, because of the transgression of their parents.
+  - after : And the days of the children of men were prolonged, according to the will of God, / that they might repent while in the flesh; / wherefore, their state became a state of probation, / and their time was lengthened, according to the commandments which the Lord God gave unto the children of men. / For he gave commandment that all men must repent; / for he showed unto all men that they were lost, because of the transgression of their parents.
+- **2_nephi 2:22** (oral)
+  - before: And now, behold, if Adam had not transgressed / he would not have fallen, / but he would have remained in the garden of Eden. / And all things which were created must have remained in the same state / in which they were after they were created; / and they must have remained forever, and had no end.
+  - after : And now, behold, if Adam had not transgressed / he would not have fallen, / but he would have remained in the garden of Eden. / And all things which were created must have remained in the same state in which they were / after they were created; / and they must have remained forever, and had no end.
+- **2_nephi 2:26** (oral)
+  - before: And the Messiah cometh in the fulness of time, / that he may redeem the children of men from the fall. / And because that they are redeemed from the fall / they have become free forever, / knowing good from evil; / to act for themselves / and not to be acted upon, / save it be by the punishment of the law at the great and last day, according to the commandments which God hath given.
+  - after : And the Messiah cometh in the fulness of time, / that he may redeem the children of men from the fall. / And because that they are redeemed from the fall / they have become free forever, / knowing good from evil; / to act for themselves and not to be acted upon, save it be by the punishment of the law at the great and last day, according to the commandments which God hath given.
+- **2_nephi 3:2** (oral)
+  - before: And may the Lord consecrate also unto thee this land, which is a most precious land, for thine inheritance and the inheritance of thy seed with thy brethren, for thy security forever, / if it so be that ye shall keep the commandments of the Holy One of Israel.
+  - after : And may the Lord consecrate also unto thee this land, which is a most precious land, / for thine inheritance and the inheritance of thy seed with thy brethren, for thy security forever, / if it so be that ye shall keep the commandments of the Holy One of Israel.
+- **2_nephi 3:3** (oral)
+  - before: And now, Joseph, my last-born, / whom I have brought out of the wilderness of mine afflictions, / may the Lord bless thee forever, / for thy seed shall not utterly be destroyed.
+  - after : And now, Joseph, my last-born, whom I have brought out of the wilderness of mine afflictions, / may the Lord bless thee forever, / for thy seed shall not utterly be destroyed.
+- **2_nephi 3:7** (oral)
+  - before: Yea, Joseph truly said: / Thus saith the Lord unto me: / A choice seer will I raise up out of the fruit of thy loins; / and he shall be esteemed highly among the fruit of thy loins. / And unto him will I give commandment that he shall do a work for the fruit of thy loins, / his brethren, which shall be of great worth unto them, / even to the bringing of them to the knowledge of the covenants which I have made with thy fathers.
+  - after : Yea, Joseph truly said: / Thus saith the Lord unto me: / A choice seer will I raise up out of the fruit of thy loins; / and he shall be esteemed highly among the fruit of thy loins. / And unto him / will I give commandment that he shall do a work for the fruit of thy loins, his brethren, which shall be of great worth unto them, / even to the bringing of them to the knowledge of the covenants which I have made with thy fathers.
+- **2_nephi 3:11** (oral)
+  - before: But a seer will I raise up out of the fruit of thy loins; / and unto him will I give power to bring forth my word unto the seed of thy loins-- / and not to the bringing forth my word only, / saith the Lord, / but to the convincing them of my word, which shall have already gone forth among them.
+  - after : But a seer will I raise up out of the fruit of thy loins; / and unto him will I give power to bring forth my word unto the seed of thy loins-- / and not to the bringing forth my word only, / saith the Lord, but to the convincing them of my word, which shall have already gone forth among them.
+- **2_nephi 3:12** (oral)
+  - before: Wherefore, the fruit of thy loins shall write; / and the fruit of the loins of Judah shall write; / and that which shall be written by the fruit of thy loins, and also that which shall be written by the fruit of the loins of Judah, shall grow together, / unto the confounding of false doctrines / and laying down of contentions, / and establishing peace among the fruit of thy loins, / and bringing them to the knowledge of their fathers in the latter days, and also to the knowledge of my covenants, / saith the Lord.
+  - after : Wherefore, the fruit of thy loins shall write; / and the fruit of the loins of Judah shall write; / and that which shall be written by the fruit of thy loins, and also that which shall be written by the fruit of the loins of Judah, shall grow together, / unto the confounding of false doctrines and laying down of contentions, / and establishing peace among the fruit of thy loins, / and bringing them to the knowledge of their fathers in the latter days, / and also to the knowledge of my covenants, / saith the Lord.
+- **2_nephi 3:15** (oral)
+  - before: And his name shall be called after me; / and it shall be after the name of his father. / And he shall be like unto me; / for the thing, which the Lord shall bring forth by his hand, / by the power of the Lord shall bring my people unto salvation.
+  - after : And his name shall be called after me; / and it shall be after the name of his father. / And he shall be like unto me; / for the thing, which the Lord shall bring forth by his hand, by the power of the Lord shall bring my people unto salvation.
+- **2_nephi 3:17** (oral)
+  - before: And the Lord hath said: / I will raise up a Moses; / and I will give power unto him in a rod; / and I will give judgment unto him in writing. / Yet I will not loose his tongue, that he shall speak much, / for I will not make him mighty in speaking. / But I will write unto him my law, by the finger of mine own hand; / and I will make a spokesman for him.
+  - after : And the Lord hath said: / I will raise up a Moses; / and I will give power unto him in a rod; / and I will give judgment unto him in writing. / Yet I will not loose his tongue, / that he shall speak much, / for I will not make him mighty in speaking. / But I will write unto him my law, by the finger of mine own hand; / and I will make a spokesman for him.
+- **2_nephi 3:22** (oral)
+  - before: And now, behold, my son Joseph, after this manner did my father of old prophesy.
+  - after : And now, behold, my son Joseph, after this manner / did my father of old prophesy.
+- **2_nephi 4:3** (oral)
+  - before: Wherefore, after my father had made an end of speaking concerning the prophecies of Joseph, / he called the children of Laman, his sons, and his daughters, and said unto them: / Behold, my sons, and my daughters, who are the sons and the daughters of my firstborn, I would that ye should give ear unto my words.
+  - after : Wherefore, after my father had made an end of speaking concerning the prophecies of Joseph, / he called the children of Laman, his sons, and his daughters, and said unto them: / Behold, my sons, and my daughters, who are the sons and the daughters of my firstborn, / I would that ye should give ear unto my words.
+- **2_nephi 4:9** (oral)
+  - before: And he spake unto them, saying: / Behold, my sons and my daughters, who are the sons and the daughters of my second son; behold I leave unto you the same blessing which I left / unto the sons and daughters of Laman; / wherefore, thou shalt not utterly be destroyed; / but in the end thy seed shall be blessed.
+  - after : And he spake unto them, saying: / Behold, my sons and my daughters, who are the sons and the daughters of my second son; / behold I leave unto you the same blessing which I left unto the sons and daughters of Laman; / wherefore, thou shalt not utterly be destroyed; / but in the end thy seed shall be blessed.
+- **2_nephi 4:12** (oral)
+  - before: And it came to pass after my father, Lehi, had spoken unto all his household, according to the feelings of his heart and the Spirit of the Lord which was in him, / he waxed old. / And it came to pass that he died, and was buried.
+  - after : And it came to pass after my father, Lehi, had spoken unto all his household, according to the feelings of his heart and the Spirit of the Lord / which was in him, / he waxed old. / And it came to pass that he died, and was buried.
+- **2_nephi 4:14** (oral)
+  - before: For I, Nephi, was constrained to speak unto them, according to his word; / for I had spoken many things unto them, and also my father, / before his death; many of which sayings are written upon mine other plates; for a more history part are written upon mine other plates.
+  - after : For I, Nephi, was constrained to speak unto them, according to his word; / for I had spoken many things unto them, and also my father, / before his death; many of which sayings are written upon mine other plates; / for a more history part are written upon mine other plates.
+- **2_nephi 4:15** (oral)
+  - before: And upon these I write the things of my soul, / and many of the scriptures which are engraven upon the plates of brass. For / my soul delighteth in the scriptures, / and my heart pondereth them, / and writeth them for the learning and the profit of my children.
+  - after : And upon these I write the things of my soul, / and many of the scriptures which are engraven upon the plates of brass. / For my soul delighteth in the scriptures, / and my heart pondereth them, / and writeth them for the learning and the profit of my children.
+- **2_nephi 4:27** (oral)
+  - before: And why should I yield to sin, because of my flesh? / Yea, why should I give way to temptations, that the evil one have place in my heart to destroy my peace / and afflict my soul? / Why am I angry because of mine enemy?
+  - after : And why should I yield to sin, because of my flesh? / Yea, why should I give way to temptations, / that the evil one have place in my heart to destroy my peace / and afflict my soul? / Why am I angry because of mine enemy?
+- **2_nephi 4:35** (oral)
+  - before: Yea, I know that God will give liberally to him that asketh. / Yea, my God will give me, / if I ask not amiss; / therefore I will lift up my voice unto thee; / yea, I will cry unto thee, my God, / the rock of my righteousness. / Behold, my voice shall forever ascend up unto thee, my rock / and mine everlasting God. / Amen.
+  - after : Yea, I know that God will give liberally to him that asketh. / Yea, my God will give me, / if I ask not amiss; / therefore I will lift up my voice unto thee; / yea, I will cry unto thee, my God, the rock of my righteousness. / Behold, my voice shall forever ascend up unto thee, my rock and mine everlasting God. / Amen.
+- **2_nephi 5:1** (oral)
+  - before: Behold, it came to pass that I, Nephi, did cry much unto the Lord my God, because of the anger of my brethren.
+  - after : Behold, it came to pass that I, Nephi, did cry much unto the Lord / my God, because of the anger of my brethren.
+- **2_nephi 5:3** (oral)
+  - before: Yea, they did murmur against me, saying: / Our younger brother thinks to rule over us; / and we have had much trial because of him; / wherefore, now let us slay him, that we may not be afflicted more because of his words. / For behold, we will not have him to be our ruler; / for it belongs unto us, who are the elder brethren, / to rule over this people.
+  - after : Yea, they did murmur against me, saying: / Our younger brother thinks to rule over us; / and we have had much trial because of him; / wherefore, now let us slay him, that we may not be afflicted more because of his words. / For behold, we will not have him to be our ruler; / for it belongs unto us, who are the elder brethren, to rule over this people.
+- **2_nephi 5:5** (oral)
+  - before: And it came to pass that the Lord did warn me, that I, Nephi, should depart from them / and flee into the wilderness, / and all those who would go with me.
+  - after : And it came to pass that the Lord did warn me, that I, Nephi, should depart from them / and flee into the wilderness, and all those who would go with me.
+- **2_nephi 5:6** (oral)
+  - before: Wherefore, it came to pass that I, Nephi, did take my family, and also Zoram and his family, and Sam, / mine elder brother / and his family, and Jacob and Joseph, my younger brethren, and also my sisters, and all those who would go with me. / And all those who would go with me were those who believed in the warnings and the revelations of God; / wherefore, they did hearken unto my words.
+  - after : Wherefore, it came to pass that I, Nephi, did take my family, and also Zoram and his family, and Sam, / mine elder brother and his family, and Jacob and Joseph, / my younger brethren, and also my sisters, and all those who would go with me. / And all those who would go with me were those who believed in the warnings and the revelations of God; / wherefore, they did hearken unto my words.
+- **2_nephi 5:15** (oral)
+  - before: And I did teach my people to build buildings, / and to work in all manner of wood, and of iron, and of copper, and of brass, and of steel, / and of gold, and of silver, and of precious ores, which were in great abundance.
+  - after : And I did teach my people to build buildings, / and to work in all manner of wood, and of iron, and of copper, / and of brass, and of steel, and of gold, and of silver, / and of precious ores, which were in great abundance.
+- **2_nephi 5:16** (oral)
+  - before: And I, Nephi, did build a temple; / and I did construct it / after the manner of the temple of Solomon save it were not built of so many precious things; / for they were not to be found upon the land, / wherefore, it could not be built like unto Solomon's temple. / But the manner of the construction was like unto the temple of Solomon; / and the workmanship thereof was exceedingly fine.
+  - after : And I, Nephi, did build a temple; / and I did construct it after the manner of the temple of Solomon / save it were not built of so many precious things; for they were not to be found upon the land, / wherefore, it could not be built like unto Solomon's temple. / But the manner of the construction was like unto the temple of Solomon; / and the workmanship thereof was exceedingly fine.
+- **2_nephi 6:2** (oral)
+  - before: Behold, my beloved brethren, I, Jacob, / having been called of God, and ordained after the manner of his holy order, / and having been consecrated by my brother Nephi, unto whom ye look as a king or a protector, / and on whom ye depend for safety, / behold ye know that I have spoken unto you exceedingly many things.
+  - after : Behold, my beloved brethren, I, Jacob, having been called of God, and ordained after the manner of his holy order, / and having been consecrated by my brother Nephi, unto whom ye look as a king or a protector, / and on whom ye depend for safety, / behold ye know that I have spoken unto you exceedingly many things.
+- **2_nephi 6:11** (oral)
+  - before: Wherefore, after they are driven to and fro, for thus saith the angel, / many shall be afflicted in the flesh, / and shall not be suffered to perish, / because of the prayers of the faithful; / they shall be scattered, and smitten, and hated; / nevertheless, the Lord will be merciful unto them, that when they shall come to the knowledge of their Redeemer, / they shall be gathered together again to the lands of their inheritance.
+  - after : Wherefore, after they are driven to and fro, / for thus saith the angel, many shall be afflicted in the flesh, / and shall not be suffered to perish, / because of the prayers of the faithful; / they shall be scattered, and smitten, and hated; / nevertheless, the Lord will be merciful unto them, that when they shall come to the knowledge of their Redeemer, / they shall be gathered together again to the lands of their inheritance.
+- **2_nephi 6:14** (oral)
+  - before: And behold, according to the words of the prophet, / the Messiah will set himself again the second time to recover them; / wherefore, he will manifest himself unto them in power / and great glory, unto the destruction of their enemies, when that day cometh / when they shall believe in him; / and none will he destroy that believe in him.
+  - after : And behold, according to the words of the prophet, / the Messiah will set himself again the second time to recover them; / wherefore, he will manifest himself unto them in power / and great glory, unto the destruction of their enemies, when that day cometh when they shall believe in him; / and none will he destroy that believe in him.
+- **2_nephi 6:16** (oral)
+  - before: For shall the prey be taken from the mighty, or the lawful captive delivered?
+  - after : For shall the prey be taken from the mighty, / or the lawful captive delivered?
+- **2_nephi 6:18** (oral)
+  - before: And I will feed them that oppress thee, with their own flesh; / and they shall be drunken with their own blood as with sweet wine; / and all flesh shall know that I the Lord am thy Savior and thy Redeemer, / the Mighty One of Jacob.
+  - after : And I will feed them that oppress thee, with their own flesh; / and they shall be drunken with their own blood as with sweet wine; / and all flesh shall know that I the Lord / am thy Savior and thy Redeemer, the Mighty One of Jacob.
+- **2_nephi 7:2** (oral)
+  - before: Wherefore, when I came, / there was no man; / when I called, yea, there was none to answer. / O house of Israel, is my hand shortened at all that it cannot redeem, / or have I no power to deliver? / Behold, at my rebuke I dry up the sea, / I make their rivers a wilderness and their fish to stink because the waters are dried up, / and they die because of thirst.
+  - after : Wherefore, when I came, / there was no man; / when I called, yea, there was none to answer. / O house of Israel, is my hand shortened at all / that it cannot redeem, / or have I no power to deliver? / Behold, at my rebuke I dry up the sea, / I make their rivers a wilderness and their fish to stink because the waters are dried up, / and they die because of thirst.
+- **2_nephi 7:4** (oral)
+  - before: The Lord God hath given me the tongue of the learned, that I should know how / to speak a word in season unto thee, O house of Israel. / When ye are weary he waketh morning by morning. / He waketh mine ear to hear as the learned.
+  - after : The Lord God hath given me the tongue of the learned, / that I should know how to speak a word in season unto thee, O house of Israel. / When ye are weary he waketh morning by morning. / He waketh mine ear to hear as the learned.
+- **2_nephi 7:9** (oral)
+  - before: For the Lord God will help me. / And all they who shall condemn me, behold, all they shall wax old as a garment, / and the moth shall eat them up.
+  - after : For the Lord God will help me. / And all they who shall condemn me, / behold, all they shall wax old as a garment, / and the moth shall eat them up.
+- **2_nephi 8:1** (oral)
+  - before: Hearken unto me, / ye that follow after righteousness. / Look unto the rock from whence ye are hewn, / and to the hole of the pit from whence ye are digged.
+  - after : Hearken unto me, ye that follow after righteousness. / Look unto the rock from whence ye are hewn, / and to the hole of the pit from whence ye are digged.
+- **2_nephi 8:2** (oral)
+  - before: Look unto Abraham, your father, and unto Sarah, / she that bare you; / for I called him alone, and blessed him.
+  - after : Look unto Abraham, your father, and unto Sarah, she that bare you; / for I called him alone, and blessed him.
+- **2_nephi 8:3** (oral)
+  - before: For the Lord shall comfort Zion, / he will comfort all her waste places; / and he will make her wilderness like Eden, / and her desert like the garden of the Lord. / Joy and gladness shall be found therein, thanksgiving and the voice of melody.
+  - after : For the Lord shall comfort Zion, / he will comfort all her waste places; / and he will make her wilderness like Eden, and her desert like the garden of the Lord. / Joy and gladness shall be found therein, thanksgiving and the voice of melody.
+- **2_nephi 8:7** (oral)
+  - before: Hearken unto me, ye that know righteousness, / the people in whose heart I have written my law, fear ye not the reproach of men, / neither be ye afraid of their revilings.
+  - after : Hearken unto me, ye that know righteousness, / the people in whose heart I have written my law, / fear ye not the reproach of men, / neither be ye afraid of their revilings.
+- **2_nephi 8:10** (oral)
+  - before: Art thou not he who hath dried the sea, the waters of the great deep; that hath made the depths of the sea / a way for the ransomed / to pass over?
+  - after : Art thou not he who hath dried the sea, the waters of the great deep; that hath made the depths of the sea a way for the ransomed to pass over?
+- **2_nephi 8:12** (oral)
+  - before: I am he; / yea, I am he that comforteth you. / Behold, who art thou, that thou shouldst be afraid of man, who shall die, / and of the son of man, who shall be made like unto grass?
+  - after : I am he; / yea, I am he that comforteth you. / Behold, who art thou, / that thou shouldst be afraid of man, who shall die, / and of the son of man, who shall be made like unto grass?
+- **2_nephi 8:17** (oral)
+  - before: Awake, awake, stand up, / O Jerusalem, which hast drunk at the hand of the Lord the cup of his fury-- / thou hast drunken the dregs of the cup of trembling wrung out--
+  - after : Awake, awake, stand up, O Jerusalem, / which hast drunk at the hand of the Lord the cup of his fury-- / thou hast drunken the dregs of the cup of trembling wrung out--
+- **2_nephi 9:1** (oral)
+  - before: And now, my beloved brethren, I have read these things that ye might know concerning the covenants of the Lord that he has covenanted / with all the house of Israel--
+  - after : And now, my beloved brethren, I have read these things / that ye might know concerning the covenants of the Lord that he has covenanted with all the house of Israel--
+- **2_nephi 9:4** (oral)
+  - before: For I know that ye have searched much, many of you, / to know of things to come; / wherefore I know that ye know that our flesh must waste away and die; / nevertheless, in our bodies we shall see God.
+  - after : For I know that ye have searched much, / many of you, / to know of things to come; / wherefore I know that ye know that our flesh must waste away and die; / nevertheless, in our bodies we shall see God.
+- **2_nephi 9:6** (oral)
+  - before: For as death hath passed upon all men, to fulfil the merciful plan of the great Creator, / there must needs be a power of resurrection, / and the resurrection must needs come unto man by reason of the fall; / and the fall came by reason of transgression; and because man became fallen / they were cut off from the presence of the Lord.
+  - after : For as death hath passed upon all men, to fulfil the merciful plan of the great Creator, / there must needs be a power of resurrection, / and the resurrection must needs come unto man by reason of the fall; / and the fall came by reason of transgression; / and because man became fallen / they were cut off from the presence of the Lord.
+- **2_nephi 9:7** (oral)
+  - before: Wherefore, it must needs be an infinite atonement-- / save it should be an infinite atonement this corruption could not put on incorruption. / Wherefore, the first judgment which came upon man must needs have remained to an endless duration. / And if so, this flesh must have laid down to rot / and to crumble to its mother earth, / to rise no more.
+  - after : Wherefore, it must needs be an infinite atonement-- / save it should be an infinite atonement / this corruption could not put on incorruption. / Wherefore, the first judgment which came upon man must needs have remained to an endless duration. / And if so, this flesh must have laid down to rot / and to crumble to its mother earth, / to rise no more.
+- **2_nephi 9:9** (oral)
+  - before: And our spirits must have become like unto him, / and we become devils, angels to a devil, / to be shut out from the presence of our God, / and to remain with the father of lies, in misery, like unto himself; / yea, to that being who beguiled our first parents, who transformeth himself nigh / unto an angel of light, / and stirreth up the children of men unto secret combinations of murder / and all manner of secret works of darkness.
+  - after : And our spirits must have become like unto him, / and we become devils, / angels to a devil, / to be shut out from the presence of our God, / and to remain with the father of lies, in misery, like unto himself; / yea, to that being who beguiled our first parents, who transformeth himself nigh / unto an angel of light, / and stirreth up the children of men unto secret combinations of murder / and all manner of secret works of darkness.
+- **2_nephi 9:14** (oral)
+  - before: Wherefore, we shall have a perfect knowledge of all our guilt, and our uncleanness, and our nakedness; / and the righteous shall have a perfect knowledge of their enjoyment, / and their righteousness, being clothed with purity, / yea, even with the robe of righteousness.
+  - after : Wherefore, we shall have a perfect knowledge of all our guilt, and our uncleanness, and our nakedness; / and the righteous shall have a perfect knowledge of their enjoyment, and their righteousness, being clothed with purity, / yea, even with the robe of righteousness.
+- **2_nephi 9:15** (oral)
+  - before: And it shall come to pass that when all men shall have passed from this first death unto life, / insomuch as they have become immortal, / they must appear before the judgment-seat of the Holy One of Israel; / and then cometh the judgment, / and then must they be judged according to the holy judgment of God.
+  - after : And it shall come to pass that when all men shall have passed from this first death unto life, insomuch as they have become immortal, / they must appear before the judgment-seat of the Holy One of Israel; / and then cometh the judgment, / and then must they be judged according to the holy judgment of God.
+- **2_nephi 9:16** (oral)
+  - before: And assuredly, as the Lord liveth, for the Lord / God hath spoken it, / and it is his eternal word, which cannot pass away, / that they who are righteous shall be righteous still, / and they who are filthy shall be filthy still; / wherefore, they who are filthy are the devil and his angels; / and they shall go away into everlasting fire, prepared for them; / and their torment is as a lake of fire and brimstone, whose flame ascendeth up forever / and ever and has no end.
+  - after : And assuredly, as the Lord liveth, / for the Lord God hath spoken it, / and it is his eternal word, which cannot pass away, / that they who are righteous shall be righteous still, / and they who are filthy shall be filthy still; / wherefore, they who are filthy are the devil and his angels; / and they shall go away into everlasting fire, prepared for them; / and their torment is as a lake of fire and brimstone, whose flame ascendeth up forever and ever / and has no end.
+- **2_nephi 9:18** (oral)
+  - before: But, behold, the righteous, the saints of the Holy One of Israel, they who have believed in the Holy One of Israel, / they who have endured the crosses of the world, and despised the shame of it, / they shall inherit the kingdom of God, which was prepared for them from the foundation of the world, / and their joy shall be full forever.
+  - after : But, behold, the righteous, the saints of the Holy One of Israel, they who have believed in the Holy One of Israel, / they who have endured the crosses of the world, / and despised the shame of it, / they shall inherit the kingdom of God, which was prepared for them from the foundation of the world, / and their joy shall be full forever.
+- **2_nephi 9:22** (oral)
+  - before: And he suffereth this that the resurrection might pass upon all men, that all might stand before him at the great and judgment day.
+  - after : And he suffereth this that the resurrection might pass upon all men, / that all might stand before him at the great and judgment day.
+- **2_nephi 9:25** (oral)
+  - before: Wherefore, he has given a law; / and where there is no law given there is no punishment; / and where there is no punishment / there is no condemnation; / and where there is no condemnation / the mercies of the Holy One of Israel have claim upon them, because of the atonement; / for they are delivered by the power of him.
+  - after : Wherefore, he has given a law; / and where there is no law given / there is no punishment; / and where there is no punishment / there is no condemnation; / and where there is no condemnation / the mercies of the Holy One of Israel have claim upon them, because of the atonement; / for they are delivered by the power of him.
+- **2_nephi 9:26** (oral)
+  - before: For the atonement / satisfieth the demands of his justice upon all those who have not the law given to them, that they are delivered from that awful monster, death and hell, / and the devil, / and the lake of fire and brimstone, which is endless torment; / and they are restored to that God who gave them breath, which is the Holy One of Israel.
+  - after : For the atonement satisfieth the demands of his justice upon all those who have not the law given to them, / that they are delivered from that awful monster, / death and hell, and the devil, and the lake of fire and brimstone, which is endless torment; / and they are restored to that God who gave them breath, which is the Holy One of Israel.
+- **2_nephi 9:37** (oral)
+  - before: Yea, wo unto those that worship idols, for the devil of all devils delighteth in them.
+  - after : Yea, wo unto those that worship idols, / for the devil of all devils delighteth in them.
+- **2_nephi 9:41** (oral)
+  - before: O then, my beloved brethren, come unto the Lord, the Holy One. / Remember that his paths are righteous. / Behold, the way for man is narrow, / but it lieth in a straight course before him, / and the keeper of the gate is the Holy One of Israel; / and he employeth no servant there; / and there is none other way save it be by the gate; / for he cannot be deceived, / for the Lord God is his name.
+  - after : O then, my beloved brethren, come unto the Lord, the Holy One. / Remember that his paths are righteous. / Behold, the way for man is narrow, / but it lieth in a straight course before him, / and the keeper of the gate is the Holy One of Israel; / and he employeth no servant there; / and there is none other way / save it be by the gate; / for he cannot be deceived, / for the Lord God is his name.
+- **2_nephi 9:42** (oral)
+  - before: And whoso knocketh, to him will he open; / and the wise, and the learned, and they that are rich, who are puffed up because of their learning, and their wisdom, and their riches-- / yea, they are they whom he despiseth; / and save they shall cast these things away, / and consider themselves fools before God, / and come down in the depths of humility, / he will not open unto them.
+  - after : And whoso knocketh, to him will he open; / and the wise, and the learned, and they that are rich, who are puffed up because of their learning, / and their wisdom, and their riches--yea, they are they whom he despiseth; / and save they shall cast these things away, / and consider themselves fools before God, / and come down in the depths of humility, / he will not open unto them.
+- **2_nephi 9:51** (oral)
+  - before: Wherefore, do not spend money for that which is of no worth, / nor your labor for that which cannot satisfy. / Hearken diligently unto me, / and remember the words which I have spoken; / and come unto the Holy One of Israel, / and feast upon that which perisheth not, / neither can be corrupted, / and let your soul delight in fatness.
+  - after : Wherefore, do not spend money for that which is of no worth, nor your labor for that which cannot satisfy. / Hearken diligently unto me, / and remember the words which I have spoken; / and come unto the Holy One of Israel, / and feast upon that which perisheth not, / neither can be corrupted, / and let your soul delight in fatness.
+- **2_nephi 9:53** (oral)
+  - before: And behold how great the covenants of the Lord, / and how great his condescensions unto the children of men; / and because of his greatness, and his grace and mercy, / he has promised unto us that our seed shall not utterly be destroyed, according to the flesh, / but that he would preserve them; / and in future generations they shall become a righteous branch unto the house of Israel.
+  - after : And behold how great the covenants of the Lord, / and how great his condescensions unto the children of men; / and because of his greatness, / and his grace and mercy, he has promised unto us that our seed shall not utterly be destroyed, according to the flesh, / but that he would preserve them; / and in future generations they shall become a righteous branch unto the house of Israel.
+- **2_nephi 10:2** (oral)
+  - before: For behold, the promises which we have obtained are promises unto us according to the flesh; / wherefore, as it has been shown unto me that many of our children shall perish in the flesh because of unbelief, nevertheless, / God will be merciful unto many; / and our children shall be restored, that they may come to that which will give them the true knowledge of their Redeemer.
+  - after : For behold, the promises which we have obtained are promises unto us according to the flesh; / wherefore, as it has been shown unto me that many of our children shall perish in the flesh because of unbelief, nevertheless, / God will be merciful unto many; / and our children shall be restored, / that they may come to that which will give them the true knowledge of their Redeemer.
+- **2_nephi 10:3** (oral)
+  - before: Wherefore, as I said unto you, it must needs be expedient that Christ--for in the last night the angel spake unto me that this should be his name--should come among the Jews, / among those who are the more wicked part of the world; / and they shall crucify him-- / for thus it behooveth our God, / and there is none other nation on earth that would crucify their God.
+  - after : Wherefore, as I said unto you, it must needs be expedient that Christ-- / for in the last night the angel spake unto me that this should be his name-- / should come among the Jews, among those who are the more wicked part of the world; / and they shall crucify him-- / for thus it behooveth our God, / and there is none other nation on earth that would crucify their God.
+- **2_nephi 10:10** (oral)
+  - before: But behold, this land, said God, / shall be a land of thine inheritance, / and the Gentiles shall be blessed upon the land.
+  - after : But behold, this land, / said God, shall be a land of thine inheritance, / and the Gentiles shall be blessed upon the land.
+- **2_nephi 10:14** (oral)
+  - before: For he that raiseth up a king against me shall perish, for I, the Lord, the king of heaven, / will be their king, / and I will be a light unto them forever, / that hear my words.
+  - after : For he that raiseth up a king against me shall perish, / for I, the Lord, the king of heaven, will be their king, / and I will be a light unto them forever, / that hear my words.
+- **2_nephi 10:15** (oral)
+  - before: Wherefore, for this cause, / that my covenants may be fulfilled which I have made unto the children of men, that I will do unto them / while they are in the flesh, / I must needs destroy the secret works of darkness, and of murders, and of abominations.
+  - after : Wherefore, for this cause, that my covenants may be fulfilled which I have made unto the children of men, that I will do unto them / while they are in the flesh, / I must needs destroy the secret works of darkness, and of murders, and of abominations.
+- **2_nephi 10:16** (oral)
+  - before: Wherefore, he that fighteth against Zion, both Jew and Gentile, both bond and free, both male and female, shall perish; / for they are they who are the whore of all the earth; / for they who are not for me are against me, saith our God.
+  - after : Wherefore, he that fighteth against Zion, both Jew and Gentile, both bond and free, both male and female, shall perish; / for they are they who are the whore of all the earth; / for they who are not for me are against me, / saith our God.
+- **2_nephi 10:18** (oral)
+  - before: Wherefore, my beloved brethren, thus saith our God: / I will afflict thy seed by the hand of the Gentiles; / nevertheless, I will soften the hearts of the Gentiles, that they shall be like / unto a father to them; / wherefore, the Gentiles shall be blessed and numbered among the house of Israel.
+  - after : Wherefore, my beloved brethren, thus saith our God: / I will afflict thy seed by the hand of the Gentiles; / nevertheless, I will soften the hearts of the Gentiles, / that they shall be like unto a father to them; / wherefore, the Gentiles shall be blessed and numbered among the house of Israel.
+- **2_nephi 10:19** (oral)
+  - before: Wherefore, I will consecrate this land unto thy seed, / and them who shall be numbered among thy seed, forever, for the land of their inheritance; / for it is a choice land, / saith God unto me, above all other lands, / wherefore I will have all men that dwell thereon / that they shall worship me, saith God.
+  - after : Wherefore, I will consecrate this land unto thy seed, / and them who shall be numbered among thy seed, forever, for the land of their inheritance; / for it is a choice land, / saith God unto me, above all other lands, / wherefore I will have all men that dwell thereon that they shall worship me, saith God.
+- **2_nephi 10:20** (oral)
+  - before: And now, my beloved brethren, / seeing that our merciful God has given us so great knowledge concerning these things, / let us remember him, / and lay aside our sins, / and not hang down our heads, / for we are not cast off; / nevertheless, we have been driven out of the land of our inheritance; / but we have been led to a better land, / for the Lord has made the sea our path, / and we are upon an isle of the sea.
+  - after : And now, my beloved brethren, seeing that our merciful God has given us so great knowledge concerning these things, let us remember him, / and lay aside our sins, / and not hang down our heads, / for we are not cast off; / nevertheless, we have been driven out of the land of our inheritance; / but we have been led to a better land, / for the Lord has made the sea our path, / and we are upon an isle of the sea.
+- **2_nephi 10:24** (oral)
+  - before: Wherefore, my beloved brethren, reconcile yourselves to the will of God, / and not to the will of the devil and the flesh; / and remember, after ye are reconciled unto God, that it is only in and through the grace of God that ye are saved.
+  - after : Wherefore, my beloved brethren, reconcile yourselves to the will of God, / and not to the will of the devil and the flesh; and remember, / after ye are reconciled unto God, / that it is only in and through the grace of God that ye are saved.
+- **2_nephi 11:2** (oral)
+  - before: And now I, Nephi, write more of the words of Isaiah, for my soul delighteth in his words. / For I will liken his words unto my people, / and I will send them forth unto all my children, / for he verily saw my Redeemer, / even as I have seen him.
+  - after : And now I, Nephi, write more of the words of Isaiah, / for my soul delighteth in his words. / For I will liken his words unto my people, / and I will send them forth unto all my children, / for he verily saw my Redeemer, / even as I have seen him.
+- **2_nephi 11:3** (oral)
+  - before: And my brother, Jacob, also has seen him / as I have seen him; / wherefore, I will send their words forth unto my children to prove unto them that my words are true. / Wherefore, by the words of three, God hath said, / I will establish my word. / Nevertheless, God sendeth more witnesses, / and he proveth all his words.
+  - after : And my brother, Jacob, also has seen him / as I have seen him; / wherefore, I will send their words forth unto my children to prove unto them that my words are true. / Wherefore, by the words of three, / God hath said, / I will establish my word. / Nevertheless, God sendeth more witnesses, / and he proveth all his words.
+- **2_nephi 11:6** (oral)
+  - before: And my soul delighteth in proving unto my people that / save Christ should come all men must perish.
+  - after : And my soul delighteth in proving unto my people that save Christ should come / all men must perish.
+- **2_nephi 11:8** (oral)
+  - before: And now I write some of the words of Isaiah, that whoso of my people shall see these words may lift up their hearts / and rejoice for all men. / Now these are the words, / and ye may liken them unto you and unto all men.
+  - after : And now I write some of the words of Isaiah, / that whoso of my people shall see these words may lift up their hearts / and rejoice for all men. / Now these are the words, / and ye may liken them unto you and unto all men.
+- **2_nephi 12:3** (oral)
+  - before: And many people shall go and say, Come ye, and let us go up to the mountain of the Lord, / to the house of the God of Jacob; / and he will teach us of his ways, / and we will walk in his paths; for out of Zion shall go forth the law, / and the word of the Lord from Jerusalem.
+  - after : And many people shall go and say, / Come ye, and let us go up to the mountain of the Lord, / to the house of the God of Jacob; / and he will teach us of his ways, / and we will walk in his paths; / for out of Zion shall go forth the law, / and the word of the Lord from Jerusalem.
+- **2_nephi 12:8** (oral)
+  - before: Their land is also full of idols; / they worship the work of their own hands, that which their own fingers have made.
+  - after : Their land is also full of idols; / they worship the work of their own hands, / that which their own fingers have made.
+- **2_nephi 12:16** (oral)
+  - before: And upon all the ships of the sea, / and upon all the ships of Tarshish, and upon all pleasant pictures.
+  - after : And upon all the ships of the sea, / and upon all the ships of Tarshish, / and upon all pleasant pictures.
+- **2_nephi 12:20** (oral)
+  - before: In that day a man shall cast his idols of silver, / and his idols of gold, which he hath made for himself to worship, to the moles and to the bats;
+  - after : In that day a man shall cast his idols of silver, / and his idols of gold, which he hath made for himself to worship, / to the moles and to the bats;
+- **2_nephi 12:21** (oral)
+  - before: To go into the clefts of the rocks, / and into the tops of the ragged rocks, for the fear of the Lord / shall come upon them / and the majesty of his glory shall smite them, / when he ariseth to shake terribly the earth.
+  - after : To go into the clefts of the rocks, / and into the tops of the ragged rocks, / for the fear of the Lord shall come upon them / and the majesty of his glory shall smite them, / when he ariseth to shake terribly the earth.
+- **2_nephi 13:1** (oral)
+  - before: For behold, the Lord, / the Lord of Hosts, / doth take away from Jerusalem, and from Judah, the stay and the staff, / the whole staff of bread, / and the whole stay of water--
+  - after : For behold, the Lord, / the Lord of Hosts, doth take away from Jerusalem, and from Judah, the stay and the staff, / the whole staff of bread, / and the whole stay of water--
+- **2_nephi 13:3** (oral)
+  - before: The captain of fifty, / and the honorable man, and the counselor, / and the cunning artificer, / and the eloquent orator.
+  - after : The captain of fifty, and the honorable man, and the counselor, and the cunning artificer, and the eloquent orator.
+- **2_nephi 13:5** (oral)
+  - before: And the people shall be oppressed, / every one by another, and every one by his neighbor; / the child shall behave himself proudly against the ancient, / and the base against the honorable.
+  - after : And the people shall be oppressed, / every one by another, and every one by his neighbor; / the child shall behave himself proudly against the ancient, and the base against the honorable.
+- **2_nephi 13:24** (oral)
+  - before: And it shall come to pass, instead of sweet smell there shall be stink; / and instead of a girdle, a rent; / and instead of well set hair, baldness; / and instead of a stomacher, / a girding of sackcloth; / burning instead of beauty.
+  - after : And it shall come to pass, instead of sweet smell there shall be stink; / and instead of a girdle, a rent; / and instead of well set hair, baldness; / and instead of a stomacher, a girding of sackcloth; / burning instead of beauty.
+- **2_nephi 14:5** (oral)
+  - before: And the Lord will create upon every dwelling-place of mount Zion, / and upon her assemblies, a cloud and smoke by day and the shining of a flaming fire by night; / for upon all the glory of Zion shall be a defence.
+  - after : And the Lord will create upon every dwelling-place of mount Zion, and upon her assemblies, a cloud and smoke by day / and the shining of a flaming fire by night; / for upon all the glory of Zion shall be a defence.
+- **2_nephi 15:3** (oral)
+  - before: And now, O inhabitants of Jerusalem, and men of Judah, judge, I pray you, betwixt me and my vineyard.
+  - after : And now, O inhabitants of Jerusalem, and men of Judah, judge, / I pray you, betwixt me and my vineyard.
+- **2_nephi 15:8** (oral)
+  - before: Wo unto them that join house to house, / till there can be no place, that they may be placed alone in the midst of the earth!
+  - after : Wo unto them that join house to house, / till there can be no place, / that they may be placed alone in the midst of the earth!
+- **2_nephi 15:9** (oral)
+  - before: In mine ears, said the Lord of Hosts, of a truth many houses shall be desolate, / and great and fair cities without inhabitant.
+  - after : In mine ears, said the Lord of Hosts, of a truth many houses shall be desolate, and great and fair cities without inhabitant.
+- **2_nephi 15:18** (oral)
+  - before: Wo unto them that draw iniquity with cords of vanity, and sin / as it were with a cart rope;
+  - after : Wo unto them that draw iniquity with cords of vanity, and sin as it were with a cart rope;
+- **2_nephi 15:20** (oral)
+  - before: Wo unto them that call evil good, / and good evil, that put darkness for light, and light for darkness, / that put bitter for sweet, and sweet for bitter!
+  - after : Wo unto them that call evil good, and good evil, that put darkness for light, and light for darkness, / that put bitter for sweet, and sweet for bitter!
+- **2_nephi 15:25** (oral)
+  - before: Therefore, is the anger of the Lord kindled against his people, / and he hath stretched forth his hand against them, and hath smitten them; / and the hills did tremble, / and their carcasses were torn in the midst of the streets. / For all this his anger is not turned away, / but his hand is stretched out still.
+  - after : Therefore, is the anger of the Lord kindled against his people, / and he hath stretched forth his hand against them, / and hath smitten them; / and the hills did tremble, / and their carcasses were torn in the midst of the streets. / For all this his anger is not turned away, / but his hand is stretched out still.
+- **2_nephi 15:28** (oral)
+  - before: Whose arrows shall be sharp, / and all their bows bent, / and their horses' hoofs shall be counted like flint, and their wheels like a whirlwind, / their roaring like a lion.
+  - after : Whose arrows shall be sharp, / and all their bows bent, / and their horses' hoofs shall be counted like flint, and their wheels like a whirlwind, their roaring like a lion.
+- **2_nephi 16:10** (oral)
+  - before: Make the heart of this people fat, / and make their ears heavy, / and shut their eyes-- / lest they see with their eyes, / and hear with their ears, / and understand with their heart, and be converted and be healed.
+  - after : Make the heart of this people fat, / and make their ears heavy, / and shut their eyes-- / lest they see with their eyes, / and hear with their ears, / and understand with their heart, / and be converted and be healed.
+- **2_nephi 16:11** (oral)
+  - before: Then said I: / Lord, / how long? / And he said: / Until the cities be wasted without inhabitant, and the houses without man, / and the land be utterly desolate;
+  - after : Then said I: / Lord, how long? / And he said: / Until the cities be wasted without inhabitant, and the houses without man, / and the land be utterly desolate;
+- **2_nephi 17:1** (oral)
+  - before: And it came to pass in the days of Ahaz the son of Jotham, the son of Uzziah, king of Judah, that Rezin, king of Syria, and Pekah / the son of Remaliah, king of Israel, / went up toward Jerusalem to war against it, / but could not prevail against it.
+  - after : And it came to pass in the days of Ahaz / the son of Jotham, the son of Uzziah, king of Judah, that Rezin, king of Syria, and Pekah the son of Remaliah, king of Israel, / went up toward Jerusalem / to war against it, / but could not prevail against it.
+- **2_nephi 17:3** (oral)
+  - before: Then said the Lord unto Isaiah: / Go forth now to meet Ahaz, thou and Shearjashub thy son, / at the end of the conduit of the upper pool in the highway of the fuller's field;
+  - after : Then said the Lord unto Isaiah: / Go forth now to meet Ahaz, / thou and Shearjashub thy son, / at the end of the conduit of the upper pool in the highway of the fuller's field;
+- **2_nephi 17:4** (oral)
+  - before: And say unto him: / Take heed, and be quiet; fear not, / neither be faint-hearted for the two tails of these smoking firebrands, for the fierce anger of Rezin with Syria, / and of the son of Remaliah.
+  - after : And say unto him: / Take heed, and be quiet; / fear not, neither be faint-hearted for the two tails of these smoking firebrands, / for the fierce anger of Rezin with Syria, / and of the son of Remaliah.
+- **2_nephi 17:8** (oral)
+  - before: For the head of Syria is Damascus, / and the head of Damascus, Rezin; / and within threescore and five years shall Ephraim be broken that it be not a people.
+  - after : For the head of Syria is Damascus, / and the head of Damascus, Rezin; / and within threescore and five years shall Ephraim be broken / that it be not a people.
+- **2_nephi 17:9** (oral)
+  - before: And the head of Ephraim is Samaria, / and the head of Samaria is Remaliah's son. / If ye will not believe surely / ye shall not be established.
+  - after : And the head of Ephraim is Samaria, / and the head of Samaria is Remaliah's son. / If ye will not believe / surely ye shall not be established.
+- **2_nephi 17:17** (oral)
+  - before: The Lord shall bring upon thee, and upon thy people, and upon thy father's house, / days that have not come from the day that Ephraim departed from Judah, / the king of Assyria.
+  - after : The Lord shall bring upon thee, and upon thy people, / and upon thy father's house, days that have not come from the day that Ephraim departed from Judah, / the king of Assyria.
+- **2_nephi 17:20** (oral)
+  - before: In the same day / shall the Lord shave / with a razor that is hired, by them beyond the river, by the king of Assyria, the head, / and the hair of the feet; / and it shall also consume the beard.
+  - after : In the same day / shall the Lord shave with a razor that is hired, by them beyond the river, / by the king of Assyria, the head, and the hair of the feet; / and it shall also consume the beard.
+- **2_nephi 18:1** (oral)
+  - before: Moreover, the word of the Lord said unto me: / Take thee a great roll, / and write in it / with a man's pen, concerning Maher-shalal-hash-baz.
+  - after : Moreover, the word of the Lord said unto me: / Take thee a great roll, / and write in it with a man's pen, concerning Maher-shalal-hash-baz.
+- **2_nephi 18:2** (oral)
+  - before: And I took unto me faithful witnesses to record, Uriah the priest, and Zechariah / the son of Jeberechiah.
+  - after : And I took unto me faithful witnesses to record, / Uriah the priest, and Zechariah the son of Jeberechiah.
+- **2_nephi 18:4** (oral)
+  - before: For behold, the child shall not have knowledge to cry, / My father, and my mother, before the riches of Damascus and the spoil of Samaria shall be taken away before the king of Assyria.
+  - after : For behold, the child shall not have knowledge to cry, My father, and my mother, / before the riches of Damascus and the spoil of Samaria shall be taken away / before the king of Assyria.
+- **2_nephi 18:14** (oral)
+  - before: And he shall be for a sanctuary; but for a stone of stumbling, / and for a rock of offense to both the houses of Israel, for a gin and a snare to the inhabitants of Jerusalem.
+  - after : And he shall be for a sanctuary; / but for a stone of stumbling, / and for a rock of offense to both the houses of Israel, / for a gin and a snare to the inhabitants of Jerusalem.
+- **2_nephi 18:19** (oral)
+  - before: And when they shall say unto you: / Seek unto them that have familiar spirits, / and unto wizards that peep and mutter--should not a people seek unto their God for the living to hear from the dead?
+  - after : And when they shall say unto you: / Seek unto them that have familiar spirits, / and unto wizards that peep and mutter-- / should not a people seek unto their God for the living to hear from the dead?
+- **2_nephi 19:14** (oral)
+  - before: Therefore will the Lord cut off from Israel head and tail, branch / and rush in one day.
+  - after : Therefore will the Lord cut off from Israel head and tail, branch and rush in one day.
+- **2_nephi 19:21** (oral)
+  - before: Manasseh, Ephraim; and Ephraim, Manasseh; they together shall be against Judah. / For all this his anger is not turned away, / but his hand is stretched out still.
+  - after : Manasseh, Ephraim; and Ephraim, Manasseh; / they together shall be against Judah. / For all this his anger is not turned away, / but his hand is stretched out still.
+- **2_nephi 20:1** (oral)
+  - before: Wo unto them that decree unrighteous decrees, and that write grievousness which they have prescribed;
+  - after : Wo unto them that decree unrighteous decrees, / and that write grievousness which they have prescribed;
+- **2_nephi 20:5** (oral)
+  - before: O Assyrian, the rod of mine anger, / and the staff in their hand is their indignation.
+  - after : O Assyrian, the rod of mine anger, and the staff in their hand is their indignation.
+- **2_nephi 20:18** (oral)
+  - before: And shall consume the glory of his forest, / and of his fruitful field, both soul and body; / and they shall be as when a standard-bearer fainteth.
+  - after : And shall consume the glory of his forest, / and of his fruitful field, both soul and body; and they shall be as when a standard-bearer fainteth.
+- **2_nephi 20:20** (oral)
+  - before: And it shall come to pass in that day, / that the remnant of Israel, / and such as are escaped of the house of Jacob, / shall no more again stay upon him that smote them, / but shall stay upon the Lord, the Holy One of Israel, in truth.
+  - after : And it shall come to pass in that day, / that the remnant of Israel, and such as are escaped of the house of Jacob, shall no more again stay upon him that smote them, / but shall stay upon the Lord, the Holy One of Israel, in truth.
+- **2_nephi 20:22** (oral)
+  - before: For though thy people Israel be as the sand of the sea, / yet a remnant of them shall return; / the consumption decreed shall overflow with righteousness.
+  - after : For though thy people Israel / be as the sand of the sea, yet a remnant of them shall return; / the consumption decreed shall overflow with righteousness.
+- **2_nephi 20:33** (oral)
+  - before: Behold, the Lord, the Lord of Hosts shall lop the bough with terror; / and the high ones of stature shall be hewn down; / and the haughty shall be humbled.
+  - after : Behold, the Lord, / the Lord of Hosts shall lop the bough with terror; / and the high ones of stature shall be hewn down; / and the haughty shall be humbled.
+- **2_nephi 21:2** (oral)
+  - before: And the Spirit of the Lord shall rest upon him, / the spirit of wisdom and understanding, the spirit of counsel and might, / the spirit of knowledge and of the fear of the Lord;
+  - after : And the Spirit of the Lord shall rest upon him, / the spirit of wisdom and understanding, / the spirit of counsel and might, / the spirit of knowledge and of the fear of the Lord;
+- **2_nephi 21:5** (oral)
+  - before: And righteousness shall be the girdle of his loins, and faithfulness the girdle of his reins.
+  - after : And righteousness shall be the girdle of his loins, / and faithfulness the girdle of his reins.
+- **2_nephi 21:6** (oral)
+  - before: The wolf also shall dwell with the lamb, / and the leopard shall lie down with the kid, / and the calf and the young lion and fatling together; / and a little child shall lead them.
+  - after : The wolf also shall dwell with the lamb, / and the leopard shall lie down with the kid, and the calf / and the young lion and fatling together; / and a little child shall lead them.
+- **2_nephi 21:11** (oral)
+  - before: And it shall come to pass in that day that the Lord shall set his hand again the second time to recover the remnant of his people which shall be left, from Assyria, / and from Egypt, and from Pathros, and from Cush, / and from Elam, and from Shinar, and from Hamath, / and from the islands of the sea.
+  - after : And it shall come to pass in that day that the Lord shall set his hand again the second time to recover the remnant of his people which shall be left, from Assyria, / and from Egypt, and from Pathros, and from Cush, and from Elam, and from Shinar, and from Hamath, / and from the islands of the sea.
+- **2_nephi 22:6** (oral)
+  - before: Cry out and shout, / thou inhabitant of Zion; / for great is the Holy One of Israel in the midst of thee.
+  - after : Cry out and shout, thou inhabitant of Zion; / for great is the Holy One of Israel in the midst of thee.
+- **2_nephi 23:4** (oral)
+  - before: The noise of the multitude in the mountains like as of a great people, a tumultuous noise of the kingdoms of nations gathered together, / the Lord of Hosts mustereth the hosts of the battle.
+  - after : The noise of the multitude in the mountains like as of a great people, / a tumultuous noise of the kingdoms of nations gathered together, / the Lord of Hosts mustereth the hosts of the battle.
+- **2_nephi 23:11** (oral)
+  - before: And I will punish the world for evil, / and the wicked for their iniquity; / I will cause the arrogancy of the proud to cease, / and will lay down the haughtiness of the terrible.
+  - after : And I will punish the world for evil, and the wicked for their iniquity; / I will cause the arrogancy of the proud to cease, / and will lay down the haughtiness of the terrible.
+- **2_nephi 25:2** (oral)
+  - before: For I, Nephi, / have not taught them many things concerning the manner of the Jews; / for their works were works of darkness, / and their doings were doings of abominations.
+  - after : For I, Nephi, have not taught them many things concerning the manner of the Jews; / for their works were works of darkness, / and their doings were doings of abominations.
+- **2_nephi 25:8** (oral)
+  - before: Wherefore, they are of worth unto the children of men, / and he that supposeth that they are not, unto them will I speak particularly, / and confine the words unto mine own people; / for I know that they shall be of great worth unto them in the last days; / for in that day shall they understand them; / wherefore, for their good have I written them.
+  - after : Wherefore, they are of worth unto the children of men, / and he that supposeth that they are not, / unto them will I speak particularly, / and confine the words unto mine own people; / for I know that they shall be of great worth unto them in the last days; / for in that day shall they understand them; / wherefore, for their good have I written them.
+- **2_nephi 25:12** (oral)
+  - before: But, behold, they shall have wars, and rumors of wars; / and when the day cometh / that the Only Begotten of the Father, / yea, even the Father of heaven and of earth, / shall manifest himself unto them in the flesh, / behold, they will reject him, because of their iniquities, / and the hardness of their hearts, / and the stiffness of their necks.
+  - after : But, behold, they shall have wars, and rumors of wars; / and when the day cometh that the Only Begotten of the Father, / yea, even the Father of heaven and of earth, / shall manifest himself unto them in the flesh, / behold, they will reject him, because of their iniquities, / and the hardness of their hearts, / and the stiffness of their necks.
+- **2_nephi 25:14** (oral)
+  - before: And behold it shall come to pass that after the Messiah hath risen from the dead, / and hath manifested himself unto his people, / unto as many as will believe on his name, / behold, Jerusalem shall be destroyed again; / for wo unto them that fight against God and the people of his church.
+  - after : And behold it shall come to pass that after the Messiah hath risen from the dead, / and hath manifested himself unto his people, unto as many as will believe on his name, / behold, Jerusalem shall be destroyed again; / for wo unto them that fight against God and the people of his church.
+- **2_nephi 25:21** (oral)
+  - before: Wherefore, for this cause / hath the Lord God promised unto me that these things which I write shall be kept and preserved, and handed down / unto my seed, from generation to generation, / that the promise may be fulfilled unto Joseph, / that his seed should never perish as long as the earth should stand.
+  - after : Wherefore, for this cause / hath the Lord God promised unto me that these things which I write shall be kept and preserved, and handed down unto my seed, / from generation to generation, / that the promise may be fulfilled unto Joseph, / that his seed should never perish as long as the earth should stand.
+- **2_nephi 25:23** (oral)
+  - before: For we labor diligently to write, / to persuade our children, and also our brethren, / to believe in Christ, / and to be reconciled to God; / for we know that it is by grace that we are saved, after all we can do.
+  - after : For we labor diligently to write, / to persuade our children, and also our brethren, to believe in Christ, / and to be reconciled to God; / for we know that it is by grace that we are saved, after all we can do.
+- **2_nephi 25:26** (oral)
+  - before: And we talk of Christ, / we rejoice in Christ, / we preach of Christ, / we prophesy of Christ, / and we write according to our prophecies, that our children may know to what source they may look for a remission of their sins.
+  - after : And we talk of Christ, / we rejoice in Christ, / we preach of Christ, / we prophesy of Christ, / and we write according to our prophecies, / that our children may know to what source they may look for a remission of their sins.
+- **2_nephi 25:27** (oral)
+  - before: Wherefore, we speak concerning the law that our children may know the deadness of the law; / and they, by knowing the deadness of the law, / may look forward unto that life which is in Christ, / and know for what end the law was given. / And after the law is fulfilled in Christ, / that they need not harden their hearts against him / when the law ought to be done away.
+  - after : Wherefore, we speak concerning the law / that our children may know the deadness of the law; / and they, by knowing the deadness of the law, / may look forward unto that life which is in Christ, / and know for what end the law was given. / And after the law is fulfilled in Christ, / that they need not harden their hearts against him / when the law ought to be done away.
+- **2_nephi 26:6** (oral)
+  - before: And they shall be visited with thunderings, and lightnings, / and earthquakes, and all manner of destructions, for the fire of the anger of the Lord shall be kindled against them, / and they shall be as stubble, / and the day that cometh shall consume them, / saith the Lord of Hosts.
+  - after : And they shall be visited with thunderings, / and lightnings, and earthquakes, / and all manner of destructions, for the fire of the anger of the Lord shall be kindled against them, / and they shall be as stubble, / and the day that cometh shall consume them, / saith the Lord of Hosts.
+- **2_nephi 26:13** (oral)
+  - before: And that he manifesteth himself unto all those who believe in him, by the power of the Holy Ghost; / yea, unto every nation, kindred, tongue, and people, / working mighty miracles, signs, and wonders, / among the children of men according to their faith.
+  - after : And that he manifesteth himself unto all those who believe in him, by the power of the Holy Ghost; / yea, unto every nation, kindred, tongue, and people, / working mighty miracles, signs, and wonders, among the children of men according to their faith.
+- **2_nephi 26:15** (oral)
+  - before: After my seed and the seed of my brethren shall have dwindled in unbelief, / and shall have been smitten by the Gentiles; / yea, after the Lord God shall have camped against them round about, / and shall have laid siege against them with a mount, / and raised forts against them; / and after they shall have been brought down low in the dust, even that they are not, / yet the words of the righteous shall be written, / and the prayers of the faithful shall be heard, / and all those who have dwindled in unbelief shall not be forgotten.
+  - after : After my seed and the seed of my brethren shall have dwindled in unbelief, / and shall have been smitten by the Gentiles; / yea, after the Lord God shall have camped against them round about, / and shall have laid siege against them with a mount, / and raised forts against them; / and after they shall have been brought down low in the dust, / even that they are not, / yet the words of the righteous shall be written, / and the prayers of the faithful shall be heard, / and all those who have dwindled in unbelief shall not be forgotten.
+- **2_nephi 26:20** (oral)
+  - before: And the Gentiles are lifted up in the pride of their eyes, / and have stumbled, because of the greatness of their stumbling block, / that they have built up many churches; / nevertheless, they put down the power and miracles of God, / and preach up unto themselves their own wisdom and their own learning, / that they may get gain and grind upon the face of the poor.
+  - after : And the Gentiles are lifted up in the pride of their eyes, / and have stumbled, because of the greatness of their stumbling block, / that they have built up many churches; / nevertheless, they put down the power and miracles of God, / and preach up unto themselves their own wisdom and their own learning, / that they may get gain / and grind upon the face of the poor.
+- **2_nephi 26:24** (oral)
+  - before: He doeth not anything save it be for the benefit of the world; / for he loveth the world, / even that he layeth down his own life / that he may draw all men unto him. / Wherefore, he commandeth none that they shall not partake of his salvation.
+  - after : He doeth not anything / save it be for the benefit of the world; / for he loveth the world, / even that he layeth down his own life / that he may draw all men unto him. / Wherefore, he commandeth none that they shall not partake of his salvation.
+- **2_nephi 26:25** (oral)
+  - before: Behold, doth he cry unto any, saying: / Depart from me? / Behold, I say unto you, Nay; / but he saith: / Come unto me / all ye ends of the earth, / buy milk and honey, without money and without price.
+  - after : Behold, doth he cry unto any, saying: / Depart from me? / Behold, I say unto you, Nay; / but he saith: / Come unto me all ye ends of the earth, / buy milk and honey, without money and without price.
+- **2_nephi 26:31** (oral)
+  - before: But the laborer in Zion shall labor for Zion; / for if they labor for money they shall perish.
+  - after : But the laborer in Zion shall labor for Zion; / for if they labor for money / they shall perish.
+- **2_nephi 26:32** (oral)
+  - before: And again, the Lord God hath commanded that men should not murder; that they should not lie; / that they should not steal; / that they should not take the name of the Lord their God in vain; / that they should not envy; / that they should not have malice; / that they should not contend one with another; / that they should not commit whoredoms; / and that they should do none of these things; / for whoso doeth them shall perish.
+  - after : And again, the Lord God hath commanded that men should not murder; / that they should not lie; / that they should not steal; / that they should not take the name of the Lord / their God in vain; / that they should not envy; / that they should not have malice; / that they should not contend one with another; / that they should not commit whoredoms; / and that they should do none of these things; / for whoso doeth them shall perish.
+- **2_nephi 26:33** (oral)
+  - before: For none of these iniquities come of the Lord; / for he doeth that which is good among the children of men; / and he doeth nothing save it be plain unto the children of men; / and he inviteth them all to come unto him / and partake of his goodness; / and he denieth none that come unto him, black and white, bond and free, male and female; / and he remembereth the heathen; / and all are alike unto God, both Jew and Gentile.
+  - after : For none of these iniquities come of the Lord; / for he doeth that which is good among the children of men; / and he doeth nothing / save it be plain unto the children of men; / and he inviteth them all to come unto him / and partake of his goodness; / and he denieth none that come unto him, / black and white, bond and free, male and female; / and he remembereth the heathen; / and all are alike unto God, / both Jew and Gentile.
+- **2_nephi 27:1** (oral)
+  - before: But, behold, in the last days, / or in the days of the Gentiles-- / yea, behold all the nations of the Gentiles / and also the Jews, both those who shall come upon this land and those who shall be upon other lands, / yea, even upon all the lands of the earth, / behold, they will be drunken with iniquity and all manner of abominations--
+  - after : But, behold, in the last days, or in the days of the Gentiles-- / yea, behold all the nations of the Gentiles and also the Jews, both those who shall come upon this land / and those who shall be upon other lands, / yea, even upon all the lands of the earth, behold, they will be drunken with iniquity and all manner of abominations--
+- **2_nephi 27:3** (oral)
+  - before: And all the nations that fight against Zion, and that distress her, shall be as a dream of a night vision; / yea, it shall be unto them, even as unto a hungry man which dreameth, / and behold he eateth / but he awaketh / and his soul is empty; / or like unto a thirsty man which dreameth, and behold he drinketh / but he awaketh / and behold he is faint, / and his soul hath appetite; / yea, even so shall the multitude of all the nations be that fight against Mount Zion.
+  - after : And all the nations that fight against Zion, and that distress her, shall be as a dream of a night vision; / yea, it shall be unto them, even as unto a hungry man which dreameth, and behold he eateth / but he awaketh / and his soul is empty; / or like unto a thirsty man which dreameth, and behold he drinketh / but he awaketh and behold he is faint, / and his soul hath appetite; / yea, even so shall the multitude of all the nations be that fight against Mount Zion.
+- **2_nephi 27:12** (oral)
+  - before: Wherefore, at that day when the book shall be delivered unto the man of whom I have spoken, the book shall be hid from the eyes of the world, that the eyes of none shall behold it save it be that three witnesses shall behold it, / by the power of God, besides him to whom the book shall be delivered; / and they shall testify to the truth of the book and the things therein.
+  - after : Wherefore, at that day when the book shall be delivered unto the man of whom I have spoken, the book shall be hid from the eyes of the world, / that the eyes of none shall behold it save it be that three witnesses shall behold it, / by the power of God, besides him to whom the book shall be delivered; / and they shall testify to the truth of the book and the things therein.
+- **2_nephi 27:16** (oral)
+  - before: And now, because of the glory of the world / and to get gain / will they say this, and not for the glory of God.
+  - after : And now, because of the glory of the world / and to get gain will they say this, and not for the glory of God.
+- **2_nephi 27:19** (oral)
+  - before: Wherefore it shall come to pass, that the Lord God will deliver again the book / and the words thereof to him that is not learned; / and the man that is not learned shall say: / I am not learned.
+  - after : Wherefore it shall come to pass, that the Lord God will deliver again the book and the words thereof to him that is not learned; / and the man that is not learned shall say: / I am not learned.
+- **2_nephi 27:23** (oral)
+  - before: For behold, I am God; / and I am a God of miracles; / and I will show unto the world that I am the same yesterday, today, and forever; / and I work not among the children of men save it be according to their faith.
+  - after : For behold, I am God; / and I am a God of miracles; / and I will show unto the world that I am the same yesterday, today, and forever; / and I work not among the children of men / save it be according to their faith.
+- **2_nephi 27:27** (oral)
+  - before: And wo unto them that seek deep to hide their counsel from the Lord! / And their works are in the dark; / and they say: / Who seeth us, / and who knoweth us? / And they also say: / Surely, your turning of things upside down shall be esteemed as the potter's clay. / But behold, I will show unto them, saith the Lord of Hosts, that I know all their works. / For shall the work say of him that made it, / he made me not? Or shall the thing framed / say of him that framed it, / he had no understanding?
+  - after : And wo unto them that seek deep to hide their counsel from the Lord! / And their works are in the dark; / and they say: / Who seeth us, / and who knoweth us? / And they also say: / Surely, your turning of things upside down shall be esteemed as the potter's clay. / But behold, I will show unto them, saith the Lord of Hosts, that I know all their works. / For shall the work say of him that made it, / he made me not? / Or shall the thing framed say of him that framed it, he had no understanding?
+- **2_nephi 27:34** (oral)
+  - before: But when he seeth his children, the work of my hands, in the midst of him, / they shall sanctify my name, / and sanctify the Holy One of Jacob, / and shall fear the God of Israel.
+  - after : But when he seeth his children, / the work of my hands, in the midst of him, / they shall sanctify my name, / and sanctify the Holy One of Jacob, / and shall fear the God of Israel.
+- **2_nephi 28:5** (oral)
+  - before: And they deny the power of God, the Holy One of Israel; / and they say unto the people: / Hearken unto us, / and hear ye our precept; / for behold there is no God today, / for the Lord and the Redeemer hath done his work, / and he hath given his power unto men;
+  - after : And they deny the power of God, the Holy One of Israel; / and they say unto the people: / Hearken unto us, and hear ye our precept; / for behold there is no God today, / for the Lord and the Redeemer hath done his work, / and he hath given his power unto men;
+- **2_nephi 28:14** (oral)
+  - before: They wear stiff necks and high heads; / yea, and because of pride, and wickedness, and abominations, and whoredoms, / they have all gone astray / save it be a few, who are the humble followers of Christ; / nevertheless, they are led, that in many instances they do err because they are taught by the precepts of men.
+  - after : They wear stiff necks and high heads; / yea, and because of pride, and wickedness, and abominations, and whoredoms, they have all gone astray / save it be a few, who are the humble followers of Christ; / nevertheless, they are led, / that in many instances they do err because they are taught by the precepts of men.
+- **2_nephi 28:21** (oral)
+  - before: And others will he pacify, and lull them away into carnal security, that they will say: / All is well in Zion; yea, / Zion prospereth, / all is well / --and thus the devil cheateth their souls, / and leadeth them away carefully down to hell.
+  - after : And others will he pacify, and lull them away into carnal security, / that they will say: / All is well in Zion; yea, / Zion prospereth, / all is well / --and thus the devil cheateth their souls, / and leadeth them away carefully down to hell.
+- **2_nephi 28:23** (oral)
+  - before: Yea, they are grasped with death, and hell; and death, and hell, and the devil, / and all that have been seized therewith must stand before the throne of God, / and be judged according to their works, from whence they must go into the place prepared for them, / even a lake of fire and brimstone, which is endless torment.
+  - after : Yea, they are grasped with death, and hell; / and death, and hell, and the devil, / and all that have been seized therewith must stand before the throne of God, / and be judged according to their works, from whence they must go into the place prepared for them, / even a lake of fire and brimstone, which is endless torment.
+- **2_nephi 28:30** (oral)
+  - before: For behold, thus saith the Lord God: / I will give unto the children of men line upon line, precept upon precept, / here a little and there a little; / and blessed are those who hearken unto my precepts, / and lend an ear unto my counsel, / for they shall learn wisdom; / for unto him that receiveth I will give more; / and from them that shall say, / We have enough, / from them shall be taken away even that which they have.
+  - after : For behold, thus saith the Lord God: / I will give unto the children of men line upon line, / precept upon precept, / here a little and there a little; / and blessed are those who hearken unto my precepts, / and lend an ear unto my counsel, / for they shall learn wisdom; / for unto him that receiveth I will give more; / and from them that shall say, / We have enough, / from them shall be taken away even that which they have.
+- **2_nephi 28:32** (oral)
+  - before: Wo be unto the Gentiles, / saith the Lord God of Hosts! / For notwithstanding I shall lengthen out mine arm unto them from day to day, / they will deny me; / nevertheless, I will be merciful unto them, / saith the Lord God, / if they will repent and come unto me; / for mine arm is lengthened out all the day long, / saith the Lord God of Hosts.
+  - after : Wo be unto the Gentiles, / saith the Lord God of Hosts! / For notwithstanding I shall lengthen out mine arm unto them from day to day, / they will deny me; / nevertheless, I will be merciful unto them, / saith the Lord God, if they will repent and come unto me; / for mine arm is lengthened out all the day long, / saith the Lord God of Hosts.
+- **2_nephi 29:4** (oral)
+  - before: But thus saith the Lord God: / O fools, they shall have a Bible; / and it shall proceed forth from the Jews, mine ancient covenant people. / And what thank they the Jews for the Bible which they receive from them? / Yea, what do the Gentiles mean? / Do they remember the travails, and the labors, and the pains of the Jews, and their diligence unto me, / in bringing forth salvation unto the Gentiles?
+  - after : But thus saith the Lord God: / O fools, they shall have a Bible; / and it shall proceed forth from the Jews, mine ancient covenant people. / And what thank they the Jews for the Bible which they receive from them? / Yea, what do the Gentiles mean? / Do they remember the travails, and the labors, / and the pains of the Jews, / and their diligence unto me, in bringing forth salvation unto the Gentiles?
+- **2_nephi 29:6** (oral)
+  - before: Thou fool, that shall say: / A Bible, we have got a Bible, / and we need no more Bible. / Have ye obtained a Bible save it were by the Jews?
+  - after : Thou fool, that shall say: / A Bible, we have got a Bible, / and we need no more Bible. / Have ye obtained a Bible / save it were by the Jews?
+- **2_nephi 29:8** (oral)
+  - before: Wherefore murmur ye, / because that ye shall receive more of my word? / Know ye not that the testimony of two nations is a witness unto you / that I am God, / that I remember one nation like unto another? / Wherefore, I speak the same words unto one nation like unto another. / And when the two nations shall run together / the testimony of the two nations shall run together also.
+  - after : Wherefore murmur ye, / because that ye shall receive more of my word? / Know ye not that the testimony of two nations is a witness unto you that I am God, / that I remember one nation like unto another? / Wherefore, I speak the same words unto one nation like unto another. / And when the two nations shall run together / the testimony of the two nations shall run together also.
+- **2_nephi 29:9** (oral)
+  - before: And I do this that I may prove unto many that I am the same yesterday, today, and forever; / and that I speak forth my words according to mine own pleasure. / And because that I have spoken one word ye need not suppose that I cannot speak another; for my work is not yet finished; / neither shall it be until the end of man, neither from that time henceforth and forever.
+  - after : And I do this / that I may prove unto many that I am the same yesterday, today, and forever; / and that I speak forth my words according to mine own pleasure. / And because that I have spoken one word / ye need not suppose that I cannot speak another; for my work is not yet finished; / neither shall it be until the end of man, neither from that time henceforth and forever.
+- **2_nephi 29:10** (oral)
+  - before: Wherefore, because that ye have a Bible / ye need not suppose that it contains all my words; neither need ye suppose that I have not caused more to be written.
+  - after : Wherefore, because that ye have a Bible / ye need not suppose that it contains all my words; / neither need ye suppose that I have not caused more to be written.
+- **2_nephi 29:11** (oral)
+  - before: For I command all men, both in the east / and in the west, / and in the north, and in the south, and in the islands of the sea, that they shall write the words which I speak unto them; for out of the books which shall be written I will judge the world, / every man according to their works, / according to that which is written.
+  - after : For I command all men, both in the east and in the west, and in the north, and in the south, / and in the islands of the sea, / that they shall write the words which I speak unto them; for out of the books which shall be written I will judge the world, / every man according to their works, / according to that which is written.
+- **2_nephi 30:1** (oral)
+  - before: And now behold, my beloved brethren, I would speak unto you; for I, Nephi, would not suffer that ye should suppose that ye are more righteous than the Gentiles shall be. / For behold, except ye shall keep the commandments of God / ye shall all likewise perish; / and because of the words which have been spoken ye need not suppose that the Gentiles are utterly destroyed.
+  - after : And now behold, my beloved brethren, I would speak unto you; for I, Nephi, would not suffer that ye should suppose that ye are more righteous than the Gentiles shall be. For behold, except ye shall keep the commandments of God / ye shall all likewise perish; / and because of the words which have been spoken ye need not suppose that the Gentiles are utterly destroyed.
+- **2_nephi 30:3** (oral)
+  - before: And now, I would prophesy somewhat more concerning the Jews and the Gentiles. / For after the book of which I have spoken shall come forth, / and be written unto the Gentiles, / and sealed up again unto the Lord, / there shall be many which shall believe the words which are written; / and they shall carry them forth unto the remnant of our seed.
+  - after : And now, I would prophesy somewhat more concerning the Jews and the Gentiles. / For after the book of which I have spoken shall come forth, / and be written unto the Gentiles, / and sealed up again unto the Lord, there shall be many which shall believe the words which are written; / and they shall carry them forth unto the remnant of our seed.
+- **2_nephi 30:11** (oral)
+  - before: And righteousness shall be the girdle of his loins, and faithfulness the girdle of his reins.
+  - after : And righteousness shall be the girdle of his loins, / and faithfulness the girdle of his reins.
+- **2_nephi 30:12** (oral)
+  - before: And then shall the wolf dwell with the lamb; / and the leopard shall lie down with the kid, / and the calf, and the young lion, and the fatling, together; / and a little child shall lead them.
+  - after : And then shall the wolf dwell with the lamb; / and the leopard shall lie down with the kid, and the calf, and the young lion, and the fatling, together; / and a little child shall lead them.
+- **2_nephi 30:17** (oral)
+  - before: There is nothing which is secret save it shall be revealed; / there is no work of darkness / save it shall be made manifest in the light; / and there is nothing which is sealed upon the earth / save it shall be loosed.
+  - after : There is nothing which is secret / save it shall be revealed; / there is no work of darkness / save it shall be made manifest in the light; / and there is nothing which is sealed upon the earth / save it shall be loosed.
+- **2_nephi 31:1** (oral)
+  - before: And now I, Nephi, / make an end of my prophesying unto you, my beloved brethren. / And I cannot write / but a few things, which I know must surely come to pass; / neither can I write / but a few of the words of my brother Jacob.
+  - after : And now I, Nephi, / make an end of my prophesying unto you, my beloved brethren. / And I cannot write but a few things, which I know must surely come to pass; / neither can I write but a few of the words of my brother Jacob.
+- **2_nephi 31:2** (oral)
+  - before: Wherefore, the things which I have written sufficeth me, save it be a few words which I must speak concerning the doctrine of Christ; / wherefore, I shall speak unto you plainly, according to the plainness of my prophesying.
+  - after : Wherefore, the things which I have written sufficeth me, / save it be a few words which I must speak concerning the doctrine of Christ; / wherefore, I shall speak unto you plainly, according to the plainness of my prophesying.
+- **2_nephi 31:5** (oral)
+  - before: And now, if the Lamb of God, he being holy, / should have need to be baptized by water, / to fulfil all righteousness, O then, / how much more need have we, being unholy, to be baptized, / yea, even by water!
+  - after : And now, if the Lamb of God, / he being holy, / should have need to be baptized by water, to fulfil all righteousness, / O then, how much more need have we, / being unholy, to be baptized, / yea, even by water!
+- **2_nephi 31:6** (oral)
+  - before: And now, I would ask of you, my beloved brethren, / wherein the Lamb of God did fulfil all righteousness / in being baptized by water?
+  - after : And now, I would ask of you, / my beloved brethren, wherein the Lamb of God did fulfil all righteousness / in being baptized by water?
+- **2_nephi 31:7** (oral)
+  - before: Know ye not that he was holy? / But notwithstanding he being holy, / he showeth unto the children of men that, according to the flesh he humbleth himself / before the Father, and witnesseth unto the Father that he would be obedient unto him in keeping his commandments.
+  - after : Know ye not that he was holy? / But notwithstanding he being holy, / he showeth unto the children of men that, according to the flesh he humbleth himself before the Father, / and witnesseth unto the Father that he would be obedient unto him in keeping his commandments.
+- **2_nephi 31:9** (oral)
+  - before: And again, it showeth unto the children of men / the straitness of the path, / and the narrowness of the gate, by which they should enter, / he having set the example before them.
+  - after : And again, it showeth unto the children of men the straitness of the path, / and the narrowness of the gate, by which they should enter, / he having set the example before them.
+- **2_nephi 31:10** (oral)
+  - before: And he said unto the children of men: / Follow thou me. / Wherefore, my beloved brethren, can we follow Jesus save / we shall be willing to keep the commandments of the Father?
+  - after : And he said unto the children of men: / Follow thou me. / Wherefore, my beloved brethren, can we follow Jesus / save we shall be willing to keep the commandments of the Father?
+- **2_nephi 31:14** (oral)
+  - before: But, behold, my beloved brethren, thus came the voice of the Son unto me, saying: / After ye have repented of your sins, / and witnessed unto the Father that ye are willing to keep my commandments, by the baptism of water, / and have received the baptism of fire and of the Holy Ghost, / and can speak with a new tongue, / yea, even with the tongue of angels, / and after this should deny me, / it would have been better for you that ye had not known me.
+  - after : But, behold, my beloved brethren, thus came the voice of the Son unto me, saying: / After ye have repented of your sins, / and witnessed unto the Father that ye are willing to keep my commandments, by the baptism of water, / and have received the baptism of fire and of the Holy Ghost, / and can speak with a new tongue, / yea, even with the tongue of angels, / and after this should deny me, it would have been better for you that ye had not known me.
+- **2_nephi 31:16** (oral)
+  - before: And now, my beloved brethren, I know by this that unless a man shall endure to the end, / in following the example of the Son of the living God, / he cannot be saved.
+  - after : And now, my beloved brethren, I know by this that unless a man shall endure to the end, in following the example of the Son of the living God, / he cannot be saved.
+- **2_nephi 31:17** (oral)
+  - before: Wherefore, do the things which I have told you I have seen that your Lord and your Redeemer should do; / for, for this cause have they been shown unto me, / that ye might know the gate by which ye should enter. / For the gate by which ye should enter is repentance and baptism by water; / and then cometh a remission of your sins by fire / and by the Holy Ghost.
+  - after : Wherefore, do the things which I have told you I have seen that your Lord and your Redeemer should do; / for, for this cause have they been shown unto me, / that ye might know the gate by which ye should enter. / For the gate by which ye should enter is repentance / and baptism by water; / and then cometh a remission of your sins by fire / and by the Holy Ghost.
+- **2_nephi 31:18** (oral)
+  - before: And then are ye in this strait and narrow path which leads to eternal life; / yea, ye have entered in by the gate; / ye have done according to the commandments of the Father and the Son; / and ye have received the Holy Ghost, which witnesses of the Father and the Son, unto the fulfilling of the promise which he hath made, / that if ye entered in by the way ye should receive.
+  - after : And then are ye in this strait and narrow path which leads to eternal life; / yea, ye have entered in by the gate; / ye have done according to the commandments of the Father and the Son; / and ye have received the Holy Ghost, / which witnesses of the Father / and the Son, unto the fulfilling of the promise which he hath made, that if ye entered in by the way / ye should receive.
+- **2_nephi 31:19** (oral)
+  - before: And now, my beloved brethren, / after ye have gotten into this strait and narrow path, / I would ask if all is done? / Behold, I say unto you, Nay; for ye have not come thus far save it / were by the word of Christ with unshaken faith in him, / relying wholly upon the merits of him who is mighty to save.
+  - after : And now, my beloved brethren, after ye have gotten into this strait and narrow path, / I would ask if all is done? / Behold, I say unto you, Nay; / for ye have not come thus far save it / were by the word of Christ with unshaken faith in him, relying wholly upon the merits of him who is mighty to save.
+- **2_nephi 31:21** (oral)
+  - before: And now, behold, my beloved brethren, this is the way; / and there is none other way nor name given under heaven whereby man can be saved in the kingdom of God. / And now, behold, this is the doctrine of Christ, / and the only and true doctrine of the Father, and of the Son, and of the Holy Ghost, / which is one God, without end. / Amen.
+  - after : And now, behold, my beloved brethren, this is the way; / and there is none other way nor name given under heaven whereby man can be saved in the kingdom of God. / And now, behold, this is the doctrine of Christ, / and the only and true doctrine of the Father, and of the Son, and of the Holy Ghost, which is one God, without end. / Amen.
+- **2_nephi 32:3** (oral)
+  - before: Angels speak by the power of the Holy Ghost; / wherefore, they speak the words of Christ. / Wherefore, I said unto you, feast upon the words of Christ; / for behold, the words of Christ will tell you all things what ye should do.
+  - after : Angels speak by the power of the Holy Ghost; / wherefore, they speak the words of Christ. / Wherefore, I said unto you, / feast upon the words of Christ; / for behold, the words of Christ will tell you all things what ye should do.
+- **2_nephi 32:4** (oral)
+  - before: Wherefore, now after I have spoken these words, / if ye cannot understand them / it will be because ye ask not, / neither do ye knock; / wherefore, ye are not brought into the light, / but must perish in the dark.
+  - after : Wherefore, now after I have spoken these words, / if ye cannot understand them / it will be because ye ask not, neither do ye knock; / wherefore, ye are not brought into the light, / but must perish in the dark.
+- **2_nephi 1:2** (silent)
+  - before: And he spake unto them concerning their rebellions upon the waters, and the mercies of God in sparing their lives, that they were not swallowed up in the sea.
+  - after : And he spake unto them concerning their rebellions upon the waters, / and the mercies of God in sparing their lives, / that they were not swallowed up in the sea.
+- **2_nephi 1:3** (silent)
+  - before: And he also spake unto them concerning the land of promise, which they had obtained--how merciful the Lord had been / in warning us that we should flee out of the land of Jerusalem.
+  - after : And he also spake unto them concerning the land of promise, which they had obtained--how merciful the Lord had been in warning us that we should flee / out of the land of Jerusalem.
+- **2_nephi 1:7** (silent)
+  - before: Wherefore, this land is consecrated unto him whom he shall bring. / And if it so be that they shall serve him according to the commandments which he hath given, it shall be a land of liberty unto them; / wherefore, they shall never be brought down into captivity; / if so, it shall be because of iniquity; for if iniquity shall abound cursed shall be the land for their sakes, / but unto the righteous it shall be blessed forever.
+  - after : Wherefore, this land is consecrated unto him whom he shall bring. / And if it so be that they shall serve him according to the commandments which he hath given, / it shall be a land of liberty unto them; / wherefore, they shall never be brought down into captivity; / if so, it shall be because of iniquity; / for if iniquity shall abound cursed shall be the land for their sakes, / but unto the righteous it shall be blessed forever.
+- **2_nephi 1:10** (silent)
+  - before: But behold, when the time cometh that they shall dwindle in unbelief, / after they have received so great blessings from the hand of the Lord / --having a knowledge of the creation of the earth, and all men, / knowing the great and marvelous works of the Lord from the creation of the world; / having power given them to do all things by faith; / having all the commandments from the beginning, / and having been brought by his infinite goodness into this precious land of promise / --behold, I say, if the day shall come that they will reject the Holy One of Israel, the true Messiah, their Redeemer and their God, / behold, the judgments of him that is just shall rest upon them.
+  - after : But behold, when the time cometh that they shall dwindle in unbelief, / after they have received so great blessings from the hand of the Lord / --having a knowledge of the creation of the earth, and all men, / knowing the great and marvelous works of the Lord from the creation of the world; / having power given them to do all things by faith; / having all the commandments from the beginning, / and having been brought by his infinite goodness into this precious land of promise / --behold, I say, if the day shall come that they will reject the Holy One of Israel, / the true Messiah, their Redeemer and their God, / behold, the judgments of him that is just shall rest upon them.
+- **2_nephi 1:17** (silent)
+  - before: My heart hath been weighed down with sorrow from time to time, / for I have feared, lest for the hardness of your hearts the Lord your God should come out / in the fulness of his wrath upon you, / that ye be cut off and destroyed forever;
+  - after : My heart hath been weighed down with sorrow from time to time, / for I have feared, lest for the hardness of your hearts the Lord your God / should come out in the fulness of his wrath upon you, / that ye be cut off and destroyed forever;
+- **2_nephi 1:19** (silent)
+  - before: O my sons, that these things might not come upon you, but that ye might be a choice and a favored people of the Lord. / But behold, his will be done; for his ways are righteousness forever.
+  - after : O my sons, that these things might not come upon you, but that ye might be a choice / and a favored people of the Lord. / But behold, his will be done; for his ways are righteousness forever.
+- **2_nephi 1:26** (silent)
+  - before: And ye have murmured because he hath been plain unto you. / Ye say that he hath used sharpness; / ye say that he hath been angry with you; / but behold, his sharpness was the sharpness of the power of the word of God, which was in him; / and that which ye call anger was the truth, according to that which is in God, which he could not restrain, manifesting boldly concerning your iniquities.
+  - after : And ye have murmured because he hath been plain unto you. / Ye say that he hath used sharpness; / ye say that he hath been angry with you; / but behold, his sharpness was the sharpness of the power of the word of God, which was in him; / and that which ye call anger was the truth, according to that which is in God, which he could not restrain, / manifesting boldly concerning your iniquities.
+- **2_nephi 1:28** (silent)
+  - before: And now my son, Laman, and also Lemuel and Sam, / and also my sons who are the sons of Ishmael, behold, if ye will hearken unto the voice of Nephi / ye shall not perish. / And if ye will hearken unto him I leave unto you a blessing, / yea, even my first blessing.
+  - after : And now my son, Laman, and also Lemuel and Sam, and also my sons who are the sons of Ishmael, / behold, if ye will hearken unto the voice of Nephi / ye shall not perish. / And if ye will hearken unto him I leave unto you a blessing, / yea, even my first blessing.
+- **2_nephi 2:9** (silent)
+  - before: Wherefore, he is the firstfruits unto God, inasmuch as he shall make intercession for all the children of men; / and they that believe in him shall be saved.
+  - after : Wherefore, he is the firstfruits unto God, / inasmuch as he shall make intercession for all the children of men; / and they that believe in him shall be saved.
+- **2_nephi 2:11** (silent)
+  - before: For it must needs be, that there is an opposition in all things. / If not so, my firstborn in the wilderness, righteousness could not be brought to pass, / neither wickedness, neither holiness nor misery, neither good nor bad. / Wherefore, all things must needs be a compound in one; / wherefore, if it should be one body / it must needs remain as dead, having no life neither death, nor corruption nor incorruption, happiness nor misery, neither sense nor insensibility.
+  - after : For it must needs be, that there is an opposition in all things. / If not so, my firstborn in the wilderness, / righteousness could not be brought to pass, neither wickedness, neither holiness nor misery, neither good nor bad. / Wherefore, all things must needs be a compound in one; / wherefore, if it should be one body / it must needs remain as dead, having no life neither death, nor corruption nor incorruption, happiness nor misery, neither sense nor insensibility.
+- **2_nephi 2:13** (silent)
+  - before: And if ye shall say there is no law, / ye shall also say there is no sin. / If ye shall say there is no sin, / ye shall also say there is no righteousness. / And if there be no righteousness there be no happiness. / And if there be no righteousness nor happiness / there be no punishment nor misery. / And if these things are not there is no God. / And if there is no God / we are not, / neither the earth; / for there could have been no creation of things, / neither to act nor to be acted upon; / wherefore, all things must have vanished away.
+  - after : And if ye shall say there is no law, / ye shall also say there is no sin. / If ye shall say there is no sin, / ye shall also say there is no righteousness. / And if there be no righteousness there be no happiness. / And if there be no righteousness nor happiness / there be no punishment nor misery. / And if these things are not there is no God. / And if there is no God / we are not, / neither the earth; / for there could have been no creation of things, neither to act nor to be acted upon; / wherefore, all things must have vanished away.
+- **2_nephi 2:15** (silent)
+  - before: And to bring about his eternal purposes in the end of man, / after he had created our first parents, and the beasts of the field / and the fowls of the air, and in fine, all things which are created, / it must needs be that there was an opposition; / even the forbidden fruit in opposition to the tree of life; / the one being sweet and the other bitter.
+  - after : And to bring about his eternal purposes in the end of man, / after he had created our first parents, and the beasts of the field / and the fowls of the air, / and in fine, all things which are created, / it must needs be that there was an opposition; / even the forbidden fruit in opposition to the tree of life; / the one being sweet and the other bitter.
+- **2_nephi 2:22** (silent)
+  - before: And now, behold, if Adam had not transgressed / he would not have fallen, / but he would have remained in the garden of Eden. / And all things which were created must have remained in the same state / in which they were after they were created; / and they must have remained forever, and had no end.
+  - after : And now, behold, if Adam had not transgressed / he would not have fallen, / but he would have remained in the garden of Eden. / And all things which were created must have remained in the same state in which they were / after they were created; / and they must have remained forever, and had no end.
+- **2_nephi 2:26** (silent)
+  - before: And the Messiah cometh in the fulness of time, that he may redeem the children of men from the fall. / And because that they are redeemed from the fall / they have become free forever, knowing good from evil; / to act for themselves and not to be acted upon, / save it be by the punishment of the law at the great and last day, according to the commandments which God hath given.
+  - after : And the Messiah cometh in the fulness of time, that he may redeem the children of men from the fall. / And because that they are redeemed from the fall / they have become free forever, knowing good from evil; / to act for themselves and not to be acted upon, save it be by the punishment of the law at the great and last day, according to the commandments which God hath given.
+- **2_nephi 3:2** (silent)
+  - before: And may the Lord consecrate also unto thee this land, which is a most precious land, for thine inheritance and the inheritance of thy seed with thy brethren, for thy security forever, / if it so be that ye shall keep the commandments of the Holy One of Israel.
+  - after : And may the Lord consecrate also unto thee this land, which is a most precious land, / for thine inheritance and the inheritance of thy seed with thy brethren, for thy security forever, / if it so be that ye shall keep the commandments of the Holy One of Israel.
+- **2_nephi 3:3** (silent)
+  - before: And now, Joseph, my last-born, / whom I have brought out of the wilderness of mine afflictions, may the Lord bless thee forever, / for thy seed shall not utterly be destroyed.
+  - after : And now, Joseph, my last-born, whom I have brought out of the wilderness of mine afflictions, / may the Lord bless thee forever, / for thy seed shall not utterly be destroyed.
+- **2_nephi 3:7** (silent)
+  - before: Yea, Joseph truly said: / Thus saith the Lord unto me: / A choice seer will I raise up out of the fruit of thy loins; / and he shall be esteemed highly among the fruit of thy loins. / And unto him will I give commandment that he shall do a work for the fruit of thy loins, / his brethren, which shall be of great worth unto them, / even to the bringing of them to the knowledge of the covenants which I have made with thy fathers.
+  - after : Yea, Joseph truly said: / Thus saith the Lord unto me: / A choice seer will I raise up out of the fruit of thy loins; / and he shall be esteemed highly among the fruit of thy loins. / And unto him / will I give commandment that he shall do a work for the fruit of thy loins, his brethren, which shall be of great worth unto them, / even to the bringing of them to the knowledge of the covenants which I have made with thy fathers.
+- **2_nephi 3:11** (silent)
+  - before: But a seer will I raise up out of the fruit of thy loins; / and unto him will I give power to bring forth my word unto the seed of thy loins-- / and not to the bringing forth my word only, / saith the Lord, / but to the convincing them of my word, which shall have already gone forth among them.
+  - after : But a seer will I raise up out of the fruit of thy loins; / and unto him will I give power to bring forth my word unto the seed of thy loins-- / and not to the bringing forth my word only, / saith the Lord, but to the convincing them of my word, which shall have already gone forth among them.
+- **2_nephi 3:12** (silent)
+  - before: Wherefore, the fruit of thy loins shall write; / and the fruit of the loins of Judah shall write; / and that which shall be written by the fruit of thy loins, and also that which shall be written by the fruit of the loins of Judah, shall grow together, / unto the confounding of false doctrines / and laying down of contentions, / and establishing peace among the fruit of thy loins, / and bringing them to the knowledge of their fathers in the latter days, and also to the knowledge of my covenants, / saith the Lord.
+  - after : Wherefore, the fruit of thy loins shall write; / and the fruit of the loins of Judah shall write; / and that which shall be written by the fruit of thy loins, and also that which shall be written by the fruit of the loins of Judah, shall grow together, / unto the confounding of false doctrines and laying down of contentions, / and establishing peace among the fruit of thy loins, / and bringing them to the knowledge of their fathers in the latter days, / and also to the knowledge of my covenants, / saith the Lord.
+- **2_nephi 3:14** (silent)
+  - before: And thus prophesied Joseph, saying: / Behold, that seer will the Lord bless; / and they that seek to destroy him / shall be confounded; / for this promise, which I have obtained of the Lord, of the fruit of my loins, shall be fulfilled. / Behold, I am sure of the fulfilling of this promise;
+  - after : And thus prophesied Joseph, saying: / Behold, that seer will the Lord bless; / and they that seek to destroy him shall be confounded; / for this promise, which I have obtained of the Lord, of the fruit of my loins, shall be fulfilled. / Behold, I am sure of the fulfilling of this promise;
+- **2_nephi 3:15** (silent)
+  - before: And his name shall be called after me; / and it shall be after the name of his father. / And he shall be like unto me; / for the thing, which the Lord shall bring forth by his hand, / by the power of the Lord shall bring my people unto salvation.
+  - after : And his name shall be called after me; / and it shall be after the name of his father. / And he shall be like unto me; / for the thing, which the Lord shall bring forth by his hand, by the power of the Lord shall bring my people unto salvation.
+- **2_nephi 4:3** (silent)
+  - before: Wherefore, after my father had made an end of speaking concerning the prophecies of Joseph, / he called the children of Laman, his sons, and his daughters, and said unto them: / Behold, my sons, and my daughters, who are the sons and the daughters of my firstborn, I would that ye should give ear unto my words.
+  - after : Wherefore, after my father had made an end of speaking concerning the prophecies of Joseph, / he called the children of Laman, his sons, and his daughters, and said unto them: / Behold, my sons, and my daughters, who are the sons and the daughters of my firstborn, / I would that ye should give ear unto my words.
+- **2_nephi 4:9** (silent)
+  - before: And he spake unto them, saying: / Behold, my sons and my daughters, who are the sons and the daughters of my second son; behold I leave unto you the same blessing which I left / unto the sons and daughters of Laman; / wherefore, thou shalt not utterly be destroyed; / but in the end thy seed shall be blessed.
+  - after : And he spake unto them, saying: / Behold, my sons and my daughters, who are the sons and the daughters of my second son; / behold I leave unto you the same blessing which I left unto the sons and daughters of Laman; / wherefore, thou shalt not utterly be destroyed; / but in the end thy seed shall be blessed.
+- **2_nephi 4:12** (silent)
+  - before: And it came to pass after my father, Lehi, had spoken unto all his household, according to the feelings of his heart and the Spirit of the Lord which was in him, / he waxed old. / And it came to pass that he died, and was buried.
+  - after : And it came to pass after my father, Lehi, had spoken unto all his household, according to the feelings of his heart and the Spirit of the Lord / which was in him, he waxed old. / And it came to pass that he died, and was buried.
+- **2_nephi 4:14** (silent)
+  - before: For I, Nephi, was constrained to speak unto them, according to his word; / for I had spoken many things unto them, and also my father, / before his death; many of which sayings are written upon mine other plates; for a more history part are written upon mine other plates.
+  - after : For I, Nephi, was constrained to speak unto them, according to his word; / for I had spoken many things unto them, and also my father, / before his death; many of which sayings are written upon mine other plates; / for a more history part are written upon mine other plates.
+- **2_nephi 4:15** (silent)
+  - before: And upon these I write the things of my soul, / and many of the scriptures which are engraven upon the plates of brass. For / my soul delighteth in the scriptures, / and my heart pondereth them, and writeth them for the learning and the profit of my children.
+  - after : And upon these I write the things of my soul, / and many of the scriptures which are engraven upon the plates of brass. / For my soul delighteth in the scriptures, / and my heart pondereth them, and writeth them for the learning and the profit of my children.
+- **2_nephi 4:27** (silent)
+  - before: And why should I yield to sin, because of my flesh? / Yea, why should I give way to temptations, that the evil one have place in my heart to destroy my peace / and afflict my soul? / Why am I angry because of mine enemy?
+  - after : And why should I yield to sin, because of my flesh? / Yea, why should I give way to temptations, / that the evil one have place in my heart to destroy my peace and afflict my soul? / Why am I angry because of mine enemy?
+- **2_nephi 5:1** (silent)
+  - before: Behold, it came to pass that I, Nephi, did cry much unto the Lord my God, because of the anger of my brethren.
+  - after : Behold, it came to pass that I, Nephi, did cry much unto the Lord / my God, because of the anger of my brethren.
+- **2_nephi 5:3** (silent)
+  - before: Yea, they did murmur against me, saying: / Our younger brother thinks to rule over us; / and we have had much trial because of him; / wherefore, now let us slay him, that we may not be afflicted more because of his words. / For behold, we will not have him to be our ruler; / for it belongs unto us, who are the elder brethren, / to rule over this people.
+  - after : Yea, they did murmur against me, saying: / Our younger brother thinks to rule over us; / and we have had much trial because of him; / wherefore, now let us slay him, that we may not be afflicted more because of his words. / For behold, we will not have him to be our ruler; / for it belongs unto us, who are the elder brethren, to rule over this people.
+- **2_nephi 5:6** (silent)
+  - before: Wherefore, it came to pass that I, Nephi, did take my family, and also Zoram and his family, and Sam, / mine elder brother / and his family, and Jacob and Joseph, my younger brethren, and also my sisters, and all those who would go with me. / And all those who would go with me were those who believed in the warnings and the revelations of God; / wherefore, they did hearken unto my words.
+  - after : Wherefore, it came to pass that I, Nephi, did take my family, and also Zoram and his family, and Sam, / mine elder brother and his family, and Jacob and Joseph, / my younger brethren, and also my sisters, and all those who would go with me. / And all those who would go with me were those who believed in the warnings and the revelations of God; / wherefore, they did hearken unto my words.
+- **2_nephi 5:15** (silent)
+  - before: And I did teach my people to build buildings, / and to work in all manner of wood, and of iron, and of copper, and of brass, and of steel, / and of gold, and of silver, and of precious ores, which were in great abundance.
+  - after : And I did teach my people to build buildings, / and to work in all manner of wood, and of iron, and of copper, / and of brass, and of steel, and of gold, and of silver, / and of precious ores, which were in great abundance.
+- **2_nephi 5:16** (silent)
+  - before: And I, Nephi, did build a temple; / and I did construct it / after the manner of the temple of Solomon save it were not built of so many precious things; / for they were not to be found upon the land, / wherefore, it could not be built like unto Solomon's temple. / But the manner of the construction was like unto the temple of Solomon; / and the workmanship thereof was exceedingly fine.
+  - after : And I, Nephi, did build a temple; / and I did construct it after the manner of the temple of Solomon / save it were not built of so many precious things; for they were not to be found upon the land, / wherefore, it could not be built like unto Solomon's temple. / But the manner of the construction was like unto the temple of Solomon; / and the workmanship thereof was exceedingly fine.
+- **2_nephi 5:25** (silent)
+  - before: And the Lord God said unto me: / They shall be a scourge unto thy seed, to stir them up in remembrance of me; / and inasmuch as they will not remember me, and hearken unto my words, they shall scourge them / even unto destruction.
+  - after : And the Lord God said unto me: / They shall be a scourge unto thy seed, to stir them up in remembrance of me; / and inasmuch as they will not remember me, and hearken unto my words, / they shall scourge them / even unto destruction.
+- **2_nephi 6:2** (silent)
+  - before: Behold, my beloved brethren, I, Jacob, / having been called of God, and ordained after the manner of his holy order, / and having been consecrated by my brother Nephi, unto whom ye look as a king or a protector, / and on whom ye depend for safety, / behold ye know that I have spoken unto you exceedingly many things.
+  - after : Behold, my beloved brethren, I, Jacob, having been called of God, and ordained after the manner of his holy order, / and having been consecrated by my brother Nephi, unto whom ye look as a king or a protector, / and on whom ye depend for safety, / behold ye know that I have spoken unto you exceedingly many things.
+- **2_nephi 6:6** (silent)
+  - before: And now, these are the words: / Thus saith the Lord God: / Behold, I will lift up mine hand to the Gentiles, and set up my standard to the people; / and they shall bring thy sons in their arms, / and thy daughters shall be carried upon their shoulders.
+  - after : And now, these are the words: / Thus saith the Lord God: / Behold, I will lift up mine hand to the Gentiles, / and set up my standard to the people; / and they shall bring thy sons in their arms, / and thy daughters shall be carried upon their shoulders.
+- **2_nephi 6:11** (silent)
+  - before: Wherefore, after they are driven to and fro, for thus saith the angel, / many shall be afflicted in the flesh, and shall not be suffered to perish, / because of the prayers of the faithful; / they shall be scattered, and smitten, and hated; / nevertheless, the Lord will be merciful unto them, that when they shall come to the knowledge of their Redeemer, / they shall be gathered together again to the lands of their inheritance.
+  - after : Wherefore, after they are driven to and fro, / for thus saith the angel, many shall be afflicted in the flesh, and shall not be suffered to perish, / because of the prayers of the faithful; / they shall be scattered, and smitten, and hated; / nevertheless, the Lord will be merciful unto them, that when they shall come to the knowledge of their Redeemer, / they shall be gathered together again to the lands of their inheritance.
+- **2_nephi 6:14** (silent)
+  - before: And behold, according to the words of the prophet, / the Messiah will set himself again the second time to recover them; / wherefore, he will manifest himself unto them in power / and great glory, unto the destruction of their enemies, when that day cometh / when they shall believe in him; / and none will he destroy that believe in him.
+  - after : And behold, according to the words of the prophet, / the Messiah will set himself again the second time to recover them; / wherefore, he will manifest himself unto them in power / and great glory, unto the destruction of their enemies, when that day cometh when they shall believe in him; / and none will he destroy that believe in him.
+- **2_nephi 6:18** (silent)
+  - before: And I will feed them that oppress thee, with their own flesh; / and they shall be drunken with their own blood as with sweet wine; / and all flesh shall know that I the Lord am thy Savior and thy Redeemer, / the Mighty One of Jacob.
+  - after : And I will feed them that oppress thee, with their own flesh; / and they shall be drunken with their own blood as with sweet wine; / and all flesh shall know that I the Lord / am thy Savior and thy Redeemer, the Mighty One of Jacob.
+- **2_nephi 7:2** (silent)
+  - before: Wherefore, when I came, there was no man; / when I called, yea, there was none to answer. / O house of Israel, is my hand shortened at all that it cannot redeem, / or have I no power to deliver? / Behold, at my rebuke I dry up the sea, / I make their rivers a wilderness and their fish to stink because the waters are dried up, / and they die because of thirst.
+  - after : Wherefore, when I came, there was no man; / when I called, yea, there was none to answer. / O house of Israel, is my hand shortened at all / that it cannot redeem, / or have I no power to deliver? / Behold, at my rebuke I dry up the sea, / I make their rivers a wilderness and their fish to stink because the waters are dried up, / and they die because of thirst.
+- **2_nephi 7:4** (silent)
+  - before: The Lord God hath given me the tongue of the learned, that I should know how / to speak a word in season unto thee, O house of Israel. / When ye are weary he waketh morning by morning. / He waketh mine ear to hear as the learned.
+  - after : The Lord God hath given me the tongue of the learned, / that I should know how to speak a word in season unto thee, O house of Israel. / When ye are weary he waketh morning by morning. / He waketh mine ear to hear as the learned.
+- **2_nephi 8:10** (silent)
+  - before: Art thou not he who hath dried the sea, the waters of the great deep; that hath made the depths of the sea / a way for the ransomed / to pass over?
+  - after : Art thou not he who hath dried the sea, the waters of the great deep; that hath made the depths of the sea a way for the ransomed to pass over?
+- **2_nephi 8:12** (silent)
+  - before: I am he; / yea, I am he that comforteth you. / Behold, who art thou, that thou shouldst be afraid of man, who shall die, / and of the son of man, who shall be made like unto grass?
+  - after : I am he; / yea, I am he that comforteth you. / Behold, who art thou, / that thou shouldst be afraid of man, who shall die, / and of the son of man, who shall be made like unto grass?
+- **2_nephi 8:17** (silent)
+  - before: Awake, awake, stand up, / O Jerusalem, which hast drunk at the hand of the Lord the cup of his fury-- / thou hast drunken the dregs of the cup of trembling wrung out--
+  - after : Awake, awake, stand up, O Jerusalem, / which hast drunk at the hand of the Lord the cup of his fury-- / thou hast drunken the dregs of the cup of trembling wrung out--
+- **2_nephi 9:1** (silent)
+  - before: And now, my beloved brethren, I have read these things that ye might know concerning the covenants of the Lord that he has covenanted / with all the house of Israel--
+  - after : And now, my beloved brethren, I have read these things / that ye might know concerning the covenants of the Lord that he has covenanted with all the house of Israel--
+- **2_nephi 9:7** (silent)
+  - before: Wherefore, it must needs be an infinite atonement-- / save it should be an infinite atonement this corruption could not put on incorruption. / Wherefore, the first judgment which came upon man must needs have remained to an endless duration. / And if so, this flesh must have laid down to rot and to crumble to its mother earth, / to rise no more.
+  - after : Wherefore, it must needs be an infinite atonement-- / save it should be an infinite atonement / this corruption could not put on incorruption. / Wherefore, the first judgment which came upon man must needs have remained to an endless duration. / And if so, this flesh must have laid down to rot and to crumble to its mother earth, / to rise no more.
+- **2_nephi 9:15** (silent)
+  - before: And it shall come to pass that when all men shall have passed from this first death unto life, / insomuch as they have become immortal, / they must appear before the judgment-seat of the Holy One of Israel; / and then cometh the judgment, / and then must they be judged according to the holy judgment of God.
+  - after : And it shall come to pass that when all men shall have passed from this first death unto life, insomuch as they have become immortal, / they must appear before the judgment-seat of the Holy One of Israel; and then cometh the judgment, / and then must they be judged according to the holy judgment of God.
+- **2_nephi 9:16** (silent)
+  - before: And assuredly, as the Lord liveth, for the Lord God hath spoken it, / and it is his eternal word, which cannot pass away, / that they who are righteous shall be righteous still, / and they who are filthy shall be filthy still; / wherefore, they who are filthy are the devil and his angels; / and they shall go away into everlasting fire, prepared for them; / and their torment is as a lake of fire and brimstone, whose flame ascendeth up forever / and ever and has no end.
+  - after : And assuredly, as the Lord liveth, for the Lord God hath spoken it, / and it is his eternal word, which cannot pass away, / that they who are righteous shall be righteous still, / and they who are filthy shall be filthy still; / wherefore, they who are filthy are the devil and his angels; / and they shall go away into everlasting fire, prepared for them; / and their torment is as a lake of fire and brimstone, whose flame ascendeth up forever and ever / and has no end.
+- **2_nephi 9:22** (silent)
+  - before: And he suffereth this that the resurrection might pass upon all men, that all might stand before him at the great and judgment day.
+  - after : And he suffereth this that the resurrection might pass upon all men, / that all might stand before him at the great and judgment day.
+- **2_nephi 9:23** (silent)
+  - before: And he commandeth all men that they must repent, and be baptized in his name, / having perfect faith in the Holy One of Israel, / or they cannot be saved in the kingdom of God.
+  - after : And he commandeth all men that they must repent, / and be baptized in his name, / having perfect faith in the Holy One of Israel, / or they cannot be saved in the kingdom of God.
+- **2_nephi 9:26** (silent)
+  - before: For the atonement / satisfieth the demands of his justice upon all those who have not the law given to them, that they are delivered from that awful monster, death and hell, / and the devil, / and the lake of fire and brimstone, which is endless torment; / and they are restored to that God who gave them breath, which is the Holy One of Israel.
+  - after : For the atonement satisfieth the demands of his justice upon all those who have not the law given to them, / that they are delivered from that awful monster, / death and hell, and the devil, and the lake of fire and brimstone, which is endless torment; / and they are restored to that God who gave them breath, which is the Holy One of Israel.
+- **2_nephi 9:33** (silent)
+  - before: Wo unto the uncircumcised of heart, for a knowledge of their iniquities shall smite them at the last day.
+  - after : Wo unto the uncircumcised of heart, / for a knowledge of their iniquities shall smite them at the last day.
+- **2_nephi 9:37** (silent)
+  - before: Yea, wo unto those that worship idols, for the devil of all devils delighteth in them.
+  - after : Yea, wo unto those that worship idols, / for the devil of all devils delighteth in them.
+- **2_nephi 9:42** (silent)
+  - before: And whoso knocketh, to him will he open; / and the wise, and the learned, and they that are rich, who are puffed up because of their learning, and their wisdom, and their riches-- / yea, they are they whom he despiseth; / and save they shall cast these things away, / and consider themselves fools before God, / and come down in the depths of humility, / he will not open unto them.
+  - after : And whoso knocketh, to him will he open; / and the wise, and the learned, and they that are rich, who are puffed up because of their learning, / and their wisdom, and their riches--yea, they are they whom he despiseth; / and save they shall cast these things away, / and consider themselves fools before God, / and come down in the depths of humility, / he will not open unto them.
+- **2_nephi 9:51** (silent)
+  - before: Wherefore, do not spend money for that which is of no worth, / nor your labor for that which cannot satisfy. / Hearken diligently unto me, and remember the words which I have spoken; / and come unto the Holy One of Israel, and feast upon that which perisheth not, / neither can be corrupted, and let your soul delight in fatness.
+  - after : Wherefore, do not spend money for that which is of no worth, nor your labor for that which cannot satisfy. / Hearken diligently unto me, and remember the words which I have spoken; / and come unto the Holy One of Israel, / and feast upon that which perisheth not, / neither can be corrupted, and let your soul delight in fatness.
+- **2_nephi 9:53** (silent)
+  - before: And behold how great the covenants of the Lord, / and how great his condescensions unto the children of men; / and because of his greatness, and his grace and mercy, / he has promised unto us that our seed shall not utterly be destroyed, according to the flesh, / but that he would preserve them; / and in future generations they shall become a righteous branch unto the house of Israel.
+  - after : And behold how great the covenants of the Lord, / and how great his condescensions unto the children of men; / and because of his greatness, / and his grace and mercy, he has promised unto us that our seed shall not utterly be destroyed, according to the flesh, / but that he would preserve them; / and in future generations they shall become a righteous branch unto the house of Israel.
+- **2_nephi 10:3** (silent)
+  - before: Wherefore, as I said unto you, it must needs be expedient that Christ--for in the last night the angel spake unto me that this should be his name--should come among the Jews, / among those who are the more wicked part of the world; / and they shall crucify him--for thus it behooveth our God, / and there is none other nation on earth that would crucify their God.
+  - after : Wherefore, as I said unto you, it must needs be expedient that Christ-- / for in the last night the angel spake unto me that this should be his name-- / should come among the Jews, among those who are the more wicked part of the world; / and they shall crucify him--for thus it behooveth our God, / and there is none other nation on earth that would crucify their God.
+- **2_nephi 10:14** (silent)
+  - before: For he that raiseth up a king against me shall perish, for I, the Lord, the king of heaven, / will be their king, / and I will be a light unto them forever, / that hear my words.
+  - after : For he that raiseth up a king against me shall perish, / for I, the Lord, the king of heaven, will be their king, / and I will be a light unto them forever, / that hear my words.
+- **2_nephi 10:18** (silent)
+  - before: Wherefore, my beloved brethren, thus saith our God: / I will afflict thy seed by the hand of the Gentiles; / nevertheless, I will soften the hearts of the Gentiles, that they shall be like unto a father to them; / wherefore, the Gentiles shall be blessed and numbered among the house of Israel.
+  - after : Wherefore, my beloved brethren, thus saith our God: / I will afflict thy seed by the hand of the Gentiles; / nevertheless, I will soften the hearts of the Gentiles, / that they shall be like unto a father to them; / wherefore, the Gentiles shall be blessed and numbered among the house of Israel.
+- **2_nephi 10:19** (silent)
+  - before: Wherefore, I will consecrate this land unto thy seed, / and them who shall be numbered among thy seed, forever, for the land of their inheritance; / for it is a choice land, / saith God unto me, above all other lands, / wherefore I will have all men that dwell thereon / that they shall worship me, saith God.
+  - after : Wherefore, I will consecrate this land unto thy seed, / and them who shall be numbered among thy seed, forever, for the land of their inheritance; / for it is a choice land, / saith God unto me, above all other lands, / wherefore I will have all men that dwell thereon that they shall worship me, saith God.
+- **2_nephi 10:20** (silent)
+  - before: And now, my beloved brethren, / seeing that our merciful God has given us so great knowledge concerning these things, / let us remember him, and lay aside our sins, / and not hang down our heads, / for we are not cast off; / nevertheless, we have been driven out of the land of our inheritance; / but we have been led to a better land, / for the Lord has made the sea our path, / and we are upon an isle of the sea.
+  - after : And now, my beloved brethren, seeing that our merciful God has given us so great knowledge concerning these things, let us remember him, / and lay aside our sins, / and not hang down our heads, / for we are not cast off; / nevertheless, we have been driven out of the land of our inheritance; / but we have been led to a better land, / for the Lord has made the sea our path, / and we are upon an isle of the sea.
+- **2_nephi 10:24** (silent)
+  - before: Wherefore, my beloved brethren, reconcile yourselves to the will of God, / and not to the will of the devil and the flesh; / and remember, after ye are reconciled unto God, that it is only in and through the grace of God that ye are saved.
+  - after : Wherefore, my beloved brethren, reconcile yourselves to the will of God, / and not to the will of the devil and the flesh; and remember, / after ye are reconciled unto God, / that it is only in and through the grace of God that ye are saved.
+- **2_nephi 11:1** (silent)
+  - before: And now, Jacob spake many more things to my people at that time; / nevertheless only these things have I caused to be written, for the things which I have written sufficeth me.
+  - after : And now, Jacob spake many more things to my people at that time; / nevertheless only these things have I caused to be written, / for the things which I have written sufficeth me.
+- **2_nephi 11:2** (silent)
+  - before: And now I, Nephi, write more of the words of Isaiah, for my soul delighteth in his words. / For I will liken his words unto my people, / and I will send them forth unto all my children, / for he verily saw my Redeemer, even as I have seen him.
+  - after : And now I, Nephi, write more of the words of Isaiah, / for my soul delighteth in his words. / For I will liken his words unto my people, / and I will send them forth unto all my children, / for he verily saw my Redeemer, even as I have seen him.
+- **2_nephi 11:6** (silent)
+  - before: And my soul delighteth in proving unto my people that / save Christ should come all men must perish.
+  - after : And my soul delighteth in proving unto my people that save Christ should come / all men must perish.
+- **2_nephi 11:8** (silent)
+  - before: And now I write some of the words of Isaiah, that whoso of my people shall see these words may lift up their hearts / and rejoice for all men. / Now these are the words, / and ye may liken them unto you and unto all men.
+  - after : And now I write some of the words of Isaiah, / that whoso of my people shall see these words may lift up their hearts and rejoice for all men. / Now these are the words, / and ye may liken them unto you and unto all men.
+- **2_nephi 12:3** (silent)
+  - before: And many people shall go and say, Come ye, and let us go up to the mountain of the Lord, / to the house of the God of Jacob; / and he will teach us of his ways, / and we will walk in his paths; for out of Zion shall go forth the law, / and the word of the Lord from Jerusalem.
+  - after : And many people shall go and say, / Come ye, and let us go up to the mountain of the Lord, / to the house of the God of Jacob; / and he will teach us of his ways, / and we will walk in his paths; for out of Zion shall go forth the law, / and the word of the Lord from Jerusalem.
+- **2_nephi 12:8** (silent)
+  - before: Their land is also full of idols; / they worship the work of their own hands, that which their own fingers have made.
+  - after : Their land is also full of idols; / they worship the work of their own hands, / that which their own fingers have made.
+- **2_nephi 12:10** (silent)
+  - before: O ye wicked ones, enter into the rock, / and hide thee in the dust, / for the fear of the Lord and the glory of his majesty shall smite thee.
+  - after : O ye wicked ones, enter into the rock, and hide thee in the dust, / for the fear of the Lord and the glory of his majesty shall smite thee.
+- **2_nephi 12:20** (silent)
+  - before: In that day a man shall cast his idols of silver, / and his idols of gold, which he hath made for himself to worship, to the moles and to the bats;
+  - after : In that day a man shall cast his idols of silver, / and his idols of gold, which he hath made for himself to worship, / to the moles and to the bats;
+- **2_nephi 12:21** (silent)
+  - before: To go into the clefts of the rocks, / and into the tops of the ragged rocks, for the fear of the Lord / shall come upon them / and the majesty of his glory shall smite them, / when he ariseth to shake terribly the earth.
+  - after : To go into the clefts of the rocks, and into the tops of the ragged rocks, / for the fear of the Lord shall come upon them / and the majesty of his glory shall smite them, / when he ariseth to shake terribly the earth.
+- **2_nephi 14:5** (silent)
+  - before: And the Lord will create upon every dwelling-place of mount Zion, / and upon her assemblies, a cloud and smoke by day and the shining of a flaming fire by night; / for upon all the glory of Zion shall be a defence.
+  - after : And the Lord will create upon every dwelling-place of mount Zion, and upon her assemblies, a cloud and smoke by day / and the shining of a flaming fire by night; / for upon all the glory of Zion shall be a defence.
+- **2_nephi 14:6** (silent)
+  - before: And there shall be a tabernacle for a shadow in the daytime from the heat, / and for a place of refuge, and a covert from storm and from rain.
+  - after : And there shall be a tabernacle for a shadow in the daytime from the heat, / and for a place of refuge, / and a covert from storm and from rain.
+- **2_nephi 15:3** (silent)
+  - before: And now, O inhabitants of Jerusalem, and men of Judah, judge, I pray you, betwixt me and my vineyard.
+  - after : And now, O inhabitants of Jerusalem, and men of Judah, judge, / I pray you, betwixt me and my vineyard.
+- **2_nephi 15:9** (silent)
+  - before: In mine ears, said the Lord of Hosts, of a truth many houses shall be desolate, / and great and fair cities without inhabitant.
+  - after : In mine ears, said the Lord of Hosts, of a truth many houses shall be desolate, and great and fair cities without inhabitant.
+- **2_nephi 15:12** (silent)
+  - before: And the harp, and the viol, the tabret, and pipe, and wine are in their feasts; / but they regard not the work of the Lord, / neither consider the operation of his hands.
+  - after : And the harp, and the viol, the tabret, and pipe, and wine are in their feasts; / but they regard not the work of the Lord, neither consider the operation of his hands.
+- **2_nephi 15:18** (silent)
+  - before: Wo unto them that draw iniquity with cords of vanity, and sin / as it were with a cart rope;
+  - after : Wo unto them that draw iniquity with cords of vanity, and sin as it were with a cart rope;
+- **2_nephi 15:28** (silent)
+  - before: Whose arrows shall be sharp, / and all their bows bent, / and their horses' hoofs shall be counted like flint, and their wheels like a whirlwind, / their roaring like a lion.
+  - after : Whose arrows shall be sharp, / and all their bows bent, / and their horses' hoofs shall be counted like flint, and their wheels like a whirlwind, their roaring like a lion.
+- **2_nephi 16:11** (silent)
+  - before: Then said I: / Lord, / how long? / And he said: / Until the cities be wasted without inhabitant, and the houses without man, / and the land be utterly desolate;
+  - after : Then said I: / Lord, how long? / And he said: / Until the cities be wasted without inhabitant, and the houses without man, / and the land be utterly desolate;
+- **2_nephi 17:1** (silent)
+  - before: And it came to pass in the days of Ahaz the son of Jotham, the son of Uzziah, king of Judah, that Rezin, king of Syria, and Pekah / the son of Remaliah, king of Israel, / went up toward Jerusalem to war against it, / but could not prevail against it.
+  - after : And it came to pass in the days of Ahaz / the son of Jotham, the son of Uzziah, king of Judah, that Rezin, king of Syria, and Pekah the son of Remaliah, king of Israel, / went up toward Jerusalem / to war against it, / but could not prevail against it.
+- **2_nephi 17:3** (silent)
+  - before: Then said the Lord unto Isaiah: / Go forth now to meet Ahaz, thou and Shearjashub thy son, / at the end of the conduit of the upper pool in the highway of the fuller's field;
+  - after : Then said the Lord unto Isaiah: / Go forth now to meet Ahaz, / thou and Shearjashub thy son, / at the end of the conduit of the upper pool in the highway of the fuller's field;
+- **2_nephi 17:4** (silent)
+  - before: And say unto him: / Take heed, and be quiet; fear not, / neither be faint-hearted for the two tails of these smoking firebrands, for the fierce anger of Rezin with Syria, / and of the son of Remaliah.
+  - after : And say unto him: / Take heed, and be quiet; / fear not, neither be faint-hearted for the two tails of these smoking firebrands, / for the fierce anger of Rezin with Syria, / and of the son of Remaliah.
+- **2_nephi 17:8** (silent)
+  - before: For the head of Syria is Damascus, and the head of Damascus, Rezin; / and within threescore and five years shall Ephraim be broken that it be not a people.
+  - after : For the head of Syria is Damascus, and the head of Damascus, Rezin; / and within threescore and five years shall Ephraim be broken / that it be not a people.
+- **2_nephi 17:17** (silent)
+  - before: The Lord shall bring upon thee, and upon thy people, and upon thy father's house, / days that have not come from the day that Ephraim departed from Judah, / the king of Assyria.
+  - after : The Lord shall bring upon thee, and upon thy people, / and upon thy father's house, days that have not come from the day that Ephraim departed from Judah, / the king of Assyria.
+- **2_nephi 17:20** (silent)
+  - before: In the same day / shall the Lord shave / with a razor that is hired, by them beyond the river, by the king of Assyria, the head, / and the hair of the feet; / and it shall also consume the beard.
+  - after : In the same day / shall the Lord shave with a razor that is hired, by them beyond the river, / by the king of Assyria, the head, and the hair of the feet; / and it shall also consume the beard.
+- **2_nephi 18:4** (silent)
+  - before: For behold, the child shall not have knowledge to cry, / My father, and my mother, before the riches of Damascus and the spoil of Samaria shall be taken away before the king of Assyria.
+  - after : For behold, the child shall not have knowledge to cry, My father, and my mother, / before the riches of Damascus and the spoil of Samaria shall be taken away before the king of Assyria.
+- **2_nephi 18:9** (silent)
+  - before: Associate yourselves, O ye people, / and ye shall be broken in pieces; and give ear all ye of far countries; gird yourselves, / and ye shall be broken in pieces; gird yourselves, / and ye shall be broken in pieces.
+  - after : Associate yourselves, O ye people, / and ye shall be broken in pieces; / and give ear all ye of far countries; gird yourselves, / and ye shall be broken in pieces; gird yourselves, / and ye shall be broken in pieces.
+- **2_nephi 18:14** (silent)
+  - before: And he shall be for a sanctuary; but for a stone of stumbling, / and for a rock of offense to both the houses of Israel, for a gin and a snare to the inhabitants of Jerusalem.
+  - after : And he shall be for a sanctuary; but for a stone of stumbling, / and for a rock of offense to both the houses of Israel, / for a gin and a snare to the inhabitants of Jerusalem.
+- **2_nephi 18:19** (silent)
+  - before: And when they shall say unto you: / Seek unto them that have familiar spirits, / and unto wizards that peep and mutter--should not a people seek unto their God for the living to hear from the dead?
+  - after : And when they shall say unto you: / Seek unto them that have familiar spirits, / and unto wizards that peep and mutter-- / should not a people seek unto their God for the living to hear from the dead?
+- **2_nephi 19:3** (silent)
+  - before: Thou hast multiplied the nation, and increased the joy / --they joy before thee according to the joy in harvest, / and as men rejoice when they divide the spoil.
+  - after : Thou hast multiplied the nation, and increased the joy / --they joy before thee according to the joy in harvest, and as men rejoice / when they divide the spoil.
+- **2_nephi 19:5** (silent)
+  - before: For every battle of the warrior is with confused noise, / and garments rolled in blood; / but this shall be with burning and fuel of fire.
+  - after : For every battle of the warrior is with confused noise, and garments rolled in blood; / but this shall be with burning and fuel of fire.
+- **2_nephi 20:5** (silent)
+  - before: O Assyrian, the rod of mine anger, / and the staff in their hand is their indignation.
+  - after : O Assyrian, the rod of mine anger, and the staff in their hand is their indignation.
+- **2_nephi 20:18** (silent)
+  - before: And shall consume the glory of his forest, and of his fruitful field, both soul and body; / and they shall be as when a standard-bearer fainteth.
+  - after : And shall consume the glory of his forest, / and of his fruitful field, both soul and body; and they shall be as when a standard-bearer fainteth.
+- **2_nephi 20:20** (silent)
+  - before: And it shall come to pass in that day, / that the remnant of Israel, / and such as are escaped of the house of Jacob, / shall no more again stay upon him that smote them, / but shall stay upon the Lord, the Holy One of Israel, in truth.
+  - after : And it shall come to pass in that day, / that the remnant of Israel, and such as are escaped of the house of Jacob, shall no more again stay upon him that smote them, / but shall stay upon the Lord, the Holy One of Israel, in truth.
+- **2_nephi 20:22** (silent)
+  - before: For though thy people Israel be as the sand of the sea, / yet a remnant of them shall return; / the consumption decreed shall overflow with righteousness.
+  - after : For though thy people Israel be as the sand of the sea, yet a remnant of them shall return; / the consumption decreed shall overflow with righteousness.
+- **2_nephi 21:2** (silent)
+  - before: And the Spirit of the Lord shall rest upon him, / the spirit of wisdom and understanding, the spirit of counsel and might, / the spirit of knowledge and of the fear of the Lord;
+  - after : And the Spirit of the Lord shall rest upon him, the spirit of wisdom and understanding, / the spirit of counsel and might, / the spirit of knowledge and of the fear of the Lord;
+- **2_nephi 21:11** (silent)
+  - before: And it shall come to pass in that day that the Lord shall set his hand again the second time to recover the remnant of his people which shall be left, from Assyria, / and from Egypt, and from Pathros, and from Cush, / and from Elam, and from Shinar, and from Hamath, / and from the islands of the sea.
+  - after : And it shall come to pass in that day that the Lord shall set his hand again the second time to recover the remnant of his people which shall be left, from Assyria, / and from Egypt, and from Pathros, and from Cush, and from Elam, and from Shinar, and from Hamath, / and from the islands of the sea.
+- **2_nephi 23:4** (silent)
+  - before: The noise of the multitude in the mountains like as of a great people, a tumultuous noise of the kingdoms of nations gathered together, / the Lord of Hosts mustereth the hosts of the battle.
+  - after : The noise of the multitude in the mountains like as of a great people, / a tumultuous noise of the kingdoms of nations gathered together, / the Lord of Hosts mustereth the hosts of the battle.
+- **2_nephi 25:4** (silent)
+  - before: Wherefore, hearken, O my people, which are of the house of Israel, and give ear unto my words; / for because the words of Isaiah are not plain unto you, / nevertheless they are plain unto all those that are filled with the spirit of prophecy. / But I give unto you a prophecy, according to the spirit which is in me; / wherefore I shall prophesy according to the plainness which hath been with me from the time that I came out from Jerusalem with my father; / for behold, my soul delighteth in plainness unto my people, that they may learn.
+  - after : Wherefore, hearken, O my people, which are of the house of Israel, / and give ear unto my words; / for because the words of Isaiah are not plain unto you, / nevertheless they are plain unto all those that are filled with the spirit of prophecy. / But I give unto you a prophecy, according to the spirit which is in me; / wherefore I shall prophesy according to the plainness which hath been with me from the time that I came out from Jerusalem with my father; / for behold, my soul delighteth in plainness unto my people, that they may learn.
+- **2_nephi 25:8** (silent)
+  - before: Wherefore, they are of worth unto the children of men, / and he that supposeth that they are not, unto them will I speak particularly, / and confine the words unto mine own people; / for I know that they shall be of great worth unto them in the last days; / for in that day shall they understand them; / wherefore, for their good have I written them.
+  - after : Wherefore, they are of worth unto the children of men, / and he that supposeth that they are not, / unto them will I speak particularly, and confine the words unto mine own people; / for I know that they shall be of great worth unto them in the last days; / for in that day shall they understand them; / wherefore, for their good have I written them.
+- **2_nephi 25:14** (silent)
+  - before: And behold it shall come to pass that after the Messiah hath risen from the dead, / and hath manifested himself unto his people, / unto as many as will believe on his name, behold, Jerusalem shall be destroyed again; / for wo unto them that fight against God and the people of his church.
+  - after : And behold it shall come to pass that after the Messiah hath risen from the dead, / and hath manifested himself unto his people, unto as many as will believe on his name, / behold, Jerusalem shall be destroyed again; / for wo unto them that fight against God and the people of his church.
+- **2_nephi 25:21** (silent)
+  - before: Wherefore, for this cause / hath the Lord God promised unto me that these things which I write shall be kept and preserved, and handed down / unto my seed, from generation to generation, / that the promise may be fulfilled unto Joseph, / that his seed should never perish as long as the earth should stand.
+  - after : Wherefore, for this cause / hath the Lord God promised unto me that these things which I write shall be kept and preserved, and handed down unto my seed, / from generation to generation, / that the promise may be fulfilled unto Joseph, / that his seed should never perish as long as the earth should stand.
+- **2_nephi 25:23** (silent)
+  - before: For we labor diligently to write, / to persuade our children, and also our brethren, / to believe in Christ, and to be reconciled to God; / for we know that it is by grace that we are saved, after all we can do.
+  - after : For we labor diligently to write, / to persuade our children, and also our brethren, to believe in Christ, and to be reconciled to God; / for we know that it is by grace that we are saved, after all we can do.
+- **2_nephi 25:26** (silent)
+  - before: And we talk of Christ, / we rejoice in Christ, / we preach of Christ, / we prophesy of Christ, / and we write according to our prophecies, that our children may know to what source they may look for a remission of their sins.
+  - after : And we talk of Christ, / we rejoice in Christ, / we preach of Christ, / we prophesy of Christ, / and we write according to our prophecies, / that our children may know to what source they may look for a remission of their sins.
+- **2_nephi 25:27** (silent)
+  - before: Wherefore, we speak concerning the law that our children may know the deadness of the law; / and they, by knowing the deadness of the law, / may look forward unto that life which is in Christ, / and know for what end the law was given. / And after the law is fulfilled in Christ, / that they need not harden their hearts against him / when the law ought to be done away.
+  - after : Wherefore, we speak concerning the law / that our children may know the deadness of the law; / and they, by knowing the deadness of the law, / may look forward unto that life which is in Christ, / and know for what end the law was given. / And after the law is fulfilled in Christ, / that they need not harden their hearts against him / when the law ought to be done away.
+- **2_nephi 25:30** (silent)
+  - before: And, inasmuch as it shall be expedient, ye must keep the performances and ordinances of God / until the law shall be fulfilled which was given unto Moses.
+  - after : And, inasmuch as it shall be expedient, / ye must keep the performances and ordinances of God / until the law shall be fulfilled which was given unto Moses.
+- **2_nephi 26:6** (silent)
+  - before: And they shall be visited with thunderings, and lightnings, / and earthquakes, and all manner of destructions, for the fire of the anger of the Lord shall be kindled against them, / and they shall be as stubble, / and the day that cometh shall consume them, / saith the Lord of Hosts.
+  - after : And they shall be visited with thunderings, / and lightnings, and earthquakes, / and all manner of destructions, for the fire of the anger of the Lord shall be kindled against them, / and they shall be as stubble, / and the day that cometh shall consume them, / saith the Lord of Hosts.
+- **2_nephi 26:15** (silent)
+  - before: After my seed and the seed of my brethren shall have dwindled in unbelief, / and shall have been smitten by the Gentiles; / yea, after the Lord God shall have camped against them round about, / and shall have laid siege against them with a mount, / and raised forts against them; / and after they shall have been brought down low in the dust, even that they are not, / yet the words of the righteous shall be written, / and the prayers of the faithful shall be heard, / and all those who have dwindled in unbelief shall not be forgotten.
+  - after : After my seed and the seed of my brethren shall have dwindled in unbelief, / and shall have been smitten by the Gentiles; / yea, after the Lord God shall have camped against them round about, / and shall have laid siege against them with a mount, / and raised forts against them; / and after they shall have been brought down low in the dust, / even that they are not, / yet the words of the righteous shall be written, / and the prayers of the faithful shall be heard, / and all those who have dwindled in unbelief shall not be forgotten.
+- **2_nephi 26:24** (silent)
+  - before: He doeth not anything save it be for the benefit of the world; for he loveth the world, / even that he layeth down his own life / that he may draw all men unto him. / Wherefore, he commandeth none that they shall not partake of his salvation.
+  - after : He doeth not anything / save it be for the benefit of the world; for he loveth the world, / even that he layeth down his own life / that he may draw all men unto him. / Wherefore, he commandeth none that they shall not partake of his salvation.
+- **2_nephi 27:1** (silent)
+  - before: But, behold, in the last days, or in the days of the Gentiles-- / yea, behold all the nations of the Gentiles / and also the Jews, both those who shall come upon this land and those who shall be upon other lands, / yea, even upon all the lands of the earth, / behold, they will be drunken with iniquity and all manner of abominations--
+  - after : But, behold, in the last days, or in the days of the Gentiles-- / yea, behold all the nations of the Gentiles and also the Jews, both those who shall come upon this land / and those who shall be upon other lands, / yea, even upon all the lands of the earth, behold, they will be drunken with iniquity and all manner of abominations--
+- **2_nephi 27:2** (silent)
+  - before: And when that day shall come / they shall be visited of the Lord of Hosts, with thunder and with earthquake, / and with a great noise, and with storm, and with tempest, / and with the flame of devouring fire.
+  - after : And when that day shall come / they shall be visited of the Lord of Hosts, with thunder and with earthquake, / and with a great noise, and with storm, and with tempest, and with the flame of devouring fire.
+- **2_nephi 27:12** (silent)
+  - before: Wherefore, at that day when the book shall be delivered unto the man of whom I have spoken, the book shall be hid from the eyes of the world, that the eyes of none shall behold it save it be that three witnesses shall behold it, / by the power of God, besides him to whom the book shall be delivered; / and they shall testify to the truth of the book and the things therein.
+  - after : Wherefore, at that day when the book shall be delivered unto the man of whom I have spoken, the book shall be hid from the eyes of the world, / that the eyes of none shall behold it save it be that three witnesses shall behold it, / by the power of God, besides him to whom the book shall be delivered; / and they shall testify to the truth of the book and the things therein.
+- **2_nephi 27:16** (silent)
+  - before: And now, because of the glory of the world and to get gain / will they say this, and not for the glory of God.
+  - after : And now, because of the glory of the world / and to get gain will they say this, and not for the glory of God.
+- **2_nephi 27:19** (silent)
+  - before: Wherefore it shall come to pass, that the Lord God will deliver again the book / and the words thereof to him that is not learned; / and the man that is not learned shall say: / I am not learned.
+  - after : Wherefore it shall come to pass, that the Lord God will deliver again the book and the words thereof to him that is not learned; / and the man that is not learned shall say: / I am not learned.
+- **2_nephi 27:23** (silent)
+  - before: For behold, I am God; / and I am a God of miracles; / and I will show unto the world that I am the same yesterday, today, and forever; / and I work not among the children of men save it be according to their faith.
+  - after : For behold, I am God; / and I am a God of miracles; / and I will show unto the world that I am the same yesterday, today, and forever; / and I work not among the children of men / save it be according to their faith.
+- **2_nephi 27:25** (silent)
+  - before: Forasmuch as this people draw near unto me with their mouth, / and with their lips do honor me, but have removed their hearts far from me, / and their fear towards me is taught by the precepts of men--
+  - after : Forasmuch as this people draw near unto me with their mouth, / and with their lips do honor me, / but have removed their hearts far from me, / and their fear towards me is taught by the precepts of men--
+- **2_nephi 27:27** (silent)
+  - before: And wo unto them that seek deep to hide their counsel from the Lord! / And their works are in the dark; / and they say: / Who seeth us, / and who knoweth us? / And they also say: / Surely, your turning of things upside down shall be esteemed as the potter's clay. / But behold, I will show unto them, saith the Lord of Hosts, that I know all their works. / For shall the work say of him that made it, / he made me not? Or shall the thing framed say of him that framed it, / he had no understanding?
+  - after : And wo unto them that seek deep to hide their counsel from the Lord! / And their works are in the dark; / and they say: / Who seeth us, / and who knoweth us? / And they also say: / Surely, your turning of things upside down shall be esteemed as the potter's clay. / But behold, I will show unto them, saith the Lord of Hosts, that I know all their works. / For shall the work say of him that made it, / he made me not? / Or shall the thing framed say of him that framed it, he had no understanding?
+- **2_nephi 28:14** (silent)
+  - before: They wear stiff necks and high heads; / yea, and because of pride, and wickedness, and abominations, and whoredoms, / they have all gone astray / save it be a few, who are the humble followers of Christ; / nevertheless, they are led, that in many instances they do err because they are taught by the precepts of men.
+  - after : They wear stiff necks and high heads; / yea, and because of pride, and wickedness, and abominations, and whoredoms, they have all gone astray / save it be a few, who are the humble followers of Christ; / nevertheless, they are led, / that in many instances they do err because they are taught by the precepts of men.
+- **2_nephi 28:21** (silent)
+  - before: And others will he pacify, and lull them away into carnal security, that they will say: / All is well in Zion; yea, / Zion prospereth, / all is well / --and thus the devil cheateth their souls, and leadeth them away carefully down to hell.
+  - after : And others will he pacify, and lull them away into carnal security, / that they will say: / All is well in Zion; yea, / Zion prospereth, / all is well / --and thus the devil cheateth their souls, and leadeth them away carefully down to hell.
+- **2_nephi 28:31** (silent)
+  - before: Cursed is he that putteth his trust in man, / or maketh flesh his arm, / or shall hearken unto the precepts of men, / save their precepts shall be given by the power of the Holy Ghost.
+  - after : Cursed is he that putteth his trust in man, / or maketh flesh his arm, or shall hearken unto the precepts of men, / save their precepts shall be given by the power of the Holy Ghost.
+- **2_nephi 28:32** (silent)
+  - before: Wo be unto the Gentiles, saith the Lord God of Hosts! / For notwithstanding I shall lengthen out mine arm unto them from day to day, / they will deny me; / nevertheless, I will be merciful unto them, saith the Lord God, / if they will repent and come unto me; / for mine arm is lengthened out all the day long, / saith the Lord God of Hosts.
+  - after : Wo be unto the Gentiles, saith the Lord God of Hosts! / For notwithstanding I shall lengthen out mine arm unto them from day to day, / they will deny me; / nevertheless, I will be merciful unto them, / saith the Lord God, if they will repent and come unto me; / for mine arm is lengthened out all the day long, / saith the Lord God of Hosts.
+- **2_nephi 29:4** (silent)
+  - before: But thus saith the Lord God: / O fools, they shall have a Bible; / and it shall proceed forth from the Jews, mine ancient covenant people. / And what thank they the Jews for the Bible which they receive from them? / Yea, what do the Gentiles mean? / Do they remember the travails, and the labors, and the pains of the Jews, and their diligence unto me, / in bringing forth salvation unto the Gentiles?
+  - after : But thus saith the Lord God: / O fools, they shall have a Bible; / and it shall proceed forth from the Jews, mine ancient covenant people. / And what thank they the Jews for the Bible which they receive from them? / Yea, what do the Gentiles mean? / Do they remember the travails, and the labors, and the pains of the Jews, / and their diligence unto me, in bringing forth salvation unto the Gentiles?
+- **2_nephi 29:8** (silent)
+  - before: Wherefore murmur ye, because that ye shall receive more of my word? / Know ye not that the testimony of two nations is a witness unto you / that I am God, / that I remember one nation like unto another? / Wherefore, I speak the same words unto one nation like unto another. / And when the two nations shall run together / the testimony of the two nations shall run together also.
+  - after : Wherefore murmur ye, because that ye shall receive more of my word? / Know ye not that the testimony of two nations is a witness unto you that I am God, / that I remember one nation like unto another? / Wherefore, I speak the same words unto one nation like unto another. / And when the two nations shall run together / the testimony of the two nations shall run together also.
+- **2_nephi 29:9** (silent)
+  - before: And I do this that I may prove unto many that I am the same yesterday, today, and forever; / and that I speak forth my words according to mine own pleasure. / And because that I have spoken one word ye need not suppose that I cannot speak another; for my work is not yet finished; / neither shall it be until the end of man, neither from that time henceforth and forever.
+  - after : And I do this / that I may prove unto many that I am the same yesterday, today, and forever; / and that I speak forth my words according to mine own pleasure. / And because that I have spoken one word / ye need not suppose that I cannot speak another; for my work is not yet finished; / neither shall it be until the end of man, neither from that time henceforth and forever.
+- **2_nephi 29:10** (silent)
+  - before: Wherefore, because that ye have a Bible / ye need not suppose that it contains all my words; neither need ye suppose that I have not caused more to be written.
+  - after : Wherefore, because that ye have a Bible / ye need not suppose that it contains all my words; / neither need ye suppose that I have not caused more to be written.
+- **2_nephi 29:11** (silent)
+  - before: For I command all men, both in the east / and in the west, / and in the north, and in the south, and in the islands of the sea, that they shall write the words which I speak unto them; for out of the books which shall be written I will judge the world, / every man according to their works, according to that which is written.
+  - after : For I command all men, both in the east and in the west, and in the north, and in the south, / and in the islands of the sea, / that they shall write the words which I speak unto them; for out of the books which shall be written I will judge the world, / every man according to their works, according to that which is written.
+- **2_nephi 30:1** (silent)
+  - before: And now behold, my beloved brethren, I would speak unto you; for I, Nephi, would not suffer that ye should suppose that ye are more righteous than the Gentiles shall be. / For behold, except ye shall keep the commandments of God / ye shall all likewise perish; / and because of the words which have been spoken ye need not suppose that the Gentiles are utterly destroyed.
+  - after : And now behold, my beloved brethren, I would speak unto you; for I, Nephi, would not suffer that ye should suppose that ye are more righteous than the Gentiles shall be. For behold, except ye shall keep the commandments of God / ye shall all likewise perish; / and because of the words which have been spoken ye need not suppose that the Gentiles are utterly destroyed.
+- **2_nephi 30:3** (silent)
+  - before: And now, I would prophesy somewhat more concerning the Jews and the Gentiles. / For after the book of which I have spoken shall come forth, / and be written unto the Gentiles, and sealed up again unto the Lord, / there shall be many which shall believe the words which are written; / and they shall carry them forth unto the remnant of our seed.
+  - after : And now, I would prophesy somewhat more concerning the Jews and the Gentiles. / For after the book of which I have spoken shall come forth, / and be written unto the Gentiles, / and sealed up again unto the Lord, there shall be many which shall believe the words which are written; / and they shall carry them forth unto the remnant of our seed.
+- **2_nephi 30:4** (silent)
+  - before: And then shall the remnant of our seed know concerning us, how / that we came out from Jerusalem, / and that they are descendants of the Jews.
+  - after : And then shall the remnant of our seed know concerning us, how / that we came out from Jerusalem, and that they are descendants of the Jews.
+- **2_nephi 30:12** (silent)
+  - before: And then shall the wolf dwell with the lamb; / and the leopard shall lie down with the kid, / and the calf, and the young lion, and the fatling, together; / and a little child shall lead them.
+  - after : And then shall the wolf dwell with the lamb; / and the leopard shall lie down with the kid, and the calf, and the young lion, and the fatling, together; / and a little child shall lead them.
+- **2_nephi 31:2** (silent)
+  - before: Wherefore, the things which I have written sufficeth me, save it be a few words which I must speak concerning the doctrine of Christ; / wherefore, I shall speak unto you plainly, according to the plainness of my prophesying.
+  - after : Wherefore, the things which I have written sufficeth me, / save it be a few words which I must speak concerning the doctrine of Christ; / wherefore, I shall speak unto you plainly, according to the plainness of my prophesying.
+- **2_nephi 31:5** (silent)
+  - before: And now, if the Lamb of God, he being holy, / should have need to be baptized by water, / to fulfil all righteousness, O then, / how much more need have we, being unholy, to be baptized, / yea, even by water!
+  - after : And now, if the Lamb of God, he being holy, / should have need to be baptized by water, to fulfil all righteousness, / O then, how much more need have we, being unholy, to be baptized, / yea, even by water!
+- **2_nephi 31:6** (silent)
+  - before: And now, I would ask of you, my beloved brethren, / wherein the Lamb of God did fulfil all righteousness / in being baptized by water?
+  - after : And now, I would ask of you, my beloved brethren, wherein the Lamb of God did fulfil all righteousness / in being baptized by water?
+- **2_nephi 31:7** (silent)
+  - before: Know ye not that he was holy? / But notwithstanding he being holy, / he showeth unto the children of men that, according to the flesh he humbleth himself / before the Father, and witnesseth unto the Father that he would be obedient unto him in keeping his commandments.
+  - after : Know ye not that he was holy? / But notwithstanding he being holy, / he showeth unto the children of men that, according to the flesh he humbleth himself before the Father, / and witnesseth unto the Father that he would be obedient unto him in keeping his commandments.
+- **2_nephi 31:9** (silent)
+  - before: And again, it showeth unto the children of men the straitness of the path, / and the narrowness of the gate, by which they should enter, he having set the example before them.
+  - after : And again, it showeth unto the children of men the straitness of the path, / and the narrowness of the gate, by which they should enter, / he having set the example before them.
+- **2_nephi 31:10** (silent)
+  - before: And he said unto the children of men: / Follow thou me. / Wherefore, my beloved brethren, can we follow Jesus save / we shall be willing to keep the commandments of the Father?
+  - after : And he said unto the children of men: / Follow thou me. / Wherefore, my beloved brethren, can we follow Jesus / save we shall be willing to keep the commandments of the Father?
+- **2_nephi 31:14** (silent)
+  - before: But, behold, my beloved brethren, thus came the voice of the Son unto me, saying: / After ye have repented of your sins, / and witnessed unto the Father that ye are willing to keep my commandments, by the baptism of water, / and have received the baptism of fire and of the Holy Ghost, / and can speak with a new tongue, / yea, even with the tongue of angels, / and after this should deny me, / it would have been better for you that ye had not known me.
+  - after : But, behold, my beloved brethren, thus came the voice of the Son unto me, saying: / After ye have repented of your sins, / and witnessed unto the Father that ye are willing to keep my commandments, by the baptism of water, / and have received the baptism of fire and of the Holy Ghost, / and can speak with a new tongue, / yea, even with the tongue of angels, / and after this should deny me, it would have been better for you that ye had not known me.
+- **2_nephi 31:16** (silent)
+  - before: And now, my beloved brethren, I know by this that unless a man shall endure to the end, / in following the example of the Son of the living God, / he cannot be saved.
+  - after : And now, my beloved brethren, I know by this that unless a man shall endure to the end, in following the example of the Son of the living God, / he cannot be saved.
+- **2_nephi 31:18** (silent)
+  - before: And then are ye in this strait and narrow path which leads to eternal life; / yea, ye have entered in by the gate; / ye have done according to the commandments of the Father and the Son; / and ye have received the Holy Ghost, which witnesses of the Father and the Son, unto the fulfilling of the promise which he hath made, / that if ye entered in by the way ye should receive.
+  - after : And then are ye in this strait and narrow path which leads to eternal life; / yea, ye have entered in by the gate; / ye have done according to the commandments of the Father and the Son; / and ye have received the Holy Ghost, / which witnesses of the Father / and the Son, unto the fulfilling of the promise which he hath made, that if ye entered in by the way / ye should receive.
+- **2_nephi 31:19** (silent)
+  - before: And now, my beloved brethren, / after ye have gotten into this strait and narrow path, / I would ask if all is done? / Behold, I say unto you, Nay; for ye have not come thus far save it / were by the word of Christ with unshaken faith in him, / relying wholly upon the merits of him who is mighty to save.
+  - after : And now, my beloved brethren, after ye have gotten into this strait and narrow path, / I would ask if all is done? / Behold, I say unto you, Nay; / for ye have not come thus far save it / were by the word of Christ with unshaken faith in him, relying wholly upon the merits of him who is mighty to save.
+- **2_nephi 31:20** (silent)
+  - before: Wherefore, ye must press forward with a steadfastness in Christ, / having a perfect brightness of hope, and a love of God and of all men. / Wherefore, if ye shall press forward, / feasting upon the word of Christ, and endure to the end, / behold, thus saith the Father: / Ye shall have eternal life.
+  - after : Wherefore, ye must press forward with a steadfastness in Christ, / having a perfect brightness of hope, and a love of God and of all men. / Wherefore, if ye shall press forward, feasting upon the word of Christ, / and endure to the end, behold, thus saith the Father: / Ye shall have eternal life.
+- **2_nephi 31:21** (silent)
+  - before: And now, behold, my beloved brethren, this is the way; / and there is none other way nor name given under heaven whereby man can be saved in the kingdom of God. / And now, behold, this is the doctrine of Christ, / and the only and true doctrine of the Father, and of the Son, and of the Holy Ghost, / which is one God, without end. / Amen.
+  - after : And now, behold, my beloved brethren, this is the way; / and there is none other way nor name given under heaven whereby man can be saved in the kingdom of God. / And now, behold, this is the doctrine of Christ, / and the only and true doctrine of the Father, and of the Son, and of the Holy Ghost, which is one God, without end. / Amen.
