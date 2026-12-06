@@ -7463,6 +7463,7 @@ def _cc_pair_holds(r, h, by, kids, whole=False):
 W146 = os.environ.get("SEAM_W146", "0") == "1"
 W146_PARTS = set(os.environ.get("SEAM_W146_PARTS", "def,app,pair").split(","))
 W146_LOG = set()        # (verse, conjunct, reading)
+W146_REMNANT_SKIP = set()   # (verse, band, line): an appended-clause line the remnant floor passed over (w166 (a))
 
 
 def _w146_marked(k, by, kids):
@@ -7922,6 +7923,13 @@ def remnant_floor(v, out):
                 hd = by_.get(int(t.head)) if t.head else None
                 if (hd is None or id(hd) not in ids) and (t.deprel or "").split(":")[0] not in ("cc", "punct", "discourse"):
                     tops.append((t, hd, s))
+            # SEAM_W146 (w166 (a), FW-TEST-FWD: "It is not gapping, so the remnant rule neither admits nor bars it"): a line
+            # that is a w146-typed appended clause ("and that eternally,", Ether 3:14) is no remnant line - the remnant count
+            # never runs on it; FW-RBAR-FLOOR and the ordinary weights decide its seam
+            if W146 and "app" in W146_PARTS and tops and any(
+                    sp.appended_clause(int(t.id), *sp._tree(s)[:2]) for t, hd, s in tops if t.id and str(t.id).isdigit()):
+                W146_REMNANT_SKIP.add((CURRENT_VERSE, CURRENT_BAND, L[li].strip()))
+                tops = []
             if tops and all((t.deprel or "").split(":")[0] == "conj" and hd is not None and id(hd) in v.off and v.off[id(hd)] < a
                             and _gapped_remnant(t, s) and not _two_remnants_sim(t, s) for t, hd, s in tops):
                 REMNANT_SIM_LOG.add((CURRENT_VERSE, L[li]))
@@ -9156,6 +9164,42 @@ def calibrate_new(get):
                 by_, d_ = dem_after_(bk_, cv_, lead_)
                 assert sp.appended_dem(d_, by_) == want_, \
                     f"calibration: SEAM_W146 app - {bk_} {cv_[0]}:{cv_[1]} '{' '.join(lead_)}' {'is' if want_ else 'is not'} the w166 frame"
+            # Ether 3:14 "In me shall all mankind have life, / and that eternally," - the mechanism (w166 (a), FW-TEST-FWD: "It
+            # is not gapping, so the remnant rule neither admits nor bars it … a short line … is left to the floor and join
+            # rules"; atu-method's correction of a22f38b): (1) the seam is the appended clause's S-a; (2) FW-RBAR-FLOOR does
+            # not bar it - the side is three words; (3) the weights: S-a rank 3, nothing else, on a 10-word line - read-aloud
+            # pressure 2 (3 + 2 = the threshold, and the S-a clause default past the onset takes it), silent pressure 0
+            # (3 < the threshold: joined); (4) the remnant floor never counts its remnants - it passes the line over
+            lines_, sents_ = get("ether", (3, 14))
+            ln5_ = next(x for x in lines_ if "and that eternally" in x)
+            j_ = " ".join(lines_)
+            globals()["CURRENT_VERSE"] = "ether 3:14"
+            try:
+                vv_ = Verse([j_], sents_)
+                a_ = len(al(j_[:j_.index(ln5_)]))
+                b_ = a_ + len(al(ln5_))
+                o_ = len(al(j_[:j_.index(" and that eternally")]))
+                c_ = [(ty, s__, i__) for oo, ty, s__, i__ in vv_.cands if oo == o_]
+                assert c_ and set(c_[0][0]) == {"S-a"}, f"calibration: SEAM_W146 app - Ether 3:14's seam is S-a ({c_})"
+                r_ = score(vv_, a_, o_, b_, *c_[0])
+            finally:
+                globals()["CURRENT_VERSE"] = None
+            nw_ = len(ln5_.split())
+            assert r_[0] == 3 and r_[2] == ["S-a rank 3"] and nw_ == 10 and pressure("oral", nw_) == 2 \
+                and pressure("silent", nw_) == 0 and THRESHOLD == 5, \
+                f"calibration: SEAM_W146 app - Ether 3:14's seam is weighed, not barred: score {r_[0]} {r_[2]}, {nw_} words"
+            W146_REMNANT_SKIP.clear()
+            for band_, want_ in (("oral", ["In me shall all mankind have life,", "and that eternally,"]),
+                                 ("silent", ["In me shall all mankind have life, and that eternally,"])):
+                globals()["CURRENT_VERSE"] = "ether 3:14"
+                try:
+                    out_ = [x.strip() for x in simulate(lines_, sents_, band_)[0]]
+                finally:
+                    globals()["CURRENT_VERSE"] = None
+                assert all(w in out_ for w in want_), f"calibration: SEAM_W146 app - Ether 3:14 ({band_}: {out_})"
+            assert not REMNANT_SIM or ("ether 3:14", "oral", "and that eternally,") in W146_REMNANT_SKIP, \
+                f"calibration: SEAM_W146 app - the remnant floor must pass Ether 3:14's appended clause over ({W146_REMNANT_SKIP})"
+            W146_REMNANT_SKIP.clear()
             for bk_, cv_, before_ in (("alma", (7, 11), " and this that the word"), ("ether", (3, 18), " and all this, that")):
                 lines_, sents_ = get(bk_, cv_)
                 j_ = " ".join(lines_)
@@ -12084,7 +12128,7 @@ def main():
         print(f"REACH MODE - CALIBRATION CONFLICT (a finding, not a pass; later calibrations not run): {e}")
     # the fold re-gate's three switches: rows a calibration probe left (under whatever CURRENT_VERSE it set) are not the run's
     for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG, W144_REVIEW,
-                 W144_LOG, W146_LOG):
+                 W144_LOG, W146_LOG, W146_REMNANT_SKIP):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -12211,7 +12255,9 @@ def main():
     if W146:
         rows = sorted({r for r in W146_LOG if r[0]}, key=str)
         (out_dir / "w146.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
-        print(f"SEAM_W146: {len(rows)} conjunct readings logged (w146.txt: complement / exclusion (1) / exclusion (2) / pair hold)")
+        print(f"SEAM_W146: {len(rows)} conjunct readings logged (w146.txt: complement / exclusion (1) / exclusion (2) / pair hold); "
+              f"the remnant floor passed over {len({r for r in W146_REMNANT_SKIP if r[0]})} appended-clause lines: "
+              f"{sorted({r for r in W146_REMNANT_SKIP if r[0]})}")
     if EVEN_SLOT:
         rows = sorted({r for r in EVEN_SLOT_LOG if r[0]}, key=str)
         (out_dir / "even-slot.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
