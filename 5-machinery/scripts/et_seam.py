@@ -11,11 +11,16 @@ Input lines for both simulated columns are the v4-assembled path without the edi
 verse_atu_lines + the matrix pass. ET vs twin is the wording's effect alone; v5 vs twin is what the edition adds.
 Each break that differs between twin and ET is marked NEAR a row (within 3 tokens) or FAR (possible parser drift).
 
-ATU problems (A1; m141's defaults, as atu-method's audit operationalized them; this tool's reading of seam_sim):
+ATU problems (A1; m141's defaults, with atu-method's ruling on N2 - "barred" means barred by the canon at its current
+force, an engine [grammar] tag is not enough):
   unclosed  a line past the outer bound (25 words), or the verse on seam_sim's OUTER_REVIEW (no complete-ATU seam)
-  review    the verse on W102_REVIEW, on the w108 (b) review (the main loop's rule), or a w60 participle review case
-  barred    a break of the layout at a candidate seam every one of whose scores is None (a bar fires), or at a
-            no-candidate point where the subject-cut shape holds (FW-RBAR-SUBJ, seam_sim._subj_shape)
+  review    a w60 participle review case, or a break whose bar is [undecided]; also a [grammar] bar the canon weighs
+            instead (w121 (b), FW-BAR-COMP: re-scored with SEAM_W121 on, it no longer fires)
+  barred    a break of the layout where every score is None for a [grammar] verdict the canon keeps, a [ruling ...], the
+            subject-cut shape (FW-RBAR-SUBJ), or FW-RBAR-FLOOR (a one- or two-word side at an S-a seam)
+  soft      any other None (another floor, an [ours] tendency): listed, never a problem; w102 / w108 (b) review: listed
+  engine conflict  a bar on a break the generator makes by a ruled decision (decisions a1-a23, the a56 matrix): licensed,
+            listed apart, never a candidate
 A3: a correction dropped under Q2's rule, in a sentence whose twin and ET layouts differ, is printed "uncorrected".
 A4: a row that adds or removes a vocative, an imperative or a that-stack is flagged (R3); the register is not recomputed.
 Q7: both simulated columns run under the verse's real tag (the verse-keyed holds act alike); --neutral-tag runs both
@@ -91,45 +96,82 @@ def holds_naming(ss, tag):
     return out
 
 
+def decision_breaks(g, ss, text, sents_fresh, book, key):
+    """offsets (alnum) of the input breaks the generator makes by a ruled decision: the breaks of the input lines (decisions
+    a1-a23 and the a56 matrix pass) that the decisions-off mechanical lines do not have. Such a break is licensed (atu-method
+    on N2): an engine bar that fires on one is an engine conflict, never an ATU problem."""
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        on = g._matrix(g.verse_atu_lines(text, sents_fresh[0]), text, sents_fresh[0], book, key)
+        with g._decisions.off():
+            off = g._verse_atu_lines_mech(text, sents_fresh[1])
+    return set(ss._breaks(on)) - set(ss._breaks(off))
+
+
 def lay(book, cv, variant, band, tag):
-    """one simulated column: the loaded verse, its input and output lines, and its ATU problems"""
+    """one simulated column: the loaded verse, its input and output lines, its ATU problems, and its engine conflicts"""
     g, sp, ss, rs = _mods()
     key = tuple(int(x) for x in cv.split(":"))
+    load = lambda: P.load_verse(book, cv, variant)
     with contextlib.redirect_stderr(io.StringIO()):
-        L = P.load_verse(book, cv, variant)
+        L = load()
         lines = g._matrix(g.verse_atu_lines(L["text"], L["sents"]), L["text"], L["sents"], book, key)
-        L2 = P.load_verse(book, cv, variant)            # a fresh copy: the layout's own repairs act on its sentences
+        L2 = load()                                     # a fresh copy: the layout's own repairs act on its sentences
+        dec = decision_breaks(g, ss, L["text"], (load()["sents"], load()["sents"]), book, key)
     for s_ in (ss.W102_REVIEW, ss.OUTER_REVIEW, ss.PART_REVIEW_LIST):
         s_.clear()
     ss.CURRENT_VERSE = sp.VERSE_TAG = tag
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
         out, _added = ss.simulate(list(lines), L2["sents"], band)
-    probs = []
+    probs, info, conflicts = [], [], []
     if any(len(x.split()) > ss.OUTER for x in out) or (tag, band) in ss.OUTER_REVIEW:
         probs.append(("unclosed", "a line past the outer bound with no complete-ATU seam"))
-    if (tag, band) in ss.W102_REVIEW:
-        probs.append(("review", "w102 (2): past the bound in an 'it came to pass' sentence"))
+    # review (atu-method on N2) = w60's participle list + [undecided]; w102 / w108 (b) review is listed, not a problem
     if ss.PART_REVIEW_LIST:
         probs.append(("review", "w60: a participle clause left for review"))
+    if (tag, band) in ss.W102_REVIEW:
+        info.append("w102 (2) review: past the bound in an 'it came to pass' sentence (listed, not a problem)")
     if ss.W108B and tag not in ss.W108B_LICENSED and (tag in ss.W108B_REVIEW_NAMED or ss.w108b_candidates(L2["sents"])):
-        probs.append(("review", "w108 (b) (2): an interrupted predicate / postponed subject"))
+        info.append("w108 (b) (2) review: an interrupted predicate / postponed subject (listed, not a problem)")
     with contextlib.redirect_stderr(io.StringIO()):
-        L3 = P.load_verse(book, cv, variant)
-    barred, noseam = barred_breaks(ss, out, L3["sents"], band)
-    # a score of None names its reason: a [grammar] verdict or a [ruling ...] is a bar; an [undecided] one is review tier;
-    # anything else (the 3-word floor, an [ours] tendency) is soft and listed, never called a problem
-    for o, why in barred:
-        if why.startswith(("[grammar]", "[ruling")) or why.startswith("a subject cut"):
-            probs.append(("barred", f"break @{o}: {why}"))
-        elif why.startswith("[undecided]"):
-            probs.append(("review", f"break @{o}: {why}"))
+        L3 = load()
+    rows, noseam = barred_breaks(ss, out, L3["sents"], band)
+    for r in rows:
+        kind, why = classify(r)
+        at = f"break @{r['o']}: {r['why']}"
+        if kind in ("barred", "review") and r["o"] in dec:
+            conflicts.append(f"{at} - on a break a ruled decision makes (licensed)")
+        elif kind in ("barred", "review"):
+            probs.append((kind, at + (f" [{why}]" if why else "")))
         else:
-            noseam.append(o)
-    return {"L": L, "lines_in": lines, "out": out, "probs": probs, "noseam": noseam,
-            "breaks": break_chars(out, L["text"], ss)}
+            info.append(f"soft: {at}")
+    return {"L": L, "lines_in": lines, "out": out, "probs": probs, "noseam": noseam, "info": info,
+            "conflicts": conflicts, "breaks": break_chars(out, L["text"], ss)}
+
+
+def classify(r):
+    """atu-method on N2: 'barred' means barred by the canon at its current force; an engine [grammar] tag is not enough.
+      - a [grammar] bar that the canon weighs instead (w121 (b), FW-BAR-COMP: the speech frame and a speech verb's content
+        clause; seam_sim has it behind SEAM_W121, default off) is review at most: re-scored with W121 on, it is no longer
+        None;
+      - [ruling ...] and the subject-cut shape (FW-RBAR-SUBJ) bar;
+      - FW-RBAR-FLOOR bars a one- or two-word side at an S-a seam; every other floor is soft;
+      - [undecided] is review; anything else is soft."""
+    why = r["why"]
+    if why.startswith("[grammar]"):
+        return ("review", "w121 (b): weighed in the canon (FW-BAR-COMP), not barred") if r["w121_free"] else ("barred", "")
+    if why.startswith("[ruling") or why.startswith("a subject cut"):
+        return "barred", ""
+    if why == "a side under 3 words":
+        if "S-a" in r["tys"] and 1 <= r["short"] <= 2:
+            return "barred", "FW-RBAR-FLOOR: a one- or two-word side at an S-a seam"
+        return "soft", ""
+    if why.startswith("[undecided]"):
+        return "review", ""
+    return "soft", ""
 
 
 def barred_breaks(ss, lines, sents, band):
+    """[{o, why, tys, short, w121_free}] for every break of `lines` where a bar fires, and the no-seam breaks"""
     if len(lines) < 2:
         return [], []
     ss.CURRENT_BAND = band
@@ -139,24 +181,38 @@ def barred_breaks(ss, lines, sents, band):
         for c in v.cands:
             cands[c[0]].append(c)
         bounds = [0] + ss._breaks(lines) + [len(ss.al(" ".join(lines)))]
-        barred, noseam = [], []
+        rows, noseam = [], []
         for k in range(1, len(bounds) - 1):
             a, o, b = bounds[k - 1], bounds[k], bounds[k + 1]
+            w1 = [x for x in v.toks(a, o) if x.upos != "PUNCT"]
+            w2 = [x for x in v.toks(o, b) if x.upos != "PUNCT"]
             if o in cands:
                 res = []
                 for (_oo, tys, s_, i_) in cands[o]:
                     ss.FORBID.clear()
-                    res.append(ss.score(v, a, o, b, tys, s_, i_))
-                if res and all(r[0] is None for r in res):
-                    barred.append((o, (res[0][2] or ["a bar"])[0]))
+                    res.append((ss.score(v, a, o, b, tys, s_, i_), tys, s_, i_))
+                if res and all(r[0][0] is None for r in res):
+                    # the canon's force for w121 (b): re-score with SEAM_W121 on; a bar that no longer fires is weighed
+                    prev = ss.W121
+                    ss.W121 = True
+                    try:
+                        free = False
+                        for _r, tys, s_, i_ in res:
+                            ss.FORBID.clear()
+                            if ss.score(v, a, o, b, tys, s_, i_)[0] is not None:
+                                free = True
+                    finally:
+                        ss.W121 = prev
+                    tys_all = set().union(*[set(t_) for _r, t_, _s, _i in res])
+                    rows.append({"o": o, "why": (res[0][0][2] or ["a bar"])[0], "tys": tys_all,
+                                 "short": min(len(w1), len(w2)), "w121_free": free})
             else:
-                pw = [x for x in v.toks(a, o) if x.upos != "PUNCT"]
-                nw = [x for x in v.toks(o, b) if x.upos != "PUNCT"]
-                if pw and nw and ss._subj_shape(v, o, pw, nw):
-                    barred.append((o, "a subject cut from its predicate (FW-RBAR-SUBJ shape, no candidate seam)"))
+                if w1 and w2 and ss._subj_shape(v, o, w1, w2):
+                    rows.append({"o": o, "why": "a subject cut from its predicate (FW-RBAR-SUBJ shape, no candidate seam)",
+                                 "tys": set(), "short": min(len(w1), len(w2)), "w121_free": False})
                 else:
                     noseam.append(o)
-    return barred, noseam
+    return rows, noseam
 
 
 def _tok_index(toks, pos):
@@ -292,6 +348,10 @@ def show(res, v5):
               + ("; ".join(f"{k}: {w}" for k, w in c["probs"]) or "none"))
             for ln in c["out"]:
                 p("   " + ln)
+            for w in c["conflicts"]:
+                p(f"   engine conflict (not a problem): {w}")
+            for w in c["info"]:
+                p(f"   listed: {w}")
         for pos, side, d, vid in b["diffs"]:
             p(f"   break @{pos} {side}: {'NEAR' if d <= NEAR else 'FAR'} ({d} tokens from {vid})")
         for lab, ent, why, si in b["uncorrected"]:
@@ -302,10 +362,15 @@ def show(res, v5):
 def scan(neutral=False):
     g, sp, ss, rs = _mods()
     rows = P.rows_by_verse()
-    found, counts, per_row = [], Counter(), []
+    found, counts, per_row, conflicts = [], Counter(), [], []
     for (book, cv) in sorted(rows, key=lambda k: (list(P.E.BOOKS.values()).index(k[0]), tuple(int(x) for x in k[1].split(":")))):
         res = verse(book, cv, BANDS, neutral=neutral)
         counts["verses"] += 1
+        # engine conflicts (atu-method on N2): an engine bar on a break a ruled decision makes - listed apart, never a candidate
+        cf = sorted({re.sub(r"^break @\d+: ", "", w) for b in BANDS for w in res["bands"][b]["twin"]["conflicts"]})
+        if cf:
+            conflicts.append({"ref": f"{book} {cv}", "bars": cf})
+            counts["twin engine conflicts (verses)"] += 1
         if counts["verses"] % 50 == 0:
             print(f"... {counts['verses']} verses scanned ({book} {cv})", file=sys.stderr, flush=True)
         hit = [b for b in BANDS if candidate(res, b)]
@@ -330,7 +395,7 @@ def scan(neutral=False):
                     if any(candidate(r1, b) for b in hit):
                         per_row.append(f"{book} {cv} {vid}")
     counts["candidates (either band)"] = len(found)
-    return found, counts, per_row
+    return found, counts, per_row, conflicts
 
 
 def main():
@@ -347,7 +412,7 @@ def main():
     a = ap.parse_args()
     P.leak_check()                      # A2: refuse to run if the parse has leaked into a tracked file
     if a.scan:
-        found, counts, per_row = scan(a.neutral_tag)
+        found, counts, per_row, conflicts = scan(a.neutral_tag)
         for f in found:
             print(f"{f['ref']:<18} bands {'/'.join(f['bands']):<12} twin problem {', '.join(f['twin_problems']):<22} rows "
                   f"{', '.join(f['rows'])}" + ("  SPLIT-DIFF" if f["drift"] else "") + (f"  R3: {'; '.join(f['r3'])}" if f["r3"] else "")
@@ -356,10 +421,14 @@ def main():
                 print(f"{'':<20}twin: {w}")
         if per_row:
             print("multi-row verses whose single row qualifies alone:", ", ".join(per_row))
+        print(f"engine conflicts in the twin (an engine bar on a break a ruled decision makes; not candidates): {len(conflicts)} verses")
+        for c in conflicts:
+            print(f"  {c['ref']:<18} " + " | ".join(c["bars"]))
         print(json.dumps(dict(counts), indent=1))
         out = P.OUT_DIR / ("scan-neutral.json" if a.neutral_tag else "scan.json")
         P.guard(P.OUT_DIR, [out])
-        out.write_text(json.dumps({"counts": dict(counts), "candidates": found, "per_row": per_row}, indent=1), encoding="utf-8")
+        out.write_text(json.dumps({"counts": dict(counts), "candidates": found, "per_row": per_row,
+                                   "engine_conflicts": conflicts}, indent=1), encoding="utf-8")
         P.guard(P.OUT_DIR, [out])
         return
     if not (a.book and a.cv):
