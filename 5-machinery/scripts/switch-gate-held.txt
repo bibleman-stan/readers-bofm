@@ -682,7 +682,6 @@ jacob 2:7
 jacob 3:11
 jacob 3:5
 jacob 3:8
-jacob 4:12
 jacob 4:2
 jacob 4:4
 jacob 4:5
