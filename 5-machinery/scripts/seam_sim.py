@@ -3568,13 +3568,13 @@ M119_BECAUSE = os.environ.get("SEAM_M119_BECAUSE", "0") == "1"
 # JD_PURPOSE's "for … to" test (m122's purpose ceiling) read the same over-broad "to": under the switch "for ye ought to
 # tremble" (Mosiah 15:26) is no purpose. Mosiah 26:17 "And blessed art thou because thou hast established a church among
 # this people" is Stan's a19 line (m92): the fixed R3 reads "art" as the governor's copula and lifts the join, so the verse
-# is held at its join (laid out with the old tests, M119_SITE_HELD) - an anchor, not a class exemption; and Alma 8:29,
-# SEAM_M119's own R4 must-not, is held the same way until atu-method reads it (its refusal rested on a parse misread)
+# is held at its join (laid out with the old tests, M119_SITE_HELD) - an anchor, not a class exemption. FW-RBAR-FLOOR:
+# a main clause of one or two words of its own before the reason clause keeps a21's join (Alma 8:29 "Repent ye, / for")
 M119_SITE = os.environ.get("SEAM_M119_SITE", "0") == "1"
-M119_SITE_HELD = {"mosiah 26:17",   # Stan's a19 line (m92): joined in both bands whatever the fixed tests read
-                  "alma 8:29"}      # SEAM_M119's R4 must-not "for thus saith the Lord" (atu-method 2026-12-04): the old R1
-#                                     refused it only because the parse reads "the Lord" as the object of "saith"; the fixed
-#                                     R1 makes it a site - held at the old tests, the conflict raised to atu-method
+M119_SITE_HELD = {"mosiah 26:17"}   # Stan's a19 line (m92): joined in both bands whatever the fixed tests read
+# Alma 8:29 "Repent ye, / for thus saith the Lord" is no hold: atu-method (2026-12-06) keeps it barred on FW-RBAR-FLOOR's own
+# example ("stays a bar only for a one- or two-word clause side (S-a: 'Look, /', 'Repent ye, /')"), whatever the parse does
+# with "the Lord" - under the switch a reason clause trailing a main clause of one or two words of its own is no m119 site
 M119_SITE_LOG = set()               # (verse, band, test): a verdict the fixed tests changed (old -> new), per seam
 _FINITE_AUX = {"is", "are", "was", "were", "am", "art", "wast", "wert", "be", "shall", "will", "hath", "has", "have", "had",
                "did", "do", "doth", "does", "may", "might", "must", "should", "would", "could", "can", "shalt", "wilt",
@@ -5438,6 +5438,15 @@ def _m119_site(h, w2, by, kids):
             j2 -= 1
         if be_(by.get(j2)):
             M119_OUT["R3 predicative"] += 1; return False
+    if M119_SITE and gid in by:
+        # FW-RBAR-FLOOR (atu-method, 2026-12-06): the clause the reason clause trails - its governor's own words before the
+        # subordinator, the reason clause left out - is one or two words ("Repent ye, / for thus saith the Lord", Alma 8:29):
+        # no m119 site, a21's join stands
+        side_ = [k for k in _sub_ids(gid, kids) - own_ if k < int(op.id) and by[k].upos != "PUNCT"]
+        if len(side_) <= 2:
+            M119_SITE_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "floor: a one- or two-word clause side",
+                               (op.form or "").lower()))
+            M119_OUT["R floor a one- or two-word clause side"] += 1; return False
         if (prev.form or "").lower() in ("this", "that"):
             M119_OUT["R4 and this because"] += 1; return False
     return True
@@ -10853,6 +10862,14 @@ def calibrate_new(get):
         r_ = seam_why("mosiah", (13, 25), "all these things ", "for to keep")
         assert r_ and all("JD_PURPOSE" in x[2] for x in r_ if x[0] is not None), \
             f"calibration: SEAM_M119_SITE - Mosiah 13:25 'for to keep' stays a purpose ({r_})"
+        # FW-RBAR-FLOOR: Alma 8:29 "Repent ye, / for thus saith the Lord" - no site (a two-word clause side), no line opens
+        # on "for thus saith the Lord" in either band (atu-method 2026-12-06; no hold)
+        assert not any(f_ == "for" and n_ for f_, _p, _o, n_ in sites_("alma", (8, 29))), \
+            "calibration: SEAM_M119_SITE - Alma 8:29's for-clause must not be a site under the floor"
+        for band_ in BANDS:
+            out_, _rv = sim_("alma", (8, 29), band_)
+            assert not any(x.startswith("for thus saith the Lord") for x in out_), \
+                f"calibration: SEAM_M119_SITE - Alma 8:29 ({band_}) must not open a line on 'for thus saith the Lord' ({out_})"
         # MUST-HOLD: Mosiah 26:17 (Stan's a19 line, m92) stays joined in both bands; the fix flips its because (R3: "art"
         # is the governor's copula), so the hold carries it
         assert any(f_ == "because" and not o_ and n_ for f_, _p, o_, n_ in sites_("mosiah", (26, 17))), \
@@ -13663,7 +13680,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
