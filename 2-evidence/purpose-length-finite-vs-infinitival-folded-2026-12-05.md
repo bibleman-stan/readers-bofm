@@ -40,4 +40,4 @@ atu-method eb7a2c9, for atu-nlp-wiki (m134: infinitival vs finite purpose). The 
 | not purpose | infinitival | 67 |
 | finite | not purpose | 22 |
 
-The finite count nearly doubles: the audit re-heads many *that* + *may / might* clauses as advcl of the verb they follow (the site definition: a trailing advcl). Many infinitival sites leave the class (the audit makes them complements - xcomp - or relatives). No build follows (report only).
+The finite count nearly doubles. Why is not traced here: the likely reading - the audit relabels many *that* + *may / might* clauses advcl (the site definition is a trailing advcl) and many *to*-clauses as complements or relatives - is unverified; a per-site relation diff would settle it if the wiki needs it. No build follows (report only).
