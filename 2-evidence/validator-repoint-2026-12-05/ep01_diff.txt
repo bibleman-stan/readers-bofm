@@ -1,0 +1,80 @@
+A 52 sites, B 88 sites; in both 34; only A 18; only B 54
+
+only A:
+  1nephi 13:29 | were … according to … plainness | MANNER-indicator
+  1nephi 14:26 | come … according to … truth | ambiguous
+  1nephi 14:7 | brought … according to … captivity | ambiguous
+  2nephi 25:19 | be … according to … words | MANNER-indicator
+  2nephi 5:19 | been … according to … commandments | SOURCE-indicator
+  2nephi 9:18 | prepared … according to … that | ambiguous
+  3nephi 1:20 | come … according to … words | MANNER-indicator
+  3nephi 1:26 | pass … according to … words | MANNER-indicator
+  3nephi 26:5 | being … according to … mercy | ambiguous
+  3nephi 8:1 | was … according to … record | ambiguous
+  alma 17:20 | left … according to … will | SOURCE-indicator
+  alma 23:6 | brought … according to … spirit | SOURCE-indicator
+  alma 2:5 | assembled … according to … mind | ambiguous
+  alma 7:27 | rest … according to … your | ambiguous
+  alma 8:32 | went … according to … spirit | SOURCE-indicator
+  mosiah 21:13 | humble … according to … desires | ambiguous
+  mosiah 4:26 | impart … according to … wants | ambiguous
+  mosiah 4:3 | filled … according to … words | MANNER-indicator
+
+only B:
+  1nephi 13:29 | plain … according to … plainness | MANNER-indicator
+  1nephi 14:26 | sealed … according to … truth | ambiguous
+  1nephi 14:7 | work … according to … captivity | ambiguous
+  1nephi 16:28 | work … according to … faith | SOURCE-indicator
+  1nephi 17:54 | shake … according to … word | MANNER-indicator
+  1nephi 18:4 | finished … according to … word | MANNER-indicator
+  1nephi 19:10 | buried … according to … words | MANNER-indicator
+  1nephi 19:10 | yieldeth … according to … words | MANNER-indicator
+  2nephi 25:19 | Jesus … according to … words | MANNER-indicator
+  2nephi 25:6 | pass … according to … that | ambiguous
+  2nephi 26:13 | working … according to … faith | SOURCE-indicator
+  2nephi 29:11 | judge … according to … that | ambiguous
+  2nephi 5:19 | ruler … according to … commandments | SOURCE-indicator
+  3nephi 1:20 | pass … according to … words | MANNER-indicator
+  3nephi 1:26 | come … according to … words | MANNER-indicator
+  3nephi 26:5 | parallel … according to … mercy | ambiguous
+  3nephi 5:14 | make … according to … will | SOURCE-indicator
+  3nephi 7:14 | divided … according to … family | ambiguous
+  alma 10:12 | testified … according to … spirit | SOURCE-indicator
+  alma 12:36 | sendeth … according to … word | MANNER-indicator
+  alma 13:26 | fulfilled … according to … that | ambiguous
+  alma 13:3 | called … according to … foreknowledge | ambiguous
+  alma 18:41 | have … according to … mercy | ambiguous
+  alma 21:22 | worshiping … according to … desires | ambiguous
+  alma 23:3 | go … according to … desires | ambiguous
+  alma 30:50 | struck … according to … words | MANNER-indicator
+  alma 37:28 | come … according to … power | SOURCE-indicator
+  alma 3:26 | reap … according to … spirit | SOURCE-indicator
+  alma 3:6 | dark … according to … mark | ambiguous
+  alma 40:15 | termed … according to … words | MANNER-indicator
+  alma 43:2 | preached … according to … spirit | SOURCE-indicator
+  alma 4:16 | enact … according to … laws | ambiguous
+  alma 50:11 | possessing … according to … pleasure | ambiguous
+  alma 57:25 | was … according to … goodness | ambiguous
+  alma 5:12 | was … according to … faith | SOURCE-indicator
+  alma 5:2 | spake … according to … record | ambiguous
+  alma 60:16 | done … according to … fulfilling | ambiguous
+  alma 6:8 | declare … according to … revelation | ambiguous
+  alma 7:27 | rest … according to … faith | SOURCE-indicator
+  alma 9:28 | reap … according to … that | ambiguous
+  helaman 8:20 | destroyed … according to … words | MANNER-indicator
+  jacob 5:14 | hid … according to … will | SOURCE-indicator
+  jarom 1:10 | threaten … according to … word | MANNER-indicator
+  mormon 3:16 | manifest … according to … manifestations | ambiguous
+  mormon 4:12 | been … according to … words | MANNER-indicator
+  mormon 8:16 | brought … according to … word | MANNER-indicator
+  moroni 1:4 | worth … according to … will | SOURCE-indicator
+  mosiah 10:9 | place … according to … age | ambiguous
+  mosiah 18:27 | impart … according to … that | ambiguous
+  mosiah 26:34 | judged … according to … word | MANNER-indicator
+  mosiah 26:39 | admonished … according to … sins | ambiguous
+  mosiah 2:3 | offer … according to … law | ambiguous
+  mosiah 4:3 | had … according to … words | MANNER-indicator
+  words-of-mormon 1:11 | judged … according to … word | MANNER-indicator
+
+by verse + NP (matrix ignored): in both 43; only A 9; only B 45
+only A: 2nephi 9:18 | that; 3nephi 8:1 | record; alma 17:20 | will; alma 23:6 | spirit; alma 2:5 | mind; alma 7:27 | your; alma 8:32 | spirit; mosiah 21:13 | desires; mosiah 4:26 | wants

@@ -1,0 +1,9 @@
+token_finite: precision 0.911, recall 0.981 against llm-direct (tp 29652, fp 2912, fn 585, tn 23840)
+participle: precision 0.953, recall 0.954 against llm-direct (tp 9176, fp 450, fn 447, tn 46916)
+clause_finite: precision 0.939, recall 0.988 against llm-direct (tp 28442, fp 1856, fn 356, tn 6439)
+must-find: 1nephi 'came' (And it came to pass...) token_finite = True (want True)
+must-find: 1nephi 'born' (I, Nephi, having been born of ...) participle = True (want True)
+must-not: 1nephi 'born' (I, Nephi, having been born of ...) clause_finite = False (want False)
+must-find: 1nephi 'was' (I, Nephi, having been born of ...) token_finite = True (want True)
+must-not: 1nephi 'been' (I, Nephi, having been born of ...) token_finite = False (want False)
+calibration: PASS

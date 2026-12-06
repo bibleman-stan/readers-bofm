@@ -1,0 +1,57 @@
+========================================================================
+BofM Colometry Audit Dashboard — running all validators
+========================================================================
+
+Parse-source calibration:
+books: 15 ids -> 15 distinct published files (mormon -> 13-mormon-2020-sb-v5.txt) -> OK
+must-find: 3nephi 19:2 token 2 on v0-cache-conllu: ('it', 'expl') (want ('it', 'expl')) -> OK
+discriminates: same probe on llm-direct: ('it', 'nsubj:pass') (want 'it', not 'expl') -> OK
+must-not: planted no-such-parse-dir -> ConlluSourceError (escapes the validators' FileNotFoundError skip) -> OK
+must-not (end to end): validate_rule_16_ud.py with BOFM_CONLLU_DIR=no-such-parse-dir -> exit 1, ConlluSourceError raised=True, count printed=False -> OK
+
+  LAYER      VALIDATOR                                    STATUS
+  ------------------------------------------------------------------------------------
+  syntax     validate_line_final_tokens.py                3 violations  [FAIL]
+  syntax     validate_line_final_ud.py                    6 violations  [FAIL]
+  syntax     validate_rule_12_compound_verb.py            18 violations  [FAIL]
+  syntax     validate_rule_20_ud.py                       37 violations  [FAIL]
+  colometry  validate_canon_retirement_residue.py         CLEAN  [OK]
+  colometry  validate_compound_coord.py                   52 violations  [FAIL]
+  colometry  validate_compound_coord_ud.py                7 violations  [FAIL]
+  colometry  validate_doc_pointers.py                     67 violations  [FAIL]
+  colometry  validate_ep_01_according_to_ud.py            CLEAN  [OK]
+  colometry  validate_frame_predication_merges.py         176 violations  [FAIL]
+  colometry  validate_frame_predication_merges_ud.py      7 violations  [FAIL]
+  colometry  validate_participial_phrases.py              CLEAN  [OK]
+  colometry  validate_polysyndetic_verb_chain_ud.py       151 violations  [FAIL]
+  colometry  validate_rule_01_ud.py                       CLEAN  [OK]
+  colometry  validate_rule_05_ud.py                       213 violations  [FAIL]
+  colometry  validate_rule_06_ud.py                       34 violations  [FAIL]
+  colometry  validate_rule_07_inf_merge_ud.py             59 violations  [FAIL]
+  colometry  validate_rule_07_ud.py                       115 violations  [FAIL]
+  colometry  validate_rule_10_ud.py                       39 violations  [FAIL]
+  colometry  validate_rule_10_verb_do_split.py            3 violations  [FAIL]
+  colometry  validate_rule_15_vocative.py                 14 violations  [FAIL]
+  colometry  validate_rule_16_aictp_dangling_that.py      CLEAN  [OK]
+  colometry  validate_rule_16_ud.py                       CLEAN  [OK]
+  colometry  validate_rule_17_complement_integrity.py     12 violations  [FAIL]
+  colometry  validate_rule_17_ud.py                       56 violations  [FAIL]
+  colometry  validate_rule_18_fixed_idioms.py             CLEAN  [OK]
+  colometry  validate_rule_18_ud.py                       CLEAN  [OK]
+  colometry  validate_rule_18a_patriarch_triad.py         4 violations  [FAIL]
+  colometry  validate_rule_19_ud.py                       78 violations  [FAIL]
+  colometry  validate_rule_21_ud.py                       8 violations  [FAIL]
+  colometry  validate_rule_23_date_colophon.py            CLEAN  [OK]
+  colometry  validate_rule_23_ud.py                       CLEAN  [OK]
+  colometry  validate_rule_26_ud.py                       1 violation  [FAIL]
+  colometry  validate_rule_27_insomuch_that.py            81 violations  [FAIL]
+  colometry  validate_rule_27_ud.py                       80 violations  [FAIL]
+  colometry  validate_rule_28_speech_act_after_frame.py   CLEAN  [OK]
+  colometry  validate_rule_28_ud.py                       6 violations  [FAIL]
+  colometry  validate_rule_29_ud.py                       192 violations  [FAIL]
+  colometry  validate_severed_complement.py               83 violations  [FAIL]
+  colometry  validate_severed_complement_ud.py            4 violations  [FAIL]
+  colometry  validate_text_integrity.py                   CLEAN  [OK]
+
+TOTAL VIOLATIONS: 1606
+

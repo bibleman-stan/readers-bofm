@@ -1,0 +1,66 @@
+========================================================================
+BOFM-EP-1 UD-query — "according to" PP cross-line candidates (BofM corpus)
+========================================================================
+Books scanned: 15
+REVIEW-REQUIRED candidates: 52
+
+By heuristic classification (NOT decision-gating per canon §5 BOFM-EP-1):
+  SOURCE-indicator       8
+  MANNER-indicator      22
+  ambiguous             22
+
+  [1nephi] sent=260 matrix='destroyed' (lemma=destroy) L1126 / NP='time' (lemma=time) L1128  [MANNER-indicator: merge-likely-correct]
+  [1nephi] sent=361 matrix='contend' (lemma=contend) L1563 / NP='word' (lemma=word) L1564  [MANNER-indicator: merge-likely-correct]
+  [1nephi] sent=398 matrix='were' (lemma=be) L1738 / NP='plainness' (lemma=plainness) L1740  [MANNER-indicator: merge-likely-correct]
+  [1nephi] sent=420 matrix='brought' (lemma=bring) L1878 / NP='captivity' (lemma=captivity) L1879  [ambiguous: discourse-context-needed]
+  [1nephi] sent=440 matrix='come' (lemma=come) L1978 / NP='truth' (lemma=truth) L1979  [ambiguous: discourse-context-needed]
+  [1nephi] sent=441 matrix='John' (lemma=John) L1982 / NP='word' (lemma=word) L1983  [MANNER-indicator: merge-likely-correct]
+  [2nephi] sent=74 matrix='suppose' (lemma=suppose) L322 / NP='things' (lemma=thing) L321  [ambiguous: discourse-context-needed]
+  [2nephi] sent=91 matrix='choose' (lemma=choose) L400 / NP='will' (lemma=will) L401  [SOURCE-indicator: split-likely-correct]
+  [2nephi] sent=92 matrix='chosen' (lemma=choose) L407 / NP='words' (lemma=word) L408  [MANNER-indicator: merge-likely-correct]
+  [2nephi] sent=133 matrix='done' (lemma=do) L561 / NP='words' (lemma=word) L562  [MANNER-indicator: merge-likely-correct]
+  [2nephi] sent=209 matrix='keep' (lemma=keep) L811 / NP='law' (lemma=law) L812  [ambiguous: discourse-context-needed]
+  [2nephi] sent=213 matrix='prepared' (lemma=prepare) L1407 / NP='that' (lemma=that) L1768  [ambiguous: discourse-context-needed]
+  [2nephi] sent=222 matrix='been' (lemma=be) L863 / NP='commandments' (lemma=commandment) L864  [SOURCE-indicator: split-likely-correct]
+  [2nephi] sent=258 matrix='scourge' (lemma=scourge) L999 / NP='words' (lemma=word) L1000  [MANNER-indicator: merge-likely-correct]
+  [2nephi] sent=265 matrix='set' (lemma=set) L1035 / NP='words' (lemma=word) L1034  [MANNER-indicator: merge-likely-correct]
+  [2nephi] sent=781 matrix='cometh' (lemma=come) L3366 / NP='words' (lemma=word) L3365  [MANNER-indicator: merge-likely-correct]
+  [2nephi] sent=781 matrix='be' (lemma=be) L3368 / NP='words' (lemma=word) L3367  [MANNER-indicator: merge-likely-correct]
+  [2nephi] sent=942 matrix='judge' (lemma=judge) L4168 / NP='works' (lemma=work) L4169  [ambiguous: discourse-context-needed]
+  [2nephi] sent=986 matrix='following' (lemma=follow) L4367 / NP='word' (lemma=word) L4368  [MANNER-indicator: merge-likely-correct]
+  [jacob] sent=8 matrix='anointed' (lemma=anoint) L52 / NP='reigns' (lemma=reign) L53  [ambiguous: discourse-context-needed]
+  [jacob] sent=20 matrix='come' (lemma=come) L113 / NP='responsibility' (lemma=responsibility) L112  [ambiguous: discourse-context-needed]
+  [jacob] sent=237 matrix='go' (lemma=go) L1081 / NP='power' (lemma=power) L1079  [SOURCE-indicator: split-likely-correct]
+  [mosiah] sent=105 matrix='filled' (lemma=fill) L564 / NP='words' (lemma=word) L567  [MANNER-indicator: merge-likely-correct]
+  [mosiah] sent=133 matrix='impart' (lemma=impart) L727 / NP='wants' (lemma=want) L731  [ambiguous: discourse-context-needed]
+  [mosiah] sent=640 matrix='humble' (lemma=humble) L3090 / NP='desires' (lemma=desire) L3094  [ambiguous: discourse-context-needed]
+  [mosiah] sent=908 matrix='punished' (lemma=punish) L4406 / NP='law' (lemma=law) L4407  [ambiguous: discourse-context-needed]
+  [alma] sent=15 matrix='condemned' (lemma=condemn) L88 / NP='law' (lemma=law) L89  [ambiguous: discourse-context-needed]
+  [alma] sent=30 matrix='impart' (lemma=impart) L167 / NP='that' (lemma=that) L168  [ambiguous: discourse-context-needed]
+  [alma] sent=41 matrix='assembled' (lemma=assemble) L237 / NP='mind' (lemma=mind) L238  [ambiguous: discourse-context-needed]
+  [alma] sent=50 matrix='appointed' (lemma=appoint) L273 / NP='numbers' (lemma=number) L275  [ambiguous: discourse-context-needed]
+  [alma] sent=268 matrix='rest' (lemma=rest) L1284 / NP='your' (lemma=you) L1286  [ambiguous: discourse-context-needed]
+  [alma] sent=310 matrix='went' (lemma=go) L1474 / NP='spirit' (lemma=spirit) L1475  [SOURCE-indicator: split-likely-correct]
+  [alma] sent=463 matrix='grant' (lemma=grant) L2195 / NP='heed' (lemma=heed) L2196  [ambiguous: discourse-context-needed]
+  [alma] sent=481 matrix='fall' (lemma=fall) L2280 / NP='word' (lemma=word) L2281  [MANNER-indicator: merge-likely-correct]
+  [alma] sent=504 matrix='prepared' (lemma=prepare) L2419 / NP='foreknowledge' (lemma=foreknowledge) L2420  [ambiguous: discourse-context-needed]
+  [alma] sent=647 matrix='went' (lemma=go) L3137 / NP='word' (lemma=word) L3138  [MANNER-indicator: merge-likely-correct]
+  [alma] sent=650 matrix='left' (lemma=leave) L3160 / NP='will' (lemma=will) L3163  [SOURCE-indicator: split-likely-correct]
+  [alma] sent=931 matrix='brought' (lemma=bring) L4423 / NP='spirit' (lemma=spirit) L4424  [SOURCE-indicator: split-likely-correct]
+  [alma] sent=1647 matrix='grant' (lemma=grant) L7791 / NP='words' (lemma=word) L7792  [MANNER-indicator: merge-likely-correct]
+  [alma] sent=2385 matrix='conduct' (lemma=conduct) L11457 / NP='Spirit' (lemma=Spirit) L11458  [SOURCE-indicator: split-likely-correct]
+  [helaman] sent=333 matrix='dead' (lemma=dead) L1584 / NP='words' (lemma=word) L1585  [MANNER-indicator: merge-likely-correct]
+  [3nephi] sent=21 matrix='come' (lemma=come) L107 / NP='words' (lemma=word) L109  [MANNER-indicator: merge-likely-correct]
+  [3nephi] sent=29 matrix='pass' (lemma=pass) L144 / NP='words' (lemma=word) L146  [MANNER-indicator: merge-likely-correct]
+  [3nephi] sent=154 matrix='granted' (lemma=grant) L794 / NP='numbers' (lemma=number) L795  [ambiguous: discourse-context-needed]
+  [3nephi] sent=213 matrix='was' (lemma=be) L1095 / NP='record' (lemma=record) L1094  [ambiguous: discourse-context-needed]
+  [3nephi] sent=753 matrix='been' (lemma=be) L3536 / NP='words' (lemma=word) L3537  [MANNER-indicator: merge-likely-correct]
+  [3nephi] sent=806 matrix='being' (lemma=be) L3764 / NP='mercy' (lemma=mercy) L3765  [ambiguous: discourse-context-needed]
+  [3nephi] sent=809 matrix='brought' (lemma=bring) L3778 / NP='words' (lemma=word) L3779  [MANNER-indicator: merge-likely-correct]
+  [3nephi] sent=875 matrix='fulfilled' (lemma=fulfill) L4093 / NP='will' (lemma=will) L4094  [SOURCE-indicator: split-likely-correct]
+  [3nephi] sent=892 matrix='blessed' (lemma=bless) L4183 / NP='word' (lemma=word) L4184  [MANNER-indicator: merge-likely-correct]
+  [moroni] sent=61 matrix='minister' (lemma=minister) L308 / NP='word' (lemma=word) L309  [MANNER-indicator: merge-likely-correct]
+  [moroni] sent=178 matrix='done' (lemma=do) L835 / NP='unbelief' (lemma=unbelief) L836  [ambiguous: discourse-context-needed]
+  ... +22 more
+
+RESULT: violations=52 review=52

@@ -80,7 +80,10 @@ def scan_book(book_id: str) -> list[dict]:
     findings = []
     for sent in sentences:
         for tok in sent.tokens:
-            if tok.lemma.lower() != "according":
+            # Canon §5 BOFM-EP-1 Scope: PPs "surface-headed by the multi-word preposition
+            # *according to*" -> the token's FORM. (Lemma "according" went blind on the live
+            # parse, which lemmatizes it "accord": VALIDATOR_READS_STALE_PARSE, 2026-12-05.)
+            if tok.form.lower() != "according":
                 continue
             np_head = sent.by_id(tok.head)
             if np_head is None:

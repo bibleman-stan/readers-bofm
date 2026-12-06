@@ -1202,7 +1202,7 @@ Up to three per pair: published-break sites first, then the rest in corpus order
 
 ## Reproduce
 
-Scripts and the per-site table (with the Skousen columns) are local: `bom-reader-private/05-scripts/verb_obj_with_of.py` (measurement + calibration) and `make_report.py` (this file); the per-site Skousen lines are `bom-reader-private/reviews/verb-obj-with-of-skousen-2026-12-05.md`.
+Scripts and the per-site table (with the Skousen columns) are local, in Stan's private bom-reader-private folder: the measurement + calibration script (05-scripts, verb_obj_with_of), its report maker (make_report), and the per-site Skousen lines (reviews, verb-obj-with-of-skousen, 2026-12-05).
 
 ```
 PYTHONPATH=../atu-method PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe verb_obj_with_of.py <outdir>

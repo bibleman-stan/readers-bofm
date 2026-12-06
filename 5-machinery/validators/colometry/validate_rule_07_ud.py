@@ -110,18 +110,24 @@ def is_result_so_X_that(sent, head, mark) -> bool:
     return False
 
 
+def _r26_word(tok) -> bool:
+    return tok.lemma.lower() in RULE_26_HEAD_LEMMAS or tok.form.lower() in RULE_26_HEAD_LEMMAS
+
+
 def is_rule_26_class(sent, head, advcl) -> bool:
     """Filter: matrix is expedient/needful/necessary etc. — Rule 26 ccomp territory.
 
     Rule 26 governs ADJ + that complement; the advcl tagging is likely wrong.
     """
-    if head.lemma.lower() in RULE_26_HEAD_LEMMAS:
+    # Form or lemma: the list names words ("better" was added for the word itself), and the live
+    # parse lemmatizes "better" as "good" (VALIDATOR_READS_STALE_PARSE, 2026-12-05).
+    if _r26_word(head):
         return True
     # The advcl may be attached to a copular construction where 'expedient'
     # is the predicate ADJ. Walk up: head_of(head) might be 'be' with
     # 'expedient' as xcomp/cop's subject.
     parent = sent.head_of(head)
-    if parent is not None and parent.lemma.lower() in RULE_26_HEAD_LEMMAS:
+    if parent is not None and _r26_word(parent):
         return True
     return False
 

@@ -37,6 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
 from validators.parsing.conllu_query import load_conllu
 from validators.parsing.line_mapping import build_line_map_full, book_paths
+from validators.parsing.derived_feats import has_feats, token_finite, participle  # export carries no XPOS/FEATS (VALIDATOR_READS_STALE_PARSE)
 
 
 # Exclusion-6 routing: governors already covered by the narrower slices.
@@ -187,7 +188,9 @@ def scan_book(book_id: str) -> list[dict]:
                         t for t in sent.tokens
                         if line_map.get((sent.sent_id, t.id)) == mark_line
                     ]
-                    if any(t.xpos in FINITE_VERB_XPOS for t in orphan_toks):
+                    # XPOS when the parse has it (llm-direct); else derived from form/upos/deprel
+                    if any((t.xpos in FINITE_VERB_XPOS) if has_feats(t) else token_finite(t, sent)
+                           for t in orphan_toks):
                         continue  # line has independent predication — not a bare orphan
                     if any(t.lemma.lower() in CORRELATIVE_LEMMAS for t in orphan_toks):
                         continue  # comparative/result correlative construction
