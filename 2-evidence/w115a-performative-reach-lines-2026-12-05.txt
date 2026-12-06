@@ -4,9 +4,15 @@
 == mosiah 1:5
   before: I say unto you, my sons, were it not for these things, which have been kept and preserved / by the hand of God, that we might read and understand of his mysteries, / and have his commandments always before our eyes, / that even our fathers would have dwindled in unbelief, / and we should have been like unto our brethren, the Lamanites, who know nothing concerning these things, / or even do not believe them / when they are taught them, / because of the traditions of their fathers, which are not correct.
   after : I say unto you, / my sons, were it not for these things, which have been kept and preserved / by the hand of God, that we might read and understand of his mysteries, / and have his commandments always before our eyes, / that even our fathers would have dwindled in unbelief, / and we should have been like unto our brethren, the Lamanites, who know nothing concerning these things, / or even do not believe them / when they are taught them, / because of the traditions of their fathers, which are not correct.
+== mosiah 4:23
+  before: I say unto you, wo be unto that man, / for his substance shall perish with him; / and now, I say these things unto those who are rich as pertaining to the things of this world.
+  after : I say unto you, / wo be unto that man, / for his substance shall perish with him; / and now, I say these things unto those who are rich as pertaining to the things of this world.
 == mosiah 5:12
   before: I say unto you, I would that ye should remember to retain the name written always in your hearts, that ye are not found / on the left hand of God, / but that ye hear and know the voice by which ye shall be called, / and also, the name by which he shall call you.
   after : I say unto you, / I would that ye should remember to retain the name written always in your hearts, that ye are not found / on the left hand of God, / but that ye hear and know the voice by which ye shall be called, / and also, the name by which he shall call you.
+== mosiah 12:26
+  before: I say unto you, wo be unto you for perverting the ways of the Lord! / For if ye understand these things / ye have not taught them; / therefore, ye have perverted the ways of the Lord.
+  after : I say unto you, / wo be unto you for perverting the ways of the Lord! / For if ye understand these things / ye have not taught them; / therefore, ye have perverted the ways of the Lord.
 == mosiah 29:8
   before: Now I say unto you let us be wise / and consider these things, / for we have no right to destroy my son, / neither should we have any right to destroy another / if he should be appointed in his stead.
   after : Now I say unto you / let us be wise / and consider these things, / for we have no right to destroy my son, / neither should we have any right to destroy another / if he should be appointed in his stead.
@@ -28,6 +34,9 @@
 == alma 5:30
   before: And again I say unto you, is there one among you that doth make a mock of his brother, / or that heapeth upon him persecutions?
   after : And again I say unto you, / is there one among you that doth make a mock of his brother, / or that heapeth upon him persecutions?
+== alma 7:7
+  before: For behold, I say unto you there be many things to come; / and behold, there is one thing which is of more importance than they all / --for behold, the time is not far distant that the Redeemer liveth / and cometh among his people.
+  after : For behold, I say unto you / there be many things to come; / and behold, there is one thing which is of more importance than they all / --for behold, the time is not far distant that the Redeemer liveth / and cometh among his people.
 == alma 26:33
   before: And now behold I say unto you, has there been so great love in all the land? / Behold, I say unto you, Nay, there has not, even among the Nephites.
   after : And now behold I say unto you, / has there been so great love in all the land? / Behold, I say unto you, Nay, there has not, even among the Nephites.
@@ -69,6 +78,9 @@
 == mosiah 5:12
   before: I say unto you, I would that ye should remember to retain the name written always in your hearts, that ye are not found / on the left hand of God, / but that ye hear and know the voice by which ye shall be called, / and also, the name by which he shall call you.
   after : I say unto you, / I would that ye should remember to retain the name written always in your hearts, that ye are not found / on the left hand of God, / but that ye hear and know the voice by which ye shall be called, / and also, the name by which he shall call you.
+== mosiah 12:26
+  before: I say unto you, wo be unto you for perverting the ways of the Lord! / For if ye understand these things / ye have not taught them; / therefore, ye have perverted the ways of the Lord.
+  after : I say unto you, / wo be unto you for perverting the ways of the Lord! / For if ye understand these things / ye have not taught them; / therefore, ye have perverted the ways of the Lord.
 == alma 5:6
   before: And now behold, I say unto you, my brethren, you that belong to this church, have you sufficiently retained in remembrance the captivity of your fathers? / Yea, and have you sufficiently retained in remembrance his mercy and long-suffering towards them? / And moreover, have ye sufficiently retained in remembrance that he has delivered their souls from hell?
   after : And now behold, I say unto you, my brethren, you that belong to this church, / have you sufficiently retained in remembrance the captivity of your fathers? / Yea, and have you sufficiently retained in remembrance his mercy and long-suffering towards them? / And moreover, have ye sufficiently retained in remembrance that he has delivered their souls from hell?
@@ -110,8 +122,10 @@
   after : And verily I say unto you, / I give unto you a sign, that ye may know the time when these things shall be about to take place-- / that I shall gather in, from their long dispersion, my people, O house of Israel, / and shall establish again among them my Zion;
 
 ## Deciding rule per added oral break
-mosiah 1:5: '…I say unto you / my sons were it not for these …' -> join-default (weighed) | score [2] | S-a/S-c rank 3; join-default: a first-person performative frame joins its content (w115 (a)) (-2); interruption
+mosiah 1:5: '…I say unto you / my sons were it not for these …' -> mood / clause seam | score [4] | S-a/S-c rank 3; interruption
+mosiah 4:23: '…I say unto you / wo be unto that man…' -> mood / clause seam | score [3] | S-a rank 3
 mosiah 5:12: '…I say unto you / I would that ye should remembe…' -> join-default (weighed) | score [3] | S-a rank 3; join-default: a first-person performative frame joins its content (w115 (a)) (-2); repeated opener (D4) (+2)
+mosiah 12:26: '…I say unto you / wo be unto you for perverting …' -> mood / clause seam | score [3] | S-a rank 3
 mosiah 29:8: '…Now I say unto you / let us be wise…' -> mood / clause seam | score [3] | S-a rank 3
 alma 5:6: '…you that belong to this church / have you sufficiently retained…' -> mood / clause seam | score [4] | S-a/S-f rank 3; interruption
 alma 5:9: '…And again I ask / were the bands of death broken…' -> mood / clause seam | score [4] | S-a rank 3; new participant (D3a)
@@ -120,6 +134,7 @@ alma 5:19: '…I say unto you / can ye look up to God at that …' -> mood / cla
 alma 5:19: '…I say unto you / can you look up…' -> mood / clause seam | score [3] | S-a rank 3
 alma 5:20: '…I say unto you / can ye think of being saved…' -> mood / clause seam | score [3] | S-a rank 3
 alma 5:30: '…And again I say unto you / is there one among you that do…' -> mood / clause seam | score [3] | S-a rank 3
+alma 7:7: '…For behold I say unto you / there be many things to come…' -> mood / clause seam | score [3] | S-a rank 3
 alma 26:33: '…And now behold I say unto you / has there been so great love i…' -> mood / clause seam | score [3] | S-a rank 3
 alma 32:10: '…Behold I say unto you / do ye suppose that ye can not …' -> mood / clause seam | score [3] | S-a rank 3
 alma 32:29: '…I say unto you / Yea nevertheless it hath not g…' -> join-default (weighed) | score [2] | S-a rank 3; join-default: a first-person performative frame joins its content (w115 (a)) (-2); marker (D5)
@@ -131,3 +146,18 @@ helaman 9:26: '…Behold I say unto you / Go to the house of Seantum who…' -> 
 3nephi 12:44: '…But behold I say unto you / love your enemies bless them t…' -> mood / clause seam | score [3] | S-a rank 3
 3nephi 13:25: '…Therefore I say unto you / take no thought for your life …' -> mood / clause seam | score [3] | S-a rank 3
 3nephi 21:1: '…And verily I say unto you / I give unto you a sign that ye…' -> join-default (weighed) | score [1] | S-a rank 3; join-default: a first-person performative frame joins its content (w115 (a)) (-2)
+
+## 2 Ne 33:13 with the parse audit's eight entries (A5)
+entries applied: 8
+== W115A=0 oral
+  parse now : And now, my beloved brethren, all those who are of the house of Israel, / and all ye ends of the earth, / I speak unto you as the voice of one crying from the dust: Farewell / until that great day shall come.
+  corrected : And now, my beloved brethren, all those who are of the house of Israel, / and all ye ends of the earth, I speak unto you as the voice of one crying from the dust: Farewell / until that great day shall come.
+== W115A=0 silent
+  parse now : And now, my beloved brethren, all those who are of the house of Israel, / and all ye ends of the earth, / I speak unto you as the voice of one crying from the dust: Farewell / until that great day shall come.
+  corrected : And now, my beloved brethren, all those who are of the house of Israel, / and all ye ends of the earth, I speak unto you as the voice of one crying from the dust: Farewell / until that great day shall come.
+== W115A=1 oral
+  parse now : And now, my beloved brethren, all those who are of the house of Israel, / and all ye ends of the earth, / I speak unto you as the voice of one crying from the dust: Farewell / until that great day shall come.
+  corrected : And now, my beloved brethren, all those who are of the house of Israel, / and all ye ends of the earth, I speak unto you as the voice of one crying from the dust: Farewell / until that great day shall come.
+== W115A=1 silent
+  parse now : And now, my beloved brethren, all those who are of the house of Israel, / and all ye ends of the earth, / I speak unto you as the voice of one crying from the dust: Farewell / until that great day shall come.
+  corrected : And now, my beloved brethren, all those who are of the house of Israel, / and all ye ends of the earth, I speak unto you as the voice of one crying from the dust: Farewell / until that great day shall come.
