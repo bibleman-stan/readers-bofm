@@ -95,6 +95,12 @@ def clause_conjunct(k, by, kids):
             (by[m].form or "").lower() in ("because", "for") and (by[m].deprel or "") in ("case", "mark")
             for c in ck for m in kids.get(c, [])):
         return True
+    # (6) on the folded parse: the audit writes the same verbless clause in UD's own shape - the nominal heads the conjunct,
+    # the demonstrative is its nsubj and "because" / "for" its case ("and this because of their unbelief": unbelief
+    # conj, this nsubj>unbelief, because case>unbelief; Morm 5:15, Alma 59:12, Hel 13:23)
+    if any((by[c].deprel or "").startswith("nsubj") and by[c].upos in ("PRON", "DET") and (by[c].form or "").lower() in ("this", "that")
+           for c in ck) and any((by[c].form or "").lower() in ("because", "for") and (by[c].deprel or "") in ("case", "mark") for c in ck):
+        return True
     # F2 (gapped / NP conjuncts) removed - atu-method's lens verdict 2026-12-04 (15 of 26 reverts, mostly stranded single
     # remnants): a gapped or NP conjunct is no clause for the S-a default. It keeps its licence - an elliptical clause
     # is "licensed by §2 step 1 and taken like any other break" (framework l.301, m37 (a)) - typed S-b, decided by the
