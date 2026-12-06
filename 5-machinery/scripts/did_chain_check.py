@@ -12,13 +12,16 @@ From the live parse (bofm_generate.parse_book): every verb V1 carrying the auxil
                  punctuation stands before it in V1's clause                - "why did he not ... doom us" (Alma 26:19)
                  (decided from the tree, never from a '?'; a fronted phrase that is not a wh-word - "after this manner of
                  language did my brethren murmur" - is a declarative inversion and is recorded)
-records
-  V1             when it does not come right after 'did' (the text pass's "did V" swap misses it), together with the
-                 'did' itself, whose modern form is empty (hidden, as the orphan 'that' is) - or when it does come right
-                 after 'did' but the text pass will not conjugate it (DID_SKIP)
+records CHAINS ONLY (Stan 2026-12-06: "Chains only"; a 'did' line with no second verb - "after this manner did he
+speak", "well did Mosiah say", "did also go" - is left as it reads today)
   V2             every bare verb that is a conj of V1 (or of a conjunct of it) with no auxiliary and no subject of its own,
-                 not past a ; : . ! ? (a new clause, as the text walker's CLAUSE_BOUNDARY), not negated, and not taking a
-                 bare finite clause (the presentative "and behold they were as white", 3 Ne 19:25)
+                 not past a ; : . ! ? (a new clause, as the text walker's CLAUSE_BOUNDARY), not negated, not taking a
+                 bare finite clause (the presentative "and behold they were as white", 3 Ne 19:25), and not already put
+                 in the past by the text pass; a chain with no such V2 is not recorded at all
+  V1             of a recorded chain, when the text pass cannot reach it - not right after 'did' ("did, notwithstanding
+                 ..., keep", "did also lay", "did my brethren murmur"), or right after it but left standing (DID_SKIP, or
+                 an earlier phrase swap took V1) - together with the 'did' itself, whose modern form is empty (hidden,
+                 as the orphan 'that' is)
   Bare = the form is its lemma, or the lemma is the form's modern swap (murmur/grumble), never a known past form ('slew').
   V1's or V2's modern verb: its single-word general swap (murmur -> grumble) put in the past.
 --write derives data/parses/did-chain.json ("book c:v" -> [{"n": ordinal among that form's occurrences in the verse,
@@ -135,37 +138,63 @@ def _modern_base(bb, form):
     return mod if mod and re.fullmatch(r"[a-z]+", mod) else form
 
 
-def _did_survives(bb, text, k):
-    """Does the text pass leave the verse's k-th 'did' standing in the modern view (outside every swap span, or in a span
-    whose modern form still says 'did')? Rendered from the verse prose with no did-chain marks."""
-    h = bb.apply_swaps(text, bb.build_swap_list())
+def _today(bb, texts, form, k):
+    """How the text pass alone (no did-chain marks) renders the verse's k-th occurrence of form, over texts (the line
+    view's lines, or [the paragraph]; the chain walker works one line at a time): None when it is left as plain text,
+    else the modern form of the swap span holding it."""
+    h = " ".join(bb.apply_swaps(t, bb.build_swap_list()) for t in texts)
+    pat = r"\b" + re.escape(form) + r"\b"
     n, pos = 0, 0
     for m in list(SPAN.finditer(h)) + [None]:
         plain = h[pos:m.start() if m else len(h)]
-        c = len(re.findall(r"\bdid\b", plain, re.I))
+        c = len(re.findall(pat, plain, re.I))
         if n + c > k:
-            return True
+            return None
         n += c
         if m is None:
-            return False
-        c = len(re.findall(r"\bdid\b", html.unescape(m.group(1)), re.I))
+            return None
+        c = len(re.findall(pat, html.unescape(m.group(1)), re.I))
         if n + c > k:
-            return bool(re.search(r"\bdid\b", m.group(2), re.I))
+            return html.unescape(m.group(2))
         n += c
         pos = m.end()
+    return None
+
+
+def _did_survives(bb, views, k):
+    """Does the text pass leave the verse's k-th 'did' standing in the modern view (line view or paragraph view)?"""
+    for texts in views:
+        mod = _today(bb, texts, "did", k)
+        if mod is None or re.search(r"\bdid\b", mod, re.I):
+            return True
     return False
 
 
 def derive():
     import build_book as bb
-    data, rows = defaultdict(list), []
+    data, rows, vv = defaultdict(list), [], v5_verses()
     for key, text, d, v1, v2s, status in chains():
         if status != "ok":
             rows.append((key, status, d, v1, v2s, False, text))
             continue
+        # chains only (Stan 2026-12-06, "Chains only"): a V2 the text pass already puts in the past stays as it is,
+        # and a 'did' line with no V2 left to swap is not touched at all ("after this manner did he speak").
+        views = [vv.get(key, []), [text]]   # line view, paragraph view: a V2 is left alone only if both have it past
+
+        def _past_today(t):
+            want = bb.past_tense(_modern_base(bb, t.form.lower()))
+            for texts in views:
+                mod = _today(bb, texts, t.form, _ordinal(text, t))
+                if mod is None or not re.search(r"\b" + re.escape(want) + r"\b", mod, re.I):
+                    return False
+            return True
+        v2s = [t for t in v2s if not _past_today(t)]
+        if not v2s:
+            rows.append((key, "no V2 to swap", d, v1, v2s, False, text))
+            continue
         bare1 = bare(v1)
         detached = v1.id != d.id + 1 or (v1.form or "").lower() in bb.DID_SKIP
-        if not detached and v2s and _did_survives(bb, text, _ordinal(text, d)):
+        if not detached and v2s and _did_survives(bb, views, _ordinal(text, d)):
             detached = True   # an earlier swap took V1 ("did prosper exceedingly"), so the text pass leaves 'did' standing
         if detached and not bare1:
             rows.append((key, "V1 not bare", d, v1, v2s, False, text))
@@ -228,6 +257,10 @@ MUST = {  # verse -> phrases the modern view must contain
 MUST_NOT = {  # verse -> bare phrases that must survive
     "mosiah 1:17": ["prosper nor progress"],
     "alma 26:19": ["doom us"],
+    # chains only: an inverted or interrupted 'did' with no second verb reads as it does today
+    "alma 10:19": ["well did Mosiah say", "well did he say"],
+    "1nephi 5:8": ["did she speak"],
+    "ether 2:2": ["they did also prepare a vessel"],
 }
 
 
@@ -258,7 +291,7 @@ def main():
         fail += [f"{key}: lost bare '{w}'" for w in want if w not in m.replace(' / ', ' ')]
     if fail:
         print("CALIBRATION FAILED:\n  " + "\n  ".join(fail)); sys.exit(2)
-    print("calibration: 7 must-find and 2 must-not cases hold")
+    print(f"calibration: {len(MUST)} must-find and {len(MUST_NOT)} must-not verses hold")
     # every recorded form must be found in the line text at its ordinal, and come out past (or hidden)
     bad = defaultdict(list)
     for key, recs in (bb._did_chain() or {}).items():
