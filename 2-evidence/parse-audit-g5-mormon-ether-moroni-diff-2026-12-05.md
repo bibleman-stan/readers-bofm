@@ -1,0 +1,1035 @@
+# Parse-overlay line diff: `g5-mormon-ether-moroni-2026-12-05-confirmed.json` (applied in that order)
+
+Entries: 2658 (single-auditor: 252); held for review in the file, never applied: 47; failed verses in the file: 0; skipped as made on another base: 0.
+
+| book | band | verses | added | removed | Skousen toward / away |
+|---|---|---|---|---|---|
+| ether | oral | 78 | 71 | 59 | 78 / 49 |
+| mormon | oral | 70 | 66 | 38 | 63 / 41 |
+| moroni | oral | 45 | 39 | 30 | 42 / 27 |
+| ether | silent | 65 | 58 | 54 | 68 / 40 |
+| mormon | silent | 48 | 44 | 31 | 43 / 32 |
+| moroni | silent | 33 | 27 | 27 | 32 / 22 |
+
+## Stale entries (skipped)
+
+
+## Changed verses (our lines)
+
+- **ether 1:3** (oral)
+  - before: And as I suppose / that the first part of this record, which speaks concerning the creation of the world, and also of Adam, / and an account from that time / even to the great tower, / and whatsoever things transpired among the children of men until that time, / is had among the Jews--
+  - after : And as I suppose that the first part of this record, which speaks concerning the creation of the world, and also of Adam, / and an account from that time / even to the great tower, / and whatsoever things transpired among the children of men until that time, / is had among the Jews--
+- **ether 1:5** (oral)
+  - before: But behold, I give not the full account, but a part of the account I give, from the tower down until they were destroyed.
+  - after : But behold, I give not the full account, / but a part of the account I give, from the tower down until they were destroyed.
+- **ether 1:33** (oral)
+  - before: Which Jared came forth with his brother and their families, with some others and their families, from the great tower, at the time / the Lord confounded the language of the people, / and swore in his wrath that they should be scattered upon all the face of the earth; / and according to the word of the Lord the people were scattered.
+  - after : Which Jared came forth with his brother and their families, with some others / and their families, from the great tower, at the time the Lord confounded the language of the people, / and swore in his wrath that they should be scattered upon all the face of the earth; / and according to the word of the Lord the people were scattered.
+- **ether 1:34** (oral)
+  - before: And the brother of Jared being a large and mighty man, and a man highly favored of the Lord, Jared, his brother, / said unto him: / Cry unto the Lord, that he will not confound us that we may not understand our words.
+  - after : And the brother of Jared being a large and mighty man, and a man highly favored of the Lord, / Jared, his brother, said unto him: / Cry unto the Lord, that he will not confound us that we may not understand our words.
+- **ether 1:38** (oral)
+  - before: And it came to pass that Jared spake again unto his brother, saying: / Go and inquire of the Lord / whether he will drive us out of the land, / and if he will drive us out of the land, cry unto him / whither we shall go. / And who knoweth / but the Lord will carry us forth into a land which is choice above all the earth? / And if it so be, let us be faithful unto the Lord, that we may receive it for our inheritance.
+  - after : And it came to pass that Jared spake again unto his brother, saying: / Go and inquire of the Lord whether he will drive us out of the land, / and if he will drive us out of the land, cry unto him whither we shall go. / And who knoweth / but the Lord will carry us forth into a land which is choice above all the earth? / And if it so be, let us be faithful unto the Lord, / that we may receive it for our inheritance.
+- **ether 1:41** (oral)
+  - before: Go to and gather together thy flocks, / both male and female, of every kind; / and also of the seed of the earth of every kind; / and thy families; and also Jared thy brother and his family; and also thy friends and their families, / and the friends of Jared and their families.
+  - after : Go to and gather together thy flocks, both male and female, of every kind; / and also of the seed of the earth of every kind; and thy families; and also Jared / thy brother and his family; and also thy friends and their families, / and the friends of Jared and their families.
+- **ether 1:43** (oral)
+  - before: And there will I bless thee and thy seed, / and raise up unto me of thy seed, and of the seed of thy brother, and they who shall go with thee, / a great nation. / And there shall be none greater than the nation which I will raise up unto me of thy seed, / upon all the face of the earth. / And this I will do unto thee because of this long time which ye have cried unto me.
+  - after : And there will I bless thee and thy seed, / and raise up unto me of thy seed, / and of the seed of thy brother, / and they who shall go with thee, a great nation. / And there shall be none greater than the nation which I will raise up unto me of thy seed, / upon all the face of the earth. / And this I will do unto thee because of this long time which ye have cried unto me.
+- **ether 2:1** (oral)
+  - before: And it came to pass that Jared and his brother, and their families, / and also the friends of Jared and his brother and their families, went down into the valley which was northward, / (and the name of the valley was Nimrod, being called after the mighty hunter) with their flocks which they had gathered together, / male and female, of every kind.
+  - after : And it came to pass that Jared and his brother, and their families, / and also the friends of Jared and his brother and their families, went down into the valley which was northward, / (and the name of the valley was Nimrod, being called after the mighty hunter) with their flocks which they had gathered together, male / and female, of every kind.
+- **ether 2:3** (oral)
+  - before: And they did also carry with them deseret, / which, by interpretation, is a honey bee; / and thus they did carry with them swarms of bees, / and all manner of that which was upon the face of the land, / seeds of every kind.
+  - after : And they did also carry with them deseret, which, by interpretation, is a honey bee; / and thus they did carry with them swarms of bees, / and all manner of that which was upon the face of the land, / seeds of every kind.
+- **ether 2:7** (oral)
+  - before: And the Lord would not suffer that they should stop beyond the sea in the wilderness, but he would that they should come forth / even unto the land of promise, which was choice above all other lands, which the Lord God had preserved for a righteous people.
+  - after : And the Lord would not suffer that they should stop beyond the sea in the wilderness, / but he would that they should come forth / even unto the land of promise, which was choice above all other lands, which the Lord God had preserved for a righteous people.
+- **ether 2:8** (oral)
+  - before: And he had sworn in his wrath unto the brother of Jared, that whoso should possess this land of promise, from that time / henceforth and forever, / should serve him, the true and only God, / or they should be swept off / when the fulness of his wrath should come upon them.
+  - after : And he had sworn in his wrath unto the brother of Jared, that whoso should possess this land of promise, from that time henceforth and forever, should serve him, / the true and only God, / or they should be swept off / when the fulness of his wrath should come upon them.
+- **ether 2:12** (oral)
+  - before: Behold, this is a choice land, / and whatsoever nation shall possess it / shall be free from bondage, and from captivity, and from all other nations under heaven, / if they will but serve the God of the land, who is Jesus Christ, / who hath been manifested by the things which we have written.
+  - after : Behold, this is a choice land, / and whatsoever nation shall possess it / shall be free from bondage, and from captivity, and from all other nations under heaven, / if they will but serve the God of the land, / who is Jesus Christ, / who hath been manifested by the things which we have written.
+- **ether 2:16** (oral)
+  - before: And the Lord said: / Go to work and build, after the manner of barges which ye have hitherto built. / And it came to pass that the brother of Jared did go to work, and also his brethren, / and built barges after the manner which they had built, according to the instructions of the Lord. / And they were small, / and they were light upon the water, / even like unto the lightness of a fowl upon the water.
+  - after : And the Lord said: / Go to work / and build, after the manner of barges which ye have hitherto built. / And it came to pass that the brother of Jared did go to work, and also his brethren, / and built barges after the manner which they had built, according to the instructions of the Lord. / And they were small, / and they were light upon the water, / even like unto the lightness of a fowl upon the water.
+- **ether 2:20** (oral)
+  - before: And the Lord said unto the brother of Jared: / Behold, thou shalt make a hole in the top, and also in the bottom; / and when thou shalt suffer for air / thou shalt unstop the hole / and receive air. / And if it be so that the water come in upon thee, behold, ye shall stop the hole, / that ye may not perish in the flood.
+  - after : And the Lord said unto the brother of Jared: / Behold, thou shalt make a hole in the top, and also in the bottom; / and when thou shalt suffer for air / thou shalt unstop the hole / and receive air. / And if it be so that the water come in upon thee, / behold, ye shall stop the hole, that ye may not perish in the flood.
+- **ether 2:25** (oral)
+  - before: And behold, I prepare you against these things; / for ye cannot cross this great deep save / I prepare you against the waves of the sea, / and the winds which have gone forth, and the floods which shall come. / Therefore what will ye that I should prepare for you that ye may have light when ye are swallowed up / in the depths of the sea?
+  - after : And behold, I prepare you against these things; / for ye cannot cross this great deep save I prepare you against the waves of the sea, / and the winds which have gone forth, / and the floods which shall come. / Therefore what will ye that I should prepare for you / that ye may have light when ye are swallowed up in the depths of the sea?
+- **ether 3:1** (oral)
+  - before: And it came to pass that the brother of Jared, (now the number of the vessels which had been prepared was eight) / went forth unto the mount, which they called the mount Shelem, because of its exceeding height, / and did molten out of a rock sixteen small stones; / and they were white and clear, even as transparent glass; / and he did carry them in his hands upon the top of the mount, / and cried again unto the Lord, saying:
+  - after : And it came to pass that the brother of Jared, / (now the number of the vessels which had been prepared was eight) / went forth unto the mount, which they called the mount Shelem, because of its exceeding height, / and did molten out of a rock sixteen small stones; / and they were white and clear, even as transparent glass; / and he did carry them in his hands upon the top of the mount, / and cried again unto the Lord, saying:
+- **ether 3:4** (oral)
+  - before: And I know, O Lord, that thou hast all power, and can do / whatsoever thou wilt for the benefit of man; / therefore touch these stones, / O Lord, with thy finger, / and prepare them that they may shine forth in darkness; / and they shall shine forth unto us in the vessels which we have prepared, that we may have light / while we shall cross the sea.
+  - after : And I know, O Lord, that thou hast all power, / and can do whatsoever thou wilt for the benefit of man; / therefore touch these stones, O Lord, with thy finger, / and prepare them that they may shine forth in darkness; / and they shall shine forth unto us in the vessels which we have prepared, / that we may have light / while we shall cross the sea.
+- **ether 3:9** (oral)
+  - before: And the Lord said unto him: / Because of thy faith thou hast seen that I shall take upon me flesh and blood; / and never has man come before me with such exceeding faith as thou hast; / for were it not so ye could not have seen my finger. / Sawest thou more than this?
+  - after : And the Lord said unto him: / Because of thy faith thou hast seen that I shall take upon me flesh and blood; / and never has man come before me with such exceeding faith as thou hast; / for were it not so / ye could not have seen my finger. / Sawest thou more than this?
+- **ether 3:13** (oral)
+  - before: And when he had said these words, / behold, the Lord showed himself unto him, and said: / Because thou knowest these things ye are redeemed from the fall; / therefore ye are brought back into my presence; / therefore I show myself unto you.
+  - after : And when he had said these words, / behold, the Lord showed himself unto him, and said: / Because thou knowest these things / ye are redeemed from the fall; / therefore ye are brought back into my presence; / therefore I show myself unto you.
+- **ether 3:25** (oral)
+  - before: And when the Lord had said these words, / he showed unto the brother of Jared all the inhabitants of the earth / which had been, and also all that would be; / and he withheld them not from his sight, / even unto the ends of the earth.
+  - after : And when the Lord had said these words, / he showed unto the brother of Jared all the inhabitants of the earth which had been, / and also all that would be; / and he withheld them not from his sight, / even unto the ends of the earth.
+- **ether 3:26** (oral)
+  - before: For he had said unto him in times before, that if he would believe in him that he could show unto him all things-- / it should be shown unto him; / therefore the Lord could not withhold anything from him, / for he knew that the Lord could show him all things.
+  - after : For he had said unto him in times before, that if he would believe in him that he could show unto him all things-- / it should be shown unto him; therefore the Lord could not withhold anything from him, / for he knew that the Lord could show him all things.
+- **ether 4:1** (oral)
+  - before: And the Lord commanded the brother of Jared to go down out of the mount from the presence of the Lord, / and write the things which he had seen; / and they were forbidden to come unto the children of men / until after that he should be lifted up upon the cross; / and for this cause did king Mosiah keep them, that they should not come unto the world / until after Christ should show himself unto his people.
+  - after : And the Lord commanded the brother of Jared to go down out of the mount from the presence of the Lord, / and write the things which he had seen; / and they were forbidden to come unto the children of men / until after that he should be lifted up upon the cross; / and for this cause did king Mosiah keep them, / that they should not come unto the world / until after Christ should show himself unto his people.
+- **ether 4:3** (oral)
+  - before: And now, after that, they have all dwindled in unbelief; / and there is none save it be the Lamanites, / and they have rejected the gospel of Christ; / therefore I am commanded that I should hide them up again in the earth.
+  - after : And now, after that, they have all dwindled in unbelief; / and there is none / save it be the Lamanites, / and they have rejected the gospel of Christ; / therefore I am commanded that I should hide them up again in the earth.
+- **ether 4:7** (oral)
+  - before: And in that day that they shall exercise faith in me, saith the Lord, / even as the brother of Jared did, that they may become sanctified in me, then will I manifest unto them the things which the brother of Jared saw, even to the unfolding unto them / all my revelations, / saith Jesus Christ, the Son of God, / the Father of the heavens and of the earth, / and all things that in them are.
+  - after : And in that day that they shall exercise faith in me, / saith the Lord, / even as the brother of Jared did, that they may become sanctified in me, / then will I manifest unto them the things which the brother of Jared saw, even to the unfolding unto them all my revelations, / saith Jesus Christ, the Son of God, the Father of the heavens and of the earth, and all things that in them are.
+- **ether 4:8** (oral)
+  - before: And he that will contend against the word of the Lord, / let him be accursed; / and he that shall deny these things, let him be accursed; / for unto them will I show no greater things, / saith Jesus Christ; / for I am he who speaketh.
+  - after : And he that will contend against the word of the Lord, let him be accursed; / and he that shall deny these things, let him be accursed; / for unto them will I show no greater things, / saith Jesus Christ; / for I am he who speaketh.
+- **ether 4:12** (oral)
+  - before: And whatsoever thing / persuadeth men to do good / is of me; / for good cometh of none save it be of me. / I am the same that leadeth men to all good; / he that will not believe my words will not believe me--that I am; / and he that will not believe me will not believe the Father / who sent me. / For behold, I am the Father, / I am the light, and the life, and the truth of the world.
+  - after : And whatsoever thing persuadeth men to do good / is of me; / for good cometh of none / save it be of me. / I am the same that leadeth men to all good; / he that will not believe my words will not believe me--that I am; / and he that will not believe me will not believe the Father / who sent me. / For behold, I am the Father, / I am the light, and the life, and the truth of the world.
+- **ether 5:4** (oral)
+  - before: And in the mouth of three witnesses shall these things be established; / and the testimony of three, / and this work, in the which shall be shown forth the power of God and also his word, / of which the Father, and the Son, and the Holy Ghost bear record-- / and all this shall stand as a testimony against the world at the last day.
+  - after : And in the mouth of three witnesses shall these things be established; / and the testimony of three, and this work, in the which shall be shown forth the power of God / and also his word, of which the Father, and the Son, and the Holy Ghost bear record-- / and all this shall stand as a testimony against the world at the last day.
+- **ether 6:4** (oral)
+  - before: And it came to pass that when they had prepared all manner of food, that thereby they might subsist / upon the water, and also food for their flocks and herds, and whatsoever beast / or animal or fowl that they should carry with them / --and it came to pass that when they had done all these things / they got aboard of their vessels or barges, / and set forth into the sea, / commending themselves unto the Lord their God.
+  - after : And it came to pass that when they had prepared all manner of food, / that thereby they might subsist upon the water, and also food for their flocks and herds, / and whatsoever beast or animal or fowl that they should carry with them / --and it came to pass that when they had done all these things / they got aboard of their vessels or barges, / and set forth into the sea, / commending themselves unto the Lord their God.
+- **ether 6:10** (oral)
+  - before: And thus they were driven forth; / and no monster of the sea could break them, / neither whale that could mar them; / and they did have light continually, / whether it was above the water or under the water.
+  - after : And thus they were driven forth; / and no monster of the sea could break them, neither whale that could mar them; / and they did have light continually, / whether it was above the water or under the water.
+- **ether 6:27** (oral)
+  - before: And it came to pass that neither would the sons of Jared, even all save it were one; / and Orihah was anointed to be king over the people.
+  - after : And it came to pass that neither would the sons of Jared, even all / save it were one; / and Orihah was anointed to be king over the people.
+- **ether 7:2** (oral)
+  - before: And he begat sons and daughters; / yea, he begat thirty and one, / among whom were twenty and three sons.
+  - after : And he begat sons and daughters; / yea, he begat thirty and one, among whom were twenty and three sons.
+- **ether 7:5** (oral)
+  - before: And when he had gathered together an army / he came up unto the land of Moron where the king dwelt, / and took him captive, which brought to pass the saying of the brother of Jared that they would be brought into captivity.
+  - after : And when he had gathered together an army / he came up unto the land of Moron where the king dwelt, / and took him captive, which brought to pass / the saying of the brother of Jared that they would be brought into captivity.
+- **ether 7:15** (oral)
+  - before: And it came to pass that Noah rebelled against Shule, the king, and also his father Corihor, / and drew away Cohor his brother, and also all his brethren / and many of the people.
+  - after : And it came to pass that Noah rebelled against Shule, the king, and also his father Corihor, / and drew away Cohor / his brother, and also all his brethren and many of the people.
+- **ether 7:19** (oral)
+  - before: Wherefore, the son of Noah did build up his kingdom in his stead; / nevertheless they did not gain power any more over Shule the king, / and the people who were under the reign of Shule the king did prosper exceedingly / and wax great.
+  - after : Wherefore, the son of Noah did build up his kingdom in his stead; / nevertheless they did not gain power any more over Shule the king, / and the people who were under the reign of Shule the king / did prosper exceedingly and wax great.
+- **ether 7:20** (oral)
+  - before: And the country was divided; / and there were two kingdoms, / the kingdom of Shule, / and the kingdom of Cohor, the son of Noah.
+  - after : And the country was divided; / and there were two kingdoms, / the kingdom of Shule, and the kingdom of Cohor, / the son of Noah.
+- **ether 7:23** (oral)
+  - before: And also in the reign of Shule there came prophets among the people, who were sent from the Lord, / prophesying that the wickedness and idolatry of the people was bringing a curse upon the land, / and they should be destroyed / if they did not repent.
+  - after : And also in the reign of Shule / there came prophets among the people, who were sent from the Lord, prophesying that the wickedness and idolatry of the people was bringing a curse upon the land, / and they should be destroyed / if they did not repent.
+- **ether 8:4** (oral)
+  - before: And now, in the days of the reign of Omer he was in captivity the half of his days. / And it came to pass that he begat sons and daughters, / among whom were Esrom and Coriantumr;
+  - after : And now, in the days of the reign of Omer he was in captivity the half of his days. / And it came to pass that he begat sons and daughters, among whom were Esrom and Coriantumr;
+- **ether 8:10** (oral)
+  - before: And now, therefore, let my father send for Akish, the son of Kimnor; / and behold, I am fair, / and I will dance before him, / and I will please him, that he will desire me to wife; / wherefore if he shall desire of thee that ye shall give unto him me to wife, / then shall ye say: / I will give her if ye will bring unto me the head of my father, the king.
+  - after : And now, therefore, let my father send for Akish, the son of Kimnor; / and behold, I am fair, / and I will dance before him, / and I will please him, / that he will desire me to wife; / wherefore if he shall desire of thee that ye shall give unto him me to wife, / then shall ye say: / I will give her / if ye will bring unto me the head of my father, the king.
+- **ether 8:11** (oral)
+  - before: And now Omer was a friend to Akish; / wherefore, when Jared had sent for Akish, / the daughter of Jared danced before him that she pleased him, / insomuch that he desired her to wife. / And it came to pass that he said unto Jared: / Give her unto me to wife.
+  - after : And now Omer was a friend to Akish; / wherefore, when Jared had sent for Akish, / the daughter of Jared danced before him / that she pleased him, / insomuch that he desired her to wife. / And it came to pass that he said unto Jared: / Give her unto me to wife.
+- **ether 8:14** (oral)
+  - before: And it came to pass that they all sware unto him, by the God of heaven, and also by the heavens, / and also by the earth, and by their heads, / that whoso should vary from the assistance which Akish desired / should lose his head; / and whoso should divulge whatsoever thing Akish made known unto them, / the same should lose his life.
+  - after : And it came to pass that they all sware unto him, by the God of heaven, and also by the heavens, / and also by the earth, and by their heads, / that whoso should vary from the assistance which Akish desired should lose his head; / and whoso should divulge whatsoever thing Akish made known unto them, / the same should lose his life.
+- **ether 8:15** (oral)
+  - before: And it came to pass that thus they did agree with Akish. / And Akish did administer unto them the oaths which were given by them of old who also sought power, which had been handed down even from Cain, who was a murderer from the beginning.
+  - after : And it came to pass that thus they did agree with Akish. / And Akish did administer unto them the oaths which were given / by them of old who also sought power, which had been handed down even from Cain, who was a murderer from the beginning.
+- **ether 8:16** (oral)
+  - before: And they were kept up by the power of the devil / to administer these oaths unto the people, to keep them in darkness, to help such as sought power / to gain power, / and to murder, and to plunder, and to lie, / and to commit all manner of wickedness and whoredoms.
+  - after : And they were kept up by the power of the devil / to administer these oaths unto the people, to keep them in darkness, to help such as sought power to gain power, / and to murder, and to plunder, and to lie, / and to commit all manner of wickedness and whoredoms.
+- **ether 8:22** (oral)
+  - before: And whatsoever nation shall uphold such secret combinations, to get power and gain, / until they shall spread over the nation, / behold, they shall be destroyed; / for the Lord will not suffer that the blood of his saints, which shall be shed by them, shall always cry unto him / from the ground for vengeance upon them / and yet he avenge them not.
+  - after : And whatsoever nation shall uphold such secret combinations, to get power and gain, / until they shall spread over the nation, / behold, they shall be destroyed; / for the Lord will not suffer that the blood of his saints, which shall be shed by them, shall always cry unto him from the ground / for vengeance upon them / and yet he avenge them not.
+- **ether 8:24** (oral)
+  - before: Wherefore, the Lord commandeth you, when ye shall see these things come among you that ye shall awake / to a sense of your awful situation, because of this secret combination which shall be among you; / or wo be unto it, because of the blood of them who have been slain; for they cry from the dust for vengeance upon it, / and also upon those who built it up.
+  - after : Wherefore, the Lord commandeth you, when ye shall see these things come among you that ye shall awake / to a sense of your awful situation, because of this secret combination which shall be among you; / or wo be unto it, because of the blood of them who have been slain; / for they cry from the dust for vengeance upon it, / and also upon those who built it up.
+- **ether 8:25** (oral)
+  - before: For it cometh to pass that whoso buildeth it up / seeketh to overthrow the freedom of all lands, nations, and countries; / and it bringeth to pass the destruction of all people, / for it is built up by the devil, who is the father of all lies; / even that same liar who beguiled our first parents, / yea, even that same liar who hath caused man to commit murder from the beginning; who hath hardened the hearts of men that they have murdered the prophets, / and stoned them, / and cast them out from the beginning.
+  - after : For it cometh to pass that whoso buildeth it up / seeketh to overthrow the freedom of all lands, nations, and countries; / and it bringeth to pass the destruction of all people, / for it is built up by the devil, who is the father of all lies; / even that same liar who beguiled our first parents, / yea, even that same liar who hath caused man to commit murder from the beginning; who hath hardened the hearts of men / that they have murdered the prophets, / and stoned them, / and cast them out from the beginning.
+- **ether 9:3** (oral)
+  - before: And the Lord warned Omer / in a dream that he should depart out of the land; / wherefore Omer departed out of the land with his family, / and traveled many days, and came over / and passed by the hill of Shim, / and came over by the place where the Nephites were destroyed, / and from thence eastward, and came to a place which was called Ablom, by the seashore, / and there he pitched his tent, / and also his sons and his daughters, and all his household, save it were Jared and his family.
+  - after : And the Lord warned Omer in a dream that he should depart out of the land; / wherefore Omer departed out of the land with his family, / and traveled many days, and came over / and passed by the hill of Shim, / and came over by the place where the Nephites were destroyed, / and from thence eastward, / and came to a place which was called Ablom, by the seashore, / and there he pitched his tent, / and also his sons and his daughters, and all his household, / save it were Jared and his family.
+- **ether 9:12** (oral)
+  - before: And there began to be a war between the sons of Akish and Akish, which lasted for the space of many years, / yea, unto the destruction of nearly all the people of the kingdom, / yea, even all, save it were thirty souls, and they who fled with the house of Omer.
+  - after : And there began to be a war between the sons of Akish and Akish, which lasted for the space of many years, / yea, unto the destruction of nearly all the people of the kingdom, / yea, even all, save it were thirty souls, / and they who fled with the house of Omer.
+- **ether 9:17** (oral)
+  - before: Having all manner of fruit, and of grain, and of silks, and of fine linen, and of gold, and of silver, / and of precious things;
+  - after : Having all manner of fruit, and of grain, and of silks, and of fine linen, and of gold, and of silver, and of precious things;
+- **ether 9:18** (oral)
+  - before: And also all manner of cattle, of oxen, and cows, and of sheep, and of swine, and of goats, / and also many other kinds of animals which were useful for the food of man.
+  - after : And also all manner of cattle, / of oxen, and cows, and of sheep, and of swine, / and of goats, and also many other kinds of animals which were useful for the food of man.
+- **ether 9:20** (oral)
+  - before: And thus the Lord did pour out his blessings upon this land, which was choice above all other lands; / and he commanded that whoso should possess the land should possess it unto the Lord, / or they should be destroyed / when they were ripened in iniquity; for upon such, saith the Lord: / I will pour out the fulness of my wrath.
+  - after : And thus the Lord did pour out his blessings upon this land, which was choice above all other lands; / and he commanded that whoso should possess the land should possess it unto the Lord, / or they should be destroyed / when they were ripened in iniquity; / for upon such, saith the Lord: / I will pour out the fulness of my wrath.
+- **ether 9:24** (oral)
+  - before: And it came to pass that his wife died, / being an hundred and two years old. / And it came to pass that Coriantum took to wife, in his old age, / a young maid, / and begat sons and daughters; / wherefore he lived / until he was an hundred and forty and two years old.
+  - after : And it came to pass that his wife died, / being an hundred and two years old. / And it came to pass that Coriantum took to wife, in his old age, a young maid, / and begat sons and daughters; / wherefore he lived / until he was an hundred and forty and two years old.
+- **ether 9:33** (oral)
+  - before: And it came to pass that the Lord did cause the serpents that they should pursue them no more, but that they should hedge up the way that the people could not pass, / that whoso should attempt to pass might fall by the poisonous serpents.
+  - after : And it came to pass that the Lord did cause the serpents that they should pursue them no more, / but that they should hedge up the way / that the people could not pass, / that whoso should attempt to pass might fall by the poisonous serpents.
+- **ether 9:35** (oral)
+  - before: And it came to pass that when they had humbled themselves sufficiently before the Lord / he did send rain upon the face of the earth; / and the people began to revive again, / and there began to be fruit in the north countries, / and in all the countries round about. / And the Lord did show forth his power unto them in preserving them from famine.
+  - after : And it came to pass that when they had humbled themselves sufficiently before the Lord / he did send rain upon the face of the earth; / and the people began to revive again, / and there began to be fruit in the north countries, and in all the countries round about. / And the Lord did show forth his power unto them in preserving them from famine.
+- **ether 10:1** (oral)
+  - before: And it came to pass that Shez, who was a descendant of Heth-- / for Heth had perished by the famine, / and all his household save it were Shez-- / wherefore, Shez began to build up again a broken people.
+  - after : And it came to pass that Shez, / who was a descendant of Heth-- / for Heth had perished by the famine, / and all his household save it were Shez-- / wherefore, Shez began to build up again a broken people.
+- **ether 10:9** (oral)
+  - before: And it came to pass after the space of many years, Morianton, (he being a descendant of Riplakish) / gathered together an army of outcasts, and went forth / and gave battle unto the people; / and he gained power over many cities; / and the war became exceedingly sore, / and did last for the space of many years; / and he did gain power over all the land, / and did establish himself king over all the land.
+  - after : And it came to pass after the space of many years, Morianton, / (he being a descendant of Riplakish) / gathered together an army of outcasts, / and went forth / and gave battle unto the people; / and he gained power over many cities; / and the war became exceedingly sore, / and did last for the space of many years; / and he did gain power over all the land, / and did establish himself king over all the land.
+- **ether 10:33** (oral)
+  - before: And in the days of Com there began to be robbers in the land; / and they adopted the old plans, / and administered oaths after the manner of the ancients, / and sought again / to destroy the kingdom.
+  - after : And in the days of Com there began to be robbers in the land; / and they adopted the old plans, / and administered oaths after the manner of the ancients, / and sought again to destroy the kingdom.
+- **ether 11:6** (oral)
+  - before: And there was great calamity in all the land, / for they had testified that a great curse should come upon the land, and also upon the people, / and that there should be a great destruction among them, such an one as never had been upon the face of the earth, / and their bones should become as heaps of earth upon the face of the land / except they should repent of their wickedness.
+  - after : And there was great calamity in all the land, / for they had testified that a great curse should come upon the land, and also upon the people, / and that there should be a great destruction among them, / such an one as never had been upon the face of the earth, / and their bones should become as heaps of earth upon the face of the land / except they should repent of their wickedness.
+- **ether 11:7** (oral)
+  - before: And they hearkened not unto the voice of the Lord, because of their wicked combinations; / wherefore, there began to be wars and contentions in all the land, / and also many famines / and pestilences, insomuch that there was a great destruction, such an one as never had been known upon the face of the earth; / and all this came to pass in the days of Shiblom.
+  - after : And they hearkened not unto the voice of the Lord, because of their wicked combinations; / wherefore, there began to be wars and contentions in all the land, and also many famines and pestilences, / insomuch that there was a great destruction, / such an one as never had been known upon the face of the earth; / and all this came to pass in the days of Shiblom.
+- **ether 11:8** (oral)
+  - before: And the people began to repent of their iniquity; / and inasmuch as they did / the Lord did have mercy on them.
+  - after : And the people began to repent of their iniquity; / and inasmuch as they did the Lord did have mercy on them.
+- **ether 11:21** (oral)
+  - before: And that the Lord God would send or bring forth another people / to possess the land, by his power, after the manner by which he brought their fathers.
+  - after : And that the Lord God would send or bring forth another people to possess the land, by his power, after the manner by which he brought their fathers.
+- **ether 12:4** (oral)
+  - before: Wherefore, whoso believeth in God / might with surety hope for a better world, / yea, even a place at the right hand of God, which hope cometh of faith, maketh an anchor / to the souls of men, which would make them sure and steadfast, / always abounding in good works, / being led to glorify God.
+  - after : Wherefore, whoso believeth in God / might with surety hope for a better world, / yea, even a place at the right hand of God, / which hope cometh of faith, / maketh an anchor to the souls of men, which would make them sure and steadfast, / always abounding in good works, / being led to glorify God.
+- **ether 12:20** (oral)
+  - before: And behold, we have seen in this record that one of these was the brother of Jared; for so great was his faith in God, / that when God put forth his finger / he could not hide it from the sight of the brother of Jared, / because of his word which he had spoken unto him, which word he had obtained by faith.
+  - after : And behold, we have seen in this record that one of these was the brother of Jared; / for so great was his faith in God, / that when God put forth his finger / he could not hide it from the sight of the brother of Jared, / because of his word which he had spoken unto him, which word he had obtained by faith.
+- **ether 12:24** (oral)
+  - before: And thou hast made us that we could write but little, because of the awkwardness of our hands. / Behold, thou hast not made us mighty / in writing like unto the brother of Jared, / for thou madest him that the things which he wrote were mighty / even as thou art, / unto the overpowering of man to read them.
+  - after : And thou hast made us that we could write but little, because of the awkwardness of our hands. / Behold, thou hast not made us mighty in writing like unto the brother of Jared, / for thou madest him that the things which he wrote were mighty / even as thou art, / unto the overpowering of man to read them.
+- **ether 12:37** (oral)
+  - before: And it came to pass that the Lord said unto me: / If they have not charity it mattereth not unto thee, thou hast been faithful; / wherefore, thy garments shall be made clean. / And because thou hast seen thy weakness / thou shalt be made strong, / even unto the sitting down in the place which I have prepared in the mansions of my Father.
+  - after : And it came to pass that the Lord said unto me: / If they have not charity it mattereth not unto thee, / thou hast been faithful; / wherefore, thy garments shall be made clean. / And because thou hast seen thy weakness / thou shalt be made strong, / even unto the sitting down in the place which I have prepared in the mansions of my Father.
+- **ether 12:39** (oral)
+  - before: And then shall ye know that I have seen Jesus, and that he hath talked with me face to face, / and that he told me in plain humility, / even as a man telleth another in mine own language, concerning these things;
+  - after : And then shall ye know that I have seen Jesus, / and that he hath talked with me face to face, / and that he told me in plain humility, / even as a man telleth another in mine own language, / concerning these things;
+- **ether 12:41** (oral)
+  - before: And now, I would commend you to seek this Jesus of whom the prophets and apostles have written, / that the grace of God the Father, and also the Lord Jesus Christ, / and the Holy Ghost, which beareth record of them, may be and abide in you forever. / Amen.
+  - after : And now, I would commend you to seek this Jesus of whom the prophets and apostles have written, / that the grace of God / the Father, and also the Lord Jesus Christ, and the Holy Ghost, which beareth record of them, may be and abide in you forever. / Amen.
+- **ether 14:1** (oral)
+  - before: And now there began to be a great curse upon all the land because of the iniquity of the people, in which, if a man should lay his tool / or his sword upon his shelf, / or upon the place whither he would keep it, behold, upon the morrow, he could not find it, / so great was the curse upon the land.
+  - after : And now there began to be a great curse upon all the land because of the iniquity of the people, in which, if a man should lay his tool / or his sword upon his shelf, or upon the place whither he would keep it, behold, upon the morrow, he could not find it, / so great was the curse upon the land.
+- **ether 14:2** (oral)
+  - before: Wherefore every man did cleave unto that which was his own, with his hands, / and would not borrow neither would he lend; / and every man kept the hilt of his sword in his right hand, / in the defence of his property / and his own life and of his wives and children.
+  - after : Wherefore every man did cleave unto that which was his own, with his hands, and would not borrow neither would he lend; / and every man kept the hilt of his sword in his right hand, / in the defence of his property / and his own life and of his wives and children.
+- **ether 14:14** (oral)
+  - before: And it came to pass that Lib did smite the army of Coriantumr, that they fled again to the wilderness of Akish.
+  - after : And it came to pass that Lib did smite the army of Coriantumr, / that they fled again to the wilderness of Akish.
+- **ether 14:21** (oral)
+  - before: And so great and lasting had been the war, and so long had been the scene of bloodshed and carnage, that the whole face of the land was covered / with the bodies of the dead.
+  - after : And so great and lasting had been the war, / and so long had been the scene of bloodshed and carnage, that the whole face of the land was covered / with the bodies of the dead.
+- **ether 14:24** (oral)
+  - before: Nevertheless, Shiz did not cease to pursue Coriantumr; / for he had sworn to avenge himself / upon Coriantumr of the blood of his brother, who had been slain, and the word of the Lord which came to Ether that Coriantumr should not fall by the sword.
+  - after : Nevertheless, Shiz did not cease to pursue Coriantumr; / for he had sworn to avenge himself upon Coriantumr of the blood of his brother, who had been slain, / and the word of the Lord which came to Ether that Coriantumr should not fall by the sword.
+- **ether 14:29** (oral)
+  - before: And it came to pass that they came forth, / but were driven again; / and they came the second time, / and they were driven again the second time. / And it came to pass that they came again the third time, / and the battle became exceedingly sore.
+  - after : And it came to pass that they came forth, but were driven again; / and they came the second time, / and they were driven again the second time. / And it came to pass that they came again the third time, / and the battle became exceedingly sore.
+- **ether 14:30** (oral)
+  - before: And it came to pass that Shiz smote upon Coriantumr that he gave him many deep wounds; / and Coriantumr, having lost his blood, / fainted, and was carried away as though he were dead.
+  - after : And it came to pass that Shiz smote upon Coriantumr / that he gave him many deep wounds; / and Coriantumr, having lost his blood, / fainted, and was carried away as though he were dead.
+- **ether 15:4** (oral)
+  - before: And it came to pass that he wrote an epistle unto Shiz, / desiring him that he would spare the people, / and he would give up the kingdom for the sake of the lives of the people.
+  - after : And it came to pass that he wrote an epistle unto Shiz, desiring him that he would spare the people, / and he would give up the kingdom for the sake of the lives of the people.
+- **ether 15:15** (oral)
+  - before: And it came to pass that when they were all gathered together, every one to the army which he would, with their wives / and their children--both men, women and children being armed with weapons of war, / having shields, and breastplates, and head-plates, / and being clothed after the manner of war / --they did march forth one against another to battle; / and they fought all that day, and conquered not.
+  - after : And it came to pass that when they were all gathered together, / every one to the army which he would, with their wives and their children-- / both men, women and children being armed with weapons of war, having shields, and breastplates, and head-plates, / and being clothed after the manner of war / --they did march forth one against another to battle; / and they fought all that day, and conquered not.
+- **ether 15:18** (oral)
+  - before: And it came to pass that Coriantumr wrote again an epistle unto Shiz, / desiring that he would not come again to battle, / but that he would take the kingdom, / and spare the lives of the people.
+  - after : And it came to pass that Coriantumr wrote again an epistle unto Shiz, desiring that he would not come again to battle, / but that he would take the kingdom, / and spare the lives of the people.
+- **ether 15:29** (oral)
+  - before: Wherefore, he did pursue them, / and on the morrow he did overtake them; / and they fought again with the sword. / And it came to pass that when they had all fallen by the sword, save it were Coriantumr and Shiz, / behold Shiz had fainted with the loss of blood.
+  - after : Wherefore, he did pursue them, / and on the morrow he did overtake them; / and they fought again with the sword. / And it came to pass that when they had all fallen by the sword, / save it were Coriantumr and Shiz, / behold Shiz had fainted with the loss of blood.
+- **ether 15:33** (oral)
+  - before: And the Lord spake unto Ether, and said unto him: Go forth. / And he went forth, / and beheld that the words of the Lord had all been fulfilled; / and he finished his record; / (and the hundredth part I have not written) and he hid them in a manner that the people of Limhi did find them.
+  - after : And the Lord spake unto Ether, and said unto him: Go forth. / And he went forth, / and beheld that the words of the Lord had all been fulfilled; / and he finished his record; / (and the hundredth part I have not written) / and he hid them in a manner that the people of Limhi did find them.
+- **mormon 1:2** (oral)
+  - before: And about the time that Ammaron hid up the records unto the Lord, he came unto me, / (I being about ten years of age, / and I began to be learned somewhat after the manner of the learning of my people) / and Ammaron said unto me: / I perceive that thou art a sober child, / and art quick to observe;
+  - after : And about the time that Ammaron hid up the records unto the Lord, he came unto me, / (I being about ten years of age, / and I began to be learned somewhat after the manner of the learning of my people) / and Ammaron said unto me: / I perceive that thou art a sober child, and art quick to observe;
+- **mormon 1:17** (oral)
+  - before: But I did remain among them, / but I was forbidden to preach unto them, because of the hardness of their hearts; / and because of the hardness of their hearts the land was cursed for their sake.
+  - after : But I did remain among them, / but I was forbidden to preach unto them, / because of the hardness of their hearts; / and because of the hardness of their hearts the land was cursed for their sake.
+- **mormon 2:9** (oral)
+  - before: And now, the Lamanites had a king, / and his name was Aaron; / and he came against us with an army of forty and four thousand. / And behold, I withstood him with forty and two thousand. / And it came to pass that I beat him with my army that he fled before me. / And behold, all this was done, / and three hundred and thirty years had passed away.
+  - after : And now, the Lamanites had a king, / and his name was Aaron; / and he came against us with an army of forty and four thousand. / And behold, I withstood him with forty and two thousand. / And it came to pass that I beat him with my army / that he fled before me. / And behold, all this was done, / and three hundred and thirty years had passed away.
+- **mormon 2:10** (oral)
+  - before: And it came to pass that the Nephites began to repent of their iniquity, / and began to cry even as had been prophesied by Samuel the prophet; / for behold no man could keep that which was his own, / for the thieves, and the robbers, and the murderers, and the magic art, and the witchcraft which was in the land.
+  - after : And it came to pass that the Nephites began to repent of their iniquity, / and began to cry even as had been prophesied by Samuel the prophet; / for behold no man could keep that which was his own, / for the thieves, and the robbers, and the murderers, / and the magic art, / and the witchcraft which was in the land.
+- **mormon 2:11** (oral)
+  - before: Thus there began to be a mourning and a lamentation in all the land because of these things, and more especially among the people of Nephi.
+  - after : Thus there began to be a mourning / and a lamentation in all the land because of these things, and more especially among the people of Nephi.
+- **mormon 2:19** (oral)
+  - before: And wo is me because of their wickedness; / for my heart has been filled with sorrow because of their wickedness, / all my days; / nevertheless, I know that I shall be lifted up at the last day.
+  - after : And wo is me because of their wickedness; / for my heart has been filled with sorrow because of their wickedness, all my days; / nevertheless, I know that I shall be lifted up at the last day.
+- **mormon 2:26** (oral)
+  - before: And it came to pass that when they had fled / we did pursue them with our armies, / and did meet them again, / and did beat them; / nevertheless the strength of the Lord was not with us; / yea, we were left to ourselves, that the Spirit of the Lord did not abide in us; / therefore we had become weak like unto our brethren.
+  - after : And it came to pass that when they had fled / we did pursue them with our armies, / and did meet them again, / and did beat them; / nevertheless the strength of the Lord was not with us; / yea, we were left to ourselves, / that the Spirit of the Lord did not abide in us; / therefore we had become weak like unto our brethren.
+- **mormon 2:27** (oral)
+  - before: And my heart did sorrow because of this the great calamity of my people, because of their wickedness and their abominations. / But behold, we did go forth against the Lamanites and the robbers of Gadianton, / until we had again taken possession of the lands of our inheritance.
+  - after : And my heart did sorrow because of this / the great calamity of my people, / because of their wickedness and their abominations. / But behold, we did go forth against the Lamanites and the robbers of Gadianton, / until we had again taken possession of the lands of our inheritance.
+- **mormon 2:28** (oral)
+  - before: And the three hundred and forty and ninth year had passed away. / And in the three hundred and fiftieth year we made a treaty with the Lamanites / and the robbers of Gadianton, in which we did get the lands of our inheritance divided.
+  - after : And the three hundred and forty and ninth year had passed away. / And in the three hundred and fiftieth year / we made a treaty with the Lamanites and the robbers of Gadianton, in which we did get the lands of our inheritance divided.
+- **mormon 3:2** (oral)
+  - before: And it came to pass that the Lord did say unto me: / Cry unto this people-- / Repent ye, and come unto me, / and be ye baptized, / and build up again my church, / and ye shall be spared.
+  - after : And it came to pass that the Lord did say unto me: / Cry unto this people-- / Repent ye, and come unto me, / and be ye baptized, and build up again my church, / and ye shall be spared.
+- **mormon 3:11** (oral)
+  - before: And it came to pass that I, Mormon, did utterly refuse from this time forth / to be a commander and a leader of this people, / because of their wickedness and abomination.
+  - after : And it came to pass that I, Mormon, did utterly refuse from this time forth to be a commander and a leader of this people, / because of their wickedness and abomination.
+- **mormon 3:14** (oral)
+  - before: And when they had sworn by all that had been forbidden them by our Lord and Savior Jesus Christ, / that they would go up unto their enemies to battle, / and avenge themselves of the blood of their brethren, / behold the voice of the Lord came unto me, saying:
+  - after : And when they had sworn by all that had been forbidden them by our Lord and Savior Jesus Christ, that they would go up unto their enemies to battle, / and avenge themselves of the blood of their brethren, / behold the voice of the Lord came unto me, saying:
+- **mormon 3:15** (oral)
+  - before: Vengeance is mine, / and I will repay; / and because this people repented not after I had delivered them, / behold, they shall be cut off from the face of the earth.
+  - after : Vengeance is mine, / and I will repay; / and because this people repented not / after I had delivered them, / behold, they shall be cut off from the face of the earth.
+- **mormon 3:17** (oral)
+  - before: Therefore I write unto you, Gentiles, and also unto you, / house of Israel, when the work shall commence, that ye shall be about to prepare to return to the land of your inheritance;
+  - after : Therefore I write unto you, / Gentiles, and also unto you, house of Israel, when the work shall commence, that ye shall be about to prepare to return / to the land of your inheritance;
+- **mormon 3:20** (oral)
+  - before: And these things doth the Spirit manifest unto me; / therefore I write unto you all. / And for this cause I write unto you, that ye may know that ye must all stand before the judgment-seat of Christ, / yea, every soul who belongs to the whole human family of Adam; / and ye must stand to be judged of your works, / whether they be good or evil;
+  - after : And these things doth the Spirit manifest unto me; / therefore I write unto you all. / And for this cause I write unto you, / that ye may know that ye must all stand before the judgment-seat of Christ, / yea, every soul who belongs to the whole human family of Adam; / and ye must stand to be judged of your works, / whether they be good or evil;
+- **mormon 3:21** (oral)
+  - before: And also that ye may believe the gospel of Jesus Christ, which ye shall have among you; / and also that the Jews, the covenant people of the Lord, / shall have other witness besides him whom they saw / and heard, that Jesus, whom they slew, was the very Christ / and the very God.
+  - after : And also that ye may believe the gospel of Jesus Christ, which ye shall have among you; / and also that the Jews, the covenant people of the Lord, / shall have other witness besides him whom they saw and heard, that Jesus, whom they slew, was the very Christ / and the very God.
+- **mormon 4:9** (oral)
+  - before: And now all these things had been done, / and there had been thousands slain on both sides, both the Nephites and the Lamanites.
+  - after : And now all these things had been done, / and there had been thousands slain on both sides, / both the Nephites and the Lamanites.
+- **mormon 4:11** (oral)
+  - before: And it is impossible for the tongue to describe, or for man to write a perfect description of the horrible scene of the blood and carnage which was among the people, both of the Nephites / and of the Lamanites; / and every heart was hardened, / so that they delighted in the shedding of blood continually.
+  - after : And it is impossible for the tongue to describe, / or for man to write a perfect description of the horrible scene of the blood and carnage which was among the people, both of the Nephites / and of the Lamanites; / and every heart was hardened, / so that they delighted in the shedding of blood continually.
+- **mormon 4:12** (oral)
+  - before: And there never had been so great wickedness among all the children of Lehi, / nor even among all the house of Israel, according to the words of the Lord, as was among this people.
+  - after : And there never had been so great wickedness among all the children of Lehi, / nor even among all the house of Israel, / according to the words of the Lord, as was among this people.
+- **mormon 4:15** (oral)
+  - before: And it came to pass that in the three hundred and sixty and seventh year, the Nephites being angry / because the Lamanites had sacrificed their women and their children, / that they did go against the Lamanites with exceedingly great anger, / insomuch that they did beat again the Lamanites, / and drive them out of their lands.
+  - after : And it came to pass that in the three hundred and sixty and seventh year, / the Nephites being angry / because the Lamanites had sacrificed their women and their children, / that they did go against the Lamanites with exceedingly great anger, / insomuch that they did beat again the Lamanites, / and drive them out of their lands.
+- **mormon 5:3** (oral)
+  - before: And it came to pass that the Lamanites did come against us / as we had fled to the city of Jordan; / but behold, they were driven back that they did not take the city at that time.
+  - after : And it came to pass that the Lamanites did come against us / as we had fled to the city of Jordan; / but behold, they were driven back / that they did not take the city at that time.
+- **mormon 5:4** (oral)
+  - before: And it came to pass that they came against us again, / and we did maintain the city. / And there were also other cities which were maintained by the Nephites, which strongholds did cut them off that they could not get / into the country which lay before us, / to destroy the inhabitants of our land.
+  - after : And it came to pass that they came against us again, / and we did maintain the city. / And there were also other cities which were maintained by the Nephites, which strongholds did cut them off / that they could not get into the country which lay before us, / to destroy the inhabitants of our land.
+- **mormon 5:9** (oral)
+  - before: And also that a knowledge of these things must come unto the remnant of these people, / and also unto the Gentiles, who the Lord hath said should scatter this people, / and this people should be counted as naught among them / --therefore I write a small abridgment, / daring not to give a full account of the things which I have seen, because of the commandment which I have received, / and also that ye might not have too great sorrow because of the wickedness of this people.
+  - after : And also that a knowledge of these things must come unto the remnant of these people, / and also unto the Gentiles, who the Lord hath said should scatter this people, / and this people should be counted as naught among them / --therefore I write a small abridgment, daring not to give a full account of the things which I have seen, because of the commandment which I have received, / and also that ye might not have too great sorrow because of the wickedness of this people.
+- **mormon 5:10** (oral)
+  - before: And now behold, this I speak unto their seed, and also to the Gentiles who have care for the house of Israel, that realize / and know from whence / their blessings come.
+  - after : And now behold, this I speak unto their seed, and also to the Gentiles who have care for the house of Israel, that realize / and know from whence their blessings come.
+- **mormon 5:11** (oral)
+  - before: For I know that such will sorrow / for the calamity of the house of Israel; / yea, they will sorrow for the destruction of this people; / they will sorrow that this people had not repented that they might have been clasped in the arms of Jesus.
+  - after : For I know that such will sorrow / for the calamity of the house of Israel; / yea, they will sorrow for the destruction of this people; / they will sorrow that this people had not repented / that they might have been clasped in the arms of Jesus.
+- **mormon 5:14** (oral)
+  - before: And behold, they shall go unto the unbelieving of the Jews; / and for this intent shall they go--that they may be persuaded that Jesus is the Christ, the Son of the living God; / that the Father may bring about, through his most Beloved, his great and eternal purpose, / in restoring the Jews, or all the house of Israel, / to the land of their inheritance, which the Lord their God hath given them, unto the fulfilling of his covenant;
+  - after : And behold, they shall go unto the unbelieving of the Jews; / and for this intent shall they go--that they may be persuaded that Jesus is the Christ, / the Son of the living God; / that the Father may bring about, through his most Beloved, his great and eternal purpose, / in restoring the Jews, or all the house of Israel, to the land of their inheritance, which the Lord their God / hath given them, unto the fulfilling of his covenant;
+- **mormon 5:15** (oral)
+  - before: And also that the seed of this people may more fully believe his gospel, which shall go forth unto them from the Gentiles; / for this people shall be scattered, / and shall become a dark, a filthy, and a loathsome people, beyond the description of that which ever hath been amongst us, / yea, even that which hath been among the Lamanites, / and this because of their unbelief and idolatry.
+  - after : And also that the seed of this people may more fully believe his gospel, which shall go forth unto them from the Gentiles; / for this people shall be scattered, and shall become a dark, a filthy, / and a loathsome people, beyond the description of that which ever hath been amongst us, / yea, even that which hath been among the Lamanites, and this because of their unbelief and idolatry.
+- **mormon 5:18** (oral)
+  - before: But now, behold, they are led about by Satan, / even as chaff is driven before the wind, / or as a vessel is tossed about upon the waves, without sail or anchor, / or without anything wherewith to steer her; / and even as she is, so are they.
+  - after : But now, behold, they are led about by Satan, / even as chaff is driven before the wind, / or as a vessel is tossed about upon the waves, without sail or anchor, or without anything wherewith to steer her; / and even as she is, so are they.
+- **mormon 5:22** (oral)
+  - before: And then, O ye Gentiles, / how can ye stand before the power of God, / except ye shall repent and turn from your evil ways?
+  - after : And then, O ye Gentiles, how can ye stand before the power of God, / except ye shall repent and turn from your evil ways?
+- **mormon 5:24** (oral)
+  - before: Therefore, repent ye, / and humble yourselves before him, lest he shall come out in justice against you-- / lest a remnant of the seed of Jacob shall go forth among you as a lion, / and tear you in pieces, / and there is none to deliver.
+  - after : Therefore, repent ye, and humble yourselves before him, / lest he shall come out in justice against you-- / lest a remnant of the seed of Jacob shall go forth among you as a lion, / and tear you in pieces, / and there is none to deliver.
+- **mormon 6:4** (oral)
+  - before: And it came to pass that we did march forth to the land of Cumorah, / and we did pitch our tents around about the hill Cumorah; / and it was in a land of many waters, rivers, and fountains; and here we had hope to gain advantage over the Lamanites.
+  - after : And it came to pass that we did march forth to the land of Cumorah, / and we did pitch our tents around about the hill Cumorah; / and it was in a land of many waters, rivers, and fountains; / and here we had hope to gain advantage over the Lamanites.
+- **mormon 6:6** (oral)
+  - before: And it came to pass that when we had gathered in all our people in one to the land of Cumorah, / behold I, Mormon, began to be old; / and knowing it to be the last struggle of my people, / and having been commanded of the Lord that I should not suffer the records which had been handed down / by our fathers, which were sacred, / to fall into the hands of the Lamanites, / (for the Lamanites would destroy them) / therefore I made this record out of the plates of Nephi, / and hid up in the hill Cumorah all the records which had been entrusted to me by the hand of the Lord, / save it were these few plates which I gave unto my son Moroni.
+  - after : And it came to pass that when we had gathered in all our people in one to the land of Cumorah, / behold I, Mormon, began to be old; / and knowing it to be the last struggle of my people, / and having been commanded of the Lord that I should not suffer the records which had been handed down by our fathers, which were sacred, to fall / into the hands of the Lamanites, / (for the Lamanites would destroy them) / therefore I made this record out of the plates of Nephi, / and hid up in the hill Cumorah all the records which had been entrusted to me by the hand of the Lord, / save it were these few plates which I gave unto my son Moroni.
+- **mormon 6:7** (oral)
+  - before: And it came to pass that my people, with their wives and their children, did now behold the armies of the Lamanites / marching towards them; / and with that awful fear of death which fills the breasts of all the wicked, did they await to receive them.
+  - after : And it came to pass that my people, with their wives and their children, did now behold the armies of the Lamanites marching towards them; / and with that awful fear of death which fills the breasts of all the wicked, did they await to receive them.
+- **mormon 6:10** (oral)
+  - before: And it came to pass that my men were hewn down, / yea, even my ten thousand who were with me, / and I fell wounded in the midst; / and they passed by me that they did not put an end to my life.
+  - after : And it came to pass that my men were hewn down, / yea, even my ten thousand who were with me, / and I fell wounded in the midst; / and they passed by me / that they did not put an end to my life.
+- **mormon 6:11** (oral)
+  - before: And when they had gone through and hewn down all my people save it were twenty and four of us, / (among whom was my son Moroni) / and we having survived the dead of our people, / did behold on the morrow, when the Lamanites had returned unto their camps, from the top of the hill Cumorah, / the ten thousand of my people who were hewn down, / being led in the front by me.
+  - after : And when they had gone through and hewn down all my people / save it were twenty and four of us, (among whom was my son Moroni) / and we having survived the dead of our people, / did behold on the morrow, when the Lamanites had returned unto their camps, from the top of the hill Cumorah, / the ten thousand of my people who were hewn down, / being led in the front by me.
+- **mormon 6:15** (oral)
+  - before: And it came to pass that there were ten more who did fall by the sword, with their ten thousand each; / yea, even all my people, / save it were those twenty and four who were with me, / and also a few who had escaped into the south countries, and a few who had deserted over unto the Lamanites, had fallen; / and their flesh, and bones, and blood lay upon the face of the earth, / being left by the hands of those who slew them to molder upon the land, and to crumble / and to return to their mother earth.
+  - after : And it came to pass that there were ten more who did fall by the sword, with their ten thousand each; / yea, even all my people, / save it were those twenty and four who were with me, / and also a few who had escaped into the south countries, / and a few who had deserted over unto the Lamanites, had fallen; / and their flesh, and bones, and blood lay upon the face of the earth, / being left by the hands of those who slew them to molder upon the land, and to crumble / and to return to their mother earth.
+- **mormon 7:5** (oral)
+  - before: Know ye that ye must come to the knowledge of your fathers, / and repent of all your sins and iniquities, / and believe in Jesus Christ, that he is the Son of God, and that he was slain by the Jews, / and by the power of the Father he hath risen again, / whereby he hath gained the victory over the grave; / and also in him is the sting of death swallowed up.
+  - after : Know ye that ye must come to the knowledge of your fathers, / and repent of all your sins and iniquities, / and believe in Jesus Christ, that he is the Son of God, / and that he was slain by the Jews, / and by the power of the Father he hath risen again, / whereby he hath gained the victory over the grave; / and also in him is the sting of death swallowed up.
+- **mormon 7:6** (oral)
+  - before: And he bringeth to pass the resurrection of the dead, / whereby man must be raised to stand before his judgment-seat.
+  - after : And he bringeth to pass / the resurrection of the dead, / whereby man must be raised to stand before his judgment-seat.
+- **mormon 7:7** (oral)
+  - before: And he hath brought to pass the redemption of the world, / whereby he that is found guiltless before him at the judgment day hath it given unto him to dwell in the presence of God in his kingdom, / to sing ceaseless praises with the choirs above, unto the Father, and unto the Son, and unto the Holy Ghost, / which are one God, in a state of happiness which hath no end.
+  - after : And he hath brought to pass / the redemption of the world, / whereby he that is found guiltless before him at the judgment day hath it given unto him to dwell in the presence of God in his kingdom, / to sing ceaseless praises with the choirs above, unto the Father, and unto the Son, / and unto the Holy Ghost, which are one God, / in a state of happiness which hath no end.
+- **mormon 7:8** (oral)
+  - before: Therefore repent, and be baptized in the name of Jesus, / and lay hold / upon the gospel of Christ, which shall be set before you, not only in this record but also in the record which shall come unto the Gentiles from the Jews, / which record shall come from the Gentiles unto you.
+  - after : Therefore repent, and be baptized in the name of Jesus, / and lay hold upon the gospel of Christ, which shall be set before you, not only in this record but also in the record which shall come unto the Gentiles from the Jews, / which record shall come from the Gentiles unto you.
+- **mormon 7:9** (oral)
+  - before: For behold, this is written for the intent that ye may believe that; / and if ye believe that ye will believe this also; and if ye believe this ye will know concerning your fathers, and also the marvelous works which were wrought / by the power of God among them.
+  - after : For behold, this is written for the intent that ye may believe that; / and if ye believe that / ye will believe this also; / and if ye believe this / ye will know concerning your fathers, and also the marvelous works which were wrought by the power of God among them.
+- **mormon 8:1** (oral)
+  - before: Behold I, Moroni, do finish the record of my father, Mormon. / Behold, I have but few things to write, / which things I have been commanded by my father.
+  - after : Behold I, Moroni, do finish the record of my father, Mormon. / Behold, I have but few things to write, which things I have been commanded by my father.
+- **mormon 8:4** (oral)
+  - before: Therefore I will write and hide up the records in the earth; / and whither I go / it mattereth not.
+  - after : Therefore I will write and hide up the records in the earth; / and whither I go it mattereth not.
+- **mormon 8:5** (oral)
+  - before: Behold, my father hath made this record, / and he hath written the intent thereof. / And behold, I would write it also / if I had room upon the plates, / but I have not; / and ore I have none, / for I am alone. / My father hath been slain in battle, and all my kinsfolk, / and I have not friends nor whither to go; / and how long the Lord will suffer that I may live I know not.
+  - after : Behold, my father hath made this record, / and he hath written the intent thereof. / And behold, I would write it also / if I had room upon the plates, / but I have not; / and ore I have none, / for I am alone. / My father hath been slain in battle, and all my kinsfolk, / and I have not friends nor whither to go; / and how long the Lord will suffer that I may live / I know not.
+- **mormon 8:9** (oral)
+  - before: And now, behold, I say no more concerning them, / for there are none save it be the Lamanites and robbers that do exist upon the face of the land.
+  - after : And now, behold, I say no more concerning them, / for there are none / save it be the Lamanites and robbers that do exist upon the face of the land.
+- **mormon 8:10** (oral)
+  - before: And there are none that do know the true God / save it be the disciples of Jesus, who did tarry in the land / until the wickedness of the people was so great that the Lord would not suffer them to remain with the people; / and whether they be upon the face of the land no man knoweth.
+  - after : And there are none that do know the true God / save it be the disciples of Jesus, who did tarry in the land / until the wickedness of the people was so great that the Lord would not suffer them to remain with the people; / and whether they be upon the face of the land / no man knoweth.
+- **mormon 8:14** (oral)
+  - before: And I am the same / who hideth up this record unto the Lord; / the plates thereof are of no worth, because of the commandment of the Lord. / For he truly saith that no one shall have them to get gain; / but the record thereof is of great worth; / and whoso shall bring it to light, / him will the Lord bless.
+  - after : And I am the same / who hideth up this record unto the Lord; / the plates thereof are of no worth, because of the commandment of the Lord. / For he truly saith that no one shall have them / to get gain; / but the record thereof is of great worth; / and whoso shall bring it to light, / him will the Lord bless.
+- **mormon 8:15** (oral)
+  - before: For none can have power to bring it to light / save it be given him of God; / for God wills that it shall be done / with an eye single to his glory, / or the welfare of the ancient and long dispersed covenant people of the Lord.
+  - after : For none can have power to bring it to light / save it be given him of God; / for God wills that it shall be done with an eye single to his glory, or the welfare of the ancient and long dispersed covenant people of the Lord.
+- **mormon 8:24** (oral)
+  - before: And he knoweth their prayers, that they were in behalf of their brethren. / And he knoweth their faith, / for in his name could they remove mountains; / and in his name could they cause the earth to shake; / and by the power of his word did they cause prisons to tumble to the earth; / yea, even the fiery furnace could not harm them, neither wild beasts / nor poisonous serpents, because of the power of his word.
+  - after : And he knoweth their prayers, that they were in behalf of their brethren. / And he knoweth their faith, / for in his name could they remove mountains; / and in his name could they cause the earth to shake; / and by the power of his word did they cause prisons to tumble to the earth; / yea, even the fiery furnace could not harm them, neither wild beasts nor poisonous serpents, because of the power of his word.
+- **mormon 8:26** (oral)
+  - before: And no one need say they shall not come, / for they surely shall, for the Lord hath spoken it; / for out of the earth shall they come, by the hand of the Lord, / and none can stay it; / and it shall come in a day when it shall be said that miracles are done away; / and it shall come / even as if one should speak from the dead.
+  - after : And no one need say they shall not come, / for they surely shall, / for the Lord hath spoken it; / for out of the earth shall they come, by the hand of the Lord, / and none can stay it; / and it shall come / in a day when it shall be said that miracles are done away; / and it shall come / even as if one should speak from the dead.
+- **mormon 8:27** (oral)
+  - before: And it shall come in a day when the blood of saints shall cry unto the Lord, / because of secret combinations and the works of darkness.
+  - after : And it shall come / in a day when the blood of saints shall cry unto the Lord, because of secret combinations and the works of darkness.
+- **mormon 8:28** (oral)
+  - before: Yea, it shall come in a day when the power of God shall be denied, / and churches become defiled / and be lifted up in the pride of their hearts; / yea, even in a day when leaders of churches and teachers shall rise in the pride of their hearts, / even to the envying of them who belong to their churches.
+  - after : Yea, it shall come / in a day when the power of God shall be denied, / and churches become defiled / and be lifted up in the pride of their hearts; / yea, even in a day when leaders of churches and teachers shall rise in the pride of their hearts, / even to the envying of them who belong to their churches.
+- **mormon 8:29** (oral)
+  - before: Yea, it shall come in a day when there shall be heard of fires, and tempests, and vapors of smoke in foreign lands;
+  - after : Yea, it shall come / in a day when there shall be heard of fires, and tempests, and vapors of smoke in foreign lands;
+- **mormon 8:31** (oral)
+  - before: Yea, it shall come in a day when there shall be great pollutions upon the face of the earth; / there shall be murders, and robbing, and lying, and deceivings, and whoredoms, / and all manner of abominations; when there shall be many who will say, Do this, or do that, / and it mattereth not, / for the Lord will uphold such at the last day. / But wo unto such, / for they are in the gall of bitterness / and in the bonds of iniquity.
+  - after : Yea, it shall come / in a day when there shall be great pollutions upon the face of the earth; / there shall be murders, and robbing, and lying, and deceivings, and whoredoms, / and all manner of abominations; when there shall be many who will say, Do this, / or do that, / and it mattereth not, / for the Lord will uphold such at the last day. / But wo unto such, / for they are in the gall of bitterness / and in the bonds of iniquity.
+- **mormon 8:32** (oral)
+  - before: Yea, it shall come in a day when there shall be churches built up that shall say: / Come unto me, / and for your money you shall be forgiven of your sins.
+  - after : Yea, it shall come / in a day when there shall be churches built up that shall say: / Come unto me, / and for your money you shall be forgiven of your sins.
+- **mormon 8:34** (oral)
+  - before: Behold, the Lord hath shown unto me / great and marvelous things concerning that which must shortly come, at that day when these things shall come forth among you.
+  - after : Behold, the Lord hath shown unto me great and marvelous things concerning that which must shortly come, / at that day when these things shall come forth among you.
+- **mormon 8:36** (oral)
+  - before: And I know that ye do walk in the pride of your hearts; / and there are none save a few only who do not lift themselves up / in the pride of their hearts, unto the wearing of very fine apparel, / unto envying, and strifes, and malice, and persecutions, / and all manner of iniquities; / and your churches, / yea, even every one, / have become polluted because of the pride of your hearts.
+  - after : And I know that ye do walk in the pride of your hearts; / and there are none save a few only who do not lift themselves up / in the pride of their hearts, unto the wearing of very fine apparel, unto envying, / and strifes, and malice, and persecutions, / and all manner of iniquities; / and your churches, / yea, even every one, / have become polluted because of the pride of your hearts.
+- **mormon 8:38** (oral)
+  - before: O ye pollutions, ye hypocrites, ye teachers, who sell yourselves for that which will canker, why have ye polluted the holy church of God? / Why are ye ashamed to take upon you the name of Christ? / Why do ye not think that greater is the value of an endless happiness than that misery which never dies--because of the praise of the world?
+  - after : O ye pollutions, ye hypocrites, ye teachers, who sell yourselves for that which will canker, / why have ye polluted the holy church of God? / Why are ye ashamed to take upon you the name of Christ? / Why do ye not think that greater is the value of an endless happiness than that misery which never dies-- / because of the praise of the world?
+- **mormon 8:39** (oral)
+  - before: Why do ye adorn yourselves with that which hath no life, / and yet suffer the hungry, and the needy, and the naked, and the sick / and the afflicted to pass by you, and notice them not?
+  - after : Why do ye adorn yourselves with that which hath no life, / and yet suffer the hungry, and the needy, and the naked, and the sick and the afflicted to pass by you, / and notice them not?
+- **mormon 8:40** (oral)
+  - before: Yea, why do ye build up your secret abominations to get gain, / and cause that widows should mourn before the Lord, and also orphans to mourn before the Lord, / and also the blood of their fathers and their husbands to cry unto the Lord from the ground, for vengeance upon your heads?
+  - after : Yea, why do ye build up your secret abominations to get gain, / and cause that widows should mourn before the Lord, / and also orphans to mourn before the Lord, / and also the blood of their fathers and their husbands to cry unto the Lord from the ground, for vengeance upon your heads?
+- **mormon 8:41** (oral)
+  - before: Behold, the sword of vengeance hangeth over you; / and the time soon cometh that he avengeth the blood of the saints upon you, / for he will not suffer their cries any longer.
+  - after : Behold, the sword of vengeance hangeth over you; and the time soon cometh that he avengeth the blood of the saints upon you, / for he will not suffer their cries any longer.
+- **mormon 9:2** (oral)
+  - before: Behold, will ye believe in the day of your visitation--behold, when the Lord shall come, / yea, even that great day when the earth shall be rolled together as a scroll, / and the elements shall melt with fervent heat, / yea, in that great day when ye shall be brought to stand before the Lamb of God-- / then will ye say that there is no God?
+  - after : Behold, will ye believe in the day of your visitation-- / behold, when the Lord shall come, / yea, even that great day when the earth shall be rolled together as a scroll, / and the elements shall melt with fervent heat, / yea, in that great day when ye shall be brought to stand before the Lamb of God-- / then will ye say that there is no God?
+- **mormon 9:5** (oral)
+  - before: For behold, when ye shall be brought to see your nakedness before God, and also the glory of God, / and the holiness of Jesus Christ, / it will kindle a flame of unquenchable fire upon you.
+  - after : For behold, when ye shall be brought to see your nakedness before God, / and also the glory of God, / and the holiness of Jesus Christ, / it will kindle a flame of unquenchable fire upon you.
+- **mormon 9:6** (oral)
+  - before: O then ye unbelieving, / turn ye unto the Lord; / cry mightily unto the Father in the name of Jesus, / that perhaps ye may be found spotless, pure, fair, and white, / having been cleansed by the blood of the Lamb, at that great and last day.
+  - after : O then ye unbelieving, turn ye unto the Lord; / cry mightily unto the Father in the name of Jesus, / that perhaps ye may be found spotless, pure, fair, and white, / having been cleansed by the blood of the Lamb, / at that great and last day.
+- **mormon 9:15** (oral)
+  - before: And now, O all ye that have imagined up unto yourselves / a god who can do no miracles, I would ask of you, / have all these things passed, of which I have spoken? / Has the end come yet? / Behold I say unto you, Nay; / and God has not ceased to be a God of miracles.
+  - after : And now, O all ye that have imagined up unto yourselves / a god who can do no miracles, / I would ask of you, / have all these things passed, of which I have spoken? / Has the end come yet? / Behold I say unto you, Nay; / and God has not ceased to be a God of miracles.
+- **mormon 9:20** (oral)
+  - before: And the reason why he ceaseth to do miracles among the children of men / is because that they dwindle in unbelief, / and depart from the right way, / and know not the God in whom / they should trust.
+  - after : And the reason why he ceaseth to do miracles among the children of men / is because that they dwindle in unbelief, / and depart from the right way, / and know not the God / in whom they should trust.
+- **mormon 9:22** (oral)
+  - before: For behold, thus said Jesus Christ, / the Son of God, unto his disciples who should tarry, / yea, and also to all his disciples, in the hearing of the multitude: / Go ye into all the world, / and preach the gospel to every creature;
+  - after : For behold, thus said Jesus Christ, the Son of God, unto his disciples who should tarry, / yea, and also to all his disciples, in the hearing of the multitude: / Go ye into all the world, / and preach the gospel to every creature;
+- **mormon 9:27** (oral)
+  - before: O then despise not, and wonder not, / but hearken unto the words of the Lord, / and ask the Father in the name of Jesus for what things soever ye shall stand in need. / Doubt not, but be believing, and begin as in times of old, / and come unto the Lord with all your heart, / and work out your own salvation with fear and trembling before him.
+  - after : O then despise not, and wonder not, / but hearken unto the words of the Lord, / and ask the Father in the name of Jesus for what things soever ye shall stand in need. / Doubt not, but be believing, / and begin as in times of old, / and come unto the Lord with all your heart, / and work out your own salvation with fear and trembling before him.
+- **mormon 9:31** (oral)
+  - before: Condemn me not because of mine imperfection, neither my father, / because of his imperfection, neither them who have written before him; / but rather give thanks unto God that he hath made manifest unto you our imperfections, that ye may learn to be more wise than we have been.
+  - after : Condemn me not because of mine imperfection, / neither my father, because of his imperfection, / neither them who have written before him; / but rather give thanks unto God / that he hath made manifest unto you our imperfections, / that ye may learn to be more wise than we have been.
+- **mormon 9:35** (oral)
+  - before: And these things are written that we may rid our garments of the blood of our brethren, who have dwindled in unbelief.
+  - after : And these things are written / that we may rid our garments of the blood of our brethren, who have dwindled in unbelief.
+- **moroni 2:2** (oral)
+  - before: And he called them by name, saying: / Ye shall call on the Father in my name, in mighty prayer; / and after ye have done this ye shall have power that to him upon whom ye shall lay your hands, / ye shall give the Holy Ghost; / and in my name shall ye give it, for thus do mine apostles.
+  - after : And he called them by name, saying: / Ye shall call on the Father in my name, in mighty prayer; / and after ye have done this ye shall have power that to him upon whom ye shall lay your hands, / ye shall give the Holy Ghost; / and in my name shall ye give it, / for thus do mine apostles.
+- **moroni 3:3** (oral)
+  - before: In the name of Jesus Christ I ordain you to be a priest( / or if he be a teacher, / I ordain you to be a teacher) to preach repentance / and remission of sins through Jesus Christ, by the endurance of faith on his name to the end. / Amen.
+  - after : In the name of Jesus Christ I ordain you to be a priest( / or if he be a teacher, / I ordain you to be a teacher) / to preach repentance and remission of sins through Jesus Christ, by the endurance of faith on his name to the end. / Amen.
+- **moroni 4:3** (oral)
+  - before: O God, the Eternal Father, we ask thee in the name of thy Son, Jesus Christ, / to bless and sanctify this bread / to the souls of all those who partake of it; / that they may eat in remembrance of the body of thy Son, / and witness unto thee, O God, the Eternal Father, that they are willing to take upon them the name of thy Son, / and always remember him, / and keep his commandments which he hath given them, / that they may always have his Spirit to be with them. / Amen.
+  - after : O God, the Eternal Father, we ask thee in the name of thy Son, Jesus Christ, to bless / and sanctify this bread to the souls of all those who partake of it; / that they may eat in remembrance of the body of thy Son, / and witness unto thee, O God, the Eternal Father, that they are willing to take upon them the name of thy Son, / and always remember him, / and keep his commandments which he hath given them, / that they may always have his Spirit to be with them. / Amen.
+- **moroni 5:2** (oral)
+  - before: O God, the Eternal Father, we ask thee, in the name of thy Son, Jesus Christ, to bless / and sanctify this wine to the souls of all those who drink of it, / that they may do it in remembrance of the blood of thy Son, which was shed for them; / that they may witness unto thee, O God, / the Eternal Father, that they do always remember him, / that they may have his Spirit to be with them. / Amen.
+  - after : O God, the Eternal Father, we ask thee, in the name of thy Son, Jesus Christ, to bless / and sanctify this wine to the souls of all those who drink of it, / that they may do it in remembrance of the blood of thy Son, which was shed for them; / that they may witness unto thee, O God, the Eternal Father, that they do always remember him, / that they may have his Spirit to be with them. / Amen.
+- **moroni 6:4** (oral)
+  - before: And after they had been received unto baptism, / and were wrought upon / and cleansed by the power of the Holy Ghost, / they were numbered among the people of the church of Christ; / and their names were taken, that they might be remembered and nourished by the good word of God, / to keep them in the right way, to keep them continually watchful unto prayer, / relying alone upon the merits of Christ, who was the author and the finisher of their faith.
+  - after : And after they had been received unto baptism, / and were wrought upon / and cleansed by the power of the Holy Ghost, / they were numbered among the people of the church of Christ; / and their names were taken, / that they might be remembered and nourished by the good word of God, / to keep them in the right way, to keep them continually watchful unto prayer, / relying alone upon the merits of Christ, who was the author and the finisher of their faith.
+- **moroni 6:5** (oral)
+  - before: And the church did meet together oft, to fast and to pray, / and to speak one with another concerning the welfare of their souls.
+  - after : And the church did meet together oft, / to fast and to pray, / and to speak one with another concerning the welfare of their souls.
+- **moroni 6:8** (oral)
+  - before: But as oft as they repented and sought forgiveness, / with real intent, they were forgiven.
+  - after : But as oft as they repented / and sought forgiveness, with real intent, / they were forgiven.
+- **moroni 7:3** (oral)
+  - before: Wherefore, I would speak unto you that are of the church, that are the peaceable followers of Christ, / and that have obtained a sufficient hope by which ye can enter into the rest of the Lord, from this time henceforth / until ye shall rest with him in heaven.
+  - after : Wherefore, I would speak unto you that are of the church, / that are the peaceable followers of Christ, / and that have obtained a sufficient hope by which ye can enter into the rest of the Lord, from this time henceforth / until ye shall rest with him in heaven.
+- **moroni 7:12** (oral)
+  - before: Wherefore, all things which are good cometh of God; / and that which is evil cometh of the devil; / for the devil is an enemy unto God, and fighteth against him continually, / and inviteth and enticeth to sin, / and to do that which is evil continually.
+  - after : Wherefore, all things which are good cometh of God; / and that which is evil cometh of the devil; / for the devil is an enemy unto God, / and fighteth against him continually, / and inviteth and enticeth to sin, / and to do that which is evil continually.
+- **moroni 7:13** (oral)
+  - before: But behold, that which is of God inviteth and enticeth to do good continually; / wherefore, every thing which inviteth and enticeth to do good, and to love God, and to serve him, / is inspired of God.
+  - after : But behold, that which is of God inviteth / and enticeth to do good continually; / wherefore, every thing which inviteth and enticeth to do good, / and to love God, / and to serve him, / is inspired of God.
+- **moroni 7:16** (oral)
+  - before: For behold, the Spirit of Christ is given to every man, that he may know good from evil; / wherefore, I show unto you the way to judge; / for every thing which inviteth to do good, / and to persuade to believe in Christ, / is sent forth by the power and gift of Christ; / wherefore ye may know with a perfect knowledge it is of God.
+  - after : For behold, the Spirit of Christ is given to every man, / that he may know good from evil; / wherefore, I show unto you the way to judge; / for every thing which inviteth to do good, and to persuade to believe in Christ, is sent forth by the power and gift of Christ; / wherefore ye may know with a perfect knowledge it is of God.
+- **moroni 7:18** (oral)
+  - before: And now, my brethren, / seeing that ye know the light by which ye may judge, which light is the light of Christ, / see that ye do not judge wrongfully; / for with that same judgment which ye judge ye shall also be judged.
+  - after : And now, my brethren, seeing that ye know the light by which ye may judge, which light is the light of Christ, see that ye do not judge wrongfully; / for with that same judgment which ye judge ye shall also be judged.
+- **moroni 7:22** (oral)
+  - before: For behold, God knowing all things, / being from everlasting to everlasting, / behold, he sent angels to minister unto the children of men, / to make manifest concerning the coming of Christ; / and in Christ there should come every good thing.
+  - after : For behold, God knowing all things, / being from everlasting to everlasting, behold, he sent angels to minister unto the children of men, / to make manifest concerning the coming of Christ; / and in Christ there should come every good thing.
+- **moroni 7:26** (oral)
+  - before: And after that he came men also were saved by faith in his name; / and by faith, they become the sons of God. / And as surely as Christ liveth / he spake these words unto our fathers, saying: / Whatsoever thing ye shall ask the Father in my name, which is good, / in faith believing that ye shall receive, behold, it shall be done unto you.
+  - after : And after that he came / men also were saved by faith in his name; / and by faith, they become the sons of God. / And as surely as Christ liveth / he spake these words unto our fathers, saying: / Whatsoever thing ye shall ask the Father in my name, which is good, / in faith believing that ye shall receive, / behold, it shall be done unto you.
+- **moroni 7:27** (oral)
+  - before: Wherefore, my beloved brethren, have miracles ceased because Christ hath ascended into heaven, / and hath sat down on the right hand of God, / to claim of the Father his rights of mercy which he hath upon the children of men?
+  - after : Wherefore, my beloved brethren, have miracles ceased / because Christ hath ascended into heaven, / and hath sat down on the right hand of God, / to claim of the Father his rights of mercy which he hath upon the children of men?
+- **moroni 7:29** (oral)
+  - before: And because he hath done this, my beloved brethren, / have miracles ceased? / Behold I say unto you, Nay; neither have angels ceased to minister unto the children of men.
+  - after : And because he hath done this, my beloved brethren, / have miracles ceased? / Behold I say unto you, Nay; / neither have angels ceased to minister unto the children of men.
+- **moroni 7:30** (oral)
+  - before: For behold, they are subject unto him, to minister / according to the word of his command, showing themselves unto them of strong faith and a firm mind in every form of godliness.
+  - after : For behold, they are subject unto him, to minister according to the word of his command, showing themselves unto them of strong faith and a firm mind in every form of godliness.
+- **moroni 7:32** (oral)
+  - before: And by so doing, / the Lord God prepareth the way that the residue of men may have faith in Christ, / that the Holy Ghost may have place in their hearts, according to the power thereof; / and after this manner bringeth to pass the Father, / the covenants which he hath made unto the children of men.
+  - after : And by so doing, / the Lord God prepareth the way that the residue of men may have faith in Christ, / that the Holy Ghost may have place in their hearts, according to the power thereof; / and after this manner bringeth to pass / the Father, the covenants which he hath made unto the children of men.
+- **moroni 7:33** (oral)
+  - before: And Christ hath said: / If ye will have faith in me / ye shall have power to do whatsoever thing / is expedient in me.
+  - after : And Christ hath said: / If ye will have faith in me / ye shall have power to do whatsoever thing is expedient in me.
+- **moroni 7:35** (oral)
+  - before: And now, my beloved brethren, if this be the case that these things are true which I have spoken unto you, / and God will show unto you, with power / and great glory at the last day, that they are true, / and if they are true / has the day of miracles ceased?
+  - after : And now, my beloved brethren, if this be the case that these things are true which I have spoken unto you, / and God will show unto you, with power / and great glory at the last day, / that they are true, / and if they are true has the day of miracles ceased?
+- **moroni 7:36** (oral)
+  - before: Or have angels ceased to appear unto the children of men? / Or has he withheld the power of the Holy Ghost from them? / Or will he, so long as time shall last, or the earth shall stand, or there shall be one man upon the face thereof to be saved?
+  - after : Or have angels ceased to appear unto the children of men? / Or has he withheld the power of the Holy Ghost from them? / Or will he, so long as time shall last, / or the earth shall stand, / or there shall be one man upon the face thereof to be saved?
+- **moroni 7:37** (oral)
+  - before: Behold I say unto you, Nay; for it is by faith that miracles are wrought; / and it is by faith that angels appear and minister unto men; / wherefore, if these things have ceased / wo be unto the children of men, / for it is because of unbelief, / and all is vain.
+  - after : Behold I say unto you, Nay; for it is by faith that miracles are wrought; / and it is by faith that angels appear and minister unto men; wherefore, / if these things have ceased / wo be unto the children of men, / for it is because of unbelief, / and all is vain.
+- **moroni 7:44** (oral)
+  - before: If so, his faith and hope is vain, / for none is acceptable before God, / save the meek and lowly in heart; / and if a man be meek and lowly in heart, / and confesses by the power of the Holy Ghost that Jesus is the Christ, / he must needs have charity; / for if he have not charity / he is nothing; / wherefore he must needs have charity.
+  - after : If so, his faith and hope is vain, / for none is acceptable before God, / save the meek and lowly in heart; / and if a man be meek / and lowly in heart, / and confesses by the power of the Holy Ghost that Jesus is the Christ, / he must needs have charity; / for if he have not charity / he is nothing; / wherefore he must needs have charity.
+- **moroni 7:45** (oral)
+  - before: And charity suffereth long, and is kind, and envieth not, and is not puffed up, / seeketh not her own, / is not easily provoked, thinketh no evil, and rejoiceth not in iniquity / but rejoiceth in the truth, / beareth all things, believeth all things, / hopeth all things, endureth all things.
+  - after : And charity suffereth long, and is kind, and envieth not, and is not puffed up, / seeketh not her own, / is not easily provoked, thinketh no evil, and rejoiceth not in iniquity / but rejoiceth in the truth, / beareth all things, believeth all things, hopeth all things, endureth all things.
+- **moroni 8:3** (oral)
+  - before: I am mindful of you always in my prayers, / continually praying unto God the Father in the name of his Holy Child, Jesus, / that he, through his infinite goodness and grace, will keep you through the endurance of faith on his name to the end.
+  - after : I am mindful of you always in my prayers, continually praying unto God the Father / in the name of his Holy Child, Jesus, / that he, through his infinite goodness and grace, will keep you through the endurance of faith on his name to the end.
+- **moroni 8:6** (oral)
+  - before: And now, my son, I desire that ye should labor diligently, that this gross error should be removed from among you; / for, for this intent I have written this epistle.
+  - after : And now, my son, I desire that ye should labor diligently, / that this gross error should be removed from among you; / for, for this intent I have written this epistle.
+- **moroni 8:10** (oral)
+  - before: Behold I say unto you that this thing shall ye teach--repentance and baptism unto those who are accountable and capable of committing sin; / yea, teach parents that they must repent and be baptized, and humble themselves as their little children, / and they shall all be saved with their little children.
+  - after : Behold I say unto you that this thing shall ye teach-- / repentance and baptism unto those who are accountable and capable of committing sin; / yea, teach parents that they must repent and be baptized, and humble themselves as their little children, / and they shall all be saved with their little children.
+- **moroni 8:12** (oral)
+  - before: But little children are alive in Christ, / even from the foundation of the world; / if not so, God is a partial God, / and also a changeable God, / and a respecter to persons; for how many little children have died without baptism!
+  - after : But little children are alive in Christ, / even from the foundation of the world; / if not so, God is a partial God, / and also a changeable God, / and a respecter to persons; / for how many little children have died without baptism!
+- **moroni 8:20** (oral)
+  - before: And he that saith that little children need baptism denieth the mercies of Christ, / and setteth at naught the atonement of him / and the power of his redemption.
+  - after : And he that saith that little children need baptism / denieth the mercies of Christ, / and setteth at naught the atonement of him / and the power of his redemption.
+- **moroni 8:21** (oral)
+  - before: Wo unto such, for they are in danger of death, hell, / and an endless torment. / I speak it boldly; God hath commanded me. / Listen unto them and give heed, / or they stand against you at the judgment-seat of Christ.
+  - after : Wo unto such, / for they are in danger of death, hell, and an endless torment. / I speak it boldly; God hath commanded me. / Listen unto them and give heed, / or they stand against you at the judgment-seat of Christ.
+- **moroni 8:22** (oral)
+  - before: For behold that all little children are alive in Christ, / and also all they that are without the law. / For the power of redemption cometh on all them that have no law; / wherefore, he that is not condemned, or he that is under no condemnation, cannot repent; and unto such baptism availeth nothing--
+  - after : For behold that all little children are alive in Christ, / and also all they that are without the law. / For the power of redemption cometh on all them that have no law; / wherefore, he that is not condemned, / or he that is under no condemnation, cannot repent; and unto such baptism availeth nothing--
+- **moroni 8:26** (oral)
+  - before: And the remission of sins bringeth meekness, and lowliness of heart; / and because of meekness and lowliness of heart cometh the visitation of the Holy Ghost, which Comforter filleth with hope / and perfect love, which love endureth by diligence unto prayer, / until the end shall come, / when all the saints shall dwell with God.
+  - after : And the remission of sins bringeth meekness, and lowliness of heart; / and because of meekness and lowliness of heart cometh the visitation of the Holy Ghost, which Comforter filleth / with hope and perfect love, which love endureth by diligence unto prayer, / until the end shall come, / when all the saints shall dwell with God.
+- **moroni 8:30** (oral)
+  - before: Farewell, my son, / until I shall write unto you, / or shall meet you again. / Amen.
+  - after : Farewell, my son, until I shall write unto you, / or shall meet you again. / Amen.
+- **moroni 9:5** (oral)
+  - before: For so exceedingly do they anger that it seemeth me that they have no fear of death; / and they have lost their love, one towards another; / and they thirst after blood and revenge continually.
+  - after : For so exceedingly do they anger / that it seemeth me that they have no fear of death; / and they have lost their love, one towards another; / and they thirst after blood and revenge continually.
+- **moroni 9:8** (oral)
+  - before: And the husbands and fathers of those women and children they have slain; / and they feed the women upon the flesh of their husbands, / and the children upon the flesh of their fathers; / and no water, save a little, / do they give unto them.
+  - after : And the husbands and fathers of those women and children they have slain; / and they feed the women upon the flesh of their husbands, / and the children upon the flesh of their fathers; / and no water, save a little, do they give unto them.
+- **moroni 9:25** (oral)
+  - before: My son, be faithful in Christ; / and may not the things which I have written grieve thee, to weigh thee down unto death; / but may Christ lift thee up, and may his sufferings and death, / and the showing his body unto our fathers, and his mercy and long-suffering, / and the hope of his glory and of eternal life, rest in your mind forever.
+  - after : My son, be faithful in Christ; / and may not the things which I have written grieve thee, / to weigh thee down unto death; / but may Christ lift thee up, / and may his sufferings and death, and the showing his body unto our fathers, and his mercy and long-suffering, and the hope of his glory and of eternal life, rest in your mind forever.
+- **moroni 10:4** (oral)
+  - before: And when ye shall receive these things, / I would exhort you that ye would ask God, / the Eternal Father, in the name of Christ, / if these things are not true; / and if ye shall ask with a sincere heart, / with real intent, having faith in Christ, / he will manifest the truth of it unto you, by the power of the Holy Ghost.
+  - after : And when ye shall receive these things, / I would exhort you that ye would ask God, the Eternal Father, / in the name of Christ, / if these things are not true; / and if ye shall ask with a sincere heart, with real intent, having faith in Christ, / he will manifest the truth of it unto you, by the power of the Holy Ghost.
+- **moroni 10:7** (oral)
+  - before: And ye may know that he is, by the power of the Holy Ghost; / wherefore I would exhort you that ye deny not the power of God; / for he worketh by power, according to the faith of the children of men, / the same today and tomorrow, and forever.
+  - after : And ye may know that he is, / by the power of the Holy Ghost; / wherefore I would exhort you that ye deny not the power of God; / for he worketh by power, according to the faith of the children of men, the same today and tomorrow, and forever.
+- **moroni 10:8** (oral)
+  - before: And again, I exhort you, / my brethren, that ye deny not the gifts of God, / for they are many; / and they come from the same God. / And there are different ways that these gifts are administered; / but it is the same God who worketh all in all; / and they are given by the manifestations of the Spirit of God unto men, / to profit them.
+  - after : And again, I exhort you, / my brethren, that ye deny not the gifts of God, / for they are many; / and they come from the same God. / And there are different ways that these gifts are administered; / but it is the same God who worketh all in all; / and they are given by the manifestations of the Spirit of God unto men, to profit them.
+- **moroni 10:18** (oral)
+  - before: And I would exhort you, / my beloved brethren, / that ye remember that every good gift cometh of Christ.
+  - after : And I would exhort you, / my beloved brethren, that ye remember that every good gift cometh of Christ.
+- **moroni 10:21** (oral)
+  - before: And except ye have charity ye can in nowise be saved in the kingdom of God; / neither can ye be saved in the kingdom of God / if ye have not faith; / neither can ye if ye have no hope.
+  - after : And except ye have charity / ye can in nowise be saved in the kingdom of God; / neither can ye be saved in the kingdom of God / if ye have not faith; / neither can ye if ye have no hope.
+- **moroni 10:22** (oral)
+  - before: And if ye have no hope ye must needs be in despair; / and despair cometh because of iniquity.
+  - after : And if ye have no hope / ye must needs be in despair; / and despair cometh because of iniquity.
+- **moroni 10:25** (oral)
+  - before: And wo be unto the children of men / if this be the case; for there shall be none that doeth good among you, / no not one. / For if there be one among you that doeth good, / he shall work by the power and gifts of God.
+  - after : And wo be unto the children of men / if this be the case; / for there shall be none that doeth good among you, / no not one. / For if there be one among you that doeth good, / he shall work by the power and gifts of God.
+- **moroni 10:32** (oral)
+  - before: Yea, come unto Christ, / and be perfected in him, / and deny yourselves of all ungodliness; / and if ye shall deny yourselves of all ungodliness, / and love God with all your might, / mind and strength, / then is his grace sufficient for you, that by his grace ye may be perfect in Christ; / and if by the grace of God ye are perfect in Christ, / ye can in nowise deny the power of God.
+  - after : Yea, come unto Christ, / and be perfected in him, / and deny yourselves of all ungodliness; / and if ye shall deny yourselves of all ungodliness, / and love God with all your might, mind and strength, / then is his grace sufficient for you, that by his grace ye may be perfect in Christ; / and if by the grace of God ye are perfect in Christ, / ye can in nowise deny the power of God.
+- **moroni 10:34** (oral)
+  - before: And now I bid unto all, farewell. / I soon go to rest in the paradise of God, / until my spirit and body shall again reunite, / and I am brought forth triumphant through the air, / to meet you before the pleasing bar of the great Jehovah, / the Eternal Judge of both quick and dead. / Amen.
+  - after : And now I bid unto all, farewell. / I soon go to rest in the paradise of God, / until my spirit and body shall again reunite, / and I am brought forth triumphant through the air, to meet you before the pleasing bar of the great Jehovah, / the Eternal Judge of both quick and dead. / Amen.
+- **ether 1:3** (silent)
+  - before: And as I suppose / that the first part of this record, which speaks concerning the creation of the world, and also of Adam, / and an account from that time / even to the great tower, / and whatsoever things transpired among the children of men until that time, / is had among the Jews--
+  - after : And as I suppose that the first part of this record, which speaks concerning the creation of the world, and also of Adam, / and an account from that time / even to the great tower, / and whatsoever things transpired among the children of men until that time, / is had among the Jews--
+- **ether 1:5** (silent)
+  - before: But behold, I give not the full account, but a part of the account I give, from the tower down until they were destroyed.
+  - after : But behold, I give not the full account, / but a part of the account I give, from the tower down until they were destroyed.
+- **ether 1:33** (silent)
+  - before: Which Jared came forth with his brother and their families, with some others and their families, from the great tower, at the time / the Lord confounded the language of the people, / and swore in his wrath that they should be scattered upon all the face of the earth; / and according to the word of the Lord the people were scattered.
+  - after : Which Jared came forth with his brother and their families, with some others / and their families, from the great tower, at the time the Lord confounded the language of the people, / and swore in his wrath that they should be scattered upon all the face of the earth; / and according to the word of the Lord the people were scattered.
+- **ether 1:34** (silent)
+  - before: And the brother of Jared being a large and mighty man, and a man highly favored of the Lord, Jared, his brother, / said unto him: / Cry unto the Lord, that he will not confound us that we may not understand our words.
+  - after : And the brother of Jared being a large and mighty man, and a man highly favored of the Lord, / Jared, his brother, said unto him: / Cry unto the Lord, that he will not confound us that we may not understand our words.
+- **ether 1:38** (silent)
+  - before: And it came to pass that Jared spake again unto his brother, saying: / Go and inquire of the Lord / whether he will drive us out of the land, / and if he will drive us out of the land, cry unto him / whither we shall go. / And who knoweth / but the Lord will carry us forth into a land which is choice above all the earth? / And if it so be, let us be faithful unto the Lord, that we may receive it for our inheritance.
+  - after : And it came to pass that Jared spake again unto his brother, saying: / Go and inquire of the Lord whether he will drive us out of the land, / and if he will drive us out of the land, cry unto him whither we shall go. / And who knoweth / but the Lord will carry us forth into a land which is choice above all the earth? / And if it so be, let us be faithful unto the Lord, that we may receive it for our inheritance.
+- **ether 1:41** (silent)
+  - before: Go to and gather together thy flocks, both male and female, of every kind; / and also of the seed of the earth of every kind; / and thy families; and also Jared thy brother and his family; and also thy friends and their families, / and the friends of Jared and their families.
+  - after : Go to and gather together thy flocks, both male and female, of every kind; / and also of the seed of the earth of every kind; and thy families; and also Jared / thy brother and his family; and also thy friends and their families, / and the friends of Jared and their families.
+- **ether 1:43** (silent)
+  - before: And there will I bless thee and thy seed, / and raise up unto me of thy seed, and of the seed of thy brother, and they who shall go with thee, / a great nation. / And there shall be none greater than the nation which I will raise up unto me of thy seed, / upon all the face of the earth. / And this I will do unto thee because of this long time which ye have cried unto me.
+  - after : And there will I bless thee and thy seed, and raise up unto me of thy seed, / and of the seed of thy brother, / and they who shall go with thee, a great nation. / And there shall be none greater than the nation which I will raise up unto me of thy seed, / upon all the face of the earth. / And this I will do unto thee because of this long time which ye have cried unto me.
+- **ether 2:1** (silent)
+  - before: And it came to pass that Jared and his brother, and their families, / and also the friends of Jared and his brother and their families, went down into the valley which was northward, / (and the name of the valley was Nimrod, being called after the mighty hunter) with their flocks which they had gathered together, / male and female, of every kind.
+  - after : And it came to pass that Jared and his brother, and their families, / and also the friends of Jared and his brother and their families, went down into the valley which was northward, / (and the name of the valley was Nimrod, being called after the mighty hunter) with their flocks which they had gathered together, male / and female, of every kind.
+- **ether 2:3** (silent)
+  - before: And they did also carry with them deseret, / which, by interpretation, is a honey bee; / and thus they did carry with them swarms of bees, / and all manner of that which was upon the face of the land, seeds of every kind.
+  - after : And they did also carry with them deseret, which, by interpretation, is a honey bee; / and thus they did carry with them swarms of bees, / and all manner of that which was upon the face of the land, seeds of every kind.
+- **ether 2:7** (silent)
+  - before: And the Lord would not suffer that they should stop beyond the sea in the wilderness, but he would that they should come forth / even unto the land of promise, which was choice above all other lands, which the Lord God had preserved for a righteous people.
+  - after : And the Lord would not suffer that they should stop beyond the sea in the wilderness, / but he would that they should come forth / even unto the land of promise, which was choice above all other lands, which the Lord God had preserved for a righteous people.
+- **ether 2:8** (silent)
+  - before: And he had sworn in his wrath unto the brother of Jared, that whoso should possess this land of promise, from that time / henceforth and forever, / should serve him, the true and only God, / or they should be swept off / when the fulness of his wrath should come upon them.
+  - after : And he had sworn in his wrath unto the brother of Jared, that whoso should possess this land of promise, from that time henceforth and forever, should serve him, / the true and only God, / or they should be swept off / when the fulness of his wrath should come upon them.
+- **ether 2:12** (silent)
+  - before: Behold, this is a choice land, / and whatsoever nation shall possess it / shall be free from bondage, and from captivity, and from all other nations under heaven, / if they will but serve the God of the land, who is Jesus Christ, / who hath been manifested by the things which we have written.
+  - after : Behold, this is a choice land, / and whatsoever nation shall possess it / shall be free from bondage, and from captivity, and from all other nations under heaven, / if they will but serve the God of the land, / who is Jesus Christ, / who hath been manifested by the things which we have written.
+- **ether 2:20** (silent)
+  - before: And the Lord said unto the brother of Jared: / Behold, thou shalt make a hole in the top, and also in the bottom; / and when thou shalt suffer for air / thou shalt unstop the hole and receive air. / And if it be so that the water come in upon thee, behold, ye shall stop the hole, / that ye may not perish in the flood.
+  - after : And the Lord said unto the brother of Jared: / Behold, thou shalt make a hole in the top, and also in the bottom; / and when thou shalt suffer for air / thou shalt unstop the hole and receive air. / And if it be so that the water come in upon thee, / behold, ye shall stop the hole, that ye may not perish in the flood.
+- **ether 2:25** (silent)
+  - before: And behold, I prepare you against these things; / for ye cannot cross this great deep save / I prepare you against the waves of the sea, / and the winds which have gone forth, and the floods which shall come. / Therefore what will ye that I should prepare for you that ye may have light when ye are swallowed up / in the depths of the sea?
+  - after : And behold, I prepare you against these things; / for ye cannot cross this great deep save I prepare you against the waves of the sea, / and the winds which have gone forth, and the floods which shall come. / Therefore what will ye that I should prepare for you / that ye may have light when ye are swallowed up in the depths of the sea?
+- **ether 3:1** (silent)
+  - before: And it came to pass that the brother of Jared, (now the number of the vessels which had been prepared was eight) / went forth unto the mount, which they called the mount Shelem, because of its exceeding height, / and did molten out of a rock sixteen small stones; / and they were white and clear, even as transparent glass; / and he did carry them in his hands upon the top of the mount, / and cried again unto the Lord, saying:
+  - after : And it came to pass that the brother of Jared, / (now the number of the vessels which had been prepared was eight) / went forth unto the mount, which they called the mount Shelem, because of its exceeding height, / and did molten out of a rock sixteen small stones; / and they were white and clear, even as transparent glass; / and he did carry them in his hands upon the top of the mount, / and cried again unto the Lord, saying:
+- **ether 3:4** (silent)
+  - before: And I know, O Lord, that thou hast all power, and can do / whatsoever thou wilt for the benefit of man; / therefore touch these stones, O Lord, with thy finger, / and prepare them that they may shine forth in darkness; / and they shall shine forth unto us in the vessels which we have prepared, that we may have light / while we shall cross the sea.
+  - after : And I know, O Lord, that thou hast all power, / and can do whatsoever thou wilt for the benefit of man; / therefore touch these stones, O Lord, with thy finger, / and prepare them that they may shine forth in darkness; / and they shall shine forth unto us in the vessels which we have prepared, that we may have light / while we shall cross the sea.
+- **ether 3:25** (silent)
+  - before: And when the Lord had said these words, / he showed unto the brother of Jared all the inhabitants of the earth / which had been, and also all that would be; / and he withheld them not from his sight, / even unto the ends of the earth.
+  - after : And when the Lord had said these words, / he showed unto the brother of Jared all the inhabitants of the earth which had been, / and also all that would be; / and he withheld them not from his sight, / even unto the ends of the earth.
+- **ether 3:26** (silent)
+  - before: For he had said unto him in times before, that if he would believe in him that he could show unto him all things-- / it should be shown unto him; / therefore the Lord could not withhold anything from him, / for he knew that the Lord could show him all things.
+  - after : For he had said unto him in times before, that if he would believe in him that he could show unto him all things-- / it should be shown unto him; therefore the Lord could not withhold anything from him, / for he knew that the Lord could show him all things.
+- **ether 4:1** (silent)
+  - before: And the Lord commanded the brother of Jared to go down out of the mount from the presence of the Lord, / and write the things which he had seen; / and they were forbidden to come unto the children of men / until after that he should be lifted up upon the cross; / and for this cause did king Mosiah keep them, that they should not come unto the world / until after Christ should show himself unto his people.
+  - after : And the Lord commanded the brother of Jared to go down out of the mount from the presence of the Lord, / and write the things which he had seen; / and they were forbidden to come unto the children of men / until after that he should be lifted up upon the cross; / and for this cause did king Mosiah keep them, / that they should not come unto the world / until after Christ should show himself unto his people.
+- **ether 4:7** (silent)
+  - before: And in that day that they shall exercise faith in me, saith the Lord, / even as the brother of Jared did, that they may become sanctified in me, then will I manifest unto them the things which the brother of Jared saw, even to the unfolding unto them / all my revelations, / saith Jesus Christ, the Son of God, / the Father of the heavens and of the earth, / and all things that in them are.
+  - after : And in that day that they shall exercise faith in me, / saith the Lord, / even as the brother of Jared did, that they may become sanctified in me, / then will I manifest unto them the things which the brother of Jared saw, even to the unfolding unto them all my revelations, / saith Jesus Christ, the Son of God, the Father of the heavens and of the earth, and all things that in them are.
+- **ether 4:8** (silent)
+  - before: And he that will contend against the word of the Lord, / let him be accursed; / and he that shall deny these things, let him be accursed; / for unto them will I show no greater things, / saith Jesus Christ; / for I am he who speaketh.
+  - after : And he that will contend against the word of the Lord, let him be accursed; / and he that shall deny these things, let him be accursed; / for unto them will I show no greater things, / saith Jesus Christ; / for I am he who speaketh.
+- **ether 4:13** (silent)
+  - before: Come unto me, O ye Gentiles, and I will show unto you the greater things, / the knowledge which is hid up because of unbelief.
+  - after : Come unto me, O ye Gentiles, / and I will show unto you the greater things, the knowledge which is hid up because of unbelief.
+- **ether 5:4** (silent)
+  - before: And in the mouth of three witnesses shall these things be established; / and the testimony of three, / and this work, in the which shall be shown forth the power of God and also his word, / of which the Father, and the Son, and the Holy Ghost bear record-- / and all this shall stand as a testimony against the world at the last day.
+  - after : And in the mouth of three witnesses shall these things be established; / and the testimony of three, and this work, in the which shall be shown forth the power of God / and also his word, of which the Father, and the Son, and the Holy Ghost bear record-- / and all this shall stand as a testimony against the world at the last day.
+- **ether 6:4** (silent)
+  - before: And it came to pass that when they had prepared all manner of food, that thereby they might subsist / upon the water, and also food for their flocks and herds, and whatsoever beast / or animal or fowl that they should carry with them / --and it came to pass that when they had done all these things / they got aboard of their vessels or barges, and set forth into the sea, / commending themselves unto the Lord their God.
+  - after : And it came to pass that when they had prepared all manner of food, / that thereby they might subsist upon the water, and also food for their flocks and herds, / and whatsoever beast or animal or fowl that they should carry with them / --and it came to pass that when they had done all these things / they got aboard of their vessels or barges, and set forth into the sea, / commending themselves unto the Lord their God.
+- **ether 7:5** (silent)
+  - before: And when he had gathered together an army / he came up unto the land of Moron where the king dwelt, / and took him captive, which brought to pass the saying of the brother of Jared that they would be brought into captivity.
+  - after : And when he had gathered together an army / he came up unto the land of Moron where the king dwelt, / and took him captive, which brought to pass / the saying of the brother of Jared that they would be brought into captivity.
+- **ether 7:23** (silent)
+  - before: And also in the reign of Shule there came prophets among the people, who were sent from the Lord, / prophesying that the wickedness and idolatry of the people was bringing a curse upon the land, / and they should be destroyed if they did not repent.
+  - after : And also in the reign of Shule / there came prophets among the people, who were sent from the Lord, prophesying that the wickedness and idolatry of the people was bringing a curse upon the land, / and they should be destroyed if they did not repent.
+- **ether 8:10** (silent)
+  - before: And now, therefore, let my father send for Akish, the son of Kimnor; / and behold, I am fair, / and I will dance before him, / and I will please him, that he will desire me to wife; / wherefore if he shall desire of thee that ye shall give unto him me to wife, / then shall ye say: / I will give her if ye will bring unto me the head of my father, the king.
+  - after : And now, therefore, let my father send for Akish, the son of Kimnor; / and behold, I am fair, / and I will dance before him, / and I will please him, that he will desire me to wife; / wherefore if he shall desire of thee that ye shall give unto him me to wife, / then shall ye say: / I will give her / if ye will bring unto me the head of my father, the king.
+- **ether 8:11** (silent)
+  - before: And now Omer was a friend to Akish; / wherefore, when Jared had sent for Akish, / the daughter of Jared danced before him that she pleased him, / insomuch that he desired her to wife. / And it came to pass that he said unto Jared: / Give her unto me to wife.
+  - after : And now Omer was a friend to Akish; / wherefore, when Jared had sent for Akish, / the daughter of Jared danced before him / that she pleased him, insomuch that he desired her to wife. / And it came to pass that he said unto Jared: / Give her unto me to wife.
+- **ether 8:13** (silent)
+  - before: And it came to pass that Akish gathered in unto the house of Jared all his kinsfolk, / and said unto them: / Will ye swear unto me that ye will be faithful unto me in the thing which I shall desire of you?
+  - after : And it came to pass that Akish gathered in unto the house of Jared all his kinsfolk, and said unto them: / Will ye swear unto me that ye will be faithful unto me in the thing which I shall desire of you?
+- **ether 8:14** (silent)
+  - before: And it came to pass that they all sware unto him, by the God of heaven, and also by the heavens, / and also by the earth, and by their heads, / that whoso should vary from the assistance which Akish desired / should lose his head; / and whoso should divulge whatsoever thing Akish made known unto them, / the same should lose his life.
+  - after : And it came to pass that they all sware unto him, by the God of heaven, and also by the heavens, / and also by the earth, and by their heads, / that whoso should vary from the assistance which Akish desired should lose his head; / and whoso should divulge whatsoever thing Akish made known unto them, / the same should lose his life.
+- **ether 8:15** (silent)
+  - before: And it came to pass that thus they did agree with Akish. / And Akish did administer unto them the oaths which were given by them of old who also sought power, which had been handed down even from Cain, who was a murderer from the beginning.
+  - after : And it came to pass that thus they did agree with Akish. / And Akish did administer unto them the oaths which were given / by them of old who also sought power, which had been handed down even from Cain, who was a murderer from the beginning.
+- **ether 8:16** (silent)
+  - before: And they were kept up by the power of the devil / to administer these oaths unto the people, to keep them in darkness, to help such as sought power / to gain power, / and to murder, and to plunder, and to lie, and to commit all manner of wickedness and whoredoms.
+  - after : And they were kept up by the power of the devil / to administer these oaths unto the people, to keep them in darkness, to help such as sought power to gain power, / and to murder, and to plunder, and to lie, / and to commit all manner of wickedness and whoredoms.
+- **ether 8:22** (silent)
+  - before: And whatsoever nation shall uphold such secret combinations, to get power and gain, / until they shall spread over the nation, / behold, they shall be destroyed; / for the Lord will not suffer that the blood of his saints, which shall be shed by them, shall always cry unto him / from the ground for vengeance upon them / and yet he avenge them not.
+  - after : And whatsoever nation shall uphold such secret combinations, to get power and gain, / until they shall spread over the nation, / behold, they shall be destroyed; / for the Lord will not suffer that the blood of his saints, which shall be shed by them, shall always cry unto him from the ground / for vengeance upon them / and yet he avenge them not.
+- **ether 8:24** (silent)
+  - before: Wherefore, the Lord commandeth you, when ye shall see these things come among you that ye shall awake / to a sense of your awful situation, because of this secret combination which shall be among you; / or wo be unto it, because of the blood of them who have been slain; for they cry from the dust for vengeance upon it, / and also upon those who built it up.
+  - after : Wherefore, the Lord commandeth you, when ye shall see these things come among you that ye shall awake / to a sense of your awful situation, because of this secret combination which shall be among you; / or wo be unto it, because of the blood of them who have been slain; / for they cry from the dust for vengeance upon it, and also upon those who built it up.
+- **ether 8:25** (silent)
+  - before: For it cometh to pass that whoso buildeth it up / seeketh to overthrow the freedom of all lands, nations, and countries; / and it bringeth to pass the destruction of all people, / for it is built up by the devil, who is the father of all lies; / even that same liar who beguiled our first parents, / yea, even that same liar who hath caused man to commit murder from the beginning; who hath hardened the hearts of men that they have murdered the prophets, / and stoned them, and cast them out from the beginning.
+  - after : For it cometh to pass that whoso buildeth it up / seeketh to overthrow the freedom of all lands, nations, and countries; / and it bringeth to pass the destruction of all people, / for it is built up by the devil, who is the father of all lies; / even that same liar who beguiled our first parents, / yea, even that same liar who hath caused man to commit murder from the beginning; who hath hardened the hearts of men / that they have murdered the prophets, and stoned them, / and cast them out from the beginning.
+- **ether 9:3** (silent)
+  - before: And the Lord warned Omer in a dream that he should depart out of the land; / wherefore Omer departed out of the land with his family, / and traveled many days, and came over and passed by the hill of Shim, / and came over by the place where the Nephites were destroyed, / and from thence eastward, and came to a place which was called Ablom, by the seashore, / and there he pitched his tent, / and also his sons and his daughters, and all his household, save it were Jared and his family.
+  - after : And the Lord warned Omer in a dream that he should depart out of the land; / wherefore Omer departed out of the land with his family, / and traveled many days, and came over and passed by the hill of Shim, / and came over by the place where the Nephites were destroyed, / and from thence eastward, / and came to a place which was called Ablom, by the seashore, / and there he pitched his tent, / and also his sons and his daughters, and all his household, / save it were Jared and his family.
+- **ether 9:12** (silent)
+  - before: And there began to be a war between the sons of Akish and Akish, which lasted for the space of many years, / yea, unto the destruction of nearly all the people of the kingdom, / yea, even all, save it were thirty souls, and they who fled with the house of Omer.
+  - after : And there began to be a war between the sons of Akish and Akish, which lasted for the space of many years, / yea, unto the destruction of nearly all the people of the kingdom, / yea, even all, save it were thirty souls, / and they who fled with the house of Omer.
+- **ether 9:17** (silent)
+  - before: Having all manner of fruit, and of grain, and of silks, and of fine linen, and of gold, and of silver, / and of precious things;
+  - after : Having all manner of fruit, and of grain, and of silks, and of fine linen, and of gold, and of silver, and of precious things;
+- **ether 9:18** (silent)
+  - before: And also all manner of cattle, of oxen, and cows, and of sheep, and of swine, and of goats, / and also many other kinds of animals which were useful for the food of man.
+  - after : And also all manner of cattle, / of oxen, and cows, and of sheep, and of swine, / and of goats, and also many other kinds of animals which were useful for the food of man.
+- **ether 9:20** (silent)
+  - before: And thus the Lord did pour out his blessings upon this land, which was choice above all other lands; / and he commanded that whoso should possess the land should possess it unto the Lord, / or they should be destroyed / when they were ripened in iniquity; for upon such, saith the Lord: / I will pour out the fulness of my wrath.
+  - after : And thus the Lord did pour out his blessings upon this land, which was choice above all other lands; / and he commanded that whoso should possess the land should possess it unto the Lord, / or they should be destroyed when they were ripened in iniquity; / for upon such, saith the Lord: / I will pour out the fulness of my wrath.
+- **ether 9:33** (silent)
+  - before: And it came to pass that the Lord did cause the serpents that they should pursue them no more, but that they should hedge up the way that the people could not pass, / that whoso should attempt to pass might fall by the poisonous serpents.
+  - after : And it came to pass that the Lord did cause the serpents that they should pursue them no more, / but that they should hedge up the way / that the people could not pass, / that whoso should attempt to pass might fall by the poisonous serpents.
+- **ether 10:1** (silent)
+  - before: And it came to pass that Shez, who was a descendant of Heth-- / for Heth had perished by the famine, / and all his household save it were Shez-- / wherefore, Shez began to build up again a broken people.
+  - after : And it came to pass that Shez, who was a descendant of Heth-- / for Heth had perished by the famine, and all his household save it were Shez-- / wherefore, Shez began to build up again a broken people.
+- **ether 10:8** (silent)
+  - before: And when he had reigned for the space of forty and two years / the people did rise up in rebellion against him; / and there began to be war again in the land, insomuch that Riplakish was killed, / and his descendants were driven out of the land.
+  - after : And when he had reigned for the space of forty and two years / the people did rise up in rebellion against him; / and there began to be war again in the land, / insomuch that Riplakish was killed, / and his descendants were driven out of the land.
+- **ether 10:16** (silent)
+  - before: And after he had obtained unto himself the kingdom / he did that which was right in the sight of the Lord; / and the people did prosper in the land; / and he did live to a good old age, / and begat sons and daughters; / and he also begat Corom, whom he anointed king in his stead.
+  - after : And after he had obtained unto himself the kingdom / he did that which was right in the sight of the Lord; / and the people did prosper in the land; / and he did live to a good old age, and begat sons and daughters; / and he also begat Corom, whom he anointed king in his stead.
+- **ether 11:6** (silent)
+  - before: And there was great calamity in all the land, / for they had testified that a great curse should come upon the land, and also upon the people, / and that there should be a great destruction among them, such an one as never had been upon the face of the earth, / and their bones should become as heaps of earth upon the face of the land / except they should repent of their wickedness.
+  - after : And there was great calamity in all the land, / for they had testified that a great curse should come upon the land, and also upon the people, / and that there should be a great destruction among them, / such an one as never had been upon the face of the earth, / and their bones should become as heaps of earth upon the face of the land / except they should repent of their wickedness.
+- **ether 11:7** (silent)
+  - before: And they hearkened not unto the voice of the Lord, because of their wicked combinations; / wherefore, there began to be wars and contentions in all the land, / and also many famines / and pestilences, insomuch that there was a great destruction, such an one as never had been known upon the face of the earth; / and all this came to pass in the days of Shiblom.
+  - after : And they hearkened not unto the voice of the Lord, because of their wicked combinations; / wherefore, there began to be wars and contentions in all the land, and also many famines and pestilences, / insomuch that there was a great destruction, / such an one as never had been known upon the face of the earth; / and all this came to pass in the days of Shiblom.
+- **ether 11:21** (silent)
+  - before: And that the Lord God would send or bring forth another people / to possess the land, by his power, after the manner by which he brought their fathers.
+  - after : And that the Lord God would send or bring forth another people to possess the land, by his power, after the manner by which he brought their fathers.
+- **ether 12:2** (silent)
+  - before: And Ether was a prophet of the Lord; / wherefore Ether came forth in the days of Coriantumr, / and began to prophesy unto the people, / for he could not be restrained because of the Spirit of the Lord which was in him.
+  - after : And Ether was a prophet of the Lord; / wherefore Ether came forth in the days of Coriantumr, and began to prophesy unto the people, / for he could not be restrained because of the Spirit of the Lord which was in him.
+- **ether 12:4** (silent)
+  - before: Wherefore, whoso believeth in God might with surety hope for a better world, / yea, even a place at the right hand of God, which hope cometh of faith, maketh an anchor / to the souls of men, which would make them sure and steadfast, / always abounding in good works, being led to glorify God.
+  - after : Wherefore, whoso believeth in God might with surety hope for a better world, / yea, even a place at the right hand of God, / which hope cometh of faith, / maketh an anchor to the souls of men, which would make them sure and steadfast, / always abounding in good works, being led to glorify God.
+- **ether 12:20** (silent)
+  - before: And behold, we have seen in this record that one of these was the brother of Jared; for so great was his faith in God, / that when God put forth his finger / he could not hide it from the sight of the brother of Jared, / because of his word which he had spoken unto him, which word he had obtained by faith.
+  - after : And behold, we have seen in this record that one of these was the brother of Jared; / for so great was his faith in God, / that when God put forth his finger / he could not hide it from the sight of the brother of Jared, / because of his word which he had spoken unto him, which word he had obtained by faith.
+- **ether 12:24** (silent)
+  - before: And thou hast made us that we could write but little, because of the awkwardness of our hands. / Behold, thou hast not made us mighty / in writing like unto the brother of Jared, / for thou madest him that the things which he wrote were mighty / even as thou art, unto the overpowering of man to read them.
+  - after : And thou hast made us that we could write but little, because of the awkwardness of our hands. / Behold, thou hast not made us mighty in writing like unto the brother of Jared, / for thou madest him that the things which he wrote were mighty / even as thou art, unto the overpowering of man to read them.
+- **ether 12:37** (silent)
+  - before: And it came to pass that the Lord said unto me: / If they have not charity it mattereth not unto thee, thou hast been faithful; / wherefore, thy garments shall be made clean. / And because thou hast seen thy weakness thou shalt be made strong, / even unto the sitting down in the place which I have prepared in the mansions of my Father.
+  - after : And it came to pass that the Lord said unto me: / If they have not charity it mattereth not unto thee, / thou hast been faithful; / wherefore, thy garments shall be made clean. / And because thou hast seen thy weakness thou shalt be made strong, / even unto the sitting down in the place which I have prepared in the mansions of my Father.
+- **ether 12:39** (silent)
+  - before: And then shall ye know that I have seen Jesus, and that he hath talked with me face to face, / and that he told me in plain humility, / even as a man telleth another in mine own language, concerning these things;
+  - after : And then shall ye know that I have seen Jesus, / and that he hath talked with me face to face, / and that he told me in plain humility, / even as a man telleth another in mine own language, concerning these things;
+- **ether 12:41** (silent)
+  - before: And now, I would commend you to seek this Jesus of whom the prophets and apostles have written, / that the grace of God the Father, and also the Lord Jesus Christ, / and the Holy Ghost, which beareth record of them, may be and abide in you forever. / Amen.
+  - after : And now, I would commend you to seek this Jesus of whom the prophets and apostles have written, / that the grace of God / the Father, and also the Lord Jesus Christ, and the Holy Ghost, which beareth record of them, may be and abide in you forever. / Amen.
+- **ether 14:1** (silent)
+  - before: And now there began to be a great curse upon all the land because of the iniquity of the people, in which, if a man should lay his tool / or his sword upon his shelf, / or upon the place whither he would keep it, behold, upon the morrow, he could not find it, / so great was the curse upon the land.
+  - after : And now there began to be a great curse upon all the land because of the iniquity of the people, in which, if a man should lay his tool / or his sword upon his shelf, or upon the place whither he would keep it, behold, upon the morrow, he could not find it, / so great was the curse upon the land.
+- **ether 14:2** (silent)
+  - before: Wherefore every man did cleave unto that which was his own, with his hands, / and would not borrow neither would he lend; / and every man kept the hilt of his sword in his right hand, in the defence of his property / and his own life and of his wives and children.
+  - after : Wherefore every man did cleave unto that which was his own, with his hands, and would not borrow neither would he lend; / and every man kept the hilt of his sword in his right hand, in the defence of his property / and his own life and of his wives and children.
+- **ether 14:14** (silent)
+  - before: And it came to pass that Lib did smite the army of Coriantumr, that they fled again to the wilderness of Akish.
+  - after : And it came to pass that Lib did smite the army of Coriantumr, / that they fled again to the wilderness of Akish.
+- **ether 14:21** (silent)
+  - before: And so great and lasting had been the war, and so long had been the scene of bloodshed and carnage, that the whole face of the land was covered / with the bodies of the dead.
+  - after : And so great and lasting had been the war, / and so long had been the scene of bloodshed and carnage, that the whole face of the land was covered / with the bodies of the dead.
+- **ether 14:24** (silent)
+  - before: Nevertheless, Shiz did not cease to pursue Coriantumr; / for he had sworn to avenge himself / upon Coriantumr of the blood of his brother, who had been slain, and the word of the Lord which came to Ether that Coriantumr should not fall by the sword.
+  - after : Nevertheless, Shiz did not cease to pursue Coriantumr; / for he had sworn to avenge himself upon Coriantumr of the blood of his brother, who had been slain, / and the word of the Lord which came to Ether that Coriantumr should not fall by the sword.
+- **ether 15:4** (silent)
+  - before: And it came to pass that he wrote an epistle unto Shiz, / desiring him that he would spare the people, / and he would give up the kingdom for the sake of the lives of the people.
+  - after : And it came to pass that he wrote an epistle unto Shiz, desiring him that he would spare the people, / and he would give up the kingdom for the sake of the lives of the people.
+- **ether 15:15** (silent)
+  - before: And it came to pass that when they were all gathered together, every one to the army which he would, with their wives / and their children--both men, women and children being armed with weapons of war, / having shields, and breastplates, and head-plates, / and being clothed after the manner of war / --they did march forth one against another to battle; / and they fought all that day, and conquered not.
+  - after : And it came to pass that when they were all gathered together, / every one to the army which he would, with their wives and their children-- / both men, women and children being armed with weapons of war, having shields, and breastplates, and head-plates, / and being clothed after the manner of war / --they did march forth one against another to battle; / and they fought all that day, and conquered not.
+- **ether 15:16** (silent)
+  - before: And it came to pass that when it was night they were weary, and retired to their camps; / and after they had retired to their camps / they took up a howling and a lamentation for the loss of the slain of their people; / and so great were their cries, their howlings and lamentations, that they did rend the air exceedingly.
+  - after : And it came to pass that when it was night / they were weary, and retired to their camps; / and after they had retired to their camps / they took up a howling and a lamentation for the loss of the slain of their people; / and so great were their cries, their howlings and lamentations, that they did rend the air exceedingly.
+- **ether 15:18** (silent)
+  - before: And it came to pass that Coriantumr wrote again an epistle unto Shiz, / desiring that he would not come again to battle, / but that he would take the kingdom, and spare the lives of the people.
+  - after : And it came to pass that Coriantumr wrote again an epistle unto Shiz, desiring that he would not come again to battle, / but that he would take the kingdom, and spare the lives of the people.
+- **ether 15:29** (silent)
+  - before: Wherefore, he did pursue them, / and on the morrow he did overtake them; / and they fought again with the sword. / And it came to pass that when they had all fallen by the sword, save it were Coriantumr and Shiz, / behold Shiz had fainted with the loss of blood.
+  - after : Wherefore, he did pursue them, / and on the morrow he did overtake them; / and they fought again with the sword. / And it came to pass that when they had all fallen by the sword, / save it were Coriantumr and Shiz, / behold Shiz had fainted with the loss of blood.
+- **ether 15:33** (silent)
+  - before: And the Lord spake unto Ether, and said unto him: Go forth. / And he went forth, / and beheld that the words of the Lord had all been fulfilled; / and he finished his record; / (and the hundredth part I have not written) and he hid them in a manner that the people of Limhi did find them.
+  - after : And the Lord spake unto Ether, and said unto him: Go forth. / And he went forth, / and beheld that the words of the Lord had all been fulfilled; / and he finished his record; / (and the hundredth part I have not written) / and he hid them in a manner that the people of Limhi did find them.
+- **mormon 2:10** (silent)
+  - before: And it came to pass that the Nephites began to repent of their iniquity, / and began to cry even as had been prophesied by Samuel the prophet; / for behold no man could keep that which was his own, / for the thieves, and the robbers, and the murderers, and the magic art, and the witchcraft which was in the land.
+  - after : And it came to pass that the Nephites began to repent of their iniquity, / and began to cry even as had been prophesied by Samuel the prophet; / for behold no man could keep that which was his own, / for the thieves, and the robbers, and the murderers, / and the magic art, and the witchcraft which was in the land.
+- **mormon 2:11** (silent)
+  - before: Thus there began to be a mourning and a lamentation in all the land because of these things, and more especially among the people of Nephi.
+  - after : Thus there began to be a mourning / and a lamentation in all the land because of these things, and more especially among the people of Nephi.
+- **mormon 2:26** (silent)
+  - before: And it came to pass that when they had fled we did pursue them with our armies, / and did meet them again, / and did beat them; / nevertheless the strength of the Lord was not with us; / yea, we were left to ourselves, that the Spirit of the Lord did not abide in us; / therefore we had become weak like unto our brethren.
+  - after : And it came to pass that when they had fled we did pursue them with our armies, / and did meet them again, / and did beat them; / nevertheless the strength of the Lord was not with us; / yea, we were left to ourselves, / that the Spirit of the Lord did not abide in us; / therefore we had become weak like unto our brethren.
+- **mormon 2:27** (silent)
+  - before: And my heart did sorrow because of this the great calamity of my people, because of their wickedness and their abominations. / But behold, we did go forth against the Lamanites and the robbers of Gadianton, / until we had again taken possession of the lands of our inheritance.
+  - after : And my heart did sorrow because of this the great calamity of my people, / because of their wickedness and their abominations. / But behold, we did go forth against the Lamanites and the robbers of Gadianton, / until we had again taken possession of the lands of our inheritance.
+- **mormon 2:28** (silent)
+  - before: And the three hundred and forty and ninth year had passed away. / And in the three hundred and fiftieth year we made a treaty with the Lamanites / and the robbers of Gadianton, in which we did get the lands of our inheritance divided.
+  - after : And the three hundred and forty and ninth year had passed away. / And in the three hundred and fiftieth year / we made a treaty with the Lamanites and the robbers of Gadianton, in which we did get the lands of our inheritance divided.
+- **mormon 3:11** (silent)
+  - before: And it came to pass that I, Mormon, did utterly refuse from this time forth / to be a commander and a leader of this people, because of their wickedness and abomination.
+  - after : And it came to pass that I, Mormon, did utterly refuse from this time forth to be a commander and a leader of this people, / because of their wickedness and abomination.
+- **mormon 3:14** (silent)
+  - before: And when they had sworn by all that had been forbidden them by our Lord and Savior Jesus Christ, / that they would go up unto their enemies to battle, / and avenge themselves of the blood of their brethren, / behold the voice of the Lord came unto me, saying:
+  - after : And when they had sworn by all that had been forbidden them by our Lord and Savior Jesus Christ, that they would go up unto their enemies to battle, / and avenge themselves of the blood of their brethren, / behold the voice of the Lord came unto me, saying:
+- **mormon 3:17** (silent)
+  - before: Therefore I write unto you, Gentiles, and also unto you, / house of Israel, when the work shall commence, that ye shall be about to prepare to return to the land of your inheritance;
+  - after : Therefore I write unto you, / Gentiles, and also unto you, house of Israel, when the work shall commence, that ye shall be about to prepare to return / to the land of your inheritance;
+- **mormon 3:21** (silent)
+  - before: And also that ye may believe the gospel of Jesus Christ, which ye shall have among you; / and also that the Jews, the covenant people of the Lord, / shall have other witness besides him whom they saw / and heard, that Jesus, whom they slew, was the very Christ and the very God.
+  - after : And also that ye may believe the gospel of Jesus Christ, which ye shall have among you; / and also that the Jews, the covenant people of the Lord, / shall have other witness besides him whom they saw and heard, that Jesus, whom they slew, was the very Christ / and the very God.
+- **mormon 4:11** (silent)
+  - before: And it is impossible for the tongue to describe, or for man to write a perfect description of the horrible scene of the blood and carnage which was among the people, both of the Nephites / and of the Lamanites; / and every heart was hardened, / so that they delighted in the shedding of blood continually.
+  - after : And it is impossible for the tongue to describe, / or for man to write a perfect description of the horrible scene of the blood and carnage which was among the people, both of the Nephites / and of the Lamanites; / and every heart was hardened, / so that they delighted in the shedding of blood continually.
+- **mormon 4:12** (silent)
+  - before: And there never had been so great wickedness among all the children of Lehi, / nor even among all the house of Israel, according to the words of the Lord, as was among this people.
+  - after : And there never had been so great wickedness among all the children of Lehi, / nor even among all the house of Israel, / according to the words of the Lord, as was among this people.
+- **mormon 4:15** (silent)
+  - before: And it came to pass that in the three hundred and sixty and seventh year, the Nephites being angry / because the Lamanites had sacrificed their women and their children, / that they did go against the Lamanites with exceedingly great anger, / insomuch that they did beat again the Lamanites, and drive them out of their lands.
+  - after : And it came to pass that in the three hundred and sixty and seventh year, / the Nephites being angry / because the Lamanites had sacrificed their women and their children, / that they did go against the Lamanites with exceedingly great anger, / insomuch that they did beat again the Lamanites, and drive them out of their lands.
+- **mormon 5:3** (silent)
+  - before: And it came to pass that the Lamanites did come against us / as we had fled to the city of Jordan; / but behold, they were driven back that they did not take the city at that time.
+  - after : And it came to pass that the Lamanites did come against us / as we had fled to the city of Jordan; / but behold, they were driven back / that they did not take the city at that time.
+- **mormon 5:4** (silent)
+  - before: And it came to pass that they came against us again, and we did maintain the city. / And there were also other cities which were maintained by the Nephites, which strongholds did cut them off that they could not get / into the country which lay before us, / to destroy the inhabitants of our land.
+  - after : And it came to pass that they came against us again, and we did maintain the city. / And there were also other cities which were maintained by the Nephites, which strongholds did cut them off / that they could not get into the country which lay before us, / to destroy the inhabitants of our land.
+- **mormon 5:9** (silent)
+  - before: And also that a knowledge of these things must come unto the remnant of these people, / and also unto the Gentiles, who the Lord hath said should scatter this people, / and this people should be counted as naught among them / --therefore I write a small abridgment, / daring not to give a full account of the things which I have seen, because of the commandment which I have received, / and also that ye might not have too great sorrow because of the wickedness of this people.
+  - after : And also that a knowledge of these things must come unto the remnant of these people, / and also unto the Gentiles, who the Lord hath said should scatter this people, / and this people should be counted as naught among them / --therefore I write a small abridgment, daring not to give a full account of the things which I have seen, because of the commandment which I have received, / and also that ye might not have too great sorrow because of the wickedness of this people.
+- **mormon 5:10** (silent)
+  - before: And now behold, this I speak unto their seed, and also to the Gentiles who have care for the house of Israel, that realize / and know from whence / their blessings come.
+  - after : And now behold, this I speak unto their seed, and also to the Gentiles who have care for the house of Israel, that realize / and know from whence their blessings come.
+- **mormon 5:14** (silent)
+  - before: And behold, they shall go unto the unbelieving of the Jews; / and for this intent shall they go--that they may be persuaded that Jesus is the Christ, the Son of the living God; / that the Father may bring about, through his most Beloved, his great and eternal purpose, / in restoring the Jews, or all the house of Israel, / to the land of their inheritance, which the Lord their God hath given them, unto the fulfilling of his covenant;
+  - after : And behold, they shall go unto the unbelieving of the Jews; / and for this intent shall they go--that they may be persuaded that Jesus is the Christ, / the Son of the living God; / that the Father may bring about, through his most Beloved, his great and eternal purpose, / in restoring the Jews, or all the house of Israel, to the land of their inheritance, which the Lord their God / hath given them, unto the fulfilling of his covenant;
+- **mormon 5:15** (silent)
+  - before: And also that the seed of this people may more fully believe his gospel, which shall go forth unto them from the Gentiles; / for this people shall be scattered, / and shall become a dark, a filthy, and a loathsome people, beyond the description of that which ever hath been amongst us, / yea, even that which hath been among the Lamanites, and this because of their unbelief and idolatry.
+  - after : And also that the seed of this people may more fully believe his gospel, which shall go forth unto them from the Gentiles; / for this people shall be scattered, and shall become a dark, a filthy, / and a loathsome people, beyond the description of that which ever hath been amongst us, / yea, even that which hath been among the Lamanites, and this because of their unbelief and idolatry.
+- **mormon 5:18** (silent)
+  - before: But now, behold, they are led about by Satan, / even as chaff is driven before the wind, / or as a vessel is tossed about upon the waves, without sail or anchor, / or without anything wherewith to steer her; / and even as she is, so are they.
+  - after : But now, behold, they are led about by Satan, / even as chaff is driven before the wind, / or as a vessel is tossed about upon the waves, without sail or anchor, or without anything wherewith to steer her; / and even as she is, so are they.
+- **mormon 5:24** (silent)
+  - before: Therefore, repent ye, and humble yourselves before him, lest he shall come out in justice against you-- / lest a remnant of the seed of Jacob shall go forth among you as a lion, / and tear you in pieces, / and there is none to deliver.
+  - after : Therefore, repent ye, and humble yourselves before him, / lest he shall come out in justice against you-- / lest a remnant of the seed of Jacob shall go forth among you as a lion, / and tear you in pieces, / and there is none to deliver.
+- **mormon 6:4** (silent)
+  - before: And it came to pass that we did march forth to the land of Cumorah, / and we did pitch our tents around about the hill Cumorah; / and it was in a land of many waters, rivers, and fountains; and here we had hope to gain advantage over the Lamanites.
+  - after : And it came to pass that we did march forth to the land of Cumorah, / and we did pitch our tents around about the hill Cumorah; / and it was in a land of many waters, rivers, and fountains; / and here we had hope to gain advantage over the Lamanites.
+- **mormon 6:6** (silent)
+  - before: And it came to pass that when we had gathered in all our people in one to the land of Cumorah, / behold I, Mormon, began to be old; / and knowing it to be the last struggle of my people, / and having been commanded of the Lord that I should not suffer the records which had been handed down / by our fathers, which were sacred, / to fall into the hands of the Lamanites, / (for the Lamanites would destroy them) / therefore I made this record out of the plates of Nephi, / and hid up in the hill Cumorah all the records which had been entrusted to me by the hand of the Lord, / save it were these few plates which I gave unto my son Moroni.
+  - after : And it came to pass that when we had gathered in all our people in one to the land of Cumorah, / behold I, Mormon, began to be old; / and knowing it to be the last struggle of my people, / and having been commanded of the Lord that I should not suffer the records which had been handed down by our fathers, which were sacred, to fall / into the hands of the Lamanites, / (for the Lamanites would destroy them) / therefore I made this record out of the plates of Nephi, / and hid up in the hill Cumorah all the records which had been entrusted to me by the hand of the Lord, / save it were these few plates which I gave unto my son Moroni.
+- **mormon 6:7** (silent)
+  - before: And it came to pass that my people, with their wives and their children, did now behold the armies of the Lamanites / marching towards them; / and with that awful fear of death which fills the breasts of all the wicked, did they await to receive them.
+  - after : And it came to pass that my people, with their wives and their children, did now behold the armies of the Lamanites marching towards them; / and with that awful fear of death which fills the breasts of all the wicked, did they await to receive them.
+- **mormon 6:10** (silent)
+  - before: And it came to pass that my men were hewn down, / yea, even my ten thousand who were with me, / and I fell wounded in the midst; / and they passed by me that they did not put an end to my life.
+  - after : And it came to pass that my men were hewn down, / yea, even my ten thousand who were with me, / and I fell wounded in the midst; / and they passed by me / that they did not put an end to my life.
+- **mormon 6:11** (silent)
+  - before: And when they had gone through and hewn down all my people save it were twenty and four of us, / (among whom was my son Moroni) / and we having survived the dead of our people, / did behold on the morrow, when the Lamanites had returned unto their camps, from the top of the hill Cumorah, / the ten thousand of my people who were hewn down, / being led in the front by me.
+  - after : And when they had gone through and hewn down all my people / save it were twenty and four of us, (among whom was my son Moroni) / and we having survived the dead of our people, / did behold on the morrow, when the Lamanites had returned unto their camps, from the top of the hill Cumorah, / the ten thousand of my people who were hewn down, / being led in the front by me.
+- **mormon 6:15** (silent)
+  - before: And it came to pass that there were ten more who did fall by the sword, with their ten thousand each; / yea, even all my people, / save it were those twenty and four who were with me, / and also a few who had escaped into the south countries, and a few who had deserted over unto the Lamanites, had fallen; / and their flesh, and bones, and blood lay upon the face of the earth, / being left by the hands of those who slew them to molder upon the land, and to crumble / and to return to their mother earth.
+  - after : And it came to pass that there were ten more who did fall by the sword, with their ten thousand each; / yea, even all my people, / save it were those twenty and four who were with me, / and also a few who had escaped into the south countries, / and a few who had deserted over unto the Lamanites, had fallen; / and their flesh, and bones, and blood lay upon the face of the earth, / being left by the hands of those who slew them to molder upon the land, and to crumble / and to return to their mother earth.
+- **mormon 7:5** (silent)
+  - before: Know ye that ye must come to the knowledge of your fathers, / and repent of all your sins and iniquities, / and believe in Jesus Christ, that he is the Son of God, and that he was slain by the Jews, / and by the power of the Father he hath risen again, / whereby he hath gained the victory over the grave; / and also in him is the sting of death swallowed up.
+  - after : Know ye that ye must come to the knowledge of your fathers, / and repent of all your sins and iniquities, / and believe in Jesus Christ, that he is the Son of God, / and that he was slain by the Jews, / and by the power of the Father he hath risen again, / whereby he hath gained the victory over the grave; / and also in him is the sting of death swallowed up.
+- **mormon 7:7** (silent)
+  - before: And he hath brought to pass the redemption of the world, / whereby he that is found guiltless before him at the judgment day hath it given unto him to dwell in the presence of God in his kingdom, / to sing ceaseless praises with the choirs above, unto the Father, and unto the Son, and unto the Holy Ghost, / which are one God, in a state of happiness which hath no end.
+  - after : And he hath brought to pass the redemption of the world, / whereby he that is found guiltless before him at the judgment day hath it given unto him to dwell in the presence of God in his kingdom, / to sing ceaseless praises with the choirs above, unto the Father, and unto the Son, / and unto the Holy Ghost, which are one God, in a state of happiness which hath no end.
+- **mormon 7:8** (silent)
+  - before: Therefore repent, and be baptized in the name of Jesus, / and lay hold / upon the gospel of Christ, which shall be set before you, not only in this record but also in the record which shall come unto the Gentiles from the Jews, / which record shall come from the Gentiles unto you.
+  - after : Therefore repent, and be baptized in the name of Jesus, / and lay hold upon the gospel of Christ, which shall be set before you, not only in this record but also in the record which shall come unto the Gentiles from the Jews, / which record shall come from the Gentiles unto you.
+- **mormon 7:9** (silent)
+  - before: For behold, this is written for the intent that ye may believe that; / and if ye believe that ye will believe this also; and if ye believe this ye will know concerning your fathers, and also the marvelous works which were wrought / by the power of God among them.
+  - after : For behold, this is written for the intent that ye may believe that; and if ye believe that / ye will believe this also; and if ye believe this / ye will know concerning your fathers, and also the marvelous works which were wrought by the power of God among them.
+- **mormon 8:5** (silent)
+  - before: Behold, my father hath made this record, / and he hath written the intent thereof. / And behold, I would write it also / if I had room upon the plates, / but I have not; / and ore I have none, for I am alone. / My father hath been slain in battle, and all my kinsfolk, / and I have not friends nor whither to go; / and how long the Lord will suffer that I may live I know not.
+  - after : Behold, my father hath made this record, / and he hath written the intent thereof. / And behold, I would write it also / if I had room upon the plates, / but I have not; / and ore I have none, for I am alone. / My father hath been slain in battle, and all my kinsfolk, / and I have not friends nor whither to go; / and how long the Lord will suffer that I may live / I know not.
+- **mormon 8:9** (silent)
+  - before: And now, behold, I say no more concerning them, / for there are none save it be the Lamanites and robbers that do exist upon the face of the land.
+  - after : And now, behold, I say no more concerning them, for there are none / save it be the Lamanites and robbers that do exist upon the face of the land.
+- **mormon 8:15** (silent)
+  - before: For none can have power to bring it to light / save it be given him of God; / for God wills that it shall be done with an eye single to his glory, / or the welfare of the ancient and long dispersed covenant people of the Lord.
+  - after : For none can have power to bring it to light / save it be given him of God; / for God wills that it shall be done with an eye single to his glory, or the welfare of the ancient and long dispersed covenant people of the Lord.
+- **mormon 8:16** (silent)
+  - before: And blessed be he that shall bring this thing to light; / for it shall be brought out of darkness unto light, according to the word of God; / yea, it shall be brought out of the earth, / and it shall shine forth out of darkness, / and come unto the knowledge of the people; / and it shall be done by the power of God.
+  - after : And blessed be he that shall bring this thing to light; / for it shall be brought out of darkness unto light, according to the word of God; / yea, it shall be brought out of the earth, / and it shall shine forth out of darkness, and come unto the knowledge of the people; / and it shall be done by the power of God.
+- **mormon 8:24** (silent)
+  - before: And he knoweth their prayers, that they were in behalf of their brethren. / And he knoweth their faith, for in his name could they remove mountains; / and in his name could they cause the earth to shake; / and by the power of his word did they cause prisons to tumble to the earth; / yea, even the fiery furnace could not harm them, neither wild beasts / nor poisonous serpents, because of the power of his word.
+  - after : And he knoweth their prayers, that they were in behalf of their brethren. / And he knoweth their faith, for in his name could they remove mountains; / and in his name could they cause the earth to shake; / and by the power of his word did they cause prisons to tumble to the earth; / yea, even the fiery furnace could not harm them, neither wild beasts nor poisonous serpents, because of the power of his word.
+- **mormon 8:27** (silent)
+  - before: And it shall come in a day when the blood of saints shall cry unto the Lord, / because of secret combinations and the works of darkness.
+  - after : And it shall come / in a day when the blood of saints shall cry unto the Lord, because of secret combinations and the works of darkness.
+- **mormon 8:29** (silent)
+  - before: Yea, it shall come in a day when there shall be heard of fires, and tempests, and vapors of smoke in foreign lands;
+  - after : Yea, it shall come / in a day when there shall be heard of fires, and tempests, and vapors of smoke in foreign lands;
+- **mormon 8:31** (silent)
+  - before: Yea, it shall come in a day when there shall be great pollutions upon the face of the earth; / there shall be murders, and robbing, and lying, and deceivings, and whoredoms, / and all manner of abominations; when there shall be many who will say, Do this, or do that, / and it mattereth not, / for the Lord will uphold such at the last day. / But wo unto such, / for they are in the gall of bitterness and in the bonds of iniquity.
+  - after : Yea, it shall come in a day when there shall be great pollutions upon the face of the earth; / there shall be murders, and robbing, and lying, and deceivings, and whoredoms, / and all manner of abominations; when there shall be many who will say, Do this, / or do that, / and it mattereth not, / for the Lord will uphold such at the last day. / But wo unto such, / for they are in the gall of bitterness and in the bonds of iniquity.
+- **mormon 8:34** (silent)
+  - before: Behold, the Lord hath shown unto me / great and marvelous things concerning that which must shortly come, at that day when these things shall come forth among you.
+  - after : Behold, the Lord hath shown unto me great and marvelous things concerning that which must shortly come, / at that day when these things shall come forth among you.
+- **mormon 8:36** (silent)
+  - before: And I know that ye do walk in the pride of your hearts; / and there are none save a few only who do not lift themselves up / in the pride of their hearts, unto the wearing of very fine apparel, / unto envying, and strifes, and malice, and persecutions, / and all manner of iniquities; / and your churches, / yea, even every one, have become polluted because of the pride of your hearts.
+  - after : And I know that ye do walk in the pride of your hearts; / and there are none save a few only who do not lift themselves up / in the pride of their hearts, unto the wearing of very fine apparel, unto envying, / and strifes, and malice, and persecutions, / and all manner of iniquities; / and your churches, / yea, even every one, have become polluted because of the pride of your hearts.
+- **mormon 8:38** (silent)
+  - before: O ye pollutions, ye hypocrites, ye teachers, who sell yourselves for that which will canker, why have ye polluted the holy church of God? / Why are ye ashamed to take upon you the name of Christ? / Why do ye not think that greater is the value of an endless happiness than that misery which never dies--because of the praise of the world?
+  - after : O ye pollutions, ye hypocrites, ye teachers, who sell yourselves for that which will canker, / why have ye polluted the holy church of God? / Why are ye ashamed to take upon you the name of Christ? / Why do ye not think that greater is the value of an endless happiness than that misery which never dies-- / because of the praise of the world?
+- **mormon 8:39** (silent)
+  - before: Why do ye adorn yourselves with that which hath no life, / and yet suffer the hungry, and the needy, and the naked, and the sick / and the afflicted to pass by you, and notice them not?
+  - after : Why do ye adorn yourselves with that which hath no life, / and yet suffer the hungry, and the needy, and the naked, and the sick and the afflicted to pass by you, / and notice them not?
+- **mormon 8:40** (silent)
+  - before: Yea, why do ye build up your secret abominations to get gain, / and cause that widows should mourn before the Lord, and also orphans to mourn before the Lord, / and also the blood of their fathers and their husbands to cry unto the Lord from the ground, for vengeance upon your heads?
+  - after : Yea, why do ye build up your secret abominations to get gain, / and cause that widows should mourn before the Lord, / and also orphans to mourn before the Lord, / and also the blood of their fathers and their husbands to cry unto the Lord from the ground, for vengeance upon your heads?
+- **mormon 8:41** (silent)
+  - before: Behold, the sword of vengeance hangeth over you; / and the time soon cometh that he avengeth the blood of the saints upon you, / for he will not suffer their cries any longer.
+  - after : Behold, the sword of vengeance hangeth over you; and the time soon cometh that he avengeth the blood of the saints upon you, / for he will not suffer their cries any longer.
+- **mormon 9:2** (silent)
+  - before: Behold, will ye believe in the day of your visitation--behold, when the Lord shall come, / yea, even that great day when the earth shall be rolled together as a scroll, / and the elements shall melt with fervent heat, / yea, in that great day when ye shall be brought to stand before the Lamb of God-- / then will ye say that there is no God?
+  - after : Behold, will ye believe in the day of your visitation-- / behold, when the Lord shall come, / yea, even that great day when the earth shall be rolled together as a scroll, / and the elements shall melt with fervent heat, / yea, in that great day when ye shall be brought to stand before the Lamb of God-- / then will ye say that there is no God?
+- **mormon 9:5** (silent)
+  - before: For behold, when ye shall be brought to see your nakedness before God, and also the glory of God, / and the holiness of Jesus Christ, / it will kindle a flame of unquenchable fire upon you.
+  - after : For behold, when ye shall be brought to see your nakedness before God, / and also the glory of God, and the holiness of Jesus Christ, / it will kindle a flame of unquenchable fire upon you.
+- **mormon 9:15** (silent)
+  - before: And now, O all ye that have imagined up unto yourselves / a god who can do no miracles, I would ask of you, / have all these things passed, of which I have spoken? / Has the end come yet? / Behold I say unto you, Nay; and God has not ceased to be a God of miracles.
+  - after : And now, O all ye that have imagined up unto yourselves a god who can do no miracles, / I would ask of you, / have all these things passed, of which I have spoken? / Has the end come yet? / Behold I say unto you, Nay; and God has not ceased to be a God of miracles.
+- **mormon 9:31** (silent)
+  - before: Condemn me not because of mine imperfection, neither my father, / because of his imperfection, neither them who have written before him; / but rather give thanks unto God that he hath made manifest unto you our imperfections, that ye may learn to be more wise than we have been.
+  - after : Condemn me not because of mine imperfection, neither my father, because of his imperfection, / neither them who have written before him; / but rather give thanks unto God / that he hath made manifest unto you our imperfections, / that ye may learn to be more wise than we have been.
+- **moroni 3:3** (silent)
+  - before: In the name of Jesus Christ I ordain you to be a priest( / or if he be a teacher, / I ordain you to be a teacher) to preach repentance / and remission of sins through Jesus Christ, by the endurance of faith on his name to the end. / Amen.
+  - after : In the name of Jesus Christ I ordain you to be a priest( / or if he be a teacher, / I ordain you to be a teacher) / to preach repentance and remission of sins through Jesus Christ, by the endurance of faith on his name to the end. / Amen.
+- **moroni 4:3** (silent)
+  - before: O God, the Eternal Father, we ask thee in the name of thy Son, Jesus Christ, / to bless and sanctify this bread to the souls of all those who partake of it; / that they may eat in remembrance of the body of thy Son, / and witness unto thee, O God, the Eternal Father, that they are willing to take upon them the name of thy Son, / and always remember him, and keep his commandments which he hath given them, / that they may always have his Spirit to be with them. / Amen.
+  - after : O God, the Eternal Father, we ask thee in the name of thy Son, Jesus Christ, to bless / and sanctify this bread to the souls of all those who partake of it; / that they may eat in remembrance of the body of thy Son, / and witness unto thee, O God, the Eternal Father, that they are willing to take upon them the name of thy Son, / and always remember him, and keep his commandments which he hath given them, / that they may always have his Spirit to be with them. / Amen.
+- **moroni 5:2** (silent)
+  - before: O God, the Eternal Father, we ask thee, in the name of thy Son, Jesus Christ, to bless / and sanctify this wine to the souls of all those who drink of it, / that they may do it in remembrance of the blood of thy Son, which was shed for them; / that they may witness unto thee, O God, / the Eternal Father, that they do always remember him, / that they may have his Spirit to be with them. / Amen.
+  - after : O God, the Eternal Father, we ask thee, in the name of thy Son, Jesus Christ, to bless / and sanctify this wine to the souls of all those who drink of it, / that they may do it in remembrance of the blood of thy Son, which was shed for them; / that they may witness unto thee, O God, the Eternal Father, that they do always remember him, / that they may have his Spirit to be with them. / Amen.
+- **moroni 6:5** (silent)
+  - before: And the church did meet together oft, to fast and to pray, / and to speak one with another concerning the welfare of their souls.
+  - after : And the church did meet together oft, / to fast and to pray, and to speak one with another concerning the welfare of their souls.
+- **moroni 7:12** (silent)
+  - before: Wherefore, all things which are good cometh of God; / and that which is evil cometh of the devil; / for the devil is an enemy unto God, and fighteth against him continually, and inviteth and enticeth to sin, / and to do that which is evil continually.
+  - after : Wherefore, all things which are good cometh of God; / and that which is evil cometh of the devil; / for the devil is an enemy unto God, / and fighteth against him continually, and inviteth and enticeth to sin, / and to do that which is evil continually.
+- **moroni 7:16** (silent)
+  - before: For behold, the Spirit of Christ is given to every man, that he may know good from evil; / wherefore, I show unto you the way to judge; / for every thing which inviteth to do good, / and to persuade to believe in Christ, / is sent forth by the power and gift of Christ; / wherefore ye may know with a perfect knowledge it is of God.
+  - after : For behold, the Spirit of Christ is given to every man, that he may know good from evil; / wherefore, I show unto you the way to judge; / for every thing which inviteth to do good, and to persuade to believe in Christ, is sent forth by the power and gift of Christ; / wherefore ye may know with a perfect knowledge it is of God.
+- **moroni 7:18** (silent)
+  - before: And now, my brethren, / seeing that ye know the light by which ye may judge, which light is the light of Christ, / see that ye do not judge wrongfully; / for with that same judgment which ye judge ye shall also be judged.
+  - after : And now, my brethren, seeing that ye know the light by which ye may judge, which light is the light of Christ, see that ye do not judge wrongfully; / for with that same judgment which ye judge ye shall also be judged.
+- **moroni 7:19** (silent)
+  - before: Wherefore, I beseech of you, brethren, that ye should search diligently in the light of Christ that ye may know good from evil; / and if ye will lay hold upon every good thing, / and condemn it not, ye certainly will be a child of Christ.
+  - after : Wherefore, I beseech of you, brethren, that ye should search diligently in the light of Christ that ye may know good from evil; / and if ye will lay hold upon every good thing, and condemn it not, / ye certainly will be a child of Christ.
+- **moroni 7:22** (silent)
+  - before: For behold, God knowing all things, / being from everlasting to everlasting, / behold, he sent angels to minister unto the children of men, / to make manifest concerning the coming of Christ; / and in Christ there should come every good thing.
+  - after : For behold, God knowing all things, / being from everlasting to everlasting, behold, he sent angels to minister unto the children of men, / to make manifest concerning the coming of Christ; / and in Christ there should come every good thing.
+- **moroni 7:26** (silent)
+  - before: And after that he came men also were saved by faith in his name; / and by faith, they become the sons of God. / And as surely as Christ liveth he spake these words unto our fathers, saying: / Whatsoever thing ye shall ask the Father in my name, which is good, / in faith believing that ye shall receive, behold, it shall be done unto you.
+  - after : And after that he came / men also were saved by faith in his name; / and by faith, they become the sons of God. / And as surely as Christ liveth he spake these words unto our fathers, saying: / Whatsoever thing ye shall ask the Father in my name, which is good, / in faith believing that ye shall receive, / behold, it shall be done unto you.
+- **moroni 7:27** (silent)
+  - before: Wherefore, my beloved brethren, have miracles ceased because Christ hath ascended into heaven, / and hath sat down on the right hand of God, / to claim of the Father his rights of mercy which he hath upon the children of men?
+  - after : Wherefore, my beloved brethren, have miracles ceased / because Christ hath ascended into heaven, and hath sat down on the right hand of God, / to claim of the Father his rights of mercy which he hath upon the children of men?
+- **moroni 7:30** (silent)
+  - before: For behold, they are subject unto him, to minister / according to the word of his command, showing themselves unto them of strong faith and a firm mind in every form of godliness.
+  - after : For behold, they are subject unto him, to minister according to the word of his command, showing themselves unto them of strong faith and a firm mind in every form of godliness.
+- **moroni 7:32** (silent)
+  - before: And by so doing, / the Lord God prepareth the way that the residue of men may have faith in Christ, / that the Holy Ghost may have place in their hearts, according to the power thereof; / and after this manner bringeth to pass the Father, / the covenants which he hath made unto the children of men.
+  - after : And by so doing, / the Lord God prepareth the way that the residue of men may have faith in Christ, / that the Holy Ghost may have place in their hearts, according to the power thereof; / and after this manner bringeth to pass / the Father, the covenants which he hath made unto the children of men.
+- **moroni 7:36** (silent)
+  - before: Or have angels ceased to appear unto the children of men? / Or has he withheld the power of the Holy Ghost from them? / Or will he, so long as time shall last, or the earth shall stand, or there shall be one man upon the face thereof to be saved?
+  - after : Or have angels ceased to appear unto the children of men? / Or has he withheld the power of the Holy Ghost from them? / Or will he, so long as time shall last, or the earth shall stand, / or there shall be one man upon the face thereof to be saved?
+- **moroni 7:37** (silent)
+  - before: Behold I say unto you, Nay; for it is by faith that miracles are wrought; / and it is by faith that angels appear and minister unto men; / wherefore, if these things have ceased / wo be unto the children of men, / for it is because of unbelief, / and all is vain.
+  - after : Behold I say unto you, Nay; for it is by faith that miracles are wrought; / and it is by faith that angels appear and minister unto men; wherefore, / if these things have ceased / wo be unto the children of men, / for it is because of unbelief, / and all is vain.
+- **moroni 7:45** (silent)
+  - before: And charity suffereth long, and is kind, and envieth not, and is not puffed up, / seeketh not her own, / is not easily provoked, thinketh no evil, and rejoiceth not in iniquity / but rejoiceth in the truth, / beareth all things, believeth all things, hopeth all things, endureth all things.
+  - after : And charity suffereth long, and is kind, and envieth not, and is not puffed up, / seeketh not her own, / is not easily provoked, thinketh no evil, and rejoiceth not in iniquity but rejoiceth in the truth, / beareth all things, believeth all things, hopeth all things, endureth all things.
+- **moroni 8:3** (silent)
+  - before: I am mindful of you always in my prayers, / continually praying unto God the Father in the name of his Holy Child, Jesus, / that he, through his infinite goodness and grace, will keep you through the endurance of faith on his name to the end.
+  - after : I am mindful of you always in my prayers, continually praying unto God the Father / in the name of his Holy Child, Jesus, / that he, through his infinite goodness and grace, will keep you through the endurance of faith on his name to the end.
+- **moroni 8:6** (silent)
+  - before: And now, my son, I desire that ye should labor diligently, that this gross error should be removed from among you; / for, for this intent I have written this epistle.
+  - after : And now, my son, I desire that ye should labor diligently, / that this gross error should be removed from among you; / for, for this intent I have written this epistle.
+- **moroni 8:10** (silent)
+  - before: Behold I say unto you that this thing shall ye teach--repentance and baptism unto those who are accountable and capable of committing sin; / yea, teach parents that they must repent and be baptized, and humble themselves as their little children, / and they shall all be saved with their little children.
+  - after : Behold I say unto you that this thing shall ye teach-- / repentance and baptism unto those who are accountable and capable of committing sin; / yea, teach parents that they must repent and be baptized, and humble themselves as their little children, / and they shall all be saved with their little children.
+- **moroni 8:12** (silent)
+  - before: But little children are alive in Christ, / even from the foundation of the world; / if not so, God is a partial God, and also a changeable God, / and a respecter to persons; for how many little children have died without baptism!
+  - after : But little children are alive in Christ, / even from the foundation of the world; / if not so, God is a partial God, / and also a changeable God, and a respecter to persons; / for how many little children have died without baptism!
+- **moroni 8:20** (silent)
+  - before: And he that saith that little children need baptism denieth the mercies of Christ, / and setteth at naught the atonement of him and the power of his redemption.
+  - after : And he that saith that little children need baptism / denieth the mercies of Christ, and setteth at naught the atonement of him and the power of his redemption.
+- **moroni 8:21** (silent)
+  - before: Wo unto such, for they are in danger of death, hell, and an endless torment. / I speak it boldly; God hath commanded me. / Listen unto them and give heed, / or they stand against you at the judgment-seat of Christ.
+  - after : Wo unto such, / for they are in danger of death, hell, and an endless torment. / I speak it boldly; God hath commanded me. / Listen unto them and give heed, / or they stand against you at the judgment-seat of Christ.
+- **moroni 8:22** (silent)
+  - before: For behold that all little children are alive in Christ, and also all they that are without the law. / For the power of redemption cometh on all them that have no law; / wherefore, he that is not condemned, or he that is under no condemnation, cannot repent; and unto such baptism availeth nothing--
+  - after : For behold that all little children are alive in Christ, and also all they that are without the law. / For the power of redemption cometh on all them that have no law; / wherefore, he that is not condemned, / or he that is under no condemnation, cannot repent; and unto such baptism availeth nothing--
+- **moroni 8:26** (silent)
+  - before: And the remission of sins bringeth meekness, and lowliness of heart; / and because of meekness and lowliness of heart cometh the visitation of the Holy Ghost, which Comforter filleth with hope / and perfect love, which love endureth by diligence unto prayer, / until the end shall come, / when all the saints shall dwell with God.
+  - after : And the remission of sins bringeth meekness, and lowliness of heart; / and because of meekness and lowliness of heart cometh the visitation of the Holy Ghost, which Comforter filleth / with hope and perfect love, which love endureth by diligence unto prayer, / until the end shall come, / when all the saints shall dwell with God.
+- **moroni 8:30** (silent)
+  - before: Farewell, my son, / until I shall write unto you, or shall meet you again. / Amen.
+  - after : Farewell, my son, until I shall write unto you, or shall meet you again. / Amen.
+- **moroni 9:5** (silent)
+  - before: For so exceedingly do they anger that it seemeth me that they have no fear of death; / and they have lost their love, one towards another; / and they thirst after blood and revenge continually.
+  - after : For so exceedingly do they anger / that it seemeth me that they have no fear of death; / and they have lost their love, one towards another; / and they thirst after blood and revenge continually.
+- **moroni 9:25** (silent)
+  - before: My son, be faithful in Christ; / and may not the things which I have written grieve thee, to weigh thee down unto death; / but may Christ lift thee up, and may his sufferings and death, / and the showing his body unto our fathers, and his mercy and long-suffering, / and the hope of his glory and of eternal life, rest in your mind forever.
+  - after : My son, be faithful in Christ; and may not the things which I have written grieve thee, / to weigh thee down unto death; / but may Christ lift thee up, / and may his sufferings and death, and the showing his body unto our fathers, and his mercy and long-suffering, and the hope of his glory and of eternal life, rest in your mind forever.
+- **moroni 10:3** (silent)
+  - before: Behold, I would exhort you that when ye shall read these things, / if it be wisdom in God that ye should read them, / that ye would remember how merciful the Lord hath been unto the children of men, from the creation of Adam / even down until the time that ye shall receive these things, and ponder it in your hearts.
+  - after : Behold, I would exhort you that when ye shall read these things, / if it be wisdom in God that ye should read them, / that ye would remember how merciful the Lord hath been unto the children of men, from the creation of Adam / even down until the time that ye shall receive these things, / and ponder it in your hearts.
+- **moroni 10:4** (silent)
+  - before: And when ye shall receive these things, / I would exhort you that ye would ask God, the Eternal Father, in the name of Christ, / if these things are not true; / and if ye shall ask with a sincere heart, with real intent, having faith in Christ, / he will manifest the truth of it unto you, by the power of the Holy Ghost.
+  - after : And when ye shall receive these things, / I would exhort you that ye would ask God, the Eternal Father, / in the name of Christ, if these things are not true; / and if ye shall ask with a sincere heart, with real intent, having faith in Christ, / he will manifest the truth of it unto you, by the power of the Holy Ghost.
+- **moroni 10:7** (silent)
+  - before: And ye may know that he is, by the power of the Holy Ghost; / wherefore I would exhort you that ye deny not the power of God; / for he worketh by power, according to the faith of the children of men, / the same today and tomorrow, and forever.
+  - after : And ye may know that he is, by the power of the Holy Ghost; / wherefore I would exhort you that ye deny not the power of God; / for he worketh by power, according to the faith of the children of men, the same today and tomorrow, and forever.
+- **moroni 10:8** (silent)
+  - before: And again, I exhort you, my brethren, that ye deny not the gifts of God, / for they are many; / and they come from the same God. / And there are different ways that these gifts are administered; / but it is the same God who worketh all in all; / and they are given by the manifestations of the Spirit of God unto men, / to profit them.
+  - after : And again, I exhort you, my brethren, that ye deny not the gifts of God, / for they are many; / and they come from the same God. / And there are different ways that these gifts are administered; / but it is the same God who worketh all in all; / and they are given by the manifestations of the Spirit of God unto men, to profit them.
+- **moroni 10:21** (silent)
+  - before: And except ye have charity ye can in nowise be saved in the kingdom of God; / neither can ye be saved in the kingdom of God / if ye have not faith; / neither can ye if ye have no hope.
+  - after : And except ye have charity / ye can in nowise be saved in the kingdom of God; / neither can ye be saved in the kingdom of God / if ye have not faith; / neither can ye if ye have no hope.
+- **moroni 10:34** (silent)
+  - before: And now I bid unto all, farewell. / I soon go to rest in the paradise of God, / until my spirit and body shall again reunite, / and I am brought forth triumphant through the air, / to meet you before the pleasing bar of the great Jehovah, the Eternal Judge of both quick and dead. / Amen.
+  - after : And now I bid unto all, farewell. / I soon go to rest in the paradise of God, / until my spirit and body shall again reunite, / and I am brought forth triumphant through the air, to meet you before the pleasing bar of the great Jehovah, / the Eternal Judge of both quick and dead. / Amen.

@@ -71,20 +71,24 @@ def main():
     a = sys.argv[1:]
     if len(a) < 4:
         print(__doc__); sys.exit(2)
-    overlay, work, report, private = Path(a[0]), Path(a[1]), Path(a[2]), Path(a[3])
+    import os as _os
+    overlays = [Path(x) for x in a[0].split(_os.pathsep) if x.strip()]      # applied in this order
+    overlay = overlays[0]
+    work, report, private = Path(a[1]), Path(a[2]), Path(a[3])
     base = Path(a[a.index("--base") + 1]) if "--base" in a else None
     work.mkdir(parents=True, exist_ok=True); private.mkdir(parents=True, exist_ok=True)
-    doc = json.loads(overlay.read_text(encoding="utf-8"))
-    ents = doc.get("corrections") or doc.get("entries") or []
+    docs = [json.loads(o.read_text(encoding="utf-8")) for o in overlays]
+    ents = [e for d in docs for e in (d.get("corrections") or d.get("entries") or [])]
+    doc = {"review": [r for d in docs for r in d.get("review", [])], "failed": [f for d in docs for f in d.get("failed", [])]}
     if base is None:
         base = work / "base"
         run_sim(base)
     calibrate(base)
     on = work / "overlay"
-    log = run_sim(on, overlay)
+    log = run_sim(on, _os.pathsep.join(str(o) for o in overlays))
     stale = (on / "l2-stale.txt").read_text(encoding="utf-8").split("\n") if (on / "l2-stale.txt").exists() else []
     stale = [s for s in stale if s.strip()]
-    lines = [f"# Parse-overlay line diff: `{overlay.name}`", "",
+    lines = [f"# Parse-overlay line diff: {', '.join('`' + o.name + '`' for o in overlays)} (applied in that order)", "",
              f"Entries: {len(ents)} (single-auditor: {sum(1 for e in ents if e.get('single'))}); held for review in the file, "
              f"never applied: {len(doc.get('review', []))}; failed verses in the file: {len(doc.get('failed', []))}; "
              f"skipped as made on another base: {len(stale)}.", "",
