@@ -1,4 +1,4 @@
-# SEAM_W48_CLAUSE re-gate: deciding rule per added / removed break (reach_decider.py, default vs the full set; our lines only)
+# SEAM_W48_CLAUSE re-gate: deciding rule per added / removed break (reach_decider.py, default vs the W48_CLAUSE set, base d8e4007; our lines only)
 
 ## oral
 1nephi 1:2 removed: '… of the learning of the Jews / and the language of the Egyp…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [2] | S-b rank 1; member with its own dependent
@@ -57,7 +57,6 @@ mosiah 7:8 added: '…d they stood before the king / and were permitted…' -> w
 mosiah 8:8 added: '…yet they were diligent / and found not the land of Za…' -> weighed: S-b rank 1; [ours] series of three or more (D4; the N=3+ cliff, w46) (+1) | score [4] | S-b rank 1; [ours] series of three or more (D4; the N=3+ cliff, w46) (+1); member with its own dependent; [tendency a67] shared subject, own complement (+1)
 mosiah 9:6 removed: '…ssess the land of Lehi Nephi / and the land of Shilom…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [2] | S-b rank 1; member with its own dependent
 mosiah 9:8 removed: '…ls of the city of Lehi Nephi / and the city of Shilom…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [2] | S-b rank 1; member with its own dependent
-mosiah 10:6 added: '…hey began to prepare for war / and to come up to battle aga…' -> weighed: S-b rank 1; member with its own dependent | score [3] | S-b rank 1; member with its own dependent; [tendency a67] shared subject, own complement (+1)
 mosiah 11:19 added: '… the blood of their brethren / and this because of the wick…' -> weighed: S-b rank 1; member with its own dependent | score [2] | S-b rank 1; member with its own dependent
 mosiah 12:1 removed: '…mmanded me saying Abinadi go / and prophesy unto this my pe…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [3] | S-b rank 1; member with its own dependent; [tendency a67] shared subject, own complement (+1)
 mosiah 14:4 removed: '…rely he has borne our griefs / and carried our sorrows…' -> weighed: S-b rank 1; [m101 rev 2] a pair under one auxiliary, the second refers back (-1) | score [2] | S-b rank 1; [m101 rev 2] a pair under one auxiliary, the second refers back (-1); member with its own dependent; [tendency a67] shared subject, own complement (+1)
@@ -112,7 +111,7 @@ alma 26:22 added: '…Yea he that repenteth / and exerciseth faith…' -> weighe
 alma 27:9 removed: '…therefore let us go down / and rely upon the mercies of…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [3] | S-b rank 1; member with its own dependent; [tendency a67] shared subject, own complement (+1)
 alma 27:13 removed: '…came to pass that Ammon went / and told the king all the wo…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [3] | S-b rank 1; member with its own dependent; [tendency a67] shared subject, own complement (+1)
 alma 27:23 removed: '…ccount of their many murders / and their awful wickedness…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [2] | S-b rank 1; member with its own dependent
-alma 30:2 removed: '…r they had buried their dead / and also after the days of f…' -> post-join: m37 (b) single remnant (SEAM_REMNANT_SIM) | score [2] | S-b rank 1; member with its own dependent
+alma 30:2 removed: '…r they had buried their dead / and also after the days of f…' -> post-join: m37 (b) single remnant (SEAM_REMNANT_SIM) | score [4] | S-a/S-b rank 3; member with its own dependent
 alma 30:16 added: '…Ye look forward / and say that ye see a remiss…' -> weighed: S-b rank 1; member with its own dependent | score [3] | S-b rank 1; member with its own dependent; [tendency a67] shared subject, own complement (+1)
 alma 31:20 removed: '…ehold every man did go forth / and offer up these same pray…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [3] | S-b rank 1; member with its own dependent; [tendency a67] shared subject, own complement (+1)
 alma 31:26 added: '…ifted up his voice to heaven / and cried saying…' -> weighed: S-b rank 1; member with its own dependent | score [3] | S-b rank 1; member with its own dependent; [tendency a67] shared subject, own complement (+1)
@@ -202,6 +201,7 @@ helaman 16:22 removed: '… against that which was good / and against that which
 3nephi 19:14 removed: '…and it came down from heaven / and the multitude did witnes…' -> weighed: S-b rank 1; member with its own dependent | score [2] | S-b rank 1; member with its own dependent
 3nephi 19:27 removed: '…nd he turned from them again / and went a little way off…' -> weighed: S-b rank 1; member with its own dependent | score [2] | S-b rank 1; member with its own dependent; new referent; same subject continues (D6 -1)
 3nephi 20:35 removed: '… the salvation of the Father / and the Father and I are one…' -> weighed: S-b rank 1 | score [1] | S-b rank 1
+3nephi 20:41 added: '…ch not that which is unclean / go ye out of the midst of he…' -> weighed: S-b rank 1; member with its own dependent | score [2] | S-b rank 1; member with its own dependent
 3nephi 22:6 removed: '…led thee as a woman forsaken / and grieved in spirit…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [3] | S-b rank 1; member with its own dependent; [tendency a67] shared subject, own complement (+1)
 3nephi 24:18 removed: '…Then shall ye return / and discern between the righ…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [None] | [grammar] a bare verb is cut from the auxiliary it shares (live / and move)
 3nephi 24:18 removed: '…between him that serveth God / and him that serveth him not…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [2] | S-b rank 1; member with its own dependent
@@ -209,6 +209,7 @@ helaman 16:22 removed: '… against that which was good / and against that which
 3nephi 27:11 removed: '… built upon the works of men / or upon the works of the dev…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [2] | S-b rank 1; member with its own dependent
 3nephi 27:11 removed: '… in their works for a season / and by and by the end cometh…' -> weighed: S-b rank 1 | score [1] | S-b rank 1
 4nephi 1:10 added: '…ople of Nephi did wax strong / and did multiply exceedingly…' -> weighed: S-b rank 1; [ours] series of three or more (D4; the N=3+ cliff, w46) (+1) | score [1] | S-b rank 1; [ours] series of three or more (D4; the N=3+ cliff, w46) (+1); same subject continues (D6 -1)
+4nephi 1:14 removed: '…y and first year passed away / and also the seventy and sec…' -> post-join: m37 (b) single remnant (SEAM_REMNANT_SIM) | score [2] | S-b rank 1; member with its own dependent
 4nephi 1:34 removed: '…hey were led by many priests / and false prophets…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [2] | S-b rank 1; member with its own dependent
 4nephi 1:41 removed: '…ed and fifty years pass away / and also two hundred and six…' -> post-join: m37 (b) single remnant (SEAM_REMNANT_SIM) | score [2] | S-b rank 1; member with its own dependent
 mormon 2:14 added: '…but they did curse God / and wish to die…' -> weighed: S-b rank 1; member with its own dependent | score [3] | S-b rank 1; member with its own dependent; [tendency a67] shared subject, own complement (+1)
@@ -225,6 +226,7 @@ ether 9:3 removed: '…nd there he pitched his tent / and also his sons and his 
 ether 12:25 added: '…we behold our weakness / and stumble because of the p…' -> weighed: S-b rank 1; member with its own dependent | score [3] | S-b rank 1; member with its own dependent; [tendency a67] shared subject, own complement (+1)
 ether 12:29 removed: '…rd these words was comforted / and said…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [None] | a side under 3 words
 ether 13:9 removed: '… there shall be a new heaven / and a new earth…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [3] | S-b rank 1; member with its own dependent; new referent
+ether 13:11 removed: '… cometh the Jerusalem of old / and the inhabitants thereof …' -> weighed: S-b rank 1 | score [1] | S-b rank 1
 ether 13:16 removed: '…mself in all the arts of war / and all the cunning of the w…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [2] | S-b rank 1; member with its own dependent
 ether 15:33 removed: '…And he went forth / and beheld that the words of…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [3] | S-b rank 1; member with its own dependent; [tendency a67] shared subject, own complement (+1)
 moroni 7:13 removed: '…hat which is of God inviteth / and enticeth to do good cont…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [3] | S-b rank 1; member with its own dependent; [tendency a67] shared subject, own complement (+1)
@@ -233,7 +235,7 @@ moroni 7:36 removed: '…e so long as time shall last / or the earth shall stand
 moroni 7:41 removed: '…ough the atonement of Christ / and the power of his resurre…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [2] | S-b rank 1; member with its own dependent
 moroni 8:20 removed: '… naught the atonement of him / and the power of his redempt…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [2] | S-b rank 1; member with its own dependent
 moroni 10:6 added: '…t is good denieth the Christ / but acknowledgeth that he is…' -> weighed: S-b rank 1; member with its own dependent | score [3] | S-b rank 1; member with its own dependent; [tendency a67] shared subject, own complement (+1)
-rows: 232
+rows: 234
 
 ## silent
 1nephi 1:2 removed: '… of the learning of the Jews / and the language of the Egyp…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [2] | S-b rank 1; member with its own dependent
@@ -293,6 +295,7 @@ alma 19:18 added: '…And there came a multitude / and to their astonishment th�
 alma 19:31 removed: '… among his people went forth / and began to rebuke them…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [3] | S-b rank 1; member with its own dependent; [tendency a67] shared subject, own complement (+1)
 alma 21:9 removed: '…the resurrection of the dead / and that there could be no r…' -> weighed: S-b rank 1 | score [1] | S-b rank 1
 alma 27:23 removed: '…ccount of their many murders / and their awful wickedness…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [2] | S-b rank 1; member with its own dependent
+alma 30:2 removed: '…r they had buried their dead / and also after the days of f…' -> post-join: m37 (b) single remnant (SEAM_REMNANT_SIM) | score [4] | S-a/S-b rank 3; member with its own dependent
 alma 32:19 removed: '… than he that only believeth / or only hath cause to believ…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [3] | S-b rank 1; member with its own dependent; [tendency a67] shared subject, own complement (+1)
 alma 32:34 added: '…now that it hath sprouted up / that your understanding doth…' -> weighed: S-b rank 1; member with its own dependent | score [4] | S-b rank 1; member with its own dependent; parallel member: repeats 'that' in the same function (D4 i) (+2)
 alma 34:35 removed: '…Lord hath withdrawn from you / and hath no place in you…' -> weighed: S-b rank 1; member with its own dependent | score [3] | S-b rank 1; member with its own dependent; [tendency a67] shared subject, own complement (+1)
@@ -339,8 +342,9 @@ ether 8:9 removed: '…et plans did obtain kingdoms / and great glory…' -> pos
 ether 9:3 removed: '…nd there he pitched his tent / and also his sons and his da…' -> post-join: m37 (b) single remnant (SEAM_REMNANT_SIM) | score [-1] | S-b rank 1; [tendency m84] a list member without a phrase of its own (line-taker) (-2)
 ether 12:29 removed: '…rd these words was comforted / and said…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [None] | a side under 3 words
 ether 13:5 removed: '… it should be built up again / and become a holy city of th…' -> weighed: S-b rank 1; new referent | score [3] | S-b rank 1; new referent; [tendency a67] shared subject, own complement (+1)
+ether 13:11 removed: '… cometh the Jerusalem of old / and the inhabitants thereof …' -> weighed: S-b rank 1 | score [1] | S-b rank 1
 ether 15:16 removed: '… pass that when it was night / they were weary and retired …' -> weighed: S-a/S-d rank 3 | score [3] | S-a/S-d rank 3
 ether 15:33 removed: '…And he went forth / and beheld that the words of…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [3] | S-b rank 1; member with its own dependent; [tendency a67] shared subject, own complement (+1)
 moroni 7:41 removed: '…ough the atonement of Christ / and the power of his resurre…' -> post-join: FW-WT-PAIR pair (pair_join), if its guards hold | score [2] | S-b rank 1; member with its own dependent
 moroni 8:18 removed: '…hat God is not a partial God / neither a changeable being…' -> weighed: S-b rank 1; member with its own dependent | score [3] | S-b rank 1; member with its own dependent; new referent
-rows: 107
+rows: 109

@@ -274,11 +274,6 @@
   off      : And we began to build buildings, / and to repair the walls of the city, / yea, even the walls of the city of Lehi-Nephi, / and the city of Shilom.
   on       : And we began to build buildings, / and to repair the walls of the city, / yea, even the walls of the city of Lehi-Nephi, and the city of Shilom.
     - Lehi-Nephi, / and  (published no)
-== mosiah 10:6  [ud-fold-held]
-  published: And it came to pass that king Laman died, / and his son began to reign in his stead. / And he began to stir his people up in rebellion against my people; / therefore they began to prepare for war, / and to come up to battle against my people.
-  off      : And it came to pass that king Laman died, / and his son began to reign in his stead. / And he began to stir his people up in rebellion against my people; / therefore they began to prepare for war, and to come up to battle against my people.
-  on       : And it came to pass that king Laman died, / and his son began to reign in his stead. / And he began to stir his people up in rebellion against my people; / therefore they began to prepare for war, / and to come up to battle against my people.
-    + war, / and  (published yes)
 == mosiah 11:19  [ud-fold-held]
   published: And now, because of this great victory they were lifted up in the pride of their hearts; / they did boast in their own strength, / saying that their fifty could stand against thousands of the Lamanites; / and thus they did boast, / and did delight in blood, / and the shedding of the blood of their brethren, / and this because of the wickedness of their king and priests.
   off      : And now, because of this great victory they were lifted up in the pride of their hearts; / they did boast in their own strength, / saying that their fifty could stand against thousands of the Lamanites; / and thus they did boast, / and did delight in blood, and the shedding of the blood of their brethren, and this because of the wickedness of their king and priests.
@@ -979,6 +974,11 @@
   off      : The Father hath made bare his holy arm in the eyes of all the nations; / and all the ends of the earth shall see the salvation of the Father; / and the Father and I are one.
   on       : The Father hath made bare his holy arm in the eyes of all the nations; / and all the ends of the earth shall see the salvation of the Father; and the Father and I are one.
     - Father; / and  (published no)
+== 3nephi 20:41  [ud-fold-held]
+  published: And then shall a cry go forth: / Depart ye, depart ye, / go ye out from thence, / touch not that which is unclean; / go ye out of the midst of her; / be ye clean that bear the vessels of the Lord.
+  off      : And then shall a cry go forth: / Depart ye, depart ye, / go ye out from thence, / touch not that which is unclean; go ye out of the midst of her; / be ye clean that bear the vessels of the Lord.
+  on       : And then shall a cry go forth: / Depart ye, depart ye, / go ye out from thence, / touch not that which is unclean; / go ye out of the midst of her; / be ye clean that bear the vessels of the Lord.
+    + unclean; / go  (published yes)
 == 3nephi 22:6
   published: For the Lord hath called thee as a woman forsaken / and grieved in spirit, / and a wife of youth, when thou wast refused, / saith thy God.
   off      : For the Lord hath called thee as a woman forsaken / and grieved in spirit, / and a wife of youth, when thou wast refused, / saith thy God.
@@ -1006,6 +1006,11 @@
   off      : And now, behold, it came to pass that the people of Nephi did wax strong, and did multiply exceedingly fast, / and became an exceedingly fair and delightsome people.
   on       : And now, behold, it came to pass that the people of Nephi did wax strong, / and did multiply exceedingly fast, / and became an exceedingly fair and delightsome people.
     + strong, / and  (published no)
+== 4nephi 1:14  [ud-fold-held]
+  published: And it came to pass that the seventy and first year passed away, and also the seventy and second year, / yea, and in fine, till the seventy and ninth year had passed away; / yea, even an hundred years had passed away, / and the disciples of Jesus, whom he had chosen, had all gone to the paradise of God, / save it were the three who should tarry; / and there were other disciples ordained in their stead; / and also many of that generation had passed away.
+  off      : And it came to pass that the seventy and first year passed away, / and also the seventy and second year, / yea, and in fine, till the seventy and ninth year had passed away; / yea, even an hundred years had passed away, / and the disciples of Jesus, whom he had chosen, had all gone to the paradise of God, / save it were the three who should tarry; / and there were other disciples ordained in their stead; / and also many of that generation had passed away.
+  on       : And it came to pass that the seventy and first year passed away, and also the seventy and second year, / yea, and in fine, till the seventy and ninth year had passed away; / yea, even an hundred years had passed away, / and the disciples of Jesus, whom he had chosen, had all gone to the paradise of God, / save it were the three who should tarry; / and there were other disciples ordained in their stead; / and also many of that generation had passed away.
+    - away, / and  (published no)
 == 4nephi 1:34  [ud-fold-held]
   published: Nevertheless, the people did harden their hearts, / for they were led by many priests and false prophets / to build up many churches, / and to do all manner of iniquity. / And they did smite upon the people of Jesus; / but the people of Jesus did not smite again. / And thus they did dwindle in unbelief and wickedness, from year to year, / even until two hundred and thirty years had passed away.
   off      : Nevertheless, the people did harden their hearts, / for they were led by many priests / and false prophets / to build up many churches, / and to do all manner of iniquity. / And they did smite upon the people of Jesus; / but the people of Jesus did not smite again. / And thus they did dwindle in unbelief and wickedness, from year to year, / even until two hundred and thirty years had passed away.
@@ -1086,6 +1091,11 @@
   off      : And there shall be a new heaven / and a new earth; / and they shall be like unto the old save the old have passed away, / and all things have become new.
   on       : And there shall be a new heaven and a new earth; / and they shall be like unto the old save the old have passed away, / and all things have become new.
     - heaven / and  (published yes)
+== ether 13:11
+  published: And then also cometh the Jerusalem of old; / and the inhabitants thereof, blessed are they, / for they have been washed in the blood of the Lamb; / and they are they who were scattered and gathered in from the four quarters of the earth, / and from the north countries, / and are partakers of the fulfilling of the covenant which God made with their father, Abraham.
+  off      : And then also cometh the Jerusalem of old; / and the inhabitants thereof, blessed are they, / for they have been washed in the blood of the Lamb; / and they are they who were scattered and gathered in from the four quarters of the earth, / and from the north countries, / and are partakers of the fulfilling of the covenant which God made with their father, Abraham.
+  on       : And then also cometh the Jerusalem of old; and the inhabitants thereof, blessed are they, / for they have been washed in the blood of the Lamb; / and they are they who were scattered and gathered in from the four quarters of the earth, / and from the north countries, / and are partakers of the fulfilling of the covenant which God made with their father, Abraham.
+    - old; / and  (published yes)
 == ether 13:16
   published: And now Coriantumr, / having studied, himself, in all the arts of war / and all the cunning of the world, / wherefore he gave battle unto them who sought to destroy him.
   off      : And now Coriantumr, / having studied, himself, in all the arts of war / and all the cunning of the world, / wherefore he gave battle unto them who sought to destroy him.
@@ -1402,6 +1412,11 @@
   off      : And behold, we will set our armies between the land Jershon and the land Nephi, that we may protect our brethren in the land Jershon; / and this we do for our brethren, on account of their fear to take up arms against their brethren lest they should commit sin; / and this their great fear came because of their sore repentance which they had, on account of their many murders / and their awful wickedness.
   on       : And behold, we will set our armies between the land Jershon and the land Nephi, that we may protect our brethren in the land Jershon; / and this we do for our brethren, on account of their fear to take up arms against their brethren lest they should commit sin; / and this their great fear came because of their sore repentance which they had, on account of their many murders and their awful wickedness.
     - murders / and  (published yes)
+== alma 30:2  [ud-fold-held]
+  published: Now their dead were not numbered because of the greatness of their numbers; / neither were the dead of the Nephites numbered / --but it came to pass after they had buried their dead, / and also after the days of fasting, and mourning, and prayer, / (and it was in the sixteenth year of the reign of the judges over the people of Nephi) there began to be continual peace throughout all the land.
+  off      : Now their dead were not numbered because of the greatness of their numbers; / neither were the dead of the Nephites numbered / --but it came to pass after they had buried their dead, / and also after the days of fasting, and mourning, and prayer, / (and it was in the sixteenth year of the reign of the judges over the people of Nephi) / there began to be continual peace throughout all the land.
+  on       : Now their dead were not numbered because of the greatness of their numbers; / neither were the dead of the Nephites numbered / --but it came to pass after they had buried their dead, and also after the days of fasting, and mourning, and prayer, / (and it was in the sixteenth year of the reign of the judges over the people of Nephi) / there began to be continual peace throughout all the land.
+    - dead, / and  (published yes)
 == alma 32:19  [ud-fold-held]
   published: And now, how much more cursed is he that knoweth the will of God and doeth it not, than he that only believeth, or only hath cause to believe, / and falleth into transgression?
   off      : And now, how much more cursed is he that knoweth the will of God / and doeth it not, than he that only believeth, / or only hath cause to believe, and falleth into transgression?
@@ -1608,6 +1623,11 @@
   off      : And he spake also concerning the house of Israel, / and the Jerusalem from whence Lehi should come-- / after it should be destroyed it should be built up again, / a holy city unto the Lord; / wherefore, it could not be a new Jerusalem / for it had been in a time of old; / but it should be built up again, / and become a holy city of the Lord; / and it should be built unto the house of Israel--
   on       : And he spake also concerning the house of Israel, / and the Jerusalem from whence Lehi should come-- / after it should be destroyed it should be built up again, / a holy city unto the Lord; / wherefore, it could not be a new Jerusalem / for it had been in a time of old; / but it should be built up again, and become a holy city of the Lord; / and it should be built unto the house of Israel--
     - again, / and  (published yes)
+== ether 13:11
+  published: And then also cometh the Jerusalem of old; / and the inhabitants thereof, blessed are they, / for they have been washed in the blood of the Lamb; / and they are they who were scattered and gathered in from the four quarters of the earth, / and from the north countries, / and are partakers of the fulfilling of the covenant which God made with their father, Abraham.
+  off      : And then also cometh the Jerusalem of old; / and the inhabitants thereof, blessed are they, / for they have been washed in the blood of the Lamb; / and they are they who were scattered and gathered in from the four quarters of the earth, / and from the north countries, / and are partakers of the fulfilling of the covenant which God made with their father, Abraham.
+  on       : And then also cometh the Jerusalem of old; and the inhabitants thereof, blessed are they, / for they have been washed in the blood of the Lamb; / and they are they who were scattered and gathered in from the four quarters of the earth, / and from the north countries, / and are partakers of the fulfilling of the covenant which God made with their father, Abraham.
+    - old; / and  (published yes)
 == ether 15:16
   published: And it came to pass that when it was night / they were weary, / and retired to their camps; / and after they had retired to their camps / they took up a howling and a lamentation for the loss of the slain of their people; / and so great were their cries, their howlings and lamentations, that they did rend the air exceedingly.
   off      : And it came to pass that when it was night / they were weary, and retired to their camps; / and after they had retired to their camps / they took up a howling and a lamentation for the loss of the slain of their people; / and so great were their cries, their howlings and lamentations, that they did rend the air exceedingly.
