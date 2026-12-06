@@ -7071,15 +7071,12 @@ def calibrate_new(get):
             # the detector is checked at the PUBLISHED break (v5; seven of the fourteen are generator input breaks, the
             # rest the published lines the UD-fold hold keeps), the layout on the engine's input
             sents_ = get(bk, cv)[1]
-            pub_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-published" / g._published_target(bk).name
-            lines_, cur_ = [], None
-            for x in pub_.read_text(encoding="utf-8").splitlines():
-                if re.fullmatch(r"\d+:\d+", x.strip()):
-                    cur_ = x.strip()
-                elif cur_ == f"{cv[0]}:{cv[1]}" and x.strip():
-                    lines_.append(x.strip())
+            # the published lines BEFORE this switch shipped (d8e4007 removed these breaks from v5): frozen in
+            # calibration-published-lines.json (calib_freeze_published.py, from 28e00f7), so the check survives its own ship
+            fz_ = json.loads((Path(__file__).resolve().parent / "calibration-published-lines.json").read_text(encoding="utf-8"))
+            lines_ = list(fz_["verses"][f"{bk} {cv[0]}:{cv[1]}"]["lines"])
             ks_ = [k for k, x in enumerate(lines_[:-1]) if last_(x) == w]
-            assert ks_, f"calibration: SEAM_LINEEND_LONE - {bk} {cv}: the published text no longer ends a line on '{w}' (re-anchor)"
+            assert ks_, f"calibration: SEAM_LINEEND_LONE - {bk} {cv}: the frozen published lines do not end a line on '{w}'"
             r_ = ll_at(lines_, sents_, ks_[0])
             assert r_ and r_[1] == (w == "yea"), f"calibration: SEAM_LINEEND_LONE must find {bk} {cv} '{w} /' ({r_})"
             for band in BANDS:
