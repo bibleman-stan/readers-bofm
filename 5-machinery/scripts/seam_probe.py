@@ -321,8 +321,15 @@ def seams(sent):
             if rel != "acl" and (g_pred or os.environ.get("SEAM_SA_PRED", "1") != "1"):
                 add(hi + 1, "S-a")
         if rel == "conj":
+            # SEAM_ORPHAN_GAP (default off; the 1 Nephi fold's class 1, atu-method 975784c): UD writes gapping with orphan - a
+            # conjunct carrying an orphan remnant has at least two remnants (itself and the orphan), so it is the closed
+            # elliptical clause of framework FW-TEST-FWD's ellipsis restoration, an S-a seam, not a list member (1 Ne 16:23
+            # "and out of a straight stick, an arrow": arrow conj>make, stick orphan>arrow)
+            if os.environ.get("SEAM_ORPHAN_GAP", "0") == "1" and any(
+                    (by[c].deprel or "").split(":")[0] == "orphan" for c in kids.get(i, [])):
+                add(lo, "S-a")
             # w83 (SEAM_CONJ_CLAUSE): a conjunct with a subject of its own is a clause conjunct - its seam is S-a
-            if os.environ.get("SEAM_CONJ_CLAUSE", "0") == "1" and clause_conjunct(i, by, kids):
+            elif os.environ.get("SEAM_CONJ_CLAUSE", "0") == "1" and clause_conjunct(i, by, kids):
                 add(lo, "S-a")
             # w86 (SEAM_PART_CONJ; framework l.25): a coordinated participle clause with dependents of its own that is not a
             # complement takes the S-a seam whatever its conj label (1 Ne 2:16 "being exceedingly young, / nevertheless
@@ -502,6 +509,19 @@ def _verse(book, cv):
 def calibrate():
     """m23: seams Stan's own 1 Ne 19:10 lines take must be found; vetoed and phrase-internal
     points must not be."""
+    if os.environ.get("SEAM_ORPHAN_GAP", "0") == "1":
+        # SEAM_ORPHAN_GAP must-find, on the parse audit's UD gapping for 1 Ne 16:23 (applied in memory: 'arrow' conj>make,
+        # 'stick' orphan>arrow): the seam before "and out of a straight stick" is S-a; a plain conj (no orphan) stays S-b
+        import copy as _copy
+        _l, _s = _verse("1nephi", (16, 23))
+        _s = _copy.deepcopy(_s)
+        _by = {int(t.id): t for t in _s[0] if str(t.id).isdigit()}
+        assert (_by[24].form, _by[27].form, _by[12].form) == ("stick", "arrow", "make"), "calibration: SEAM_ORPHAN_GAP ids moved"
+        _by[27].head, _by[27].deprel = "12", "conj"
+        _by[24].head, _by[24].deprel = "27", "orphan"
+        _ss = seams(_s[0])
+        _ss = _ss[0] if isinstance(_ss, tuple) else _ss
+        assert "S-a" in _ss.get(19, set()) or "S-a" in _ss.get(20, set()), f"calibration: SEAM_ORPHAN_GAP - 1 Ne 16:23 must be S-a ({_ss})"
     lines, sents = _verse("1nephi", (19, 10))
     found = [(w.lower(), tys) for _li, w, tys in line_seams(lines, sents)]
     words = [w for w, _ in found]
