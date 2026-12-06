@@ -469,9 +469,33 @@ def _repair_light_relative(sent):
             up = by_id.get(_i(up.head))
         if up is v:
             continue
+        # a partitive's relative restricts the partitive's head, not its pronoun: "one among you that doeth good" (Moroni
+        # 10:25), "many among them who began" (Alma 1:22), "not one soul of them who did perish" (Alma 57:25) - the head
+        # standing before the pronoun's own among / in phrase, or a quantifier head before its of-phrase. The parse audit
+        # reversed this repair on that shape 14 times of 16 (atu-method's ruling on the fold, 2026-12-05); an of-phrase on a
+        # plain noun keeps the repair ("the glory of him that created", Mosiah 4:12 - "him that" = "the one who")
+        old = by_id.get(_i(v.head))
+        if old is not None and _i(old.id) < _i(pron.id) and _i(pron.head) == _i(old.id) \
+                and old.upos in ("NOUN", "PROPN", "NUM", "DET", "ADJ", "PRON"):
+            preps = [(t.form or "").lower() for t in toks if _i(t.head) == _i(pron.id) and t.deprel == "case"]
+            if any(p in ("among", "in") for p in preps) or ("of" in preps and partitive_head(old, toks)):
+                continue
+        if REL_LOG is not None:
+            REL_LOG.append((sent, pron, v, by_id.get(_i(v.head))))
         v.head = pron.id
         n += 1
     return n
+
+
+REL_LOG = None          # set to a list to record each BOFM-R-REL firing (pronoun, relative verb, the head it leaves)
+
+
+def partitive_head(head, sent):
+    """The head of a partitive ('one among you', 'many of them', 'one soul of them'): a numeral, determiner, pronoun or
+    adjective standing as the head itself, or a noun counted by a numeral."""
+    if head.upos in ("NUM", "DET", "PRON", "ADJ"):
+        return True
+    return any(_i(t.head) == _i(head.id) and (t.deprel or "") == "nummod" for t in sent)
 
 
 def _participial(p, by_id):

@@ -116,6 +116,12 @@ def hold_drift(folder):
     rv = Path(folder).parent / "review-held.txt"
     if rv.exists():
         holds.update({k.strip(): "engine review (w102 (2))" for k in rv.read_text(encoding="utf-8").splitlines() if k.strip()})
+    # the parse-audit fold (atu-method's staged fold, 2026-12-05): every verse whose lines the corrected parse changes keeps
+    # its published lines until the two lenses gate it (m41) - the list ud_fold_hold.py writes
+    uf = REPO / "5-machinery/scripts/ud-fold-held.txt"
+    if uf.exists():
+        holds.update({k.strip(): "UD fold: lines held until gated (atu-method staged fold)"
+                      for k in uf.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
     for key in holds:
         _restore(folder, key)
         done.append(key)

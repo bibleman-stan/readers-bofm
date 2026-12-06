@@ -979,6 +979,10 @@ def apply_a61(book, parsed):
         tok = next((t for t in sents[c["sent"]] if int(t.id) == c["id"]), None)
         if tok is None or (tok.form or "") != c["form"]:
             raise AssertionError(f"a61 overlay does not match the parse at {c}")
+        # the parse audit wins on a token it sets (atu-method's ruling on the fold, 2026-12-05): an a61 entry made on the
+        # old tree steps aside there (Ether 1:43 'face': the audit's obl>be, not a61's obl>none) - audited_vs_a61.py lists them
+        if (c["sent"], c["id"]) in {(r[0], r[1]) for r in (g._AUDITED or {}).get(book, {}).get(f"{cv[0]}:{cv[1]}", [])}:
+            continue
         tok.head, tok.deprel = str(c["head"]), c["deprel"]; n += 1
     # m115 (a): a PROPOSED lever-2 overlay (same shape), read only when SEAM_L2_OVERLAY names it - for the
     # with / without line diff atu-method audits before anything enters v0-cache
