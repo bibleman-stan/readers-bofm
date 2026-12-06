@@ -27,9 +27,14 @@ def packet_on_lines(text):
         for l in on[1].splitlines():
             if not l.startswith("    "):
                 break
-            lines.append(l[4:])
+            lines.append(SYL_SUFFIX.sub("", l[4:]))
         out[m.group(1)] = lines
     return out
+
+
+# a Lane B reach packet may annotate a line with its syllables ("…to rejoice;    (23)"); that is not part of the line
+# (atu-method 2026-12-06: five false mismatches on aside-stranded-reach.md)
+SYL_SUFFIX = re.compile(r" {2,}\(\d+\)$")
 
 
 def v5_verses(text, bid):
@@ -46,6 +51,9 @@ def v5_verses(text, bid):
 def main():
     packet = packet_on_lines(Path(sys.argv[1]).read_text(encoding="utf-8"))
     released = set(sys.argv[2:])
+    # calibration: a syllable suffix is stripped, and only a suffix (a line's own words are kept)
+    probe = packet_on_lines("### oral x 1:1\non-build:\n    and to rejoice;    (23)\n    the (7) men\n")
+    assert probe == {"x 1:1": ["and to rejoice;", "the (7) men"]}, probe
     # calibration: a planted difference is caught
     if packet:
         k = next(iter(packet))
