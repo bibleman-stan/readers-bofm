@@ -1,6 +1,6 @@
 # SEAM_CONJ_CLAUSE on the folded parse: reach report (2026-12-05)
 
-The switch is FW-SEAM-SA's w83 sentence ("A coordinated conjunct with a subject of its own is a clause conjunct … Every rule that reads the parse's coordination tests the conjunct's own subject, not its `conj` label"; atu-method `1-method/framework.md` l.25). It stays **default off**; nothing here is published. This is the reach for atu-method's two lenses, on the live parse after the Stage A fold (f280ef7) and the 3 Ne 19:2 re-fold (924f5b1).
+The switch is FW-SEAM-SA's w83 sentence ("A coordinated conjunct with a subject of its own is a clause conjunct … Every rule that reads the parse's coordination tests the conjunct's own subject, not its `conj` label"; `atu-method/1-method/framework.md` l.25). It stays **default off**; nothing here is published. This is the reach for atu-method's two lenses, on the live parse after the Stage A fold (f280ef7) and the 3 Ne 19:2 re-fold (924f5b1).
 
 ## What the switch does now (code)
 

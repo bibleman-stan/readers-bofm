@@ -31,7 +31,7 @@ is a relative or interrogative word cut from its clause - the lines join and the
 SEAM_LINE_END does); (b) an `INTJ` `discourse` word is the S-e word - it moves to the head of the next line. Hooked in
 `grammar_bar` (the engine's own seams) and as `lone_end_join` on the input's breaks (`_simulate_inner`, after
 `line_end_join`). The grammar_bar hook alone changes none of the 13: every reached site is an input break. In this build it
-barred no engine seam anywhere (every changed verse below is an input break, `lineend-lone.txt`).
+barred no engine seam anywhere (every changed verse below is an input break; the build's lineend-lone list).
 
 The coordinator allowance brings in one site outside the 13: Hel 2:8 "and how / that it was his object to murder" (part
 (2) skipped it because "and" hangs on the clause).

@@ -56,7 +56,6 @@
 1nephi 12:23
 1nephi 13:4
 1nephi 13:12
-1nephi 13:17
 1nephi 13:28
 1nephi 13:29
 1nephi 13:34
@@ -405,7 +404,6 @@ omni 1:24
 omni 1:25
 words-of-mormon 1:3
 words-of-mormon 1:12
-words-of-mormon 1:13
 words-of-mormon 1:16
 words-of-mormon 1:18
 mosiah 1:4
@@ -424,7 +422,6 @@ mosiah 2:11
 mosiah 2:18
 mosiah 2:19
 mosiah 2:21
-mosiah 2:24
 mosiah 2:26
 mosiah 2:27
 mosiah 2:31
@@ -859,7 +856,6 @@ alma 31:38
 alma 32:1
 alma 32:5
 alma 32:6
-alma 32:12
 alma 32:18
 alma 32:19
 alma 32:25
@@ -937,7 +933,6 @@ alma 43:10
 alma 43:11
 alma 43:19
 alma 43:25
-alma 43:26
 alma 43:27
 alma 43:29
 alma 43:30
@@ -1101,7 +1096,6 @@ helaman 1:8
 helaman 1:13
 helaman 1:14
 helaman 1:16
-helaman 1:17
 helaman 1:24
 helaman 1:25
 helaman 1:27
@@ -1341,7 +1335,6 @@ helaman 16:22
 3nephi 15:24
 3nephi 16:1
 3nephi 16:3
-3nephi 16:4
 3nephi 16:7
 3nephi 16:9
 3nephi 16:10
@@ -1435,14 +1428,12 @@ mormon 2:27
 mormon 2:28
 mormon 3:2
 mormon 3:4
-mormon 3:7
 mormon 3:11
 mormon 3:14
 mormon 3:15
 mormon 3:17
 mormon 3:20
 mormon 3:21
-mormon 4:4
 mormon 4:9
 mormon 4:11
 mormon 4:12
@@ -1566,8 +1557,6 @@ ether 12:37
 ether 12:39
 ether 12:41
 ether 13:10
-ether 13:11
-ether 13:21
 ether 14:1
 ether 14:2
 ether 14:14
