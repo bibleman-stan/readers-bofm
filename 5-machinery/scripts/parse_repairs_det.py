@@ -108,7 +108,10 @@ def lord_god(by):
         ch.append((G, ext_h, ext_r if ext_h else "root"))
         ch.append((L, G, "compound"))
         for k in _kids(by).get(L, []):                                      # Lord's own dependents move to God
-            if k != G:
+            # (not a case marker on a subject: a case on a subject is a misparsed subordinator - "For the Lord God will
+            # help me", 2 Ne 7:7: 'For' is the clause's mark, the audit's value; atu-method's ruling 2026-12-05: the
+            # convention is about the noun's head only)
+            if k != G and not ((by[k].deprel or "") == "case" and (ext_r or "").startswith(("nsubj", "csubj"))):
                 ch.append((k, G, by[k].deprel))
     return ch
 
@@ -127,6 +130,13 @@ def apply(sent, changes):
 def run(only=None):
     import bofm_generate as g, seam_sim as ss
     entries, failed, found = [], [], {c: 0 for c in CLASSES}
+    # the audit wins on a shared token (atu-method's ruling 2026-12-05): no entry for a token the audit sets. The loader
+    # view these repairs read already carries the audit's values (bofm_generate._apply_audited), so "if it so be" finds
+    # its conditioned clause on the corrected tree (the 1 Ne 14:6 / Jacob 5:8 / Alma 54:22 'so' was placed on the old one)
+    g._AUDITED = None
+    with contextlib.redirect_stderr(io.StringIO()):
+        g.parse_book("omni")                                 # loads the audited list
+    audited = {(bk, cv, r[0], r[1]) for bk, vs in (g._AUDITED or {}).items() for cv, rows in vs.items() for r in rows}
     for book in g.BOOKFILE:
         with contextlib.redirect_stderr(io.StringIO()):
             p = g.parse_book(book)
@@ -153,6 +163,8 @@ def run(only=None):
                     for i, h, r in ch:
                         t = by[i]
                         if str(t.head) == str(h) and t.deprel == r:
+                            continue
+                        if (book, f"{cv[0]}:{cv[1]}", sn, i) in audited:
                             continue
                         entries.append({"case": key, "sent": sn, "id": i, "form": t.form, "head": h, "deprel": r,
                                         "upos": t.upos, "old": {"head": int(t.head or 0), "deprel": t.deprel, "upos": t.upos},
@@ -185,9 +197,32 @@ def main():
     only = a[a.index("--class") + 1] if "--class" in a else None
     entries, failed, found = run(only)
     err = calibrate(found)
+    # must-find: 1 Ne 7:13's 'so' heads its construction ('be' its cop) - by a det entry, or already in the view read (the
+    # parse audit sets that exact shape there, and the audit's tokens take no det entry)
     must = [e for e in entries if e["case"] == "1nephi 7:13" and e["form"] == "so" and e["class"] == "PARSE_IF_IT_SO_BE"]
+    if not must:
+        import bofm_generate as g
+        with contextlib.redirect_stderr(io.StringIO()):
+            s713 = g.parse_book("1nephi")[(7, 13)]
+        must = [t for s in s713 for t in s if t.form == "be" and t.deprel == "cop"
+                and next((x.form for x in s if int(x.id) == int(t.head)), None) == "so"]
     if not err and (only in (None, "PARSE_IF_IT_SO_BE")) and not must:
-        err = "1 Ne 7:13 yields no if-it-so-be repair"
+        err = "1 Ne 7:13: 'so' does not head its if-it-so-be construction"
+    # must-nots (atu-method's ruling 2026-12-05): Lord God never carries a case marker that sits on a subject (a planted
+    # "For the Lord God will help me", 2 Ne 7:7's misparse); 'so' is never placed against the audit (1 Ne 14:6 on token 7,
+    # Jacob 5:8, Alma 54:22 - the audit's own entries, so no det entry at all)
+    class _T:
+        def __init__(s, i, f, h, r):
+            s.id, s.form, s.head, s.deprel, s.upos = i, f, h, r, "X"
+    planted = {1: _T(1, "For", 3, "case"), 2: _T(2, "the", 3, "det"), 3: _T(3, "Lord", 6, "nsubj"), 4: _T(4, "God", 3, "flat"),
+               5: _T(5, "will", 6, "aux"), 6: _T(6, "help", 0, "root")}
+    if not err and any(i == 1 for i, h, r in lord_god(planted)):
+        err = "Lord God carries 'For' (a case marker on a subject)"
+    if not err and not any(i == 2 and h == 4 for i, h, r in lord_god(planted)):
+        err = "Lord God no longer moves 'the' onto 'God' (the convention itself)"
+    for e in entries:
+        if not err and e["form"].lower() == "so" and e["case"] in ("1nephi 14:6", "jacob 5:8", "alma 54:22"):
+            err = f"{e['case']} 'so' gets a det entry ({e['head']}) against the audit's"
     if err:
         print(f"CALIBRATION FAILED - {err}"); sys.exit(2)
     Path(a[0]).write_text(json.dumps({"entries": entries, "failed": failed, "review": []}, ensure_ascii=False, indent=1),

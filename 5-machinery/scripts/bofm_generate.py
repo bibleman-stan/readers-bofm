@@ -262,6 +262,7 @@ def parse_book(book):
                 if key in v0:
                     out[key] = _parse_verse(v0[key])
         _apply_parse_repairs(out)
+        _apply_audited(book, out)
         _stamp_register(book, out)
         return out
     out = _build_parses(read_v0(book))
@@ -269,8 +270,38 @@ def parse_book(book):
     cache.write_text(json.dumps({f"{c}:{v}": [[t.as_list() for t in s] for s in sents]
                                  for (c, v), sents in out.items()}), encoding="utf-8")
     _apply_parse_repairs(out)
+    _apply_audited(book, out)
     _stamp_register(book, out)
     return out
+
+
+_AUDITED = None
+AUDITED_MISMATCH = []          # (book, c:v, sent, id, audited word, parse word): left alone, listed
+
+
+def _apply_audited(book, parsed):
+    """atu-method's ruling on the parse-audit fold (2026-12-05): a load-time repair steps aside on any token an audited
+    entry sets - the audit's value is re-applied after the repairs - and a verse re-parsed live (a Skousen restoration,
+    which the cache never reaches) takes its audited corrections here, as a load-time overlay. The list is
+    data/parses/audited-tokens.json (audited_tokens.py, calibrated there); a token whose word differs is left alone."""
+    global _AUDITED
+    if _AUDITED is None:
+        f = REPO / "data" / "parses" / "audited-tokens.json"
+        _AUDITED = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    for cv, rows in _AUDITED.get(book, {}).items():
+        sents = parsed.get(tuple(int(x) for x in cv.split(":")))
+        if not sents:
+            continue
+        for sn, i, form, h, r, u in rows:
+            if sn >= len(sents):
+                continue
+            t = next((x for x in sents[sn] if int(x.id) == i), None)
+            if t is None or t.form != form:
+                AUDITED_MISMATCH.append((book, cv, sn, i, form, t.form if t is not None else None))
+                continue
+            t.head, t.deprel = h, r
+            if u:
+                t.upos = u
 
 
 def _stamp_register(book, parsed):

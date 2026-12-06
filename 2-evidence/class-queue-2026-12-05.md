@@ -43,7 +43,22 @@ In working order. Each build is default-off, calibrated in-script, and gets a re
 
 **Standing rule (Stan, 2026-12-05):** *"a solid UD is the sine qua non of this project"*. Every reach measured on the uncorrected parse is provisional. W115A, W48_CLAUSE, W115C, W112E, W121, W118 and W119 re-measure after the parse audit's fold, through `l2_overlay_diff.py`, before any clearance.
 
-**FIRST OF ALL: PARSE_FOLD_1NE_ENGINE_MISREADS** (atu-method 975784c, the 1 Nephi fold's two-lens gate, failed).
+**Stage A, the parse-audit fold: DONE 2026-12-05.** Every audit file is in v0-cache, the audit wins over load-time repairs and the a61 overlay on every token it sets (`data/parses/audited-tokens.json`), 1,615 verses are held at their published lines (`5-machinery/scripts/ud-fold-held.txt`), and the published edition is byte-identical. Known gaps: atu-method's ledger, PARSE_FOLD_1NE_ENGINE_MISREADS.known_gaps.
+
+**Queued behind Stage A, in atu-method's order (2026-12-05):**
+
+| # | Item | What is owed |
+|---|---|---|
+| Q1 | W108 part 1 (w108 (b), atu-method a1b3759) | FW-BAR-COMP bars predicate / adjacent extraposed subject (that- / to- / if-clause after anticipatory *it*); *it came to pass* untouched. Must-change Mosiah 9:10, Alma 37:12; must-find 3 Ne 12:27 stays joined (the corrected tree already does it - not a gap, atu-method's ruling). Report the published *if*-clause breaks after anticipatory *it*, and 1 Ne 7:1's break before its apposition |
+| Q2 | W108 part 2 (atu-method 60e0fe5) | S-f resumption between a predicate and its postponed subject licensed at Alma 41:2 only; every other structural candidate to review (must-list 3 Ne 19:2, Alma 7:20, Moroni 8:9, 3 Ne 12:21); never a participant phrase (experiencer / beneficiary, a passive's *by*-agent - must-not 3 Ne 12:27, Alma 40:11 - or a recipient); no comma test |
+| Q3 | m132 (Stan: "skousen's two is better") | Trace why the shipped rules do not build Skousen's two lines at 1 Ne 4:17 (w93 + w96; the break before *for this cause* is an unmotivated S-h); fix the class; report 1 Ne 4:36; W124 must-not: *I knew that …* stays joined |
+| Q4 | m134 counts (PURPOSE_INFINITIVAL_VS_FINITE) | Re-run the purpose length table on the corrected parse; count the sites that changed class (finite / infinitival / not purpose). No build |
+| Q5 | W98 + W101 as ONE frame mechanism (w106 (f), w100 (a), w101 (a); atu-method feb5a1e, 645ee9d) | Every fronted temporal, conditional, causal, concessive or proportional clause joins its main clause below the outer bound, with no content release; past the bound, review (until w103). *And it shall come to pass* as *came* (SEAM_FRAME_FUTURE). Not: purpose, where, save, since, König's three. Must-finds 1 Ne 4:20, Alma 1:2, 1 Ne 2:20, Alma 38:5; Alma 38:2 from the frame rule, not a21. Reach vs the 2026-12-04 w98 reach (288 / 180) with Skousen's and Stan's lines marked |
+| Q6 | The insomuch-as m119 build | Trailing *inasmuch / insomuch as* only (a fronted one joins under Q5); check 2 Ne 9:15's position first |
+| - | w103 (d), w134, w137 (b) | Wait for atu-method's relay; build nothing |
+| - | w133 (a), FW-IU-NOT-ATU | Build nothing new on w84 / w91 prosodic grounds until atu-nlp-wiki re-grounds them |
+
+**PARSE_FOLD_1NE_ENGINE_MISREADS** (atu-method 975784c, the 1 Nephi fold's two-lens gate, failed).
 
 The lenses' tally on the 526e5f8 diff:
 - removed breaks: 92 right, 24 wrong, 20 in doubt;
