@@ -4523,6 +4523,12 @@ def w96_clause(k, by, kids):
 # anticipatory "it" (FW-BAR-COMP's w108 (b): "it is wisdom in God / that"; "it is by faith / that"), the complex subordinators
 # "to the intent that" / "on condition that" (their own bar, l.73), and the speech-frame bar.
 NOUN_APPOS = os.environ.get("SEAM_NOUN_APPOS", "0") == "1"
+# w93 review R04 (1 Ne 11:7, "sign"), split between the two readers and sent to Stan as v4 reader: Stan read it nonrestrictive -
+# "It feels like the sign here has an English equivalent of a colon: (i.e. "[namely] that...")" (Stan 2026-12-06, 22:45Z;
+# atu-method ledger 49120d9). Added with this switch only, so the switch-off build stays the shipped one; at its release the
+# entry moves into the list above
+if NOUN_APPOS:
+    W96_NONRESTRICTIVE.add(("1nephi 11:7", "sign"))
 W93_BOUND = {("1nephi 6:6", "commandment"), ("1nephi 16:5", "hope"), ("2nephi 2:21", "commandment"), ("2nephi 3:7", "commandment"),
              ("mosiah 19:26", "oath"), ("3nephi 4:6", "commandment"), ("3nephi 4:23", "command"), ("3nephi 15:14", "commandment"),
              ("mormon 5:14", "intent")}
@@ -13677,6 +13683,27 @@ def calibrate_new(get):
             on_ = fr_run(bk_, cv_, "oral", "OUTER_CONTENT2", True)
             assert not any(x.startswith(start_) for x in on_), \
                 f"calibration: SEAM_OUTER_CONTENT2 - {bk_} {cv_[0]}:{cv_[1]} must not split at '/ {start_}' ({on_})"
+        # frame test (i), re-keyed (atu-method on noun-appos 7e88bf1): Alma 52:8's must-not moves under SEAM_NOUN_APPOS ("orders
+        # unto him, / that he should retain" opens), so the shape is asserted on a verse that switch does not touch - 2 Ne 30:1
+        # "would not suffer that ye should suppose / that ye are more righteous": the released content seam is refused because
+        # the part after it would end on the fronted frame "except ye shall keep the commandments of God" (advcl on "keep"),
+        # whose head "perish" lies past the part. Taken with FIX2 off, refused with it on, with SEAM_NOUN_APPOS off and on
+        was_na_ = NOUN_APPOS
+        try:
+            for na_ in (False, True):
+                globals()["NOUN_APPOS"] = na_
+                off_ = fr_run("2nephi", (30, 1), "oral", "OUTER_CONTENT2", False)
+                assert any(x.startswith("that ye are more righteous") for x in off_), \
+                    f"calibration: SEAM_OUTER_CONTENT2 - 2 Ne 30:1 must split at '/ that ye are more righteous' with FIX2 off " \
+                    f"(SEAM_NOUN_APPOS {'on' if na_ else 'off'}; the must-not no longer tests the switch: {off_})"
+                OUTER_WHY.clear()
+                on_ = fr_run("2nephi", (30, 1), "oral", "OUTER_CONTENT2", True)
+                assert not any(x.startswith("that ye are more righteous") for x in on_) and any(
+                    k_[0] == "2nephi 30:1" and w_.startswith("SEAM_OUTER_CONTENT2: (i)") for k_, w_ in OUTER_WHY.items()), \
+                    f"calibration: SEAM_OUTER_CONTENT2 - 2 Ne 30:1 must refuse '/ that ye are more righteous' by frame test (i) " \
+                    f"(SEAM_NOUN_APPOS {'on' if na_ else 'off'}: {on_}; {dict(OUTER_WHY)})"
+        finally:
+            globals()["NOUN_APPOS"] = was_na_
         # the frame-line test on its own: Mosiah 22:15 and 3 Ne 10:18 laid out as one line, the released seam refused by it
         for bk_, cv_, before_ in (("mosiah", (22, 15), "that the people of Limhi"), ("3nephi", (10, 18), "that the people of Nephi")):
             lines_, sents_ = get(bk_, cv_)
@@ -13693,7 +13720,8 @@ def calibrate_new(get):
         for x in [x for x in OUTER_REVIEW if x[0] in ("alma 12:28", "alma 45:10", "1nephi 18:25", "alma 37:44", "alma 58:3",
                                                       "helaman 6:26", "alma 61:8", "helaman 3:25", "alma 27:22", "mosiah 22:15",
                                                       "3nephi 10:18", "alma 52:8", "ether 8:15", "mosiah 15:28",
-                                                      "2nephi 31:4", "1nephi 17:33", "3nephi 12:20", "alma 10:22")]:
+                                                      "2nephi 31:4", "1nephi 17:33", "3nephi 12:20", "alma 10:22",
+                                                      "2nephi 30:1")]:
             OUTER_REVIEW.discard(x)      # calibration probes leave no review rows
         OUTER_CONTENT_LOG.clear()
         OUTER_SHUT.clear()
@@ -15155,20 +15183,22 @@ def calibrate_new(get):
             lines_ = [" ".join(lines_)] if joined else list(lines_)
             out_ = simulate(lines_, sents_, band)[0]
             return lines_, sents_, out_
-        # MUST-FIND: 1 Ne 11:7 "for a sign, / that after thou hast beheld" is no longer barred; the clause is right after its
-        # noun (not postponed), so it is the w93 namely review's: the seam is weighed, and the verse goes to review
+        # MUST-FIND: 1 Ne 11:7 "for a sign, / that after thou hast beheld" is no longer barred. Stan read the w93 review's split
+        # R04 nonrestrictive ("[namely] that", 2026-12-06), so it is a reviewed site (W96_NONRESTRICTIVE): no bar, weighed as
+        # nonrestrictive (w96's clause default after its main clause's verb), and this switch sends it to no review
         for band in BANDS:
             sc_, why_, kind_ = na_seam("1nephi", (11, 7), "for a sign,", "that after", band)
-            assert sc_ is not None and kind_ == "review" and any(w.startswith("[w93]") for w in why_), \
-                f"calibration: SEAM_NOUN_APPOS must-find - 1 Ne 11:7 'for a sign, / that after' must go to the w93 review, unbarred ({band}: {sc_}, {kind_}, {why_})"
+            assert sc_ is not None and kind_ == "reviewed" and not any(w.startswith("[w93]") for w in why_) \
+                and not any("[undecided]" in w or "complement is cut" in w for w in why_), \
+                f"calibration: SEAM_NOUN_APPOS must-find - 1 Ne 11:7 'for a sign, / that after' must be a reviewed nonrestrictive seam, unbarred ({band}: {sc_}, {kind_}, {why_})"
             lines_, sents_, out_ = na_lay("1nephi", (11, 7), band, joined=True)
             assert "for a sign, / that after" in " / ".join(out_), \
                 f"calibration: SEAM_NOUN_APPOS must-find - 1 Ne 11:7 joined must break 'for a sign, / that after' ({band}: {out_})"
             NOUN_APPOS_SEEN.clear(); NOUN_APPOS_REVIEW.clear()
             na_lay("1nephi", (11, 7), band, joined=True)
-            assert noun_appos_review(lines_, sents_, band, out_) and ("1nephi 11:7", band) in NOUN_APPOS_REVIEW, \
-                f"calibration: SEAM_NOUN_APPOS must-find - 1 Ne 11:7 must land on review ({band})"
-        res_.append("FIND-REVIEW 1nephi 11:7")
+            assert not noun_appos_review(lines_, sents_, band, out_) and ("1nephi 11:7", band) not in NOUN_APPOS_REVIEW, \
+                f"calibration: SEAM_NOUN_APPOS must-find - 1 Ne 11:7 is reviewed: this switch must not send it to review ({band})"
+        res_.append("FIND-REVIEWED 1nephi 11:7")
         # refuted bars (bar-comp packets): the complement-cut bar no longer fires at 2 Ne 31:18 (review) or Alma 60:29 (w120:
         # postponed past "is now at hand", S-a - the break is taken, and the verse is not held)
         sc_, why_, kind_ = na_seam("2nephi", (31, 18), "which he hath made,", "that if ye")
