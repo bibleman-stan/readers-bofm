@@ -378,3 +378,7 @@ Read-only triage. The verse list and Skousen's sides stay local, never committed
 - **Already on their own tracks: 6.** UNLICENSED_INPUT_BREAK 2, W98 1, SERIES_LAYOUT 1, PASSIVE_AGENT_CUT 1, plus one w54 frame join lost as the knock-on of the ccomp misread.
 - **No rule yet (to the wiki as theory): 4.** w108 kin (an extraposed if-clause), phrasal for + NP purpose, S-h before "according to" at 18 words, and apposition on a pronoun. The second and third bear on w114.
 - **a61 round items:** an address read as nsubj ("my beloved brethren"); "Farewell" tagged PROPN; an until-clause hung on the frame verb.
+
+## Held-verse residuals: publish when the hold lifts (atu-method 2026-12-06)
+
+- **Alma 46:21**: a lone "or, in other words," line in v5. The engine already joins it ("or, in other words, if they should transgress …"), but the verse is held (switch-gate, ud-fold, engine review). It publishes when its holds lift and the verse is gated. No override, no pin (not Stan's line), no gated-lines route (atu-method: one verse does not justify a §7.3-audited new route; revisit if such residuals pile up).
