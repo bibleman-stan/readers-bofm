@@ -29,7 +29,7 @@ seam, so the line is now:
 > the king of the Lamanites sent an epistle unto me, which gave unto me to know that they were preparing to come again to battle against us. (27 words, 38 syllables)
 
 **The scored reason** (every seam in that line): */ which* `[undecided]` "a relative may define its noun or describe it"
-(l.2251; *which* + an indefinite head, *an epistle*, with no a70 call on record in `describe-identify.json`); */ to know*
+(l.2251; *which* + an indefinite head, *an epistle*, with no a70 call on record in `data/text-files/v3-adjudication/describe-identify.json`); */ to know*
 barred (a verb from the complement after its object); */ that they were* barred (a speech frame - *gave … to know*); */ to
 come* barred (a verb chain). The line is past the bound (`pressure` l.237 returns None: forced), but no seam is left, so
 `split_line` returns it whole (l.4912) - and publishes it, with no review.
@@ -44,7 +44,7 @@ verse (w102 (2)); every other long line with no seam is published long.
 it). Plus an a70 call owed: the relative *which gave unto me to know …* on *an epistle* has no describe / identify verdict; if
 the two readers find it describing, the seam before *which* is an S-c the forced split may take (both parts predicate).
 
-**Fix: SEAM_OUTER_ATU** (default off). Past the bound, a line with no complete-ATU seam goes to review (`review-held.txt`,
+**Fix: SEAM_OUTER_ATU** (default off). Past the bound, a line with no complete-ATU seam goes to review (the build's review-held output,
 which `publish_edition.hold_drift` reads), its published layout kept. With it on: Mormon 3:4 is reviewed in both bands; the
 published lines (…*to come again / to battle against us.*) stay until the a70 call or Stan. **Route:** the relative to the
 a70 readers (`describe_queue.py`).
@@ -230,13 +230,13 @@ The full run with the shipped switches stopped in calibration at this branch's b
 published text no longer ends a line on 'how' (re-anchor)"*. d8e4007 shipped LINEEND_LONE, so v5 now carries its lines for 2 Ne
 30:4, Alma 58:34 and Hel 2:8, and the must-find read the break from v5. The check now falls back to the generator's input break
 (which still ends on the word) when v5 has taken the switch's line. Calibration-only: the default build is byte-identical to
-d8e4007's (both bands, `review-held.txt`, `split-drops.txt`, `changed-*.json`; d8e4007 run in reach mode past the conflict). Only `summary.json`'s aside counter differs (refused 180 -> 184, licensed 100 -> 104): it counts calibration probes too, and the reach-mode run skipped every calibration after the conflict.
+d8e4007's (both bands, the build's review-held output, the build's split-drops output, `changed-*.json`; d8e4007 run in reach mode past the conflict). Only the build's summary output's aside counter differs (refused 180 -> 184, licensed 100 -> 104): it counts calibration probes too, and the reach-mode run skipped every calibration after the conflict.
 
 ## Reach (all three switches on, against the default build; verse names only)
 
-Measured on the shipped flags plus the three switches, read-aloud band unless noted. "Held" = on `ud-fold-held.txt`. Every changed verse's before / after lines, the switch logs and the scripts: `bom-reader-private/02-research/fold-regate-held-traces-2026-12-05/` (`reach.txt`, `outer-review.txt`, `gap-floor.txt`, `para-frame.txt`, `site_scan.txt`).
+Measured on the shipped flags plus the three switches, read-aloud band unless noted. "Held" = on `ud-fold-held.txt`. Every changed verse's before / after lines, the switch logs and the scripts: `bom-reader-private/02-research/fold-regate-held-traces-2026-12-05/` (the build's reach output, the build's outer-review output, the build's gap-floor output, the build's para-frame output, the build's site_scan output).
 
-**SEAM_OUTER_ATU** - the big one, and FW-SIZE-OUTER says so (*"the cost is accepted: more long lines in review"*). 617 verses go to review (`review-held.txt` empty -> 617; 291 of them already on the UD-fold hold, 326 new).
+**SEAM_OUTER_ATU** - the big one, and FW-SIZE-OUTER says so (*"the cost is accepted: more long lines in review"*). 617 verses go to review (the build's review-held output empty -> 617; 291 of them already on the UD-fold hold, 326 new).
 A review keeps the published layout at publish, so a reviewed verse's built lines do not reach v5. 2,011 verse-bands had at
 least one licensed seam shut past the bound. Verses whose layout changes WITHOUT going to review (a shut seam let a different
 one be taken): 36 (17 not held): 1 Ne 3:24, 1 Ne 22:3, 2 Ne 3:24, Jacob 3:11, Alma 12:4, Alma 16:18, Alma 27:24, Alma 35:15, Alma 52:17, Hel 3:3, Hel 3:13, Hel 9:10, Hel 16:5, 3 Ne 6:28, Mormon 2:8, Mormon 8:37, Ether 13:18; held: 2 Ne 31:13, 2 Ne 31:21, Jacob 2:2, Jacob 2:7, Mosiah 3:11, Mosiah 15:21, Mosiah 25:13, Alma 1:30, Alma 7:20, Alma 11:44, Alma 34:33, Alma 49:27, Alma 49:28, Alma 51:6, 3 Ne 16:7, 3 Ne 17:9, Mormon 3:21, Mormon 5:15, Mormon 9:20. Samples: 1 Ne 3:24 joins *…our gold, and our silver, and all
@@ -281,7 +281,7 @@ mormon {'oral': 3725, 'silent': 2981}
 ether {'oral': 3969, 'silent': 3173}
 moroni {'oral': 4068, 'silent': 3251}
 SEAM_LONE_WORD: 0 lone conjunctive adverbs / one-word verbs logged (not barred)
-SEAM_OUTER_ATU: 617 verses with a read-aloud line past the bound and no complete-ATU seam (review, layout kept; outer-review.txt); 2011 verse-bands had a licensed seam shut
+SEAM_OUTER_ATU: 617 verses with a read-aloud line past the bound and no complete-ATU seam (review, layout kept; the build's outer-review output); 2011 verse-bands had a licensed seam shut
 SEAM_GAP_FLOOR: a single-remnant conjunct barred a seam at 76 sites in 67 verses
 SEAM_PARA_FRAME: the parataxis speech-frame bar stood aside at 14 sites in 14 verses
 SPLIT_DROPS: 4 chosen breaks the layout could not take, in 4 verses: ['3nephi 6:17', 'alma 11:25', 'alma 42:19', 'enos 1:23']
