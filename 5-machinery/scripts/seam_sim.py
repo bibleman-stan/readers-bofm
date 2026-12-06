@@ -4672,6 +4672,12 @@ def w96_clause(k, by, kids):
 # anticipatory "it" (FW-BAR-COMP's w108 (b): "it is wisdom in God / that"; "it is by faith / that"), the complex subordinators
 # "to the intent that" / "on condition that" (their own bar, l.73), and the speech-frame bar.
 NOUN_APPOS = os.environ.get("SEAM_NOUN_APPOS", "0") == "1"
+# w93 review R04 (1 Ne 11:7, "sign"), split between the two readers and sent to Stan as v4 reader: Stan read it nonrestrictive -
+# "It feels like the sign here has an English equivalent of a colon: (i.e. "[namely] that...")" (Stan 2026-12-06, 22:45Z;
+# atu-method ledger 49120d9). Added with this switch only, so the switch-off build stays the shipped one; at its release the
+# entry moves into the list above
+if NOUN_APPOS:
+    W96_NONRESTRICTIVE.add(("1nephi 11:7", "sign"))
 W93_BOUND = {("1nephi 6:6", "commandment"), ("1nephi 16:5", "hope"), ("2nephi 2:21", "commandment"), ("2nephi 3:7", "commandment"),
              ("mosiah 19:26", "oath"), ("3nephi 4:6", "commandment"), ("3nephi 4:23", "command"), ("3nephi 15:14", "commandment"),
              ("mormon 5:14", "intent")}
@@ -4679,6 +4685,23 @@ NOUN_APPOS_LOG = set()          # (verse, band, kind, noun, clause head)
 NOUN_APPOS_SEEN = set()         # (verse, band): a review site was met
 NOUN_APPOS_REVIEW = set()       # (verse, band): lifting a review site's bar changed the lines - review (review-held.txt)
 NOUN_APPOS_HOLD = False         # the counterfactual: review sites keep the bar they had
+# SEAM_NOUN_APPOS_V2 (default off; a sub-switch of SEAM_NOUN_APPOS; class NOUN_APPOS_TIME_RELATIVE, atu-method gates sec. 32,
+# 2026-12-06, all four lenses): in "the time / day cometh that …" the that-clause is a relative of time with an adverbial gap
+# ("the time [when] …"; the corpus writes it with "when", Alma 40:10), not the noun's content - it fails FW-BAR-REL's namely /
+# that is test, so w120's "no defining lean" does not reach it; a clause-final one is w87 (b)'s defining-lean seam, weighed, not
+# settled here. So a head noun among time / day / hour / season - the head the clause belongs to, the subject where the clause
+# hangs on a copular predicate ("the time is now at hand, / that") - is kept out of every kind: its bar stays as it was before
+# the switch. The closed set is atu-method's specification (gates sec. 32), not a list grown here
+NOUN_APPOS_V2 = NOUN_APPOS and os.environ.get("SEAM_NOUN_APPOS_V2", "0") == "1"
+NOUN_APPOS_TIME_HEADS = {"time", "day", "hour", "season"}
+
+
+def noun_appos_time_head(n):
+    """SEAM_NOUN_APPOS_V2: the noun is one of gates sec. 32's time / day heads (lemma, or the form less a plural s)"""
+    lem = (n.lemma or n.form or "").lower()
+    return lem in NOUN_APPOS_TIME_HEADS or lem.rstrip("s") in NOUN_APPOS_TIME_HEADS
+
+
 NOUN_APPOS_LIFTED = set()       # id() of the "that" token at a seam whose bar the class lifted (a21's join does not reach it)
 
 
@@ -4711,11 +4734,17 @@ def noun_appos_kind(k, by, kids, i):
     if lo != i:
         return None
     head_ = by[g_].head and int(by[g_].head) in by and int(by[g_].head)
+    host_, post_ = g_, None             # the head noun the clause belongs to
     if r_(g_) == "nsubj" and head_ and g_ < head_ < i:
-        return "postponed"              # w120: "the time cometh / that"
-    if any(r_(c) == "cop" for c in kids.get(g_, [])) and any(
-            r_(c) == "nsubj" and by[c].upos in ("NOUN", "PROPN") and c < g_ for c in kids.get(g_, [])):
-        return "postponed"              # w120: "the time is now at hand, / that"
+        post_ = "postponed"             # w120: "the voice of the Lord came unto my father, / that"
+    else:
+        subj_ = [c for c in kids.get(g_, []) if r_(c) == "nsubj" and by[c].upos in ("NOUN", "PROPN") and c < g_]
+        if subj_ and any(r_(c) == "cop" for c in kids.get(g_, [])):
+            post_, host_ = "postponed", subj_[0]    # w120: "the time is now at hand, / that" - the head is the subject
+    if NOUN_APPOS_V2 and noun_appos_time_head(by[host_]):
+        return "time-relative"          # atu-method gates sec. 32: a relative of time, not an appositive - its bar stands
+    if post_:
+        return post_
     lem = (by[g_].lemma or by[g_].form or "").lower()
     keys = {(CURRENT_VERSE, lem), (CURRENT_VERSE, lem.rstrip("s"))}
     if keys & W93_BOUND:
@@ -4729,8 +4758,8 @@ def noun_appos_open(k, by, kids, i, wts):
     """SEAM_NOUN_APPOS at a bar on the seam before token i: True where the class lifts the bar (logged; a review site is
     noted for the review check), False where the bar stands."""
     kind = noun_appos_kind(k, by, kids, i)
-    if kind is None or kind == "bound":
-        if kind == "bound":
+    if kind in (None, "bound", "time-relative"):
+        if kind is not None:
             NOUN_APPOS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", kind, by[int(by[k].head)].form or "", by[k].form or ""))
         return False
     if kind == "review":
@@ -13951,6 +13980,27 @@ def calibrate_new(get):
             on_ = fr_run(bk_, cv_, "oral", "OUTER_CONTENT2", True)
             assert not any(x.startswith(start_) for x in on_), \
                 f"calibration: SEAM_OUTER_CONTENT2 - {bk_} {cv_[0]}:{cv_[1]} must not split at '/ {start_}' ({on_})"
+        # frame test (i), re-keyed (atu-method on noun-appos 7e88bf1): Alma 52:8's must-not moves under SEAM_NOUN_APPOS ("orders
+        # unto him, / that he should retain" opens), so the shape is asserted on a verse that switch does not touch - 2 Ne 30:1
+        # "would not suffer that ye should suppose / that ye are more righteous": the released content seam is refused because
+        # the part after it would end on the fronted frame "except ye shall keep the commandments of God" (advcl on "keep"),
+        # whose head "perish" lies past the part. Taken with FIX2 off, refused with it on, with SEAM_NOUN_APPOS off and on
+        was_na_ = NOUN_APPOS
+        try:
+            for na_ in (False, True):
+                globals()["NOUN_APPOS"] = na_
+                off_ = fr_run("2nephi", (30, 1), "oral", "OUTER_CONTENT2", False)
+                assert any(x.startswith("that ye are more righteous") for x in off_), \
+                    f"calibration: SEAM_OUTER_CONTENT2 - 2 Ne 30:1 must split at '/ that ye are more righteous' with FIX2 off " \
+                    f"(SEAM_NOUN_APPOS {'on' if na_ else 'off'}; the must-not no longer tests the switch: {off_})"
+                OUTER_WHY.clear()
+                on_ = fr_run("2nephi", (30, 1), "oral", "OUTER_CONTENT2", True)
+                assert not any(x.startswith("that ye are more righteous") for x in on_) and any(
+                    k_[0] == "2nephi 30:1" and w_.startswith("SEAM_OUTER_CONTENT2: (i)") for k_, w_ in OUTER_WHY.items()), \
+                    f"calibration: SEAM_OUTER_CONTENT2 - 2 Ne 30:1 must refuse '/ that ye are more righteous' by frame test (i) " \
+                    f"(SEAM_NOUN_APPOS {'on' if na_ else 'off'}: {on_}; {dict(OUTER_WHY)})"
+        finally:
+            globals()["NOUN_APPOS"] = was_na_
         # the frame-line test on its own: Mosiah 22:15 and 3 Ne 10:18 laid out as one line, the released seam refused by it
         for bk_, cv_, before_ in (("mosiah", (22, 15), "that the people of Limhi"), ("3nephi", (10, 18), "that the people of Nephi")):
             lines_, sents_ = get(bk_, cv_)
@@ -13967,7 +14017,8 @@ def calibrate_new(get):
         for x in [x for x in OUTER_REVIEW if x[0] in ("alma 12:28", "alma 45:10", "1nephi 18:25", "alma 37:44", "alma 58:3",
                                                       "helaman 6:26", "alma 61:8", "helaman 3:25", "alma 27:22", "mosiah 22:15",
                                                       "3nephi 10:18", "alma 52:8", "ether 8:15", "mosiah 15:28",
-                                                      "2nephi 31:4", "1nephi 17:33", "3nephi 12:20", "alma 10:22")]:
+                                                      "2nephi 31:4", "1nephi 17:33", "3nephi 12:20", "alma 10:22",
+                                                      "2nephi 30:1")]:
             OUTER_REVIEW.discard(x)      # calibration probes leave no review rows
         OUTER_CONTENT_LOG.clear()
         OUTER_SHUT.clear()
@@ -15429,20 +15480,22 @@ def calibrate_new(get):
             lines_ = [" ".join(lines_)] if joined else list(lines_)
             out_ = simulate(lines_, sents_, band)[0]
             return lines_, sents_, out_
-        # MUST-FIND: 1 Ne 11:7 "for a sign, / that after thou hast beheld" is no longer barred; the clause is right after its
-        # noun (not postponed), so it is the w93 namely review's: the seam is weighed, and the verse goes to review
+        # MUST-FIND: 1 Ne 11:7 "for a sign, / that after thou hast beheld" is no longer barred. Stan read the w93 review's split
+        # R04 nonrestrictive ("[namely] that", 2026-12-06), so it is a reviewed site (W96_NONRESTRICTIVE): no bar, weighed as
+        # nonrestrictive (w96's clause default after its main clause's verb), and this switch sends it to no review
         for band in BANDS:
             sc_, why_, kind_ = na_seam("1nephi", (11, 7), "for a sign,", "that after", band)
-            assert sc_ is not None and kind_ == "review" and any(w.startswith("[w93]") for w in why_), \
-                f"calibration: SEAM_NOUN_APPOS must-find - 1 Ne 11:7 'for a sign, / that after' must go to the w93 review, unbarred ({band}: {sc_}, {kind_}, {why_})"
+            assert sc_ is not None and kind_ == "reviewed" and not any(w.startswith("[w93]") for w in why_) \
+                and not any("[undecided]" in w or "complement is cut" in w for w in why_), \
+                f"calibration: SEAM_NOUN_APPOS must-find - 1 Ne 11:7 'for a sign, / that after' must be a reviewed nonrestrictive seam, unbarred ({band}: {sc_}, {kind_}, {why_})"
             lines_, sents_, out_ = na_lay("1nephi", (11, 7), band, joined=True)
             assert "for a sign, / that after" in " / ".join(out_), \
                 f"calibration: SEAM_NOUN_APPOS must-find - 1 Ne 11:7 joined must break 'for a sign, / that after' ({band}: {out_})"
             NOUN_APPOS_SEEN.clear(); NOUN_APPOS_REVIEW.clear()
             na_lay("1nephi", (11, 7), band, joined=True)
-            assert noun_appos_review(lines_, sents_, band, out_) and ("1nephi 11:7", band) in NOUN_APPOS_REVIEW, \
-                f"calibration: SEAM_NOUN_APPOS must-find - 1 Ne 11:7 must land on review ({band})"
-        res_.append("FIND-REVIEW 1nephi 11:7")
+            assert not noun_appos_review(lines_, sents_, band, out_) and ("1nephi 11:7", band) not in NOUN_APPOS_REVIEW, \
+                f"calibration: SEAM_NOUN_APPOS must-find - 1 Ne 11:7 is reviewed: this switch must not send it to review ({band})"
+        res_.append("FIND-REVIEWED 1nephi 11:7")
         # refuted bars (bar-comp packets): the complement-cut bar no longer fires at 2 Ne 31:18 (review) or Alma 60:29 (w120:
         # postponed past "is now at hand", S-a - the break is taken, and the verse is not held)
         sc_, why_, kind_ = na_seam("2nephi", (31, 18), "which he hath made,", "that if ye")
@@ -15451,6 +15504,12 @@ def calibrate_new(get):
         res_.append("REFUTED-REVIEW 2nephi 31:18")
         for band in BANDS:
             sc_, why_, kind_ = na_seam("alma", (60, 29), "now at hand,", "that except", band)
+            if NOUN_APPOS_V2:
+                # gates sec. 32: the head is "time" (the subject of "is now at hand"), a relative of time - its bar stands as
+                # before the switch (the bar's complement-cut label stays the one the bar-comp packet refuted)
+                assert sc_ is None and kind_ == "time-relative", \
+                    f"calibration: SEAM_NOUN_APPOS_V2 - Alma 60:29 'at hand, / that except' is a time relative, barred as before ({band}: {sc_}, {kind_}, {why_})"
+                continue
             assert sc_ is not None and kind_ == "postponed", \
                 f"calibration: SEAM_NOUN_APPOS - Alma 60:29 'at hand, / that except' is w120's S-a ({band}: {sc_}, {kind_}, {why_})"
             lines_, sents_, out_ = na_lay("alma", (60, 29), band)
@@ -15458,7 +15517,40 @@ def calibrate_new(get):
             na_lay("alma", (60, 29), band)
             assert "now at hand, / that except" in " / ".join(out_) and not noun_appos_review(lines_, sents_, band, out_), \
                 f"calibration: SEAM_NOUN_APPOS - Alma 60:29 must break 'at hand, / that except', unheld ({band}: {out_})"
-        res_.append("REFUTED-SA alma 60:29")
+        res_.append("TIME-BARRED alma 60:29" if NOUN_APPOS_V2 else "REFUTED-SA alma 60:29")
+        # SEAM_NOUN_APPOS_V2 (atu-method gates sec. 32, NOUN_APPOS_TIME_RELATIVE). MUST-FIND: the released postponed appositives
+        # on content nouns keep their layout (V2 changes nothing there). MUST-NOT: the 18 kept verses, whose head is time / day,
+        # lay out as with SEAM_NOUN_APPOS off - the engine no longer makes the rejected break. Both bands
+        if NOUN_APPOS_V2:
+            def na_three(bk, cv, band):
+                out3_ = {}
+                for nm_, na_, v2_ in (("off", False, False), ("on", True, False), ("v2", True, True)):
+                    globals()["NOUN_APPOS"], globals()["NOUN_APPOS_V2"] = na_, v2_
+                    try:
+                        out3_[nm_] = na_lay(bk, cv, band)[2]
+                    finally:
+                        globals()["NOUN_APPOS"], globals()["NOUN_APPOS_V2"] = True, True
+                return out3_
+            for bk, cv, brk_ in (("1nephi", (18, 5), "unto my father, / that we should arise"),
+                                 ("alma", (45, 19), "in the church / that he was taken up"),
+                                 ("3nephi", (1, 25), "came unto them / that it must be fulfilled")):
+                for band in BANDS:
+                    o3_ = na_three(bk, cv, band)
+                    assert o3_["v2"] == o3_["on"], \
+                        f"calibration: SEAM_NOUN_APPOS_V2 must-find - {bk} {cv} keeps its released layout ({band}: {o3_['v2']} vs {o3_['on']})"
+                    if band == "oral":
+                        assert brk_ in " / ".join(o3_["v2"]), \
+                            f"calibration: SEAM_NOUN_APPOS_V2 must-find - {bk} {cv} keeps '{brk_}' ({o3_['v2']})"
+                res_.append(f"V2-FIND {bk} {cv[0]}:{cv[1]}")
+            for bk, cv in (("1nephi", (22, 15)), ("1nephi", (22, 16)), ("1nephi", (22, 19)), ("1nephi", (22, 24)),
+                           ("2nephi", (27, 11)), ("jacob", (3, 4)), ("jacob", (5, 77)), ("mosiah", (15, 28)), ("alma", (5, 31)),
+                           ("alma", (5, 36)), ("alma", (9, 28)), ("helaman", (13, 20)), ("helaman", (13, 31)), ("mormon", (8, 41)),
+                           ("ether", (3, 21)), ("ether", (4, 16)), ("ether", (8, 26)), ("moroni", (10, 27))):
+                for band in BANDS:
+                    o3_ = na_three(bk, cv, band)
+                    assert o3_["v2"] == o3_["off"], \
+                        f"calibration: SEAM_NOUN_APPOS_V2 must-not - {bk} {cv} must lay out as with SEAM_NOUN_APPOS off ({band}: {o3_['v2']} vs {o3_['off']})"
+            res_.append("V2-NOT 18 kept verses = switch-off layout")
         # MUST-NOT (m92): no review removes a Stan break - Mosiah 18:10 "a covenant with him, / that ye will serve him" keeps
         # its break in both bands
         for band in BANDS:
@@ -16947,7 +17039,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -17299,6 +17391,16 @@ def main():
         {v for v, b in (x for x in W102_REVIEW | W108B_REVIEW | OUTER_REVIEW | {(r[0], r[1]) for r in FRAME_WHETHER}
                         | W142_REVIEW | BAR_ADDRESS_REVIEW | W124_REVIEW if x[0]) if b == "oral"}
         | {v for v, b in NOUN_APPOS_REVIEW if v})), encoding="utf-8")
+    # SEAM_NOUN_APPOS's run report (7e88bf1; lost from main's hand-merge at e2450be, restored): every site by kind, and the
+    # verses its review holds
+    if NOUN_APPOS:
+        rows = sorted({r for r in NOUN_APPOS_LOG if r[0]}, key=str)
+        rv_ = sorted({r for r in NOUN_APPOS_REVIEW if r[0]}, key=str)
+        (out_dir / "noun-appos.txt").write_text("".join("\t".join(r) + "\n" for r in rows)
+                                                + "".join(f"{v}\t{b}\treview-held\n" for v, b in rv_), encoding="utf-8")
+        print("SEAM_NOUN_APPOS: " + ", ".join(f"{k} {len({(r[0], r[1]) for r in rows if r[2] == k})} verse-bands"
+                                              for k in ("postponed", "review", "reviewed", "bound", "time-relative"))
+              + f"; {len({v for v, b in rv_})} verses to review, either band (review-held.txt; noun-appos.txt)")
     if W135:
         rows = sorted({r for r in W135_LOG if r[0]}, key=str)
         (out_dir / "w135-log.txt").write_text("\n".join("\t".join(map(str, r)) for r in rows) + "\n", encoding="utf-8")
