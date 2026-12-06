@@ -2805,6 +2805,31 @@ W121 = os.environ.get("SEAM_W121", "0") == "1"
 W118 = os.environ.get("SEAM_W118", "0") == "1"
 W118_JD = -2
 _PRON12 = {"i", "me", "we", "us", "thou", "thee", "ye", "you"}
+# SEAM_W130 (default off): w130 / w126 - below the outer bound a trailing adjunct phrase that predicates nothing joins its
+# line (a join, not a retype; FW-KEEP-SCOPE, atu-method 9a68c8c / 772986d)
+W130 = os.environ.get("SEAM_W130", "0") == "1"
+_W130_AMP = {"especially", "even", "yea", "namely"}   # the engine's own amplifier list (w53, a1): never joined by w130
+
+
+def _w130_phrase(w2, h, by, kids):
+    """The second side is exactly a trailing adjunct phrase that predicates nothing: every word of it lies in the subtree of
+    the unit head h, h is an adjunct (obl / advmod / nmod) of a word on the first side, and nothing in it predicates - no
+    verb or auxiliary, no clause relation (w9, as w115 (a) applies it: a complement that predicates nothing cannot stand)."""
+    ids2 = [int(x.id) for x in w2 if x.upos != "PUNCT" and str(x.id).isdigit() and by.get(int(x.id)) is x]
+    if not ids2 or h not in by:
+        return False
+    sub_, st_ = {h}, list(kids.get(h, []))
+    while st_:
+        d_ = st_.pop(); sub_.add(d_); st_ += kids.get(d_, [])
+    if not set(ids2) <= sub_ or (by[h].deprel or "").split(":")[0] not in ("obl", "advmod", "nmod"):
+        return False
+    if not by[h].head or int(by[h].head) >= min(ids2):
+        return False                    # it must hang on a word of the line before
+    return not any(by[j].upos in ("VERB", "AUX") or (by[j].deprel or "").split(":")[0] in (
+        "nsubj", "csubj", "acl", "advcl", "ccomp", "xcomp", "parataxis", "cop") for j in sub_ if j != h) \
+        and by[h].upos not in ("VERB", "AUX")
+
+
 # SEAM_W119 (default off): w119 - 'liken … unto / like unto' is an obligatory prepositional complement (graded list)
 W119 = os.environ.get("SEAM_W119", "0") == "1"
 W121_JD = -3        # Croft-1995 Table 12 p.861: 91% (135 of 149) whole (atu-method 736d123); a calibration start
@@ -4027,6 +4052,15 @@ def score(v, a, o, b, tys, s, i):
     sc, why = max(rank, 1), [f"{'/'.join(sorted(tys))} rank {rank}"]
     if w99_ and w99_[0] == "final":
         sc -= W99_LEAN; why.append(f"[w99 / w87 (b)] a before / after defining a time noun, ending its clause: the defining lean (-{W99_LEAN})")
+    # SEAM_W130 (w130 / w126): below the outer bound, a trailing adjunct phrase that predicates nothing is not broken off
+    # on length or seam typing alone - unless a motivation of its own fires there (D4, D5, a new referent, S-f, S-c)
+    if W130 and len([x for x in v.toks(a, b) if x.upos != "PUNCT"]) <= OUTER and _w130_phrase(w2, h, by, kids):
+        w0_ = (w2[0].form or "").lower()
+        excl_ = (tys & {"S-c", "S-f"}) or w0_ in _W130_AMP or " ".join((x.form or "").lower() for x in w2[:2]) == "or rather" \
+            or (w0_ not in ("and", "but", "or") and w0_ == (w1[0].form or "").lower()) \
+            or any((x.form or "").lower() in ("a", "an") and (x.deprel or "") == "det" for x in w2[:4])
+        if not excl_:
+            return None, 0, ["[w130] a trailing adjunct phrase that predicates nothing joins its line (below the outer bound)"]
     for d, r in wts:
         sc += d; why.append(r)
     if short_side:
@@ -6244,6 +6278,40 @@ def calibrate_new(get):
                 g_ = by_.get(int(x_.head)) if x_.head else None
                 if (x_.deprel or "") == "appos" and g_ is not None and g_.upos == "PRON":
                     assert (g_.form or "").lower() not in _PRON12, "calibration: SEAM_W118 - 1 Ne 20:17's appositive is on a 3rd-person head"
+    # SEAM_W130: 1 Ne 3:24 'engraven / upon the plates of brass' and Alma 50:39 '/ in the stead of his father' joined; no
+    # ANCHORS_SPLIT break lost (both bands)
+    if W130:
+        # 1 Ne 3:24's line is 32 words, past the outer bound, where w130 does not act (the forced split picks there,
+        # FORCED_SPLIT_RANK_FIRST / W102): its w126 join is asserted below the bound, on the 19-word span it heads
+        lines_, sents_ = get("1nephi", (3, 24))
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = "1nephi 3:24"; globals()["CURRENT_BAND"] = "oral"
+        v_ = Verse([j_], sents_)
+        a_ = len(al(j_[:j_.index("and desired him")])); b_ = len(al(j_[:j_.index("plates of brass,") + len("plates of brass,")]))
+        o_up = len(al(j_[:j_.index("upon the plates of brass")]))
+        pieces_ = split_line(v_, a_, b_, "oral")
+        globals()["CURRENT_VERSE"] = None
+        assert not any(pa == o_up for pa, pb, _ in pieces_[1:]), f"calibration: SEAM_W130 - 1 Ne 3:24 'engraven / upon' must join below the bound ({pieces_})"
+        for bk_, cv_, phrase_ in (("alma", (50, 39), "in the stead of his father"),):
+            globals()["CURRENT_VERSE"] = f"{bk_} {cv_[0]}:{cv_[1]}"; globals()["CURRENT_BAND"] = "oral"
+            out_ = [x.strip() for x in simulate(*get(bk_, cv_), "oral")[0]]
+            globals()["CURRENT_VERSE"] = None
+            assert not any(al(x).startswith(al(phrase_)) for x in out_), \
+                f"calibration: SEAM_W130 - {bk_} {cv_} '/ {phrase_}' must join (oral: {out_})"
+        for (bk_, cv_), layouts_ in ANCHORS_SPLIT.items():
+            for band_ in BANDS:
+                globals()["CURRENT_VERSE"] = f"{bk_} {cv_[0]}:{cv_[1]}"; globals()["CURRENT_BAND"] = band_
+                on_ = [al(x) for x in simulate(*get(bk_, cv_), band_)[0]]
+                globals()["W130"] = False
+                try:
+                    off_ = [al(x) for x in simulate(*get(bk_, cv_), band_)[0]]
+                finally:
+                    globals()["W130"] = True
+                globals()["CURRENT_VERSE"] = None
+                for ph_ in {p for L_ in layouts_ for p in L_}:
+                    if any(x.startswith(al(ph_)) for x in off_):
+                        assert any(x.startswith(al(ph_)) for x in on_), \
+                            f"calibration: SEAM_W130 - the anchor break '/ {ph_}' at {bk_} {cv_} must stay ({band_})"
     # SEAM_M119_BECAUSE: 3 Ne 10:15 '/ because they testified' is an m119 site; Mosiah 8:13 'look / for that' stays a particle
     if M119_BECAUSE:
         def site_(bk, cv, word, prev_form):
