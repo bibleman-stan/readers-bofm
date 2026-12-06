@@ -122,6 +122,12 @@ def hold_drift(folder):
     if uf.exists():
         holds.update({k.strip(): "UD fold: lines held until gated (atu-method staged fold)"
                       for k in uf.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
+    # a shipped switch set's verses the gate did not release (atu-method's release rule, 2026-12-06: "every other changed
+    # verse is held at its current published lines") - written by switch_gate_hold.py, one 'book c:v' per line
+    sg = REPO / "5-machinery/scripts/switch-gate-held.txt"
+    if sg.exists():
+        holds.update({k.strip(): "switch gate: changed by a shipped switch, not released (held at published lines)"
+                      for k in sg.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
     for key in holds:
         _restore(folder, key)
         done.append(key)
