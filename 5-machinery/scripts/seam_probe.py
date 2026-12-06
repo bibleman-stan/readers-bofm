@@ -135,8 +135,7 @@ def gapped_conjoin(k, by, kids):
     ks = kids.get(k, [])
     if any(rel_(c) in ("cop", "aux") for c in ks) or not any(rel_(c) == "orphan" for c in ks):
         return False
-    if (t.form or "").lower() in APPENDED_DEM and t.upos == "PRON" and not any(
-            rel_(c) not in ("cc", "punct", "det", "orphan", "advmod") for c in ks):
+    if appended_clause(k, by, kids):          # w146 (a)(1)'s appended clause - the one detector, shared with SEAM_W146
         return False
     g_ = int(t.head)
     pred = lambda x: by[x].upos in ("VERB", "AUX") or any(rel_(c) == "cop" for c in kids.get(x, []))
@@ -220,15 +219,12 @@ def clause_conjunct(k, by, kids):
 COMPLEMENT_W146 = None
 # SEAM_W146 part appended: seam_sim sets this True - w146 (a)(1)'s appended clause is a clause conjunct (S-a)
 APPENDED_S_A = False
-# atu-nlp-wiki w146 (a)(1)'s own words: "an appended clause, *and this/that* (+ *be*) + adverbial" (Quirk §13.10 Note p.923,
-# "an elliptical appended clause"; Mosiah 12:12) - the demonstrative is the subject of a verbless clause, not a remnant
-APPENDED_DEM = {"this", "that"}
 
 
 def appended_clause(k, by, kids):
-    """w146 (a)(1): the conjunct k is an appended clause, "and this / that" (+ be) + an adverbial - the one detector, read by
-    SEAM_W146 (the clause is S-a, and no complement conjunct) and by the remnant test (no gapped conjoin: branch
-    gate-misreads' seam_probe.gapped_conjoin (1), whose test is the first shape here, verbatim). Three parse shapes:
+    """w146 (a)(1): the conjunct k is an appended clause, "and this / that" (+ be) + an adverbial (APPENDED_DEM above) - the
+    one detector, read by SEAM_W146 (the clause is S-a, and no complement conjunct) and by the remnant test (gapped_conjoin
+    (1): no gapped conjoin; its own test, from gate-misreads cfe138f, is the first shape here, verbatim). Three parse shapes:
     (a) UD's elliptical shape - the demonstrative heads the conjunct and the rest are its orphans ("and this because the
         kingdom had been conferred upon none", Mosiah 25:13; "and this that the word might be fulfilled", Alma 7:11);
     (b) the demonstrative heads with an adverbial of its own ("and this because of their iniquities");
