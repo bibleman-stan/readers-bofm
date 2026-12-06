@@ -2999,6 +2999,21 @@ def w156_straddle(i, by, kids):
     return None
 
 
+# SEAM_PAIR_WALK (default off; atu-method's ruling, ledger PSEUDO_PAIR_BARENESS_WALK). FW-WT-PAIR: "A first verb is bare when
+# nothing of its own follows it but a particle or adverb, anywhere in its phrase"; rule (1) also needs "nothing between and
+# and the second verb". Under the switch:
+#  (1a) a dependent of V1 placed after V2 (Alma 14:25's trailing "saying …") is not V1's own - it follows the pair; the walk
+#       reads V1's phrase from V1 up to the coordinator only;
+#  (1b) V1's pre-dependents (Alma 50:7's "yea"; Alma 44:8's fronted "when Zerahemnah had heard") do not follow V1, so the
+#       pair test ignores them (a fronted frame keeps its own handling, FW-KEEP-JD / w101);
+#  (1c) the block on anything between the coordinator and V2 stays - "did" included (Hel 5:17 "came forth / and did
+#       confess"; at the wiki).
+#  (2) rule (1) is a ruled join at any size, so an input break at a closed-list bare pair is RE-JUDGED: the input guard's
+#      PAIR tag (pair_cut), active with the switch whatever SEAM_INPUT_GUARD lists, judged as a ruled join - only removing
+#      breaks (V5), at any size (no outer-bound scope), the pair's own two verbs never counted as two clauses (V6)
+PAIR_WALK = os.environ.get("SEAM_PAIR_WALK", "0") == "1"
+
+
 def _closed_bare(r, h, by, kids, shared=frozenset()):
     """m108 V2 (FW-WT-PAIR (1) as settled, atu-method b1d7811): r is a bare first verb of the closed class for its conjunct h -
     its lemma on PAIR_CLOSED, nothing of its own after it but a particle or adverb, anywhere in its phrase (the walk reads the
@@ -3016,8 +3031,10 @@ def _closed_bare(r, h, by, kids, shared=frozenset()):
     # are not the verb's ("whole subtree" lost Alma 44:23 and Hel 16:1). Dependents before the verb are checked by
     # their own relation only
     pre = [c for c in kids.get(r, []) if c < r and (by[c].deprel or "").split(":")[0] != "conj" and c not in shared]
+    if PAIR_WALK:
+        pre = []        # (1b): what stands before V1 does not follow it
     sub, stack, seen_ = list(pre), [c for c in kids.get(r, []) if c > r and (by[c].deprel or "").split(":")[0] != "conj"
-                                     and c not in shared], set()
+                                     and c not in shared and not (PAIR_WALK and c > cc_h)], set()   # (1a): up to the coordinator
     while stack:
         c = stack.pop()
         if c in seen_:
@@ -3026,6 +3043,20 @@ def _closed_bare(r, h, by, kids, shared=frozenset()):
         stack += [d for d in kids.get(c, []) if (by[d].deprel or "").split(":")[0] != "conj"]
     return not any((by[c].deprel or "").split(":")[0] not in ok_rel for c in sub) \
         and not any(j in by and by[j].upos != "PUNCT" for j in range(cc_h + 1, h))
+
+
+def _pw_pseudo_mid(chain, h, by, kids):
+    """SEAM_PAIR_WALK, w150 (a): in a chain of three whose first two verbs are a closed-list pseudo pair, the pseudo partner
+    (chain[1]) - the higher pair is [chain[0] + its partner] and h = chain[2]; else None"""
+    if not PAIR_WALK or len(chain) != 3 or chain[2] != h:
+        return None
+    ps_ = _pseudo_second(chain[1], by, kids)
+    return chain[1] if ps_ and ps_[0] == chain[0] else None
+
+
+def _pw_with_mid(m1, mid, by, kids):
+    """the first member's word ids with the pseudo partner and its coordinator added"""
+    return set(m1) | _member_set(mid, by, kids) | {c for c in kids.get(mid, []) if (by[c].deprel or "") == "cc"}
 
 
 def _pseudo_second(h, by, kids):
@@ -3172,6 +3203,9 @@ def pair_site(by, kids, span, i):
         return None
     # SEAM_W131 (1): or / nor as and; a nested coordination is read by its coordinators (_coord_group)
     r, chain = _coord_group(h, by, kids)
+    mid_ = _pw_pseudo_mid(chain, h, by, kids)       # SEAM_PAIR_WALK, w150 (a): the pseudo pair is the first member
+    if mid_ is not None:
+        chain = [r, h]
     if len(chain) != 2 or chain[1] != h:
         return None
     if not any((by[c].form or "").lower() in (_PAIR_CC if W131 else ("and",)) and (by[c].deprel or "") == "cc"
@@ -3209,7 +3243,8 @@ def pair_site(by, kids, span, i):
             any((by[j].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for j in _member_set(h, by, kids) if j != h)):
         return None
     # (2): adjacency - the first member's own words end directly before the second's coordinator
-    m1 = [j for j in _member_set(r, by, kids) if by[j].upos != "PUNCT"]
+    m1 = [j for j in (_pw_with_mid(_member_set(r, by, kids), mid_, by, kids) if mid_ is not None else _member_set(r, by, kids))
+          if by[j].upos != "PUNCT"]
     cc_h = min(c for c in kids.get(h, []) if (by[c].deprel or "") == "cc")
     if not m1 or any(j in by and by[j].upos != "PUNCT" for j in range(max(m1) + 1, cc_h)):
         return None
@@ -3232,7 +3267,7 @@ def pair_site(by, kids, span, i):
         # there and"), nothing between "and" and the second verb - joins at any size
         # the first verb's WHOLE subtree is read, not only its children (atu-method 14b1dff: 3 Ne 19:31 "went again a
         # little way off / and prayed" - "a little way" hangs under the advmod "off"); the other member is left out
-        bare = _closed_bare(r, h, by, kids, shared)
+        bare = mid_ is None and _closed_bare(r, h, by, kids, shared)   # a pseudo pair as the first member is no bare verb
         if bare:
             return f"{by[r].form} / {by[h].form} (closed class)"
         # SEAM_W141 (w141 (a), FW-WT-PAIR): m107 does not act inside a purpose / lest / except frame - the size rule decides
@@ -3244,6 +3279,8 @@ def pair_site(by, kids, span, i):
     if W131 or (W141 and both_compl and _w141_frame(r, h, by, kids)):
         # w131 (3): each member's own words, whole (FW-WT-PAIR "What the 6 words count"), never the UD subtree
         own1 = _own_word_ids(r, by, kids, True, h) - shared
+        if mid_ is not None:
+            own1 |= _own_word_ids(mid_, by, kids, False) | {c for c in kids.get(mid_, []) if (by[c].deprel or "") == "cc"}
         n1, n2 = len(own1), len(_own_word_ids(h, by, kids, False))
         if W144:
             # w144 (a): a nested group is one member at the higher pair, counted whole (Alma 32:19's "only believeth, or only
@@ -3257,6 +3294,8 @@ def pair_site(by, kids, span, i):
                     n2 += len(_own_word_ids(x, by, kids, False))
     else:
         n1, n2 = _member_words(r, by, kids), _member_words(h, by, kids)
+        if mid_ is not None:
+            n1 += _member_words(mid_, by, kids) + 1
         if shared:
             n1 -= sum(1 for j in shared if j in by and by[j].upos != "PUNCT")
     if n1 <= PAIR_N and n2 <= PAIR_N:
@@ -3342,6 +3381,9 @@ def _line_is_pair(v, s_, by, kids, span, i, starts, j, total):
     if any(not any(t is x for x in s_) for t in host + moved):
         return False                                        # another sentence shares a line
     m1, m2 = _member_set(r, by, kids), _member_set(h, by, kids)
+    mid_ = _pw_pseudo_mid(_chain_, h, by, kids)
+    if mid_ is not None:
+        m1 = _pw_with_mid(m1, mid_, by, kids)          # SEAM_PAIR_WALK, w150 (a)
     ccs = {c for c in kids.get(h, []) if (by[c].deprel or "") == "cc"}
     hw = [x.form.lower() for x in host]
     k = frame_words(hw)
@@ -5682,7 +5724,8 @@ def score(v, a, o, b, tys, s, i):
             f_, g_ = _coord_group(h, by, kids)
             grp_ = (f_, set(g_)) if set(g_) != set(_chain(h, by, kids)[1]) else None
         is_member = lambda k: (by[k].deprel or "").startswith("conj") and not (CONJ_CLAUSE and sp.clause_conjunct(k, by, kids)) \
-            and not _series_clause(k, by, kids) and not _gap_clause(k, by, kids) and (grp_ is None or k in grp_[1])
+            and not _series_clause(k, by, kids) and not _gap_clause(k, by, kids) and (grp_ is None or k in grp_[1]) \
+            and not (PAIR_WALK and _pseudo_second(k, by, kids))   # SEAM_PAIR_WALK, w150 (a): a pseudo pair is one member
         w84m = "member" in W84_PARTS and hh in by and (by[h].deprel or "").startswith("conj")
         ser = _w84_series(h, hh, by, kids) if w84m else None
         # a nested group counts its own members, its first one included wherever the parse hung it (members beyond the first)
@@ -6290,6 +6333,12 @@ def outer_open(v, a, o, b, s, i):
     if PAIR_N and pair_site(by_s, kids_s, span_s, i):
         OUTER_WHY[(CURRENT_VERSE, CURRENT_BAND, o)] = "(4) a pair FW-WT-PAIR keeps on one line"
         return False
+    if PAIR_WALK and PSEUDO_COORD:
+        h_, *_r = _unit_head_of(i, by_s, kids_s, span_s)
+        if h_ is not None and _pseudo_second(h_, by_s, kids_s):
+            # SEAM_PAIR_WALK: FW-WT-PAIR (1), a closed-list pseudo pair is one predicate at any size - never open
+            OUTER_WHY[(CURRENT_VERSE, CURRENT_BAND, o)] = "(4) a pseudo pair FW-WT-PAIR (1) keeps at any size"
+            return False
 
     def infinitive(x, by_, kids_):
         # a trailing infinitive ADJUNCT (advcl: purpose) - not a coordinated infinitive member ("and to stand as witnesses",
@@ -7413,6 +7462,12 @@ def input_guard_sites(lines, sents):
     out, acc = [], 0
     for k in range(1, len(lines)):
         a, acc = acc, acc + len(al(lines[k - 1]))
+        if PAIR_WALK:
+            pw_ = [x for x in v.toks(a, acc) if x.upos != "PUNCT"]
+            nw_ = [x for x in v.toks(acc, acc + len(al(lines[k]))) if x.upos != "PUNCT"]
+            if pw_ and pair_cut(v, acc, pw_, nw_):
+                out.append((k, acc, "PAIR"))      # SEAM_PAIR_WALK (2): a candidate seam or not
+                continue
         if acc in have:
             continue
         pw = [x for x in v.toks(a, acc) if x.upos != "PUNCT"]
@@ -7424,6 +7479,25 @@ def input_guard_sites(lines, sents):
             if tag in INPUT_GUARD:
                 out.append((k, acc, tag))
     return out
+
+
+def pair_cut(v, o, pw, nw):
+    """SEAM_PAIR_WALK's PAIR tag at the input break at offset o: the next line opens on the coordinator of a second verb h
+    whose first verb r is a closed-list bare verb (_pseudo_second, with the walk) on the line before. (r, h, sentence) or
+    None. Unlike SUBJ / TRAIL_BARE / RANGE it runs at a candidate seam too: the input's own break is what is re-judged."""
+    if not PAIR_WALK or not nw or (nw[0].deprel or "") != "cc" or not nw[0].head:
+        return None
+    s = _guard_sent_of(v, nw[0])
+    if s is None:
+        return None
+    by, kids, _span = sp._tree(s)
+    if by.get(int(nw[0].id)) is not nw[0]:
+        return None
+    ps = _pseudo_second(int(nw[0].head), by, kids)
+    if not ps:
+        return None
+    r = ps[0]
+    return (r, int(nw[0].head), s) if id(by[r]) in v.off and v.off[id(by[r])] < o else None
 
 
 def even_trail_cut(v, o, pw, nw, at=""):
@@ -7596,7 +7670,7 @@ def _clause_ids(v, a, b):
     return out
 
 
-def guard_veto(lines, sents, k, o, out0, outj, revj, join_default=False):
+def guard_veto(lines, sents, k, o, out0, outj, revj, join_default=False, pair=False):
     """The displacement veto (design §3, revision 2, with the re-audit's fixes) for the join of the input break at o (before
     line k of `lines`): out0 / outj are the guard-off layout and the layout with this join alone. Returns (verdict, detail);
     a verdict starting 'pass' keeps the join.
@@ -7663,6 +7737,14 @@ def guard_veto(lines, sents, k, o, out0, outj, revj, join_default=False):
                 continue
             before, after = _clause_ids(v, max(a_, lo), o), _clause_ids(v, o, min(b_, hi))
             v6 += [(c1, c2) for c1 in before for c2 in after if c1 != c2 and kept_apart(c1, c2)]
+        if pair:
+            # SEAM_PAIR_WALK: the pair's two verbs are one predicate (FW-WT-PAIR (1)), never two clauses kept apart
+            vin_ = Verse(list(lines), sents)
+            pr_ = pair_cut(vin_, o, [x for x in vin_.toks(st[k - 1], o) if x.upos != "PUNCT"],
+                           [x for x in vin_.toks(o, st[k + 1]) if x.upos != "PUNCT"])
+            if pr_:
+                si_ = next((n for n, s_ in enumerate(v.sents) if s_ is pr_[2]), None)
+                v6 = [(c1, c2) for c1, c2 in v6 if not (c1[0] == c2[0] == si_ and {c1[1], c2[1]} <= {pr_[0], pr_[1]})]
     finally:
         _guard_restore(state)
     if bad:
@@ -7671,23 +7753,23 @@ def guard_veto(lines, sents, k, o, out0, outj, revj, join_default=False):
         return "REVIEW V4", "the trial goes on the review list" if revj else f"a span line past {W102_SYL} syllables"
     if nosa and jw > OUTER and jsyl <= W102_SYL:
         return "VETO V4b", f"an added break with no S-a type, span {jw} words / {jsyl} syllables"
-    if join_default and lsyl > W102_SYL:
+    if join_default and not pair and lsyl > W102_SYL:
         return "OUT OF SCOPE", f"a join-default acts below the outer bound only: the joined line has {lsyl} syllables"
-    if join_default and not B1 <= B0:
+    if (join_default or pair) and not B1 <= B0:
         return "VETO V5", "a join-default join may only remove breaks"
     if v6:
         return "VETO V6", f"independent clauses kept apart in the input share a line ({len(v6)} pairs)"
     return ("pass: join + re-split" if add else "pass: pure join"), f"span {jw} words / {jsyl} syllables"
 
 
-def guard_judge(lines, sents, band, k, out0=None, join_default=False):
+def guard_judge(lines, sents, band, k, out0=None, join_default=False, pair=False):
     """(verdict, detail, out0, outj): the trial join of the input break before line k of `lines` (the input after the
     input passes) judged by guard_veto - V0 not applied (the caller's; the calibration fixtures call this directly)"""
     if out0 is None:
         out0 = guard_trial(lines, sents, band)[0]
     outj, _aj, revj = guard_trial(lines, sents, band, k)
     o = _breaks(lines)[k - 1]
-    verdict, why = guard_veto(lines, sents, k, o, out0, outj, revj, join_default=join_default)
+    verdict, why = guard_veto(lines, sents, k, o, out0, outj, revj, join_default=join_default, pair=pair)
     return verdict, why, out0, outj
 
 
@@ -7716,7 +7798,8 @@ def input_guard_join(lines, sents, band):
         return lines
     ok = []
     for k, o, tag in sites:
-        verdict, why, _o0, outj = guard_judge(lines, sents, band, k, out0=out0, join_default=tag in GUARD_JOIN_DEFAULT)
+        verdict, why, _o0, outj = guard_judge(lines, sents, band, k, out0=out0, join_default=tag in GUARD_JOIN_DEFAULT,
+                                              pair=tag == "PAIR")
         log(k, tag, f"{verdict} ({why})", outj)
         if verdict.startswith("pass"):
             ok.append((k, o, outj, tag))
@@ -10666,6 +10749,36 @@ def calibrate_new(get):
                 f"calibration: SEAM_M119_SITE - Mosiah 26:17 ({band_}) must stay joined (a19, m92) ({out_})"
         globals()["M119_SITE"] = True
         M119_SITE_LOG.clear()
+    # SEAM_PAIR_WALK (ledger PSEUDO_PAIR_BARENESS_WALK; FW-WT-PAIR (1)): must-join Alma 14:25 (a trailing "saying" after V2),
+    # Alma 50:7 ("yea" before V1), Alma 44:8 (a fronted when-frame), Mosiah 23:27 (an input break, re-judged by PAIR);
+    # must-split 3 Ne 19:31 ("a little way off" is V1's phrase), Mosiah 18:16 (m107); must-hold Hel 5:17 ("and did confess":
+    # "did" between); must stay as now 1 Ne 8:18 (a goal phrase, at the wiki)
+    if PAIR_WALK:
+        def pw_lines_(bk, cv, band, on):
+            globals()["PAIR_WALK"] = on
+            try:
+                return [al(x) for x in sim_(bk, cv, band)[0]]
+            finally:
+                globals()["PAIR_WALK"] = True
+        for bk_, cv_, joined_ in (("alma", (14, 25), "went forth and smote"), ("alma", (50, 7), "went forth and drove"),
+                                  ("alma", (44, 8), "came forth and delivered"), ("mosiah", (23, 27), "went forth and stood")):
+            # (1 Ne 8:30 "came forth and fell down / and partook of the fruit of the tree": the pseudo pair is one member
+            # (w150 (a), _pw_pseudo_mid), but the second member is 7 words, past FW-WT-PAIR (2)'s 6 - not asserted; to atu-method)
+            for band_ in BANDS:
+                on_ = pw_lines_(bk_, cv_, band_, True)
+                assert any(al(joined_) in x for x in on_), \
+                    f"calibration: SEAM_PAIR_WALK must-join - {bk_} {cv_} ({band_}) must hold '{joined_}' on one line ({on_})"
+        for bk_, cv_, start_ in (("3nephi", (19, 31), "and prayed"), ("mosiah", (18, 16), "and were filled with the grace")):
+            on_ = pw_lines_(bk_, cv_, "oral", True)      # the read-aloud band's split (silent keeps these lines whole either way)
+            assert any(x.startswith(al(start_)) for x in on_), \
+                f"calibration: SEAM_PAIR_WALK must-split - {bk_} {cv_} (oral) must open a line on '{start_}' ({on_})"
+            for band_ in BANDS:
+                assert pw_lines_(bk_, cv_, band_, True) == pw_lines_(bk_, cv_, band_, False), \
+                    f"calibration: SEAM_PAIR_WALK must-split - {bk_} {cv_} ({band_}) stays as without the switch"
+        for bk_, cv_ in (("helaman", (5, 17)), ("1nephi", (8, 18))):
+            for band_ in BANDS:
+                assert pw_lines_(bk_, cv_, band_, True) == pw_lines_(bk_, cv_, band_, False), \
+                    f"calibration: SEAM_PAIR_WALK must-hold - {bk_} {cv_} ({band_}) stays as it is without the switch"
     # SEAM_W142 (w142 (b); ledger W142_WITH_OBJECT_BAR)
     if W142:
         # must-find: 1 Ne 6:6 (pinned in final-pins.json; seam_sim never reads the pins) - "/ with things" barred; with
@@ -13386,7 +13499,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
