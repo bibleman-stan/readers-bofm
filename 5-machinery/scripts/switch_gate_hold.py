@@ -39,9 +39,20 @@ def main():
         if released[0] in split(probe)[1]:
             print("CALIBRATION FAILED - a released verse whose lines differ from the gate stays released"); sys.exit(2)
     mism = sorted(v for v in changed if v in rel and on[v] != gated.get(v))
-    held = sorted(changed - set(released))
+    held_now = changed - set(released)
+    # UNION with the list already on disk (atu-method's re-audit T1, 2026-12-06): a later run - a per-tag release, a branch's
+    # gate - must never drop an earlier switch set's holds; a verse leaves the list only by an explicit release
+    prev = set()
+    if OUT.exists():
+        prev = {l.strip() for l in OUT.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")}
+    held = sorted((prev - set(released)) | held_now)
+    # calibration: every earlier hold this run does not release survives
+    lost = (prev - set(released)) - set(held)
+    if lost:
+        print(f"CALIBRATION FAILED - earlier holds dropped: {sorted(lost)[:5]}"); sys.exit(2)
     OUT.write_text("# switch gate: changed by the shipped switches, not released - held at published lines\n"
                    + "\n".join(held) + "\n", encoding="utf-8")
+    print(f"held list: {len(prev)} before, {len(held)} after (union; {len(prev & set(released))} released from it)")
     print(f"changed {len(changed)} | released {len(released)} | held {len(held)} | in release but lines differ from the gate: {mism}")
     print("released:", " | ".join(released))
 
