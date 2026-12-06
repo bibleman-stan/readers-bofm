@@ -4150,6 +4150,116 @@ def w99_site(i, by, kids, span):
         end_c = max((k for k in range(span[c][0], span[c][1] + 1) if k in by and by[k].upos != "PUNCT"), default=end_unit)
         return ("inside" if end_c > end_unit else "final"), prev
     return None
+# SEAM_W87B (default off; class W87B_SHORT_DESCRIBING_REL, the m147 release train): a CALIBRATION of w87 (b)'s existing
+# weight, no new rule. FW-BAR-REL: "A relative that ends its clause is a seam whose pull rises with line length (atu-nlp-wiki
+# w87 (b) ...). How strongly it pulls at each length is sized against Skousen under w85 ... A relative w47 classes as
+# describing leans toward a break." The engine gives that lean as the S-a seam it types before a describing relative, taken
+# by default (SEAM_SA_DEFAULT) on any line past the oral span. FW-GAUGE (w85) sizes it: on the live parse, a which / who
+# relative on a singular name, ending its clause, of at most 4 words of its own, is joined by Skousen at every one of its
+# sites (no break at any words-on-the-line band he reaches, 1-3 to 10-12, both halves of the frozen split), while past 4
+# words his break rate rises with the line (2-evidence/w87b-short-relative-2026-12-06.md). So in this band only the seam is
+# weighed as w87 (b)'s length-weighted seam - not taken on S-a's default (as SEAM_W99's clause-final site) - with the
+# describing lean resized to W87B_LEAN against it: the plain seam (S-a rank 3) then stays joined at every line below the
+# outer bound (3 - 2 + 3 < 5), and one more positive sign still breaks it on a read-aloud line past 13 words (the pull
+# rising with length). Past the bound the forced split may still take it. The input's own breaks at such a site are joined
+# first and the merged line laid out again (as w99_join). The lean only joins: m106's displacement veto (as SEAM_PAIR_SCORE)
+# keeps a verse's switch-off layout where the switch would move a break instead of only closing one (3 Ne 20:13: "the
+# Lord / their God"), listed in w87b-veto.txt. Not reached: a relative of more than 4 words (its lean is unchanged), a
+# that- or zero relative (w47 defines it), when / where (undecided), a plural group name (no name cue: Hel 5:27, as SEAM_G2
+# reads it), a name in an of-phrase or prepositional phrase (_named: the relative may belong to the head noun), a relative
+# inside its clause (w88's bar / w47's S-c seam). Anchor: 1 Ne 10:11 "the Messiah, who should come" (Stan's pin, m92)
+W87B = os.environ.get("SEAM_W87B", "0") == "1"
+W87B_MAX = int(os.environ.get("SEAM_W87B_MAX", "4"))       # the relative's own words: the band the gauge measured
+W87B_LEAN = int(os.environ.get("SEAM_W87B_LEAN", "2"))     # sized against Skousen (FW-GAUGE): see the note above
+W87B_WH = ("which", "who", "whom", "whose")
+W87B_CLAUSE_OWN = ("conj", "parataxis", "advcl")          # a clause of its own after the relative: the relative still ends its clause
+W87B_JOINED = set()        # (verse, 'end / start'): input breaks joined at a w87b site
+W87B_LOG = set()           # (verse, band, relative): seams the lean was applied at
+W87B_VETO = set()          # (verse, band, the switch-on layout): the lean would move a break, not only close one - kept off
+_W87B_HITS = [0]            # lean applications and input joins, counted (simulate's veto runs the switch-off layout only then)
+_W87B_IN = False
+# must-not: describing relatives on a name, ending their clause, carrying their own complement past 4 words (their lean is
+# unchanged; the engine breaks before each in the read-aloud band)
+W87B_MUST_NOT = [("mosiah", (15, 18), "who has redeemed his people"), ("ether", (10, 16), "whom he anointed king in his stead")]
+# must-not, the pull rising with length: 6+ words, and the line the join would make is over 13 words (read-aloud break kept)
+W87B_RISING = [("mosiah", (16, 15), "who is the very Eternal Father")]
+_W87B_VOCAB = None
+
+
+def _w87b_plural(x):
+    """a plural proper noun - a group name (Nephites, Lamanites, Jews), no name cue (Hel 5:27, as SEAM_G2 reads it): its
+    lemma differs from its form, or its form is a corpus word plus -s ("Nephites" / "Nephite"). The parse carries no
+    number feature, and leaves most group names unlemmatized"""
+    global _W87B_VOCAB
+    f = (x.form or "").lower()
+    if (x.lemma or f).lower() != f:
+        return True
+    if not f.endswith("s") or len(f) < 4:
+        return False
+    if _W87B_VOCAB is None:
+        _W87B_VOCAB = set()
+        for p_ in sorted(g.ASSEMBLED_DIR.glob("*.txt")):
+            _W87B_VOCAB.update(re.findall(r"[a-z]+", p_.read_text(encoding="utf-8").lower()))
+    return f[:-1] in _W87B_VOCAB
+
+
+def _w87b_subtree(k, kids, seen=()):
+    out = {k}
+    for c in kids.get(k, []):
+        if c not in seen:
+            out |= _w87b_subtree(c, kids, seen + (k,))
+    return out
+
+
+def w87b_shape(i, by, kids, span, require_name=True):
+    """(relative head k, its words, ends its clause, on a singular name) when the seam before token i opens a which / who
+    relative (a pied-piped preposition allowed: "in whom") on a noun _named reads as a name; else None. The length bound
+    is w87b_site's. require_name=False (the census's wider count only) drops the _named test."""
+    first = next((k for k in sorted(by) if k >= i and by[k].upos != "PUNCT"), None)
+    if first is None:
+        return None
+    for k, t in by.items():
+        if (t.deprel or "") != "acl:relcl" or not t.head or int(t.head) not in by or int(t.head) > k:
+            continue
+        lo = span[k][0]
+        while lo in by and by[lo].upos == "PUNCT" and lo < span[k][1]:
+            lo += 1
+        if lo != first:
+            continue
+        w = (by[lo].form or "").lower()
+        if by[lo].upos == "ADP" and lo + 1 in by:
+            w = (by[lo + 1].form or "").lower()
+        if w not in W87B_WH:
+            return None
+        g = int(t.head); gov = by[g]
+        if require_name and not _named(gov, by, kids, lo):
+            return None
+        single = gov.upos != "PROPN" or not _w87b_plural(gov)
+        sub = _w87b_subtree(k, kids)
+        words = sum(1 for j in sub if by[j].upos != "PUNCT")
+        # the head noun's clause (w99_site's walk): up to the first verb / auxiliary, or a word with a copula or subject
+        r_ = lambda x: (by[x].deprel or "").split(":")[0]
+        c = g
+        while c in by and not (by[c].upos in ("VERB", "AUX") or any(r_(x) in ("cop", "nsubj") for x in kids.get(c, []))) \
+                and by[c].head and int(by[c].head) in by:
+            c = int(by[c].head)
+        hi = max(j for j in sub if by[j].upos != "PUNCT")
+        own = _w87b_subtree(c, kids)
+        for ch in kids.get(c, []):
+            if r_(ch) in W87B_CLAUSE_OWN and ch > hi:
+                own -= _w87b_subtree(ch, kids)
+        final = not any(j > hi and by[j].upos != "PUNCT" for j in own)
+        return k, words, final, single
+    return None
+
+
+def w87b_site(i, by, kids, span):
+    """the relative head when the seam before token i is W87B's: a short (<= W87B_MAX words) which / who relative on a
+    singular name that ends its clause"""
+    r = w87b_shape(i, by, kids, span)
+    return r[0] if r and r[1] <= W87B_MAX and r[2] and r[3] else None
+
+
 # SEAM_W96 (atu-nlp-wiki w96, audited 8876928 / 94073c3; framework l.100): a finite that-clause on a noun that the w93
 # review's two blind readers both read NONRESTRICTIVE (2-evidence/w93-review-2026-12-04.md, the 21 agreed) is a clause
 # boundary: after its main clause's verb it takes the clause default (S-a); fronted before its main clause ("for this cause,
@@ -5930,6 +6040,12 @@ def score(v, a, o, b, tys, s, i):
     sc, why = max(rank, 1), [f"{'/'.join(sorted(tys))} rank {rank}"]
     if w99_ and w99_[0] == "final":
         sc -= W99_LEAN; why.append(f"[w99 / w87 (b)] a before / after defining a time noun, ending its clause: the defining lean (-{W99_LEAN})")
+    # SEAM_W87B: a short describing relative on a name, ending its clause - w87 (b)'s seam with its lean sized on Skousen
+    if W87B and w87b_site(i, by, kids, span) is not None:
+        sc -= W87B_LEAN; _W87B_HITS[0] += 1
+        why.append(f"[w87b / w87 (b)] a describing relative of at most {W87B_MAX} words on a name, ending its clause: "
+                   f"the length-weighted seam, sized on Skousen (-{W87B_LEAN})")
+        W87B_LOG.add((CURRENT_VERSE, CURRENT_BAND, " ".join((x.form or "") for x in w2[:6])))
     # SEAM_W130 (w130 / w126): below the outer bound, a trailing adjunct phrase that predicates nothing is not broken off
     # on length or seam typing alone - unless a motivation of its own fires there (D4, D5, S-f, S-c; FW-MOT-REF never does
     # here since w163 (a))
@@ -7113,7 +7229,7 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     # seams to be tried.
     jd = any(w.startswith("join-default:") for w in why)
     sa_take = "S-a" in tys and not jd and SA_ON("under" if p == 0 else "over") and not (G6 and _g6_not_sa(s, i)) \
-        and not any(w.startswith("[w99") for w in why)   # SEAM_W99 (l.80): the clause-final site is w87 (b)'s seam "in place of S-a"
+        and not any(w.startswith(("[w99", "[w87b")) for w in why)   # SEAM_W99 (l.80): the clause-final site is w87 (b)'s seam "in place of S-a"; SEAM_W87B the same
     # SEAM_W156: the S-a default does not take a seam inside a degree correlative - the pair's join weight stands there
     sa_take = sa_take and not any(w.startswith(W156_TAG) for w in why)
     if sa_take and (p == 0 or (p is not None and sc + p < THRESHOLD)):
@@ -7798,6 +7914,31 @@ def w99_join(lines, sents):
     return out
 
 
+def w87b_join(lines, sents):
+    """SEAM_W87B for the INPUT's own breaks: a break before a W87B relative (w87b_site) joins the two lines; the merged line
+    is laid out again by the score, where the resized lean weighs against that seam (as w99_join)."""
+    if len(lines) < 2:
+        return lines
+    v = Verse(lines, sents)
+    out, acc = [lines[0]], len(al(lines[0]))
+    for ln in lines[1:]:
+        hit = None
+        for s in sents:
+            tok = next((x for x in s if id(x) in v.off and v.off[id(x)] == acc and x.upos != "PUNCT"), None)
+            if tok is not None:
+                by, kids, span = sp._tree(s)
+                if any(id(x) in v.off and v.off[id(x)] < acc for x in s):
+                    hit = w87b_site(int(tok.id), by, kids, span)
+                break
+        acc += len(al(ln))
+        if hit is not None:
+            _W87B_HITS[0] += 1; W87B_JOINED.add((CURRENT_VERSE, out[-1][-30:] + " / " + ln[:30]))
+            out[-1] = out[-1] + " " + ln
+        else:
+            out.append(ln)
+    return out
+
+
 def inv_cop_join(lines, sents):
     """SEAM_INV_COP for the INPUT's own breaks: the generator's "Blessed / art thou Lehi" (1 Ne 2:1) is the same l.60
     cut, and the engine only adds breaks - so an input break between a fronted predicate (an adjective or past
@@ -8372,8 +8513,29 @@ def simulate(lines, sents, band):
     is taken with only its frame-site breaks closed (frame_input_join on it) - unless a line so closed is past the bound,
     where the switch's own layout stands (OUTER_ATU's complete-ATU split, else review). Ether 7:4 (the longer line would
     break the series "rebelled …, / and went over / and dwelt", CONJ_CLAUSE class (a)'s must-not) and Mosiah 2:22 ("he
-    doth bless you / and prosper you") are the cases."""
-    global FRAME_JOIN
+    doth bless you / and prosper you") are the cases.
+    SEAM_W87B takes m106's veto too, outermost (the resized lean only joins: a verse where it would move a break keeps its
+    switch-off layout, W87B_VETO; the switch-off layout is laid out only where a W87B site was reached)."""
+    global FRAME_JOIN, W87B, _W87B_IN
+    if W87B and not _W87B_IN:
+        _W87B_IN = True
+        try:
+            hits0 = _W87B_HITS[0]
+            out1 = simulate(lines, sents, band)
+            if _W87B_HITS[0] == hits0:
+                return out1                  # no W87B site reached: the switch-off layout itself
+            W87B = False
+            try:
+                out0 = simulate(lines, sents, band)
+            finally:
+                W87B = True
+        finally:
+            _W87B_IN = False
+        bnd = lambda ls: {sum(len(al(x)) for x in ls[:k + 1]) for k in range(len(ls) - 1)}
+        if bnd(out1[0]) <= bnd(out0[0]):
+            return out1
+        W87B_VETO.add((CURRENT_VERSE, band, " / ".join(out1[0])))
+        return out0
     if not FRAME_JOIN:
         return _simulate_fj(lines, sents, band)
     FRAME_JOIN = False
@@ -8459,6 +8621,8 @@ def _input_passes(lines, sents):
         lines = frame_input_join(lines, sents)   # SEAM_FRAME_JOIN: an input break between a fronted frame and its clause
     if W143:
         lines = w143_join(lines, sents)    # SEAM_W143: an input break before a w143 appositive (w143 (b))
+    if W87B:
+        lines = w87b_join(lines, sents)    # SEAM_W87B input breaks
     return lines
 
 
@@ -12450,6 +12614,65 @@ def calibrate_new(get):
             for band in BANDS:
                 assert w99_run(bk, cv, True, band) == w99_run(bk, cv, False, band), f"calibration: SEAM_W99 must leave {bk} {cv} ({band})"
         globals()["CURRENT_VERSE"] = None
+    # SEAM_W87B (w87 (b) calibrated on Skousen in the <= 4-word band): asserted on the engine's own output, pins not applied
+    if W87B:
+        def w87b_run(bk, cv, on, band="oral"):
+            globals()["W87B"] = on
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            try:
+                return [x.strip() for x in simulate(*get(bk, cv), band)[0]]
+            finally:
+                globals()["W87B"] = True
+
+        def w87b_shape_at(bk, cv, phrase):
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            v_ = Verse([j_], sents_)
+            o_ = len(al(j_[:j_.index(phrase)]))
+            for s_ in sents_:
+                t_ = next((x for x in s_ if id(x) in v_.off and v_.off[id(x)] == o_ and x.upos != "PUNCT"), None)
+                if t_ is not None:
+                    by_, kids_, span_ = sp._tree(s_)
+                    return w87b_shape(int(t_.id), by_, kids_, span_), w87b_site(int(t_.id), by_, kids_, span_)
+            raise AssertionError(f"calibration: SEAM_W87B - {bk} {cv} '{phrase}' not found")
+        # must-find: Stan's 1 Ne 10:11 (pinned) - the engine itself joins "the Messiah, who should come" (off, it breaks there)
+        assert w87b_shape_at("1nephi", (10, 11), "who should come")[1] is not None, "calibration: SEAM_W87B must read 1 Ne 10:11"
+        for band in BANDS:
+            out_ = w87b_run("1nephi", (10, 11), True, band)
+            assert not any(x.startswith("who should come") for x in out_) and \
+                any(x.endswith("the Messiah, who should come,") for x in out_), \
+                f"calibration: SEAM_W87B must join 1 Ne 10:11 'the Messiah, who should come' ({band}: {out_})"
+        assert any(x.startswith("who should come") for x in w87b_run("1nephi", (10, 11), False)), \
+            "calibration: SEAM_W87B - 1 Ne 10:11 must break with the switch off (the anchor no longer tests the switch)"
+        # must-not: a describing relative on a name, ending its clause, carrying its own complement past 4 words keeps its
+        # lean - not a W87B site, and its break stands with the switch on
+        for bk, cv, phrase in W87B_MUST_NOT:
+            shp_, site_ = w87b_shape_at(bk, cv, phrase)
+            assert shp_ is not None and shp_[2] and shp_[3] and shp_[1] > W87B_MAX and site_ is None, \
+                f"calibration: SEAM_W87B - {bk} {cv} '{phrase}' must be a clause-final relative on a name past {W87B_MAX} words: {shp_}"
+            for band in BANDS:
+                out_ = w87b_run(bk, cv, True, band)
+                assert out_ == w87b_run(bk, cv, False, band) and (band != "oral" or any(x.startswith(phrase) for x in out_)), \
+                    f"calibration: SEAM_W87B must keep {bk} {cv} '/ {phrase}' ({band}: {out_})"
+        # must-not (atu-method, 2026-12-06): the pull still rises with length - a describing relative on a name of 6 or more
+        # words, ending its clause, where the line the join would make is over 13 words, keeps its break with the switch on
+        for bk, cv, phrase in W87B_RISING:
+            shp_, site_ = w87b_shape_at(bk, cv, phrase)
+            assert shp_ is not None and shp_[2] and shp_[3] and shp_[1] >= 6 and site_ is None, \
+                f"calibration: SEAM_W87B - {bk} {cv} '{phrase}' must be a clause-final relative on a name of 6+ words: {shp_}"
+            out_ = w87b_run(bk, cv, True)
+            k_ = next((n for n, x in enumerate(out_) if x.startswith(phrase)), None)
+            assert k_ is not None and k_ > 0 and len(out_[k_ - 1].split()) + len(out_[k_].split()) > 13, \
+                f"calibration: SEAM_W87B must keep {bk} {cv} '/ {phrase}' on a joined line past 13 words (oral: {out_})"
+        # must-not: a plural group name is no name cue (Hel 5:27 "the Nephites / who were dissenters", as SEAM_G2 reads it)
+        shp_, site_ = w87b_shape_at("helaman", (5, 27), "who were dissenters")
+        assert shp_ is not None and not shp_[3] and site_ is None, f"calibration: SEAM_W87B must not reach Hel 5:27: {shp_}"
+        # the displacement veto: joining 3 Ne 20:13's relative re-splits the line at "the Lord / their God" - a break moved,
+        # not closed, so the switch-off layout is kept
+        for band in BANDS:
+            out_ = w87b_run("3nephi", (20, 13), True, band)
+            assert not any(x.endswith("of the Lord") for x in out_), f"calibration: SEAM_W87B's veto must hold 3 Ne 20:13 ({band}: {out_})"
+        globals()["CURRENT_VERSE"] = None
     # SEAM_D3_INSIDE (w97; rebuilt on atu-method's read, ledger 8ec9238): Alma 1:2's frame edge scores no D3a / D3b and joins
     # through w54's time-frame join-default (Stan: "DOES feel like an over break to me"); Alma 57:6 and 63:4 join too;
     # Mosiah 18:7 keeps its D3b before "after many days"; the five frames with no ratified join-default keep their breaks
@@ -14668,7 +14891,8 @@ def main():
     # the fold re-gate's three switches: rows a calibration probe left (under whatever CURRENT_VERSE it set) are not the run's
     for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG, W144_REVIEW,
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, W135_LOG,
-                 W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159):
+                 W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
+                 W87B_LOG, W87B_JOINED, W87B_VETO):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -14808,6 +15032,16 @@ def main():
         rows = sorted({r for r in W147_LOG if r[0]}, key=str)
         (out_dir / "w147.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_W147: {dict(Counter(r[1] for r in rows))} (w147.txt)")
+    if W87B:
+        rows = sorted({r for r in W87B_LOG if r[0]}, key=str)
+        jn = sorted({r for r in W87B_JOINED if r[0]}, key=str)
+        (out_dir / "w87b.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        (out_dir / "w87b-joined-input.txt").write_text("\n".join("\t".join(r) for r in jn) + "\n", encoding="utf-8")
+        vt = sorted({r for r in W87B_VETO if r[0]}, key=str)
+        (out_dir / "w87b-veto.txt").write_text("\n".join("\t".join(r) for r in vt) + "\n", encoding="utf-8")
+        print(f"SEAM_W87B: the lean (-{W87B_LEAN}, <= {W87B_MAX} words) at {len(rows)} seam-bands in "
+              f"{len({r[0] for r in rows})} verses; {len(jn)} input breaks joined; {len(vt)} verse-bands vetoed (a break "
+              f"would move: switch-off layout kept) (w87b.txt, w87b-joined-input.txt, w87b-veto.txt)")
     if INPUT_GUARD:
         # SEAM_INPUT_GUARD: every detector site with its verdict (input-guard.txt); the vetoed / review sites, whose published
         # lines are kept because the engine does not join, are the v3/v4 queue (m41): input-guard-review.txt
