@@ -78,6 +78,13 @@ Then re-measure every book together (1 Nephi, 2 Nephi, g5, g2 Alma 1–30, the d
 - must split Mosiah 19:29, Alma 12:31, Alma 22:17; must join Mosiah 23:17, Alma 32:19;
 - count calibration: Alma 31:26 "and cried, saying:" = 2.
 
+**Then W132_FALL_INTO_HANDS** (w132 (a), atu-method 170dbb4):
+- below the bound, no new bar (W130 keeps Omni 1:2 "from falling / into the hands of" joined);
+- past it, *fall … into the hands of* carries a heavy join weight, not a bar;
+- at Omni 1:2 the forced split takes the S-a before *to preserve*, "know / that" stays barred, and failing both the line goes to review.
+
+**And W124_THOUGHT_VERB_CONTENT** (w124 (a), atu-method b695ba2): W121's join-default extends to thought and knowledge verbs with a *that / whether / if* content clause; infinitival complements stay barred; must-find 1 Ne 4:17 "I knew / that the Lord had delivered Laban" weighed.
+
 **Then** the re-weigh pass once re-gated.
 
 **Ahead of every join-default reach report (atu-method 009daf8, UNLICENSED_INPUT_BREAK):** re-weigh input breaks at ruled join-default sites. While the generator's input breaks are never re-examined, no join-default ruling (w115 (a), w121 (b), w118, w123 (a)) can join a break already on the page (1 Ne 3:5), and each report undercounts what its ruling changes. This is a new mechanism, so its §7.3 design note goes to atu-method's gate first: `2-evidence/reweigh-input-breaks-design-2026-12-05.md`.
