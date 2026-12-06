@@ -169,6 +169,26 @@
    "lines": [
     "Wherefore, I shall give commandment unto my seed, that they shall not occupy these plates with things which are not of worth unto the children of men."
    ]
+  },
+  "mosiah 4:24": {
+   "ruling": "Stan 2026-12-06 ('Shouldn't this one be: ... that ye remain from day to day; / I mean all you who deny the beggar, because ye have not;'); atu-method a13 reason: engine bars the break before 'I mean' (W115 unbuilt; mean read as say's content) - drop once W115 ships and reproduces it. Lines after Stan's two kept as published. 'because ye have not' joined as Stan lined it (m92); FW-REASON's default would break it - ledgered as evidence, m119 (a) unchanged",
+   "lines": [
+    "And again, I say unto the poor, ye who have not and yet have sufficient, that ye remain from day to day;",
+    "I mean all you who deny the beggar, because ye have not;",
+    "I would that ye say in your hearts that:",
+    "I give not",
+    "because I have not,",
+    "but if I had",
+    "I would give."
+   ]
+  },
+  "helaman 3:33": {
+   "ruling": "Stan 2026-12-06 ('feels like it missed an interjection ... / not into the church of God, but into the hearts of the people ...'); a13 reason: canon gap CORRECTIVE_NOT_BUT_GAP (atu-method fee394e: no seam names the corrective aside, nothing keeps not...but whole, no open seam past the bound) - drop once the wiki's ruling is built and reproduces it. The licensed S-a break before 'save it were' is kept as published",
+   "lines": [
+    "And in the fifty and first year of the reign of the judges there was peace also,",
+    "save it were the pride which began to enter into the church--",
+    "not into the church of God, but into the hearts of the people who professed to belong to the church of God--"
+   ]
   }
  }
 }
