@@ -110,7 +110,8 @@ def splice(text, rows, first_tok=None):
     Rows carry no punctuation (the alignment ignores it): LDS punctuation is kept, none is invented. Spaces at a joint are
     made single; a delete before punctuation drops the space before it. Q3 (atu-method): a displaced verse-initial LDS
     capital is lowercased unless the LDS parse tags it PROPN or it is "I"; ET words that now open the verse are
-    capitalized. Case changes keep every length, so the map stays exact."""
+    capitalized; N3 (atu-method): so is a word a delete newly exposes at the verse start. Case changes keep every length,
+    so the map stays exact."""
     pieces, cur = [], 0
     for r in rows:
         cs, ce = int(r["lds_char_start"]), int(r["lds_char_end"])
@@ -172,8 +173,9 @@ def splice(text, rows, first_tok=None):
         in_seg = next((s for s in segs if s[0] <= first < s[1]), None)
         if in_seg is not None and chars[first].islower():
             chars[first] = chars[first].upper(); case.append([first, f"ET words open the verse ({in_seg[5]}): capitalized"])
-        elif in_seg is None and chars[first].islower():
-            case.append([first, "verse opens lowercase after a delete (not ruled by Q3; left as is)"])
+        elif in_seg is None and chars[first].islower() and any(s[5] == "delete" and s[0] == 0 for s in segs):
+            # atu-method on N3: a word a delete newly exposes at the verse start is capitalized, like an opening insert
+            chars[first] = chars[first].upper(); case.append([first, "word exposed at verse start by a delete: capitalized (N3)"])
     # the LDS verse-initial word, displaced by ET words now before it
     if first_tok is not None and first_tok[START] == 0:
         st = next((m for m in mp if m[2] <= 0 < m[3] or (m[2] == 0 and m[3] > 0)), None)
@@ -486,14 +488,21 @@ def _entries_from_ids(rows, ids_base, ref):
 def _fold_delta(twin_raw, cache_raw):
     """The engine's LDS raw parse (v0-cache, which carries folded corrections) minus the raw twin (the same parser, this
     batch), token by token at equal character positions: the corrections the cache holds that no overlay file lists.
-    Each is carried onto the ET parse by Q2's rule like any correction; (d)'s reference is the twin's raw value."""
-    tw = {t.start: (si, t) for si, s in enumerate(twin_raw) for t in s}
-    out, unmatched = [], 0
+    Each is carried onto the ET parse by Q2's rule like any correction; (d)'s reference is the twin's raw value.
+    atu-method's condition on N1: a delta is read only where the token is the same word on both sides - the same form at the
+    same character offsets (start AND end) in the raw twin and in v0-cache - never by (sentence, id): ids shift with the
+    sentence split in the split-drift verses. A token at the same offsets with another form is REFUSED and counted.
+    Order (rule (e)'s "latest"): v0-cache's own token order. Returns (entries, {"no_token": n, "form_mismatch": n})."""
+    tw = {(t.start, t.end): (si, t) for si, s in enumerate(twin_raw) for t in s}
+    out, stats = [], {"no_token": 0, "form_mismatch": 0}
     for s in cache_raw:
         for c in s:
-            hit = tw.get(c.start)
-            if hit is None or hit[1].form != c.form:
-                unmatched += 1
+            hit = tw.get((c.start, c.end))
+            if hit is None:
+                stats["no_token"] += 1
+                continue
+            if hit[1].form != c.form:
+                stats["form_mismatch"] += 1          # refused: not the same word on both sides
                 continue
             si, t = hit
             cv_, tv_ = (_pos(c, s), c.deprel, c.upos, c.lemma), (_pos(t, twin_raw[si]), t.deprel, t.upos, t.lemma)
@@ -504,7 +513,7 @@ def _fold_delta(twin_raw, cache_raw):
                         "head": cv_[0], "head_end": None if H is None else H.end, "head_form": None if H is None else H.form,
                         "deprel": c.deprel, "upos": c.upos if c.upos != t.upos else None,
                         "lemma": c.lemma if c.lemma != t.lemma else None, "ref": tv_})
-    return out, unmatched
+    return out, stats
 
 
 def acyclic(sents):
@@ -657,7 +666,7 @@ def load_verse(book, cv, variant="et", out_dir=None, register=True):
                "carried": {"fold delta": c0, "audited": c1, "a61": c2},
                "dropped": [("fold delta",) + x for x in d0] + [("audited",) + x for x in d1]
                           + [("a61",) + x for x in d2a + d2],
-               "drift": drift, "split_diff": split_diff, "fold_unmatched": unmatched,
+               "drift": drift, "split_diff": split_diff, "fold_stats": unmatched,
                "totals": {"fold delta": len(fold), "audited": len(a_rows), "a61": len(a61_rows)}}
     if register:
         import boundary_matrix as bm
@@ -791,19 +800,36 @@ def calibrate(out_dir=None, verbose=True):
     say(f"C5 drift: {len(drift)} of {len(have)} raw twins differ from v0-cache (v0-cache carries folded corrections, so this "
         f"is expected; the difference is carried to the ET parse as the fold delta, C6)")
     # C6
-    tot, carried, dropped, unmatched = Counter(), Counter(), Counter(), 0
+    # N1's must-not (m23): a planted delta at the same offsets with another form is refused, never carried
+    _pg = g
+    _tw = [[_pg.Tok.from_dict([1, 0, "root", "VERB", "go", "go", 0, 2]), _pg.Tok.from_dict([2, 1, "obj", "NOUN", "x", "xa", 3, 5])]]
+    _cc = [[_pg.Tok.from_dict([1, 0, "root", "VERB", "go", "go", 0, 2]), _pg.Tok.from_dict([2, 1, "nmod", "NOUN", "x", "xb", 3, 5])]]
+    _ents, _st = _fold_delta(_tw, _cc)
+    assert not _ents and _st["form_mismatch"] == 1, f"C6 (N1): a form-mismatched delta was not refused ({_ents}, {_st})"
+    _cc[0][1].form = "xa"
+    _ents, _st = _fold_delta(_tw, _cc)
+    assert len(_ents) == 1 and _st["form_mismatch"] == 0, "C6 (N1): the same word at the same offsets must give its delta"
+    tot, carried, dropped = Counter(), Counter(), Counter()
+    fold_stats, split_stats, split_verses = Counter(), Counter(), []
     labels = ("fold delta", "audited", "a61")
-    cyclic, n_trees = [], 0
+    cyclic, n_trees, nondet = [], 0, []
     for (bk, cv) in sorted(want):
         with contextlib.redirect_stderr(io.StringIO()):
             r = load_verse(bk, cv, "et", out_dir, register=False)
+            r2 = load_verse(bk, cv, "et", out_dir, register=False)
             per = [load_verse(bk, cv, vid, out_dir, register=False)
                    for vid in read_book(bk, out_dir)["verses"][cv].get("per_row", {})]
         for x in [r] + per:          # C6 must-not: the chain never leaves a cycle in an ET tree
             n_trees += 1
             if not acyclic(x["sents"]):
                 cyclic.append(f"{bk} {cv}")
-        unmatched += r["fold_unmatched"]
+        # (e)'s order is fixed (overlay order), so a rebuild gives the same tree
+        if [[t.as_list() for t in s] for s in r["sents"]] != [[t.as_list() for t in s] for s in r2["sents"]]:
+            nondet.append(f"{bk} {cv}")
+        fold_stats.update(r["fold_stats"])
+        if r["split_diff"]:
+            split_verses.append(f"{bk} {cv}")
+            split_stats.update(r["fold_stats"])
         for lab in labels:
             tot[lab] += r["totals"][lab]
             carried[lab] += len(r["carried"][lab])
@@ -814,10 +840,15 @@ def calibrate(out_dir=None, verbose=True):
         n_d = sum(n for (l_, _w), n in dropped.items() if l_ == lab)
         assert carried[lab] + n_d == tot[lab], f"C6: {lab} carried {carried[lab]} + dropped {n_d} != {tot[lab]}"
         parts.append(f"{lab} {tot[lab]} = carried {carried[lab]} + dropped {n_d}")
-    say("C6 overlays: " + "; ".join(parts) + f" (fold delta: v0-cache tokens with no twin token at their position, "
-        f"so no delta could be read: {unmatched})")
+    say("C6 overlays: " + "; ".join(parts))
+    say(f"C6 fold delta read by same word at the same offsets (N1): a planted form mismatch is refused; corpus-wide, v0-cache "
+        f"tokens with no twin token at their offsets {fold_stats['no_token']}, a twin token there with another form "
+        f"(refused) {fold_stats['form_mismatch']}; in the {len(split_verses)} split-drift verses: no token "
+        f"{split_stats['no_token']}, form mismatch refused {split_stats['form_mismatch']}")
     assert not cyclic, f"C6 must-not: the chain left a cycle in {cyclic[:5]}"
     say(f"C6 acyclic: all {n_trees} ET verse trees (structural and per-row) reach their root, no cycle")
+    assert not nondet, f"C6: a rebuild gave a different tree in {nondet[:5]}"
+    say(f"C6 determinism: every ET verse loaded twice gives the same tree ({len(want)} verses)")
     # C6 identity (m23 must-find for the chain itself): the raw twin through the same chain, with an identity map, must
     # rebuild the engine's own LDS verse - except where the twin's sentences are split differently (rule (b))
     same, split_diff, other = 0, [], []
@@ -853,11 +884,23 @@ def calibrate(out_dir=None, verbose=True):
         c7.append(f"{k[0]} {k[1]}: the restoration's words {'are' if ok else 'are NOT'} in the ET text")
     say("C7 restoration verses: " + "; ".join(c7))
     say(f"C8 splice seams (verse-level ET texts): {dict(sorted(seams.items(), key=lambda x: -x[1]))}")
-    say(f"C8 case changes (Q3): {len(cases)}" + "".join(f"\n   {v}: {k}" for v, k in cases))
+    say(f"C8 case changes (Q3, N3): {len(cases)}" + "".join(f"\n   {v}: {k}" for v, k in cases))
     assert not stale, f"C9 staleness: {stale[:5]}"
-    say(f"C9 staleness: every verse's source hash equals the current rows' ({len(have)} verses)")
+    # C9's second half: the stored text, map and segments equal the splice recomputed now (a splice rule change, such as
+    # N3, forces a rebuild instead of leaving a parse of the old text)
+    resplice = []
+    for (bk, cv) in sorted(want):
+        e = read_book(bk, out_dir)["verses"][cv]
+        ft = next((t for s in v0_raw(bk)[cv] for t in s if t[START] == 0), None)
+        sp_ = splice(lds[(bk, cv)], srows[(bk, cv)], ft)
+        if (sp_["text"], sp_["map"], [list(x) for x in sp_["segs"]]) != (e["text"], e["map"], e["segs"]):
+            resplice.append(f"{bk} {cv}")
+    assert not resplice, f"C9: the stored text differs from the current splice - rebuild: {resplice[:5]}"
+    say(f"C9 staleness: every verse's source hash equals the current rows', and its stored text equals the current splice "
+        f"({len(have)} verses)")
     return {"verses": len(have), "tokens": n_tok, "drift": drift, "overlays": {k: dict(tot)[k] for k in tot},
             "carried": dict(carried), "dropped": {f"{l_}: {w}": n for (l_, w), n in dropped.items()},
+            "fold_delta_read": dict(fold_stats), "fold_delta_split_drift": dict(split_stats),
             "seams": dict(seams), "case_changes": len(cases), "restorations": c7}
 
 
