@@ -10481,7 +10481,7 @@ def main():
     if PSEUDO_COORD:
         rows = sorted({r for r in PSEUDO_LOG if r[0]}, key=str)
         (out_dir / "pseudo-coord.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
-        print(f"SEAM_PSEUDO_COORD: a pseudo-coordination seam barred at {len(rows)} sites in {len({r[0] for r in rows})} verses")
+        print(f"SEAM_PSEUDO_COORD: the pseudo-pair weight reached {len(rows)} seams in {len({r[0] for r in rows})} verses")
     if W108B:
         (out_dir / "w108b-review.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W108B_REVIEW if x[0]) if b == "oral"),
                                                   encoding="utf-8")
