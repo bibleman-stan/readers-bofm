@@ -18,6 +18,27 @@ Why this is cleaner than the regex implementation:
     individual handling — UD assigns each a non-ccomp deprel.
 
 Comparison target: 5-machinery/validators/colometry/validate_rule_17_complement_integrity.py
+
+Content-clause release (atu-method 2026-12-06; atu-nlp-wiki w121 (b), w124 (a)). The bar
+this file encoded predates those rulings. FW-BAR-COMP (atu-method 1-method/framework.md)
+now reads, verbatim:
+  "A short content clause (*that*, *whether*, *if*, an indirect request) joins. A long one
+   may release at its *that* or *whether* without going to review"
+  "A thought or knowledge verb's content clause takes the same join-default** (atu-nlp-wiki
+   w124 (a), Stan 2026-12-05: *"w124 - a"*): a short one joins its frame, a long one may
+   release at its *that* or *whether*"
+  "Indirect speech under FW-BAR-COMP is likewise a join-default weighed by length"
+So a ccomp+that record is EXEMPT (not a violation) when all of these hold:
+  - the break opens the content clause at its own mark: the mark (that / whether / if)
+    is the clause's first word and the first word of its line, and the frame verb's line
+    is the line just before (any other break between frame and clause still parts them);
+  - the frame verb is a speech verb (the engine's SPEECH_VERBS) or a core thought verb
+    (think, believe, know - FW-BAR-COMP's w124 (a) names them via Carlson-2001 §2.4.2 -
+    and suppose, which FW's 1 Ne 4:28 note calls a thought verb);
+  - the content clause is LONG: more than JD_ONSET words (see below).
+Perception verbs (see, behold, hear, perceive) and every other cognition verb stay
+violations. Exempted records are counted and listed apart; they are not violations.
+Calibration (m23) runs before any count is printed: `calibrate()`.
 """
 from __future__ import annotations
 
@@ -156,6 +177,80 @@ PETITION_FRAME_VERBS = {"cry", "pray", "beseech", "ask", "seek", "plead"}
 MODAL_AUX_LEMMAS = {"will", "shall", "may", "can", "must", "might", "should", "would", "could"}
 
 
+# ---------------------------------------------------------------------------
+# Content-clause release (FW-BAR-COMP after w121 (b) / w124 (a)) - see the docstring
+# ---------------------------------------------------------------------------
+# Mirrored EXACTLY from 5-machinery/scripts/seam_sim.py `SPEECH_VERBS` (not imported: that
+# module is the whole engine and loads data at import). calibrate() reads the engine's
+# literal from source and fails if the two drift.
+ENGINE_SPEECH_VERBS = {"say", "speak", "cry", "answer", "declare", "testify", "tell", "command", "ask", "swear",
+                       "pray", "call", "write", "read", "reply", "preach", "prophesy", "exclaim", "proclaim"}
+# w124 (a)'s core thought set: FW-BAR-COMP names think / believe / know (Carlson-2001 §2.4.2);
+# FW's 1 Ne 4:28 note ("for they supposed it was Laban, and that ...") calls suppose a thought verb.
+W124_THOUGHT_VERBS = {"think", "believe", "know", "suppose"}
+RELEASE_FRAME_VERBS = ENGINE_SPEECH_VERBS | W124_THOUGHT_VERBS
+CONTENT_MARKS = {"that", "whether", "if"}
+# [ours] The length that makes a content clause LONG: the same number the engine's join-default
+# uses (seam_sim.py JD_ONSET, default 14 - SEAM_W121's indirect-speech join-default releases at
+# one positive sign in a line of more than JD_ONSET words, two otherwise). The canon gives no
+# word count for "a long one"; applying JD_ONSET to the content clause itself (not the line) is
+# ours. Strictly more than, as the engine's `text_words > JD_ONSET`. calibrate() checks the
+# engine's default still reads 14.
+CONTENT_LONG_ONSET = 14
+_LEAD_PUNCT = "-—–\"'“‘([ "
+_ENGINE = Path(__file__).resolve().parents[2] / "scripts" / "seam_sim.py"
+
+
+def content_clause_words(sent, ccomp_root) -> int:
+    """Words of the content clause itself: the ccomp subtree, its mark included, punctuation
+    left out, and a coordinated content clause with its own mark (conj ... that) left out -
+    that is a second content clause, counted as its own member (FW-WT-PAIR, w144 (a))."""
+    skip = set()
+    for c in sent.dependents_of(ccomp_root, deprel="conj"):
+        m = sent.mark_of(c)
+        if m is not None and m.lemma in CONTENT_MARKS and m.id > ccomp_root.id:
+            skip |= {t.id for t in sent.subtree(c)}
+    return sum(1 for t in sent.subtree(ccomp_root) if t.upos != "PUNCT" and t.id not in skip)
+
+
+def _line_text(v2_path, n: int) -> str:
+    try:
+        with open(v2_path, encoding="utf-8") as fh:
+            for i, raw in enumerate(fh, start=1):
+                if i == n:
+                    return raw.rstrip("\n")
+    except OSError:
+        pass
+    return ""
+
+
+def content_release(sent, ccomp_root, head, mark, head_line, mark_line, line_map, v2_path):
+    """Return the exemption reason if this break is FW-BAR-COMP's licensed release of a long
+    content clause at its own mark, else None (see the module docstring)."""
+    if (head.lemma or "").lower() not in RELEASE_FRAME_VERBS:
+        return None                                     # perception and other cognition verbs keep the bar
+    if (mark.lemma or "").lower() not in CONTENT_MARKS:
+        return None
+    if mark_line != head_line + 1:
+        return None                                     # another break also parts the frame from its clause
+    words = [t for t in sent.subtree(ccomp_root) if t.upos != "PUNCT"]
+    if not words or words[0].id != mark.id:
+        return None                                     # the mark does not head its clause
+    # the mark opens its line: no word of this sentence before it on that line, and the
+    # line's first word (leading dashes / quotes stripped) is the mark itself
+    if any(t.upos != "PUNCT" and t.id < mark.id and line_map.get((sent.sent_id, t.id)) == mark_line
+           for t in sent.tokens):
+        return None
+    first = _line_text(v2_path, mark_line).lstrip(_LEAD_PUNCT).split(" ", 1)[0].strip(",;:.").lower()
+    if first != (mark.form or "").lower():
+        return None
+    n = content_clause_words(sent, ccomp_root)
+    if n <= CONTENT_LONG_ONSET:
+        return None                                     # a short content clause joins its frame
+    kind = "speech" if (head.lemma or "").lower() in ENGINE_SPEECH_VERBS else "thought"
+    return f"content-clause-release ({kind} frame, clause {n} words > {CONTENT_LONG_ONSET})"
+
+
 def lemma_class(lemma: str) -> str:
     if lemma in CAUSATIVE: return "causative"
     if lemma in ASPECTUAL: return "aspectual"
@@ -241,8 +336,15 @@ def categorize_xcomp(sent, head, head_line, mark_line, v2_path) -> tuple[str, st
     return ("STRONG-MERGE-CANDIDATE", None)
 
 
-def scan_book(book_id: str, *, verbose: bool = False) -> list[dict]:
-    v2_path, conllu_path = book_paths(book_id)
+def scan_book(book_id: str, *, verbose: bool = False, exempted: list | None = None,
+              v2_path: Path | None = None, conllu_path: Path | None = None) -> list[dict]:
+    """Violations for one book. A content-clause release (FW-BAR-COMP, w121 (b) / w124 (a)) is
+    not a violation: it goes to `exempted` when a list is passed, else is dropped.
+    v2_path / conllu_path override book_paths() (calibration plants a text this way)."""
+    if v2_path is None or conllu_path is None:
+        bp_v2, bp_cu = book_paths(book_id)
+        v2_path = v2_path or bp_v2
+        conllu_path = conllu_path or bp_cu
     sentences = load_conllu(conllu_path)
     line_map = build_line_map(v2_path, conllu_path)
 
@@ -276,6 +378,17 @@ def scan_book(book_id: str, *, verbose: bool = False) -> list[dict]:
                 continue
             if head_line == mark_line:
                 continue  # already merged; not a violation
+            release = content_release(sent, ccomp, head, mark, head_line, mark_line, line_map, v2_path)
+            if release:
+                if exempted is not None:
+                    exempted.append({
+                        "book": book_id, "sent_id": sent.sent_id, "head_id": head.id,
+                        "head_form": head.form, "head_lemma": head.lemma,
+                        "head_class": lemma_class(head.lemma), "head_line": head_line,
+                        "mark_line": mark_line, "v2_path": str(v2_path),
+                        "exempt_reason": release, "complement_type": "ccomp+that",
+                    })
+                continue  # FW-BAR-COMP: a long content clause may release at its that
             bucket, reason = categorize(sent, ccomp, head, head_line, mark_line, v2_path)
             violations.append({
                 "book": book_id,
@@ -289,6 +402,7 @@ def scan_book(book_id: str, *, verbose: bool = False) -> list[dict]:
                 "v2_path": str(v2_path),
                 "bucket": bucket,
                 "review_reason": reason,
+                "content_words": content_clause_words(sent, ccomp),
                 "complement_type": "ccomp+that",
             })
 
@@ -333,18 +447,153 @@ def scan_book(book_id: str, *, verbose: bool = False) -> list[dict]:
     return violations
 
 
+# ---------------------------------------------------------------------------
+# Calibration (house rule m23: a checker reports only after its calibration passes)
+# ---------------------------------------------------------------------------
+# Each case PLANTS a layout into a copy of the book's text (the same words, only the verse's
+# line breaks changed: the verse joined to one line, then broken once after `after`), scans it
+# on the same parse the run reads, and checks the record at the frame verb `lemma`.
+# must-find: released verses of the pending outer-content release (cand-oc, 2026-12-06).
+CALIB_MUST_FIND = [
+    ("1nephi", "17:33", "And now, do ye suppose", "suppose"),            # thought verb
+    ("3nephi", "12:20", "for verily I say unto you,", "say"),
+    ("alma", "10:22", "Yea, and I say unto you", "say"),
+    ("mosiah", "15:28", "And now I say unto you", "say"),
+]
+# must-not: the same layout, but the bar holds.
+CALIB_MUST_NOT = [
+    # perception verb, long clause (16 words), break right at its that: stays a violation
+    ("1nephi", "13:38", "which had proceeded forth from the mouth of the Jew,", "see", "perception"),
+    # speech verb, break right at its that, short clause ("that he need not fear", 5 words; its
+    # coordinated "that he should be a free man ..." is its own member): stays a violation
+    ("1nephi", "4:33", "And I spake unto him, even with an oath,", "speak", "short clause"),
+]
+_VERSE_RE = re.compile(r"^\d+:\d+$")
+
+
+def _plant(lines: list[str], verse: str, after: str) -> list[str] | None:
+    """Return `lines` with `verse` re-broken: one line ending with `after`, one with the rest."""
+    try:
+        i = lines.index(verse)
+    except ValueError:
+        return None
+    j = i + 1
+    while j < len(lines) and lines[j].strip() and not _VERSE_RE.match(lines[j].strip()):
+        j += 1
+    text = " ".join(l.strip() for l in lines[i + 1:j])
+    k = text.find(after)
+    if k < 0:
+        return None
+    cut = k + len(after)
+    return lines[:i + 1] + [text[:cut].strip(), text[cut:].strip()] + lines[j:]
+
+
+def _verse_of(path: Path, n: int) -> str | None:
+    lines = Path(path).read_text(encoding="utf-8").splitlines()
+    for i in range(n - 1, -1, -1):
+        if _VERSE_RE.match(lines[i].strip()):
+            return lines[i].strip()
+    return None
+
+
+def _engine_literals():
+    """(SPEECH_VERBS, JD_ONSET default) as written in seam_sim.py, read from source (no import)."""
+    import ast
+    tree = ast.parse(_ENGINE.read_text(encoding="utf-8"))
+    sv, onset = None, None
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            name = node.targets[0].id
+            if name == "SPEECH_VERBS" and sv is None:
+                sv = set(ast.literal_eval(node.value))
+            elif name == "JD_ONSET" and onset is None:
+                # int(os.environ.get("SEAM_JD_ONSET", "14"))
+                for sub in ast.walk(node.value):
+                    if isinstance(sub, ast.Constant) and isinstance(sub.value, str) and sub.value.isdigit():
+                        onset = int(sub.value)
+    return sv, onset
+
+
+def calibrate() -> list[str]:
+    """Print each check; return the failures (empty = pass)."""
+    import tempfile
+    fails = []
+    sv, onset = _engine_literals()
+    ok = sv == ENGINE_SPEECH_VERBS
+    print(f"calibration: SPEECH_VERBS mirror == seam_sim.py literal -> {'OK' if ok else 'FAIL'}"
+          + ("" if ok else f" (engine-only {sorted((sv or set()) - ENGINE_SPEECH_VERBS)}, "
+                           f"mirror-only {sorted(ENGINE_SPEECH_VERBS - (sv or set()))})"))
+    if not ok:
+        fails.append("SPEECH_VERBS mirror drifted from seam_sim.py")
+    ok = onset == CONTENT_LONG_ONSET
+    print(f"calibration: CONTENT_LONG_ONSET {CONTENT_LONG_ONSET} == seam_sim.py JD_ONSET default {onset} "
+          f"-> {'OK' if ok else 'FAIL'}")
+    if not ok:
+        fails.append(f"JD_ONSET default is {onset}, mirror is {CONTENT_LONG_ONSET}")
+
+    cases = [(b, v, a, lem, "exempt", "") for b, v, a, lem in CALIB_MUST_FIND] + \
+            [(b, v, a, lem, "violation", why) for b, v, a, lem, why in CALIB_MUST_NOT]
+    by_book: dict[str, list] = {}
+    for c in cases:
+        by_book.setdefault(c[0], []).append(c)
+    with tempfile.TemporaryDirectory() as td:
+        for book, cs in by_book.items():
+            v2_src, cu = book_paths(book)
+            lines = Path(v2_src).read_text(encoding="utf-8").splitlines()
+            for _b, verse, after, _l, _w, _y in cs:
+                new = _plant(lines, verse, after)
+                if new is None:
+                    fails.append(f"{book} {verse}: could not plant the break after {after!r}")
+                    print(f"calibration: {book} {verse} plant FAILED (anchor {after!r} not found)")
+                    continue
+                lines = new
+            planted = Path(td) / f"{book}.txt"
+            planted.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            ex: list = []
+            vs = scan_book(book, exempted=ex, v2_path=planted, conllu_path=cu)
+            for _b, verse, after, lem, want, why in cs:
+                got_ex = [r for r in ex if r["head_lemma"] == lem and _verse_of(planted, r["head_line"]) == verse]
+                got_v = [r for r in vs if r["head_lemma"] == lem and _verse_of(planted, r["head_line"]) == verse
+                         and r["complement_type"] == "ccomp+that"]
+                if want == "exempt":
+                    ok = bool(got_ex) and not got_v
+                    detail = got_ex[0]["exempt_reason"] if got_ex else ("still a violation" if got_v else "no record")
+                    label = "must-find exempt"
+                else:
+                    ok = bool(got_v) and not got_ex
+                    detail = (f"violation ({got_v[0]['review_reason'] or got_v[0]['bucket']}; clause "
+                              f"{got_v[0]['content_words']} words)") if got_v else \
+                        ("EXEMPTED" if got_ex else "no record")
+                    label = f"must-not ({why})"
+                print(f"calibration: {label}: {book} {verse} '{after} / {lem}...that' -> {detail} "
+                      f"-> {'OK' if ok else 'FAIL'}")
+                if not ok:
+                    fails.append(f"{label} {book} {verse}: {detail}")
+    return fails
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--book", help="single book id (default: all)")
     ap.add_argument("--verbose", "-v", action="store_true")
+    ap.add_argument("--calibrate", action="store_true", help="run the calibration only; exit 1 on failure")
     args = ap.parse_args()
+
+    # m23: no count is printed unless the calibration passes (run_all then reads no RESULT
+    # line and reports PARSE-FAIL)
+    fails = calibrate()
+    print("calibration:", "PASS" if not fails else "FAIL: " + "; ".join(fails))
+    print()
+    if fails or args.calibrate:
+        sys.exit(1 if fails else 0)
 
     book_ids = [args.book] if args.book else BOOKS
 
     all_violations = []
+    all_exempted: list = []
     for bid in book_ids:
         try:
-            vs = scan_book(bid)
+            vs = scan_book(bid, exempted=all_exempted)
         except FileNotFoundError as e:
             print(f"[skip] {bid}: {e}", file=sys.stderr)
             continue
@@ -357,6 +606,13 @@ def main():
     print("=" * 72)
     print(f"Books scanned: {len(book_ids)}")
     print(f"Violations:    {len(all_violations)}")
+    print(f"Exempt (FW-BAR-COMP content-clause release, w121 (b) / w124 (a)): {len(all_exempted)}")
+    # (no leading [..] and no "sent=": violation_diff.py's RECORD_RE must not read these as violations)
+    for v in all_exempted[:_show(8)]:
+        print(f"  exempt: {v['book']} sentence {v['sent_id']} {v['head_form']!r} (lemma={v['head_lemma']}) "
+              f"line {v['head_line']} -> mark on line {v['mark_line']}: {v['exempt_reason']}")
+    if len(all_exempted) > 8 and _show(8) is not None:
+        print(f"      ... +{len(all_exempted) - 8} more")
     strong = [v for v in all_violations if v["bucket"] == "STRONG-MERGE-CANDIDATE"]
     review = [v for v in all_violations if v["bucket"] == "REVIEW-REQUIRED"]
     print(f"  STRONG-MERGE-CANDIDATE: {len(strong)}")
