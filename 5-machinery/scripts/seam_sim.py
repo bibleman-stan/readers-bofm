@@ -4742,6 +4742,35 @@ def _fj_formula(c, by, kids):
     return False
 
 
+# SEAM_FRAME_AICTP (on with SEAM_FRAME_JOIN; Stan 2026-12-06 on 1 Ne 8:36, "AICTP construction"): with no "that" after the
+# formula, the parse hangs a fronted frame on the formula itself ("after my father had spoken …": advcl of "pass") and the
+# main clause on "came" as its parataxis / ccomp ("he said unto us"), so the frame's head is the formula and frame_join_site
+# found no frame | main-clause pair (w98 (2)'s circumstance-after-AICTP type, missed). Under the switch the frame's main
+# clause is the formula complement's main verb: the first finite clause hung on "came" / "pass" (parataxis, ccomp, advcl,
+# conj) that begins after the frame. 0 = frame-batch as merged (A/B only)
+FRAME_AICTP = os.environ.get("SEAM_FRAME_AICTP", "1") == "1"
+FRAME_AICTP_LOG = set()   # (verse, frame head form, main verb form): a frame re-anchored on the formula's main clause
+
+
+def _fj_aictp_main(c, F, by, kids, span):
+    """SEAM_FRAME_AICTP: c (a frame F's head) is the formula's "pass" or "came" (expletive it + to pass): the main verb of
+    the clause the formula introduces, after the frame - or None"""
+    f_ = lambda k: (by[k].form or "").lower()
+    r_ = lambda k: (by[k].deprel or "").split(":")[0]
+    fv = c
+    if f_(c) == "pass" and by[c].head and int(by[c].head) in by:
+        fv = int(by[c].head)
+    if f_(fv) not in ("came", "come", "cometh") or not any(r_(k) == "expl" and f_(k) == "it" for k in kids.get(fv, [])) \
+            or not any(f_(k) == "pass" for k in kids.get(fv, [])):
+        return None
+    hi = span[F][1]
+    cand = sorted(k for h_ in {fv, c} for k in kids.get(h_, []) if k != F and k > hi
+                  and r_(k) in ("parataxis", "ccomp", "advcl", "conj")
+                  and (by[k].upos in ("VERB", "AUX") or any(r_(x) in ("cop", "nsubj") for x in kids.get(k, [])))
+                  and not any(r_(x) == "mark" for x in kids.get(k, [])))
+    return cand[0] if cand else None
+
+
 def frame_join_site(i, by, kids, span):
     """SEAM_FRAME_JOIN: (frame F, kind, after-the-formula) when the break before token i falls between a fronted frame the
     canon joins and the predicate it hangs on, else None. The frame stands wholly before the break; its predicate follows
@@ -4767,6 +4796,11 @@ def frame_join_site(i, by, kids, span):
         # default, w130 for phrases, m107 and w84 as usual. Mosiah 2:33 "if he listeth to obey him, / and remaineth" is a
         # must-not)
         c = int(by[F].head)
+        if FRAME_AICTP:
+            m_ = _fj_aictp_main(c, F, by, kids, span)
+            if m_ is not None:
+                FRAME_AICTP_LOG.add((CURRENT_VERSE or "", by[F].form or "", by[m_].form or ""))
+                c = m_                     # under AICTP the frame's main clause is the formula complement's main verb
         if c < i:
             continue                       # the predicate is on the line before: no frame seam here
         if not (by[c].upos in ("VERB", "AUX") or any(r_(x) in ("cop", "nsubj") for x in kids.get(c, []))):
@@ -13198,7 +13232,12 @@ def calibrate_new(get):
                            ("alma", (1, 2), "in the first year of the reign of Alma in the judgment-seat, there was a man"),
                            ("alma", (49, 5), "Now at this time the chief captains"),
                            # Stan 2026-12-06 on 1 Ne 7:16: "FAC separated from completion"
-                           ("1nephi", (7, 16), "when I, Nephi, had spoken these words unto my brethren, they were angry with me")):
+                           ("1nephi", (7, 16), "when I, Nephi, had spoken these words unto my brethren, they were angry with me"),
+                           # Stan 2026-12-06 on 1 Ne 8:36, "AICTP construction" (SEAM_FRAME_AICTP: the frame hangs on the
+                           # formula, its main clause on "came")
+                           ("1nephi", (8, 36), "after my father had spoken all the words of his dream or vision, which were many, he said unto us")):
+            if (bk, cv) == ("1nephi", (8, 36)) and not FRAME_AICTP:
+                continue
             if (bk, cv) == ("alma", (38, 2)) and not SYLLABLE_BOUND:
                 continue      # its 27-word line is past the word proxy (35 syllables or fewer): the proxy's forced split, until
                 # SEAM_SYLLABLE_BOUND retires it; the seam's typing is asserted below either way
@@ -13407,7 +13446,9 @@ def calibrate_w147(get):
                         assert any(keep in x for x in out_), \
                             f"calibration: SEAM_W149 (w155 (a)) - {bk} {cv} ({band_}) must keep '{keep}' joined ({out_})"
                         if (bk, cv) != ("2nephi", (27, 3)):
-                            assert v5_line in out_, \
+                            # (SEAM_FRAME_JOIN: a fronted frame before the line joins it - Ether 15:22 "And when the night
+                            # came they were drunken …" - so with it on the v5 line must end a laid-out line)
+                            assert v5_line in out_ or (FRAME_JOIN and any(x.endswith(v5_line) for x in out_)), \
                                 f"calibration: SEAM_W149 (w155 (a)) - {bk} {cv} ({band_}) must keep v5's line '{v5_line}' ({out_})"
                 assert all(r["verdict"] != "simile" for r in readings("ether", (13, 7))), \
                     "calibration: SEAM_W149 (w155 (a)) - Ether 13:7 'even as he was merciful' is a clause, no simile"
@@ -13973,6 +14014,11 @@ def main():
         (out_dir / "w156-adj-aside.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_W156: the adjective-complement bar stood aside for so / such … that at {len(rows)} seam-scorings in "
               f"{len({r[0] for r in rows})} verses (w156-adj-aside.txt)")
+    if FRAME_JOIN and FRAME_AICTP:
+        rows = sorted({r for r in FRAME_AICTP_LOG if r[0]}, key=str)
+        (out_dir / "frame-aictp.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_FRAME_AICTP: {len(rows)} fronted frames under AICTP re-anchored on the formula's main clause, in "
+              f"{len({r[0] for r in rows})} verses (frame-aictp.txt)")
     if TITLE_NAME:
         rows = sorted({r for r in TITLE_NAME_REACH if r[0]}, key=str)
         (out_dir / "title-name-reach.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
