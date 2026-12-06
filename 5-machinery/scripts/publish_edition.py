@@ -128,7 +128,13 @@ def hold_drift(folder):
     if sg.exists():
         holds.update({k.strip(): "switch gate: changed by a shipped switch, not released (held at published lines)"
                       for k in sg.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
+    # a pin is Stan's line for the verse, and his lines outrank the engine (m92); a hold only keeps the engine's change
+    # off the page, so it never undoes a pin (2026-12-06: Hel 3:33's new pin was silently restored to v5 by
+    # switch-gate-held, because pins were applied first)
+    pinned = set(json.loads(PINS.read_text(encoding="utf-8"))["pins"]) if PINS.exists() else set()
     for key in holds:
+        if key in pinned:
+            continue
         _restore(folder, key)
         done.append(key)
     return done
