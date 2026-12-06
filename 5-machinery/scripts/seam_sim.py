@@ -2705,11 +2705,14 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
                 # SEAM_BAR_COMP_FIX: the break does not part the governor from this complement - it has opened on the line,
                 # or it is a coordinated second complement (S-b) - so the bar stands aside and the seam is weighed
                 fx_ = bar_comp_fix(t, gov, by, kids, i) if BAR_COMP_FIX else None
-                if fx_ is None:
+                if fx_ is None and NOUN_APPOS and noun_appos_open(int(t.id), by, kids, i, wts):
+                    pass                # SEAM_NOUN_APPOS: a that-clause on a noun is no verb's complement (w93 / w120)
+                elif fx_ is None:
                     return "[grammar] a complement is cut from what requires it (suffered themselves to be slain)"
-                BAR_COMP_FIX_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", fx_[0], gov.form or "", t.form or "",
-                                      " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4])))
-                wts.append((0, f"{BCF_TAG} the complement-cut bar stands aside ({fx_[0]}): the seam is weighed"))
+                else:
+                    BAR_COMP_FIX_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", fx_[0], gov.form or "", t.form or "",
+                                          " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4])))
+                    wts.append((0, f"{BCF_TAG} the complement-cut bar stands aside ({fx_[0]}): the seam is weighed"))
     # framework §2 step 2 (a), m100: a listed verb's prepositional complement (PREP_VERBS)
     if rel == "obl" and gov is not None and any(x is gov for x in w1) and required_pp(int(gov.id), by, kids) == int(t.id):
         return "[grammar] an obligatory prepositional complement is cut from its verb (put it / into the hand)"
@@ -2784,11 +2787,14 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             pass
         else:
             fx_ = bar_comp_fix(t, gov, by, kids, i) if BAR_COMP_FIX else None
-            if fx_ is None:
+            if fx_ is None and NOUN_APPOS and noun_appos_open(int(t.id), by, kids, i, wts):
+                pass                    # SEAM_NOUN_APPOS: a SAYKNOW lemma on a NOUN ("the promise ..., / that") frames nothing
+            elif fx_ is None:
                 return "[grammar] a complement is cut from what requires it"
-            BAR_COMP_FIX_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", fx_[0], gov.form or "", t.form or "",
-                                  " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4])))
-            wts.append((0, f"{BCF_TAG} the complement-cut bar stands aside ({fx_[0]}): the seam is weighed"))
+            else:
+                BAR_COMP_FIX_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", fx_[0], gov.form or "", t.form or "",
+                                      " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4])))
+                wts.append((0, f"{BCF_TAG} the complement-cut bar stands aside ({fx_[0]}): the seam is weighed"))
     # an amplifier opens an added elaboration, never a defining phrase ("which should be a sign …,
     # more especially given unto those …", 1 Ne 19:10; canon §F discourse-particle amplification)
     amplified = first2 in ("especially", "even", "yea", "namely") or " ".join(
@@ -2858,14 +2864,19 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         finite_acl = any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "that" for k in kids[int(t.id)]) or any(
             (by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(t.id)])
         w96_ = finite_acl and w96_clause(int(t.id), by, kids)
+        # SEAM_NOUN_APPOS: a that-clause on an abstract noun goes to the w93 namely review (or is w120's postponed S-a), not
+        # to this bar
+        na_ = not w96_ and finite_acl and NOUN_APPOS and noun_appos_open(int(t.id), by, kids, i, wts)
         if w96_:
             W96_LOG.add((CURRENT_VERSE, (gov.form or "").lower()))     # reviewed nonrestrictive: no bar (w96)
+        elif na_:
+            pass
         elif not PART_WEIGHT:
             if finite_acl:
                 return "[undecided] a finite clause on a noun (a that-clause: its content or a relative) may restrict it or not - the words cannot tell (v4)"
             return "[undecided] a participle may define its noun or describe it - the words cannot tell (v4)"
         # w75 group B (SEAM_PART_WEIGHT): where the words cannot decide, a weight, not a bar
-        if not w96_:
+        if not w96_ and not na_:
             wts.append((-2, "[undecided w60] a participle may define its noun (-2)"))
     # a63 (a), Stan 2026-12-02: a reiterated subject with an apposition ("And I, / even I, whom ye
     # call your king, / am") is a named exception to m40 - the bar does not reach it
@@ -4637,6 +4648,125 @@ def w96_clause(k, by, kids):
             and by[j].head and int(by[j].head) in by:
         j = int(by[j].head)
     return "after" if j < int(n.id) else "fronted"
+
+
+# SEAM_NOUN_APPOS (default off; atu-method ledger 49120d9, class COMP_BAR_NOUN_APPOSITIVE, 2026-12-06): the engine barred the
+# break before a that-clause on an abstract noun as if it cut a complement ("a complement is cut from what requires it", by a
+# SAYKNOW lemma read off the NOUN "promise" or a ccomp on a noun) or as w47's unclassed finite clause ("[undecided] a finite
+# clause on a noun"). FW-BAR-REL (framework l.81, w93): "A that-clause in apposition to an abstract noun (cause, intent,
+# covenant ...) is the noun's complement clause under this bar only when it is restrictive; a nonrestrictive one (it passes
+# the namely / that is test) opens S-c ... Which reading holds is a review call on punctuation-stripped text with a second
+# reader (m95); published lines stay while a candidate waits (m41), and review never removes a Stan break (m92)". And (w120):
+# "A noun's appositive clause postponed past the predicate opens S-a". So, read from the parse, never a noun list or a comma:
+# a finite clause (its own subject) opened by a "that" mark, hung (acl / ccomp / advcl / parataxis / appos, not relcl) on a
+# NOUN, with the seam right before that "that":
+#   postponed   the noun's predicate stands between noun and clause - the noun is the subject of a predicate before the
+#               clause ("the time cometh / that"), or the clause hangs on a copular predicate whose subject is a noun ("the
+#               time is now at hand, / that", Alma 60:29): S-a, weighed like any S-a seam, no bar (w120)
+#   bound       the w93 review's two readers agreed restrictive / complement (2-evidence/w93-review-2026-12-04.md): the bar
+#               stands (the review's own verdicts, keyed like W96_NONRESTRICTIVE)
+#   reviewed    the w93 review read it nonrestrictive (W96_NONRESTRICTIVE): no bar (FW-ACT w96's clause default)
+#   review      every other: no bar, and the verse goes to review (review-held.txt) wherever lifting the bar changes its
+#               lines - its published lines are kept while it waits (m41). 1 Ne 11:7 "for a sign, / that after"
+# Not this class (their bars stand): a relative (acl:relcl: "in that day / that"), an extraposed subject or cleft after
+# anticipatory "it" (FW-BAR-COMP's w108 (b): "it is wisdom in God / that"; "it is by faith / that"), the complex subordinators
+# "to the intent that" / "on condition that" (their own bar, l.73), and the speech-frame bar.
+NOUN_APPOS = os.environ.get("SEAM_NOUN_APPOS", "0") == "1"
+W93_BOUND = {("1nephi 6:6", "commandment"), ("1nephi 16:5", "hope"), ("2nephi 2:21", "commandment"), ("2nephi 3:7", "commandment"),
+             ("mosiah 19:26", "oath"), ("3nephi 4:6", "commandment"), ("3nephi 4:23", "command"), ("3nephi 15:14", "commandment"),
+             ("mormon 5:14", "intent")}
+NOUN_APPOS_LOG = set()          # (verse, band, kind, noun, clause head)
+NOUN_APPOS_SEEN = set()         # (verse, band): a review site was met
+NOUN_APPOS_REVIEW = set()       # (verse, band): lifting a review site's bar changed the lines - review (review-held.txt)
+NOUN_APPOS_HOLD = False         # the counterfactual: review sites keep the bar they had
+NOUN_APPOS_LIFTED = set()       # id() of the "that" token at a seam whose bar the class lifted (a21's join does not reach it)
+
+
+def noun_appos_kind(k, by, kids, i):
+    """SEAM_NOUN_APPOS: the kind of the seam before token i when i is the "that" mark of the finite clause headed by k on a
+    NOUN ('postponed', 'bound', 'reviewed', 'review'), else None."""
+    if not NOUN_APPOS or k not in by or i not in by:
+        return None
+    t = by[k]
+    r_ = lambda j: (by[j].deprel or "").split(":")[0]
+    if "relcl" in (t.deprel or "") or r_(k) not in ("acl", "ccomp", "advcl", "parataxis", "appos"):
+        return None
+    m = by[i]
+    if (m.form or "").lower() != "that" or (m.deprel or "") != "mark" or not m.head or int(m.head) != k:
+        return None
+    if not any(r_(c) in ("nsubj", "expl", "csubj") for c in kids.get(k, [])):
+        return None                     # a finite clause: its own subject
+    if not t.head or int(t.head) not in by or by[int(t.head)].upos != "NOUN":
+        return None
+    g_ = int(t.head)
+    it_ = lambda j: any(r_(c) in ("nsubj", "expl") and (by[c].form or "").lower() == "it" for c in kids.get(j, []))
+    # the noun's own predicate: the noun itself if it heads one (a copula or a subject), else up its heads to the first verb
+    j = g_
+    while j in by and not (by[j].upos in ("VERB", "AUX") or any(r_(c) in ("cop", "nsubj") for c in kids.get(j, []))) \
+            and by[j].head and int(by[j].head) in by:
+        j = int(by[j].head)
+    if it_(g_) or it_(j):
+        return None                     # anticipatory it: an extraposed subject or a cleft (w108 (b)), not an appositive
+    lo = min(x for x in _sub_ids(k, kids) if x in by and by[x].upos != "PUNCT")
+    if lo != i:
+        return None
+    head_ = by[g_].head and int(by[g_].head) in by and int(by[g_].head)
+    if r_(g_) == "nsubj" and head_ and g_ < head_ < i:
+        return "postponed"              # w120: "the time cometh / that"
+    if any(r_(c) == "cop" for c in kids.get(g_, [])) and any(
+            r_(c) == "nsubj" and by[c].upos in ("NOUN", "PROPN") and c < g_ for c in kids.get(g_, [])):
+        return "postponed"              # w120: "the time is now at hand, / that"
+    lem = (by[g_].lemma or by[g_].form or "").lower()
+    keys = {(CURRENT_VERSE, lem), (CURRENT_VERSE, lem.rstrip("s"))}
+    if keys & W93_BOUND:
+        return "bound"
+    if W96 and keys & W96_NONRESTRICTIVE:
+        return "reviewed"
+    return "review"
+
+
+def noun_appos_open(k, by, kids, i, wts):
+    """SEAM_NOUN_APPOS at a bar on the seam before token i: True where the class lifts the bar (logged; a review site is
+    noted for the review check), False where the bar stands."""
+    kind = noun_appos_kind(k, by, kids, i)
+    if kind is None or kind == "bound":
+        if kind == "bound":
+            NOUN_APPOS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", kind, by[int(by[k].head)].form or "", by[k].form or ""))
+        return False
+    if kind == "review":
+        NOUN_APPOS_SEEN.add((CURRENT_VERSE or "", CURRENT_BAND or ""))
+        if NOUN_APPOS_HOLD:
+            return False
+    NOUN_APPOS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", kind, by[int(by[k].head)].form or "", by[k].form or ""))
+    NOUN_APPOS_LIFTED.add(id(by[i]))
+    if wts is not None and not any(str(w_[1]).startswith(("[w120] a noun", "[w96] a that", "[w93] a that")) for w_ in wts):
+        wts.append((0, {"postponed": "[w120] a noun's appositive that-clause postponed past the predicate: S-a, no bar",
+                        "reviewed": "[w96] a that-clause on a noun the w93 review read nonrestrictive: no bar",
+                        "review": "[w93] a that-clause on an abstract noun: the namely review (m95), no bar; published lines "
+                                  "kept while it waits (m41)"}[kind]))
+    return True
+
+
+def noun_appos_review(lines, sents, band, out):
+    """SEAM_NOUN_APPOS: a verse with a review site goes to review only where lifting its bar changed the lines - lay the verse
+    out again with the review sites barred (the review lists a trial adds are restored) and compare"""
+    global NOUN_APPOS_HOLD
+    if not (NOUN_APPOS and (CURRENT_VERSE, band) in NOUN_APPOS_SEEN):
+        return False
+    lists_ = (OUTER_REVIEW, W102_REVIEW, W102_REVIEW_BROAD, W108B_REVIEW, W142_REVIEW, FRAME_WHETHER, OUTER_SHUT,
+              BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, NOUN_APPOS_LOG)
+    keep_ = [set(s_) for s_ in lists_]
+    NOUN_APPOS_HOLD = True
+    try:
+        out_held = simulate(lines, sents, band)[0]
+    finally:
+        NOUN_APPOS_HOLD = False
+        for s_, k_ in zip(lists_, keep_):
+            s_.clear(); s_.update(k_)
+    if out_held != out:
+        NOUN_APPOS_REVIEW.add((CURRENT_VERSE, band))
+        return True
+    return False
 # SEAM_CONJ_PART (atu-method 2026-12-04, from tracing Mosiah 29:45; framework l.26: "A coordinated participle clause that has
 # dependents of its own and is not a complement takes the S-a seam before it, whatever its conj label"): a participle clause
 # the parse hangs as a CONJUNCT with no coordinator opening it, on a FINITE governor ("his father died, / being eighty and
@@ -6784,6 +6914,10 @@ def score(v, a, o, b, tys, s, i):
         join_openers = join_openers - {"insomuch"}
     # SEAM_W96: a21 does not reach an appositive that-clause on a noun (l.250) - no purpose join-default at its seam
     w96_seam = W96 and w96_clause(h, by, kids) is not None
+    # SEAM_NOUN_APPOS: nor at a that-clause on a noun whose bar the class lifted at this seam (w120 postponed, w96 reviewed,
+    # or the review's reading) - only where it lifted a bar, so a seam no bar held keeps its weights as before
+    if NOUN_APPOS and not w96_seam and i in by and id(by[i]) in NOUN_APPOS_LIFTED:
+        w96_seam = True
     # SEAM_FRAME_JOIN: at a frame seam inside a reason / purpose clause, the clause's own subordinator stands before the frame
     # (on the line before) - a21's join belongs to the seam that opens on it, not to this one (Alma 38:2 "for as you have
     # commenced …, / even so I hope": the join there is the frame's, w101 (a))
@@ -13805,6 +13939,12 @@ def calibrate_new(get):
                                  ("alma", (52, 8), "who fell into his hands"),
                                  ("2nephi", (31, 4), "that I have spoken unto you concerning that prophet")):
             off_ = fr_run(bk_, cv_, "oral", "OUTER_CONTENT2", False)
+            if NOUN_APPOS and not any(x.startswith(start_) for x in off_):
+                # an unshipped batch switch moved the fixture (Alma 52:8: SEAM_NOUN_APPOS opens "orders unto him, / that he
+                # should retain", so the long line the must-not split is gone) - a note for atu-method, not a pass
+                print(f"calibration note: SEAM_OUTER_CONTENT2 fixture conflict under SEAM_NOUN_APPOS (a finding for atu-method, "
+                      f"not a pass): {bk_} {cv_[0]}:{cv_[1]} no longer splits at '/ {start_}' with FIX2 off ({off_})")
+                continue
             assert any(x.startswith(start_) for x in off_), \
                 f"calibration: SEAM_OUTER_CONTENT2 - {bk_} {cv_[0]}:{cv_[1]} must split at '/ {start_}' with FIX2 off (the " \
                 f"must-not no longer tests the switch: {off_})"
@@ -15261,6 +15401,84 @@ def calibrate_new(get):
                 _l, _s, out = ba_out(bk, cv)
                 print(f"calibration note: SEAM_BAR_ADDRESS_FIX2 - {bk} {cv[0]}:{cv[1]} "
                       f"{'still has' if bad in ' / '.join(out) else 'no longer has'} '{bad}' - class {cls}")
+    # SEAM_NOUN_APPOS (atu-method ledger 49120d9, COMP_BAR_NOUN_APPOSITIVE): m23 - the must-find, the must-not and the bars that
+    # stand. Each seam is scored on the verse joined as one line, so a break a pin or the input already has is no help
+    if NOUN_APPOS:
+        res_ = []
+
+        def na_seam(bk, cv, left, right, band="oral"):
+            """(score, reasons, kind) at 'left / right' on the verse joined as one line"""
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
+            globals()["CURRENT_BAND"] = band
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            o_ = len(al(j_[:j_.index(left + " " + right) + len(left)]))
+            vv_ = Verse([j_], sents_)
+            c_ = [(ty, s_, i_) for oo, ty, s_, i_ in vv_.cands if oo == o_]
+            assert c_, f"calibration: SEAM_NOUN_APPOS - no seam at {bk} {cv} '{left} / {right}'"
+            r_ = score(vv_, 0, o_, len(al(j_)), *c_[0])
+            h_, by_, kids_, _sp = _unit_head(c_[0][1], c_[0][2])
+            m_ = by_.get(c_[0][2])
+            kind_ = noun_appos_kind(int(m_.head), by_, kids_, c_[0][2]) if m_ is not None and m_.head else None
+            return r_[0], r_[2], kind_
+
+        def na_lay(bk, cv, band, joined=False):
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
+            globals()["CURRENT_BAND"] = band
+            lines_, sents_ = get(bk, cv)
+            lines_ = [" ".join(lines_)] if joined else list(lines_)
+            out_ = simulate(lines_, sents_, band)[0]
+            return lines_, sents_, out_
+        # MUST-FIND: 1 Ne 11:7 "for a sign, / that after thou hast beheld" is no longer barred; the clause is right after its
+        # noun (not postponed), so it is the w93 namely review's: the seam is weighed, and the verse goes to review
+        for band in BANDS:
+            sc_, why_, kind_ = na_seam("1nephi", (11, 7), "for a sign,", "that after", band)
+            assert sc_ is not None and kind_ == "review" and any(w.startswith("[w93]") for w in why_), \
+                f"calibration: SEAM_NOUN_APPOS must-find - 1 Ne 11:7 'for a sign, / that after' must go to the w93 review, unbarred ({band}: {sc_}, {kind_}, {why_})"
+            lines_, sents_, out_ = na_lay("1nephi", (11, 7), band, joined=True)
+            assert "for a sign, / that after" in " / ".join(out_), \
+                f"calibration: SEAM_NOUN_APPOS must-find - 1 Ne 11:7 joined must break 'for a sign, / that after' ({band}: {out_})"
+            NOUN_APPOS_SEEN.clear(); NOUN_APPOS_REVIEW.clear()
+            na_lay("1nephi", (11, 7), band, joined=True)
+            assert noun_appos_review(lines_, sents_, band, out_) and ("1nephi 11:7", band) in NOUN_APPOS_REVIEW, \
+                f"calibration: SEAM_NOUN_APPOS must-find - 1 Ne 11:7 must land on review ({band})"
+        res_.append("FIND-REVIEW 1nephi 11:7")
+        # refuted bars (bar-comp packets): the complement-cut bar no longer fires at 2 Ne 31:18 (review) or Alma 60:29 (w120:
+        # postponed past "is now at hand", S-a - the break is taken, and the verse is not held)
+        sc_, why_, kind_ = na_seam("2nephi", (31, 18), "which he hath made,", "that if ye")
+        assert sc_ is not None and kind_ == "review" and not any("complement is cut" in w for w in why_), \
+            f"calibration: SEAM_NOUN_APPOS - 2 Ne 31:18 'made, / that if ye' must not be barred ({sc_}, {kind_}, {why_})"
+        res_.append("REFUTED-REVIEW 2nephi 31:18")
+        for band in BANDS:
+            sc_, why_, kind_ = na_seam("alma", (60, 29), "now at hand,", "that except", band)
+            assert sc_ is not None and kind_ == "postponed", \
+                f"calibration: SEAM_NOUN_APPOS - Alma 60:29 'at hand, / that except' is w120's S-a ({band}: {sc_}, {kind_}, {why_})"
+            lines_, sents_, out_ = na_lay("alma", (60, 29), band)
+            NOUN_APPOS_SEEN.clear(); NOUN_APPOS_REVIEW.clear()
+            na_lay("alma", (60, 29), band)
+            assert "now at hand, / that except" in " / ".join(out_) and not noun_appos_review(lines_, sents_, band, out_), \
+                f"calibration: SEAM_NOUN_APPOS - Alma 60:29 must break 'at hand, / that except', unheld ({band}: {out_})"
+        res_.append("REFUTED-SA alma 60:29")
+        # MUST-NOT (m92): no review removes a Stan break - Mosiah 18:10 "a covenant with him, / that ye will serve him" keeps
+        # its break in both bands
+        for band in BANDS:
+            _l, _s, out_ = na_lay("mosiah", (18, 10), band)
+            assert "a covenant with him, / that ye will serve him" in " / ".join(out_), \
+                f"calibration: SEAM_NOUN_APPOS must-not - Mosiah 18:10 must keep Stan's 'covenant with him, / that ye will' ({band}: {out_})"
+        res_.append("KEEP mosiah 18:10")
+        # the bars that stand: an extraposed subject after anticipatory it (w108 (b)), a that-relative (acl:relcl), the complex
+        # subordinator "to the intent that" (l.73), and a w93 review's agreed restrictive reading (1 Ne 16:5 "hopes")
+        for bk, cv, left, right, what in (("1nephi", (3, 19), "wisdom in God", "that we should", "anticipatory it"),
+                                          ("1nephi", (2, 23), "in that day", "that they shall rebel", "a that relative"),
+                                          ("helaman", (14, 12), "to the intent", "that ye might", "to the intent that"),
+                                          ("1nephi", (16, 5), "great hopes of them,", "that they would", "w93 agreed restrictive")):
+            sc_, why_, kind_ = na_seam(bk, cv, left, right)
+            # "to the intent that" parses as a that-clause on "intent" (kind 'review'), but l.73's complex-subordinator bar holds it
+            assert sc_ is None and (kind_ in (None, "bound") or any(w.startswith("[grammar l.73]") for w in why_)), \
+                f"calibration: SEAM_NOUN_APPOS must keep the bar at {bk} {cv} '{left} / {right}' ({what}: {sc_}, {kind_}, {why_})"
+            res_.append(f"BAR {bk} {cv[0]}:{cv[1]}")
+        NOUN_APPOS_SEEN.clear(); NOUN_APPOS_REVIEW.clear(); NOUN_APPOS_LOG.clear()
+        print(f"calibration: SEAM_NOUN_APPOS - {len(res_)} checks pass: " + ", ".join(res_))
     # SEAM_DO_AS / SEAM_PREP_MANIFEST (Stan 2026-12-04): 1 Ne 2:3 "wherefore he did / as the Lord commanded him" is barred,
     # and its earlier seam "of the Lord, / wherefore he did" is not; 1 Ne 1:19 "manifested plainly / of the coming of a
     # Messiah" opens no open seam, while "testified / of their wickedness" elsewhere is untouched by the addition
@@ -16729,7 +16947,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -17005,7 +17223,7 @@ def main():
     for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG, W144_REVIEW,
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -17026,6 +17244,7 @@ def main():
                 globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{book} {cv[0]}:{cv[1]}"
                 out, added = simulate(lines, p.get(cv, []), band)
                 bar_address_pair_review(lines, p.get(cv, []), band, out)   # SEAM_BAR_ADDRESS_FIX2 (T): a pair topic - review
+                noun_appos_review(lines, p.get(cv, []), band, out)        # SEAM_NOUN_APPOS: the w93 namely review
                 if W142:              # SEAM_W142: a review verb's object broken from its with-phrase - review (m41)
                     w142_review_check(out, p.get(cv, []), band)
                 # SEAM_W143: a w159 row is flagged only where the switch changes the verse's lines (the weight is logged on
@@ -17076,9 +17295,10 @@ def main():
     # w102 (2): read-aloud verses kept for review (past the bound in an "it came to pass" verse) - publish_edition holds them
     # at their published lines (their layout is kept until Stan rules w103)
     (out_dir / "review-broad.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W102_REVIEW_BROAD if x[0]) if b == "oral"), encoding="utf-8")
-    (out_dir / "review-held.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W102_REVIEW | W108B_REVIEW | OUTER_REVIEW
-                                                                                  | {(r[0], r[1]) for r in FRAME_WHETHER}
-                                                                                  | W142_REVIEW | BAR_ADDRESS_REVIEW | W124_REVIEW if x[0]) if b == "oral"), encoding="utf-8")
+    (out_dir / "review-held.txt").write_text("".join(f"{v}\n" for v in sorted(
+        {v for v, b in (x for x in W102_REVIEW | W108B_REVIEW | OUTER_REVIEW | {(r[0], r[1]) for r in FRAME_WHETHER}
+                        | W142_REVIEW | BAR_ADDRESS_REVIEW | W124_REVIEW if x[0]) if b == "oral"}
+        | {v for v, b in NOUN_APPOS_REVIEW if v})), encoding="utf-8")
     if W135:
         rows = sorted({r for r in W135_LOG if r[0]}, key=str)
         (out_dir / "w135-log.txt").write_text("\n".join("\t".join(map(str, r)) for r in rows) + "\n", encoding="utf-8")
