@@ -850,5 +850,3 @@ moroni 10:8
 moroni 10:21
 moroni 10:22
 moroni 10:34
-mosiah 4:24
-mormon 9:20
