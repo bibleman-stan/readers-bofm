@@ -2401,7 +2401,11 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     if verbs and (verbs[-1].lemma or "").lower() in ("say", "testify", "declare", "tell", "swear", "know", "command", "speak") \
             and all(x.upos in ("ADP", "PRON", "PUNCT", "PROPN", "DET", "NOUN") for x in w1[w1.index(verbs[-1]) + 1:]) \
             and (OLD_BARS or not said_slot_filled(verbs[-1], w1, w2, by, kids))             and not direct_quote(verbs[-1], w1, w2, by, kids, wts=wts) \
-            and not (SPEECH_ADJ and _adverbial_unit(t, by, kids)) and not _w121(verbs[-1], wts):
+            and not (SPEECH_ADJ and _adverbial_unit(t, by, kids)) and not _w121(verbs[-1], wts) \
+            and not (OUTER_CONTENT and W135_PAST and gov is verbs[-1] and oc_content(t, gov, by, kids, i)
+                     and oc_aside("a", t, gov, wts, i) is None):
+        # (SEAM_OUTER_CONTENT (a): past the bound the frame's that / whether content clause releases there - "I knew / that
+        # the Lord had delivered", 1 Ne 4:17, FW-BAR-COMP's own example of the weighed seam)
         # SEAM_BAR_SPEECHFRAME_FIX: a postposed tag ("…, saith the Lord, / but …") has said what it says - FW-QUOTE / a34
         if SPEECHFRAME_FIX and _postposed_tag(verbs[-1], w2, by, kids):
             SPEECHFRAME_FIX_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
@@ -2431,7 +2435,11 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     if (bare or gov_bare) and t.upos == "VERB" and gov is not None and gov.upos == "VERB" \
             and any((by[k].deprel or "").startswith("aux") for k in kids[int(gov.id)]) \
             and not any((by[k].deprel or "").startswith("aux") for k in kids[int(t.id)]):
-        return "[grammar] a bare verb is cut from the auxiliary it shares (live / and move)"
+        # SEAM_OUTER_CONTENT (c): past the bound an or-member of a pair carrying its own complement is weighed (FW-WT-PAIR)
+        if OUTER_CONTENT and W135_PAST and not bare and oc_or_member(t, gov, by, kids):
+            oc_aside("c", t, gov, wts, i)
+        else:
+            return "[grammar] a bare verb is cut from the auxiliary it shares (live / and move)"
     # Stan on 1 Ne 1:6 (atu-method approved; l.61, l.201 valency): "and he saw / and heard much" - a transitive
     # first conjunct with no object of its own, coordinated with a verb whose object follows, shares that object
     # (right-node coordination); the parse hangs "much" on "heard" alone. Transitivity is read from the corpus
@@ -2685,14 +2693,18 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             # SEAM_SLOT_FILLED: the verb's earlier content clause is on the line - this one is a restating member (S-b)
             SLOT_FILLED_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", gov.form or "", t.form or "", "bar stands aside"))
         elif not (rel == "ccomp" and _w121(gov, wts)):
-            # SEAM_BAR_COMP_FIX: the break does not part the governor from this complement - it has opened on the line, or
-            # it is a coordinated second complement (S-b) - so the bar stands aside and the seam is weighed
-            fx_ = bar_comp_fix(t, gov, by, kids, i) if BAR_COMP_FIX else None
-            if fx_ is None:
-                return "[grammar] a complement is cut from what requires it (suffered themselves to be slain)"
-            BAR_COMP_FIX_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", fx_[0], gov.form or "", t.form or "",
-                                  " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4])))
-            wts.append((0, f"{BCF_TAG} the complement-cut bar stands aside ({fx_[0]}): the seam is weighed"))
+            # SEAM_OUTER_CONTENT (a): past the bound a long content clause releases at its that / whether (w121 (b), w124 (a))
+            if OUTER_CONTENT and W135_PAST and oc_content(t, gov, by, kids, i):
+                oc_aside("a", t, gov, wts, i)
+            else:
+                # SEAM_BAR_COMP_FIX: the break does not part the governor from this complement - it has opened on the line,
+                # or it is a coordinated second complement (S-b) - so the bar stands aside and the seam is weighed
+                fx_ = bar_comp_fix(t, gov, by, kids, i) if BAR_COMP_FIX else None
+                if fx_ is None:
+                    return "[grammar] a complement is cut from what requires it (suffered themselves to be slain)"
+                BAR_COMP_FIX_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", fx_[0], gov.form or "", t.form or "",
+                                      " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4])))
+                wts.append((0, f"{BCF_TAG} the complement-cut bar stands aside ({fx_[0]}): the seam is weighed"))
     # framework §2 step 2 (a), m100: a listed verb's prepositional complement (PREP_VERBS)
     if rel == "obl" and gov is not None and any(x is gov for x in w1) and required_pp(int(gov.id), by, kids) == int(t.id):
         return "[grammar] an obligatory prepositional complement is cut from its verb (put it / into the hand)"
@@ -2758,16 +2770,21 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     if rel in ("advcl", "acl") and gov is not None and (gov.lemma or "").lower() in SAYKNOW and any(
             (by[k].form or "").lower() == "that" and (by[k].deprel or "") == "mark" for k in kids[int(t.id)]) \
             and not (PURPOSE_EXEMPT and is_purpose_that(t, by, kids)) and not _w121(gov, wts, indirect=True):
-        fx_ = bar_comp_fix(t, gov, by, kids, i) if BAR_COMP_FIX else None
-        if fx_ is None:
-            return "[grammar] a complement is cut from what requires it"
-        BAR_COMP_FIX_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", fx_[0], gov.form or "", t.form or "",
-                              " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4])))
-        wts.append((0, f"{BCF_TAG} the complement-cut bar stands aside ({fx_[0]}): the seam is weighed"))
+        # SEAM_OUTER_CONTENT (a): the same content clause where the parse hangs it as advcl / acl of the frame verb
+        if OUTER_CONTENT and W135_PAST and oc_content(t, gov, by, kids, i, rels=("advcl", "acl"), marks=("that",)):
+            oc_aside("a", t, gov, wts, i)
+        else:
+            fx_ = bar_comp_fix(t, gov, by, kids, i) if BAR_COMP_FIX else None
+            if fx_ is None:
+                return "[grammar] a complement is cut from what requires it"
+            BAR_COMP_FIX_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", fx_[0], gov.form or "", t.form or "",
+                                  " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4])))
+            wts.append((0, f"{BCF_TAG} the complement-cut bar stands aside ({fx_[0]}): the seam is weighed"))
     # an amplifier opens an added elaboration, never a defining phrase ("which should be a sign …,
     # more especially given unto those …", 1 Ne 19:10; canon §F discourse-particle amplification)
     amplified = first2 in ("especially", "even", "yea", "namely") or " ".join(
         (x.form or "").lower() for x in w2[:2]) in ("more especially", "and especially")
+    oc_rel = False                      # SEAM_OUTER_CONTENT (b): a clause-final relative released past the bound
     # atu-nlp-wiki w47 (2026-12-02): grammar's own cues classify the clause before the [undecided]
     # bar applies. DEFINES (a bar): a "that" relative (Quirk §17.22 p.1258). DESCRIBES (a seam): a
     # perfective participle on a noun (Quirk §17.28 p.1264: "the perfective aspect cannot usually be
@@ -2792,7 +2809,12 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
                 return "[ours] a head led by that / those / such is defined by its clause (w47)"
             wts.append((-2, "[ours w47] a head led by that / those / such: defined by its clause (-2)"))
         if ck in IDENTIFIED:
-            return "[grammar] a relative that defines its noun (v3: both readers, a70)"
+            # SEAM_OUTER_CONTENT (b): past the bound a defining relative ending its clause is w87 (b)'s seam, the lean kept
+            if OUTER_CONTENT and W135_PAST and oc_rel_final(t, gov, by, kids):
+                oc_aside("b-def", t, gov, wts, i)
+                oc_rel = True           # released: the [undecided] bars below are not this relative's
+            else:
+                return "[grammar] a relative that defines its noun (v3: both readers, a70)"
         if any((by[k].form or "").lower() == "having" and (by[k].deprel or "").startswith("aux") for k in kids[int(t.id)]):
             definite = gov.upos == "PROPN" or any(
                 (by[k].form or "").lower() in ("the", "this", "that", "these", "those") or (by[k].deprel or "") == "nmod:poss"
@@ -2812,9 +2834,15 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             return "[grammar] a relative when / where defines its noun (a day / when)"
         if first2 in ("when", "where", "whither", "whence") and clause_key(by, kids, int(t.id)) not in DESCRIBED:
             return "[undecided] a when / where relative may define or describe its noun (w47 as re-grounded; v3)"
-        if not _named(gov, by, kids, i) and clause_key(by, kids, int(t.id)) not in DESCRIBED:
-            return "[undecided] a relative may define its noun or describe it - the words cannot tell (v4)"
-    if rel == "acl" and gov is not None and gov.upos in ("NOUN", "PRON") and not amplified and not _named(gov, by, kids, i) \
+        if not oc_rel and not _named(gov, by, kids, i) and clause_key(by, kids, int(t.id)) not in DESCRIBED:
+            # SEAM_OUTER_CONTENT (b): past the bound an unclassed relative ending its clause is w87 (b)'s seam, no lean
+            if OUTER_CONTENT and W135_PAST and oc_rel_final(t, gov, by, kids):
+                oc_aside("b", t, gov, wts, i)
+                oc_rel = True
+            else:
+                return "[undecided] a relative may define its noun or describe it - the words cannot tell (v4)"
+    if rel == "acl" and gov is not None and gov.upos in ("NOUN", "PRON") and not amplified and not oc_rel \
+            and not _named(gov, by, kids, i) \
             and clause_key(by, kids, int(t.id)) not in DESCRIBED:
         # the reason names what the clause is (atu-method 2026-12-04, 1 Ne 4:17 "for this cause-- / that I might obtain": a
         # finite that-clause on "cause", not a participle) - the review list must say which kind it holds. Text only
@@ -6871,6 +6899,165 @@ OUTER_ATU = os.environ.get("SEAM_OUTER_ATU", "0") == "1"
 OUTER_REVIEW = set()      # (verse, band): a line past the bound with no complete-ATU seam - review, published layout kept
 OUTER_SHUT = set()        # (verse, band, offset): a licensed seam past the bound that is not open (diagnostic)
 OUTER_WHY = {}            # (verse, band, offset) -> why outer_open shut it: the first failing test (diagnostic)
+# SEAM_OUTER_CONTENT (default off; class OUTER_ATU_CONTENT_RELEASE, atu-method gates sec. 24 and 25, 2026-12-06): past the
+# outer bound the forced split looks for an open complete-ATU seam (OUTER_ATU), and both lenses found it missing real ones -
+# not in outer_open, which passes each of them, but in grammar_bar, whose bars shut them before outer_open is asked. Canon:
+# FW-BAR-COMP - indirect speech "is likewise a join-default weighed by length ...; a long line may release at its *that* or
+# *whether* without review", and "A thought or knowledge verb's content clause takes the same join-default (w124 (a)) ...:
+# a short one joins its frame, a long one may release at its *that* or *whether*"; FW-BAR-REL / w87 (b) - "A relative that
+# ends its clause is a seam whose pull rises with line length ... A relative w47's cues leave unclassed takes neither lean";
+# FW-SIZE-OUTER - past the bound "the line splits ... only at a licensed, guarded seam where both parts predicate and close";
+# "A published break that is still open stays (m41), and a line with an open seam still splits at it". Under the switch, and
+# PAST THE BOUND ONLY (split_line's outer_past, read through W135_PAST - the flag it sets while it scores such a line), three
+# bars stand aside, each decided from the parse:
+#   (a) the complement bar (FW-BAR-COMP; and the line-read speech-frame bar where the content opens on its that, as in 1 Ne
+#       4:17 "I knew / that") at a content clause's that / whether: a finite ccomp with its own subject, opened by
+#       its that / whether / if mark right at the seam, of a speech, thought, knowledge or perception verb - the engine's
+#       own classes (SPEECH_VERBS, SAYKNOW, PERCEPTION; no new list), the verb with no open complement of its own (*see fit
+#       that*: a complex-transitive frame, not perception). The seam keeps the join-default as a lean (W121_JD), so a neutral
+#       open seam is taken first (w102 (5)). Every other clausal object stays barred (*suffer*, *cause*: gate sec. 24)
+#   (b) w47's [undecided] relative bar and the v3 readers' defining-relative bar, where the relative ENDS its clause - w87
+#       (b)'s length-weighted seam; the v3-defined one keeps the defining lean (OC_REL_LEAN, tagged OC_LEAN_TAG, so it yields
+#       to a neutral seam). A wh-relative only (oc_rel_final). A relative inside its clause keeps FW-BAR-REL's bar; a that-
+#       or zero relative keeps w47's (w84); a pronoun head keeps it (w88); a when / where relative and a cleft are not reached
+# A released seam is the long line's FALLBACK: split_line takes it only where the line has no other open seam, so every line
+# the default build already splits keeps its split (the class is the long line left whole for want of an open seam)
+#   (c) the shared-auxiliary bar (m37 (c) as the engine reads it: the first member bare) at an *or* conjunct of a PAIR that
+#       carries its own complement (obj / obl / xcomp / ccomp): FW-WT-PAIR then weighs the pair (outer_open's pair_site); a
+#       bare conjunct and a series of three or more keep the bar
+# The seam then goes to outer_open like any other: both parts must predicate and close. Within the bound nothing changes
+OUTER_CONTENT = os.environ.get("SEAM_OUTER_CONTENT", "0") == "1"
+OUTER_CONTENT_LOG = set()  # (verse, band, shape, governor / head, first word): a bar that stood aside past the bound
+OC_LEAN_TAG = "[outer-content lean]"
+OC_REL_LEAN = int(os.environ.get("SEAM_OUTER_CONTENT_LEAN", "2"))   # w87 (b)'s defining lean ([ours] stand-in, as W99_LEAN)
+
+
+def _oc_sub(k, kids, seen=None):
+    seen = set() if seen is None else seen
+    out = [k]
+    seen.add(k)
+    for c in kids.get(k, []):
+        if c not in seen:
+            out += _oc_sub(c, kids, seen)
+    return out
+
+
+def oc_content(t, gov, by, kids, i, rels=("ccomp",), marks=("that", "whether", "if")):
+    """SEAM_OUTER_CONTENT (a): the clause headed t, opening at token i, is the content clause of a speech, thought, knowledge
+    or perception verb gov, released at its that / whether past the bound."""
+    if t is None or gov is None or gov.upos != "VERB" or (t.deprel or "").split(":")[0] not in rels:
+        return False
+    if (gov.lemma or "").lower() not in (SPEECH_VERBS | SAYKNOW | set(PERCEPTION)):
+        return False
+    if any((by[c].deprel or "").split(":")[0] == "xcomp" for c in kids.get(int(gov.id), [])):
+        return False                    # see fit that: an open complement of the verb's own, not a content frame
+    k = int(t.id)
+    ck = kids.get(k, [])
+    if not any((by[c].deprel or "") == "mark" and (by[c].form or "").lower() in marks and c == i for c in ck):
+        return False                    # the seam opens on the clause's own that / whether
+    return any((by[c].deprel or "").startswith(("nsubj", "expl")) for c in ck)
+
+
+def oc_rel_final(t, gov, by, kids):
+    """SEAM_OUTER_CONTENT (b): the relative headed t (acl:relcl on gov) ends its clause - nothing of the clause its head noun
+    stands in follows it, save a clause of its own (conj / parataxis / advcl after it: w87b_shape's walk)."""
+    if t is None or gov is None or "relcl" not in (t.deprel or ""):
+        return False
+    if gov.upos in ("PRON", "DET", "NUM"):
+        # a pronoun head - a pronoun, or a determiner or numeral standing as one - is defined by its relative (w88: "they are
+        # they / who", Ether 13:11; "there were any / who should keep", Alma 48:25)
+        return False
+    k = int(t.id)
+    sub = [j for j in _oc_sub(k, kids) if j in by and by[j].upos != "PUNCT"]
+    if not sub:
+        return False
+    # a wh-relative only: a relative word of the closed class (sp.REL_PRON, its "that" excepted; or a where- compound,
+    # whereby / wherein) stands in the clause before its head, pied-piped or not ("a part of which", "for the which"). A
+    # zero relative ("the great love / he had for his son", Alma 20:26) and a that-relative are defined by w47: they keep it
+    if not any((by[j].form or "").lower() in (sp.REL_PRON - {"that"})
+               or ((by[j].form or "").lower().startswith("where") and len(by[j].form or "") > 5) for j in sub if j < k):
+        return False
+    hi = max(sub)
+    r_ = lambda x: (by[x].deprel or "").split(":")[0]
+    c = int(gov.id)
+    seen = set()
+    while c in by and c not in seen and not (by[c].upos in ("VERB", "AUX") or any(r_(x) in ("cop", "nsubj") for x in kids.get(c, []))) \
+            and by[c].head and int(by[c].head) in by:
+        seen.add(c)
+        c = int(by[c].head)
+    own = set(_oc_sub(c, kids))
+    for ch in kids.get(c, []):
+        if r_(ch) in W87B_CLAUSE_OWN and ch > hi:
+            own -= set(_oc_sub(ch, kids))
+    return not any(j > hi and j in by and by[j].upos != "PUNCT" for j in own)
+
+
+def oc_or_member(t, gov, by, kids):
+    """SEAM_OUTER_CONTENT (c): t is the or-conjunct of a verb pair (gov's only conjunct) and carries its own complement."""
+    if t is None or gov is None or t.upos != "VERB" or (t.deprel or "").split(":")[0] != "conj":
+        return False
+    tk = kids.get(int(t.id), [])
+    if not any((by[c].deprel or "") == "cc" and (by[c].form or "").lower() == "or" for c in tk):
+        return False
+    if sum(1 for c in kids.get(int(gov.id), []) if (by[c].deprel or "").split(":")[0] == "conj") != 1:
+        return False                    # a series of three or more keeps m37 (c)'s bar
+    return any((by[c].deprel or "").split(":")[0] in ("obj", "iobj", "obl", "xcomp", "ccomp") for c in tk)
+
+
+def _oc_proxy_band(v, a, o, b, band):
+    """SEAM_OUTER_CONTENT: a part of the split [a, o) | [o, b) is past 35 syllables yet within the 25-word proxy (not forced)"""
+    for x, y in ((a, o), (o, b)):
+        if line_syllables([t.form for t in v.toks(x, y) if t.upos != "PUNCT"]) > W102_SYL \
+                and pressure(band, _line_words(v, x, y)) is not None:
+            return True
+    return False
+
+
+def _oc_frame_cut(v, pieces):
+    """SEAM_OUTER_CONTENT: a break between two of these laid-out pieces cuts a fronted adverbial clause (advcl, before its
+    head) from the clause it frames - the clause's own words wholly before the break, its head after it"""
+    trees = {}
+    for s_ in v.sents:
+        by_, kids_, _sp = sp._tree(s_)
+        for y in s_:
+            trees[id(y)] = (by_, kids_)
+    for (pa, pb, _x), (qa, qb, _y) in zip(pieces, pieces[1:]):
+        right_ids = {id(t) for t in v.toks(qa, qb)}
+        left_ids = {id(t) for t in v.toks(pa, pb)}
+        for x in v.toks(pa, pb):
+            if id(x) not in trees or (x.deprel or "").split(":")[0] != "advcl" or not str(x.id).isdigit():
+                continue
+            by_, kids_ = trees[id(x)]
+            hd = by_.get(int(x.head)) if x.head and str(x.head).isdigit() else None
+            if hd is None or id(hd) not in right_ids or int(hd.id) < int(x.id):
+                continue
+            if all(id(by_[j]) in left_ids for j in _oc_sub(int(x.id), kids_) if j in by_ and by_[j].upos != "PUNCT"):
+                return True
+    return False
+
+
+def oc_released(w):
+    """SEAM_OUTER_CONTENT: the reason oc_aside records on a seam it released"""
+    return w.startswith("[outer-content") or "SEAM_OUTER_CONTENT)" in w
+
+
+def oc_aside(shape, t, gov, wts, i):
+    """SEAM_OUTER_CONTENT: record the bar standing aside past the bound (log + the lean the canon keeps)."""
+    OUTER_CONTENT_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", shape, (gov.form or "") if gov is not None else "",
+                           (t.form or "") if t is not None else ""))
+    if wts is None:
+        return
+    if shape == "a":
+        jd_ = f"join-default: a content clause joins its frame; past the outer bound it may release at its that / whether " \
+              f"(w121 (b), w124 (a); SEAM_OUTER_CONTENT) ({W121_JD})"
+        if not any(w_ == jd_ for _, w_ in wts):
+            wts.append((W121_JD, jd_))
+    elif shape == "b-def":
+        wts.append((-OC_REL_LEAN, f"{OC_LEAN_TAG} w87 (b): a defining relative ending its clause leans toward a join (-{OC_REL_LEAN})"))
+    elif shape == "b":
+        wts.append((0, f"{OC_LEAN_TAG.replace('lean', 'seam')} w87 (b): an unclassed relative ending its clause, no lean"))
+    elif shape == "c":
+        wts.append((0, "[outer-content seam] FW-WT-PAIR: an or-member with its own complement, past the outer bound"))
 
 
 def w135_purpose_open(x, by, kids, v=None):
@@ -7581,6 +7768,14 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         if outer_past and not outer_open(v, a, o, b, s, i):
             OUTER_SHUT.add((CURRENT_VERSE, CURRENT_BAND, o))
             continue
+        if OUTER_CONTENT and outer_past and not SYLLABLE_BOUND and any(oc_released(w) for w in why) \
+                and _oc_proxy_band(v, a, o, b, band):
+            # SEAM_OUTER_CONTENT: a released seam must leave each part within the bound or still under OUTER_ATU's
+            # complete-ATU test - a part past 35 syllables but within the 25-word proxy is laid out by the ordinary scoring,
+            # where a frame may leave its main clause (Mosiah 7:1, OUTER_ATU's must-not)
+            OUTER_SHUT.add((CURRENT_VERSE, CURRENT_BAND, o))
+            OUTER_WHY[(CURRENT_VERSE, CURRENT_BAND, o)] = "SEAM_OUTER_CONTENT: a part would fall in the word proxy's band"
+            continue
         if frame_end:
             sc -= A73_PEN; why = why + [f"[default a73, w66 (1)] the line ends on the frame (-{A73_PEN})", "W57D_KEEP"]
         n1 = len([x for x in v.toks(a, o) if x.upos != "PUNCT"]); n2 = len([x for x in v.toks(o, b) if x.upos != "PUNCT"])
@@ -7602,7 +7797,14 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             # join-default holds is taken first (2 Ne 27:22: "/ until I shall see fit" before the purpose join "/ that I may
             # preserve the words", M119 R5's must-not)
             # (SEAM_W156: the correlative's join weight leans so too - w102 (5); the tag is present only under the switch)
-            key = (0 if any(w.startswith("join-default:") or w.startswith(W156_TAG) for w in why) else 1,) + key
+            # (SEAM_OUTER_CONTENT: w87 (b)'s defining lean on a clause-final relative leans so too; tagged only under the switch)
+            key = (0 if any(w.startswith("join-default:") or w.startswith(W156_TAG) or w.startswith(OC_LEAN_TAG)
+                            for w in why) else 1,) + key
+            if OUTER_CONTENT:
+                # SEAM_OUTER_CONTENT: a seam the switch released is the long line's fallback - taken only where the line has
+                # no other open seam (the class is the long line the engine left whole for want of one); every line the
+                # default build already splits keeps its split (Ether 13:11's gated layout, M119_SITE_REASON_JOIN)
+                key = (0 if any(oc_released(w) for w in why) else 1,) + key
         if REL_END:
             entries.append((key, o, sc, why, s, i, tys))
         elif best is None or key > best[0]:
@@ -7702,8 +7904,20 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             # w48's series hold never applies to it; FW-MOT-D4 w84: a series is broken only by a line end between two of its
             # own members), so it gives its subjectless sisters no "members alike" weight
             BROKEN_SERIES.add((id(s), int(by[h].head)))
-    left = split_line(v, a, o, band, depth + 1)
-    right = split_line(v, o, b, band, depth + 1)
+    # SEAM_OUTER_CONTENT: a released seam is a minimal cut - a part it leaves within the bound stays whole (the switch adds
+    # only the cuts that bring the long line within the bound; it never opens the within-bound layout of its parts, where
+    # the default build kept the line whole: Helaman 9:10 "to mourn and to fast, / at the burial" would follow otherwise)
+    oc_min = OUTER_CONTENT and outer_past and any(oc_released(w) for w in why)
+    _wb = lambda x, y: within_bound([t.form for t in v.toks(x, y) if t.upos != "PUNCT"])
+    left = [(a, o, None)] if oc_min and _wb(a, o) else split_line(v, a, o, band, depth + 1)
+    right = [(o, b, None)] if oc_min and _wb(o, b) else split_line(v, o, b, band, depth + 1)
+    if oc_min and _oc_frame_cut(v, left + right):
+        # SEAM_OUTER_CONTENT: a released seam whose parts, laid out again, cut a fronted frame from its main clause is not
+        # taken ("a frame never leaves its main clause", FW-SIZE-OUTER; below the bound w106 (f) joins it, SEAM_FRAME_JOIN
+        # unshipped): Mosiah 7:1, OUTER_ATU's must-not. The next seam is tried, else the line goes to review
+        OUTER_SHUT.add((CURRENT_VERSE, CURRENT_BAND, o))
+        OUTER_WHY[(CURRENT_VERSE, CURRENT_BAND, o)] = "SEAM_OUTER_CONTENT: its parts would cut a frame from its clause"
+        return split_line(v, a, b, band, depth, skip | {o})
     # atu-method m91 rev 4, class 1 (vii): an aside broken off before it is broken off after it,
     # unless it ends its sentence - "the king, / having discovered …, / sent" (Mosiah 18:32), never
     # "the king, / having discovered …, sent". Close it at its far edge if grammar allows; else the
@@ -12213,7 +12427,14 @@ def calibrate_new(get):
             for band_ in BANDS:
                 globals()["W135"] = False
                 out_, rv_ = sim_("omni", (1, 2), band_)
-                assert rv_, f"calibration: SEAM_W135 - Omni 1:2 ({band_}) must be in review without w135 (c) ({out_})"
+                if OUTER_CONTENT:
+                    # SEAM_OUTER_CONTENT: without w135 (c) the line still has an open seam - know's content clause, released
+                    # at its that past the bound (w124 (a)) - so it splits there instead of going to review
+                    assert not rv_ and any(ln.startswith("that I fought much with the sword") for ln in out_), \
+                        f"calibration: SEAM_W135 + SEAM_OUTER_CONTENT - Omni 1:2 ({band_}) without w135 (c) must split at " \
+                        f"'/ that I fought' ({out_})"
+                else:
+                    assert rv_, f"calibration: SEAM_W135 - Omni 1:2 ({band_}) must be in review without w135 (c) ({out_})"
                 globals()["W135"] = True
                 out_, rv_ = sim_("omni", (1, 2), band_)
                 assert not rv_ and any(ln.endswith("I fought much with the sword") for ln in out_) \
@@ -12911,6 +13132,12 @@ def calibrate_new(get):
                 ref_ = f"{bk_} {cv_[0]}:{cv_[1]}"
                 assert not any(bad_(x) for x in out_), \
                     f"calibration: SEAM_OUTER_ATU - {ref_} ({band}) must not split where a part does not close ({out_})"
+                if OUTER_CONTENT and ref_ == "helaman 9:10":
+                    # SEAM_OUTER_CONTENT: the 36-syllable line has an open seam once w87 (b)'s clause-final relative is a seam
+                    # past the bound - "the great chief judge / who had been slain" - so it splits there, not to review
+                    assert (ref_, band) not in OUTER_REVIEW and any(x.startswith("who had been slain") for x in out_), \
+                        f"calibration: SEAM_OUTER_ATU + SEAM_OUTER_CONTENT - {ref_} ({band}) must split at '/ who had been slain' ({out_})"
+                    continue
                 assert (ref_, band) in OUTER_REVIEW, f"calibration: SEAM_OUTER_ATU - {ref_} ({band}) must go to review"
             for bk_, cv_, start_ in (("mosiah", (25, 13), "and this because the kingdom"),
                                      ("alma", (51, 6), "and thus was the division among them"),
@@ -12922,6 +13149,47 @@ def calibrate_new(get):
                                                       "alma 35:15", "helaman 9:10", "mormon 2:8", "1nephi 15:11", "alma 34:33",
                                                       "mosiah 25:13", "alma 51:6", "mormon 9:20")]:
             OUTER_REVIEW.discard(x)      # calibration probes leave no review rows
+        OUTER_SHUT.clear()
+        OUTER_WHY.clear()
+    # SEAM_OUTER_CONTENT (class OUTER_ATU_CONTENT_RELEASE; atu-method gates sec. 24 and 25, 2026-12-06). MUST-FIND, oral band,
+    # each split at the seam the lenses named, which the switch-off engine does not take: 1 Ne 10:12 "/ that they should be
+    # compared" (a: spake's content clause), 1 Ne 13:28 "/ which is the book of the Lamb of God" (b: an unclassed relative
+    # ending its clause), 1 Ne 10:14 "/ or come to the knowledge" (c: the or-member of a pair, with its own complement), 1 Ne
+    # 18:25 "/ that there were beasts" (a: find's content clause, gate sec. 24). MUST-NOT: a content clause within the bound is
+    # not split - 1 Ne 4:17 "And again, I knew that the Lord had delivered Laban into my hands for this cause--" (FW-BAR-COMP's
+    # own "a short one joins its frame") is laid out as without the switch; a defining relative inside its clause is no seam
+    # even past the bound - 1 Ne 22:14 "And every nation / which shall war against thee" stays barred with the past-bound flag
+    # set; and a zero relative keeps w47's bar past the bound (Alma 20:26 "the great love / he had for his son Lamoni")
+    if OUTER_CONTENT and OUTER_ATU:
+        for bk_, cv_, start_ in (("1nephi", (10, 12), "that they should be compared"),
+                                 ("1nephi", (13, 28), "which is the book of the Lamb of God"),
+                                 ("1nephi", (10, 14), "or come to the knowledge of the true Messiah"),
+                                 ("1nephi", (18, 25), "that there were beasts")):
+            out_ = fr_run(bk_, cv_, "oral", "OUTER_CONTENT", True)
+            assert any(x.startswith(start_) for x in out_), \
+                f"calibration: SEAM_OUTER_CONTENT - {bk_} {cv_[0]}:{cv_[1]} (oral) must split at '/ {start_}' ({out_})"
+            out0_ = fr_run(bk_, cv_, "oral", "OUTER_CONTENT", False)
+            assert not any(x.startswith(start_) for x in out0_), \
+                f"calibration: SEAM_OUTER_CONTENT - {bk_} {cv_[0]}:{cv_[1]} must not split at '/ {start_}' with the switch off " \
+                f"(the must-find no longer tests the switch: {out0_})"
+        for band in BANDS:
+            on_ = fr_run("1nephi", (4, 17), band, "OUTER_CONTENT", True)
+            off_ = fr_run("1nephi", (4, 17), band, "OUTER_CONTENT", False)
+            assert on_ == off_ and any(x.startswith("And again, I knew that the Lord had delivered") for x in on_), \
+                f"calibration: SEAM_OUTER_CONTENT must not split 1 Ne 4:17's content clause within the bound ({band}: {on_})"
+        globals()["W135_PAST"] = True
+        try:
+            for bk_, cv_, before_ in (("1nephi", (22, 14), "which shall war against thee"),
+                                      ("alma", (20, 26), "he had for his son Lamoni")):
+                r_ = fr_seam(bk_, cv_, before_)
+                assert r_ and all(x[0] is None for _t, x in r_), \
+                    f"calibration: SEAM_OUTER_CONTENT - {bk_} {cv_[0]}:{cv_[1]} '/ {before_}' must stay barred past the bound ({r_})"
+        finally:
+            globals()["W135_PAST"] = False
+        for x in [x for x in OUTER_REVIEW if x[0] in ("1nephi 10:12", "1nephi 13:28", "1nephi 10:14", "1nephi 18:25",
+                                                      "1nephi 4:17")]:
+            OUTER_REVIEW.discard(x)      # calibration probes leave no review rows
+        OUTER_CONTENT_LOG.clear()
         OUTER_SHUT.clear()
         OUTER_WHY.clear()
     # SEAM_GAP_FLOOR (FW-TEST-FWD m37 (b)). Must-find: 4 Ne 1:14 "and also the seventy and second year" (one remnant, year
@@ -15062,9 +15330,17 @@ def calibrate_new(get):
             pub_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-published" / g._published_target("1nephi").name
             out = [x.strip() for x in pub_.read_text(encoding="utf-8").split("\n11:25\n", 1)[1].split("\n\n")[0].splitlines()
                    if x.strip() and not re.fullmatch(r"\d+:\d+", x.strip())]
-        assert any(ln.endswith("the fountain of living waters,") for ln in out) and \
-            any(ln.startswith("or to the tree of life") for ln in out), \
-            f"calibration: SEAM_REL_END must keep 1 Ne 11:25's break inside the relative ({out})"
+        if OUTER_CONTENT:
+            # SEAM_OUTER_CONTENT: past the bound the clause-final relative's own seam is open (w87 (b)) - "was the word of
+            # God, / which led to the fountain of living waters, or to the tree of life;" - so the 38-syllable line splits
+            # there (a minimal cut: the relative's line, within the bound, stays whole) instead of going to review
+            assert ("1nephi 11:25", "oral") not in OUTER_REVIEW and \
+                any(ln.startswith("which led to the fountain of living waters, or to the tree of life") for ln in out), \
+                f"calibration: SEAM_REL_END + SEAM_OUTER_CONTENT - 1 Ne 11:25 must split at '/ which led to the fountain' ({out})"
+        else:
+            assert any(ln.endswith("the fountain of living waters,") for ln in out) and \
+                any(ln.startswith("or to the tree of life") for ln in out), \
+                f"calibration: SEAM_REL_END must keep 1 Ne 11:25's break inside the relative ({out})"
     if F_ON("a63") or F_ON("m37"):
         def why_at(bk, cv, after):
             lines, sents = get(bk, cv)
@@ -15744,7 +16020,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -16020,7 +16296,7 @@ def main():
     for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG, W144_REVIEW,
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -16248,6 +16524,12 @@ def main():
         print(f"SEAM_ASIDE_STRANDED: {sum(r[3] == 'input' for r in rows)} input breaks joined, {sum(r[3] == 'seam' for r in rows)} "
               f"engine seams barred (candidates, taken or not), in {len({r[0] for r in rows})} verses (aside-stranded.txt; "
               f"the run diff is the count of record)")
+    if OUTER_CONTENT:
+        rows = sorted({r for r in OUTER_CONTENT_LOG if r[0]}, key=str)
+        (out_dir / "outer-content.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_OUTER_CONTENT: a bar stood aside past the bound at " + ", ".join(
+            f"{k} {n}" for k, n in sorted(Counter(r[2] for r in rows).items())) + f" seam-bands in {len({r[0] for r in rows})} "
+              f"verses (outer-content.txt: candidates, taken or not; the run diff is the count of record)")
     if W144:
         rows = sorted({r for r in W144_LOG if r[0]}, key=str)
         (out_dir / "w144-nested.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
