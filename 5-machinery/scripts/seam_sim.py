@@ -5586,6 +5586,14 @@ def score(v, a, o, b, tys, s, i):
     bar = grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts)
     if bar:
         return None, 0, [bar]
+    # SEAM_A34_TAG (a34): a sentence-final reporting clause joins the words it attributes - within the outer bound
+    if A34_TAG and w2 and a34_final_tag(w2[0], by, kids, span):
+        shown_ = " ".join(x.form or "" for x in w1[-5:]) + " / " + " ".join(x.form or "" for x in w2[:4])
+        jw_ = [x.form for x in v.toks(a, b) if x.upos != "PUNCT"]
+        if within_bound(jw_):
+            A34_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", shown_, "barred"))
+            return None, 0, ["[a34] a sentence-final speech tag joins the words it attributes (…of the fruit, / said my father)"]
+        A34_PAST.add((CURRENT_VERSE or "", CURRENT_BAND or "", shown_, str(line_syllables(jw_))))
     # SEAM_W157 (FW-SEAM-SC, w157 (b)): within the outer bound (35 syllables, the line being split) the "but" seam of a
     # restating corrective not X, but Y is held by a join weight; past it no weight, w134 (a) unqualified, and no seam opens
     # before the aside
@@ -7453,6 +7461,60 @@ def _guard_sent_of(v, x):
     return next((s_ for s_ in v.sents if any(y is x for y in s_)), None)
 
 
+# SEAM_A34_TAG (default off; atu-method's ruling on a34, Stan 2026-11-30: "a speech tag after the words ('…, saith the Lord')
+# joins the line of the words it attributes"). seam_probe's inverted-frame S-c typing lets a sentence-FINAL reporting clause
+# stand alone ("…partook not of the fruit, / said my father.", 1 Ne 8:35). Under the switch a sentence-final reporting
+# clause - an inverted say / saith + its subject after it, the parse's parataxis (or ccomp) on the words before, with nothing
+# of the attributed sentence after it in its parser sentence - joins the words it attributes: an engine seam before it is
+# barred, and an input break before it is joined (a34_join, an input pass). Within the outer bound only (within_bound):
+# a joined line past 35 syllables is not joined blind - logged (A34_PAST) and left as it is, for review. A medial "saith the
+# Lord" set inside a clause keeps its S-c handling, closed on both sides
+A34_TAG = os.environ.get("SEAM_A34_TAG", "0") == "1"
+A34_LOG = set()      # (verse, band, "words / tag", "joined" | "barred"): every final tag the rule joined
+A34_PAST = set()     # (verse, band, "words / tag", syllables): a final tag whose joined line would pass 35 syllables
+A34_CLASS = set()    # (verse, tag): every sentence-final reporting clause the parse shows (the class, measured)
+
+
+def a34_final_tag(x, by, kids, span):
+    """x opens a sentence-final inverted reporting clause: x is say / saith (said, saith, sayeth, saidst), hung on an earlier
+    word as parataxis or ccomp, with its own nominal subject after it, and nothing but punctuation after its span"""
+    k = int(x.id)
+    if by.get(k) is not x or (x.lemma or "").lower() not in ("say", "saith") \
+            or (x.form or "").lower() not in ("said", "saith", "sayeth", "saidst") \
+            or (x.deprel or "").split(":")[0] not in ("parataxis", "ccomp") or not x.head or int(x.head) >= k:
+        return False
+    if not any((by[c].deprel or "").startswith("nsubj") and c > k for c in kids.get(k, [])):
+        return False
+    if any(j < k and j in by and by[j].upos != "PUNCT" for j in range(span[k][0], k)):
+        return False                       # the tag opens on its verb (inverted), nothing of its own before it
+    return not any(j > span[k][1] and by[j].upos != "PUNCT" for j in by)
+
+
+def a34_join(lines, sents):
+    """SEAM_A34_TAG's input pass: an input break right before a sentence-final reporting clause joins the two lines, when
+    the joined line is within the outer bound"""
+    if len(lines) < 2:
+        return lines
+    k = 1
+    while k < len(lines):
+        v = Verse(lines, sents)
+        o = sum(len(al(x)) for x in lines[:k])
+        nw = [x for x in v.toks(o, o + len(al(lines[k]))) if x.upos != "PUNCT"]
+        s = _guard_sent_of(v, nw[0]) if nw else None
+        if s is not None:
+            by, kids, span = sp._tree(s)
+            if a34_final_tag(nw[0], by, kids, span):
+                shown = lines[k - 1][-40:] + " / " + lines[k][:30]
+                jw = [x.form for x in v.toks(o - len(al(lines[k - 1])), o + len(al(lines[k]))) if x.upos != "PUNCT"]
+                if within_bound(jw):
+                    A34_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", shown, "joined"))
+                    lines = lines[:k - 1] + [lines[k - 1] + " " + lines[k]] + lines[k + 1:]
+                    continue
+                A34_PAST.add((CURRENT_VERSE or "", CURRENT_BAND or "", shown, str(line_syllables(jw))))
+        k += 1
+    return lines
+
+
 def subj_cut(v, o, pw, nw):
     """SUBJ's structural test at the input break at offset o (pw / nw: the words of the line before / after it): the last
     word before the break lies inside a subject (nsubj / csubj) whose subtree is wholly before the break and whose predicate
@@ -7957,6 +8019,8 @@ def _input_passes(lines, sents):
         lines = lone_end_join(lines, sents)
     if W99 or W104:
         lines = w99_join(lines, sents)     # SEAM_W99 / SEAM_W104 input breaks
+    if A34_TAG:
+        lines = a34_join(lines, sents)     # SEAM_A34_TAG: an input break before a sentence-final speech tag
     if FRAME_JOIN:
         lines = frame_input_join(lines, sents)   # SEAM_FRAME_JOIN: an input break between a fronted frame and its clause
     return lines
@@ -10813,6 +10877,28 @@ def calibrate_new(get):
             for band_ in BANDS:
                 assert pw_lines_(bk_, cv_, band_, True) == pw_lines_(bk_, cv_, band_, False), \
                     f"calibration: SEAM_PAIR_WALK must-hold - {bk_} {cv_} ({band_}) stays as it is without the switch"
+    # SEAM_A34_TAG (a34): must-find 1 Ne 8:35 "…partook not of the fruit, said my father." on one line, both bands; must-not
+    # a medial "saith the Lord" (2 Ne 28:32 "Wo be unto the Gentiles, saith the Lord God of Hosts! For notwithstanding …"
+    # is final; the medial test is the detector's own: Jacob 5:3's "saith the Lord" inside its clause is no final tag)
+    if A34_TAG:
+        for band_ in BANDS:
+            out_ = [al(x) for x in sim_("1nephi", (8, 35), band_)[0]]
+            assert any(al("partook not of the fruit, said my father") in x for x in out_), \
+                f"calibration: SEAM_A34_TAG must-find - 1 Ne 8:35 ({band_}) joins 'said my father' ({out_})"
+        n_final = n_medial = 0
+        for bk_, cv_ in (("1nephi", (8, 35)), ("jacob", (5, 3)), ("2nephi", (28, 32)), ("3nephi", (10, 7))):
+            for s_ in get(bk_, cv_)[1]:
+                by_, kids_, span_ = sp._tree(s_)
+                for k_, x_ in by_.items():
+                    if (x_.form or "").lower() in ("saith", "said") and any(
+                            (by_[c].deprel or "").startswith("nsubj") and c > k_ for c in kids_.get(k_, [])):
+                        if a34_final_tag(x_, by_, kids_, span_):
+                            n_final += (bk_, cv_) == ("1nephi", (8, 35))
+                        elif any(j > span_[k_][1] and by_[j].upos != "PUNCT" for j in by_):
+                            n_medial += 1
+        assert n_final == 1, f"calibration: SEAM_A34_TAG - 1 Ne 8:35's 'said my father' must read as a final tag ({n_final})"
+        assert n_medial >= 1, "calibration: SEAM_A34_TAG must-not - a medial 'saith the Lord' must be found and refused"
+        A34_LOG.clear(); A34_PAST.clear()
     # SEAM_W142 (w142 (b); ledger W142_WITH_OBJECT_BAR)
     if W142:
         # must-find: 1 Ne 6:6 (pinned in final-pins.json; seam_sim never reads the pins) - "/ with things" barred; with
@@ -13540,7 +13626,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -14019,6 +14105,13 @@ def main():
         (out_dir / "frame-aictp.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_FRAME_AICTP: {len(rows)} fronted frames under AICTP re-anchored on the formula's main clause, in "
               f"{len({r[0] for r in rows})} verses (frame-aictp.txt)")
+    if A34_TAG:
+        rows = sorted({r for r in A34_LOG if r[0]}, key=str)
+        past = sorted({r for r in A34_PAST if r[0]}, key=str)
+        (out_dir / "a34-tag.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        (out_dir / "a34-tag-past-bound.txt").write_text("\n".join("\t".join(r) for r in past) + "\n", encoding="utf-8")
+        print(f"SEAM_A34_TAG: {len(rows)} final speech tags joined / barred in {len({r[0] for r in rows})} verses (a34-tag.txt); "
+              f"{len(past)} past the bound left as they are in {len({r[0] for r in past})} verses (a34-tag-past-bound.txt)")
     if TITLE_NAME:
         rows = sorted({r for r in TITLE_NAME_REACH if r[0]}, key=str)
         (out_dir / "title-name-reach.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
