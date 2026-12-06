@@ -6201,8 +6201,58 @@ def settings_block():
     ]
 
 
+# Calibration fixtures (atu-method's ruling on the staged fold, 2026-12-05): a must-find written on a parse shape the parse
+# audit has since corrected is not dropped - it asserts on a frozen copy of the verse's OLD tree (calibration-fixtures.json,
+# written by calib_fixture_freeze.py), and the live verse is logged with the shape it has now
+CALIB_FIXTURE_DOC = None
+CALIB_ON_FIXTURE = set()          # (book, (c, v)) read from the fixture by calibrate_new's get while listed
+
+
+def calib_fixture(bk, cv):
+    global CALIB_FIXTURE_DOC
+    if CALIB_FIXTURE_DOC is None:
+        CALIB_FIXTURE_DOC = json.loads((Path(__file__).resolve().parent / "calibration-fixtures.json").read_text(encoding="utf-8"))
+    v = CALIB_FIXTURE_DOC["verses"][f"{bk} {cv[0]}:{cv[1]}"]
+    sents = []
+    for s in v["sents"]:
+        row = []
+        for r in s:
+            t = g.Tok.from_dict(r[:8])
+            t.register = r[8]
+            row.append(t)
+        sents.append(row)
+    return list(v["lines"]), sents
+
+
+@contextlib.contextmanager
+def calib_on_fixture(bk, cv):
+    CALIB_ON_FIXTURE.add((bk, tuple(cv)))
+    try:
+        yield
+    finally:
+        CALIB_ON_FIXTURE.discard((bk, tuple(cv)))
+
+
+def calib_shape_note(get, bk, cv, form, check):
+    """The live verse of a fixture-anchored must-find: print the shape the corrected parse gives the key token."""
+    def toks(sents):
+        return [(x, {int(y.id): y.form for y in s_}) for s_ in sents for x in s_ if (x.form or "") == form]
+    live, old = toks(get(bk, cv)[1]), toks(calib_fixture(bk, cv)[1])
+    def sh(xs):
+        return ", ".join(f"{x.deprel}>{f_.get(int(x.head), 'root')}" for x, f_ in xs) or "absent"
+    if sh(live) != sh(old):
+        print(f"calibration note: {check} - {bk} {cv[0]}:{cv[1]} asserted on its frozen fixture ('{form}' {sh(old)}); "
+              f"the live parse now has '{form}' {sh(live)}")
+
+
 def calibrate_new(get):
     """m23: each detector added on 2026-12-02 finds its known case and leaves its known non-case."""
+    _live_get = get
+
+    def get(bk, cv):            # every helper below reads through this: a fixture-anchored verse comes from its frozen tree
+        if (bk, tuple(cv)) in CALIB_ON_FIXTURE:
+            return calib_fixture(bk, cv)
+        return _live_get(bk, cv)
     # SEAM_W121 (w121 (b)): a speech frame's content is weighed under a heavy join-default; a cognition frame stays barred
     if W121:
         def w121_at(bk, cv, before, at):
@@ -6673,9 +6723,16 @@ def calibrate_new(get):
         assert not any(x.endswith(" did") for x in out_), f"calibration: SEAM_LINE_END 1 Ne 16:38 'did / my brother Laman' ({out_})"
         for bk, cv in (("alma", (31, 28)), ("1nephi", (8, 33)), ("3nephi", (12, 27)), ("3nephi", (16, 4)), ("1nephi", (15, 13)),
                        ("alma", (43, 52))):
+            # 3 Ne 12:27: the parse audit's staged fold reads 'it' expl and the that-clause csubj:pass (an extraposed
+            # subject); LINE_END's a33 exception is keyed to ccomp, so on the corrected tree it joins the verse. Asserted on
+            # the frozen pre-fold tree; the live verse is a known gap (atu-method ledger, fcc2124), held
+            fx_ = (bk, cv) == ("3nephi", (12, 27))
             for band in BANDS:
-                assert le_run(bk, cv, band, True) == le_run(bk, cv, band, False), \
-                    f"calibration: SEAM_LINE_END must leave {bk} {cv} ({band}) as laid out without it"
+                with (calib_on_fixture(bk, cv) if fx_ else contextlib.nullcontext()):
+                    assert le_run(bk, cv, band, True) == le_run(bk, cv, band, False), \
+                        f"calibration: SEAM_LINE_END must leave {bk} {cv} ({band}) as laid out without it"
+            if fx_:
+                calib_shape_note(get, bk, cv, "commit", "SEAM_LINE_END's must-not (known gap)")
         globals()["CURRENT_VERSE"] = None
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
@@ -6892,14 +6949,13 @@ def calibrate_new(get):
         # atu-method's read (2026-12-04): Mosiah 20:12 is the second must-find; Alma 22:19 (a perception verb's predicative
         # complement, l.75), 3 Ne 22:11 (a form of address, l.90), 2 Ne 15:19 and 3 Ne 28:6 (not participles) must not change
         # the must-find tests a participle the parse hangs as CONJ; the parse audit's fold (atu-method staged fold, 2026-12-05)
-        # re-labels Mosiah 20:12's "having been wounded" advcl - the shape CONJ_PART repairs is gone there, so the must-find
-        # applies only while the parse still carries it (the verse's line is held by the UD-fold hold until gated)
-        _w20 = [x for s_ in get("mosiah", (20, 12))[1] for x in s_ if (x.form or "") == "wounded"]
-        if _w20 and (_w20[0].deprel or "").startswith("conj"):
+        # re-labels Mosiah 20:12's "having been wounded" advcl - the shape CONJ_PART repairs is gone from the live verse, so
+        # the must-find asserts on the verse's frozen pre-fold tree (atu-method's ruling, 2026-12-05) and the live verse is
+        # logged with its new shape (its line is held by the UD-fold hold until gated)
+        with calib_on_fixture("mosiah", (20, 12)):
             assert "having been wounded and left upon the ground," in cp_run("mosiah", (20, 12), "oral", True), \
-                "calibration: SEAM_CONJ_PART must split Mosiah 20:12 before 'having been wounded'"
-        else:
-            print("calibration note: SEAM_CONJ_PART's Mosiah 20:12 must-find skipped - the parse no longer hangs 'wounded' as conj")
+                "calibration: SEAM_CONJ_PART must split Mosiah 20:12 (frozen fixture) before 'having been wounded'"
+        calib_shape_note(get, "mosiah", (20, 12), "wounded", "SEAM_CONJ_PART's must-find")
         for bk, cv in (("mosiah", (18, 4)), ("alma", (1, 32)), ("helaman", (4, 12)), ("mosiah", (3, 5)), ("alma", (22, 19)),
                        ("3nephi", (22, 11)), ("2nephi", (15, 19)), ("3nephi", (28, 6))):
             for band in BANDS:
@@ -6929,15 +6985,16 @@ def calibrate_new(get):
             if not need:
                 continue
             # the must-find tests a SHARED advcl hung on the first verb; the parse audit's fold re-heads Mosiah 28:6's
-            # "if he should let …" as ccomp of "inquired" (atu-method staged fold) - the shape is gone, so the check applies
-            # only while the parse carries it (the pair then meets B1, pair guard (3) on 'he' inside the content clause)
-            if (bk, cv) == ("mosiah", (28, 6)) and not any(
-                    (x.form or "") == "let" and (x.deprel or "").startswith("advcl") for s_ in get(bk, cv)[1] for x in s_):
-                print("calibration note: SEAM_V2_SHARED's Mosiah 28:6 must-find skipped - 'let' is no longer a shared advcl")
-                continue
+            # "if he should let …" as ccomp of "inquired" (atu-method staged fold) - the shape is gone from the live verse,
+            # so the must-find asserts on its frozen pre-fold tree and the live verse is logged with its new shape (there
+            # the pair meets B1, pair guard (3) on 'he' inside the content clause)
+            fx_ = calib_on_fixture(bk, cv) if (bk, cv) == ("mosiah", (28, 6)) else contextlib.nullcontext()
             globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
-            out_ = [x.strip() for x in simulate(*get(bk, cv), "oral")[0]]
+            with fx_:
+                out_ = [x.strip() for x in simulate(*get(bk, cv), "oral")[0]]
             assert ph in out_, f"calibration: SEAM_V2_SHARED must join {bk} {cv} ({out_[:3]})"
+            if (bk, cv) == ("mosiah", (28, 6)):
+                calib_shape_note(get, bk, cv, "let", "SEAM_V2_SHARED's must-find")
         globals()["CURRENT_VERSE"] = None
     # the review reason names a finite appositive that-clause as such, not as a participle (atu-method 2026-12-04, 1 Ne 4:17)
     if not PART_WEIGHT and not W96:          # SEAM_W96 lifts this bar for 1 Ne 4:17 (reviewed nonrestrictive) by design
@@ -7262,15 +7319,18 @@ def calibrate_new(get):
             assert "speech frame" not in r_ and r_ != "no seam", f"calibration: SEAM_SPEECH_ADJ must open {bk} {cv} '{before.strip()}' ({r_})"
         for bk, cv, before in (("alma", (60, 12), " there are many who have fallen"), ("3nephi", (19, 36), " there are none of them"),
                                ("mosiah", (11, 20), " saying, Go forth"), ("mosiah", (12, 1), " saying--Abinadi")):
-            r_ = sa_why(bk, cv, before)
+            # Alma 60:12: the corrected parse (the parse audit's staged fold) opens no seam before "there are many" - the
+            # bar is asserted on the verse's frozen pre-fold tree (atu-method's ruling, 2026-12-05), the live verse logged
+            with (calib_on_fixture(bk, cv) if (bk, cv) == ("alma", (60, 12)) else contextlib.nullcontext()):
+                r_ = sa_why(bk, cv, before)
             # under SEAM_W115A (w115 (a)) a first-person performative frame with no change of mood is weighed under its
             # join-default, not barred (Alma 60:12, 3 Ne 19:36 'I say unto you, / there are')
             # under SEAM_W121 (w121 (b)) the content is weighed under the indirect-speech join-default instead
             want_ = ("join-default:" if (W115A or W121) and "saying" not in before else "speech frame")
-            # "no seam": the corrected parse (the parse audit's staged fold) opens no seam there at all - the break is still
-            # never taken, which is what the bar protects
-            assert (want_ in r_ or r_ == "no seam" if "saying" not in before else not r_.startswith("S-")), \
+            assert (want_ in r_ if "saying" not in before else not r_.startswith("S-")), \
                 f"calibration: SEAM_SPEECH_ADJ must keep the speech-frame bar at {bk} {cv} ({r_})"
+            if (bk, cv) == ("alma", (60, 12)):
+                calib_shape_note(get, bk, cv, "are", "SEAM_SPEECH_ADJ's must-find")
     # SEAM_DO_AS (rebuilt, audited): must bar 1 Ne 2:3 "he did / as", Mormon 3:16 "I did / even as", Jacob 5:10 "did /
     # according to", 3 Ne 3:16 "to do / according to"; must not: 1 Ne 10:16 "were done / as" (passive), 1 Ne 16:6 "said
     # and done / as" (conjoined passive), 3 Ne 21:11 "be done / even as Moses said" (passive), 3 Ne 18:6 (fronted object),
@@ -7350,10 +7410,14 @@ def calibrate_new(get):
             o_ = len(al(j_[:j_.index(ph)]))
             c_ = [(ty, s2, i2) for oo, ty, s2, i2 in vv.cands if oo == o_]
             return " ".join(score(vv, 0, o_, len(al(j_)), *c_[0])[2]) if c_ else "no seam"
-        for bk, cv, ph, r_ in MUST_NOT:
-            if r_ in ("R1", "R3") or ph.startswith("because"):
+        # the parse audit's staged fold (atu-method's ruling, 2026-12-05): Alma 41:10's R3 must-not is asserted on the live
+        # verse (the corrected tree: the that-clause ccomp of "suppose", after the because-clause) AND on its frozen pre-fold
+        # tree (the governor with no complement - the shape R3's interposed test was written on)
+        for bk, cv, ph, r_ in MUST_NOT + [("alma", (41, 10), "because it has been spoken", "R3 fixture")]:
+            if r_.startswith(("R1", "R3")) or ph.startswith("because"):
                 # the m119 lift must not reach the seam: it is still a join-default (or no seam / barred)
-                w_ = m119_why(bk, cv, ph)
+                with (calib_on_fixture(bk, cv) if r_ == "R3 fixture" else contextlib.nullcontext()):
+                    w_ = m119_why(bk, cv, ph)
                 assert "join-default" in w_ or w_ == "no seam" or "[" in w_.split("rank")[0], \
                     f"calibration: SEAM_M119 {r_} - {bk} {cv}: the seam before '{ph}' must keep a21's join ({w_})"
             else:
@@ -7367,8 +7431,16 @@ def calibrate_new(get):
                         hits = []
                 assert not hits, f"calibration: SEAM_M119 {r_} - {bk} {cv} must not open a line on '{ph}' ({ls})"
         for bk, cv, ph, r_ in MUST:          # oral: the band that takes these breaks (silent may keep the line whole)
-            ls = m119_lines(bk, cv)
+            # Mosiah 25:13: the parse audit writes "and this because …" with UD orphan (this conj>numbered, the because-
+            # clause an orphan of "this"), a shape only SEAM_ORPHAN_GAP reads (default off; not shipped with the fold -
+            # atu-method 2026-12-05). R4 asserts on the frozen pre-fold tree; the live verse is a known gap (ledger
+            # PARSE_FOLD_1NE_ENGINE_MISREADS class 1, orphan gapping), not a pass, held at its published lines
+            fx_ = (bk, cv) == ("mosiah", (25, 13))
+            with (calib_on_fixture(bk, cv) if fx_ else contextlib.nullcontext()):
+                ls = m119_lines(bk, cv)
             assert any(x.startswith(ph) for x in ls), f"calibration: SEAM_M119 {r_} - {bk} {cv} must open a line on '{ph}' ({ls})"
+            if fx_:
+                calib_shape_note(get, bk, cv, "this", "SEAM_M119 R4's must-find")
         # the held verse is at A: Mosiah 16:2 oral is laid out as with M119 off
         globals()["M119"] = False
         try:
@@ -7568,7 +7640,11 @@ def calibrate_new(get):
             assert "G4" not in g_why("mosiah", (18, 1), " repented of his sins")[1], \
                 "calibration: G4 must leave Mosiah 18:1's resumption '…king Noah, / repented'"
         if G6:
-            assert "G6" in g_why("mosiah", (24, 10), " were their afflictions")[1], "calibration: G6 must bar Mosiah 24:10 'so great / were'"
+            # the parse audit's staged fold opens no seam before "were" in the live Mosiah 24:10 (atu-method's ruling,
+            # 2026-12-05): the bar asserts on the verse's frozen pre-fold tree, the live verse logged with its new shape
+            with calib_on_fixture("mosiah", (24, 10)):
+                assert "G6" in g_why("mosiah", (24, 10), " were their afflictions")[1], "calibration: G6 must bar Mosiah 24:10 'so great / were' (frozen fixture)"
+            calib_shape_note(get, "mosiah", (24, 10), "were", "G6's must-find")
             (ty_, s_, i_), _r = g_why("mosiah", (18, 14), " rejoicing")
             assert _g6_not_sa(s_, i_), "calibration: G6 - Mosiah 18:14 '/ rejoicing' is no clause seam for the S-a default"
             (ty_, s_, i_), _r = g_why("1nephi", (2, 3), " wherefore he did")
@@ -7680,8 +7756,13 @@ def calibrate_new(get):
             c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
             assert c, f"calibration: SEAM_COMPOUND_SUB - no seam at {bk} {cv} before '{before}'"
             return " ".join(score(vv, 0, o, len(al(j_)), *c[0])[2])
-        assert "compound subordinator" in why_before("alma", (36, 30), " as ye shall keep"), \
-            "calibration: SEAM_COMPOUND_SUB must bar Alma 36:30 'inasmuch / as'"
+        # the parse audit's staged fold writes "inasmuch as" a fixed mark (the audit's convention), so the live Alma 36:30
+        # opens no seam inside it at all: the bar asserts on the verse's frozen pre-fold tree (atu-method's ruling,
+        # 2026-12-05), the live verse logged with its new shape (and its no-line-ends-on-"inasmuch" check below stays live)
+        with calib_on_fixture("alma", (36, 30)):
+            assert "compound subordinator" in why_before("alma", (36, 30), " as ye shall keep"), \
+                "calibration: SEAM_COMPOUND_SUB must bar Alma 36:30 'inasmuch / as' (frozen fixture)"
+        calib_shape_note(get, "alma", (36, 30), "as", "SEAM_COMPOUND_SUB's must-find")
         assert "compound subordinator" not in why_before("1nephi", (8, 25), " as if they were ashamed"), \
             "calibration: SEAM_COMPOUND_SUB must not bar 1 Ne 8:25 'about / as if'"
         # the repair: the seam moves before the first half (atu-method on the COMPOUND_SUB audit). In the silent band
@@ -7967,11 +8048,18 @@ def calibrate_new(get):
     # COMPOUND_SUB x INSOMUCH_MARK: 2 Ne 9:15 gets MARK's lines ("…unto life, / insomuch as they have become immortal,");
     # Alma 48:3 keeps "…to anger, / insomuch that he had gathered"
     if COMPOUND_SUB and INSOMUCH_MARK:
+        # 2 Ne 9:15: the parse audit's staged fold writes "insomuch as" a fixed mark, and the live verse then keeps
+        # "…unto life, insomuch as they have become immortal," on one line - the owed build (atu-method's ruling: "insomuch
+        # as" with its own subject is an m119 site, out of join_openers, must-find 2 Ne 9:15) is what reaches it. Until then
+        # the check asserts on the frozen pre-fold tree (atu-method 2026-12-05) and the live verse is a known gap, held
         for bk, cv, ph in (("2nephi", (9, 15), "insomuch as they have become immortal,"), ("alma", (48, 3), "insomuch that he had gathered")):
             globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
-            out_ = [x.strip() for x in simulate(*get(bk, cv), "oral")[0]]
+            with (calib_on_fixture(bk, cv) if (bk, cv) == ("2nephi", (9, 15)) else contextlib.nullcontext()):
+                out_ = [x.strip() for x in simulate(*get(bk, cv), "oral")[0]]
             globals()["CURRENT_VERSE"] = None
             assert any(x.startswith(ph) for x in out_), f"calibration: COMPOUND_SUB x INSOMUCH_MARK - {bk} {cv} must open a line on '{ph}' ({out_})"
+            if (bk, cv) == ("2nephi", (9, 15)):
+                calib_shape_note(get, bk, cv, "as", "COMPOUND_SUB x INSOMUCH_MARK's must-find (known gap: the insomuch-as m119 build)")
     if INSOMUCH_MARK:
         assert insomuch_mark(["a b c, insomuch", "that d e f"]) == ["a b c,", "insomuch that d e f"], "calibration: MARK move"
         assert insomuch_mark(["a b c", "insomuch", "as d e"]) == ["a b c", "insomuch as d e"], "calibration: MARK lone line"
@@ -8117,8 +8205,15 @@ def calibrate_new(get):
                                      ("alma", (43, 13), "to", "alone"), ("3nephi", (11, 32), "to", "everywhere"),
                                      ("1nephi", (11, 24), "going", "god"), ("alma", (5, 16), "saying", "lord"),
                                      ("alma", (52, 28), "coming", "army")):
-            v, s2, tk, b0 = at(book, cv, form, prev)
-            assert not licensed(v, 0, v.off[id(tk)], b0, s2, int(tk.id)), f"calibration: {book} {cv} '{prev} / {form}' must stay barred"
+            # Hel 16:22: the bar rested on the old tree's 'about' mark>spreading; the parse audit's staged fold reads 'about'
+            # compound:prt>go, which leaves 'spreading' an advcl of 'go' - a licensed seam (not taken: the published-layout
+            # must-not still passes live). Asserted on the frozen pre-fold tree; the live verse is a known gap in atu-method's
+            # ledger (PARSE_FOLD_1NE_ENGINE_MISREADS known_gaps, atu-method fcc2124), held at its published lines
+            with (calib_on_fixture(book, cv) if (book, cv) == ("helaman", (16, 22)) else contextlib.nullcontext()):
+                v, s2, tk, b0 = at(book, cv, form, prev)
+                assert not licensed(v, 0, v.off[id(tk)], b0, s2, int(tk.id)), f"calibration: {book} {cv} '{prev} / {form}' must stay barred"
+            if (book, cv) == ("helaman", (16, 22)):
+                calib_shape_note(get, book, cv, "about", "the w60 bar's must-not (known gap)")
     # a27's site: 1 Ne 4:34 "if thou wilt go down … to my father / thou shalt have place" is it;
     # Mosiah 2:33 "if he listeth to obey him, and remaineth / and dieth" (inside the if-part) is not
     for book, cv, prev, form, want in (("1nephi", (4, 34), "father", "thou", True),
