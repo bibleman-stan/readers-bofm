@@ -6932,10 +6932,13 @@ OC_LEAN_TAG = "[outer-content lean]"
 OC_REL_LEAN = int(os.environ.get("SEAM_OUTER_CONTENT_LEAN", "2"))   # w87 (b)'s defining lean ([ours] stand-in, as W99_LEAN)
 # SEAM_OUTER_CONTENT2 (default off; part 2, atu-method gate sec. 29 on the shipped switch's 38 unheld verses): it only NARROWS
 # SEAM_OUTER_CONTENT - with it off the shipped behaviour is byte-identical.
-#   Q1 (unanimous): (a) is speech (w121 (b)) and thought / knowledge (w124 (a)) only - FW-BAR-COMP: "The clausal-object bar
-#       above still covers every other clausal object." The engine's PERCEPTION class leaves (see, behold, hear, perceive,
-#       find: Alma 12:28 "saw / that", Alma 45:10 "I perceive / that", Mosiah 22:15 "found / that"), and *show*, the
-#       perception class's causative, which SAYKNOW lists (1 Ne 1:20, 3 Ne 10:18) - the lenses' ruling, in neither class
+#   Q1 (unanimous; atu-method's design, a POSITIVE list): (a) releases only the governors the canon names - speech frames
+#       (w121 (b): the engine's SPEECH_VERBS) and the w124 (a) core thought set OC2_THOUGHT, FW-BAR-COMP: "Carlson-2001
+#       §2.4.2 segments cognitive predicates, *think, believe, know* among them", with *suppose* from FW-BAR-COMP's 1 Ne 4:28
+#       ("two content clauses of a thought verb, under w121 (b) and w124 (a)"). Everything else - perception (Alma 12:28 "saw
+#       / that", Alma 45:10 "I perceive / that", Mosiah 22:15 and 1 Ne 18:25 "found / that"), show (1 Ne 1:20, 3 Ne 10:18),
+#       remember (2 Ne 31:4), understand, fear - "The clausal-object bar above still covers every other clausal object"
+#       until the wiki rules
 #   Q2: a clause-final wh-relative stays a seam past the bound even when w47 cannot class it; (b) keeps the bar (or the
 #       review route) for a head led by a demonstrative or such / same determiner (w47's defining cue, w88's review: Alma
 #       37:44 "this compass", Alma 58:3 "those parts", Hel 6:26 "that same being"), a which + noun relative (w88: Alma 61:8
@@ -6948,7 +6951,7 @@ OC_REL_LEAN = int(os.environ.get("SEAM_OUTER_CONTENT_LEAN", "2"))   # w87 (b)'s 
 #   guard: guard_veto's V3 window scores an added break with the past-bound flag split_line used when it took that break
 #       (_OC2_PAST), so one seam cannot read open in the trial and barred in V3 (2 Ne 6:4)
 OUTER_CONTENT2 = os.environ.get("SEAM_OUTER_CONTENT2", "0") == "1"
-OC2_NOT_CONTENT = set(PERCEPTION) | {"show"}
+OC2_THOUGHT = {"think", "believe", "know", "suppose"}   # w124 (a)'s core thought set (FW-BAR-COMP; 1 Ne 4:28 for suppose)
 OC2_DEM = ("this", "that", "these", "those", "such", "same")   # w47's head cue (its first list, with this): a closed class
 _OC2_PAST = {}             # (verse, band, offset) -> the past-bound flag split_line used when it took the break there
 #                            (underscored: _guard_snapshot restores every upper-case dict after a trial, which would erase
@@ -6972,8 +6975,8 @@ def oc_content(t, gov, by, kids, i, rels=("ccomp",), marks=("that", "whether", "
         return False
     if (gov.lemma or "").lower() not in (SPEECH_VERBS | SAYKNOW | set(PERCEPTION)):
         return False
-    if OUTER_CONTENT2 and (gov.lemma or "").lower() in OC2_NOT_CONTENT:
-        return False                    # SEAM_OUTER_CONTENT2 (Q1): speech and thought / knowledge only - no perception verb
+    if OUTER_CONTENT2 and (gov.lemma or "").lower() not in (SPEECH_VERBS | OC2_THOUGHT):
+        return False                    # SEAM_OUTER_CONTENT2 (Q1): the canon's speech and core thought governors only
     if any((by[c].deprel or "").split(":")[0] == "xcomp" for c in kids.get(int(gov.id), [])):
         return False                    # see fit that: an open complement of the verb's own, not a content frame
     k = int(t.id)
@@ -13339,14 +13342,16 @@ def calibrate_new(get):
         OUTER_SHUT.clear()
         OUTER_WHY.clear()
     # SEAM_OUTER_CONTENT2 (part 2; atu-method gate sec. 29). MUST-NOT, oral band, each a break the shipped switch takes and
-    # FIX2 must not: Q1 (perception is not a content release) Alma 12:28 "then he saw / that", Alma 45:10 "I perceive / that",
-    # 1 Ne 18:25 "/ that there were beasts" (find); Q2 (the relative keeps its bar) Alma 37:44 "this compass, / which would
+    # FIX2 must not: Q1 (only speech and the core thought set release) Alma 12:28 "then he saw / that", Alma 45:10 "I perceive
+    # / that", 1 Ne 18:25 "/ that there were beasts" (find), 2 Ne 31:4 "remember / that I have spoken" (remember: held until the
+    # wiki rules); Q2 (the relative keeps its bar) Alma 37:44 "this compass, / which would
     # point", Alma 58:3 "those parts of the land / which we had regained", Hel 6:26 "that same being / who did entice", Alma 61:8
     # "/ which maintenance he supposeth", Hel 3:25 "the blessings / which were poured out" (inside so ... that), Alma 27:22
     # "the land Bountiful, / which is on the south" (a third stacked relative); frames: Mosiah 22:15 "/ that the people of Limhi"
     # and 3 Ne 10:18 "/ that the people of Nephi" (the frame-line test checked on its own, not only through Q1), Alma 52:8
     # "/ who fell into his hands" (a line ending on the fronted "for as" frame). Each must-not is asserted taken with FIX2 off,
-    # so it tests the switch. MUST-KEEP: a released layout gated in sec. 29 is unchanged (Ether 8:15, Mosiah 15:28)
+    # so it tests the switch. MUST-KEEP: a released layout gated in sec. 29 is unchanged - Ether 8:15 (relatives), and the
+    # (a) releases whose governor is on the positive list: 1 Ne 17:33 (suppose), 3 Ne 12:20, Alma 10:22, Mosiah 15:28 (say)
     if OUTER_CONTENT and OUTER_CONTENT2 and OUTER_ATU:
         for bk_, cv_, start_ in (("alma", (12, 28), "that it was expedient"), ("alma", (45, 10), "that this very people"),
                                  ("1nephi", (18, 25), "that there were beasts"), ("alma", (37, 44), "which would point unto them"),
@@ -13354,7 +13359,8 @@ def calibrate_new(get):
                                  ("alma", (61, 8), "which maintenance he supposeth"), ("helaman", (3, 25), "which were poured out"),
                                  ("alma", (27, 22), "which is on the south of the land Bountiful"),
                                  ("mosiah", (22, 15), "that the people of Limhi"), ("3nephi", (10, 18), "that the people of Nephi"),
-                                 ("alma", (52, 8), "who fell into his hands")):
+                                 ("alma", (52, 8), "who fell into his hands"),
+                                 ("2nephi", (31, 4), "that I have spoken unto you concerning that prophet")):
             off_ = fr_run(bk_, cv_, "oral", "OUTER_CONTENT2", False)
             assert any(x.startswith(start_) for x in off_), \
                 f"calibration: SEAM_OUTER_CONTENT2 - {bk_} {cv_[0]}:{cv_[1]} must split at '/ {start_}' with FIX2 off (the " \
@@ -13371,13 +13377,14 @@ def calibrate_new(get):
             why_ = oc2_frame_bad(v_, 0, o_, len(al(j_)))
             assert why_ and why_.startswith("(ii)"), \
                 f"calibration: SEAM_OUTER_CONTENT2 - the frame-line test must refuse {bk_} {cv_[0]}:{cv_[1]} '/ {before_}' ({why_})"
-        for bk_, cv_ in (("ether", (8, 15)), ("mosiah", (15, 28))):
+        for bk_, cv_ in (("ether", (8, 15)), ("mosiah", (15, 28)), ("1nephi", (17, 33)), ("3nephi", (12, 20)), ("alma", (10, 22))):
             for band in BANDS:
                 assert fr_run(bk_, cv_, band, "OUTER_CONTENT2", True) == fr_run(bk_, cv_, band, "OUTER_CONTENT2", False), \
                     f"calibration: SEAM_OUTER_CONTENT2 must keep {bk_} {cv_[0]}:{cv_[1]}'s gated layout ({band})"
         for x in [x for x in OUTER_REVIEW if x[0] in ("alma 12:28", "alma 45:10", "1nephi 18:25", "alma 37:44", "alma 58:3",
                                                       "helaman 6:26", "alma 61:8", "helaman 3:25", "alma 27:22", "mosiah 22:15",
-                                                      "3nephi 10:18", "alma 52:8", "ether 8:15", "mosiah 15:28")]:
+                                                      "3nephi 10:18", "alma 52:8", "ether 8:15", "mosiah 15:28",
+                                                      "2nephi 31:4", "1nephi 17:33", "3nephi 12:20", "alma 10:22")]:
             OUTER_REVIEW.discard(x)      # calibration probes leave no review rows
         OUTER_CONTENT_LOG.clear()
         OUTER_SHUT.clear()
