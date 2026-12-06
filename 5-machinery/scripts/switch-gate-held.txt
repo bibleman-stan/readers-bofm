@@ -879,3 +879,5 @@ ether 14:27
 alma 1:18
 alma 5:31
 moroni 8:21
+alma 51:5
+alma 51:17
