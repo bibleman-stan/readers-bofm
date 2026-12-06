@@ -570,7 +570,6 @@ ether 12:20
 ether 12:21
 ether 12:38
 ether 12:41
-ether 13:11
 ether 13:16
 ether 13:17
 ether 13:18
@@ -872,3 +871,11 @@ helaman 1:10
 ether 14:27
 3nephi 10:2
 2nephi 12:5
+2nephi 9:27
+2nephi 9:33
+2nephi 9:34
+2nephi 13:9
+2nephi 13:11
+alma 1:18
+alma 5:31
+moroni 8:21

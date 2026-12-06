@@ -50,7 +50,7 @@ def main():
     if packet:
         k = next(iter(packet))
         assert packet[k] != [l + " x" for l in packet[k]]
-    changed, bad = set(), []
+    changed, bad, same = set(), [], set()
     for line in (R / "booklist.txt").read_text(encoding="utf-8").splitlines():
         if not line.strip() or line.startswith("#"):
             continue
@@ -59,12 +59,17 @@ def main():
         head = v5_verses(subprocess.run(["git", "show", f"HEAD:{path}"], cwd=R, capture_output=True, text=True,
                                         encoding="utf-8").stdout, bid)
         for k, v in now.items():
+            # a released verse whose gated lines already equal the published lines changes nothing (Ether 13:11 under
+            # M119_SITE: the switch restores a break v5 already has) - satisfied, not missing
+            if k in released and head.get(k) == v and packet.get(k) == v:
+                same.add(k)
             if head.get(k) != v:
                 changed.add(k)
                 if k in released and packet.get(k) != v:
                     bad.append((k, packet.get(k), v))
-    extra, missing = sorted(changed - released), sorted(released - changed)
-    print(f"changed {len(changed)}; released {len(released)}; extra {extra}; missing {missing}; line mismatches {len(bad)}")
+    extra, missing = sorted(changed - released), sorted(released - changed - same)
+    print(f"changed {len(changed)}; released {len(released)} ({len(same)} already as published: {sorted(same)}); "
+          f"extra {extra}; missing {missing}; line mismatches {len(bad)}")
     for k, p, v in bad:
         print("  MISMATCH", k, "\n   gate:", p, "\n   v5:  ", v)
     sys.exit(1 if (extra or missing or bad) else 0)
