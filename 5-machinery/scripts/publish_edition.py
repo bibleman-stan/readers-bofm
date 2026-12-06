@@ -116,6 +116,12 @@ def hold_drift(folder):
     rv = Path(folder).parent / "review-held.txt"
     if rv.exists():
         holds.update({k.strip(): "engine review (w102 (2))" for k in rv.read_text(encoding="utf-8").splitlines() if k.strip()})
+    # SEAM_W143's review rows (seam_sim unions them into review-held.txt too): the verses w143 leaves for Stan (w159, w160,
+    # w161; atu-nlp-wiki 6e19943 / 14a93cd) keep their published lines - named here so the hold's reason is w143's
+    w143 = Path(folder).parent / "w143-review.txt"
+    if w143.exists():
+        holds.update({k.strip(): "w143 review: held for Stan (w159 / w160 / w161)"
+                      for k in w143.read_text(encoding="utf-8").splitlines() if k.strip()})
     # the parse-audit fold (atu-method's staged fold, 2026-12-05): every verse whose lines the corrected parse changes keeps
     # its published lines until the two lenses gate it (m41) - the list ud_fold_hold.py writes
     uf = REPO / "5-machinery/scripts/ud-fold-held.txt"
