@@ -5894,9 +5894,17 @@ def score(v, a, o, b, tys, s, i):
     # side is its whole sentence) is exempt
     if G1:
         for side in (w1, w2):
-            if side and (all(_address_like(x, v) for x in side) or (G1_NP and _np_address_side(side, v))) \
+            if side and (all(_addr_word(x, v) for x in side) or (G1_NP and _np_address_side(side, v))) \
                     and not _whole_sentence(side, v) and not (W115C and _address_member_side(side, v)):
                 return None, 0, ["[ruling l.76] an address, interjection or conjunct never stands alone (And now my brethren, / if ye)"]
+        # SEAM_BAR_ADDRESS_FIX (B): the address keeps its line - never cut from the clause it opens, never heading a line
+        # in mid-clause (FW-ADDRESS)
+        if BAR_ADDRESS_FIX:
+            why_ = _address_edge_bar(w1, w2, o, v)
+            if why_:
+                BAR_ADDRESS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", why_.split("] ")[1][:20],
+                                     " ".join(x.form for x in w1[-4:]), " ".join(x.form for x in w2[:4])))
+                return None, 0, [why_]
     # w79 (1) (part conj): a lone conjunct opening its clause joins the line it opens - a ruled [ours] bar on a closed
     # per-corpus list (w79; Chafe-1994 pp.63-64, such markers "may also be expressed as parts of larger units"). The
     # list: the conjunctive adverbs the corpus run found standing alone (lone-words, SEAM_LONE_WORD), and no other word.
@@ -7606,8 +7614,12 @@ def g1_join(lines, sents):
     while k < len(lines):
         a, b = spans_[k]
         w = [x for x in v.toks(a, b) if x.upos != "PUNCT"]
-        np_ = G1_NP and w and not all(_address_like(x, v) for x in w) and _np_address_side(w, v)
-        if k + 1 < len(lines) and w and (all(_address_like(x, v) for x in w) or np_) and not _whole_sentence(w, v):
+        np_ = G1_NP and w and not all(_addr_word(x, v) for x in w) and _np_address_side(w, v)
+        # SEAM_BAR_ADDRESS_FIX (C): an input line that is whole member(s) of a multi-member address stands (w115 (c2),
+        # FW-ADDRESS; Hel 9:21) - the input pass keeps the break it already has, as SEAM_W115C's score() exemption would
+        member_ = BAR_ADDRESS_FIX and w and _address_member_side(w, v)
+        if k + 1 < len(lines) and w and (all(_addr_word(x, v) for x in w) or np_) and not _whole_sentence(w, v) \
+                and not member_:
             G1_JOINED.add((CURRENT_VERSE, lines[k]))
             if np_:
                 G1_NP_LOG.add((CURRENT_VERSE, lines[k]))
@@ -8933,6 +8945,184 @@ def _whole_sentence(side, v):
     return s is not None and all(any(y is x for y in s) for x in side) and \
         len(side) == sum(1 for t in s if t.upos != "PUNCT") and any(x.upos in ("NOUN", "PROPN", "PRON") for x in side) \
         and s is v.sents[-1]
+
+
+# SEAM_BAR_ADDRESS_FIX (default off; class ENGINE_BAR_MISFIRES family 1, atu-method gates sec. 23, 2026-12-06): the barred-cut
+# re-gate's two lenses refuted the l.76 address / interjection / conjunct bar (FW-RBAR-LONE, FW-ADDRESS) on 16 published
+# breaks and confirmed it on 6. Read from the parse, the refuted ones fall in three shapes, each fixed here by structure:
+#  (A) the bar read a phrase as an address that is none - a left-dislocated topic resumed by a pronoun ("And behold, also the
+#      plates of Nephi, ... and they are true", Mosiah 1:6; "and thy Redeemer, the Holy One of Israel-- ... shall he be
+#      called", 3 Ne 22:5), a word in a relative clause hung under such a topic (2 Ne 27:1 "and those who shall be upon other
+#      lands, yea, even upon all the lands of the earth"), a word that precedes the O of its own phrase ("Howl, O gate;",
+#      2 Ne 24:31: O marks what follows it), and an interjection that heads its sentence and governs a clause ("Farewell, my
+#      son, until I shall write unto you", Moroni 8:30: it predicates) - _address_like_fix below;
+#  (B) the address shares its line in the published lines, and the engine cut on the wrong side of it: before a vocative in
+#      mid-clause ("And every nation which shall war against thee, / O house of Israel, shall be turned", 1 Ne 22:14; "I would
+#      ask of you, / my beloved brethren, wherein", 2 Ne 31:6) or after an address / conjunct run that opens the clause on the
+#      next line ("But behold, my son, / the resurrection is not yet", Alma 40:3; "wherefore, / if these things have ceased",
+#      Moroni 7:37). FW-ADDRESS: a vocative "heads a line only when it opens an address"; an interjection or address "stays on
+#      its frame's line or on the clause it opens" - _address_edge_bar below;
+#  (C) an input line that is one whole member of a multi-member address (Hel 9:21 "O ye fools, / ye uncircumcised of heart, /
+#      ye blind, / and ye stiffnecked people,"): FW-ADDRESS's w115 (c2) lets it stand. g1_join joined such lines before
+#      SEAM_W115C's score() exemption could see them; under the switch g1_join keeps them (no break is added).
+# The six confirmed bars ("And now, Joseph, my last-born, /", 2 Ne 3:3; "Now my son, /", Alma 40:1; the lone "ye waste places of
+# Jerusalem;" of Mosiah 15:30, 3 Ne 16:19, 3 Ne 20:34; "all ye ends of the earth,", 3 Ne 27:20) still fire: each is an address
+# that stands alone. The verdicts' lens reasons on 2 Ne 31:19, Moroni 7:18 and 2 Ne 10:20 call their "And now, my (beloved)
+# brethren, /" barred too (the verse-level refutation is of the packet's other bar), so the bar still fires there.
+BAR_ADDRESS_FIX = os.environ.get("SEAM_BAR_ADDRESS_FIX", "0") == "1"
+BAR_ADDRESS_LOG = set()     # (verse, band, arm, left words, right words) where an edge arm (B) barred a seam
+_ADDR_CLAUSAL = ("acl", "advcl", "ccomp", "csubj", "xcomp", "parataxis")
+_ADDR_DEF = ("the", "this", "that", "these", "those")          # as _address_like's no_def: a definite topic is no address
+_ADDR_POSS2 = ("thy", "thine", "your", "yours")                # a second-person possessor: the phrase is the addressee's, not him
+
+
+def _addr_tree(x, v):
+    """(by, kids) of x's sentence, or (None, None)"""
+    s = _sent_of(x, v)
+    if s is None:
+        return None, None
+    by_ = {int(t.id): t for t in s if str(t.id).isdigit()}
+    kids_ = {}
+    for t in by_.values():
+        if t.head and int(t.head) in by_:
+            kids_.setdefault(int(t.head), []).append(int(t.id))
+    return by_, kids_
+
+
+def _addr_phrase_ok(a, by_, kids_):
+    """SEAM_BAR_ADDRESS_FIX (A): a vocative / dislocated head that the parse's label alone would make an address. A
+    dislocated phrase is an address only with no definite or demonstrative determiner and no second-person possessor (a
+    topic: "the plates of Nephi", "thy Redeemer"); any such head that precedes an O particle of its own is outside the
+    address O opens ("Howl, O gate")."""
+    k = int(a.id)
+    deps = [by_[c] for c in kids_.get(k, [])]
+    if any((c.form or "").lower() == "o" and int(c.id) > k for c in deps):
+        return False
+    if (a.deprel or "").split(":")[0] == "dislocated":
+        if any((c.form or "").lower() in _ADDR_DEF and (c.deprel or "").split(":")[0] == "det" for c in deps):
+            return False
+        if any((c.form or "").lower() in _ADDR_POSS2 and (c.deprel or "").startswith("nmod:poss") for c in deps):
+            return False
+    return True
+
+
+def _address_like_fix(x, v):
+    """_address_like read under SEAM_BAR_ADDRESS_FIX (A): as _address_like, except that an interjection heading its sentence
+    and governing a clause predicates (Moroni 8:30 "Farewell ... until I shall write"); the climb stops at a clausal
+    relation (a clause hung under an address is no address, whatever the head's part of speech: "who shall be upon other
+    lands", 2 Ne 27:1); a vocative / dislocated head counts only through _addr_phrase_ok."""
+    by_, kids_ = _addr_tree(x, v)
+    if by_ is None:
+        return _address_like(x, v)
+    f = (x.form or "").lower()
+    rel = (x.deprel or "").split(":")[0]
+    # (the parse's INTJ tag only: a "behold" the parse makes a VERB root over the next clause is no predicate - Alma 24:11
+    # "And now behold, my brethren, since it has been all ..." keeps its address bar)
+    if rel == "root" and x.upos == "INTJ" and any(
+            (by_[c].deprel or "").split(":")[0] in ("advcl", "ccomp", "xcomp", "csubj") for c in kids_.get(int(x.id), [])):
+        return False
+    if x.upos in ("CCONJ", "INTJ") or f in LONE_CONJ | {"o", "behold", "yea", "farewell"} or rel == "discourse":
+        return True
+    if rel in ("vocative", "dislocated"):
+        return _addr_phrase_ok(x, by_, kids_)
+    s = _sent_of(x, v)
+    if not any(t.upos in ("VERB", "AUX") for t in s) and (x.deprel or "") == "root" and x.upos in ("NOUN", "PROPN"):
+        return True
+    if x.upos in ("VERB", "AUX"):
+        return False
+    has_o = lambda k: any((t.form or "").lower() == "o" and t.head and int(t.head) == k and int(t.id) < k for t in s
+                          if str(t.id).isdigit())
+    no_def = lambda k: not any((t.form or "").lower() in _ADDR_DEF and t.head and int(t.head) == k for t in s)
+    seen, a = set(), x
+    while a is not None and int(a.id) not in seen:
+        seen.add(int(a.id))
+        if a is not x and a.upos in ("VERB", "AUX"):
+            return False
+        if has_o(int(a.id)) and (a.upos == "PROPN" or (a.form or "").lower() in ("ye", "thou")
+                                 or (a.upos == "NOUN" and no_def(int(a.id)))):
+            return True                 # O marks its head an address whatever relation the parse gives it ("O blessed
+                                        # Jesus," a ccomp of "saying", Alma 19:29)
+        if (a.deprel or "").split(":")[0] in ("vocative", "dislocated"):
+            return _addr_phrase_ok(a, by_, kids_)
+        if (a.deprel or "").split(":")[0] in _ADDR_CLAUSAL:
+            return False                # a clause hung under it: no address
+        a = by_.get(int(a.head)) if a.head else None
+    return False
+
+
+def _addr_word(x, v):
+    """an address-like word under the switch in force"""
+    return _address_like_fix(x, v) if BAR_ADDRESS_FIX else _address_like(x, v)
+
+
+def _addr_clause(h, by_, kids_):
+    """h with its dependents, not descending into a conjoined or paratactic clause (conj / parataxis on a verb or a clause
+    head): the clause h heads"""
+    out_, st_ = {h}, [h]
+    while st_:
+        k = st_.pop()
+        for c in kids_.get(k, []):
+            r_ = (by_[c].deprel or "").split(":")[0]
+            if r_ == "parataxis" or (r_ == "conj" and (k == h or by_[c].upos in ("VERB", "AUX")
+                                                       or any((by_[d].deprel or "").split(":")[0] in ("nsubj", "cop", "aux", "csubj", "expl")
+                                                              for d in kids_.get(c, [])))):
+                continue
+            out_.add(c); st_.append(c)
+    return out_
+
+
+def _address_edge_bar(w1, w2, o, v):
+    """SEAM_BAR_ADDRESS_FIX (B), FW-ADDRESS: the reason a split w1 | w2 (non-punctuation tokens; the seam at offset o) is
+    barred, or None.
+    (1) the line before ends on a run of address words (conjuncts, interjections, a form of address) that opens the clause on
+        the line after - none of that clause's own words stands before the run ("But behold, my son, / the resurrection is
+        not yet"; "wherefore, / if these things have ceased"): the run is cut from the clause it opens;
+    (2) the line after begins with a form of address in mid-clause - its clause has a word of its own, not an address word,
+        before the seam ("every nation which shall war against thee, / O house of Israel, shall be turned"; "ask of you, / my
+        beloved brethren, wherein"): a vocative heads a line only when it opens an address.
+    A whole side of address words is G1's own bar, tested before this one."""
+    pos = lambda t: v.off.get(id(t), -1)
+    k = len(w1)
+    while k > 0 and _addr_word(w1[k - 1], v):
+        k -= 1
+    run = w1[k:]
+    if run and k > 0 and w2:
+        start = pos(run[0])
+        for r in run:
+            by_, kids_ = _addr_tree(r, v)
+            if by_ is None:
+                continue
+            ids_ = {int(t.id) for t in run if by_.get(int(t.id)) is t}
+            h = int(r.id)
+            while h in ids_ and by_[h].head and int(by_[h].head) in by_:
+                h = int(by_[h].head)
+            if h in ids_ or pos(by_[h]) < o:
+                continue
+            cl = _addr_clause(h, by_, kids_)
+            if not any(0 <= pos(by_[j]) < start and by_[j].upos != "PUNCT" and not _addr_word(by_[j], v) for j in cl):
+                return "[FW-ADDRESS] an address or conjunct at a line's end is cut from the clause it opens (But behold, my son, / the resurrection)"
+    k = 0
+    while k < len(w2) and _addr_word(w2[k], v):
+        k += 1
+    run = w2[:k]
+    if run and k < len(w2) and w1:
+        for r in run:
+            if r.upos in ("CCONJ", "INTJ") or (r.form or "").lower() in LONE_CONJ | {"o", "behold", "yea", "farewell"} \
+                    or (r.deprel or "").split(":")[0] == "discourse":
+                continue                # a conjunct or interjection opening its clause: no form of address
+            by_, kids_ = _addr_tree(r, v)
+            if by_ is None:
+                continue
+            ids_ = {int(t.id) for t in run if by_.get(int(t.id)) is t}
+            h = int(r.id)
+            while h in ids_ and by_[h].head and int(by_[h].head) in by_:
+                h = int(by_[h].head)
+            if h in ids_:
+                continue
+            cl = _addr_clause(h, by_, kids_)
+            if any(0 <= pos(by_[j]) < o and by_[j].upos != "PUNCT" and not _addr_word(by_[j], v) for j in cl):
+                return "[FW-ADDRESS] a vocative heads a line only when it opens an address (war against thee, / O house of Israel, shall be)"
+    return None
 
 
 CONJ_CLAUSE = os.environ.get("SEAM_CONJ_CLAUSE", "0") == "1"   # a conjunct with its own subject is a clause (1 Ne 1:6)
@@ -13381,6 +13571,72 @@ def calibrate_new(get):
             assert lone in [ln.strip() for ln in lines_], f"calibration: SEAM_G1 - {bk} {cv}'s input has no lone '{lone}'"
             out = simulate(lines_, sents_, "oral")[0]
             assert lone not in [ln.strip() for ln in out], f"calibration: SEAM_G1 must join {bk} {cv}'s lone '{lone}' ({out[:3]})"
+    # SEAM_BAR_ADDRESS_FIX (the barred-cut re-gate's address family, atu-method gates sec. 23): every published break the two
+    # lenses refuted the bar on and that their reasons call no lone address is no longer barred by it - kept in the read-aloud
+    # layout (KEEP), or, where another family's bar or the score holds it, no longer named by l.76 / FW-ADDRESS (UNNAMED);
+    # every confirmed bar still fires (FIRE: score names l.76 on the build line; JOIN: the input's lone address line is joined)
+    if G1 and BAR_ADDRESS_FIX:
+        def ba_out(bk, cv):
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            lines_, sents_ = get(bk, cv)
+            return lines_, sents_, simulate(lines_, sents_, "oral")[0]
+
+        def ba_why(out, sents_, left, right):
+            """l.76 / FW-ADDRESS's reason (or '') at the break between left and right, on the build line holding it"""
+            j_ = " ".join(out)
+            k_ = j_.index(left + " " + right) + len(left)
+            o_ = len(al(j_[:k_]))
+            acc_, a_, b_ = 0, None, None
+            for ln in out:
+                if acc_ <= o_ < acc_ + len(al(ln)):
+                    a_, b_ = acc_, acc_ + len(al(ln))
+                acc_ += len(al(ln))
+            vv = Verse(out, sents_)
+            c_ = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o_]
+            if a_ == o_ or not c_:
+                return ""            # the break is taken, or no seam opens there at all
+            why_ = score(vv, a_, o_, b_, *c_[0])[2]
+            return " ".join(w for w in why_ if "never stands alone" in w or "FW-ADDRESS" in w)
+        BA_KEEP = [("1nephi", (22, 14), "O house of Israel, / shall be turned"), ("2nephi", (24, 31), "Howl, O gate; / cry, O city;"),
+                   ("2nephi", (27, 1), "lands of the earth, / behold, they will"), ("mosiah", (1, 6), "records are true. / And behold, also"),
+                   ("helaman", (9, 21), "O ye fools, / ye uncircumcised of heart, / ye blind, / and ye stiffnecked people, / do ye know"),
+                   ("3nephi", (22, 5), "Holy One of Israel-- / the God of"), ("moroni", (8, 30), "Farewell, my son, / until I shall")]
+        BA_UNNAMED = [("2nephi", (27, 1), "of the Gentiles", "and also the Jews"),
+                      ("2nephi", (31, 6), "my beloved brethren,", "wherein the Lamb"),
+                      ("alma", (40, 3), "of the dead.", "But behold, my son,"),
+                      ("moroni", (7, 37), "unto men;", "wherefore, if these")]
+        BA_FIRE = [("2nephi", (3, 3), "And now, Joseph, my last-born,", "whom I have brought"),
+                   ("alma", (40, 1), "Now my son,", "here is somewhat"),
+                   ("2nephi", (31, 19), "And now, my beloved brethren,", "after ye have gotten"),
+                   ("moroni", (7, 18), "And now, my brethren,", "seeing that ye know"),
+                   ("2nephi", (10, 20), "And now, my beloved brethren,", "seeing that our merciful"),
+                   # the reach's must-find: the parse makes "behold" a VERB root over the since-clause (not a predicating
+                   # interjection, (A))
+                   ("alma", (24, 11), "And now behold, my brethren,", "since it has been")]
+        BA_JOIN = [("mosiah", (15, 30), "ye waste places of Jerusalem;"), ("3nephi", (16, 19), "ye waste places of Jerusalem;"),
+                   ("3nephi", (20, 34), "ye waste places of Jerusalem;"), ("3nephi", (27, 20), "all ye ends of the earth,")]
+        res_ = []
+        for bk, cv, brk_ in BA_KEEP:
+            _l, _s, out = ba_out(bk, cv)
+            assert brk_ in " / ".join(out), f"calibration: SEAM_BAR_ADDRESS_FIX must keep {bk} {cv}'s published '{brk_}' ({out})"
+            res_.append(f"KEEP {bk} {cv[0]}:{cv[1]}")
+        for bk, cv, left, right in BA_UNNAMED:
+            _l, sents_, out = ba_out(bk, cv)
+            w_ = ba_why(out, sents_, left, right)
+            assert not w_, f"calibration: SEAM_BAR_ADDRESS_FIX must not bar {bk} {cv}'s published '{left} / {right}' by l.76 ({w_}; {out})"
+            res_.append(f"UNNAMED {bk} {cv[0]}:{cv[1]}")
+        for bk, cv, left, right in BA_FIRE:
+            _l, sents_, out = ba_out(bk, cv)
+            assert left not in [ln.strip() for ln in out], f"calibration: SEAM_BAR_ADDRESS_FIX - {bk} {cv}'s '{left}' stands alone ({out})"
+            w_ = ba_why(out, sents_, left, right)
+            assert "never stands alone" in w_, f"calibration: SEAM_BAR_ADDRESS_FIX must still bar {bk} {cv}'s '{left} / {right}' ({w_!r}; {out})"
+            res_.append(f"FIRE {bk} {cv[0]}:{cv[1]}")
+        for bk, cv, lone in BA_JOIN:
+            lines_, _s, out = ba_out(bk, cv)
+            assert lone in [ln.strip() for ln in lines_], f"calibration: SEAM_BAR_ADDRESS_FIX - {bk} {cv}'s input has no lone '{lone}'"
+            assert lone not in [ln.strip() for ln in out], f"calibration: SEAM_BAR_ADDRESS_FIX must still join {bk} {cv}'s lone '{lone}' ({out})"
+            res_.append(f"JOIN {bk} {cv[0]}:{cv[1]}")
+        print(f"calibration: SEAM_BAR_ADDRESS_FIX - {len(res_)} checks pass: " + ", ".join(res_))
     # SEAM_DO_AS / SEAM_PREP_MANIFEST (Stan 2026-12-04): 1 Ne 2:3 "wherefore he did / as the Lord commanded him" is barred,
     # and its earlier seam "of the Lord, / wherefore he did" is not; 1 Ne 1:19 "manifested plainly / of the coming of a
     # Messiah" opens no open seam, while "testified / of their wickedness" elsewhere is untouched by the addition
@@ -14841,7 +15097,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -15117,7 +15373,7 @@ def main():
     for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG, W144_REVIEW,
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, BAR_ADDRESS_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -15297,6 +15553,11 @@ def main():
         rows = sorted({r for r in G1_JOINED if r[0]}, key=str)
         (out_dir / "g1-joined-input.txt").write_text("\n".join(f"{v}\t{ln}" for v, ln in rows) + "\n", encoding="utf-8")
         print(f"SEAM_G1: {len(rows)} lone input lines joined to the clause they open (g1-joined-input.txt)")
+    if BAR_ADDRESS_FIX:
+        rows = sorted({r for r in BAR_ADDRESS_LOG if r[0]}, key=str)
+        (out_dir / "bar-address.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_BAR_ADDRESS_FIX: the FW-ADDRESS edge arms barred {len(rows)} seam-scorings in {len({r[0] for r in rows})} "
+              f"verses (bar-address.txt)")
     if LINEEND_LONE:
         rows = sorted({r for r in LINEEND_LONE_LOG if r[0]}, key=str)
         (out_dir / "lineend-lone.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
