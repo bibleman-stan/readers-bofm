@@ -135,6 +135,13 @@ Per the cross-corpus protocol at [`atu-method/4-process/retraction-log-protocol.
 - **What surfaced it:** architecture-method alignment audit — producer validators don't match the method's claim that "rules constrain, not create"
 - **Reference:** directive `2026-05-17-1500-ground-up-rebuild-architecture.md`; atu-method memories cascade `c9ab999`
 
+### 2026-12-05 — "The validators check every book" retracted: Mormon was never checked
+- **Factor:** instrument blind spot (a gate that scans the wrong thing reports clean)
+- **Sub-pattern:** a glob that matches two files, first match taken — `line_mapping.book_paths('mormon')` globbed `*mormon-2020-sb-v5.txt`, which also matches `07-words_of_mormon-…`, and `sorted()[0]` took Words of Mormon. Every parse-reading validator checked Mormon's parse against Words of Mormon's text and placed 38 of Mormon's 10,615 tokens, so Mormon was effectively never checked, and the stored baseline has no Mormon in it. Files-scanned read 15 of 15 throughout - the count could not show it.
+- **What was retracted:** every validator count and baseline that included "mormon" (since the validators began reading the parse through line_mapping), and any claim that the canon validators covered the whole corpus.
+- **What surfaced it:** the validator repoint to the live parse export (atu-method ledger VALIDATOR_READS_STALE_PARSE, the old a26), a parallel agent's audit of line_mapping, 2026-12-05. The fix: the book name must match exactly (`_v2_for()`), calibrated (15 ids to 15 distinct published files). On the old parse the fix alone raises the total from 1,569 to 1,630.
+- **Reference:** branch `validator-repoint` (556496c, ba53914; the line_mapping change awaits the re-baseline OK), `2-evidence/validator-repoint-setdiff-2026-12-05.md` on that branch.
+
 ---
 
 ## Notes on inaugural seeding
