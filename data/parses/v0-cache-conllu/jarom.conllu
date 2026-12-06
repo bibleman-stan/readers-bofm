@@ -394,8 +394,8 @@
 14	the	the	DET	_	_	15	det	_	_
 15	Nephites	Nephites	PROPN	_	_	12	appos	_	_
 16	,	,	PUNCT	_	_	18	punct	_	_
-17	to	to	PART	_	_	18	mark	_	_
-18	battle	battle	VERB	_	_	8	advcl	_	_
+17	to	to	ADP	_	_	18	case	_	_
+18	battle	battle	NOUN	_	_	8	obl	_	_
 19	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 15

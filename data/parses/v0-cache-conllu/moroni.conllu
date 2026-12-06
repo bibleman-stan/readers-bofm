@@ -5104,7 +5104,7 @@
 40	wherefore	so	ADV	_	_	43	advmod	_	_
 41	,	,	PUNCT	_	_	40	punct	_	_
 42	I	I	PRON	_	_	43	nsubj	_	_
-43	fear	fear	VERB	_	_	5	conj	_	_
+43	fear	fear	VERB	_	_	5	parataxis	_	_
 44	lest	lest	SCONJ	_	_	51	mark	_	_
 45	the	the	DET	_	_	46	det	_	_
 46	Spirit	Spirit	PROPN	_	_	51	nsubj	_	_

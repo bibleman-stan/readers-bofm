@@ -8977,7 +8977,7 @@
 54	wherefore	so	ADV	_	_	57	advmod	_	_
 55	I	I	PRON	_	_	57	nsubj	_	_
 56	will	will	AUX	_	_	57	aux	_	_
-57	lay	lay	VERB	_	_	10	conj	_	_
+57	lay	lay	VERB	_	_	10	parataxis	_	_
 58	up	up	ADP	_	_	57	compound:prt	_	_
 59	unto	to	ADP	_	_	62	case	_	_
 60	mine	my	PRON	_	_	62	nmod:poss	_	_
@@ -9212,8 +9212,8 @@
 10	in	in	ADP	_	_	12	case	_	_
 11	his	his	PRON	_	_	12	nmod:poss	_	_
 12	vineyard	vineyard	NOUN	_	_	8	obl	_	_
-13	;	;	PUNCT	_	_	22	punct	_	_
-14	and	and	CCONJ	_	_	22	cc	_	_
+13	;	;	PUNCT	_	_	16	punct	_	_
+14	and	and	CCONJ	_	_	16	cc	_	_
 15	how	how	ADV	_	_	16	advmod	_	_
 16	cursed	curse	ADJ	_	_	3	conj	_	_
 17	are	be	AUX	_	_	16	cop	_	_
@@ -10908,7 +10908,7 @@
 11	of	of	ADP	_	_	12	case	_	_
 12	God	God	PROPN	_	_	10	nmod	_	_
 13	was	be	AUX	_	_	14	aux:pass	_	_
-14	restored	restore	VERB	_	_	3	conj	_	_
+14	restored	restore	VERB	_	_	5	ccomp	_	_
 15	again	again	ADV	_	_	14	advmod	_	_
 16	among	among	ADP	_	_	18	case	_	_
 17	the	the	DET	_	_	18	det	_	_

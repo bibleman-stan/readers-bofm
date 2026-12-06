@@ -7809,7 +7809,7 @@
 34	wherefore	so	ADV	_	_	37	advmod	_	_
 35	Shule	Shule	PROPN	_	_	37	nsubj	_	_
 36	did	do	AUX	_	_	37	aux	_	_
-37	bestow	bestow	VERB	_	_	26	conj	_	_
+37	bestow	bestow	VERB	_	_	4	parataxis	_	_
 38	great	great	ADJ	_	_	39	amod	_	_
 39	favors	favor	NOUN	_	_	37	obj	_	_
 40	upon	upon	ADP	_	_	41	case	_	_
@@ -8059,7 +8059,7 @@
 39	wherefore	so	ADV	_	_	42	advmod	_	_
 40	he	he	PRON	_	_	42	nsubj	_	_
 41	did	do	AUX	_	_	42	aux	_	_
-42	execute	execute	VERB	_	_	15	conj	_	_
+42	execute	execute	VERB	_	_	3	parataxis	_	_
 43	judgment	judgment	NOUN	_	_	42	obj	_	_
 44	in	in	ADP	_	_	45	case	_	_
 45	righteousness	righteousness	NOUN	_	_	42	obl	_	_
@@ -12529,7 +12529,7 @@
 43	,	,	PUNCT	_	_	42	punct	_	_
 44	they	they	PRON	_	_	46	nsubj	_	_
 45	did	do	AUX	_	_	46	aux	_	_
-46	cast	cast	VERB	_	_	4	conj	_	_
+46	cast	cast	VERB	_	_	4	parataxis	_	_
 47	up	up	ADP	_	_	46	compound:prt	_	_
 48	mighty	mighty	ADJ	_	_	49	amod	_	_
 49	heaps	heap	NOUN	_	_	46	obj	_	_
@@ -12926,11 +12926,11 @@
 15	and	and	CCONJ	_	_	17	cc	_	_
 16	he	he	PRON	_	_	17	nsubj	_	_
 17	went	go	VERB	_	_	3	conj	_	_
-18	to	to	PART	_	_	19	mark	_	_
-19	battle	battle	VERB	_	_	17	xcomp	_	_
+18	to	to	ADP	_	_	19	case	_	_
+19	battle	battle	NOUN	_	_	17	obl	_	_
 20	against	against	ADP	_	_	22	case	_	_
 21	the	the	DET	_	_	22	det	_	_
-22	king	king	NOUN	_	_	19	obl	_	_
+22	king	king	NOUN	_	_	19	nmod	_	_
 23	,	,	PUNCT	_	_	24	punct	_	_
 24	Amgid	Amgid	PROPN	_	_	22	appos	_	_
 25	,	,	PUNCT	_	_	28	punct	_	_
@@ -16351,20 +16351,20 @@
 7	of	of	ADP	_	_	8	case	_	_
 8	old	old	ADJ	_	_	6	nmod	_	_
 9	;	;	PUNCT	_	_	10	punct	_	_
-10	and	and	CCONJ	_	_	16	cc	_	_
+10	and	and	CCONJ	_	_	15	cc	_	_
 11	the	the	DET	_	_	12	det	_	_
-12	inhabitants	inhabitant	NOUN	_	_	23	nsubj:outer	_	_
+12	inhabitants	inhabitant	NOUN	_	_	15	dislocated	_	_
 13	thereof	thereof	ADV	_	_	12	advmod	_	_
 14	,	,	PUNCT	_	_	15	punct	_	_
-15	blessed	bless	VERB	_	_	12	acl	_	_
-16	are	be	AUX	_	_	23	cop	_	_
-17	they	they	PRON	_	_	23	reparandum	_	_
+15	blessed	bless	ADJ	_	_	4	conj	_	_
+16	are	be	AUX	_	_	15	cop	_	_
+17	they	they	PRON	_	_	15	nsubj	_	_
 18	,	,	PUNCT	_	_	17	punct	_	_
 19	for	for	SCONJ	_	_	23	mark	_	_
 20	they	they	PRON	_	_	23	nsubj:pass	_	_
 21	have	have	AUX	_	_	23	aux	_	_
 22	been	be	AUX	_	_	23	aux:pass	_	_
-23	washed	wash	VERB	_	_	4	conj	_	_
+23	washed	wash	VERB	_	_	15	advcl	_	_
 24	in	in	ADP	_	_	26	case	_	_
 25	the	the	DET	_	_	26	det	_	_
 26	blood	blood	NOUN	_	_	23	obl	_	_
@@ -16375,7 +16375,7 @@
 31	and	and	CCONJ	_	_	34	cc	_	_
 32	they	they	PRON	_	_	34	nsubj	_	_
 33	are	be	AUX	_	_	34	cop	_	_
-34	they	they	PRON	_	_	23	nsubj:pass	_	_
+34	they	they	PRON	_	_	4	conj	_	_
 35	who	who	PRON	_	_	37	nsubj:pass	_	_
 36	were	be	AUX	_	_	37	aux:pass	_	_
 37	scattered	scatter	VERB	_	_	34	acl:relcl	_	_
@@ -16888,17 +16888,17 @@
 47	burial	burial	NOUN	_	_	45	obj	_	_
 48	by	by	ADP	_	_	49	case	_	_
 49	them	they	PRON	_	_	45	obl	_	_
-50	;	;	PUNCT	_	_	60	punct	_	_
-51	and	and	CCONJ	_	_	60	cc	_	_
+50	;	;	PUNCT	_	_	56	punct	_	_
+51	and	and	CCONJ	_	_	56	cc	_	_
 52	every	every	DET	_	_	53	det	_	_
 53	soul	soul	NOUN	_	_	56	nsubj:pass	_	_
 54	should	should	AUX	_	_	56	aux	_	_
 55	be	be	AUX	_	_	56	aux:pass	_	_
-56	destroyed	destroy	VERB	_	_	45	conj	_	_
-57	save	save	ADP	_	_	58	case	_	_
-58	it	it	PRON	_	_	56	obl	_	_
+56	destroyed	destroy	VERB	_	_	20	conj	_	_
+57	save	save	SCONJ	_	_	60	mark	_	_
+58	it	it	PRON	_	_	60	nsubj	_	_
 59	were	be	AUX	_	_	60	cop	_	_
-60	Coriantumr	Coriantumr	PROPN	_	_	53	conj	_	_
+60	Coriantumr	Coriantumr	PROPN	_	_	56	advcl	_	_
 61	.	.	PUNCT	_	_	20	punct	_	_
 
 # sent_id = 452
@@ -17097,8 +17097,8 @@
 19	with	with	ADP	_	_	21	case	_	_
 20	his	his	PRON	_	_	21	nmod:poss	_	_
 21	armies	army	NOUN	_	_	16	obl	_	_
-22	to	to	PART	_	_	23	mark	_	_
-23	battle	battle	VERB	_	_	16	advcl	_	_
+22	to	to	ADP	_	_	23	case	_	_
+23	battle	battle	NOUN	_	_	16	obl	_	_
 24	;	;	PUNCT	_	_	28	punct	_	_
 25	and	and	CCONJ	_	_	28	cc	_	_
 26	they	they	PRON	_	_	28	nsubj	_	_
@@ -17248,12 +17248,12 @@
 11	did	do	AUX	_	_	13	aux	_	_
 12	not	not	PART	_	_	13	advmod	_	_
 13	go	go	VERB	_	_	3	ccomp	_	_
-14	to	to	PART	_	_	15	mark	_	_
-15	battle	battle	VERB	_	_	13	xcomp	_	_
-16	again	again	ADV	_	_	15	advmod	_	_
+14	to	to	ADP	_	_	15	case	_	_
+15	battle	battle	NOUN	_	_	13	obl	_	_
+16	again	again	ADV	_	_	13	advmod	_	_
 17	for	for	ADP	_	_	19	case	_	_
 18	the	the	DET	_	_	19	det	_	_
-19	space	space	NOUN	_	_	15	obl	_	_
+19	space	space	NOUN	_	_	13	obl	_	_
 20	of	of	ADP	_	_	22	case	_	_
 21	two	two	NUM	_	_	22	nummod	_	_
 22	years	year	NOUN	_	_	19	nmod	_	_
@@ -19025,8 +19025,8 @@
 56	they	they	PRON	_	_	58	nsubj	_	_
 57	did	do	AUX	_	_	58	aux	_	_
 58	come	come	VERB	_	_	37	conj	_	_
-59	to	to	PART	_	_	60	mark	_	_
-60	battle	battle	VERB	_	_	58	xcomp	_	_
+59	to	to	ADP	_	_	60	case	_	_
+60	battle	battle	NOUN	_	_	58	obl	_	_
 61	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 508
@@ -19467,8 +19467,8 @@
 11	did	do	AUX	_	_	12	aux	_	_
 12	go	go	VERB	_	_	5	ccomp	_	_
 13	again	again	ADV	_	_	12	advmod	_	_
-14	to	to	PART	_	_	15	mark	_	_
-15	battle	battle	VERB	_	_	12	advcl	_	_
+14	to	to	ADP	_	_	15	case	_	_
+15	battle	battle	NOUN	_	_	12	obl	_	_
 16	,	,	PUNCT	_	_	23	punct	_	_
 17	and	and	CCONJ	_	_	18	cc	_	_
 18	great	great	ADJ	_	_	12	conj	_	_
@@ -19541,8 +19541,8 @@
 19	not	not	PART	_	_	20	advmod	_	_
 20	come	come	VERB	_	_	15	ccomp	_	_
 21	again	again	ADV	_	_	20	advmod	_	_
-22	to	to	PART	_	_	23	mark	_	_
-23	battle	battle	VERB	_	_	20	advcl	_	_
+22	to	to	ADP	_	_	23	case	_	_
+23	battle	battle	NOUN	_	_	20	obl	_	_
 24	,	,	PUNCT	_	_	29	punct	_	_
 25	but	but	CCONJ	_	_	29	cc	_	_
 26	that	that	SCONJ	_	_	29	mark	_	_
@@ -19617,8 +19617,8 @@
 52	they	they	PRON	_	_	53	nsubj	_	_
 53	went	go	VERB	_	_	30	parataxis	_	_
 54	again	again	ADV	_	_	53	advmod	_	_
-55	to	to	PART	_	_	56	mark	_	_
-56	battle	battle	VERB	_	_	53	advcl	_	_
+55	to	to	ADP	_	_	56	case	_	_
+56	battle	battle	NOUN	_	_	53	obl	_	_
 57	.	.	PUNCT	_	_	10	punct	_	_
 
 # sent_id = 519

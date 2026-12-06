@@ -642,7 +642,7 @@
 43	hundred	hundred	NUM	_	_	44	nummod	_	_
 44	years	year	NOUN	_	_	46	nsubj	_	_
 45	had	have	AUX	_	_	46	aux	_	_
-46	passed	pass	VERB	_	_	12	conj	_	_
+46	passed	pass	VERB	_	_	12	parataxis	_	_
 47	away	away	ADV	_	_	46	advmod	_	_
 48	,	,	PUNCT	_	_	49	punct	_	_
 49	and	and	CCONJ	_	_	62	cc	_	_
@@ -909,7 +909,7 @@
 24	of	of	ADP	_	_	25	case	_	_
 25	Nephi	Nephi	PROPN	_	_	23	nmod	_	_
 26	)	)	PUNCT	_	_	19	punct	_	_
-27	died	die	VERB	_	_	3	conj	_	_
+27	died	die	VERB	_	_	5	ccomp	_	_
 28	,	,	PUNCT	_	_	33	punct	_	_
 29	and	and	CCONJ	_	_	33	cc	_	_
 30	his	his	PRON	_	_	31	nmod:poss	_	_
