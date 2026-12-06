@@ -1624,6 +1624,13 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         hit = w108_bar(w1, w2, by, kids)
         if hit:
             return hit
+    if W108B:
+        ids1_ = {int(x.id) for x in w1 if x.id and by.get(int(x.id)) is x}
+        ids2_ = [int(x.id) for x in w2 if x.id and by.get(int(x.id)) is x and x.upos != "PUNCT"]
+        sb_ = w108b_seam(min(ids2_), by, kids) if ids1_ and ids2_ else None
+        if sb_ and sb_[0] == "before" and sb_[1][0] in ids1_:
+            return ("[grammar] the break before an interrupting adjunct leaves the predicate at a line's end, its postponed "
+                    "subject to come (w108 (b) (2), w50)")
     # SEAM_W119 (w119): 'liken' cut from its 'unto' / 'like unto' complement, at the seam that opens the complement - the
     # parse makes it an obl (case unto) or a clause (mark unto: 1 Ne 22:8 'likened / unto their being nourished')
     if W119 and gov is not None and (gov.lemma or "").lower() == "liken" and any(x is gov for x in w1) \
@@ -3372,6 +3379,12 @@ def w108_site(f, by, kids):
                     and sum(1 for r in rels(P) if r in ("nsubj", "csubj")) == 1))]
     if not its:
         return None
+    # a cleft is no extraposition (atu-method 0bce994: "a cleft's that-clause is not a postponed subject"): Mormon 4:4 "it was
+    # because the armies … went up … that they began" - the parse has no cleft analysis (ledger PARSE_IT_CLEFT), but its
+    # signature is a subordinator standing between 'it' and the predicate (an extraposition inside a subordinate clause has
+    # its mark before 'it': "if it be expedient that …")
+    if any((by[c].deprel or "") == "mark" and its[0] < c < P for c in kids.get(P, [])):
+        return None
     # "it came to pass that" / "it shall come to pass that" stays w66's
     if (by[P].lemma or "").lower() in ("come", "pass") and ((by[C].form or "").lower() == "pass"
                                                           or any((by[k].form or "").lower() == "pass" for k in range(P, f))):
@@ -3386,33 +3399,109 @@ def _sub_ids(h, kids):
     return out
 
 
-def w108_adjacent(P, f, by, kids):
-    """Nothing interrupts between the predicate P and the clause opening at f: every word between is P's own (its subtree) and
-    no dependent of P there is an adjunct - a participant (obl:agent; an obl on for / unto / to) does not interrupt."""
+def _w108_chain(P, by, kids):
+    """The predicate's verb chain: P and its open complements (xcomp with no subject or mark of its own - "it is made / known
+    unto you", Alma 7:20; FW-BAR-COMP's verb chain)."""
+    out, st = [P], [P]
+    while st:
+        h = st.pop()
+        for c in kids.get(h, []):
+            if (by[c].deprel or "").split(":")[0] == "xcomp" and not any(
+                    (by[k].deprel or "").split(":")[0] in ("mark", "nsubj") for k in kids.get(c, [])):
+                out.append(c); st.append(c)
+    return out
+
+
+def w108_between(P, f, by, kids):
+    """What stands between the predicate P and the clause opening at f: None if a word there is not the predicate's own or a
+    clause of the predicate's own stands there (no postponed-subject construction at all); else the list of interrupting
+    adjuncts' ids (empty: nothing interrupts). A participant - a by-agent, an obl on for / unto / to - is not an adjunct."""
     sub = _sub_ids(P, kids)
     for j in range(P + 1, f):
         if j not in by or by[j].upos == "PUNCT":
             continue
         if j not in sub:
-            return False
-    for c in kids.get(P, []):
-        if not (P < c < f):
+            return None
+    chain = _w108_chain(P, by, kids)
+    adj = []
+    for c in [c for h in chain for c in kids.get(h, [])]:
+        if not (P < c < f) or c in chain:
             continue
         r = by[c].deprel or ""
-        # a clause of P's own between is no "next to": the postponed subject is the first clause after its predicate
-        # (Alma 11:25 "thy desire that I should deny …, that thou mightest": the later that-clause is no postponed subject)
         # (a clause: verbal, or with its own mark / subject - not a nominal predicative the parser calls xcomp, "it seemeth
         # a pity unto me", 3 Ne 3:3; a relative on the predicate noun is part of its phrase, 2 Ne 9:16)
         if r.split(":")[0] in ("acl", "ccomp", "csubj", "xcomp", "parataxis") and r != "acl:relcl" \
                 and (by[c].upos in ("VERB", "AUX") or any((by[k].deprel or "").split(":")[0] in ("mark", "nsubj")
                                                           for k in kids.get(c, []))):
-            return False
-        if r.split(":")[0] in ("advmod", "advcl", "obl") and r != "obl:agent":
+            return None
+        # a vocative between interrupts too (atu-method 0bce994: 3 Ne 3:3 "a pity unto me, most noble Lachoneus, that …"
+        # is a part 2 review candidate, its published lines kept - not barred)
+        if r.split(":")[0] in ("advmod", "advcl", "obl", "vocative") and r != "obl:agent":
+            if r.split(":")[0] == "advmod" and by[c].upos == "PART":
+                continue                    # negation is the predicate's polarity, no adjunct ("it mattereth not that", 1 Ne 6:3)
             cases = [(by[k].form or "").lower() for k in kids.get(c, []) if (by[k].deprel or "") == "case"]
             if r.split(":")[0] == "obl" and any(x in ("for", "unto", "to") for x in cases):
                 continue
-            return False
-    return True
+            adj.append(c)
+    return adj
+
+
+def w108_adjacent(P, f, by, kids):
+    """Nothing interrupts between the predicate P and the clause opening at f (w108_between: the predicate's own material,
+    participants allowed, no adjunct, no clause of its own)."""
+    return w108_between(P, f, by, kids) == []
+
+
+
+# SEAM_W108B (default off): w108 (b) (2), narrowed (atu-nlp-wiki; atu-method 60e0fe5) - an adjunct interrupting the predicate
+# and its postponed subject. The break BEFORE it, which leaves the predicate at a line's end, stays barred (w50). The break
+# AFTER it is the S-f resumption, licensed only where Stan read the piece as an aside ("i'd allow it here, but only because
+# i'm reading 'according to...' as an interjection"): Alma 41:2. "Nothing structural tells an aside from an integrated
+# adjunct", so every other candidate goes to review, its published lines kept (m41). A candidate is an adjunct of the
+# predicate (w108_between: not required, not a participant - a by-agent, a for / unto / to phrase) before the clause.
+W108B = os.environ.get("SEAM_W108B", "0") == "1"
+W108B_LICENSED = {"alma 41:2"}        # Stan's ruling, verse by verse (FW-SEAM-SC); not a structural class
+W108B_REVIEW = set()                   # (verse, band): structural candidates sent to review
+
+
+def w108_interrupted(f, by, kids):
+    """(P, C, it, f, adjunct ids) for a postponed subject clause at mark f whose predicate is interrupted by an adjunct."""
+    st = w108_site(f, by, kids)
+    if not st:
+        return None
+    adj = w108_between(st[0], f, by, kids)
+    return st + (f, adj) if adj else None
+
+
+def w108b_seam(x, by, kids):
+    """Where a seam before token x falls in an interrupted construction: ("before", site) between the predicate and the
+    first adjunct; ("after", site) between the last adjunct word and the mark; ("inside", site) within the adjuncts."""
+    for f in sorted(by):
+        if f < x or (by[f].deprel or "") != "mark" or (by[f].form or "").lower() not in W108_MARKS:
+            continue
+        it = w108_interrupted(f, by, kids)
+        if it and it[0] < x:
+            lo = min(k for a in it[4] for k in _sub_ids(a, kids))
+            hi = max(k for a in it[4] for k in _sub_ids(a, kids))
+            return ("before" if x <= lo else "after" if x > hi else "inside"), it
+    return None
+
+
+def w108b_candidates(sents):
+    """The verse's interrupted constructions (any layout) - the structural review candidates."""
+    out = []
+    for s in sents:
+        by = {int(t.id): t for t in s if str(t.id).isdigit()}
+        kids = {}
+        for t in s:
+            if t.head and int(t.head) in by:
+                kids.setdefault(int(t.head), []).append(int(t.id))
+        for f in sorted(by):
+            if (by[f].deprel or "") == "mark" and (by[f].form or "").lower() in W108_MARKS:
+                it = w108_interrupted(f, by, kids)
+                if it:
+                    out.append((by[it[0]].form, [by[a].form for a in it[4]], by[f].form))
+    return out
 
 
 def w108_cut(x, by, kids):
@@ -7114,6 +7203,30 @@ def calibrate_new(get):
                 if (t.form or "") == "that" and int(t.id) > 1 and (by_.get(int(t.id) - 1).form or "") == "pass":
                     assert w108_site(int(t.id), by_, kd_) is None, "calibration: SEAM_W108 reached 'it came to pass that'"
         assert w108_cut_at("alma", (11, 25), "that", 1) is None, "calibration: SEAM_W108 Alma 11:25's purpose that-clause"
+        # atu-method 0bce994: Alma 37:12's 'it' is expl on the second pass - its must-change runs; Mormon 4:4 is a cleft (no
+        # postponed subject) and 3 Ne 3:3 has a vocative between (a part 2 review candidate): neither is barred
+        out_ = w108_run("alma", (37, 12))
+        assert any(x.startswith("And it may suffice if I only say") for x in out_), f"calibration: SEAM_W108 Alma 37:12 ({out_})"
+        assert w108_cut_at("mormon", (4, 4), "that") is None, "calibration: SEAM_W108 must not reach Mormon 4:4's cleft"
+        assert w108_cut_at("3nephi", (3, 3), "that") is None, "calibration: SEAM_W108 must not bar 3 Ne 3:3 (a vocative between)"
+    # SEAM_W108B (w108 (b) (2)): the break before an interrupting adjunct is barred (Alma 41:2 'requisite and just, /
+    # according to'); the break after it is not this bar's (the licensed resumption at Alma 41:2); the review list holds
+    # Moroni 8:9, 3 Ne 12:21, 3 Ne 3:3 and not 3 Ne 12:27 / Alma 40:11 (a by-agent is a participant) - w108b_candidates.py
+    if W108B:
+        s_ = [s for s in get("alma", (41, 2))[1] if any(t.form == "according" for t in s)][0]
+        by_ = {int(t.id): t for t in s_}
+        kd_ = {}
+        for t in s_:
+            if t.head and int(t.head) in by_:
+                kd_.setdefault(int(t.head), []).append(int(t.id))
+        acc_ = next(int(t.id) for t in s_ if t.form == "according")
+        th_ = next(int(t.id) for t in s_ if t.form == "that" and int(t.id) > acc_)
+        assert (w108b_seam(acc_, by_, kd_) or ("",))[0] == "before", "calibration: SEAM_W108B Alma 41:2 '/ according to' is before"
+        assert (w108b_seam(th_, by_, kd_) or ("",))[0] == "after", "calibration: SEAM_W108B Alma 41:2 '/ that the soul' is after"
+        for bk, cv in (("moroni", (8, 9)), ("3nephi", (12, 21)), ("3nephi", (3, 3))):
+            assert w108b_candidates(get(bk, cv)[1]), f"calibration: SEAM_W108B {bk} {cv} must be a review candidate"
+        for bk, cv in (("3nephi", (12, 27)), ("alma", (40, 11)), ("1nephi", (6, 3))):
+            assert not w108b_candidates(get(bk, cv)[1]), f"calibration: SEAM_W108B {bk} {cv} must not be a review candidate"
         class _T:
             def __init__(s, i, f, h, r):
                 s.id, s.form, s.head, s.deprel, s.upos, s.lemma = i, f, h, r, "X", f
@@ -8436,6 +8549,10 @@ def main():
             for cv, lines in pub.items():
                 globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{book} {cv[0]}:{cv[1]}"
                 out, added = simulate(lines, p.get(cv, []), band)
+                # w108 (b) (2): an interrupted predicate / postponed subject goes to review, its published lines kept (m41),
+                # except where Stan licensed the resumption (Alma 41:2)
+                if W108B and CURRENT_VERSE not in W108B_LICENSED and w108b_candidates(p.get(cv, [])):
+                    W108B_REVIEW.add((CURRENT_VERSE, band))
                 body += [f"{cv[0]}:{cv[1]}"] + out + [""]
                 st = stats[band]
                 st["lines_before"] += len(lines); st["lines_after"] += len(out)
@@ -8469,7 +8586,12 @@ def main():
     # w102 (2): read-aloud verses kept for review (past the bound in an "it came to pass" verse) - publish_edition holds them
     # at their published lines (their layout is kept until Stan rules w103)
     (out_dir / "review-broad.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W102_REVIEW_BROAD if x[0]) if b == "oral"), encoding="utf-8")
-    (out_dir / "review-held.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W102_REVIEW if x[0]) if b == "oral"), encoding="utf-8")
+    (out_dir / "review-held.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W102_REVIEW | W108B_REVIEW if x[0])
+                                                     if b == "oral"), encoding="utf-8")
+    if W108B:
+        (out_dir / "w108b-review.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W108B_REVIEW if x[0]) if b == "oral"),
+                                                  encoding="utf-8")
+        print(f"SEAM_W108B: {len({v for v, b in W108B_REVIEW if v and b == 'oral'})} verses to review (w108 (b) (2))")
     print(f"SPLIT_DROPS: {len(drops)} chosen breaks the layout could not take, in "
           f"{len({d[0] for d in drops})} verses:", sorted({d[0] for d in drops}) or "none")
     if G1:
