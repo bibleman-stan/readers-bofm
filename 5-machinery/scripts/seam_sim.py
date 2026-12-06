@@ -9111,7 +9111,8 @@ def calibrate_new(get):
         print(f"watch (atu-method): SEAM_CONJ_CLAUSE Mormon 5:15 oral line 'and shall become a dark, a filthy,': "
               f"{'and shall become a dark, a filthy,' in m515_}", file=sys.stderr)
         # w140 (a) (framework FW-SEAM-SA, atu-method 54260da): a complement conjunct is no clause conjunct - joined as
-        # with the switch off
+        # with the switch off. PENDING w144 (atu-nlp-wiki bf64d2e, mixed-coordinator nesting): under its recommended (a),
+        # 1 Ne 4:28 splits before 'and that' - this must-not changes only when Stan rules w144
         for bk, cv, ph in (("1nephi", (3, 25), "saw our property, and that it was exceedingly great"),
                            ("1nephi", (4, 28), "supposed it was Laban, and that he had slain me")):
             for band in BANDS:
