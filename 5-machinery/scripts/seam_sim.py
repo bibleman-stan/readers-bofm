@@ -3172,7 +3172,12 @@ def _wish(qroot, by, kids):
     vf, vl = (by[v].form or "").lower(), (by[v].lemma or "").lower()
     if by[v].upos not in ("VERB", "AUX") or vf != vl:
         return False
-    subj = [k for k in qk if k < v and (by[k].deprel or "").split(":")[0] in ("nsubj", "expl", "reparandum", "dislocated")]
+    # nsubj is the subject. reparandum / dislocated is a PARSE-TOLERANCE path only: the live parse reads 'wo' in 'wo be unto
+    # that man' as INTJ/reparandum with 'be' the cop of 'man' (Mosiah 4:23, 12:26), a misparse the parse audit corrects to
+    # nsubj of 'be', which the nsubj path then takes. expl is left out ([ours], atu-method 2026-12-05): BoFM's 'there be' is
+    # the archaic plural indicative existential (Alma 7:7 'there be many things to come'); an existential's jussive takes
+    # let ('let there be'; Quirk §3.60: the force 'may also be conveyed by let or may')
+    subj = [k for k in qk if k < v and (by[k].deprel or "").split(":")[0] in ("nsubj", "reparandum", "dislocated")]
     if not subj:
         return False
     s = by[subj[0]]
@@ -3699,7 +3704,11 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
                        and min(j for j in _subtree_(c) if by[j].upos != "PUNCT") == words[0]
                        for c in kids.get(int(qroot.id), []))
         wish = _wish(qroot, by, kids)
-        if imperative or vocative or wish or _interrogative(qroot, words[0], by, kids):
+        # FW-PERFORMATIVE l.245 'a quoted Farewell' (atu-method 2026-12-05, option (ii)): an interjection that carries its
+        # own clause predicates ('Farewell until that great day shall come', 2 Ne 33:13); a bare one ('Nay') does not
+        intj_pred = qroot.upos == "INTJ" and any((by[k].deprel or "").split(":")[0] in ("advcl", "ccomp", "csubj")
+                                                for k in kids.get(int(qroot.id), []))
+        if imperative or vocative or wish or intj_pred or _interrogative(qroot, words[0], by, kids):
             LIFTS[(CURRENT_VERSE, vid, int(qroot.id))] = (verb.form, qrel)
             return True
         if wts is None:
@@ -3798,7 +3807,7 @@ def score(v, a, o, b, tys, s, i):
     if G1:
         for side in (w1, w2):
             if side and (all(_address_like(x, v) for x in side) or (G1_NP and _np_address_side(side, v))) \
-                    and not _whole_sentence(side, v):
+                    and not _whole_sentence(side, v) and not (W115C and _address_member_side(side, v)):
                 return None, 0, ["[ruling l.76] an address, interjection or conjunct never stands alone (And now my brethren, / if ye)"]
     # w79 (1) (part conj): a lone conjunct opening its clause joins the line it opens - a ruled [ours] bar on a closed
     # per-corpus list (w79; Chafe-1994 pp.63-64, such markers "may also be expressed as parts of larger units"). The
@@ -5185,6 +5194,47 @@ def _address_like(x, v):
 # behold my brethren, / the Lamanites", Hel 15:4) or an apposition ("exhort you, / my beloved brethren, / that ye", Moroni 10:18).
 # A line that is only an address joins its clause whatever the label - and were the phrase a subject, m105 joins it the same way.
 G1_NP = os.environ.get("SEAM_G1_NP", "0") == "1"
+# SEAM_W115C (default off): w115 (c2) - a member of a multi-member address may stand as its own line (FW-ADDRESS, df33f38)
+W115C = os.environ.get("SEAM_W115C", "0") == "1"
+W115C_LAYOUT = {}    # the calibration's 2 Ne 33:13 layout per band, reported
+
+
+def _address_member_side(side, v):
+    """w115 (c2): the side's address words are whole member(s) of an address with two or more members - a vocative and
+    its appos / conj members (2 Ne 33:13 'my beloved brethren, / all those who are of the house of Israel, / and all ye
+    ends of the earth'). Words outside the address may only be what _address_like already allows (a coordinator, a lone
+    conjunct, a discourse word: 'And now,')."""
+    s = _sent_of(side[0], v)
+    if s is None:
+        return False
+    by_ = {int(t_.id): t_ for t_ in s if str(t_.id).isdigit()}
+    kids_ = {}
+    for t_ in by_.values():
+        if t_.head and int(t_.head) in by_:
+            kids_.setdefault(int(t_.head), []).append(int(t_.id))
+    def sub_(k):
+        out_, st_ = {k}, list(kids_.get(k, []))
+        while st_:
+            d_ = st_.pop(); out_.add(d_); st_ += kids_.get(d_, [])
+        return out_
+    ids = {int(x.id) for x in side if str(x.id).isdigit() and by_.get(int(x.id)) is x}
+    for vk, vt in by_.items():
+        if (vt.deprel or "").split(":")[0] != "vocative":
+            continue
+        extra = [c for c in kids_.get(vk, []) if (by_[c].deprel or "").split(":")[0] in ("appos", "conj")]
+        if not extra:
+            continue                                   # a single address: l.76 holds
+        members = [sub_(vk) - set().union(*(sub_(c) for c in extra))] + [sub_(c) for c in extra]
+        content = lambda m: {j for j in m if by_[j].upos != "PUNCT" and (by_[j].deprel or "").split(":")[0] != "cc"}
+        whole = [m for m in members if content(m) and content(m) <= ids]
+        # the address must actually be split BETWEEN its members: some member stays off this line. A whole address on a
+        # line of its own is still the address leaving its clause (m65: 1 Ne 8:4 "But behold, Laman and Lemuel, /"; Alma
+        # 38:5 "And now my son, Shiblon, /")
+        outside = [m for m in members if content(m) and not (content(m) & ids)]
+        inside = set().union(*members)
+        if whole and outside and all(j in inside or _address_like(by_[j], v) for j in ids):
+            return True
+    return False
 G1_NP_LOG = set()
 _G1_LEAD = {"and", "but", "or", "now", "yea", "behold", "o", "wherefore", "therefore", "then", "nevertheless", "thus", "again"}
 # the common-noun forms of address (the same closed class validate_rule_15_vocative reads; [ours]): "my" marks an address
@@ -5965,6 +6015,39 @@ def settings_block():
 
 def calibrate_new(get):
     """m23: each detector added on 2026-12-02 finds its known case and leaves its known non-case."""
+    # SEAM_W115C (w115 (c2)): on the parse audit's adjudicated 2 Ne 33:13 (brethren vocative, ends NOUN conj>brethren with its
+    # determiners, Farewell INTJ, 'come' advcl>Farewell; applied in memory), 'my beloved brethren, / all those …' splits
+    if W115C:
+        import copy as _copy
+        lines_, sents_ = get("2nephi", (33, 13))
+        sents_ = _copy.deepcopy(sents_)
+        by_ = {int(x.id): x for x in sents_[0] if str(x.id).isdigit()}
+        for id_, form_, head_, rel_, upos_ in ((6, "brethren", 27, "vocative", "NOUN"), (21, "ends", 6, "conj", "NOUN"),
+                                               (20, "ye", 21, "det", "PRON"), (19, "all", 21, "det:predet", "DET"),
+                                               (24, "earth", 21, "nmod", "NOUN"), (34, "one", 32, "nmod", "PRON"),
+                                               (40, "Farewell", 27, "parataxis", "INTJ"),
+                                               (46, "come", 40, "advcl", "VERB")):
+            assert by_[id_].form == form_, f"calibration: SEAM_W115C - 2 Ne 33:13 token {id_} moved"
+            by_[id_].head, by_[id_].deprel, by_[id_].upos = str(head_), rel_, upos_
+        for band_ in BANDS:
+            globals()["CURRENT_VERSE"] = "2nephi 33:13"; globals()["CURRENT_BAND"] = band_
+            out_ = [x.strip() for x in simulate(lines_, sents_, band_)[0]]
+            globals()["CURRENT_VERSE"] = None
+            # the read-aloud band governs (FW-SIZE-BAND); the silent band keeps a 13-word address line whole by length
+            assert band_ != "oral" or (any(x.endswith("my beloved brethren,") for x in out_)
+                                       and any(x.startswith("all those who are") for x in out_)), \
+                f"calibration: SEAM_W115C - 2 Ne 33:13 must split 'my beloved brethren, / all those' ({band_}: {out_})"
+            W115C_LAYOUT[band_] = out_
+        # must-not: a WHOLE address alone is still the address leaving its clause (m65): 1 Ne 8:4 'But behold, Laman and
+        # Lemuel, / I fear exceedingly' stays barred
+        lines_, sents_ = get("1nephi", (8, 4))
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = "1nephi 8:4"
+        v_ = Verse([j_], sents_)
+        o_ = len(al(j_[:j_.index("I fear exceedingly")]))
+        r_ = [score(v_, 0, o, len(al(j_)), ty, s_, i_) for o, ty, s_, i_ in v_.cands if o == o_]
+        globals()["CURRENT_VERSE"] = None
+        assert all(x[0] is None for x in r_), f"calibration: SEAM_W115C - 1 Ne 8:4 'Laman and Lemuel, /' must stay barred ({r_})"
     # SEAM_W48_CLAUSE (atu-method 2026-12-05): Omni 1:26 takes '/ and continue', not '/ as an offering' (oral); Mosiah 2:21's
     # bare members under one modal stay one line (m37 (c)); FW-WT-PAIR's Mosiah 18:16 pair still splits (m107)
     if W48_CLAUSE:
@@ -6060,6 +6143,31 @@ def calibrate_new(get):
                     hit_ = True
                     assert not _wish(by_[int(x_.head)], by_, kids_), "calibration: SEAM_W115A - a mandative 'that … be' is no wish"
         assert hit_, "calibration: SEAM_W115A - the mandative must-not (2 Ne 1:17 'that ye be cut off') was not found"
+        # must-not: 'there be' is no wish (Alma 7:7); a bare 'Nay' is no predicating content (Alma 11:24): both join-default
+        for bk_, cv_, before_, at__ in (("alma", (7, 7), "I say unto you ", "there be many things"),
+                                       ("alma", (11, 24), "I say unto you, ", "Nay, thou knowest")):
+            lines_, sents_ = get(bk_, cv_)
+            j_ = " ".join(lines_)
+            globals()["CURRENT_VERSE"] = f"{bk_} {cv_[0]}:{cv_[1]}"
+            v_ = Verse([j_], sents_)
+            r_ = at_(before_, at__)
+            assert r_ and all(any("join-default: a first-person performative" in w for w in x[2]) for x in r_), \
+                f"calibration: SEAM_W115A - {bk_} {cv_} '/ {at__}' must carry the join-default, not a change of mood ({r_})"
+        # must-find: 2 Ne 33:13 '/ Farewell until that great day shall come' on the parse audit's adjudicated tree (atu-method
+        # 2-evidence/parse-audit/runs/pilot-2026-12-05-confirmed.json: Farewell INTJ, 'come' advcl>Farewell), applied in memory
+        import copy as _copy
+        lines_, sents_ = get("2nephi", (33, 13))
+        sents_ = _copy.deepcopy(sents_)
+        by_ = {int(x.id): x for x in sents_[0] if str(x.id).isdigit()}
+        assert (by_[40].form, by_[46].form) == ("Farewell", "come"), "calibration: SEAM_W115A - 2 Ne 33:13 token ids moved"
+        assert by_[6].form == "brethren", "calibration: SEAM_W115A - 2 Ne 33:13 token ids moved"
+        by_[40].upos = "INTJ"; by_[46].head = "40"; by_[6].deprel = "vocative"   # the audit: brethren nsubj -> vocative
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = "2nephi 33:13"
+        v_ = Verse([j_], sents_)
+        r_ = at_("from the dust: ", "Farewell until")
+        assert r_ and all(x[0] is not None and not any("join-default" in w for w in x[2]) for x in r_), \
+            f"calibration: SEAM_W115A - 2 Ne 33:13 '/ Farewell until' must be predicating content ({r_})"
         # must-not: Alma 5:6's address hangs on the frame ('my brethren' appos>you): the break after the address stays
         lines_, sents_ = get("alma", (5, 6))
         j_ = " ".join(lines_)
