@@ -113,6 +113,23 @@ def is_m1_bonded(a, b) -> bool:
     return frozenset({a.lemma, b.lemma}) in M1_BONDED_VERB_PAIRS
 
 
+# FW-WT-PAIR (1), carrying w150 (a) and w151 (a) (Stan 2026-12-06 "All are approved"; atu-method 2026-12-06): a bare first
+# verb from this closed list, followed by "and" and the second verb with nothing between them, is a pseudo pair, and inside
+# a chain of three or more it is ONE member with that verb ("came and stood", 1 Ne 1:11). The list is the canon's.
+PSEUDO_PAIR_FIRST = frozenset({"go", "come", "stand", "sit", "try", "return", "add", "hasten", "rise", "arise"})
+
+
+def is_pseudo_pair(sent: Sentence, a: Token, b: Token) -> bool:
+    """a is a bare closed-list verb and b follows it as 'and' + b, with nothing else between a and b."""
+    if (a.lemma or "").lower() not in PSEUDO_PAIR_FIRST:
+        return False
+    cc = sent.dependents_of(b, deprel="cc")
+    if not cc or (cc[0].form or "").lower() != "and" or cc[0].id != b.id - 1:
+        return False
+    # bare: nothing of a's own (object, adjunct, particle) between a and the "and"
+    return all(t.upos == "PUNCT" for t in sent.tokens if a.id < t.id < cc[0].id)
+
+
 BOOKS = [
     "1nephi", "2nephi", "jacob", "enos", "jarom", "omni",
     "words-of-mormon", "mosiah", "alma", "helaman",
@@ -294,6 +311,13 @@ def scan_book(book_id: str) -> tuple[list[dict], list[dict]]:
                 # line are a canonical M1 verb pair, the split between
                 # them is suppressed by canon §1 M1.
                 first_two = shared_sorted[:2]
+                # a w150 (a) pseudo pair counts as one member: drop its first verb, so "came and stood" on one line is no
+                # violation, and a later member on the same line is still checked against the pair as a whole
+                if len(first_two) == 2 and is_pseudo_pair(sent, first_two[0], first_two[1]):
+                    shared_sorted = shared_sorted[1:]
+                    if len(shared_sorted) < 2:
+                        continue
+                    first_two = shared_sorted[:2]
                 if len(first_two) == 2 and is_m1_bonded(first_two[0], first_two[1]):
                     # If only those two share the line, no real violation.
                     if len(shared_sorted) == 2:
@@ -350,11 +374,32 @@ def scan_book(book_id: str) -> tuple[list[dict], list[dict]]:
     return findings, review
 
 
+def calibrate_pseudo_pair() -> None:
+    """m23: the pseudo-pair test must hold 1 Ne 1:11 'came and stood' as one member (must-not flag) and must still split
+    Alma 30:20 'and bound him, and carried him' (must-find: bind is not on the closed list). Refuses to report otherwise."""
+    def pair_in(book, first_form, second_form, text_has):
+        for sent in load_conllu(book_paths(book)[1]):
+            if text_has not in sent.text:
+                continue
+            # the first-verb token nearest before the second verb (1 Ne 1:11 has an earlier "came down")
+            b = next((t for t in sent.tokens if t.form == second_form), None)
+            a = max((t for t in sent.tokens if t.form == first_form and b is not None and t.id < b.id),
+                    key=lambda t: t.id, default=None)
+            if a and b:
+                return is_pseudo_pair(sent, a, b)
+        raise SystemExit(f"CALIBRATION FAILED - {book}: sentence with {text_has!r} not found")
+    if not pair_in("1nephi", "came", "stood", "first came and stood before my father"):
+        raise SystemExit("CALIBRATION FAILED - 1 Ne 1:11 'came and stood' is not read as a pseudo pair (must-not)")
+    if pair_in("alma", "bound", "carried", "bound him, and carried him before Ammon"):
+        raise SystemExit("CALIBRATION FAILED - Alma 30:20 'bound ... and carried' read as a pseudo pair (must-find)")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--book")
     ap.add_argument("--verbose", "-v", action="store_true")
     args = ap.parse_args()
+    calibrate_pseudo_pair()
 
     book_ids = [args.book] if args.book else BOOKS
     all_findings: list[dict] = []
