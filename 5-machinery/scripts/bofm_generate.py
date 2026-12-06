@@ -285,6 +285,10 @@ def _apply_audited(book, parsed):
     which the cache never reaches) takes its audited corrections here, as a load-time overlay. The list is
     data/parses/audited-tokens.json (audited_tokens.py, calibrated there); a token whose word differs is left alone."""
     global _AUDITED
+    # BOFM_AUDITED=0: read the cache without the audited overlay - with BOFM_V0_CACHE_DIR pointing at the pre-fold backup,
+    # that is the true pre-fold parse (without it, the overlay re-applies the audit's values to any cache it loads)
+    if os.environ.get("BOFM_AUDITED", "1") == "0":
+        return
     if _AUDITED is None:
         f = REPO / "data" / "parses" / "audited-tokens.json"
         _AUDITED = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
