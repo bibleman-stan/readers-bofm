@@ -6740,7 +6740,11 @@ def _w146_complement(k, by, kids):
         rel = (by[c].deprel or "").split(":")[0]
         clausal = by[c].upos in ("VERB", "AUX") or any((by[j].deprel or "").split(":")[0] in ("cop", "mark", "nsubj")
                                                        for j in kids.get(c, []))
-        if (rel in ("ccomp", "xcomp") or (rel == "obj" and (c == r or clausal))) and by[g].upos in ("VERB", "AUX") \
+        # an xcomp is indirect content only as an indirect request - its verb has an object of its own ("commanded them to
+        # …"); a catenative's xcomp ("began to come in upon his people, …, and while they were tending their flocks", Mosiah
+        # 11:16) is no object or content clause, and the reading climbs past it (atu-method's W146 gate, 2026-12-06)
+        request = rel == "xcomp" and any((by[j].deprel or "").split(":")[0] in ("obj", "iobj") for j in kids.get(g, []))
+        if (rel == "ccomp" or request or (rel == "obj" and (c == r or clausal))) and by[g].upos in ("VERB", "AUX") \
                 and not sp.frame_verb(g, by, kids):
             break
         c = g
@@ -8282,6 +8286,22 @@ def calibrate_new(get):
                 by_, kids_, k_ = tok_(bk_, cv_, f_, n_)
                 assert sp.complement_conjunct(k_, by_, kids_) and not sp.clause_conjunct(k_, by_, kids_), \
                     f"calibration: SEAM_W146 - {bk_} {cv_} '{f_}' is a complement conjunct"
+            # must-not (atu-method's W146 gate, 2026-12-06): Mosiah 11:16 "and while they were tending their flocks" is a clause
+            # with its own subject and verb (S-a) - no join-default reaches a trailing clause (w57). The parse hangs it on
+            # "fields" inside "began"'s xcomp, a catenative's complement, no content clause: it stays a clause conjunct, and
+            # its line stands in both bands
+            by_, kids_, k_ = tok_("mosiah", (11, 16), "tending")
+            assert not sp.complement_conjunct(k_, by_, kids_) and sp.clause_conjunct(k_, by_, kids_), \
+                "calibration: SEAM_W146 - Mosiah 11:16 'and while they were tending their flocks' is a clause conjunct"
+            for band_ in BANDS:
+                lines_, sents_ = get("mosiah", (11, 16))
+                globals()["CURRENT_VERSE"] = "mosiah 11:16"
+                try:
+                    out_ = simulate(lines_, sents_, band_)[0]
+                finally:
+                    globals()["CURRENT_VERSE"] = None
+                assert "and while they were tending their flocks." in [x.strip() for x in out_], \
+                    f"calibration: SEAM_W146 - Mosiah 11:16 must keep 'and while they were tending their flocks.' ({band_}: {out_})"
             # exclusion (1): the appended "and this because of your iniquities" (1 Ne 3:29, Mosiah 12:12) is no complement
             # conjunct, and stays a clause conjunct
             for bk_, cv_, f_ in (("1nephi", (3, 29), "iniquities"), ("mosiah", (12, 12), "this")):
