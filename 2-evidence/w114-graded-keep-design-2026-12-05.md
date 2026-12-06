@@ -1,88 +1,109 @@
-# W114 design note: graded keep-cost (FW-KEEP-CEIL as amended by w114 (a)). For atu-method's two-lens gate; no code yet
+# W114 design note, revision 2: graded keep-cost (FW-KEEP-CEIL as amended by w114 (a)). For atu-method's two-lens gate; no code yet
 
-**Ruling.** atu-nlp-wiki w114 (a), Stan 2026-12-05: *"w114 - a"*. Stan's question it answered: *"did we not say there is no arbitrary limit to length? the weights should increasingly penalize it so that it has to be legitimate per other criteria, but tehre's nothing magical abt 17 words, is there? just a tendency?"*
+**Ruling.** atu-nlp-wiki w114 (a), Stan 2026-12-05: *"w114 - a"*. FW-KEEP-CEIL l.185: the line splits "where that seam's score plus the length cost (FW-SIZE's curve) beats the keep weight … A former ceiling (m122's 17 for purpose) is a calibration point … not a cut-off."
 
-FW-KEEP-CEIL l.185: *"Each keep-reason has a weight, and length adds a growing cost … The line splits at its best licensed, guarded seam where that seam's score plus the length cost (FW-SIZE's curve) beats the keep weight … A former ceiling (m122's 17 for purpose) is a calibration point, the length at which an average alternative break wins, not a cut-off."*
+**Revision 1 failed the gate** (atu-method, both lenses, 2026-12-05): faithful release rule, but no variant passed its own anchors. This revision makes each of the gate's ten changes; the numbered items below follow them.
 
-## 1. What the engine does now (read in `seam_sim.py` this day)
+**New since revision 1:** Stan ruled atu-nlp-wiki w122 (0562ac3). On Jarom 1:14: *"is 'according to the writings of the kings' able to be defended as an ATU? i would say, no, i cannot be"*. w59 (a) stands, and w117 is withdrawn.
 
-| Piece | Where | What it does |
-|---|---|---|
-| Length pressure | `pressure()` l.237, `BANDS` l.58 | A step curve. Oral: 0 to 6 words 0; to 13 words 2; to 25 words 3. Silent: 0 / 1 (to 19) / 3. Past `OUTER` = 25 words it returns None (forced split; W102 measures 35 syllables) |
-| Take rule | `split_line` l.4442 | A seam is taken if its score + p ≥ `THRESHOLD` (5). Rank first, then score |
-| Join-default hold | `split_line` l.4413-4441 | At a seam carrying `join-default: …` (w54 frame -2, a21 reason / purpose -2, a27 fronted if -2, w115 (a) performative -2), the join holds unless the positive signs (D3a / D3b / D4 / D5) reach 2, or 1 once the line passes `JD_ONSET` = 14 words (FW-SIZE-JDSIGNS). **Length enters only as that one step** |
-| Purpose ceiling | l.4435, `W57D_PURPOSE_CEIL` = 17 (l.4149) | M119 R5: a purpose join's line past 17 words is released. **A cut-off** |
-| w98 (3) frame | FW-KEEP-CEIL "save one" | Never released by length; past the outer bound, it goes to review |
-| Outer bound | `OUTER`, W102 | Untouched by w114 (FW-SIZE-OUTER) |
+## 1. Scope
 
-So two fixed ceilings stand in for a graded cost: `JD_ONSET` 14 (signs needed falls from 2 to 1) and 17 (the purpose join released).
+- **K acts only at a held, ratified join-default at a clause seam (S-a)** (FW-KEEP-SCOPE l.194). These are a21 purpose, w54 frame, and w115 (a) performative.
+- **Nowhere else does length change.** Revision 1's "elsewhere, the same take rule with C in place of the steps" is dropped: length never reaches a sub-clausal seam (FW-GAUGE l.172, FW-KEEP-SCOPE l.194). A global curve change would need its own switch and gate.
+- **Out of scope:**
+  - w118's S-c join is excluded from K until it is scoped.
+  - w98 (3) frames have no K at all. The build must exempt them explicitly; no w98 code exists today.
 
-## 2. The proposal: three terms
+## 2. The line length *n*
 
-At a seam *o* on a line of *n* counted words (a frame-marker's words not counted, FW-SIZE-FRAMECOUNT):
+*n* is **the joined line counted whole** (M122_WHOLE semantics). The purpose clause is counted to its end, not the span being split, and a ratified frame-marker's words are not counted (FW-SIZE-FRAMECOUNT).
 
-**release the keep iff `score(o) + C(n) ≥ K(r)`**
+Revision 1's span count released the R5 must-nots inside longer spans: 1 Ne 16:17, 2 Ne 27:22, Jacob 5:4, 5:20, Mosiah 2:3, 2:41, Alma 26:25, 30:23, 1 Ne 3:25, 3 Ne 12:16. They are now must-holds (§8).
 
-- **`score(o)`**: the seam's score as now, the positive signs included (D3a / D3b / D4 / D5 already add to it), and the join-default's own weight removed. The hold moves into K.
-- **`C(n)`**: the length cost, FW-SIZE's curve made graded. It is zero up to the band's span (oral 6, silent 13: FW-SIZE l.153, l.160), then rises with *n*. It replaces both the step pressure and the 14 / 17 cut-offs.
-- **`K(r)`**: the keep weight of keep-reason *r*: a21 purpose, w54 frame, w115 (a) performative, and any later ratified join-default. Each reason has one number, set by calibration. w98 (3) has no K: it is not released by length.
+## 3. The release rule and the fit
 
-**Where it acts.** Only at seams where a ratified join-default holds (FW-KEEP-SCOPE: clause seams, S-a). Everywhere else the take rule stays `score + C(n) ≥ THRESHOLD`, with the new C in place of the step pressure. Size never creates a seam, crosses a guard or joins (FW-SIZE l.152): C enters only where a seam already exists and is licensed and guarded.
+At a held site: **release iff `score(o) + C_band(n) > K(r)`**, with a strict ">" (the ruling says "beats").
+- `score(o)` is the seam's score with the join-default's own weight removed. The positive signs (D3a / D3b / D4 / D5) stay in it at their present weights.
 
-**Balance of the halves** (FW-KEEP-CEIL: "a candidate term"). This would add `−β·|n₁−n₂|/n` to the release side. It is proposed **off** in the first fit and measured as a variant, because it is a candidate, not ruled.
+**C and K are fitted jointly; K is never anchored by an identity.** Revision 1's `K = s̄ + C(n*)` wrote the ceiling back in, and was off by one at n\*.
 
-## 3. The curve: three variants, all simulated (no serial iteration)
+| Input | Role |
+|---|---|
+| Stan's lines (m92) | **Hard constraints**: every Stan line in the anchor set holds |
+| Today's three behaviours: 2 signs release at any length; 1 sign releases past 14 words (FW-SIZE-JDSIGNS); 0 signs release past 17 (purpose) | **No-regression constraints** at every site they decide today, not inputs |
+| Skousen's sense lines, fit half (FW-GAUGE's frozen book split) | **Fit target**: maximize agreement at held sites, subject to the constraints |
+| NTN (w113) | **Unseen test witness** at the check half's pilot places |
 
-- **V1, the step kept.** C = the present `BANDS` values. Only the cut-offs become K. This isolates the effect of the ceilings → K change.
-- **V2, linear past the span.** `C(n) = α·max(0, n − span)`, one α per band.
-- **V3, a Skousen-gauged curve** (FW-GAUGE, w85). C is fitted so the engine's break rate by length band follows Skousen's shape on the fit half. It is monotone; a logistic is the candidate form.
+**Reported for each keep-reason:**
+- its implied release length (the *n* at which an average-scoring seam first beats K);
+- **the release-spread diagnostic** on the check half: the distribution of *n* at which held sites actually release. If it collapses to one or two values, the design is a ceiling under another name, and a further term is required before ship.
 
-## 4. Calibration points: how the old ceilings map
+## 4. The curve (replaces V1–V3)
 
-A former ceiling is "the length at which an **average** alternative break wins". So for each keep-reason *r*:
+**The design: one shared monotone C per band, piecewise-linear, with a knot at the silent band's span** (13 words: FW-SIZE l.154, "Pressure begins past the governing band's span, stays weak through the silent band, and grows past it").
+- In each band, C is 0 to the band's span, a shallow slope to the knot, then a steeper slope.
+- K is one offset per keep-reason.
+- **The performative's K is pooled toward the mean of the others** until it has enough held sites to fit its own (w115 (a) is new).
+- The constraint "silent C below oral C at n\*" is asserted in-script.
 
-- **`K(r) = s̄(r) + C(n*_r)`**, where *n\** is the old ceiling and *s̄(r)* is the mean score, with no join-default weight, of the licensed, guarded seams at *r*'s held sites in the oral band, fit half (FW-GAUGE's frozen split).
-  - **a21 purpose:** n\* = 17 (m122; finest ceiling holding Stan's lines, Q1 re-confirmed under the whole measure).
-  - **w54 frame:** n\* = 14 (`JD_ONSET`, the w36 BoFM ceiling FW-SIZE-JDSIGNS names).
-  - **w115 (a) performative:** no ceiling ever existed, so it is fitted directly (§5).
-- **Positive signs.** Today 2 signs, or 1 past 14 words, release a join-default. Under the graded form, a sign is +1 in `score(o)`, so 2 signs release at short lengths if K(r) − C(short) ≤ s̄ + 2. That is checked as an identity: at n ≤ 13, the K / C fit must reproduce today's 2-sign release on every Stan anchor. Otherwise the sign weights are refit, not K.
+| Former variant | Fate |
+|---|---|
+| V1 (the step kept) | **Ablation only.** It is a 14-word cut-off (C(14) = C(17) = C(25)), reported beside the design and never shipped |
+| V2 (linear past the span) | **Dropped.** The tactical lens found no α, K and sign weight that satisfy the 2-sign / 1-sign / 0-sign points together. I record that finding here. If you want it shown on the record, I'll run the infeasibility check as a small linear program over the anchor constraints and attach it |
+| V3 (Skousen-gauged curve) | **Folded into the fit.** Skousen enters as the fit target, not as the curve's units. C is in score points, the same units as `score(o)` and K, and the fit chooses the knot slopes and K offsets that maximize agreement with Skousen's breaks at held sites. No rate-to-points conversion is needed |
 
-## 5. Calibration set and anchors
+## 5. The w54 frame
 
-These are weights, not a pass test (w113):
-- Stan's approved joins (m92);
-- Skousen's sense lines (FW-GAUGE's hold-out split);
-- the w113 pilot readings (Stan, NTN, Skousen at 160 places).
+JD_ONSET 14 is FW-SIZE-JDSIGNS's sign rule, from w37, **not a w54 release ceiling**. So revision 1's n\* = 14 for w54 is dropped. "One sign suffices from 14" stays as a no-regression constraint (§3). Changing it would need a canon amendment through the wiki.
 
-**Must-hold anchors** (asserted in-script; a failed one refuses the run):
-- Mosiah 18:5 (23 words) and 18:28 (18 words) stay whole (FW-KEEP-SCOPE, m92);
-- Stan's joined purpose lines through 17 words stay joined (the m122 anchor set), and 1 Ne 4:36 and 1 Ne 5:6 stay as Stan's lines;
-- Mosiah 18:12 and 18:26 split before *that* (m122);
-- Alma 38:5's second line, Alma 12:15 and Alma 12:17 hold at the outer bound (FW-SIZE-OUTER);
-- the w98 (3) frame at 1 Ne 4:20 is never released by length.
+## 6. Balance
+
+Balance is **one-sided, release only**: a term `+β·balance(o)` may help a release.
+- It never holds a seam that step 3 takes today (FW-CF l.147, m88).
+- It stays out of seam choice, where balance is already the third key (`split_line`'s `key`, l.4459).
+- The fit is reported with β = 0 and with β fitted.
+
+## 7. Held-out discipline
+
+- **Select within the fit half** (FW-GAUGE l.173-176) by leave-one-book-out, choosing the knot position and whether β enters.
+- **Freeze the choice, then open the check half once.** The swapped fold is reported beside it.
+- **Anchors are constraints, never evidence.** Anchor verses are excluded from every Skousen cell.
+- **NTN stays unseen** until the check-half pilot places are scored.
+- **Binning.** FW-GAUGE bins by words already on the line (1–3 … 17+), and C is over total *n*. The report gives both: FW-GAUGE's table, binned as the canon says, for comparability; and a second table binned by total *n*, the quantity C acts on. A release is scored in both.
+
+## 8. Anchors (asserted on engine output BEFORE pins, with SEAM_STAN_OV off)
+
+**Must-hold (stay joined or whole):**
+- Mosiah 18:5 (23 words) and 18:28 (18 words): FW-KEEP-SCOPE, m92.
+- **Jarom 1:14** (w122: S-h, score 1, no keep-reason, the same inputs as 18:5 and 18:28). It stays whole.
+- Mosiah 26:17 (13 words, joined) and Mosiah 18:32 (17 words, joined).
+- Silent Mosiah 18:12 and silent 1 Ne 4:36 stay joined.
+- The R5 must-nots of §2.
+- **A w98 (3) frame after "And it came to pass"**: never released by length. Revision 1 named 1 Ne 4:20, which is **w98 (1)** (FW-MOT-D3 l.105, a wholly-given temporal clause) and is unbuilt. The anchor will be a real w98 (3) site taken from the w98 reach (readers-bofm `w98-reach-2026-12-04.md`). I'll name the verse in the build note with its line, and confirm it with you before I assert it.
 
 **Must-release:**
-- Jarom 1:14 "are engraven, / according to the writings of the kings" (w117, unaudited: an S-h seam with no keep-reason should release by 18 words). Today it scores 1 + p 3 = 4 < 5, so **the present curve fails this anchor**. It is the clearest evidence that C must keep rising past 13.
+- Mosiah 18:12 and 18:26 (split before *that*, m122);
+- 1 Ne 7:16;
+- Ether 5:1;
+- 1 Ne 4:36 in the read-aloud band (the whole clause);
+- one short release with 2 positive signs, chosen at build from today's 2-sign releases and named in the build note.
 
-**Pilot weights:** report agreement at the 160 places, per witness, for each variant.
+**Removed as trivially satisfied:** Alma 12:15 and 12:17 (Stan overrides), Alma 38:5 and 1 Ne 5:6 (final pins). They are reported, not asserted. Asserting before pins with STAN_OV off makes the remaining anchors real.
 
-## 6. Report (FW-GAUGE format)
+## 9. Mosiah 18:12 against 1 Ne 5:6
 
-- Construction × words-already-on-the-line band (1–3, 4–6, 7–9, 10–12, 13–16, 17+): n, Skousen's rate and the engine's rate, fit and check halves, swapped fold beside it, overall F1.
-- Plus a reach report of every changed line against the shipped edition, with Skousen counts.
-- **Pass:** on the check half, the curve has Skousen's shape and no construction's agreement falls below the shipped engine's; every anchor holds.
-- Variants V1–V3, with balance off and on, are reported side by side. atu-method chooses.
+Both are an oral purpose join at *n* 19, score 3, with no signs. Mosiah 18:12 must split, while 1 Ne 5:6 is a pin, held. No K / C can separate the two on these inputs. 1 Ne 5:6 is therefore out of the asserted set, and the report shows the difference. Whether an infinitival purpose differs from a finite one is atu-method's measurement (m122 against l.186).
 
-## 7. Build (after the gate)
+## 10. Reach report
+
+- Every line W114 newly joins and every line it newly splits, both bands, with Skousen counts and the anchor checks.
+- The newly joined lines are listed apart for the over-merge lens, which clears each one.
+- The ablation (V1) is reported beside it.
+
+## Build (only after this note passes)
 
 - One switch, `SEAM_W114`, default off.
-- C replaces `pressure()` only under the switch.
-- K(r) is read from a small table in `seam_sim.py`, with its calibration provenance per entry.
-- `JD_ONSET` and `W57D_PURPOSE_CEIL` stay for the switch-off path, and are retired only at fold.
+- The release rule acts only at held S-a join-defaults.
+- A small `K` table in `seam_sim.py` gives each entry its fit provenance, alongside the two-segment `C` per band.
 - The w98 (3) path and the outer bound are untouched.
-
-## 8. Open questions for the gate
-
-1. *s̄(r)* as the "average alternative break": the mean over held sites (proposed), or over every licensed seam on lines carrying *r*?
-2. Should K differ by band (oral and silent), or should one K with band-specific C suffice? Proposed: one K, band C.
-3. Does the balance term enter the release side only, or also seam choice?
+- `JD_ONSET` and `W57D_PURPOSE_CEIL` stay for the switch-off path until fold.
