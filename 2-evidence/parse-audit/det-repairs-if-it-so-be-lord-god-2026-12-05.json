@@ -1,0 +1,4896 @@
+{
+ "entries": [
+  {
+   "case": "1nephi 1:14",
+   "sent": 0,
+   "id": 41,
+   "form": "God",
+   "head": 37,
+   "deprel": "nmod",
+   "upos": "PROPN",
+   "old": {
+    "head": 40,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "1nephi 1:14",
+   "sent": 0,
+   "id": 40,
+   "form": "Lord",
+   "head": 41,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 37,
+    "deprel": "nmod",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "1nephi 1:14",
+   "sent": 0,
+   "id": 38,
+   "form": ",",
+   "head": 41,
+   "deprel": "punct",
+   "upos": "PUNCT",
+   "old": {
+    "head": 40,
+    "deprel": "punct",
+    "upos": "PUNCT"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "1nephi 1:14",
+   "sent": 0,
+   "id": 39,
+   "form": "O",
+   "head": 41,
+   "deprel": "case",
+   "upos": "ADP",
+   "old": {
+    "head": 40,
+    "deprel": "case",
+    "upos": "ADP"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "1nephi 1:14",
+   "sent": 0,
+   "id": 42,
+   "form": "Almighty",
+   "head": 41,
+   "deprel": "flat",
+   "upos": "PROPN",
+   "old": {
+    "head": 40,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "1nephi 2:24",
+   "sent": 0,
+   "id": 4,
+   "form": "so",
+   "head": 16,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 16,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 2:24",
+   "sent": 0,
+   "id": 5,
+   "form": "be",
+   "head": 4,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 16,
+    "deprel": "advcl",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 2:24",
+   "sent": 0,
+   "id": 3,
+   "form": "it",
+   "head": 4,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 8,
+    "deprel": "nsubj:outer",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 2:24",
+   "sent": 0,
+   "id": 2,
+   "form": "if",
+   "head": 4,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 8,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 2:24",
+   "sent": 0,
+   "id": 8,
+   "form": "rebel",
+   "head": 4,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 16,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 7:12",
+   "sent": 0,
+   "id": 33,
+   "form": "so",
+   "head": 17,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 37,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 7:12",
+   "sent": 0,
+   "id": 34,
+   "form": "be",
+   "head": 33,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 37,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 7:12",
+   "sent": 0,
+   "id": 32,
+   "form": "it",
+   "head": 33,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 33,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 7:12",
+   "sent": 0,
+   "id": 31,
+   "form": "if",
+   "head": 33,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 37,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 7:12",
+   "sent": 0,
+   "id": 37,
+   "form": "exercise",
+   "head": 33,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 17,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 7:13",
+   "sent": 0,
+   "id": 4,
+   "form": "so",
+   "head": 15,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 15,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 7:13",
+   "sent": 0,
+   "id": 5,
+   "form": "be",
+   "head": 4,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 15,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 7:13",
+   "sent": 0,
+   "id": 3,
+   "form": "it",
+   "head": 4,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 9,
+    "deprel": "nsubj:outer",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 7:13",
+   "sent": 0,
+   "id": 2,
+   "form": "if",
+   "head": 4,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 9,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 7:13",
+   "sent": 0,
+   "id": 9,
+   "form": "faithful",
+   "head": 4,
+   "deprel": "csubj",
+   "upos": "ADJ",
+   "old": {
+    "head": 15,
+    "deprel": "advcl",
+    "upos": "ADJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 10:4",
+   "sent": 0,
+   "id": 20,
+   "form": "Lord",
+   "head": 21,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 22,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "1nephi 10:18",
+   "sent": 0,
+   "id": 30,
+   "form": "so",
+   "head": 17,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 34,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 10:18",
+   "sent": 0,
+   "id": 31,
+   "form": "be",
+   "head": 30,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 34,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 10:18",
+   "sent": 0,
+   "id": 29,
+   "form": "it",
+   "head": 30,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 34,
+    "deprel": "nsubj:outer",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 10:18",
+   "sent": 0,
+   "id": 28,
+   "form": "if",
+   "head": 30,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 34,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 10:18",
+   "sent": 0,
+   "id": 34,
+   "form": "repent",
+   "head": 30,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 17,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 13:30",
+   "sent": 0,
+   "id": 51,
+   "form": "Lord",
+   "head": 52,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 54,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "1nephi 14:6",
+   "sent": 0,
+   "id": 10,
+   "form": "so",
+   "head": 3,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 14,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 14:6",
+   "sent": 0,
+   "id": 11,
+   "form": "be",
+   "head": 10,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 14,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 14:6",
+   "sent": 0,
+   "id": 9,
+   "form": "it",
+   "head": 10,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 10,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 14:6",
+   "sent": 0,
+   "id": 8,
+   "form": "if",
+   "head": 10,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 14,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 14:6",
+   "sent": 0,
+   "id": 14,
+   "form": "harden",
+   "head": 10,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 3,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 14:25",
+   "sent": 0,
+   "id": 16,
+   "form": "Lord",
+   "head": 17,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 19,
+    "deprel": "obl",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "1nephi 14:25",
+   "sent": 0,
+   "id": 14,
+   "form": "for",
+   "head": 17,
+   "deprel": "case",
+   "upos": "ADP",
+   "old": {
+    "head": 16,
+    "deprel": "case",
+    "upos": "ADP"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "1nephi 14:25",
+   "sent": 0,
+   "id": 15,
+   "form": "the",
+   "head": 17,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 16,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "1nephi 17:3",
+   "sent": 1,
+   "id": 4,
+   "form": "so",
+   "head": 18,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 18,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 17:3",
+   "sent": 1,
+   "id": 5,
+   "form": "be",
+   "head": 4,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 18,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 17:3",
+   "sent": 1,
+   "id": 3,
+   "form": "it",
+   "head": 4,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 4,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 17:3",
+   "sent": 1,
+   "id": 2,
+   "form": "if",
+   "head": 4,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 11,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 17:3",
+   "sent": 1,
+   "id": 11,
+   "form": "keep",
+   "head": 4,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 18,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 17:13",
+   "sent": 0,
+   "id": 23,
+   "form": "so",
+   "head": 15,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 28,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 17:13",
+   "sent": 0,
+   "id": 24,
+   "form": "be",
+   "head": 23,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 28,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 17:13",
+   "sent": 0,
+   "id": 22,
+   "form": "it",
+   "head": 23,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 23,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 17:13",
+   "sent": 0,
+   "id": 21,
+   "form": "if",
+   "head": 23,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 28,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 17:13",
+   "sent": 0,
+   "id": 28,
+   "form": "keep",
+   "head": 23,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 15,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 19:11",
+   "sent": 0,
+   "id": 9,
+   "form": "God",
+   "head": 12,
+   "deprel": "nsubj",
+   "upos": "PROPN",
+   "old": {
+    "head": 8,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "1nephi 19:11",
+   "sent": 0,
+   "id": 8,
+   "form": "Lord",
+   "head": 9,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 12,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "1nephi 19:11",
+   "sent": 0,
+   "id": 7,
+   "form": "The",
+   "head": 9,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 8,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "1nephi 19:19",
+   "sent": 0,
+   "id": 14,
+   "form": "so",
+   "head": 4,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 19,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 19:19",
+   "sent": 0,
+   "id": 15,
+   "form": "be",
+   "head": 14,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 19,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 19:19",
+   "sent": 0,
+   "id": 13,
+   "form": "it",
+   "head": 14,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 14,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 19:19",
+   "sent": 0,
+   "id": 12,
+   "form": "if",
+   "head": 14,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 19,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 19:19",
+   "sent": 0,
+   "id": 19,
+   "form": "obtain",
+   "head": 14,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 4,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 20:16",
+   "sent": 0,
+   "id": 31,
+   "form": "Lord",
+   "head": 32,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 39,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "1nephi 21:22",
+   "sent": 0,
+   "id": 4,
+   "form": "Lord",
+   "head": 5,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 2,
+    "deprel": "obj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "1nephi 21:22",
+   "sent": 0,
+   "id": 3,
+   "form": "the",
+   "head": 5,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 4,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "1nephi 22:7",
+   "sent": 0,
+   "id": 23,
+   "form": "Lord",
+   "head": 24,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 26,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "1nephi 22:8",
+   "sent": 0,
+   "id": 8,
+   "form": "Lord",
+   "head": 9,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 11,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "1nephi 22:8",
+   "sent": 0,
+   "id": 7,
+   "form": "the",
+   "head": 9,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 8,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "1nephi 22:11",
+   "sent": 0,
+   "id": 5,
+   "form": "God",
+   "head": 7,
+   "deprel": "nsubj",
+   "upos": "PROPN",
+   "old": {
+    "head": 4,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "1nephi 22:11",
+   "sent": 0,
+   "id": 4,
+   "form": "Lord",
+   "head": 5,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 7,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "1nephi 22:17",
+   "sent": 0,
+   "id": 15,
+   "form": "so",
+   "head": 5,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 24,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 22:17",
+   "sent": 0,
+   "id": 16,
+   "form": "be",
+   "head": 15,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 24,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 22:17",
+   "sent": 0,
+   "id": 14,
+   "form": "it",
+   "head": 15,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 24,
+    "deprel": "nsubj:outer",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 22:17",
+   "sent": 0,
+   "id": 13,
+   "form": "if",
+   "head": 15,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 24,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 22:17",
+   "sent": 0,
+   "id": 24,
+   "form": "come",
+   "head": 15,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 5,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 22:17",
+   "sent": 1,
+   "id": 23,
+   "form": "so",
+   "head": 27,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 27,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 22:17",
+   "sent": 1,
+   "id": 24,
+   "form": "be",
+   "head": 23,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 27,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 22:17",
+   "sent": 1,
+   "id": 22,
+   "form": "it",
+   "head": 23,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 27,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 22:17",
+   "sent": 1,
+   "id": 21,
+   "form": "if",
+   "head": 23,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 27,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 22:18",
+   "sent": 0,
+   "id": 56,
+   "form": "so",
+   "head": 47,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 61,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 22:18",
+   "sent": 0,
+   "id": 57,
+   "form": "be",
+   "head": 56,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 61,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 22:18",
+   "sent": 0,
+   "id": 55,
+   "form": "it",
+   "head": 56,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 57,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 22:18",
+   "sent": 0,
+   "id": 54,
+   "form": "if",
+   "head": 56,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 61,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 22:18",
+   "sent": 0,
+   "id": 61,
+   "form": "harden",
+   "head": 56,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 47,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 22:28",
+   "sent": 0,
+   "id": 25,
+   "form": "so",
+   "head": 15,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 30,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 22:28",
+   "sent": 0,
+   "id": 26,
+   "form": "be",
+   "head": 25,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 30,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 22:28",
+   "sent": 0,
+   "id": 24,
+   "form": "it",
+   "head": 25,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 26,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 22:28",
+   "sent": 0,
+   "id": 23,
+   "form": "if",
+   "head": 25,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 30,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "1nephi 22:28",
+   "sent": 0,
+   "id": 30,
+   "form": "repent",
+   "head": 25,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 15,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 1:5",
+   "sent": 0,
+   "id": 32,
+   "form": "Lord",
+   "head": 33,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 35,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 1:5",
+   "sent": 0,
+   "id": 31,
+   "form": "the",
+   "head": 33,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 32,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 1:7",
+   "sent": 1,
+   "id": 4,
+   "form": "so",
+   "head": 24,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 24,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 1:7",
+   "sent": 1,
+   "id": 5,
+   "form": "be",
+   "head": 4,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 24,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 1:7",
+   "sent": 1,
+   "id": 3,
+   "form": "it",
+   "head": 4,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 4,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 1:7",
+   "sent": 1,
+   "id": 2,
+   "form": "if",
+   "head": 4,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 9,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 1:7",
+   "sent": 1,
+   "id": 9,
+   "form": "serve",
+   "head": 4,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 24,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 1:9",
+   "sent": 0,
+   "id": 18,
+   "form": "Lord",
+   "head": 19,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 21,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 1:9",
+   "sent": 0,
+   "id": 17,
+   "form": "the",
+   "head": 19,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 18,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 1:9",
+   "sent": 1,
+   "id": 4,
+   "form": "so",
+   "head": 15,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 15,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 1:9",
+   "sent": 1,
+   "id": 5,
+   "form": "be",
+   "head": 4,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 15,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 1:9",
+   "sent": 1,
+   "id": 3,
+   "form": "it",
+   "head": 4,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 9,
+    "deprel": "nsubj:outer",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 1:9",
+   "sent": 1,
+   "id": 2,
+   "form": "if",
+   "head": 4,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 9,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 1:9",
+   "sent": 1,
+   "id": 9,
+   "form": "keep",
+   "head": 4,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 15,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 2:16",
+   "sent": 0,
+   "id": 5,
+   "form": "God",
+   "head": 6,
+   "deprel": "nsubj",
+   "upos": "PROPN",
+   "old": {
+    "head": 4,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 2:16",
+   "sent": 0,
+   "id": 4,
+   "form": "Lord",
+   "head": 5,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 6,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 2:16",
+   "sent": 0,
+   "id": 3,
+   "form": "the",
+   "head": 5,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 4,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 2:21",
+   "sent": 0,
+   "id": 51,
+   "form": "God",
+   "head": 52,
+   "deprel": "nsubj",
+   "upos": "PROPN",
+   "old": {
+    "head": 50,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 2:21",
+   "sent": 0,
+   "id": 50,
+   "form": "Lord",
+   "head": 51,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 52,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 2:21",
+   "sent": 0,
+   "id": 49,
+   "form": "the",
+   "head": 51,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 50,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 3:2",
+   "sent": 0,
+   "id": 39,
+   "form": "so",
+   "head": 5,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 44,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 3:2",
+   "sent": 0,
+   "id": 40,
+   "form": "be",
+   "head": 39,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 44,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 3:2",
+   "sent": 0,
+   "id": 38,
+   "form": "it",
+   "head": 39,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 39,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 3:2",
+   "sent": 0,
+   "id": 37,
+   "form": "if",
+   "head": 39,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 44,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 3:2",
+   "sent": 0,
+   "id": 44,
+   "form": "keep",
+   "head": 39,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 5,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 3:5",
+   "sent": 1,
+   "id": 20,
+   "form": "God",
+   "head": 22,
+   "deprel": "nsubj",
+   "upos": "PROPN",
+   "old": {
+    "head": 19,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 3:5",
+   "sent": 1,
+   "id": 19,
+   "form": "Lord",
+   "head": 20,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 22,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 3:5",
+   "sent": 1,
+   "id": 18,
+   "form": "the",
+   "head": 20,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 19,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 4:4",
+   "sent": 0,
+   "id": 3,
+   "form": "Lord",
+   "head": 4,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 6,
+    "deprel": "obl",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 4:4",
+   "sent": 0,
+   "id": 1,
+   "form": "For",
+   "head": 4,
+   "deprel": "case",
+   "upos": "ADP",
+   "old": {
+    "head": 3,
+    "deprel": "case",
+    "upos": "ADP"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 4:4",
+   "sent": 0,
+   "id": 2,
+   "form": "the",
+   "head": 4,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 3,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 5:21",
+   "sent": 1,
+   "id": 44,
+   "form": "Lord",
+   "head": 45,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 47,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 5:21",
+   "sent": 1,
+   "id": 43,
+   "form": "the",
+   "head": 45,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 44,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 5:22",
+   "sent": 0,
+   "id": 5,
+   "form": "Lord",
+   "head": 6,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 3,
+    "deprel": "obj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 5:22",
+   "sent": 0,
+   "id": 4,
+   "form": "the",
+   "head": 6,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 5,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 5:25",
+   "sent": 0,
+   "id": 4,
+   "form": "God",
+   "head": 5,
+   "deprel": "nsubj",
+   "upos": "PROPN",
+   "old": {
+    "head": 3,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 5:25",
+   "sent": 0,
+   "id": 3,
+   "form": "Lord",
+   "head": 4,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 5,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 5:30",
+   "sent": 0,
+   "id": 9,
+   "form": "God",
+   "head": 10,
+   "deprel": "nsubj",
+   "upos": "PROPN",
+   "old": {
+    "head": 8,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 5:30",
+   "sent": 0,
+   "id": 8,
+   "form": "Lord",
+   "head": 9,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 10,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 6:6",
+   "sent": 1,
+   "id": 4,
+   "form": "Lord",
+   "head": 5,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 2,
+    "deprel": "obj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 6:6",
+   "sent": 1,
+   "id": 3,
+   "form": "the",
+   "head": 5,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 4,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 6:12",
+   "sent": 0,
+   "id": 20,
+   "form": "so",
+   "head": 47,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 25,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 6:12",
+   "sent": 0,
+   "id": 21,
+   "form": "be",
+   "head": 20,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 25,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 6:12",
+   "sent": 0,
+   "id": 19,
+   "form": "it",
+   "head": 20,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 20,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 6:12",
+   "sent": 0,
+   "id": 18,
+   "form": "if",
+   "head": 20,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 25,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 6:12",
+   "sent": 0,
+   "id": 25,
+   "form": "repent",
+   "head": 20,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 47,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 7:7",
+   "sent": 0,
+   "id": 3,
+   "form": "Lord",
+   "head": 4,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 6,
+    "deprel": "obl",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 7:7",
+   "sent": 0,
+   "id": 1,
+   "form": "For",
+   "head": 4,
+   "deprel": "case",
+   "upos": "ADP",
+   "old": {
+    "head": 3,
+    "deprel": "case",
+    "upos": "ADP"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 7:7",
+   "sent": 0,
+   "id": 2,
+   "form": "the",
+   "head": 4,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 3,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 7:9",
+   "sent": 0,
+   "id": 3,
+   "form": "Lord",
+   "head": 4,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 6,
+    "deprel": "obl",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 7:9",
+   "sent": 0,
+   "id": 1,
+   "form": "For",
+   "head": 4,
+   "deprel": "case",
+   "upos": "ADP",
+   "old": {
+    "head": 3,
+    "deprel": "case",
+    "upos": "ADP"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 7:9",
+   "sent": 0,
+   "id": 2,
+   "form": "the",
+   "head": 4,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 3,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 9:3",
+   "sent": 0,
+   "id": 31,
+   "form": "Lord",
+   "head": 32,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 34,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 9:16",
+   "sent": 0,
+   "id": 11,
+   "form": "Lord",
+   "head": 12,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 7,
+    "deprel": "obl",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 9:16",
+   "sent": 0,
+   "id": 9,
+   "form": "for",
+   "head": 12,
+   "deprel": "case",
+   "upos": "ADP",
+   "old": {
+    "head": 11,
+    "deprel": "case",
+    "upos": "ADP"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 9:16",
+   "sent": 0,
+   "id": 10,
+   "form": "the",
+   "head": 12,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 11,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 9:24",
+   "sent": 0,
+   "id": 33,
+   "form": "Lord",
+   "head": 34,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 43,
+    "deprel": "obl",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 9:41",
+   "sent": 2,
+   "id": 62,
+   "form": "Lord",
+   "head": 63,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 66,
+    "deprel": "obl",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 9:41",
+   "sent": 2,
+   "id": 61,
+   "form": "the",
+   "head": 63,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 62,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 9:46",
+   "sent": 1,
+   "id": 10,
+   "form": "God",
+   "head": 6,
+   "deprel": "appos",
+   "upos": "PROPN",
+   "old": {
+    "head": 9,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 9:46",
+   "sent": 1,
+   "id": 9,
+   "form": "Lord",
+   "head": 10,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 6,
+    "deprel": "appos",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 9:46",
+   "sent": 1,
+   "id": 7,
+   "form": ",",
+   "head": 10,
+   "deprel": "punct",
+   "upos": "PUNCT",
+   "old": {
+    "head": 9,
+    "deprel": "punct",
+    "upos": "PUNCT"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 9:46",
+   "sent": 1,
+   "id": 8,
+   "form": "O",
+   "head": 10,
+   "deprel": "discourse",
+   "upos": "INTJ",
+   "old": {
+    "head": 9,
+    "deprel": "discourse",
+    "upos": "INTJ"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 10:22",
+   "sent": 0,
+   "id": 6,
+   "form": "God",
+   "head": 8,
+   "deprel": "nsubj",
+   "upos": "PROPN",
+   "old": {
+    "head": 5,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 10:22",
+   "sent": 0,
+   "id": 5,
+   "form": "Lord",
+   "head": 6,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 8,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 17:7",
+   "sent": 0,
+   "id": 4,
+   "form": "Lord",
+   "head": 5,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 2,
+    "deprel": "obj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 17:7",
+   "sent": 0,
+   "id": 3,
+   "form": "the",
+   "head": 5,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 4,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 20:23",
+   "sent": 0,
+   "id": 3,
+   "form": "Lord",
+   "head": 4,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 8,
+    "deprel": "obl",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 20:23",
+   "sent": 0,
+   "id": 1,
+   "form": "For",
+   "head": 4,
+   "deprel": "case",
+   "upos": "ADP",
+   "old": {
+    "head": 3,
+    "deprel": "case",
+    "upos": "ADP"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 20:23",
+   "sent": 0,
+   "id": 2,
+   "form": "the",
+   "head": 4,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 3,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 25:21",
+   "sent": 0,
+   "id": 9,
+   "form": "God",
+   "head": 10,
+   "deprel": "nsubj",
+   "upos": "PROPN",
+   "old": {
+    "head": 8,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 25:21",
+   "sent": 0,
+   "id": 8,
+   "form": "Lord",
+   "head": 9,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 10,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 25:21",
+   "sent": 0,
+   "id": 7,
+   "form": "the",
+   "head": 9,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 8,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 26:15",
+   "sent": 0,
+   "id": 29,
+   "form": "Lord",
+   "head": 30,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 33,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 26:16",
+   "sent": 0,
+   "id": 42,
+   "form": "Lord",
+   "head": 43,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 45,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 26:17",
+   "sent": 0,
+   "id": 5,
+   "form": "Lord",
+   "head": 6,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 3,
+    "deprel": "obj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 26:18",
+   "sent": 0,
+   "id": 34,
+   "form": "Lord",
+   "head": 35,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 32,
+    "deprel": "obj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 26:18",
+   "sent": 0,
+   "id": 33,
+   "form": "the",
+   "head": 35,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 34,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 26:30",
+   "sent": 0,
+   "id": 14,
+   "form": "God",
+   "head": 16,
+   "deprel": "nsubj",
+   "upos": "PROPN",
+   "old": {
+    "head": 13,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 26:30",
+   "sent": 0,
+   "id": 13,
+   "form": "Lord",
+   "head": 14,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 16,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 26:30",
+   "sent": 0,
+   "id": 12,
+   "form": "the",
+   "head": 14,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 13,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 26:32",
+   "sent": 0,
+   "id": 6,
+   "form": "God",
+   "head": 8,
+   "deprel": "nsubj",
+   "upos": "PROPN",
+   "old": {
+    "head": 5,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 26:32",
+   "sent": 0,
+   "id": 5,
+   "form": "Lord",
+   "head": 6,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 8,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 27:13",
+   "sent": 0,
+   "id": 37,
+   "form": "Lord",
+   "head": 38,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 40,
+    "deprel": "obl",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 27:13",
+   "sent": 0,
+   "id": 35,
+   "form": "for",
+   "head": 38,
+   "deprel": "case",
+   "upos": "ADP",
+   "old": {
+    "head": 37,
+    "deprel": "case",
+    "upos": "ADP"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 27:13",
+   "sent": 0,
+   "id": 36,
+   "form": "the",
+   "head": 38,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 37,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 27:14",
+   "sent": 0,
+   "id": 5,
+   "form": "God",
+   "head": 7,
+   "deprel": "nsubj",
+   "upos": "PROPN",
+   "old": {
+    "head": 4,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 27:14",
+   "sent": 0,
+   "id": 4,
+   "form": "Lord",
+   "head": 5,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 7,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 27:15",
+   "sent": 0,
+   "id": 12,
+   "form": "God",
+   "head": 14,
+   "deprel": "nsubj",
+   "upos": "PROPN",
+   "old": {
+    "head": 11,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 27:15",
+   "sent": 0,
+   "id": 11,
+   "form": "Lord",
+   "head": 12,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 14,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 27:15",
+   "sent": 0,
+   "id": 10,
+   "form": "the",
+   "head": 12,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 11,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 28:8",
+   "sent": 0,
+   "id": 77,
+   "form": "so",
+   "head": 86,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 82,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 28:8",
+   "sent": 0,
+   "id": 78,
+   "form": "be",
+   "head": 77,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 82,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 28:8",
+   "sent": 0,
+   "id": 76,
+   "form": "it",
+   "head": 77,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 82,
+    "deprel": "nsubj:outer",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 28:8",
+   "sent": 0,
+   "id": 75,
+   "form": "if",
+   "head": 77,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 82,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 28:8",
+   "sent": 0,
+   "id": 82,
+   "form": "guilty",
+   "head": 77,
+   "deprel": "csubj",
+   "upos": "ADJ",
+   "old": {
+    "head": 86,
+    "deprel": "advcl",
+    "upos": "ADJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 28:15",
+   "sent": 0,
+   "id": 60,
+   "form": "God",
+   "head": 57,
+   "deprel": "obj",
+   "upos": "PROPN",
+   "old": {
+    "head": 59,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 28:15",
+   "sent": 0,
+   "id": 59,
+   "form": "Lord",
+   "head": 60,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 57,
+    "deprel": "obj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 28:15",
+   "sent": 0,
+   "id": 58,
+   "form": "the",
+   "head": 60,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 59,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 28:15",
+   "sent": 0,
+   "id": 61,
+   "form": "Almighty",
+   "head": 60,
+   "deprel": "flat",
+   "upos": "PROPN",
+   "old": {
+    "head": 59,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 28:30",
+   "sent": 0,
+   "id": 7,
+   "form": "Lord",
+   "head": 8,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 5,
+    "deprel": "obj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 28:30",
+   "sent": 0,
+   "id": 6,
+   "form": "the",
+   "head": 8,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 7,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 28:32",
+   "sent": 1,
+   "id": 32,
+   "form": "Lord",
+   "head": 33,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 30,
+    "deprel": "obj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 28:32",
+   "sent": 1,
+   "id": 31,
+   "form": "the",
+   "head": 33,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 32,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 30:10",
+   "sent": 0,
+   "id": 38,
+   "form": "so",
+   "head": 29,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 43,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 30:10",
+   "sent": 0,
+   "id": 39,
+   "form": "be",
+   "head": 38,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 43,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 30:10",
+   "sent": 0,
+   "id": 37,
+   "form": "it",
+   "head": 38,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 38,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 30:10",
+   "sent": 0,
+   "id": 36,
+   "form": "if",
+   "head": 38,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 43,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 30:10",
+   "sent": 0,
+   "id": 43,
+   "form": "destroy",
+   "head": 38,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 29,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "2nephi 31:3",
+   "sent": 0,
+   "id": 25,
+   "form": "Lord",
+   "head": 26,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 27,
+    "deprel": "obl",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 31:3",
+   "sent": 0,
+   "id": 23,
+   "form": "For",
+   "head": 26,
+   "deprel": "case",
+   "upos": "ADP",
+   "old": {
+    "head": 25,
+    "deprel": "case",
+    "upos": "ADP"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "2nephi 31:3",
+   "sent": 0,
+   "id": 24,
+   "form": "the",
+   "head": 26,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 25,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "jacob 3:4",
+   "sent": 0,
+   "id": 22,
+   "form": "Lord",
+   "head": 23,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 25,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "jacob 3:4",
+   "sent": 0,
+   "id": 21,
+   "form": "the",
+   "head": 23,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 22,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "jacob 5:8",
+   "sent": 0,
+   "id": 38,
+   "form": "so",
+   "head": 33,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 47,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "jacob 5:8",
+   "sent": 0,
+   "id": 39,
+   "form": "be",
+   "head": 38,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 47,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "jacob 5:8",
+   "sent": 0,
+   "id": 37,
+   "form": "it",
+   "head": 38,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 47,
+    "deprel": "nsubj:outer",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "jacob 5:8",
+   "sent": 0,
+   "id": 36,
+   "form": "if",
+   "head": 38,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 47,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "jacob 5:8",
+   "sent": 0,
+   "id": 47,
+   "form": "perish",
+   "head": 38,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 33,
+    "deprel": "ccomp",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "jacob 7:8",
+   "sent": 0,
+   "id": 6,
+   "form": "God",
+   "head": 7,
+   "deprel": "nsubj",
+   "upos": "PROPN",
+   "old": {
+    "head": 5,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "jacob 7:8",
+   "sent": 0,
+   "id": 5,
+   "form": "Lord",
+   "head": 6,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 7,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "enos 1:13",
+   "sent": 0,
+   "id": 67,
+   "form": "so",
+   "head": 71,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 71,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "enos 1:13",
+   "sent": 0,
+   "id": 68,
+   "form": "be",
+   "head": 67,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 71,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "enos 1:13",
+   "sent": 0,
+   "id": 66,
+   "form": "it",
+   "head": 67,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 71,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "enos 1:13",
+   "sent": 0,
+   "id": 65,
+   "form": "if",
+   "head": 67,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 71,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "enos 1:15",
+   "sent": 0,
+   "id": 8,
+   "form": "God",
+   "head": 10,
+   "deprel": "nsubj",
+   "upos": "PROPN",
+   "old": {
+    "head": 7,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "enos 1:15",
+   "sent": 0,
+   "id": 7,
+   "form": "Lord",
+   "head": 8,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 10,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "enos 1:15",
+   "sent": 0,
+   "id": 6,
+   "form": "the",
+   "head": 8,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 7,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "mosiah 1:11",
+   "sent": 0,
+   "id": 24,
+   "form": "Lord",
+   "head": 25,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 27,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "mosiah 2:30",
+   "sent": 0,
+   "id": 22,
+   "form": "Lord",
+   "head": 23,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 25,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "mosiah 2:41",
+   "sent": 2,
+   "id": 13,
+   "form": "Lord",
+   "head": 14,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 16,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "mosiah 3:13",
+   "sent": 0,
+   "id": 3,
+   "form": "Lord",
+   "head": 4,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 6,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "mosiah 3:14",
+   "sent": 0,
+   "id": 4,
+   "form": "God",
+   "head": 5,
+   "deprel": "nsubj",
+   "upos": "PROPN",
+   "old": {
+    "head": 3,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "mosiah 3:14",
+   "sent": 0,
+   "id": 3,
+   "form": "Lord",
+   "head": 4,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 5,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "mosiah 3:21",
+   "sent": 0,
+   "id": 33,
+   "form": "Lord",
+   "head": 34,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 35,
+    "deprel": "compound",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "mosiah 3:23",
+   "sent": 0,
+   "id": 11,
+   "form": "God",
+   "head": 13,
+   "deprel": "nsubj",
+   "upos": "PROPN",
+   "old": {
+    "head": 10,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "mosiah 3:23",
+   "sent": 0,
+   "id": 10,
+   "form": "Lord",
+   "head": 11,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 13,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "mosiah 5:15",
+   "sent": 0,
+   "id": 24,
+   "form": "God",
+   "head": 20,
+   "deprel": "appos",
+   "upos": "PROPN",
+   "old": {
+    "head": 23,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "mosiah 5:15",
+   "sent": 0,
+   "id": 23,
+   "form": "Lord",
+   "head": 24,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 20,
+    "deprel": "appos",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "mosiah 13:9",
+   "sent": 0,
+   "id": 18,
+   "form": "so",
+   "head": 10,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 23,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "mosiah 13:9",
+   "sent": 0,
+   "id": 19,
+   "form": "be",
+   "head": 18,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 23,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "mosiah 13:9",
+   "sent": 0,
+   "id": 17,
+   "form": "it",
+   "head": 18,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 19,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "mosiah 13:9",
+   "sent": 0,
+   "id": 16,
+   "form": "if",
+   "head": 18,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 23,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "mosiah 13:9",
+   "sent": 0,
+   "id": 23,
+   "form": "saved",
+   "head": 18,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 10,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "alma 3:7",
+   "sent": 0,
+   "id": 17,
+   "form": "God",
+   "head": 18,
+   "deprel": "nsubj",
+   "upos": "PROPN",
+   "old": {
+    "head": 16,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "alma 3:7",
+   "sent": 0,
+   "id": 16,
+   "form": "Lord",
+   "head": 17,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 18,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "alma 3:7",
+   "sent": 0,
+   "id": 15,
+   "form": "the",
+   "head": 17,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 16,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "alma 3:8",
+   "sent": 0,
+   "id": 21,
+   "form": "Lord",
+   "head": 22,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 24,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "alma 3:8",
+   "sent": 0,
+   "id": 20,
+   "form": "the",
+   "head": 22,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 21,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "alma 5:32",
+   "sent": 0,
+   "id": 18,
+   "form": "Lord",
+   "head": 19,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 21,
+    "deprel": "obl",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "alma 5:32",
+   "sent": 0,
+   "id": 16,
+   "form": "for",
+   "head": 19,
+   "deprel": "case",
+   "upos": "ADP",
+   "old": {
+    "head": 18,
+    "deprel": "case",
+    "upos": "ADP"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "alma 5:32",
+   "sent": 0,
+   "id": 17,
+   "form": "the",
+   "head": 19,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 18,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "alma 5:46",
+   "sent": 2,
+   "id": 15,
+   "form": "Lord",
+   "head": 16,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 18,
+    "deprel": "obl",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "alma 5:46",
+   "sent": 2,
+   "id": 13,
+   "form": "for",
+   "head": 16,
+   "deprel": "case",
+   "upos": "ADP",
+   "old": {
+    "head": 15,
+    "deprel": "case",
+    "upos": "ADP"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "alma 5:46",
+   "sent": 2,
+   "id": 14,
+   "form": "the",
+   "head": 16,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 15,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "alma 31:30",
+   "sent": 0,
+   "id": 3,
+   "form": "God",
+   "head": 9,
+   "deprel": "vocative",
+   "upos": "PROPN",
+   "old": {
+    "head": 2,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "alma 31:30",
+   "sent": 0,
+   "id": 2,
+   "form": "Lord",
+   "head": 3,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 9,
+    "deprel": "vocative",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "alma 31:30",
+   "sent": 0,
+   "id": 4,
+   "form": ",",
+   "head": 3,
+   "deprel": "punct",
+   "upos": "PUNCT",
+   "old": {
+    "head": 2,
+    "deprel": "punct",
+    "upos": "PUNCT"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "alma 34:8",
+   "sent": 1,
+   "id": 46,
+   "form": "Lord",
+   "head": 47,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 49,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "alma 42:2",
+   "sent": 1,
+   "id": 6,
+   "form": "Lord",
+   "head": 7,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 8,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "alma 42:2",
+   "sent": 1,
+   "id": 5,
+   "form": "the",
+   "head": 7,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 6,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "alma 45:16",
+   "sent": 0,
+   "id": 8,
+   "form": "Lord",
+   "head": 9,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 15,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "alma 46:20",
+   "sent": 0,
+   "id": 41,
+   "form": "Lord",
+   "head": 42,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 44,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "alma 54:21",
+   "sent": 0,
+   "id": 29,
+   "form": "so",
+   "head": 39,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 39,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "alma 54:21",
+   "sent": 0,
+   "id": 30,
+   "form": "be",
+   "head": 29,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 39,
+    "deprel": "advcl",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "alma 54:21",
+   "sent": 0,
+   "id": 28,
+   "form": "it",
+   "head": 29,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 29,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "alma 54:21",
+   "sent": 0,
+   "id": 27,
+   "form": "if",
+   "head": 29,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 33,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "alma 54:21",
+   "sent": 0,
+   "id": 33,
+   "form": "is",
+   "head": 29,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 39,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "alma 54:22",
+   "sent": 0,
+   "id": 4,
+   "form": "so",
+   "head": 15,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 15,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "alma 54:22",
+   "sent": 0,
+   "id": 5,
+   "form": "be",
+   "head": 4,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 15,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "alma 54:22",
+   "sent": 0,
+   "id": 3,
+   "form": "it",
+   "head": 4,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 4,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "alma 54:22",
+   "sent": 0,
+   "id": 2,
+   "form": "if",
+   "head": 4,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 8,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "alma 54:22",
+   "sent": 0,
+   "id": 8,
+   "form": "is",
+   "head": 4,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 15,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 4:32",
+   "sent": 1,
+   "id": 12,
+   "form": "Lord",
+   "head": 13,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 14,
+    "deprel": "compound",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "3nephi 16:4",
+   "sent": 0,
+   "id": 19,
+   "form": "so",
+   "head": 8,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 124,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 16:4",
+   "sent": 0,
+   "id": 20,
+   "form": "be",
+   "head": 19,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 124,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 16:4",
+   "sent": 0,
+   "id": 18,
+   "form": "it",
+   "head": 19,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 23,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 16:4",
+   "sent": 0,
+   "id": 17,
+   "form": "if",
+   "head": 19,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 23,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 16:4",
+   "sent": 0,
+   "id": 124,
+   "form": "brought",
+   "head": 19,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 8,
+    "deprel": "conj",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 18:23",
+   "sent": 0,
+   "id": 18,
+   "form": "so",
+   "head": 28,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 28,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 18:23",
+   "sent": 0,
+   "id": 19,
+   "form": "be",
+   "head": 18,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 28,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 18:23",
+   "sent": 0,
+   "id": 17,
+   "form": "it",
+   "head": 18,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 22,
+    "deprel": "nsubj:outer",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 18:23",
+   "sent": 0,
+   "id": 16,
+   "form": "if",
+   "head": 18,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 22,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 18:23",
+   "sent": 0,
+   "id": 22,
+   "form": "come",
+   "head": 18,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 28,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 18:30",
+   "sent": 0,
+   "id": 35,
+   "form": "so",
+   "head": 50,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 50,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 18:30",
+   "sent": 0,
+   "id": 36,
+   "form": "be",
+   "head": 35,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 50,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 18:30",
+   "sent": 0,
+   "id": 34,
+   "form": "it",
+   "head": 35,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 39,
+    "deprel": "nsubj:outer",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 18:30",
+   "sent": 0,
+   "id": 33,
+   "form": "if",
+   "head": 35,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 39,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 18:30",
+   "sent": 0,
+   "id": 39,
+   "form": "repenteth",
+   "head": 35,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 50,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 26:10",
+   "sent": 0,
+   "id": 4,
+   "form": "so",
+   "head": 20,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 20,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 26:10",
+   "sent": 0,
+   "id": 5,
+   "form": "be",
+   "head": 4,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 20,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 26:10",
+   "sent": 0,
+   "id": 3,
+   "form": "it",
+   "head": 4,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 10,
+    "deprel": "nsubj:outer",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 26:10",
+   "sent": 0,
+   "id": 2,
+   "form": "if",
+   "head": 4,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 10,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 26:10",
+   "sent": 0,
+   "id": 10,
+   "form": "believe",
+   "head": 4,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 20,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 27:8",
+   "sent": 0,
+   "id": 68,
+   "form": "so",
+   "head": 64,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 73,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 27:8",
+   "sent": 0,
+   "id": 69,
+   "form": "be",
+   "head": 68,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 73,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 27:8",
+   "sent": 0,
+   "id": 67,
+   "form": "it",
+   "head": 68,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 73,
+    "deprel": "nsubj:outer",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 27:8",
+   "sent": 0,
+   "id": 66,
+   "form": "if",
+   "head": 68,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 73,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 27:8",
+   "sent": 0,
+   "id": 73,
+   "form": "built",
+   "head": 68,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 64,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 27:10",
+   "sent": 0,
+   "id": 4,
+   "form": "so",
+   "head": 18,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 18,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 27:10",
+   "sent": 0,
+   "id": 5,
+   "form": "be",
+   "head": 4,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 18,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 27:10",
+   "sent": 0,
+   "id": 3,
+   "form": "it",
+   "head": 4,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 10,
+    "deprel": "nsubj:outer",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "3nephi 27:10",
+   "sent": 0,
+   "id": 10,
+   "form": "built",
+   "head": 4,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 18,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "mormon 6:21",
+   "sent": 0,
+   "id": 53,
+   "form": "so",
+   "head": 63,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 63,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "mormon 6:21",
+   "sent": 0,
+   "id": 54,
+   "form": "be",
+   "head": 53,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 58,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "mormon 6:21",
+   "sent": 0,
+   "id": 52,
+   "form": "it",
+   "head": 53,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 58,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "mormon 6:21",
+   "sent": 0,
+   "id": 51,
+   "form": "if",
+   "head": 53,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 58,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "mormon 6:21",
+   "sent": 0,
+   "id": 58,
+   "form": "righteous",
+   "head": 53,
+   "deprel": "csubj",
+   "upos": "ADJ",
+   "old": {
+    "head": 63,
+    "deprel": "advcl",
+    "upos": "ADJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "mormon 7:1",
+   "sent": 0,
+   "id": 22,
+   "form": "so",
+   "head": 8,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 27,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "mormon 7:1",
+   "sent": 0,
+   "id": 23,
+   "form": "be",
+   "head": 22,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 27,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "mormon 7:1",
+   "sent": 0,
+   "id": 21,
+   "form": "it",
+   "head": 22,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 22,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "mormon 7:1",
+   "sent": 0,
+   "id": 20,
+   "form": "if",
+   "head": 22,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 27,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "mormon 7:1",
+   "sent": 0,
+   "id": 27,
+   "form": "give",
+   "head": 22,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 8,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "mormon 7:10",
+   "sent": 0,
+   "id": 32,
+   "form": "so",
+   "head": 42,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 36,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "mormon 7:10",
+   "sent": 0,
+   "id": 33,
+   "form": "be",
+   "head": 32,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 36,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "mormon 7:10",
+   "sent": 0,
+   "id": 31,
+   "form": "it",
+   "head": 32,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 36,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "mormon 7:10",
+   "sent": 0,
+   "id": 30,
+   "form": "if",
+   "head": 32,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 36,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "mormon 7:10",
+   "sent": 0,
+   "id": 36,
+   "form": "believe",
+   "head": 32,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 42,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "ether 1:38",
+   "sent": 2,
+   "id": 4,
+   "form": "so",
+   "head": 7,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 5,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "ether 1:38",
+   "sent": 2,
+   "id": 5,
+   "form": "be",
+   "head": 4,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 7,
+    "deprel": "advcl",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "ether 1:38",
+   "sent": 2,
+   "id": 3,
+   "form": "it",
+   "head": 4,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 5,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "ether 1:38",
+   "sent": 2,
+   "id": 2,
+   "form": "if",
+   "head": 4,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 5,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "ether 2:7",
+   "sent": 0,
+   "id": 44,
+   "form": "God",
+   "head": 46,
+   "deprel": "nsubj",
+   "upos": "PROPN",
+   "old": {
+    "head": 43,
+    "deprel": "flat",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "ether 2:7",
+   "sent": 0,
+   "id": 43,
+   "form": "Lord",
+   "head": 44,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 46,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "ether 2:7",
+   "sent": 0,
+   "id": 42,
+   "form": "the",
+   "head": 44,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 43,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "ether 4:10",
+   "sent": 0,
+   "id": 16,
+   "form": "so",
+   "head": 24,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 22,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "ether 4:10",
+   "sent": 0,
+   "id": 17,
+   "form": "be",
+   "head": 16,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 22,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "ether 4:10",
+   "sent": 0,
+   "id": 15,
+   "form": "it",
+   "head": 16,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 16,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "ether 4:10",
+   "sent": 0,
+   "id": 14,
+   "form": "if",
+   "head": 16,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 17,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "ether 4:10",
+   "sent": 0,
+   "id": 22,
+   "form": "speak",
+   "head": 16,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 24,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "ether 5:5",
+   "sent": 0,
+   "id": 5,
+   "form": "be",
+   "head": 4,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 23,
+    "deprel": "advcl",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "ether 5:5",
+   "sent": 0,
+   "id": 3,
+   "form": "it",
+   "head": 4,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 8,
+    "deprel": "nsubj:outer",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "ether 5:5",
+   "sent": 0,
+   "id": 2,
+   "form": "if",
+   "head": 4,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 8,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "ether 5:5",
+   "sent": 0,
+   "id": 8,
+   "form": "repent",
+   "head": 4,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 23,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "ether 15:34",
+   "sent": 1,
+   "id": 29,
+   "form": "so",
+   "head": 24,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 34,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "ether 15:34",
+   "sent": 1,
+   "id": 30,
+   "form": "be",
+   "head": 29,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 34,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "ether 15:34",
+   "sent": 1,
+   "id": 28,
+   "form": "it",
+   "head": 29,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 30,
+    "deprel": "nsubj",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "ether 15:34",
+   "sent": 1,
+   "id": 27,
+   "form": "if",
+   "head": 29,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 34,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "ether 15:34",
+   "sent": 1,
+   "id": 34,
+   "form": "saved",
+   "head": 29,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 24,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "moroni 9:24",
+   "sent": 0,
+   "id": 4,
+   "form": "so",
+   "head": 11,
+   "deprel": "advcl",
+   "upos": "ADV",
+   "old": {
+    "head": 8,
+    "deprel": "advmod",
+    "upos": "ADV"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "moroni 9:24",
+   "sent": 0,
+   "id": 5,
+   "form": "be",
+   "head": 4,
+   "deprel": "cop",
+   "upos": "AUX",
+   "old": {
+    "head": 8,
+    "deprel": "cop",
+    "upos": "AUX"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "moroni 9:24",
+   "sent": 0,
+   "id": 3,
+   "form": "it",
+   "head": 4,
+   "deprel": "expl",
+   "upos": "PRON",
+   "old": {
+    "head": 8,
+    "deprel": "nsubj:outer",
+    "upos": "PRON"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "moroni 9:24",
+   "sent": 0,
+   "id": 2,
+   "form": "if",
+   "head": 4,
+   "deprel": "mark",
+   "upos": "SCONJ",
+   "old": {
+    "head": 8,
+    "deprel": "mark",
+    "upos": "SCONJ"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "moroni 9:24",
+   "sent": 0,
+   "id": 8,
+   "form": "perish",
+   "head": 4,
+   "deprel": "csubj",
+   "upos": "VERB",
+   "old": {
+    "head": 11,
+    "deprel": "advcl",
+    "upos": "VERB"
+   },
+   "class": "PARSE_IF_IT_SO_BE"
+  },
+  {
+   "case": "moroni 10:27",
+   "sent": 0,
+   "id": 37,
+   "form": "Lord",
+   "head": 38,
+   "deprel": "compound",
+   "upos": "PROPN",
+   "old": {
+    "head": 40,
+    "deprel": "nsubj",
+    "upos": "PROPN"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  },
+  {
+   "case": "moroni 10:27",
+   "sent": 0,
+   "id": 36,
+   "form": "the",
+   "head": 38,
+   "deprel": "det",
+   "upos": "DET",
+   "old": {
+    "head": 37,
+    "deprel": "det",
+    "upos": "DET"
+   },
+   "class": "PARSE_LORD_GOD_HEAD"
+  }
+ ],
+ "failed": [],
+ "review": []
+}
