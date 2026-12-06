@@ -844,7 +844,6 @@ alma 30:45
 alma 30:50
 alma 30:52
 alma 30:53
-alma 30:54
 alma 31:1
 alma 31:5
 alma 31:15
