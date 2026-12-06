@@ -1612,6 +1612,12 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         hit = w112e_bar(w1, w2, by, kids)
         if hit:
             return hit
+    # SEAM_W119 (w119): 'liken' cut from its 'unto' / 'like unto' complement, at the seam that opens the complement - the
+    # parse makes it an obl (case unto) or a clause (mark unto: 1 Ne 22:8 'likened / unto their being nourished')
+    if W119 and gov is not None and (gov.lemma or "").lower() == "liken" and any(x is gov for x in w1) \
+            and (w2[0].form or "").lower() in ("unto", "like") and any(
+                (by[k].form or "").lower() == "unto" and (by[k].deprel or "") in ("case", "mark") for k in kids.get(int(t.id), [])):
+        return "[grammar] an obligatory prepositional complement is cut from its verb (w119: likened / unto)"
     # atu-nlp-wiki 6bea26e (seam.md, "Not a seam"): grammar bars cut a head from a word it requires
     # inside a constituent; a stranded coordinator, a stranded negator and m40 are RULED bars; a
     # break between coordinated members - either ... or included - is a seam (S-b), and m84 decides
@@ -2791,6 +2797,12 @@ M119_BECAUSE = os.environ.get("SEAM_M119_BECAUSE", "0") == "1"
 # SEAM_W121 (default off): w121 (b) - indirect speech is a heavy join-default weighed by length, not a bar (FW-BAR-COMP,
 # atu-method 6eec951; Croft-1995 Tables 12 and 17). Speech verbs only: a cognition frame's content clause is not ruled
 W121 = os.environ.get("SEAM_W121", "0") == "1"
+# SEAM_W118 (default off): w118 - an appositive right after a 1st / 2nd-person pronoun joins it (a join-default at S-c)
+W118 = os.environ.get("SEAM_W118", "0") == "1"
+W118_JD = -2
+_PRON12 = {"i", "me", "we", "us", "thou", "thee", "ye", "you"}
+# SEAM_W119 (default off): w119 - 'liken … unto / like unto' is an obligatory prepositional complement (graded list)
+W119 = os.environ.get("SEAM_W119", "0") == "1"
 W121_JD = -3        # Croft-1995 Table 12 p.861: 91% (135 of 149) whole (atu-method 736d123); a calibration start
 DQ_WHY = ["structural"]   # why direct_quote last refused: "indirect" (complementizer, backshift, addressee, no shift)
 
@@ -3745,10 +3757,24 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
         # join is a ratified join-default weighed by length (FW-CALIB). A caller that cannot carry the weight keeps the bar
         # a leading answer particle (an INTJ / discourse word on the content root, before it) is skipped: the clause
         # proper begins after it (Alma 24:13 "Nay, let us retain our swords")
+        def _subtree_(k):
+            out_, st_ = {k}, list(kids.get(k, []))
+            while st_:
+                d_ = st_.pop(); out_.add(d_); st_ += kids.get(d_, [])
+            return out_
         w0 = words[0]
-        while w0 != int(qroot.id) and w0 in by and (by[w0].upos == "INTJ" or (by[w0].deprel or "").split(":")[0] == "discourse") \
-                and by[w0].head and int(by[w0].head) == int(qroot.id):
-            w0 = min((j for j in words if j > w0), default=w0)
+        while True:
+            # an answer particle (INTJ / discourse on the content root) is skipped (Alma 24:13 'Nay, let us retain')
+            if w0 != int(qroot.id) and w0 in by and (by[w0].upos == "INTJ" or (by[w0].deprel or "").split(":")[0] == "discourse") \
+                    and by[w0].head and int(by[w0].head) == int(qroot.id):
+                w0 = min((j for j in words if j > w0), default=w0); continue
+            # an address opening the content sits in frame position (Mosiah 1:5 'I say unto you, my sons, were it not …',
+            # as Alma 5:6): skipped, and the mood is read on the clause after it
+            voc_ = next((c for c in kids.get(int(qroot.id), []) if (by[c].deprel or "").split(":")[0] == "vocative"
+                         and min(j for j in _subtree_(c) if by[j].upos != "PUNCT") == w0), None)
+            if voc_ is not None:
+                w0 = min((j for j in words if j > max(_subtree_(voc_))), default=w0); continue
+            break
         imperative = "Mood=Imp" in (getattr(qroot, "feats", "") or "") or (
             qroot.upos == "VERB" and int(qroot.id) == w0 and (qroot.form or "").lower() not in ("o", "behold", "lo")
             and (qroot.form or "").lower() == (qroot.lemma or "").lower()
@@ -3759,9 +3785,7 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
             while st_:
                 d_ = st_.pop(); out_.add(d_); st_ += kids.get(d_, [])
             return out_
-        vocative = any((by[c].deprel or "").split(":")[0] == "vocative" and words[0] in _subtree_(c)
-                       and min(j for j in _subtree_(c) if by[j].upos != "PUNCT") == words[0]
-                       for c in kids.get(int(qroot.id), []))
+        vocative = False      # an opening address is skipped above (frame position), never a mood of its own
         wish = _wish(qroot, by, kids)
         # FW-PERFORMATIVE l.245 'a quoted Farewell' (atu-method 2026-12-05, option (ii)): an interjection that carries its
         # own clause predicates ('Farewell until that great day shall come', 2 Ne 33:13); a bare one ('Nay') does not
@@ -4091,7 +4115,10 @@ def score(v, a, o, b, tys, s, i):
             else:
                 sc += 1; why.append("member with its own dependent")
     w0 = (w2[0].form or "").lower()
-    if w0 not in ("and", "but", "or") and w0 == (w1[0].form or "").lower():
+    # SEAM_W115A (atomicity lens, Mosiah 5:12, Alma 32:29): at a first-person performative frame's content seam, the frame's
+    # own subject repeated is no D4 parallel, and an answer yea / nay opening the content is no D5 amplifier
+    perf_seam = W115A and any(w.startswith("join-default: a first-person performative") for w in why)
+    if w0 not in ("and", "but", "or") and w0 == (w1[0].form or "").lower() and not perf_seam:
         sc += d4w(t); why.append(f"repeated opener (D4) (+{d4w(t)})")
     elif D4_SISTER:
         pm = parallel_member(v, a, o, h, rel, by, kids, span)
@@ -4101,10 +4128,22 @@ def score(v, a, o, b, tys, s, i):
         elif series_member(h, rel, by, kids, span):
             sc += d4w(t, False); why.append("series of three or more of the same type (D4 ii) (+1)")
     low2 = " ".join((x.form or "").lower() for x in w2[:2])
-    if w0 == "yea" or low2 == "or rather":
+    if (w0 == "yea" and not perf_seam) or low2 == "or rather":
         sc += 1; why.append("marker (D5)")
     if tys & {"S-c", "S-f"}:
         sc += 1; why.append("interruption")
+    # SEAM_W118 (w118): a nonrestrictive appositive directly after a 1st / 2nd-person personal pronoun joins it - a
+    # join-default weighed by length (FW-MOT-SCSF), not a bar (Mormon 3:18 'yea, unto you, / twelve tribes of Israel').
+    # Not a 3rd-person pronoun, a noun or a vocative
+    if W118 and "S-c" in tys and rel == "appos" and gov is not None and gov.upos == "PRON" \
+            and (gov.form or "").lower() in _PRON12 and h > int(gov.id) \
+            and all(by[j].upos == "PUNCT" for j in range(int(gov.id) + 1, span[h][0]) if j in by) \
+            and not any((by[k].form or "").lower() in ("my", "our", "thy", "thine", "your", "mine")
+                        and (by[k].deprel or "").startswith("nmod:poss") for k in kids.get(h, [])):
+        # (an appositive carrying a 1st / 2nd-person possessive is no apposition on the pronoun: the speaker's address
+        # "exhort you, my brethren" (Alma 34:39, Moroni 10:8, 10:18 - FW-ADDRESS's, not w118's), or a possession, not the
+        # person: "thee--thy desolation and destruction" (2 Ne 8:19))
+        sc += W118_JD; why.append(f"join-default: an appositive joins its 1st / 2nd-person pronoun (w118) ({W118_JD})")
     # (SEAM_D3_INSIDE leaves the new-referent point alone: l.114 lists it apart from D3, and w97 reaches D3 (a)-(c) only)
     if any((x.form or "").lower() in ("a", "an") and (x.deprel or "") == "det" for x in w2[:4]) and not C_ON("newref"):
         # w75 C (newref): off - no ruling or citation; Lambrecht pp.184-186 speak of the clause, not the line
@@ -6117,6 +6156,62 @@ def calibrate_new(get):
         # waits on that class, not on this switch. No layout assertion here (it would test the input, not W121)
         r_ = w121_at("alma", (7, 17), "I know ", "that ye believe them")
         assert r_ and all(x[0] is None for x in r_), f"calibration: SEAM_W121 - Alma 7:17 'I know / that' (cognition) must stay barred ({r_})"
+    # SEAM_W119: 1 Ne 22:8 'it is likened / unto their being nourished' barred; Jacob 5:3's address seam is not W119's
+    if W119:
+        def w119_at(bk, cv, before, at):
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            v_ = Verse([j_], sents_)
+            o_ = len(al(j_[:j_.index(before + at) + len(before)]))
+            r_ = [score(v_, 0, o, len(al(j_)), ty, s_, i_) for o, ty, s_, i_ in v_.cands if o == o_]
+            globals()["CURRENT_VERSE"] = None
+            return r_
+        r_ = w119_at("1nephi", (22, 8), "it is likened ", "unto their being nourished")
+        assert r_ and all(x[0] is None and "w119" in x[2][0] for x in r_), f"calibration: SEAM_W119 - 1 Ne 22:8 must be barred ({r_})"
+        r_ = w119_at("jacob", (5, 3), "I will liken thee, ", "O house of Israel")
+        assert not any("w119" in " ".join(x[2]) for x in r_), f"calibration: SEAM_W119 - Jacob 5:3's address seam is FW-ADDRESS's ({r_})"
+    # SEAM_W118: Mormon 3:18 '/ twelve tribes of Israel' carries the join-default; 1 Ne 20:17 (3rd person) does not
+    if W118:
+        # the live parse hangs 'tribes' as appos of 'ends' (10), not of 'you' (18) - a misparse routed to the parse audit; the
+        # anchor is asserted on the corrected tree, in memory
+        import copy as _copy
+        lines_, sents_ = get("mormon", (3, 18))
+        sents_ = _copy.deepcopy(sents_)
+        by_ = {int(x.id): x for x in sents_[0] if str(x.id).isdigit()}
+        assert (by_[18].form, by_[21].form) == ("you", "tribes"), "calibration: SEAM_W118 - Mormon 3:18 token ids moved"
+        by_[21].head = "18"
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = "mormon 3:18"
+        v_ = Verse([j_], sents_)
+        o_ = len(al(j_[:j_.index("twelve tribes of Israel")]))
+        r_ = [score(v_, 0, o, len(al(j_)), ty, s_, i_) for o, ty, s_, i_ in v_.cands if o == o_]
+        assert r_ and all(any("(w118)" in w for w in x[2]) for x in r_), f"calibration: SEAM_W118 - Mormon 3:18 must carry the join-default ({r_})"
+        # the whole sentence is 30 words, past the outer bound, where the forced split ignores join-defaults and today ranks
+        # seams first (FORCED_SPLIT_RANK_FIRST; SEAM_W102's 'best by weight' fixes it) - so the join is asserted where w118
+        # governs, below the bound: on 'yea, unto you, twelve tribes of Israel, who shall be judged according to your works'
+        a_ = len(al(j_[:j_.index("yea, unto you")])); b_ = len(al(j_[:j_.index("according to your works") + len("according to your works")]))
+        o_tw = len(al(j_[:j_.index("twelve tribes of Israel")]))
+        for band_ in BANDS:
+            globals()["CURRENT_BAND"] = band_
+            pieces_ = split_line(v_, a_, b_, band_)
+            assert not any(pa == o_tw for pa, pb, _ in pieces_[1:]), \
+                f"calibration: SEAM_W118 - Mormon 3:18 'unto you, / twelve tribes' must join below the bound ({band_}: {pieces_})"
+        # must-not: an address the parse tags appos ('I also exhort you, / my brethren', Alma 34:39) is not w118's
+        lines_, sents_ = get("alma", (34, 39))
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = "alma 34:39"
+        v_ = Verse([j_], sents_)
+        o_ = len(al(j_[:j_.index("my brethren, that ye be watchful")]))
+        r_ = [score(v_, 0, o, len(al(j_)), ty, s_, i_) for o, ty, s_, i_ in v_.cands if o == o_]
+        assert not any("(w118)" in w for x in r_ for w in x[2]), f"calibration: SEAM_W118 - Alma 34:39's address is not w118's ({r_})"
+        globals()["CURRENT_VERSE"] = None
+        for s_ in get("1nephi", (20, 17))[1]:
+            by_, kids_, _ = sp._tree(s_)
+            for k_, x_ in by_.items():
+                g_ = by_.get(int(x_.head)) if x_.head else None
+                if (x_.deprel or "") == "appos" and g_ is not None and g_.upos == "PRON":
+                    assert (g_.form or "").lower() not in _PRON12, "calibration: SEAM_W118 - 1 Ne 20:17's appositive is on a 3rd-person head"
     # SEAM_M119_BECAUSE: 3 Ne 10:15 '/ because they testified' is an m119 site; Mosiah 8:13 'look / for that' stays a particle
     if M119_BECAUSE:
         def site_(bk, cv, word, prev_form):
@@ -6257,8 +6352,7 @@ def calibrate_new(get):
                 f"calibration: SEAM_W115A - {bk_} {cv_} '/ {at__}' (indirect) must stay bound ({r_})"
         # w115 (a) wish (Quirk §3.60): Mosiah 4:23 and 12:26 'I say unto you, / wo be unto …' are a change of mood
         for bk_, cv_, before_, at__ in (("mosiah", (4, 23), "I say unto you, ", "wo be unto that man"),
-                                       ("mosiah", (12, 26), "I say unto you, ", "wo be unto you"),
-                                       ("mosiah", (1, 5), "I say unto you, ", "my sons")):
+                                       ("mosiah", (12, 26), "I say unto you, ", "wo be unto you")):
             lines_, sents_ = get(bk_, cv_)
             j_ = " ".join(lines_)
             globals()["CURRENT_VERSE"] = f"{bk_} {cv_[0]}:{cv_[1]}"
@@ -6286,14 +6380,28 @@ def calibrate_new(get):
         assert r_ and all(x[0] is not None and not any("join-default" in w for w in x[2]) for x in r_), \
             f"calibration: SEAM_W115A - Alma 24:13 '/ Nay, let us retain' must be a command ({r_})"
         # must-not: 'there be' is no wish (Alma 7:7); a bare 'Nay' is no predicating content (Alma 11:24): both join-default
+        import copy as _copy
         for bk_, cv_, before_, at__ in (("alma", (7, 7), "I say unto you ", "there be many things"),
+                                       ("mosiah", (1, 5), "I say unto you, ", "my sons"),
                                        ("alma", (11, 24), "I say unto you, ", "Nay, thou knowest")):
             lines_, sents_ = get(bk_, cv_)
+            if cv_ == (1, 5):
+                # Mosiah 1:5 on the corrected tree (the live parse hangs the main clause 'our fathers would have dwindled'
+                # as ccomp deep inside the conditional; routed to the parse audit): 'were it not for these things' is the
+                # conditional (advcl) of 'dwindled', which is the content (ccomp) of 'say'. The address sits in frame position
+                sents_ = _copy.deepcopy(sents_)
+                by_ = {int(x.id): x for x in sents_[0] if str(x.id).isdigit()}
+                assert (by_[14].form, by_[53].form, by_[2].form) == ("things", "dwindled", "say"), "calibration: Mosiah 1:5 ids moved"
+                by_[53].head, by_[53].deprel = "2", "ccomp"
+                by_[14].head, by_[14].deprel = "53", "advcl"
             j_ = " ".join(lines_)
             globals()["CURRENT_VERSE"] = f"{bk_} {cv_[0]}:{cv_[1]}"
             v_ = Verse([j_], sents_)
             r_ = at_(before_, at__)
-            assert r_ and all(any("join-default: a first-person performative" in w for w in x[2]) for x in r_), \
+            # the performative's join-default, or - for a that-clause content under SEAM_W121 - indirect speech's: a join-default
+            # either way, never the mood's clause seam
+            # (or, with SEAM_W121 off, the indirect-speech bar a that-clause content still carries)
+            assert r_ and all(x[0] is None or any(w.startswith("join-default:") for w in x[2]) for x in r_), \
                 f"calibration: SEAM_W115A - {bk_} {cv_} '/ {at__}' must carry the join-default, not a change of mood ({r_})"
         # must-find: 2 Ne 33:13 '/ Farewell until that great day shall come' on the parse audit's adjudicated tree (atu-method
         # 2-evidence/parse-audit/runs/pilot-2026-12-05-confirmed.json: Farewell INTJ, 'come' advcl>Farewell), applied in memory
