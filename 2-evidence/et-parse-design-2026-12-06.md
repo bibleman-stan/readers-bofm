@@ -1,23 +1,29 @@
 # The private Earliest Text parse: design, audit amendments, and the build (2026-12-06)
 
-**Status.** atu-method's §7.3 audit of the first draft PASSED with amendments A1–A4 and answers to Q1–Q7. They are
-folded in below, each marked where it lands. The build and the tool are written (`5-machinery/scripts/et_parse.py`,
-`5-machinery/scripts/et_seam.py`) and have run. §12 has the results. One finding from the calibration changed the design
-and needs atu-method's ratification: the **fold delta** (§4, N1 in §11). This note gives counts and verse references
-only. It contains no Earliest Text wording. Line numbers were read against HEAD 685d4c9.
+**Status.**
+
+- atu-method's §7.3 audit of the first draft PASSED with amendments A1–A4 and answers to Q1–Q7.
+- Its rulings on the first build (7ed21fe) settled N1–N5 (§11).
+- All of it is applied in `5-machinery/scripts/et_parse.py` and `5-machinery/scripts/et_seam.py`.
+- Branch `et-parse` has main merged in (0fd5cc8). The parse was rebuilt from the wiki's rows as they stood after the
+  wiki re-ran its alignment (10:37 that day): 646 structural rows in 571 verses, against 642 in 568 at design time.
+  §12 has the results.
+
+This note gives counts and verse references only. It contains no Earliest Text wording. Line numbers were read against
+HEAD 685d4c9.
 
 **The ruling.** m141 (atu-method `Decision-Log.md` row m141, commit 07b46cb), Stan verbatim: *"not to put the entire
 skousen dataset in the clear, but to create a non-public copy of the UD so that, if a restored reading is superior for
 ATU reading, we'll adopt with an asterisk on bofm-reader.com; occasional reference to earliest text should fall within
 fair usage domain"*.
 
-**What this builds.** The wiki's alignment of Skousen's *The Book of Mormon: The Earliest Text* (Yale 2009) against
-the LDS 1981 text marks 642 differences as structural, in 568 verses ([the ET layer note](et-layer-2026-12-05.md)).
-For each of those 568 verses, the build makes the restored wording in memory and parses it the way the live parse is
-made. It writes the parse to a private, gitignored folder. A local tool then lays out one verse with `seam_sim` from
-that parse, beside v5 and the engine's own LDS verse. Its `--scan` lists the verses that meet m141's default
-criteria. The tool is for gate packets and for walkthroughs of verses Stan has flagged. Nothing the edition is built
-or published from reads the parse (§9's proof).
+**What this builds.** The wiki aligned Skousen's *The Book of Mormon: The Earliest Text* (Yale 2009) against the LDS
+1981 text, and marks some differences as structural ([the ET layer note](et-layer-2026-12-05.md); 646 rows in 571
+verses today). For each verse with a structural row, the build makes the restored wording in memory and parses it the
+way the live parse is made. It writes the parse to a private, gitignored folder. A local tool then lays out one verse
+with `seam_sim` from that parse, beside v5 and the engine's own LDS verse. Its `--scan` lists the verses that meet
+m141's default criteria. The tool is for gate packets and for walkthroughs of verses Stan has flagged. Nothing the
+edition is built or published from reads the parse (§9's proof).
 
 ---
 
@@ -28,9 +34,9 @@ wiki rows (~/work/atu-nlp-wiki/derived/earliest-text/: et-variants, et-verses)  
   + data/text-files/lds-scriptures.txt (the LDS verse text the rows' offsets index)  [tracked, public domain]
         │
         ▼  et_parse.py build  (one process per book, 4 at a time)
-  for each of the 568 verses with a structural row:
+  for each verse with a structural row (571):
      ET text   = LDS text with that verse's STRUCTURAL rows spliced in by character offset (Q1: structural only)
-     per row   = for the 61 verses with more than one structural row, the LDS text with each row alone (Q1)
+     per row   = for the 62 verses with more than one structural row, the LDS text with each row alone (Q1)
      LDS twin  = the LDS text, unchanged
      all of a book's texts go through bofm_generate._build_parses in ONE batched call; raw output, as v0-cache stores it
         │
@@ -41,10 +47,11 @@ wiki rows (~/work/atu-nlp-wiki/derived/earliest-text/: et-variants, et-verses)  
      ET:   raw ET parse → fold delta (§4) → parse_repair.repair → audited, carried → a61, carried → LDS verse's register
      twin column: the engine's own LDS verse = v0-cache → repair → audited → a61 (what seam_sim reads for it)
         │
-        ▼  et_seam.py  (one verse, or --scan over all 568)
+        ▼  et_seam.py  (one verse, or --scan over all of them)
      input lines = verse_atu_lines + the matrix pass, for each column
      seam_sim.simulate(lines, sents, band), oral and silent
-     prints v5 │ LDS twin │ ET, each differing break NEAR / FAR from a row, the ATU problems (A1), A3 and A4 flags
+     prints v5 │ LDS twin │ ET, each differing break NEAR / FAR from a row, ATU problems (A1 / N2), engine conflicts,
+     A3 and A4 flags
 ```
 
 The v0-cache, v4-assembled, v5-published, `books/` and the build are never written. v0-cache is read to build the
@@ -70,7 +77,7 @@ twin column and the fold delta.
 | `5-machinery/scripts/et_parse.py` | tracked | code only: build, load chain, calibration C1–C10, the A2 leak check. No ET wording; the must-find checks the ET side by hash (`et_layer.py:67-68`). |
 | `5-machinery/scripts/et_seam.py` | tracked | code only: the single-verse tool and `--scan`. |
 | `private/substrate/et-parse/` (one file per book) | **ignored** | ET text, the raw ET, twin and per-row parses, the offset map, row ids, splice-seam notes, hashes. 14 books (Jarom has no structural row). |
-| `private/substrate/et-parse/` (its calibration and scan records) | **ignored** | the last calibration's counts; the scan's candidate list. |
+| `private/substrate/et-parse/` (its calibration and scan records) | **ignored** | the last calibration's counts; the scan's candidate list and engine conflicts. |
 
 ## 3. What is reused from `bofm_generate.py`, and what is not
 
@@ -79,13 +86,14 @@ twin column and the fold delta.
 | `Tok` (fixed `__slots__`), `Tok.from_dict`, `Tok.as_list` | `5-machinery/scripts/bofm_generate.py:46-70` | **as-is.** The files store `as_list()` rows, `[id, head, deprel, upos, lemma, form, start, end]`, as v0-cache does. |
 | `_pipes()`, the two Stanza pipelines | `bofm_generate.py:78-96` | **as-is**, one load per worker process. |
 | `_build_parses(verses)`: per-verse tokenize, ONE batched parse | `bofm_generate.py:125-161` | **as-is.** It takes any `{key: text}` dict and writes nothing. The build hands it one book's ET, per-row and twin texts, keyed `(c, v, kind, row id)`. |
-| `parse_book(book)` | `bofm_generate.py:247-275` | **not called on the ET side.** On a cache miss it **writes** a full parse to `CACHE_DIR` (`:268-271`). The loader copies its order instead. (`boundary_matrix._spans` calls it read-only for the register; the cache exists, so the write branch cannot run.) |
+| `parse_book(book)` | `bofm_generate.py:247-275` | **not called on the ET side.** On a cache miss it **writes** a full parse to `CACHE_DIR` (`:268-271`). (`boundary_matrix._spans` calls it read-only for the register; the cache exists, so the write branch cannot run.) |
 | `_apply_parse_repairs` → `parse_repair.repair` | `bofm_generate.py:319-324`; `5-machinery/scripts/parse_repair.py:700-727` | **as-is.** Structural only: no offsets, verse refs or outside ids. |
 | `_apply_audited` | `bofm_generate.py:282-308` | **as-is for the twin column** (LDS-keyed, the engine's own). **Not on the ET parse**: its entries cross by position under Q2's rule (§4). |
 | `_stamp_register` → `register_spans.stamp` | `bofm_generate.py:311-316`; `5-machinery/scripts/register_spans.py:117-206` | **not called.** Q4: each ET token takes its LDS verse's register from `boundary_matrix._spans(book)` (`5-machinery/scripts/boundary_matrix.py:131-138`), the table the matrix pass reads (`:397-400`). A4 flags the rows that could change it. |
 | `verse_atu_lines`, `_matrix` | `bofm_generate.py:1143-1166`, `:1342-1345` | **as-is**, in the tool: each column's input lines (the v4-assembled path without the editorial pins, `:1394-1396`). |
-| `_apply_override` (pins) | `bofm_generate.py:1319-1331` | not called; a pin is LDS-worded (`_alnum` check, `:1326`). 29 of the 568 verses have one; the tool says so. |
-| `read_v0`, the Skousen restorations | `bofm_generate.py:164-236` | not used. The base text is `data/text-files/lds-scriptures.txt`, identical to the v0 text in all 568 verses (measured). |
+| `_verse_atu_lines_mech` with `_decisions.off()` | `bofm_generate.py:1151-1155` | in the tool (N2): the decisions-off lines, to tell which input breaks a ruled decision makes. |
+| `_apply_override` (pins) | `bofm_generate.py:1319-1331` | not called; a pin is LDS-worded (`_alnum` check, `:1326`); the tool says when a verse has one. |
+| `read_v0`, the Skousen restorations | `bofm_generate.py:164-236` | not used. The base text is `data/text-files/lds-scriptures.txt`, identical to the v0 text in every structural verse (measured at design time: 568 of 568). |
 
 From `et_layer.py`: `ET_DIR` (`:54`), `_REF` / `_WORD` (`:60-62`), `_lds_verses` (`:79-88`), `_rows` (`:91-93`),
 `_sha` (`:96-97`), `MUST_FIND` and its hash (`:67-68`).
@@ -104,8 +112,8 @@ From `et_layer.py`: `ET_DIR` (`:54`), `_REF` / `_WORD` (`:60-62`), `_lds_verses`
      "lds":   [[tok, …], …]                       the raw twin; offsets index the LDS verse
      "map":   [[et_start, et_end, lds_start, lds_end], …]     the unchanged stretches (exact: made by the splice)
      "segs":  [[et_start, et_end, lds_start, lds_end, row id, op], …]   each row's place on both sides
-     "seams", "case":                             C8's splice-seam kinds and Q3's case changes
-     "per_row": {row id: {text, et, map, segs, seams, case}}   only in the 61 multi-row verses
+     "seams", "case":                             C8's splice-seam kinds and Q3 / N3's case changes
+     "per_row": {row id: {text, et, map, segs, seams, case}}   only in the multi-row verses
  }}}
 ```
 
@@ -113,52 +121,57 @@ Book = the file; chapter:verse = the key, as in v0-cache; a token = (sentence in
 character offsets into its own verse string.
 
 **Every correction crosses by position, never by id.** A row moves every id after it. The audited overlay's form check
-(`bofm_generate.py:303`) misses an id that moved onto an equal form (*and*, *the*): the correction lands silently on the
-wrong word. a61 raises on any mismatch (`5-machinery/scripts/seam_sim.py:1313`). So each entry is turned into LDS
-character positions (its token, its head) and carried by Q2's rule (atu-method: (a)–(d) as proposed, (d) included):
+(`bofm_generate.py:303`) misses an id that moved onto an equal form (*and*, *the*), so the correction lands silently on
+the wrong word. a61 raises on any mismatch (`5-machinery/scripts/seam_sim.py:1313`). So each entry is turned into LDS
+character positions (its token, its head) and carried by Q2's rule:
 
 - (a) its token maps through `map` to an ET token with the same form;
 - (b) its head maps to an ET token in the **same ET sentence**, or the head is the root;
 - (c) neither the token nor its head lies inside a row's span;
 - (d) **the ET parse makes the same call** the correction was made against (head mapped back, relation, and the
   upos / lemma where the entry sets them). This is `seam_sim`'s own `old`-value rule for lever-2 entries
-  (`seam_sim.py:1342-1350`).
+  (`seam_sim.py:1342-1350`);
+- (e) **(ratified)** the carried changes must leave a tree. Each overlay's entries are judged against the tree as it
+  stood, then applied together, as the engine applies an overlay to the tree it was made for. Changes that close a head
+  cycle on the ET tree are reverted one at a time, latest first.
+  - "Latest" is a **fixed order**, the overlay's own: v0-cache's token order for the fold delta, file order for the
+    audited tokens and a61. So a rebuild gives the same tree; C6 loads every verse twice and asserts it.
+  - Checking each entry alone, before applying it, was too strict: two tokens that swap head and dependent are valid
+    together and cyclic one at a time.
+  - The first scan died in `seam_probe.seams` on such a cycle.
 
-- (e) **new, found by the first scan**: the carried changes must leave a tree. An overlay's entries are judged
-  against the tree as it stood and then applied together, as the engine applies an overlay to the tree it was made for.
-  Changes that close a head cycle on the ET tree are then reverted, latest first, until none is left. (Checking each
-  entry alone, before applying it, was too strict: two tokens that swap head and dependent are valid together and
-  cyclic one at a time. C6's identity check fell from 550 to 445 verses under that version.) The first scan died in
-  `seam_probe.seams` on such a cycle.
+Every entry is carried or dropped with its reason. C6 counts every drop, (e) included, and A3 prints the drops that fall
+in a sentence whose layouts differ (§5).
 
-Every entry is carried or dropped with its reason; C6 counts them, and A3 prints the dropped ones that matter (§5).
+**The fold delta (N1, ratified with a condition).** The first build compared the ET parse with v0-cache under (d) and
+dropped 2,058 of 2,285 audited entries, because **v0-cache is not raw Stanza output.** Corrections have been folded
+into it: the 2026-12-04 and 2026-12-05 folds, and the earlier lever-2 folds. Measured on the first build: the raw twins
+equal the 2026-12-04 pre-fold copy in 461 of 568 verses, but the current v0-cache in only 79. So:
 
-**The fold delta (new: found by C5; needs atu-method's ratification, N1).** The first build compared the ET parse with
-v0-cache under (d) and dropped 2,058 of 2,285 audited entries. The reason is that **v0-cache is not raw Stanza output.**
-Corrections have been folded into it (the 2026-12-04 and 2026-12-05 folds and the earlier lever-2 folds; their
-pre-fold copies sit untracked beside it). Measured: the raw twins equal the 2026-12-04 pre-fold copy in 461 of 568
-verses, but the current v0-cache in only 79. And the twin plus the audited overlay equals the engine's LDS verse in
-only 431 of 568. So:
-
-1. The **twin column** is now the engine's own LDS verse (v0-cache → repair → audited → a61), the fair baseline.
-2. The **fold delta**, v0-cache minus the raw twin token by token at equal positions (head, relation, upos, lemma), is
-   a third overlay. It is carried onto the raw ET parse by the same rule, with (d)'s reference = the raw twin: "the
-   parser made the same call on both wordings". Where it did, the ET parse takes the engine's folded value.
+1. The **twin column** is the engine's own LDS verse (v0-cache → repair → audited → a61), the fair baseline.
+2. The **fold delta**, v0-cache minus the raw twin (head, relation, upos, lemma), is a third overlay. It is carried
+   onto the raw ET parse by the same rule, with (d)'s reference = the raw twin: "the parser made the same call on both
+   wordings".
+   - **atu-method's condition:** a delta is read only where the token is the same word on both sides, meaning the same
+     form at the same start AND end offsets in the raw twin and in v0-cache. Never by (sentence, id) alone, because ids
+     shift with the split in the split-drift verses.
+   - A token at those offsets with another form is refused and counted. C6 plants one, which must be refused, and a
+     same-word delta, which must be read.
 3. Then repair, then the audited and a61 entries, with (d)'s reference = the engine's LDS verse at that stage.
 
-C6's identity check proves the chain: the raw twin, sent through the same chain with an identity map, rebuilds the
-engine's LDS verse exactly in all 550 verses where its sentence split matches v0-cache's (the other 18 split
-differently).
+C6's identity check proves the chain. The raw twin, sent through the same chain with an identity map, rebuilds the
+engine's LDS verse exactly wherever its sentence split matches v0-cache's (553 of 571; the 18 others split differently).
 
 ## 5. The tool, `et_seam.py`
 
-`et_seam.py <book> <c:v> [--band oral|silent|both] [--row <variant id>] [--neutral-tag]`, and `et_seam.py --scan`.
-It runs under `.venv` with `PYTHONPATH=atu-method`, and starts with the A2 leak check (§9).
+`et_seam.py <book> <c:v> [--band oral|silent|both] [--row <variant id> | --all-rows] [--neutral-tag]`, and
+`et_seam.py --scan`. It runs under `.venv` with `PYTHONPATH=atu-method`, and starts with the A2 leak check (§9).
 
 1. **Load without touching v0-cache.** `et_parse.load_verse` reads the private file and v0-cache, read-only. It never
    sets `BOFM_V0_CACHE_DIR` (`bofm_generate.py:244`): pointed at the ET folder, `parse_book` would write a full Stanza
    parse for any missing book (`:268-271`). Each column gets a fresh load, because `seam_sim.Verse` repairs the
-   sentences it is given in place.
+   sentences it is given in place. `--all-rows` (Q1) splices in every row of the verse and parses that text on the fly:
+   local, never stored.
 2. **Input lines**: `_matrix(verse_atu_lines(text, sents), …)` for each column.
 3. **Lay out**: `seam_sim` applies the shipped `edition-flags.json` on import (`seam_sim.py:48-49`). The tool sets
    `CURRENT_VERSE` / `seam_probe.VERSE_TAG` as the main loop does (`seam_sim.py:11513`) and calls `simulate`
@@ -169,24 +182,31 @@ It runs under `.venv` with `PYTHONPATH=atu-method`, and starts with the A2 leak 
    simulated. ET versus twin is the wording's effect. Each differing break is placed in ET coordinates and marked
    **NEAR** a row (within 3 tokens) or **FAR** (possible parser drift, R1). A break the twin has inside a replaced
    or deleted span counts as NEAR.
-5. **A1: the ATU problems**, m141's defaults as the tool reads them from `seam_sim`'s own state (N2 asks atu-method
-   to confirm the reading):
+5. **A1: the ATU problems**, with atu-method's ruling on N2: *barred* means barred by the canon at its current force,
+   and an engine `[grammar]` tag is not enough.
    - *unclosed*: a laid-out line past the outer bound (25 words), or the verse put on `OUTER_REVIEW`
-     (no complete-ATU seam);
-   - *review*: the verse put on `W102_REVIEW`, a w60 participle case put on `PART_REVIEW_LIST`, or the w108 (b)
-     review by the main loop's rule;
-   - *barred*: a break of the layout at a candidate seam where every `score()` is None and the reason it names is a
-     `[grammar]` verdict or a `[ruling …]`, or a no-candidate break where `_subj_shape` holds (FW-RBAR-SUBJ). A None
-     whose reason is `[undecided]` counts as *review*. Any other None (the 3-word floor, an `[ours]` tendency) is soft:
-     listed, never called a problem. (The first scan counted every None as barred. That let a floor and two
-     `[undecided]` cases in: 1 Ne 13:37 and 4 Ne 1:47 left the list, and Ether 14:1 entered it as review.)
+     (no complete-ATU seam).
+   - *review* = w60's participle list (`PART_REVIEW_LIST`), plus a break whose bar is `[undecided]`. The w102 and
+     w108 (b) reviews are listed, not problems.
+   - *barred*: a break where every `score()` is None for one of:
+     - a `[grammar]` verdict the canon keeps;
+     - a `[ruling …]`;
+     - the subject-cut shape (FW-RBAR-SUBJ);
+     - FW-RBAR-FLOOR: a one- or two-word side at an S-a seam. Every other floor is soft.
+   - *weighed*, listed but never a problem: the speech-frame bar ("a speech frame is cut from what it says",
+     `seam_sim.py` ~:2223 / :2536). It is `[grammar]` in the engine only because `SEAM_W121` is off; in the canon
+     (FW-BAR-COMP, w121 (b)) it is a weight. The same goes for any `[grammar]` bar that a re-score with `SEAM_W121` on
+     no longer fires (a speech verb's content clause).
+   - *engine conflict*, listed apart, never a candidate: a bar that fires on a break the generator makes by a ruled
+     decision (decisions a1–a23 and the a56 matrix pass). The tool finds those breaks as the breaks of the input lines
+     that the decisions-off mechanical lines do not have. Such a break is licensed.
 
-   `--scan` runs all 568 verses in both bands. A verse is a **candidate** when the twin has an ATU problem, AND the ET
-   layout differs NEAR a row, AND the ET layout has none of the twin's problem kinds. For a multi-row candidate, each
-   row is also tried alone. The list is printed locally and written to the private folder through C10's guard.
+   `--scan` runs every structural verse in both bands. A verse is a **candidate** when the twin has an ATU problem, AND
+   the ET layout differs NEAR a row, AND the ET layout has none of the twin's problem kinds. For a multi-row candidate,
+   each row is also tried alone. The list is printed locally and written to the private folder through C10's guard.
    **Committed: refs and counts only.**
-6. **A3**: a correction dropped under Q2's rule, in an ET sentence whose twin and ET layouts differ, is printed
-   **"uncorrected"**.
+6. **A3**: a correction dropped under Q2's rule, (e) included, in an ET sentence whose twin and ET layouts differ, is
+   printed **"uncorrected"**.
 7. **A4**: a row is flagged when, against the twin, it adds or removes a vocative (a `vocative` relation, or
    `register_spans.PL_VOC`), an imperative (`register_spans.imperatives`) or a *that*-stack (`register_spans.stack`).
    Multi-row verses are attributed through their per-row parses. The register is **not** recomputed.
@@ -195,78 +215,75 @@ It runs under `.venv` with `PYTHONPATH=atu-method`, and starts with the A2 leak 
 
 ## 6. Calibration (`et_parse.py calibrate`; it runs after every build)
 
-| | check | result (§12 has the run) |
-|---|---|---|
-| C1 | **join**: every token's form equals its text slice (ET, twin, per-row); every `map` stretch equals its LDS slice except Q3's listed case changes | pass |
-| C2a | **round trip, structural**: the ET words equal the LDS words with the structural rows spliced by **token index** (a second construction) | pass |
-| C2b | **round trip, complete**: the LDS words with **all** rows equal `et-verses.tsv`'s `earliest_text`, apostrophes normalized (Alma 18:3 and Mormon 1:5 differ only by ’ against ') | pass, 568 of 568 |
-| C3 | **must-find, 2 Ne 5:17**: in the ET parse both restored predicates (*industrious*, *labor*) head a finite clause (a `mark` child for the row's THAT cue, `nsubj`, `aux`, no *to*), and *industrious* is no longer `xcomp`; the twin keeps its two infinitive *to* marks (chars 55, 78); the ET side is checked by hash | pass |
-| C4 | **must-not**: the files hold exactly the 568 structural verses; 1 Ne 1:2 and every verse whose rows are all non-structural are absent | pass |
-| C5 | **drift**: raw twins against v0-cache (a count: v0-cache carries folded corrections, §4) | 489 of 568 differ; carried as the fold delta |
-| C6 | **overlays accounted**: carried + dropped = total for the fold delta, audited and a61, with reasons; **acyclic** (must-not): every ET tree, structural and per-row, reaches its root; **identity**: the raw twin through the chain rebuilds the engine's LDS verse | pass |
-| C7 | **restoration verses** Alma 39:11, Ether 1:43: is each v0 restoration's wording in the ET text? | a finding (N5) |
-| C8 | **splice seams** by kind, and every Q3 case change listed | counts |
-| C9 | **staleness**: each verse's source hash equals a recomputation from the current rows | pass |
-| C10 | **leak guard**: the folder must be inside `private/`, resolve under the Dropbox `bom-reader-private` target and outside the repo, and pass `git check-ignore` for every file written (before and after the write); must-refuse plants: a tracked-tree folder and a folder outside `private/`; plus A2's leak check (§9). The build refuses to run otherwise | pass |
+| | check |
+|---|---|
+| C1 | **join**: every token's form equals its text slice (ET, twin, per-row); every `map` stretch equals its LDS slice except the listed case changes |
+| C2a | **round trip, structural**: the ET words equal the LDS words with the structural rows spliced by **token index** (a second construction) |
+| C2b | **round trip, complete**: the LDS words with **all** rows equal `et-verses.tsv`'s `earliest_text`, apostrophes normalized |
+| C3 | **must-find, 2 Ne 5:17**: in the ET parse both restored predicates (*industrious*, *labor*) head a finite clause (a `mark` child for the row's THAT cue, `nsubj`, `aux`, no *to*), and *industrious* is no longer `xcomp`; the twin keeps its two infinitive *to* marks (chars 55, 78); the ET side is checked by hash |
+| C4 | **must-not**: the files hold exactly the structural verses; 1 Ne 1:2 and every verse whose rows are all non-structural are absent |
+| C5 | **drift**: raw twins against v0-cache (a count: v0-cache carries folded corrections, §4) |
+| C6 | **overlays accounted**: carried + dropped = total for the fold delta, audited and a61, every drop with its reason. **N1**: the fold delta is read by same word at the same offsets; a planted form mismatch must be refused and a same-word delta read; refusals are counted corpus-wide and in the split-drift verses. **Acyclic** (must-not): every ET tree, structural and per-row, reaches its root. **Determinism** ((e)'s fixed order): every verse loaded twice gives the same tree. **Identity**: the raw twin through the chain rebuilds the engine's LDS verse |
+| C7 | **restoration verses** Alma 39:11, Ether 1:43: is each v0 restoration's wording in the ET text? Where it is not, is it in the full restored wording (all rows)? If so, the gap is Q1's structural-only scope, as expected (N5). If not, it is a finding |
+| C8 | **splice seams** by kind, and every case change (Q3, N3) listed |
+| C9 | **staleness**: each verse's source hash equals a recomputation from the current rows, **and** its stored text, map and segments equal the current splice, so a splice rule change forces a rebuild |
+| C10 | **leak guard**: the folder must be inside `private/`, resolve under the Dropbox `bom-reader-private` target and outside the repo, and pass `git check-ignore` for every file written (before and after the write); must-refuse plants: a tracked-tree folder and a folder outside `private/`; plus A2's leak check (§9). The build refuses to run otherwise |
 
-**Q3, as ruled, in the splice.** A displaced verse-initial LDS capital is lowercased unless the LDS parse tags it
-PROPN or it is *I*; ET words that now open the verse are capitalized (an insert, and by the same reading a replace).
-Lengths never change, so `map` stays exact. Not ruled, and left as is: a verse that opens lowercase because a row
-deleted its first word (4 verses, N3).
+**Case, in the splice.** Q3: a displaced verse-initial LDS capital is lowercased unless the LDS parse tags it PROPN or
+it is *I*; ET words that now open the verse are capitalized (an insert, and by the same reading a replace). N3: a word
+that a delete newly exposes at the verse start is capitalized too (2 Ne 25:17, Mosiah 20:16, Alma 17:30, Alma 30:37). Lengths never change, so `map` stays exact.
 
 ## 7. Fan-out
 
 One process per book, 4 at a time, largest first (`et_parse.py build --jobs 4`). Each worker loads Stanza once and
 parses its book's texts in one batched call, writes its file to a temporary name and renames it, with C10 before and
 after. The driver then runs the corpus-level calibration. No shared state, no tracked file written; a book can be
-rebuilt alone (`--book`). As run: 14 books in 212 s (Alma 210 s, 1 Nephi 202 s, the rest under 2 minutes).
+rebuilt alone (`--book`).
 
 ## 8. Risks
 
 - **R1. Parser drift between the ET and LDS wording.** A changed word can change Stanza's tree for the whole sentence,
-  and the sentence split can move. NEAR / FAR marking, the fold delta (which makes the ET parse take the engine's value
-  wherever the parser made the same call) and A3's "uncorrected" lines are the mitigations. No check removes the drift;
-  any adoption packet is read verse by verse.
+  and the sentence split can move. The mitigations:
+  - NEAR / FAR marking;
+  - the fold delta, which makes the ET parse take the engine's value wherever the parser made the same call;
+  - A3's "uncorrected" lines.
+
+  No check removes the drift; any adoption packet is read verse by verse.
 - **R2. Corrections keyed to LDS ids.** Solved by position-keying (§4). `parse_repair.repair` is not exposed.
   `g._apply_audited` and `seam_sim.apply_a61` are never called on an ET parse.
 - **R3. Register** (Q4): inherited; A4 flags the rows that could change it.
-- **R4. Splice seams** (Q3): ruled and applied; C8 lists every case change.
+- **R4. Splice seams** (Q3, N3): ruled and applied; C8 lists every case change.
 - **R5. Wording leaking into the public repo**: no ET wording in the scripts; refs and counts only in evidence; the
   tool labels its ET column; C4 and C10; A2's leak check (§9).
-- **R6. A wiki rebuild**: C9 refuses stale verses; `rows_sha` is recorded.
-- **R7. The cache is not raw** (was "Stanza version"): measured by C5, handled by the fold delta (§4).
+- **R6. A wiki rebuild**: it happened during this work. The wiki re-ran its alignment at 10:37, reclassifying 13 rows:
+  a consonant-skeleton match between two real words is no longer "spelling". Structural rows went from 642 to 646
+  (Mormon 8:10, 3 Ne 5:22, Hel 14:4, Alma 30:30), and verses from 568 to 571. C9 refused the stale verses and C4 flagged the new ones, so the parse was
+  rebuilt. `rows_sha` is recorded in each file.
+- **R7. The cache is not raw**: measured by C5, handled by the fold delta (§4).
 
 ## 9. Committed versus private, and inertness
 
 | committed (public repo) | private (gitignored `private/`, Dropbox-synced) | never written |
 |---|---|---|
 | `et_parse.py`, `et_seam.py` (code; the must-find's ET side as a 12-hex hash) | the parse folder: ET text, ET / twin / per-row parses, offset maps, row ids, hashes | v0-cache, v0-cache-conllu, audited-tokens, the a61 overlay |
-| this note: counts, verse refs, calibration results, the scan's refs and counts | the calibration record; the scan's candidate list | v4-assembled, v5-published, `books/`, `sw.js` |
+| this note: counts, verse refs, calibration results, the scan's refs and counts | the calibration record; the scan's candidate list and engine conflicts | v4-assembled, v5-published, `books/`, `sw.js` |
 | nothing else | the tool's printed output | any `edition-flags.json` switch |
 
-**A2's leak check is a health check, not a validator.** `et_parse.leak_check()` fails if any tracked path is a .json
-inside an et-parse folder, if any tracked file's content names one of that folder's .json files, or if a tracked .py
-other than the two scripts names the folder or imports either. It has must-find and must-not plants. It runs:
+**A2's leak check is a health check, and that suffices (N4, ruled: no validator arm).** `et_parse.leak_check()`
+fails if:
 
-- as `et_parse.py leak-check`;
-- inside C10, on every build and calibration;
-- at the start of every `et_seam.py` run.
+- any tracked path is a .json inside an et-parse folder;
+- any tracked file's content names one of that folder's .json files;
+- a tracked .py other than the two scripts names the folder or imports either.
 
-It first ran against this note's own draft and caught its 9 mentions of the folder's files, now removed.
+It has must-find and must-not plants. It runs as `et_parse.py leak-check`, inside C10 on every build and calibration,
+and at the start of every `et_seam.py` run.
 
-Why not a validator:
-
-- The repo's discipline hook refuses a new validator file by default.
-- The natural host, `validate_doc_pointers.py`, was given the arm and then reverted. In this worktree the validator
-  counts 51 extra deviations that are purely environmental (sibling-repo relative links, and untracked files that exist
-  only in the main checkout), so the shared pre-commit hook would block on them. A commit could only pass with
-  `--no-verify` or a re-baseline, and neither may be done without Stan.
-- The arm can land from the main checkout if atu-method wants it in `run_all` (N4).
-
-**Inertness proof** (the ET layer note's method). `seam_sim.py <out>` was run in the worktree twice with the shipped
-switches: before the scripts existed, and after the build, the calibration and the scan had run. §12 has the diff.
-`publish_edition.py` runs `seam_sim.py` as a subprocess (`5-machinery/scripts/publish_edition.py:205`). Neither it
-nor anything else imports the new modules, and the leak check's READER arm enforces that.
+**Inertness proof** (the ET layer note's method). `seam_sim.py <out>` was run with the shipped switches: before the
+scripts existed and after them (at 685d4c9), and on the merged tree with the two scripts present and moved aside.
+§12 has the diffs. `publish_edition.py` runs `seam_sim.py` as a subprocess
+(`5-machinery/scripts/publish_edition.py:205`). Neither it nor anything else imports the new modules, and the leak
+check's READER arm enforces that.
 
 ## 10. Later, and separate: showing an adopted reading on bomreader.com (interface only)
 
@@ -286,13 +303,13 @@ Not designed here. These are only the seams the private parse would hand to that
   those checks compare against for an adopted verse. The validators that read the May `llm-direct` parse would also
   mismatch on an adopted verse.
 
-## 11. The audit's answers, as applied, and what is open
+## 11. Rulings, as applied
 
-**Answered (atu-method's audit):**
+**On the first draft (atu-method's §7.3 audit):**
 
 | Q | ruling | applied |
 |---|---|---|
-| Q1 | structural rows only; per-row parses for the 61 multi-row verses; `--all-rows` local and unstored | §1, §4. The unstored all-rows mode is not built yet (owed). |
+| Q1 | structural rows only; per-row parses for multi-row verses; `--all-rows` local and unstored | §1, §4, §5.1 |
 | Q2 | (a)–(d) as proposed, (d) included, plus A3 | §4, §5.6 |
 | Q3 | lowercase a displaced verse-initial capital unless PROPN or *I*; capitalize an opening insert; list each change in C8 | §6 |
 | Q4 | inherit the register, plus A4 | §5.7 |
@@ -300,61 +317,52 @@ Not designed here. These are only the seams the private parse would hand to that
 | Q6 | the wiki README names the private junction (line 3) | §2 |
 | Q7 | real tag on both columns, holds printed, `--neutral-tag` | §5.3 |
 
-**Open, for atu-method:**
+**On the first build (7ed21fe):**
 
-- **N1. The fold delta, and rule (e).** v0-cache carries folded corrections that no overlay file lists, so the design
-  adds a third overlay, carried by Q2's own rule (§4). Q2's rule also gains (e), the cycle check, with batch
-  application. Ratify both, or name another way.
-- **N2. A1's operational reading** (§5.5) of "a review-tier line, a barred published break, or an unclosed line".
-  Confirm it, especially three points:
-  - *barred* means a `[grammar]` or `[ruling …]` reason, or the subject-cut shape;
-  - *review* includes w60's participle list and `[undecided]` reasons;
-  - a break the generator itself makes by a ruled decision can count as barred. Most of the twins' barred breaks (75
-    of 128 rows in the first scan) are the speech-frame bar, "a speech frame is cut from what it says", firing on a
-    break that the generator's a17 frame decision puts in the input lines and the layout keeps. If a ruled decision's
-    break is not a "barred published break", those verses leave the twin-problem count (Mosiah 2:21 is the one such
-    candidate).
-- **N3. Q3's unruled case**: 4 verses open lowercase because a row deletes their first word (2 Ne 25:17,
-  Mosiah 20:16, Alma 17:30, Alma 30:37). Left as is.
-- **N4. A2's form**: the health check (§9). Should the same arm also land in `validate_doc_pointers.py`, committed from
-  the main checkout?
-- **N5. C7**: Ether 1:43's v0 restoration (`v0-skousen-restorations.json`, which the engine's LDS parse applies at
-  load) is **not** in the ET wording the structural rows build; Alma 39:11's is. So for Ether 1:43 the restoration and
-  the wiki's structural rows disagree. This is a question for the wiki's rows or the restoration file, not for this
-  build.
-- **N6. Sentence-split drift**: in 18 verses the twin's sentence split differs from v0-cache's (a property of the
-  batched tokenizer). There, corrections that cross a split are dropped under (b) and counted.
+| N | ruling | applied |
+|---|---|---|
+| N1 | the fold delta, ratified: read only by same form at the same offsets, never by (sentence, id); a form mismatch refused, with a calibration; report the count in the split-drift verses | §4; C6. Count: 0 (§12) |
+| (e) | ratified; "latest" in a fixed order (overlay order); every (e) drop counts in C6 and feeds A3 | §4; C6's determinism check |
+| N2 | barred = the canon at its current force; the speech-frame bar is a weight (w121 (b)), so review at most; a bar on a ruled decision's break is an engine conflict, listed apart; FW-RBAR-FLOOR bars a one- or two-word side at S-a, other floors soft; review = w60 + `[undecided]` | §5.5. The speech-frame rows are listed as *weighed*, not as review, because review is w60 + `[undecided]` only. That is how Mosiah 2:21 leaves the list, as the ruling says it should. |
+| N3 | a word a delete exposes at the verse start is capitalized; listed in C8 | §6 |
+| N4 | no validator arm; the health check suffices | §9 |
+| N5 | corrected by atu-method: Ether 1:43's gap is Q1's structural-only scope, not a defect. Of its five variants only #5 is structural, and the restoration's wording is #3–#5 together. C7 records it as expected | C7 now checks the full restored wording too, and confirms it |
 
-## 12. Results (refs and counts only)
+**Still open:** the 18 split-drift verses (the twin's sentence split differs from v0-cache's), where corrections that
+cross a split are dropped under (b) and counted.
 
-**Build** (`et_parse.py build --jobs 4`, branch `et-parse` from 685d4c9): 14 books in 212 s; 568 verses; 703 ET
-trees (568 structural, plus each single row of the 61 multi-row verses) and 568 twins; 75,010 tokens. The files are in
-the private folder only.
+## 12. Results (refs and counts only; merged tree, rebuilt parse)
 
-**Calibration** (`et_parse.py calibrate`, final code):
+**Build** (`et_parse.py build --jobs 4`): 14 books in 346 s; 571 verses; 708 ET trees (571 structural, plus each single
+row of the 62 multi-row verses, 137 rows) and 571 twins; 75,437 tokens. The files are in the private folder only.
+
+**Calibration** (`et_parse.py calibrate`):
 
 | | result |
 |---|---|
-| C1 join | 75,010 tokens, 0 off their text slice; 0 map stretches off their LDS slice beyond the listed case changes |
+| C1 join | 75,437 tokens, 0 off their text slice; 0 map stretches off their LDS slice beyond the listed case changes |
 | C2a | 0 texts differ |
-| C2b | 568 of 568 equal |
+| C2b | 571 of 571 equal |
 | C3 | 2 Ne 5:17: *industrious* (`ccomp`) and *labor* (`conj`) each head a finite clause in the ET parse; the twin keeps both *to* marks; hash checked |
-| C4 | exactly the 568 structural verses; 1 Ne 1:2 and the 2,502 verses whose rows are all non-structural are absent |
-| C5 | 489 of 568 raw twins differ from v0-cache (the folds, §4) |
-| C6 | fold delta 2,452 = carried 1,934 + dropped 518; audited 2,285 = carried 1,937 + dropped 348; a61 1 = carried 0 + dropped 1. Dropped by reason: (d) 387 fold / 265 audited; (c) 74 / 69; (e) 32 fold; (b) 25 / 11; entry does not match the LDS parse 3 audited; the a61 entry on Ether 1:43 steps aside for the audit. Acyclic: 703 of 703 trees. Identity: 550 of 568; the 18 others differ only where the sentence split differs |
-| C7 | Alma 39:11: the restoration's words are in the ET text; Ether 1:43: they are **not** (N5) |
-| C8 | inserts after a word 290, after `,` / `;` 110, after a dash 16, after `.` `?` `!` `:` 7, at the verse start 7, at the verse end 3; deletes leaving a doubled space 39, before punctuation 9, at the verse start 4; replaces at the verse start 4. Case changes 13: 7 displaced verse-initial capitals, 6 lowercased (1 Ne 9:4, 1 Ne 10:3, Alma 37:4, Alma 40:6, 3 Ne 3:12, 3 Ne 7:23) and 1 kept (Ether 1:7, PROPN), 2 openers capitalized (1 Ne 10:3, 1 Ne 19:21), 4 lowercase openers after a delete, not ruled (N3) |
-| C9 | 568 of 568 current |
-| C10 | the folder resolves to `Dropbox\bom-reader-private\substrate`; check-ignore passes for every file; both must-refuse plants refused; A2 leak check: 2,240 tracked paths, no leak |
+| C4 | exactly the 571 structural verses; 1 Ne 1:2 and the 2,499 verses whose rows are all non-structural are absent |
+| C5 | 491 of 571 raw twins differ from v0-cache (the folds, §4) |
+| C6 | **Overlays:** fold delta 2,473 = carried 1,951 + dropped 522; audited 2,305 = carried 1,953 + dropped 352; a61 1 = carried 0 + dropped 1. **Dropped by reason** (fold / audited): (d) 388 / 267; (c) 76 / 71; (e) 33 / 0; (b) 25 / 11; entry does not match the LDS parse 0 / 3; the a61 entry on Ether 1:43 steps aside for the audit. **N1:** the planted form mismatch was refused; v0-cache tokens with no twin token at their offsets 0, and a twin token there with another form 0, corpus-wide and in the 18 split-drift verses alike. **Acyclic:** 708 of 708 trees. **Determinism:** 571 of 571. **Identity:** 553 of 571; the 18 others differ only where the sentence split differs |
+| C7 | Alma 39:11: the restoration's words are in the ET text. Ether 1:43: they are not in the structural-rows text but are in the full restored wording, as expected under Q1 (N5) |
+| C8 | inserts after a word 290, after `,` / `;` 110, after a dash 16, after `.` `?` `!` `:` 7, at the verse start 7, at the verse end 3; deletes leaving a doubled space 39, before punctuation 9, at the verse start 4; replaces at the verse start 4. Case changes 13: 7 displaced verse-initial capitals, 6 lowercased (1 Ne 9:4, 1 Ne 10:3, Alma 37:4, Alma 40:6, 3 Ne 3:12, 3 Ne 7:23) and 1 kept (Ether 1:7, PROPN); 2 opening ET words capitalized (1 Ne 10:3, 1 Ne 19:21); 4 words a delete exposes capitalized (N3: 2 Ne 25:17, Mosiah 20:16, Alma 17:30, Alma 30:37) |
+| C9 | 571 of 571 current, and every stored text equals the current splice |
+| C10 | the folder resolves to `Dropbox\bom-reader-private\substrate`; check-ignore passes for every file; both must-refuse plants refused; A2 leak check: 2,246 tracked paths, no leak |
 
-**Inertness.** `seam_sim.py` was run in the worktree three times with the shipped switches: before the scripts existed,
-after the build and scan, and again on the final code. `diff -r` is empty for all 24 outputs (15 book files per band,
-and the review lists), and the run logs are identical. Concatenated SHA-256: oral `c9596245…5519`, silent
-`c6b6565f…f627`.
+**Inertness.** `seam_sim.py` with the shipped switches, run in pairs:
 
-**The scan** (`et_seam.py --scan`, real tags; A1 as in §5.5). Of 568 verses, the twin has an ATU problem in 231 (oral)
-and 230 (silent): barred 99 / 99, unclosed 135 / 136, review 25 / 23. **18 verses are candidates**, the same 18 in
-both bands. Refs, the twin's problem, and the rows:
+- **At 685d4c9**, before the scripts existed and after the build and scan (twice, the second on the code as first
+  committed): `diff -r` empty, run logs identical. Concatenated SHA-256: oral `c9596245…5519`, silent `c6b6565f…f627`.
+- **On the merged tree** (0fd5cc8 + this branch), with the two scripts present and with them moved aside, which is
+  exactly main's tree: `diff -r` empty for every output file, run logs identical. Oral `e15ac07b…c76e`, silent
+  `1fd026fc…387d`.
+
+**The scan** (`et_seam.py --scan`, real tags; A1 / N2 as in §5.5). Of 571 verses, the twin has an ATU problem in 175
+(oral) and 174 (silent): unclosed 135 / 136, barred 31 / 31, review 23 / 21. **20 verses are candidates**, the same 20
+in both bands:
 
 | verse | twin's problem | rows | flags |
 |---|---|---|---|
@@ -362,7 +370,7 @@ both bands. Refs, the twin's problem, and the rows:
 | 2 Ne 10:3 | unclosed | #1 | R3: adds a that-stack |
 | 2 Ne 25:16 | unclosed | #1, #2 | |
 | 2 Ne 25:20 | review (`[undecided]` that-clause on a noun) | #2 | |
-| Mosiah 2:21 | barred (speech frame cut from what it says) | #3 | N2's question |
+| Mosiah 27:30 | barred | #1, #2 | row #2 qualifies alone; R3: #2 adds a that-stack |
 | Alma 8:13 | unclosed | #2 | |
 | Alma 11:25 | unclosed | #1 | R3: adds an imperative |
 | Alma 17:26 | barred (naming verb cut from the name) | #1, #2 | |
@@ -371,13 +379,27 @@ both bands. Refs, the twin's problem, and the rows:
 | Alma 43:25 | unclosed | #1, #2 | row #1 qualifies alone |
 | Alma 49:27 | review (w60 participle) | #2 | |
 | Hel 1:29 | barred (shared object cut from its first verb) | #1 | |
-| 3 Ne 16:8 | unclosed | #2 | R3: adds a vocative |
+| 3 Ne 3:15 | unclosed | #1 | |
+| 3 Ne 16:8 | barred (FW-RBAR-FLOOR) + unclosed | #2 | R3: adds a vocative |
+| 4 Ne 1:47 | barred (FW-RBAR-FLOOR) | #1 | |
 | Mormon 6:6 | unclosed | #1 | |
 | Ether 9:8 | unclosed | #1 | |
-| Ether 14:1 | review (`[undecided]` relative) + unclosed | #4 | R3: adds an imperative |
+| Ether 14:1 | unclosed | #4 | R3: adds an imperative; also an engine conflict (below) |
 | Moroni 10:4 | review (w60 participle) | #1 | |
 
-All but Alma 17:26 and Ether 9:8 carry A3's "uncorrected" lines: corrections dropped in a sentence whose layouts differ
-(2 to 14 per verse, both bands together). In those sentences the ET column runs on a less-corrected parse than the
-twin, so each needs a reading. A candidate is only an entry to atu-method's gate: m141's defaults still require the
-two-lens gate and Stan's approval, verse by verse. Wording stays local (Q5).
+**What N2 changed against the first build's 18.**
+
+- Left: Mosiah 2:21 (its only problem was the speech-frame bar, now weighed), Alma 7:9, Alma 20:24 and Hel 10:9
+  (likewise).
+- Entered: Mosiah 27:30 and 3 Ne 3:15. Their ET layouts had carried a speech-frame "bar" that disqualified them, and
+  their twins keep a real problem.
+- Also entered: 4 Ne 1:47, now that FW-RBAR-FLOOR is applied. It had entered and left before on the floor question.
+
+All but Alma 17:26, 3 Ne 3:15, 4 Ne 1:47 and Ether 9:8 carry A3's "uncorrected" lines: corrections dropped in a sentence
+whose layouts differ (2 to 14 per verse, both bands together). Each such sentence needs a reading.
+
+**Engine conflicts** (a bar on a break a ruled decision makes; not candidates): 9 verses. 1 Ne 16:22, 1 Ne 19:3,
+1 Ne 22:23, Jacob 5:75, Mosiah 4:27, Mosiah 10:5, Alma 44:5, Ether 2:13, Ether 14:1.
+
+A candidate is only an entry to atu-method's gate: m141 still requires the two-lens gate and Stan's approval, verse by
+verse. Wording stays local (Q5).

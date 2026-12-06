@@ -881,7 +881,16 @@ def calibrate(out_dir=None, verbose=True):
         ins = r.get("insert") or r.get("replace") or ""
         e = read_book(k[0], out_dir)["verses"][k[1]]
         ok = not (Counter(words(ins)) - Counter(words(e["text"])))
-        c7.append(f"{k[0]} {k[1]}: the restoration's words {'are' if ok else 'are NOT'} in the ET text")
+        if ok:
+            c7.append(f"{k[0]} {k[1]}: the restoration's words are in the ET text")
+            continue
+        # atu-method on N5: a gap here is Q1's structural-only scope when the full restored wording (all rows) has them
+        ft = next((t for s in v0_raw(k[0])[k[1]] for t in s if t[START] == 0), None)
+        full = splice(lds[k], arows[k], ft)["text"]
+        in_full = not (Counter(words(ins)) - Counter(words(full)))
+        c7.append(f"{k[0]} {k[1]}: the restoration's words are not in the structural-rows text"
+                  + (" - expected under Q1: they are in the full restored wording (all rows), whose other rows are "
+                     "non-structural" if in_full else " NOR in the full restored wording (a finding)"))
     say("C7 restoration verses: " + "; ".join(c7))
     say(f"C8 splice seams (verse-level ET texts): {dict(sorted(seams.items(), key=lambda x: -x[1]))}")
     say(f"C8 case changes (Q3, N3): {len(cases)}" + "".join(f"\n   {v}: {k}" for v, k in cases))
