@@ -3,7 +3,7 @@ audited tokens) WITHOUT rewriting v4-assembled (build_all would), and report wha
 
     PYTHONPATH=../atu-method .venv/Scripts/python.exe 5-machinery/scripts/regen_conllu_export.py
 
-Reports: tokens exported, tokens whose head / deprel / upos changed, the verses that changed (count by book; every verse with
+Reports: tokens exported, tokens whose head / deprel / upos changed, lemma changes (form, old -> new), the verses that changed (count by book; every verse with
 --list). Sentences are mapped to verses in write_conllu's own order. Calibration (m23): the sentence count per book must equal
 the previous export's (the fold changes labels, never segmentation), else nothing is reported as a diff and it exits 2.
 """
@@ -29,6 +29,7 @@ def sents(text):
 
 def main():
     tok_n, tok_ch, by_book, listing = 0, 0, Counter(), []
+    lem_ch = Counter()                                   # (form, old lemma, new lemma) -> tokens
     for b in g.BOOKFILE:
         p = g.CONLLU_OUT / f"{b}.conllu"
         old = sents(p.read_text(encoding="utf-8")) if p.exists() else []
@@ -45,12 +46,17 @@ def main():
         for k, (o, n) in enumerate(zip(old or new, new)):
             tok_n += len(n)
             d = sum(1 for x, y in zip(o, n) if (x[3], x[6], x[7]) != (y[3], y[6], y[7]))
+            for x, y in zip(o, n):
+                if x[2] != y[2]:
+                    lem_ch[(y[1].lower(), x[2], y[2])] += 1
             if d:
                 tok_ch += d; changed.add(sid_verse[k])
         by_book[b] = len(changed)
         listing += sorted(changed)
     print(f"exported tokens: {tok_n}; tokens changed (upos / head / deprel): {tok_ch}; verses changed: {sum(by_book.values())}")
     print("by book: " + ", ".join(f"{b} {n}" for b, n in by_book.items()))
+    print(f"lemmas changed: {sum(lem_ch.values())} tokens, {len({k[0] for k in lem_ch})} word forms"
+          + ("; top: " + ", ".join(f"{f} {a}->{b} {n}" for (f, a, b), n in lem_ch.most_common(15)) if lem_ch else ""))
     if "--list" in sys.argv:
         print("\n".join(listing))
 

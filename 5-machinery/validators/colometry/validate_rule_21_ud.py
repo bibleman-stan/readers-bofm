@@ -42,6 +42,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
 from validators.parsing.conllu_query import load_conllu, Sentence, Token
 from validators.parsing.line_mapping import build_line_map, book_paths
+from validators.parsing.derived_feats import has_feats, token_finite, participle  # export carries no XPOS/FEATS (VALIDATOR_READS_STALE_PARSE)
 
 
 BOOKS = [
@@ -126,10 +127,14 @@ def _has_finite_marker(sent: Sentence, head_tok: Token) -> bool:
     vf = head_tok.feats.get("VerbForm", "")
     if mood in ("Ind", "Imp", "Sub") or vf == "Fin":
         return True
+    if not has_feats(head_tok) and token_finite(head_tok, sent):
+        return True                       # derived when the parse has no FEATS (the export)
 
     # (4) AUX with Mood=Ind (finite aux like "had", "was" in "after X had done")
     for c in children:
         if c.upos == "AUX":
+            if not has_feats(c) and token_finite(c, sent):
+                return True                   # derived when the parse has no FEATS (the export)
             aux_mood = c.feats.get("Mood", "")
             aux_vf = c.feats.get("VerbForm", "")
             aux_tense = c.feats.get("Tense", "")
@@ -202,7 +207,7 @@ def _is_participial_absolute(sent: Sentence, part_tok: Token) -> bool:
     # to ensure we are targeting genuine participial absolutes.
     has_nonfinite_aux = _has_nonfinite_aux(sent, part_tok)
     vf = part_tok.feats.get("VerbForm", "")
-    is_part = (vf == "Part") or has_nonfinite_aux
+    is_part = (vf == "Part") or has_nonfinite_aux or (not has_feats(part_tok) and participle(part_tok, sent))
     if not is_part:
         return False
 
@@ -236,6 +241,8 @@ def _matrix_finite_verbs_outside_subtree(
         mood = tok.feats.get("Mood", "")
         if vf == "Part" or vf == "Ger":
             continue
+        if not has_feats(tok) and participle(tok, sent):
+            continue                          # derived when the parse has no FEATS (the export)
         # Plain VERB without explicit VerbForm=Part is treated as finite
         result.append(tok)
     return result

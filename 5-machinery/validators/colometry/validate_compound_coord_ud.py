@@ -34,6 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
 from validators.parsing.conllu_query import load_conllu, Token, Sentence
 from validators.parsing.line_mapping import build_line_map, book_paths
+from validators.parsing.derived_feats import has_feats, token_finite, participle  # export carries no XPOS/FEATS (VALIDATOR_READS_STALE_PARSE)
 
 BOOKS = [
     "1nephi", "2nephi", "jacob", "enos", "jarom", "omni",
@@ -68,6 +69,8 @@ def _has_finite_predicate(sent: Sentence, subtree_tokens: list[Token]) -> bool:
             mood = t.feats.get("Mood", "")
             if vf == "Fin" or tense or mood == "Imp":
                 return True
+            if not has_feats(t) and token_finite(t, sent):
+                return True                   # derived when the parse has no FEATS (the export)
         if t.deprel == "cop":
             return True
     return False

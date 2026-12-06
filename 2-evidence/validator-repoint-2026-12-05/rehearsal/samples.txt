@@ -1,0 +1,58 @@
+### validate_rule_05_ud.py
+- [1nephi] @1nephi 11:25 'fountain' (NOUN, sz=22) OR 'tree' (NOUN, sz=6) -> 1nephi 11:25
+    1nephi 11:25 | L1375: And it came to pass that I beheld that the rod of iron, which my father had seen, was the word of God, which led to the fountain of living waters,
+    1nephi 11:25 | L1376: or to the tree of life;
+- [2nephi] @2nephi 28:31 'putteth' (VERB, sz=32) OR 'hearken' (VERB, sz=21) -> 2nephi 28:31
+    2nephi 28:31 | L4079: Cursed is he that putteth his trust in man,
+    2nephi 28:31 | L4081: or shall hearken unto the precepts of men,
+- [jarom] @jarom 1:14 'writings' (NOUN, sz=15) OR 'those' (PRON, sz=8) -> jarom 1:14
+    jarom 1:14 | L95: for behold, upon them the records of our wars are engraven, according to the writings of the kings,
+    jarom 1:14 | L96: or those which they caused to be written.
+- [mosiah] @mosiah 15:11 'seed' (NOUN, sz=46) OR 'heirs' (NOUN, sz=10) -> mosiah 15:11
+    mosiah 15:11 | L2204: I say unto you, that these are his seed,
+    mosiah 15:11 | L2205: or they are the heirs of the kingdom of God.
+- [alma] @alma 17:20 'slay' (VERB, sz=29) OR 'cast' (VERB, sz=6) -> alma 17:20
+    alma 17:20 | L3160: and thus it was left to the pleasure of the king to slay them,
+    alma 17:20 | L3162: or to cast them into prison,
+- [alma] @alma 34:5 'Son' (NOUN, sz=26) OR 'be' (VERB, sz=7) -> alma 34:5
+    alma 34:5 | L6410: And we have beheld that the great question which is in your minds is whether the word be in the Son of God,
+    alma 34:5 | L6411: or whether there shall be no Christ.
+- [alma] @alma 41:12 'take' (VERB, sz=36) OR 'place' (VERB, sz=11) -> alma 41:12
+    alma 41:12 | L7579: And now behold, is the meaning of the word restoration to take a thing of a natural state
+    alma 41:12 | L7581: or to place it in a state opposite to its nature?
+- [alma] @alma 49:7 'overpower' (VERB, sz=23) OR 'slay' (VERB, sz=9) -> alma 49:7
+    alma 49:7 | L9038: And being thus prepared they supposed that they should easily overpower and subject their brethren to the yoke of bondage,
+    alma 49:7 | L9039: or slay and massacre them according to their pleasure.
+- [alma] @alma 63:15 'people' (NOUN, sz=28) OR 'army' (NOUN, sz=23) -> alma 63:15
+    alma 63:15 | L11851: And also in this same year they came down with a numerous army to war against the people of Moronihah,
+    alma 63:15 | L11852: or against the army of Moronihah, in the which they were beaten and driven back again to their own lands,
+- [3nephi] @3nephi 6:20 'redemption' (NOUN, sz=19) OR 'resurrection' (NOUN, sz=8) -> 3nephi 6:20
+    3nephi 6:20 | L888: and testifying unto them concerning the redemption which the Lord would make for his people,
+    3nephi 6:20 | L889: or in other words, the resurrection of Christ;
+
+(found 10 of 10 requested records in the re-run)
+### validate_polysyndetic_verb_chain_ud.py
+- [1nephi] @1nephi 5:21 head='obtained' + chain [searched + found] — shared ; split before 'searched'
+    1nephi 5:21 | L725: And we had obtained the records which the Lord had commanded us, and searched them
+- [jacob] @jacob 5:49 head='go' + chain [hew + cast] — shared ; split before 'hew'
+    jacob 5:49 | L831: Let us go to and hew down the trees of the vineyard
+- [mosiah] @mosiah 18:12 head='took' + chain [went + stood + cried] — shared ; split before 'stood'
+    mosiah 18:12 | L2587: And now it came to pass that Alma took Helam,
+    mosiah 18:12 | L2589: and went and stood forth in the water,
+- [alma] @alma 32:19 head='believeth' + chain [hath + falleth] — shared ; split before 'hath'
+    alma 32:19 | L6081: And now, how much more cursed is he that knoweth the will of God and doeth it not, than he that only believeth, or only hath cause to believe,
+- [ether] @ether 8:16 head='help' + chain [murder + plunder + lie + commit] — shared ; split before 'plunder'
+    ether 8:16 | L1096: to administer these oaths unto the people, to keep them in darkness, to help such as sought power
+    ether 8:16 | L1098: and to murder, and to plunder, and to lie,
+- [2nephi] @2nephi 6:12 head='repent' + chain [fight + unite] — heterogeneous-aux-chain
+    2nephi 6:12 | L1020: for behold, if it so be that they shall repent and fight not against Zion,
+- [alma] @alma 62:7 head='went' + chain [went + meet] — heterogeneous-aux-chain
+    alma 62:7 | L11518: And it came to pass that Moroni and Pahoran went down with their armies into the land of Zarahemla,
+- [3nephi] @3nephi 16:10 head='sin' + chain [reject + lifted + filled] — heterogeneous-aux-chain
+    3nephi 16:10 | L2396: At that day when the Gentiles shall sin against my gospel,
+- [3nephi] @3nephi 30:2 head='Turn' + chain [repent + come + baptized] — heterogeneous-aux-chain
+    3nephi 30:2 | L4330: Turn, all ye Gentiles, from your wicked ways;
+- [moroni] @moroni 7:45 head='suffereth' + chain [envieth + puffed + rejoiceth] — heterogeneous-aux-chain
+    moroni 7:45 | L405: And charity suffereth long, and is kind, and envieth not, and is not puffed up,
+
+(found 10 of 10 requested records in the re-run)

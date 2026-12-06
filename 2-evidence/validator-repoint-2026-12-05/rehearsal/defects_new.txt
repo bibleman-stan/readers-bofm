@@ -1,0 +1,136 @@
+### validate_line_final_ud.py
+- [2nephi] : line-final AUX 'do' (head VERB
+    2nephi 9:40 | L1534: for if ye do,
+    2nephi 9:40 | L1535: ye will revile against the truth;
+- [mosiah] : line-final AUX 'had' (head VERB
+    mosiah 13:26 | L2008: I say unto you, Nay; for if ye had,
+    mosiah 13:26 | L2009: the Lord would not have caused me to come forth
+- [alma] : line-final AUX 'do' (head VERB
+    alma 33:13 | L6323: Behold, if ye do,
+    alma 33:13 | L6324: ye must believe what Zenos said;
+- [ether] : line-final AUX 'did' (head VERB
+    ether 11:8 | L1614: and inasmuch as they did
+    ether 11:8 | L1615: the Lord did have mercy on them.
+- [alma] : line-final ADP 'with' (head 'redemption'
+    alma 13:3 | L2398: yea, with that holy calling which was prepared with,
+    alma 13:3 | L2399: and according to, a preparatory redemption for such.
+
+(found 5 of 5 requested records in the re-run)
+### validate_severed_complement_ud.py
+- [R] [1nephi] @1nephi 4:32 gov='spake'(speak) mark='if' frame- ccomp-
+    1nephi 4:32 | L586: And it came to pass that I spake with him, that if he would hearken unto my words,
+    1nephi 4:32 | L590: we would spare his life.
+- [R] [1nephi] @1nephi 4:32 gov='spake'(speak) mark='as' frame- ccomp-
+    1nephi 4:32 | L587: as the Lord liveth,
+    1nephi 4:32 | L590: we would spare his life.
+- [1nephi] @1nephi 4:32 gov='spake'(speak) mark='if' frame- ccomp-
+    1nephi 4:32 | L589: even so that if he would hearken unto our words,
+    1nephi 4:32 | L590: we would spare his life.
+- [R] [1nephi] @1nephi 12:23 gov='beheld'(see) mark='after' frame- ccomp-
+    1nephi 12:23 | L1584: after they had dwindled in unbelief
+    1nephi 12:23 | L1585: they became a dark, and loathsome,
+- [R] [1nephi] @1nephi 14:5 gov='beheld'(see) mark='if' frame- ccomp-
+    1nephi 14:5 | L1861: Thou hast beheld that if the Gentiles repent
+    1nephi 14:5 | L1862: it shall be well with them;
+- [1nephi] @1nephi 21:5 gov='saith'(say) mark='though' frame- ccomp-
+    1nephi 21:5 | L3254: though Israel be not gathered,
+    1nephi 21:5 | L3255: yet shall I be glorious in the eyes of the Lord,
+- [R] [1nephi] @1nephi 21:18 gov='saith'(say) mark='as' frame- ccomp-
+    1nephi 21:18 | L3332: And as I live, saith the Lord,
+    1nephi 21:18 | L3333: thou shalt surely clothe thee with them all, as with an ornament,
+- [R] [2nephi] @2nephi 24:8 gov='saying'(say) mark='since' frame- ccomp-
+    2nephi 24:8 | L3109: Since thou art laid down no feller
+    2nephi 24:8 | L3110: is come up against us.
+- [R] [2nephi] @2nephi 25:20 gov='say'(say) mark='as' frame- ccomp-
+    2nephi 25:20 | L3380: yea, behold I say unto you, that as these things are true,
+    2nephi 25:20 | L3382: there is none other name given under heaven
+- [R] [2nephi] @2nephi 31:13 gov='know'(know) mark='if' frame- ccomp-
+    2nephi 31:13 | L4361: Wherefore, my beloved brethren, I know that if ye shall follow the Son, with full purpose of heart,
+    2nephi 31:13 | L4368: behold, then shall ye receive the Holy Ghost;
+- [R] [2nephi] @2nephi 31:14 gov='saying'(say) mark='after' frame- ccomp-
+    2nephi 31:14 | L4374: After ye have repented of your sins,
+    2nephi 31:14 | L4380: it would have been better for you that ye had not known me.
+- [R] [2nephi] @2nephi 32:5 gov='say'(say) mark='if' frame- ccomp-
+    2nephi 32:5 | L4459: For behold, again I say unto you that if ye will enter in by the way,
+    2nephi 32:5 | L4461: it will show unto you all things what ye should do.
+- [R] [mosiah] @mosiah 2:21 gov='say'(say) mark='if' frame- ccomp-
+    mosiah 2:21 | L244: I say unto you that if ye should serve him who has created you from the beginning,
+    mosiah 2:21 | L248: I say, if ye should serve him with all your whole souls yet ye would be unprofitable servants.
+- [R] [mosiah] @mosiah 2:36 gov='say'(say) mark='after' frame- ccomp-
+    mosiah 2:36 | L344: And now, I say unto you, my brethren, that after ye have known and have been taught all these things,
+    mosiah 2:36 | L345: if ye should transgress and go contrary to that which has been spoken, that ye do withdraw yourselves from the Spirit of the Lord,
+- [R] [mosiah] @mosiah 12:29 gov='said'(say) mark='if' frame- ccomp-
+    mosiah 12:29 | L1837: If ye teach the law of Moses
+    mosiah 12:29 | L1838: why do ye not keep it?
+- [R] [mosiah] @mosiah 12:33 gov='know'(know) mark='if' frame- ccomp-
+    mosiah 12:33 | L1862: I know if ye keep the commandments of God
+    mosiah 12:33 | L1863: ye shall be saved;
+- [R] [alma] @alma 7:14 gov='saith'(say) mark='if' frame- ccomp-
+    alma 7:14 | L1200: if ye are not born again
+    alma 7:14 | L1201: ye cannot inherit the kingdom of heaven;
+- [R] [alma] @alma 10:19 gov='say'(say) mark='if' frame- ccomp-
+    alma 10:19 | L1803: yea, well did he say that if the time should come that the voice of this people should choose iniquity,
+    alma 10:19 | L1804: that is, if the time should come that this people should fall into transgression, they would be ripe for destruction.
+- [R] [alma] @alma 12:23 gov='said'(say) mark='if' frame- ccomp-
+    alma 12:23 | L2289: If thou eat
+    alma 12:23 | L2290: thou shalt surely die.
+- [R] [alma] @alma 12:33 gov='saying'(say) mark='if' frame- ccomp-
+    alma 12:33 | L2352: If ye will repent, and harden not your hearts,
+    alma 12:33 | L2353: then will I have mercy upon you, through mine Only Begotten Son;
+- [R] [alma] @alma 20:23 gov='said'(say) mark='if' frame- ccomp-
+    alma 20:23 | L3932: If thou wilt spare me
+    alma 20:23 | L3933: I will grant unto thee
+- [R] [alma] @alma 20:24 gov='said'(say) mark='if' frame- ccomp-
+    alma 20:24 | L3939: If thou wilt grant that my brethren may be cast out of prison, and also that Lamoni may retain his kingdom,
+    alma 20:24 | L3942: then will I spare thee;
+- [R] [alma] @alma 20:26 gov='said'(say) mark='because' frame- ccomp-
+    alma 20:26 | L3953: Because this is all that thou hast desired, that I would release thy brethren,
+    alma 20:26 | L3955: behold, I will grant unto you that my son may retain his kingdom from this time and forever;
+- [R] [alma] @alma 22:6 gov='said'(say) mark='if' frame- ccomp-
+    alma 22:6 | L4161: And also, what is this that Ammon said--If ye will repent
+    alma 22:6 | L4162: ye shall be saved,
+- [R] [alma] @alma 22:16 gov='said'(say) mark='if' frame- ccomp-
+    alma 22:16 | L4237: If thou desirest this thing,
+    alma 22:16 | L4243: then shalt thou receive the hope which thou desirest.
+- [R] [alma] @alma 36:9 gov='said'(say) mark='if' frame- ccomp-
+    alma 36:9 | L6757: If thou wilt of thyself be destroyed,
+    alma 36:9 | L6758: seek no more to destroy the church of God.
+- [R] [alma] @alma 43:10 gov='knew'(know) mark='if' frame- ccomp-
+    alma 43:10 | L7842: For they knew that if they should fall
+    alma 43:10 | L7845: and in truth, the true and the living God, the Lamanites would destroy.
+- [R] [alma] @alma 46:24 gov='said'(say) mark='as' frame- ccomp-
+    alma 46:24 | L8545: --Even as this remnant of garment of my son hath been preserved,
+    alma 46:24 | L8546: so shall a remnant of the seed of my son be preserved by the hand of God,
+- [R] [alma] @alma 52:37 gov='said'(say) mark='if' frame- ccomp-
+    alma 52:37 | L9828: If ye will bring forth your weapons of war and deliver them up,
+    alma 52:37 | L9829: behold we will forbear shedding your blood.
+- [R] [helaman] @helaman 11:14 gov='saidst'(say) mark='if' frame- ccomp-
+    helaman 11:14 | L1915: If this people repent
+    helaman 11:14 | L1916: I will spare them.
+- [R] [helaman] @helaman 15:17 gov='saith'(say) mark='if' frame- ccomp-
+    helaman 15:17 | L2760: If they will not repent, and observe to do my will,
+    helaman 15:17 | L2761: I will utterly destroy them,
+- [R] [3nephi] @3nephi 3:8 gov='swear'(swear) mark='if' frame- ccomp-
+    3nephi 3:8 | L329: if ye will do this, with an oath,
+    3nephi 3:8 | L330: ye shall not be destroyed;
+- [R] [3nephi] @3nephi 4:16 gov='suppose'(suppose) mark='if' frame- ccomp-
+    3nephi 4:16 | L564: for they did suppose that if they should cut off the people of Nephi from their lands,
+    3nephi 4:16 | L567: that they could cause them to yield themselves up according to their wishes.
+- [R] [3nephi] @3nephi 9:14 gov='say'(say) mark='if' frame- ccomp-
+    3nephi 9:14 | L1291: Yea, verily I say unto you, if ye will come unto me
+    3nephi 9:14 | L1292: ye shall have eternal life.
+- [R] [ether] @ether 3:26 gov='said'(say) mark='if' frame- ccomp-
+    ether 3:26 | L532: For he had said unto him in times before, that if he would believe in him that he could show unto him all things--
+    ether 3:26 | L533: it should be shown unto him;
+- [R] [moroni] @moroni 7:33 gov='said'(say) mark='if' frame- ccomp-
+    moroni 7:33 | L327: If ye will have faith in me
+    moroni 7:33 | L328: ye shall have power to do whatsoever thing
+- [R] [moroni] @moroni 10:23 gov='said'(say) mark='if' frame- ccomp-
+    moroni 10:23 | L857: If ye have faith
+    moroni 10:23 | L858: ye can do all things which are expedient unto me.
+
+(found 37 of 37 requested records in the re-run)
+### validate_rule_26_ud.py
+- [alma] @alma 57:26
+
+(found 1 of 1 requested records in the re-run)

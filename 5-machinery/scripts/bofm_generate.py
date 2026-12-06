@@ -1466,7 +1466,15 @@ def write_conllu(book):
     """Emit the cached v0 parse as standard CoNLL-U keyed to match the pure-method
     v-file (so the canon validators can score the pure-method edition via the
     BOFM_CONLLU_DIR override). # text = the verbatim verse-text span so
-    line_mapping's char-anchor locks onto the v-file content."""
+    line_mapping's char-anchor locks onto the v-file content.
+
+    LEMMA: the parser lemmatized the archaic normalizer's SUBSTITUTE, so a word swap left a
+    lemma naming another word (wherefore -> "so"). The export writes the lemma of the token's
+    own word instead (archaic_normalize.own_lemma, derived from the normalizer's own table;
+    inflection swaps like saith -> "say" keep the parser's). The cache (v0-cache) and the
+    engine are untouched: this is the validators' view only. Calibrated on every call."""
+    from archaic_normalize import own_lemma, calibrate_own_lemma
+    calibrate_own_lemma()
     verses = read_v0(book)
     parsed = parse_book(book)
     out, sid = [], 0
@@ -1479,7 +1487,7 @@ def write_conllu(book):
             out.append(f"# sent_id = {sid}")
             out.append(f"# text = {vtext[lo:hi]}")
             for t in sent:
-                out.append("\t".join([str(t.id), t.form, t.lemma, t.upos, "_", "_",
+                out.append("\t".join([str(t.id), t.form, own_lemma(t.form, t.lemma), t.upos, "_", "_",
                                        str(t.head), t.deprel, "_", "_"]))
             out.append("")
             sid += 1

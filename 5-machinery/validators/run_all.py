@@ -131,6 +131,28 @@ def main():
     print("=" * 72)
     print()
 
+    # Pre-flight (m23): certify the parse the _ud validators read before trusting any
+    # count from it (line_mapping.calibrate: must-find 3 Ne 19:2 expl, must-not planted path).
+    sys.path.insert(0, str(REPO_ROOT / "5-machinery"))
+    from validators.parsing.line_mapping import calibrate
+    print("Parse-source calibration:")
+    calib_fails = calibrate()
+    # the derived finiteness the XPOS/FEATS branches use on the export (derived_feats.py; the
+    # llm-direct agreement scan runs standalone: py -3 5-machinery/validators/parsing/derived_feats.py)
+    from validators.parsing.derived_feats import calibrate as calibrate_derived
+    from validators.parsing.line_mapping import DEFAULT_CONLLU_DIR, STALE_CONLLU_DIR
+    rep, dfails = calibrate_derived(STALE_CONLLU_DIR, DEFAULT_CONLLU_DIR, [], agreement=False)
+    for line in rep:
+        print(line)
+    calib_fails += dfails
+    print()
+    if calib_fails:
+        print("PARSE-SOURCE CALIBRATION FAILED: " + "; ".join(calib_fails))
+        if args.baseline_check or args.update_baseline:
+            print("Refusing the baseline check/update: the _ud counts would not be from the live parse.")
+            return 1
+        print()
+
     rows = []
     total_violations = 0
     any_failed = False

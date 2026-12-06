@@ -139,7 +139,7 @@
 17	had	have	AUX	_	_	18	aux	_	_
 18	made	make	VERB	_	_	42	advcl	_	_
 19	an	a	DET	_	_	20	det	_	_
-20	abridgment	summary	NOUN	_	_	18	obj	_	_
+20	abridgment	abridgment	NOUN	_	_	18	obj	_	_
 21	from	from	ADP	_	_	23	case	_	_
 22	the	the	DET	_	_	23	det	_	_
 23	plates	plate	NOUN	_	_	20	nmod	_	_
@@ -183,7 +183,7 @@
 61	contained	contain	VERB	_	_	58	acl:relcl	_	_
 62	this	this	DET	_	_	64	det	_	_
 63	small	small	ADJ	_	_	64	amod	_	_
-64	account	record	NOUN	_	_	61	obj	_	_
+64	account	account	NOUN	_	_	61	obj	_	_
 65	of	of	ADP	_	_	67	case	_	_
 66	the	the	DET	_	_	67	det	_	_
 67	prophets	prophet	NOUN	_	_	64	nmod	_	_
@@ -244,7 +244,7 @@
 31	been	be	AUX	_	_	32	aux:pass	_	_
 32	fulfilled	fulfil	VERB	_	_	25	ccomp	_	_
 33	;	;	PUNCT	_	_	39	punct	_	_
-34	yea	yes	INTJ	_	_	39	discourse	_	_
+34	yea	yea	INTJ	_	_	39	discourse	_	_
 35	,	,	PUNCT	_	_	39	punct	_	_
 36	and	and	CCONJ	_	_	39	cc	_	_
 37	I	I	PRON	_	_	39	nsubj	_	_
@@ -285,7 +285,7 @@
 
 # sent_id = 5
 # text = Wherefore, I chose these things, to finish my record upon them, which remainder of my record I shall take from the plates of Nephi; and I cannot write the hundredth part of the things of my people.
-1	Wherefore	so	ADV	_	_	4	advmod	_	_
+1	Wherefore	wherefore	ADV	_	_	4	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	I	I	PRON	_	_	4	nsubj	_	_
 4	chose	choose	VERB	_	_	0	root	_	_
@@ -361,7 +361,7 @@
 28	they	they	PRON	_	_	30	nsubj	_	_
 29	are	be	AUX	_	_	30	cop	_	_
 30	choice	choice	ADJ	_	_	18	advcl	_	_
-31	unto	to	ADP	_	_	32	case	_	_
+31	unto	unto	ADP	_	_	32	case	_	_
 32	me	I	PRON	_	_	30	obl	_	_
 33	;	;	PUNCT	_	_	36	punct	_	_
 34	and	and	CCONJ	_	_	36	cc	_	_
@@ -371,7 +371,7 @@
 38	will	will	AUX	_	_	40	aux	_	_
 39	be	be	AUX	_	_	40	cop	_	_
 40	choice	choice	ADJ	_	_	36	ccomp	_	_
-41	unto	to	ADP	_	_	43	case	_	_
+41	unto	unto	ADP	_	_	43	case	_	_
 42	my	my	PRON	_	_	43	nmod:poss	_	_
 43	brethren	brother	NOUN	_	_	40	obl	_	_
 44	.	.	PUNCT	_	_	6	punct	_	_
@@ -432,7 +432,7 @@
 19	to	to	PART	_	_	20	mark	_	_
 20	come	come	VERB	_	_	16	acl:relcl	_	_
 21	;	;	PUNCT	_	_	25	punct	_	_
-22	wherefore	so	ADV	_	_	25	advmod	_	_
+22	wherefore	wherefore	ADV	_	_	25	advmod	_	_
 23	,	,	PUNCT	_	_	22	punct	_	_
 24	he	he	PRON	_	_	25	nsubj	_	_
 25	worketh	work	VERB	_	_	7	parataxis	_	_
@@ -470,7 +470,7 @@
 20	of	of	ADP	_	_	21	case	_	_
 21	God	God	PROPN	_	_	19	nmod	_	_
 22	,	,	PUNCT	_	_	23	punct	_	_
-23	yea	yes	INTJ	_	_	26	discourse	_	_
+23	yea	yea	INTJ	_	_	26	discourse	_	_
 24	,	,	PUNCT	_	_	23	punct	_	_
 25	the	the	DET	_	_	26	det	_	_
 26	redemption	redemption	NOUN	_	_	19	appos	_	_
@@ -532,7 +532,7 @@
 
 # sent_id = 11
 # text = Wherefore, it came to pass that after Amaleki had delivered up these plates into the hands of king Benjamin, he took them and put them with the other plates, which contained records which had been handed down by the kings, from generation to generation until the days of king Benjamin.
-1	Wherefore	so	ADV	_	_	4	advmod	_	_
+1	Wherefore	wherefore	ADV	_	_	4	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	it	it	PRON	_	_	4	expl	_	_
 4	came	come	VERB	_	_	0	root	_	_
@@ -899,7 +899,7 @@
 37	many	many	ADJ	_	_	38	amod	_	_
 38	dissensions	dissension	NOUN	_	_	35	conj	_	_
 39	away	away	ADV	_	_	38	advmod	_	_
-40	unto	to	ADP	_	_	42	case	_	_
+40	unto	unto	ADP	_	_	42	case	_	_
 41	the	the	DET	_	_	42	det	_	_
 42	Lamanites	Lamanites	PROPN	_	_	39	obl	_	_
 43	,	,	PUNCT	_	_	5	punct	_	_
@@ -982,7 +982,7 @@
 51	because	because	ADP	_	_	54	case	_	_
 52	of	of	ADP	_	_	51	fixed	_	_
 53	the	the	DET	_	_	54	det	_	_
-54	stiffneckedness	stubbornness	NOUN	_	_	48	obl	_	_
+54	stiffneckedness	stiffneckedness	NOUN	_	_	48	obl	_	_
 55	of	of	ADP	_	_	57	case	_	_
 56	the	the	DET	_	_	57	det	_	_
 57	people	person	NOUN	_	_	54	nmod	_	_
@@ -990,7 +990,7 @@
 
 # sent_id = 23
 # text = Wherefore, with the help of these, king Benjamin, by laboring with all the might of his body and the faculty of his whole soul, and also the prophets, did once more establish peace in the land.
-1	Wherefore	so	ADV	_	_	37	advmod	_	_
+1	Wherefore	wherefore	ADV	_	_	37	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	with	with	ADP	_	_	5	case	_	_
 4	the	the	DET	_	_	5	det	_	_

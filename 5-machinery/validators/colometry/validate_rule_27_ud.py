@@ -83,6 +83,14 @@ NEW_NP_STARTERS = {
     "this", "these", "those", "that", "yea", "also", "even",
 }
 
+def _names(tok, words) -> bool:
+    """The canon's closed lists (§5 BOFM-R27: CO_REF_PRONOUNS ... EXPLETIVE_THERE_VERBS) name
+    WORD FORMS (him, ye, hath, came, was), so a token matches by its form; its lemma is kept as
+    an alternative (the old l.230 test did both). Lemma-only tests went blind when the parse's
+    lemmatizer changed (ye -> you, came -> come): VALIDATOR_READS_STALE_PARSE, 2026-12-05."""
+    return (tok.form or "").lower() in words or (tok.lemma or "").lower() in words
+
+
 # Expletive-there verbs (canon §5 Rule 27)
 EXPLETIVE_THERE_VERBS = {
     "was", "were", "is", "are", "arose", "came", "stood", "dwelt",
@@ -188,8 +196,7 @@ def _subject_continuity(sent, advcl_tok, matrix_tok,
 
     if result_subjects:
         subj = result_subjects[0]
-        lemma = (subj.lemma or "").lower()
-        if lemma in CO_REF_PRONOUNS:
+        if _names(subj, CO_REF_PRONOUNS):
             return "continuous"
         # New full-NP subject
         return "shift"
@@ -217,27 +224,25 @@ def _subject_continuity(sent, advcl_tok, matrix_tok,
 
     first = content_tokens[0]
     first_lemma = (first.lemma or "").lower()
-    first_form = (first.form or "").lower()
 
     # Expletive-there: new-entity semantic subject → shift (canon §5 BOFM-R27)
     if first_lemma == "there":
         second_content = content_tokens[1] if len(content_tokens) > 1 else None
         if second_content:
-            sec_lemma = (second_content.lemma or "").lower()
-            if sec_lemma in EXPLETIVE_THERE_VERBS:
+            if _names(second_content, EXPLETIVE_THERE_VERBS):
                 return "shift"
 
-    if first_lemma in CO_REF_PRONOUNS or first_form in CO_REF_PRONOUNS:
+    if _names(first, CO_REF_PRONOUNS):
         return "continuous"
 
-    if first_lemma in NEW_NP_STARTERS:
+    if _names(first, NEW_NP_STARTERS):
         return "shift"
 
     # Title-case non-pronoun → likely named subject
-    if first.form and first.form[0].isupper() and first_lemma not in CO_REF_PRONOUNS:
+    if first.form and first.form[0].isupper() and not _names(first, CO_REF_PRONOUNS):
         return "shift"
 
-    if first_lemma in ELIDED_SUBJECT_VERBS:
+    if _names(first, ELIDED_SUBJECT_VERBS):
         return "continuous"
 
     return "ambiguous"
