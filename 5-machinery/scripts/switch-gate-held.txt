@@ -577,7 +577,6 @@ helaman 13:26
 helaman 13:3
 helaman 14:12
 helaman 14:16
-helaman 14:20
 helaman 14:26
 helaman 15:10
 helaman 15:11
@@ -636,7 +635,6 @@ jacob 3:11
 jacob 3:5
 jacob 3:8
 jacob 4:2
-jacob 4:4
 jacob 4:5
 jacob 5:14
 jacob 6:10
@@ -747,7 +745,6 @@ mosiah 25:11
 mosiah 25:12
 mosiah 25:16
 mosiah 25:2
-mosiah 25:4
 mosiah 25:6
 mosiah 26:31
 mosiah 27:10

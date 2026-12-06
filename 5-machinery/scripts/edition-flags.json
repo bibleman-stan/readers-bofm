@@ -89,7 +89,6 @@
     "SEAM_W135": "1"
   },
   "holds": {
-    "2nephi 16:1": "increment 1 interaction: the flags together give a layout none gave alone (PERC_ACL moves it alone) - kept at v5 until audited",
     "2nephi 24:16": "SEAM_BARE_AUX: only Mosiah 20:1, Hel 2:8, Moroni 6:9 were cleared (atu-method 2026-12-03 20:41); held at published lines",
     "helaman 15:12": "SEAM_BARE_AUX: only Mosiah 20:1, Hel 2:8, Moroni 6:9 were cleared (atu-method 2026-12-03 20:41); held at published lines",
     "mosiah 7:7": "SEAM_BARE_AUX: only Mosiah 20:1, Hel 2:8, Moroni 6:9 were cleared (atu-method 2026-12-03 20:41); held at published lines",
@@ -129,7 +128,6 @@
     "3nephi 21:27": "SEAM_WHERE_REL hold (atu-method 2026-12-04, ledger b59154d): a clause-final where-relative is w87 (b)'s length-weighted seam, not a bar; the increment-23 join came from the a70-identifies-as-bar stand-in (l.2089); Skousen breaks here; back at its 45aed16^ lines until the W88 build decides it",
     "3nephi 21:28": "SEAM_WHERE_REL hold (atu-method 2026-12-04, ledger b59154d): a clause-final where-relative is w87 (b)'s length-weighted seam, not a bar; the increment-23 join came from the a70-identifies-as-bar stand-in (l.2089); Skousen breaks here; back at its 45aed16^ lines until the W88 build decides it",
     "3nephi 27:3": "SEAM_WHERE_REL hold (atu-method 2026-12-04, ledger b59154d): a clause-final where-relative is w87 (b)'s length-weighted seam, not a bar; the increment-23 join came from the a70-identifies-as-bar stand-in (l.2089); Skousen breaks here; back at its 45aed16^ lines until the W88 build decides it",
-    "alma 51:30": "SEAM_ADV_MARK hold (atu-method 2026-12-04): in the w102 review set (frozen until w103); its 'the land / Bountiful' is bar 4's case (l.35)",
     "jarom 1:10": "SEAM_BAR_COMP hold (atu-method 2026-12-04): in the w102 review set (frozen until w103)",
     "alma 12:9": "SEAM_BAR_COMP hold (atu-method 2026-12-04): the barred line's second half has no licensed seam - probe owed",
     "alma 22:29": "SEAM_BAR_NAME hold (atu-method two-lens 2026-12-04): not cleared",
