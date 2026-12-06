@@ -20,7 +20,7 @@
 18	making	make	VERB	_	_	13	acl:relcl	_	_
 19	into	into	ADP	_	_	21	case	_	_
 20	the	the	DET	_	_	21	det	_	_
-21	hands	hand	NOUN	_	_	18	obl	_	_
+21	hands	hand	NOUN	_	_	10	obl	_	_
 22	of	of	ADP	_	_	24	case	_	_
 23	my	my	PRON	_	_	24	nmod:poss	_	_
 24	son	son	NOUN	_	_	21	nmod	_	_
@@ -45,7 +45,7 @@
 # sent_id = 1
 # text = And it is many hundred years after the coming of Christ that I deliver these records into the hands of my son; and it supposeth me that he will witness the entire destruction of my people.
 1	And	and	CCONJ	_	_	6	cc	_	_
-2	it	it	PRON	_	_	6	nsubj	_	_
+2	it	it	PRON	_	_	6	expl	_	_
 3	is	be	AUX	_	_	6	cop	_	_
 4	many	many	ADJ	_	_	5	amod	_	_
 5	hundred	hundred	NUM	_	_	6	nummod	_	_
@@ -98,15 +98,15 @@
 11	that	that	SCONJ	_	_	14	mark	_	_
 12	he	he	PRON	_	_	14	nsubj	_	_
 13	may	may	AUX	_	_	14	aux	_	_
-14	write	write	VERB	_	_	4	ccomp	_	_
-15	somewhat	somewhat	ADV	_	_	14	advmod	_	_
+14	write	write	VERB	_	_	8	advcl	_	_
+15	somewhat	somewhat	PRON	_	_	14	obj	_	_
 16	concerning	concern	VERB	_	_	17	case	_	_
-17	them	they	PRON	_	_	14	obl	_	_
+17	them	they	PRON	_	_	15	nmod	_	_
 18	,	,	PUNCT	_	_	22	punct	_	_
-19	and	and	CCONJ	_	_	22	cc	_	_
-20	somewhat	somewhat	ADV	_	_	22	advmod	_	_
+19	and	and	CCONJ	_	_	20	cc	_	_
+20	somewhat	somewhat	PRON	_	_	15	conj	_	_
 21	concerning	concern	VERB	_	_	22	case	_	_
-22	Christ	Christ	PROPN	_	_	17	conj	_	_
+22	Christ	Christ	PROPN	_	_	20	nmod	_	_
 23	,	,	PUNCT	_	_	30	punct	_	_
 24	that	that	SCONJ	_	_	30	mark	_	_
 25	perhaps	perhaps	ADV	_	_	30	advmod	_	_
@@ -114,7 +114,7 @@
 27	day	day	NOUN	_	_	30	obl:unmarked	_	_
 28	it	it	PRON	_	_	30	nsubj	_	_
 29	may	may	AUX	_	_	30	aux	_	_
-30	profit	profit	VERB	_	_	14	conj	_	_
+30	profit	profit	VERB	_	_	14	advcl	_	_
 31	them	they	PRON	_	_	30	obj	_	_
 32	.	.	PUNCT	_	_	4	punct	_	_
 
@@ -125,15 +125,15 @@
 3	,	,	PUNCT	_	_	2	punct	_	_
 4	I	I	PRON	_	_	5	nsubj	_	_
 5	speak	speak	VERB	_	_	0	root	_	_
-6	somewhat	somewhat	ADV	_	_	5	advmod	_	_
-7	concerning	concern	VERB	_	_	12	mark	_	_
-8	that	that	SCONJ	_	_	12	mark	_	_
+6	somewhat	somewhat	PRON	_	_	5	obj	_	_
+7	concerning	concern	VERB	_	_	8	case	_	_
+8	that	that	PRON	_	_	6	nmod	_	_
 9	which	which	PRON	_	_	12	obj	_	_
 10	I	I	PRON	_	_	12	nsubj	_	_
 11	have	have	AUX	_	_	12	aux	_	_
-12	written	write	VERB	_	_	5	ccomp	_	_
+12	written	write	VERB	_	_	8	acl:relcl	_	_
 13	;	;	PUNCT	_	_	14	punct	_	_
-14	for	for	ADP	_	_	42	mark	_	_
+14	for	for	SCONJ	_	_	42	mark	_	_
 15	after	after	SCONJ	_	_	18	mark	_	_
 16	I	I	PRON	_	_	18	nsubj	_	_
 17	had	have	AUX	_	_	18	aux	_	_
@@ -153,10 +153,10 @@
 31	of	of	ADP	_	_	33	case	_	_
 32	this	this	DET	_	_	33	det	_	_
 33	king	king	NOUN	_	_	30	nmod	_	_
-34	Benjamin	Benjamin	PROPN	_	_	33	appos	_	_
+34	Benjamin	Benjamin	PROPN	_	_	33	flat	_	_
 35	,	,	PUNCT	_	_	39	punct	_	_
 36	of	of	ADP	_	_	37	case	_	_
-37	whom	whom	PRON	_	_	42	obl	_	_
+37	whom	whom	PRON	_	_	39	obl	_	_
 38	Amaleki	Amaleki	PROPN	_	_	39	nsubj	_	_
 39	spake	speak	VERB	_	_	33	acl:relcl	_	_
 40	,	,	PUNCT	_	_	18	punct	_	_
@@ -189,7 +189,7 @@
 67	prophets	prophet	NOUN	_	_	64	nmod	_	_
 68	,	,	PUNCT	_	_	70	punct	_	_
 69	from	from	ADP	_	_	70	case	_	_
-70	Jacob	Jacob	PROPN	_	_	61	obl	_	_
+70	Jacob	Jacob	PROPN	_	_	67	nmod	_	_
 71	down	down	ADV	_	_	70	advmod	_	_
 72	to	to	ADP	_	_	74	case	_	_
 73	the	the	DET	_	_	74	det	_	_
@@ -197,11 +197,11 @@
 75	of	of	ADP	_	_	77	case	_	_
 76	this	this	DET	_	_	77	det	_	_
 77	king	king	NOUN	_	_	74	nmod	_	_
-78	Benjamin	Benjamin	PROPN	_	_	77	appos	_	_
+78	Benjamin	Benjamin	PROPN	_	_	77	flat	_	_
 79	,	,	PUNCT	_	_	82	punct	_	_
 80	and	and	CCONJ	_	_	82	cc	_	_
 81	also	also	ADV	_	_	82	advmod	_	_
-82	many	many	ADJ	_	_	74	conj	_	_
+82	many	many	ADJ	_	_	64	conj	_	_
 83	of	of	ADP	_	_	85	case	_	_
 84	the	the	DET	_	_	85	det	_	_
 85	words	word	NOUN	_	_	82	nmod	_	_
@@ -211,31 +211,31 @@
 
 # sent_id = 4
 # text = And the things which are upon these plates pleasing me, because of the prophecies of the coming of Christ; and my fathers knowing that many of them have been fulfilled; yea, and I also know that as many things as have been prophesied concerning us down to this day have been fulfilled, and as many as go beyond this day must surely come to pass--
-1	And	and	CCONJ	_	_	3	cc	_	_
+1	And	and	CCONJ	_	_	9	cc	_	_
 2	the	the	DET	_	_	3	det	_	_
-3	things	thing	NOUN	_	_	0	root	_	_
+3	things	thing	NOUN	_	_	9	nsubj	_	_
 4	which	which	PRON	_	_	8	nsubj	_	_
 5	are	be	AUX	_	_	8	cop	_	_
 6	upon	upon	ADP	_	_	8	case	_	_
 7	these	this	DET	_	_	8	det	_	_
 8	plates	plate	NOUN	_	_	3	acl:relcl	_	_
-9	pleasing	pleasing	VERB	_	_	8	acl	_	_
+9	pleasing	pleasing	VERB	_	_	0	root	_	_
 10	me	I	PRON	_	_	9	obj	_	_
 11	,	,	PUNCT	_	_	15	punct	_	_
 12	because	because	ADP	_	_	15	case	_	_
 13	of	of	ADP	_	_	12	fixed	_	_
 14	the	the	DET	_	_	15	det	_	_
-15	prophecies	prophecy	NOUN	_	_	3	nmod	_	_
+15	prophecies	prophecy	NOUN	_	_	9	obl	_	_
 16	of	of	ADP	_	_	18	case	_	_
 17	the	the	DET	_	_	18	det	_	_
 18	coming	coming	NOUN	_	_	15	nmod	_	_
 19	of	of	ADP	_	_	20	case	_	_
 20	Christ	Christ	PROPN	_	_	18	nmod	_	_
 21	;	;	PUNCT	_	_	25	punct	_	_
-22	and	and	CCONJ	_	_	24	cc	_	_
+22	and	and	CCONJ	_	_	25	cc	_	_
 23	my	my	PRON	_	_	24	nmod:poss	_	_
-24	fathers	father	NOUN	_	_	3	conj	_	_
-25	knowing	know	VERB	_	_	24	acl	_	_
+24	fathers	father	NOUN	_	_	25	nsubj	_	_
+25	knowing	know	VERB	_	_	9	conj	_	_
 26	that	that	SCONJ	_	_	32	mark	_	_
 27	many	many	ADJ	_	_	32	nsubj:pass	_	_
 28	of	of	ADP	_	_	29	case	_	_
@@ -249,9 +249,9 @@
 36	and	and	CCONJ	_	_	39	cc	_	_
 37	I	I	PRON	_	_	39	nsubj	_	_
 38	also	also	ADV	_	_	39	advmod	_	_
-39	know	know	VERB	_	_	25	conj	_	_
+39	know	know	VERB	_	_	9	conj	_	_
 40	that	that	SCONJ	_	_	56	mark	_	_
-41	as	as	ADP	_	_	43	case	_	_
+41	as	as	ADV	_	_	42	advmod	_	_
 42	many	many	ADJ	_	_	43	amod	_	_
 43	things	thing	NOUN	_	_	56	nsubj:pass	_	_
 44	as	as	SCONJ	_	_	47	mark	_	_
@@ -260,7 +260,7 @@
 47	prophesied	prophesy	VERB	_	_	43	acl	_	_
 48	concerning	concern	VERB	_	_	49	case	_	_
 49	us	we	PRON	_	_	47	obl	_	_
-50	down	down	ADP	_	_	47	compound:prt	_	_
+50	down	down	ADV	_	_	47	advmod	_	_
 51	to	to	ADP	_	_	53	case	_	_
 52	this	this	DET	_	_	53	det	_	_
 53	day	day	NOUN	_	_	47	obl	_	_
@@ -300,13 +300,13 @@
 13	them	they	PRON	_	_	9	obl	_	_
 14	,	,	PUNCT	_	_	22	punct	_	_
 15	which	which	DET	_	_	16	det	_	_
-16	remainder	remainder	NOUN	_	_	22	obl:unmarked	_	_
+16	remainder	remainder	NOUN	_	_	22	obj	_	_
 17	of	of	ADP	_	_	19	case	_	_
 18	my	my	PRON	_	_	19	nmod:poss	_	_
 19	record	record	NOUN	_	_	16	nmod	_	_
 20	I	I	PRON	_	_	22	nsubj	_	_
 21	shall	shall	AUX	_	_	22	aux	_	_
-22	take	take	VERB	_	_	4	parataxis	_	_
+22	take	take	VERB	_	_	11	acl:relcl	_	_
 23	from	from	ADP	_	_	25	case	_	_
 24	the	the	DET	_	_	25	det	_	_
 25	plates	plate	NOUN	_	_	22	obl	_	_
@@ -360,9 +360,9 @@
 27	for	for	SCONJ	_	_	30	mark	_	_
 28	they	they	PRON	_	_	30	nsubj	_	_
 29	are	be	AUX	_	_	30	cop	_	_
-30	choice	choice	NOUN	_	_	18	advcl	_	_
+30	choice	choice	ADJ	_	_	18	advcl	_	_
 31	unto	to	ADP	_	_	32	case	_	_
-32	me	I	PRON	_	_	30	nmod	_	_
+32	me	I	PRON	_	_	30	obl	_	_
 33	;	;	PUNCT	_	_	36	punct	_	_
 34	and	and	CCONJ	_	_	36	cc	_	_
 35	I	I	PRON	_	_	36	nsubj	_	_
@@ -370,10 +370,10 @@
 37	they	they	PRON	_	_	40	nsubj	_	_
 38	will	will	AUX	_	_	40	aux	_	_
 39	be	be	AUX	_	_	40	cop	_	_
-40	choice	choice	NOUN	_	_	36	ccomp	_	_
+40	choice	choice	ADJ	_	_	36	ccomp	_	_
 41	unto	to	ADP	_	_	43	case	_	_
 42	my	my	PRON	_	_	43	nmod:poss	_	_
-43	brethren	brother	NOUN	_	_	40	nmod	_	_
+43	brethren	brother	NOUN	_	_	40	obl	_	_
 44	.	.	PUNCT	_	_	6	punct	_	_
 
 # sent_id = 7
@@ -463,7 +463,7 @@
 13	may	may	AUX	_	_	16	aux	_	_
 14	once	once	ADV	_	_	15	advmod	_	_
 15	again	again	ADV	_	_	16	advmod	_	_
-16	come	come	VERB	_	_	9	acl:relcl	_	_
+16	come	come	VERB	_	_	3	acl	_	_
 17	to	to	ADP	_	_	19	case	_	_
 18	the	the	DET	_	_	19	det	_	_
 19	knowledge	knowledge	NOUN	_	_	16	obl	_	_
@@ -485,7 +485,7 @@
 35	be	be	AUX	_	_	38	cop	_	_
 36	a	a	DET	_	_	38	det	_	_
 37	delightsome	delightsome	ADJ	_	_	38	amod	_	_
-38	people	person	NOUN	_	_	9	acl:relcl	_	_
+38	people	person	NOUN	_	_	16	conj	_	_
 39	.	.	PUNCT	_	_	9	punct	_	_
 
 # sent_id = 10
@@ -595,9 +595,9 @@
 3	were	be	AUX	_	_	4	aux:pass	_	_
 4	handed	hand	VERB	_	_	0	root	_	_
 5	down	down	ADP	_	_	4	compound:prt	_	_
-6	from	from	ADP	_	_	8	case	_	_
+6	from	from	ADP	_	_	7	case	_	_
 7	king	king	NOUN	_	_	4	obl	_	_
-8	Benjamin	Benjamin	PROPN	_	_	4	obl	_	_
+8	Benjamin	Benjamin	PROPN	_	_	7	flat	_	_
 9	,	,	PUNCT	_	_	11	punct	_	_
 10	from	from	ADP	_	_	11	case	_	_
 11	generation	generation	NOUN	_	_	4	obl	_	_
@@ -627,10 +627,10 @@
 11	may	may	AUX	_	_	13	aux	_	_
 12	be	be	AUX	_	_	13	aux:pass	_	_
 13	preserved	preserve	VERB	_	_	6	ccomp	_	_
-14	from	from	ADP	_	_	17	case	_	_
-15	this	this	DET	_	_	17	det	_	_
-16	time	time	NOUN	_	_	17	compound	_	_
-17	henceforth	henceforth	NOUN	_	_	13	obl	_	_
+14	from	from	ADP	_	_	16	case	_	_
+15	this	this	DET	_	_	16	det	_	_
+16	time	time	NOUN	_	_	13	obl	_	_
+17	henceforth	henceforth	ADV	_	_	13	advmod	_	_
 18	.	.	PUNCT	_	_	6	punct	_	_
 
 # sent_id = 14
@@ -690,13 +690,13 @@
 4	concerning	concern	VERB	_	_	6	case	_	_
 5	this	this	DET	_	_	6	det	_	_
 6	king	king	NOUN	_	_	10	obl	_	_
-7	Benjamin	Benjamin	PROPN	_	_	6	appos	_	_
+7	Benjamin	Benjamin	PROPN	_	_	6	flat	_	_
 8	--	--	PUNCT	_	_	6	punct	_	_
 9	he	he	PRON	_	_	10	nsubj	_	_
 10	had	have	VERB	_	_	0	root	_	_
-11	somewhat	somewhat	ADV	_	_	10	advmod	_	_
+11	somewhat	somewhat	PRON	_	_	10	obj	_	_
 12	of	of	ADP	_	_	13	case	_	_
-13	contentions	contention	NOUN	_	_	10	obl	_	_
+13	contentions	contention	NOUN	_	_	11	nmod	_	_
 14	among	among	ADP	_	_	17	case	_	_
 15	his	his	PRON	_	_	17	nmod:poss	_	_
 16	own	own	ADJ	_	_	17	amod	_	_
@@ -840,18 +840,18 @@
 9	had	have	AUX	_	_	10	aux	_	_
 10	been	be	VERB	_	_	5	ccomp	_	_
 11	false	false	ADJ	_	_	12	amod	_	_
-12	Christs	Christs	PROPN	_	_	10	nsubj	_	_
+12	Christs	Christs	NOUN	_	_	10	nsubj	_	_
 13	,	,	PUNCT	_	_	19	punct	_	_
 14	and	and	CCONJ	_	_	19	cc	_	_
 15	their	their	PRON	_	_	16	nmod:poss	_	_
 16	mouths	mouth	NOUN	_	_	19	nsubj:pass	_	_
 17	had	have	AUX	_	_	19	aux	_	_
 18	been	be	AUX	_	_	19	aux:pass	_	_
-19	shut	shut	VERB	_	_	3	conj	_	_
+19	shut	shut	VERB	_	_	10	conj	_	_
 20	,	,	PUNCT	_	_	23	punct	_	_
 21	and	and	CCONJ	_	_	23	cc	_	_
 22	they	they	PRON	_	_	23	nsubj	_	_
-23	punished	punish	VERB	_	_	3	conj	_	_
+23	punished	punish	VERB	_	_	10	conj	_	_
 24	according	accord	VERB	_	_	27	case	_	_
 25	to	to	ADP	_	_	24	fixed	_	_
 26	their	their	PRON	_	_	27	nmod:poss	_	_
@@ -879,10 +879,10 @@
 17	,	,	PUNCT	_	_	20	punct	_	_
 18	and	and	CCONJ	_	_	23	cc	_	_
 19	all	all	DET	_	_	20	det:predet	_	_
-20	these	this	PRON	_	_	7	conj	_	_
+20	these	this	PRON	_	_	23	nsubj:pass	_	_
 21	having	have	AUX	_	_	23	aux	_	_
 22	been	be	AUX	_	_	23	aux:pass	_	_
-23	punished	punish	VERB	_	_	11	conj	_	_
+23	punished	punish	VERB	_	_	5	conj	_	_
 24	according	accord	VERB	_	_	27	case	_	_
 25	to	to	ADP	_	_	24	fixed	_	_
 26	their	their	PRON	_	_	27	nmod:poss	_	_
@@ -892,7 +892,7 @@
 30	after	after	SCONJ	_	_	33	mark	_	_
 31	there	there	PRON	_	_	33	expl	_	_
 32	having	have	AUX	_	_	33	aux	_	_
-33	been	be	VERB	_	_	47	advcl	_	_
+33	been	be	VERB	_	_	5	conj	_	_
 34	much	much	ADJ	_	_	35	amod	_	_
 35	contention	contention	NOUN	_	_	33	nsubj	_	_
 36	and	and	CCONJ	_	_	38	cc	_	_
@@ -909,13 +909,13 @@
 47	came	come	VERB	_	_	0	root	_	_
 48	to	to	PART	_	_	49	mark	_	_
 49	pass	pass	VERB	_	_	47	xcomp	_	_
-50	that	that	DET	_	_	51	det	_	_
+50	that	that	SCONJ	_	_	51	mark	_	_
 51	king	king	NOUN	_	_	49	obj	_	_
-52	Benjamin	Benjamin	PROPN	_	_	51	appos	_	_
+52	Benjamin	Benjamin	PROPN	_	_	51	flat	_	_
 53	,	,	PUNCT	_	_	56	punct	_	_
 54	with	with	ADP	_	_	56	case	_	_
 55	the	the	DET	_	_	56	det	_	_
-56	assistance	assistance	NOUN	_	_	49	obl	_	_
+56	assistance	assistance	NOUN	_	_	51	orphan	_	_
 57	of	of	ADP	_	_	60	case	_	_
 58	the	the	DET	_	_	60	det	_	_
 59	holy	holy	ADJ	_	_	60	amod	_	_
@@ -929,8 +929,8 @@
 
 # sent_id = 22
 # text = For behold, king Benjamin was a holy man, and he did reign over his people in righteousness; and there were many holy men in the land, and they did speak the word of God with power and with authority; and they did use much sharpness because of the stiffneckedness of the people--
-1	For	for	ADP	_	_	2	case	_	_
-2	behold	behold	NOUN	_	_	9	obl	_	_
+1	For	for	SCONJ	_	_	9	mark	_	_
+2	behold	behold	INTJ	_	_	9	discourse	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
 4	king	king	NOUN	_	_	9	nsubj	_	_
 5	Benjamin	Benjamin	PROPN	_	_	4	flat	_	_
@@ -976,7 +976,7 @@
 45	and	and	CCONJ	_	_	48	cc	_	_
 46	they	they	PRON	_	_	48	nsubj	_	_
 47	did	do	AUX	_	_	48	aux	_	_
-48	use	use	VERB	_	_	34	conj	_	_
+48	use	use	VERB	_	_	9	conj	_	_
 49	much	much	ADJ	_	_	50	amod	_	_
 50	sharpness	sharpness	NOUN	_	_	48	obj	_	_
 51	because	because	ADP	_	_	54	case	_	_
@@ -998,7 +998,7 @@
 6	of	of	ADP	_	_	7	case	_	_
 7	these	this	PRON	_	_	5	nmod	_	_
 8	,	,	PUNCT	_	_	9	punct	_	_
-9	king	king	NOUN	_	_	5	appos	_	_
+9	king	king	NOUN	_	_	37	nsubj	_	_
 10	Benjamin	Benjamin	PROPN	_	_	9	flat	_	_
 11	,	,	PUNCT	_	_	13	punct	_	_
 12	by	by	SCONJ	_	_	13	mark	_	_
@@ -1021,7 +1021,7 @@
 29	and	and	CCONJ	_	_	32	cc	_	_
 30	also	also	ADV	_	_	32	advmod	_	_
 31	the	the	DET	_	_	32	det	_	_
-32	prophets	prophet	NOUN	_	_	17	conj	_	_
+32	prophets	prophet	NOUN	_	_	9	conj	_	_
 33	,	,	PUNCT	_	_	5	punct	_	_
 34	did	do	AUX	_	_	37	aux	_	_
 35	once	once	ADV	_	_	37	advmod	_	_

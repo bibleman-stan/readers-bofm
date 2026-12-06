@@ -26,7 +26,7 @@
 24	genealogy	genealogy	NOUN	_	_	27	nsubj:pass	_	_
 25	may	may	AUX	_	_	27	aux	_	_
 26	be	be	AUX	_	_	27	aux:pass	_	_
-27	kept	keep	VERB	_	_	15	acl:relcl	_	_
+27	kept	keep	VERB	_	_	8	advcl	_	_
 28	.	.	PUNCT	_	_	8	punct	_	_
 
 # sent_id = 1
@@ -87,12 +87,12 @@
 
 # sent_id = 2
 # text = For what could I write more than my fathers have written?
-1	For	for	ADP	_	_	2	case	_	_
-2	what	what	PRON	_	_	5	obl	_	_
+1	For	for	SCONJ	_	_	5	mark	_	_
+2	what	what	PRON	_	_	5	obj	_	_
 3	could	could	AUX	_	_	5	aux	_	_
 4	I	I	PRON	_	_	5	nsubj	_	_
 5	write	write	VERB	_	_	0	root	_	_
-6	more	more	ADJ	_	_	5	obj	_	_
+6	more	more	ADV	_	_	5	advmod	_	_
 7	than	than	SCONJ	_	_	11	mark	_	_
 8	my	my	PRON	_	_	9	nmod:poss	_	_
 9	fathers	father	NOUN	_	_	11	nsubj	_	_
@@ -185,8 +185,8 @@
 53	and	and	CCONJ	_	_	58	cc	_	_
 54	has	have	AUX	_	_	58	aux	_	_
 55	not	not	PART	_	_	58	advmod	_	_
-56	as	as	SCONJ	_	_	58	mark	_	_
-57	yet	yet	ADV	_	_	58	advmod	_	_
+56	as	as	ADV	_	_	58	advmod	_	_
+57	yet	yet	ADV	_	_	56	fixed	_	_
 58	swept	sweep	VERB	_	_	49	conj	_	_
 59	them	they	PRON	_	_	58	obj	_	_
 60	off	off	ADP	_	_	58	compound:prt	_	_
@@ -207,16 +207,16 @@
 5	among	among	ADP	_	_	6	case	_	_
 6	us	we	PRON	_	_	4	nmod	_	_
 7	who	who	PRON	_	_	8	nsubj	_	_
-8	have	have	VERB	_	_	6	acl:relcl	_	_
+8	have	have	VERB	_	_	4	acl:relcl	_	_
 9	many	many	ADJ	_	_	10	amod	_	_
 10	revelations	revelation	NOUN	_	_	8	obj	_	_
 11	,	,	PUNCT	_	_	17	punct	_	_
 12	for	for	SCONJ	_	_	17	mark	_	_
-13	they	they	PRON	_	_	17	nsubj:pass	_	_
-14	are	be	AUX	_	_	17	aux:pass	_	_
+13	they	they	PRON	_	_	17	nsubj	_	_
+14	are	be	AUX	_	_	17	cop	_	_
 15	not	not	PART	_	_	17	advmod	_	_
 16	all	all	ADV	_	_	17	advmod	_	_
-17	stiffnecked	stiffneck	VERB	_	_	3	advcl	_	_
+17	stiffnecked	stiffneck	ADJ	_	_	3	advcl	_	_
 18	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 7
@@ -225,9 +225,9 @@
 2	as	as	ADV	_	_	3	advmod	_	_
 3	many	many	ADJ	_	_	12	nsubj	_	_
 4	as	as	SCONJ	_	_	7	mark	_	_
-5	are	be	AUX	_	_	7	aux:pass	_	_
+5	are	be	AUX	_	_	7	cop	_	_
 6	not	not	PART	_	_	7	advmod	_	_
-7	stiffnecked	stiffneck	VERB	_	_	3	advcl	_	_
+7	stiffnecked	stiffneck	ADJ	_	_	3	advcl	_	_
 8	and	and	CCONJ	_	_	9	cc	_	_
 9	have	have	VERB	_	_	7	conj	_	_
 10	faith	faith	NOUN	_	_	9	obj	_	_
@@ -286,7 +286,7 @@
 1	They	they	PRON	_	_	2	nsubj	_	_
 2	observed	observe	VERB	_	_	0	root	_	_
 3	to	to	PART	_	_	4	mark	_	_
-4	keep	keep	VERB	_	_	2	advcl	_	_
+4	keep	keep	VERB	_	_	2	xcomp	_	_
 5	the	the	DET	_	_	6	det	_	_
 6	law	law	NOUN	_	_	4	obj	_	_
 7	of	of	ADP	_	_	8	case	_	_
@@ -294,8 +294,8 @@
 9	and	and	CCONJ	_	_	12	cc	_	_
 10	the	the	DET	_	_	12	det	_	_
 11	sabbath	sabbath	NOUN	_	_	12	compound	_	_
-12	day	day	NOUN	_	_	8	conj	_	_
-13	holy	holy	ADJ	_	_	6	amod	_	_
+12	day	day	NOUN	_	_	6	conj	_	_
+13	holy	holy	ADJ	_	_	4	xcomp	_	_
 14	unto	to	ADP	_	_	16	case	_	_
 15	the	the	DET	_	_	16	det	_	_
 16	Lord	Lord	PROPN	_	_	13	obl	_	_
@@ -308,7 +308,7 @@
 3	profaned	profane	VERB	_	_	0	root	_	_
 4	not	not	PART	_	_	3	advmod	_	_
 5	;	;	PUNCT	_	_	9	punct	_	_
-6	neither	neither	CCONJ	_	_	9	advmod	_	_
+6	neither	neither	CCONJ	_	_	9	cc	_	_
 7	did	do	AUX	_	_	9	aux	_	_
 8	they	they	PRON	_	_	9	nsubj	_	_
 9	blaspheme	blaspheme	VERB	_	_	3	conj	_	_
@@ -344,7 +344,7 @@
 13	,	,	PUNCT	_	_	16	punct	_	_
 14	and	and	CCONJ	_	_	16	cc	_	_
 15	the	the	DET	_	_	16	det	_	_
-16	Lamanites	Lamanites	PROPN	_	_	9	conj	_	_
+16	Lamanites	Lamanites	PROPN	_	_	4	conj	_	_
 17	also	also	ADV	_	_	16	advmod	_	_
 18	.	.	PUNCT	_	_	4	punct	_	_
 
@@ -356,12 +356,12 @@
 4	exceedingly	exceedingly	ADV	_	_	5	advmod	_	_
 5	more	more	ADV	_	_	6	advmod	_	_
 6	numerous	numerous	ADJ	_	_	0	root	_	_
-7	than	than	SCONJ	_	_	12	mark	_	_
-8	were	be	AUX	_	_	12	cop	_	_
-9	they	they	PRON	_	_	12	nsubj	_	_
+7	than	than	SCONJ	_	_	8	mark	_	_
+8	were	be	AUX	_	_	6	advcl	_	_
+9	they	they	PRON	_	_	8	nsubj	_	_
 10	of	of	ADP	_	_	12	case	_	_
 11	the	the	DET	_	_	12	det	_	_
-12	Nephites	Nephites	PROPN	_	_	6	advcl	_	_
+12	Nephites	Nephites	PROPN	_	_	9	nmod	_	_
 13	;	;	PUNCT	_	_	16	punct	_	_
 14	and	and	CCONJ	_	_	16	cc	_	_
 15	they	they	PRON	_	_	16	nsubj	_	_
@@ -480,33 +480,33 @@
 19	in	in	ADP	_	_	20	case	_	_
 20	gold	gold	NOUN	_	_	18	obl	_	_
 21	,	,	PUNCT	_	_	22	punct	_	_
-22	and	and	CCONJ	_	_	57	cc	_	_
+22	and	and	CCONJ	_	_	24	cc	_	_
 23	in	in	ADP	_	_	24	case	_	_
-24	silver	silver	NOUN	_	_	3	conj	_	_
+24	silver	silver	NOUN	_	_	20	conj	_	_
 25	,	,	PUNCT	_	_	26	punct	_	_
 26	and	and	CCONJ	_	_	29	cc	_	_
 27	in	in	ADP	_	_	29	case	_	_
 28	precious	precious	ADJ	_	_	29	amod	_	_
-29	things	thing	NOUN	_	_	18	conj	_	_
+29	things	thing	NOUN	_	_	20	conj	_	_
 30	,	,	PUNCT	_	_	31	punct	_	_
 31	and	and	CCONJ	_	_	34	cc	_	_
 32	in	in	ADP	_	_	34	case	_	_
 33	fine	fine	ADJ	_	_	34	amod	_	_
-34	workmanship	workmanship	NOUN	_	_	24	conj	_	_
+34	workmanship	workmanship	NOUN	_	_	20	conj	_	_
 35	of	of	ADP	_	_	36	case	_	_
 36	wood	wood	NOUN	_	_	34	nmod	_	_
 37	,	,	PUNCT	_	_	39	punct	_	_
 38	in	in	ADP	_	_	39	case	_	_
-39	buildings	building	NOUN	_	_	34	nmod	_	_
+39	buildings	building	NOUN	_	_	20	conj	_	_
 40	,	,	PUNCT	_	_	43	punct	_	_
 41	and	and	CCONJ	_	_	43	cc	_	_
 42	in	in	ADP	_	_	43	case	_	_
-43	machinery	machinery	NOUN	_	_	34	conj	_	_
+43	machinery	machinery	NOUN	_	_	20	conj	_	_
 44	,	,	PUNCT	_	_	48	punct	_	_
 45	and	and	CCONJ	_	_	48	cc	_	_
 46	also	also	ADV	_	_	48	advmod	_	_
 47	in	in	ADP	_	_	48	case	_	_
-48	iron	iron	NOUN	_	_	34	conj	_	_
+48	iron	iron	NOUN	_	_	20	conj	_	_
 49	and	and	CCONJ	_	_	50	cc	_	_
 50	copper	copper	NOUN	_	_	48	conj	_	_
 51	,	,	PUNCT	_	_	53	punct	_	_
@@ -515,7 +515,7 @@
 54	and	and	CCONJ	_	_	55	cc	_	_
 55	steel	steel	NOUN	_	_	53	conj	_	_
 56	,	,	PUNCT	_	_	57	punct	_	_
-57	making	make	VERB	_	_	16	conj	_	_
+57	making	make	VERB	_	_	16	advcl	_	_
 58	all	all	DET	_	_	59	det	_	_
 59	manner	manner	NOUN	_	_	57	obj	_	_
 60	of	of	ADP	_	_	61	case	_	_
@@ -523,13 +523,13 @@
 62	of	of	ADP	_	_	64	case	_	_
 63	every	every	DET	_	_	64	det	_	_
 64	kind	kind	NOUN	_	_	61	nmod	_	_
-65	to	to	PART	_	_	68	case	_	_
-66	till	till	ADP	_	_	68	case	_	_
+65	to	to	PART	_	_	66	mark	_	_
+66	till	till	VERB	_	_	61	acl	_	_
 67	the	the	DET	_	_	68	det	_	_
-68	ground	ground	NOUN	_	_	64	nmod	_	_
+68	ground	ground	NOUN	_	_	66	obj	_	_
 69	,	,	PUNCT	_	_	71	punct	_	_
 70	and	and	CCONJ	_	_	71	cc	_	_
-71	weapons	weapon	NOUN	_	_	64	conj	_	_
+71	weapons	weapon	NOUN	_	_	61	conj	_	_
 72	of	of	ADP	_	_	73	case	_	_
 73	war	war	NOUN	_	_	71	nmod	_	_
 74	--	--	PUNCT	_	_	75	punct	_	_
@@ -538,7 +538,7 @@
 77	the	the	DET	_	_	80	det	_	_
 78	sharp	sharp	ADJ	_	_	80	amod	_	_
 79	pointed	point	VERB	_	_	80	amod	_	_
-80	arrow	arrow	NOUN	_	_	59	conj	_	_
+80	arrow	arrow	NOUN	_	_	71	appos	_	_
 81	,	,	PUNCT	_	_	84	punct	_	_
 82	and	and	CCONJ	_	_	84	cc	_	_
 83	the	the	DET	_	_	84	det	_	_
@@ -550,11 +550,11 @@
 89	,	,	PUNCT	_	_	92	punct	_	_
 90	and	and	CCONJ	_	_	92	cc	_	_
 91	the	the	DET	_	_	92	det	_	_
-92	javelin	javelin	NOUN	_	_	88	conj	_	_
+92	javelin	javelin	NOUN	_	_	80	conj	_	_
 93	,	,	PUNCT	_	_	96	punct	_	_
 94	and	and	CCONJ	_	_	96	cc	_	_
 95	all	all	DET	_	_	96	det	_	_
-96	preparations	preparation	NOUN	_	_	92	conj	_	_
+96	preparations	preparation	NOUN	_	_	80	conj	_	_
 97	for	for	ADP	_	_	98	case	_	_
 98	war	war	NOUN	_	_	96	nmod	_	_
 99	.	.	PUNCT	_	_	3	punct	_	_
@@ -591,16 +591,16 @@
 9	,	,	PUNCT	_	_	12	punct	_	_
 10	which	which	PRON	_	_	12	obj	_	_
 11	he	he	PRON	_	_	12	nsubj	_	_
-12	spake	speak	VERB	_	_	8	advcl:relcl	_	_
+12	spake	speak	VERB	_	_	3	acl:relcl	_	_
 13	unto	to	ADP	_	_	15	case	_	_
 14	our	our	PRON	_	_	15	nmod:poss	_	_
 15	fathers	father	NOUN	_	_	12	obl	_	_
 16	,	,	PUNCT	_	_	17	punct	_	_
-17	saying	say	VERB	_	_	8	advcl	_	_
+17	saying	say	VERB	_	_	12	advcl	_	_
 18	that	that	SCONJ	_	_	29	mark	_	_
 19	:	:	PUNCT	_	_	18	punct	_	_
-20	Inasmuch	inasmuch	ADV	_	_	29	advmod	_	_
-21	as	as	SCONJ	_	_	24	mark	_	_
+20	Inasmuch	inasmuch	SCONJ	_	_	24	mark	_	_
+21	as	as	SCONJ	_	_	20	fixed	_	_
 22	ye	you	PRON	_	_	24	nsubj	_	_
 23	will	will	AUX	_	_	24	aux	_	_
 24	keep	keep	VERB	_	_	29	advcl	_	_
@@ -671,10 +671,10 @@
 
 # sent_id = 20
 # text = Wherefore, the prophets, and the priests, and the teachers, did labor diligently, exhorting with all long-suffering the people to diligence; teaching the law of Moses, and the intent for which it was given; persuading them to look forward unto the Messiah, and believe in him to come as though he already was.
-1	Wherefore	so	ADV	_	_	14	advmod	_	_
+1	Wherefore	so	ADV	_	_	15	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	the	the	DET	_	_	4	det	_	_
-4	prophets	prophet	NOUN	_	_	14	nsubj	_	_
+4	prophets	prophet	NOUN	_	_	15	nsubj	_	_
 5	,	,	PUNCT	_	_	8	punct	_	_
 6	and	and	CCONJ	_	_	8	cc	_	_
 7	the	the	DET	_	_	8	det	_	_
@@ -684,22 +684,22 @@
 11	the	the	DET	_	_	12	det	_	_
 12	teachers	teacher	NOUN	_	_	4	conj	_	_
 13	,	,	PUNCT	_	_	4	punct	_	_
-14	did	do	VERB	_	_	0	root	_	_
-15	labor	labor	NOUN	_	_	14	obj	_	_
-16	diligently	diligently	ADV	_	_	14	advmod	_	_
+14	did	do	AUX	_	_	15	aux	_	_
+15	labor	labor	VERB	_	_	0	root	_	_
+16	diligently	diligently	ADV	_	_	15	advmod	_	_
 17	,	,	PUNCT	_	_	18	punct	_	_
-18	exhorting	exhort	VERB	_	_	14	advcl	_	_
-19	with	with	ADP	_	_	25	case	_	_
+18	exhorting	exhort	VERB	_	_	15	advcl	_	_
+19	with	with	ADP	_	_	23	case	_	_
 20	all	all	DET	_	_	23	det	_	_
 21	long	long	ADJ	_	_	23	amod	_	_
 22	-	-	PUNCT	_	_	21	punct	_	_
-23	suffering	suffer	VERB	_	_	18	obl	_	_
+23	suffering	suffer	NOUN	_	_	18	obl	_	_
 24	the	the	DET	_	_	25	det	_	_
 25	people	person	NOUN	_	_	18	obj	_	_
 26	to	to	ADP	_	_	27	case	_	_
-27	diligence	diligence	NOUN	_	_	25	nmod	_	_
+27	diligence	diligence	NOUN	_	_	18	obl	_	_
 28	;	;	PUNCT	_	_	29	punct	_	_
-29	teaching	teach	VERB	_	_	14	advcl	_	_
+29	teaching	teach	VERB	_	_	15	advcl	_	_
 30	the	the	DET	_	_	31	det	_	_
 31	law	law	NOUN	_	_	29	obj	_	_
 32	of	of	ADP	_	_	33	case	_	_
@@ -714,7 +714,7 @@
 41	was	be	AUX	_	_	42	aux:pass	_	_
 42	given	give	VERB	_	_	37	acl:relcl	_	_
 43	;	;	PUNCT	_	_	44	punct	_	_
-44	persuading	persuade	VERB	_	_	14	advcl	_	_
+44	persuading	persuade	VERB	_	_	15	advcl	_	_
 45	them	they	PRON	_	_	44	obj	_	_
 46	to	to	PART	_	_	47	mark	_	_
 47	look	look	VERB	_	_	44	xcomp	_	_
@@ -724,7 +724,7 @@
 51	Messiah	Messiah	PROPN	_	_	47	obl	_	_
 52	,	,	PUNCT	_	_	54	punct	_	_
 53	and	and	CCONJ	_	_	54	cc	_	_
-54	believe	believe	VERB	_	_	44	conj	_	_
+54	believe	believe	VERB	_	_	47	conj	_	_
 55	in	in	ADP	_	_	56	case	_	_
 56	him	he	PRON	_	_	54	obl	_	_
 57	to	to	PART	_	_	58	mark	_	_
@@ -739,7 +739,7 @@
 # sent_id = 21
 # text = And after this manner did they teach them.
 1	And	and	CCONJ	_	_	7	cc	_	_
-2	after	after	SCONJ	_	_	4	case	_	_
+2	after	after	ADP	_	_	4	case	_	_
 3	this	this	DET	_	_	4	det	_	_
 4	manner	manner	NOUN	_	_	7	obl	_	_
 5	did	do	AUX	_	_	7	aux	_	_
@@ -798,12 +798,12 @@
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
 6	that	that	SCONJ	_	_	15	mark	_	_
-7	two	two	NUM	_	_	8	nummod	_	_
-8	hundred	hundred	NUM	_	_	15	nsubj	_	_
-9	and	and	CCONJ	_	_	13	cc	_	_
+7	two	two	NUM	_	_	8	compound	_	_
+8	hundred	hundred	NUM	_	_	13	nummod	_	_
+9	and	and	CCONJ	_	_	10	cc	_	_
 10	thirty	thirty	NUM	_	_	8	conj	_	_
 11	and	and	CCONJ	_	_	12	cc	_	_
-12	eight	eight	NUM	_	_	10	conj	_	_
+12	eight	eight	NUM	_	_	8	conj	_	_
 13	years	year	NOUN	_	_	15	nsubj	_	_
 14	had	have	AUX	_	_	15	aux	_	_
 15	passed	pass	VERB	_	_	5	ccomp	_	_
@@ -843,11 +843,11 @@
 8	write	write	VERB	_	_	0	root	_	_
 9	more	more	ADJ	_	_	8	obj	_	_
 10	,	,	PUNCT	_	_	15	punct	_	_
-11	for	for	ADP	_	_	15	mark	_	_
+11	for	for	SCONJ	_	_	15	mark	_	_
 12	the	the	DET	_	_	13	det	_	_
 13	plates	plate	NOUN	_	_	15	nsubj	_	_
 14	are	be	AUX	_	_	15	cop	_	_
-15	small	small	ADJ	_	_	8	parataxis	_	_
+15	small	small	ADJ	_	_	8	advcl	_	_
 16	.	.	PUNCT	_	_	8	punct	_	_
 
 # sent_id = 25
@@ -868,7 +868,7 @@
 14	of	of	ADP	_	_	15	case	_	_
 15	Nephi	Nephi	PROPN	_	_	13	nmod	_	_
 16	;	;	PUNCT	_	_	28	punct	_	_
-17	for	for	ADP	_	_	18	case	_	_
+17	for	for	SCONJ	_	_	28	mark	_	_
 18	behold	behold	INTJ	_	_	28	discourse	_	_
 19	,	,	PUNCT	_	_	18	punct	_	_
 20	upon	upon	ADP	_	_	21	case	_	_
@@ -879,7 +879,7 @@
 25	our	our	PRON	_	_	26	nmod:poss	_	_
 26	wars	war	NOUN	_	_	23	nmod	_	_
 27	are	be	AUX	_	_	28	aux:pass	_	_
-28	engraven	engrave	VERB	_	_	9	parataxis	_	_
+28	engraven	engrave	VERB	_	_	9	advcl	_	_
 29	,	,	PUNCT	_	_	33	punct	_	_
 30	according	accord	VERB	_	_	33	case	_	_
 31	to	to	ADP	_	_	30	fixed	_	_
@@ -891,7 +891,7 @@
 37	,	,	PUNCT	_	_	39	punct	_	_
 38	or	or	CCONJ	_	_	39	cc	_	_
 39	those	that	PRON	_	_	33	conj	_	_
-40	which	which	PRON	_	_	45	obj	_	_
+40	which	which	PRON	_	_	42	obj	_	_
 41	they	they	PRON	_	_	42	nsubj	_	_
 42	caused	cause	VERB	_	_	39	acl:relcl	_	_
 43	to	to	PART	_	_	45	mark	_	_
