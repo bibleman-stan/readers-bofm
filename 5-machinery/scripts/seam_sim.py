@@ -1923,6 +1923,66 @@ def _speech_advcl_misfire(t, by, kids):
     return shape
 
 
+# SEAM_BAR_SPEECHFRAME_FIX (default off; class ENGINE_BAR_MISFIRES family 2, atu-method gates sec. 23, 2026-12-06; Lane B,
+# m147). Both lenses refuted the speech-frame bar where it read a POSTPOSED speech tag as a frame cut from its content:
+# 2 Ne 3:11 "…my word only, saith the Lord, / but to the convincing them …", 2 Ne 28:32 "…merciful unto them, saith the
+# Lord God, / if they will repent …", 3 Ne 24:10 "…prove me now herewith, saith the Lord of Hosts, / if I will not open …".
+# A tag after the words it attributes is FW-QUOTE's (readers-bofm a34: it joins the line of the words it attributes), not
+# FW-PERFORMATIVE's first-person frame that "begs 'say what?'": what it says is already said, before it. The bar's
+# line-end test (the line ends on say / saith + only its own address or subject words) cannot see that. Under the switch
+# that test stands aside when the parse shows a postposed tag (_postposed_tag), read from structure alone - no word list,
+# no punctuation:
+#   (1) inversion: the speech verb has its own nominal subject AFTER it ("saith the Lord", "said he") - a first-person
+#       "I say unto you" (subject before) is never a tag, and stays FW-PERFORMATIVE's;
+#   (2) the attributed words come first: the verb hangs as parataxis / ccomp on an EARLIER head (the words it tags), or
+#       an earlier clause hangs on it as its ccomp / parataxis ("Wo be unto the Gentiles, saith the Lord");
+#   (3) the tag opens on its verb: nothing of its own before it but that attributed clause (and punctuation);
+#   (4) nothing it says follows the break: the first word after the break is outside the tag's whole subtree. A pre-posed
+#       frame whose quotation the parse hangs on it ("for thus saith the Lord, / except ye repent I will visit", Alma 8:29:
+#       visit ccomp>saith) fails (4) and keeps the bar - whether such a quotation stands is direct_quote's call (FW-QUOTE's
+#       own-speaker test), not this switch's;
+#   (5) the tag does not interrupt its host: if the words after the break still belong to the tagged head, the branch of
+#       that head holding them is a new unit of it (conj, advcl, parataxis) - "my word only, saith the Lord, / but to the
+#       convincing" (conj), "merciful unto them, saith the Lord God, / if they will repent" (advcl). A tag set between a
+#       frame and what the frame requires keeps the bar as before: "for I perceive, saith the Lord, / that there are many"
+#       (Hel 13:12, ccomp), "a choice land, saith God unto me, / above all other lands" (2 Ne 10:19) - the first reach
+#       showed both, and the gate ruled neither.
+# The parataxis branch of the bar is untouched: there the words after the break are the verb's own parataxis by construction.
+SPEECHFRAME_FIX = os.environ.get("SEAM_BAR_SPEECHFRAME_FIX", "0") == "1"
+SPEECHFRAME_FIX_LOG = set()   # (verse, band, "tag words / next words"): every site the bar stood aside at
+
+
+def _postposed_tag(vb, w2, by, kids):
+    """SEAM_BAR_SPEECHFRAME_FIX: True when speech verb vb, ending the line before the break, is a postposed tag - tests
+    (1)-(4) above."""
+    if vb is None or not str(vb.id).isdigit() or by.get(int(vb.id)) is not vb:
+        return False
+    k = int(vb.id)
+    kv = kids.get(k, [])
+    rel_ = lambda j: (by[j].deprel or "").split(":")[0]
+    if not any((by[c].deprel or "").startswith("nsubj") and c > k for c in kv):                    # (1)
+        return False
+    tagged = [c for c in kv if c < k and rel_(c) in ("ccomp", "parataxis")]
+    if not ((rel_(k) in ("parataxis", "ccomp") and vb.head and 0 < int(vb.head) < k) or tagged):   # (2)
+        return False
+    if any(c < k and c not in tagged and by[c].upos != "PUNCT" for c in kv):                      # (3)
+        return False
+    w2w = [x for x in w2 if x.upos != "PUNCT" and str(x.id).isdigit() and by.get(int(x.id)) is x]
+    if not w2w or int(w2w[0].id) in _sub_ids(k, kids):                                          # (4)
+        return False
+    # (5) the tag does not interrupt its host: where the words after the break still belong to the tagged head, the branch
+    # of that head holding them opens a new unit of it - a coordinated member, an adverbial clause or parataxis
+    host = int(vb.head) if rel_(k) in ("parataxis", "ccomp") and vb.head and 0 < int(vb.head) < k else max(tagged)
+    b0, path = int(w2w[0].id), []
+    j, seen = b0, set()
+    while j in by and j not in seen and j != host:
+        seen.add(j); path.append(j)
+        j = int(by[j].head or 0)
+    if j != host:
+        return True                    # the words after the break lie outside the tagged head: a new unit
+    return rel_(path[-1]) in ("conj", "advcl", "parataxis")
+
+
 def _anacoluthon(v_, by, kids, span):
     """SEAM_G4_ANAC: the token opening the resumption when verb v_ has a dislocated topic resumed by its own subject -
     (a) a first nominal before the verb, (b) a contentful aside (a clause or participle of 3+ words, on the topic or on
@@ -2313,7 +2373,12 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             and all(x.upos in ("ADP", "PRON", "PUNCT", "PROPN", "DET", "NOUN") for x in w1[w1.index(verbs[-1]) + 1:]) \
             and (OLD_BARS or not said_slot_filled(verbs[-1], w1, w2, by, kids))             and not direct_quote(verbs[-1], w1, w2, by, kids, wts=wts) \
             and not (SPEECH_ADJ and _adverbial_unit(t, by, kids)) and not _w121(verbs[-1], wts):
-        return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
+        # SEAM_BAR_SPEECHFRAME_FIX: a postposed tag ("…, saith the Lord, / but …") has said what it says - FW-QUOTE / a34
+        if SPEECHFRAME_FIX and _postposed_tag(verbs[-1], w2, by, kids):
+            SPEECHFRAME_FIX_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                                     " ".join(x.form or "" for x in w1[-5:]) + " / " + " ".join(x.form or "" for x in w2[:4])))
+        else:
+            return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
     if first2 in ("as", "that", "than") and len(w1) >= 2 and ((w1[-2].form or "").lower() in DEGREE or last in DEGREE) \
             and not (W156 and first2 == "that" and w156_straddle(i, by, kids)):
         # SEAM_W156 (w156 (b)): a degree so / such … that read from the tree is a weight, not this bar (score)
@@ -11959,6 +12024,52 @@ def calibrate_new(get):
             on_ = adv_(bk_, cv_, band_, True)
             assert line_ in on_, f"calibration: SEAM_SPEECH_ADVCL must-not - {bk_} {cv_} ({band_}) keeps '/ {line_}' ({on_})"
         SPEECH_ADVCL_LOG.clear()
+    # SEAM_BAR_SPEECHFRAME_FIX (ENGINE_BAR_MISFIRES family 2; atu-method gates sec. 23, both lenses refuted the bar):
+    # must-not - the three postposed tags keep their published break: score() no longer bars the seam after the tag, the
+    # switch logs it as a postposed tag, and the read-aloud build opens a line there (the band the gate read); the switch-off
+    # bar is shown to fire there first, so the must-not tests the switch and not an absent bar.
+    # must-find - a pre-posed frame keeps the bar: 1 Ne 15:12 "Behold, I say unto you, / that the house of Israel" (first
+    # person, subject before: never a tag; under SEAM_W121 w121 (b)'s join weight instead, as SEAM_SPEECH_ADVCL asserts), and
+    # Alma 8:29 "for thus saith the Lord, / except ye repent I will visit" - inverted, but its quotation hangs on it (visit
+    # ccomp>saith, test (4)), so it is not read as a tag and the switch leaves its seam as it finds it
+    if SPEECHFRAME_FIX:
+        def sf_(bk, cv, before, at, on):
+            was_ = SPEECHFRAME_FIX
+            try:
+                globals()["SPEECHFRAME_FIX"] = on
+                SPEECHFRAME_FIX_LOG.clear()
+                return seam_why(bk, cv, before, at), set(SPEECHFRAME_FIX_LOG)
+            finally:
+                globals()["SPEECHFRAME_FIX"] = was_
+        barred_ = lambda r: any(x[0] is None and any("speech frame is cut" in w for w in x[2]) for x in r)
+        for bk_, cv_, before_, at_ in (("2nephi", (3, 11), "saith the Lord, ", "but to the convincing"),
+                                       ("2nephi", (28, 32), "saith the Lord God, ", "if they will repent"),
+                                       ("3nephi", (24, 10), "saith the Lord of Hosts, ", "if I will not open")):
+            key_ = f"{bk_} {cv_[0]}:{cv_[1]}"
+            off_, _l = sf_(bk_, cv_, before_, at_, False)
+            assert off_ and barred_(off_), \
+                f"calibration: SEAM_BAR_SPEECHFRAME_FIX - {key_} '/ {at_}' must be speech-frame barred without the switch ({off_})"
+            on_, log_ = sf_(bk_, cv_, before_, at_, True)
+            assert on_ and not barred_(on_) and any(r[0] == key_ for r in log_), \
+                f"calibration: SEAM_BAR_SPEECHFRAME_FIX must-not - {key_} '{before_.strip()} / {at_}' is a postposed tag, not " \
+                f"a frame cut from its content ({on_}; {sorted(log_)})"
+            out_ = [al(x) for x in sim_(bk_, cv_, "oral")[0]]
+            assert any(x.startswith(al(at_)) for x in out_), \
+                f"calibration: SEAM_BAR_SPEECHFRAME_FIX must-not - {key_} (oral) keeps its published break '/ {at_}' ({out_})"
+        on_, log_ = sf_("1nephi", (15, 12), "I say unto you, ", "that the house of Israel", True)
+        assert on_ and not log_ and all((x[0] is None and "speech frame is cut" in x[2][0])
+                                        or (W121 and any("w121 (b)" in w for w in x[2])) for x in on_), \
+            f"calibration: SEAM_BAR_SPEECHFRAME_FIX must-find - 1 Ne 15:12's pre-posed 'I say unto you, / that' keeps the " \
+            f"speech-frame bar (or, under SEAM_W121, w121 (b)'s join weight) ({on_}; {sorted(log_)})"
+        on_, log_ = sf_("alma", (8, 29), "thus saith the Lord, ", "except ye repent", True)
+        off_, _l = sf_("alma", (8, 29), "thus saith the Lord, ", "except ye repent", False)
+        assert not log_ and [x[:2] + (list(x[2]),) for x in on_] == [x[:2] + (list(x[2]),) for x in off_], \
+            f"calibration: SEAM_BAR_SPEECHFRAME_FIX must-find - Alma 8:29's pre-posed 'thus saith the Lord, / except' is no " \
+            f"postposed tag (its quotation hangs on it) ({on_} / {off_}; {sorted(log_)})"
+        SPEECHFRAME_FIX_LOG.clear()
+        print("calibration: SEAM_BAR_SPEECHFRAME_FIX - must-not 2 Ne 3:11, 2 Ne 28:32, 3 Ne 24:10 keep their published break "
+              "after the tag (bar fires switch-off, stands aside switch-on, oral build opens the line); must-find 1 Ne 15:12 "
+              "'I say unto you, / that' keeps the bar, Alma 8:29 'thus saith the Lord, / except' is no postposed tag - pass")
     # SEAM_SLOT_FILLED (ledger COMPLEMENT_BAR_SLOT_FILLED): must-find 1 Ne 10:9 (Stan's pinned line; asserted on the engine's
     # own output, read-aloud band) - "said he should baptize with water; / even that he should baptize the Messiah with water"
     # opens at an S-b seam the complement bar no longer bars. Must-not: a single content clause after its verb keeps its bar
@@ -14841,7 +14952,8 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"),
+                           ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -15117,7 +15229,7 @@ def main():
     for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG, W144_REVIEW,
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, SPEECHFRAME_FIX_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -15244,6 +15356,11 @@ def main():
         rows = sorted({r for r in SPEECH_ADVCL_LOG if r[0]}, key=str)
         (out_dir / "speech-advcl-misfires.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_SPEECH_ADVCL: an as-clause kept as the frame's (shapes a / b / c) at {len(rows)} sites in {len({r[0] for r in rows})} verses")
+    if SPEECHFRAME_FIX:
+        rows = sorted({r for r in SPEECHFRAME_FIX_LOG if r[0]}, key=str)
+        (out_dir / "speechframe-fix.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_BAR_SPEECHFRAME_FIX: the speech-frame bar stood aside for a postposed tag at {len(rows)} sites in "
+              f"{len({r[0] for r in rows})} verses (speechframe-fix.txt)")
     if SLOT_FILLED:
         rows = sorted({r for r in SLOT_FILLED_LOG if r[0]}, key=str)
         (out_dir / "slot-filled.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
