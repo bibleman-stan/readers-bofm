@@ -2201,7 +2201,11 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # apodosis seam "/ surely these things" inside the quotation (as at 3 Ne 10:15)
     if rel == "parataxis" and gov is not None and (gov.lemma or "").lower() in SAYKNOW             and not direct_quote(gov, w1, w2, by, kids, t, wts=wts) \
             and not _w121(gov, wts) and (not FRAME_ON_LINE or any(x is gov for x in w1)):
-        return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
+        # SEAM_PARA_FRAME: a frame verb whose nominal object precedes the parataxis has its complement - no bar here
+        if PARA_FRAME and para_slot_filled(gov, t, by, kids):
+            PARA_FRAME_LOG.add((CURRENT_VERSE or "", gov.form or "", t.form or ""))
+        else:
+            return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
     if rel in ("advcl", "acl") and gov is not None and (gov.lemma or "").lower() in SAYKNOW and any(
             (by[k].form or "").lower() == "that" and (by[k].deprel or "") == "mark" for k in kids[int(t.id)]) \
             and not (PURPOSE_EXEMPT and is_purpose_that(t, by, kids)) and not _w121(gov, wts, indirect=True):
@@ -4302,6 +4306,13 @@ def score(v, a, o, b, tys, s, i):
     bar = grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts)
     if bar:
         return None, 0, [bar]
+    # SEAM_GAP_FLOOR (FW-TEST-FWD, m37 (b); FW-BAR-CLOSURE): no line opens on a single remnant of a gapped clause
+    if GAP_FLOOR:
+        gk_ = gap_single_remnant(h, by, kids)
+        if gk_:
+            GAP_FLOOR_LOG.add((CURRENT_VERSE or "", t.form or "", gk_))
+            return None, 0, ["[grammar FW-TEST-FWD m37 (b)] a single remnant of a gapped clause is a coordinated phrase, not a "
+                             "closed clause (and also the sword girded about my loins)"]
     # SEAM_W99 (l.79 / l.80): a measure is never cut from its before / after; a defining before / after on a time noun is
     # barred inside its clause, and leans to join where it ends its clause
     # W102 AT-1 bars (atu-method 2026-12-04): l.75 complement, l.73 complex preposition, l.35 restrictive name, l.79 shared name
@@ -4741,6 +4752,148 @@ W102_FALLBACK = Counter()
 W102_MULTI = {}           # words the CMU lists with more than one syllable count (first-listed taken)
 W102_REVIEW_BROAD = set()  # diagnostic: verses the verse-wide key would hold
 W102_REVIEW = set()       # w102 (2): verses past the bound in an "it came to pass" sentence, kept for review (not force-split)
+# SEAM_OUTER_ATU (default off; the fold re-gate's held verses Mormon 3:4 and Alma 52:19, 2-evidence/fold-regate-held-traces-
+# 2026-12-05.md): FW-SIZE-OUTER as w103 (d) / w134 (a) amended it - past the bound the line splits "only at a licensed, guarded
+# seam where both parts predicate and close, each a complete ATU"; "where no such seam exists, the line stays long and goes to
+# review with its published layout kept (m41)". The engine's forced split took ANY licensed seam past the bound: a cut inside a
+# subject series (Alma 52:19 "…, Moroni and Teancum / and many of the chief captains held") and, with none left, a long line
+# published without review (Mormon 3:4, 27 words / 38 syllables). Past the bound means past the engine's forced length (the
+# 25-word proxy) AND past the canon's 35 syllables (the frame-marker not counted): a line between the two keeps the proxy's
+# forced split, as W102 (B) does (Stan's Mosiah 18:9 line holds so). A trailing to-infinitive adjunct is not open until w135
+# rules whether a trailing infinitive of purpose is a complete part (FW-SIZE-OUTER: Omni 1:2, Mormon 4:1 wait on w135)
+OUTER_ATU = os.environ.get("SEAM_OUTER_ATU", "0") == "1"
+OUTER_REVIEW = set()      # (verse, band): a line past the bound with no complete-ATU seam - review, published layout kept
+OUTER_SHUT = set()        # (verse, band, offset): a licensed seam past the bound that is not open (diagnostic)
+
+
+def outer_open(v, a, o, b, s, i):
+    """SEAM_OUTER_ATU: past the outer bound, is the seam at offset o open - do both parts predicate? Each part must hold a
+    predicate of its own at its top: a verb, a main-verb auxiliary, or a head with its own copula, whose head is not in the
+    same part (it attaches across the seam, or is the root). A part whose only verbs sit inside a phrase it holds - a subject
+    with its relative ("those who were desirous …, / were angry"), an appositive with one ("such an one as never had been
+    known") - predicates nothing, nor does a part with no verb ("…, Moroni and Teancum / and many …", "/ or in the city of
+    Lehi-Nephi"). A second part whose top predicates are all to-infinitives with no subject is not open while w135 asks
+    whether a trailing infinitive of purpose is a complete part (an advcl infinitive; a coordinated one is a member)."""
+    trees = {}
+    for s_ in v.sents:
+        by_, kids_, _sp = sp._tree(s_)
+        for y in s_:
+            trees[id(y)] = (by_, kids_)
+
+    def tops(toks):
+        ids = {id(x) for x in toks}
+        out = []
+        for x in toks:
+            if x.upos == "PUNCT" or id(x) not in trees:
+                continue
+            by_, kids_ = trees[id(x)]
+            r_ = (x.deprel or "").split(":")[0]
+            k_ = int(x.id) if str(x.id).isdigit() else None
+            if k_ is None:
+                continue
+            pred = x.upos == "VERB" or (x.upos == "AUX" and r_ not in ("aux", "cop")) or any(
+                (by_[c].deprel or "").split(":")[0] == "cop" for c in kids_.get(k_, []))
+            if pred and _frame_verb(x, by_, kids_):
+                continue                # the a73 frame-marker predicates nothing of its own (FW-SIZE-FRAMECOUNT)
+            if r_ == "orphan":
+                pred = False            # a remnant of a gapped clause, not a clause head ("to be of the devil", Moroni 7:14)
+            hx = by_.get(int(x.head)) if x.head and str(x.head).isdigit() else None
+            if not pred and r_ == "conj" and hx is not None and hx.upos in ("VERB", "AUX") and any(
+                    (by_[c].deprel or "").split(":")[0] in _GAP_TWO for c in kids_.get(k_, [])):
+                pred = True             # a gapped conjoin with a second remnant: closed by ellipsis restoration (FW-TEST-FWD)
+            hd = by_.get(int(x.head)) if x.head and str(x.head).isdigit() else None
+            # the clause a frame-marker frames is the top of its part ("And it came to pass that I beheld …", 1 Ne 11:25)
+            if pred and (hd is None or id(hd) not in ids or _frame_verb(hd, by_, kids_)):
+                out.append((x, by_, kids_))
+        return out
+    left, right = tops(v.toks(a, o)), tops(v.toks(o, b))
+    if not left or not right:
+        return False
+
+    def infinitive(x, by_, kids_):
+        # a trailing infinitive ADJUNCT (advcl: purpose) - not a coordinated infinitive member ("and to stand as witnesses",
+        # Mosiah 18:9, conj) nor a complement (xcomp, barred anyway)
+        ks = kids_.get(int(x.id), [])
+        return (x.deprel or "").split(":")[0] == "advcl" and any((by_[k].form or "").lower() == "to" and (by_[k].deprel or "").split(":")[0] == "mark" for k in ks)             and not any((by_[k].deprel or "").split(":")[0] in ("nsubj", "expl") for k in ks)
+    return not all(infinitive(*r) for r in right)   # w135: review until ruled
+
+
+def _frame_verb(x, by_, kids_):
+    """SEAM_OUTER_ATU: x is the a73 frame-marker's verb - "(it) came / shall come (to pass)", the verb with an expletive "it"
+    and a "to pass" complement, or that "pass" - which frames the clause after it and predicates nothing of its own, so a part
+    holding only the frame and a fronted frame phrase does not predicate ("a frame never leaves its main clause",
+    FW-SIZE-OUTER; Alma 1:2's D3_INSIDE must-join)."""
+    def is_frame(k):
+        ks = kids_.get(k, [])
+        return any((by_[c].deprel or "") == "expl" and (by_[c].form or "").lower() == "it" for c in ks)             and any((by_[c].deprel or "").split(":")[0] == "xcomp" and (by_[c].lemma or "").lower() == "pass" for c in ks)
+    k_ = int(x.id)
+    if is_frame(k_):
+        return True
+    return (x.lemma or "").lower() == "pass" and (x.deprel or "").split(":")[0] == "xcomp" and x.head         and int(x.head) in by_ and is_frame(int(x.head))
+
+
+# SEAM_GAP_FLOOR (default off; the fold re-gate's held verses 4 Ne 1:14 and 1 Ne 19:24): FW-TEST-FWD's gapping floor (m37 (b))
+# as a closure bar (FW-BAR-CLOSURE: "gapping restoration" is a closure test that bars). A conjunct that is a single remnant
+# of a gapped clause "is a coordinated phrase, not a closed clause" (1 Ne 4:21 "and also the sword girded about my loins"), so
+# no line opens on it: the parse audit's corrected trees hang such a remnant as a non-clausal conj (i) directly on the verb
+# whose clause it continues (UD's promotion of the remnant: 4 Ne 1:14 "the seventy and first year passed away, / and also the
+# seventy and second year", year conj>passed), or (ii) on an argument of a predicate that stands between them (1 Ne 19:24
+# "that ye may have hope / as well as your brethren from whom ye have been broken off", brethren conj>ye, with "have"
+# between). A conjunct with an orphan dependent has two remnants and is FW-TEST-FWD's closed elliptical clause (SEAM_ORPHAN_GAP's).
+# The exception stays: the remnant AND its parallel member each carry a clause of their own (Mosiah 18:2); a remnant heavy only
+# because a clause trails off it still joins (1 Ne 15:14)
+# SEAM_PARA_FRAME (default off; the fold re-gate's held 1 Ne 19:24): the speech-frame bar's parataxis branch (grammar_bar)
+# reads any parataxis under a speech / perception / knowing verb as what the verb says. The parse audit relabels asyndetic
+# clause conjuncts conj -> parataxis (PARSE_ASYNDETIC_CLAUSE_CONJ), so a clause set beside a frame verb whose object slot is
+# already filled now reads as its content: 1 Ne 19:24 "Hear ye the words of the prophet, ye who are …, a branch …; / hear ye
+# the words of the prophet, …" (hear parataxis>Hear, the first verb's object 'words' before it) was barred, and with it every
+# seam of a 40-word line. FW-BAR-COMP bars a cut between a verb and "a complement it requires": a verb whose object (a noun)
+# stands before the parataxis has its complement, as said_slot_filled reads a ccomp-less frame (1 Ne 7:16)
+PARA_FRAME = os.environ.get("SEAM_PARA_FRAME", "0") == "1"
+PARA_FRAME_LOG = set()     # (verse, frame verb, parataxis verb)
+
+
+def para_slot_filled(gov, t, by, kids):
+    """SEAM_PARA_FRAME: the frame verb gov has its complement - a nominal object, or a content clause (ccomp) - standing
+    between it and the parataxis t ("ye also know that an angel hath spoken unto you; / wherefore can ye doubt?", 1 Ne 4:3)."""
+    g_ = int(gov.id)
+    return any(((by[k].deprel or "").split(":")[0] == "obj" and by[k].upos in ("NOUN", "PROPN")
+                or (by[k].deprel or "").split(":")[0] == "ccomp") and g_ < k < int(t.id) for k in kids.get(g_, []))
+
+
+GAP_FLOOR = os.environ.get("SEAM_GAP_FLOOR", "0") == "1"
+GAP_FLOOR_LOG = set()     # (verse, conjunct form, kind)
+_GAP_TWO = ("cop", "nsubj", "csubj", "expl", "aux", "orphan", "advcl", "obl", "obj", "iobj", "xcomp", "ccomp")
+
+
+def gap_single_remnant(h, by, kids):
+    """SEAM_GAP_FLOOR: 'i' / 'ii' when token h is a conjunct that is a single remnant of a gapped clause (see above), else None."""
+    t = by.get(h)
+    rel_ = lambda k: (by[k].deprel or "").split(":")[0]
+    if t is None or rel_(h) != "conj" or not t.head or int(t.head) not in by or t.upos in ("VERB", "AUX"):
+        return None
+    # a clause of its own (copula, subject, auxiliary), or a second remnant: UD's orphan, or a dependent only a predicate takes
+    # hung on the remnant (an adverbial clause or adjunct, an object, a clausal complement: "and this / because they would not
+    # hearken", Mosiah 16:2; "yea, how quick to do iniquity", Alma 46:8) - FW-TEST-FWD's closed elliptical clause
+    if any(rel_(c) in _GAP_TWO for c in kids.get(h, [])):
+        return None
+    gv = by[int(t.head)]
+    g_ = int(gv.id)
+    if gv.upos in ("VERB", "AUX") and g_ < h:
+        kind, par = "i", [c for c in kids.get(g_, []) if rel_(c) in ("nsubj", "obj", "iobj", "obl") and c < h]
+    elif rel_(g_) in ("nsubj", "obj", "iobj") and gv.head and int(gv.head) in by and g_ < int(gv.head) < h \
+            and by[int(gv.head)].upos in ("VERB", "AUX"):
+        kind, par = "ii", [g_]
+    else:
+        return None
+
+    def clause_of_own(k):
+        return any(rel_(c) in ("acl", "parataxis") for c in kids.get(k, []))
+    if clause_of_own(h) and any(clause_of_own(k) for k in par):
+        return None                     # two parallel heavy members (Mosiah 18:2)
+    return kind
+
+
 _SYL_CACHE = {}
 
 
@@ -4938,6 +5091,10 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         # from w59 (a) (atu-method 2026-12-04), retired when the in-bound classes ship (A21_JD_ON_CORRELATIVE,
         # CLAUSE_FRAME_TYPED_SD, A21_EXCEPTIONS_NOT_BUILT, the M119 "for I know" gap, CONJ_CLAUSE, G4's own-content aside):
         # the lenses found those joins only because the proxy had been hiding them
+    # SEAM_OUTER_ATU: the canon's bound is 35 syllables (FW-SIZE-OUTER; the frame-marker not counted); a line past the 25-word
+    # proxy but within 35 syllables keeps the proxy's forced split (the interim W102 (B) departure - Stan's Mosiah 18:9 line,
+    # 26 words / 31 syllables, splits "…ye may be in, / even until death" only so)
+    outer_past = OUTER_ATU and p is None and line_syllables(span_words) > W102_SYL
     sa_under = SA_ON("under") and p == 0          # m87: under the span only clause seams are tried
     if (p == 0 and not sa_under) or depth > 12:
         return [(a, b, None)]
@@ -4961,6 +5118,10 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         # any seam - licensed, guarded, scored; the blanket refusal that stood here is dropped)
         sc, rank, why = score(v, a, o, b, tys, s, i)
         if sc is None:
+            continue
+        # SEAM_OUTER_ATU (FW-SIZE-OUTER, w134 (a)): past the bound only a seam where both parts predicate is open
+        if outer_past and not outer_open(v, a, o, b, s, i):
+            OUTER_SHUT.add((CURRENT_VERSE, CURRENT_BAND, o))
             continue
         if frame_end:
             sc -= A73_PEN; why = why + [f"[default a73, w66 (1)] the line ends on the frame (-{A73_PEN})", "W57D_KEEP"]
@@ -4989,6 +5150,8 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         if best[1] != plain[1]:
             REL_END_LOG.add((CURRENT_VERSE, CURRENT_BAND))
     if best is None:
+        if outer_past:
+            OUTER_REVIEW.add((CURRENT_VERSE, CURRENT_BAND))   # FW-SIZE-OUTER: no complete-ATU seam - review, layout kept
         return [(a, b, None)]
     (_k, o, sc, why, s, i, tys) = best
     d57 = w57d_decide(sc, p, why, tys, text_words, band) if W57D != "0" else "score"
@@ -7735,6 +7898,102 @@ def calibrate_new(get):
             if fx_:
                 calib_shape_note(get, bk, cv, "commit", "SEAM_LINE_END's must-not (known gap)")
         globals()["CURRENT_VERSE"] = None
+    # the fold re-gate's held verses (2-evidence/fold-regate-held-traces-2026-12-05.md): one helper for the three switches -
+    # the read-aloud / silent layout of a verse with one switch set on or off, the others as the run has them
+    def fr_run(bk, cv, band, name, on):
+        was = globals()[name]
+        globals()[name] = on
+        globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+        try:
+            return [x.strip() for x in simulate(*get(bk, cv), band)[0]]
+        finally:
+            globals()[name] = was
+            globals()["CURRENT_VERSE"] = None
+
+    def fr_seam(bk, cv, before):
+        """(types, score result) of every candidate seam right before `before` (the verse as one line)"""
+        lines_, sents_ = get(bk, cv)
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+        try:
+            v_ = Verse([j_], sents_)
+            o_ = len(al(j_[:j_.index(before)]))
+            return [(ty, score(v_, 0, o, len(al(j_)), ty, s_, i_)) for o, ty, s_, i_ in v_.cands if o == o_]
+        finally:
+            globals()["CURRENT_VERSE"] = None
+    # SEAM_OUTER_ATU (FW-SIZE-OUTER, w134 (a)). Must-find: Alma 52:19 - past the bound the forced split no longer cuts the subject
+    # series ("…, Moroni and Teancum / and many of the chief captains held"); with no complete-ATU seam left the verse goes to
+    # review. Mormon 3:4 - its 27-word / 38-syllable line has no open seam (the relative's seam is [undecided]) and goes to review.
+    # Must-not: a past-bound seam with a predicate on each side stays open - Alma 52:19's 51-word input line still splits first
+    # at "/ or that they might by some means flatter them" (S-a, *held* and *flatter* each predicate), as without the switch;
+    # and Mosiah 7:1 still "splits at its clause seam" (FW-SIZE-OUTER's own example: "/ he was desirous to know"). Stan's Mosiah
+    # 18:9 must-keep ("…ye may be in, / even until death") holds: its 26-word line is 31 syllables, within the bound
+    if OUTER_ATU:
+        for band in BANDS:
+            out_ = fr_run("alma", (52, 19), band, "OUTER_ATU", True)
+            assert not any(x.endswith("Moroni and Teancum") for x in out_), \
+                f"calibration: SEAM_OUTER_ATU - Alma 52:19 must not cut its subject series past the bound ({band}: {out_})"
+            assert any(x.startswith("or that they might by some means flatter them") for x in out_), \
+                f"calibration: SEAM_OUTER_ATU - Alma 52:19 must keep its open clause seam '/ or that they might' ({band}: {out_})"
+            assert ("alma 52:19", band) in OUTER_REVIEW, f"calibration: SEAM_OUTER_ATU - Alma 52:19 ({band}) must go to review"
+            fr_run("mormon", (3, 4), band, "OUTER_ATU", True)
+            assert ("mormon 3:4", band) in OUTER_REVIEW, f"calibration: SEAM_OUTER_ATU - Mormon 3:4 ({band}) must go to review"
+            # a gapped conjoin with two remnants predicates by ellipsis restoration (UD orphan): Moroni 7:14 opens on "or that
+            # which is good … to be of the devil" whole, never on the orphan's "/ and of God to be of the devil" (a first build)
+            out_ = fr_run("moroni", (7, 14), band, "OUTER_ATU", True)
+            assert not any(x.startswith("and of God to be of the devil") for x in out_), \
+                f"calibration: SEAM_OUTER_ATU - Moroni 7:14 ({band}) must not open a line on a gapped clause's remnant ({out_})"
+            out_ = fr_run("mosiah", (7, 1), band, "OUTER_ATU", True)
+            assert any(x.startswith("he was desirous to know") for x in out_), \
+                f"calibration: SEAM_OUTER_ATU - Mosiah 7:1 ({band}) must split at its clause seam ({out_})"
+        for x in [x for x in OUTER_REVIEW if x[0] in ("alma 52:19", "mormon 3:4", "mosiah 7:1", "moroni 7:14")]:
+            OUTER_REVIEW.discard(x)      # calibration probes leave no review rows
+        OUTER_SHUT.clear()
+    # SEAM_GAP_FLOOR (FW-TEST-FWD m37 (b)). Must-find: 4 Ne 1:14 "and also the seventy and second year" (one remnant, year
+    # conj>passed) opens no line; 1 Ne 19:24 "as well as your brethren from whom ye have been broken off" (one remnant, brethren
+    # conj>ye past "have"; heavy only by its trailing relative) opens no line. Must-not: 2 Ne 15:20's gapped conjoins with two
+    # remnants ("and sweet for bitter") keep their licence - no GAP_FLOOR bar there
+    if GAP_FLOOR:
+        for bk, cv, before in (("4nephi", (1, 14), "and also the seventy and second year"),
+                               ("1nephi", (19, 24), "as well as your brethren")):
+            r_ = fr_seam(bk, cv, before)
+            assert r_ and all(x[1][0] is None and "single remnant" in x[1][2][0] for x in r_), \
+                f"calibration: SEAM_GAP_FLOOR must bar {bk} {cv} '/ {before}' ({r_})"
+            for band in BANDS:
+                out_ = fr_run(bk, cv, band, "GAP_FLOOR", True)
+                assert not any(x.startswith(before) for x in out_), \
+                    f"calibration: SEAM_GAP_FLOOR - {bk} {cv} ({band}) must not open a line on '{before}' ({out_})"
+        r_ = fr_seam("2nephi", (15, 20), " and sweet for bitter")
+        assert r_ and not any(x[1][0] is None and "single remnant" in " ".join(x[1][2]) for x in r_), \
+            f"calibration: SEAM_GAP_FLOOR - 2 Ne 15:20's two-remnant gapped conjoin keeps its licence ({r_})"
+        GAP_FLOOR_LOG.clear()
+    # SEAM_PARA_FRAME (FW-BAR-COMP). Must-find: 1 Ne 19:24 "/ hear ye the words of the prophet, which were written" - the first
+    # "Hear" has its object ('the words of the prophet') before the parataxis, so the seam is not barred, and the read-aloud
+    # layout opens a line there. Must-not (planted): the same tree with the first verb's object taken away ('words' re-hung as an
+    # obl) leaves the frame's slot open, and the bar holds on its parataxis
+    if PARA_FRAME:
+        r_ = fr_seam("1nephi", (19, 24), "hear ye the words of the prophet, which")
+        assert r_ and all(x[1][0] is not None for x in r_), \
+            f"calibration: SEAM_PARA_FRAME - 1 Ne 19:24 '/ hear ye the words of the prophet' must not be barred ({r_})"
+        out_ = fr_run("1nephi", (19, 24), "oral", "PARA_FRAME", True)
+        assert any(x.startswith("hear ye the words of the prophet, which") for x in out_), \
+            f"calibration: SEAM_PARA_FRAME - 1 Ne 19:24 must open a line on 'hear ye the words of the prophet' ({out_})"
+        import copy as _copy
+        lines_, sents_ = get("1nephi", (19, 24))
+        sents_ = _copy.deepcopy(sents_)
+        by_ = {int(x.id): x for x in sents_[0] if str(x.id).isdigit()}
+        assert (by_[9].form, by_[12].form, by_[36].form) == ("Hear", "words", "hear") and by_[12].deprel == "obj" \
+            and int(by_[36].head) == 9, "calibration: SEAM_PARA_FRAME - 1 Ne 19:24's tree moved (re-anchor the planted must-not)"
+        by_[12].deprel = "obl"
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = "1nephi 19:24"
+        v_ = Verse([j_], sents_)
+        o_ = len(al(j_[:j_.index("hear ye the words of the prophet, which")]))
+        r_ = [score(v_, 0, o, len(al(j_)), ty, s_, i_) for o, ty, s_, i_ in v_.cands if o == o_]
+        globals()["CURRENT_VERSE"] = None
+        assert r_ and all(x[0] is None and "speech frame" in x[2][0] for x in r_), \
+            f"calibration: SEAM_PARA_FRAME - planted: a frame verb with no object keeps the bar on its parataxis ({r_})"
+        PARA_FRAME_LOG.clear()
     # SEAM_LINEEND_LONE: the detector fires at each must-find's input break (the 13 published lines of
     # class_size_asyndetic_conj.py part (2), and Hel 2:8 "and how / that", the same class behind a coordinator), and with
     # the switch on no line of the verse ends on the word, in either band; 2 Ne 28:21's yea moves down to "yea, Zion
@@ -9153,6 +9412,13 @@ def calibrate_new(get):
         # "which led to the fountain of living waters, / or to the tree of life"
         globals()["CURRENT_VERSE"] = "1nephi 11:25"
         out = simulate(*get("1nephi", (11, 25)), "oral")[0]
+        # SEAM_OUTER_ATU: the 38-syllable line's only break is before the coordinated phrase "or to the tree of life", which
+        # predicates nothing, so past the bound it is not open (FW-SIZE-OUTER, w123 (a)) and the verse goes to review with
+        # its published layout - the layout this check keeps - held (2-evidence/fold-regate-held-traces-2026-12-05.md)
+        if OUTER_ATU and ("1nephi 11:25", "oral") in OUTER_REVIEW:
+            pub_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-published" / g._published_target("1nephi").name
+            out = [x.strip() for x in pub_.read_text(encoding="utf-8").split("\n11:25\n", 1)[1].split("\n\n")[0].splitlines()
+                   if x.strip() and not re.fullmatch(r"\d+:\d+", x.strip())]
         assert any(ln.endswith("the fountain of living waters,") for ln in out) and \
             any(ln.startswith("or to the tree of life") for ln in out), \
             f"calibration: SEAM_REL_END must keep 1 Ne 11:25's break inside the relative ({out})"
@@ -9515,6 +9781,9 @@ def main():
         if os.environ.get("SEAM_REACH_MODE", "0") != "1":
             raise
         print(f"REACH MODE - CALIBRATION CONFLICT (a finding, not a pass; later calibrations not run): {e}")
+    # the fold re-gate's three switches: rows a calibration probe left (under whatever CURRENT_VERSE it set) are not the run's
+    for log_ in (OUTER_REVIEW, OUTER_SHUT, GAP_FLOOR_LOG, PARA_FRAME_LOG):
+        log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
         for book, cv in list(ANCHORS_SPLIT):
@@ -9571,8 +9840,21 @@ def main():
     # w102 (2): read-aloud verses kept for review (past the bound in an "it came to pass" verse) - publish_edition holds them
     # at their published lines (their layout is kept until Stan rules w103)
     (out_dir / "review-broad.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W102_REVIEW_BROAD if x[0]) if b == "oral"), encoding="utf-8")
-    (out_dir / "review-held.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W102_REVIEW | W108B_REVIEW if x[0])
-                                                     if b == "oral"), encoding="utf-8")
+    (out_dir / "review-held.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W102_REVIEW | W108B_REVIEW | OUTER_REVIEW
+                                                                                  if x[0]) if b == "oral"), encoding="utf-8")
+    if OUTER_ATU:
+        rows = sorted({v for v, b in OUTER_REVIEW if v and b == "oral"})
+        (out_dir / "outer-review.txt").write_text("".join(f"{v}\n" for v in rows), encoding="utf-8")
+        print(f"SEAM_OUTER_ATU: {len(rows)} verses with a read-aloud line past the bound and no complete-ATU seam (review, "
+              f"layout kept; outer-review.txt); {len({x[:2] for x in OUTER_SHUT if x[0]})} verse-bands had a licensed seam shut")
+    if GAP_FLOOR:
+        rows = sorted({r for r in GAP_FLOOR_LOG if r[0]}, key=str)
+        (out_dir / "gap-floor.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_GAP_FLOOR: a single-remnant conjunct barred a seam at {len(rows)} sites in {len({r[0] for r in rows})} verses")
+    if PARA_FRAME:
+        rows = sorted({r for r in PARA_FRAME_LOG if r[0]}, key=str)
+        (out_dir / "para-frame.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_PARA_FRAME: the parataxis speech-frame bar stood aside at {len(rows)} sites in {len({r[0] for r in rows})} verses")
     if W108B:
         (out_dir / "w108b-review.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W108B_REVIEW if x[0]) if b == "oral"),
                                                   encoding="utf-8")
