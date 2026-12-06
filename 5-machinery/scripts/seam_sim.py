@@ -1968,10 +1968,16 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             return ("[grammar] the break before an interrupting adjunct leaves the predicate at a line's end, its postponed "
                     "subject to come (w108 (b) (2), w50)")
     # SEAM_W119 (w119): 'liken' cut from its 'unto' / 'like unto' complement, at the seam that opens the complement - the
-    # parse makes it an obl (case unto) or a clause (mark unto: 1 Ne 22:8 'likened / unto their being nourished')
+    # parse makes it an obl (case unto) or a clause (mark unto: 1 Ne 22:8 'likened / unto their being nourished'). The
+    # bare verb 'liken' carries lemma liken by parse_repair's BOFM-R-LIKEN (3 Ne 14:24 'I will liken him / unto a wise man').
+    # Never across a vocative (FW-ADDRESS): an address standing between the verb and the seam closes on its own line
+    # ('I will liken thee, O house of Israel, / like unto a tame olive tree', Jacob 5:3)
     if W119 and gov is not None and (gov.lemma or "").lower() == "liken" and any(x is gov for x in w1) \
             and (w2[0].form or "").lower() in ("unto", "like") and any(
-                (by[k].form or "").lower() == "unto" and (by[k].deprel or "") in ("case", "mark") for k in kids.get(int(t.id), [])):
+                (by[k].form or "").lower() == "unto" and (by[k].deprel or "") in ("case", "mark") for k in kids.get(int(t.id), [])) \
+            and not any(j in by and ((by[j].deprel or "").split(":")[0] == "vocative"
+                                     or ((by[j].form or "") == "O" and by[j].upos == "INTJ"))
+                        for j in range(int(gov.id) + 1, i)):
         return "[grammar] an obligatory prepositional complement is cut from its verb (w119: likened / unto)"
     # atu-nlp-wiki 6bea26e (seam.md, "Not a seam"): grammar bars cut a head from a word it requires
     # inside a constituent; a stranded coordinator, a stranded negator and m40 are RULED bars; a
@@ -8266,6 +8272,10 @@ def calibrate_new(get):
         if (bk, tuple(cv)) in CALIB_ON_FIXTURE:
             return calib_fixture(bk, cv)
         return _live_get(bk, cv)
+    # BOFM-R-LIKEN (parse_repair, always on): the bare verb "liken" carries lemma liken; the adjective "like" keeps like
+    from parse_repair import calibrate_liken
+    with contextlib.redirect_stderr(io.StringIO()):
+        calibrate_liken(g.parse_book)
     # SEAM_W121 (w121 (b)): a speech frame's content is weighed under a heavy join-default; a cognition frame stays barred
     if W121:
         def w121_at(bk, cv, before, at):
@@ -8308,8 +8318,15 @@ def calibrate_new(get):
             return r_
         r_ = w119_at("1nephi", (22, 8), "it is likened ", "unto their being nourished")
         assert r_ and all(x[0] is None and "w119" in x[2][0] for x in r_), f"calibration: SEAM_W119 - 1 Ne 22:8 must be barred ({r_})"
+        # must-find through the lemma repair (BOFM-R-LIKEN): the bare verb 'liken', lemmatized 'like' by the parser
+        r_ = w119_at("3nephi", (14, 24), "I will liken him ", "unto a wise man")
+        assert r_ and all(x[0] is None and "w119" in x[2][0] for x in r_), f"calibration: SEAM_W119 - 3 Ne 14:24 must be barred ({r_})"
         r_ = w119_at("jacob", (5, 3), "I will liken thee, ", "O house of Israel")
         assert not any("w119" in " ".join(x[2]) for x in r_), f"calibration: SEAM_W119 - Jacob 5:3's address seam is FW-ADDRESS's ({r_})"
+        # must-not: never across a vocative (FW-ADDRESS) - 'I will liken thee, O house of Israel, / like unto a tame olive tree'
+        r_ = w119_at("jacob", (5, 3), "O house of Israel, ", "like unto a tame olive tree")
+        assert r_ and not any("w119" in " ".join(x[2]) for x in r_), \
+            f"calibration: SEAM_W119 - Jacob 5:3 '/ like unto' must be a scored seam that W119 leaves alone (vocative) ({r_})"
     # SEAM_W118: Mormon 3:18 '/ twelve tribes of Israel' carries the join-default; 1 Ne 20:17 (3rd person) does not
     if W118:
         # the live parse hangs 'tribes' as appos of 'ends' (10), not of 'you' (18) - a misparse routed to the parse audit; the
