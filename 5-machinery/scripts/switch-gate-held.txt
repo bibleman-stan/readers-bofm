@@ -806,3 +806,4 @@ ether 14:27
 2nephi 12:5
 alma 51:5
 alma 51:17
+alma 49:20

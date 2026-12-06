@@ -86,7 +86,8 @@
     "SEAM_PAIR_WALK": "1",
     "SEAM_W146_PAIRFIX": "1",
     "SEAM_M119_SITE": "1",
-    "SEAM_W135": "1"
+    "SEAM_W135": "1",
+    "SEAM_ASIDE_STRANDED": "1"
   },
   "holds": {
     "2nephi 24:16": "SEAM_BARE_AUX: only Mosiah 20:1, Hel 2:8, Moroni 6:9 were cleared (atu-method 2026-12-03 20:41); held at published lines",
@@ -111,7 +112,6 @@
     "1nephi 15:11": "SEAM_CONJ_PART hold (atu-method 2026-12-04, m41): w60's tests send this participle to review, and the engine runs a review verdict as a bar (REVIEW_VERDICT_RUNS_AS_BAR, fix owed); published lines kept, listed for the a70 readers",
     "2nephi 31:13": "SEAM_CONJ_PART hold (atu-method 2026-12-04, m41): w60's tests send this participle to review, and the engine runs a review verdict as a bar (REVIEW_VERDICT_RUNS_AS_BAR, fix owed); published lines kept, listed for the a70 readers",
     "mosiah 15:9": "SEAM_CONJ_PART hold (atu-method 2026-12-04, m41): w60's tests send this participle to review, and the engine runs a review verdict as a bar (REVIEW_VERDICT_RUNS_AS_BAR, fix owed); published lines kept, listed for the a70 readers",
-    "alma 36:22": "SEAM_CONJ_PART hold (atu-method 2026-12-04, m41): w60's tests send this participle to review, and the engine runs a review verdict as a bar (REVIEW_VERDICT_RUNS_AS_BAR, fix owed); published lines kept, listed for the a70 readers",
     "alma 10:19": "SEAM_CONJ_PART hold (atu-method 2026-12-04, m41): w60's tests send this participle to review, and the engine runs a review verdict as a bar (REVIEW_VERDICT_RUNS_AS_BAR, fix owed); published lines kept, listed for the a70 readers",
     "2nephi 4:13": "SEAM_D3_INSIDE hold (atu-method 2026-12-04, lenses upheld): the held frame join moves the forced split inside the subject series ('Laman and Lemuel / and the sons of Ishmael'); the clean S-h only after w102 / FORCED_SPLIT_RANK_FIRST",
     "mosiah 13:18": "SEAM_D3_INSIDE hold (atu-method 2026-12-04): the split is forced only by the 25-word proxy (32 syllables); OUTER_BOUND_WORD_PROXY owed",
