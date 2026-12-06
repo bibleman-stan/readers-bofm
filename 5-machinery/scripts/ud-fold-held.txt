@@ -1,7 +1,6 @@
 # UD fold: lines held until gated (atu-method staged fold, 2026-12-05) - one 'book c:v' per line
 1nephi 1:4
 1nephi 1:5
-1nephi 1:8
 1nephi 1:13
 1nephi 1:18
 1nephi 2:1
@@ -29,7 +28,6 @@
 1nephi 11:7
 1nephi 11:36
 1nephi 12:7
-1nephi 13:12
 1nephi 13:28
 1nephi 13:29
 1nephi 13:39
@@ -39,7 +37,6 @@
 1nephi 14:26
 1nephi 14:27
 1nephi 15:11
-1nephi 15:20
 1nephi 15:27
 1nephi 16:23
 1nephi 17:3
@@ -203,7 +200,6 @@ jacob 6:3
 jacob 6:5
 jacob 6:10
 jacob 7:12
-jacob 7:26
 enos 1:3
 enos 1:13
 enos 1:15
@@ -245,7 +241,6 @@ mosiah 4:9
 mosiah 4:11
 mosiah 4:21
 mosiah 4:22
-mosiah 4:24
 mosiah 4:26
 mosiah 5:2
 mosiah 5:5
@@ -271,7 +266,6 @@ mosiah 10:10
 mosiah 11:6
 mosiah 11:8
 mosiah 11:13
-mosiah 11:19
 mosiah 12:21
 mosiah 13:4
 mosiah 13:13
@@ -327,7 +321,6 @@ mosiah 28:6
 mosiah 28:11
 mosiah 29:2
 mosiah 29:7
-mosiah 29:12
 mosiah 29:16
 mosiah 29:36
 mosiah 29:39
@@ -409,13 +402,11 @@ alma 14:28
 alma 16:11
 alma 17:9
 alma 17:29
-alma 17:33
 alma 17:38
 alma 18:16
 alma 18:20
 alma 18:36
 alma 18:43
-alma 19:5
 alma 19:9
 alma 19:10
 alma 19:12
@@ -430,7 +421,6 @@ alma 21:8
 alma 21:17
 alma 21:22
 alma 22:13
-alma 22:19
 alma 22:22
 alma 22:27
 alma 22:29
@@ -484,7 +474,6 @@ alma 36:20
 alma 37:2
 alma 37:23
 alma 37:30
-alma 37:31
 alma 38:3
 alma 38:5
 alma 38:7
@@ -495,7 +484,6 @@ alma 40:3
 alma 40:5
 alma 40:15
 alma 41:13
-alma 41:14
 alma 42:2
 alma 42:20
 alma 42:21
@@ -540,7 +528,6 @@ alma 50:35
 alma 50:38
 alma 50:39
 alma 51:1
-alma 51:6
 alma 51:15
 alma 51:27
 alma 52:5
@@ -566,7 +553,6 @@ alma 57:6
 alma 57:9
 alma 57:28
 alma 58:11
-alma 58:15
 alma 58:22
 alma 58:40
 alma 58:41
@@ -793,7 +779,6 @@ mormon 8:36
 mormon 8:38
 mormon 9:6
 mormon 9:15
-mormon 9:20
 mormon 9:22
 mormon 9:31
 ether 1:33
@@ -837,7 +822,6 @@ ether 14:21
 ether 14:29
 ether 15:4
 ether 15:15
-ether 15:17
 ether 15:18
 moroni 4:3
 moroni 6:5
@@ -866,3 +850,5 @@ moroni 10:8
 moroni 10:21
 moroni 10:22
 moroni 10:34
+mosiah 4:24
+mormon 9:20
