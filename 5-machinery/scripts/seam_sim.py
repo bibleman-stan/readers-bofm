@@ -1620,6 +1620,10 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         hit = w112e_bar(w1, w2, by, kids)
         if hit:
             return hit
+    if W108:
+        hit = w108_bar(w1, w2, by, kids)
+        if hit:
+            return hit
     # SEAM_W119 (w119): 'liken' cut from its 'unto' / 'like unto' complement, at the seam that opens the complement - the
     # parse makes it an obl (case unto) or a clause (mark unto: 1 Ne 22:8 'likened / unto their being nourished')
     if W119 and gov is not None and (gov.lemma or "").lower() == "liken" and any(x is gov for x in w1) \
@@ -3331,6 +3335,112 @@ def w112e_bar(w1, w2, by, kids):
             return ("[grammar] a verb is cut from its prepositional object (w112 (e): preserve … his household / from "
                     "perishing)")
     return None
+
+
+# SEAM_W108 (default off): FW-BAR-COMP "reaches an extraposed subject next to its predicate" (atu-nlp-wiki w108 (b), audited
+# b13d4bc; Stan 2026-12-05: "'it is expedient' or whatever, to me, doesn't pass the 'i am an ATU' bar"): "it is expedient /
+# that …" never breaks, for a that-, to- or if-clause after anticipatory 'it' (Quirk p.89; §18.33 p.1391 "the POSTPONED
+# SUBJECT"). "And it came to pass that" stays w66's. A participant phrase between (a passive's by-agent, an experiencer /
+# beneficiary 'for me', a recipient 'unto me') does not part them (3 Ne 12:27 stays joined); an interrupting adjunct does -
+# that seam is w108 (b) (2)'s, not this bar's. W108_IT: which 'it' is anticipatory - "expl" (the parser's or the audit's
+# label) or "expl+nsubj" (also a subject 'it' whose predicate has no other subject; measured, not ruled)
+W108 = os.environ.get("SEAM_W108", "0") == "1"
+W108_IT = os.environ.get("SEAM_W108_IT", "expl")
+W108_MARKS = ("that", "to", "if")
+W108_CLAUSE_RELS = ("csubj", "advcl", "ccomp", "acl", "xcomp")
+
+
+def w108_site(f, by, kids):
+    """The extraposed-subject construction a clause opened at token f belongs to: (P, C, it, why-not) - P the predicate, C the
+    clause's head, 'it' the anticipatory pronoun; None when f opens no such clause."""
+    t = by.get(f)
+    if t is None or (t.deprel or "") != "mark" or (t.form or "").lower() not in W108_MARKS or not t.head:
+        return None
+    C = int(t.head)
+    if C not in by or (by[C].deprel or "").split(":")[0] not in W108_CLAUSE_RELS or not by[C].head:
+        return None
+    # the clause opens at its mark: nothing of the clause stands before f
+    if any(k < f and by[k].upos != "PUNCT" for k in _sub_ids(C, kids)):
+        return None
+    P = int(by[C].head)
+    if P not in by or P > f:
+        return None
+    rels = lambda k: [(by[c].deprel or "").split(":")[0] for c in kids.get(k, [])]
+    its = [c for c in kids.get(P, []) if (by[c].form or "").lower() == "it" and c < P
+           and ((by[c].deprel or "") == "expl"
+                or (W108_IT == "expl+nsubj" and (by[c].deprel or "").split(":")[0] == "nsubj"
+                    and sum(1 for r in rels(P) if r in ("nsubj", "csubj")) == 1))]
+    if not its:
+        return None
+    # "it came to pass that" / "it shall come to pass that" stays w66's
+    if (by[P].lemma or "").lower() in ("come", "pass") and ((by[C].form or "").lower() == "pass"
+                                                          or any((by[k].form or "").lower() == "pass" for k in range(P, f))):
+        return None
+    return P, C, its[0]
+
+
+def _sub_ids(h, kids):
+    out, st = {h}, list(kids.get(h, []))
+    while st:
+        d = st.pop(); out.add(d); st += kids.get(d, [])
+    return out
+
+
+def w108_adjacent(P, f, by, kids):
+    """Nothing interrupts between the predicate P and the clause opening at f: every word between is P's own (its subtree) and
+    no dependent of P there is an adjunct - a participant (obl:agent; an obl on for / unto / to) does not interrupt."""
+    sub = _sub_ids(P, kids)
+    for j in range(P + 1, f):
+        if j not in by or by[j].upos == "PUNCT":
+            continue
+        if j not in sub:
+            return False
+    for c in kids.get(P, []):
+        if not (P < c < f):
+            continue
+        r = by[c].deprel or ""
+        # a clause of P's own between is no "next to": the postponed subject is the first clause after its predicate
+        # (Alma 11:25 "thy desire that I should deny …, that thou mightest": the later that-clause is no postponed subject)
+        # (a clause: verbal, or with its own mark / subject - not a nominal predicative the parser calls xcomp, "it seemeth
+        # a pity unto me", 3 Ne 3:3; a relative on the predicate noun is part of its phrase, 2 Ne 9:16)
+        if r.split(":")[0] in ("acl", "ccomp", "csubj", "xcomp", "parataxis") and r != "acl:relcl" \
+                and (by[c].upos in ("VERB", "AUX") or any((by[k].deprel or "").split(":")[0] in ("mark", "nsubj")
+                                                          for k in kids.get(c, []))):
+            return False
+        if r.split(":")[0] in ("advmod", "advcl", "obl") and r != "obl:agent":
+            cases = [(by[k].form or "").lower() for k in kids.get(c, []) if (by[k].deprel or "") == "case"]
+            if r.split(":")[0] == "obl" and any(x in ("for", "unto", "to") for x in cases):
+                continue
+            return False
+    return True
+
+
+def w108_cut(x, by, kids):
+    """The construction a seam before token x cuts: a postponed subject clause (opening at its mark f >= x) whose predicate P
+    stands before x, with nothing but P's own non-adjunct material between - so the seam is at the mark itself or inside a
+    participant phrase before it (1 Ne 7:1 "it was not meet for him, / Lehi, that he should take": "the break before it,
+    which leaves the predicate at a line's end, stays barred", FW-BAR-COMP). (P, C, it, f) or None."""
+    for f in sorted(by):
+        if f < x or (by[f].deprel or "") != "mark" or (by[f].form or "").lower() not in W108_MARKS:
+            continue
+        st = w108_site(f, by, kids)
+        if st and st[0] < x and w108_adjacent(st[0], f, by, kids):
+            return st + (f,)
+    return None
+
+
+def w108_bar(w1, w2, by, kids):
+    """The w108 (b) bar: line 1 holds the predicate (after anticipatory 'it') and line 2 its postponed subject clause, with
+    nothing interrupting between (w108_cut)."""
+    ids1 = {int(x.id) for x in w1 if x.id and by.get(int(x.id)) is x}
+    ids2 = [int(x.id) for x in w2 if x.id and by.get(int(x.id)) is x and x.upos != "PUNCT"]
+    if not ids1 or not ids2:
+        return None
+    site = w108_cut(min(ids2), by, kids)
+    if site is None or site[0] not in ids1:
+        return None
+    return ("[grammar] an extraposed subject is cut from its predicate (w108 (b): it may suffice / if I only say; "
+            "Quirk §18.33 the postponed subject)")
 # SEAM_ADV_MARK: an adverbially-marked participle clause is no complement (Moroni 9:9; atu-method 2026-12-04)
 ADV_MARK = os.environ.get("SEAM_ADV_MARK", "0") == "1"
 ADV_SUBORD = {"after", "before", "when", "while", "until", "till", "since", "as", "if", "though", "although", "because", "whilst"}
@@ -6966,6 +7076,52 @@ def calibrate_new(get):
                 assert cp_run(bk, cv, band, True) == cp_run(bk, cv, band, False), \
                     f"calibration: SEAM_CONJ_PART must leave {bk} {cv} ({band}) as without it"
         globals()["CURRENT_VERSE"] = None
+    # SEAM_W108 (w108 (b), atu-method a1b3759): must-change Mosiah 9:10 'of king Laman, / to bring' (joined); 1 Ne 7:1's
+    # break before the participant's appositive 'for him, / Lehi, that he should take' (joined); 3 Ne 12:27 stays joined
+    # (the by-agent a participant); must-not: 'it came to pass that' (1 Ne 7:1's own), a later that-clause past a clause of
+    # the predicate's own (Alma 11:25 'thy desire that I should deny …, that thou mightest'), a planted interrupting adjunct.
+    # Alma 37:12 waits on its parse ('it' nsubj, not expl - sent to the parse audit)
+    if W108:
+        def w108_run(bk, cv):
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            try:
+                return [x.strip() for x in simulate(*get(bk, cv), "oral")[0]]
+            finally:
+                globals()["CURRENT_VERSE"] = None
+        out_ = w108_run("mosiah", (9, 10))
+        assert any("king Laman, to bring my people into bondage" in x for x in out_), f"calibration: SEAM_W108 Mosiah 9:10 ({out_})"
+        out_ = w108_run("1nephi", (7, 1))
+        assert any("not meet for him, Lehi, that he should take" in x for x in out_), f"calibration: SEAM_W108 1 Ne 7:1 ({out_})"
+        assert not any(x.startswith("that he should take") or x.startswith("Lehi, that") for x in out_)
+        out_ = w108_run("3nephi", (12, 27))
+        assert any("old time, that thou shalt not commit adultery" in x for x in out_), f"calibration: SEAM_W108 3 Ne 12:27 ({out_})"
+        def w108_cut_at(bk, cv, form, nth=0):
+            s_ = [s for s in get(bk, cv)[1] if any(t.form == form for t in s)][0]
+            by_ = {int(t.id): t for t in s_}
+            kd_ = {}
+            for t in s_:
+                if t.head and int(t.head) in by_:
+                    kd_.setdefault(int(t.head), []).append(int(t.id))
+            x_ = [int(t.id) for t in s_ if t.form == form][nth]
+            return w108_cut(x_, by_, kd_)
+        for s_ in get("1nephi", (7, 1))[1]:
+            by_ = {int(t.id): t for t in s_}
+            kd_ = {}
+            for t in s_:
+                if t.head and int(t.head) in by_:
+                    kd_.setdefault(int(t.head), []).append(int(t.id))
+            for t in s_:
+                if (t.form or "") == "that" and int(t.id) > 1 and (by_.get(int(t.id) - 1).form or "") == "pass":
+                    assert w108_site(int(t.id), by_, kd_) is None, "calibration: SEAM_W108 reached 'it came to pass that'"
+        assert w108_cut_at("alma", (11, 25), "that", 1) is None, "calibration: SEAM_W108 Alma 11:25's purpose that-clause"
+        class _T:
+            def __init__(s, i, f, h, r):
+                s.id, s.form, s.head, s.deprel, s.upos, s.lemma = i, f, h, r, "X", f
+        pl_ = {1: _T(1, "it", 3, "expl"), 2: _T(2, "is", 3, "cop"), 3: _T(3, "good", 0, "root"), 4: _T(4, "in", 5, "case"),
+               5: _T(5, "truth", 3, "obl"), 6: _T(6, "that", 8, "mark"), 7: _T(7, "ye", 8, "nsubj"), 8: _T(8, "go", 3, "csubj")}
+        assert w108_cut(6, pl_, {3: [1, 2, 5, 8], 5: [4], 8: [6, 7]}) is None, "calibration: SEAM_W108 planted interrupter"
+        pl_[5].deprel = "obl:agent"
+        assert w108_cut(6, pl_, {3: [1, 2, 5, 8], 5: [4], 8: [6, 7]}) is not None, "calibration: SEAM_W108 a by-agent parts nothing"
     # SEAM_M122_WHOLE (Stan 2026-12-04): 1 Ne 4:36 splits before "lest" and keeps the pair; Mosiah 18:32 (Stan's 17-word
     # join) and 1 Ne 3:25 ("to slay us, / that he might obtain", the 13-word join) come out as without the switch
     if M122_WHOLE and M119:
