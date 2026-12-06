@@ -56,13 +56,10 @@
 1nephi 19:23
 1nephi 19:3
 1nephi 19:4
-1nephi 1:18
 1nephi 1:19
 1nephi 1:4
 1nephi 20:1
-1nephi 21:12
 1nephi 21:13
-1nephi 21:23
 1nephi 21:7
 1nephi 22:22
 1nephi 22:23
@@ -89,7 +86,6 @@
 2nephi 10:3
 2nephi 12:20
 2nephi 13:1
-2nephi 13:5
 2nephi 14:2
 2nephi 14:5
 2nephi 14:6
@@ -99,7 +95,6 @@
 2nephi 17:20
 2nephi 17:3
 2nephi 17:4
-2nephi 17:8
 2nephi 18:14
 2nephi 19:1
 2nephi 1:14
@@ -111,8 +106,6 @@
 2nephi 20:12
 2nephi 21:11
 2nephi 21:2
-2nephi 21:6
-2nephi 23:11
 2nephi 25:14
 2nephi 25:16
 2nephi 25:18
@@ -151,14 +144,12 @@
 2nephi 31:18
 2nephi 31:21
 2nephi 31:5
-2nephi 32:4
 2nephi 32:5
 2nephi 33:1
 2nephi 33:10
 2nephi 33:14
 2nephi 3:12
 2nephi 3:13
-2nephi 3:2
 2nephi 3:24
 2nephi 3:5
 2nephi 4:12
@@ -171,7 +162,6 @@
 2nephi 6:11
 2nephi 6:14
 2nephi 6:15
-2nephi 8:3
 2nephi 9:11
 2nephi 9:15
 2nephi 9:18
@@ -179,12 +169,9 @@
 2nephi 9:3
 2nephi 9:39
 2nephi 9:42
-2nephi 9:51
 2nephi 9:53
 2nephi 9:9
-3nephi 10:10
 3nephi 10:14
-3nephi 10:18
 3nephi 10:7
 3nephi 13:25
 3nephi 14:6
@@ -197,18 +184,14 @@
 3nephi 16:9
 3nephi 17:7
 3nephi 17:9
-3nephi 18:8
-3nephi 19:27
 3nephi 19:3
 3nephi 19:4
 3nephi 1:14
 3nephi 1:2
-3nephi 1:22
 3nephi 1:26
 3nephi 1:28
 3nephi 20:13
 3nephi 20:27
-3nephi 20:44
 3nephi 21:2
 3nephi 21:5
 3nephi 21:7
@@ -253,7 +236,6 @@
 3nephi 6:2
 3nephi 6:22
 3nephi 6:25
-3nephi 6:26
 3nephi 6:28
 3nephi 6:3
 3nephi 7:12
@@ -262,7 +244,6 @@
 3nephi 7:22
 3nephi 8:1
 3nephi 8:12
-3nephi 8:5
 3nephi 9:10
 3nephi 9:5
 3nephi 9:9
@@ -281,7 +262,6 @@ alma 11:44
 alma 11:7
 alma 12:23
 alma 12:24
-alma 12:28
 alma 12:36
 alma 12:4
 alma 12:8
@@ -293,7 +273,6 @@ alma 13:26
 alma 13:3
 alma 13:4
 alma 13:6
-alma 14:22
 alma 14:23
 alma 14:5
 alma 15:16
@@ -305,10 +284,8 @@ alma 16:3
 alma 16:5
 alma 16:9
 alma 17:1
-alma 17:12
 alma 17:14
 alma 17:6
-alma 17:8
 alma 17:9
 alma 18:2
 alma 18:36
@@ -362,19 +339,14 @@ alma 28:13
 alma 28:14
 alma 28:8
 alma 2:12
-alma 2:27
 alma 2:3
 alma 2:34
 alma 2:5
 alma 30:12
 alma 30:16
-alma 30:19
-alma 30:23
 alma 30:28
-alma 30:32
 alma 30:47
 alma 31:26
-alma 31:37
 alma 31:38
 alma 32:14
 alma 32:19
@@ -397,7 +369,6 @@ alma 38:1
 alma 38:3
 alma 3:14
 alma 3:20
-alma 3:3
 alma 3:5
 alma 3:6
 alma 40:11
@@ -409,7 +380,6 @@ alma 40:21
 alma 40:9
 alma 41:13
 alma 41:4
-alma 41:5
 alma 42:11
 alma 43:10
 alma 43:13
@@ -421,11 +391,9 @@ alma 43:27
 alma 43:29
 alma 43:35
 alma 43:46
-alma 43:47
 alma 43:53
 alma 44:15
 alma 44:5
-alma 45:10
 alma 45:13
 alma 45:21
 alma 46:10
@@ -441,7 +409,6 @@ alma 47:36
 alma 48:11
 alma 48:12
 alma 48:15
-alma 48:17
 alma 48:24
 alma 48:25
 alma 48:7
@@ -451,7 +418,6 @@ alma 49:27
 alma 49:28
 alma 49:3
 alma 49:30
-alma 49:4
 alma 49:5
 alma 4:14
 alma 4:15
@@ -464,7 +430,6 @@ alma 4:6
 alma 50:11
 alma 50:12
 alma 50:14
-alma 50:17
 alma 50:21
 alma 50:25
 alma 50:28
@@ -478,7 +443,6 @@ alma 51:27
 alma 51:7
 alma 52:1
 alma 52:13
-alma 52:14
 alma 52:15
 alma 52:17
 alma 52:18
@@ -494,14 +458,12 @@ alma 53:19
 alma 53:22
 alma 53:8
 alma 54:20
-alma 54:22
 alma 55:17
 alma 56:13
 alma 56:18
 alma 56:3
 alma 56:37
 alma 56:50
-alma 56:51
 alma 56:57
 alma 56:7
 alma 56:9
@@ -517,7 +479,6 @@ alma 58:18
 alma 58:24
 alma 58:29
 alma 59:1
-alma 59:5
 alma 59:6
 alma 59:9
 alma 5:2
@@ -531,7 +492,6 @@ alma 60:1
 alma 60:29
 alma 61:1
 alma 61:15
-alma 62:1
 alma 62:14
 alma 62:34
 alma 62:35
@@ -597,7 +557,6 @@ ether 6:4
 ether 7:19
 ether 7:23
 ether 8:14
-ether 8:15
 ether 8:16
 ether 8:24
 ether 8:25
@@ -625,10 +584,8 @@ helaman 15:11
 helaman 15:12
 helaman 15:13
 helaman 15:17
-helaman 15:3
 helaman 16:15
 helaman 16:20
-helaman 16:21
 helaman 16:23
 helaman 16:5
 helaman 1:12
@@ -643,13 +600,11 @@ helaman 3:13
 helaman 3:14
 helaman 3:22
 helaman 3:23
-helaman 3:25
 helaman 3:30
 helaman 3:33
 helaman 3:5
 helaman 4:12
 helaman 4:13
-helaman 4:8
 helaman 5:11
 helaman 5:12
 helaman 5:16
@@ -657,7 +612,6 @@ helaman 5:26
 helaman 6:22
 helaman 6:23
 helaman 6:24
-helaman 6:26
 helaman 6:28
 helaman 6:32
 helaman 6:36
@@ -668,7 +622,6 @@ helaman 7:26
 helaman 8:15
 helaman 8:25
 helaman 9:10
-helaman 9:6
 jacob 1:4
 jacob 1:7
 jacob 2:10
@@ -686,8 +639,6 @@ jacob 4:2
 jacob 4:4
 jacob 4:5
 jacob 5:14
-jacob 5:49
-jacob 5:70
 jacob 6:10
 jacob 6:9
 jacob 7:26
@@ -700,7 +651,6 @@ jarom 1:5
 jarom 1:8
 mormon 1:8
 mormon 2:10
-mormon 2:11
 mormon 2:28
 mormon 2:8
 mormon 3:11
@@ -742,7 +692,6 @@ moroni 10:19
 moroni 10:24
 moroni 10:3
 moroni 10:33
-moroni 10:34
 moroni 1:4
 moroni 3:3
 moroni 5:2
@@ -758,7 +707,6 @@ moroni 8:14
 moroni 8:26
 moroni 8:29
 moroni 8:3
-mosiah 10:13
 mosiah 10:19
 mosiah 10:8
 mosiah 10:9
@@ -775,7 +723,6 @@ mosiah 13:24
 mosiah 13:28
 mosiah 14:3
 mosiah 15:21
-mosiah 15:22
 mosiah 15:26
 mosiah 16:11
 mosiah 16:3
@@ -793,9 +740,7 @@ mosiah 1:2
 mosiah 21:31
 mosiah 21:32
 mosiah 21:36
-mosiah 21:9
 mosiah 22:12
-mosiah 23:14
 mosiah 23:36
 mosiah 25:10
 mosiah 25:11
@@ -820,7 +765,6 @@ mosiah 2:36
 mosiah 2:4
 mosiah 2:5
 mosiah 2:7
-mosiah 2:9
 mosiah 3:11
 mosiah 3:17
 mosiah 3:19
@@ -837,8 +781,6 @@ mosiah 4:6
 mosiah 4:9
 mosiah 5:15
 mosiah 5:2
-mosiah 5:5
-mosiah 5:8
 mosiah 6:1
 mosiah 7:1
 mosiah 7:10
@@ -847,7 +789,6 @@ mosiah 7:19
 mosiah 7:21
 mosiah 7:22
 mosiah 7:33
-mosiah 7:8
 mosiah 8:14
 mosiah 8:2
 mosiah 9:14
