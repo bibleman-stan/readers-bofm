@@ -132,8 +132,14 @@ def hold_drift(folder):
     # off the page, so it never undoes a pin (2026-12-06: Hel 3:33's new pin was silently restored to v5 by
     # switch-gate-held, because pins were applied first)
     pinned = set(json.loads(PINS.read_text(encoding="utf-8"))["pins"]) if PINS.exists() else set()
+    # m140 (Stan 2026-12-06, 'Yes, narrowly'): past the bound, where no seam is open and the published break is one the canon
+    # bars, the engine's long line replaces the cut - verse by verse, after atu-method's two-lens gate. A gated verse is
+    # listed in m140-released.txt and takes the engine's lines through every hold (review included).
+    m140 = REPO / "5-machinery/scripts/m140-released.txt"
+    m140_rel = {k.strip() for k in m140.read_text(encoding="utf-8").splitlines()
+                if k.strip() and not k.startswith("#")} if m140.exists() else set()
     for key in holds:
-        if key in pinned:
+        if key in pinned or key in m140_rel:
             continue
         _restore(folder, key)
         done.append(key)
