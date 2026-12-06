@@ -13,12 +13,6 @@ Next ID: **a78**.
 
 **Recommendation: yes, set it to 127.** This repo's CLAUDE.md requires your OK for any baseline change.
 
-### a77 - 1 Ne 5:11 "and also of Adam and Eve, / who were our first parents;" - one line?
-
-Your question (2026-12-04: *"feels like those should be one line; maybe not?"*). The canon keeps the break: a *who*-clause on a name describes, so no bar holds it to its noun, and framework step 3 takes "a break before a describing … relative clause with its own finite verb" by default - its anchor is Alma 10:19 "well did Mosiah say, / who was our last king". Against it: Skousen joins this one, and the joined line is 9 words. One line would take a new rule (a short describing relative on a name joins its noun), which would reach Alma 10:19 and every verse like it.
-
-**Recommendation: keep the break.** If you lean to one line, the step before ruling is to measure that rule's reach (atu-method agrees).
-
 
 ---
 

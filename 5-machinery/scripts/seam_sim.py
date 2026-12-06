@@ -3201,7 +3201,8 @@ def _w112e_from_ids(by, kids):
 # no longer barred and carries the join-default weight. The indirect-speech bar stays (a complementizer, backshift)
 W115A = os.environ.get("SEAM_W115A", "0") == "1"
 W115A_JD = -2      # the join-default's weight, the size of the other ratified join-defaults (w54); a calibration start
-_WH_Q = {"what", "who", "whom", "whose", "which", "why", "how", "where", "whither", "whence", "when"}
+_WH_Q = {"what", "who", "whom", "whose", "which", "why", "how", "where", "whither", "whence", "when",
+         "wherein", "wherefore", "whereby", "whereunto"}   # archaic wh-words: a question only with inversion after
 
 
 W115A_WISH_LOG = set()     # (verse, form) of every bare 'be' + plural subject the wish test catches - reported, not excluded
@@ -3800,6 +3801,26 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
         if not any(w_ == jd_ for _, w_ in wts):
             wts.append((W115A_JD, jd_))
         return True
+    if not lift and (W121 or W115A):
+        # FW-QUOTE: a shift by MOOD or ADDRESS shows the content has its own speaker - tested before the a42 in-doubt
+        # default, for every frame (Alma 11:28 'said: / Is there more than one God?'; Enos 1:7 'said: / Lord, how is it
+        # done?'). A leading answer particle or address is passed over to reach the clause
+        def _st_(k):
+            out_, st_ = {k}, list(kids.get(k, []))
+            while st_:
+                d_ = st_.pop(); out_.add(d_); st_ += kids.get(d_, [])
+            return out_
+        q_ = int(qroot.id)
+        addressed = any((by[c].deprel or "").split(":")[0] == "vocative" and min(j for j in _st_(c) if by[j].upos != "PUNCT")
+                        == words[0] for c in kids.get(q_, []))
+        w0_ = words[0]
+        while w0_ != q_ and w0_ in by and by[w0_].head and int(by[w0_].head) == q_ and (
+                by[w0_].upos == "INTJ" or (by[w0_].deprel or "").split(":")[0] in ("discourse", "vocative")):
+            w0_ = min((j for j in words if j > max(_st_(w0_))), default=w0_)
+        imper_ = qroot.upos == "VERB" and q_ == w0_ and (qroot.form or "").lower() == (qroot.lemma or "").lower() \
+            and (qroot.form or "").lower() not in ("o", "behold", "lo") and not any(
+                (by[k].deprel or "").split(":")[0] in ("nsubj", "expl", "aux", "mark", "cop") for k in kids.get(q_, []))
+        lift = addressed or imper_ or _wish(qroot, by, kids) or _interrogative(qroot, w0_, by, kids)
     if lift:
         LIFTS[(CURRENT_VERSE, vid, int(qroot.id))] = (verb.form, qrel)
     else:
@@ -6154,6 +6175,13 @@ def calibrate_new(get):
         # The published "saying /" break is the generator's INPUT break, which the engine never re-examines
         # (UNLICENSED_INPUT_BREAK's mechanism), so W121 weighs the seam (asserted above) but cannot join the line: the join
         # waits on that class, not on this switch. No layout assertion here (it would test the input, not W121)
+        # FW-QUOTE mood / address before a42 (the re-weigh gate's item 4): a third-person or narrator frame's direct question
+        # or address is a quotation - not weighed as indirect
+        for bk_, cv_, before_, at__ in (("alma", (11, 28), "Now Zeezrom said: ", "Is there more than one God?"),
+                                       ("enos", (1, 7), "And I said: ", "Lord, how is it done?")):
+            r_ = w121_at(bk_, cv_, before_, at__)
+            assert r_ and all(x[0] is not None and not any("(w121 (b)" in w for w in x[2]) for x in r_), \
+                f"calibration: SEAM_W121 - {bk_} {cv_} '/ {at__}' is direct speech, not weighed as indirect ({r_})"
         r_ = w121_at("alma", (7, 17), "I know ", "that ye believe them")
         assert r_ and all(x[0] is None for x in r_), f"calibration: SEAM_W121 - Alma 7:17 'I know / that' (cognition) must stay barred ({r_})"
     # SEAM_W119: 1 Ne 22:8 'it is likened / unto their being nourished' barred; Jacob 5:3's address seam is not W119's
