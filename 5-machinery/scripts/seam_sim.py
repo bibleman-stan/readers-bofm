@@ -4229,6 +4229,19 @@ def _w121(verb, wts, indirect=None, w2=None, by=None, kids=None):
 # verdict here drives a join against a published break. Every other clausal object keeps its bar (command / cause / suffer
 # that). Read from the tree, never from punctuation; the -ing forms read from the form (the live parse has no morphology)
 W124 = os.environ.get("SEAM_W124", "0") == "1"
+# SEAM_W124_V4 (default off; atu-method gate sec. 30 on the shipped W124, three classes):
+#   W124_CLAUSELEN_NOT_ON_LINE - the content clause is counted on the line the JOIN makes (the span's other seams taken first,
+#       as m122 / SEAM_M122_WHOLE count the purpose join's line), not on the whole span being split: 1 Ne 5:5 counts 13, not
+#       23 ([ours], as atu-method ruled the count on the line)
+#   D4_REPEATED_OPENER_MISFIRE - a repeated subordinator opener is D4 only between conjoins of the same function under the
+#       same head (w84: "members are conjoins of the same function under the same head"): not a nested that (Alma 55:1),
+#       not a purpose that and then a content that (Hel 16:4, 3 Ne 11:14)
+#   W124_VERB_IDENTITY - the frame is the thought verb itself: not a predicative participle of another verb (causative
+#       "make known": the participle an xcomp with no "to" and no auxiliary of its own, 1 Ne 13:40), and not the verb of a
+#       relative clause (direct_quote's own relative-frame refusal, (2), read here: 3 Ne 19:28 "them who shall believe on
+#       their words, / that they may be purified" - the parse hangs pray's that-clause on believe, a lever-2 item)
+W124_V4 = os.environ.get("SEAM_W124_V4", "0") == "1"
+W124_V4_LOG = set()   # (verse, band, class, detail): every site a V4 test changed
 W124_SUBORD = ("seeing", "considering")   # FW-REASON's -ing subordinators (seeing (that), considering that)
 W124_REVIEW_FORMS = ("supposing",)        # FW-REASON's sense check: neither weighed nor barred - review (m41)
 W124_LOG = set()   # (verse, band, frame, clause rel, the words at the break, clause words): every seam W124 weighed
@@ -4255,6 +4268,18 @@ def _w124(verb, w2, by, kids, wts):
         return False
     if sub not in ("that", "whether", "if") or not first.head or int(first.head) not in by:
         return False
+    if W124_V4:
+        vk_ = kids.get(int(verb.id), [])
+        vrel_ = (verb.deprel or "").split(":")[0]
+        if vrel_ == "xcomp" and not any((by[k].deprel or "").startswith("aux") or ((by[k].deprel or "") == "mark" and (
+                by[k].form or "").lower() == "to") for k in vk_):
+            W124_V4_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "W124_VERB_IDENTITY",
+                             f"predicative participle '{verb.form}' of '{by[int(verb.head)].form if verb.head and int(verb.head) in by else '?'}'"))
+            return False                # make known: a causative's predicate, not the thought verb's frame
+        if (verb.deprel or "") == "acl:relcl":     # a relative clause's verb; a participle on a noun (acl) stays a frame (Alma 7:4)
+            W124_V4_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "W124_VERB_IDENTITY",
+                             f"relative-clause frame '{verb.form}' ({verb.deprel})"))
+            return False                # a relative-clause frame binds (direct_quote (2)): not the content's frame
     c = by[int(first.head)]
     rel = (c.deprel or "").split(":")[0]
     if not c.head or int(c.head) != int(verb.id) or not (rel == "ccomp" or (
@@ -4279,6 +4304,31 @@ def _w124(verb, w2, by, kids, wts):
     _clauselen_tag(wts, (n_, min(cw_), max(cw_)))
     W124_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", verb.form or "", rel, at_, str(n_)))
     return True
+
+
+def d4_mark_not_conjoin(x1, x2):
+    """SEAM_W124_V4 (D4_REPEATED_OPENER_MISFIRE): True where the two lines' repeated opener is a subordinator (mark) and the
+    clauses it opens are not conjoins of the same function under the same head (w84) - then the repetition is no D4 sign.
+    False where either opener is no mark (the old test stands) or the clauses are such conjoins."""
+    if (x1.deprel or "") != "mark" or (x2.deprel or "") != "mark" or not x1.head or not x2.head:
+        return False
+    by_ = {}
+    for s_ in (CURRENT_SENTS or []):
+        if any(y is x1 for y in s_) or any(y is x2 for y in s_):
+            by_[id(s_)] = {int(y.id): y for y in s_ if y.id}
+    s1 = next((b_ for b_ in by_.values() if b_.get(int(x1.id)) is x1), None)
+    s2 = next((b_ for b_ in by_.values() if b_.get(int(x2.id)) is x2), None)
+    hit = False
+    if s1 is not None and s1 is s2:
+        A, B = s1.get(int(x1.head)), s1.get(int(x2.head))
+        if A is not None and B is not None and A is not B:
+            ra, rb = (A.deprel or "").split(":")[0], (B.deprel or "").split(":")[0]
+            hit = (rb == "conj" and B.head and int(B.head) == int(A.id)) \
+                or (ra == rb and A.head and B.head and int(A.head) == int(B.head))
+    if not hit:
+        W124_V4_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "D4_REPEATED_OPENER_MISFIRE",
+                         f"'{x1.form} …' / '{x2.form} …' not conjoins"))
+    return not hit
 
 
 def _w121_oc_first(t, gov, by, kids, i, rels=("ccomp",), marks=("that", "whether", "if")):
@@ -6699,7 +6749,8 @@ def score(v, a, o, b, tys, s, i):
     # SEAM_W115A (atomicity lens, Mosiah 5:12, Alma 32:29): at a first-person performative frame's content seam, the frame's
     # own subject repeated is no D4 parallel, and an answer yea / nay opening the content is no D5 amplifier
     perf_seam = W115A and any(w.startswith("join-default: a first-person performative") for w in why)
-    if w0 not in ("and", "but", "or") and w0 == (w1[0].form or "").lower() and not perf_seam:
+    if w0 not in ("and", "but", "or") and w0 == (w1[0].form or "").lower() and not perf_seam \
+            and not (W124_V4 and d4_mark_not_conjoin(w1[0], w2[0])):
         sc += d4w(t); why.append(f"repeated opener (D4) (+{d4w(t)})")
     elif D4_SISTER:
         pm = parallel_member(v, a, o, h, rel, by, kids, span)
@@ -7958,6 +8009,25 @@ def _opens_purpose(v, o, b):
     return bool(w) and (w[0] in ("that", "lest", "to") or w[:2] in (["for", "to"], ["so", "that"], ["in", "order"]))
 
 
+def w124_v4_short_join(v, a, o, b, band, depth, skip, s, why):
+    """SEAM_W124_V4: True where every join-default on the seam at o is a content clause's (w121 (b) / w124 (a)) and the
+    clause's words on the line the join makes - [a, b) laid out with o held - are JD_ONSET or fewer ([ours])."""
+    jds_ = [w for w in why if w.startswith("join-default:")]
+    if not jds_ or not all("(w121 (b)" in w or "(w124 (a)" in w for w in jds_) \
+            or not any(w.startswith(CLAUSELEN_TAG) for w in why):
+        return False
+    held_ = split_line(v, a, b, band, depth, skip | {o})
+    piece_ = next(((pa, pb) for pa, pb, _ in held_ if pa < o < pb), None)
+    if piece_ is None:
+        return False
+    n_ = clause_on_line(v, s, o, piece_[1], why)
+    if n_ is None or n_ > JD_ONSET:
+        return False
+    W124_V4_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "W124_CLAUSELEN_NOT_ON_LINE",
+                     f"offset {o}: forced split yields - joined line {n_} (span {clause_on_line(v, s, o, b, why)})"))
+    return True
+
+
 def split_line(v, a, b, band, depth=0, skip=frozenset()):
     """[(start, end, strength-of-the-break-before or None)] for the line span [a, b)."""
     span_words = [x.form for x in v.toks(a, b) if x.upos != "PUNCT"]
@@ -8090,6 +8160,12 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             # SEAM_FRAME_JOIN in the word proxy's band (past 25 words, within 35 syllables - below the canon's bound): the
             # forced split yields from a frame-join seam to any other (a frame never leaves its main clause, FW-SIZE-OUTER)
             key = (0 if FRAME_JD_TAG in why else 1,) + key
+        if W124_V4 and p is None and not outer_past:
+            # SEAM_W124_V4 (W124_CLAUSELEN_NOT_ON_LINE) in the word proxy's band: the forced split yields from a content clause's
+            # join-default whose clause, counted on the line the join makes (the span laid out with this seam held), is short -
+            # "A short content clause ... joins" (FW-BAR-COMP; JD_ONSET, [ours]) - as it yields from a frame join above.
+            # The word proxy itself (OUTER_BOUND_WORD_PROXY) is not changed here: it still forces a split; only its choice is
+            key = (0 if w124_v4_short_join(v, a, o, b, band, depth, skip, s, why) else 1,) + key
         if outer_past:
             # SEAM_OUTER_ATU (FW-SIZE-OUTER, w102 (5)): "a seam a weight leans against yields to a neutral one" - past the bound
             # a ratified join-default no longer holds its seam (p is None), but it still leans against it: an open seam no
@@ -8160,12 +8236,25 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         # split, the part the join keeps with its frame (a member the line has already parted from it is not joined to it)
         cl_ = clause_on_line(v, s, o, b, why)
         jds_ = [w for w in why if w.startswith("join-default:")]
+        held_v4 = None
         if cl_ is not None and jds_ and all("(w121 (b)" in w or "(w124 (a)" in w for w in jds_):
+            if W124_V4 and p is not None and cl_ > JD_ONSET:
+                # SEAM_W124_V4: the clause on the line the join makes - the span laid out with this seam held, its other seams
+                # taken first (m122's line, as SEAM_M122_WHOLE counts it): only that part stays with the frame ([ours])
+                held_v4 = split_line(v, a, b, band, depth, skip | {o})
+                piece_ = next(((pa, pb) for pa, pb, _ in held_v4 if pa < o < pb), None)
+                if piece_ is not None:
+                    n4_ = clause_on_line(v, s, o, piece_[1], why)
+                    if n4_ is not None and n4_ != cl_:
+                        W124_V4_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "W124_CLAUSELEN_NOT_ON_LINE",
+                                         f"offset {o}: span {cl_} words -> joined line {n4_}"))
+                        cl_ = n4_
+                why = why + [f"[ours w124 V4] content clause words on the joined line: {cl_}"]
             need = 1 if (JD_LOW and cl_ > JD_ONSET) else 2
         if FRAME_JD_TAG in why:
             need = 2        # SEAM_FRAME_JOIN: below the outer bound length never releases a frame join (FW-KEEP-JD, FW-KEEP-CEIL)
         if positive < need and p is not None:
-            held = split_line(v, a, b, band, depth, skip | {o})
+            held = held_v4 if held_v4 is not None else split_line(v, a, b, band, depth, skip | {o})
             # SEAM_M119 R5 (m122, Stan: "default to be set to 17"; atu-method's read of the batch, 2026-12-04): the purpose
             # join's own ceiling holds with M119 itself. It is the length of the LINE the join makes - the span's other
             # seams taken first - not of the span being split (that released 13-word joins: 1 Ne 3:25 "to slay us, / that
@@ -11868,6 +11957,62 @@ def calibrate_new(get):
               "'Know ye not' (both bands); still barred: Mosiah 4:15 'teach them / to walk', Mormon 2:14 'wish / to die', 1 Ne "
               "3:2 'commanded me / that', 1 Ne 4:5 'caused / that', 1 Ne 17:12 'suffered / that', 1 Ne 13:38 'beheld … / "
               "that', Mosiah 23:36 'promised … / that', Alma 7:1 'seeing / that'")
+    # SEAM_W124_V4 (atu-method gate sec. 30): the clause counted on the joined line; D4 only between conjoins; the frame's identity
+    if W124 and W124_V4:
+        def v4_span(bk, cv, start, before, at):
+            """score the seam before `at` (after `before`) on the line starting at `start` and running to the verse's end"""
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            v_ = Verse([j_], sents_)
+            a_ = len(al(j_[:j_.index(start)]))
+            o_ = len(al(j_[:j_.index(before + at) + len(before)]))
+            r_ = [score(v_, a_, o, len(al(j_)), ty, s_, i_) for o, ty, s_, i_ in v_.cands if o == o_]
+            globals()["CURRENT_VERSE"] = None
+            return r_
+
+        def v4_sim(bk, cv, band_):
+            lines_, sents_ = get(bk, cv)
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"; globals()["CURRENT_BAND"] = band_
+            BROKEN_SERIES.clear()
+            try:
+                out_ = simulate(lines_, sents_, band_)
+            finally:
+                globals()["CURRENT_VERSE"] = None
+            return [x.strip() for x in (out_[0] if isinstance(out_, tuple) else out_)]
+        # (1) MUST-FIND: 1 Ne 5:5 counts its clause on the joined line (13 words, not the span's 23) and joins its frame
+        for band_ in BANDS:
+            W124_V4_LOG.clear()
+            out_ = v4_sim("1nephi", (5, 5), band_)
+            assert any(x.startswith("yea, and I know that the Lord will deliver") for x in out_) \
+                and any("joined line 13" in r[3] for r in W124_V4_LOG if r[2] == "W124_CLAUSELEN_NOT_ON_LINE"), \
+                f"calibration: SEAM_W124_V4 - 1 Ne 5:5 ({band_}) must count 13 on the joined line and join ({out_}; {W124_V4_LOG})"
+        # (2) MUST-NOT: a repeated that is no D4 sign unless the clauses are conjoins under one head - Alma 55:1 (nested), Hel
+        # 16:4 (purpose, then content), 3 Ne 11:14 (a purpose-series member, then know's content); the sign fires without V4
+        for bk_, cv_, start_, before_, at__ in (("alma", (55, 1), "that Ammoron knew", "that Ammoron knew ", "that it was not"),
+                                               ("helaman", (16, 4), "that they might know", "that they might know ", "that the Christ"),
+                                               ("3nephi", (11, 14), "that ye may know", "that ye may know ", "that I am the God")):
+            r_ = v4_span(bk_, cv_, start_, before_, at__)
+            assert r_ and not any("repeated opener (D4)" in w for x in r_ for w in x[2]), \
+                f"calibration: SEAM_W124_V4 - {bk_} {cv_} '/ {at__}' is no repeated-opener (D4) sign ({r_})"
+            globals()["W124_V4"] = False
+            try:
+                r0_ = v4_span(bk_, cv_, start_, before_, at__)
+            finally:
+                globals()["W124_V4"] = True
+            assert r0_ and any("repeated opener (D4)" in w for x in r0_ for w in x[2]), \
+                f"calibration: SEAM_W124_V4 - {bk_} {cv_} '/ {at__}': the D4 sign must fire with V4 off (the test is live) ({r0_})"
+        # (3) MUST-NOT: the frame is the thought verb itself - not causative "make known" (1 Ne 13:40), not a relative clause's
+        # verb that the parse gave pray's that-clause (3 Ne 19:28, a lever-2 parse item)
+        for bk_, cv_, before_, at__ in (("1nephi", (13, 40), "tongues, and people, ", "that the Lamb of God"),
+                                       ("3nephi", (19, 28), "believe on their words, ", "that they may be purified")):
+            r_ = w124_at(bk_, cv_, before_, at__)
+            assert r_ and not any("(w124 (a)" in w for x in r_ for w in x[2]), \
+                f"calibration: SEAM_W124_V4 - {bk_} {cv_} '/ {at__}' is no thought verb's content seam ({r_})"
+        W124_V4_LOG.clear()
+        print("calibration: SEAM_W124_V4 passed - 1 Ne 5:5 counts 13 on the joined line and joins (both bands); no D4 sign at "
+              "Alma 55:1, Hel 16:4, 3 Ne 11:14 (each fires with V4 off); not a w124 (a) frame: 1 Ne 13:40 'make known', 3 Ne "
+              "19:28 'who shall believe … / that'")
     # SEAM_W121_CLAUSELEN (with SEAM_W121): w121 (b)'s seam carries its content clause's length (Ether 13:20, the canon's
     # weighed case)
     if W121 and W121_CLAUSELEN:
@@ -16729,7 +16874,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_W124_V4", "W124_V4")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -17005,7 +17150,7 @@ def main():
     for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG, W144_REVIEW,
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, W124_V4_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -17150,6 +17295,11 @@ def main():
         print(f"SEAM_W124: an -ing frame at its that (FW-REASON's forms: subordinator / review / weighed) at {len(rows)} seams in "
               f"{len({r[0] for r in rows})} verses (w124-participle.txt); review-held for supposing that: "
               f"{sorted({v for v, b in W124_REVIEW if v and b == 'oral'})}")
+    if W124_V4:
+        rows = sorted({r for r in W124_V4_LOG if r[0]}, key=str)
+        (out_dir / "w124-v4.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_W124_V4: {len(rows)} sites in {len({r[0] for r in rows})} verses (w124-v4.txt): "
+              f"{dict(sorted({c: sum(1 for r in rows if r[2] == c) for c in {r[2] for r in rows}}.items()))}")
     if PARA_FRAME:
         rows = sorted({r for r in PARA_FRAME_LOG if r[0]}, key=str)
         (out_dir / "para-frame.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
