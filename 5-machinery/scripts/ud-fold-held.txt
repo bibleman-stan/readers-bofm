@@ -399,7 +399,6 @@ alma 22:13
 alma 22:22
 alma 22:27
 alma 22:29
-alma 23:3
 alma 23:6
 alma 23:7
 alma 23:12
@@ -451,7 +450,6 @@ alma 38:3
 alma 38:5
 alma 38:7
 alma 39:5
-alma 39:9
 alma 40:1
 alma 40:3
 alma 40:5
@@ -519,7 +517,6 @@ alma 57:6
 alma 57:9
 alma 57:28
 alma 58:11
-alma 58:22
 alma 58:40
 alma 58:41
 alma 59:4
@@ -542,7 +539,6 @@ helaman 2:1
 helaman 2:2
 helaman 3:8
 helaman 3:12
-helaman 3:16
 helaman 3:22
 helaman 3:26
 helaman 3:30
@@ -770,7 +766,6 @@ ether 12:39
 ether 12:41
 ether 13:10
 ether 14:2
-ether 14:21
 ether 14:29
 ether 15:4
 ether 15:15
