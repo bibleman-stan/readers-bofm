@@ -7,6 +7,7 @@ alma 3:11
 alma 22:29
 alma 46:35
 alma 58:41
-3nephi 28:6
+# 3nephi 28:6 - moved to switch-gate-held (2026-12-06): SEAM_OUTER_CONTENT re-splits its m140 long line at an ungated
+# seam ('the thing / which John'); held at its published m140 line until atu-method gates the new layout
 moroni 5:2
 moroni 9:25
