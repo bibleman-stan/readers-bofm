@@ -132,7 +132,7 @@ Each such tag must be calibrated at input breaks before it is ever a trigger. Ne
 - The prototype is measured in exactly that place: a hook on `w99_join` joins the target break after it returns.
 - The guard judges each input break once, on its own two input lines.
 - **It judges INPUT lines, never published ones** (a low item of the re-audit): the generator's `v4-assembled` lines as they stand after the input passes (`g1_join` … `w99_join`). The design scan classified kept breaks on their published lines. That gives the same verdicts, because a candidate does not depend on the lines and the detector reads only the words on each side of the break.
-- A vetoed or review site goes to the v3/v4 queue file `input-guard-review.txt`, which the run writes beside `review-held.txt`. Every detector site and its verdict goes to `input-guard.txt` (a low item of the re-audit).
+- A vetoed or review site goes to the v3/v4 queue file the input-guard-review output, which the run writes beside the review-held output. Every detector site and its verdict goes to the input-guard output (a low item of the re-audit).
 - Each detector carries an in-code assert that the break is no candidate (`Verse.cands`), and the scan carries it too.
 - Revision 1's GUARD_FORBID is **deleted** (B2): it was dead code. A re-split lands only on candidates (l.5103), a join leaves the candidate list unchanged, and both detectors require "no candidate", so it could never fire.
 
