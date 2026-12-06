@@ -2169,8 +2169,12 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             any((by[k].form or "").lower() in ("to", "that") and (by[k].deprel or "") == "mark" for k in kids[int(t.id)])
             or not any((by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(t.id)])):
         return "[grammar] an adjective is cut from its complement (desirous to know)"
+    # SEAM_FRAME_ON_LINE (default off; the 1 Nephi fold's class 3, traced): the speech-frame bar cuts a FRAME from its content,
+    # so the frame verb must be on the line being cut - on the corrected 1 Ne 15:11 the quoted "If ye will not harden your
+    # hearts, … surely these things shall be made known" hangs as parataxis of "remember" two lines up, and the bar barred the
+    # apodosis seam "/ surely these things" inside the quotation (as at 3 Ne 10:15)
     if rel == "parataxis" and gov is not None and (gov.lemma or "").lower() in SAYKNOW             and not direct_quote(gov, w1, w2, by, kids, t, wts=wts) \
-            and not _w121(gov, wts):
+            and not _w121(gov, wts) and (not FRAME_ON_LINE or any(x is gov for x in w1)):
         return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
     if rel in ("advcl", "acl") and gov is not None and (gov.lemma or "").lower() in SAYKNOW and any(
             (by[k].form or "").lower() == "that" and (by[k].deprel or "") == "mark" for k in kids[int(t.id)]) \
@@ -2798,6 +2802,8 @@ M119 = os.environ.get("SEAM_M119", "0") == "1"   # m119: a finite trailing reaso
 # SEAM_M119_BECAUSE (default off): the m119 site's verb-particle rule (R1) reads only "for" - "because" right after its verb
 # is still a reason clause (3 Ne 10:15 "and were slain / because they testified"; must-not Mosiah 8:13 "look / for that")
 M119_BECAUSE = os.environ.get("SEAM_M119_BECAUSE", "0") == "1"
+# SEAM_FRAME_ON_LINE (default off): the parataxis speech-frame bar fires only with the frame verb on the line being cut
+FRAME_ON_LINE = os.environ.get("SEAM_FRAME_ON_LINE", "0") == "1"
 # SEAM_W121 (default off): w121 (b) - indirect speech is a heavy join-default weighed by length, not a bar (FW-BAR-COMP,
 # atu-method 6eec951; Croft-1995 Tables 12 and 17). Speech verbs only: a cognition frame's content clause is not ruled
 W121 = os.environ.get("SEAM_W121", "0") == "1"
