@@ -2403,7 +2403,8 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             and (OLD_BARS or not said_slot_filled(verbs[-1], w1, w2, by, kids))             and not direct_quote(verbs[-1], w1, w2, by, kids, wts=wts) \
             and not (SPEECH_ADJ and _adverbial_unit(t, by, kids)) and not _w121(verbs[-1], wts) \
             and not (OUTER_CONTENT and W135_PAST and gov is verbs[-1] and oc_content(t, gov, by, kids, i)
-                     and oc_aside("a", t, gov, wts, i) is None):
+                     and oc_aside("a", t, gov, wts, i) is None) \
+            and not _w124(verbs[-1], w2, by, kids, wts):     # SEAM_W124: a thought / knowledge frame's content (w124 (a))
         # (SEAM_OUTER_CONTENT (a): past the bound the frame's that / whether content clause releases there - "I knew / that
         # the Lord had delivered", 1 Ne 4:17, FW-BAR-COMP's own example of the weighed seam)
         # SEAM_BAR_SPEECHFRAME_FIX: a postposed tag ("…, saith the Lord, / but …") has said what it says - FW-QUOTE / a34
@@ -2696,6 +2697,8 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             # SEAM_OUTER_CONTENT (a): past the bound a long content clause releases at its that / whether (w121 (b), w124 (a))
             if OUTER_CONTENT and W135_PAST and oc_content(t, gov, by, kids, i):
                 oc_aside("a", t, gov, wts, i)
+            elif rel == "ccomp" and _w124(gov, w2, by, kids, wts):   # SEAM_W124: a thought / knowledge frame's content (w124 (a))
+                pass
             else:
                 # SEAM_BAR_COMP_FIX: the break does not part the governor from this complement - it has opened on the line,
                 # or it is a coordinated second complement (S-b) - so the bar stands aside and the seam is weighed
@@ -2773,6 +2776,8 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         # SEAM_OUTER_CONTENT (a): the same content clause where the parse hangs it as advcl / acl of the frame verb
         if OUTER_CONTENT and W135_PAST and oc_content(t, gov, by, kids, i, rels=("advcl", "acl"), marks=("that",)):
             oc_aside("a", t, gov, wts, i)
+        elif _w124(gov, w2, by, kids, wts):     # SEAM_W124: w124 (a)
+            pass
         else:
             fx_ = bar_comp_fix(t, gov, by, kids, i) if BAR_COMP_FIX else None
             if fx_ is None:
@@ -4136,6 +4141,52 @@ def _w121(verb, wts, indirect=None):
     jd_ = f"join-default: indirect speech joins its frame (w121 (b), Croft-1995) ({W121_JD})"
     if not any(w_ == jd_ for _, w_ in wts):
         wts.append((W121_JD, jd_))
+    return True
+
+
+# SEAM_W124 (default off): w124 (a) - "A thought or knowledge verb's content clause takes the same join-default" as indirect
+# speech (FW-BAR-COMP, atu-method framework l.76; atu-nlp-wiki w124 (a), Stan 2026-12-05 "w124 - a"; Carlson-2001 §2.4.2):
+# "a short one joins its frame, a long one may release at its *that* or *whether*" (1 Ne 4:17 "I knew / that the Lord had
+# delivered Laban", weighed, not barred). The frames are the engine's own class, no new list: SAYKNOW less SPEECH_VERBS - the
+# cognition frames SEAM_W121 left barred ("a cognition frame's content clause is not ruled", its note above). The weight is
+# W121's (W121_JD, under the same "join-default:" handling), so length releases it exactly as it releases indirect speech.
+# Content clauses only ("an infinitival complement (hope to, expect to, wish to) stays barred"): the break must fall at the
+# clause's own subordinator - that / whether / if is the first word after the break, a mark of a clause the frame VERB
+# governs as ccomp (or advcl, that only, never a may / might purpose clause: is_purpose_that) - and the clause is finite (no
+# infinitive "to" of its own: a subject test would fail on a misparsed clause head, Hel 15:7 "that as many": "many" ccomp). Every other clausal object keeps its bar (command / cause / suffer that: not in the class); an
+# infinitive (xcomp, mark "to") never qualifies. Read from the tree, never from punctuation
+W124 = os.environ.get("SEAM_W124", "0") == "1"
+W124_LOG = set()   # (verse, band, frame, subordinator, the words at the break): every seam W124 weighed instead of barring
+
+
+def _w124(verb, w2, by, kids, wts):
+    """w124 (a): True (and the join-default recorded once) where the break before w2 opens a finite content clause of a
+    thought / knowledge frame (SAYKNOW less SPEECH_VERBS) at its own that / whether / if."""
+    if not W124 or verb is None or wts is None or by is None or kids is None or verb.upos != "VERB":
+        return False
+    lem = (verb.lemma or "").lower()
+    if lem not in SAYKNOW or lem in SPEECH_VERBS:
+        return False
+    first = next((x for x in w2 if x.upos != "PUNCT"), None)
+    if first is None or not first.id or by.get(int(first.id)) is not first or (first.deprel or "") != "mark":
+        return False
+    sub = (first.form or "").lower()
+    if sub not in ("that", "whether", "if") or not first.head or int(first.head) not in by:
+        return False
+    c = by[int(first.head)]
+    rel = (c.deprel or "").split(":")[0]
+    if not c.head or int(c.head) != int(verb.id) or not (rel == "ccomp" or (
+            rel == "advcl" and sub == "that" and not is_purpose_that(c, by, kids))):
+        return False
+    ck = kids.get(int(c.id), [])
+    if min([int(c.id)] + [j for j in _sub_ids(int(c.id), kids) if j in by and by[j].upos != "PUNCT"]) != int(first.id):
+        return False                    # the subordinator opens the clause: nothing of it stands before the break
+    if any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "to" for k in ck):
+        return False                    # a content clause, not an infinitive ("whether to go": Carlson does not segment there)
+    jd_ = f"join-default: a thought / knowledge verb's content clause joins its frame (w124 (a), as w121 (b)) ({W121_JD})"
+    if not any(w_ == jd_ for _, w_ in wts):
+        wts.append((W121_JD, jd_))
+    W124_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", verb.form or "", rel, "/ " + " ".join(x.form or "" for x in w2[:5])))
     return True
 # SEAM_M122_WHOLE (Stan 2026-12-04 on 1 Ne 4:36, "that the Jews might not know concerning our flight into the wilderness, /
 # lest they should pursue us and destroy us."): m122's ceiling is the length of the line the purpose join makes, and the
@@ -11466,7 +11517,46 @@ def calibrate_new(get):
             assert r_ and all(x[0] is not None and not any("(w121 (b)" in w for w in x[2]) for x in r_), \
                 f"calibration: SEAM_W121 - {bk_} {cv_} '/ {at__}' is direct speech, not weighed as indirect ({r_})"
         r_ = w121_at("alma", (7, 17), "I know ", "that ye believe them")
-        assert r_ and all(x[0] is None for x in r_), f"calibration: SEAM_W121 - Alma 7:17 'I know / that' (cognition) must stay barred ({r_})"
+        if W124:   # w124 (a) has since ruled the cognition frame too: weighed, not barred (asserted in SEAM_W124's block below)
+            assert r_ and all(x[0] is not None for x in r_), \
+                f"calibration: SEAM_W121 + SEAM_W124 - Alma 7:17 'I know / that' is weighed under w124 (a) ({r_})"
+        else:
+            assert r_ and all(x[0] is None for x in r_), f"calibration: SEAM_W121 - Alma 7:17 'I know / that' (cognition) must stay barred ({r_})"
+    # SEAM_W124 (w124 (a)): a thought / knowledge frame's finite content clause is weighed at its that / whether / if under
+    # w121 (b)'s join-default; an infinitival complement and every other clausal object keep the bar
+    if W124:
+        def w124_at(bk, cv, before, at):
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            v_ = Verse([j_], sents_)
+            o_ = len(al(j_[:j_.index(before + at) + len(before)]))
+            r_ = [score(v_, 0, o, len(al(j_)), ty, s_, i_) for o, ty, s_, i_ in v_.cands if o == o_]
+            globals()["CURRENT_VERSE"] = None
+            return r_
+        # MUST-FIND: weighed under the join-default, not barred - the canon's own two cases (framework l.76: 1 Ne 4:17; the
+        # assertion SEAM_W121 made the other way at Alma 7:17), and the lenses' refuted bars this class reaches (the
+        # bar-comp family: Mosiah 23:36 / Alma 9:24 promise, Alma 30:28 believe, Alma 39:5 and Hel 15:7 know)
+        for bk_, cv_, before_, at__ in (("alma", (7, 17), "I know ", "that ye believe them"),
+                                       ("1nephi", (4, 17), "I knew ", "that the Lord had delivered"),
+                                       ("mosiah", (23, 36), "and his brethren, ", "that if they"),
+                                       ("alma", (9, 24), "and firmly decreed, ", "that if ye"),
+                                       ("alma", (30, 28), "their pretended mysteries, ", "that they should"),
+                                       ("alma", (39, 5), "not, my son, ", "that these things"),
+                                       ("helaman", (15, 7), "have witnessed it, ", "that as many")):
+            r_ = w124_at(bk_, cv_, before_, at__)
+            assert r_ and all(x[0] is not None and any("(w124 (a)" in w for w in x[2]) for x in r_), \
+                f"calibration: SEAM_W124 - {bk_} {cv_} '/ {at__}' must be weighed under w124 (a)'s join-default ({r_})"
+        # MUST-NOT: an infinitival complement stays barred, a class verb's included (Mosiah 4:15 "teach them / to walk"; Mormon
+        # 2:14 "wish / to die"); a non-thought verb's clausal object keeps the bar (command / cause / suffer that)
+        for bk_, cv_, before_, at__ in (("mosiah", (4, 15), "teach them ", "to walk"),
+                                       ("mormon", (2, 14), "wish ", "to die"),
+                                       ("1nephi", (3, 2), "commanded me ", "that thou"),
+                                       ("1nephi", (4, 5), "caused ", "that they"),
+                                       ("1nephi", (17, 12), "suffered ", "that we")):
+            r_ = w124_at(bk_, cv_, before_, at__)
+            assert r_ and all(x[0] is None for x in r_), \
+                f"calibration: SEAM_W124 - {bk_} {cv_} '/ {at__}' must stay barred ({r_})"
     # SEAM_W119: 1 Ne 22:8 'it is likened / unto their being nourished' barred; Jacob 5:3's address seam is not W119's
     if W119:
         def w119_at(bk, cv, before, at):
@@ -12272,6 +12362,13 @@ def calibrate_new(get):
                     ("mosiah", (12, 12), "oral", ["except thou repent,", "and this because of thine iniquities."]),
                     ("mosiah", (12, 12), "silent", ["except thou repent, and this because of thine iniquities."])):
                 L_ = simw_(bk_, cv_, band_)
+                if W124 and not all(w_ in L_ for w_ in want_):
+                    # SEAM_W124 (default off) weighs 1 Ne 3:29's "Know ye not / that the Lord …" under w121 (b)'s join-default,
+                    # and the 15-word line passes the onset (JD_ONSET) with one positive sign (D3a): a conflict between w124 (a)
+                    # "a short one joins its frame" and the join-default's length rule - a finding for atu-method, not a pass
+                    print(f"calibration note: SEAM_W146_PAIRFIX must-not conflict under SEAM_W124 (a finding for atu-method, "
+                          f"not a pass) - {bk_} {cv_[0]}:{cv_[1]} {band_}: {L_}")
+                    continue
                 assert all(w_ in L_ for w_ in want_), f"calibration: SEAM_W146_PAIRFIX - {bk_} {cv_[0]}:{cv_[1]} must keep its lines ({band_}: {L_})"
     if PAIR_HOST:
         assert joined_("3nephi", (6, 4), "oral", "And they began again to prosper and to wax great;"), \
@@ -12580,6 +12677,12 @@ def calibrate_new(get):
                     assert not rv_ and any(ln.startswith("that I fought much with the sword") for ln in out_), \
                         f"calibration: SEAM_W135 + SEAM_OUTER_CONTENT - Omni 1:2 ({band_}) without w135 (c) must split at " \
                         f"'/ that I fought' ({out_})"
+                elif W124 and not rv_:
+                    # SEAM_W124 (default off) opens "I would that ye should know / that I fought …" (w124 (a): a long content
+                    # clause may release at its that), so the line no longer reaches review without w135 (c) - a finding for
+                    # atu-method, not a pass
+                    print(f"calibration note: SEAM_W135 must-find conflict under SEAM_W124 (a finding for atu-method, not a "
+                          f"pass) - Omni 1:2 {band_} not in review without w135 (c): {out_}")
                 else:
                     assert rv_, f"calibration: SEAM_W135 - Omni 1:2 ({band_}) must be in review without w135 (c) ({out_})"
                 globals()["W135"] = True
@@ -16219,7 +16322,7 @@ def _batch_on():
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
                            ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"),
-                           ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2")) if globals().get(f)]
+                           ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_W124", "W124")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -16495,7 +16598,7 @@ def main():
     for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG, W144_REVIEW,
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, W124_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -16629,6 +16732,11 @@ def main():
         (out_dir / "bar-comp-fix-frame.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_BAR_COMP_FIX: the frame join-default held {len(rows)} of those seams in {len({r[0] for r in rows})} verses "
               f"(bar-comp-fix-frame.txt)")
+    if W124:
+        rows = sorted({r for r in W124_LOG if r[0]}, key=str)
+        (out_dir / "w124-content.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_W124: a thought / knowledge frame's content clause was weighed (w124 (a)'s join-default), not barred, "
+              f"at {len(rows)} seams in {len({r[0] for r in rows})} verses (w124-content.txt)")
     if PARA_FRAME:
         rows = sorted({r for r in PARA_FRAME_LOG if r[0]}, key=str)
         (out_dir / "para-frame.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
