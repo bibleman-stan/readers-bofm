@@ -1781,7 +1781,8 @@ and the law is fulfilled.
 
 12:20
 Therefore come unto me and be ye saved;
-for verily I say unto you, that except ye shall keep my commandments, which I have commanded you at this time, ye shall in no case enter into the kingdom of heaven.
+for verily I say unto you,
+that except ye shall keep my commandments, which I have commanded you at this time, ye shall in no case enter into the kingdom of heaven.
 
 12:21
 Ye have heard that it hath been said by them of old time,
@@ -2188,7 +2189,8 @@ and it fell not,
 for it was founded upon a rock.
 
 14:26
-And every one that heareth these sayings of mine and doeth them not shall be likened unto a foolish man, who built his house upon the sand--
+And every one that heareth these sayings of mine and doeth them not shall be likened unto a foolish man,
+who built his house upon the sand--
 
 14:27
 And the rain descended,
