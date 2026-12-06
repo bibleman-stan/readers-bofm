@@ -1038,11 +1038,54 @@ def _get_swap_engine(swap_list):
     return _SWAP_ENGINE
 
 HIDE_THAT_MARK = ''   # set by _fix_double_that on a line whose opening 'that' the modern view drops
+SUFFER_MARK = '\u2062'   # set by gen_verse before a suffer-form the parse reads as permission (apply_swaps swaps it)
+_SUFFER_PERM = None
+
+
+def _suffer_perm():
+    global _SUFFER_PERM
+    if _SUFFER_PERM is None:
+        f = Path(__file__).resolve().parent / 'data' / 'parses' / 'suffer-permission.json'
+        _SUFFER_PERM = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
+    return _SUFFER_PERM
+
+
+def mark_suffer(texts, key):
+    """Mark the permission suffer-forms of one verse (ordinals over the verse's suffer-forms, in order) across its lines."""
+    ords = set(_suffer_perm().get(key, []))
+    if not ords:
+        return list(texts)
+    n, out = 0, []
+    for s in texts:
+        def _m(m):
+            nonlocal n
+            hit = n in ords
+            n += 1
+            return (SUFFER_MARK if hit else '') + m.group(0)
+        out.append(re.sub(r'\b(?:(?:doth|did)\s+)?(?:suffer|suffered|suffereth)\b', _m, s, flags=re.IGNORECASE))
+    return out
 
 
 def apply_swaps(text, swap_list):
     placeholders = []
     result = text
+
+    # ---- PRE-PASS: suffer = allow where the parse shows permission (Stan 2026-12-06) ----
+    # gen_verse puts SUFFER_MARK before each suffer-form the live parse gives a permission frame: a to-clause or xcomp
+    # complement, a passive auxiliary, or a that-clause of content (not purpose) - 5-machinery/scripts/suffer_swap_check.py
+    # --write derives data/parses/suffer-permission.json from the parse and calibrates it. Swapped here, first, so no later
+    # suffer rule sees the word again.
+    def _suffer_mark(m):
+        verb, aux = m.group(0)[len(SUFFER_MARK):], (m.group(1) or "").strip().lower()
+        mod = {"doth": "allows", "did": "allowed"}.get(aux) or {"suffer": "allow", "suffered": "allowed", "suffereth": "allows"}[m.group(2).lower()]
+        if verb[0].isupper():
+            mod = mod.capitalize()
+        sent = f"\x00S{len(placeholders)}\x00"
+        placeholders.append((sent, verb, mod))
+        return sent
+    if SUFFER_MARK in result:
+        result = re.sub(SUFFER_MARK + r'((?:doth|did)\s+)?(suffer|suffered|suffereth)\b', _suffer_mark, result, flags=re.IGNORECASE)
+        result = result.replace(SUFFER_MARK, '')
 
     # ---- PRE-PASS: the orphan AICTP 'that' (_fix_double_that) ----
     # Hidden in the modern view only: a swap span with an empty modern form, so the original view keeps the word.
@@ -1331,7 +1374,8 @@ def apply_swaps(text, swap_list):
     # "suffer those who come unto thee that they shall perish"): 18 occurrences, each read as permission. A definite
     # noun there is the THING endured with its relative ("suffer the pains that I do suffer", endurance) - left alone.
     # The words after the verb must open with a person or "not" (a pronoun, a possessive / demonstrative, "not"): "the
-    # Son of God suffereth according to the flesh that he might take upon him" (Alma 7:13) is endurance
+    # Son of God suffereth according to the flesh that he might take upon him" (Alma 7:13) is endurance. A demonstrative ("suffereth this, that the resurrection might pass", 2 Ne 9:22) is the thing endured, so it is
+    # not in the list; a demonstrative permission object ("suffer these things to be") comes from the parse (mark_suffer)
     def _suffer_allow_obj(m):
         verb = m.group(1)
         mod = {"suffer": "allow", "suffered": "allowed", "suffereth": "allows"}[verb.lower()]
@@ -1340,14 +1384,17 @@ def apply_swaps(text, swap_list):
         idx = len(placeholders); sent = f"\x00W{idx}\x00"
         placeholders.append((sent, verb, mod))
         return sent + m.group(2)
-    result = re.sub(r'\b(suffer|suffered|suffereth)(\s+(?:not|them|you|ye|me|it|him|her|us|thee|this|these|those|myself|themselves|himself|ourselves|yourselves|thyself|your|their|his|my|our|thy)\b(?:\s+[A-Za-z]+){0,5}\s+that\b)', _suffer_allow_obj,
+    result = re.sub(r'\b(suffer|suffered|suffereth)(\s+(?:not|them|you|ye|me|it|him|her|us|thee|myself|themselves|himself|ourselves|yourselves|thyself|your|their|his|my|our|thy)\b(?:\s+[A-Za-z]+){0,5}\s+that\b)', _suffer_allow_obj,
                     result, flags=re.IGNORECASE)
+    # the other PERMISSION frames - a to-infinitive complement ("could not suffer to lay down their lives", Alma 48:24;
+    # "suffer the law to be altered"), the passive ("were suffered to depart") and a content that-clause after an
+    # interrupter (Jacob 2:32) - are taken from the parse, in the SUFFER_MARK pre-pass at the top of this function.
     # an earlier quiet swap has already taken "doth suffer" -> "suffers" (Alma 14:11 "he doth suffer that they may do
     # this thing"): in the permission frame that reads "allows"
     for n, (sent, orig, mod) in enumerate(placeholders):
         nxt = result[result.find(sent) + len(sent):] if sent in result else ""
         if orig.lower() in ("doth suffer", "suffereth") and (re.match(r'\s+(?:that|them\s+to)\b', nxt) or re.match(
-                r'\s+(?:not|them|you|ye|me|it|him|her|us|thee|this|these|those|myself|themselves|himself|ourselves|yourselves|thyself|your|their|his|my|our|thy)\b(?:\s+[A-Za-z]+){0,5}\s+that\b', nxt, flags=re.IGNORECASE)):
+                r'\s+(?:not|them|you|ye|me|it|him|her|us|thee|myself|themselves|himself|ourselves|yourselves|thyself|your|their|his|my|our|thy)\b(?:\s+[A-Za-z]+){0,5}\s+that\b', nxt, flags=re.IGNORECASE)):
             placeholders[n] = (sent, orig, "allows")
 
     # ---- PHRASE-LEVEL swaps (multi-word idioms before single-word pass) ----
@@ -2374,6 +2421,9 @@ def _fix_double_that(lines):
 def gen_verse(verse, swap_list, book_id=None, parallel_map=None, parry_lines=None, deep_structure_verses=None):
     ref = verse['ref']
     fixed_lines = _fix_double_that(verse['lines'])
+    _skey = f"{book_id} {verse['chapter']}:{verse['verse']}" if book_id else None
+    if _skey:
+        fixed_lines = mark_suffer(fixed_lines, _skey)
     processed = [process_line(l, swap_list, chapter_num=verse.get('chapter')) for l in fixed_lines]
 
     # Check for intertext references on this verse
@@ -2424,6 +2474,8 @@ def gen_verse(verse, swap_list, book_id=None, parallel_map=None, parry_lines=Non
         # incorrectly removed genuine purpose/content clause "that" in 31+ verses.
         # The AICTP swap handles the first "that"; the second is usually a real clause.
         # Removed 2026-03-25.
+        if _skey:
+            para_text = mark_suffer([para_text], _skey)[0]
         para_html = process_line(para_text, swap_list)
         # Apply allusion/quotation highlighting to paragraph layer too
         if quote_phrases:
