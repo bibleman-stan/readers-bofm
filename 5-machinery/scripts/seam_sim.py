@@ -3479,6 +3479,45 @@ M119 = os.environ.get("SEAM_M119", "0") == "1"   # m119: a finite trailing reaso
 # SEAM_M119_BECAUSE (default off): the m119 site's verb-particle rule (R1) reads only "for" - "because" right after its verb
 # is still a reason clause (3 Ne 10:15 "and were slain / because they testified"; must-not Mosiah 8:13 "look / for that")
 M119_BECAUSE = os.environ.get("SEAM_M119_BECAUSE", "0") == "1"
+# SEAM_M119_SITE (default off; diagnosis in the private for-reason-join review of 2026-12-06): _m119_site's three tests
+# were broader than the rules they implement (atu-method's verdict on M119 + M123, R1-R3), so finite reason clauses kept
+# a21's join-default and m119 never lifted it (1 Ne 8:4 "…because of you; for behold, methought I saw …" stayed one line):
+#   R1 required an overt subject of the clause head, which refused every clause the parse heads on a predicate with its
+#      subject elsewhere or inverted ("for behold, methought"). Under the switch no subject is required; refused are only
+#      R1's own named non-clauses: an infinitival "to" with no FINITE auxiliary of the same head before it ("for to keep",
+#      Mosiah 13:25; "for man to write", Mormon 4:11 - a finite auxiliary before it, "ought to", carries the tense), the
+#      gerund and the absolute participle (Omni 1:12), as before.
+#   R3 predicative read ANY be before the subordinator, the governor's copula included ("blessed are they, for …"). Under
+#      the switch the be must belong to the reason clause itself - a dependent of its head (Alma 32:39 "neither is it /
+#      because": the because-clause's own copula), or the governor with no complement of its own.
+#   R3 interposed read ANY that-mark after the subordinator, inside the reason clause too (Moroni 7:37 "for it is by faith
+#      that miracles are wrought"). Under the switch the that must lie after the reason clause's own span (Alma 41:10).
+# JD_PURPOSE's "for … to" test (m122's purpose ceiling) read the same over-broad "to": under the switch "for ye ought to
+# tremble" (Mosiah 15:26) is no purpose. Mosiah 26:17 "And blessed art thou because thou hast established a church among
+# this people" is Stan's a19 line (m92): the fixed R3 reads "art" as the governor's copula and lifts the join, so the verse
+# is held at its join (laid out with the old tests, M119_SITE_HELD) - an anchor, not a class exemption; and Alma 8:29,
+# SEAM_M119's own R4 must-not, is held the same way until atu-method reads it (its refusal rested on a parse misread)
+M119_SITE = os.environ.get("SEAM_M119_SITE", "0") == "1"
+M119_SITE_HELD = {"mosiah 26:17",   # Stan's a19 line (m92): joined in both bands whatever the fixed tests read
+                  "alma 8:29"}      # SEAM_M119's R4 must-not "for thus saith the Lord" (atu-method 2026-12-04): the old R1
+#                                     refused it only because the parse reads "the Lord" as the object of "saith"; the fixed
+#                                     R1 makes it a site - held at the old tests, the conflict raised to atu-method
+M119_SITE_LOG = set()               # (verse, band, test): a verdict the fixed tests changed (old -> new), per seam
+_FINITE_AUX = {"is", "are", "was", "were", "am", "art", "wast", "wert", "be", "shall", "will", "hath", "has", "have", "had",
+               "did", "do", "doth", "does", "may", "might", "must", "should", "would", "could", "can", "shalt", "wilt",
+               "hast", "hadst", "didst", "ought", "oughtest", "canst", "couldst", "wouldst", "shouldst", "mayest",
+               "mightest", "dost"}
+
+
+def _for_to_infinitive(c, by, kids):
+    """SEAM_M119_SITE: the clause headed c is a for(-NP)-to infinitive - a "to" mark on c with no finite auxiliary or
+    copula of c before it ("for to keep", "for man to write"; not "for ye ought to tremble", whose "ought" carries tense)"""
+    ck = kids.get(c, [])
+    to_ = [k for k in ck if (by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "to"]
+    if not to_:
+        return False
+    return not any((by[k].deprel or "").split(":")[0] in ("aux", "cop") and k < min(to_)
+                   and (by[k].form or "").lower() in _FINITE_AUX for k in ck)
 # SEAM_FRAME_ON_LINE (default off): the parataxis speech-frame bar fires only with the frame verb on the line being cut
 FRAME_ON_LINE = os.environ.get("SEAM_FRAME_ON_LINE", "0") == "1"
 # SEAM_W121 (default off): w121 (b) - indirect speech is a heavy join-default weighed by length, not a bar (FW-BAR-COMP,
@@ -5219,10 +5258,20 @@ def _m119_site(h, w2, by, kids):
     if any((by[k].deprel or "") == "fixed" for k in kids.get(int(op.id), [])):
         M119_OUT["R1 because of"] += 1; return False
     ck = kids.get(ch, [])
-    if not any((by[k].deprel or "").startswith(("nsubj", "csubj", "expl")) for k in ck) \
-            or any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "to" for k in ck) \
-            or nonfinite_head(by[ch], by, kids) \
-            or ((by[ch].form or "").lower().endswith("ing") and not any((by[k].deprel or "").split(":")[0] in ("aux", "cop") for k in ck)):
+    nonfin_ = nonfinite_head(by[ch], by, kids) \
+        or ((by[ch].form or "").lower().endswith("ing") and not any((by[k].deprel or "").split(":")[0] in ("aux", "cop") for k in ck))
+    if M119_SITE:
+        # R1 as written: only the named non-clauses - for (NP) to + infinitive, the gerund, the absolute participle
+        old_ = not any((by[k].deprel or "").startswith(("nsubj", "csubj", "expl")) for k in ck) \
+            or any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "to" for k in ck) or nonfin_
+        new_ = _for_to_infinitive(ch, by, kids) or nonfin_
+        if old_ != new_:
+            M119_SITE_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", f"R1 {'refused' if old_ else 'site'} -> "
+                               f"{'refused' if new_ else 'site'}", (op.form or "").lower()))
+        if new_:
+            M119_OUT["R1 for-to infinitive / gerund / absolute"] += 1; return False
+    elif not any((by[k].deprel or "").startswith(("nsubj", "csubj", "expl")) for k in ck) \
+            or any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "to" for k in ck) or nonfin_:
         M119_OUT["R1 not finite with its own subject"] += 1; return False
     gid = int(by[ch].head) if by[ch].head else 0
     if gid and int(op.id) - 1 == gid and not (M119_BECAUSE and (op.form or "").lower() == "because"):
@@ -5240,19 +5289,47 @@ def _m119_site(h, w2, by, kids):
     if gv is not None and (gv.lemma or "").lower() in SAYKNOW \
             and (not any((by[k].deprel or "").split(":")[0] in ("ccomp", "obj", "xcomp") for k in kids.get(gid, []))
                  or any((by[k].deprel or "").split(":")[0] in ("ccomp", "xcomp") and k > ch for k in kids.get(gid, []))) \
-            and any((by[k].form or "").lower() == "that" and (by[k].deprel or "") == "mark" for k in by if k > int(op.id)):
+            and any((by[k].form or "").lower() == "that" and (by[k].deprel or "") == "mark"
+                    for k in by if k > (max(_sub_ids(ch, kids)) if M119_SITE and any(
+                        (by[c].deprel or "").split(":")[0] in ("ccomp", "obj", "xcomp") for c in kids.get(gid, []))
+                        else int(op.id))):
+        # SEAM_M119_SITE: on a tree that gives the governor its complement, the that-clause must lie after the reason
+        # clause's own span (Alma 41:10 corrected), never inside it; on the misparse the test was written for (the governor
+        # with no complement: the that-clause hung inside the because-clause, Alma 41:10's frozen fixture) the old test stands
         M119_OUT["R3 interposed before its governor's complement"] += 1; return False
     j = int(op.id) - 1
     while j in by and by[j].upos == "PUNCT":
         j -= 1
     prev = by.get(j)
-    if prev is not None and (prev.lemma or "").lower() == "be":
+    own_ = set(_sub_ids(ch, kids))
+
+    def be_(x):
+        """R3 predicative's be; under SEAM_M119_SITE only a be of the reason clause itself - its dependent, or the
+        governor with no complement of its own ("neither is it / because", Alma 32:39) - never the governor's copula
+        ("blessed are they, for …")"""
+        if x is None or (x.lemma or "").lower() != "be":
+            return False
+        if not M119_SITE:
+            return True
+        if int(x.id) in own_:
+            new_ = True
+        elif int(x.id) == gid and (x.deprel or "").split(":")[0] != "cop":
+            new_ = not [k for k in kids.get(gid, []) if k != ch and (by[k].deprel or "").split(":")[0] not in (
+                "nsubj", "expl", "punct", "aux", "cc", "mark", "discourse", "vocative")
+                and not ((by[k].deprel or "") == "advmod" and (by[k].form or "").lower() in ("not", "never"))]
+        else:
+            new_ = False
+        if not new_:
+            M119_SITE_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "R3 predicative refused -> site",
+                               (op.form or "").lower()))
+        return new_
+    if be_(prev):
         M119_OUT["R3 predicative"] += 1; return False
     if prev is not None and prev.upos == "PRON":
         j2 = j - 1
         while j2 in by and by[j2].upos == "PUNCT":
             j2 -= 1
-        if (by[j2].lemma or "").lower() == "be" if j2 in by else False:
+        if be_(by.get(j2)):
             M119_OUT["R3 predicative"] += 1; return False
         if (prev.form or "").lower() in ("this", "that"):
             M119_OUT["R4 and this because"] += 1; return False
@@ -5807,7 +5884,10 @@ def score(v, a, o, b, tys, s, i):
         if any((by[k].deprel or "") == "cop" and k < h for k in kids[h]):
             pass                    # a predicative that-clause ("intent / is that I may persuade", 1 Ne 6:4) is no purpose
         elif "lest" in ow or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}) or r7inf or (
-                "for" in ow and any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "to" for k in kids[h])):
+                "for" in ow and (_for_to_infinitive(h, by, kids) if M119_SITE else any(
+                    (by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "to" for k in kids[h]))):
+            # SEAM_M119_SITE: "for … to" is a purpose only as a for (NP) to-infinitive - "for ye ought to tremble" is a
+            # finite reason clause (Mosiah 15:26)
             why.append("JD_PURPOSE")
         if JD_LOW:
             why.append("JD_SITE")
@@ -7699,6 +7779,14 @@ def _simulate_fj(lines, sents, band):
             return simulate(lines, sents, band)
         finally:
             M119 = True
+    global M119_SITE
+    if M119_SITE and CURRENT_VERSE in M119_SITE_HELD:
+        # SEAM_M119_SITE's one hold: Stan's a19 line (Mosiah 26:17, m92) is laid out with the old tests - joined
+        M119_SITE = False
+        try:
+            return simulate(lines, sents, band)
+        finally:
+            M119_SITE = True
     # SEAM_STAN_OV (atu-method's miss audit, 2026-12-04, priority 1): Stan's hand-set overrides (override_provenance's
     # "stan" class, stan-overrides.json) are protected like final pins - the engine splits nothing inside them. It was
     # re-splitting six of them live (Alma 12:15 "…stand before him in his glory, and in his power, …" as three lines)
@@ -10447,6 +10535,53 @@ def calibrate_new(get):
             r_, hit_ = w164_at_(bk_, cv_, end_, start_)
             assert not hit_, f"calibration: SEAM_W164 must-not {bk_} {cv_} '{end_} / {start_}' is unlisted ({r_})"
         W164_LOG.clear()
+    # SEAM_M119_SITE (the three tests fixed; JD_PURPOSE's "to" the same way): must-find 1 Ne 8:4; must-nots; Mosiah 26:17 held
+    if M119_SITE and M119:
+        def sites_(bk, cv):
+            """[(subordinator, prev word, old verdict, new verdict)] for every for / because in the verse"""
+            out_ = []
+            for s_ in get(bk, cv)[1]:
+                by_, kids_, _ = sp._tree(s_)
+                for k_, x_ in sorted(by_.items()):
+                    if (x_.form or "").lower() in ("for", "because"):
+                        w2_ = [by_[j] for j in sorted(by_) if j >= k_]
+                        globals()["M119_SITE"] = False
+                        old_ = _m119_site(k_, w2_, by_, kids_)
+                        globals()["M119_SITE"] = True
+                        new_ = _m119_site(k_, w2_, by_, kids_)
+                        out_.append(((x_.form or "").lower(), (by_[k_ - 1].form or "").lower() if k_ - 1 in by_ else "",
+                                     old_, new_))
+            return out_
+        # must-find: 1 Ne 8:4 "…because of you; for behold, methought I saw" - the for-clause is an m119 site and breaks
+        assert any(f_ == "for" and not o_ and n_ for f_, _p, o_, n_ in sites_("1nephi", (8, 4))), \
+            f"calibration: SEAM_M119_SITE - 1 Ne 8:4's for-clause must become an m119 site ({sites_('1nephi', (8, 4))})"
+        out_, _rv = sim_("1nephi", (8, 4), "oral")
+        assert any(x.startswith("for behold, methought") for x in out_), \
+            f"calibration: SEAM_M119_SITE - 1 Ne 8:4 (oral) must break before 'for behold, methought' ({out_})"
+        # must-nots: no for / because in these verses becomes a site (Alma 32:39 the because-clause's own copula; Alma 41:10
+        # interposed; Mosiah 13:25, Alma 12:4 "for to"; Mormon 4:11 "for man to write"; Omni 1:12 the absolute participle)
+        for bk_, cv_ in (("alma", (32, 39)), ("alma", (41, 10)), ("mosiah", (13, 25)), ("alma", (12, 4)), ("mormon", (4, 11)),
+                         ("omni", (1, 12))):
+            fl_ = [x for x in sites_(bk_, cv_) if not x[2] and x[3]]
+            assert not fl_, f"calibration: SEAM_M119_SITE must-not - {bk_} {cv_} must not gain an m119 site ({fl_})"
+        # must-not (JD_PURPOSE's "to"): "for ye ought to tremble" (Mosiah 15:26) is no purpose; a for-to infinitive and a
+        # that + may purpose keep it (Mosiah 13:25 "for to keep"; 1 Ne 3:25 "that we might obtain")
+        r_ = seam_why("mosiah", (15, 26), "before God, ", "for ye ought")
+        assert r_ and not any("JD_PURPOSE" in x[2] for x in r_), \
+            f"calibration: SEAM_M119_SITE - Mosiah 15:26 'for ye ought to tremble' must not be read as a purpose ({r_})"
+        r_ = seam_why("mosiah", (13, 25), "all these things ", "for to keep")
+        assert r_ and all("JD_PURPOSE" in x[2] for x in r_ if x[0] is not None), \
+            f"calibration: SEAM_M119_SITE - Mosiah 13:25 'for to keep' stays a purpose ({r_})"
+        # MUST-HOLD: Mosiah 26:17 (Stan's a19 line, m92) stays joined in both bands; the fix flips its because (R3: "art"
+        # is the governor's copula), so the hold carries it
+        assert any(f_ == "because" and not o_ and n_ for f_, _p, o_, n_ in sites_("mosiah", (26, 17))), \
+            "calibration: SEAM_M119_SITE - the fix flips Mosiah 26:17's because (the hold's premise; drop the hold if not)"
+        for band_ in BANDS:
+            out_, _rv = sim_("mosiah", (26, 17), band_)
+            assert any("blessed art thou because thou hast established" in x for x in out_), \
+                f"calibration: SEAM_M119_SITE - Mosiah 26:17 ({band_}) must stay joined (a19, m92) ({out_})"
+        globals()["M119_SITE"] = True
+        M119_SITE_LOG.clear()
     # SEAM_W142 (w142 (b); ledger W142_WITH_OBJECT_BAR)
     if W142:
         # must-find: 1 Ne 6:6 (pinned in final-pins.json; seam_sim never reads the pins) - "/ with things" barred; with
@@ -13608,6 +13743,11 @@ def main():
         (out_dir / "w164-sites.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_W164: the prepositional-object list fired at {len(rows)} seam-scorings in {len({r[0] for r in rows})} "
               f"verses (bars {sum(r[2] == 'bar' for r in rows)}, weights {sum(r[2] == 'weight' for r in rows)}; w164-sites.txt)")
+    if M119_SITE:
+        rows = sorted({r for r in M119_SITE_LOG if r[0]}, key=str)
+        (out_dir / "m119-site.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_M119_SITE: the fixed tests changed {len(rows)} m119 verdicts in {len({r[0] for r in rows})} verses "
+              f"(m119-site.txt); held at its join: {', '.join(sorted(M119_SITE_HELD))}")
     if TITLE_NAME:
         rows = sorted({r for r in TITLE_NAME_REACH if r[0]}, key=str)
         (out_dir / "title-name-reach.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
