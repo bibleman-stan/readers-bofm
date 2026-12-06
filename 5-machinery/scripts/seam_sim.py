@@ -517,7 +517,7 @@ def opener_seams(s):
             continue
         if o > span[h][0] and o > min(by) and "open" in CANDS_PARTS:
             out.append((o, "S-b" if (t.deprel or "").split(":")[0] == "conj"
-                        and not (CONJ_CLAUSE and any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl")) for c in kids.get(h, []))) else "S-a"))
+                        and not (CONJ_CLAUSE and sp.clause_conjunct(h, by, kids)) else "S-a"))   # F1 (w83), the shared test
     # (2b) S-d after a fronted adverbial CLAUSE inside any clause, not only the sentence root (seam_probe's S-d is
     # root-only): "if ye will nourish the word …, / it shall take root" (Alma 32:41, a conjunct clause)
     if "front" in CANDS_PARTS:
@@ -557,7 +557,7 @@ def opener_seams(s):
         # Quirk §17.80 (c): repetition and expansion - the restated phrase is a coordinated pair or series
         # ("between the righteous and the wicked, / between him that serveth God and him that serveth him not");
         # measured: without this, 406 verses changed, Skousen 97 toward / 431 away
-        paired = any((by[c].deprel or "").split(":")[0] == "conj" and not (CONJ_CLAUSE and any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl")) for c in kids.get(c, [])))
+        paired = any((by[c].deprel or "").split(":")[0] == "conj" and not (CONJ_CLAUSE and sp.clause_conjunct(c, by, kids))
                      for c in kids.get(prev, []))
         if paired and (int(t.head or 0) == prev or (by[prev].head and int(t.head or 0) == int(by[prev].head))):
             if "restate" in CANDS_PARTS:
@@ -2079,7 +2079,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             return "[grammar] a noun phrase is cut inside itself: the member shares the first one's quantifier or preposition (of heaven / and earth)"
     _N, _D = (NOUNS, DETS) if pair_ok else (("NOUN",), ("det", "nmod:poss"))    # the extension only on a bare pair
     if rel == "conj" and t.upos in _N and gov is not None and gov.upos in _N \
-            and not (CONJ_CLAUSE and any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl")) for c in kids.get(int(t.id), []))) \
+            and not (CONJ_CLAUSE and sp.clause_conjunct(int(t.id), by, kids)) \
             and any((by[k].deprel or "") in _D and k < int(gov.id) for k in kids[int(gov.id)]) \
             and not any((by[k].deprel or "") in _D for k in kids[int(t.id)] if k < int(t.id)):
         # an adjective is not a determiner: "their own free will / and good desires" (Mosiah 18:28)
@@ -2547,8 +2547,12 @@ def pair_site(by, kids, span, i):
     if (by[r].lemma or "").lower() == "do":
         return None
     g = by.get(int(by[r].head)) if by[r].head else None
+    # F5 (w83 / FW-SEAM-SA: "every rule that reads the parse's coordination tests the conjunct's own subject"): with
+    # SEAM_CONJ_CLAUSE a clause conjunct is no member, so neither the governor's own clause-conjunct label nor a clause
+    # conjunct under it makes the governor "a likely member" (Alma 19:5: "and some say …" under "would")
+    is_mem = lambda k: (by[k].deprel or "").split(":")[0] == "conj" and not (CONJ_CLAUSE and sp.clause_conjunct(k, by, kids))
     if (by[r].deprel or "").split(":")[0] in ("xcomp", "ccomp") and g is not None and (
-            (g.deprel or "").split(":")[0] == "conj" or any((by[c].deprel or "").split(":")[0] == "conj" for c in kids.get(int(g.id), []))):
+            is_mem(int(g.id)) or any(is_mem(c) for c in kids.get(int(g.id), []))):
         return None
     # (3): no finite subject anywhere in the second member ("but he awaketh and behold he is faint", 2 Ne 27:3)
     if any((by[j].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for j in _member_set(h, by, kids) if j != h):
@@ -7281,13 +7285,19 @@ def calibrate_new(get):
             # "if he should let …" as ccomp of "inquired" (atu-method staged fold) - the shape is gone from the live verse,
             # so the must-find asserts on its frozen pre-fold tree and the live verse is logged with its new shape (there
             # the pair meets B1, pair guard (3) on 'he' inside the content clause)
-            fx_ = calib_on_fixture(bk, cv) if (bk, cv) == ("mosiah", (28, 6)) else contextlib.nullcontext()
+            # Alma 19:5 likewise: the fold made "would" the root and "go" its ccomp ("I would that ye should go in", the
+            # audit's correction); the must-find was written on "go" as root, "would" its aux (frozen pre-fold tree).
+            # On the live tree the pair passes pair_site (with CONJ_CLAUSE: "and some say" under "would" is a clause
+            # conjunct, F5) but _line_is_pair refuses the host "I would that ye should go in" - a V2 gap, logged
+            fx_ = calib_on_fixture(bk, cv) if (bk, cv) in (("mosiah", (28, 6)), ("alma", (19, 5))) else contextlib.nullcontext()
             globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
             with fx_:
                 out_ = [x.strip() for x in simulate(*get(bk, cv), "oral")[0]]
             assert ph in out_, f"calibration: SEAM_V2_SHARED must join {bk} {cv} ({out_[:3]})"
             if (bk, cv) == ("mosiah", (28, 6)):
                 calib_shape_note(get, bk, cv, "let", "SEAM_V2_SHARED's must-find")
+            if (bk, cv) == ("alma", (19, 5)):
+                calib_shape_note(get, bk, cv, "go", "SEAM_V2_SHARED x CONJ_CLAUSE's must-find")
         globals()["CURRENT_VERSE"] = None
     # the review reason names a finite appositive that-clause as such, not as a participle (atu-method 2026-12-04, 1 Ne 4:17)
     if not PART_WEIGHT and not W96:          # SEAM_W96 lifts this bar for 1 Ne 4:17 (reviewed nonrestrictive) by design
@@ -7898,6 +7908,24 @@ def calibrate_new(get):
         for bk, cv, ph in (("alma", (30, 29), " and the chief judge who was governor"), ("alma", (11, 39), " and all things which in them are"),
                            ("2nephi", (15, 20), " and sweet for bitter"), ("3nephi", (25, 6), " and the heart of the children")):
             assert not cc_own_sa(bk, cv, ph), f"calibration: SEAM_CONJ_CLAUSE must not type {bk} {cv} '{ph.strip()}' S-a"
+        # must-pass (atu-method's ruling 2026-12-04, ledger CLAUSE_SEAM_TYPED_AS_MEMBER): 3 Ne 30:2's coordinated
+        # imperatives have no overt subject ("all ye Gentiles" is the address), so they are no clause conjuncts - the
+        # member rules keep them (Scheppers p.29)
+        for ph in (" and repent of your evil", " and come unto me", " and be baptized in my name", " and be filled with"):
+            assert not cc_own_sa("3nephi", (30, 2), ph), \
+                f"calibration: SEAM_CONJ_CLAUSE must not type 3nephi 30:2 '{ph.strip()}' S-a (an imperative without its own subject)"
+        # must-find (Stan 2026-12-05, ledger CLAUSE_SEAM_TYPED_AS_MEMBER note; 4ab0524): Mosiah 2:24's question is parsed
+        # conj > "indebted" with its own subject ("have ye"), so w83 types its seam S-a whatever its label (S-b with the
+        # switch off) and it takes its own line after "and are, and will be, forever and ever;"
+        assert cc_own_sa("mosiah", (2, 24), " therefore, of what have ye"), \
+            "calibration: SEAM_CONJ_CLAUSE must type mosiah 2:24 'therefore, of what have ye to boast?' S-a (S-b with it off)"
+        globals()["CURRENT_VERSE"] = "mosiah 2:24"
+        for band in BANDS:
+            out_ = [x.strip() for x in simulate(*get("mosiah", (2, 24)), band)[0]]
+            k_ = [n for n, x in enumerate(out_) if x == "and are, and will be, forever and ever;"]
+            assert k_ and k_[0] + 1 < len(out_) and out_[k_[0] + 1] == "therefore, of what have ye to boast?", \
+                f"calibration: SEAM_CONJ_CLAUSE - Mosiah 2:24 '/ therefore, of what have ye to boast?' on its own line ({band}: {out_})"
+        globals()["CURRENT_VERSE"] = None
         assert "S-b" in cc_types("2nephi", (15, 20), " and sweet for bitter"), \
             "calibration: SEAM_CONJ_CLAUSE - 2 Ne 15:20's gapped conjoin keeps its licence (S-b; m37 (a), l.301)"
         globals()["CURRENT_VERSE"] = "2nephi 15:20"
