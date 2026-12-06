@@ -4307,7 +4307,7 @@ def _w124(verb, w2, by, kids, wts):
 
 
 def d4_mark_not_conjoin(x1, x2):
-    """SEAM_W124_V4 (D4_REPEATED_OPENER_MISFIRE): True where the two lines' repeated opener is a subordinator (mark) and the
+    """The structural conjoin test (FW-MOT-D4 (i), w84): True where the two lines' repeated opener is a subordinator (mark) and the
     clauses it opens are not conjoins of the same function under the same head (w84) - then the repetition is no D4 sign.
     False where either opener is no mark (the old test stands) or the clauses are such conjoins."""
     if (x1.deprel or "") != "mark" or (x2.deprel or "") != "mark" or not x1.head or not x2.head:
@@ -4325,10 +4325,18 @@ def d4_mark_not_conjoin(x1, x2):
             ra, rb = (A.deprel or "").split(":")[0], (B.deprel or "").split(":")[0]
             hit = (rb == "conj" and B.head and int(B.head) == int(A.id)) \
                 or (ra == rb and A.head and B.head and int(A.head) == int(B.head))
-    if not hit:
-        W124_V4_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "D4_REPEATED_OPENER_MISFIRE",
-                         f"'{x1.form} …' / '{x2.form} …' not conjoins"))
     return not hit
+
+
+def d4_conjoin_refuses(x1, x2, why):
+    """True where the structural conjoin test (d4_mark_not_conjoin) withholds the D4 repeated-opener sign at this seam:
+    under SEAM_W124_V4 at a seam W124 weighs (its w124 (a) join-default on the seam; atu-method's scope ruling on gate sec. 30)"""
+    w124_ = W124_V4 and any("(w124 (a)" in w for w in why)
+    if not w124_ or not d4_mark_not_conjoin(x1, x2):
+        return False
+    W124_V4_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "D4_REPEATED_OPENER_MISFIRE",
+                     f"'{x1.form} …' / '{x2.form} …' not conjoins"))
+    return True
 
 
 def _w121_oc_first(t, gov, by, kids, i, rels=("ccomp",), marks=("that", "whether", "if")):
@@ -6750,7 +6758,7 @@ def score(v, a, o, b, tys, s, i):
     # own subject repeated is no D4 parallel, and an answer yea / nay opening the content is no D5 amplifier
     perf_seam = W115A and any(w.startswith("join-default: a first-person performative") for w in why)
     if w0 not in ("and", "but", "or") and w0 == (w1[0].form or "").lower() and not perf_seam \
-            and not (W124_V4 and d4_mark_not_conjoin(w1[0], w2[0])):
+            and not d4_conjoin_refuses(w1[0], w2[0], why):
         sc += d4w(t); why.append(f"repeated opener (D4) (+{d4w(t)})")
     elif D4_SISTER:
         pm = parallel_member(v, a, o, h, rel, by, kids, span)
