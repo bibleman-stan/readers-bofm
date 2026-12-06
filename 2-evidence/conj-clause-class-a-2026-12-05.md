@@ -1,6 +1,6 @@
 # SEAM_CONJ_CLAUSE class (a) and w140 (a): breaks before conjuncts with no subject of their own (default off)
 
-**Origin.** atu-method's two-lens gate on SEAM_CONJ_CLAUSE (wf_cfd3c74b-1aa, then wf_95467e5d-816; atu-method `2-evidence/bofm-gates-2026-12-05.md` §3) cleared 52 verses and rejected 18. One rejected class is ledger `CONJ_CLAUSE_SUBJECTLESS_BREAK`: with the switch on, the engine also breaks before conjuncts that have **no** subject of their own. Its verses are 1 Ne 17:52, Ether 7:4, Mormon 5:15, Alma 34:13 and Mormon 5:24. {FW-SEAM-SA} says *"A conjunct without its own subject stays under the member rules."*
+**Origin.** atu-method's two-lens gate on SEAM_CONJ_CLAUSE (wf_cfd3c74b-1aa, then wf_95467e5d-816; atu-method `atu-method/2-evidence/bofm-gates-2026-12-05.md` §3) cleared 52 verses and rejected 18. One rejected class is ledger `CONJ_CLAUSE_SUBJECTLESS_BREAK`: with the switch on, the engine also breaks before conjuncts that have **no** subject of their own. Its verses are 1 Ne 17:52, Ether 7:4, Mormon 5:15, Alma 34:13 and Mormon 5:24. {FW-SEAM-SA} says *"A conjunct without its own subject stays under the member rules."*
 
 **Added mid-task:** w140 (a) (framework FW-SEAM-SA, atu-method 54260da, Stan *"w140-a"*). A conjunct that is one of a verb's complements is no clause conjunct. Its must-nots are 1 Ne 3:25 and 1 Ne 4:28.
 
@@ -82,7 +82,7 @@ The trace scripts are in Stan's private `05-scripts/conj_clause_a_*.py`.
 | silent | after the fix | 103 (56) | 83 / 46 | 83 / 46 | 69 / 60 |
 
 - Every changed line is in [conj-clause-reach-2026-12-05-class-a.md](conj-clause-reach-2026-12-05-class-a.md).
-- Skousen per break is in Stan's private `reviews/conj-clause-class-a-reach-skousen-2026-12-05.md`.
+- Skousen per break is in Stan's private reviews folder (conj-clause-class-a reach, Skousen, 2026-12-05).
 
 **What the fix moved, against the switch-on build before it:** 12 verses in the oral band and 19 in the silent band. Every one now matches the default build except Ether 9:3 (silent): "…where the Nephites were destroyed, and from thence eastward," joins the gapped fragment that both other builds leave on its own line.
 
