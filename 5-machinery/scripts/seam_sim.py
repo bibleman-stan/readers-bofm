@@ -2285,14 +2285,7 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # to serve"; not "yieldeth himself … into the hands of wicked men, / to be lifted up", Stan's 1 Ne 19:10)
     if first2 == "to" and len(w2) > 1 and w2[1].upos in ("VERB", "AUX") and lastw.upos == "NOUN" \
             and rel in ("advcl", "acl", "xcomp") and gov is not None and lastw.head and int(lastw.head) == int(gov.id):
-        # SEAM_W135 (c): past the outer bound an infinitive the parse hangs on the VERB (advcl), with no subject of its own,
-        # is read as the verb's trailing purpose, the complete part w135 (c) opens (w132's Omni 1:2 "…with the sword / to
-        # preserve my people"); below the bound, and for an acl / xcomp, the w47 reading stands
-        if W135 and W135_PAST and rel == "advcl" and gov.upos == "VERB" \
-                and not any((by[k].deprel or "").startswith(("nsubj", "csubj", "expl")) for k in kids.get(int(t.id), [])):
-            W135_LOG.add((CURRENT_VERSE, CURRENT_BAND, i, "w47 reading yields past the bound"))
-        else:
-            return "[undecided] an infinitive after a noun may complete the noun or give a purpose (v4)"
+        return "[undecided] an infinitive after a noun may complete the noun or give a purpose (v4)"
     # an adjective's complement is "to"/"that" + clause or a clause with no subject of its own
     # ("desirous / to know"); a finite clause with its own subject and another opener is an adjunct
     # on the predicate, not a complement ("am no better than ye yourselves are; / for I am also of
@@ -3551,17 +3544,20 @@ def w112e_bar(w1, w2, by, kids):
 # approved", on his 1 Ne 6:6 "It feels to me like occupy can't be split from with" (m138). framework FW-BAR-COMP: "It covers
 # a with-phrase after the object of a verb on a closed, hand-graded list, active voice only". The list is this hand list, by
 # lemma, never computed from the parse (w142's option (d) refused). Tier 1, Quirk's listed with-verbs (§16.8 p.1159, Table
-# 16.57 pp.1210-1211): provide, furnish, supply, ply, charge, compare - and serve in the feeding sense only. Tier 2, the
+# 16.57 pp.1210-1211): provide, furnish, supply, ply, charge, compare. Serve (w142's feeding sense) is off the list
+# (atu-method's ruling on ab8add3): the corpus has no feeding-sense site; its six "serve … with" sites are manner ("serve him
+# with all your whole souls", Mosiah 2:21), graded unbarred and not sent to review. Tier 2, the
 # fill-type set, the object the container or surface and "with" what fills or covers it: fill, cover, load, spray, plant,
 # occupy (carrying the frame to occupy is the wiki's analysis). Instrument, manner and accompaniment "with" on any other verb
 # stay unbarred ("smote him / with the sword"); a passive is never barred. Review, not barred (w142: "go to review when they
-# arise"): arm, encircle, clothe, bless, entrust - and serve, whose feeding sense a lemma cannot tell from its manner sense
-# ("serve him with all your whole souls", Mosiah 2:21); a layout that breaks between such a verb's object and its with-phrase
-# sends the verse to review (m41, published layout kept)
+# arise"): arm, encircle, clothe, bless, entrust; a layout that breaks between such a verb's object and its with-phrase
+# sends the verse to review (m41, published layout kept). Only the seam at the with is barred: a seam inside the with-phrase
+# is the size rules' (1 Ne 6:6's "…not of worth / unto the children of men" was the 25-word proxy's forced split, a line of
+# 35 syllables inside the bound - SEAM_SYLLABLE_BOUND)
 W142 = os.environ.get("SEAM_W142", "0") == "1"
 W142_TIER1 = {"provide", "furnish", "supply", "ply", "charge", "compare"}
 W142_TIER2 = {"fill", "cover", "load", "spray", "plant", "occupy"}
-W142_REVIEW_VERBS = {"arm", "encircle", "clothe", "bless", "entrust", "serve"}
+W142_REVIEW_VERBS = {"arm", "encircle", "clothe", "bless", "entrust"}
 W142_REACH = set()        # (verse, verb, with-phrase head): every seam the bar closed
 W142_REVIEW = set()       # (verse, band): a layout breaking a review verb's object from its with-phrase - review
 W142_REVIEW_SITES = set()   # (verse, verb, with-phrase head, "broken" | "joined", band): every review-verb site the layout met
@@ -4580,19 +4576,6 @@ def score(v, a, o, b, tys, s, i):
     bar = grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts)
     if bar:
         return None, 0, [bar]
-    # SEAM_W142, the bar's inside [ours]: a PHRASE seam (S-h alone) inside a listed verb's with-phrase, with the verb and its
-    # with on the first line, leaves part of the prepositional object on a line of its own - the w142 (b) unit cut from
-    # within ("occupy these plates with things which are not of worth / unto the children of men", 1 Ne 6:6, the class case,
-    # where the forced split of the 25-word proxy otherwise moves when the "/ with things" seam is barred). A clause or an
-    # aside inside the with-phrase keeps its seam ("with guilt, and pain, and anguish, / which is like an unquenchable fire",
-    # Mosiah 2:38)
-    if W142 and set(tys) == {"S-h"} and i in by:
-        ids1_ = {int(x.id) for x in w1 if x.id and by.get(int(x.id)) is x}
-        for m_, vid_ in _w142_with_ids(by, kids, W142_TIER1 | W142_TIER2).items():
-            if vid_ in ids1_ and m_ in ids1_ and i in _sub_ids(int(by[m_].head), kids):
-                W142_REACH.add((CURRENT_VERSE or "", by[vid_].form or "", (by[int(by[m_].head)].form or "") + " (inside)"))
-                return None, 0, ["[ours w142 (b)] a phrase seam inside the with-phrase cuts the verb's prepositional object "
-                                 "(… with things which are not of worth / unto the children of men)"]
     # SEAM_GAP_FLOOR (FW-TEST-FWD, m37 (b); FW-BAR-CLOSURE): no line opens on a single remnant of a gapped clause
     if GAP_FLOOR:
         gk_ = gap_single_remnant(h, by, kids, {id(x) for x in second})
@@ -5013,22 +4996,21 @@ W57D_PURPOSE_CEIL = int(os.environ.get("SEAM_W57D_PURPOSE_CEIL", "17"))   # m119
 #      ceiling is a calibration point of the keep weight). Lehmann-1988 pp.214-215; Givon-2001a p.338; Croft-1995 pp.861-862.
 #      The detector is unchanged: the engine's infinitival purpose call is still R7's interim motion-verb test and "for to"
 #      (FW-KEEP-GOLD) - W135 changes the weight at the sites it already finds, not which sites it finds.
-#  (c) past the outer bound the seam before a trailing purpose infinitive is open: outer_open's w135 hold is lifted, and
-#      the w47 [undecided] reading of "noun / to V" (it may complete the noun) yields where the parse hangs the infinitive
-#      on the verb (advcl), as w132 named Omni 1:2's split "…with the sword / to preserve my people". Below the bound both
-#      stand. Mormon 4:1's "to battle" is "to" + the noun (w134 (a), w135 (c)): no seam there, the line stays in review.
-# W135_RATIO is a PLACEHOLDER [ours] until the gold pilot sizes the infinitival weight (w135 (a): "its size set by the gold
-# pilot"; no source sets a threshold). 1.25 gives a join weight of -2.5 against the finite -2 and an oral ceiling of 21
-# against 17. Its only constraint is Stan's: any ratio of at least 19/17 keeps his 1 Ne 5:6 infinitival join (19 words,
-# final-pins.json) under the ceiling, and his Mosiah 18:25 break (43 words) is far past any. Skousen's break rate on
-# infinitival purpose (folded parse) stays under his finite rate at every length band
-# (2-evidence/purpose-length-finite-vs-infinitival-folded-2026-12-05.md): the direction, not the size
+#  (c) past the outer bound the seam before a trailing purpose infinitive is open: outer_open's w135 hold is lifted - for
+#      purpose only, by an interim test (atu-method's ruling on ab8add3; w135_purpose_open): the to-infinitive's head is the
+#      main clause's verb, no object stands between them that could control it ("led them … / to perish", 1 Ne 2:11, an
+#      object-controlled result), and no noun stands directly before it. The w47 [undecided] reading of "noun / to V" stands
+#      past the bound too. A line that loses its seam this way goes to review, its published layout kept (FW-REVIEW).
+#      Mormon 4:1's "to battle" is "to" + the noun (w134 (a), w135 (c)): no seam there, the line stays in review.
+# W135_RATIO: no ratio ships - the gold pilot sets it (FW-KEEP-R7; atu-method's ruling on ab8add3). It stays 1.0, so the
+# infinitival weight and ceiling equal the finite ones (-2, 17) and only the reason is tagged; SEAM_W135_RATIO is for
+# measurement only (ab8add3 measured 1.25: -2.5 and 21, which joins Stan's 1 Ne 5:6 and R7's audited 1 Ne 11:34 alike)
 W135 = os.environ.get("SEAM_W135", "0") == "1"
-W135_RATIO = float(os.environ.get("SEAM_W135_RATIO", "1.25"))
+W135_RATIO = float(os.environ.get("SEAM_W135_RATIO", "1.0"))
 W135_INF_JD = -2 * W135_RATIO                         # the infinitival purpose join-default weight (finite: -2)
+W135_INF_JD = int(W135_INF_JD) if W135_INF_JD == int(W135_INF_JD) else W135_INF_JD
 W135_INF_CEIL = int(W57D_PURPOSE_CEIL * W135_RATIO)   # the infinitival purpose join's oral ceiling (finite: m122's 17)
 W135_LOG = set()          # (verse, band, offset, what): every seam W135 changed - the weight, the ceiling, an opened seam
-W135_PAST = False         # split_line sets it while scoring a line past the outer bound (OUTER_ATU's outer_past)
 A73_PEN = int(os.environ.get("SEAM_A73_PEN", "4"))
 W59_STRICT = os.environ.get("SEAM_W59_STRICT", "0") == "1"   # below the clause, no size pressure at all
 W59_OUTER = os.environ.get("SEAM_W59_OUTER", "0") == "1"     # below the clause, no pressure past the outer bound
@@ -5123,6 +5105,33 @@ OUTER_ATU = os.environ.get("SEAM_OUTER_ATU", "0") == "1"
 OUTER_REVIEW = set()      # (verse, band): a line past the bound with no complete-ATU seam - review, published layout kept
 OUTER_SHUT = set()        # (verse, band, offset): a licensed seam past the bound that is not open (diagnostic)
 OUTER_WHY = {}            # (verse, band, offset) -> why outer_open shut it: the first failing test (diagnostic)
+
+
+def w135_purpose_open(x, by, kids, v=None):
+    """SEAM_W135 (c), the interim purpose test (atu-method's ruling on ab8add3): None when the trailing to-infinitive x reads
+    as the main clause's purpose, else why not. (i) Its head is the main clause's verb (the root, or a verb coordinated with
+    it); (ii) no object of that verb stands between them that could control it ("led them … / to perish", 1 Ne 2:11: an
+    object-controlled result); (iii) no noun stands directly before it, punctuation passed over ("with the sword / to
+    preserve", Omni 1:2: w47's noun-complement reading stays open)."""
+    k = int(x.id)
+    g = int(x.head) if x.head and str(x.head).isdigit() else 0
+    gov = by.get(g)
+    if gov is None or gov.upos != "VERB":
+        return "(i) its head is no verb"
+    a_ = g
+    while by.get(a_) is not None and (by[a_].deprel or "").split(":")[0] == "conj" and by[a_].head and int(by[a_].head) in by:
+        a_ = int(by[a_].head)
+    if (by[a_].deprel or "").split(":")[0] != "root":
+        return f"(i) its head '{gov.form}' is not the main clause's verb ({gov.deprel})"
+    first = min(j for j in _sub_ids(k, kids) if by.get(j) is not None and by[j].upos != "PUNCT")
+    if any(g < c < first and (by[c].deprel or "").split(":")[0] in ("obj", "iobj") for c in kids.get(g, [])):
+        return f"(ii) an object of '{gov.form}' stands between them"
+    j = first - 1
+    while j in by and by[j].upos == "PUNCT":
+        j -= 1
+    if j in by and by[j].upos in ("NOUN", "PROPN"):
+        return f"(iii) a noun directly before it ('{by[j].form}')"
+    return None
 
 
 def outer_open(v, a, o, b, s, i):
@@ -5247,9 +5256,15 @@ def outer_open(v, a, o, b, s, i):
         return (x.deprel or "").split(":")[0] == "advcl" and any((by_[k].form or "").lower() == "to" and (by_[k].deprel or "").split(":")[0] == "mark" for k in ks)             and not any((by_[k].deprel or "").split(":")[0] in ("nsubj", "expl") for k in ks)
     if all(infinitive(*r) for r in right):
         if W135:
-            # SEAM_W135 (c): a trailing purpose infinitive is a complete part - the seam before it is open past the bound
-            W135_LOG.add((CURRENT_VERSE, CURRENT_BAND, o, "opened past the bound"))
-            return True
+            # SEAM_W135 (c): a trailing PURPOSE infinitive is a complete part - the seam before it is open past the bound,
+            # by the interim purpose test (w135_purpose_open); any other trailing infinitive keeps the hold
+            why_ = next((w for w in (w135_purpose_open(x, by_, kids_, v) for x, by_, kids_ in right) if w), None)
+            if why_ is None:
+                W135_LOG.add((CURRENT_VERSE, CURRENT_BAND, o, "opened past the bound"))
+                return True
+            W135_LOG.add((CURRENT_VERSE, CURRENT_BAND, o, f"kept shut {why_.split(' ')[0]}", why_))
+            OUTER_WHY[(CURRENT_VERSE, CURRENT_BAND, o)] = f"w135 (c) interim purpose test: {why_}"
+            return False
         OUTER_WHY[(CURRENT_VERSE, CURRENT_BAND, o)] = "w135: a trailing infinitive of purpose"
         return False
     return True
@@ -5541,8 +5556,6 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         return [(a, b, None)]
     best = None
     entries = []
-    global W135_PAST
-    W135_PAST = outer_past    # SEAM_W135 (c): grammar_bar reads it (the w47 reading past the bound); reset after the loop
     for o, tys, s, i in v.cands:
         if not (a < o < b) or o in skip or o in FORBID:
             continue
@@ -5587,7 +5600,6 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             entries.append((key, o, sc, why, s, i, tys))
         elif best is None or key > best[0]:
             best = (key, o, sc, why, s, i, tys)
-    W135_PAST = False
     if REL_END and entries:
         # SEAM_REL_END (atu-method, the Ether 1:43 drift hold): a relative clause's end outranks a seam inside that
         # relative - when the line offers a licensed seam right after the relative, a seam inside it drops below
@@ -8395,66 +8407,113 @@ def calibrate_new(get):
         r_ = [score(v_, 0, o, len(al(j_)), ty, s_, i_) for o, ty, s_, i_ in v_.cands if o == o_]
         globals()["CURRENT_VERSE"] = None
         return r_
-    # SEAM_W135 (w135 (a) and (c); ledger PURPOSE_INFINITIVAL_VS_FINITE)
+    # SEAM_W135 (w135 (a) and (c); ledger PURPOSE_INFINITIVAL_VS_FINITE; atu-method's ruling on ab8add3)
     if W135:
-        # (c) must-find: Omni 1:2 leaves review and splits "…with the sword / to preserve my people" past the bound (w132's
-        # named split). Its review state is the canon's, with w112 (e)'s from-bar on (FW-BAR-COMP: "/ from falling" barred);
-        # SEAM_FROM_OBJ is not shipped, so the case is laid out with it on here - and without W135 it must be in review
+        # (c) Omni 1:2, under SEAM_FROM_OBJ's gate (w112 (e)'s from-bar on: "/ from falling" barred, its canonical review
+        # state). atu-method's expected layout under both switches is "…with the sword / to preserve my people …". The interim
+        # purpose test cannot reach it: "fought" is not the main clause's verb ("I would that ye should know that I fought"),
+        # "sword" is a noun directly before "to", and the w47 [undecided] bar holds the seam. So the seam stays shut, the line
+        # stays in review with its published layout - asserted as built, the expected layout reported as a conflict
         fo_ = FROM_OBJ
         try:
             globals()["FROM_OBJ"] = True
             for band_ in BANDS:
-                globals()["W135"] = False
                 out_, rv_ = sim_("omni", (1, 2), band_)
-                assert rv_, f"calibration: SEAM_W135 - Omni 1:2 ({band_}) must be in review without w135 (c) ({out_})"
-                globals()["W135"] = True
-                out_, rv_ = sim_("omni", (1, 2), band_)
-                assert not rv_ and any(ln.startswith("to preserve my people") for ln in out_) \
-                    and any(ln.endswith("I fought much with the sword") for ln in out_), \
-                    f"calibration: SEAM_W135 - Omni 1:2 ({band_}) must leave review, split '/ to preserve my people' ({out_})"
+                want_ = any(ln.endswith("I fought much with the sword") for ln in out_) \
+                    and any(ln.startswith("to preserve my people") for ln in out_)
+                if not want_:
+                    print(f"CALIBRATION CONFLICT (reported, not a pass): SEAM_W135 + SEAM_FROM_OBJ - Omni 1:2 ({band_}) is expected "
+                          "'…with the sword / to preserve my people …', which the interim purpose test (i) and (iii) and the w47 "
+                          f"bar exclude; built: in review {rv_}", file=sys.stderr)
+                    assert rv_, f"calibration: SEAM_W135 + FROM_OBJ - Omni 1:2 ({band_}) unopened must go to review ({out_})"
         finally:
             globals()["FROM_OBJ"] = fo_
-            globals()["W135"] = True
         # (c) must-not: Mormon 4:1's "to battle" is "to" + the noun (w134 (a)) - the line stays long, in review
         for band_ in BANDS:
             out_, rv_ = sim_("mormon", (4, 1), band_)
             assert rv_ and any("the Nephites did go up with their armies to battle against the Lamanites" in ln for ln in out_), \
                 f"calibration: SEAM_W135 - Mormon 4:1 ({band_}) must stay long, in review ({out_})"
-        # (a) the two keep weights: the infinitival purpose join weighs W135_INF_JD, a finite purpose clause -2
+        # (c) must-not: 1 Ne 2:11 "had led them out of the land of Jerusalem, … / to perish in the wilderness" - an
+        # object-controlled result, not the main clause's purpose (test (ii)); the seam stays shut in both bands
+        for band_ in BANDS:
+            out_, rv_ = sim_("1nephi", (2, 11), band_)
+            assert not any(ln.startswith("to perish in the wilderness") for ln in out_), \
+                f"calibration: SEAM_W135 - 1 Ne 2:11 '/ to perish' must not open ({band_}: {out_})"
+        _l, sents_ = get("1nephi", (2, 11))
+        hit_ = [w135_purpose_open(x, *sp._tree(s)[:2]) for s in sents_ for x in s
+                if (x.form or "") == "perish" and (x.deprel or "").startswith("advcl")]
+        # (it fails at (i) first: "led" is a conjunct inside the because-clause, not the main clause's verb; "them" is (ii)'s)
+        assert hit_ and all(hit_), f"calibration: SEAM_W135 - 1 Ne 2:11 'to perish' must fail the purpose test ({hit_})"
+        # (a) the two keep weights, ratio unset (no ratio ships; the gold pilot sets it, FW-KEEP-R7): the infinitival purpose
+        # site carries its own reason; at ratio 1 its weight and ceiling equal the finite ones
         r_ = seam_why("mosiah", (18, 32), "together ", "to hear the word")
         assert r_ and all(x[0] is not None and any(w.startswith("join-default: purpose infinitive") for w in x[2]) for x in r_), \
             f"calibration: SEAM_W135 - Mosiah 18:32 '/ to hear' must carry the infinitival purpose weight ({r_})"
         r_ = seam_why("mosiah", (18, 10), "commandments, ", "that he may pour out")
         assert r_ and all(any(w == "join-default: reason / purpose (-2)" for w in x[2]) for x in r_), \
             f"calibration: SEAM_W135 - Mosiah 18:10 '/ that he may pour out' must keep the finite purpose weight ({r_})"
-        # (a) the ceiling: Stan's 1 Ne 5:6 infinitival join (19 words, pinned) holds under the infinitival ceiling (oral);
-        # his finite Mosiah 18:10 break (20 words) and Mosiah 18:32's join keep their lines
-        out_, _r = sim_("1nephi", (5, 6), "oral")
-        assert "while we journeyed in the wilderness up to the land of Jerusalem, to obtain the record of the Jews." in out_, \
-            f"calibration: SEAM_W135 - 1 Ne 5:6 must keep '…Jerusalem, to obtain the record of the Jews.' joined ({out_})"
+        if W135_RATIO == 1.0:
+            assert (W135_INF_JD, W135_INF_CEIL) == (-2, W57D_PURPOSE_CEIL), \
+                f"calibration: SEAM_W135 - at ratio 1 the infinitival weight and ceiling are the finite ones ({W135_INF_JD}, {W135_INF_CEIL})"
         out_, _r = sim_("mosiah", (18, 10), "oral")
         assert "that he may pour out his Spirit more abundantly upon you?" in out_, \
             f"calibration: SEAM_W135 - Mosiah 18:10 must keep its finite purpose break ({out_})"
         out_, _r = sim_("mosiah", (18, 32), "oral")
         assert any(ln.startswith("Therefore on the day that they were assembling themselves together to hear the word") for ln in out_), \
             f"calibration: SEAM_W135 - Mosiah 18:32 must keep its join ({out_})"
+    # SEAM_SYLLABLE_BOUND (frame-batch 07b52a4; ledger OUTER_BOUND_WORD_PROXY), atu-method's definition: within the bound is
+    # at most 35 syllables ONLY (35 within, the frame-marker not counted) - never "within 25 words or within 35 syllables".
+    # Added to frame-batch's own calibration (1 Ne 7:12, 1 Ne 6:6, Ether 1:43): Alma 19:11 and Mosiah 18:10 count 35 and
+    # are within; 3 Ne 2:18's 24-word, 43-syllable line is past the bound though under 25 words
+    if SYLLABLE_BOUND:
+        n_ = line_syllables("what have you against being baptized in the name of the Lord, as a witness before him that ye "
+                            "have entered into a covenant with him,".split())
+        assert n_ == 35, f"calibration: SEAM_SYLLABLE_BOUND - Mosiah 18:10's line must count 35 syllables ({n_})"
+        for band_ in BANDS:
+            out_, _r = sim_("1nephi", (6, 6), band_)
+            assert len(out_) == 1, f"calibration: SEAM_SYLLABLE_BOUND - 1 Ne 6:6 ({band_}) must keep its one line ({out_})"
+        # must-not: Alma 19:11 (35 syllables) laid out as one line is not force-split "she watched / over the bed"
+        lines_, sents_ = get("alma", (19, 11))
+        assert line_syllables(" ".join(lines_).split()) == 35, \
+            f"calibration: SEAM_SYLLABLE_BOUND - Alma 19:11 must count 35 ({line_syllables(' '.join(lines_).split())})"
+        for band_ in BANDS:
+            globals()["CURRENT_VERSE"] = "alma 19:11"
+            out_, _a = simulate([" ".join(lines_)], sents_, band_)
+            globals()["CURRENT_VERSE"] = None
+            assert not any(ln.endswith("she watched") for ln in out_), \
+                f"calibration: SEAM_SYLLABLE_BOUND - Alma 19:11 ({band_}) must not be cut 'she watched / over the bed' ({out_})"
+        # must-find: 3 Ne 2:18's 24-word line counts 43 syllables - past the bound under the syllable reading, so split_line
+        # treats it as past (forced / OUTER_ATU), not as within the 25-word proxy
+        hit_ = [ln for ln in get("3nephi", (2, 18))[0] if len(ln.split()) == 24]
+        assert hit_ and all(line_syllables(ln.split()) == 43 for ln in hit_), \
+            f"calibration: SEAM_SYLLABLE_BOUND - 3 Ne 2:18's 24-word line must count 43 ({[(ln, line_syllables(ln.split())) for ln in hit_]})"
+        assert _past_bound_words(hit_[0].split()), "calibration: SEAM_SYLLABLE_BOUND - 3 Ne 2:18's 24-word line must be past the bound"
+        assert not _past_bound_words("Wherefore, I shall give commandment unto my seed, that they shall not occupy these plates with "
+                                     "things which are not of worth unto the children of men.".split()), \
+            "calibration: SEAM_SYLLABLE_BOUND - 1 Ne 6:6 (26 words, 35 syllables) must be within the bound"
     # SEAM_W142 (w142 (b); ledger W142_WITH_OBJECT_BAR)
     if W142:
-        # must-find: 1 Ne 6:6 (pinned in final-pins.json; seam_sim never reads the pins) - "/ with things" barred, and the
-        # with-phrase whole on its verb's line in both bands
+        # must-find: 1 Ne 6:6 (pinned in final-pins.json; seam_sim never reads the pins) - "/ with things" barred; with
+        # SEAM_SYLLABLE_BOUND (no forced split within 35 syllables) the verse keeps its one line in both bands
         r_ = seam_why("1nephi", (6, 6), "plates ", "with things")
         assert r_ and all(x[0] is None and "w142 (b)" in " ".join(x[2]) for x in r_), \
             f"calibration: SEAM_W142 - 1 Ne 6:6 '/ with things' must be barred by w142 (b) ({r_})"
-        for band_ in BANDS:
-            out_, _r = sim_("1nephi", (6, 6), band_)
-            assert any("occupy these plates with things which are not of worth unto the children of men" in ln for ln in out_), \
-                f"calibration: SEAM_W142 - 1 Ne 6:6 ({band_}) must keep the with-phrase on its verb's line ({out_})"
+        sb_ = SYLLABLE_BOUND
+        try:
+            globals()["SYLLABLE_BOUND"] = True
+            for band_ in BANDS:
+                out_, _r = sim_("1nephi", (6, 6), band_)
+                assert any("occupy these plates with things which are not of worth unto the children of men" in ln for ln in out_), \
+                    f"calibration: SEAM_W142 + SYLLABLE_BOUND - 1 Ne 6:6 ({band_}) must keep the with-phrase on its verb's line ({out_})"
+        finally:
+            globals()["SYLLABLE_BOUND"] = sb_
         # must-nots: an instrument with on a verb off the list (Alma 60:30 "smite you with the sword"); a passive list verb
-        # (Moroni 8:17 "filled with charity", Alma 49:22 "were filled up in a measure with their dead"); a review verb is
-        # found but never barred (Alma 2:14 "arm his men / with all manner of weapons")
-        for bk, cv in (("alma", (60, 30)), ("moroni", (8, 17)), ("alma", (49, 22))):
+        # (Moroni 8:17 "filled with charity", Alma 49:22 "were filled up in a measure with their dead"); serve, off the list
+        # and not a review verb (Mosiah 2:21 "serve him with all your whole souls", manner); a review verb is found but never
+        # barred (Alma 2:14 "arm his men / with all manner of weapons")
+        for bk, cv in (("alma", (60, 30)), ("moroni", (8, 17)), ("alma", (49, 22)), ("mosiah", (2, 21))):
             _l, sents_ = get(bk, cv)
-            assert not any(_w142_with_ids(*sp._tree(s)[:2], W142_TIER1 | W142_TIER2) for s in sents_), \
+            assert not any(_w142_with_ids(*sp._tree(s)[:2], W142_TIER1 | W142_TIER2 | W142_REVIEW_VERBS) for s in sents_), \
                 f"calibration: SEAM_W142 must not reach {bk} {cv}"
         r_ = seam_why("alma", (60, 30), "smite you ", "with the sword")
         assert not any("w142" in " ".join(x[2]) for x in r_), f"calibration: SEAM_W142 must not bar Alma 60:30 '/ with the sword' ({r_})"
@@ -8463,7 +8522,7 @@ def calibrate_new(get):
             "calibration: SEAM_W142 - Alma 2:14 'arm his men with' must be found as a review site"
         r_ = seam_why("alma", (2, 14), "his men ", "with all manner")
         assert not any("w142" in " ".join(x[2]) for x in r_), f"calibration: SEAM_W142 must not bar Alma 2:14's review verb ({r_})"
-        # the inside bar leaves a clause inside the with-phrase open (Mosiah 2:38 "…and anguish, / which is like")
+        # only the seam at the with is barred: a clause inside the with-phrase stays open (Mosiah 2:38 "…and anguish, / which")
         r_ = seam_why("mosiah", (2, 38), "anguish, ", "which is like")
         assert not any("w142" in " ".join(x[2]) for x in r_), f"calibration: SEAM_W142 must not bar Mosiah 2:38 '/ which is like' ({r_})"
     # SEAM_W105 (atu-method 2026-12-04): the resumption after a frame + its aside is an S-f seam whose join is lifted
@@ -9304,14 +9363,14 @@ def calibrate_new(get):
             assert any(frag in x.lower() for x in on[(bk, cv)]), f"calibration: R7 must join {bk} {cv} '{frag}'"
         for k in leave:
             if W135 and k == ("1nephi", (11, 34)):
-                # SEAM_W135 (a): the infinitival ceiling (W135_INF_CEIL) holds this 19-word R7 join, the length of Stan's
-                # 1 Ne 5:6 join, so the verse no longer lays out as without R7. What the audit made it a non-case for
-                # (7f7b740, r7_failures: "another sentence shares the line", "; for thus were the twelve") is asserted
-                # instead: the joined line ends with its own sentence. For atu-method's read (w135 (a) x the R7 audit)
-                assert any(x.endswith("gathered together to fight against the apostles of the Lamb;") for x in on[k]) \
-                    and not any("for thus were the twelve" in x and "to fight" in x for x in on[k]), \
+                # SEAM_W135 (a): a measured ratio (SEAM_W135_RATIO; 1.25 in ab8add3) raises the infinitival ceiling past this
+                # 19-word R7 join - the length of Stan's 1 Ne 5:6 join - so the verse need not lay out as without R7. What the
+                # audit made it a non-case for (7f7b740, r7_failures: "another sentence shares the line", "; for thus were the
+                # twelve") is asserted under W135 at any ratio; at the unset ratio (1.0) the layout is also as without R7
+                assert not any("for thus were the twelve" in x and "to fight" in x for x in on[k]), \
                     f"calibration: SEAM_W135 x R7 - 1 Ne 11:34's join must not share its line with another sentence ({on[k]})"
-                continue
+                if W135_RATIO != 1.0:
+                    continue
             assert on[k] == off[k], f"calibration: R7 must leave {k} as laid out"
     # m106 as audited (atu-method eae275f (7)): the pair pass refuses to run unless it joins its known
     # pair and leaves every known non-pair exactly as the engine laid it out
