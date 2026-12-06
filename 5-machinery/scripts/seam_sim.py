@@ -1832,6 +1832,14 @@ SPEECH_ADJ = os.environ.get("SEAM_SPEECH_ADJ", "0") == "1"
 # Mosiah 15:6 "as a sheep / before the shearer is dumb": "before" is a preposition the parse tags SCONJ, so the break cuts
 # the subject "a sheep" from "is dumb" (m105) - held, the parse case routed to a61 (atu-method 2026-12-04)
 SPEECH_ADJ_HELD = {"mosiah 15:6"}
+# SEAM_SPEECH_ADVCL (default off; atu-method's ruling, ledger GATE_20261206_ENGINE_MISREADS): the speech-frame bar misread
+# 1 Ne 9:1 "see, and hear, and speak, / as he dwelt in a tent" - a temporal clause, not speak's content. Under the switch an
+# adverbial clause (advcl) opened by "as", "when", "while", "after" or "before" is no content of the frame (_adverbial_unit),
+# "as" included where SEAM_SPEECH_ADJ left it out - except "as if" / "as though" (manner) and the formula "as it were".
+# A that-clause, a bare content clause and a quotation stay the frame's (1 Ne 15:12 "I say unto you, / that the house of
+# Israel" stays barred)
+SPEECH_ADVCL = os.environ.get("SEAM_SPEECH_ADVCL", "0") == "1"
+_SPEECH_ADVCL_MARKS = {"as", "when", "while", "after", "before"}
 # silent only (atu-method 2026-12-04): the new break moves an old one - a knock-on join at a clause seam (l.80)
 SPEECH_ADJ_HELD_BAND = {("alma 45:9", "silent"), ("helaman 8:10", "silent")}
 # not "as" (after a speech verb it is mostly manner: "spake unto him / as if it had been Laban", "spake / as it were") nor "if"
@@ -1858,6 +1866,14 @@ def _adverbial_unit(t, by, kids):
     marks = {(by[c].form or "").lower() for c in ck if (by[c].deprel or "") == "mark"}
     if marks & _ADV_MARKS and "as" not in marks:   # "as though" is manner ("I spake / as though I had authority")
         return True
+    if SPEECH_ADVCL and marks & _SPEECH_ADVCL_MARKS:
+        fixed_ = {(by[d].form or "").lower() for c in ck if (by[c].deprel or "") == "mark" for d in kids.get(c, [])
+                  if (by[d].deprel or "") == "fixed"}
+        as_it_were_ = (t.form or "").lower() in ("were", "was") and all(
+            (by[c].deprel or "").split(":")[0] in ("mark", "nsubj", "expl", "punct") for c in ck) and any(
+            (by[c].form or "").lower() == "it" for c in ck)
+        if not (marks | fixed_) & {"if", "though"} and not as_it_were_:
+            return True                            # SEAM_SPEECH_ADVCL: a temporal / adverbial clause, not the content
     return not marks and (t.form or "").lower().endswith("ing") and not any(
         (by[c].deprel or "").split(":")[0] in ("aux", "cop", "nsubj") for c in ck)
 
@@ -10899,6 +10915,27 @@ def calibrate_new(get):
         assert n_final == 1, f"calibration: SEAM_A34_TAG - 1 Ne 8:35's 'said my father' must read as a final tag ({n_final})"
         assert n_medial >= 1, "calibration: SEAM_A34_TAG must-not - a medial 'saith the Lord' must be found and refused"
         A34_LOG.clear(); A34_PAST.clear()
+    # SEAM_SPEECH_ADVCL: must-find 1 Ne 9:1's "as he dwelt" seam is not barred as a speech frame's content (the verse is pinned
+    # meanwhile, m143 - asserted on the engine's own scoring); must-not 1 Ne 15:12 "I say unto you, / that the house of
+    # Israel" keeps the speech-frame bar
+    if SPEECH_ADVCL and SPEECH_ADJ:
+        r_ = seam_why("1nephi", (9, 1), "speak, ", "as he dwelt")
+        assert r_ and not any("speech frame is cut" in " ".join(x[2]) for x in r_), \
+            f"calibration: SEAM_SPEECH_ADVCL must-find - 1 Ne 9:1 '/ as he dwelt' must not be barred as speak's content ({r_})"
+        r_ = seam_why("1nephi", (15, 12), "I say unto you, ", "that the house of Israel")
+        assert r_ and all(x[0] is None and "speech frame is cut" in x[2][0] for x in r_), \
+            f"calibration: SEAM_SPEECH_ADVCL must-not - 1 Ne 15:12's content clause keeps the speech-frame bar ({r_})"
+    # SEAM_W130 must-join (w123 (a), the Alma 37:12 case; atu-method): 1 Ne 9:5 "Wherefore, the Lord hath commanded me to make
+    # these plates for a wise purpose in him," one line in both bands; "/ which purpose I know not." keeps its own seam
+    if W130:
+        for band_ in BANDS:
+            out_ = [al(x) for x in sim_("1nephi", (9, 5), band_)[0]]
+            assert any(al("Wherefore, the Lord hath commanded me to make these plates for a wise purpose in him") in x
+                       for x in out_), f"calibration: SEAM_W130 must-join - 1 Ne 9:5 ({band_}) ({out_})"
+            if not any(x.startswith(al("which purpose I know not")) for x in out_):
+                # the default build has never taken this relative's seam (w87 (b), weighed by length); publish keeps v5's
+                # three lines - reported, not asserted
+                print(f"calibration note: SEAM_W130 - 1 Ne 9:5 ({band_}): the engine does not take '/ which purpose I know not'")
     # SEAM_W142 (w142 (b); ledger W142_WITH_OBJECT_BAR)
     if W142:
         # must-find: 1 Ne 6:6 (pinned in final-pins.json; seam_sim never reads the pins) - "/ with things" barred; with
@@ -13626,7 +13663,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
