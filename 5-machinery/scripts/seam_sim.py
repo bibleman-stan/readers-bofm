@@ -11557,6 +11557,10 @@ def calibrate_new(get):
             r_ = w124_at(bk_, cv_, before_, at__)
             assert r_ and all(x[0] is None for x in r_), \
                 f"calibration: SEAM_W124 - {bk_} {cv_} '/ {at__}' must stay barred ({r_})"
+        print("calibration: SEAM_W124 passed - weighed under w124 (a)'s join-default: Alma 7:17 'I know / that', 1 Ne 4:17 "
+              "'I knew / that', Mosiah 23:36, Alma 9:24, Alma 30:28, Alma 39:5, Hel 15:7; still barred: Mosiah 4:15 'teach them "
+              "/ to walk', Mormon 2:14 'wish / to die', 1 Ne 3:2 'commanded me / that', 1 Ne 4:5 'caused / that', 1 Ne 17:12 "
+              "'suffered / that'")
     # SEAM_W119: 1 Ne 22:8 'it is likened / unto their being nourished' barred; Jacob 5:3's address seam is not W119's
     if W119:
         def w119_at(bk, cv, before, at):
