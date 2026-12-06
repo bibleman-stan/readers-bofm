@@ -1196,7 +1196,11 @@ def apply_swaps(text, swap_list):
     for archaic, modern in _special_lookup.items():
         sentinel = f"\x00S{len(placeholders)}\x00"
         if archaic.lower() == "meet":
-            for prefix in [r'(?<=\bis )', r'(?<=\bwas )', r'(?<=\bbe )']:
+            # predicative 'meet' (= fitting) after a form of 'be', negated or not - Stan 2026-12-05 on 1 Ne 7:1 "it was
+            # not meet for him": "this needs an archaic word swap"; 'which are meet' too. The verb 'meet' never follows
+            # a copula, so it stays
+            for prefix in [r'(?<=\bis )', r'(?<=\bwas )', r'(?<=\bbe )', r'(?<=\bare )', r'(?<=\bwere )',
+                           r'(?<=\bis not )', r'(?<=\bwas not )', r'(?<=\bbe not )', r'(?<=\bare not )', r'(?<=\bwere not )']:
                 result = re.sub(prefix + re.escape(archaic) + r'\b', sentinel, result)
             placeholders.append((sentinel, archaic, modern)); continue
         if archaic in ("mine", "Mine"):
