@@ -279,7 +279,9 @@ SLOT_EXTENT = {"end", "uttermost", "extent", "degree", "measure"}
 # note): a repeated-preposition even-phrase is w53's filled-slot afterthought, a licensed S-c, when an EARLIER phrase with
 # the SAME ROLE on the SAME PREDICATE fills the slot ("into the borders of the land, / even into the city of Ammonihah",
 # Alma 16:2; Hel 3:31; Ether 14:23). The repeated preposition is the cue, not the test: "unto him … / even unto the ends of
-# the earth" (Mormon 9:25) is a recipient then an extent, no filled slot. Same role = both phrases placed in one slot of the
+# the earth" (Mormon 9:25) is a recipient then an extent, no filled slot. The two prepositions must give the same role
+# (PREP_ROLE, a closed class: goal, place, source, path; atu-method's EVEN_PHRASE ledger order of 2026-12-06 for Alma 50:9
+# "into the east wilderness, / even to the borders"), and the phrases must fill one slot: both placed in one slot of the
 # closed list (time / place / manner / extent), or the even-phrase restates the earlier phrase's own head noun; a slot the
 # list cannot place on either side opens nothing (v3/v4, m41). The phrase must hang on the verb (obl): a parse that hangs it
 # on a noun is a parse item, not patched here. Under the same switch, w130's amplifier exclusion (_W130_AMP) drops "even"
@@ -289,6 +291,15 @@ SLOT_EXTENT = {"end", "uttermost", "extent", "degree", "measure"}
 EVEN_SLOT = os.environ.get("SEAM_EVEN_SLOT", "0") == "1"
 EVEN_SLOT_LOG = set()      # (verse, even-phrase head form, earlier filler form): the S-c this switch adds
 W147_HELD_LOG = set()      # (verse, shape, phrase): an even-phrase w130 would join, kept out pending atu-nlp-wiki w147
+# SEAM_EVEN_SH (default off; atu-method's ledger EVEN_PHRASE_SH_SKIPPED, 2026-12-06): extra_seams returned from its even
+# branch before the S-h test, so a heavy even-phrase never opened S-h, against FW-SEAM-SC's w53 bullet 2 ("a heavy phrase
+# may still open S-h"). Under the switch an even-phrase without S-c takes the S-h test (see extra_seams). It adds
+# candidates only: it licenses breaks, keeps the published breaks at those sites (the engine never re-judges an input
+# break), and is no ground for any join. Below the outer bound w130 (SEAM_W130, with SEAM_EVEN_SLOT) still declines a
+# break the switch's S-h would add inside a line ("a typed S-h is not taken on its typing alone"): that leaves the line
+# as it was, joins nothing
+EVEN_SH = os.environ.get("SEAM_EVEN_SH", "0") == "1"
+EVEN_SH_LOG = set()        # (verse, even-phrase): the S-h this switch adds
 _RANGE_TO = {"to", "unto", "until", "till"}   # a from … to range's second preposition (Quirk §9.37, §8.59)
 
 
@@ -317,16 +328,31 @@ def _opens_before(c, k, by, kids, span):
     return c < span[k][0] and (not cs or min(cs) < span[k][0])
 
 
+# The role a preposition gives its phrase: a closed grammatical class (Quirk §9.15-9.17: destination, position, source,
+# path), stated once. A preposition outside these classes is its own class (the repeated preposition stays the cue).
+# Alma 50:9 "go forth into the east wilderness, / even to the borders by the seashore": goal, then goal
+PREP_ROLE = {"goal": {"to", "unto", "into", "onto", "toward", "towards"},
+             "place": {"in", "at", "on", "upon", "within", "among", "amongst"},
+             "source": {"from", "out"},
+             "path": {"through", "throughout", "across", "along", "over", "past", "via"}}
+_PREP_ROLE_OF = {p_: r_ for r_, ps_ in PREP_ROLE.items() for p_ in ps_}
+
+
+def prep_role(p):
+    return _PREP_ROLE_OF.get(p, p)
+
+
 def even_same_role(k, h, by, kids, span):
-    """SEAM_EVEN_SLOT: the earlier phrase on the same predicate h, with k's own preposition (the cue), that fills k's slot
-    in the same role - or None."""
+    """SEAM_EVEN_SLOT: the earlier phrase on the same predicate h whose preposition has k's role (PREP_ROLE: same class,
+    or the same preposition outside the classes) and that fills k's slot - or None."""
     p = _case_word(k, by, kids)
     if p is None:
         return None
     sk = _slot_any(k, by, kids)
     for c in sorted(kids.get(h, [])):
         if c == k or (by[c].deprel or "").split(":")[0] != "obl" or (by[c].deprel or "") == "obl:agent" \
-                or not _opens_before(c, k, by, kids, span) or _case_word(c, by, kids) != p:
+                or not _opens_before(c, k, by, kids, span) or _case_word(c, by, kids) is None \
+                or prep_role(_case_word(c, by, kids)) != prep_role(p):
             continue
         sc = _slot_any(c, by, kids)
         if (sc and sk and sc == sk) or ((by[c].lemma or "").lower() == (by[k].lemma or "").lower() and not (sc and sk)):
@@ -506,8 +532,19 @@ def extra_seams(x, k, by, kids, span):
             if c_ is not None:
                 out.append("S-c")
                 EVEN_SLOT_LOG.add((CURRENT_VERSE or "", by[k].form or "", by[c_].form or ""))
-        return out
-    is_pred = lambda j: by[j].upos == "VERB" or any((by[c].deprel or "").split(":")[0] == "cop" for c in kids.get(j, []))
+        # SEAM_EVEN_SH (FW-SEAM-SC, w53 bullet 2: "Where even focuses a phrase that fills an empty slot, or a word inside
+        # a constituent (not even one), it opens no S-c seam; a heavy phrase may still open S-h"): an even-phrase with no
+        # S-c goes on to the S-h test below, by that test's own conditions. Never after "yea" (the registry marker's seam
+        # falls before it, never between yea and even). Where even hangs on a word inside the phrase (a numeral or
+        # quantifier: "even forty days"), that focused word is the focus, not a dependent of the phrase's own, so it does
+        # not make the phrase heavy. Adds candidates only: no join rests on it
+        if not (EVEN_SH and not out and not (prev and (by[prev].form or "").lower() == "yea")):
+            return out
+        ef_ = int(first.head) if first.head and int(first.head) in by else None
+        even_focus = ef_ if ef_ is not None and ef_ != k else -1
+    else:
+        even_focus = None
+    is_pred =lambda j: by[j].upos == "VERB" or any((by[c].deprel or "").split(":")[0] == "cop" for c in kids.get(j, []))
     predicate = is_pred(h)
     # SEAM_ELLIPSIS (Alma 46:40's drift hold): an elliptical conjunct stands in for its elided predicate - "--but not
     # so much so with fevers, / because of the excellent qualities" - so an adjunct on the remnant's head is on a
@@ -526,6 +563,8 @@ def extra_seams(x, k, by, kids, span):
     # own included ("of their own free will and good desires towards God"); the coordination does not
     own += [d for c in kids.get(k, []) if (by[c].deprel or "").split(":")[0] == "conj"
             for d in kids.get(c, []) if counts(d)]
+    if even_focus is not None:
+        own = [c for c in own if c != even_focus]
     if not (predicate and own) or _inside_subject_or_fronted_object(h, by):
         return out
     req = [c for c in kids.get(h, []) if (by[c].deprel or "").split(":")[0] in ("obj", "iobj", "xcomp", "ccomp")]
@@ -540,6 +579,9 @@ def extra_seams(x, k, by, kids, span):
     if p is not None and by[p].upos in ("NOUN", "PRON") and (by[p].deprel or "").split(":")[0] not in ("obj", "iobj", "obl", "nmod")             and any((by[m].form or "").lower() in ("every", "each") for m in kids.get(p, []) + [p]):
         return out
     out.append("S-h")
+    if even_focus is not None:
+        EVEN_SH_LOG.add((CURRENT_VERSE or "", " ".join(by[j].form or "" for j in range(span[k][0], span[k][1] + 1)
+                                                       if j in by)[:80]))
     return out
 
 
@@ -7525,8 +7567,10 @@ def calibrate_new(get):
             o_ = len(al(j_[:j_.index(at)]))
             return set().union(*[ty for o, ty, _s, _i in v_.cands if o == o_] or [set()])
         # must-finds: Alma 16:2 (goal: into … into, "borders" placed by its form), Ether 14:23 (upon … upon, the head restated)
+        # and Alma 50:9 (into … to: different prepositions, one role - goal, PREP_ROLE)
         for bk_, cv_, at_ in (("alma", (16, 2), "even into the city of Ammonihah"),
-                              ("ether", (14, 23), "even upon all the face of the land")):
+                              ("ether", (14, 23), "even upon all the face of the land"),
+                              ("alma", (50, 9), "even to the borders by the seashore")):
             assert "S-c" in even_types(bk_, cv_, at_), f"calibration: SEAM_EVEN_SLOT - {bk_} {cv_} '/ {at_}' must be S-c (w53 filled slot)"
             assert any(r_[0] == f"{bk_} {cv_[0]}:{cv_[1]}" for r_ in EVEN_SLOT_LOG), \
                 f"calibration: SEAM_EVEN_SLOT - {bk_} {cv_}'s S-c must come from the same-role test"
@@ -7578,7 +7622,8 @@ def calibrate_new(get):
         globals()["W130"] = True
         try:
             for bk_, cv_, at_ in (("alma", (16, 2), "even into the city of Ammonihah"),
-                                  ("ether", (14, 23), "even upon all the face of the land")):
+                                  ("ether", (14, 23), "even upon all the face of the land"),
+                                  ("alma", (50, 9), "even to the borders by the seashore")):
                 lines_, sents_ = get(bk_, cv_)
                 i_ = next(n for n, l_ in enumerate(lines_) if l_.startswith(at_))
                 a_, o_, b_ = (len(al(" ".join(lines_[:n]))) for n in (i_ - 1, i_, i_ + 1))
@@ -7591,6 +7636,45 @@ def calibrate_new(get):
         finally:
             globals()["W130"] = w130_was
         EVEN_SLOT_LOG.clear()
+    # SEAM_EVEN_SH (FW-SEAM-SC, w53 bullet 2: a heavy even-phrase may still open S-h)
+    if EVEN_SH:
+        def cand_types(bk, cv, at):
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            v_ = Verse([j_], sents_)
+            globals()["CURRENT_VERSE"] = None
+            o_ = len(al(j_[:j_.index(at)]))
+            return set().union(*[ty for o, ty, _s, _i in v_.cands if o == o_] or [set()])
+        # must-find: a heavy even-phrase at a published break - Mosiah 4:11 "even in the depths of humility" (depths has
+        # its own nmod) - now has S-h, from this switch
+        assert "S-h" in cand_types("mosiah", (4, 11), "even in the depths of humility"), \
+            "calibration: SEAM_EVEN_SH - Mosiah 4:11 '/ even in the depths of humility' (heavy) must have S-h"
+        assert any(r_[0] == "mosiah 4:11" for r_ in EVEN_SH_LOG), "calibration: SEAM_EVEN_SH - Mosiah 4:11's S-h must be this switch's"
+        # must-not: a light even-phrase - 1 Ne 2:2 "commanded my father, / even in a dream" (no dependent of its own)
+        assert "S-h" not in cand_types("1nephi", (2, 2), "even in a dream"), \
+            "calibration: SEAM_EVEN_SH - 1 Ne 2:2 '/ even in a dream' is light: no S-h"
+        # must-not: w53's S-c keeps its typing (Mosiah 18:9 "/ even until death"): S-h is only for a phrase with no S-c
+        assert cand_types("mosiah", (18, 9), "even until death") & {"S-c", "S-h"} == {"S-c"}, \
+            "calibration: SEAM_EVEN_SH - Mosiah 18:9 '/ even until death' stays S-c only"
+        # must-not: even focusing a word inside a constituent ("not even one"): the focused word is no dependent of the
+        # phrase's own. The corpus has no such phrase after its verb (Mosiah 7:4's "even forty days" is fronted; 1 Ne
+        # 10:4's follows yea), so it is asserted on a built tree: "they wandered even forty days" opens none; its twin
+        # with a dependent of its own, "they wandered even forty days of sorrow", opens S-h
+        from types import SimpleNamespace as _NS
+
+        def built(words):
+            return [_NS(id=str(n + 1), form=f, lemma=l, upos=u, head=str(hd), deprel=d)
+                    for n, (f, l, u, hd, d) in enumerate(words)]
+        base_ = [("they", "they", "PRON", 2, "nsubj"), ("wandered", "wander", "VERB", 0, "root"),
+                 ("even", "even", "ADV", 4, "advmod"), ("forty", "forty", "NUM", 5, "nummod"),
+                 ("days", "day", "NOUN", 2, "obl:unmarked")]
+        for words_, want_ in ((base_, False),
+                              (base_ + [("of", "of", "ADP", 7, "case"), ("sorrow", "sorrow", "NOUN", 5, "nmod")], True)):
+            by_, kids_, span_ = sp._tree(built(words_))
+            got_ = "S-h" in extra_seams(by_[5], 5, by_, kids_, span_)
+            assert got_ == want_, f"calibration: SEAM_EVEN_SH - built '{' '.join(w[0] for w in words_)}' S-h must be {want_}"
+        EVEN_SH_LOG.clear()
     # SEAM_W130: 1 Ne 3:24 'engraven / upon the plates of brass' and Alma 50:39 '/ in the stead of his father' joined; no
     # ANCHORS_SPLIT break lost (both bands)
     if W130:
@@ -10194,6 +10278,10 @@ def main():
         (out_dir / "w147-held.txt").write_text("\n".join("\t".join(r) for r in held_) + "\n", encoding="utf-8")
         print(f"SEAM_EVEN_SLOT: the same-role test typed {len(rows)} even-phrases S-c in {len({r[0] for r in rows})} verses "
               f"(even-slot.txt); w130 kept {len(held_)} w147 shapes out (w147-held.txt; only with SEAM_W130)")
+    if EVEN_SH:
+        rows = sorted({r for r in EVEN_SH_LOG if r[0]}, key=str)
+        (out_dir / "even-sh.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_EVEN_SH: {len(rows)} even-phrases opened S-h in {len({r[0] for r in rows})} verses (even-sh.txt)")
     if TITLE_NAME:
         rows = sorted({r for r in TITLE_NAME_REACH if r[0]}, key=str)
         (out_dir / "title-name-reach.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
