@@ -472,7 +472,8 @@ def extra_seams(x, k, by, kids, span):
     S-h: before an adjunct phrase on its clause's predicate, after the predicate and all it requires
       (required = PREP_VERBS' first phrase), when the phrase has a dependent of its own (nmod, acl,
       nummod, compound; an adjective only if ADJ_COUNTS) - "being baptized in the name of the Lord,
-      / as a witness before him" (Mosiah 18:10). Not a bare phrase, not a phrase on a noun, not
+      / as a witness before him" (Mosiah 18:10: the seam's typing only - Stan withdrew his break there, w152 (a), and
+      the line joins under SEAM_W130). Not a bare phrase, not a phrase on a noun, not
       inside a subject or a fronted object whose verb is to come, not an absolute's predicate.
     S-c (w53): an even-phrase adding to a slot already filled - same closed slot (time, place,
       manner, extent; until/till = time) filled by an earlier phrase in its clause or a clause it
@@ -3022,6 +3023,8 @@ _PRON12 = {"i", "me", "we", "us", "thou", "thee", "ye", "you"}
 # line (a join, not a retype; FW-KEEP-SCOPE, atu-method 9a68c8c / 772986d)
 W130 = os.environ.get("SEAM_W130", "0") == "1"
 _W130_AMP = {"especially", "even", "yea", "namely"}   # the engine's own amplifier list (w53, a1): never joined by w130
+W130_SYL_LOG = set()   # (verse, band, phrase): a w130 join on a span past the 25-word proxy but within 35 syllables (w152)
+W130_UNFORCED = set()  # (verse, band): a span past the proxy, within 35 syllables, holding a w130 join - not force-split
 
 
 def _w130_phrase(w2, h, by, kids):
@@ -3038,9 +3041,68 @@ def _w130_phrase(w2, h, by, kids):
         return False
     if not by[h].head or int(by[h].head) >= min(ids2):
         return False                    # it must hang on a word of the line before
+    # w148 (a) (atu-nlp-wiki cb837f4, Stan 2026-12-06; w152 (a)): the phrase's head decides - a relative or content clause
+    # inside its noun does not make the phrase predicate. That clause keeps its own seam (w87 (b); FW-SEAM-SC): only the
+    # phrase's words outside it are tested below. A clause on a noun with a subject of its own (a relative, acl:relcl; a
+    # finite content clause, "as a witness … that ye have entered", Mosiah 18:10) - never a participle or infinitive on the
+    # noun (the -ing sites are not settled; an infinitive is not a content clause)
+    inner_ = set()
+    for j in sub_:
+        rel_ = by[j].deprel or ""
+        if j == h or j in inner_ or not by[j].head or int(by[j].head) not in sub_ \
+                or by[int(by[j].head)].upos not in _W148_NOMINAL:
+            continue
+        if rel_ == "acl:relcl" or (rel_.split(":")[0] == "acl" and any(
+                (by[c].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for c in kids.get(j, []))):
+            st2_ = [j]
+            while st2_:
+                d_ = st2_.pop(); inner_.add(d_); st2_ += kids.get(d_, [])
     return not any(by[j].upos in ("VERB", "AUX") or (by[j].deprel or "").split(":")[0] in (
-        "nsubj", "csubj", "acl", "advcl", "ccomp", "xcomp", "parataxis", "cop") for j in sub_ if j != h) \
+        "nsubj", "csubj", "acl", "advcl", "ccomp", "xcomp", "parataxis", "cop") for j in sub_
+        if j != h and j not in inner_ and not _w130_cprep(j, by, kids)) \
         and by[h].upos not in ("VERB", "AUX")
+
+
+_W148_NOMINAL = {"NOUN", "PROPN", "PRON", "NUM", "DET"}
+
+
+def _w148_content(n, by, kids):
+    """The noun n takes a content clause of its own: an acl (not a relative) with a subject of its own."""
+    return any((by[c].deprel or "").split(":")[0] == "acl" and (by[c].deprel or "") != "acl:relcl" and any(
+        (by[d].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for d in kids.get(c, [])) for c in kids.get(n, []))
+
+
+def _w148_shell(x, by, kids):
+    """w152 (a): the indefinite article x is on a noun whose content clause states what it is - "as a witness … that ye have
+    entered into a covenant" (Mosiah 18:10), "as a testimony that" (Mosiah 18:13, Alma 24:16, 30:41), "with an oath that"
+    (Alma 44:11), "with a firm hope that" (Alma 34:41); in a coordination, any conjunct's ("a witness and a testimony that",
+    Mosiah 21:35). Such a noun introduces no participant: w130's new-referent exclusion (FW-MOT-REF's stand-in, an "a / an")
+    does not fire on it - the class FW-KEEP-SCOPE names as joining below the bound (w148 (a), w152 (a))."""
+    try:
+        n = int(x.head)
+    except (TypeError, ValueError):
+        return False
+    if n not in by or by.get(int(x.id)) is not x:
+        return False
+    grp = {n} | {c for c in kids.get(n, []) if (by[c].deprel or "").split(":")[0] == "conj"}
+    if (by[n].deprel or "").split(":")[0] == "conj" and by[n].head and int(by[n].head) in by:
+        r = int(by[n].head)
+        grp |= {r} | {c for c in kids.get(r, []) if (by[c].deprel or "").split(":")[0] == "conj"}
+    return any(_w148_content(m, by, kids) for m in grp)
+
+
+def _w130_cprep(j, by, kids):
+    """A complex preposition the parser tags VERB is the phrase's preposition, not a predicate (W130_TRAILING_ADJUNCT_JOIN:
+    the 99 sites even_slot_reach.py found, "/ according to the word of the angel", 1 Ne 12:19): "according" with its
+    fixed "to" (not "according as", which opens a clause); "concerning" as the case marker of a nominal ("concerning these
+    things"). Read from the tree's shape, not the tag - the parse files are not edited."""
+    f = (by[j].form or "").lower()
+    if f == "according":
+        return any((by[c].deprel or "") == "fixed" and (by[c].form or "").lower() == "to" for c in kids.get(j, []))
+    if f == "concerning":
+        return (by[j].deprel or "") == "case" and bool(by[j].head) and int(by[j].head) in by \
+            and by[int(by[j].head)].upos in _W148_NOMINAL | {"ADJ"}
+    return False
 
 
 # SEAM_W119 (default off): w119 - 'liken … unto / like unto' is an obligatory prepositional complement (graded list)
@@ -4517,7 +4579,15 @@ def score(v, a, o, b, tys, s, i):
         sc -= W99_LEAN; why.append(f"[w99 / w87 (b)] a before / after defining a time noun, ending its clause: the defining lean (-{W99_LEAN})")
     # SEAM_W130 (w130 / w126): below the outer bound, a trailing adjunct phrase that predicates nothing is not broken off
     # on length or seam typing alone - unless a motivation of its own fires there (D4, D5, a new referent, S-f, S-c)
-    if W130 and len([x for x in v.toks(a, b) if x.upos != "PUNCT"]) <= OUTER and _w130_phrase(w2, h, by, kids):
+    # w152 (a) / w145 (a) (OUTER_BOUND_WORD_PROXY): "below the outer bound" counts syllables too - FW-SIZE-OUTER's 35, the
+    # frame-marker not counted, exactly 35 within - so a line past the 25-word proxy but within 35 syllables is below it here
+    # (Mosiah 18:10's joined line, 26 words / 35 syllables; 1 Ne 7:12's, 27 / 33). Past the bound is past BOTH, as
+    # SEAM_OUTER_ATU reads it (the interim W102 (B) reading): a line within the proxy but over 35 syllables keeps w130 as
+    # before (Mosiah 18:13 "having authority from the Almighty God, as a testimony that …" is joined on a 23-word, 38-syllable
+    # span; the syllable count alone would take that break, a must-find of the same ruling)
+    w130_n_ = len([x for x in v.toks(a, b) if x.upos != "PUNCT"]) if W130 else 0
+    if W130 and (w130_n_ <= OUTER or line_syllables([x.form for x in v.toks(a, b) if x.upos != "PUNCT"]) <= W102_SYL) \
+            and _w130_phrase(w2, h, by, kids):
         w0_ = (w2[0].form or "").lower()
         # SEAM_EVEN_SLOT: "even" leaves the amplifier exclusion - w53's filled slot is typed S-c (excluded just below); the
         # shapes w147 holds open (a direction particle, a from … to range) stay excluded until the wiki rules
@@ -4530,8 +4600,11 @@ def score(v, a, o, b, tys, s, i):
                 W147_HELD_LOG.add((CURRENT_VERSE or "", sh_, " ".join(x.form or "" for x in w2)[:80]))
         excl_ = (tys & {"S-c", "S-f"}) or w0_ in amp_ or " ".join((x.form or "").lower() for x in w2[:2]) == "or rather" \
             or (w0_ not in ("and", "but", "or") and w0_ == (w1[0].form or "").lower()) \
-            or any((x.form or "").lower() in ("a", "an") and (x.deprel or "") == "det" for x in w2[:4])
+            or any((x.form or "").lower() in ("a", "an") and (x.deprel or "") == "det"
+                   and not _w148_shell(x, by, kids) for x in w2[:4])
         if not excl_:
+            if w130_n_ > OUTER:
+                W130_SYL_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", " ".join(x.form or "" for x in w2)[:80]))
             return None, 0, ["[w130] a trailing adjunct phrase that predicates nothing joins its line (below the outer bound)"]
     for d, r in wts:
         sc += d; why.append(r)
@@ -5382,6 +5455,15 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     # SEAM_OUTER_ATU: the canon's bound is 35 syllables (FW-SIZE-OUTER; the frame-marker not counted); a line past the 25-word
     # proxy but within 35 syllables keeps the proxy's forced split (the interim W102 (B) departure - Stan's Mosiah 18:9 line,
     # 26 words / 31 syllables, splits "…ye may be in, / even until death" only so)
+    # SEAM_W130 (w152 (a)): a span past the 25-word proxy but within 35 syllables is within the bound. Where w130 joins a
+    # trailing phrase in it, the proxy's forced split does not reach it either - the line takes the top pressure and the
+    # ordinary score, so the refused seam is not traded for a forced cut elsewhere (Hel 16:12 "and do more / and more of
+    # that which …", Alma 1:14 "by Mosiah, / our last king" in the build without this). Elsewhere the proxy stands (W102 (B))
+    if W130 and p is None and text_words > OUTER and line_syllables(span_words) <= W102_SYL and any(
+            a < o_ < b and any("[w130]" in w_ for w_ in score(v, a, o_, b, tys_, s_, i_)[2])
+            for o_, tys_, s_, i_ in v.cands):
+        p = BANDS[band][-1][1]
+        W130_UNFORCED.add((CURRENT_VERSE or "", CURRENT_BAND or ""))
     outer_past = OUTER_ATU and p is None and line_syllables(span_words) > W102_SYL
     sa_under = SA_ON("under") and p == 0          # m87: under the span only clause seams are tried
     if (p == 0 and not sa_under) or depth > 12:
@@ -7307,8 +7389,11 @@ ANCHORS_SPLIT = {("1nephi", (19, 10)): [
                  ("mosiah", (2, 26)): [["am no better"]],
                  # Stan's own lines, 2026-12-02: "... in all places that ye may be in, / even until death,"
                  ("mosiah", (18, 9)): [["even until death"]],
-                 # and "... being baptized in the name of the Lord, / as a witness before him ..."
-                 ("mosiah", (18, 10)): [["as a witness before him", "that ye will serve him", "that he may pour"]],
+                 # his 2026-12-02 break "... being baptized in the name of the Lord, / as a witness before him ..." is
+                 # WITHDRAWN (w152 (a), Stan 2026-12-06: "what have you against being baptized in the name of the Lord, as a
+                 # witness before him that ye have entered into a covenant with him, - that feels like the ATU to me"): no
+                 # longer an m92 anchor but a must-join (SEAM_W130's calibration); his two that-clause breaks stand
+                 ("mosiah", (18, 10)): [["that ye will serve him", "that he may pour"]],
                  # Stan, 2026-12-02: "but that they should look forward with one eye, / having one faith and one
                  # baptism, / having their hearts knit together in unity and in love one towards another."
                  ("mosiah", (18, 21)): [["having one faith", "having their hearts"]],
@@ -7770,6 +7855,58 @@ def calibrate_new(get):
                     if any(x.startswith(al(ph_)) for x in off_):
                         assert any(x.startswith(al(ph_)) for x in on_), \
                             f"calibration: SEAM_W130 - the anchor break '/ {ph_}' at {bk_} {cv_} must stay ({band_})"
+
+        # w148 (a) + w152 (a) + w145 (a) (W130_TRAILING_ADJUNCT_JOIN, atu-nlp-wiki cb837f4; Stan 2026-12-06)
+        def w130_lines_(bk, cv, band, on=True):
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"; globals()["CURRENT_BAND"] = band
+            globals()["W130"] = on
+            try:
+                return [al(x) for x in simulate(*get(bk, cv), band)[0]]
+            finally:
+                globals()["W130"] = True; globals()["CURRENT_VERSE"] = None
+        # must-join (w152 (a), Stan's withdrawn 2026-12-02 break): Mosiah 18:10's phrase stays on its line - 26 words / 35
+        # syllables, past the 25-word proxy, within the bound; the w148 releases (a content clause inside the noun) and w145's
+        # 1 Ne 7:12 "according to his will, / for the children of men" (27 words / 33 syllables) join, both bands. Hel 16:5
+        # "/ to the intent that they might believe" was already joined in the build: it must stay so
+        w148_finds_ = (("mosiah", (18, 10), "as a witness before him that ye have entered",
+                        "being baptized in the name of the lord as a witness before him that ye have entered into a covenant with him"),
+                       ("mosiah", (18, 13), "as a testimony that ye have entered", None),
+                       ("mosiah", (21, 35), "as a witness and a testimony that", None),
+                       ("alma", (24, 16), "as a testimony that we have never used them", None),
+                       ("alma", (30, 41), "as a testimony that these things are true", None),
+                       ("alma", (30, 41), "as a testimony unto you that they are true", None),
+                       ("alma", (34, 41), "with a firm hope that ye shall one day rest", None),
+                       ("alma", (44, 11), "with an oath that ye will not return", None),
+                       ("alma", (47, 6), "with a determined resolution that they would not", None),
+                       ("helaman", (16, 5), "to the intent that they might believe", None),
+                       ("1nephi", (7, 12), "for the children of men", "according to his will for the children of men"))
+        for bk_, cv_, phrase_, whole_ in w148_finds_:
+            for band_ in BANDS:
+                on_ = w130_lines_(bk_, cv_, band_)
+                assert not any(x.startswith(al(phrase_)) for x in on_), \
+                    f"calibration: SEAM_W130 / w148 - {bk_} {cv_} '/ {phrase_}' must join ({band_}: {on_})"
+                assert whole_ is None or any(al(whole_) in x for x in on_), \
+                    f"calibration: SEAM_W130 / w152 - {bk_} {cv_} must hold '{whole_}' on one line ({band_}: {on_})"
+        # must-not (w145 (a)): Alma 41:2 stays the only "according to" aside - w130 leaves its layout as built; and the w147
+        # particle-extent sites go to review, nothing built on them (Alma 10:18, 27:17, 29:16, 54:9, Hel 3:34)
+        for bk_, cv_ in (("alma", (41, 2)), ("alma", (10, 18)), ("alma", (27, 17)), ("alma", (29, 16)), ("alma", (54, 9)),
+                         ("helaman", (3, 34))):
+            for band_ in BANDS:
+                assert w130_lines_(bk_, cv_, band_) == w130_lines_(bk_, cv_, band_, False), \
+                    f"calibration: SEAM_W130 must leave {bk_} {cv_} as built ({band_})"
+        # the complex-preposition reading (the 99 sites even_slot_reach.py found): "according" + its fixed "to" and
+        # "concerning" marking a nominal are prepositions to w130; "according as" opens a clause and is not one
+        def cprep_at_(bk, cv, form, nxt):
+            for s_ in get(bk, cv)[1]:
+                by_, kids_, _sp = sp._tree(s_)
+                for k_, x_ in by_.items():
+                    if (x_.form or "").lower() == form and k_ + 1 in by_ and (by_[k_ + 1].form or "").lower() == nxt:
+                        return _w130_cprep(k_, by_, kids_)
+            raise AssertionError(f"calibration: SEAM_W130 - {bk} {cv} '{form} {nxt}' not found")
+        assert cprep_at_("1nephi", (12, 19), "according", "to"), "calibration: SEAM_W130 - 1 Ne 12:19 'according to' is a preposition"
+        assert cprep_at_("2nephi", (10, 1), "concerning", "this"), "calibration: SEAM_W130 - 2 Ne 10:1 'concerning this' is a preposition"
+        assert not cprep_at_("2nephi", (28, 1), "according", "as"), "calibration: SEAM_W130 - 2 Ne 28:1 'according as' opens a clause"
+        W130_SYL_LOG.clear()
     # SEAM_M119_BECAUSE: 3 Ne 10:15 '/ because they testified' is an m119 site; Mosiah 8:13 'look / for that' stays a particle
     if M119_BECAUSE:
         def site_(bk, cv, word, prev_form):
@@ -9970,7 +10107,14 @@ def calibrate_new(get):
         globals()["CURRENT_VERSE"] = "ether 1:43"
         # with SEAM_W102 the 26-word, 30-syllable line is within the bound and no longer forced: Ether 1:43's "/ upon" is
         # Stan's w73 line, carried by its final pin (m92), not by size - read through the pin (atu-method 2026-12-04)
-        for band in (() if W102 else BANDS):
+        # SEAM_W130 counts the bound in syllables for its join (w152 (a)): the same 26-word, 30-syllable line is below the
+        # bound there, so w130 joins "/ upon all the face of the earth" in the engine's line and Stan's w73 break is carried
+        # by the same pin (m92) - read through it, as under SEAM_W102
+        if W130 and not W102:
+            _pins_ = json.loads((Path(__file__).resolve().parents[2] / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"]
+            assert "upon all the face of the earth." in _pins_.get("ether 1:43", {}).get("lines", []), \
+                "calibration: SEAM_W130 - Ether 1:43's pin (Stan w73) must carry the break the syllable bound joins"
+        for band in (() if (W102 or W130) else BANDS):
             out = simulate(*get("ether", (1, 43)), band)[0]
             assert any(ln.endswith("which I will raise up unto me of thy seed,") for ln in out) and \
                 any(ln.startswith("upon all the face of the earth") for ln in out), \
@@ -10360,7 +10504,7 @@ def main():
             raise
         print(f"REACH MODE - CALIBRATION CONFLICT (a finding, not a pass; later calibrations not run): {e}")
     # the fold re-gate's three switches: rows a calibration probe left (under whatever CURRENT_VERSE it set) are not the run's
-    for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG):
+    for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W130_SYL_LOG, W130_UNFORCED):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -10459,6 +10603,12 @@ def main():
         (out_dir / "w147-held.txt").write_text("\n".join("\t".join(r) for r in held_) + "\n", encoding="utf-8")
         print(f"SEAM_EVEN_SLOT: the same-role test typed {len(rows)} even-phrases S-c in {len({r[0] for r in rows})} verses "
               f"(even-slot.txt); w130 kept {len(held_)} w147 shapes out (w147-held.txt; only with SEAM_W130)")
+    if W130:
+        rows = sorted({r for r in W130_SYL_LOG if r[0]}, key=str)
+        (out_dir / "w130-syllable-bound.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_W130: {len(rows)} joins on a span past the 25-word proxy but within 35 syllables, in "
+              f"{len({r[0] for r in rows})} verses (w130-syllable-bound.txt; w152 (a)); "
+              f"{len({v_ for v_, b_ in W130_UNFORCED if v_ and b_ == 'oral'})} oral verses kept from the proxy's forced split")
     if TITLE_NAME:
         rows = sorted({r for r in TITLE_NAME_REACH if r[0]}, key=str)
         (out_dir / "title-name-reach.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
