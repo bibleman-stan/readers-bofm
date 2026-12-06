@@ -766,8 +766,8 @@ and unto those who are not of the world.
 Wherefore, I shall give commandment unto my seed, that they shall not occupy these plates with things which are not of worth unto the children of men.
 
 7:1
-And now I would that ye might know, that after my father, Lehi, had made an end of prophesying concerning his seed,
-it came to pass that the Lord spake unto him again,
+And now I would that ye might know,
+that after my father, Lehi, had made an end of prophesying concerning his seed, it came to pass that the Lord spake unto him again,
 saying that it was not meet for him, Lehi, that he should take his family into the wilderness alone;
 but that his sons should take daughters to wife,
 that they might raise up seed unto the Lord in the land of promise.
@@ -1266,8 +1266,8 @@ because thou believest in the Son of the most high God;
 wherefore, thou shalt behold the things which thou hast desired.
 
 11:7
-And behold this thing shall be given unto thee for a sign, that after thou hast beheld the tree which bore the fruit which thy father tasted,
-thou shalt also behold a man descending out of heaven,
+And behold this thing shall be given unto thee for a sign,
+that after thou hast beheld the tree which bore the fruit which thy father tasted, thou shalt also behold a man descending out of heaven,
 and him shall ye witness;
 and after ye have witnessed him
 ye shall bear record that it is the Son of God.
@@ -1291,12 +1291,10 @@ What desirest thou?
 11:11
 And I said unto him:
 To know the interpretation thereof
---for I spake unto him
-as a man speaketh;
+--for I spake unto him as a man speaketh;
 for I beheld that he was in the form of a man;
 yet nevertheless, I knew that it was the Spirit of the Lord;
-and he spake unto me
-as a man speaketh with another.
+and he spake unto me as a man speaketh with another.
 
 11:12
 And it came to pass that he said unto me: Look!
@@ -2548,7 +2546,8 @@ And after this manner of language did my brethren murmur and complain against us
 
 17:23
 And it came to pass that I, Nephi, spake unto them, saying:
-Do ye believe that our fathers, who were the children of Israel, would have been led away out of the hands of the Egyptians
+Do ye believe
+that our fathers, who were the children of Israel, would have been led away out of the hands of the Egyptians
 if they had not hearkened unto the words of the Lord?
 
 17:24
@@ -2573,7 +2572,8 @@ who were the armies of Pharaoh.
 And ye also know that they were fed with manna in the wilderness.
 
 17:29
-Yea, and ye also know that Moses, by his word according to the power of God which was in him, smote the rock,
+Yea, and ye also know
+that Moses, by his word according to the power of God which was in him, smote the rock,
 and there came forth water, that the children of Israel might quench their thirst.
 
 17:30
@@ -2602,7 +2602,8 @@ that the children of this land, who were in the land of promise, who were driven
 Behold, I say unto you, Nay.
 
 17:34
-Do ye suppose that our fathers would have been more choice than they if they had been righteous?
+Do ye suppose
+that our fathers would have been more choice than they if they had been righteous?
 I say unto you, Nay.
 
 17:35
@@ -2786,7 +2787,8 @@ and that the workmanship thereof was exceedingly fine;
 wherefore, they did humble themselves again before the Lord.
 
 18:5
-And it came to pass that the voice of the Lord came unto my father, that we should arise and go down into the ship.
+And it came to pass that the voice of the Lord came unto my father,
+that we should arise and go down into the ship.
 
 18:6
 And it came to pass that on the morrow, after we had prepared all things, much fruits
