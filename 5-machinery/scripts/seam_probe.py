@@ -68,6 +68,104 @@ def _w79(part):
 
 REL_PRON = {"who", "which", "that", "whom", "whose", "whosoever", "whatsoever", "whoso", "what"}
 
+# FW-TEST-FWD's own words: "an additive or focusing particle (also, even ...) ... are not remnants" (seam_sim's _NOT_REMNANT)
+NOT_REMNANT = {"also", "even"}
+# atu-nlp-wiki w146 (a)(1)'s own words: "an appended clause, *and this/that* (+ *be*) + adverbial" (Quirk §13.10 Note p.923,
+# "an elliptical appended clause"; Mosiah 12:12) - the demonstrative is the subject of a verbless clause, not a remnant
+APPENDED_DEM = {"this", "that"}
+# a constituent of a clause that can be a remnant or its counterpart: an argument, an adjunct or an adverb (FW-TEST-FWD)
+_GAP_ROLE = ("nsubj", "csubj", "obj", "iobj", "xcomp", "ccomp", "obl", "advmod", "advcl", "expl")
+
+
+def _gap_kind(x, by, kids):
+    """What a remnant or counterpart is, for the contrast test: ('clause',), ('pp', preposition), ('adv',) or ('nom',)."""
+    rel_ = lambda c: (by[c].deprel or "").split(":")[0]
+    t = by[x]
+    if t.upos in ("VERB", "AUX") or rel_(x) in ("advcl", "ccomp", "csubj") or any(rel_(c) == "cop" for c in kids.get(x, [])):
+        return ("clause",)
+    cs = sorted(c for c in kids.get(x, []) if rel_(c) == "case")
+    if cs:
+        return ("pp", (by[cs[0]].lemma or by[cs[0]].form or "").lower())
+    if t.upos == "ADV":
+        return ("adv",)
+    return ("nom",)
+
+
+def _gap_contrasts(rk, ck):
+    """A remnant of kind rk can contrast with a counterpart of kind ck: the same kind, any two prepositional phrases (2 Ne
+    13:25 "by the sword" / "in the war"); an adverb with an adjunct phrase (2 Ne 21:6 "together" / "with the kid"); anything
+    but a clause with a copular predicate ("pred": the gapped copula's complement, whatever its form - 2 Ne 8:8 "shall be
+    forever, and my salvation from generation to generation"); and an adjunct fronted before the verb ("front", a
+    preposition) only with a phrase of the same preposition (2 Ne 13:24 "instead of sweet smell there shall be stink; and
+    instead of a girdle, a rent")."""
+    if ck[0] == "front":
+        return rk == ("pp", ck[1])
+    if ck == ("pred",):
+        return rk != ("clause",)
+    return rk[0] == ck[0] or (rk == ("adv",) and ck[0] == "pp")
+
+
+def gapped_conjoin(k, by, kids):
+    """SEAM_ORPHAN_GAP's remnant test (atu-method ledger ORPHAN_GAP_REMNANT_TEST; FW-TEST-FWD, m37 (b)): the conjunct k is a
+    later conjoin whose verb is gapped from the conjoin before it, with at least two remnants that each contrast with a
+    counterpart there. FW-TEST-FWD: "when a verb is gapped from the conjoin before it (the immediately prior clause, or along
+    an unbroken chain of such restorations) ... at least two remnants of the gapped clause stay on it (subject and object,
+    say). A remnant is a constituent of the gapped clause that contrasts with a counterpart in the earlier conjoin - an
+    argument, an adjunct or an adverb ...; an additive or focusing particle (also, even ...), a negator, a conjunction, a
+    vocative, and a modifier inside a remnant phrase are not remnants."
+    (1) The verb is elided: k is no verb and carries no copula or auxiliary; UD marks its further remnants as orphans. A
+        demonstrative opening w146 (a)(1)'s appended clause is no remnant ("and this because of thine iniquities", Mosiah
+        12:12; "and that eternally", Ether 3:14): those are clause conjuncts by w146, not gapped conjoins.
+    (2) The conjoin before it is a clause: the nearest earlier conjoin of the coordination (k's governor, or a sister conjunct
+        before k) with a verb or a copula; the remnants of an earlier gapped conjoin are passed over (the unbroken chain). A
+        noun's conjunct has no gapped verb (Hel 11:13 "her fruit, and her grain in the season of grain"; Alma 5:1 "first in
+        the land of Zarahemla, and from thence throughout all the land").
+    (3) Two remnants contrast with two different counterparts of that conjoin (_gap_contrasts), in the same order. `[ours]`,
+        Claude's reading of "contrasts with a counterpart": gapping keeps the parallel order of its remnants (2 Ne 15:20 "put
+        darkness for light, and light for darkness"); and an adjunct fronted before the earlier conjoin's verb is its frame,
+        which the later conjoin shares rather than contrasts with, unless the remnant repeats its preposition (1 Ne 15:13 "in the latter days, ... then shall the fulness
+        of the gospel ... come unto the Gentiles, and from the Gentiles unto the remnant": "from the Gentiles" has no
+        counterpart, so the conjunct has one remnant). The subject is a counterpart wherever it stands. With one counterpart
+        the conjunct is a coordinated phrase with an added adjunct, not an elliptical clause (2 Ne 20:25 "the indignation
+        shall cease, and mine anger in their destruction")."""
+    rel_ = lambda c: (by[c].deprel or "").split(":")[0]
+    t = by.get(k)
+    if t is None or not (t.deprel or "").startswith("conj") or t.upos in ("VERB", "AUX") or not t.head or int(t.head) not in by:
+        return False
+    ks = kids.get(k, [])
+    if any(rel_(c) in ("cop", "aux") for c in ks) or not any(rel_(c) == "orphan" for c in ks):
+        return False
+    if (t.form or "").lower() in APPENDED_DEM and t.upos == "PRON" and not any(
+            rel_(c) not in ("cc", "punct", "det", "orphan", "advmod") for c in ks):
+        return False
+    g_ = int(t.head)
+    pred = lambda x: by[x].upos in ("VERB", "AUX") or any(rel_(c) == "cop" for c in kids.get(x, []))
+    prior = next((x for x in sorted([g_] + [c for c in kids.get(g_, []) if rel_(c) == "conj" and c < k], reverse=True)
+                  if pred(x)), None)
+    if prior is None:
+        return False
+    notrem = lambda x: (by[x].form or "").lower() in NOT_REMNANT or by[x].upos == "PART"
+    rems = sorted([k] + [c for c in ks if rel_(c) == "orphan" and not notrem(c)])
+    cps = sorted([c for c in kids.get(prior, []) if rel_(c) in _GAP_ROLE and c < k and not notrem(c)]
+                 + ([prior] if by[prior].upos not in ("VERB", "AUX") else []))
+    rk = [_gap_kind(x, by, kids) for x in rems]
+
+    def ck_(x):
+        if x == prior:
+            return ("pred",)
+        kx = _gap_kind(x, by, kids)
+        if x < prior and rel_(x) not in ("nsubj", "csubj", "expl"):        # fronted: the frame, shared
+            return ("front", kx[1]) if kx[0] == "pp" else ("front", None)
+        return kx
+    ck = [ck_(x) for x in cps]
+    # the longest order-preserving matching of remnants to counterparts
+    best = [[0] * (len(cps) + 1) for _ in range(len(rems) + 1)]
+    for a in range(1, len(rems) + 1):
+        for b in range(1, len(cps) + 1):
+            best[a][b] = max(best[a - 1][b], best[a][b - 1],
+                             best[a - 1][b - 1] + (1 if _gap_contrasts(rk[a - 1], ck[b - 1]) else 0))
+    return best[len(rems)][len(cps)] >= 2
+
 
 def clause_conjunct(k, by, kids):
     """w83 (SEAM_CONJ_CLAUSE) with F1-F4 (atu-method's lens verdict): the conjunct k is a clause conjunct.
@@ -433,8 +531,9 @@ def seams(sent):
             # conjunct carrying an orphan remnant has at least two remnants (itself and the orphan), so it is the closed
             # elliptical clause of framework FW-TEST-FWD's ellipsis restoration, an S-a seam, not a list member (1 Ne 16:23
             # "and out of a straight stick, an arrow": arrow conj>make, stick orphan>arrow)
-            if os.environ.get("SEAM_ORPHAN_GAP", "0") == "1" and any(
-                    (by[c].deprel or "").split(":")[0] == "orphan" for c in kids.get(i, [])):
+            # (the remnant test, atu-method ledger ORPHAN_GAP_REMNANT_TEST: two remnants contrasting with two counterparts of
+            # the conjoin before it - gapped_conjoin; an orphan alone is not enough)
+            if os.environ.get("SEAM_ORPHAN_GAP", "0") == "1" and gapped_conjoin(i, by, kids):
                 add(lo, "S-a")
             # w83 (SEAM_CONJ_CLAUSE): a conjunct with a subject of its own is a clause conjunct - its seam is S-a
             elif os.environ.get("SEAM_CONJ_CLAUSE", "0") == "1" and clause_conjunct(i, by, kids):

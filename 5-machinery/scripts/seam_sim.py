@@ -2131,7 +2131,10 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
                     or (by[j].form or "").lower() in bm.TIME_NOUNS or j in obj_sub
                     for j in range(int(gov.id) + 1, i) if j in by):
         return "[grammar] a verb is cut from the complement it takes after its object (preserved them / from being destroyed)"
-    if gov is not None and (gov.lemma or "").lower() in ("call", "name") and rel in ("xcomp", "obj", "appos", "conj") and int(gov.id) < i:
+    # (SEAM_ORPHAN_GAP: a gapped conjoin of the naming verb is an elliptical clause, not the name - 2 Ne 15:20 "call evil
+    # good, / and good evil": the remnants "good" and "evil" are the clause's own object and complement)
+    if gov is not None and (gov.lemma or "").lower() in ("call", "name") and rel in ("xcomp", "obj", "appos", "conj") and int(gov.id) < i \
+            and not (rel == "conj" and _gap_clause(int(t.id), by, kids)):
         return "[grammar] a naming verb is cut from the name (were called … / second Nephi)"
     # a pair under one head stays whole unless both members carry a phrase of their own (m84 as
     # Stan ruled it, T3(b): "each member is an NP/PP with at least one dependent of its own"):
@@ -2578,44 +2581,74 @@ PAIR_VARIANT = os.environ.get("SEAM_PAIR_VARIANT", "V0")
 # the wiki's closed class (w63, wiki/seam.md): Hopper go / come / stand / sit / try; de Vos go / sit / come;
 # the Hebrew grammars' return, add, hasten, rise (early)
 PAIR_CLOSED = {"go", "come", "stand", "sit", "try", "return", "add", "hasten", "rise", "arise"}
-# Two default-off switches (the gate of 2026-12-06, ledger GATE_20261206_ENGINE_MISREADS classes (iv) and (v)) read FW-WT-PAIR
-# (1) as the canon writes it - "a bare first verb from the closed pseudo-coordination list (go, come, stand, sit, try; return,
-# add, hasten, rise), with nothing between and and the second verb, at any size ... A first verb is bare only when nothing of
-# its own follows it anywhere in its phrase (3 Ne 19:31 'went again a little way off / and prayed' does not join)".
-#  SEAM_PAIR_BARE: the shipped closed-class test (SEAM_PAIR_VARIANT V1 / V2) lets a particle or adverb follow the verb ("come
-#      up and", "stand there and", atu-method 13c6e53), against the canon's text: 1 Ne 8:22 "they did come forth, and
-#      commence in the path which led to the tree" joined at any size once SEAM_PAIR_OWN_SUBJ let the pair be seen. Under the
-#      switch the verb is bare only with nothing of its own after it. CONFLICT, for atu-method: SEAM_PAIR_OWN_SUBJ's must-finds
-#      Alma 8:32 "went forth and began to preach" and Alma 17:34 "went forth and stood to contend" join only through the lax
-#      test, so with this switch on they split (the canon's sentence and the lens on 1 Ne 8:22 against B1's must-finds).
-#  SEAM_PSEUDO_COORD: the pair join needs exactly two members (pair_site (1)), so a pseudo-coordination that opens a longer coordination
-#      ("the servant went and did as the Lord had commanded him, and brought other servants", Jacob 5:70; "Mosiah went and
-#      did as his father had commanded him, and proclaimed", Mosiah 1:18) was left to the weights, and SEAM_W48_CLAUSE (a)'s
-#      clausal-content +1 and a67 split it. `[ours]` reading of (1): the go-and-V pair is one predicate (Hopper p.151, de Vos;
-#      w63), so the seam between a bare closed-class first verb and the conjunct right after it is barred whatever follows
-#      the pair - "at any size".
+# A default-off switch from the gate of 2026-12-06 (ledger GATE_20261206_ENGINE_MISREADS class (v)) reads FW-WT-PAIR (1): "a
+# bare first verb from the closed pseudo-coordination list ..., with nothing between and and the second verb, at any size".
+# (SEAM_PAIR_BARE, class (iv)'s stricter "bare", is retired: atu-method b1d7811 settled FW-WT-PAIR as "A first verb is bare
+# when nothing of its own follows it but a particle or adverb, anywhere in its phrase (m108 V2 as ruled)" - the shipped V1 / V2
+# test - so 1 Ne 8:22 "did come forth, and commence", Alma 8:32, 17:34 and 19:5 join; 3 Ne 19:31 stays split.)
+#  SEAM_PSEUDO_COORD (atu-nlp-wiki w150 (a) + w151 (a), audited; atu-method build order 8): "inside a chain of three or
+#      more verbs, a pseudo pair (m108 V2's bare closed-class first verb + the next verb) is one member of the chain: rule
+#      (1) acts at that seam as for a pair, as a weight, not a bar (w65), and the other members are weighed alike with the
+#      pair counted as one, as w144 (a) counts a nested group." pair_site (1) needs exactly two members, so a pseudo pair at
+#      the head of a longer chain was left to the weights, and a67 / W48_CLAUSE (a) split it ("the servant went and did as
+#      the Lord had commanded him, and brought other servants", Jacob 5:70). Under the switch: (a) at the pseudo pair's
+#      seam the weight PSEUDO_W (the threshold itself: "at any size", so no pressure takes it unless the outer bound
+#      forces the split) - the same weight at a two-member pseudo pair, whose shipped join acts only after the layout and
+#      only where the joined line is the pair itself (3 Ne 25:6 "lest I come / and smite the earth with a curse" split
+#      once the line before it changed). NOT BUILT: w150's "the other members are weighed alike with the pair counted as
+#      one". Taking the pair's second verb out of the series count fed CONJ_CLAUSE class (a)'s "short pair a clause
+#      conjunct has left" (-2) and split Jacob 5:7 "go and pluck the branches / from a wild olive tree" (measured); the
+#      series count has to read the pair as one member (w144 (a)'s nested group), not as a member gone. The bare
+#      test is m108 V2's (_closed_bare, pair_site's own); *arise* stays on PAIR_CLOSED (w151 (a): 1 Ne 17:7 "I arose and
+#      went up into the mountain" is a closed-class pair).
 PSEUDO_COORD = os.environ.get("SEAM_PSEUDO_COORD", "0") == "1"
-PAIR_BARE = os.environ.get("SEAM_PAIR_BARE", "0") == "1"
-PSEUDO_LOG = set()     # (verse, "first / second") - every pseudo-coordination seam barred in a longer coordination
+PSEUDO_LOG = set()     # (verse, "first / second") - every pseudo-pair seam the weight reached
+PSEUDO_W = THRESHOLD
 
 
-def _pseudo_bare(r, h, by, kids):
-    """SEAM_PSEUDO_COORD: r is a bare first verb of the closed class for its conjunct h - FW-WT-PAIR (1): its lemma on the
-    closed list, nothing of its own after it (the pair's own conjuncts and coordinators aside), nothing but a subject,
-    auxiliary, coordinator, adverb or subordinator of its own before it, and nothing between h's coordinator and h."""
-    if (by[r].lemma or "").lower() not in PAIR_CLOSED or by[r].upos not in ("VERB", "AUX"):
+def _closed_bare(r, h, by, kids, shared=frozenset()):
+    """m108 V2 (FW-WT-PAIR (1) as settled, atu-method b1d7811): r is a bare first verb of the closed class for its conjunct h -
+    its lemma on PAIR_CLOSED, nothing of its own after it but a particle or adverb, anywhere in its phrase (the walk reads the
+    verb's own dependents that follow it, whole - 3 Ne 19:31 "went again a little way off / and prayed" is not bare; its
+    dependents before it by their own relation only), and nothing between h's coordinator and h. shared: advcls the pair
+    shares (SEAM_V2_SHARED), left out of the first verb."""
+    if (by[r].lemma or "").lower() not in PAIR_CLOSED:
         return False
-    rel_ = lambda c: (by[c].deprel or "").split(":")[0]
-    for c in kids.get(r, []):
-        if rel_(c) in ("conj", "punct"):
-            continue
-        if c > r or rel_(c) not in ("nsubj", "aux", "cc", "advmod", "expl", "mark", "discourse"):
-            return False
-    ccs = [c for c in kids.get(h, []) if rel_(c) == "cc"]
+    ccs = [c for c in kids.get(h, []) if (by[c].deprel or "") == "cc"]
     if not ccs:
         return False
-    return not any(j in by and by[j].upos != "PUNCT" for j in range(min(ccs) + 1, h)) and not any(
-        j in by and by[j].upos != "PUNCT" and not (rel_(j) == "cc" and int(by[j].head or 0) == h) for j in range(r + 1, min(ccs)))
+    cc_h = min(ccs)
+    ok_rel = ("nsubj", "aux", "cc", "punct", "compound", "advmod", "expl", "mark")
+    # atu-method's batch-5 verdict: the walk reads the verb's OWN dependents that FOLLOW it - the subject's dependents
+    # are not the verb's ("whole subtree" lost Alma 44:23 and Hel 16:1). Dependents before the verb are checked by
+    # their own relation only
+    pre = [c for c in kids.get(r, []) if c < r and (by[c].deprel or "").split(":")[0] != "conj" and c not in shared]
+    sub, stack, seen_ = list(pre), [c for c in kids.get(r, []) if c > r and (by[c].deprel or "").split(":")[0] != "conj"
+                                     and c not in shared], set()
+    while stack:
+        c = stack.pop()
+        if c in seen_:
+            continue
+        seen_.add(c); sub.append(c)
+        stack += [d for d in kids.get(c, []) if (by[d].deprel or "").split(":")[0] != "conj"]
+    return not any((by[c].deprel or "").split(":")[0] not in ok_rel for c in sub) \
+        and not any(j in by and by[j].upos != "PUNCT" for j in range(cc_h + 1, h))
+
+
+def _pseudo_second(h, by, kids):
+    """SEAM_PSEUDO_COORD: h is the second verb of a pseudo pair - the conjunct right after a bare closed-class first verb at
+    the head of its chain (w150 (a)), in a chain of any length; (root, chain) or None."""
+    if not PSEUDO_COORD or h not in by or not (by[h].deprel or "").startswith("conj") or by[h].upos not in ("VERB", "AUX"):
+        return None
+    r_, ch_ = _chain(h, by, kids)
+    later_ = [m for m in ch_ if m != r_]
+    if not later_ or later_[0] != h or by[r_].upos not in ("VERB", "AUX"):
+        return None
+    if any((by[c].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for c in kids.get(h, [])):
+        return None
+    return (r_, ch_) if _closed_bare(r_, h, by, kids) else None
+
+
 PAIR_OUT = ("cc", "punct", "conj")
 
 
@@ -2735,29 +2768,9 @@ def pair_site(by, kids, span, i):
         # m108 design space (atu-method 13c6e53; the wiki's w63 sweep, f7534ab): a BARE first verb of the
         # literature's closed class - nothing of its own but a particle or adverb ("come up and", "stand
         # there and"), nothing between "and" and the second verb - joins at any size
-        cc_h = min(c for c in kids.get(h, []) if (by[c].deprel or "") == "cc")
         # the first verb's WHOLE subtree is read, not only its children (atu-method 14b1dff: 3 Ne 19:31 "went again a
         # little way off / and prayed" - "a little way" hangs under the advmod "off"); the other member is left out
-        ok_rel = ("nsubj", "aux", "cc", "punct", "compound", "advmod", "expl", "mark")
-        # atu-method's batch-5 verdict: the walk reads the verb's OWN dependents that FOLLOW it - the subject's dependents
-        # are not the verb's ("whole subtree" lost Alma 44:23 and Hel 16:1). Dependents before the verb are checked by
-        # their own relation only
-        pre = [c for c in kids.get(r, []) if c < r and (by[c].deprel or "").split(":")[0] != "conj" and c not in shared]
-        sub, stack, seen_ = list(pre), [c for c in kids.get(r, []) if c > r and (by[c].deprel or "").split(":")[0] != "conj"
-                                         and c not in shared], set()
-        while stack:
-            c = stack.pop()
-            if c in seen_:
-                continue
-            seen_.add(c); sub.append(c)
-            stack += [d for d in kids.get(c, []) if (by[d].deprel or "").split(":")[0] != "conj"]
-        bare = (by[r].lemma or "").lower() in PAIR_CLOSED and not any(
-            (by[c].deprel or "").split(":")[0] not in ok_rel for c in sub) \
-            and not any(j in by and by[j].upos != "PUNCT" for j in range(cc_h + 1, h))
-        # SEAM_PAIR_BARE: FW-WT-PAIR "A first verb is bare only when nothing of its own follows it anywhere in its phrase"
-        # - a particle or adverb after it is its own ("they did come forth, / and commence in the path", 1 Ne 8:22)
-        if bare and PAIR_BARE and not _pseudo_bare(r, h, by, kids):
-            bare = False
+        bare = _closed_bare(r, h, by, kids, shared)
         if bare:
             return f"{by[r].form} / {by[h].form} (closed class)"
         # SEAM_W141 (w141 (a), FW-WT-PAIR): m107 does not act inside a purpose / lest / except frame - the size rule decides
@@ -4448,6 +4461,23 @@ def score(v, a, o, b, tys, s, i):
             k0_ = _clause_conj_at(by, kids, span, j0_, want_head=True)
             if k0_ is not None and id(by[k0_]) not in {id(x) for x in first}:
                 return None, 0, ["[grammar FW-TEST-FWD] a clause conjunct's line never stops before its predicate (or in other words, / if)"]
+    # SEAM_ORPHAN_GAP, the same from inside the line (atu-method ledger ORPHAN_GAP_REMNANT_TEST, 2 Ne 21:6 "and the calf / and
+    # the young lion and fatling together"): a line that opens on a gapped conjoin keeps at least two of its remnants -
+    # FW-TEST-FWD "at least two remnants of the gapped clause stay on it". A seam inside it that leaves one remnant (or none)
+    # on the opening line is barred; GAP_FLOOR reads the seam that opens such a line, this the seam that would close it
+    if ORPHAN_GAP and first:
+        f0_ = first[0]
+        try:
+            j0_ = int(f0_.id)
+        except (TypeError, ValueError):
+            j0_ = None
+        if j0_ is not None and j0_ in by and by[j0_] is f0_:
+            kg_ = _clause_conj_at(by, kids, span, j0_, _gap_clause, want_head=True)
+            if kg_ is not None:
+                on_ = {id(x) for x in first}
+                rems_ = [kg_] + [c for c in kids.get(kg_, []) if (by[c].deprel or "").split(":")[0] == "orphan"]
+                if sum(1 for r_ in rems_ if id(by[r_]) in on_) < 2:
+                    return None, 0, ["[grammar FW-TEST-FWD m37 (b)] a gapped conjoin's line keeps two remnants (and the calf / and the young lion)"]
     # w79 (3) (part tail): a two-word tail with no dependent of its own ("/ to battle", Mosiah 9:16) is no seam, neither
     # S-a nor S-h (S-h w52 needs a dependent; the weak tendency of w77) - so it is no candidate. A tail with a word of
     # its own ("/ having faith", Jacob 4:11) is not bare: it falls under the floor (part floor)
@@ -4506,13 +4536,8 @@ def score(v, a, o, b, tys, s, i):
             GAP_FLOOR_LOG.add((CURRENT_VERSE or "", t.form or "", gk_))
             return None, 0, ["[grammar FW-TEST-FWD m37 (b)] a single remnant of a gapped clause is a coordinated phrase, not a "
                              "closed clause (and also the sword girded about my loins)"]
-    # SEAM_PSEUDO_COORD (b): a pseudo-coordination opening a longer coordination stays one predicate (FW-WT-PAIR (1))
-    if PSEUDO_COORD and "S-b" in tys and "S-a" not in tys and (t.deprel or "").startswith("conj") and t.upos in ("VERB", "AUX"):
-        r_pc, ch_pc = _chain(h, by, kids)
-        later_pc = [m for m in ch_pc if m != r_pc]
-        if len(ch_pc) >= 3 and later_pc and later_pc[0] == h and _pseudo_bare(r_pc, h, by, kids):
-            PSEUDO_LOG.add((CURRENT_VERSE or "", f"{by[r_pc].form} / {t.form}"))
-            return None, 0, ["[FW-WT-PAIR (1), w63] a pseudo-coordination stays one predicate, at any size (went / and did)"]
+    # SEAM_PSEUDO_COORD (w150 (a)): at a pseudo pair's seam rule (1) acts as a weight (applied at the end of scoring)
+    pseudo_ = "S-b" in tys and "S-a" not in tys and span[h][0] <= i and _pseudo_second(h, by, kids)
     # SEAM_W99 (l.79 / l.80): a measure is never cut from its before / after; a defining before / after on a time noun is
     # barred inside its clause, and leans to join where it ends its clause
     # W102 AT-1 bars (atu-method 2026-12-04): l.75 complement, l.73 complex preposition, l.35 restrictive name, l.79 shared name
@@ -4826,6 +4851,10 @@ def score(v, a, o, b, tys, s, i):
     # 2026-12-03: "less convinced that if-then constructs need to be on a single line")
     if A27 and a27_site(s, i, w1):
         sc -= 2; why.append("join-default: fronted if (-2)")
+    if pseudo_ and i == min(j for j in range(span[h][0], span[h][1] + 1) if j in by and by[j].upos != "PUNCT"):
+        PSEUDO_LOG.add((CURRENT_VERSE or "", f"{by[pseudo_[0]].form} / {t.form}"))
+        sc -= PSEUDO_W
+        why.append(f"[FW-WT-PAIR (1), w150 (a)] a pseudo pair stays one predicate, at any size - a weight (-{PSEUDO_W})")
     return sc, rank, why
 
 
@@ -6392,9 +6421,11 @@ ORPHAN_GAP = os.environ.get("SEAM_ORPHAN_GAP", "0") == "1"
 
 
 def _gap_clause(k, by, kids):
-    """SEAM_ORPHAN_GAP: the conjunct k carries a UD orphan - two remnants of a gapped clause, an elliptical clause."""
-    return ORPHAN_GAP and (by[k].deprel or "").startswith("conj") and any(
-        (by[c].deprel or "").split(":")[0] == "orphan" for c in kids.get(k, []))
+    """SEAM_ORPHAN_GAP: the conjunct k is a gapped conjoin with two remnants contrasting with two counterparts of the conjoin
+    before it (seam_probe.gapped_conjoin, FW-TEST-FWD m37 (b); atu-method ledger ORPHAN_GAP_REMNANT_TEST) - an elliptical
+    clause. A UD orphan alone was not enough: it fired with one contrasting counterpart (2 Ne 20:25, Mosiah 12:12, Ether 3:14,
+    1 Ne 15:13) and on a noun's coordination (Hel 11:13, Alma 5:1)."""
+    return ORPHAN_GAP and sp.gapped_conjoin(k, by, kids)
 
 
 G2 = os.environ.get("SEAM_G2", "0") == "1"   # l.25 / l.66: a clause on a noun is no S-a
@@ -8149,21 +8180,12 @@ def calibrate_new(get):
 
         def joined_(bk, cv, band, phrase):
             return any(phrase in x for x in sim2_(bk, cv, band))
-    if PAIR_OWN_SUBJ and PAIR_BARE:
-        # SEAM_PAIR_BARE reads the canon's "bare" (nothing of the first verb's own after it): "went forth" is not bare, so B1's
-        # two must-finds below split - the conflict is atu-method's to rule (ledger GATE_20261206_ENGINE_MISREADS class (iv));
-        # asserted as the switch's own consequence, so the measured state is the stated one
-        assert not joined_("alma", (8, 32), "oral", "they went forth and began to preach"), \
-            "calibration: SEAM_PAIR_BARE - Alma 8:32 'went forth / and began to preach' (forth is the verb's own)"
-        print("calibration note: SEAM_PAIR_BARE splits SEAM_PAIR_OWN_SUBJ's must-finds Alma 8:32 and Alma 17:34 ('went forth' "
-              "is not bare by FW-WT-PAIR's text) - a conflict for atu-method, not a pass")
-    elif PAIR_OWN_SUBJ:
+    if PAIR_OWN_SUBJ:
         # B1 must-finds: 'go forth and V' with a relative / purpose subject inside the second member joins (closed class)
         assert joined_("alma", (8, 32), "oral", "they went forth and began to preach"), \
             f"calibration: SEAM_PAIR_OWN_SUBJ - Alma 8:32 'went forth and began to preach' ({sim2_('alma', (8, 32), 'oral')})"
         assert joined_("alma", (17, 34), "oral", "and he went forth and stood to contend"), \
             "calibration: SEAM_PAIR_OWN_SUBJ - Alma 17:34 'went forth and stood to contend'"
-    if PAIR_OWN_SUBJ:
         # must-not: a subject of the conjunct's own, through a lone behold, still stops the pair (2 Ne 27:3)
         by_, kids_, span_, i_ = at_("2nephi", (27, 3), "awaketh", "and", 1)
         assert [by_[k].form for k in sorted(by_) if i_ <= k <= i_ + 2] == ["and", "behold", "he"] and \
@@ -8843,6 +8865,35 @@ def calibrate_new(get):
         if ORPHAN_GAP:
             gm_opens("(ii)", "alma", (41, 5), "and the other to evil")
             gm_opens("(ii)", "alma", (14, 22), "and water that they might thirst")
+            # the remnant test (atu-method ledger ORPHAN_GAP_REMNANT_TEST; FW-TEST-FWD m37 (b)): must-finds - 2 Ne 15:20's three
+            # gapped conjoins each open a line ("and good evil" was joined under a naming-verb bar that read the conjoin as
+            # the name), and 2 Ne 21:6's gapped conjoin keeps both its remnants on its line (not "and the calf" alone)
+            for start_ in ("and good evil", "and light for darkness", "and sweet for bitter"):
+                gm_opens("(ii)", "2nephi", (15, 20), start_)
+            gm_opens("(ii)", "2nephi", (21, 6), "and the calf and the young lion and fatling together")
+            gm_never("(ii)", "2nephi", (21, 6), "and the calf")
+
+            def gm_gap(bk, cv, start):
+                hits_ = []
+                for s_ in get(bk, cv)[1]:
+                    by_, kids_, span_ = sp._tree(s_)
+                    for k_, t_ in by_.items():
+                        if (t_.deprel or "").startswith("conj") and any((by_[c].deprel or "").startswith("orphan") for c in kids_[k_]):
+                            txt_ = " ".join(by_[j].form for j in range(span_[k_][0], span_[k_][1] + 1)
+                                            if j in by_ and by_[j].upos != "PUNCT")
+                            if txt_.startswith(start):
+                                hits_.append(_gap_clause(k_, by_, kids_))
+                assert hits_, f"calibration: SEAM_ORPHAN_GAP - no orphan conjunct '{start}' in {bk} {cv}"
+                return hits_[0]
+            for bk, cv, start_ in (("2nephi", (15, 20), "and good evil"), ("2nephi", (21, 6), "and the calf"),
+                                   ("alma", (41, 5), "and the other to evil"), ("alma", (14, 22), "and water")):
+                assert gm_gap(bk, cv, start_), f"calibration: SEAM_ORPHAN_GAP must find {bk} {cv} '{start_}' a gapped conjoin"
+            # must-nots: one contrasting counterpart only (1 Ne 15:13, 2 Ne 20:25, Mosiah 12:12 and Ether 3:14 - w146's
+            # appended clause -, Hel 11:13), and an adjunct pair with no gapped verb (Alma 5:1)
+            for bk, cv, start_ in (("1nephi", (15, 13), "and from the Gentiles"), ("2nephi", (20, 25), "and mine anger"),
+                                   ("mosiah", (12, 12), "and this because"), ("ether", (3, 14), "and that eternally"),
+                                   ("helaman", (11, 13), "and her grain"), ("alma", (5, 1), "and from thence")):
+                assert not gm_gap(bk, cv, start_), f"calibration: SEAM_ORPHAN_GAP must not type {bk} {cv} '{start_}' a gapped conjoin"
         # (iii) a series of three breaks alike (FW-SERIES-W48): complement clauses stay members (w140 (a)); a member hung on
         # its sister counts (3 Ne 19:27)
         gm_opens("(iii)", "alma", (31, 37), "or what they should put on")
@@ -8850,14 +8901,25 @@ def calibrate_new(get):
         gm_opens("(iii)", "3nephi", (19, 2), "and that he had ministered unto them")
         gm_opens("(iii)", "3nephi", (19, 27), "and went a little way off")
         gm_opens("(iii)", "3nephi", (19, 27), "and bowed himself to the earth")
-        # (iv) 'come forth' is not bare (FW-WT-PAIR (1), SEAM_PAIR_BARE)
-        if PAIR_BARE:
-            gm_opens("(iv)", "1nephi", (8, 22), "and commence in the path")
+        # (iv) a bare first verb may take a particle or adverb (FW-WT-PAIR, atu-method b1d7811: m108 V2 as ruled) - 1 Ne 8:22
+        # 'did come forth, and commence' joins; 3 Ne 19:31 (a phrase under 'off') stays split (GM_KEEP below)
+        gm_holds("(iv)", "1nephi", (8, 22), "they did come forth, and commence in the path")
         # (v) pseudo-coordination opening a longer coordination (SEAM_PSEUDO_COORD); a 3 + 3 pair whose participle clause has
         # its own line (W48_CLAUSE (a) on the line)
         if PSEUDO_COORD:
             gm_holds("(v)", "jacob", (5, 70), "and the servant went and did as the Lord had commanded him")
             gm_holds("(v)", "mosiah", (1, 18), "Mosiah went and did as his father had commanded him")
+            # w150 (a)'s cases (atu-method build order 8): a pseudo pair inside a longer chain stays one predicate - a weight;
+            # 1 Ne 17:7 by w151 (a) (arise on the closed list)
+            for bk, cv, ph in (("1nephi", (1, 11), "and the first came and stood before my father"),
+                               ("1nephi", (17, 7), "I arose and went up into the mountain"),
+                               ("3nephi", (27, 2), "and Jesus came and stood in the midst of them"),
+                               ("alma", (7, 15), "come and fear not"), ("alma", (7, 15), "come and go forth"),
+                               ("jacob", (5, 7), "go and pluck the branches")):
+                gm_holds("(v)", bk, cv, ph)
+            # must-not (ledger ORPHAN_GAP_REMNANT_TEST): the closed-class pair "come and smite" stays whole in 3 Ne 25:6 once
+            # the gapped conjoin before it opens its own line
+            gm_holds("(v)", "3nephi", (25, 6), "lest I come and smite the earth with a curse")
         gm_holds("(v)", "helaman", (9, 6), "and the servants ran and told the people")
         # (vi) no lone fragment line: a single remnant on its line (GAP_FLOOR on the line), a clause conjunct's line stopping
         # before its predicate (CONJ_CLAUSE (c))
@@ -9326,12 +9388,6 @@ def calibrate_new(get):
         for bk, cv, ph, need in (("mosiah", (28, 6), "And king Mosiah went and inquired of the Lord", True),
                                  ("alma", (19, 5), "I would that ye should go in and see my husband,", CONJ_CLAUSE)):
             if not need:
-                continue
-            if PAIR_BARE and (bk, cv) == ("alma", (19, 5)):
-                # SEAM_PAIR_BARE: "go in" is not bare by FW-WT-PAIR's text (the particle is the verb's own) - a conflict with
-                # this must-find for atu-method (ledger GATE_20261206_ENGINE_MISREADS class (iv)), not a pass
-                print("calibration note: SEAM_PAIR_BARE splits SEAM_V2_SHARED's must-find Alma 19:5 'go in / and see' - a "
-                      "conflict for atu-method, not a pass")
                 continue
             # the must-find tests a SHARED advcl hung on the first verb; the parse audit's fold re-heads Mosiah 28:6's
             # "if he should let …" as ccomp of "inquired" (atu-method staged fold) - the shape is gone from the live verse,
@@ -9987,20 +10043,9 @@ def calibrate_new(get):
             assert k_ and k_[0] + 1 < len(out_) and out_[k_[0] + 1] == "therefore, of what have ye to boast?", \
                 f"calibration: SEAM_CONJ_CLAUSE - Mosiah 2:24 '/ therefore, of what have ye to boast?' on its own line ({band}: {out_})"
         globals()["CURRENT_VERSE"] = None
-        if ORPHAN_GAP:
-            # SEAM_ORPHAN_GAP types a two-remnant gapped conjoin S-a (an elliptical clause, FW-SEAM-SA m37 (a); FW-WT-PAIR's
-            # 3 Ne 9:15 "I am in the Father, / and the Father in me"), which this must-not refuses - the conflict the gate of
-            # 2026-12-06's class (ii) raises (ledger GATE_20261206_ENGINE_MISREADS) is atu-method's to rule, not a pass
-            print("calibration note: SEAM_ORPHAN_GAP types 2 Ne 15:20 'and sweet for bitter' S-a, against SEAM_CONJ_CLAUSE's "
-                  "must-not (S-b, not taken) - a conflict for atu-method, not a pass")
-        assert ORPHAN_GAP or "S-b" in cc_types("2nephi", (15, 20), " and sweet for bitter"), \
-            "calibration: SEAM_CONJ_CLAUSE - 2 Ne 15:20's gapped conjoin keeps its licence (S-b; m37 (a), l.301)"
-        globals()["CURRENT_VERSE"] = "2nephi 15:20"
-        for band in (BANDS if not ORPHAN_GAP else ()):
-            out_ = [x.strip() for x in simulate(*get("2nephi", (15, 20)), band)[0]]
-            assert not any(x.startswith("and sweet for bitter") for x in out_), \
-                f"calibration: SEAM_CONJ_CLAUSE - 2 Ne 15:20 'and sweet for bitter' is licensed but not taken ({band}: {out_})"
-        globals()["CURRENT_VERSE"] = None
+        # (CONJ_CLAUSE's old 2 Ne 15:20 must-not, "and sweet for bitter ... S-b, licensed, not taken", is retired: atu-method
+        # 05add78 retracted that lens verdict - FW-WT-PAIR "never acts at a clause seam (S-a), a gapped conjoin included" - and
+        # 2 Ne 15:20's three gapped conjoins are now SEAM_ORPHAN_GAP's must-finds, below the switch's own block)
         print(f"watch (pending a61): SEAM_CONJ_CLAUSE Hel 13:23 'and this because' typed {sorted(cc_types('helaman', (13, 23), ' and this because'))}",
               file=sys.stderr)
 
@@ -10816,7 +10861,7 @@ def main():
     if PSEUDO_COORD:
         rows = sorted({r for r in PSEUDO_LOG if r[0]}, key=str)
         (out_dir / "pseudo-coord.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
-        print(f"SEAM_PSEUDO_COORD: a pseudo-coordination seam barred at {len(rows)} sites in {len({r[0] for r in rows})} verses")
+        print(f"SEAM_PSEUDO_COORD: the pseudo-pair weight reached {len(rows)} seams in {len({r[0] for r in rows})} verses")
     if W108B:
         (out_dir / "w108b-review.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W108B_REVIEW if x[0]) if b == "oral"),
                                                   encoding="utf-8")
