@@ -189,6 +189,44 @@
     "save it were the pride which began to enter into the church--",
     "not into the church of God, but into the hearts of the people who professed to belong to the church of God--"
    ]
+  },
+  "alma 49:1": {
+   "ruling": "Stan 2026-12-06 (AskUserQuestion 'Pin as one line'; 'It's long, but it completes the thought; this is the whole reason we tend use weights instead of absolutes'): the whole verse on one line - the only layout the canon allows (the frame never leaves its main clause; 'seen approaching towards' keeps the perception verb's complement). m140",
+   "lines": [
+    "And now it came to pass in the eleventh month of the nineteenth year, on the tenth day of the month, the armies of the Lamanites were seen approaching towards the land of Ammonihah."
+   ]
+  },
+  "1nephi 7:1": {
+   "ruling": "Stan 2026-12-06 ('saying that it was not meet for him / Lehi / that he should take his family into the wilderness alone; - this needs to either break this way or be one line'): one line, as the canon gives it (atu-method: w108 (b), no break; w143 joins the appositive 'Lehi'). Drop once w143 ships and reproduces it",
+   "lines": [
+    "And now I would that ye might know, that after my father, Lehi, had made an end of prophesying concerning his seed,",
+    "it came to pass that the Lord spake unto him again,",
+    "saying that it was not meet for him, Lehi, that he should take his family into the wilderness alone;",
+    "but that his sons should take daughters to wife,",
+    "that they might raise up seed unto the Lord in the land of promise."
+   ]
+  },
+  "ether 2:8": {
+   "ruling": "atu-method m139, Stan 2026-12-06 ('m139 - pin it'; his lines, 05:16Z: 'And he had sworn in his wrath to the brother of Jared, / that whoso should possess this land of promise, from that time henceforth and forever, should serve him, the true and only God,' - the text's own 'unto' kept). Lines 3-4 as published. a13: the engine needs W121 (gate owed), the held UD fold and SEAM_W143 (build owed) to produce it",
+   "lines": [
+    "And he had sworn in his wrath unto the brother of Jared,",
+    "that whoso should possess this land of promise, from that time henceforth and forever, should serve him, the true and only God,",
+    "or they should be swept off",
+    "when the fulness of his wrath should come upon them."
+   ]
+  },
+  "jacob 5:3": {
+   "ruling": "atu-method m142, Stan 2026-12-06 (to atu-method: 'it feels to me like this breaks \"thee / o house of israel / like unto...\"'): the address on its own line, 'liken thee' and 'like unto' each whole. a13: Stan's line; it conflicts with FW-ADDRESS's 'a single address still does not stand alone' (m65) - recorded in m142, sent to the wiki as a class question",
+   "lines": [
+    "For behold, thus saith the Lord,",
+    "I will liken thee,",
+    "O house of Israel,",
+    "like unto a tame olive tree, which a man took",
+    "and nourished in his vineyard;",
+    "and it grew,",
+    "and waxed old,",
+    "and began to decay."
+   ]
   }
  }
 }

@@ -116,12 +116,6 @@ def hold_drift(folder):
     rv = Path(folder).parent / "review-held.txt"
     if rv.exists():
         holds.update({k.strip(): "engine review (w102 (2))" for k in rv.read_text(encoding="utf-8").splitlines() if k.strip()})
-    # SEAM_W143's review rows (seam_sim unions them into review-held.txt too): the verses w143 leaves for Stan (w159, w160,
-    # w161; atu-nlp-wiki 6e19943 / 14a93cd) keep their published lines - named here so the hold's reason is w143's
-    w143 = Path(folder).parent / "w143-review.txt"
-    if w143.exists():
-        holds.update({k.strip(): "w143 review: held for Stan (w159 / w160 / w161)"
-                      for k in w143.read_text(encoding="utf-8").splitlines() if k.strip()})
     # the parse-audit fold (atu-method's staged fold, 2026-12-05): every verse whose lines the corrected parse changes keeps
     # its published lines until the two lenses gate it (m41) - the list ud_fold_hold.py writes
     uf = REPO / "5-machinery/scripts/ud-fold-held.txt"
@@ -138,8 +132,14 @@ def hold_drift(folder):
     # off the page, so it never undoes a pin (2026-12-06: Hel 3:33's new pin was silently restored to v5 by
     # switch-gate-held, because pins were applied first)
     pinned = set(json.loads(PINS.read_text(encoding="utf-8"))["pins"]) if PINS.exists() else set()
+    # m140 (Stan 2026-12-06, 'Yes, narrowly'): past the bound, where no seam is open and the published break is one the canon
+    # bars, the engine's long line replaces the cut - verse by verse, after atu-method's two-lens gate. A gated verse is
+    # listed in m140-released.txt and takes the engine's lines through every hold (review included).
+    m140 = REPO / "5-machinery/scripts/m140-released.txt"
+    m140_rel = {k.strip() for k in m140.read_text(encoding="utf-8").splitlines()
+                if k.strip() and not k.startswith("#")} if m140.exists() else set()
     for key in holds:
-        if key in pinned:
+        if key in pinned or key in m140_rel:
             continue
         _restore(folder, key)
         done.append(key)

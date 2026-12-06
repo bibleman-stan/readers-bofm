@@ -32,6 +32,10 @@ BOFM-R-WLD  EME desiderative "would" ("I would THAT ye should remember ..." = "I
        regression test -- disabling BOFM-R-WLD strands "and I would" as its own line
        (verified 2026-05-26; the consistency audit's "output-inert" finding was
        incorrect for this verse).
+
+BOFM-R-LIKEN  The bare verb "liken" lemmatized "like" (its past "likened" gets "liken"): a lemma repair, so rules that
+       read the verb liken (SEAM_W119, w119 / FW-BAR-COMP) see every form. Keyed on the form and a verbal tag; the
+       adjective / preposition "like" is never touched. Calibrated by calibrate_liken (run in seam_sim's calibration).
 """
 import sys
 import scripts.bofm_generate  # noqa: F401 (ensures package import path)
@@ -697,12 +701,64 @@ def _repair_gold_pos(sent):
     return n
 
 
+_LIKEN_FORMS = {"liken", "likened", "likeneth", "likening"}
+# a clause-level relation only a verb takes (root / conj are open to any part of speech, so they do not count)
+_VERBAL_DEPRELS = ("aux", "cop", "ccomp", "xcomp", "advcl", "acl", "parataxis", "csubj")
+
+
+def _repair_liken_lemma(sent):
+    """BOFM-R-LIKEN (w119, FW-BAR-COMP). stanza lemmatizes the bare verb "liken" as "like" (3 Ne 14:24 "I will liken him
+    unto a wise man"; Jacob 5:3, 1 Ne 19:23, 19:24, 2 Ne 11:2, 11:8), while "likened" gets "liken" - so a rule that reads
+    the lemma liken (SEAM_W119: "liken ... unto" is an obligatory prepositional complement) saw only the past forms.
+    Keyed on the FORM (liken / likened / likeneth / likening) and a verbal tag (VERB / AUX, or a clause-level relation
+    only a verb takes): the adjective / preposition "like" ("like unto a tame olive tree", Jacob 5:3) is another form and
+    is never touched. Returns the count."""
+    n = 0
+    for t in sent:
+        if (t.form or "").lower() not in _LIKEN_FORMS or (t.lemma or "").lower() != "like":
+            continue
+        if t.upos not in ("VERB", "AUX") and (t.deprel or "").split(":")[0] not in _VERBAL_DEPRELS:
+            continue
+        t.lemma = "liken"
+        n += 1
+    return n
+
+
+def calibrate_liken(parse_book):
+    """BOFM-R-LIKEN's calibration, on the repaired parse (parse_book runs repair at load). must-find: 3 Ne 14:24 "I will
+    liken him" -> lemma liken. must-not: Jacob 5:3 "like unto a tame olive tree" keeps lemma like (its verb "liken" is
+    repaired). Synthetic must-not: an ADJ "like" and a "liken" tagged neither verbal nor by a verb's relation stay as
+    they are. Raises AssertionError on a miss; returns the number of checks."""
+    def toks(book, cv, form):
+        return [t for s in parse_book(book).get(cv, []) for t in s if (t.form or "") == form]
+    lk = toks("3nephi", (14, 24), "liken")
+    assert lk and all((t.lemma or "").lower() == "liken" for t in lk), \
+        f"calibration: BOFM-R-LIKEN - 3 Ne 14:24 'I will liken him' must get lemma liken ({[(t.form, t.lemma) for t in lk]})"
+    lk = toks("jacob", (5, 3), "liken")
+    assert lk and all((t.lemma or "").lower() == "liken" for t in lk), \
+        f"calibration: BOFM-R-LIKEN - Jacob 5:3 'I will liken thee' must get lemma liken ({[(t.form, t.lemma) for t in lk]})"
+    lk = toks("jacob", (5, 3), "like")
+    assert lk and all((t.lemma or "").lower() == "like" for t in lk), \
+        f"calibration: BOFM-R-LIKEN - Jacob 5:3 'like unto a tame olive tree' must keep lemma like ({[(t.form, t.lemma) for t in lk]})"
+
+    class _T:
+        def __init__(self, form, lemma, upos, deprel):
+            self.form, self.lemma, self.upos, self.deprel = form, lemma, upos, deprel
+    probe = [_T("like", "like", "ADJ", "amod"), _T("like", "like", "ADP", "case"), _T("liken", "like", "NOUN", "obl"),
+             _T("likened", "like", "VERB", "conj")]
+    assert _repair_liken_lemma(probe) == 1 and [t.lemma for t in probe] == ["like", "like", "like", "liken"], \
+        f"calibration: BOFM-R-LIKEN - only a verbal liken-form is repaired ({[t.lemma for t in probe]})"
+    return 4
+
+
 def repair(parsed):
     """Apply all repairs to a {(c,v): [[Tok,...], ...]} parse map, in place.
     Returns {repair_name: count}."""
     counts = {"BOFM-R-INV": 0, "BOFM-R-WLD": 0, "BOFM-R-CMP": 0, "GOLD-POS": 0}
     for sents in parsed.values():
         for sent in sents:
+            # first, so any repair or rule after it reads the verb's own lemma
+            counts["BOFM-R-LIKEN"] = counts.get("BOFM-R-LIKEN", 0) + _repair_liken_lemma(sent)
             # GOLD-POS override SHELVED 2026-05-27: correcting upos alone (without the
             # deprel) yields an inconsistent parse — the fabric's clause-head logic flips
             # unpredictably, producing MIXED boundary changes incl. new over-merges, and
@@ -730,7 +786,8 @@ def repair(parsed):
 def _main():
     """Size the repair classes corpus-wide (read-only report)."""
     import scripts.bofm_generate as G
-    books = ['1nephi', '2nephi', 'jacob', 'enos', 'jarom', 'omni', 'words-of-mormon',
+    print(f"BOFM-R-LIKEN calibration: {calibrate_liken(G.parse_book)} checks pass")
+    books =['1nephi', '2nephi', 'jacob', 'enos', 'jarom', 'omni', 'words-of-mormon',
              'mosiah', 'alma', 'helaman', '3nephi', '4nephi', 'mormon', 'ether', 'moroni']
     total = {"BOFM-R-INV": 0}
     affected = []

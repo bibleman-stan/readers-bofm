@@ -3170,6 +3170,23 @@
     var toggle = document.getElementById('sections-toggle');
     if (toggle) toggle.checked = sectionsOn;
   };
+  // Keep the reader's place across a layout change (Stan 2026-12-06: toggling verse numbers moved his place). Hiding the
+  // numbers changes every verse's height above the viewport, so the page jumps; anchor on the first verse whose bottom is
+  // below the fixed header, and after the change scroll by however far it moved.
+  function keepReadingPlace(change) {
+    var HEADER = 52;
+    var verses = document.querySelectorAll('.verse');
+    var anchor = null, before = 0;
+    for (var i = 0; i < verses.length; i++) {
+      var r = verses[i].getBoundingClientRect();
+      if (r.height > 0 && r.bottom > HEADER) { anchor = verses[i]; before = r.top; break; }
+    }
+    change();
+    if (anchor) {
+      var delta = anchor.getBoundingClientRect().top - before;
+      if (delta) window.scrollBy(0, delta);
+    }
+  }
   window.toggleVerseNumbers = function(on) {
     var visible;
     if (typeof on === 'undefined') {
@@ -3177,7 +3194,7 @@
     } else {
       visible = on;
     }
-    document.body.classList.toggle('hide-verse-num', !visible);
+    keepReadingPlace(function() { document.body.classList.toggle('hide-verse-num', !visible); });
     var toggle = document.getElementById('versenum-toggle');
     if (toggle) toggle.checked = visible;
     try { localStorage.setItem('bomreader-verse-num', visible ? '1' : '0'); } catch(e) {}
