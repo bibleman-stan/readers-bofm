@@ -236,10 +236,36 @@
    ]
   },
   "1nephi 10:4": {
-   "ruling": "atu-method m144, Stan 2026-12-06 ('six hundred years from the time that my father left Jerusalem, + a prophet would the Lord God raise up among the Jews--'): the fronted time frame joins its clause (FW-KEEP-JD, w54), 32 syllables. a13: the engine breaks it only on FW-MOT-REF's retired a/an test ('a prophet'); drop once the introduction-then-mention test (SEAM_MOTREF) ships and reproduces it",
+   "ruling": "atu-method m144, Stan 2026-12-06 ('six hundred years from the time that my father left Jerusalem, + a prophet would the Lord God raise up among the Jews--'): the fronted time frame joins its clause (FW-KEEP-JD, w54), 32 syllables. a13: the engine breaks it only on FW-MOT-REF's retired a/an test ('a prophet'); drop once the introduction-then-mention test (SEAM_MOTREF) ships and reproduces it; amended by Stan 2026-12-06 ('sorry this should be as follows: … among the Jews / even a Messiah, / or, in other words, a Savior of the world.')",
    "lines": [
     "Yea, even six hundred years from the time that my father left Jerusalem, a prophet would the Lord God raise up among the Jews--",
-    "even a Messiah, or, in other words, a Savior of the world."
+    "even a Messiah,",
+    "or, in other words, a Savior of the world."
+   ]
+  },
+  "1nephi 8:30": {
+   "ruling": "atu-method m145, Stan 2026-12-06 ('until they came forth and fell down / and partook of the fruit of the tree. - also feels like one action scene'): one line. a13: FW-WT-PAIR (2)'s 6-word bound takes the S-b break (the member is 7 words); the bound question is at atu-wiki with 8:30 as an anchor",
+   "lines": [
+    "But, to be short in writing,",
+    "behold, he saw other multitudes pressing forward;",
+    "and they came and caught hold of the end of the rod of iron;",
+    "and they did press their way forward,",
+    "continually holding fast to the rod of iron,",
+    "until they came forth and fell down and partook of the fruit of the tree."
+   ]
+  },
+  "1nephi 9:5": {
+   "ruling": "atu-method m145, Stan 2026-12-06 ('… these plates + for a wise purpose in him, / which purpose I know not.'): w123 (a) - a trailing purpose phrase stays joined below the bound; the relative keeps its break (an open w47 case the engine would join)",
+   "lines": [
+    "Wherefore, the Lord hath commanded me to make these plates for a wise purpose in him,",
+    "which purpose I know not."
+   ]
+  },
+  "1nephi 10:5": {
+   "ruling": "atu-method m146, Stan 2026-12-06 ('… how great + a number had testified …, of whom he had spoken, / or this Redeemer of the world.'): line 1 is 36 syllables, one past the bound; FW-BAR-NP's prenominal-modifier cut ('how great / a number') removed. a13: drop when SEAM_GUARD_NP reproduces line 1",
+   "lines": [
+    "And he also spake concerning the prophets, how great a number had testified of these things, concerning this Messiah, of whom he had spoken,",
+    "or this Redeemer of the world."
    ]
   }
  }
