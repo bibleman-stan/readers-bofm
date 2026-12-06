@@ -145,7 +145,12 @@ def clause_conjunct_subject(k, by, kids):
     before = [c for c in real if c < k]
     sj = max(before) if before else min(real)
     sj_lo = min(_subtree(sj, by, kids))
-    if any(c < sj_lo and (by[c].deprel or "").split(":")[0] not in PRE_SUBJECT_OK for c in ck):
+    # negative inversion: a conjunct opened by 'neither' / 'nor' puts its operator before its subject ("neither should they
+    # be scattered again", 1 Ne 15:20 - the 1 Nephi fold's class 2; Quirk §10.60-61 subject-operator inversion after a
+    # negative), so an auxiliary or copula there is the clause's own opening, not material before it
+    neg_inv = any((by[c].deprel or "") == "cc" and (by[c].form or "").lower() in ("neither", "nor") for c in ck)
+    if any(c < sj_lo and (by[c].deprel or "").split(":")[0] not in PRE_SUBJECT_OK
+           and not (neg_inv and (by[c].deprel or "").split(":")[0] in ("aux", "cop")) for c in ck):
         return False
     a, seen = by.get(int(t.head)) if t.head else None, set()
     while a is not None and int(a.id) not in seen:              # not inside a relative clause
