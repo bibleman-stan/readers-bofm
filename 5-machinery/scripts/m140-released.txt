@@ -2,3 +2,11 @@
 # after atu-method's two-lens gate. publish_edition.hold_drift lets these through every hold. One 'book c:v' per line.
 # 3nephi 14:26 - W119 fast-track gate, atu-method gates doc sec. 11 (wf_9dbc6542-132): 'shall be likened unto a foolish man'
 3nephi 14:26
+# m140 re-gate (atu-method gates sec. 25, 2026-12-06; both lenses ACCEPT, all 10 agents rejected both decoys): the engine's long line
+alma 3:11
+alma 22:29
+alma 46:35
+alma 58:41
+3nephi 28:6
+moroni 5:2
+moroni 9:25
