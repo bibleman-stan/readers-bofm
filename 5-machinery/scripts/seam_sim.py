@@ -3034,6 +3034,8 @@ def w156_straddle(i, by, kids):
 #       pair test ignores them (a fronted frame keeps its own handling, FW-KEEP-JD / w101);
 #  (1c) the block on anything between the coordinator and V2 stays - "did" included (Hel 5:17 "came forth / and did
 #       confess"; at the wiki).
+#  w150 (a)'s one-member count (a pseudo pair inside a longer chain as one member) is NOT here: m147's release train makes it
+#  its own later item, with SEAM_PAIR_N=7 (1 Ne 8:30 is pinned meanwhile, m145)
 #  (2) rule (1) is a ruled join at any size, so an input break at a closed-list bare pair is RE-JUDGED: the input guard's
 #      PAIR tag (pair_cut), active with the switch whatever SEAM_INPUT_GUARD lists, judged as a ruled join - only removing
 #      breaks (V5), at any size (no outer-bound scope), the pair's own two verbs never counted as two clauses (V6)
@@ -3069,20 +3071,6 @@ def _closed_bare(r, h, by, kids, shared=frozenset()):
         stack += [d for d in kids.get(c, []) if (by[d].deprel or "").split(":")[0] != "conj"]
     return not any((by[c].deprel or "").split(":")[0] not in ok_rel for c in sub) \
         and not any(j in by and by[j].upos != "PUNCT" for j in range(cc_h + 1, h))
-
-
-def _pw_pseudo_mid(chain, h, by, kids):
-    """SEAM_PAIR_WALK, w150 (a): in a chain of three whose first two verbs are a closed-list pseudo pair, the pseudo partner
-    (chain[1]) - the higher pair is [chain[0] + its partner] and h = chain[2]; else None"""
-    if not PAIR_WALK or len(chain) != 3 or chain[2] != h:
-        return None
-    ps_ = _pseudo_second(chain[1], by, kids)
-    return chain[1] if ps_ and ps_[0] == chain[0] else None
-
-
-def _pw_with_mid(m1, mid, by, kids):
-    """the first member's word ids with the pseudo partner and its coordinator added"""
-    return set(m1) | _member_set(mid, by, kids) | {c for c in kids.get(mid, []) if (by[c].deprel or "") == "cc"}
 
 
 def _pseudo_second(h, by, kids):
@@ -3229,9 +3217,6 @@ def pair_site(by, kids, span, i):
         return None
     # SEAM_W131 (1): or / nor as and; a nested coordination is read by its coordinators (_coord_group)
     r, chain = _coord_group(h, by, kids)
-    mid_ = _pw_pseudo_mid(chain, h, by, kids)       # SEAM_PAIR_WALK, w150 (a): the pseudo pair is the first member
-    if mid_ is not None:
-        chain = [r, h]
     if len(chain) != 2 or chain[1] != h:
         return None
     if not any((by[c].form or "").lower() in (_PAIR_CC if W131 else ("and",)) and (by[c].deprel or "") == "cc"
@@ -3269,8 +3254,7 @@ def pair_site(by, kids, span, i):
             any((by[j].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for j in _member_set(h, by, kids) if j != h)):
         return None
     # (2): adjacency - the first member's own words end directly before the second's coordinator
-    m1 = [j for j in (_pw_with_mid(_member_set(r, by, kids), mid_, by, kids) if mid_ is not None else _member_set(r, by, kids))
-          if by[j].upos != "PUNCT"]
+    m1 = [j for j in _member_set(r, by, kids) if by[j].upos != "PUNCT"]
     cc_h = min(c for c in kids.get(h, []) if (by[c].deprel or "") == "cc")
     if not m1 or any(j in by and by[j].upos != "PUNCT" for j in range(max(m1) + 1, cc_h)):
         return None
@@ -3293,7 +3277,7 @@ def pair_site(by, kids, span, i):
         # there and"), nothing between "and" and the second verb - joins at any size
         # the first verb's WHOLE subtree is read, not only its children (atu-method 14b1dff: 3 Ne 19:31 "went again a
         # little way off / and prayed" - "a little way" hangs under the advmod "off"); the other member is left out
-        bare = mid_ is None and _closed_bare(r, h, by, kids, shared)   # a pseudo pair as the first member is no bare verb
+        bare = _closed_bare(r, h, by, kids, shared)
         if bare:
             return f"{by[r].form} / {by[h].form} (closed class)"
         # SEAM_W141 (w141 (a), FW-WT-PAIR): m107 does not act inside a purpose / lest / except frame - the size rule decides
@@ -3305,8 +3289,6 @@ def pair_site(by, kids, span, i):
     if W131 or (W141 and both_compl and _w141_frame(r, h, by, kids)):
         # w131 (3): each member's own words, whole (FW-WT-PAIR "What the 6 words count"), never the UD subtree
         own1 = _own_word_ids(r, by, kids, True, h) - shared
-        if mid_ is not None:
-            own1 |= _own_word_ids(mid_, by, kids, False) | {c for c in kids.get(mid_, []) if (by[c].deprel or "") == "cc"}
         n1, n2 = len(own1), len(_own_word_ids(h, by, kids, False))
         if W144:
             # w144 (a): a nested group is one member at the higher pair, counted whole (Alma 32:19's "only believeth, or only
@@ -3320,8 +3302,6 @@ def pair_site(by, kids, span, i):
                     n2 += len(_own_word_ids(x, by, kids, False))
     else:
         n1, n2 = _member_words(r, by, kids), _member_words(h, by, kids)
-        if mid_ is not None:
-            n1 += _member_words(mid_, by, kids) + 1
         if shared:
             n1 -= sum(1 for j in shared if j in by and by[j].upos != "PUNCT")
     if n1 <= PAIR_N and n2 <= PAIR_N:
@@ -3407,9 +3387,6 @@ def _line_is_pair(v, s_, by, kids, span, i, starts, j, total):
     if any(not any(t is x for x in s_) for t in host + moved):
         return False                                        # another sentence shares a line
     m1, m2 = _member_set(r, by, kids), _member_set(h, by, kids)
-    mid_ = _pw_pseudo_mid(_chain_, h, by, kids)
-    if mid_ is not None:
-        m1 = _pw_with_mid(m1, mid_, by, kids)          # SEAM_PAIR_WALK, w150 (a)
     ccs = {c for c in kids.get(h, []) if (by[c].deprel or "") == "cc"}
     hw = [x.form.lower() for x in host]
     k = frame_words(hw)
@@ -6092,8 +6069,7 @@ def score(v, a, o, b, tys, s, i):
             f_, g_ = _coord_group(h, by, kids)
             grp_ = (f_, set(g_)) if set(g_) != set(_chain(h, by, kids)[1]) else None
         is_member = lambda k: (by[k].deprel or "").startswith("conj") and not (CONJ_CLAUSE and sp.clause_conjunct(k, by, kids)) \
-            and not _series_clause(k, by, kids) and not _gap_clause(k, by, kids) and (grp_ is None or k in grp_[1]) \
-            and not (PAIR_WALK and _pseudo_second(k, by, kids))   # SEAM_PAIR_WALK, w150 (a): a pseudo pair is one member
+            and not _series_clause(k, by, kids) and not _gap_clause(k, by, kids) and (grp_ is None or k in grp_[1])
         w84m = "member" in W84_PARTS and hh in by and (by[h].deprel or "").startswith("conj")
         ser = _w84_series(h, hh, by, kids) if w84m else None
         # a nested group counts its own members, its first one included wherever the parse hung it (members beyond the first)
@@ -11495,8 +11471,8 @@ def calibrate_new(get):
                 globals()["PAIR_WALK"] = True
         for bk_, cv_, joined_ in (("alma", (14, 25), "went forth and smote"), ("alma", (50, 7), "went forth and drove"),
                                   ("alma", (44, 8), "came forth and delivered"), ("mosiah", (23, 27), "went forth and stood")):
-            # (1 Ne 8:30 "came forth and fell down / and partook of the fruit of the tree": the pseudo pair is one member
-            # (w150 (a), _pw_pseudo_mid), but the second member is 7 words, past FW-WT-PAIR (2)'s 6 - not asserted; to atu-method)
+            # (1 Ne 8:30 "came forth and fell down / and partook of the fruit of the tree" is withdrawn (atu-method): its second
+            # member is 7 words, past FW-WT-PAIR (2)'s 6, so the canon takes the S-b break; pinned to Stan's line, m145)
             for band_ in BANDS:
                 on_ = pw_lines_(bk_, cv_, band_, True)
                 assert any(al(joined_) in x for x in on_), \
@@ -11542,8 +11518,10 @@ def calibrate_new(get):
         assert r_ and not any("speech frame is cut" in " ".join(x[2]) for x in r_), \
             f"calibration: SEAM_SPEECH_ADVCL must-find - 1 Ne 9:1 '/ as he dwelt' must not be barred as speak's content ({r_})"
         r_ = seam_why("1nephi", (15, 12), "I say unto you, ", "that the house of Israel")
-        assert r_ and all(x[0] is None and "speech frame is cut" in x[2][0] for x in r_), \
-            f"calibration: SEAM_SPEECH_ADVCL must-not - 1 Ne 15:12's content clause keeps the speech-frame bar ({r_})"
+        assert r_ and all((x[0] is None and "speech frame is cut" in x[2][0])
+                          or (W121 and any("w121 (b)" in w for w in x[2])) for x in r_), \
+            f"calibration: SEAM_SPEECH_ADVCL must-not - 1 Ne 15:12's content clause keeps the speech-frame bar (or, under " \
+            f"SEAM_W121, w121 (b)'s join weight) ({r_})"
     # SEAM_W130 must-join (w123 (a), the Alma 37:12 case; atu-method): 1 Ne 9:5 "Wherefore, the Lord hath commanded me to make
     # these plates for a wise purpose in him," one line in both bands; "/ which purpose I know not." keeps its own seam
     if W130:
