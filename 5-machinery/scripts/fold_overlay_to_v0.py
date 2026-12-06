@@ -33,6 +33,69 @@ def load_corrections(paths, exclude):
     return out
 
 
+# parse_repair.repair's order (BOFM_R_ASIDE only when set) - replayed to name the repair that moves a folded token
+REPAIR_ORDER = [("BOFM-R-INV", "_repair_inverted_speech"), ("BOFM-R-WLD", "_repair_desiderative_would"),
+                ("BOFM-R-CMP", "_repair_orphaned_complement"), ("BOFM-R-NEEDS", "_repair_must_needs"),
+                ("BOFM-R-CROSS", "_repair_crossing_clause"), ("BOFM-R-CROSS-N", "_repair_crossing_conjunct"),
+                ("BOFM-R-VOC", "_repair_vocative_object"), ("BOFM-R-CC", "_repair_fronted_coordinated_phrase"),
+                ("BOFM-R-THERE", "_repair_there_being"), ("BOFM-R-REL", "_repair_light_relative")]
+
+
+def _val(t, by):
+    h = int(t.head)
+    return {"head": h, "head_word": by[h].form if h in by else "ROOT", "deprel": t.deprel, "upos": t.upos}
+
+
+def write_report(path, refused, undone, base, target, g):
+    import parse_repair as pr
+    order = REPAIR_ORDER + ([("BOFM-R-ASIDE", "_repair_descriptive_aside")] if os.environ.get("BOFM_R_ASIDE", "") not in ("0", "") else [])
+    rows, raw = [], {}
+    def entry(c):
+        return {"verse": c["case"], "sent": c["sent"], "id": c["id"], "word": c["form"], "file": c["_src"],
+                "audit": {"head": c["head"], "deprel": c["deprel"], "upos": c.get("upos")}, "audit_old": c.get("old") or (
+                    {"head": c["was"]} if "was" in c else None)}
+    for c, why in refused:
+        bk, cv = c["case"].split(); key = tuple(int(x) for x in cv.split(":"))
+        r = entry(c); r["kind"] = "refused"; r["reason"] = why
+        s = (base.get(bk) or {}).get(key) or []
+        if c["sent"] < len(s):
+            by = {int(x.id): x for x in s[c["sent"]]}
+            if c["id"] in by:
+                r["parse"] = _val(by[c["id"]], by)
+                r["audit"]["head_word"] = by[c["head"]].form if c["head"] in by else "ROOT"
+            if r.get("audit_old") and r["audit_old"].get("head") is not None and r.get("parse"):
+                h_ = int(r["audit_old"]["head"])
+                r["audit_old"] = dict(r["audit_old"], head_word=by[h_].form if h_ in by else "ROOT")
+        rows.append(r)
+    for c, why in undone:
+        bk, cv = c["case"].split(); key = tuple(int(x) for x in cv.split(":"))
+        if bk not in raw:
+            raw[bk] = json.loads((target / f"{bk}.json").read_text(encoding="utf-8"))
+        sent = [g.Tok.from_dict(d) for d in raw[bk][cv][c["sent"]]]
+        by = {int(x.id): x for x in sent}
+        tok = by[c["id"]]
+        r = entry(c); r["kind"] = "undone"
+        r["audit"]["head_word"] = by[c["head"]].form if c["head"] in by else "ROOT"
+        moved = []
+        for name, fn in order:
+            before = (int(tok.head), tok.deprel, tok.upos)
+            getattr(pr, fn)(sent)
+            if (int(tok.head), tok.deprel, tok.upos) != before:
+                moved.append({"repair": name, "function": f"parse_repair.{fn}", "to": _val(tok, by)})
+        r["repair_value"] = _val(tok, by)
+        r["repairs"] = moved
+        r["loader"] = why
+        if r.get("audit_old") and r["audit_old"].get("head") is not None:
+            h_ = int(r["audit_old"]["head"])
+            r["audit_old"] = dict(r["audit_old"], head_word=by[h_].form if h_ in by else "ROOT")
+        # m23: the replay must end where the loader does
+        if f"loader gives head {tok.head} {tok.deprel} {tok.upos}" != why:
+            sys.exit(f"CALIBRATION FAILED - the repair replay for {c['case']} #{c['id']} ends at {tok.head} {tok.deprel} {tok.upos}, the loader at '{why}'")
+        rows.append(r)
+    path.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(f"report: {sum(r['kind'] == 'refused' for r in rows)} refused, {sum(r['kind'] == 'undone' for r in rows)} undone -> {path}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("overlays", nargs="+")
@@ -40,6 +103,7 @@ def main():
     ap.add_argument("--in-place", action="store_true")
     ap.add_argument("--exclude", default="")
     ap.add_argument("--include", default="", help="a file of 'book c:v' lines: fold only these verses (stage A)")
+    ap.add_argument("--report", default="", help="write every refused / undone correction, with the repair that undoes it, as JSON")
     a = ap.parse_args()
     assert bool(a.out) != a.in_place, "give exactly one of --out / --in-place"
     exclude = {x.strip() for x in a.exclude.split(",") if x.strip()}
@@ -120,10 +184,12 @@ def main():
         t = next(t for t in s if int(t.id) == c0["id"])
         assert (int(t.head), t.deprel) == (c0["head"], c0["deprel"]) or c0 in [u[0] for u in undone], "calibration: check misses a fold"
         assert (int(t.head) + 1, t.deprel) != (c0["head"], c0["deprel"]), "calibration: check passes a planted wrong head"
+    if a.report:
+        write_report(Path(a.report), refused, undone, base, target, g)
     print(f"corrections: {len(corr)} (excluded verses: {len(exclude)}); folded {len(folded)}; refused {len(refused)}; "
           f"undone by the loader {len(undone)}")
     for c, why in refused + undone:
-        print(f"  {c['_src']} {c['case']} #{c['id']} {c['form']}: {why}")
+        print(f"  {c['_src']} {c['case']} #{c['id']} {c['form']} -> {c['head']} {c['deprel']} {c.get('upos') or ''}: {why}")
     print("target:", target)
 
 
