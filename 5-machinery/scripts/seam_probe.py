@@ -221,42 +221,63 @@ COMPLEMENT_W146 = None
 APPENDED_S_A = False
 
 
+def appended_dem(d, by):
+    """w166 (a) / w168 (a)'s frame (framework FW-TEST-FWD, atu-method 1bc8731), read on the words, whatever the parse hangs
+    them on: token d is this / that - a pronoun or determiner, not the complementizer - after "and" (with "yea" and "all"
+    allowed between: "and all this, that", Ether 3:18; "yea, and this because", Hel 12:2), directly followed by an
+    adverbial: a reason, purpose, condition or accordance clause or phrase (its subordinator or preposition: "and this
+    because …", "and this that the word might be fulfilled", "and this according to the words …"), an "as" + noun role
+    phrase ("and this as a witness", 3 Ne 7:25), or an adverb ("and that eternally", Ether 3:14). No "be" between: "and
+    this is according to …" (1 Ne 22:23) is an ordinary clause with a subject and a copula of its own."""
+    t = by.get(d)
+    if t is None or t.upos not in ("PRON", "DET") or (t.form or "").lower() not in APPENDED_DEM:
+        return False
+    j = d - 1
+    while j in by and (by[j].upos == "PUNCT" or (by[j].form or "").lower() in ("all", "yea")):
+        j -= 1
+    if j not in by or (by[j].form or "").lower() != "and" or (by[j].deprel or "") != "cc":
+        return False
+    # a relative pronoun is no demonstrative ("and all that in them is", Mosiah 13:19: that nsubj of the relative clause)
+    hd = int(by[d].head) if by[d].head else 0
+    if hd in by and (by[hd].deprel or "") == "acl:relcl":
+        return False
+    # the adverbial opens after the demonstrative; an additive or focusing particle (NOT_REMNANT) is read past - "and this
+    # even if thou wilt …" (Mosiah 27:16) is in the frame, "and this also shall be a sign" (Hel 14:5) is not
+    n = d + 1
+    while n in by and (by[n].upos == "PUNCT" or (by[n].form or "").lower() in NOT_REMNANT):
+        n += 1
+    if n not in by:
+        return False
+    x = by[n]
+    rel = (x.deprel or "").split(":")[0]
+    return x.upos in ("SCONJ", "ADP", "ADV") or rel in ("mark", "case") or (x.form or "").lower() == "according"
+
+
 def appended_clause(k, by, kids):
-    """w146 (a)(1): the conjunct k is an appended clause, "and this / that" (+ be) + an adverbial (APPENDED_DEM above) - the
-    one detector, read by SEAM_W146 (the clause is S-a, and no complement conjunct) and by the remnant test (gapped_conjoin
-    (1): no gapped conjoin; its own test, from gate-misreads cfe138f, is the first shape here, verbatim). Three parse shapes:
-    (a) UD's elliptical shape - the demonstrative heads the conjunct and the rest are its orphans ("and this because the
-        kingdom had been conferred upon none", Mosiah 25:13; "and this that the word might be fulfilled", Alma 7:11);
-    (b) the demonstrative heads with an adverbial of its own ("and this because of their iniquities");
-    (c) the folded shape - a head with no verb of its own but be, whose subject is the demonstrative opening the conjunct,
-        with an adverbial after it ("and this because of your iniquities": iniquities, this nsubj, because case; 1 Ne 3:29)."""
-    rel_ = lambda c: (by[c].deprel or "").split(":")[0]
+    """w146 (a)(1) with w166 (a) / w168 (a): the conjunct k is an appended clause, "and (yea) (all) this / that" + an
+    adverbial (appended_dem) - the one detector, read by SEAM_W146 (the clause is S-a, and no complement conjunct) and by
+    the remnant test (gapped_conjoin (1): no gapped conjoin - "It is not gapping, so the remnant rule neither admits nor bars
+    it"). The demonstrative is the conjunct itself ("and that eternally": that conj, eternally orphan, Ether 3:14) or the
+    first word of its own after its coordinator (the folded shape "and this because of your iniquities": iniquities conj,
+    this nsubj, because case, 1 Ne 3:29)."""
     t = by.get(k)
-    if t is None:
+    if t is None or not (t.deprel or "").startswith("conj"):
         return False
-    ks = kids.get(k, [])
-    dem_ = lambda j: by[j].upos in ("PRON", "DET") and (by[j].form or "").lower() in APPENDED_DEM
-    if (t.form or "").lower() in APPENDED_DEM and t.upos == "PRON" and any(rel_(c) == "orphan" for c in ks) and not any(
-            rel_(c) not in ("cc", "punct", "det", "orphan", "advmod") for c in ks):
-        return True                                                                   # (a)
-    dem = k if dem_(k) else next((c for c in ks if rel_(c) == "nsubj" and dem_(c)), None)
-    if dem is None or any(c < dem and rel_(c) not in ("cc", "punct", "advmod", "det") for c in ks if c != dem):
+    if appended_dem(k, by):
+        return True
+    cc = [c for c in kids.get(k, []) if (by[c].deprel or "") == "cc"]
+    if not cc:
         return False
-    # "and this / and that": a coordinator opens it; and no relative's conjunct ("unto you that are of the church, that are
-    # the peaceable followers of Christ", Moroni 7:3 - the relative "that")
-    if not any(rel_(c) == "cc" and c < dem for c in ks):
+    j = min(cc) + 1
+    while j in by and (by[j].upos == "PUNCT" or (by[j].form or "").lower() in ("all", "yea")):
+        j += 1
+    if j not in by or not appended_dem(j, by):
         return False
-    r = k
-    while rel_(r) == "conj" and by[r].head and int(by[r].head) in by:
-        r = int(by[r].head)
-    if (by[r].deprel or "") == "acl:relcl":
-        return False
-    if t.upos == "VERB" or (t.upos == "AUX" and (t.lemma or "").lower() != "be") or any(
-            rel_(c) == "aux" and (by[c].lemma or "").lower() != "be" for c in ks):
-        return False
-    if dem == k:                                                                     # (b): the demonstrative's own adverbial
-        return any(c > dem and rel_(c) in ("case", "mark", "obl", "advmod", "advcl", "nmod") for c in ks)
-    return any(c > dem and rel_(c) in ("case", "mark", "obl", "advmod", "advcl") for c in ks)   # (c): not a noun's own modifier
+    a, seen = j, set()                                 # the demonstrative is k's own: k governs it
+    while a in by and a != k and a not in seen and by[a].head and int(by[a].head) in by:
+        seen.add(a)
+        a = int(by[a].head)
+    return a == k
 
 
 def complement_conjunct(k, by, kids):

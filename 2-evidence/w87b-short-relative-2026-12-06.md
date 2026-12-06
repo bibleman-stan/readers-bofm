@@ -10,7 +10,7 @@ Built behind `SEAM_W87B` (default off) in `5-machinery/scripts/seam_sim.py`. Not
 Tools:
 - `5-machinery/scripts/w87b_short_rel_census.py`: the population, and the w85 gauge table. Per-site rows go to the private folder only, because Skousen's breaks are third-party data.
 - `5-machinery/scripts/w87b_reach.py`: the reach and the gate packet.
-- The gate packet is in `bom-reader-private/reviews/w87b-2026-12-06/` as `gate-packet-v5-vs-on.md`: whole verses, v5 beside switch-on, with syllable counts.
+- The gate packet is in `bom-reader-private/reviews/w87b-2026-12-06/` (the gate packet file there): whole verses, v5 beside switch-on, with syllable counts.
 
 ## 1. The population, from the live parse
 
@@ -97,15 +97,16 @@ What the lean does on a read-aloud line:
 
 **Pass check (FW-GAUGE).** On the check half, the engine's agreement with Skousen in this construction rises from 1/8 to 6/8. The longer band is unchanged, so its shape is untouched.
 
-**The lean only joins.** The switch takes m106's displacement veto, as `SEAM_PAIR_SCORE` does: a verse whose switch-on layout would move a break, rather than only close one, keeps its switch-off layout. That verse is listed in `w87b-veto.txt`. Read-aloud 3 Ne 20:13 is the one case: the re-split would give "the knowledge of the Lord / their God, who hath redeemed them."
+**The lean only joins.** The switch takes m106's displacement veto, as `SEAM_PAIR_SCORE` does: a verse whose switch-on layout would move a break, rather than only close one, keeps its switch-off layout. Such a verse goes on the run's W87B veto list. Read-aloud 3 Ne 20:13 is the one case: the re-split would give "the knowledge of the Lord / their God, who hath redeemed them."
 
 ## 3. Calibration (in `calibrate_new`, on the engine's own output, pins not applied)
 
 - **Must-find:** 1 Ne 10:11 joins "And after they had slain the Messiah, who should come," in both bands. It also asserts that the verse breaks with the switch off, so the anchor keeps testing the switch.
 - **Must-not:** Mosiah 15:18 "/ who has redeemed his people" (5 words, its own object) and Ether 10:16 "/ whom he anointed king in his stead" (7 words) are not sites. Their layouts are identical on and off in both bands, and the break stands in the read-aloud band.
 - **Must-not:** Hel 5:27 *Nephites who were dissenters* is no site (plural group name).
+- **Must-not, the pull still rises** (atu-method, 2026-12-06): Mosiah 16:15 "Teach them that redemption cometh through Christ the Lord, / who is the very Eternal Father." A 6-word relative on a name ends its clause. The line the join would make is 15 words, and the read-aloud break stands with the switch on. Checked in the calibration (`W87B_RISING`) and in the gate packet.
 - **Veto:** 3 Ne 20:13 never ends a line on "of the Lord", in either band.
-- **Default build byte-identical:** the full run with the switch unset matches the pre-change run (f242220) in every book file of both bands and in the run log.
+- **Default build byte-identical:** the full run with the switch unset matches the pre-change run (f242220) in every book file of both bands and in the run log. After merging main 004b57b, it matches a build of 004b57b the same way. The reach in section 5 is re-run on the merged code and is unchanged.
 
 ## 4. The nine published breaks the wiki named
 

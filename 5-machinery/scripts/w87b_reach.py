@@ -102,6 +102,20 @@ def main():
             summary.append(f"  {r}: {'changed by the switch' if on.get(r) != off.get(r) else 'not changed by the switch'}"
                            f"{'; v5 differs from off' if off.get(r) != v5.get(r) else ''}; v5: {' / '.join(v5.get(r, []))}"
                            f" || on: {' / '.join(on.get(r, []))}")
+    # the pull still rises (atu-method's must-not, asserted in seam_sim's calibration): 6+ words on a name, a joined line
+    # past 13 words - the read-aloud break stands with the switch on
+    on, off = read(Path(a.on) / "oral"), read(Path(a.off) / "oral")
+    out += ["## must-not: the pull still rises (6+ words, joined line past 13 words; break kept with the switch on)", ""]
+    for bk, cv, phrase in ss.W87B_RISING:
+        r = f"{bk} {cv[0]}:{cv[1]}"
+        L = on.get(r, [])
+        k = next((n for n, x in enumerate(L) if x.startswith(phrase)), None)
+        n = len(L[k - 1].split()) + len(L[k].split()) if k else None
+        out += [f"### {r} - '/ {phrase}': " + (f"break kept; the joined line would be {n} words" if k else "BREAK LOST")
+                + (" - on equals off" if L == off.get(r) else " - on differs from off"), "```"]
+        out += block("v5", v5.get(r, [])) + block("on", L) + ["```", ""]
+        summary.append(f"must-not (rising pull) {r} '/ {phrase}': {'kept, joined line would be %d words' % n if k else 'LOST'}"
+                       f"{'' if L == off.get(r) else ' (on differs from off)'}")
     Path(a.packet).parent.mkdir(parents=True, exist_ok=True)
     Path(a.packet).write_text("# SEAM_W87B gate packet: v5 vs switch-on, whole verses\n\n" + "\n".join(summary) + "\n\n"
                               + "\n".join(out) + "\n", encoding="utf-8")
