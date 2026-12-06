@@ -27,7 +27,7 @@ def main():
     rows = 0
     for f in sorted((off / band).glob("*.txt")):
         A, B = sc.verses(f), sc.verses(on / band / f.name)
-        bk = re.sub(r"^\d+-|-2020.*$", "", f.stem).replace("_", "")
+        bk = re.sub(r"^\d+-|-2020.*$", "", f.stem).replace("_", "").replace("wordsofmormon", "words-of-mormon")
         same = [cv for cv in A if A[cv] == B.get(cv)]
         for cv, la in A.items():
             lb = B.get(cv)
@@ -54,6 +54,15 @@ def main():
                 why = [w for x in r for w in x[2]]
                 dec = next((w for w in why if w.startswith(("[grammar", "[ruling", "join-default", "[undecided", "[ours w48]"))),
                            "no seam" if not r else "weighed: " + "; ".join(why[:2]))
+                if kind == "removed":
+                    # a post-layout join removes a break the scoring would take (W48_CLAUSE re-gate, 2026-12-05): the pair join
+                    # (FW-WT-PAIR, pair_join) or SEAM_REMNANT_SIM's m37 (b) floor - named before the weighing
+                    pj = any(ss.pair_site(*sp._tree(s_), i_) for oo, ty, s_, i_ in v.cands if oo == o)
+                    rf = getattr(ss, "REMNANT_SIM", False) and o not in sc.breaks(ss.remnant_floor(ss.Verse(la, sents), la))
+                    if rf:
+                        dec = "post-join: m37 (b) single remnant (SEAM_REMNANT_SIM)"
+                    elif pj and ss.PAIR_N:
+                        dec = "post-join: FW-WT-PAIR pair (pair_join), if its guards hold"
                 left = " ".join(x.form for x in v.toks(a, o))[-28:]
                 right = " ".join(x.form for x in v.toks(o, b))[:28]
                 print(f"{bk} {cv} {kind}: '…{left} / {right}…' -> {dec} | score {[x[0] for x in r]} | {'; '.join(why)[:200]}")
