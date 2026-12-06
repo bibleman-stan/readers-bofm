@@ -6976,6 +6976,41 @@ def slot_filled_seam(k, by, kids, span):
 GAP_FLOOR = os.environ.get("SEAM_GAP_FLOOR", "0") == "1"
 GAP_FLOOR_LOG = set()     # (verse, conjunct form, kind)
 _GAP_TWO = ("cop", "nsubj", "csubj", "expl", "aux", "orphan", "advcl", "obl", "obj", "iobj", "xcomp", "ccomp")
+# SEAM_GAP_FLOOR_PRED (default off; Lane B class GAP_FLOOR_PRED_SERIES, m147; found by the ASIDE_STRANDED builder 2026-12-06):
+# the floor read a predicative series member as a gapped clause's single remnant. Mosiah 14:3 "He is despised and rejected of
+# men; / a man of sorrows, / and acquainted with grief;" - the parse hangs the noun "man" on the passive participle "despised"
+# as a conj (kind i), with "He" and "men" before it as parallels, so the floor barred the seam before it and the default build
+# pulled it onto line 1 (a two-plus-one split of a three-member series). FW-TEST-FWD defines the remnant: "a constituent of
+# the gapped clause that contrasts with a counterpart in the earlier conjoin - an argument, an adjunct or an adverb". A bare
+# noun / adjective standing where the predicate stands contrasts with the predicate itself ("despised", "rejected"), not with
+# an argument: restoring it restores the shared subject and copula / passive auxiliary ("[he is] a man of sorrows"), no verb
+# is gapped, and it is a member of the predicate series, which FW-TEST-FWD's series rules govern (m37 (c), a30 (c)). Read
+# from the parse: the head predicate has its subject and a cop / aux:pass before it; the conjunct is a NOUN / ADJ with no
+# case marker of its own (a prepositional phrase is an adjunct remnant: "and not unto the Lord", 2 Ne 28:3); and a later
+# conjunct of the same head is a predicate with no subject, copula or auxiliary of its own - the one subject and auxiliary
+# run through the nominal ("and acquainted with grief"), so it cannot be a new subject. A subject remnant keeps the floor:
+# "the sun shall be darkened … ; and also the moon and the stars" (Hel 14:20: the later conjunct has its own expletive
+# subject), "and also all the people of Zarahemla, / and they were gathered" (Mosiah 25:4: its own subject)
+GAP_FLOOR_PRED = os.environ.get("SEAM_GAP_FLOOR_PRED", "0") == "1"
+GAP_FLOOR_PRED_LOG = set()     # (verse, conjunct form, head predicate, later predicate)
+
+
+def pred_series_member(h, g_, by, kids):
+    """SEAM_GAP_FLOOR_PRED: (head, later predicate) forms when conjunct h of predicate g_ is a predicative series member
+    sharing g_'s subject and copula / passive auxiliary (see above), else None."""
+    rel_ = lambda k: (by[k].deprel or "").split(":")[0]
+    t = by[h]
+    if t.upos not in ("NOUN", "ADJ") or any(rel_(c) == "case" for c in kids.get(h, [])):
+        return None
+    gk_ = kids.get(g_, [])
+    if not any((by[c].deprel or "") in ("cop", "aux:pass") and c < g_ for c in gk_) \
+            or not any(rel_(c) == "nsubj" and c < g_ for c in gk_):
+        return None
+    for c in gk_:
+        if c > h and rel_(c) == "conj" and by[c].upos in ("VERB", "ADJ") \
+                and not any(rel_(d) in ("nsubj", "csubj", "expl", "cop", "aux") for d in kids.get(c, [])):
+            return by[g_].form or "", by[c].form or ""
+    return None
 
 
 def gap_single_remnant(h, by, kids, on=None):
@@ -7002,6 +7037,11 @@ def gap_single_remnant(h, by, kids, on=None):
         kind, par = "ii", [g_]
     else:
         return None
+    if GAP_FLOOR_PRED and kind == "i":
+        ps_ = pred_series_member(h, g_, by, kids)
+        if ps_:
+            GAP_FLOOR_PRED_LOG.add((CURRENT_VERSE or "", t.form or "", ps_[0], ps_[1]))
+            return None                 # a predicative series member, not a remnant (SEAM_GAP_FLOOR_PRED)
 
     def clause_of_own(k):
         return any(rel_(c) in ("acl", "parataxis") for c in kids.get(k, []))
@@ -12250,6 +12290,28 @@ def calibrate_new(get):
         assert r_ and not any(x[1][0] is None and "single remnant" in " ".join(x[1][2]) for x in r_), \
             f"calibration: SEAM_GAP_FLOOR - 2 Ne 15:20's two-remnant gapped conjoin keeps its licence ({r_})"
         GAP_FLOOR_LOG.clear()
+    # SEAM_GAP_FLOOR_PRED (FW-TEST-FWD's remnant definition, m37 (b) / (c)). Must-find: oral Mosiah 14:3 keeps v5's three
+    # series lines "He is despised and rejected of men;" / "a man of sorrows," / "and acquainted with grief;" - "man" (conj of
+    # passive "despised", with "acquainted" after it sharing "He" and "is") is a predicative series member, and the floor no
+    # longer bars the seam before it. Must-not: the floor's own must-finds above still bar under the switch (4 Ne 1:14, 1 Ne
+    # 19:24: the block above runs with it on), and a subject remnant of a passive clause - the nearest shape (a bare NOUN conj
+    # of a head with aux:pass) - is still floored: Mosiah 25:4 "and also all the people of Zarahemla" (the later conjunct
+    # "gathered" has its own subject "they") and Hel 14:20 "and also the moon and the stars" (the later "be" has its own "there")
+    if GAP_FLOOR_PRED and GAP_FLOOR:
+        r_ = fr_seam("mosiah", (14, 3), "a man of sorrows")
+        assert r_ and not any(x[1][0] is None and "single remnant" in " ".join(x[1][2]) for x in r_), \
+            f"calibration: SEAM_GAP_FLOOR_PRED - Mosiah 14:3 '/ a man of sorrows' is a predicative series member, not floored ({r_})"
+        out_ = fr_run("mosiah", (14, 3), "oral", "GAP_FLOOR_PRED", True)
+        want_ = ["He is despised and rejected of men;", "a man of sorrows,", "and acquainted with grief;"]
+        assert out_[:3] == want_, \
+            f"calibration: SEAM_GAP_FLOOR_PRED - oral Mosiah 14:3 must keep v5's series lines {want_} ({out_})"
+        for bk, cv, before in (("mosiah", (25, 4), "and also all the people of Zarahemla"),
+                               ("helaman", (14, 20), "and also the moon and the stars")):
+            r_ = fr_seam(bk, cv, before)
+            assert r_ and all(x[1][0] is None and "single remnant" in x[1][2][0] for x in r_), \
+                f"calibration: SEAM_GAP_FLOOR_PRED - {bk} {cv} '/ {before}' is a subject remnant and stays floored ({r_})"
+        GAP_FLOOR_LOG.clear()
+        GAP_FLOOR_PRED_LOG.clear()
     # SEAM_PARA_FRAME (FW-BAR-COMP). Must-find: 1 Ne 19:24 "/ hear ye the words of the prophet, which were written" - the first
     # "Hear" has its object ('the words of the prophet') before the parataxis, so the seam is not barred, and the read-aloud
     # layout opens a line there. Must-not (planted): the same tree with the first verb's object taken away ('words' re-hung as an
@@ -14841,7 +14903,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -15117,7 +15179,7 @@ def main():
     for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG, W144_REVIEW,
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, GAP_FLOOR_PRED_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -15236,6 +15298,11 @@ def main():
         rows = sorted({r for r in GAP_FLOOR_LOG if r[0]}, key=str)
         (out_dir / "gap-floor.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_GAP_FLOOR: a single-remnant conjunct barred a seam at {len(rows)} sites in {len({r[0] for r in rows})} verses")
+    if GAP_FLOOR_PRED:
+        rows = sorted({r for r in GAP_FLOOR_PRED_LOG if r[0]}, key=str)
+        (out_dir / "gap-floor-pred.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_GAP_FLOOR_PRED: a predicative series member was not read as a single remnant at {len(rows)} sites in "
+              f"{len({r[0] for r in rows})} verses (gap-floor-pred.txt)")
     if PARA_FRAME:
         rows = sorted({r for r in PARA_FRAME_LOG if r[0]}, key=str)
         (out_dir / "para-frame.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
