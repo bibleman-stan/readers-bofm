@@ -1111,6 +1111,27 @@ def past_tense(verb):
     return verb + 'ed'
 
 
+LIKE_MARK = '\u2064'   # set by gen_verse before a 'like unto' that completes compare/liken (mark_compare_like)
+_COMPARE_LIKE = re.compile(r"\b(?:compar\w*|liken\w*)\b((?:\s+[A-Za-z,']+){0,6}?)\s+(like unto)\b", re.I)
+
+
+def mark_compare_like(texts):
+    """Stan 2026-12-06 (1 Ne 10:12 'compared like unto an olive tree'): after compare / liken, 'like unto' is the verb's own
+    'to' - the modern view reads 'compared to', not the general swap's 'compared like'. Marks such a 'like unto' across the
+    verse's lines (the comparison verb may end the line before); a sentence end between them stops it. Two sites in the
+    corpus (5-machinery/scripts/compare_like_census.py): 1 Ne 10:12, Jacob 5:3."""
+    joined = "\n".join(texts)
+    out, last = [], 0
+    for m in _COMPARE_LIKE.finditer(joined):
+        if re.search(r"[.;:!?]", m.group(1)):
+            continue
+        s = m.start(2)
+        out.append(joined[last:s] + LIKE_MARK)
+        last = s
+    out.append(joined[last:])
+    return "".join(out).split("\n")
+
+
 DID_CHAIN_MARK = '\u2063'   # set by gen_verse before a did-chain verb the parse finds (mark_did_chain; apply_swaps swaps it)
 _DID_CHAIN = None
 
@@ -1162,6 +1183,14 @@ def apply_swaps(text, swap_list):
     if SUFFER_MARK in result:
         result = re.sub(SUFFER_MARK + r'((?:doth|did)\s+)?(suffer|suffered|suffereth)\b', _suffer_mark, result, flags=re.IGNORECASE)
         result = result.replace(SUFFER_MARK, '')
+    # compare / liken ... 'like unto' -> 'to' (mark_compare_like); swapped before the general 'like unto' -> 'like'
+    if LIKE_MARK in result:
+        def _like_mark(m):
+            sent = f"\x00S{len(placeholders)}\x00"
+            placeholders.append((sent, m.group(1), 'To' if m.group(1)[0].isupper() else 'to'))
+            return sent
+        result = re.sub(LIKE_MARK + r'(like unto)\b', _like_mark, result, flags=re.IGNORECASE)
+        result = result.replace(LIKE_MARK, '')
 
     # ---- PRE-PASS: did-chains read from the parse (Stan 2026-12-06) ----
     # gen_verse puts MARK past MARK before each verb of a 'did V1 and V2' chain that the text pass below can't reach -
@@ -2525,7 +2554,7 @@ def gen_verse(verse, swap_list, book_id=None, parallel_map=None, parry_lines=Non
     fixed_lines = _fix_double_that(verse['lines'])
     _skey = f"{book_id} {verse['chapter']}:{verse['verse']}" if book_id else None
     if _skey:
-        fixed_lines = mark_did_chain(mark_suffer(fixed_lines, _skey), _skey)
+        fixed_lines = mark_compare_like(mark_did_chain(mark_suffer(fixed_lines, _skey), _skey))
     processed = [process_line(l, swap_list, chapter_num=verse.get('chapter')) for l in fixed_lines]
 
     # Check for intertext references on this verse
@@ -2577,7 +2606,7 @@ def gen_verse(verse, swap_list, book_id=None, parallel_map=None, parry_lines=Non
         # The AICTP swap handles the first "that"; the second is usually a real clause.
         # Removed 2026-03-25.
         if _skey:
-            para_text = mark_did_chain(mark_suffer([para_text], _skey), _skey)[0]
+            para_text = mark_compare_like(mark_did_chain(mark_suffer([para_text], _skey), _skey))[0]
         para_html = process_line(para_text, swap_list)
         # Apply allusion/quotation highlighting to paragraph layer too
         if quote_phrases:
