@@ -470,6 +470,25 @@ def w147_particle_fills(k, by, kids, span):
     return bool(adv) and prep_role(_case_word(k, by, kids)) in ("goal", "place")
 
 
+def _shared_subject_pair_after(gov, end, by, kids):
+    """w149 (c) as atu-nlp-wiki 2bb4950 reads it with a18: the even-phrase ends ONE PREDICATE OF A PAIR THAT SHARES ONE
+    SUBJECT - one clause with a conjoint predicate (Quirk §13.52 p.948) - so the thought resumes after it and the even is not
+    clause-final: "as I have been suffered to spend my days in your service, / even up to this time, / and have not sought
+    gold" (Mosiah 2:12). The predicate is the governor climbed through open complements (xcomp: spend > suffered); a later
+    conjunct of it (or, where it is itself a conjunct, of its first conjunct) that predicates with no subject of its own
+    shares the subject. A later conjunct with its own subject is a second clause: the even ends its clause (Alma 44:12
+    "smote it / even to the earth, / and it broke")."""
+    j = gov
+    while (by[j].deprel or "").split(":")[0] == "xcomp" and by[j].head and int(by[j].head) in by:
+        j = int(by[j].head)
+    tops = [j] + ([int(by[j].head)] if (by[j].deprel or "").split(":")[0] == "conj" and by[j].head
+                  and int(by[j].head) in by else [])
+    own = lambda d: any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl")) for c in kids.get(d, []))
+    pred = lambda d: by[d].upos in ("VERB", "AUX") or any((by[c].deprel or "").split(":")[0] == "cop" for c in kids.get(d, []))
+    return any(d > end and (by[d].deprel or "").split(":")[0] == "conj" and pred(d) and not own(d)
+               for t in tops for d in kids.get(t, []))
+
+
 def even_reading(e, by, kids, span):
     """w147 / w149's reading of the even-phrase opened by the token e (focusing 'even'). None if e opens no prepositional
     phrase. Else a dict: u (the unit e hangs on), k (the phrase head), gov, verdict, bare, interrupts. The verdict:
@@ -482,7 +501,9 @@ def even_reading(e, by, kids, span):
                      refiled under the adjective-complement tag (INPUT_BREAK_BARS_UNCALIBRATED), not w149's
       filled         an earlier adjunct of the same class fills the slot (w53's S-c; Mosiah 18:9)
       unplaceable    the slot list cannot place the phrase: review (m41)
-      interrupting   an empty slot, and the phrase's own predicate goes on after it: a2's break stands (w149 (c))
+      interrupting   an empty slot, and the phrase's own predicate goes on after it - a later dependent of the governor,
+                     or a later conjoint predicate sharing its subject (_shared_subject_pair_after; atu-nlp-wiki 2bb4950,
+                     Mosiah 2:12): a2's break stands (w149 (c))
       empty          an empty slot, clause-final: joins below the bound under w130 (w149 (c))
     The filler scope is w53's: an earlier obl of the same slot on the governor or a clause above it (extra_seams), the
     same-role test, and - w147 (a) - a direction particle; a slot-bearing adverbial CLAUSE is not read as a filler."""
@@ -509,7 +530,8 @@ def even_reading(e, by, kids, span):
                    and (by[c].deprel or "") != "nmod:poss" for c in sub) and not any(by[c].upos in ("VERB", "AUX") for c in sub)
     after = [d for d in kids.get(gov, []) if d > span[u][1] and (by[d].deprel or "").split(":")[0] not in (
         "conj", "parataxis", "punct", "cc", "discourse")]
-    r = dict(u=u, k=k, gov=gov, bare=bare, interrupts=bool(after), verdict=None)
+    r = dict(u=u, k=k, gov=gov, bare=bare, interrupts=bool(after) or _shared_subject_pair_after(gov, span[u][1], by, kids),
+             verdict=None)
     prev = max((j for j in by if j < e and by[j].upos != "PUNCT"), default=None)
     if prev is not None and (by[prev].form or "").lower() == "yea":
         r["verdict"] = "yea"
@@ -536,7 +558,7 @@ def even_reading(e, by, kids, span):
         elif sl is None:
             r["verdict"] = "unplaceable"
         else:
-            r["verdict"] = "interrupting" if after else "empty"
+            r["verdict"] = "interrupting" if r["interrupts"] else "empty"
     return r
 
 
@@ -11143,6 +11165,12 @@ def calibrate_w147(get):
                     f"calibration: SEAM_W149 - {bk} {cv} '{head}' must read clause-final empty-slot: {r['verdict']}"
             r = one("mosiah", (1, 3), "time")           # a18's shape: interrupting - a2's break stands
             assert r["verdict"] == "interrupting", f"calibration: SEAM_W149 - Mosiah 1:3 must read interrupting: {r['verdict']}"
+            # atu-nlp-wiki 2bb4950: one subject with a conjoint predicate - the even ends one predicate of the pair, not the
+            # clause (Mosiah 2:12 'spend my days … / even up to this time, / and have not sought'); Alma 44:12's next
+            # conjunct has its own subject (two clauses), so it stays clause-final (asserted above)
+            r = one("mosiah", (2, 12), "time")
+            assert r["verdict"] == "interrupting", \
+                f"calibration: SEAM_W149 - Mosiah 2:12 (a shared-subject predicate pair) must read interrupting: {r['verdict']}"
             r = one("mosiah", (15, 7), "death")         # the adjective's complement: refiled (N2)
             assert r["verdict"] == "adjcomp", f"calibration: SEAM_W149 - Mosiah 15:7 must read adjcomp: {r['verdict']}"
             for bk, cv in W149_MOSIAH_TRIAL:            # the Mosiah trial's other a2 tags: reported, each
@@ -11204,6 +11232,7 @@ GUARD_RANGE_MUST_FIND = [   # w147 (a): a verb-hung range's second half joins be
     ("3nephi 5:15", "Lehi left Jerusalem,", "even down until the present time.")]
 GUARD_EVEN_MUST_NOT = [   # no join-default tag fires; each reads as named (the slot test's calibration, N3)
     ("mosiah 1:3", "in ignorance,", "even at this present time,", "interrupting"),   # a18's shape: a2's break stands
+    ("mosiah 2:12", "in your service,", "even up to this time,", "interrupting"),    # one subject, a predicate pair (2bb4950)
     ("mosiah 15:7", "becoming subject", "even unto death,", "adjcomp"),             # N2: the adjective's complement
     ("alma 10:18", "upon your heads,", "even to the utter", "review-extent"),         # w147 (a): extent after a particle
     ("mosiah 4:11", "humble yourselves", "even in the depths", "unplaceable"),        # the slot list cannot place it
