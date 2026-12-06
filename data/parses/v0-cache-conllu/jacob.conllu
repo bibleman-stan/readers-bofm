@@ -1,7 +1,7 @@
 # sent_id = 0
 # text = For behold, it came to pass that fifty and five years had passed away from the time that Lehi left Jerusalem; wherefore, Nephi gave me, Jacob, a commandment concerning the small plates, upon which these things are engraven.
-1	For	for	ADP	_	_	2	case	_	_
-2	behold	behold	NOUN	_	_	5	obl	_	_
+1	For	for	SCONJ	_	_	5	mark	_	_
+2	behold	behold	INTJ	_	_	5	discourse	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
 4	it	it	PRON	_	_	5	expl	_	_
 5	came	come	VERB	_	_	0	root	_	_
@@ -18,7 +18,7 @@
 16	from	from	ADP	_	_	18	case	_	_
 17	the	the	DET	_	_	18	det	_	_
 18	time	time	NOUN	_	_	14	obl	_	_
-19	that	that	PRON	_	_	21	obj	_	_
+19	that	that	PRON	_	_	21	obl	_	_
 20	Lehi	Lehi	PROPN	_	_	21	nsubj	_	_
 21	left	leave	VERB	_	_	18	acl:relcl	_	_
 22	Jerusalem	Jerusalem	PROPN	_	_	21	obj	_	_
@@ -29,10 +29,10 @@
 27	gave	give	VERB	_	_	5	parataxis	_	_
 28	me	I	PRON	_	_	27	iobj	_	_
 29	,	,	PUNCT	_	_	30	punct	_	_
-30	Jacob	Jacob	PROPN	_	_	27	vocative	_	_
+30	Jacob	Jacob	PROPN	_	_	28	appos	_	_
 31	,	,	PUNCT	_	_	33	punct	_	_
 32	a	a	DET	_	_	33	det	_	_
-33	commandment	commandment	NOUN	_	_	30	appos	_	_
+33	commandment	commandment	NOUN	_	_	27	obj	_	_
 34	concerning	concern	VERB	_	_	37	case	_	_
 35	the	the	DET	_	_	37	det	_	_
 36	small	small	ADJ	_	_	37	amod	_	_
@@ -53,14 +53,14 @@
 3	gave	give	VERB	_	_	0	root	_	_
 4	me	I	PRON	_	_	3	iobj	_	_
 5	,	,	PUNCT	_	_	6	punct	_	_
-6	Jacob	Jacob	PROPN	_	_	3	vocative	_	_
+6	Jacob	Jacob	PROPN	_	_	4	appos	_	_
 7	,	,	PUNCT	_	_	9	punct	_	_
 8	a	a	DET	_	_	9	det	_	_
-9	commandment	commandment	NOUN	_	_	6	appos	_	_
-10	that	that	PRON	_	_	13	mark	_	_
+9	commandment	commandment	NOUN	_	_	3	obj	_	_
+10	that	that	SCONJ	_	_	13	mark	_	_
 11	I	I	PRON	_	_	13	nsubj	_	_
 12	should	should	AUX	_	_	13	aux	_	_
-13	write	write	VERB	_	_	9	acl:relcl	_	_
+13	write	write	VERB	_	_	9	acl	_	_
 14	upon	upon	ADP	_	_	16	case	_	_
 15	these	this	DET	_	_	16	det	_	_
 16	plates	plate	NOUN	_	_	13	obl	_	_
@@ -81,12 +81,12 @@
 31	I	I	PRON	_	_	34	nsubj	_	_
 32	should	should	AUX	_	_	34	aux	_	_
 33	not	not	PART	_	_	34	advmod	_	_
-34	touch	touch	VERB	_	_	9	acl:relcl	_	_
+34	touch	touch	VERB	_	_	13	conj	_	_
 35	,	,	PUNCT	_	_	39	punct	_	_
-36	save	save	VERB	_	_	39	cc	_	_
+36	save	save	SCONJ	_	_	39	mark	_	_
 37	it	it	PRON	_	_	39	nsubj	_	_
 38	were	be	AUX	_	_	39	cop	_	_
-39	lightly	lightly	ADV	_	_	34	advmod	_	_
+39	lightly	lightly	ADV	_	_	34	advcl	_	_
 40	,	,	PUNCT	_	_	43	punct	_	_
 41	concerning	concern	VERB	_	_	43	case	_	_
 42	the	the	DET	_	_	43	det	_	_
@@ -161,7 +161,7 @@
 14	great	great	ADJ	_	_	11	acl:relcl	_	_
 15	,	,	PUNCT	_	_	17	punct	_	_
 16	or	or	CCONJ	_	_	17	cc	_	_
-17	prophesying	prophesy	VERB	_	_	14	conj	_	_
+17	prophesying	prophesy	NOUN	_	_	5	conj	_	_
 18	,	,	PUNCT	_	_	4	punct	_	_
 19	that	that	SCONJ	_	_	22	mark	_	_
 20	I	I	PRON	_	_	22	nsubj	_	_
@@ -189,7 +189,7 @@
 42	for	for	ADP	_	_	45	case	_	_
 43	Christ	Christ	PROPN	_	_	45	nmod:poss	_	_
 44	's	's	PART	_	_	43	case	_	_
-45	sake	sake	NOUN	_	_	36	obl	_	_
+45	sake	sake	NOUN	_	_	22	obl	_	_
 46	,	,	PUNCT	_	_	50	punct	_	_
 47	and	and	CCONJ	_	_	50	cc	_	_
 48	for	for	ADP	_	_	50	case	_	_
@@ -202,7 +202,7 @@
 
 # sent_id = 4
 # text = For because of faith and great anxiety, it truly had been made manifest unto us concerning our people, what things should happen unto them.
-1	For	for	ADP	_	_	4	case	_	_
+1	For	for	SCONJ	_	_	13	mark	_	_
 2	because	because	ADP	_	_	4	case	_	_
 3	of	of	ADP	_	_	2	fixed	_	_
 4	faith	faith	NOUN	_	_	13	obl	_	_
@@ -210,7 +210,7 @@
 6	great	great	ADJ	_	_	7	amod	_	_
 7	anxiety	anxiety	NOUN	_	_	4	conj	_	_
 8	,	,	PUNCT	_	_	4	punct	_	_
-9	it	it	PRON	_	_	13	nsubj:pass	_	_
+9	it	it	PRON	_	_	13	expl	_	_
 10	truly	truly	ADV	_	_	13	advmod	_	_
 11	had	have	AUX	_	_	13	aux	_	_
 12	been	be	AUX	_	_	13	aux:pass	_	_
@@ -225,7 +225,7 @@
 21	what	what	DET	_	_	22	det	_	_
 22	things	thing	NOUN	_	_	24	nsubj	_	_
 23	should	should	AUX	_	_	24	aux	_	_
-24	happen	happen	VERB	_	_	19	acl:relcl	_	_
+24	happen	happen	VERB	_	_	13	csubj:pass	_	_
 25	unto	to	ADP	_	_	26	case	_	_
 26	them	they	PRON	_	_	24	obl	_	_
 27	.	.	PUNCT	_	_	13	punct	_	_
@@ -282,7 +282,7 @@
 17	Christ	Christ	PROPN	_	_	15	obl	_	_
 18	,	,	PUNCT	_	_	20	punct	_	_
 19	and	and	CCONJ	_	_	20	cc	_	_
-20	partake	partake	VERB	_	_	12	conj	_	_
+20	partake	partake	VERB	_	_	15	conj	_	_
 21	of	of	ADP	_	_	23	case	_	_
 22	the	the	DET	_	_	23	det	_	_
 23	goodness	goodness	NOUN	_	_	20	obl	_	_
@@ -297,20 +297,20 @@
 32	his	his	PRON	_	_	33	nmod:poss	_	_
 33	rest	rest	NOUN	_	_	30	obl	_	_
 34	,	,	PUNCT	_	_	38	punct	_	_
-35	lest	lest	ADV	_	_	38	advmod	_	_
-36	by	by	ADP	_	_	37	case	_	_
-37	any	any	DET	_	_	38	obl	_	_
-38	means	mean	VERB	_	_	30	conj	_	_
+35	lest	lest	SCONJ	_	_	41	mark	_	_
+36	by	by	ADP	_	_	38	case	_	_
+37	any	any	DET	_	_	38	det	_	_
+38	means	mean	NOUN	_	_	41	obl	_	_
 39	he	he	PRON	_	_	41	nsubj	_	_
 40	should	should	AUX	_	_	41	aux	_	_
-41	swear	swear	VERB	_	_	38	ccomp	_	_
+41	swear	swear	VERB	_	_	30	advcl	_	_
 42	in	in	ADP	_	_	44	case	_	_
 43	his	his	PRON	_	_	44	nmod:poss	_	_
 44	wrath	wrath	NOUN	_	_	41	obl	_	_
 45	they	they	PRON	_	_	48	nsubj	_	_
 46	should	should	AUX	_	_	48	aux	_	_
 47	not	not	PART	_	_	48	advmod	_	_
-48	enter	enter	VERB	_	_	41	parataxis	_	_
+48	enter	enter	VERB	_	_	41	ccomp	_	_
 49	in	in	ADV	_	_	48	advmod	_	_
 50	,	,	PUNCT	_	_	54	punct	_	_
 51	as	as	ADP	_	_	54	case	_	_
@@ -335,10 +335,10 @@
 
 # sent_id = 7
 # text = Wherefore, we would to God that we could persuade all men not to rebel against God, to provoke him to anger, but that all men would believe in Christ, and view his death, and suffer his cross and bear the shame of the world; wherefore, I, Jacob, take it upon me to fulfil the commandment of my brother Nephi.
-1	Wherefore	so	ADV	_	_	4	discourse	_	_
+1	Wherefore	so	ADV	_	_	4	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	we	we	PRON	_	_	4	nsubj	_	_
-4	would	would	AUX	_	_	0	root	_	_
+4	would	would	VERB	_	_	0	root	_	_
 5	to	to	ADP	_	_	6	case	_	_
 6	God	God	PROPN	_	_	4	obl	_	_
 7	that	that	SCONJ	_	_	10	mark	_	_
@@ -378,7 +378,7 @@
 41	his	his	PRON	_	_	42	nmod:poss	_	_
 42	cross	cross	NOUN	_	_	40	obj	_	_
 43	and	and	CCONJ	_	_	44	cc	_	_
-44	bear	bear	VERB	_	_	40	conj	_	_
+44	bear	bear	VERB	_	_	30	conj	_	_
 45	the	the	DET	_	_	46	det	_	_
 46	shame	shame	NOUN	_	_	44	obj	_	_
 47	of	of	ADP	_	_	49	case	_	_
@@ -444,7 +444,7 @@
 35	according	accord	VERB	_	_	38	case	_	_
 36	to	to	ADP	_	_	35	fixed	_	_
 37	the	the	DET	_	_	38	det	_	_
-38	reigns	reign	NOUN	_	_	26	nmod	_	_
+38	reigns	reign	NOUN	_	_	20	obl	_	_
 39	of	of	ADP	_	_	41	case	_	_
 40	the	the	DET	_	_	41	det	_	_
 41	kings	king	NOUN	_	_	38	nmod	_	_
@@ -453,9 +453,9 @@
 # sent_id = 9
 # text = The people having loved Nephi exceedingly, he having been a great protector for them, having wielded the sword of Laban in their defence, and having labored in all his days for their welfare--
 1	The	the	DET	_	_	2	det	_	_
-2	people	person	NOUN	_	_	13	nsubj	_	_
+2	people	person	NOUN	_	_	4	nsubj	_	_
 3	having	have	AUX	_	_	4	aux	_	_
-4	loved	love	VERB	_	_	2	acl	_	_
+4	loved	love	VERB	_	_	13	advcl	_	_
 5	Nephi	Nephi	PROPN	_	_	4	obj	_	_
 6	exceedingly	exceedingly	ADV	_	_	4	advmod	_	_
 7	,	,	PUNCT	_	_	2	punct	_	_
@@ -469,7 +469,7 @@
 15	them	they	PRON	_	_	13	nmod	_	_
 16	,	,	PUNCT	_	_	18	punct	_	_
 17	having	have	AUX	_	_	18	aux	_	_
-18	wielded	wield	VERB	_	_	13	parataxis	_	_
+18	wielded	wield	VERB	_	_	13	conj	_	_
 19	the	the	DET	_	_	20	det	_	_
 20	sword	sword	NOUN	_	_	18	obj	_	_
 21	of	of	ADP	_	_	22	case	_	_
@@ -500,10 +500,10 @@
 6	desirous	desirous	ADJ	_	_	0	root	_	_
 7	to	to	PART	_	_	8	mark	_	_
 8	retain	retain	VERB	_	_	6	xcomp	_	_
-9	in	in	ADP	_	_	10	mark	_	_
-10	remembrance	remembrance	VERB	_	_	8	advcl	_	_
+9	in	in	ADP	_	_	10	case	_	_
+10	remembrance	remembrance	NOUN	_	_	8	obl	_	_
 11	his	his	PRON	_	_	12	nmod:poss	_	_
-12	name	name	NOUN	_	_	10	obj	_	_
+12	name	name	NOUN	_	_	8	obj	_	_
 13	.	.	PUNCT	_	_	6	punct	_	_
 
 # sent_id = 11
@@ -522,14 +522,14 @@
 12	people	person	NOUN	_	_	9	obl:agent	_	_
 13	,	,	PUNCT	_	_	15	punct	_	_
 14	second	second	ADJ	_	_	15	amod	_	_
-15	Nephi	Nephi	PROPN	_	_	12	conj	_	_
+15	Nephi	Nephi	PROPN	_	_	9	xcomp	_	_
 16	,	,	PUNCT	_	_	18	punct	_	_
 17	third	third	ADJ	_	_	18	amod	_	_
-18	Nephi	Nephi	PROPN	_	_	12	conj	_	_
+18	Nephi	Nephi	PROPN	_	_	15	conj	_	_
 19	,	,	PUNCT	_	_	22	punct	_	_
 20	and	and	CCONJ	_	_	22	cc	_	_
 21	so	so	ADV	_	_	22	advmod	_	_
-22	forth	forth	ADV	_	_	12	conj	_	_
+22	forth	forth	ADV	_	_	15	conj	_	_
 23	,	,	PUNCT	_	_	27	punct	_	_
 24	according	accord	VERB	_	_	27	case	_	_
 25	to	to	ADP	_	_	24	fixed	_	_
@@ -624,7 +624,7 @@
 17	shall	shall	AUX	_	_	18	aux	_	_
 18	call	call	VERB	_	_	9	conj	_	_
 19	them	they	PRON	_	_	18	obj	_	_
-20	Lamanites	Lamanites	PROPN	_	_	18	obj	_	_
+20	Lamanites	Lamanites	PROPN	_	_	18	xcomp	_	_
 21	that	that	PRON	_	_	22	nsubj	_	_
 22	seek	seek	VERB	_	_	20	acl:relcl	_	_
 23	to	to	PART	_	_	24	mark	_	_
@@ -635,7 +635,7 @@
 28	Nephi	Nephi	PROPN	_	_	26	nmod	_	_
 29	,	,	PUNCT	_	_	39	punct	_	_
 30	and	and	CCONJ	_	_	39	cc	_	_
-31	those	that	PRON	_	_	39	nsubj	_	_
+31	those	that	PRON	_	_	39	obj	_	_
 32	who	who	PRON	_	_	34	nsubj	_	_
 33	are	be	AUX	_	_	34	cop	_	_
 34	friendly	friendly	ADJ	_	_	31	acl:relcl	_	_
@@ -644,7 +644,7 @@
 37	I	I	PRON	_	_	39	nsubj	_	_
 38	shall	shall	AUX	_	_	39	aux	_	_
 39	call	call	VERB	_	_	9	conj	_	_
-40	Nephites	Nephites	PROPN	_	_	39	obj	_	_
+40	Nephites	Nephites	PROPN	_	_	39	xcomp	_	_
 41	,	,	PUNCT	_	_	44	punct	_	_
 42	or	or	CCONJ	_	_	44	cc	_	_
 43	the	the	DET	_	_	44	det	_	_
@@ -677,7 +677,7 @@
 12	,	,	PUNCT	_	_	9	punct	_	_
 13	under	under	ADP	_	_	15	case	_	_
 14	the	the	DET	_	_	15	det	_	_
-15	reign	reign	NOUN	_	_	9	nmod	_	_
+15	reign	reign	NOUN	_	_	21	obl	_	_
 16	of	of	ADP	_	_	19	case	_	_
 17	the	the	DET	_	_	19	det	_	_
 18	second	second	ADJ	_	_	19	amod	_	_
@@ -686,13 +686,13 @@
 21	began	begin	VERB	_	_	6	ccomp	_	_
 22	to	to	PART	_	_	23	mark	_	_
 23	grow	grow	VERB	_	_	21	xcomp	_	_
-24	hard	hard	ADV	_	_	23	advmod	_	_
+24	hard	hard	ADJ	_	_	23	xcomp	_	_
 25	in	in	ADP	_	_	27	case	_	_
 26	their	their	PRON	_	_	27	nmod:poss	_	_
 27	hearts	heart	NOUN	_	_	23	obl	_	_
 28	,	,	PUNCT	_	_	30	punct	_	_
 29	and	and	CCONJ	_	_	30	cc	_	_
-30	indulge	indulge	VERB	_	_	21	conj	_	_
+30	indulge	indulge	VERB	_	_	23	conj	_	_
 31	themselves	themselves	PRON	_	_	30	obj	_	_
 32	somewhat	somewhat	ADV	_	_	30	advmod	_	_
 33	in	in	ADP	_	_	35	case	_	_
@@ -701,9 +701,9 @@
 36	,	,	PUNCT	_	_	41	punct	_	_
 37	such	such	ADJ	_	_	41	case	_	_
 38	as	as	ADP	_	_	37	fixed	_	_
-39	like	like	INTJ	_	_	41	discourse	_	_
+39	like	like	ADP	_	_	41	case	_	_
 40	unto	to	ADP	_	_	41	case	_	_
-41	David	David	PROPN	_	_	30	obl	_	_
+41	David	David	PROPN	_	_	35	nmod	_	_
 42	of	of	ADP	_	_	43	case	_	_
 43	old	old	ADJ	_	_	41	nmod	_	_
 44	desiring	desire	VERB	_	_	41	acl	_	_
@@ -714,7 +714,7 @@
 49	,	,	PUNCT	_	_	52	punct	_	_
 50	and	and	CCONJ	_	_	52	cc	_	_
 51	also	also	ADV	_	_	52	advmod	_	_
-52	Solomon	Solomon	PROPN	_	_	46	conj	_	_
+52	Solomon	Solomon	PROPN	_	_	41	conj	_	_
 53	,	,	PUNCT	_	_	55	punct	_	_
 54	his	his	PRON	_	_	55	nmod:poss	_	_
 55	son	son	NOUN	_	_	52	appos	_	_
@@ -757,7 +757,7 @@
 7	unto	to	ADP	_	_	8	case	_	_
 8	them	they	PRON	_	_	6	obl	_	_
 9	these	this	DET	_	_	10	det	_	_
-10	words	word	NOUN	_	_	6	obl:unmarked	_	_
+10	words	word	NOUN	_	_	6	obj	_	_
 11	as	as	SCONJ	_	_	13	mark	_	_
 12	I	I	PRON	_	_	13	nsubj	_	_
 13	taught	teach	VERB	_	_	6	advcl	_	_
@@ -768,7 +768,7 @@
 18	,	,	PUNCT	_	_	21	punct	_	_
 19	having	have	AUX	_	_	21	aux	_	_
 20	first	first	ADV	_	_	21	advmod	_	_
-21	obtained	obtain	VERB	_	_	6	parataxis	_	_
+21	obtained	obtain	VERB	_	_	6	advcl	_	_
 22	mine	my	PRON	_	_	23	nmod:poss	_	_
 23	errand	errand	NOUN	_	_	21	obj	_	_
 24	from	from	ADP	_	_	26	case	_	_
@@ -778,10 +778,10 @@
 
 # sent_id = 18
 # text = For I, Jacob, and my brother Joseph had been consecrated priests and teachers of this people, by the hand of Nephi.
-1	For	for	ADP	_	_	2	case	_	_
-2	I	I	PRON	_	_	12	obl	_	_
+1	For	for	SCONJ	_	_	12	mark	_	_
+2	I	I	PRON	_	_	12	nsubj:pass	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
-4	Jacob	Jacob	PROPN	_	_	2	conj	_	_
+4	Jacob	Jacob	PROPN	_	_	2	appos	_	_
 5	,	,	PUNCT	_	_	8	punct	_	_
 6	and	and	CCONJ	_	_	8	cc	_	_
 7	my	my	PRON	_	_	8	nmod:poss	_	_
@@ -844,7 +844,7 @@
 36	God	God	PROPN	_	_	34	nmod	_	_
 37	with	with	ADP	_	_	39	case	_	_
 38	all	all	DET	_	_	39	det	_	_
-39	diligence	diligence	NOUN	_	_	34	nmod	_	_
+39	diligence	diligence	NOUN	_	_	31	obl	_	_
 40	;	;	PUNCT	_	_	41	punct	_	_
 41	wherefore	so	ADV	_	_	52	advmod	_	_
 42	,	,	PUNCT	_	_	41	punct	_	_
@@ -857,7 +857,7 @@
 49	blood	blood	NOUN	_	_	52	nsubj	_	_
 50	might	might	AUX	_	_	52	aux	_	_
 51	not	not	PART	_	_	52	advmod	_	_
-52	come	come	VERB	_	_	31	parataxis	_	_
+52	come	come	VERB	_	_	4	parataxis	_	_
 53	upon	upon	ADP	_	_	55	case	_	_
 54	our	our	PRON	_	_	55	nmod:poss	_	_
 55	garments	garment	NOUN	_	_	52	obl	_	_
@@ -887,8 +887,8 @@
 # sent_id = 20
 # text = The words which Jacob, the brother of Nephi, spake unto the people of Nephi, after the death of Nephi:
 1	The	the	DET	_	_	2	det	_	_
-2	words	word	NOUN	_	_	11	nsubj	_	_
-3	which	which	PRON	_	_	11	nsubj	_	_
+2	words	word	NOUN	_	_	0	root	_	_
+3	which	which	PRON	_	_	11	obj	_	_
 4	Jacob	Jacob	PROPN	_	_	11	nsubj	_	_
 5	,	,	PUNCT	_	_	7	punct	_	_
 6	the	the	DET	_	_	7	det	_	_
@@ -896,7 +896,7 @@
 8	of	of	ADP	_	_	9	case	_	_
 9	Nephi	Nephi	PROPN	_	_	7	nmod	_	_
 10	,	,	PUNCT	_	_	2	punct	_	_
-11	spake	speak	VERB	_	_	0	root	_	_
+11	spake	speak	VERB	_	_	2	acl:relcl	_	_
 12	unto	to	ADP	_	_	14	case	_	_
 13	the	the	DET	_	_	14	det	_	_
 14	people	person	NOUN	_	_	11	obl	_	_
@@ -916,25 +916,25 @@
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	my	my	PRON	_	_	5	nmod:poss	_	_
 4	beloved	beloved	ADJ	_	_	5	amod	_	_
-5	brethren	brother	NOUN	_	_	41	nsubj	_	_
+5	brethren	brother	NOUN	_	_	41	vocative	_	_
 6	,	,	PUNCT	_	_	7	punct	_	_
-7	I	I	PRON	_	_	5	appos	_	_
+7	I	I	PRON	_	_	41	dislocated	_	_
 8	,	,	PUNCT	_	_	9	punct	_	_
-9	Jacob	Jacob	PROPN	_	_	5	appos	_	_
+9	Jacob	Jacob	PROPN	_	_	7	appos	_	_
 10	,	,	PUNCT	_	_	14	punct	_	_
 11	according	accord	VERB	_	_	14	case	_	_
 12	to	to	ADP	_	_	11	fixed	_	_
 13	the	the	DET	_	_	14	det	_	_
-14	responsibility	responsibility	NOUN	_	_	23	obl	_	_
-15	which	which	PRON	_	_	20	nsubj	_	_
-16	I	I	PRON	_	_	20	nsubj	_	_
-17	am	be	AUX	_	_	20	cop	_	_
-18	under	under	ADP	_	_	20	case	_	_
+14	responsibility	responsibility	NOUN	_	_	41	obl	_	_
+15	which	which	PRON	_	_	14	acl:relcl	_	_
+16	I	I	PRON	_	_	15	nsubj	_	_
+17	am	be	AUX	_	_	15	cop	_	_
+18	under	under	ADP	_	_	15	case	_	_
 19	to	to	ADP	_	_	20	case	_	_
-20	God	God	PROPN	_	_	14	acl:relcl	_	_
+20	God	God	PROPN	_	_	15	obl	_	_
 21	,	,	PUNCT	_	_	14	punct	_	_
 22	to	to	PART	_	_	23	mark	_	_
-23	magnify	magnify	VERB	_	_	5	parataxis	_	_
+23	magnify	magnify	VERB	_	_	41	advcl	_	_
 24	mine	my	PRON	_	_	25	nmod:poss	_	_
 25	office	office	NOUN	_	_	23	obj	_	_
 26	with	with	ADP	_	_	27	case	_	_
@@ -944,12 +944,12 @@
 30	that	that	SCONJ	_	_	33	mark	_	_
 31	I	I	PRON	_	_	33	nsubj	_	_
 32	might	might	AUX	_	_	33	aux	_	_
-33	rid	rid	VERB	_	_	23	advcl	_	_
+33	rid	rid	VERB	_	_	23	conj	_	_
 34	my	my	PRON	_	_	35	nmod:poss	_	_
 35	garments	garment	NOUN	_	_	33	obj	_	_
 36	of	of	ADP	_	_	38	case	_	_
 37	your	your	PRON	_	_	38	nmod:poss	_	_
-38	sins	sin	NOUN	_	_	35	nmod	_	_
+38	sins	sin	NOUN	_	_	33	obl	_	_
 39	,	,	PUNCT	_	_	5	punct	_	_
 40	I	I	PRON	_	_	41	nsubj	_	_
 41	come	come	VERB	_	_	0	root	_	_
@@ -959,7 +959,7 @@
 45	temple	temple	NOUN	_	_	41	obl	_	_
 46	this	this	DET	_	_	47	det	_	_
 47	day	day	NOUN	_	_	41	obl:unmarked	_	_
-48	that	that	PRON	_	_	51	mark	_	_
+48	that	that	SCONJ	_	_	51	mark	_	_
 49	I	I	PRON	_	_	51	nsubj	_	_
 50	might	might	AUX	_	_	51	aux	_	_
 51	declare	declare	VERB	_	_	41	advcl	_	_
@@ -975,7 +975,7 @@
 # text = And ye yourselves know that I have hitherto been diligent in the office of my calling; but I this day am weighed down with much more desire and anxiety for the welfare of your souls than I have hitherto been.
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	ye	you	PRON	_	_	4	nsubj	_	_
-3	yourselves	yourselves	PRON	_	_	4	nsubj	_	_
+3	yourselves	yourselves	PRON	_	_	2	nmod:unmarked	_	_
 4	know	know	VERB	_	_	0	root	_	_
 5	that	that	SCONJ	_	_	10	mark	_	_
 6	I	I	PRON	_	_	10	nsubj	_	_
@@ -1013,16 +1013,16 @@
 38	I	I	PRON	_	_	41	nsubj	_	_
 39	have	have	AUX	_	_	41	aux	_	_
 40	hitherto	hitherto	ADV	_	_	41	advmod	_	_
-41	been	be	AUX	_	_	33	acl	_	_
+41	been	be	AUX	_	_	27	advcl	_	_
 42	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 23
 # text = For behold, as yet, ye have been obedient unto the word of the Lord, which I have given unto you.
-1	For	for	ADP	_	_	2	case	_	_
-2	behold	behold	NOUN	_	_	10	obl	_	_
+1	For	for	SCONJ	_	_	10	mark	_	_
+2	behold	behold	INTJ	_	_	10	discourse	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
-4	as	as	SCONJ	_	_	5	mark	_	_
-5	yet	yet	ADV	_	_	10	advcl	_	_
+4	as	as	ADV	_	_	5	advmod	_	_
+5	yet	yet	ADV	_	_	10	advmod	_	_
 6	,	,	PUNCT	_	_	5	punct	_	_
 7	ye	you	PRON	_	_	10	nsubj	_	_
 8	have	have	AUX	_	_	10	aux	_	_
@@ -1038,7 +1038,7 @@
 18	which	which	PRON	_	_	21	obj	_	_
 19	I	I	PRON	_	_	21	nsubj	_	_
 20	have	have	AUX	_	_	21	aux	_	_
-21	given	give	VERB	_	_	16	acl:relcl	_	_
+21	given	give	VERB	_	_	13	acl:relcl	_	_
 22	unto	to	ADP	_	_	23	case	_	_
 23	you	you	PRON	_	_	21	obl	_	_
 24	.	.	PUNCT	_	_	10	punct	_	_
@@ -1049,7 +1049,7 @@
 2	behold	behold	INTJ	_	_	4	discourse	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
 4	hearken	listen	VERB	_	_	0	root	_	_
-5	ye	you	PRON	_	_	4	obj	_	_
+5	ye	you	PRON	_	_	4	nsubj	_	_
 6	unto	to	ADP	_	_	7	case	_	_
 7	me	I	PRON	_	_	4	obl	_	_
 8	,	,	PUNCT	_	_	10	punct	_	_
@@ -1082,14 +1082,14 @@
 35	ye	you	PRON	_	_	37	nsubj	_	_
 36	are	be	AUX	_	_	37	aux	_	_
 37	beginning	begin	VERB	_	_	27	ccomp	_	_
-38	to	to	PART	_	_	39	case	_	_
-39	labor	labor	NOUN	_	_	37	obj	_	_
+38	to	to	PART	_	_	39	mark	_	_
+39	labor	labor	VERB	_	_	37	xcomp	_	_
 40	in	in	ADP	_	_	41	case	_	_
-41	sin	sin	NOUN	_	_	37	obl	_	_
+41	sin	sin	NOUN	_	_	39	obl	_	_
 42	,	,	PUNCT	_	_	45	punct	_	_
-43	which	which	PRON	_	_	45	nsubj	_	_
+43	which	which	DET	_	_	44	det	_	_
 44	sin	sin	NOUN	_	_	45	nsubj	_	_
-45	appeareth	appear	VERB	_	_	37	advcl:relcl	_	_
+45	appeareth	appear	VERB	_	_	41	acl:relcl	_	_
 46	very	very	ADV	_	_	47	advmod	_	_
 47	abominable	abominable	ADJ	_	_	45	xcomp	_	_
 48	unto	to	ADP	_	_	49	case	_	_
@@ -1098,7 +1098,7 @@
 51	yea	yes	INTJ	_	_	54	discourse	_	_
 52	,	,	PUNCT	_	_	54	punct	_	_
 53	and	and	CCONJ	_	_	54	cc	_	_
-54	abominable	abominable	ADJ	_	_	45	conj	_	_
+54	abominable	abominable	ADJ	_	_	47	conj	_	_
 55	unto	to	ADP	_	_	56	case	_	_
 56	God	God	PROPN	_	_	54	obl	_	_
 57	.	.	PUNCT	_	_	4	punct	_	_
@@ -1107,7 +1107,7 @@
 # text = Yea, it grieveth my soul and causeth me to shrink with shame before the presence of my Maker, that I must testify unto you concerning the wickedness of your hearts.
 1	Yea	yes	INTJ	_	_	4	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
-3	it	it	PRON	_	_	4	nsubj	_	_
+3	it	it	PRON	_	_	4	expl	_	_
 4	grieveth	grieve	VERB	_	_	0	root	_	_
 5	my	my	PRON	_	_	6	nmod:poss	_	_
 6	soul	soul	NOUN	_	_	4	obj	_	_
@@ -1145,11 +1145,11 @@
 2	also	also	ADV	_	_	4	advmod	_	_
 3	it	it	PRON	_	_	4	expl	_	_
 4	grieveth	grieve	VERB	_	_	0	root	_	_
-5	me	I	PRON	_	_	4	iobj	_	_
+5	me	I	PRON	_	_	4	obj	_	_
 6	that	that	SCONJ	_	_	9	mark	_	_
 7	I	I	PRON	_	_	9	nsubj	_	_
 8	must	must	AUX	_	_	9	aux	_	_
-9	use	use	VERB	_	_	4	ccomp	_	_
+9	use	use	VERB	_	_	4	csubj	_	_
 10	so	so	ADV	_	_	11	advmod	_	_
 11	much	much	ADJ	_	_	12	amod	_	_
 12	boldness	boldness	NOUN	_	_	9	obj	_	_
@@ -1158,9 +1158,9 @@
 15	concerning	concern	VERB	_	_	16	case	_	_
 16	you	you	PRON	_	_	9	obl	_	_
 17	,	,	PUNCT	_	_	18	punct	_	_
-18	before	before	SCONJ	_	_	31	mark	_	_
+18	before	before	ADP	_	_	20	case	_	_
 19	your	your	PRON	_	_	20	nmod:poss	_	_
-20	wives	wife	NOUN	_	_	31	nsubj	_	_
+20	wives	wife	NOUN	_	_	9	obl	_	_
 21	and	and	CCONJ	_	_	23	cc	_	_
 22	your	your	PRON	_	_	23	nmod:poss	_	_
 23	children	child	NOUN	_	_	20	conj	_	_
@@ -1171,7 +1171,7 @@
 28	feelings	feeling	NOUN	_	_	25	nmod	_	_
 29	are	be	AUX	_	_	31	cop	_	_
 30	exceedingly	exceedingly	ADV	_	_	31	advmod	_	_
-31	tender	tender	ADJ	_	_	9	advcl	_	_
+31	tender	tender	ADJ	_	_	20	acl:relcl	_	_
 32	and	and	CCONJ	_	_	33	cc	_	_
 33	chaste	chaste	ADJ	_	_	31	conj	_	_
 34	and	and	CCONJ	_	_	35	cc	_	_
@@ -1182,7 +1182,7 @@
 39	which	which	DET	_	_	40	det	_	_
 40	thing	thing	NOUN	_	_	42	nsubj	_	_
 41	is	be	AUX	_	_	42	cop	_	_
-42	pleasing	pleasing	ADJ	_	_	31	conj	_	_
+42	pleasing	pleasing	ADJ	_	_	31	advcl:relcl	_	_
 43	unto	to	ADP	_	_	44	case	_	_
 44	God	God	PROPN	_	_	42	obl	_	_
 45	;	;	PUNCT	_	_	4	punct	_	_
@@ -1226,17 +1226,17 @@
 4	burdeneth	burden	VERB	_	_	0	root	_	_
 5	my	my	PRON	_	_	6	nmod:poss	_	_
 6	soul	soul	NOUN	_	_	4	obj	_	_
-7	that	that	PRON	_	_	11	obj	_	_
+7	that	that	SCONJ	_	_	11	mark	_	_
 8	I	I	PRON	_	_	11	nsubj:pass	_	_
 9	should	should	AUX	_	_	11	aux	_	_
 10	be	be	AUX	_	_	11	aux:pass	_	_
-11	constrained	compel	VERB	_	_	6	acl:relcl	_	_
+11	constrained	compel	VERB	_	_	4	csubj	_	_
 12	,	,	PUNCT	_	_	17	punct	_	_
 13	because	because	ADP	_	_	17	case	_	_
 14	of	of	ADP	_	_	13	fixed	_	_
 15	the	the	DET	_	_	17	det	_	_
 16	strict	strict	ADJ	_	_	17	amod	_	_
-17	commandment	commandment	NOUN	_	_	4	obl	_	_
+17	commandment	commandment	NOUN	_	_	11	obl	_	_
 18	which	which	PRON	_	_	21	obj	_	_
 19	I	I	PRON	_	_	21	nsubj	_	_
 20	have	have	AUX	_	_	21	aux	_	_
@@ -1245,7 +1245,7 @@
 23	God	God	PROPN	_	_	21	obl	_	_
 24	,	,	PUNCT	_	_	26	punct	_	_
 25	to	to	PART	_	_	26	mark	_	_
-26	admonish	admonish	VERB	_	_	11	advcl	_	_
+26	admonish	admonish	VERB	_	_	11	xcomp	_	_
 27	you	you	PRON	_	_	26	obj	_	_
 28	according	accord	VERB	_	_	31	case	_	_
 29	to	to	ADP	_	_	28	fixed	_	_
@@ -1290,7 +1290,7 @@
 68	God	God	PROPN	_	_	66	nmod	_	_
 69	have	have	VERB	_	_	4	conj	_	_
 70	daggers	dagger	NOUN	_	_	69	obj	_	_
-71	placed	place	VERB	_	_	70	acl	_	_
+71	placed	place	VERB	_	_	69	xcomp	_	_
 72	to	to	PART	_	_	73	mark	_	_
 73	pierce	pierce	VERB	_	_	71	advcl	_	_
 74	their	their	PRON	_	_	75	nmod:poss	_	_
@@ -1345,12 +1345,12 @@
 39	and	and	CCONJ	_	_	42	cc	_	_
 40	the	the	DET	_	_	42	det	_	_
 41	broken	break	VERB	_	_	42	amod	_	_
-42	heart	heart	NOUN	_	_	26	conj	_	_
+42	heart	heart	NOUN	_	_	35	conj	_	_
 43	,	,	PUNCT	_	_	47	punct	_	_
 44	and	and	CCONJ	_	_	47	cc	_	_
 45	under	under	ADP	_	_	47	case	_	_
 46	the	the	DET	_	_	47	det	_	_
-47	glance	glance	NOUN	_	_	42	conj	_	_
+47	glance	glance	NOUN	_	_	32	conj	_	_
 48	of	of	ADP	_	_	51	case	_	_
 49	the	the	DET	_	_	51	det	_	_
 50	piercing	pierce	VERB	_	_	51	amod	_	_
@@ -1381,8 +1381,8 @@
 16	of	of	ADP	_	_	17	case	_	_
 17	God	God	PROPN	_	_	15	nmod	_	_
 18	.	.	PUNCT	_	_	5	punct	_	_
-19	For	for	ADP	_	_	20	case	_	_
-20	behold	behold	NOUN	_	_	30	obl	_	_
+19	For	for	SCONJ	_	_	30	mark	_	_
+20	behold	behold	INTJ	_	_	30	discourse	_	_
 21	,	,	PUNCT	_	_	20	punct	_	_
 22	as	as	SCONJ	_	_	24	mark	_	_
 23	I	I	PRON	_	_	24	nsubj	_	_
@@ -1394,7 +1394,7 @@
 29	thus	thus	ADV	_	_	30	advmod	_	_
 30	came	come	VERB	_	_	5	advcl	_	_
 31	the	the	DET	_	_	32	det	_	_
-32	word	word	NOUN	_	_	30	obj	_	_
+32	word	word	NOUN	_	_	30	nsubj	_	_
 33	unto	to	ADP	_	_	34	case	_	_
 34	me	I	PRON	_	_	30	obl	_	_
 35	,	,	PUNCT	_	_	36	punct	_	_
@@ -1403,17 +1403,17 @@
 38	Jacob	Jacob	PROPN	_	_	40	vocative	_	_
 39	,	,	PUNCT	_	_	38	punct	_	_
 40	get	get	VERB	_	_	36	ccomp	_	_
-41	thou	you	PRON	_	_	40	obj	_	_
+41	thou	you	PRON	_	_	40	nsubj	_	_
 42	up	up	ADP	_	_	40	compound:prt	_	_
 43	into	into	ADP	_	_	45	case	_	_
 44	the	the	DET	_	_	45	det	_	_
 45	temple	temple	NOUN	_	_	40	obl	_	_
 46	on	on	ADP	_	_	48	case	_	_
 47	the	the	DET	_	_	48	det	_	_
-48	morrow	morrow	NOUN	_	_	45	nmod	_	_
+48	morrow	morrow	NOUN	_	_	40	obl	_	_
 49	,	,	PUNCT	_	_	51	punct	_	_
 50	and	and	CCONJ	_	_	51	cc	_	_
-51	declare	declare	VERB	_	_	30	conj	_	_
+51	declare	declare	VERB	_	_	40	conj	_	_
 52	the	the	DET	_	_	53	det	_	_
 53	word	word	NOUN	_	_	51	obj	_	_
 54	which	which	PRON	_	_	57	obj	_	_
@@ -1423,7 +1423,7 @@
 58	thee	you	PRON	_	_	57	iobj	_	_
 59	unto	to	ADP	_	_	61	case	_	_
 60	this	this	DET	_	_	61	det	_	_
-61	people	person	NOUN	_	_	57	obl	_	_
+61	people	person	NOUN	_	_	51	obl	_	_
 62	.	.	PUNCT	_	_	30	punct	_	_
 
 # sent_id = 31
@@ -1450,20 +1450,20 @@
 20	of	of	ADP	_	_	21	case	_	_
 21	you	you	PRON	_	_	19	nmod	_	_
 22	have	have	AUX	_	_	23	aux	_	_
-23	begun	begin	VERB	_	_	16	acl:relcl	_	_
+23	begun	begin	VERB	_	_	11	acl	_	_
 24	to	to	PART	_	_	25	mark	_	_
 25	search	search	VERB	_	_	23	xcomp	_	_
 26	for	for	ADP	_	_	27	case	_	_
 27	gold	gold	NOUN	_	_	25	obl	_	_
 28	,	,	PUNCT	_	_	29	punct	_	_
-29	and	and	CCONJ	_	_	61	cc	_	_
+29	and	and	CCONJ	_	_	31	cc	_	_
 30	for	for	ADP	_	_	31	case	_	_
-31	silver	silver	NOUN	_	_	61	obl	_	_
+31	silver	silver	NOUN	_	_	27	conj	_	_
 32	,	,	PUNCT	_	_	33	punct	_	_
-33	and	and	CCONJ	_	_	61	cc	_	_
+33	and	and	CCONJ	_	_	36	cc	_	_
 34	for	for	ADP	_	_	36	case	_	_
 35	all	all	DET	_	_	36	det	_	_
-36	manner	manner	NOUN	_	_	61	obl	_	_
+36	manner	manner	NOUN	_	_	27	conj	_	_
 37	of	of	ADP	_	_	39	case	_	_
 38	precious	precious	ADJ	_	_	39	amod	_	_
 39	ores	ore	NOUN	_	_	36	nmod	_	_
@@ -1488,8 +1488,8 @@
 58	seed	seed	NOUN	_	_	54	conj	_	_
 59	,	,	PUNCT	_	_	45	punct	_	_
 60	doth	do	AUX	_	_	61	aux	_	_
-61	abound	abound	VERB	_	_	11	conj	_	_
-62	most	most	ADJ	_	_	61	obj	_	_
+61	abound	abound	VERB	_	_	27	acl:relcl	_	_
+62	most	most	ADV	_	_	63	advmod	_	_
 63	plentifully	plentifully	ADV	_	_	61	advmod	_	_
 64	.	.	PUNCT	_	_	11	punct	_	_
 
@@ -1499,7 +1499,7 @@
 2	the	the	DET	_	_	3	det	_	_
 3	hand	hand	NOUN	_	_	7	nsubj	_	_
 4	of	of	ADP	_	_	5	case	_	_
-5	providence	providence	PROPN	_	_	3	nmod	_	_
+5	providence	providence	NOUN	_	_	3	nmod	_	_
 6	hath	have	AUX	_	_	7	aux	_	_
 7	smiled	smile	VERB	_	_	0	root	_	_
 8	upon	upon	ADP	_	_	9	case	_	_
@@ -1510,7 +1510,7 @@
 13	that	that	SCONJ	_	_	16	mark	_	_
 14	you	you	PRON	_	_	16	nsubj	_	_
 15	have	have	AUX	_	_	16	aux	_	_
-16	obtained	obtain	VERB	_	_	7	ccomp	_	_
+16	obtained	obtain	VERB	_	_	7	advcl	_	_
 17	many	many	ADJ	_	_	18	amod	_	_
 18	riches	rich	NOUN	_	_	16	obj	_	_
 19	;	;	PUNCT	_	_	36	punct	_	_
@@ -1524,7 +1524,7 @@
 27	more	more	ADV	_	_	28	advmod	_	_
 28	abundantly	abundantly	ADV	_	_	26	advmod	_	_
 29	than	than	ADP	_	_	30	case	_	_
-30	that	that	PRON	_	_	26	obl	_	_
+30	that	that	PRON	_	_	28	obl	_	_
 31	of	of	ADP	_	_	33	case	_	_
 32	your	your	PRON	_	_	33	nmod:poss	_	_
 33	brethren	brother	NOUN	_	_	30	nmod	_	_
@@ -1555,7 +1555,7 @@
 58	apparel	clothing	NOUN	_	_	55	nmod	_	_
 59	,	,	PUNCT	_	_	61	punct	_	_
 60	and	and	CCONJ	_	_	61	cc	_	_
-61	persecute	persecute	VERB	_	_	46	conj	_	_
+61	persecute	persecute	VERB	_	_	36	conj	_	_
 62	your	your	PRON	_	_	63	nmod:poss	_	_
 63	brethren	brother	NOUN	_	_	61	obj	_	_
 64	because	because	SCONJ	_	_	66	mark	_	_
@@ -1647,7 +1647,7 @@
 19	eye	eye	NOUN	_	_	16	nmod	_	_
 20	he	he	PRON	_	_	22	nsubj	_	_
 21	can	can	AUX	_	_	22	aux	_	_
-22	smite	strike	VERB	_	_	5	conj	_	_
+22	smite	strike	VERB	_	_	10	conj	_	_
 23	you	you	PRON	_	_	22	obj	_	_
 24	to	to	ADP	_	_	26	case	_	_
 25	the	the	DET	_	_	26	det	_	_
@@ -1693,7 +1693,7 @@
 20	of	of	ADP	_	_	22	case	_	_
 21	your	your	PRON	_	_	22	nmod:poss	_	_
 22	hearts	heart	NOUN	_	_	19	nmod	_	_
-23	destroy	destroy	VERB	_	_	7	conj	_	_
+23	destroy	destroy	VERB	_	_	16	xcomp	_	_
 24	your	your	PRON	_	_	25	nmod:poss	_	_
 25	souls	soul	NOUN	_	_	23	obj	_	_
 26	!	!	PUNCT	_	_	7	punct	_	_
@@ -1714,17 +1714,17 @@
 12	with	with	ADP	_	_	13	case	_	_
 13	all	all	DET	_	_	11	obl	_	_
 14	and	and	CCONJ	_	_	15	cc	_	_
-15	free	free	ADJ	_	_	13	conj	_	_
+15	free	free	ADJ	_	_	11	conj	_	_
 16	with	with	ADP	_	_	18	case	_	_
 17	your	your	PRON	_	_	18	nmod:poss	_	_
-18	substance	substance	NOUN	_	_	11	obl	_	_
+18	substance	substance	NOUN	_	_	15	obl	_	_
 19	,	,	PUNCT	_	_	24	punct	_	_
 20	that	that	SCONJ	_	_	24	mark	_	_
 21	they	they	PRON	_	_	24	nsubj	_	_
 22	may	may	AUX	_	_	24	aux	_	_
 23	be	be	AUX	_	_	24	cop	_	_
-24	rich	rich	ADJ	_	_	11	parataxis	_	_
-25	like	like	ADP	_	_	24	obl	_	_
+24	rich	rich	ADJ	_	_	11	advcl	_	_
+25	like	like	ADP	_	_	27	case	_	_
 26	unto	to	ADP	_	_	27	case	_	_
 27	you	you	PRON	_	_	24	obl	_	_
 28	.	.	PUNCT	_	_	1	punct	_	_
@@ -1739,7 +1739,7 @@
 6	riches	rich	NOUN	_	_	4	obl	_	_
 7	,	,	PUNCT	_	_	4	punct	_	_
 8	seek	seek	VERB	_	_	0	root	_	_
-9	ye	you	PRON	_	_	8	obj	_	_
+9	ye	you	PRON	_	_	8	nsubj	_	_
 10	for	for	ADP	_	_	12	case	_	_
 11	the	the	DET	_	_	12	det	_	_
 12	kingdom	kingdom	NOUN	_	_	8	obl	_	_
@@ -1793,12 +1793,12 @@
 42	,	,	PUNCT	_	_	45	punct	_	_
 43	and	and	CCONJ	_	_	45	cc	_	_
 44	to	to	PART	_	_	45	mark	_	_
-45	liberate	liberate	VERB	_	_	39	conj	_	_
+45	liberate	liberate	VERB	_	_	33	conj	_	_
 46	the	the	DET	_	_	47	det	_	_
 47	captive	captive	NOUN	_	_	45	obj	_	_
 48	,	,	PUNCT	_	_	50	punct	_	_
 49	and	and	CCONJ	_	_	50	cc	_	_
-50	administer	administer	VERB	_	_	45	conj	_	_
+50	administer	administer	VERB	_	_	33	conj	_	_
 51	relief	relief	NOUN	_	_	50	obj	_	_
 52	to	to	ADP	_	_	54	case	_	_
 53	the	the	DET	_	_	54	det	_	_
@@ -1825,7 +1825,7 @@
 13	pride	pride	NOUN	_	_	9	obl	_	_
 14	;	;	PUNCT	_	_	15	punct	_	_
 15	and	and	CCONJ	_	_	46	cc	_	_
-16	those	that	PRON	_	_	9	conj	_	_
+16	those	that	PRON	_	_	46	dislocated	_	_
 17	of	of	ADP	_	_	18	case	_	_
 18	you	you	PRON	_	_	16	nmod	_	_
 19	which	which	PRON	_	_	21	nsubj	_	_
@@ -1835,7 +1835,7 @@
 23	neighbor	neighbor	NOUN	_	_	21	obj	_	_
 24	,	,	PUNCT	_	_	26	punct	_	_
 25	and	and	CCONJ	_	_	26	cc	_	_
-26	persecuted	persecute	VERB	_	_	9	conj	_	_
+26	persecuted	persecute	VERB	_	_	21	conj	_	_
 27	him	he	PRON	_	_	26	obj	_	_
 28	because	because	SCONJ	_	_	31	mark	_	_
 29	ye	you	PRON	_	_	31	nsubj	_	_
@@ -1847,18 +1847,18 @@
 35	,	,	PUNCT	_	_	38	punct	_	_
 36	of	of	ADP	_	_	38	case	_	_
 37	the	the	DET	_	_	38	det	_	_
-38	things	thing	NOUN	_	_	26	obl	_	_
+38	things	thing	NOUN	_	_	31	obl	_	_
 39	which	which	PRON	_	_	42	obj	_	_
 40	God	God	PROPN	_	_	42	nsubj	_	_
 41	hath	have	AUX	_	_	42	aux	_	_
 42	given	give	VERB	_	_	38	acl:relcl	_	_
 43	you	you	PRON	_	_	42	iobj	_	_
 44	,	,	PUNCT	_	_	38	punct	_	_
-45	what	what	PRON	_	_	46	nsubj	_	_
-46	say	say	VERB	_	_	9	parataxis	_	_
-47	ye	you	PRON	_	_	46	obj	_	_
+45	what	what	PRON	_	_	46	obj	_	_
+46	say	say	VERB	_	_	9	conj	_	_
+47	ye	you	PRON	_	_	46	nsubj	_	_
 48	of	of	ADP	_	_	49	case	_	_
-49	it	it	PRON	_	_	47	nmod	_	_
+49	it	it	PRON	_	_	46	obl	_	_
 50	?	?	PUNCT	_	_	9	punct	_	_
 
 # sent_id = 43
@@ -1875,7 +1875,7 @@
 10	unto	to	ADP	_	_	11	case	_	_
 11	him	he	PRON	_	_	9	obl	_	_
 12	who	who	PRON	_	_	13	nsubj	_	_
-13	created	create	VERB	_	_	11	advcl:relcl	_	_
+13	created	create	VERB	_	_	11	acl:relcl	_	_
 14	all	all	DET	_	_	15	det	_	_
 15	flesh	flesh	NOUN	_	_	13	obj	_	_
 16	?	?	PUNCT	_	_	4	punct	_	_
@@ -1884,7 +1884,7 @@
 # text = And the one being is as precious in his sight as the other.
 1	And	and	CCONJ	_	_	7	cc	_	_
 2	the	the	DET	_	_	4	det	_	_
-3	one	one	NOUN	_	_	4	compound	_	_
+3	one	one	NUM	_	_	4	nummod	_	_
 4	being	being	NOUN	_	_	7	nsubj	_	_
 5	is	be	AUX	_	_	7	cop	_	_
 6	as	as	ADV	_	_	7	advmod	_	_
@@ -1920,7 +1920,7 @@
 19	that	that	SCONJ	_	_	22	mark	_	_
 20	they	they	PRON	_	_	22	nsubj	_	_
 21	should	should	AUX	_	_	22	aux	_	_
-22	keep	keep	VERB	_	_	16	ccomp	_	_
+22	keep	keep	VERB	_	_	13	acl	_	_
 23	his	his	PRON	_	_	24	nmod:poss	_	_
 24	commandments	commandment	NOUN	_	_	22	obj	_	_
 25	and	and	CCONJ	_	_	26	cc	_	_
@@ -1948,14 +1948,14 @@
 
 # sent_id = 47
 # text = And were it not that I must speak unto you concerning a grosser crime, my heart would rejoice exceedingly because of you.
-1	And	and	CCONJ	_	_	8	cc	_	_
-2	were	be	AUX	_	_	8	cop	_	_
-3	it	it	PRON	_	_	8	nsubj:outer	_	_
-4	not	not	PART	_	_	8	advmod	_	_
+1	And	and	CCONJ	_	_	19	cc	_	_
+2	were	be	VERB	_	_	19	advcl	_	_
+3	it	it	PRON	_	_	2	expl	_	_
+4	not	not	PART	_	_	2	advmod	_	_
 5	that	that	SCONJ	_	_	8	mark	_	_
 6	I	I	PRON	_	_	8	nsubj	_	_
 7	must	must	AUX	_	_	8	aux	_	_
-8	speak	speak	VERB	_	_	0	root	_	_
+8	speak	speak	VERB	_	_	2	csubj	_	_
 9	unto	to	ADP	_	_	10	case	_	_
 10	you	you	PRON	_	_	8	obl	_	_
 11	concerning	concern	VERB	_	_	14	case	_	_
@@ -1966,7 +1966,7 @@
 16	my	my	PRON	_	_	17	nmod:poss	_	_
 17	heart	heart	NOUN	_	_	19	nsubj	_	_
 18	would	would	AUX	_	_	19	aux	_	_
-19	rejoice	rejoice	VERB	_	_	8	parataxis	_	_
+19	rejoice	rejoice	VERB	_	_	0	root	_	_
 20	exceedingly	exceedingly	ADV	_	_	19	advmod	_	_
 21	because	because	ADP	_	_	23	case	_	_
 22	of	of	ADP	_	_	21	fixed	_	_
@@ -1991,13 +1991,13 @@
 
 # sent_id = 49
 # text = For behold, thus saith the Lord:
-1	For	for	ADP	_	_	2	mark	_	_
-2	behold	behold	NOUN	_	_	5	obl	_	_
+1	For	for	SCONJ	_	_	5	mark	_	_
+2	behold	behold	INTJ	_	_	5	discourse	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
 4	thus	thus	ADV	_	_	5	advmod	_	_
 5	saith	say	VERB	_	_	0	root	_	_
 6	the	the	DET	_	_	7	det	_	_
-7	Lord	Lord	PROPN	_	_	5	obj	_	_
+7	Lord	Lord	PROPN	_	_	5	nsubj	_	_
 8	:	:	PUNCT	_	_	5	punct	_	_
 
 # sent_id = 50
@@ -2012,7 +2012,7 @@
 8	;	;	PUNCT	_	_	10	punct	_	_
 9	they	they	PRON	_	_	10	nsubj	_	_
 10	understand	understand	VERB	_	_	3	parataxis	_	_
-11	not	not	PART	_	_	13	advmod	_	_
+11	not	not	PART	_	_	10	advmod	_	_
 12	the	the	DET	_	_	13	det	_	_
 13	scriptures	scripture	NOUN	_	_	10	obj	_	_
 14	,	,	PUNCT	_	_	17	punct	_	_
@@ -2039,7 +2039,7 @@
 35	and	and	CCONJ	_	_	36	cc	_	_
 36	Solomon	Solomon	PROPN	_	_	33	conj	_	_
 37	his	his	PRON	_	_	38	nmod:poss	_	_
-38	son	son	NOUN	_	_	36	conj	_	_
+38	son	son	NOUN	_	_	36	appos	_	_
 39	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 51
@@ -2059,7 +2059,7 @@
 13	which	which	DET	_	_	14	det	_	_
 14	thing	thing	NOUN	_	_	16	nsubj	_	_
 15	was	be	AUX	_	_	16	cop	_	_
-16	abominable	abominable	ADJ	_	_	9	acl:relcl	_	_
+16	abominable	abominable	ADJ	_	_	7	advcl:relcl	_	_
 17	before	before	ADP	_	_	18	case	_	_
 18	me	I	PRON	_	_	16	obl	_	_
 19	,	,	PUNCT	_	_	7	punct	_	_
@@ -2070,7 +2070,7 @@
 
 # sent_id = 52
 # text = Wherefore, thus saith the Lord, I have led this people forth out of the land of Jerusalem, by the power of mine arm, that I might raise up unto me a righteous branch from the fruit of the loins of Joseph.
-1	Wherefore	so	ADV	_	_	4	discourse	_	_
+1	Wherefore	so	ADV	_	_	4	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	thus	thus	ADV	_	_	4	advmod	_	_
 4	saith	say	VERB	_	_	0	root	_	_
@@ -2119,12 +2119,12 @@
 
 # sent_id = 53
 # text = Wherefore, I the Lord God will not suffer that this people shall do like unto them of old.
-1	Wherefore	so	ADV	_	_	9	discourse	_	_
+1	Wherefore	so	ADV	_	_	9	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	I	I	PRON	_	_	9	nsubj	_	_
 4	the	the	DET	_	_	6	det	_	_
 5	Lord	Lord	PROPN	_	_	6	compound	_	_
-6	God	God	PROPN	_	_	9	nsubj	_	_
+6	God	God	PROPN	_	_	3	appos	_	_
 7	will	will	AUX	_	_	9	aux	_	_
 8	not	not	PART	_	_	9	advmod	_	_
 9	suffer	suffer	VERB	_	_	0	root	_	_
@@ -2133,16 +2133,16 @@
 12	people	person	NOUN	_	_	14	nsubj	_	_
 13	shall	shall	AUX	_	_	14	aux	_	_
 14	do	do	VERB	_	_	9	ccomp	_	_
-15	like	like	INTJ	_	_	14	discourse	_	_
+15	like	like	ADP	_	_	17	case	_	_
 16	unto	to	ADP	_	_	17	case	_	_
 17	them	they	PRON	_	_	14	obl	_	_
 18	of	of	ADP	_	_	19	case	_	_
-19	old	old	ADJ	_	_	14	obl	_	_
+19	old	old	ADJ	_	_	17	nmod	_	_
 20	.	.	PUNCT	_	_	9	punct	_	_
 
 # sent_id = 54
 # text = Wherefore, my brethren, hear me, and hearken to the word of the Lord:
-1	Wherefore	so	ADV	_	_	6	discourse	_	_
+1	Wherefore	so	ADV	_	_	6	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	my	my	PRON	_	_	4	nmod:poss	_	_
 4	brethren	brother	NOUN	_	_	6	vocative	_	_
@@ -2162,37 +2162,37 @@
 
 # sent_id = 55
 # text = For there shall not any man among you have save it be one wife; and concubines he shall have none;
-1	For	for	SCONJ	_	_	3	mark	_	_
-2	there	there	PRON	_	_	10	expl	_	_
-3	shall	shall	AUX	_	_	10	advcl	_	_
-4	not	not	PART	_	_	10	advmod	_	_
+1	For	for	SCONJ	_	_	9	mark	_	_
+2	there	there	PRON	_	_	9	expl	_	_
+3	shall	shall	AUX	_	_	9	aux	_	_
+4	not	not	PART	_	_	9	advmod	_	_
 5	any	any	DET	_	_	6	det	_	_
-6	man	man	NOUN	_	_	10	nsubj	_	_
+6	man	man	NOUN	_	_	9	nsubj	_	_
 7	among	among	ADP	_	_	8	case	_	_
 8	you	you	PRON	_	_	6	nmod	_	_
-9	have	have	AUX	_	_	10	aux	_	_
-10	save	save	VERB	_	_	0	root	_	_
-11	it	it	PRON	_	_	10	obj	_	_
+9	have	have	VERB	_	_	0	root	_	_
+10	save	save	SCONJ	_	_	14	mark	_	_
+11	it	it	PRON	_	_	14	nsubj	_	_
 12	be	be	AUX	_	_	14	cop	_	_
 13	one	one	NUM	_	_	14	nummod	_	_
-14	wife	wife	NOUN	_	_	10	xcomp	_	_
+14	wife	wife	NOUN	_	_	9	advcl	_	_
 15	;	;	PUNCT	_	_	20	punct	_	_
 16	and	and	CCONJ	_	_	20	cc	_	_
-17	concubines	concubine	NOUN	_	_	20	nsubj	_	_
+17	concubines	concubine	NOUN	_	_	20	dislocated	_	_
 18	he	he	PRON	_	_	20	nsubj	_	_
 19	shall	shall	AUX	_	_	20	aux	_	_
-20	have	have	VERB	_	_	10	conj	_	_
+20	have	have	VERB	_	_	9	conj	_	_
 21	none	none	PRON	_	_	20	obj	_	_
 22	;	;	PUNCT	_	_	10	punct	_	_
 
 # sent_id = 56
 # text = For I, the Lord God, delight in the chastity of women.
-1	For	for	ADP	_	_	2	case	_	_
-2	I	I	PRON	_	_	8	obl	_	_
+1	For	for	SCONJ	_	_	8	mark	_	_
+2	I	I	PRON	_	_	8	nsubj	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
 4	the	the	DET	_	_	6	det	_	_
 5	Lord	Lord	PROPN	_	_	6	compound	_	_
-6	God	God	PROPN	_	_	8	nsubj	_	_
+6	God	God	PROPN	_	_	2	appos	_	_
 7	,	,	PUNCT	_	_	2	punct	_	_
 8	delight	delight	VERB	_	_	0	root	_	_
 9	in	in	ADP	_	_	11	case	_	_
@@ -2215,7 +2215,7 @@
 9	thus	thus	ADV	_	_	10	advmod	_	_
 10	saith	say	VERB	_	_	5	parataxis	_	_
 11	the	the	DET	_	_	12	det	_	_
-12	Lord	Lord	PROPN	_	_	10	obj	_	_
+12	Lord	Lord	PROPN	_	_	10	nsubj	_	_
 13	of	of	ADP	_	_	14	case	_	_
 14	Hosts	Host	PROPN	_	_	12	nmod	_	_
 15	.	.	PUNCT	_	_	5	punct	_	_
@@ -2233,34 +2233,34 @@
 9	,	,	PUNCT	_	_	10	punct	_	_
 10	saith	say	VERB	_	_	6	parataxis	_	_
 11	the	the	DET	_	_	12	det	_	_
-12	Lord	Lord	PROPN	_	_	10	obj	_	_
+12	Lord	Lord	PROPN	_	_	10	nsubj	_	_
 13	of	of	ADP	_	_	14	case	_	_
 14	Hosts	Host	PROPN	_	_	12	nmod	_	_
 15	,	,	PUNCT	_	_	17	punct	_	_
 16	or	or	CCONJ	_	_	17	cc	_	_
-17	cursed	curse	VERB	_	_	10	conj	_	_
-18	be	be	AUX	_	_	20	cop	_	_
+17	cursed	curse	VERB	_	_	6	conj	_	_
+18	be	be	AUX	_	_	17	aux:pass	_	_
 19	the	the	DET	_	_	20	det	_	_
-20	land	land	NOUN	_	_	17	xcomp	_	_
+20	land	land	NOUN	_	_	17	nsubj:pass	_	_
 21	for	for	ADP	_	_	23	case	_	_
 22	their	their	PRON	_	_	23	nmod:poss	_	_
-23	sakes	sake	NOUN	_	_	20	nmod	_	_
+23	sakes	sake	NOUN	_	_	17	obl	_	_
 24	.	.	PUNCT	_	_	6	punct	_	_
 
 # sent_id = 59
 # text = For if I will, saith the Lord of Hosts, raise up seed unto me, I will command my people; otherwise they shall hearken unto these things.
-1	For	for	SCONJ	_	_	4	mark	_	_
-2	if	if	SCONJ	_	_	4	mark	_	_
-3	I	I	PRON	_	_	4	nsubj	_	_
-4	will	will	AUX	_	_	6	advcl	_	_
+1	For	for	SCONJ	_	_	20	mark	_	_
+2	if	if	SCONJ	_	_	12	mark	_	_
+3	I	I	PRON	_	_	12	nsubj	_	_
+4	will	will	AUX	_	_	12	aux	_	_
 5	,	,	PUNCT	_	_	4	punct	_	_
-6	saith	say	VERB	_	_	0	root	_	_
+6	saith	say	VERB	_	_	20	parataxis	_	_
 7	the	the	DET	_	_	8	det	_	_
-8	Lord	Lord	PROPN	_	_	6	nsubj	_	_
+8	Lord	Lord	PROPN	_	_	12	obj	_	_
 9	of	of	ADP	_	_	10	case	_	_
 10	Hosts	Host	PROPN	_	_	8	nmod	_	_
 11	,	,	PUNCT	_	_	12	punct	_	_
-12	raise	raise	VERB	_	_	6	ccomp	_	_
+12	raise	raise	VERB	_	_	20	advcl	_	_
 13	up	up	ADP	_	_	12	compound:prt	_	_
 14	seed	seed	NOUN	_	_	12	obj	_	_
 15	unto	to	ADP	_	_	16	case	_	_
@@ -2268,14 +2268,14 @@
 17	,	,	PUNCT	_	_	20	punct	_	_
 18	I	I	PRON	_	_	20	nsubj	_	_
 19	will	will	AUX	_	_	20	aux	_	_
-20	command	command	VERB	_	_	12	parataxis	_	_
+20	command	command	VERB	_	_	0	root	_	_
 21	my	my	PRON	_	_	22	nmod:poss	_	_
 22	people	person	NOUN	_	_	20	obj	_	_
 23	;	;	PUNCT	_	_	27	punct	_	_
 24	otherwise	otherwise	ADV	_	_	27	advmod	_	_
 25	they	they	PRON	_	_	27	nsubj	_	_
 26	shall	shall	AUX	_	_	27	aux	_	_
-27	hearken	listen	VERB	_	_	12	parataxis	_	_
+27	hearken	listen	VERB	_	_	20	parataxis	_	_
 28	unto	to	ADP	_	_	30	case	_	_
 29	these	this	DET	_	_	30	det	_	_
 30	things	thing	NOUN	_	_	27	obl	_	_
@@ -2283,8 +2283,8 @@
 
 # sent_id = 60
 # text = For behold, I, the Lord, have seen the sorrow, and heard the mourning of the daughters of my people in the land of Jerusalem, yea, and in all the lands of my people, because of the wickedness and abominations of their husbands.
-1	For	for	ADP	_	_	2	case	_	_
-2	behold	behold	NOUN	_	_	10	obl	_	_
+1	For	for	SCONJ	_	_	10	mark	_	_
+2	behold	behold	INTJ	_	_	10	discourse	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
 4	I	I	PRON	_	_	10	nsubj	_	_
 5	,	,	PUNCT	_	_	7	punct	_	_
@@ -2326,7 +2326,7 @@
 41	because	because	ADP	_	_	44	case	_	_
 42	of	of	ADP	_	_	41	fixed	_	_
 43	the	the	DET	_	_	44	det	_	_
-44	wickedness	wickedness	NOUN	_	_	36	nmod	_	_
+44	wickedness	wickedness	NOUN	_	_	10	obl	_	_
 45	and	and	CCONJ	_	_	46	cc	_	_
 46	abominations	abomination	NOUN	_	_	44	conj	_	_
 47	of	of	ADP	_	_	49	case	_	_
@@ -2344,7 +2344,7 @@
 6	,	,	PUNCT	_	_	7	punct	_	_
 7	saith	say	VERB	_	_	5	parataxis	_	_
 8	the	the	DET	_	_	9	det	_	_
-9	Lord	Lord	PROPN	_	_	7	obj	_	_
+9	Lord	Lord	PROPN	_	_	7	nsubj	_	_
 10	of	of	ADP	_	_	11	case	_	_
 11	Hosts	Host	PROPN	_	_	9	nmod	_	_
 12	,	,	PUNCT	_	_	36	punct	_	_
@@ -2362,7 +2362,7 @@
 24	which	which	PRON	_	_	27	obj	_	_
 25	I	I	PRON	_	_	27	nsubj	_	_
 26	have	have	AUX	_	_	27	aux	_	_
-27	led	lead	VERB	_	_	15	acl:relcl	_	_
+27	led	lead	VERB	_	_	22	acl:relcl	_	_
 28	out	out	ADP	_	_	31	case	_	_
 29	of	of	ADP	_	_	31	case	_	_
 30	the	the	DET	_	_	31	det	_	_
@@ -2371,7 +2371,7 @@
 33	Jerusalem	Jerusalem	PROPN	_	_	31	nmod	_	_
 34	,	,	PUNCT	_	_	15	punct	_	_
 35	shall	shall	AUX	_	_	36	aux	_	_
-36	come	come	VERB	_	_	7	ccomp	_	_
+36	come	come	VERB	_	_	5	ccomp	_	_
 37	up	up	ADP	_	_	36	compound:prt	_	_
 38	unto	to	ADP	_	_	39	case	_	_
 39	me	I	PRON	_	_	36	obl	_	_
@@ -2382,7 +2382,7 @@
 44	my	my	PRON	_	_	45	nmod:poss	_	_
 45	people	person	NOUN	_	_	42	nmod	_	_
 46	,	,	PUNCT	_	_	47	punct	_	_
-47	saith	say	VERB	_	_	7	parataxis	_	_
+47	saith	say	VERB	_	_	5	parataxis	_	_
 48	the	the	DET	_	_	49	det	_	_
 49	Lord	Lord	PROPN	_	_	47	nsubj	_	_
 50	of	of	ADP	_	_	51	case	_	_
@@ -2395,9 +2395,9 @@
 2	they	they	PRON	_	_	5	nsubj	_	_
 3	shall	shall	AUX	_	_	5	aux	_	_
 4	not	not	PART	_	_	5	advmod	_	_
-5	lead	lead	VERB	_	_	45	ccomp	_	_
+5	lead	lead	VERB	_	_	0	root	_	_
 6	away	away	ADV	_	_	5	advmod	_	_
-7	captive	captive	ADJ	_	_	9	amod	_	_
+7	captive	captive	ADJ	_	_	5	xcomp	_	_
 8	the	the	DET	_	_	9	det	_	_
 9	daughters	daughter	NOUN	_	_	5	obj	_	_
 10	of	of	ADP	_	_	12	case	_	_
@@ -2426,16 +2426,16 @@
 33	they	they	PRON	_	_	36	nsubj	_	_
 34	shall	shall	AUX	_	_	36	aux	_	_
 35	not	not	PART	_	_	36	advmod	_	_
-36	commit	commit	VERB	_	_	45	ccomp	_	_
+36	commit	commit	VERB	_	_	5	advcl	_	_
 37	whoredoms	whoredom	NOUN	_	_	36	obj	_	_
 38	,	,	PUNCT	_	_	39	punct	_	_
-39	like	like	INTJ	_	_	41	discourse	_	_
+39	like	like	ADP	_	_	41	case	_	_
 40	unto	to	ADP	_	_	41	case	_	_
 41	them	they	PRON	_	_	36	obl	_	_
 42	of	of	ADP	_	_	43	case	_	_
 43	old	old	ADJ	_	_	41	nmod	_	_
 44	,	,	PUNCT	_	_	36	punct	_	_
-45	saith	say	VERB	_	_	0	root	_	_
+45	saith	say	VERB	_	_	5	parataxis	_	_
 46	the	the	DET	_	_	47	det	_	_
 47	Lord	Lord	PROPN	_	_	45	nsubj	_	_
 48	of	of	ADP	_	_	49	case	_	_
@@ -2487,12 +2487,12 @@
 41	these	this	DET	_	_	42	det	_	_
 42	things	thing	NOUN	_	_	40	obj	_	_
 43	which	which	PRON	_	_	49	obj	_	_
-44	ye	you	PRON	_	_	45	nsubj	_	_
-45	ought	ought	AUX	_	_	42	acl:relcl	_	_
+44	ye	you	PRON	_	_	49	nsubj	_	_
+45	ought	ought	AUX	_	_	49	aux	_	_
 46	not	not	PART	_	_	49	advmod	_	_
 47	to	to	PART	_	_	49	mark	_	_
 48	have	have	AUX	_	_	49	aux	_	_
-49	done	do	VERB	_	_	45	xcomp	_	_
+49	done	do	VERB	_	_	42	acl:relcl	_	_
 50	.	.	PUNCT	_	_	9	punct	_	_
 
 # sent_id = 64
@@ -2506,7 +2506,7 @@
 7	iniquities	iniquity	NOUN	_	_	5	obj	_	_
 8	than	than	ADP	_	_	10	case	_	_
 9	the	the	DET	_	_	10	det	_	_
-10	Lamanites	Lamanites	PROPN	_	_	5	obl	_	_
+10	Lamanites	Lamanites	PROPN	_	_	6	obl	_	_
 11	,	,	PUNCT	_	_	13	punct	_	_
 12	our	our	PRON	_	_	13	nmod:poss	_	_
 13	brethren	brother	NOUN	_	_	10	appos	_	_
@@ -2653,7 +2653,7 @@
 # text = O all ye that are pure in heart, lift up your heads and receive the pleasing word of God, and feast upon his love; for ye may, if your minds are firm, forever.
 1	O	o	INTJ	_	_	10	discourse	_	_
 2	all	all	DET	_	_	3	det:predet	_	_
-3	ye	you	PRON	_	_	10	nsubj	_	_
+3	ye	you	PRON	_	_	10	vocative	_	_
 4	that	that	PRON	_	_	6	nsubj	_	_
 5	are	be	AUX	_	_	6	cop	_	_
 6	pure	pure	ADJ	_	_	3	acl:relcl	_	_
@@ -2680,24 +2680,24 @@
 27	;	;	PUNCT	_	_	30	punct	_	_
 28	for	for	SCONJ	_	_	30	mark	_	_
 29	ye	you	PRON	_	_	30	nsubj	_	_
-30	may	may	AUX	_	_	36	aux	_	_
+30	may	may	AUX	_	_	23	advcl	_	_
 31	,	,	PUNCT	_	_	30	punct	_	_
 32	if	if	SCONJ	_	_	36	mark	_	_
 33	your	your	PRON	_	_	34	nmod:poss	_	_
 34	minds	mind	NOUN	_	_	36	nsubj	_	_
 35	are	be	AUX	_	_	36	cop	_	_
-36	firm	firm	ADJ	_	_	23	advcl	_	_
+36	firm	firm	ADJ	_	_	30	advcl	_	_
 37	,	,	PUNCT	_	_	38	punct	_	_
-38	forever	forever	ADV	_	_	36	advmod	_	_
+38	forever	forever	ADV	_	_	30	advmod	_	_
 39	.	.	PUNCT	_	_	10	punct	_	_
 
 # sent_id = 70
 # text = But, wo, wo, unto you that are not pure in heart, that are filthy this day before God; for except ye repent the land is cursed for your sakes; and the Lamanites, which are not filthy like unto you, nevertheless they are cursed with a sore cursing, shall scourge you even unto destruction.
-1	But	but	CCONJ	_	_	58	cc	_	_
+1	But	but	CCONJ	_	_	8	cc	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
-3	wo	woe	INTJ	_	_	58	discourse	_	_
+3	wo	woe	INTJ	_	_	8	discourse	_	_
 4	,	,	PUNCT	_	_	3	punct	_	_
-5	wo	woe	INTJ	_	_	58	discourse	_	_
+5	wo	woe	INTJ	_	_	8	discourse	_	_
 6	,	,	PUNCT	_	_	5	punct	_	_
 7	unto	to	ADP	_	_	8	case	_	_
 8	you	you	PRON	_	_	0	root	_	_
@@ -2719,11 +2719,11 @@
 24	for	for	SCONJ	_	_	31	mark	_	_
 25	except	except	SCONJ	_	_	27	mark	_	_
 26	ye	you	PRON	_	_	27	nsubj	_	_
-27	repent	repent	VERB	_	_	18	advcl	_	_
+27	repent	repent	VERB	_	_	31	advcl	_	_
 28	the	the	DET	_	_	29	det	_	_
 29	land	land	NOUN	_	_	31	nsubj:pass	_	_
 30	is	be	AUX	_	_	31	aux:pass	_	_
-31	cursed	curse	VERB	_	_	18	conj	_	_
+31	cursed	curse	VERB	_	_	8	advcl	_	_
 32	for	for	ADP	_	_	34	case	_	_
 33	your	your	PRON	_	_	34	nmod:poss	_	_
 34	sakes	sake	NOUN	_	_	31	obl	_	_
@@ -2743,7 +2743,7 @@
 48	nevertheless	nevertheless	ADV	_	_	51	advmod	_	_
 49	they	they	PRON	_	_	51	nsubj:pass	_	_
 50	are	be	AUX	_	_	51	aux:pass	_	_
-51	cursed	curse	VERB	_	_	31	conj	_	_
+51	cursed	curse	VERB	_	_	58	parataxis	_	_
 52	with	with	ADP	_	_	55	case	_	_
 53	a	a	DET	_	_	55	det	_	_
 54	sore	sore	ADJ	_	_	55	amod	_	_
@@ -2771,7 +2771,7 @@
 10	repent	repent	VERB	_	_	13	advcl	_	_
 11	they	they	PRON	_	_	13	nsubj	_	_
 12	shall	shall	AUX	_	_	13	aux	_	_
-13	possess	possess	VERB	_	_	5	ccomp	_	_
+13	possess	possess	VERB	_	_	3	acl	_	_
 14	the	the	DET	_	_	15	det	_	_
 15	land	land	NOUN	_	_	13	obj	_	_
 16	of	of	ADP	_	_	18	case	_	_
@@ -2779,8 +2779,8 @@
 18	inheritance	inheritance	NOUN	_	_	15	nmod	_	_
 19	,	,	PUNCT	_	_	25	punct	_	_
 20	and	and	CCONJ	_	_	25	cc	_	_
-21	the	the	DET	_	_	22	det	_	_
-22	Lord	Lord	PROPN	_	_	25	nsubj	_	_
+21	the	the	DET	_	_	23	det	_	_
+22	Lord	Lord	PROPN	_	_	23	compound	_	_
 23	God	God	PROPN	_	_	25	nsubj	_	_
 24	will	will	AUX	_	_	25	aux	_	_
 25	lead	lead	VERB	_	_	13	conj	_	_
@@ -2800,7 +2800,7 @@
 3	the	the	DET	_	_	4	det	_	_
 4	Lamanites	Lamanites	PROPN	_	_	27	nsubj	_	_
 5	your	your	PRON	_	_	6	nmod:poss	_	_
-6	brethren	brother	NOUN	_	_	27	nsubj	_	_
+6	brethren	brother	NOUN	_	_	4	appos	_	_
 7	,	,	PUNCT	_	_	10	punct	_	_
 8	whom	whom	PRON	_	_	10	obj	_	_
 9	ye	you	PRON	_	_	10	nsubj	_	_
@@ -2838,33 +2838,33 @@
 41	,	,	PUNCT	_	_	44	punct	_	_
 42	which	which	PRON	_	_	44	nsubj:pass	_	_
 43	was	be	AUX	_	_	44	aux:pass	_	_
-44	given	give	VERB	_	_	40	acl:relcl	_	_
+44	given	give	VERB	_	_	37	acl:relcl	_	_
 45	unto	to	ADP	_	_	47	case	_	_
 46	our	our	PRON	_	_	47	nmod:poss	_	_
 47	father	father	NOUN	_	_	44	obl	_	_
 48	--	--	PUNCT	_	_	57	punct	_	_
-49	that	that	SCONJ	_	_	57	mark	_	_
-50	they	they	PRON	_	_	53	nsubj	_	_
-51	should	should	AUX	_	_	53	aux	_	_
-52	have	have	AUX	_	_	53	aux	_	_
-53	save	save	VERB	_	_	57	parataxis	_	_
-54	it	it	PRON	_	_	53	obj	_	_
+49	that	that	SCONJ	_	_	52	mark	_	_
+50	they	they	PRON	_	_	52	nsubj	_	_
+51	should	should	AUX	_	_	52	aux	_	_
+52	have	have	VERB	_	_	37	acl	_	_
+53	save	save	SCONJ	_	_	57	mark	_	_
+54	it	it	PRON	_	_	57	nsubj	_	_
 55	were	be	AUX	_	_	57	cop	_	_
 56	one	one	NUM	_	_	57	nummod	_	_
-57	wife	wife	NOUN	_	_	44	conj	_	_
+57	wife	wife	NOUN	_	_	52	advcl	_	_
 58	,	,	PUNCT	_	_	63	punct	_	_
 59	and	and	CCONJ	_	_	63	cc	_	_
-60	concubines	concubine	NOUN	_	_	57	conj	_	_
+60	concubines	concubine	NOUN	_	_	63	dislocated	_	_
 61	they	they	PRON	_	_	63	nsubj	_	_
 62	should	should	AUX	_	_	63	aux	_	_
-63	have	have	VERB	_	_	57	conj	_	_
+63	have	have	VERB	_	_	52	conj	_	_
 64	none	none	PRON	_	_	63	obj	_	_
 65	,	,	PUNCT	_	_	70	punct	_	_
 66	and	and	CCONJ	_	_	70	cc	_	_
 67	there	there	PRON	_	_	70	expl	_	_
 68	should	should	AUX	_	_	70	aux	_	_
 69	not	not	PART	_	_	70	advmod	_	_
-70	be	be	VERB	_	_	57	conj	_	_
+70	be	be	VERB	_	_	52	conj	_	_
 71	whoredoms	whoredom	NOUN	_	_	70	nsubj	_	_
 72	committed	commit	VERB	_	_	71	acl	_	_
 73	among	among	ADP	_	_	74	case	_	_
@@ -2873,13 +2873,13 @@
 
 # sent_id = 73
 # text = And now, this commandment they observe to keep; wherefore, because of this observance, in keeping this commandment, the Lord God will not destroy them, but will be merciful unto them; and one day they shall become a blessed people.
-1	And	and	CCONJ	_	_	28	cc	_	_
-2	now	now	ADV	_	_	28	advmod	_	_
+1	And	and	CCONJ	_	_	7	cc	_	_
+2	now	now	ADV	_	_	7	advmod	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
 4	this	this	DET	_	_	5	det	_	_
-5	commandment	commandment	NOUN	_	_	28	nsubj:outer	_	_
+5	commandment	commandment	NOUN	_	_	9	obj	_	_
 6	they	they	PRON	_	_	7	nsubj	_	_
-7	observe	observe	VERB	_	_	5	acl:relcl	_	_
+7	observe	observe	VERB	_	_	0	root	_	_
 8	to	to	PART	_	_	9	mark	_	_
 9	keep	keep	VERB	_	_	7	xcomp	_	_
 10	;	;	PUNCT	_	_	11	punct	_	_
@@ -2900,7 +2900,7 @@
 25	God	God	PROPN	_	_	28	nsubj	_	_
 26	will	will	AUX	_	_	28	aux	_	_
 27	not	not	PART	_	_	28	advmod	_	_
-28	destroy	destroy	VERB	_	_	0	root	_	_
+28	destroy	destroy	VERB	_	_	7	parataxis	_	_
 29	them	they	PRON	_	_	28	obj	_	_
 30	,	,	PUNCT	_	_	34	punct	_	_
 31	but	but	CCONJ	_	_	34	cc	_	_
@@ -2972,8 +2972,8 @@
 47	better	good	ADJ	_	_	38	parataxis	_	_
 48	are	be	AUX	_	_	47	cop	_	_
 49	you	you	PRON	_	_	47	nsubj	_	_
-50	than	than	SCONJ	_	_	55	mark	_	_
-51	they	they	PRON	_	_	55	reparandum	_	_
+50	than	than	ADP	_	_	51	case	_	_
+51	they	they	PRON	_	_	47	obl	_	_
 52	,	,	PUNCT	_	_	51	punct	_	_
 53	in	in	ADP	_	_	55	case	_	_
 54	the	the	DET	_	_	55	det	_	_
@@ -2992,11 +2992,11 @@
 4	,	,	PUNCT	_	_	3	punct	_	_
 5	I	I	PRON	_	_	6	nsubj	_	_
 6	fear	fear	VERB	_	_	0	root	_	_
-7	that	that	SCONJ	_	_	11	mark	_	_
+7	that	that	SCONJ	_	_	20	mark	_	_
 8	unless	unless	SCONJ	_	_	11	mark	_	_
 9	ye	you	PRON	_	_	11	nsubj	_	_
 10	shall	shall	AUX	_	_	11	aux	_	_
-11	repent	repent	VERB	_	_	6	ccomp	_	_
+11	repent	repent	VERB	_	_	20	advcl	_	_
 12	of	of	ADP	_	_	14	case	_	_
 13	your	your	PRON	_	_	14	nmod:poss	_	_
 14	sins	sin	NOUN	_	_	11	obl	_	_
@@ -3005,7 +3005,7 @@
 17	skins	skin	NOUN	_	_	20	nsubj	_	_
 18	will	will	AUX	_	_	20	aux	_	_
 19	be	be	AUX	_	_	20	cop	_	_
-20	whiter	whit	ADJ	_	_	11	ccomp	_	_
+20	whiter	whit	ADJ	_	_	6	ccomp	_	_
 21	than	than	ADP	_	_	22	case	_	_
 22	yours	your	PRON	_	_	20	obl	_	_
 23	,	,	PUNCT	_	_	28	punct	_	_
@@ -3025,12 +3025,12 @@
 
 # sent_id = 76
 # text = Wherefore, a commandment I give unto you, which is the word of God, that ye revile no more against them because of the darkness of their skins; neither shall ye revile against them because of their filthiness; but ye shall remember your own filthiness, and remember that their filthiness came because of their fathers.
-1	Wherefore	so	ADV	_	_	4	discourse	_	_
+1	Wherefore	so	ADV	_	_	6	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	a	a	DET	_	_	4	det	_	_
-4	commandment	commandment	NOUN	_	_	0	root	_	_
+4	commandment	commandment	NOUN	_	_	6	obj	_	_
 5	I	I	PRON	_	_	6	nsubj	_	_
-6	give	give	VERB	_	_	4	acl:relcl	_	_
+6	give	give	VERB	_	_	0	root	_	_
 7	unto	to	ADP	_	_	8	case	_	_
 8	you	you	PRON	_	_	6	obl	_	_
 9	,	,	PUNCT	_	_	13	punct	_	_
@@ -3043,9 +3043,9 @@
 16	,	,	PUNCT	_	_	19	punct	_	_
 17	that	that	SCONJ	_	_	19	mark	_	_
 18	ye	you	PRON	_	_	19	nsubj	_	_
-19	revile	revile	VERB	_	_	4	ccomp	_	_
+19	revile	revile	VERB	_	_	4	acl	_	_
 20	no	no	ADV	_	_	21	advmod	_	_
-21	more	more	ADJ	_	_	19	obj	_	_
+21	more	more	ADV	_	_	19	advmod	_	_
 22	against	against	ADP	_	_	23	case	_	_
 23	them	they	PRON	_	_	19	obl	_	_
 24	because	because	ADP	_	_	27	case	_	_
@@ -3056,10 +3056,10 @@
 29	their	their	PRON	_	_	30	nmod:poss	_	_
 30	skins	skin	NOUN	_	_	27	nmod	_	_
 31	;	;	PUNCT	_	_	35	punct	_	_
-32	neither	neither	CCONJ	_	_	35	advmod	_	_
+32	neither	neither	CCONJ	_	_	35	cc	_	_
 33	shall	shall	AUX	_	_	35	aux	_	_
 34	ye	you	PRON	_	_	35	nsubj	_	_
-35	revile	revile	VERB	_	_	19	parataxis	_	_
+35	revile	revile	VERB	_	_	19	conj	_	_
 36	against	against	ADP	_	_	37	case	_	_
 37	them	they	PRON	_	_	35	obl	_	_
 38	because	because	ADP	_	_	41	case	_	_
@@ -3070,7 +3070,7 @@
 43	but	but	CCONJ	_	_	46	cc	_	_
 44	ye	you	PRON	_	_	46	nsubj	_	_
 45	shall	shall	AUX	_	_	46	aux	_	_
-46	remember	remember	VERB	_	_	35	conj	_	_
+46	remember	remember	VERB	_	_	19	conj	_	_
 47	your	your	PRON	_	_	49	nmod:poss	_	_
 48	own	own	ADJ	_	_	49	amod	_	_
 49	filthiness	filthiness	NOUN	_	_	46	obj	_	_
@@ -3089,7 +3089,7 @@
 
 # sent_id = 77
 # text = Wherefore, ye shall remember your children, how that ye have grieved their hearts because of the example that ye have set before them; and also, remember that ye may, because of your filthiness, bring your children unto destruction, and their sins be heaped upon your heads at the last day.
-1	Wherefore	so	ADV	_	_	5	discourse	_	_
+1	Wherefore	so	ADV	_	_	5	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	ye	you	PRON	_	_	5	nsubj	_	_
 4	shall	shall	AUX	_	_	5	aux	_	_
@@ -3159,15 +3159,15 @@
 7	my	my	PRON	_	_	8	nmod:poss	_	_
 8	words	word	NOUN	_	_	5	obl	_	_
 9	;	;	PUNCT	_	_	10	punct	_	_
-10	arouse	arouse	VERB	_	_	5	parataxis	_	_
+10	arouse	arouse	VERB	_	_	5	conj	_	_
 11	the	the	DET	_	_	12	det	_	_
 12	faculties	faculty	NOUN	_	_	10	obj	_	_
 13	of	of	ADP	_	_	15	case	_	_
 14	your	your	PRON	_	_	15	nmod:poss	_	_
 15	souls	soul	NOUN	_	_	12	nmod	_	_
 16	;	;	PUNCT	_	_	17	punct	_	_
-17	shake	shake	VERB	_	_	5	parataxis	_	_
-18	yourselves	yourselves	PRON	_	_	17	iobj	_	_
+17	shake	shake	VERB	_	_	5	conj	_	_
+18	yourselves	yourselves	PRON	_	_	17	obj	_	_
 19	that	that	SCONJ	_	_	22	mark	_	_
 20	ye	you	PRON	_	_	22	nsubj	_	_
 21	may	may	AUX	_	_	22	aux	_	_
@@ -3210,7 +3210,7 @@
 58	is	be	AUX	_	_	61	cop	_	_
 59	the	the	DET	_	_	61	det	_	_
 60	second	second	ADJ	_	_	61	amod	_	_
-61	death	death	NOUN	_	_	54	acl:relcl	_	_
+61	death	death	NOUN	_	_	52	acl:relcl	_	_
 62	.	.	PUNCT	_	_	5	punct	_	_
 
 # sent_id = 79
@@ -3268,7 +3268,7 @@
 11	,	,	PUNCT	_	_	14	punct	_	_
 12	which	which	PRON	_	_	14	nsubj	_	_
 13	now	now	ADV	_	_	14	advmod	_	_
-14	began	begin	VERB	_	_	7	acl:relcl	_	_
+14	began	begin	VERB	_	_	10	acl:relcl	_	_
 15	to	to	PART	_	_	17	mark	_	_
 16	be	be	AUX	_	_	17	cop	_	_
 17	numerous	numerous	ADJ	_	_	14	xcomp	_	_
@@ -3293,17 +3293,17 @@
 36	larger	large	ADJ	_	_	37	amod	_	_
 37	plates	plate	NOUN	_	_	33	obl	_	_
 38	,	,	PUNCT	_	_	41	punct	_	_
-39	and	and	CCONJ	_	_	33	cc	_	_
+39	and	and	CCONJ	_	_	41	cc	_	_
 40	their	their	PRON	_	_	41	nmod:poss	_	_
-41	wars	war	NOUN	_	_	37	conj	_	_
+41	wars	war	NOUN	_	_	28	conj	_	_
 42	,	,	PUNCT	_	_	45	punct	_	_
 43	and	and	CCONJ	_	_	45	cc	_	_
 44	their	their	PRON	_	_	45	nmod:poss	_	_
-45	contentions	contention	NOUN	_	_	37	conj	_	_
+45	contentions	contention	NOUN	_	_	28	conj	_	_
 46	,	,	PUNCT	_	_	49	punct	_	_
 47	and	and	CCONJ	_	_	49	cc	_	_
 48	the	the	DET	_	_	49	det	_	_
-49	reigns	reign	NOUN	_	_	37	conj	_	_
+49	reigns	reign	NOUN	_	_	28	conj	_	_
 50	of	of	ADP	_	_	52	case	_	_
 51	their	their	PRON	_	_	52	nmod:poss	_	_
 52	kings	king	NOUN	_	_	49	nmod	_	_
@@ -3346,7 +3346,7 @@
 
 # sent_id = 83
 # text = Now behold, it came to pass that I, Jacob, having ministered much unto my people in word, (and I cannot write but a little of my words, because of the difficulty of engraving our words upon plates) and we know that the things which we write upon plates must remain;
-1	Now	now	ADV	_	_	2	advmod	_	_
+1	Now	now	ADV	_	_	5	advmod	_	_
 2	behold	behold	INTJ	_	_	5	discourse	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
 4	it	it	PRON	_	_	5	expl	_	_
@@ -3360,7 +3360,7 @@
 12	,	,	PUNCT	_	_	9	punct	_	_
 13	having	have	AUX	_	_	14	aux	_	_
 14	ministered	minister	VERB	_	_	7	ccomp	_	_
-15	much	much	ADJ	_	_	14	obj	_	_
+15	much	much	ADV	_	_	14	advmod	_	_
 16	unto	to	ADP	_	_	18	case	_	_
 17	my	my	PRON	_	_	18	nmod:poss	_	_
 18	people	person	NOUN	_	_	14	obl	_	_
@@ -3373,9 +3373,9 @@
 25	can	can	AUX	_	_	27	aux	_	_
 26	not	not	PART	_	_	27	advmod	_	_
 27	write	write	VERB	_	_	5	conj	_	_
-28	but	but	CCONJ	_	_	30	cc	_	_
+28	but	but	ADV	_	_	30	advmod	_	_
 29	a	a	DET	_	_	30	det	_	_
-30	little	little	ADJ	_	_	27	obl:unmarked	_	_
+30	little	little	ADJ	_	_	27	obj	_	_
 31	of	of	ADP	_	_	33	case	_	_
 32	my	my	PRON	_	_	33	nmod:poss	_	_
 33	words	word	NOUN	_	_	30	nmod	_	_
@@ -3410,21 +3410,21 @@
 # text = But whatsoever things we write upon anything save it be upon plates must perish and vanish away; but we can write a few words upon plates, which will give our children, and also our beloved brethren, a small degree of knowledge concerning us, or concerning their fathers--
 1	But	but	CCONJ	_	_	14	cc	_	_
 2	whatsoever	whatsoever	DET	_	_	3	det	_	_
-3	things	thing	NOUN	_	_	14	nsubj:outer	_	_
+3	things	thing	NOUN	_	_	14	nsubj	_	_
 4	we	we	PRON	_	_	5	nsubj	_	_
 5	write	write	VERB	_	_	3	acl:relcl	_	_
 6	upon	upon	ADP	_	_	7	case	_	_
 7	anything	anything	PRON	_	_	5	obl	_	_
-8	save	save	ADP	_	_	9	case	_	_
-9	it	it	PRON	_	_	5	obl	_	_
-10	be	be	AUX	_	_	14	cop	_	_
+8	save	save	SCONJ	_	_	12	mark	_	_
+9	it	it	PRON	_	_	12	nsubj	_	_
+10	be	be	AUX	_	_	12	cop	_	_
 11	upon	upon	ADP	_	_	12	case	_	_
-12	plates	plate	NOUN	_	_	14	obl	_	_
+12	plates	plate	NOUN	_	_	5	advcl	_	_
 13	must	must	AUX	_	_	14	aux	_	_
 14	perish	perish	VERB	_	_	0	root	_	_
 15	and	and	CCONJ	_	_	16	cc	_	_
 16	vanish	vanish	VERB	_	_	14	conj	_	_
-17	away	away	ADV	_	_	14	advmod	_	_
+17	away	away	ADV	_	_	16	advmod	_	_
 18	;	;	PUNCT	_	_	22	punct	_	_
 19	but	but	CCONJ	_	_	22	cc	_	_
 20	we	we	PRON	_	_	22	nsubj	_	_
@@ -3440,7 +3440,7 @@
 30	will	will	AUX	_	_	31	aux	_	_
 31	give	give	VERB	_	_	27	acl:relcl	_	_
 32	our	our	PRON	_	_	33	nmod:poss	_	_
-33	children	child	NOUN	_	_	31	obj	_	_
+33	children	child	NOUN	_	_	31	iobj	_	_
 34	,	,	PUNCT	_	_	39	punct	_	_
 35	and	and	CCONJ	_	_	39	cc	_	_
 36	also	also	ADV	_	_	39	advmod	_	_
@@ -3450,7 +3450,7 @@
 40	,	,	PUNCT	_	_	43	punct	_	_
 41	a	a	DET	_	_	43	det	_	_
 42	small	small	ADJ	_	_	43	amod	_	_
-43	degree	degree	NOUN	_	_	39	appos	_	_
+43	degree	degree	NOUN	_	_	31	obj	_	_
 44	of	of	ADP	_	_	45	case	_	_
 45	knowledge	knowledge	NOUN	_	_	43	nmod	_	_
 46	concerning	concern	VERB	_	_	47	case	_	_
@@ -3483,7 +3483,7 @@
 17	upon	upon	ADP	_	_	18	case	_	_
 18	plates	plate	NOUN	_	_	14	obl	_	_
 19	,	,	PUNCT	_	_	20	punct	_	_
-20	hoping	hope	VERB	_	_	7	advcl	_	_
+20	hoping	hope	VERB	_	_	11	advcl	_	_
 21	that	that	SCONJ	_	_	29	mark	_	_
 22	our	our	PRON	_	_	24	nmod:poss	_	_
 23	beloved	beloved	ADJ	_	_	24	amod	_	_
@@ -3499,13 +3499,13 @@
 33	hearts	heart	NOUN	_	_	29	obl	_	_
 34	,	,	PUNCT	_	_	36	punct	_	_
 35	and	and	CCONJ	_	_	36	cc	_	_
-36	look	look	VERB	_	_	7	conj	_	_
+36	look	look	VERB	_	_	29	conj	_	_
 37	upon	upon	ADP	_	_	38	case	_	_
 38	them	they	PRON	_	_	36	obl	_	_
 39	that	that	SCONJ	_	_	42	mark	_	_
 40	they	they	PRON	_	_	42	nsubj	_	_
 41	may	may	AUX	_	_	42	aux	_	_
-42	learn	learn	VERB	_	_	36	ccomp	_	_
+42	learn	learn	VERB	_	_	36	advcl	_	_
 43	with	with	ADP	_	_	44	case	_	_
 44	joy	joy	NOUN	_	_	42	obl	_	_
 45	and	and	CCONJ	_	_	48	cc	_	_
@@ -3513,19 +3513,19 @@
 47	with	with	ADP	_	_	48	case	_	_
 48	sorrow	sorrow	NOUN	_	_	44	conj	_	_
 49	,	,	PUNCT	_	_	52	punct	_	_
-50	neither	neither	CCONJ	_	_	52	cc:preconj	_	_
+50	neither	neither	CCONJ	_	_	52	cc	_	_
 51	with	with	ADP	_	_	52	case	_	_
-52	contempt	contempt	NOUN	_	_	48	nmod	_	_
+52	contempt	contempt	NOUN	_	_	44	conj	_	_
 53	,	,	PUNCT	_	_	57	punct	_	_
 54	concerning	concern	VERB	_	_	57	case	_	_
 55	their	their	PRON	_	_	57	nmod:poss	_	_
 56	first	first	ADJ	_	_	57	amod	_	_
-57	parents	parent	NOUN	_	_	52	nmod	_	_
+57	parents	parent	NOUN	_	_	42	obl	_	_
 58	.	.	PUNCT	_	_	7	punct	_	_
 
 # sent_id = 86
 # text = For, for this intent have we written these things, that they may know that we knew of Christ, and we had a hope of his glory many hundred years before his coming; and not only we ourselves had a hope of his glory, but also all the holy prophets which were before us.
-1	For	for	ADP	_	_	8	mark	_	_
+1	For	for	SCONJ	_	_	8	mark	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	for	for	ADP	_	_	5	case	_	_
 4	this	this	DET	_	_	5	det	_	_
@@ -3539,7 +3539,7 @@
 12	that	that	SCONJ	_	_	15	mark	_	_
 13	they	they	PRON	_	_	15	nsubj	_	_
 14	may	may	AUX	_	_	15	aux	_	_
-15	know	know	VERB	_	_	8	ccomp	_	_
+15	know	know	VERB	_	_	8	advcl	_	_
 16	that	that	SCONJ	_	_	18	mark	_	_
 17	we	we	PRON	_	_	18	nsubj	_	_
 18	knew	know	VERB	_	_	15	ccomp	_	_
@@ -3548,7 +3548,7 @@
 21	,	,	PUNCT	_	_	24	punct	_	_
 22	and	and	CCONJ	_	_	24	cc	_	_
 23	we	we	PRON	_	_	24	nsubj	_	_
-24	had	have	VERB	_	_	8	conj	_	_
+24	had	have	VERB	_	_	18	conj	_	_
 25	a	a	DET	_	_	26	det	_	_
 26	hope	hope	NOUN	_	_	24	obj	_	_
 27	of	of	ADP	_	_	29	case	_	_
@@ -3559,7 +3559,7 @@
 32	years	year	NOUN	_	_	24	obl:unmarked	_	_
 33	before	before	SCONJ	_	_	35	mark	_	_
 34	his	his	PRON	_	_	35	nsubj	_	_
-35	coming	come	VERB	_	_	42	advcl	_	_
+35	coming	come	VERB	_	_	24	advcl	_	_
 36	;	;	PUNCT	_	_	42	punct	_	_
 37	and	and	CCONJ	_	_	42	cc	_	_
 38	not	not	PART	_	_	42	advmod	_	_
@@ -3578,7 +3578,7 @@
 51	all	all	DET	_	_	54	det:predet	_	_
 52	the	the	DET	_	_	54	det	_	_
 53	holy	holy	ADJ	_	_	54	amod	_	_
-54	prophets	prophet	NOUN	_	_	44	conj	_	_
+54	prophets	prophet	NOUN	_	_	40	conj	_	_
 55	which	which	PRON	_	_	58	nsubj	_	_
 56	were	be	AUX	_	_	58	cop	_	_
 57	before	before	ADP	_	_	58	case	_	_
@@ -3633,9 +3633,9 @@
 17	him	he	PRON	_	_	13	obl	_	_
 18	;	;	PUNCT	_	_	25	punct	_	_
 19	and	and	CCONJ	_	_	25	cc	_	_
-20	for	for	ADP	_	_	21	case	_	_
-21	this	this	PRON	_	_	25	obl	_	_
-22	cause	cause	SCONJ	_	_	25	mark	_	_
+20	for	for	ADP	_	_	22	case	_	_
+21	this	this	DET	_	_	22	det	_	_
+22	cause	cause	NOUN	_	_	25	obl	_	_
 23	it	it	PRON	_	_	25	nsubj:pass	_	_
 24	is	be	AUX	_	_	25	aux:pass	_	_
 25	sanctified	sanctify	VERB	_	_	6	conj	_	_
@@ -3718,12 +3718,12 @@
 32	becometh	become	VERB	_	_	4	conj	_	_
 33	unshaken	unshaken	ADJ	_	_	32	xcomp	_	_
 34	,	,	PUNCT	_	_	35	punct	_	_
-35	insomuch	insomuch	ADJ	_	_	32	advmod	_	_
-36	that	that	SCONJ	_	_	40	mark	_	_
+35	insomuch	insomuch	SCONJ	_	_	40	mark	_	_
+36	that	that	SCONJ	_	_	35	fixed	_	_
 37	we	we	PRON	_	_	40	nsubj	_	_
 38	truly	truly	ADV	_	_	40	advmod	_	_
 39	can	can	AUX	_	_	40	aux	_	_
-40	command	command	VERB	_	_	35	ccomp	_	_
+40	command	command	VERB	_	_	32	advcl	_	_
 41	in	in	ADP	_	_	43	case	_	_
 42	the	the	DET	_	_	43	det	_	_
 43	name	name	NOUN	_	_	40	obl	_	_
@@ -3738,11 +3738,11 @@
 52	,	,	PUNCT	_	_	55	punct	_	_
 53	or	or	CCONJ	_	_	55	cc	_	_
 54	the	the	DET	_	_	55	det	_	_
-55	mountains	mountain	NOUN	_	_	51	conj	_	_
+55	mountains	mountain	NOUN	_	_	49	conj	_	_
 56	,	,	PUNCT	_	_	59	punct	_	_
 57	or	or	CCONJ	_	_	59	cc	_	_
 58	the	the	DET	_	_	59	det	_	_
-59	waves	wave	NOUN	_	_	55	conj	_	_
+59	waves	wave	NOUN	_	_	49	conj	_	_
 60	of	of	ADP	_	_	62	case	_	_
 61	the	the	DET	_	_	62	det	_	_
 62	sea	sea	NOUN	_	_	59	nmod	_	_
@@ -3762,7 +3762,7 @@
 10	that	that	SCONJ	_	_	13	mark	_	_
 11	we	we	PRON	_	_	13	nsubj	_	_
 12	may	may	AUX	_	_	13	aux	_	_
-13	know	know	VERB	_	_	9	acl	_	_
+13	know	know	VERB	_	_	6	advcl	_	_
 14	that	that	SCONJ	_	_	19	mark	_	_
 15	it	it	PRON	_	_	19	nsubj	_	_
 16	is	be	AUX	_	_	19	cop	_	_
@@ -3785,21 +3785,21 @@
 33	have	have	VERB	_	_	19	ccomp	_	_
 34	power	power	NOUN	_	_	33	obj	_	_
 35	to	to	PART	_	_	36	mark	_	_
-36	do	do	VERB	_	_	33	advcl	_	_
+36	do	do	VERB	_	_	34	acl	_	_
 37	these	this	DET	_	_	38	det	_	_
 38	things	thing	NOUN	_	_	36	obj	_	_
 39	.	.	PUNCT	_	_	6	punct	_	_
 
 # sent_id = 91
 # text = Behold, great and marvelous are the works of the Lord.
-1	Behold	behold	INTJ	_	_	8	discourse	_	_
+1	Behold	behold	INTJ	_	_	3	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
-3	great	great	ADJ	_	_	8	nsubj	_	_
+3	great	great	ADJ	_	_	0	root	_	_
 4	and	and	CCONJ	_	_	5	cc	_	_
 5	marvelous	marvelous	ADJ	_	_	3	conj	_	_
-6	are	be	AUX	_	_	8	cop	_	_
+6	are	be	AUX	_	_	3	cop	_	_
 7	the	the	DET	_	_	8	det	_	_
-8	works	work	NOUN	_	_	0	root	_	_
+8	works	work	NOUN	_	_	3	nsubj	_	_
 9	of	of	ADP	_	_	11	case	_	_
 10	the	the	DET	_	_	11	det	_	_
 11	Lord	Lord	PROPN	_	_	8	nmod	_	_
@@ -3841,19 +3841,19 @@
 5	of	of	ADP	_	_	7	case	_	_
 6	his	his	PRON	_	_	7	nmod:poss	_	_
 7	ways	way	NOUN	_	_	4	obl	_	_
-8	save	save	VERB	_	_	11	mark	_	_
+8	save	save	SCONJ	_	_	11	mark	_	_
 9	it	it	PRON	_	_	11	nsubj:pass	_	_
 10	be	be	AUX	_	_	11	aux:pass	_	_
-11	revealed	reveal	VERB	_	_	4	ccomp	_	_
+11	revealed	reveal	VERB	_	_	4	advcl	_	_
 12	unto	to	ADP	_	_	13	case	_	_
 13	him	he	PRON	_	_	11	obl	_	_
 14	;	;	PUNCT	_	_	19	punct	_	_
 15	wherefore	so	ADV	_	_	19	advmod	_	_
 16	,	,	PUNCT	_	_	15	punct	_	_
-17	brethren	brother	NOUN	_	_	19	nsubj	_	_
+17	brethren	brother	NOUN	_	_	19	vocative	_	_
 18	,	,	PUNCT	_	_	17	punct	_	_
 19	despise	despise	VERB	_	_	4	parataxis	_	_
-20	not	not	PART	_	_	22	advmod	_	_
+20	not	not	PART	_	_	19	advmod	_	_
 21	the	the	DET	_	_	22	det	_	_
 22	revelations	revelation	NOUN	_	_	19	obj	_	_
 23	of	of	ADP	_	_	24	case	_	_
@@ -3862,8 +3862,8 @@
 
 # sent_id = 94
 # text = For behold, by the power of his word man came upon the face of the earth, which earth was created by the power of his word.
-1	For	for	ADP	_	_	2	case	_	_
-2	behold	behold	NOUN	_	_	11	obl	_	_
+1	For	for	SCONJ	_	_	11	mark	_	_
+2	behold	behold	INTJ	_	_	11	discourse	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
 4	by	by	ADP	_	_	6	case	_	_
 5	the	the	DET	_	_	6	det	_	_
@@ -3883,7 +3883,7 @@
 19	which	which	DET	_	_	20	det	_	_
 20	earth	earth	NOUN	_	_	22	nsubj:pass	_	_
 21	was	be	AUX	_	_	22	aux:pass	_	_
-22	created	create	VERB	_	_	14	acl:relcl	_	_
+22	created	create	VERB	_	_	17	acl:relcl	_	_
 23	by	by	ADP	_	_	25	case	_	_
 24	the	the	DET	_	_	25	det	_	_
 25	power	power	NOUN	_	_	22	obl:agent	_	_
@@ -3905,7 +3905,7 @@
 9	and	and	CCONJ	_	_	12	cc	_	_
 10	the	the	DET	_	_	11	det	_	_
 11	world	world	NOUN	_	_	12	nsubj	_	_
-12	was	be	AUX	_	_	6	conj	_	_
+12	was	be	VERB	_	_	8	conj	_	_
 13	,	,	PUNCT	_	_	16	punct	_	_
 14	and	and	CCONJ	_	_	16	cc	_	_
 15	to	to	PART	_	_	16	mark	_	_
@@ -3950,7 +3950,7 @@
 # text = Wherefore, brethren, seek not to counsel the Lord, but to take counsel from his hand.
 1	Wherefore	so	ADV	_	_	5	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
-3	brethren	brother	NOUN	_	_	5	nsubj	_	_
+3	brethren	brother	NOUN	_	_	5	vocative	_	_
 4	,	,	PUNCT	_	_	3	punct	_	_
 5	seek	seek	VERB	_	_	0	root	_	_
 6	not	not	PART	_	_	8	advmod	_	_
@@ -3970,11 +3970,11 @@
 
 # sent_id = 97
 # text = For behold, ye yourselves know that he counseleth in wisdom, and in justice, and in great mercy, over all his works.
-1	For	for	ADP	_	_	2	case	_	_
-2	behold	behold	NOUN	_	_	6	obl	_	_
+1	For	for	SCONJ	_	_	6	mark	_	_
+2	behold	behold	INTJ	_	_	6	discourse	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
 4	ye	you	PRON	_	_	6	nsubj	_	_
-5	yourselves	yourselves	PRON	_	_	6	nsubj	_	_
+5	yourselves	yourselves	PRON	_	_	4	nmod:unmarked	_	_
 6	know	know	VERB	_	_	0	root	_	_
 7	that	that	SCONJ	_	_	9	mark	_	_
 8	he	he	PRON	_	_	9	nsubj	_	_
@@ -3989,12 +3989,12 @@
 17	and	and	CCONJ	_	_	20	cc	_	_
 18	in	in	ADP	_	_	20	case	_	_
 19	great	great	ADJ	_	_	20	amod	_	_
-20	mercy	mercy	NOUN	_	_	25	nmod	_	_
+20	mercy	mercy	NOUN	_	_	11	conj	_	_
 21	,	,	PUNCT	_	_	25	punct	_	_
 22	over	over	ADP	_	_	25	case	_	_
 23	all	all	DET	_	_	25	det:predet	_	_
 24	his	his	PRON	_	_	25	nmod:poss	_	_
-25	works	work	NOUN	_	_	15	conj	_	_
+25	works	work	NOUN	_	_	9	obl	_	_
 26	.	.	PUNCT	_	_	6	punct	_	_
 
 # sent_id = 98
@@ -4002,7 +4002,7 @@
 1	Wherefore	so	ADV	_	_	7	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	beloved	beloved	VERB	_	_	4	amod	_	_
-4	brethren	brother	NOUN	_	_	7	nsubj:pass	_	_
+4	brethren	brother	NOUN	_	_	7	vocative	_	_
 5	,	,	PUNCT	_	_	4	punct	_	_
 6	be	be	AUX	_	_	7	aux:pass	_	_
 7	reconciled	reconcile	VERB	_	_	0	root	_	_
@@ -4055,7 +4055,7 @@
 54	faith	faith	NOUN	_	_	53	obj	_	_
 55	,	,	PUNCT	_	_	57	punct	_	_
 56	and	and	CCONJ	_	_	57	cc	_	_
-57	obtained	obtain	VERB	_	_	42	conj	_	_
+57	obtained	obtain	VERB	_	_	53	conj	_	_
 58	a	a	DET	_	_	60	det	_	_
 59	good	good	ADJ	_	_	60	amod	_	_
 60	hope	hope	NOUN	_	_	57	obj	_	_
@@ -4077,10 +4077,10 @@
 1	And	and	CCONJ	_	_	6	cc	_	_
 2	now	now	ADV	_	_	6	advmod	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
-4	beloved	beloved	ADJ	_	_	6	advmod	_	_
+4	beloved	beloved	ADJ	_	_	6	vocative	_	_
 5	,	,	PUNCT	_	_	4	punct	_	_
 6	marvel	marvel	VERB	_	_	0	root	_	_
-7	not	not	PART	_	_	10	advmod	_	_
+7	not	not	PART	_	_	6	advmod	_	_
 8	that	that	SCONJ	_	_	10	mark	_	_
 9	I	I	PRON	_	_	10	nsubj	_	_
 10	tell	tell	VERB	_	_	6	ccomp	_	_
@@ -4088,10 +4088,10 @@
 12	these	this	DET	_	_	13	det	_	_
 13	things	thing	NOUN	_	_	10	obj	_	_
 14	;	;	PUNCT	_	_	18	punct	_	_
-15	for	for	ADP	_	_	18	mark	_	_
+15	for	for	SCONJ	_	_	18	mark	_	_
 16	why	why	ADV	_	_	18	advmod	_	_
 17	not	not	PART	_	_	18	advmod	_	_
-18	speak	speak	VERB	_	_	6	parataxis	_	_
+18	speak	speak	VERB	_	_	6	advcl	_	_
 19	of	of	ADP	_	_	21	case	_	_
 20	the	the	DET	_	_	21	det	_	_
 21	atonement	atonement	NOUN	_	_	18	obl	_	_
@@ -4099,7 +4099,7 @@
 23	Christ	Christ	PROPN	_	_	21	nmod	_	_
 24	,	,	PUNCT	_	_	26	punct	_	_
 25	and	and	CCONJ	_	_	26	cc	_	_
-26	attain	attain	VERB	_	_	10	conj	_	_
+26	attain	attain	VERB	_	_	18	conj	_	_
 27	to	to	ADP	_	_	30	case	_	_
 28	a	a	DET	_	_	30	det	_	_
 29	perfect	perfect	ADJ	_	_	30	amod	_	_
@@ -4120,7 +4120,7 @@
 44	the	the	DET	_	_	45	det	_	_
 45	world	world	NOUN	_	_	42	conj	_	_
 46	to	to	PART	_	_	47	mark	_	_
-47	come	come	VERB	_	_	42	acl	_	_
+47	come	come	VERB	_	_	45	acl	_	_
 48	?	?	PUNCT	_	_	6	punct	_	_
 
 # sent_id = 100
@@ -4130,7 +4130,7 @@
 3	my	my	PRON	_	_	4	nmod:poss	_	_
 4	brethren	brother	NOUN	_	_	10	vocative	_	_
 5	,	,	PUNCT	_	_	6	punct	_	_
-6	he	he	PRON	_	_	10	nsubj	_	_
+6	he	he	PRON	_	_	10	dislocated	_	_
 7	that	that	PRON	_	_	8	nsubj	_	_
 8	prophesieth	prophesy	VERB	_	_	6	acl:relcl	_	_
 9	,	,	PUNCT	_	_	8	punct	_	_
@@ -4174,7 +4174,7 @@
 16	they	they	PRON	_	_	19	nsubj	_	_
 17	really	really	ADV	_	_	19	advmod	_	_
 18	will	will	AUX	_	_	19	aux	_	_
-19	be	be	AUX	_	_	14	advcl	_	_
+19	be	be	AUX	_	_	14	acl	_	_
 20	;	;	PUNCT	_	_	26	punct	_	_
 21	wherefore	so	ADV	_	_	26	advmod	_	_
 22	,	,	PUNCT	_	_	21	punct	_	_
@@ -4257,14 +4257,14 @@
 
 # sent_id = 104
 # text = Wherefore, because of their blindness, which blindness came by looking beyond the mark, they must needs fall; for God hath taken away his plainness from them, and delivered unto them many things which they cannot understand, because they desired it.
-1	Wherefore	so	ADV	_	_	19	advmod	_	_
+1	Wherefore	so	ADV	_	_	20	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	because	because	ADP	_	_	6	case	_	_
 4	of	of	ADP	_	_	3	fixed	_	_
 5	their	their	PRON	_	_	6	nmod:poss	_	_
-6	blindness	blindness	NOUN	_	_	19	obl	_	_
+6	blindness	blindness	NOUN	_	_	20	obl	_	_
 7	,	,	PUNCT	_	_	10	punct	_	_
-8	which	which	PRON	_	_	10	obj	_	_
+8	which	which	DET	_	_	9	det	_	_
 9	blindness	blindness	NOUN	_	_	10	nsubj	_	_
 10	came	come	VERB	_	_	6	acl:relcl	_	_
 11	by	by	SCONJ	_	_	12	mark	_	_
@@ -4273,15 +4273,15 @@
 14	the	the	DET	_	_	15	det	_	_
 15	mark	mark	NOUN	_	_	12	obl	_	_
 16	,	,	PUNCT	_	_	6	punct	_	_
-17	they	they	PRON	_	_	19	nsubj	_	_
-18	must	must	AUX	_	_	19	aux	_	_
-19	needs	need	VERB	_	_	0	root	_	_
-20	fall	fall	NOUN	_	_	19	obj	_	_
+17	they	they	PRON	_	_	20	nsubj	_	_
+18	must	must	AUX	_	_	20	aux	_	_
+19	needs	need	ADV	_	_	20	advmod	_	_
+20	fall	fall	VERB	_	_	0	root	_	_
 21	;	;	PUNCT	_	_	25	punct	_	_
 22	for	for	SCONJ	_	_	25	mark	_	_
 23	God	God	PROPN	_	_	25	nsubj	_	_
 24	hath	have	AUX	_	_	25	aux	_	_
-25	taken	take	VERB	_	_	19	advcl	_	_
+25	taken	take	VERB	_	_	20	advcl	_	_
 26	away	away	ADP	_	_	25	compound:prt	_	_
 27	his	his	PRON	_	_	28	nmod:poss	_	_
 28	plainness	plainness	NOUN	_	_	25	obj	_	_
@@ -4289,11 +4289,11 @@
 30	them	they	PRON	_	_	25	obl	_	_
 31	,	,	PUNCT	_	_	33	punct	_	_
 32	and	and	CCONJ	_	_	33	cc	_	_
-33	delivered	deliver	VERB	_	_	19	conj	_	_
+33	delivered	deliver	VERB	_	_	25	conj	_	_
 34	unto	to	ADP	_	_	35	case	_	_
 35	them	they	PRON	_	_	33	obl	_	_
 36	many	many	ADJ	_	_	37	amod	_	_
-37	things	thing	NOUN	_	_	33	obl	_	_
+37	things	thing	NOUN	_	_	33	obj	_	_
 38	which	which	PRON	_	_	42	obj	_	_
 39	they	they	PRON	_	_	42	nsubj	_	_
 40	can	can	AUX	_	_	42	aux	_	_
@@ -4321,7 +4321,7 @@
 11	that	that	SCONJ	_	_	14	mark	_	_
 12	they	they	PRON	_	_	14	nsubj	_	_
 13	may	may	AUX	_	_	14	aux	_	_
-14	stumble	stumble	VERB	_	_	8	ccomp	_	_
+14	stumble	stumble	VERB	_	_	8	advcl	_	_
 15	.	.	PUNCT	_	_	8	punct	_	_
 
 # sent_id = 106
@@ -4419,7 +4419,7 @@
 2	now	now	ADV	_	_	10	advmod	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
 4	my	my	PRON	_	_	5	nmod:poss	_	_
-5	beloved	beloved	ADJ	_	_	10	reparandum	_	_
+5	beloved	beloved	ADJ	_	_	10	vocative	_	_
 6	,	,	PUNCT	_	_	5	punct	_	_
 7	how	how	ADV	_	_	10	advmod	_	_
 8	is	be	AUX	_	_	10	cop	_	_
@@ -4469,7 +4469,7 @@
 13	you	you	PRON	_	_	9	obl	_	_
 14	;	;	PUNCT	_	_	25	punct	_	_
 15	if	if	SCONJ	_	_	25	mark	_	_
-16	I	I	PRON	_	_	17	nsubj	_	_
+16	I	I	PRON	_	_	25	nsubj:pass	_	_
 17	do	do	AUX	_	_	25	aux	_	_
 18	not	not	PART	_	_	25	advmod	_	_
 19	,	,	PUNCT	_	_	18	punct	_	_
@@ -4484,7 +4484,7 @@
 28	firmness	firmness	NOUN	_	_	25	obl	_	_
 29	in	in	ADP	_	_	31	case	_	_
 30	the	the	DET	_	_	31	det	_	_
-31	Spirit	Spirit	PROPN	_	_	25	obl	_	_
+31	Spirit	Spirit	PROPN	_	_	28	nmod	_	_
 32	,	,	PUNCT	_	_	34	punct	_	_
 33	and	and	CCONJ	_	_	34	cc	_	_
 34	stumble	stumble	VERB	_	_	25	conj	_	_
@@ -4494,7 +4494,7 @@
 38	over	over	ADJ	_	_	39	amod	_	_
 39	anxiety	anxiety	NOUN	_	_	34	obl	_	_
 40	for	for	ADP	_	_	41	case	_	_
-41	you	you	PRON	_	_	34	obl	_	_
+41	you	you	PRON	_	_	39	nmod	_	_
 42	.	.	PUNCT	_	_	9	punct	_	_
 
 # sent_id = 110
@@ -4527,7 +4527,7 @@
 26	of	of	ADP	_	_	27	case	_	_
 27	Israel	Israel	PROPN	_	_	25	nmod	_	_
 28	,	,	PUNCT	_	_	29	punct	_	_
-29	saying	say	VERB	_	_	9	advcl	_	_
+29	saying	say	VERB	_	_	22	advcl	_	_
 30	:	:	PUNCT	_	_	9	punct	_	_
 
 # sent_id = 111
@@ -4535,8 +4535,8 @@
 1	Hearken	listen	VERB	_	_	0	root	_	_
 2	,	,	PUNCT	_	_	5	punct	_	_
 3	O	o	INTJ	_	_	5	discourse	_	_
-4	ye	you	PRON	_	_	5	nmod:poss	_	_
-5	house	house	NOUN	_	_	1	parataxis	_	_
+4	ye	you	PRON	_	_	5	det	_	_
+5	house	house	NOUN	_	_	1	vocative	_	_
 6	of	of	ADP	_	_	7	case	_	_
 7	Israel	Israel	PROPN	_	_	5	nmod	_	_
 8	,	,	PUNCT	_	_	10	punct	_	_
@@ -4548,7 +4548,7 @@
 14	me	I	PRON	_	_	12	nmod	_	_
 15	,	,	PUNCT	_	_	17	punct	_	_
 16	a	a	DET	_	_	17	det	_	_
-17	prophet	prophet	NOUN	_	_	12	appos	_	_
+17	prophet	prophet	NOUN	_	_	14	appos	_	_
 18	of	of	ADP	_	_	20	case	_	_
 19	the	the	DET	_	_	20	det	_	_
 20	Lord	Lord	PROPN	_	_	17	nmod	_	_
@@ -4556,25 +4556,25 @@
 
 # sent_id = 112
 # text = For behold, thus saith the Lord, I will liken thee, O house of Israel, like unto a tame olive tree, which a man took and nourished in his vineyard; and it grew, and waxed old, and began to decay.
-1	For	for	ADP	_	_	2	case	_	_
-2	behold	behold	NOUN	_	_	5	obl	_	_
+1	For	for	SCONJ	_	_	5	mark	_	_
+2	behold	behold	INTJ	_	_	5	discourse	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
 4	thus	thus	ADV	_	_	5	advmod	_	_
 5	saith	say	VERB	_	_	0	root	_	_
 6	the	the	DET	_	_	7	det	_	_
-7	Lord	Lord	PROPN	_	_	5	obj	_	_
+7	Lord	Lord	PROPN	_	_	5	nsubj	_	_
 8	,	,	PUNCT	_	_	11	punct	_	_
 9	I	I	PRON	_	_	11	nsubj	_	_
 10	will	will	AUX	_	_	11	aux	_	_
 11	liken	like	VERB	_	_	5	ccomp	_	_
 12	thee	you	PRON	_	_	11	obj	_	_
 13	,	,	PUNCT	_	_	15	punct	_	_
-14	O	o	PROPN	_	_	15	compound	_	_
-15	house	house	NOUN	_	_	11	obj	_	_
+14	O	o	INTJ	_	_	15	discourse	_	_
+15	house	house	NOUN	_	_	11	vocative	_	_
 16	of	of	ADP	_	_	17	case	_	_
 17	Israel	Israel	PROPN	_	_	15	nmod	_	_
 18	,	,	PUNCT	_	_	24	punct	_	_
-19	like	like	INTJ	_	_	24	discourse	_	_
+19	like	like	ADP	_	_	24	case	_	_
 20	unto	to	ADP	_	_	24	case	_	_
 21	a	a	DET	_	_	24	det	_	_
 22	tame	tame	ADJ	_	_	24	amod	_	_
@@ -4593,7 +4593,7 @@
 35	;	;	PUNCT	_	_	38	punct	_	_
 36	and	and	CCONJ	_	_	38	cc	_	_
 37	it	it	PRON	_	_	38	nsubj	_	_
-38	grew	grow	VERB	_	_	29	conj	_	_
+38	grew	grow	VERB	_	_	11	conj	_	_
 39	,	,	PUNCT	_	_	41	punct	_	_
 40	and	and	CCONJ	_	_	41	cc	_	_
 41	waxed	grow	VERB	_	_	38	conj	_	_
@@ -4715,16 +4715,16 @@
 18	,	,	PUNCT	_	_	17	punct	_	_
 19	young	young	ADJ	_	_	22	amod	_	_
 20	and	and	CCONJ	_	_	21	cc	_	_
-21	tender	tender	ADJ	_	_	17	conj	_	_
+21	tender	tender	ADJ	_	_	19	conj	_	_
 22	branches	branch	NOUN	_	_	13	obj	_	_
 23	;	;	PUNCT	_	_	24	punct	_	_
 24	but	but	CCONJ	_	_	31	cc	_	_
 25	behold	behold	INTJ	_	_	31	discourse	_	_
 26	,	,	PUNCT	_	_	25	punct	_	_
-27	the	the	DET	_	_	30	det	_	_
-28	main	main	ADJ	_	_	30	amod	_	_
+27	the	the	DET	_	_	29	det	_	_
+28	main	main	ADJ	_	_	29	amod	_	_
 29	top	top	NOUN	_	_	31	nsubj	_	_
-30	thereof	thereof	NOUN	_	_	31	nsubj	_	_
+30	thereof	thereof	ADV	_	_	29	advmod	_	_
 31	began	begin	VERB	_	_	3	conj	_	_
 32	to	to	PART	_	_	33	mark	_	_
 33	perish	perish	VERB	_	_	31	xcomp	_	_
@@ -4758,11 +4758,11 @@
 # text = It grieveth me that I should lose this tree; wherefore, go and pluck the branches from a wild olive tree, and bring them hither unto me; and we will pluck off those main branches which are beginning to wither away, and we will cast them into the fire that they may be burned.
 1	It	it	PRON	_	_	2	expl	_	_
 2	grieveth	grieve	VERB	_	_	0	root	_	_
-3	me	I	PRON	_	_	2	iobj	_	_
+3	me	I	PRON	_	_	2	obj	_	_
 4	that	that	SCONJ	_	_	7	mark	_	_
 5	I	I	PRON	_	_	7	nsubj	_	_
 6	should	should	AUX	_	_	7	aux	_	_
-7	lose	lose	VERB	_	_	2	ccomp	_	_
+7	lose	lose	VERB	_	_	2	csubj	_	_
 8	this	this	DET	_	_	9	det	_	_
 9	tree	tree	NOUN	_	_	7	obj	_	_
 10	;	;	PUNCT	_	_	13	punct	_	_
@@ -4780,7 +4780,7 @@
 22	tree	tree	NOUN	_	_	15	obl	_	_
 23	,	,	PUNCT	_	_	25	punct	_	_
 24	and	and	CCONJ	_	_	25	cc	_	_
-25	bring	bring	VERB	_	_	7	conj	_	_
+25	bring	bring	VERB	_	_	13	conj	_	_
 26	them	they	PRON	_	_	25	obj	_	_
 27	hither	here	ADV	_	_	25	advmod	_	_
 28	unto	to	ADP	_	_	29	case	_	_
@@ -4823,7 +4823,7 @@
 3	,	,	PUNCT	_	_	2	punct	_	_
 4	saith	say	VERB	_	_	0	root	_	_
 5	the	the	DET	_	_	6	det	_	_
-6	Lord	Lord	PROPN	_	_	4	obj	_	_
+6	Lord	Lord	PROPN	_	_	4	nsubj	_	_
 7	of	of	ADP	_	_	9	case	_	_
 8	the	the	DET	_	_	9	det	_	_
 9	vineyard	vineyard	NOUN	_	_	6	nmod	_	_
@@ -4837,26 +4837,26 @@
 17	young	young	ADJ	_	_	20	amod	_	_
 18	and	and	CCONJ	_	_	19	cc	_	_
 19	tender	tender	ADJ	_	_	17	conj	_	_
-20	branches	branch	NOUN	_	_	14	obl	_	_
+20	branches	branch	NOUN	_	_	14	nmod	_	_
 21	,	,	PUNCT	_	_	25	punct	_	_
 22	and	and	CCONJ	_	_	25	cc	_	_
 23	I	I	PRON	_	_	25	nsubj	_	_
 24	will	will	AUX	_	_	25	aux	_	_
-25	graft	graft	VERB	_	_	4	conj	_	_
+25	graft	graft	VERB	_	_	12	conj	_	_
 26	them	they	PRON	_	_	25	obj	_	_
-27	whithersoever	whithersoever	ADV	_	_	25	advmod	_	_
+27	whithersoever	whithersoever	ADV	_	_	29	advmod	_	_
 28	I	I	PRON	_	_	29	nsubj	_	_
-29	will	will	AUX	_	_	25	parataxis	_	_
+29	will	will	VERB	_	_	25	advcl	_	_
 30	;	;	PUNCT	_	_	33	punct	_	_
 31	and	and	CCONJ	_	_	33	cc	_	_
 32	it	it	PRON	_	_	33	expl	_	_
-33	mattereth	matter	VERB	_	_	4	conj	_	_
+33	mattereth	matter	VERB	_	_	12	conj	_	_
 34	not	not	PART	_	_	33	advmod	_	_
 35	that	that	SCONJ	_	_	51	mark	_	_
-36	if	if	SCONJ	_	_	47	mark	_	_
-37	it	it	PRON	_	_	47	nsubj:outer	_	_
-38	so	so	ADV	_	_	47	advmod	_	_
-39	be	be	AUX	_	_	47	cop	_	_
+36	if	if	SCONJ	_	_	38	mark	_	_
+37	it	it	PRON	_	_	38	expl	_	_
+38	so	so	ADV	_	_	51	advcl	_	_
+39	be	be	AUX	_	_	38	cop	_	_
 40	that	that	SCONJ	_	_	47	mark	_	_
 41	the	the	DET	_	_	42	det	_	_
 42	root	root	NOUN	_	_	47	nsubj	_	_
@@ -4864,14 +4864,14 @@
 44	this	this	DET	_	_	45	det	_	_
 45	tree	tree	NOUN	_	_	42	nmod	_	_
 46	will	will	AUX	_	_	47	aux	_	_
-47	perish	perish	VERB	_	_	33	ccomp	_	_
+47	perish	perish	VERB	_	_	38	csubj	_	_
 48	,	,	PUNCT	_	_	39	punct	_	_
 49	I	I	PRON	_	_	51	nsubj	_	_
 50	may	may	AUX	_	_	51	aux	_	_
-51	preserve	preserve	VERB	_	_	33	ccomp	_	_
+51	preserve	preserve	VERB	_	_	33	csubj	_	_
 52	the	the	DET	_	_	53	det	_	_
 53	fruit	fruit	NOUN	_	_	51	obj	_	_
-54	thereof	thereof	ADV	_	_	51	advmod	_	_
+54	thereof	thereof	ADV	_	_	53	advmod	_	_
 55	unto	to	ADP	_	_	56	case	_	_
 56	myself	myself	PRON	_	_	51	obl	_	_
 57	;	;	PUNCT	_	_	62	punct	_	_
@@ -4879,7 +4879,7 @@
 59	,	,	PUNCT	_	_	58	punct	_	_
 60	I	I	PRON	_	_	62	nsubj	_	_
 61	will	will	AUX	_	_	62	aux	_	_
-62	take	take	VERB	_	_	51	parataxis	_	_
+62	take	take	VERB	_	_	12	parataxis	_	_
 63	these	this	DET	_	_	67	det	_	_
 64	young	young	ADJ	_	_	67	amod	_	_
 65	and	and	CCONJ	_	_	66	cc	_	_
@@ -4891,15 +4891,15 @@
 71	will	will	AUX	_	_	72	aux	_	_
 72	graft	graft	VERB	_	_	62	conj	_	_
 73	them	they	PRON	_	_	72	obj	_	_
-74	whithersoever	whithersoever	ADV	_	_	72	advmod	_	_
+74	whithersoever	whithersoever	ADV	_	_	76	advmod	_	_
 75	I	I	PRON	_	_	76	nsubj	_	_
-76	will	will	AUX	_	_	72	parataxis	_	_
+76	will	will	VERB	_	_	72	advcl	_	_
 77	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 119
 # text = Take thou the branches of the wild olive tree, and graft them in, in the stead thereof; and these which I have plucked off I will cast into the fire and burn them, that they may not cumber the ground of my vineyard.
 1	Take	take	VERB	_	_	0	root	_	_
-2	thou	you	PRON	_	_	1	iobj	_	_
+2	thou	you	PRON	_	_	1	nsubj	_	_
 3	the	the	DET	_	_	4	det	_	_
 4	branches	branch	NOUN	_	_	1	obj	_	_
 5	of	of	ADP	_	_	9	case	_	_
@@ -4919,7 +4919,7 @@
 19	thereof	thereof	ADV	_	_	18	advmod	_	_
 20	;	;	PUNCT	_	_	30	punct	_	_
 21	and	and	CCONJ	_	_	30	cc	_	_
-22	these	this	PRON	_	_	30	nsubj	_	_
+22	these	this	PRON	_	_	30	obj	_	_
 23	which	which	PRON	_	_	26	obj	_	_
 24	I	I	PRON	_	_	26	nsubj	_	_
 25	have	have	AUX	_	_	26	aux	_	_
@@ -4963,7 +4963,7 @@
 12	of	of	ADP	_	_	14	case	_	_
 13	the	the	DET	_	_	14	det	_	_
 14	vineyard	vineyard	NOUN	_	_	11	nmod	_	_
-15	did	do	AUX	_	_	5	ccomp	_	_
+15	did	do	VERB	_	_	5	ccomp	_	_
 16	according	accord	VERB	_	_	19	case	_	_
 17	to	to	ADP	_	_	16	fixed	_	_
 18	the	the	DET	_	_	19	det	_	_
@@ -4977,9 +4977,9 @@
 26	,	,	PUNCT	_	_	28	punct	_	_
 27	and	and	CCONJ	_	_	28	cc	_	_
 28	grafted	graft	VERB	_	_	15	conj	_	_
-29	in	in	ADP	_	_	31	case	_	_
+29	in	in	ADP	_	_	28	compound:prt	_	_
 30	the	the	DET	_	_	31	det	_	_
-31	branches	branch	NOUN	_	_	28	obl	_	_
+31	branches	branch	NOUN	_	_	28	obj	_	_
 32	of	of	ADP	_	_	36	case	_	_
 33	the	the	DET	_	_	36	det	_	_
 34	wild	wild	ADJ	_	_	36	amod	_	_
@@ -5009,7 +5009,7 @@
 18	and	and	CCONJ	_	_	19	cc	_	_
 19	nourished	nourish	VERB	_	_	12	conj	_	_
 20	,	,	PUNCT	_	_	21	punct	_	_
-21	saying	say	VERB	_	_	19	advcl	_	_
+21	saying	say	VERB	_	_	7	advcl	_	_
 22	unto	to	ADP	_	_	24	case	_	_
 23	his	his	PRON	_	_	24	nmod:poss	_	_
 24	servant	servant	NOUN	_	_	21	obl	_	_
@@ -5019,27 +5019,27 @@
 # text = It grieveth me that I should lose this tree; wherefore, that perhaps I might preserve the roots thereof that they perish not, that I might preserve them unto myself, I have done this thing.
 1	It	it	PRON	_	_	2	expl	_	_
 2	grieveth	grieve	VERB	_	_	0	root	_	_
-3	me	I	PRON	_	_	2	iobj	_	_
+3	me	I	PRON	_	_	2	obj	_	_
 4	that	that	SCONJ	_	_	7	mark	_	_
 5	I	I	PRON	_	_	7	nsubj	_	_
 6	should	should	AUX	_	_	7	aux	_	_
-7	lose	lose	VERB	_	_	2	ccomp	_	_
+7	lose	lose	VERB	_	_	2	csubj	_	_
 8	this	this	DET	_	_	9	det	_	_
 9	tree	tree	NOUN	_	_	7	obj	_	_
 10	;	;	PUNCT	_	_	11	punct	_	_
-11	wherefore	so	ADV	_	_	17	advmod	_	_
+11	wherefore	so	ADV	_	_	36	advmod	_	_
 12	,	,	PUNCT	_	_	11	punct	_	_
 13	that	that	SCONJ	_	_	17	mark	_	_
 14	perhaps	perhaps	ADV	_	_	17	advmod	_	_
 15	I	I	PRON	_	_	17	nsubj	_	_
 16	might	might	AUX	_	_	17	aux	_	_
-17	preserve	preserve	VERB	_	_	2	ccomp	_	_
+17	preserve	preserve	VERB	_	_	36	advcl	_	_
 18	the	the	DET	_	_	19	det	_	_
 19	roots	root	NOUN	_	_	17	obj	_	_
-20	thereof	thereof	ADV	_	_	17	advmod	_	_
-21	that	that	PRON	_	_	23	obj	_	_
+20	thereof	thereof	ADV	_	_	19	advmod	_	_
+21	that	that	SCONJ	_	_	23	mark	_	_
 22	they	they	PRON	_	_	23	nsubj	_	_
-23	perish	perish	VERB	_	_	19	acl:relcl	_	_
+23	perish	perish	VERB	_	_	17	advcl	_	_
 24	not	not	PART	_	_	23	advmod	_	_
 25	,	,	PUNCT	_	_	29	punct	_	_
 26	that	that	SCONJ	_	_	29	mark	_	_
@@ -5052,14 +5052,14 @@
 33	,	,	PUNCT	_	_	36	punct	_	_
 34	I	I	PRON	_	_	36	nsubj	_	_
 35	have	have	AUX	_	_	36	aux	_	_
-36	done	do	VERB	_	_	29	parataxis	_	_
+36	done	do	VERB	_	_	2	parataxis	_	_
 37	this	this	DET	_	_	38	det	_	_
 38	thing	thing	NOUN	_	_	36	obj	_	_
 39	.	.	PUNCT	_	_	2	punct	_	_
 
 # sent_id = 123
 # text = Wherefore, go thy way; watch the tree, and nourish it, according to my words.
-1	Wherefore	so	ADV	_	_	3	discourse	_	_
+1	Wherefore	so	ADV	_	_	3	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	go	go	VERB	_	_	0	root	_	_
 4	thy	your	PRON	_	_	5	nmod:poss	_	_
@@ -5070,7 +5070,7 @@
 9	tree	tree	NOUN	_	_	7	obj	_	_
 10	,	,	PUNCT	_	_	12	punct	_	_
 11	and	and	CCONJ	_	_	12	cc	_	_
-12	nourish	nourish	VERB	_	_	3	conj	_	_
+12	nourish	nourish	VERB	_	_	7	conj	_	_
 13	it	it	PRON	_	_	12	obj	_	_
 14	,	,	PUNCT	_	_	18	punct	_	_
 15	according	accord	VERB	_	_	18	case	_	_
@@ -5082,7 +5082,7 @@
 # sent_id = 124
 # text = And these will I place in the nethermost part of my vineyard, whithersoever I will, it mattereth not unto thee; and I do it that I may preserve unto myself the natural branches of the tree; and also, that I may lay up fruit thereof against the season, unto myself; for it grieveth me that I should lose this tree and the fruit thereof.
 1	And	and	CCONJ	_	_	5	cc	_	_
-2	these	this	PRON	_	_	5	nsubj	_	_
+2	these	this	PRON	_	_	5	obj	_	_
 3	will	will	AUX	_	_	5	aux	_	_
 4	I	I	PRON	_	_	5	nsubj	_	_
 5	place	place	VERB	_	_	0	root	_	_
@@ -5094,13 +5094,13 @@
 11	my	my	PRON	_	_	12	nmod:poss	_	_
 12	vineyard	vineyard	NOUN	_	_	9	nmod	_	_
 13	,	,	PUNCT	_	_	14	punct	_	_
-14	whithersoever	whithersoever	ADV	_	_	19	advmod	_	_
+14	whithersoever	whithersoever	ADV	_	_	16	advmod	_	_
 15	I	I	PRON	_	_	16	nsubj	_	_
-16	will	will	AUX	_	_	5	parataxis	_	_
+16	will	will	VERB	_	_	5	advcl	_	_
 17	,	,	PUNCT	_	_	16	punct	_	_
 18	it	it	PRON	_	_	19	nsubj	_	_
 19	mattereth	matter	VERB	_	_	5	parataxis	_	_
-20	not	not	PART	_	_	22	advmod	_	_
+20	not	not	PART	_	_	19	advmod	_	_
 21	unto	to	ADP	_	_	22	case	_	_
 22	thee	you	PRON	_	_	19	obl	_	_
 23	;	;	PUNCT	_	_	26	punct	_	_
@@ -5108,10 +5108,10 @@
 25	I	I	PRON	_	_	26	nsubj	_	_
 26	do	do	VERB	_	_	5	conj	_	_
 27	it	it	PRON	_	_	26	obj	_	_
-28	that	that	PRON	_	_	31	mark	_	_
+28	that	that	SCONJ	_	_	31	mark	_	_
 29	I	I	PRON	_	_	31	nsubj	_	_
 30	may	may	AUX	_	_	31	aux	_	_
-31	preserve	preserve	VERB	_	_	26	ccomp	_	_
+31	preserve	preserve	VERB	_	_	26	advcl	_	_
 32	unto	to	ADP	_	_	33	case	_	_
 33	myself	myself	PRON	_	_	31	obl	_	_
 34	the	the	DET	_	_	36	det	_	_
@@ -5127,10 +5127,10 @@
 44	that	that	SCONJ	_	_	47	mark	_	_
 45	I	I	PRON	_	_	47	nsubj	_	_
 46	may	may	AUX	_	_	47	aux	_	_
-47	lay	lay	VERB	_	_	5	conj	_	_
+47	lay	lay	VERB	_	_	31	conj	_	_
 48	up	up	ADP	_	_	47	compound:prt	_	_
 49	fruit	fruit	NOUN	_	_	47	obj	_	_
-50	thereof	thereof	ADV	_	_	47	advmod	_	_
+50	thereof	thereof	ADV	_	_	49	advmod	_	_
 51	against	against	ADP	_	_	53	case	_	_
 52	the	the	DET	_	_	53	det	_	_
 53	season	season	NOUN	_	_	47	obl	_	_
@@ -5141,11 +5141,11 @@
 58	for	for	SCONJ	_	_	60	mark	_	_
 59	it	it	PRON	_	_	60	expl	_	_
 60	grieveth	grieve	VERB	_	_	47	advcl	_	_
-61	me	I	PRON	_	_	60	iobj	_	_
+61	me	I	PRON	_	_	60	obj	_	_
 62	that	that	SCONJ	_	_	65	mark	_	_
 63	I	I	PRON	_	_	65	nsubj	_	_
 64	should	should	AUX	_	_	65	aux	_	_
-65	lose	lose	VERB	_	_	60	ccomp	_	_
+65	lose	lose	VERB	_	_	60	csubj	_	_
 66	this	this	DET	_	_	67	det	_	_
 67	tree	tree	NOUN	_	_	65	obj	_	_
 68	and	and	CCONJ	_	_	70	cc	_	_
@@ -5193,7 +5193,7 @@
 35	in	in	ADP	_	_	36	case	_	_
 36	one	one	NUM	_	_	34	nmod	_	_
 37	and	and	CCONJ	_	_	38	cc	_	_
-38	some	some	DET	_	_	36	conj	_	_
+38	some	some	DET	_	_	34	conj	_	_
 39	in	in	ADP	_	_	40	case	_	_
 40	another	another	DET	_	_	38	nmod	_	_
 41	,	,	PUNCT	_	_	45	punct	_	_
@@ -5215,7 +5215,7 @@
 6	that	that	SCONJ	_	_	10	mark	_	_
 7	a	a	DET	_	_	9	det	_	_
 8	long	long	ADJ	_	_	9	amod	_	_
-9	time	time	NOUN	_	_	10	obl:unmarked	_	_
+9	time	time	NOUN	_	_	10	nsubj	_	_
 10	passed	pass	VERB	_	_	5	ccomp	_	_
 11	away	away	ADV	_	_	10	advmod	_	_
 12	,	,	PUNCT	_	_	19	punct	_	_
@@ -5273,8 +5273,8 @@
 20	into	into	ADP	_	_	22	case	_	_
 21	the	the	DET	_	_	22	det	_	_
 22	vineyard	vineyard	NOUN	_	_	18	obl	_	_
-23	to	to	ADP	_	_	24	case	_	_
-24	labor	labor	NOUN	_	_	18	obl	_	_
+23	to	to	PART	_	_	24	mark	_	_
+24	labor	labor	VERB	_	_	18	advcl	_	_
 25	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 128
@@ -5350,12 +5350,12 @@
 44	was	be	AUX	_	_	45	cop	_	_
 45	good	good	ADJ	_	_	41	ccomp	_	_
 46	;	;	PUNCT	_	_	56	punct	_	_
-47	and	and	CCONJ	_	_	51	cc	_	_
+47	and	and	CCONJ	_	_	56	cc	_	_
 48	the	the	DET	_	_	49	det	_	_
-49	fruit	fruit	NOUN	_	_	51	nsubj	_	_
+49	fruit	fruit	NOUN	_	_	56	nsubj	_	_
 50	thereof	thereof	ADV	_	_	49	advmod	_	_
 51	was	be	AUX	_	_	56	cop	_	_
-52	like	like	ADP	_	_	51	compound:prt	_	_
+52	like	like	ADP	_	_	56	case	_	_
 53	unto	to	ADP	_	_	56	case	_	_
 54	the	the	DET	_	_	56	det	_	_
 55	natural	natural	ADJ	_	_	56	amod	_	_
@@ -5391,12 +5391,12 @@
 25	thereof	thereof	ADV	_	_	24	advmod	_	_
 26	,	,	PUNCT	_	_	32	punct	_	_
 27	that	that	SCONJ	_	_	32	mark	_	_
-28	the	the	DET	_	_	30	det	_	_
+28	the	the	DET	_	_	29	det	_	_
 29	root	root	NOUN	_	_	32	nsubj	_	_
-30	thereof	thereof	NOUN	_	_	29	nmod:unmarked	_	_
+30	thereof	thereof	ADV	_	_	29	advmod	_	_
 31	hath	have	AUX	_	_	32	aux	_	_
-32	brought	bring	VERB	_	_	21	acl:relcl	_	_
-33	forth	forth	ADV	_	_	34	advmod	_	_
+32	brought	bring	VERB	_	_	17	advcl	_	_
+33	forth	forth	ADV	_	_	32	advmod	_	_
 34	much	much	ADJ	_	_	35	amod	_	_
 35	strength	strength	NOUN	_	_	32	obj	_	_
 36	;	;	PUNCT	_	_	51	punct	_	_
@@ -5409,12 +5409,12 @@
 43	of	of	ADP	_	_	45	case	_	_
 44	the	the	DET	_	_	45	det	_	_
 45	root	root	NOUN	_	_	42	nmod	_	_
-46	thereof	thereof	ADV	_	_	42	advmod	_	_
+46	thereof	thereof	ADV	_	_	45	advmod	_	_
 47	the	the	DET	_	_	49	det	_	_
 48	wild	wild	ADJ	_	_	49	amod	_	_
 49	branches	branch	NOUN	_	_	51	nsubj	_	_
 50	have	have	AUX	_	_	51	aux	_	_
-51	brought	bring	VERB	_	_	32	conj	_	_
+51	brought	bring	VERB	_	_	17	conj	_	_
 52	forth	forth	ADV	_	_	51	advmod	_	_
 53	tame	tame	ADJ	_	_	54	amod	_	_
 54	fruit	fruit	NOUN	_	_	51	obj	_	_
@@ -5429,13 +5429,13 @@
 5	had	have	AUX	_	_	7	aux	_	_
 6	not	not	PART	_	_	7	advmod	_	_
 7	grafted	graft	VERB	_	_	17	advcl	_	_
-8	in	in	ADP	_	_	10	case	_	_
+8	in	in	ADP	_	_	7	compound:prt	_	_
 9	these	this	DET	_	_	10	det	_	_
-10	branches	branch	NOUN	_	_	7	obl	_	_
+10	branches	branch	NOUN	_	_	7	obj	_	_
 11	,	,	PUNCT	_	_	7	punct	_	_
-12	the	the	DET	_	_	14	det	_	_
-13	tree	tree	NOUN	_	_	14	compound	_	_
-14	thereof	thereof	NOUN	_	_	17	nsubj	_	_
+12	the	the	DET	_	_	13	det	_	_
+13	tree	tree	NOUN	_	_	17	nsubj	_	_
+14	thereof	thereof	ADV	_	_	13	advmod	_	_
 15	would	would	AUX	_	_	17	aux	_	_
 16	have	have	AUX	_	_	17	aux	_	_
 17	perished	perish	VERB	_	_	0	root	_	_
@@ -5465,11 +5465,11 @@
 20	;	;	PUNCT	_	_	21	punct	_	_
 21	and	and	CCONJ	_	_	27	cc	_	_
 22	the	the	DET	_	_	23	det	_	_
-23	fruit	fruit	NOUN	_	_	18	obj	_	_
-24	thereof	thereof	SCONJ	_	_	27	mark	_	_
+23	fruit	fruit	NOUN	_	_	27	obj	_	_
+24	thereof	thereof	ADV	_	_	23	advmod	_	_
 25	I	I	PRON	_	_	27	nsubj	_	_
 26	shall	shall	AUX	_	_	27	aux	_	_
-27	lay	lay	VERB	_	_	23	acl:relcl	_	_
+27	lay	lay	VERB	_	_	8	conj	_	_
 28	up	up	ADP	_	_	27	compound:prt	_	_
 29	against	against	ADP	_	_	31	case	_	_
 30	the	the	DET	_	_	31	det	_	_
@@ -5513,7 +5513,7 @@
 28	vineyard	vineyard	NOUN	_	_	25	nmod	_	_
 29	,	,	PUNCT	_	_	31	punct	_	_
 30	and	and	CCONJ	_	_	31	cc	_	_
-31	behold	behold	VERB	_	_	3	conj	_	_
+31	behold	behold	VERB	_	_	21	conj	_	_
 32	if	if	SCONJ	_	_	41	mark	_	_
 33	the	the	DET	_	_	35	det	_	_
 34	natural	natural	ADJ	_	_	35	amod	_	_
@@ -5524,7 +5524,7 @@
 39	have	have	AUX	_	_	41	aux	_	_
 40	not	not	PART	_	_	41	advmod	_	_
 41	brought	bring	VERB	_	_	31	ccomp	_	_
-42	forth	forth	ADV	_	_	43	advmod	_	_
+42	forth	forth	ADV	_	_	41	advmod	_	_
 43	much	much	ADJ	_	_	44	amod	_	_
 44	fruit	fruit	NOUN	_	_	41	obj	_	_
 45	also	also	ADV	_	_	41	advmod	_	_
@@ -5532,12 +5532,12 @@
 47	that	that	SCONJ	_	_	50	mark	_	_
 48	I	I	PRON	_	_	50	nsubj	_	_
 49	may	may	AUX	_	_	50	aux	_	_
-50	lay	lay	VERB	_	_	41	conj	_	_
+50	lay	lay	VERB	_	_	21	advcl	_	_
 51	up	up	ADP	_	_	50	compound:prt	_	_
 52	of	of	ADP	_	_	54	case	_	_
 53	the	the	DET	_	_	54	det	_	_
 54	fruit	fruit	NOUN	_	_	50	obl	_	_
-55	thereof	thereof	ADV	_	_	50	advmod	_	_
+55	thereof	thereof	ADV	_	_	54	advmod	_	_
 56	against	against	ADP	_	_	58	case	_	_
 57	the	the	DET	_	_	58	det	_	_
 58	season	season	NOUN	_	_	50	obl	_	_
@@ -5589,8 +5589,8 @@
 37	that	that	SCONJ	_	_	40	mark	_	_
 38	it	it	PRON	_	_	40	nsubj	_	_
 39	had	have	AUX	_	_	40	aux	_	_
-40	brought	bring	VERB	_	_	36	acl	_	_
-41	forth	forth	ADV	_	_	42	advmod	_	_
+40	brought	bring	VERB	_	_	34	ccomp	_	_
+41	forth	forth	ADV	_	_	40	advmod	_	_
 42	much	much	ADJ	_	_	43	amod	_	_
 43	fruit	fruit	NOUN	_	_	40	obj	_	_
 44	;	;	PUNCT	_	_	47	punct	_	_
@@ -5620,7 +5620,7 @@
 2	of	of	ADP	_	_	4	case	_	_
 3	the	the	DET	_	_	4	det	_	_
 4	fruit	fruit	NOUN	_	_	1	obl	_	_
-5	thereof	thereof	ADV	_	_	1	advmod	_	_
+5	thereof	thereof	ADV	_	_	4	advmod	_	_
 6	,	,	PUNCT	_	_	8	punct	_	_
 7	and	and	CCONJ	_	_	8	cc	_	_
 8	lay	lay	VERB	_	_	1	conj	_	_
@@ -5640,25 +5640,25 @@
 22	own	own	ADJ	_	_	23	amod	_	_
 23	self	self	NOUN	_	_	18	obl	_	_
 24	;	;	PUNCT	_	_	28	punct	_	_
-25	for	for	ADP	_	_	26	case	_	_
-26	behold	behold	NOUN	_	_	28	obl	_	_
+25	for	for	SCONJ	_	_	36	mark	_	_
+26	behold	behold	INTJ	_	_	36	discourse	_	_
 27	,	,	PUNCT	_	_	26	punct	_	_
-28	said	say	VERB	_	_	1	parataxis	_	_
-29	he	he	PRON	_	_	36	dislocated	_	_
+28	said	say	VERB	_	_	36	parataxis	_	_
+29	he	he	PRON	_	_	28	nsubj	_	_
 30	,	,	PUNCT	_	_	29	punct	_	_
 31	this	this	DET	_	_	33	det	_	_
 32	long	long	ADJ	_	_	33	amod	_	_
 33	time	time	NOUN	_	_	36	obl:unmarked	_	_
 34	have	have	AUX	_	_	36	aux	_	_
 35	I	I	PRON	_	_	36	nsubj	_	_
-36	nourished	nourish	VERB	_	_	28	ccomp	_	_
+36	nourished	nourish	VERB	_	_	1	advcl	_	_
 37	it	it	PRON	_	_	36	obj	_	_
 38	,	,	PUNCT	_	_	42	punct	_	_
 39	and	and	CCONJ	_	_	42	cc	_	_
 40	it	it	PRON	_	_	42	nsubj	_	_
 41	hath	have	AUX	_	_	42	aux	_	_
 42	brought	bring	VERB	_	_	36	conj	_	_
-43	forth	forth	ADV	_	_	44	advmod	_	_
+43	forth	forth	ADV	_	_	42	advmod	_	_
 44	much	much	ADJ	_	_	45	amod	_	_
 45	fruit	fruit	NOUN	_	_	42	obj	_	_
 46	.	.	PUNCT	_	_	1	punct	_	_
@@ -5683,10 +5683,10 @@
 # text = How comest thou hither to plant this tree, or this branch of the tree?
 1	How	how	ADV	_	_	2	advmod	_	_
 2	comest	come	VERB	_	_	0	root	_	_
-3	thou	you	PRON	_	_	2	obj	_	_
+3	thou	you	PRON	_	_	2	nsubj	_	_
 4	hither	here	ADV	_	_	2	advmod	_	_
 5	to	to	PART	_	_	6	mark	_	_
-6	plant	plant	VERB	_	_	2	csubj	_	_
+6	plant	plant	VERB	_	_	2	advcl	_	_
 7	this	this	DET	_	_	8	det	_	_
 8	tree	tree	NOUN	_	_	6	obj	_	_
 9	,	,	PUNCT	_	_	12	punct	_	_
@@ -5700,8 +5700,8 @@
 
 # sent_id = 139
 # text = For behold, it was the poorest spot in all the land of thy vineyard.
-1	For	for	ADP	_	_	2	case	_	_
-2	behold	behold	NOUN	_	_	8	obl	_	_
+1	For	for	SCONJ	_	_	8	mark	_	_
+2	behold	behold	INTJ	_	_	8	discourse	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
 4	it	it	PRON	_	_	8	nsubj	_	_
 5	was	be	AUX	_	_	8	cop	_	_
@@ -5766,7 +5766,7 @@
 45	it	it	PRON	_	_	47	nsubj	_	_
 46	hath	have	AUX	_	_	47	aux	_	_
 47	brought	bring	VERB	_	_	43	ccomp	_	_
-48	forth	forth	ADV	_	_	49	advmod	_	_
+48	forth	forth	ADV	_	_	47	advmod	_	_
 49	much	much	ADJ	_	_	50	amod	_	_
 50	fruit	fruit	NOUN	_	_	47	obj	_	_
 51	.	.	PUNCT	_	_	7	punct	_	_
@@ -5844,7 +5844,7 @@
 10	it	it	PRON	_	_	12	nsubj	_	_
 11	hath	have	AUX	_	_	12	aux	_	_
 12	brought	bring	VERB	_	_	3	conj	_	_
-13	forth	forth	ADV	_	_	14	advmod	_	_
+13	forth	forth	ADV	_	_	12	advmod	_	_
 14	much	much	ADJ	_	_	15	amod	_	_
 15	fruit	fruit	NOUN	_	_	12	obj	_	_
 16	;	;	PUNCT	_	_	17	punct	_	_
@@ -5854,7 +5854,7 @@
 20	it	it	PRON	_	_	19	obj	_	_
 21	,	,	PUNCT	_	_	23	punct	_	_
 22	and	and	CCONJ	_	_	23	cc	_	_
-23	lay	lay	VERB	_	_	12	conj	_	_
+23	lay	lay	VERB	_	_	19	conj	_	_
 24	it	it	PRON	_	_	23	obj	_	_
 25	up	up	ADP	_	_	23	compound:prt	_	_
 26	against	against	ADP	_	_	28	case	_	_
@@ -5919,7 +5919,7 @@
 23	and	and	CCONJ	_	_	26	cc	_	_
 24	it	it	PRON	_	_	26	nsubj	_	_
 25	hath	have	AUX	_	_	26	aux	_	_
-26	brought	bring	VERB	_	_	1	conj	_	_
+26	brought	bring	VERB	_	_	19	conj	_	_
 27	forth	forth	ADV	_	_	26	advmod	_	_
 28	fruit	fruit	NOUN	_	_	26	obj	_	_
 29	.	.	PUNCT	_	_	1	punct	_	_
@@ -5945,7 +5945,7 @@
 # text = Behold, this have I planted in a good spot of ground; and I have nourished it this long time, and only a part of the tree hath brought forth tame fruit, and the other part of the tree hath brought forth wild fruit; behold, I have nourished this tree like unto the others.
 1	Behold	behold	INTJ	_	_	6	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
-3	this	this	PRON	_	_	6	nsubj	_	_
+3	this	this	PRON	_	_	6	obj	_	_
 4	have	have	AUX	_	_	6	aux	_	_
 5	I	I	PRON	_	_	6	nsubj	_	_
 6	planted	plant	VERB	_	_	0	root	_	_
@@ -5995,7 +5995,7 @@
 50	,	,	PUNCT	_	_	49	punct	_	_
 51	I	I	PRON	_	_	53	nsubj	_	_
 52	have	have	AUX	_	_	53	aux	_	_
-53	nourished	nourish	VERB	_	_	44	parataxis	_	_
+53	nourished	nourish	VERB	_	_	6	parataxis	_	_
 54	this	this	DET	_	_	55	det	_	_
 55	tree	tree	NOUN	_	_	53	obj	_	_
 56	like	like	ADP	_	_	59	case	_	_
@@ -6023,9 +6023,9 @@
 15	servant	servant	NOUN	_	_	12	obl	_	_
 16	:	:	PUNCT	_	_	17	punct	_	_
 17	Pluck	pluck	VERB	_	_	12	parataxis	_	_
-18	off	off	ADP	_	_	20	case	_	_
+18	off	off	ADP	_	_	17	compound:prt	_	_
 19	the	the	DET	_	_	20	det	_	_
-20	branches	branch	NOUN	_	_	17	obl	_	_
+20	branches	branch	NOUN	_	_	17	obj	_	_
 21	that	that	PRON	_	_	24	nsubj	_	_
 22	have	have	AUX	_	_	24	aux	_	_
 23	not	not	PART	_	_	24	advmod	_	_
@@ -6059,12 +6059,12 @@
 13	it	it	PRON	_	_	12	obj	_	_
 14	,	,	PUNCT	_	_	16	punct	_	_
 15	and	and	CCONJ	_	_	16	cc	_	_
-16	dig	dig	VERB	_	_	10	conj	_	_
+16	dig	dig	VERB	_	_	12	conj	_	_
 17	about	about	ADP	_	_	18	case	_	_
 18	it	it	PRON	_	_	16	obl	_	_
 19	,	,	PUNCT	_	_	21	punct	_	_
 20	and	and	CCONJ	_	_	21	cc	_	_
-21	nourish	nourish	VERB	_	_	6	conj	_	_
+21	nourish	nourish	VERB	_	_	12	conj	_	_
 22	it	it	PRON	_	_	21	obj	_	_
 23	a	a	DET	_	_	24	det	_	_
 24	little	little	ADJ	_	_	25	obl:unmarked	_	_
@@ -6172,8 +6172,8 @@
 
 # sent_id = 153
 # text = For behold, the time draweth near, and the end soon cometh; wherefore, I must lay up fruit against the season, unto mine own self.
-1	For	for	ADP	_	_	2	case	_	_
-2	behold	behold	NOUN	_	_	6	discourse	_	_
+1	For	for	SCONJ	_	_	6	mark	_	_
+2	behold	behold	INTJ	_	_	6	discourse	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
 4	the	the	DET	_	_	5	det	_	_
 5	time	time	NOUN	_	_	6	nsubj	_	_
@@ -6216,9 +6216,9 @@
 9	of	of	ADP	_	_	11	case	_	_
 10	the	the	DET	_	_	11	det	_	_
 11	vineyard	vineyard	NOUN	_	_	8	nmod	_	_
-12	and	and	CCONJ	_	_	15	cc	_	_
+12	and	and	CCONJ	_	_	14	cc	_	_
 13	the	the	DET	_	_	14	det	_	_
-14	servant	servant	NOUN	_	_	15	nsubj	_	_
+14	servant	servant	NOUN	_	_	8	conj	_	_
 15	went	go	VERB	_	_	5	ccomp	_	_
 16	down	down	ADP	_	_	15	compound:prt	_	_
 17	into	into	ADP	_	_	19	case	_	_
@@ -6245,17 +6245,17 @@
 38	branches	branch	NOUN	_	_	41	nsubj:pass	_	_
 39	had	have	AUX	_	_	41	aux	_	_
 40	been	be	AUX	_	_	41	aux:pass	_	_
-41	grafted	graft	VERB	_	_	23	conj	_	_
+41	grafted	graft	VERB	_	_	32	conj	_	_
 42	in	in	ADP	_	_	41	compound:prt	_	_
 43	;	;	PUNCT	_	_	51	punct	_	_
 44	and	and	CCONJ	_	_	51	cc	_	_
-45	behold	behold	VERB	_	_	51	conj	_	_
+45	behold	behold	INTJ	_	_	51	discourse	_	_
 46	all	all	DET	_	_	47	det	_	_
 47	sorts	sort	NOUN	_	_	51	nsubj	_	_
 48	of	of	ADP	_	_	49	case	_	_
 49	fruit	fruit	NOUN	_	_	47	nmod	_	_
 50	did	do	AUX	_	_	51	aux	_	_
-51	cumber	cumber	VERB	_	_	41	conj	_	_
+51	cumber	cumber	VERB	_	_	3	conj	_	_
 52	the	the	DET	_	_	53	det	_	_
 53	tree	tree	NOUN	_	_	51	obj	_	_
 54	.	.	PUNCT	_	_	3	punct	_	_
@@ -6267,20 +6267,20 @@
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
-6	that	that	SCONJ	_	_	12	mark	_	_
+6	that	that	SCONJ	_	_	13	mark	_	_
 7	the	the	DET	_	_	8	det	_	_
-8	Lord	Lord	PROPN	_	_	12	nsubj	_	_
+8	Lord	Lord	PROPN	_	_	13	nsubj	_	_
 9	of	of	ADP	_	_	11	case	_	_
 10	the	the	DET	_	_	11	det	_	_
 11	vineyard	vineyard	NOUN	_	_	8	nmod	_	_
-12	did	do	AUX	_	_	5	ccomp	_	_
-13	taste	taste	NOUN	_	_	12	obj	_	_
+12	did	do	AUX	_	_	13	aux	_	_
+13	taste	taste	VERB	_	_	5	ccomp	_	_
 14	of	of	ADP	_	_	16	case	_	_
 15	the	the	DET	_	_	16	det	_	_
-16	fruit	fruit	NOUN	_	_	13	nmod	_	_
+16	fruit	fruit	NOUN	_	_	13	obl	_	_
 17	,	,	PUNCT	_	_	19	punct	_	_
 18	every	every	DET	_	_	19	det	_	_
-19	sort	sort	NOUN	_	_	13	appos	_	_
+19	sort	sort	NOUN	_	_	16	appos	_	_
 20	according	accord	VERB	_	_	23	case	_	_
 21	to	to	ADP	_	_	20	fixed	_	_
 22	its	its	PRON	_	_	23	nmod:poss	_	_
@@ -6311,15 +6311,15 @@
 20	and	and	CCONJ	_	_	23	cc	_	_
 21	I	I	PRON	_	_	23	nsubj	_	_
 22	have	have	AUX	_	_	23	aux	_	_
-23	laid	lay	VERB	_	_	7	conj	_	_
+23	laid	lay	VERB	_	_	16	conj	_	_
 24	up	up	ADP	_	_	23	compound:prt	_	_
 25	unto	to	ADP	_	_	26	case	_	_
 26	myself	myself	PRON	_	_	23	obl	_	_
-27	against	against	ADP	_	_	31	case	_	_
+27	against	against	ADP	_	_	29	case	_	_
 28	the	the	DET	_	_	29	det	_	_
-29	season	season	NOUN	_	_	30	obl:unmarked	_	_
+29	season	season	NOUN	_	_	23	obl	_	_
 30	much	much	ADJ	_	_	31	amod	_	_
-31	fruit	fruit	NOUN	_	_	23	obl	_	_
+31	fruit	fruit	NOUN	_	_	23	obj	_	_
 32	.	.	PUNCT	_	_	7	punct	_	_
 
 # sent_id = 157
@@ -6332,7 +6332,7 @@
 6	it	it	PRON	_	_	8	nsubj	_	_
 7	hath	have	AUX	_	_	8	aux	_	_
 8	brought	bring	VERB	_	_	0	root	_	_
-9	forth	forth	ADV	_	_	10	advmod	_	_
+9	forth	forth	ADV	_	_	8	advmod	_	_
 10	much	much	ADJ	_	_	11	amod	_	_
 11	fruit	fruit	NOUN	_	_	8	obj	_	_
 12	,	,	PUNCT	_	_	15	punct	_	_
@@ -6375,11 +6375,11 @@
 24	now	now	ADV	_	_	26	advmod	_	_
 25	it	it	PRON	_	_	26	expl	_	_
 26	grieveth	grieve	VERB	_	_	5	conj	_	_
-27	me	I	PRON	_	_	26	iobj	_	_
+27	me	I	PRON	_	_	26	obj	_	_
 28	that	that	SCONJ	_	_	31	mark	_	_
 29	I	I	PRON	_	_	31	nsubj	_	_
 30	should	should	AUX	_	_	31	aux	_	_
-31	lose	lose	VERB	_	_	26	ccomp	_	_
+31	lose	lose	VERB	_	_	26	csubj	_	_
 32	this	this	DET	_	_	33	det	_	_
 33	tree	tree	NOUN	_	_	31	obj	_	_
 34	.	.	PUNCT	_	_	5	punct	_	_
@@ -6415,7 +6415,7 @@
 13	again	again	ADV	_	_	12	advmod	_	_
 14	good	good	ADJ	_	_	15	amod	_	_
 15	fruit	fruit	NOUN	_	_	12	obj	_	_
-16	thereof	thereof	ADV	_	_	12	advmod	_	_
+16	thereof	thereof	ADV	_	_	15	advmod	_	_
 17	unto	to	ADP	_	_	20	case	_	_
 18	mine	my	PRON	_	_	20	nmod:poss	_	_
 19	own	own	ADJ	_	_	20	amod	_	_
@@ -6432,15 +6432,15 @@
 6	his	his	PRON	_	_	7	nmod:poss	_	_
 7	master	master	NOUN	_	_	4	obl	_	_
 8	:	:	PUNCT	_	_	9	punct	_	_
-9	Behold	behold	INTJ	_	_	4	discourse	_	_
+9	Behold	behold	INTJ	_	_	25	discourse	_	_
 10	,	,	PUNCT	_	_	9	punct	_	_
 11	because	because	SCONJ	_	_	14	mark	_	_
 12	thou	you	PRON	_	_	14	nsubj	_	_
 13	didst	do	AUX	_	_	14	aux	_	_
-14	graft	graft	VERB	_	_	4	advcl	_	_
-15	in	in	ADP	_	_	17	case	_	_
+14	graft	graft	VERB	_	_	25	advcl	_	_
+15	in	in	ADP	_	_	14	compound:prt	_	_
 16	the	the	DET	_	_	17	det	_	_
-17	branches	branch	NOUN	_	_	14	obl	_	_
+17	branches	branch	NOUN	_	_	14	obj	_	_
 18	of	of	ADP	_	_	22	case	_	_
 19	the	the	DET	_	_	22	det	_	_
 20	wild	wild	ADJ	_	_	22	amod	_	_
@@ -6448,7 +6448,7 @@
 22	tree	tree	NOUN	_	_	17	nmod	_	_
 23	they	they	PRON	_	_	25	nsubj	_	_
 24	have	have	AUX	_	_	25	aux	_	_
-25	nourished	nourish	VERB	_	_	22	acl:relcl	_	_
+25	nourished	nourish	VERB	_	_	4	ccomp	_	_
 26	the	the	DET	_	_	27	det	_	_
 27	roots	root	NOUN	_	_	25	obj	_	_
 28	,	,	PUNCT	_	_	32	punct	_	_
@@ -6464,7 +6464,7 @@
 38	;	;	PUNCT	_	_	41	punct	_	_
 39	wherefore	so	ADV	_	_	41	advmod	_	_
 40	thou	you	PRON	_	_	41	nsubj	_	_
-41	beholdest	behold	VERB	_	_	4	parataxis	_	_
+41	beholdest	behold	VERB	_	_	25	parataxis	_	_
 42	that	that	SCONJ	_	_	46	mark	_	_
 43	they	they	PRON	_	_	46	nsubj	_	_
 44	are	be	AUX	_	_	46	cop	_	_
@@ -6506,12 +6506,12 @@
 11	profit	profit	VERB	_	_	3	conj	_	_
 12	me	I	PRON	_	_	11	iobj	_	_
 13	nothing	nothing	PRON	_	_	11	obj	_	_
-14	so	so	ADV	_	_	15	advmod	_	_
-15	long	long	ADV	_	_	11	advmod	_	_
-16	as	as	SCONJ	_	_	19	mark	_	_
+14	so	so	SCONJ	_	_	19	mark	_	_
+15	long	long	ADV	_	_	14	fixed	_	_
+16	as	as	SCONJ	_	_	14	fixed	_	_
 17	it	it	PRON	_	_	19	nsubj	_	_
 18	shall	shall	AUX	_	_	19	aux	_	_
-19	bring	bring	VERB	_	_	15	advcl	_	_
+19	bring	bring	VERB	_	_	11	advcl	_	_
 20	forth	forth	ADV	_	_	19	advmod	_	_
 21	evil	evil	ADJ	_	_	22	amod	_	_
 22	fruit	fruit	NOUN	_	_	19	obj	_	_
@@ -6557,7 +6557,7 @@
 36	branches	branch	NOUN	_	_	30	obl	_	_
 37	,	,	PUNCT	_	_	39	punct	_	_
 38	good	good	ADJ	_	_	39	amod	_	_
-39	fruit	fruit	NOUN	_	_	36	appos	_	_
+39	fruit	fruit	NOUN	_	_	30	obj	_	_
 40	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 165
@@ -6575,7 +6575,7 @@
 11	overrun	overrun	VERB	_	_	8	conj	_	_
 12	the	the	DET	_	_	13	det	_	_
 13	roots	root	NOUN	_	_	11	obj	_	_
-14	thereof	thereof	ADV	_	_	11	advmod	_	_
+14	thereof	thereof	ADV	_	_	13	advmod	_	_
 15	;	;	PUNCT	_	_	16	punct	_	_
 16	and	and	CCONJ	_	_	29	cc	_	_
 17	because	because	SCONJ	_	_	23	mark	_	_
@@ -6587,28 +6587,28 @@
 23	overcome	overcome	VERB	_	_	29	advcl	_	_
 24	the	the	DET	_	_	25	det	_	_
 25	roots	root	NOUN	_	_	23	obj	_	_
-26	thereof	thereof	ADV	_	_	23	advmod	_	_
+26	thereof	thereof	ADV	_	_	25	advmod	_	_
 27	it	it	PRON	_	_	29	nsubj	_	_
 28	hath	have	AUX	_	_	29	aux	_	_
 29	brought	bring	VERB	_	_	8	conj	_	_
-30	forth	forth	ADV	_	_	31	advmod	_	_
+30	forth	forth	ADV	_	_	29	advmod	_	_
 31	much	much	ADJ	_	_	33	amod	_	_
 32	evil	evil	ADJ	_	_	33	amod	_	_
 33	fruit	fruit	NOUN	_	_	29	obj	_	_
 34	;	;	PUNCT	_	_	35	punct	_	_
-35	and	and	CCONJ	_	_	40	cc	_	_
+35	and	and	CCONJ	_	_	47	cc	_	_
 36	because	because	SCONJ	_	_	40	mark	_	_
 37	that	that	SCONJ	_	_	40	mark	_	_
 38	it	it	PRON	_	_	40	nsubj	_	_
 39	hath	have	AUX	_	_	40	aux	_	_
-40	brought	bring	VERB	_	_	29	advcl	_	_
-41	forth	forth	ADV	_	_	43	advmod	_	_
+40	brought	bring	VERB	_	_	47	advcl	_	_
+41	forth	forth	ADV	_	_	40	advmod	_	_
 42	so	so	ADV	_	_	43	advmod	_	_
 43	much	much	ADJ	_	_	45	amod	_	_
 44	evil	evil	ADJ	_	_	45	amod	_	_
 45	fruit	fruit	NOUN	_	_	40	obj	_	_
 46	thou	you	PRON	_	_	47	nsubj	_	_
-47	beholdest	behold	VERB	_	_	45	acl:relcl	_	_
+47	beholdest	behold	VERB	_	_	8	conj	_	_
 48	that	that	SCONJ	_	_	50	mark	_	_
 49	it	it	PRON	_	_	50	nsubj	_	_
 50	beginneth	begin	VERB	_	_	47	ccomp	_	_
@@ -6616,7 +6616,7 @@
 52	perish	perish	VERB	_	_	50	xcomp	_	_
 53	;	;	PUNCT	_	_	58	punct	_	_
 54	and	and	CCONJ	_	_	58	cc	_	_
-55	it	it	PRON	_	_	58	expl	_	_
+55	it	it	PRON	_	_	58	nsubj	_	_
 56	will	will	AUX	_	_	58	aux	_	_
 57	soon	soon	ADV	_	_	58	advmod	_	_
 58	become	become	VERB	_	_	8	conj	_	_
@@ -6626,7 +6626,7 @@
 62	it	it	PRON	_	_	65	nsubj:pass	_	_
 63	may	may	AUX	_	_	65	aux	_	_
 64	be	be	AUX	_	_	65	aux:pass	_	_
-65	cast	cast	VERB	_	_	58	ccomp	_	_
+65	cast	cast	VERB	_	_	58	advcl	_	_
 66	into	into	ADP	_	_	68	case	_	_
 67	the	the	DET	_	_	68	det	_	_
 68	fire	fire	NOUN	_	_	65	obl	_	_
@@ -6636,8 +6636,8 @@
 72	should	should	AUX	_	_	73	aux	_	_
 73	do	do	VERB	_	_	58	advcl	_	_
 74	something	something	PRON	_	_	73	obj	_	_
-75	for	for	SCONJ	_	_	78	mark	_	_
-76	it	it	PRON	_	_	78	nsubj	_	_
+75	for	for	ADP	_	_	76	case	_	_
+76	it	it	PRON	_	_	73	obl	_	_
 77	to	to	PART	_	_	78	mark	_	_
 78	preserve	preserve	VERB	_	_	73	advcl	_	_
 79	it	it	PRON	_	_	78	obj	_	_
@@ -6677,7 +6677,7 @@
 11	vineyard	vineyard	NOUN	_	_	8	nmod	_	_
 12	,	,	PUNCT	_	_	14	punct	_	_
 13	and	and	CCONJ	_	_	14	cc	_	_
-14	behold	behold	VERB	_	_	1	conj	_	_
+14	behold	behold	VERB	_	_	3	conj	_	_
 15	if	if	SCONJ	_	_	21	mark	_	_
 16	the	the	DET	_	_	18	det	_	_
 17	natural	natural	ADJ	_	_	18	amod	_	_
@@ -6769,7 +6769,7 @@
 13	the	the	DET	_	_	14	det	_	_
 14	tree	tree	NOUN	_	_	11	nmod	_	_
 15	which	which	PRON	_	_	16	nsubj	_	_
-16	brought	bring	VERB	_	_	14	acl:relcl	_	_
+16	brought	bring	VERB	_	_	11	acl:relcl	_	_
 17	forth	forth	ADV	_	_	16	advmod	_	_
 18	good	good	ADJ	_	_	19	amod	_	_
 19	fruit	fruit	NOUN	_	_	16	obj	_	_
@@ -6779,7 +6779,7 @@
 23	the	the	DET	_	_	24	det	_	_
 24	branch	branch	NOUN	_	_	26	nsubj	_	_
 25	had	have	AUX	_	_	26	aux	_	_
-26	withered	wither	VERB	_	_	16	advcl	_	_
+26	withered	wither	VERB	_	_	9	advcl	_	_
 27	away	away	ADV	_	_	26	advmod	_	_
 28	and	and	CCONJ	_	_	29	cc	_	_
 29	died	die	VERB	_	_	26	conj	_	_
@@ -6814,7 +6814,7 @@
 3	I	I	PRON	_	_	5	nsubj	_	_
 4	have	have	AUX	_	_	5	aux	_	_
 5	done	do	VERB	_	_	0	root	_	_
-6	more	more	ADJ	_	_	5	obj	_	_
+6	more	more	ADV	_	_	5	advmod	_	_
 7	for	for	ADP	_	_	9	case	_	_
 8	my	my	PRON	_	_	9	nmod:poss	_	_
 9	vineyard	vineyard	NOUN	_	_	5	obl	_	_
@@ -6834,10 +6834,10 @@
 10	the	the	DET	_	_	11	det	_	_
 11	vineyard	vineyard	NOUN	_	_	8	nmod	_	_
 12	,	,	PUNCT	_	_	13	punct	_	_
-13	save	save	VERB	_	_	16	cc	_	_
-14	it	it	PRON	_	_	13	obj	_	_
+13	save	save	SCONJ	_	_	16	mark	_	_
+14	it	it	PRON	_	_	16	nsubj	_	_
 15	were	be	AUX	_	_	16	cop	_	_
-16	these	this	PRON	_	_	8	acl:relcl	_	_
+16	these	this	PRON	_	_	8	acl	_	_
 17	,	,	PUNCT	_	_	8	punct	_	_
 18	had	have	AUX	_	_	19	aux	_	_
 19	become	become	VERB	_	_	4	ccomp	_	_
@@ -6851,7 +6851,7 @@
 3	these	this	PRON	_	_	13	nsubj	_	_
 4	which	which	PRON	_	_	7	nsubj	_	_
 5	have	have	AUX	_	_	7	aux	_	_
-6	once	once	SCONJ	_	_	7	advmod	_	_
+6	once	once	ADV	_	_	7	advmod	_	_
 7	brought	bring	VERB	_	_	3	acl:relcl	_	_
 8	forth	forth	ADV	_	_	7	advmod	_	_
 9	good	good	ADJ	_	_	10	amod	_	_
@@ -6875,7 +6875,7 @@
 27	nothing	nothing	PRON	_	_	25	obl	_	_
 28	save	save	SCONJ	_	_	33	mark	_	_
 29	it	it	PRON	_	_	33	nsubj:outer	_	_
-30	be	be	AUX	_	_	33	aux:pass	_	_
+30	be	be	AUX	_	_	33	cop	_	_
 31	to	to	PART	_	_	33	mark	_	_
 32	be	be	AUX	_	_	33	aux:pass	_	_
 33	hewn	hewn	VERB	_	_	25	advcl	_	_
@@ -6889,10 +6889,10 @@
 
 # sent_id = 175
 # text = And behold this last, whose branch hath withered away, I did plant in a good spot of ground; yea, even that which was choice unto me above all other parts of the land of my vineyard.
-1	And	and	CCONJ	_	_	2	cc	_	_
-2	behold	behold	VERB	_	_	0	root	_	_
+1	And	and	CCONJ	_	_	14	cc	_	_
+2	behold	behold	INTJ	_	_	14	discourse	_	_
 3	this	this	DET	_	_	4	det	_	_
-4	last	last	ADJ	_	_	2	obj	_	_
+4	last	last	ADJ	_	_	14	obj	_	_
 5	,	,	PUNCT	_	_	9	punct	_	_
 6	whose	whose	PRON	_	_	7	nmod:poss	_	_
 7	branch	branch	NOUN	_	_	9	nsubj	_	_
@@ -6902,7 +6902,7 @@
 11	,	,	PUNCT	_	_	14	punct	_	_
 12	I	I	PRON	_	_	14	nsubj	_	_
 13	did	do	AUX	_	_	14	aux	_	_
-14	plant	plant	VERB	_	_	2	parataxis	_	_
+14	plant	plant	VERB	_	_	0	root	_	_
 15	in	in	ADP	_	_	18	case	_	_
 16	a	a	DET	_	_	18	det	_	_
 17	good	good	ADJ	_	_	18	amod	_	_
@@ -6916,9 +6916,9 @@
 25	that	that	PRON	_	_	14	parataxis	_	_
 26	which	which	PRON	_	_	28	nsubj	_	_
 27	was	be	AUX	_	_	28	cop	_	_
-28	choice	choice	NOUN	_	_	25	acl:relcl	_	_
+28	choice	choice	ADJ	_	_	25	acl:relcl	_	_
 29	unto	to	ADP	_	_	30	case	_	_
-30	me	I	PRON	_	_	28	nmod	_	_
+30	me	I	PRON	_	_	28	obl	_	_
 31	above	above	ADP	_	_	34	case	_	_
 32	all	all	DET	_	_	34	det	_	_
 33	other	other	ADJ	_	_	34	amod	_	_
@@ -6958,7 +6958,7 @@
 23	in	in	ADP	_	_	25	case	_	_
 24	the	the	DET	_	_	25	det	_	_
 25	stead	stead	NOUN	_	_	20	obl	_	_
-26	thereof	thereof	ADV	_	_	20	advmod	_	_
+26	thereof	thereof	ADV	_	_	25	advmod	_	_
 27	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 177
@@ -6979,19 +6979,19 @@
 14	a	a	DET	_	_	15	det	_	_
 15	part	part	NOUN	_	_	17	nsubj	_	_
 16	thereof	thereof	ADV	_	_	15	advmod	_	_
-17	brought	bring	VERB	_	_	3	conj	_	_
+17	brought	bring	VERB	_	_	8	conj	_	_
 18	forth	forth	ADP	_	_	17	compound:prt	_	_
 19	wild	wild	ADJ	_	_	20	amod	_	_
 20	fruit	fruit	NOUN	_	_	17	obj	_	_
 21	;	;	PUNCT	_	_	22	punct	_	_
-22	and	and	CCONJ	_	_	25	cc	_	_
+22	and	and	CCONJ	_	_	41	cc	_	_
 23	because	because	SCONJ	_	_	25	mark	_	_
 24	I	I	PRON	_	_	25	nsubj	_	_
 25	plucked	pluck	VERB	_	_	41	advcl	_	_
-26	not	not	PART	_	_	28	advmod	_	_
+26	not	not	PART	_	_	25	advmod	_	_
 27	the	the	DET	_	_	28	det	_	_
 28	branches	branch	NOUN	_	_	25	obj	_	_
-29	thereof	thereof	ADV	_	_	25	advmod	_	_
+29	thereof	thereof	ADV	_	_	28	advmod	_	_
 30	and	and	CCONJ	_	_	31	cc	_	_
 31	cast	cast	VERB	_	_	25	conj	_	_
 32	them	they	PRON	_	_	31	obj	_	_
@@ -6999,18 +6999,18 @@
 34	the	the	DET	_	_	35	det	_	_
 35	fire	fire	NOUN	_	_	31	obl	_	_
 36	,	,	PUNCT	_	_	37	punct	_	_
-37	behold	behold	VERB	_	_	41	parataxis	_	_
+37	behold	behold	INTJ	_	_	41	discourse	_	_
 38	,	,	PUNCT	_	_	41	punct	_	_
 39	they	they	PRON	_	_	41	nsubj	_	_
 40	have	have	AUX	_	_	41	aux	_	_
-41	overcome	overcome	VERB	_	_	17	conj	_	_
+41	overcome	overcome	VERB	_	_	3	conj	_	_
 42	the	the	DET	_	_	44	det	_	_
 43	good	good	ADJ	_	_	44	amod	_	_
 44	branch	branch	NOUN	_	_	41	obj	_	_
-45	that	that	PRON	_	_	48	obj	_	_
+45	that	that	SCONJ	_	_	48	mark	_	_
 46	it	it	PRON	_	_	48	nsubj	_	_
 47	hath	have	AUX	_	_	48	aux	_	_
-48	withered	wither	VERB	_	_	44	acl:relcl	_	_
+48	withered	wither	VERB	_	_	41	advcl	_	_
 49	away	away	ADV	_	_	48	advmod	_	_
 50	.	.	PUNCT	_	_	3	punct	_	_
 
@@ -7042,17 +7042,17 @@
 24	,	,	PUNCT	_	_	27	punct	_	_
 25	that	that	SCONJ	_	_	27	mark	_	_
 26	they	they	PRON	_	_	27	nsubj	_	_
-27	bring	bring	VERB	_	_	22	ccomp	_	_
+27	bring	bring	VERB	_	_	22	advcl	_	_
 28	forth	forth	ADV	_	_	27	advmod	_	_
 29	no	no	DET	_	_	31	det	_	_
 30	good	good	ADJ	_	_	31	amod	_	_
 31	fruit	fruit	NOUN	_	_	27	obj	_	_
 32	;	;	PUNCT	_	_	33	punct	_	_
 33	and	and	CCONJ	_	_	37	cc	_	_
-34	these	this	PRON	_	_	37	nsubj	_	_
+34	these	this	PRON	_	_	39	obj	_	_
 35	I	I	PRON	_	_	37	nsubj	_	_
 36	had	have	AUX	_	_	37	aux	_	_
-37	hoped	hope	VERB	_	_	27	conj	_	_
+37	hoped	hope	VERB	_	_	22	conj	_	_
 38	to	to	PART	_	_	39	mark	_	_
 39	preserve	preserve	VERB	_	_	37	xcomp	_	_
 40	,	,	PUNCT	_	_	43	punct	_	_
@@ -7061,7 +7061,7 @@
 43	laid	lay	VERB	_	_	37	advcl	_	_
 44	up	up	ADP	_	_	43	compound:prt	_	_
 45	fruit	fruit	NOUN	_	_	43	obj	_	_
-46	thereof	thereof	ADV	_	_	43	advmod	_	_
+46	thereof	thereof	ADV	_	_	45	advmod	_	_
 47	against	against	ADP	_	_	49	case	_	_
 48	the	the	DET	_	_	49	det	_	_
 49	season	season	NOUN	_	_	43	obl	_	_
@@ -7081,7 +7081,7 @@
 5	they	they	PRON	_	_	7	nsubj	_	_
 6	have	have	AUX	_	_	7	aux	_	_
 7	become	become	VERB	_	_	0	root	_	_
-8	like	like	ADP	_	_	7	compound:prt	_	_
+8	like	like	ADP	_	_	13	case	_	_
 9	unto	to	ADP	_	_	13	case	_	_
 10	the	the	DET	_	_	13	det	_	_
 11	wild	wild	ADJ	_	_	13	amod	_	_
@@ -7093,7 +7093,7 @@
 17	are	be	AUX	_	_	20	cop	_	_
 18	of	of	ADP	_	_	20	case	_	_
 19	no	no	DET	_	_	20	det	_	_
-20	worth	worth	ADJ	_	_	7	conj	_	_
+20	worth	worth	NOUN	_	_	7	conj	_	_
 21	but	but	CCONJ	_	_	24	cc	_	_
 22	to	to	PART	_	_	24	mark	_	_
 23	be	be	AUX	_	_	24	aux:pass	_	_
@@ -7108,11 +7108,11 @@
 32	and	and	CCONJ	_	_	34	cc	_	_
 33	it	it	PRON	_	_	34	expl	_	_
 34	grieveth	grieve	VERB	_	_	7	conj	_	_
-35	me	I	PRON	_	_	34	iobj	_	_
+35	me	I	PRON	_	_	34	obj	_	_
 36	that	that	SCONJ	_	_	39	mark	_	_
 37	I	I	PRON	_	_	39	nsubj	_	_
 38	should	should	AUX	_	_	39	aux	_	_
-39	lose	lose	VERB	_	_	34	ccomp	_	_
+39	lose	lose	VERB	_	_	34	csubj	_	_
 40	them	they	PRON	_	_	39	obj	_	_
 41	.	.	PUNCT	_	_	7	punct	_	_
 
@@ -7124,7 +7124,7 @@
 4	I	I	PRON	_	_	6	nsubj	_	_
 5	have	have	AUX	_	_	6	aux	_	_
 6	done	do	VERB	_	_	0	root	_	_
-7	more	more	ADJ	_	_	6	obj	_	_
+7	more	more	ADV	_	_	6	advmod	_	_
 8	in	in	ADP	_	_	10	case	_	_
 9	my	my	PRON	_	_	10	nmod:poss	_	_
 10	vineyard	vineyard	NOUN	_	_	6	obl	_	_
@@ -7190,7 +7190,7 @@
 40	and	and	CCONJ	_	_	43	cc	_	_
 41	the	the	DET	_	_	42	det	_	_
 42	end	end	NOUN	_	_	43	nsubj	_	_
-43	draweth	draw	VERB	_	_	30	conj	_	_
+43	draweth	draw	VERB	_	_	5	conj	_	_
 44	nigh	near	ADV	_	_	43	advmod	_	_
 45	.	.	PUNCT	_	_	5	punct	_	_
 
@@ -7199,11 +7199,11 @@
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	it	it	PRON	_	_	3	expl	_	_
 3	grieveth	grieve	VERB	_	_	0	root	_	_
-4	me	I	PRON	_	_	3	iobj	_	_
+4	me	I	PRON	_	_	3	obj	_	_
 5	that	that	SCONJ	_	_	8	mark	_	_
 6	I	I	PRON	_	_	8	nsubj	_	_
 7	should	should	AUX	_	_	8	aux	_	_
-8	hew	hew	VERB	_	_	3	ccomp	_	_
+8	hew	hew	VERB	_	_	3	csubj	_	_
 9	down	down	ADP	_	_	8	compound:prt	_	_
 10	all	all	DET	_	_	12	det:predet	_	_
 11	the	the	DET	_	_	12	det	_	_
@@ -7268,7 +7268,7 @@
 11	not	not	PART	_	_	15	advmod	_	_
 12	the	the	DET	_	_	13	det	_	_
 13	branches	branch	NOUN	_	_	15	nsubj	_	_
-14	thereof	thereof	ADV	_	_	15	advmod	_	_
+14	thereof	thereof	ADV	_	_	13	advmod	_	_
 15	overcome	overcome	VERB	_	_	5	parataxis	_	_
 16	the	the	DET	_	_	17	det	_	_
 17	roots	root	NOUN	_	_	15	obj	_	_
@@ -7279,23 +7279,23 @@
 
 # sent_id = 187
 # text = And because the branches have overcome the roots thereof, behold they grew faster than the strength of the roots, taking strength unto themselves.
-1	And	and	CCONJ	_	_	11	cc	_	_
+1	And	and	CCONJ	_	_	13	cc	_	_
 2	because	because	SCONJ	_	_	6	mark	_	_
 3	the	the	DET	_	_	4	det	_	_
 4	branches	branch	NOUN	_	_	6	nsubj	_	_
 5	have	have	AUX	_	_	6	aux	_	_
-6	overcome	overcome	VERB	_	_	11	advcl	_	_
+6	overcome	overcome	VERB	_	_	13	advcl	_	_
 7	the	the	DET	_	_	8	det	_	_
 8	roots	root	NOUN	_	_	6	obj	_	_
-9	thereof	thereof	ADV	_	_	6	advmod	_	_
+9	thereof	thereof	ADV	_	_	8	advmod	_	_
 10	,	,	PUNCT	_	_	6	punct	_	_
-11	behold	behold	VERB	_	_	0	root	_	_
+11	behold	behold	INTJ	_	_	13	discourse	_	_
 12	they	they	PRON	_	_	13	nsubj	_	_
-13	grew	grow	VERB	_	_	11	ccomp	_	_
-14	faster	fast	ADJ	_	_	13	xcomp	_	_
+13	grew	grow	VERB	_	_	0	root	_	_
+14	faster	fast	ADV	_	_	13	advmod	_	_
 15	than	than	ADP	_	_	17	case	_	_
 16	the	the	DET	_	_	17	det	_	_
-17	strength	strength	NOUN	_	_	13	obl	_	_
+17	strength	strength	NOUN	_	_	14	obl	_	_
 18	of	of	ADP	_	_	20	case	_	_
 19	the	the	DET	_	_	20	det	_	_
 20	roots	root	NOUN	_	_	17	nmod	_	_
@@ -7347,15 +7347,15 @@
 14	the	the	DET	_	_	15	det	_	_
 15	servant	servant	NOUN	_	_	12	obl	_	_
 16	:	:	PUNCT	_	_	17	punct	_	_
-17	Let	let	VERB	_	_	3	parataxis	_	_
+17	Let	let	VERB	_	_	12	parataxis	_	_
 18	us	we	PRON	_	_	17	obj	_	_
 19	go	go	VERB	_	_	17	xcomp	_	_
-20	to	to	ADP	_	_	19	obl	_	_
+20	to	to	ADP	_	_	19	compound:prt	_	_
 21	and	and	CCONJ	_	_	22	cc	_	_
 22	hew	hew	VERB	_	_	19	conj	_	_
-23	down	down	ADP	_	_	25	case	_	_
+23	down	down	ADP	_	_	22	compound:prt	_	_
 24	the	the	DET	_	_	25	det	_	_
-25	trees	tree	NOUN	_	_	19	obl	_	_
+25	trees	tree	NOUN	_	_	22	obj	_	_
 26	of	of	ADP	_	_	28	case	_	_
 27	the	the	DET	_	_	28	det	_	_
 28	vineyard	vineyard	NOUN	_	_	25	nmod	_	_
@@ -7380,7 +7380,7 @@
 47	for	for	SCONJ	_	_	50	mark	_	_
 48	I	I	PRON	_	_	50	nsubj	_	_
 49	have	have	AUX	_	_	50	aux	_	_
-50	done	do	VERB	_	_	40	advcl	_	_
+50	done	do	VERB	_	_	17	advcl	_	_
 51	all	all	DET	_	_	50	obj	_	_
 52	.	.	PUNCT	_	_	3	punct	_	_
 
@@ -7391,7 +7391,7 @@
 3	I	I	PRON	_	_	5	nsubj	_	_
 4	have	have	AUX	_	_	5	aux	_	_
 5	done	do	VERB	_	_	0	root	_	_
-6	more	more	ADJ	_	_	5	obj	_	_
+6	more	more	ADV	_	_	5	advmod	_	_
 7	for	for	ADP	_	_	9	case	_	_
 8	my	my	PRON	_	_	9	nmod:poss	_	_
 9	vineyard	vineyard	NOUN	_	_	5	obl	_	_
@@ -7440,11 +7440,11 @@
 16	for	for	SCONJ	_	_	18	mark	_	_
 17	it	it	PRON	_	_	18	expl	_	_
 18	grieveth	grieve	VERB	_	_	10	advcl	_	_
-19	me	I	PRON	_	_	18	iobj	_	_
+19	me	I	PRON	_	_	18	obj	_	_
 20	that	that	SCONJ	_	_	23	mark	_	_
 21	I	I	PRON	_	_	23	nsubj	_	_
 22	should	should	AUX	_	_	23	aux	_	_
-23	lose	lose	VERB	_	_	18	ccomp	_	_
+23	lose	lose	VERB	_	_	18	csubj	_	_
 24	the	the	DET	_	_	25	det	_	_
 25	trees	tree	NOUN	_	_	23	obj	_	_
 26	of	of	ADP	_	_	28	case	_	_
@@ -7467,7 +7467,7 @@
 11	which	which	PRON	_	_	14	obj	_	_
 12	I	I	PRON	_	_	14	nsubj	_	_
 13	have	have	AUX	_	_	14	aux	_	_
-14	planted	plant	VERB	_	_	8	acl:relcl	_	_
+14	planted	plant	VERB	_	_	10	acl:relcl	_	_
 15	in	in	ADP	_	_	18	case	_	_
 16	the	the	DET	_	_	18	det	_	_
 17	nethermost	nethermost	ADJ	_	_	18	amod	_	_
@@ -7485,9 +7485,9 @@
 29	the	the	DET	_	_	30	det	_	_
 30	tree	tree	NOUN	_	_	26	obl	_	_
 31	from	from	ADP	_	_	32	case	_	_
-32	whence	where	ADV	_	_	26	obl	_	_
+32	whence	where	ADV	_	_	34	obl	_	_
 33	they	they	PRON	_	_	34	nsubj	_	_
-34	came	come	VERB	_	_	32	advcl:relcl	_	_
+34	came	come	VERB	_	_	30	acl:relcl	_	_
 35	;	;	PUNCT	_	_	37	punct	_	_
 36	and	and	CCONJ	_	_	37	cc	_	_
 37	let	let	VERB	_	_	3	conj	_	_
@@ -7505,24 +7505,24 @@
 49	bitter	bitter	ADJ	_	_	44	acl:relcl	_	_
 50	,	,	PUNCT	_	_	52	punct	_	_
 51	and	and	CCONJ	_	_	52	cc	_	_
-52	graft	graft	NOUN	_	_	44	conj	_	_
-53	in	in	ADP	_	_	56	case	_	_
+52	graft	graft	VERB	_	_	39	conj	_	_
+53	in	in	ADP	_	_	52	compound:prt	_	_
 54	the	the	DET	_	_	56	det	_	_
 55	natural	natural	ADJ	_	_	56	amod	_	_
-56	branches	branch	NOUN	_	_	52	nmod	_	_
+56	branches	branch	NOUN	_	_	52	obj	_	_
 57	of	of	ADP	_	_	59	case	_	_
 58	the	the	DET	_	_	59	det	_	_
 59	tree	tree	NOUN	_	_	56	nmod	_	_
 60	in	in	ADP	_	_	62	case	_	_
 61	the	the	DET	_	_	62	det	_	_
-62	stead	stead	NOUN	_	_	56	nmod	_	_
+62	stead	stead	NOUN	_	_	52	obl	_	_
 63	thereof	thereof	ADV	_	_	62	advmod	_	_
 64	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 194
 # text = And this will I do that the tree may not perish, that, perhaps, I may preserve unto myself the roots thereof for mine own purpose.
 1	And	and	CCONJ	_	_	5	cc	_	_
-2	this	this	PRON	_	_	5	nsubj	_	_
+2	this	this	PRON	_	_	5	obj	_	_
 3	will	will	AUX	_	_	5	aux	_	_
 4	I	I	PRON	_	_	5	nsubj	_	_
 5	do	do	VERB	_	_	0	root	_	_
@@ -7531,7 +7531,7 @@
 8	tree	tree	NOUN	_	_	11	nsubj	_	_
 9	may	may	AUX	_	_	11	aux	_	_
 10	not	not	PART	_	_	11	advmod	_	_
-11	perish	perish	VERB	_	_	5	ccomp	_	_
+11	perish	perish	VERB	_	_	5	advcl	_	_
 12	,	,	PUNCT	_	_	19	punct	_	_
 13	that	that	SCONJ	_	_	19	mark	_	_
 14	,	,	PUNCT	_	_	13	punct	_	_
@@ -7539,7 +7539,7 @@
 16	,	,	PUNCT	_	_	15	punct	_	_
 17	I	I	PRON	_	_	19	nsubj	_	_
 18	may	may	AUX	_	_	19	aux	_	_
-19	preserve	preserve	VERB	_	_	5	ccomp	_	_
+19	preserve	preserve	VERB	_	_	5	advcl	_	_
 20	unto	to	ADP	_	_	21	case	_	_
 21	myself	myself	PRON	_	_	19	obl	_	_
 22	the	the	DET	_	_	23	det	_	_
@@ -7548,7 +7548,7 @@
 25	for	for	ADP	_	_	28	case	_	_
 26	mine	my	PRON	_	_	28	nmod:poss	_	_
 27	own	own	ADJ	_	_	28	amod	_	_
-28	purpose	purpose	NOUN	_	_	23	nmod	_	_
+28	purpose	purpose	NOUN	_	_	19	obl	_	_
 29	.	.	PUNCT	_	_	5	punct	_	_
 
 # sent_id = 195
@@ -7569,9 +7569,9 @@
 14	which	which	PRON	_	_	16	obj	_	_
 15	I	I	PRON	_	_	16	nsubj	_	_
 16	planted	plant	VERB	_	_	10	acl:relcl	_	_
-17	whithersoever	whithersoever	ADV	_	_	16	advmod	_	_
-18	I	I	PRON	_	_	22	nsubj	_	_
-19	would	would	AUX	_	_	22	aux	_	_
+17	whithersoever	whithersoever	ADV	_	_	19	advmod	_	_
+18	I	I	PRON	_	_	19	nsubj	_	_
+19	would	would	VERB	_	_	16	advcl	_	_
 20	are	be	AUX	_	_	22	cop	_	_
 21	yet	yet	ADV	_	_	22	advmod	_	_
 22	alive	alive	ADJ	_	_	0	root	_	_
@@ -7581,7 +7581,7 @@
 26	that	that	SCONJ	_	_	29	mark	_	_
 27	I	I	PRON	_	_	29	nsubj	_	_
 28	may	may	AUX	_	_	29	aux	_	_
-29	preserve	preserve	VERB	_	_	5	advcl	_	_
+29	preserve	preserve	VERB	_	_	39	advcl	_	_
 30	them	they	PRON	_	_	29	obj	_	_
 31	also	also	ADV	_	_	29	advmod	_	_
 32	for	for	ADP	_	_	35	case	_	_
@@ -7689,8 +7689,8 @@
 16	wild	wild	ADJ	_	_	15	xcomp	_	_
 17	,	,	PUNCT	_	_	19	punct	_	_
 18	and	and	CCONJ	_	_	19	cc	_	_
-19	grafted	graft	VERB	_	_	15	conj	_	_
-20	in	in	ADP	_	_	19	advmod	_	_
+19	grafted	graft	VERB	_	_	8	conj	_	_
+20	in	in	ADP	_	_	19	compound:prt	_	_
 21	unto	to	ADP	_	_	24	case	_	_
 22	the	the	DET	_	_	24	det	_	_
 23	natural	natural	ADJ	_	_	24	amod	_	_
@@ -7719,7 +7719,7 @@
 12	wild	wild	ADJ	_	_	11	xcomp	_	_
 13	,	,	PUNCT	_	_	15	punct	_	_
 14	and	and	CCONJ	_	_	15	cc	_	_
-15	grafted	graft	VERB	_	_	11	conj	_	_
+15	grafted	graft	VERB	_	_	4	conj	_	_
 16	into	into	ADP	_	_	19	case	_	_
 17	their	their	PRON	_	_	19	nmod:poss	_	_
 18	mother	mother	NOUN	_	_	19	compound	_	_
@@ -7740,18 +7740,18 @@
 10	servant	servant	NOUN	_	_	7	obl	_	_
 11	:	:	PUNCT	_	_	12	punct	_	_
 12	Pluck	pluck	VERB	_	_	7	parataxis	_	_
-13	not	not	PART	_	_	16	advmod	_	_
+13	not	not	PART	_	_	12	advmod	_	_
 14	the	the	DET	_	_	16	det	_	_
 15	wild	wild	ADJ	_	_	16	amod	_	_
 16	branches	branch	NOUN	_	_	12	obj	_	_
 17	from	from	ADP	_	_	19	case	_	_
 18	the	the	DET	_	_	19	det	_	_
-19	trees	tree	NOUN	_	_	16	nmod	_	_
+19	trees	tree	NOUN	_	_	12	obl	_	_
 20	,	,	PUNCT	_	_	24	punct	_	_
-21	save	save	VERB	_	_	7	parataxis	_	_
+21	save	save	SCONJ	_	_	24	mark	_	_
 22	it	it	PRON	_	_	24	nsubj	_	_
 23	be	be	AUX	_	_	24	cop	_	_
-24	those	that	PRON	_	_	21	ccomp	_	_
+24	those	that	PRON	_	_	12	advcl	_	_
 25	which	which	PRON	_	_	28	nsubj	_	_
 26	are	be	AUX	_	_	28	cop	_	_
 27	most	most	ADV	_	_	28	advmod	_	_
@@ -7762,7 +7762,7 @@
 32	them	they	PRON	_	_	35	obl	_	_
 33	ye	you	PRON	_	_	35	nsubj	_	_
 34	shall	shall	AUX	_	_	35	aux	_	_
-35	graft	graft	VERB	_	_	7	conj	_	_
+35	graft	graft	VERB	_	_	12	conj	_	_
 36	according	accord	VERB	_	_	38	case	_	_
 37	to	to	ADP	_	_	36	fixed	_	_
 38	that	that	PRON	_	_	35	obl	_	_
@@ -7792,7 +7792,7 @@
 16	up	up	ADP	_	_	15	compound:prt	_	_
 17	the	the	DET	_	_	18	det	_	_
 18	branches	branch	NOUN	_	_	15	obj	_	_
-19	thereof	thereof	ADV	_	_	15	advmod	_	_
+19	thereof	thereof	ADV	_	_	18	advmod	_	_
 20	;	;	PUNCT	_	_	24	punct	_	_
 21	and	and	CCONJ	_	_	24	cc	_	_
 22	we	we	PRON	_	_	24	nsubj	_	_
@@ -7822,10 +7822,10 @@
 # sent_id = 201
 # text = And this I do that, perhaps, the roots thereof may take strength because of their goodness; and because of the change of the branches, that the good may overcome the evil.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	this	this	PRON	_	_	4	reparandum	_	_
+2	this	this	PRON	_	_	4	obj	_	_
 3	I	I	PRON	_	_	4	nsubj	_	_
 4	do	do	VERB	_	_	0	root	_	_
-5	that	that	PRON	_	_	4	obj	_	_
+5	that	that	SCONJ	_	_	13	mark	_	_
 6	,	,	PUNCT	_	_	7	punct	_	_
 7	perhaps	perhaps	ADV	_	_	13	advmod	_	_
 8	,	,	PUNCT	_	_	7	punct	_	_
@@ -7833,18 +7833,18 @@
 10	roots	root	NOUN	_	_	13	nsubj	_	_
 11	thereof	thereof	ADV	_	_	10	advmod	_	_
 12	may	may	AUX	_	_	13	aux	_	_
-13	take	take	VERB	_	_	4	parataxis	_	_
+13	take	take	VERB	_	_	4	advcl	_	_
 14	strength	strength	NOUN	_	_	13	obj	_	_
 15	because	because	ADP	_	_	18	case	_	_
 16	of	of	ADP	_	_	15	fixed	_	_
 17	their	their	PRON	_	_	18	nmod:poss	_	_
 18	goodness	goodness	NOUN	_	_	13	obl	_	_
 19	;	;	PUNCT	_	_	20	punct	_	_
-20	and	and	CCONJ	_	_	24	cc	_	_
+20	and	and	CCONJ	_	_	33	cc	_	_
 21	because	because	ADP	_	_	24	case	_	_
 22	of	of	ADP	_	_	21	fixed	_	_
 23	the	the	DET	_	_	24	det	_	_
-24	change	change	NOUN	_	_	13	obl	_	_
+24	change	change	NOUN	_	_	33	obl	_	_
 25	of	of	ADP	_	_	27	case	_	_
 26	the	the	DET	_	_	27	det	_	_
 27	branches	branch	NOUN	_	_	24	nmod	_	_
@@ -7853,7 +7853,7 @@
 30	the	the	DET	_	_	31	det	_	_
 31	good	good	NOUN	_	_	33	nsubj	_	_
 32	may	may	AUX	_	_	33	aux	_	_
-33	overcome	overcome	VERB	_	_	24	acl:relcl	_	_
+33	overcome	overcome	VERB	_	_	13	conj	_	_
 34	the	the	DET	_	_	35	det	_	_
 35	evil	evil	NOUN	_	_	33	obj	_	_
 36	.	.	PUNCT	_	_	4	punct	_	_
@@ -7879,7 +7879,7 @@
 17	I	I	PRON	_	_	19	nsubj	_	_
 18	have	have	AUX	_	_	19	aux	_	_
 19	grafted	graft	VERB	_	_	6	conj	_	_
-20	in	in	ADP	_	_	23	case	_	_
+20	in	in	ADP	_	_	19	compound:prt	_	_
 21	the	the	DET	_	_	23	det	_	_
 22	natural	natural	ADJ	_	_	23	amod	_	_
 23	branches	branch	NOUN	_	_	19	obj	_	_
@@ -7891,7 +7891,7 @@
 29	,	,	PUNCT	_	_	32	punct	_	_
 30	and	and	CCONJ	_	_	32	cc	_	_
 31	have	have	AUX	_	_	32	aux	_	_
-32	preserved	preserve	VERB	_	_	6	conj	_	_
+32	preserved	preserve	VERB	_	_	19	conj	_	_
 33	the	the	DET	_	_	34	det	_	_
 34	roots	root	NOUN	_	_	32	obj	_	_
 35	of	of	ADP	_	_	38	case	_	_
@@ -7909,7 +7909,7 @@
 47	my	my	PRON	_	_	48	nmod:poss	_	_
 48	vineyard	vineyard	NOUN	_	_	45	nmod	_	_
 49	may	may	AUX	_	_	50	aux	_	_
-50	bring	bring	VERB	_	_	32	conj	_	_
+50	bring	bring	VERB	_	_	6	advcl	_	_
 51	forth	forth	ADV	_	_	50	advmod	_	_
 52	again	again	ADV	_	_	50	advmod	_	_
 53	good	good	ADJ	_	_	54	amod	_	_
@@ -7936,7 +7936,7 @@
 74	that	that	SCONJ	_	_	77	mark	_	_
 75	I	I	PRON	_	_	77	nsubj	_	_
 76	may	may	AUX	_	_	77	aux	_	_
-77	rejoice	rejoice	VERB	_	_	60	conj	_	_
+77	rejoice	rejoice	VERB	_	_	50	conj	_	_
 78	exceedingly	exceedingly	ADV	_	_	77	advmod	_	_
 79	that	that	SCONJ	_	_	82	mark	_	_
 80	I	I	PRON	_	_	82	nsubj	_	_
@@ -7956,10 +7956,10 @@
 
 # sent_id = 203
 # text = Wherefore, go to, and call servants, that we may labor diligently with our might in the vineyard, that we may prepare the way, that I may bring forth again the natural fruit, which natural fruit is good and the most precious above all other fruit.
-1	Wherefore	so	ADV	_	_	3	discourse	_	_
+1	Wherefore	so	ADV	_	_	3	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	go	go	VERB	_	_	0	root	_	_
-4	to	to	ADP	_	_	3	obl	_	_
+4	to	to	ADP	_	_	3	compound:prt	_	_
 5	,	,	PUNCT	_	_	7	punct	_	_
 6	and	and	CCONJ	_	_	7	cc	_	_
 7	call	call	VERB	_	_	3	conj	_	_
@@ -7980,21 +7980,21 @@
 22	that	that	SCONJ	_	_	25	mark	_	_
 23	we	we	PRON	_	_	25	nsubj	_	_
 24	may	may	AUX	_	_	25	aux	_	_
-25	prepare	prepare	VERB	_	_	3	parataxis	_	_
+25	prepare	prepare	VERB	_	_	13	advcl	_	_
 26	the	the	DET	_	_	27	det	_	_
 27	way	way	NOUN	_	_	25	obj	_	_
 28	,	,	PUNCT	_	_	32	punct	_	_
 29	that	that	SCONJ	_	_	32	mark	_	_
 30	I	I	PRON	_	_	32	nsubj	_	_
 31	may	may	AUX	_	_	32	aux	_	_
-32	bring	bring	VERB	_	_	3	parataxis	_	_
+32	bring	bring	VERB	_	_	25	advcl	_	_
 33	forth	forth	ADV	_	_	32	advmod	_	_
 34	again	again	ADV	_	_	32	advmod	_	_
 35	the	the	DET	_	_	37	det	_	_
 36	natural	natural	ADJ	_	_	37	amod	_	_
 37	fruit	fruit	NOUN	_	_	32	obj	_	_
 38	,	,	PUNCT	_	_	43	punct	_	_
-39	which	which	DET	_	_	43	mark	_	_
+39	which	which	DET	_	_	41	det	_	_
 40	natural	natural	ADJ	_	_	41	amod	_	_
 41	fruit	fruit	NOUN	_	_	43	nsubj	_	_
 42	is	be	AUX	_	_	43	cop	_	_
@@ -8011,26 +8011,26 @@
 
 # sent_id = 204
 # text = Wherefore, let us go to and labor with our might this last time, for behold the end draweth nigh, and this is for the last time that I shall prune my vineyard.
-1	Wherefore	so	ADV	_	_	3	discourse	_	_
+1	Wherefore	so	ADV	_	_	3	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	let	let	VERB	_	_	0	root	_	_
 4	us	we	PRON	_	_	3	obj	_	_
 5	go	go	VERB	_	_	3	xcomp	_	_
-6	to	to	ADP	_	_	5	obl	_	_
+6	to	to	ADP	_	_	5	compound:prt	_	_
 7	and	and	CCONJ	_	_	8	cc	_	_
-8	labor	labor	NOUN	_	_	5	conj	_	_
-9	with	with	ADP	_	_	11	mark	_	_
+8	labor	labor	VERB	_	_	5	conj	_	_
+9	with	with	ADP	_	_	11	case	_	_
 10	our	our	PRON	_	_	11	nmod:poss	_	_
-11	might	might	AUX	_	_	5	advcl	_	_
+11	might	might	NOUN	_	_	8	obl	_	_
 12	this	this	DET	_	_	14	det	_	_
 13	last	last	ADJ	_	_	14	amod	_	_
 14	time	time	NOUN	_	_	5	obl:unmarked	_	_
 15	,	,	PUNCT	_	_	20	punct	_	_
-16	for	for	ADP	_	_	17	mark	_	_
-17	behold	behold	VERB	_	_	20	advcl	_	_
+16	for	for	SCONJ	_	_	20	mark	_	_
+17	behold	behold	INTJ	_	_	20	discourse	_	_
 18	the	the	DET	_	_	19	det	_	_
 19	end	end	NOUN	_	_	20	nsubj	_	_
-20	draweth	draw	VERB	_	_	3	parataxis	_	_
+20	draweth	draw	VERB	_	_	3	advcl	_	_
 21	nigh	near	ADV	_	_	20	advmod	_	_
 22	,	,	PUNCT	_	_	29	punct	_	_
 23	and	and	CCONJ	_	_	29	cc	_	_
@@ -8050,10 +8050,10 @@
 
 # sent_id = 205
 # text = Graft in the branches; begin at the last that they may be first, and that the first may be last, and dig about the trees, both old and young, the first and the last; and the last and the first, that all may be nourished once again for the last time.
-1	Graft	graft	NOUN	_	_	0	root	_	_
-2	in	in	ADP	_	_	4	case	_	_
+1	Graft	graft	VERB	_	_	0	root	_	_
+2	in	in	ADP	_	_	1	compound:prt	_	_
 3	the	the	DET	_	_	4	det	_	_
-4	branches	branch	NOUN	_	_	1	nmod	_	_
+4	branches	branch	NOUN	_	_	1	obj	_	_
 5	;	;	PUNCT	_	_	6	punct	_	_
 6	begin	begin	VERB	_	_	1	parataxis	_	_
 7	at	at	ADP	_	_	9	case	_	_
@@ -8071,10 +8071,10 @@
 19	first	first	ADJ	_	_	22	nsubj	_	_
 20	may	may	AUX	_	_	22	aux	_	_
 21	be	be	AUX	_	_	22	cop	_	_
-22	last	last	ADJ	_	_	6	conj	_	_
+22	last	last	ADJ	_	_	14	conj	_	_
 23	,	,	PUNCT	_	_	25	punct	_	_
 24	and	and	CCONJ	_	_	25	cc	_	_
-25	dig	dig	VERB	_	_	22	conj	_	_
+25	dig	dig	VERB	_	_	6	conj	_	_
 26	about	about	ADP	_	_	28	case	_	_
 27	the	the	DET	_	_	28	det	_	_
 28	trees	tree	NOUN	_	_	25	obl	_	_
@@ -8097,11 +8097,11 @@
 45	the	the	DET	_	_	46	det	_	_
 46	first	first	ADJ	_	_	43	conj	_	_
 47	,	,	PUNCT	_	_	52	punct	_	_
-48	that	that	PRON	_	_	52	nsubj:pass	_	_
+48	that	that	SCONJ	_	_	52	mark	_	_
 49	all	all	DET	_	_	52	nsubj:pass	_	_
 50	may	may	AUX	_	_	52	aux	_	_
 51	be	be	AUX	_	_	52	aux:pass	_	_
-52	nourished	nourish	VERB	_	_	43	acl:relcl	_	_
+52	nourished	nourish	VERB	_	_	25	advcl	_	_
 53	once	once	ADV	_	_	52	advmod	_	_
 54	again	again	ADV	_	_	52	advmod	_	_
 55	for	for	ADP	_	_	58	case	_	_
@@ -8112,7 +8112,7 @@
 
 # sent_id = 206
 # text = Wherefore, dig about them, and prune them, and dung them once more, for the last time, for the end draweth nigh.
-1	Wherefore	so	ADV	_	_	3	discourse	_	_
+1	Wherefore	so	ADV	_	_	3	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	dig	dig	VERB	_	_	0	root	_	_
 4	about	about	ADP	_	_	5	case	_	_
@@ -8133,26 +8133,26 @@
 19	last	last	ADJ	_	_	20	amod	_	_
 20	time	time	NOUN	_	_	12	obl	_	_
 21	,	,	PUNCT	_	_	25	punct	_	_
-22	for	for	ADP	_	_	24	case	_	_
+22	for	for	SCONJ	_	_	25	mark	_	_
 23	the	the	DET	_	_	24	det	_	_
-24	end	end	NOUN	_	_	25	obl	_	_
-25	draweth	draw	VERB	_	_	3	parataxis	_	_
+24	end	end	NOUN	_	_	25	nsubj	_	_
+25	draweth	draw	VERB	_	_	3	advcl	_	_
 26	nigh	near	ADV	_	_	25	advmod	_	_
 27	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 207
 # text = And if it be so that these last grafts shall grow, and bring forth the natural fruit, then shall ye prepare the way for them, that they may grow.
 1	And	and	CCONJ	_	_	23	cc	_	_
-2	if	if	SCONJ	_	_	11	mark	_	_
-3	it	it	PRON	_	_	11	nsubj:outer	_	_
-4	be	be	AUX	_	_	11	cop	_	_
-5	so	so	SCONJ	_	_	11	mark	_	_
-6	that	that	SCONJ	_	_	5	fixed	_	_
+2	if	if	SCONJ	_	_	5	mark	_	_
+3	it	it	PRON	_	_	5	expl	_	_
+4	be	be	AUX	_	_	5	cop	_	_
+5	so	so	ADV	_	_	23	advcl	_	_
+6	that	that	SCONJ	_	_	11	mark	_	_
 7	these	this	DET	_	_	9	det	_	_
 8	last	last	ADJ	_	_	9	amod	_	_
 9	grafts	graft	NOUN	_	_	11	nsubj	_	_
 10	shall	shall	AUX	_	_	11	aux	_	_
-11	grow	grow	VERB	_	_	23	advcl	_	_
+11	grow	grow	VERB	_	_	5	csubj	_	_
 12	,	,	PUNCT	_	_	14	punct	_	_
 13	and	and	CCONJ	_	_	14	cc	_	_
 14	bring	bring	VERB	_	_	11	conj	_	_
@@ -8192,7 +8192,7 @@
 12	branches	branch	NOUN	_	_	9	obj	_	_
 13	which	which	PRON	_	_	14	nsubj	_	_
 14	bring	bring	VERB	_	_	12	acl:relcl	_	_
-15	forth	forth	ADV	_	_	16	advmod	_	_
+15	forth	forth	ADV	_	_	14	advmod	_	_
 16	bitter	bitter	ADJ	_	_	17	amod	_	_
 17	fruit	fruit	NOUN	_	_	14	obj	_	_
 18	,	,	PUNCT	_	_	22	punct	_	_
@@ -8205,7 +8205,7 @@
 25	good	good	NOUN	_	_	22	nmod	_	_
 26	and	and	CCONJ	_	_	28	cc	_	_
 27	the	the	DET	_	_	28	det	_	_
-28	size	size	NOUN	_	_	25	conj	_	_
+28	size	size	NOUN	_	_	22	conj	_	_
 29	thereof	thereof	ADV	_	_	28	advmod	_	_
 30	;	;	PUNCT	_	_	35	punct	_	_
 31	and	and	CCONJ	_	_	35	cc	_	_
@@ -8216,8 +8216,8 @@
 36	away	away	ADP	_	_	35	compound:prt	_	_
 37	the	the	DET	_	_	38	det	_	_
 38	bad	bad	ADJ	_	_	35	obj	_	_
-39	thereof	thereof	ADV	_	_	35	advmod	_	_
-40	all	all	DET	_	_	39	advmod	_	_
+39	thereof	thereof	ADV	_	_	38	advmod	_	_
+40	all	all	ADV	_	_	42	advmod	_	_
 41	at	at	ADP	_	_	42	case	_	_
 42	once	once	ADV	_	_	35	obl	_	_
 43	,	,	PUNCT	_	_	51	punct	_	_
@@ -8234,15 +8234,15 @@
 54	graft	graft	NOUN	_	_	51	obl	_	_
 55	,	,	PUNCT	_	_	61	punct	_	_
 56	and	and	CCONJ	_	_	61	cc	_	_
-57	the	the	DET	_	_	59	det	_	_
-58	graft	graft	NOUN	_	_	59	compound	_	_
-59	thereof	thereof	NOUN	_	_	61	nsubj	_	_
+57	the	the	DET	_	_	58	det	_	_
+58	graft	graft	NOUN	_	_	61	nsubj	_	_
+59	thereof	thereof	ADV	_	_	58	advmod	_	_
 60	shall	shall	AUX	_	_	61	aux	_	_
 61	perish	perish	VERB	_	_	51	conj	_	_
 62	,	,	PUNCT	_	_	65	punct	_	_
 63	and	and	CCONJ	_	_	65	cc	_	_
 64	I	I	PRON	_	_	65	nsubj	_	_
-65	lose	lose	VERB	_	_	61	conj	_	_
+65	lose	lose	VERB	_	_	51	conj	_	_
 66	the	the	DET	_	_	67	det	_	_
 67	trees	tree	NOUN	_	_	65	obj	_	_
 68	of	of	ADP	_	_	70	case	_	_
@@ -8255,11 +8255,11 @@
 1	For	for	SCONJ	_	_	3	mark	_	_
 2	it	it	PRON	_	_	3	expl	_	_
 3	grieveth	grieve	VERB	_	_	0	root	_	_
-4	me	I	PRON	_	_	3	iobj	_	_
+4	me	I	PRON	_	_	3	obj	_	_
 5	that	that	SCONJ	_	_	8	mark	_	_
 6	I	I	PRON	_	_	8	nsubj	_	_
 7	should	should	AUX	_	_	8	aux	_	_
-8	lose	lose	VERB	_	_	3	ccomp	_	_
+8	lose	lose	VERB	_	_	3	csubj	_	_
 9	the	the	DET	_	_	10	det	_	_
 10	trees	tree	NOUN	_	_	8	obj	_	_
 11	of	of	ADP	_	_	13	case	_	_
@@ -8271,10 +8271,10 @@
 17	shall	shall	AUX	_	_	18	aux	_	_
 18	clear	clear	VERB	_	_	3	parataxis	_	_
 19	away	away	ADP	_	_	18	compound:prt	_	_
-20	the	the	DET	_	_	22	det	_	_
-21	bad	bad	ADJ	_	_	22	amod	_	_
-22	according	accord	NOUN	_	_	18	obj	_	_
-23	as	as	SCONJ	_	_	27	mark	_	_
+20	the	the	DET	_	_	21	det	_	_
+21	bad	bad	ADJ	_	_	18	obj	_	_
+22	according	accord	VERB	_	_	27	mark	_	_
+23	as	as	SCONJ	_	_	22	fixed	_	_
 24	the	the	DET	_	_	25	det	_	_
 25	good	good	NOUN	_	_	27	nsubj	_	_
 26	shall	shall	AUX	_	_	27	aux	_	_
@@ -8288,7 +8288,7 @@
 34	top	top	NOUN	_	_	31	conj	_	_
 35	may	may	AUX	_	_	37	aux	_	_
 36	be	be	AUX	_	_	37	cop	_	_
-37	equal	equal	ADJ	_	_	18	conj	_	_
+37	equal	equal	ADJ	_	_	18	advcl	_	_
 38	in	in	ADP	_	_	39	case	_	_
 39	strength	strength	NOUN	_	_	37	obl	_	_
 40	,	,	PUNCT	_	_	45	punct	_	_
@@ -8315,7 +8315,7 @@
 61	that	that	SCONJ	_	_	63	mark	_	_
 62	they	they	PRON	_	_	63	nsubj	_	_
 63	cumber	cumber	VERB	_	_	53	advcl	_	_
-64	not	not	PART	_	_	66	advmod	_	_
+64	not	not	PART	_	_	63	advmod	_	_
 65	the	the	DET	_	_	66	det	_	_
 66	ground	ground	NOUN	_	_	63	obj	_	_
 67	of	of	ADP	_	_	69	case	_	_
@@ -8326,7 +8326,7 @@
 72	thus	thus	ADV	_	_	75	advmod	_	_
 73	will	will	AUX	_	_	75	aux	_	_
 74	I	I	PRON	_	_	75	nsubj	_	_
-75	sweep	sweep	VERB	_	_	63	conj	_	_
+75	sweep	sweep	VERB	_	_	18	conj	_	_
 76	away	away	ADP	_	_	75	compound:prt	_	_
 77	the	the	DET	_	_	78	det	_	_
 78	bad	bad	ADJ	_	_	75	obj	_	_
@@ -8340,7 +8340,7 @@
 # text = And the branches of the natural tree will I graft in again into the natural tree;
 1	And	and	CCONJ	_	_	10	cc	_	_
 2	the	the	DET	_	_	3	det	_	_
-3	branches	branch	NOUN	_	_	10	nsubj	_	_
+3	branches	branch	NOUN	_	_	10	obj	_	_
 4	of	of	ADP	_	_	7	case	_	_
 5	the	the	DET	_	_	7	det	_	_
 6	natural	natural	ADJ	_	_	7	amod	_	_
@@ -8360,7 +8360,7 @@
 # text = And the branches of the natural tree will I graft into the natural branches of the tree; and thus will I bring them together again, that they shall bring forth the natural fruit, and they shall be one.
 1	And	and	CCONJ	_	_	10	cc	_	_
 2	the	the	DET	_	_	3	det	_	_
-3	branches	branch	NOUN	_	_	10	nsubj	_	_
+3	branches	branch	NOUN	_	_	10	obj	_	_
 4	of	of	ADP	_	_	7	case	_	_
 5	the	the	DET	_	_	7	det	_	_
 6	natural	natural	ADJ	_	_	7	amod	_	_
@@ -8423,15 +8423,15 @@
 18	my	my	PRON	_	_	19	nmod:poss	_	_
 19	vineyard	vineyard	NOUN	_	_	16	nmod	_	_
 20	;	;	PUNCT	_	_	29	punct	_	_
-21	for	for	ADP	_	_	22	case	_	_
+21	for	for	SCONJ	_	_	29	mark	_	_
 22	behold	behold	INTJ	_	_	29	discourse	_	_
 23	,	,	PUNCT	_	_	22	punct	_	_
 24	only	only	ADV	_	_	26	advmod	_	_
-25	this	this	PRON	_	_	29	nsubj	_	_
+25	this	this	DET	_	_	26	det	_	_
 26	once	once	ADV	_	_	29	advmod	_	_
 27	will	will	AUX	_	_	29	aux	_	_
 28	I	I	PRON	_	_	29	nsubj	_	_
-29	prune	prune	VERB	_	_	6	parataxis	_	_
+29	prune	prune	VERB	_	_	6	advcl	_	_
 30	my	my	PRON	_	_	31	nmod:poss	_	_
 31	vineyard	vineyard	NOUN	_	_	29	obj	_	_
 32	.	.	PUNCT	_	_	6	punct	_	_
@@ -8458,12 +8458,12 @@
 18	servant	servant	NOUN	_	_	19	nsubj	_	_
 19	went	go	VERB	_	_	3	conj	_	_
 20	and	and	CCONJ	_	_	21	cc	_	_
-21	did	do	AUX	_	_	19	conj	_	_
+21	did	do	VERB	_	_	19	conj	_	_
 22	as	as	SCONJ	_	_	26	mark	_	_
 23	the	the	DET	_	_	24	det	_	_
 24	Lord	Lord	PROPN	_	_	26	nsubj	_	_
 25	had	have	AUX	_	_	26	aux	_	_
-26	commanded	command	VERB	_	_	19	advcl	_	_
+26	commanded	command	VERB	_	_	21	advcl	_	_
 27	him	he	PRON	_	_	26	obj	_	_
 28	,	,	PUNCT	_	_	30	punct	_	_
 29	and	and	CCONJ	_	_	30	cc	_	_
@@ -8493,30 +8493,30 @@
 # sent_id = 215
 # text = Go to, and labor in the vineyard, with your might.
 1	Go	go	VERB	_	_	0	root	_	_
-2	to	to	ADP	_	_	1	obl	_	_
+2	to	to	ADP	_	_	1	compound:prt	_	_
 3	,	,	PUNCT	_	_	5	punct	_	_
 4	and	and	CCONJ	_	_	5	cc	_	_
-5	labor	labor	NOUN	_	_	1	conj	_	_
+5	labor	labor	VERB	_	_	1	conj	_	_
 6	in	in	ADP	_	_	8	case	_	_
 7	the	the	DET	_	_	8	det	_	_
-8	vineyard	vineyard	NOUN	_	_	1	obl	_	_
+8	vineyard	vineyard	NOUN	_	_	5	obl	_	_
 9	,	,	PUNCT	_	_	12	punct	_	_
 10	with	with	ADP	_	_	12	case	_	_
 11	your	your	PRON	_	_	12	nmod:poss	_	_
-12	might	might	NOUN	_	_	1	obl	_	_
+12	might	might	NOUN	_	_	5	obl	_	_
 13	.	.	PUNCT	_	_	1	punct	_	_
 
 # sent_id = 216
 # text = For behold, this is the last time that I shall nourish my vineyard; for the end is nigh at hand, and the season speedily cometh; and if ye labor with your might with me ye shall have joy in the fruit which I shall lay up unto myself against the time which will soon come.
-1	For	for	ADP	_	_	2	case	_	_
-2	behold	behold	NOUN	_	_	8	obl	_	_
+1	For	for	SCONJ	_	_	8	mark	_	_
+2	behold	behold	INTJ	_	_	8	discourse	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
 4	this	this	PRON	_	_	8	nsubj	_	_
 5	is	be	AUX	_	_	8	cop	_	_
 6	the	the	DET	_	_	8	det	_	_
 7	last	last	ADJ	_	_	8	amod	_	_
 8	time	time	NOUN	_	_	0	root	_	_
-9	that	that	PRON	_	_	12	obj	_	_
+9	that	that	PRON	_	_	12	obl	_	_
 10	I	I	PRON	_	_	12	nsubj	_	_
 11	shall	shall	AUX	_	_	12	aux	_	_
 12	nourish	nourish	VERB	_	_	8	acl:relcl	_	_
@@ -8535,7 +8535,7 @@
 25	the	the	DET	_	_	26	det	_	_
 26	season	season	NOUN	_	_	28	nsubj	_	_
 27	speedily	speedily	ADV	_	_	28	advmod	_	_
-28	cometh	come	VERB	_	_	8	conj	_	_
+28	cometh	come	VERB	_	_	20	conj	_	_
 29	;	;	PUNCT	_	_	41	punct	_	_
 30	and	and	CCONJ	_	_	41	cc	_	_
 31	if	if	SCONJ	_	_	33	mark	_	_
@@ -8543,9 +8543,9 @@
 33	labor	labor	VERB	_	_	41	advcl	_	_
 34	with	with	ADP	_	_	36	case	_	_
 35	your	your	PRON	_	_	36	nmod:poss	_	_
-36	might	might	AUX	_	_	33	obl	_	_
+36	might	might	NOUN	_	_	33	obl	_	_
 37	with	with	ADP	_	_	38	case	_	_
-38	me	I	PRON	_	_	36	obl	_	_
+38	me	I	PRON	_	_	33	obl	_	_
 39	ye	you	PRON	_	_	41	nsubj	_	_
 40	shall	shall	AUX	_	_	41	aux	_	_
 41	have	have	VERB	_	_	8	conj	_	_
@@ -8582,10 +8582,10 @@
 9	did	do	AUX	_	_	10	aux	_	_
 10	go	go	VERB	_	_	5	ccomp	_	_
 11	and	and	CCONJ	_	_	12	cc	_	_
-12	labor	labor	NOUN	_	_	10	conj	_	_
+12	labor	labor	VERB	_	_	10	conj	_	_
 13	with	with	ADP	_	_	15	case	_	_
 14	their	their	PRON	_	_	15	nmod:poss	_	_
-15	mights	might	NOUN	_	_	10	obl	_	_
+15	mights	might	NOUN	_	_	12	obl	_	_
 16	;	;	PUNCT	_	_	23	punct	_	_
 17	and	and	CCONJ	_	_	23	cc	_	_
 18	the	the	DET	_	_	19	det	_	_
@@ -8620,15 +8620,15 @@
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	there	there	PRON	_	_	3	expl	_	_
 3	began	begin	VERB	_	_	0	root	_	_
-4	to	to	PART	_	_	8	mark	_	_
-5	be	be	AUX	_	_	8	cop	_	_
+4	to	to	PART	_	_	5	mark	_	_
+5	be	be	VERB	_	_	3	xcomp	_	_
 6	the	the	DET	_	_	8	det	_	_
 7	natural	natural	ADJ	_	_	8	amod	_	_
-8	fruit	fruit	NOUN	_	_	3	xcomp	_	_
-9	again	again	ADV	_	_	8	advmod	_	_
+8	fruit	fruit	NOUN	_	_	5	nsubj	_	_
+9	again	again	ADV	_	_	5	advmod	_	_
 10	in	in	ADP	_	_	12	case	_	_
 11	the	the	DET	_	_	12	det	_	_
-12	vineyard	vineyard	NOUN	_	_	8	nmod	_	_
+12	vineyard	vineyard	NOUN	_	_	5	obl	_	_
 13	;	;	PUNCT	_	_	18	punct	_	_
 14	and	and	CCONJ	_	_	18	cc	_	_
 15	the	the	DET	_	_	17	det	_	_
@@ -8645,7 +8645,7 @@
 26	the	the	DET	_	_	28	det	_	_
 27	wild	wild	ADJ	_	_	28	amod	_	_
 28	branches	branch	NOUN	_	_	29	nsubj	_	_
-29	began	begin	VERB	_	_	18	conj	_	_
+29	began	begin	VERB	_	_	3	conj	_	_
 30	to	to	PART	_	_	32	mark	_	_
 31	be	be	AUX	_	_	32	aux:pass	_	_
 32	plucked	pluck	VERB	_	_	29	xcomp	_	_
@@ -8659,20 +8659,20 @@
 40	and	and	CCONJ	_	_	43	cc	_	_
 41	they	they	PRON	_	_	43	nsubj	_	_
 42	did	do	AUX	_	_	43	aux	_	_
-43	keep	keep	VERB	_	_	29	conj	_	_
+43	keep	keep	VERB	_	_	3	conj	_	_
 44	the	the	DET	_	_	45	det	_	_
 45	root	root	NOUN	_	_	43	obj	_	_
 46	and	and	CCONJ	_	_	48	cc	_	_
 47	the	the	DET	_	_	48	det	_	_
 48	top	top	NOUN	_	_	45	conj	_	_
-49	thereof	thereof	ADV	_	_	50	advmod	_	_
-50	equal	equal	ADJ	_	_	45	amod	_	_
+49	thereof	thereof	ADV	_	_	48	advmod	_	_
+50	equal	equal	ADJ	_	_	43	xcomp	_	_
 51	,	,	PUNCT	_	_	55	punct	_	_
 52	according	accord	VERB	_	_	55	case	_	_
 53	to	to	ADP	_	_	52	fixed	_	_
 54	the	the	DET	_	_	55	det	_	_
 55	strength	strength	NOUN	_	_	43	obl	_	_
-56	thereof	thereof	NOUN	_	_	55	appos	_	_
+56	thereof	thereof	ADV	_	_	55	advmod	_	_
 57	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 219
@@ -8706,7 +8706,7 @@
 27	cast	cast	VERB	_	_	4	advcl	_	_
 28	away	away	ADV	_	_	27	advmod	_	_
 29	out	out	ADP	_	_	32	case	_	_
-30	of	of	ADP	_	_	32	case	_	_
+30	of	of	ADP	_	_	29	fixed	_	_
 31	the	the	DET	_	_	32	det	_	_
 32	vineyard	vineyard	NOUN	_	_	27	obl	_	_
 33	,	,	PUNCT	_	_	38	punct	_	_
@@ -8729,7 +8729,7 @@
 50	;	;	PUNCT	_	_	53	punct	_	_
 51	and	and	CCONJ	_	_	53	cc	_	_
 52	they	they	PRON	_	_	53	nsubj	_	_
-53	became	become	VERB	_	_	38	conj	_	_
+53	became	become	VERB	_	_	4	conj	_	_
 54	like	like	ADP	_	_	57	case	_	_
 55	unto	to	ADP	_	_	57	case	_	_
 56	one	one	NUM	_	_	57	nummod	_	_
@@ -8739,16 +8739,16 @@
 60	the	the	DET	_	_	61	det	_	_
 61	fruits	fruit	NOUN	_	_	63	nsubj	_	_
 62	were	be	AUX	_	_	63	cop	_	_
-63	equal	equal	ADJ	_	_	53	conj	_	_
+63	equal	equal	ADJ	_	_	4	conj	_	_
 64	;	;	PUNCT	_	_	72	punct	_	_
 65	and	and	CCONJ	_	_	72	cc	_	_
 66	the	the	DET	_	_	67	det	_	_
-67	Lord	lord	NOUN	_	_	72	nsubj	_	_
+67	Lord	lord	PROPN	_	_	72	nsubj	_	_
 68	of	of	ADP	_	_	70	case	_	_
 69	the	the	DET	_	_	70	det	_	_
 70	vineyard	vineyard	NOUN	_	_	67	nmod	_	_
 71	had	have	AUX	_	_	72	aux	_	_
-72	preserved	preserve	VERB	_	_	63	conj	_	_
+72	preserved	preserve	VERB	_	_	4	conj	_	_
 73	unto	to	ADP	_	_	74	case	_	_
 74	himself	himself	PRON	_	_	72	obl	_	_
 75	the	the	DET	_	_	77	det	_	_
@@ -8794,7 +8794,7 @@
 24	was	be	AUX	_	_	27	cop	_	_
 25	no	no	ADV	_	_	26	advmod	_	_
 26	more	more	ADV	_	_	27	advmod	_	_
-27	corrupt	corrupt	ADJ	_	_	13	ccomp	_	_
+27	corrupt	corrupt	ADJ	_	_	18	conj	_	_
 28	,	,	PUNCT	_	_	30	punct	_	_
 29	he	he	PRON	_	_	30	nsubj	_	_
 30	called	call	VERB	_	_	3	parataxis	_	_
@@ -8803,7 +8803,7 @@
 33	servants	servant	NOUN	_	_	30	obj	_	_
 34	,	,	PUNCT	_	_	36	punct	_	_
 35	and	and	CCONJ	_	_	36	cc	_	_
-36	said	say	VERB	_	_	3	conj	_	_
+36	said	say	VERB	_	_	30	conj	_	_
 37	unto	to	ADP	_	_	38	case	_	_
 38	them	they	PRON	_	_	36	obl	_	_
 39	:	:	PUNCT	_	_	40	punct	_	_
@@ -8822,7 +8822,7 @@
 52	and	and	CCONJ	_	_	54	cc	_	_
 53	thou	you	PRON	_	_	54	nsubj	_	_
 54	beholdest	behold	VERB	_	_	48	conj	_	_
-55	that	that	PRON	_	_	58	obj	_	_
+55	that	that	SCONJ	_	_	58	mark	_	_
 56	I	I	PRON	_	_	58	nsubj	_	_
 57	have	have	AUX	_	_	58	aux	_	_
 58	done	do	VERB	_	_	54	ccomp	_	_
@@ -8845,8 +8845,8 @@
 75	good	good	ADJ	_	_	67	advcl	_	_
 76	,	,	PUNCT	_	_	84	punct	_	_
 77	even	even	ADV	_	_	78	advmod	_	_
-78	like	like	INTJ	_	_	84	discourse	_	_
-79	as	as	SCONJ	_	_	84	mark	_	_
+78	like	like	SCONJ	_	_	84	mark	_	_
+79	as	as	SCONJ	_	_	78	fixed	_	_
 80	it	it	PRON	_	_	84	nsubj	_	_
 81	was	be	AUX	_	_	84	cop	_	_
 82	in	in	ADP	_	_	84	case	_	_
@@ -8858,12 +8858,12 @@
 88	art	be	AUX	_	_	87	aux:pass	_	_
 89	thou	you	PRON	_	_	87	nsubj:pass	_	_
 90	;	;	PUNCT	_	_	96	punct	_	_
-91	for	for	ADP	_	_	96	mark	_	_
+91	for	for	SCONJ	_	_	139	mark	_	_
 92	because	because	SCONJ	_	_	96	mark	_	_
 93	ye	you	PRON	_	_	96	nsubj	_	_
 94	have	have	AUX	_	_	96	aux	_	_
 95	been	be	AUX	_	_	96	cop	_	_
-96	diligent	diligent	ADJ	_	_	87	advcl	_	_
+96	diligent	diligent	ADJ	_	_	139	advcl	_	_
 97	in	in	SCONJ	_	_	98	mark	_	_
 98	laboring	labor	VERB	_	_	96	advcl	_	_
 99	with	with	ADP	_	_	100	case	_	_
@@ -8880,7 +8880,7 @@
 110	,	,	PUNCT	_	_	113	punct	_	_
 111	and	and	CCONJ	_	_	113	cc	_	_
 112	have	have	AUX	_	_	113	aux	_	_
-113	brought	bring	VERB	_	_	107	conj	_	_
+113	brought	bring	VERB	_	_	96	conj	_	_
 114	unto	to	ADP	_	_	115	case	_	_
 115	me	I	PRON	_	_	113	obl	_	_
 116	again	again	ADV	_	_	113	advmod	_	_
@@ -8903,10 +8903,10 @@
 133	cast	cast	VERB	_	_	127	conj	_	_
 134	away	away	ADV	_	_	133	advmod	_	_
 135	,	,	PUNCT	_	_	136	punct	_	_
-136	behold	behold	VERB	_	_	133	parataxis	_	_
+136	behold	behold	INTJ	_	_	139	discourse	_	_
 137	ye	you	PRON	_	_	139	nsubj	_	_
 138	shall	shall	AUX	_	_	139	aux	_	_
-139	have	have	VERB	_	_	136	ccomp	_	_
+139	have	have	VERB	_	_	87	advcl	_	_
 140	joy	joy	NOUN	_	_	139	obj	_	_
 141	with	with	ADP	_	_	142	case	_	_
 142	me	I	PRON	_	_	139	obl	_	_
@@ -8921,8 +8921,8 @@
 
 # sent_id = 221
 # text = For behold, for a long time will I lay up of the fruit of my vineyard unto mine own self against the season, which speedily cometh; and for the last time have I nourished my vineyard, and pruned it, and dug about it, and dunged it; wherefore I will lay up unto mine own self of the fruit, for a long time, according to that which I have spoken.
-1	For	for	ADP	_	_	2	case	_	_
-2	behold	behold	NOUN	_	_	10	obl	_	_
+1	For	for	SCONJ	_	_	10	mark	_	_
+2	behold	behold	INTJ	_	_	10	discourse	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
 4	for	for	ADP	_	_	7	case	_	_
 5	a	a	DET	_	_	7	det	_	_
@@ -8944,11 +8944,11 @@
 21	self	self	NOUN	_	_	10	obl	_	_
 22	against	against	ADP	_	_	24	case	_	_
 23	the	the	DET	_	_	24	det	_	_
-24	season	season	NOUN	_	_	21	nmod	_	_
+24	season	season	NOUN	_	_	10	obl	_	_
 25	,	,	PUNCT	_	_	28	punct	_	_
 26	which	which	PRON	_	_	28	nsubj	_	_
 27	speedily	speedily	ADV	_	_	28	advmod	_	_
-28	cometh	come	VERB	_	_	21	acl:relcl	_	_
+28	cometh	come	VERB	_	_	24	acl:relcl	_	_
 29	;	;	PUNCT	_	_	37	punct	_	_
 30	and	and	CCONJ	_	_	37	cc	_	_
 31	for	for	ADP	_	_	34	case	_	_
@@ -8971,13 +8971,13 @@
 48	it	it	PRON	_	_	46	obl	_	_
 49	,	,	PUNCT	_	_	51	punct	_	_
 50	and	and	CCONJ	_	_	51	cc	_	_
-51	dunged	dunge	VERB	_	_	42	conj	_	_
+51	dunged	dunge	VERB	_	_	37	conj	_	_
 52	it	it	PRON	_	_	51	obj	_	_
 53	;	;	PUNCT	_	_	57	punct	_	_
 54	wherefore	so	ADV	_	_	57	advmod	_	_
 55	I	I	PRON	_	_	57	nsubj	_	_
 56	will	will	AUX	_	_	57	aux	_	_
-57	lay	lay	VERB	_	_	37	conj	_	_
+57	lay	lay	VERB	_	_	10	conj	_	_
 58	up	up	ADP	_	_	57	compound:prt	_	_
 59	unto	to	ADP	_	_	62	case	_	_
 60	mine	my	PRON	_	_	62	nmod:poss	_	_
@@ -8985,7 +8985,7 @@
 62	self	self	NOUN	_	_	57	obl	_	_
 63	of	of	ADP	_	_	65	case	_	_
 64	the	the	DET	_	_	65	det	_	_
-65	fruit	fruit	NOUN	_	_	62	nmod	_	_
+65	fruit	fruit	NOUN	_	_	57	obl	_	_
 66	,	,	PUNCT	_	_	70	punct	_	_
 67	for	for	ADP	_	_	70	case	_	_
 68	a	a	DET	_	_	70	det	_	_
@@ -9013,7 +9013,7 @@
 8	fruit	fruit	NOUN	_	_	11	nsubj	_	_
 9	shall	shall	AUX	_	_	11	aux	_	_
 10	again	again	ADV	_	_	11	advmod	_	_
-11	come	come	VERB	_	_	5	ccomp	_	_
+11	come	come	VERB	_	_	4	acl	_	_
 12	into	into	ADP	_	_	14	case	_	_
 13	my	my	PRON	_	_	14	nmod:poss	_	_
 14	vineyard	vineyard	NOUN	_	_	11	obl	_	_
@@ -9029,7 +9029,7 @@
 24	bad	bad	ADJ	_	_	21	conj	_	_
 25	to	to	PART	_	_	27	mark	_	_
 26	be	be	AUX	_	_	27	aux:pass	_	_
-27	gathered	gather	VERB	_	_	21	acl	_	_
+27	gathered	gather	VERB	_	_	19	xcomp	_	_
 28	;	;	PUNCT	_	_	34	punct	_	_
 29	and	and	CCONJ	_	_	34	cc	_	_
 30	the	the	DET	_	_	31	det	_	_
@@ -9041,9 +9041,9 @@
 36	myself	myself	PRON	_	_	34	obl	_	_
 37	,	,	PUNCT	_	_	43	punct	_	_
 38	and	and	CCONJ	_	_	43	cc	_	_
-39	the	the	DET	_	_	41	det	_	_
-40	bad	bad	ADJ	_	_	41	amod	_	_
-41	will	will	NOUN	_	_	43	obj	_	_
+39	the	the	DET	_	_	40	det	_	_
+40	bad	bad	ADJ	_	_	43	obj	_	_
+41	will	will	AUX	_	_	43	aux	_	_
 42	I	I	PRON	_	_	43	nsubj	_	_
 43	cast	cast	VERB	_	_	34	conj	_	_
 44	away	away	ADV	_	_	43	advmod	_	_
@@ -9059,7 +9059,7 @@
 2	then	then	ADV	_	_	3	advmod	_	_
 3	cometh	come	VERB	_	_	0	root	_	_
 4	the	the	DET	_	_	5	det	_	_
-5	season	season	NOUN	_	_	3	obj	_	_
+5	season	season	NOUN	_	_	3	nsubj	_	_
 6	and	and	CCONJ	_	_	8	cc	_	_
 7	the	the	DET	_	_	8	det	_	_
 8	end	end	NOUN	_	_	5	conj	_	_
@@ -9085,7 +9085,7 @@
 4	behold	behold	INTJ	_	_	24	discourse	_	_
 5	,	,	PUNCT	_	_	4	punct	_	_
 6	my	my	PRON	_	_	7	nmod:poss	_	_
-7	brethren	brother	NOUN	_	_	24	dislocated	_	_
+7	brethren	brother	NOUN	_	_	24	vocative	_	_
 8	,	,	PUNCT	_	_	7	punct	_	_
 9	as	as	SCONJ	_	_	11	mark	_	_
 10	I	I	PRON	_	_	11	nsubj	_	_
@@ -9133,7 +9133,7 @@
 52	,	,	PUNCT	_	_	28	punct	_	_
 53	must	must	AUX	_	_	55	aux	_	_
 54	surely	surely	ADV	_	_	55	advmod	_	_
-55	come	come	VERB	_	_	24	conj	_	_
+55	come	come	VERB	_	_	24	acl	_	_
 56	to	to	PART	_	_	57	mark	_	_
 57	pass	pass	VERB	_	_	55	xcomp	_	_
 58	.	.	PUNCT	_	_	24	punct	_	_
@@ -9142,7 +9142,7 @@
 # text = And the day that he shall set his hand again the second time to recover his people, is the day, yea, even the last time, that the servants of the Lord shall go forth in his power, to nourish and prune his vineyard; and after that the end soon cometh.
 1	And	and	CCONJ	_	_	21	cc	_	_
 2	the	the	DET	_	_	3	det	_	_
-3	day	day	NOUN	_	_	21	obl:unmarked	_	_
+3	day	day	NOUN	_	_	21	nsubj	_	_
 4	that	that	SCONJ	_	_	7	mark	_	_
 5	he	he	PRON	_	_	7	nsubj	_	_
 6	shall	shall	AUX	_	_	7	aux	_	_
@@ -9167,7 +9167,7 @@
 25	even	even	ADV	_	_	28	advmod	_	_
 26	the	the	DET	_	_	28	det	_	_
 27	last	last	ADJ	_	_	28	amod	_	_
-28	time	time	NOUN	_	_	21	obl:unmarked	_	_
+28	time	time	NOUN	_	_	21	appos	_	_
 29	,	,	PUNCT	_	_	37	punct	_	_
 30	that	that	SCONJ	_	_	37	mark	_	_
 31	the	the	DET	_	_	32	det	_	_
@@ -9190,24 +9190,24 @@
 48	vineyard	vineyard	NOUN	_	_	44	obj	_	_
 49	;	;	PUNCT	_	_	56	punct	_	_
 50	and	and	CCONJ	_	_	56	cc	_	_
-51	after	after	SCONJ	_	_	56	mark	_	_
-52	that	that	SCONJ	_	_	51	fixed	_	_
+51	after	after	ADP	_	_	52	case	_	_
+52	that	that	PRON	_	_	56	obl	_	_
 53	the	the	DET	_	_	54	det	_	_
 54	end	end	NOUN	_	_	56	nsubj	_	_
 55	soon	soon	ADV	_	_	56	advmod	_	_
-56	cometh	come	VERB	_	_	37	conj	_	_
+56	cometh	come	VERB	_	_	21	conj	_	_
 57	.	.	PUNCT	_	_	21	punct	_	_
 
 # sent_id = 226
 # text = And how blessed are they who have labored diligently in his vineyard; and how cursed are they who shall be cast out into their own place!
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	how	how	ADV	_	_	3	advmod	_	_
-3	blessed	bless	VERB	_	_	0	root	_	_
-4	are	be	AUX	_	_	8	cop	_	_
-5	they	they	PRON	_	_	8	nsubj	_	_
+3	blessed	bless	ADJ	_	_	0	root	_	_
+4	are	be	AUX	_	_	3	cop	_	_
+5	they	they	PRON	_	_	3	nsubj	_	_
 6	who	who	PRON	_	_	8	nsubj	_	_
 7	have	have	AUX	_	_	8	aux	_	_
-8	labored	labore	VERB	_	_	3	advcl:relcl	_	_
+8	labored	labore	VERB	_	_	5	acl:relcl	_	_
 9	diligently	diligently	ADV	_	_	8	advmod	_	_
 10	in	in	ADP	_	_	12	case	_	_
 11	his	his	PRON	_	_	12	nmod:poss	_	_
@@ -9215,13 +9215,13 @@
 13	;	;	PUNCT	_	_	22	punct	_	_
 14	and	and	CCONJ	_	_	22	cc	_	_
 15	how	how	ADV	_	_	16	advmod	_	_
-16	cursed	curse	VERB	_	_	8	conj	_	_
-17	are	be	AUX	_	_	22	aux:pass	_	_
-18	they	they	PRON	_	_	22	nsubj:pass	_	_
+16	cursed	curse	ADJ	_	_	3	conj	_	_
+17	are	be	AUX	_	_	16	cop	_	_
+18	they	they	PRON	_	_	16	nsubj	_	_
 19	who	who	PRON	_	_	22	nsubj:pass	_	_
 20	shall	shall	AUX	_	_	22	aux	_	_
 21	be	be	AUX	_	_	22	aux:pass	_	_
-22	cast	cast	VERB	_	_	16	advcl:relcl	_	_
+22	cast	cast	VERB	_	_	18	acl:relcl	_	_
 23	out	out	ADP	_	_	22	compound:prt	_	_
 24	into	into	ADP	_	_	27	case	_	_
 25	their	their	PRON	_	_	27	nmod:poss	_	_
@@ -9261,7 +9261,7 @@
 16	Israel	Israel	PROPN	_	_	14	nmod	_	_
 17	,	,	PUNCT	_	_	19	punct	_	_
 18	both	both	CCONJ	_	_	19	cc:preconj	_	_
-19	roots	root	NOUN	_	_	16	appos	_	_
+19	roots	root	NOUN	_	_	14	appos	_	_
 20	and	and	CCONJ	_	_	21	cc	_	_
 21	branches	branch	NOUN	_	_	19	conj	_	_
 22	;	;	PUNCT	_	_	25	punct	_	_
@@ -9282,11 +9282,11 @@
 37	they	they	PRON	_	_	44	nsubj	_	_
 38	are	be	AUX	_	_	44	cop	_	_
 39	a	a	DET	_	_	44	det	_	_
-40	stiffnecked	stiffnecked	ADJ	_	_	44	conj	_	_
-41	and	and	CCONJ	_	_	44	cc	_	_
+40	stiffnecked	stiffnecked	ADJ	_	_	44	amod	_	_
+41	and	and	CCONJ	_	_	43	cc	_	_
 42	a	a	DET	_	_	44	det	_	_
-43	gainsaying	gainsay	VERB	_	_	44	amod	_	_
-44	people	person	NOUN	_	_	25	conj	_	_
+43	gainsaying	gainsay	VERB	_	_	40	conj	_	_
+44	people	person	NOUN	_	_	12	conj	_	_
 45	;	;	PUNCT	_	_	57	punct	_	_
 46	but	but	CCONJ	_	_	57	cc	_	_
 47	as	as	ADV	_	_	48	advmod	_	_
@@ -9299,7 +9299,7 @@
 54	hearts	heart	NOUN	_	_	52	obj	_	_
 55	shall	shall	AUX	_	_	57	aux	_	_
 56	be	be	AUX	_	_	57	aux:pass	_	_
-57	saved	save	VERB	_	_	44	conj	_	_
+57	saved	save	VERB	_	_	12	conj	_	_
 58	in	in	ADP	_	_	60	case	_	_
 59	the	the	DET	_	_	60	det	_	_
 60	kingdom	kingdom	NOUN	_	_	57	obl	_	_
@@ -9309,7 +9309,7 @@
 
 # sent_id = 229
 # text = Wherefore, my beloved brethren, I beseech of you in words of soberness that ye would repent, and come with full purpose of heart, and cleave unto God as he cleaveth unto you.
-1	Wherefore	so	ADV	_	_	8	discourse	_	_
+1	Wherefore	so	ADV	_	_	8	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	my	my	PRON	_	_	5	nmod:poss	_	_
 4	beloved	beloved	ADJ	_	_	5	amod	_	_
@@ -9323,13 +9323,13 @@
 12	words	word	NOUN	_	_	8	obl	_	_
 13	of	of	ADP	_	_	14	case	_	_
 14	soberness	soberness	NOUN	_	_	12	nmod	_	_
-15	that	that	PRON	_	_	18	obj	_	_
+15	that	that	SCONJ	_	_	18	mark	_	_
 16	ye	you	PRON	_	_	18	nsubj	_	_
 17	would	would	AUX	_	_	18	aux	_	_
-18	repent	repent	VERB	_	_	14	acl:relcl	_	_
+18	repent	repent	VERB	_	_	8	ccomp	_	_
 19	,	,	PUNCT	_	_	21	punct	_	_
 20	and	and	CCONJ	_	_	21	cc	_	_
-21	come	come	VERB	_	_	8	conj	_	_
+21	come	come	VERB	_	_	18	conj	_	_
 22	with	with	ADP	_	_	24	case	_	_
 23	full	full	ADJ	_	_	24	amod	_	_
 24	purpose	purpose	NOUN	_	_	21	obl	_	_
@@ -9337,7 +9337,7 @@
 26	heart	heart	NOUN	_	_	24	nmod	_	_
 27	,	,	PUNCT	_	_	29	punct	_	_
 28	and	and	CCONJ	_	_	29	cc	_	_
-29	cleave	cleave	VERB	_	_	8	conj	_	_
+29	cleave	cleave	VERB	_	_	18	conj	_	_
 30	unto	to	ADP	_	_	31	case	_	_
 31	God	God	PROPN	_	_	29	obl	_	_
 32	as	as	SCONJ	_	_	34	mark	_	_
@@ -9390,17 +9390,17 @@
 14	your	your	PRON	_	_	15	nmod:poss	_	_
 15	hearts	heart	NOUN	_	_	12	obj	_	_
 16	;	;	PUNCT	_	_	21	punct	_	_
-17	for	for	ADP	_	_	21	mark	_	_
+17	for	for	SCONJ	_	_	21	mark	_	_
 18	why	why	ADV	_	_	21	advmod	_	_
 19	will	will	AUX	_	_	21	aux	_	_
 20	ye	you	PRON	_	_	21	nsubj	_	_
-21	die	die	VERB	_	_	12	parataxis	_	_
+21	die	die	VERB	_	_	12	advcl	_	_
 22	?	?	PUNCT	_	_	12	punct	_	_
 
 # sent_id = 232
 # text = For behold, after ye have been nourished by the good word of God all the day long, will ye bring forth evil fruit, that ye must be hewn down and cast into the fire?
-1	For	for	ADP	_	_	2	case	_	_
-2	behold	behold	NOUN	_	_	22	obl	_	_
+1	For	for	SCONJ	_	_	22	mark	_	_
+2	behold	behold	INTJ	_	_	22	discourse	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
 4	after	after	SCONJ	_	_	8	mark	_	_
 5	ye	you	PRON	_	_	8	nsubj:pass	_	_
@@ -9505,13 +9505,13 @@
 52	Ghost	Ghost	PROPN	_	_	48	nmod	_	_
 53	,	,	PUNCT	_	_	55	punct	_	_
 54	and	and	CCONJ	_	_	55	cc	_	_
-55	quench	quench	VERB	_	_	33	conj	_	_
+55	quench	quench	VERB	_	_	3	conj	_	_
 56	the	the	DET	_	_	58	det	_	_
 57	Holy	Holy	ADJ	_	_	58	amod	_	_
 58	Spirit	Spirit	PROPN	_	_	55	obj	_	_
 59	,	,	PUNCT	_	_	61	punct	_	_
 60	and	and	CCONJ	_	_	61	cc	_	_
-61	make	make	VERB	_	_	55	conj	_	_
+61	make	make	VERB	_	_	3	conj	_	_
 62	a	a	DET	_	_	63	det	_	_
 63	mock	mock	NOUN	_	_	61	obj	_	_
 64	of	of	ADP	_	_	67	case	_	_
@@ -9532,13 +9532,13 @@
 # sent_id = 235
 # text = Know ye not that if ye will do these things, that the power of the redemption and the resurrection, which is in Christ, will bring you to stand with shame and awful guilt before the bar of God?
 1	Know	know	VERB	_	_	0	root	_	_
-2	ye	you	PRON	_	_	1	iobj	_	_
-3	not	not	PART	_	_	8	advmod	_	_
+2	ye	you	PRON	_	_	1	nsubj	_	_
+3	not	not	PART	_	_	1	advmod	_	_
 4	that	that	SCONJ	_	_	28	mark	_	_
 5	if	if	SCONJ	_	_	8	mark	_	_
 6	ye	you	PRON	_	_	8	nsubj	_	_
 7	will	will	AUX	_	_	8	aux	_	_
-8	do	do	VERB	_	_	1	ccomp	_	_
+8	do	do	VERB	_	_	28	advcl	_	_
 9	these	this	DET	_	_	10	det	_	_
 10	things	thing	NOUN	_	_	8	obj	_	_
 11	,	,	PUNCT	_	_	12	punct	_	_
@@ -9584,8 +9584,8 @@
 6	of	of	ADP	_	_	7	case	_	_
 7	justice	justice	NOUN	_	_	5	nmod	_	_
 8	,	,	PUNCT	_	_	5	punct	_	_
-9	for	for	ADP	_	_	10	case	_	_
-10	justice	justice	NOUN	_	_	14	obl	_	_
+9	for	for	SCONJ	_	_	14	mark	_	_
+10	justice	justice	NOUN	_	_	14	nsubj:pass	_	_
 11	can	can	AUX	_	_	14	aux	_	_
 12	not	not	PART	_	_	14	advmod	_	_
 13	be	be	AUX	_	_	14	aux:pass	_	_
@@ -9606,16 +9606,16 @@
 28	whose	whose	PRON	_	_	29	nmod:poss	_	_
 29	flames	flame	NOUN	_	_	31	nsubj	_	_
 30	are	be	AUX	_	_	31	cop	_	_
-31	unquenchable	unquenchable	ADJ	_	_	24	acl:relcl	_	_
+31	unquenchable	unquenchable	ADJ	_	_	22	acl:relcl	_	_
 32	,	,	PUNCT	_	_	50	punct	_	_
-33	and	and	CCONJ	_	_	50	cc	_	_
+33	and	and	CCONJ	_	_	36	cc	_	_
 34	whose	whose	PRON	_	_	35	nmod:poss	_	_
 35	smoke	smoke	NOUN	_	_	36	nsubj	_	_
 36	ascendeth	ascend	VERB	_	_	31	conj	_	_
 37	up	up	ADP	_	_	36	compound:prt	_	_
 38	forever	forever	ADV	_	_	36	advmod	_	_
-39	and	and	CCONJ	_	_	50	cc	_	_
-40	ever	ever	ADV	_	_	50	advmod	_	_
+39	and	and	CCONJ	_	_	40	cc	_	_
+40	ever	ever	ADV	_	_	38	conj	_	_
 41	,	,	PUNCT	_	_	40	punct	_	_
 42	which	which	DET	_	_	43	det	_	_
 43	lake	lake	NOUN	_	_	50	nsubj	_	_
@@ -9625,7 +9625,7 @@
 47	brimstone	brimstone	NOUN	_	_	45	conj	_	_
 48	is	be	AUX	_	_	50	cop	_	_
 49	endless	endless	ADJ	_	_	50	amod	_	_
-50	torment	torment	NOUN	_	_	18	conj	_	_
+50	torment	torment	NOUN	_	_	22	acl:relcl	_	_
 51	.	.	PUNCT	_	_	18	punct	_	_
 
 # sent_id = 237
@@ -9638,14 +9638,14 @@
 6	brethren	brother	NOUN	_	_	8	vocative	_	_
 7	,	,	PUNCT	_	_	6	punct	_	_
 8	repent	repent	VERB	_	_	0	root	_	_
-9	ye	you	PRON	_	_	8	obj	_	_
+9	ye	you	PRON	_	_	8	nsubj	_	_
 10	,	,	PUNCT	_	_	12	punct	_	_
 11	and	and	CCONJ	_	_	12	cc	_	_
 12	enter	enter	VERB	_	_	8	conj	_	_
 13	in	in	ADV	_	_	12	advmod	_	_
 14	at	at	ADP	_	_	17	case	_	_
 15	the	the	DET	_	_	17	det	_	_
-16	strait	strait	NOUN	_	_	17	compound	_	_
+16	strait	strait	ADJ	_	_	17	amod	_	_
 17	gate	gate	NOUN	_	_	12	obl	_	_
 18	,	,	PUNCT	_	_	20	punct	_	_
 19	and	and	CCONJ	_	_	20	cc	_	_
@@ -9667,7 +9667,7 @@
 
 # sent_id = 238
 # text = O be wise; what can I say more?
-1	O	o	AUX	_	_	3	aux	_	_
+1	O	o	INTJ	_	_	3	discourse	_	_
 2	be	be	AUX	_	_	3	cop	_	_
 3	wise	wise	ADJ	_	_	0	root	_	_
 4	;	;	PUNCT	_	_	8	punct	_	_
@@ -9675,7 +9675,7 @@
 6	can	can	AUX	_	_	8	aux	_	_
 7	I	I	PRON	_	_	8	nsubj	_	_
 8	say	say	VERB	_	_	3	parataxis	_	_
-9	more	more	ADJ	_	_	8	obj	_	_
+9	more	more	ADV	_	_	8	advmod	_	_
 10	?	?	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 239
@@ -9684,7 +9684,7 @@
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	I	I	PRON	_	_	4	nsubj	_	_
 4	bid	bid	VERB	_	_	0	root	_	_
-5	you	you	PRON	_	_	6	nmod:poss	_	_
+5	you	you	PRON	_	_	4	iobj	_	_
 6	farewell	farewell	NOUN	_	_	4	obj	_	_
 7	,	,	PUNCT	_	_	11	punct	_	_
 8	until	until	SCONJ	_	_	11	mark	_	_
@@ -9737,14 +9737,14 @@
 17	man	man	NOUN	_	_	15	nsubj	_	_
 18	among	among	ADP	_	_	20	case	_	_
 19	the	the	DET	_	_	20	det	_	_
-20	people	person	NOUN	_	_	17	nmod	_	_
+20	people	person	NOUN	_	_	15	obl	_	_
 21	of	of	ADP	_	_	22	case	_	_
 22	Nephi	Nephi	PROPN	_	_	20	nmod	_	_
 23	,	,	PUNCT	_	_	27	punct	_	_
 24	whose	whose	PRON	_	_	25	nmod:poss	_	_
 25	name	name	NOUN	_	_	27	nsubj	_	_
 26	was	be	AUX	_	_	27	cop	_	_
-27	Sherem	Sherem	PROPN	_	_	22	acl:relcl	_	_
+27	Sherem	Sherem	PROPN	_	_	17	acl:relcl	_	_
 28	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 242
@@ -9765,7 +9765,7 @@
 14	,	,	PUNCT	_	_	17	punct	_	_
 15	and	and	CCONJ	_	_	17	cc	_	_
 16	to	to	PART	_	_	17	mark	_	_
-17	declare	declare	VERB	_	_	8	conj	_	_
+17	declare	declare	VERB	_	_	10	conj	_	_
 18	unto	to	ADP	_	_	19	case	_	_
 19	them	they	PRON	_	_	17	obl	_	_
 20	that	that	SCONJ	_	_	23	mark	_	_
@@ -9797,7 +9797,7 @@
 17	that	that	SCONJ	_	_	20	mark	_	_
 18	he	he	PRON	_	_	20	nsubj	_	_
 19	might	might	AUX	_	_	20	aux	_	_
-20	overthrow	overthrow	VERB	_	_	16	ccomp	_	_
+20	overthrow	overthrow	VERB	_	_	16	advcl	_	_
 21	the	the	DET	_	_	22	det	_	_
 22	doctrine	doctrine	NOUN	_	_	20	obj	_	_
 23	of	of	ADP	_	_	24	case	_	_
@@ -9813,7 +9813,7 @@
 5	that	that	SCONJ	_	_	8	mark	_	_
 6	he	he	PRON	_	_	8	nsubj	_	_
 7	might	might	AUX	_	_	8	aux	_	_
-8	lead	lead	VERB	_	_	3	ccomp	_	_
+8	lead	lead	VERB	_	_	3	advcl	_	_
 9	away	away	ADP	_	_	8	compound:prt	_	_
 10	the	the	DET	_	_	11	det	_	_
 11	hearts	heart	NOUN	_	_	8	obj	_	_
@@ -9821,18 +9821,18 @@
 13	the	the	DET	_	_	14	det	_	_
 14	people	person	NOUN	_	_	11	nmod	_	_
 15	,	,	PUNCT	_	_	16	punct	_	_
-16	insomuch	insomuch	ADV	_	_	8	advmod	_	_
-17	that	that	SCONJ	_	_	20	mark	_	_
+16	insomuch	insomuch	SCONJ	_	_	20	mark	_	_
+17	that	that	SCONJ	_	_	16	fixed	_	_
 18	he	he	PRON	_	_	20	nsubj	_	_
 19	did	do	AUX	_	_	20	aux	_	_
-20	lead	lead	VERB	_	_	8	advcl	_	_
+20	lead	lead	VERB	_	_	3	advcl	_	_
 21	away	away	ADP	_	_	20	compound:prt	_	_
 22	many	many	ADJ	_	_	23	amod	_	_
 23	hearts	heart	NOUN	_	_	20	obj	_	_
 24	;	;	PUNCT	_	_	27	punct	_	_
-25	and	and	CCONJ	_	_	27	cc	_	_
+25	and	and	CCONJ	_	_	42	cc	_	_
 26	he	he	PRON	_	_	27	nsubj	_	_
-27	knowing	know	VERB	_	_	3	conj	_	_
+27	knowing	know	VERB	_	_	42	advcl	_	_
 28	that	that	SCONJ	_	_	33	mark	_	_
 29	I	I	PRON	_	_	33	nsubj	_	_
 30	,	,	PUNCT	_	_	31	punct	_	_
@@ -9861,13 +9861,13 @@
 # sent_id = 245
 # text = And he was learned, that he had a perfect knowledge of the language of the people; wherefore, he could use much flattery, and much power of speech, according to the power of the devil.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	he	he	PRON	_	_	4	nsubj:pass	_	_
-3	was	be	AUX	_	_	4	aux:pass	_	_
-4	learned	learn	VERB	_	_	0	root	_	_
+2	he	he	PRON	_	_	4	nsubj	_	_
+3	was	be	AUX	_	_	4	cop	_	_
+4	learned	learn	ADJ	_	_	0	root	_	_
 5	,	,	PUNCT	_	_	8	punct	_	_
 6	that	that	SCONJ	_	_	8	mark	_	_
 7	he	he	PRON	_	_	8	nsubj	_	_
-8	had	have	VERB	_	_	4	ccomp	_	_
+8	had	have	VERB	_	_	4	advcl	_	_
 9	a	a	DET	_	_	11	det	_	_
 10	perfect	perfect	ADJ	_	_	11	amod	_	_
 11	knowledge	knowledge	NOUN	_	_	8	obj	_	_
@@ -9903,12 +9903,12 @@
 
 # sent_id = 246
 # text = And he had hope to shake me from the faith, notwithstanding the many revelations and the many things which I had seen concerning these things; for I truly had seen angels, and they had ministered unto me.
-1	And	and	CCONJ	_	_	4	cc	_	_
-2	he	he	PRON	_	_	4	nsubj	_	_
-3	had	have	AUX	_	_	4	aux	_	_
-4	hope	hope	VERB	_	_	0	root	_	_
+1	And	and	CCONJ	_	_	3	cc	_	_
+2	he	he	PRON	_	_	3	nsubj	_	_
+3	had	have	VERB	_	_	0	root	_	_
+4	hope	hope	NOUN	_	_	3	obj	_	_
 5	to	to	PART	_	_	6	mark	_	_
-6	shake	shake	VERB	_	_	4	xcomp	_	_
+6	shake	shake	VERB	_	_	4	acl	_	_
 7	me	I	PRON	_	_	6	obj	_	_
 8	from	from	ADP	_	_	10	case	_	_
 9	the	the	DET	_	_	10	det	_	_
@@ -9934,7 +9934,7 @@
 29	I	I	PRON	_	_	32	nsubj	_	_
 30	truly	truly	ADV	_	_	32	advmod	_	_
 31	had	have	AUX	_	_	32	aux	_	_
-32	seen	see	VERB	_	_	4	parataxis	_	_
+32	seen	see	VERB	_	_	3	advcl	_	_
 33	angels	angel	NOUN	_	_	32	obj	_	_
 34	,	,	PUNCT	_	_	38	punct	_	_
 35	and	and	CCONJ	_	_	38	cc	_	_
@@ -9962,7 +9962,7 @@
 13	unto	to	ADP	_	_	14	case	_	_
 14	me	I	PRON	_	_	12	obl	_	_
 15	in	in	ADP	_	_	17	case	_	_
-16	very	very	ADV	_	_	17	advmod	_	_
+16	very	very	ADJ	_	_	17	amod	_	_
 17	word	word	NOUN	_	_	12	obl	_	_
 18	,	,	PUNCT	_	_	20	punct	_	_
 19	from	from	ADP	_	_	20	case	_	_
@@ -10009,7 +10009,7 @@
 26	,	,	PUNCT	_	_	24	punct	_	_
 27	I	I	PRON	_	_	29	nsubj	_	_
 28	have	have	AUX	_	_	29	aux	_	_
-29	sought	seek	VERB	_	_	18	parataxis	_	_
+29	sought	seek	VERB	_	_	22	parataxis	_	_
 30	much	much	ADJ	_	_	31	amod	_	_
 31	opportunity	opportunity	NOUN	_	_	29	obj	_	_
 32	that	that	SCONJ	_	_	35	mark	_	_
@@ -10029,8 +10029,8 @@
 46	that	that	SCONJ	_	_	48	mark	_	_
 47	thou	you	PRON	_	_	48	nsubj	_	_
 48	goest	go	VERB	_	_	45	ccomp	_	_
-49	about	about	ADV	_	_	50	advmod	_	_
-50	much	much	ADJ	_	_	48	advmod	_	_
+49	about	about	ADV	_	_	48	advmod	_	_
+50	much	much	ADV	_	_	48	advmod	_	_
 51	,	,	PUNCT	_	_	52	punct	_	_
 52	preaching	preach	VERB	_	_	48	advcl	_	_
 53	that	that	PRON	_	_	52	obj	_	_
@@ -10038,11 +10038,11 @@
 55	ye	you	PRON	_	_	56	nsubj	_	_
 56	call	call	VERB	_	_	53	acl:relcl	_	_
 57	the	the	DET	_	_	58	det	_	_
-58	gospel	gospel	NOUN	_	_	56	obj	_	_
+58	gospel	gospel	NOUN	_	_	56	xcomp	_	_
 59	,	,	PUNCT	_	_	62	punct	_	_
 60	or	or	CCONJ	_	_	62	cc	_	_
 61	the	the	DET	_	_	62	det	_	_
-62	doctrine	doctrine	NOUN	_	_	53	conj	_	_
+62	doctrine	doctrine	NOUN	_	_	58	conj	_	_
 63	of	of	ADP	_	_	64	case	_	_
 64	Christ	Christ	PROPN	_	_	62	nmod	_	_
 65	.	.	PUNCT	_	_	3	punct	_	_
@@ -10057,10 +10057,10 @@
 6	much	much	ADJ	_	_	4	obj	_	_
 7	of	of	ADP	_	_	9	case	_	_
 8	this	this	DET	_	_	9	det	_	_
-9	people	person	NOUN	_	_	6	obl	_	_
+9	people	person	NOUN	_	_	6	nmod	_	_
 10	that	that	SCONJ	_	_	12	mark	_	_
 11	they	they	PRON	_	_	12	nsubj	_	_
-12	pervert	pervert	VERB	_	_	4	ccomp	_	_
+12	pervert	pervert	VERB	_	_	4	advcl	_	_
 13	the	the	DET	_	_	15	det	_	_
 14	right	right	ADJ	_	_	15	amod	_	_
 15	way	way	NOUN	_	_	12	obj	_	_
@@ -10068,8 +10068,8 @@
 17	God	God	PROPN	_	_	15	nmod	_	_
 18	,	,	PUNCT	_	_	20	punct	_	_
 19	and	and	CCONJ	_	_	20	cc	_	_
-20	keep	keep	VERB	_	_	4	conj	_	_
-21	not	not	PART	_	_	23	advmod	_	_
+20	keep	keep	VERB	_	_	12	conj	_	_
+21	not	not	PART	_	_	20	advmod	_	_
 22	the	the	DET	_	_	23	det	_	_
 23	law	law	NOUN	_	_	20	obj	_	_
 24	of	of	ADP	_	_	25	case	_	_
@@ -10081,7 +10081,7 @@
 30	way	way	NOUN	_	_	23	acl:relcl	_	_
 31	;	;	PUNCT	_	_	33	punct	_	_
 32	and	and	CCONJ	_	_	33	cc	_	_
-33	convert	convert	VERB	_	_	4	conj	_	_
+33	convert	convert	VERB	_	_	12	conj	_	_
 34	the	the	DET	_	_	35	det	_	_
 35	law	law	NOUN	_	_	33	obj	_	_
 36	of	of	ADP	_	_	37	case	_	_
@@ -10092,7 +10092,7 @@
 41	of	of	ADP	_	_	43	case	_	_
 42	a	a	DET	_	_	43	det	_	_
 43	being	being	NOUN	_	_	40	nmod	_	_
-44	which	which	PRON	_	_	48	obj	_	_
+44	which	which	PRON	_	_	48	nsubj	_	_
 45	ye	you	PRON	_	_	46	nsubj	_	_
 46	say	say	VERB	_	_	43	acl:relcl	_	_
 47	shall	shall	AUX	_	_	48	aux	_	_
@@ -10143,7 +10143,7 @@
 # sent_id = 251
 # text = And after this manner did Sherem contend against me.
 1	And	and	CCONJ	_	_	7	cc	_	_
-2	after	after	SCONJ	_	_	4	case	_	_
+2	after	after	ADP	_	_	4	case	_	_
 3	this	this	DET	_	_	4	det	_	_
 4	manner	manner	NOUN	_	_	7	obl	_	_
 5	did	do	AUX	_	_	7	aux	_	_
@@ -10159,8 +10159,8 @@
 2	behold	behold	INTJ	_	_	7	discourse	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
 4	the	the	DET	_	_	6	det	_	_
-5	Lord	Lord	PROPN	_	_	7	nsubj	_	_
-6	God	God	PROPN	_	_	5	flat	_	_
+5	Lord	Lord	PROPN	_	_	6	compound	_	_
+6	God	God	PROPN	_	_	7	nsubj	_	_
 7	poured	pour	VERB	_	_	0	root	_	_
 8	in	in	ADP	_	_	7	compound:prt	_	_
 9	his	his	PRON	_	_	10	nmod:poss	_	_
@@ -10169,11 +10169,11 @@
 12	my	my	PRON	_	_	13	nmod:poss	_	_
 13	soul	soul	NOUN	_	_	7	obl	_	_
 14	,	,	PUNCT	_	_	15	punct	_	_
-15	insomuch	insomuch	ADV	_	_	7	advmod	_	_
-16	that	that	SCONJ	_	_	19	mark	_	_
+15	insomuch	insomuch	SCONJ	_	_	19	mark	_	_
+16	that	that	SCONJ	_	_	15	fixed	_	_
 17	I	I	PRON	_	_	19	nsubj	_	_
 18	did	do	AUX	_	_	19	aux	_	_
-19	confound	confound	VERB	_	_	15	advcl	_	_
+19	confound	confound	VERB	_	_	7	advcl	_	_
 20	him	he	PRON	_	_	19	obj	_	_
 21	in	in	ADP	_	_	24	case	_	_
 22	all	all	DET	_	_	24	det:predet	_	_
@@ -10190,7 +10190,7 @@
 5	him	he	PRON	_	_	3	obl	_	_
 6	:	:	PUNCT	_	_	7	punct	_	_
 7	Deniest	deniest	VERB	_	_	3	parataxis	_	_
-8	thou	you	PRON	_	_	7	iobj	_	_
+8	thou	you	PRON	_	_	7	nsubj	_	_
 9	the	the	DET	_	_	10	det	_	_
 10	Christ	Christ	PROPN	_	_	7	obj	_	_
 11	who	who	PRON	_	_	13	nsubj	_	_
@@ -10226,14 +10226,14 @@
 24	no	no	DET	_	_	25	det	_	_
 25	Christ	Christ	PROPN	_	_	23	nsubj	_	_
 26	,	,	PUNCT	_	_	29	punct	_	_
-27	neither	neither	CCONJ	_	_	29	nsubj	_	_
+27	neither	neither	CCONJ	_	_	29	cc	_	_
 28	has	have	AUX	_	_	29	aux	_	_
-29	been	be	AUX	_	_	34	cop	_	_
+29	been	be	VERB	_	_	23	conj	_	_
 30	,	,	PUNCT	_	_	34	punct	_	_
 31	nor	nor	CCONJ	_	_	34	cc	_	_
 32	ever	ever	ADV	_	_	34	advmod	_	_
 33	will	will	AUX	_	_	34	aux	_	_
-34	be	be	AUX	_	_	23	conj	_	_
+34	be	be	VERB	_	_	23	conj	_	_
 35	.	.	PUNCT	_	_	15	punct	_	_
 
 # sent_id = 255
@@ -10245,7 +10245,7 @@
 5	him	he	PRON	_	_	3	obl	_	_
 6	:	:	PUNCT	_	_	7	punct	_	_
 7	Believest	believe	VERB	_	_	3	parataxis	_	_
-8	thou	you	PRON	_	_	7	iobj	_	_
+8	thou	you	PRON	_	_	7	nsubj	_	_
 9	the	the	DET	_	_	10	det	_	_
 10	scriptures	scripture	NOUN	_	_	7	obj	_	_
 11	?	?	PUNCT	_	_	3	punct	_	_
@@ -10357,12 +10357,12 @@
 43	if	if	SCONJ	_	_	46	mark	_	_
 44	there	there	PRON	_	_	46	expl	_	_
 45	should	should	AUX	_	_	46	aux	_	_
-46	be	be	VERB	_	_	42	ccomp	_	_
+46	be	be	VERB	_	_	54	advcl	_	_
 47	no	no	DET	_	_	48	det	_	_
-48	atonement	atonement	NOUN	_	_	54	nsubj:pass	_	_
+48	atonement	atonement	NOUN	_	_	46	nsubj	_	_
 49	made	make	VERB	_	_	48	acl	_	_
 50	all	all	DET	_	_	51	det	_	_
-51	mankind	mankind	NOUN	_	_	49	xcomp	_	_
+51	mankind	mankind	NOUN	_	_	54	nsubj:pass	_	_
 52	must	must	AUX	_	_	54	aux	_	_
 53	be	be	AUX	_	_	54	aux:pass	_	_
 54	lost	lose	VERB	_	_	42	ccomp	_	_
@@ -10413,13 +10413,13 @@
 4	unto	to	ADP	_	_	5	case	_	_
 5	him	he	PRON	_	_	3	obl	_	_
 6	:	:	PUNCT	_	_	13	punct	_	_
-7	What	what	PRON	_	_	13	obj	_	_
-8	am	be	AUX	_	_	13	cop	_	_
-9	I	I	PRON	_	_	13	nsubj	_	_
+7	What	what	PRON	_	_	3	parataxis	_	_
+8	am	be	AUX	_	_	7	cop	_	_
+9	I	I	PRON	_	_	7	nsubj	_	_
 10	that	that	SCONJ	_	_	13	mark	_	_
 11	I	I	PRON	_	_	13	nsubj	_	_
 12	should	should	AUX	_	_	13	aux	_	_
-13	tempt	temp	VERB	_	_	3	ccomp	_	_
+13	tempt	temp	VERB	_	_	7	advcl	_	_
 14	God	God	PROPN	_	_	13	obj	_	_
 15	to	to	PART	_	_	16	mark	_	_
 16	show	show	VERB	_	_	13	xcomp	_	_
@@ -10430,7 +10430,7 @@
 21	in	in	ADP	_	_	23	case	_	_
 22	the	the	DET	_	_	23	det	_	_
 23	thing	thing	NOUN	_	_	20	nmod	_	_
-24	which	which	PRON	_	_	29	obj	_	_
+24	which	which	PRON	_	_	26	obj	_	_
 25	thou	you	PRON	_	_	26	nsubj	_	_
 26	knowest	know	VERB	_	_	23	acl:relcl	_	_
 27	to	to	PART	_	_	29	mark	_	_
@@ -10459,8 +10459,8 @@
 1	Nevertheless	nevertheless	ADV	_	_	7	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	not	not	PART	_	_	7	advmod	_	_
-4	my	my	PRON	_	_	7	nsubj:pass	_	_
-5	will	will	AUX	_	_	7	aux	_	_
+4	my	my	PRON	_	_	5	nmod:poss	_	_
+5	will	will	NOUN	_	_	7	nsubj:pass	_	_
 6	be	be	AUX	_	_	7	aux:pass	_	_
 7	done	do	VERB	_	_	0	root	_	_
 8	;	;	PUNCT	_	_	9	punct	_	_
@@ -10505,15 +10505,15 @@
 2	thy	your	PRON	_	_	3	nmod:poss	_	_
 3	will	will	NOUN	_	_	9	nsubj:pass	_	_
 4	,	,	PUNCT	_	_	5	punct	_	_
-5	O	o	PROPN	_	_	3	appos	_	_
-6	Lord	Lord	PROPN	_	_	5	flat	_	_
+5	O	o	INTJ	_	_	6	discourse	_	_
+6	Lord	Lord	PROPN	_	_	9	vocative	_	_
 7	,	,	PUNCT	_	_	3	punct	_	_
 8	be	be	AUX	_	_	9	aux:pass	_	_
 9	done	do	VERB	_	_	0	root	_	_
 10	,	,	PUNCT	_	_	13	punct	_	_
 11	and	and	CCONJ	_	_	13	cc	_	_
 12	not	not	PART	_	_	13	advmod	_	_
-13	mine	my	PRON	_	_	9	conj	_	_
+13	mine	my	PRON	_	_	3	conj	_	_
 14	.	.	PUNCT	_	_	9	punct	_	_
 
 # sent_id = 266
@@ -10543,10 +10543,10 @@
 23	upon	upon	ADP	_	_	24	case	_	_
 24	him	he	PRON	_	_	22	obl	_	_
 25	,	,	PUNCT	_	_	26	punct	_	_
-26	insomuch	insomuch	ADV	_	_	22	advmod	_	_
-27	that	that	SCONJ	_	_	29	mark	_	_
+26	insomuch	insomuch	SCONJ	_	_	29	mark	_	_
+27	that	that	SCONJ	_	_	26	fixed	_	_
 28	he	he	PRON	_	_	29	nsubj	_	_
-29	fell	fall	VERB	_	_	26	advcl	_	_
+29	fell	fall	VERB	_	_	22	advcl	_	_
 30	to	to	ADP	_	_	32	case	_	_
 31	the	the	DET	_	_	32	det	_	_
 32	earth	earth	NOUN	_	_	29	obl	_	_
@@ -10599,7 +10599,7 @@
 24	wherefore	so	ADV	_	_	27	advmod	_	_
 25	,	,	PUNCT	_	_	24	punct	_	_
 26	I	I	PRON	_	_	27	nsubj	_	_
-27	desire	desire	VERB	_	_	3	parataxis	_	_
+27	desire	desire	VERB	_	_	13	parataxis	_	_
 28	to	to	PART	_	_	29	mark	_	_
 29	speak	speak	VERB	_	_	27	xcomp	_	_
 30	unto	to	ADP	_	_	32	case	_	_
@@ -10642,7 +10642,7 @@
 27	he	he	PRON	_	_	29	nsubj	_	_
 28	had	have	AUX	_	_	29	aux	_	_
 29	taught	teach	VERB	_	_	25	acl:relcl	_	_
-30	them	they	PRON	_	_	29	obj	_	_
+30	them	they	PRON	_	_	29	iobj	_	_
 31	,	,	PUNCT	_	_	33	punct	_	_
 32	and	and	CCONJ	_	_	33	cc	_	_
 33	confessed	confess	VERB	_	_	18	conj	_	_
@@ -10659,7 +10659,7 @@
 44	,	,	PUNCT	_	_	47	punct	_	_
 45	and	and	CCONJ	_	_	47	cc	_	_
 46	the	the	DET	_	_	47	det	_	_
-47	ministering	ministering	NOUN	_	_	43	conj	_	_
+47	ministering	ministering	NOUN	_	_	35	conj	_	_
 48	of	of	ADP	_	_	49	case	_	_
 49	angels	angel	NOUN	_	_	47	nmod	_	_
 50	.	.	PUNCT	_	_	3	punct	_	_
@@ -10701,7 +10701,7 @@
 11	and	and	CCONJ	_	_	14	cc	_	_
 12	of	of	ADP	_	_	14	case	_	_
 13	eternal	eternal	ADJ	_	_	14	amod	_	_
-14	punishment	punishment	NOUN	_	_	9	conj	_	_
+14	punishment	punishment	NOUN	_	_	5	conj	_	_
 15	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 272
@@ -10734,7 +10734,7 @@
 26	Christ	Christ	PROPN	_	_	24	obj	_	_
 27	,	,	PUNCT	_	_	29	punct	_	_
 28	and	and	CCONJ	_	_	29	cc	_	_
-29	said	say	VERB	_	_	18	conj	_	_
+29	said	say	VERB	_	_	24	conj	_	_
 30	that	that	SCONJ	_	_	32	mark	_	_
 31	I	I	PRON	_	_	32	nsubj	_	_
 32	believed	believe	VERB	_	_	29	ccomp	_	_
@@ -10744,7 +10744,7 @@
 36	and	and	CCONJ	_	_	39	cc	_	_
 37	they	they	PRON	_	_	39	nsubj	_	_
 38	truly	truly	ADV	_	_	39	advmod	_	_
-39	testify	testify	VERB	_	_	29	conj	_	_
+39	testify	testify	VERB	_	_	24	conj	_	_
 40	of	of	ADP	_	_	41	case	_	_
 41	him	he	PRON	_	_	39	obl	_	_
 42	.	.	PUNCT	_	_	3	punct	_	_
@@ -10832,13 +10832,13 @@
 24	astonished	astonished	VERB	_	_	0	root	_	_
 25	exceedingly	exceedingly	ADV	_	_	24	advmod	_	_
 26	;	;	PUNCT	_	_	27	punct	_	_
-27	insomuch	insomuch	ADV	_	_	24	advmod	_	_
-28	that	that	SCONJ	_	_	33	mark	_	_
+27	insomuch	insomuch	SCONJ	_	_	33	mark	_	_
+28	that	that	SCONJ	_	_	27	fixed	_	_
 29	the	the	DET	_	_	30	det	_	_
 30	power	power	NOUN	_	_	33	nsubj	_	_
 31	of	of	ADP	_	_	32	case	_	_
 32	God	God	PROPN	_	_	30	nmod	_	_
-33	came	come	VERB	_	_	27	advcl	_	_
+33	came	come	VERB	_	_	24	advcl	_	_
 34	down	down	ADP	_	_	33	compound:prt	_	_
 35	upon	upon	ADP	_	_	36	case	_	_
 36	them	they	PRON	_	_	33	obl	_	_
@@ -10866,7 +10866,7 @@
 7	unto	to	ADP	_	_	8	case	_	_
 8	me	I	PRON	_	_	6	obl	_	_
 9	,	,	PUNCT	_	_	10	punct	_	_
-10	Jacob	Jacob	PROPN	_	_	6	vocative	_	_
+10	Jacob	Jacob	PROPN	_	_	8	appos	_	_
 11	,	,	PUNCT	_	_	15	punct	_	_
 12	for	for	SCONJ	_	_	15	mark	_	_
 13	I	I	PRON	_	_	15	nsubj	_	_
@@ -10900,11 +10900,11 @@
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
-6	that	that	DET	_	_	7	det	_	_
-7	peace	peace	NOUN	_	_	5	obj	_	_
-8	and	and	CCONJ	_	_	14	cc	_	_
+6	that	that	SCONJ	_	_	14	mark	_	_
+7	peace	peace	NOUN	_	_	14	nsubj:pass	_	_
+8	and	and	CCONJ	_	_	10	cc	_	_
 9	the	the	DET	_	_	10	det	_	_
-10	love	love	NOUN	_	_	14	nsubj:pass	_	_
+10	love	love	NOUN	_	_	7	conj	_	_
 11	of	of	ADP	_	_	12	case	_	_
 12	God	God	PROPN	_	_	10	nmod	_	_
 13	was	be	AUX	_	_	14	aux:pass	_	_
@@ -10923,7 +10923,7 @@
 26	and	and	CCONJ	_	_	27	cc	_	_
 27	hearkened	listen	VERB	_	_	22	conj	_	_
 28	no	no	ADV	_	_	29	advmod	_	_
-29	more	more	ADJ	_	_	27	obj	_	_
+29	more	more	ADV	_	_	27	advmod	_	_
 30	to	to	ADP	_	_	32	case	_	_
 31	the	the	DET	_	_	32	det	_	_
 32	words	word	NOUN	_	_	27	obl	_	_
@@ -10974,7 +10974,7 @@
 37	,	,	PUNCT	_	_	40	punct	_	_
 38	and	and	CCONJ	_	_	40	cc	_	_
 39	they	they	PRON	_	_	40	nsubj	_	_
-40	had	have	VERB	_	_	28	conj	_	_
+40	had	have	VERB	_	_	32	conj	_	_
 41	an	a	DET	_	_	43	det	_	_
 42	eternal	eternal	ADJ	_	_	43	amod	_	_
 43	hatred	hatred	NOUN	_	_	40	obj	_	_
@@ -10997,7 +10997,7 @@
 8	their	their	PRON	_	_	9	nmod:poss	_	_
 9	arms	arm	NOUN	_	_	6	nmod	_	_
 10	to	to	PART	_	_	11	mark	_	_
-11	destroy	destroy	VERB	_	_	3	advcl	_	_
+11	destroy	destroy	VERB	_	_	3	xcomp	_	_
 12	us	we	PRON	_	_	11	obj	_	_
 13	continually	continually	ADV	_	_	11	advmod	_	_
 14	.	.	PUNCT	_	_	3	punct	_	_
@@ -11018,13 +11018,13 @@
 12	their	their	PRON	_	_	13	nmod:poss	_	_
 13	arms	arm	NOUN	_	_	8	obl	_	_
 14	,	,	PUNCT	_	_	15	punct	_	_
-15	and	and	CCONJ	_	_	21	cc	_	_
+15	and	and	CCONJ	_	_	19	cc	_	_
 16	with	with	ADP	_	_	19	case	_	_
 17	all	all	DET	_	_	19	det:predet	_	_
 18	their	their	PRON	_	_	19	nmod:poss	_	_
-19	might	might	AUX	_	_	21	conj	_	_
+19	might	might	NOUN	_	_	13	conj	_	_
 20	,	,	PUNCT	_	_	19	punct	_	_
-21	trusting	trust	VERB	_	_	8	conj	_	_
+21	trusting	trust	VERB	_	_	8	advcl	_	_
 22	in	in	ADP	_	_	24	case	_	_
 23	the	the	DET	_	_	24	det	_	_
 24	God	God	PROPN	_	_	21	obl	_	_
@@ -11038,8 +11038,8 @@
 32	,	,	PUNCT	_	_	31	punct	_	_
 33	they	they	PRON	_	_	34	nsubj	_	_
 34	became	become	VERB	_	_	8	parataxis	_	_
-35	as	as	ADP	_	_	38	case	_	_
-36	yet	yet	ADV	_	_	38	advmod	_	_
+35	as	as	ADV	_	_	34	advmod	_	_
+36	yet	yet	ADV	_	_	35	fixed	_	_
 37	,	,	PUNCT	_	_	36	punct	_	_
 38	conquerors	conqueror	NOUN	_	_	34	xcomp	_	_
 39	of	of	ADP	_	_	41	case	_	_
@@ -11064,14 +11064,14 @@
 13	be	be	AUX	_	_	14	cop	_	_
 14	old	old	ADJ	_	_	11	xcomp	_	_
 15	;	;	PUNCT	_	_	16	punct	_	_
-16	and	and	CCONJ	_	_	79	cc	_	_
+16	and	and	CCONJ	_	_	34	cc	_	_
 17	the	the	DET	_	_	18	det	_	_
-18	record	record	NOUN	_	_	34	dislocated	_	_
+18	record	record	NOUN	_	_	23	nsubj:pass	_	_
 19	of	of	ADP	_	_	21	case	_	_
 20	this	this	DET	_	_	21	det	_	_
 21	people	person	NOUN	_	_	18	nmod	_	_
 22	being	be	AUX	_	_	23	aux:pass	_	_
-23	kept	keep	VERB	_	_	21	acl	_	_
+23	kept	keep	VERB	_	_	34	advcl	_	_
 24	on	on	ADP	_	_	27	case	_	_
 25	the	the	DET	_	_	27	det	_	_
 26	other	other	ADJ	_	_	27	amod	_	_
@@ -11101,10 +11101,10 @@
 50	,	,	PUNCT	_	_	52	punct	_	_
 51	by	by	SCONJ	_	_	52	mark	_	_
 52	saying	say	VERB	_	_	34	advcl	_	_
-53	that	that	SCONJ	_	_	79	mark	_	_
+53	that	that	SCONJ	_	_	56	mark	_	_
 54	the	the	DET	_	_	55	det	_	_
-55	time	time	NOUN	_	_	79	nsubj	_	_
-56	passed	pass	VERB	_	_	55	acl	_	_
+55	time	time	NOUN	_	_	56	nsubj	_	_
+56	passed	pass	VERB	_	_	52	ccomp	_	_
 57	away	away	ADV	_	_	56	advmod	_	_
 58	with	with	ADP	_	_	59	case	_	_
 59	us	we	PRON	_	_	56	obl	_	_
@@ -11112,35 +11112,35 @@
 61	and	and	CCONJ	_	_	65	cc	_	_
 62	also	also	ADV	_	_	65	advmod	_	_
 63	our	our	PRON	_	_	64	nmod:poss	_	_
-64	lives	life	NOUN	_	_	55	conj	_	_
-65	passed	pass	VERB	_	_	79	conj	_	_
+64	lives	life	NOUN	_	_	65	nsubj	_	_
+65	passed	pass	VERB	_	_	56	conj	_	_
 66	away	away	ADV	_	_	65	advmod	_	_
-67	like	like	ADP	_	_	65	compound:prt	_	_
-68	as	as	SCONJ	_	_	72	mark	_	_
-69	it	it	PRON	_	_	72	nsubj	_	_
-70	were	be	AUX	_	_	72	cop	_	_
+67	like	like	SCONJ	_	_	74	mark	_	_
+68	as	as	SCONJ	_	_	67	fixed	_	_
+69	it	it	PRON	_	_	74	nsubj	_	_
+70	were	be	AUX	_	_	74	cop	_	_
 71	unto	to	ADP	_	_	72	case	_	_
-72	us	we	PRON	_	_	65	advcl	_	_
+72	us	we	PRON	_	_	74	obl	_	_
 73	a	a	DET	_	_	74	det	_	_
-74	dream	dream	NOUN	_	_	72	appos	_	_
+74	dream	dream	NOUN	_	_	65	advcl	_	_
 75	,	,	PUNCT	_	_	55	punct	_	_
 76	we	we	PRON	_	_	79	nsubj	_	_
 77	being	be	AUX	_	_	79	cop	_	_
 78	a	a	DET	_	_	79	det	_	_
-79	lonesome	lonesome	NOUN	_	_	52	ccomp	_	_
+79	lonesome	lonesome	ADJ	_	_	65	advcl	_	_
 80	and	and	CCONJ	_	_	83	cc	_	_
 81	a	a	DET	_	_	83	det	_	_
 82	solemn	solemn	ADJ	_	_	83	amod	_	_
 83	people	person	NOUN	_	_	79	conj	_	_
 84	,	,	PUNCT	_	_	85	punct	_	_
-85	wanderers	wanderer	NOUN	_	_	83	conj	_	_
+85	wanderers	wanderer	NOUN	_	_	79	conj	_	_
 86	,	,	PUNCT	_	_	87	punct	_	_
 87	cast	cast	VERB	_	_	83	acl	_	_
 88	out	out	ADP	_	_	87	compound:prt	_	_
 89	from	from	ADP	_	_	90	case	_	_
 90	Jerusalem	Jerusalem	PROPN	_	_	87	obl	_	_
 91	,	,	PUNCT	_	_	92	punct	_	_
-92	born	bear	VERB	_	_	83	acl	_	_
+92	born	bear	VERB	_	_	87	conj	_	_
 93	in	in	ADP	_	_	94	case	_	_
 94	tribulation	tribulation	NOUN	_	_	92	obl	_	_
 95	,	,	PUNCT	_	_	98	punct	_	_
@@ -11149,7 +11149,7 @@
 98	wilderness	wilderness	NOUN	_	_	92	obl	_	_
 99	,	,	PUNCT	_	_	101	punct	_	_
 100	and	and	CCONJ	_	_	101	cc	_	_
-101	hated	hate	VERB	_	_	3	conj	_	_
+101	hated	hate	VERB	_	_	87	conj	_	_
 102	of	of	ADP	_	_	104	case	_	_
 103	our	our	PRON	_	_	104	nmod:poss	_	_
 104	brethren	brother	NOUN	_	_	101	obl	_	_
@@ -11213,10 +11213,10 @@
 7	which	which	PRON	_	_	12	obj	_	_
 8	my	my	PRON	_	_	9	nmod:poss	_	_
 9	brother	brother	NOUN	_	_	12	nsubj	_	_
-10	Nephi	Nephi	PROPN	_	_	12	nsubj	_	_
+10	Nephi	Nephi	PROPN	_	_	9	appos	_	_
 11	had	have	AUX	_	_	12	aux	_	_
 12	commanded	command	VERB	_	_	6	acl:relcl	_	_
-13	me	I	PRON	_	_	12	obj	_	_
+13	me	I	PRON	_	_	12	iobj	_	_
 14	,	,	PUNCT	_	_	17	punct	_	_
 15	and	and	CCONJ	_	_	17	cc	_	_
 16	he	he	PRON	_	_	17	nsubj	_	_
@@ -11224,7 +11224,7 @@
 18	obedience	obedience	NOUN	_	_	17	obj	_	_
 19	unto	to	ADP	_	_	21	case	_	_
 20	the	the	DET	_	_	21	det	_	_
-21	commands	command	NOUN	_	_	17	obl	_	_
+21	commands	command	NOUN	_	_	18	nmod	_	_
 22	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 284
@@ -11245,7 +11245,7 @@
 14	writing	writing	NOUN	_	_	17	nsubj	_	_
 15	has	have	AUX	_	_	17	aux	_	_
 16	been	be	AUX	_	_	17	cop	_	_
-17	small	small	ADJ	_	_	5	acl:relcl	_	_
+17	small	small	ADJ	_	_	8	acl:relcl	_	_
 18	;	;	PUNCT	_	_	24	punct	_	_
 19	and	and	CCONJ	_	_	24	cc	_	_
 20	to	to	ADP	_	_	22	case	_	_
@@ -11269,8 +11269,8 @@
 
 # sent_id = 285
 # text = Brethren, adieu.
-1	Brethren	Brother	NOUN	_	_	0	root	_	_
+1	Brethren	Brother	NOUN	_	_	3	vocative	_	_
 2	,	,	PUNCT	_	_	3	punct	_	_
-3	adieu	adieu	NOUN	_	_	1	vocative	_	_
+3	adieu	adieu	INTJ	_	_	0	root	_	_
 4	.	.	PUNCT	_	_	1	punct	_	_
 
