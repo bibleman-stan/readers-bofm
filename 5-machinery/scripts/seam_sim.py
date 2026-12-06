@@ -2557,7 +2557,21 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     if rel in ("advcl", "acl") and gov is not None and gov.upos == "ADJ" and (
             any((by[k].form or "").lower() in ("to", "that") and (by[k].deprel or "") == "mark" for k in kids[int(t.id)])
             or not any((by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(t.id)])):
-        return "[grammar] an adjective is cut from its complement (desirous to know)"
+        # SEAM_W156 (atu-method's ruling, 2026-12-06): a that-clause after so / such + adjective is the correlative's second
+        # term, not the adjective's own complement (FW-BAR-CORREL, w156 (b); CGEL pp.967, 969: an "indirect complement",
+        # licensed by the degree word, not by the adjective) - so here the bar stands aside wherever W156's pair test finds a
+        # so / such degree word on the adjective governing that "that", and the pair's weight (W156_W) decides. A bare
+        # adjective's complement ("sure / that", "glad that") keeps the bar; sufficient / enough keep w162 (b)'s bar (score).
+        # Within the outer bound only, for now: past it the bar's verdict stands - Ether 14:21 (40 syllables) would move its
+        # forced split from "/ and so long had been the scene" to "/ that the whole face", because the parse hangs the
+        # result clause on the first conjunct "so great" rather than on "so long" (a lever-2 parse item; with the clause on
+        # "long" the seam before "and so long" lies outside the pair and stays the neutral one). Raised to atu-method
+        w156a_ = w156_straddle(i, by, kids) if W156 else None
+        if w156a_ and w156a_[1] == int(t.id) and (by[w156a_[0]].form or "").lower() in ("so", "such") \
+                and by[w156a_[1]].head and int(by[w156a_[1]].head) == int(gov.id) and within_bound([x.form for x in w1 + w2]):
+            W156_ADJ_ASIDE.add((CURRENT_VERSE or "", CURRENT_BAND or "", f"{by[w156a_[0]].form} {gov.form} / that"))
+        else:
+            return "[grammar] an adjective is cut from its complement (desirous to know)"
     # SEAM_FRAME_ON_LINE (default off; the 1 Nephi fold's class 3, traced): the speech-frame bar cuts a FRAME from its content,
     # so the frame verb must be on the line being cut - on the corrected 1 Ne 15:11 the quoted "If ye will not harden your
     # hearts, … surely these things shall be made known" hangs as parataxis of "remember" two lines up, and the bar barred the
@@ -2908,6 +2922,7 @@ W156_W = int(os.environ.get("SEAM_W156_W", "2"))
 W156_TAG = "[FW-BAR-CORREL, w156 (b)]"
 W156_LOG = set()       # (verse, band, "degree … / that …", "below" | "past"): every w156 seam scored in a run's layout
 W156_FREED = set()     # (verse, band): a line within the bound the proxy would have force-split, kept at the top pressure
+W156_ADJ_ASIDE = set() # (verse, band, "so ADJ / that"): the adjective-complement bar stood aside for the pair's weight
 _W156_DEG = {"so", "such", "sufficient", "enough"}
 
 
@@ -11127,6 +11142,27 @@ def calibrate_new(get):
                 out_ = fr_run("ether", (14, 21), band_, "W156", True)
                 assert any(x.startswith("and so long had been the scene of bloodshed") for x in out_), \
                     f"calibration: SEAM_W156 - Ether 14:21 ({band_}): a so … that past the bound opens where both parts close ({out_})"
+            # the adjective-complement bar stands aside for so / such + adjective … that (atu-method's ruling; CGEL pp.967,
+            # 969): must-find Mosiah 27:19 "so great / that he became dumb" - weighed by the pair, not barred; must-nots, a
+            # bare adjective's complement keeps its bar: 1 Ne 4:13 "better / that one man", Alma 32:31 "sure / that this is",
+            # Alma 55:9 "glad / that ye have"
+            globals()["W156"] = True
+            lines_, sents_ = get("mosiah", (27, 19))
+            k_ = next(n for n, x in enumerate(lines_) if "so great that he became dumb" in x)
+            v_ = Verse(lines_, sents_)
+            a_ = sum(len(al(x)) for x in lines_[:k_]); b_ = a_ + len(al(lines_[k_]))
+            o_ = a_ + len(al(lines_[k_][:lines_[k_].index("that he became dumb")]))
+            globals()["CURRENT_VERSE"] = "mosiah 27:19"
+            r_ = [score(v_, a_, o, b_, ty, s_, i_) for o, ty, s_, i_ in v_.cands if o == o_]   # on its own input line
+            globals()["CURRENT_VERSE"] = None
+            assert r_ and all(x[0] is not None and any(W156_TAG in w for w in x[2]) for x in r_), \
+                f"calibration: SEAM_W156 - Mosiah 27:19 'so great / that' must be the pair's weight, not the adjective bar ({r_})"
+            for bk_, cv_, end_, start_ in (("1nephi", (4, 13), "better ", "that one man"), ("alma", (32, 31), "sure ", "that this is"),
+                                           ("alma", (55, 9), "glad ", "that ye have")):
+                r_ = seam_why(bk_, cv_, end_, start_)
+                assert all(x[0] is None for x in r_), \
+                    f"calibration: SEAM_W156 must-not - {bk_} {cv_} '{end_}/ {start_}' keeps its bar (a bare adjective) ({r_})"
+            W156_ADJ_ASIDE.clear()
         finally:
             globals()["W156"] = w156_was_
             globals()["CURRENT_VERSE"] = None
@@ -13748,6 +13784,11 @@ def main():
         (out_dir / "m119-site.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_M119_SITE: the fixed tests changed {len(rows)} m119 verdicts in {len({r[0] for r in rows})} verses "
               f"(m119-site.txt); held at its join: {', '.join(sorted(M119_SITE_HELD))}")
+    if W156:
+        rows = sorted({r for r in W156_ADJ_ASIDE if r[0]}, key=str)
+        (out_dir / "w156-adj-aside.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_W156: the adjective-complement bar stood aside for so / such … that at {len(rows)} seam-scorings in "
+              f"{len({r[0] for r in rows})} verses (w156-adj-aside.txt)")
     if TITLE_NAME:
         rows = sorted({r for r in TITLE_NAME_REACH if r[0]}, key=str)
         (out_dir / "title-name-reach.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
