@@ -16,6 +16,7 @@ These drop directly into the modular shell's books/ folder.
 """
 
 import re, sys, os, json
+from collections import defaultdict
 from pathlib import Path
 
 # ============================================================================
@@ -964,6 +965,9 @@ IRREGULAR_PAST = {
     'protect': 'protected', 'maintain': 'maintained', 'observe': 'observed', 'spin': 'spun', 'support': 'supported',
     'glorify': 'glorified', 'unite': 'united', 'destroy': 'destroyed', 'appear': 'appeared', 'wish': 'wished',
     'join': 'joined', 'catch': 'caught', 'praise': 'praised', 'glory': 'gloried', 'sell': 'sold',
+    # Irregular verbs the parse-read did-chain pass (did_chain_check.py; 'he did do', 'I did frankly forgive', 'so did
+    # also his priests spend') conjugates. 'do' stays in DID_SKIP, so the text pass still never conjugates it.
+    'do': 'did', 'forgive': 'forgave', 'spend': 'spent',
 }
 
 # ============================================================================
@@ -1075,6 +1079,69 @@ def mark_suffer(texts, key):
     return out
 
 
+# Words the text pass's "did X" swap never conjugates (apply_swaps; also read by did_chain_check.py).
+DID_SKIP = {'my', 'his', 'her', 'their', 'our', 'your', 'its', 'the', 'a', 'an',
+            'not', 'also', 'all', 'both', 'even', 'never', 'once', 'then', 'thus',
+            'i', 'it', 'they', 'she', 'he', 'we', 'so', 'as', 'again', 'frankly',
+            'still', 'do', 'molten', 'this', 'that', 'these', 'those',
+            'now', 'throughout', 'there', 'here', 'much', 'more',
+            # non-verbs caught by "did X" pattern
+            'according', 'because', 'boldly', 'for', 'himself', 'in',
+            'let', 'many', 'no', 'of', 'truly', 'two', 'upon',
+            'utterly', 'was', 'while', 'wilfully', 'before', 'which', 'who',
+            'thy', 'ye', 'fell', 'engraven',
+            # title nouns (subject between aux and verb: "did king Benjamin teach")
+            'king', 'captain', 'chief', 'judge', 'prophet', 'queen',
+            # proper nouns (inverted subject: "did Alma teach")
+            'abinadi', 'alma', 'ammon', 'antipus', 'gideon', 'helaman',
+            'laman', 'lamoni', 'lehi', 'limhi', 'moroni', 'mosiah',
+            'nephi', 'noah', 'satan', 'sherem', 'zeniff'}
+
+
+def past_tense(verb):
+    """Past tense of a bare verb: IRREGULAR_PAST, else the regular rule."""
+    if verb in IRREGULAR_PAST: return IRREGULAR_PAST[verb]
+    if verb.endswith('e'): return verb + 'd'
+    if verb.endswith('y') and len(verb) > 1 and verb[-2] not in 'aeiou':
+        return verb[:-1] + 'ied'
+    if (len(verb) >= 3 and len(verb) <= 5
+            and verb[-1] not in 'aeiouwxy'
+            and verb[-2] in 'aeiou' and verb[-3] not in 'aeiou'):
+        return verb + verb[-1] + 'ed'
+    return verb + 'ed'
+
+
+DID_CHAIN_MARK = '\u2063'   # set by gen_verse before a did-chain verb the parse finds (mark_did_chain; apply_swaps swaps it)
+_DID_CHAIN = None
+
+
+def _did_chain():
+    global _DID_CHAIN
+    if _DID_CHAIN is None:
+        f = Path(__file__).resolve().parent / 'data' / 'parses' / 'did-chain.json'
+        _DID_CHAIN = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
+    return _DID_CHAIN
+
+
+def mark_did_chain(texts, key):
+    """Mark one verse's did-chain words (data/parses/did-chain.json: per form, the ordinal among that form's occurrences in
+    the verse, and its past form; '' for a 'did' the modern view drops) across its lines, as MARK past MARK word."""
+    want = {(e['form'], e['n']): e['past'] for e in _did_chain().get(key, [])}
+    if not want:
+        return list(texts)
+    forms = sorted({f for f, _ in want}, key=len, reverse=True)
+    pat = re.compile(r'\b(' + '|'.join(re.escape(f) for f in forms) + r')\b', re.IGNORECASE)
+    seen, out = defaultdict(int), []
+    for s in texts:
+        def _m(m):
+            f = m.group(1).lower()
+            n = seen[f]; seen[f] += 1
+            past = want.get((f, n))
+            return m.group(0) if past is None else f"{DID_CHAIN_MARK}{past}{DID_CHAIN_MARK}{m.group(0)}"
+        out.append(pat.sub(_m, s))
+    return out
+
+
 def apply_swaps(text, swap_list):
     placeholders = []
     result = text
@@ -1095,6 +1162,52 @@ def apply_swaps(text, swap_list):
     if SUFFER_MARK in result:
         result = re.sub(SUFFER_MARK + r'((?:doth|did)\s+)?(suffer|suffered|suffereth)\b', _suffer_mark, result, flags=re.IGNORECASE)
         result = result.replace(SUFFER_MARK, '')
+
+    # ---- PRE-PASS: did-chains read from the parse (Stan 2026-12-06) ----
+    # gen_verse puts MARK past MARK before each verb of a 'did V1 and V2' chain that the text pass below can't reach -
+    # V1 when it does not follow 'did' directly ("did, notwithstanding ..., keep", "did also lay", "did my brethren
+    # murmur"), and every bare V2 sharing the 'did' - and before that chain's 'did', whose past is '' (hidden in the
+    # modern view, with the space before it, as the orphan 'that' is). 5-machinery/scripts/did_chain_check.py --write
+    # derives data/parses/did-chain.json from the live parse (negated and interrogative chains excluded) and calibrates
+    # it. Swapped here, first, so neither did_verb_replace nor the chain walker sees these words again. The sentinel is
+    # delimited by \x01, not \x00: the later passes skip a word with a \x00 just before or after it (their "already
+    # swapped" guard), and the words next to a chain verb ("spoke unto", "thy mother bore thee") must still be swapped.
+    if DID_CHAIN_MARK in result:
+        def _did_chain_mark(m):
+            pre, past, word = m.group(1), m.group(2), m.group(3)
+            if past and word[0].isupper():
+                past = past[0].upper() + past[1:]
+            sent = f"\x01C{len(placeholders)}\x01"
+            if not past:
+                if pre:                       # " did" -> "": the space goes with it
+                    placeholders.append((sent, pre + word, ''))
+                    return sent
+                placeholders.append((sent, word, ''))   # line-initial 'did': the next space collapses in HTML
+                return sent
+            placeholders.append((sent, word, past))
+            return pre + sent
+        result = re.sub(r'(\s?)' + DID_CHAIN_MARK + r'([A-Za-z]*)' + DID_CHAIN_MARK + r'([A-Za-z]+)', _did_chain_mark, result)
+        result = result.replace(DID_CHAIN_MARK, '')
+        # A general phrase swap that starts with the chain verb ("labor exceedingly" -> "labor greatly", "wax
+        # exceedingly" -> "grow very") would no longer match once the verb is a sentinel; take the phrase into the
+        # verb's span and put its modern verb in the past ("labored greatly", "grew very").
+        _lookup = _get_swap_engine(swap_list)[1]
+        for i, (sent, orig, mod) in enumerate(placeholders):
+            if not (sent.startswith('\x01C') and mod) or sent not in result:
+                continue
+            pos = result.index(sent) + len(sent)
+            for key in sorted((k for k in _lookup if k.lower().startswith(orig.lower() + ' ')), key=len, reverse=True):
+                rest, pmod = key[len(orig) + 1:], _lookup[key].split(' ', 1)
+                if (key.split(' ', 1)[0] != orig or not result.startswith(' ' + rest, pos)
+                        or re.match(r'\w', result[pos + 1 + len(rest):pos + 2 + len(rest)])
+                        or len(pmod) < 2 or not re.fullmatch(r'[A-Za-z]+', pmod[0])):
+                    continue
+                verb = past_tense(pmod[0].lower())
+                if orig[0].isupper():
+                    verb = verb[0].upper() + verb[1:]
+                placeholders[i] = (sent, f"{orig} {rest}", f"{verb} {pmod[1]}")
+                result = result[:pos] + result[pos + 1 + len(rest):]
+                break
 
     # ---- PRE-PASS: the orphan AICTP 'that' (_fix_double_that) ----
     # Hidden in the modern view only: a swap span with an empty modern form, so the original view keeps the word.
@@ -1486,37 +1599,12 @@ def apply_swaps(text, swap_list):
     result = re.sub(r'\b[A-Za-z]+eth\b', lambda m: eth_replace(m) if '\x00' not in m.group(0) else m.group(0), result)
 
     # ---- "did" + verb → past tense ----
-    DID_SKIP = {'my', 'his', 'her', 'their', 'our', 'your', 'its', 'the', 'a', 'an',
-                'not', 'also', 'all', 'both', 'even', 'never', 'once', 'then', 'thus',
-                'i', 'it', 'they', 'she', 'he', 'we', 'so', 'as', 'again', 'frankly',
-                'still', 'do', 'molten', 'this', 'that', 'these', 'those',
-                'now', 'throughout', 'there', 'here', 'much', 'more',
-                # non-verbs caught by "did X" pattern
-                'according', 'because', 'boldly', 'for', 'himself', 'in',
-                'let', 'many', 'no', 'of', 'truly', 'two', 'upon',
-                'utterly', 'was', 'while', 'wilfully', 'before', 'which', 'who',
-                'thy', 'ye', 'fell', 'engraven',
-                # title nouns (subject between aux and verb: "did king Benjamin teach")
-                'king', 'captain', 'chief', 'judge', 'prophet', 'queen',
-                # proper nouns (inverted subject: "did Alma teach")
-                'abinadi', 'alma', 'ammon', 'antipus', 'gideon', 'helaman',
-                'laman', 'lamoni', 'lehi', 'limhi', 'moroni', 'mosiah',
-                'nephi', 'noah', 'satan', 'sherem', 'zeniff'}
-
     def _conjugate_bare_verb(verb):
         """Return past tense for a bare verb, or None if it isn't a recognizable verb.
         Used for both direct 'did X' and coordinated-series 'did X and Y' cases."""
         if verb.lower() in DID_SKIP:
             return None
-        if verb in IRREGULAR_PAST: return IRREGULAR_PAST[verb]
-        if verb.endswith('e'): return verb + 'd'
-        if verb.endswith('y') and len(verb) > 1 and verb[-2] not in 'aeiou':
-            return verb[:-1] + 'ied'
-        if (len(verb) >= 3 and len(verb) <= 5
-                and verb[-1] not in 'aeiouwxy'
-                and verb[-2] in 'aeiou' and verb[-3] not in 'aeiou'):
-            return verb + verb[-1] + 'ed'
-        return verb + 'ed'
+        return past_tense(verb)
 
     def did_verb_replace(m):
         full, verb = m.group(0), m.group(1)
@@ -1542,7 +1630,7 @@ def apply_swaps(text, swap_list):
     NEW_SUBJECT_MARKERS = {'did', 'they', 'he', 'she', 'it', 'we', 'i', 'ye', 'you',
                            'the', 'but', 'for', 'nephi', 'alma', 'moroni', 'mormon',
                            'lamanites', 'nephites', 'lord', 'jesus', 'god'}
-    coord_re = re.compile(r',?\s+(?:and|or)\s+(\w+)\b', re.IGNORECASE)
+    coord_re = re.compile(r',?\s+(?:and|or)\s+(\x01C\d+\x01|\w+\b)', re.IGNORECASE)
 
     def _chain_strict_conjugate(verb):
         """Strict variant of _conjugate_bare_verb for the chain post-pass.
@@ -1611,6 +1699,11 @@ def apply_swaps(text, swap_list):
                 if infinitive_block:
                     rewritten.append(window[cursor:])
                     break
+                if cand.startswith('\x01C'):
+                    # a chain verb the parse pre-pass already swapped: the chain goes on past it, as past a conjugated one
+                    rewritten.append(window[cursor:cm.end(1)])
+                    cursor = cm.end(1)
+                    continue
                 past = _chain_strict_conjugate(cand)
                 if past is None:
                     rewritten.append(window[cursor:])
@@ -2432,7 +2525,7 @@ def gen_verse(verse, swap_list, book_id=None, parallel_map=None, parry_lines=Non
     fixed_lines = _fix_double_that(verse['lines'])
     _skey = f"{book_id} {verse['chapter']}:{verse['verse']}" if book_id else None
     if _skey:
-        fixed_lines = mark_suffer(fixed_lines, _skey)
+        fixed_lines = mark_did_chain(mark_suffer(fixed_lines, _skey), _skey)
     processed = [process_line(l, swap_list, chapter_num=verse.get('chapter')) for l in fixed_lines]
 
     # Check for intertext references on this verse
@@ -2484,7 +2577,7 @@ def gen_verse(verse, swap_list, book_id=None, parallel_map=None, parry_lines=Non
         # The AICTP swap handles the first "that"; the second is usually a real clause.
         # Removed 2026-03-25.
         if _skey:
-            para_text = mark_suffer([para_text], _skey)[0]
+            para_text = mark_did_chain(mark_suffer([para_text], _skey), _skey)[0]
         para_html = process_line(para_text, swap_list)
         # Apply allusion/quotation highlighting to paragraph layer too
         if quote_phrases:
