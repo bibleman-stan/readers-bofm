@@ -3556,8 +3556,11 @@ M119_BECAUSE = os.environ.get("SEAM_M119_BECAUSE", "0") == "1"
 # tremble" (Mosiah 15:26) is no purpose. Mosiah 26:17 "And blessed art thou because thou hast established a church among
 # this people" is Stan's a19 line (m92): the fixed R3 reads "art" as the governor's copula and lifts the join, so the verse
 # is held at its join (laid out with the old tests, M119_SITE_HELD) - an anchor, not a class exemption. FW-RBAR-FLOOR:
-# a main clause of one or two words of its own before the reason clause keeps a21's join (Alma 8:29 "Repent ye, / for")
-M119_SITE = os.environ.get("SEAM_M119_SITE", "0") == "1"
+# a main clause of one or two words of its own before the reason clause keeps a21's join (Alma 8:29 "Repent ye, / for").
+# The floor measures the CLAUSE: a governor that is its clause's subject or a subjectless conjunct climbs to its head (class
+# M119_SITE_REASON_JOIN, atu-method gate sec. 17: the floor read "Wo" alone in SEAM_WO_CLAUSE's re-rooted "Wo unto the
+# liar, / for …" and "nor murder" in Alma 1:18, and removed 8 published reason breaks)
+M119_SITE =os.environ.get("SEAM_M119_SITE", "0") == "1"
 M119_SITE_HELD = {"mosiah 26:17"}   # Stan's a19 line (m92): joined in both bands whatever the fixed tests read
 # Alma 8:29 "Repent ye, / for thus saith the Lord" is no hold: atu-method (2026-12-06) keeps it barred on FW-RBAR-FLOOR's own
 # example ("stays a bar only for a one- or two-word clause side (S-a: 'Look, /', 'Repent ye, /')"), whatever the parse does
@@ -5797,8 +5800,24 @@ def _m119_site(h, w2, by, kids):
     if M119_SITE and gid in by:
         # FW-RBAR-FLOOR (atu-method, 2026-12-06): the clause the reason clause trails - its governor's own words before the
         # subordinator, the reason clause left out - is one or two words ("Repent ye, / for thus saith the Lord", Alma 8:29):
-        # no m119 site, a21's join stands
-        side_ = [k for k in _sub_ids(gid, kids) - own_ if k < int(op.id) and by[k].upos != "PUNCT"]
+        # no m119 site, a21's join stands.
+        # The side is the CLAUSE the reason clause trails, not the word the parse hangs it on (class
+        # M119_SITE_REASON_JOIN, atu-method gate sec. 17): when that word is the subject of its clause, or a coordinated
+        # predicate with no subject of its own, its clause is its head's - so climb to it. SEAM_WO_CLAUSE re-roots
+        # "Wo unto the liar" on "liar" with "Wo" its nsubj and leaves the for-clause on "Wo" (2 Ne 9:34): the side is
+        # "Wo unto the liar", four words, never "Wo" alone; "neither durst they rob, nor murder, / for he that murdered"
+        # (Alma 1:18): "nor murder" shares "they durst" and is no clause of its own. "Repent ye, / for" (Alma 8:29) is
+        # its own clause, the root: unchanged
+        gc_, seen_ = gid, set()
+        while gc_ in by and gc_ not in seen_ and by[gc_].head and int(by[gc_].head) in by:
+            seen_.add(gc_)
+            r_ = (by[gc_].deprel or "").split(":")[0]
+            if r_ in ("nsubj", "csubj", "expl") or (r_ == "conj" and not any(
+                    (by[k].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for k in kids.get(gc_, []))):
+                gc_ = int(by[gc_].head)
+            else:
+                break
+        side_ = [k for k in _sub_ids(gc_, kids) - own_ if k < int(op.id) and by[k].upos != "PUNCT"]
         if len(side_) <= 2:
             M119_SITE_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "floor: a one- or two-word clause side",
                                (op.form or "").lower()))
@@ -11705,6 +11724,60 @@ def calibrate_new(get):
             out_, _rv = sim_("mosiah", (26, 17), band_)
             assert any("blessed art thou because thou hast established" in x for x in out_), \
                 f"calibration: SEAM_M119_SITE - Mosiah 26:17 ({band_}) must stay joined (a19, m92) ({out_})"
+        # class M119_SITE_REASON_JOIN (atu-method gate sec. 17): FW-RBAR-FLOOR measures the clause the reason clause trails,
+        # not the word the parse hangs it on - a verbless "Wo unto X" (SEAM_WO_CLAUSE leaves the for-clause on its nsubj
+        # "Wo") and a subjectless conjunct ("nor murder") are no one- or two-word clause. must-find: each keeps its published
+        # m119 reason break in the bands the gate read; Moroni 8:21's series "death, hell, and an endless torment" stays whole
+        for bk_, cv_, bands_, at_ in (
+                ("2nephi", (9, 27), ("oral",), "for awful is his state"),
+                ("2nephi", (9, 33), ("oral", "silent"), "for a knowledge of their iniquities"),
+                ("2nephi", (9, 34), ("oral",), "for he shall be thrust down"),
+                ("2nephi", (13, 9), ("oral",), "for they have rewarded evil"),
+                ("2nephi", (13, 11), ("oral",), "for they shall perish"),
+                ("alma", (1, 18), ("oral", "silent"), "for he that murdered"),
+                ("alma", (5, 31), ("oral",), "for he is not prepared"),
+                ("moroni", (8, 21), ("oral", "silent"), "for they are in danger")):
+            for band_ in bands_:
+                out_, _rv = sim_(bk_, cv_, band_)
+                assert any(x.startswith(at_) for x in out_), \
+                    f"calibration: M119_SITE_REASON_JOIN - {bk_} {cv_} ({band_}) must keep its reason break before '{at_}' ({out_})"
+        for band_ in BANDS:
+            out_, _rv = sim_("moroni", (8, 21), band_)
+            assert any("death, hell, and an endless torment" in x for x in out_), \
+                f"calibration: M119_SITE_REASON_JOIN - Moroni 8:21 ({band_}) must keep its series whole ({out_})"
+        # must-not: the switch's eight gated releases keep their gated layouts (switch-M119_SITE.md, batch gate
+        # 2026-12-06), each line given by its first three words
+        for (ref_, band_), starts_ in {
+                ("1nephi 8:4", "oral"): ("But behold, Laman", "for behold, methought"),
+                ("1nephi 8:4", "silent"): ("But behold, Laman", "for behold, methought"),
+                ("2nephi 24:29", "oral"): ("Rejoice not thou,", "because the rod", "for out of", "and his fruit"),
+                ("2nephi 24:29", "silent"): ("Rejoice not thou,", "because the rod", "for out of", "and his fruit"),
+                ("3nephi 27:22", "oral"): ("Therefore, if ye", "for ye shall"),
+                ("3nephi 27:22", "silent"): ("Therefore, if ye", "for ye shall"),
+                ("3nephi 28:3", "oral"): ("And he said", "Blessed are ye", "because ye desired", "therefore, after that",
+                                          "ye shall come", "and with me"),
+                ("3nephi 28:7", "oral"): ("Therefore, more blessed", "for ye shall", "but ye shall", "even until all",
+                                          "according to the"),
+                ("alma 45:16", "oral"): ("And he said:", "the Lord God--Cursed", "yea, this land,", "unto every nation,",
+                                         "when they are", "and as I", "for this is", "for the Lord"),
+                ("alma 45:16", "silent"): ("And he said:", "the Lord God--Cursed", "yea, this land,", "unto every nation,",
+                                           "when they are", "and as I", "for this is", "for the Lord"),
+                ("ether 13:11", "oral"): ("And then also", "and the inhabitants", "for they have", "and they are",
+                                          "and from the", "and are partakers"),
+                ("ether 13:11", "silent"): ("And then also", "and the inhabitants", "for they have", "and they are",
+                                            "and from the", "and are partakers"),
+                ("jacob 5:75", "oral"): ("And it came", "and that his", "he called up", "and said unto", "Behold, for this",
+                                         "and thou beholdest", "and I have", "that it is", "even like as", "And blessed art",
+                                         "for because ye", "and have kept", "and have brought", "that my vineyard",
+                                         "and the bad"),
+                ("jacob 5:75", "silent"): ("And it came", "and that his", "and said unto", "Behold, for this",
+                                           "and thou beholdest", "and I have", "even like as", "And blessed art",
+                                           "for because ye", "and have kept", "and have brought", "that my vineyard",
+                                           "and the bad")}.items():
+            bk_, c_ = ref_.split()
+            out_, _rv = sim_(bk_, tuple(int(n) for n in c_.split(":")), band_)
+            assert tuple(" ".join(x.split()[:3]) for x in out_) == starts_, \
+                f"calibration: M119_SITE_REASON_JOIN must-not - {ref_} ({band_}) must keep its gated layout ({out_})"
         globals()["M119_SITE"] = True
         M119_SITE_LOG.clear()
     # SEAM_PAIR_WALK (ledger PSEUDO_PAIR_BARENESS_WALK; FW-WT-PAIR (1)): must-join Alma 14:25 (a trailing "saying" after V2),
