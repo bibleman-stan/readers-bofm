@@ -43,6 +43,8 @@ In working order. Each build is default-off, calibrated in-script, and gets a re
 
 **Standing rule (Stan, 2026-12-05):** *"a solid UD is the sine qua non of this project"*. Every reach measured on the uncorrected parse is provisional. W115A, W48_CLAUSE, W115C, W112E, W121, W118 and W119 re-measure after the parse audit's fold, through `l2_overlay_diff.py`, before any clearance.
 
+**FIRST, ahead of every join-default reach report (atu-method 009daf8, UNLICENSED_INPUT_BREAK):** re-weigh input breaks at ruled join-default sites. While the generator's input breaks are never re-examined, no join-default ruling (w115 (a), w121 (b), w118, w123 (a)) can join a break already on the page (1 Ne 3:5), and each report undercounts what its ruling changes. This is a new mechanism, so its §7.3 design note goes to atu-method's gate first: `2-evidence/reweigh-input-breaks-design-2026-12-05.md`.
+
 | Switch | Owed now (engine) | Routed to the parse audit |
 |---|---|---|
 | SEAM_W115A | Mosiah 1:5 (an address in frame position: the content is a that-clause, so the join-default governs); Mosiah 5:12 (spurious D4 "repeated opener" on "I"; frame words not counted, FW-SIZE-FORMULAS); Alma 32:29 ("Yea" answering a question is not D5); confirm Alma 7:7 reverts; the md bullets synced to the table | Alma 40:19 ("say" parataxis of "reunited"; the fronted whether-clause is its object) |
