@@ -197,13 +197,16 @@
    ]
   },
   "1nephi 7:1": {
-   "ruling": "Stan 2026-12-06 ('saying that it was not meet for him / Lehi / that he should take his family into the wilderness alone; - this needs to either break this way or be one line'): one line, as the canon gives it (atu-method: w108 (b), no break; w143 joins the appositive 'Lehi'). Drop once w143 ships and reproduces it",
+   "ruling": "Stan 2026-12-06 ('saying that it was not meet for him / Lehi / that he should take his family into the wilderness alone; - this needs to either break this way or be one line'): one line, as the canon gives it (atu-method: w108 (b), no break; w143 joins the appositive 'Lehi'). Drop once w143 ships and reproduces it | Amended 2026-12-06 under m148 (atu-method gates sec. 31: both lenses ACCEPT the engine's lines for the non-Stan lines 0-1): 'And now I would that ye might know,' / 'that after my father, Lehi, had made an end of prophesying concerning his seed, it came to pass that the Lord spake unto him again,' (34 syllables). Line 2 is Stan's; the rest as published.",
    "lines": [
-    "And now I would that ye might know, that after my father, Lehi, had made an end of prophesying concerning his seed,",
-    "it came to pass that the Lord spake unto him again,",
+    "And now I would that ye might know,",
+    "that after my father, Lehi, had made an end of prophesying concerning his seed, it came to pass that the Lord spake unto him again,",
     "saying that it was not meet for him, Lehi, that he should take his family into the wilderness alone;",
     "but that his sons should take daughters to wife,",
     "that they might raise up seed unto the Lord in the land of promise."
+   ],
+   "stan_lines": [
+    2
    ]
   },
   "ether 2:8": {
