@@ -1,264 +1,270 @@
-# Design note: the input-break guard (§7.3 gate before code)
+# Design note, revision 2: the input-break guard (§7.3 gate before code)
 
-**Status: design only. Nothing is built.** This answers atu-method's ledger entries ETHER2_ENGINE_BATCH and UNLICENSED_INPUT_BREAK (`atu-method/2-evidence/bofm-cleared-switches.json`). It also answers the gate FAIL of the earlier design, SEAM_REWEIGH_JD (2026-12-05: "no displacement veto"; revision 2 is `2-evidence/reweigh-input-breaks-design-2026-12-05.md`).
+**Status: design only. Nothing is built.** Revision 1 (f349c7f) went to atu-method's §7.3 audit. The record is `atu-method/4-process/records/audit-input-break-guard-2026-12-06.md` (atu-method 2a101d3; ledger INPUT_BREAK_GUARD, INPUT_BREAK_BARS_UNCALIBRATED). The verdict:
+- **SUBJ: pass with changes.**
+- **TRAIL_BARE: blocked** until w53's slot test runs first.
+- **TRAIL_DEP: fail.** It is removed from this note.
 
-**What was measured.** Every number below comes from a calibrated scan of the live data at 862c310 (v5-published, v4-assembled, the live parse, shipped switches; read-aloud band). The scan also ran a prototype of the guard outside the engine. Its scripts and full tables are private-side, because the tables reproduce line layouts in bulk:
-- scripts: `~/Dropbox/bom-reader-private/05-scripts/input-break-guard-2026-12-05/`
-- tables: `~/Dropbox/bom-reader-private/reviews/input-break-guard-2026-12-05/`
+This revision makes every blocking change (B1 to B4) and every should-fix change. §7 maps each audit item to where it is answered.
 
-To rerun it from readers-bofm: `PYTHONPATH=../atu-method .venv/Scripts/python.exe <scripts>/input_break_guard_scan.py <out>`. The calibration is in the script, and a failure stops the run. It passed.
+This note answers atu-method's ledger entries ETHER2_ENGINE_BATCH and UNLICENSED_INPUT_BREAK (`atu-method/2-evidence/bofm-cleared-switches.json`). It also answers the gate FAIL of the earlier design, SEAM_REWEIGH_JD ("no displacement veto"; `2-evidence/reweigh-input-breaks-design-2026-12-05.md`).
+
+**What was measured, and where.** Every count is rerun on the current release base: main at b05a2d6 (014152d's twelve switches plus the 1 Ne 16:17 release), with a UD-fold release that another session had staged in the working tree during the run (`5-machinery/scripts/ud-fold-held.txt` at 852 verses). That is the shipped switches as `5-machinery/scripts/edition-flags.json` lists them (70 flags), v5 as published, the live parse, and the read-aloud band. Revision 1 used 862c310's 58 flags. The scan also runs a prototype of the guard, built as §3 specifies.
+- Scripts: `~/Dropbox/bom-reader-private/05-scripts/input-break-guard-2026-12-05/`. Revision 2's scan is the input_break_guard_scan2 script there.
+- Tables, and Skousen beside each fixture: `~/Dropbox/bom-reader-private/reviews/input-break-guard-2026-12-05/`.
+- In this repo: counts only.
+
+The scan's calibration is in-script, and a failure stops the run. It passed.
 
 ## 1. The problem, measured
 
-`seam_sim.py` lays each verse out from the generator's input lines (`data/text-files/v4-assembled/`) and only splits them: `_simulate_inner` (l.5803) hands each input line to `split_line` (l.5060). Five passes run before that, and each one re-examines input breaks for a single bar only:
-- `g1_join`: a lone address, l.76;
-- `inv_cop_join`: "Blessed / art thou";
-- `line_end_join`: FW-BAR-LINEEND and FW-BAR-AUX;
-- `lone_end_join`: a lone relative word or *yea*;
-- `w99_join`: w99 and w104.
+`seam_sim.py` lays each verse out from the generator's input lines (`data/text-files/v4-assembled/`) and only splits them: `_simulate_inner` (l.5803) hands each input line to `split_line` (l.5060). Five passes run before that, and each re-examines input breaks for one bar only:
+- `g1_join`;
+- `inv_cop_join`;
+- `line_end_join`;
+- `lone_end_join`;
+- `w99_join`.
 
-Every other bar (`score` → `grammar_bar`, l.4206) judges only the engine's own candidate seams inside a line. So an input break that some other bar forbids, or that has no seam at all, goes through to the published text untouched.
+Every other bar (`score` → `grammar_bar`) judges only the engine's own candidate seams inside a line. So an input break that another bar forbids, or that has no seam at all, goes through to the published text untouched.
 
-**Where the published breaks come from:**
-
-| | breaks |
+| published breaks, read-aloud, on that base | breaks |
 |---|---:|
-| v5 read-aloud breaks | 18,871 |
-| input (v4-assembled) breaks | 12,768 |
-| input breaks still in v5 ("kept") | 11,396 |
-| v5 breaks the engine made, or a pin or hold set | 7,475 |
+| v5 | 18,829 |
+| input (v4-assembled) | 12,768 |
+| input breaks still in v5 ("kept") | 11,392 |
+| made by the engine, or set by a pin or hold | 7,437 |
 
-**Correction to the brief.** Two of the four examples are not input breaks:
-- **1 Ne 7:12.** The input has "…according to his will, for the children of men, if it so be…" on one line. **1 Ne 6:6** was one input line too (it is now pinned whole, 5ee61ab). In both, the engine forced the split (probe: `+ for (1, 'forced', ['S-h rank 0'])` and `+ with (1, 'forced', ['S-h rank 0'])`). The 25-word proxy forced it, but the lines are 27 words / 33 syllables and 27 words / 35 syllables. That is **within** FW-SIZE-OUTER's 35-syllable bound. SEAM_OUTER_ATU gives the same layout, because a line within 35 syllables keeps the proxy's forced split (the W102 (B) interim departure, `split_line` l.5090–5097). The route is OUTER_BOUND_WORD_PROXY, not this guard (Q4).
-- **Ether 2:11** ("unto you, / O ye Gentiles") and **Ether 2:17** ("the door thereof, / when it was shut,") are engine-made breaks too.
-- Of the ETHER2_ENGINE_BATCH items, only Ether 2:7, 2:9, 2:12 and 2:13 are input breaks.
+**Not input breaks** (confirmed by atu-method's hand count, answer to Q4):
+- **1 Ne 7:12 and 1 Ne 6:6.** The engine forced these splits at the 25-word proxy, on lines of 33 and 35 syllables. That is within FW-SIZE-OUTER's bound. The route is OUTER_BOUND_WORD_PROXY, not this guard.
+- **Ether 2:11 and 2:17.** These breaks are also engine-made.
+- **What the guard reaches:** of the ETHER2_ENGINE_BATCH items, only Ether 2:7, 2:9, 2:12 and 2:13 are input breaks.
 
-### The scan
+### Each kept input break, classified on its own two published lines
 
-The scan takes each kept input break and looks at its own two published lines: the window the guard would join (Q2 of the gate). It classifies the break with the engine's own code: `Verse.cands`, `score`, and `split_line` on the window.
-
-| class | test | outside protected verses | in protected verses (§3) |
+| class | test | unprotected | protected (§4) |
 |---|---|---:|---:|
-| OK | licensed, unbarred, and `split_line` on the window takes it | 6,884 | 1,677 |
-| WEAK-M88 | licensed and unbarred, but `split_line` would not take it now | 728 | 216 |
-| WEAK-JD | the same, at a join-default seam | 94 | 31 |
-| BAR | a candidate exists and `score` bars it (shipped switches) | 1,076 | 325 |
+| OK | licensed, unbarred, and `split_line` on the window takes it | 7,136 | 2,031 |
+| WEAK-M88 | licensed and unbarred, but not taken now. m88 keeps it | 266 | 187 |
+| WEAK-JD | the same, at a join-default seam (all JD_PURPOSE: out under FW-KEEP-GOLD) | 89 | 42 |
+| BAR | a candidate exists and `score` bars it | 911 | 365 |
 | BAR-OFF | barred only by the default-off SEAM_G4 | 2 | 1 |
-| NS-SUBJ | no seam candidate; the break cuts a subject from its predicate | 10 | 4 |
-| NS-EVEN | no seam candidate; the next line opens on *even* / *yea, even* | 125 | 24 |
-| NS-SPEECH | no seam candidate; the line before ends on a speech verb | 8 | 4 |
-| NS-OTHER | no seam candidate; residue | 122 | 65 |
-| **total** | | **9,049** | **2,347** |
+| NS-SUBJ | no candidate; a subject cut from its predicate | 9 | 5 |
+| NS-EVEN | no candidate; the next line opens on *even* or *yea, even* | 119 | 30 |
+| NS-SPEECH | no candidate; the line before ends on a speech verb | 8 | 4 |
+| NS-OTHER | no candidate; residue | 111 | 76 |
 
-The scan's calibration:
-- **must-finds.** Ether 2:9 and 2:12 ("possess it / shall …") come out NS-SUBJ. Ether 2:7 ("come forth / even unto") and 2:13 ("forth / even to") come out NS-EVEN.
-- **must-nots.** Ether 2:13 "my record; / for behold" and Ether 2:9 "land of promise; / and whatsoever" come out OK. 1 Ne 7:12's two breaks are not input breaks.
+**BAR is no trigger.** The engine's bar verdict is not used anywhere in the guard:
+- Revision 1 read 42 sampled rows, and none was barred by the bar cited.
+- 552 of the 911 unprotected rows are the speech-frame bar, mostly on direct quotations, which m33 licenses.
+- Joined as a trigger, the prototype would have stacked two independent clauses on one line 234 times (V6, §3).
 
-### What each class is
+atu-method files the bar-flagged input breaks as one ledger class, INPUT_BREAK_BARS_UNCALIBRATED. Any later bar tag comes one per canon bar (answer to Q3):
+- FW-BAR-NP ("how great / a number", 1 Ne 10:5);
+- FW-BAR-CORREL ("were more righteous / than they", 3 Ne 9:13);
+- FW-BAR-COMP, a fronted object included ("whither they went / no man knoweth", 3 Ne 8:16; "eateth and drinketh / my flesh", 3 Ne 18:29);
+- FW-TEST-FWD, for an inverted speech verb cut from its subject ("Then said / I", 2 Ne 16:5).
 
-**WEAK-M88 (728) and WEAK-JD (94) are not forbidden.**
-- Each is at a licensed, guarded seam. FW-ACT / m88 keeps a break the text took before the rewrite unless a ratified join-default joins it ("They never join a seam step 3 takes today").
-- All 94 WEAK-JD sites carry JD_PURPOSE (93 reason / purpose, 1 R7). That opener is out under FW-KEEP-GOLD (revision 2, item 5).
-- The W121 / W115A re-weigh is SEAM_REWEIGH_JD's, not this guard's.
+Each such tag must be calibrated at input breaks before it is ever a trigger. Never a tag per verse. The postposed subject "written in this book / even a hundredth part" (3 Ne 26:6) goes to review.
 
-**BAR (1,076): the engine's bar verdict cannot trigger a join at an input break.**
+**Routed, not guarded** (with atu-method's answers to Q2 and Q5):
+- **RESTATE** ("into the borders of the land, / even into the city of Ammonihah", Alma 16:2) is a licensed w53 S-c. The candidate list gets the fix; nothing joins.
+- **RANGE**, a *from … / even to …* range (Hel 8:16; Hel 4:7), is with atu-nlp-wiki. Published lines are held until it rules.
+- ***yea*-led lines with no candidate** (26 *yea, even*; most of NS-OTHER's *yea* lines). The candidate list gets the fix first (FW-SEAM-SE). Where a1's conditions fail, a calibrated a1 tag may later join.
+- ***even so*** (6) is a proportional frame or degree correlative.
+- **TRAIL_DEP's sites** (E-PP-DEP, 51 unprotected, including Ether 2:7 and 2:13) are out of this note, pending two wiki questions:
+  - does a phrase that carries a relative clause "predicate nothing" under w130? `_w130_phrase` refuses such phrases today;
+  - does a direction particle fill w53's slot?
 
-I read 42 rows, sampled across the bars that fire most: speech frame 8, naming verb 8, bare verb 8, complement 7, adjective complement 3, verb complement 2, shared object 1, comparison 1, floor 4. This was my read only, not the a70 protocol.
-- **None** was barred by the bar cited.
-- Two were w121 (b) indirect-speech join-default sites (1 Ne 3:5 "murmur, saying / it is a hard thing", 1 Ne 8:36), which is the re-weigh's scope.
+## 2. The tags
 
-The bars were built to choose among the engine's own seams inside a line. At input breaks they misfire:
+### SUBJ: no seam, and a subject cut from its verb (FW-RBAR-SUBJ, m105)
 
-| bar firing at kept input breaks | count | what it actually is |
-|---|---:|---|
-| speech-frame bar ("a speech frame is cut from what it says") | 694 | mostly direct quotations, which m33 / FW-ADDRESS start on a new line ("he spake unto us, saying: / Behold, I have dreamed a dream", 1 Ne 8:2). Also clauses the parse hangs on a frame verb ("the Lord commanded me, / wherefore I did make plates of ore", 1 Ne 19:1). This is the a51 defect, revision 2 item 3 |
-| `[undecided]` review verdicts run as bars | 84 | REVIEW_VERDICT_RUNS_AS_BAR: m41 keeps those lines |
-| the 3-word floor | 43 | "saying: / Look!", the whole-turn line of m33 |
-| l.76 | 31 | |
-| other bars | 224 | e.g. "every knee shall bow, / and every tongue confess" (Mosiah 27:31). That is a gapped conjoin with two remnants, which FW-TEST-FWD closes, yet it is barred as "a bare verb cut from its auxiliary" |
-
-243 of the 1,076 cross a parser-sentence boundary. FW-GUARD-SENT never joins those.
-
-What it would cost: had "`score` returns a bar" been the trigger, the prototype would have joined **829** of these breaks outright. That would be an over-merge of mostly licensed clause breaks.
-
-**So the guard is built class by class.** Each class gets its own structural detector, calibrated at input breaks. Two classes are ready.
-
-**Class SUBJ: no seam, and a subject cut from its verb (FW-RBAR-SUBJ, m105).**
-- **Count:** 10 outside protected verses (4 more in protected verses, untouched).
-- **Examples:**
+- **Count:** 9 unprotected sites. 5 more are in protected verses and untouched: 2 Ne 31:19 and 3 Ne 4:30 (UD fold), Alma 32:13 (override), 3 Ne 19:4 (override and switch gate), Ether 1:3 (switch gate).
+- **The 9:**
   - Ether 2:9 "and whatsoever nation shall possess it / shall serve God";
-  - Ether 2:12 the same, before "shall be free from bondage";
+  - Ether 2:12 (the same, before "shall be free from bondage");
+  - 2 Ne 24:18 "All the kings of the nations, / yea, all of them, lie in glory". m105 bars "the break right after the subject's head before its aside";
   - 3 Ne 1:7 "and the people who believed / began to be very sorrowful";
-  - 2 Ne 24:18 "All the kings of the nations, / yea, all of them, lie in glory". m105 bars "the break right after the subject's head before its aside".
-- **Read:** I read all 10 as true m105 cuts. The other six are Alma 5:40, Alma 42:27, Hel 9:36 ("save it / were", also FW-BAR-CORREL's S-g bar), 3 Ne 18:25, 3 Ne 23:3 and Ether 1:3.
-- **Prototype:** 8 pure joins; 2 joins followed by a re-split.
+  - Alma 5:40;
+  - Alma 42:27;
+  - Hel 9:36 "save it / were", which is also FW-BAR-CORREL's S-g bar;
+  - 3 Ne 18:25;
+  - 3 Ne 23:3.
+- **Prototype (§3):** all 9 pass. 7 are pure joins and 2 re-split (Alma 5:40; Hel 9:36, an S-a re-split).
+- **Skousen** (sense lines): counts for both tags together are in §7; the per-site list is private-side. His breaks at SUBJ sites are recorded as divergences under a ruled bar, not as misses (atu-method).
+- **Changed from revision 1:** the a63 exclusion is deleted. m123 narrowed a63, and the exclusion contradicted the 2 Ne 24:18 must-find.
 
-**Class TRAIL: no seam, and a trailing *even*-phrase on the predicate before.**
-- **Count:** 78 of the 125 NS-EVEN breaks, by a tree pass over them (the even_detail output). The other 47 are routed below.
-- **The shape:** the next line opens on focusing *even* (not *yea, even*). Then comes a preposition-led phrase (or *down / more* carrying one) that attaches back to the predicate of the line before.
-- **Examples:**
-  - Ether 2:13 "did bring Jared and his brethren forth / even to that great sea which divideth the lands";
-  - Ether 2:7 "should come forth / even unto the land of promise, which …";
+### TRAIL_BARE: no seam, a bare trailing *even*-phrase, after w53's slot test (B3, B4)
+
+**Shape.** No candidate at the break. The next line opens on focusing *even* (not *yea, even*). The phrase that *even* marks:
+- is led by a preposition;
+- attaches back to a predicate before the break;
+- has no dependent of its own (FW-SEAM-SH's count), so it is no S-h seam;
+- holds no predicate.
+
+**w53's slot test runs first (FW-SEAM-SC; B3)**, on the engine's own closed slot lists (`slot_of`: time, place, manner, extent). A goal phrase on a place noun has its slot filled by a direction particle (*forth*, *out*, *in* …) or by an earlier directional phrase (the audit's reading, pending the wiki):
+- **slot filled:** S-c. The break stays.
+- **slot unplaceable:** review, with published lines kept (m41).
+- **placed and empty:** TRAIL_BARE may consider it.
+
+**Counts.** Of 24 unprotected bare phrases (23 when the audit counted; Alma 37:31 has since left the UD-fold hold):
+- 1 is RANGE (Hel 4:7), which waits on the wiki;
+- 19 are unplaceable and go to review ("even unto destruction", "even to the dust", "even unto bloodshed", "even in a dream" …);
+- 0 have a filled slot;
+- 4 are placed and empty:
   - Mosiah 15:7 "the flesh becoming subject / even unto death";
-  - Alma 43:47 "Ye shall defend your families / even unto bloodshed."
-- **Sub-tags:**
-  - **TRAIL-BARE (25):** the phrase has no dependent of its own, so it is not even an S-h seam (FW-SEAM-SH requires a dependent). It is unlicensed, and FW-DEFAULT applies: keep-as-is.
-  - **TRAIL-DEP (53, with the 5 *down / more* ones):** an S-h-shaped phrase the candidate list misses. A licensed pre-rewrite break keeps m88's protection, so the join must enter as a join-default: w130 / FW-KEEP-SCOPE, "below the outer bound no break is taken before it on length or seam typing alone" (Q1).
-- **Two shapes I would hold out until ruled (Q2):**
-  - RESTATE (3): the preposition is repeated, "into the borders of the land, / even into the city of Ammonihah" (Alma 16:2; also Hel 3:31, Ether 14:23);
-  - RANGE (6): the second term of a *from … to* range, "from his days / even to the days of Abraham" (Hel 8:16; also Alma 36:29, Hel 4:7, Hel 6:29, 3 Ne 5:15, Ether 1:3).
-- **Prototype:** 66 pure joins, 3 re-splits, 1 V4b veto, 8 to review past the bound.
+  - Alma 27:27 "firm in the faith of Christ, / even unto the end";
+  - Alma 44:12 "smote it / even to the earth";
+  - Moroni 9:10 "torturing their bodies / even unto death".
 
-**Routed, not guarded:**
-- **NS-EVEN's other 47:**
-  - 27 *yea, even* lines ("mine own body; / yea, even every whit", 1 Ne 4:19): §2.2's a1 amplifier or registry marker;
-  - 7 *even so* ("even so I have found …", Alma 7:18): a proportional frame or degree correlative (FW-BAR-CORREL, w101 (a));
-  - 13 residue: appositions ("/ even the messenger of the covenant", 3 Ne 24:1) and a postposed subject ("there cannot be written in this book / even a hundredth part", 3 Ne 26:6), which is a forbidden cut of its own kind.
-- **NS-OTHER (122):**
-  - 65 open on *yea* ("with sore afflictions, / yea, with famine and with pestilence", Mosiah 12:4). That is a candidate-list gap under §2.2, so it needs a rule fix, not a join (Q5).
-  - Dislocated topics: "And whoso believeth in me, and is baptized, / the same shall be saved" (3 Ne 11:33), an S-f the candidate list misses.
-  - A handful are forbidden shapes, each a future tag with its own detector (Q3):
-    - "how great / a number" (1 Ne 10:5);
-    - "were more righteous / than they" (3 Ne 9:13);
-    - "whoso eateth and drinketh / my flesh and blood" (3 Ne 18:29);
-    - "whither they went / no man knoweth" (3 Ne 8:16).
-- **NS-SPEECH (8):** direct quotations, licensed by m33, or an inverted speech verb cut from its subject ("Then said / I: Wo is unto me!", 2 Ne 16:5; "said / he", Jacob 5:20). The second is a future tag.
-- **BAR-OFF (2):** SEAM_G4 misfires there. Hel 14:21 "is one solid mass, / shall be broken up" is m105's own resumption seam. SUBJ does not use G4, and it never reaches a break that has a candidate.
+**Acting on them (B4).** TRAIL_BARE's join is labelled a join-default (w65), not a bar. It acts only when the line the join creates is within 35 syllables (FW-SIZE-OUTER), and V5's subset rule holds (§3).
+- **Prototype:** all 4 are pure joins of 11 to 17 syllables.
 
-## 2. The mechanism
+**Ether 2:13 and 2:7** ("forth / even to that great sea", "come forth / even unto the land of promise") were revision 1's must-finds. They become no-join fixtures. They are E-PP-DEP, and *forth* fills the direction slot (S-c), so the break stays. If the wiki rules otherwise, they go to review.
 
-**Switch.** `SEAM_INPUT_GUARD=<tags>`, default empty, enabled per tag: `SUBJ`, `TRAIL_BARE`, `TRAIL_DEP`. Each tag has its own reach report and its own gate (§4).
+## 3. The mechanism
 
-**Where.** A new pass, `input_guard_join(lines, sents)`, in `_simulate_inner`, after `w99_join` and before `GEN_MOVE`.
-- It sees the output of the existing join passes, so their own logs keep their reach.
-- It is not in `_simulate_once`, which reruns every R7 / BC round and reads a stale FORBID.
-- Its shape is `w99_join`'s: each input break is judged **once, on its own two input lines**.
-- The two lines must lie in one parser sentence (FW-GUARD-SENT). The class's own relation must cross the break inside that sentence. A clause the parse opens on a verb of the line before never qualifies: a subject relation and a back-attached preposition phrase are the only triggers (the a51 answer).
+**Switch.** `SEAM_INPUT_GUARD=<tags>`, default empty. The tags are SUBJ and TRAIL_BARE, and each has its own reach, gate and release list (§5).
 
-**The detectors.** They read the tree only. They use no word lists beyond closed function classes and never key on punctuation.
-- **SUBJ:** `Verse.cands` has no candidate at the break. The last word before the break lies inside a subject (`nsubj` / `csubj`) whose subtree is wholly before the break and whose predicate head is after it. Not when the subject carries an aside that ends the line: that is m105's resumption seam, which has a candidate (Hel 14:21). Not a reiterated subject with apposition (FW-CAND-REITSUBJ, a63 (a); Mosiah 2:26 Stan's "And I, / even I, whom ye call your king, / am no better").
-- **TRAIL_BARE / TRAIL_DEP:** no candidate at the break. The next line opens on focusing *even* not led by *yea*. The phrase it marks is led by a preposition and attaches to a predicate before the break. It holds no predicate at its top, though a relative inside its noun is a dependent, not a predicate. The dependent test is FW-SEAM-SH's own count. RESTATE and RANGE are excluded until ruled.
+**Where.** A new pass, `input_guard_join(lines, sents)`, sits in `_simulate_inner` after `w99_join` and before `GEN_MOVE`.
+- The prototype is measured in exactly that place: a hook on `w99_join` joins the target break after it returns.
+- The guard judges each input break once, on its own two input lines.
+- Each detector carries an in-code assert that the break is no candidate (`Verse.cands`), and the scan carries it too.
+- Revision 1's GUARD_FORBID is **deleted** (B2): it was dead code. A re-split lands only on candidates (l.5103), a join leaves the candidate list unchanged, and both detectors require "no candidate", so it could never fire.
 
-**What the guard does at a forbidden input break:**
-1. It joins the two input lines.
-2. The normal splitter lays out the joined line (`_simulate_all` → `split_line`, with no new splitting logic).
-3. While the guard is on, the class's own bar is live in the splitter for the joined span. A `GUARD_FORBID` set, read beside FORBID in `split_line`'s candidate loop (l.5104), skips every offset in the span where the class's detector fires. Without it, the re-split can take the same cut again: the prototype's two "break came back" cases (Alma 60:8, Hel 14:21) show this.
+**What the guard does.** It joins the two input lines. The normal splitter then lays out the joined line (`_simulate_all` → `split_line`), with no new splitting logic.
 
 ### The displacement veto
 
-The guard expects re-splits: a joined line can pass its band and split elsewhere. So "worse" is defined structurally, not as "any new break".
+`out0` is the verse laid out with no guard join; `out_j` is the verse with join *j* alone. Both are the engine's own `simulate()` output.
+- Around every trial, `OUTER_REVIEW`, `W102_REVIEW`, `OUTER_SHUT` and `W102_REVIEW_BROAD` are snapshotted and restored. `split_line` l.5154 would otherwise leak trial rows into the run's review-held list.
+- V0 reads a **frozen pre-guard review list**: the verse's own guard-off layout.
 
-The veto runs in `simulate()`, beside PAIR_SCORE's m106 veto (l.5775–5800), on whole-verse layouts the engine itself produces:
-- `out0` is the verse laid out with no guard join;
-- `out_j` is the verse laid out with join *j* alone.
+Join *j* is kept only if every condition holds. Counts are over every no-candidate and bar-flagged kept input break in unprotected verses (1,160 trials). The fixtures, frozen as in §5, reproduce on the current flags.
 
-Join *j* is kept only if all of these hold:
+| | condition | count | fixture |
+|---|---|---:|---|
+| **V0** | **Scope.** The verse is unprotected (§4). | - | - |
+| **V1** | **Locality.** Every `out0` break outside the joined span is unchanged. | 5 | Alma 10:17, Alma 47:11 (the after-`w99_join` placement; 2 Ne 16:11 came only from revision 1's raw join and is dropped) |
+| **V2** | **The span (B1).** Every `out0` break inside the joined span, other than *k*, survives in `out_j`. The span holds only *k* among the input breaks, so revision 1's "no other input break" could never fire. | 35 | 1 Ne 10:13, 1 Ne 11:27 |
+| **V3** | **The in-window bar test (B2).** Every break `out_j` adds inside the span passes `score` on its own two lines of `out_j`. **BAR-OFF counts:** SEAM_G4's verdict is applied here. A veto only keeps published lines, so a G4 misreading costs a missed join, never a wrong line. | 1 | Alma 20:23. The re-split lands on "the king, fearing he should lose his life, / said", which G4 bars. This is the accepted cost: it is m105's resumption seam, so the veto is a false one. 2 Ne 19:2 no longer reproduces and is dropped |
+| **V4** | **The bound.** The trial puts the verse on `OUTER_REVIEW` or `W102_REVIEW` (OUTER_ATU now ships), or leaves a line in the span past 35 syllables. Then: review, published lines kept. | 96 | (Ether 2:7 was this case; it is now a TRAIL_DEP site) |
+| **V4b** | **No proxy-forced split inside the bound.** A veto when the join adds a break without an S-a type while the joined span is over 25 counted words and within 35 syllables. The S-a exemption is coded: FW-ACT takes an S-a break by default. | 11 | 2 Ne 6:4, Mosiah 2:8. Must-not: Hel 9:36 (S-a re-split, kept) |
+| **V5** | **The subset rule for join-default tags** (TRAIL_BARE). The breaks with the join must be a subset of those without it. | 0 for the tags | - |
+| **V6** | **No stacked independent clauses** (replaces the "one parser sentence" stand-in; FW-CALIB, FW-PUNCT). No line of `out_j` inside the span may hold two independent clauses that the input kept on different lines. An independent clause head is a root, or a `conj` / `parataxis` with its own subject whose head is one. | 240 (234 of them bar-flagged) | 1 Ne 4:35 "Now Zoram was the name of the servant; / and he promised …" |
 
-| | condition | what the prototype measured (all forbidden-flagged classes, outside protected verses) |
-|---|---|---|
-| **V0** | **Scope.** The verse is not protected (§3). The guard is not even evaluated there, so its reach report is honest. | - |
-| **V1** | **Locality.** Every break outside the joined span is unchanged. The R7 / BC rounds, `pair_join`, `w84_alike`, `m107_split` and `remnant_floor` can ripple a join elsewhere. | 8, e.g. 2 Ne 16:11 "Then said I: / Lord, how long?" becomes "Then said I: Lord, / how long?", and 1 Ne 20:15 |
-| **V2** | **No other input break is lost.** A join that would merge three or more input lines goes to review (revision 2, (g)). | 20 |
-| **V3** | **No new forbidden break.** Every break the re-split adds must be licensed and unbarred under the shipped bars plus every guard tag that is on. The guard's own detectors are rerun on `out_j`, a fixpoint check. | 4, e.g. 2 Ne 19:2: the re-split lands on "The people that walked in darkness / have seen a great light", a subject cut |
-| **V4** | **The bound.** If the joined line passes 35 syllables (FW-SIZE-OUTER; frame words not counted), the re-split must land on a complete-ATU seam (`outer_open`). Otherwise the verse goes to review with its published lines kept. | 107, e.g. Ether 2:7: the joined line "but he would that they should come forth even unto the land of promise, … for a righteous people." is 31 words / 39 syllables, and no seam in it opens |
-| **V4b** | **No proxy-forced split inside the bound.** An added break below the clause, taken only by the 25-word proxy's forced split while the joined line is within 35 syllables, is a veto: the guard must not import 1 Ne 7:12's mechanism. An S-a re-split stays, since FW-ACT takes it by default. | 18 as measured, which includes S-a cases. For the two tags: Alma 48:13 "his people, his rights, / and his country", vetoed; Hel 9:36 "/ save it were given unto me" (S-a under FW-BAR-CORREL's text), kept |
-| **V5** | **The join-default subset rule.** For a tag whose join rests on a join-default (TRAIL_DEP, through w130), revision 2's (c) applies in full: the breaks with the join must be a subset of those without it. The gate's own ruling is kept for every join-default join. | TRAIL_DEP: its 3 re-splits go to review |
+Three further trials were no-ops: the break came back.
 
-**Several joins in one verse.** Each join is judged and vetoed against `out0` alone. The accepted joins are then applied together, and the combined layout must equal the union of their separate changes. If it does not, the verse goes to review. This removes the order dependence the gate found (Helaman 13:39).
+**Several joins in one verse.** Each join is judged and vetoed against `out0` alone. Accepted joins are applied together only if their changes are separable; otherwise the verse goes to review. A run that would merge three or more input lines goes to review, as in the re-weigh design (its (g)).
 
-**When a join is vetoed**, nothing changes: `out0` is the engine's present output, which for an unprotected verse is the published text. The site goes to the input-guard-review output (the v3/v4 queue; m41, FW-REVIEW) and enters the run's `changed-*.json` only if it shipped. Joins enter `changed-*.json` and `verses_changed` (revision 2's reporting fix).
+**A vetoed join** keeps the published lines, and the site goes to the v3/v4 queue (m41; atu-method's answer to Q6).
 
-**Cost.** One extra `_simulate_inner` per candidate join: 10 for SUBJ and 78 for TRAIL on the corpus.
+**Cost.** One extra layout per site: 9 for SUBJ and 4 for TRAIL_BARE.
 
-## 3. Holds, pins, overrides, review lists
+## 4. Holds, pins, overrides, review lists (V0)
 
-| protection | how the guard treats it |
+| protection | treatment |
 |---|---|
-| `data/text-files/v4-editorial/final-pins.json` (20) | V0: not evaluated. `apply_pins` overwrites after the run in any case |
-| `stan-`data/text-files/v4-editorial/overrides.json` (8) | `simulate` returns them before `_simulate_inner` (SEAM_STAN_OV); also listed in V0 |
-| `data/text-files/v4-editorial/overrides.json` (288) | V0. m41: "Until a class is ruled, its overrides stay as they are." An override's lines are the input lines, so the guard would otherwise act on them |
-| edition-flags holds (79); `ud-fold-held.txt` (905, the UD-fold hold); DASH_HELD; DRIFT_HELD | V0, read from the same files `publish_edition.hold_drift` reads (one list, no copy) |
-| seam_sim's `*_HELD` sets (M119_HELD, PAIR_HELD, L39_HELD, BP_HELD …) | V0 for the verse and band each names |
-| review lists (the review-held output, the outer-review output, W108B review) | V0: a reviewed verse keeps its layout |
+| `data/text-files/v4-editorial/final-pins.json` (20) | not evaluated; `apply_pins` overwrites after the run in any case |
+| `5-machinery/scripts/stan-overrides.json` (8) | `simulate` returns them before `_simulate_inner` (SEAM_STAN_OV); also V0 |
+| `data/text-files/v4-editorial/overrides.json` (288) | m41: "Until a class is ruled, its overrides stay as they are" |
+| edition-flags holds (79); `5-machinery/scripts/ud-fold-held.txt` (852 during the run); **`5-machinery/scripts/switch-gate-held.txt` (589)**; DASH_HELD; DRIFT_HELD | read from the files `publish_edition.hold_drift` reads |
+| seam_sim's `*_HELD` sets | V0 for the verse and band each names |
+| the review lists (W102 / OUTER_ATU review, W108B) | V0 from the frozen pre-guard list (§3); 23 kept breaks fall here |
 | ANCHORS_SPLIT (Stan's lines) | in-script must-nots: no anchor break is joined or moved |
-| cross-verse merges (`data/text-files/v4-editorial/cross-verse-merges.json`) | V0: a line holding a verse marker (Alma 37:3 "…from the beginning-- ⁴Behold") is never joined |
+| cross-verse lines (`data/text-files/v4-editorial/cross-verse-merges.json`) | V0: a line that holds a verse marker is never joined |
 
-15 sites of the two classes fall in protected verses (11 TRAIL-shaped, 4 SUBJ). They are listed in the reach report and not touched. They release with their hold, through that hold's own gate.
+Protected kept breaks by first protection:
+- UD fold: 1,278
+- override: 811
+- switch gate: 470
+- edition-flags hold: 119
+- pin: 30
+- frozen review list: 23
+- DASH_HELD: 7
+- cross-verse: 3
 
-## 4. Calibration, switches, reach, shipping
+## 5. Calibration, fixtures, reach, shipping
 
-**In-script calibration**, run with every tag on. A failure refuses the run, as `calibrate_new` does.
+**Frozen fixtures.** Each fixture's lines and tree go into `5-machinery/scripts/calibration-fixtures.json`, the engine's own frozen-tree mechanism (`calib_fixture`), along with its expected verdict.
+- When a shipped switch changes a verdict, the run says so and the fixture is re-derived with the reason recorded. It is never silently dropped, as 2 Ne 19:2 had to be.
+- The veto fixtures (V1 to V6) call the veto function directly. Most are bar-flagged sites, which no tag joins.
 
-Must-finds:
-- **SUBJ:**
-  - Ether 2:9 becomes one line, "and whatsoever nation shall possess it shall serve God,";
-  - Ether 2:12 becomes "… shall possess it shall be free from bondage, … under heaven," (21 words / 34 syllables);
-  - 2 Ne 24:18 becomes "All the kings of the nations, yea, all of them, lie in glory,".
-- **TRAIL_BARE:** Mosiah 15:7 "the flesh becoming subject even unto death," joins.
-- **TRAIL_DEP:** Ether 2:13 "…did bring Jared and his brethren forth even to that great sea which divideth the lands." joins (25 counted words, 31 syllables).
-- **The veto:**
-  - Ether 2:7: TRAIL_DEP fires, V4 holds it, and the verse keeps its published lines and is listed for review;
-  - Alma 48:13: V4b;
-  - for V1 and V3 (no SUBJ / TRAIL site trips them), the veto function is called directly on 2 Ne 16:11 (V1) and 2 Ne 19:2 (V3).
+**Must-finds, with Skousen beside each in the private copy only:**
+- **SUBJ:** Ether 2:9 and Ether 2:12 join; 2 Ne 24:18 joins.
+- **TRAIL_BARE:** Mosiah 15:7 joins.
 
-Must-nots:
-- Ether 2:13 "my record; / for behold" and Ether 2:9 "land of promise; / and whatsoever" (licensed S-a and S-b) stay.
-- Hel 14:21 "one solid mass, / shall be broken up" (m105's resumption) stays.
-- Mosiah 2:26, as a fixture of Stan's a63 lines: SUBJ does not fire on "And I, / even I, whom ye call your king,".
-- Mosiah 18:10 "a covenant with him, / that ye will serve him" (Stan; held; `[undecided]`) is untouched.
-- Mosiah 18:9 "/ even until death" (Stan, ANCHORS_SPLIT) is an engine-made break, and the guard never touches a non-input break. The same holds for every ANCHORS_SPLIT break.
-- 1 Ne 4:19 "/ yea, even every whit" (a1), Alma 7:18 "/ even so I have found" and 3 Ne 24:1 "/ even the messenger of the covenant" (apposition): TRAIL does not fire.
-- 1 Ne 7:12 and 1 Ne 6:6 are absent from the guard log (not input breaks).
-- The guard log is empty for every V0 verse.
+**Must-nots: every one is a site where a detector or the veto could misfire, so each can fail.** They replace Hel 14:21, Mosiah 18:10, Mosiah 2:26, Ether 2:9 / 2:13 "my record; / for behold", which sit at a candidate or in a protected verse and could not fail.
 
-**Reach report**, one per tag, both bands. The design scan measured the read-aloud band only; the silent band is not yet measured. Each report holds:
-- every site the detector fires on, protected ones included (flagged, not acted on);
-- per site, the verdict: pure join, re-split, V1–V5 veto, or review;
-- the joined line with its word and syllable count;
-- the review list;
-- the per-site Skousen agreement count, private-side.
-
-The report goes to atu-method's two lenses: over-merge reads every join, and atomicity reads every re-split.
-
-**Shipping, each tag separately, in this order:**
-1. **SUBJ.** 10 read-aloud sites; on the prototype all 10 pass, 8 as pure joins. A ruled bar (m105) needs no new ruling.
-2. **TRAIL_BARE.** 25 sites. No seam exists, so FW-DEFAULT's keep-as-is needs no new ruling.
-3. **TRAIL_DEP**, after Q1. Pure joins only, under V5.
-
-RESTATE, RANGE and every routed class wait for their own rulings or detectors.
-
-**Order with the parse-audit fold (revision 2, item 11).** The 905 UD-fold verses are V0 today. The guard can be built and calibrated now, behind the switch. Its reach is rerun on the folded parse before each tag goes to the gate, and the counts here are rerun with it.
-
-## 5. The SEAM_REWEIGH_JD gate FAIL, item by item
-
-| gate item (ledger / revision 2) | how this design answers it |
+| site | why it must not join |
 |---|---|
-| **1. No displacement veto** (breaks moved: 16 shipped / 43 with W121 + W115A) | V1–V5 in §2, measured on the corpus. V1 locality and V2 no lost input break are stricter than "subset" where a re-split is expected. V3 and V4b define "worse" structurally. V5 is the subset rule itself for join-default joins |
-| **2. Hold test re-derived, not `split_line`'s** (46 divergences) | Nothing is re-derived: the trigger is a structural bar detector, not a weighing, and every layout compared is the engine's own (`simulate`) |
-| **3. a51 unenforced** (Helaman 7:13) | One parser sentence (FW-GUARD-SENT). The detectors use only a subject relation or a back-attached preposition phrase, never a clause on a verb of the line before. The 243 cross-sentence bars and the 694 speech-frame bars are excluded by design |
-| **4. W121 direct-speech defect** | Out of scope: the guard never acts at a speech frame (NS-SPEECH and the speech-frame bar are routed). d963e2a fixed it for the re-weigh |
-| **5. JD_PURPOSE out (FW-KEEP-GOLD)** | The guard has no purpose class. The 94 WEAK-JD sites (all JD_PURPOSE) are left alone |
-| **6. Exact tags, S-a only** | The guard's tags are its own detectors, not `score`'s reason strings. It acts only where no seam exists, so it weighs nothing. The one join-default door, TRAIL_DEP through w130, is w130's own scope: trailing phrases below the bound |
-| **7. Per-ruling enable** | `SEAM_INPUT_GUARD=<tags>`, one reach and one gate per tag |
-| **8. Holds widened** (overrides, stan-overrides, `*_HELD`, ANCHORS_SPLIT) | §3: all of them, plus pins, the UD-fold hold, DASH_HELD, DRIFT_HELD, review lists and cross-verse merges, read from the files `publish_edition` reads |
-| **9. To review, not ship** (near-threshold; against a Stan line) | There is no threshold, because nothing is scored. Every veto, every past-bound line with no open seam, and every Stan line (pins, stan-overrides, ANCHORS_SPLIT, Stan-held verses) goes to review or V0 |
-| **10. Calibration in-script** | §4 |
-| **11. Order** (after the parse fold) | §4, last paragraph |
-| **Q2. Each break on its own two lines; 3+ line runs to review** (Helaman 13:39) | Judged once, on its own two input lines. Vetoed separately against `out0`. Combined only if the changes are separable. V2 sends 3+-line runs to review |
-| **The displacement veto (ETHER2_ENGINE_BATCH's condition)** | §2's table, with its counts |
+| Mosiah 26:32 "whosoever will not repent of his sins / the same shall not be numbered" | a dislocated topic resumed (S-f), not a subject cut |
+| 3 Ne 11:33 "And whoso believeth in me, and is baptized, / the same shall be saved" | the same |
+| 1 Ne 4:19 "mine own body; / yea, even every whit" | a1 / registry marker |
+| Alma 7:18 "/ even so I have found" | proportional frame |
+| 3 Ne 24:1 "/ even the messenger of the covenant" | apposition |
+| Alma 16:2 "/ even into the city of Ammonihah" | RESTATE |
+| Hel 8:16 "from his days / even to the days of Abraham" | RANGE |
+| Ether 2:13 and Ether 2:7 | no-join fixtures (slot filled by *forth*) |
+| Mosiah 27:31 "every knee shall bow, / and every tongue confess" | bar must-not: the engine's bar fires, no tag joins |
+| 1 Ne 19:1 "commanded me, / wherefore I did make plates of ore" | the same |
+| Hel 9:36 | V4b's S-a exemption |
+| every ANCHORS_SPLIT break; 1 Ne 7:12 and 1 Ne 6:6 | absent from the guard log (not input breaks) |
 
-## 6. Open questions for atu-method (each with a recommendation)
+**Reach report, per tag, both bands.** The design scan is read-aloud only; the silent band is reported at build. Each report holds:
+- every detector site, protected ones flagged and untouched;
+- every slot-test verdict (TRAIL_BARE);
+- the prototype verdict per site;
+- the joined line with its word and syllable counts;
+- the review list;
+- Skousen counts, private-side.
 
-1. **TRAIL_DEP and m88.** m88 keeps every break taken before the rewrite at a licensed seam unless a ratified join-default joins it. Is w130 (FW-KEEP-SCOPE: "below the outer bound no break is taken before it on length or seam typing alone") that join-default at an input break before an S-h-shaped *even*-phrase (Ether 2:13)?
-   *Recommended:* yes, with V5's subset rule. TRAIL_BARE needs no ruling, because no seam exists there.
-2. **RESTATE and RANGE.** Is a repeated preposition phrase ("into the borders of the land, / even into the city of Ammonihah") an S-c restatement, and so licensed? Is a *from … to* range ("from his days / even to the days of Abraham") one constituent, with no seam inside it?
-   *Recommended:* hold both (9 sites) out of TRAIL until the wiki rules.
-3. **Bars at input breaks.** Confirm that `score`'s bar verdict is never a guard trigger, and that each further forbidden shape comes as its own tag with its own detector: an inverted speech verb ("Then said / I"), a comparison ("more righteous / than they"), a cut inside a noun phrase ("how great / a number"), a verb and its object ("eateth and drinketh / my flesh"), a postposed subject ("written in this book / even a hundredth part").
-   Separately, the speech-frame bar fires at 694 kept input breaks, mostly direct quotations m33 licenses. That is a scope defect of the bar itself, and the engine also uses it for its own seams.
-   *Recommended:* file it as a ledger class.
-4. **V4b, and 1 Ne 7:12 / 1 Ne 6:6.** Confirm that the guard may not rely on the 25-word proxy's forced split inside 35 syllables, and that these two verses (33 and 35 syllables) route to OUTER_BOUND_WORD_PROXY, the W102 (B) departure's retirement, not to this guard.
-   *Recommended:* yes. Retiring (B) fixes their class at the engine's own breaks.
-5. ***yea*-led lines with no seam candidate** (65 in NS-OTHER, 27 *yea, even*). §2.2 licenses a *yea* amplifier or registry marker. Is this a candidate-list fix (add the seam, with its own reach), never a join?
-   *Recommended:* yes.
-6. **The outcome of a veto.** Should a vetoed join leave the published lines kept and list the site for review, or ship as a pure join with the re-split suppressed?
-   *Recommended:* published lines kept plus review (m41). A suppressed re-split can leave a line past the band that `split_line` would never have made.
+The report goes to atu-method's two lenses.
+
+**Shipping.** Each tag goes through `5-machinery/scripts/switch_gate_hold.py` with its own release list, built on the gated release build. A verse the tag changes that the gate did not release is held at its published lines by `switch-gate-held.txt`.
+- **Order:** SUBJ (9 sites) first; then TRAIL_BARE (4 sites), once the wiki answers whether a direction particle fills w53's slot.
+- The UD-fold verses (V0 today) are rerun when the fold releases them.
+
+## 6. The SEAM_REWEIGH_JD gate FAIL, item by item
+
+| gate item | how this design answers it |
+|---|---|
+| 1. no displacement veto | V1 to V6 (§3), measured with the after-`w99_join` placement, each with a frozen fixture |
+| 2. hold test re-derived, not `split_line`'s | nothing is re-derived: the trigger is a structural detector at a break with no candidate, and every layout compared is `simulate()`'s own |
+| 3. a51 unenforced | V6: no two independent clauses the input kept apart end up on one line. The detectors use only a subject relation or a back-attached preposition phrase |
+| 4. W121 direct-speech defect | out of scope: no tag acts at a speech frame |
+| 5. JD_PURPOSE out | no purpose tag; the 89 WEAK-JD sites are left alone |
+| 6. exact tags, S-a only | the tags are the guard's own detectors. TRAIL_BARE is a labelled join-default within w130 / w53 scope, below 35 syllables only |
+| 7. per-ruling enable | `SEAM_INPUT_GUARD=<tags>`; one reach, gate and release list per tag |
+| 8. holds widened | §4, now with `switch-gate-held.txt` and the frozen review list |
+| 9. to review, not ship | every veto, every unplaceable slot, RANGE, and every Stan line go to review or V0 |
+| 10. calibration in-script | §5 |
+| 11. order (after the parse fold) | the UD-fold verses stay V0 and are rerun on release |
+| Q2. own two lines; 3+-line runs to review | judged once, vetoed against `out0` alone, combined only if separable |
+
+## 7. atu-method's audit of revision 1 (2026-12-06), item by item
+
+| audit item | where answered |
+|---|---|
+| **B1** V2 could never fire | V2 reworded to what the prototype measured (out0's breaks inside the span survive); fixture 1 Ne 10:13 |
+| **B2** GUARD_FORBID and V3's fixpoint were dead | GUARD_FORBID deleted. V3 is the in-window bar test, with BAR-OFF counted (decision and cost in §3). Fixtures frozen; 2 Ne 19:2 dropped as no longer reproducing; Alma 20:23 in its place |
+| **B3** w53's slot test | runs before TRAIL_BARE (§2): filled stays, unplaceable goes to review, placed-and-empty is actionable. Ether 2:13 and 2:7 are no-join fixtures |
+| **B4** TRAIL forbid as join-default | TRAIL_BARE is labelled a join-default, below 35 syllables only, under V5 |
+| TRAIL_DEP fail | removed; its sites wait on the wiki (§1) |
+| rerun on the release base | every count is from b05a2d6 (70 flags) and the UD-fold release staged during the run. Two runs on that moving base gave the same tag sites (SUBJ 9, TRAIL_BARE 4) |
+| `switch-gate-held.txt`; `switch_gate_hold.py` per tag | §4, §5 |
+| OUTER_REVIEW snapshot; frozen review list | §3 |
+| pass after `w99_join`; rerun V1 to V5 | §3 (measured through a hook at that place) |
+| must-nots that could not fail | replaced (§5) |
+| a63 exclusion | deleted (§2) |
+| in-code no-candidate assert; bar must-nots | §3; Mosiah 27:31 and 1 Ne 19:1 in §5 |
+| structural clause check for the sentence stand-in | V6 |
+| one tag per canon bar | §1 |
+| counts after exclusions; V4b's S-a exemption | TRAIL_BARE: 24 bare sites (23 at audit time), 4 actionable after the slot test; V4b coded with Hel 9:36 as must-not |
+| Skousen beside each must-find | private copy. Counts here, both tags together: of the 12 sites where his lines can be matched, Skousen joins 9 and breaks 3 |
+
+## 8. Still open (for atu-nlp-wiki, via atu-method)
+
+1. **A phrase carrying a relative clause.** Does it "predicate nothing" under w130? This decides whether TRAIL_DEP (51 sites) can come back.
+2. **A direction particle and w53's slot.** Does a particle (*forth*, *out*, *in*) fill w53's slot? This decides Ether 2:13 and 2:7. It also bounds TRAIL_BARE's reading of a goal phrase's slot.
+3. **RANGE.** Is a *from … to* range one constituent? Published lines are held meanwhile.
