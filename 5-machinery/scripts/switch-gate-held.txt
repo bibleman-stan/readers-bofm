@@ -725,7 +725,6 @@ mosiah 16:11
 mosiah 16:3
 mosiah 17:17
 mosiah 18:2
-mosiah 18:30
 mosiah 19:15
 mosiah 19:22
 mosiah 19:26
@@ -807,3 +806,8 @@ alma 51:5
 alma 51:17
 alma 49:20
 2nephi 10:8
+mosiah 2:9
+alma 22:8
+alma 43:16
+alma 56:29
+helaman 13:29
