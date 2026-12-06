@@ -41,3 +41,21 @@ atu-method eb7a2c9, for atu-nlp-wiki (m134: infinitival vs finite purpose). The 
 | finite | not purpose | 22 |
 
 The finite count nearly doubles. Why is not traced here: the likely reading - the audit relabels many *that* + *may / might* clauses advcl (the site definition is a trailing advcl) and many *to*-clauses as complements or relatives - is unverified; a per-site relation diff would settle it if the wiki needs it. No build follows (report only).
+
+## Re-issued 2026-12-05 (for atu-nlp-wiki w135): the degree exclusion and two audited relabels
+
+atu-method's speech / thought-verb audit (8fcf7f5: 37 confirmed purpose; 1 Ne 17:10 *make* re-headed to *go*, still purpose; Alma 30:54 *taken* ccomp of *pray*, out of the purpose count) is folded, and the detector now leaves out a result / degree *that*-clause (a *so* on a gradable governor, *such* on its noun, or an *insomuch / inasmuch* opener; calibrated: a planted *so great that … might* is excluded, and the four sites first flagged - Alma 37:46, Ether 1:38, Mosiah 2:27, Enos 1:13 - stay purpose: their *so* is anaphoric *thus*, *if it so be*, or *even so* answering *as*). In the corpus the exclusion removes no site (the one it found is the calibration's planted case), so the rates below differ from the first table only by the two relabels. **Open reading, not applied:** Alma 34:24 and 34:25 (*cry … that ye may prosper / increase*), counted finite (J 15 and 11) as the parse has them.
+
+| kind | J | n | Skousen n | Skousen breaks | published breaks |
+|---|---|---|---|---|---|
+| finite | <=15 | 124 | 124 | 31% (39) | 12% (15) |
+| finite | 16-17 | 58 | 58 | 79% (46) | 21% (12) |
+| finite | 18-19 | 59 | 59 | 90% (53) | 51% (30) |
+| finite | 20-22 | 78 | 78 | 90% (70) | 62% (48) |
+| finite | 23+ | 355 | 355 | 94% (332) | 72% (257) |
+| infinitival | <=15 | 225 | 224 | 11% (24) | 17% (39) |
+| infinitival | 16-17 | 63 | 63 | 41% (26) | 24% (15) |
+| infinitival | 18-19 | 65 | 65 | 58% (38) | 43% (28) |
+| infinitival | 20-22 | 87 | 87 | 40% (35) | 37% (32) |
+| infinitival | 23+ | 205 | 205 | 64% (131) | 57% (116) |
+

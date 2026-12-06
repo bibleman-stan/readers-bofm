@@ -32,6 +32,9 @@ BINS = [(0, 15, "<=15"), (16, 17, "16-17"), (18, 19, "18-19"), (20, 22, "20-22")
 STAN_TODAY = {"1nephi 5:6": ("to obtain", False), "1nephi 4:36": ("lest", True)}
 
 
+DEGREE_EXCLUDED = []      # result / degree that-clauses the detector now leaves out (context), for the report
+
+
 def rel(by, k):
     return (by[k].deprel or "").split(":")[0]
 
@@ -56,6 +59,35 @@ def sites(s):
         if "lest" in marks:
             kind = "finite"
         elif "that" in marks and aux & set(MODAL):
+            # a result / degree clause is no purpose (atu-method 2026-12-05, a detector defect): a that-clause licensed by a
+            # degree word on a GRADABLE word before it - "so" modifying an adjective or adverb ("so great that"), "such"
+            # on a noun ("such a … that") - or opened by insomuch / inasmuch. Not an anaphoric "so" on a verb ("for so was
+            # it prepared …, that", Alma 37:46 = "thus"), "even so" answering "as" (Mosiah 2:27), nor the "so" of "if it so
+            # be" (Ether 1:38, Enos 1:13): those clauses are purpose. "so that" opening the clause stays a purpose opener
+            prev = max((j for j in by if j < lo and by[j].upos != "PUNCT"), default=None)
+            def _hd(d):
+                return int(by[d].head) if by[d].head and int(by[d].head) in by else None
+            graded = False
+            for d in by:
+                if d >= lo or _hd(d) is None:
+                    continue
+                w, H = (by[d].form or "").lower(), _hd(d)
+                # so + a gradable word that is the clause's governor, or modifies it ("did so much that": so > much > did)
+                # (not where the gradable word heads a clause of its own: Mosiah 2:7 "the multitude being so great that king
+                # Benjamin could not teach them … he caused a tower to be erected, that thereby his people might hear" - the
+                # result clause hangs on 'great'; the purpose clause on 'caused' is purpose)
+                mod = (by[H].deprel or "").split(":")[0] in ("advmod", "amod", "obj", "obl", "nmod", "det")
+                if w == "so" and d != prev and (by[d].deprel or "").startswith("advmod") and by[H].upos in ("ADJ", "ADV") \
+                        and (H == gv or (mod and _hd(H) == gv)):
+                    graded = True
+                # such on the governing noun, or on a noun that modifies / completes the governor ("such a … that")
+                if w == "such" and (H == gv or (mod and _hd(H) == gv)):
+                    graded = True
+            if prev is not None and (by[prev].form or "").lower() in ("insomuch", "inasmuch"):
+                graded = True
+            if graded:
+                DEGREE_EXCLUDED.append(" ".join(by[j].form for j in range(max(1, lo - 6), lo + 6) if j in by))
+                continue
             kind = "finite"
         elif "to" in marks and not any(rel(by, c) == "nsubj" for c in kids[k]):
             kind = "infinitival"
@@ -133,6 +165,21 @@ def main():
     assert c56 and c56[0]["kind"] == "infinitival" and c56[0]["J"] == 19, f"calibration: 1 Ne 5:6 'to obtain' infinitival, J=19 ({c56})"
     c436 = [r for r in rows if r["verse"] == "1nephi 4:36" and r["opener"] == "lest"]
     assert c436 and c436[0]["kind"] == "finite", f"calibration: 1 Ne 4:36 'lest' finite ({c436})"
+    # the degree exclusion (atu-method 2026-12-05): result / degree that-clauses are no purpose; a plain that … may is
+    # the four first flagged were misread (readers-bofm's own rough flag): an anaphoric so, even so, if it so be - their
+    # that-clauses are purpose and must stay counted (Enos 1:13's is misheaded by the parse on 'power', opener 'even')
+    for v_ in ("alma 37:46", "ether 1:38", "mosiah 2:27", "mosiah 18:10"):
+        assert any(r["verse"] == v_ and r["kind"] == "finite" for r in rows), \
+            f"calibration: {v_}'s purpose that-clause is not counted"
+    # must-not-purpose: a planted 'so great that … might' (so advmod of an ADJ governor)
+    class _T:
+        def __init__(s, i, f, h, r, u):
+            s.id, s.form, s.head, s.deprel, s.upos = i, f, h, r, u
+    pl = [_T(1, "it", 3, "nsubj", "PRON"), _T(2, "so", 4, "advmod", "ADV"), _T(3, "was", 4, "cop", "AUX"),
+          _T(4, "great", 0, "root", "ADJ"), _T(5, "that", 8, "mark", "SCONJ"), _T(6, "they", 8, "nsubj", "PRON"),
+          _T(7, "might", 8, "aux", "AUX"), _T(8, "fall", 4, "advcl", "VERB")]
+    pl[0].id, pl[0].head = 1, 4
+    assert not sites(pl), f"calibration: a planted 'so great that … might' counted as purpose ({sites(pl)})"
     out = ["# Purpose clauses: Skousen's break rate by the joined line's length, finite vs infinitival (report only)", "",
            "atu-method 2026-12-04, after Stan's 1 Ne 5:6. Sites: a trailing purpose clause (advcl) after its verb, on the parse. "
            "J = words from the start of the published read-aloud line holding the governing verb to the end of the purpose "
@@ -155,6 +202,9 @@ def main():
     local.write_text("\n".join(loc) + "\n", encoding="utf-8")
     print(len(rows), "sites;", sum(1 for r in rows if r["kind"] == "finite"), "finite;", sum(1 for r in rows if r["kind"] == "infinitival"),
           "infinitival; verses not matching Skousen:", skipped)
+    print(f"result / degree that-clauses left out: {len(DEGREE_EXCLUDED)}")
+    for x in DEGREE_EXCLUDED:
+        print("   ", x)
 
 
 if __name__ == "__main__":
