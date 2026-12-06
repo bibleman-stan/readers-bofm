@@ -12,7 +12,7 @@
 - The frozen fixtures are in `5-machinery/scripts/calibration-fixtures.json` (27 verses added).
 - In bom-reader-private:
   - the probes are in `05-scripts/input-guard-subj-2026-12-06/`;
-  - the run logs, the before/after lines and Skousen beside every changed line are in `reviews/input-guard-subj-2026-12-06/` (the file `sites-PRIVATE.md`).
+  - the run logs, the before/after lines and Skousen beside every changed line are in `reviews/input-guard-subj-2026-12-06/` (the file the private sites list).
 - Only Skousen counts appear here.
 
 ---
@@ -69,7 +69,7 @@ The head chain is walked up from the last word, so a relative or an aside inside
 
 Otherwise the verse goes to review with no join.
 
-**The review queue.** A vetoed join keeps the published lines: the engine does not join. The site goes to the v3/v4 queue, `input-guard-review.txt`, beside `review-held.txt` in the run folder. Every detector site and its verdict goes to `input-guard.txt`.
+**The review queue.** A vetoed join keeps the published lines: the engine does not join. The site goes to the v3/v4 queue, the input-guard-review output, beside the review-held output in the run folder. Every detector site and its verdict goes to the input-guard output.
 
 ## 2. The re-audit's items that touch SUBJ, and where each is applied
 
@@ -83,7 +83,7 @@ Otherwise the verse goes to review with no join.
 | V3 calibrated only on a false veto (Alma 20:23, SEAM_G4) | **choice (a): G4 is dropped from V3.** G4 is uncleared, its own calibration never runs in a trial, and its one corpus fire was the false veto. Alma 20:23's forced trial now passes, and no tag would join that site (a speech frame). V3 is calibrated by planting on Ether 2:12: a break at the barred "whatsoever nation / shall possess it", and one at a no-candidate point inside the subject. Both must give VETO V3 |
 | V4 and V5 need fixtures | V4: 2 Ne 6:4 "unto you. / And I speak" (REVIEW V4). V5, planted: Hel 9:36's join judged as a join-default must give VETO V5, and Ether 2:9's pure join must still pass |
 | snapshot OUTER_REVIEW and the report logs around every trial | every module container (§1). Calibration (6) runs 2 Ne 6:4's trial, which does write the review list, so the restore is tested. It requires the verse to be off the list afterwards, and every container equal to before |
-| §3: input lines or published lines; name the queue file | the guard judges INPUT lines (§1); `input-guard-review.txt`. Both are now in the design note's §3 |
+| §3: input lines or published lines; name the queue file | the guard judges INPUT lines (§1); the input-guard-review output. Both are now in the design note's §3 |
 | V0 = pins, holds (incl. `ud-fold-held.txt` and `switch-gate-held.txt`), overrides, review lists frozen pre-guard | §1 |
 | Skousen beside every changed line; the three SUBJ breaks of his are m105 counter-evidence for the gold pilot | §5 (counts) and the private table |
 
@@ -108,7 +108,7 @@ The full engine calibration passes with `SEAM_INPUT_GUARD=SUBJ`. The tail of tha
 ```
 calibration: SEAM_INPUT_GUARD passed - planted detector assert; 9 must-finds; 9 no-candidate and 2 bar must-nots; 9 veto fixtures + V3 and V5 planted; trial restore and re-entrancy; 10 ANCHORS_SPLIT verses unchanged in both bands
 ...
-SEAM_INPUT_GUARD (SUBJ): 13 verses with a detector site; by band and verdict {('oral', 'V0 protected'): 4, ('oral', 'pass'): 9, ('silent', 'V0 protected'): 4, ('silent', 'pass'): 9} (input-guard.txt; the v3/v4 queue: input-guard-review.txt, 0 rows)
+SEAM_INPUT_GUARD (SUBJ): 13 verses with a detector site; by band and verdict {('oral', 'V0 protected'): 4, ('oral', 'pass'): 9, ('silent', 'V0 protected'): 4, ('silent', 'pass'): 9} (the input-guard output; the v3/v4 queue: the input-guard-review output, 0 rows)
 ...
 must-join mosiah 18:32 oral: joined [Stan's Mosiah 18:32 line (R7INF's must-join is gated)]
 must-join mosiah 18:32 silent: joined [Stan's Mosiah 18:32 line (R7INF's must-join is gated)]

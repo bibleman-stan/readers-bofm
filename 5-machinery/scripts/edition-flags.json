@@ -72,7 +72,11 @@
     "SEAM_PARA_FRAME": "1",
     "SEAM_GAP_FLOOR": "1",
     "SEAM_ORPHAN_GAP": "1",
-    "SEAM_PSEUDO_COORD": "1"
+    "SEAM_PSEUDO_COORD": "1",
+    "SEAM_INPUT_GUARD": "SUBJ,TRAIL_BARE,RANGE",
+    "SEAM_W147": "1",
+    "SEAM_W149": "1",
+    "SEAM_W119": "1"
   },
   "holds": {
     "2nephi 16:1": "increment 1 interaction: the flags together give a layout none gave alone (PERC_ACL moves it alone) - kept at v5 until audited",

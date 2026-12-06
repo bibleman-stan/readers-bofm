@@ -187,7 +187,6 @@
 3nephi 10:18
 3nephi 10:7
 3nephi 13:25
-3nephi 14:26
 3nephi 14:6
 3nephi 15:15
 3nephi 16:1
@@ -314,6 +313,7 @@ alma 17:9
 alma 18:2
 alma 18:36
 alma 18:37
+alma 19:11
 alma 19:14
 alma 19:17
 alma 19:2
