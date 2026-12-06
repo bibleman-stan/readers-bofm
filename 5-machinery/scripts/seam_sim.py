@@ -9131,6 +9131,31 @@ def calibrate_new(get):
                 by_, kids_, k_ = hits_[0]
                 assert sp.appended_clause(k_, by_, kids_) and sp.clause_conjunct(k_, by_, kids_), \
                     f"calibration: SEAM_W146 app - {bk_} {cv_} '{by_[k_].form}/{k_}' is an appended clause, S-a"
+            # w166 (a) / w168 (a)'s frame, each kind of adverbial (framework FW-TEST-FWD, atu-method 1bc8731): reason (Mosiah
+            # 25:13 a because-clause, 1 Ne 3:29 a because-phrase), purpose (Alma 7:11), condition (Mosiah 27:16 "and this even
+            # if"), accordance (Alma 3:27), an "as" role phrase (3 Ne 7:25), an adverb (Ether 3:14), "all this" (Mosiah 10:13).
+            # Must-nots: "be" makes an ordinary clause (1 Ne 22:23 "and this is according"), a relative "that" (Mosiah 13:19
+            # "and all that in them is"), a particle then a verb (Hel 14:5 "and this also shall be"), the complementizer
+            # (Alma 22:12 "and that because of transgression, man had fallen")
+            def dem_after_(bk, cv, lead):
+                for s_ in get(bk, cv)[1]:
+                    by_ = {int(x.id): x for x in s_}
+                    ws_ = [k for k in sorted(by_) if by_[k].upos != "PUNCT"]
+                    for n_ in range(len(ws_)):
+                        if [(by_[k].form or "").lower() for k in ws_[n_:n_ + len(lead)]] == lead:
+                            # the demonstrative: the first this / that of the lead
+                            return by_, next(k for k in ws_[n_:n_ + len(lead)] if (by_[k].form or "").lower() in ("this", "that"))
+                raise AssertionError(f"calibration: SEAM_W146 app - '{' '.join(lead)}' not found in {bk} {cv}")
+            for bk_, cv_, lead_, want_ in (
+                    ("mosiah", (25, 13), ["and", "this", "because"], True), ("1nephi", (3, 29), ["and", "this", "because"], True),
+                    ("alma", (7, 11), ["and", "this", "that"], True), ("mosiah", (27, 16), ["and", "this", "even"], True),
+                    ("alma", (3, 27), ["and", "this", "according"], True), ("3nephi", (7, 25), ["and", "this", "as"], True),
+                    ("ether", (3, 14), ["and", "that", "eternally"], True), ("mosiah", (10, 13), ["and", "all", "this"], True),
+                    ("1nephi", (22, 23), ["and", "this", "is"], False), ("mosiah", (13, 19), ["and", "all", "that"], False),
+                    ("helaman", (14, 5), ["and", "this", "also"], False), ("alma", (22, 12), ["and", "that", "because"], False)):
+                by_, d_ = dem_after_(bk_, cv_, lead_)
+                assert sp.appended_dem(d_, by_) == want_, \
+                    f"calibration: SEAM_W146 app - {bk_} {cv_[0]}:{cv_[1]} '{' '.join(lead_)}' {'is' if want_ else 'is not'} the w166 frame"
             for bk_, cv_, before_ in (("alma", (7, 11), " and this that the word"), ("ether", (3, 18), " and all this, that")):
                 lines_, sents_ = get(bk_, cv_)
                 j_ = " ".join(lines_)
