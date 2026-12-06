@@ -8102,8 +8102,13 @@ def calibrate_new(get):
         # must-find (Stan 2026-12-05, ledger CLAUSE_SEAM_TYPED_AS_MEMBER note; 4ab0524): Mosiah 2:24's question is parsed
         # conj > "indebted" with its own subject ("have ye"), so w83 types its seam S-a whatever its label (S-b with the
         # switch off) and it takes its own line after "and are, and will be, forever and ever;"
-        assert cc_own_sa("mosiah", (2, 24), " therefore, of what have ye"), \
-            "calibration: SEAM_CONJ_CLAUSE must type mosiah 2:24 'therefore, of what have ye to boast?' S-a (S-b with it off)"
+        # the parse audit's second pass (atu-method 4bf7760, PARSE_ASYNDETIC_CLAUSE_CONJ) made 'have' parataxis, so on the
+        # live tree the seam is S-a with the switch off too: the switch's own S-a is asserted on the verse's frozen
+        # conj-shaped tree (calibration-fixtures.json, from 2d95582's cache, overlay off); the layout below holds live
+        with calib_on_fixture("mosiah", (2, 24)):
+            assert cc_own_sa("mosiah", (2, 24), " therefore, of what have ye"), \
+                "calibration: SEAM_CONJ_CLAUSE must type mosiah 2:24 'therefore, of what have ye to boast?' S-a (S-b with it off; frozen fixture)"
+        calib_shape_note(get, "mosiah", (2, 24), "have", "SEAM_CONJ_CLAUSE's Mosiah 2:24 must-find")
         globals()["CURRENT_VERSE"] = "mosiah 2:24"
         for band in BANDS:
             out_ = [x.strip() for x in simulate(*get("mosiah", (2, 24)), band)[0]]
