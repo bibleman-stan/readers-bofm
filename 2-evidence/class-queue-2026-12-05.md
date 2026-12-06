@@ -39,6 +39,23 @@ In working order. Each build is default-off, calibrated in-script, and gets a re
 | 22 | SHIFTED_OBJECT remainder: Alma 51:27, 3 Ne 5:24 | W102 (A) must-finds; an a70 round on 3 Ne 5:24's relative |
 | 23 | WHEN_CLAUSE_READ_AS_RELATIVE, ETHER_8_8_NO_SEAM | The next a70 batch, with an "adverbial" label |
 
+## A+. Owed after the 2026-12-05 gates (atu-method's lenses; ledger W115_PERFORMATIVE_JOIN_DEFAULT.state, W48_CLAUSE_REACH, W114_GRADED_KEEP_COST)
+
+**Standing rule (Stan, 2026-12-05):** *"a solid UD is the sine qua non of this project"*. Every reach measured on the uncorrected parse is provisional. W115A, W48_CLAUSE, W115C, W112E, W121, W118 and W119 re-measure after the parse audit's fold, through `l2_overlay_diff.py`, before any clearance.
+
+| Switch | Owed now (engine) | Routed to the parse audit |
+|---|---|---|
+| SEAM_W115A | Mosiah 1:5 (an address in frame position: the content is a that-clause, so the join-default governs); Mosiah 5:12 (spurious D4 "repeated opener" on "I"; frame words not counted, FW-SIZE-FORMULAS); Alma 32:29 ("Yea" answering a question is not D5); confirm Alma 7:7 reverts; the md bullets synced to the table | Alma 40:19 ("say" parataxis of "reunited"; the fronted whether-clause is its object) |
+| (W115A, length) | 3 Ne 21:1: the 25-word proxy, 27 words / 32 syllables (OUTER_BOUND_WORD_PROXY, row 16a) | |
+| SEAM_W48_CLAUSE | B1 (pair guard (3) ≈l.2521 must read only the conjunct's own subject: Alma 8:32, 17:34, 47:27); B3 (Mosiah 23:17 or-infinitives; `_line_is_pair` ≈l.2642 at 3 Ne 6:4); B5 (FW-WT-SHAREDAUX -1 never applied; "series of three" counts clause conjuncts while CONJ_CLAUSE is off, l.910 / l.5333: Mosiah 9:1, 27:7, 3 Ne 15:24); the bar breaches (remnant tails Alma 3:2, 4 Ne 1:6, 1:14; Alma 12:1 gerund pair in a PP; Alma 45:14 free-relative subject, m105; Hel 15:12 bare "be hunted" under "shall"); inherited bars (Alma 19:18, 42:23, Ether 3:4, Jacob 7:26: hold or repair the other edge); uneven series breaks (Alma 32:30, 41:14, Mosiah 3:9, 19:10, Alma 8:13, Moroni 7:12); over-merges Mosiah 27:19, 3 Ne 9:13 | B2 (member size on misattached subtrees: Mosiah 7:18, Alma 22:17, 30:52, 31:26, Hel 9:33, 10:9); B4 Hel 3:9; 1 Ne 20:12 ("Israel" nsubj of "called"); Alma 1:30 ("hungry / athirst / sick" conj>send) |
+| FOLD_EXPOSED (a) | none: no engine workaround | 1 Ne 13:34 ("wherefore" advmod>smitten, non-projective); Mosiah 12:11 ("foot" nmod>beasts) |
+| FOLD_EXPOSED (e) | Alma 50:39 "in the stead of" (S-a far edge of "to fill the judgment-seat" + S-h; "stead" not in CPREP) | |
+| SEAM_W121 | Reach report | |
+| SEAM_M119_BECAUSE | Reach report | |
+| W118_PRONOUN_APPOSITIVE_JOIN (new, ruled) | Build: a join-default at the S-c seam after a 1st / 2nd-person pronoun (anchor Mormon 3:18 joined; not 3rd person, nouns or vocatives) | |
+| W119_LIKEN_UNTO (new, ruled) | Build: *liken (… unto / like unto)* on the graded prepositional-complement list (anchor 1 Ne 22:8 joined; Jacob 5:3's address stays under FW-ADDRESS) | |
+| W114 | **Parked** until the parse fold and atu-method's PURPOSE_INFINITIVAL_VS_FINITE. Revision 3 fix list (re-gate 2026-12-05): w54 out of K (all its sites are S-d); K gated on S-a + JD_PURPOSE / performative; drop the 2-sign constraint; 17 as a named-band calibration point; FW-KEEP-GOLD per opener; held-out items (knot fixed or selected, l.47, spread on the fit half first, post-check redesign back to the gate, FW-GAUGE l.178 pass mark, l.149 ties); [ours] tags; smaller points (past 14, balance defined, w98 anchor, Mosiah 26:17 out, Hel 2:10 and 1 Ne 6:4 in §2, silent releases, l.4497) | |
+
 ## B. With the wiki (theory). Sent with a specific ask; chased until answered
 
 - **PLACE_PHRASE_AFTER_PASSIVE**: is *engrave*'s place phrase required (Quirk §10.9)?
