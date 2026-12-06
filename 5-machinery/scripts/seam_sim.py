@@ -985,7 +985,10 @@ def apply_a61(book, parsed):
     if os.environ.get("SEAM_L2_OVERLAY"):
         global _L2
         if _L2 is None:
-            _L2 = json.loads(Path(os.environ["SEAM_L2_OVERLAY"]).read_text(encoding="utf-8"))["corrections"]
+            doc_ = json.loads(Path(os.environ["SEAM_L2_OVERLAY"]).read_text(encoding="utf-8"))
+            # m115's proposal format ("corrections") or atu-method's parse-audit collect.py output ("entries"; its "review"
+            # items are held there and never applied, and its "failed" verses carry no entries)
+            _L2 = doc_["corrections"] if "corrections" in doc_ else doc_["entries"]
         for c in _L2:
             bk, cv = c["case"].split()
             if bk != book:
@@ -996,6 +999,15 @@ def apply_a61(book, parsed):
             tok = next((t for t in sents[c["sent"]] if str(t.id).isdigit() and int(t.id) == c["id"]), None)
             if tok is None or (tok.form or "") != c["form"]:
                 raise AssertionError(f"lever-2 overlay does not match the parse at {c}")
+            # an audit entry states the value it corrects ("old"): where the live parse no longer carries it (the a61
+            # overlay or an earlier fold already moved the token), the entry was made on another base - skipped and counted,
+            # never applied blind
+            old_ = c.get("old")
+            if old_ and (str(old_.get("head")) != str(tok.head) or old_.get("deprel") != tok.deprel
+                         or (old_.get("upos") and old_["upos"] != tok.upos)):
+                L2_STALE.append(f"{c['case']} s{c['sent']} {c['id']} {c['form']}: parse {tok.head}/{tok.deprel}/{tok.upos}, "
+                                f"entry's old {old_.get('head')}/{old_.get('deprel')}/{old_.get('upos')}")
+                continue
             tok.head, tok.deprel = str(c["head"]), c["deprel"]; n += 1
             # atu-method's parse audit (2026-12-05) also corrects the word class: an entry may carry "upos"
             if c.get("upos"):
@@ -1004,6 +1016,7 @@ def apply_a61(book, parsed):
 
 
 _L2 = None
+L2_STALE = []      # overlay entries whose 'old' value the live parse no longer carries - skipped, reported
 
 
 VCONJ = os.environ.get("SEAM_VCONJ", "0") == "1"
@@ -3690,8 +3703,14 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
         # w115 (a)'s principle (content that predicates something can be a complete part), not quote status: at Alma 5:9
         # the asker is the frame speaker. With it, the break is a clause seam taken by default; without it, the frame's
         # join is a ratified join-default weighed by length (FW-CALIB). A caller that cannot carry the weight keeps the bar
+        # a leading answer particle (an INTJ / discourse word on the content root, before it) is skipped: the clause
+        # proper begins after it (Alma 24:13 "Nay, let us retain our swords")
+        w0 = words[0]
+        while w0 != int(qroot.id) and w0 in by and (by[w0].upos == "INTJ" or (by[w0].deprel or "").split(":")[0] == "discourse") \
+                and by[w0].head and int(by[w0].head) == int(qroot.id):
+            w0 = min((j for j in words if j > w0), default=w0)
         imperative = "Mood=Imp" in (getattr(qroot, "feats", "") or "") or (
-            qroot.upos == "VERB" and int(qroot.id) == words[0] and (qroot.form or "").lower() not in ("o", "behold", "lo")
+            qroot.upos == "VERB" and int(qroot.id) == w0 and (qroot.form or "").lower() not in ("o", "behold", "lo")
             and (qroot.form or "").lower() == (qroot.lemma or "").lower()
             and not any((by[k].deprel or "").split(":")[0] in ("nsubj", "expl", "aux", "mark", "cop")
                         for k in kids.get(int(qroot.id), [])))
@@ -3708,7 +3727,7 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
         # own clause predicates ('Farewell until that great day shall come', 2 Ne 33:13); a bare one ('Nay') does not
         intj_pred = qroot.upos == "INTJ" and any((by[k].deprel or "").split(":")[0] in ("advcl", "ccomp", "csubj")
                                                 for k in kids.get(int(qroot.id), []))
-        if imperative or vocative or wish or intj_pred or _interrogative(qroot, words[0], by, kids):
+        if imperative or vocative or wish or intj_pred or _interrogative(qroot, w0, by, kids):
             LIFTS[(CURRENT_VERSE, vid, int(qroot.id))] = (verb.form, qrel)
             return True
         if wts is None:
@@ -5547,8 +5566,25 @@ def _clausal_content(k, by, kids):
 
 
 def _own_subject(k, by, kids):
-    """SEAM_W48_CLAUSE (b): a conjunct with its own subject is a clause conjunct, not a series member."""
-    return W48_CLAUSE and any((by[c].deprel or "").split(":")[0] in ("nsubj", "expl") for c in kids.get(k, []))
+    """SEAM_W48_CLAUSE (b): a conjunct with its own subject is a clause conjunct, not a series member. A relative clause's
+    conjunct is not: its subject is the relative word that opens it (\"any who were naked, or that were hungry\", Alma
+    1:30) - the coordination's first conjunct is an adnominal clause (acl) and the subject is a pronoun opening the member."""
+    if not W48_CLAUSE:
+        return False
+    r = k
+    while (by[r].deprel or "").startswith("conj") and by[r].head and int(by[r].head) in by:
+        r = int(by[r].head)
+    in_rel = (by[r].deprel or "").split(":")[0] == "acl"
+    def opens_member(c):
+        before = [j for j in by if j < c and by[j].upos != "PUNCT" and by[j].head and int(by[j].head) == k
+                  and (by[j].deprel or "").split(":")[0] != "cc"]
+        return not before
+    for c in kids.get(k, []):
+        if (by[c].deprel or "").split(":")[0] in ("nsubj", "expl"):
+            if in_rel and by[c].upos == "PRON" and opens_member(c):
+                continue
+            return True
+    return False
 
 
 def _frame_tail_runs_on(out, sents):
@@ -6065,6 +6101,24 @@ def calibrate_new(get):
             L_ = sim_("mosiah", (2, 21), band_)
             assert any("may live and move and do according to your own will" in x for x in L_), \
                 f"calibration: SEAM_W48_CLAUSE - Mosiah 2:21 'may live and move and do …' must stay one line ({band_}: {L_})"
+        # must-not (over-merge lens): a relative clause's conjuncts keep their place in the series pool - Alma 1:30 "any who
+        # were naked, or that were hungry, or that were athirst, or that were sick" ('that' opens each member)
+        # the live parse hangs 'hungry', 'athirst', 'sick' as conj of the main verb 'send' (a misparse, routed to the parse
+        # audit; no engine workaround); the must-not is asserted on the corrected tree - conj of the relative 'naked' - in memory
+        import copy as _copy
+        rel_members = 0
+        sents_ = _copy.deepcopy(get("alma", (1, 30))[1])
+        for t_ in sents_[0]:
+            if t_.form in ("hungry", "athirst", "sick") and (t_.deprel or "").startswith("conj"):
+                t_.head = next(str(x.id) for x in sents_[0] if x.form == "naked")
+        for s_ in sents_:
+            by_, kids_, _ = sp._tree(s_)
+            for k_, x_ in by_.items():
+                if (x_.deprel or "").startswith("conj") and any((by_[c].form or "").lower() == "that"
+                                                                 and (by_[c].deprel or "").startswith("nsubj") for c in kids_.get(k_, [])):
+                    rel_members += 1
+                    assert not _own_subject(k_, by_, kids_), f"calibration: SEAM_W48_CLAUSE - Alma 1:30 member {x_.form} is no clause conjunct"
+        assert rel_members >= 3, f"calibration: SEAM_W48_CLAUSE - Alma 1:30's relative members not found ({rel_members})"
         # must-not: Alma 22:19 (a perception verb's predicative participle, l.75) as without the switch, both bands, under the
         # shipped CONJ_PART
         for band_ in BANDS:
@@ -6143,6 +6197,15 @@ def calibrate_new(get):
                     hit_ = True
                     assert not _wish(by_[int(x_.head)], by_, kids_), "calibration: SEAM_W115A - a mandative 'that … be' is no wish"
         assert hit_, "calibration: SEAM_W115A - the mandative must-not (2 Ne 1:17 'that ye be cut off') was not found"
+        # must-find (over-merge lens): a leading answer particle is skipped - Alma 24:13 'Behold, I say unto you, / Nay, let us
+        # retain our swords' is a command
+        lines_, sents_ = get("alma", (24, 13))
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = "alma 24:13"
+        v_ = Verse([j_], sents_)
+        r_ = at_("I say unto you, ", "Nay, let us retain")
+        assert r_ and all(x[0] is not None and not any("join-default" in w for w in x[2]) for x in r_), \
+            f"calibration: SEAM_W115A - Alma 24:13 '/ Nay, let us retain' must be a command ({r_})"
         # must-not: 'there be' is no wish (Alma 7:7); a bare 'Nay' is no predicating content (Alma 11:24): both join-default
         for bk_, cv_, before_, at__ in (("alma", (7, 7), "I say unto you ", "there be many things"),
                                        ("alma", (11, 24), "I say unto you, ", "Nay, thou knowest")):
@@ -7882,6 +7945,9 @@ def main():
         (out_dir / "w115a-wish-plural.txt").write_text("\n".join(f"{v}\t{s}" for v, s in sorted(W115A_WISH_LOG, key=str)) + "\n",
                                                        encoding="utf-8")
         print(f"SEAM_W115A wish test, bare 'be' with a plural subject: {len(W115A_WISH_LOG)} (w115a-wish-plural.txt)")
+    if os.environ.get("SEAM_L2_OVERLAY"):
+        (out_dir / "l2-stale.txt").write_text(chr(10).join(L2_STALE) + chr(10), encoding="utf-8")
+        print(f"SEAM_L2_OVERLAY: {len(L2_STALE)} entries skipped as made on another base (l2-stale.txt)")
     anchors = anchor_report(get)
     (out_dir / "summary.json").write_text(json.dumps({"bands": summary, "anchors": anchors, "asides": ASIDE_LOG}, indent=1), encoding="utf-8")
     (out_dir / "sh-suppressed.txt").write_text("\n".join(sorted(SH_SUPPRESSED)) + "\n", encoding="utf-8")
