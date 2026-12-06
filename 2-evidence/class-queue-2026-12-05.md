@@ -43,7 +43,44 @@ In working order. Each build is default-off, calibrated in-script, and gets a re
 
 **Standing rule (Stan, 2026-12-05):** *"a solid UD is the sine qua non of this project"*. Every reach measured on the uncorrected parse is provisional. W115A, W48_CLAUSE, W115C, W112E, W121, W118 and W119 re-measure after the parse audit's fold, through `l2_overlay_diff.py`, before any clearance.
 
-**FIRST, ahead of every join-default reach report (atu-method 009daf8, UNLICENSED_INPUT_BREAK):** re-weigh input breaks at ruled join-default sites. While the generator's input breaks are never re-examined, no join-default ruling (w115 (a), w121 (b), w118, w123 (a)) can join a break already on the page (1 Ne 3:5), and each report undercounts what its ruling changes. This is a new mechanism, so its §7.3 design note goes to atu-method's gate first: `2-evidence/reweigh-input-breaks-design-2026-12-05.md`.
+**FIRST OF ALL: PARSE_FOLD_1NE_ENGINE_MISREADS** (atu-method 975784c, the 1 Nephi fold's two-lens gate, failed).
+
+The lenses' tally on the 526e5f8 diff:
+- removed breaks: 92 right, 24 wrong, 20 in doubt;
+- added breaks: 128 right, 24 wrong, 29 in doubt.
+
+Nearly every wrong line is a correct UD correction read by an engine rule keyed to the old labels. Each mechanism is the lenses' inference: **trace before building.** The verses are must-finds; the published lines are must-nots.
+
+1. UD orphan gapping is not read as an elliptical clause conjunct (16:23, 21:12, 21:23).
+2. A clause conjunct with its own subject is joined (4:2, 15:20, 20:20, 7:11); a main clause's far edge is joined back to the next conjunct's fronted frame (13:29).
+3. A fronted if-clause's far edge is joined when the apodosis is parataxis (15:11).
+4. Series membership is read off the conj chain, not the members: duo + 1 (2:10, Stan's anchor; 18:9, 17:3, 18:6, 21:7).
+5. Review cases are changed automatically: which + noun relatives (9:5, 10:17); participles held only by the noun-phrase condition (2:9, 15:11, 1:8).
+6. An appos is read as an S-c aside for a close apposition or a bare name (2:5 "my mother, / Sariah", 7:6, 7:21, 17:55).
+7. The bare-pronoun subject bar keys on nsubj only and misses dislocated (2:16).
+8. *so … that* is missed when the clause hangs on the verb (15:27).
+9. A fronted clausal or nominal object is taken as a frame (22:4, 19:7).
+10. A vocative break strands a subject (22:14).
+11. Two verbs sharing one clausal object are split from it (11:36, 14:27).
+12. Lines past the outer bound stand with the forced split off (7:11, 14:17, 10:17).
+13. Trailing purpose phrases broken below the bound (9:5 silent, 13:39, 19:3, 22:9): W130 covers these, built in 60ce15f.
+
+Then re-measure every book together (1 Nephi, 2 Nephi, g5, g2 Alma 1–30, the det file) as one diff set. Parse items 1 Ne 12:7, 18:18, 21:21 are atu-method's.
+
+**Rulings to carry:**
+- 1 Ne 14:6 "so" heads on token 7 (Gentiles): take the audit's entry, or show SEAM_WO_CLAUSE re-hangs it.
+- "insomuch as" / "inasmuch as" with its own subject is an m119 site: out of join_openers; "insomuch THAT" keeps w67 (a); must-find 2 Ne 9:15.
+
+**Then W131_PAIR_OR_NOR_COUNT** (atu-method a8840db, w131 (a)):
+- or / nor taken as *and*;
+- *whether … or* is a pair, not a correlative;
+- each member's own words counted whole (a shared subject counts in the first member; the coordinator and a direct quote after the second verb are out; never the UD subtree);
+- must split Mosiah 19:29, Alma 12:31, Alma 22:17; must join Mosiah 23:17, Alma 32:19;
+- count calibration: Alma 31:26 "and cried, saying:" = 2.
+
+**Then** the re-weigh pass once re-gated.
+
+**Ahead of every join-default reach report (atu-method 009daf8, UNLICENSED_INPUT_BREAK):** re-weigh input breaks at ruled join-default sites. While the generator's input breaks are never re-examined, no join-default ruling (w115 (a), w121 (b), w118, w123 (a)) can join a break already on the page (1 Ne 3:5), and each report undercounts what its ruling changes. This is a new mechanism, so its §7.3 design note goes to atu-method's gate first: `2-evidence/reweigh-input-breaks-design-2026-12-05.md`.
 
 | Switch | Owed now (engine) | Routed to the parse audit |
 |---|---|---|
