@@ -94,7 +94,7 @@ What it would cost: had "`score` returns a bar" been the trigger, the prototype 
 - **Prototype:** 8 pure joins; 2 joins followed by a re-split.
 
 **Class TRAIL: no seam, and a trailing *even*-phrase on the predicate before.**
-- **Count:** 78 of the 125 NS-EVEN breaks, by a tree pass over them (`even_detail.py`). The other 47 are routed below.
+- **Count:** 78 of the 125 NS-EVEN breaks, by a tree pass over them (the even_detail output). The other 47 are routed below.
 - **The shape:** the next line opens on focusing *even* (not *yea, even*). Then comes a preposition-led phrase (or *down / more* carrying one) that attaches back to the predicate of the line before.
 - **Examples:**
   - Ether 2:13 "did bring Jared and his brethren forth / even to that great sea which divideth the lands";
@@ -166,7 +166,7 @@ Join *j* is kept only if all of these hold:
 
 **Several joins in one verse.** Each join is judged and vetoed against `out0` alone. The accepted joins are then applied together, and the combined layout must equal the union of their separate changes. If it does not, the verse goes to review. This removes the order dependence the gate found (Helaman 13:39).
 
-**When a join is vetoed**, nothing changes: `out0` is the engine's present output, which for an unprotected verse is the published text. The site goes to `input-guard-review.txt` (the v3/v4 queue; m41, FW-REVIEW) and enters the run's `changed-*.json` only if it shipped. Joins enter `changed-*.json` and `verses_changed` (revision 2's reporting fix).
+**When a join is vetoed**, nothing changes: `out0` is the engine's present output, which for an unprotected verse is the published text. The site goes to the input-guard-review output (the v3/v4 queue; m41, FW-REVIEW) and enters the run's `changed-*.json` only if it shipped. Joins enter `changed-*.json` and `verses_changed` (revision 2's reporting fix).
 
 **Cost.** One extra `_simulate_inner` per candidate join: 10 for SUBJ and 78 for TRAIL on the corpus.
 
@@ -174,14 +174,14 @@ Join *j* is kept only if all of these hold:
 
 | protection | how the guard treats it |
 |---|---|
-| `final-pins.json` (20) | V0: not evaluated. `apply_pins` overwrites after the run in any case |
-| `stan-overrides.json` (8) | `simulate` returns them before `_simulate_inner` (SEAM_STAN_OV); also listed in V0 |
-| `overrides.json` (288) | V0. m41: "Until a class is ruled, its overrides stay as they are." An override's lines are the input lines, so the guard would otherwise act on them |
+| `data/text-files/v4-editorial/final-pins.json` (20) | V0: not evaluated. `apply_pins` overwrites after the run in any case |
+| `stan-`data/text-files/v4-editorial/overrides.json` (8) | `simulate` returns them before `_simulate_inner` (SEAM_STAN_OV); also listed in V0 |
+| `data/text-files/v4-editorial/overrides.json` (288) | V0. m41: "Until a class is ruled, its overrides stay as they are." An override's lines are the input lines, so the guard would otherwise act on them |
 | edition-flags holds (79); `ud-fold-held.txt` (905, the UD-fold hold); DASH_HELD; DRIFT_HELD | V0, read from the same files `publish_edition.hold_drift` reads (one list, no copy) |
 | seam_sim's `*_HELD` sets (M119_HELD, PAIR_HELD, L39_HELD, BP_HELD …) | V0 for the verse and band each names |
-| review lists (`review-held.txt`, `outer-review.txt`, W108B review) | V0: a reviewed verse keeps its layout |
+| review lists (the review-held output, the outer-review output, W108B review) | V0: a reviewed verse keeps its layout |
 | ANCHORS_SPLIT (Stan's lines) | in-script must-nots: no anchor break is joined or moved |
-| cross-verse merges (`cross-verse-merges.json`) | V0: a line holding a verse marker (Alma 37:3 "…from the beginning-- ⁴Behold") is never joined |
+| cross-verse merges (`data/text-files/v4-editorial/cross-verse-merges.json`) | V0: a line holding a verse marker (Alma 37:3 "…from the beginning-- ⁴Behold") is never joined |
 
 15 sites of the two classes fall in protected verses (11 TRAIL-shaped, 4 SUBJ). They are listed in the reach report and not touched. They release with their hold, through that hold's own gate.
 
