@@ -3461,6 +3461,9 @@ def w108_adjacent(P, f, by, kids):
 # predicate (w108_between: not required, not a participant - a by-agent, a for / unto / to phrase) before the clause.
 W108B = os.environ.get("SEAM_W108B", "0") == "1"
 W108B_LICENSED = {"alma 41:2"}        # Stan's ruling, verse by verse (FW-SEAM-SC); not a structural class
+# named for review by FW-SEAM-SC whatever its label (atu-method 0cebecc): Alma 7:20 "made known unto you, by the testimony
+# of his word, that …" - obl:agent or instrument, UD does not decide (u/dep/obl-agent); never barred by part 1, held for review
+W108B_REVIEW_NAMED = {"alma 7:20"}
 W108B_REVIEW = set()                   # (verse, band): structural candidates sent to review
 
 
@@ -3525,6 +3528,8 @@ def w108_bar(w1, w2, by, kids):
     ids2 = [int(x.id) for x in w2 if x.id and by.get(int(x.id)) is x and x.upos != "PUNCT"]
     if not ids1 or not ids2:
         return None
+    if CURRENT_VERSE in W108B_REVIEW_NAMED:
+        return None                        # review's, not the bar's (FW-SEAM-SC names it; atu-method 0cebecc)
     site = w108_cut(min(ids2), by, kids)
     if site is None or site[0] not in ids1:
         return None
@@ -7209,6 +7214,20 @@ def calibrate_new(get):
         assert any(x.startswith("And it may suffice if I only say") for x in out_), f"calibration: SEAM_W108 Alma 37:12 ({out_})"
         assert w108_cut_at("mormon", (4, 4), "that") is None, "calibration: SEAM_W108 must not reach Mormon 4:4's cleft"
         assert w108_cut_at("3nephi", (3, 3), "that") is None, "calibration: SEAM_W108 must not bar 3 Ne 3:3 (a vocative between)"
+        # Alma 7:20 is review's (named, atu-method 0cebecc): the bar never decides it, though its tree reads adjacent
+        s_ = [s for s in get("alma", (7, 20))[1] if any(t.form == "testimony" for t in s)][0]
+        by_ = {int(t.id): t for t in s_}
+        kd_ = {}
+        for t in s_:
+            if t.head and int(t.head) in by_:
+                kd_.setdefault(int(t.head), []).append(int(t.id))
+        th_ = max(int(t.id) for t in s_ if t.form == "that" and (t.deprel or "") == "mark" and int(t.id) < 25)
+        globals()["CURRENT_VERSE"] = "alma 7:20"
+        try:
+            assert w108_bar([by_[k] for k in sorted(by_) if k < th_], [by_[k] for k in sorted(by_) if k >= th_], by_, kd_) is None, \
+                "calibration: SEAM_W108 must not bar Alma 7:20 (named for review)"
+        finally:
+            globals()["CURRENT_VERSE"] = None
     # SEAM_W108B (w108 (b) (2)): the break before an interrupting adjunct is barred (Alma 41:2 'requisite and just, /
     # according to'); the break after it is not this bar's (the licensed resumption at Alma 41:2); the review list holds
     # Moroni 8:9, 3 Ne 12:21, 3 Ne 3:3 and not 3 Ne 12:27 / Alma 40:11 (a by-agent is a participant) - w108b_candidates.py
@@ -7223,8 +7242,9 @@ def calibrate_new(get):
         th_ = next(int(t.id) for t in s_ if t.form == "that" and int(t.id) > acc_)
         assert (w108b_seam(acc_, by_, kd_) or ("",))[0] == "before", "calibration: SEAM_W108B Alma 41:2 '/ according to' is before"
         assert (w108b_seam(th_, by_, kd_) or ("",))[0] == "after", "calibration: SEAM_W108B Alma 41:2 '/ that the soul' is after"
-        for bk, cv in (("moroni", (8, 9)), ("3nephi", (12, 21)), ("3nephi", (3, 3))):
+        for bk, cv in (("moroni", (8, 9)), ("3nephi", (12, 21)), ("3nephi", (3, 3)), ("3nephi", (19, 2))):
             assert w108b_candidates(get(bk, cv)[1]), f"calibration: SEAM_W108B {bk} {cv} must be a review candidate"
+        assert "alma 7:20" in W108B_REVIEW_NAMED, "calibration: SEAM_W108B Alma 7:20 is named for review"
         for bk, cv in (("3nephi", (12, 27)), ("alma", (40, 11)), ("1nephi", (6, 3))):
             assert not w108b_candidates(get(bk, cv)[1]), f"calibration: SEAM_W108B {bk} {cv} must not be a review candidate"
         class _T:
@@ -8551,7 +8571,8 @@ def main():
                 out, added = simulate(lines, p.get(cv, []), band)
                 # w108 (b) (2): an interrupted predicate / postponed subject goes to review, its published lines kept (m41),
                 # except where Stan licensed the resumption (Alma 41:2)
-                if W108B and CURRENT_VERSE not in W108B_LICENSED and w108b_candidates(p.get(cv, [])):
+                if W108B and CURRENT_VERSE not in W108B_LICENSED and (CURRENT_VERSE in W108B_REVIEW_NAMED
+                                                                      or w108b_candidates(p.get(cv, []))):
                     W108B_REVIEW.add((CURRENT_VERSE, band))
                 body += [f"{cv[0]}:{cv[1]}"] + out + [""]
                 st = stats[band]
