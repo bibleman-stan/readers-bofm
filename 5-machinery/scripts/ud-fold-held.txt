@@ -2,7 +2,6 @@
 1nephi 1:4
 1nephi 1:5
 1nephi 1:13
-1nephi 1:18
 1nephi 2:1
 1nephi 2:5
 1nephi 2:9
@@ -53,11 +52,8 @@
 1nephi 19:10
 1nephi 19:14
 1nephi 19:15
-1nephi 20:5
 1nephi 21:5
-1nephi 21:12
 1nephi 21:18
-1nephi 21:23
 1nephi 22:4
 1nephi 22:9
 1nephi 22:14
@@ -77,7 +73,6 @@
 2nephi 2:19
 2nephi 2:22
 2nephi 2:26
-2nephi 3:2
 2nephi 3:3
 2nephi 3:7
 2nephi 3:11
@@ -95,7 +90,6 @@
 2nephi 6:11
 2nephi 6:18
 2nephi 7:2
-2nephi 8:3
 2nephi 8:7
 2nephi 8:10
 2nephi 9:4
@@ -106,7 +100,6 @@
 2nephi 9:25
 2nephi 9:26
 2nephi 9:42
-2nephi 9:51
 2nephi 9:53
 2nephi 10:3
 2nephi 10:10
@@ -119,7 +112,6 @@
 2nephi 12:20
 2nephi 13:1
 2nephi 13:3
-2nephi 13:5
 2nephi 15:3
 2nephi 15:8
 2nephi 15:9
@@ -133,9 +125,7 @@
 2nephi 20:18
 2nephi 20:22
 2nephi 20:33
-2nephi 21:6
 2nephi 21:11
-2nephi 23:11
 2nephi 24:16
 2nephi 24:31
 2nephi 25:21
@@ -166,7 +156,6 @@
 2nephi 31:18
 2nephi 31:19
 2nephi 31:21
-2nephi 32:4
 jacob 1:2
 jacob 1:9
 jacob 1:11
@@ -188,7 +177,6 @@ jacob 5:34
 jacob 5:37
 jacob 5:46
 jacob 5:48
-jacob 5:49
 jacob 5:54
 jacob 5:62
 jacob 6:1
@@ -217,7 +205,6 @@ mosiah 1:10
 mosiah 2:1
 mosiah 2:4
 mosiah 2:5
-mosiah 2:9
 mosiah 2:10
 mosiah 2:11
 mosiah 2:19
@@ -240,9 +227,7 @@ mosiah 4:21
 mosiah 4:22
 mosiah 4:26
 mosiah 5:2
-mosiah 5:5
 mosiah 5:7
-mosiah 5:8
 mosiah 6:3
 mosiah 7:7
 mosiah 7:9
@@ -277,7 +262,6 @@ mosiah 15:9
 mosiah 15:14
 mosiah 15:19
 mosiah 15:20
-mosiah 15:22
 mosiah 15:24
 mosiah 15:30
 mosiah 16:3
@@ -335,10 +319,8 @@ alma 2:4
 alma 2:5
 alma 2:12
 alma 2:24
-alma 2:27
 alma 2:34
 alma 3:1
-alma 3:3
 alma 3:5
 alma 3:6
 alma 3:11
@@ -377,7 +359,6 @@ alma 12:9
 alma 12:11
 alma 12:18
 alma 12:25
-alma 12:28
 alma 12:31
 alma 12:32
 alma 12:34
@@ -404,7 +385,6 @@ alma 18:36
 alma 18:43
 alma 19:9
 alma 19:10
-alma 19:12
 alma 19:14
 alma 19:22
 alma 19:27
@@ -439,8 +419,6 @@ alma 29:16
 alma 30:13
 alma 30:17
 alma 30:22
-alma 30:23
-alma 30:32
 alma 30:41
 alma 30:45
 alma 31:21
@@ -496,7 +474,6 @@ alma 44:5
 alma 44:7
 alma 44:15
 alma 44:16
-alma 45:10
 alma 46:10
 alma 46:19
 alma 46:21
@@ -509,13 +486,10 @@ alma 47:23
 alma 47:27
 alma 47:36
 alma 48:15
-alma 48:17
-alma 49:4
 alma 49:27
 alma 49:28
 alma 50:5
 alma 50:11
-alma 50:17
 alma 50:20
 alma 50:21
 alma 50:31
@@ -528,7 +502,6 @@ alma 51:27
 alma 52:5
 alma 52:10
 alma 52:13
-alma 52:14
 alma 52:15
 alma 52:19
 alma 52:20
@@ -536,13 +509,11 @@ alma 52:27
 alma 52:33
 alma 53:15
 alma 54:2
-alma 54:22
 alma 54:24
 alma 55:18
 alma 55:31
 alma 56:11
 alma 56:34
-alma 56:51
 alma 57:4
 alma 57:6
 alma 57:9
@@ -552,12 +523,9 @@ alma 58:22
 alma 58:40
 alma 58:41
 alma 59:4
-alma 59:5
-alma 60:12
 alma 60:29
 alma 61:14
 alma 61:20
-alma 62:1
 alma 62:14
 alma 62:19
 alma 62:30
@@ -576,11 +544,9 @@ helaman 3:8
 helaman 3:12
 helaman 3:16
 helaman 3:22
-helaman 3:25
 helaman 3:26
 helaman 3:30
 helaman 3:35
-helaman 4:8
 helaman 4:12
 helaman 5:8
 helaman 5:9
@@ -589,7 +555,6 @@ helaman 5:20
 helaman 5:35
 helaman 5:43
 helaman 6:9
-helaman 6:26
 helaman 7:4
 helaman 7:9
 helaman 7:15
@@ -632,7 +597,6 @@ helaman 15:17
 helaman 16:12
 helaman 16:15
 helaman 16:20
-helaman 16:21
 helaman 16:22
 3nephi 1:13
 3nephi 1:19
@@ -655,7 +619,6 @@ helaman 16:22
 3nephi 6:17
 3nephi 6:20
 3nephi 6:22
-3nephi 8:5
 3nephi 8:7
 3nephi 9:3
 3nephi 9:5
@@ -666,9 +629,7 @@ helaman 16:22
 3nephi 9:15
 3nephi 10:6
 3nephi 10:7
-3nephi 10:10
 3nephi 10:14
-3nephi 10:18
 3nephi 11:8
 3nephi 11:11
 3nephi 11:19
@@ -695,7 +656,6 @@ helaman 16:22
 3nephi 17:3
 3nephi 17:9
 3nephi 17:10
-3nephi 18:8
 3nephi 18:12
 3nephi 18:16
 3nephi 18:20
@@ -709,7 +669,6 @@ helaman 16:22
 3nephi 20:31
 3nephi 20:34
 3nephi 20:36
-3nephi 20:44
 3nephi 21:11
 3nephi 21:12
 3nephi 21:17
@@ -740,7 +699,6 @@ helaman 16:22
 4nephi 1:19
 mormon 1:17
 mormon 2:10
-mormon 2:11
 mormon 2:27
 mormon 2:28
 mormon 3:4
@@ -800,7 +758,6 @@ ether 7:20
 ether 7:23
 ether 8:4
 ether 8:8
-ether 8:15
 ether 8:22
 ether 9:3
 ether 9:12
@@ -844,4 +801,3 @@ moroni 10:7
 moroni 10:8
 moroni 10:21
 moroni 10:22
-moroni 10:34
