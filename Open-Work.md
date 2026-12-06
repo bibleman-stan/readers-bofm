@@ -382,3 +382,4 @@ Read-only triage. The verse list and Skousen's sides stay local, never committed
 ## Held-verse residuals: publish when the hold lifts (atu-method 2026-12-06)
 
 - **Alma 46:21**: a lone "or, in other words," line in v5. The engine already joins it ("or, in other words, if they should transgress …"), but the verse is held (switch-gate, ud-fold, engine review). It publishes when its holds lift and the verse is gated. No override, no pin (not Stan's line), no gated-lines route (atu-method: one verse does not justify a §7.3-audited new route; revisit if such residuals pile up).
+- **Mosiah 2:26** (HOLD_LIFT_QUEUE): joined live before "for"; under Stan's m121 it splits there. It is ud-fold held; when that hold lifts, re-gate it with `hold_lift.py`. Its sibling Mosiah 26:17 is pinned (m121) and its engine carve-out (M119_SITE_HELD) was dropped 2026-12-06.

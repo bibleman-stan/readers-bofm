@@ -3599,14 +3599,14 @@ M119_BECAUSE = os.environ.get("SEAM_M119_BECAUSE", "0") == "1"
 #      that miracles are wrought"). Under the switch the that must lie after the reason clause's own span (Alma 41:10).
 # JD_PURPOSE's "for … to" test (m122's purpose ceiling) read the same over-broad "to": under the switch "for ye ought to
 # tremble" (Mosiah 15:26) is no purpose. Mosiah 26:17 "And blessed art thou because thou hast established a church among
-# this people" is Stan's a19 line (m92): the fixed R3 reads "art" as the governor's copula and lifts the join, so the verse
-# is held at its join (laid out with the old tests, M119_SITE_HELD) - an anchor, not a class exemption. FW-RBAR-FLOOR:
+# this people": the fixed R3 reads "art" as the governor's copula and lifts the join, and the verse splits before "because"
+# - Stan's m121 (m119 governs both of his earlier reason-clause joins, with no per-verse exception) retired the a19 join and
+# the M119_SITE_HELD carve-out that kept it (2026-12-06); the line is pinned (final-pins.json). FW-RBAR-FLOOR:
 # a main clause of one or two words of its own before the reason clause keeps a21's join (Alma 8:29 "Repent ye, / for").
 # The floor measures the CLAUSE: a governor that is its clause's subject or a subjectless conjunct climbs to its head (class
 # M119_SITE_REASON_JOIN, atu-method gate sec. 17: the floor read "Wo" alone in SEAM_WO_CLAUSE's re-rooted "Wo unto the
 # liar, / for …" and "nor murder" in Alma 1:18, and removed 8 published reason breaks)
 M119_SITE =os.environ.get("SEAM_M119_SITE", "0") == "1"
-M119_SITE_HELD = {"mosiah 26:17"}   # Stan's a19 line (m92): joined in both bands whatever the fixed tests read
 # Alma 8:29 "Repent ye, / for thus saith the Lord" is no hold: atu-method (2026-12-06) keeps it barred on FW-RBAR-FLOOR's own
 # example ("stays a bar only for a one- or two-word clause side (S-a: 'Look, /', 'Repent ye, /')"), whatever the parse does
 # with "the Lord" - under the switch a reason clause trailing a main clause of one or two words of its own is no m119 site
@@ -8667,13 +8667,6 @@ def _simulate_fj(lines, sents, band):
         finally:
             M119 = True
     global M119_SITE
-    if M119_SITE and CURRENT_VERSE in M119_SITE_HELD:
-        # SEAM_M119_SITE's one hold: Stan's a19 line (Mosiah 26:17, m92) is laid out with the old tests - joined
-        M119_SITE = False
-        try:
-            return simulate(lines, sents, band)
-        finally:
-            M119_SITE = True
     # SEAM_STAN_OV (atu-method's miss audit, 2026-12-04, priority 1): Stan's hand-set overrides (override_provenance's
     # "stan" class, stan-overrides.json) are protected like final pins - the engine splits nothing inside them. It was
     # re-splitting six of them live (Alma 12:15 "…stand before him in his glory, and in his power, …" as three lines)
@@ -11796,14 +11789,16 @@ def calibrate_new(get):
             out_, _rv = sim_("alma", (8, 29), band_)
             assert not any(x.startswith("for thus saith the Lord") for x in out_), \
                 f"calibration: SEAM_M119_SITE - Alma 8:29 ({band_}) must not open a line on 'for thus saith the Lord' ({out_})"
-        # MUST-HOLD: Mosiah 26:17 (Stan's a19 line, m92) stays joined in both bands; the fix flips its because (R3: "art"
-        # is the governor's copula), so the hold carries it
+        # MUST-SPLIT: Mosiah 26:17 (Stan's m121: m119 governs his earlier reason-clause joins, no per-verse exception) -
+        # the fix flips its because (R3: "art" is the governor's copula) and the published (oral) band splits before it. The
+        # silent band keeps the 13-word line whole by its own size floor (BANDS["silent"]'s (13, 0) step), not by any hold
         assert any(f_ == "because" and not o_ and n_ for f_, _p, o_, n_ in sites_("mosiah", (26, 17))), \
-            "calibration: SEAM_M119_SITE - the fix flips Mosiah 26:17's because (the hold's premise; drop the hold if not)"
-        for band_ in BANDS:
-            out_, _rv = sim_("mosiah", (26, 17), band_)
-            assert any("blessed art thou because thou hast established" in x for x in out_), \
-                f"calibration: SEAM_M119_SITE - Mosiah 26:17 ({band_}) must stay joined (a19, m92) ({out_})"
+            "calibration: SEAM_M119_SITE - the fix must flip Mosiah 26:17's because to a site (m121)"
+        out_, _rv = sim_("mosiah", (26, 17), "oral")
+        assert any(x.startswith("because thou hast established") for x in out_), \
+            f"calibration: SEAM_M119_SITE - Mosiah 26:17 (oral) must split before 'because' (m121) ({out_})"
+        _l26 = "And blessed art thou because thou hast established a church among this people;"
+        assert len(_l26.split()) <= BANDS["silent"][0][0], "calibration: SEAM_M119_SITE - 26:17's silent join premise (size floor)"
         # class M119_SITE_REASON_JOIN (atu-method gate sec. 17): FW-RBAR-FLOOR measures the clause the reason clause trails,
         # not the word the parse hangs it on - a verbless "Wo unto X" (SEAM_WO_CLAUSE leaves the for-clause on its nsubj
         # "Wo") and a subjectless conjunct ("nor murder") are no one- or two-word clause. must-find: each keeps its published
@@ -15357,7 +15352,7 @@ def main():
         rows = sorted({r for r in M119_SITE_LOG if r[0]}, key=str)
         (out_dir / "m119-site.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_M119_SITE: the fixed tests changed {len(rows)} m119 verdicts in {len({r[0] for r in rows})} verses "
-              f"(m119-site.txt); held at its join: {', '.join(sorted(M119_SITE_HELD))}")
+              f"(m119-site.txt)")
     if W156:
         rows = sorted({r for r in W156_ADJ_ASIDE if r[0]}, key=str)
         (out_dir / "w156-adj-aside.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
