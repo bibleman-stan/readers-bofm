@@ -1,6 +1,6 @@
 # Design note, revision 2: the input-break guard (§7.3 gate before code)
 
-**Status (2026-12-06): SUBJ is built, default off** (`SEAM_INPUT_GUARD=SUBJ`), after atu-method's re-audit of this revision cleared it (PASS-WITH-CHANGES). The build, its calibration and its reach are in `2-evidence/input-guard-subj-2026-12-06.md`, with how each of the re-audit's should-fix items was applied. TRAIL_BARE stays blocked (N1, N3; w149 with Stan) and is not built. Nothing ships until the gate and `switch_gate_hold.py` run on its release list.
+**Status (2026-12-06): SUBJ is built, default off** (`SEAM_INPUT_GUARD=SUBJ`), after atu-method's re-audit of this revision cleared it (PASS-WITH-CHANGES). The build, its calibration and its reach are in `2-evidence/input-guard-subj-2026-12-06.md`, with how each of the re-audit's should-fix items was applied. TRAIL_BARE stayed blocked (N1, N3) until w149 (c) was ruled. atu-method's build order 6 then had it built, with a RANGE tag for w147 (a)'s verb-hung ranges, both default off: `2-evidence/w147-w149-build-order-6-2026-12-06.md`. Nothing ships until the gate and `switch_gate_hold.py` run on each tag's release list.
 
 Revision 1 (f349c7f) went to atu-method's §7.3 audit. The record is `atu-method/4-process/records/audit-input-break-guard-2026-12-06.md` (atu-method 2a101d3; ledger INPUT_BREAK_GUARD, INPUT_BREAK_BARS_UNCALIBRATED). The verdict:
 - **SUBJ: pass with changes.**
