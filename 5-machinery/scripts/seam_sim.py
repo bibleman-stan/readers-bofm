@@ -1035,6 +1035,11 @@ class Verse:
                 for a_, b_ in zip(words_, words_[1:]):
                     if (a_.form or "").lower() in COMPOUND_FIRST and (b_.form or "").lower() in ("as", "that"):
                         ss.setdefault(int(a_.id), set()).add("S-a")
+            # SEAM_W157 (a): the seam before a restating corrective not-phrase is S-c (FW-SEAM-SC, w157 (b))
+            if W157:
+                for k_ in w157_sites(_b, _k):
+                    if k_ > min(_b):
+                        ss[k_] = {"S-c"}
             for i, tys in ss.items():
                 if id(by[i]) in self.off and not sp.vetoed(by, i):
                     self.cands.append((self.off[id(by[i])], tys, s, i))
@@ -2146,7 +2151,10 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             return "[ruling m117] a subject with a bare name never ends a line (I, Nephi, / did make)"
     if last in ("behold", "yea"):
         return "[ruling] an interjection stays on the line it opens (framework §2 step 1)"
-    if first2 == "not":
+    # SEAM_W157 (c), NOT_LINE_BAR_TOO_WIDE: a restating corrective not-phrase is no stranded negator - it opens its own
+    # constituent after a complete earlier sister (FW-SEAM-SC, w157 (b)); the ruling keeps every other not-initial line
+    if first2 == "not" and not (W157 and str(w2[0].id).isdigit() and by.get(int(w2[0].id)) is w2[0]
+                                and int(w2[0].id) in w157_sites(by, kids)):
         return "[ruling] a stranded negator: it belongs with the verb before it (understood me / not)"
     if first2 == "than":
         return "[grammar] a comparison is cut from its second term (better … / than)"
@@ -2877,6 +2885,75 @@ def _pseudo_second(h, by, kids):
     if any((by[c].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for c in kids.get(h, [])):
         return None
     return (r_, ch_) if _closed_bare(r_, h, by, kids) else None
+
+
+# SEAM_W157 (default off; atu-nlp-wiki w157 (b), entry audited 700721a; carried into atu-method's FW-SEAM-SC at 82ff93e;
+# ledger CORRECTIVE_NOT_BUT_GAP and NOT_LINE_BAR_TOO_WIDE). FW-SEAM-SC: "A corrective *not X, but Y* that restates a
+# constituent already in its clause is an S-c aside, and its two halves are one unit: the *but* seam inside it is held by a
+# join weight below the outer bound, not a bar (w65) ... Past the bound w134 (a) holds unqualified and no seam opens before
+# the aside". Additive "not … alone / only … but" and first-mention "not … but" keep their present typing.
+#  The site (w157_sites): a "not" (advmod) before its head H, H nominal or adjectival and no clause of its own (no subject,
+#  no copula: a phrase, not a predicate - "seek not to counsel", "rejoiceth not in iniquity" hang it on a verb, "I am not
+#  angry, but do rejoice" (Alma 61:9) on a copular head; none is a site), H with a later conjunct C whose own
+#  coordinator is "but" - the repudiatory pair (Quirk §13.32 p.935, §13.33 p.936). It RESTATES when an earlier sister phrase
+#  stands before the "not" with the same relation, the same governor and the same preposition (Hel 3:33 "enter into the
+#  church -- not into the church of God, but into the hearts …"; Alma 48:16 "glory in it; not in the shedding of blood";
+#  Alma 36:4 "know of myself -- not of the temporal", and its second pair, conj on the first, "not of the carnal mind" after
+#  "of the spiritual"). A verbless not-phrase the parse hangs as an apposition is a restatement by its relation (Quirk
+#  §17.65): an appos restates its own governor, a parataxis an earlier nominal of its governor's with the same preposition
+#  (3 Ne 3:7 "brethren … -- not our slaves" appos on "brethren"; 2 Ne 3:5 "raise up a righteous branch …; not the Messiah",
+#  parataxis on "raise", restating the object). Additive (out): a restrictive focusing subjunct inside the not-phrase -
+#  only, alone, merely, solely, simply, exclusively (Quirk §8.116: "not only … but") - Alma 26:28 "not upon the mercies of
+#  the world alone", 2 Ne 3:11 "not to the bringing forth my word only". First-mention (out by the test): no earlier sister
+#  (Hel 6:24 "tried, not according to the laws"; Alma 26:26 "into the wilderness not with the intent": another preposition).
+#  Under the switch: (a) the seam before the "not" is typed S-c (it replaces S-h / S-a / S-b there); (b) the "but" seam
+#  takes the join weight W157_W (the threshold) while the line being split is within the outer bound, 35 syllables (35
+#  within; FW-SIZE-OUTER; the same count as OUTER_ATU's); past the bound no weight; (c) NOT_LINE_BAR_TOO_WIDE: grammar_bar's
+#  stranded-negator ruling ("understood me / not", seam.md) stands aside at a restating site's "not" - the not-phrase opens
+#  its own constituent after a complete earlier sister, so it is no negator stranded from its verb; past the bound the
+#  seam before the aside stays closed (w134 (a): "no seam opens before the aside"). The bar is NOT narrowed elsewhere: at a
+#  first-mention or postposed site nothing but punctuation tells "should be tried, not according to" (a constituent
+#  negator) from "That thou appear not unto men" (a postposed verb negator the parse hangs on the noun), so the bar keeps
+#  both (Jacob 4:10, Alma 60:36, Hel 6:24 and Alma 26:26 stay must-finds for it)
+W157 = os.environ.get("SEAM_W157", "0") == "1"
+W157_W = THRESHOLD
+W157_LOG = set()       # (verse, band, part, text) - every seam the switch typed, weighed or freed
+W157_NOMINAL = ("NOUN", "PROPN", "PRON", "ADJ", "NUM")
+W157_RESTRICTIVE = {"only", "alone", "merely", "solely", "simply", "exclusively"}
+W157_CORE = ("obj", "iobj", "obl", "nsubj", "nsubj:pass", "xcomp")
+
+
+def w157_sites(by, kids):
+    """SEAM_W157: {not id: (H, C, but id, restated sister id)} - every restating corrective not X, but Y in the tree."""
+    out = {}
+    for k, t in by.items():
+        if (t.form or "").lower() != "not" or (t.deprel or "").split(":")[0] != "advmod" or not t.head:
+            continue
+        H = int(t.head)
+        if H not in by or H < k or by[H].upos not in W157_NOMINAL:
+            continue
+        if any((by[c].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl", "cop") for c in kids.get(H, [])):
+            continue                                  # a clause of its own ("I am not angry, but do rejoice"): clausal negation
+        cb = next(((c, b) for c in sorted(kids.get(H, [])) if c > H and (by[c].deprel or "").startswith("conj")
+                   for b in kids.get(c, []) if (by[b].form or "").lower() == "but" and (by[b].deprel or "") == "cc"), None)
+        if cb is None:
+            continue
+        C, B = cb
+        if any(j in by and (by[j].lemma or by[j].form or "").lower() in W157_RESTRICTIVE for j in range(k + 1, B)):
+            continue                                  # additive "not … only / alone … but" (Quirk §8.116)
+        G = int(by[H].head) if by[H].head else 0
+        cw = _case_word(H, by, kids)
+        sis = [e for e in kids.get(G, []) if e != H and e < k and (by[e].deprel or "") == (by[H].deprel or "")
+               and _case_word(e, by, kids) == cw]
+        rel = (by[H].deprel or "").split(":")[0]
+        if not sis and rel == "appos" and G in by and G < k and by[G].upos in W157_NOMINAL and _case_word(G, by, kids) == cw:
+            sis = [G]
+        if not sis and rel == "parataxis" and G in by:
+            sis = [e for e in kids.get(G, []) if e < k and by[e].upos in W157_NOMINAL and (by[e].deprel or "") in W157_CORE
+                   and _case_word(e, by, kids) == cw]
+        if sis:
+            out[k] = (H, C, B, max(sis))
+    return out
 
 
 PAIR_OUT = ("cc", "punct", "conj")
@@ -4742,6 +4819,28 @@ def score(v, a, o, b, tys, s, i):
     bar = grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts)
     if bar:
         return None, 0, [bar]
+    # SEAM_W157 (FW-SEAM-SC, w157 (b)): within the outer bound (35 syllables, the line being split) the "but" seam of a
+    # restating corrective not X, but Y is held by a join weight; past it no weight, w134 (a) unqualified, and no seam opens
+    # before the aside
+    if W157 and w2 and str(w2[0].id).isdigit() and by.get(int(w2[0].id)) is w2[0]:
+        w157_ = w157_sites(by, kids)
+        j_ = int(w2[0].id)
+        but_ = next((k_ for k_, r_ in w157_.items() if r_[2] == j_), None)
+        if j_ in w157_ or but_ is not None:
+            syl_ = line_syllables([x.form for x in v.toks(a, b) if x.upos != "PUNCT"])
+            txt_ = " ".join(x.form or "" for x in w2[:8])
+            if j_ in w157_ and syl_ > W102_SYL:
+                W157_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "closed past the bound", txt_))
+                return None, 0, ["[w157 (b), w134 (a)] past the outer bound no seam opens before a restating corrective "
+                                 f"aside ({syl_} syllables)"]
+            if j_ in w157_:
+                W157_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "S-c open (stranded-negator bar stood aside)", txt_))
+            elif syl_ <= W102_SYL:
+                W157_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "but held (weight)", txt_))
+                wts.append((-W157_W, f"[FW-SEAM-SC, w157 (b)] a restating corrective not X, but Y is one unit within the "
+                                     f"outer bound ({syl_} syllables): a join weight at its but seam (-{W157_W})"))
+            else:
+                W157_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "but past the bound (no weight)", txt_))
     # SEAM_GAP_FLOOR (FW-TEST-FWD, m37 (b); FW-BAR-CLOSURE): no line opens on a single remnant of a gapped clause
     if GAP_FLOOR:
         gk_ = gap_single_remnant(h, by, kids, {id(x) for x in second})
@@ -9178,6 +9277,74 @@ def calibrate_new(get):
         assert r_ and all(x[0] is None and "speech frame" in x[2][0] for x in r_), \
             f"calibration: SEAM_PARA_FRAME - planted: a frame verb with no object keeps the bar on its parataxis ({r_})"
         PARA_FRAME_LOG.clear()
+    # SEAM_W157 (FW-SEAM-SC, w157 (b); ledger CORRECTIVE_NOT_BUT_GAP, NOT_LINE_BAR_TOO_WIDE). The detector finds the restating
+    # class the wiki read and no other not ... but: Hel 3:33, Alma 48:16, Alma 36:4 (two sites), 2 Ne 3:5, 3 Ne 3:7 - and not
+    # the additive Alma 26:28, 2 Ne 3:11 or the first-mention Hel 6:24, Hel 16:20, Alma 26:26.
+    # Must-finds, the engine's own output (Hel 3:33 is pinned to Stan's line in final-pins.json; the pin is not read here):
+    #  - within the bound, the pair whole on one line: Alma 48:16 (its 27-syllable input line; oral split it at "/ but in
+    #    doing good" before), Alma 36:4 (35 syllables, within: both pairs whole - the forced split, 27 words, moves from
+    #    "/ but of the spiritual" to the S-c seam "/ not of the carnal mind"), 3 Ne 3:7 (33 syllables: whole);
+    #  - past the bound, w134 (a) unqualified: Hel 3:33 (its line 42 syllables) and 2 Ne 3:5 (51) - no line opens on the
+    #    aside, the pair stays on its line, and with no complete-ATU seam the verse goes to review (OUTER_ATU).
+    # Must-nots, unchanged by the switch (both bands): additive Alma 26:28, 2 Ne 3:11; first-mention Hel 6:24, Hel 16:20,
+    # Alma 26:26. The stranded-negator bar stays where the not is no restating site (each a seam with a candidate): Jacob 4:10
+    # "seek / not to counsel", Alma 60:36 "I seek / not for honor of the world" (a postposed negator the parse hangs on the
+    # noun), Hel 6:24 "should be tried, / not according to", Alma 26:26 "into the wilderness / not with the intent"
+    # (first-mention: told from the postposed one by punctuation alone, so the bar keeps both)
+    if W157:
+        found_ = set()
+        for bk, cv in (("helaman", (3, 33)), ("alma", (48, 16)), ("alma", (36, 4)), ("2nephi", (3, 5)), ("3nephi", (3, 7)),
+                       ("alma", (26, 28)), ("2nephi", (3, 11)), ("helaman", (6, 24)), ("helaman", (16, 20)), ("alma", (26, 26))):
+            for s_ in get(bk, cv)[1]:
+                by_, kids_, _sp_ = sp._tree(s_)
+                for k_, r_ in w157_sites(by_, kids_).items():
+                    found_.add((bk, cv, " ".join([by_[j].form for j in sorted(by_) if j >= k_ and by_[j].upos != "PUNCT"][:5])))
+        want_ = {("helaman", (3, 33), "not into the church of"), ("alma", (48, 16), "not in the shedding of"),
+                 ("alma", (36, 4), "not of the temporal but"), ("alma", (36, 4), "not of the carnal mind"),
+                 ("2nephi", (3, 5), "not the Messiah but a"), ("3nephi", (3, 7), "not our slaves but our")}
+        assert found_ == want_, f"calibration: SEAM_W157 - the restating sites found ({sorted(found_)}) are not the class " \
+                                f"({sorted(want_)})"
+        for band in BANDS:
+            for bk, cv, pair_ in (("alma", (48, 16), "not in the shedding of blood but in doing good,"),
+                                  ("alma", (36, 4), "not of the temporal but of the spiritual,"),
+                                  ("alma", (36, 4), "not of the carnal mind but of God."),
+                                  ("3nephi", (3, 7), "not our slaves, but our brethren and partners of all our substance.")):
+                out_ = fr_run(bk, cv, band, "W157", True)
+                assert any(pair_ in x for x in out_), \
+                    f"calibration: SEAM_W157 - {bk} {cv} ({band}) must keep '{pair_}' on one line within the bound ({out_})"
+                assert all(line_syllables(x.split()) <= W102_SYL for x in out_ if pair_ in x), \
+                    f"calibration: SEAM_W157 - {bk} {cv} ({band}): the pair's line is past the bound ({out_})"
+            for bk, cv, not_, but_ in (("helaman", (3, 33), "not into the church of God", "but into the hearts"),
+                                       ("2nephi", (3, 5), "not the Messiah", "but a branch which")):
+                out_ = fr_run(bk, cv, band, "W157", True)
+                hold_ = [x for x in out_ if not_ in x]
+                assert hold_ and line_syllables(hold_[0].split()) > W102_SYL and but_ in hold_[0] \
+                    and not any(x.startswith((not_, but_)) for x in out_), \
+                    f"calibration: SEAM_W157 - {bk} {cv} ({band}) is past the bound: w134 (a), no line on the aside ({out_})"
+                if OUTER_ATU:
+                    assert (f"{bk} {cv[0]}:{cv[1]}", band) in OUTER_REVIEW, \
+                        f"calibration: SEAM_W157 - {bk} {cv} ({band}) has no complete-ATU seam past the bound: review"
+            for bk, cv in (("alma", (26, 28)), ("2nephi", (3, 11)), ("helaman", (6, 24)), ("helaman", (16, 20)), ("alma", (26, 26))):
+                assert fr_run(bk, cv, band, "W157", True) == fr_run(bk, cv, band, "W157", False), \
+                    f"calibration: SEAM_W157 must leave {bk} {cv} ({band}) as laid out without it"
+        for bk, cv, before in (("jacob", (4, 10), "not to counsel the Lord"), ("alma", (60, 36), "not for honor of the world"),
+                               ("helaman", (6, 24), "not according to the laws"), ("alma", (26, 26), "not with the intent")):
+            r_ = fr_seam(bk, cv, before)
+            assert r_ and all(x[1][0] is None and "stranded negator" in x[1][2][0] for x in r_), \
+                f"calibration: SEAM_W157 - {bk} {cv} '/ {before}' keeps the stranded-negator bar ({r_})"
+        # 3 Ne 3:7: the seam before the aside is S-c (fr_seam reads the verse as one 62-syllable line: past the bound, closed by
+        # w134 (a), not by the stranded-negator ruling); within the bound its 33-syllable line opens on the aside
+        r_ = fr_seam("3nephi", (3, 7), "not our slaves")
+        assert r_ and all(x[0] == {"S-c"} and x[1][0] is None and "w134 (a)" in x[1][2][0] for x in r_), \
+            f"calibration: SEAM_W157 - 3 Ne 3:7 '/ not our slaves' is S-c, closed past the bound by w134 (a) only ({r_})"
+        for band in BANDS:
+            out_ = fr_run("3nephi", (3, 7), band, "W157", True)
+            assert any(x.startswith("not our slaves, but our brethren") for x in out_), \
+                f"calibration: SEAM_W157 - 3 Ne 3:7 ({band}) opens its S-c line on the aside within the bound ({out_})"
+        print("calibration: SEAM_W157 passed - 6 restating sites found, no other; within the bound Alma 48:16, Alma 36:4 (both "
+              "pairs), 3 Ne 3:7 whole; past the bound Hel 3:33, 2 Ne 3:5 w134 (a), review; must-nots Alma 26:28, 2 Ne 3:11, "
+              "Hel 6:24, Hel 16:20, Alma 26:26 unchanged; stranded-negator bar kept at Jacob 4:10, Alma 60:36, Hel 6:24, Alma 26:26")
+        W157_LOG.clear()
     # The gate of 2026-12-06's engine misreads (atu-method ledger GATE_20261206_ENGINE_MISREADS; the trace and the fixes:
     # 2-evidence/gate-20261206-misreads-2026-12-06.md). With all twelve gated switches on, each rejected verse's class is
     # read: must-finds are the lines the lenses asked for (most of them the published lines); must-nots are verses the gate
@@ -11492,7 +11659,7 @@ def main():
             raise
         print(f"REACH MODE - CALIBRATION CONFLICT (a finding, not a pass; later calibrations not run): {e}")
     # the fold re-gate's three switches: rows a calibration probe left (under whatever CURRENT_VERSE it set) are not the run's
-    for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG):
+    for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -11569,6 +11736,11 @@ def main():
         rows = sorted({r for r in PSEUDO_LOG if r[0]}, key=str)
         (out_dir / "pseudo-coord.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_PSEUDO_COORD: the pseudo-pair weight reached {len(rows)} seams in {len({r[0] for r in rows})} verses")
+    if W157:
+        rows = sorted({r for r in W157_LOG if r[0]}, key=str)
+        (out_dir / "w157.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_W157: the restating corrective not ... but reached {len(rows)} seam-bands in {len({r[0] for r in rows})} "
+              f"verses (w157.txt)")
     if W108B:
         (out_dir / "w108b-review.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W108B_REVIEW if x[0]) if b == "oral"),
                                                   encoding="utf-8")
