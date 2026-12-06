@@ -80,7 +80,8 @@
     "SEAM_LINEEND_PREP": "1",
     "SEAM_W142": "1",
     "SEAM_W146": "1",
-    "SEAM_W164": "1"
+    "SEAM_W164": "1",
+    "SEAM_SPEECH_ADVCL": "1"
   },
   "holds": {
     "2nephi 16:1": "increment 1 interaction: the flags together give a layout none gave alone (PERC_ACL moves it alone) - kept at v5 until audited",

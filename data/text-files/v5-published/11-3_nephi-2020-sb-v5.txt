@@ -2785,7 +2785,8 @@ because it is expedient that I should go unto the Father for your sakes.
 And it came to pass that when Jesus had made an end of these sayings,
 he touched with his hand the disciples whom he had chosen, one by one,
 even until he had touched them all,
-and spake unto them as he touched them.
+and spake unto them
+as he touched them.
 
 18:37
 And the multitude heard not the words which he spake,
