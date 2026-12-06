@@ -6009,7 +6009,16 @@ def score(v, a, o, b, tys, s, i):
                                      " ".join(x.form for x in w1[-4:]), " ".join(x.form for x in w2[:4])))
                 return None, 0, [why_]
             # SEAM_BAR_ADDRESS_FIX2 (T): w128 (ii) / m105 - a bare topic stays with its resumption, below the outer bound
-            if BAR_ADDRESS_FIX2 and w1 and w2 and within_bound([x.form for x in w1 + w2]) and _bare_topic_side(w1, o, v):
+            bt_ = BAR_ADDRESS_FIX2 and w1 and w2 and within_bound([x.form for x in w1 + w2]) and _bare_topic_side(w1, o, v)
+            if bt_ == "pair" and not BAR_ADDRESS_PAIR_OPEN:
+                # unruled: held off the layout and, where that changes the verse, routed to review like OUTER_REVIEW /
+                # W142_REVIEW (bar_address_pair_review; never a [grammar] or [ruling] bar, so no barred-cut gate or w128
+                # must-find can cite it)
+                BAR_ADDRESS_PAIR_SEEN.add((CURRENT_VERSE or "", CURRENT_BAND or ""))
+                BAR_ADDRESS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "pair topic (review)", " ".join(x.form for x in w1[-4:]),
+                                     " ".join(x.form for x in w2[:4])))
+                return None, 0, ["[w128 (ii) applied to a pair topic: unruled, review]"]
+            if bt_ == "single":
                 BAR_ADDRESS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "bare topic", " ".join(x.form for x in w1[-4:]),
                                      " ".join(x.form for x in w2[:4])))
                 return None, 0, ["[w128 (ii), m105] a bare topic never ends a line alone: it stays with its resumption (And the Lamanites, / thus seeing)"]
@@ -9508,7 +9517,8 @@ def _bare_topic_side(w1, o, v):
     # members"), weighted alike by w48, and whether the whole series may stand before its resumption is a wiki question, not
     # code (atu-method's gate of 835a5b8; Mosiah 18:30 "yea, the place of Mormon, / the waters of Mormon, / the forest of
     # Mormon, / how beautiful are they"). w128 (ii) governs a single or paired topic's seam to its resumption
-    if sum(1 for c in kids_.get(int(d.id), []) if (by_[c].deprel or "").split(":")[0] in ("conj", "appos")) >= 2:
+    n_members = sum(1 for c in kids_.get(int(d.id), []) if (by_[c].deprel or "").split(":")[0] in ("conj", "appos"))
+    if n_members >= 2:
         return False
     if any(x.upos in ("VERB", "AUX") or (x.deprel or "").split(":")[0] in _ADDR_CLAUSAL for x in top):
         return False                    # w128 (i): the topic's line carries a predication of its own
@@ -9516,10 +9526,40 @@ def _bare_topic_side(w1, o, v):
         return False                    # the topic with its appositive on the line: two remnants, a gapped copular clause that
                                         # closes (w131; both lenses on 3 Ne 22:5 "and thy Redeemer, the Holy One of Israel--")
     gov = by_.get(int(d.head)) if d.head else None
-    return gov is not None and v.off.get(id(gov), -1) >= o
+    if gov is None or v.off.get(id(gov), -1) < o:
+        return False
+    # a pair topic (one conj / appos member: Alma 43:16 "the leader of the Nephites, or the man who ...") is no ruled case:
+    # w48's series exemption needs three members, a pair falls under FW-WT-PAIR's weights, and "or the man" may be a
+    # reformulation (LONE_REFORMULATION_MARKER); both lenses gave DOUBT (atu-method on 627e261) - review, m41
+    return "pair" if n_members == 1 else "single"
 
 
-CONJ_CLAUSE =os.environ.get("SEAM_CONJ_CLAUSE", "0") == "1"   # a conjunct with its own subject is a clause (1 Ne 1:6)
+BAR_ADDRESS_REVIEW = set()   # (verse, band): (T)'s pair-topic hold changed the layout - unruled, review (review-held.txt; m41)
+BAR_ADDRESS_PAIR_SEEN = set()   # (verse, band): (T) met a pair topic at some candidate seam
+BAR_ADDRESS_PAIR_OPEN = False   # the counterfactual: the pair topic's seams left to the default
+
+
+def bar_address_pair_review(lines, sents, band, out):
+    """(T)'s pair topic goes to review only where holding it changed the verse's layout: lay the verse out again with the pair
+    topic's seams left to the default (the review lists a trial adds are restored) and compare"""
+    global BAR_ADDRESS_PAIR_OPEN
+    if not (BAR_ADDRESS_FIX2 and (CURRENT_VERSE, band) in BAR_ADDRESS_PAIR_SEEN):
+        return False
+    keep_ = [set(s_) for s_ in (OUTER_REVIEW, W102_REVIEW, W102_REVIEW_BROAD, W108B_REVIEW, W142_REVIEW, FRAME_WHETHER, OUTER_SHUT)]
+    BAR_ADDRESS_PAIR_OPEN = True
+    try:
+        out_open = simulate(lines, sents, band)[0]
+    finally:
+        BAR_ADDRESS_PAIR_OPEN = False
+        for s_, k_ in zip((OUTER_REVIEW, W102_REVIEW, W102_REVIEW_BROAD, W108B_REVIEW, W142_REVIEW, FRAME_WHETHER, OUTER_SHUT), keep_):
+            s_.clear(); s_.update(k_)
+    if out_open != out:
+        BAR_ADDRESS_REVIEW.add((CURRENT_VERSE, band))
+        return True
+    return False
+
+
+CONJ_CLAUSE = os.environ.get("SEAM_CONJ_CLAUSE", "0") == "1"   # a conjunct with its own subject is a clause (1 Ne 1:6)
 CLAUSE_CONJ_NOW = False
 
 
@@ -14184,11 +14224,35 @@ def calibrate_new(get):
         # SEAM_BAR_ADDRESS_FIX2: atu-method's must-nots on part 1 (gates sec. 28), each a both-lens REJECT
         if BAR_ADDRESS_FIX2:
             res2_ = []
-            for bk, cv, lone in (("alma", (56, 29), "And the Lamanites,"), ("alma", (43, 16), "Now, the leader of the Nephites,")):
-                _l, _s, out = ba_out(bk, cv)
-                assert lone not in [ln.strip() for ln in out], \
-                    f"calibration: SEAM_BAR_ADDRESS_FIX2 (T) - {bk} {cv}'s bare topic '{lone}' ends a line alone ({out})"
-                res2_.append(f"T {bk} {cv[0]}:{cv[1]}")
+            _l, _s, out = ba_out("alma", (56, 29))
+            assert "And the Lamanites," not in [ln.strip() for ln in out], \
+                f"calibration: SEAM_BAR_ADDRESS_FIX2 (T) - Alma 56:29's bare topic 'And the Lamanites,' ends a line alone ({out})"
+            res2_.append("T alma 56:29")
+            # a pair topic is unruled: review (m41), never a ruled bar - Alma 43:16 lands on review with (T)'s review reason,
+            # and its published line is kept
+            BAR_ADDRESS_REVIEW.clear(); BAR_ADDRESS_PAIR_SEEN.clear()
+            lines43_, sents_, out = ba_out("alma", (43, 16))
+            bar_address_pair_review(lines43_, sents_, "oral", out)
+            pub_ = "Now, the leader of the Nephites, or the man who had been appointed to be the chief captain over the Nephites--"
+            assert ("alma 43:16", "oral") in BAR_ADDRESS_REVIEW, \
+                f"calibration: SEAM_BAR_ADDRESS_FIX2 - Alma 43:16's pair topic must go to review ({sorted(BAR_ADDRESS_REVIEW)})"
+            assert pub_ in [ln.strip() for ln in out], f"calibration: SEAM_BAR_ADDRESS_FIX2 - Alma 43:16's published line must be kept ({out})"
+            j_ = " ".join(out); o_ = len(al(j_[:j_.index("or the man who")]))
+            vv_ = Verse(out, sents_)
+            c_ = [(ty, s_, i_) for oo, ty, s_, i_ in vv_.cands if oo == o_]
+            span_ = next((p_, p_ + len(al(ln))) for p_, ln in zip([sum(len(al(x)) for x in out[:n_]) for n_ in range(len(out))], out)
+                         if p_ <= o_ < p_ + len(al(ln)))
+            why43_ = score(vv_, span_[0], o_, span_[1], *c_[0])[2] if c_ else ["(no seam)"]
+            assert why43_ == ["[w128 (ii) applied to a pair topic: unruled, review]"], \
+                f"calibration: SEAM_BAR_ADDRESS_FIX2 - Alma 43:16's reason must be the unruled review reason ({why43_})"
+            res2_.append("REVIEW alma 43:16")
+            # review only where holding the pair changes the layout: 2 Ne 19:12 "The Syrians before and the Philistines behind;
+            # and they shall devour" meets a pair topic, but its lines are the same either way - no review
+            BAR_ADDRESS_PAIR_SEEN.clear()
+            lines_, sents_, out = ba_out("2nephi", (19, 12))
+            assert ("2nephi 19:12", "oral") in BAR_ADDRESS_PAIR_SEEN and not bar_address_pair_review(lines_, sents_, "oral", out), \
+                f"calibration: SEAM_BAR_ADDRESS_FIX2 - 2 Ne 19:12's pair topic changes nothing and must not go to review ({out})"
+            res2_.append("REVIEW-not 2nephi 19:12")
             _l, _s, out = ba_out("mosiah", (2, 9))
             assert "assembled yourselves together, / you that can hear" in " / ".join(out), \
                 f"calibration: SEAM_BAR_ADDRESS_FIX2 (M) - Mosiah 2:9's member 'you that can hear' must open its own line ({out})"
@@ -15961,7 +16025,7 @@ def main():
     for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG, W144_REVIEW,
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -15981,6 +16045,7 @@ def main():
             for cv, lines in pub.items():
                 globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{book} {cv[0]}:{cv[1]}"
                 out, added = simulate(lines, p.get(cv, []), band)
+                bar_address_pair_review(lines, p.get(cv, []), band, out)   # SEAM_BAR_ADDRESS_FIX2 (T): a pair topic - review
                 if W142:              # SEAM_W142: a review verb's object broken from its with-phrase - review (m41)
                     w142_review_check(out, p.get(cv, []), band)
                 # SEAM_W143: a w159 row is flagged only where the switch changes the verse's lines (the weight is logged on
@@ -16033,7 +16098,7 @@ def main():
     (out_dir / "review-broad.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W102_REVIEW_BROAD if x[0]) if b == "oral"), encoding="utf-8")
     (out_dir / "review-held.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W102_REVIEW | W108B_REVIEW | OUTER_REVIEW
                                                                                   | {(r[0], r[1]) for r in FRAME_WHETHER}
-                                                                                  | W142_REVIEW if x[0]) if b == "oral"), encoding="utf-8")
+                                                                                  | W142_REVIEW | BAR_ADDRESS_REVIEW if x[0]) if b == "oral"), encoding="utf-8")
     if W135:
         rows = sorted({r for r in W135_LOG if r[0]}, key=str)
         (out_dir / "w135-log.txt").write_text("\n".join("\t".join(map(str, r)) for r in rows) + "\n", encoding="utf-8")
