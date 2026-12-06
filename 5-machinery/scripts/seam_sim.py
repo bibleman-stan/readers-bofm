@@ -6977,7 +6977,11 @@ def calibrate_new(get):
                 # w121 (b): Alma 9:18's 'I say unto you / that if ye persist' is indirect speech - weighed, no longer barred
                 assert not barred, f"calibration: SEAM_W121 - {bk} {cv} '{l1_end} /' (indirect speech) must not be barred ({hits})"
                 continue
-            assert hits and barred == want, f"calibration: SEAM_QUOTE {bk} {cv} '{l1_end} /' must {'stay barred' if want else 'be exempt'} ({hits})"
+            # bar_audit lists only barred / floor / no-seam boundaries, never a weighed seam: 'exempt' is 'not barred' (an empty
+            # list included - on the parse audit's corrected 1 Ne 1:13 the quote seam exists and is weighed, where the live
+            # parse opened no seam there at all)
+            assert (hits and barred) if want else not barred, \
+                f"calibration: SEAM_QUOTE {bk} {cv} '{l1_end} /' must {'stay barred' if want else 'be exempt'} ({hits})"
         # v3 (atu-method's verdict on v2): a lift must actually LICENSE a break - Mosiah 12:37 "Now Abinadi said
         # unto them, / Have ye done all this?" - and the four known-bads must not lift at all: Alma 21:6 (person is
         # the speaker's, under a thou subject), Alma 5:50 (frame verb after the break), Ether 8:24 (a complementizer
