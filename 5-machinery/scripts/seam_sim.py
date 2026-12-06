@@ -6111,6 +6111,10 @@ def calibrate_new(get):
             r_ = w121_at(bk_, cv_, before_, at__)
             assert r_ and all(x[0] is not None and any("(w121 (b)" in w for w in x[2]) for x in r_), \
                 f"calibration: SEAM_W121 - {bk_} {cv_} '/ {at__}' must be weighed under the indirect-speech join-default ({r_})"
+        # 1 Ne 3:5: a SHORT content clause joins under w121 (b), and its witness (Skousen) joins "saying it is a hard thing …".
+        # The published "saying /" break is the generator's INPUT break, which the engine never re-examines
+        # (UNLICENSED_INPUT_BREAK's mechanism), so W121 weighs the seam (asserted above) but cannot join the line: the join
+        # waits on that class, not on this switch. No layout assertion here (it would test the input, not W121)
         r_ = w121_at("alma", (7, 17), "I know ", "that ye believe them")
         assert r_ and all(x[0] is None for x in r_), f"calibration: SEAM_W121 - Alma 7:17 'I know / that' (cognition) must stay barred ({r_})"
     # SEAM_M119_BECAUSE: 3 Ne 10:15 '/ because they testified' is an m119 site; Mosiah 8:13 'look / for that' stays a particle
