@@ -6930,6 +6930,32 @@ OUTER_CONTENT = os.environ.get("SEAM_OUTER_CONTENT", "0") == "1"
 OUTER_CONTENT_LOG = set()  # (verse, band, shape, governor / head, first word): a bar that stood aside past the bound
 OC_LEAN_TAG = "[outer-content lean]"
 OC_REL_LEAN = int(os.environ.get("SEAM_OUTER_CONTENT_LEAN", "2"))   # w87 (b)'s defining lean ([ours] stand-in, as W99_LEAN)
+# SEAM_OUTER_CONTENT2 (default off; part 2, atu-method gate sec. 29 on the shipped switch's 38 unheld verses): it only NARROWS
+# SEAM_OUTER_CONTENT - with it off the shipped behaviour is byte-identical.
+#   Q1 (unanimous; atu-method's design, a POSITIVE list): (a) releases only the governors the canon names - speech frames
+#       (w121 (b): the engine's SPEECH_VERBS) and the w124 (a) core thought set OC2_THOUGHT, FW-BAR-COMP: "Carlson-2001
+#       §2.4.2 segments cognitive predicates, *think, believe, know* among them", with *suppose* from FW-BAR-COMP's 1 Ne 4:28
+#       ("two content clauses of a thought verb, under w121 (b) and w124 (a)"). Everything else - perception (Alma 12:28 "saw
+#       / that", Alma 45:10 "I perceive / that", Mosiah 22:15 and 1 Ne 18:25 "found / that"), show (1 Ne 1:20, 3 Ne 10:18),
+#       remember (2 Ne 31:4), understand, fear - "The clausal-object bar above still covers every other clausal object"
+#       until the wiki rules
+#   Q2: a clause-final wh-relative stays a seam past the bound even when w47 cannot class it; (b) keeps the bar (or the
+#       review route) for a head led by a demonstrative or such / same determiner (w47's defining cue, w88's review: Alma
+#       37:44 "this compass", Alma 58:3 "those parts", Hel 6:26 "that same being"), a which + noun relative (w88: Alma 61:8
+#       "which maintenance"), a relative inside a so ... that correlative, which does not end its clause (Hel 3:25,
+#       w156_straddle), and a third stacked relative in one noun phrase (w84's series: Alma 27:22)
+#   frames: a released seam is refused where a part holds a fronted adverbial clause whose head lies after the part (a line
+#       ending on a fronted frame: Alma 52:8 "for as the Lamanites had taken many prisoners, /"), or where the first part
+#       holds the a73 frame marker with a fronted circumstance while the clause it frames runs on past the seam (w98 (f):
+#       formula and circumstance are one frame with their clause - Mosiah 22:15, 3 Ne 10:18)
+#   guard: guard_veto's V3 window scores an added break with the past-bound flag split_line used when it took that break
+#       (_OC2_PAST), so one seam cannot read open in the trial and barred in V3 (2 Ne 6:4)
+OUTER_CONTENT2 = os.environ.get("SEAM_OUTER_CONTENT2", "0") == "1"
+OC2_THOUGHT = {"think", "believe", "know", "suppose"}   # w124 (a)'s core thought set (FW-BAR-COMP; 1 Ne 4:28 for suppose)
+OC2_DEM = ("this", "that", "these", "those", "such", "same")   # w47's head cue (its first list, with this): a closed class
+_OC2_PAST = {}             # (verse, band, offset) -> the past-bound flag split_line used when it took the break there
+#                            (underscored: _guard_snapshot restores every upper-case dict after a trial, which would erase
+#                            the trial's rows before guard_veto's V3 reads them)
 
 
 def _oc_sub(k, kids, seen=None):
@@ -6949,6 +6975,8 @@ def oc_content(t, gov, by, kids, i, rels=("ccomp",), marks=("that", "whether", "
         return False
     if (gov.lemma or "").lower() not in (SPEECH_VERBS | SAYKNOW | set(PERCEPTION)):
         return False
+    if OUTER_CONTENT2 and (gov.lemma or "").lower() not in (SPEECH_VERBS | OC2_THOUGHT):
+        return False                    # SEAM_OUTER_CONTENT2 (Q1): the canon's speech and core thought governors only
     if any((by[c].deprel or "").split(":")[0] == "xcomp" for c in kids.get(int(gov.id), [])):
         return False                    # see fit that: an open complement of the verb's own, not a content frame
     k = int(t.id)
@@ -6977,6 +7005,8 @@ def oc_rel_final(t, gov, by, kids):
     if not any((by[j].form or "").lower() in (sp.REL_PRON - {"that"})
                or ((by[j].form or "").lower().startswith("where") and len(by[j].form or "") > 5) for j in sub if j < k):
         return False
+    if OUTER_CONTENT2 and not oc2_rel_ok(t, gov, by, kids, sub):
+        return False
     hi = max(sub)
     r_ = lambda x: (by[x].deprel or "").split(":")[0]
     c = int(gov.id)
@@ -6990,6 +7020,38 @@ def oc_rel_final(t, gov, by, kids):
         if r_(ch) in W87B_CLAUSE_OWN and ch > hi:
             own -= set(_oc_sub(ch, kids))
     return not any(j > hi and j in by and by[j].upos != "PUNCT" for j in own)
+
+
+def oc2_rel_ok(t, gov, by, kids, sub):
+    """SEAM_OUTER_CONTENT2 (Q2): False where (b) keeps the relative's bar - a head led by a demonstrative / such / same
+    determiner (or one of them standing as the head), a which + noun relative (the relative word a determiner), a relative
+    inside a so ... that correlative (the seam before it divides the pair: w156_straddle), a third relative stacked in the
+    head's noun phrase (two relatives of that phrase already before it)."""
+    k, g = int(t.id), int(gov.id)
+    if (gov.form or "").lower() in OC2_DEM or any((by[c].form or "").lower() in OC2_DEM and (by[c].deprel or "").split(":")[0] == "det"
+                                                  for c in kids.get(g, [])):
+        return False
+    if any((by[j].deprel or "").split(":")[0] == "det" and (by[j].form or "").lower() in (sp.REL_PRON - {"that"})
+           for j in sub if j < k):
+        return False
+    first = min(sub)
+    if w156_straddle(first, by, kids):
+        return False
+    np_ = set(_oc_sub(g, kids)) - set(sub)
+
+    def stacked(j):
+        # a relative of the head's own phrase, not one nested inside an earlier relative (Ether 8:15's "who also sought
+        # power" is inside "which were given by them of old": it is no second relative of "the oaths")
+        x, seen = j, set()
+        while by[x].head and int(by[x].head) in by and int(by[x].head) != g and x not in seen:
+            seen.add(x)
+            x = int(by[x].head)
+            if "relcl" in (by[x].deprel or ""):
+                return False
+        return True
+    if sum(1 for j in np_ if j < first and "relcl" in (by[j].deprel or "") and stacked(j)) >= 2:
+        return False
+    return True
 
 
 def oc_or_member(t, gov, by, kids):
@@ -7034,6 +7096,73 @@ def _oc_frame_cut(v, pieces):
             if all(id(by_[j]) in left_ids for j in _oc_sub(int(x.id), kids_) if j in by_ and by_[j].upos != "PUNCT"):
                 return True
     return False
+
+
+def oc2_frame_bad(v, a, o, b):
+    """SEAM_OUTER_CONTENT2: why a released seam at o in [a, b) breaks a frame, or None.
+      (i) a part holds a fronted adverbial clause (advcl, wholly in the part, before its head) whose head lies after the part:
+          the part ends on a frame cut from its clause (Alma 52:8 "…; for as the Lamanites had taken many prisoners, /");
+      (ii) the first part holds the a73 frame marker and a fronted circumstance - an advcl hung on the frame verb, or an advcl
+          / obl before the framed clause's own head - while the framed clause runs on past the seam (w98 (f): formula and
+          circumstance are one frame, never left without their clause: Mosiah 22:15 "it came to pass when the Lamanites
+          had found / that …, that they sent"; 3 Ne 10:18 "it came to pass that in the ending of the thirty and fourth year,
+          behold, I will show unto you / that the people …")."""
+    trees = {}
+    for s_ in v.sents:
+        by_, kids_, _sp = sp._tree(s_)
+        for y in s_:
+            trees[id(y)] = (by_, kids_)
+    r_ = lambda by_, j: (by_[j].deprel or "").split(":")[0]
+    end_ = len(al(" ".join(v.lines)))
+    for pa, pb in ((a, o), (o, b)):
+        ids = {id(t) for t in v.toks(pa, pb)}
+        after = {id(t) for t in v.toks(pb, end_)}
+        for x in v.toks(pa, pb):
+            if id(x) not in trees or not str(x.id).isdigit():
+                continue
+            by_, kids_ = trees[id(x)]
+            if r_(by_, int(x.id)) != "advcl":
+                continue
+            hd = by_.get(int(x.head)) if x.head and str(x.head).isdigit() else None
+            if hd is None or int(hd.id) < int(x.id) or id(hd) not in after:
+                continue
+            if all(id(by_[j]) in ids for j in _oc_sub(int(x.id), kids_) if j in by_ and by_[j].upos != "PUNCT"):
+                return f"(i) the part ends on the fronted frame '{x.form}' (its head '{hd.form}' after the part)"
+    left = {id(t) for t in v.toks(a, o)}
+    for F in v.toks(a, o):
+        if id(F) not in trees or not str(F.id).isdigit():
+            continue
+        by_, kids_ = trees[id(F)]
+        # the a73 frame marker "(it) came / shall come to pass": _frame_verb's test, the "it" read as expletive or subject
+        # (the parse gives either: Mosiah 22:15 has "it" nsubj)
+        if (F.lemma or "").lower() == "pass" or not (_frame_verb(F, by_, kids_) or (
+                (F.lemma or "").lower() == "come"
+                and any((by_[c].form or "").lower() == "it" and r_(by_, c) in ("expl", "nsubj") for c in kids_.get(int(F.id), []))
+                and any(r_(by_, c) == "xcomp" and (by_[c].lemma or "").lower() == "pass" for c in kids_.get(int(F.id), [])))):
+            continue
+        fk = int(F.id)
+        holders = [fk] + [c for c in kids_.get(fk, []) if (by_[c].lemma or "").lower() == "pass"]
+        framed = [c for h in holders for c in kids_.get(h, []) if r_(by_, c) in ("ccomp", "csubj") and c > fk]
+        circ = [c for h in holders for c in kids_.get(h, []) if r_(by_, c) == "advcl" and c > fk]
+        rfirst = next((t for t in v.toks(o, b) if t.upos != "PUNCT"), None)
+        for C in framed:
+            circ += [c for c in kids_.get(C, []) if r_(by_, c) in ("advcl", "obl") and fk < c < C]
+            csub = [j for j in _oc_sub(C, kids_) if j in by_ and by_[j].upos != "PUNCT"]
+            if all(id(by_[j]) in left for j in csub):
+                continue                # the framed clause closes before the seam
+            # the frame is left without its clause where the framed clause's predicate is past the seam, or where the seam
+            # opens the framed clause's own content clause (the frame's event: 3 Ne 10:18) - not where only a trailing
+            # relative or adjunct of a clause whose predicate is on the line is cut (Helaman 9:10 "/ who had been slain")
+            opens_content = rfirst is not None and str(rfirst.id).isdigit() and by_.get(int(rfirst.id)) is rfirst and any(
+                r_(by_, c) in ("ccomp", "csubj") and min(j for j in _oc_sub(c, kids_) if by_[j].upos != "PUNCT") == int(rfirst.id)
+                for c in kids_.get(C, []))
+            if id(by_[C]) in left and not opens_content:
+                continue
+            for x in circ:
+                xs = [j for j in _oc_sub(x, kids_) if j in by_ and by_[j].upos != "PUNCT"]
+                if x < C and xs and id(by_[min(xs)]) in left:     # the circumstance opens on the frame's line (whole or cut)
+                    return f"(ii) the frame and its circumstance '{by_[x].form}' leave the framed clause '{by_[C].form}'"
+    return None
 
 
 def oc_released(w):
@@ -7776,6 +7905,13 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             OUTER_SHUT.add((CURRENT_VERSE, CURRENT_BAND, o))
             OUTER_WHY[(CURRENT_VERSE, CURRENT_BAND, o)] = "SEAM_OUTER_CONTENT: a part would fall in the word proxy's band"
             continue
+        if OUTER_CONTENT and OUTER_CONTENT2 and outer_past and any(oc_released(w) for w in why):
+            fb_ = oc2_frame_bad(v, a, o, b)
+            if fb_:
+                # SEAM_OUTER_CONTENT2: a released seam never leaves a frame without its clause (w98 (f), FW-SIZE-OUTER)
+                OUTER_SHUT.add((CURRENT_VERSE, CURRENT_BAND, o))
+                OUTER_WHY[(CURRENT_VERSE, CURRENT_BAND, o)] = f"SEAM_OUTER_CONTENT2: {fb_}"
+                continue
         if frame_end:
             sc -= A73_PEN; why = why + [f"[default a73, w66 (1)] the line ends on the frame (-{A73_PEN})", "W57D_KEEP"]
         n1 = len([x for x in v.toks(a, o) if x.upos != "PUNCT"]); n2 = len([x for x in v.toks(o, b) if x.upos != "PUNCT"])
@@ -7826,6 +7962,8 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             OUTER_REVIEW.add((CURRENT_VERSE, CURRENT_BAND))   # FW-SIZE-OUTER: no complete-ATU seam - review, layout kept
         return [(a, b, None)]
     (_k, o, sc, why, s, i, tys) = best
+    if OUTER_CONTENT2:
+        _OC2_PAST[(CURRENT_VERSE, CURRENT_BAND, o)] = outer_past   # guard_veto's V3 reads the flag this break was taken under
     d57 = w57d_decide(sc, p, why, tys, text_words, band) if W57D != "0" else "score"
     if d57 == "skip":
         return split_line(v, a, b, band, depth, skip | {o})
@@ -9120,7 +9258,16 @@ def guard_veto(lines, sents, k, o, out0, outj, revj, join_default=False, pair=Fa
                 nosa.append(x)
                 continue
             FORBID.clear()
-            sc_, _r, why = score(v, a_, x, b_, *c[0])
+            # SEAM_OUTER_CONTENT2: the window is scored under the past-bound flag split_line took this break with (_OC2_PAST),
+            # so a seam released past the bound in the trial is not read as barred here (2 Ne 6:4's fixture)
+            past_ = OUTER_CONTENT and OUTER_CONTENT2 and _OC2_PAST.get((CURRENT_VERSE, CURRENT_BAND, x), False)
+            if past_:
+                globals()["W135_PAST"] = True
+            try:
+                sc_, _r, why = score(v, a_, x, b_, *c[0])
+            finally:
+                if past_:
+                    globals()["W135_PAST"] = False
             if sc_ is None:
                 bad.append(f"@{x} barred: {(why[0] if why else '')[:80]}")
             if "S-a" not in c[0][0]:
@@ -13165,6 +13312,8 @@ def calibrate_new(get):
                                  ("1nephi", (13, 28), "which is the book of the Lamb of God"),
                                  ("1nephi", (10, 14), "or come to the knowledge of the true Messiah"),
                                  ("1nephi", (18, 25), "that there were beasts")):
+            if OUTER_CONTENT2 and (bk_, cv_) == ("1nephi", (18, 25)):
+                continue        # SEAM_OUTER_CONTENT2 (Q1): find is a perception verb - its must-not below replaces this find
             out_ = fr_run(bk_, cv_, "oral", "OUTER_CONTENT", True)
             assert any(x.startswith(start_) for x in out_), \
                 f"calibration: SEAM_OUTER_CONTENT - {bk_} {cv_[0]}:{cv_[1]} (oral) must split at '/ {start_}' ({out_})"
@@ -13192,6 +13341,55 @@ def calibrate_new(get):
         OUTER_CONTENT_LOG.clear()
         OUTER_SHUT.clear()
         OUTER_WHY.clear()
+    # SEAM_OUTER_CONTENT2 (part 2; atu-method gate sec. 29). MUST-NOT, oral band, each a break the shipped switch takes and
+    # FIX2 must not: Q1 (only speech and the core thought set release) Alma 12:28 "then he saw / that", Alma 45:10 "I perceive
+    # / that", 1 Ne 18:25 "/ that there were beasts" (find), 2 Ne 31:4 "remember / that I have spoken" (remember: held until the
+    # wiki rules); Q2 (the relative keeps its bar) Alma 37:44 "this compass, / which would
+    # point", Alma 58:3 "those parts of the land / which we had regained", Hel 6:26 "that same being / who did entice", Alma 61:8
+    # "/ which maintenance he supposeth", Hel 3:25 "the blessings / which were poured out" (inside so ... that), Alma 27:22
+    # "the land Bountiful, / which is on the south" (a third stacked relative); frames: Mosiah 22:15 "/ that the people of Limhi"
+    # and 3 Ne 10:18 "/ that the people of Nephi" (the frame-line test checked on its own, not only through Q1), Alma 52:8
+    # "/ who fell into his hands" (a line ending on the fronted "for as" frame). Each must-not is asserted taken with FIX2 off,
+    # so it tests the switch. MUST-KEEP: a released layout gated in sec. 29 is unchanged - Ether 8:15 (relatives), and the
+    # (a) releases whose governor is on the positive list: 1 Ne 17:33 (suppose), 3 Ne 12:20, Alma 10:22, Mosiah 15:28 (say)
+    if OUTER_CONTENT and OUTER_CONTENT2 and OUTER_ATU:
+        for bk_, cv_, start_ in (("alma", (12, 28), "that it was expedient"), ("alma", (45, 10), "that this very people"),
+                                 ("1nephi", (18, 25), "that there were beasts"), ("alma", (37, 44), "which would point unto them"),
+                                 ("alma", (58, 3), "which we had regained"), ("helaman", (6, 26), "who did entice our first"),
+                                 ("alma", (61, 8), "which maintenance he supposeth"), ("helaman", (3, 25), "which were poured out"),
+                                 ("alma", (27, 22), "which is on the south of the land Bountiful"),
+                                 ("mosiah", (22, 15), "that the people of Limhi"), ("3nephi", (10, 18), "that the people of Nephi"),
+                                 ("alma", (52, 8), "who fell into his hands"),
+                                 ("2nephi", (31, 4), "that I have spoken unto you concerning that prophet")):
+            off_ = fr_run(bk_, cv_, "oral", "OUTER_CONTENT2", False)
+            assert any(x.startswith(start_) for x in off_), \
+                f"calibration: SEAM_OUTER_CONTENT2 - {bk_} {cv_[0]}:{cv_[1]} must split at '/ {start_}' with FIX2 off (the " \
+                f"must-not no longer tests the switch: {off_})"
+            on_ = fr_run(bk_, cv_, "oral", "OUTER_CONTENT2", True)
+            assert not any(x.startswith(start_) for x in on_), \
+                f"calibration: SEAM_OUTER_CONTENT2 - {bk_} {cv_[0]}:{cv_[1]} must not split at '/ {start_}' ({on_})"
+        # the frame-line test on its own: Mosiah 22:15 and 3 Ne 10:18 laid out as one line, the released seam refused by it
+        for bk_, cv_, before_ in (("mosiah", (22, 15), "that the people of Limhi"), ("3nephi", (10, 18), "that the people of Nephi")):
+            lines_, sents_ = get(bk_, cv_)
+            j_ = " ".join(lines_)
+            v_ = Verse([j_], sents_)
+            o_ = len(al(j_[:j_.index(before_)]))
+            why_ = oc2_frame_bad(v_, 0, o_, len(al(j_)))
+            assert why_ and why_.startswith("(ii)"), \
+                f"calibration: SEAM_OUTER_CONTENT2 - the frame-line test must refuse {bk_} {cv_[0]}:{cv_[1]} '/ {before_}' ({why_})"
+        for bk_, cv_ in (("ether", (8, 15)), ("mosiah", (15, 28)), ("1nephi", (17, 33)), ("3nephi", (12, 20)), ("alma", (10, 22))):
+            for band in BANDS:
+                assert fr_run(bk_, cv_, band, "OUTER_CONTENT2", True) == fr_run(bk_, cv_, band, "OUTER_CONTENT2", False), \
+                    f"calibration: SEAM_OUTER_CONTENT2 must keep {bk_} {cv_[0]}:{cv_[1]}'s gated layout ({band})"
+        for x in [x for x in OUTER_REVIEW if x[0] in ("alma 12:28", "alma 45:10", "1nephi 18:25", "alma 37:44", "alma 58:3",
+                                                      "helaman 6:26", "alma 61:8", "helaman 3:25", "alma 27:22", "mosiah 22:15",
+                                                      "3nephi 10:18", "alma 52:8", "ether 8:15", "mosiah 15:28",
+                                                      "2nephi 31:4", "1nephi 17:33", "3nephi 12:20", "alma 10:22")]:
+            OUTER_REVIEW.discard(x)      # calibration probes leave no review rows
+        OUTER_CONTENT_LOG.clear()
+        OUTER_SHUT.clear()
+        OUTER_WHY.clear()
+        _OC2_PAST.clear()
     # SEAM_GAP_FLOOR (FW-TEST-FWD m37 (b)). Must-find: 4 Ne 1:14 "and also the seventy and second year" (one remnant, year
     # conj>passed) opens no line; 1 Ne 19:24 "as well as your brethren from whom ye have been broken off" (one remnant, brethren
     # conj>ye past "have"; heavy only by its trailing relative) opens no line. Must-not: 2 Ne 15:20's gapped conjoins with two
@@ -16020,7 +16218,8 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"),
+                           ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
