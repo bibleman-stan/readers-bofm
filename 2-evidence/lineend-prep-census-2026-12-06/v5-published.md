@@ -1,0 +1,535 @@
+## v5: 503 line ends on a preposition-like word
+
+- ADV_FORM / OTHER: 216
+- ADV_FORM / RNR: 78
+- ADV_FORM / sentence-end: 11
+- NO_OBJ / OTHER: 11
+- NO_OBJ / RNR: 3
+- OBJ_LATER_CASE: 1
+- OWN_OBJ: 2
+- PRT / OTHER: 125
+- PRT / RNR: 38
+- PRT / sentence-end: 8
+- STRANDED: 10
+
+### OBJ_LATER_CASE (1)
+
+- Alma 13:3 [-] with ADP case > redemption own=['according'] BAR :: th that holy calling which was prepared with, / and according to, a preparatory redempti
+
+### NO_OBJ (14)
+
+- 1 Ne 19:12 [OTHER] upon ADP obl > wrought :: of the isles of the sea shall be wrought upon / by the Spirit of God,
+- 2 Ne 2:13 [OTHER] upon ADP obl > acted :: nor to be acted upon; / wherefore, all things must have vanished
+- 2 Ne 2:26 [OTHER] upon ADP obl > acted :: and not to be acted upon, / save it be by the punishment of the law 
+- 3 Ne 13:8 [OTHER] of ADP obl > need :: ur Father knoweth what things ye have need of / before ye ask him.
+- 3 Ne 19:14 [OTHER] about ADP obl > encircled :: And behold, they were encircled about / as if it were by fire;
+- 3 Ne 6:3 [OTHER] upon ADP obl > subsist :: with their labors, wherewith to subsist upon; / and thus they did establish peace in all
+- Alma 10:19 [OTHER] upon ADP obl > confer :: having no one to confer it upon, / causing that this people should be gover
+- Mosiah 11:11 [OTHER] upon ADP obl > rest :: y might rest their bodies and their arms upon / while they should speak lying and vain w
+- Mosiah 28:10 [OTHER] upon ADP obl > confer :: Mosiah had no one to confer the kingdom upon, / for there was not any of his sons who wo
+- Mosiah 29:35 [OTHER] under ADP obl > labored :: hem all the disadvantages they labored under, / by having an unrighteous king to rule ov
+- Mosiah 4:8 [OTHER] of ADP obl > spoken :: alvation save this which hath been spoken of; / neither are there any conditions whereby
+- 1 Ne 8:27 [RNR] at ADP obl > come BAR :: g their fingers towards those who had come at / and were partaking of the fruit.
+- 3 Ne 10:13 [RNR] upon ADP obl > fallen :: neither were they fallen upon / and crushed to death;
+- Moroni 6:4 [RNR] upon ADP obl > wrought :: and were wrought upon / and cleansed by the power of the Holy Gh
+
+### OWN_OBJ (2)
+
+- Alma 21:22 [-] in ADP acl:relcl > place own=['they', 'were'] :: ir desires, in whatsoever place they were in, / if it were in the land which was under t
+- Mosiah 18:9 [-] in ADP acl:relcl > places own=['that', 'ye', 'may', 'be'] ::  things, and in all places that ye may be in, / even until death,
+
+### PRT (171)
+
+- 1 Ne 12:4 [OTHER] up ADP compound:prt > broken :: lains of the earth, that they were broken up; / and I saw many cities that they were sun
+- 1 Ne 13:30 [OTHER] up ADP compound:prt > lifted :: rth out of captivity, and have been lifted up / by the power of God above all other nati
+- 1 Ne 13:5 [OTHER] down ADP compound:prt > bindeth :: and bindeth them down, / and yoketh them with a yoke of iron,
+- 1 Ne 14:17 [OTHER] out ADP compound:prt > poured :: ay cometh that the wrath of God is poured out / upon the mother of harlots, which is the
+- 1 Ne 15:16 [OTHER] in ADP compound:prt > grafted :: they shall be grafted in, / being a natural branch of the olive tree
+- 1 Ne 18:17 [OTHER] down ADP compound:prt > brought :: they were brought down, / yea, even upon their sick-beds.
+- 1 Ne 19:16 [OTHER] in ADP compound:prt > gather :: are of the house of Israel, will I gather in, / saith the Lord, according to the words o
+- 1 Ne 19:24 [OTHER] off ADP compound:prt > broken :: a branch who have been broken off; / hear ye the words of the prophet, which 
+- 1 Ne 19:24 [OTHER] off ADP compound:prt > broken :: r brethren from whom ye have been broken off; / for after this manner has the prophet wr
+- 1 Ne 22:22 [OTHER] up ADP compound:prt > built :: kingdom of the devil, which shall be built up / among the children of men, which kingdom
+- 1 Ne 4:2 [OTHER] up ADP compound:prt > go :: Therefore let us go up; / let us be strong like unto Moses;
+- 1 Ne 4:3 [OTHER] up ADP compound:prt > go :: Let us go up; / the Lord is able to deliver us, even as 
+- 1 Ne 4:4 [OTHER] up ADP compound:prt > follow :: nevertheless they did follow me up / until we came without the walls of Jerus
+- 1 Ne 8:30 [OTHER] down ADP compound:prt > fell :: until they came forth and fell down / and partook of the fruit of the tree.
+- 1 Ne 8:37 [OTHER] off ADP compound:prt > cast :: and not cast them off; / yea, my father did preach unto them.
+- 2 Ne 10:20 [OTHER] off ADP compound:prt > cast :: for we are not cast off; / nevertheless, we have been driven out of
+- 2 Ne 10:22 [OTHER] off ADP compound:prt > broken :: emembereth all them who have been broken off, / wherefore he remembereth us also.
+- 2 Ne 12:11 [OTHER] down ADP compound:prt > bowed :: d the haughtiness of men shall be bowed down, / and the Lord alone shall be exalted in t
+- 2 Ne 12:12 [OTHER] up ADP compound:prt > lifted :: and upon every one who is lifted up, / and he shall be brought low.
+- 2 Ne 12:13 [OTHER] up ADP compound:prt > lifted :: for they are high and lifted up; / and upon all the oaks of Bashan;
+- 2 Ne 15:5 [OTHER] to ADP compound:prt > go :: And now go to; / I will tell you what I will do to my vin
+- 2 Ne 15:5 [OTHER] up ADP compound:prt > eaten :: and it shall be eaten up; / and I will break down the wall thereof,
+- 2 Ne 16:1 [OTHER] up ADP compound:prt > lifted :: sitting upon a throne, high and lifted up, / and his train filled the temple.
+- 2 Ne 18:8 [OTHER] over ADP compound:prt > go :: he shall overflow and go over, / he shall reach even to the neck;
+- 2 Ne 1:17 [OTHER] out ADP compound:prt > come :: your hearts the Lord your God should come out / in the fulness of his wrath upon you,
+- 2 Ne 20:15 [OTHER] up ADP compound:prt > lift :: ld shake itself against them that lift it up, / or as if the staff should lift up itself
+- 2 Ne 20:33 [OTHER] down ADP compound:prt > hewn ::  the high ones of stature shall be hewn down; / and the haughty shall be humbled.
+- 2 Ne 21:13 [OTHER] off ADP compound:prt > cut :: nd the adversaries of Judah shall be cut off; / Ephraim shall not envy Judah,
+- 2 Ne 23:14 [OTHER] up ADP compound:prt > taketh :: and as a sheep that no man taketh up; / and they shall every man turn to his own
+- 2 Ne 23:15 [OTHER] through ADP compound:prt > thrust :: ry one that is proud shall be thrust through; / yea, and every one that is joined to the
+- 2 Ne 25:21 [OTHER] down ADP compound:prt > handed ::  shall be kept and preserved, and handed down / unto my seed, from generation to generat
+- 2 Ne 26:4 [OTHER] up ADP compound:prt > burn :: the day that cometh shall burn them up, / saith the Lord of Hosts,
+- 2 Ne 26:5 [OTHER] up ADP compound:prt > swallow :: he depths of the earth shall swallow them up, / saith the Lord of Hosts;
+- 2 Ne 27:8 [OTHER] up ADP compound:prt > sealed :: e, because of the things which are sealed up, / the things which are sealed shall not be
+- 2 Ne 28:12 [OTHER] up ADP compound:prt > lifted :: and their churches are lifted up; / because of pride they are puffed up.
+- 2 Ne 30:2 [OTHER] off ADP compound:prt > cast :: he Jews as will not repent shall be cast off; / for the Lord covenanteth with none save 
+- 2 Ne 3:5 [OTHER] off ADP compound:prt > broken :: iah, but a branch which was to be broken off, / nevertheless, to be remembered in the co
+- 2 Ne 7:2 [OTHER] up ADP compound:prt > dried :: ish to stink because the waters are dried up, / and they die because of thirst.
+- 2 Ne 9:28 [OTHER] aside ADP compound:prt > set :: for they set it aside, / supposing they know of themselves,
+- 3 Ne 16:14 [OTHER] down ADP compound:prt > tread :: and tread them down, / saith the Father.
+- 3 Ne 16:15 [OTHER] down ADP compound:prt > tread :: and shall tread them down, / and they shall be as salt that hath lost
+- 3 Ne 18:23 [OTHER] out ADP compound:prt > cast :: and shall not cast them out; / and if it so be that they come unto you 
+- 3 Ne 18:24 [OTHER] up ADP compound:prt > hold :: ehold I am the light which ye shall hold up-- / that which ye have seen me do.
+- 3 Ne 19:26 [OTHER] on ADP compound:prt > Pray :: And Jesus said unto them: Pray on; / nevertheless they did not cease to pray.
+- 3 Ne 24:15 [OTHER] up ADP compound:prt > set :: yea, they that work wickedness are set up; / yea, they that tempt God are even delive
+- 3 Ne 25:1 [OTHER] up ADP compound:prt > burn :: and the day that cometh shall burn them up, / saith the Lord of Hosts, that it shall l
+- 3 Ne 27:12 [OTHER] down ADP compound:prt > hewn :: cause of their works that they are hewn down; / therefore remember the things that I hav
+- 3 Ne 27:15 [OTHER] up ADP compound:prt > lifted :: And for this cause have I been lifted up; / therefore, according to the power of the
+- 3 Ne 2:3 [OTHER] about ADP compound:prt > go :: and Satan did go about, / leading away the hearts of the people,
+- 3 Ne 6:14 [OTHER] up ADP compound:prt > broken :: somuch that the church began to be broken up; / yea, insomuch that in the thirtieth year
+- 3 Ne 6:8 [OTHER] up ADP compound:prt > cast :: And there were many highways cast up, / and many roads made, which led from city
+- 3 Ne 8:25 [OTHER] out ADP compound:prt > cast :: d and stoned the prophets, and cast them out; / then would our mothers and our fair daug
+- 3 Ne 9:11 [OTHER] out ADP compound:prt > cast :: And because they did cast them all out, / that there were none righteous among the
+- 4 Ne 1:48 [OTHER] down ADP compound:prt > handed :: the sacred records which had been handed down / from generation to generation, which wer
+- Alma 14:6 [OTHER] up ADP compound:prt > harrowed :: and his soul began to be harrowed up / under a consciousness of his own guilt;
+- Alma 19:13 [OTHER] down ADP compound:prt > sunk :: and the queen also sunk down, / being overpowered by the Spirit.
+- Alma 1:24 [OTHER] out ADP compound:prt > blotted :: and their names were blotted out, / that they were remembered no more among 
+- Alma 30:27 [OTHER] down ADP compound:prt > keep :: and ye keep them down, / even as it were in bondage,
+- Alma 30:59 [OTHER] down ADP compound:prt > trodden :: em, behold, he was run upon and trodden down, / even until he was dead.
+- Alma 31:17 [OTHER] down ADP compound:prt > bind :: ns of our brethren, which doth bind them down / to a belief of Christ,
+- Alma 32:12 [OTHER] out ADP compound:prt > cast :: for it is because that ye are cast out, / that ye are despised of your brethren
+- Alma 32:24 [OTHER] out ADP compound:prt > cast :: ll do because ye are afflicted and cast out-- / now I do not desire that ye should suppo
+- Alma 32:34 [OTHER] up ADP compound:prt > sprouted :: and ye also know that it hath sprouted up, / that your understanding doth begin to be
+- Alma 32:37 [OTHER] up ADP compound:prt > grow :: and grow up, / and bring forth fruit.
+- Alma 34:29 [OTHER] out ADP compound:prt > cast :: are as dross, which the refiners do cast out, / (it being of no worth)
+- Alma 36:8 [OTHER] up ADP compound:prt > stood :: And I arose and stood up, / and beheld the angel.
+- Alma 3:20 [OTHER] in ADP compound:prt > came :: ere was another army of the Lamanites came in / upon the people of Nephi, in the same pl
+- Alma 41:7 [OTHER] out ADP compound:prt > taken :: yea, these are they that are taken out, / that are delivered from that endless nig
+- Alma 42:15 [OTHER] about ADP compound:prt > brought ::  the plan of mercy could not be brought about / except an atonement should be made;
+- Alma 44:18 [OTHER] down ADP compound:prt > swept :: and they began to be swept down, / even as the soldier of Moroni had prophe
+- Alma 49:18 [OTHER] up ADP compound:prt > thrown :: ighness of the bank which had been thrown up, / and the depth of the ditch which had bee
+- Alma 51:26 [OTHER] on ADP compound:prt > went :: And thus he went on, / taking possession of many cities, the ci
+- Alma 52:37 [OTHER] up ADP compound:prt > deliver :: orth your weapons of war and deliver them up, / behold we will forbear shedding your blo
+- Alma 56:53 [OTHER] about ADP compound:prt > turned :: saw that the Lamanites had turned them about, / they gathered together their men
+- Alma 58:20 [OTHER] by ADP compound:prt > passed :: or when the army had passed by, / Gid and Teomner did rise up from their s
+- Alma 58:21 [OTHER] off ADP compound:prt > cut :: came to pass that when they had cut them off, / they ran to the city
+- Alma 5:19 [OTHER] up ADP compound:prt > look :: I say unto you, can you look up, / having the image of God engraven upon yo
+- Alma 5:24 [OTHER] down ADP compound:prt > sit :: that such an one can have a place to sit down / in the kingdom of God, with Abraham, wit
+- Alma 5:25 [OTHER] out ADP compound:prt > cast :: but they shall be cast out / for they are the children of the kingdom
+- Alma 5:57 [OTHER] out ADP compound:prt > blotted :: and behold, their names shall be blotted out, / that the names of the wicked shall not b
+- Alma 60:25 [OTHER] out ADP compound:prt > come :: nd except ye grant mine epistle, and come out / and show unto me a true spirit of freedo
+- Alma 6:3 [OTHER] out ADP compound:prt > blotted :: and their names were blotted out, / that their names were not numbered among
+- Alma 8:26 [OTHER] in ADP compound:prt > taken :: ek, because thou hast fed me and taken me in, / thou art blessed;
+- Enos 1:8 [OTHER] to ADP compound:prt > go :: wherefore, go to, / thy faith hath made thee whole.
+- Ether 13:13 [OTHER] out ADP compound:prt > cast :: and cast him out; / and he hid himself in the cavity of a ro
+- Ether 2:10 [OTHER] off ADP compound:prt > swept :: ess it shall serve God or shall be swept off; / for it is the everlasting decree of God.
+- Ether 2:25 [OTHER] up ADP compound:prt > swallowed :: at ye may have light when ye are swallowed up / in the depths of the sea?
+- Ether 2:8 [OTHER] off ADP compound:prt > swept :: or they should be swept off / when the fulness of his wrath should com
+- Ether 2:9 [OTHER] off ADP compound:prt > swept :: or they shall be swept off / when the fulness of his wrath shall come
+- Ether 3:22 [OTHER] up ADP compound:prt > seal :: and shall seal them up, / that no one can interpret them;
+- Ether 3:27 [OTHER] up ADP compound:prt > seal :: and seal them up; / and I will show them in mine own due tim
+- Ether 4:5 [OTHER] up ADP compound:prt > seal :: d he commanded me that I should seal them up; / and he also hath commanded that I should
+- Ether 5:1 [OTHER] up ADP compound:prt > sealed :: e told you the things which I have sealed up; / therefore touch them not
+- Ether 7:4 [OTHER] over ADP compound:prt > went :: he rebelled against his father, and went over / and dwelt in the land of Nehor;
+- Ether 8:25 [OTHER] up ADP compound:prt > buildeth :: r it cometh to pass that whoso buildeth it up / seeketh to overthrow the freedom of all 
+- Ether 9:29 [OTHER] out ADP compound:prt > cast :: but they cast them out; / and some of them they cast into pits
+- Hel 12:16 [OTHER] up ADP compound:prt > dried :: Be thou dried up / --it is done.
+- Hel 12:17 [OTHER] up ADP compound:prt > buried :: that it be buried up-- / behold it is done.
+- Hel 12:25 [OTHER] out ADP compound:prt > cast :: ast day there are some who shall be cast out, / yea, who shall be cast off from the pres
+- Hel 13:2 [OTHER] out ADP compound:prt > cast :: and they did cast him out, / and he was about to return to his own la
+- Hel 13:26 [OTHER] out ADP compound:prt > cast :: and cast him out / and seek all manner of ways to destroy h
+- Hel 13:9 [OTHER] away ADP compound:prt > pass :: And four hundred years shall not pass away / before I will cause that they shall be s
+- Hel 14:16 [OTHER] off ADP compound:prt > cut :: ll mankind, by the fall of Adam being cut off / from the presence of the Lord, are consi
+- Hel 3:9 [OTHER] up ADP compound:prt > grow ::  the face of the land that it should grow up, / that in time they might have timber to b
+- Hel 5:36 [OTHER] about ADP compound:prt > turned :: And it came to pass that he turned him about, / and behold, he saw through the cloud of 
+- Hel 7:11 [OTHER] by ADP compound:prt > passing :: o pass that there were certain men passing by / and saw Nephi
+- Hel 7:26 [OTHER] up ADP compound:prt > lifted :: to enter your hearts, which has lifted you up / beyond that which is good because of you
+- Hel 8:7 [OTHER] out ADP compound:prt > cry :: for there were some who did cry out: / Let this man alone,
+- Jacob 5:30 [OTHER] in ADP compound:prt > grafted :: and the wild branches had been grafted in; / and behold all sorts of fruit did cumber
+- Mormon 5:4 [OTHER] off ADP compound:prt > cut ::  Nephites, which strongholds did cut them off / that they could not get into the country
+- Mormon 6:10 [OTHER] down ADP compound:prt > hewn :: d it came to pass that my men were hewn down, / yea, even my ten thousand who were with 
+- Mormon 6:11 [OTHER] down ADP compound:prt > hewn :: ten thousand of my people who were hewn down, / being led in the front by me.
+- Mormon 6:6 [OTHER] down ADP compound:prt > handed :: suffer the records which had been handed down / by our fathers, which were sacred,
+- Mormon 8:22 [OTHER] on ADP compound:prt > roll :: e eternal purposes of the Lord shall roll on, / until all his promises shall be fulfille
+- Mormon 8:36 [OTHER] up ADP compound:prt > lift :: save a few only who do not lift themselves up / in the pride of their hearts, unto the w
+- Moroni 7:45 [OTHER] up ADP compound:prt > puffed ::  kind, and envieth not, and is not puffed up, / seeketh not her own,
+- Mosiah 11:17 [OTHER] off ADP compound:prt > keep :: guards round about the land to keep them off; / but he did not send a sufficient number,
+- Mosiah 12:11 [OTHER] over ADP compound:prt > run :: s a dry stalk of the field, which is run over / by the beasts
+- Mosiah 1:12 [OTHER] out ADP compound:prt > blotted ::  them a name that never shall be blotted out, / except it be through transgression.
+- Mosiah 1:13 [OTHER] up ADP compound:prt > deliver :: that the Lord will deliver them up, / that thereby they become weak like unto 
+- Mosiah 20:9 [OTHER] up ADP compound:prt > come ::  to pass that when the Lamanites had come up, / that the people of Limhi began to fall u
+- Mosiah 27:27 [OTHER] off ADP compound:prt > cast :: they must be cast off; / and this I know,
+- Mosiah 28:7 [OTHER] up ADP compound:prt > go :: Let them go up, / for many shall believe on their words,
+- Mosiah 5:11 [OTHER] out ADP compound:prt > blotted :: ve unto you that never should be blotted out, / except it be through transgression;
+- Mosiah 7:3 [OTHER] up ADP compound:prt > go :: ass that on the morrow they started to go up, / having with them one Ammon,
+- 1 Ne 10:12 [RNR] off ADP compound:prt > broken :: ive tree, whose branches should be broken off / and should be scattered upon all the fac
+- 1 Ne 10:14 [RNR] in ADP compound:prt > grafted :: of the house of Israel, should be grafted in, / or come to the knowledge of the true Mes
+- 1 Ne 21:1 [RNR] off ADP compound:prt > broken :: all ye that are broken off / and are driven out because of the wicked
+- 1 Ne 3:25 [RNR] out ADP compound:prt > thrust :: insomuch that he thrust us out, / and sent his servants to slay us, that h
+- 2 Ne 12:17 [RNR] down ADP compound:prt > bowed :: And the loftiness of man shall be bowed down, / and the haughtiness of men shall be made
+- 2 Ne 12:9 [RNR] down ADP compound:prt > boweth :: And the mean man boweth not down, / and the great man humbleth himself not,
+- 2 Ne 15:15 [RNR] down ADP compound:prt > brought :: And the mean man shall be brought down, / and the mighty man shall be humbled,
+- 2 Ne 19:10 [RNR] down ADP compound:prt > fallen :: The bricks are fallen down, / but we will build with hewn stones;
+- 2 Ne 19:10 [RNR] down ADP compound:prt > cut :: the sycamores are cut down, / but we will change them into cedars.
+- 2 Ne 24:27 [RNR] out ADP compound:prt > stretched :: And his hand is stretched out, / and who shall turn it back?
+- 2 Ne 2:5 [RNR] off ADP compound:prt > cut :: Yea, by the temporal law they were cut off; / and also, by the spiritual law they peri
+- 2 Ne 7:1 [RNR] away ADP compound:prt > put :: Have I put thee away, / or have I cast thee off forever?
+- 2 Ne 7:1 [RNR] away ADP compound:prt > put :: To whom have I put thee away, / or to which of my creditors have I sold 
+- 3 Ne 12:13 [RNR] out ADP compound:prt > cast :: nceforth good for nothing, but to be cast out / and to be trodden under foot of men.
+- 3 Ne 12:47 [RNR] away ADP compound:prt > done :: Old things are done away, / and all things have become new.
+- 3 Ne 16:15 [RNR] out ADP compound:prt > cast :: nceforth good for nothing but to be cast out, / and to be trodden under foot of my peopl
+- 3 Ne 16:4 [RNR] in ADP compound:prt > brought :: because of their unbelief, may be brought in, / or may be brought to a knowledge of me, 
+- 3 Ne 19:27 [RNR] off ADP compound:prt > went own=['way'] :: and went a little way off / and bowed himself to the earth;
+- 3 Ne 21:17 [RNR] off ADP compound:prt > cut :: Thy graven images I will also cut off, / and thy standing images out of the midst
+- 3 Ne 4:1 [RNR] down ADP compound:prt > come :: and began to come down / and to sally forth from the hills, and o
+- 3 Ne 8:13 [RNR] up ADP compound:prt > broken :: And the highways were broken up, / and the level roads were spoiled,
+- Alma 14:7 [RNR] out ADP compound:prt > cast :: and they cast them out, / and sent men to cast stones at them.
+- Alma 20:30 [RNR] out ADP compound:prt > cast :: and they had cast them out, / and had smitten them,
+- Alma 32:38 [RNR] up ADP compound:prt > pluck :: and ye pluck it up / and cast it out.
+- Alma 35:9 [RNR] out ADP compound:prt > cast :: therefore they did not cast them out, / but they did receive all the poor of the
+- Alma 43:36 [RNR] about ADP compound:prt > turned :: turned them about / and began to contend with the army of Le
+- Alma 47:12 [RNR] down ADP compound:prt > come :: to Lehonti, desiring that he would come down, / and that he would bring his guards with 
+- Alma 58:20 [RNR] by ADP compound:prt > passed :: o pass that when the Lamanites had passed by, / or when the army had passed by,
+- Alma 8:24 [RNR] out ADP compound:prt > cast :: but they cast me out / and I was about to set my back towards t
+- Ether 9:3 [RNR] over ADP compound:prt > came :: and traveled many days, and came over / and passed by the hill of Shim,
+- Ether 9:9 [RNR] over ADP compound:prt > came :: and came over / and dwelt with Omer.
+- Hel 13:28 [RNR] up ADP compound:prt > lift :: Yea, ye will lift him up, / and ye will give unto him of your substa
+- Hel 14:24 [RNR] up ADP compound:prt > broken :: And many highways shall be broken up, / and many cities shall become desolate.
+- Hel 5:43 [RNR] about ADP compound:prt > cast :: to pass that when they cast their eyes about, / and saw that the cloud of darkness was d
+- Hel 6:38 [RNR] up ADP compound:prt > build :: her hand, that the Nephites did build them up / and support them,
+- Jacob 5:30 [RNR] off ADP compound:prt > broken :: e whose natural branches had been broken off, / and the wild branches had been grafted i
+- Moroni 6:7 [RNR] out ADP compound:prt > blotted :: their names were blotted out, / and they were not numbered among the peo
+- Mosiah 16:2 [RNR] out ADP compound:prt > cast :: And then shall the wicked be cast out, / and they shall have cause to howl, and w
+- 1 Ne 17:46 [sentence-end] up ADP compound:prt > broken :: and smooth places shall be broken up. / O, then, why is it, that ye can be so ha
+- 2 Ne 2:5 [sentence-end] off ADP compound:prt > cut :: or, by the law men are cut off. / Yea, by the temporal law they were cut o
+- 3 Ne 13:25 [sentence-end] on ADP compound:prt > put :: nor yet for your body, what ye shall put on. / Is not the life more than meat, and the 
+- Alma 47:11 [sentence-end] down ADP compound:prt > come :: desiring him to come down. / And it came to pass that Lehonti would n
+- Alma 5:59 [sentence-end] out ADP compound:prt > drive :: doth he not drive him out? / Yea, and at the last,
+- Alma 60:36 [sentence-end] down ADP compound:prt > pull :: but to pull it down. / I seek not for honor of the world,
+- Hel 13:33 [sentence-end] out ADP compound:prt > cast :: and cast them out. / Yea, in that day ye shall say:
+- Mosiah 5:14 [sentence-end] out ADP compound:prt > cast :: and cast him out. / I say unto you, that even so shall it be
+
+### ADV_FORM (305)
+
+- 1 Ne 11:11 [OTHER] thereof ADV advmod > interpretation :: To know the interpretation thereof / --for I spake unto him as a man speaketh
+- 1 Ne 11:35 [OTHER] thereof ADV advmod > wisdom :: Behold the world and the wisdom thereof; / yea, behold the house of Israel hath gat
+- 1 Ne 13:28 [OTHER] forth ADV advmod > gone :: hou seest that after the book hath gone forth / through the hands of the great and abomi
+- 1 Ne 13:29 [OTHER] away ADV advmod > taken :: ese plain and precious things were taken away / it goeth forth unto all the nations of t
+- 1 Ne 13:29 [OTHER] away ADV advmod > taken :: -because of these things which are taken away / out of the gospel of the Lamb,
+- 1 Ne 13:32 [OTHER] back ADV advmod > kept ::  gospel of the Lamb which have been kept back / by that abominable church, whose formati
+- 1 Ne 13:34 [OTHER] back ADV advmod > kept ::  gospel of the Lamb which have been kept back / by that abominable church, which is the 
+- 1 Ne 16:38 [OTHER] away ADV advmod > led :: and after he has led us away, / he has thought to make himself a king an
+- 1 Ne 17:22 [OTHER] away ADV advmod > led :: and hath led us away / because we would hearken unto his words;
+- 1 Ne 17:46 [OTHER] away ADV advmod > pass ::  can cause the earth that it shall pass away; / yea, and ye know that by his word he can
+- 1 Ne 19:13 [OTHER] aside ADV advmod > turn :: and turn their hearts aside, / rejecting signs and wonders, and the pow
+- 1 Ne 19:14 [OTHER] aside ADV advmod > turn :: And because they turn their hearts aside, / saith the prophet, and have despised the
+- 1 Ne 20:19 [OTHER] thereof ADV advmod > gravel :: spring of thy bowels like the gravel thereof; / his name should not have been cut off no
+- 1 Ne 21:1 [OTHER] abroad ADV advmod > scattered :: at are broken off, that are scattered abroad, / who are of my people, O house of Israel.
+- 1 Ne 21:9 [OTHER] forth ADV advmod > Go :: Go forth; / to them that sit in darkness:
+- 1 Ne 22:5 [OTHER] away ADV advmod > led :: And since they have been led away, / these things have been prophesied concer
+- 1 Ne 4:9 [OTHER] thereof ADV advmod > sheath :: and I drew it forth from the sheath thereof; / and the hilt thereof was of pure gold,
+- 1 Ne 8:11 [OTHER] thereof ADV advmod > fruit :: id go forth and partake of the fruit thereof; / and I beheld that it was most sweet, abo
+- 1 Ne 8:12 [OTHER] thereof ADV advmod > fruit :: And as I partook of the fruit thereof / it filled my soul with exceedingly great
+- 1 Ne 8:13 [OTHER] along ADV advmod > ran :: and it ran along, / and it was near the tree of which I was 
+- 1 Ne 8:14 [OTHER] off ADV advmod > saw own=['way'] :: and I saw the head thereof a little way off; / and at the head thereof I beheld your mo
+- 1 Ne 8:25 [OTHER] about ADV advmod > cast :: they did cast their eyes about / as if they were ashamed.
+- 2 Ne 13:14 [OTHER] thereof ADV advmod > princes :: cients of his people and the princes thereof; / for ye have eaten up the vineyard and th
+- 2 Ne 15:2 [OTHER] thereof ADV advmod > stones :: and gathered out the stones thereof, / and planted it with the choicest vine,
+- 2 Ne 15:2 [OTHER] therein ADV advmod > made :: and also made a wine-press therein; / and he looked that it should bring forth
+- 2 Ne 15:5 [OTHER] thereof ADV advmod > hedge :: --I will take away the hedge thereof, / and it shall be eaten up;
+- 2 Ne 15:5 [OTHER] thereof ADV advmod > wall :: and I will break down the wall thereof, / and it shall be trodden down;
+- 2 Ne 16:12 [OTHER] away ADV advmod > removed own=['far'] :: And the Lord have removed men far away, / for there shall be a great forsaking in 
+- 2 Ne 16:7 [OTHER] away ADV advmod > taken :: and thine iniquity is taken away, / and thy sin purged.
+- 2 Ne 23:10 [OTHER] forth ADV advmod > going :: the sun shall be darkened in his going forth, / and the moon shall not cause her light t
+- 2 Ne 24:17 [OTHER] thereof ADV advmod > destroyed :: and destroyed the cities thereof, / and opened not the house of his prisoner
+- 2 Ne 25:11 [OTHER] away ADV advmod > carried :: d notwithstanding they have been carried away / they shall return again, and possess the
+- 2 Ne 25:20 [OTHER] forth ADV advmod > come :: and the water should come forth; / yea, behold I say unto you, that as thes
+- 2 Ne 25:6 [OTHER] about ADV advmod > round :: re I know concerning the regions round about; / and I have made mention unto my children
+- 2 Ne 26:10 [OTHER] away ADV advmod > passed :: And when these things have passed away / a speedy destruction cometh unto my peop
+- 2 Ne 26:18 [OTHER] away ADV advmod > passeth :: le ones shall be as chaff that passeth away-- / yea, thus saith the Lord God:
+- 2 Ne 26:2 [OTHER] away ADV advmod > pass :: beheld that many generations shall pass away, / and there shall be great wars and conten
+- 2 Ne 26:5 [OTHER] away ADV advmod > carry :: and whirlwinds shall carry them away, / and buildings shall fall upon them
+- 2 Ne 27:10 [OTHER] forth ADV advmod > come :: that they may come forth; / for behold, they reveal all things from 
+- 2 Ne 29:12 [OTHER] away ADV advmod > led :: f the house of Israel, which I have led away, / and they shall write it;
+- 2 Ne 29:3 [OTHER] forth ADV advmod > hiss :: And because my words shall hiss forth-- / many of the Gentiles shall say: A Bible!
+- 2 Ne 29:7 [OTHER] beneath ADV advmod > earth :: n the heavens above and in the earth beneath; / and I bring forth my word unto the child
+- 2 Ne 3:19 [OTHER] forth ADV advmod > go :: ch are expedient in my wisdom should go forth / unto the fruit of thy loins.
+- 2 Ne 4:26 [OTHER] away ADV advmod > waste :: and my flesh waste away, / and my strength slacken, because of mine
+- 2 Ne 7:8 [OTHER] near ADV root > root own=['And', 'Lord', 'is', 'justifieth'] :: And the Lord is near, / and he justifieth me.
+- 2 Ne 8:18 [OTHER] forth ADV advmod > brought :: er among all the sons she hath brought forth; / neither that taketh her by the hand, of 
+- 2 Ne 8:23 [OTHER] over ADV advmod > go :: Bow down, that we may go over / --and thou hast laid thy body as the gro
+- 2 Ne 8:5 [OTHER] near ADV root > root own=['righteousness', 'is', 'gone', 'judge'] :: My righteousness is near; / my salvation is gone forth,
+- 2 Ne 8:5 [OTHER] forth ADV advmod > gone :: my salvation is gone forth, / and mine arm shall judge the people.
+- 2 Ne 8:6 [OTHER] beneath ADV advmod > earth :: and look upon the earth beneath; / for the heavens shall vanish away like s
+- 2 Ne 9:16 [OTHER] away ADV advmod > pass ::  is his eternal word, which cannot pass away, / that they who are righteous shall be rig
+- 3 Ne 11:15 [OTHER] forth ADV advmod > gone :: until they had all gone forth, / and did see with their eyes
+- 3 Ne 11:19 [OTHER] forth ADV advmod > went :: And Nephi arose and went forth, / and bowed himself before the Lord
+- 3 Ne 11:3 [OTHER] about ADV advmod > cast :: and they cast their eyes round about, / for they understood not the voice which 
+- 3 Ne 11:5 [OTHER] thereof ADV advmod > sound :: nd their eyes were towards the sound thereof; / and they did look steadfastly towards he
+- 3 Ne 15:7 [OTHER] away ADV advmod > passed :: id unto you that old things have passed away, / I do not destroy that which hath been sp
+- 3 Ne 17:24 [OTHER] about ADV advmod > encircled :: e down and encircled those little ones about, / and they were encircled about with fire;
+- 3 Ne 18:25 [OTHER] away ADV advmod > go :: ve commanded that none of you should go away, / but rather have commanded that ye should
+- 3 Ne 19:25 [OTHER] thereof ADV advmod > behold :: and behold the whiteness thereof / did exceed all the whiteness,
+- 3 Ne 1:25 [OTHER] away ADV advmod > pass :: , that one jot or tittle should not pass away / till it should all be fulfilled;
+- 3 Ne 1:26 [OTHER] away ADV advmod > pass :: hus the ninety and second year did pass away, / bringing glad tidings unto the people be
+- 3 Ne 20:41 [OTHER] forth ADV advmod > go :: And then shall a cry go forth: / Depart ye, depart ye,
+- 3 Ne 27:14 [OTHER] after SCONJ mark > lifted own=['that'] ::  might be lifted up upon the cross; and after / that I had been lifted up upon the cross
+- 3 Ne 27:33 [OTHER] therein ADV advmod > travel :: and many there be that travel therein, / until the night cometh,
+- 3 Ne 2:13 [OTHER] away ADV advmod > passed :: t before this thirteenth year had passed away / the Nephites were threatened with utter 
+- 3 Ne 2:6 [OTHER] away ADV advmod > passed :: nd six hundred and nine years had passed away / since Lehi left Jerusalem.
+- 3 Ne 2:7 [OTHER] away ADV advmod > passed :: And nine years had passed away / from the time when the sign was given, w
+- 3 Ne 3:14 [OTHER] about ADV advmod > placed :: hites, should be placed as guards round about / to watch them,
+- 3 Ne 4:11 [OTHER] thereof ADV advmod > battle :: nd great and terrible was the battle thereof, / yea, great and terrible was the slaughte
+- 3 Ne 4:11 [OTHER] thereof ADV advmod > slaughter :: great and terrible was the slaughter thereof, / insomuch that there never was known so g
+- 3 Ne 4:15 [OTHER] away ADV advmod > pass :: pass that this nineteenth year did pass away, / and the robbers did not come again to ba
+- 3 Ne 4:28 [OTHER] thereof ADV advmod > top :: yea, even upon the top thereof / until he was dead.
+- 3 Ne 5:7 [OTHER] away ADV advmod > passed :: s had the twenty and second year passed away, / and the twenty and third year also, and 
+- 3 Ne 6:20 [OTHER] forth ADV advmod > sent :: o be men inspired from heaven and sent forth, / standing among the people in all the lan
+- 3 Ne 6:4 [OTHER] away ADV advmod > passed :: enty and sixth and seventh years passed away, / and there was great order in the land;
+- 3 Ne 7:21 [OTHER] away ADV advmod > pass :: that the thirty and first year did pass away, / and there were but few who were converte
+- 3 Ne 7:8 [OTHER] away ADV advmod > passed :: And thus six years had not passed away / since the more part of the people had tu
+- 3 Ne 9:19 [OTHER] away ADV advmod > done ::  and your burnt offerings shall be done away, / for I will accept none of your sacrifice
+- 3 Ne 9:7 [OTHER] thereof ADV advmod > inhabitants :: he city of Mocum and the inhabitants thereof, / and the city of Jerusalem and the inhabi
+- 3 Ne 9:7 [OTHER] thereof ADV advmod > stead :: ave I caused to come up in the stead thereof, / to hide their wickedness and abomination
+- 3 Ne 9:8 [OTHER] thereof ADV advmod > places :: made hills and valleys in the places thereof; / and the inhabitants thereof have I burie
+- 4 Ne 1:14 [OTHER] away ADV advmod > passed :: l the seventy and ninth year had passed away; / yea, even an hundred years had passed aw
+- 4 Ne 1:14 [OTHER] away ADV advmod > passed :: yea, even an hundred years had passed away, / and the disciples of Jesus, whom he had 
+- 4 Ne 1:18 [OTHER] away ADV advmod > passed :: til an hundred and ten years had passed away; / and the first generation from Christ had
+- 4 Ne 1:18 [OTHER] away ADV advmod > passed :: first generation from Christ had passed away, / and there was no contention in all the l
+- 4 Ne 1:22 [OTHER] away ADV advmod > passed ::  pass that two hundred years had passed away; / and the second generation had all passed
+- 4 Ne 1:22 [OTHER] away ADV advmod > passed :: and the second generation had all passed away / save it were a few.
+- 4 Ne 1:27 [OTHER] away ADV advmod > passed :: hen two hundred and ten years had passed away / there were many churches in the land;
+- 4 Ne 1:30 [OTHER] forth ADV advmod > went :: and they went forth / doing mighty miracles among them.
+- 4 Ne 1:32 [OTHER] forth ADV advmod > came :: and they came forth / receiving no harm.
+- 4 Ne 1:45 [OTHER] away ADV advmod > passed :: hat when three hundred years had passed away, / both the people of Nephi and the Lamanit
+- 4 Ne 1:47 [OTHER] away ADV advmod > passed :: three hundred and five years had passed away, / (and the people did still remain in wick
+- 4 Ne 1:48 [OTHER] away ADV advmod > passed :: ree hundred and twenty years had passed away, / Ammaron, being constrained by the Holy G
+- 4 Ne 1:9 [OTHER] thereof ADV advmod > stead :: and waters came up in the stead thereof; / therefore these cities could not be rene
+- Alma 12:1 [OTHER] beyond ADV advmod > explain :: and to explain things beyond, / or to unfold the scriptures beyond that 
+- Alma 12:2 [OTHER] about ADV fixed > round :: Zeezrom were heard by the people round about; / for the multitude was great,
+- Alma 14:23 [OTHER] in ADV advmod > went :: y of their teachers and their lawyers went in / unto the prison where Alma and Amulek we
+- Alma 14:7 [OTHER] forth ADV advmod > plead :: began to plead for them from that time forth; / but they reviled him, saying:
+- Alma 16:11 [OTHER] in ADV advmod > go :: e scent thereof that the people did not go in / to possess the land of Ammonihah for man
+- Alma 16:13 [OTHER] forth ADV advmod > went :: And Alma and Amulek went forth / preaching repentance to the people in th
+- Alma 17:33 [OTHER] about ADV advmod > Encircle :: Encircle the flocks round about / that they flee not;
+- Alma 21:16 [OTHER] forth ADV advmod > went :: And they went forth / whithersoever they were led by the Spiri
+- Alma 22:14 [OTHER] forth ADV conj > sins own=['and', 'so'] :: , through faith and repentance, and so forth; / and that he breaketh the bands of death,
+- Alma 23:1 [OTHER] forth ADV advmod > go ::  either of their brethren who should go forth / preaching the word of God, in whatsoever
+- Alma 25:13 [OTHER] over ADV advmod > came :: and many of them came over / to dwell in the land of Ishmael and the 
+- Alma 26:18 [OTHER] forth ADV advmod > went :: Behold, we went forth / even in wrath, with mighty threatenings 
+- Alma 26:27 [OTHER] back ADV advmod > turn :: and we were about to turn back, / behold, the Lord comforted us, and said:
+- Alma 26:35 [OTHER] away ADV advmod > carried :: yea, and my joy is carried away, / even unto boasting in my God;
+- Alma 29:16 [OTHER] away ADV advmod > carried :: my soul is carried away, / even to the separation of it from the bo
+- Alma 30:42 [OTHER] about ADV advmod > carry :: and he doth carry you about, / working devices that he may destroy the 
+- Alma 30:45 [OTHER] about ADV advmod > go :: And yet do ye go about, / leading away the hearts of this people,
+- Alma 31:14 [OTHER] thereof ADV advmod > top :: must go forth and stand upon the top thereof, / and stretch forth his hands towards heav
+- Alma 31:22 [OTHER] away ADV advmod > stolen :: and that their hearts were not stolen away / to believe in things to come, which they
+- Alma 32:38 [OTHER] away ADV advmod > withers :: because it hath no root it withers away, / and ye pluck it up
+- Alma 32:40 [OTHER] thereof ADV advmod > fruit :: rd with an eye of faith to the fruit thereof, / ye can never pluck of the fruit of the t
+- Alma 32:41 [OTHER] thereof ADV advmod > fruit :: looking forward to the fruit thereof, / it shall take root;
+- Alma 32:42 [OTHER] thereof ADV advmod > fruit :: , by and by ye shall pluck the fruit thereof, / which is most precious,
+- Alma 34:36 [OTHER] out ADV advmod > go own=['more'] :: l sit down in his kingdom, to go no more out; / but their garments should be made white 
+- Alma 40:21 [OTHER] after ADV conj > resurrection own=['or'] :: t whether it be at his resurrection or after, / I do not say;
+- Alma 42:11 [OTHER] aside ADV advmod > laying :: (laying it aside) / as soon as they were dead
+- Alma 43:28 [OTHER] about ADV advmod > placed :: And Moroni placed spies round about, / that he might know when the camp of the 
+- Alma 43:52 [OTHER] about ADV advmod > encircled :: re the armies of Moroni encircled them about, / yea, even on both sides of the river,
+- Alma 45:12 [OTHER] away ADV compound:prt > pass :: the fourth generation shall not all pass away / before this great iniquity shall come.
+- Alma 46:12 [OTHER] thereof ADV advmod > piece :: and he took a piece thereof, / and wrote upon it--In memory of our God,
+- Alma 46:30 [OTHER] back ADV advmod > bring :: and bring them back, / and put Amalickiah to death;
+- Alma 48:8 [OTHER] about ADV advmod > throwing :: throwing up banks of earth round about / to enclose his armies,
+- Alma 49:13 [OTHER] about ADV advmod > city :: for every city in all the land round about; / therefore, they marched forward to the l
+- Alma 49:18 [OTHER] about ADV advmod > dug ::  of the ditch which had been dug round about, / save it were by the entrance.
+- Alma 49:2 [OTHER] about ADV advmod > cast :: and they had cast up dirt round about / to shield them from the arrows and the s
+- Alma 50:3 [OTHER] about ADV advmod > built :: f pickets built upon the timbers round about; / and they were strong and high.
+- Alma 52:6 [OTHER] about ADV advmod > kept :: But he kept his men round about, / as if making preparations for war;
+- Alma 53:4 [OTHER] about ADV advmod > encircled own=['round'] :: d encircled the city of Bountiful round about / with a strong wall of timbers and earth,
+- Alma 56:22 [OTHER] about ADV advmod > kept :: e to pass that we kept spies out round about, / to watch the movements of the Lamanites,
+- Alma 56:29 [OTHER] forth ADV advmod > sally :: and began to sally forth, / if it were possible to put an end to our
+- Alma 56:33 [OTHER] forth ADV advmod > march :: But he did not march forth / until I had gone forth with my little ar
+- Alma 56:46 [OTHER] forth ADV advmod > go :: then let us go forth; / we would not slay our brethren
+- Alma 57:12 [OTHER] away ADV advmod > passed :: me to pass that not many days had passed away / before the Lamanites began to lose all h
+- Alma 59:6 [OTHER] about ADV advmod > land :: land of Manti, and from the land round about, / had come over and joined the Lamanites i
+- Alma 62:18 [OTHER] away ADV advmod > sent :: ame to pass that when they had sent them away / they pursued their march towards the lan
+- Alma 63:8 [OTHER] forth ADV advmod > sail :: pass that one other ship also did sail forth; / and whither she did go
+- Alma 7:11 [OTHER] forth ADV advmod > go :: And he shall go forth, / suffering pains and afflictions and temp
+- Alma 7:15 [OTHER] forth ADV advmod > go :: yea, come and go forth, / and show unto your God that ye are willi
+- Alma 9:1 [OTHER] forth ADV advmod > go :: and go forth / and preach again unto this people,
+- Alma 9:34 [OTHER] forth ADV advmod > stood :: ame to pass that Amulek went and stood forth, / and began to preach unto them also.
+- Alma 9:7 [OTHER] forth ADV advmod > stood :: And they stood forth / to lay their hands on me;
+- Enos 1:8 [OTHER] away ADV advmod > pass :: And many years pass away / before he shall manifest himself in the 
+- Ether 10:17 [OTHER] away ADV advmod > pass :: he did pass away, / even like unto the rest of the earth;
+- Ether 10:9 [OTHER] forth ADV advmod > went ::  together an army of outcasts, and went forth / and gave battle unto the people;
+- Ether 13:10 [OTHER] therein ADV advmod > dwell :: alem; and blessed are they who dwell therein, / for it is they whose garments are white 
+- Ether 13:13 [OTHER] forth ADV advmod > went :: and by night he went forth / viewing the things which should come upo
+- Ether 14:16 [OTHER] thereof ADV advmod > stead :: come against Coriantumr in the stead thereof, / and the battle became exceedingly sore,
+- Ether 2:13 [OTHER] forth ADV advmod > bring :: e Lord did bring Jared and his brethren forth / even to that great sea which divideth th
+- Ether 2:7 [OTHER] forth ADV advmod > come :: but he would that they should come forth / even unto the land of promise, which was
+- Ether 3:3 [OTHER] forth ADV advmod > driven :: and hast driven us forth, / and for these many years we have been in
+- Ether 4:5 [OTHER] thereof ADV advmod > interpretation ::  I should seal up the interpretation thereof; / wherefore I have sealed up the interpret
+- Ether 6:2 [OTHER] thereof ADV advmod > end :: one in each end thereof; / and behold, they did give light unto the
+- Hel 11:29 [OTHER] back ADV advmod > driven ::  that in that same year they were driven back / even into their own lands.
+- Hel 12:14 [OTHER] back ADV advmod > go :: Thou shalt go back, / that it lengthen out the day for many ho
+- Hel 13:4 [OTHER] thereof ADV advmod > wall :: and got upon the wall thereof, / and stretched forth his hand
+- Hel 15:12 [OTHER] abroad ADV advmod > scattered :: and shall be smitten and scattered abroad, / having no place for refuge,
+- Hel 1:16 [OTHER] forth ADV advmod > sending :: insomuch that by sending him forth / he should gain power over the Nephites--
+- Hel 1:24 [OTHER] forth ADV advmod > march :: therefore he did march forth, / giving them no time to assemble themselv
+- Hel 1:28 [OTHER] round ADV advmod > sent :: mmediately sent forth Lehi with an army round / about to head them
+- Hel 3:31 [OTHER] about ADV advmod > regions own=['round'] :: and in all the regions round about, / even in all the land which was possessed
+- Hel 5:14 [OTHER] forth ADV advmod > went :: and therefore they went forth, / keeping the commandments of God,
+- Hel 5:24 [OTHER] about ADV advmod > encircled ::  when they saw that they were encircled about / with a pillar of fire,
+- Hel 5:43 [OTHER] about ADV advmod > encircled :: old, they saw that they were encircled about, / yea every soul, by a pillar of fire.
+- Hel 5:44 [OTHER] about ADV advmod > encircled :: yea, they were encircled about; / yea, they were as if in the midst of a f
+- Hel 5:8 [OTHER] away ADV advmod > fadeth ::  which is eternal, and which fadeth not away; / yea, that ye may have that precious gift
+- Hel 7:10 [OTHER] near ADV acl:relcl > tower own=['tower', 'was', 'also', 'gate'] ::  was in his garden, which tower was also near / unto the garden gate by which led the hi
+- Hel 7:19 [OTHER] forth ADV advmod > scatter :: ll repent, behold, he shall scatter you forth / that ye shall become meat for dogs and w
+- Hel 7:22 [OTHER] away ADV advmod > taken :: e land of our possession, shall be taken away / that ye shall have no place in them;
+- Jacob 1:7 [OTHER] in ADV advmod > enter ::  swear in his wrath they should not enter in, / as in the provocation in the days of tem
+- Jacob 4:2 [OTHER] away ADV advmod > vanish :: t be upon plates must perish and vanish away; / but we can write a few words upon plates
+- Jacob 5:15 [OTHER] away ADV advmod > passed :: it came to pass that a long time passed away, / and the Lord of the vineyard said unto h
+- Jacob 5:18 [OTHER] thereof ADV advmod > root :: ken hold of the moisture of the root thereof, / that the root thereof hath brought forth
+- Jacob 5:18 [OTHER] forth ADV advmod > brought :: t, which the tree thereof hath brought forth; / and the fruit thereof I shall lay up aga
+- Jacob 5:20 [OTHER] forth ADV advmod > went :: And it came to pass that they went forth / whither the master had hid the natural b
+- Jacob 5:20 [OTHER] thereof ADV advmod > fruit :: Take of the fruit thereof, / and lay it up against the season, that I
+- Jacob 5:29 [OTHER] away ADV advmod > passed :: ame to pass that a long time had passed away, / and the Lord of the vineyard said unto h
+- Jacob 5:37 [OTHER] thereof ADV advmod > roots :: ave grown and have overrun the roots thereof; / and because that the wild branches have 
+- Jacob 5:37 [OTHER] thereof ADV advmod > roots :: wild branches have overcome the roots thereof / it hath brought forth much evil fruit;
+- Jacob 5:4 [OTHER] forth ADV advmod > went :: s that the master of the vineyard went forth, / and he saw that his olive tree began to 
+- Jacob 5:45 [OTHER] thereof ADV advmod > branches :: nd because I plucked not the branches thereof / and cast them into the fire,
+- Jacob 5:58 [OTHER] thereof ADV advmod > branches :: and we will trim up the branches thereof; / and we will pluck from the trees those b
+- Jacob 5:60 [OTHER] thereof ADV advmod > roots :: d the natural branches and the roots thereof, / and that I have grafted in the natural b
+- Jacob 5:65 [OTHER] thereof ADV advmod > size :: he strength of the good and the size thereof; / and ye shall not clear away the bad ther
+- Jacob 5:69 [OTHER] away ADV advmod > cast :: And the bad shall be cast away, / yea, even out of all the land of my vine
+- Jacob 5:7 [OTHER] away ADV advmod > wither ::  branches which are beginning to wither away, / and we will cast them into the fire that
+- Jacob 5:73 [OTHER] away ADV advmod > cast ::  began to be plucked off and to be cast away; / and they did keep the root and the top t
+- Jacob 5:9 [OTHER] thereof ADV advmod > stead :: and graft them in, in the stead thereof; / and these which I have plucked off I wil
+- Jacob 7:1 [OTHER] away ADV advmod > passed :: ame to pass after some years had passed away, / there came a man among the people of Nep
+- Jacob 7:26 [OTHER] away ADV advmod > passed :: and also our lives passed away / like as it were unto us a dream,
+- Mormon 2:20 [OTHER] forth ADV advmod > driven :: And it came to pass that we were driven forth / until we had come northward to the land 
+- Mormon 3:4 [OTHER] away ADV advmod > passed :: s that after this tenth year had passed away, / making, in the whole, three hundred and 
+- Mormon 4:10 [OTHER] away ADV advmod > passed :: red and sixty and sixth year had passed away, / and the Lamanites came again upon the Ne
+- Mormon 5:3 [OTHER] back ADV advmod > driven :: but behold, they were driven back / that they did not take the city at that 
+- Mormon 6:5 [OTHER] away ADV advmod > passed :: ed and eighty and four years had passed away, / we had gathered in all the remainder of 
+- Mormon 8:26 [OTHER] away ADV advmod > done :: it shall be said that miracles are done away; / and it shall come
+- Mormon 9:7 [OTHER] away ADV advmod > done :: and say that they are done away, / that there are no revelations, nor proph
+- Moroni 10:1 [OTHER] away ADV advmod > passed :: our hundred and twenty years have passed away / since the sign was given of the coming o
+- Moroni 7:32 [OTHER] thereof ADV advmod > power :: their hearts, according to the power thereof; / and after this manner bringeth to pass t
+- Mosiah 11:12 [OTHER] thereof ADV advmod > top :: high that he could stand upon the top thereof / and overlook the land of Shilom,
+- Mosiah 11:9 [OTHER] thereof ADV advmod > midst :: us palace, and a throne in the midst thereof, / all of which was of fine wood
+- Mosiah 13:12 [OTHER] beneath ADV advmod > earth :: or which are in the earth beneath, / or which are in the water under the eart
+- Mosiah 18:4 [OTHER] forth ADV advmod > go ::  that as many as did believe him did go forth / to a place which was called Mormon,
+- Mosiah 1:17 [OTHER] back ADV advmod > driven :: gress in their journey, but were driven back, / and incurred the displeasure of God upon
+- Mosiah 20:7 [OTHER] forth ADV advmod > sent :: Therefore they sent their armies forth; / yea, even the king himself went before h
+- Mosiah 21:20 [OTHER] about ADV advmod > watch :: his people should watch the land round about, / that by some means they might take those
+- Mosiah 21:8 [OTHER] back ADV advmod > drove :: and drove them back, / and slew many of them.
+- Mosiah 23:25 [OTHER] about ADV fixed > round :: while tilling the land round about, / behold an army of the Lamanites was in t
+- Mosiah 26:4 [OTHER] after ADV advmod > remained own=['ever'] :: and remained so ever after, / even in their carnal and sinful state;
+- Mosiah 27:13 [OTHER] forth ADV advmod > stand :: Alma, arise and stand forth, / for why persecutest thou the church of G
+- Mosiah 4:11 [OTHER] before ADV advmod > said :: d again I say unto you as I have said before, / that as ye have come to the knowledge of
+- Omni 1:3 [OTHER] away ADV advmod > passed :: ed and seventy and six years had passed away, / and we had many seasons of peace;
+- Omni 1:5 [OTHER] away ADV advmod > passed :: ree hundred and twenty years had passed away, / and the more wicked part of the Nephites
+- 1 Ne 21:25 [RNR] away ADV advmod > taken :: e captives of the mighty shall be taken away, / and the prey of the terrible shall be de
+- 1 Ne 22:4 [RNR] away ADV advmod > led :: re part of all the tribes have been led away; / and they are scattered to and fro upon t
+- 1 Ne 4:7 [RNR] forth ADV advmod > went :: Nevertheless I went forth, / and as I came near unto the house of Lab
+- 1 Ne 8:26 [RNR] about ADV advmod > cast :: And I also cast my eyes round about, / and beheld, on the other side of the riv
+- 2 Ne 15:25 [RNR] away ADV advmod > turned :: For all this his anger is not turned away, / but his hand is stretched out still.
+- 2 Ne 19:12 [RNR] away ADV advmod > turned :: For all this his anger is not turned away, / but his hand is stretched out still.
+- 2 Ne 19:17 [RNR] away ADV advmod > turned :: For all this his anger is not turned away, / but his hand is stretched out still.
+- 2 Ne 19:21 [RNR] away ADV advmod > turned :: For all this his anger is not turned away, / but his hand is stretched out still.
+- 2 Ne 20:4 [RNR] away ADV advmod > turned :: For all this his anger is not turned away, / but his hand is stretched out still.
+- 2 Ne 22:1 [RNR] away ADV advmod > turned :: thine anger is turned away, / and thou comfortedst me.
+- 2 Ne 26:15 [RNR] about ADV advmod > camped :: d shall have camped against them round about, / and shall have laid siege against them w
+- 2 Ne 26:9 [RNR] away ADV advmod > passed :: til three generations shall have passed away, / and many of the fourth generation shall 
+- 2 Ne 28:22 [RNR] away ADV advmod > flattereth :: And behold, others he flattereth away, / and telleth them there is no hell;
+- 2 Ne 30:3 [RNR] forth ADV advmod > come :: book of which I have spoken shall come forth, / and be written unto the Gentiles,
+- 2 Ne 5:34 [RNR] away ADV compound:prt > passed :: h me to say that forty years had passed away, / and we had already had wars and contenti
+- 2 Ne 6:17 [RNR] away ADV advmod > taken :: e captives of the mighty shall be taken away, / and the prey of the terrible shall be de
+- 2 Ne 9:42 [RNR] away ADV advmod > cast :: and save they shall cast these things away, / and consider themselves fools before God
+- 3 Ne 15:2 [RNR] away ADV advmod > passed :: t the saying that old things had passed away, / and that all things had become new.
+- 3 Ne 15:3 [RNR] away ADV advmod > passed :: aid unto you that old things had passed away, / and that all things had become new.
+- 3 Ne 19:31 [RNR] off ADV advmod > went own=['little', 'way'] :: e to pass that he went again a little way off / and prayed unto the Father;
+- 3 Ne 1:1 [RNR] away ADV advmod > passed :: hat the ninety and first year had passed away / and it was six hundred years from the ti
+- 3 Ne 28:40 [RNR] out ADV advmod > go own=['more'] :: to go no more out, / but to dwell with God eternally in the h
+- 4 Ne 1:40 [RNR] away ADV advmod > passed :: red and forty and four years had passed away, / and thus were the affairs of the people.
+- Alma 14:25 [RNR] forth ADV advmod > went :: And it came to pass that they all went forth / and smote them,
+- Alma 14:5 [RNR] forth ADV advmod > went :: And the people went forth / and witnessed against them
+- Alma 17:36 [RNR] forth ADV advmod > stood :: But Ammon stood forth / and began to cast stones at them with hi
+- Alma 19:31 [RNR] forth ADV advmod > went :: g the contention among his people, went forth / and began to rebuke them,
+- Alma 23:3 [RNR] forth ADV advmod > go :: And thus they might go forth / and preach the word according to their d
+- Alma 29:1 [RNR] forth ADV advmod > go :: the wish of mine heart, that I might go forth / and speak with the trump of God, with a 
+- Alma 29:17 [RNR] out ADV advmod > go :: that they may go no more out, / but that they may praise him forever.
+- Alma 32:1 [RNR] forth ADV advmod > go :: And it came to pass that they did go forth, / and began to preach the word of God unto
+- Alma 40:19 [RNR] forth ADV advmod > come :: suffice, that I say that they all come forth; / or in other words, their resurrection co
+- Alma 40:21 [RNR] forth ADV advmod > come :: ointed of God that the dead shall come forth, / and be reunited,
+- Alma 43:35 [RNR] forth ADV advmod > led :: and he led his army forth / and encircled the Lamanites about on the
+- Alma 44:15 [RNR] forth ADV advmod > came :: and many came forth / and threw down their weapons of war at t
+- Alma 44:22 [RNR] forth ADV advmod > gone :: and they have gone forth / and are buried in the depths of the sea.
+- Alma 44:8 [RNR] forth ADV advmod > came :: he came forth / and delivered up his sword and his cimet
+- Alma 46:28 [RNR] forth ADV advmod > went :: en Moroni had said these words he went forth, / and also sent forth in all the parts of 
+- Alma 47:27 [RNR] forth ADV advmod > march ::  commanded that his armies should march forth / and see what had happened to the king;
+- Alma 48:20 [RNR] forth ADV advmod > went :: And thus they went forth, / and the people did humble themselves bec
+- Alma 50:7 [RNR] forth ADV advmod > went :: yea, and they went forth / and drove all the Lamanites who were in 
+- Alma 51:33 [RNR] forth ADV advmod > stole :: Teancum and his servant stole forth / and went out by night,
+- Alma 52:38 [RNR] forth ADV advmod > came :: ins, all those who were not slain, came forth / and threw down their weapons of war at t
+- Alma 52:6 [RNR] about ADV advmod > casting :: against them, by casting up walls round about / and preparing places of resort.
+- Alma 53:5 [RNR] after ADV advmod > became own=['ever'] :: ty became an exceeding stronghold ever after; / and in this city they did guard the pris
+- Alma 55:22 [RNR] without ADV advmod > surrounded :: they were surrounded by the Nephites without, / and that their prisoners were armed with
+- Alma 55:23 [RNR] forth ADV advmod > brought :: and they brought them forth / and cast them at the feet of the Nephite
+- Alma 62:22 [RNR] forth ADV advmod > march :: Moroni caused that his men should march forth / and come upon the top of the wall,
+- Alma 62:45 [RNR] forth ADV advmod > went :: erefore, Helaman and his brethren went forth, / and did declare the word of God with muc
+- Alma 63:5 [RNR] forth ADV advmod > went :: therefore he went forth / and built him an exceedingly large ship,
+- Alma 63:6 [RNR] therein ADV advmod > enter :: re many of the Nephites who did enter therein / and did sail forth with much provisions,
+- Alma 8:29 [RNR] forth ADV advmod > go :: and also say unto my servant Amulek, go forth / and prophesy unto this people,
+- Alma 9:25 [RNR] forth ADV advmod > go :: declaring unto them that they must go forth / and cry mightily unto this people, sayin
+- Ether 13:9 [RNR] away ADV advmod > passed :: e unto the old save the old have passed away, / and all things have become new.
+- Ether 14:29 [RNR] forth ADV advmod > came :: And it came to pass that they came forth, / but were driven again;
+- Ether 15:33 [RNR] forth ADV advmod > went :: And he went forth, / and beheld that the words of the Lord ha
+- Ether 6:10 [RNR] forth ADV advmod > driven :: And thus they were driven forth; / and no monster of the sea could break th
+- Ether 8:26 [RNR] away ADV advmod > done :: rite these things that evil may be done away, / and that the time may come that Satan ma
+- Hel 12:15 [RNR] back ADV advmod > goeth :: , according to his word the earth goeth back, / and it appeareth unto man that the sun s
+- Hel 1:23 [RNR] forth ADV advmod > go :: for it was his determination to go forth / and cut his way through with the sword,
+- Hel 5:17 [RNR] forth ADV advmod > came :: insomuch that they came forth / and did confess their sins
+- Hel 5:50 [RNR] forth ADV advmod > go :: And it came to pass that they did go forth, / and did minister unto the people,
+- Jacob 2:34 [RNR] before ADV advmod > known :: wherefore, ye have known them before; / and ye have come unto great condemnation
+- Jacob 5:29 [RNR] near ADV advmod > draweth :: For behold, the time draweth near, / and the end soon cometh;
+- Jarom 1:5 [RNR] away ADV advmod > passed :: w, behold, two hundred years had passed away, / and the people of Nephi had waxed strong
+- Mormon 2:6 [RNR] forth ADV advmod > marched :: And we marched forth / and came to the land of Joshua, which wa
+- Moroni 9:12 [RNR] away ADV advmod > passed :: (And only a few years have passed away, / and they were a civil and a delightsome 
+- Moroni 9:16 [RNR] away ADV advmod > carried :: behold, the army of Zenephi has carried away, / and left them to wander
+- Mosiah 11:18 [RNR] back ADV advmod > driven :: and they were driven back, / or they drove them back for a time;
+- Mosiah 13:12 [RNR] above ADV advmod > heaven :: likeness of things which are in heaven above, / or which are in the earth beneath,
+- Mosiah 13:26 [RNR] forth ADV advmod > come :: e Lord would not have caused me to come forth / and to prophesy evil concerning this peo
+- Mosiah 19:13 [RNR] forth ADV advmod > stand ::  that their fair daughters should stand forth / and plead with the Lamanites that they w
+- Mosiah 23:27 [RNR] forth ADV advmod > went :: But Alma went forth / and stood among them,
+- Mosiah 26:24 [RNR] forth ADV advmod > come :: they shall come forth, / and shall have a place eternally at my r
+- Mosiah 26:25 [RNR] forth ADV advmod > come :: then shall they that never knew me come forth / and shall stand before me.
+- Mosiah 5:14 [RNR] away ADV compound:prt > drive :: but will drive him away, / and cast him out.
+- Mosiah 7:12 [RNR] forth ADV advmod > went :: that he was permitted to speak, he went forth / and bowed himself before the king;
+- Omni 1:3 [RNR] away ADV advmod > passed :: red and eighty and two years had passed away, / and I had kept these plates according to
+- 1 Ne 17:1 [sentence-end] forth ADV advmod > travel ::  travel nearly eastward from that time forth. / And we did travel and wade through much 
+- 1 Ne 1:20 [sentence-end] away ADV advmod > take :: ought his life, that they might take it away. / But behold, I, Nephi, will show unto you
+- 3 Ne 10:9 [sentence-end] away ADV advmod > pass ::  pass that thus did the three days pass away. / And it was in the morning,
+- 4 Ne 1:1 [sentence-end] about ADV fixed > round :: hurch of Christ in all the lands round about. / And as many as did come unto them, and d
+- Alma 22:34 [sentence-end] about ADV advmod > wilderness :: and of Nephi, and the wilderness round about. / Now this was wisdom in the Nephites
+- Alma 50:36 [sentence-end] back ADV advmod > brought :: us were the people of Morianton brought back. / And upon their covenanting to keep the p
+- Ether 15:33 [sentence-end] forth ADV advmod > Go :: pake unto Ether, and said unto him: Go forth. / And he went forth,
+- Ether 9:35 [sentence-end] about ADV advmod > countries :: ntries, and in all the countries round about. / And the Lord did show forth his power un
+- Mormon 2:28 [sentence-end] away ADV advmod > passed :: red and forty and ninth year had passed away. / And in the three hundred and fiftieth ye
+- Mormon 3:1 [sentence-end] away ADV advmod > passed :: until ten years more had passed away. / And behold, I had employed my people, th
+- Mormon 8:5 [sentence-end] thereof ADV advmod > intent :: and he hath written the intent thereof. / And behold, I would write it also
+
+### STRANDED (10)
+
+- 1 Ne 13:32 [-] in ADP case > which ::  blindness, which thou beholdest they are in, / because of the plain and most precious p
+- 3 Ne 16:4 [-] of ADP case > whom :: whom they know not of, / that these sayings which ye shall write 
+- 3 Ne 1:25 [-] in ADP case > which :: re convinced of the error which they were in, / for it was made known unto them that the
+- 3 Ne 24:1 [-] in ADP case > whom :: essenger of the covenant, whom ye delight in; / behold, he shall come,
+- Alma 26:37 [-] in ADP case > land :: whatsoever land they may be in; / yea, he numbereth his people,
+- Alma 31:28 [-] with ADP case > which :: which they are ornamented with; / and behold, their hearts are set upon th
+- Alma 37:4 [-] by ADP case > fathers :: to every nation, kindred, tongue, and people, / that they shall know of the mysteries co
+- Alma 52:5 [-] of ADP case > which :: e land which they had obtained possession of; / and also seeing the enormity of their nu
+- Alma 57:4 [-] of ADP case > which :: r other cities, which they had possession of, / to fortify them;
+- Moroni 7:41 [-] for ADP case > that :: that ye shall hope for? / Behold I say unto you that ye shall have
+
