@@ -5938,7 +5938,7 @@ _FJ_MODAL = {"may", "might", "mayest", "mightest"}
 # last WORD of F's subtree. Tree only: no punctuation test (a punctuation token is never a word of the extent, whatever it
 # is or where it hangs), no verse list; a frame whose own words run past the break still stands after it (no join there).
 # 0 = the span reading as shipped
-FJ_SPAN_EXTENT = os.environ.get("SEAM_FJ_SPAN_EXTENT", "0") == "1"
+FJ_SPAN_EXTENT = True   # shipped b894463; flag retired (release train sec. 4) - its calibration toggles this global
 FJ_SPAN_EXTENT_LOG = set()   # (verse, band, frame's first words, "… / …" at the site, span's last word, subtree's last word)
 
 
@@ -15120,7 +15120,8 @@ def calibrate_new(get):
                     f"calibration: SEAM_SLOT_FILLED (b) must-find - {bk_} {cv_} '/ {at_}' ({band_}) is licensed ({on_}; {sorted(log_)})"
         # must-not: the switch leaves these seams exactly as they were, both bands - a content clause after a frame whose object
         # stands before it reopens the slot (3 Ne 18:14 "which the Father hath commanded me / that I should give"; Mosiah 4:30
-        # "this much I can tell you, / that if ye do not watch"); an object AFTER the verb is unchanged, a pronoun included
+        # "this much I can tell you, / that if ye do not watch" - a PLANTED break: v5 publishes the verse joined); an object
+        # AFTER the verb is unchanged, a pronoun included
         # (Hel 9:16 "declare it unto us, / that he might convert us" - its that-clause is purpose, a separate mechanism; Alma
         # 44:17 "commanded his people / that they should fall"); a frame with no object keeps the bar (1 Ne 15:12 "I say unto
         # you, / that the house of Israel"); a second clause with its own subject is no echo (Mormon 8:17 "we know no fault; /
@@ -18990,7 +18991,7 @@ def calibrate_speechframe_purpose(get):
     Must-find, live: Hel 9:16's input break "and then he might declare it unto us, / that he might convert us" is barred by the
     speech-frame line trigger with the switch off and licensed with it on, its log row present. Must-nots, both bands: a content
     that-clause after a speech frame keeps the line trigger's bar, identical off and on - Mosiah 4:30 "this much I can tell you,
-    / that if ye do not watch" (ccomp), Alma 44:17 "commanded his people / that they should fall" (should: no purpose modal),
+    / that if ye do not watch" (ccomp; a PLANTED break - v5 publishes it joined), Alma 44:17 "commanded his people / that they should fall" (should: no purpose modal),
     1 Ne 15:12 "I say unto you, / that the house of Israel" (ccomp); and a purpose clause the advcl branch already exempts is
     unchanged - 2 Ne 25:3 "which I write, / that they may know" (licensed both ways). Refuses on any failure."""
     finds = [("helaman", (9, 16), "and then he might declare it unto us,", "that he might convert us")]
