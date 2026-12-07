@@ -8673,7 +8673,7 @@ def slot_echo_filled(gov, t, by, kids):
 # clause is wholly on the line - part (a)'s restating member, FW-BAR-COMP's S-b ("A break between coordinated complements,
 # with the first kept on its head's line, is an S-b seam"; para_slot_filled's own clause_only test, Alma 62:50). Read from
 # the tree only: no punctuation, no word list beyond the subordinator "that" (the reopen test SLOT_FILLED already uses)
-SLOT_REOPEN = os.environ.get("SEAM_SLOT_REOPEN", "0") == "1"
+SLOT_REOPEN = True   # shipped 9d9810b; flag retired (release train sec. 4) - its calibration toggles this global
 SLOT_REOPEN_LOG = set()   # (verse, band, "frame … / next …", frame verb, clause head, clause relation, where hung, branch)
 
 
