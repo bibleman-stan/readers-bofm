@@ -5280,6 +5280,16 @@ def _wish(qroot, by, kids):
     verb needs a third-person singular subject, so a plural present indicative is never a wish."""
     q = int(qroot.id)
     qk = kids.get(q, [])
+    # the inverted form ([ours], lane-b 2026-12-07): the clause opens on its predicate - an adjective, or a participle with a
+    # passive 'be' - then a bare 'be', then the subject, nothing else before the predicate but a coordinator or a discourse
+    # word ("yea, I say, blessed be the name of my God", Alma 26:36). With 'are' ("great are the reasons", Mosiah 7:24) it is
+    # the indicative, no wish
+    be_ = [k for k in qk if (by[k].deprel or "").split(":")[0] in ("cop", "aux") and (by[k].form or "").lower() == "be"]
+    sj_ = [k for k in qk if (by[k].deprel or "").startswith("nsubj")]
+    if be_ and sj_ and q < be_[0] < sj_[0] \
+            and not any((by[k].deprel or "").split(":")[0] in ("mark", "aux", "cop") and k not in be_ for k in qk) \
+            and all((by[k].deprel or "").split(":")[0] in ("punct", "cc", "discourse") for k in qk if k < q):
+        return True
     if any((by[k].deprel or "").split(":")[0] in ("mark", "aux") for k in qk):
         return False
     cop = [k for k in qk if (by[k].deprel or "").split(":")[0] == "cop"]
@@ -5319,6 +5329,12 @@ def _interrogative(qroot, first_id, by, kids):
     ops = [k for k in qk if (by[k].deprel or "").split(":")[0] in ("aux", "cop")] + [q]
     lead = min(ops)
     if lead > min(subj):
+        return False
+    # a fronted PREDICATE before its own auxiliary or copula is no question ([ours], lane-b 2026-12-07 on the de-stacked reach):
+    # subject-verb inversion after a fronted predicative is declarative - "Yea, I say unto you, great are the reasons which
+    # we have to mourn" (Mosiah 7:24) - or, with a bare 'be', the inverted wish _wish reads ("blessed be the name", Alma 26:36).
+    # A question's operator stands before the predicate ("were the bands of death broken"); "believest thou" has none after
+    if lead == q and any(q < k < min(subj) for k in ops if k != q):
         return False
     # an inverted CONDITIONAL is no question (Quirk §15.36: "were it not for these things, Ammon … could not have
     # convinced", Alma 37:9; Mosiah 15:19): a finite clause with its own subject follows it in the sentence with no
@@ -14109,7 +14125,8 @@ def calibrate_new(get):
                 f"calibration: SEAM_W115A - {bk_} {cv_} '/ {at__}' (indirect) must stay bound ({r_})"
         # w115 (a) wish (Quirk §3.60): Mosiah 4:23 and 12:26 'I say unto you, / wo be unto …' are a change of mood
         for bk_, cv_, before_, at__ in (("mosiah", (4, 23), "I say unto you, ", "wo be unto that man"),
-                                       ("mosiah", (12, 26), "I say unto you, ", "wo be unto you")):
+                                       ("mosiah", (12, 26), "I say unto you, ", "wo be unto you"),
+                                       ("alma", (26, 36), "yea, I say, ", "blessed be the name")):
             lines_, sents_ = get(bk_, cv_)
             j_ = " ".join(lines_)
             globals()["CURRENT_VERSE"] = f"{bk_} {cv_[0]}:{cv_[1]}"
@@ -14188,7 +14205,8 @@ def calibrate_new(get):
         # clause seam. And 2 Ne 31:6 'I would ask of you, my beloved brethren, / wherein the Lamb of God did fulfil' - an
         # indirect question (a wh-word in declarative order), which FW-PERFORMATIVE sends to w121 (b) (atu-method 8bb5a55)
         for bk_, cv_, before_, at__ in (("alma", (37, 9), "Yea, I say unto you, ", "were it not for these things"),
-                                       ("2nephi", (31, 6), "my beloved brethren, ", "wherein the Lamb of God")):
+                                       ("2nephi", (31, 6), "my beloved brethren, ", "wherein the Lamb of God"),
+                                       ("mosiah", (7, 24), "Yea, I say unto you, ", "great are the reasons")):
             lines_, sents_ = get(bk_, cv_)
             j_ = " ".join(lines_)
             globals()["CURRENT_VERSE"] = f"{bk_} {cv_[0]}:{cv_[1]}"
@@ -15303,34 +15321,26 @@ def calibrate_new(get):
         # "would not suffer that ye should suppose / that ye are more righteous": the released content seam is refused because
         # the part after it would end on the fronted frame "except ye shall keep the commandments of God" (advcl on "keep"),
         # whose head "perish" lies past the part. Taken with FIX2 off, refused with it on, with SEAM_NOUN_APPOS off and on
-        was_na_ = NOUN_APPOS
+        # ... and with SEAM_W115A off and on (lane-b, atu-method 8bb5a55): the de-stacked switch weighs nothing at 'I would speak
+        # unto you' + its fused next sentence (PARSE_SENTENCE_FUSION), so the fixture holds in all four states - no note
+        was_na_, was_w115_ = NOUN_APPOS, W115A
         try:
-            for na_ in (False, True):
+            for na_, w115_ in ((False, False), (True, False), (False, True), (True, True)):
                 globals()["NOUN_APPOS"] = na_
+                globals()["W115A"] = w115_
                 off_ = fr_run("2nephi", (30, 1), "oral", "OUTER_CONTENT2", False)
                 assert any(x.startswith("that ye are more righteous") for x in off_), \
                     f"calibration: SEAM_OUTER_CONTENT2 - 2 Ne 30:1 must split at '/ that ye are more righteous' with FIX2 off " \
                     f"(SEAM_NOUN_APPOS {'on' if na_ else 'off'}; the must-not no longer tests the switch: {off_})"
                 OUTER_WHY.clear()
                 on_ = fr_run("2nephi", (30, 1), "oral", "OUTER_CONTENT2", True)
-                refused_ = any(k_[0] == "2nephi 30:1" and w_.startswith("SEAM_OUTER_CONTENT2: (i)") for k_, w_ in OUTER_WHY.items())
-                if W115A and refused_ and any(x.startswith("For behold, except") for x in on_):
-                    # SEAM_W115A (unshipped) moves the fixture: the live parse fuses the next sentence into 'I would speak unto
-                    # you' ('perish' parataxis>speak), so the speech-frame bar at '/ For behold' becomes w115 (a)'s join-default
-                    # and the line splits there; the part after the content seam then no longer ends on the fronted frame. Frame
-                    # test (i) still fires (asserted: refused_); its layout effect is not visible. No corpus verse holds the shape
-                    # in all four SEAM_NOUN_APPOS x SEAM_W115A states (lane-b w115a-tools/oc2_frame_i_scan.py: 5 verses refused
-                    # by (i), none taken with FIX2 off and refused with it on in every state) - a note for atu-method, not a pass
-                    print(f"calibration note: SEAM_OUTER_CONTENT2 fixture conflict under SEAM_W115A (a finding for atu-method, not a "
-                          f"pass): 2nephi 30:1 opens '/ For behold, except', so '/ that ye are more righteous' stays with FIX2 on "
-                          f"(frame test (i) still refuses the release; SEAM_NOUN_APPOS {'on' if na_ else 'off'}: {on_})")
-                    continue
                 assert not any(x.startswith("that ye are more righteous") for x in on_) and any(
                     k_[0] == "2nephi 30:1" and w_.startswith("SEAM_OUTER_CONTENT2: (i)") for k_, w_ in OUTER_WHY.items()), \
                     f"calibration: SEAM_OUTER_CONTENT2 - 2 Ne 30:1 must refuse '/ that ye are more righteous' by frame test (i) " \
-                    f"(SEAM_NOUN_APPOS {'on' if na_ else 'off'}: {on_}; {dict(OUTER_WHY)})"
+                    f"(SEAM_NOUN_APPOS {'on' if na_ else 'off'}, SEAM_W115A {'on' if w115_ else 'off'}: {on_}; {dict(OUTER_WHY)})"
         finally:
             globals()["NOUN_APPOS"] = was_na_
+            globals()["W115A"] = was_w115_
         # the frame-line test on its own: Mosiah 22:15 and 3 Ne 10:18 laid out as one line, the released seam refused by it
         for bk_, cv_, before_ in (("mosiah", (22, 15), "that the people of Limhi"), ("3nephi", (10, 18), "that the people of Nephi")):
             lines_, sents_ = get(bk_, cv_)
@@ -18353,18 +18363,13 @@ GUARD_BAR_MUST_NOT = [   # a candidate the engine's score bars: the guard never 
 # re-derivation above at e775b67) - with it set back off both give their verdict again. Replaced by '; / and' clause seams
 # of the same veto class whose verdict is the same with SEAM_BAR_NAMING_SCOPE and SEAM_BAR_BOUNDARY each set back off
 # (guard-fixtures-tools/veto_search2.py): Mosiah 9:9 (V2), 2 Ne 3:15 (V6)
-# SEAM_W115A (re-derived 2026-12-07, lane-b w115a): 2 Ne 6:4 'are to come; / wherefore, I will' (V4b) gives 'no-op' under the
-# switch - the parse hangs 'read' on 'I would speak unto you' as parataxis, so the speech-frame bar there becomes w115 (a)'s
-# join-default and the trial's break comes back. Replaced by Alma 7:8 'do not know; / but this much' (V4b, 31 words / 34
-# syllables): a '; / <connective>' clause seam whose verdict is the same with SEAM_W115A, SEAM_BAR_NAMING_SCOPE and
-# SEAM_BAR_BOUNDARY each set back off (lane-b w115a-tools/veto_search_w115a.py); 2 Ne 6:4 keeps its REVIEW V4 row
 GUARD_VETO_FIXTURES = [   # forced trials (no tag joins these): the veto alone must give the verdict
     ("alma 10:17", "of their designs.", "But it came", "VETO V1"),
     ("alma 45:18", "land of Melek.", "And it came", "VETO V1"),
     ("1nephi 10:13", "he said", "it must needs", "VETO V2"),
     ("mosiah 9:9", "manner of fruits;", "and we did", "VETO V2"),
     ("2nephi 6:4", "unto you.", "And I speak", "REVIEW V4"),
-    ("alma 7:8", "do not know;", "but this much", "VETO V4b"),
+    ("2nephi 6:4", "are to come;", "wherefore, I will", "VETO V4b"),
     ("3nephi 1:8", "as one day", "as if there", "VETO V4b"),
     ("2nephi 3:15", "called after me;", "and it shall", "VETO V6"),
     ("1nephi 4:35", "which I spake.", "Now Zoram", "VETO V6")]   # the re-audit's under-fire: must not join
