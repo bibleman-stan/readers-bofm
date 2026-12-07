@@ -8333,7 +8333,7 @@ def para_slot_filled(gov, t, by, kids, clause_only=False, before=None):
 # (b2) the speech-frame bar's parataxis branch, where the frame is said twice and the parse hangs its complement on the echo:
 # Hel 5:9 "O remember, remember, my sons, the words …; / yea, remember that …" (remember > parataxis remember > obj words;
 # the next line's "remember" hangs on the first) - the repeated verb is one frame, its complement on the line (slot_echo_filled)
-SLOT_FILLED = os.environ.get("SEAM_SLOT_FILLED", "0") == "1"
+SLOT_FILLED = True   # shipped e8269b2; flag retired (release train sec. 4) - its calibration toggles this global
 SLOT_FILLED_LOG = set()    # (verse, band, governor, later clause head, what)
 # SEAM_BAR_COMP_FIX (default off; Lane B class ENGINE_BAR_MISFIRES, family 3, m147): the complement-cut bar ("[grammar] a
 # complement is cut from what requires it") as grammar_bar applies it reads only the unit's relation - the unit at the break is
