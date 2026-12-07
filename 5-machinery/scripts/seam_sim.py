@@ -3796,6 +3796,40 @@ M119_SITE_LOG = set()               # (verse, band, test): a verdict the fixed t
 # untouched: the switch changes which seams are m119 sites, never the purpose test
 REASON_JD = os.environ.get("SEAM_REASON_JD", "0") == "1"
 REASON_JD_LOG = set()               # (verse, band, test, subordinator): a refusal the switch turned into an m119 site
+# SEAM_REASON_JD_INNER (default off; sub-switch of SEAM_REASON_JD; class A21_INNER_SEAM, ruled an engine class by atu-method,
+# gates sec. 35): FW-REASON - "BoFM: a21–a23's join is lifted by m119 (a), so the break is taken by default like any clause
+# seam". A lifted join has no force at ANY seam of a reason clause, yet a seam inside one (its for / because on the line
+# before, e.g. "For for this end / was the law given", 2 Ne 25:25) still drew a21's -2: _m119_site refuses it (R2, not at
+# the subordinator) and the refusal falls back to the join. Under the switch such a seam scores as its own type (an S-d
+# fronted adverbial is still taken only on size or another motivation, w54). A finite purpose clause keeps a21's join
+# (m119 (a)), even inside a reason clause; R2's own case - a vocative or inverted copula before the subordinator, which is
+# then on the second line ("We thank thee, / O God, for we are") - is not inside and keeps it; held M119 verses (M119 off)
+# keep it. The seam where a fronted frame inside the reason clause meets its own clause is the frame's join (w101 (a),
+# FW-KEEP-JD), not a21's: with SEAM_FRAME_JOIN off (it carries that join) the -2 standing there is left (Jacob 5:75 "for
+# because ye have been diligent …, / behold ye shall have joy", M119_SITE_REASON_JOIN's gated layout). Needs SEAM_REASON_JD
+# and SEAM_M119
+REASON_JD_INNER =os.environ.get("SEAM_REASON_JD_INNER", "0") == "1"
+REASON_JD_INNER_LOG = set()         # (verse, band, first word after the seam, subordinator): an inner seam that lost a21's -2
+
+
+def _reason_inner(h, opener, second, by, kids):
+    """SEAM_REASON_JD_INNER: the seam lies inside the finite reason clause headed h - each of h's for / because openers
+    stands before the seam (none is on the second line), and h is no for (NP) to infinitive and no nonfinite head"""
+    rs_ = [x for x in opener if (x.form or "").lower() in ("for", "because")]
+    if not rs_ or any(id(x) in {id(y) for y in second} for x in rs_):
+        return False
+    return not _for_to_infinitive(h, by, kids) and not nonfinite_head(by[h], by, kids)
+
+
+def _fj_site_quiet(i, by, kids, span):
+    """SEAM_REASON_JD_INNER: frame_join_site read with SEAM_FRAME_JOIN off - its logs (the whether-clause review, the
+    AICTP report) restored, so the read leaves no review hold or report row behind"""
+    keep_ = (set(FRAME_WHETHER), set(FRAME_AICTP_LOG))
+    try:
+        return frame_join_site(i, by, kids, span)
+    finally:
+        FRAME_WHETHER.clear(); FRAME_WHETHER.update(keep_[0])
+        FRAME_AICTP_LOG.clear(); FRAME_AICTP_LOG.update(keep_[1])
 _FINITE_AUX = {"is", "are", "was", "were", "am", "art", "wast", "wert", "be", "shall", "will", "hath", "has", "have", "had",
                "did", "do", "doth", "does", "may", "might", "must", "should", "would", "could", "can", "shalt", "wilt",
                "hast", "hadst", "didst", "ought", "oughtest", "canst", "couldst", "wouldst", "shouldst", "mayest",
@@ -7227,6 +7261,23 @@ def score(v, a, o, b, tys, s, i):
     # and the infinitival purpose keep a21's join at ordinary seams. Behind SEAM_M119.
     join_openers = {"lest", "insomuch"} if (M119 and ow & {"because", "for"} and _m119_site(h, w2, by, kids)) \
         else {"because", "for", "lest", "insomuch"}
+    # SEAM_REASON_JD_INNER (class A21_INNER_SEAM): a seam INSIDE a finite reason clause - its for / because on the line
+    # before - takes no a21 reason join; the seam scores as its own type. A purpose clause keeps its join (the that + may /
+    # might, lest and infinitive tests below are untouched), and so does a for (NP) to infinitive or a nonfinite clause
+    if REASON_JD_INNER and REASON_JD and M119 and join_openers & {"because", "for"} \
+            and _reason_inner(h, opener, second, by, kids):
+        sub_ = ",".join(sorted((x.form or "").lower() for x in opener if (x.form or "").lower() in ("for", "because")))
+        if not FRAME_JOIN and _fj_site_quiet(i, by, kids, span) is not None:
+            # the seam where a fronted frame inside the reason clause meets its own clause (Jacob 5:75 "for because ye
+            # have been diligent …, / behold ye shall have joy"): the join there is the frame's (w101 (a), FW-KEEP-JD; the
+            # SEAM_FRAME_JOIN comment on Alma 38:2), not a21's. SEAM_FRAME_JOIN, which carries it, is off, so the -2
+            # standing there is left as it is; under SEAM_FRAME_JOIN its own frame join-default holds and a21's is off
+            REASON_JD_INNER_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", f"{by[i].form if i in by else '?'}",
+                                     sub_, "kept: a fronted frame's seam (w101 (a))"))
+        else:
+            join_openers = join_openers - {"because", "for"}
+            REASON_JD_INNER_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", f"{by[i].form if i in by else '?'}",
+                                     sub_, "withheld"))
     # framework l.127 / BOFM-R27 (w67 (a)): "insomuch THAT" (result) is a split default; "insomuch as" ('since',
     # 2 Ne 9:15, where the parse also gives the clause the frame's own "that") is not - "that" must follow it
     # v2 (atu-method's verdict on 57c940a): only at the seam that OPENS on "insomuch that" - not at every seam
@@ -13971,6 +14022,44 @@ def calibrate_new(get):
               "keeps its join (1 Ne 6:3 '/ that I may write', Mosiah 2:3 '/ that they might offer'); FW-RBAR-FLOOR Alma 8:29 "
               "'Repent ye, / for' keeps its join and no line opens on it (both bands); R3 Alma 41:10 (frozen and live) and R1 "
               "Mosiah 8:13 'look / for that' keep theirs; 3 Ne 17:25 'true / for they all' is an m119 site")
+    # SEAM_REASON_JD_INNER (class A21_INNER_SEAM, atu-method gates sec. 35): no a21 reason join at a seam inside a reason
+    # clause; a purpose join inside one stays; the floor stays (the REASON_JD checks above ran with the sub-switch as set)
+    if REASON_JD_INNER and REASON_JD and M119 and M119_SITE:
+        def rji_(r_):
+            return [x for x in r_ if any(w.startswith("join-default: reason / purpose") for w in x[2])]
+        # MUST-FIND: 2 Ne 25:25 "For, for this end / was the law given" (an S-d inside the reason clause) loses a21's -2 and
+        # keeps w54's frame join-default
+        globals()["REASON_JD_INNER"] = False
+        try:
+            off_ = [x for x in seam_why("2nephi", (25, 25), "this end ", "was the law given") if x[0] is not None]
+        finally:
+            globals()["REASON_JD_INNER"] = True
+        on_ = [x for x in seam_why("2nephi", (25, 25), "this end ", "was the law given") if x[0] is not None]
+        assert off_ and rji_(off_), f"calibration: SEAM_REASON_JD_INNER - 2 Ne 25:25's inner seam must carry a21's -2 off ({off_})"
+        assert on_ and not rji_(on_) and all(any(w.startswith("join-default: time / place frame (w54)") for w in x[2])
+                                             for x in on_), \
+            f"calibration: SEAM_REASON_JD_INNER - 2 Ne 25:25 '/ was the law given' must lose a21's -2, keep w54's ({on_})"
+        # MUST-NOT: a finite purpose clause inside a reason clause keeps a21's join - 1 Ne 6:4 "For the fulness of mine
+        # intent / is that I may persuade" (that + may on the seam's own clause), 1 Ne 6:3 "for I desire the room / that I
+        # may write"; FW-RBAR-FLOOR Alma 8:29 "Repent ye, / for" keeps its join
+        for bk_, cv_, bf_, at_ in (("1nephi", (6, 4), "mine intent ", "is that I may persuade"),
+                                   ("1nephi", (6, 3), "the room ", "that I may write"),
+                                   ("alma", (8, 29), "Repent ye, ", "for thus saith the Lord"),
+                                   ("jacob", (5, 75), "cast away, ", "behold ye shall have joy")):
+            # (Jacob 5:75: the seam where the fronted because-frame meets its clause inside the for-clause - w101 (a)'s
+            # join, which SEAM_FRAME_JOIN carries; with it off the -2 there is left)
+            if (bk_, cv_) == ("jacob", (5, 75)) and FRAME_JOIN:
+                continue
+            r_ = [x for x in seam_why(bk_, cv_, bf_, at_) if x[0] is not None]
+            assert r_ and all(rji_([x]) for x in r_), \
+                f"calibration: SEAM_REASON_JD_INNER - {bk_} {cv_} '/ {at_}' must keep its join ({r_})"
+        REASON_JD_INNER_LOG.clear()
+        print(f"calibration: SEAM_REASON_JD_INNER passed - must-find 2 Ne 25:25 'For, for this end / was the law given': "
+              f"score {off_[0][0]} -> {on_[0][0]} (a21's -2 withheld, w54's -2 kept); must-not 1 Ne 6:4 '/ is that I may "
+              f"persuade', 1 Ne 6:3 '/ that I may write' (purpose), Alma 8:29 'Repent ye, / for' (floor)"
+              + (" keep the join (Jacob 5:75's frame seam: SEAM_FRAME_JOIN on, its own frame join holds - not asserted here)"
+                 if FRAME_JOIN else " and Jacob 5:75 'cast away, / behold ye shall have joy' (a fronted frame's seam, "
+                                    "w101 (a)) keep the join"))
     # SEAM_PAIR_WALK (ledger PSEUDO_PAIR_BARENESS_WALK; FW-WT-PAIR (1)): must-join Alma 14:25 (a trailing "saying" after V2),
     # Alma 50:7 ("yea" before V1), Alma 44:8 (a fronted when-frame), Mosiah 23:27 (an input break, re-judged by PAIR);
     # must-split 3 Ne 19:31 ("a little way off" is V1's phrase), Mosiah 18:16 (m107); must-hold Hel 5:17 ("and did confess":
@@ -17679,7 +17768,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -17956,7 +18045,7 @@ def main():
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -18291,6 +18380,14 @@ def main():
         (out_dir / "reason-jd.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_REASON_JD: {len(rows)} verse-band refusals turned into m119 sites (a21's reason join lifted) in "
               f"{len({r[0] for r in rows})} verses (reason-jd.txt)")
+    if REASON_JD_INNER and REASON_JD:
+        rows = sorted({r for r in REASON_JD_INNER_LOG if r[0]}, key=str)
+        (out_dir / "reason-jd-inner.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        w_ = [r for r in rows if r[4] == "withheld"]
+        print(f"SEAM_REASON_JD_INNER: a21's reason join withheld at {len(w_)} seams inside a reason clause (verse, band, "
+              f"opening word) in {len({r[0] for r in w_})} verses; kept at {len(rows) - len(w_)} fronted-frame seams "
+              f"(w101 (a)) in layouts made with SEAM_FRAME_JOIN off - the switch off, or its displacement veto's "
+              f"comparison layout (reason-jd-inner.txt)")
     if W156:
         rows = sorted({r for r in W156_ADJ_ASIDE if r[0]}, key=str)
         (out_dir / "w156-adj-aside.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
