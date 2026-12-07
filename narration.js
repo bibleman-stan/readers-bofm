@@ -299,11 +299,9 @@ const NARRATION = (() => {
 
     // Switch to sense-line mode for accurate line highlighting
     if (!document.body.classList.contains('show-lines')) {
-      savedTextMode = document.body.classList.contains('show-parry') ? 'parry' : 'verses';
-      if (typeof window.toggleLines === 'function') {
-        if (savedTextMode === 'parry') window.toggleLines();
-        window.toggleLines();
-      }
+      savedTextMode = 'verses';
+      // setLinesMode sets the view without changing the reader's saved Lines choice (index.html, Stan 2026-12-06)
+      if (typeof window.setLinesMode === 'function') window.setLinesMode(true);
     }
 
     try {
@@ -382,16 +380,9 @@ const NARRATION = (() => {
 
   function restoreTextMode() {
     if (savedTextMode === null) return;
-    if (typeof window.toggleLines !== 'function') { savedTextMode = null; return; }
-    // Currently in lines mode (1). Cycle back to the saved mode.
-    if (savedTextMode === 'verses') {
-      // lines → parallels → verses: two toggles
-      window.toggleLines(); // lines → parallels
-      window.toggleLines(); // parallels → verses
-    } else if (savedTextMode === 'parry') {
-      // lines → parallels: one toggle
-      window.toggleLines(); // lines → parallels
-    }
+    // Two views only (the Parry mode is retired): go straight back to traditional verses, without touching the
+    // reader's saved choice. The old three-mode cycle would land on Lines again under the two-mode toggle.
+    if (savedTextMode === 'verses' && typeof window.setLinesMode === 'function') window.setLinesMode(false);
     savedTextMode = null;
   }
 
@@ -464,15 +455,8 @@ const NARRATION = (() => {
 
     // Ensure we're in sense-line mode
     if (!document.body.classList.contains('show-lines')) {
-      if (savedTextMode === null) {
-        savedTextMode = document.body.classList.contains('show-parry') ? 'parry' : 'verses';
-      }
-      if (typeof window.toggleLines === 'function') {
-        if (document.body.classList.contains('show-parry')) {
-          window.toggleLines(); // parry → verses
-        }
-        window.toggleLines(); // verses → lines
-      }
+      if (savedTextMode === null) savedTextMode = 'verses';
+      if (typeof window.setLinesMode === 'function') window.setLinesMode(true);
     }
 
     try {
