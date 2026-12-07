@@ -5994,7 +5994,7 @@ FJ_RESUMPTIVE_OBJ_LOG = set()   # (verse, band, frame kind, "topic … / pronoun
 # frame). Tree only: no punctuation test (a mark is never part of the extent, whatever it is or where it hangs), no verse or
 # word list; an interposed clause still stops the walk (Alma 6:3: FW-KEEP-JD's interrupting piece; 2 Ne 9:16 is stopped
 # before the walk, its predicate's own subordinator 'for' following the break)
-FJ_WALK_SPAN = os.environ.get("SEAM_FJ_WALK_SPAN", "0") == "1"
+FJ_WALK_SPAN = True   # shipped d0ef3b5; flag retired (release train sec. 4, no reach: v5 diff 0) - its calibration toggles this global
 FJ_WALK_SPAN_LOG = set()   # (verse, band, frame kind, "frame … / …" at the site, dependent, relation, span, own words, verdict)
 
 

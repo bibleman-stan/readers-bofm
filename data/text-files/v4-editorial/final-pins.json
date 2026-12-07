@@ -248,6 +248,21 @@
     2
    ]
   },
+  "jacob 3:10": {
+   "ruling": "atu-method m150 (m92), Stan 2026-12-07 in atu-method session 3807105d (04:31 'and also, remember that you may / because of your filthiness / bring your children to destruction, - that feels like an interjection'; 15:31 'I'm responding to your Jacob 3:10 observations', 'This needs to go to the wiki'): Stan's lines, the aside on its own line. a13: it conflicts with FW-BAR-AUX ('separate an auxiliary or copula from its verb, even across the subject': 'ye may' / 'bring') and with FW-SEAM-SC's aside position (an interrupting piece is licensed only where Stan read it as an aside, w108 (b) (2)); recorded as with the Jacob 5:3 / m142 pin. No mechanism; the class question (whether, in represented speech, Chafe's intonation units come close to ATUs) is at atu-nlp-wiki. First and last lines as published",
+   "lines": [
+    "Wherefore, ye shall remember your children, how that ye have grieved their hearts because of the example that ye have set before them;",
+    "and also, remember that ye may,",
+    "because of your filthiness,",
+    "bring your children unto destruction,",
+    "and their sins be heaped upon your heads at the last day."
+   ],
+   "stan_lines": [
+    1,
+    2,
+    3
+   ]
+  },
   "1nephi 9:1": {
    "ruling": "atu-method m143, Stan 2026-12-06 ('as he dwelt in a tent, / in the valley of Lemuel, - second line but ATU'): w130's trailing-phrase join (26 syllables, below the bound); the published 'and also' break kept (m41, undecided shared postmodifier). a13: the engine's own layout is one 37-word line in review (its speech-frame bar misfires on 'as he dwelt' after see/hear/speak - GATE_20261206_ENGINE_MISREADS); drop once the batch reproduces it",
    "lines": [
