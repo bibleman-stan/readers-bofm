@@ -166,7 +166,6 @@
 2nephi 9:15
 2nephi 9:18
 2nephi 9:19
-2nephi 9:3
 2nephi 9:39
 2nephi 9:42
 2nephi 9:53
@@ -915,3 +914,4 @@ mosiah 26:29
 alma 24:13
 alma 26:36
 3nephi 14:1
+mosiah 3:4
