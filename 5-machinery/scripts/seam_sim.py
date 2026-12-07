@@ -9683,7 +9683,7 @@ _THAN_END_ARG = ("nsubj", "csubj", "dislocated", "vocative")
 #       of God … / by our faith", the class's first rows, bar-comp 525563b's family table) - and (b) does not count a VERB /
 #       AUX conjunct of the naming verb as its name (Mosiah 4:11; Alma 13:8 "being called …, / and taking upon them"); a
 #       nominal conjunct still reads as one; SEAM_ORPHAN_GAP's gapped conjoin, 2 Ne 15:20, as before.
-BAR_NAMING_SCOPE = os.environ.get("SEAM_BAR_NAMING_SCOPE", "0") == "1"
+BAR_NAMING_SCOPE = True   # shipped 272b4cd; flag retired (release train sec. 4) - its calibration toggles this global
 BAR_NAMING_SCOPE_LOG = set()   # (verse, band, "… / …", "line" | "tree", "held" | "released", what decided it)
 
 
