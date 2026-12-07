@@ -2234,6 +2234,10 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     merely poor, and left to the weighing (score())."""
     if wts is None:
         wts = []
+    # SEAM_W187_THIS_MUCH_SPLIT: the break opens a fronted demonstrative object's content (w187 (a)) - the content-clause bars
+    # below (speech frame, complement cut, a SAYKNOW frame's advcl / acl or parataxis, a finite clause on a noun) and their
+    # join-defaults (w121 (b), w124 (a)) stand aside; every other bar runs
+    w187_ = W187_THIS_MUCH_SPLIT and i in by and w187_open(i, by, kids, w1, w2, wts)
     if LINE_END:
         _r = line_end_reason(w1, w2, _by_of_factory(CURRENT_SENTS))
         if _r:
@@ -2578,7 +2582,7 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
                                       f"{(nm_.deprel or '')} '{nm_.form}'" if nm_ is not None else f"'{verbs[-1].form}' has no name past the break"))
         if not BAR_NAMING_SCOPE or nm_ is not None:
             return "[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
-    if verbs and (verbs[-1].lemma or "").lower() in ("say", "testify", "declare", "tell", "swear", "know", "command", "speak") \
+    if not w187_ and verbs and (verbs[-1].lemma or "").lower() in ("say", "testify", "declare", "tell", "swear", "know", "command", "speak") \
             and all(x.upos in ("ADP", "PRON", "PUNCT", "PROPN", "DET", "NOUN") for x in w1[w1.index(verbs[-1]) + 1:]) \
             and (OLD_BARS or not said_slot_filled(verbs[-1], w1, w2, by, kids, t=t))             and not direct_quote(verbs[-1], w1, w2, by, kids, wts=wts) \
             and not (SPEECH_ADJ and _adverbial_unit(t, by, kids)) \
@@ -2894,7 +2898,7 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
                     if hi_c == last_id and lo_c < i:
                         g7_skip = True
                         break
-    if rel in ("ccomp", "csubj", "xcomp") and gov is not None and not g7_skip and (OLD_BARS or any(x is gov for x in w1))             and not (rel == "ccomp" and (gov.lemma or "").lower() in SPEECH_VERBS and direct_quote(gov, w1, w2, by, kids, t, wts=wts)):
+    if not w187_ and rel in ("ccomp", "csubj", "xcomp") and gov is not None and not g7_skip and (OLD_BARS or any(x is gov for x in w1))             and not (rel == "ccomp" and (gov.lemma or "").lower() in SPEECH_VERBS and direct_quote(gov, w1, w2, by, kids, t, wts=wts)):
         # SEAM_QUOTE (atu-method, folded in): the parse makes a direct quotation the ccomp of its speech
         # verb; the same complement-vs-quote test that limits the speech-frame bar limits this one. SEAM_W121: a speech
         # verb's content clause is weighed, not barred (w121 (b)); xcomp / csubj and cognition frames stay barred
@@ -2974,7 +2978,7 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # so the frame verb must be on the line being cut - on the corrected 1 Ne 15:11 the quoted "If ye will not harden your
     # hearts, … surely these things shall be made known" hangs as parataxis of "remember" two lines up, and the bar barred the
     # apodosis seam "/ surely these things" inside the quotation (as at 3 Ne 10:15)
-    if rel == "parataxis" and gov is not None and (gov.lemma or "").lower() in SAYKNOW             and not direct_quote(gov, w1, w2, by, kids, t, wts=wts) \
+    if not w187_ and rel == "parataxis" and gov is not None and (gov.lemma or "").lower() in SAYKNOW             and not direct_quote(gov, w1, w2, by, kids, t, wts=wts) \
             and not _w121(gov, wts, w2=w2, by=by, kids=kids) and (not FRAME_ON_LINE or any(x is gov for x in w1)):
         # SEAM_PARA_FRAME: a frame verb whose nominal object precedes the parataxis has its complement - no bar here
         if PARA_FRAME and para_slot_filled(gov, t, by, kids):
@@ -2992,7 +2996,7 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
                                  "speech frame stands aside (parataxis; complement on the frame's echo)"))
         else:
             return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
-    if rel in ("advcl", "acl") and gov is not None and (gov.lemma or "").lower() in SAYKNOW and any(
+    if not w187_ and rel in ("advcl", "acl") and gov is not None and (gov.lemma or "").lower() in SAYKNOW and any(
             (by[k].form or "").lower() == "that" and (by[k].deprel or "") == "mark" for k in kids[int(t.id)]) \
             and not (PURPOSE_EXEMPT and is_purpose_that(t, by, kids)) \
             and not (not _w121_oc_first(t, gov, by, kids, i, rels=("advcl", "acl"), marks=("that",))
@@ -3073,7 +3077,7 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
                 oc_rel = True
             else:
                 return "[undecided] a relative may define its noun or describe it - the words cannot tell (v4)"
-    if rel == "acl" and gov is not None and gov.upos in ("NOUN", "PRON") and not amplified and not oc_rel \
+    if not w187_ and rel == "acl" and gov is not None and gov.upos in ("NOUN", "PRON") and not amplified and not oc_rel \
             and not _named(gov, by, kids, i) \
             and clause_key(by, kids, int(t.id)) not in DESCRIBED:
         # the reason names what the clause is (atu-method 2026-12-04, 1 Ne 4:17 "for this cause-- / that I might obtain": a
@@ -8815,6 +8819,118 @@ def slot_reopened(vh, t, by, kids, w1, w2, branch):
     SLOT_REOPEN_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
                          " ".join(x.form or "" for x in w1[-5:]) + " / " + " ".join(x.form or "" for x in w2[:5]),
                          vh.form or "", t.form or "", r_[0], r_[1], branch))
+    return True
+
+
+# SEAM_W187_THIS_MUCH_SPLIT (default off; atu-method build class W187_THIS_MUCH_SPLIT, 2-evidence/bofm-cleared-switches.json;
+# canon FW-BAR-COMP, atu-method 1010f17; atu-nlp-wiki w187 (a), Stan 2026-12-07: "W187 - a; I can't see any real difference
+# between the that vs lack of that; it reads like the equivalent of a colon in English"). FW-BAR-COMP: "A forward-pointing
+# object fills the slot ... where *this much* or *this* stands as the object before its verb and the content follows (Alma 7:8
+# *but this much I do know, / that the Lord God hath power …*), the content, with *that* or without it, stands in apposition to
+# the object, and the break before it is an S-a seam taken by default (w120's reasoning carried from a head noun to a
+# demonstrative; FW-ACT). This join-default, w121 (b), FW-PERFORMATIVE and readers-bofm a17's stay-with-frame do not reach it."
+# The engine barred or joined that break by the content-clause machinery: the speech-frame line bar (Mosiah 4:30, Alma 7:8,
+# Alma 40:21 - SLOT_FILLED (b) cannot release it, since a content clause follows the frame, and SLOT_REOPEN keeps it shut),
+# w124 (a)'s join-default weight (Alma 18:3), and the [undecided] finite-clause-on-a-noun bar (Alma 45:19, whose parse hangs
+# the content on "this" as acl). Under the switch the break before such a content stands outside all of them: the seam stays
+# the S-a the probe types it, no bar of the content-clause family and no join-default weight, so FW-ACT takes it. Every other
+# bar still runs (m104 keeps "But this much / I know" whole, 3 Ne 28:18; the floor; the noun-phrase bar).
+# The site, read from the parse only (no punctuation; no word beyond the ruling's own "this" / "this much"):
+#   the object O    "this" as obj, or "much" as obj with a "this" dependent ("this much", "only this much"), standing BEFORE
+#                   its verb V (a fronted object; Alma 7:9 "hath said this much unto me" is after its verb: not the class)
+#   the content C   a finite clause (its own subject) opening right at the break, after V: V's ccomp or parataxis, or acl /
+#                   appos on O itself (Alma 45:19: "man" acl of "this"); also where the parse hangs C on the verb V is a
+#                   conjunct of (Alma 7:8: "but this much I do know, / that …" - the that-clause hangs on the first "know", the
+#                   head of the conj chain, and V is the last conjunct before it, wholly before the break). Never an advcl or a
+#                   relative: "this I know, / because …" (Mosiah 27:27, Alma 34:36) points back, and its because-clause is a
+#                   reason, not content. The content follows the frame: no clause of the verb's own (advcl, ccomp,
+#                   parataxis, conj, csubj, xcomp) stands between the verb and it - a later clause is no longer the
+#                   object's content (Jacob 5:25 "this have I planted …; and I have nourished …; / behold, I have
+#                   nourished"; Mosiah 11:4 "all this did he take to support himself …; / thus he had changed"; Alma 4:19
+#                   "this he did that he himself might go forth …, / that he might preach")
+#   not             a verb whose own object slot is filled after it as well - a second obj of V (3 Ne 15:16 "This much did the
+#                   Father command me, / that I should tell unto them": "me" is command's object, the that-clause is what he
+#                   commanded and "this much" what is to be told; the ruling: "the that-clause is not the content")
+W187_THIS_MUCH_SPLIT = os.environ.get("SEAM_W187_THIS_MUCH_SPLIT", "0") == "1"
+W187_THIS_MUCH_LOG = set()   # (verse, band, "words / words", verb, object, content head, content relation, where hung)
+W187_NOT_LOG = set()         # (verse, band, "words / words", verb, object, why not): a fronted demonstrative the guard kept out
+_W187_DEM = "this"           # the ruling's demonstrative ("this much" / "this")
+_W187_CLAUSAL = ("advcl", "ccomp", "parataxis", "conj", "csubj", "xcomp")   # a clause of the verb's own
+
+
+def w187_object(o, by, kids):
+    """SEAM_W187_THIS_MUCH_SPLIT: True where token o is a demonstrative object - "this" as obj, or "much" as obj with a "this"
+    dependent"""
+    x = by.get(o)
+    if x is None or (x.deprel or "").split(":")[0] != "obj":
+        return False
+    f_ = (x.form or "").lower()
+    if f_ == _W187_DEM:
+        return True
+    return f_ == "much" and any((by[k].form or "").lower() == _W187_DEM for k in kids.get(o, []))
+
+
+def w187_site(i, by, kids):
+    """SEAM_W187_THIS_MUCH_SPLIT: (verb, object, content, relation, where hung) where the break before token i opens the content
+    of a fronted demonstrative object (see above); ("not", verb, object, why) where a fronted demonstrative's following clause
+    is kept out by the guard; else None."""
+    rel_ = lambda k: (by[k].deprel or "").split(":")[0]
+    own = lambda k: [j for j in _sub_ids(k, kids) if j in by and by[j].upos != "PUNCT"]
+    for c in sorted(by):
+        r_ = rel_(c)
+        if r_ not in ("ccomp", "parataxis", "acl", "appos") or "relcl" in (by[c].deprel or ""):
+            continue
+        w_ = own(c)
+        if not w_ or min(w_) != i or not by[c].head or int(by[c].head) not in by:
+            continue
+        if not any(rel_(k) in ("nsubj", "expl", "csubj") for k in kids.get(c, [])):
+            continue                        # a finite clause: its own subject
+        h_ = int(by[c].head)
+        if r_ in ("acl", "appos"):
+            if not w187_object(h_, by, kids) or not by[h_].head or int(by[h_].head) not in by:
+                continue
+            o_, v_, where = h_, int(by[h_].head), "on the object"
+        else:
+            cand_ = [(k, h_, "on the verb") for k in kids.get(h_, []) if w187_object(k, by, kids)]
+            # the parse hangs a dependent shared by a conj chain on its first conjunct: C after the last conjunct V, wholly
+            # before the break, whose fronted object is the demonstrative
+            for v2 in kids.get(h_, []):
+                if rel_(v2) == "conj" and h_ < v2 < i and max(own(v2)) < i:
+                    cand_ += [(k, v2, f"on the verb's first conjunct ({by[h_].form})")
+                              for k in kids.get(v2, []) if w187_object(k, by, kids)]
+            if not cand_:
+                continue
+            o_, v_, where = cand_[-1]
+        if not (o_ < v_ < i) or by[v_].upos not in ("VERB", "AUX"):
+            continue                        # the object stands BEFORE its verb, and the content follows the verb
+        if any(v_ < k < i and k != c and rel_(k) in _W187_CLAUSAL for k in kids.get(v_, [])):
+            continue                        # the content follows the frame: no clause of the verb's own between them
+        if where.startswith("on the verb's first conjunct") and any(
+                v_ < k < i and k != c and k != v_ and rel_(k) in _W187_CLAUSAL for k in kids.get(h_, [])):
+            continue                        # (the same, for the clauses the parse hangs on the conj chain's head)
+        second_ = [k for k in kids.get(v_, []) if rel_(k) == "obj" and k != o_ and v_ < k < i]
+        if second_:
+            return ("not", v_, o_, f"the verb's object slot is filled after it ('{by[second_[0]].form}')")
+        return v_, o_, c, r_, where
+    return None
+
+
+def w187_open(i, by, kids, w1, w2, wts):
+    """SEAM_W187_THIS_MUCH_SPLIT at grammar_bar: True (logged, the seam's reason recorded) where the break before token i opens
+    a fronted demonstrative object's content - the content-clause bars and join-defaults then stand aside"""
+    s_ = w187_site(i, by, kids)
+    if s_ is None:
+        return False
+    at_ = " ".join(x.form or "" for x in w1[-5:]) + " / " + " ".join(x.form or "" for x in w2[:5])
+    if s_[0] == "not":
+        W187_NOT_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", at_, by[s_[1]].form or "", by[s_[2]].form or "", s_[3]))
+        return False
+    v_, o_, c_, r_, where = s_
+    W187_THIS_MUCH_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", at_, by[v_].form or "", by[o_].form or "",
+                            by[c_].form or "", r_, where))
+    if wts is not None and not any(str(w_[1]).startswith("[w187]") for w_ in wts):
+        wts.append((0, "[w187] a fronted demonstrative object's content, in apposition to it: S-a, no bar, no join-default "
+                       "(FW-BAR-COMP, FW-ACT)"))
     return True
 
 
@@ -15281,14 +15397,22 @@ def calibrate_new(get):
         # (b) / (b2), the speech-frame bar (atu-method's triage of the overrides-bar audit, 2026-12-07). Must-find: the input
         # break is barred by the speech frame with the switch off and licensed with it on, both bands - Hel 9:15 (fronted
         # object), Jarom 1:9 and Omni 1:6 (relative pronoun), Hel 5:9 (relative pronoun, then the echo "remember, remember")
+        # Re-keyed 2026-12-07 (SEAM_W187_THIS_MUCH_SPLIT, w187 (a); atu-method 1010f17): Hel 9:15 "only this much we know, / we
+        # ran" and Mosiah 4:30 "this much I can tell you, / that if ye" are w187's fronted-demonstrative sites - under that
+        # switch the content-clause bars stand aside there before SLOT_FILLED is asked, so neither tests SLOT_FILLED with it
+        # on (Mosiah 4:30's must-not below is REVERSED by w187: the break is taken). Both are asked here with SEAM_W187 off,
+        # as SLOT_FILLED's own mechanism; calibrate_w187_this_much asserts the w187 side (Hel 9:15 stays; Mosiah 4:30 opens)
         def sfb_(bk, cv, before, at, on, band):
-            was_ = SLOT_FILLED
+            was_, w187_was_ = SLOT_FILLED, W187_THIS_MUCH_SPLIT
             try:
                 globals()["SLOT_FILLED"] = on; globals()["CURRENT_BAND"] = band
+                if (bk, cv) in (("helaman", (9, 15)), ("mosiah", (4, 30))):
+                    globals()["W187_THIS_MUCH_SPLIT"] = False
                 SLOT_FILLED_LOG.clear()
                 return [(x[0], list(x[2])) for x in seam_why(bk, cv, before, at)], set(SLOT_FILLED_LOG)
             finally:
                 globals()["SLOT_FILLED"] = was_; globals()["CURRENT_BAND"] = None
+                globals()["W187_THIS_MUCH_SPLIT"] = w187_was_
         for bk_, cv_, before_, at_, why_ in (
                 ("helaman", (9, 15), "and only this much we know, ", "we ran and came", "object before it"),
                 ("jarom", (1, 9), "which he spake unto our fathers, ", "saying that:", "object before it"),
@@ -16369,6 +16493,8 @@ def calibrate_new(get):
         calibrate_fj_resumptive_obj(get)
     if SA_DEFAULT_KEEP:
         calibrate_sa_default_keep(get)
+    if W187_THIS_MUCH_SPLIT:
+        calibrate_w187_this_much(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -19645,6 +19771,180 @@ def calibrate_sa_default_keep(get):
           "Jacob 2:22 (fronted frames, outside the class: the same on and off)")
 
 
+def _w187_probe(get, bk, cv, left, right, band):
+    """grammar_bar at the break between `left` and `right` as _naming_probe asks it (the first side from the verse start),
+    returning (the bar's reason or None, the weights it recorded)"""
+    l_, s_ = get(bk, cv)
+    j_ = " ".join(" ".join(l_).split())
+    # a dash joins its words with no space ("given--they", 3 Ne 28:18)
+    k_ = (j_.index(left + " " + right) if left + " " + right in j_ else j_.index(left + right)) + len(left)
+    ls_ = [j_[:k_].strip(), j_[k_:].strip()]
+    v_ = Verse(ls_, s_)
+    a_, b_ = len(al(ls_[0])), len(al(j_))
+    s0_ = next(s for s in s_ if any(v_.off.get(id(t)) == a_ and t.upos != "PUNCT" for t in s))
+    i_ = next(int(t.id) for t in s0_ if v_.off.get(id(t)) == a_ and t.upos != "PUNCT" and str(t.id).isdigit())
+    w1_ = [t for t in v_.toks(0, a_) if t.upos != "PUNCT"]
+    w2_ = [t for t in v_.toks(a_, b_) if t.upos != "PUNCT"]
+    h_, by_, kids_, span_ = _unit_head(s0_, i_)
+    t_ = by_[h_]
+    gov_ = by_.get(int(t_.head)) if t_.head else None
+    globals()["CURRENT_BAND"] = band
+    globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+    wts_ = []
+    try:
+        return grammar_bar(w1_, w2_, t_, (t_.deprel or "").split(":")[0], gov_, by_, kids_, i_, wts_), [w for _, w in wts_]
+    finally:
+        globals()["CURRENT_BAND"] = None
+        globals()["CURRENT_VERSE"] = None
+
+
+def calibrate_w187_this_much(get):
+    """m23 for SEAM_W187_THIS_MUCH_SPLIT (w187 (a), FW-BAR-COMP; atu-method 1010f17, build class W187_THIS_MUCH_SPLIT). Each
+    break is asked of grammar_bar as licensed() asks it (_w187_probe), both bands, switch off and on; layouts are simulate()'s
+    on the verse's input lines.
+    Must-finds (the ruling's six splits): Mosiah 4:30 "this much I can tell you, / that if ye", Mosiah 13:10 "this much I tell
+    you, / what you do", Alma 7:8 "this much I do know, / that the Lord God", Alma 18:3 "this much we do know, / that he
+    cannot", Alma 40:21 "this much I say, / that there is", Alma 45:19 "this we know, / that he was" - with the switch on: no
+    bar, no join-default weight, the [w187] reason and a log row; with it off, what held each (the test is live): the
+    speech-frame line bar (Mosiah 4:30 - its SLOT_FILLED / SPEECHFRAME_PURPOSE must-nots are REVERSED by w187 and re-keyed
+    to run with this switch off; Alma 7:8; Alma 40:21), w124 (a)'s join-default (Alma 18:3), the [undecided] finite clause on
+    a noun (Alma 45:19), nothing (Mosiah 13:10: licensed either way, the site row only). Laid out with the switch on, a line
+    opens at the content in both bands - save Alma 45:19's silent band, a 9-word line under that band's span, where the S-a
+    default is not on (m87: SA_PARTS has no "under"), so it stays whole either way, as every S-a seam there does; with the
+    switch off the read-aloud band keeps Alma 7:8, 18:3 and 45:19 joined (live).
+    Hel 9:15 stays: "only this much we know, / we ran" is a site (row) but licensed with the switch off too - SLOT_FILLED (b)
+    already releases it (the fronted object fills the slot; the parataxis has no "that", so SLOT_REOPEN does not reopen) -
+    and its layout is the same off and on, both bands, the read-aloud band equal to v5.
+    3 Ne 28:18: m104 still bars "But this much / I know" (a verb whose object is fronted stays on the object's line), and
+    "given-- / they did go forth" is a site, licensed, a line opening there with the switch on, both bands; no line ends on
+    "But this much".
+    Must-nots, both bands, off and on the same verdict and layout: Alma 7:9 "hath said this much unto me, / saying" (after its
+    verb: no row), 3 Ne 15:16 "This much did the Father command me, / that I should tell" (the guard: "me", a second object of
+    "command", fills its slot - a not-row, no site row, the speech-frame bar holds), Mosiah 27:27 "this I know, / because I
+    was" and Alma 34:36 "this I know, / because the Lord" (this points back; a because-clause is no content: no row); Jacob
+    5:25, Mosiah 11:4, Alma 4:19 (a clause of the verb's own stands between it and the later clause: no row); 2 Ne 27:15
+    "Read this, / I pray thee" and 1 Ne 20:20 "tell this, … / say ye" (after the verb: no row).
+    Refuses on any failure."""
+    who = "SEAM_W187_THIS_MUCH_SPLIT"
+    finds = [("mosiah", (4, 30), "But this much I can tell you,", "that if ye do not watch", "bar", _SPEECH_LINE_BAR),
+             ("mosiah", (13, 10), "But this much I tell you,", "what you do with me,", "none", None),
+             ("alma", (7, 8), "but this much I do know,", "that the Lord God hath power", "bar", _SPEECH_LINE_BAR),
+             ("alma", (18, 3), "but this much we do know,", "that he cannot be slain", "jd", "(w124 (a)"),
+             ("alma", (40, 21), "but this much I say,", "that there is a space", "bar", _SPEECH_LINE_BAR),
+             ("alma", (45, 19), "Behold, this we know,", "that he was a righteous man;", "bar",
+              "[undecided] a finite clause on a noun")]
+    nots = [("alma", (7, 9), "But behold, the Spirit hath said this much unto me,", "saying:", False),
+            ("3nephi", (15, 16), "This much did the Father command me,", "that I should tell unto them:", True),
+            ("mosiah", (27, 27), "and this I know,", "because I was like", False),
+            ("alma", (34, 36), "And this I know,", "because the Lord hath said", False),
+            # the content follows the frame: a clause of the verb's own between them parts the object from it (the census'
+            # three such fronted "this" objects, none the ruling's)
+            ("jacob", (5, 25), "the other part of the tree hath brought forth wild fruit;", "behold, I have nourished", False),
+            ("mosiah", (11, 4), "and their wives and their concubines;", "thus he had changed", False),
+            ("alma", (4, 19), "or among the people of Nephi,", "that he might preach", False),
+            # after its verb (the census' two "this" objects a dropped front test would reach)
+            ("2nephi", (27, 15), "Read this,", "I pray thee.", False),
+            ("1nephi", (20, 20), "utter to the end of the earth;", "say ye:", False)]
+    was_ = W187_THIS_MUCH_SPLIT
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+
+    def ask(bk, cv, lf, rt, band, on):
+        globals()["W187_THIS_MUCH_SPLIT"] = on
+        W187_THIS_MUCH_LOG.clear(); W187_NOT_LOG.clear()
+        r_ = _w187_probe(get, bk, cv, lf, rt, band)
+        return r_, {r for r in W187_THIS_MUCH_LOG if r[0] == key_(bk, cv)}, {r for r in W187_NOT_LOG if r[0] == key_(bk, cv)}
+
+    def lay(bk, cv, band, on):
+        globals()["W187_THIS_MUCH_SPLIT"] = on
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        try:
+            return [x.strip() for x in simulate(*get(bk, cv), band)[0]]
+        finally:
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+            globals()["CURRENT_BAND"] = None
+    try:
+        for band in BANDS:
+            for bk, cv, lf, rt, kind, off_why in finds:
+                (on_, wts_on), rows_on, _n = ask(bk, cv, lf, rt, band, True)
+                assert on_ is None and not any(w.startswith("join-default:") for w in wts_on) \
+                    and any(w.startswith("[w187]") for w in wts_on) and any(r[1] == band for r in rows_on), \
+                    f"calibration: {who} must-find - {bk} {cv} ({band}) '{lf} / {rt}': a fronted demonstrative's content, " \
+                    f"licensed with no join-default, its row logged ({on_}; {wts_on}; {sorted(rows_on)})"
+                (off_, wts_off), rows_off, _n = ask(bk, cv, lf, rt, band, False)
+                assert not rows_off, f"calibration: {who} - {bk} {cv}: no row with the switch off ({sorted(rows_off)})"
+                if kind == "bar":
+                    assert off_ is not None and off_.startswith(off_why), \
+                        f"calibration: {who} - {bk} {cv} ({band}) '{lf} / {rt}' is barred with the switch off by " \
+                        f"'{off_why}' (the test is live) ({off_})"
+                elif kind == "jd":
+                    assert off_ is None and any(w.startswith("join-default:") and off_why in w for w in wts_off), \
+                        f"calibration: {who} - {bk} {cv} ({band}) '{lf} / {rt}' carries w124 (a)'s join-default with the " \
+                        f"switch off (the test is live) ({off_}; {wts_off})"
+                else:
+                    assert off_ is None and not any(w.startswith("join-default:") for w in wts_off), \
+                        f"calibration: {who} - {bk} {cv} ({band}) '{lf} / {rt}' is licensed with the switch off too " \
+                        f"({off_}; {wts_off})"
+                on_l, off_l = lay(bk, cv, band, True), lay(bk, cv, band, False)
+                if (bk, cv, band) == ("alma", (45, 19), "silent"):
+                    assert on_l == off_l and not any(x.startswith(rt) for x in on_l), \
+                        f"calibration: {who} - Alma 45:19 (silent): a 9-word line under the band's span stays whole, as " \
+                        f"every S-a seam there does (m87; SA_PARTS has no 'under') ({on_l} / {off_l})"
+                    continue
+                assert any(x.startswith(rt) for x in on_l), \
+                    f"calibration: {who} must-find - {bk} {cv} ({band}) lays out a line at '/ {rt}' ({on_l})"
+                if band == "oral" and (bk, cv) in (("alma", (7, 8)), ("alma", (18, 3)), ("alma", (45, 19))):
+                    assert not any(x.startswith(rt) for x in off_l), \
+                        f"calibration: {who} - {bk} {cv} (oral) keeps '/ {rt}' joined with the switch off (live) ({off_l})"
+            # Hel 9:15 stays: a site, licensed either way (SLOT_FILLED (b)), its layout unchanged and v5's
+            (on_, wts_on), rows_on, _n = ask("helaman", (9, 15), "and only this much we know,", "we ran and came", band, True)
+            (off_, wts_off), rows_off, _n = ask("helaman", (9, 15), "and only this much we know,", "we ran and came", band, False)
+            assert on_ is None and off_ is None and any(r[1] == band for r in rows_on) and not rows_off, \
+                f"calibration: {who} - Hel 9:15 ({band}) '/ we ran and came' is a site, licensed off (SLOT_FILLED (b)) and on " \
+                f"({off_} / {on_}; {sorted(rows_on)})"
+            on_l, off_l = lay("helaman", (9, 15), band, True), lay("helaman", (9, 15), band, False)
+            assert on_l == off_l and any(x.startswith("we ran and came") for x in on_l), \
+                f"calibration: {who} - Hel 9:15 ({band}) stays: the same off and on, '/ we ran and came' kept ({on_l} / {off_l})"
+            assert band != "oral" or on_l == _v5_verse("helaman", (9, 15)), \
+                f"calibration: {who} - Hel 9:15 (oral) equals v5 ({on_l} / {_v5_verse('helaman', (9, 15))})"
+            # 3 Ne 28:18: m104 keeps "But this much I know" whole; the content opens at "they did go forth"
+            (on_, _w), _r, _n = ask("3nephi", (28, 18), "But this much", "I know, according to", band, True)
+            assert on_ is not None and "m104" in on_, \
+                f"calibration: {who} - 3 Ne 28:18 ({band}) 'But this much / I know' stays barred by m104 ({on_})"
+            (on_, wts_on), rows_on, _n = ask("3nephi", (28, 18), "which hath been given--", "they did go forth", band, True)
+            assert on_ is None and any(r[1] == band for r in rows_on) and not any(w.startswith("join-default:") for w in wts_on), \
+                f"calibration: {who} - 3 Ne 28:18 ({band}) 'given-- / they did go forth' is a site, licensed ({on_}; " \
+                f"{wts_on}; {sorted(rows_on)})"
+            on_l = lay("3nephi", (28, 18), band, True)
+            assert any(x.startswith("they did go forth") for x in on_l) and not any(x.endswith("But this much") for x in on_l), \
+                f"calibration: {who} - 3 Ne 28:18 ({band}) opens '/ they did go forth', never ends a line on 'But this much' " \
+                f"({on_l})"
+            # must-nots
+            for bk, cv, lf, rt, guarded in nots:
+                (on_, _w1), rows_on, nots_on = ask(bk, cv, lf, rt, band, True)
+                (off_, _w2), _r, _n = ask(bk, cv, lf, rt, band, False)
+                assert on_ == off_ and not rows_on and (bool(nots_on) == guarded), \
+                    f"calibration: {who} must-not - {bk} {cv} ({band}) '{lf} / {rt}': the same verdict off and on, no site " \
+                    f"row{', the guard row present' if guarded else ''} ({off_} / {on_}; {sorted(rows_on)}; {sorted(nots_on)})"
+                if guarded:
+                    assert on_ == _SPEECH_LINE_BAR, \
+                        f"calibration: {who} must-not - {bk} {cv} ({band}) keeps the speech-frame bar ({on_})"
+                on_l, off_l = lay(bk, cv, band, True), lay(bk, cv, band, False)
+                assert on_l == off_l, f"calibration: {who} must-not - {bk} {cv} ({band}) lays out the same off and on " \
+                                      f"({on_l} / {off_l})"
+    finally:
+        globals()["W187_THIS_MUCH_SPLIT"] = was_
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = None
+    W187_THIS_MUCH_LOG.clear(); W187_NOT_LOG.clear()
+    print(f"calibration: {who} passed - must-find Mosiah 4:30 (its SLOT_FILLED / SPEECHFRAME_PURPOSE must-nots reversed by "
+          "w187), Mosiah 13:10, Alma 7:8, 18:3, 40:21, 45:19: the content seam licensed with no join-default, a line there both "
+          "bands (Alma 45:19 silent: under the span, whole either way); Hel 9:15 stays (site, released by SLOT_FILLED (b) "
+          "either way, = v5); 3 Ne 28:18 'But this much / I know' m104-barred, '/ they did go forth' opened; must-not Alma 7:9, "
+          "3 Ne 15:16 (guard: command's own object), Mosiah 27:27, Alma 34:36, Jacob 5:25, Mosiah 11:4, Alma 4:19 (a clause "
+          "between), 2 Ne 27:15, 1 Ne 20:20 (after the verb) the same off and on, no site row, both bands")
+
+
 _NAMING_LINE_BAR = "[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
 
 
@@ -19738,7 +20038,8 @@ def calibrate_speechframe_purpose(get):
     Must-find, live: Hel 9:16's input break "and then he might declare it unto us, / that he might convert us" is barred by the
     speech-frame line trigger with the switch off and licensed with it on, its log row present. Must-nots, both bands: a content
     that-clause after a speech frame keeps the line trigger's bar, identical off and on - Mosiah 4:30 "this much I can tell you,
-    / that if ye do not watch" (ccomp; a PLANTED break - v5 publishes it joined), Alma 44:17 "commanded his people / that they should fall" (should: no purpose modal),
+    / that if ye do not watch" (ccomp; a PLANTED break - v5 publishes it joined; asked with SEAM_W187_THIS_MUCH_SPLIT off,
+    since w187 (a) reverses it: see the loop), Alma 44:17 "commanded his people / that they should fall" (should: no purpose modal),
     1 Ne 15:12 "I say unto you, / that the house of Israel" (ccomp); and a purpose clause the advcl branch already exempts is
     unchanged - 2 Ne 25:3 "which I write, / that they may know" (licensed both ways). Refuses on any failure."""
     finds = [("helaman", (9, 16), "and then he might declare it unto us,", "that he might convert us")]
@@ -19762,11 +20063,19 @@ def calibrate_speechframe_purpose(get):
                     f"calibration: SEAM_SPEECHFRAME_PURPOSE must-find - {bk} {cv} ({band}) '{lf} / {rt}' is a purpose clause, " \
                     f"licensed ({on_}; {sorted(SPEECHFRAME_PURPOSE_LOG)})"
             for bk, cv, lf, rt in nots:
+                # Re-keyed 2026-12-07 (SEAM_W187_THIS_MUCH_SPLIT, w187 (a); atu-method 1010f17): Mosiah 4:30's must-not is
+                # REVERSED by w187 - its "this much" object is fronted, so the that-clause is the object's content and the
+                # break is taken (calibrate_w187_this_much's must-find). It stays here as this switch's must-not with SEAM_W187
+                # off: a content that-clause after a speech frame keeps the line trigger's bar against SPEECHFRAME_PURPOSE
+                w187_was_ = W187_THIS_MUCH_SPLIT
+                if (bk, cv) == ("mosiah", (4, 30)):
+                    globals()["W187_THIS_MUCH_SPLIT"] = False
                 globals()["SPEECHFRAME_PURPOSE"] = False
                 off_ = _naming_probe(get, bk, cv, lf, rt, band)
                 globals()["SPEECHFRAME_PURPOSE"] = True
                 SPEECHFRAME_PURPOSE_LOG.clear()
                 on_ = _naming_probe(get, bk, cv, lf, rt, band)
+                globals()["W187_THIS_MUCH_SPLIT"] = w187_was_
                 assert off_ == on_ == _SPEECH_LINE_BAR and not SPEECHFRAME_PURPOSE_LOG, \
                     f"calibration: SEAM_SPEECHFRAME_PURPOSE must-not - {bk} {cv} ({band}) '{lf} / {rt}' is the frame's content: " \
                     f"the speech-frame bar holds ({off_} / {on_}; {sorted(SPEECHFRAME_PURPOSE_LOG)})"
@@ -20201,7 +20510,7 @@ def _batch_on():
 def _batch_on_all():
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT"), ("SEAM_CONJ_FRONTED_OBJ", "CONJ_FRONTED_OBJ"), ("SEAM_FJ_NONCLAUSAL_PIECE", "FJ_NONCLAUSAL_PIECE"), ("SEAM_SUBJ_INTERPOSED", "SUBJ_INTERPOSED"), ("SEAM_FJ_RESUMPTIVE_OBJ", "FJ_RESUMPTIVE_OBJ"), ("SEAM_SA_DEFAULT_KEEP", "SA_DEFAULT_KEEP")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT"), ("SEAM_CONJ_FRONTED_OBJ", "CONJ_FRONTED_OBJ"), ("SEAM_FJ_NONCLAUSAL_PIECE", "FJ_NONCLAUSAL_PIECE"), ("SEAM_SUBJ_INTERPOSED", "SUBJ_INTERPOSED"), ("SEAM_FJ_RESUMPTIVE_OBJ", "FJ_RESUMPTIVE_OBJ"), ("SEAM_SA_DEFAULT_KEEP", "SA_DEFAULT_KEEP"), ("SEAM_W187_THIS_MUCH_SPLIT", "W187_THIS_MUCH_SPLIT")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -20489,7 +20798,7 @@ def main():
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -20846,6 +21155,15 @@ def main():
         print(f"SEAM_SA_DEFAULT_KEEP: {len(rows)} interposed clauses whose far-edge S-a moved from the span's edge to the "
               f"clause's own last word, in {len({r[0] for r in rows})} verses (sa-default-keep.txt: verse, clause head, "
               f"relation, span edge, own edge - seams typed, taken or not; the run diff is the count of record)")
+    if W187_THIS_MUCH_SPLIT:
+        rows = sorted({r for r in W187_THIS_MUCH_LOG if r[0]}, key=str)
+        nots = sorted({r for r in W187_NOT_LOG if r[0]}, key=str)
+        (out_dir / "w187-this-much.txt").write_text("".join("site\t" + "\t".join(r) + "\n" for r in rows)
+                                                    + "".join("not\t" + "\t".join(r) + "\n" for r in nots), encoding="utf-8")
+        print(f"SEAM_W187_THIS_MUCH_SPLIT: a fronted demonstrative object's content opened at {len(rows)} seam-bands in "
+              f"{len({r[0] for r in rows})} verses; kept out (the verb's object slot filled after it) at {len(nots)} seam-bands "
+              f"in {len({r[0] for r in nots})} verses (w187-this-much.txt: seams asked, taken or not; the run diff is the "
+              f"count of record)")
     if OUTER_CONTENT:
         rows = sorted({r for r in OUTER_CONTENT_LOG if r[0]}, key=str)
         (out_dir / "outer-content.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
