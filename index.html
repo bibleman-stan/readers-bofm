@@ -921,6 +921,11 @@
     vertical-align: super;
     display: inline;
   }
+  /* Light theme: #666 on the cream page is 5.1:1, nearly as strong as the text (Stan 2026-12-06: "on the phone, the
+     verse numbers still seem pretty bright"). #948e85 is 2.86:1, the same faintness #666 has on the dark page (2.88:1). */
+  body.light-mode .verse-num {
+    color: #948e85;
+  }
   body.hide-verse-num .verse-num {
     display: none;
   }
@@ -3197,19 +3202,88 @@
   // Keep the reader's place across a layout change (Stan 2026-12-06: toggling verse numbers moved his place). Hiding the
   // numbers changes every verse's height above the viewport, so the page jumps; anchor on the first verse whose bottom is
   // below the fixed header, and after the change scroll by however far it moved.
+  // Stan 2026-12-06 ("When I toggle lines to verses, it backs up my position on screen"): holding the verse's TOP still
+  // is wrong when the reading line is partway into a long verse - the verse changes height, so the words being read
+  // move (Lines makes a verse taller, so the place backs up). Now the anchor is the first letter at the reading line:
+  // its character position in the verse's visible text is found before the change, and the same letter is put back at
+  // the same height after. Fallbacks: the same fraction of the verse (when the visible text itself changes, as the
+  // Modern swap does), then the verse top (when the verse starts below the header).
+  function _readingText(verse) {
+    var nodes = [], w = document.createTreeWalker(verse, NodeFilter.SHOW_TEXT, null);
+    for (var n = w.nextNode(); n; n = w.nextNode()) {
+      var el = n.parentElement;
+      if (!el || el.closest('.verse-num') || !el.getClientRects().length) continue;   // hidden layer or verse number
+      nodes.push(n);
+    }
+    return nodes;
+  }
+  function _nonSpace(s) { return s.replace(/\s+/g, '').length; }
+  function _caretAt(x, y) {
+    if (document.caretRangeFromPoint) {
+      var r = document.caretRangeFromPoint(x, y);
+      return r ? { node: r.startContainer, offset: r.startOffset } : null;
+    }
+    if (document.caretPositionFromPoint) {
+      var p = document.caretPositionFromPoint(x, y);
+      return p ? { node: p.offsetNode, offset: p.offset } : null;
+    }
+    return null;
+  }
+  // the screen top of the k-th visible non-space character of the verse (null if there is none)
+  function _charTop(nodes, k) {
+    var acc = 0;
+    for (var i = 0; i < nodes.length; i++) {
+      var s = nodes[i].data, n = _nonSpace(s);
+      if (acc + n > k) {
+        for (var j = 0; j < s.length; j++) {
+          if (/\s/.test(s[j])) continue;
+          if (acc === k) {
+            var rg = document.createRange(); rg.setStart(nodes[i], j); rg.setEnd(nodes[i], j + 1);
+            var rects = rg.getClientRects();
+            return rects.length ? rects[0].top : null;
+          }
+          acc++;
+        }
+      }
+      acc += n;
+    }
+    return null;
+  }
   function keepReadingPlace(change) {
-    var HEADER = 52;
+    var HEADER = 52, Y = HEADER + 8;
     var verses = document.querySelectorAll('.verse');
-    var anchor = null, before = 0;
+    var anchor = null, before = 0, ar = null;
     for (var i = 0; i < verses.length; i++) {
       var r = verses[i].getBoundingClientRect();
-      if (r.height > 0 && r.bottom > HEADER) { anchor = verses[i]; before = r.top; break; }
+      if (r.height > 0 && r.bottom > HEADER) { anchor = verses[i]; before = r.top; ar = r; break; }
+    }
+    var k = -1, kTop = null, total = -1, frac = -1;
+    if (anchor && ar.top < Y) {
+      frac = (Y - ar.top) / ar.height;
+      try {
+        var nodes = _readingText(anchor), pos = _caretAt(ar.left + Math.min(40, ar.width / 4), Y);
+        if (pos && pos.node.nodeType === 3 && nodes.indexOf(pos.node) >= 0) {
+          k = 0;
+          for (var a = 0; nodes[a] !== pos.node; a++) k += _nonSpace(nodes[a].data);
+          k += _nonSpace(pos.node.data.slice(0, pos.offset));
+          kTop = _charTop(nodes, k);
+          total = nodes.reduce(function(t, n) { return t + _nonSpace(n.data); }, 0);
+        }
+      } catch (e) { k = -1; }
     }
     change();
-    if (anchor) {
-      var delta = anchor.getBoundingClientRect().top - before;
-      if (delta) window.scrollBy(0, delta);
+    if (!anchor) return;
+    if (k >= 0 && kTop !== null) {
+      var after = _readingText(anchor);
+      if (after.reduce(function(t, n) { return t + _nonSpace(n.data); }, 0) === total) {   // same words in both views
+        var top = _charTop(after, k);
+        if (top !== null) { window.scrollBy(0, top - kTop); return; }
+      }
     }
+    var nr = anchor.getBoundingClientRect();
+    if (frac >= 0) { window.scrollBy(0, nr.top + frac * nr.height - Y); return; }
+    var delta = nr.top - before;
+    if (delta) window.scrollBy(0, delta);
   }
   window.toggleVerseNumbers = function(on) {
     var visible;
