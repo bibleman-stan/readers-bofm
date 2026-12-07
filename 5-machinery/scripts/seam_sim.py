@@ -5959,6 +5959,37 @@ FJ_NONCLAUSAL_PIECE = True   # shipped e759e0c; flag retired (release train sec.
 FJ_NONCLAUSAL_PIECE_LOG = set()   # (verse, band, joined | kept away, frame kind, "frame … / clause …", the piece(s), where hung)
 _FJ_W101_KINDS = {"conditional", "causal", "concessive", "as"}
 _FJ_CLAUSAL_REL = {"advcl", "acl", "ccomp", "csubj", "parataxis", "xcomp", "mark", "cop", "aux", "nsubj", "expl"}
+# SEAM_FJ_RESUMPTIVE_OBJ (default off; atu-method ledger FJ_RESUMPTIVE_OBJ, 0657204). frame_join_site's walk over what
+# stands between a fronted frame and its predicate let a resumptive OBL through ("And whosoever shall believe in my name,
+# doubting nothing, / unto him will I confirm all my words", Mormon 9:25: a non-clausal obl) but stopped at a resumptive OBJ
+# as an interrupting piece ("And whosoever repented of their sins and did confess them, / them he did number", Mosiah
+# 26:35; "whoso remembereth these sayings of mine and doeth them, / him will I raise up", 3 Ne 15:1) - a line drawn by the
+# parser's obl / obj label that no canon sentence draws. w137 (b) joins every free-choice frame to its main clause (FW-KEEP-
+# JD: "a free-choice frame"; w136, closed by it: "Whether a fronted whosoever frame joins its main clause: w137 (b) joins
+# every free-choice frame, so it does"); a pronoun fronted in that clause to resume the topic is the clause's own word, and
+# FW-KEEP-JD's interrupting piece is an interposed CLAUSE ("an interposed for-clause stands between formula and oath",
+# 2 Ne 9:16). Under the switch a resumptive pronoun does not stop the walk: the frame is the main clause's dislocated topic
+# (deprel dislocated, its head the predicate), and the piece is an obj / iobj / obl of that predicate, a bare pronoun (its
+# only dependents a case marker or punctuation) that is not first or second person (_DEIXIS: it cannot resume a third-
+# person topic), standing wholly before the predicate's subject - the clause's front, where the topic is resumed. Tree only:
+# no punctuation, no verse list; an interposed clause still stops the walk (2 Ne 9:16), and so does any other object
+FJ_RESUMPTIVE_OBJ = os.environ.get("SEAM_FJ_RESUMPTIVE_OBJ", "0") == "1"
+FJ_RESUMPTIVE_OBJ_LOG = set()   # (verse, band, frame kind, "topic … / pronoun", pronoun's relation, predicate)
+
+
+def _fj_resumptive(F, x, c, by, kids):
+    """SEAM_FJ_RESUMPTIVE_OBJ: x, a dependent of predicate c between the fronted frame F and c, is a pronoun resuming F -
+    F is c's dislocated topic, x an obj / iobj / obl of c, a bare pronoun (only a case marker or punctuation below it), not
+    first or second person, standing wholly before c's subject (if c has one)."""
+    rel = lambda k: (by[k].deprel or "").split(":")[0]
+    if rel(F) != "dislocated" or not by[F].head or int(by[F].head) != c:
+        return False
+    if rel(x) not in ("obj", "iobj", "obl") or by[x].upos != "PRON" or (by[x].form or "").lower() in _DEIXIS:
+        return False
+    if any(rel(k) not in ("case", "punct") for k in kids.get(x, [])):
+        return False
+    subj = [k for k in kids.get(c, []) if rel(k) in ("nsubj", "expl")]
+    return not subj or max(_sub_ids(x, kids)) < min(min(_sub_ids(k, kids)) for k in subj)
 
 
 def _fj_foreign_pieces(F, c, i, by, kids, span):
@@ -6358,6 +6389,12 @@ def frame_join_site(i, by, kids, span):
                     continue
                 if r_(x) in ("advcl", "dislocated", "obl", "advmod") and ((frame_kind(x, by, kids, span)[1]
                                                                           and not _fj_except_out(x, by, kids, span)) or aictp):
+                    continue
+                if FJ_RESUMPTIVE_OBJ and _fj_resumptive(F, x, c, by, kids):
+                    # SEAM_FJ_RESUMPTIVE_OBJ: a pronoun resuming the dislocated topic is the clause's own word, not an
+                    # interrupting piece (Mosiah 26:35 'them he did number', 3 Ne 15:1 'him will I raise up')
+                    FJ_RESUMPTIVE_OBJ_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", kind,
+                                               f"{by[F].form} … / {by[x].form}", by[x].deprel or "", by[c].form or ""))
                     continue
                 ok = False                 # an interrupting piece (2 Ne 9:16)
             if not ok:
@@ -16315,6 +16352,8 @@ def calibrate_new(get):
         calibrate_fj_nonclausal_piece(get)
     if SUBJ_INTERPOSED:
         calibrate_subj_interposed(get)
+    if FJ_RESUMPTIVE_OBJ:
+        calibrate_fj_resumptive_obj(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -18657,9 +18696,19 @@ GUARD_MUST_FIND = [   # the nine unprotected SUBJ sites of the design (§2): det
 # candidate, SUBJ silent): 3 Ne 15:1 - a whoso-topic resumed by a fronted 'him' (outside the frame join by structure, like
 # Mosiah 26:35); Alma 32:26 - 'as I said concerning faith … / even so it is with my words', the same as … even so
 # correlative. Search: lane-b fj-span-extent-tools/fixture_search2.py; frozen by calib_fixture_freeze.py
+# Re-derived 2026-12-07 (SEAM_FJ_RESUMPTIVE_OBJ, atu-method FJ_RESUMPTIVE_OBJ): Mosiah 26:35 'did confess them, / them he did'
+# and 3 Ne 15:1 'and doeth them, / him will I' were input breaks only because the frame join's walk stopped at the pronoun
+# object resuming the whosoever / whoso topic; under the switch both are free-choice frame sites and frame_input_join joins
+# them. No free-choice topic of this role holds with the switch off AND on (every one in the corpus is resumed by a fronted
+# pronoun object, and the switch reaches all of them: Mosiah 26:35, 29:15, 3 Ne 9:14, 15:1, 21:20, Mormon 8:14), so the
+# rows are re-keyed to noun-phrase topics resumed in their clause - the same role (an input break between a dislocated
+# topic and the clause that resumes it, no candidate, SUBJ silent), outside the frame join by class (no frame kind), so
+# they hold in both states: Mosiah 18:30 'the forest of Mormon, / how beautiful are they', Mosiah 1:6 'also the plates of
+# Nephi, … until now, / and they are true'. Search: lane-b fj-resumptive-obj-tools/fixture_search3.py; frozen by
+# calib_fixture_freeze.py from the live tree
 GUARD_NO_CAND_MUST_NOT = [   # no candidate at the break, so SUBJ's detector runs there - and must not fire
-    ("mosiah 26:35", "did confess them,", "them he did", "a dislocated topic resumed (S-f), not a subject cut"),
-    ("3nephi 15:1", "and doeth them,", "him will I", "a dislocated topic resumed (S-f)"),
+    ("mosiah 18:30", "forest of Mormon,", "how beautiful are", "a dislocated topic resumed (S-f), not a subject cut"),
+    ("mosiah 1:6", "Jerusalem until now,", "and they are", "a dislocated topic resumed (S-f)"),
     ("1nephi 4:19", "own body;", "yea, even", "a1 / registry marker"),
     ("alma 32:26", "a perfect knowledge--", "even so it", "a proportional frame"),
     ("3nephi 24:1", "his temple,", "even the messenger", "apposition"),
@@ -18952,11 +19001,13 @@ def calibrate_fj_span_extent(get):
     whosoever topic, so span[F] runs past the break; under the switch frame_join_site finds the free-choice frame's site
     at 'is baptized, / the same' (w137 (b), FW-KEEP-JD) and the engine joins the topic to its clause, both bands; with the
     switch off neither is a site and both keep the break (the test is live). 3 Ne 11:33's whole-frame reading stops at the
-    frame's own last word: 'and they are they …' stays its own line. Must-nots: Mosiah 26:35 - its whosoever-topic's own
-    subtree (punctuation excluded) ends before the main clause, and a ';' hung on it stretches its span the same way; read
-    rightly, the topic is resumed by a fronted object ('them he did number'), which the frame join's class does not reach
-    (an object is no subject, auxiliary or connective between frame and predicate): no site, the layout the same on and off,
-    both bands - the switch reads the extent, not the class. Mosiah 2:33 'to obey him, / and remaineth': the if-frame's own
+    frame's own last word: 'and they are they …' stays its own line. Must-nots: Mosiah 1:6 'until now, / and they are true'
+    - its dislocated topic's own subtree (punctuation excluded) ends before the main clause, and the sentence's final '.'
+    hung on it stretches its span past the break the same way; read rightly, the topic is a noun phrase ('also the plates of
+    Nephi, which contain …') resumed by 'they', which the frame join's class does not reach (no frame kind): no site, the
+    layout the same on and off, both bands - the switch reads the extent, not the class; it holds with SEAM_FJ_RESUMPTIVE_OBJ
+    off and on (re-keyed 2026-12-07 from Mosiah 26:35, whose whosoever-topic resumed by a fronted 'them' SEAM_FJ_RESUMPTIVE_OBJ
+    makes a frame site; lane-b fj-resumptive-obj-tools). Mosiah 2:33 'to obey him, / and remaineth': the if-frame's own
     WORDS run past the break (its conjuncts 'remaineth', 'dieth'), so it is no frame site under the switch either (the
     frame batch ruling (1): no seam inside a frame is the frame's join)."""
     def seam(sents, end, start):
@@ -19005,36 +19056,50 @@ def calibrate_fj_span_extent(get):
                     assert on_ == ["And whoso believeth in me, and is baptized, the same shall be saved;",
                                    "and they are they who shall inherit the kingdom of God."], \
                         f"calibration: SEAM_FJ_SPAN_EXTENT - {tag} ({band}): the whole frame ends at its own last word ({on_})"
-        for bk, cv, end, start, why in (
-                ("mosiah", (26, 35), "did confess them", "them he did", "a fronted object resumes the topic"),
-                ("mosiah", (2, 33), "to obey him", "and remaineth", "the frame's own words run past the break")):
-            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
-            l_, s_ = get(bk, cv)
-            assert site(s_, end, start, True) is None, \
-                f"calibration: SEAM_FJ_SPAN_EXTENT must-not - {bk} {cv} '{end} / {start}' is no frame site ({why})"
-            for band in BANDS:
-                globals()["CURRENT_BAND"] = band
-                on_, off_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
-                assert on_ == off_, f"calibration: SEAM_FJ_SPAN_EXTENT must-not - {bk} {cv} ({band}) lays out the same on " \
-                                    f"and off ({on_} / {off_})"
-            if cv == (26, 35):
-                i_, by_, kids_, _sp = seam(s_, end, start)
-                F_ = next(k for k in by_ if (by_[k].deprel or "") == "dislocated")
-                assert any(by_[k].upos == "PUNCT" and k > i_ for k in _sub_ids(F_, kids_)), \
-                    "calibration: SEAM_FJ_SPAN_EXTENT must-not - Mosiah 26:35's topic must still hold a punctuation token " \
-                    "past the break (else the must-not no longer tests the extent reading; re-derive it)"
-                assert all(any(x.startswith("them he did number") for x in lay(l_, s_, b_, True)) for b_ in BANDS), \
-                    "calibration: SEAM_FJ_SPAN_EXTENT must-not - Mosiah 26:35 opens a line at 'them he did number'"
+        rs0_ = FJ_RESUMPTIVE_OBJ
+        try:
+            # the must-nots hold with SEAM_FJ_RESUMPTIVE_OBJ off and on (a fixture of this shipped switch must not move
+            # when that one ships)
+            for rs_ in (False, True):
+                globals()["FJ_RESUMPTIVE_OBJ"] = rs_
+                for bk, cv, end, start, why in (
+                        ("mosiah", (1, 6), "until now", "and they are", "a noun-phrase topic: no frame kind"),
+                        ("mosiah", (2, 33), "to obey him", "and remaineth", "the frame's own words run past the break")):
+                    globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
+                    l_, s_ = get(bk, cv)
+                    assert site(s_, end, start, True) is None, \
+                        f"calibration: SEAM_FJ_SPAN_EXTENT must-not - {bk} {cv} '{end} / {start}' is no frame site ({why}; " \
+                        f"SEAM_FJ_RESUMPTIVE_OBJ {'on' if rs_ else 'off'})"
+                    for band in BANDS:
+                        globals()["CURRENT_BAND"] = band
+                        on_, off_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
+                        assert on_ == off_, f"calibration: SEAM_FJ_SPAN_EXTENT must-not - {bk} {cv} ({band}) lays out the same " \
+                                            f"on and off (SEAM_FJ_RESUMPTIVE_OBJ {'on' if rs_ else 'off'}) ({on_} / {off_})"
+                    if cv == (1, 6):
+                        i_, by_, kids_, _sp = seam(s_, end, start)
+                        F_ = next(k for k in by_ if (by_[k].deprel or "") == "dislocated")
+                        assert int(by_[F_].head) > i_ and max(k for k in _sub_ids(F_, kids_) if by_[k].upos != "PUNCT") < i_ \
+                            and any(by_[k].upos == "PUNCT" and k > i_ for k in _sub_ids(F_, kids_)), \
+                            "calibration: SEAM_FJ_SPAN_EXTENT must-not - Mosiah 1:6's topic must end before the break, its " \
+                            "predicate after it, and still hold a punctuation token past it (else the must-not no longer " \
+                            "tests the extent reading; re-derive it)"
+                        assert not frame_kind(F_, by_, kids_, _sp)[1], \
+                            "calibration: SEAM_FJ_SPAN_EXTENT must-not - Mosiah 1:6's topic must be no reached frame (re-derive)"
+                        assert all(any(x.startswith("and they are true") for x in lay(l_, s_, b_, True)) for b_ in BANDS), \
+                            "calibration: SEAM_FJ_SPAN_EXTENT must-not - Mosiah 1:6 opens a line at 'and they are true'"
+        finally:
+            globals()["FJ_RESUMPTIVE_OBJ"] = rs0_
     finally:
         globals()["FJ_SPAN_EXTENT"] = True
         globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
         globals()["CURRENT_BAND"] = band0
     FJ_SPAN_EXTENT_LOG.clear()
+    FJ_RESUMPTIVE_OBJ_LOG.clear()
     print("calibration: SEAM_FJ_SPAN_EXTENT passed - must-find 3 Ne 11:33 (live and frozen) and 3 Ne 23:5 'is baptized, / "
           "the same' (a free-choice frame site, joined, both bands; no site and the break kept with the switch off; 11:33's "
-          "frame ends at its own last word); must-not Mosiah 26:35 (a ';' stretches its topic's span too, but a fronted object "
-          "resumes it: no site, same on and off) and Mosiah 2:33 'to obey him, / and remaineth' (the frame's own words run "
-          "past the break)")
+          "frame ends at its own last word); must-not Mosiah 1:6 'until now, / and they are true' (a '.' stretches its "
+          "topic's span too, but a noun-phrase topic is no frame: no site, same on and off) and Mosiah 2:33 'to obey him, / "
+          "and remaineth' (the frame's own words run past the break) - both with SEAM_FJ_RESUMPTIVE_OBJ off and on")
 
 
 def calibrate_conj_fronted_obj(get):
@@ -19344,7 +19409,133 @@ def calibrate_subj_interposed(get):
           "Jacob 1:18 '/ had been consecrated' (SEAM_SUBJECT_BAR_ALL's), Mosiah 18:1 '…king Noah, / repented'")
 
 
-_NAMING_LINE_BAR = "[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
+def calibrate_fj_resumptive_obj(get):
+    """m23 for SEAM_FJ_RESUMPTIVE_OBJ (atu-method ledger FJ_RESUMPTIVE_OBJ, 0657204). Must-finds, live: Mosiah 26:35 'did
+    confess them, / them he did number' and 3 Ne 15:1 'and doeth them, / him will I raise up' - a free-choice topic resumed
+    by a fronted pronoun object: a free-choice frame site with the switch on (the walk logs the pronoun), none with it off
+    (the test is live); laid out, the topic and its clause share a line with the switch on, both bands, and the read-aloud
+    band keeps the published break with it off. Must-nots: 2 Ne 9:16 'as the Lord liveth, / for the Lord God' (the canon's
+    interposed for-clause, FW-KEEP-JD) - no site on or off, the layout the same on and off, both bands; Alma 6:3 - a
+    whosoever topic with an interposed clause '--I mean those who …' before 'the same were rejected': the walk still stops
+    there (no site on or off; same layout); Mormon 9:25 'doubting nothing, / unto him will I confirm' - a resumptive obl,
+    already a site with the switch off (the obl branch, not this switch: no row logged); its layout the same on and off.
+    Planted on Mosiah 26:35's tree: the pronoun made second person ('you': no resumption of a third-person topic) and the
+    topic relabelled advcl (no dislocated topic) - no site either way; the tree restored."""
+    who = "SEAM_FJ_RESUMPTIVE_OBJ"
+    on0, band0 = FJ_RESUMPTIVE_OBJ, CURRENT_BAND
+
+    def site(sents, end, start, on):
+        globals()["FJ_RESUMPTIVE_OBJ"] = on
+        try:
+            return frame_join_site(*_calib_seam(sents, end, start, who))
+        finally:
+            globals()["FJ_RESUMPTIVE_OBJ"] = on0
+
+    def lay(l_, s_, band, on):
+        globals()["FJ_RESUMPTIVE_OBJ"] = on
+        try:
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]]
+        finally:
+            globals()["FJ_RESUMPTIVE_OBJ"] = on0
+    try:
+        for bk, cv, end, start, pron, joined in (
+                ("mosiah", (26, 35), "did confess them", "them he did", "them",
+                 "did confess them, them he did number among the people of the church;"),
+                ("3nephi", (15, 1), "and doeth them", "him will I", "him",
+                 "and doeth them, him will I raise up at the last day.")):
+            key = f"{bk} {cv[0]}:{cv[1]}"
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key
+            l_, s_ = get(bk, cv)
+            FJ_RESUMPTIVE_OBJ_LOG.clear()
+            on_ = site(s_, end, start, True)
+            assert on_ and on_[1] == "free-choice", \
+                f"calibration: {who} must-find - {key} '{end} / {start}' is a free-choice frame site ({on_})"
+            assert any(r[0] == key and r[3].endswith(f"/ {pron}") and r[4] == "obj" for r in FJ_RESUMPTIVE_OBJ_LOG), \
+                f"calibration: {who} must-find - {key}: the walk logs the resumptive obj '{pron}' ({sorted(FJ_RESUMPTIVE_OBJ_LOG)})"
+            assert site(s_, end, start, False) is None, \
+                f"calibration: {who} - {key} is no frame site with the switch off (the test is live)"
+            for band in BANDS:
+                globals()["CURRENT_BAND"] = band
+                on_, off_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
+                assert any(x.endswith(joined) for x in on_), \
+                    f"calibration: {who} must-find - {key} ({band}) joins the topic to its clause ({on_})"
+                assert band != "oral" or any(x.startswith(f"{start} ") for x in off_), \
+                    f"calibration: {who} - {key} ({band}) keeps '/ {start}' with the switch off (the test is live) ({off_})"
+        for bk, cv, seams, why in (
+                ("2nephi", (9, 16), (("Lord liveth", "for the Lord"),), "the canon's interposed for-clause"),
+                ("alma", (6, 3), (("before God", "I mean those"), ("of their hearts", "the same were")),
+                 "an interposed clause '--I mean …' between topic and predicate")):
+            key = f"{bk} {cv[0]}:{cv[1]}"
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key
+            l_, s_ = get(bk, cv)
+            for end, start in seams:
+                for on in (False, True):
+                    r_ = site(s_, end, start, on)
+                    assert r_ is None, f"calibration: {who} must-not - {key} '{end} / {start}' ({why}) is no frame site " \
+                                       f"(switch {'on' if on else 'off'}: {r_})"
+            for band in BANDS:
+                globals()["CURRENT_BAND"] = band
+                on_, off_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
+                assert on_ == off_, f"calibration: {who} must-not - {key} ({band}) lays out the same on and off ({on_} / {off_})"
+        # Alma 6:3: the walk is asked there and still stops (else the must-not tests nothing): the topic is a reached
+        # free-choice frame of 'rejected', and the interposed clause hangs on 'rejected' between them
+        i_, by_, kids_, span_ = _calib_seam(get("alma", (6, 3))[1], "of their hearts", "the same were", who)
+        F_ = next((k for k in by_ if (by_[k].deprel or "") == "dislocated" and frame_kind(k, by_, kids_, span_)[1]), None)
+        assert F_ and any((by_[x].deprel or "").split(":")[0] in ("parataxis", "advcl", "ccomp") and F_ < x < int(by_[F_].head)
+                          for x in kids_[int(by_[F_].head)]), \
+            "calibration: SEAM_FJ_RESUMPTIVE_OBJ must-not - Alma 6:3's tree must keep a free-choice topic and an interposed " \
+            "clause on its predicate (else the must-not no longer tests the walk; re-derive it)"
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "mormon 9:25"
+        l_, s_ = get("mormon", (9, 25))
+        FJ_RESUMPTIVE_OBJ_LOG.clear()
+        for on in (False, True):
+            r_ = site(s_, "doubting nothing", "unto him will", on)
+            assert r_ and r_[1] == "free-choice", \
+                f"calibration: {who} must-not - Mormon 9:25 'doubting nothing / unto him' is a site on and off ({r_})"
+        assert not FJ_RESUMPTIVE_OBJ_LOG, f"calibration: {who} - Mormon 9:25's obl passes the obl branch, not this switch " \
+                                          f"({sorted(FJ_RESUMPTIVE_OBJ_LOG)})"
+        for band in BANDS:
+            globals()["CURRENT_BAND"] = band
+            on_, off_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
+            assert on_ == off_, f"calibration: {who} must-not - Mormon 9:25 ({band}) lays out the same on and off ({on_} / {off_})"
+        # planted, on Mosiah 26:35's tree: the resumption's two tree conditions
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "mosiah 26:35"
+        i_, by_, kids_, span_ = _calib_seam(get("mosiah", (26, 35))[1], "did confess them", "them he did", who)
+        globals()["FJ_RESUMPTIVE_OBJ"] = True
+        try:
+            assert frame_join_site(i_, by_, kids_, span_), f"calibration: {who} - planting needs the site first"
+            F_ = next(k for k in by_ if (by_[k].deprel or "") == "dislocated")
+            form0_, rel0_ = by_[i_].form, by_[F_].deprel
+            try:
+                by_[i_].form = "you"
+                assert frame_join_site(i_, by_, kids_, span_) is None, \
+                    f"calibration: {who} must-not (planted) - a second-person pronoun resumes no third-person topic"
+            finally:
+                by_[i_].form = form0_
+            try:
+                by_[F_].deprel = "advcl"
+                assert frame_kind(F_, by_, kids_, span_)[1], f"calibration: {who} - planting failed (the frame must stay reached)"
+                assert frame_join_site(i_, by_, kids_, span_) is None, \
+                    f"calibration: {who} must-not (planted) - a fronted object with no dislocated topic still stops the walk"
+            finally:
+                by_[F_].deprel = rel0_
+            assert frame_join_site(i_, by_, kids_, span_), f"calibration: {who} - the planted tree was not restored"
+        finally:
+            globals()["FJ_RESUMPTIVE_OBJ"] = on0
+    finally:
+        globals()["FJ_RESUMPTIVE_OBJ"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    FJ_RESUMPTIVE_OBJ_LOG.clear()
+    print(f"calibration: {who} passed - must-find Mosiah 26:35 'did confess them, / them he did number' and 3 Ne 15:1 'and "
+          "doeth them, / him will I raise up' (free-choice frame sites past a resumptive obj; none with the switch off; topic "
+          "and clause joined with it on, both bands, the published break kept read-aloud with it off); must-not 2 Ne 9:16 "
+          "(interposed for-clause) and Alma 6:3 (interposed '--I mean …' clause): no site on or off, same layout; Mormon 9:25 "
+          "(resumptive obl) a site on and off, not this switch's, same layout; planted second-person pronoun and advcl topic: "
+          "no site")
+
+
+_NAMING_LINE_BAR ="[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
 
 
 def _naming_probe(get, bk, cv, left, right, band):
@@ -19900,7 +20091,7 @@ def _batch_on():
 def _batch_on_all():
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT"), ("SEAM_CONJ_FRONTED_OBJ", "CONJ_FRONTED_OBJ"), ("SEAM_FJ_NONCLAUSAL_PIECE", "FJ_NONCLAUSAL_PIECE"), ("SEAM_SUBJ_INTERPOSED", "SUBJ_INTERPOSED")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT"), ("SEAM_CONJ_FRONTED_OBJ", "CONJ_FRONTED_OBJ"), ("SEAM_FJ_NONCLAUSAL_PIECE", "FJ_NONCLAUSAL_PIECE"), ("SEAM_SUBJ_INTERPOSED", "SUBJ_INTERPOSED"), ("SEAM_FJ_RESUMPTIVE_OBJ", "FJ_RESUMPTIVE_OBJ")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -20188,7 +20379,7 @@ def main():
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -20532,6 +20723,12 @@ def main():
         (out_dir / "subj-interposed.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_SUBJ_INTERPOSED: the subject bar (m105) held at {len(rows)} seam-bands where a piece of the predicate's "
               f"stands between subject and verb, in {len({r[0] for r in rows})} verses (subj-interposed.txt: seams asked, "
+              f"taken or not; the run diff is the count of record)")
+    if FJ_RESUMPTIVE_OBJ:
+        rows = sorted({r for r in FJ_RESUMPTIVE_OBJ_LOG if r[0]}, key=str)
+        (out_dir / "fj-resumptive-obj.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_FJ_RESUMPTIVE_OBJ: a pronoun resuming a dislocated topic let through the frame join's walk at "
+              f"{len(rows)} seam-bands in {len({r[0] for r in rows})} verses (fj-resumptive-obj.txt: walks asked, "
               f"taken or not; the run diff is the count of record)")
     if OUTER_CONTENT:
         rows = sorted({r for r in OUTER_CONTENT_LOG if r[0]}, key=str)
