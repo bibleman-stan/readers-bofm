@@ -1825,7 +1825,8 @@ thou shalt not forswear thyself,
 but shalt perform unto the Lord thine oaths;
 
 12:34
-But verily, verily, I say unto you, swear not at all;
+But verily, verily, I say unto you,
+swear not at all;
 neither by heaven, for it is God's throne;
 
 12:35
@@ -1862,7 +1863,8 @@ And behold it is written also, that thou shalt love thy neighbor
 and hate thine enemy;
 
 12:44
-But behold I say unto you, love your enemies,
+But behold I say unto you,
+love your enemies,
 bless them that curse you,
 do good to them that hate you,
 and pray for them who despitefully use you
