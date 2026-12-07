@@ -234,7 +234,7 @@ APPENDED_S_A = False
 # operator the fronting inverts ("him shall ye judge"), the clause's own opening, not material before it. Still refused:
 # a second subject before the subject (Alma 11:39), anything else of the head's own. Tree only: no punctuation, no word list.
 # seam_sim sets this from its own env read (and its calibration toggles both); read here too so seam_probe run alone agrees
-CONJ_FRONTED_OBJ = os.environ.get("SEAM_CONJ_FRONTED_OBJ", "0") == "1"
+CONJ_FRONTED_OBJ = True   # shipped c06d300; flag retired (release train sec. 4) - its calibration toggles this global
 CONJ_FRONTED_OBJ_LOG = set()   # (verse, conjunct head, its subject, the fronted object, the inverted operator or "")
 
 

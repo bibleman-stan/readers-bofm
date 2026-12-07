@@ -11510,7 +11510,7 @@ CLAUSE_CONJ_NOW = False
 # Under the switch a fronted obj / iobj of the head's own and the operator it inverts stand before the subject (the test and
 # its ground: seam_probe.CONJ_FRONTED_OBJ); Alma 11:39's second nsubj still refuses. The switch lives in seam_probe (the
 # shared test reads it there); this global is the env read, mirrored into seam_probe, and the calibration toggles both
-CONJ_FRONTED_OBJ = os.environ.get("SEAM_CONJ_FRONTED_OBJ", "0") == "1"
+CONJ_FRONTED_OBJ = True   # shipped c06d300; flag retired (release train sec. 4) - its calibration toggles this global
 sp.CONJ_FRONTED_OBJ = CONJ_FRONTED_OBJ
 CONJ_FRONTED_OBJ_LOG = sp.CONJ_FRONTED_OBJ_LOG   # the same set: (verse, conjunct head, subject, fronted object, operator)
 
