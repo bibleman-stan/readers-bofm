@@ -67,6 +67,50 @@ def scan_sentence(sent):
             yield t["form"], s["form"], rel
 
 
+NOMINAL = ("NOUN", "PROPN", "PRON")
+
+
+def wide_candidates(t, by):
+    """--wide (atu-method 2026-12-06: candidate generation beyond the parse's own antecedent): every noun that could be the
+    verb's subject - the parse's subject; the other noun of an 'N of N' pair around it (1 Ne 12:17 'the temptations of the
+    devil, which blindeth': the parse picks devil); for a verb with no subject in the parse, the nearest noun before it.
+    Returns [(noun token, reason)]."""
+    s, rel = subject(t, by)
+    out = []
+    if s is not None:
+        out.append((s, "relative" if rel else "parse"))
+        if s["rel"].startswith("nmod") and s["head"] in by and by[s["head"]]["upos"] in NOMINAL:
+            out.append((by[s["head"]], "N-of-N head"))
+        out += [(x, "N-of-N dependent") for x in by.values()
+                if x["head"] == s["id"] and x["rel"].startswith("nmod") and x["upos"] in NOMINAL]
+    else:
+        prev = [x for x in by.values() if x["id"] < t["id"] and x["upos"] in NOMINAL and x["form"].lower() not in REL]
+        if prev:
+            out.append((prev[-1], "nearest noun (no subject in parse)"))
+    return out
+
+
+def plural_wide(n, by):
+    return n["form"].lower() in ("people", "them") or plural(n, by)
+
+
+def scan_sentence_wide(sent):
+    by = {t["id"]: t for t in sent}
+    for t in sent:
+        if not ETH.match(t["form"].lower()) or t["upos"] not in ("VERB", "AUX"):
+            continue
+        hits = [(n, why) for n, why in wide_candidates(t, by) if plural_wide(n, by)]
+        if hits:
+            yield t["form"], "; ".join(f"{n['form']} ({why})" for n, why in hits), ""
+
+
+# atu-method's calibration for --wide, on the corpus itself: (book, ref, verb) it must find, and one it must not
+WIDE_MUST = [("1nephi", "12:17", "blindeth"), ("1nephi", "12:17", "hardeneth"), ("1nephi", "12:17", "leadeth"),
+             ("helaman", "15:7", "leadeth"), ("helaman", "15:7", "bringeth"), ("mosiah", "12:20", "meaneth"),
+             ("moroni", "7:24", "cometh")]
+WIDE_MUST_NOT = [("1nephi", "12:18", "divideth")]
+
+
 def _calibrate():
     """m23: must find 1 Ne 12:17's shape; must not flag a singular antecedent."""
     def mk(rows):
@@ -82,16 +126,24 @@ def _calibrate():
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--out")
+    ap = argparse.ArgumentParser(); ap.add_argument("--out"); ap.add_argument("--wide", action="store_true")
     a = ap.parse_args()
     _calibrate()
+    scan = scan_sentence_wide if a.wide else scan_sentence
     rows = []
     for b in BOOKS:
         for ref, sent in sentences(R / "data/parses/v0-cache" / f"{b}.json"):
-            for verb, subj, rel in scan_sentence(sent):
+            for verb, subj, rel in scan(sent):
                 rows.append((b, ref, verb, subj, rel, " ".join(t["form"] for t in sent)[:180]))
     if not rows:
         sys.exit("found nothing - refusing to report a zero the scan may not have earned")
+    if a.wide:
+        got = {(r[0], r[1], r[2].lower()) for r in rows}
+        miss = [m for m in WIDE_MUST if m not in got]
+        leak = [m for m in WIDE_MUST_NOT if m in got]
+        if miss or leak:
+            sys.exit(f"calibration failed - must-find missed {miss}; must-not found {leak}; nothing written")
+        print("calibration ok: all", len(WIDE_MUST), "must-finds found; 1 Ne 12:18 divideth not found")
     probe = [r for r in rows if r[0] == "1nephi" and r[1] == "12:17"]
     print(f"{len(rows)} -eth verbs with a plural subject; {len({r[2].lower() for r in rows})} verbs; "
           f"{sum(1 for r in rows if r[4])} through a relative pronoun; {len({(r[0], r[1]) for r in rows})} verses")
