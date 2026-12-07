@@ -1156,7 +1156,7 @@ def verse_atu_lines(verse_text, sentences, stage="v2"):
     out = _decisions.post(base, lines)
     # a36 (a): a sentence-initial "For" is judged by its job, not by the full stop. Retired by m124 (Stan 2026-12-03,
     # "m124 - a"): a sentence-initial reason "For" follows m119 and splits by default - behind SEAM_M119
-    if os.environ.get("SEAM_M119", "0") != "1":
+    if False:
         out = _decisions.for_job_join(out, verse_text, sentences,
                                       lambda toks: len(clause_atoms(Sent(toks))))
     # guard: a subject is never cut from its own predicate
