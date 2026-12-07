@@ -9942,7 +9942,7 @@ CURRENT_BAND = None   # the band simulate is laying out (for band-specific held 
 #                 after it (a second ccomp / parataxis / obj of F later in the sentence is more of the same quotation)
 #   not           a first-person frame (its subject, read up F's advcl / xcomp / conj chain, is I / we): W186's class
 #                 (FW-PERFORMATIVE, w186 (a)), logged and left; a quotation longer than two words is never a site (m33)
-SHORT_QUOTE = os.environ.get("SEAM_SHORT_QUOTE_FRAME_JOIN", "0") == "1"
+SHORT_QUOTE = True   # shipped 4b11c06; flag retired (release train sec. 4) - its calibration toggles this global
 SHORT_QUOTE_LOG = set()   # (verse, band, "… frame / quote", frame verb, quote root, its relation, verdict)
 
 
