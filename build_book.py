@@ -1192,22 +1192,37 @@ def mark_eth_plural(texts, key, table=None):
     if not entry:
         return list(texts)
     want = {}
-    for form, n, modern in entry['verbs']:
-        if not form.lower().endswith('eth'):
-            raise ValueError(f"eth-plural.json {key}: '{form}' is not an -eth form - refused")
-        want[(form.lower(), n)] = modern
+    for row in entry['verbs']:
+        form, n, modern = row[0], row[1], row[2]
+        # w185 (Stan 2026-12-06) widens the class to hath / doth. A 4th element names the whole phrase the general swap
+        # renders as one unit ("hath beheld" -> "has seen", "doth bind" -> "binds"), swapped here as one unit too
+        phrase = row[3] if len(row) > 3 else form
+        if not (form.lower().endswith('eth') or form.lower() in ('hath', 'doth')):
+            raise ValueError(f"eth-plural.json {key}: '{form}' is not an -eth, hath or doth form - refused")
+        if not phrase.lower().split()[0] == form.lower():
+            raise ValueError(f"eth-plural.json {key}: phrase '{phrase}' does not start with '{form}' - refused")
+        want[(form.lower(), n)] = (modern, phrase)
     pat = re.compile(r'\b(' + '|'.join(sorted({re.escape(f) for f, _ in want}, key=len, reverse=True)) + r')\b', re.IGNORECASE)
     seen, done, out = defaultdict(int), set(), []
     for s in texts:
-        def _m(m):
+        res, last = [], 0
+        for m in pat.finditer(s):
+            if m.start() < last:
+                continue
             f = m.group(1).lower()
             n = seen[f]; seen[f] += 1
-            modern = want.get((f, n))
-            if modern is None:
-                return m.group(0)
+            hit = want.get((f, n))
+            if hit is None:
+                continue
+            modern, phrase = hit
+            orig = s[m.start():m.start() + len(phrase)]
+            if orig.lower() != phrase.lower() or (m.start() + len(phrase) < len(s) and s[m.start() + len(phrase)].isalnum()):
+                raise ValueError(f"eth-plural.json {key}: occurrence {n} of '{f}' is not '{phrase}' ('{orig}') - refused")
+            res.append(s[last:m.start()] + f"{ETH_PL_MARK}{modern}{ETH_PL_MARK}{orig}{ETH_PL_MARK}")
+            last = m.start() + len(phrase)
             done.add((f, n))
-            return f"{ETH_PL_MARK}{modern}{ETH_PL_MARK}{m.group(0)}"
-        out.append(pat.sub(_m, s))
+        res.append(s[last:])
+        out.append("".join(res))
     missing = set(want) - done
     if missing:
         raise ValueError(f"eth-plural.json {key}: occurrence(s) {sorted(missing)} not in the verse - refused")
@@ -1227,7 +1242,17 @@ def _calibrate_eth_plural(source_texts):
     assert 'data-orig="blindeth" data-mod="blind"' in html_out, html_out
     assert html_out.count('data-orig="leadeth" data-mod="leads"') == 1 and 'data-orig="leadeth" data-mod="lead"' in html_out, html_out
     assert 'data-mod="divides"' in apply_swaps("a great and a terrible gulf divideth them", sw), "calibration: unlisted -eth changed"
-    for bad in ({"k": {"verbs": [["blindeth", 1, "blind"]]}}, {"k": {"verbs": [["blinded", 0, "blind"]]}}):
+    # w185: hath / doth, a phrase swapped as one unit (2 Ne 25:5 "mine eyes hath beheld"; 3 Ne 13:19 "moth and rust doth
+    # corrupt"), and the second hath of a verse left singular (2 Ne 25:6 "... which hath come to pass ... Isaiah hath")
+    tbl2 = {"k": {"verbs": [["hath", 0, "have seen", "hath beheld"], ["doth", 0, "corrupt", "doth corrupt"],
+                            ["hath", 1, "have"]]}}
+    h2 = "".join(apply_swaps(t, sw) for t in mark_eth_plural(
+        ["mine eyes hath beheld, where moth and rust doth corrupt;", "the judgments which hath come; and Isaiah hath said"], "k", tbl2))
+    assert ETH_PL_MARK not in h2, "calibration: ETH_PL_MARK survived into the output"
+    assert 'data-orig="hath beheld" data-mod="have seen"' in h2 and 'data-orig="doth corrupt" data-mod="corrupt"' in h2, h2
+    assert h2.count('data-orig="hath" data-mod="have"') == 1 and h2.count('data-orig="hath" data-mod="has"') == 1, h2
+    for bad in ({"k": {"verbs": [["blindeth", 1, "blind"]]}}, {"k": {"verbs": [["blinded", 0, "blind"]]}},
+                {"k": {"verbs": [["blindeth", 0, "blind", "blindeth the ears"]]}}):
         try:
             mark_eth_plural(["which blindeth the eyes"], "k", bad)
         except ValueError:
@@ -1275,7 +1300,9 @@ def apply_swaps(text, swap_list):
             sent = f"\x01E{len(placeholders)}\x01"
             placeholders.append((sent, word, modern))
             return sent
-        result = re.sub(ETH_PL_MARK + r'([^' + ETH_PL_MARK + r']*)' + ETH_PL_MARK + r'(\w+)', _eth_pl_mark, result)
+        # MARK modern MARK original MARK - the original is one word or the whole phrase mark_eth_plural named
+        result = re.sub(ETH_PL_MARK + r'([^' + ETH_PL_MARK + r']*)' + ETH_PL_MARK + r'([^' + ETH_PL_MARK + r']+)' + ETH_PL_MARK,
+                        _eth_pl_mark, result)
         result = result.replace(ETH_PL_MARK, '')
 
     # ---- PRE-PASS: did-chains read from the parse (Stan 2026-12-06) ----
