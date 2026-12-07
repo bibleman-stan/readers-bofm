@@ -1229,6 +1229,68 @@ def mark_eth_plural(texts, key, table=None):
     return out
 
 
+def _echo_patterns(joined):
+    """MODERN_ECHO (Stan 2026-12-06, 1 Ne 12:19 'I beheld / and saw' -> 'I saw / and saw': 'you need to do this archaic word
+    swap clean ups'): a swap must not make two different words of the verse into the same modern word. Each pattern is a
+    pair the original keeps distinct; the marked member takes an alternate modern form (5-machinery/scripts/
+    modern_echo_census.py finds the echoes in the built pages). Yields (start, end, modern) spans of `joined` to mark;
+    a marked span never crosses a line break."""
+    out = []
+    # beheld coordinated with saw: 'I beheld, and saw' -> 'I looked, and saw'; 'they saw and beheld' -> 'saw and perceived'
+    for m in re.finditer(r"\b(beheld)(?=,?\s+and\s+saw\b)", joined, re.I):
+        out.append((m.start(1), m.end(1), "looked"))
+    for m in re.finditer(r"\bsaw\s+and\s+(beheld)\b", joined, re.I):
+        out.append((m.start(1), m.end(1), "perceived"))
+    # strait in parallel with narrow in the same verse keeps 'strait', as the 'strait and narrow' doublet does (Stan
+    # 2026-12-06: '"narrow" everywhere', the doublet kept) - 'Because strait is the gate, and narrow is the way'
+    if re.search(r"(?<!strait and )\bnarrow(ness)?\b", joined, re.I):
+        for m in re.finditer(r"\b(strait(ness)?)\b(?!\s+and\s+narrow)", joined, re.I):
+            out.append((m.start(1), m.end(1), m.group(1)))
+    # commencement beside beginning: 'from the beginning, even down to the commencement of the reign' -> 'start'
+    if re.search(r"\bbeginning\b", joined, re.I):
+        for m in re.finditer(r"\b(commencement)\b", joined, re.I):
+            out.append((m.start(1), m.end(1), "start"))
+    # exceeding beside beyond: 'far beyond, yea, exceeding of all beauty' -> 'surpassing all'
+    if re.search(r"\bbeyond\b", joined, re.I):
+        for m in re.finditer(r"\b(exceeding( of all)?)\b(?!ly)", joined, re.I):
+            out.append((m.start(1), m.end(1), "surpassing all" if m.group(2) else "surpassing"))
+    return sorted(out)
+
+
+def mark_echo(texts):
+    """Mark the MODERN_ECHO spans of one verse across its lines, in the per-occurrence swap mark's shape
+    (ETH_PL_MARK modern ETH_PL_MARK original ETH_PL_MARK; apply_swaps' pre-pass swaps it as one unit)."""
+    joined = "\n".join(texts)
+    spans = [s for s in _echo_patterns(joined) if "\n" not in joined[s[0]:s[1]] and ETH_PL_MARK not in joined[s[0]:s[1]]]
+    if not spans:
+        return list(texts)
+    res, last = [], 0
+    for a, b, modern in spans:
+        if a < last:
+            continue
+        res.append(joined[last:a] + f"{ETH_PL_MARK}{modern}{ETH_PL_MARK}{joined[a:b]}{ETH_PL_MARK}")
+        last = b
+    res.append(joined[last:])
+    return "".join(res).split("\n")
+
+
+def _calibrate_echo():
+    """m23 for MODERN_ECHO: each pattern's must-find, and its must-not (the 'strait and narrow' doublet stays one span;
+    a lone beheld stays 'saw'; commencement without beginning stays 'beginning')."""
+    sw = build_swap_list()
+    run = lambda lines: "".join(apply_swaps(t, sw) for t in mark_echo(lines))
+    h = run(["And while the angel spake these words, I beheld", "and saw that the seed of my brethren did contend"])
+    assert 'data-orig="beheld" data-mod="looked"' in h and ETH_PL_MARK not in h, h
+    assert 'data-orig="beheld" data-mod="perceived"' in run(["For they saw and beheld with great sorrow"])
+    h = run(["Because strait is the gate,", "and narrow is the way, which leadeth unto life,"])
+    assert 'data-orig="strait" data-mod="strait"' in h, h
+    assert 'data-orig="strait and narrow" data-mod="strait and narrow"' in run(["And I also beheld a strait and narrow path,"])
+    assert 'data-orig="commencement" data-mod="start"' in run(["from the beginning,", "even down to the commencement of the reign"])
+    assert 'data-mod="surpassing all"' in run(["and the beauty thereof was far beyond, yea, exceeding of all beauty;"])
+    assert 'data-orig="beheld" data-mod="saw"' in run(["And I beheld a tree"]), "calibration: a lone beheld changed"
+    assert 'data-mod="beginning"' in run(["the commencement of the reign"]), "calibration: commencement changed without beginning"
+
+
 def _calibrate_eth_plural(source_texts):
     """m23 for ETH_PLURAL_SWAP: must swap the marked -eth to its plural; must leave an unlisted -eth (1 Ne 12:18 'divideth')
     singular; must refuse a missing occurrence and a non -eth form; the mark occurs nowhere in the source and never
@@ -2667,7 +2729,7 @@ def gen_verse(verse, swap_list, book_id=None, parallel_map=None, parry_lines=Non
     fixed_lines = _fix_double_that(verse['lines'])
     _skey = f"{book_id} {verse['chapter']}:{verse['verse']}" if book_id else None
     if _skey:
-        fixed_lines = mark_eth_plural(mark_compare_like(mark_did_chain(mark_suffer(fixed_lines, _skey), _skey)), _skey)
+        fixed_lines = mark_echo(mark_eth_plural(mark_compare_like(mark_did_chain(mark_suffer(fixed_lines, _skey), _skey)), _skey))
     processed = [process_line(l, swap_list, chapter_num=verse.get('chapter')) for l in fixed_lines]
 
     # Check for intertext references on this verse
@@ -2719,7 +2781,7 @@ def gen_verse(verse, swap_list, book_id=None, parallel_map=None, parry_lines=Non
         # The AICTP swap handles the first "that"; the second is usually a real clause.
         # Removed 2026-03-25.
         if _skey:
-            para_text = mark_eth_plural(mark_compare_like(mark_did_chain(mark_suffer([para_text], _skey), _skey)), _skey)[0]
+            para_text = mark_echo(mark_eth_plural(mark_compare_like(mark_did_chain(mark_suffer([para_text], _skey), _skey)), _skey))[0]
         para_html = process_line(para_text, swap_list)
         # Apply allusion/quotation highlighting to paragraph layer too
         if quote_phrases:
@@ -3193,6 +3255,7 @@ def main():
     total_swaps = 0
     results = []
     _calibrate_eth_plural([Path(sf).read_text(encoding='utf-8') for _, sf in books])
+    _calibrate_echo()
 
     for bid, source_file in books:
         content, verses, chapters, swaps, nested = build_book(bid, source_file, swap_list)
