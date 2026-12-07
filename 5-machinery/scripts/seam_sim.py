@@ -2204,7 +2204,17 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # is cut open ("save it / were repentance", Mosiah 18:20; the parse reads "save" as a verb there)
     if len(w1) >= 2 and (w1[-2].form or "").lower() in SUBORDINATING_END | {"when", "until", "till", "though", "although"} \
             and lastw.upos == "PRON":
-        return "[grammar] a subordinate clause is cut after its subject (save it / were)"
+        # SEAM_COMPARATIVE_THAN_END: after "than" the pronoun is a subject only when its verb is still to come ("than they /
+        # did upon their lives", Alma 56:47); a than-term whose head is on the line before is complete ("more numerous than
+        # they, / and except they should cleave", Hel 4:25) - read from the tree, not the word
+        if COMPARATIVE_THAN and COMPARATIVE_THAN_END and (w1[-2].form or "").lower() == "than" \
+                and str(lastw.id).isdigit() and by.get(int(lastw.id)) is lastw and not (lastw.deprel or "").startswith(("nsubj", "expl")) \
+                and lastw.head and int(lastw.head) < i:
+            COMPARATIVE_THAN_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                                      " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4]),
+                                      "end", "than-term complete"))
+        else:
+            return "[grammar] a subordinate clause is cut after its subject (save it / were)"
     # a postposed "also" that ends its clause ("…the Lamanites also") is not stranded (m91 rev 3)
     if lastw.upos == "CCONJ" or (last in STRANDED_END and not (last == "also" and lastw.head and int(lastw.head) < i)):
         return "[ruling] a stranded coordinator or focusing word at the line's end (seam.md veto list)"
@@ -2331,6 +2341,14 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
                                 and int(w2[0].id) in w157_sites(by, kids)):
         return "[ruling] a stranded negator: it belongs with the verb before it (understood me / not)"
     if first2 == "than":
+        # SEAM_COMPARATIVE_THAN: the structural test is logged at the engine's own seams (the word bar already holds there)
+        if COMPARATIVE_THAN and str(w2[0].id).isdigit() and by.get(int(w2[0].id)) is w2[0]:
+            r_ = comparative_than_reason(w1, w2, lambda x: (by, kids) if str(x.id).isdigit() and by.get(int(x.id)) is x
+                                         else (None, None))
+            if r_:
+                COMPARATIVE_THAN_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                                          " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4]),
+                                          "seam", r_[-3:]))
         return "[grammar] a comparison is cut from its second term (better … / than)"
     # atu-nlp-wiki w51 (answering atu-method m98): "every one according to that which he had" is a
     # verbless absolute clause (Quirk §15.58, §15.60) - "every one" its subject, "according to …" its
@@ -9548,6 +9566,98 @@ def aside_stranded_join(lines, sents):
     return out
 
 
+# SEAM_COMPARATIVE_THAN (default off; class COMPARATIVE_THAN_SPLIT, atu-method gates sec. 39, 2-evidence/bofm-gates-2026-12-05.md,
+# 2026-12-06). FW-BAR-CORREL (atu-method/1-method/framework.md): never "separate the first term of a correlative from its second
+# (... better … than ...)". grammar_bar bars every ENGINE seam at "/ than" (first2 == "than"), but the three v5 breaks are the
+# INPUT's own (v4-assembled: Hel 4:25 "exceedingly more numerous / than they", Hel 13:26 "ye are worse / than they", an
+# overrides.json line; 3 Ne 9:13 "more righteous / than they"): the engine only splits, no input pass re-examines a break before
+# "than", and the seam is no candidate, so the bar is never reached (probed 2026-12-06). With the switch on, an input break
+# between a comparative and its than-term joins the two lines and the engine lays the line out again (as SEAM_LINEEND_PREP
+# does), and an engine seam the test reads is logged beside grammar_bar's bar. From the tree only - no punctuation, no verse list:
+#   the than-term   the next line opens on "than": a case / mark whose head (the than-phrase or than-clause) hangs on a word
+#                   before the break - the comparative - or "than" fixed into its degree word ("more / than one")
+#   the comparative that word (or, where the parse hangs the than-term on a verb under the comparative, its nearest head
+#                   before the break that qualifies) is (a) a degree word (DEGREE: more, less, better, rather …) or carries
+#                   one before the break ("more numerous", "more righteous", "had rather sacrifice … than"); or (b) an
+#                   adjective / adverb taking the than-term - a comparative adjective or adverb read from the parse ("worse
+#                   than they", "mightier than", "faster than"); or (c) a noun with a comparative adjective before it
+#                   ("greater things than these")
+# Never reached: "than" fixed into a complex subordinator or coordinator ("that / rather than shed the blood", Alma 24:18 -
+# the parse makes "rather" the clause's own mark, "than" fixed on it): there is no first term before it to cut from.
+# Its second half, SEAM_COMPARATIVE_THAN_END (on with the switch; 0 isolates the first half's reach): once whole, the
+# comparison may close a line after its than-term. grammar_bar's "save it / were" bar reads "than" + a pronoun at a line's end
+# as a subordinate clause cut after its subject; after "than" that holds only when the pronoun is a subject whose verb is still
+# to come ("than they / did upon their lives", Alma 56:47). A pronoun that is the than-term itself, its head on the line before,
+# is complete: Hel 4:25 "exceedingly more numerous than they, / and except they should cleave unto the Lord their God they
+# must unavoidably perish" (the joined 26-word line otherwise has no allowed seam and goes to review).
+COMPARATIVE_THAN = os.environ.get("SEAM_COMPARATIVE_THAN", "0") == "1"
+COMPARATIVE_THAN_END = os.environ.get("SEAM_COMPARATIVE_THAN_END", "1") == "1"
+COMPARATIVE_THAN_LOG = set()      # (verse, band, "… / …", "input" | "seam" | "end", (a) | (b) | (c) | "than-term complete")
+
+
+def comparative_than_reason(w1, w2, by_of):
+    """Why the break w1 | w2 cuts a comparative from its than-term (SEAM_COMPARATIVE_THAN), else None. The comparative's
+    class - (a) degree word, (b) comparative adjective / adverb, (c) a noun with a comparative adjective - ends the reason."""
+    c1 = [x for x in w1 if x.upos != "PUNCT"]
+    c2 = [x for x in w2 if x.upos != "PUNCT"]
+    if not c1 or not c2:
+        return None
+    x = c2[0]
+    if (x.form or "").lower() != "than":
+        return None
+    bx, kx = by_of(x)
+    if bx is None or by_of(c1[-1])[0] is not bx or bx.get(int(x.id)) is not x:
+        return None                                  # a sentence edge: no first term on the line before
+    bpos = int(x.id)
+    rel = (x.deprel or "").split(":")[0]
+    h = int(x.head) if x.head and int(x.head) in bx else None
+    if h is None:
+        return None
+    if rel == "fixed":
+        if (bx[h].deprel or "").split(":")[0] in ("mark", "cc"):
+            return None                              # "rather than" as a clause's own subordinator / coordinator
+        G = h                                        # "more / than one": than fixed into its degree word
+    elif rel in ("case", "mark"):
+        G = int(bx[h].head) if bx[h].head and int(bx[h].head) in bx else None
+    else:
+        return None
+    f_ = lambda k: (bx[k].form or "").lower()
+    for _ in range(8):                               # the comparative, or its nearest head before the break
+        if G is None or G >= bpos:
+            return None                              # the first term is not on the line before
+        if f_(G) in DEGREE or any(k < bpos and f_(k) in DEGREE for k in kx.get(G, [])):
+            return "[grammar FW-BAR-CORREL] a comparison is cut from its than-term (more numerous / than they) (a)"
+        if bx[G].upos in ("ADJ", "ADV"):
+            return "[grammar FW-BAR-CORREL] a comparative is cut from its than-term (worse / than they) (b)"
+        if bx[G].upos == "NOUN" and any(k < G and bx[k].upos == "ADJ" and (bx[k].deprel or "").split(":")[0] == "amod"
+                                        for k in kx.get(G, [])):
+            return "[grammar FW-BAR-CORREL] a comparative is cut from its than-term (greater things / than these) (c)"
+        G = int(bx[G].head) if bx[G].head and int(bx[G].head) in bx and int(bx[G].head) != G else None
+    return None
+
+
+def comparative_than_join(lines, sents):
+    """SEAM_COMPARATIVE_THAN for the INPUT's own breaks: a barred break joins the two lines (the engine lays the line out
+    again), as SEAM_LINEEND_PREP does."""
+    if len(lines) < 2:
+        return lines
+    v = Verse(lines, sents)
+    by_of = _by_of_factory(sents)
+    total = len(al(" ".join(lines)))
+    out, acc = [lines[0]], len(al(lines[0]))
+    for ln in lines[1:]:
+        prev = v.toks(acc - len(al(out[-1])), acc)
+        rest = v.toks(acc, total)
+        acc += len(al(ln))
+        r = comparative_than_reason(prev, rest, by_of)
+        if r:
+            COMPARATIVE_THAN_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", out[-1][-30:] + " / " + ln[:30], "input", r[-3:]))
+            out[-1] = out[-1] + " " + ln
+        else:
+            out.append(ln)
+    return out
+
+
 def w99_join(lines, sents):
     """SEAM_W99 for the INPUT's own breaks: a break at a w99 site (a measure / before, a time noun / its defining before or
     after) joins the two lines; at a clause-final site the merged line is re-split by the score, where the defining lean
@@ -10282,6 +10392,8 @@ def _input_passes(lines, sents):
         lines = lineend_prep_join(lines, sents)
     if ASIDE_STRANDED:
         lines = aside_stranded_join(lines, sents)   # SEAM_ASIDE_STRANDED: a verb left before an aside, its complement past it
+    if COMPARATIVE_THAN:
+        lines = comparative_than_join(lines, sents)   # SEAM_COMPARATIVE_THAN: a comparative cut from its than-term
     if W99 or W104:
         lines = w99_join(lines, sents)     # SEAM_W99 / SEAM_W104 input breaks
     if A34_TAG:
@@ -15376,6 +15488,8 @@ def calibrate_new(get):
         out_ = as_run("1nephi", (12, 1), "oral", True)
         assert any(x.startswith("yea, even as it were in number") for x in out_), \
             f"calibration: SEAM_ASIDE_STRANDED - 1 Ne 12:1 (oral) must keep its break before the aside ({out_})"
+    if COMPARATIVE_THAN:
+        calibrate_comparative_than(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -17760,6 +17874,131 @@ def _relayout(lines, offs):
     return out + [cur]
 
 
+def calibrate_comparative_than(get):
+    """m23 for SEAM_COMPARATIVE_THAN (class COMPARATIVE_THAN_SPLIT, atu-method gates sec. 39; FW-BAR-CORREL). Must-finds: the
+    three v5 breaks, each the input's own - Hel 4:25 "exceedingly more numerous / than they" (a degree word), Hel 13:26 "ye
+    are worse / than they" (a comparative adjective: the parse hangs "they" on "worse"), 3 Ne 9:13 "more righteous / than
+    they" (a degree word) - are barred, and with the switch on no line of the verse opens on "than" in either band, the
+    comparative and its than-term on one line; with the switch off each keeps its "than they" line (the test is live).
+    Must-not: "than" fixed into the complex subordinator "rather than" (Alma 24:18 "that rather than shed the blood of
+    their brethren they would give up their own lives") is no comparative's second term - no first term stands before it -
+    so a break planted before "rather" or between "rather / than" is not the switch's, and the verse lays out the same on or
+    off in both bands. Long than-term: Alma 62:6's "stronger than the men of Pachus, who was the king of those dissenters
+    …" (30 words); a break planted at "even stronger / than the men" is barred, and the planted verse lays out with the
+    switch exactly as the unplanted one does (no line on "than"; the long line split inside the than-term, at its own
+    seam), each line within the outer bound or the verse on review."""
+    global COMPARATIVE_THAN
+
+    def lay(bk, cv, band, on, lines=None):
+        globals()["COMPARATIVE_THAN"] = on
+        globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+        try:
+            l_, s_ = get(bk, cv)
+            return [x.strip() for x in simulate(list(lines or l_), s_, band)[0]]
+        finally:
+            globals()["COMPARATIVE_THAN"] = True
+            globals()["CURRENT_VERSE"] = None
+
+    def planted(bk, cv, at_):
+        """the verse's input lines joined, a break planted right after the text at_ (the other input breaks kept)"""
+        lines_ = get(bk, cv)[0]
+        j_ = " ".join(lines_)
+        assert at_ in j_, f"calibration: SEAM_COMPARATIVE_THAN - {bk} {cv} has no '{at_}'"
+        k_ = j_.index(at_) + len(at_)
+        out_, acc_ = [], 0
+        for ln in lines_:
+            if acc_ <= k_ < acc_ + len(ln):
+                out_ += [ln[:k_ - acc_].strip(), ln[k_ - acc_:].strip()]
+            else:
+                out_.append(ln)
+            acc_ += len(ln) + 1
+        return [x for x in out_ if x]
+
+    def ct_at(bk, cv, lines_):
+        """comparative_than_reason at each of the lines' breaks, in order"""
+        sents_ = get(bk, cv)[1]
+        v_ = Verse(lines_, sents_)
+        by_of_ = _by_of_factory(sents_)
+        total_, acc_, res_ = len(al(" ".join(lines_))), 0, []
+        for ln in lines_[:-1]:
+            acc_ += len(al(ln))
+            res_.append(comparative_than_reason(v_.toks(acc_ - len(al(ln)), acc_), v_.toks(acc_, total_), by_of_))
+        return res_
+    opens_than = lambda ls: [x for x in ls if x.lower().split()[:1] == ["than"]]
+    try:
+        for bk, cv, cls_, pair_ in (("helaman", (4, 25), "(a)", "more numerous than they"),
+                                    ("helaman", (13, 26), "(b)", "worse than they"),
+                                    ("3nephi", (9, 13), "(a)", "more righteous than they")):
+            tag = f"{bk} {cv[0]}:{cv[1]}"
+            lines_ = get(bk, cv)[0]
+            hit_ = [r for r in ct_at(bk, cv, lines_) if r]
+            assert len(hit_) == 1 and hit_[0].endswith(cls_), \
+                f"calibration: SEAM_COMPARATIVE_THAN must-find - {tag}'s input break before 'than' is barred {cls_} ({hit_})"
+            for band in BANDS:
+                on_, off_ = lay(bk, cv, band, True), lay(bk, cv, band, False)
+                assert not opens_than(on_) and any(pair_ in re.sub(r"[^\w ]", "", x) for x in on_), \
+                    f"calibration: SEAM_COMPARATIVE_THAN must-find - {tag} ({band}) keeps '{pair_}' on one line ({on_})"
+                assert opens_than(off_), \
+                    f"calibration: SEAM_COMPARATIVE_THAN - {tag} ({band}) opens a line on 'than' with the switch off (the test is live) ({off_})"
+        for at_ in ("covenanting with God, that", "covenanting with God, that rather"):
+            ls_ = planted("alma", (24, 18), at_)
+            assert not any(ct_at("alma", (24, 18), ls_)), \
+                f"calibration: SEAM_COMPARATIVE_THAN must-not - Alma 24:18 '{at_} /' is no comparative's than-term"
+        for band in BANDS:
+            assert lay("alma", (24, 18), band, True) == lay("alma", (24, 18), band, False), \
+                f"calibration: SEAM_COMPARATIVE_THAN must-not - Alma 24:18 ({band}) lays out the same on or off"
+        ls_ = planted("alma", (62, 6), "even stronger")
+        r_ = ct_at("alma", (62, 6), ls_)
+        assert any(r and r.endswith("(b)") for r in r_), \
+            f"calibration: SEAM_COMPARATIVE_THAN must-find - Alma 62:6 'even stronger / than the men' is barred (b) ({r_})"
+        for band in BANDS:
+            rv_ = set(OUTER_REVIEW)
+            p_, u_ = lay("alma", (62, 6), band, True, ls_), lay("alma", (62, 6), band, True)
+            assert p_ == u_ and not opens_than(p_) and any("stronger than the men of Pachus" in x for x in p_), \
+                f"calibration: SEAM_COMPARATIVE_THAN - Alma 62:6 ({band}) lays the long than-term out as without the planted break ({p_} / {u_})"
+            assert all(len(x.split()) <= OUTER for x in p_) or ("alma 62:6", band) in OUTER_REVIEW - rv_, \
+                f"calibration: SEAM_COMPARATIVE_THAN - Alma 62:6 ({band}) has a line past the outer bound, not on review ({p_})"
+        # SEAM_COMPARATIVE_THAN_END. Must-find: Hel 4:25's joined comparison closes after its than-term, in both bands, and the
+        # w181 except-frame stays joined to its clause - "…exceedingly more numerous than they, / and except they should cleave
+        # unto the Lord their God they must unavoidably perish." (with the half off the 26-word line has no allowed seam: review).
+        # Must-not: "than they / did upon their lives" (Alma 56:47) - the pronoun is the subject of a verb still to come
+        if COMPARATIVE_THAN_END:
+            want_ = ["and they saw that the Lamanites were exceedingly more numerous than they,",
+                     "and except they should cleave unto the Lord their God they must unavoidably perish."]
+            for band in BANDS:
+                rv_ = set(OUTER_REVIEW)
+                out_ = lay("helaman", (4, 25), band, True)
+                assert out_[-2:] == want_ and ("helaman 4:25", band) not in OUTER_REVIEW - rv_, \
+                    f"calibration: SEAM_COMPARATIVE_THAN_END must-find - Hel 4:25 ({band}) closes after 'than they,' ({out_})"
+                globals()["COMPARATIVE_THAN_END"] = False
+                try:
+                    rv_ = set(OUTER_REVIEW)
+                    out_ = lay("helaman", (4, 25), band, True)
+                    assert ("helaman 4:25", band) in OUTER_REVIEW - rv_, \
+                        f"calibration: SEAM_COMPARATIVE_THAN_END - Hel 4:25 ({band}) has no allowed seam with the half off (the test is live) ({out_})"
+                finally:
+                    globals()["COMPARATIVE_THAN_END"] = True
+                    OUTER_REVIEW.intersection_update(rv_)
+            l_, s_ = get("alma", (56, 47))
+            j_ = " ".join(l_)
+            k_ = j_.index("than they did upon") + len("than they")
+            ls_ = [j_[:k_], j_[k_:].strip()]
+            v_ = Verse(ls_, s_)
+            a_, b_ = len(al(ls_[0])), len(al(j_))
+            s0_ = next(s for s in s_ if any(v_.off.get(id(t)) == a_ for t in s))
+            i_ = next(int(t.id) for t in s0_ if v_.off.get(id(t)) == a_)
+            assert not licensed(v_, 0, a_, b_, s0_, i_), \
+                "calibration: SEAM_COMPARATIVE_THAN_END must-not - Alma 56:47 'than they / did upon their lives' stays barred"
+    finally:
+        COMPARATIVE_THAN = True
+        globals()["CURRENT_VERSE"] = None
+    COMPARATIVE_THAN_LOG.clear()
+    print("calibration: SEAM_COMPARATIVE_THAN passed - must-find Hel 4:25 (a), Hel 13:26 (b), 3 Ne 9:13 (a), live with the "
+          "switch off; must-not Alma 24:18 'rather than'; long than-term Alma 62:6"
+          + ("; _END: Hel 4:25 closes after 'than they,' (review with the half off), must-not Alma 56:47 'than they / did'"
+             if COMPARATIVE_THAN_END else " (SEAM_COMPARATIVE_THAN_END off)"))
+
+
 def calibrate_w181(get, run, site_at):
     """m23 for SEAM_W181 (w181 (a); FW-KEEP-JD). Must-finds: a fronted finite except / unless / save frame is a frame seam
     with its main clause, read as conditional, and joins it below the bound (past it the verse goes to review, its layout
@@ -17941,7 +18180,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -18218,7 +18457,7 @@ def main():
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -18496,6 +18735,12 @@ def main():
         print(f"SEAM_ASIDE_STRANDED: {sum(r[3] == 'input' for r in rows)} input breaks joined, {sum(r[3] == 'seam' for r in rows)} "
               f"engine seams barred (candidates, taken or not), in {len({r[0] for r in rows})} verses (aside-stranded.txt; "
               f"the run diff is the count of record)")
+    if COMPARATIVE_THAN:
+        rows = sorted({r for r in COMPARATIVE_THAN_LOG if r[0]}, key=str)
+        (out_dir / "comparative-than.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_COMPARATIVE_THAN: {sum(r[3] == 'input' for r in rows)} input breaks joined, {sum(r[3] == 'seam' for r in rows)} "
+              f"engine seams read (barred by grammar_bar's than bar either way), in {len({r[0] for r in rows})} verses "
+              f"(comparative-than.txt; the run diff is the count of record)")
     if OUTER_CONTENT:
         rows = sorted({r for r in OUTER_CONTENT_LOG if r[0]}, key=str)
         (out_dir / "outer-content.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
