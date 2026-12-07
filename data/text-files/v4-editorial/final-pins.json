@@ -111,13 +111,6 @@
     "while we journeyed in the wilderness up to the land of Jerusalem, to obtain the record of the Jews."
    ]
   },
-  "3nephi 12:37": {
-   "ruling": "atu-method 2026-12-04 on SEAM_LINE_END: the published 'be / Yea, yea' is a copula cut (l.74) and a hold may not keep it; the parse reads 'for' as ADP so the engine cannot see the reason clause. Both lines are canon: the copula keeps its predicate, and the in-sentence 'for' takes S-a by default (m119 (a)). Comes OFF once a61's parse correction lands ('for' the mark of 'cometh'; 'yea / nay' under 'be') and the engine produces the line itself",
-   "lines": [
-    "But let your communication be Yea, yea; Nay, nay;",
-    "for whatsoever cometh of more than these is evil."
-   ]
-  },
   "alma 9:26": {
    "ruling": "atu-method 2026-12-04: the published break fell INSIDE the frame phrase 'not many days hence' - no seam licenses it, and line 2 read 'hence' as 'therefore'. The parse hangs 'hence' on 'come'. Comes OFF once a61's correction ('hence' on 'days') lets the engine keep the frame whole; the lines after the frame are the published ones",
    "lines": [
@@ -125,17 +118,6 @@
     "and his glory shall be the glory of the Only Begotten of the Father, full of grace, equity, and truth, full of patience, mercy,",
     "and long-suffering, quick to hear the cries of his people",
     "and to answer their prayers."
-   ]
-  },
-  "1nephi 5:8": {
-   "ruling": "Stan 2026-12-04 (v4 reader): \"This feels like it should be one line: and given them power by which they could accomplish the thing which the Lord has commanded them\". 'whereby' = 'by which': a relative on 'power' that says which power - restrictive, so it binds to its head (framework §2.1, the restrictive-relative corollary). The parse reads 'whereby' as the mark of an adverbial clause on 'given', so the engine saw a clause seam. Class sweep: 2-evidence/where-relative-sweep-2026-12-04.md",
-   "lines": [
-    "And she spake, saying:",
-    "Now I know of a surety that the Lord hath commanded my husband to flee into the wilderness;",
-    "yea, and I also know of a surety that the Lord hath protected my sons,",
-    "and delivered them out of the hands of Laban,",
-    "and given them power whereby they could accomplish the thing which the Lord hath commanded them.",
-    "And after this manner of language did she speak."
    ]
   },
   "alma 38:5": {
@@ -197,15 +179,6 @@
     2
    ]
   },
-  "alma 49:1": {
-   "ruling": "Stan 2026-12-06 (AskUserQuestion 'Pin as one line'; 'It's long, but it completes the thought; this is the whole reason we tend use weights instead of absolutes'): the whole verse on one line - the only layout the canon allows (the frame never leaves its main clause; 'seen approaching towards' keeps the perception verb's complement). m140",
-   "lines": [
-    "And now it came to pass in the eleventh month of the nineteenth year, on the tenth day of the month, the armies of the Lamanites were seen approaching towards the land of Ammonihah."
-   ],
-   "stan_lines": [
-    0
-   ]
-  },
   "1nephi 7:1": {
    "ruling": "Stan 2026-12-06 ('saying that it was not meet for him / Lehi / that he should take his family into the wilderness alone; - this needs to either break this way or be one line'): one line, as the canon gives it (atu-method: w108 (b), no break; w143 joins the appositive 'Lehi'). Drop once w143 ships and reproduces it | Amended 2026-12-06 under m148 (atu-method gates sec. 31: both lenses ACCEPT the engine's lines for the non-Stan lines 0-1): 'And now I would that ye might know,' / 'that after my father, Lehi, had made an end of prophesying concerning his seed, it came to pass that the Lord spake unto him again,' (34 syllables). Line 2 is Stan's; the rest as published.",
    "lines": [
@@ -217,19 +190,6 @@
    ],
    "stan_lines": [
     2
-   ]
-  },
-  "ether 2:8": {
-   "ruling": "atu-method m139, Stan 2026-12-06 ('m139 - pin it'; his lines, 05:16Z: 'And he had sworn in his wrath to the brother of Jared, / that whoso should possess this land of promise, from that time henceforth and forever, should serve him, the true and only God,' - the text's own 'unto' kept). Lines 3-4 as published. a13: the engine needs W121 (gate owed), the held UD fold and SEAM_W143 (build owed) to produce it",
-   "lines": [
-    "And he had sworn in his wrath unto the brother of Jared,",
-    "that whoso should possess this land of promise, from that time henceforth and forever, should serve him, the true and only God,",
-    "or they should be swept off",
-    "when the fulness of his wrath should come upon them."
-   ],
-   "stan_lines": [
-    0,
-    1
    ]
   },
   "jacob 5:3": {
@@ -322,18 +282,6 @@
     1
    ]
   },
-  "1nephi 10:9": {
-   "ruling": "Stan 2026-12-06 (to atu-method, recorded 53a1556): 'and he also said he should baptize with water; / even that he should baptize the Messiah with water.' The canon takes the break (a second, restating content clause of 'said' - S-b; a2's even; a32). a13: the engine's complement bar fires because it has no slot-filled test on that branch (ledger COMPLEMENT_BAR_SLOT_FILLED); drop when that ships",
-   "lines": [
-    "And my father said he should baptize in Bethabara, beyond Jordan;",
-    "and he also said he should baptize with water;",
-    "even that he should baptize the Messiah with water."
-   ],
-   "stan_lines": [
-    1,
-    2
-   ]
-  },
   "1nephi 10:11": {
    "ruling": "Stan 2026-12-06 ('And after they had slain the Messiah, + who should come, / and after he had been slain + he should rise from the dead, / and should make himself manifest …'), m92. Crosses two unruled classes sent to atu-nlp-wiki with 10:11 as anchor: the join of a frame past a second coordinated frame, and a short describing relative on a name joined below the bound. First two lines as published",
    "lines": [
@@ -377,27 +325,6 @@
     5
    ]
   },
-  "mosiah 26:17": {
-   "ruling": "Stan's m121 (atu-method Decision-Log): m119 governs both of Stan's earlier reason-clause joins, with no per-verse exception - Mosiah 26:17 splits before 'because'. Replaces the a19 join and seam_sim's M119_SITE_HELD carve-out (dropped in the same change). Pinned under the m147 train (Stan-ruled line, no gate). Other lines as published",
-   "lines": [
-    "And blessed art thou",
-    "because thou hast established a church among this people;",
-    "and they shall be established,",
-    "and they shall be my people."
-   ],
-   "stan_lines": [
-    0
-   ]
-  },
-  "1nephi 8:7": {
-   "ruling": "Stan 2026-12-06 ('And it came to pass that as I followed him / I beheld myself that I was in a dark and dreary waste - another broken FAC + complement that are an ATU'), pinned under the m147 train: the fronted temporal clause joins its main clause below the outer bound (w106 (f); w100 (a) after 'And it came to pass'), 22 syllables; atu-method's 2.1/2.2 walkthrough confirmed. Class SEAM_FRAME_JOIN must-find.",
-   "lines": [
-    "And it came to pass that as I followed him I beheld myself that I was in a dark and dreary waste."
-   ],
-   "stan_lines": [
-    0
-   ]
-  },
   "1nephi 10:3": {
    "ruling": "Stan 2026-12-06 ('and after they should be brought back out of captivity + they should possess again the land of their inheritance.'), pinned under the m147 train: the fronted temporal clause joins its main clause below the outer bound (w106 (f)); atu-method's 2.1/2.2 walkthrough confirmed. Class SEAM_FRAME_JOIN must-find. Other lines as published",
    "lines": [
@@ -411,19 +338,6 @@
    ],
    "stan_lines": [
     6
-   ]
-  },
-  "1nephi 11:7": {
-   "ruling": "Stan 2026-12-06 ('And behold this thing shall be given unto thee for a sign, / that after thou hast beheld the tree which bore the fruit which thy father tasted, + thou shalt also behold a man descending out of heaven,'), pinned under the m147 train: the fronted temporal clause joins its main clause below the outer bound (w106 (f); 34 syllables), and the sign's content clause opens its own line (15 + 34). Lines 0-1 are Stan's; other lines as published (m148: non-Stan lines where the engine differs go to the pin-adjacent gate). | Amended 2026-12-06 under m148 (atu-method gates sec. 34, wf_b335135c-798: both lenses ACCEPT the engine's non-Stan lines 3-4 joined, the fronted temporal frame with its main clause, w106 (f)).",
-   "stan_lines": [
-    0,
-    1
-   ],
-   "lines": [
-    "And behold this thing shall be given unto thee for a sign,",
-    "that after thou hast beheld the tree which bore the fruit which thy father tasted, thou shalt also behold a man descending out of heaven,",
-    "and him shall ye witness;",
-    "and after ye have witnessed him ye shall bear record that it is the Son of God."
    ]
   },
   "1nephi 11:11": {
