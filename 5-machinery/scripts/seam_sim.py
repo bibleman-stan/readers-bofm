@@ -5940,6 +5940,45 @@ _FJ_MODAL = {"may", "might", "mayest", "mightest"}
 # 0 = the span reading as shipped
 FJ_SPAN_EXTENT = True   # shipped b894463; flag retired (release train sec. 4) - its calibration toggles this global
 FJ_SPAN_EXTENT_LOG = set()   # (verse, band, frame's first words, "… / …" at the site, span's last word, subtree's last word)
+# SEAM_FJ_NONCLAUSAL_PIECE (default off; FJ_SPAN_EXTENT follow-up (2), atu-method gates sec. 48, 54deaa7). Read by its own
+# words, a fronted frame can end before a piece that belongs to neither the frame nor its main clause - 3 Ne 3:8 "I swear
+# unto you, if ye will do this, with an oath, ye shall not be destroyed": the parse hangs "with an oath" on "swear", so the
+# words between the if-frame and "ye shall not be destroyed" are not all the clause's and frame_join_site's last test took
+# the site away; the frame join (w101 (a)) fell, and the S-a seam "with an oath, / ye shall" split the protasis from its
+# apodosis below the bound - against FW-KEEP-JD ("below the outer bound length never releases it ... protasis and apodosis
+# are never split"). The canon's interrupting piece is a CLAUSE: "2 Ne 9:16 is not an example: an interposed for-clause
+# stands between formula and oath, so its break falls before an interrupting piece", and the one lift it rules for a w101
+# frame says it "does not reach ... a w101 frame" (the aside lift, w105 / w183 (3)(a)). Under the switch a piece of another
+# structure between a w101 frame (conditional, causal, concessive, proportional / as - frame_kind's reached kinds) and its
+# predicate does not take the site away when every such piece is NON-CLAUSAL: its subtree lies wholly between the frame's
+# last word and the break, and holds no verb or auxiliary and no clausal relation or subordinator (a phrase: "with an
+# oath"). A clausal piece still does (2 Ne 9:16's for-clause; the interrupting piece). Tree only: no punctuation, no word
+# or verse list. Not reached: a w54 / w98 temporal frame, a w100 (a) circumstance after the formula, a fronted purpose
+# clause (w139), a free-choice or whether frame (w137); an oath formula frame_kind reads as "as" (w183 (1)(a)) is reached
+FJ_NONCLAUSAL_PIECE = os.environ.get("SEAM_FJ_NONCLAUSAL_PIECE", "0") == "1"
+FJ_NONCLAUSAL_PIECE_LOG = set()   # (verse, band, joined | kept away, frame kind, "frame … / clause …", the piece(s), where hung)
+_FJ_W101_KINDS = {"conditional", "causal", "concessive", "as"}
+_FJ_CLAUSAL_REL = {"advcl", "acl", "ccomp", "csubj", "parataxis", "xcomp", "mark", "cop", "aux", "nsubj", "expl"}
+
+
+def _fj_foreign_pieces(F, c, i, by, kids, span):
+    """SEAM_FRAME_JOIN: the pieces of another structure between frame F's last word and the break before token i - [piece
+    head], the highest word of each run whose head is not itself foreign; a word is foreign when it is neither the clause c
+    nor below it."""
+    w_ = _fj_words(F, by, kids, span)
+    hi = w_[-1] if w_ else span[F][1]
+    foreign = [k for k in range(hi + 1, i) if k in by and by[k].upos != "PUNCT" and not (k == c or c in _ancestors(k, by))]
+    fs = set(foreign)
+    return [k for k in foreign if not (by[k].head and int(by[k].head) in fs)], hi
+
+
+def _fj_piece_nonclausal(p, hi, i, by, kids):
+    """SEAM_FJ_NONCLAUSAL_PIECE: piece head p is a non-clausal piece wholly between the frame's last word hi and the break
+    before i - its own words all inside (hi, i), none a verb or auxiliary, none in a clausal relation or a subordinator."""
+    ws = [k for k in _sub_ids(p, kids) if k in by and by[k].upos != "PUNCT"]
+    if not ws or min(ws) <= hi or max(ws) >= i:
+        return False
+    return not any(by[k].upos in ("VERB", "AUX") or (by[k].deprel or "").split(":")[0] in _FJ_CLAUSAL_REL for k in ws)
 
 
 def _fj_words(F, by, kids, span):
@@ -6327,7 +6366,22 @@ def frame_join_site(i, by, kids, span):
             continue
         # the tokens between the frame and the break all belong to the clause (none to another structure)
         if any(k in by and by[k].upos != "PUNCT" and not (c in _ancestors(k, by) or k == c) for k in range(hi + 1, i)):
-            continue
+            # SEAM_FJ_NONCLAUSAL_PIECE: unless the frame is a w101 frame and every piece between is non-clausal (3 Ne 3:8)
+            if not (FJ_NONCLAUSAL_PIECE and reached and not aictp and kind in _FJ_W101_KINDS):
+                continue
+            pcs_, hi_w_ = _fj_foreign_pieces(F, c, i, by, kids, span)
+            ok_ = bool(pcs_) and all(_fj_piece_nonclausal(p_, hi_w_, i, by, kids) for p_ in pcs_)
+            prev_ = max(k for k in by if k < i and by[k].upos != "PUNCT")
+            FJ_NONCLAUSAL_PIECE_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                                         "joined" if ok_ else "kept away (a clausal piece)", kind,
+                                         f"{by[hi_w_].form} … / {by[i].form}" if prev_ == hi_w_ else
+                                         f"{by[hi_w_].form} … {by[prev_].form} / {by[i].form}",
+                                         " | ".join(" ".join(by[k].form or "" for k in sorted(_sub_ids(p_, kids))
+                                                             if by[k].upos != "PUNCT") for p_ in pcs_),
+                                         ", ".join(f"{by[p_].deprel} of '{by[int(by[p_].head)].form}'" if by[p_].head and
+                                                   int(by[p_].head) in by else str(by[p_].deprel) for p_ in pcs_)))
+            if not ok_:
+                continue                   # an interposed clause is an interrupting piece (2 Ne 9:16): no site
         cand = (F, (f"w98 (2) {kind}" if aictp and not reached else kind), aictp, last_, span_last)
         if best is None or cand[3] > best[3]:
             best = cand
@@ -7177,6 +7231,13 @@ def score(v, a, o, b, tys, s, i):
                         return None, 0, ["[ruling m105, l.26: SEAM_SUBJECT_BAR_ALL] a subject never ends a line alone "
                                          "(Amalickiah and his brethren / were)"]
                     return None, 0, ["[ruling l.26, G4] a subject never ends a line alone (Amalickiah and his brethren / were)"]
+    # SEAM_SUBJ_INTERPOSED: the same bar where a piece of the predicate's own stands between the subject and its verb
+    if SUBJ_INTERPOSED:
+        why_ = subj_interposed(i, by, kids, span)
+        if why_:
+            SUBJ_INTERPOSED_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "") + why_)
+            return None, 0, ["[ruling m105, FW-RBAR-SUBJ: SEAM_SUBJ_INTERPOSED] a subject never ends a line alone: no break "
+                             "before a piece set between it and its verb (And the king / having been without the gates)"]
     wts = []
     bar = grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts)
     if bar:
@@ -11578,6 +11639,69 @@ G4_OWN = os.environ.get("SEAM_G4_OWN", "0") == "1"
 # exception (shipped) holds as before
 SUBJECT_BAR_ALL = True   # shipped beb865b; flag retired (release train sec. 4) - its calibration still toggles this global
 SUBJECT_BAR_ALL_LOG = set()         # (verse, band, "subject / verb"): a seam the switch barred that SEAM_G4 (off) would have
+# SEAM_SUBJ_INTERPOSED (default off; the FJ_SPAN_EXTENT gate's follow-up (3), atu-method gates sec. 48, 54deaa7, re-scoped:
+# Mosiah 21:23's stranded subject is not the frame join's re-lay - the shipped engine, SEAM_FJ_SPAN_EXTENT off or on,
+# already lays out "And the king / having been without the gates of the city with his guard, / discovered"; the gate saw it
+# because the switch moved the verse's last sentence). m105 (FW-SEAM-SG-RETIRED: "A subject never ends a line alone. The
+# break between a subject and its predicate is taken only where a nonrestrictive aside on the subject stands between them,
+# and it is then that aside's resumption"; FW-RBAR-SUBJ). SEAM_SUBJECT_BAR_ALL reads only the predicate the line after the
+# break opens on (the unit head there, or the predicate its copula / auxiliary hangs on); where a piece of the predicate's
+# own - a participle or other adverbial clause, a phrase - stands between the subject and its verb ("And the king having
+# been without the gates of the city with his guard, discovered": "gates" advcl of "discovered"), the unit at the break is
+# that piece, the subject is no dependent of it, and the S-a seam before the piece was taken, the subject left alone on its
+# line. Under the switch the break right after a subject (its own last word, punctuation aside, is the last word before
+# the break) is barred where its predicate - a verb, or a head with a copula - follows the break and the word after the
+# break is the predicate's but not the subject's - a piece of it, not its own auxiliary or copula (that seam is
+# SEAM_SUBJECT_BAR_ALL's, read at the unit the break opens on) - unless the subject ends on a contentful nonrestrictive aside of its own
+# (SUBJECT_BAR_ALL's aside test: then the break is that aside's resumption, m105's licence) or the parse's subject is a
+# topic another subject of the same predicate resumes (SEAM_G4_ANAC's exception). Breaks inside the subject are m40's and
+# SEAM_BARE_PRON's, unchanged. The break after the interposed piece ("…with his guard, / discovered") is not touched.
+# Tree only: no punctuation, no word or verse list
+SUBJ_INTERPOSED = os.environ.get("SEAM_SUBJ_INTERPOSED", "0") == "1"
+SUBJ_INTERPOSED_LOG = set()   # (verse, band, "subject … / piece …", subject, the piece's head and relation, predicate)
+
+
+def subj_interposed(i, by, kids, span):
+    """SEAM_SUBJ_INTERPOSED: where the break before token i leaves a subject alone at the end of its line with a piece of
+    its predicate's after the break (see above), (shown seam, subject, piece head + relation, predicate); else None."""
+    prev = max((k for k in by if k < i and by[k].upos != "PUNCT"), default=None)
+    if prev is None or i not in by:
+        return None
+    k = prev
+    while k in by:
+        if (by[k].deprel or "").startswith(("nsubj", "csubj")):
+            own = [j for j in _sub_ids(k, kids) if j in by and by[j].upos != "PUNCT"]
+            if own and max(own) == prev:
+                break
+        if not by[k].head or int(by[k].head) not in by:
+            return None
+        k = int(by[k].head)
+    else:
+        return None
+    if k not in by or not by[k].head or int(by[k].head) not in by:
+        return None
+    p = int(by[k].head)
+    if p <= i or i in _sub_ids(k, kids) or not (p in _ancestors(i, by)):
+        return None                       # the verb is not still to come, or the word after the break is no piece of it
+    if not (by[p].upos in ("VERB", "AUX") or any((by[c].deprel or "").split(":")[0] == "cop" for c in kids.get(p, []))):
+        return None
+    if G4_ANAC and any((by[c].deprel or "").startswith("nsubj") and c > k for c in kids.get(p, [])):
+        return None                       # a topic resumed by a second subject (SEAM_G4_ANAC)
+    # the subject ends on a contentful nonrestrictive aside of its own: the break is that aside's resumption (m105)
+    last_dep = max((c for c in kids.get(k, []) if by[c].upos != "PUNCT"), default=None)
+    if last_dep is not None and prev in _sub_ids(last_dep, kids) and (
+            (by[last_dep].deprel or "").split(":")[0] in ("acl", "advcl", "appos", "parataxis")
+            or by[last_dep].upos in ("VERB", "AUX")) and any(by[c].upos != "PUNCT" for c in kids.get(last_dep, [])):
+        if not ((by[last_dep].deprel or "").split(":")[0] == "acl"
+                and not (_named(by[k], by, kids, i) or clause_key(by, kids, last_dep) in DESCRIBED)):
+            return None
+    # the piece: the highest word below the predicate on the chain from the word after the break
+    pc = i
+    while pc in by and by[pc].head and int(by[pc].head) != p:
+        pc = int(by[pc].head)
+    if (by[pc].deprel or "").split(":")[0] in ("aux", "cop"):
+        return None                       # the predicate's own auxiliary or copula: SEAM_SUBJECT_BAR_ALL's seam, not a piece
+    return (f"{by[prev].form} / {by[i].form}", by[k].form or "", f"{by[pc].form} ({by[pc].deprel})", by[p].form or "")
 # m108 V2 read with shared clause-level advcls left out of the first member (atu-method 2026-12-04; measurement, Alma 19:5)
 V2_SHARED = True
 
@@ -16187,6 +16311,10 @@ def calibrate_new(get):
         calibrate_fj_span_extent(get)
     if CONJ_FRONTED_OBJ:
         calibrate_conj_fronted_obj(get)
+    if FJ_NONCLAUSAL_PIECE:
+        calibrate_fj_nonclausal_piece(get)
+    if SUBJ_INTERPOSED:
+        calibrate_subj_interposed(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -19030,6 +19158,196 @@ def calibrate_conj_fronted_obj(get):
 _NAMING_LINE_BAR ="[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
 
 
+def _calib_seam(sents, end, start, who):
+    """a calibration's seam: (token after the break, by, kids, span) where the words `end` are followed by `start`"""
+    ew, sw = end.split(), start.split()
+    for s in sents:
+        by, kids, span = sp._tree(s)
+        ws = [k for k in sorted(by) if by[k].upos != "PUNCT"]
+        fm = [by[k].form for k in ws]
+        for j in range(len(ew), len(ws) - len(sw) + 1):
+            if fm[j - len(ew):j] == ew and fm[j:j + len(sw)] == sw:
+                return ws[j], by, kids, span
+    raise AssertionError(f"calibration: {who} - no seam '{end} / {start}'")
+
+
+def _v5_verse(bk, cv):
+    """the published v5 lines of one verse (data/text-files/v5-published)"""
+    pub_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-published" / g._published_target(bk).name
+    txt_ = pub_.read_text(encoding="utf-8").replace("\r\n", "\n")
+    return [x.strip() for x in txt_.split(f"\n{cv[0]}:{cv[1]}\n", 1)[1].split("\n\n")[0].splitlines()
+            if x.strip() and not re.fullmatch(r"\d+:\d+", x.strip())]
+
+
+def calibrate_fj_nonclausal_piece(get):
+    """m23 for SEAM_FJ_NONCLAUSAL_PIECE (FJ_SPAN_EXTENT follow-up (2), atu-method gates sec. 48). Must-find, live: 3 Ne 3:8
+    'with an oath, / ye shall not be destroyed' - the parse hangs 'with an oath' on 'swear', a non-clausal piece between the
+    if-frame and its predicate: a conditional frame site with the switch on, none with it off (the test is live); laid out,
+    'if ye will do this, with an oath, ye shall not be destroyed;' is one line with the switch on, both bands, and split
+    with it off in the read-aloud band (the silent band keeps it whole either way); the whole verse with the switch on
+    equals its published v5 lines, both bands (atu-method's addition: nothing else
+    in the verse moves). Must-nots: an interposed CLAUSE still takes the site away - 1 Ne 21:18 'as I live, saith the Lord,
+    / thou shalt' (the speech tag) and Alma 45:12 'because …, yea, I say unto you that / from that day' (logged 'kept
+    away'; no site; the layout the same on and off, both bands); 2 Ne 9:16, the canon's interposed for-clause, lays out the
+    same on and off (its parse reads the for-clause as the main clause, so the switch's test is never asked there); planted:
+    3 Ne 3:8's frame read as temporal ('if' set to 'when' on the tree, then restored) is no w101 frame - no site."""
+    who = "SEAM_FJ_NONCLAUSAL_PIECE"
+    on0, band0 = FJ_NONCLAUSAL_PIECE, CURRENT_BAND
+
+    def site(sents, end, start, on):
+        globals()["FJ_NONCLAUSAL_PIECE"] = on
+        try:
+            return frame_join_site(*_calib_seam(sents, end, start, who))
+        finally:
+            globals()["FJ_NONCLAUSAL_PIECE"] = on0
+
+    def lay(l_, s_, band, on):
+        globals()["FJ_NONCLAUSAL_PIECE"] = on
+        try:
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]]
+        finally:
+            globals()["FJ_NONCLAUSAL_PIECE"] = on0
+    try:
+        bk, cv = "3nephi", (3, 8)
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "3nephi 3:8"
+        l_, s_ = get(bk, cv)
+        FJ_NONCLAUSAL_PIECE_LOG.clear()
+        on_ = site(s_, "with an oath", "ye shall", True)
+        assert on_ and on_[1] == "conditional", \
+            f"calibration: {who} must-find - 3 Ne 3:8 'with an oath / ye shall' is a conditional frame site ({on_})"
+        assert any(r[0] == "3nephi 3:8" and r[2] == "joined" and "with an oath" in r[5] for r in FJ_NONCLAUSAL_PIECE_LOG), \
+            f"calibration: {who} must-find - 3 Ne 3:8's piece 'with an oath' is logged joined ({sorted(FJ_NONCLAUSAL_PIECE_LOG)})"
+        assert site(s_, "with an oath", "ye shall", False) is None, \
+            f"calibration: {who} - 3 Ne 3:8 is no frame site with the switch off (the test is live)"
+        v5_ = _v5_verse(bk, cv)
+        assert "if ye will do this, with an oath, ye shall not be destroyed;" in v5_, \
+            f"calibration: {who} - 3 Ne 3:8's published lines no longer hold the joined protasis and apodosis ({v5_})"
+        for band in BANDS:
+            globals()["CURRENT_BAND"] = band
+            on_, off_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
+            assert "if ye will do this, with an oath, ye shall not be destroyed;" in on_, \
+                f"calibration: {who} must-find - 3 Ne 3:8 ({band}) keeps the protasis with its apodosis ({on_})"
+            # (the silent band's lower pressure keeps the line whole either way; the read-aloud band is the live layout test)
+            assert band != "oral" or any(x.endswith("with an oath,") for x in off_), \
+                f"calibration: {who} - 3 Ne 3:8 ({band}) splits at 'with an oath, /' with the switch off (the test is live) ({off_})"
+            assert on_ == v5_, \
+                f"calibration: {who} must-find - 3 Ne 3:8 ({band}): the whole verse equals its v5 lines ({on_} / v5 {v5_})"
+        for bk, cv, end, start, why in (
+                ("1nephi", (21, 18), "saith the Lord", "thou shalt", "the speech tag 'saith the Lord'"),
+                ("alma", (45, 12), "unto you that", "from that day", "'yea, I say unto you'")):
+            key = f"{bk} {cv[0]}:{cv[1]}"
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key
+            l_, s_ = get(bk, cv)
+            FJ_NONCLAUSAL_PIECE_LOG.clear()
+            assert site(s_, end, start, True) is None, \
+                f"calibration: {who} must-not - {key} '{end} / {start}': an interposed clause ({why}) keeps the site away"
+            assert any(r[0] == key and r[2].startswith("kept away") for r in FJ_NONCLAUSAL_PIECE_LOG), \
+                f"calibration: {who} must-not - {key}: the switch's test is asked there and keeps the site away " \
+                f"(else the must-not no longer tests it; re-derive) ({sorted(FJ_NONCLAUSAL_PIECE_LOG)})"
+            for band in BANDS:
+                globals()["CURRENT_BAND"] = band
+                on_, off_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
+                assert on_ == off_, f"calibration: {who} must-not - {key} ({band}) lays out the same on and off ({on_} / {off_})"
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "2nephi 9:16"
+        l_, s_ = get("2nephi", (9, 16))
+        for band in BANDS:
+            globals()["CURRENT_BAND"] = band
+            on_, off_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
+            assert on_ == off_, f"calibration: {who} must-not - 2 Ne 9:16 ({band}) lays out the same on and off ({on_} / {off_})"
+        # planted: the kind gate - the same tree with its subordinator read as temporal is no w101 frame
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "3nephi 3:8"
+        s_ = get("3nephi", (3, 8))[1]
+        i_, by_, kids_, span_ = _calib_seam(s_, "with an oath", "ye shall", who)
+        F_ = frame_join_site(i_, by_, kids_, span_)[0]
+        mk_ = next(k for k in kids_[F_] if (by_[k].deprel or "") == "mark" and (by_[k].form or "").lower() == "if")
+        form0_ = by_[mk_].form
+        try:
+            by_[mk_].form = "when"
+            assert frame_kind(F_, by_, kids_, span_)[0] == "temporal", "calibration: SEAM_FJ_NONCLAUSAL_PIECE - planting failed"
+            assert frame_join_site(i_, by_, kids_, span_) is None, \
+                f"calibration: {who} must-not (planted) - a temporal frame is no w101 frame: no site past a piece"
+        finally:
+            by_[mk_].form = form0_
+        assert frame_join_site(i_, by_, kids_, span_), f"calibration: {who} - the planted tree was not restored"
+    finally:
+        globals()["FJ_NONCLAUSAL_PIECE"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    FJ_NONCLAUSAL_PIECE_LOG.clear()
+    print(f"calibration: {who} passed - must-find 3 Ne 3:8 'with an oath, / ye shall not be destroyed' (a conditional "
+          "frame site past a non-clausal piece; none with the switch off; one line with it on, both bands, split with it off "
+          "read-aloud; the whole verse equals v5, both bands); must-not 1 Ne 21:18 'saith the Lord / thou shalt' and Alma 45:12 '… that / "
+          "from that day' (an interposed clause keeps the site away; same on and off), 2 Ne 9:16 same on and off, planted "
+          "temporal frame no site")
+
+
+def calibrate_subj_interposed(get):
+    """m23 for SEAM_SUBJ_INTERPOSED (the FJ_SPAN_EXTENT gate's follow-up (3), re-scoped). Must-find, live: Mosiah 21:23
+    'And the king / having been without the gates' - the subject 'king' (nsubj of 'discovered') ends the line and the
+    advcl 'having been without the gates …' of 'discovered' opens the next: scored barred with the switch on (the m105
+    reason), open with it off (the test is live); laid out, no line is 'And the king' with the switch on, and one is with it
+    off, both bands. Must-nots (subj_interposed reads nothing there): the break after the interposed piece, 'with his
+    guard, / discovered' (the verb itself opens the line); Jacob 1:18 '/ had been consecrated' (the predicate's own
+    auxiliary: SEAM_SUBJECT_BAR_ALL's seam, which this switch leaves to it); Mosiah 18:1 '…king Noah, / repented' (m105's
+    licensed resumption)."""
+    who = "SEAM_SUBJ_INTERPOSED"
+    on0, band0 = SUBJ_INTERPOSED, CURRENT_BAND
+
+    def lay(l_, s_, band, on):
+        globals()["SUBJ_INTERPOSED"] = on
+        try:
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]]
+        finally:
+            globals()["SUBJ_INTERPOSED"] = on0
+
+    def sc_at(l_, s_, at, on):
+        globals()["SUBJ_INTERPOSED"] = on
+        try:
+            j_ = " ".join(l_)
+            v_ = Verse([j_], s_)
+            o_ = len(al(j_[:j_.index(at)]))
+            ty_, s0_, i0_ = next((ty, s0, i0) for oo, ty, s0, i0 in v_.cands if oo == o_)
+            return score(v_, 0, o_, len(al(j_)), ty_, s0_, i0_)
+        finally:
+            globals()["SUBJ_INTERPOSED"] = on0
+    try:
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "mosiah 21:23"
+        l_, s_ = get("mosiah", (21, 23))
+        assert subj_interposed(*_calib_seam(s_, "And the king", "having been", who)), \
+            f"calibration: {who} must-find - Mosiah 21:23 'And the king / having been' is a subject cut before a piece"
+        for band in BANDS:
+            globals()["CURRENT_BAND"] = band
+            r_on, r_off = sc_at(l_, s_, "having been", True), sc_at(l_, s_, "having been", False)
+            assert r_on[0] is None and any(who in w for w in r_on[2]), \
+                f"calibration: {who} must-find - Mosiah 21:23 ({band}) 'And the king / having been' is barred ({r_on})"
+            assert r_off[0] is not None, \
+                f"calibration: {who} - Mosiah 21:23 ({band}) 'And the king / having been' is open with the switch off " \
+                f"(the test is live) ({r_off})"
+            on_, off_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
+            assert "And the king" not in on_ and on_[0].startswith("And the king having been"), \
+                f"calibration: {who} must-find - Mosiah 21:23 ({band}) keeps its subject off a line of its own ({on_})"
+            assert "And the king" in off_, \
+                f"calibration: {who} - Mosiah 21:23 ({band}) strands 'And the king' with the switch off (the test is live) ({off_})"
+        for bk, cv, end, start, why in (
+                ("mosiah", (21, 23), "with his guard", "discovered Ammon", "the verb itself opens the line"),
+                ("jacob", (1, 18), "my brother Joseph", "had been consecrated", "the predicate's own auxiliary"),
+                ("mosiah", (18, 1), "of king Noah", "repented of his", "m105's licensed resumption")):
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
+            r_ = subj_interposed(*_calib_seam(get(bk, cv)[1], end, start, who))
+            assert r_ is None, f"calibration: {who} must-not - {bk} {cv} '{end} / {start}' ({why}) is not this bar's ({r_})"
+    finally:
+        globals()["SUBJ_INTERPOSED"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    SUBJ_INTERPOSED_LOG.clear()
+    print(f"calibration: {who} passed - must-find Mosiah 21:23 'And the king / having been' (barred with the switch on, "
+          "open with it off; no line 'And the king' on, one off, both bands); must-not 'with his guard, / discovered', "
+          "Jacob 1:18 '/ had been consecrated' (SEAM_SUBJECT_BAR_ALL's), Mosiah 18:1 '…king Noah, / repented'")
+
+
+_NAMING_LINE_BAR = "[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
+
+
 def _naming_probe(get, bk, cv, left, right, band):
     """grammar_bar at the break between `left` and `right` (adjacent in the verse's joined text), the first side from the
     verse start - licensed()'s own body, returning the bar's reason (None: no bar)"""
@@ -19583,7 +19901,7 @@ def _batch_on():
 def _batch_on_all():
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT"), ("SEAM_CONJ_FRONTED_OBJ", "CONJ_FRONTED_OBJ")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT"), ("SEAM_CONJ_FRONTED_OBJ", "CONJ_FRONTED_OBJ"), ("SEAM_FJ_NONCLAUSAL_PIECE", "FJ_NONCLAUSAL_PIECE"), ("SEAM_SUBJ_INTERPOSED", "SUBJ_INTERPOSED")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -19871,7 +20189,7 @@ def main():
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -20203,6 +20521,19 @@ def main():
         print(f"SEAM_FJ_SPAN_EXTENT: {len(rows)} frame sites the span reading did not see (a punctuation token of the frame "
               f"past the break), in {len({r[0] for r in rows})} verses (fj-span-extent.txt: sites asked, taken or not; "
               f"sites the span reading had and the subtree reading drops are not logged - the run diff is the count of record)")
+    if FJ_NONCLAUSAL_PIECE:
+        rows = sorted({r for r in FJ_NONCLAUSAL_PIECE_LOG if r[0]}, key=str)
+        (out_dir / "fj-nonclausal-piece.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_FJ_NONCLAUSAL_PIECE: a piece of another structure between a w101 frame and its predicate - "
+              f"{sum(r[2] == 'joined' for r in rows)} sites kept (every piece non-clausal), "
+              f"{sum(r[2] != 'joined' for r in rows)} kept away (a clausal piece), in {len({r[0] for r in rows})} verses "
+              f"(fj-nonclausal-piece.txt: sites asked, taken or not; the run diff is the count of record)")
+    if SUBJ_INTERPOSED:
+        rows = sorted({r for r in SUBJ_INTERPOSED_LOG if r[0]}, key=str)
+        (out_dir / "subj-interposed.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_SUBJ_INTERPOSED: the subject bar (m105) held at {len(rows)} seam-bands where a piece of the predicate's "
+              f"stands between subject and verb, in {len({r[0] for r in rows})} verses (subj-interposed.txt: seams asked, "
+              f"taken or not; the run diff is the count of record)")
     if OUTER_CONTENT:
         rows = sorted({r for r in OUTER_CONTENT_LOG if r[0]}, key=str)
         (out_dir / "outer-content.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
