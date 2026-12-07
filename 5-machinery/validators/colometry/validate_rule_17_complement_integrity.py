@@ -20,6 +20,9 @@ Verb classes covered:
 Output: lines in v2-mine files where a governing verb + intervening object ends
 with comma on line N, and line N+1 begins with "that " — flag as Rule 17
 merge candidates. Exception filters applied to reduce false positives.
+A cognition verb whose first content clause is on its own line is not flagged: the "that"
+line is a later coordinated member, FW-BAR-COMP's S-b seam (atu-method 2026-12-07; Exception 7).
+calibrate() runs first and refuses to report on failure (m23).
 
 Exit code: 0 if zero violations, 1 if violations found.
 
@@ -168,6 +171,12 @@ def tokenize_last_verb(line: str) -> str | None:
     just the last word — handles cases like 'I rejoice exceedingly' where an
     adverb follows the verb. Filters NP-context false positives where the
     candidate is preceded by a determiner (their fear, the fear, etc.)."""
+    found = last_verb_at(line)
+    return found[1] if found else None
+
+
+def last_verb_at(line: str) -> tuple[int, str] | None:
+    """(word index, verb) of tokenize_last_verb's verb, the index into line.split()."""
     stripped = line.rstrip().rstrip(",.;:!?\"'")
     words = stripped.split()
     if not words:
@@ -189,8 +198,38 @@ def tokenize_last_verb(line: str) -> str | None:
             prev = re.sub(r"[^\w]", "", words[i - 1].lower())
             if prev in DETERMINERS:
                 continue
-        return candidate
+        return i, candidate
     return None
+
+
+# -------------------------------------------------------------------------
+# Coordinated content clauses (atu-method 2026-12-07, ruled canon). FW-BAR-COMP (atu-method
+# 1-method/framework.md), verbatim: "A break between coordinated complements, with the first kept
+# on its head's line, is an S-b seam, not a cut of the head from its complement." This validator
+# flagged ANY cognition verb whose line ends before a "that" line (the pre-canon reading), so it
+# flagged the second content clause of "I perceive that ye are weak, / that ye cannot understand
+# ..." (3 Ne 17:2). Now a cognition verb is flagged only when NO content clause of it is on its own
+# line. Text-only test: the word right after the verb opens a content clause (a content-clause mark
+# or a wh-word). Anything between verb and opener ("making known unto the people what ...") does
+# not count, so such a line is still flagged: the test errs toward flagging.
+# -------------------------------------------------------------------------
+CONTENT_OPENERS = {
+    "that", "whether", "if",                                   # FW-BAR-COMP's content-clause marks
+    "how", "what", "why", "where", "when", "who", "whom", "whose", "which", "whither", "whence",
+}
+
+
+def content_clause_on_verb_line(line: str) -> bool:
+    """True when the word right after the line's governing verb opens a content clause, i.e. the
+    verb's first content clause is on the verb's own line."""
+    found = last_verb_at(line)
+    if not found:
+        return False
+    words = line.split()
+    i = found[0]
+    if i + 1 >= len(words):
+        return False
+    return re.sub(r"[^\w]", "", words[i + 1].lower()) in CONTENT_OPENERS
 
 
 def is_purpose_clause(line: str) -> bool:
@@ -257,8 +296,14 @@ def verb_class(verb: str) -> str:
 
 def scan_file(path: Path, verbose: bool = False) -> list[dict]:
     """Scan one v2-mine file for Rule 17 violations."""
+    return scan_lines(path.read_text(encoding="utf-8").splitlines(), path.name, verbose)
+
+
+def scan_lines(lines: list[str], name: str = "<lines>", verbose: bool = False,
+               sb_release: bool = True) -> list[dict]:
+    """Rule 17 violations in a list of published lines (verse markers included).
+    sb_release=False turns off Exception 7 (calibration uses it to show a must-not is reached)."""
     violations = []
-    lines = path.read_text(encoding="utf-8").splitlines()
 
     for i in range(len(lines) - 1):
         line = lines[i]
@@ -341,10 +386,16 @@ def scan_file(path: Path, verbose: bool = False) -> list[dict]:
         elif is_divine_recitativum(line, next_line):
             reason_to_skip = "recitativum-divine-speech"
 
+        # Exception 7 (ruled canon, FW-BAR-COMP, atu-method 2026-12-07): the cognition verb's first
+        # content clause is on its own line, so the "that" line is a later coordinated complement
+        # member - an S-b seam, not a cut of the verb from its complement.
+        elif sb_release and cls == "cognition" and content_clause_on_verb_line(line):
+            reason_to_skip = "S-b-coordinated-content-clause-FW-BAR-COMP"
+
         if reason_to_skip:
             if verbose:
                 print(
-                    f"SKIP {path.name}:{i+1} [{reason_to_skip}] "
+                    f"SKIP {name}:{i+1} [{reason_to_skip}] "
                     f"{line.strip()[:60]!r} / {next_line.strip()[:40]!r}"
                 )
             continue
@@ -352,7 +403,7 @@ def scan_file(path: Path, verbose: bool = False) -> list[dict]:
         # Flag as violation
         violations.append(
             {
-                "file": path.name,
+                "file": name,
                 "line_num": i + 1,
                 "verb": verb,
                 "verb_class": verb_class(verb),
@@ -364,6 +415,62 @@ def scan_file(path: Path, verbose: bool = False) -> list[dict]:
     return violations
 
 
+# -------------------------------------------------------------------------
+# Calibration (house rule m23: a checker reports only after its calibration passes)
+# -------------------------------------------------------------------------
+# must-find: a cognition verb cut from its ONLY content clause.
+CALIB_MUST_FIND = [
+    ("planted: 'I know / that ...'", ["1:1", "And now I know,", "that the Lord is able to do all things."]),
+    ("Hel 8:19 as published 2026-12-07", ["8:19", "And now I would that ye should know,",
+     "that even since the days of Abraham there have been many prophets that have testified these things;"]),
+    # a word between the verb and the clause: not the verb's content clause on its line
+    ("Alma 39:5 as published 2026-12-07", ["39:5", "Know ye not, my son,",
+     "that these things are an abomination in the sight of the Lord;"]),
+]
+# must-not: the four verses atu-method's gates sec. 45 accepted, as the SEAM_SLOT_FILLED candidate
+# breaks them (2026-12-07): the first content clause on the verb's line, the break before the second.
+CALIB_MUST_NOT = [
+    ("Alma 6:5", ["6:5", "Now I would that ye should understand that the word of God was liberal unto all,",
+     "that none were deprived of the privilege of assembling themselves together to hear the word of God."]),
+    ("Alma 62:50", ["62:50", "Yea, they did remember how great things the Lord had done for them,",
+     "that he had delivered them from death, and from bonds, and from prisons, and from all manner of afflictions,",
+     "and he had delivered them out of the hands of their enemies."]),
+    ("3 Ne 17:2", ["17:2", "I perceive that ye are weak,",
+     "that ye cannot understand all my words which I am commanded of the Father to speak unto you at this time."]),
+    # its verb line ends in "--", not a comma, so this validator never reaches it (asserted below)
+    ("3 Ne 15:23", ["15:23", "And they understood me not that I said", "they shall hear my voice;",
+     "and they understood me not that the Gentiles should not at any time hear my voice--",
+     "that I should not manifest myself unto them", "save it were by the Holy Ghost."]),
+]
+CALIB_NOT_REACHED = {"3 Ne 15:23"}
+
+
+def calibrate() -> list[str]:
+    """Print each check; return the failures (empty = pass)."""
+    fails = []
+    for label, lines in CALIB_MUST_FIND:
+        got = [v for v in scan_lines(lines) if v["verb_class"] == "cognition"]
+        ok = bool(got)
+        print(f"calibration: must-find {label}: {lines[1]!r} / {lines[2][:40]!r} -> "
+              f"{'flagged [' + got[0]['verb'] + ']' if got else 'NOT flagged'} -> {'OK' if ok else 'FAIL'}")
+        if not ok:
+            fails.append(f"must-find {label} not flagged")
+    for label, lines in CALIB_MUST_NOT:
+        before = [v for v in scan_lines(lines, sb_release=False) if v["verb_class"] == "cognition"]
+        after = [v for v in scan_lines(lines) if v["verb_class"] == "cognition"]
+        if label in CALIB_NOT_REACHED:
+            ok = not before and not after
+            detail = "not reached (no comma-final verb line)" if ok else "REACHED"
+        else:
+            ok = bool(before) and not after      # reached by the old test, cleared only by Exception 7
+            detail = ("cleared by S-b (flagged without it)" if ok else
+                      "still flagged" if after else "never flagged: the check proves nothing")
+        print(f"calibration: must-not {label} -> {detail} -> {'OK' if ok else 'FAIL'}")
+        if not ok:
+            fails.append(f"must-not {label}: {detail}")
+    return fails
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verbose", "-v", action="store_true", help="Show skipped exceptions")
@@ -373,6 +480,13 @@ def main():
         help="Directory containing v2-mine canonical files",
     )
     args = parser.parse_args()
+
+    # m23: no count is printed unless the calibration passes
+    fails = calibrate()
+    print("calibration:", "PASS" if not fails else "FAIL: " + "; ".join(fails))
+    print()
+    if fails:
+        sys.exit(1)
 
     v2_dir = Path(args.v2_dir)
     if not v2_dir.exists():
