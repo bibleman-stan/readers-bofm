@@ -9853,6 +9853,100 @@ _QUANT = {"much", "many", "few", "more", "most", "all", "both", "every", "each",
 CURRENT_BAND = None   # the band simulate is laying out (for band-specific held cases)
 
 
+# SEAM_SHORT_QUOTE_FRAME_JOIN (default off; atu-nlp-wiki w188 (a), Stan 2026-12-07: "We'll go with your recommendation";
+# canon atu-method dda51da, framework FW-ADDRESS: "In BoFM a quotation of one or two words does not start a new line: it
+# stays on its frame's line, since FW-RBAR-FLOOR wins over m33's own-line start ... *saying: Look! / And I looked* (1 Ne
+# 11:19). A longer quotation still starts its own line (m33), even when a short piece opens it"; FW-PERFORMATIVE: "a direct
+# quote of one or two words stays on its frame's line, and the S-a seam after it stays"). The probe
+# (reviews/lane-b/short-quote-reach.md): in 1 Ne 11:19, 11:30, 11:31, 11:32, 13:1 and 14:18 the break "saying: / Look!" is
+# an INPUT break (the clause atoms close 'saying' advcl with Look its ccomp), and seam_sim never re-examines it: score()'s
+# floor bars that seam, but the input pass for the floor's sibling bar, g1_join, tests only a line of conjuncts,
+# interjections or an address ('Look' is a verb, so the line is never a g1_join candidate, whichever way it would join)
+# and joins only forward, to the clause a lone line opens. Under the switch g1_join's bar reaches a short whole quotation
+# and joins it BACK to its frame's line - the direction the ruling names. Read from the tree only (no punctuation, no
+# verse list):
+#   the line      one or two words, in one sentence, with one top: the quote root Q
+#   the frame     Q is a direct quote hung on a speech verb F (_quote_root: ccomp / parataxis / obj, a verb or a clause,
+#                 no complementizer; F in SPEECH_VERBS), and F stands on the line before
+#   whole         the quotation ends on this line: every word of Q's subtree is on it, and F hangs no further quote clause
+#                 after it (a second ccomp / parataxis / obj of F later in the sentence is more of the same quotation)
+#   not           a first-person frame (its subject, read up F's advcl / xcomp / conj chain, is I / we): W186's class
+#                 (FW-PERFORMATIVE, w186 (a)), logged and left; a quotation longer than two words is never a site (m33)
+SHORT_QUOTE = os.environ.get("SEAM_SHORT_QUOTE_FRAME_JOIN", "0") == "1"
+SHORT_QUOTE_LOG = set()   # (verse, band, "… frame / quote", frame verb, quote root, its relation, verdict)
+
+
+def _short_quote_site(w, prev, sents):
+    """SEAM_SHORT_QUOTE_FRAME_JOIN: for an input line whose words (no punctuation) are w, the line before's prev:
+    ('join', F, Q) where w is a whole direct quotation of one or two words on the speech frame F that ends the line before;
+    ('first-person', F, Q) for the same shape under a first-person frame (W186's class, not joined); else None."""
+    if not 1 <= len(w) <= 2 or not prev:
+        return None
+    s = next((s_ for s_ in sents if any(y is w[0] for y in s_)), None)
+    if s is None or not all(any(y is x for y in s) for x in w):
+        return None
+    by = {int(t.id): t for t in s if str(t.id).isdigit()}
+    kids = {}
+    for t in by.values():
+        if t.head and int(t.head) in by:
+            kids.setdefault(int(t.head), []).append(int(t.id))
+    ids = {int(x.id) for x in w}
+    tops = [x for x in w if not x.head or int(x.head) not in ids]
+    if len(tops) != 1:
+        return None
+    q = int(tops[0].id)
+    f = int(tops[0].head) if tops[0].head and int(tops[0].head) in by else None
+    if f is None or by[f].upos != "VERB" or (by[f].lemma or "").lower() not in SPEECH_VERBS or not _quote_root(q, by, kids):
+        return None
+    if not any(x is by[f] for x in prev):
+        return None
+    sub, st = set(), [q]
+    while st:
+        j = st.pop()
+        if by[j].upos != "PUNCT":
+            sub.add(j)
+        st += kids.get(j, [])
+    if not sub <= ids:
+        return None                       # more of the quotation after the line (m33: the longer quotation keeps its line)
+    hi = max(ids)
+    if any(c > hi and _quote_root(c, by, kids) for c in kids.get(f, [])):
+        return None                       # the frame hangs a further quote clause after the line: one longer quotation
+    h, seen = f, set()
+    while h is not None and h not in seen:
+        seen.add(h)
+        sj = [c for c in kids.get(h, []) if (by[c].deprel or "").startswith("nsubj")]
+        if sj:
+            if (by[sj[0]].lemma or "").lower() in ("i", "we") or (by[sj[0]].form or "").lower() in _FIRST:
+                return ("first-person", by[f], by[q])
+            break
+        if (by[h].deprel or "").split(":")[0] not in ("advcl", "xcomp", "conj") or not by[h].head:
+            break
+        h = int(by[h].head) if int(by[h].head) in by else None
+    return ("join", by[f], by[q])
+
+
+def _short_quote_join(lines, v):
+    """SEAM_SHORT_QUOTE_FRAME_JOIN: the verse's lines with each short whole quotation joined back to its frame's line. v is
+    the verse (its token offsets are those of the joined text, which no join changes)."""
+    if not SHORT_QUOTE or len(lines) < 2:
+        return lines
+    out, acc = [lines[0]], len(al(lines[0]))
+    for ln in lines[1:]:
+        a, b = acc, acc + len(al(ln))
+        acc = b
+        w = [x for x in v.toks(a, b) if x.upos != "PUNCT"]
+        prev = [x for x in v.toks(a - len(al(out[-1])), a) if x.upos != "PUNCT"]
+        site = _short_quote_site(w, prev, v.sents)
+        if site is not None:
+            SHORT_QUOTE_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", out[-1][-30:] + " / " + ln, site[1].form or "",
+                                 site[2].form or "", site[2].deprel or "", site[0]))
+        if site is not None and site[0] == "join":
+            out[-1] = out[-1] + " " + ln
+        else:
+            out.append(ln)
+    return out
+
+
 def g1_join(lines, sents):
     """SEAM_G1 for the INPUT's own lines (atu-method's verdict on NUM_BAR + LONE_WORD): l.76 bars a lone line wherever
     it came from - an input line of only conjuncts, interjections or an address ("Nevertheless,", 2 Ne 11:3; "O
@@ -9880,7 +9974,7 @@ def g1_join(lines, sents):
             spans_ = spans_[:k] + [(a, spans_[k + 1][1])] + spans_[k + 2:]
             continue
         out.append(lines[k]); k += 1
-    return out
+    return _short_quote_join(out, v)   # SEAM_SHORT_QUOTE_FRAME_JOIN: the floor's reach, backward, for a short whole quotation
 
 
 G1_JOINED = set()
@@ -16634,6 +16728,8 @@ def calibrate_new(get):
         calibrate_fj_kind_were_it_not(get)
     if W187_THIS_MUCH_SPLIT:
         calibrate_w187_this_much(get)
+    if SHORT_QUOTE:
+        calibrate_short_quote(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -20423,6 +20519,76 @@ def calibrate_w187_this_much(get):
           "between), 2 Ne 27:15, 1 Ne 20:20 (after the verb) the same off and on, no site row, both bands")
 
 
+def calibrate_short_quote(get):
+    """m23 for SEAM_SHORT_QUOTE_FRAME_JOIN (atu-nlp-wiki w188 (a), Stan 2026-12-07; atu-method dda51da, FW-ADDRESS /
+    FW-PERFORMATIVE: a direct quote of one or two words after a third-person frame stays on its frame's line, and the S-a seam
+    after it stays). Layouts are simulate()'s on the verse's input lines, both bands, switch off and on.
+    Must-finds (the ruling's class; the probe's six INPUT breaks 'saying: / Look!', each Look the ccomp of 'saying'): 1 Ne
+    11:19, 11:30, 11:31, 11:32, 13:1, 14:18 - with the switch off a line 'Look!' after a line ending 'saying:' (live), with it
+    on the off layout with those two lines joined and nothing else moved, a 'join' row; 11:30 and 11:31 keep '/ And I looked'
+    (the S-a seam after the quote stays).
+    Must-nots, both bands, the same layout off and on and no row: 1 Ne 14:9 'he said unto me: / Look, and behold …' (a longer
+    quotation a short piece opens; no one- or two-word line stands, so the floor is not engaged - atu-method's reading of
+    w188 (a)); Alma 5:33 'and he saith: / Repent, / and I will receive you.' (the short line opens a longer quotation: the
+    quote root's subtree runs past it - m33 keeps it); Jacob 5:23 'said unto his servant: / Look hither; / behold I have
+    planted …' (the same, the parse parting the frame's sentence from the quotation); 1 Ne 11:10 'And he said unto me: / What
+    desirest thou?' (a whole quotation of three words keeps its own line, m33); Mosiah 26:32 'Now I say unto you, Go; / …' (a
+    first-person frame, W186's class); 1 Ne 11:8 'the Spirit said unto me: Look! / And I looked' (already on its frame's line,
+    = v5 read-aloud). Refuses on any failure."""
+    who = "SEAM_SHORT_QUOTE_FRAME_JOIN"
+    on0, band0 = SHORT_QUOTE, CURRENT_BAND
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+
+    def lay(bk, cv, band, on):
+        globals()["SHORT_QUOTE"] = on
+        SHORT_QUOTE_LOG.clear()
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        try:
+            l_, s_ = get(bk, cv)
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]], {r for r in SHORT_QUOTE_LOG if r[0] == key_(bk, cv)}
+        finally:
+            globals()["SHORT_QUOTE"] = on0
+    finds = [("1nephi", (11, 19)), ("1nephi", (11, 30)), ("1nephi", (11, 31)), ("1nephi", (11, 32)), ("1nephi", (13, 1)),
+             ("1nephi", (14, 18))]
+    nots = [("1nephi", (14, 9), "Look, and behold that great and abominable church"), ("alma", (5, 33), "Repent,"),
+            ("jacob", (5, 23), "Look hither;"), ("1nephi", (11, 10), "What desirest thou?"),
+            ("mosiah", (26, 32), "Now I say unto you, Go;"), ("1nephi", (11, 8), "And it came to pass that the Spirit said unto me: Look!")]
+    try:
+        for band in BANDS:
+            for bk, cv in finds:
+                off_, rows_off = lay(bk, cv, band, False)
+                on_, rows_on = lay(bk, cv, band, True)
+                k = next((i for i, x in enumerate(off_) if x == "Look!"), None)
+                assert k and off_[k - 1].endswith("saying:") and not rows_off, \
+                    f"calibration: {who} - {key_(bk, cv)} ({band}): 'Look!' stands after 'saying:' with the switch off (live) " \
+                    f"({off_}; {sorted(rows_off)})"
+                assert on_ == off_[:k - 1] + [off_[k - 1] + " Look!"] + off_[k + 1:], \
+                    f"calibration: {who} must-find - {key_(bk, cv)} ({band}): 'Look!' joins its frame's line, nothing else " \
+                    f"moves ({off_} -> {on_})"
+                assert any(r[1] == band and r[3] == "saying" and r[4] == "Look" and r[6] == "join" for r in rows_on), \
+                    f"calibration: {who} must-find - {key_(bk, cv)} ({band}): a 'join' row ({sorted(rows_on)})"
+                if cv in ((11, 30), (11, 31)):
+                    assert on_[k] == "And I looked,", \
+                        f"calibration: {who} - {key_(bk, cv)} ({band}): the S-a seam after the quote stays ({on_})"
+            for bk, cv, line_ in nots:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows_on = lay(bk, cv, band, True)
+                assert on_ == off_ and not rows_on and any(x.startswith(line_) for x in on_), \
+                    f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the same off and on, no row, '{line_}' opens a " \
+                    f"line ({off_} / {on_}; {sorted(rows_on)})"
+                if (bk, cv) == ("1nephi", (11, 8)) and band == "oral":
+                    assert on_ == _v5_verse(bk, cv), f"calibration: {who} - 1 Ne 11:8 (oral) equals v5 ({on_})"
+    finally:
+        globals()["SHORT_QUOTE"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    SHORT_QUOTE_LOG.clear()
+    print(f"calibration: {who} passed - must-find, both bands, 'saying: / Look!' off and 'saying: Look!' on with nothing else "
+          "moved: 1 Ne 11:19, 11:30, 11:31, 11:32, 13:1, 14:18 ('/ And I looked' kept at 11:30, 11:31); must-not, the same off "
+          "and on with no row: 1 Ne 14:9 '/ Look, and behold …', Alma 5:33 '/ Repent, / and I will receive you', Jacob 5:23 "
+          "'/ Look hither; / behold …' (short pieces opening a longer quotation), 1 Ne 11:10 '/ What desirest thou?' (three "
+          "words), Mosiah 26:32 (first-person frame), 1 Ne 11:8 (already on its frame's line, = v5)")
 
 
 def _naming_probe(get, bk, cv, left, right, band):
@@ -20987,7 +21153,7 @@ def _batch_on():
 def _batch_on_all():
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT"), ("SEAM_CONJ_FRONTED_OBJ", "CONJ_FRONTED_OBJ"), ("SEAM_FJ_NONCLAUSAL_PIECE", "FJ_NONCLAUSAL_PIECE"), ("SEAM_SUBJ_INTERPOSED", "SUBJ_INTERPOSED"), ("SEAM_FJ_RESUMPTIVE_OBJ", "FJ_RESUMPTIVE_OBJ"), ("SEAM_SA_DEFAULT_KEEP", "SA_DEFAULT_KEEP"), ("SEAM_FJ_WALK_SPAN", "FJ_WALK_SPAN"), ("SEAM_FJ_KIND_WERE_IT_NOT", "FJ_KIND_WERE_IT_NOT"), ("SEAM_W187_THIS_MUCH_SPLIT", "W187_THIS_MUCH_SPLIT")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT"), ("SEAM_CONJ_FRONTED_OBJ", "CONJ_FRONTED_OBJ"), ("SEAM_FJ_NONCLAUSAL_PIECE", "FJ_NONCLAUSAL_PIECE"), ("SEAM_SUBJ_INTERPOSED", "SUBJ_INTERPOSED"), ("SEAM_FJ_RESUMPTIVE_OBJ", "FJ_RESUMPTIVE_OBJ"), ("SEAM_SA_DEFAULT_KEEP", "SA_DEFAULT_KEEP"), ("SEAM_FJ_WALK_SPAN", "FJ_WALK_SPAN"), ("SEAM_FJ_KIND_WERE_IT_NOT", "FJ_KIND_WERE_IT_NOT"), ("SEAM_W187_THIS_MUCH_SPLIT", "W187_THIS_MUCH_SPLIT"), ("SEAM_SHORT_QUOTE_FRAME_JOIN", "SHORT_QUOTE")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -21275,7 +21441,7 @@ def main():
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, SHORT_QUOTE_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -21645,6 +21811,14 @@ def main():
         print(f"SEAM_FJ_KIND_WERE_IT_NOT: {len({(r[0], r[3]) for r in rows})} inverted conditionals the shipped frame_kind "
               f"read as another kind, in {len({r[0] for r in rows})} verses (fj-kind-were-it-not.txt: verse, band, shape, "
               f"frame's first words, the shipped reading - frames asked, sites or not; the run diff is the count of record)")
+    if SHORT_QUOTE:
+        rows = sorted({r for r in SHORT_QUOTE_LOG if r[0]}, key=str)
+        (out_dir / "short-quote.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        j_ = [r for r in rows if r[6] == "join"]
+        print(f"SEAM_SHORT_QUOTE_FRAME_JOIN: a short whole quotation joined back to its frame's line at {len(j_)} verse-bands "
+              f"in {len({r[0] for r in j_})} verses; {len(rows) - len(j_)} first-person rows left (short-quote.txt: verse, "
+              f"band, '… frame / quote', frame verb, quote root, relation, verdict; input breaks, every layout round; the "
+              f"run diff is the count of record)")
     if W187_THIS_MUCH_SPLIT:
         rows = sorted({r for r in W187_THIS_MUCH_LOG if r[0]}, key=str)
         nots = sorted({r for r in W187_NOT_LOG if r[0]}, key=str)
