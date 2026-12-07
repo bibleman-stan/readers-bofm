@@ -5973,7 +5973,7 @@ _FJ_CLAUSAL_REL = {"advcl", "acl", "ccomp", "csubj", "parataxis", "xcomp", "mark
 # only dependents a case marker or punctuation) that is not first or second person (_DEIXIS: it cannot resume a third-
 # person topic), standing wholly before the predicate's subject - the clause's front, where the topic is resumed. Tree only:
 # no punctuation, no verse list; an interposed clause still stops the walk (2 Ne 9:16), and so does any other object
-FJ_RESUMPTIVE_OBJ = os.environ.get("SEAM_FJ_RESUMPTIVE_OBJ", "0") == "1"
+FJ_RESUMPTIVE_OBJ = True   # shipped 41b9174; flag retired (release train sec. 4) - its calibration toggles this global
 FJ_RESUMPTIVE_OBJ_LOG = set()   # (verse, band, frame kind, "topic … / pronoun", pronoun's relation, predicate)
 
 
@@ -11706,7 +11706,7 @@ SUBJ_INTERPOSED_LOG = set()   # (verse, band, "subject … / piece …", subject
 # in seam_probe.seams (the test and its ground: seam_probe.SA_DEFAULT_KEEP); this global is the env read, mirrored into
 # seam_probe, and the calibration toggles both. Tree only: punctuation's attachment stops moving the seam; no mark is
 # tested, no word or verse list
-SA_DEFAULT_KEEP = os.environ.get("SEAM_SA_DEFAULT_KEEP", "0") == "1"
+SA_DEFAULT_KEEP = True   # shipped 97bbdb0; flag retired (release train sec. 4) - its calibration toggles this global
 sp.SA_DEFAULT_KEEP = SA_DEFAULT_KEEP
 SA_DEFAULT_KEEP_LOG = sp.SA_DEFAULT_KEEP_LOG   # the same set: (verse, clause head, relation, span edge word, own edge word)
 

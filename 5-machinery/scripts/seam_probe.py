@@ -253,7 +253,7 @@ CONJ_FRONTED_OBJ_LOG = set()   # (verse, conjunct head, its subject, the fronted
 # phrase at a parataxis far edge (2 Ne 15:3) - lane-b sa-default-drop-reach.md. Tree only: a punctuation mark's
 # attachment no longer moves the seam (the switch removes punctuation's influence; it tests no mark); no word list, no
 # verse list. seam_sim mirrors its env read into this global
-SA_DEFAULT_KEEP = os.environ.get("SEAM_SA_DEFAULT_KEEP", "0") == "1"
+SA_DEFAULT_KEEP = True   # shipped 97bbdb0; flag retired (release train sec. 4) - its calibration toggles this global
 SA_DEFAULT_KEEP_LOG = set()   # (verse, clause head, relation, the span's edge word, the own-words edge word)
 
 
