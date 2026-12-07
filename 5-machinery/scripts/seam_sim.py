@@ -6809,7 +6809,9 @@ def score(v, a, o, b, tys, s, i):
     # were angry" (Alma 51:4), "did my father, Lehi, / comfort" (1 Ne 5:6) are barred
     # the unit at the break may be the copula or auxiliary ("/ were angry", Alma 51:4): the subject hangs on the predicate
     ph = int(by[h].head) if (by[h].deprel or "").split(":")[0] in ("cop", "aux") and by[h].head and int(by[h].head) in by else h
-    if G4 and (by[ph].upos in ("VERB", "AUX") or any((by[k].deprel or "").split(":")[0] == "cop" for k in kids[ph])):
+    # SEAM_SUBJECT_BAR_ALL: the same bar at every seam, the subject read by its own words (G4_OWN's measure)
+    g4own_ = G4_OWN or (SUBJECT_BAR_ALL and not G4)
+    if (G4 or SUBJECT_BAR_ALL) and (by[ph].upos in ("VERB", "AUX") or any((by[k].deprel or "").split(":")[0] == "cop" for k in kids[ph])):
         for k in kids[ph]:
             if (by[k].deprel or "").startswith(("nsubj", "csubj")) and k < i and int(ph) >= i:
                 # SEAM_G4_ANAC: a first nominal resumed by a second subject of the same predicate is a dislocated topic,
@@ -6822,12 +6824,12 @@ def score(v, a, o, b, tys, s, i):
                 # let us remember him", 2 Ne 10:20: the vocative parsed nsubj of "let", the comma after "things" on it) -
                 # atu-method's G4 verdict (b)
                 own_k = _sub_ids(k, kids)
-                if G4_OWN and any(j in by and by[j].upos != "PUNCT" and j not in own_k for j in range(lo_k, i) if j > k):
+                if g4own_ and any(j in by and by[j].upos != "PUNCT" and j not in own_k for j in range(lo_k, i) if j > k):
                     continue                        # something else stands between the subject and the break
-                if not G4_OWN and any(j in by and by[j].upos != "PUNCT" for j in range(hi_k + 1, i)):
+                if not g4own_ and any(j in by and by[j].upos != "PUNCT" for j in range(hi_k + 1, i)):
                     continue                        # something else stands between the subject and the break
                 last_dep = max((c for c in kids[k] if by[c].upos != "PUNCT"), default=None)
-                hi_w = max((j for j in (own_k if G4_OWN else range(lo_k, hi_k + 1)) if j in by and by[j].upos != "PUNCT"), default=hi_k)
+                hi_w = max((j for j in (own_k if g4own_ else range(lo_k, hi_k + 1)) if j in by and by[j].upos != "PUNCT"), default=hi_k)
                 aside = last_dep is not None and span[last_dep][1] >= hi_w and (
                     (by[last_dep].deprel or "").split(":")[0] in ("acl", "advcl", "appos", "parataxis")
                     or by[last_dep].upos in ("VERB", "AUX")) and any(by[c].upos != "PUNCT" for c in kids[last_dep])
@@ -6838,6 +6840,11 @@ def score(v, a, o, b, tys, s, i):
                         and not (_named(by[k], by, kids, i) or clause_key(by, kids, last_dep) in DESCRIBED):
                     aside = False
                 if not aside:
+                    if not G4:
+                        SUBJECT_BAR_ALL_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                                                 f"{by[k].form} … / {by[i].form if i in by else '?'}"))
+                        return None, 0, ["[ruling m105, l.26: SEAM_SUBJECT_BAR_ALL] a subject never ends a line alone "
+                                         "(Amalickiah and his brethren / were)"]
                     return None, 0, ["[ruling l.26, G4] a subject never ends a line alone (Amalickiah and his brethren / were)"]
     wts = []
     bar = grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts)
@@ -10861,6 +10868,25 @@ G4 = os.environ.get("SEAM_G4", "0") == "1"   # l.26: no subject -> predicate bre
 G4_ANAC = os.environ.get("SEAM_G4_ANAC", "0") == "1"   # G4's anacoluthon exception (atu-method 2026-12-04 03:43)
 # G4's subject reach by its own words, not its span's range (atu-method's G4 verdict (b), 2026-12-04, 2 Ne 10:20)
 G4_OWN = os.environ.get("SEAM_G4_OWN", "0") == "1"
+# SEAM_SUBJECT_BAR_ALL (default off; class INNER_SEAM_SUBJECT_BAR, atu-method gates sec. 36): m105 (Decision-Log l.117: "a
+# subject never ends a line alone; the break after a subject is taken only where a nonrestrictive aside on it intervenes,
+# as the aside's resumption (S-c, S-f)"), m117 (l.126: "A pronoun subject with a bare name counts as a bare pronoun
+# subject"), m127 (l.134: "m105's bar on the break before the verb stands"). The shipped engine bars the break after a
+# subject only in pieces: S-g is retired (no seam opens after a heavy subject), SEAM_BARE_PRON bars a bare pronoun and a
+# subject with ONLY a bare name (m117), m40 bars breaks inside a subject. The general subject -> predicate bar is SEAM_G4's,
+# which never cleared and is off - so a seam another rule opens between a subject and its verb (an S-f after an appositive,
+# an S-a the parse hangs on the predicate) was held only by whatever join weight happened to stand there. Inside a reason
+# clause that was a21's -2, and SEAM_REASON_JD_INNER lifted it: "For I, Jacob, and my brother Joseph / had been
+# consecrated" (Jacob 1:18: the bare name, then a conjunct of the subject - no aside; SEAM_BARE_PRON's m117 test reads only
+# a subject whose last word is the name) and "for every thing which inviteth …, and to persuade to believe in Christ, / is
+# sent forth" (Moroni 7:16: a restrictive relative - no aside) broke (atu-method gates sec. 36, REJECT/REJECT). Under the
+# switch SEAM_G4's subject bar runs at every seam, reading the subject by its own words (SEAM_G4_OWN's measure, atu-method's
+# G4 verdict (b)): no break between a subject and its predicate unless a contentful aside on the subject stands between
+# them - an appositive or clause with words of its own, a relative only where it describes (a named head, or v3 classed it
+# describing) - and then it is that aside's resumption (Mosiah 18:1 "…king Noah, / repented"). SEAM_G4_ANAC's topic
+# exception (shipped) holds as before
+SUBJECT_BAR_ALL = os.environ.get("SEAM_SUBJECT_BAR_ALL", "0") == "1"
+SUBJECT_BAR_ALL_LOG = set()         # (verse, band, "subject / verb"): a seam the switch barred that SEAM_G4 (off) would have
 # m108 V2 read with shared clause-level advcls left out of the first member (atu-method 2026-12-04; measurement, Alma 19:5)
 V2_SHARED = os.environ.get("SEAM_V2_SHARED", "0") == "1"
 
@@ -14060,6 +14086,48 @@ def calibrate_new(get):
               + (" keep the join (Jacob 5:75's frame seam: SEAM_FRAME_JOIN on, its own frame join holds - not asserted here)"
                  if FRAME_JOIN else " and Jacob 5:75 'cast away, / behold ye shall have joy' (a fronted frame's seam, "
                                     "w101 (a)) keep the join"))
+    # SEAM_SUBJECT_BAR_ALL (class INNER_SEAM_SUBJECT_BAR, atu-method gates sec. 36): m105's subject -> predicate bar at every
+    # seam. MUST-NOTs with SEAM_REASON_JD_INNER on (as main ships it): Jacob 1:18 and Moroni 7:16 keep the subject with its
+    # verb; MUST-FIND: Mosiah 18:1's licensed resumption "…king Noah, / repented" (m105's own example) still opens
+    if SUBJECT_BAR_ALL and not G4:
+        def sba_(bk, cv, before, at):
+            r_ = seam_why(bk, cv, before, at)
+            return r_, bool(r_) and all(x[0] is None and any("SUBJECT_BAR_ALL" in w for w in x[2]) for x in r_)
+        inner0_ = REASON_JD_INNER
+        globals()["REASON_JD_INNER"] = bool(REASON_JD and M119)
+        try:
+            for bk_, cv_, bf_, at_, head_ in (("jacob", (1, 18), "brother Joseph ", "had been consecrated",
+                                               "For I, Jacob, and my brother Joseph had been consecrated"),
+                                              ("moroni", (7, 16), "believe in Christ, ", "is sent forth",
+                                               "for every thing which inviteth to do good, and to persuade to believe in "
+                                               "Christ, is sent forth")):
+                r_, ok_ = sba_(bk_, cv_, bf_, at_)
+                assert ok_, f"calibration: SEAM_SUBJECT_BAR_ALL must-not - {bk_} {cv_} '/ {at_}' must be barred ({r_})"
+                globals()["SUBJECT_BAR_ALL"] = False
+                try:
+                    r0_, ok0_ = sba_(bk_, cv_, bf_, at_)
+                finally:
+                    globals()["SUBJECT_BAR_ALL"] = True
+                assert r0_ and not ok0_ and all(x[0] is not None for x in r0_), \
+                    f"calibration: SEAM_SUBJECT_BAR_ALL - {bk_} {cv_} '/ {at_}' is open with the switch off (the test is live) ({r0_})"
+                for band_ in BANDS:
+                    out_, _rv = sim_(bk_, cv_, band_)
+                    assert any(head_ in x for x in out_), \
+                        f"calibration: SEAM_SUBJECT_BAR_ALL must-not - {bk_} {cv_} ({band_}) must keep '{head_}' on one line ({out_})"
+            # MUST-FIND: m105's licensed resumption after a contentful nonrestrictive aside on the subject (Mosiah 18:1)
+            r_ = [x for x in seam_why("mosiah", (18, 1), "king Noah, ", "repented of his sins") if x[0] is not None]
+            assert r_ and not any(any("SUBJECT_BAR_ALL" in w or "G4" in w for w in x[2]) for x in r_), \
+                f"calibration: SEAM_SUBJECT_BAR_ALL must-find - Mosiah 18:1 '…king Noah, / repented' must stay licensed ({r_})"
+            out_, _rv = sim_("mosiah", (18, 1), "oral")
+            assert any(x.startswith("repented of his sins") for x in out_), \
+                f"calibration: SEAM_SUBJECT_BAR_ALL must-find - Mosiah 18:1 (oral) must open '/ repented of his sins' ({out_})"
+        finally:
+            globals()["REASON_JD_INNER"] = inner0_
+        SUBJECT_BAR_ALL_LOG.clear()
+        print("calibration: SEAM_SUBJECT_BAR_ALL passed - must-not (SEAM_REASON_JD_INNER on): Jacob 1:18 'my brother Joseph / "
+              "had been consecrated' and Moroni 7:16 'believe in Christ, / is sent forth' barred (open with the switch off) and "
+              "each subject on its verb's line in both bands; must-find: Mosiah 18:1 '…king Noah, / repented' (m105's aside "
+              "resumption) licensed and taken (oral)")
     # SEAM_PAIR_WALK (ledger PSEUDO_PAIR_BARENESS_WALK; FW-WT-PAIR (1)): must-join Alma 14:25 (a trailing "saying" after V2),
     # Alma 50:7 ("yea" before V1), Alma 44:8 (a fronted when-frame), Mosiah 23:27 (an input break, re-judged by PAIR);
     # must-split 3 Ne 19:31 ("a little way off" is V1's phrase), Mosiah 18:16 (m107); must-hold Hel 5:17 ("and did confess":
@@ -17768,7 +17836,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -18045,7 +18113,7 @@ def main():
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -18388,6 +18456,11 @@ def main():
               f"opening word) in {len({r[0] for r in w_})} verses; kept at {len(rows) - len(w_)} fronted-frame seams "
               f"(w101 (a)) in layouts made with SEAM_FRAME_JOIN off - the switch off, or its displacement veto's "
               f"comparison layout (reason-jd-inner.txt)")
+    if SUBJECT_BAR_ALL and not G4:
+        rows = sorted({r for r in SUBJECT_BAR_ALL_LOG if r[0]}, key=str)
+        (out_dir / "subject-bar-all.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_SUBJECT_BAR_ALL: the subject -> predicate bar (m105) fired at {len(rows)} seam-scorings (verse, band, "
+              f"subject / verb) in {len({r[0] for r in rows})} verses, taken or not (subject-bar-all.txt)")
     if W156:
         rows = sorted({r for r in W156_ADJ_ASIDE if r[0]}, key=str)
         (out_dir / "w156-adj-aside.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
