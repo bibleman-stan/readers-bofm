@@ -190,7 +190,9 @@
     align-self: center;
   }
 
-  /* Modern pill active state (Modern words ON — KJV/source toggle). */
+  /* Modern pill active state (Modern words ON — KJV/source toggle). Lines pill (Stan 2026-12-06): active = ATU lines,
+     off = traditional verses; styled the same. */
+  #lines-pill.active-lines,
   #aid-pill.active-aid {
     background: rgba(124, 175, 194, 0.22);
     border-color: rgba(124, 175, 194, 0.55);
@@ -972,13 +974,17 @@
     transition: opacity 0.3s ease, font-size 0.15s ease;
   }
 
-  /* Hide punct: collapse characters to zero width */
-  body.hide-punct .punct {
+  /* Hide punct: collapse characters to zero width - in Lines view only. Punctuation's zero force is about where lines
+     break, not about display, so traditional verse view always shows it (Stan's two-view layout, 2026-12-06). */
+  body:not(.show-lines) .punct {
+    opacity: 1;
+  }
+  body.hide-punct.show-lines .punct {
     font-size: 0;
     opacity: 0;
   }
   /* Em-dashes: invisible spacer so adjacent words don't fuse */
-  body.hide-punct .punct-dash {
+  body.hide-punct.show-lines .punct-dash {
     font-size: 0;
     opacity: 0;
     display: inline-block;
@@ -2184,6 +2190,7 @@
 <!-- Layer pillbox / row 2 — Modern toggle (Listen lives as an icon in the topbar above). -->
 <div class="layer-bar" id="layer-bar">
   <div class="layer-bar-inner">
+    <button id="lines-pill" class="pill active-lines" onclick="toggleLines()" aria-label="Lines" title="Toggle ATU lines / traditional verses">Lines</button>
     <button id="aid-pill" class="pill" onclick="toggleAid()" aria-label="Modern words" title="Toggle modern words">Modern</button>
   </div>
 </div>
@@ -2781,24 +2788,26 @@
     document.body.classList.toggle('show-lines', mode === 1);
     document.body.classList.toggle('show-parry', mode === 2);
     document.body.classList.remove('show-parallels');
+    // The pill's label never changes ("Lines"); active = ATU lines, off = traditional verses (Stan 2026-12-06)
     var pill = document.getElementById('lines-pill');
-    if (pill) {
-      pill.classList.remove('active-lines');
-      if (mode === 0) {
-        pill.textContent = 'Verses';
-      } else if (mode === 1) {
-        pill.textContent = 'Lines';
-        pill.classList.add('active-lines');
-      } else {
-        pill.textContent = 'Parallels';
-        pill.classList.add('active-lines');
-      }
-    }
+    if (pill) pill.classList.toggle('active-lines', mode === 1);
   }
+  // Saved choice: Lines on by default (localStorage 'bomreader-lines', '0' = verses)
+  function savedLinesMode() {
+    try { return localStorage.getItem('bomreader-lines') === '0' ? 0 : 1; } catch(e) { return 1; }
+  }
+  // The reader's toggle: keeps the verse at the top of the screen in place, and remembers the choice
   window.toggleLines = function() {
     pauseCollapse();
-    applyTextMode((textMode + 1) % 2);   // % 2 — see the RETIRED note above
+    var next = textMode === 1 ? 0 : 1;   // two views only - see the RETIRED note above
+    keepReadingPlace(function() { applyTextMode(next); });
+    try { localStorage.setItem('bomreader-lines', String(next)); } catch(e) {}
   };
+  // Narration's switch (narration.js): sets a view without touching the reader's saved choice
+  window.setLinesMode = function(on) {
+    keepReadingPlace(function() { applyTextMode(on ? 1 : 0); });
+  };
+  window.isLinesMode = function() { return textMode === 1; };
 
   // ---- SETTINGS FUNCTIONS ----
   function getSetting(tab, key) {
@@ -2882,8 +2891,8 @@
     var size    = getSetting(tab, 'size');
     var density = getSetting(tab, 'density');
 
-    // Force sense-line mode (mode 1) always — Reading Edition has only sense lines
-    applyTextMode(1);
+    // Lines or traditional verses: the reader's saved choice, Lines by default (Stan 2026-12-06)
+    applyTextMode(savedLinesMode());
     root.style.setProperty('--punct-opacity', punct ? '0' : '1');
     document.body.classList.toggle('hide-punct', punct);
     root.style.setProperty('--wrap-indent', wrap ? '0.75em' : '0em');
