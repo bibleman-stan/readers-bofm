@@ -11252,7 +11252,57 @@ def _fj_past_bound(line):
     return not within_bound(line.split())
 
 
+# SEAM_W174_AMEN_JOIN (default off; atu-nlp-wiki w174 (a), Stan 2026-12-07 "w174-a"; canon atu-method 1010f17, framework
+# FW-RBAR-LONE: "A closing *Amen* is such an interjection or particle and joins the sentence before it ... FW-GUARD: nothing
+# in step 3 overrides this: all 42 published closing *Amen*s, 1 Ne 9:6 *And thus it is. Amen.* among them"). Design A,
+# atu-method m151 (both sec. 7.3 lenses chose A over the join-before-layout of bd6ff4b, which let the added word push six
+# last lines past the outer bound, where outer_open read the Amen sentence as "a top that predicates nothing" and shut every
+# seam before it: Jacob 6:13, 3 Ne 11:25, Moroni 10:34, 2 Ne 31:21, Mosiah 5:15, Moroni 5:2 lost lines and went to review).
+# Every closing Amen is an input line of its own (the probe: 41 a parsed sentence "Amen .", Alma 42:31 a discourse word in its
+# sentence; 1 Ne 14:30, Alma 29:17, Moroni 4:3 by way of overrides.json); the verse is laid out with that break exactly as
+# with the switch off, and at simulate()'s OUTERMOST return the lone Amen line is attached to the line before it. Amen
+# weighs nothing in the layout (a regulatory unit carries no substantive idea, w62 / w79), and nothing in step 3 can undo
+# the join. Keyed on the TOKEN "Amen" (the ruling's own term), never on the string "Amen." (FW-PUNCT); idempotent (an
+# attached line is no lone Amen). publish_edition.py runs the same attach after its holds (a hold keeps every other line).
+W174_AMEN = os.environ.get("SEAM_W174_AMEN_JOIN", "0") == "1"
+W174_AMEN_LOG = set()   # (verse, band, "… line before / Amen", "within" | "was past" | "CROSSES THE BOUND")
+_SIM_DEPTH = [0]        # simulate() calls itself (W87B, M119 holds, the frame veto): only the outermost return attaches
+
+
+def _w174_lone_amen(lines, sents):
+    """the verse's last line is one word token, 'Amen' (read from the parse's tokens over the line's span)"""
+    if len(lines) < 2:
+        return False
+    v = Verse(list(lines), sents)
+    a = sum(len(al(x)) for x in lines[:-1])
+    w = [x for x in v.toks(a, a + len(al(lines[-1]))) if x.upos != "PUNCT"]
+    return len(w) == 1 and (w[0].form or "") == "Amen"
+
+
+def w174_attach(lines, sents, band=None):
+    """SEAM_W174_AMEN_JOIN: the laid-out lines with a closing lone Amen line attached to the line before it"""
+    if not W174_AMEN or not _w174_lone_amen(lines, sents):
+        return lines
+    prev, amen = lines[-2].rstrip(), lines[-1].strip()
+    joined = prev + " " + amen
+    st = "within" if within_bound(joined.split()) else ("was past" if not within_bound(prev.split()) else "CROSSES THE BOUND")
+    W174_AMEN_LOG.add((CURRENT_VERSE or "", band or CURRENT_BAND or "", prev[-30:] + " / " + amen, st))
+    return list(lines[:-2]) + [joined]
+
+
 def simulate(lines, sents, band):
+    """the layout (_simulate_body), and at the outermost call SEAM_W174_AMEN_JOIN's attach of a closing lone Amen"""
+    _SIM_DEPTH[0] += 1
+    try:
+        res = _simulate_body(lines, sents, band)
+    finally:
+        _SIM_DEPTH[0] -= 1
+    if W174_AMEN and _SIM_DEPTH[0] == 0:
+        res = (w174_attach(res[0], sents, band),) + tuple(res[1:])
+    return res
+
+
+def _simulate_body(lines, sents, band):
     """[ours] SEAM_FRAME_JOIN's displacement veto - m106's carry (accepted by atu-method's ruling (2), 2026-12-06): the frame
     join closes the breaks between a fronted frame and its clause; below the bound it never moves a break elsewhere. The
     layout with the switch is used when its breaks are a subset of the layout without it; otherwise the layout without it
@@ -16706,6 +16756,8 @@ def calibrate_new(get):
         calibrate_w187_this_much(get)
     if W186_FLOOR:
         calibrate_w186_floor(get)
+    if W174_AMEN:
+        calibrate_w174_amen(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -20452,6 +20504,157 @@ def calibrate_fj_kind_were_it_not(get):
           "Alma 5:9 and Alma 5:8 (the operator shape, no later main clause, no frame relation, no site, same layout)")
 
 
+def calibrate_w174_amen(get):
+    """m23 for SEAM_W174_AMEN_JOIN, design A (atu-method m151). Every verse of the corpus is read:
+    - the input (A's condition): exactly 42 verses hold an 'Amen' token, each its verse's last word and each an input line
+      of its own (one token); no other verse holds one, so no other verse can change;
+    - must-find, whole corpus, both bands: switch off, the 42 end on a lone Amen line; switch on, each is the off layout
+      with its last two lines joined, nothing else moved; and the logs the layout writes (OUTER_REVIEW, OUTER_SHUT,
+      W135_LOG, the input guard's rows) are the same on and off for each (A attaches after the layout);
+    - must-find, the six verses bd6ff4b's join-before-layout broke each keep their line (Jacob 6:13, 3 Ne 11:25, Moroni
+      10:34, 2 Ne 31:21, Mosiah 5:15, Moroni 5:2); the named lines of 1 Ne 9:6, 2 Ne 33:15, Alma 13:9 (Amen a parsed
+      sentence), Alma 42:31 (a discourse word in its sentence), 1 Ne 14:30, Alma 29:17 (overrides.json), each shape
+      asserted; Moroni 9:26 (past the bound) under review on and off alike; an unpunctuated 'Amen' attaches too (the token,
+      not the string 'Amen.': FW-PUNCT);
+    - must-not: 'Look!' (1 Ne 11:19, 14:18) and 3 Ne 11:17 'Hosanna!' unchanged on and off;
+    - refuses if an attach takes a line from within the outer bound (35 syllables) past it (0 today; if it ever fires it
+      goes to the wiki as the count question, not settled in code).
+    The logs this calibration's runs write are restored afterwards."""
+    who = "SEAM_W174_AMEN_JOIN"
+    on0, band0, verse0 = W174_AMEN, CURRENT_BAND, CURRENT_VERSE
+    logs = (OUTER_REVIEW, OUTER_SHUT, W135_LOG, GUARD_EVEN_LOG, INPUT_GUARD_LOG, W174_AMEN_LOG)
+    saved = [list(x) for x in logs]
+    names = ("OUTER_REVIEW", "OUTER_SHUT", "W135_LOG", "GUARD_EVEN_LOG", "INPUT_GUARD_LOG")
+
+    def mine(key):
+        return {n: sorted((r for r in log_ if r[0] == key), key=str) for n, log_ in zip(names, logs)}
+
+    def purge(key):
+        for log_ in logs[:-1]:
+            keep_ = [r for r in log_ if r[0] != key]
+            if isinstance(log_, list):
+                log_[:] = keep_
+            else:
+                log_.clear(); log_.update(keep_)
+
+    def lay(key, l_, s_, band, on):
+        globals()["W174_AMEN"] = on
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key
+        try:
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]]
+        finally:
+            globals()["W174_AMEN"] = on0
+    ov_ = set(json.loads((Path(__file__).resolve().parents[2] / "data/text-files/v4-editorial/overrides.json")
+                         .read_text(encoding="utf-8")))
+    try:
+        # the input: every verse read
+        amen, n_verses = {}, 0
+        for bk in g.BOOKFILE:
+            for cv in sp.published(bk):
+                l_, s_ = get(bk, cv)
+                n_verses += 1
+                toks_ = [t for s in s_ for t in s if t.upos != "PUNCT"]
+                if any((t.form or "") == "Amen" for t in toks_):
+                    key = f"{bk} {cv[0]}:{cv[1]}"
+                    assert [t for t in toks_ if (t.form or "") == "Amen"] == [toks_[-1]], \
+                        f"calibration: {who} - {key}: an 'Amen' that is not the verse's last word (give it a must-not first)"
+                    assert _w174_lone_amen(l_, s_), \
+                        f"calibration: {who} - {key}: the closing Amen is not an input line of its own - design A (m151) is " \
+                        f"safe only while it is (input tail {l_[-2:]})"
+                    amen[key] = (bk, cv, l_, s_)
+        # (a verse with no 'Amen' token cannot change: w174_attach's test is that token)
+        assert len(amen) == 42, f"calibration: {who} - {len(amen)} verses hold a closing Amen, not the ruling's 42"
+        # must-find, whole corpus, both bands; the logs the same on and off; no attach crosses the bound
+        lay_on = {}
+        for band in BANDS:
+            n_lone = 0
+            for key, (bk, cv, l_, s_) in amen.items():
+                purge(key)
+                off_ = lay(key, l_, s_, band, False)
+                r_off = mine(key); purge(key)
+                on_ = lay(key, l_, s_, band, True)
+                r_on = mine(key); purge(key)
+                n_lone += _w174_lone_amen(off_, s_)
+                assert _w174_lone_amen(off_, s_), f"calibration: {who} - {key} ({band}) ends on a lone Amen with the switch " \
+                                                  f"off (live) ({off_[-2:]})"
+                assert on_ == off_[:-2] + [off_[-2] + " " + off_[-1]], \
+                    f"calibration: {who} must-find - {key} ({band}): on is off with its last two lines joined, nothing else " \
+                    f"moved ({off_[-3:]} -> {on_[-3:]})"
+                assert r_on == r_off, f"calibration: {who} must-not - {key} ({band}): the layout's logs differ on and off " \
+                                      f"({ {n: (r_off[n], r_on[n]) for n in names if r_off[n] != r_on[n]} })"
+                assert within_bound(on_[-1].split()) or not within_bound(off_[-2].split()), \
+                    f"calibration: {who} - {key} ({band}): the attach takes '{on_[-1]}' past the outer bound - to the wiki " \
+                    f"as the count question (m151), not settled in code"
+                lay_on[(key, band)] = (off_, on_, r_off)
+            assert n_lone == 42, f"calibration: {who} - {n_lone} verses end on a lone Amen off ({band}), not 42"
+        # must-find: the six verses keep their line (bd6ff4b lost each), both bands where the off layout has it
+        keeps = (("jacob 6:13", "Finally, I bid you farewell,"),
+                 ("3nephi 11:25", "Having authority given me of Jesus Christ,"),
+                 ("moroni 10:34", "and I am brought forth triumphant through the air,"),
+                 ("2nephi 31:21", "And now, behold, this is the doctrine of Christ, and the only and true doctrine of the "
+                                  "Father, and of the Son, and of the Holy Ghost,"),
+                 ("mosiah 5:15", "that ye may have everlasting salvation and eternal life, through the wisdom, and power, and "
+                                 "justice, and mercy of him who created all things, in heaven and in earth,"),
+                 ("moroni 5:2", "that they may do it in remembrance of the blood of thy Son, which was shed for them;"))
+        for key, line_ in keeps:
+            assert line_ in lay_on[(key, "oral")][0], f"calibration: {who} - {key}'s off layout (oral) no longer has " \
+                                                      f"'{line_}' - re-derive"
+            for band in BANDS:
+                off_, on_, _r = lay_on[(key, band)]
+                assert line_ not in off_ or line_ in on_, f"calibration: {who} must-find - {key} ({band}) keeps '{line_}' " \
+                                                          f"({on_[-4:]})"
+        # must-find: the named lines, each cause's shape asserted
+        named = (("1nephi 9:6", "And thus it is. Amen.", "sentence"), ("2nephi 33:15", "and I must obey. Amen.", "sentence"),
+                 ("alma 13:9", "And thus it is. Amen.", "sentence"), ("alma 42:31", "even according to my words. Amen.", "discourse"),
+                 ("1nephi 14:30", "And thus it is. Amen.", "override"), ("alma 29:17", "even as I have spoken. Amen.", "override"))
+        for key, last_, kind in named:
+            s_ = amen[key][3]
+            t_ = [t for s in s_ for t in s if (t.form or "") == "Amen"][0]
+            own = [x for s in s_ if any(y is t_ for y in s) for x in s if x.upos != "PUNCT"] == [t_]
+            assert (kind == "sentence" and own and key not in ov_) or \
+                   (kind == "discourse" and not own and (t_.deprel or "").split(":")[0] == "discourse" and key not in ov_) or \
+                   (kind == "override" and key in ov_), f"calibration: {who} - {key} is no longer the {kind} case (re-derive)"
+            for band in BANDS:
+                assert lay_on[(key, band)][1][-1] == last_, f"calibration: {who} must-find - {key} ({band}) ends on " \
+                                                            f"'{last_}' ({lay_on[(key, band)][1][-2:]})"
+        assert lay_on[("1nephi 9:6", "oral")][1][-2] == "for behold, he hath all power unto the fulfilling of all his words.", \
+            f"calibration: {who} must-not - 1 Ne 9:6's short closing sentence keeps its own line"
+        for band in BANDS:
+            assert ("moroni 9:26", band) in lay_on[("moroni 9:26", band)][2]["OUTER_REVIEW"] or band == "silent", \
+                f"calibration: {who} - Moroni 9:26 (oral) must stay under review (past the bound; re-derive)"
+        # must-find: the token, not the string - an unpunctuated Amen attaches
+        bk, cv, l_, s_ = amen["1nephi 9:6"]
+        l2_ = list(l_[:-1]) + [l_[-1].replace(".", "")]
+        assert l2_[-1] == "Amen", f"calibration: {who} - the unpunctuated fixture ({l2_[-1]})"
+        for band in BANDS:
+            on_ = lay("1nephi 9:6", l2_, s_, band, True)
+            assert on_[-1] == "And thus it is. Amen", f"calibration: {who} must-find - an unpunctuated 'Amen' attaches " \
+                                                      f"({band}: {on_[-2:]})"
+        # must-not: other one-word closing lines and an interjection inside the verse
+        for bk, cv, word in (("1nephi", (11, 19), "Look!"), ("1nephi", (14, 18), "Look!"), ("3nephi", (11, 17), "Hosanna!")):
+            key = f"{bk} {cv[0]}:{cv[1]}"
+            l_, s_ = get(bk, cv)
+            assert word in " ".join(l_), f"calibration: {who} - {key} no longer holds '{word}' (re-derive)"
+            for band in BANDS:
+                off_, on_ = lay(key, l_, s_, band, False), lay(key, l_, s_, band, True)
+                assert on_ == off_, f"calibration: {who} must-not - {key} ({band}) unchanged on and off ({off_} / {on_})"
+    finally:
+        globals()["W174_AMEN"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = verse0
+        globals()["CURRENT_BAND"] = band0
+        for log_, rows_ in zip(logs, saved):
+            if isinstance(log_, list):
+                log_[:] = rows_
+            else:
+                log_.clear(); log_.update(rows_)
+    print(f"calibration: {who} passed - the input: {n_verses} verses read, 42 hold a closing Amen, each an input line of its "
+          "own; whole corpus, both bands: 42 end on a lone Amen off, each on = off with its last two lines joined, nothing "
+          "else moved, OUTER_REVIEW / OUTER_SHUT / W135_LOG / input-guard rows the same on and off, no attach past the bound; "
+          "the six (Jacob 6:13, 3 Ne 11:25, Moroni 10:34, 2 Ne 31:21, Mosiah 5:15, Moroni 5:2) keep their lines; 1 Ne 9:6, "
+          "2 Ne 33:15, Alma 13:9, Alma 42:31, 1 Ne 14:30, Alma 29:17 named lines; Moroni 9:26 under review on and off; an "
+          "unpunctuated Amen attaches; 'Look!' (1 Ne 11:19, 14:18) and 'Hosanna!' (3 Ne 11:17) unchanged")
+
+
 _NAMING_LINE_BAR ="[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
 
 
@@ -20937,6 +21140,11 @@ def calibrate_bar_boundary(get):
     SAVE_IT ="a subordinate clause is cut after its subject (save it / were)"
     SHARED = "a bare verb is cut from the auxiliary it shares (live / and move)"
     FRAME = "a speech frame is cut from what it says"
+    # 1 Ne 14:30 "And thus it is. / Amen." asks grammar_bar's reading across two parsed sentences ONLY: it is no licensed
+    # break. The break itself is barred - FW-RBAR-LONE, w174 (a) (Stan 2026-12-07; atu-method 1010f17, m151): a closing Amen
+    # joins the sentence before it, and SEAM_W174_AMEN_JOIN attaches it at simulate()'s outermost return whatever any seam
+    # test says. The row stays as the line-end function-word bar's third sentence-boundary must-find (with 1 Ne 11:6 and
+    # Jacob 5:49); it says nothing about where the Amen goes
     finds = (("1nephi", (11, 6), "And blessed art thou, Nephi", LINE_FW), ("1nephi", (14, 30), "Amen.", LINE_FW),
              ("jacob", (5, 49), "What could I have done", LINE_FW), ("mormon", (8, 12), "Behold, I am Moroni", SAVE_IT),
              ("1nephi", (17, 43), "and I know not but", SHARED), ("2nephi", (28, 21), "and thus the devil cheateth", SHARED),
@@ -21196,7 +21404,7 @@ def _batch_on():
 def _batch_on_all():
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT"), ("SEAM_CONJ_FRONTED_OBJ", "CONJ_FRONTED_OBJ"), ("SEAM_FJ_NONCLAUSAL_PIECE", "FJ_NONCLAUSAL_PIECE"), ("SEAM_SUBJ_INTERPOSED", "SUBJ_INTERPOSED"), ("SEAM_FJ_RESUMPTIVE_OBJ", "FJ_RESUMPTIVE_OBJ"), ("SEAM_SA_DEFAULT_KEEP", "SA_DEFAULT_KEEP"), ("SEAM_FJ_WALK_SPAN", "FJ_WALK_SPAN"), ("SEAM_FJ_KIND_WERE_IT_NOT", "FJ_KIND_WERE_IT_NOT"), ("SEAM_W187_THIS_MUCH_SPLIT", "W187_THIS_MUCH_SPLIT"), ("SEAM_W186_FLOOR_OVER_PRECEDENCE", "W186_FLOOR")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT"), ("SEAM_CONJ_FRONTED_OBJ", "CONJ_FRONTED_OBJ"), ("SEAM_FJ_NONCLAUSAL_PIECE", "FJ_NONCLAUSAL_PIECE"), ("SEAM_SUBJ_INTERPOSED", "SUBJ_INTERPOSED"), ("SEAM_FJ_RESUMPTIVE_OBJ", "FJ_RESUMPTIVE_OBJ"), ("SEAM_SA_DEFAULT_KEEP", "SA_DEFAULT_KEEP"), ("SEAM_FJ_WALK_SPAN", "FJ_WALK_SPAN"), ("SEAM_FJ_KIND_WERE_IT_NOT", "FJ_KIND_WERE_IT_NOT"), ("SEAM_W187_THIS_MUCH_SPLIT", "W187_THIS_MUCH_SPLIT"), ("SEAM_W186_FLOOR_OVER_PRECEDENCE", "W186_FLOOR"), ("SEAM_W174_AMEN_JOIN", "W174_AMEN")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -21484,7 +21692,7 @@ def main():
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -21854,6 +22062,17 @@ def main():
         print(f"SEAM_FJ_KIND_WERE_IT_NOT: {len({(r[0], r[3]) for r in rows})} inverted conditionals the shipped frame_kind "
               f"read as another kind, in {len({r[0] for r in rows})} verses (fj-kind-were-it-not.txt: verse, band, shape, "
               f"frame's first words, the shipped reading - frames asked, sites or not; the run diff is the count of record)")
+    if W174_AMEN:
+        rows = sorted({r for r in W174_AMEN_LOG if r[0]}, key=str)
+        (out_dir / "w174-amen.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        cross = [r for r in rows if r[3] == "CROSSES THE BOUND"]
+        print(f"SEAM_W174_AMEN_JOIN: a closing lone Amen attached to the line before it at {len(rows)} verse-bands in "
+              f"{len({r[0] for r in rows})} verses (w174-amen.txt: verse, band, '… line before / Amen', bound); "
+              f"{len(cross)} attaches take a line within the bound past it")
+        # m151: an attach that takes a line from within 35 syllables to past it is the wiki's count question, never settled
+        # in code - the run refuses
+        assert not cross, f"SEAM_W174_AMEN_JOIN - {len(cross)} attach(es) take a line past the outer bound (to the wiki as " \
+                          f"the count question): {cross[:5]}"
     if W187_THIS_MUCH_SPLIT:
         rows = sorted({r for r in W187_THIS_MUCH_LOG if r[0]}, key=str)
         nots = sorted({r for r in W187_NOT_LOG if r[0]}, key=str)
