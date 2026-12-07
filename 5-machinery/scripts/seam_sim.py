@@ -5292,6 +5292,43 @@ W115A = True   # shipped 2df3e5a; flag retired (release train sec. 4) - its cali
 # first-person frame, shown in the content's own clause with no subordinator before it, takes a clause seam by default.
 # Everything else stays indirect: barred, or under SEAM_W121 weighed by w121 (b) alone
 W115A_STACK = []    # (verse, band, reasons) of any seam carrying more than one performative / indirect-speech join-default
+# SEAM_W186_FLOOR_OVER_PRECEDENCE (default off): atu-nlp-wiki w186 (a), Stan 2026-12-07 ("w186-a"); FW-PERFORMATIVE as amended
+# (atu-method 1010f17): "The floor wins over this precedence: where the content is a one- or two-word command and a
+# coordinated clause follows, the command stays on its frame's line, as the join-default leaves it, and the S-a seam after it
+# stays (FW-RBAR-FLOOR; Mosiah 26:29 and 26:32 keep their lines; Mosiah 27:16 Now I say unto thee: Go; / and remember …)".
+# With the switch on, direct_quote's precedence (a change of mood under a first-person frame takes a clause seam by default)
+# does not fire where the mood is a command whose content, outside the clauses coordinated with it, is one or two words
+# (every such word counts, wherever the parse hangs it: an opening particle or address; a dependent of the command, so a
+# command with its own dependent is no longer one or two words - 3 Ne 14:1 'Judge not, that ye be not judged'); the seam is then the frame's complement, weighed by w121 (b)'s join-default as before the precedence. From the
+# tree only: the command is the content root read as imperative, a coordinated clause is a conj of that root after the
+# command that is a predicate (a verb, or a word with its own subject, copula or auxiliary). No punctuation, no verse list.
+# Not reached: a question or a wish (the floor's ruling names a command), a third-person frame (w188 (a), built separately),
+# a command of three words or more (Mosiah 27:16 'And now I say unto thee, Alma, / go thy way, and seek')
+W186_FLOOR = os.environ.get("SEAM_W186_FLOOR_OVER_PRECEDENCE", "0") == "1"
+W186_FLOOR_LOG = set()   # (verse, band, frame, "content words", coordinated clause head, verdict) - every imperative + conj site
+
+
+def _w186_floor(qroot, words, by, kids):
+    """SEAM_W186_FLOOR_OVER_PRECEDENCE: the command's own words (every word of the content outside the clauses coordinated
+    with it, wherever the parse hangs it: a dependent of the command after a coordinated clause is still the command's) and
+    the first coordinated clause's head, where the content root qroot has a coordinated clause after it; None where it has
+    none."""
+    def sub_(k):
+        out_, st_ = {k}, list(kids.get(k, []))
+        while st_:
+            d_ = st_.pop(); out_.add(d_); st_ += kids.get(d_, [])
+        return out_
+    q_ = int(qroot.id)
+    conj_ = [c for c in kids.get(q_, []) if c > q_ and (by[c].deprel or "").split(":")[0] == "conj" and (
+        by[c].upos in ("VERB", "AUX") or any((by[k].deprel or "").split(":")[0] in ("nsubj", "cop", "aux")
+                                              for k in kids.get(c, [])))]
+    if not conj_:
+        return None
+    co_ = set().union(*(sub_(c) for c in conj_))
+    cmd_ = [j for j in words if j not in co_]
+    if not cmd_:
+        return None
+    return cmd_, min(conj_)
 
 
 def _perf_frame_in(w1, by, kids):
@@ -7001,6 +7038,18 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
         # own clause predicates ('Farewell until that great day shall come', 2 Ne 33:13); a bare one ('Nay') does not
         intj_pred = qroot.upos == "INTJ" and any((by[k].deprel or "").split(":")[0] in ("advcl", "ccomp", "csubj")
                                                 for k in kids.get(int(qroot.id), []))
+        if W186_FLOOR and imperative:
+            # SEAM_W186_FLOOR_OVER_PRECEDENCE: the floor wins over the precedence for a one- or two-word command with a
+            # coordinated clause after it - the command stays on its frame's line under the join-default (w186 (a))
+            fl_ = _w186_floor(qroot, words, by, kids)
+            if fl_:
+                cmd_, co_ = fl_
+                W186_FLOOR_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", verb.form or "",
+                                    " ".join(by[j].form or "" for j in cmd_), by[co_].form or "",
+                                    "floor: joins its frame" if len(cmd_) <= 2 else f"{len(cmd_)} words: precedence stays"))
+                if len(cmd_) <= 2:
+                    DQ_WHY[0] = "indirect"
+                    return False
         if imperative or vocative or wish or intj_pred or _interrogative(qroot, w0, by, kids):
             LIFTS[(CURRENT_VERSE, vid, int(qroot.id))] = (verb.form, qrel)
             return True
@@ -16634,6 +16683,8 @@ def calibrate_new(get):
         calibrate_fj_kind_were_it_not(get)
     if W187_THIS_MUCH_SPLIT:
         calibrate_w187_this_much(get)
+    if W186_FLOOR:
+        calibrate_w186_floor(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -19910,6 +19961,125 @@ def calibrate_sa_default_keep(get):
           "Jacob 2:22 (fronted frames, outside the class: the same on and off)")
 
 
+def calibrate_w186_floor(get):
+    """m23 for SEAM_W186_FLOOR_OVER_PRECEDENCE (atu-nlp-wiki w186 (a), FW-PERFORMATIVE as amended, atu-method 1010f17).
+    Must-finds, live: Mosiah 26:29 'Therefore I say unto you, / Go;', 26:32 'Now I say unto you, / Go;' and 27:16 'Now I say
+    unto thee: / Go, and remember' (each verse joined into one line) - with the switch off the precedence releases the seam (no
+    join-default), with it on the seam is the frame's complement again: barred, or under SEAM_W121 weighed by w121 (b), both
+    bands - and each is logged as a floor site with the command 'Go'. Laid out, 26:29 and 26:32 keep their lines on and off,
+    both bands ('… Go;' on the frame's line, the next line opening 'and whosoever'); 27:16 joined lays 'Now I say unto thee:'
+    alone with the switch off and 'Now I say unto thee: Go, …' with it on, both bands; and on its input lines (overrides.json,
+    updated under w186 (a)) it lays 'Now I say unto thee: Go,' / 'and remember …' with the switch on, both bands.
+    Must-nots: Alma 5:9 '/ were the bands of death broken' (a question - the precedence still fires: released, no
+    join-default, on); 3 Ne 14:1 '/ Judge not, that ye be not judged' (a command with its own dependent, no coordinated
+    clause: no floor row, the same score on and off); Mosiah 27:16 'Alma, / go thy way, and seek' (a command of three words:
+    logged as such, released with no join-default on, the same score on and off); 1 Ne 14:9 'he said unto me: / Look, and
+    behold' (a third-person frame, w188's class: no floor row, the same layout on and off). Refuses on any failure."""
+    who = "SEAM_W186_FLOOR_OVER_PRECEDENCE"
+    on0, band0 = W186_FLOOR, CURRENT_BAND
+    bound_ = lambda x: x[0] is None or (W121 and any("(w121 (b)" in w for w in x[2]))
+    free_ = lambda x: x[0] is not None and not any("join-default" in w for w in x[2])
+
+    def at_(bk, cv, before, at, on):
+        lines_, sents_ = get(bk, cv)
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
+        v_ = Verse([j_], sents_)
+        assert before + at in j_, f"calibration: {who} - {bk} {cv} has no '{before}/ {at}' (re-derive)"
+        o_ = len(al(j_[:j_.index(before + at) + len(before)]))
+        out_ = {}
+        globals()["W186_FLOOR"] = on
+        try:
+            for band in BANDS:
+                globals()["CURRENT_BAND"] = band
+                out_[band] = [score(v_, 0, o, len(al(j_)), ty, s_, i_) for o, ty, s_, i_ in v_.cands if o == o_]
+        finally:
+            globals()["W186_FLOOR"] = on0
+        return out_
+
+    def lay(bk, cv, band, on, joined=False):
+        lines_, sents_ = get(bk, cv)
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
+        globals()["W186_FLOOR"] = on
+        globals()["CURRENT_BAND"] = band
+        BROKEN_SERIES.clear()
+        try:
+            return [x.strip() for x in simulate([" ".join(lines_)] if joined else list(lines_), sents_, band)[0]]
+        finally:
+            globals()["W186_FLOOR"] = on0
+    try:
+        W186_FLOOR_LOG.clear()
+        # must-finds: the precedence releases the seam before a one-word command off; the floor binds it on
+        for bk, cv, before, at in (("mosiah", (26, 29), "Therefore I say unto you, ", "Go;"),
+                                   ("mosiah", (26, 32), "Now I say unto you, ", "Go;"),
+                                   ("mosiah", (27, 16), "Now I say unto thee: ", "Go, and remember")):
+            key = f"{bk} {cv[0]}:{cv[1]}"
+            off_, on_ = at_(bk, cv, before, at, False), at_(bk, cv, before, at, True)
+            for band in BANDS:
+                assert off_[band] and all(free_(x) for x in off_[band]), \
+                    f"calibration: {who} - {key} '/ {at}' ({band}) is the precedence's released clause seam with the switch " \
+                    f"off (the test is live) ({off_[band]})"
+                assert on_[band] and all(bound_(x) for x in on_[band]), \
+                    f"calibration: {who} must-find - {key} '/ {at}' ({band}) is the frame's complement with the switch on: " \
+                    f"barred, or weighed by w121 (b) ({on_[band]})"
+                assert (key, band, "say", "Go", ) == next((r[:4] for r in W186_FLOOR_LOG if r[0] == key and r[1] == band
+                                                          and r[5].startswith("floor")), None), \
+                    f"calibration: {who} must-find - {key} ({band}) logged as a floor site with the command 'Go' " \
+                    f"({sorted(W186_FLOOR_LOG)})"
+        for bk, cv, nxt in (("mosiah", (26, 29), "and whosoever transgresseth"), ("mosiah", (26, 32), "and whosoever will")):
+            key = f"{bk} {cv[0]}:{cv[1]}"
+            for band in BANDS:
+                a_, b_ = lay(bk, cv, band, True), lay(bk, cv, band, False)
+                assert a_ == b_ and a_[0].endswith("unto you, Go;") and a_[1].startswith(nxt), \
+                    f"calibration: {who} must-find - {key} ({band}) keeps its lines on and off: the command on its frame's " \
+                    f"line, the S-a seam after it taken ({a_} / {b_})"
+        for band in BANDS:
+            a_, b_ = lay("mosiah", (27, 16), band, True, joined=True), lay("mosiah", (27, 16), band, False, joined=True)
+            assert a_[0].startswith("Now I say unto thee: Go,") and b_[0] == "Now I say unto thee:", \
+                f"calibration: {who} must-find - Mosiah 27:16 joined ({band}): 'Go' on its frame's line on, alone off ({a_} / {b_})"
+            a_ = lay("mosiah", (27, 16), band, True)
+            assert a_[0] == "Now I say unto thee: Go," and a_[1].startswith("and remember the captivity"), \
+                f"calibration: {who} must-find - Mosiah 27:16 ({band}) lays 'Now I say unto thee: Go, / and remember' on its " \
+                f"input lines (overrides.json under w186 (a)) ({a_})"
+        # must-nots
+        W186_FLOOR_LOG.clear()
+        for bk, cv, before, at, kind in (("alma", (5, 9), "And again I ask, ", "were the bands of death broken", "question"),
+                                         ("3nephi", (14, 1), "I say unto you, ", "Judge not, that ye", "own dependent"),
+                                         ("mosiah", (27, 16), "unto thee, Alma, ", "go thy way, and seek", "three words")):
+            key = f"{bk} {cv[0]}:{cv[1]}"
+            off_, on_ = at_(bk, cv, before, at, False), at_(bk, cv, before, at, True)
+            for band in BANDS:
+                assert on_[band] == off_[band] and on_[band] and all(free_(x) for x in on_[band]), \
+                    f"calibration: {who} must-not - {key} '/ {at}' ({band}, {kind}) keeps the precedence's released seam, " \
+                    f"the same on and off ({off_[band]} / {on_[band]})"
+            rows_ = [r for r in W186_FLOOR_LOG if r[0] == key and r[2] in ("ask", "say") and not r[5].startswith("floor")]
+            if kind == "three words":
+                assert rows_ and all(r[3].startswith("go thy way") and r[5].endswith("words: precedence stays") for r in rows_), \
+                    f"calibration: {who} must-not - Mosiah 27:16 'go thy way' logged as a command of three words or more " \
+                    f"({sorted(W186_FLOOR_LOG)})"
+        assert not any(r[5].startswith("floor") for r in W186_FLOOR_LOG if r[0] != "mosiah 27:16") and not any(
+            r[5].startswith("floor") and r[3] != "Go" for r in W186_FLOOR_LOG), \
+            f"calibration: {who} must-not - no floor row at Alma 5:9, 3 Ne 14:1 or Mosiah 27:16's 'go thy way' ({sorted(W186_FLOOR_LOG)})"
+        W186_FLOOR_LOG.clear()
+        for band in BANDS:
+            a_, b_ = lay("1nephi", (14, 9), band, True), lay("1nephi", (14, 9), band, False)
+            assert a_ == b_ and any(x.startswith("Look, and behold") for x in a_), \
+                f"calibration: {who} must-not - 1 Ne 14:9 ({band}, a third-person frame) the same on and off, 'Look, and " \
+                f"behold' kept ({a_} / {b_})"
+        assert not any(r[0] == "1nephi 14:9" for r in W186_FLOOR_LOG), \
+            f"calibration: {who} must-not - 1 Ne 14:9 is no first-person site ({sorted(W186_FLOOR_LOG)})"
+    finally:
+        globals()["W186_FLOOR"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    W186_FLOOR_LOG.clear()
+    print(f"calibration: {who} passed - must-find Mosiah 26:29, 26:32 '/ Go;' and 27:16 '/ Go, and remember' (released by "
+          "the precedence off, the frame's complement on, both bands, logged with 'Go'); 26:29 and 26:32 keep their lines on "
+          "and off; 27:16 joined: 'Go' on its frame's line on, alone off; on its input lines 'Now I say unto thee: Go, / and "
+          "remember'; must-not Alma 5:9 (a question), 3 Ne 14:1 (own dependent), Mosiah 27:16 'go thy way' (three words) - "
+          "the precedence's released seam on and off; 1 Ne 14:9 (third-person frame) the same layout on and off")
+
+
 def calibrate_fj_walk_span(get):
     """m23 for SEAM_FJ_WALK_SPAN (atu-method gates sec. 51, 661f49e, owed class FJ_WALK_SPAN). Must-finds, live:
     Mosiah 14:10 'when thou shalt make his soul an offering for sin / he shall see his seed' - the ';' after "grief" hangs on
@@ -20987,7 +21157,7 @@ def _batch_on():
 def _batch_on_all():
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT"), ("SEAM_CONJ_FRONTED_OBJ", "CONJ_FRONTED_OBJ"), ("SEAM_FJ_NONCLAUSAL_PIECE", "FJ_NONCLAUSAL_PIECE"), ("SEAM_SUBJ_INTERPOSED", "SUBJ_INTERPOSED"), ("SEAM_FJ_RESUMPTIVE_OBJ", "FJ_RESUMPTIVE_OBJ"), ("SEAM_SA_DEFAULT_KEEP", "SA_DEFAULT_KEEP"), ("SEAM_FJ_WALK_SPAN", "FJ_WALK_SPAN"), ("SEAM_FJ_KIND_WERE_IT_NOT", "FJ_KIND_WERE_IT_NOT"), ("SEAM_W187_THIS_MUCH_SPLIT", "W187_THIS_MUCH_SPLIT")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT"), ("SEAM_CONJ_FRONTED_OBJ", "CONJ_FRONTED_OBJ"), ("SEAM_FJ_NONCLAUSAL_PIECE", "FJ_NONCLAUSAL_PIECE"), ("SEAM_SUBJ_INTERPOSED", "SUBJ_INTERPOSED"), ("SEAM_FJ_RESUMPTIVE_OBJ", "FJ_RESUMPTIVE_OBJ"), ("SEAM_SA_DEFAULT_KEEP", "SA_DEFAULT_KEEP"), ("SEAM_FJ_WALK_SPAN", "FJ_WALK_SPAN"), ("SEAM_FJ_KIND_WERE_IT_NOT", "FJ_KIND_WERE_IT_NOT"), ("SEAM_W187_THIS_MUCH_SPLIT", "W187_THIS_MUCH_SPLIT"), ("SEAM_W186_FLOOR_OVER_PRECEDENCE", "W186_FLOOR")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -21275,7 +21445,7 @@ def main():
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -21654,6 +21824,14 @@ def main():
               f"{len({r[0] for r in rows})} verses; kept out (the verb's object slot filled after it) at {len(nots)} seam-bands "
               f"in {len({r[0] for r in nots})} verses (w187-this-much.txt: seams asked, taken or not; the run diff is the "
               f"count of record)")
+    if W186_FLOOR:
+        rows = sorted({r for r in W186_FLOOR_LOG if r[0]}, key=str)
+        (out_dir / "w186-floor.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        fl_ = [r for r in rows if r[5].startswith("floor")]
+        print(f"SEAM_W186_FLOOR_OVER_PRECEDENCE: {len(rows)} first-person command + coordinated clause sites in "
+              f"{len({r[0] for r in rows})} verses; the floor kept a one- or two-word command on its frame's line at "
+              f"{len(fl_)} in {len({r[0] for r in fl_})} verses (w186-floor.txt: verse, band, frame, command words, "
+              f"coordinated clause head, verdict - seams asked, taken or not; the run diff is the count of record)")
     if OUTER_CONTENT:
         rows = sorted({r for r in OUTER_CONTENT_LOG if r[0]}, key=str)
         (out_dir / "outer-content.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
