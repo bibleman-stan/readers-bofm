@@ -11504,6 +11504,15 @@ def bar_address_pair_review(lines, sents, band, out):
 
 CONJ_CLAUSE = True   # a conjunct with its own subject is a clause (1 Ne 1:6)
 CLAUSE_CONJ_NOW = False
+# SEAM_CONJ_FRONTED_OBJ (default off; atu-method ledger CLAUSE_SEAM_TYPED_AS_MEMBER, 843e808; Lane B): F1's narrowing in
+# seam_probe.clause_conjunct_subject refuses a fronted object before the conjunct's own subject, so Mosiah 26:29's "and
+# whosoever transgresseth against me, him shall ye judge" is typed S-b though it has a subject of its own (FW-SEAM-SA, w83).
+# Under the switch a fronted obj / iobj of the head's own and the operator it inverts stand before the subject (the test and
+# its ground: seam_probe.CONJ_FRONTED_OBJ); Alma 11:39's second nsubj still refuses. The switch lives in seam_probe (the
+# shared test reads it there); this global is the env read, mirrored into seam_probe, and the calibration toggles both
+CONJ_FRONTED_OBJ = os.environ.get("SEAM_CONJ_FRONTED_OBJ", "0") == "1"
+sp.CONJ_FRONTED_OBJ = CONJ_FRONTED_OBJ
+CONJ_FRONTED_OBJ_LOG = sp.CONJ_FRONTED_OBJ_LOG   # the same set: (verse, conjunct head, subject, fronted object, operator)
 
 
 def _clause_conj_at(by, kids, span, i, test=None, want_head=False):
@@ -16176,6 +16185,8 @@ def calibrate_new(get):
         calibrate_slot_reopen(get)
     if FJ_SPAN_EXTENT:
         calibrate_fj_span_extent(get)
+    if CONJ_FRONTED_OBJ:
+        calibrate_conj_fronted_obj(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -18898,7 +18909,125 @@ def calibrate_fj_span_extent(get):
           "past the break)")
 
 
-_NAMING_LINE_BAR = "[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
+def calibrate_conj_fronted_obj(get):
+    """m23 for SEAM_CONJ_FRONTED_OBJ (atu-method ledger CLAUSE_SEAM_TYPED_AS_MEMBER, 843e808). The switch lives in seam_probe
+    (clause_conjunct_subject reads sp.CONJ_FRONTED_OBJ); this toggles both globals.
+    Must-find, live tree: Mosiah 26:29's two conjuncts with a fronted object - "and whosoever transgresseth against me, him
+    shall ye judge" (judge conj > Go: whosoever dislocated, him obj, shall aux, ye nsubj) and "and if he confess his sins …,
+    him shall ye forgive" (forgive conj > Go: confess advcl, him obj, shall aux, ye nsubj) - are clause conjuncts with the
+    switch on (a log row each) and not with it off (the test is live), and the seams before them, "Go; / and whosoever" and
+    "has committed; / and if he", are typed S-a (no S-b) on and S-b (no S-a) off. No layout is asserted for 26:29: its lines
+    wait on atu-nlp-wiki w186 (precedence vs the 3-word floor).
+    Must-not: Alma 11:39's second nsubj, on its frozen pre-fold tree (calibration-fixtures.json, frozen from the 2026-12-04
+    fold backup, audited overlay off: "and all things which in them are; he is the beginning" - both "things" and "he"
+    nsubj of the conjunct "beginning"): no clause conjunct with the switch on or off, no log row. The tree must still hold
+    that shape (else the must-not tests nothing). On the live tree the switch leaves Alma 11:39's typing at "/ he is the
+    beginning" and its layout alone, both bands.
+    Must-not (not this mechanism; atu-method's request, gates sec. 48): Mormon 9:25 (confirm root; its topic resumed by the
+    fronted obl "unto him"), Mosiah 26:35 (number root; fronted obj "them") and 3 Ne 15:1 (raise parataxis > heard; fronted
+    obj "him") have no conjunct there, so clause_conjunct never reads them: frame_join_site and the layout are the same on
+    and off, both bands. Refuses on any failure."""
+    def setsw(on):
+        globals()["CONJ_FRONTED_OBJ"] = on
+        sp.CONJ_FRONTED_OBJ = on
+
+    def tok(sents, form, nth=0):
+        hits = []
+        for s in sents:
+            by, kids, span = sp._tree(s)
+            hits += [(by, kids, k) for k in sorted(by) if (by[k].form or "") == form]
+        assert len(hits) > nth, f"calibration: SEAM_CONJ_FRONTED_OBJ - '{form}' ({nth}) not found"
+        return hits[nth]
+
+    def types(l_, s_, ph):
+        j_ = " ".join(l_)
+        v_ = Verse([j_], s_)
+        o_ = len(al(j_[:j_.index(ph)]))
+        return set().union(set(), *[ty for oo, ty, s2_, i2_ in v_.cands if oo == o_])
+
+    def lay(bk, cv, band, on):
+        setsw(on)
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
+        globals()["CURRENT_BAND"] = band
+        return [x.strip() for x in simulate(*get(bk, cv), band)[0]]
+    was_, band0 = CONJ_FRONTED_OBJ, CURRENT_BAND
+    try:
+        # must-find: Mosiah 26:29
+        l_, s_ = get("mosiah", (26, 29))
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "mosiah 26:29"
+        for form, n_, ph in (("judge", 0, " and whosoever transgresseth"), ("forgive", 0, " and if he confess")):
+            by_, kids_, k_ = tok(s_, form, n_)
+            setsw(False); CONJ_FRONTED_OBJ_LOG.clear()
+            off_, toff_ = sp.clause_conjunct(k_, by_, kids_), types(l_, s_, ph)
+            assert not off_ and not CONJ_FRONTED_OBJ_LOG and toff_ == {"S-b"}, \
+                f"calibration: SEAM_CONJ_FRONTED_OBJ - Mosiah 26:29 '{form}' is refused and '/{ph}' typed S-b with the switch " \
+                f"off (the test is live) ({off_}, {sorted(toff_)})"
+            setsw(True)
+            on_, ton_ = sp.clause_conjunct(k_, by_, kids_), types(l_, s_, ph)
+            assert on_ and "S-a" in ton_ and "S-b" not in ton_ and any(r[1] == form and r[3] == "him" for r in CONJ_FRONTED_OBJ_LOG), \
+                f"calibration: SEAM_CONJ_FRONTED_OBJ must-find - Mosiah 26:29 '{form}' (fronted 'him') is a clause conjunct " \
+                f"and '/{ph}' is typed S-a ({on_}, {sorted(ton_)}, {sorted(CONJ_FRONTED_OBJ_LOG)})"
+        # must-not: Alma 11:39's second nsubj, on the frozen pre-fold tree
+        fl_, fs_ = calib_fixture("alma", (11, 39))
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "alma 11:39"
+        by_, kids_, k_ = tok(fs_, "beginning")
+        nsj_ = sorted(by_[c].form for c in kids_.get(k_, []) if (by_[c].deprel or "").startswith("nsubj"))
+        assert (by_[k_].deprel or "") == "conj" and nsj_ == ["he", "things"], \
+            f"calibration: SEAM_CONJ_FRONTED_OBJ must-not - Alma 11:39's frozen tree must keep 'beginning' a conj with two " \
+            f"nsubj (else the must-not tests nothing; re-derive it) ({by_[k_].deprel}, {nsj_})"
+        for on in (False, True):
+            setsw(on); CONJ_FRONTED_OBJ_LOG.clear()
+            assert not sp.clause_conjunct(k_, by_, kids_) and not CONJ_FRONTED_OBJ_LOG, \
+                f"calibration: SEAM_CONJ_FRONTED_OBJ must-not - Alma 11:39 (frozen) 'he is the beginning' after a second nsubj " \
+                f"is no clause opening (switch {'on' if on else 'off'})"
+        l2_, s2_ = get("alma", (11, 39))
+        setsw(False); t0_ = types(l2_, s2_, " he is the beginning")
+        setsw(True); t1_ = types(l2_, s2_, " he is the beginning")
+        assert t0_ == t1_, f"calibration: SEAM_CONJ_FRONTED_OBJ must-not - Alma 11:39 (live) '/ he is the beginning' typed the " \
+                           f"same on and off ({sorted(t0_)} / {sorted(t1_)})"
+        # must-not, not this mechanism: no conjunct at the fronted object, so the switch moves nothing
+        for bk, cv, end, start in (("alma", (11, 39), None, None),
+                                   ("mormon", (9, 25), "doubting nothing", "unto him will"),
+                                   ("mosiah", (26, 35), "did confess them", "them he did"),
+                                   ("3nephi", (15, 1), "and doeth them", "him will I")):
+            if end:
+                l3_, s3_ = get(bk, cv)
+                hit_ = None
+                for s in s3_:
+                    by3, kids3, span3 = sp._tree(s)
+                    ws = [k for k in sorted(by3) if by3[k].upos != "PUNCT"]
+                    fm = [by3[k].form for k in ws]
+                    ew, sw = end.split(), start.split()
+                    for jx in range(len(ew), len(ws) - len(sw) + 1):
+                        if fm[jx - len(ew):jx] == ew and fm[jx:jx + len(sw)] == sw:
+                            hit_ = (ws[jx], by3, kids3, span3)
+                assert hit_, f"calibration: SEAM_CONJ_FRONTED_OBJ - no seam '{end} / {start}' in {bk} {cv}"
+                by3, x_ = hit_[1], hit_[0]           # the verb the fronted word hangs on: no conjunct
+                while by3[x_].upos not in ("VERB", "AUX") and by3[x_].head and int(by3[x_].head) in by3:
+                    x_ = int(by3[x_].head)
+                assert not (by3[x_].deprel or "").startswith("conj"), \
+                    f"calibration: SEAM_CONJ_FRONTED_OBJ - {bk} {cv}: '{by3[x_].form}' is {by3[x_].deprel}, a conjunct - re-derive"
+                globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
+                setsw(False); f0_ = frame_join_site(*hit_)
+                setsw(True); f1_ = frame_join_site(*hit_)
+                assert f0_ == f1_, f"calibration: SEAM_CONJ_FRONTED_OBJ must-not - {bk} {cv} '{end} / {start}': frame_join_site " \
+                                   f"the same on and off ({f0_} / {f1_})"
+            for band in BANDS:
+                a_, b_ = lay(bk, cv, band, False), lay(bk, cv, band, True)
+                assert a_ == b_, f"calibration: SEAM_CONJ_FRONTED_OBJ must-not - {bk} {cv} ({band}) lays out the same on and " \
+                                 f"off ({a_} / {b_})"
+    finally:
+        setsw(was_)
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    CONJ_FRONTED_OBJ_LOG.clear()
+    print("calibration: SEAM_CONJ_FRONTED_OBJ passed - must-find Mosiah 26:29 'judge' and 'forgive' (fronted 'him'): clause "
+          "conjuncts, '/ and whosoever transgresseth' and '/ and if he confess' typed S-a, S-b with the switch off (live); "
+          "must-not Alma 11:39's second nsubj (frozen pre-fold tree: no clause conjunct on or off; live typing and layout "
+          "the same); Mormon 9:25, Mosiah 26:35, 3 Ne 15:1 (no conjunct there: frame_join_site and layout the same on and off)")
+
+
+_NAMING_LINE_BAR ="[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
 
 
 def _naming_probe(get, bk, cv, left, right, band):
@@ -19454,7 +19583,7 @@ def _batch_on():
 def _batch_on_all():
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT"), ("SEAM_CONJ_FRONTED_OBJ", "CONJ_FRONTED_OBJ")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -19742,7 +19871,7 @@ def main():
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -20062,6 +20191,12 @@ def main():
               f"its head chain; {sum(r[7] == 'line' for r in rows)} line trigger, {sum(r[7] == 'parataxis' for r in rows)} "
               f"parataxis branch), in {len({r[0] for r in rows})} verses (seams asked, taken or not; slot-reopen.txt; the run "
               f"diff is the count of record)")
+    if CONJ_FRONTED_OBJ:
+        rows = sorted({r for r in CONJ_FRONTED_OBJ_LOG if r[0]}, key=str)
+        (out_dir / "conj-fronted-obj.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_CONJ_FRONTED_OBJ: {len(rows)} conjuncts with a fronted object before their own subject read as clause "
+              f"conjuncts ({sum(bool(r[4]) for r in rows)} with an inverted operator), in {len({r[0] for r in rows})} verses "
+              f"(conj-fronted-obj.txt: conjuncts asked, any band, taken or not; the run diff is the count of record)")
     if FJ_SPAN_EXTENT:
         rows = sorted({r for r in FJ_SPAN_EXTENT_LOG if r[0]}, key=str)
         (out_dir / "fj-span-extent.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
