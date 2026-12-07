@@ -1308,7 +1308,14 @@ def said_slot_filled(vh, w1, w2, by, kids):
                   or ((by[k].deprel or "").split(":")[0] == "advcl"
                       and any((by[m].form or "").lower() == "that" and (by[m].deprel or "") == "mark" for m in kids.get(k, [])))
                   for k in ks if k > int(vh.id))
-    return filled and not clausal
+    if filled and not clausal:
+        return True
+    # SEAM_SLOT_FILLED (b): the frame's object stands BEFORE it - a relative pronoun or a fronted object (see slot_obj_before)
+    if SLOT_FILLED and slot_obj_before(vh, by, kids) is not None:
+        SLOT_FILLED_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", vh.form or "",
+                             by[slot_obj_before(vh, by, kids)].form or "", "speech frame stands aside (object before it)"))
+        return True
+    return False
 
 
 A61_OVERLAY = Path(__file__).resolve().parents[2] / "data/text-files/v3-adjudication/a61-parse-overlay.json"
@@ -2939,6 +2946,15 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         # SEAM_PARA_FRAME: a frame verb whose nominal object precedes the parataxis has its complement - no bar here
         if PARA_FRAME and para_slot_filled(gov, t, by, kids):
             PARA_FRAME_LOG.add((CURRENT_VERSE or "", gov.form or "", t.form or ""))
+        elif SLOT_FILLED and slot_obj_before(gov, by, kids) is not None:
+            # SEAM_SLOT_FILLED (b): the frame's object stands before it, so the parataxis is a clause set beside it (Hel 9:15)
+            SLOT_FILLED_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", gov.form or "", t.form or "",
+                                 "speech frame stands aside (parataxis; object before the frame)"))
+        elif SLOT_FILLED and slot_echo_filled(gov, t, by, kids) is not None:
+            # SEAM_SLOT_FILLED (b2): the frame said twice, its complement on the echo (Hel 5:9 "O remember, remember, …, the
+            # words …; / yea, remember that …")
+            SLOT_FILLED_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", gov.form or "", t.form or "",
+                                 "speech frame stands aside (parataxis; complement on the frame's echo)"))
         else:
             return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
     if rel in ("advcl", "acl") and gov is not None and (gov.lemma or "").lower() in SAYKNOW and any(
@@ -8347,6 +8363,18 @@ def para_slot_filled(gov, t, by, kids, clause_only=False, before=None):
 # kept on its head's line, is an S-b seam, not a cut." Under the switch the later content clause of a verb whose earlier
 # content clause ends before the seam is a restating member: its seam is typed S-b (not S-a) and the bar stands aside.
 # A single content clause after its verb keeps the bar (indirect speech stays w121 (b)'s join-default)
+# (b) (atu-method's triage of the overrides-bar audit, 2026-12-07): the same slot, read by the SPEECH-FRAME bar ("[grammar] a
+# speech frame is cut from what it says": its line trigger, said_slot_filled, and its parataxis branch). said_slot_filled
+# counts a noun object after the verb only (a pronoun there may anticipate the content clause); an object that stands BEFORE
+# the frame verb - a relative pronoun or a fronted object - fills the slot whatever its word class, since nothing anticipatory
+# precedes its verb (FW-BAR-COMP: "A verb whose object is fronted stays on the object's line", m104 - and it is there). The
+# next line is then a clause set beside the frame, a second frame, or another verb's: Hel 9:15 "and only this much we know, /
+# we ran and came …", Hel 5:9 "the words which king Benjamin spake unto his people; / yea, remember …", Jarom 1:9 and Omni
+# 1:6 "which he spake unto our fathers, / saying that: …". A content clause after the verb (ccomp / xcomp / csubj, a that-
+# advcl) still opens the slot and keeps the bar (Alma 44:17's reading); an object after the verb is unchanged.
+# (b2) the speech-frame bar's parataxis branch, where the frame is said twice and the parse hangs its complement on the echo:
+# Hel 5:9 "O remember, remember, my sons, the words …; / yea, remember that …" (remember > parataxis remember > obj words;
+# the next line's "remember" hangs on the first) - the repeated verb is one frame, its complement on the line (slot_echo_filled)
 SLOT_FILLED = os.environ.get("SEAM_SLOT_FILLED", "0") == "1"
 SLOT_FILLED_LOG = set()    # (verse, band, governor, later clause head, what)
 # SEAM_BAR_COMP_FIX (default off; Lane B class ENGINE_BAR_MISFIRES, family 3, m147): the complement-cut bar ("[grammar] a
@@ -8480,6 +8508,51 @@ def slot_filled_seam(k, by, kids, span):
     if lo not in by or lo <= int(gov.id) or not para_slot_filled(gov, t, by, kids, clause_only=True, before=lo):
         return None
     return lo
+
+
+def slot_obj_before(vh, by, kids):
+    """SEAM_SLOT_FILLED (b): the id of the frame verb vh's object where it stands BEFORE vh - a relative pronoun ("the words
+    which king Benjamin spake unto his people", Hel 5:9) or a fronted object ("only this much we know", Hel 9:15) - and no
+    content clause of vh follows it (a ccomp / xcomp / csubj, or an advcl opened by "that"), else None. Unlike an object after
+    the verb, one before it cannot be an anticipatory placeholder for a content clause to come ("declare it unto us, that …"),
+    so the slot is filled whatever the object's word class; a parataxis after it is a clause set beside the frame, not its
+    complement. A content clause after the verb still opens the slot ("whom he commanded / that they should …")."""
+    if vh is None or by.get(int(vh.id)) is not vh:
+        return None
+    v_ = int(vh.id)
+    ks = kids.get(v_, [])
+    rel_ = lambda k: (by[k].deprel or "").split(":")[0]
+    pre = [k for k in ks if rel_(k) == "obj" and k < v_]
+    if not pre:
+        return None
+    if any(rel_(k) in ("ccomp", "xcomp", "csubj")
+           or (rel_(k) == "advcl" and any((by[m].form or "").lower() == "that" and (by[m].deprel or "") == "mark"
+                                          for m in kids.get(k, [])))
+           for k in ks if k > v_):
+        return None
+    return pre[0]
+
+
+def slot_echo_filled(gov, t, by, kids):
+    """SEAM_SLOT_FILLED (b2): the id of the frame verb gov's echo - the same verb said again directly after it (nothing but
+    punctuation between) with no subject of its own, which the parse hangs on gov as parataxis or conj ("O remember,
+    remember, my sons, the words …", Hel 5:9: remember > parataxis remember) - where the echo carries the frame's complement
+    (a noun object or a content clause, para_slot_filled's test) before the parataxis t; else None. The repeated word is one
+    frame, so its complement fills gov's slot as it would standing on gov, and t is the next member set beside it. A second
+    clause with its own subject or words between ("ye know that …; and ye also know that …", 1 Ne 17:25; "we know no fault;
+    nevertheless God knoweth", Mormon 8:17) is no echo, and an echo with no complement of its own fills nothing."""
+    if gov is None or t is None:
+        return None
+    g_, t_ = int(gov.id), int(t.id)
+    for k in sorted(kids.get(g_, [])):
+        e = by[k]
+        if g_ < k < t_ and (e.deprel or "").split(":")[0] in ("parataxis", "conj") \
+                and (e.lemma or "").lower() == (gov.lemma or "").lower() \
+                and all(by[j].upos == "PUNCT" for j in range(g_ + 1, k) if j in by) \
+                and not any((by[c].deprel or "").startswith(("nsubj", "expl")) for c in kids.get(k, [])) \
+                and para_slot_filled(e, t, by, kids):
+            return k
+    return None
 
 
 GAP_FLOOR = True
@@ -13860,7 +13933,7 @@ def calibrate_new(get):
                     ("mosiah", (12, 12), "oral", ["except thou repent,", "and this because of thine iniquities."]),
                     ("mosiah", (12, 12), "silent", ["except thou repent, and this because of thine iniquities."])):
                 L_ = simw_(bk_, cv_, band_)
-                if W124 and not all(w_ in L_ for w_ in want_):
+                if W124 and _note_ok("SEAM_W124") and not all(w_ in L_ for w_ in want_):
                     # SEAM_W124 (default off) weighs 1 Ne 3:29's "Know ye not / that the Lord …" under w121 (b)'s join-default,
                     # and the 15-word line passes the onset (JD_ONSET) with one positive sign (D3a): a conflict between w124 (a)
                     # "a short one joins its frame" and the join-default's length rule - a finding for atu-method, not a pass
@@ -14228,7 +14301,7 @@ def calibrate_new(get):
                     assert not rv_ and any(ln.startswith("that I fought much with the sword") for ln in out_), \
                         f"calibration: SEAM_W135 + SEAM_OUTER_CONTENT - Omni 1:2 ({band_}) without w135 (c) must split at " \
                         f"'/ that I fought' ({out_})"
-                elif W124 and not rv_:
+                elif W124 and _note_ok("SEAM_W124") and not rv_:
                     # SEAM_W124 (default off) opens "I would that ye should know / that I fought …" (w124 (a): a long content
                     # clause may release at its that), so the line no longer reaches review without w135 (c) - a finding for
                     # atu-method, not a pass
@@ -14828,9 +14901,18 @@ def calibrate_new(get):
         assert r_ and all((x[0] is None and "speech frame is cut" in x[2][0])
                           or (W121 and any("w121 (b)" in w for w in x[2])) for x in r_), \
             f"calibration: SEAM_SLOT_FILLED must-not - 1 Ne 10:9's first content clause keeps its frame ({r_})"
+        # (since SEAM_W124 shipped, a thought verb's single content clause is w124 (a)'s join-default, weighed, not the complement
+        # bar - this must-not failed at e6f9b35 as first written; what it asserts is that the switch leaves the seam as it was)
         r_ = seam_why("alma", (36, 30), "ye ought to know also, ", "that inasmuch as ye will not")
-        assert r_ and all(x[0] is None and "complement is cut" in x[2][0] for x in r_), \
-            f"calibration: SEAM_SLOT_FILLED must-not - Alma 36:30's single content clause keeps the complement bar ({r_})"
+        try:
+            globals()["SLOT_FILLED"] = False
+            r_off_ = seam_why("alma", (36, 30), "ye ought to know also, ", "that inasmuch as ye will not")
+        finally:
+            globals()["SLOT_FILLED"] = True
+        assert r_ and r_ == r_off_ and all((x[0] is None and "complement is cut" in x[2][0])
+                                           or any("w124 (a)" in w and "join-default" in w for w in x[2]) for x in r_), \
+            f"calibration: SEAM_SLOT_FILLED must-not - Alma 36:30's single content clause keeps the complement bar or " \
+            f"w124 (a)'s join-default, as switch-off ({r_} / {r_off_})"
         # must-not too (the first build's over-reach): a resumptive "that" after a fronted adverbial frame the parse hangs as
         # an earlier ccomp is ONE content clause, not two - Mosiah 1:9, 1:15 ("it came to pass that after …, that he"), 1 Ne 22:7
         for ref_ in ("1nephi 1:8", "1nephi 12:3", "1nephi 18:9", "2nephi 26:15", "2nephi 26:24", "jacob 5:40", "mosiah 27:19",
@@ -14846,6 +14928,56 @@ def calibrate_new(get):
                     globals()["SLOT_FILLED"] = True
                 assert sim_(bk_, cv_, band_)[0] == off_, \
                     f"calibration: SEAM_SLOT_FILLED must-not - {ref_} ({band_}), no second content clause, is unchanged"
+        # (b) / (b2), the speech-frame bar (atu-method's triage of the overrides-bar audit, 2026-12-07). Must-find: the input
+        # break is barred by the speech frame with the switch off and licensed with it on, both bands - Hel 9:15 (fronted
+        # object), Jarom 1:9 and Omni 1:6 (relative pronoun), Hel 5:9 (relative pronoun, then the echo "remember, remember")
+        def sfb_(bk, cv, before, at, on, band):
+            was_ = SLOT_FILLED
+            try:
+                globals()["SLOT_FILLED"] = on; globals()["CURRENT_BAND"] = band
+                SLOT_FILLED_LOG.clear()
+                return [(x[0], list(x[2])) for x in seam_why(bk, cv, before, at)], set(SLOT_FILLED_LOG)
+            finally:
+                globals()["SLOT_FILLED"] = was_; globals()["CURRENT_BAND"] = None
+        for bk_, cv_, before_, at_, why_ in (
+                ("helaman", (9, 15), "and only this much we know, ", "we ran and came", "object before it"),
+                ("jarom", (1, 9), "which he spake unto our fathers, ", "saying that:", "object before it"),
+                ("omni", (1, 6), "which he spake unto our fathers, ", "saying that:", "object before it"),
+                ("helaman", (5, 9), "which king Benjamin spake unto his people; ", "yea, remember that", "frame's echo")):
+            for band_ in BANDS:
+                off_, _l = sfb_(bk_, cv_, before_, at_, False, band_)
+                on_, log_ = sfb_(bk_, cv_, before_, at_, True, band_)
+                assert off_ and all(x[0] is None and "speech frame is cut" in x[1][0] for x in off_), \
+                    f"calibration: SEAM_SLOT_FILLED (b) - {bk_} {cv_} '/ {at_}' ({band_}) is speech-frame barred switch-off ({off_})"
+                assert on_ and all(x[0] is not None for x in on_) and any(why_ in r[-1] for r in log_), \
+                    f"calibration: SEAM_SLOT_FILLED (b) must-find - {bk_} {cv_} '/ {at_}' ({band_}) is licensed ({on_}; {sorted(log_)})"
+        # must-not: the switch leaves these seams exactly as they were, both bands - a content clause after a frame whose object
+        # stands before it reopens the slot (3 Ne 18:14 "which the Father hath commanded me / that I should give"; Mosiah 4:30
+        # "this much I can tell you, / that if ye do not watch"); an object AFTER the verb is unchanged, a pronoun included
+        # (Hel 9:16 "declare it unto us, / that he might convert us" - its that-clause is purpose, a separate mechanism; Alma
+        # 44:17 "commanded his people / that they should fall"); a frame with no object keeps the bar (1 Ne 15:12 "I say unto
+        # you, / that the house of Israel"); a second clause with its own subject is no echo (Mormon 8:17 "we know no fault; /
+        # nevertheless God knoweth"; 1 Ne 17:25 "ye know that …; / and ye know that")
+        for bk_, cv_, before_, at_ in (("3nephi", (18, 14), "commanded me ", "that I should give"),
+                                       ("mosiah", (4, 30), "this much I can tell you, ", "that if ye do not watch"),
+                                       ("helaman", (9, 16), "declare it unto us, ", "that he might convert"),
+                                       ("alma", (44, 17), "commanded his people ", "that they should fall"),
+                                       ("1nephi", (15, 12), "I say unto you, ", "that the house of Israel"),
+                                       ("mormon", (8, 17), "we know no fault; ", "nevertheless God knoweth"),
+                                       ("1nephi", (17, 25), "laden with tasks, which were grievous to be borne; ",
+                                        "wherefore, ye know that")):
+            for band_ in BANDS:
+                off_, _l = sfb_(bk_, cv_, before_, at_, False, band_)
+                on_, log_ = sfb_(bk_, cv_, before_, at_, True, band_)
+                assert off_ and on_ == off_ and not any(r[0] == f"{bk_} {cv_[0]}:{cv_[1]}" for r in log_), \
+                    f"calibration: SEAM_SLOT_FILLED (b) must-not - {bk_} {cv_} '/ {at_}' ({band_}) is untouched " \
+                    f"({off_} / {on_}; {sorted(log_)})"
+            if (bk_, cv_) in (("helaman", (9, 16)), ("1nephi", (15, 12)), ("alma", (44, 17))):
+                assert all(x[0] is None for x in off_), \
+                    f"calibration: SEAM_SLOT_FILLED (b) must-not - {bk_} {cv_} '/ {at_}' is a barred cut ({off_})"
+        print("calibration: SEAM_SLOT_FILLED - must-find 1 Ne 10:9 (S-b); (b) Hel 9:15, Jarom 1:9, Omni 1:6, Hel 5:9 licensed "
+              "both bands (speech-frame barred switch-off); must-not 1 Ne 10:9's first clause, Alma 36:30, the 15 one-clause "
+              "verses, 3 Ne 18:14, Mosiah 4:30, Hel 9:16, Alma 44:17, 1 Ne 15:12, Mormon 8:17, 1 Ne 17:25 untouched - pass")
         SLOT_FILLED_LOG.clear()
     # SEAM_W130 must-join (w123 (a), the Alma 37:12 case; atu-method): 1 Ne 9:5 "Wherefore, the Lord hath commanded me to make
     # these plates for a wise purpose in him," one line in both bands; "/ which purpose I know not." keeps its own seam
@@ -15150,10 +15282,11 @@ def calibrate_new(get):
                                  ("alma", (61, 8), "which maintenance he supposeth"), ("helaman", (3, 25), "which were poured out"),
                                  ("alma", (27, 22), "which is on the south of the land Bountiful"),
                                  ("mosiah", (22, 15), "that the people of Limhi"), ("3nephi", (10, 18), "that the people of Nephi"),
-                                 ("alma", (52, 8), "who fell into his hands"),
+                                 # Alma 52:8 retired from this loop (2026-12-07): SEAM_NOUN_APPOS (shipped) moves it, so it
+                                 # tested nothing; its role (frame test (i)) is asserted on 2 Ne 30:1 below, NOUN_APPOS off and on
                                  ("2nephi", (31, 4), "that I have spoken unto you concerning that prophet")):
             off_ = fr_run(bk_, cv_, "oral", "OUTER_CONTENT2", False)
-            if NOUN_APPOS and not any(x.startswith(start_) for x in off_):
+            if NOUN_APPOS and _note_ok("SEAM_NOUN_APPOS") and not any(x.startswith(start_) for x in off_):
                 # an unshipped batch switch moved the fixture (Alma 52:8: SEAM_NOUN_APPOS opens "orders unto him, / that he
                 # should retain", so the long line the must-not split is gone) - a note for atu-method, not a pass
                 print(f"calibration note: SEAM_OUTER_CONTENT2 fixture conflict under SEAM_NOUN_APPOS (a finding for atu-method, "
@@ -18833,6 +18966,16 @@ def _shipped_switches():
     return set(d.get("flags", {})) | set(d.get("retired", []))
 
 
+def _note_ok(switch):
+    """A calibration may print a 'conflict under <switch>' note instead of failing ONLY while that switch is unshipped
+    (atu-method 2026-12-07: an escape hatch keyed to a list that only grows ends up always open). Once the switch ships, the
+    same check fails the build. Self-checked: a shipped switch never licenses a note."""
+    shipped = _shipped_switches()
+    # self-check: the shipped list loads and holds a switch known to have shipped (else every note would pass silently)
+    assert {"SEAM_W124", "SEAM_NOUN_APPOS"} <= shipped, "calibration: _note_ok - edition-flags.json's shipped list did not load"
+    return switch not in shipped
+
+
 def _batch_on():
     """the default-off switches of the integration batch that are on in this run and have NOT shipped (the input guard's
     frozen fixtures were derived without them, so under one a moved fixture is a note). A SHIPPED switch never counts
@@ -19341,7 +19484,9 @@ def main():
     if SLOT_FILLED:
         rows = sorted({r for r in SLOT_FILLED_LOG if r[0]}, key=str)
         (out_dir / "slot-filled.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
-        print(f"SEAM_SLOT_FILLED: a later content clause read as a restating member at {len(rows)} rows in {len({r[0] for r in rows})} verses")
+        print(f"SEAM_SLOT_FILLED: the slot read as filled at {len(rows)} rows in {len({r[0] for r in rows})} verses - (a) a later "
+              f"content clause a restating member: {sum(1 for r in rows if 'speech frame' not in r[-1])}; (b) the speech frame "
+              f"stands aside: {sum(1 for r in rows if 'speech frame' in r[-1])} (slot-filled.txt; the run diff is the count of record)")
     if PSEUDO_COORD:
         rows = sorted({r for r in PSEUDO_LOG if r[0]}, key=str)
         (out_dir / "pseudo-coord.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
