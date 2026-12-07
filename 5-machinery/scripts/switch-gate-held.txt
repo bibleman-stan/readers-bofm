@@ -899,3 +899,5 @@ alma 49:15
 alma 54:8
 helaman 8:14
 mosiah 1:17
+jacob 1:18
+moroni 7:16
