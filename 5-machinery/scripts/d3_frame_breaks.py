@@ -15,7 +15,6 @@ Scored with SEAM_D3B_FRONT on (D3b only before a fronted frame, never at its edg
 
 usage: d3_frame_breaks.py --out <report.md> [--inc15 <file of verse keys>]"""
 import os
-os.environ.setdefault("SEAM_D3B_FRONT", "1")
 import sys, io, re, json, contextlib
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))

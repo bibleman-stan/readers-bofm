@@ -515,7 +515,7 @@ def seams(sent):
         copular = any((by[k].deprel or "").split(":")[0] == "cop" for k in kids[i])
         # SEAM_WO_CLAUSE (atu-method 2026-12-04): "wo unto X" is a verbless clause with an understood "be" (footnote 5);
         # seam_sim's repair_wo_clause makes its predicate the head with "wo" as nsubj - a clause like a copular one
-        if os.environ.get("SEAM_WO_CLAUSE", "0") == "1" and any(
+        if True and any(
                 (by[k].deprel or "").startswith("nsubj") and (by[k].form or "").lower() == "wo" for k in kids[i]):
             copular = True
         if rel in CLAUSAL and (t.upos in ("VERB", "AUX") or rel == "parataxis" or copular) and kids[i]:
@@ -550,10 +550,10 @@ def seams(sent):
             # "and out of a straight stick, an arrow": arrow conj>make, stick orphan>arrow)
             # (the remnant test, atu-method ledger ORPHAN_GAP_REMNANT_TEST: two remnants contrasting with two counterparts of
             # the conjoin before it - gapped_conjoin; an orphan alone is not enough)
-            if os.environ.get("SEAM_ORPHAN_GAP", "0") == "1" and gapped_conjoin(i, by, kids):
+            if True and gapped_conjoin(i, by, kids):
                 add(lo, "S-a")
             # w83 (SEAM_CONJ_CLAUSE): a conjunct with a subject of its own is a clause conjunct - its seam is S-a
-            elif os.environ.get("SEAM_CONJ_CLAUSE", "0") == "1" and clause_conjunct(i, by, kids):
+            elif True and clause_conjunct(i, by, kids):
                 add(lo, "S-a")
             # w86 (SEAM_PART_CONJ; framework l.25): a coordinated participle clause with dependents of its own that is not a
             # complement takes the S-a seam whatever its conj label (1 Ne 2:16 "being exceedingly young, / nevertheless
@@ -606,7 +606,7 @@ def seams(sent):
         # …" the framed clause has its own fronted frame - the test above measures against the sentence root ("came"),
         # so it never fired there. "that in the first year that Ether dwelt in the cavity of a rock, / there were" (Ether
         # 13:18): an obl / advcl ending before its own verb, that verb being the clause the frame frames
-        if os.environ.get("SEAM_G7", "0") == "1" and rel in ("obl", "advcl") and t.head and int(t.head) in by \
+        if True and rel in ("obl", "advcl") and t.head and int(t.head) in by \
                 and hi < int(t.head) and framed_clause(int(t.head), by, kids) and not right_bare_adverb(i, by, kids):
             add(hi + 1, "S-d")
         # w62 / framework S-d (atu-method 284ae10, wiki 760d4cd): a lone "behold" opens the main clause, so
@@ -733,7 +733,7 @@ def _verse(book, cv):
 def calibrate():
     """m23: seams Stan's own 1 Ne 19:10 lines take must be found; vetoed and phrase-internal
     points must not be."""
-    if os.environ.get("SEAM_ORPHAN_GAP", "0") == "1":
+    if True:
         # SEAM_ORPHAN_GAP must-find, on the parse audit's UD gapping for 1 Ne 16:23 (applied in memory: 'arrow' conj>make,
         # 'stick' orphan>arrow): the seam before "and out of a straight stick" is S-a; a plain conj (no orphan) stays S-b
         import copy as _copy
