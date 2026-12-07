@@ -1169,6 +1169,72 @@ def mark_did_chain(texts, key):
     return out
 
 
+ETH_PL_MARK = '⁡'   # set by gen_verse before an -eth verb whose subject is plural (mark_eth_plural; apply_swaps swaps it)
+_ETH_PL = None
+
+
+def _eth_plural():
+    global _ETH_PL
+    if _ETH_PL is None:
+        f = Path(__file__).resolve().parent / 'data' / 'text-files' / 'v4-editorial' / 'eth-plural.json'
+        _ETH_PL = json.loads(f.read_text(encoding='utf-8'))['verses'] if f.exists() else {}
+    return _ETH_PL
+
+
+def mark_eth_plural(texts, key, table=None):
+    """ETH_PLURAL_SWAP (Stan 2026-12-06, 1 Ne 12:17 'the temptations of the devil, which blindeth the eyes'; atu-method's
+    design gate): EModE uses -eth with a plural subject too, and the general swap makes every -eth singular (-s). The
+    editorial table data/text-files/v4-editorial/eth-plural.json lists, per verse, [form, ordinal of that form in the verse
+    (from 0, as did-chain.json), modern plural]; each is marked across the verse's lines as MARK modern MARK word. The
+    table is per-verse reading (the antecedent is judged in context), never derived from the parse. Word guard: a listed
+    occurrence that is missing, or a form not ending in -eth, stops the build."""
+    entry = (table if table is not None else _eth_plural()).get(key)
+    if not entry:
+        return list(texts)
+    want = {}
+    for form, n, modern in entry['verbs']:
+        if not form.lower().endswith('eth'):
+            raise ValueError(f"eth-plural.json {key}: '{form}' is not an -eth form - refused")
+        want[(form.lower(), n)] = modern
+    pat = re.compile(r'\b(' + '|'.join(sorted({re.escape(f) for f, _ in want}, key=len, reverse=True)) + r')\b', re.IGNORECASE)
+    seen, done, out = defaultdict(int), set(), []
+    for s in texts:
+        def _m(m):
+            f = m.group(1).lower()
+            n = seen[f]; seen[f] += 1
+            modern = want.get((f, n))
+            if modern is None:
+                return m.group(0)
+            done.add((f, n))
+            return f"{ETH_PL_MARK}{modern}{ETH_PL_MARK}{m.group(0)}"
+        out.append(pat.sub(_m, s))
+    missing = set(want) - done
+    if missing:
+        raise ValueError(f"eth-plural.json {key}: occurrence(s) {sorted(missing)} not in the verse - refused")
+    return out
+
+
+def _calibrate_eth_plural(source_texts):
+    """m23 for ETH_PLURAL_SWAP: must swap the marked -eth to its plural; must leave an unlisted -eth (1 Ne 12:18 'divideth')
+    singular; must refuse a missing occurrence and a non -eth form; the mark occurs nowhere in the source and never
+    survives into the output."""
+    assert not any(ETH_PL_MARK in t for t in source_texts), "calibration: ETH_PL_MARK occurs in the source text"
+    tbl = {"k": {"why": "calibration", "verbs": [["blindeth", 0, "blind"], ["leadeth", 1, "lead"]]}}
+    sw = build_swap_list()
+    marked = mark_eth_plural(["the devil, which blindeth the eyes,", "and leadeth them, and leadeth them away"], "k", tbl)
+    html_out = "".join(apply_swaps(t, sw) for t in marked)
+    assert ETH_PL_MARK not in html_out, "calibration: ETH_PL_MARK survived into the output"
+    assert 'data-orig="blindeth" data-mod="blind"' in html_out, html_out
+    assert html_out.count('data-orig="leadeth" data-mod="leads"') == 1 and 'data-orig="leadeth" data-mod="lead"' in html_out, html_out
+    assert 'data-mod="divides"' in apply_swaps("a great and a terrible gulf divideth them", sw), "calibration: unlisted -eth changed"
+    for bad in ({"k": {"verbs": [["blindeth", 1, "blind"]]}}, {"k": {"verbs": [["blinded", 0, "blind"]]}}):
+        try:
+            mark_eth_plural(["which blindeth the eyes"], "k", bad)
+        except ValueError:
+            continue
+        raise AssertionError(f"calibration: eth-plural guard accepted {bad}")
+
+
 def apply_swaps(text, swap_list):
     placeholders = []
     result = text
@@ -1197,6 +1263,20 @@ def apply_swaps(text, swap_list):
             return sent
         result = re.sub(LIKE_MARK + r'(like unto)\b', _like_mark, result, flags=re.IGNORECASE)
         result = result.replace(LIKE_MARK, '')
+
+    # ---- PRE-PASS: -eth with a plural subject (ETH_PLURAL_SWAP; mark_eth_plural) ----
+    # The table's modern plural replaces the general -eth -> -s swap for the marked word; \x01-delimited like the did-chain
+    # sentinel below, so the neighbouring words still take their own swaps.
+    if ETH_PL_MARK in result:
+        def _eth_pl_mark(m):
+            modern, word = m.group(1), m.group(2)
+            if word[0].isupper():
+                modern = modern[0].upper() + modern[1:]
+            sent = f"\x01E{len(placeholders)}\x01"
+            placeholders.append((sent, word, modern))
+            return sent
+        result = re.sub(ETH_PL_MARK + r'([^' + ETH_PL_MARK + r']*)' + ETH_PL_MARK + r'(\w+)', _eth_pl_mark, result)
+        result = result.replace(ETH_PL_MARK, '')
 
     # ---- PRE-PASS: did-chains read from the parse (Stan 2026-12-06) ----
     # gen_verse puts MARK past MARK before each verb of a 'did V1 and V2' chain that the text pass below can't reach -
@@ -2560,7 +2640,7 @@ def gen_verse(verse, swap_list, book_id=None, parallel_map=None, parry_lines=Non
     fixed_lines = _fix_double_that(verse['lines'])
     _skey = f"{book_id} {verse['chapter']}:{verse['verse']}" if book_id else None
     if _skey:
-        fixed_lines = mark_compare_like(mark_did_chain(mark_suffer(fixed_lines, _skey), _skey))
+        fixed_lines = mark_eth_plural(mark_compare_like(mark_did_chain(mark_suffer(fixed_lines, _skey), _skey)), _skey)
     processed = [process_line(l, swap_list, chapter_num=verse.get('chapter')) for l in fixed_lines]
 
     # Check for intertext references on this verse
@@ -2612,7 +2692,7 @@ def gen_verse(verse, swap_list, book_id=None, parallel_map=None, parry_lines=Non
         # The AICTP swap handles the first "that"; the second is usually a real clause.
         # Removed 2026-03-25.
         if _skey:
-            para_text = mark_compare_like(mark_did_chain(mark_suffer([para_text], _skey), _skey))[0]
+            para_text = mark_eth_plural(mark_compare_like(mark_did_chain(mark_suffer([para_text], _skey), _skey)), _skey)[0]
         para_html = process_line(para_text, swap_list)
         # Apply allusion/quotation highlighting to paragraph layer too
         if quote_phrases:
@@ -3085,6 +3165,7 @@ def main():
     total_verses = 0
     total_swaps = 0
     results = []
+    _calibrate_eth_plural([Path(sf).read_text(encoding='utf-8') for _, sf in books])
 
     for bid, source_file in books:
         content, verses, chapters, swaps, nested = build_book(bid, source_file, swap_list)

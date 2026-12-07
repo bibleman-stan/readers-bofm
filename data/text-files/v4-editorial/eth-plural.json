@@ -1,0 +1,9 @@
+{
+  "about": "ETH_PLURAL_SWAP (build_book.mark_eth_plural): -eth verbs whose subject is plural, so the Modern view gives the plural (base) form, not the general -eth -> -s swap. Per verse: [form, ordinal of that form in the verse from 0, modern plural], and why (the antecedent, and whose reading). Editorial, judged per verse in context - never derived from the parse. Design: atu-method's gate 2026-12-06.",
+  "verses": {
+    "1nephi 12:17": {
+      "why": "antecedent 'the temptations' (the mists of darkness are the temptations; cf. 1 Ne 8:23) - Stan 2026-12-06; the three verbs share the one subject",
+      "verbs": [["blindeth", 0, "blind"], ["hardeneth", 0, "harden"], ["leadeth", 0, "lead"]]
+    }
+  }
+}
