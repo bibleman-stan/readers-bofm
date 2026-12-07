@@ -3285,19 +3285,37 @@
         }
       } catch (e) { k = -1; }
     }
+    // Stan 2026-12-06, after the first fix: "Toggling verses on and off also causes the view to go backward". The page
+    // animates a verse's bottom margin (0.3s) and punctuation's font-size (0.15s) under .transitions-enabled, so the
+    // correction measured the layout before those animations ran; as the verses above grew, the text slid down. Now the
+    // animations are off for the change (and the browser's own scroll anchoring, which could add a second correction),
+    // the finished layout is measured, and the place is re-checked on the next frame.
+    var body = document.body, root = document.documentElement;
+    var hadT = body.classList.contains('transitions-enabled'), oa = root.style.overflowAnchor;
+    body.classList.remove('transitions-enabled');
+    root.style.overflowAnchor = 'none';
     change();
-    if (!anchor) return;
-    if (k >= 0 && kTop !== null) {
-      var after = _readingText(anchor);
-      if (after.reduce(function(t, n) { return t + _nonSpace(n.data); }, 0) === total) {   // same words in both views
-        var top = _charTop(after, k);
-        if (top !== null) { window.scrollBy(0, top - kTop); return; }
+    function fix() {   // idempotent: each call moves the page only by whatever is still off
+      if (!anchor) return;
+      if (k >= 0 && kTop !== null) {
+        var after = _readingText(anchor);
+        if (after.reduce(function(t, n) { return t + _nonSpace(n.data); }, 0) === total) {   // same words in both views
+          var top = _charTop(after, k);
+          if (top !== null) { if (Math.abs(top - kTop) >= 1) window.scrollBy(0, top - kTop); return; }
+        }
       }
+      var nr = anchor.getBoundingClientRect();
+      var d = frac >= 0 ? nr.top + frac * nr.height - Y : nr.top - before;
+      if (Math.abs(d) >= 1) window.scrollBy(0, d);
     }
-    var nr = anchor.getBoundingClientRect();
-    if (frac >= 0) { window.scrollBy(0, nr.top + frac * nr.height - Y); return; }
-    var delta = nr.top - before;
-    if (delta) window.scrollBy(0, delta);
+    fix();
+    requestAnimationFrame(function() {
+      fix();
+      requestAnimationFrame(function() {
+        if (hadT) body.classList.add('transitions-enabled');
+        root.style.overflowAnchor = oa;
+      });
+    });
   }
   window.toggleVerseNumbers = function(on) {
     var visible;
