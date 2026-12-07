@@ -5246,7 +5246,7 @@ def _w112e_from_ids(by, kids):
 # 6f63093): a first-person performative frame "joins its content" by "a ratified join-default weighed by length, not a
 # bar"; FW-QUOTE's moods gain interrogative. Must-find: Alma 5:9 "And again I ask, / were the bands of death broken" is
 # no longer barred: a direct question's clause seam. The indirect-speech bar stays (a complementizer, backshift)
-W115A = os.environ.get("SEAM_W115A", "0") == "1"
+W115A = True   # shipped 2df3e5a; flag retired (release train sec. 4) - its calibration toggles this global
 # Rebuilt de-stacked (atu-method ledger 8bb5a55): ONE join-default per seam. FW-BAR-COMP's w121 (b) weighs a performative
 # frame's complement, with or without a complementizer ("I say unto you [that] …"), so SEAM_W115A carries no weight of its
 # own (W115A_JD retired). Its job is FW-PERFORMATIVE's precedence only: a DIRECT question, command or wish after a
