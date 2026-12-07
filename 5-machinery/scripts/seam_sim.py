@@ -5955,7 +5955,7 @@ FJ_SPAN_EXTENT_LOG = set()   # (verse, band, frame's first words, "… / …" at
 # oath"). A clausal piece still does (2 Ne 9:16's for-clause; the interrupting piece). Tree only: no punctuation, no word
 # or verse list. Not reached: a w54 / w98 temporal frame, a w100 (a) circumstance after the formula, a fronted purpose
 # clause (w139), a free-choice or whether frame (w137); an oath formula frame_kind reads as "as" (w183 (1)(a)) is reached
-FJ_NONCLAUSAL_PIECE = os.environ.get("SEAM_FJ_NONCLAUSAL_PIECE", "0") == "1"
+FJ_NONCLAUSAL_PIECE = True   # shipped e759e0c; flag retired (release train sec. 4) - its calibration toggles this global
 FJ_NONCLAUSAL_PIECE_LOG = set()   # (verse, band, joined | kept away, frame kind, "frame … / clause …", the piece(s), where hung)
 _FJ_W101_KINDS = {"conditional", "causal", "concessive", "as"}
 _FJ_CLAUSAL_REL = {"advcl", "acl", "ccomp", "csubj", "parataxis", "xcomp", "mark", "cop", "aux", "nsubj", "expl"}
@@ -11657,7 +11657,7 @@ SUBJECT_BAR_ALL_LOG = set()         # (verse, band, "subject / verb"): a seam th
 # topic another subject of the same predicate resumes (SEAM_G4_ANAC's exception). Breaks inside the subject are m40's and
 # SEAM_BARE_PRON's, unchanged. The break after the interposed piece ("…with his guard, / discovered") is not touched.
 # Tree only: no punctuation, no word or verse list
-SUBJ_INTERPOSED = os.environ.get("SEAM_SUBJ_INTERPOSED", "0") == "1"
+SUBJ_INTERPOSED = True   # shipped e759e0c; flag retired (release train sec. 4) - its calibration toggles this global
 SUBJ_INTERPOSED_LOG = set()   # (verse, band, "subject … / piece …", subject, the piece's head and relation, predicate)
 
 
