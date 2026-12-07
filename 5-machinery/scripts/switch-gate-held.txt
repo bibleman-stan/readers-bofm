@@ -554,7 +554,6 @@ ether 4:15
 ether 4:7
 ether 5:4
 ether 6:4
-ether 7:19
 ether 7:23
 ether 8:14
 ether 8:16
@@ -899,5 +898,9 @@ alma 49:15
 alma 54:8
 helaman 8:14
 mosiah 1:17
-jacob 1:18
-moroni 7:16
+3nephi 5:5
+alma 14:29
+alma 41:11
+alma 46:18
+helaman 11:21
+jacob 3:13
