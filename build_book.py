@@ -478,6 +478,12 @@ SIMPLE_SWAPS = [
     ("mine", "my"), ("Mine", "My"),
     ("beheld", "saw"), ("spake", "spoke"),
     ("hath", "has"), ("Hath", "Has"),
+    # strait = narrow (Stan 2026-12-06: '"narrow" everywhere', the doublet kept). The identity swap protects the fixed
+    # doublet 'strait and narrow' (the longest match wins); straiten / straitened (= hem in, afflict) are another sense and
+    # the word boundary leaves them alone
+    ("strait and narrow", "strait and narrow"),
+    ("straitness", "narrowness"),
+    ("strait", "narrow"), ("Strait", "Narrow"),
     # NOTE: bare ("exceedingly", "very") fallback removed (Class H audit fix).
     # "Very" cannot modify a verb ("very fear"), cannot precede a comparative
     # ("very more numerous"), cannot dangle sentence-finally ("kill them very"),
