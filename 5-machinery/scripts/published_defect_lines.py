@@ -3,7 +3,8 @@
     py -3 5-machinery/scripts/published_defect_lines.py <setdiff.json> <validator file name> [--side new|cleared]
         [--sample N] [--conllu-dir DIR]
 
-violation_diff.py identifies a violation by its record with line numbers removed (they shift between texts).
+violation_diff.py identifies a violation by its bucket (section header) + its record with line numbers removed
+(they shift between texts).
 This re-runs the validator on the published text with the given parse (default: the validators' default),
 maps every printed record to that same identity (violation_diff.records, same anchors), and for the ones in
 the set-diff's list prints verse and the published line(s) the record names. --sample N takes every k-th
@@ -44,9 +45,10 @@ def main():
     anc = vd.Anchor(vd.DEPLOYED)
     sanc = vd.SentAnchor(vd.DEPLOYED, a.conllu_dir, anc)
     found = 0
-    for ln in out.splitlines():
-        ids = vd.records(ln, jsonl, anc, sanc)
-        if not ids or need[ids[0]] <= 0:
+    # the whole output at once: a record's identity carries the section header it prints under (its bucket)
+    for ident, _t, _b, ln in vd.record_lines(out, jsonl, anc, sanc):
+        ids = [ident]
+        if need[ids[0]] <= 0:
             continue
         need[ids[0]] -= 1
         found += 1
