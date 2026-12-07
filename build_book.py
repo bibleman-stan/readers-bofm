@@ -1241,11 +1241,8 @@ def _echo_patterns(joined):
         out.append((m.start(1), m.end(1), "looked"))
     for m in re.finditer(r"\bsaw\s+and\s+(beheld)\b", joined, re.I):
         out.append((m.start(1), m.end(1), "perceived"))
-    # strait in parallel with narrow in the same verse keeps 'strait', as the 'strait and narrow' doublet does (Stan
-    # 2026-12-06: '"narrow" everywhere', the doublet kept) - 'Because strait is the gate, and narrow is the way'
-    if re.search(r"(?<!strait and )\bnarrow(ness)?\b", joined, re.I):
-        for m in re.finditer(r"\b(strait(ness)?)\b(?!\s+and\s+narrow)", joined, re.I):
-            out.append((m.start(1), m.end(1), m.group(1)))
+    # NOT strait beside narrow: Stan ruled '"narrow" everywhere' (only the doublet 'strait and narrow' kept) having seen
+    # 'for narrow is the gate' in the option he chose (2026-12-07T02:10Z) - his ruling outranks this echo rule (m92)
     # commencement beside beginning: 'from the beginning, even down to the commencement of the reign' -> 'start'
     if re.search(r"\bbeginning\b", joined, re.I):
         for m in re.finditer(r"\b(commencement)\b", joined, re.I):
@@ -1283,7 +1280,7 @@ def _calibrate_echo():
     assert 'data-orig="beheld" data-mod="looked"' in h and ETH_PL_MARK not in h, h
     assert 'data-orig="beheld" data-mod="perceived"' in run(["For they saw and beheld with great sorrow"])
     h = run(["Because strait is the gate,", "and narrow is the way, which leadeth unto life,"])
-    assert 'data-orig="strait" data-mod="strait"' in h, h
+    assert 'data-orig="strait" data-mod="narrow"' in h, h   # Stan's '"narrow" everywhere' ruling, not the echo rule
     assert 'data-orig="strait and narrow" data-mod="strait and narrow"' in run(["And I also beheld a strait and narrow path,"])
     assert 'data-orig="commencement" data-mod="start"' in run(["from the beginning,", "even down to the commencement of the reign"])
     assert 'data-mod="surpassing all"' in run(["and the beauty thereof was far beyond, yea, exceeding of all beauty;"])
