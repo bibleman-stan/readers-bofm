@@ -2109,7 +2109,7 @@ def _anacoluthon(v_, by, kids, span):
 #     he pacify … / and the devil cheateth"; "I will write … / and … it mattereth not"), or the bare form under have / be,
 #     which take a participle ("the time has come … / and I know not"). A participle-like form under have / be, or a bare
 #     form under a modal, could be shared and stays barred.
-BAR_BOUNDARY = os.environ.get("SEAM_BAR_BOUNDARY", "0") == "1"
+BAR_BOUNDARY = True   # shipped 2a00b28; flag retired (release train sec. 4) - its calibration toggles this global
 BAR_BOUNDARY_LOG = set()   # (verse, band, "… / …", "sentence" | "clause", the bar released)
 _BAR_BOUNDARY_INNER = [False]
 _BB_BARE_AUX = {"shall", "shalt", "will", "wilt", "may", "mayest", "might", "can", "canst", "could", "couldst", "must", "should",
