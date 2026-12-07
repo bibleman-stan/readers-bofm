@@ -18695,9 +18695,24 @@ class _GuardSkip(Exception):
     """a SEAM_INPUT_GUARD fixture an unshipped batch switch moved (reported, not asserted)"""
 
 
+def _shipped_switches():
+    """every switch edition-flags.json records as shipped - its live "flags" and its "retired" list"""
+    import json as _json
+    d = _json.loads((Path(__file__).resolve().parent / "edition-flags.json").read_text(encoding="utf-8"))
+    return set(d.get("flags", {})) | set(d.get("retired", []))
+
+
 def _batch_on():
-    """the default-off switches of the 2026-12-06 integration batch that are on in this run (never shipped: the input
-    guard's frozen fixtures were derived without them)"""
+    """the default-off switches of the integration batch that are on in this run and have NOT shipped (the input guard's
+    frozen fixtures were derived without them, so under one a moved fixture is a note). A SHIPPED switch never counts
+    (atu-method 2026-12-07): retired switches are constants that are always on, and counting them turned every fixture
+    failure in a normal publish run into a note - a merge that blinded a fixture still built. Now, with no unshipped switch
+    on, a moved or no-op fixture fails the calibration."""
+    shipped = _shipped_switches()
+    return [n for n in _batch_on_all() if n not in shipped]
+
+
+def _batch_on_all():
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
                            ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY")) if globals().get(f)]
@@ -18720,6 +18735,17 @@ def calibrate_input_guard(live_get):
     the guard off; Stan's ANCHORS_SPLIT lines come out unchanged. Under a batch switch (_batch_on) a moved fixture is a
     note, and a failure in the single-case checks after the loops stops the guard's calibration with a note."""
     state = _guard_snapshot()
+    # the enforcement itself (atu-method 2026-12-07): no shipped switch may count as a batch switch, and with no unshipped
+    # switch on, a failed fixture check must RAISE - never a note
+    assert not (set(_batch_on()) & _shipped_switches()), "calibration: _batch_on counts a shipped switch"
+    if not _batch_on():
+        try:
+            _guard_check(False, "planted")
+            raise RuntimeError("planted")
+        except AssertionError:
+            pass
+        except (RuntimeError, _GuardSkip):
+            raise AssertionError("calibration: SEAM_INPUT_GUARD - a failed fixture must fail the build, not print a note")
     try:
         _calibrate_input_guard(live_get)
     except (AssertionError, _GuardSkip) as e:
