@@ -1241,8 +1241,9 @@ def _echo_patterns(joined):
         out.append((m.start(1), m.end(1), "looked"))
     for m in re.finditer(r"\bsaw\s+and\s+(beheld)\b", joined, re.I):
         out.append((m.start(1), m.end(1), "perceived"))
-    # NOT strait beside narrow: Stan ruled '"narrow" everywhere' (only the doublet 'strait and narrow' kept) having seen
-    # 'for narrow is the gate' in the option he chose (2026-12-07T02:10Z) - his ruling outranks this echo rule (m92)
+    # NOT strait beside narrow: Stan chose '"narrow" everywhere' (2026-12-07T02:09Z), worded 'Every "strait" -> "narrow"
+    # except the doublet stays "strait and narrow"' - the wording covers 'strait is the gate'; his ruling outranks this
+    # echo rule (m92). (The option he chose had no preview; the 'for narrow is the gate' preview was the Mix option's.)
     # commencement beside beginning: 'from the beginning, even down to the commencement of the reign' -> 'start'
     if re.search(r"\bbeginning\b", joined, re.I):
         for m in re.finditer(r"\b(commencement)\b", joined, re.I):
