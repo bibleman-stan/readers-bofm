@@ -11696,6 +11696,19 @@ SUBJECT_BAR_ALL_LOG = set()         # (verse, band, "subject / verb"): a seam th
 # Tree only: no punctuation, no word or verse list
 SUBJ_INTERPOSED = True   # shipped e759e0c; flag retired (release train sec. 4) - its calibration toggles this global
 SUBJ_INTERPOSED_LOG = set()   # (verse, band, "subject … / piece …", subject, the piece's head and relation, predicate)
+# SEAM_SA_DEFAULT_KEEP (default off; atu-method gates sec. 49, 7545434; Open-Work's Mosiah 21:23 re-lay; Lane B): an
+# interposed clause's far-edge S-a (FW-SEAM-SA; the clause stands between its governor's subject and the governor, and the
+# next line opens on the resumed predicate: seam_probe.interposed_clause) sits after the clause's own last WORD, not after
+# its subtree span, which a punctuation token the parse hangs on the clause from past its words stretches (Mosiah 21:23: the
+# period after "prison" hangs on the participle clause's head "gates", so "... with his guard, / discovered" carried only
+# an S-d, rank 1, and the read-aloud scoring left the 20-word line whole once SUBJ_INTERPOSED barred "And the king /"). With
+# the S-a there, the clause default (FW-ACT, m87) takes it: no join-default reaches an interposed clause. The switch lives
+# in seam_probe.seams (the test and its ground: seam_probe.SA_DEFAULT_KEEP); this global is the env read, mirrored into
+# seam_probe, and the calibration toggles both. Tree only: punctuation's attachment stops moving the seam; no mark is
+# tested, no word or verse list
+SA_DEFAULT_KEEP = os.environ.get("SEAM_SA_DEFAULT_KEEP", "0") == "1"
+sp.SA_DEFAULT_KEEP = SA_DEFAULT_KEEP
+SA_DEFAULT_KEEP_LOG = sp.SA_DEFAULT_KEEP_LOG   # the same set: (verse, clause head, relation, span edge word, own edge word)
 
 
 def subj_interposed(i, by, kids, span):
@@ -16354,6 +16367,8 @@ def calibrate_new(get):
         calibrate_subj_interposed(get)
     if FJ_RESUMPTIVE_OBJ:
         calibrate_fj_resumptive_obj(get)
+    if SA_DEFAULT_KEEP:
+        calibrate_sa_default_keep(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -19535,7 +19550,102 @@ def calibrate_fj_resumptive_obj(get):
           "no site")
 
 
-_NAMING_LINE_BAR ="[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
+
+
+def calibrate_sa_default_keep(get):
+    """m23 for SEAM_SA_DEFAULT_KEEP (atu-method gates sec. 49, 7545434; Open-Work's Mosiah 21:23 re-lay). The switch lives
+    in seam_probe (seams() reads sp.SA_DEFAULT_KEEP); this toggles both globals.
+    Must-find, live: Mosiah 21:23 'with his guard, / discovered' - the period after "prison" hangs on 'gates' (head of the
+    interposed advcl "having been without the gates of the city with his guard", of 'discovered'), so the clause's span
+    runs past its words (the shape must hold, else the must-find tests nothing). The seam before 'discovered' is typed S-a
+    with the switch on and not with it off (the test is live), with a log row ('gates', the span edge 'And', the own edge
+    'discovered'); laid out with the switch on, both bands, the verse's first sentence is v5's two lines ("And the king
+    having been without the gates of the city with his guard," / "discovered Ammon and his brethren;": SUBJ_INTERPOSED's
+    join of 'And the king' and the S-a default), and with it off it is one line (live).
+    Must-not (a fronted participle clause the canon keeps joined below the bound, outside the class): Alma 15:18 "Now as I
+    said, Alma having seen all these things, therefore he took Amulek" - 'seen' (advcl of 'took') stands before the
+    governor's own subject 'he' (a frame, which FW-KEEP-JD's frame join decides): no log row, '/ therefore he took' typed
+    the same on and off, and the layout the same on and off, both bands; with the unscoped reading the silent band lost
+    v5's 'Amulek / and came over' (the FRAME_JOIN closed-only veto). Must-nots (the unscoped reading's other regressions,
+    each outside the class): Mosiah 14:10 ('when thou shalt make …' is fronted; its frame join is missed by
+    frame_join_site's span walk) and Jacob 2:22 ('were it not that …', fronted; frame_kind does not read the inverted
+    conditional) lay out the same on and off, both bands. Refuses on any failure."""
+    who = "SEAM_SA_DEFAULT_KEEP"
+
+    def setsw(on):
+        globals()["SA_DEFAULT_KEEP"] = on
+        sp.SA_DEFAULT_KEEP = on
+
+    def types(l_, s_, at, on):
+        setsw(on)
+        j_ = " ".join(l_)
+        v_ = Verse([j_], s_)
+        o_ = len(al(j_[:j_.index(at)]))
+        return set().union(set(), *[ty for oo, ty, s0_, i0_ in v_.cands if oo == o_])
+
+    def lay(l_, s_, band, on):
+        setsw(on)
+        globals()["CURRENT_BAND"] = band
+        return [x.strip() for x in simulate(list(l_), s_, band)[0]]
+    on0, band0 = SA_DEFAULT_KEEP, CURRENT_BAND
+    try:
+        # must-find: Mosiah 21:23
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "mosiah 21:23"
+        l_, s_ = get("mosiah", (21, 23))
+        i_, by_, kids_, span_ = _calib_seam(s_, "with his guard", "discovered Ammon", who)
+        g_ = next(k for k in kids_[i_] if (by_[k].deprel or "").split(":")[0] == "advcl")
+        own_ = max(j for j in sp._subtree(g_, by_, kids_) if by_[j].upos != "PUNCT")
+        assert (by_[i_].deprel or "") == "root" and by_[g_].form == "gates" and own_ < i_ < span_[g_][1], \
+            f"calibration: {who} - Mosiah 21:23's tree must keep 'gates' an advcl of 'discovered' whose span runs past " \
+            f"'discovered' (a mark hung on it from past its words), else the must-find tests nothing - re-derive " \
+            f"({by_[g_].form}, {by_[i_].deprel}, own end {own_}, span {span_[g_]})"
+        SA_DEFAULT_KEEP_LOG.clear()
+        t_off, t_on = types(l_, s_, "discovered Ammon", False), types(l_, s_, "discovered Ammon", True)
+        assert "S-a" not in t_off and "S-a" in t_on, \
+            f"calibration: {who} must-find - Mosiah 21:23 '/ discovered' typed S-a with the switch on, not off " \
+            f"(on {sorted(t_on)}, off {sorted(t_off)})"
+        assert ("mosiah 21:23", "gates", "advcl", "And", "discovered") in SA_DEFAULT_KEEP_LOG, \
+            f"calibration: {who} must-find - Mosiah 21:23 log row ({sorted(SA_DEFAULT_KEEP_LOG)})"
+        want = ["And the king having been without the gates of the city with his guard,", "discovered Ammon and his brethren;"]
+        assert _v5_verse("mosiah", (21, 23))[:2] == want, \
+            f"calibration: {who} - Mosiah 21:23's v5 first sentence is no longer {want} - re-derive"
+        for band in BANDS:
+            on_, off_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
+            assert on_[:2] == want, f"calibration: {who} must-find - Mosiah 21:23 ({band}) keeps v5's '… with his guard, / " \
+                                    f"discovered' with 'And the king' joined ({on_[:3]})"
+            assert off_[0] == " ".join(want), \
+                f"calibration: {who} - Mosiah 21:23 ({band}) is one line with the switch off (the test is live) ({off_[:2]})"
+        # must-nots: fronted clauses, outside the class
+        for bk, cv, at in (("alma", (15, 18), "therefore he took"), ("mosiah", (14, 10), "he shall see"),
+                           ("jacob", (2, 22), "my heart would")):
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
+            l2_, s2_ = get(bk, cv)
+            SA_DEFAULT_KEEP_LOG.clear()
+            a_, b_ = types(l2_, s2_, at, False), types(l2_, s2_, at, True)
+            assert a_ == b_ and not SA_DEFAULT_KEEP_LOG, \
+                f"calibration: {who} must-not - {bk} {cv} '/ {at}' (a fronted clause) typed the same on and off, no log " \
+                f"row ({sorted(a_)} / {sorted(b_)}; {sorted(SA_DEFAULT_KEEP_LOG)})"
+            for band in BANDS:
+                x_, y_ = lay(l2_, s2_, band, False), lay(l2_, s2_, band, True)
+                assert x_ == y_, f"calibration: {who} must-not - {bk} {cv} ({band}) lays out the same on and off ({x_} / {y_})"
+        l3_, s3_ = get("alma", (15, 18))
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "alma 15:18"
+        for band in BANDS:
+            assert any("Alma having seen all these things, therefore he took Amulek" in x for x in lay(l3_, s3_, band, True)), \
+                f"calibration: {who} must-not - Alma 15:18 ({band}) keeps 'Alma having seen all these things, therefore he " \
+                f"took Amulek' on one line"
+    finally:
+        setsw(on0)
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    SA_DEFAULT_KEEP_LOG.clear()
+    print(f"calibration: {who} passed - must-find Mosiah 21:23 '… with his guard, / discovered' (interposed advcl 'gates' "
+          "whose span a mark stretches: typed S-a on, not off; v5's two lines on, one line off, both bands); must-not "
+          "Alma 15:18 (fronted participle clause kept joined: typing and layout the same on and off), Mosiah 14:10, "
+          "Jacob 2:22 (fronted frames, outside the class: the same on and off)")
+
+
+_NAMING_LINE_BAR = "[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
 
 
 def _naming_probe(get, bk, cv, left, right, band):
@@ -20091,7 +20201,7 @@ def _batch_on():
 def _batch_on_all():
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT"), ("SEAM_CONJ_FRONTED_OBJ", "CONJ_FRONTED_OBJ"), ("SEAM_FJ_NONCLAUSAL_PIECE", "FJ_NONCLAUSAL_PIECE"), ("SEAM_SUBJ_INTERPOSED", "SUBJ_INTERPOSED"), ("SEAM_FJ_RESUMPTIVE_OBJ", "FJ_RESUMPTIVE_OBJ")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT"), ("SEAM_CONJ_FRONTED_OBJ", "CONJ_FRONTED_OBJ"), ("SEAM_FJ_NONCLAUSAL_PIECE", "FJ_NONCLAUSAL_PIECE"), ("SEAM_SUBJ_INTERPOSED", "SUBJ_INTERPOSED"), ("SEAM_FJ_RESUMPTIVE_OBJ", "FJ_RESUMPTIVE_OBJ"), ("SEAM_SA_DEFAULT_KEEP", "SA_DEFAULT_KEEP")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -20379,7 +20489,7 @@ def main():
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -20730,6 +20840,12 @@ def main():
         print(f"SEAM_FJ_RESUMPTIVE_OBJ: a pronoun resuming a dislocated topic let through the frame join's walk at "
               f"{len(rows)} seam-bands in {len({r[0] for r in rows})} verses (fj-resumptive-obj.txt: walks asked, "
               f"taken or not; the run diff is the count of record)")
+    if SA_DEFAULT_KEEP:
+        rows = sorted({r for r in SA_DEFAULT_KEEP_LOG if r[0]}, key=str)
+        (out_dir / "sa-default-keep.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_SA_DEFAULT_KEEP: {len(rows)} interposed clauses whose far-edge S-a moved from the span's edge to the "
+              f"clause's own last word, in {len({r[0] for r in rows})} verses (sa-default-keep.txt: verse, clause head, "
+              f"relation, span edge, own edge - seams typed, taken or not; the run diff is the count of record)")
     if OUTER_CONTENT:
         rows = sorted({r for r in OUTER_CONTENT_LOG if r[0]}, key=str)
         (out_dir / "outer-content.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")

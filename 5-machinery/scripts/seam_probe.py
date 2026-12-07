@@ -236,6 +236,25 @@ APPENDED_S_A = False
 # seam_sim sets this from its own env read (and its calibration toggles both); read here too so seam_probe run alone agrees
 CONJ_FRONTED_OBJ = True   # shipped c06d300; flag retired (release train sec. 4) - its calibration toggles this global
 CONJ_FRONTED_OBJ_LOG = set()   # (verse, conjunct head, its subject, the fronted object, the inverted operator or "")
+# SEAM_SA_DEFAULT_KEEP (default off; atu-method gates sec. 49, 7545434, and Open-Work's Mosiah 21:23 re-lay; Lane B): the far
+# edge of a clause (FW-SEAM-SA, "the far edge of a clause is an S-a seam ... when the clause's governor is a predicate") was
+# read off the clause's subtree SPAN, and the span takes in every punctuation token the parse hangs on the clause or inside
+# it - also one that stands past the clause's own last word. The parse often hangs a sentence-final mark on a fronted or
+# interposed adverbial clause instead of the root (Mosiah 21:23: the period after "cast into prison" hangs on "gates", head
+# of "having been without the gates of the city with his guard", advcl of "discovered"), so the far-edge S-a fell past the
+# end of the next clause, and the real edge "... with his guard, / discovered" carried no S-a: only an S-d (rank 1, score
+# 1), which the read-aloud scoring does not take on a 20-word line once SEAM_SUBJ_INTERPOSED bars "And the king /". Under
+# the switch the far edge of an INTERPOSED clause (between its governor's subject and the governor, the next line opening
+# on the resumed predicate: interposed_clause) is the clause's own last WORD (its non-punctuation subtree), so the S-a
+# default (FW-ACT, m87) reaches the seam the canon types; no join-default reaches an interposed clause. Fronted frames and
+# other far edges keep the span reading: measured unscoped, the same reading at them exposes three other gaps (a frame
+# join frame_join_site's span walk misses, Mosiah 14:10; frame_kind's inverted "were it not", Jacob 2:22; FRAME_JOIN's
+# closed-only veto against a frame-first layout, Hel 5:22, 3 Ne 12:1, Alma 15:18, Ether 12:37) and w130's trailing
+# phrase at a parataxis far edge (2 Ne 15:3) - lane-b sa-default-drop-reach.md. Tree only: a punctuation mark's
+# attachment no longer moves the seam (the switch removes punctuation's influence; it tests no mark); no word list, no
+# verse list. seam_sim mirrors its env read into this global
+SA_DEFAULT_KEEP = os.environ.get("SEAM_SA_DEFAULT_KEEP", "0") == "1"
+SA_DEFAULT_KEEP_LOG = set()   # (verse, clause head, relation, the span's edge word, the own-words edge word)
 
 
 def appended_dem(d, by):
@@ -346,6 +365,30 @@ def _subtree(k, by, kids):
         seen.add(j)
         stack += kids.get(j, [])
     return seen
+
+
+def _skip_punct(i, by, last):
+    """the first non-punctuation token at or after i (seams() add()'s own walk; SEAM_SA_DEFAULT_KEEP's log)"""
+    while i in by and by[i].upos == "PUNCT" and i < last:
+        i += 1
+    return i
+
+
+def interposed_clause(i, own, by, kids):
+    """SEAM_SA_DEFAULT_KEEP's class: clause i (own = its non-punctuation words, sorted) stands between its governor's
+    subject and the governor - the governor has a subject whose words all come before the clause, the clause ends before
+    the governor, and the first word after the clause is the governor itself or its own auxiliary / copula, so the line
+    after the break opens on the resumed predicate (Mosiah 21:23 "And the king having been without the gates of the city
+    with his guard, / discovered"). A fronted clause (before the subject) is a frame, which the w98 / w101 / w106 join-
+    defaults and SEAM_FRAME_JOIN decide; it is outside the class. Tree only."""
+    g = int(by[i].head) if by[i].head else 0
+    if g not in by or own[-1] >= g:
+        return False
+    subj = [k for k in kids.get(g, []) if (by[k].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl")]
+    if not any(max((j for j in _subtree(k, by, kids) if by[j].upos != "PUNCT"), default=own[0]) < own[0] for k in subj):
+        return False
+    nxt = _skip_punct(own[-1] + 1, by, max(by))
+    return nxt == g or (nxt in kids.get(g, []) and (by[nxt].deprel or "").split(":")[0] in ("aux", "cop"))
 
 
 def clause_conjunct_subject(k, by, kids):
@@ -571,7 +614,18 @@ def seams(sent):
             g_pred = _pred(gv) or (gv is not None and gv.upos == "ADV" and gv.head
                                    and _pred(by.get(int(gv.head))))
             if rel != "acl" and (g_pred or os.environ.get("SEAM_SA_PRED", "1") != "1"):
-                add(hi + 1, "S-a")
+                own_ = sorted(j for j in _subtree(i, by, kids) if by[j].upos != "PUNCT") if SA_DEFAULT_KEEP else []
+                if own_ and own_[-1] != hi and interposed_clause(i, own_, by, kids):
+                    # SEAM_SA_DEFAULT_KEEP: an interposed clause's far edge is its own last word, not the span a stray
+                    # mark stretches (the span's hi stays as it is for every other test below)
+                    e_span, e_own = _skip_punct(hi + 1, by, last), _skip_punct(own_[-1] + 1, by, last)
+                    if e_span != e_own:
+                        SA_DEFAULT_KEEP_LOG.add((VERSE_TAG or "", t.form or "", rel,
+                                                 by[e_span].form if e_span in by and e_span < last else "<end>",
+                                                 by[e_own].form if e_own in by else "<end>"))
+                    add(own_[-1] + 1, "S-a")
+                else:
+                    add(hi + 1, "S-a")
         if rel == "conj":
             # SEAM_ORPHAN_GAP (default off; the 1 Nephi fold's class 1, atu-method 975784c): UD writes gapping with orphan - a
             # conjunct carrying an orphan remnant has at least two remnants (itself and the orphan), so it is the closed
