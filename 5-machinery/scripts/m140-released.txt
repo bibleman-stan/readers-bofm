@@ -11,3 +11,5 @@ alma 58:41
 # seam ('the thing / which John'); held at its published m140 line until atu-method gates the new layout
 moroni 5:2
 moroni 9:25
+# helaman 13:26 - atu-method gates sec. 40 (wf_aca5bd43-a73), both lenses ACCEPT on the whole-verse layout; the published cut 'worse / than they' is barred by FW-BAR-CORREL; the long line has no open seam (sec. 40); it was already past the bound before the switch
+helaman 13:26
