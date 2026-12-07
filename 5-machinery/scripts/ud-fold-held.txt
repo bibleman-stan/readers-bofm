@@ -362,9 +362,7 @@ alma 12:32
 alma 12:34
 alma 12:36
 alma 13:3
-alma 13:6
 alma 13:7
-alma 13:8
 alma 13:12
 alma 13:16
 alma 13:24

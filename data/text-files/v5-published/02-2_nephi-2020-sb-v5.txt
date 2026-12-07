@@ -915,7 +915,8 @@ and we had already had wars and contentions with our brethren.
 The words of Jacob, the brother of Nephi, which he spake unto the people of Nephi:
 
 6:2
-Behold, my beloved brethren, I, Jacob, having been called of God, and ordained after the manner of his holy order,
+Behold, my beloved brethren, I, Jacob, having been called of God,
+and ordained after the manner of his holy order,
 and having been consecrated by my brother Nephi, unto whom ye look as a king or a protector,
 and on whom ye depend for safety,
 behold ye know that I have spoken unto you exceedingly many things.
@@ -1112,7 +1113,8 @@ and to the hole of the pit from whence ye are digged.
 
 8:2
 Look unto Abraham, your father, and unto Sarah, she that bare you;
-for I called him alone, and blessed him.
+for I called him alone,
+and blessed him.
 
 8:3
 For the Lord shall comfort Zion,
