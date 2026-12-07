@@ -572,7 +572,6 @@ helaman 11:31
 helaman 11:9
 helaman 12:2
 helaman 13:16
-helaman 13:26
 helaman 13:3
 helaman 14:12
 helaman 14:16
@@ -632,7 +631,6 @@ jacob 2:6
 jacob 2:7
 jacob 3:11
 jacob 3:5
-jacob 3:8
 jacob 4:2
 jacob 4:5
 jacob 5:14
@@ -906,3 +904,4 @@ helaman 11:21
 jacob 3:13
 3nephi 11:40
 3nephi 9:13
+helaman 13:26
