@@ -2065,7 +2065,114 @@ def _anacoluthon(v_, by, kids, span):
     return j if j is not None and j in by and j <= subs[1] else None
 
 
+# SEAM_BAR_BOUNDARY (default off; class ENGINE_BAR_MISFIRES, its "bar read across a sentence end or a '; / and' clause seam"
+# part; atu-method triage 2026-12-07, reviews/overrides-bar-audit-2026-12-06; scope as atu-method corrected it the same day).
+# grammar_bar's bars were read at seams where the two sides are separate sentences or separate coordinate clauses, so the
+# relation a bar protects does not cross the seam. Probed at 392d626 (bar_probe.py, both bands):
+#   - the line-end function-word bar ("the line ends on a preposition, determiner, auxiliary or subordinator whose word is on
+#     the next line") and the "save it / were" bar compare the last word's head id with the id of the token the seam opens
+#     (`int(lastw.head) >= i`). When the seam opens a new parsed sentence, the two ids are of two numberings (each sentence
+#     counts from 1): i is 1, so any head reads "on the next line". 1 Ne 11:6 "even above all. / And blessed art thou" (all:obl,
+#     head 32 of sentence 0), 1 Ne 14:30 "And thus it is. / Amen." (is:cop, head 2), Jacob 5:49 "for I have done all. / What
+#     could I have done" (all:obj, head 50), Mormon 8:12 "greater things than these. / Behold, I am Moroni" (these:nmod, head 27:
+#     COMPARATIVE_THAN_END's own test `lastw.head < i` fails on the same two numberings, so it does not release it);
+#   - the shared-auxiliary bar ("a bare verb is cut from the auxiliary it shares") reads the conjunct as bare against a
+#     governor with an auxiliary, without asking whether the conjunct has a subject of its own - a clause conjunct with its own
+#     subject and finite verb shares no auxiliary: 1 Ne 17:43 "nearly unto ripeness; / and I know not" (know conj of 'has
+#     come'), 2 Ne 28:21 "all is well / --and thus the devil cheateth" (cheateth conj of 'will he pacify'), Mormon 8:4 "the
+#     records in the earth; / and whither I go it mattereth not" (mattereth conj of 'will write');
+#   - the speech-frame bar reads the last verb on the first line as a frame whose content follows, from the words on the line
+#     alone: 3 Ne 6:21 "because of those who testified of these things; / and those who were angry were chiefly the chief
+#     judges" - 'testified' is a relative's verb and the next line is a clause conjunct of the main clause ('judges' conj of
+#     'were', its own subject 'those', its own copula), not what anyone testified.
+# Under the switch, read from the tree only (never from a full stop, semicolon or dash - FW-PUNCT), and nothing else:
+#   (a) a SENTENCE boundary: the word before the seam belongs to another parsed sentence (its own tree and root) than the token
+#       the seam opens. No head-dependent relation crosses two trees; grammar_bar binds nothing there.
+#   (b) the clause seam before a coordinate clause with its own subject AND its own finite verb: the seam opens a conjunct that
+#       the engine's own clause-conjunct test reads as a clause (seam_probe.clause_conjunct, CONJ_CLAUSE's F1: a real subject,
+#       not a relative pronoun; a finite head; not inside a relative clause; not a verb's complement conjunct; no argument
+#       shared with its governor). Only the two bars that misread it release there - the shared-auxiliary bar and the
+#       speech-frame bar; every other bar still binds across the clause seam (FW-BAR-COMP, FW-BAR-CORREL, FW-BAR-AUX,
+#       FW-BAR-LINEEND reach across a clause boundary rightly).
+#   Narrowed on the first full-engine reach (switch on vs off, 2026-12-07), each from the tree:
+#   - (a) keeps the speech-frame bar: the parser splits a frame from its direct quote into two sentences ("And now, Jacob, I
+#     speak unto you: / Thou art my firstborn", 2 Ne 2:1), so the frame's relation does cross the parsed-sentence boundary
+#     there - that seam is the direct-quote test's (direct_quote(), another class), not this one;
+#   - (b) the conjunct is an independent clause: no subordinator of its own (a coordinated that-clause is content or purpose:
+#     Hel 15:12 "I say unto you, / that in the latter times", Alma 22:18 "to know thee, / and that I may be raised");
+#   - (b), speech frame: the conjunct is not coordinated to the frame verb itself - the parse hangs a frame's content on it as
+#     a conjunct ("Verily I say unto you, / yea, and all the prophets … have testified of me", 3 Ne 20:24; "I say unto you,
+#     / and I would that ye should remember, that God is merciful", Alma 32:22);
+#   - (b), shared auxiliary: an own subject alone does not stop an auxiliary being shared - it is gapped ("every knee shall
+#     bow, / and every tongue confess", Mosiah 27:31, the input guard's bar must-not). The release needs a verb form the
+#     governor's auxiliary cannot take: an inflected form (-eth, a past) under a modal or do, which takes the bare form ("will
+#     he pacify … / and the devil cheateth"; "I will write … / and … it mattereth not"), or the bare form under have / be,
+#     which take a participle ("the time has come … / and I know not"). A participle-like form under have / be, or a bare
+#     form under a modal, could be shared and stays barred.
+BAR_BOUNDARY = os.environ.get("SEAM_BAR_BOUNDARY", "0") == "1"
+BAR_BOUNDARY_LOG = set()   # (verse, band, "… / …", "sentence" | "clause", the bar released)
+_BAR_BOUNDARY_INNER = [False]
+_BB_BARE_AUX = {"shall", "shalt", "will", "wilt", "may", "mayest", "might", "can", "canst", "could", "couldst", "must", "should",
+                "shouldst", "would", "wouldst", "do", "does", "doth", "dost", "did", "didst"}
+_BB_PART_AUX = {"have", "has", "hath", "hast", "had", "hadst", "be", "been", "being", "am", "is", "are", "art", "was", "wast",
+                "were", "wert"}
+
+
+def _bb_pair(w1, w2):
+    return " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4])
+
+
+def bar_boundary_sentence(w1, by):
+    """SEAM_BAR_BOUNDARY (a): the last word before the seam is not a token of the parsed sentence (`by`) the seam opens into"""
+    lw = w1[-1] if w1 else None
+    return lw is not None and not (str(lw.id).isdigit() and by.get(int(lw.id)) is lw)
+
+
+def bar_boundary_unshareable(t, gov, by, kids):
+    """SEAM_BAR_BOUNDARY (b), shared auxiliary: the conjunct t's verb form is one the governor's nearest auxiliary cannot take"""
+    aux_ = sorted(k for k in kids.get(int(gov.id), []) if (by[k].deprel or "").startswith("aux") and k < int(gov.id))
+    if not aux_:
+        return False
+    a_ = (by[aux_[-1]].form or "").lower()
+    bare_ = (t.form or "").lower() == (t.lemma or "").lower()
+    return (a_ in _BB_BARE_AUX and not bare_) or (a_ in _BB_PART_AUX and bare_)
+
+
+def bar_boundary_clause(w1, w2, by, kids, i, bar, frame=None):
+    """SEAM_BAR_BOUNDARY (b): the seam at token i opens an independent clause conjunct (own subject, own finite verb;
+    CONJ_CLAUSE's test; no subordinator of its own) - for the speech-frame bar, one not coordinated to the frame verb itself;
+    logged against the bar it releases"""
+    if not BAR_BOUNDARY:
+        return False
+    span_ = sp._tree([by[k] for k in sorted(by)])[2]
+    k_ = _clause_conj_at(by, kids, span_, i, want_head=True)
+    if k_ is None or any((by[c].deprel or "").split(":")[0] == "mark" for c in kids.get(k_, [])):
+        return False
+    if frame is not None and by[k_].head and by.get(int(by[k_].head)) is frame:
+        return False
+    BAR_BOUNDARY_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", _bb_pair(w1, w2), "clause", bar))
+    return True
+
+
 def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
+    # SEAM_BAR_BOUNDARY (a): across two parsed sentences no bar binds - but the speech-frame bar, whose frame the parser may
+    # split from its quote. The bar that would have fired is read once (the switch's own probe, its weights discarded): kept
+    # if it is the speech-frame bar, else logged and released
+    if BAR_BOUNDARY and not _BAR_BOUNDARY_INNER[0] and bar_boundary_sentence(w1, by):
+        _BAR_BOUNDARY_INNER[0] = True
+        try:
+            r_ = grammar_bar(w1, w2, t, rel, gov, by, kids, i, [])
+        finally:
+            _BAR_BOUNDARY_INNER[0] = False
+        if r_ and "a speech frame is cut from what it says" in r_:
+            return _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts)
+        if r_:
+            BAR_BOUNDARY_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", _bb_pair(w1, w2), "sentence", r_))
+        return None
+    return _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts)
+
+
+def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     """Why a split here may not be made, tagged by KIND - the kinds are never blurred (Stan
     2026-12-02: "let's just make sure we are being VERY clear on what is 'ungrammatical'"):
 
@@ -2452,6 +2559,10 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         if SPEECHFRAME_FIX and _postposed_tag(verbs[-1], w2, by, kids):
             SPEECHFRAME_FIX_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
                                      " ".join(x.form or "" for x in w1[-5:]) + " / " + " ".join(x.form or "" for x in w2[:4])))
+        # SEAM_BAR_BOUNDARY (b): the next line opens a coordinate clause with its own subject and finite verb - not what the
+        # frame says (3 Ne 6:21 "those who testified of these things; / and those who were angry were chiefly the chief judges")
+        elif BAR_BOUNDARY and bar_boundary_clause(w1, w2, by, kids, i, "speech frame", frame=verbs[-1]):
+            pass
         else:
             return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
     if first2 in ("as", "that", "than") and len(w1) >= 2 and ((w1[-2].form or "").lower() in DEGREE or last in DEGREE) \
@@ -2480,6 +2591,11 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         # SEAM_OUTER_CONTENT (c): past the bound an or-member of a pair carrying its own complement is weighed (FW-WT-PAIR)
         if OUTER_CONTENT and W135_PAST and not bare and oc_or_member(t, gov, by, kids):
             oc_aside("c", t, gov, wts, i)
+        # SEAM_BAR_BOUNDARY (b): a conjunct with its own subject and finite verb is a clause of its own and shares no
+        # auxiliary (1 Ne 17:43 "nearly unto ripeness; / and I know not"); "live / and move" (no subject of its own) stays barred
+        elif BAR_BOUNDARY and bar_boundary_unshareable(t, gov, by, kids) \
+                and bar_boundary_clause(w1, w2, by, kids, i, "shared auxiliary"):
+            pass
         else:
             return "[grammar] a bare verb is cut from the auxiliary it shares (live / and move)"
     # Stan on 1 Ne 1:6 (atu-method approved; l.61, l.201 valency): "and he saw / and heard much" - a transitive
@@ -15641,6 +15757,8 @@ def calibrate_new(get):
         calibrate_than_end_fix(get)
     if BAR_NAMING_SCOPE:
         calibrate_bar_naming_scope(get)
+    if BAR_BOUNDARY:
+        calibrate_bar_boundary(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -17983,14 +18101,20 @@ GUARD_BAR_MUST_NOT = [   # a candidate the engine's score bars: the guard never 
     # 1 Ne 19:1 (switch-gate held, so it could not fail): SUBJ's own shape holds there, so only the candidate check stops it
     ("mosiah 27:31", "shall bow,", "and every tongue", False),
     ("3nephi 12:22", "Thou fool,", "shall be in danger", True)]
+# SEAM_BAR_BOUNDARY (re-derived 2026-12-07): Alma 47:11 'to come down. / And it came' (V1), 1 Ne 11:27 'had spoken; / and I
+# also' (V2) and Mosiah 2:8 'from the tower; / and they could' (V4b) were each a seam whose bar (the line-end function-word bar
+# read across a parsed-sentence boundary; the speech-frame bar before a clause conjunct) the switch releases - joined in the
+# forced trial, the engine took the break back ("no-op") and the veto was never exercised. Each is replaced by a corpus seam of
+# the same veto class whose verdict is the same with the switch off and on (bar-boundary-tools/veto_search.py over the corpus,
+# frozen by calib_fixture_freeze.py from the live tree): Alma 45:18, Jacob 1:11, 3 Ne 1:8
 GUARD_VETO_FIXTURES = [   # forced trials (no tag joins these): the veto alone must give the verdict
     ("alma 10:17", "of their designs.", "But it came", "VETO V1"),
-    ("alma 47:11", "to come down.", "And it came", "VETO V1"),
+    ("alma 45:18", "land of Melek.", "And it came", "VETO V1"),
     ("1nephi 10:13", "he said", "it must needs", "VETO V2"),
-    ("1nephi 11:27", "had spoken;", "and I also", "VETO V2"),
+    ("jacob 1:11", "of the kings;", "and thus they", "VETO V2"),
     ("2nephi 6:4", "unto you.", "And I speak", "REVIEW V4"),
     ("2nephi 6:4", "are to come;", "wherefore, I will", "VETO V4b"),
-    ("mosiah 2:8", "from the tower;", "and they could", "VETO V4b"),
+    ("3nephi 1:8", "as one day", "as if there", "VETO V4b"),
     ("1nephi 4:35", "the servant;", "and he promised", "VETO V6"),
     ("1nephi 4:35", "which I spake.", "Now Zoram", "VETO V6")]   # the re-audit's under-fire: must not join
 
@@ -18296,6 +18420,92 @@ def calibrate_bar_naming_scope(get):
           "1 Ne 16:34 keep the naming bar, both bands")
 
 
+def calibrate_bar_boundary(get):
+    """m23 for SEAM_BAR_BOUNDARY (class ENGINE_BAR_MISFIRES, the sentence / clause-seam part; atu-method triage 2026-12-07).
+    Each case is a two-line split of the verse's published text planted before the named words, asked of grammar_bar as
+    licensed() asks it, both bands. Must-finds (the override breaks the audit found barred, live: barred by the named bar with
+    the switch off, licensed with it on): (a) the sentence boundary - 1 Ne 11:6, 1 Ne 14:30, Jacob 5:49 (line-end function
+    word), Mormon 8:12 ("save it / were"); (b) the clause seam - 1 Ne 17:43, 2 Ne 28:21, Mormon 8:4 (shared auxiliary), 3 Ne
+    6:21 (speech frame). Named must-nots, barred with the switch on (each bar inside one clause or across a clause boundary
+    it rightly crosses): FW-BAR-COMP "denote / there is a God" (Alma 30:44), FW-BAR-CORREL "so great was his faith … / that
+    angels" (3 Ne 7:18), FW-BAR-AUX "did my brother Laman / stir up" (1 Ne 16:38), FW-BAR-LINEEND "if / these things are not
+    true" (Moroni 10:4); per bar touched: the shared auxiliary "live / and move" (Mosiah 2:21), "save it / were" (Mosiah
+    18:20), the line-end function word "And after / this manner" (1 Ne 16:38), the speech frame "I say unto you / there be"
+    (Alma 7:7); and from the first reach's narrowing, the gapped auxiliary "every knee shall bow, / and every tongue confess"
+    (Mosiah 27:31), a frame's content hung on it as a conjunct (3 Ne 20:24, Alma 32:22), a frame the parser splits from its
+    quote into two sentences (2 Ne 2:1)."""
+    def reason(bk, cv, at, band, on):
+        globals()["BAR_BOUNDARY"] = on
+        globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+        globals()["CURRENT_BAND"] = band
+        try:
+            l_, s_ = get(bk, cv)
+            j_ = " ".join(l_)
+            assert j_.count(at) == 1, f"calibration: SEAM_BAR_BOUNDARY - {bk} {cv}: '{at}' not once in the published text"
+            k_ = j_.index(at)
+            ls_ = [j_[:k_].strip(), j_[k_:].strip()]
+            v_ = Verse(ls_, s_)
+            a_, b_ = len(al(ls_[0])), len(al(" ".join(ls_)))
+            hit_ = [(s, t) for s in s_ for t in s if v_.off.get(id(t)) == a_ and t.upos != "PUNCT" and str(t.id).isdigit()]
+            assert hit_, f"calibration: SEAM_BAR_BOUNDARY - {bk} {cv}: no word token at '{at}'"
+            s0_, t0_ = hit_[0]
+            i_ = int(t0_.id)
+            w1_ = [x for x in v_.toks(0, a_) if x.upos != "PUNCT"]; w2_ = [x for x in v_.toks(a_, b_) if x.upos != "PUNCT"]
+            h_, by_, kids_, _span = _unit_head(s0_, i_)
+            t_ = by_[h_]
+            gov_ = by_.get(int(t_.head)) if t_.head else None
+            return grammar_bar(w1_, w2_, t_, (t_.deprel or "").split(":")[0], gov_, by_, kids_, i_, [])
+        finally:
+            globals()["BAR_BOUNDARY"] = BAR_BOUNDARY_ON_ENTRY[0]
+            globals()["CURRENT_VERSE"] = None
+            globals()["CURRENT_BAND"] = None
+    LINE_FW = "the line ends on a preposition, determiner, auxiliary or subordinator"
+    SAVE_IT = "a subordinate clause is cut after its subject (save it / were)"
+    SHARED = "a bare verb is cut from the auxiliary it shares (live / and move)"
+    FRAME = "a speech frame is cut from what it says"
+    finds = (("1nephi", (11, 6), "And blessed art thou, Nephi", LINE_FW), ("1nephi", (14, 30), "Amen.", LINE_FW),
+             ("jacob", (5, 49), "What could I have done", LINE_FW), ("mormon", (8, 12), "Behold, I am Moroni", SAVE_IT),
+             ("1nephi", (17, 43), "and I know not but", SHARED), ("2nephi", (28, 21), "and thus the devil cheateth", SHARED),
+             ("mormon", (8, 4), "and whither I go", SHARED), ("3nephi", (6, 21), "and those who were angry", FRAME))
+    nots = (("FW-BAR-COMP", "alma", (30, 44), "there is a God", "a complement is cut from what requires it"),
+            ("FW-BAR-CORREL", "3nephi", (7, 18), "that angels did minister", "an adjective is cut from its complement"),
+            ("FW-BAR-AUX", "1nephi", (16, 38), "stir up their hearts", "an auxiliary or copula is cut from its verb"),
+            ("FW-BAR-LINEEND", "moroni", (10, 4), "these things are not true", "a line ends on a preposition whose word is still to come"),
+            ("shared auxiliary", "mosiah", (2, 21), "and move and do", SHARED),
+            ("save it / were", "mosiah", (18, 20), "were repentance", SAVE_IT),
+            ("line-end function word", "1nephi", (16, 38), "this manner did", "a line ends on a preposition whose word is still to come"),
+            ("speech frame", "alma", (7, 7), "there be many things", FRAME),
+            # the first reach's narrowing: an auxiliary gapped across a clause with its own subject; a frame's content the
+            # parse hangs on the frame as a conjunct; a frame the parser splits from its quote into two sentences
+            ("shared auxiliary, gapped", "mosiah", (27, 31), "and every tongue confess", SHARED),
+            ("speech frame, content as conjunct", "3nephi", (20, 24), "yea, and all the prophets", FRAME),
+            ("speech frame, content as conjunct", "alma", (32, 22), "and I would that ye", FRAME),
+            ("speech frame, quote parsed as a sentence", "2nephi", (2, 1), "Thou art my firstborn", FRAME))
+    BAR_BOUNDARY_ON_ENTRY[0] = BAR_BOUNDARY
+    try:
+        for band in BANDS:
+            for bk, cv, at, why in finds:
+                off_, on_ = reason(bk, cv, at, band, False), reason(bk, cv, at, band, True)
+                assert off_ and why in off_, \
+                    f"calibration: SEAM_BAR_BOUNDARY - {bk} {cv} '/ {at}' ({band}) is barred by '{why}' with the switch off (the test is live) ({off_})"
+                assert on_ is None, f"calibration: SEAM_BAR_BOUNDARY must-find - {bk} {cv} '/ {at}' ({band}) is licensed ({on_})"
+            for name, bk, cv, at, why in nots:
+                on_ = reason(bk, cv, at, band, True)
+                assert on_ and why in on_, \
+                    f"calibration: SEAM_BAR_BOUNDARY must-not ({name}) - {bk} {cv} '/ {at}' ({band}) stays barred by '{why}' ({on_})"
+    finally:
+        globals()["BAR_BOUNDARY"] = BAR_BOUNDARY_ON_ENTRY[0]
+    BAR_BOUNDARY_LOG.clear()
+    print("calibration: SEAM_BAR_BOUNDARY passed - must-find (a) 1 Ne 11:6, 1 Ne 14:30, Jacob 5:49, Mormon 8:12, (b) 1 Ne 17:43, "
+          "2 Ne 28:21, Mormon 8:4, 3 Ne 6:21, both bands, live with the switch off; must-not FW-BAR-COMP Alma 30:44, "
+          "FW-BAR-CORREL 3 Ne 7:18, FW-BAR-AUX 1 Ne 16:38, FW-BAR-LINEEND Moroni 10:4, live / and move, save it / were, "
+          "And after / this manner, I say unto you / there be, every knee shall bow / and every tongue confess, I say unto you / "
+          "yea, and all the prophets, I say unto you / and I would, I speak unto you: / Thou art")
+
+
+BAR_BOUNDARY_ON_ENTRY = [False]
+
+
 def calibrate_w181(get, run, site_at):
     """m23 for SEAM_W181 (w181 (a); FW-KEEP-JD). Must-finds: a fronted finite except / unless / save frame is a frame seam
     with its main clause, read as conditional, and joins it below the bound (past it the verse goes to review, its layout
@@ -18477,7 +18687,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -18754,7 +18964,7 @@ def main():
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -19051,6 +19261,12 @@ def main():
         print(f"SEAM_THAN_END_FIX: {sum(r[3] == 'held' for r in rows)} than-term releases withheld (inside a subject, topic or "
               f"address whose verb is still to come), {sum(r[3] == 'address' for r in rows)} seams barred by the address bar "
               f"(candidates, taken or not), in {len({r[0] for r in rows})} verses (than-end-fix.txt; the run diff is the count of record)")
+    if BAR_BOUNDARY:
+        rows = sorted({r for r in BAR_BOUNDARY_LOG if r[0]}, key=str)
+        (out_dir / "bar-boundary.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_BAR_BOUNDARY: {sum(r[3] == 'sentence' for r in rows)} bars released at a parsed-sentence boundary, "
+              f"{sum(r[3] == 'clause' for r in rows)} at a clause-conjunct seam (shared auxiliary / speech frame), read at seams "
+              f"taken or not, in {len({r[0] for r in rows})} verses (bar-boundary.txt; the run diff is the count of record)")
     if OUTER_CONTENT:
         rows = sorted({r for r in OUTER_CONTENT_LOG if r[0]}, key=str)
         (out_dir / "outer-content.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
