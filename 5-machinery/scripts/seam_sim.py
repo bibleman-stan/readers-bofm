@@ -6038,18 +6038,36 @@ def _fj_words(F, by, kids, span):
 # discourse words before the head left out, as frame_kind reads it) is its finite operator - the head itself (VERB or AUX)
 # or an aux / cop of the head, not a participle (having, being, -ing) - standing before the head's own subject (nsubj /
 # expl), with no subordinator of the frame before that subject: a mark the parse hangs on the frame AFTER the inverted
-# subject is the complement's, not the frame's. Tree only: no punctuation, no word or verse list (the non-finite forms and
-# subordinators are frame_kind's own). A question is not reached by this test: the parse never hangs an inverted question
-# as a fronted frame (advcl, dislocated, obl, advmod - frame_join_site's relations), and the calibration holds one. 0 = the
-# reading as shipped
+# subject is the complement's, not the frame's. Tree only: no punctuation, no verse list; the one word set is the closed
+# class of inverting operators below (the subordinators are frame_kind's own). A question is not reached by this test: the parse never hangs an inverted question
+# as a fronted frame (advcl, dislocated, obl, advmod - frame_join_site's relations), and the calibration holds one.
+# Narrowed (atu-method b238680, the merge condition): an inverted conditional never stands as its own main clause, so the
+# frame must be an advcl subordinate to a LATER main predicate - its governor after the frame's last word. Under the switch
+# this one test REPLACES the shipped inversion branch of _frame_kind (its inv=False path), which read any frame opening on
+# an operator before its subject: Ether 13:10 "and blessed are they who dwell therein" (the parse hangs the relative clause
+# 'dwell' as advcl:relcl of the earlier 'blessed', its copula 'are' before 'they') was read conditional - no site, a
+# misreading; under the switch it is withdrawn ('other', False). Trailing inverted conditionals are no fronted frame
+# either: Mosiah 16:4 and Alma 7:2 keep their shipped reading; Alma 50:25, 53:11 and Hel 4:11 ("had it not been for …",
+# after their predicate), read conditional by the shipped branch with no site, are withdrawn too. With the switch off
+# _frame_kind runs as shipped (inv=True).
+# The operator is a closed grammatical class (atu-nlp-wiki 617912b, seam page s197): Quirk-1985 §15.36 p.1094 and §14.20
+# p.1006 - inverted conditionals are introduced only by the operators had, were, should (more rarely could, might);
+# CGEL p.971: "is cannot introduce inverted conditionals" - so Ether 13:10's "are they" is predicate fronting
+# ("blessed are they"), not a conditional. Read on the form (_FJ_INV_OP): the parse lemmatizes should / could / might
+# to themselves, so a lemma key (shall / can / may) would miss them; were is be's only form in the class. And an inverted
+# conditional, unlike a question by inversion (Alma 5:9 "were the bands of death broken"), is followed by its main
+# clause in the same sentence (CGEL pp.96, 970): the governor-after-the-frame test above. 0 = the reading as shipped
 FJ_KIND_WERE_IT_NOT = os.environ.get("SEAM_FJ_KIND_WERE_IT_NOT", "0") == "1"
 FJ_KIND_WERE_IT_NOT_LOG = set()   # (verse, band, shape, frame's first words, the shipped reading): frames read as inverted
 
 
-def _fj_inverted(F, toks, by, kids):
+_FJ_INV_OP = {"had", "were", "should", "could", "might"}   # Quirk §15.36 / §14.20: the inverted conditional's operators
+
+
+def _fj_inverted(F, toks, by, kids, fronted=True):
     """SEAM_FJ_KIND_WERE_IT_NOT: frame F (its words toks, leading connectives out) opens on its finite operator before its
     own subject with no subordinator before that subject - "head" (the operator is F) or "operator" (an aux / cop of F),
-    else None."""
+    the operator one of _FJ_INV_OP, and (fronted) F an advcl whose governor follows its last word; else None."""
     r_ = lambda k: (by[k].deprel or "").split(":")[0]
     f_ = lambda k: (by[k].form or "").lower()
     if not toks:
@@ -6061,33 +6079,36 @@ def _fj_inverted(F, toks, by, kids):
         shape = "operator"
     else:
         return None
-    if f_(t0) in ("having", "being") or (by[t0].upos == "VERB" and f_(t0).endswith("ing")):
-        return None                          # a participle clause, not a finite operator
+    if f_(t0) not in _FJ_INV_OP:
+        return None                          # not an inverted conditional's operator (Ether 13:10's are; a participle)
     subj = [k for k in kids.get(F, []) if r_(k) in ("nsubj", "expl")]
     if not subj or t0 >= min(subj):
         return None
     if any(k < min(subj) and r_(k) in ("mark", "advmod") and (f_(k) in _FJ_MARK or f_(k) in _FJ_NOT) for k in kids.get(F, [])):
         return None                          # the frame's own subordinator opens it
+    if fronted and (r_(F) != "advcl" or not by[F].head or int(by[F].head) not in by or int(by[F].head) <= toks[-1]):
+        return None                          # no fronted advcl: its main predicate does not follow it (Ether 13:10)
     return shape
 
 
 def frame_kind(F, by, kids, span):
     """SEAM_FRAME_JOIN: (kind, reached) of the fronted frame F - _frame_kind's reading, except that under
-    SEAM_FJ_KIND_WERE_IT_NOT an inverted conditional (_fj_inverted) is ('conditional', True) whatever its parse."""
+    SEAM_FJ_KIND_WERE_IT_NOT an inverted conditional (_fj_inverted, a fronted advcl) is ('conditional', True) whatever its
+    parse, and the shipped inversion branch is replaced by that test (a frame it alone read is withdrawn)."""
     if FJ_KIND_WERE_IT_NOT:
         r_ = lambda k: (by[k].deprel or "").split(":")[0]
         toks = [k for k in _fj_words(F, by, kids, span) if not (r_(k) in ("cc", "discourse") and k < F)]
         shape = _fj_inverted(F, toks, by, kids)
-        if shape:
-            was = _frame_kind(F, by, kids, span)
-            if was != ("conditional", True):
-                FJ_KIND_WERE_IT_NOT_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", shape,
-                                             " ".join(by[k].form or "" for k in toks[:6]), f"{was[0]}, {was[1]}"))
-            return "conditional", True
+        now = ("conditional", True) if shape else _frame_kind(F, by, kids, span, inv=False)
+        was = _frame_kind(F, by, kids, span)
+        if was != now:
+            FJ_KIND_WERE_IT_NOT_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", shape or "withdrawn",
+                                         " ".join(by[k].form or "" for k in toks[:6]), f"{was[0]}, {was[1]}"))
+        return now
     return _frame_kind(F, by, kids, span)
 
 
-def _frame_kind(F, by, kids, span):
+def _frame_kind(F, by, kids, span, inv=True):
     """SEAM_FRAME_JOIN: (kind, reached) of the fronted frame F - its own subordinator read in _FJ_MARK, else the free-choice
     pronoun opening it, else a subject-auxiliary inversion (an inverted conditional), else "as much as" heading a clausal
     phrase; anything else is not reached (a participle, a phrase, by + -ing ...)."""
@@ -6116,7 +6137,7 @@ def _frame_kind(F, by, kids, span):
     if toks and f_(toks[0]) in _FJ_FREE:
         return "free-choice", True
     subj = [k for k in kids.get(F, []) if r_(k) in ("nsubj", "expl")]
-    if toks and subj and (r_(toks[0]) in ("aux", "cop") and by[toks[0]].head and int(by[toks[0]].head) == F
+    if inv and toks and subj and (r_(toks[0]) in ("aux", "cop") and by[toks[0]].head and int(by[toks[0]].head) == F
                           or toks[0] == F and by[F].upos == "AUX") and toks[0] < min(subj):
         return "conditional", True       # "had we remained in Jerusalem", "were it not for him", "should he be cut off"
     if toks and f_(toks[0]) == "as" and any(r_(k) == "advcl" and any(r_(m) == "mark" and f_(m) == "as" for m in kids.get(k, []))
@@ -19717,17 +19738,19 @@ def calibrate_fj_kind_were_it_not(get):
     'other, False'), none with it off (the test is live); laid out with the switch on, both bands, the protasis and its main
     clause are v5's one line. Must-finds, the class's other two sites (read already with the switch off: the operator is
     the cop of a nominal head - recorded, not live): Mosiah 29:19 '… their sincere repentance, / they must' and Alma 60:4
-    'were this all we had suffered / we would' are conditional frame sites with the switch on. Kind reading, live: Alma 7:2
-    'were it not that the judgment-seat hath been given …' (the that hangs on the frame after the inverted subject; read
-    'that, False' off) and Alma 1:13 'were we to spare thee' (a to after the inverted subject; read 'purpose' off) are read
-    conditional with the switch on; Alma 7:2's clause trails its predicate (no site either way) and Alma 1:13's site is the
-    same; both lay out the same on and off.
+    'were this all we had suffered / we would' are conditional frame sites with the switch on. Kind reading, live: Alma 1:13
+    'were we to spare thee' (a to after the inverted subject; read 'purpose' off) is read conditional with the switch on, its
+    site and layout the same. Must-nots of the narrowing (atu-method b238680: an inverted conditional is an advcl of a LATER
+    main predicate): Alma 7:2 'were it not that the judgment-seat …' trails its predicate - the shipped reading ('that',
+    False) on and off; Ether 13:10 'blessed are they who dwell therein' - a relative clause hung as advcl:relcl of the
+    earlier 'blessed', read conditional by the shipped inversion branch (live) and withdrawn with the switch on ('other',
+    False, a log row); neither has a site, both lay out the same on and off.
     Must-nots: 2 Ne 1:24 'were it not for him, / we must' and Mormon 4:4 'were it not for that, / the Lamanites' (read in
     gates sec. 48): the same conditional site on and off, no log row, the layout the same on and off, both bands. Questions
     by inversion (FW-PERFORMATIVE: "a direct question by subject-operator inversion") are no frame: Alma 5:9 'were the bands
-    of death broken' (an operator before its subject) and Alma 18:24 'Believest thou that there is a God' (a verb head
-    before its subject with a that-clause - Jacob 2:22's shape) have the inverted shape (so the must-not is live), stand in
-    no fronted-frame relation, and no token of their sentences is a frame site on or off with them as the frame; every site
+    of death broken' and Alma 5:8 'were they destroyed' (the conditional's own operator were before its subject) have the
+    inverted shape with the operator class (_fj_inverted with fronted=False: so the must-not is live), are followed by no
+    main clause they are subordinate to (CGEL pp.96, 970), stand in no fronted-frame relation, and no token of their sentences is a frame site on or off with them as the frame; every site
     there is the same on and off, and the layout the same on and off, both bands."""
     who = "SEAM_FJ_KIND_WERE_IT_NOT"
     on0, band0 = FJ_KIND_WERE_IT_NOT, CURRENT_BAND
@@ -19804,17 +19827,29 @@ def calibrate_fj_kind_were_it_not(get):
             r2_ = site(s2_, end, start, True)
             assert r2_ and r2_[1] == "conditional", \
                 f"calibration: {who} must-find - {bk} {cv} '{end} / {start}' is a conditional frame site ({r2_})"
-        # kind reading, live: Alma 7:2 (trailing; no site) and Alma 1:13 (site unchanged)
-        for bk, cv, words, was in (("alma", (7, 2), "were it not that the", ("that", False)),
-                                   ("alma", (1, 13), "were we to spare", ("purpose", True))):
+        # kind readings: Alma 1:13 (live: purpose off, conditional on; site unchanged); must-nots - Alma 7:2 (a trailing
+        # inverted conditional: no fronted frame, the shipped reading on and off) and Ether 13:10 (atu-method b238680: a
+        # relative clause after its governor 'blessed', its copula before 'they' - the shipped inversion branch reads it
+        # conditional, so the must-not is live; under the switch no fronted advcl, withdrawn, with a log row)
+        for bk, cv, words, was, now, why in (
+                ("alma", (1, 13), "were we to spare", ("purpose", True), ("conditional", True),
+                 "an inverted conditional read before as another kind"),
+                ("alma", (7, 2), "were it not that the", ("that", False), ("that", False),
+                 "a trailing inverted conditional - no fronted frame"),
+                ("ether", (13, 10), "are they who dwell therein", ("conditional", True), ("other", False),
+                 "a relative clause after its governor - no inverted conditional")):
             globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
             l2_, s2_ = get(bk, cv)
             tree_ = next((sp._tree(s) for s in s2_ if " ".join(words.split()[:3]) in " ".join(x.form for x in s)), None)
             assert tree_ is not None, f"calibration: {who} - {bk} {cv} has no '{words}' - re-derive"
             F2_ = head_of(*tree_[:2], words)
-            assert kind(F2_, tree_, False) == was and kind(F2_, tree_, True) == ("conditional", True), \
-                f"calibration: {who} - {bk} {cv} '{words} …' reads {was} off and conditional on " \
+            FJ_KIND_WERE_IT_NOT_LOG.clear()
+            assert kind(F2_, tree_, False) == was and kind(F2_, tree_, True) == now, \
+                f"calibration: {who} - {bk} {cv} '{words} …' ({why}) reads {was} off and {now} on " \
                 f"({kind(F2_, tree_, False)} / {kind(F2_, tree_, True)})"
+            assert (was == now) == (not FJ_KIND_WERE_IT_NOT_LOG) and (
+                    was == now or now[1] or any(r[2] == "withdrawn" for r in FJ_KIND_WERE_IT_NOT_LOG)), \
+                f"calibration: {who} - {bk} {cv} log rows ({sorted(FJ_KIND_WERE_IT_NOT_LOG)})"
             by2_, kids2_, span2_ = tree_
             for k in sorted(by2_):
                 if by2_[k].upos == "PUNCT":
@@ -19827,7 +19862,7 @@ def calibrate_fj_kind_were_it_not(get):
                 assert (a_ or (None,))[:1] == (b_ or (None,))[:1] and (a_ is None) == (b_ is None), \
                     f"calibration: {who} - {bk} {cv}: the site before '{by2_[k].form}' is the same frame on and off " \
                     f"({a_} / {b_})"
-            same_layout(bk, cv, l2_, s2_, "an inverted conditional read before as another kind")
+            same_layout(bk, cv, l2_, s2_, why)
         # must-nots: 2 Ne 1:24 and Mormon 4:4 (read in gates sec. 48)
         for bk, cv, end, start in (("2nephi", (1, 24), "were it not for him", "we must have"),
                                    ("mormon", (4, 4), "were it not for that", "the Lamanites could")):
@@ -19841,7 +19876,7 @@ def calibrate_fj_kind_were_it_not(get):
             same_layout(bk, cv, l2_, s2_, "an inverted conditional read already")
         # must-nots: questions by inversion are no frame
         for bk, cv, words in (("alma", (5, 9), "were the bands of death broken"),
-                              ("alma", (18, 24), "Believest thou that there is")):
+                              ("alma", (5, 8), "were they destroyed")):
             globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
             l2_, s2_ = get(bk, cv)
             tree_ = next((sp._tree(s) for s in s2_ if " ".join(words.split()[:3]) in " ".join(x.form for x in s)), None)
@@ -19849,9 +19884,12 @@ def calibrate_fj_kind_were_it_not(get):
             by2_, kids2_, span2_ = tree_
             Q_ = head_of(by2_, kids2_, words)
             toks_ = [k for k in _fj_words(Q_, by2_, kids2_, span2_) if not (r_(by2_, k) in ("cc", "discourse") and k < Q_)]
-            assert _fj_inverted(Q_, toks_, by2_, kids2_), \
+            assert _fj_inverted(Q_, toks_, by2_, kids2_, fronted=False), \
                 f"calibration: {who} - {bk} {cv}: the question '{words}' must keep its inverted shape (else the must-not " \
                 f"tests nothing) - re-derive"
+            assert not _fj_inverted(Q_, toks_, by2_, kids2_), \
+                f"calibration: {who} must-not - {bk} {cv}: the question '{words}' is no fronted inverted conditional " \
+                f"(no later main clause it is subordinate to)"
             assert r_(by2_, Q_) not in ("advcl", "dislocated", "obl", "advmod"), \
                 f"calibration: {who} must-not - {bk} {cv}: the question '{words}' stands in no fronted-frame relation " \
                 f"({by2_[Q_].deprel})"
@@ -19874,9 +19912,10 @@ def calibrate_fj_kind_were_it_not(get):
     FJ_KIND_WERE_IT_NOT_LOG.clear()
     print(f"calibration: {who} passed - must-find Jacob 2:22 'were it not that … crime, / my heart' (a conditional site on, "
           "none off; v5's one line on, both bands); Mosiah 29:19 and Alma 60:4 conditional sites on (read off too); Alma "
-          "7:2 and Alma 1:13 read conditional on (that / purpose off), sites and layout unchanged; must-not 2 Ne 1:24 and "
-          "Mormon 4:4 (same site on and off, no log row, same layout), questions by inversion Alma 5:9 and Alma 18:24 (no "
-          "frame relation, no site, same layout)")
+          "1:13 read conditional on (purpose off), site and layout unchanged; must-not 2 Ne 1:24 and Mormon 4:4 (same site "
+          "on and off, no log row, same layout), Alma 7:2 (trailing: the shipped reading on and off) and Ether 13:10 (a "
+          "relative clause after its governor: conditional off, withdrawn on; no site, same layout), questions by inversion "
+          "Alma 5:9 and Alma 5:8 (the operator shape, no later main clause, no frame relation, no site, same layout)")
 
 
 _NAMING_LINE_BAR = "[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
