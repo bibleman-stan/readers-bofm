@@ -5311,7 +5311,7 @@ W115A_STACK = []    # (verse, band, reasons) of any seam carrying more than one 
 # No punctuation, no verse list.
 # Not reached: a question or a wish (the floor's ruling names a command), a third-person frame (w188 (a), built separately),
 # a command of three words or more (Mosiah 27:16 'And now I say unto thee, Alma, / go thy way, and seek')
-W186_FLOOR = os.environ.get("SEAM_W186_FLOOR_OVER_PRECEDENCE", "0") == "1"
+W186_FLOOR = True   # shipped 58a3729; flag retired (release train sec. 4, no reach: v5 diff 0) - its calibration toggles this global
 W186_FLOOR_LOG = set()   # (verse, band, frame, "content words", coordinated clause head, verdict) - every imperative + conj site
 
 
