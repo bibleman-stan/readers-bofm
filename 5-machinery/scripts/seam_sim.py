@@ -14069,6 +14069,34 @@ def calibrate_new(get):
         assert r_ and all(any("join-default: a first-person performative" in w for w in x[2]) for x in r_), \
             f"calibration: SEAM_W115A - Alma 37:9 '/ were it not' is a conditional, not a question ({r_})"
         globals()["CURRENT_VERSE"] = None
+        # must-nots (atu-method's overrides-bar triage, 2026-12-07): (1) a performative frame's content clause opened by a
+        # complementizer takes FW-BAR-COMP's indirect-speech join-default (w121 (b): "I say unto you [that] …" joins "with a
+        # heavy weight"; SEAM_W121), never a second weight from this switch - Alma 9:18 'But behold, I say unto you / that if ye
+        # persist in your wickedness that your days shall not be prolonged' (a fronted conditional inside the that-clause); (2) a
+        # backshifted indirect report - 1 Ne 10:9 'And my father said / he should baptize' (should + he); (3) a third-person
+        # frame with declarative content - 1 Ne 13:3 'And he said unto me: / These are the nations'. Each scores the same with
+        # the switch off and on, and stays bound (barred, or under SEAM_W121 weighed under w121 (b))
+        for bk_, cv_, before_, at__ in (("alma", (9, 18), "I say unto you ", "that if ye persist"),
+                                       ("1nephi", (10, 9), "And my father said ", "he should baptize in Bethabara"),
+                                       ("1nephi", (13, 3), "And he said unto me: ", "These are the nations")):
+            lines_, sents_ = get(bk_, cv_)
+            j_ = " ".join(lines_)
+            globals()["CURRENT_VERSE"] = f"{bk_} {cv_[0]}:{cv_[1]}"
+            v_ = Verse([j_], sents_)
+            r_ = at_(before_, at__)
+            globals()["W115A"] = False
+            try:
+                v_ = Verse([j_], sents_)
+                r_off_ = at_(before_, at__)
+            finally:
+                globals()["W115A"] = True
+            globals()["CURRENT_VERSE"] = None
+            assert r_ and r_ == r_off_ and all(bound_(x) and not any("(w115 (a))" in w for w in x[2]) for x in r_), \
+                f"calibration: SEAM_W115A - {bk_} {cv_} '/ {at__}' must be unaffected by the switch and stay bound " \
+                f"(on {r_}; off {r_off_})"
+        print("calibration: SEAM_W115A passed - must-find Alma 5:9 '/ were the bands' (mood); must-nots Alma 9:18 '/ that if ye "
+              "persist' (complementizer: w121 (b)'s, not w115 (a)'s), 1 Ne 10:9 '/ he should baptize' (backshift), 1 Ne 13:3 "
+              "'/ These are the nations' (third-person frame) unchanged by the switch and bound")
     # SEAM_FROM_OBJ, w112 (e): must-finds barred at the from-phrase, must-nots not barred by this bar
     if FROM_OBJ:
         def w112e_at(bk, cv, before, at):
@@ -15091,6 +15119,18 @@ def calibrate_new(get):
                     f"(SEAM_NOUN_APPOS {'on' if na_ else 'off'}; the must-not no longer tests the switch: {off_})"
                 OUTER_WHY.clear()
                 on_ = fr_run("2nephi", (30, 1), "oral", "OUTER_CONTENT2", True)
+                refused_ = any(k_[0] == "2nephi 30:1" and w_.startswith("SEAM_OUTER_CONTENT2: (i)") for k_, w_ in OUTER_WHY.items())
+                if W115A and refused_ and any(x.startswith("For behold, except") for x in on_):
+                    # SEAM_W115A (unshipped) moves the fixture: the live parse fuses the next sentence into 'I would speak unto
+                    # you' ('perish' parataxis>speak), so the speech-frame bar at '/ For behold' becomes w115 (a)'s join-default
+                    # and the line splits there; the part after the content seam then no longer ends on the fronted frame. Frame
+                    # test (i) still fires (asserted: refused_); its layout effect is not visible. No corpus verse holds the shape
+                    # in all four SEAM_NOUN_APPOS x SEAM_W115A states (lane-b w115a-tools/oc2_frame_i_scan.py: 5 verses refused
+                    # by (i), none taken with FIX2 off and refused with it on in every state) - a note for atu-method, not a pass
+                    print(f"calibration note: SEAM_OUTER_CONTENT2 fixture conflict under SEAM_W115A (a finding for atu-method, not a "
+                          f"pass): 2nephi 30:1 opens '/ For behold, except', so '/ that ye are more righteous' stays with FIX2 on "
+                          f"(frame test (i) still refuses the release; SEAM_NOUN_APPOS {'on' if na_ else 'off'}: {on_})")
+                    continue
                 assert not any(x.startswith("that ye are more righteous") for x in on_) and any(
                     k_[0] == "2nephi 30:1" and w_.startswith("SEAM_OUTER_CONTENT2: (i)") for k_, w_ in OUTER_WHY.items()), \
                     f"calibration: SEAM_OUTER_CONTENT2 - 2 Ne 30:1 must refuse '/ that ye are more righteous' by frame test (i) " \
@@ -18119,13 +18159,18 @@ GUARD_BAR_MUST_NOT = [   # a candidate the engine's score bars: the guard never 
 # re-derivation above at e775b67) - with it set back off both give their verdict again. Replaced by '; / and' clause seams
 # of the same veto class whose verdict is the same with SEAM_BAR_NAMING_SCOPE and SEAM_BAR_BOUNDARY each set back off
 # (guard-fixtures-tools/veto_search2.py): Mosiah 9:9 (V2), 2 Ne 3:15 (V6)
+# SEAM_W115A (re-derived 2026-12-07, lane-b w115a): 2 Ne 6:4 'are to come; / wherefore, I will' (V4b) gives 'no-op' under the
+# switch - the parse hangs 'read' on 'I would speak unto you' as parataxis, so the speech-frame bar there becomes w115 (a)'s
+# join-default and the trial's break comes back. Replaced by Alma 7:8 'do not know; / but this much' (V4b, 31 words / 34
+# syllables): a '; / <connective>' clause seam whose verdict is the same with SEAM_W115A, SEAM_BAR_NAMING_SCOPE and
+# SEAM_BAR_BOUNDARY each set back off (lane-b w115a-tools/veto_search_w115a.py); 2 Ne 6:4 keeps its REVIEW V4 row
 GUARD_VETO_FIXTURES = [   # forced trials (no tag joins these): the veto alone must give the verdict
     ("alma 10:17", "of their designs.", "But it came", "VETO V1"),
     ("alma 45:18", "land of Melek.", "And it came", "VETO V1"),
     ("1nephi 10:13", "he said", "it must needs", "VETO V2"),
     ("mosiah 9:9", "manner of fruits;", "and we did", "VETO V2"),
     ("2nephi 6:4", "unto you.", "And I speak", "REVIEW V4"),
-    ("2nephi 6:4", "are to come;", "wherefore, I will", "VETO V4b"),
+    ("alma 7:8", "do not know;", "but this much", "VETO V4b"),
     ("3nephi 1:8", "as one day", "as if there", "VETO V4b"),
     ("2nephi 3:15", "called after me;", "and it shall", "VETO V6"),
     ("1nephi 4:35", "which I spake.", "Now Zoram", "VETO V6")]   # the re-audit's under-fire: must not join
@@ -18447,6 +18492,8 @@ def calibrate_bar_boundary(get):
     (Alma 7:7); and from the first reach's narrowing, the gapped auxiliary "every knee shall bow, / and every tongue confess"
     (Mosiah 27:31), a frame's content hung on it as a conjunct (3 Ne 20:24, Alma 32:22), a frame the parser splits from its
     quote into two sentences (2 Ne 2:1)."""
+    last_wts_ = [[]]            # the weights grammar_bar recorded at the last reason() call (SEAM_W115A's join-default)
+
     def reason(bk, cv, at, band, on):
         globals()["BAR_BOUNDARY"] = on
         globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
@@ -18467,7 +18514,9 @@ def calibrate_bar_boundary(get):
             h_, by_, kids_, _span = _unit_head(s0_, i_)
             t_ = by_[h_]
             gov_ = by_.get(int(t_.head)) if t_.head else None
-            return grammar_bar(w1_, w2_, t_, (t_.deprel or "").split(":")[0], gov_, by_, kids_, i_, [])
+            wts_ = []
+            last_wts_[0] = wts_
+            return grammar_bar(w1_, w2_, t_, (t_.deprel or "").split(":")[0], gov_, by_, kids_, i_, wts_)
         finally:
             globals()["BAR_BOUNDARY"] = BAR_BOUNDARY_ON_ENTRY[0]
             globals()["CURRENT_VERSE"] = None
@@ -18504,6 +18553,12 @@ def calibrate_bar_boundary(get):
                 assert on_ is None, f"calibration: SEAM_BAR_BOUNDARY must-find - {bk} {cv} '/ {at}' ({band}) is licensed ({on_})"
             for name, bk, cv, at, why in nots:
                 on_ = reason(bk, cv, at, band, True)
+                # SEAM_W115A (w115 (a), FW-PERFORMATIVE): a first-person performative frame with no change of mood in its content
+                # is no longer barred - it carries w115 (a)'s ratified join-default (Alma 7:7 'I say unto you / there be', which
+                # SEAM_W115A's own calibration asserts). Under that switch the must-not holds when the seam is weighed under that
+                # join-default: still not released, and never by SEAM_BAR_BOUNDARY
+                if W115A and why == FRAME and on_ is None and any("(w115 (a))" in w for _, w in last_wts_[0]):
+                    continue
                 assert on_ and why in on_, \
                     f"calibration: SEAM_BAR_BOUNDARY must-not ({name}) - {bk} {cv} '/ {at}' ({band}) stays barred by '{why}' ({on_})"
     finally:
@@ -18715,7 +18770,7 @@ def _batch_on():
 def _batch_on_all():
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
