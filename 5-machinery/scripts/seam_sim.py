@@ -220,7 +220,7 @@ PURPOSE_BAR_LOG = []       # (verse, clause head) where the bar meets a purpose 
 # FW-KEEP-JD - a weight, not a bar). Under the switch the line trigger stands aside where the next line's unit head passes the
 # SAME test the advcl branch uses, is_purpose_that (an advcl whose sole subordinator is "that", modal may / might); no new test,
 # no punctuation, no verse list. A content that-clause (a ccomp, or an advcl with should / shall / no modal) keeps the bar
-SPEECHFRAME_PURPOSE = os.environ.get("SEAM_SPEECHFRAME_PURPOSE", "0") == "1"
+SPEECHFRAME_PURPOSE = True   # shipped 7c0b219; flag retired (release train sec. 4) - its calibration toggles this global
 SPEECHFRAME_PURPOSE_LOG = set()   # (verse, band, "frame … / next …", frame verb, clause head, "on the frame" | "elsewhere")
 
 
