@@ -112,12 +112,17 @@
       ]
     },
     "helaman 15:7": {
-      "why": "subject 'faith and repentance' - w185, Stan 2026-12-06 ('the most natural reading' for children and non-native readers)",
+      "why": "subject 'faith and repentance' - w185, Stan 2026-12-06 ('the most natural reading' for children and non-native readers); leadeth 0: subject 'the prophecies ... which are written' - two-way site, most natural for children and non-native readers (w185, Stan 2026-12-06)",
       "verbs": [
         [
           "bringeth",
           0,
           "bring"
+        ],
+        [
+          "leadeth",
+          0,
+          "lead"
         ]
       ]
     },
@@ -201,6 +206,62 @@
           0,
           "corrupt",
           "doth corrupt"
+        ]
+      ]
+    },
+    "2nephi 19:13": {
+      "why": "subject 'the people' - two-way site, most natural for children and non-native readers (w185, Stan 2026-12-06)",
+      "verbs": [
+        [
+          "turneth",
+          0,
+          "turn"
+        ]
+      ]
+    },
+    "2nephi 27:14": {
+      "why": "subject 'as many witnesses as' - two-way site, most natural for children and non-native readers (w185, Stan 2026-12-06)",
+      "verbs": [
+        [
+          "seemeth",
+          0,
+          "seem"
+        ]
+      ]
+    },
+    "mormon 9:34": {
+      "why": "subject 'none other people' - two-way site, most natural for children and non-native readers (w185, Stan 2026-12-06); knoweth 2: subject 'none other people' - two-way site, most natural for children and non-native readers (w185, Stan 2026-12-06)",
+      "verbs": [
+        [
+          "knoweth",
+          1,
+          "know"
+        ],
+        [
+          "knoweth",
+          2,
+          "know"
+        ]
+      ]
+    },
+    "helaman 14:2": {
+      "why": "subject 'five years more' - two-way site, most natural for children and non-native readers (w185, Stan 2026-12-06)",
+      "verbs": [
+        [
+          "cometh",
+          0,
+          "come"
+        ]
+      ]
+    },
+    "1nephi 19:20": {
+      "why": "subject 'workings' - two-way site, most natural for children and non-native readers (w185, Stan 2026-12-06)",
+      "verbs": [
+        [
+          "doth",
+          0,
+          "weary",
+          "doth weary"
         ]
       ]
     }
