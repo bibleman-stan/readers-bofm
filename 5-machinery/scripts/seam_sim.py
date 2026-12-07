@@ -5716,6 +5716,161 @@ def _fj_aictp_main(c, F, by, kids, span):
     return cand[0] if cand else None
 
 
+# SEAM_FRAME_JOIN v2 (atu-method gates sec. 31, ledger 89a8cf0 and 33b2312; unshipped, so revised in place - the default
+# build, FRAME_JOIN off, never reaches any of it). FW-SIZE-OUTER: "a frame never leaves its main clause ... Where no such
+# seam exists, the line stays long and goes to review with its published layout kept"; "A line that holds a frame w98,
+# w106 (f) or w101 (a) joins splits only at a complete-ATU seam outside the frame-clause join, else goes to review with its
+# layout kept (w103 (d))". The sample gate's misfire shapes, each fixed here:
+#   (1) the bound of a line holding a frame join is within_bound's 35 syllables, both ways (the 25-word proxy hid joined
+#       lines past it: 1 Ne 5:10, 12:23, 16:14, Omni 1:18, Alma 11:20, 18:10, 2 Ne 31:7, 4 Ne 1:45) - split_line;
+#   (2) the WHOLE frame joins: a seam inside a frame whose join is on the line is not taken, and an input break inside it
+#       joins (frame_input_join) - never a tail-only join leaving the frame's head on a line that does not close (Alma 9:31,
+#       Jacob 5:75, Alma 57:34, 2 Ne 9:48, Alma 5:26, 1 Ne 3:15, 15:24, Alma 14:8, Mosiah 27:30, Moroni 6:7); the frame plus
+#       its clause is measured, and past the bound it goes to review;
+#   (3) no re-layout cut at a barred seam to get under the bound: within 35 syllables the line is not force-split (Alma
+#       55:26's cut inside the frame, 3 Ne 28:33's "know / that" + a short content clause, w124 (a)) - split_line;
+#   (4) a frame that may trail the clause before it (Alma 11:20's because-clause) is no forward join: review (_fj_trails);
+#   (5) fronted except / unless / save frames are out (FW-KEEP-JD: "Other fronted clause types (where, save, since) are not
+#       ruled"; atu-nlp-wiki w181, a stub; m41) - _fj_exceptive. SEAM_BAR_COMP_FIX's shipped frame join is not touched.
+_FJ_EXCEPTIVE = {"except", "unless", "save"}
+# measurement only, never a publish (atu-method 2026-12-06: the F-except record for a w181 ruling): 1 lets the fronted
+# except / unless frames join as before fix (5) - ruling (4)'s conditional reading - so their reach can be listed
+FRAME_JOIN_EXCEPT = os.environ.get("SEAM_FRAME_JOIN_EXCEPT", "0") == "1"
+FRAME_EXCEPT = set()    # (verse, band, word): a fronted except / unless / save frame - out of the switch (not joined)
+FRAME_TRAIL = set()     # (verse, band, frame words): a frame that may trail the clause before it - review, layout kept
+FRAME_WHOLE = set()     # (verse, band, offset): a seam inside a frame whose join is on the line - not taken (whole frame)
+FRAME_BOUND = set()     # (verse, band, within): a span holding a frame join, measured by within_bound
+FRAME_INFRAME_INPUT = set()   # (verse, break shown): an input break inside a frame, joined with the frame (whole frame)
+
+
+def _fj_exceptive(F, by, kids):
+    """SEAM_FRAME_JOIN v2 (5): the subordinator of frame F (its first mark / advmod / case before it) is except, unless or
+    save - the fronted exceptive frames the canon has not ruled (w181)."""
+    subs = sorted(k for k in kids.get(F, []) if k < F and (by[k].deprel or "").split(":")[0] in ("mark", "advmod", "case"))
+    w = (by[subs[0]].form or "").lower() if subs else ""
+    return w if w in _FJ_EXCEPTIVE else ""
+
+
+def _fj_trails(F, c, by, kids, span):
+    """SEAM_FRAME_JOIN v2 (4): frame F may trail the clause before it rather than front its main clause c. The frame stands
+    between two clause openings with nothing to tie it to either: c is a coordinate or paratactic clause (conj, parataxis)
+    of a predicate before the frame that is no speech verb; no coordinator or connective opens the frame (of c's own or the
+    frame's), and the word just before the frame belongs to that earlier predicate's clause; and after the frame c re-opens
+    with a connective adverb of its own before its subject and verb. Alma 11:20: "it was for the sole purpose to get gain,
+    because they received their wages according to their employ, therefore, they did stir up the people" - the
+    because-clause hangs on "stir", but "therefore" re-opens that clause, and the because-clause can as well close the clause
+    before it. Ambiguous attachment: review, not a forward join. ("Now the work of justice could not be destroyed; if so,
+    God would cease to be God", Alma 42:13: no adverb re-opens the clause - the frame fronts it.)"""
+    r_ = lambda k: (by[k].deprel or "").split(":")[0]
+    if r_(c) not in ("conj", "parataxis") or not by[c].head or int(by[c].head) not in by:
+        return False
+    h = int(by[c].head)
+    toks = [k for k in range(span[F][0], span[F][1] + 1) if k in by and by[k].upos != "PUNCT"]
+    if not toks or h >= toks[0] or (by[h].lemma or "").lower() in SPEECH_VERBS:
+        return False
+    f0, last = toks[0], toks[-1]
+    if any(r_(k) in ("cc", "discourse") for k in toks if k < F):
+        return False                       # a coordinator or discourse word opens the frame ("and if", "yea, if")
+    if any(x != F and span[x][0] < f0 for x in kids.get(c, []) if by[x].upos != "PUNCT"):
+        return False                       # c's own connective, subject or adverb opens before the frame
+    prev = max((k for k in by if k < f0 and by[k].upos != "PUNCT"), default=None)
+    if prev is None or not (prev == h or h in _ancestors(prev, by)):
+        return False
+    # the connective is one of w79 (1)'s lone conjuncts (LONE_CONJ, the canon's closed list of conjunctive adverbs) - not
+    # "then", the frame's own apodosis marker ("if ..., then ..."), nor an adverb of another kind ("surely", "how", "so")
+    core = [x for x in kids.get(c, []) if x > last and r_(x) in ("nsubj", "csubj", "expl", "aux", "cop")]
+    lim = min(core + [c])
+    return any(last < x < lim and r_(x) == "advmod" and (by[x].form or "").lower() in LONE_CONJ - {"then"}
+               for x in kids.get(c, []))
+
+
+def _fj_frames(v):
+    """SEAM_FRAME_JOIN v2: the verse's frames that join a main clause - {(id(sent), F): (first token offset, last token
+    offset, {offsets of the frame's join sites})}, and {offset: (id(sent), F)} for every join site - read once per
+    Verse from frame_join_site at every token (its whether log and AICTP log are left as the scoring leaves them)."""
+    if getattr(v, "_fj", None) is not None:
+        return v._fj
+    keep = (set(FRAME_WHETHER), set(FRAME_AICTP_LOG))
+    frames, sites = {}, {}
+    try:
+        for s in v.sents:
+            by, kids, span = sp._tree(s)
+            for k in sorted(by):
+                if by[k].upos == "PUNCT" or id(by[k]) not in v.off:
+                    continue
+                hit = frame_join_site(k, by, kids, span)
+                if not hit:
+                    continue
+                F = hit[0]
+                ft = [j for j in range(span[F][0], span[F][1] + 1) if j in by and by[j].upos != "PUNCT" and id(by[j]) in v.off]
+                if not ft:
+                    continue
+                key = (id(s), F)
+                if key not in frames:
+                    frames[key] = (v.off[id(by[ft[0]])], v.off[id(by[ft[-1]])], set())
+                frames[key][2].add(v.off[id(by[k])])
+                sites[v.off[id(by[k])]] = key
+    finally:
+        FRAME_WHETHER.clear(); FRAME_WHETHER.update(keep[0])
+        FRAME_AICTP_LOG.clear(); FRAME_AICTP_LOG.update(keep[1])
+    v._fj = (frames, sites)
+    return v._fj
+
+
+def _fj_span(v, a, b):
+    """SEAM_FRAME_JOIN v2: the frames whose join lies on the span [a, b) - a join site strictly inside it."""
+    frames, sites = _fj_frames(v)
+    return {key for o, key in sites.items() if a < o < b}
+
+
+def _fj_formula_far(c, F, by, kids, span):
+    """SEAM_FRAME_JOIN v2: the formula ("it came / shall come to pass") governing c stands before frame F with another
+    clause's predicate between them (a verb, or an auxiliary heading its own clause; not the formula's words, not F's own)
+    - F is no circumstance of the clause the formula introduces (w100 (a))."""
+    f_ = lambda k: (by[k].form or "").lower()
+    h = int(by[c].head) if by[c].head else 0
+    fv = None
+    for _ in range(3):
+        if h not in by:
+            break
+        if f_(h) in ("came", "come", "cometh"):
+            fv = h
+            break
+        h = int(by[h].head) if by[h].head else 0
+    toks = [k for k in range(span[F][0], span[F][1] + 1) if k in by and by[k].upos != "PUNCT"]
+    if fv is None or not toks:
+        return False
+    sub = set(_sub_ids(F, kids))
+    return any(by[k].upos in ("VERB", "AUX") and (by[k].deprel or "").split(":")[0] not in ("aux", "cop")
+               and f_(k) not in ("pass", "come", "came", "cometh") and k not in sub
+               for k in range(fv + 1, toks[0]) if k in by)
+
+
+def _fj_content_on_line(v, s, i, o, b):
+    """SEAM_FRAME_JOIN v2 (3): where the seam at token i (offset o) opens a content clause on its own that / whether / if -
+    the ccomp of a speech or core thought verb (SPEECH_VERBS, OC2_THOUGHT: the governors FW-BAR-COMP's w121 (b) / w124 (a)
+    name) - the clause's words on the line [o, b); else None."""
+    by, kids, _span = sp._tree(s)
+    t0 = by.get(i)
+    if t0 is None or (t0.deprel or "") != "mark" or (t0.form or "").lower() not in ("that", "whether", "if") \
+            or not t0.head or int(t0.head) not in by:
+        return None
+    t = by[int(t0.head)]
+    if (t.deprel or "").split(":")[0] != "ccomp" or not t.head or int(t.head) not in by:
+        return None
+    gov = by[int(t.head)]
+    if gov.upos != "VERB" or (gov.lemma or "").lower() not in (SPEECH_VERBS | OC2_THOUGHT):
+        return None
+    ids = set(_sub_ids(int(t.id), kids))
+    return sum(1 for x in v.toks(o, b) if x.upos != "PUNCT" and any(x is y for y in s) and x.id and int(x.id) in ids)
+
+
+def _fj_inside(v, o, keys):
+    """SEAM_FRAME_JOIN v2 (2): the seam at offset o is inside one of these frames (after its first word, up to its last)."""
+    frames = _fj_frames(v)[0]
+    return any(frames[k][0] < o <= frames[k][1] for k in keys)
+
+
 def frame_join_site(i, by, kids, span):
     """SEAM_FRAME_JOIN: (frame F, kind, after-the-formula) when the break before token i falls between a fronted frame the
     canon joins and the predicate it hangs on, else None. The frame stands wholly before the break; its predicate follows
@@ -5762,7 +5917,22 @@ def frame_join_site(i, by, kids, span):
             # parse hanging it as an advcl is a parse class (logged), and its verse goes to review, published lines kept
             FRAME_WHETHER.add((CURRENT_VERSE or "", CURRENT_BAND or "", (by[c].lemma or by[c].form or "").lower()))
             continue
+        if aictp and not reached and _fj_formula_far(c, F, by, kids, span):
+            # v2: w100 (a) reaches "any circumstance after And it came to pass" of the clause the formula introduces - not a
+            # piece past another clause the formula already introduced (Mosiah 18:30's series topic after "all this was done
+            # in Mormon"; Ether 10:17's "away" three clauses on). A frame reached on its own subordinator still joins (B-D)
+            aictp = False
         if not reached and not aictp:
+            continue
+        if _fj_exceptive(F, by, kids):
+            # v2 (5): a fronted except / unless / save frame is out of the switch pending w181 (FW-KEEP-JD: "not ruled")
+            FRAME_EXCEPT.add((CURRENT_VERSE or "", CURRENT_BAND or "", _fj_exceptive(F, by, kids)))
+            if not FRAME_JOIN_EXCEPT:
+                continue
+        if not aictp and _fj_trails(F, c, by, kids, span):
+            # v2 (4): the frame may trail the clause before it - no forward join; the verse goes to review, layout kept
+            FRAME_TRAIL.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                             " ".join(by[k].form or "" for k in range(span[F][0], span[F][1] + 1) if k in by)[:60]))
             continue
         clausal = lambda k: any(r_(j) in ("advcl", "acl", "ccomp", "csubj", "parataxis") or r_(j) == "mark"
                                 for j in range(span[k][0], span[k][1] + 1) if j in by and j != k) or by[k].upos in ("VERB", "AUX")
@@ -5775,7 +5945,7 @@ def frame_join_site(i, by, kids, span):
                 # before the frame: connectives, an address and other frames only (the clause began before the frame: an
                 # interposed, not a fronted, frame)
                 if r_(x) in _D3B_CONNECT or r_(x) in ("vocative", "obl", "advmod", "advcl", "dislocated"):
-                    if r_(x) == "dislocated" and not frame_kind(x, by, kids, span)[1]:
+                    if r_(x) == "dislocated" and (not frame_kind(x, by, kids, span)[1] or _fj_exceptive(x, by, kids)):
                         ok = False
                     continue
                 ok = False
@@ -5785,7 +5955,8 @@ def frame_join_site(i, by, kids, span):
                     continue
                 if r_(x) in ("obl", "advmod") and not clausal(x):
                     continue
-                if r_(x) in ("advcl", "dislocated", "obl", "advmod") and (frame_kind(x, by, kids, span)[1] or aictp):
+                if r_(x) in ("advcl", "dislocated", "obl", "advmod") and ((frame_kind(x, by, kids, span)[1]
+                                                                          and not _fj_exceptive(x, by, kids)) or aictp):
                     continue
                 ok = False                 # an interrupting piece (2 Ne 9:16)
             if not ok:
@@ -5808,6 +5979,7 @@ def frame_input_join(lines, sents):
     if len(lines) < 2:
         return lines
     v = Verse(lines, sents)
+    frames, sites = _fj_frames(v)          # v2 (2): the whole frame joins - an input break inside it joins too
     out, acc = [lines[0]], len(al(lines[0]))
     for ln in lines[1:]:
         hit = None
@@ -5818,9 +5990,13 @@ def frame_input_join(lines, sents):
                 if any(id(x) in v.off and v.off[id(x)] < acc for x in s):
                     hit = frame_join_site(int(tok.id), by, kids, span)
                 break
+        inside = not hit and _fj_inside(v, acc, frames)
         acc += len(al(ln))
         if hit:
             FRAME_JOIN_INPUT.add((CURRENT_VERSE, hit[1], out[-1][-40:] + " / " + ln[:40]))
+            out[-1] = out[-1] + " " + ln
+        elif inside:
+            FRAME_INFRAME_INPUT.add((CURRENT_VERSE, out[-1][-40:] + " / " + ln[:40]))
             out[-1] = out[-1] + " " + ln
         else:
             out.append(ln)
@@ -8237,6 +8413,18 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             p = None
         elif p is None:
             p = BANDS[band][-1][1]
+    # SEAM_FRAME_JOIN v2 (gates sec. 31 (1), (3); FW-SIZE-OUTER): a span holding a frame join is measured by within_bound,
+    # both ways - past 35 syllables it is past the bound (whatever its words: the proxy hid 1 Ne 5:10's 36), within them it
+    # keeps the top pressure and is never force-split (3 Ne 28:33's "know / that", a re-layout cut to get under the proxy)
+    fj_keys = _fj_span(v, a, b) if FRAME_JOIN else set()
+    fj_past = False
+    if fj_keys:
+        fj_past = not within_bound(span_words)
+        FRAME_BOUND.add((CURRENT_VERSE, CURRENT_BAND, not fj_past))
+        if fj_past:
+            p = None
+        elif p is None:
+            p = BANDS[band][-1][1]
     # SEAM_W102: past the bound only above 35 syllables; a line within it keeps the top pressure, never a forced split
     w102_review = False
     w102_past = False
@@ -8266,6 +8454,7 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     # proxy but within 35 syllables keeps the proxy's forced split (the interim W102 (B) departure - Stan's Mosiah 18:9 line,
     # 26 words / 31 syllables, splits "…ye may be in, / even until death" only so)
     outer_past = OUTER_ATU and p is None and line_syllables(span_words) > W102_SYL
+    outer_past = outer_past or fj_past       # v2 (1): a frame line past 35 syllables takes FW-SIZE-OUTER's complete-ATU rule
     # SEAM_W156 (w156 (b)): a line within the bound (35 syllables) that holds a degree correlative - its degree word and a
     # seam inside the pair both in the line - is not force-split by the 25-word proxy: it keeps the top pressure, so the
     # pair's join weight holds and the line's other seams are still weighed (Hel 6:17, 29 words / 33 syllables)
@@ -8293,6 +8482,15 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             continue
         if sa_under and "S-a" not in tys:
             continue
+        if fj_keys and _fj_inside(v, o, fj_keys):
+            # SEAM_FRAME_JOIN v2 (2): the whole frame joins its main clause - no seam inside a frame whose join is on this
+            # line (never a tail-only join; Alma 55:26's re-layout cut inside the frame)
+            FRAME_WHOLE.add((CURRENT_VERSE, CURRENT_BAND, o))
+            continue
+        if fj_past and _fj_frames(v)[1].get(o) in fj_keys:
+            # v2 (1): past the bound the line splits only at a complete-ATU seam OUTSIDE the frame-clause join (FW-SIZE-OUTER)
+            OUTER_SHUT.add((CURRENT_VERSE, CURRENT_BAND, o))
+            continue
         frame_end = False
         if AICTP_JOIN:
             left_w = [x.form.lower() for x in v.toks(a, o) if x.upos != "PUNCT"]
@@ -8307,6 +8505,20 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         sc, rank, why = score(v, a, o, b, tys, s, i)
         if sc is None:
             continue
+        if fj_past:
+            # SEAM_FRAME_JOIN v2 (3): a frame line past the bound is not brought under it by a cut at a seam FW-BAR-COMP
+            # keeps joined - "a short one joins its frame" (w124 (a), w121 (b)); only a long content clause "may release at
+            # its that" (3 Ne 28:33 "know / that these things must surely come"). Short is the clause measure W121_CLAUSELEN
+            # reads (JD_ONSET words of the clause on the line, [ours]), whether the seam carries w124's / w121's join-default
+            # or SEAM_OUTER_CONTENT's release of the same content clause (which runs first past the bound)
+            cl_ = clause_on_line(v, s, o, b, why) if any(
+                w.startswith("join-default:") and ("(w124 (a)" in w or "(w121 (b)" in w) for w in why) else None
+            if cl_ is None:
+                cl_ = _fj_content_on_line(v, s, i, o, b)
+            if cl_ is not None and cl_ <= JD_ONSET:
+                OUTER_SHUT.add((CURRENT_VERSE, CURRENT_BAND, o))
+                OUTER_WHY[(CURRENT_VERSE, CURRENT_BAND, o)] = "SEAM_FRAME_JOIN v2: a short content clause joins its frame"
+                continue
         # SEAM_BAR_COMP_FIX: a frame's seam inside a complement (bcf_frame_join) is not released by length below the canon's
         # bound (FW-KEEP-JD: "not released by length below the outer bound"), so the 25-word proxy's forced split, an interim
         # departure within 35 syllables, does not take it - as the complement-cut bar it replaces did not (Mosiah 29:13 "if this
@@ -11510,6 +11722,11 @@ def m107_split(v, out):
                 continue
             if score(v, base, o, b, tys, s, i)[0] is None:
                 continue
+            if FRAME_JOIN and _fj_inside(v, o, _fj_span(v, base, b)):
+                # SEAM_FRAME_JOIN v2 (2): the whole frame joins its main clause - no m107 split inside a joined frame
+                # (1 Ne 15:24 "and whoso would hearken unto the word of God, / and would hold fast unto it, they would")
+                FRAME_WHOLE.add((CURRENT_VERSE, CURRENT_BAND, o))
+                continue
             spl = sp_split(cur, o - base)
             if spl is None:
                 continue
@@ -11664,6 +11881,9 @@ def _w84_apply(v, out, starts, total, seams, join, s_):
         c = [(ty, s2, i2) for oo, ty, s2, i2 in v.cands if oo == o]
         if not c or score(v, a, o, b, *c[0])[0] is None:
             return None
+        if FRAME_JOIN and _fj_inside(v, o, _fj_span(v, a, b)):
+            FRAME_WHOLE.add((CURRENT_VERSE, CURRENT_BAND, o))
+            return None                 # SEAM_FRAME_JOIN v2 (2): no member split inside a joined frame
         left, right = _split_text_at(res[j], o - a)
         if not left or not right:
             return None
@@ -13144,7 +13364,13 @@ def calibrate_new(get):
         for bk_, cv_, start_ in (("alma", (58, 15), "and kill us"), ("alma", (44, 14), "and depart with a covenant of peace"),
                                  ("mormon", (5, 24), "and tear you in pieces")):
             for band_ in sorted(M107_BANDS):
+                OUTER_REVIEW.discard((f"{bk_} {cv_[0]}:{cv_[1]}", band_))
                 L_ = sim3_(bk_, cv_, band_)
+                if FRAME_JOIN and (f"{bk_} {cv_[0]}:{cv_[1]}", band_) in OUTER_REVIEW:
+                    # SEAM_FRAME_JOIN v2 (gates sec. 31 (1), (2)): the pair stands inside a fronted frame whose whole frame
+                    # plus clause is past the bound - no seam inside the frame-clause join is cut (FW-SIZE-OUTER), so the
+                    # verse goes to review with its published layout (the size split) kept (Alma 58:15's when-frame)
+                    continue
                 assert any(x.startswith(start_) for x in L_), f"calibration: SEAM_M107_SPLIT / w141 - {bk_} {cv_} must split on size '/ {start_}' ({band_}: {L_})"
         # FW-WT-SHAREDAUX's pairs keep their join, the switch on or off (Mosiah 18:10 Stan's, Mosiah 27:7)
         for bk_, cv_ in (("mosiah", (18, 10)), ("mosiah", (27, 7))):
@@ -13638,6 +13864,19 @@ def calibrate_new(get):
                                            "and the bad")}.items():
             bk_, c_ = ref_.split()
             out_, _rv = sim_(bk_, tuple(int(n) for n in c_.split(":")), band_)
+            if ref_ == "3nephi 28:3":
+                # class M119_SITE_MUSTNOT_TOO_WIDE (atu-method gates sec. 31): gate sec. 17 ruled only this verse's m119
+                # reason break, "Blessed are ye / because ye desired this thing of me", so the must-not is that break alone.
+                # The lenses ACCEPTed SEAM_FRAME_JOIN's "after that ye are seventy and two years old + ye shall come" (w106 (f))
+                k_ = next((n for n, x in enumerate(out_) if x.startswith("because ye desired")), None)
+                assert k_ and out_[k_ - 1].rstrip(",;:.") .endswith("Blessed are ye"), \
+                    f"calibration: M119_SITE_REASON_JOIN must-not - 3nephi 28:3 ({band_}) must keep its reason break " \
+                    f"'Blessed are ye / because ye desired' ({out_})"
+                continue
+            if FRAME_JOIN and (_rv or sim_(bk_, tuple(int(n) for n in c_.split(":")), "oral")[1]):
+                # SEAM_FRAME_JOIN v2 (gates sec. 31 (2)): the verse goes to review - its whole frame plus clause is past the
+                # bound (Jacob 5:75's because-frame) - so publish keeps its published, gated layout (review-held.txt)
+                continue
             assert tuple(" ".join(x.split()[:3]) for x in out_) == starts_, \
                 f"calibration: M119_SITE_REASON_JOIN must-not - {ref_} ({band_}) must keep its gated layout ({out_})"
         globals()["M119_SITE"] = True
@@ -14318,8 +14557,11 @@ def calibrate_new(get):
             key_ = f"{bk} {cv[0]}:{cv[1]}"
             assert any(r[0] == key_ and r[2] == shape for r in BAR_COMP_FIX_LOG), \
                 f"calibration: SEAM_BAR_COMP_FIX - {key_} must stand aside as '{shape}' ({sorted(BAR_COMP_FIX_LOG)})"
-            assert all((BCF_FJ_TAG in x[1][2] and any(w.startswith("join-default: a fronted frame joins its main clause inside")
-                                                      for w in x[1][2])) == frame for x in on_), \
+            # (SEAM_FRAME_JOIN on: frame_join_site types the seam first, so the frame join-default holds it under the frame
+            # rule's own name, FRAME_JD - bcf_frame_join reads only a seam frame_join_site does not)
+            assert all(((BCF_FJ_TAG in x[1][2] and any(w.startswith("join-default: a fronted frame joins its main clause inside")
+                                                       for w in x[1][2])) or (FRAME_JOIN and FRAME_JD_TAG in x[1][2])) == frame
+                       for x in on_), \
                 f"calibration: SEAM_BAR_COMP_FIX - {key_} '/ {before}': the frame join-default must {'' if frame else 'not '}" \
                 f"hold the seam ({on_})"
         # the forced split in the 25-word proxy band (within 35 syllables) does not take the frame's seam the bar held: Mosiah
@@ -16485,17 +16727,17 @@ def calibrate_new(get):
         # (nor Hel 14:26 "; for he said unto me": the speech-frame bar reads the reason advcl as what "spoken" says)
         # Mosiah 12:8 splits on size in the default run too; 1 Ne 2:3 (silent, 20 words) discriminates: the default's
         # bare S-a scores 3 + 1 < 5 there and joins "unto the word of the Lord, / wherefore he did as the Lord commanded"
-        # SEAM_FRAME_JOIN: Mosiah 12:8's "except they repent" is a fronted conditional frame (atu-method's ruling (4) on the
-        # frame batch, 2026-12-06: an except / unless clause with its own subject and verb, w101 (a)) after "it shall come to
-        # pass" (w98 (2)) - it joins "I will utterly destroy"; the S-a default no longer reaches that seam
-        cases = ([] if FRAME_JOIN else [("mosiah", (12, 8), "I will utterly destroy", BANDS)]) + \
-                [("1nephi", (2, 3), "wherefore he did as the Lord", ["silent"])]
+        # SEAM_FRAME_JOIN v2 (atu-method gates sec. 31 (5), ledger 33b2312): Mosiah 12:8's "except they repent" is a fronted
+        # except-frame - out of the switch pending atu-nlp-wiki w181 (FW-KEEP-JD: "Other fronted clause types (where, save,
+        # since) are not ruled"; ruling (4)'s conditional reading of except / unless is withdrawn), so the S-a default's
+        # must-find holds with the switch on as off, and the frame join never takes the seam
+        cases = [("mosiah", (12, 8), "I will utterly destroy", BANDS), ("1nephi", (2, 3), "wherefore he did as the Lord", ["silent"])]
         if FRAME_JOIN:
             globals()["CURRENT_VERSE"] = "mosiah 12:8"
             for band in BANDS:
                 out = simulate(*get("mosiah", (12, 8)), band)[0]
-                assert any("except they repent I will utterly destroy" in ln for ln in out), \
-                    f"calibration: SEAM_FRAME_JOIN - Mosiah 12:8's except-frame joins its clause ({band}: {out})"
+                assert not any("except they repent I will utterly destroy" in ln for ln in out), \
+                    f"calibration: SEAM_FRAME_JOIN v2 must-not - Mosiah 12:8's except-frame does not join ({band}: {out})"
         if SA_ON("sent"):
             cases.append(("mormon", (2, 9), "And behold, I withstood him", BANDS))
         for bk, cv, start, bands in cases:
@@ -17004,6 +17246,7 @@ def calibrate_new(get):
                                  ("mosiah", (27, 26), "do", ("conditional", True))):
             got_ = kind_at(bk, cv, hf)
             assert got_ == want, f"calibration: SEAM_FRAME_JOIN frame_kind {bk} {cv} '{hf}' = {got_}, not {want}"
+        calibrate_frame_join_v2(get, fj_lines, site_at)
     # SEAM_SYLLABLE_BOUND (OUTER_BOUND_WORD_PROXY; FW-SIZE-OUTER): no forced split within 35 syllables. Must-finds: 1 Ne 7:12's
     # 27-word / 33-syllable line keeps "for the children of men" (a forced S-h at the proxy); 1 Ne 6:6 (35 syllables, exactly
     # the bound) stays one line (pinned anyway). Must-not: Ether 1:43's 30-syllable line gets no past-bound treatment - no
@@ -17236,6 +17479,105 @@ def _relayout(lines, offs):
         assert spl is not None, f"_relayout: no word boundary at {o}"
         out.append(spl[0]); cur, base = spl[1], o
     return out + [cur]
+
+
+def calibrate_frame_join_v2(get, fj_lines, site_at):
+    """SEAM_FRAME_JOIN v2 (atu-method gates sec. 31, ledgers 89a8cf0 and 33b2312). Every misfire shape the sample gate
+    listed is a must-not with its outcome - review (published layout kept), no join, a split at a complete-ATU seam outside
+    the frame-clause join, or (shape 2 within the bound) the whole frame joined; the must-finds are Stan's 1 Ne 8:7 and
+    10:3 lines (the engine's own layout, pins ignored: seam_sim's output is pre-pin, and each is also laid out from its
+    pre-pin input with the frame-clause break re-opened), 1 Ne 11:7's later line, and the gate's accepted joins (3 Ne
+    28:3, and inside a speech's content clause 1 Ne 7:15, 2 Ne 32:2). Invariant on each: a line holding a frame join holds
+    the whole frame, and is within the bound unless the verse goes to review."""
+    def run(bk, cv, band="oral", lines=None):
+        tag = f"{bk} {cv[0]}:{cv[1]}"
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = tag
+        for S_ in (OUTER_REVIEW, FRAME_TRAIL):
+            S_.difference_update({r for r in S_ if r[0] == tag})
+        lines_, sents_ = get(bk, cv)
+        try:
+            out = [x.strip() for x in simulate(list(lines if lines is not None else lines_), sents_, band)[0]]
+            rv = any(r[0] == tag and r[1] == band for r in OUTER_REVIEW)
+            tr = any(r[0] == tag and r[1] == band for r in FRAME_TRAIL)
+            v = Verse(out, sents_)
+            frames, _sites = _fj_frames(v)
+            acc = 0
+            for ln in out:
+                a_, b_ = acc, acc + len(al(ln)); acc = b_
+                for key in _fj_span(v, a_, b_):
+                    assert frames[key][0] >= a_, \
+                        f"calibration: SEAM_FRAME_JOIN v2 - {tag} ({band}) line '{ln}' holds a frame join without its head (tail-only)"
+                    assert rv or tr or within_bound(ln.split()), \
+                        f"calibration: SEAM_FRAME_JOIN v2 - {tag} ({band}) frame line past the bound, not in review: '{ln}'"
+        finally:
+            globals()["CURRENT_VERSE"] = None
+        return out, rv, tr
+    # (1) the syllable bound; (2) past the bound, whole frame + clause; (3) no barred re-layout cut: review
+    for bk, cv in (("1nephi", (16, 14)), ("omni", (1, 18)), ("4nephi", (1, 45)), ("1nephi", (12, 23)), ("alma", (18, 10)),
+                   ("2nephi", (31, 7)), ("jacob", (5, 75)), ("2nephi", (9, 48)), ("alma", (5, 26)), ("mosiah", (27, 30)),
+                   ("moroni", (6, 7)), ("alma", (55, 26)), ("3nephi", (28, 33))):
+        out, rv, _tr = run(bk, cv)
+        assert rv, f"calibration: SEAM_FRAME_JOIN v2 must-not - {bk} {cv} goes to review (published layout kept) ({out})"
+    # (1) past 35, a split at a complete-ATU seam outside the frame-clause join: 1 Ne 5:10's clause-final relative, as
+    # 1 Ne 22:8 and Alma 14:18 split at the same seam type
+    for bk, cv, ln_ in (("1nephi", (5, 10), "which were engraven upon the plates of brass,"),
+                        ("1nephi", (22, 8), "which shall be of great worth unto our seed;"),
+                        ("alma", (14, 18), "who were of the profession of Nehor;")):
+        out, rv, _tr = run(bk, cv)
+        assert not rv and ln_ in out, f"calibration: SEAM_FRAME_JOIN v2 - {bk} {cv} splits at its relative ({out})"
+    # (2) below the bound the whole frame joins its main clause, its in-frame break removed (never a tail-only join)
+    for bk, cv, ph in (("alma", (9, 31), "when I, Alma, had spoken these words, behold, the people were wroth with me"),
+                       ("alma", (57, 34), "when they had fled and we could not overtake them, we took our march"),
+                       ("1nephi", (3, 15), "As the Lord liveth, and as we live, we will not go down"),
+                       ("1nephi", (15, 24), "and whoso would hearken unto the word of God, and would hold fast unto it, they"),
+                       ("alma", (14, 8), "and whosoever believed or had been taught to believe in the word of God they caused")):
+        out, rv, _tr = run(bk, cv)
+        assert not rv and any(ph in x for x in out), \
+            f"calibration: SEAM_FRAME_JOIN v2 - {bk} {cv} joins the whole frame to its clause ({out})"
+    # (4) a frame that may trail the clause before it: review, no forward join (Alma 11:20)
+    out, rv, tr = run("alma", (11, 20))
+    assert tr and any(x.startswith("therefore, they did stir up") for x in out), \
+        f"calibration: SEAM_FRAME_JOIN v2 must-not - Alma 11:20's because-clause is no forward join; review ({out})"
+    # (5) fronted except / unless / save frames are out (w181): Mosiah 11:20, Alma 42:13 (except) and Mosiah 27:26 (unless)
+    for bk, cv, prev, form, w_ in (("mosiah", (11, 20), "repent", "i", "except"), ("alma", (42, 13), "conditions", "mercy", "except"),
+                                   ("mosiah", (27, 26), "this", "they", "unless")):
+        FRAME_EXCEPT.clear()
+        globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+        assert not site_at(bk, cv, prev, form), f"calibration: SEAM_FRAME_JOIN v2 must-not - {bk} {cv} '{prev} / {form}' ({w_})"
+        assert any(r[2] == w_ for r in FRAME_EXCEPT), f"calibration: SEAM_FRAME_JOIN v2 - {bk} {cv}'s {w_}-frame is logged"
+        globals()["CURRENT_VERSE"] = None
+        out, _rv, _tr = run(bk, cv)
+        assert not any(re.search(rf"\b{prev} {form}\b", re.sub(r"[^\w ]", "", x).lower()) for x in out), \
+            f"calibration: SEAM_FRAME_JOIN v2 must-not - {bk} {cv}'s {w_}-frame does not join its clause ({out})"
+    FRAME_EXCEPT.clear()
+    # must-finds: Stan's pinned lines from the engine's own layout (pins ignored), from the live input and from the
+    # pre-pin input with the frame-clause break re-opened
+    for bk, cv, stan_, cut_ in (
+            ("1nephi", (8, 7), "And it came to pass that as I followed him I beheld myself that I was in a dark and dreary waste.",
+             "I beheld myself"),
+            ("1nephi", (10, 3), "and after they should be brought back out of captivity they should possess again the land of their "
+                                "inheritance.", "they should possess")):
+        lines_, _s = get(bk, cv)
+        pre_ = []
+        for x in lines_:
+            # the input seam_sim reads (sp.published: the pre-pin assembled lines) with the frame-clause break opened
+            pre_ += [x[:x.index(cut_)].rstrip(), x[x.index(cut_):]] if cut_ in x and not x.startswith(cut_) else [x]
+        assert pre_ != list(lines_), f"calibration: SEAM_FRAME_JOIN v2 - {bk} {cv}'s pre-pin input was not built ({lines_})"
+        for src_ in (None, pre_):
+            out, _rv, _tr = run(bk, cv, lines=src_)
+            assert stan_ in out, f"calibration: SEAM_FRAME_JOIN v2 must-find - {bk} {cv} keeps Stan's line '{stan_}' ({out})"
+    for bk, cv, ln_ in (("1nephi", (11, 7), "and after ye have witnessed him ye shall bear record that it is the Son of God."),
+                        ("3nephi", (28, 3), "therefore, after that ye are seventy and two years old ye shall come unto me in my kingdom;"),
+                        ("1nephi", (7, 15), "Now behold, I say unto you that if ye will return unto Jerusalem ye shall also perish with them."),
+                        ("2nephi", (32, 2), "Do ye not remember that I said unto you that after ye had received the Holy Ghost ye could speak "
+                                            "with the tongue of angels?")):
+        out, _rv, _tr = run(bk, cv)
+        assert ln_ in out, f"calibration: SEAM_FRAME_JOIN v2 must-find - {bk} {cv} '{ln_}' on one line ({out})"
+    for S_ in (OUTER_REVIEW, FRAME_TRAIL, FRAME_WHOLE, FRAME_INFRAME_INPUT, FRAME_BOUND, FRAME_EXCEPT):
+        S_.clear()
+    print("calibration: SEAM_FRAME_JOIN v2 passed - 13 review must-nots, 3 relative splits, 5 whole-frame joins, Alma 11:20 "
+          "review, 3 except / unless must-nots (Mosiah 27:26 the unless case), 2 pinned must-finds from live and pre-pin "
+          "input, 4 one-line must-finds")
 
 
 class _GuardSkip(Exception):
@@ -17521,7 +17863,8 @@ def main():
         print(f"REACH MODE - CALIBRATION CONFLICT (a finding, not a pass; later calibrations not run): {e}")
     # the fold re-gate's three switches: rows a calibration probe left (under whatever CURRENT_VERSE it set) are not the run's
     for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG, W144_REVIEW,
-                 W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, W135_LOG,
+                 W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
+                 FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
                  W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG):
         log_.clear()
@@ -17597,6 +17940,7 @@ def main():
     (out_dir / "review-broad.txt").write_text("".join(f"{v}\n" for v, b in sorted(x for x in W102_REVIEW_BROAD if x[0]) if b == "oral"), encoding="utf-8")
     (out_dir / "review-held.txt").write_text("".join(f"{v}\n" for v in sorted(
         {v for v, b in (x for x in W102_REVIEW | W108B_REVIEW | OUTER_REVIEW | {(r[0], r[1]) for r in FRAME_WHETHER}
+                        | {(r[0], r[1]) for r in FRAME_TRAIL}
                         | W142_REVIEW | BAR_ADDRESS_REVIEW | W124_REVIEW if x[0]) if b == "oral"}
         | {v for v, b in NOUN_APPOS_REVIEW if v})), encoding="utf-8")
     # SEAM_NOUN_APPOS's run report (7e88bf1; lost from main's hand-merge at e2450be, restored): every site by kind, and the
@@ -17651,6 +17995,22 @@ def main():
         (out_dir / "frame-whether.txt").write_text("".join(f"{v}\t{b}\t{h}\n" for v, b, h in wh), encoding="utf-8")
         print(f"SEAM_FRAME_JOIN: {len({r[0] for r in wh})} verses hold a whether-clause the parse hangs as an advcl - no frame, "
               f"sent to review (frame-whether.txt; ruling (6), a parse class)")
+        # SEAM_FRAME_JOIN v2 (gates sec. 31)
+        ex_ = sorted({r for r in FRAME_EXCEPT if r[0]}, key=str)
+        (out_dir / "frame-except.txt").write_text("".join("\t".join(r) + "\n" for r in ex_), encoding="utf-8")
+        tr_ = sorted({r for r in FRAME_TRAIL if r[0]}, key=str)
+        (out_dir / "frame-trail.txt").write_text("".join("\t".join(r) + "\n" for r in tr_), encoding="utf-8")
+        wh_ = sorted({r for r in FRAME_WHOLE if r[0]}, key=str)
+        (out_dir / "frame-whole.txt").write_text("".join(f"{v}\t{b}\t{o}\n" for v, b, o in wh_), encoding="utf-8")
+        ii_ = sorted({r for r in FRAME_INFRAME_INPUT if r[0]}, key=str)
+        (out_dir / "frame-inframe-input.txt").write_text("".join("\t".join(r) + "\n" for r in ii_), encoding="utf-8")
+        bd_ = {r for r in FRAME_BOUND if r[0]}
+        print(f"SEAM_FRAME_JOIN v2: except / unless / save frames left out (w181) at {len({r[0] for r in ex_})} verses "
+              f"(frame-except.txt); {len({r[0] for r in tr_ if r[1] == 'oral'})} verses hold a frame that may trail the clause "
+              f"before it - review (frame-trail.txt); seams inside a joined frame not taken in {len({r[0] for r in wh_})} "
+              f"verses (frame-whole.txt); {len(ii_)} input breaks inside a frame joined (frame-inframe-input.txt); "
+              f"frame lines measured by within_bound: {len({r[:2] for r in bd_ if not r[2]})} verse-bands past 35 syllables, "
+              f"{len({r[:2] for r in bd_ if r[2]})} within")
     if GAP_FLOOR:
         rows = sorted({r for r in GAP_FLOOR_LOG if r[0]}, key=str)
         (out_dir / "gap-floor.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
