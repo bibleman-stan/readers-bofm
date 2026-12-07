@@ -101,7 +101,6 @@
 2nephi 9:42
 2nephi 9:53
 2nephi 10:3
-2nephi 10:10
 2nephi 10:15
 2nephi 10:16
 2nephi 10:20
@@ -381,7 +380,6 @@ alma 18:43
 alma 19:9
 alma 19:10
 alma 19:14
-alma 19:22
 alma 19:27
 alma 20:18
 alma 20:26
