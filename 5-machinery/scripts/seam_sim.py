@@ -3893,8 +3893,17 @@ def r7_site(h, rel, gov, ow, by, kids):
         return False
     # a coordinated member - a verb, or anything carrying its own "to" ("to mourn and to fast", Hel 9:10,
     # where the parse tags "fast" ADV and "to" case)
-    if any((by[c].deprel or "").split(":")[0] == "conj" and (by[c].upos in ("VERB", "AUX") or any(
-            (by[m].form or "").lower() == "to" for m in kids.get(c, []))) for c in kids.get(h, [])):
+    conj_ = [c for c in kids.get(h, []) if (by[c].deprel or "").split(":")[0] == "conj" and (by[c].upos in ("VERB", "AUX") or any(
+        (by[m].form or "").lower() == "to" for m in kids.get(c, [])))]
+    if conj_ and W135_BELOW:
+        # SEAM_W135_BELOW_BOUND: a conjunct that is a clause of its own - a subject of its own - is no member of the
+        # purpose series ("to trifle …, but that you should hearken", Mosiah 2:9)
+        own_ = [c for c in conj_ if any((by[k].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for k in kids.get(c, []))]
+        if own_:
+            W135_BELOW_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", f"{by[h].form}", "r7_site: conjunct a clause of its own",
+                                ",".join(by[c].form or "" for c in own_)))
+        conj_ = [c for c in conj_ if c not in own_]
+    if conj_:
         return False
     own, st = {h}, list(kids.get(h, []))
     while st:
@@ -3939,8 +3948,20 @@ def r7_failures(v, out):
         # and terrible was that day", Ether 15:17)
         has_subj = lambda c: any((by[x].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for x in kids.get(c, []))
         own, st = {h}, [c for c in kids.get(h, []) if (by[c].deprel or "").split(":")[0] != "conj" and not has_subj(c)]
+        # SEAM_W135_BELOW_BOUND: a relative on a noun inside the infinitive's phrase is the infinitive's own words ("to
+        # trifle with the words which I shall speak", Mosiah 2:9) - a constituent of its phrase, not a later clause
+        rel_in = lambda d, c: W135_BELOW and (by[c].deprel or "").split(":")[0] == "acl" and by[d].upos in ("NOUN", "PROPN", "PRON")
         while st:
-            d = st.pop(); own.add(d); st += [c for c in kids.get(d, []) if not has_subj(c)]   # a clause of its own is not the infinitive's
+            d = st.pop(); own.add(d)
+            st += [c for c in kids.get(d, []) if not has_subj(c) or rel_in(d, c)]   # a clause of its own is not the infinitive's
+        if W135_BELOW:
+            sub_ = lambda d: [d] + [y for c in kids.get(d, []) for y in sub_(c)]
+            rels_ = [c for d in own for c in kids.get(d, []) if has_subj(c) and rel_in(d, c)]
+            if rels_ and any(lo_ <= v.off.get(id(by[y]), -1) < hi_ for c in rels_ for y in sub_(c)
+                             for lo_, hi_ in [(starts[line_of(o)], ends[line_of(o)])] if y in by):
+                W135_BELOW_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", f"{by[h].form}",
+                                    "r7_failures: a relative inside the infinitive's phrase is its own",
+                                    ",".join(by[c].form or "" for c in rels_)))
         lo_k, hi_k = starts[k], ends[k]
         on_line = [x for x in v.toks(lo_k, hi_k) if x.upos != "PUNCT"]
         if any(not any(x is y for y in s_) for x in on_line if v.off[id(x)] > o):
@@ -8043,6 +8064,12 @@ def score(v, a, o, b, tys, s, i):
             # SEAM_M119_SITE: "for … to" is a purpose only as a for (NP) to-infinitive - "for ye ought to tremble" is a
             # finite reason clause (Mosiah 15:26)
             why.append("JD_PURPOSE")
+            if A21_NEG:
+                # SEAM_A21_NEG_SCOPE: a purpose clause inside a negated predicate's subtree - a21's join is never released
+                neg_ = _a21_neg_scope(h, by, kids)
+                if neg_ is not None:
+                    why.append(A21_NEG_TAG)
+                    why.append(f"[a21] inside the scope of '{neg_.form} … not': never split (gates sec. 37 Q2)")
         if JD_LOW:
             why.append("JD_SITE")
     # SEAM_A27=0: measurement only - what lifting a27's fronted-if join-default would change (Stan
@@ -8219,6 +8246,70 @@ W135_INF_JD = int(W135_INF_JD) if W135_INF_JD == int(W135_INF_JD) else W135_INF_
 W135_INF_CEIL = int(W57D_PURPOSE_CEIL * W135_RATIO)   # the infinitival purpose join's oral ceiling (finite: m122's 17)
 W135_LOG = set()          # (verse, band, offset, what): every seam W135 changed - the weight, the ceiling, an opened seam
 W135_PAST = False         # split_line sets it while scoring a line past the outer bound (OUTER_ATU's outer_past)
+# SEAM_W135_BELOW_BOUND (default off; atu-method gates sec. 17, class W135_BELOW_BOUND, ledger notes of 2026-12-07: Mormon
+# 8:14 at gates sec. 50, Stan's Mosiah 2:9 flag). w135 (c) opens the seam before a trailing purpose infinitive PAST the outer
+# bound only ("A trailing purpose infinitive is a complete part, so past the bound the seam before it is open", FW-SIZE-OUTER);
+# below it w135 (a) leans toward the join. The shipped engine cuts such seams below the bound three ways (lane-b
+# w135-below-reach.md); the switch mends the one canon licenses, by reading the purpose clause on its own words (the
+# FW-PUNCT / own-words reading SEAM_FJ_WALK_SPAN and SEAM_SA_DEFAULT_KEEP use), with no new weight - FW-KEEP-GOLD: the
+# infinitival keep-reason "holds no long line whole under w57 (d)" until its detector passes gold, so W135_RATIO stays 1.0
+# and R7's interim motion-verb detector is not widened (Mormon 8:14's "have them / to get gain" is not a motion verb: the
+# blocker, reported). The gate-17 five (1 Ne 18:18 …) are cut while the engine splits a SPAN past the bound, where w135 (c)
+# opens the seam; reading the bound on the line the join makes instead moved three released must-nots (Alma 17:8, 30:19,
+# 3 Ne 6:26) - a design question for atu-method, not built.
+# The mend: the a21 purpose site on the infinitive's own words: r7_site read every conjunct of the infinitive as a second purpose
+#      member (a21 (ii)), and r7_failures read every clause with a subject of its own on the joined line as a later clause.
+#      Mosiah 2:9 "to come up hither to trifle with the words which I shall speak, but that you should hearken" - the parse
+#      hangs the corrective finite clause "but that you should hearken" on 'trifle' as its conj, and "which I shall speak"
+#      is a relative on the infinitive's own object. Under the switch a conjunct that is a clause of its own (a subject of
+#      its own) is no member of the purpose series, and a relative on a noun inside the infinitive's phrase is the
+#      infinitive's own words ("nothing is cut inside a constituent"). Which sites R7 tests is unchanged (its motion list).
+W135_BELOW = os.environ.get("SEAM_W135_BELOW_BOUND", "0") == "1"
+W135_BELOW_LOG = set()    # (verse, band, where, what, detail): a seam or site the switch read differently
+# SEAM_A21_NEG_SCOPE (default off; atu-method gates sec. 37 Q2, ledger A21_NEG_SCOPE; readers-bofm a21: "Never split inside
+# the scope of a negation"; both lenses read the scope as the negated predicate's subtree): a seam carrying a21's purpose
+# join-default (a finite that + may / might or lest clause, or the infinitival purpose) whose clause stands inside the
+# subtree of a predicate carrying 'not' is never released - neither m122's oral ceiling nor the positive signs (FW-CALIB)
+# release a21's join there. Ether 1:34 "that he will not confound us that we may not understand", Alma 33:21 "that ye would
+# not cast about your eyes, that ye might perish", Mosiah 2:9 "I have not commanded you to come up hither to trifle" ('not'
+# denies the purpose: the first part alone says the opposite). The scope is read on the tree: from the purpose clause's head
+# up its chain of heads, the clause's own negation not counted; the walk stops at any clause with a subject of its own
+# between the purpose and the negator - the corrective conjunct "but that you should hearken" (Mosiah 2:9) stands outside
+# "have not commanded"; the bare subtree reading, as built first, reached 3 Ne 13:2 and 13:5 through an 'as' clause and a
+# 'for' clause (lane-b w135-below-reach.md). Past the
+# outer bound (the forced split) FW-SIZE-OUTER governs and the switch does nothing (reported, not ruled). Tree only.
+A21_NEG = os.environ.get("SEAM_A21_NEG_SCOPE", "0") == "1"
+A21_NEG_LOG = set()       # (verse, band, "… / …" at the seam, negated predicate, purpose head, what held)
+A21_NEG_TAG = "A21_NEG_SCOPE"
+
+
+def _a21_neg_site(v, a, o, b):
+    """'… four words / four words …' at the seam o of the span [a, b), for the switch's rows."""
+    lw_ = [x.form for x in v.toks(a, o) if x.upos != "PUNCT"][-4:]
+    rw_ = [x.form for x in v.toks(o, b) if x.upos != "PUNCT"][:4]
+    return f"{' '.join(lw_)} / {' '.join(rw_)}"
+
+
+def _a21_neg_scope(h, by, kids):
+    """SEAM_A21_NEG_SCOPE: the negated predicate whose subtree holds the purpose clause headed by h, or None. Walks h's chain
+    of heads (h's own 'not' is the clause's own negation, not counted); stops at any clause of its own (a subject of its
+    own) between h and the negator: "but that you should hearken unto me, and open your ears that ye may hear" (Mosiah 2:9,
+    the corrective conjunct, outside "have not commanded"); "as will hypocrites do …, that they may have glory" (3 Ne 13:2:
+    the purpose is the hypocrites', outside "do not sound a trumpet")."""
+    x = by.get(h)
+    seen = set()
+    while x is not None and x.head and str(x.head).isdigit() and int(x.head) in by and int(x.id) not in seen:
+        ks = kids.get(int(x.id), [])
+        own_subj = any((by[k].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for k in ks)
+        if seen and own_subj:
+            return None     # a clause of its own stands between: the negation is its matrix's, not the purpose's
+        seen.add(int(x.id))
+        p = by[int(x.head)]
+        if any((by[k].form or "").lower() == "not" and (by[k].deprel or "").split(":")[0] == "advmod"
+               for k in kids.get(int(p.id), [])):
+            return p
+        x = p
+    return None
 A73_PEN = int(os.environ.get("SEAM_A73_PEN", "4"))
 W59_STRICT = os.environ.get("SEAM_W59_STRICT", "0") == "1"   # below the clause, no size pressure at all
 W59_OUTER = os.environ.get("SEAM_W59_OUTER", "0") == "1"     # below the clause, no pressure past the outer bound
@@ -9730,6 +9821,13 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             need = 1 if (JD_LOW and cl_ > JD_ONSET) else 2
         if FRAME_JD_TAG in why:
             need = 2        # SEAM_FRAME_JOIN: below the outer bound length never releases a frame join (FW-KEEP-JD, FW-KEEP-CEIL)
+        a21_neg_ = A21_NEG and A21_NEG_TAG in why and p is not None
+        if a21_neg_:
+            A21_NEG_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", _a21_neg_site(v, a, o, b), "site"))
+        if a21_neg_ and positive >= need:
+            # SEAM_A21_NEG_SCOPE: inside a negation's scope the positive signs do not release a21's purpose join
+            A21_NEG_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", _a21_neg_site(v, a, o, b), "positive signs held"))
+            positive = 0
         if positive < need and p is not None:
             held = held_v4 if held_v4 is not None else split_line(v, a, b, band, depth, skip | {o})
             # SEAM_M119 R5 (m122, Stan: "default to be set to 17"; atu-method's read of the batch, 2026-12-04): the purpose
@@ -9754,6 +9852,11 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
                 if W135 and "JD_PURPOSE_INF" in why and piece is not None \
                         and W57D_PURPOSE_CEIL < _line_words(v, *piece) <= W135_INF_CEIL:
                     W135_LOG.add((CURRENT_VERSE, CURRENT_BAND, o, "ceiling holds"))
+                if a21_neg_ and piece is not None and _line_words(v, *piece) > ceil_:
+                    # SEAM_A21_NEG_SCOPE: m122's ceiling does not release a21's join inside a negation's scope
+                    A21_NEG_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", _a21_neg_site(v, a, o, b),
+                                     f"ceiling held ({_line_words(v, *piece)} words > {ceil_})"))
+                    return held
                 if piece is not None and _line_words(v, *piece) > ceil_:
                     M119_OUT["R5 the purpose join's line passes 17"] += 1
                     why = why + ([f"[m122, w135 (a)] the purpose infinitive's line passes its ceiling ({ceil_})"]
@@ -16927,6 +17030,10 @@ def calibrate_new(get):
         calibrate_short_quote(get)
     if W190_ATTRIB:
         calibrate_w190_attrib(get)
+    if W135_BELOW:
+        calibrate_w135_below(get)
+    if A21_NEG:
+        calibrate_a21_neg_scope(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -21711,6 +21818,166 @@ def calibrate_frame_join_v2(get, fj_lines, site_at):
           "input, 4 one-line must-finds")
 
 
+def _w135n_lay(get, bk, cv, band, below, neg):
+    """SEAM_W135_BELOW_BOUND / SEAM_A21_NEG_SCOPE calibrations: simulate()'s layout of a verse's input lines with the two
+    switches set as given (put back after), and the rows each logged for the verse."""
+    k_ = f"{bk} {cv[0]}:{cv[1]}"
+    b0, n0, band0 = W135_BELOW, A21_NEG, CURRENT_BAND
+    globals()["W135_BELOW"], globals()["A21_NEG"] = below, neg
+    W135_BELOW_LOG.clear(); A21_NEG_LOG.clear()
+    globals()["CURRENT_VERSE"] = sp.VERSE_TAG = k_
+    globals()["CURRENT_BAND"] = band
+    try:
+        l_, s_ = get(bk, cv)
+        out_ = [x.strip() for x in simulate(list(l_), s_, band)[0]]
+        return out_, {r for r in W135_BELOW_LOG if r[0] == k_}, {r for r in A21_NEG_LOG if r[0] == k_}
+    finally:
+        globals()["W135_BELOW"], globals()["A21_NEG"] = b0, n0
+        globals()["CURRENT_BAND"] = band0
+        W135_BELOW_LOG.clear(); A21_NEG_LOG.clear()
+
+
+def _w135n_why(get, bk, cv, before, below, neg):
+    """the reasons score() gives the seam that opens on `before` in the verse read as one line (the two switches set as
+    given, put back after)"""
+    b0, n0 = W135_BELOW, A21_NEG
+    globals()["W135_BELOW"], globals()["A21_NEG"] = below, neg
+    globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
+    try:
+        l_, s_ = get(bk, cv)
+        j_ = " ".join(l_)
+        vv = Verse([j_], s_)
+        o = len(al(j_[:j_.index(before)]))
+        c = [(ty, s0, i0) for oo, ty, s0, i0 in vv.cands if oo == o]
+        assert c, f"calibration: no seam at {bk} {cv} before '{before}'"
+        R7_NO.clear(); FORBID.clear()
+        return score(vv, 0, o, len(al(j_)), *c[0])[2]
+    finally:
+        globals()["W135_BELOW"], globals()["A21_NEG"] = b0, n0
+        W135_BELOW_LOG.clear(); A21_NEG_LOG.clear()
+
+
+# SEAM_W135_BELOW_BOUND's must-nots: v5 = the shipped engine, both bands, the same off and on, no row - gate sec. 17's
+# released six (w135 (c) past the bound; Alma 17:12 '/ to declare' a live past-bound purpose seam), 1 Ne 2:11 'led them … /
+# to perish' (an object-controlled infinitive, another subject: w135_purpose_open (ii)), Mosiah 18:10 '/ that he may pour
+# out' (a finite purpose clause, outside the class), Hel 9:10 'to mourn and to fast' and Mosiah 18:25 (a coordinated
+# infinitive member keeps r7_site's a21 (ii) exclusion), Mormon 8:14 (the blocker: 'have' is no motion verb, FW-KEEP-GOLD)
+W135_BELOW_NOTS = (("alma", (17, 8)), ("alma", (17, 12)), ("alma", (30, 19)), ("alma", (43, 47)), ("3nephi", (1, 22)),
+                   ("3nephi", (6, 26)), ("1nephi", (2, 11)), ("mosiah", (18, 10)), ("helaman", (9, 10)),
+                   ("mosiah", (18, 25)), ("mormon", (8, 14)))
+_M2_9_JOINED = "for I have not commanded you to come up hither to trifle with the words which I shall speak,"
+_M2_9_BUT = "but that you should hearken unto me,"
+
+
+def calibrate_w135_below(get):
+    """m23 for SEAM_W135_BELOW_BOUND (atu-method gates sec. 17 class W135_BELOW_BOUND; Stan's Mosiah 2:9 flag, ledger note
+    2026-12-07): the a21 infinitival purpose site read on the infinitive's own words. Layouts are simulate()'s on the verse's
+    input lines, switch off and on.
+    Must-find, Mosiah 2:9: off, both bands break '… come up hither / to trifle …' (live; the engine finds no a21 site:
+    r7_site reads 'hearken', the conj the parse hangs on 'trifle', as a second purpose member). On: both rows (the conjunct
+    a clause of its own; the relative 'which I shall speak' the infinitive's own words) and the purpose join-default at
+    '/ to trifle'; silent joins the line, '/ but that you should hearken unto me,' kept; oral still breaks - m122's ceiling
+    releases the 19-word join (FW-KEEP-GOLD: no heavier infinitival keep below gold) - and joins with SEAM_A21_NEG_SCOPE on
+    too (a21: never split inside the scope of a negation).
+    Must-nots (W135_BELOW_NOTS), both bands: the same layout off and on, and no row. Refuses on any failure."""
+    who = "SEAM_W135_BELOW_BOUND"
+    bk, cv = "mosiah", (2, 9)
+    try:
+        assert not any("JD_PURPOSE_INF" in w for w in _w135n_why(get, bk, cv, "to trifle", False, False)), \
+            f"calibration: {who} - Mosiah 2:9 '/ to trifle' carries no purpose join-default with the switch off (live)"
+        w_ = _w135n_why(get, bk, cv, "to trifle", True, False)
+        assert "JD_PURPOSE_INF" in w_ and A21_NEG_TAG not in w_, \
+            f"calibration: {who} must-find - Mosiah 2:9 '/ to trifle' carries the infinitival purpose join-default ({w_})"
+        for band in BANDS:
+            off_, r_off, _n = _w135n_lay(get, bk, cv, band, False, False)
+            on_, r_on, _n = _w135n_lay(get, bk, cv, band, True, False)
+            both_, _r, n_both = _w135n_lay(get, bk, cv, band, True, True)
+            assert any(x.endswith("come up hither") for x in off_) and any(x.startswith("to trifle") for x in off_) \
+                and not r_off, f"calibration: {who} - Mosiah 2:9 ({band}) breaks '/ to trifle' with the switch off ({off_})"
+            # the relative row comes from r7_failures, which reads a hold the layout kept (silent; oral's ceiling took the break)
+            whats_ = {r[3].split(":")[0] for r in r_on}
+            assert whats_ >= ({"r7_site", "r7_failures"} if band == "silent" else {"r7_site"}), \
+                f"calibration: {who} must-find - Mosiah 2:9 ({band}): the own-words rows ({sorted(r_on)})"
+            if band == "silent":
+                assert _M2_9_JOINED in on_ and any(x.startswith(_M2_9_BUT) for x in on_), \
+                    f"calibration: {who} must-find - Mosiah 2:9 (silent) '… hither to trifle …' one line, '/ but that' kept ({on_})"
+            else:
+                assert _M2_9_JOINED not in on_ and on_ == off_, \
+                    f"calibration: {who} - Mosiah 2:9 (oral) alone: m122's ceiling releases the 19-word join ({on_})"
+            assert _M2_9_JOINED in both_ and any(x.startswith(_M2_9_BUT) for x in both_), \
+                f"calibration: {who} + SEAM_A21_NEG_SCOPE must-find - Mosiah 2:9 ({band}) one line ({both_}; {sorted(n_both)})"
+            if band == "oral":
+                assert any(r[3].startswith("ceiling held") for r in n_both), \
+                    f"calibration: {who} + SEAM_A21_NEG_SCOPE - Mosiah 2:9 (oral) held against m122's ceiling ({sorted(n_both)})"
+            for bk_, cv_ in W135_BELOW_NOTS:
+                a_, ra_, _n = _w135n_lay(get, bk_, cv_, band, False, False)
+                b_, rb_, _n = _w135n_lay(get, bk_, cv_, band, True, False)
+                assert a_ == b_ and not rb_, \
+                    f"calibration: {who} must-not - {bk_} {cv_} ({band}) the same off and on, no row ({a_} / {b_}; {sorted(rb_)})"
+    finally:
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+    print(f"calibration: {who} passed - must-find Mosiah 2:9: off, '/ to trifle' in both bands with no purpose site (live); "
+          "on, the infinitival join-default and both own-words rows, silent one line '… hither to trifle with the words which "
+          "I shall speak,' with '/ but that you should hearken unto me,' kept; oral alone still split (m122's ceiling, 19 words), "
+          "joined with SEAM_A21_NEG_SCOPE; must-not, both bands, the same off and on with no row: Alma 17:8, 17:12, 30:19, "
+          "43:47, 3 Ne 1:22, 6:26, 1 Ne 2:11, Mosiah 18:10, Hel 9:10, Mosiah 18:25, Mormon 8:14")
+
+
+# SEAM_A21_NEG_SCOPE's must-finds (the tag on the seam, read on the tree) and must-nots (no tag)
+A21_NEG_FINDS = (("ether", (1, 34), "that we may not understand"), ("alma", (33, 21), "that ye might perish"))
+A21_NEG_NOTS = (("mosiah", (2, 9), "that ye may hear"), ("ether", (1, 34), "that he will not confound"),
+                ("mosiah", (18, 10), "that he may pour out"), ("3nephi", (13, 2), "that they may have glory"),
+                ("3nephi", (13, 5), "that they may be seen"))
+
+
+def calibrate_a21_neg_scope(get):
+    """m23 for SEAM_A21_NEG_SCOPE (atu-method gates sec. 37 Q2, ledger A21_NEG_SCOPE; readers-bofm a21 "Never split inside
+    the scope of a negation"; Stan's Mosiah 2:9 flag, 2026-12-07).
+    Must-finds, read on the tree: Ether 1:34 '/ that we may not understand' (inside 'will not confound') and Alma 33:21
+    '/ that ye might perish' (inside 'would not cast') carry the tag with the switch on, not off, and both verses keep their
+    one line in both bands, on = off = v5 (gate sec. 37's must-not-splits). Mosiah 2:9: alone the switch changes nothing
+    (no a21 site at '/ to trifle': SEAM_W135_BELOW_BOUND finds it); with SEAM_W135_BELOW_BOUND the tag stands at
+    '/ to trifle' and the oral line is held against m122's ceiling (a 'ceiling held' row; calibrate_w135_below).
+    Must-nots, no tag: Mosiah 2:9 '/ that ye may hear' (under 'open', a conjunct of 'hearken', which has its own subject:
+    the corrective "not X but Y" stands outside the negation), Ether 1:34 '/ that he will not confound' (no purpose
+    join-default), Mosiah 18:10 '/ that he may pour out' (no negation above it), 3 Ne 13:2 '/ that they may have glory' and
+    3 Ne 13:5 '/ that they may be seen' (purpose join-defaults under a clause of their own - the hypocrites' 'as' clause, the
+    'for they love' clause - that stands between them and 'do not sound' / 'shalt not do'). Refuses on any failure."""
+    who = "SEAM_A21_NEG_SCOPE"
+    try:
+        for bk, cv, before in A21_NEG_FINDS:
+            assert A21_NEG_TAG not in _w135n_why(get, bk, cv, before, False, False), \
+                f"calibration: {who} - {bk} {cv} '/ {before}' untagged with the switch off"
+            w_ = _w135n_why(get, bk, cv, before, False, True)
+            assert A21_NEG_TAG in w_ and "JD_PURPOSE" in w_, \
+                f"calibration: {who} must-find - {bk} {cv} '/ {before}' inside a negation's scope ({w_})"
+            for band in BANDS:
+                a_ = _w135n_lay(get, bk, cv, band, False, False)[0]
+                b_ = _w135n_lay(get, bk, cv, band, False, True)[0]
+                assert a_ == b_ == _v5_verse(bk, cv) and not any(x.startswith(before) for x in b_), \
+                    f"calibration: {who} must-not-split - {bk} {cv} ({band}) keeps '{before}' joined, = v5 ({b_})"
+        w_ = _w135n_why(get, "mosiah", (2, 9), "to trifle", True, True)
+        assert A21_NEG_TAG in w_, f"calibration: {who} + SEAM_W135_BELOW_BOUND - Mosiah 2:9 '/ to trifle' tagged ({w_})"
+        assert A21_NEG_TAG not in _w135n_why(get, "mosiah", (2, 9), "to trifle", False, True), \
+            f"calibration: {who} alone - Mosiah 2:9 '/ to trifle' has no a21 site to tag"
+        for band in BANDS:
+            a_ = _w135n_lay(get, "mosiah", (2, 9), band, False, False)[0]
+            b_ = _w135n_lay(get, "mosiah", (2, 9), band, False, True)[0]
+            assert a_ == b_, f"calibration: {who} alone - Mosiah 2:9 ({band}) unchanged ({a_} / {b_})"
+        for bk, cv, before in A21_NEG_NOTS:
+            w_ = _w135n_why(get, bk, cv, before, True, True)
+            assert A21_NEG_TAG not in w_, f"calibration: {who} must-not - {bk} {cv} '/ {before}' untagged ({w_})"
+            if bk == "3nephi":
+                assert "JD_PURPOSE" in w_, f"calibration: {who} - {bk} {cv} '/ {before}' is a purpose site (live) ({w_})"
+    finally:
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+    print(f"calibration: {who} passed - must-find, tagged on, untagged off, one line = v5 in both bands: Ether 1:34 '/ that we "
+          "may not understand', Alma 33:21 '/ that ye might perish'; Mosiah 2:9 unchanged alone, '/ to trifle' tagged with "
+          "SEAM_W135_BELOW_BOUND; must-not, no tag: Mosiah 2:9 '/ that ye may hear' (the 'but' corrective outside the "
+          "negation), Ether 1:34 '/ that he will not confound', Mosiah 18:10 '/ that he may pour out', 3 Ne 13:2 '/ that they "
+          "may have glory' and 13:5 '/ that they may be seen' (a clause of its own between purpose and negator)")
+
+
 class _GuardSkip(Exception):
     """a SEAM_INPUT_GUARD fixture an unshipped batch switch moved (reported, not asserted)"""
 
@@ -21746,7 +22013,7 @@ def _batch_on_all():
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
                            ("SEAM_W190_TRAILING_ATTRIBUTION_JOIN", "W190_ATTRIB"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT"), ("SEAM_CONJ_FRONTED_OBJ", "CONJ_FRONTED_OBJ"), ("SEAM_FJ_NONCLAUSAL_PIECE", "FJ_NONCLAUSAL_PIECE"), ("SEAM_SUBJ_INTERPOSED", "SUBJ_INTERPOSED"), ("SEAM_FJ_RESUMPTIVE_OBJ", "FJ_RESUMPTIVE_OBJ"), ("SEAM_SA_DEFAULT_KEEP", "SA_DEFAULT_KEEP"), ("SEAM_FJ_WALK_SPAN", "FJ_WALK_SPAN"), ("SEAM_FJ_KIND_WERE_IT_NOT", "FJ_KIND_WERE_IT_NOT"), ("SEAM_W187_THIS_MUCH_SPLIT", "W187_THIS_MUCH_SPLIT"), ("SEAM_W186_FLOOR_OVER_PRECEDENCE", "W186_FLOOR"), ("SEAM_W174_AMEN_JOIN", "W174_AMEN"), ("SEAM_SHORT_QUOTE_FRAME_JOIN", "SHORT_QUOTE")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT"), ("SEAM_CONJ_FRONTED_OBJ", "CONJ_FRONTED_OBJ"), ("SEAM_FJ_NONCLAUSAL_PIECE", "FJ_NONCLAUSAL_PIECE"), ("SEAM_SUBJ_INTERPOSED", "SUBJ_INTERPOSED"), ("SEAM_FJ_RESUMPTIVE_OBJ", "FJ_RESUMPTIVE_OBJ"), ("SEAM_SA_DEFAULT_KEEP", "SA_DEFAULT_KEEP"), ("SEAM_FJ_WALK_SPAN", "FJ_WALK_SPAN"), ("SEAM_FJ_KIND_WERE_IT_NOT", "FJ_KIND_WERE_IT_NOT"), ("SEAM_W187_THIS_MUCH_SPLIT", "W187_THIS_MUCH_SPLIT"), ("SEAM_W186_FLOOR_OVER_PRECEDENCE", "W186_FLOOR"), ("SEAM_W174_AMEN_JOIN", "W174_AMEN"), ("SEAM_SHORT_QUOTE_FRAME_JOIN", "SHORT_QUOTE"), ("SEAM_W135_BELOW_BOUND", "W135_BELOW"), ("SEAM_A21_NEG_SCOPE", "A21_NEG")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -22035,7 +22302,7 @@ def main():
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
                  W190_ATTRIB_LOG,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -22432,6 +22699,19 @@ def main():
               f"a speaker in {len({r[0] for r in rows})} verses ({dict(sorted(by_.items()))}; w190-attrib.txt: verse, band, "
               f"verdict, predicate, phrase, syllables of the line split; every seam scored, taken or not - the run diff is the "
               f"count of record)")
+    if W135_BELOW:
+        rows = sorted({r for r in W135_BELOW_LOG if r[0]}, key=str)
+        (out_dir / "w135-below.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_W135_BELOW_BOUND: the a21 infinitival purpose site read on its own words at {len(rows)} rows in "
+              f"{len({r[0] for r in rows})} verses (w135-below.txt: verse, band, infinitive, what, detail - sites asked, "
+              f"held or not; the run diff is the count of record)")
+    if A21_NEG:
+        rows = sorted({r for r in A21_NEG_LOG if r[0]}, key=str)
+        (out_dir / "a21-neg-scope.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        h_ = [r for r in rows if r[3] != "site"]
+        print(f"SEAM_A21_NEG_SCOPE: a21's purpose join inside a negation's scope at {len({r[:3] for r in rows})} seam-bands "
+              f"in {len({r[0] for r in rows})} verses; a release refused at {len(h_)} (a21-neg-scope.txt: verse, band, "
+              f"seam, what - site, ceiling held, positive signs held; the run diff is the count of record)")
     if W187_THIS_MUCH_SPLIT:
         rows = sorted({r for r in W187_THIS_MUCH_LOG if r[0]}, key=str)
         nots = sorted({r for r in W187_NOT_LOG if r[0]}, key=str)
