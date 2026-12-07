@@ -184,6 +184,107 @@ def hold_drift(folder):
     return done
 
 
+# SEAM_W174_AMEN_JOIN at publish (w174 (a), Stan 2026-12-07; FW-RBAR-LONE, atu-method 1010f17; design A, m151 (2)): the ruling
+# names "all 42 published closing Amens", so the attach runs after the holds too - a held verse keeps every other line, and
+# only the barred break before its closing Amen goes. The same test as seam_sim's w174_attach: the verse's last line is one
+# word token, "Amen" - the token, never the string "Amen." (FW-PUNCT). A pin or a Stan override that ends in a lone Amen is
+# Stan's own line against the ruling: refused (none today).
+STAN_OV = REPO / "5-machinery/scripts/stan-overrides.json"
+OVERRIDES = REPO / "data/text-files/v4-editorial/overrides.json"
+
+
+def _amen_lone(line):
+    """the line is one word token, 'Amen'"""
+    return re.findall(r"[A-Za-z0-9']+", line) == ["Amen"]
+
+
+def amen_attach_lines(lines):
+    """the verse's lines with a closing lone Amen line attached to the line before it (idempotent)"""
+    if len(lines) >= 2 and _amen_lone(lines[-1]):
+        return list(lines[:-2]) + [lines[-2].rstrip() + " " + lines[-1].strip()]
+    return list(lines)
+
+
+def _amen_refusals():
+    """pins and Stan overrides whose lines end in a lone Amen (each is a refusal)"""
+    bad = []
+    if PINS.exists():
+        bad += [k for k, p in json.loads(PINS.read_text(encoding="utf-8"))["pins"].items()
+                if p["lines"] and _amen_lone(p["lines"][-1])]
+    if STAN_OV.exists() and OVERRIDES.exists():
+        ov = json.loads(OVERRIDES.read_text(encoding="utf-8"))
+        bad += [k for k in json.loads(STAN_OV.read_text(encoding="utf-8"))["verses"] if ov.get(k) and _amen_lone(ov[k][-1])]
+    return bad
+
+
+def attach_amen(folder):
+    """SEAM_W174_AMEN_JOIN after hold_drift: every closing lone Amen in the laid-out folder attached to the line before it.
+    Words checked per verse (_words). Returns the verse names changed."""
+    bad = _amen_refusals()
+    assert not bad, f"w174 attach: a pin or Stan override ends in a lone Amen - refused (Stan's line against w174 (a)): {bad}"
+    done = []
+    for f in sorted(Path(folder).glob("*-v5.txt")):
+        book = re.sub(r"^\d+-|-2020.*$", "", f.stem).replace("_", "")
+        L = f.read_text(encoding="utf-8").splitlines()
+        k, changed = 0, False
+        while k < len(L):
+            if re.fullmatch(r"\d+:\d+", L[k].strip()):
+                a, b = _verse_span(L, L[k].strip())
+                new = amen_attach_lines(L[a:b])
+                if new != L[a:b]:
+                    assert _words(new) == _words(L[a:b]), f"w174 attach {book} {L[k]}: words differ - refused"
+                    done.append(f"{book} {L[k].strip()}")
+                    L[a:b] = new
+                    changed = True
+                k = a + len(new)
+            else:
+                k += 1
+        if changed:
+            f.write_text("\n".join(L) + "\n", encoding="utf-8")
+    return done
+
+
+def _calibrate_amen():
+    """m23 for the publish-time attach: must-find Alma 7:27 (held today - switch-gate-held and ud-fold-held - so only this
+    step can join it) 'And thus I have spoken. Amen.' from its v5 lines, every other line kept; an unpunctuated 'Amen'
+    attaches too (the token); must-not 'Look!' (1 Ne 11:19's shape), a verse whose last word is Amen on a longer line,
+    an already-attached verse (idempotent); a planted pin ending in a lone Amen is refused."""
+    held = set()
+    for n in ("switch-gate-held.txt", "ud-fold-held.txt"):
+        p = REPO / "5-machinery/scripts" / n
+        if p.exists():
+            held |= {k.split("#")[0].strip() for k in p.read_text(encoding="utf-8").splitlines()}
+    assert "alma 7:27" in held, "calibration: w174 attach - Alma 7:27 is no longer held (re-derive the must-find)"
+    src = (PUBLISHED / "09-alma-2020-sb-v5.txt").read_text(encoding="utf-8").splitlines()
+    a, b = _verse_span(src, "7:27")
+    v = src[a:b]
+    if v[-1] != "Amen.":               # v5 already carries the join (a publish with the switch on): the shape re-made
+        v = v[:-1] + [v[-1][:-len(" Amen.")], "Amen."]
+    assert v[-2:] == ["And thus I have spoken.", "Amen."], f"calibration: w174 attach - Alma 7:27's v5 shape ({v[-2:]})"
+    out = amen_attach_lines(v)
+    assert out == v[:-2] + ["And thus I have spoken. Amen."], f"calibration: w174 attach must-find - Alma 7:27 ({out[-2:]})"
+    assert _words(out) == _words(v), "calibration: w174 attach - Alma 7:27's words"
+    assert amen_attach_lines(v[:-1] + ["Amen"])[-1] == "And thus I have spoken. Amen", \
+        "calibration: w174 attach must-find - an unpunctuated Amen attaches (the token, not the string)"
+    for keep in (["and after she had been carried away", "Look!"], ["And thus it is. Amen."], out,
+                 ["Hosanna! Blessed be the name of the Most High God!", "And they did fall down"]):
+        assert amen_attach_lines(keep) == keep, f"calibration: w174 attach must-not - {keep[-1]}"
+    real = PINS
+    try:
+        import tempfile as _t
+        with _t.TemporaryDirectory() as td:
+            fake = Path(td) / "pins.json"
+            fake.write_text(json.dumps({"pins": {"alma 7:27": {"lines": v}}}), encoding="utf-8")
+            globals()["PINS"] = fake
+            assert _amen_refusals() == ["alma 7:27"], "calibration: w174 attach - a pin ending in a lone Amen must be refused"
+    finally:
+        globals()["PINS"] = real
+    assert _amen_refusals() == [], f"calibration: w174 attach - pins / Stan overrides ending in a lone Amen: {_amen_refusals()}"
+
+
+_calibrate_amen()
+
+
 def blocks(text):
     out, cur = [], None
     for ln in text.splitlines():
@@ -254,6 +355,8 @@ def main():
         oral = Path(td) / "oral"
         print("pinned:", ", ".join(apply_pins(oral)) or "none")
         print("drift held at v5:", ", ".join(hold_drift(oral)) or "none")
+        if shipped.get("SEAM_W174_AMEN_JOIN") == "1":   # m151 (2): after the holds, so a held verse's closing Amen joins too
+            print("w174 closing Amen attached:", len(attach_amen(oral)), "verses")
         bad, lines_old, lines_new = 0, 0, 0
         for f in sorted(ASSEMBLED.glob("*-v5.txt")):
             A, B = blocks(f.read_text(encoding="utf-8")), blocks((oral / f.name).read_text(encoding="utf-8"))
