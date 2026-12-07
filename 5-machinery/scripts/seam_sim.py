@@ -5925,6 +5925,35 @@ _FJ_NOT = {"since", "where", "whereas", "wheresoever", "whither", "whithersoever
            "for", "by", "without", "instead", "that"}
 _FJ_FREE = {"whoso", "whosoever", "whomsoever", "whatsoever", "whatever", "whoever", "however", "howsoever"}
 _FJ_MODAL = {"may", "might", "mayest", "mightest"}
+# SEAM_FJ_SPAN_EXTENT (default off; atu-method ledger FJ_SPAN_EXTENT, 1009bfd; found by the guard-fixture repair, 60f9536,
+# lane-b guard-fixtures-2026-12-07.md). SEAM_FRAME_JOIN read a fronted frame's extent from span[F] - the first to the last
+# token of its subtree, punctuation included - and took every word in that range as the frame's. Where the parse hangs a
+# punctuation token inside the frame from past its main clause (3 Ne 11:33 and 3 Ne 23:5: the sentence's final period hung on
+# the whoso / whosoever topic), the range runs over the main clause, the frame seems to end after the break, and the ruled
+# join (FW-KEEP-JD; w137 (b)'s free-choice frame) does not fire: the layout is decided by where the parser hangs a period,
+# against FW-PUNCT ("Punctuation has ZERO force - including parser decisions conditioned on it"). Under the switch the
+# frame's extent is its own subtree with punctuation left out (_fj_words), everywhere SEAM_FRAME_JOIN reads it:
+# frame_join_site (where the frame ends, what stands between it and its predicate), _fj_frames (v2 (2)'s whole frame - its
+# first and last word), frame_kind (its first word), _fj_trails, _fj_aictp_main, _fj_formula_far: from the first to the
+# last WORD of F's subtree. Tree only: no punctuation test (a punctuation token is never a word of the extent, whatever it
+# is or where it hangs), no verse list; a frame whose own words run past the break still stands after it (no join there).
+# 0 = the span reading as shipped
+FJ_SPAN_EXTENT = os.environ.get("SEAM_FJ_SPAN_EXTENT", "0") == "1"
+FJ_SPAN_EXTENT_LOG = set()   # (verse, band, frame's first words, "… / …" at the site, span's last word, subtree's last word)
+
+
+def _fj_words(F, by, kids, span):
+    """SEAM_FRAME_JOIN: the words (punctuation excluded) inside frame F's extent, in order. Off: the extent is span[F],
+    whose ends may be punctuation tokens; under SEAM_FJ_SPAN_EXTENT it runs from the first to the last WORD of F's own
+    subtree. Inside the extent it is read as before (a word of another structure between included), so the two readings
+    differ only where a punctuation token of F's subtree stands beyond its words with another structure's words between."""
+    lo, hi = span[F]
+    if FJ_SPAN_EXTENT:
+        w = [k for k in _sub_ids(F, kids) if k in by and by[k].upos != "PUNCT"]
+        if not w:
+            return []
+        lo, hi = min(w), max(w)
+    return [k for k in range(lo, hi + 1) if k in by and by[k].upos != "PUNCT"]
 
 
 def frame_kind(F, by, kids, span):
@@ -5952,8 +5981,7 @@ def frame_kind(F, by, kids, span):
         if w in _FJ_MARK:
             return _FJ_MARK[w], True
         return w, False
-    toks = [k for k in range(span[F][0], span[F][1] + 1) if k in by and by[k].upos != "PUNCT"
-            and not (r_(k) in ("cc", "discourse") and k < F)]
+    toks = [k for k in _fj_words(F, by, kids, span) if not (r_(k) in ("cc", "discourse") and k < F)]
     if toks and f_(toks[0]) in _FJ_FREE:
         return "free-choice", True
     subj = [k for k in kids.get(F, []) if r_(k) in ("nsubj", "expl")]
@@ -6014,6 +6042,8 @@ def _fj_aictp_main(c, F, by, kids, span):
             or not any(f_(k) == "pass" for k in kids.get(fv, [])):
         return None
     hi = span[F][1]
+    if FJ_SPAN_EXTENT:
+        hi = max(_fj_words(F, by, kids, span), default=hi)   # the frame's own last word, not a punctuation token past it
     cand = sorted(k for h_ in {fv, c} for k in kids.get(h_, []) if k != F and k > hi
                   and r_(k) in ("parataxis", "ccomp", "advcl", "conj")
                   and (by[k].upos in ("VERB", "AUX") or any(r_(x) in ("cop", "nsubj") for x in kids.get(k, [])))
@@ -6090,7 +6120,7 @@ def _fj_trails(F, c, by, kids, span):
     if r_(c) not in ("conj", "parataxis") or not by[c].head or int(by[c].head) not in by:
         return False
     h = int(by[c].head)
-    toks = [k for k in range(span[F][0], span[F][1] + 1) if k in by and by[k].upos != "PUNCT"]
+    toks = _fj_words(F, by, kids, span)
     if not toks or h >= toks[0] or (by[h].lemma or "").lower() in SPEECH_VERBS:
         return False
     f0, last = toks[0], toks[-1]
@@ -6127,7 +6157,7 @@ def _fj_frames(v):
                 if not hit:
                     continue
                 F = hit[0]
-                ft = [j for j in range(span[F][0], span[F][1] + 1) if j in by and by[j].upos != "PUNCT" and id(by[j]) in v.off]
+                ft = [j for j in _fj_words(F, by, kids, span) if id(by[j]) in v.off]
                 if not ft:
                     continue
                 key = (id(s), F)
@@ -6162,7 +6192,7 @@ def _fj_formula_far(c, F, by, kids, span):
             fv = h
             break
         h = int(by[h].head) if by[h].head else 0
-    toks = [k for k in range(span[F][0], span[F][1] + 1) if k in by and by[k].upos != "PUNCT"]
+    toks = _fj_words(F, by, kids, span)
     if fv is None or not toks:
         return False
     sub = set(_sub_ids(F, kids))
@@ -6214,6 +6244,13 @@ def frame_join_site(i, by, kids, span):
             continue
         lo, hi = span[F]
         last_ = max((k for k in range(lo, hi + 1) if k in by and by[k].upos != "PUNCT"), default=None)
+        span_last = last_
+        if FJ_SPAN_EXTENT:
+            # the frame's extent is its own subtree, punctuation excluded: a period the parse hangs inside the frame from
+            # past its main clause does not carry the frame over the break (FW-PUNCT)
+            w_ = _fj_words(F, by, kids, span)
+            lo, hi = (w_[0], w_[-1]) if w_ else (lo, hi)
+            last_ = w_[-1] if w_ else None
         if last_ is None or last_ >= i:
             continue
         # (atu-method's ruling on the frame batch, 2026-12-06, (1): w98, w101 (a) and w106 (f) join a frame to its main
@@ -6291,9 +6328,16 @@ def frame_join_site(i, by, kids, span):
         # the tokens between the frame and the break all belong to the clause (none to another structure)
         if any(k in by and by[k].upos != "PUNCT" and not (c in _ancestors(k, by) or k == c) for k in range(hi + 1, i)):
             continue
-        cand = (F, (f"w98 (2) {kind}" if aictp and not reached else kind), aictp, last_)
+        cand = (F, (f"w98 (2) {kind}" if aictp and not reached else kind), aictp, last_, span_last)
         if best is None or cand[3] > best[3]:
             best = cand
+    if best and FJ_SPAN_EXTENT and best[4] is not None and best[4] >= i:
+        # SEAM_FJ_SPAN_EXTENT: a site the span reading did not see (the frame seemed to run past the break)
+        F = best[0]
+        prev_ = max(k for k in by if k < i and by[k].upos != "PUNCT")
+        FJ_SPAN_EXTENT_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                                " ".join(by[k].form or "" for k in _fj_words(F, by, kids, span))[:60],
+                                f"{by[prev_].form} / {by[i].form}", by[best[4]].form or "", by[best[3]].form or ""))
     if best and W181 and _fj_exceptive(best[0], by, kids):
         # SEAM_W181: a fronted finite exceptive frame joins as a conditional one (w181 (a)) - logged where it is the site's
         F = best[0]
@@ -15431,24 +15475,38 @@ def calibrate_new(get):
         # whose head "perish" lies past the part. Taken with FIX2 off, refused with it on, with SEAM_NOUN_APPOS off and on
         # ... and with SEAM_W115A off and on (lane-b, atu-method 8bb5a55): the de-stacked switch weighs nothing at 'I would speak
         # unto you' + its fused next sentence (PARSE_SENTENCE_FUSION), so the fixture holds in all four states - no note
-        was_na_, was_w115_ = NOUN_APPOS, W115A
+        # Re-keyed to the seam (2026-12-07, SEAM_FJ_SPAN_EXTENT): the parse hangs 2 Ne 30:1's final period inside the
+        # except-frame, and read from its subtree the frame joins "ye shall all likewise perish" (w181 (a)), so the engine
+        # no longer lays out a part that ends on the frame; no corpus verse shows frame test (i) taken with FIX2 off and
+        # refused with it on in every state once the switch is on (lane-b fj-span-extent-tools/oc2_frame_i_search.py: Alma
+        # 52:8 only with SEAM_NOUN_APPOS off; Mosiah 19:19, Alma 2:28, 3 Ne 4:16 refused by (i) but not taken with FIX2 off).
+        # So the test asserts oc2_frame_bad itself on 2 Ne 30:1 laid out as one line, the released content seam '/ that ye
+        # are more righteous' with the part after it ending at the published break 'of God / ye shall' - the part ends on
+        # the frame, its head 'perish' past it: refused by (i). Live both ways: the same seam with the part running to the
+        # verse end (the head inside it) is not refused. Every state: SEAM_NOUN_APPOS, SEAM_W115A, SEAM_FJ_SPAN_EXTENT off / on
+        lines_, sents_ = get("2nephi", (30, 1))
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = "2nephi 30:1"
+        v_ = Verse([j_], sents_)
+        o_ = len(al(j_[:j_.index("that ye are more righteous")]))
+        f_ = len(al(j_[:j_.index("ye shall all likewise perish")]))
+        was_ = (NOUN_APPOS, W115A, FJ_SPAN_EXTENT)
         try:
-            for na_, w115_ in ((False, False), (True, False), (False, True), (True, True)):
-                globals()["NOUN_APPOS"] = na_
-                globals()["W115A"] = w115_
-                off_ = fr_run("2nephi", (30, 1), "oral", "OUTER_CONTENT2", False)
-                assert any(x.startswith("that ye are more righteous") for x in off_), \
-                    f"calibration: SEAM_OUTER_CONTENT2 - 2 Ne 30:1 must split at '/ that ye are more righteous' with FIX2 off " \
-                    f"(SEAM_NOUN_APPOS {'on' if na_ else 'off'}; the must-not no longer tests the switch: {off_})"
-                OUTER_WHY.clear()
-                on_ = fr_run("2nephi", (30, 1), "oral", "OUTER_CONTENT2", True)
-                assert not any(x.startswith("that ye are more righteous") for x in on_) and any(
-                    k_[0] == "2nephi 30:1" and w_.startswith("SEAM_OUTER_CONTENT2: (i)") for k_, w_ in OUTER_WHY.items()), \
-                    f"calibration: SEAM_OUTER_CONTENT2 - 2 Ne 30:1 must refuse '/ that ye are more righteous' by frame test (i) " \
-                    f"(SEAM_NOUN_APPOS {'on' if na_ else 'off'}, SEAM_W115A {'on' if w115_ else 'off'}: {on_}; {dict(OUTER_WHY)})"
+            for na_ in (False, True):
+                for w115_ in (False, True):
+                    for fj_ in (False, True):
+                        globals()["NOUN_APPOS"], globals()["W115A"], globals()["FJ_SPAN_EXTENT"] = na_, w115_, fj_
+                        st_ = f"SEAM_NOUN_APPOS {na_}, SEAM_W115A {w115_}, SEAM_FJ_SPAN_EXTENT {fj_}"
+                        why_ = oc2_frame_bad(v_, 0, o_, f_)
+                        assert why_ and why_.startswith("(i)") and "'keep'" in why_, \
+                            f"calibration: SEAM_OUTER_CONTENT2 - 2 Ne 30:1 '/ that ye are more righteous' must be refused by " \
+                            f"frame test (i) when the part ends on the except-frame ({st_}: {why_})"
+                        assert oc2_frame_bad(v_, 0, o_, len(al(j_))) is None, \
+                            f"calibration: SEAM_OUTER_CONTENT2 - 2 Ne 30:1: with the frame's head inside the part, frame test " \
+                            f"(i) must not refuse (the test is live; {st_})"
         finally:
-            globals()["NOUN_APPOS"] = was_na_
-            globals()["W115A"] = was_w115_
+            globals()["NOUN_APPOS"], globals()["W115A"], globals()["FJ_SPAN_EXTENT"] = was_
+            globals()["CURRENT_VERSE"] = None
         # the frame-line test on its own: Mosiah 22:15 and 3 Ne 10:18 laid out as one line, the released seam refused by it
         for bk_, cv_, before_ in (("mosiah", (22, 15), "that the people of Limhi"), ("3nephi", (10, 18), "that the people of Nephi")):
             lines_, sents_ = get(bk_, cv_)
@@ -16115,6 +16173,8 @@ def calibrate_new(get):
         calibrate_speechframe_purpose(get)
     if SLOT_REOPEN:
         calibrate_slot_reopen(get)
+    if FJ_SPAN_EXTENT:
+        calibrate_fj_span_extent(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -18450,11 +18510,18 @@ GUARD_MUST_FIND = [   # the nine unprotected SUBJ sites of the design (§2): det
 # whosoever-topic, resumed by a fronted 'them', which keeps it out of FRAME_JOIN's class by structure (the only two seams
 # resumed by a subject, 3 Ne 11:33 and 3 Ne 23:5, escape FRAME_JOIN only because the parse hangs the sentence's final
 # punctuation inside the topic). Search: lane-b guard-fixtures-tools/fixture_search.py; frozen by calib_fixture_freeze.py
+# Re-derived 2026-12-07 (SEAM_FJ_SPAN_EXTENT, atu-method FJ_SPAN_EXTENT): 3 Ne 11:33 'is baptized, / the same' and Alma 7:18
+# 'your brethren, / even so' were input breaks only because the parse hangs the sentence's final period inside the frame
+# (the whoso topic; the as-clause), which stretched span[F]; read from the frame's subtree, both are frame sites and
+# frame_input_join joins them. Replaced by seams of the same role that are input breaks with the switch off AND on (no
+# candidate, SUBJ silent): 3 Ne 15:1 - a whoso-topic resumed by a fronted 'him' (outside the frame join by structure, like
+# Mosiah 26:35); Alma 32:26 - 'as I said concerning faith … / even so it is with my words', the same as … even so
+# correlative. Search: lane-b fj-span-extent-tools/fixture_search2.py; frozen by calib_fixture_freeze.py
 GUARD_NO_CAND_MUST_NOT = [   # no candidate at the break, so SUBJ's detector runs there - and must not fire
     ("mosiah 26:35", "did confess them,", "them he did", "a dislocated topic resumed (S-f), not a subject cut"),
-    ("3nephi 11:33", "is baptized,", "the same", "a dislocated topic resumed (S-f)"),
+    ("3nephi 15:1", "and doeth them,", "him will I", "a dislocated topic resumed (S-f)"),
     ("1nephi 4:19", "own body;", "yea, even", "a1 / registry marker"),
-    ("alma 7:18", "your brethren,", "even so", "a proportional frame"),
+    ("alma 32:26", "a perfect knowledge--", "even so it", "a proportional frame"),
     ("3nephi 24:1", "his temple,", "even the messenger", "apposition"),
     ("alma 16:2", "of the land,", "even into", "RESTATE: w53 S-c (a candidate-list fix)"),
     ("helaman 4:7", "west sea,", "even unto the east", "RANGE: with the wiki"),
@@ -18673,8 +18740,9 @@ def calibrate_than_end_fix(get):
             on_, off_ = lay("3nephi", (11, 40), band, True), lay("3nephi", (11, 40), band, False)
             assert on_[0] == "And whoso shall declare more or less than this, and establish it for my doctrine, the same cometh of evil,", \
                 f"calibration: SEAM_THAN_END_FIX must-find - 3 Ne 11:40 ({band}) keeps the whoso subject whole up to 'the same cometh' ({on_})"
-            assert on_ != off_ and off_[0] == "And whoso shall declare more or less than this,", \
-                f"calibration: SEAM_THAN_END_FIX - 3 Ne 11:40 ({band}) breaks inside the subject with the switch off (the test is live) ({off_})"
+            # (3 Ne 11:40's live test - the switch off breaks inside the subject - is read at the seam below, not from the
+            # layout: under SEAM_FJ_SPAN_EXTENT the whoso topic is a free-choice frame joined to 'the same cometh' with this
+            # switch off too, so the layout no longer shows the switch; the corpus has no other 'held' site to re-key to)
             on_, off_ = lay("3nephi", (9, 13), band, True), lay("3nephi", (9, 13), band, False)
             assert on_[0] == "O all ye that are spared because ye were more righteous than they, will ye not now return unto me,", \
                 f"calibration: SEAM_THAN_END_FIX must-find - 3 Ne 9:13 ({band}) keeps the address with its clause ({on_})"
@@ -18691,6 +18759,33 @@ def calibrate_than_end_fix(get):
             for bk, cv in (("1nephi", (17, 34)), ("helaman", (13, 26)), ("jacob", (3, 8))):
                 on_, off_ = lay(bk, cv, band, True), lay(bk, cv, band, False)
                 assert on_ == off_, f"calibration: SEAM_THAN_END_FIX must-not - {bk} {cv} ({band}) lays out the same on and off ({on_} / {off_})"
+        # 3 Ne 11:40's live test, at the seam (re-keyed 2026-12-07 for SEAM_FJ_SPAN_EXTENT; the only 'held' site in the
+        # corpus): 'more or less than this, / and establish it' - inside the whoso subject, its verb 'cometh' still to come -
+        # is licensed with the switch off (_END's release) and barred with it on; the same with SEAM_FJ_SPAN_EXTENT off and on
+        l_, s_ = get("3nephi", (11, 40))
+        j_ = " ".join(l_)
+        k_ = j_.index("less than this,") + len("less than this,")
+        ls_ = [j_[:k_], j_[k_:].strip()]
+        globals()["CURRENT_VERSE"] = "3nephi 11:40"
+        v_ = Verse(ls_, s_)
+        a_, b_ = len(al(ls_[0])), len(al(j_))
+        s0_ = next(s for s in s_ if any(v_.off.get(id(t)) == a_ for t in s))
+        i_ = next(int(t.id) for t in s0_ if v_.off.get(id(t)) == a_)
+        fj0_ = FJ_SPAN_EXTENT
+        try:
+            for fj_ in (False, True):
+                globals()["FJ_SPAN_EXTENT"] = fj_
+                globals()["THAN_END_FIX"] = False
+                assert licensed(v_, 0, a_, b_, s0_, i_), \
+                    f"calibration: SEAM_THAN_END_FIX - 3 Ne 11:40 'less than this, / and establish' is released with the " \
+                    f"switch off (the test is live; SEAM_FJ_SPAN_EXTENT {'on' if fj_ else 'off'})"
+                globals()["THAN_END_FIX"] = True
+                assert not licensed(v_, 0, a_, b_, s0_, i_), \
+                    f"calibration: SEAM_THAN_END_FIX must-find - 3 Ne 11:40 'less than this, / and establish' is barred " \
+                    f"(SEAM_FJ_SPAN_EXTENT {'on' if fj_ else 'off'})"
+        finally:
+            globals()["FJ_SPAN_EXTENT"] = fj0_
+            globals()["THAN_END_FIX"] = True
         l_, s_ = get("alma", (56, 47))
         j_ = " ".join(l_)
         k_ = j_.index("than they did upon") + len("than they")
@@ -18709,6 +18804,97 @@ def calibrate_than_end_fix(get):
           "(the address with its clause, 'than they' with its comparative), both bands, live with the switch off; 3 Ne 7:18 "
           "the same on and off (its so … that cut is W156_BREAK_BELOW_BOUND's); must-not Hel 4:25 'than they, / and except', "
           "Alma 56:47 'than they / did', 1 Ne 17:34, Hel 13:26, Jacob 3:8 the same on and off")
+
+
+def calibrate_fj_span_extent(get):
+    """m23 for SEAM_FJ_SPAN_EXTENT (atu-method ledger FJ_SPAN_EXTENT, 1009bfd). Must-finds, live (3 Ne 11:33 also on its
+    frozen guard-fixture tree): 3 Ne 11:33 and 3 Ne 23:5 - the parse hangs the sentence's final period on the whoso /
+    whosoever topic, so span[F] runs past the break; under the switch frame_join_site finds the free-choice frame's site
+    at 'is baptized, / the same' (w137 (b), FW-KEEP-JD) and the engine joins the topic to its clause, both bands; with the
+    switch off neither is a site and both keep the break (the test is live). 3 Ne 11:33's whole-frame reading stops at the
+    frame's own last word: 'and they are they …' stays its own line. Must-nots: Mosiah 26:35 - its whosoever-topic's own
+    subtree (punctuation excluded) ends before the main clause, and a ';' hung on it stretches its span the same way; read
+    rightly, the topic is resumed by a fronted object ('them he did number'), which the frame join's class does not reach
+    (an object is no subject, auxiliary or connective between frame and predicate): no site, the layout the same on and off,
+    both bands - the switch reads the extent, not the class. Mosiah 2:33 'to obey him, / and remaineth': the if-frame's own
+    WORDS run past the break (its conjuncts 'remaineth', 'dieth'), so it is no frame site under the switch either (the
+    frame batch ruling (1): no seam inside a frame is the frame's join)."""
+    def seam(sents, end, start):
+        ew, sw = end.split(), start.split()
+        for s in sents:
+            by, kids, span = sp._tree(s)
+            ws = [k for k in sorted(by) if by[k].upos != "PUNCT"]
+            fm = [by[k].form for k in ws]
+            for j in range(len(ew), len(ws) - len(sw) + 1):
+                if fm[j - len(ew):j] == ew and fm[j:j + len(sw)] == sw:
+                    return ws[j], by, kids, span
+        raise AssertionError(f"calibration: SEAM_FJ_SPAN_EXTENT - no seam '{end} / {start}'")
+
+    def site(sents, end, start, on):
+        globals()["FJ_SPAN_EXTENT"] = on
+        try:
+            return frame_join_site(*seam(sents, end, start))
+        finally:
+            globals()["FJ_SPAN_EXTENT"] = True
+
+    def lay(l_, s_, band, on):
+        globals()["FJ_SPAN_EXTENT"] = on
+        try:
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]]
+        finally:
+            globals()["FJ_SPAN_EXTENT"] = True
+    band0 = CURRENT_BAND
+    try:
+        for bk, cv, src in (("3nephi", (11, 33), "live"), ("3nephi", (11, 33), "frozen"), ("3nephi", (23, 5), "live")):
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
+            l_, s_ = get(bk, cv) if src == "live" else calib_fixture(bk, cv)
+            tag = f"{bk} {cv[0]}:{cv[1]} ({src})"
+            on_ = site(s_, "is baptized", "the same", True)
+            assert on_ and on_[1] == "free-choice", \
+                f"calibration: SEAM_FJ_SPAN_EXTENT must-find - {tag} 'is baptized / the same' is a free-choice frame site ({on_})"
+            assert site(s_, "is baptized", "the same", False) is None, \
+                f"calibration: SEAM_FJ_SPAN_EXTENT - {tag} is no frame site with the switch off (the test is live)"
+            for band in BANDS:
+                globals()["CURRENT_BAND"] = band
+                on_, off_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
+                assert any("is baptized, the same shall be saved" in x for x in on_), \
+                    f"calibration: SEAM_FJ_SPAN_EXTENT must-find - {tag} ({band}) joins the topic to its clause ({on_})"
+                assert any(x.endswith("and is baptized,") for x in off_), \
+                    f"calibration: SEAM_FJ_SPAN_EXTENT - {tag} ({band}) keeps 'is baptized, /' with the switch off (the test is live) ({off_})"
+                if cv == (11, 33):
+                    assert on_ == ["And whoso believeth in me, and is baptized, the same shall be saved;",
+                                   "and they are they who shall inherit the kingdom of God."], \
+                        f"calibration: SEAM_FJ_SPAN_EXTENT - {tag} ({band}): the whole frame ends at its own last word ({on_})"
+        for bk, cv, end, start, why in (
+                ("mosiah", (26, 35), "did confess them", "them he did", "a fronted object resumes the topic"),
+                ("mosiah", (2, 33), "to obey him", "and remaineth", "the frame's own words run past the break")):
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
+            l_, s_ = get(bk, cv)
+            assert site(s_, end, start, True) is None, \
+                f"calibration: SEAM_FJ_SPAN_EXTENT must-not - {bk} {cv} '{end} / {start}' is no frame site ({why})"
+            for band in BANDS:
+                globals()["CURRENT_BAND"] = band
+                on_, off_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
+                assert on_ == off_, f"calibration: SEAM_FJ_SPAN_EXTENT must-not - {bk} {cv} ({band}) lays out the same on " \
+                                    f"and off ({on_} / {off_})"
+            if cv == (26, 35):
+                i_, by_, kids_, _sp = seam(s_, end, start)
+                F_ = next(k for k in by_ if (by_[k].deprel or "") == "dislocated")
+                assert any(by_[k].upos == "PUNCT" and k > i_ for k in _sub_ids(F_, kids_)), \
+                    "calibration: SEAM_FJ_SPAN_EXTENT must-not - Mosiah 26:35's topic must still hold a punctuation token " \
+                    "past the break (else the must-not no longer tests the extent reading; re-derive it)"
+                assert all(any(x.startswith("them he did number") for x in lay(l_, s_, b_, True)) for b_ in BANDS), \
+                    "calibration: SEAM_FJ_SPAN_EXTENT must-not - Mosiah 26:35 opens a line at 'them he did number'"
+    finally:
+        globals()["FJ_SPAN_EXTENT"] = True
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    FJ_SPAN_EXTENT_LOG.clear()
+    print("calibration: SEAM_FJ_SPAN_EXTENT passed - must-find 3 Ne 11:33 (live and frozen) and 3 Ne 23:5 'is baptized, / "
+          "the same' (a free-choice frame site, joined, both bands; no site and the break kept with the switch off; 11:33's "
+          "frame ends at its own last word); must-not Mosiah 26:35 (a ';' stretches its topic's span too, but a fronted object "
+          "resumes it: no site, same on and off) and Mosiah 2:33 'to obey him, / and remaineth' (the frame's own words run "
+          "past the break)")
 
 
 _NAMING_LINE_BAR = "[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
@@ -19267,7 +19453,7 @@ def _batch_on():
 def _batch_on_all():
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -19555,7 +19741,7 @@ def main():
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -19875,6 +20061,12 @@ def main():
               f"its head chain; {sum(r[7] == 'line' for r in rows)} line trigger, {sum(r[7] == 'parataxis' for r in rows)} "
               f"parataxis branch), in {len({r[0] for r in rows})} verses (seams asked, taken or not; slot-reopen.txt; the run "
               f"diff is the count of record)")
+    if FJ_SPAN_EXTENT:
+        rows = sorted({r for r in FJ_SPAN_EXTENT_LOG if r[0]}, key=str)
+        (out_dir / "fj-span-extent.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_FJ_SPAN_EXTENT: {len(rows)} frame sites the span reading did not see (a punctuation token of the frame "
+              f"past the break), in {len({r[0] for r in rows})} verses (fj-span-extent.txt: sites asked, taken or not; "
+              f"sites the span reading had and the subtree reading drops are not logged - the run diff is the count of record)")
     if OUTER_CONTENT:
         rows = sorted({r for r in OUTER_CONTENT_LOG if r[0]}, key=str)
         (out_dir / "outer-content.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")

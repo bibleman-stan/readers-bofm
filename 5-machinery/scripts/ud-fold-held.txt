@@ -238,7 +238,6 @@ mosiah 8:2
 mosiah 8:6
 mosiah 9:2
 mosiah 9:3
-mosiah 9:11
 mosiah 9:14
 mosiah 9:15
 mosiah 10:8
@@ -622,7 +621,6 @@ helaman 16:22
 3nephi 11:8
 3nephi 11:11
 3nephi 11:19
-3nephi 11:23
 3nephi 11:27
 3nephi 11:31
 3nephi 12:2
@@ -647,7 +645,6 @@ helaman 16:22
 3nephi 17:10
 3nephi 18:12
 3nephi 18:16
-3nephi 18:20
 3nephi 18:23
 3nephi 18:30
 3nephi 18:32
