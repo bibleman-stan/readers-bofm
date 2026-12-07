@@ -15,3 +15,5 @@ moroni 9:25
 helaman 13:26
 # mosiah 25:12 - atu-method gates sec. 43 (wf_bc10e772-fec), both lenses ACCEPT under m140: 'were displeased / with the conduct' barred, joined line has no open seam
 mosiah 25:12
+# 1nephi 12:19 - atu-method gates sec. 52 (83135fa, wf_6a2d0977-787), both lenses ACCEPT under m140: the published 'pride of my seed, / and the temptations of the devil, I beheld' cut leaves a first piece that does not predicate (FW-SIZE-OUTER); the joined line has no open seam (no S-d before 'I beheld': FRONTED_OBL_NO_SD, owed). Stan's flag 2026-12-07; gold-pilot calibration item
+1nephi 12:19
