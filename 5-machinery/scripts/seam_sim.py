@@ -9590,8 +9590,8 @@ def aside_stranded_join(lines, sents):
 # to come ("than they / did upon their lives", Alma 56:47). A pronoun that is the than-term itself, its head on the line before,
 # is complete: Hel 4:25 "exceedingly more numerous than they, / and except they should cleave unto the Lord their God they
 # must unavoidably perish" (the joined 26-word line otherwise has no allowed seam and goes to review).
-COMPARATIVE_THAN = os.environ.get("SEAM_COMPARATIVE_THAN", "0") == "1"
-COMPARATIVE_THAN_END = os.environ.get("SEAM_COMPARATIVE_THAN_END", "1") == "1"
+COMPARATIVE_THAN = True   # shipped fe687d7; flag retired (release train sec. 4) - its calibration still toggles this global
+COMPARATIVE_THAN_END = True   # shipped on with it (fe687d7); retired with it - its calibration toggles this global
 COMPARATIVE_THAN_LOG = set()      # (verse, band, "… / …", "input" | "seam" | "end", (a) | (b) | (c) | "than-term complete")
 
 
