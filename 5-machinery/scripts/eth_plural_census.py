@@ -74,7 +74,9 @@ def wide_candidates(t, by):
     """--wide (atu-method 2026-12-06: candidate generation beyond the parse's own antecedent): every noun that could be the
     verb's subject - the parse's subject; the other noun of an 'N of N' pair around it (1 Ne 12:17 'the temptations of the
     devil, which blindeth': the parse picks devil); for a verb with no subject in the parse, the nearest noun before it.
-    Returns [(noun token, reason)]."""
+    Returns [(noun token, reason)]. An auxiliary (hath / doth come, bind) takes its subject from the verb it serves."""
+    if t["rel"].startswith("aux") and t["head"] in by:
+        t = by[t["head"]]
     s, rel = subject(t, by)
     out = []
     if s is not None:
@@ -83,6 +85,15 @@ def wide_candidates(t, by):
             out.append((by[s["head"]], "N-of-N head"))
         out += [(x, "N-of-N dependent") for x in by.values()
                 if x["head"] == s["id"] and x["rel"].startswith("nmod") and x["upos"] in NOMINAL]
+        if rel:
+            # a chained relative (Alma 31:17 "the traditions ..., which doth bind them down to a belief of Christ, which doth
+            # lead"): the antecedent sits inside an earlier relative clause - that clause's antecedent is a candidate too
+            n, depth = s, 0
+            while n["head"] in by and depth < 5:
+                n, depth = by[n["head"]], depth + 1
+                if n["rel"].startswith("acl") and n["head"] in by and by[n["head"]]["upos"] in NOMINAL:
+                    out.append((by[n["head"]], "earlier relative's antecedent"))
+                    break
     else:
         prev = [x for x in by.values() if x["id"] < t["id"] and x["upos"] in NOMINAL and x["form"].lower() not in REL]
         if prev:
@@ -94,10 +105,14 @@ def plural_wide(n, by):
     return n["form"].lower() in ("people", "them") or plural(n, by)
 
 
+HATH_DOTH = {"hath", "doth"}   # atu-method 2026-12-06: Modern renders every hath "has" and doth "does" - the same gap
+
+
 def scan_sentence_wide(sent):
     by = {t["id"]: t for t in sent}
     for t in sent:
-        if not ETH.match(t["form"].lower()) or t["upos"] not in ("VERB", "AUX"):
+        f = t["form"].lower()
+        if not (ETH.match(f) or f in HATH_DOTH) or t["upos"] not in ("VERB", "AUX"):
             continue
         hits = [(n, why) for n, why in wide_candidates(t, by) if plural_wide(n, by)]
         if hits:
@@ -107,8 +122,9 @@ def scan_sentence_wide(sent):
 # atu-method's calibration for --wide, on the corpus itself: (book, ref, verb) it must find, and one it must not
 WIDE_MUST = [("1nephi", "12:17", "blindeth"), ("1nephi", "12:17", "hardeneth"), ("1nephi", "12:17", "leadeth"),
              ("helaman", "15:7", "leadeth"), ("helaman", "15:7", "bringeth"), ("mosiah", "12:20", "meaneth"),
-             ("moroni", "7:24", "cometh")]
-WIDE_MUST_NOT = [("1nephi", "12:18", "divideth")]
+             ("moroni", "7:24", "cometh"), ("2nephi", "25:6", "hath"), ("alma", "31:17", "doth")]
+WIDE_MUST_COUNT = {("alma", "31:17", "doth"): 2}   # "which doth bind them ... which doth lead"
+WIDE_MUST_NOT = [("1nephi", "12:18", "divideth")]   # plus every bare "the Lord hath" in the corpus (checked in main)
 
 
 def _calibrate():
@@ -141,9 +157,24 @@ def main():
         got = {(r[0], r[1], r[2].lower()) for r in rows}
         miss = [m for m in WIDE_MUST if m not in got]
         leak = [m for m in WIDE_MUST_NOT if m in got]
-        if miss or leak:
-            sys.exit(f"calibration failed - must-find missed {miss}; must-not found {leak}; nothing written")
-        print("calibration ok: all", len(WIDE_MUST), "must-finds found; 1 Ne 12:18 divideth not found")
+        short = [m for m, n in WIDE_MUST_COUNT.items() if sum(1 for r in rows if (r[0], r[1], r[2].lower()) == m) < n]
+        # decoy: "the Lord hath" with a bare Lord (no conjunct: 2 Ne 28:5 "the Lord and the Redeemer hath" is a real
+        # compound-subject candidate) must never come out plural
+        lord, n_lord = [], 0
+        for b in BOOKS:
+            for ref, s in sentences(R / "data/parses/v0-cache" / f"{b}.json"):
+                by = {t["id"]: t for t in s}
+                for i, t in enumerate(s):
+                    if t["form"].lower() == "hath" and i >= 2 and [x["form"] for x in s[i - 2:i]] == ["the", "Lord"] \
+                            and not any(x["head"] == s[i - 1]["id"] and x["rel"] == "conj" for x in s):
+                        n_lord += 1
+                        if any(plural_wide(n, by) for n, _ in wide_candidates(t, by)):
+                            lord.append((b, ref))
+        if miss or leak or short or lord or not n_lord:
+            sys.exit(f"calibration failed - must-find missed {miss}; must-not found {leak}; count short {short}; "
+                     f"'the Lord hath' reported {[(r[0], r[1]) for r in lord][:5]}; decoy sentences {n_lord}; nothing written")
+        print(f"calibration ok: all {len(WIDE_MUST)} must-finds found (Alma 31:17 doth x2); 1 Ne 12:18 divideth not found; "
+              f"'the Lord hath' never reported ({n_lord} decoy sentences)")
     probe = [r for r in rows if r[0] == "1nephi" and r[1] == "12:17"]
     print(f"{len(rows)} -eth verbs with a plural subject; {len({r[2].lower() for r in rows})} verbs; "
           f"{sum(1 for r in rows if r[4])} through a relative pronoun; {len({(r[0], r[1]) for r in rows})} verses")
