@@ -4106,6 +4106,64 @@ W143_LOG = set()            # (verse, band, "joined" | "weighed" | "subject-barr
 W143_W159 = set()           # (verse, band, "w159", "host / appositive"): a joined appositive with a phrase after it - flagged
 
 
+# SEAM_W190_TRAILING_ATTRIBUTION_JOIN (default off; atu-nlp-wiki w190 (a), a2325c7, Stan 2026-12-07: "w190 - a"; canon
+# atu-method f8af9be, FW-SEAM-SC): "A trailing *according to the word(s) of* + a speaker joins its clause below the outer
+# bound, weighed by length, not a bar, whatever its sense ... it extends w122 (a)'s ground (the phrase predicates nothing)
+# across w130's exclusion of S-c for trailing sites only, and draws the line of w149 (c) and w159 (a), a trailing piece joins
+# and an interrupting one keeps its break. D4 and D5 keep their own rules; past the bound FW-SIZE-OUTER governs."
+# The seam is the existing one: seam_probe's S-c source disjunct (_disjunct: 'according to the word(s) of' + a speaker, a
+# proper name or a participant noun), opened at 'according'. No new detector, no punctuation test, no verse list. From the
+# tree, the phrase's noun n (the word / words that 'according' + its fixed 'to' marks) against n's predicate p:
+#   fronted       n stands before p (2 Ne 25:19, Ether 1:33): not reached
+#   interrupting  a word of p's clause follows the phrase - not the phrase's own (a relative on its noun), not a new clause on
+#                 p (conj / parataxis, and a cc): the clause resumes after it (1 Ne 19:8 '/ in six hundred years', 1 Ne 19:10
+#                 '/ as a man', Jarom 1:10 '/ that if', Mormon 4:12 '/ as was among this people', an as-clause on the subject
+#                 noun): the seam keeps its S-c (w108 (b) (2), w145 (a))
+#   trailing      nothing of p's clause follows the phrase: the weight
+# The weight is a join-default on that S-c seam (W190_JD, w143 (b)'s -2: the ruling takes "w143 (b)'s form"), added only where
+# the line being split is within the outer bound (within_bound, the one bound test); split_line's join-default rule weighs it
+# by length as it weighs w143's (past JD_ONSET words one positive sign - D3, D4, D5 - breaks it, else two: D4 and D5 keep
+# their force). Past the bound nothing is added (FW-SIZE-OUTER). The S-f seam after the phrase is untouched. The conformity
+# sense needs no detector: a conformity phrase that _disjunct types S-c is weighed like any trailing one ("whatever its
+# sense"); one it does not type S-c is not this seam (w130's)
+W190_ATTRIB = os.environ.get("SEAM_W190_TRAILING_ATTRIBUTION_JOIN", "0") == "1"
+W190_JD = W118_JD           # w143 (b)'s join weight (-2); FW-GAUGE may scale it at the gold pilot
+W190_ATTRIB_LOG = set()     # (verse, band, verdict, predicate, phrase, syllables of the line split): every S-c source disjunct read
+
+
+def _w190_site(j, by, kids, span):
+    """SEAM_W190_TRAILING_ATTRIBUTION_JOIN: ('trailing' | 'interrupting' | 'fronted', p, n, d) where token j is the 'according'
+    (with its fixed 'to') of seam_probe's S-c source disjunct - n its noun, p n's predicate, d the disjunct's last word; else
+    None."""
+    t = by.get(j)
+    if t is None or (t.form or "").lower() != "according" or not t.head or int(t.head) not in by \
+            or not any((by[c].deprel or "") == "fixed" and (by[c].form or "").lower() == "to" for c in kids.get(j, [])):
+        return None
+    n = int(t.head)
+    d = sp._disjunct(by[n], by, kids, span)
+    if d is None or not by[n].head or int(by[n].head) not in by:
+        return None
+    p = int(by[n].head)
+    if n < p:
+        return ("fronted", p, n, d)
+    def sub_(k):
+        out_, st_ = set(), [k]
+        while st_:
+            x_ = st_.pop(); out_.add(x_); st_ += kids.get(x_, [])
+        return out_
+    # the clause resumes after the phrase where any word of p's clause - not the phrase's own words (a relative on its noun,
+    # "which is written"), not a new clause on p (conj / parataxis, with its cc) - follows the disjunct's last word: a later
+    # dependent of p (1 Ne 19:8 'in six hundred years') or of an earlier dependent (Mormon 4:12 'so great wickedness … ,
+    # according to the words of the Lord, as was among this people': the as-clause hangs on 'wickedness')
+    own_, new_ = sub_(n), set()
+    for c in kids.get(p, []):
+        if c > n and (by[c].deprel or "").split(":")[0] in ("conj", "parataxis"):
+            new_ |= sub_(c)
+    later = [x for x in sub_(p) if x > d and x not in own_ and x not in new_ and by[x].upos != "PUNCT"
+             and (by[x].deprel or "").split(":")[0] != "cc"]
+    return ("interrupting" if later else "trailing", p, n, d)
+
+
 def w143_site(i, by, kids):
     """The appositive that opens at token i, as w143 (b) reads it: (k, h, kind, sub) or None. k is the appositive's head
     (UD appos), h its host, sub its own words (ids). Only an appositive to a host BEFORE it, with nothing between host and
@@ -7863,6 +7921,19 @@ def score(v, a, o, b, tys, s, i):
             and line_syllables([x.form for x in v.toks(a, b) if x.upos != "PUNCT"]) <= W102_SYL:
         _w143_act(w143_[2], by, kids, w143_[3], w143_[1], i, "weighed", f"{by[w143_[1]].form} / {by[i].form}")
         sc += W143_JD; why.append(f"join-default: an appositive joins its host below the outer bound (w143 (b)) ({W143_JD})")
+    # SEAM_W190_TRAILING_ATTRIBUTION_JOIN (w190 (a)): the S-c seam before a trailing 'according to the word(s) of' + a speaker
+    # carries a join-default below the outer bound, weighed by length; interrupting and fronted ones, and every such seam on a
+    # line past the bound, are logged and left
+    if W190_ATTRIB and "S-c" in tys and i in by and (by[i].form or "").lower() == "according":
+        st190_ = _w190_site(i, by, kids, span)
+        if st190_ is not None:
+            f190_ = [x.form for x in v.toks(a, b) if x.upos != "PUNCT"]
+            vd190_ = st190_[0] if st190_[0] != "trailing" else ("weighed" if within_bound(f190_) else "past-bound")
+            if vd190_ == "weighed":
+                sc += W190_JD
+                why.append(f"join-default: a trailing attribution joins its clause below the outer bound (w190 (a)) ({W190_JD})")
+            W190_ATTRIB_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", vd190_, by[st190_[1]].form or "",
+                                 " ".join(by[k].form or "" for k in range(i, st190_[3] + 1) if k in by), line_syllables(f190_)))
     # (SEAM_D3_INSIDE leaves the new-referent point alone: l.114 lists it apart from D3, and w97 reaches D3 (a)-(c) only)
     if any((x.form or "").lower() in ("a", "an") and (x.deprel or "") == "det" for x in w2[:4]) and not C_ON("newref") \
             and not (W130 and within_bound([x.form for x in v.toks(a, b) if x.upos != "PUNCT"]) and _w130_phrase(w2, h, by, kids)):
@@ -16854,6 +16925,8 @@ def calibrate_new(get):
         calibrate_w174_amen(get)
     if SHORT_QUOTE:
         calibrate_short_quote(get)
+    if W190_ATTRIB:
+        calibrate_w190_attrib(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -21003,6 +21076,108 @@ def calibrate_short_quote(get):
           "words), Mosiah 26:32 (first-person frame), 1 Ne 11:8 (already on its frame's line, = v5)")
 
 
+def calibrate_w190_attrib(get):
+    """m23 for SEAM_W190_TRAILING_ATTRIBUTION_JOIN (atu-nlp-wiki w190 (a), Stan 2026-12-07; atu-method f8af9be, FW-SEAM-SC: a
+    trailing 'according to the word(s) of' + a speaker joins its clause below the outer bound, weighed by length, not a bar;
+    an interrupting one keeps its seam; past the bound FW-SIZE-OUTER governs). Layouts are simulate()'s on the verse's input
+    lines, both bands, switch off and on.
+    Must-finds (the wiki's sites whose break is the engine's own S-c seam, so the weight reaches it): 1 Ne 12:19, 14:27; 2 Ne
+    2:30, 6:9; Alma 12:22, 30:50; Hel 8:20; 3 Ne 28:23; Mormon 8:16 - read-aloud off: the phrase opens a line (live, v5's
+    break); on, both bands: no line opens on it, and a 'weighed' row wherever the off layout broke there. 1 Ne 12:19 (shipped
+    under m140 with its reason pair whole): on is off with exactly the phrase's line joined to the line before, both bands.
+    Owed, not reached by a weight on the seam (asserted as they stand, so any change is seen): 3 Ne 1:20 (its break is an
+    INPUT break, which no seam scores: no row, the phrase opens a line off and on); Hel 9:15 (read-aloud: on the line
+    'according as ye desired … according to the words of Nephi' the D4 repeated-opener sign fires on 'according' / 'according',
+    and one positive sign breaks a join-default past JD_ONSET words: a 'weighed' row, the phrase opens a line off and on).
+    Must-nots, both bands, the same layout off and on and no 'weighed' row on the named phrase: the interrupting 1 Ne 19:8,
+    1 Ne 19:10 ('of the angel'), Jarom 1:10; the fronted 2 Ne 25:19, Ether 1:33; Alma 41:2 ('according to the power', no
+    source disjunct); past the bound 1 Ne 19:10 ('of Zenos'), Words of Mormon 1:11, 3 Ne 1:26, Moroni 7:30; and Mormon 4:12
+    (v5 '… house of Israel, according to the words of the Lord, as was among this people.': the as-clause on 'wickedness'
+    resumes the clause after the phrase - interrupting, though the phrase is its predicate's last dependent). 1 Ne 19:8, 1 Ne
+    19:10 ('of the angel') and Mormon 4:12 read 'interrupting', Words of Mormon 1:11 'past-bound' (read-aloud). Refuses on any
+    failure."""
+    who = "SEAM_W190_TRAILING_ATTRIBUTION_JOIN"
+    on0, band0 = W190_ATTRIB, CURRENT_BAND
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+    opens_ = lambda lines, ph: any(al(x).startswith(al(ph)) for x in lines)
+
+    def lay(bk, cv, band, on):
+        globals()["W190_ATTRIB"] = on
+        W190_ATTRIB_LOG.clear()
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        try:
+            l_, s_ = get(bk, cv)
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]], {r for r in W190_ATTRIB_LOG if r[0] == key_(bk, cv)}
+        finally:
+            globals()["W190_ATTRIB"] = on0
+    finds = [("1nephi", (12, 19), "according to the word of the angel"), ("1nephi", (14, 27), "according to the word of the angel"),
+             ("2nephi", (2, 30), "according to the words of the prophet"), ("2nephi", (6, 9), "according to the words of the angel"),
+             ("alma", (12, 22), "according to the word of God"), ("alma", (30, 50), "according to the words of Alma"),
+             ("helaman", (8, 20), "according to the words of Jeremiah"), ("3nephi", (28, 23), "according to the word of Jesus"),
+             ("mormon", (8, 16), "according to the word of God")]
+    owed = [("3nephi", (1, 20), "according to the words of the prophets"), ("helaman", (9, 15), "according to the words of Nephi")]
+    nots = [("1nephi", (19, 8), "according to the words of the angel"), ("1nephi", (19, 10), "according to the words of the angel"),
+            ("jarom", (1, 10), "according to the word of God"), ("2nephi", (25, 19), "according to the words of the prophets"),
+            ("ether", (1, 33), "according to the word of the Lord"), ("alma", (41, 2), "according to the power"),
+            ("1nephi", (19, 10), "according to the words of Zenos"), ("words-of-mormon", (1, 11), "according to the word of God"),
+            ("3nephi", (1, 26), "according to the words of the prophecy"), ("moroni", (7, 30), "according to the word of his command"),
+            ("mormon", (4, 12), "according to the words of the Lord")]
+    weighed_ = lambda rows, band, ph: any(r[1] == band and r[2] == "weighed" and al(r[4]).startswith(al(ph)) for r in rows)
+    try:
+        for band in BANDS:
+            for bk, cv, ph in finds:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows_on = lay(bk, cv, band, True)
+                if band == "oral":
+                    assert opens_(off_, ph), f"calibration: {who} - {key_(bk, cv)} (oral): '{ph}' opens a line with the switch " \
+                                             f"off (live) ({off_})"
+                assert not opens_(on_, ph), f"calibration: {who} must-find - {key_(bk, cv)} ({band}): '{ph}' joins its clause " \
+                                            f"below the bound ({off_} -> {on_})"
+                assert weighed_(rows_on, band, ph) or not opens_(off_, ph), \
+                    f"calibration: {who} must-find - {key_(bk, cv)} ({band}): a 'weighed' row ({sorted(rows_on, key=str)})"
+                if (bk, cv) == ("1nephi", (12, 19)):
+                    k = next(i for i, x in enumerate(off_) if al(x).startswith(al(ph)))
+                    assert on_ == off_[:k - 1] + [off_[k - 1] + " " + off_[k]] + off_[k + 1:], \
+                        f"calibration: {who} - 1 Ne 12:19 ({band}): only the phrase's line joins; the reason pair's line " \
+                        f"stays whole (m140) ({off_} -> {on_})"
+            for bk, cv, ph in owed:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows_on = lay(bk, cv, band, True)
+                if band == "oral":
+                    assert opens_(off_, ph) and opens_(on_, ph), \
+                        f"calibration: {who} owed - {key_(bk, cv)} (oral): '{ph}' still opens a line off and on - if it " \
+                        f"joins now, the owed design changed: re-read it ({off_} / {on_})"
+                    if cv == (1, 20):
+                        assert not rows_on, f"calibration: {who} owed - 3 Ne 1:20: an input break, no seam scored ({rows_on})"
+                    else:
+                        assert weighed_(rows_on, band, ph), f"calibration: {who} owed - Hel 9:15 (oral): weighed, broken by D4 " \
+                                                            f"({sorted(rows_on, key=str)})"
+            for bk, cv, ph in nots:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows_on = lay(bk, cv, band, True)
+                assert on_ == off_ and not weighed_(rows_on, band, ph), \
+                    f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the same off and on, '{ph}' not weighed " \
+                    f"({off_} / {on_}; {sorted(rows_on, key=str)})"
+                want_ = {(19, 8): "interrupting", (19, 10): "interrupting", (1, 11): "past-bound", (4, 12): "interrupting"}.get(cv) \
+                    if band == "oral" and ph != "according to the words of Zenos" else None
+                if want_:
+                    assert any(r[1] == band and r[2] == want_ and al(r[4]).startswith(al(ph)) for r in rows_on), \
+                        f"calibration: {who} must-not - {key_(bk, cv)} (oral): '{ph}' reads {want_} " \
+                        f"({sorted(rows_on, key=str)})"
+    finally:
+        globals()["W190_ATTRIB"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    W190_ATTRIB_LOG.clear()
+    print(f"calibration: {who} passed - must-find, joined below the bound in both bands (read-aloud broken off): 1 Ne 12:19 "
+          "(only the phrase's line joins; the reason pair's line whole), 14:27; 2 Ne 2:30, 6:9; Alma 12:22, 30:50; Hel 8:20; "
+          "3 Ne 28:23; Mormon 8:16; owed, unchanged: 3 Ne 1:20 (an input break, unscored), Hel 9:15 (D4 repeated opener "
+          "'according' / 'according' breaks the join-default); must-not, the same off and on, not weighed: 1 Ne 19:8, 1 Ne "
+          "19:10 'of the angel' (interrupting), Jarom 1:10, 2 Ne 25:19, Ether 1:33, Alma 41:2, 1 Ne 19:10 'of Zenos', Words of "
+          "Mormon 1:11 (past the bound), 3 Ne 1:26, Moroni 7:30, Mormon 4:12 (interrupting: the as-clause resumes)")
+
+
 def _naming_probe(get, bk, cv, left, right, band):
     """grammar_bar at the break between `left` and `right` (adjacent in the verse's joined text), the first side from the
     verse start - licensed()'s own body, returning the bar's reason (None: no bar)"""
@@ -21570,6 +21745,7 @@ def _batch_on():
 def _batch_on_all():
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
+                           ("SEAM_W190_TRAILING_ATTRIBUTION_JOIN", "W190_ATTRIB"),
                            ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT"), ("SEAM_CONJ_FRONTED_OBJ", "CONJ_FRONTED_OBJ"), ("SEAM_FJ_NONCLAUSAL_PIECE", "FJ_NONCLAUSAL_PIECE"), ("SEAM_SUBJ_INTERPOSED", "SUBJ_INTERPOSED"), ("SEAM_FJ_RESUMPTIVE_OBJ", "FJ_RESUMPTIVE_OBJ"), ("SEAM_SA_DEFAULT_KEEP", "SA_DEFAULT_KEEP"), ("SEAM_FJ_WALK_SPAN", "FJ_WALK_SPAN"), ("SEAM_FJ_KIND_WERE_IT_NOT", "FJ_KIND_WERE_IT_NOT"), ("SEAM_W187_THIS_MUCH_SPLIT", "W187_THIS_MUCH_SPLIT"), ("SEAM_W186_FLOOR_OVER_PRECEDENCE", "W186_FLOOR"), ("SEAM_W174_AMEN_JOIN", "W174_AMEN"), ("SEAM_SHORT_QUOTE_FRAME_JOIN", "SHORT_QUOTE")) if globals().get(f)]
 
 
@@ -21858,6 +22034,7 @@ def main():
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
+                 W190_ATTRIB_LOG,
                  W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
@@ -22247,6 +22424,14 @@ def main():
               f"in {len({r[0] for r in j_})} verses; {len(rows) - len(j_)} first-person rows left (short-quote.txt: verse, "
               f"band, '… frame / quote', frame verb, quote root, relation, verdict; input breaks, every layout round; the "
               f"run diff is the count of record)")
+    if W190_ATTRIB:
+        rows = sorted({r for r in W190_ATTRIB_LOG if r[0]}, key=str)
+        (out_dir / "w190-attrib.txt").write_text("\n".join("\t".join(map(str, r)) for r in rows) + "\n", encoding="utf-8")
+        by_ = Counter(r[2] for r in rows)
+        print(f"SEAM_W190_TRAILING_ATTRIBUTION_JOIN: {len(rows)} rows on the S-c source disjunct 'according to the word(s) of' + "
+              f"a speaker in {len({r[0] for r in rows})} verses ({dict(sorted(by_.items()))}; w190-attrib.txt: verse, band, "
+              f"verdict, predicate, phrase, syllables of the line split; every seam scored, taken or not - the run diff is the "
+              f"count of record)")
     if W187_THIS_MUCH_SPLIT:
         rows = sorted({r for r in W187_THIS_MUCH_LOG if r[0]}, key=str)
         nots = sorted({r for r in W187_NOT_LOG if r[0]}, key=str)
