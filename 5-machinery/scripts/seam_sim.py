@@ -6089,7 +6089,7 @@ def _fj_words(F, by, kids, span):
 # to themselves, so a lemma key (shall / can / may) would miss them; were is be's only form in the class. And an inverted
 # conditional, unlike a question by inversion (Alma 5:9 "were the bands of death broken"), is followed by its main
 # clause in the same sentence (CGEL pp.96, 970): the governor-after-the-frame test above. 0 = the reading as shipped
-FJ_KIND_WERE_IT_NOT = os.environ.get("SEAM_FJ_KIND_WERE_IT_NOT", "0") == "1"
+FJ_KIND_WERE_IT_NOT = True   # shipped 2de0e84; flag retired (release train sec. 4, no reach: v5 diff 0) - its calibration toggles this global
 FJ_KIND_WERE_IT_NOT_LOG = set()   # (verse, band, shape, frame's first words, the shipped reading): frames read as inverted
 
 
