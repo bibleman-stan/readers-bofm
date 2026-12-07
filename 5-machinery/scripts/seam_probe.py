@@ -180,7 +180,11 @@ def clause_conjunct(k, by, kids):
     w140 (a) (FW-SEAM-SA, atu-method 54260da): a conjunct whose first member is a verb's object or complement clause is no
         clause conjunct - its seam is S-b, a break between coordinated complements, and FW-WT-PAIR decides it.
     Class (a) (atu-method's gate 2026-12-05, ledger CONJ_CLAUSE_SUBJECTLESS_BREAK): a conjunct that its governor's own
-        subject or object follows shares that argument with it - the seam does not open a clause."""
+        subject or object follows shares that argument with it - the seam does not open a clause.
+    SEAM_CONJ_FRONTED_OBJ (default off; ledger CLAUSE_SEAM_TYPED_AS_MEMBER, 843e808): F1's narrowing also lets a fronted
+        object of the head's own (obj / iobj, before the head and its subject) and the operator it inverts stand before the
+        subject - Mosiah 26:29 "and whosoever transgresseth against me, him shall ye judge"; Alma 11:39's second nsubj still
+        refuses (see CONJ_FRONTED_OBJ)."""
     t = by[k]
     ck = kids.get(k, [])
     if complement_conjunct(k, by, kids) or shares_later_argument(k, by, kids):
@@ -219,6 +223,19 @@ def clause_conjunct(k, by, kids):
 COMPLEMENT_W146 = None
 # SEAM_W146 part appended: seam_sim sets this True - w146 (a)(1)'s appended clause is a clause conjunct (S-a)
 APPENDED_S_A = False
+# SEAM_CONJ_FRONTED_OBJ (default off; atu-method ledger CLAUSE_SEAM_TYPED_AS_MEMBER, 843e808; Lane B): F1's narrowing (atu-method
+# 2026-12-04) lets nothing of the conjunct's own stand before its subject but a coordinator, adverb, subordinator, discourse
+# word, fronted adverbial or (gate 2026-12-06) a dislocated topic. It was aimed at Alma 11:39's second nsubj ("and all things
+# which in them are; he is the beginning": on the pre-fold parse both "things" and "he" are nsubj of the conjunct
+# "beginning"), but it also refuses a fronted OBJECT: Mosiah 26:29 "and whosoever transgresseth against me, him shall ye
+# judge" (judge conj > Go; and cc, whosoever dislocated, him obj, shall aux, ye nsubj) has a subject of its own, so the seam
+# opens a clause (FW-SEAM-SA, w83) and is S-a, not S-b. Under the switch the conjunct head's own obj / iobj may stand before
+# its subject, and an auxiliary or copula of the head standing after that fronted object and before the subject is the
+# operator the fronting inverts ("him shall ye judge"), the clause's own opening, not material before it. Still refused:
+# a second subject before the subject (Alma 11:39), anything else of the head's own. Tree only: no punctuation, no word list.
+# seam_sim sets this from its own env read (and its calibration toggles both); read here too so seam_probe run alone agrees
+CONJ_FRONTED_OBJ = os.environ.get("SEAM_CONJ_FRONTED_OBJ", "0") == "1"
+CONJ_FRONTED_OBJ_LOG = set()   # (verse, conjunct head, its subject, the fronted object, the inverted operator or "")
 
 
 def appended_dem(d, by):
@@ -367,15 +384,27 @@ def clause_conjunct_subject(k, by, kids):
     # subject-complement inversion the fronted predicate (the head itself, before its subject) puts the copula or operator
     # before the subject (Quirk-1985 §18.23 "subject-complement inversion") - the seam opens the clause either way
     inv = k < sj
-    if any(c < sj_lo and (by[c].deprel or "").split(":")[0] not in PRE_SUBJECT_OK + ("dislocated",)
-           and not ((neg_inv or inv) and (by[c].deprel or "").split(":")[0] in ("aux", "cop")) for c in ck):
-        return False
+    pre_ = lambda c: c < sj_lo and (by[c].deprel or "").split(":")[0] not in PRE_SUBJECT_OK + ("dislocated",) \
+        and not ((neg_inv or inv) and (by[c].deprel or "").split(":")[0] in ("aux", "cop"))
+    if any(pre_(c) for c in ck):
+        # SEAM_CONJ_FRONTED_OBJ: a fronted object of the head's own, and an operator of the head's own after it (the inversion
+        # the fronting brings), stand before the subject; whatever else stands there still refuses (Alma 11:39's second nsubj)
+        fo_ = [c for c in ck if c < sj_lo and c < k and (by[c].deprel or "").split(":")[0] in ("obj", "iobj")]             if CONJ_FRONTED_OBJ else []
+        op_ = lambda c: bool(fo_) and min(fo_) < c and (by[c].deprel or "").split(":")[0] in ("aux", "cop")
+        if not fo_ or any(pre_(c) and c not in fo_ and not op_(c) for c in ck):
+            return False
+        fired_ = (VERSE_TAG or "", t.form or "", by[sj].form or "", " ".join(by[c].form or "" for c in fo_),
+                  " ".join(by[c].form or "" for c in ck if pre_(c) and op_(c)))
+    else:
+        fired_ = None
     a, seen = by.get(int(t.head)) if t.head else None, set()
     while a is not None and int(a.id) not in seen:              # not inside a relative clause
         seen.add(int(a.id))
         if (a.deprel or "") == "acl:relcl":
             return False
         a = by.get(int(a.head)) if a.head else None
+    if fired_:
+        CONJ_FRONTED_OBJ_LOG.add(fired_)
     return True
 
 
