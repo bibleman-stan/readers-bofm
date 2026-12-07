@@ -9641,7 +9641,7 @@ COMPARATIVE_THAN_LOG = set()      # (verse, band, "… / …", "input" | "seam" 
 # Not this class: 3 Ne 7:18's "for so great was his faith on the Lord Jesus Christ / that angels did minister unto him daily"
 # (read-aloud) is cut with _END on AND off - the 17-word line's length cost overcomes W156_W there; that is the owed class
 # W156_BREAK_BELOW_BOUND (gates sec. 15; the verse is held for it), not a side effect of the second half.
-THAN_END_FIX = os.environ.get("SEAM_THAN_END_FIX", "0") == "1"
+THAN_END_FIX = True   # shipped 32f6b6f; flag retired (release train sec. 4) - its calibration still toggles this global
 THAN_END_FIX_LOG = set()   # (verse, band, "… / …", "held" | "address", what held it)
 _THAN_END_ARG = ("nsubj", "csubj", "dislocated", "vocative")
 
