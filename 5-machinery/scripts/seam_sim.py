@@ -5802,7 +5802,7 @@ FRAME_EXCEPT = set()    # (verse, band, word): a fronted except / unless / save 
 # release; v2's whole frame, syllable bound, review past it, no barred re-layout cut). An exceptive frame not so read stays
 # out (FRAME_EXCEPT). Never reached: a trailing clause (its predicate precedes it), an interrupting "save it were" (its
 # clause's subject stands before it), save as a preposition (a case, no clause). 0 = FRAME_JOIN v2 as shipped (fix (5))
-W181 = os.environ.get("SEAM_W181", "0") == "1"
+W181 = True   # shipped 122c75a; flag retired (release train sec. 4) - calibrate_w181 still toggles this global
 W181_LOG = set()        # (verse, band, word, frame words): a fronted exceptive frame the switch let into the frame join
 
 
@@ -10912,7 +10912,7 @@ G4_OWN = os.environ.get("SEAM_G4_OWN", "0") == "1"
 # them - an appositive or clause with words of its own, a relative only where it describes (a named head, or v3 classed it
 # describing) - and then it is that aside's resumption (Mosiah 18:1 "…king Noah, / repented"). SEAM_G4_ANAC's topic
 # exception (shipped) holds as before
-SUBJECT_BAR_ALL = os.environ.get("SEAM_SUBJECT_BAR_ALL", "0") == "1"
+SUBJECT_BAR_ALL = True   # shipped beb865b; flag retired (release train sec. 4) - its calibration still toggles this global
 SUBJECT_BAR_ALL_LOG = set()         # (verse, band, "subject / verb"): a seam the switch barred that SEAM_G4 (off) would have
 # m108 V2 read with shared clause-level advcls left out of the first member (atu-method 2026-12-04; measurement, Alma 19:5)
 V2_SHARED = True

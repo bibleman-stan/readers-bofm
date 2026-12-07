@@ -1,9 +1,6 @@
 {
   "about": "The switches the published edition ships with (edition_flags.py). Every switch shipped through 2026-12-06 is retired (release train l.34): its shipped value is now a constant in the engine and its environment flag is deleted; 'retired' lists them. A new switch ships here until its retirement. Earlier history: git log of this file. ",
-  "flags": {
-    "SEAM_SUBJECT_BAR_ALL": "1",
-    "SEAM_W181": "1"
-  },
+  "flags": {},
   "holds": {
     "2nephi 24:16": "SEAM_BARE_AUX: only Mosiah 20:1, Hel 2:8, Moroni 6:9 were cleared (atu-method 2026-12-03 20:41); held at published lines",
     "helaman 15:12": "SEAM_BARE_AUX: only Mosiah 20:1, Hel 2:8, Moroni 6:9 were cleared (atu-method 2026-12-03 20:41); held at published lines",
@@ -147,6 +144,7 @@
     "SEAM_SPEECH_ADJ",
     "SEAM_SPEECH_ADVCL",
     "SEAM_STAN_OV",
+    "SEAM_SUBJECT_BAR_ALL",
     "SEAM_V2_SHARED",
     "SEAM_VETO_FRAME",
     "SEAM_W104",
@@ -165,6 +163,7 @@
     "SEAM_W149",
     "SEAM_W156",
     "SEAM_W164",
+    "SEAM_W181",
     "SEAM_W48_CLAUSE",
     "SEAM_W48_SERIES",
     "SEAM_W84",
