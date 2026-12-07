@@ -1318,11 +1318,12 @@ def pair_modal(t, tys, by, kids, clause_out=False):
     return False
 
 
-def said_slot_filled(vh, w1, w2, by, kids):
+def said_slot_filled(vh, w1, w2, by, kids, t=None):
     """A speech verb is no open frame when the slot for what is said is filled and no clausal
     complement follows it: "had spoken these words unto my brethren, / they were angry" (1 Ne 7:16).
     An addressee object with a content clause is still open: "commanded the people / that they should
-    fall upon them" (Alma 44:17; Mosiah 19:9 is the same but parsed as a relative - a61) - atu-method on m99, 2026-12-02."""
+    fall upon them" (Alma 44:17; Mosiah 19:9 is the same but parsed as a relative - a61) - atu-method on m99, 2026-12-02.
+    t (SEAM_SLOT_REOPEN only): the next line's unit head, the clause the slot test is asked about."""
     if by.get(int(vh.id)) is not vh:
         return False
     ks = kids.get(int(vh.id), [])
@@ -1335,6 +1336,9 @@ def said_slot_filled(vh, w1, w2, by, kids):
         return True
     # SEAM_SLOT_FILLED (b): the frame's object stands BEFORE it - a relative pronoun or a fronted object (see slot_obj_before)
     if SLOT_FILLED and slot_obj_before(vh, by, kids) is not None:
+        # SEAM_SLOT_REOPEN: a that-clause after the frame, hung on the frame or on its own chain of heads, reopens the slot
+        if SLOT_REOPEN and slot_reopened(vh, t, by, kids, w1, w2, "line"):
+            return False
         SLOT_FILLED_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", vh.form or "",
                              by[slot_obj_before(vh, by, kids)].form or "", "speech frame stands aside (object before it)"))
         return True
@@ -2576,7 +2580,7 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             return "[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
     if verbs and (verbs[-1].lemma or "").lower() in ("say", "testify", "declare", "tell", "swear", "know", "command", "speak") \
             and all(x.upos in ("ADP", "PRON", "PUNCT", "PROPN", "DET", "NOUN") for x in w1[w1.index(verbs[-1]) + 1:]) \
-            and (OLD_BARS or not said_slot_filled(verbs[-1], w1, w2, by, kids))             and not direct_quote(verbs[-1], w1, w2, by, kids, wts=wts) \
+            and (OLD_BARS or not said_slot_filled(verbs[-1], w1, w2, by, kids, t=t))             and not direct_quote(verbs[-1], w1, w2, by, kids, wts=wts) \
             and not (SPEECH_ADJ and _adverbial_unit(t, by, kids)) \
             and not (not (gov is verbs[-1] and _w121_oc_first(t, gov, by, kids, i))
                      and _w121(verbs[-1], wts, w2=w2, by=by, kids=kids)) \
@@ -2975,8 +2979,10 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         # SEAM_PARA_FRAME: a frame verb whose nominal object precedes the parataxis has its complement - no bar here
         if PARA_FRAME and para_slot_filled(gov, t, by, kids):
             PARA_FRAME_LOG.add((CURRENT_VERSE or "", gov.form or "", t.form or ""))
-        elif SLOT_FILLED and slot_obj_before(gov, by, kids) is not None:
+        elif SLOT_FILLED and slot_obj_before(gov, by, kids) is not None \
+                and not (SLOT_REOPEN and slot_reopened(gov, t, by, kids, w1, w2, "parataxis")):
             # SEAM_SLOT_FILLED (b): the frame's object stands before it, so the parataxis is a clause set beside it (Hel 9:15)
+            # (SEAM_SLOT_REOPEN: unless the parataxis is a that-clause - content or purpose - which reopens the slot)
             SLOT_FILLED_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", gov.form or "", t.form or "",
                                  "speech frame stands aside (parataxis; object before the frame)"))
         elif SLOT_FILLED and slot_echo_filled(gov, t, by, kids) is not None:
@@ -8416,7 +8422,9 @@ def para_slot_filled(gov, t, by, kids, clause_only=False, before=None):
 # next line is then a clause set beside the frame, a second frame, or another verb's: Hel 9:15 "and only this much we know, /
 # we ran and came …", Hel 5:9 "the words which king Benjamin spake unto his people; / yea, remember …", Jarom 1:9 and Omni
 # 1:6 "which he spake unto our fathers, / saying that: …". A content clause after the verb (ccomp / xcomp / csubj, a that-
-# advcl) still opens the slot and keeps the bar (Alma 44:17's reading); an object after the verb is unchanged.
+# advcl) still opens the slot and keeps the bar (Alma 44:17's reading); an object after the verb is unchanged. (That test
+# reads the frame verb's own dependents only; a that-clause the parse hangs higher - on a relative frame's antecedent or the
+# verb above it - is SEAM_SLOT_REOPEN's, below slot_echo_filled: gates sec. 45's 1 Ne 7:15, Jacob 2:12, 3 Ne 18:33.)
 # (b2) the speech-frame bar's parataxis branch, where the frame is said twice and the parse hangs its complement on the echo:
 # Hel 5:9 "O remember, remember, my sons, the words …; / yea, remember that …" (remember > parataxis remember > obj words;
 # the next line's "remember" hangs on the first) - the repeated verb is one frame, its complement on the line (slot_echo_filled)
@@ -8598,6 +8606,71 @@ def slot_echo_filled(gov, t, by, kids):
                 and para_slot_filled(e, t, by, kids):
             return k
     return None
+
+
+# SEAM_SLOT_REOPEN (default off; atu-method gates sec. 45 (b27ba9d) follow-up, Lane B): SEAM_SLOT_FILLED (b) reads an object
+# placed BEFORE the frame verb (a relative pronoun, a fronted object) as filling its slot, so the speech-frame bar stands aside;
+# its design says a content clause after the verb still reopens the slot, but slot_obj_before asks only the frame verb's OWN
+# dependents (a ccomp / xcomp / csubj, a that-advcl). Where the frame is a relative clause the parse hangs the that-clause that
+# follows it higher up - on the relative's antecedent noun as acl ("this is the word which I declare unto you, / that many of
+# you have begun", Jacob 2:12: word > acl begun; "remember the words which I speak unto you, / that if ye go ye will also
+# perish", 1 Ne 7:15: words > acl perish) or on the verb that governs the antecedent ("keep these sayings which I have
+# commanded you / that ye come not under condemnation", 3 Ne 18:33: keep > advcl come) - so the test never saw it, and the
+# two-lens gate rejected all three freed seams: "the clause after the frame is its content or purpose" (sec. 45). The parse
+# cannot tell whether such a that-clause is the frame's content, the antecedent's appositive content or the matrix verb's
+# content or purpose; in each reading it is a clause the frame's own constituent takes, and FW-BAR-COMP's slot test (the
+# frame is "cut from what it says" unless its slot is filled) cannot count the slot filled while one still follows. Under the
+# switch the (b) release does not hold where the next line's unit head is a that-clause (a "that" among its subordinators),
+# after the frame, hung on the frame verb itself or on a word of its chain of heads, whatever relation the parse gives it
+# (acl, advcl, ccomp, parataxis, conj); the bar then reads the seam as it did before SLOT_FILLED (a modal purpose clause is
+# still released downstream by SEAM_SPEECHFRAME_PURPOSE, shipped). Not reopened: a clause another subordinator opens
+# ("because", "for": Alma 34:36, Mosiah 3:3), a coordinate or participial clause (1 Ne 5:21, Mosiah 29:9, Mosiah 18:29), a
+# that-less parataxis set beside a fronted "this much" (Hel 9:15), and a later content clause of a head whose earlier content
+# clause is wholly on the line - part (a)'s restating member, FW-BAR-COMP's S-b ("A break between coordinated complements,
+# with the first kept on its head's line, is an S-b seam"; para_slot_filled's own clause_only test, Alma 62:50). Read from
+# the tree only: no punctuation, no word list beyond the subordinator "that" (the reopen test SLOT_FILLED already uses)
+SLOT_REOPEN = os.environ.get("SEAM_SLOT_REOPEN", "0") == "1"
+SLOT_REOPEN_LOG = set()   # (verse, band, "frame … / next …", frame verb, clause head, clause relation, where hung, branch)
+
+
+def slot_reopen(vh, t, by, kids):
+    """SEAM_SLOT_REOPEN: where the next line's unit head t is a that-clause after the frame verb vh, hung on vh or on a word of
+    vh's chain of heads (see above), (t's relation, where it hangs: "on the frame" | "on its head chain, n up"); else None."""
+    if vh is None or t is None:
+        return None
+    try:
+        v_, t_ = int(vh.id), int(t.id)
+    except (TypeError, ValueError):
+        return None
+    if by.get(v_) is not vh or by.get(t_) is not t or not t.head:
+        return None
+    if not any((by[m].form or "").lower() == "that" and (by[m].deprel or "") == "mark" for m in kids.get(t_, [])):
+        return None
+    sub_ = [j for j in _sub_ids(t_, kids) if j in by and by[j].upos != "PUNCT"]
+    if not sub_ or min(sub_) <= v_:
+        return None
+    chain, x, seen = [v_], vh, {v_}
+    while x.head and int(x.head) in by and int(x.head) not in seen:
+        x = by[int(x.head)]; seen.add(int(x.id)); chain.append(int(x.id))
+    h_ = int(t.head)
+    if h_ not in chain:
+        return None
+    # part (a)'s restating member: the head's earlier content clause stands wholly before this one - an S-b seam, not reopened
+    if para_slot_filled(by[h_], t, by, kids, clause_only=True, before=min(sub_)):
+        return None
+    n_ = chain.index(h_)
+    return (t.deprel or ""), ("on the frame" if n_ == 0 else f"on its head chain, {n_} up ({by[h_].form})")
+
+
+def slot_reopened(vh, t, by, kids, w1, w2, branch):
+    """SEAM_SLOT_REOPEN at a speech-frame bar site: True (and logged) where slot_reopen reopens the frame vh's slot before t."""
+    r_ = slot_reopen(vh, t, by, kids)
+    if r_ is None:
+        return False
+    SLOT_REOPEN_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                         " ".join(x.form or "" for x in w1[-5:]) + " / " + " ".join(x.form or "" for x in w2[:5]),
+                         vh.form or "", t.form or "", r_[0], r_[1], branch))
+    return True
 
 
 GAP_FLOOR = True
@@ -16037,6 +16110,8 @@ def calibrate_new(get):
         calibrate_bar_boundary(get)
     if SPEECHFRAME_PURPOSE:
         calibrate_speechframe_purpose(get)
+    if SLOT_REOPEN:
+        calibrate_slot_reopen(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -18777,6 +18852,88 @@ def calibrate_speechframe_purpose(get):
           "speech-frame bar, 2 Ne 25:3 (advcl-branch purpose) licensed and untouched, both bands")
 
 
+def calibrate_slot_reopen(get):
+    """m23 for SEAM_SLOT_REOPEN (gates sec. 45 follow-up). Breaks are asked of grammar_bar as licensed() asks it
+    (_naming_probe: the first side from the verse start), and layouts are simulate()'s, both bands, switch off and on.
+    Must-nots (the gate's three rejections; the freed seam is the frame's content or purpose): 1 Ne 7:15 "remember the words
+    which I speak unto you, / that if ye go", Jacob 2:12 "this is the word which I declare unto you, / that many of you",
+    3 Ne 18:33 "keep these sayings which I have commanded you / that ye come not" - licensed with the switch off (the test is
+    live) and barred by the speech-frame line trigger with it on, its log row present; with it on no line of the layout opens
+    at the freed seam, with it off one does. Must-finds (SEAM_SLOT_FILLED's shipped releases, gates sec. 45; their layouts must
+    not move): the part (b) breaks 1 Ne 5:21, Mosiah 3:3, Mosiah 18:29, Mosiah 29:9, Alma 13:14, Alma 34:36, Alma 37:32 and
+    SLOT_FILLED's own (b) must-find Hel 9:15 keep the speech-frame bar aside, their verdict the same off and on (licensed;
+    Alma 13:14's relative [undecided], a weight), with no reopen row; those seven and the part (a) releases Alma 6:5,
+    Alma 62:50, 3 Ne 15:23, 3 Ne 17:2 lay out the same off and on in both bands, and the read-aloud layout opens a line at each
+    shipped break. Refuses on any failure."""
+    nots = [("1nephi", (7, 15), "and remember the words which I speak unto you,", "that if ye go"),
+            ("jacob", (2, 12), "this is the word which I declare unto you,", "that many of you"),
+            ("3nephi", (18, 33), "keep these sayings which I have commanded you", "that ye come not")]
+    finds_b = [("1nephi", (5, 21), "which the Lord had commanded us,", "and searched them"),
+               ("mosiah", (3, 3), "the words which I shall tell thee;", "for behold, I am come"),
+               ("mosiah", (18, 29), "And this he said unto them,", "having been commanded"),
+               ("mosiah", (29, 9), "the things which he had said,", "and claim his right"),
+               ("alma", (13, 14), "this same order which I have spoken,", "who also took upon him"),
+               ("alma", (34, 36), "And this I know,", "because the Lord"),
+               ("alma", (37, 32), "the words which I have spoken unto you;", "trust not those"),
+               ("helaman", (9, 15), "and only this much we know,", "we ran and came")]
+    finds_a = [("alma", (6, 5), "that none were deprived"), ("alma", (62, 50), "that he had delivered them from death"),
+               ("3nephi", (15, 23), "that I should not manifest"), ("3nephi", (17, 2), "that ye cannot understand")]
+    was_ = SLOT_REOPEN
+
+    def lay(bk, cv, band, on):
+        globals()["SLOT_REOPEN"] = on
+        globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+        globals()["CURRENT_BAND"] = band
+        try:
+            return [x.strip() for x in simulate(*get(bk, cv), band)[0]]
+        finally:
+            globals()["CURRENT_VERSE"] = None
+            globals()["CURRENT_BAND"] = None
+    try:
+        for band in BANDS:
+            for bk, cv, lf, rt in nots:
+                globals()["SLOT_REOPEN"] = False
+                SLOT_REOPEN_LOG.clear()
+                off_ = _naming_probe(get, bk, cv, lf, rt, band)
+                assert off_ is None and not SLOT_REOPEN_LOG, \
+                    f"calibration: SEAM_SLOT_REOPEN - {bk} {cv} ({band}) '{lf} / {rt}' is freed by SLOT_FILLED (b) with the " \
+                    f"switch off (the test is live) ({off_})"
+                globals()["SLOT_REOPEN"] = True
+                on_ = _naming_probe(get, bk, cv, lf, rt, band)
+                assert on_ == _SPEECH_LINE_BAR and any(r[0] == f"{bk} {cv[0]}:{cv[1]}" and r[1] == band for r in SLOT_REOPEN_LOG), \
+                    f"calibration: SEAM_SLOT_REOPEN must-not - {bk} {cv} ({band}) '{lf} / {rt}': the that-clause after the frame " \
+                    f"reopens its slot, the speech-frame bar holds ({on_}; {sorted(SLOT_REOPEN_LOG)})"
+                lo_, ln_ = lay(bk, cv, band, False), lay(bk, cv, band, True)
+                assert any(x.startswith(rt) for x in lo_) and not any(x.startswith(rt) for x in ln_), \
+                    f"calibration: SEAM_SLOT_REOPEN must-not - {bk} {cv} ({band}): a line opens at '/ {rt}' switch off and none " \
+                    f"switch on ({lo_} / {ln_})"
+            for bk, cv, lf, rt in finds_b:
+                globals()["SLOT_REOPEN"] = False
+                off_ = _naming_probe(get, bk, cv, lf, rt, band)
+                globals()["SLOT_REOPEN"] = True
+                SLOT_REOPEN_LOG.clear()
+                on_ = _naming_probe(get, bk, cv, lf, rt, band)
+                # (Alma 13:14's seam keeps the relative's [undecided] verdict, a weight, both ways - the speech frame stays aside)
+                assert on_ == off_ and on_ != _SPEECH_LINE_BAR and not SLOT_REOPEN_LOG, \
+                    f"calibration: SEAM_SLOT_REOPEN must-find - {bk} {cv} ({band}) '{lf} / {rt}', a shipped SLOT_FILLED release, " \
+                    f"keeps the speech-frame bar aside, unchanged ({off_} / {on_}; {sorted(SLOT_REOPEN_LOG)})"
+            for bk, cv, rt in [(b_, c_, r_) for b_, c_, _l, r_ in finds_b if b_ != "helaman"] + finds_a:
+                lo_, ln_ = lay(bk, cv, band, False), lay(bk, cv, band, True)
+                assert lo_ == ln_, \
+                    f"calibration: SEAM_SLOT_REOPEN must-find - {bk} {cv} ({band}), a shipped SLOT_FILLED release, lays out " \
+                    f"the same off and on ({lo_} / {ln_})"
+                assert band != "oral" or any(x.startswith(rt) for x in ln_), \
+                    f"calibration: SEAM_SLOT_REOPEN must-find - {bk} {cv} (oral) keeps its shipped break '/ {rt}' ({ln_})"
+    finally:
+        globals()["SLOT_REOPEN"] = was_
+        globals()["CURRENT_BAND"] = None
+        globals()["CURRENT_VERSE"] = None
+    SLOT_REOPEN_LOG.clear()
+    print("calibration: SEAM_SLOT_REOPEN passed - must-not 1 Ne 7:15, Jacob 2:12, 3 Ne 18:33 barred again by the speech-frame "
+          "bar (freed switch-off), no line at the freed seam; must-find 1 Ne 5:21, Mosiah 3:3, 18:29, 29:9, Alma 13:14, 34:36, "
+          "37:32, Hel 9:15 keep the speech-frame bar aside, and with Alma 6:5, 62:50, 3 Ne 15:23, 17:2 laid out the same off and on, both bands")
+
+
 def calibrate_bar_boundary(get):
     """m23 for SEAM_BAR_BOUNDARY (class ENGINE_BAR_MISFIRES, the sentence / clause-seam part; atu-method triage 2026-12-07).
     Each case is a two-line split of the verse's published text planted before the named words, asked of grammar_bar as
@@ -19094,7 +19251,7 @@ def _batch_on():
 def _batch_on_all():
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -19382,7 +19539,7 @@ def main():
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -19694,6 +19851,14 @@ def main():
               f"seam-bands ({sum(r[5] == 'on the frame' for r in rows)} hung on the frame, "
               f"{sum(r[5] == 'elsewhere' for r in rows)} elsewhere), in {len({r[0] for r in rows})} verses (seams asked, taken or "
               f"not; speechframe-purpose.txt; the run diff is the count of record)")
+    if SLOT_REOPEN:
+        rows = sorted({r for r in SLOT_REOPEN_LOG if r[0]}, key=str)
+        (out_dir / "slot-reopen.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_SLOT_REOPEN: a that-clause after the frame reopened SLOT_FILLED (b)'s filled slot at {len(rows)} seam-bands "
+              f"({sum(r[6] == 'on the frame' for r in rows)} hung on the frame, {sum(r[6] != 'on the frame' for r in rows)} on "
+              f"its head chain; {sum(r[7] == 'line' for r in rows)} line trigger, {sum(r[7] == 'parataxis' for r in rows)} "
+              f"parataxis branch), in {len({r[0] for r in rows})} verses (seams asked, taken or not; slot-reopen.txt; the run "
+              f"diff is the count of record)")
     if OUTER_CONTENT:
         rows = sorted({r for r in OUTER_CONTENT_LOG if r[0]}, key=str)
         (out_dir / "outer-content.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
