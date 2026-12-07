@@ -5695,7 +5695,7 @@ def frame_kind(F, by, kids, span):
             return "that", False
         if w == "for" and any(r_(k) == "mark" and f_(k) == "to" for k in kids.get(F, [])):
             return "purpose", True
-        if w in ("unless", "except") and any(r_(k) in ("nsubj", "expl") for k in kids.get(F, [])) and (
+        if (w in ("unless", "except") or (w == "save" and W181)) and any(r_(k) in ("nsubj", "expl") for k in kids.get(F, [])) and (
                 by[F].upos in ("VERB", "AUX") or any(r_(k) in ("cop", "aux") for k in kids.get(F, []))):
             return "conditional", True       # (ruling (4)): w101 (a)'s conditional frame, not save's ("except ye repent")
         if w == "insomuch" and f_(subs[0] + 1) == "as" if subs[0] + 1 in by else False:
@@ -5793,6 +5793,26 @@ _FJ_EXCEPTIVE = {"except", "unless", "save"}
 # except / unless frames join as before fix (5) - ruling (4)'s conditional reading - so their reach can be listed
 FRAME_JOIN_EXCEPT = os.environ.get("SEAM_FRAME_JOIN_EXCEPT", "0") == "1"
 FRAME_EXCEPT = set()    # (verse, band, word): a fronted except / unless / save frame - out of the switch (not joined)
+# SEAM_W181 (default off; atu-nlp-wiki w181 (a), Stan 2026-12-06: "w179-w183 - we'll go w/your recommendation on all"; canon
+# atu-method b3702ff, FW-KEEP-JD: "The join reaches fronted except, unless and save clauses as conditional frames ...: length
+# never releases them below the outer bound, and past it w103 (d) keeps them with their main clause; trailing exception
+# clauses (w50, w57), an interrupting save and save as a preposition are unchanged"). Fix (5) is lifted for a fronted finite
+# exceptive clause: frame_kind reads except / unless / save as conditional on ruling (4)'s own test (the frame has a subject
+# and a finite head), and frame_join_site takes it under its existing site test, as it takes "if" (FRAME_JD_TAG: no length
+# release; v2's whole frame, syllable bound, review past it, no barred re-layout cut). An exceptive frame not so read stays
+# out (FRAME_EXCEPT). Never reached: a trailing clause (its predicate precedes it), an interrupting "save it were" (its
+# clause's subject stands before it), save as a preposition (a case, no clause). 0 = FRAME_JOIN v2 as shipped (fix (5))
+W181 = os.environ.get("SEAM_W181", "0") == "1"
+W181_LOG = set()        # (verse, band, word, frame words): a fronted exceptive frame the switch let into the frame join
+
+
+def _fj_except_out(F, by, kids, span):
+    """fix (5), as SEAM_W181 narrows it: the exceptive word of frame F when F stays out of the frame join, else "" - under
+    the switch a frame frame_kind reads as conditional (ruling (4)'s finite test) is in."""
+    w = _fj_exceptive(F, by, kids)
+    if w and W181 and frame_kind(F, by, kids, span) == ("conditional", True):
+        return ""
+    return w
 FRAME_TRAIL = set()     # (verse, band, frame words): a frame that may trail the clause before it - review, layout kept
 FRAME_WHOLE = set()     # (verse, band, offset): a seam inside a frame whose join is on the line - not taken (whole frame)
 FRAME_BOUND = set()     # (verse, band, within): a span holding a frame join, measured by within_bound
@@ -5980,7 +6000,7 @@ def frame_join_site(i, by, kids, span):
             aictp = False
         if not reached and not aictp:
             continue
-        if _fj_exceptive(F, by, kids):
+        if _fj_except_out(F, by, kids, span):
             # v2 (5): a fronted except / unless / save frame is out of the switch pending w181 (FW-KEEP-JD: "not ruled")
             FRAME_EXCEPT.add((CURRENT_VERSE or "", CURRENT_BAND or "", _fj_exceptive(F, by, kids)))
             if not FRAME_JOIN_EXCEPT:
@@ -6001,7 +6021,7 @@ def frame_join_site(i, by, kids, span):
                 # before the frame: connectives, an address and other frames only (the clause began before the frame: an
                 # interposed, not a fronted, frame)
                 if r_(x) in _D3B_CONNECT or r_(x) in ("vocative", "obl", "advmod", "advcl", "dislocated"):
-                    if r_(x) == "dislocated" and (not frame_kind(x, by, kids, span)[1] or _fj_exceptive(x, by, kids)):
+                    if r_(x) == "dislocated" and (not frame_kind(x, by, kids, span)[1] or _fj_except_out(x, by, kids, span)):
                         ok = False
                     continue
                 ok = False
@@ -6012,7 +6032,7 @@ def frame_join_site(i, by, kids, span):
                 if r_(x) in ("obl", "advmod") and not clausal(x):
                     continue
                 if r_(x) in ("advcl", "dislocated", "obl", "advmod") and ((frame_kind(x, by, kids, span)[1]
-                                                                          and not _fj_exceptive(x, by, kids)) or aictp):
+                                                                          and not _fj_except_out(x, by, kids, span)) or aictp):
                     continue
                 ok = False                 # an interrupting piece (2 Ne 9:16)
             if not ok:
@@ -6025,6 +6045,11 @@ def frame_join_site(i, by, kids, span):
         cand = (F, (f"w98 (2) {kind}" if aictp and not reached else kind), aictp, last_)
         if best is None or cand[3] > best[3]:
             best = cand
+    if best and W181 and _fj_exceptive(best[0], by, kids):
+        # SEAM_W181: a fronted finite exceptive frame joins as a conditional one (w181 (a)) - logged where it is the site's
+        F = best[0]
+        W181_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", _fj_exceptive(F, by, kids),
+                      " ".join(by[k].form or "" for k in range(span[F][0], span[F][1] + 1) if k in by)[:60]))
     return best[:3] if best else None
 
 
@@ -8215,6 +8240,8 @@ def bcf_frame_join(t, gov, by, kids, span, i):
         if not w_ or max(w_) != last:
             continue
         kind, reached = frame_kind(c, by, kids, span)
+        if reached and W181 and c > ti and _fj_exceptive(c, by, kids) == "save":
+            reached = False                # SEAM_W181: a save clause after its clause's head trails it - unchanged
         if reached:
             return kind
         if formula:
@@ -16980,7 +17007,11 @@ def calibrate_new(get):
         # since) are not ruled"; ruling (4)'s conditional reading of except / unless is withdrawn), so the S-a default's
         # must-find holds with the switch on as off, and the frame join never takes the seam
         cases = [("mosiah", (12, 8), "I will utterly destroy", BANDS), ("1nephi", (2, 3), "wherefore he did as the Lord", ["silent"])]
-        if FRAME_JOIN:
+        if W181:
+            # SEAM_W181 (w181 (a)): the except-frame joins its clause below the bound - Mosiah 12:8 is calibrate_w181's
+            # must-find, so the S-a default's must-find is not asserted there (1 Ne 2:3 still is)
+            cases = cases[1:]
+        elif FRAME_JOIN:
             globals()["CURRENT_VERSE"] = "mosiah 12:8"
             for band in BANDS:
                 out = simulate(*get("mosiah", (12, 8)), band)[0]
@@ -17729,6 +17760,75 @@ def _relayout(lines, offs):
     return out + [cur]
 
 
+def calibrate_w181(get, run, site_at):
+    """m23 for SEAM_W181 (w181 (a); FW-KEEP-JD). Must-finds: a fronted finite except / unless / save frame is a frame seam
+    with its main clause, read as conditional, and joins it below the bound (past it the verse goes to review, its layout
+    kept) - Mosiah 11:20 and 12:8 (except they repent / I will ...; 12:8 after "it shall come to pass that"), Alma 42:13's
+    first except (except it were for these conditions, / mercy), Mosiah 27:26 (unless they do this, / they), 2 Ne 9:7 and
+    11:6 (save). Each is no frame seam with the switch off (the test is live). Must-nots, no frame seam at the exceptive
+    frame anywhere in the verse: trailing except (Moroni 8:16, 9:22, Alma 42:13's second, "take effect except it should
+    destroy"); an interrupting / trailing "save it were" (1 Ne 2:4, Alma 14:28); save as a preposition (Omni 1:28 "all
+    slain, save fifty", Moroni 9:8 "no water, save a little")."""
+    global W181
+    f_ = lambda x: (x.form or "").lower()
+
+    def heads(bk, cv, word):
+        """(sentence tree, the frame head) of each occurrence of the word, in order"""
+        out = []
+        for s_ in get(bk, cv)[1]:
+            by_, kids_, span_ = sp._tree(s_)
+            for k_ in sorted(by_):
+                if f_(by_[k_]) == word and by_[k_].head and int(by_[k_].head) in by_:
+                    out.append(((by_, kids_, span_), int(by_[k_].head)))
+        return out
+
+    def frame_sites(tree, F):
+        by_, kids_, span_ = tree
+        return [k_ for k_ in sorted(by_) if (hit_ := frame_join_site(k_, by_, kids_, span_)) and hit_[0] == F]
+    musts = (("mosiah", (11, 20), "except", 0, "repent", "i", "repent i will visit them"),
+             ("mosiah", (12, 8), "except", 0, "repent", "i", "repent i will utterly destroy them"),
+             ("alma", (42, 13), "except", 0, "conditions", "mercy", "these conditions mercy could not"),
+             ("mosiah", (27, 26), "unless", 0, "this", "they", "do this they can in nowise"),
+             ("2nephi", (9, 7), "save", 0, "atonement", "this", "infinite atonement this corruption"),
+             ("2nephi", (11, 6), "save", 0, "come", "all", "should come all men must perish"))
+    try:
+        for bk, cv, w_, n_, prev, form, ph in musts:
+            tag = f"{bk} {cv[0]}:{cv[1]}"
+            globals()["CURRENT_VERSE"] = tag
+            tree, F = heads(bk, cv, w_)[n_]
+            assert frame_kind(F, *tree) == ("conditional", True), \
+                f"calibration: SEAM_W181 must-find - {tag}'s {w_}-frame reads as conditional ({frame_kind(F, *tree)})"
+            hit = site_at(bk, cv, prev, form)
+            assert hit and hit[0] == F and hit[1] == "conditional", \
+                f"calibration: SEAM_W181 must-find - {tag} '{prev} / {form}' is the {w_}-frame's conditional frame seam ({hit})"
+            W181 = False
+            try:
+                assert not site_at(bk, cv, prev, form), \
+                    f"calibration: SEAM_W181 - {tag} '{prev} / {form}' is no frame seam with the switch off (the test is live)"
+            finally:
+                W181 = True
+            globals()["CURRENT_VERSE"] = None
+            for band in BANDS:
+                out, rv, _tr = run(bk, cv, band)
+                assert rv or any(ph in re.sub(r"[^\w ]", "", x).lower() for x in out), \
+                    f"calibration: SEAM_W181 must-find - {tag} ({band}) joins the {w_}-frame to its clause, or goes to review ({out})"
+        for bk, cv, w_, n_, why in (("moroni", (8, 16), "except", 0, "trailing"), ("moroni", (9, 22), "except", 0, "trailing"),
+                                    ("alma", (42, 13), "except", 1, "trailing"), ("1nephi", (2, 4), "save", 0, "save it were"),
+                                    ("alma", (14, 28), "save", 0, "save it were, interrupting"),
+                                    ("omni", (1, 28), "save", 0, "prepositional"), ("moroni", (9, 8), "save", 0, "prepositional")):
+            tag = f"{bk} {cv[0]}:{cv[1]}"
+            globals()["CURRENT_VERSE"] = tag
+            tree, F = heads(bk, cv, w_)[n_]
+            assert not frame_sites(tree, F), f"calibration: SEAM_W181 must-not - {tag}'s {why} {w_} is no frame ({frame_sites(tree, F)})"
+            if why == "prepositional":
+                assert not frame_kind(F, *tree)[1], f"calibration: SEAM_W181 must-not - {tag}'s {why} save is not reached"
+    finally:
+        W181 = True
+        globals()["CURRENT_VERSE"] = None
+    W181_LOG.clear()
+    FRAME_EXCEPT.clear()
+
+
 def calibrate_frame_join_v2(get, fj_lines, site_at):
     """SEAM_FRAME_JOIN v2 (atu-method gates sec. 31, ledgers 89a8cf0 and 33b2312). Every misfire shape the sample gate
     listed is a must-not with its outcome - review (published layout kept), no join, a split at a complete-ATU seam outside
@@ -17787,8 +17887,12 @@ def calibrate_frame_join_v2(get, fj_lines, site_at):
     assert tr and any(x.startswith("therefore, they did stir up") for x in out), \
         f"calibration: SEAM_FRAME_JOIN v2 must-not - Alma 11:20's because-clause is no forward join; review ({out})"
     # (5) fronted except / unless / save frames are out (w181): Mosiah 11:20, Alma 42:13 (except) and Mosiah 27:26 (unless)
-    for bk, cv, prev, form, w_ in (("mosiah", (11, 20), "repent", "i", "except"), ("alma", (42, 13), "conditions", "mercy", "except"),
-                                   ("mosiah", (27, 26), "this", "they", "unless")):
+    # - under SEAM_W181 they join (calibrate_w181)
+    if W181:
+        calibrate_w181(get, run, site_at)
+    for bk, cv, prev, form, w_ in () if W181 else (
+            ("mosiah", (11, 20), "repent", "i", "except"), ("alma", (42, 13), "conditions", "mercy", "except"),
+            ("mosiah", (27, 26), "this", "they", "unless")):
         FRAME_EXCEPT.clear()
         globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
         assert not site_at(bk, cv, prev, form), f"calibration: SEAM_FRAME_JOIN v2 must-not - {bk} {cv} '{prev} / {form}' ({w_})"
@@ -17837,7 +17941,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -18114,7 +18218,7 @@ def main():
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -18462,6 +18566,14 @@ def main():
         (out_dir / "subject-bar-all.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_SUBJECT_BAR_ALL: the subject -> predicate bar (m105) fired at {len(rows)} seam-scorings (verse, band, "
               f"subject / verb) in {len({r[0] for r in rows})} verses, taken or not (subject-bar-all.txt)")
+    if W181:
+        rows = sorted({r for r in W181_LOG if r[0]}, key=str)
+        (out_dir / "w181.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_W181: fronted finite except / unless / save frames read as conditional frames (w181 (a)) at "
+              f"{len({(r[0], r[2], r[3]) for r in rows})} frames in {len({r[0] for r in rows})} verses "
+              f"(except {len({(r[0], r[3]) for r in rows if r[2] == 'except'})}, unless "
+              f"{len({(r[0], r[3]) for r in rows if r[2] == 'unless'})}, save {len({(r[0], r[3]) for r in rows if r[2] == 'save'})}); "
+              f"left out still (not read as conditional): {len({r[0] for r in FRAME_EXCEPT if r[0]})} verses (w181.txt)")
     if W156:
         rows = sorted({r for r in W156_ADJ_ASIDE if r[0]}, key=str)
         (out_dir / "w156-adj-aside.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
