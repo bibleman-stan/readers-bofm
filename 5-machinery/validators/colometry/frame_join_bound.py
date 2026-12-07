@@ -21,8 +21,8 @@ The bound is the engine's, mirrored EXACTLY from 5-machinery/scripts/seam_sim.py
 is the whole engine and loads data at import), as validate_rule_17_ud mirrors SPEECH_VERBS: within_bound,
 line_syllables, frame_words, frame_len, syllables, _syl_fallback, W102_SYL and _FRAME_LEAD. `engine_check()`
 reads seam_sim.py's source and fails if any of them drifts (function bodies compared as ASTs, docstrings
-left out). frame_len's SEAM_FRAME_FUTURE test (`_future_on()`) is read as on: edition-flags.json ships
-SEAM_FRAME_FUTURE=1 and the published band is the read-aloud ("oral") band, which FRAME_FUTURE_HELD (all
+left out). frame_len's FRAME_FUTURE test (`_future_on()`) is read as on: seam_sim.py holds the retired switch
+as FRAME_FUTURE = True and the published band is the read-aloud ("oral") band, which FRAME_FUTURE_HELD (all
 "silent") never holds; engine_check() asserts all three.
 
 Syllables need the CMU dictionary (`pronouncing`, as the engine). It lives in the repo's .venv; under `py -3`
@@ -432,13 +432,15 @@ def engine_check():
             and c.value.isdigit()] if syl is not None else []
     ok = dflt == ["35"] and W102_SYL == 35
     out.append(("W102_SYL default 35 == seam_sim.py's (SEAM_W102_SYL unset)", ok, f"engine {dflt}, mirror {W102_SYL}"))
+    # FRAME_FUTURE and FRAME_JOIN are retired switches (release train l.34): the engine holds them as True constants
     flags = json.loads(EDITION_FLAGS.read_text(encoding="utf-8"))
     fl = flags.get("flags", flags)
-    ok = str(fl.get("SEAM_FRAME_FUTURE")) == "1" and fl.get("SEAM_W102_SYL", "35") == "35" \
-        and str(fl.get("SEAM_FRAME_JOIN")) == "1"
-    out.append(("edition-flags.json: SEAM_FRAME_FUTURE=1, SEAM_FRAME_JOIN=1, SEAM_W102_SYL unset", ok,
-                f"FRAME_FUTURE={fl.get('SEAM_FRAME_FUTURE')}, FRAME_JOIN={fl.get('SEAM_FRAME_JOIN')}, "
-                f"W102_SYL={fl.get('SEAM_W102_SYL')}"))
+    ff, fj = _literal(eng, "FRAME_FUTURE"), _literal(eng, "FRAME_JOIN")
+    ff_v = ff.value if isinstance(ff, ast.Constant) else None
+    fj_v = fj.value if isinstance(fj, ast.Constant) else None
+    ok = ff_v is True and fj_v is True and fl.get("SEAM_W102_SYL", "35") == "35"
+    out.append(("seam_sim.py: FRAME_FUTURE = True, FRAME_JOIN = True (retired); edition-flags.json: SEAM_W102_SYL unset", ok,
+                f"FRAME_FUTURE={ff_v}, FRAME_JOIN={fj_v}, W102_SYL={fl.get('SEAM_W102_SYL')}"))
     held = _literal(eng, "FRAME_FUTURE_HELD")
     held_v = ast.literal_eval(held) if held is not None else None
     ok = held_v is not None and all(band != "oral" for _v, band in held_v)
