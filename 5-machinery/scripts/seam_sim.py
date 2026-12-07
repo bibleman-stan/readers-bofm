@@ -18046,14 +18046,20 @@ GUARD_BAR_MUST_NOT = [   # a candidate the engine's score bars: the guard never 
     # 1 Ne 19:1 (switch-gate held, so it could not fail): SUBJ's own shape holds there, so only the candidate check stops it
     ("mosiah 27:31", "shall bow,", "and every tongue", False),
     ("3nephi 12:22", "Thou fool,", "shall be in danger", True)]
+# SEAM_BAR_BOUNDARY (re-derived 2026-12-07): Alma 47:11 'to come down. / And it came' (V1), 1 Ne 11:27 'had spoken; / and I
+# also' (V2) and Mosiah 2:8 'from the tower; / and they could' (V4b) were each a seam whose bar (the line-end function-word bar
+# read across a parsed-sentence boundary; the speech-frame bar before a clause conjunct) the switch releases - joined in the
+# forced trial, the engine took the break back ("no-op") and the veto was never exercised. Each is replaced by a corpus seam of
+# the same veto class whose verdict is the same with the switch off and on (bar-boundary-tools/veto_search.py over the corpus,
+# frozen by calib_fixture_freeze.py from the live tree): Alma 45:18, Jacob 1:11, 3 Ne 1:8
 GUARD_VETO_FIXTURES = [   # forced trials (no tag joins these): the veto alone must give the verdict
     ("alma 10:17", "of their designs.", "But it came", "VETO V1"),
-    ("alma 47:11", "to come down.", "And it came", "VETO V1"),
+    ("alma 45:18", "land of Melek.", "And it came", "VETO V1"),
     ("1nephi 10:13", "he said", "it must needs", "VETO V2"),
-    ("1nephi 11:27", "had spoken;", "and I also", "VETO V2"),
+    ("jacob 1:11", "of the kings;", "and thus they", "VETO V2"),
     ("2nephi 6:4", "unto you.", "And I speak", "REVIEW V4"),
     ("2nephi 6:4", "are to come;", "wherefore, I will", "VETO V4b"),
-    ("mosiah 2:8", "from the tower;", "and they could", "VETO V4b"),
+    ("3nephi 1:8", "as one day", "as if there", "VETO V4b"),
     ("1nephi 4:35", "the servant;", "and he promised", "VETO V6"),
     ("1nephi 4:35", "which I spake.", "Now Zoram", "VETO V6")]   # the re-audit's under-fire: must not join
 
