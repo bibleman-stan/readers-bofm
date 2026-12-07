@@ -722,7 +722,6 @@ mormon 8:34
 mormon 8:36
 mormon 8:38
 mormon 9:6
-mormon 9:15
 mormon 9:22
 mormon 9:31
 ether 1:33

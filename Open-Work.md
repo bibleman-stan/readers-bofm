@@ -383,3 +383,8 @@ Read-only triage. The verse list and Skousen's sides stay local, never committed
 
 - **Alma 46:21**: a lone "or, in other words," line in v5. The engine already joins it ("or, in other words, if they should transgress …"), but the verse is held (switch-gate, ud-fold, engine review). It publishes when its holds lift and the verse is gated. No override, no pin (not Stan's line), no gated-lines route (atu-method: one verse does not justify a §7.3-audited new route; revisit if such residuals pile up).
 - **Mosiah 2:26** (HOLD_LIFT_QUEUE): joined live before "for"; under Stan's m121 it splits there. It is ud-fold held; when that hold lifts, re-gate it with `hold_lift.py`. Its sibling Mosiah 26:17 is pinned (m121) and its engine carve-out (M119_SITE_HELD) was dropped 2026-12-06.
+
+## Read-ahead from atu-method gate notes (2026-12-07)
+
+- **3 Ne 9:13 "and repent of your sins, and be converted,"** (pre-existing break; flagged by the over-merge lens at gates sec. 42, not part of SEAM_THAN_END_FIX): possibly an m37 (c) shared-auxiliary series (*will ye not now return … and repent … and be converted*). Nothing to do until atu-method queues it.
+- **3 Ne 7:18** stays switch-gate held for W156_BREAK_BELOW_BOUND: its read-aloud cut "…Lord Jesus Christ / that angels did minister" is W156's own length release, not COMPARATIVE_THAN_END (than-end-side builder probe, 33eff30).
