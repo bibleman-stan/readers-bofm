@@ -58,15 +58,20 @@ its subject) of a joined type (frame_join_bound.frame_join_kind: its leftmost su
 frame_kind reads it - temporal, conditional, causal, concessive, purpose; the not-ruled since / except / unless
 left out; "as" never reaches here, _is_frame_advcl leaves it out), or the formula's own circumstance (the frame
 directly after "it came to pass (that)"):
-    - on the speech verb's line, the whole frame on it, the line within the outer bound -> not a violation
+    - the WHOLE frame (stacked frames - the host's other advcls before it - included), its host (the frame's
+      main clause) and the speech verb on one line within the outer bound -> not a violation
       (FRAME-JOIN-EXEMPT; once STRONG-SPLIT-CANDIDATE);
-    - on a line before the speech verb's, the joined line (frame's first line to the verb's) within the bound
-      -> a violation (FRAME-SPLIT-BELOW-BOUND; once PASS);
-    - past the bound -> as before.
+    - the whole frame apart from its host, every frame line + the host's line joined within the bound -> a
+      violation (FRAME-SPLIT-BELOW-BOUND; once PASS);
+    - apart and that join past the bound (w103 (d), FW-SIZE-OUTER: review, layout kept), or with a piece
+      interposed between frame and host, or the speech verb outside the frame-host chain (not the host nor a
+      conjunct of it: a parenthetical "saith the prophet") -> review, not a violation (FRAME-REVIEW-EXEMPT);
+    - joined on one line past the bound -> as before.
 The bound is seam_sim.py's within_bound / line_syllables (35 syllables, the "And it came to pass" frame not
 counted), mirrored in frame_join_bound.py and checked against the engine's source by calibrate(), which runs
 before any count is printed (m23): must-not Alma 22:15 and Mosiah 18:11 as published at 120e969; must-flag
-Alma 22:15 planted with its frame alone on its line.
+Alma 22:15 planted with its frame alone on its line; must-not 1 Ne 19:14 and 3 Ne 23:6 (interposed: review)
+and Alma 20:26 (the whole stacked frame past the bound).
 """
 from __future__ import annotations
 
@@ -262,30 +267,40 @@ def _frame_join(sent: Sentence, verb: Token, advcl: Token, line_map: dict, v2_pa
     no such frame; else {"kind", "lo", "hi", "joined", "within"}: lines lo..hi (the frame's first line to the
     speech verb's) joined, and whether that line is within the outer bound (None: the span crosses a verse)."""
     frame_toks = sorted((t for t in sent.subtree(advcl) if t.upos != "PUNCT"), key=lambda t: t.id)
-    if not frame_toks:
+    host = sent.by_id(advcl.head) if advcl.head else None
+    if not frame_toks or host is None:
         return None
-    subj = [t.id for t in sent.dependents_of(verb, deprel="nsubj")]
+    subj = [t.id for h in (verb, host) for t in sent.dependents_of(h, deprel="nsubj")]
     if frame_toks[0].id > verb.id or any(s < frame_toks[0].id for s in subj):
-        return None                                     # not fronted: the frame follows the speech verb or its subject
+        return None                                     # not fronted: the frame follows the speech verb or a subject
     fl = [line_map.get((sent.sent_id, t.id)) for t in frame_toks]
-    fl = [n for n in fl if n is not None]
-    verb_line = line_map.get((sent.sent_id, verb.id))
-    if not fl or verb_line is None:
+    if any(n is None for n in fl):
         return None
-    lo, hi = min(fl), max(max(fl), verb_line)
     kind = fjb.frame_join_kind(sent, advcl)
-    first_line = fjb.file_lines(v2_path)[lo - 1] if lo <= len(fjb.file_lines(v2_path)) else ""
+    first_line = fjb.file_lines(v2_path)[min(fl) - 1] if min(fl) <= len(fjb.file_lines(v2_path)) else ""
     if kind is None and fjb.formula_circumstance(first_line, frame_toks[0].form):
         kind = "after the formula"                      # w100 (a): the formula's own circumstance
     if kind is None:
         return None
-    joined = fjb.joined_span(v2_path, lo, hi)
-    return {"kind": kind, "lo": lo, "hi": hi, "joined": joined,
-            "within": None if joined is None else fjb.within_bound(joined.split()),
-            "syllables": None if joined is None else fjb.line_syllables(joined.split())}
+    # The frame's main clause (its host) must be the speech act's own clause: the speech verb, or the first
+    # conjunct its conj chain leads up to ("his father was angry with him, and said:"). A frame hanging on a
+    # clause the speech verb is only a parenthetical / complement of is attached outside that chain (1 Ne 19:14
+    # "saith the prophet": parataxis of "wander").
+    x = verb
+    while x.id != host.id and (x.deprel or "").split(":")[0] == "conj" and x.head:
+        x = sent.by_id(x.head)
+    in_chain = x is not None and x.id == host.id
+    a = fjb.frame_analysis(sent, advcl, host, line_map, v2_path)
+    if a is None:
+        return None
+    cls = fjb.classify(a)
+    if not in_chain and not a["one_line"]:
+        cls = "interposed"
+        a["interposed"] = a["interposed"] or [(verb.form, "speech verb outside the frame-main-clause chain")]
+    return {"kind": kind, "cls": cls, "in_chain": in_chain, **a}
 
 
-def scan_book(book_id: str, *, exempted: list | None = None, v2_path=None,
+def scan_book(book_id: str, *, exempted: list | None = None, reviewed: list | None = None, v2_path=None,
               conllu_path=None) -> tuple[list[dict], list[dict]]:
     """Return (pass_instances, violations).
 
@@ -342,21 +357,32 @@ def scan_book(book_id: str, *, exempted: list | None = None, v2_path=None,
             }
 
             fj = _frame_join(sent, verb, advcl, line_map, v2_path)
-            if fj is not None and fj["within"]:
+            if fj is not None:
                 record["frame_kind"], record["joined"], record["syllables"] = fj["kind"], fj["joined"], fj["syllables"]
-                if verb_line == advcl_line and fj["lo"] == fj["hi"]:
-                    # The frame join: a fronted frame joined to the speech act it opens, on one line within
-                    # the outer bound, is no violation (w106 (f), w101 (a), w139 (a), w100 (a)).
+                record["interposed"] = fj["interposed"]
+                record["parse_known"] = fjb.parse_known_tag(book_id, fjb.verse_of_line(v2_path, verb_line))
+                cls = fj["cls"]
+                if cls == "joined-within" and verb_line == fj["lo"] == fj["hi"]:
+                    # The frame join: the whole fronted frame joined to the speech act it opens, on one line
+                    # within the outer bound, is no violation (w106 (f), w101 (a), w139 (a), w100 (a)).
                     record["bucket"] = "FRAME-JOIN-EXEMPT"
                     if exempted is not None:
                         exempted.append(record)
                     continue
-                if verb_line != advcl_line and fj["hi"] > max(advcl_line, fj["lo"]):
-                    # A fronted frame on a line before the speech verb's, where the joined line would be
-                    # within the bound: the join-default broken ("below the outer bound length never
-                    # releases it"). Once a PASS.
+                if cls == "split-within":
+                    # The whole frame (every line of a stacked or multi-line frame) apart from its main clause,
+                    # the joined line within the bound: the join-default broken ("below the outer bound length
+                    # never releases it"). Once a PASS (or a STRONG, a stacked frame above it).
                     record["bucket"] = "FRAME-SPLIT-BELOW-BOUND"
                     violations.append(record)
+                    continue
+                if cls in ("split-past", "interposed"):
+                    # review, not a violation (once a PASS, or a STRONG): the whole frame + main clause past the
+                    # bound (w103 (d), FW-SIZE-OUTER: review, layout kept), or an interposed piece - no frame split
+                    record["bucket"] = fjb.REVIEW_BUCKET
+                    record["review_reason"] = fjb.REVIEW_WHY[cls]
+                    if reviewed is not None:
+                        reviewed.append(record)
                     continue
 
             if verb_line == advcl_line:
@@ -396,6 +422,26 @@ CALIB_CASES = [
     ("alma", "22:15", ["And it came to pass that after Aaron had expounded these things unto him,", "the king said:"],
      "violation", "must-flag: the same frame alone on its line, the joined line within the bound"),
 ]
+# Whole verses as published (main 7e91cb0), planted verbatim (atu-method's read of bcf5125: the whole frame, and an
+# interposed piece is no split). (book, verse, body, want, why)
+CALIB_BODIES = [
+    ("1nephi", "19:14", ["And because they turn their hearts aside,",
+                         "saith the prophet, and have despised the Holy One of Israel, they shall wander in the flesh, and perish,",
+                         "and become a hiss and a byword,", "and be hated among all nations."],
+     "review", "must-not: 'saith the prophet' hangs on 'wander', outside the frame's chain - review, no split"),
+    ("3nephi", "23:6", ["And now it came to pass that when Jesus had said these words he said unto them again,",
+                        "after he had expounded all the scriptures unto them which they had received,",
+                        "he said unto them:", "Behold, other scriptures I would that ye should write, that ye have not."],
+     "review", "must-not: 'he said unto them again' interposed between the stacked when- and after-frames - review"),
+    ("alma", "20:26", ["And when he saw that Ammon had no desire to destroy him,",
+                       "and when he also saw the great love he had for his son Lamoni,",
+                       "he was astonished exceedingly, and said:",
+                       "Because this is all that thou hast desired, that I would release thy brethren,",
+                       "and suffer that my son Lamoni should retain his kingdom,",
+                       "behold, I will grant unto you that my son may retain his kingdom from this time and forever;",
+                       "and I will govern him no more--"],
+     "no-split", "must-not: the whole stacked frame + main clause (43 by atu-method's count) is past the bound"),
+]
 
 
 def calibrate() -> list[str]:
@@ -408,10 +454,13 @@ def calibrate() -> list[str]:
             fails.append(check)
     if fails:
         return fails
+    cases = [(b, v, l, w, y, "first") for b, v, l, w, y in CALIB_CASES] + \
+            [(b, v, l, w, y, "body") for b, v, l, w, y in CALIB_BODIES]
     with tempfile.TemporaryDirectory() as td:
-        for n, (book, verse, first, want, why) in enumerate(CALIB_CASES):
+        for n, (book, verse, first, want, why, how) in enumerate(cases):
             v2, cu = fjb.default_paths(book)
-            planted = fjb.plant_first_line(Path(v2).read_text(encoding="utf-8").splitlines(), verse, first)
+            src = Path(v2).read_text(encoding="utf-8").splitlines()
+            planted = (fjb.plant_first_line(src, verse, first) if how == "first" else fjb.plant_verse(src, verse, first))
             if planted is None:
                 fails.append(f"{book} {verse}: could not plant")
                 print(f"calibration: {why}: {book} {verse} plant FAILED")
@@ -419,17 +468,25 @@ def calibrate() -> list[str]:
             p = Path(td) / f"{book}-{n}.txt"
             p.write_text("\n".join(planted) + "\n", encoding="utf-8")
             ex: list = []
-            ps, vs = scan_book(book, exempted=ex, v2_path=p, conllu_path=cu)
+            rv: list = []
+            ps, vs = scan_book(book, exempted=ex, reviewed=rv, v2_path=p, conllu_path=cu)
             in_v = lambda r: fjb.verse_of_line(p, r["verb_line"]) == verse
             got_v, got_x, got_p = [r for r in vs if in_v(r)], [r for r in ex if in_v(r)], [r for r in ps if in_v(r)]
+            got_r = [r for r in rv if in_v(r)]
             if want == "exempt":
                 ok = bool(got_x) and not got_v
             elif want == "none":
                 ok = not got_v
+            elif want == "review":
+                ok = bool(got_r) and not got_v
+            elif want == "no-split":
+                ok = not any(r["bucket"] == "FRAME-SPLIT-BELOW-BOUND" for r in got_v)
             else:
                 ok = any(r["bucket"] == "FRAME-SPLIT-BELOW-BOUND" for r in got_v) and not got_x
-            detail = (f"violations {[r['bucket'] for r in got_v]}, exempt {len(got_x)}, pass {len(got_p)}"
-                      + (f", joined line {(got_x or got_v)[0].get('syllables')} syllables" if (got_x or got_v) else ""))
+            any_ = got_x or got_v or got_r
+            detail = (f"violations {[r['bucket'] for r in got_v]}, exempt {len(got_x)}, review "
+                      f"{[r['review_reason'] for r in got_r]}, pass {len(got_p)}"
+                      + (f", whole frame + main clause {any_[0].get('syllables')} syllables" if any_ else ""))
             print(f"calibration: {why}: {book} {verse} -> {detail} -> {'OK' if ok else 'FAIL'}")
             if not ok:
                 fails.append(f"{why} ({book} {verse})")
@@ -437,13 +494,15 @@ def calibrate() -> list[str]:
 
 
 def _print_rec(v):
-    print(f"  [{v['book']}] sent={v['sent_id']}")
+    print(f"  [{v['book']}] sent={v['sent_id']}{v.get('parse_known', '') if v.get('bucket') == 'FRAME-SPLIT-BELOW-BOUND' else ''}")
     print(f"    speech verb: {v['verb_form']!r} (lemma={v['verb_lemma']}) "
           f"line {v['verb_line']}")
     print(f"    advcl root:  {v['advcl_form']!r} line {v['advcl_line']}")
     print(f"    nsubj:       {v['nsubj_form']!r}")
     if v.get("joined") is not None:
-        print(f"    frame join:  {v['frame_kind']}, joined {v['syllables']} syllables <= {fjb.W102_SYL}")
+        print(f"    frame join:  {v['frame_kind']}, whole frame + main clause {v['syllables']} syllables "
+              f"(bound {fjb.W102_SYL})" + (f"; {v['review_reason']}" if v.get("review_reason") else "")
+              + (f"; interposed: {', '.join(f'{w} ({r})' for w, r in v['interposed'])}" if v.get("interposed") else ""))
 
 
 def main():
@@ -466,11 +525,12 @@ def main():
     all_passes: list[dict] = []
     all_violations: list[dict] = []
     all_exempt: list[dict] = []
+    all_reviewed: list[dict] = []
     books_scanned = 0
 
     for bid in book_ids:
         try:
-            p, v = scan_book(bid, exempted=all_exempt)
+            p, v = scan_book(bid, exempted=all_exempt, reviewed=all_reviewed)
         except FileNotFoundError as e:
             print(f"[skip] {bid}: {e}", file=sys.stderr)
             continue
@@ -480,7 +540,7 @@ def main():
         if args.verbose:
             print(f"{bid}: {len(p)} pass, {len(v)} violations")
 
-    total = len(all_passes) + len(all_violations) + len(all_exempt)
+    total = len(all_passes) + len(all_violations) + len(all_exempt) + len(all_reviewed)
 
     print("=" * 72)
     print("Rule 28 UD-query (Speech-Act Announcement After Frame) — BofM corpus")
@@ -496,6 +556,7 @@ def main():
     print(f"  REVIEW-REQUIRED:          {len(review_violations)}")
     print(f"  FRAME-SPLIT-BELOW-BOUND:  {len(split_violations)}")
     print(f"  FRAME-JOIN-EXEMPT:        {len(all_exempt)}  (joined within the bound - not violations)")
+    print(f"  FRAME-REVIEW-EXEMPT:      {len(all_reviewed)}  (whole frame past the bound, or interposed - not violations)")
     print()
 
     if split_violations:
@@ -538,11 +599,20 @@ def main():
         print("  (none)")
     print()
 
+    print("FRAME-REVIEW-EXEMPT instances (review, not a violation: the whole frame past the bound, or an interposed piece):")
+    print("-" * 72)
+    for v in all_reviewed:
+        _print_rec(v)
+    if not all_reviewed:
+        print("  (none)")
+    print()
+
     strong_count = sum(1 for v in all_violations if v.get("bucket") == "STRONG-SPLIT-CANDIDATE")
     review_count = sum(1 for v in all_violations if v.get("bucket") == "REVIEW-REQUIRED")
     split_count = len(split_violations)
-    print(f"Frame join: frame_split={split_count} (counted in violations and strong), "
-          f"frame_join_exempt={len(all_exempt)} (not)")
+    print(f"Frame join: frame_split={split_count} (counted in violations and strong; parse-known "
+          f"{sum(1 for v in split_violations if v.get('parse_known'))}), frame_join_exempt={len(all_exempt)} (not), "
+          f"frame_review={len(all_reviewed)} (not)")
     # run_all.RESULT_RE reads exactly this shape (nothing after review=)
     print(f"RESULT: violations={strong_count + split_count} strong={strong_count + split_count} review={review_count}")
     sys.exit(1 if strong_count + split_count else 0)

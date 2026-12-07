@@ -209,6 +209,99 @@ def formula_circumstance(line, first_form):
     return k < len(ws) and ws[k] == re.sub(r"[^A-Za-z]", "", first_form or "").lower()
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# The whole frame and what stands inside it (the coordinator's fixes 1 and 2 on bcf5125, atu-method's read)
+# ---------------------------------------------------------------------------------------------------------------
+# A clause hanging on the host (the frame's main clause) - its deprel base. Between a frame and its host, such a
+# piece is INTERPOSED: a parenthetical, a speech tag, another clause (1 Ne 19:14 "saith the prophet"; 3 Ne 23:6's
+# "he said unto them again" between its when- and after-frames). advcl is not listed: the host's advcls before it
+# are frames of the same stack, part of the frame (Alma 20:26's two when-clauses).
+INTERPOSED_RELS = {"parataxis", "ccomp", "csubj", "conj", "acl", "list", "dislocated", "xcomp", "appos", "vocative"}
+
+
+def _base(rel):
+    return (rel or "").split(":")[0]
+
+
+def frame_block(sent, frame_head, host):
+    """The WHOLE frame: the frame's subtree plus every other advcl of the host that stands before the host (a stacked
+    frame), punctuation left out. Returns the token ids."""
+    heads = [frame_head] + [a for a in sent.dependents_of(host, deprel="advcl") if a.id < host.id and a.id != frame_head.id]
+    return {t.id for h in heads for t in sent.subtree(h) if t.upos != "PUNCT"}
+
+
+def interposed(sent, F, host):
+    """The pieces interposed inside or after the frame, before its host: each token between the frame's first word
+    and the host that is not the frame's, walked up to the host - the host's child it hangs from has a clause relation
+    (INTERPOSED_RELS), or the walk reaches the root without meeting the host (attached outside the frame-main-clause
+    chain). Returns [(form of that child, its deprel)]."""
+    by = {t.id: t for t in sent.tokens}
+    out = []
+    for t in sent.tokens:
+        if t.upos == "PUNCT" or t.id in F or not (min(F) < t.id < host.id):
+            continue
+        x = t
+        while x.head not in (host.id, 0) and x.head in by and x.id not in F:
+            x = by[x.head]
+        if x.id in F:
+            continue
+        if x.head == 0 and x.id != host.id:
+            out.append((x.form, "outside the chain"))
+        elif x.head == host.id and _base(x.deprel) in INTERPOSED_RELS:
+            out.append((x.form, x.deprel))
+    seen, uniq = set(), []
+    for o in out:
+        if o not in seen:
+            seen.add(o); uniq.append(o)
+    return uniq
+
+
+def frame_analysis(sent, frame_head, host, line_map, v2_path):
+    """The frame join measured on the WHOLE frame plus its first main clause (the host): every line of the frame
+    (stacked or multi-line) and the host's line joined, counted with within_bound. Returns None when a token cannot
+    be placed or the span crosses a verse; else {lo, hi, one_line, joined, within, syllables, interposed}."""
+    F = frame_block(sent, frame_head, host)
+    if not F:
+        return None
+    lines = [line_map.get((sent.sent_id, i)) for i in F]
+    host_line = line_map.get((sent.sent_id, host.id))
+    if any(n is None for n in lines) or host_line is None:
+        return None
+    lo, hi = min(lines + [host_line]), max(lines + [host_line])
+    joined = joined_span(v2_path, lo, hi)
+    if joined is None:
+        return None
+    return {"lo": lo, "hi": hi, "one_line": lo == hi, "joined": joined, "within": within_bound(joined.split()),
+            "syllables": line_syllables(joined.split()), "interposed": interposed(sent, F, host) if lo != hi else []}
+
+
+def classify(a):
+    """joined-within / joined-past / interposed / split-within / split-past (None: no analysis)."""
+    if a is None:
+        return None
+    if a["one_line"]:
+        return "joined-within" if a["within"] else "joined-past"
+    if a["interposed"]:
+        return "interposed"
+    return "split-within" if a["within"] else "split-past"
+
+
+REVIEW_BUCKET = "FRAME-REVIEW-EXEMPT"   # review, not a violation (EXEMPT: a PASS-type bucket for violation_diff)
+REVIEW_WHY = {"split-past": "past the bound - w103 (d), FW-SIZE-OUTER: review, layout kept",
+              "interposed": "an interposed piece - no frame split; review"}
+
+# A record whose finding is a known parse misattachment: still counted (the count stays honest), tagged so the
+# reader knows where it is owned. (book, verse) -> owner
+PARSE_KNOWN = {("alma", "32:13"): "FJ_WRONG_MAIN_CLAUSE (atu-method 2-evidence/bofm-gates-2026-12-05.md: "
+                                  "'Alma 32:13 is joined across *; for*'; the because-clause hangs on 'seeketh'); lever-2 queue"}
+
+
+def parse_known_tag(book, verse):
+    """' [PARSE-KNOWN: <class>]' for a known misparse, else ''."""
+    own = PARSE_KNOWN.get((book, verse))
+    return f" [PARSE-KNOWN: {own.split(' ')[0]}]" if own else ""
+
+
 def after_formula(words):
     """w100 (a): do a line's words open with the formula - the engine's frame_words ("And it came to pass" / its
     future form after any and / but / now / thus)? Punctuation is stripped from each word first, so "And now, it
@@ -251,6 +344,16 @@ def plant_verse(lines, verse, new_lines):
     while j < len(lines) and lines[j].strip() and not _VERSE_LINE.match(lines[j]):
         j += 1
     return lines[:i + 1] + list(new_lines) + lines[j:]
+
+
+def plant_body(path, verse, body, td, tag):
+    """Write a copy of the v5 file at `path` with `verse`'s body replaced by `body` into td; returns the new path."""
+    planted = plant_verse(Path(path).read_text(encoding="utf-8").splitlines(), verse, body)
+    if planted is None:
+        return None
+    p = Path(td) / f"{tag}-{Path(path).name}"
+    p.write_text("\n".join(planted) + "\n", encoding="utf-8")
+    return p
 
 
 def plant_first_line(lines, verse, new_lines):

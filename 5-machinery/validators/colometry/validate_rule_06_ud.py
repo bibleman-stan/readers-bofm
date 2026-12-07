@@ -28,13 +28,21 @@ the FRONTED because-clause (its mark before its matrix, and before the matrix's 
 fronted-because-needs-break-after):
     - joined to its matrix on one line within the outer bound -> not a violation (FRAME-JOIN-EXEMPT, printed,
       not counted);
-    - on a line before its matrix's, where the joined line would be within the bound -> a violation
-      (FRAME-SPLIT-BELOW-BOUND: the join-default broken);
-    - past the bound -> as before (joined: REVIEW fronted-because-needs-break-after; split: no violation).
+    - apart from its matrix, where the WHOLE frame (every line of it, stacked frames - the matrix's other
+      advcls before it - included) joined with the matrix's line is within the bound -> a violation
+      (FRAME-SPLIT-BELOW-BOUND: the join-default broken); a known parse misattachment keeps its count and is
+      tagged [PARSE-KNOWN: <class>] (frame_join_bound.PARSE_KNOWN);
+    - apart, and that whole join past the bound -> review, not a violation (FRAME-REVIEW-EXEMPT: w103 (d),
+      FW-SIZE-OUTER, review with its layout kept);
+    - apart, with a piece interposed between frame and matrix (a clause, parenthetical or speech tag hanging
+      outside the frame-matrix chain, read from the parse: frame_join_bound.interposed) -> review, not a
+      violation (FRAME-REVIEW-EXEMPT: no frame split);
+    - joined on one line past the bound -> as before (REVIEW fronted-because-needs-break-after).
 The bound is seam_sim.py's within_bound / line_syllables (35 syllables, the "And it came to pass" frame not
 counted), mirrored in frame_join_bound.py and checked against the engine's source by calibrate(), which runs
 before any count is printed (m23): must-not 2 Ne 26:10 (joined, in the published edition); must-flag the same
-verse planted with the frame alone on its line.
+verse planted with the frame alone on its line; must-flag 1 Ne 2:1 (a two-line frame + its main clause, 34);
+must-not 1 Ne 19:14 ("saith the prophet" interposed: review).
 """
 from __future__ import annotations
 
@@ -163,30 +171,24 @@ def is_elided_this_matrix(sent: Sentence, matrix: Token, line_map: dict) -> bool
 
 
 def _frame_join_bound(sent: Sentence, advcl_tok: Token, mark: Token, matrix: Token, line_map: dict,
-                      v2_path) -> tuple[str, str] | None:
-    """The frame join (w101 (a), FW-KEEP-JD; frame_join_bound.py): for a FRONTED because-clause (its mark before
-    its matrix), the line the join makes - the lines from the frame's first line to the matrix's - and whether it
-    is within the outer bound. Returns (joined text, "within" | "past"), or None when the span crosses a verse."""
+                      v2_path) -> tuple[str, dict] | None:
+    """The frame join (w101 (a), FW-KEEP-JD; frame_join_bound.py) for a FRONTED because-clause (its mark before its
+    matrix, and the matrix's subject after the frame's first word): the WHOLE frame (stacked frames included) and
+    its matrix's line joined, measured with within_bound, and any piece interposed before the matrix. Returns
+    (frame_join_bound.classify's class, the analysis), or None (not fronted; the span crosses a verse)."""
     frame_ids = [t.id for t in sent.subtree(advcl_tok) if t.upos != "PUNCT"]
     if not frame_ids or any(s.id < min(frame_ids) for s in sent.dependents_of(matrix, deprel="nsubj")):
         return None              # not fronted: the matrix's subject precedes the frame (a medial frame, as before)
-    lines = [line_map.get((sent.sent_id, i)) for i in frame_ids]
-    lines = [n for n in lines if n is not None]
-    matrix_line = line_map.get((sent.sent_id, matrix.id))
-    if not lines or matrix_line is None:
-        return None
-    lo, hi = min(min(lines), matrix_line), max(max(lines), matrix_line)
-    text = fjb.joined_span(v2_path, lo, hi)
-    if text is None:
-        return None
-    return text, ("within" if fjb.within_bound(text.split()) else "past")
+    a = fjb.frame_analysis(sent, advcl_tok, matrix, line_map, v2_path)
+    return (fjb.classify(a), a) if a is not None else None
 
 
 def scan_book(book_id: str, *, verbose: bool = False, exempted: list | None = None,
-              v2_path=None, conllu_path=None) -> list[dict]:
+              reviewed: list | None = None, v2_path=None, conllu_path=None) -> list[dict]:
     """Findings (violations) of one book. exempted collects the fronted because-clauses joined to their matrix
-    within the outer bound (FRAME-JOIN-EXEMPT, not violations). v2_path / conllu_path override book_paths()
-    (the calibration plants a text this way)."""
+    within the outer bound (FRAME-JOIN-EXEMPT, not violations); reviewed the split frames that are review, not
+    violations (FRAME-REVIEW-EXEMPT: the whole frame + matrix past the bound, or an interposed piece).
+    v2_path / conllu_path override book_paths() (the calibration plants a text this way)."""
     if v2_path is None or conllu_path is None:
         v2_path, conllu_path = book_paths(book_id)
     sentences = load_conllu(conllu_path)
@@ -240,23 +242,30 @@ def scan_book(book_id: str, *, verbose: bool = False, exempted: list | None = No
             if matrix_line is None or because_line is None:
                 continue
             because_fronted = mark.id < matrix.id
+            verse = fjb.verse_of_line(v2_path, matrix_line)
+            split_rec = lambda bucket, reason, a: {
+                "book": book_id, "sent_id": sent.sent_id, "matrix_id": matrix.id,
+                "matrix_form": matrix.form, "matrix_lemma": matrix.lemma, "because_id": mark.id,
+                "matrix_line": matrix_line, "because_line": because_line,
+                "combined_size": content_count(sent, advcl_tok) + content_count(sent, matrix),
+                "bucket": bucket, "review_reason": reason, "split_col": None, "v2_path": str(v2_path),
+                "sent_text": sent.text, "joined": a["joined"], "syllables": a["syllables"],
+                "interposed": a["interposed"], "parse_known": fjb.parse_known_tag(book_id, verse)}
+            fj = (_frame_join_bound(sent, advcl_tok, mark, matrix, line_map, v2_path)
+                  if because_fronted and not _inside_r17_ccomp(sent, advcl_tok) else None)
+            if fj is not None and fj[0] in ("split-within", "split-past", "interposed"):
+                # The frame join (w101 (a), FW-KEEP-JD), measured on the WHOLE frame (every line of a stacked or
+                # multi-line frame) plus its matrix's line: within the bound, a split is a violation ("below the
+                # outer bound length never releases it"); past it, review with the layout kept (w103 (d),
+                # FW-SIZE-OUTER); an interposed piece (a parenthetical, a speech tag, another clause between
+                # frame and matrix) is no frame split - review. Neither review is a violation.
+                if fj[0] == "split-within":
+                    findings.append(split_rec("FRAME-SPLIT-BELOW-BOUND", "fronted-because-split-below-bound", fj[1]))
+                elif reviewed is not None:
+                    reviewed.append(split_rec(fjb.REVIEW_BUCKET, fjb.REVIEW_WHY[fj[0]], fj[1]))
+                continue
             if matrix_line != because_line:
-                # The frame join (w101 (a), FW-KEEP-JD): a fronted because-clause on a line before its
-                # matrix's, where the joined line is within the outer bound, breaks the join-default -
-                # "below the outer bound length never releases it". Past the bound: no violation, as before.
-                if because_fronted and matrix_line > because_line and not _inside_r17_ccomp(sent, advcl_tok):
-                    fj = _frame_join_bound(sent, advcl_tok, mark, matrix, line_map, v2_path)
-                    if fj is not None and fj[1] == "within":
-                        findings.append({
-                            "book": book_id, "sent_id": sent.sent_id, "matrix_id": matrix.id,
-                            "matrix_form": matrix.form, "matrix_lemma": matrix.lemma, "because_id": mark.id,
-                            "matrix_line": matrix_line, "because_line": because_line,
-                            "combined_size": content_count(sent, advcl_tok) + content_count(sent, matrix),
-                            "bucket": "FRAME-SPLIT-BELOW-BOUND", "review_reason": "fronted-because-split-below-bound",
-                            "split_col": None, "v2_path": str(v2_path), "sent_text": sent.text,
-                            "joined": fj[0], "syllables": fjb.line_syllables(fj[0].split()),
-                        })
-                continue  # otherwise already split — no violation
+                continue  # already split, the frame join not reached — no violation, as before
 
             # Audit-driven filter (2026-05-10): fronted causal clauses.
             # "(For/And now,) because X, they Y" — mark token id < matrix token id
@@ -279,14 +288,13 @@ def scan_book(book_id: str, *, verbose: bool = False, exempted: list | None = No
             if inside_r17:
                 bucket = "REVIEW-REQUIRED"
                 review_reason = "r17-ccomp-precedence"
-            elif because_fronted and (fj := _frame_join_bound(sent, advcl_tok, mark, matrix, line_map, v2_path)) \
-                    and fj[1] == "within":
+            elif fj is not None and fj[0] == "joined-within":
                 if exempted is not None:
                     exempted.append({
                         "book": book_id, "sent_id": sent.sent_id, "matrix_form": matrix.form,
                         "matrix_lemma": matrix.lemma, "matrix_line": matrix_line, "combined_size": combined,
-                        "review_reason": "fronted-because-needs-break-after", "joined": fj[0],
-                        "syllables": fjb.line_syllables(fj[0].split()),
+                        "review_reason": "fronted-because-needs-break-after", "joined": fj[1]["joined"],
+                        "syllables": fj[1]["syllables"],
                     })
                 continue
             elif because_fronted:
@@ -339,6 +347,19 @@ CALIB_VERSE = ("2nephi", "26:10", [
     "for because they yield unto the devil and choose works of darkness rather than light, therefore they must go down to hell.",
 ])
 CALIB_SPLIT_AT = "rather than light,"      # the must-flag plant: the frame alone on its line
+# The whole frame and the interposed piece (atu-method's read of bcf5125), as published at 120e969 / main 7e91cb0:
+CALIB_MORE = [
+    ("1nephi", "2:1", ["For behold, it came to pass that the Lord spake unto my father,", "yea, even in a dream,",
+                       "and said unto him: Blessed art thou Lehi, because of the things which thou hast done;",
+                       "and because thou hast been faithful",
+                       "and declared unto this people the things which I commanded thee,",
+                       "behold, they seek to take away thy life."],
+     "violation", "must-flag (a two-line frame + its main clause, 8 + 16 + 10 = 34 syllables: a real split)"),
+    ("1nephi", "19:14", ["And because they turn their hearts aside,",
+                         "saith the prophet, and have despised the Holy One of Israel, they shall wander in the flesh, and perish,",
+                         "and become a hiss and a byword,", "and be hated among all nations."],
+     "review", "must-not (\"saith the prophet\" interposed inside the because-frame: review, no split)"),
+]
 
 
 def calibrate() -> list[str]:
@@ -352,38 +373,37 @@ def calibrate() -> list[str]:
     if fails:
         return fails
     book, verse, body = CALIB_VERSE
-    v2, cu = fjb.default_paths(book)
-    lines = Path(v2).read_text(encoding="utf-8").splitlines()
     last = body[-1]
     k = last.index(CALIB_SPLIT_AT) + len(CALIB_SPLIT_AT)
-    cases = (("must-not (joined, within the bound)", body, "exempt"),
-             ("must-flag (frame alone on its line, joined line within the bound)",
-              body[:-1] + [last[:k].strip(), last[k:].strip()], "violation"))
+    cases = [(book, verse, body, "exempt", "must-not (joined, within the bound)"),
+             (book, verse, body[:-1] + [last[:k].strip(), last[k:].strip()], "violation",
+              "must-flag (frame alone on its line, joined line within the bound)")] + CALIB_MORE
     with tempfile.TemporaryDirectory() as td:
-        for label, new_body, want in cases:
-            planted = fjb.plant_verse(lines, verse, new_body)
-            if planted is None:
-                fails.append(f"{book} {verse}: could not plant")
-                print(f"calibration: {label}: {book} {verse} plant FAILED")
+        for n, (bk, vs, new_body, want, label) in enumerate(cases):
+            v2, cu = fjb.default_paths(bk)
+            p = fjb.plant_body(v2, vs, new_body, td, f"{n}")
+            if p is None:
+                fails.append(f"{bk} {vs}: could not plant")
+                print(f"calibration: {label}: {bk} {vs} plant FAILED")
                 continue
-            p = Path(td) / f"{book}-{want}.txt"
-            p.write_text("\n".join(planted) + "\n", encoding="utf-8")
             ex: list = []
-            fs = scan_book(book, exempted=ex, v2_path=p, conllu_path=cu)
-            in_v = lambda r: fjb.verse_of_line(p, r["matrix_line"]) == verse
-            got_f = [r for r in fs if in_v(r)]
-            got_x = [r for r in ex if in_v(r)]
+            rv: list = []
+            fs = scan_book(bk, exempted=ex, reviewed=rv, v2_path=p, conllu_path=cu)
+            in_v = lambda r: fjb.verse_of_line(p, r["matrix_line"]) == vs
+            got_f, got_x, got_r = [r for r in fs if in_v(r)], [r for r in ex if in_v(r)], [r for r in rv if in_v(r)]
             if want == "exempt":
                 ok = bool(got_x) and not got_f
-                detail = (f"exempt, joined line {got_x[0]['syllables']} syllables" if ok else
-                          f"findings {[r['bucket'] for r in got_f]}, exempt {len(got_x)}")
+            elif want == "review":
+                ok = bool(got_r) and not got_f
             else:
                 ok = any(r["bucket"] == "FRAME-SPLIT-BELOW-BOUND" for r in got_f) and not got_x
-                detail = (f"FRAME-SPLIT-BELOW-BOUND, joined line {got_f[0].get('syllables')} syllables" if ok else
-                          f"findings {[r['bucket'] for r in got_f]}, exempt {len(got_x)}")
-            print(f"calibration: {label}: 2 Ne {verse} -> {detail} -> {'OK' if ok else 'FAIL'}")
+            any_ = (got_f or got_x or got_r)
+            detail = (f"violations {[r['bucket'] for r in got_f]}, exempt {len(got_x)}, review "
+                      f"{[r['review_reason'] for r in got_r]}"
+                      + (f", whole frame + matrix {any_[0].get('syllables')} syllables" if any_ else ""))
+            print(f"calibration: {label}: {bk} {vs} -> {detail} -> {'OK' if ok else 'FAIL'}")
             if not ok:
-                fails.append(f"{label} 2 Ne {verse}")
+                fails.append(f"{label} {bk} {vs}")
     return fails
 
 
@@ -406,9 +426,10 @@ def main():
 
     all_findings: list[dict] = []
     all_exempt: list[dict] = []
+    all_reviewed: list[dict] = []
     for bid in book_ids:
         try:
-            fs = scan_book(bid, verbose=args.verbose, exempted=all_exempt)
+            fs = scan_book(bid, verbose=args.verbose, exempted=all_exempt, reviewed=all_reviewed)
         except FileNotFoundError as e:
             print(f"[skip] {bid}: {e}", file=sys.stderr)
             continue
@@ -429,6 +450,7 @@ def main():
     print(f"  REVIEW-REQUIRED:        {len(review)}")
     print(f"  FRAME-SPLIT-BELOW-BOUND: {len(split)}")
     print(f"Not violations - FRAME-JOIN-EXEMPT (joined within the bound): {len(all_exempt)}")
+    print(f"Not violations - FRAME-REVIEW-EXEMPT (whole frame past the bound, or interposed): {len(all_reviewed)}")
     print()
 
     if all_findings:
@@ -462,9 +484,21 @@ def main():
                 print(f"  [{f['book']}] sent={f['sent_id']} "
                       f"matrix='{f['matrix_form']}' (lemma={f['matrix_lemma']}) "
                       f"line {f['matrix_line']} — combined~{f['combined_size']} words "
-                      f"[{f['review_reason']}]")
-                print(f"    joined: {f['syllables']} syllables <= {fjb.W102_SYL}: {f['joined'][:150]}")
+                      f"[{f['review_reason']}]{f['parse_known']}")
+                print(f"    joined (whole frame + matrix): {f['syllables']} syllables <= {fjb.W102_SYL}: {f['joined'][:150]}")
             print()
+
+    # not violations: review (whole frame past the bound, or an interposed piece)
+    print("--- FRAME-REVIEW-EXEMPT (review, not a violation: the whole frame past the bound, or an interposed piece) ---")
+    for f in all_reviewed:
+        print(f"  [{f['book']}] sent={f['sent_id']} "
+              f"matrix='{f['matrix_form']}' (lemma={f['matrix_lemma']}) "
+              f"line {f['matrix_line']} — [{f['review_reason']}]")
+        print(f"    joined (whole frame + matrix): {f['syllables']} syllables; interposed: "
+              f"{', '.join(f'{w} ({r})' for w, r in f['interposed']) or 'none'}")
+    if not all_reviewed:
+        print("  (none)")
+    print()
 
     # not violations: printed so a set-diff names where each went (violation_diff reads EXEMPT as PASS-type)
     print("--- FRAME-JOIN-EXEMPT (w101 (a): fronted because-clause joined, within the bound) ---")
@@ -478,7 +512,9 @@ def main():
         print("  (none)")
     print()
 
-    print(f"Frame join: frame_split={len(split)} (counted in violations), frame_join_exempt={len(all_exempt)} (not)")
+    print(f"Frame join: frame_split={len(split)} (counted in violations; parse-known "
+          f"{sum(1 for f in split if f['parse_known'])}), frame_join_exempt={len(all_exempt)} (not), "
+          f"frame_review={len(all_reviewed)} (not)")
     # run_all.RESULT_RE reads exactly this shape (nothing after review=)
     print(f"RESULT: violations={len(all_findings)} strong={len(strong)} review={len(review)}")
     sys.exit(1 if all_findings else 0)
