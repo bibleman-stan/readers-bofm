@@ -16,7 +16,45 @@ REPO = Path(__file__).resolve().parents[2]
 ASSEMBLED = REPO / "data/text-files/v4-assembled"
 PUBLISHED = REPO / "data/text-files/v5-published"
 PINS = REPO / "data/text-files/v4-editorial/final-pins.json"
-_norm = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
+_norm = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())   # book-file name matching only (not a word check)
+
+
+def _words(lines):
+    """The verse's exact tokens (atu-method's B1 ruling, 2026-12-06): whitespace-split, case and punctuation kept, so a
+    fused word ('men,to'), a split word, a case or punctuation change, or a stray '+' / '/' is a word change. The one
+    stated exception: SPACING beside a '--' dash is ignored ('--' is its own token). A line break at a dash records no
+    space either way, and the source has both ('Jews--even' broken at the dash; Alma 9:28 'been-- if', Hel 12:13
+    'Move-- it' - the m149 re-read showed a narrower rule false-refusing those two). Residual, stated: a pin may change
+    the spacing at a dash; it cannot change, fuse or split a word or any other punctuation.
+    Replaces _norm here, which kept letters and digits only and let all of those through (m149 audit, B1)."""
+    return re.sub(r"\s*--\s*", " -- ", " ".join(l.strip() for l in lines)).split()
+
+
+def _calibrate_words():
+    """Must refuse each planted change; must accept a pure break move and a break at '--' (m23)."""
+    v = ["and they are given by the manifestations of the Spirit of God unto men,", "to profit them."]
+    ok = lambda new: _words(v) == _words(new)
+    assert ok(["and they are given by the manifestations of the Spirit of God unto men, to profit them."]), "a join"
+    assert ok(["and they are given by the manifestations", "of the Spirit of God unto men,", "to profit them."]), "a split"
+    assert _words(["the Jews--", "even"]) == _words(["the Jews--even"]), "a break at -- is no word change"
+    assert _words(["the Jews", "--even"]) == _words(["the Jews--even"]), "a break before -- is no word change"
+    assert _words(["been--", "if they"]) == _words(["been-- if they"]), "Alma 9:28's shape: a break at a spaced dash"
+    assert _words(["earth--Move--", "it is moved."]) == _words(["earth--Move-- it is moved."]), "Hel 12:13's shape"
+    assert _words(["the Jews--even"]) != _words(["the Jews even"]), "a deleted -- is a word change"
+    assert _words(["the ⁴Jews"]) != _words(["the Jews"]), "a dropped marker is a word change"
+    for bad in (["and they are given by the manifestations of the Spirit of God unto men,to profit them."],
+                ["and they are given by the manifestations of the Spirit of Godunto men,", "to profit them."],
+                ["and they are given by the mani festations of the Spirit of God unto men,", "to profit them."],
+                ["and they are given by the manifestations of the Spirit of God unto men,", "To profit them."],
+                ["and they are given by the manifestations of the Spirit of God unto men, + to profit them."],
+                ["and they are given by the manifestations of the Spirit of God unto men, / to profit them."],
+                ["and they are given by the manifestations of the Spirit of God unto men", "to profit them."],
+                ["and they are given by the manifestations of the Spirit of God unto men,", "to profit them;"],
+                ["and they are given by the manifestations of the Spirit of God to men,", "to profit them."]):
+        assert not ok(bad), f"calibration: _words must refuse {bad}"
+
+
+_calibrate_words()
 
 
 def apply_pins(folder):
@@ -37,7 +75,7 @@ def apply_pins(folder):
         while j < len(L) and L[j].strip() and not re.fullmatch(r"\d+:\d+", L[j].strip()):
             j += 1
         old = L[i + 1:j]
-        assert _norm(" ".join(old)) == _norm(" ".join(pin["lines"])), f"pin {key}: words differ from the verse - refused"
+        assert _words(old) == _words(pin["lines"]), f"pin {key}: words differ from the verse - refused"
         L[i + 1:j] = pin["lines"]
         f.write_text("\n".join(L) + "\n", encoding="utf-8")
         done.append(key)
@@ -96,7 +134,7 @@ def _restore(folder, key):
     a, b = _verse_span(L, cv)
     # letters and digits compared (as validate_text_integrity does): a break at a dash ("blessed-- / unto", SEAM_DASH_SPLIT)
     # changes the whitespace split, not the words
-    assert _norm(" ".join(L[a:b])) == _norm(" ".join(keep)), f"drift hold {key}: words differ - refused"
+    assert _words(L[a:b]) == _words(keep), f"drift hold {key}: words differ - refused"
     L[a:b] = keep
     f.write_text("\n".join(L) + "\n", encoding="utf-8")
 
@@ -222,7 +260,7 @@ def main():
             if [x[0] for x in A] != [x[0] for x in B]:
                 print(f.name, "verse headers or order differ"); bad += 1; continue
             for x, y in zip(A, B):
-                if _norm(" ".join(x[1])) != _norm(" ".join(y[1])):   # letters and digits: a break at a dash (SEAM_DASH_SPLIT) is no word change
+                if _words(x[1]) != _words(y[1]):   # exact tokens; a break at a "--" dash (SEAM_DASH_SPLIT) is no word change
                     print(f.name, x[0], "words differ"); bad += 1
             lines_old += sum(len(x[1]) for x in A); lines_new += sum(len(x[1]) for x in B)
         if bad:
