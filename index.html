@@ -29,6 +29,9 @@
     --letter-spacing: 0.02em;
     --word-spacing: 0.06em;
     --content-padding: 26px;
+    /* the page is dark by default: said so, phone browsers' automatic dark modes leave its colors alone instead of
+       re-tinting them (they can lighten grey text such as the verse numbers) - Stan 2026-12-06 */
+    color-scheme: dark;
     --bg: #1c1f24;
     --bg-raised: #22262d;
     --bg-overlay: rgba(14, 16, 20, 0.97);
@@ -925,6 +928,17 @@
      verse numbers still seem pretty bright"). #948e85 is 2.86:1, the same faintness #666 has on the dark page (2.88:1). */
   body.light-mode .verse-num {
     color: #948e85;
+  }
+  body.light-mode {
+    color-scheme: light;
+  }
+  /* Dark theme on a sharp (phone) screen: Stan 2026-12-06 - faint on Windows Chrome, "pretty bright" on the phone with
+     the same #666. Windows smooths 0.6em glyphs thin and washes them out; a 2x+ screen draws them crisp at full
+     strength. #55585d (2.31:1 on the page) there, against #666's 2.88:1 on ordinary screens. */
+  @media (min-resolution: 2dppx) {
+    body:not(.light-mode) .verse-num {
+      color: #55585d;
+    }
   }
   body.hide-verse-num .verse-num {
     display: none;
