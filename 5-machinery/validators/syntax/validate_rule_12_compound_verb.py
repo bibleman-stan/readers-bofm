@@ -195,10 +195,75 @@ def next_line_has_finite_verb(line: str) -> bool:
     return False
 
 
+# -------------------------------------------------------------------------
+# Bareness (atu-method 2026-12-07, ruled canon): FW-RBAR-SHAREDAUX - "A bare verb never splits from the auxiliary or modal
+# it shares with the verbs before it (Mosiah 2:21 'may live and move and do')"; FW-WT-PAIR - "A first verb is bare when
+# nothing of its own follows it but a particle or adverb" and "Two verbs that each carry an object, oblique or clausal
+# complement still split (m107 ...; Mosiah 18:16)". The validator flagged ANY coordinated participle split from a shared
+# auxiliary (the pre-m107 reading) and took the line's last word as the participle - at Alma 13:6 / 13:8 that word is the
+# noun 'calling' ('being called by this holy calling, / and ordained unto the high priesthood'). Now the participle is the
+# one the auxiliary governs, and a split is flagged only when that participle or the 'and' participle is BARE.
+# -------------------------------------------------------------------------
+PARTICLE_ADVERB = {
+    "up", "down", "out", "in", "off", "away", "forth", "back", "over", "again", "also", "not", "ever", "never",
+    "together", "therefore", "then", "now", "too", "even", "indeed", "already", "still", "yet", "thus", "so", "much",
+    "more", "exceedingly", "greatly", "daily", "continually", "forever",
+}
+
+
+def _is_participle(w: str) -> bool:
+    return (w in PAST_PARTICIPLES or (w.endswith("ed") and len(w) > 4) or (w.endswith("ing") and len(w) > 5)
+            or (w.endswith("en") and len(w) > 4))
+
+
+def _bare_after(words: list[str]) -> bool:
+    """Nothing of its own after the verb but particles or adverbs (-ly), over the rest of its line."""
+    return all(w in PARTICLE_ADVERB or (w.endswith("ly") and len(w) > 3) for w in (strip_punct(x) for x in words) if w)
+
+
+def governed_participle(line: str):
+    """(index, word) of the participle the line's LAST modal/auxiliary governs - the first participle after it - or None."""
+    words = line.split()
+    clean = [strip_punct(w) for w in words]
+    aux_idx = [i for i, w in enumerate(clean) if MODAL_AUX_PATTERN.fullmatch(w)]
+    if not aux_idx:
+        return None
+    for j in range(aux_idx[-1] + 1, len(clean)):
+        if _is_participle(clean[j]):
+            return j, clean[j]
+    return None
+
+
+def split_is_bare(line: str, next_line: str) -> bool:
+    """True when the split strands a BARE member: the governed participle on line N, or the 'and' participle on N+1."""
+    g = governed_participle(line)
+    first_bare = g is not None and _bare_after(line.split()[g[0] + 1:])
+    rest = re.sub(r"^\s*and\s+\S+\s*", "", next_line.strip(), flags=re.IGNORECASE).split()
+    return first_bare or _bare_after(rest)
+
+
+def _calibrate():
+    """m23: must-find - a bare shared participle split (Mosiah 2:11's shape, m99: 'have been kept / and preserved');
+    a split whose second member is bare; must-not - Alma 13:6 / 13:8 (each member carries an oblique)."""
+    def flags(n, n1):
+        return bool(scan_lines(["1:1", n, n1]))
+    assert flags("that ye have been kept", "and preserved by his matchless power"), "calibration: bare first member missed"
+    assert flags("being called by this holy calling,", "and ordained"), "calibration: bare second member missed"
+    assert not flags("And thus being called by this holy calling,",
+                     "and ordained unto the high priesthood of the holy order of God,"), "calibration: Alma 13:6 flagged"
+    assert not flags("being called with a holy calling,", "and ordained with a holy ordinance,"), "calibration: Alma 13:8 flagged"
+
+
 def scan_file(path: Path) -> list[dict]:
     """Scan one v2-mine file for Rule 12 compound-verb violations."""
+    out = scan_lines(path.read_text(encoding="utf-8").splitlines())
+    for v in out:
+        v["file"], v["path"] = path.name, path
+    return out
+
+
+def scan_lines(lines: list[str]) -> list[dict]:
     violations = []
-    lines = path.read_text(encoding="utf-8").splitlines()
 
     for i, line in enumerate(lines):
         stripped = line.strip()
@@ -246,10 +311,12 @@ def scan_file(path: Path) -> list[dict]:
         if next_line_has_finite_verb(next_line):
             continue
 
+        # Ruled canon (FW-RBAR-SHAREDAUX / FW-WT-PAIR): only a BARE member may not split from the shared auxiliary
+        if not split_is_bare(line, next_line):
+            continue
+
         violations.append(
             {
-                "file": path.name,
-                "path": path,
                 "line_num": i + 1,        # 1-based line number of line N
                 "next_line_num": next_idx + 1,  # 1-based line number of line N+1
                 "participle_word": participle_word,
@@ -324,6 +391,7 @@ def main():
         default="data/text-files/v5-published",
     )
     args = parser.parse_args()
+    _calibrate()   # refuses to report (AssertionError) if the bareness test is miscalibrated
 
     v2_dir = Path(args.v2_dir)
     if not v2_dir.exists():
