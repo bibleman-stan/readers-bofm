@@ -23,13 +23,17 @@ pass", "any circumstance, phrase or clause, joins the main clause it introduces 
 that OPENS with such a frame (frame_open: the formula's own circumstance, or a joined subordinator):
   - merged with its speech act on one line within the outer bound -> not a violation (FRAME-JOIN-EXEMPT;
     once POTENTIAL-VIOLATION);
-  - alone on the line before the speech tag, the joined line within the bound -> a violation
+  - alone on the line(s) before the speech tag - the WHOLE frame: the frame line and any stacked frame lines
+    directly above it (frame_stack_start) - joined with the tag line within the bound -> a violation
     (FRAME-SPLIT-BELOW-BOUND; once PASS);
-  - past the bound -> as before.
+  - that whole join past the bound -> review, not a violation (FRAME-REVIEW-EXEMPT: w103 (d), FW-SIZE-OUTER,
+    layout kept; once PASS);
+  - merged on one line past the bound -> as before (POTENTIAL-VIOLATION).
+This checker reads no parse, so it cannot see an interposed piece; the UD checkers (rule_28_ud, rule_06_ud) do.
 The bound is seam_sim.py's within_bound / line_syllables (35 syllables, the "And it came to pass" frame not
 counted), mirrored in frame_join_bound.py and checked against the engine's source by calibrate(), which runs
 before any count is printed (m23): must-not Mosiah 18:11 as published at 120e969; must-flag Mosiah 18:11
-planted with its frame alone on its line.
+planted with its frame alone on its line; must-not Alma 20:26 (its stacked two-line frame + tag past the bound).
 
 Exit code: 0 if no POTENTIAL-VIOLATION / FRAME-SPLIT-BELOW-BOUND found, 1 otherwise.
 
@@ -145,7 +149,19 @@ def is_advcl_frame_line(line: str) -> bool:
     return bool(ADVCL_SUBORDINATORS_RE.search(stripped))
 
 
-def scan_file(path: Path, verbose: bool = False, exempted: list | None = None) -> tuple[list[dict], list[dict]]:
+def frame_stack_start(lines: list[str], j: int) -> int:
+    """The first line of the frame ending on line j: j, or earlier when the lines directly above it are frame
+    lines too - each opening with a joined frame (frame_open) and passing this checker's own frame-line test
+    (is_advcl_frame_line) - within the verse (a stacked frame: Alma 20:26's two when-clauses)."""
+    k = j
+    while k - 1 >= 0 and lines[k - 1].strip() and not is_verse_number(lines[k - 1]) \
+            and frame_open(lines[k - 1].rstrip()) and is_advcl_frame_line(lines[k - 1].rstrip()):
+        k -= 1
+    return k
+
+
+def scan_file(path: Path, verbose: bool = False, exempted: list | None = None,
+              reviewed: list | None = None) -> tuple[list[dict], list[dict]]:
     """
     Scan one v2-mine file.
 
@@ -177,11 +193,26 @@ def scan_file(path: Path, verbose: bool = False, exempted: list | None = None) -
         # The frame join: a line that opens with a fronted frame and lies within the
         # outer bound is the frame joined to the clause it opens - no violation.
         if MERGED_VIOLATION_RE.search(stripped) and stripped.rstrip().endswith(":") \
-                and (kind := frame_open(stripped)) and fjb.within_bound(stripped.split()):
-            if exempted is not None:
-                exempted.append({"file": path.name, "line_num": i + 1, "line": stripped, "kind": kind,
-                                 "syllables": fjb.line_syllables(stripped.split())})
-            continue
+                and (kind := frame_open(stripped)):
+            k = frame_stack_start(lines, i)
+            joined = " ".join(x.strip() for x in lines[k:i + 1])
+            within = fjb.within_bound(joined.split())
+            rec = {"file": path.name, "line_num": i + 1, "line": stripped, "kind": kind,
+                   "syllables": fjb.line_syllables(joined.split())}
+            if k == i and within:
+                if exempted is not None:
+                    exempted.append(rec)
+                continue
+            if k < i:
+                # a stacked frame above this line: the WHOLE frame is split from its main clause
+                rec.update({"speech_tag": stripped, "frame_line": " / ".join(x.strip() for x in lines[k:i]),
+                            "frame_line_num": i, "frame_kind": kind})
+                if within:
+                    rec["kind"] = "FRAME-SPLIT-BELOW-BOUND"
+                    violations.append(rec)
+                elif reviewed is not None:
+                    reviewed.append(rec)
+                continue
         if MERGED_VIOLATION_RE.search(stripped) and stripped.rstrip().endswith(":"):
             violations.append(
                 {
@@ -209,24 +240,29 @@ def scan_file(path: Path, verbose: bool = False, exempted: list | None = None) -
 
             if prev_idx >= 0:
                 prev_line = lines[prev_idx].rstrip()
-                joined = f"{prev_line.strip()} {stripped.strip()}"
-                if is_advcl_frame_line(prev_line) and prev_idx == i - 1 and (kind := frame_open(prev_line)) \
-                        and fjb.within_bound(joined.split()):
-                    # The frame alone on its line, the joined line within the bound: the join-default
-                    # broken ("below the outer bound length never releases it").
-                    violations.append(
-                        {
-                            "file": path.name,
-                            "line_num": i + 1,
-                            "line": stripped,
-                            "kind": "FRAME-SPLIT-BELOW-BOUND",
-                            "speech_tag": stripped,
-                            "frame_line": prev_line,
-                            "frame_line_num": prev_idx + 1,
-                            "frame_kind": kind,
-                            "syllables": fjb.line_syllables(joined.split()),
-                        }
-                    )
+                if is_advcl_frame_line(prev_line) and prev_idx == i - 1 and (kind := frame_open(prev_line)):
+                    # The WHOLE frame (the frame line and any stacked frame lines directly above it) plus the
+                    # tag line, joined: within the bound, the frame alone on its line(s) breaks the join-default
+                    # ("below the outer bound length never releases it"); past it, review with the layout kept
+                    # (w103 (d), FW-SIZE-OUTER) - not a violation.
+                    k = frame_stack_start(lines, prev_idx)
+                    joined = " ".join(x.strip() for x in lines[k:i + 1])
+                    rec = {
+                        "file": path.name,
+                        "line_num": i + 1,
+                        "line": stripped,
+                        "kind": "FRAME-SPLIT-BELOW-BOUND",
+                        "speech_tag": stripped,
+                        "frame_line": " / ".join(x.strip() for x in lines[k:i]),
+                        "frame_line_num": prev_idx + 1,
+                        "frame_kind": kind,
+                        "syllables": fjb.line_syllables(joined.split()),
+                    }
+                    if fjb.within_bound(joined.split()):
+                        violations.append(rec)
+                    elif reviewed is not None:
+                        rec["kind"] = fjb.REVIEW_BUCKET
+                        reviewed.append(rec)
                     continue
                 if is_advcl_frame_line(prev_line):
                     pass_instances.append(
@@ -257,6 +293,13 @@ CALIB_CASES = [
     ("18:11", ["And now when the people had heard these words,", "they clapped their hands for joy, and exclaimed:"],
      "violation", "must-flag: the same frame alone on its line, the joined line within the bound"),
 ]
+# The whole frame (atu-method's read of bcf5125): Alma 20:26 as published (main 7e91cb0), its first three lines -
+# a stacked when-frame of two lines + the tag line, 15 + 17 + 11 = 43 by atu-method's count: past the bound, review
+CALIB_STACKED = ("09-alma-2020-sb-v5.txt", "20:26",
+                 ["And when he saw that Ammon had no desire to destroy him,",
+                  "and when he also saw the great love he had for his son Lamoni,",
+                  "he was astonished exceedingly, and said:"],
+                 "must-not: Alma 20:26's whole stacked frame + main clause is past the bound - review, not a split")
 
 
 def calibrate() -> list[str]:
@@ -293,6 +336,26 @@ def calibrate() -> list[str]:
             print(f"calibration: {why}: Mosiah {verse} -> {detail} -> {'OK' if ok else 'FAIL'}")
             if not ok:
                 fails.append(f"{why} (Mosiah {verse})")
+        bookf, verse, first3, why = CALIB_STACKED
+        src = (_PUBLISHED / bookf).read_text(encoding="utf-8").splitlines()
+        body = fjb.verse_body(src, verse)
+        planted = fjb.plant_verse(src, verse, first3 + (body[3:] if body else [])) if body else None
+        if planted is None:
+            fails.append(f"Alma {verse}: could not plant")
+            print(f"calibration: {why}: Alma {verse} plant FAILED")
+        else:
+            p = Path(td) / f"s-{bookf}"
+            p.write_text("\n".join(planted) + "\n", encoding="utf-8")
+            ex, rv = [], []
+            ps, vs = scan_file(p, exempted=ex, reviewed=rv)
+            in_v = lambda r: fjb.verse_of_line(p, r["line_num"]) == verse
+            got_v, got_r = [r for r in vs if in_v(r)], [r for r in rv if in_v(r)]
+            ok = bool(got_r) and not got_v
+            print(f"calibration: {why}: Alma {verse} -> violations {[r.get('kind') for r in got_v]}, review "
+                  f"{len(got_r)}" + (f", whole frame + tag {got_r[0]['syllables']} syllables" if got_r else "")
+                  + f" -> {'OK' if ok else 'FAIL'}")
+            if not ok:
+                fails.append(f"{why} (Alma {verse})")
     # the opener reads the canon's classes and nothing else (ours): a must-find per class, a must-not per exclusion
     for line, want in (("And it came to pass that after Aaron had expounded these things unto him,", "after the formula"),
                        ("Now when our hearts were depressed,", "temporal"), ("for because they yield unto the devil,", "causal"),
@@ -333,10 +396,11 @@ def main():
     all_pass: list[dict] = []
     all_violations: list[dict] = []
     all_exempt: list[dict] = []
+    all_reviewed: list[dict] = []
 
     files = sorted(v2_dir.glob("*-v5.txt"))
     for path in files:
-        p, v = scan_file(path, verbose=args.verbose, exempted=all_exempt)
+        p, v = scan_file(path, verbose=args.verbose, exempted=all_exempt, reviewed=all_reviewed)
         all_pass.extend(p)
         all_violations.extend(v)
 
@@ -383,6 +447,7 @@ def main():
     print(f"    [POTENTIAL-VIOLATION]:{len(merged):4d}  (currently merged, past the bound or no joined frame)")
     print(f"    [FRAME-SPLIT-BELOW-BOUND]:{len(split):4d}  (a fronted frame alone on its line, joined within the bound)")
     print(f"    [FRAME-JOIN-EXEMPT]:{len(all_exempt):4d}  (a fronted frame joined within the bound - not violations)")
+    print(f"    [FRAME-REVIEW-EXEMPT]:{len(all_reviewed):4d}  (the whole frame + tag past the bound - review, not violations)")
     print(f"  Without preceding frame:{bare_speech_tags:4d}  (not Rule 28 territory)")
     print()
 
@@ -415,6 +480,17 @@ def main():
         print(f"    {v['line']}")
         print(f"    joined: {v['kind']}, {v['syllables']} syllables <= {fjb.W102_SYL}")
     if not all_exempt:
+        print("  (none)")
+    print()
+
+    print("FRAME-REVIEW-EXEMPT instances (review, not a violation: the whole frame + tag past the bound, layout kept):")
+    print("-" * 72)
+    for p in all_reviewed:
+        print(f"  [{p['file']}:{p['frame_line_num']}/{p['line_num']}]")
+        print(f"    frame:  {p['frame_line']}")
+        print(f"    tag:    {p['speech_tag']}")
+        print(f"    joined: {p['frame_kind']}, {p['syllables']} syllables > {fjb.W102_SYL} (w103 (d), FW-SIZE-OUTER)")
+    if not all_reviewed:
         print("  (none)")
     print()
 
