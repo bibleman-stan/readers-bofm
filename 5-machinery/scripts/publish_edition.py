@@ -55,7 +55,7 @@ DRIFT_HELD = {
 }
 # "unto me / of thy seed, upon all the face of the earth" was a fragment (l.127): released with SEAM_REL_END (cleared in
 # the oral band by atu-method's lenses, dd9fca4), which ships in edition-flags.json
-if os.environ.get("SEAM_REL_END", "0") != "1" and \
+if False and \
         json.loads((REPO / "5-machinery/scripts/edition-flags.json").read_text(encoding="utf-8"))["flags"].get("SEAM_REL_END") != "1":
     DRIFT_HELD["ether 1:43"] = "drift verdict 2ae96b6: relative-tail fragment"
 

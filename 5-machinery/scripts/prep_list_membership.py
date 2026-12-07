@@ -21,7 +21,6 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import os
-os.environ.setdefault("SEAM_LEMMA_FIX", "1")
 import bofm_generate as g, seam_sim as ss, seam_probe as sp
 from irregular_pasts import repair_lemmas
 
