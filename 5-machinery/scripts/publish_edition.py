@@ -355,7 +355,10 @@ def main():
         oral = Path(td) / "oral"
         print("pinned:", ", ".join(apply_pins(oral)) or "none")
         print("drift held at v5:", ", ".join(hold_drift(oral)) or "none")
-        if shipped.get("SEAM_W174_AMEN_JOIN") == "1":   # m151 (2): after the holds, so a held verse's closing Amen joins too
+        # m151 (2): after the holds, so a held verse's closing Amen joins too. A retired switch is shipped for good (its
+        # seam_sim global is a constant), so the attach keeps running once the flag leaves "flags" for "retired"
+        _retired = set(json.loads((REPO / "5-machinery/scripts/edition-flags.json").read_text(encoding="utf-8")).get("retired", []))
+        if shipped.get("SEAM_W174_AMEN_JOIN") == "1" or "SEAM_W174_AMEN_JOIN" in _retired:
             print("w174 closing Amen attached:", len(attach_amen(oral)), "verses")
         bad, lines_old, lines_new = 0, 0, 0
         for f in sorted(ASSEMBLED.glob("*-v5.txt")):

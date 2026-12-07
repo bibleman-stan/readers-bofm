@@ -11358,7 +11358,7 @@ def _fj_past_bound(line):
 # weighs nothing in the layout (a regulatory unit carries no substantive idea, w62 / w79), and nothing in step 3 can undo
 # the join. Keyed on the TOKEN "Amen" (the ruling's own term), never on the string "Amen." (FW-PUNCT); idempotent (an
 # attached line is no lone Amen). publish_edition.py runs the same attach after its holds (a hold keeps every other line).
-W174_AMEN = os.environ.get("SEAM_W174_AMEN_JOIN", "0") == "1"
+W174_AMEN = True   # shipped fb1c458; flag retired (release train sec. 4) - its calibration toggles this global
 W174_AMEN_LOG = set()   # (verse, band, "… line before / Amen", "within" | "was past" | "CROSSES THE BOUND")
 _SIM_DEPTH = [0]        # simulate() calls itself (W87B, M119 holds, the frame veto): only the outermost return attaches
 
