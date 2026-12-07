@@ -2426,7 +2426,17 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             int(x.head or 0) == int(verbs[-1].id) and (x.deprel or "").split(":")[0] in ("obj", "xcomp")
             and int(x.id) > int(verbs[-1].id) for x in w1):
         # read from the line, not the attachment: the parse hangs the names on "people" (Jacob 1:11)
-        return "[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
+        # SEAM_BAR_NAMING_SCOPE: only where the verb's own name (xcomp) or named object (obj) stands past the break - a
+        # call / name with no naming slot there names nothing ("call upon his name, / declare", "those who had been called,
+        # / (now", "thus were they called / and now"); Jacob 1:11's name is the xcomp of "called" in the a61 parse
+        if BAR_NAMING_SCOPE:
+            nm_ = naming_slot_past(verbs[-1], by, kids, i)
+            BAR_NAMING_SCOPE_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                                      " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4]),
+                                      "line", "held" if nm_ is not None else "released",
+                                      f"{(nm_.deprel or '')} '{nm_.form}'" if nm_ is not None else f"'{verbs[-1].form}' has no name past the break"))
+        if not BAR_NAMING_SCOPE or nm_ is not None:
+            return "[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
     if verbs and (verbs[-1].lemma or "").lower() in ("say", "testify", "declare", "tell", "swear", "know", "command", "speak") \
             and all(x.upos in ("ADP", "PRON", "PUNCT", "PROPN", "DET", "NOUN") for x in w1[w1.index(verbs[-1]) + 1:]) \
             and (OLD_BARS or not said_slot_filled(verbs[-1], w1, w2, by, kids))             and not direct_quote(verbs[-1], w1, w2, by, kids, wts=wts) \
@@ -2594,7 +2604,18 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # good, / and good evil": the remnants "good" and "evil" are the clause's own object and complement)
     if gov is not None and (gov.lemma or "").lower() in ("call", "name") and rel in ("xcomp", "obj", "appos", "conj") and int(gov.id) < i \
             and not (rel == "conj" and _gap_clause(int(t.id), by, kids)):
-        return "[grammar] a naming verb is cut from the name (were called … / second Nephi)"
+        # SEAM_BAR_NAMING_SCOPE: (2a) the governor is the naming VERB - the noun "name" names nothing ("in the name of God
+        # … / by our faith", Alma 44:5); (2b) a verb conjoined to the naming verb is a coordinated predicate, not its name
+        # ("calling on the name of the Lord daily, / and standing steadfastly", Mosiah 4:11; "being called …, / and taking
+        # upon them", Alma 13:8); a nominal conjunct still reads as a name
+        off_ = BAR_NAMING_SCOPE and (gov.upos != "VERB" or (rel == "conj" and t.upos in ("VERB", "AUX")))
+        if BAR_NAMING_SCOPE and (rel == "conj" or gov.upos != "VERB"):
+            BAR_NAMING_SCOPE_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                                      " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4]),
+                                      "tree", "released" if off_ else "held",
+                                      f"{rel} {t.upos} '{t.form}' of {gov.upos} '{gov.form}'"))
+        if not off_:
+            return "[grammar] a naming verb is cut from the name (were called … / second Nephi)"
     # a pair under one head stays whole unless both members carry a phrase of their own (m84 as
     # Stan ruled it, T3(b): "each member is an NP/PP with at least one dependent of its own"):
     # "all wisdom, / and all power" (Mosiah 4:9) stays; "the resurrection of the dead, / and the
@@ -9644,6 +9665,38 @@ COMPARATIVE_THAN_LOG = set()      # (verse, band, "… / …", "input" | "seam" 
 THAN_END_FIX = True   # shipped 32f6b6f; flag retired (release train sec. 4) - its calibration still toggles this global
 THAN_END_FIX_LOG = set()   # (verse, band, "… / …", "held" | "address", what held it)
 _THAN_END_ARG = ("nsubj", "csubj", "dislocated", "vocative")
+# SEAM_BAR_NAMING_SCOPE (default off; class BAR_NAMING_SCOPE, atu-method bofm-cleared-switches.json; the overrides-bar audit
+# 2026-12-06 triage). grammar_bar's naming-verb bar ("a naming verb is cut from the name", FW-BAR-COMP's open complement: the
+# name is the naming verb's predicative complement) has two readings. The LINE reading fires wherever the first side's last
+# verb is call / name with no object or open complement after it on that side - it was written so (f59e530) because the parse
+# then hung Jacob 1:11's names on "people"; the a61 overlay now has "second Nephi" as the xcomp of "called". It fires where
+# no name is being cut at all: "my called, / for I am he" (1 Ne 20:12, a participle used as a noun), "call upon his name, /
+# declare his doings" (2 Ne 22:4) and "calling on the name of the Lord daily, / and standing" (Mosiah 4:11) (call on / upon:
+# invoke, no naming slot), "those who had been called, / (now the number" (3 Ne 12:1) and "who were called by the order of
+# God; / yea, even after the order of his Son" (Hel 8:18) (called: chosen, ordained), "(for thus were they called) / and now"
+# (Mosiah 18:8: the name, "thus", is on the line). The TREE reading counts a conjunct of the naming verb as its name, and a
+# conjoined verb is a coordinated predicate (Mosiah 4:11's "and standing"). Under the switch, from the tree only (no
+# punctuation, no word or verse list):
+#   (1) the line reading fires only where the verb's own naming slot - its open complement (xcomp, the name) or its object
+#       (obj, the one named) - stands past the break in the verb's sentence: the name is on the next side;
+#   (2) the tree reading (a) reads only a naming VERB as the governor - the noun "name" names nothing (Alma 44:5 "in the name
+#       of God … / by our faith", the class's first rows, bar-comp 525563b's family table) - and (b) does not count a VERB /
+#       AUX conjunct of the naming verb as its name (Mosiah 4:11; Alma 13:8 "being called …, / and taking upon them"); a
+#       nominal conjunct still reads as one; SEAM_ORPHAN_GAP's gapped conjoin, 2 Ne 15:20, as before.
+BAR_NAMING_SCOPE = os.environ.get("SEAM_BAR_NAMING_SCOPE", "0") == "1"
+BAR_NAMING_SCOPE_LOG = set()   # (verse, band, "… / …", "line" | "tree", "held" | "released", what decided it)
+
+
+def naming_slot_past(vb, by, kids, i):
+    """SEAM_BAR_NAMING_SCOPE (1): the naming verb vb's open complement (xcomp) or object (obj) that stands at or past token i
+    in vb's own sentence (the sentence whose tree `by` is), or None - None too when vb is not in that sentence (its slots
+    then all stand before the break)."""
+    if not str(vb.id).isdigit() or by.get(int(vb.id)) is not vb:
+        return None
+    for k in kids.get(int(vb.id), []):
+        if k >= i and (by[k].deprel or "").split(":")[0] in ("xcomp", "obj"):
+            return by[k]
+    return None
 
 
 def than_end_open_arg(x, by, i):
@@ -15586,6 +15639,8 @@ def calibrate_new(get):
         calibrate_comparative_than(get)
     if THAN_END_FIX:
         calibrate_than_end_fix(get)
+    if BAR_NAMING_SCOPE:
+        calibrate_bar_naming_scope(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -18157,6 +18212,90 @@ def calibrate_than_end_fix(get):
           "Alma 56:47 'than they / did', 1 Ne 17:34, Hel 13:26, Jacob 3:8 the same on and off")
 
 
+_NAMING_LINE_BAR = "[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
+
+
+def _naming_probe(get, bk, cv, left, right, band):
+    """grammar_bar at the break between `left` and `right` (adjacent in the verse's joined text), the first side from the
+    verse start - licensed()'s own body, returning the bar's reason (None: no bar)"""
+    l_, s_ = get(bk, cv)
+    j_ = " ".join(" ".join(l_).split())
+    k_ = j_.index(left + " " + right) + len(left)
+    ls_ = [j_[:k_].strip(), j_[k_:].strip()]
+    v_ = Verse(ls_, s_)
+    a_, b_ = len(al(ls_[0])), len(al(j_))
+    s0_ = next(s for s in s_ if any(v_.off.get(id(t)) == a_ and t.upos != "PUNCT" for t in s))
+    i_ = next(int(t.id) for t in s0_ if v_.off.get(id(t)) == a_ and t.upos != "PUNCT" and str(t.id).isdigit())
+    w1_ = [t for t in v_.toks(0, a_) if t.upos != "PUNCT"]
+    w2_ = [t for t in v_.toks(a_, b_) if t.upos != "PUNCT"]
+    h_, by_, kids_, span_ = _unit_head(s0_, i_)
+    t_ = by_[h_]
+    gov_ = by_.get(int(t_.head)) if t_.head else None
+    globals()["CURRENT_BAND"] = band
+    globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+    try:
+        return grammar_bar(w1_, w2_, t_, (t_.deprel or "").split(":")[0], gov_, by_, kids_, i_, [])
+    finally:
+        globals()["CURRENT_BAND"] = None
+        globals()["CURRENT_VERSE"] = None
+
+
+def calibrate_bar_naming_scope(get):
+    """m23 for SEAM_BAR_NAMING_SCOPE (class BAR_NAMING_SCOPE). Must-finds, both bands, live (each barred by the naming-verb bar
+    with the switch off): the six override breaks the 2026-12-06 overrides-bar audit found it refusing where no name is cut -
+    1 Ne 20:12 "my called, / for I am he", 2 Ne 22:4 "call upon his name, / declare", 3 Ne 12:1 "who had been called, / (now",
+    Hel 8:18 "called by the order of God; / yea, even after the order", Mosiah 18:8 "(for thus were they called) / and now",
+    Mosiah 4:11 "calling on the name of the Lord daily, / and standing"; and the class's first rows, Alma 44:5 x3 (the noun
+    "name" as governor: "in the name of that all-powerful God, … / by our faith") and Alma 13:8 ("being called …, and ordained
+    with a holy ordinance, / and taking upon them": a verb conjunct). With the switch on no naming-verb bar fires there
+    (another bar may: it is printed). Must-nots, both bands: a real cut of a naming verb from its name keeps the line bar -
+    Jacob 1:11 "were called by the people, / second Nephi" (the bar's own example), Alma 27:26 "were called by the Nephites /
+    the people of Ammon", Ether 9:31 "called by the Nephites / Zarahemla", 1 Ne 16:34 "which was called / Nahom"."""
+    finds = [("1nephi", (20, 12), "Israel my called,", "for I am he;"),
+             ("2nephi", (22, 4), "call upon his name,", "declare his doings"),
+             ("3nephi", (12, 1), "who had been called,", "(now the number"),
+             ("helaman", (8, 18), "by the order of God;", "yea, even after the order"),
+             ("mosiah", (18, 8), "thus were they called)", "and now, as ye"),
+             ("mosiah", (4, 11), "name of the Lord daily,", "and standing steadfastly"),
+             # the class's first rows (bar-comp 525563b family table): the noun "name" as governor, a verb conjunct
+             ("alma", (44, 5), "gained power over you,", "by our faith,"),
+             ("alma", (44, 5), "our rites of worship,", "and by our church,"),
+             ("alma", (44, 5), "we owe all our happiness;", "and by all that"),
+             ("alma", (13, 8), "with a holy ordinance,", "and taking upon them")]
+    nots = [("jacob", (1, 11), "were called by the people,", "second Nephi"),
+            ("alma", (27, 26), "were called by the Nephites", "the people of Ammon;"),
+            ("ether", (9, 31), "called by the Nephites", "Zarahemla."),
+            ("1nephi", (16, 34), "which was called", "Nahom.")]
+    others = []
+    try:
+        for band in BANDS:
+            for bk, cv, lf, rt in finds:
+                globals()["BAR_NAMING_SCOPE"] = False
+                off_ = _naming_probe(get, bk, cv, lf, rt, band)
+                assert off_ and "naming verb is cut from the name" in off_, \
+                    f"calibration: SEAM_BAR_NAMING_SCOPE - {bk} {cv} ({band}) '{lf} / {rt}' is barred by the naming bar with the switch off (the test is live) ({off_})"
+                globals()["BAR_NAMING_SCOPE"] = True
+                on_ = _naming_probe(get, bk, cv, lf, rt, band)
+                assert not (on_ and "naming verb" in on_), \
+                    f"calibration: SEAM_BAR_NAMING_SCOPE must-find - {bk} {cv} ({band}) '{lf} / {rt}' names nothing; no naming bar ({on_})"
+                if band == "oral":
+                    others.append(f"{bk} {cv[0]}:{cv[1]}: {on_ or 'licensed'}")
+            for bk, cv, lf, rt in nots:
+                globals()["BAR_NAMING_SCOPE"] = True
+                on_ = _naming_probe(get, bk, cv, lf, rt, band)
+                assert on_ == _NAMING_LINE_BAR, \
+                    f"calibration: SEAM_BAR_NAMING_SCOPE must-not - {bk} {cv} ({band}) '{lf} / {rt}' cuts the name: the naming bar holds ({on_})"
+    finally:
+        globals()["BAR_NAMING_SCOPE"] = True
+        globals()["CURRENT_BAND"] = None
+        globals()["CURRENT_VERSE"] = None
+    BAR_NAMING_SCOPE_LOG.clear()
+    print("calibration: SEAM_BAR_NAMING_SCOPE passed - must-find 1 Ne 20:12, 2 Ne 22:4, 3 Ne 12:1, Hel 8:18, Mosiah 18:8, "
+          "Mosiah 4:11, Alma 44:5 x3, Alma 13:8 no longer barred by the naming bar, both bands, live with the switch off (what bars them now, read-aloud: "
+          + "; ".join(others) + "); must-not Jacob 1:11 'called by the people, / second Nephi', Alma 27:26, Ether 9:31, "
+          "1 Ne 16:34 keep the naming bar, both bands")
+
+
 def calibrate_w181(get, run, site_at):
     """m23 for SEAM_W181 (w181 (a); FW-KEEP-JD). Must-finds: a fronted finite except / unless / save frame is a frame seam
     with its main clause, read as conditional, and joins it below the bound (past it the verse goes to review, its layout
@@ -18338,7 +18477,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -18615,7 +18754,7 @@ def main():
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -18899,6 +19038,13 @@ def main():
         print(f"SEAM_COMPARATIVE_THAN: {sum(r[3] == 'input' for r in rows)} input breaks joined, {sum(r[3] == 'seam' for r in rows)} "
               f"engine seams read (barred by grammar_bar's than bar either way), in {len({r[0] for r in rows})} verses "
               f"(comparative-than.txt; the run diff is the count of record)")
+    if BAR_NAMING_SCOPE:
+        rows = sorted({r for r in BAR_NAMING_SCOPE_LOG if r[0]}, key=str)
+        (out_dir / "bar-naming-scope.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_BAR_NAMING_SCOPE: line reading {sum(r[3] == 'line' and r[4] == 'released' for r in rows)} released / "
+              f"{sum(r[3] == 'line' and r[4] == 'held' for r in rows)} held, tree reading's conjunct "
+              f"{sum(r[3] == 'tree' and r[4] == 'released' for r in rows)} released / {sum(r[3] == 'tree' and r[4] == 'held' for r in rows)} "
+              f"held, in {len({r[0] for r in rows})} verses (seams asked, taken or not; bar-naming-scope.txt; the run diff is the count of record)")
     if THAN_END_FIX:
         rows = sorted({r for r in THAN_END_FIX_LOG if r[0]}, key=str)
         (out_dir / "than-end-fix.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
