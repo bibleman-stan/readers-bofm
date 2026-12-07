@@ -5301,17 +5301,36 @@ W115A_STACK = []    # (verse, band, reasons) of any seam carrying more than one 
 # (every such word counts, wherever the parse hangs it: an opening particle or address; a dependent of the command, so a
 # command with its own dependent is no longer one or two words - 3 Ne 14:1 'Judge not, that ye be not judged'); the seam is then the frame's complement, weighed by w121 (b)'s join-default as before the precedence. From the
 # tree only: the command is the content root read as imperative, a coordinated clause is a conj of that root after the
-# command that is a predicate (a verb, or a word with its own subject, copula or auxiliary). No punctuation, no verse list.
+# command that is a predicate (a verb, or a word with its own subject, copula or auxiliary) AND carries its own complement
+# or adjunct (atu-method on Alma 7:15, ledger 8d323d3: 'and fear not' is a bare tail, so the command is 'come and fear not',
+# four words, and is not reached). FW-TEST-FWD (atu-method/1-method/framework.md): "In every corpus, a bare coordinated verb
+# that shares the subject and mood of the verb before it, with no complement or adjunct of its own, is a tail and not a
+# line, pro-drop notwithstanding (Mark 5:23 καὶ ζήσῃ)". A bare conjunct is part of the command and counts in its words;
+# own dependents read: an object, indirect object, oblique, clausal complement or adjunct (ccomp, xcomp, advcl, csubj), a
+# subject of its own, or an adverb other than a negator ('not', Mosiah 26:32's 'shall not be numbered' aside, is never one).
+# No punctuation, no verse list.
 # Not reached: a question or a wish (the floor's ruling names a command), a third-person frame (w188 (a), built separately),
 # a command of three words or more (Mosiah 27:16 'And now I say unto thee, Alma, / go thy way, and seek')
 W186_FLOOR = os.environ.get("SEAM_W186_FLOOR_OVER_PRECEDENCE", "0") == "1"
 W186_FLOOR_LOG = set()   # (verse, band, frame, "content words", coordinated clause head, verdict) - every imperative + conj site
 
 
+_W186_DEP = {"obj", "iobj", "obl", "ccomp", "xcomp", "advcl", "csubj", "nsubj", "expl"}
+_W186_NEG = {"not", "n't"}
+
+
+def _w186_own_dep(k, by):
+    """SEAM_W186_FLOOR_OVER_PRECEDENCE: k is a complement or adjunct of its own for a coordinated verb (FW-TEST-FWD) - an
+    argument, an oblique, a clause, its own subject, or an adverb that is not a negator"""
+    r_ = (by[k].deprel or "").split(":")[0]
+    return r_ in _W186_DEP or (r_ == "advmod" and (by[k].form or "").lower() not in _W186_NEG)
+
+
 def _w186_floor(qroot, words, by, kids):
     """SEAM_W186_FLOOR_OVER_PRECEDENCE: the command's own words (every word of the content outside the clauses coordinated
-    with it, wherever the parse hangs it: a dependent of the command after a coordinated clause is still the command's) and
-    the first coordinated clause's head, where the content root qroot has a coordinated clause after it; None where it has
+    with it, wherever the parse hangs it: a dependent of the command after a coordinated clause is still the command's, and
+    so is a bare conjunct - FW-TEST-FWD's tail, 'come and fear not', Alma 7:15) and the first coordinated clause's head, where
+    the content root qroot has a coordinated clause after it that carries its own complement or adjunct; None where it has
     none."""
     def sub_(k):
         out_, st_ = {k}, list(kids.get(k, []))
@@ -5322,6 +5341,8 @@ def _w186_floor(qroot, words, by, kids):
     conj_ = [c for c in kids.get(q_, []) if c > q_ and (by[c].deprel or "").split(":")[0] == "conj" and (
         by[c].upos in ("VERB", "AUX") or any((by[k].deprel or "").split(":")[0] in ("nsubj", "cop", "aux")
                                               for k in kids.get(c, [])))]
+    # a bare conjunct (no complement or adjunct of its own) is a tail, not a line (FW-TEST-FWD): part of the command
+    conj_ = [c for c in conj_ if any(_w186_own_dep(k, by) for k in kids.get(c, []))]
     if not conj_:
         return None
     co_ = set().union(*(sub_(c) for c in conj_))
@@ -19974,7 +19995,10 @@ def calibrate_w186_floor(get):
     join-default, on); 3 Ne 14:1 '/ Judge not, that ye be not judged' (a command with its own dependent, no coordinated
     clause: no floor row, the same score on and off); Mosiah 27:16 'Alma, / go thy way, and seek' (a command of three words:
     logged as such, released with no join-default on, the same score on and off); 1 Ne 14:9 'he said unto me: / Look, and
-    behold' (a third-person frame, w188's class: no floor row, the same layout on and off). Refuses on any failure."""
+    behold' (a third-person frame, w188's class: no floor row, the same layout on and off); Alma 7:15 'Yea, I say unto you /
+    come and fear not, and lay aside every sin' (atu-method, ledger 8d323d3: 'and fear not' is a bare tail, FW-TEST-FWD, so
+    the command is four words - logged as such before 'lay', released the same on and off, v5's lines on and off, both
+    bands). Refuses on any failure."""
     who = "SEAM_W186_FLOOR_OVER_PRECEDENCE"
     on0, band0 = W186_FLOOR, CURRENT_BAND
     bound_ = lambda x: x[0] is None or (W121 and any("(w121 (b)" in w for w in x[2]))
@@ -20045,7 +20069,8 @@ def calibrate_w186_floor(get):
         W186_FLOOR_LOG.clear()
         for bk, cv, before, at, kind in (("alma", (5, 9), "And again I ask, ", "were the bands of death broken", "question"),
                                          ("3nephi", (14, 1), "I say unto you, ", "Judge not, that ye", "own dependent"),
-                                         ("mosiah", (27, 16), "unto thee, Alma, ", "go thy way, and seek", "three words")):
+                                         ("mosiah", (27, 16), "unto thee, Alma, ", "go thy way, and seek", "three words"),
+                                         ("alma", (7, 15), "Yea, I say unto you ", "come and fear not", "bare conjunct")):
             key = f"{bk} {cv[0]}:{cv[1]}"
             off_, on_ = at_(bk, cv, before, at, False), at_(bk, cv, before, at, True)
             for band in BANDS:
@@ -20057,9 +20082,22 @@ def calibrate_w186_floor(get):
                 assert rows_ and all(r[3].startswith("go thy way") and r[5].endswith("words: precedence stays") for r in rows_), \
                     f"calibration: {who} must-not - Mosiah 27:16 'go thy way' logged as a command of three words or more " \
                     f"({sorted(W186_FLOOR_LOG)})"
+            if kind == "bare conjunct":
+                # atu-method on Alma 7:15 (ledger 8d323d3): 'and fear not' is a bare tail (FW-TEST-FWD), part of the command
+                assert rows_ and all(r[3] == "come and fear not" and r[4] == "lay" and r[5] == "4 words: precedence stays"
+                                     for r in rows_), \
+                    f"calibration: {who} must-not - Alma 7:15 'come and fear not' logged as a four-word command before 'and " \
+                    f"lay aside' ({sorted(W186_FLOOR_LOG)})"
         assert not any(r[5].startswith("floor") for r in W186_FLOOR_LOG if r[0] != "mosiah 27:16") and not any(
             r[5].startswith("floor") and r[3] != "Go" for r in W186_FLOOR_LOG), \
-            f"calibration: {who} must-not - no floor row at Alma 5:9, 3 Ne 14:1 or Mosiah 27:16's 'go thy way' ({sorted(W186_FLOOR_LOG)})"
+            f"calibration: {who} must-not - no floor row at Alma 5:9, 3 Ne 14:1, Alma 7:15 or Mosiah 27:16's 'go thy way' " \
+            f"({sorted(W186_FLOOR_LOG)})"
+        v5_ = _v5_verse("alma", (7, 15))
+        assert v5_[:2] == ["Yea, I say unto you", "come and fear not,"], \
+            f"calibration: {who} - Alma 7:15's v5 lines moved - re-derive ({v5_})"
+        for band in BANDS:
+            a_, b_ = lay("alma", (7, 15), band, True), lay("alma", (7, 15), band, False)
+            assert a_ == b_ == v5_, f"calibration: {who} must-not - Alma 7:15 ({band}) lays out as v5 on and off ({a_} / {b_})"
         W186_FLOOR_LOG.clear()
         for band in BANDS:
             a_, b_ = lay("1nephi", (14, 9), band, True), lay("1nephi", (14, 9), band, False)
@@ -20076,8 +20114,9 @@ def calibrate_w186_floor(get):
     print(f"calibration: {who} passed - must-find Mosiah 26:29, 26:32 '/ Go;' and 27:16 '/ Go, and remember' (released by "
           "the precedence off, the frame's complement on, both bands, logged with 'Go'); 26:29 and 26:32 keep their lines on "
           "and off; 27:16 joined: 'Go' on its frame's line on, alone off; on its input lines 'Now I say unto thee: Go, / and "
-          "remember'; must-not Alma 5:9 (a question), 3 Ne 14:1 (own dependent), Mosiah 27:16 'go thy way' (three words) - "
-          "the precedence's released seam on and off; 1 Ne 14:9 (third-person frame) the same layout on and off")
+          "remember'; must-not Alma 5:9 (a question), 3 Ne 14:1 (own dependent), Mosiah 27:16 'go thy way' (three words), "
+          "Alma 7:15 'come and fear not' (a bare conjunct: four words; v5's lines on and off) - the precedence's released "
+          "seam on and off; 1 Ne 14:9 (third-person frame) the same layout on and off")
 
 
 def calibrate_fj_walk_span(get):
