@@ -18087,8 +18087,15 @@ GUARD_MUST_FIND = [   # the nine unprotected SUBJ sites of the design (§2): det
     ("helaman 9:36", "the matter save it", "were given", "pass: join + re-split"),   # V4b's S-a exemption (must-not)
     ("3nephi 18:25", "this commandment", "suffereth himself", "pass: pure join"),
     ("3nephi 23:3", "that he spake", "have been", "pass: pure join")]
+# Re-derived 2026-12-07 (guard-fixtures): Mosiah 26:32 'of his sins / the same' and (GUARD_EVEN_MUST_NOT) Mosiah 4:30 'of our
+# Lord, / even unto the end of your lives,' were no longer input breaks after the input passes - SEAM_FRAME_JOIN's input pass
+# (frame_input_join, shipped 120e969) joins 26:32's free-choice topic to its clause, and 4:30's even-line sits inside the
+# conditional frame it joins - so the calibration stopped at 4:30. Mosiah 26:35 replaces 26:32: the same dislocated
+# whosoever-topic, resumed by a fronted 'them', which keeps it out of FRAME_JOIN's class by structure (the only two seams
+# resumed by a subject, 3 Ne 11:33 and 3 Ne 23:5, escape FRAME_JOIN only because the parse hangs the sentence's final
+# punctuation inside the topic). Search: lane-b guard-fixtures-tools/fixture_search.py; frozen by calib_fixture_freeze.py
 GUARD_NO_CAND_MUST_NOT = [   # no candidate at the break, so SUBJ's detector runs there - and must not fire
-    ("mosiah 26:32", "of his sins", "the same", "a dislocated topic resumed (S-f), not a subject cut"),
+    ("mosiah 26:35", "did confess them,", "them he did", "a dislocated topic resumed (S-f), not a subject cut"),
     ("3nephi 11:33", "is baptized,", "the same", "a dislocated topic resumed (S-f)"),
     ("1nephi 4:19", "own body;", "yea, even", "a1 / registry marker"),
     ("alma 7:18", "your brethren,", "even so", "a proportional frame"),
@@ -18107,15 +18114,20 @@ GUARD_BAR_MUST_NOT = [   # a candidate the engine's score bars: the guard never 
 # forced trial, the engine took the break back ("no-op") and the veto was never exercised. Each is replaced by a corpus seam of
 # the same veto class whose verdict is the same with the switch off and on (bar-boundary-tools/veto_search.py over the corpus,
 # frozen by calib_fixture_freeze.py from the live tree): Alma 45:18, Jacob 1:11, 3 Ne 1:8
+# SEAM_BAR_NAMING_SCOPE (re-derived 2026-12-07, guard-fixtures): Jacob 1:11 'of the kings; / and thus they' (V2) and 1 Ne 4:35
+# 'the servant; / and he promised' (V6) gave 'no-op' (the break came back) once the switch shipped (272b4cd; merged with the
+# re-derivation above at e775b67) - with it set back off both give their verdict again. Replaced by '; / and' clause seams
+# of the same veto class whose verdict is the same with SEAM_BAR_NAMING_SCOPE and SEAM_BAR_BOUNDARY each set back off
+# (guard-fixtures-tools/veto_search2.py): Mosiah 9:9 (V2), 2 Ne 3:15 (V6)
 GUARD_VETO_FIXTURES = [   # forced trials (no tag joins these): the veto alone must give the verdict
     ("alma 10:17", "of their designs.", "But it came", "VETO V1"),
     ("alma 45:18", "land of Melek.", "And it came", "VETO V1"),
     ("1nephi 10:13", "he said", "it must needs", "VETO V2"),
-    ("jacob 1:11", "of the kings;", "and thus they", "VETO V2"),
+    ("mosiah 9:9", "manner of fruits;", "and we did", "VETO V2"),
     ("2nephi 6:4", "unto you.", "And I speak", "REVIEW V4"),
     ("2nephi 6:4", "are to come;", "wherefore, I will", "VETO V4b"),
     ("3nephi 1:8", "as one day", "as if there", "VETO V4b"),
-    ("1nephi 4:35", "the servant;", "and he promised", "VETO V6"),
+    ("2nephi 3:15", "called after me;", "and it shall", "VETO V6"),
     ("1nephi 4:35", "which I spake.", "Now Zoram", "VETO V6")]   # the re-audit's under-fire: must not join
 
 
@@ -18134,7 +18146,8 @@ GUARD_EVEN_MUST_NOT = [   # no join-default tag fires; each reads as named (the 
     ("alma 10:18", "upon your heads,", "even to the utter", "review-extent"),         # w147 (a): extent after a particle
     ("mosiah 4:11", "humble yourselves", "even in the depths", "unplaceable"),        # the slot list cannot place it
     ("alma 36:29", "from time to time", "even down to the present day", "empty"),     # an idiom, no range; has a dependent
-    ("mosiah 4:30", "of our Lord,", "even unto the end of your lives,", "empty"),     # clause-final, but has a dependent
+    ("mormon 9:25", "all my words,", "even unto the ends of the earth.", "empty"),    # clause-final, but has a dependent
+    # (Mormon 9:25 replaces Mosiah 4:30, which FRAME_JOIN's input pass joined inside its conditional frame - see above)
     ("helaman 8:16", "from his days", "even to the days of Abraham.", "range-noun"),  # w130's, no tag
     ("ether 2:7", "come forth", "even unto the land", "particle")]                     # S-c under W147: never judged
 
