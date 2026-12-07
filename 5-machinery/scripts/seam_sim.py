@@ -19155,7 +19155,6 @@ def calibrate_conj_fronted_obj(get):
           "the same); Mormon 9:25, Mosiah 26:35, 3 Ne 15:1 (no conjunct there: frame_join_site and layout the same on and off)")
 
 
-_NAMING_LINE_BAR ="[grammar] a naming verb is cut from the name (were called by the people, / second Nephi)"
 
 
 def _calib_seam(sents, end, start, who):
