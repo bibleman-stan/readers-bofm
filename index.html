@@ -13,7 +13,7 @@
     gtag('event', 'page_view', { page_path: location.hash });
   });
 </script>
-<meta name="description" content="A reading edition of the Book of Mormon presented in atomic thought units (ATUs) — one complete unit of meaning per line — with modern language aids and study layers.">
+<meta name="description" content="A reading edition of the Book of Mormon with two separate helps: the text set in thought-unit lines for reading aloud, and modern words for archaic vocabulary - each useful on its own.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1a1a1a">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -2338,14 +2338,22 @@
       <h2 style="margin:0;">About This Edition</h2>
       <a href="#" onclick="showWelcome(); return false;" style="color:#7cafc2; font-size:0.85em; text-decoration:none; white-space:nowrap;">Home ↗</a>
     </div>
-    <p>This is a reading edition of the Book of Mormon. The original text is preserved exactly, but it has been reformatted into atomic thought units (ATUs) — short lines that each carry a single complete idea, following natural pauses in speech. This makes the text easier to read aloud, easier to follow visually, and more accessible for people who are learning English or encountering the Book of Mormon for the first time.</p>
+    <p>This is a reading edition of the Book of Mormon. It offers two separate helps, each useful on its own, and you can turn either one on or off:</p>
+    <p><strong>Lines.</strong> The text is set in atomic thought units (ATUs): short lines that each carry a single complete idea, following natural pauses in speech. This makes it easier to read aloud, easier to follow visually, and more accessible for people who are learning English or meeting the Book of Mormon for the first time. Turn Lines off to read in traditional verses.</p>
+    <p><strong>Modern words.</strong> Archaic words are shown in modern English, with the original always one tap away.</p>
+    <p>The words of the text are never changed: Lines moves only where a line breaks, and Modern words changes only how a word is displayed.</p>
     <p>Tap the menu icon at the top left to open the navigation panel, where you can jump to any book, chapter, or verse. Tap the gear icon at the top right to open reading settings. Everything is designed to stay out of your way until you need it.</p>
 
     <h2>Reading Settings</h2>
 
     <div class="feature-card">
+      <div class="feature-name">Lines</div>
+      <div class="feature-desc">Shows the text in thought-unit lines, one complete idea per line, for reading aloud and following easily. Turn it off with the "Lines" button in the top bar to read in traditional verses instead. It works with or without Modern words, and your choice is remembered.</div>
+    </div>
+
+    <div class="feature-card">
       <div class="feature-name">Modern words</div>
-      <div class="feature-desc">Old-fashioned or archaic words are swapped for modern equivalents (for example, "wherefore" becomes "therefore," "unto" becomes "to"). The original word is always preserved underneath — tap any underlined word to see it. You can quickly toggle this on or off with the "Modern" button in the top bar.</div>
+      <div class="feature-desc">Old-fashioned or archaic words are swapped for modern equivalents (for example, "wherefore" becomes "so," "unto" becomes "to"). The original word is always preserved underneath — tap any underlined word to see it. Toggle it with the "Modern" button in the top bar. It works in Lines or in traditional verses, and your choice is remembered.</div>
     </div>
 
     <div class="feature-card" style="display:none"><!-- audio hidden 2026-11-30 (a28) -->
@@ -2718,7 +2726,14 @@
   }
 
   // ---- READING AID TOGGLE ----
+  // Modern words: one of the site's two independent offerings (Stan 2026-12-06: "the lines and the word swaps are truly two
+  // different value-added propositions") - works in Lines and in traditional verses alike, and is remembered on its own
+  // (localStorage 'bomreader-modern'); the reader's place is kept, since swapped words change line lengths
   window.toggleAid = function() {
+    keepReadingPlace(applyAidToggle);
+    try { localStorage.setItem('bomreader-modern', aidOn ? '1' : '0'); } catch(e) {}
+  };
+  function applyAidToggle() {
     aidOn = !aidOn;
     document.querySelectorAll('.swap').forEach(function(el) {
       if (aidOn) {
@@ -2746,7 +2761,7 @@
     // Update checkbox in bottom sheet
     var aidToggle = document.getElementById('aid-toggle');
     if (aidToggle) aidToggle.checked = aidOn;
-  };
+  }
 
   // Listen pill — mirrors the bottom-sheet "Listen" toggle. Clicking the pill
   // flips the checkbox and fires its change event so narration.js's existing
@@ -3783,6 +3798,8 @@
     // Clear any leftover layer classes from old UI
     document.body.classList.remove('show-parallels', 'show-parry', 'show-deity', 'show-spirit', 'sources-quotations', 'sources-allusions', 'show-kjv-diff', 'show-geo');
     applyTabSettings('read');
+    // Restore Modern words (independent of Lines; default off). Books loaded later pick it up in their load step.
+    try { if (localStorage.getItem('bomreader-modern') === '1') applyAidToggle(); } catch(e) {}
     highlightBookBtn('1nephi');
     buildChapterGrid('1nephi');
     // Build new UI elements
