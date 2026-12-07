@@ -8621,8 +8621,8 @@ def slot_echo_filled(gov, t, by, kids):
 # content or purpose; in each reading it is a clause the frame's own constituent takes, and FW-BAR-COMP's slot test (the
 # frame is "cut from what it says" unless its slot is filled) cannot count the slot filled while one still follows. Under the
 # switch the (b) release does not hold where the next line's unit head is a that-clause (a "that" among its subordinators),
-# after the frame, hung on the frame verb itself or on a word of its chain of heads, whatever relation the parse gives it
-# (acl, advcl, ccomp, parataxis, conj); the bar then reads the seam as it did before SLOT_FILLED (a modal purpose clause is
+# after the frame, hung on the frame verb itself or on a word of its chain of heads up to depth 2 (the frame, its antecedent,
+# the antecedent's governor; atu-method 62275a9), whatever relation the parse gives it (acl, advcl, ccomp, parataxis, conj); the bar then reads the seam as it did before SLOT_FILLED (a modal purpose clause is
 # still released downstream by SEAM_SPEECHFRAME_PURPOSE, shipped). Not reopened: a clause another subordinator opens
 # ("because", "for": Alma 34:36, Mosiah 3:3), a coordinate or participial clause (1 Ne 5:21, Mosiah 29:9, Mosiah 18:29), a
 # that-less parataxis set beside a fronted "this much" (Hel 9:15), and a later content clause of a head whose earlier content
@@ -8635,7 +8635,8 @@ SLOT_REOPEN_LOG = set()   # (verse, band, "frame … / next …", frame verb, cl
 
 def slot_reopen(vh, t, by, kids):
     """SEAM_SLOT_REOPEN: where the next line's unit head t is a that-clause after the frame verb vh, hung on vh or on a word of
-    vh's chain of heads (see above), (t's relation, where it hangs: "on the frame" | "on its head chain, n up"); else None."""
+    vh's chain of heads up to depth 2 (see above), (t's relation, where it hangs: "on the frame" | "on its head chain, n up");
+    else None."""
     if vh is None or t is None:
         return None
     try:
@@ -8649,8 +8650,10 @@ def slot_reopen(vh, t, by, kids):
     sub_ = [j for j in _sub_ids(t_, kids) if j in by and by[j].upos != "PUNCT"]
     if not sub_ or min(sub_) <= v_:
         return None
+    # the chain is capped at depth 2 - the frame verb, its antecedent, the antecedent's governor (atu-method 62275a9): a
+    # that-clause further up (Mosiah 5:5's purpose clause on "willing", 5 up) is not the relative frame's misattachment
     chain, x, seen = [v_], vh, {v_}
-    while x.head and int(x.head) in by and int(x.head) not in seen:
+    while len(chain) < 3 and x.head and int(x.head) in by and int(x.head) not in seen:
         x = by[int(x.head)]; seen.add(int(x.id)); chain.append(int(x.id))
     h_ = int(t.head)
     if h_ not in chain:
@@ -18859,7 +18862,9 @@ def calibrate_slot_reopen(get):
     which I speak unto you, / that if ye go", Jacob 2:12 "this is the word which I declare unto you, / that many of you",
     3 Ne 18:33 "keep these sayings which I have commanded you / that ye come not" - licensed with the switch off (the test is
     live) and barred by the speech-frame line trigger with it on, its log row present; with it on no line of the layout opens
-    at the freed seam, with it off one does. Must-finds (SEAM_SLOT_FILLED's shipped releases, gates sec. 45; their layouts must
+    at the freed seam, with it off one does. Must-not, the depth cap (atu-method 62275a9): Mosiah 5:5 "all the remainder of
+    our days, / that we may not bring" (a purpose clause 5 up the frame's head chain) - no reopen row, verdict the same off
+    and on. Must-finds (SEAM_SLOT_FILLED's shipped releases, gates sec. 45; their layouts must
     not move): the part (b) breaks 1 Ne 5:21, Mosiah 3:3, Mosiah 18:29, Mosiah 29:9, Alma 13:14, Alma 34:36, Alma 37:32 and
     SLOT_FILLED's own (b) must-find Hel 9:15 keep the speech-frame bar aside, their verdict the same off and on (licensed;
     Alma 13:14's relative [undecided], a weight), with no reopen row; those seven and the part (a) releases Alma 6:5,
@@ -18868,6 +18873,8 @@ def calibrate_slot_reopen(get):
     nots = [("1nephi", (7, 15), "and remember the words which I speak unto you,", "that if ye go"),
             ("jacob", (2, 12), "this is the word which I declare unto you,", "that many of you"),
             ("3nephi", (18, 33), "keep these sayings which I have commanded you", "that ye come not")]
+    # the depth cap (atu-method 62275a9): Mosiah 5:5's purpose clause hangs on "willing", 5 up from the frame "command"
+    far = [("mosiah", (5, 5), "all the remainder of our days,", "that we may not bring")]
     finds_b = [("1nephi", (5, 21), "which the Lord had commanded us,", "and searched them"),
                ("mosiah", (3, 3), "the words which I shall tell thee;", "for behold, I am come"),
                ("mosiah", (18, 29), "And this he said unto them,", "having been commanded"),
@@ -18924,14 +18931,23 @@ def calibrate_slot_reopen(get):
                     f"the same off and on ({lo_} / {ln_})"
                 assert band != "oral" or any(x.startswith(rt) for x in ln_), \
                     f"calibration: SEAM_SLOT_REOPEN must-find - {bk} {cv} (oral) keeps its shipped break '/ {rt}' ({ln_})"
+            for bk, cv, lf, rt in far:
+                globals()["SLOT_REOPEN"] = False
+                off_ = _naming_probe(get, bk, cv, lf, rt, band)
+                globals()["SLOT_REOPEN"] = True
+                SLOT_REOPEN_LOG.clear()
+                on_ = _naming_probe(get, bk, cv, lf, rt, band)
+                assert on_ == off_ and not SLOT_REOPEN_LOG, \
+                    f"calibration: SEAM_SLOT_REOPEN must-not - {bk} {cv} ({band}) '{lf} / {rt}': a that-clause past depth 2 " \
+                    f"of the frame's head chain does not reopen ({off_} / {on_}; {sorted(SLOT_REOPEN_LOG)})"
     finally:
         globals()["SLOT_REOPEN"] = was_
         globals()["CURRENT_BAND"] = None
         globals()["CURRENT_VERSE"] = None
     SLOT_REOPEN_LOG.clear()
     print("calibration: SEAM_SLOT_REOPEN passed - must-not 1 Ne 7:15, Jacob 2:12, 3 Ne 18:33 barred again by the speech-frame "
-          "bar (freed switch-off), no line at the freed seam; must-find 1 Ne 5:21, Mosiah 3:3, 18:29, 29:9, Alma 13:14, 34:36, "
-          "37:32, Hel 9:15 keep the speech-frame bar aside, and with Alma 6:5, 62:50, 3 Ne 15:23, 17:2 laid out the same off and on, both bands")
+          "bar (freed switch-off), no line at the freed seam; Mosiah 5:5 (depth cap) not reopened; must-find 1 Ne 5:21, "
+          "Mosiah 3:3, 18:29, 29:9, Alma 13:14, 34:36, 37:32, Hel 9:15 keep the speech-frame bar aside, and with Alma 6:5, 62:50, 3 Ne 15:23, 17:2 laid out the same off and on, both bands")
 
 
 def calibrate_bar_boundary(get):
