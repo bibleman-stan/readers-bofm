@@ -38,6 +38,9 @@ So a ccomp+that record is EXEMPT (not a violation) when all of these hold:
   - the content clause is LONG: more than JD_ONSET words (see below).
 Perception verbs (see, behold, hear, perceive) and every other cognition verb stay
 violations. Exempted records are counted and listed apart; they are not violations.
+Coordinated content clauses (atu-method 2026-12-07): a cognition verb is flagged only when no
+content clause of it is on its own line; a later member after a break is FW-BAR-COMP's S-b seam,
+counted and listed apart (`coordinated_first_member`).
 Calibration (m23) runs before any count is printed: `calibrate()`.
 """
 from __future__ import annotations
@@ -251,6 +254,34 @@ def content_release(sent, ccomp_root, head, mark, head_line, mark_line, line_map
     return f"content-clause-release ({kind} frame, clause {n} words > {CONTENT_LONG_ONSET})"
 
 
+# ---------------------------------------------------------------------------
+# Coordinated content clauses (atu-method 2026-12-07, ruled canon). FW-BAR-COMP, verbatim:
+#   "A break between coordinated complements, with the first kept on its head's line, is an
+#    S-b seam, not a cut of the head from its complement."
+# This file flagged ANY ccomp+that of a cognition verb whose mark sat off the verb's line (the
+# pre-canon reading), so it flagged the second content clause of "I perceive that ye are weak, /
+# that ye cannot understand ..." (3 Ne 17:2), where the parse makes both clauses ccomp of
+# 'perceive'. Now a cognition verb is flagged only when NO content clause of it is on its own line:
+# a record is S-b (not a violation) when another ccomp of the same verb comes before the flagged
+# clause's mark and starts on the verb's line. Any ccomp counts as the first member, marked or not
+# ("remember how great things the Lord had done for them, / that he had delivered them", Alma 62:50).
+# Cognition verbs only (COGNITION): the ruling's scope; other classes are untouched.
+# ---------------------------------------------------------------------------
+def coordinated_first_member(sent, head, ccomp, mark, head_line, line_map):
+    """The verb's earlier content clause (ccomp root) that starts on the verb's own line, or None."""
+    if (head.lemma or "").lower() not in COGNITION:
+        return None
+    for other in sent.dependents_of(head, deprel="ccomp"):
+        if other.id == ccomp.id:
+            continue
+        words = [t for t in sent.subtree(other) if t.upos != "PUNCT"]
+        if not words or words[0].id >= mark.id:
+            continue                                    # not before the flagged clause
+        if line_map.get((sent.sent_id, words[0].id)) == head_line:
+            return other
+    return None
+
+
 def lemma_class(lemma: str) -> str:
     if lemma in CAUSATIVE: return "causative"
     if lemma in ASPECTUAL: return "aspectual"
@@ -337,9 +368,12 @@ def categorize_xcomp(sent, head, head_line, mark_line, v2_path) -> tuple[str, st
 
 
 def scan_book(book_id: str, *, verbose: bool = False, exempted: list | None = None,
-              v2_path: Path | None = None, conllu_path: Path | None = None) -> list[dict]:
+              v2_path: Path | None = None, conllu_path: Path | None = None,
+              sb: list | None = None) -> list[dict]:
     """Violations for one book. A content-clause release (FW-BAR-COMP, w121 (b) / w124 (a)) is
-    not a violation: it goes to `exempted` when a list is passed, else is dropped.
+    not a violation: it goes to `exempted` when a list is passed, else is dropped. Nor is a
+    cognition verb's later coordinated content clause whose first member is on the verb's line
+    (FW-BAR-COMP's S-b seam): it goes to `sb` when a list is passed, else is dropped.
     v2_path / conllu_path override book_paths() (calibration plants a text this way)."""
     if v2_path is None or conllu_path is None:
         bp_v2, bp_cu = book_paths(book_id)
@@ -389,6 +423,17 @@ def scan_book(book_id: str, *, verbose: bool = False, exempted: list | None = No
                         "exempt_reason": release, "complement_type": "ccomp+that",
                     })
                 continue  # FW-BAR-COMP: a long content clause may release at its that
+            first = coordinated_first_member(sent, head, ccomp, mark, head_line, line_map)
+            if first is not None:
+                if sb is not None:
+                    sb.append({
+                        "book": book_id, "sent_id": sent.sent_id, "head_id": head.id,
+                        "head_form": head.form, "head_lemma": head.lemma,
+                        "head_class": lemma_class(head.lemma), "head_line": head_line,
+                        "mark_line": mark_line, "v2_path": str(v2_path),
+                        "first_member": first.form, "complement_type": "ccomp+that",
+                    })
+                continue  # FW-BAR-COMP: S-b seam between coordinated complements, not a cut
             bucket, reason = categorize(sent, ccomp, head, head_line, mark_line, v2_path)
             violations.append({
                 "book": book_id,
@@ -468,6 +513,22 @@ CALIB_MUST_NOT = [
     # coordinated "that he should be a free man ..." is its own member): stays a violation
     ("1nephi", "4:33", "And I spake unto him, even with an oath,", "speak", "short clause"),
 ]
+# Coordinated content clauses (FW-BAR-COMP's S-b seam, atu-method 2026-12-07).
+# must-find: a cognition verb cut from its ONLY content clause - the break right after the verb,
+# so no content clause of it is on its line: a violation (both clauses), never S-b.
+CALIB_SB_MUST_FIND = [
+    ("3nephi", "17:2", "I perceive", "perceive", "cut from its only content clause"),
+    ("alma", "6:5", "Now I would that ye should understand", "understand", "cut from its only content clause"),
+]
+# must-not: the four verses atu-method's gates sec. 45 accepted, broken as the SEAM_SLOT_FILLED
+# candidate breaks them (2026-12-07): the first content clause on the verb's line, the break
+# before the second. S-b, not a violation.
+CALIB_SB_MUST_NOT = [
+    ("alma", "6:5", "the word of God was liberal unto all,", "understand"),
+    ("alma", "62:50", "how great things the Lord had done for them,", "remember"),
+    ("3nephi", "17:2", "I perceive that ye are weak,", "perceive"),
+    ("3nephi", "15:23", "should not at any time hear my voice--", "understand"),
+]
 _VERSE_RE = re.compile(r"^\d+:\d+$")
 
 
@@ -532,11 +593,21 @@ def calibrate() -> list[str]:
         fails.append(f"JD_ONSET default is {onset}, mirror is {CONTENT_LONG_ONSET}")
 
     cases = [(b, v, a, lem, "exempt", "") for b, v, a, lem in CALIB_MUST_FIND] + \
-            [(b, v, a, lem, "violation", why) for b, v, a, lem, why in CALIB_MUST_NOT]
-    by_book: dict[str, list] = {}
+            [(b, v, a, lem, "violation", why) for b, v, a, lem, why in CALIB_MUST_NOT] + \
+            [(b, v, a, lem, "violation", why) for b, v, a, lem, why in CALIB_SB_MUST_FIND] + \
+            [(b, v, a, lem, "sb", "coordinated content clause, first on the verb's line")
+             for b, v, a, lem in CALIB_SB_MUST_NOT]
+    # one plant per verse per scan: a verse planted twice goes to the next round
+    rounds: list[dict[str, list]] = []
     for c in cases:
-        by_book.setdefault(c[0], []).append(c)
+        for rd in rounds:
+            if all(x[1] != c[1] for x in rd.get(c[0], [])):
+                rd.setdefault(c[0], []).append(c)
+                break
+        else:
+            rounds.append({c[0]: [c]})
     with tempfile.TemporaryDirectory() as td:
+      for rno, by_book in enumerate(rounds):
         for book, cs in by_book.items():
             v2_src, cu = book_paths(book)
             lines = Path(v2_src).read_text(encoding="utf-8").splitlines()
@@ -547,24 +618,32 @@ def calibrate() -> list[str]:
                     print(f"calibration: {book} {verse} plant FAILED (anchor {after!r} not found)")
                     continue
                 lines = new
-            planted = Path(td) / f"{book}.txt"
+            planted = Path(td) / f"{book}-{rno}.txt"
             planted.write_text("\n".join(lines) + "\n", encoding="utf-8")
             ex: list = []
-            vs = scan_book(book, exempted=ex, v2_path=planted, conllu_path=cu)
+            sb: list = []
+            vs = scan_book(book, exempted=ex, v2_path=planted, conllu_path=cu, sb=sb)
             for _b, verse, after, lem, want, why in cs:
                 got_ex = [r for r in ex if r["head_lemma"] == lem and _verse_of(planted, r["head_line"]) == verse]
+                got_sb = [r for r in sb if r["head_lemma"] == lem and _verse_of(planted, r["head_line"]) == verse]
                 got_v = [r for r in vs if r["head_lemma"] == lem and _verse_of(planted, r["head_line"]) == verse
                          and r["complement_type"] == "ccomp+that"]
                 if want == "exempt":
                     ok = bool(got_ex) and not got_v
                     detail = got_ex[0]["exempt_reason"] if got_ex else ("still a violation" if got_v else "no record")
                     label = "must-find exempt"
+                elif want == "sb":
+                    ok = bool(got_sb) and not got_v and not got_ex
+                    detail = (f"S-b (first member {got_sb[0]['first_member']!r} on the verb's line)" if ok else
+                              "still a violation" if got_v else "EXEMPTED" if got_ex else "no record")
+                    label = f"must-not ({why})"
                 else:
-                    ok = bool(got_v) and not got_ex
+                    ok = bool(got_v) and not got_ex and not got_sb
                     detail = (f"violation ({got_v[0]['review_reason'] or got_v[0]['bucket']}; clause "
                               f"{got_v[0]['content_words']} words)") if got_v else \
-                        ("EXEMPTED" if got_ex else "no record")
-                    label = f"must-not ({why})"
+                        ("EXEMPTED" if got_ex else "S-b" if got_sb else "no record")
+                    sb_find = (book, verse, after) in {(x[0], x[1], x[2]) for x in CALIB_SB_MUST_FIND}
+                    label = f"must-find violation ({why})" if sb_find else f"must-not ({why})"
                 print(f"calibration: {label}: {book} {verse} '{after} / {lem}...that' -> {detail} "
                       f"-> {'OK' if ok else 'FAIL'}")
                 if not ok:
@@ -591,9 +670,10 @@ def main():
 
     all_violations = []
     all_exempted: list = []
+    all_sb: list = []
     for bid in book_ids:
         try:
-            vs = scan_book(bid, exempted=all_exempted)
+            vs = scan_book(bid, exempted=all_exempted, sb=all_sb)
         except FileNotFoundError as e:
             print(f"[skip] {bid}: {e}", file=sys.stderr)
             continue
@@ -613,6 +693,10 @@ def main():
               f"line {v['head_line']} -> mark on line {v['mark_line']}: {v['exempt_reason']}")
     if len(all_exempted) > 8 and _show(8) is not None:
         print(f"      ... +{len(all_exempted) - 8} more")
+    print(f"S-b (FW-BAR-COMP coordinated content clause, first member on the cognition verb's line): {len(all_sb)}")
+    for v in all_sb:
+        print(f"  s-b: {v['book']} sentence {v['sent_id']} {v['head_form']!r} (lemma={v['head_lemma']}) "
+              f"line {v['head_line']} (first member {v['first_member']!r}) -> later member's mark on line {v['mark_line']}")
     strong = [v for v in all_violations if v["bucket"] == "STRONG-MERGE-CANDIDATE"]
     review = [v for v in all_violations if v["bucket"] == "REVIEW-REQUIRED"]
     print(f"  STRONG-MERGE-CANDIDATE: {len(strong)}")
