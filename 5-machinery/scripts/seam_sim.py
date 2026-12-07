@@ -211,6 +211,29 @@ SAYKNOW = {"say", "know", "testify", "declare", "speak", "tell", "write", "think
 # adjunct, not the verb's complement. Exempted behind a flag: "that" + may / might (the purpose modal)
 PURPOSE_EXEMPT = True
 PURPOSE_BAR_LOG = []       # (verse, clause head) where the bar meets a purpose clause - reported per run
+# SEAM_SPEECHFRAME_PURPOSE (default off; class SPEECHFRAME_PURPOSE_EXEMPT, atu-method 7b5679b, found by the SLOT_FILLED probe,
+# lane-b/slot-filled-reach.md sec. 8): the speech-frame bar's LINE trigger ("[grammar] a speech frame is cut from what it says")
+# lacks the purpose exemption its advcl branch (the complement bar on a SAYKNOW governor) already applies, so a purpose
+# that-clause after a frame with a pronoun object is read as what the frame says and barred - Hel 9:16 "and then he might
+# declare it unto us, / that he might convert us unto his faith". A purpose clause is an adjunct, not the frame's content
+# (FW-BAR-COMP: the bar is on "the content clause it takes as complement"; a finite purpose clause keeps a21's join-default,
+# FW-KEEP-JD - a weight, not a bar). Under the switch the line trigger stands aside where the next line's unit head passes the
+# SAME test the advcl branch uses, is_purpose_that (an advcl whose sole subordinator is "that", modal may / might); no new test,
+# no punctuation, no verse list. A content that-clause (a ccomp, or an advcl with should / shall / no modal) keeps the bar
+SPEECHFRAME_PURPOSE = os.environ.get("SEAM_SPEECHFRAME_PURPOSE", "0") == "1"
+SPEECHFRAME_PURPOSE_LOG = set()   # (verse, band, "frame … / next …", frame verb, clause head, "on the frame" | "elsewhere")
+
+
+def speechframe_purpose(t, by, kids):
+    """SEAM_SPEECHFRAME_PURPOSE: the next line's unit head t is a purpose clause (is_purpose_that, the advcl branch's own
+    test), so the line trigger's frame is not cut from what it says. is_purpose_that's PURPOSE_BAR_LOG row is undone: that
+    log reports the complement bar's encounters, and this call must not change its count."""
+    if t is None:
+        return False
+    n_ = len(PURPOSE_BAR_LOG)
+    hit = is_purpose_that(t, by, kids)
+    del PURPOSE_BAR_LOG[n_:]
+    return hit
 
 
 def is_purpose_that(t, by, kids):
@@ -2570,6 +2593,12 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         # frame says (3 Ne 6:21 "those who testified of these things; / and those who were angry were chiefly the chief judges")
         elif BAR_BOUNDARY and bar_boundary_clause(w1, w2, by, kids, i, "speech frame", frame=verbs[-1]):
             pass
+        # SEAM_SPEECHFRAME_PURPOSE: the next line is a purpose clause (is_purpose_that, the advcl branch's PURPOSE_EXEMPT test),
+        # not what the frame says - Hel 9:16 "declare it unto us, / that he might convert us"
+        elif SPEECHFRAME_PURPOSE and PURPOSE_EXEMPT and speechframe_purpose(t, by, kids):
+            SPEECHFRAME_PURPOSE_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                                         " ".join(x.form or "" for x in w1[-5:]) + " / " + " ".join(x.form or "" for x in w2[:5]),
+                                         verbs[-1].form or "", t.form or "", "on the frame" if gov is verbs[-1] else "elsewhere"))
         else:
             return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
     if first2 in ("as", "that", "than") and len(w1) >= 2 and ((w1[-2].form or "").lower() in DEGREE or last in DEGREE) \
@@ -15034,7 +15063,10 @@ def calibrate_new(get):
                 assert off_ and on_ == off_ and not any(r[0] == f"{bk_} {cv_[0]}:{cv_[1]}" for r in log_), \
                     f"calibration: SEAM_SLOT_FILLED (b) must-not - {bk_} {cv_} '/ {at_}' ({band_}) is untouched " \
                     f"({off_} / {on_}; {sorted(log_)})"
-            if (bk_, cv_) in (("helaman", (9, 16)), ("1nephi", (15, 12)), ("alma", (44, 17))):
+            # (Hel 9:16's that-clause is purpose: under SEAM_SPEECHFRAME_PURPOSE the line trigger stands aside there, so it is a
+            # barred cut only with that switch off - SLOT_FILLED's own must-not, on == off above, holds either way)
+            if (bk_, cv_) in (("1nephi", (15, 12)), ("alma", (44, 17))) \
+                    or ((bk_, cv_) == ("helaman", (9, 16)) and not SPEECHFRAME_PURPOSE):
                 assert all(x[0] is None for x in off_), \
                     f"calibration: SEAM_SLOT_FILLED (b) must-not - {bk_} {cv_} '/ {at_}' is a barred cut ({off_})"
         print("calibration: SEAM_SLOT_FILLED - must-find 1 Ne 10:9 (S-b); (b) Hel 9:15, Jarom 1:9, Omni 1:6, Hel 5:9 licensed "
@@ -16057,6 +16089,8 @@ def calibrate_new(get):
         calibrate_bar_naming_scope(get)
     if BAR_BOUNDARY:
         calibrate_bar_boundary(get)
+    if SPEECHFRAME_PURPOSE:
+        calibrate_speechframe_purpose(get)
     if FJ_SPAN_EXTENT:
         calibrate_fj_span_extent(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
@@ -18426,12 +18460,18 @@ GUARD_BAR_MUST_NOT = [   # a candidate the engine's score bars: the guard never 
 # re-derivation above at e775b67) - with it set back off both give their verdict again. Replaced by '; / and' clause seams
 # of the same veto class whose verdict is the same with SEAM_BAR_NAMING_SCOPE and SEAM_BAR_BOUNDARY each set back off
 # (guard-fixtures-tools/veto_search2.py): Mosiah 9:9 (V2), 2 Ne 3:15 (V6)
+# SEAM_SPEECHFRAME_PURPOSE (re-derived 2026-12-07, speechframe-purpose): 2 Ne 6:4 'unto you. / And I speak' (REVIEW V4, and
+# check (6)'s review-list trial) gave 'VETO V6' under the switch - the joined trial now re-splits '… for your sakes, / that ye
+# may learn' (a purpose clause after the frame 'speak', no longer speech-frame barred), so no line is left past the bound and
+# the two input sentences share a line. Replaced by 2 Ne 1:5 'of my seed. / Yea, the Lord', the same sentence-boundary join,
+# REVIEW V4 by the review list itself with SEAM_SPEECHFRAME_PURPOSE on and with SEAM_BAR_NAMING_SCOPE and SEAM_BAR_BOUNDARY each
+# set back off (lane-b speechframe-purpose-tools/veto_search3.py; frozen by calib_fixture_freeze.py)
 GUARD_VETO_FIXTURES = [   # forced trials (no tag joins these): the veto alone must give the verdict
     ("alma 10:17", "of their designs.", "But it came", "VETO V1"),
     ("alma 45:18", "land of Melek.", "And it came", "VETO V1"),
     ("1nephi 10:13", "he said", "it must needs", "VETO V2"),
     ("mosiah 9:9", "manner of fruits;", "and we did", "VETO V2"),
-    ("2nephi 6:4", "unto you.", "And I speak", "REVIEW V4"),
+    ("2nephi 1:5", "of my seed.", "Yea, the Lord", "REVIEW V4"),
     ("2nephi 6:4", "are to come;", "wherefore, I will", "VETO V4b"),
     ("3nephi 1:8", "as one day", "as if there", "VETO V4b"),
     ("2nephi 3:15", "called after me;", "and it shall", "VETO V6"),
@@ -18840,6 +18880,66 @@ def calibrate_bar_naming_scope(get):
           "1 Ne 16:34 keep the naming bar, both bands")
 
 
+_SPEECH_LINE_BAR = "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
+
+
+def calibrate_speechframe_purpose(get):
+    """m23 for SEAM_SPEECHFRAME_PURPOSE (class SPEECHFRAME_PURPOSE_EXEMPT, atu-method 7b5679b). Each break is asked of
+    grammar_bar as licensed() asks it (_naming_probe: the first side from the verse start), both bands, switch off and on.
+    Must-find, live: Hel 9:16's input break "and then he might declare it unto us, / that he might convert us" is barred by the
+    speech-frame line trigger with the switch off and licensed with it on, its log row present. Must-nots, both bands: a content
+    that-clause after a speech frame keeps the line trigger's bar, identical off and on - Mosiah 4:30 "this much I can tell you,
+    / that if ye do not watch" (ccomp), Alma 44:17 "commanded his people / that they should fall" (should: no purpose modal),
+    1 Ne 15:12 "I say unto you, / that the house of Israel" (ccomp); and a purpose clause the advcl branch already exempts is
+    unchanged - 2 Ne 25:3 "which I write, / that they may know" (licensed both ways). Refuses on any failure."""
+    finds = [("helaman", (9, 16), "and then he might declare it unto us,", "that he might convert us")]
+    nots = [("mosiah", (4, 30), "But this much I can tell you,", "that if ye do not watch"),
+            ("alma", (44, 17), "he commanded his people", "that they should fall"),
+            ("1nephi", (15, 12), "Behold, I say unto you,", "that the house of Israel")]
+    same = [("2nephi", (25, 3), "these things which I write,", "that they may know")]
+    was_ = SPEECHFRAME_PURPOSE
+    try:
+        for band in BANDS:
+            for bk, cv, lf, rt in finds:
+                globals()["SPEECHFRAME_PURPOSE"] = False
+                SPEECHFRAME_PURPOSE_LOG.clear()
+                off_ = _naming_probe(get, bk, cv, lf, rt, band)
+                assert off_ == _SPEECH_LINE_BAR and not SPEECHFRAME_PURPOSE_LOG, \
+                    f"calibration: SEAM_SPEECHFRAME_PURPOSE - {bk} {cv} ({band}) '{lf} / {rt}' is barred by the speech-frame line " \
+                    f"trigger with the switch off (the test is live) ({off_})"
+                globals()["SPEECHFRAME_PURPOSE"] = True
+                on_ = _naming_probe(get, bk, cv, lf, rt, band)
+                assert on_ is None and any(r[0] == f"{bk} {cv[0]}:{cv[1]}" and r[1] == band for r in SPEECHFRAME_PURPOSE_LOG), \
+                    f"calibration: SEAM_SPEECHFRAME_PURPOSE must-find - {bk} {cv} ({band}) '{lf} / {rt}' is a purpose clause, " \
+                    f"licensed ({on_}; {sorted(SPEECHFRAME_PURPOSE_LOG)})"
+            for bk, cv, lf, rt in nots:
+                globals()["SPEECHFRAME_PURPOSE"] = False
+                off_ = _naming_probe(get, bk, cv, lf, rt, band)
+                globals()["SPEECHFRAME_PURPOSE"] = True
+                SPEECHFRAME_PURPOSE_LOG.clear()
+                on_ = _naming_probe(get, bk, cv, lf, rt, band)
+                assert off_ == on_ == _SPEECH_LINE_BAR and not SPEECHFRAME_PURPOSE_LOG, \
+                    f"calibration: SEAM_SPEECHFRAME_PURPOSE must-not - {bk} {cv} ({band}) '{lf} / {rt}' is the frame's content: " \
+                    f"the speech-frame bar holds ({off_} / {on_}; {sorted(SPEECHFRAME_PURPOSE_LOG)})"
+            for bk, cv, lf, rt in same:
+                globals()["SPEECHFRAME_PURPOSE"] = False
+                off_ = _naming_probe(get, bk, cv, lf, rt, band)
+                globals()["SPEECHFRAME_PURPOSE"] = True
+                SPEECHFRAME_PURPOSE_LOG.clear()
+                on_ = _naming_probe(get, bk, cv, lf, rt, band)
+                assert off_ is None and on_ is None and not SPEECHFRAME_PURPOSE_LOG, \
+                    f"calibration: SEAM_SPEECHFRAME_PURPOSE must-not - {bk} {cv} ({band}) '{lf} / {rt}', exempted by the advcl " \
+                    f"branch, is licensed and untouched ({off_} / {on_}; {sorted(SPEECHFRAME_PURPOSE_LOG)})"
+    finally:
+        globals()["SPEECHFRAME_PURPOSE"] = was_
+        globals()["CURRENT_BAND"] = None
+        globals()["CURRENT_VERSE"] = None
+    SPEECHFRAME_PURPOSE_LOG.clear()
+    print("calibration: SEAM_SPEECHFRAME_PURPOSE passed - must-find Hel 9:16 'declare it unto us, / that he might convert us' "
+          "licensed both bands (speech-frame barred switch-off); must-not Mosiah 4:30, Alma 44:17, 1 Ne 15:12 keep the "
+          "speech-frame bar, 2 Ne 25:3 (advcl-branch purpose) licensed and untouched, both bands")
+
+
 def calibrate_bar_boundary(get):
     """m23 for SEAM_BAR_BOUNDARY (class ENGINE_BAR_MISFIRES, the sentence / clause-seam part; atu-method triage 2026-12-07).
     Each case is a two-line split of the verse's published text planted before the named words, asked of grammar_bar as
@@ -19157,7 +19257,7 @@ def _batch_on():
 def _batch_on_all():
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -19326,14 +19426,14 @@ def _calibrate_input_guard(live_get):
     L, sents, k = site("ether 2:9", "possess it", "shall serve God")
     assert guard_judge(L, sents, "oral", k, join_default=True)[0] == "pass: pure join", \
         "calibration: SEAM_INPUT_GUARD V5 must pass a join-default join that only removes the break (Ether 2:9)"
-    # (6) a trial leaves no trace: 2 Ne 6:4's V4 trial writes the verse onto the review list - gone afterwards - and every
-    # module log, list and scalar is as it was
-    L, sents, k = site("2nephi 6:4", "unto you.", "And I speak")
+    # (6) a trial leaves no trace: 2 Ne 1:5's V4 trial writes the verse onto the review list - gone afterwards - and every
+    # module log, list and scalar is as it was (2 Ne 1:5 replaces 2 Ne 6:4 'unto you. / And I speak', see GUARD_VETO_FIXTURES)
+    L, sents, k = site("2nephi 1:5", "of my seed.", "Yea, the Lord")
     before = _guard_snapshot()
     PAIR_SCORE_LIVE = False
     _out, _a, rev = guard_trial(L, sents, "oral", k)
-    assert rev, "calibration: SEAM_INPUT_GUARD - 2 Ne 6:4's trial must write the review list (else the restore is untested)"
-    assert ("2nephi 6:4", "oral") not in OUTER_REVIEW | W102_REVIEW and PAIR_SCORE_LIVE is False and not GUARD_TRIAL, \
+    assert rev, "calibration: SEAM_INPUT_GUARD - 2 Ne 1:5's trial must write the review list (else the restore is untested)"
+    assert ("2nephi 1:5", "oral") not in OUTER_REVIEW | W102_REVIEW and PAIR_SCORE_LIVE is False and not GUARD_TRIAL, \
         "calibration: SEAM_INPUT_GUARD - a trial leaked into the review list, PAIR_SCORE_LIVE or GUARD_TRIAL"
     PAIR_SCORE_LIVE = True
     moved = [x for x, saved in before[0] if (set(saved) != x if isinstance(x, set) else saved != x)]
@@ -19445,7 +19545,7 @@ def main():
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, FJ_SPAN_EXTENT_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, FJ_SPAN_EXTENT_LOG, SPEECHFRAME_PURPOSE_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -19750,6 +19850,13 @@ def main():
         print(f"SEAM_BAR_BOUNDARY: {sum(r[3] == 'sentence' for r in rows)} bars released at a parsed-sentence boundary, "
               f"{sum(r[3] == 'clause' for r in rows)} at a clause-conjunct seam (shared auxiliary / speech frame), read at seams "
               f"taken or not, in {len({r[0] for r in rows})} verses (bar-boundary.txt; the run diff is the count of record)")
+    if SPEECHFRAME_PURPOSE:
+        rows = sorted({r for r in SPEECHFRAME_PURPOSE_LOG if r[0]}, key=str)
+        (out_dir / "speechframe-purpose.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_SPEECHFRAME_PURPOSE: the speech-frame line trigger stood aside before a purpose clause at {len(rows)} "
+              f"seam-bands ({sum(r[5] == 'on the frame' for r in rows)} hung on the frame, "
+              f"{sum(r[5] == 'elsewhere' for r in rows)} elsewhere), in {len({r[0] for r in rows})} verses (seams asked, taken or "
+              f"not; speechframe-purpose.txt; the run diff is the count of record)")
     if FJ_SPAN_EXTENT:
         rows = sorted({r for r in FJ_SPAN_EXTENT_LOG if r[0]}, key=str)
         (out_dir / "fj-span-extent.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
