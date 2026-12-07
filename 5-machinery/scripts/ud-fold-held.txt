@@ -93,7 +93,6 @@
 2nephi 8:7
 2nephi 8:10
 2nephi 9:4
-2nephi 9:7
 2nephi 9:14
 2nephi 9:15
 2nephi 9:18
@@ -390,7 +389,6 @@ alma 19:27
 alma 20:18
 alma 20:26
 alma 21:1
-alma 21:6
 alma 21:8
 alma 21:17
 alma 21:22
@@ -521,7 +519,6 @@ alma 58:41
 alma 59:4
 alma 60:29
 alma 61:14
-alma 61:20
 alma 62:14
 alma 62:19
 alma 62:30
@@ -585,7 +582,6 @@ helaman 14:15
 helaman 14:16
 helaman 14:18
 helaman 14:30
-helaman 15:1
 helaman 15:7
 helaman 15:12
 helaman 15:17
@@ -793,5 +789,4 @@ moroni 9:25
 moroni 10:4
 moroni 10:7
 moroni 10:8
-moroni 10:21
 moroni 10:22
