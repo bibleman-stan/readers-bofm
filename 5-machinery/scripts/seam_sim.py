@@ -14056,8 +14056,10 @@ def calibrate_new(get):
         REASON_JD_INNER_LOG.clear()
         print(f"calibration: SEAM_REASON_JD_INNER passed - must-find 2 Ne 25:25 'For, for this end / was the law given': "
               f"score {off_[0][0]} -> {on_[0][0]} (a21's -2 withheld, w54's -2 kept); must-not 1 Ne 6:4 '/ is that I may "
-              f"persuade', 1 Ne 6:3 '/ that I may write' (purpose), Alma 8:29 'Repent ye, / for' (floor) and Jacob 5:75 "
-              f"'cast away, / behold ye shall have joy' (a fronted frame's seam, w101 (a)) keep the join")
+              f"persuade', 1 Ne 6:3 '/ that I may write' (purpose), Alma 8:29 'Repent ye, / for' (floor)"
+              + (" keep the join (Jacob 5:75's frame seam: SEAM_FRAME_JOIN on, its own frame join holds - not asserted here)"
+                 if FRAME_JOIN else " and Jacob 5:75 'cast away, / behold ye shall have joy' (a fronted frame's seam, "
+                                    "w101 (a)) keep the join"))
     # SEAM_PAIR_WALK (ledger PSEUDO_PAIR_BARENESS_WALK; FW-WT-PAIR (1)): must-join Alma 14:25 (a trailing "saying" after V2),
     # Alma 50:7 ("yea" before V1), Alma 44:8 (a fronted when-frame), Mosiah 23:27 (an input break, re-judged by PAIR);
     # must-split 3 Ne 19:31 ("a little way off" is V1's phrase), Mosiah 18:16 (m107); must-hold Hel 5:17 ("and did confess":
@@ -18384,7 +18386,8 @@ def main():
         w_ = [r for r in rows if r[4] == "withheld"]
         print(f"SEAM_REASON_JD_INNER: a21's reason join withheld at {len(w_)} seams inside a reason clause (verse, band, "
               f"opening word) in {len({r[0] for r in w_})} verses; kept at {len(rows) - len(w_)} fronted-frame seams "
-              f"(w101 (a); SEAM_FRAME_JOIN off) (reason-jd-inner.txt)")
+              f"(w101 (a)) in layouts made with SEAM_FRAME_JOIN off - the switch off, or its displacement veto's "
+              f"comparison layout (reason-jd-inner.txt)")
     if W156:
         rows = sorted({r for r in W156_ADJ_ASIDE if r[0]}, key=str)
         (out_dir / "w156-adj-aside.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
