@@ -8986,7 +8986,7 @@ def slot_reopened(vh, t, by, kids, w1, w2, branch):
 #   not             a verb whose own object slot is filled after it as well - a second obj of V (3 Ne 15:16 "This much did the
 #                   Father command me, / that I should tell unto them": "me" is command's object, the that-clause is what he
 #                   commanded and "this much" what is to be told; the ruling: "the that-clause is not the content")
-W187_THIS_MUCH_SPLIT = os.environ.get("SEAM_W187_THIS_MUCH_SPLIT", "0") == "1"
+W187_THIS_MUCH_SPLIT = True   # shipped bda5d35; flag retired (release train sec. 4) - its calibration toggles this global
 W187_THIS_MUCH_LOG = set()   # (verse, band, "words / words", verb, object, content head, content relation, where hung)
 W187_NOT_LOG = set()         # (verse, band, "words / words", verb, object, why not): a fronted demonstrative the guard kept out
 _W187_DEM = "this"           # the ruling's demonstrative ("this much" / "this")
