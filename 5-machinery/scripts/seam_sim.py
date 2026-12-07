@@ -3774,6 +3774,28 @@ M119_SITE =os.environ.get("SEAM_M119_SITE", "0") == "1"
 # example ("stays a bar only for a one- or two-word clause side (S-a: 'Look, /', 'Repent ye, /')"), whatever the parse does
 # with "the Lord" - under the switch a reason clause trailing a main clause of one or two words of its own is no m119 site
 M119_SITE_LOG = set()               # (verse, band, test): a verdict the fixed tests changed (old -> new), per seam
+# SEAM_REASON_JD (default off; class REASON_JD_AFTER_M119, atu-method gates sec. 33, ledger 28f5517): m119 (a) lifted a21's
+# join at a finite trailing reason clause ("Finite trailing reason clauses (for, because): a21's join is lifted"; m121: "m119
+# governs both of Stan's earlier reason-clause joins, with no per-verse exception"), yet score() still gave "join-default:
+# reason / purpose (-2)" at such seams, because two of _m119_site's refusals read wider than the rules they implement, and a
+# refused seam falls back to a21's join (1 Ne 6:3 "upon these plates, / for I desire the room" kept -2):
+#   R3 interposed (Alma 41:10 "Do not suppose, because …, that ye shall"): where the governor has no complement, ANY
+#      that-mark after the subordinator was read as the governor's displaced complement - also a that-clause the reason
+#      clause itself claims: its own verb's complement or subject ("for I know that", "it is expedient that", "it grieveth
+#      me that"), a relative ("by faith that miracles are wrought"), a purpose of its own verb ("for I desire the room that
+#      I may write": a21's that + may / might), or a clause deeper inside it. Under the switch a that-clause inside the
+#      reason clause's span counts only in the misparse shape the test was written on (Alma 41:10's frozen tree: an
+#      adverbial that-clause hung straight on the reason clause's head, not a purpose); one after the span counts as before.
+#   R1 the verb's particle ("lest he should look / for that he ought not", Mosiah 8:13; l.61): a "for" with nothing between
+#      it and its governor was read as a particle whatever the governor was. Under the switch only a VERB takes a particle;
+#      "their record is true / for they all of them did see" (3 Ne 17:25) is a reason clause. "because" right after its verb
+#      is SEAM_M119_BECAUSE's (awaiting its gate) and is left to it.
+# Every other refusal is a ruled join and keeps a21's join: FW-RBAR-FLOOR ("Repent ye, / for", Alma 8:29), R1's non-clauses
+# (because of, for (NP) to, the gerund, the absolute), R2 (the break falls at the subordinator), R3 fronted (w101 (a)'s frame
+# join) and predicative, R4. The purpose join (lest, that + may / might, the infinitival purpose; m122's ceiling) is
+# untouched: the switch changes which seams are m119 sites, never the purpose test
+REASON_JD = os.environ.get("SEAM_REASON_JD", "0") == "1"
+REASON_JD_LOG = set()               # (verse, band, test, subordinator): a refusal the switch turned into an m119 site
 _FINITE_AUX = {"is", "are", "was", "were", "am", "art", "wast", "wert", "be", "shall", "will", "hath", "has", "have", "had",
                "did", "do", "doth", "does", "may", "might", "must", "should", "would", "could", "can", "shalt", "wilt",
                "hast", "hadst", "didst", "ought", "oughtest", "canst", "couldst", "wouldst", "shouldst", "mayest",
@@ -6283,6 +6305,7 @@ def _m119_site(h, w2, by, kids):
          ye shall"), and so is a predicative one ("neither is it / because", Alma 32:39: the copula's complement).
       R4 "and (all) this because": the because-clause is the predicate of a verbless clause on the demonstrative;
          the break goes before "and this", never after it (Mosiah 20:21, Alma 31:38)."""
+    rjd_ = []                       # SEAM_REASON_JD: the refusals it lifted at this seam
     k0 = 1 if len(w2) > 1 and w2[0].upos == "CCONJ" else 0
     if not w2 or (w2[k0].form or "").lower() not in ("for", "because"):
         M119_OUT["R2 not at the subordinator"] += 1; return False
@@ -6310,7 +6333,11 @@ def _m119_site(h, w2, by, kids):
             or any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "to" for k in ck) or nonfin_:
         M119_OUT["R1 not finite with its own subject"] += 1; return False
     gid = int(by[ch].head) if by[ch].head else 0
-    if gid and int(op.id) - 1 == gid and not (M119_BECAUSE and (op.form or "").lower() == "because"):
+    if REASON_JD and gid and int(op.id) - 1 == gid and (op.form or "").lower() == "for" and gid in by \
+            and by[gid].upos != "VERB":
+        # SEAM_REASON_JD: only a verb takes a particle - a "for" right after a non-verb governor is a reason clause's
+        rjd_.append("R1 particle on a non-verb -> site")
+    elif gid and int(op.id) - 1 == gid and not (M119_BECAUSE and (op.form or "").lower() == "because"):
         # nothing at all between the governing verb and "for": the verb's own particle ("lest he should look / for that
         # he ought not", Mosiah 8:13; l.61), not a reason clause after a complete one. SEAM_M119_BECAUSE (default off;
         # the over-merge lens on SEAM_W115A, 3 Ne 10:15 "and were slain / because they testified"): "because" is never a
@@ -6319,16 +6346,33 @@ def _m119_site(h, w2, by, kids):
     if gid and gid > ch:
         M119_OUT["R3 fronted"] += 1; return False
     gv = by.get(gid)
+    rjd_span = _sub_ids(ch, kids) if REASON_JD else ()
+
+    def rjd_that(k):
+        """SEAM_REASON_JD: the that-mark at k (inside the reason clause's span) can be the governor's displaced complement
+        only in the misparse shape R3 was written on (Alma 41:10's frozen tree: an adverbial that-clause hung straight on
+        the reason clause's head, with no purpose may / might) - never a that-clause the reason clause claims as its own
+        verb's complement, subject, relative or purpose, or one deeper inside it (1 Ne 6:3 "the room that I may write")"""
+        if not REASON_JD or k not in rjd_span:
+            return True
+        c_ = int(by[k].head) if by[k].head else 0
+        if c_ not in by or not by[c_].head or int(by[c_].head) != ch or (by[c_].deprel or "").split(":")[0] != "advcl":
+            return False
+        return not any((by[j].deprel or "").startswith("aux") and (by[j].form or "").lower() in (
+            "may", "might", "mayest", "mightest") for j in kids.get(c_, []))
     # interposed: either the parse gives the governor no complement (the old misparse this test was written on), or - on a
     # correct tree (the parse audit's staged fold, Alma 41:10 "Do not suppose, because …, that ye shall be restored": the
     # that-clause ccomp of suppose) - the governor's complement clause begins after the because-clause
-    if gv is not None and (gv.lemma or "").lower() in SAYKNOW \
-            and (not any((by[k].deprel or "").split(":")[0] in ("ccomp", "obj", "xcomp") for k in kids.get(gid, []))
-                 or any((by[k].deprel or "").split(":")[0] in ("ccomp", "xcomp") and k > ch for k in kids.get(gid, []))) \
-            and any((by[k].form or "").lower() == "that" and (by[k].deprel or "") == "mark"
-                    for k in by if k > (max(_sub_ids(ch, kids)) if M119_SITE and any(
-                        (by[c].deprel or "").split(":")[0] in ("ccomp", "obj", "xcomp") for c in kids.get(gid, []))
-                        else int(op.id))):
+    r3_ = gv is not None and (gv.lemma or "").lower() in SAYKNOW \
+        and (not any((by[k].deprel or "").split(":")[0] in ("ccomp", "obj", "xcomp") for k in kids.get(gid, []))
+             or any((by[k].deprel or "").split(":")[0] in ("ccomp", "xcomp") and k > ch for k in kids.get(gid, [])))
+    r3_marks = [k for k in by if r3_ and (by[k].form or "").lower() == "that" and (by[k].deprel or "") == "mark"
+                and k > (max(_sub_ids(ch, kids)) if M119_SITE and any(
+                    (by[c].deprel or "").split(":")[0] in ("ccomp", "obj", "xcomp") for c in kids.get(gid, []))
+                    else int(op.id))]
+    if r3_marks and REASON_JD and not any(rjd_that(k) for k in r3_marks):
+        rjd_.append("R3 interposed: the that-clause is the reason clause's own -> site")
+    elif r3_marks:
         # SEAM_M119_SITE: on a tree that gives the governor its complement, the that-clause must lie after the reason
         # clause's own span (Alma 41:10 corrected), never inside it; on the misparse the test was written for (the governor
         # with no complement: the that-clause hung inside the because-clause, Alma 41:10's frozen fixture) the old test stands
@@ -6394,6 +6438,8 @@ def _m119_site(h, w2, by, kids):
             M119_OUT["R floor a one- or two-word clause side"] += 1; return False
         if (prev.form or "").lower() in ("this", "that"):
             M119_OUT["R4 and this because"] += 1; return False
+    for r_ in rjd_:                 # SEAM_REASON_JD: a refusal the switch turned into a site, logged only when it is one
+        REASON_JD_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", r_, (op.form or "").lower()))
     return True
 
 
@@ -13642,6 +13688,50 @@ def calibrate_new(get):
                 f"calibration: M119_SITE_REASON_JOIN must-not - {ref_} ({band_}) must keep its gated layout ({out_})"
         globals()["M119_SITE"] = True
         M119_SITE_LOG.clear()
+    # SEAM_REASON_JD (class REASON_JD_AFTER_M119, atu-method gates sec. 33): no reason join at an m119 site; the purpose join,
+    # FW-RBAR-FLOOR and R3's interposed misparse keep theirs
+    if REASON_JD and M119 and M119_SITE:
+        def rjd_jd_(r_):
+            return [x for x in r_ if any(w.startswith("join-default: reason / purpose") for w in x[2])]
+        # MUST-NOT: 1 Ne 6:3 "upon these plates, / for I desire the room" - a finite trailing reason clause: no a21 join
+        r_ = seam_why("1nephi", (6, 3), "these plates, ", "for I desire the room")
+        assert r_ and not rjd_jd_(r_), \
+            f"calibration: SEAM_REASON_JD - 1 Ne 6:3 '/ for I desire the room' must not get the reason / purpose join ({r_})"
+        # MUST-FIND (purpose): a finite purpose clause keeps a21's join and m122's ceiling tag - 1 Ne 6:3's own "the room /
+        # that I may write", Mosiah 2:3 "flocks, / that they might offer"
+        for bk_, cv_, bf_, at_ in (("1nephi", (6, 3), "the room ", "that I may write"),
+                                   ("mosiah", (2, 3), "flocks, ", "that they might offer")):
+            r_ = [x for x in seam_why(bk_, cv_, bf_, at_) if x[0] is not None]
+            assert r_ and all(rjd_jd_([x]) and "JD_PURPOSE" in x[2] for x in r_), \
+                f"calibration: SEAM_REASON_JD - {bk_} {cv_} '/ {at_}' must keep the purpose join ({r_})"
+        # MUST-FIND (FW-RBAR-FLOOR): Alma 8:29 "Repent ye, / for thus saith the Lord" keeps a21's join; no line opens on it
+        r_ = [x for x in seam_why("alma", (8, 29), "Repent ye, ", "for thus saith the Lord") if x[0] is not None]
+        assert r_ and all(rjd_jd_([x]) for x in r_), \
+            f"calibration: SEAM_REASON_JD - Alma 8:29 '/ for thus saith' must keep the floor's join ({r_})"
+        for band_ in BANDS:
+            out_, _rv = sim_("alma", (8, 29), band_)
+            assert not any(x.startswith("for thus saith the Lord") for x in out_), \
+                f"calibration: SEAM_REASON_JD - Alma 8:29 ({band_}) must not open a line on 'for thus saith the Lord' ({out_})"
+        # MUST-NOT (R3 interposed): Alma 41:10 on its frozen misparse (the that-clause an advcl of the because-clause's head)
+        # and on the live tree keeps the join
+        for fx_ in (True, False):
+            with (calib_on_fixture("alma", (41, 10)) if fx_ else contextlib.nullcontext()):
+                r_ = [x for x in seam_why("alma", (41, 10), "suppose, ", "because it has been spoken") if x[0] is not None]
+            assert not r_ or all(rjd_jd_([x]) for x in r_), \
+                f"calibration: SEAM_REASON_JD - Alma 41:10 ({'frozen' if fx_ else 'live'}) must keep R3's join ({r_})"
+        # MUST-NOT (R1): Mosiah 8:13 "lest he should look / for that he ought not" - the verb's particle, no site
+        r_ = [x for x in seam_why("mosiah", (8, 13), "look ", "for that he ought not") if x[0] is not None]
+        assert not r_ or all(rjd_jd_([x]) for x in r_), \
+            f"calibration: SEAM_REASON_JD - Mosiah 8:13 'look / for that' must stay a particle ({r_})"
+        # MUST-FIND (R1 on a non-verb): 3 Ne 17:25 "their record is true / for they all of them did see" is an m119 site
+        r_ = [x for x in seam_why("3nephi", (17, 25), "is true ", "for they all of them") if x[0] is not None]
+        assert r_ and not rjd_jd_(r_), \
+            f"calibration: SEAM_REASON_JD - 3 Ne 17:25 'true / for they all' must not get the reason join ({r_})"
+        REASON_JD_LOG.clear()
+        print("calibration: SEAM_REASON_JD passed - must-not 1 Ne 6:3 '/ for I desire the room' has no reason join; purpose "
+              "keeps its join (1 Ne 6:3 '/ that I may write', Mosiah 2:3 '/ that they might offer'); FW-RBAR-FLOOR Alma 8:29 "
+              "'Repent ye, / for' keeps its join and no line opens on it (both bands); R3 Alma 41:10 (frozen and live) and R1 "
+              "Mosiah 8:13 'look / for that' keep theirs; 3 Ne 17:25 'true / for they all' is an m119 site")
     # SEAM_PAIR_WALK (ledger PSEUDO_PAIR_BARENESS_WALK; FW-WT-PAIR (1)): must-join Alma 14:25 (a trailing "saying" after V2),
     # Alma 50:7 ("yea" before V1), Alma 44:8 (a fronted when-frame), Mosiah 23:27 (an input break, re-judged by PAIR);
     # must-split 3 Ne 19:31 ("a little way off" is V1's phrase), Mosiah 18:16 (m107); must-hold Hel 5:17 ("and did confess":
@@ -17247,7 +17337,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -17523,7 +17613,7 @@ def main():
     for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG, W144_REVIEW,
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -17836,6 +17926,11 @@ def main():
         (out_dir / "m119-site.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_M119_SITE: the fixed tests changed {len(rows)} m119 verdicts in {len({r[0] for r in rows})} verses "
               f"(m119-site.txt)")
+    if REASON_JD:
+        rows = sorted({r for r in REASON_JD_LOG if r[0]}, key=str)
+        (out_dir / "reason-jd.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_REASON_JD: {len(rows)} verse-band refusals turned into m119 sites (a21's reason join lifted) in "
+              f"{len({r[0] for r in rows})} verses (reason-jd.txt)")
     if W156:
         rows = sorted({r for r in W156_ADJ_ASIDE if r[0]}, key=str)
         (out_dir / "w156-adj-aside.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
