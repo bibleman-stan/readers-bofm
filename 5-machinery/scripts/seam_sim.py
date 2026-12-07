@@ -13891,7 +13891,7 @@ def calibrate_new(get):
                     ("mosiah", (12, 12), "oral", ["except thou repent,", "and this because of thine iniquities."]),
                     ("mosiah", (12, 12), "silent", ["except thou repent, and this because of thine iniquities."])):
                 L_ = simw_(bk_, cv_, band_)
-                if W124 and not all(w_ in L_ for w_ in want_):
+                if W124 and _note_ok("SEAM_W124") and not all(w_ in L_ for w_ in want_):
                     # SEAM_W124 (default off) weighs 1 Ne 3:29's "Know ye not / that the Lord …" under w121 (b)'s join-default,
                     # and the 15-word line passes the onset (JD_ONSET) with one positive sign (D3a): a conflict between w124 (a)
                     # "a short one joins its frame" and the join-default's length rule - a finding for atu-method, not a pass
@@ -14212,7 +14212,7 @@ def calibrate_new(get):
                     assert not rv_ and any(ln.startswith("that I fought much with the sword") for ln in out_), \
                         f"calibration: SEAM_W135 + SEAM_OUTER_CONTENT - Omni 1:2 ({band_}) without w135 (c) must split at " \
                         f"'/ that I fought' ({out_})"
-                elif W124 and not rv_:
+                elif W124 and _note_ok("SEAM_W124") and not rv_:
                     # SEAM_W124 (default off) opens "I would that ye should know / that I fought …" (w124 (a): a long content
                     # clause may release at its that), so the line no longer reaches review without w135 (c) - a finding for
                     # atu-method, not a pass
@@ -15193,10 +15193,11 @@ def calibrate_new(get):
                                  ("alma", (61, 8), "which maintenance he supposeth"), ("helaman", (3, 25), "which were poured out"),
                                  ("alma", (27, 22), "which is on the south of the land Bountiful"),
                                  ("mosiah", (22, 15), "that the people of Limhi"), ("3nephi", (10, 18), "that the people of Nephi"),
-                                 ("alma", (52, 8), "who fell into his hands"),
+                                 # Alma 52:8 retired from this loop (2026-12-07): SEAM_NOUN_APPOS (shipped) moves it, so it
+                                 # tested nothing; its role (frame test (i)) is asserted on 2 Ne 30:1 below, NOUN_APPOS off and on
                                  ("2nephi", (31, 4), "that I have spoken unto you concerning that prophet")):
             off_ = fr_run(bk_, cv_, "oral", "OUTER_CONTENT2", False)
-            if NOUN_APPOS and not any(x.startswith(start_) for x in off_):
+            if NOUN_APPOS and _note_ok("SEAM_NOUN_APPOS") and not any(x.startswith(start_) for x in off_):
                 # an unshipped batch switch moved the fixture (Alma 52:8: SEAM_NOUN_APPOS opens "orders unto him, / that he
                 # should retain", so the long line the must-not split is gone) - a note for atu-method, not a pass
                 print(f"calibration note: SEAM_OUTER_CONTENT2 fixture conflict under SEAM_NOUN_APPOS (a finding for atu-method, "
@@ -18832,6 +18833,16 @@ def _shipped_switches():
     import json as _json
     d = _json.loads((Path(__file__).resolve().parent / "edition-flags.json").read_text(encoding="utf-8"))
     return set(d.get("flags", {})) | set(d.get("retired", []))
+
+
+def _note_ok(switch):
+    """A calibration may print a 'conflict under <switch>' note instead of failing ONLY while that switch is unshipped
+    (atu-method 2026-12-07: an escape hatch keyed to a list that only grows ends up always open). Once the switch ships, the
+    same check fails the build. Self-checked: a shipped switch never licenses a note."""
+    shipped = _shipped_switches()
+    # self-check: the shipped list loads and holds a switch known to have shipped (else every note would pass silently)
+    assert {"SEAM_W124", "SEAM_NOUN_APPOS"} <= shipped, "calibration: _note_ok - edition-flags.json's shipped list did not load"
+    return switch not in shipped
 
 
 def _batch_on():
