@@ -4115,10 +4115,11 @@ W143_W159 = set()           # (verse, band, "w159", "host / appositive"): a join
 # proper name or a participant noun), opened at 'according'. No new detector, no punctuation test, no verse list. From the
 # tree, the phrase's noun n (the word / words that 'according' + its fixed 'to' marks) against n's predicate p:
 #   fronted       n stands before p (2 Ne 25:19, Ether 1:33): not reached
-#   interrupting  p has a dependent after n that is not a new clause (conj / parataxis, and a cc): the clause resumes after
-#                 the phrase (1 Ne 19:8 '/ in six hundred years', 1 Ne 19:10 '/ as a man', Jarom 1:10 '/ that if'): the
-#                 seam keeps its S-c (w108 (b) (2), w145 (a))
-#   trailing      n is p's last dependent: the weight
+#   interrupting  a word of p's clause follows the phrase - not the phrase's own (a relative on its noun), not a new clause on
+#                 p (conj / parataxis, and a cc): the clause resumes after it (1 Ne 19:8 '/ in six hundred years', 1 Ne 19:10
+#                 '/ as a man', Jarom 1:10 '/ that if', Mormon 4:12 '/ as was among this people', an as-clause on the subject
+#                 noun): the seam keeps its S-c (w108 (b) (2), w145 (a))
+#   trailing      nothing of p's clause follows the phrase: the weight
 # The weight is a join-default on that S-c seam (W190_JD, w143 (b)'s -2: the ruling takes "w143 (b)'s form"), added only where
 # the line being split is within the outer bound (within_bound, the one bound test); split_line's join-default rule weighs it
 # by length as it weighs w143's (past JD_ONSET words one positive sign - D3, D4, D5 - breaks it, else two: D4 and D5 keep
@@ -4145,8 +4146,21 @@ def _w190_site(j, by, kids, span):
     p = int(by[n].head)
     if n < p:
         return ("fronted", p, n, d)
-    later = [c for c in kids.get(p, []) if c > n and by[c].upos != "PUNCT"
-             and (by[c].deprel or "").split(":")[0] not in ("conj", "parataxis", "cc")]
+    def sub_(k):
+        out_, st_ = set(), [k]
+        while st_:
+            x_ = st_.pop(); out_.add(x_); st_ += kids.get(x_, [])
+        return out_
+    # the clause resumes after the phrase where any word of p's clause - not the phrase's own words (a relative on its noun,
+    # "which is written"), not a new clause on p (conj / parataxis, with its cc) - follows the disjunct's last word: a later
+    # dependent of p (1 Ne 19:8 'in six hundred years') or of an earlier dependent (Mormon 4:12 'so great wickedness … ,
+    # according to the words of the Lord, as was among this people': the as-clause hangs on 'wickedness')
+    own_, new_ = sub_(n), set()
+    for c in kids.get(p, []):
+        if c > n and (by[c].deprel or "").split(":")[0] in ("conj", "parataxis"):
+            new_ |= sub_(c)
+    later = [x for x in sub_(p) if x > d and x not in own_ and x not in new_ and by[x].upos != "PUNCT"
+             and (by[x].deprel or "").split(":")[0] != "cc"]
     return ("interrupting" if later else "trailing", p, n, d)
 
 
@@ -21077,8 +21091,11 @@ def calibrate_w190_attrib(get):
     and one positive sign breaks a join-default past JD_ONSET words: a 'weighed' row, the phrase opens a line off and on).
     Must-nots, both bands, the same layout off and on and no 'weighed' row on the named phrase: the interrupting 1 Ne 19:8,
     1 Ne 19:10 ('of the angel'), Jarom 1:10; the fronted 2 Ne 25:19, Ether 1:33; Alma 41:2 ('according to the power', no
-    source disjunct); past the bound 1 Ne 19:10 ('of Zenos'), Words of Mormon 1:11, 3 Ne 1:26, Moroni 7:30. 1 Ne 19:8 and
-    1 Ne 19:10 ('of the angel') read 'interrupting', Words of Mormon 1:11 'past-bound' (read-aloud). Refuses on any failure."""
+    source disjunct); past the bound 1 Ne 19:10 ('of Zenos'), Words of Mormon 1:11, 3 Ne 1:26, Moroni 7:30; and Mormon 4:12
+    (v5 '… house of Israel, according to the words of the Lord, as was among this people.': the as-clause on 'wickedness'
+    resumes the clause after the phrase - interrupting, though the phrase is its predicate's last dependent). 1 Ne 19:8, 1 Ne
+    19:10 ('of the angel') and Mormon 4:12 read 'interrupting', Words of Mormon 1:11 'past-bound' (read-aloud). Refuses on any
+    failure."""
     who = "SEAM_W190_TRAILING_ATTRIBUTION_JOIN"
     on0, band0 = W190_ATTRIB, CURRENT_BAND
     key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
@@ -21104,7 +21121,8 @@ def calibrate_w190_attrib(get):
             ("jarom", (1, 10), "according to the word of God"), ("2nephi", (25, 19), "according to the words of the prophets"),
             ("ether", (1, 33), "according to the word of the Lord"), ("alma", (41, 2), "according to the power"),
             ("1nephi", (19, 10), "according to the words of Zenos"), ("words-of-mormon", (1, 11), "according to the word of God"),
-            ("3nephi", (1, 26), "according to the words of the prophecy"), ("moroni", (7, 30), "according to the word of his command")]
+            ("3nephi", (1, 26), "according to the words of the prophecy"), ("moroni", (7, 30), "according to the word of his command"),
+            ("mormon", (4, 12), "according to the words of the Lord")]
     weighed_ = lambda rows, band, ph: any(r[1] == band and r[2] == "weighed" and al(r[4]).startswith(al(ph)) for r in rows)
     try:
         for band in BANDS:
@@ -21141,7 +21159,7 @@ def calibrate_w190_attrib(get):
                 assert on_ == off_ and not weighed_(rows_on, band, ph), \
                     f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the same off and on, '{ph}' not weighed " \
                     f"({off_} / {on_}; {sorted(rows_on, key=str)})"
-                want_ = {(19, 8): "interrupting", (19, 10): "interrupting", (1, 11): "past-bound"}.get(cv) \
+                want_ = {(19, 8): "interrupting", (19, 10): "interrupting", (1, 11): "past-bound", (4, 12): "interrupting"}.get(cv) \
                     if band == "oral" and ph != "according to the words of Zenos" else None
                 if want_:
                     assert any(r[1] == band and r[2] == want_ and al(r[4]).startswith(al(ph)) for r in rows_on), \
@@ -21157,7 +21175,7 @@ def calibrate_w190_attrib(get):
           "3 Ne 28:23; Mormon 8:16; owed, unchanged: 3 Ne 1:20 (an input break, unscored), Hel 9:15 (D4 repeated opener "
           "'according' / 'according' breaks the join-default); must-not, the same off and on, not weighed: 1 Ne 19:8, 1 Ne "
           "19:10 'of the angel' (interrupting), Jarom 1:10, 2 Ne 25:19, Ether 1:33, Alma 41:2, 1 Ne 19:10 'of Zenos', Words of "
-          "Mormon 1:11 (past the bound), 3 Ne 1:26, Moroni 7:30")
+          "Mormon 1:11 (past the bound), 3 Ne 1:26, Moroni 7:30, Mormon 4:12 (interrupting: the as-clause resumes)")
 
 
 def _naming_probe(get, bk, cv, left, right, band):
