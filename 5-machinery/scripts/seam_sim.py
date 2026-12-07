@@ -15399,34 +15399,38 @@ def calibrate_new(get):
         # whose head "perish" lies past the part. Taken with FIX2 off, refused with it on, with SEAM_NOUN_APPOS off and on
         # ... and with SEAM_W115A off and on (lane-b, atu-method 8bb5a55): the de-stacked switch weighs nothing at 'I would speak
         # unto you' + its fused next sentence (PARSE_SENTENCE_FUSION), so the fixture holds in all four states - no note
-        was_na_, was_w115_ = NOUN_APPOS, W115A
+        # Re-keyed to the seam (2026-12-07, SEAM_FJ_SPAN_EXTENT): the parse hangs 2 Ne 30:1's final period inside the
+        # except-frame, and read from its subtree the frame joins "ye shall all likewise perish" (w181 (a)), so the engine
+        # no longer lays out a part that ends on the frame; no corpus verse shows frame test (i) taken with FIX2 off and
+        # refused with it on in every state once the switch is on (lane-b fj-span-extent-tools/oc2_frame_i_search.py: Alma
+        # 52:8 only with SEAM_NOUN_APPOS off; Mosiah 19:19, Alma 2:28, 3 Ne 4:16 refused by (i) but not taken with FIX2 off).
+        # So the test asserts oc2_frame_bad itself on 2 Ne 30:1 laid out as one line, the released content seam '/ that ye
+        # are more righteous' with the part after it ending at the published break 'of God / ye shall' - the part ends on
+        # the frame, its head 'perish' past it: refused by (i). Live both ways: the same seam with the part running to the
+        # verse end (the head inside it) is not refused. Every state: SEAM_NOUN_APPOS, SEAM_W115A, SEAM_FJ_SPAN_EXTENT off / on
+        lines_, sents_ = get("2nephi", (30, 1))
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = "2nephi 30:1"
+        v_ = Verse([j_], sents_)
+        o_ = len(al(j_[:j_.index("that ye are more righteous")]))
+        f_ = len(al(j_[:j_.index("ye shall all likewise perish")]))
+        was_ = (NOUN_APPOS, W115A, FJ_SPAN_EXTENT)
         try:
-            for na_, w115_ in ((False, False), (True, False), (False, True), (True, True)):
-                globals()["NOUN_APPOS"] = na_
-                globals()["W115A"] = w115_
-                off_ = fr_run("2nephi", (30, 1), "oral", "OUTER_CONTENT2", False)
-                if FJ_SPAN_EXTENT and _note_ok("SEAM_FJ_SPAN_EXTENT") and \
-                        not any(x.startswith("that ye are more righteous") for x in off_):
-                    # an unshipped batch switch moved the fixture: the final period hangs inside the except-frame, and
-                    # read from its subtree the frame joins "ye shall all likewise perish" (w181 (a)), so the line no
-                    # longer ends on an unjoined frame - a note for atu-method, not a pass (re-key frame test (i) before
-                    # SEAM_FJ_SPAN_EXTENT ships; once shipped this check fails the build)
-                    print(f"calibration note: SEAM_OUTER_CONTENT2 fixture conflict under SEAM_FJ_SPAN_EXTENT (a finding for "
-                          f"atu-method, not a pass): 2nephi 30:1 no longer splits at '/ that ye are more righteous' with "
-                          f"FIX2 off (SEAM_NOUN_APPOS {'on' if na_ else 'off'}, SEAM_W115A {'on' if w115_ else 'off'}: {off_})")
-                    break
-                assert any(x.startswith("that ye are more righteous") for x in off_), \
-                    f"calibration: SEAM_OUTER_CONTENT2 - 2 Ne 30:1 must split at '/ that ye are more righteous' with FIX2 off " \
-                    f"(SEAM_NOUN_APPOS {'on' if na_ else 'off'}; the must-not no longer tests the switch: {off_})"
-                OUTER_WHY.clear()
-                on_ = fr_run("2nephi", (30, 1), "oral", "OUTER_CONTENT2", True)
-                assert not any(x.startswith("that ye are more righteous") for x in on_) and any(
-                    k_[0] == "2nephi 30:1" and w_.startswith("SEAM_OUTER_CONTENT2: (i)") for k_, w_ in OUTER_WHY.items()), \
-                    f"calibration: SEAM_OUTER_CONTENT2 - 2 Ne 30:1 must refuse '/ that ye are more righteous' by frame test (i) " \
-                    f"(SEAM_NOUN_APPOS {'on' if na_ else 'off'}, SEAM_W115A {'on' if w115_ else 'off'}: {on_}; {dict(OUTER_WHY)})"
+            for na_ in (False, True):
+                for w115_ in (False, True):
+                    for fj_ in (False, True):
+                        globals()["NOUN_APPOS"], globals()["W115A"], globals()["FJ_SPAN_EXTENT"] = na_, w115_, fj_
+                        st_ = f"SEAM_NOUN_APPOS {na_}, SEAM_W115A {w115_}, SEAM_FJ_SPAN_EXTENT {fj_}"
+                        why_ = oc2_frame_bad(v_, 0, o_, f_)
+                        assert why_ and why_.startswith("(i)") and "'keep'" in why_, \
+                            f"calibration: SEAM_OUTER_CONTENT2 - 2 Ne 30:1 '/ that ye are more righteous' must be refused by " \
+                            f"frame test (i) when the part ends on the except-frame ({st_}: {why_})"
+                        assert oc2_frame_bad(v_, 0, o_, len(al(j_))) is None, \
+                            f"calibration: SEAM_OUTER_CONTENT2 - 2 Ne 30:1: with the frame's head inside the part, frame test " \
+                            f"(i) must not refuse (the test is live; {st_})"
         finally:
-            globals()["NOUN_APPOS"] = was_na_
-            globals()["W115A"] = was_w115_
+            globals()["NOUN_APPOS"], globals()["W115A"], globals()["FJ_SPAN_EXTENT"] = was_
+            globals()["CURRENT_VERSE"] = None
         # the frame-line test on its own: Mosiah 22:15 and 3 Ne 10:18 laid out as one line, the released seam refused by it
         for bk_, cv_, before_ in (("mosiah", (22, 15), "that the people of Limhi"), ("3nephi", (10, 18), "that the people of Nephi")):
             lines_, sents_ = get(bk_, cv_)
@@ -18658,17 +18662,9 @@ def calibrate_than_end_fix(get):
             on_, off_ = lay("3nephi", (11, 40), band, True), lay("3nephi", (11, 40), band, False)
             assert on_[0] == "And whoso shall declare more or less than this, and establish it for my doctrine, the same cometh of evil,", \
                 f"calibration: SEAM_THAN_END_FIX must-find - 3 Ne 11:40 ({band}) keeps the whoso subject whole up to 'the same cometh' ({on_})"
-            if FJ_SPAN_EXTENT and _note_ok("SEAM_FJ_SPAN_EXTENT") and off_[:1] != ["And whoso shall declare more or less than this,"]:
-                # an unshipped batch switch moved the fixture: the whoso topic is a free-choice frame (w137 (b)) whose
-                # span the parse's final punctuation stretched; read from its subtree it joins 'the same cometh' with or
-                # without this switch - a note for atu-method, not a pass (re-key the live test before SEAM_FJ_SPAN_EXTENT
-                # ships; once shipped this check fails the build)
-                print(f"calibration note: SEAM_THAN_END_FIX fixture conflict under SEAM_FJ_SPAN_EXTENT (a finding for "
-                      f"atu-method, not a pass): 3 Ne 11:40 ({band}) no longer breaks inside the subject with SEAM_THAN_END_FIX "
-                      f"off ({off_})")
-            else:
-                assert on_ != off_ and off_[0] == "And whoso shall declare more or less than this,", \
-                    f"calibration: SEAM_THAN_END_FIX - 3 Ne 11:40 ({band}) breaks inside the subject with the switch off (the test is live) ({off_})"
+            # (3 Ne 11:40's live test - the switch off breaks inside the subject - is read at the seam below, not from the
+            # layout: under SEAM_FJ_SPAN_EXTENT the whoso topic is a free-choice frame joined to 'the same cometh' with this
+            # switch off too, so the layout no longer shows the switch; the corpus has no other 'held' site to re-key to)
             on_, off_ = lay("3nephi", (9, 13), band, True), lay("3nephi", (9, 13), band, False)
             assert on_[0] == "O all ye that are spared because ye were more righteous than they, will ye not now return unto me,", \
                 f"calibration: SEAM_THAN_END_FIX must-find - 3 Ne 9:13 ({band}) keeps the address with its clause ({on_})"
@@ -18685,6 +18681,33 @@ def calibrate_than_end_fix(get):
             for bk, cv in (("1nephi", (17, 34)), ("helaman", (13, 26)), ("jacob", (3, 8))):
                 on_, off_ = lay(bk, cv, band, True), lay(bk, cv, band, False)
                 assert on_ == off_, f"calibration: SEAM_THAN_END_FIX must-not - {bk} {cv} ({band}) lays out the same on and off ({on_} / {off_})"
+        # 3 Ne 11:40's live test, at the seam (re-keyed 2026-12-07 for SEAM_FJ_SPAN_EXTENT; the only 'held' site in the
+        # corpus): 'more or less than this, / and establish it' - inside the whoso subject, its verb 'cometh' still to come -
+        # is licensed with the switch off (_END's release) and barred with it on; the same with SEAM_FJ_SPAN_EXTENT off and on
+        l_, s_ = get("3nephi", (11, 40))
+        j_ = " ".join(l_)
+        k_ = j_.index("less than this,") + len("less than this,")
+        ls_ = [j_[:k_], j_[k_:].strip()]
+        globals()["CURRENT_VERSE"] = "3nephi 11:40"
+        v_ = Verse(ls_, s_)
+        a_, b_ = len(al(ls_[0])), len(al(j_))
+        s0_ = next(s for s in s_ if any(v_.off.get(id(t)) == a_ for t in s))
+        i_ = next(int(t.id) for t in s0_ if v_.off.get(id(t)) == a_)
+        fj0_ = FJ_SPAN_EXTENT
+        try:
+            for fj_ in (False, True):
+                globals()["FJ_SPAN_EXTENT"] = fj_
+                globals()["THAN_END_FIX"] = False
+                assert licensed(v_, 0, a_, b_, s0_, i_), \
+                    f"calibration: SEAM_THAN_END_FIX - 3 Ne 11:40 'less than this, / and establish' is released with the " \
+                    f"switch off (the test is live; SEAM_FJ_SPAN_EXTENT {'on' if fj_ else 'off'})"
+                globals()["THAN_END_FIX"] = True
+                assert not licensed(v_, 0, a_, b_, s0_, i_), \
+                    f"calibration: SEAM_THAN_END_FIX must-find - 3 Ne 11:40 'less than this, / and establish' is barred " \
+                    f"(SEAM_FJ_SPAN_EXTENT {'on' if fj_ else 'off'})"
+        finally:
+            globals()["FJ_SPAN_EXTENT"] = fj0_
+            globals()["THAN_END_FIX"] = True
         l_, s_ = get("alma", (56, 47))
         j_ = " ".join(l_)
         k_ = j_.index("than they did upon") + len("than they")
