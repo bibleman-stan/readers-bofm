@@ -15,7 +15,23 @@ Two classifications:
   PASS              — speech-tag already on its own line, preceded by adverbial frame
   POTENTIAL-VIOLATION — speech-tag merged into the adverbial frame line
 
-Exit code: 0 if no POTENTIAL-VIOLATION found, 1 otherwise.
+The frame join (atu-method 1-method/framework.md, quoted verbatim): w106 (f) "(1) **every fronted temporal
+clause joins its main clause below the outer bound, given or new**, a join-default"; w101 (a), FW-KEEP-JD,
+"A fronted conditional, causal, concessive or proportional clause joins its main clause by default, as a
+temporal one does" ... "below the outer bound length never releases it"; w100 (a), after "And it came to
+pass", "any circumstance, phrase or clause, joins the main clause it introduces by default". So, for a line
+that OPENS with such a frame (frame_open: the formula's own circumstance, or a joined subordinator):
+  - merged with its speech act on one line within the outer bound -> not a violation (FRAME-JOIN-EXEMPT;
+    once POTENTIAL-VIOLATION);
+  - alone on the line before the speech tag, the joined line within the bound -> a violation
+    (FRAME-SPLIT-BELOW-BOUND; once PASS);
+  - past the bound -> as before.
+The bound is seam_sim.py's within_bound / line_syllables (35 syllables, the "And it came to pass" frame not
+counted), mirrored in frame_join_bound.py and checked against the engine's source by calibrate(), which runs
+before any count is printed (m23): must-not Mosiah 18:11 as published at 120e969; must-flag Mosiah 18:11
+planted with its frame alone on its line.
+
+Exit code: 0 if no POTENTIAL-VIOLATION / FRAME-SPLIT-BELOW-BOUND found, 1 otherwise.
 
 Usage:
     python3 validate_rule_28_speech_act_after_frame.py
@@ -26,6 +42,36 @@ import argparse
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+# The frame join (w106 (f), w101 (a), w139 (a), w100 (a)) and the outer bound, mirrored from seam_sim.py
+from validators.colometry import frame_join_bound as fjb  # noqa: E402
+
+_PUBLISHED = Path(__file__).resolve().parents[3] / "data" / "text-files" / "v5-published"
+
+# A line that OPENS with a fronted frame the canon joins (ours, the regex form of frame_join_bound's classes):
+# leading connectives, then either the formula ("it came / shall come to pass", optional "that") - its own
+# circumstance, whatever it is (w100 (a)) - or a joined subordinator: temporal (w106 (f)), conditional / causal /
+# concessive (w101 (a)), purpose (w139 (a)). "before" stays out (this checker's own note: nearly always a locative
+# preposition here), "because of" is a phrase, and since / except / unless are not joined (as the engine); "as" is
+# (the engine's _FJ_MARK "as").
+_LEAD = r"(?:(?:and|but|now|thus|yea|behold|for|then|therefore|wherefore|or|nor|o)\b[\s,]*)*"
+_FORMULA = r"it\s+(?:came|shall\s+come|will\s+come)\s+to\s+pass\b[\s,]*(?:that\b[\s,]*)?(?=\w)"
+_JOIN_SUBS = sorted((m for m in fjb.JOIN_MARKS if m != "before"), key=len, reverse=True)
+FRAME_OPEN_RE = re.compile(
+    rf"^\W*{_LEAD}(?:(?P<formula>{_FORMULA})|(?P<sub>(?:{'|'.join(_JOIN_SUBS)})\b(?!\s+of\b)))",
+    re.IGNORECASE,
+)
+
+
+def frame_open(line: str) -> str | None:
+    """The frame type a line opens with (frame_join_bound's classes), else None."""
+    m = FRAME_OPEN_RE.match(line)
+    if not m:
+        return None
+    if m.group("formula"):
+        return "after the formula"
+    return fjb.join_kind(m.group("sub"))
 
 # ---------------------------------------------------------------------------
 # Speech verbs that introduce direct discourse (colon-terminated)
@@ -99,11 +145,15 @@ def is_advcl_frame_line(line: str) -> bool:
     return bool(ADVCL_SUBORDINATORS_RE.search(stripped))
 
 
-def scan_file(path: Path, verbose: bool = False) -> tuple[list[dict], list[dict]]:
+def scan_file(path: Path, verbose: bool = False, exempted: list | None = None) -> tuple[list[dict], list[dict]]:
     """
     Scan one v2-mine file.
 
-    Returns (pass_instances, violations) where each entry is a dict.
+    Returns (pass_instances, violations) where each entry is a dict. exempted collects
+    the merged lines that are a fronted frame joined to its speech act within the outer
+    bound (FRAME-JOIN-EXEMPT, not violations). A PASS whose frame line opens with a
+    joined frame and whose joined line (frame + tag) is within the bound is a violation
+    (kind FRAME-SPLIT-BELOW-BOUND): the frame join broken.
     """
     pass_instances = []
     violations = []
@@ -124,6 +174,14 @@ def scan_file(path: Path, verbose: bool = False) -> tuple[list[dict], list[dict]
         # Example: "And now when Aaron heard this, ..., and he said:"
         # Such a line also matches SPEECH_TAG_LINE_RE, so must be classified
         # here before the PASS branch can fire.
+        # The frame join: a line that opens with a fronted frame and lies within the
+        # outer bound is the frame joined to the clause it opens - no violation.
+        if MERGED_VIOLATION_RE.search(stripped) and stripped.rstrip().endswith(":") \
+                and (kind := frame_open(stripped)) and fjb.within_bound(stripped.split()):
+            if exempted is not None:
+                exempted.append({"file": path.name, "line_num": i + 1, "line": stripped, "kind": kind,
+                                 "syllables": fjb.line_syllables(stripped.split())})
+            continue
         if MERGED_VIOLATION_RE.search(stripped) and stripped.rstrip().endswith(":"):
             violations.append(
                 {
@@ -151,6 +209,25 @@ def scan_file(path: Path, verbose: bool = False) -> tuple[list[dict], list[dict]
 
             if prev_idx >= 0:
                 prev_line = lines[prev_idx].rstrip()
+                joined = f"{prev_line.strip()} {stripped.strip()}"
+                if is_advcl_frame_line(prev_line) and prev_idx == i - 1 and (kind := frame_open(prev_line)) \
+                        and fjb.within_bound(joined.split()):
+                    # The frame alone on its line, the joined line within the bound: the join-default
+                    # broken ("below the outer bound length never releases it").
+                    violations.append(
+                        {
+                            "file": path.name,
+                            "line_num": i + 1,
+                            "line": stripped,
+                            "kind": "FRAME-SPLIT-BELOW-BOUND",
+                            "speech_tag": stripped,
+                            "frame_line": prev_line,
+                            "frame_line_num": prev_idx + 1,
+                            "frame_kind": kind,
+                            "syllables": fjb.line_syllables(joined.split()),
+                        }
+                    )
+                    continue
                 if is_advcl_frame_line(prev_line):
                     pass_instances.append(
                         {
@@ -170,6 +247,66 @@ def scan_file(path: Path, verbose: bool = False) -> tuple[list[dict], list[dict]
     return pass_instances, violations
 
 
+# Calibration (house rule m23: a checker reports only after its calibration passes). Mosiah 18:11's first line
+# as published at 120e969 (FRAME_JOIN v2's release; Stan's test passage), planted verbatim so the calibration
+# does not move when the edition does. (verse, first line(s), want, why)
+CALIB_BOOK = "08-mosiah-2020-sb-v5.txt"
+CALIB_CASES = [
+    ("18:11", ["And now when the people had heard these words, they clapped their hands for joy, and exclaimed:"],
+     "exempt", "must-not: Mosiah 18:11's when-frame joined to its clause within the bound (w106 (f))"),
+    ("18:11", ["And now when the people had heard these words,", "they clapped their hands for joy, and exclaimed:"],
+     "violation", "must-flag: the same frame alone on its line, the joined line within the bound"),
+]
+
+
+def calibrate() -> list[str]:
+    """Print each check; return the failures (empty = pass)."""
+    import tempfile
+    fails = []
+    for check, ok, detail in fjb.engine_check():
+        print(f"calibration: {check} -> {'OK' if ok else 'FAIL'}" + (f" ({detail})" if detail and not ok else ""))
+        if not ok:
+            fails.append(check)
+    if fails:
+        return fails
+    lines = (_PUBLISHED / CALIB_BOOK).read_text(encoding="utf-8").splitlines()
+    with tempfile.TemporaryDirectory() as td:
+        for n, (verse, first, want, why) in enumerate(CALIB_CASES):
+            planted = fjb.plant_first_line(lines, verse, first)
+            if planted is None:
+                fails.append(f"Mosiah {verse}: could not plant")
+                print(f"calibration: {why}: Mosiah {verse} plant FAILED")
+                continue
+            p = Path(td) / f"{n}-{CALIB_BOOK}"
+            p.write_text("\n".join(planted) + "\n", encoding="utf-8")
+            ex: list = []
+            ps, vs = scan_file(p, exempted=ex)
+            in_v = lambda r: fjb.verse_of_line(p, r["line_num"]) == verse
+            got_v, got_x, got_p = [r for r in vs if in_v(r)], [r for r in ex if in_v(r)], [r for r in ps if in_v(r)]
+            if want == "exempt":
+                ok = bool(got_x) and not got_v
+            else:
+                ok = any(r.get("kind") == "FRAME-SPLIT-BELOW-BOUND" for r in got_v) and not got_x
+            detail = (f"violations {[r.get('kind', 'POTENTIAL-VIOLATION') for r in got_v]}, exempt {len(got_x)}, "
+                      f"pass {len(got_p)}" + (f", joined line {(got_x or got_v)[0].get('syllables')} syllables"
+                                              if (got_x or got_v) else ""))
+            print(f"calibration: {why}: Mosiah {verse} -> {detail} -> {'OK' if ok else 'FAIL'}")
+            if not ok:
+                fails.append(f"{why} (Mosiah {verse})")
+    # the opener reads the canon's classes and nothing else (ours): a must-find per class, a must-not per exclusion
+    for line, want in (("And it came to pass that after Aaron had expounded these things unto him,", "after the formula"),
+                       ("Now when our hearts were depressed,", "temporal"), ("for because they yield unto the devil,", "causal"),
+                       ("And because of their iniquity,", None), ("As I was journeying to see a very near kindred,", "as"),
+                       ("And unless ye repent,", None),
+                       ("And since he had said this,", None), ("And before the king,", None)):
+        got = frame_open(line)
+        ok = got == want
+        print(f"calibration: frame opener {line!r} -> {got} (want {want}) -> {'OK' if ok else 'FAIL'}")
+        if not ok:
+            fails.append(f"frame opener {line!r}")
+    return fails
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verbose", "-v", action="store_true", help="Show each match as found")
@@ -178,7 +315,15 @@ def main():
         default="data/text-files/v5-published",
         help="Directory containing v2-mine canonical files",
     )
+    parser.add_argument("--calibrate", action="store_true", help="run the calibration only; exit 1 on failure")
     args = parser.parse_args()
+
+    # m23: no count is printed unless the calibration passes (run_all then reads no RESULT
+    # line and reports PARSE-FAIL)
+    fails = calibrate()
+    print("calibration:", "PASS" if not fails else "FAIL - " + "; ".join(fails))
+    if fails or args.calibrate:
+        sys.exit(1 if fails else 0)
 
     v2_dir = Path(args.v2_dir)
     if not v2_dir.exists():
@@ -187,10 +332,11 @@ def main():
 
     all_pass: list[dict] = []
     all_violations: list[dict] = []
+    all_exempt: list[dict] = []
 
     files = sorted(v2_dir.glob("*-v5.txt"))
     for path in files:
-        p, v = scan_file(path, verbose=args.verbose)
+        p, v = scan_file(path, verbose=args.verbose, exempted=all_exempt)
         all_pass.extend(p)
         all_violations.extend(v)
 
@@ -224,6 +370,9 @@ def main():
 
     total_speech_tags_all = len(all_pass) + len(all_violations) + bare_speech_tags
 
+    merged = [v for v in all_violations if v.get("kind") != "FRAME-SPLIT-BELOW-BOUND"]
+    split = [v for v in all_violations if v.get("kind") == "FRAME-SPLIT-BELOW-BOUND"]
+
     print()
     print("Rule 28 (Speech-Act Announcement After Frame) — BofM v2-mine corpus")
     print("=" * 72)
@@ -231,20 +380,43 @@ def main():
     print(f"Total speech-tag+colon instances:  {total_speech_tags_all}")
     print(f"  With preceding adverbial frame:  {total_with_frame}")
     print(f"    [PASS]:               {len(all_pass):4d}  (already split — speech-tag on own line)")
-    print(f"    [POTENTIAL-VIOLATION]:{len(all_violations):4d}  (currently merged — should split)")
+    print(f"    [POTENTIAL-VIOLATION]:{len(merged):4d}  (currently merged, past the bound or no joined frame)")
+    print(f"    [FRAME-SPLIT-BELOW-BOUND]:{len(split):4d}  (a fronted frame alone on its line, joined within the bound)")
+    print(f"    [FRAME-JOIN-EXEMPT]:{len(all_exempt):4d}  (a fronted frame joined within the bound - not violations)")
     print(f"  Without preceding frame:{bare_speech_tags:4d}  (not Rule 28 territory)")
     print()
 
-    if all_violations:
+    if merged:
         print("POTENTIAL-VIOLATION instances:")
         print("-" * 72)
-        for v in all_violations:
+        for v in merged:
             print(f"  [{v['file']}:{v['line_num']}]")
             print(f"    {v['line']}")
         print()
     else:
         print("POTENTIAL-VIOLATION instances: none found.")
         print()
+
+    if split:
+        print("FRAME-SPLIT-BELOW-BOUND instances (w106 (f) / w101 (a): the frame alone on its line):")
+        print("-" * 72)
+        for p in split:
+            print(f"  [{p['file']}:{p['frame_line_num']}/{p['line_num']}]")
+            print(f"    frame:  {p['frame_line']}")
+            print(f"    tag:    {p['speech_tag']}")
+            print(f"    joined: {p['frame_kind']}, {p['syllables']} syllables <= {fjb.W102_SYL}")
+        print()
+
+    # not violations: printed so a set-diff names where each went (violation_diff reads EXEMPT as PASS-type)
+    print("FRAME-JOIN-EXEMPT instances (a fronted frame joined to its speech act, within the bound):")
+    print("-" * 72)
+    for v in all_exempt:
+        print(f"  [{v['file']}:{v['line_num']}]")
+        print(f"    {v['line']}")
+        print(f"    joined: {v['kind']}, {v['syllables']} syllables <= {fjb.W102_SYL}")
+    if not all_exempt:
+        print("  (none)")
+    print()
 
     print("PASS instances (sample, first 10):")
     print("-" * 72)
