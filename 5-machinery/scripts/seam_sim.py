@@ -2207,9 +2207,20 @@ def grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         # SEAM_COMPARATIVE_THAN_END: after "than" the pronoun is a subject only when its verb is still to come ("than they /
         # did upon their lives", Alma 56:47); a than-term whose head is on the line before is complete ("more numerous than
         # they, / and except they should cleave", Hel 4:25) - read from the tree, not the word
-        if COMPARATIVE_THAN and COMPARATIVE_THAN_END and (w1[-2].form or "").lower() == "than" \
+        end_ok_ = COMPARATIVE_THAN and COMPARATIVE_THAN_END and (w1[-2].form or "").lower() == "than" \
                 and str(lastw.id).isdigit() and by.get(int(lastw.id)) is lastw and not (lastw.deprel or "").startswith(("nsubj", "expl")) \
-                and lastw.head and int(lastw.head) < i:
+                and lastw.head and int(lastw.head) < i
+        # SEAM_THAN_END_FIX (1): a than-term that ends a subject, a topic or an address whose verb is still to come is not
+        # complete - the bar holds ("whoso shall declare more or less than this, / and establish it", 3 Ne 11:40; "O all ye
+        # that are spared because ye were more righteous than they, / will ye", 3 Ne 9:13)
+        arg_ = than_end_open_arg(lastw, by, i) if end_ok_ and THAN_END_FIX else None
+        if arg_ is not None:
+            THAN_END_FIX_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                                  " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4]),
+                                  "held", f"{(arg_.deprel or '').split(':')[0]} '{arg_.form}'"))
+            return ("[ruling m105, FW-ADDRESS: SEAM_THAN_END_FIX] the than-term ends inside a subject, topic or address whose "
+                    "verb is still to come (whoso shall declare more or less than this, / and establish it)")
+        if end_ok_:
             COMPARATIVE_THAN_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
                                       " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4]),
                                       "end", "than-term complete"))
@@ -6743,6 +6754,17 @@ def score(v, a, o, b, tys, s, i):
                 BAR_ADDRESS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "bare topic", " ".join(x.form for x in w1[-4:]),
                                      " ".join(x.form for x in w2[:4])))
                 return None, 0, ["[w128 (ii), m105] a bare topic never ends a line alone: it stays with its resumption (And the Lamanites, / thus seeing)"]
+    # SEAM_THAN_END_FIX (2), FW-ADDRESS: an address that carries a clause stays with the clause it opens - the line before
+    # the seam is never only that address or a piece of it ("O all ye that are spared / because ye were more righteous than
+    # they, will ye", 3 Ne 9:13)
+    if THAN_END_FIX:
+        vt_ = than_end_address_side(w1, v, o)
+        if vt_ is not None:
+            THAN_END_FIX_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                                  " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4]),
+                                  "address", f"vocative '{vt_.form}'"))
+            return None, 0, ["[FW-ADDRESS: SEAM_THAN_END_FIX] an address that carries a clause stays with the clause it opens "
+                             "(O all ye that are spared / because ye were more righteous than they, will ye)"]
     # w79 (1) (part conj): a lone conjunct opening its clause joins the line it opens - a ruled [ours] bar on a closed
     # per-corpus list (w79; Chafe-1994 pp.63-64, such markers "may also be expressed as parts of larger units"). The
     # list: the conjunctive adverbs the corpus run found standing alone (lone-words, SEAM_LONE_WORD), and no other word.
@@ -9593,6 +9615,78 @@ def aside_stranded_join(lines, sents):
 COMPARATIVE_THAN = True   # shipped fe687d7; flag retired (release train sec. 4) - its calibration still toggles this global
 COMPARATIVE_THAN_END = True   # shipped on with it (fe687d7); retired with it - its calibration toggles this global
 COMPARATIVE_THAN_LOG = set()      # (verse, band, "… / …", "input" | "seam" | "end", (a) | (b) | (c) | "than-term complete")
+# SEAM_THAN_END_FIX (default off; class THAN_END_SIDE_EFFECTS, atu-method gates sec. 40, 1b87240, 2-evidence/
+# bofm-gates-2026-12-05.md l.625-628). SEAM_COMPARATIVE_THAN_END releases the "save it / were" bar after "than" wherever the
+# pronoun is the than-term and its head is on the line before. Probed 2026-12-06 (the engine, _END on vs off): at 3 Ne 11:40 it
+# releases "more or less than this, / and establish it for my doctrine" - "this" is complete as a than-term, but it ends the
+# first member of the whoso free relative, the dislocated subject resumed by "the same cometh" - a break inside a subject
+# whose verb is still to come (m105, m40); at 3 Ne 9:13 it releases "more righteous than they, / will ye not" - "they" ends
+# the address "O all ye that are spared because …" (the vocative of "return"), which then stands as a line by itself
+# (FW-ADDRESS). With the release withheld, 3 Ne 9:13's joined 33-word line falls to "O all ye that are spared / because ye
+# were …": a cut inside the same address, which the l.76 bar (G1) does not read, because _address_like stops at a clause hung
+# under an address. Under the switch, from the tree only (no punctuation, no verse list):
+#   (1) the release is withheld when the than-term ends inside a subject, a dislocated topic or a vocative (nsubj / csubj /
+#       dislocated / vocative) that stands before the break while its head - the verb it waits for - comes after it; the seam
+#       stays barred (m105: a subject never ends a line alone; m40: no break inside a subject whose verb is still to come;
+#       FW-ADDRESS). Hel 4:25 / 1 Ne 17:34 / Jacob 3:8 / 3 Ne 7:18 end their than-term in a clause whose head is on the line
+#       before, and keep the release; Alma 56:47's "than they / did" (the pronoun is the subject) is barred as before;
+#   (2) FW-ADDRESS for an address that carries a clause and opens the clause it addresses (the vocative before its head, the
+#       head past the seam): the line before the seam is never only that address or a piece of it - every word inside the
+#       vocative's own phrase, its relative or adverbial clauses included, with nothing else but address words (O, a
+#       conjunct, an interjection): "it stays … on the clause it opens … Inside a longer turn the address stays with its
+#       clause … A single address still does not stand alone." Not a trailing address (its clause is on the line before; a
+#       relative on it keeps its own seam: "stand up, O Jerusalem, / which hast drunk", 2 Ne 8:17), not a multi-member
+#       address (a vocative with an appos / conj member: w115 (c2) may split it between its members), not a whole-turn
+#       address (m33, _whole_sentence), not a dislocated topic (2 Ne 27:1's relative under a topic is no address).
+# Not this class: 3 Ne 7:18's "for so great was his faith on the Lord Jesus Christ / that angels did minister unto him daily"
+# (read-aloud) is cut with _END on AND off - the 17-word line's length cost overcomes W156_W there; that is the owed class
+# W156_BREAK_BELOW_BOUND (gates sec. 15; the verse is held for it), not a side effect of the second half.
+THAN_END_FIX = os.environ.get("SEAM_THAN_END_FIX", "0") == "1"
+THAN_END_FIX_LOG = set()   # (verse, band, "… / …", "held" | "address", what held it)
+_THAN_END_ARG = ("nsubj", "csubj", "dislocated", "vocative")
+
+
+def than_end_open_arg(x, by, i):
+    """SEAM_THAN_END_FIX (1): the subject, dislocated topic or vocative that holds the than-term x (x itself or an ancestor)
+    and stands before the break at token i while its head comes after it - the nominal still waiting for its verb - or None."""
+    seen, a = set(), x
+    while a is not None and int(a.id) not in seen:
+        seen.add(int(a.id))
+        if int(a.id) < i and (a.deprel or "").split(":")[0] in _THAN_END_ARG and a.head and int(a.head) >= i:
+            return a
+        a = by.get(int(a.head)) if a.head and int(a.head) in by else None
+    return None
+
+
+def than_end_address_side(side, v, o):
+    """SEAM_THAN_END_FIX (2), FW-ADDRESS: the vocative whose own phrase holds every word of the side before the seam at o
+    (punctuation dropped), with at least one word of a clause hung under it and nothing else but address words, and which
+    OPENS its clause - the vocative stands before its head, and the head is past the seam - or None. A trailing address
+    ("stand up, O Jerusalem, / which hast drunk", 2 Ne 8:17) is not read: its clause is already on the line before, and
+    a relative on it is its own seam (FW-SEAM-SC)."""
+    if not side:
+        return None
+    by_, kids_ = _addr_tree(side[0], v)
+    if by_ is None or any(by_.get(int(x.id)) is not x for x in side if str(x.id).isdigit()) \
+            or not all(str(x.id).isdigit() for x in side):
+        return None
+    ids_ = {int(x.id) for x in side}
+    for vk, vt in by_.items():
+        if (vt.deprel or "").split(":")[0] != "vocative" or not _addr_phrase_ok(vt, by_, kids_):
+            continue
+        hd_ = by_.get(int(vt.head)) if vt.head and str(vt.head).isdigit() else None
+        if hd_ is None or int(vt.head) < vk or v.off.get(id(hd_), -1) < o:
+            continue                                  # not an address that opens a clause past the seam
+        if any((by_[c].deprel or "").split(":")[0] in ("appos", "conj") for c in kids_.get(vk, [])):
+            continue                                  # w115 (c2): a multi-member address may split between its members
+        sub_ = _sub_ids(vk, kids_)
+        inner_ = ids_ & sub_
+        if not inner_ or not all(k in sub_ or _addr_word(by_[k], v) for k in ids_):
+            continue
+        # a clause hung under the address has a word on the side (else the side is G1's: every word address-like)
+        if any(by_[k].upos in ("VERB", "AUX") or not _addr_word(by_[k], v) for k in inner_) and not _whole_sentence(side, v):
+            return vt
+    return None
 
 
 def comparative_than_reason(w1, w2, by_of):
@@ -15490,6 +15584,8 @@ def calibrate_new(get):
             f"calibration: SEAM_ASIDE_STRANDED - 1 Ne 12:1 (oral) must keep its break before the aside ({out_})"
     if COMPARATIVE_THAN:
         calibrate_comparative_than(get)
+    if THAN_END_FIX:
+        calibrate_than_end_fix(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -17999,6 +18095,68 @@ def calibrate_comparative_than(get):
              if COMPARATIVE_THAN_END else " (SEAM_COMPARATIVE_THAN_END off)"))
 
 
+def calibrate_than_end_fix(get):
+    """m23 for SEAM_THAN_END_FIX (class THAN_END_SIDE_EFFECTS, atu-method gates sec. 40). Must-finds, both bands, live (each
+    lays out otherwise with the switch off): 3 Ne 11:40 keeps the whoso subject whole up to its verb ("And whoso shall
+    declare more or less than this, and establish it for my doctrine, the same cometh of evil," - no break inside it, m105);
+    3 Ne 9:13 keeps the address with its clause and "than they" with its comparative ("O all ye that are spared because ye
+    were more righteous than they, will ye not now return unto me,", FW-ADDRESS + FW-BAR-CORREL). 3 Ne 7:18 is laid out the
+    same on and off: its read-aloud "so great … / that angels" cut is W156_BREAK_BELOW_BOUND's, made with _END off too (the
+    than-term there ends a because-clause whose head is on the line before). Must-nots: Hel 4:25 still closes after "…exceedingly
+    more numerous than they," with the except-frame joined to its clause, both bands; Alma 56:47 "than they / did upon their
+    lives" stays barred; 1 Ne 17:34, Hel 13:26 and Jacob 3:8 lay out the same on and off, both bands."""
+    def lay(bk, cv, band, on):
+        globals()["THAN_END_FIX"] = on
+        globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+        try:
+            l_, s_ = get(bk, cv)
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]]
+        finally:
+            globals()["THAN_END_FIX"] = True
+            globals()["CURRENT_VERSE"] = None
+    try:
+        for band in BANDS:
+            on_, off_ = lay("3nephi", (11, 40), band, True), lay("3nephi", (11, 40), band, False)
+            assert on_[0] == "And whoso shall declare more or less than this, and establish it for my doctrine, the same cometh of evil,", \
+                f"calibration: SEAM_THAN_END_FIX must-find - 3 Ne 11:40 ({band}) keeps the whoso subject whole up to 'the same cometh' ({on_})"
+            assert on_ != off_ and off_[0] == "And whoso shall declare more or less than this,", \
+                f"calibration: SEAM_THAN_END_FIX - 3 Ne 11:40 ({band}) breaks inside the subject with the switch off (the test is live) ({off_})"
+            on_, off_ = lay("3nephi", (9, 13), band, True), lay("3nephi", (9, 13), band, False)
+            assert on_[0] == "O all ye that are spared because ye were more righteous than they, will ye not now return unto me,", \
+                f"calibration: SEAM_THAN_END_FIX must-find - 3 Ne 9:13 ({band}) keeps the address with its clause ({on_})"
+            assert on_ != off_ and off_[0] == "O all ye that are spared because ye were more righteous than they,", \
+                f"calibration: SEAM_THAN_END_FIX - 3 Ne 9:13 ({band}) leaves the address alone with the switch off (the test is live) ({off_})"
+            on_, off_ = lay("3nephi", (7, 18), band, True), lay("3nephi", (7, 18), band, False)
+            assert on_ == off_ and "even because he had greater power than they," in on_, \
+                f"calibration: SEAM_THAN_END_FIX - 3 Ne 7:18 ({band}) lays out the same on and off ({on_} / {off_})"
+            want_ = ["and they saw that the Lamanites were exceedingly more numerous than they,",
+                     "and except they should cleave unto the Lord their God they must unavoidably perish."]
+            out_ = lay("helaman", (4, 25), band, True)
+            assert out_[-2:] == want_, \
+                f"calibration: SEAM_THAN_END_FIX must-not - Hel 4:25 ({band}) still closes after 'than they,' ({out_})"
+            for bk, cv in (("1nephi", (17, 34)), ("helaman", (13, 26)), ("jacob", (3, 8))):
+                on_, off_ = lay(bk, cv, band, True), lay(bk, cv, band, False)
+                assert on_ == off_, f"calibration: SEAM_THAN_END_FIX must-not - {bk} {cv} ({band}) lays out the same on and off ({on_} / {off_})"
+        l_, s_ = get("alma", (56, 47))
+        j_ = " ".join(l_)
+        k_ = j_.index("than they did upon") + len("than they")
+        ls_ = [j_[:k_], j_[k_:].strip()]
+        v_ = Verse(ls_, s_)
+        a_, b_ = len(al(ls_[0])), len(al(j_))
+        s0_ = next(s for s in s_ if any(v_.off.get(id(t)) == a_ for t in s))
+        i_ = next(int(t.id) for t in s0_ if v_.off.get(id(t)) == a_)
+        assert not licensed(v_, 0, a_, b_, s0_, i_), \
+            "calibration: SEAM_THAN_END_FIX must-not - Alma 56:47 'than they / did upon their lives' stays barred"
+    finally:
+        globals()["THAN_END_FIX"] = True
+        globals()["CURRENT_VERSE"] = None
+    THAN_END_FIX_LOG.clear()
+    print("calibration: SEAM_THAN_END_FIX passed - must-find 3 Ne 11:40 (the whoso subject whole to its verb) and 3 Ne 9:13 "
+          "(the address with its clause, 'than they' with its comparative), both bands, live with the switch off; 3 Ne 7:18 "
+          "the same on and off (its so … that cut is W156_BREAK_BELOW_BOUND's); must-not Hel 4:25 'than they, / and except', "
+          "Alma 56:47 'than they / did', 1 Ne 17:34, Hel 13:26, Jacob 3:8 the same on and off")
+
+
 def calibrate_w181(get, run, site_at):
     """m23 for SEAM_W181 (w181 (a); FW-KEEP-JD). Must-finds: a fronted finite except / unless / save frame is a frame seam
     with its main clause, read as conditional, and joins it below the bound (past it the verse goes to review, its layout
@@ -18180,7 +18338,7 @@ def _batch_on():
     guard's frozen fixtures were derived without them)"""
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
-                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN")) if globals().get(f)]
+                           ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX")) if globals().get(f)]
 
 
 def _guard_check(ok, msg):
@@ -18457,7 +18615,7 @@ def main():
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
@@ -18741,6 +18899,12 @@ def main():
         print(f"SEAM_COMPARATIVE_THAN: {sum(r[3] == 'input' for r in rows)} input breaks joined, {sum(r[3] == 'seam' for r in rows)} "
               f"engine seams read (barred by grammar_bar's than bar either way), in {len({r[0] for r in rows})} verses "
               f"(comparative-than.txt; the run diff is the count of record)")
+    if THAN_END_FIX:
+        rows = sorted({r for r in THAN_END_FIX_LOG if r[0]}, key=str)
+        (out_dir / "than-end-fix.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_THAN_END_FIX: {sum(r[3] == 'held' for r in rows)} than-term releases withheld (inside a subject, topic or "
+              f"address whose verb is still to come), {sum(r[3] == 'address' for r in rows)} seams barred by the address bar "
+              f"(candidates, taken or not), in {len({r[0] for r in rows})} verses (than-end-fix.txt; the run diff is the count of record)")
     if OUTER_CONTENT:
         rows = sorted({r for r in OUTER_CONTENT_LOG if r[0]}, key=str)
         (out_dir / "outer-content.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
