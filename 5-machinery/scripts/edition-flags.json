@@ -1,6 +1,8 @@
 {
   "about": "The switches the published edition ships with (edition_flags.py). Every switch shipped through 2026-12-06 is retired (release train l.34): its shipped value is now a constant in the engine and its environment flag is deleted; 'retired' lists them. A new switch ships here until its retirement. Earlier history: git log of this file. ",
-  "flags": {},
+  "flags": {
+    "SEAM_W174_AMEN_JOIN": "1"
+  },
   "holds": {
     "2nephi 24:16": "SEAM_BARE_AUX: only Mosiah 20:1, Hel 2:8, Moroni 6:9 were cleared (atu-method 2026-12-03 20:41); held at published lines",
     "helaman 15:12": "SEAM_BARE_AUX: only Mosiah 20:1, Hel 2:8, Moroni 6:9 were cleared (atu-method 2026-12-03 20:41); held at published lines",
