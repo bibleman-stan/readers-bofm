@@ -130,6 +130,18 @@ def is_pseudo_pair(sent: Sentence, a: Token, b: Token) -> bool:
     return all(t.upos == "PUNCT" for t in sent.tokens if a.id < t.id < cc[0].id)
 
 
+# m37 (c) (canon 2.1; atu-method 2026-12-10, Hel 15:12 "shall be driven ... and be hunted"): coordinated verbs under one shared
+# modal, with a BARE member (nothing of its own but its coordinator and auxiliaries), stay on one line - the split is not asked.
+MODALS = frozenset({"shall", "will", "may", "might", "can", "could", "should", "would", "must"})
+OWN_DEPS = ("obj", "iobj", "obl", "ccomp", "xcomp", "advcl", "advmod", "nsubj", "csubj")
+
+
+def shared_modal_bare(sent: Sentence, head: Token, member: Token) -> bool:
+    modal = lambda x: any((a.lemma or "").lower() in MODALS for a in sent.aux_of(x))
+    bare = not any((d.deprel or "").split(":")[0] in OWN_DEPS for d in sent.tokens if d.head == member.id)
+    return modal(head) and not modal(member) and bare
+
+
 BOOKS = [
     "1nephi", "2nephi", "jacob", "enos", "jarom", "omni",
     "words-of-mormon", "mosiah", "alma", "helaman",
@@ -343,6 +355,12 @@ def scan_book(book_id: str) -> tuple[list[dict], list[dict]]:
                     later = shared_sorted[1:]
                     split_before = later[0]
 
+                if shared_modal_bare(sent, head, split_before):
+                    review.append({"book": book_id, "sent_id": sent.sent_id, "head_form": head.form, "head_lemma": head.lemma,
+                                   "shared_line": ln, "shared_tokens": [(x.form, x.lemma) for x in shared_sorted],
+                                   "skip_reason": "m37c-shared-modal-bare-member", "v2_path": str(v2_path)})
+                    break
+
                 # Find the cc token (the "and"/"or"/"nor") that introduces
                 # split_before in the chain — this is where the line break
                 # should go (per Rule 9: split BEFORE conjunction so it leads
@@ -394,12 +412,28 @@ def calibrate_pseudo_pair() -> None:
         raise SystemExit("CALIBRATION FAILED - Alma 30:20 'bound ... and carried' read as a pseudo pair (must-find)")
 
 
+def calibrate_shared_modal() -> None:
+    """m23: Hel 15:12 'be hunted' (shared 'shall', bare) must be protected; Alma 30:20 'carried him' must not be."""
+    def case(book, has, head_form, member_form):
+        for sent in load_conllu(book_paths(book)[1]):
+            if has in sent.text:
+                h = next(x for x in sent.tokens if x.form == head_form)
+                m = next(x for x in sent.tokens if x.form == member_form and x.id > h.id)
+                return shared_modal_bare(sent, h, m)
+        raise SystemExit(f"CALIBRATION FAILED - {book}: sentence with {has!r} not found")
+    if not case("helaman", "be driven to and fro upon the face of the earth, and be hunted", "driven", "hunted"):
+        raise SystemExit("CALIBRATION FAILED - Hel 15:12 'be hunted' under 'shall' is not protected (must-pass)")
+    if case("alma", "bound him, and carried him before Ammon", "took", "carried"):
+        raise SystemExit("CALIBRATION FAILED - Alma 30:20 'carried him' read as a protected bare member (must-find)")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--book")
     ap.add_argument("--verbose", "-v", action="store_true")
     args = ap.parse_args()
     calibrate_pseudo_pair()
+    calibrate_shared_modal()
 
     book_ids = [args.book] if args.book else BOOKS
     all_findings: list[dict] = []

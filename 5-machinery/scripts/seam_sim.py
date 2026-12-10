@@ -8361,7 +8361,7 @@ W135_PAST = False         # split_line sets it while scoring a line past the out
 #      is a relative on the infinitive's own object. Under the switch a conjunct that is a clause of its own (a subject of
 #      its own) is no member of the purpose series, and a relative on a noun inside the infinitive's phrase is the
 #      infinitive's own words ("nothing is cut inside a constituent"). Which sites R7 tests is unchanged (its motion list).
-W135_BELOW = os.environ.get("SEAM_W135_BELOW_BOUND", "0") == "1"
+W135_BELOW = True   # shipped b578936; flag retired (release train sec. 4) - its calibration toggles this global
 W135_BELOW_LOG = set()    # (verse, band, where, what, detail): a seam or site the switch read differently
 # SEAM_A21_NEG_SCOPE (default off; atu-method gates sec. 37 Q2, ledger A21_NEG_SCOPE; readers-bofm a21: "Never split inside
 # the scope of a negation"; both lenses read the scope as the negated predicate's subtree): a seam carrying a21's purpose
@@ -8378,7 +8378,7 @@ W135_BELOW_LOG = set()    # (verse, band, where, what, detail): a seam or site t
 # and a save / except clause on the path up to the negator (Alma 61:9 "save only to retain … that I may preserve"); Mormon
 # 5:11 "had not repented that they might have been clasped" stays in. Past the
 # outer bound (the forced split) FW-SIZE-OUTER governs and the switch does nothing (reported, not ruled). Tree only.
-A21_NEG = os.environ.get("SEAM_A21_NEG_SCOPE", "0") == "1"
+A21_NEG = True   # shipped b578936; flag retired (release train sec. 4) - its calibration toggles this global
 A21_NEG_LOG = set()       # (verse, band, "… / …" at the seam, negated predicate, purpose head, what held)
 A21_NEG_TAG = "A21_NEG_SCOPE"
 
@@ -12640,7 +12640,7 @@ def repair_malformed_lemmas(sent):
     return n
 
 
-INV_COP = os.environ.get("SEAM_INV_COP", "0") == "1"   # l.60: a fronted predicate is not cut from its inverted copula
+INV_COP = True   # shipped b578936; flag retired (release train sec. 4) - its calibration toggles this global   # l.60: a fronted predicate is not cut from its inverted copula
 DO_AS = True   # Stan on 1 Ne 2:3: "did / as the Lord commanded" is no seam
 PREP_MANIFEST = os.environ.get("SEAM_PREP_MANIFEST", "0") == "1"
 if PREP_MANIFEST:

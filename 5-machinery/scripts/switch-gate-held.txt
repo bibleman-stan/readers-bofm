@@ -303,7 +303,6 @@ alma 21:1
 alma 21:21
 alma 21:22
 alma 22:13
-alma 22:18
 alma 22:19
 alma 22:22
 alma 22:27
@@ -572,7 +571,6 @@ helaman 14:16
 helaman 14:26
 helaman 15:10
 helaman 15:11
-helaman 15:12
 helaman 15:13
 helaman 15:17
 helaman 16:15
@@ -916,3 +914,4 @@ helaman 12:21
 mormon 8:14
 3nephi 12:22
 2nephi 6:9
+2nephi 26:15
