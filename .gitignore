@@ -111,3 +111,6 @@ data/text-files/v1-clauses/
 
 # June 2026 lever-2 rollback copies of v0-cache - superseded by the 2026-11-30 tree repair; kept locally, never tracked
 data/parses/v0-cache.lever2-*-bak/
+
+# m149: Stan's hand-editing copy of the published text (only sync_v6 writes here)
+6-stan-edits/
