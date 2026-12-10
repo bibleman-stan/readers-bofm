@@ -379,6 +379,14 @@ def main():
                 print(w.stdout[-2000:], w.stderr[-3000:])
                 sys.exit("w218 step failed: nothing written")
             print(w.stdout.strip().splitlines()[-1])
+        # lists two items to a line (Stan 2026-12-10): after w218; skips pinned and review-rejected verses itself
+        if shipped.get("SEAM_SERIES_IN_TWOS") == "1" or "SEAM_SERIES_IN_TWOS" in _retired:
+            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/series_groups.py"), "--apply-folder", str(oral)],
+                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
+            if w.returncode != 0:
+                print(w.stdout[-2000:], w.stderr[-3000:])
+                sys.exit("series-in-twos step failed: nothing written")
+            print(w.stdout.strip().splitlines()[-1])
         bad, lines_old, lines_new = 0, 0, 0
         for f in sorted(ASSEMBLED.glob("*-v5.txt")):
             A, B = blocks(f.read_text(encoding="utf-8")), blocks((oral / f.name).read_text(encoding="utf-8"))

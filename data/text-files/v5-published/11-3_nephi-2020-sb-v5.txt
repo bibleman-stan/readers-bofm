@@ -415,8 +415,9 @@ therefore as the Lord liveth, if we do this he will deliver them into our hands.
 
 3:22
 And it came to pass in the seventeenth year, in the latter end of the year, the proclamation of Lachoneus had gone forth throughout all the face of the land,
-and they had taken their horses,
-and their chariots, and their cattle, and all their flocks, and their herds, and their grain, and all their substance,
+and they had taken their horses, and their chariots,
+and their cattle, and all their flocks, and their herds,
+and their grain, and all their substance,
 and did march forth by thousands and by tens of thousands,
 until they had all gone forth to the place which had been appointed that they should gather themselves together,
 to defend themselves against their enemies.
@@ -768,7 +769,8 @@ shall it be. Amen.
 
 6:1
 And now it came to pass that the people of the Nephites did all return to their own lands in the twenty and sixth year,
-every man, with his family, his flocks and his herds, his horses and his cattle,
+every man, with his family, his flocks and his herds,
+his horses and his cattle,
 and all things whatsoever did belong unto them.
 
 6:2
@@ -1127,7 +1129,8 @@ And there was a great and terrible destruction in the land southward.
 
 8:12
 But behold, there was a more great and terrible destruction in the land northward;
-for behold, the whole face of the land was changed, because of the tempest and the whirlwinds, and the thunderings and the lightnings,
+for behold, the whole face of the land was changed, because of the tempest and the whirlwinds,
+and the thunderings and the lightnings,
 and the exceedingly great quaking of the whole earth;
 
 8:13
@@ -1164,7 +1167,9 @@ they were broken up upon the face of the whole earth,
 insomuch that they were found in broken fragments, and in seams and in cracks, upon all the face of the land.
 
 8:19
-And it came to pass that when the thunderings, and the lightnings, and the storm, and the tempest, and the quakings of the earth did cease--
+And it came to pass that when the thunderings, and the lightnings,
+and the storm, and the tempest,
+and the quakings of the earth did cease--
 for behold, they did last for about the space of three hours;
 and it was said by some that the time was greater;
 nevertheless, all these great and terrible things were done in about the space of three hours
@@ -1230,14 +1235,14 @@ And behold, the city of Gilgal have I caused to be sunk,
 and the inhabitants thereof to be buried up in the depths of the earth;
 
 9:7
-Yea, and the city of Onihah and the inhabitants thereof, and the city of Mocum and the inhabitants thereof,
+Yea, and the city of Onihah and the inhabitants thereof,
+and the city of Mocum and the inhabitants thereof,
 and the city of Jerusalem and the inhabitants thereof; and waters have I caused to come up in the stead thereof,
 to hide their wickedness and abominations from before my face,
 that the blood of the prophets and the saints shall not come up any more unto me against them.
 
 9:8
-And behold, the city of Gadiandi,
-and the city of Gadiomnah,
+And behold, the city of Gadiandi, and the city of Gadiomnah,
 and the city of Jacob, and the city of Gimgimno, all these have I caused to be sunk,
 and made hills and valleys in the places thereof;
 and the inhabitants thereof have I buried up in the depths of the earth,
@@ -1408,7 +1413,9 @@ neither were they overpowered by the vapor of smoke and of darkness.
 And now, whoso readeth,
 let him understand; he that hath the scriptures,
 let him search them,
-and see and behold if all these deaths and destructions by fire, and by smoke, and by tempests, and by whirlwinds, and by the opening of the earth to receive them,
+and see and behold if all these deaths and destructions by fire, and by smoke,
+and by tempests, and by whirlwinds,
+and by the opening of the earth to receive them,
 and all these things are not unto the fulfilling of the prophecies of many of the holy prophets.
 
 10:15
@@ -4227,8 +4234,9 @@ yea, wo unto him that shall deny the Christ and his works!
 
 29:6
 Yea, wo unto him that shall deny the revelations of the Lord,
-and that shall say the Lord no longer worketh by revelation, or by prophecy, or by gifts, or by tongues, or by healings,
-or by the power of the Holy Ghost!
+and that shall say the Lord no longer worketh by revelation, or by prophecy,
+or by gifts, or by tongues,
+or by healings, or by the power of the Holy Ghost!
 
 29:7
 Yea, and wo unto him that shall say at that day, to get gain, that there can be no miracle wrought by Jesus Christ;

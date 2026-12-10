@@ -1,7 +1,10 @@
 """Series laid out in groups of two (Stan 2026-12-10, from Helaman 1:14: "when there are clear groupings of two (or
-three) those are, for me, instinctive/automatic breaks"). Read-only: it publishes nothing.
+three) those are, for me, instinctive/automatic breaks"). Stan said publish (2026-12-10) after
+atu-method's review: the publisher runs --apply-folder when edition-flags.json has SEAM_SERIES_IN_TWOS. Pinned verses and
+series-groups-held.txt (the verses the review rejected) are never touched.
 
-    python 5-machinery/scripts/series_groups.py <out.md>
+    python 5-machinery/scripts/series_groups.py <out.md>                 (before / after file; writes no edition)
+    python 5-machinery/scripts/series_groups.py --apply-folder <folder>
 
 The visible signal, with no punctuation read: four or more members in a row, each opened by the same word ("with swords,
 and with cimeters, and with bows, ..."), none holding a verb; or two "neither ... nor" couplets. The members go two to a
@@ -13,11 +16,12 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "5-machinery/scripts"))
 from w214 import al  # noqa: E402
-from w218 import in_formula  # noqa: E402
+from w218 import in_formula, _verses  # noqa: E402
 
 OPENERS = {"with", "of", "in", "by", "from", "to", "unto", "for", "among", "upon", "against", "their", "his", "her", "our",
            "your", "thy", "my", "the", "all", "every", "no"}
 CONJ = {"and", "or", "nor"}
+HELD = REPO / "5-machinery/scripts/series-groups-held.txt"
 MAX_MEMBER = 6         # words from one member's opener to the next 'and'
 # openers that can also start a member with no 'and' before it: that gap marks where one couplet ends ("their swords and
 # their cimeters, their bows and their arrows")
@@ -188,5 +192,37 @@ def main(out_path):
     print("changed", len(changed), "| pins agree", len(agree), "differ", len(differ), "| errors", len(errors), errors[:4])
 
 
+def apply_folder(folder):
+    os.chdir(REPO)
+    import bofm_generate as g
+    import seam_sim as S
+    pins = set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
+    held = {x.split("#")[0].strip() for x in HELD.read_text(encoding="utf-8").splitlines()}
+    done = []
+    for f in sorted(Path(folder).glob("*.txt")):
+        book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
+        book = "words-of-mormon" if book == "wordsofmormon" else book
+        with contextlib.redirect_stderr(io.StringIO()):
+            P = g.parse_book(book)
+        S.apply_a61(book, P)
+        L, nl, spans = _verses(f)
+        for cv, i, e in reversed(spans):
+            key = f"{book} {cv}"
+            if key in pins or key in held:
+                continue
+            old = [x.strip() for x in L[i:e]]
+            S.CURRENT_VERSE, S.CURRENT_BAND = key, "oral"
+            new, n = lay_out(old, P.get(tuple(int(x) for x in cv.split(":")), []), S)
+            if n and new != old and not glued_long(old, new):
+                assert al(" ".join(new)) == al(" ".join(old)), key
+                L[i:e] = new
+                done.append(key)
+        f.write_bytes(nl.join(L).encode("utf-8"))
+    return done
+
+
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if sys.argv[1] == "--apply-folder":
+        print(f"lists in twos applied to {len(apply_folder(sys.argv[2]))} verses")
+    else:
+        main(sys.argv[1])
