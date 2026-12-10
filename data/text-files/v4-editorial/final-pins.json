@@ -40,33 +40,6 @@
     "firm and steadfast, and immovable in keeping the commandments of the Lord!"
    ]
   },
-  "1nephi 2:1": {
-   "ruling": "INV_COP class (atu-method 2026-12-04): a fronted predicate is never cut from its inverted copula + subject (framework l.217 'a verb with its required complement'; l.60) - the published lines minus that break (and said unto him: Blessed / art thou Lehi, because of the ). Held until SEAM_INV_COP ships.",
-   "lines": [
-    "For behold, it came to pass that the Lord spake unto my father,",
-    "yea, even in a dream,",
-    "and said unto him: Blessed art thou Lehi, because of the things which thou hast done;",
-    "and because thou hast been faithful",
-    "and declared unto this people the things which I commanded thee,",
-    "behold, they seek to take away thy life."
-   ]
-  },
-  "jacob 6:3": {
-   "ruling": "INV_COP class (atu-method 2026-12-04): a fronted predicate is never cut from its inverted copula + subject (framework l.217 'a verb with its required complement'; l.60) - the published lines minus that break (And how blessed / are they who have labored dili; and how cursed / are they who shall be cast out). Held until SEAM_INV_COP ships.",
-   "lines": [
-    "And how blessed are they who have labored diligently in his vineyard;",
-    "and how cursed are they who shall be cast out into their own place!",
-    "And the world shall be burned with fire."
-   ]
-  },
-  "alma 19:10": {
-   "ruling": "INV_COP class (atu-method 2026-12-04): a fronted predicate is never cut from its inverted copula + subject (framework l.217 'a verb with its required complement'; l.60) - the published lines minus that break (Blessed / art thou because of thy exceed). Held until SEAM_INV_COP ships.",
-   "lines": [
-    "And Ammon said unto her:",
-    "Blessed art thou because of thy exceeding faith;",
-    "I say unto thee, woman, there has not been such great faith among all the people of the Nephites."
-   ]
-  },
   "alma 32:19": {
    "ruling": "INV_COP class (atu-method 2026-12-04): a fronted predicate is never cut from its inverted copula + subject (framework l.217 'a verb with its required complement'; l.60) - the published lines minus that break (And now, how much more cursed / is he that knoweth the will of). Held until SEAM_INV_COP ships.",
    "lines": [
@@ -94,14 +67,6 @@
     "and come down into the depths of humility and be baptized,",
     "for they shall be visited with fire and with the Holy Ghost,",
     "and shall receive a remission of their sins."
-   ]
-  },
-  "ether 13:10": {
-   "ruling": "INV_COP class (atu-method 2026-12-04): a fronted predicate is never cut from its inverted copula + subject (framework l.217 'a verb with its required complement'; l.60) - the published lines minus that break (the New Jerusalem; and blessed / are they who dwell therein,). Held until SEAM_INV_COP ships.",
-   "lines": [
-    "And then cometh the New Jerusalem; and blessed are they who dwell therein,",
-    "for it is they whose garments are white through the blood of the Lamb;",
-    "and they are they who are numbered among the remnant of the seed of Joseph, who were of the house of Israel."
    ]
   },
   "1nephi 5:6": {
@@ -781,6 +746,31 @@
     "and the words of the Lamb shall be made known in the records of thy seed, as well as in the records of the twelve apostles of the Lamb;",
     "wherefore they both shall be established in one;",
     "for there is one God and one Shepherd over all the earth."
+   ],
+   "stan_lines": []
+  },
+  "1nephi 2:1": {
+   "ruling": "atu-method gate 62 (INV_COP): the gated break, rest as published (m148) - the engine also moves the closing lines, outside the gate. Exit: INV_COP once that other movement is gated or held",
+   "lines": [
+    "For behold, it came to pass that the Lord spake unto my father,",
+    "yea, even in a dream,",
+    "and said unto him:",
+    "Blessed art thou Lehi, because of the things which thou hast done;",
+    "and because thou hast been faithful",
+    "and declared unto this people the things which I commanded thee,",
+    "behold, they seek to take away thy life."
+   ],
+   "stan_lines": []
+  },
+  "alma 26:5": {
+   "ruling": "atu-method gate 62 (INV_COP): the gated break, rest as published (m148) - the engine also moves 'And they shall be gathered ...', outside the gate. Exit: INV_COP once that other movement is gated or held",
+   "lines": [
+    "Behold, the field was ripe,",
+    "and blessed are ye,",
+    "for ye did thrust in the sickle,",
+    "and did reap with your might,",
+    "yea, all the day long did ye labor; and behold the number of your sheaves!",
+    "And they shall be gathered into the garners, that they are not wasted."
    ],
    "stan_lines": []
   }
