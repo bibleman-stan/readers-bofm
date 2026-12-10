@@ -272,14 +272,16 @@
    ]
   },
   "1nephi 10:5": {
-   "ruling": "atu-method m146, Stan 2026-12-06 ('… how great + a number had testified …, of whom he had spoken, / or this Redeemer of the world.'): line 1 is 36 syllables, one past the bound; FW-BAR-NP's prenominal-modifier cut ('how great / a number') removed. a13: drop when SEAM_GUARD_NP reproduces line 1",
+   "ruling": "atu-nlp-wiki w194, Stan 2026-12-09 23:20Z ('and roger on the 10:5 - i'd agree'): break before 'how great' as well as before 'or this Redeemer'; replaces the m146 two-line pin. Exit: none (m92, a verse reading, not a class)",
    "lines": [
-    "And he also spake concerning the prophets, how great a number had testified of these things, concerning this Messiah, of whom he had spoken,",
+    "And he also spake concerning the prophets,",
+    "how great a number had testified of these things, concerning this Messiah, of whom he had spoken,",
     "or this Redeemer of the world."
    ],
    "stan_lines": [
     0,
-    1
+    1,
+    2
    ]
   },
   "1nephi 10:11": {
