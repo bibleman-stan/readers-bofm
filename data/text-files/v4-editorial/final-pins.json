@@ -457,6 +457,22 @@
     "but it is the same God who worketh all in all;",
     "and they are given by the manifestations of the Spirit of God unto men, to profit them."
    ]
+  },
+  "mosiah 2:9": {
+   "ruling": "Stan 2026-12-07 ('it feels like it should be together'); atu-method gate 58 (both lenses ACCEPT the join; the engine's 'which he spake / and caused' break REJECTED). Only the join differs from the published verse (m148). Exit: SB_PRED_PAIR_IN_RELATIVE (plus W135_BELOW_BOUND + A21_NEG_SCOPE, branch w135-below)",
+   "lines": [
+    "And these are the words which he spake and caused to be written, saying:",
+    "My brethren, all ye that have assembled yourselves together,",
+    "you that can hear my words which I shall speak unto you this day;",
+    "for I have not commanded you to come up hither to trifle with the words which I shall speak,",
+    "but that you should hearken unto me,",
+    "and open your ears that ye may hear,",
+    "and your hearts that ye may understand,",
+    "and your minds that the mysteries of God may be unfolded to your view."
+   ],
+   "stan_lines": [
+    3
+   ]
   }
  }
 }
