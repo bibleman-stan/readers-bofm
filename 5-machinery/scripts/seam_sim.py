@@ -8276,7 +8276,10 @@ W135_BELOW_LOG = set()    # (verse, band, where, what, detail): a seam or site t
 # up its chain of heads, the clause's own negation not counted; the walk stops at any clause with a subject of its own
 # between the purpose and the negator - the corrective conjunct "but that you should hearken" (Mosiah 2:9) stands outside
 # "have not commanded"; the bare subtree reading, as built first, reached 3 Ne 13:2 and 13:5 through an 'as' clause and a
-# 'for' clause (lane-b w135-below-reach.md). Past the
+# 'for' clause (lane-b w135-below-reach.md). atu-method's ruling on that report (2026-12-09) excludes, by tree: a negative
+# question (the negated predicate's operator before its subject: "wilt thou not shut", 2 Ne 4:32), a lest clause (Alma 34:40),
+# and a save / except clause on the path up to the negator (Alma 61:9 "save only to retain … that I may preserve"); Mormon
+# 5:11 "had not repented that they might have been clasped" stays in. Past the
 # outer bound (the forced split) FW-SIZE-OUTER governs and the switch does nothing (reported, not ruled). Tree only.
 A21_NEG = os.environ.get("SEAM_A21_NEG_SCOPE", "0") == "1"
 A21_NEG_LOG = set()       # (verse, band, "… / …" at the seam, negated predicate, purpose head, what held)
@@ -8297,16 +8300,26 @@ def _a21_neg_scope(h, by, kids):
     the corrective conjunct, outside "have not commanded"); "as will hypocrites do …, that they may have glory" (3 Ne 13:2:
     the purpose is the hypocrites', outside "do not sound a trumpet")."""
     x = by.get(h)
+    if x is not None and any((by[k].form or "").lower() == "lest" and (by[k].deprel or "").split(":")[0] == "mark"
+                             for k in kids.get(h, [])):
+        return None         # (b) a lest clause: the negative purpose of its matrix, outside the matrix's negation
     seen = set()
     while x is not None and x.head and str(x.head).isdigit() and int(x.head) in by and int(x.id) not in seen:
         ks = kids.get(int(x.id), [])
         own_subj = any((by[k].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for k in ks)
         if seen and own_subj:
             return None     # a clause of its own stands between: the negation is its matrix's, not the purpose's
+        if any((by[k].form or "").lower() in ("save", "except") and (by[k].deprel or "").split(":")[0] in ("mark", "case", "cc")
+               for k in ks):
+            return None     # (c) a save / except clause on the path: the exception is the positive part
         seen.add(int(x.id))
         p = by[int(x.head)]
-        if any((by[k].form or "").lower() == "not" and (by[k].deprel or "").split(":")[0] == "advmod"
-               for k in kids.get(int(p.id), [])):
+        pk = kids.get(int(p.id), [])
+        if any((by[k].form or "").lower() == "not" and (by[k].deprel or "").split(":")[0] == "advmod" for k in pk):
+            subj_ = [k for k in pk if (by[k].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl")]
+            aux_ = [k for k in pk if (by[k].deprel or "").split(":")[0] in ("aux", "cop")]
+            if subj_ and (any(a_ < min(subj_) for a_ in aux_) or (p.upos == "AUX" and int(p.id) < min(subj_))):
+                return None  # (a) a negative question: the operator before its subject ("wilt thou not shut")
             return p
         x = p
     return None
@@ -21928,6 +21941,10 @@ A21_NEG_FINDS = (("ether", (1, 34), "that we may not understand"), ("alma", (33,
 A21_NEG_NOTS = (("mosiah", (2, 9), "that ye may hear"), ("ether", (1, 34), "that he will not confound"),
                 ("mosiah", (18, 10), "that he may pour out"), ("3nephi", (13, 2), "that they may have glory"),
                 ("3nephi", (13, 5), "that they may be seen"))
+# atu-method's ruling of 2026-12-09: excluded by tree, the same layout off and on (both bands) - a negative question, a lest
+# clause, a save / except clause on the path
+A21_NEG_RULED_NOTS = (("2nephi", (4, 32), "that I may walk"), ("alma", (34, 40), "lest ye become"),
+                      ("alma", (61, 9), "that I may preserve"))
 
 
 def calibrate_a21_neg_scope(get):
@@ -21969,13 +21986,29 @@ def calibrate_a21_neg_scope(get):
             assert A21_NEG_TAG not in w_, f"calibration: {who} must-not - {bk} {cv} '/ {before}' untagged ({w_})"
             if bk == "3nephi":
                 assert "JD_PURPOSE" in w_, f"calibration: {who} - {bk} {cv} '/ {before}' is a purpose site (live) ({w_})"
+        for bk, cv, before in A21_NEG_RULED_NOTS:
+            w_ = _w135n_why(get, bk, cv, before, True, True)
+            assert "JD_PURPOSE" in w_ and A21_NEG_TAG not in w_, \
+                f"calibration: {who} ruled must-not - {bk} {cv} '/ {before}' a purpose site, untagged ({w_})"
+            for band in BANDS:
+                a_ = _w135n_lay(get, bk, cv, band, False, False)[0]
+                b_ = _w135n_lay(get, bk, cv, band, False, True)[0]
+                assert a_ == b_, f"calibration: {who} ruled must-not - {bk} {cv} ({band}) the same off and on ({a_} / {b_})"
+        w_ = _w135n_why(get, "mormon", (5, 11), "that they might have been clasped", False, True)
+        assert A21_NEG_TAG in w_, f"calibration: {who} must-find - Mormon 5:11 '/ that they might have been clasped' tagged ({w_})"
+        on_ = _w135n_lay(get, "mormon", (5, 11), "oral", False, True)[0]
+        assert any("had not repented that they might have been clasped" in x for x in on_), \
+            f"calibration: {who} must-find - Mormon 5:11 (oral) one line ({on_})"
     finally:
         globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
     print(f"calibration: {who} passed - must-find, tagged on, untagged off, one line = v5 in both bands: Ether 1:34 '/ that we "
           "may not understand', Alma 33:21 '/ that ye might perish'; Mosiah 2:9 unchanged alone, '/ to trifle' tagged with "
           "SEAM_W135_BELOW_BOUND; must-not, no tag: Mosiah 2:9 '/ that ye may hear' (the 'but' corrective outside the "
           "negation), Ether 1:34 '/ that he will not confound', Mosiah 18:10 '/ that he may pour out', 3 Ne 13:2 '/ that they "
-          "may have glory' and 13:5 '/ that they may be seen' (a clause of its own between purpose and negator)")
+          "may have glory' and 13:5 '/ that they may be seen' (a clause of its own between purpose and negator); ruled "
+          "must-not (atu-method 2026-12-09), untagged and the same off and on in both bands: 2 Ne 4:32 (negative question), "
+          "Alma 34:40 (lest), Alma 61:9 (save); must-find Mormon 5:11 tagged, read-aloud '… had not repented that they "
+          "might have been clasped …' one line")
 
 
 class _GuardSkip(Exception):
