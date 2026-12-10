@@ -122,6 +122,8 @@ PICKED = ("X1", "A2")                 # single breaks; X2 is laid out by series(
 NOMINAL = {"NOUN", "PROPN", "PRON", "NUM"}
 # the three classes Stan may take separately; --classes a,b limits the run (publisher: one flag per class)
 CLASSES = {"pairs", "series", "singles"}
+KINDS = {}            # (verse, offset) -> the class that made the break, for the gate list
+HELD = REPO / "5-machinery/scripts/w218-held.txt"     # verses w218 never touches: gate rejections (m41), Stan's marked lines
 OPEN_BETWEEN = re.compile(r"\b(between|betwixt)\b(?!.*\band\b)", re.I)     # "between X / and Y": it needs both
 
 
@@ -218,6 +220,7 @@ def breaks_for_line(S, V, a, line, log=None):
             log.append(("X2", reason, line, P, "pair" if len(ms) == 1 else "series"))
         if not reason:
             cuts.update(new)
+            KINDS.update({(S.CURRENT_VERSE, o): "pair" if len(ms) == 1 else "series" for o in new})
         else:
             left_joined.update((id(sent), m) for m in ms)
 
@@ -245,6 +248,7 @@ def breaks_for_line(S, V, a, line, log=None):
         if best is None:
             return sorted(cuts)
         cuts.add(best[1])
+        KINDS[(S.CURRENT_VERSE, best[1])] = {"X1": "renaming", "A2": "to"}[best[2]]
         if log is not None:
             log.append((best[2], None, best[3], best[4]))
 
@@ -310,6 +314,7 @@ def run(folder, write, log_out=None):
     S.CURRENT_BAND = "oral"
     pins = set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
     changed = []
+    held = {x.split("#")[0].strip() for x in HELD.read_text(encoding="utf-8").splitlines()} if HELD.exists() else set()
     for f in sorted(Path(folder).glob("*.txt")):
         book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
         book = "words-of-mormon" if book == "wordsofmormon" else book
@@ -320,7 +325,7 @@ def run(folder, write, log_out=None):
         for cv, i, e in reversed(spans):
             key = f"{book} {cv}"
             old = [x.strip() for x in L[i:e]]
-            if key in pins or not any(len(x.split()) >= MIN_LINE for x in old):
+            if key in pins or key in held or not any(len(x.split()) >= MIN_LINE for x in old):
                 continue
             S.CURRENT_VERSE = S.sp.VERSE_TAG = key
             log = []
