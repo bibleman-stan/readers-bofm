@@ -2756,6 +2756,18 @@ def mark_resumptive_that(texts, key):
 _RESUMPTIVE = json.loads((Path(__file__).resolve().parent / "5-machinery/scripts/resumptive-that.json").read_text(encoding="utf-8"))
 
 
+def mark_confound(texts, key):
+    """'confound' means put to shame (the Isaiah / psalm sense), silence (in a dispute) or confuse (the languages):
+    where the general swaps give the wrong one, the verse's sense is listed (confound-senses.json, each read)."""
+    for word, modern in _CONFOUND.get(key, []):
+        texts = [re.sub(rf'\b{word}\b', lambda m: ETH_PL_MARK + modern + ETH_PL_MARK + m.group(0) + ETH_PL_MARK, t,
+                        flags=re.IGNORECASE) for t in texts]
+    return texts
+
+
+_CONFOUND = json.loads((Path(__file__).resolve().parent / "5-machinery/scripts/confound-senses.json").read_text(encoding="utf-8"))
+
+
 def gen_verse(verse, swap_list, book_id=None, parallel_map=None, parry_lines=None, deep_structure_verses=None):
     ref = verse['ref']
     fixed_lines = _fix_double_that(verse['lines'])
@@ -2763,6 +2775,7 @@ def gen_verse(verse, swap_list, book_id=None, parallel_map=None, parry_lines=Non
     if _skey:
         fixed_lines = mark_resumptive_that(fixed_lines, _skey)
         fixed_lines = mark_echo(mark_eth_plural(mark_compare_like(mark_did_chain(mark_suffer(fixed_lines, _skey), _skey)), _skey))
+        fixed_lines = mark_confound(fixed_lines, _skey)
     processed = [process_line(l, swap_list, chapter_num=verse.get('chapter')) for l in fixed_lines]
 
     # Check for intertext references on this verse
@@ -2816,6 +2829,7 @@ def gen_verse(verse, swap_list, book_id=None, parallel_map=None, parry_lines=Non
         if _skey:
             para_text = mark_resumptive_that([para_text], _skey)[0]
             para_text = mark_echo(mark_eth_plural(mark_compare_like(mark_did_chain(mark_suffer([para_text], _skey), _skey)), _skey))[0]
+            para_text = mark_confound([para_text], _skey)[0]
         para_html = process_line(para_text, swap_list)
         # Apply allusion/quotation highlighting to paragraph layer too
         if quote_phrases:
