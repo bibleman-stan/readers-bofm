@@ -17,6 +17,7 @@ _G = r"(?: of| with| the god of| of the god of| and the god of)?"
 _LAW = r"(?:statutes|judgments|commandments)"
 ABRAHAM = rf"(?:(?:the )?god of )?abraham(?: and)?{_G}(?: the god of)? isaac(?: and)?{_G}(?: the god of)? jacob"
 ENTRIES = {
+    "that which (= what)": r"that which",          # w236 (a), FW-THAT-WHICH
     "God the (Eternal) Father": r"god the (?:eternal )?father(?! of(?![^ ]))",
     "true and living (God)": r"true and living(?: god)?",
     "Redeemer / Savior / Creator of ...": r"(?:redeemer|savior|creator) of (?:the world|israel|all things)",
