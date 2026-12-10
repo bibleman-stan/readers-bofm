@@ -158,3 +158,20 @@ ether 15:28
 ether 15:29
 ether 15:30
 ether 15:31
+# gate rejections, renaming / 'to' (atu-method two-lens verdict 2026-12-10; m41)
+2nephi 17:1
+2nephi 24:12
+2nephi 27:34
+3nephi 6:17
+alma 43:10
+alma 51:18
+alma 7:23
+ether 15:15
+helaman 16:7
+helaman 5:12
+mormon 8:14
+mosiah 20:5
+# without the series breaks the step breaks these differently from what was gated: left as published
+1nephi 2:11
+2nephi 5:6
+2nephi 2:14
