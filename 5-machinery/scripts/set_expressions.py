@@ -4,6 +4,9 @@ longer forms follow the ordinary rules, except the Abraham formula, whole at any
 are not here.
 
     python 5-machinery/scripts/set_expressions.py <out.md>      report the published lines that split one (writes nothing else)
+    python 5-machinery/scripts/set_expressions.py --apply-folder <folder>
+        join those breaks; the publisher runs it when edition-flags.json has SEAM_W231_SET_EXPRESSIONS (Stan: "yes",
+        2026-12-10). Pinned verses and set-expressions-held.txt are never touched.
 """
 import re, sys, json
 from pathlib import Path
@@ -14,13 +17,13 @@ _G = r"(?: of| with| the god of| of the god of| and the god of)?"
 _LAW = r"(?:statutes|judgments|commandments)"
 ABRAHAM = rf"(?:(?:the )?god of )?abraham(?: and)?{_G}(?: the god of)? isaac(?: and)?{_G}(?: the god of)? jacob"
 ENTRIES = {
-    "God the (Eternal) Father": r"god the (?:eternal )?father",
+    "God the (Eternal) Father": r"god the (?:eternal )?father(?! of(?![^ ]))",
     "true and living (God)": r"true and living(?: god)?",
     "Redeemer / Savior / Creator of ...": r"(?:redeemer|savior|creator) of (?:the world|israel|all things)",
     "signs and wonders": r"signs and wonders",
     "forever and ever": r"forever and ever",
     "henceforth and forever": r"henceforth and forever",
-    "heaven(s) and (the) earth": r"heavens? and (?:also )?(?:the )?earth",
+    "heaven(s) and (the) earth": r"heavens? and (?:also )?(?:the )?earth(?! (?:shall|should|will|did)(?![^ ]))",
     "wars and rumors of wars": r"wars and rumors of wars",
     "wars and contentions": r"wars and contentions",
     "bows and arrows": r"bows and (?:with )?(?:their |our |his )?arrows",
@@ -31,13 +34,13 @@ ENTRIES = {
     "men, women, and children": r"men(?: and)?(?: their)? women(?: and)?(?: their)? children",
     "wives and children": r"wives and (?:their |his |our |your )?children",
     "women and children": r"women and (?:their |our |your )?children",
-    "day and night": r"(?:day and (?:by )?night|night and (?:by )?day)",
+    "day and night": r"(?:day and (?:by )?night|night and (?:by )?day)(?! (?:he|she|they|we|i)(?![^ ]))",
     "sick and (the) afflicted": r"sick and (?:the )?afflicted",
     "line upon line, precept upon precept": r"line upon line(?: and)? precept upon precept",
     "fire and the Holy Ghost": r"fire and (?:with )?the holy ghost",
-    "I say unto you": r"(?:(?:verily|behold|yea) )*i say unto you",
+    "I say unto you": r"i say unto you",
     "saith the Lord": r"(?:thus )?saith the lord(?: god| of hosts)?",
-    "as the Lord liveth": r"as the lord liveth(?: and as (?:i|we) live)?",
+    "as the Lord liveth": r"as the lord liveth",
     "save it were / be": r"save it (?:were|be|should be)",
     "from this / that time forth": r"from (?:this|that) time forth(?: and forever)?",
     "broken heart and contrite spirit": r"broken heart and (?:a )?contrite spirit",
@@ -117,5 +120,48 @@ def report(out_path):
         print(" ", k, "|", name, "|", " / ".join(ls)[:150])
 
 
+def join(lines):
+    toks, starts = [], []
+    for ln in lines:
+        starts.append(len(toks))
+        toks += ln.split()
+    gone = {b for i, j, _n in spans(toks) for b in starts if i < b < j}
+    out = []
+    for b, ln in zip(starts, lines):
+        if b in gone:
+            out[-1] += " " + ln
+        else:
+            out.append(ln)
+    return out
+
+
+def apply_folder(folder):
+    pins = set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
+    held = {x.split("#")[0].strip() for x in (REPO / "5-machinery/scripts/set-expressions-held.txt").read_text(encoding="utf-8").splitlines()}
+    done = []
+    for f in sorted(Path(folder).glob("*.txt")):
+        book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
+        book = "words-of-mormon" if book == "wordsofmormon" else book
+        raw = f.read_bytes().decode("utf-8")
+        nl = "\r\n" if "\r\n" in raw else "\n"
+        L = raw.split(nl)
+        heads = [i for i, x in enumerate(L) if re.fullmatch(r"\d+:\d+", x.strip())]
+        for i in reversed(heads):
+            e = i + 1
+            while e < len(L) and L[e].strip():
+                e += 1
+            key = f"{book} {L[i].strip()}"
+            old = [x.strip() for x in L[i + 1:e]]
+            new = old if key in pins or key in held else join(old)
+            if new != old:
+                L[i + 1:e] = new
+                done.append(key)
+        f.write_bytes(nl.join(L).encode("utf-8"))
+    return done
+
+
 if __name__ == "__main__":
-    report(sys.argv[1])
+    if sys.argv[1] == "--apply-folder":
+        print(f"set expressions joined in {len(apply_folder(sys.argv[2]))} verses")
+    else:
+        report(sys.argv[1])

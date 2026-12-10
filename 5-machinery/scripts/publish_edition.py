@@ -387,6 +387,14 @@ def main():
                 print(w.stdout[-2000:], w.stderr[-3000:])
                 sys.exit("series-in-twos step failed: nothing written")
             print(w.stdout.strip().splitlines()[-1])
+        # set expressions stay whole (w230 / w231; Stan 2026-12-10): last, so no earlier step's break survives inside one
+        if shipped.get("SEAM_W231_SET_EXPRESSIONS") == "1" or "SEAM_W231_SET_EXPRESSIONS" in _retired:
+            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/set_expressions.py"), "--apply-folder", str(oral)],
+                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
+            if w.returncode != 0:
+                print(w.stdout[-2000:], w.stderr[-3000:])
+                sys.exit("set-expression step failed: nothing written")
+            print(w.stdout.strip().splitlines()[-1])
         bad, lines_old, lines_new = 0, 0, 0
         for f in sorted(ASSEMBLED.glob("*-v5.txt")):
             A, B = blocks(f.read_text(encoding="utf-8")), blocks((oral / f.name).read_text(encoding="utf-8"))
