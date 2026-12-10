@@ -369,8 +369,11 @@ def main():
         if shipped.get("SEAM_W174_AMEN_JOIN") == "1" or "SEAM_W174_AMEN_JOIN" in _retired:
             print("w174 closing Amen attached:", len(attach_amen(oral)), "verses")
         # w218 runs after the holds (a held verse takes the new breaks too) and skips pinned verses itself
-        if shipped.get("SEAM_W218_PHRASE_PAST_10") == "1" or "SEAM_W218_PHRASE_PAST_10" in _retired:
-            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w218.py"), "--apply-folder", str(oral)],
+        w218 = [c for c, f in (("pairs", "SEAM_W218_PAIRS"), ("series", "SEAM_W218_SERIES"), ("singles", "SEAM_W218_SINGLES"))
+                if shipped.get(f) == "1" or f in _retired]
+        if w218:
+            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w218.py"), "--apply-folder", str(oral),
+                                "--classes", ",".join(w218)],
                                cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
             if w.returncode != 0:
                 print(w.stdout[-2000:], w.stderr[-3000:])
