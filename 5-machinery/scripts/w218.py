@@ -2,7 +2,7 @@
 runs past about 10 words, length may open a break before a graspable phrase; never a verb from its object. A weight, not a
 forced split. "Graspable" has no test, so this file only counts every phrase start the other rules leave open, by phrase
 type. Stan picked series, renaming and 'to ...' phrases (2026-12-10): --apply-folder lays those out, and the publisher runs
-it only when SEAM_W218_PHRASE_PAST_10 is in edition-flags.json (it is not).
+a class only when its flag is in edition-flags.json: SEAM_W218_PAIRS, SEAM_W218_SERIES, SEAM_W218_SINGLES (none is).
 
     python 5-machinery/scripts/w218.py --reach <out.md>
 
@@ -120,6 +120,9 @@ def line_sites(S, V, a, b, line):
 # ---- the build (SEAM_W218_PHRASE_PAST_10, off): Stan picked X2 (series), X1 (renaming), A2 ('to ...'), 2026-12-10 ------------
 PICKED = ("X1", "A2")                 # single breaks; X2 is laid out by series() below
 NOMINAL = {"NOUN", "PROPN", "PRON", "NUM"}
+# the three classes Stan may take separately; --classes a,b limits the run (publisher: one flag per class)
+CLASSES = {"pairs", "series", "singles"}
+OPEN_BETWEEN = re.compile(r"\b(between|betwixt)\b(?!.*\band\b)", re.I)     # "between X / and Y": it needs both
 
 
 def barred(S, V, a, o, b, sent, i):
@@ -136,6 +139,8 @@ def side_ok(head, tail):
         return "floor"
     if AFTER_FORMULA.search(head) or al(head.split()[-1]) in FORWARD:
         return "function word"
+    if OPEN_BETWEEN.search(head) and al(tail.split()[0]) in ("and", "or"):
+        return "between needs both"
     return None
 
 
@@ -202,6 +207,9 @@ def breaks_for_line(S, V, a, line, log=None):
         new = [o for o, _i in starts if o not in cuts]
         P = pieces(new)
         reason = "inside a larger series left joined" if inside else why
+        if ("pairs" if len(ms) == 1 else "series") not in CLASSES:
+            left_joined.update((id(sent), m) for m in ms)
+            continue
         for k in range(len(P) - 1):
             reason = reason or side_ok(P[k], P[k + 1])
         for o, i in starts:
@@ -217,7 +225,7 @@ def breaks_for_line(S, V, a, line, log=None):
     open_ = {}
     full = line_sites(S, V, a, b, line)
     for typ, head, tail, bar in full:
-        if typ in PICKED and not bar:
+        if "singles" in CLASSES and typ in PICKED and not bar:
             open_[a + len(al(head))] = typ
     while True:
         pts = [a] + sorted(cuts) + [b]
@@ -337,13 +345,15 @@ def preview(out_path):
     S = sys.modules["seam_sim"]
     taken = collections.Counter(ty for _k, ty, why, *_ in log if not why)
     skipped = collections.Counter(why if why in ("floor", "function word", "unlike members", "no 'and' / 'or'",
-                                                 "the member may be the next verb's subject", "the same word repeated", "inside a larger series left joined") else "barred by another rule"
+                                                 "the member may be the next verb's subject", "the same word repeated", "inside a larger series left joined", "between needs both") else "barred by another rule"
                                   for _k, ty, why, *_ in log if why and ty == "X2")
     new_of = {k: new for _f, k, _old, new in changed}
     assert any(x.startswith("and his concubines") for x in new_of.get("mosiah 11:4", [])), "calibration: Mosiah 11:4's series"
     assert not any(x.startswith("and more of the power") for x in new_of.get("alma 12:7", [])), "calibration: more and more"
     assert not any(x.startswith("my God") for x in new_of.get("2nephi 5:1", [])), "calibration: the Lord / my God"
     assert not any(x.startswith("and ever") for x in new_of.get("alma 37:31", [])), "calibration: forever and ever"
+    assert not any(re.match(r"and\b", x) and OPEN_BETWEEN.search(w) for k in ("alma 1:15", "alma 22:32", "3nephi 24:18")
+                   for w, x in zip(new_of.get(k, []), new_of.get(k, [])[1:])), "calibration: between X / and Y"
     kind = collections.Counter(r[5] for r in log if r[1] == "X2" and not r[2])
     M = ["# w218: series items, renaming phrases and 'to ...' phrases break off long lines (review only; not published)", "",
          "Only lines of 11 or more words. A series breaks before all its items or not at all. Your pinned verses are untouched.", "",
@@ -462,6 +472,12 @@ def report(out_path, found, bars, long_lines, pinned_lines, errors):
 
 
 if __name__ == "__main__":
+    if "--classes" in sys.argv:
+        n = sys.argv.index("--classes")
+        picked = set(sys.argv[n + 1].split(","))
+        assert picked and picked <= CLASSES, f"unknown class in {picked}; known: {CLASSES}"
+        CLASSES.intersection_update(picked)
+        del sys.argv[n:n + 2]
     if len(sys.argv) == 3 and sys.argv[1] == "--reach":
         reach(sys.argv[2])
     elif len(sys.argv) == 3 and sys.argv[1] == "--preview":
