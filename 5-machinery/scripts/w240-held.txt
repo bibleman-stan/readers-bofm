@@ -1,0 +1,11 @@
+3nephi 14:22  # atu-method gate 2026-12-10: parallel members, 'not' off line
+3nephi 22:2  # atu-method gate 2026-12-10: only 'spare' is negated
+3nephi 24:10  # atu-method gate 2026-12-10: line overloaded
+3nephi 9:13  # atu-method gate 2026-12-10: line overloaded
+alma 57:9  # atu-method gate 2026-12-10: line overloaded
+alma 6:3  # atu-method gate 2026-12-10: line overloaded
+ether 4:10  # atu-method gate 2026-12-10: 'not' does not reach the second verb
+helaman 13:33  # atu-method gate 2026-12-10: would leave two-plus-one over three verbs
+mosiah 20:21  # atu-method gate 2026-12-10: line overloaded
+mosiah 2:38  # atu-method gate 2026-12-10: the two verbs are affirmative
+mosiah 4:30  # atu-method gate 2026-12-10: line overloaded

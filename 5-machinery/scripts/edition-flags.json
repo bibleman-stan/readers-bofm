@@ -5,7 +5,8 @@
     "SEAM_W214_AICTP_LONG_OPENINGS": "1",
     "SEAM_W218_SINGLES": "1",
     "SEAM_SERIES_IN_TWOS": "1",
-    "SEAM_W231_SET_EXPRESSIONS": "1"
+    "SEAM_W231_SET_EXPRESSIONS": "1",
+    "SEAM_W240_ONE_NOT": "1"
   },
   "holds": {
     "2nephi 24:16": "SEAM_BARE_AUX: only Mosiah 20:1, Hel 2:8, Moroni 6:9 were cleared (atu-method 2026-12-03 20:41); held at published lines",
