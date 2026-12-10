@@ -18,11 +18,18 @@
    ]
   },
   "mosiah 18:25": {
-   "ruling": "atu-method m114 (a), Stan 2026-12-03: 'to teach the people, and to worship the Lord their God' on one line, as Stan's judgment, not a rule; pinned as layout, independent of the gather/worship misparse",
+   "ruling": "Stan's hand edit, 6-stan-edits round 1 (2026-12-10; m92, m149) - supersedes: atu-method m114 (a), Stan 2026-12-03: 'to teach the people, and to worship the Lord their God' on one line, as Stan's ju",
    "lines": [
-    "And there was one day in every week that was set apart that they should gather themselves together",
-    "to teach the people, and to worship the Lord their God,",
+    "And there was one day in every week that was set apart",
+    "that they should gather themselves together to teach the people,",
+    "and to worship the Lord their God,",
     "and also, as often as it was in their power, to assemble themselves together."
+   ],
+   "stan_lines": [
+    0,
+    1,
+    2,
+    3
    ]
   },
   "1nephi 1:5": {
@@ -2005,6 +2012,321 @@
     "and their bows having lost their springs,",
     "it began to be exceedingly difficult,",
     "yea, insomuch that we could obtain no food."
+   ],
+   "stan_lines": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "mosiah 18:1": {
+   "ruling": "Stan's hand edit, 6-stan-edits round 1 (2026-12-10; m92, m149)",
+   "lines": [
+    "And now, it came to pass that Alma,",
+    "who had fled from the servants of king Noah,",
+    "repented of his sins and iniquities,",
+    "and went about privately among the people,",
+    "and began to teach the words of Abinadi--"
+   ],
+   "stan_lines": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "mosiah 18:2": {
+   "ruling": "Stan's hand edit, 6-stan-edits round 1 (2026-12-10; m92, m149)",
+   "lines": [
+    "Yea, concerning that which was to come,",
+    "and also concerning the resurrection of the dead,",
+    "and the redemption of the people,",
+    "which was to be brought to pass through the power, and sufferings, and death of Christ,",
+    "and his resurrection and ascension into heaven."
+   ],
+   "stan_lines": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "mosiah 18:3": {
+   "ruling": "Stan's hand edit, 6-stan-edits round 1 (2026-12-10; m92, m149)",
+   "lines": [
+    "And as many as would hear his word he did teach.",
+    "And he taught them privately,",
+    "that it might not come to the knowledge of the king.",
+    "And many did believe his words."
+   ],
+   "stan_lines": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "mosiah 18:5": {
+   "ruling": "Stan's hand edit, 6-stan-edits round 1 (2026-12-10; m92, m149)",
+   "lines": [
+    "Now, there was in Mormon a fountain of pure water,",
+    "and Alma resorted thither,",
+    "there being near the water a thicket of small trees,",
+    "where he did hide himself in the daytime from the searches of the king."
+   ],
+   "stan_lines": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "mosiah 18:8": {
+   "ruling": "Stan's hand edit, 6-stan-edits round 1 (2026-12-10; m92, m149)",
+   "lines": [
+    "And it came to pass that he said unto them:",
+    "Behold, here are the waters of Mormon",
+    "(for thus were they called)",
+    "and now, as ye are desirous to come into the fold of God,",
+    "and to be called his people,",
+    "and are willing to bear one another's burdens,",
+    "that they may be light;"
+   ],
+   "stan_lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "mosiah 18:9": {
+   "ruling": "Stan's hand edit, 6-stan-edits round 1 (2026-12-10; m92, m149)",
+   "lines": [
+    "Yea, and are willing to mourn with those that mourn;",
+    "yea, and comfort those that stand in need of comfort,",
+    "and to stand as witnesses of God",
+    "at all times",
+    "and in all things,",
+    "and in all places that ye may be in,",
+    "even until death,",
+    "that ye may be redeemed of God,",
+    "and be numbered with those of the first resurrection,",
+    "that ye may have eternal life--"
+   ],
+   "stan_lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "mosiah 18:10": {
+   "ruling": "Stan's hand edit, 6-stan-edits round 1 (2026-12-10; m92, m149)",
+   "lines": [
+    "Now I say unto you,",
+    "if this be the desire of your hearts,",
+    "what have you against being baptized in the name of the Lord,",
+    "as a witness before him that ye have entered into a covenant with him,",
+    "that ye will serve him and keep his commandments,",
+    "that he may pour out his Spirit more abundantly upon you?"
+   ],
+   "stan_lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "mosiah 18:11": {
+   "ruling": "Stan's hand edit, 6-stan-edits round 1 (2026-12-10; m92, m149)",
+   "lines": [
+    "And now when the people had heard these words,",
+    "they clapped their hands for joy, and exclaimed:",
+    "This is the desire of our hearts."
+   ],
+   "stan_lines": [
+    0,
+    1,
+    2
+   ]
+  },
+  "mosiah 18:13": {
+   "ruling": "Stan's hand edit, 6-stan-edits round 1 (2026-12-10; m92, m149)",
+   "lines": [
+    "And when he had said these words,",
+    "the Spirit of the Lord was upon him,",
+    "and he said:",
+    "Helam, I baptize thee,",
+    "having authority from the Almighty God,",
+    "as a testimony that ye have entered into a covenant to serve him",
+    "until you are dead as to the mortal body;",
+    "and may the Spirit of the Lord be poured out upon you;",
+    "and may he grant unto you eternal life,",
+    "through the redemption of Christ,",
+    "whom he has prepared from the foundation of the world."
+   ],
+   "stan_lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "mosiah 18:14": {
+   "ruling": "Stan's hand edit, 6-stan-edits round 1 (2026-12-10; m92, m149)",
+   "lines": [
+    "And after Alma had said these words,",
+    "both Alma and Helam were buried in the water;",
+    "and they arose and came forth out of the water",
+    "rejoicing, being filled with the Spirit."
+   ],
+   "stan_lines": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "mosiah 18:17": {
+   "ruling": "Stan's hand edit, 6-stan-edits round 1 (2026-12-10; m92, m149)",
+   "lines": [
+    "And they were called the church of God,",
+    "or the church of Christ,",
+    "from that time forward.",
+    "And it came to pass that whosoever was baptized by the power and authority of God was added to his church."
+   ],
+   "stan_lines": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "mosiah 18:18": {
+   "ruling": "Stan's hand edit, 6-stan-edits round 1 (2026-12-10; m92, m149)",
+   "lines": [
+    "And it came to pass that Alma,",
+    "having authority from God,",
+    "ordained priests;",
+    "even one priest to every fifty of their number did he ordain to preach unto them,",
+    "and to teach them concerning the things pertaining to the kingdom of God."
+   ],
+   "stan_lines": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "mosiah 18:27": {
+   "ruling": "Stan's hand edit, 6-stan-edits round 1 (2026-12-10; m92, m149)",
+   "lines": [
+    "And again Alma commanded that the people of the church should impart of their substance,",
+    "every one according to that which he had;",
+    "if he have more abundantly",
+    "he should impart more abundantly;",
+    "and of him that had but little,",
+    "but little should be required;",
+    "and to him that had not should be given."
+   ],
+   "stan_lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "mosiah 18:28": {
+   "ruling": "Stan's hand edit, 6-stan-edits round 1 (2026-12-10; m92, m149)",
+   "lines": [
+    "And thus they should impart of their substance",
+    "of their own free will and good desires towards God,",
+    "and to those priests that stood in need,",
+    "yea, and to every needy, naked soul."
+   ],
+   "stan_lines": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "mosiah 18:29": {
+   "ruling": "Stan's hand edit, 6-stan-edits round 1 (2026-12-10; m92, m149)",
+   "lines": [
+    "And this he said unto them,",
+    "having been commanded of God;",
+    "and they did walk uprightly before God,",
+    "imparting to one another both temporally and spiritually",
+    "according to their needs and their wants."
+   ],
+   "stan_lines": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "mosiah 18:30": {
+   "ruling": "Stan's hand edit, 6-stan-edits round 1 (2026-12-10; m92, m149)",
+   "lines": [
+    "And now it came to pass that all this was done in Mormon,",
+    "yea, by the waters of Mormon,",
+    "in the forest that was near the waters of Mormon;",
+    "yea, the place of Mormon,",
+    "the waters of Mormon,",
+    "the forest of Mormon,",
+    "how beautiful are they to the eyes of them who there came to the knowledge of their Redeemer;",
+    "yea, and how blessed are they,",
+    "for they shall sing to his praise forever."
+   ],
+   "stan_lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  },
+  "mosiah 18:32": {
+   "ruling": "Stan's hand edit, 6-stan-edits round 1 (2026-12-10; m92, m149)",
+   "lines": [
+    "But behold, it came to pass that the king,",
+    "having discovered a movement among the people,",
+    "sent his servants to watch them.",
+    "Therefore on the day that they were assembling themselves together to hear the word of the Lord",
+    "they were discovered unto the king."
    ],
    "stan_lines": [
     0,
