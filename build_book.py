@@ -45,6 +45,8 @@ QUIET_ARCHAICS = {
 # mid-line (followed by space) and end-of-line (followed by newline/EOL) cases.
 AICTP_SWAPS = [
     # "that" variants (longest first)
+    ("And now behold it came to pass that", "And now behold"),
+    ("And now behold it came to pass", "And now behold"),
     ("And now it came to pass that", "And now"),
     ("Now, it came to pass that", "Now,"),
     ("Now it came to pass that", "Now"),
@@ -109,6 +111,8 @@ AICTP_SWAPS = [
     ("it shall come to pass,", "then,"),
     ("it shall come to pass", "then"),
 ]
+# the same formulas written "…to pass, that": the 'that' goes with the formula, or the modern view reads "And then, that if"
+AICTP_SWAPS += [(a[:-5] + ", that", b) for a, b in AICTP_SWAPS if a.endswith(" that")]
 
 COMPOUND_SWAPS = [
     ("go to", "go"),  # archaic interjection (only when followed by , or ;)
@@ -1414,6 +1418,14 @@ def apply_swaps(text, swap_list):
     # ---- PRE-PASS: the orphan AICTP 'that' (_fix_double_that) ----
     # Hidden in the modern view only: a swap span with an empty modern form, so the original view keeps the word.
     # "That x" capitalizes x in the modern view, so the span takes the next word with it when it is a plain word.
+    while HIDE_THAT_MARK in result[1:]:
+        i = result.index(HIDE_THAT_MARK, 1)
+        m = re.match(r'[Tt]hat\s+', result[i + len(HIDE_THAT_MARK):])
+        word = m.group(0) if m else ''
+        sentinel = f"\x00T{len(placeholders)}\x00"
+        if word:
+            placeholders.append((sentinel, word, ''))
+        result = result[:i] + (sentinel if word else '') + result[i + len(HIDE_THAT_MARK) + len(word):]
     if result.startswith(HIDE_THAT_MARK):
         result = result[len(HIDE_THAT_MARK):]
         m = re.match(r'(That|that)(\s+)([a-z]+)\b', result)
@@ -2722,11 +2734,34 @@ def _fix_double_that(lines):
     return result
 
 
+def mark_resumptive_that(texts, key):
+    """"And it came to pass when they had arrived …, that they separated": once the formula is modernised that 'that' is
+    left stranded. The places are listed by verse (resumptive-that.json, each read), counted over the verse's words; the
+    original view keeps the word."""
+    want = _RESUMPTIVE.get(key)
+    if not want:
+        return texts
+    out, n = [], 0
+    for text in texts:
+        parts, last = [], 0
+        for m in re.finditer(r'(?<![A-Za-z])[Tt]hat(?![A-Za-z])', text):
+            if n in want and not text[:m.start()].endswith(HIDE_THAT_MARK):
+                parts += [text[last:m.start()], HIDE_THAT_MARK]
+                last = m.start()
+            n += 1
+        out.append(''.join(parts) + text[last:])
+    return out
+
+
+_RESUMPTIVE = json.loads((Path(__file__).resolve().parent / "5-machinery/scripts/resumptive-that.json").read_text(encoding="utf-8"))
+
+
 def gen_verse(verse, swap_list, book_id=None, parallel_map=None, parry_lines=None, deep_structure_verses=None):
     ref = verse['ref']
     fixed_lines = _fix_double_that(verse['lines'])
     _skey = f"{book_id} {verse['chapter']}:{verse['verse']}" if book_id else None
     if _skey:
+        fixed_lines = mark_resumptive_that(fixed_lines, _skey)
         fixed_lines = mark_echo(mark_eth_plural(mark_compare_like(mark_did_chain(mark_suffer(fixed_lines, _skey), _skey)), _skey))
     processed = [process_line(l, swap_list, chapter_num=verse.get('chapter')) for l in fixed_lines]
 
@@ -2779,6 +2814,7 @@ def gen_verse(verse, swap_list, book_id=None, parallel_map=None, parry_lines=Non
         # The AICTP swap handles the first "that"; the second is usually a real clause.
         # Removed 2026-03-25.
         if _skey:
+            para_text = mark_resumptive_that([para_text], _skey)[0]
             para_text = mark_echo(mark_eth_plural(mark_compare_like(mark_did_chain(mark_suffer([para_text], _skey), _skey)), _skey))[0]
         para_html = process_line(para_text, swap_list)
         # Apply allusion/quotation highlighting to paragraph layer too
