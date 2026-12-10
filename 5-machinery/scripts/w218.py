@@ -78,6 +78,10 @@ def phrase_type(k, span, by, kids):
     return "X3"
 
 
+# a73: nothing breaks between the formula and what follows it (atu-method 2026-12-10; w214 keeps that)
+AFTER_FORMULA = re.compile(r"\b(came|come|cometh) to pass(,? (that|behold|yea))*[,;:]?$", re.I)
+
+
 def line_sites(S, V, a, b, line):
     """[(type, words before, token, bar or None)] for the phrase starts inside the published line [a, b)"""
     out = {}
@@ -97,7 +101,7 @@ def line_sites(S, V, a, b, line):
             head, tail = split_at(line, o - a)
             if len(head.split()) < MIN_SIDE or len(tail.split()) < MIN_SIDE:
                 continue
-            if al(head.split()[-1]) in FORWARD or (al(tail.split()[0]) == "of" and al(head.split()[-1]) in ("stead", "behalf", "midst")):
+            if AFTER_FORMULA.search(head) or al(head.split()[-1]) in FORWARD or (al(tail.split()[0]) == "of" and al(head.split()[-1]) in ("stead", "behalf", "midst")):
                 continue
             # the widest phrase that starts here names the site
             if o in out and out[o][0] >= len(span):
@@ -168,6 +172,9 @@ def report(out_path, found, bars, long_lines, pinned_lines, errors):
         "calibration: Alma 50:39 '/ in the stead of his father' must be found"
     assert not any(k == "alma 50:39" and t.startswith("the judgment") for k, _n, _ty, _h, t in found), \
         "calibration: Alma 50:39 'to fill / the judgment-seat' (a verb from its object) must not be found"
+    assert not any(AFTER_FORMULA.search(h) for _k, _n, _ty, h, _t in found) and \
+        AFTER_FORMULA.search("And it came to pass") and AFTER_FORMULA.search("And it shall come to pass that,") and \
+        not AFTER_FORMULA.search("And it came to pass after many days"), "calibration: a73 - no break right after the formula"
     n_type = collections.Counter(ty for _k, _n, ty, _h, _t in found)
     l_type = {ty: len({(k, n) for k, n, t, _h, _x in found if t == ty}) for ty in TYPES}
     all_lines = len({(k, n) for k, n, *_ in found})
