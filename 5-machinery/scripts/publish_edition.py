@@ -395,6 +395,14 @@ def main():
                 print(w.stdout[-2000:], w.stderr[-3000:])
                 sys.exit("set-expression step failed: nothing written")
             print(w.stdout.strip().splitlines()[-1])
+        # two verbs under one "not" stay joined (w240 (a), Stan 2026-12-10)
+        if shipped.get("SEAM_W240_ONE_NOT") == "1" or "SEAM_W240_ONE_NOT" in _retired:
+            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w240_reach.py"), "--apply-folder", str(oral)],
+                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
+            if w.returncode != 0:
+                print(w.stdout[-2000:], w.stderr[-3000:])
+                sys.exit("w240 step failed: nothing written")
+            print(w.stdout.strip().splitlines()[-1])
         bad, lines_old, lines_new = 0, 0, 0
         for f in sorted(ASSEMBLED.glob("*-v5.txt")):
             A, B = blocks(f.read_text(encoding="utf-8")), blocks((oral / f.name).read_text(encoding="utf-8"))

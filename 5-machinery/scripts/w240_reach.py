@@ -1,5 +1,6 @@
 """Reach report for w240 (a), Stan 2026-12-10: two verbs under one "not" stay joined; a second negative (nor, neither, a
-repeated not) still breaks; "or" pairs unchanged. Read-only.
+repeated not) still breaks; "or" pairs unchanged.
+--apply-folder joins the sites (publisher: SEAM_W240_ONE_NOT); pins, w240-held.txt and the unclear ones are not touched.
 
     python 5-machinery/scripts/w240_reach.py <out.md>
 
@@ -98,5 +99,44 @@ def main(out_path):
     print("join", len(shared), "| unclear", len(own), "| pins", len(mine), "| errors", len(errors), errors[:3])
 
 
+def apply_folder(folder):
+    os.chdir(REPO)
+    import bofm_generate as g
+    import seam_sim as S
+    from w218 import _verses
+    pins = set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
+    held = {x.split("#")[0].strip() for x in (REPO / "5-machinery/scripts/w240-held.txt").read_text(encoding="utf-8").splitlines()}
+    done = []
+    for f in sorted(Path(folder).glob("*.txt")):
+        book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
+        book = "words-of-mormon" if book == "wordsofmormon" else book
+        with contextlib.redirect_stderr(io.StringIO()):
+            P = g.parse_book(book)
+        S.apply_a61(book, P)
+        L, nl, spans = _verses(f)
+        for cv, i, e in reversed(spans):
+            key = f"{book} {cv}"
+            lines = [x.strip() for x in L[i:e]]
+            if key in pins or key in held or not any(re.search(r"\bnot\b", x, re.I) for x in lines):
+                continue
+            S.CURRENT_VERSE, S.CURRENT_BAND = key, "oral"
+            V = S.Verse(list(lines), P.get(tuple(int(x) for x in cv.split(":")), []))
+            gone = {n for n, _a, _b, _c, bare in sites(S, V, lines) if bare}
+            if gone:
+                new = []
+                for n, ln in enumerate(lines):
+                    if n in gone:
+                        new[-1] += " " + ln
+                    else:
+                        new.append(ln)
+                L[i:e] = new
+                done.append(key)
+        f.write_bytes(nl.join(L).encode("utf-8"))
+    return done
+
+
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if sys.argv[1] == "--apply-folder":
+        print(f"one 'not', two verbs: joined in {len(apply_folder(sys.argv[2]))} verses")
+    else:
+        main(sys.argv[1])
