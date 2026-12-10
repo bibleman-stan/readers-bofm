@@ -6466,7 +6466,13 @@ def _fj_frames(v):
                     continue
                 key = (id(s), F)
                 if key not in frames:
-                    frames[key] = (v.off[id(by[ft[0]])], v.off[id(by[ft[-1]])], set())
+                    first_ = ft[0]
+                    if W176:
+                        # SEAM_W176_TWO_FRAMES: the join reaches only the frame next to the clause - the whole frame kept
+                        # together opens at the last second frame's connective
+                        first_ = max((cc_ for cc_, _o, _F2 in _w176_seconds(F, by, kids, span) if id(by[cc_]) in v.off
+                                      and cc_ <= ft[-1]), default=first_)
+                    frames[key] = (v.off[id(by[first_])], v.off[id(by[ft[-1]])], set())
                 frames[key][2].add(v.off[id(by[k])])
                 sites[v.off[id(by[k])]] = key
     finally:
@@ -6530,6 +6536,92 @@ def _fj_inside(v, o, keys):
     return any(frames[k][0] < o <= frames[k][1] for k in keys)
 
 
+# SEAM_W176_TWO_FRAMES (default off; atu-nlp-wiki w176 (a) and w193 (a), Stan 2026-12-09: "w176 - a", "w193 - a"; the canon
+# does not carry it yet): "where two fronted frames joined by and or or, the second with its own subject, stand before one
+# main clause, the frame join reaches only the frame next to that clause; between the frames the clause break is taken. It
+# narrows w106 (f), w101 (a), w137 (b), w139 (a) and w138 (c)", "After And it came to pass it applies too (w193 (a))". A
+# condition on the frame join (_w176_seconds), read three ways: (1) frame_join_site - a frame does not reach across a second
+# frame; (2) _fj_frames - the whole frame of a coordinated group opens at its LAST second frame, so the seam between the
+# frames is not inside it; (3) outer_open - that seam is open past the bound. The break itself is the S-a default's (FW-ACT).
+# A second frame: a conj of the first, or a later frame dependent of the same predicate, standing before it; joined by "and"
+# or "or" (its own first word, or the cc right before it); with its own subordinator (frame_kind reaches it) and its own
+# finite verb and subject (clause_conjunct_subject). Not a second frame: a clause that drops the subordinator (it is the same
+# frame's second clause - atu-nlp-wiki admin/pending-detail/w176.md leaves it unscoped), a shared subject, a pair with no
+# "and" / "or" (yea, asyndetic). The first: a frame frame_kind reaches, a phrase opening on a frame subordinator
+# ("notwithstanding the many afflictions", Hel 15:12), or a circumstance of the clause "it came to pass" introduces.
+# HELD (w195, open): an "or" pair whose second frame restates the first - the same subordinator and the same predicate
+# ("when the Lamanites had passed by, or when the army had passed by", Alma 58:20) - is left as the switch-off build reads it
+# until Stan rules where its break falls. Tree only: no punctuation test, no verse list. 0 = the frame join as shipped
+W176 = os.environ.get("SEAM_W176_TWO_FRAMES", "0") == "1"
+W176_LOG = set()   # (verse, band, verdict, connective, "first frame's words … / second frame's words …")
+
+
+def _w176_seconds(F, by, kids, span):
+    """SEAM_W176_TWO_FRAMES: [(connective id, the second frame's first own word, F2)] for the second frames joined to the
+    fronted frame F before F's predicate, in order; [] when there is none."""
+    r_ = lambda k: (by[k].deprel or "").split(":")[0]
+    f_ = lambda k: (by[k].form or "").lower()
+    rels = ("advcl", "dislocated", "obl", "advmod")
+    if r_(F) not in rels or not by[F].head or int(by[F].head) not in by:
+        return []
+    c = int(by[F].head)
+    if FRAME_AICTP:
+        m_ = _fj_aictp_main(c, F, by, kids, span)
+        if m_ is not None:
+            c = m_
+    if c < F:
+        return []
+    cands = sorted([k for k in kids.get(F, []) if r_(k) == "conj"] + [k for k in kids.get(c, []) if F < k < c and r_(k) in rels])
+    if not cands:
+        return []
+    if not (frame_kind(F, by, kids, span)[1] or _fj_formula(c, by, kids)
+            or any(r_(k) in ("case", "mark") and f_(k) in _FJ_MARK and k < F for k in kids.get(F, []))):
+        return []
+    sub_ = lambda x: next((f_(k) for k in sorted(kids.get(x, [])) if k < x and r_(k) in ("mark", "advmod", "case")
+                           and f_(k) in _FJ_MARK), "")
+    out = []
+    for F2 in cands:
+        ws = sorted(k for k in _sub_ids(F2, kids) if k in by and by[k].upos != "PUNCT")
+        if not ws or ws[-1] >= c:
+            continue
+        cc = ws[0] if r_(ws[0]) == "cc" else max((k for k in by if k < ws[0] and by[k].upos != "PUNCT"), default=0)
+        if cc not in by or r_(cc) != "cc" or f_(cc) not in ("and", "or") or int(by[cc].head or 0) not in (F, F2, c):
+            continue                       # not joined by and / or
+        if F2 not in _sub_ids(F, kids):
+            # siblings under the predicate: the connective stands right after the first frame's own words - otherwise a
+            # clause stands between them and they are not two frames of one clause (1 Ne 17:48: "now" ... "and as")
+            fw_ = _fj_words(F, by, kids, span)
+            if not fw_ or cc != next((k for k in sorted(by) if k > fw_[-1] and by[k].upos != "PUNCT"), None):
+                continue
+        own = next((k for k in ws if k > cc), None)
+        if own is None or not frame_kind(F2, by, kids, span)[1]:
+            continue                       # no frame of its own (no subordinator): the same frame's second clause
+        row = f"{' '.join(by[k].form or '' for k in range(max(1, F - 3), F + 1) if k in by)} … / " \
+              f"{' '.join(by[k].form or '' for k in range(cc, min(cc + 6, ws[-1] + 1)) if k in by)}"
+        if not sp.clause_conjunct_subject(F2, by, kids):
+            W176_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "no own subject / finite verb: the join as shipped",
+                          f_(cc), row))
+            continue
+        if f_(cc) == "or" and sub_(F) and sub_(F) == sub_(F2) and (by[F].lemma or "").lower() == (by[F2].lemma or "").lower():
+            W176_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "held: a restating or (w195 open)", f_(cc), row))
+            continue
+        W176_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "two frames: the break between them is open", f_(cc), row))
+        out.append((cc, own, F2))
+    return out
+
+
+def _w176_cut_offsets(v):
+    """SEAM_W176_TWO_FRAMES: the offsets of the seams between two frames in the verse - before the second's connective."""
+    if getattr(v, "_w176", None) is None:
+        out = set()
+        for s in v.sents:
+            by, kids, span = sp._tree(s)
+            for F in sorted(by):
+                out.update(v.off[id(by[cc])] for cc, _own, _F2 in _w176_seconds(F, by, kids, span) if id(by[cc]) in v.off)
+        v._w176 = out
+    return v._w176
+
+
 def frame_join_site(i, by, kids, span):
     """SEAM_FRAME_JOIN: (frame F, kind, after-the-formula) when the break before token i falls between a fronted frame the
     canon joins and the predicate it hangs on, else None. The frame stands wholly before the break; its predicate follows
@@ -6556,6 +6648,11 @@ def frame_join_site(i, by, kids, span):
             lo, hi = (w_[0], w_[-1]) if w_ else (lo, hi)
             last_ = w_[-1] if w_ else None
         if last_ is None or last_ >= i:
+            continue
+        if W176 and any(F2_ not in _sub_ids(F, kids) or i <= own_
+                        for _cc, own_, F2_ in _w176_seconds(F, by, kids, span)):
+            # SEAM_W176_TWO_FRAMES: a second frame stands between - only it joins the clause. Where the parse makes the two
+            # frames siblings under the predicate, the first has no site at all
             continue
         # (atu-method's ruling on the frame batch, 2026-12-06, (1): w98, w101 (a) and w106 (f) join a frame to its main
         # clause; they do not freeze the frame's own seams - inside a frame each seam follows its own rule, S-a's clause
@@ -8669,6 +8766,8 @@ def outer_open(v, a, o, b, s, i):
     A top hung on a word outside the line (an earlier line's phrase the input layout already set apart: Alma 40:2's "until
     after the coming of Christ" after its dashed aside) is the line's own state, not the seam's doing: it is not judged here,
     and it is no predicate of its part."""
+    if W176 and o in _w176_cut_offsets(v):
+        return True                        # SEAM_W176_TWO_FRAMES: between two frames the clause break is taken (w176 (a))
     trees = {}
     for s_ in v.sents:
         by_, kids_, _sp = sp._tree(s_)
@@ -16927,6 +17026,8 @@ def calibrate_new(get):
         calibrate_short_quote(get)
     if W190_ATTRIB:
         calibrate_w190_attrib(get)
+    if W176:
+        calibrate_w176(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -19795,6 +19896,85 @@ def calibrate_conj_fronted_obj(get):
 
 
 
+def calibrate_w176(get):
+    """m23 for SEAM_W176_TWO_FRAMES (atu-nlp-wiki w176 (a) / w193 (a), Stan 2026-12-09: where two fronted frames joined by
+    and / or, the second with its own subject, stand before one main clause, the frame join reaches only the frame next to
+    that clause and the break between the frames is taken). Layouts are simulate()'s on the verse's input lines, both bands,
+    switch off and on.
+    The three SEAM_FRAME_JOIN v2 cases the ruling moves are must-finds here: 1 Ne 3:15 (the oath pair, shipped joined), Alma
+    5:26 and Moroni 6:7 (shipped as review verses).
+    Must-finds - on: a line opens on the second frame, and no line opens on the main clause (not asked of Hel 15:12, whose
+    main clause stands apart off and on, as v5 has it): Alma 22:18, Hel 15:12 (past the
+    bound; its first frame a phrase), 1 Ne 10:11 (the ruling's verse), Alma 30:59 (the two frames siblings in the parse,
+    after "it came to pass", w193 (a)) - off, read-aloud: no line opens on the second frame.
+    Must-nots - the same layout off and on, no row opening a seam: 2 Ne 31:14 ('and after this should deny me': a shared
+    subject), 2 Ne 27:16 ('and to get gain': no subject of its own), Words of Mormon 1:16 ('and after there having been':
+    non-finite), Alma 14:29 ('and the walls thereof had fallen': no subordinator of its own), Alma 34:33 and Mosiah 29:13 (not
+    joined by and / or), 1 Ne 17:48 ('now … and as they came forth': a clause between), Alma 58:20 (held, w195 open: a
+    restating or); and the single frame of Alma 22:18's second sentence ('when the king had said these words') still joins its
+    clause. In the silent band a must-find may also be the switch-off layout (a line under that band's span, where no clause
+    seam is tried). Refuses on any failure."""
+    who = "SEAM_W176_TWO_FRAMES"
+    on0, band0 = W176, CURRENT_BAND
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+    opens_ = lambda lines, ph: any(al(x).startswith(al(ph)) for x in lines)
+
+    def lay(bk, cv, band, on):
+        globals()["W176"] = on
+        W176_LOG.clear()
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        try:
+            l_, s_ = get(bk, cv)
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]], {r for r in W176_LOG if r[0] == key_(bk, cv)}
+        finally:
+            globals()["W176"] = on0
+    finds = [("alma", (22, 18), "and if thou art God", "wilt thou"),
+             ("helaman", (15, 12), "and notwithstanding they shall be driven", None),
+             ("1nephi", (10, 11), "and after he had been slain", "he should rise"),
+             ("alma", (30, 59), "and as he went forth amongst them", "behold, he was run upon"),
+             ("1nephi", (3, 15), "and as we live", "we will not go down"),
+             ("alma", (5, 26), "and if ye have felt to sing", "I would ask"),
+             ("moroni", (6, 7), "and if they repented not", "their names were blotted out")]
+    nots = [("2nephi", (31, 14)), ("2nephi", (27, 16)), ("words-of-mormon", (1, 16)), ("alma", (14, 29)), ("alma", (34, 33)),
+            ("mosiah", (29, 13)), ("1nephi", (17, 48)), ("alma", (58, 20))]
+    try:
+        for band in BANDS:
+            for bk, cv, second, main in finds:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows_on = lay(bk, cv, band, True)
+                if band == "oral" and cv != (30, 59):
+                    assert not opens_(off_, second), f"calibration: {who} - {key_(bk, cv)} (oral): no line opens on " \
+                                                     f"'{second}' with the switch off ({off_})"
+                if band == "silent" and on_ == off_:
+                    continue                     # silent: under its span no clause seam is tried (SA_PARTS), as elsewhere
+                assert opens_(on_, second) and not (main and opens_(on_, main)), \
+                    f"calibration: {who} must-find - {key_(bk, cv)} ({band}): the break before '{second}'" \
+                    f"{f', its frame joined to {main!r}' if main else ''} ({off_} -> {on_}; {sorted(rows_on)})"
+                if cv == (22, 18):
+                    assert not opens_(on_, "he was struck"), \
+                        f"calibration: {who} must-not - Alma 22:18 ({band}): the single frame still joins its clause ({on_})"
+            for bk, cv in nots:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows_on = lay(bk, cv, band, True)
+                opened_ = {r for r in rows_on if r[2].startswith("two frames")}
+                assert on_ == off_ and not opened_, \
+                    f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the same off and on, no seam opened " \
+                    f"({off_} / {on_}; {sorted(opened_)})"
+                if cv == (58, 20):
+                    assert any(r[2].startswith("held") for r in rows_on), \
+                        f"calibration: {who} must-not - Alma 58:20 ({band}): the held row (w195) ({sorted(rows_on)})"
+    finally:
+        globals()["W176"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    W176_LOG.clear()
+    print(f"calibration: {who} passed - must-find, the break between the frames and the second joined to the clause (read-aloud; silent the same or "
+          "unsplit): Alma 22:18, Hel 15:12, 1 Ne 10:11, Alma 30:59, 1 Ne 3:15, Alma 5:26, Moroni 6:7; must-not, the same off and on: 2 Ne 31:14, 2 Ne 27:16 (no own "
+          "subject), Words of Mormon 1:16 (non-finite), Alma 14:29 (no subordinator of its own), Alma 34:33, Mosiah 29:13 (no "
+          "and / or), 1 Ne 17:48 (a clause between), Alma 58:20 (held, w195); a single frame still joins")
+
+
 def _calib_seam(sents, end, start, who):
     """a calibration's seam: (token after the break, by, kids, span) where the words `end` are followed by `start`"""
     ew, sw = end.split(), start.split()
@@ -21643,6 +21823,8 @@ def calibrate_frame_join_v2(get, fj_lines, site_at):
     for bk, cv in (("1nephi", (16, 14)), ("omni", (1, 18)), ("4nephi", (1, 45)), ("1nephi", (12, 23)), ("alma", (18, 10)),
                    ("2nephi", (31, 7)), ("jacob", (5, 75)), ("2nephi", (9, 48)), ("alma", (5, 26)), ("mosiah", (27, 30)),
                    ("moroni", (6, 7)), ("alma", (55, 26)), ("3nephi", (28, 33))):
+        if W176 and (bk, cv) in (("alma", (5, 26)), ("moroni", (6, 7))):
+            continue                       # SEAM_W176_TWO_FRAMES: split between their two frames - calibrate_w176 holds them
         out, rv, _tr = run(bk, cv)
         assert rv, f"calibration: SEAM_FRAME_JOIN v2 must-not - {bk} {cv} goes to review (published layout kept) ({out})"
     # (1) past 35, a split at a complete-ATU seam outside the frame-clause join: 1 Ne 5:10's clause-final relative, as
@@ -21658,6 +21840,8 @@ def calibrate_frame_join_v2(get, fj_lines, site_at):
                        ("1nephi", (3, 15), "As the Lord liveth, and as we live, we will not go down"),
                        ("1nephi", (15, 24), "and whoso would hearken unto the word of God, and would hold fast unto it, they"),
                        ("alma", (14, 8), "and whosoever believed or had been taught to believe in the word of God they caused")):
+        if W176 and (bk, cv) == ("1nephi", (3, 15)):
+            continue                       # SEAM_W176_TWO_FRAMES: the oath pair splits between its frames - calibrate_w176
         out, rv, _tr = run(bk, cv)
         assert not rv and any(ph in x for x in out), \
             f"calibration: SEAM_FRAME_JOIN v2 - {bk} {cv} joins the whole frame to its clause ({out})"
@@ -21746,6 +21930,7 @@ def _batch_on_all():
     return [n for n, f in (("SEAM_SYLLABLE_BOUND", "SYLLABLE_BOUND"), ("SEAM_FRAME_JOIN", "FRAME_JOIN"), ("SEAM_W130", "W130"),
                            ("SEAM_W135", "W135"), ("SEAM_W142", "W142"), ("SEAM_W144", "W144"), ("SEAM_W146", "W146"), ("SEAM_W146_PAIRFIX", "W146_PAIRFIX"), ("SEAM_W143", "W143"), ("SEAM_W143_SUBJ", "W143_SUBJ"), ("SEAM_W156", "W156"), ("SEAM_W164", "W164"),
                            ("SEAM_W190_TRAILING_ATTRIBUTION_JOIN", "W190_ATTRIB"),
+                           ("SEAM_W176_TWO_FRAMES", "W176"),
                            ("SEAM_M119_SITE", "M119_SITE"), ("SEAM_PAIR_WALK", "PAIR_WALK"), ("SEAM_A34_TAG", "A34_TAG"), ("SEAM_SPEECH_ADVCL", "SPEECH_ADVCL"), ("SEAM_W121", "W121"), ("SEAM_LINEEND_PREP", "LINEEND_PREP"), ("SEAM_SLOT_FILLED", "SLOT_FILLED"), ("SEAM_ASIDE_STRANDED", "ASIDE_STRANDED"), ("SEAM_GAP_FLOOR_PRED", "GAP_FLOOR_PRED"), ("SEAM_BAR_SPEECHFRAME_FIX", "SPEECHFRAME_FIX"), ("SEAM_BAR_ADDRESS_FIX", "BAR_ADDRESS_FIX"), ("SEAM_BAR_COMP_FIX", "BAR_COMP_FIX"), ("SEAM_OUTER_CONTENT", "OUTER_CONTENT"), ("SEAM_OUTER_CONTENT2", "OUTER_CONTENT2"), ("SEAM_BAR_ADDRESS_FIX2", "BAR_ADDRESS_FIX2"), ("SEAM_W124", "W124"), ("SEAM_W121_CLAUSELEN", "W121_CLAUSELEN"), ("SEAM_NOUN_APPOS", "NOUN_APPOS"), ("SEAM_NOUN_APPOS_V2", "NOUN_APPOS_V2"), ("SEAM_W124_V4", "W124_V4"), ("SEAM_D4_CONJOIN", "D4_CONJOIN"), ("SEAM_REASON_JD", "REASON_JD"), ("SEAM_REASON_JD_INNER", "REASON_JD_INNER"), ("SEAM_SUBJECT_BAR_ALL", "SUBJECT_BAR_ALL"), ("SEAM_W181", "W181"), ("SEAM_COMPARATIVE_THAN", "COMPARATIVE_THAN"), ("SEAM_THAN_END_FIX", "THAN_END_FIX"), ("SEAM_BAR_NAMING_SCOPE", "BAR_NAMING_SCOPE"), ("SEAM_BAR_BOUNDARY", "BAR_BOUNDARY"), ("SEAM_W115A", "W115A"), ("SEAM_SPEECHFRAME_PURPOSE", "SPEECHFRAME_PURPOSE"), ("SEAM_SLOT_REOPEN", "SLOT_REOPEN"), ("SEAM_FJ_SPAN_EXTENT", "FJ_SPAN_EXTENT"), ("SEAM_CONJ_FRONTED_OBJ", "CONJ_FRONTED_OBJ"), ("SEAM_FJ_NONCLAUSAL_PIECE", "FJ_NONCLAUSAL_PIECE"), ("SEAM_SUBJ_INTERPOSED", "SUBJ_INTERPOSED"), ("SEAM_FJ_RESUMPTIVE_OBJ", "FJ_RESUMPTIVE_OBJ"), ("SEAM_SA_DEFAULT_KEEP", "SA_DEFAULT_KEEP"), ("SEAM_FJ_WALK_SPAN", "FJ_WALK_SPAN"), ("SEAM_FJ_KIND_WERE_IT_NOT", "FJ_KIND_WERE_IT_NOT"), ("SEAM_W187_THIS_MUCH_SPLIT", "W187_THIS_MUCH_SPLIT"), ("SEAM_W186_FLOOR_OVER_PRECEDENCE", "W186_FLOOR"), ("SEAM_W174_AMEN_JOIN", "W174_AMEN"), ("SEAM_SHORT_QUOTE_FRAME_JOIN", "SHORT_QUOTE")) if globals().get(f)]
 
 
@@ -22034,7 +22219,7 @@ def main():
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
-                 W190_ATTRIB_LOG,
+                 W190_ATTRIB_LOG, W176_LOG,
                  W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
@@ -22432,6 +22617,13 @@ def main():
               f"a speaker in {len({r[0] for r in rows})} verses ({dict(sorted(by_.items()))}; w190-attrib.txt: verse, band, "
               f"verdict, predicate, phrase, syllables of the line split; every seam scored, taken or not - the run diff is the "
               f"count of record)")
+    if W176:
+        rows = sorted({r for r in W176_LOG if r[0]}, key=str)
+        (out_dir / "w176-two-frames.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        by_ = Counter(r[2] for r in rows)
+        print(f"SEAM_W176_TWO_FRAMES: {len(rows)} rows in {len({r[0] for r in rows})} verses ({dict(sorted(by_.items()))}; "
+              f"w176-two-frames.txt: verse, band, verdict, connective, first frame / second frame; every pair read, its break "
+              f"taken or not - the run diff is the count of record)")
     if W187_THIS_MUCH_SPLIT:
         rows = sorted({r for r in W187_THIS_MUCH_LOG if r[0]}, key=str)
         nots = sorted({r for r in W187_NOT_LOG if r[0]}, key=str)
