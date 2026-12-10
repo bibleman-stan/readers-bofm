@@ -11714,6 +11714,9 @@ def w174_attach(lines, sents, band=None):
     return list(lines[:-2]) + [joined]
 
 
+W214 = os.environ.get("SEAM_W214_AICTP_LONG_OPENINGS", "0") == "1"
+
+
 def simulate(lines, sents, band):
     """the layout (_simulate_body), and at the outermost call SEAM_W174_AMEN_JOIN's attach of a closing lone Amen"""
     _SIM_DEPTH[0] += 1
@@ -11723,6 +11726,11 @@ def simulate(lines, sents, band):
         _SIM_DEPTH[0] -= 1
     if W174_AMEN and _SIM_DEPTH[0] == 0:
         res = (w174_attach(res[0], sents, band),) + tuple(res[1:])
+    # SEAM_W214_AICTP_LONG_OPENINGS (default off, review only; atu-method 4788d6c, FW-W211): adds w214's two breaks after
+    # "it came to pass that", at the outermost call (w214.py)
+    if W214 and _SIM_DEPTH[0] == 0:
+        import w214
+        res = (w214.apply(res[0], sents, sys.modules[__name__]),) + tuple(res[1:])
     return res
 
 
