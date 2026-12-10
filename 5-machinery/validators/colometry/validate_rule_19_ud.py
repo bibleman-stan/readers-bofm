@@ -13,7 +13,7 @@ Rule: cataphoric relative clauses SPLIT; anaphoric relatives MERGE.
     established ("the brass plates which Lehi obtained"). MERGE.
 
 Heuristic (v2 — UPOS-gated):
-  - PROPN head → anaphoric (95% TP, audit-confirmed). STRONG-MERGE.
+  - PROPN head → anaphoric. SUPERSEDED 2026-12-10 (w198 / w204): no longer flagged.
   - PRON or DET head → cataphoric (80% TP, audit-confirmed). STRONG-SPLIT.
     Common BofM examples: those, whoso, whatsoever, all, any, every, this, that.
     SUPERSEDED 2026-12-01 (readers-bofm a48): a restrictive relative binds to its
@@ -25,7 +25,7 @@ Heuristic (v2 — UPOS-gated):
   - All other UPOS → REVIEW-REQUIRED with labelled reason.
 
 Violation classes:
-  STRONG-MERGE    — PROPN head, matrix and relative on DIFFERENT lines → merge.
+  STRONG-MERGE    — 'they / who' and its like cut apart → merge (2026-12-10).
   STRONG-SPLIT    — PRON/DET head, matrix and relative on SAME line → split.
   REVIEW-REQUIRED — NOUN head (discourse-ambiguous) or unclassified UPOS.
 
@@ -86,6 +86,25 @@ import os as _os_full_report
 def _show(n):
     """BOFM_FULL_REPORT=1 prints every record (5-machinery/scripts/violation_diff.py, a7)."""
     return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
+
+
+# FW-BAR-REL as of w198 / w200 / w204 (atu-method aed7aba, 2026-12-10): a break before a relative on a noun - a proper-noun
+# head included - is licensed, so the PROPN "merge required" flag is retired. What the canon still keeps joined is a head that
+# cannot be understood alone: "they who" and its like. That is the one flag left.
+UNREADABLE_ALONE = {"they", "them", "those", "he", "him"}
+
+
+def must_join(head_upos: str, head_form: str, adjacent: bool, on_same_line: bool) -> bool:
+    """True when a break cuts 'they | who' - a pronoun that points forward to the relative right after it."""
+    return head_upos in ("PRON", "DET") and head_form.lower() in UNREADABLE_ALONE and adjacent and not on_same_line
+
+
+def _calibrate() -> None:
+    assert must_join("PRON", "they", True, False), "rule 19 calibration: 'they / who' must be flagged"
+    assert not must_join("PROPN", "God", True, False), "rule 19 calibration: 'the Lamb of God / which' must not be flagged"
+    assert not must_join("NOUN", "church", True, False), "rule 19 calibration: 'a church / which' must not be flagged"
+    assert not must_join("PRON", "they", True, True), "rule 19 calibration: a joined 'they who' must not be flagged"
+    assert not must_join("PRON", "they", False, False), "rule 19 calibration: a pronoun with words between must not be flagged"
 
 
 def classify_head(head_token) -> tuple[str, str | None]:
@@ -150,22 +169,16 @@ def scan_book(book_id: str) -> list[dict]:
             direction, reason = classify_head(head)
 
             # Determine bucket (v2: UPOS-gated dispatch)
-            if direction == "cataphoric":
+            adjacent = str(head.id).isdigit() and str(first_rel_tok.id).isdigit() and int(first_rel_tok.id) == int(head.id) + 1
+            if must_join(head.upos, head.form, adjacent, on_same_line) and rel_line == head_line + 1:
+                bucket = "STRONG-MERGE"
+            elif direction == "cataphoric":
                 # PRON/DET split SUPERSEDED 2026-12-01 (readers-bofm a48): a restrictive
                 # relative binds to its head whatever its part of speech (framework §2.1,
                 # restrictive relative clause binding; parse repair BOFM-R-REL). Not flagged.
                 bucket = None
             elif direction == "anaphoric":
-                # PROPN head → anaphoric → merge required
-                if on_same_line:
-                    bucket = None   # already merged, conforms → skip
-                elif rel_line - head_line > 2 or rel_line <= head_line:
-                    # canon BOFM-R19 Exclusions 9 (gap > 2) and 11 (backward attachment):
-                    # a parser / line-map artifact, not a merge target → REVIEW (a47 audit:
-                    # 2 Ne 9:1, where a 2 Nephi parse block reuses token ids)
-                    bucket, reason = "REVIEW-REQUIRED", "exclusion-9-11-gap-or-backward"
-                else:
-                    bucket = "STRONG-MERGE"
+                bucket = None   # a break before a relative on a name is licensed (w198 / w204); no merge is asked
             else:
                 # NOUN head or unclassified UPOS → needs discourse context
                 bucket = "REVIEW-REQUIRED"
@@ -209,6 +222,7 @@ def main():
     ap.add_argument("--book", help="single book id (default: all)")
     ap.add_argument("--verbose", "-v", action="store_true")
     args = ap.parse_args()
+    _calibrate()
 
     book_ids = [args.book] if args.book else BOOKS
 
