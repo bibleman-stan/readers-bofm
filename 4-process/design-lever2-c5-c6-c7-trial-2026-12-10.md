@@ -55,6 +55,13 @@ barely taught; **RRC has 35 test items**, so C7's "describes" side has a wide er
 2. add the three detectors and question builders to that script, reusing its prepare / score path;
 3. calibration: every calibration item present; a planted wrong gold label makes score() fail.
 
+## Added after approval (atu-method, 2026-12-10): check span and head first
+
+Relative-clause spans and head nouns in the parse are unverified: the wiki's unaudited hand check of sampled relatives
+found many faulty (no relative as marked, the wrong noun, or a span running past the clause end; not a book-wide rate).
+The trial checks span and head before it scores describes / identifies, and reports those faults separately. Details are
+in the wiki's `admin/clause-tagging-2026-12-10/`; its verse keys stay out of public repos.
+
 ## Run budget (as ruled)
 
 C6 about 100 runs, C7 about 100, C5 at most 140. Batches of 20 questions per call, as the m111 batching check allowed.
