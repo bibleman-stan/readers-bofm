@@ -10840,7 +10840,16 @@ def w87b_join(lines, sents):
 def inv_cop_join(lines, sents):
     """SEAM_INV_COP for the INPUT's own breaks: the generator's "Blessed / art thou Lehi" (1 Ne 2:1) is the same l.60
     cut, and the engine only adds breaks - so an input break between a fronted predicate (an adjective or past
-    participle ending the line) and its inverted copula + subject opening the next joins the two lines."""
+    participle ending the line) and its inverted copula + subject opening the next is mended (Open-Work, atu-method's
+    not-cleared note: "join only when the fronted predicate is the whole previous line; otherwise move the predicate
+    down"). The fronted predicate is the predicate word with the words before it on the line that hang on it, read from
+    the tree (_inv_cop_pred): "Blessed" (Alma 19:10), "And how blessed" (Jacob 6:3), "Yea, blessed" (3 Ne 12:2).
+      whole line  - the two lines join ("Blessed / art thou because …" -> one line);
+      otherwise   - the predicate moves down to its copula, a pure move, no break added or removed: "and said unto him:
+                    Blessed / art thou Lehi" -> "and said unto him: / Blessed art thou Lehi", the frame break before the
+                    direct discourse taken (framework FW-BAR-COMP's quotative carve-out); "And then cometh the New
+                    Jerusalem; and blessed / are they" -> "… Jerusalem; / and blessed are they" (Ether 13:10).
+    Where the line's text cannot be cut at the predicate's first word (its words do not match the tokens), it joins."""
     if len(lines) < 2:
         return lines
     v = Verse(lines, sents)
@@ -10849,15 +10858,50 @@ def inv_cop_join(lines, sents):
         prev = [x for x in v.toks(acc - len(al(out[-1])), acc) if x.upos != "PUNCT"]
         nxt = [x for x in v.toks(acc, acc + len(al(ln))) if x.upos != "PUNCT"]
         acc += len(al(ln))
-        if prev and _inv_cop(prev[-1], nxt):
-            INV_COP_JOINED.add((CURRENT_VERSE, out[-1][-30:] + " / " + ln[:30]))
-            out[-1] = out[-1] + " " + ln
-        else:
+        if not (prev and _inv_cop(prev[-1], nxt)):
             out.append(ln)
+            continue
+        cut = out[-1][-30:] + " / " + ln[:30]
+        INV_COP_JOINED.add((CURRENT_VERSE, cut))
+        run = _inv_cop_pred(prev)
+        k = None
+        if len(run) < len(prev):
+            parts = out[-1].rstrip().split(" ")
+            want, got = "".join(al(t.form or "") for t in run), ""
+            for j in range(len(parts) - 1, 0, -1):
+                got = al(parts[j]) + got
+                if len(got) >= len(want):
+                    k = j if got == want and al(" ".join(parts[:j])) else None
+                    break
+        if k is None:
+            out[-1] = out[-1] + " " + ln                              # the whole line is the predicate: join
+        else:
+            INV_COP_MOVED.add((CURRENT_VERSE, cut))
+            out[-1], moved = " ".join(parts[:k]).rstrip(), " ".join(parts[k:]) + " " + ln.lstrip()
+            out.append(moved)                                         # the predicate moves down to its copula
     return out
 
 
-INV_COP_JOINED = set()
+def _inv_cop_pred(prev):
+    """The fronted predicate at the end of a line (prev: its non-punctuation tokens, the predicate word last): the
+    predicate word and the unbroken run of words before it that hang on it, each through words of the run only and by no
+    clausal relation (a coordinated or quoting clause before it - "cometh" in Ether 13:10, "said" in 1 Ne 2:1 - is its
+    head or its sister, never its dependent, so the run stops there)."""
+    lastw = prev[-1]
+    s1 = next((s for s in CURRENT_SENTS if any(t is lastw for t in s)), [])
+    run, ids = [lastw], {int(lastw.id)}
+    for x in reversed(prev[:-1]):              # walking back, every word between x and the predicate is already read
+        if not any(t is x for t in s1) or not x.head or int(x.head) not in ids \
+                or (x.deprel or "").split(":")[0] in _INV_COP_CLAUSAL:
+            break
+        run.insert(0, x)
+        ids.add(int(x.id))
+    return run
+
+
+_INV_COP_CLAUSAL = ("conj", "parataxis", "advcl", "ccomp", "csubj", "acl", "xcomp", "list", "root")
+INV_COP_JOINED = set()            # (verse, "… / …") every input cut the pass mended, joined or moved
+INV_COP_MOVED = set()             # the subset where the predicate moved down (not the whole line)
 FINITE_BE = ("art", "is", "are", "was", "were", "wast", "wert")
 
 
@@ -18115,20 +18159,9 @@ def calibrate_new(get):
         for bk, cv, form in (("alma", (52, 28), "fled"), ("2nephi", (1, 17), "come"), ("alma", (57, 33), "came")):
             r_ = _req2(bk, cv, form)
             assert r_ is None, f"calibration: SEAM_PREP_LIST must not make a required phrase after {bk} {cv} '{form}' ({r_})"
-    # SEAM_INV_COP: 1 Ne 2:1 "Blessed / art thou Lehi" is barred; 1 Ne 2:1's "and said unto him: / Blessed …" is not
+    # SEAM_INV_COP: 1 Ne 2:1 "Blessed / art thou Lehi" is barred and the frame break "said unto him: / Blessed" taken
     if INV_COP:
-        lines_, sents_ = get("1nephi", (2, 1))
-        j_ = " ".join(lines_)
-        vv = Verse([j_], sents_)
-        for before, barred in ((" art thou Lehi", True), (" Blessed art thou", False)):
-            o = len(al(j_[:j_.index(before)]))
-            c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
-            why_ = " ".join(score(vv, 0, o, len(al(j_)), *c[0])[2]) if c else ""
-            assert ("inverted copula" in why_) == barred, f"calibration: SEAM_INV_COP at 1 Ne 2:1 '{before}' ({why_})"
-        # and the input's own cut joins: no line of 1 Ne 2:1 ends on "Blessed"
-        globals()["CURRENT_VERSE"] = "1nephi 2:1"
-        out = simulate(lines_, sents_, "oral")[0]
-        assert not any(ln.rstrip().endswith("Blessed") for ln in out), f"calibration: SEAM_INV_COP - 1 Ne 2:1's input cut must join ({out})"
+        calibrate_inv_cop(get)
     if DO_AS or PREP_MANIFEST:
         def seam_r(bk, cv, before):
             lines_, sents_ = get(bk, cv)
@@ -21002,6 +21035,92 @@ def calibrate_w187_this_much(get):
           "either way, = v5); 3 Ne 28:18 'But this much / I know' m104-barred, '/ they did go forth' opened; must-not Alma 7:9, "
           "3 Ne 15:16 (guard: command's own object), Mosiah 27:27, Alma 34:36, Jacob 5:25, Mosiah 11:4, Alma 4:19 (a clause "
           "between), 2 Ne 27:15, 1 Ne 20:20 (after the verb) the same off and on, no site row, both bands")
+
+
+def calibrate_inv_cop(get):
+    """m23 for SEAM_INV_COP (framework FW-BAR-AUX: never "separate an auxiliary or copula from its verb, even across the
+    subject"; atu-method 2026-12-04 from 1 Ne 2:1; Open-Work's not-cleared note: join only when the fronted predicate is the
+    whole previous line, otherwise move the predicate down; assert the frame break is taken).
+    The bar (engine seams): 1 Ne 2:1 "Blessed / art thou Lehi" barred; "said unto him: / Blessed art thou" not.
+    The input pass (inv_cop_join on the verse's input lines, then simulate(), both bands):
+      must-finds - 1 Ne 2:1 the predicate moves down: the pass's own lines have "and said unto him:" then "Blessed art
+                   thou Lehi, …" (the frame break before the direct discourse taken, FW-BAR-COMP's quotative carve-out), and
+                   so does the layout; Alma 19:10 and Jacob 6:3 (whole-line predicates "Blessed", "And how blessed", "and
+                   how cursed") join, the layout = the lines Stan's pins hold; Ether 13:10 moves "and blessed" down.
+      must-nots  - an ordinary subject-copula order (1 Ne 1:14 "because thou / art merciful", "thou art / merciful"); a
+                   fronted predicate whose copula is not inverted (Alma 28:13 "see how great / the inequality of man is");
+                   a direct-discourse frame break already taken (1 Ne 2:19 "saying: / Blessed art thou, Nephi"): the
+                   detector does not fire and the pass leaves the lines as they are. Refuses on any failure."""
+    who = "SEAM_INV_COP"
+    # the probes run simulate(); the run's own logs that are not cleared after calibrate_new keep no row of theirs
+    lifts0, guard0 = dict(LIFTS), list(INPUT_GUARD_LOG)
+    globals()["CURRENT_VERSE"] = "1nephi 2:1"
+    lines_, sents_ = get("1nephi", (2, 1))
+    j_ = " ".join(lines_)
+    vv = Verse([j_], sents_)
+    for before, barred in ((" art thou Lehi", True), (" Blessed art thou", False)):
+        o = len(al(j_[:j_.index(before)]))
+        # the detector itself, on the words either side of the cut
+        w1_ = [t for t in vv.toks(0, o) if t.upos != "PUNCT"]
+        w2_ = [t for t in vv.toks(o, len(al(j_))) if t.upos != "PUNCT"]
+        assert _inv_cop(w1_[-1], w2_) == barred, f"calibration: {who} - the detector at 1 Ne 2:1 '{before}' ({w1_[-1].form})"
+        # and the bar on an engine seam there (the live parse opens none before an inverted copula - bar_scan 2026-12-09
+        # found 0 of 131 - so a seam there, if one appears, must be barred; the frame seam must not be)
+        c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+        why_ = " ".join(score(vv, 0, o, len(al(j_)), *c[0])[2]) if c else ""
+        assert ("inverted copula" in why_) == (barred and bool(c)), f"calibration: {who} at 1 Ne 2:1 '{before}' ({why_})"
+        assert barred or c, f"calibration: {who} - 1 Ne 2:1's frame seam before 'Blessed' is gone"
+
+    def resplit(bk, cv, before):
+        """the verse's text as two lines, cut before the text 'before'"""
+        L, S_ = get(bk, cv)
+        t = " ".join(x.strip() for x in L)
+        i = t.index(before)
+        return [t[:i].rstrip(), t[i:].lstrip()], S_
+
+    def run(bk, cv, lines, sents, layout=True):
+        globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+        INV_COP_JOINED.clear(); INV_COP_MOVED.clear()
+        passed = [x.strip() for x in inv_cop_join(list(lines), sents)]
+        log = (set(INV_COP_JOINED), set(INV_COP_MOVED))
+        lay = {b: [x.strip() for x in simulate(list(lines), sents, b)[0]] for b in ("oral", "silent")} if layout else {}
+        INV_COP_JOINED.clear(); INV_COP_MOVED.clear()
+        return passed, log, lay
+
+    # must-find: 1 Ne 2:1, the predicate moves down and the frame break is taken
+    p, (jn, mv), lay = run("1nephi", (2, 1), *get("1nephi", (2, 1)))
+    k = next((i for i, x in enumerate(p) if x == "and said unto him:"), None)
+    assert k is not None and p[k + 1].startswith("Blessed art thou Lehi") and len(mv) == 1, \
+        f"calibration: {who} - 1 Ne 2:1's predicate must move down to its copula, the frame break taken ({p}; {mv})"
+    for b, out in lay.items():
+        k = next((i for i, x in enumerate(out) if x.endswith("said unto him:")), None)
+        assert k is not None and out[k + 1].startswith("Blessed art thou Lehi") \
+            and not any(x.endswith("Blessed") for x in out), f"calibration: {who} - 1 Ne 2:1 {b}: the frame break " \
+                                                            f"'said unto him: / Blessed art thou' must be taken, 'Blessed / art' barred ({out})"
+    # must-find: whole-line predicates join (the lines the three INV_COP pins hold; Alma 19:10, Jacob 6:3)
+    for bk, cv, want in (("alma", (19, 10), ["And Ammon said unto her:", "Blessed art thou because of thy exceeding faith;",
+                                             "I say unto thee, woman, there has not been such great faith among all the "
+                                             "people of the Nephites."]),
+                         ("jacob", (6, 3), ["And how blessed are they who have labored diligently in his vineyard;",
+                                            "and how cursed are they who shall be cast out into their own place!",
+                                            "And the world shall be burned with fire."])):
+        p, (jn, mv), lay = run(bk, cv, *get(bk, cv))
+        assert jn and not mv, f"calibration: {who} - {bk} {cv}: a whole-line predicate must join, not move ({jn}; {mv})"
+        for b, out in lay.items():
+            assert out == want, f"calibration: {who} - {bk} {cv} {b} ({out})"
+    # must-find: a predicate that is not the whole line moves down (Ether 13:10)
+    p, (jn, mv), lay = run("ether", (13, 10), *get("ether", (13, 10)))
+    assert mv and "And then cometh the New Jerusalem;" in p and any(x.startswith("and blessed are they who dwell") for x in p), \
+        f"calibration: {who} - Ether 13:10's 'and blessed' must move down to its copula ({p}; {mv})"
+    # must-nots: the detector does not fire and the pass leaves the lines as they are
+    for bk, cv, before in (("1nephi", (1, 14), "art merciful"), ("1nephi", (1, 14), "merciful, thou"),
+                           ("alma", (28, 13), "the inequality of man is"), ("1nephi", (2, 19), "Blessed art thou")):
+        L2, S2 = resplit(bk, cv, before)
+        p, (jn, mv), _lay = run(bk, cv, L2, S2, layout=False)
+        assert p == L2 and not jn and not mv, f"calibration: {who} must not join or move {bk} {cv} '/ {before}' ({p})"
+    globals()["CURRENT_VERSE"] = None
+    LIFTS.clear(); LIFTS.update(lifts0)
+    INPUT_GUARD_LOG[:] = guard0
 
 
 def calibrate_short_quote(get):
