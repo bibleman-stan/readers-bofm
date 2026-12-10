@@ -1,7 +1,8 @@
 """W218_PHRASE_BREAK_PAST_10_WORDS (atu-method framework FW-KEEP-SCOPE; atu-nlp-wiki w218, Stan 2026-12-10): in a line that
 runs past about 10 words, length may open a break before a graspable phrase; never a verb from its object. A weight, not a
 forced split. "Graspable" has no test, so this file only counts every phrase start the other rules leave open, by phrase
-type, for Stan to pick from. It changes no layout: no switch is wired into the engine or the publisher.
+type. Stan picked series, renaming and 'to ...' phrases (2026-12-10): --apply-folder lays those out, and the publisher runs
+it only when SEAM_W218_PHRASE_PAST_10 is in edition-flags.json (it is not).
 
     python 5-machinery/scripts/w218.py --reach <out.md>
 
@@ -53,7 +54,8 @@ def phrase_type(k, span, by, kids):
     if rel in NEVER or is_clause(k, by, kids):
         return None
     if rel == "appos":
-        return "X1"
+        # the phrase itself has 3+ words: "the Lord / my God" is a title, not a renaming phrase set off
+        return "X1" if len(words) >= MIN_SIDE else None
     verbal = t.upos in ("VERB", "AUX")
     if rel == "conj":
         return None if verbal else "X2"     # a conjoined predicate is clause-level
@@ -113,6 +115,254 @@ def line_sites(S, V, a, b, line):
             bar = None if res[0] is not None else (res[2] or ["barred"])[0]
             out[o] = (len(span), typ, head, tail, bar)
     return [out[o][1:] for o in sorted(out)]
+
+
+# ---- the build (SEAM_W218_PHRASE_PAST_10, off): Stan picked X2 (series), X1 (renaming), A2 ('to ...'), 2026-12-10 ------------
+PICKED = ("X1", "A2")                 # single breaks; X2 is laid out by series() below
+NOMINAL = {"NOUN", "PROPN", "PRON", "NUM"}
+
+
+def barred(S, V, a, o, b, sent, i):
+    cand = [(ty, s0, i0) for oo, ty, s0, i0 in V.cands if oo == o]
+    tys, s0, i0 = cand[0] if cand else ({"w218"}, sent, i)
+    S.R7_NO.clear(); S.FORBID.clear()
+    res = S.score(V, a, o, b, tys, s0, i0)
+    return None if res[0] is not None else (res[2] or ["barred"])[0]
+
+
+def side_ok(head, tail):
+    """the floor and the function-word bars between two pieces: None, or why not"""
+    if len(head.split()) < MIN_SIDE or len(tail.split()) < MIN_SIDE:
+        return "floor"
+    if AFTER_FORMULA.search(head) or al(head.split()[-1]) in FORWARD:
+        return "function word"
+    return None
+
+
+def series(V):
+    """[(sentence, head id, [member token ids], misparse reason or None)] - one per head with phrase-level conjuncts"""
+    out = []
+    for sent in V.sents:
+        by, kids = _tree(sent)
+        order = [i for i in sorted(by) if by[i].upos != "PUNCT"]
+        for h in sorted(by):
+            ms = [c for c in sorted(kids.get(h, [])) if (by[c].deprel or "").split(":")[0] == "conj"
+                  and by[c].upos not in ("VERB", "AUX") and not is_clause(c, by, kids)]
+            if not ms or by[h].upos in ("VERB", "AUX"):
+                continue
+            why = None
+            for m in ms:
+                span = sorted(i for i in _sub(m, kids) if by[i].upos != "PUNCT")
+                after = next((i for i in order if i > span[-1]), None)
+                fam = lambda x: "N" if by[x].upos in NOMINAL else by[x].upos
+                if by[h].form.lower().endswith(by[m].form.lower()) and len(span) <= 2:
+                    why = "the same word repeated"       # "more and more", "forever and ever"
+                elif fam(m) != fam(h):
+                    why = "unlike members"
+                elif not any((by[c].deprel or "") == "cc" for x in ms for c in kids.get(x, [])):
+                    why = "no 'and' / 'or'"
+                elif after is not None and by[after].upos in ("VERB", "AUX") and (by[h].deprel or "").split(":")[0] != "nsubj" \
+                        and not re.search(r"(ing|ed)$", by[after].form.lower()):
+                    why = "the member may be the next verb's subject"
+            out.append((sent, h, ms, why))
+    return out
+
+
+def breaks_for_line(S, V, a, line, log=None):
+    """the alnum offsets (inside the line, which starts at offset a) where the picked types break it"""
+    if len(line.split()) < MIN_LINE:
+        return []
+    b = a + len(al(line))
+    cuts = set()
+
+    def pieces(extra):
+        pts = [a] + sorted(cuts | set(extra)) + [b]
+        rest, got = line, []
+        for x, y in zip(pts, pts[1:-1]):
+            head, rest = split_at(rest, y - x)
+            got.append(head)
+        return got + [rest]
+
+    # a series: all of its members, or none. A pair inside a larger series breaks only if the larger one did
+    left_joined = set()                       # (sentence, member id) of series left joined
+    for sent, h, ms, why in series(V):
+        by, kids = _tree(sent)
+        up, inside = h, False
+        while up in by:
+            inside = inside or (id(sent), up) in left_joined
+            up = int(by[up].head or 0)
+        starts = []
+        for m in ms:
+            span = sorted(i for i in _sub(m, kids) if by[i].upos != "PUNCT")
+            o = V.off.get(id(by[span[0]]))
+            if o is not None and a < o < b:
+                starts.append((o, span[0]))
+        if not starts:
+            continue
+        new = [o for o, _i in starts if o not in cuts]
+        P = pieces(new)
+        reason = "inside a larger series left joined" if inside else why
+        for k in range(len(P) - 1):
+            reason = reason or side_ok(P[k], P[k + 1])
+        for o, i in starts:
+            reason = reason or barred(S, V, a, o, b, sent, i)
+        if log is not None:
+            log.append(("X2", reason, line, P, "pair" if len(ms) == 1 else "series"))
+        if not reason:
+            cuts.update(new)
+        else:
+            left_joined.update((id(sent), m) for m in ms)
+
+    # renaming and 'to ...' phrases: one at a time, the most even split first, while a piece is still past 10 words
+    open_ = {}
+    full = line_sites(S, V, a, b, line)
+    for typ, head, tail, bar in full:
+        if typ in PICKED and not bar:
+            open_[a + len(al(head))] = typ
+    while True:
+        pts = [a] + sorted(cuts) + [b]
+        P = pieces([])
+        best = None
+        for n, (x, y) in enumerate(zip(pts, pts[1:])):
+            if len(P[n].split()) < MIN_LINE:
+                continue
+            for o, typ in open_.items():
+                if x < o < y:
+                    head, tail = split_at(P[n], o - x)
+                    if side_ok(head, tail) or barred(S, V, x, o, y, *_token_at(V, o)):
+                        continue
+                    gap = abs(len(head.split()) - len(tail.split()))
+                    if best is None or gap < best[0]:
+                        best = (gap, o, typ, P[n], [head, tail])
+        if best is None:
+            return sorted(cuts)
+        cuts.add(best[1])
+        if log is not None:
+            log.append((best[2], None, best[3], best[4]))
+
+
+def _token_at(V, o):
+    for sent in V.sents:
+        for t in sent:
+            if str(t.id).isdigit() and t.upos != "PUNCT" and V.off.get(id(t)) == o:
+                return sent, int(t.id)
+    return V.sents[0], 1
+
+
+def apply(S, lines, sents, log=None):
+    """to a fixed point, so a later publish never moves a verse that already has these breaks"""
+    out = _apply_once(S, lines, sents, log)
+    while out != lines:
+        more = []                             # a later pass adds only what it breaks; what stays joined was logged above
+        lines, out = out, _apply_once(S, out, sents, more)
+        if log is not None:
+            log += [r for r in more if not r[1]]
+    return out
+
+
+def _apply_once(S, lines, sents, log=None):
+    V = S.Verse(list(lines), sents)
+    out, a = [], 0
+    for line in lines:
+        cuts = breaks_for_line(S, V, a, line, log)
+        rest, x = line, a
+        for o in cuts:
+            head, rest = split_at(rest, o - x)
+            out.append(head)
+            x = o
+        out.append(rest)
+        a += len(al(line))
+    return out
+
+
+def _verses(path):
+    """(lines of the file, newline, [(key 'c:v', first line index, end index)])"""
+    raw = path.read_bytes().decode("utf-8")
+    nl = "\r\n" if "\r\n" in raw else "\n"
+    L = raw.split(nl)
+    spans, i = [], 0
+    while i < len(L):
+        if re.fullmatch(r"\d+:\d+", L[i].strip()):
+            e = i + 1
+            while e < len(L) and L[e].strip():
+                e += 1
+            spans.append((L[i].strip(), i + 1, e))
+            i = e
+        else:
+            i += 1
+    return L, nl, spans
+
+
+def run(folder, write, log_out=None):
+    """apply to every unpinned verse of a laid-out folder; returns [(key, old, new)]"""
+    os.chdir(REPO)
+    import bofm_generate as g
+    import seam_sim as S
+    S.W130 = False
+    S.CURRENT_BAND = "oral"
+    pins = set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
+    changed = []
+    for f in sorted(Path(folder).glob("*.txt")):
+        book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
+        book = "words-of-mormon" if book == "wordsofmormon" else book
+        with contextlib.redirect_stderr(io.StringIO()):
+            P = g.parse_book(book)
+        S.apply_a61(book, P)
+        L, nl, spans = _verses(f)
+        for cv, i, e in reversed(spans):
+            key = f"{book} {cv}"
+            old = [x.strip() for x in L[i:e]]
+            if key in pins or not any(len(x.split()) >= MIN_LINE for x in old):
+                continue
+            S.CURRENT_VERSE = S.sp.VERSE_TAG = key
+            log = []
+            new = apply(S, old, P.get(tuple(int(x) for x in cv.split(":")), []), log)
+            assert al(" ".join(new)) == al(" ".join(old)), key
+            if log_out is not None:
+                log_out += [(key, *row) for row in log]
+            if new != old:
+                if apply(S, new, P.get(tuple(int(x) for x in cv.split(":")), [])) != new:
+                    print("NOT STABLE (a second pass moves it):", key)
+                changed.append((f.name, key, old, new))
+                L[i:e] = new
+        if write:
+            f.write_bytes(nl.join(L).encode("utf-8"))
+    return changed
+
+
+def preview(out_path):
+    log = []
+    changed = run(REPO / "data/text-files/v5-published", False, log)
+    changed.sort(key=lambda r: r[0])
+    S = sys.modules["seam_sim"]
+    taken = collections.Counter(ty for _k, ty, why, *_ in log if not why)
+    skipped = collections.Counter(why if why in ("floor", "function word", "unlike members", "no 'and' / 'or'",
+                                                 "the member may be the next verb's subject", "the same word repeated", "inside a larger series left joined") else "barred by another rule"
+                                  for _k, ty, why, *_ in log if why and ty == "X2")
+    new_of = {k: new for _f, k, _old, new in changed}
+    assert any(x.startswith("and his concubines") for x in new_of.get("mosiah 11:4", [])), "calibration: Mosiah 11:4's series"
+    assert not any(x.startswith("and more of the power") for x in new_of.get("alma 12:7", [])), "calibration: more and more"
+    assert not any(x.startswith("my God") for x in new_of.get("2nephi 5:1", [])), "calibration: the Lord / my God"
+    assert not any(x.startswith("and ever") for x in new_of.get("alma 37:31", [])), "calibration: forever and ever"
+    kind = collections.Counter(r[5] for r in log if r[1] == "X2" and not r[2])
+    M = ["# w218: series items, renaming phrases and 'to ...' phrases break off long lines (review only; not published)", "",
+         "Only lines of 11 or more words. A series breaks before all its items or not at all. Your pinned verses are untouched.", "",
+         f"- Verses that would change: **{len(changed):,}**.",
+         f"- Pairs broken before the second item: {kind['pair']:,}. Series of three or more laid out: {kind['series']:,}. Renaming phrases broken off: {taken['X1']:,}. 'to ...' phrases: {taken['A2']:,}.",
+         "- Series left joined: " + "; ".join(f"{w} {n:,}" for w, n in skipped.most_common()) + ".", ""]
+    floor = [(r[0], r[3]) for r in log if r[1] == "X2" and r[2] == "floor"]
+    M += ["## Where 'all items or none' hits the 3-word minimum (left joined)", ""] + [f"- **{k}** {ln}" for k, ln in floor[:15]]
+    M += ["", "## Mosiah 18", ""]
+    show = lambda k, old, new: [f"**{k}**", "", "before:"] + [f"> {x}  " for x in old] + ["", "after:"] + [f"> {x}  " for x in new] + [""]
+    for _f, k, old, new in reversed(changed):
+        if k.startswith("mosiah 18:"):
+            M += show(k, old, new)
+    M += ["## Every change, in book order", ""]
+    order = {name: n for n, name in enumerate(sorted({r[0] for r in changed}))}
+    for _f, k, old, new in sorted(changed, key=lambda r: (order[r[0]], tuple(int(x) for x in r[1].split()[-1].split(":")))):
+        M += show(k, old, new)
+    Path(out_path).write_text("\n".join(M) + "\n", encoding="utf-8")
+    print("\n".join(M[:8]))
 
 
 def books():
@@ -214,5 +464,9 @@ def report(out_path, found, bars, long_lines, pinned_lines, errors):
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "--reach":
         reach(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == "--preview":
+        preview(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == "--apply-folder":
+        print(f"w218 applied to {len(run(sys.argv[2], True))} verses")
     else:
         print(__doc__)
