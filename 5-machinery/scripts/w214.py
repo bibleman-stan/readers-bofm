@@ -35,10 +35,11 @@ def sites(sents, syllables):
         by, kids = _tree(sent)
         ids = sorted(i for i in by if by[i].upos != "PUNCT")
         words = [by[i].form.lower() for i in ids]
-        for n in range(len(words) - 4):
-            if words[n:n + 5] != ["it", "came", "to", "pass", "that"]:
+        for n in range(len(words) - 3):
+            if words[n:n + 4] != ["it", "came", "to", "pass"]:
                 continue
-            start = n + 5
+            # w214 says 'after it came to pass': 'that' is optional (atu-method 2026-12-10); 'it shall come to pass' never matches
+            start = n + 4 + (1 if n + 4 < len(words) and words[n + 4] == "that" else 0)
             if start >= len(words):
                 continue
             first = ids[start]
@@ -160,6 +161,8 @@ def _reach(out_path):
     # calibration: a long when-clause must be found; "it shall come to pass" and a short clause must not
     keys = {k for k, *_ in changed} | {k for k, *_ in pinned}
     probe = sites(g.parse_book("alma")[(49, 25)], S.syllables)
+    d83 = [s for s in sites(g.parse_book("alma")[(8, 3)], S.syllables) if s[2] == "date of the reign"]
+    assert d83, "calibration: Alma 8:3 'it came to pass in the commencement ... of the reign' (no 'that') must be found"
     M = [f"# w214: breaks after \"it came to pass that\" (review only; nothing published)", "",
          f"- **{len(changed)} verses** would change: " + ", ".join(f"{k} {v}" for k, v in counts.most_common()) + ".",
          f"- {len(pinned)} pinned verses would also be touched; their pins stay, so they do not change.",
