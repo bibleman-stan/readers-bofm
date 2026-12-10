@@ -11,6 +11,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 al = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
 MIN_SYL = 6
+FORWARD = {"their", "his", "her", "my", "our", "your", "thy", "mine", "its", "the", "a", "an", "and", "or", "but", "nor", "of",
+           "to", "in", "with", "for", "from", "upon", "unto", "by", "at", "on", "into"}
 
 
 def _tree(sent):
@@ -122,7 +124,16 @@ def apply(lines, sents, S, log=None):
             end = acc + len(al(ln))
             if acc < off < end:
                 a, b = split_at(ln, off - acc)
-                if a and b:
+                # never end a line on a word that points forward (ether 15:15 "and their / children"), and never strand one
+                # word: a lone word joins the line after it (alma 2:1 "reign / there / began" -> "reign / there began ...")
+                last = al(a.split()[-1]) if a.split() else ""
+                if a and b and last not in FORWARD and len(a.split()) > 1:
+                    if len(b.split()) == 1 and k + 1 < len(out):
+                        b = b + " " + out[k + 1]
+                        out[k:k + 2] = [a, b]
+                        if log is not None:
+                            log.append((case, phrase, a, b))
+                        break
                     out[k:k + 1] = [a, b]
                     if log is not None:
                         log.append((case, phrase, a, b))
