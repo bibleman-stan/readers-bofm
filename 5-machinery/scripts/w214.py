@@ -59,6 +59,10 @@ def sites(sents, syllables):
                     if h not in by:
                         break
                     x = h
+            # w214 covers CLAUSES only (atu-method 2026-12-10): the opening needs its own verb - "after two days" is a phrase
+            if clause is not None and not (by[clause].upos in ("VERB", "AUX") or any(
+                    (by[c].deprel or "").split(":")[0] in ("nsubj", "cop", "aux", "expl", "csubj") for c in kids.get(clause, []))):
+                continue
             if clause is not None:
                 span = sorted(i for i in _sub(clause, kids) if by[i].upos != "PUNCT")
                 text = " ".join(by[i].form for i in span)
@@ -162,8 +166,11 @@ def _reach(out_path):
     keys = {k for k, *_ in changed} | {k for k, *_ in pinned}
     probe = sites(g.parse_book("alma")[(49, 25)], S.syllables)
     d83 = [s for s in sites(g.parse_book("alma")[(8, 3)], S.syllables) if s[2] == "date of the reign"]
+    for bk_, cv_ in (("alma", (19, 1)), ("mosiah", (12, 1)), ("ether", (10, 9))):
+        assert not [s for s in sites(g.parse_book(bk_)[cv_], S.syllables) if s[2] != "date of the reign"], \
+            f"calibration: {bk_} {cv_} opens with a phrase, not a clause - must not be found"
     assert d83, "calibration: Alma 8:3 'it came to pass in the commencement ... of the reign' (no 'that') must be found"
-    M = [f"# w214: breaks after \"it came to pass that\" (review only; nothing published)", "",
+    M = [f"# w214: breaks after \"it came to pass\" (review only; nothing published)", "",
          f"- **{len(changed)} verses** would change: " + ", ".join(f"{k} {v}" for k, v in counts.most_common()) + ".",
          f"- {len(pinned)} pinned verses would also be touched; their pins stay, so they do not change.",
          f"- Alma 49:25 (the cross-check's miss): {probe}", ""]
