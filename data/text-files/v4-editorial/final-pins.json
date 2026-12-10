@@ -473,6 +473,316 @@
    "stan_lines": [
     3
    ]
+  },
+  "alma 58:20": {
+   "ruling": "atu-nlp-wiki w195 (Stan 2026-12-10): Stan's lines 1-3; line 4 atu-method gate 59 (re-run without punctuation, both lenses ACCEPT). Exit: none for lines 1-3 (a verse reading; opening clauses stay joined, w197 (a)); line 4 is W196_PURPOSE_MODALS's",
+   "lines": [
+    "And it came to pass that when the Lamanites had passed by,",
+    "or when the army had passed by,",
+    "Gid and Teomner did rise up from their secret places,",
+    "and did cut off the spies of the Lamanites that they should not return to the city."
+   ],
+   "stan_lines": [
+    0,
+    1,
+    2
+   ]
+  },
+  "alma 18:5": {
+   "ruling": "atu-method gates sec. 57 + two-lens (re-run without punctuation): nonrestrictive noun that-clause, take the break. Exit: NOUN_APPOS_REVIEW_SUBCLASSES (SEAM_NOUN_APPOS_RULED) - the engine's review hold keeps v5 until it ships",
+   "lines": [
+    "Now this was the tradition of Lamoni, which he had received from his father,",
+    "that there was a Great Spirit.",
+    "Notwithstanding they believed in a Great Spirit, they supposed that whatsoever they did was right;",
+    "nevertheless, Lamoni began to fear exceedingly, with fear lest he had done wrong in slaying his servants;"
+   ],
+   "stan_lines": []
+  },
+  "alma 19:33": {
+   "ruling": "atu-method gates sec. 57 + two-lens (re-run without punctuation): nonrestrictive noun that-clause, take the break. Exit: NOUN_APPOS_REVIEW_SUBCLASSES (SEAM_NOUN_APPOS_RULED) - the engine's review hold keeps v5 until it ships",
+   "lines": [
+    "And it came to pass that when Ammon arose he also administered unto them,",
+    "and also did all the servants of Lamoni;",
+    "and they did all declare unto the people the selfsame thing--",
+    "that their hearts had been changed;",
+    "that they had no more desire to do evil."
+   ],
+   "stan_lines": []
+  },
+  "1nephi 13:5": {
+   "ruling": "atu-nlp-wiki w198 (Stan's order 2026-12-10: split before relative clauses, 1 Ne 13 first); atu-method gate 61. Exit: W198_RELATIVE_SPLIT",
+   "lines": [
+    "And the angel said unto me:",
+    "Behold the formation of a church",
+    "which is most abominable above all other churches,",
+    "which slayeth the saints of God,",
+    "yea, and tortureth them",
+    "and bindeth them down,",
+    "and yoketh them with a yoke of iron,",
+    "and bringeth them down into captivity."
+   ],
+   "stan_lines": []
+  },
+  "1nephi 13:12": {
+   "ruling": "atu-nlp-wiki w198 (Stan's order 2026-12-10: split before relative clauses, 1 Ne 13 first); atu-method gate 61. Exit: W198_RELATIVE_SPLIT",
+   "lines": [
+    "And I looked",
+    "and beheld a man among the Gentiles,",
+    "who was separated from the seed of my brethren by the many waters;",
+    "and I beheld the Spirit of God, that it came down and wrought upon the man;",
+    "and he went forth upon the many waters,",
+    "even unto the seed of my brethren,",
+    "who were in the promised land."
+   ],
+   "stan_lines": []
+  },
+  "1nephi 13:16": {
+   "ruling": "atu-nlp-wiki w198 (Stan's order 2026-12-10: split before relative clauses, 1 Ne 13 first); atu-method gate 61. Exit: W198_RELATIVE_SPLIT",
+   "lines": [
+    "And it came to pass that I, Nephi, beheld that the Gentiles",
+    "who had gone forth out of captivity did humble themselves before the Lord;",
+    "and the power of the Lord was with them."
+   ],
+   "stan_lines": []
+  },
+  "1nephi 13:19": {
+   "ruling": "atu-nlp-wiki w198 (Stan's order 2026-12-10: split before relative clauses, 1 Ne 13 first); atu-method gate 61. Exit: W198_RELATIVE_SPLIT",
+   "lines": [
+    "And I, Nephi, beheld that the Gentiles",
+    "that had gone out of captivity were delivered",
+    "by the power of God out of the hands of all other nations."
+   ],
+   "stan_lines": []
+  },
+  "1nephi 13:23": {
+   "ruling": "atu-nlp-wiki w198 (Stan's order 2026-12-10: split before relative clauses, 1 Ne 13 first); atu-method gate 61. Exit: W198_RELATIVE_SPLIT",
+   "lines": [
+    "And he said:",
+    "Behold it proceedeth out of the mouth of a Jew.",
+    "And I, Nephi, beheld it;",
+    "and he said unto me:",
+    "The book",
+    "that thou beholdest is a record of the Jews,",
+    "which contains the covenants of the Lord,",
+    "which he hath made unto the house of Israel;",
+    "and it also containeth many of the prophecies of the holy prophets;",
+    "and it is a record like unto the engravings",
+    "which are upon the plates of brass,",
+    "save there are not so many;",
+    "nevertheless, they contain the covenants of the Lord,",
+    "which he hath made unto the house of Israel;",
+    "wherefore, they are of great worth unto the Gentiles."
+   ],
+   "stan_lines": []
+  },
+  "1nephi 13:24": {
+   "ruling": "atu-nlp-wiki w198 (Stan's order 2026-12-10: split before relative clauses, 1 Ne 13 first); atu-method gate 61. Exit: W198_RELATIVE_SPLIT",
+   "lines": [
+    "And the angel of the Lord said unto me:",
+    "Thou hast beheld that the book proceeded forth from the mouth of a Jew;",
+    "and when it proceeded forth from the mouth of a Jew",
+    "it contained the fulness of the gospel of the Lord,",
+    "of whom the twelve apostles bear record;",
+    "and they bear record according to the truth",
+    "which is in the Lamb of God."
+   ],
+   "stan_lines": []
+  },
+  "1nephi 13:25": {
+   "ruling": "atu-nlp-wiki w198 (Stan's order 2026-12-10: split before relative clauses, 1 Ne 13 first); atu-method gate 61. Exit: W198_RELATIVE_SPLIT",
+   "lines": [
+    "Wherefore, these things go forth from the Jews in purity unto the Gentiles, according to the truth",
+    "which is in God."
+   ],
+   "stan_lines": []
+  },
+  "1nephi 13:26": {
+   "ruling": "atu-nlp-wiki w198 (Stan's order 2026-12-10: split before relative clauses, 1 Ne 13 first); atu-method gate 61. Exit: W198_RELATIVE_SPLIT",
+   "lines": [
+    "And after they go forth by the hand of the twelve apostles of the Lamb, from the Jews unto the Gentiles,",
+    "thou seest the formation of that great and abominable church,",
+    "which is most abominable above all other churches;",
+    "for behold, they have taken away from the gospel of the Lamb many parts",
+    "which are plain and most precious;",
+    "and also many covenants of the Lord have they taken away."
+   ],
+   "stan_lines": []
+  },
+  "1nephi 13:28": {
+   "ruling": "atu-nlp-wiki w198 (Stan's order 2026-12-10: split before relative clauses, 1 Ne 13 first); atu-method gate 61. Exit: W198_RELATIVE_SPLIT",
+   "lines": [
+    "Wherefore, thou seest that after the book hath gone forth",
+    "through the hands of the great and abominable church,",
+    "that there are many plain and precious things taken away from the book,",
+    "which is the book of the Lamb of God."
+   ],
+   "stan_lines": []
+  },
+  "1nephi 13:29": {
+   "ruling": "atu-nlp-wiki w200/w202/w203 (Stan's own lines, 2026-12-10, verified by atu-method; no gate). Exit: W198_RELATIVE_SPLIT",
+   "lines": [
+    "And after these plain and precious things were taken away",
+    "it goeth forth unto all the nations of the Gentiles;",
+    "and after it goeth forth unto all the nations of the Gentiles,",
+    "yea, even across the many waters",
+    "which thou hast seen with the Gentiles",
+    "which have gone forth out of captivity,",
+    "thou seest",
+    "--because of the many plain and precious things",
+    "which have been taken out of the book,",
+    "which were plain unto the understanding of the children of men,",
+    "according to the plainness",
+    "which is in the Lamb of God",
+    "--because of these things which are taken away",
+    "out of the gospel of the Lamb,",
+    "an exceedingly great many do stumble,",
+    "yea, insomuch that Satan hath great power over them."
+   ],
+   "stan_lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ]
+  },
+  "1nephi 13:30": {
+   "ruling": "atu-nlp-wiki w200/w202/w203 (Stan's own lines, 2026-12-10, verified by atu-method; no gate). Exit: W198_RELATIVE_SPLIT",
+   "lines": [
+    "Nevertheless, thou beholdest that the Gentiles",
+    "who have gone forth out of captivity,",
+    "and have been lifted up",
+    "by the power of God above all other nations,",
+    "upon the face of the land",
+    "which is choice above all other lands,",
+    "which is the land that the Lord God hath covenanted with thy father that his seed should have",
+    "for the land of their inheritance;",
+    "wherefore, thou seest that the Lord God will not suffer that the Gentiles will utterly destroy the mixture of thy seed,",
+    "which are among thy brethren."
+   ],
+   "stan_lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  "1nephi 13:32": {
+   "ruling": "atu-nlp-wiki w198 (Stan's order 2026-12-10: split before relative clauses, 1 Ne 13 first); atu-method gate 61. Exit: W198_RELATIVE_SPLIT",
+   "lines": [
+    "Neither will the Lord God suffer that the Gentiles shall forever remain in that awful state of blindness,",
+    "which thou beholdest they are in,",
+    "because of the plain and most precious parts of the gospel of the Lamb",
+    "which have been kept back",
+    "by that abominable church,",
+    "whose formation thou hast seen."
+   ],
+   "stan_lines": []
+  },
+  "1nephi 13:34": {
+   "ruling": "atu-nlp-wiki w198 (Stan's order 2026-12-10: split before relative clauses, 1 Ne 13 first); atu-method gate 61. Exit: W198_RELATIVE_SPLIT",
+   "lines": [
+    "And it came to pass that the angel of the Lord spake unto me, saying:",
+    "Behold, saith the Lamb of God,",
+    "after I have visited the remnant of the house of Israel",
+    "--and this remnant",
+    "of whom I speak is the seed of thy father--",
+    "wherefore, after I have visited them in judgment,",
+    "and smitten them by the hand of the Gentiles,",
+    "and after the Gentiles do stumble exceedingly,",
+    "because of the most plain and precious parts of the gospel of the Lamb",
+    "which have been kept back",
+    "by that abominable church,",
+    "which is the mother of harlots,",
+    "saith the Lamb",
+    "--I will be merciful unto the Gentiles in that day,",
+    "insomuch that I will bring forth unto them, in mine own power,",
+    "much of my gospel,",
+    "which shall be plain and precious,",
+    "saith the Lamb."
+   ],
+   "stan_lines": []
+  },
+  "1nephi 13:35": {
+   "ruling": "atu-nlp-wiki w198 (Stan's order 2026-12-10: split before relative clauses, 1 Ne 13 first); atu-method gate 61. Exit: W198_RELATIVE_SPLIT",
+   "lines": [
+    "For, behold, saith the Lamb:",
+    "I will manifest myself unto thy seed,",
+    "that they shall write many things",
+    "which I shall minister unto them,",
+    "which shall be plain and precious;",
+    "and after thy seed shall be destroyed, and dwindle in unbelief, and also the seed of thy brethren,",
+    "behold, these things shall be hid up, to come forth unto the Gentiles, by the gift and power of the Lamb."
+   ],
+   "stan_lines": []
+  },
+  "1nephi 13:38": {
+   "ruling": "atu-nlp-wiki w198 (Stan's order 2026-12-10: split before relative clauses, 1 Ne 13 first); atu-method gate 61. Exit: W198_RELATIVE_SPLIT",
+   "lines": [
+    "And it came to pass that I beheld the remnant of the seed of my brethren,",
+    "and also the book of the Lamb of God,",
+    "which had proceeded forth from the mouth of the Jew,",
+    "that it came forth from the Gentiles unto the remnant of the seed of my brethren."
+   ],
+   "stan_lines": []
+  },
+  "1nephi 13:39": {
+   "ruling": "atu-nlp-wiki w198 (Stan's order 2026-12-10: split before relative clauses, 1 Ne 13 first); atu-method gate 61. Exit: W198_RELATIVE_SPLIT",
+   "lines": [
+    "And after it had come forth unto them",
+    "I beheld other books,",
+    "which came forth by the power of the Lamb, from the Gentiles unto them, unto the convincing of the Gentiles",
+    "and the remnant of the seed of my brethren,",
+    "and also the Jews",
+    "who were scattered upon all the face of the earth,",
+    "that the records of the prophets and of the twelve apostles of the Lamb are true."
+   ],
+   "stan_lines": []
+  },
+  "1nephi 13:40": {
+   "ruling": "atu-nlp-wiki w198 (Stan's order 2026-12-10: split before relative clauses, 1 Ne 13 first); atu-method gate 61. Exit: W198_RELATIVE_SPLIT",
+   "lines": [
+    "And the angel spake unto me, saying:",
+    "These last records,",
+    "which thou hast seen among the Gentiles,",
+    "shall establish the truth of the first,",
+    "which are of the twelve apostles of the Lamb,",
+    "and shall make known the plain and precious things",
+    "which have been taken away from them;",
+    "and shall make known to all kindreds, tongues, and people, that the Lamb of God is the Son of the Eternal Father,",
+    "and the Savior of the world;",
+    "and that all men must come unto him,",
+    "or they cannot be saved."
+   ],
+   "stan_lines": []
+  },
+  "1nephi 13:41": {
+   "ruling": "atu-nlp-wiki w198 (Stan's order 2026-12-10: split before relative clauses, 1 Ne 13 first); atu-method gate 61. Exit: W198_RELATIVE_SPLIT",
+   "lines": [
+    "And they must come according to the words",
+    "which shall be established by the mouth of the Lamb;",
+    "and the words of the Lamb shall be made known in the records of thy seed, as well as in the records of the twelve apostles of the Lamb;",
+    "wherefore they both shall be established in one;",
+    "for there is one God and one Shepherd over all the earth."
+   ],
+   "stan_lines": []
   }
  }
 }
