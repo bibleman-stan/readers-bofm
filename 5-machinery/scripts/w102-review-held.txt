@@ -1,3 +1,4 @@
+# REPORT-ONLY (atu-method 2026-12-10): w103 is ruled, so this freeze has lapsed. band_diff.py counts it; publish does not read it.
 1nephi 10:11
 1nephi 11:25
 1nephi 13:38

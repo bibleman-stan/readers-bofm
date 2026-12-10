@@ -2,7 +2,6 @@
 1nephi 1:4
 1nephi 1:5
 1nephi 1:13
-1nephi 2:1
 1nephi 2:5
 1nephi 2:9
 1nephi 2:10
@@ -398,7 +397,6 @@ alma 24:13
 alma 24:15
 alma 24:18
 alma 25:15
-alma 26:5
 alma 26:36
 alma 27:1
 alma 27:2
@@ -458,7 +456,6 @@ alma 43:27
 alma 43:29
 alma 43:46
 alma 43:49
-alma 44:2
 alma 44:5
 alma 44:7
 alma 44:15

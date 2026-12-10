@@ -4687,8 +4687,9 @@ Behold, thousands of them do rejoice,
 and have been brought into the fold of God.
 
 26:5
-Behold, the field was ripe, and blessed
-are ye, for ye did thrust in the sickle,
+Behold, the field was ripe,
+and blessed are ye,
+for ye did thrust in the sickle,
 and did reap with your might,
 yea, all the day long did ye labor; and behold the number of your sheaves!
 And they shall be gathered into the garners, that they are not wasted.
@@ -10169,8 +10170,7 @@ for we were not desirous to make an attack upon them in their strongholds.
 56:22
 And it came to pass that we kept spies out round about,
 to watch the movements of the Lamanites,
-that they might not pass us by night nor by day
-to make an attack upon our other cities which were on the northward.
+that they might not pass us by night nor by day to make an attack upon our other cities which were on the northward.
 
 56:23
 For we knew in those cities
