@@ -169,8 +169,7 @@ def _reach(out_path):
         for key, old, new, log in changed:
             if any(c == case for c, *_ in log):
                 M += [f"**{key}**", "", "before:"] + [f"> {x}  " for x in old] + ["", "after:"] + [f"> {x}  " for x in new] + [""]
-    M += ["## Pinned verses it would have touched (unchanged)", ""] + [f"- {k}: " + " / ".join(n[:1] for n in [new]
-                                                                      for n in [x[:70] for x in new]) for k, old, new, _ in pinned]
+    M += ["## Pinned verses it would have touched (unchanged)", ""] + [f"- {k}" for k, *_ in pinned]
     Path(out_path).write_text("\n".join(M) + "\n", encoding="utf-8")
     print("\n".join(M[:5]))
     print("pinned:", [k for k, *_ in pinned])
