@@ -197,8 +197,48 @@ def _reach(out_path):
     assert changed, "calibration: nothing found"
 
 
+def _apply_folder(folder):
+    """publish step (publish_edition, after the engine and before the pins, so Stan's pins win): add w214's breaks to every
+    verse of a laid-out oral folder. A step outside seam_sim so the engine's own frame calibrations are not asked about it."""
+    sys.path.insert(0, str(REPO / "5-machinery/scripts"))
+    os.chdir(REPO)
+    import bofm_generate as g
+    import seam_sim as S
+    n = 0
+    for f in sorted(Path(folder).glob("*.txt")):
+        book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
+        book = "words-of-mormon" if book == "wordsofmormon" else book
+        with contextlib.redirect_stderr(io.StringIO()):
+            P = g.parse_book(book)
+        S.apply_a61(book, P)
+        raw = f.read_bytes().decode("utf-8")
+        nl = "\r\n" if "\r\n" in raw else "\n"
+        L = raw.split(nl)
+        i = 0
+        while i < len(L):
+            s = L[i].strip()
+            if re.fullmatch(r"\d+:\d+", s):
+                e = i + 1
+                while e < len(L) and L[e].strip():
+                    e += 1
+                old = [x.strip() for x in L[i + 1:e]]
+                c, v = (int(x) for x in s.split(":"))
+                new = apply(old, P.get((c, v), []), S)
+                if new != old:
+                    L[i + 1:e] = new
+                    n += 1
+                    e = i + 1 + len(new)
+                i = e
+            else:
+                i += 1
+        f.write_bytes(nl.join(L).encode("utf-8"))
+    print(f"w214 applied to {n} verses")
+
+
 if __name__ == "__main__":
-    if len(sys.argv) == 3 and sys.argv[1] == "--reach":
+    if len(sys.argv) == 3 and sys.argv[1] == "--apply-folder":
+        _apply_folder(sys.argv[2])
+    elif len(sys.argv) == 3 and sys.argv[1] == "--reach":
         _reach(sys.argv[2])
     else:
         print(__doc__)
