@@ -171,7 +171,7 @@ def scan_book(book_id: str) -> list[dict]:
             # Determine bucket (v2: UPOS-gated dispatch)
             adjacent = str(head.id).isdigit() and str(first_rel_tok.id).isdigit() and int(first_rel_tok.id) == int(head.id) + 1
             if must_join(head.upos, head.form, adjacent, on_same_line) and rel_line == head_line + 1:
-                bucket = "STRONG-MERGE"
+                bucket = "WARN-THEY-WHO"   # w206 (atu-method): no bar follows from it; a warning only
             elif direction == "cataphoric":
                 # PRON/DET split SUPERSEDED 2026-12-01 (readers-bofm a48): a restrictive
                 # relative binds to its head whatever its part of speech (framework §2.1,
@@ -278,6 +278,9 @@ def main():
     show_samples("STRONG-MERGE", strong_merge)
     show_samples("REVIEW-REQUIRED", review)
 
+    warns = [r for r in all_results if r["bucket"] == "WARN-THEY-WHO"]
+    print(f"WARNINGS (a break inside 'they who' and its like; not counted): {len(warns)}")
+    show_samples("WARN-THEY-WHO", warns)
     _violations_19 = len(strong_split) + len(strong_merge)
     print(f"RESULT: violations={_violations_19} strong={_violations_19} review={len(review)}")
     sys.exit(1 if (strong_split or strong_merge) else 0)
