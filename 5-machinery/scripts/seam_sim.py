@@ -11714,9 +11714,6 @@ def w174_attach(lines, sents, band=None):
     return list(lines[:-2]) + [joined]
 
 
-W214 = os.environ.get("SEAM_W214_AICTP_LONG_OPENINGS", "0") == "1"
-
-
 def simulate(lines, sents, band):
     """the layout (_simulate_body), and at the outermost call SEAM_W174_AMEN_JOIN's attach of a closing lone Amen"""
     _SIM_DEPTH[0] += 1
@@ -11726,11 +11723,6 @@ def simulate(lines, sents, band):
         _SIM_DEPTH[0] -= 1
     if W174_AMEN and _SIM_DEPTH[0] == 0:
         res = (w174_attach(res[0], sents, band),) + tuple(res[1:])
-    # SEAM_W214_AICTP_LONG_OPENINGS (default off, review only; atu-method 4788d6c, FW-W211): adds w214's two breaks after
-    # "it came to pass that", at the outermost call (w214.py)
-    if W214 and _SIM_DEPTH[0] == 0:
-        import w214
-        res = (w214.apply(res[0], sents, sys.modules[__name__]),) + tuple(res[1:])
     return res
 
 
@@ -19481,13 +19473,13 @@ def calibrate_w147(get):
                     assert r["verdict"] == "simile", f"calibration: SEAM_W149 (w155 (a)) - {bk} {cv} '{head}' must read simile: {r['verdict']}"
                     txt_ = (v5_ / g._published_target(bk).name).read_text(encoding="utf-8").replace("\r\n", "\n")
                     pub_ = [x.strip() for x in txt_.split(f"\n{cv[0]}:{cv[1]}\n", 1)[1].split("\n\n")[0].splitlines() if x.strip()]
-                    v5_line = next(x for x in pub_ if keep in x)
+                    v5_line = None if _hand_set(bk, cv) else next(x for x in pub_ if keep in x)
                     globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
                     for band_ in BANDS:
                         out_ = [x.strip() for x in simulate(*get(bk, cv), band_)[0]]
                         assert any(keep in x for x in out_), \
                             f"calibration: SEAM_W149 (w155 (a)) - {bk} {cv} ({band_}) must keep '{keep}' joined ({out_})"
-                        if (bk, cv) != ("2nephi", (27, 3)):
+                        if v5_line is not None and (bk, cv) != ("2nephi", (27, 3)):
                             # (SEAM_FRAME_JOIN: a fronted frame before the line joins it - Ether 15:22 "And when the night
                             # came they were drunken …" - so with it on the v5 line must end a laid-out line)
                             assert v5_line in out_ or (FRAME_JOIN and any(x.endswith(v5_line) for x in out_)), \
@@ -20149,6 +20141,12 @@ def _calib_seam(sents, end, start, who):
     raise AssertionError(f"calibration: {who} - no seam '{end} / {start}'")
 
 
+def _hand_set(bk, cv):
+    """True when the verse's published lines are set by a final pin, not by the engine: a calibration that compares
+    the engine's layout with v5 has nothing to compare there (the engine-side assertions still run)"""
+    return f"{bk} {cv[0]}:{cv[1]}" in json.loads(_PINS_FILE.read_text(encoding="utf-8"))["pins"]
+
+
 def _v5_verse(bk, cv):
     """the published v5 lines of one verse (data/text-files/v5-published)"""
     pub_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-published" / g._published_target(bk).name
@@ -20198,7 +20196,7 @@ def calibrate_fj_nonclausal_piece(get):
         assert site(s_, "with an oath", "ye shall", False) is None, \
             f"calibration: {who} - 3 Ne 3:8 is no frame site with the switch off (the test is live)"
         v5_ = _v5_verse(bk, cv)
-        assert "if ye will do this, with an oath, ye shall not be destroyed;" in v5_, \
+        assert _hand_set(bk, cv) or "if ye will do this, with an oath, ye shall not be destroyed;" in v5_, \
             f"calibration: {who} - 3 Ne 3:8's published lines no longer hold the joined protasis and apodosis ({v5_})"
         for band in BANDS:
             globals()["CURRENT_BAND"] = band
@@ -20506,7 +20504,7 @@ def calibrate_sa_default_keep(get):
         assert ("mosiah 21:23", "gates", "advcl", "And", "discovered") in SA_DEFAULT_KEEP_LOG, \
             f"calibration: {who} must-find - Mosiah 21:23 log row ({sorted(SA_DEFAULT_KEEP_LOG)})"
         want = ["And the king having been without the gates of the city with his guard,", "discovered Ammon and his brethren;"]
-        assert _v5_verse("mosiah", (21, 23))[:2] == want, \
+        assert _hand_set("mosiah", (21, 23)) or _v5_verse("mosiah", (21, 23))[:2] == want, \
             f"calibration: {who} - Mosiah 21:23's v5 first sentence is no longer {want} - re-derive"
         for band in BANDS:
             on_, off_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
@@ -20655,11 +20653,11 @@ def calibrate_w186_floor(get):
             f"calibration: {who} must-not - no floor row at Alma 5:9, 3 Ne 14:1, Alma 7:15 or Mosiah 27:16's 'go thy way' " \
             f"({sorted(W186_FLOOR_LOG)})"
         v5_ = _v5_verse("alma", (7, 15))
-        assert v5_[:2] == ["Yea, I say unto you", "come and fear not,"], \
+        assert _hand_set("alma", (7, 15)) or v5_[:2] == ["Yea, I say unto you", "come and fear not,"], \
             f"calibration: {who} - Alma 7:15's v5 lines moved - re-derive ({v5_})"
         for band in BANDS:
             a_, b_ = lay("alma", (7, 15), band, True), lay("alma", (7, 15), band, False)
-            assert a_ == b_ == v5_, f"calibration: {who} must-not - Alma 7:15 ({band}) lays out as v5 on and off ({a_} / {b_})"
+            assert a_ == b_ and (_hand_set("alma", (7, 15)) or a_ == v5_), f"calibration: {who} must-not - Alma 7:15 ({band}) lays out as v5 on and off ({a_} / {b_})"
         W186_FLOOR_LOG.clear()
         for band in BANDS:
             a_, b_ = lay("1nephi", (14, 9), band, True), lay("1nephi", (14, 9), band, False)
@@ -20738,11 +20736,11 @@ def calibrate_fj_walk_span(get):
         assert site(s_, "offering for sin", "he shall see", False) is None, \
             f"calibration: {who} - Mosiah 14:10 is no frame site with the switch off (the test is live)"
         v5_ = _v5_verse("mosiah", (14, 10))
-        assert "when thou shalt make his soul an offering for sin he shall see his seed," in v5_, \
+        assert _hand_set("mosiah", (14, 10)) or "when thou shalt make his soul an offering for sin he shall see his seed," in v5_, \
             f"calibration: {who} - Mosiah 14:10's v5 line is no longer whole - re-derive ({v5_})"
         for band in BANDS:
             a_, b_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
-            assert a_ == v5_ and b_ == v5_, f"calibration: {who} must-find - Mosiah 14:10 ({band}) lays out as v5 on and " \
+            assert a_ == b_ and (_hand_set("mosiah", (14, 10)) or a_ == v5_), f"calibration: {who} must-find - Mosiah 14:10 ({band}) lays out as v5 on and " \
                                             f"off ({a_} / {b_})"
         # planted: the ';' (head 'prolong') re-hung on 'grief'
         semi_ = next(k for k in sorted(by_) if by_[k].upos == "PUNCT" and by_[k].head and int(by_[k].head) == x_
@@ -20807,7 +20805,7 @@ def calibrate_fj_walk_span(get):
                                                   f"stays a conditional frame site (switch {'on' if on else 'off'}: {r_})"
         v5_ = _v5_verse("1nephi", (15, 33))
         line_ = "and if their works have been filthiness they must needs be filthy;"
-        assert line_ in v5_, f"calibration: {who} - 1 Ne 15:33's v5 line is no longer whole - re-derive ({v5_})"
+        assert _hand_set("1nephi", (15, 33)) or line_ in v5_, f"calibration: {who} - 1 Ne 15:33's v5 line is no longer whole - re-derive ({v5_})"
         for band in BANDS:
             a_, b_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
             assert a_ == b_ and line_ in a_, f"calibration: {who} must-not - 1 Ne 15:33 ({band}) keeps v5's '{line_}' on and " \
@@ -20911,7 +20909,7 @@ def calibrate_fj_kind_were_it_not(get):
             f"calibration: {who} - Jacob 2:22 is no frame site with the switch off (the test is live)"
         want = "And were it not that I must speak unto you concerning a grosser crime, my heart would rejoice exceedingly " \
                "because of you."
-        assert want in _v5_verse("jacob", (2, 22)), f"calibration: {who} - Jacob 2:22's v5 line is no longer '{want}' - re-derive"
+        assert _hand_set("jacob", (2, 22)) or want in _v5_verse("jacob", (2, 22)), f"calibration: {who} - Jacob 2:22's v5 line is no longer '{want}' - re-derive"
         for band in BANDS:
             assert want in lay(l_, s_, band, True), \
                 f"calibration: {who} must-find - Jacob 2:22 ({band}) keeps the protasis with its main clause"
@@ -21305,7 +21303,7 @@ def calibrate_w187_this_much(get):
             on_l, off_l = lay("helaman", (9, 15), band, True), lay("helaman", (9, 15), band, False)
             assert on_l == off_l and any(x.startswith("we ran and came") for x in on_l), \
                 f"calibration: {who} - Hel 9:15 ({band}) stays: the same off and on, '/ we ran and came' kept ({on_l} / {off_l})"
-            assert band != "oral" or on_l == _v5_verse("helaman", (9, 15)), \
+            assert band != "oral" or _hand_set("helaman", (9, 15)) or on_l == _v5_verse("helaman", (9, 15)), \
                 f"calibration: {who} - Hel 9:15 (oral) equals v5 ({on_l} / {_v5_verse('helaman', (9, 15))})"
             # 3 Ne 28:18: m104 keeps "But this much I know" whole; the content opens at "they did go forth"
             (on_, _w), _r, _n = ask("3nephi", (28, 18), "But this much", "I know, according to", band, True)
@@ -21490,7 +21488,7 @@ def calibrate_short_quote(get):
                     f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the same off and on, no row, '{line_}' opens a " \
                     f"line ({off_} / {on_}; {sorted(rows_on)})"
                 if (bk, cv) == ("1nephi", (11, 8)) and band == "oral":
-                    assert on_ == _v5_verse(bk, cv), f"calibration: {who} - 1 Ne 11:8 (oral) equals v5 ({on_})"
+                    assert _hand_set(bk, cv) or on_ == _v5_verse(bk, cv), f"calibration: {who} - 1 Ne 11:8 (oral) equals v5 ({on_})"
     finally:
         globals()["SHORT_QUOTE"] = on0
         globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
@@ -22282,7 +22280,7 @@ def calibrate_a21_neg_scope(get):
             for band in BANDS:
                 a_ = _w135n_lay(get, bk, cv, band, False, False)[0]
                 b_ = _w135n_lay(get, bk, cv, band, False, True)[0]
-                assert a_ == b_ == _v5_verse(bk, cv) and not any(x.startswith(before) for x in b_), \
+                assert a_ == b_ and (_hand_set(bk, cv) or a_ == _v5_verse(bk, cv)) and not any(x.startswith(before) for x in b_), \
                     f"calibration: {who} must-not-split - {bk} {cv} ({band}) keeps '{before}' joined, = v5 ({b_})"
         w_ = _w135n_why(get, "mosiah", (2, 9), "to trifle", True, True)
         assert A21_NEG_TAG in w_, f"calibration: {who} + SEAM_W135_BELOW_BOUND - Mosiah 2:9 '/ to trifle' tagged ({w_})"

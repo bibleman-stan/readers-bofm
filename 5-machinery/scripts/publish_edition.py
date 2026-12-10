@@ -353,6 +353,14 @@ def main():
             print(r.stdout[-2000:], r.stderr[-3000:])
             sys.exit("seam_sim failed (calibration or error): nothing written")
         oral = Path(td) / "oral"
+        if shipped.get("SEAM_W214_AICTP_LONG_OPENINGS") == "1" or "SEAM_W214_AICTP_LONG_OPENINGS" in set(
+                json.loads((REPO / "5-machinery/scripts/edition-flags.json").read_text(encoding="utf-8")).get("retired", [])):
+            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w214.py"), "--apply-folder", str(oral)],
+                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
+            if w.returncode != 0:
+                print(w.stdout[-2000:], w.stderr[-3000:])
+                sys.exit("w214 step failed: nothing written")
+            print(w.stdout.strip().splitlines()[-1])
         print("pinned:", ", ".join(apply_pins(oral)) or "none")
         print("drift held at v5:", ", ".join(hold_drift(oral)) or "none")
         # m151 (2): after the holds, so a held verse's closing Amen joins too. A retired switch is shipped for good (its
