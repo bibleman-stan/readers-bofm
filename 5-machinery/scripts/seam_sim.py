@@ -4126,7 +4126,7 @@ W143_W159 = set()           # (verse, band, "w159", "host / appositive"): a join
 # their force). Past the bound nothing is added (FW-SIZE-OUTER). The S-f seam after the phrase is untouched. The conformity
 # sense needs no detector: a conformity phrase that _disjunct types S-c is weighed like any trailing one ("whatever its
 # sense"); one it does not type S-c is not this seam (w130's)
-W190_ATTRIB = os.environ.get("SEAM_W190_TRAILING_ATTRIBUTION_JOIN", "0") == "1"
+W190_ATTRIB = True   # shipped ce0c79b; flag retired (release train sec. 4) - its calibration toggles this global
 W190_JD = W118_JD           # w143 (b)'s join weight (-2); FW-GAUGE may scale it at the gold pilot
 W190_ATTRIB_LOG = set()     # (verse, band, verdict, predicate, phrase, syllables of the line split): every S-c source disjunct read
 
