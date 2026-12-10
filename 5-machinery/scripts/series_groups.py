@@ -13,6 +13,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "5-machinery/scripts"))
 from w214 import al  # noqa: E402
+from w218 import in_formula  # noqa: E402
 
 OPENERS = {"with", "of", "in", "by", "from", "to", "unto", "for", "among", "upon", "against", "their", "his", "her", "our",
            "your", "thy", "my", "the", "all", "every", "no"}
@@ -98,7 +99,7 @@ def lay_out(lines, sents, S):
         real = [s for s in st if s is not None]
         lo, hi = real[0] + 1, real[-1] + 1
         end = next((s for s in line_starts if s > real[-1]), len(toks))
-        want = set(cuts_for(end, st, bare))
+        want = {c for c in cuts_for(end, st, bare) if not in_formula(" ".join(toks[:c]), " ".join(toks[c:]))}
         starts_set -= {s for s in starts_set if lo <= s < hi}
         starts_set |= want
     pts = sorted(starts_set) + [len(toks)]

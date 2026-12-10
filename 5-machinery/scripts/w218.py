@@ -101,7 +101,7 @@ def line_sites(S, V, a, b, line):
             if typ is None:
                 continue
             head, tail = split_at(line, o - a)
-            if len(head.split()) < MIN_SIDE or len(tail.split()) < MIN_SIDE:
+            if len(head.split()) < MIN_SIDE or len(tail.split()) < MIN_SIDE or in_formula(head, tail):
                 continue
             if AFTER_FORMULA.search(head) or al(head.split()[-1]) in FORWARD or (al(tail.split()[0]) == "of" and al(head.split()[-1]) in ("stead", "behalf", "midst")):
                 continue
@@ -135,8 +135,19 @@ def barred(S, V, a, o, b, sent, i):
     return None if res[0] is not None else (res[2] or ["barred"])[0]
 
 
+def in_formula(head, tail):
+    """a break here would fall inside "(the God of) Abraham, (and the God of) Isaac, and (...) Jacob" (w230, FW-HENDIADYS)"""
+    h, t = [al(w) for w in head.split()[-12:]], [al(w) for w in tail.split()[:12]]
+    if "abraham" not in h or "jacob" not in t:
+        return False
+    after = h[len(h) - h[::-1].index("abraham"):]
+    return "jacob" not in after and ("isaac" in after or "isaac" in t[:t.index("jacob")])
+
+
 def side_ok(head, tail):
     """the floor and the function-word bars between two pieces: None, or why not"""
+    if in_formula(head, tail):
+        return "fixed formula"
     if len(head.split()) < MIN_SIDE or len(tail.split()) < MIN_SIDE:
         return "floor"
     if AFTER_FORMULA.search(head) or al(head.split()[-1]) in FORWARD:
@@ -350,7 +361,7 @@ def preview(out_path):
     S = sys.modules["seam_sim"]
     taken = collections.Counter(ty for _k, ty, why, *_ in log if not why)
     skipped = collections.Counter(why if why in ("floor", "function word", "unlike members", "no 'and' / 'or'",
-                                                 "the member may be the next verb's subject", "the same word repeated", "inside a larger series left joined", "between needs both") else "barred by another rule"
+                                                 "the member may be the next verb's subject", "the same word repeated", "inside a larger series left joined", "between needs both", "fixed formula") else "barred by another rule"
                                   for _k, ty, why, *_ in log if why and ty == "X2")
     new_of = {k: new for _f, k, _old, new in changed}
     assert any(x.startswith("and his concubines") for x in new_of.get("mosiah 11:4", [])), "calibration: Mosiah 11:4's series"
