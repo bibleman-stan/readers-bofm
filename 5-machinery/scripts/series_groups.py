@@ -46,6 +46,8 @@ def runs(words, has_verb):
                 bare.add(len(starts))
             starts.append(nxt)
             k = opener
+        while 1 in bare:                    # "with their hosts, men armed with bows, and ...": the first is not in the list
+            starts, bare = starts[1:], {b - 1 for b in bare if b > 1}
         if len(starts) >= 4:
             out.append((starts, bare))
             used = k + 1
@@ -177,7 +179,7 @@ def main(out_path):
          f"- Verses you have already set by hand that match this: {len(agree)}; that differ: {len(differ)} (yours stay).",
          f"- Left as they are, because grouping would glue lines into a very long one: {len(long_)} "
          f"({', '.join(k for k, *_ in long_)}).",
-         "- One I know is wrong: Alma 58:31 ('in our possession' is not part of the list).", "",
+         "",
          "## Verses that would change", ""] + show(changed) + ["## Your own verses where you did it differently", ""] \
         + show(differ)
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
