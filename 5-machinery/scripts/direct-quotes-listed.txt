@@ -1,0 +1,19 @@
+# Breaks where the words after a speech frame are a direct quotation that no rule can read (SEAM_DQ_LISTED, default off).
+# Only tense could tell: a past frame, then a present or "will" with no I, you, mood, address or stand-alone these / this.
+# atu-nlp-wiki 6f3b55c (2026-12-11), relayed by atu-method: all are quotations and stay broken as published. Do not
+# generalise from them: "thus" and "this / these" + noun can point back in the narrator's own text.
+# Each row names one break: verse | first words after the break. Exit (m152): delete a row once the speech-frame bar
+# lifts that break without it, or if the wiki reopens the reading.
+1nephi 11:36 | thus shall be
+1nephi 19:11 | the lord god
+2nephi 17:2 | syria is confederate
+mosiah 8:19 | doubtless a great
+mosiah 16:1 | the time shall
+mosiah 17:12 | he has reviled
+alma 12:9 | it is given
+alma 18:30 | the heavens is
+alma 19:8 | he is not
+alma 19:20 | the king hath
+helaman 5:39 | they do converse
+ether 4:6 | they shall not
+ether 6:23 | surely this thing

@@ -7182,6 +7182,21 @@ def _mood_shows(verb, w2, by):
                    and (by[j].deprel or "").split(":")[0] in ("nsubj", "expl", "aux", "mark", "cc") for j in by)
 
 
+# SEAM_DQ_LISTED (default off; atu-nlp-wiki 6f3b55c): the listed direct quotations that only tense could show, read
+# from direct-quotes-listed.txt (data with a reason, like the held lines; the file names each row's exit)
+DQ_LISTED = os.environ.get("SEAM_DQ_LISTED", "0") == "1"
+_LISTED = {}
+for _ln in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "direct-quotes-listed.txt"), encoding="utf-8"):
+    if _ln.strip() and not _ln.startswith("#"):
+        _ref, _words = (x.strip() for x in _ln.split("|"))
+        _LISTED.setdefault(_ref, []).append(_words.split())
+
+
+def _listed_quote(w2):
+    got = [(t.form or "").lower() for t in w2 if t.upos != "PUNCT"]
+    return any(got[:len(ws)] == ws for ws in _LISTED.get(CURRENT_VERSE or "", []))
+
+
 def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
     """framework §2.1 complement-vs-quote (step 2 (a)'s limit; m33): the speech-frame bar binds a content
     clause - "I say unto you that …", indirect speech, a first-person performative - but a quotative frame
@@ -7203,6 +7218,8 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
     DQ_WHY[0] = "structural"
     if not QUOTE or by is None:
         return False
+    if DQ_LISTED and any(x is verb for x in w1) and _listed_quote(w2):
+        return True
     if DQ_CROSS and by.get(int(verb.id)) is not verb and any(x is verb for x in w1):
         return _dq_cross(verb, w2, by, kids)
     if DQ_MOOD and by.get(int(verb.id)) is verb and any(x is verb for x in w1):
