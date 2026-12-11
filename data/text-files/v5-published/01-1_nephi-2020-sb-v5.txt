@@ -360,8 +360,8 @@ And after we had gathered these things together, we went up again unto the house
 
 3:24
 And it came to pass that we went in unto Laban,
-and desired him that he would give unto us the records which were engraven
-upon the plates of brass, for which we would give unto him our gold, and our silver, and all our precious things.
+and desired him that he would give unto us the records which were engraven upon the plates of brass,
+for which we would give unto him our gold, and our silver, and all our precious things.
 
 3:25
 And it came to pass that when Laban saw our property,
@@ -571,8 +571,7 @@ and held him, that he should not flee.
 
 4:32
 And it came to pass that I spake with him, that if he would hearken unto my words,
-as the Lord liveth,
-and as I live,
+as the Lord liveth, and as I live,
 even so that if he would hearken unto our words,
 we would spare his life.
 

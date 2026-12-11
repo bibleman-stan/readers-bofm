@@ -5,3 +5,11 @@ ether 14:31  # atu-method 2026-12-10: the whole join makes a very long line; a d
 jacob 2:5  # atu-method 2026-12-10: the whole join makes a very long line; a different break is owed
 jarom 1:13  # atu-method 2026-12-10: the whole join makes a very long line; a different break is owed
 mosiah 9:16  # atu-method 2026-12-10: the whole join makes a very long line; a different break is owed
+1nephi 3:15  # atu-method 2026-12-10: held for Stan
+mosiah 3:8  # atu-method 2026-12-10: apposition of two titles, not the expression; held for good
+mosiah 7:27  # atu-method 2026-12-10: apposition of two titles, not the expression; held for good
+alma 15:16  # atu-method 2026-12-10: held for Stan
+helaman 16:18  # atu-method 2026-12-10: apposition of two titles, not the expression; held for good
+mormon 6:9  # atu-method 2026-12-10: held for Stan
+ether 4:7  # atu-method 2026-12-10: apposition of two titles, not the expression; held for good
+jacob 2:12  # 2026-12-10: the passed layout raises two checks (vocative, say / that); returned to atu-method

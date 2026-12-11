@@ -4300,6 +4300,117 @@
     "And upon every high tower,",
     "and upon every fenced wall;"
    ]
+  },
+  "2nephi 28:26": {
+   "ruling": "Stan's reading, atu-nlp-wiki w247 (2026-12-10; m92)",
+   "lines": [
+    "Yea, wo be unto him that hearkeneth unto the precepts of men,",
+    "and denieth the power of God,",
+    "and the gift of the Holy Ghost!"
+   ]
+  },
+  "2nephi 29:7": {
+   "ruling": "Stan's reading, atu-nlp-wiki w247 (2026-12-10; m92)",
+   "lines": [
+    "Know ye not that there are more nations than one?",
+    "Know ye not that I, the Lord your God, have created all men,",
+    "and that I remember those who are upon the isles of the sea;",
+    "and that I rule in the heavens above",
+    "and in the earth beneath;",
+    "and I bring forth my word unto the children of men,",
+    "yea, even upon all the nations of the earth?"
+   ]
+  },
+  "3nephi 11:29": {
+   "ruling": "set expression 'verily, verily I say unto you' whole (w231, Stan); break after it passed atu-method's gate 2026-12-10; exit: set_expressions places the break after the formula",
+   "lines": [
+    "For verily, verily I say unto you,",
+    "he that hath the spirit of contention is not of me,",
+    "but is of the devil, who is the father of contention,",
+    "and he stirreth up the hearts of men to contend with anger, one with another."
+   ]
+  },
+  "3nephi 16:9": {
+   "ruling": "set expression 'verily, verily I say unto you' whole (w231, Stan); break before it passed atu-method's gate 2026-12-10, no break before the that-clause; exit: set_expressions places the break before the formula",
+   "lines": [
+    "And because of the mercies of the Father unto the Gentiles,",
+    "and also the judgments of the Father upon my people who are of the house of Israel,",
+    "verily, verily, I say unto you, that after all this, and I have caused my people who are of the house of Israel to be smitten,",
+    "and to be afflicted, and to be slain, and to be cast out from among them,",
+    "and to become hated by them,",
+    "and to become a hiss and a byword among them--"
+   ]
+  },
+  "jacob 7:14": {
+   "ruling": "set expression whole (w231, Stan); layout passed atu-method's two-lens gate 2026-12-10; exit: set_expressions chooses the break",
+   "lines": [
+    "And I said unto him:",
+    "What am I that I should tempt God to show unto thee a sign in the thing which thou knowest to be true?",
+    "Yet thou wilt deny it,",
+    "because thou art of the devil.",
+    "Nevertheless, not my will be done;",
+    "but if God shall smite thee,",
+    "let that be a sign unto thee",
+    "that he has power, both in heaven and in earth;",
+    "and also, that Christ shall come.",
+    "And thy will, O Lord, be done, and not mine."
+   ]
+  },
+  "mosiah 4:9": {
+   "ruling": "set expression whole (w231, Stan); layout passed atu-method's two-lens gate 2026-12-10; exit: set_expressions chooses the break",
+   "lines": [
+    "Believe in God;",
+    "believe that he is,",
+    "and that he created all things, both in heaven and in earth;",
+    "believe that he has all wisdom, and all power, both in heaven and in earth;",
+    "believe that man doth not comprehend all the things which the Lord can comprehend."
+   ]
+  },
+  "helaman 12:19": {
+   "ruling": "set expression whole (w231, Stan); layout passed atu-method's two-lens gate 2026-12-10; exit: set_expressions chooses the break",
+   "lines": [
+    "And if the Lord shall say--",
+    "Be thou accursed,",
+    "that no man shall find thee from this time henceforth and forever--",
+    "behold, no man getteth it henceforth and forever."
+   ]
+  },
+  "alma 43:27": {
+   "ruling": "set expression whole (w231, Stan); layout passed atu-method's two-lens gate 2026-12-10; exit: set_expressions chooses the break",
+   "lines": [
+    "And it came to pass that Moroni caused that his army should be secreted",
+    "in the valley which was near the bank of the river Sidon,",
+    "which was on the west of the river Sidon in the wilderness."
+   ]
+  },
+  "ether 15:15": {
+   "ruling": "set expression whole (w231, Stan); layout passed atu-method's two-lens gate 2026-12-10; exit: set_expressions chooses the break",
+   "lines": [
+    "And it came to pass that when they were all gathered together,",
+    "every one to the army which he would,",
+    "with their wives and their children--",
+    "both men, women and children being armed with weapons of war,",
+    "having shields, and breastplates, and head-plates,",
+    "and being clothed after the manner of war",
+    "--they did march forth one against another to battle;",
+    "and they fought all that day, and conquered not."
+   ]
+  },
+  "alma 43:10": {
+   "ruling": "Stan: 'those sound unbreakable to me as well' (atu-nlp-wiki w248; w122/w132); exit: the step that breaks 'fall / into' is fixed",
+   "lines": [
+    "For they knew that if they should fall into the hands of the Lamanites,",
+    "that whosoever should worship God in spirit",
+    "and in truth, the true and the living God, the Lamanites would destroy."
+   ]
+  },
+  "1nephi 3:24": {
+   "ruling": "Stan: 'those sound unbreakable to me as well' (atu-nlp-wiki w248, w249; 'engraven upon' stays whole); exit: the step that breaks 'engraven / upon' is fixed",
+   "lines": [
+    "And it came to pass that we went in unto Laban,",
+    "and desired him that he would give unto us the records which were engraven upon the plates of brass,",
+    "for which we would give unto him our gold, and our silver, and all our precious things."
+   ]
   }
  }
 }
