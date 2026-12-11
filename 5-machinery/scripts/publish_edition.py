@@ -139,7 +139,7 @@ def _restore(folder, key):
     f.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
-def hold_drift(folder):
+def hold_drift(folder, release=False):
     """Put each DRIFT_HELD verse's current v5-published lines into the laid-out folder. Returns the held names."""
     done = []
     # an increment's interaction holds (edition-flags.json "holds"): verses where the shipped switches together give a
@@ -157,13 +157,13 @@ def hold_drift(folder):
     # the parse-audit fold (atu-method's staged fold, 2026-12-05): every verse whose lines the corrected parse changes keeps
     # its published lines until the two lenses gate it (m41) - the list ud_fold_hold.py writes
     uf = REPO / "5-machinery/scripts/ud-fold-held.txt"
-    if uf.exists():
+    if uf.exists() and not release:
         holds.update({k.strip(): "UD fold: lines held until gated (atu-method staged fold)"
                       for k in uf.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
     # a shipped switch set's verses the gate did not release (atu-method's release rule, 2026-12-06: "every other changed
     # verse is held at its current published lines") - written by switch_gate_hold.py, one 'book c:v' per line
     sg = REPO / "5-machinery/scripts/switch-gate-held.txt"
-    if sg.exists():
+    if sg.exists() and not release:
         holds.update({k.strip(): "switch gate: changed by a shipped switch, not released (held at published lines)"
                       for k in sg.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
     # a pin is Stan's line for the verse, and his lines outrank the engine (m92); a hold only keeps the engine's change
@@ -324,10 +324,22 @@ def _calibrate_clean_v5():
     assert _v5_dirty(lambda n: real[n] + ("x" if n == first else "")) == [first], "calibration: a changed v5 file must be found"
 
 
+def _ruled(folder, stop=True):
+    """every ruled verse case shows, or the publish fails (ruled_cases.py)"""
+    import ruled_cases
+    bad, pending = ruled_cases.check(folder)
+    print(f"ruled cases: {len(bad)} failing, {len(pending)} pending")
+    for x in bad:
+        print("  FAIL", x)
+    if bad and stop:
+        sys.exit("publish refused: a ruled verse case is not shown")
+
+
 def main():
+    sys.path.insert(0, str(REPO / "5-machinery/scripts"))
     dry = "--dry-run" in sys.argv
     if "--pins-only" in sys.argv:          # apply the pins to the current edition, no simulation run
-        print("pinned:", ", ".join(apply_pins(PUBLISHED)) or "none"); return
+        print("pinned:", ", ".join(apply_pins(PUBLISHED)) or "none"); _ruled(PUBLISHED); return
     # the edition is laid out with exactly the shipped switches (edition-flags.json): an environment that overrides one,
     # or sets an unshipped SEAM_ switch, would publish an edition no file records - refused
     sys.path.insert(0, str(REPO / "5-machinery/scripts"))
@@ -353,6 +365,12 @@ def main():
             print(r.stdout[-2000:], r.stderr[-3000:])
             sys.exit("seam_sim failed (calibration or error): nothing written")
         oral = Path(td) / "oral"
+        print("pinned:", ", ".join(apply_pins(oral)) or "none")
+        # --release-holds <out> (dry run only): leave the switch-gate and UD-fold holds off and keep the result for comparison
+        release = sys.argv[sys.argv.index("--release-holds") + 1] if "--release-holds" in sys.argv else None
+        assert dry or not release, "--release-holds is a dry run: add --dry-run"
+        print("drift held at v5:", ", ".join(hold_drift(oral, bool(release))) or "none")
+        # a ruled step applies after the holds (w250): a hold keeps back unreviewed engine drift, never a ruled change
         if shipped.get("SEAM_W214_AICTP_LONG_OPENINGS") == "1" or "SEAM_W214_AICTP_LONG_OPENINGS" in set(
                 json.loads((REPO / "5-machinery/scripts/edition-flags.json").read_text(encoding="utf-8")).get("retired", [])):
             w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w214.py"), "--apply-folder", str(oral)],
@@ -361,8 +379,6 @@ def main():
                 print(w.stdout[-2000:], w.stderr[-3000:])
                 sys.exit("w214 step failed: nothing written")
             print(w.stdout.strip().splitlines()[-1])
-        print("pinned:", ", ".join(apply_pins(oral)) or "none")
-        print("drift held at v5:", ", ".join(hold_drift(oral)) or "none")
         # m151 (2): after the holds, so a held verse's closing Amen joins too. A retired switch is shipped for good (its
         # seam_sim global is a constant), so the attach keeps running once the flag leaves "flags" for "retired"
         _retired = set(json.loads((REPO / "5-machinery/scripts/edition-flags.json").read_text(encoding="utf-8")).get("retired", []))
@@ -415,6 +431,11 @@ def main():
         if bad:
             sys.exit(f"{bad} parity failures: nothing written")
         print(f"parity: words identical in all books; lines {lines_old:,} assembled -> {lines_new:,} published")
+        if release:
+            Path(release).mkdir(parents=True, exist_ok=True)
+            for f in sorted(oral.glob("*-v5.txt")):
+                shutil.copyfile(f, Path(release) / f.name)
+        _ruled(oral, stop=not dry)
         if dry:
             print("dry run: v5-published not written"); return
         for f in sorted(oral.glob("*-v5.txt")):
