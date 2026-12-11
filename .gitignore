@@ -86,7 +86,8 @@ data/text-files/lds-scriptures.txt
 # Text-Fabric compiled binary cache (regenerated on load)
 data/tf/**/.tf/
 
-# Stanza-parse audit outputs + spray candidate sets (regenerable from 5-machinery/scripts/audit_*.py)
+# Stanza-parse audit outputs + spray candidate sets. NOT all regenerable: the folder holds adjudicated corrections that
+# no script rebuilds (backup: bom-reader-private/backups/parse-inputs-2026-12-10; ledger PARSE_CACHE_PROVENANCE)
 data/parses/audit/
 
 # Generated v2-spray workflow scripts (regenerable from build_spray_workflow.py)
