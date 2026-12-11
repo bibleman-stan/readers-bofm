@@ -17735,7 +17735,9 @@ def calibrate_new(get):
     # dashes on this parse) must not change
     if DASH_SPLIT:
         out_, _ = simulate(*get("mormon", (3, 2)), "oral")
-        assert any(x.rstrip().endswith("people--") for x in out_), f"calibration: A1 Mormon 3:2 must split at 'people--' ({out_})"
+        # the same split, with the dash on either side of it
+        assert any(x.rstrip().endswith("people--") or (x.rstrip().endswith("people") and y.startswith("--Repent"))
+                   for x, y in zip(out_, out_[1:])), f"calibration: A1 Mormon 3:2 must split at 'people--' ({out_})"
         globals()["DASH_SPLIT"] = False
         try:
             off_ = simulate(*get("alma", (3, 1)), "oral")[0]
@@ -17968,8 +17970,9 @@ def calibrate_new(get):
                 f"calibration: SEAM_BAR_ADDRESS_FIX2 (M) - Mosiah 2:9's member 'you that can hear' must open its own line ({out})"
             res2_.append("M mosiah 2:9")
             _l, _s, out = ba_out("helaman", (13, 29))
+            # changed 2026-12-11 (atu-method): on the current input the verse's first sentence is one line, as published
             assert "ye hardened / and ye stiffnecked" not in " / ".join(out) and \
-                "ye hardened and ye stiffnecked people," in [ln.strip() for ln in out], \
+                any("ye hardened and ye stiffnecked people, how long will ye suppose" in ln for ln in out), \
                 f"calibration: SEAM_BAR_ADDRESS_FIX2 (M) - Hel 13:29 must not cut inside 'ye hardened and ye stiffnecked people' ({out})"
             res2_.append("M helaman 13:29")
             # must-not of (T): past the bound FW-SIZE-OUTER decides - Mosiah 1:6's published topic line and its relative stay
@@ -18186,7 +18189,7 @@ def calibrate_new(get):
     if SPEECH_ADJ:
         def sa_why(bk, cv, before):
             lines_, sents_ = get(bk, cv)
-            j_ = " ".join(lines_)
+            j_ = " ".join(lines_).replace(" --", "--")      # a line may break at a dash
             vv = Verse([j_], sents_)
             o = len(al(j_[:j_.index(before)]))
             c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
@@ -22644,8 +22647,16 @@ def main():
         return pub[cv], p.get(cv, [])
     # SEAM_REACH_MODE (reach reports only, never a publish): a calibration conflict is printed as a finding instead of
     # stopping the run, so a switch's reach can be measured where it collides with an existing must (w102 x M119 R4)
+    # the calibrations that describe the 12-03 assembled lines still read them (calibration-old-input.json lists each
+    # verse once, with the engine gap it stands for); the edition below is laid out from the current lines
+    old_in = json.loads((Path(__file__).resolve().parent / "calibration-old-input.json").read_text(encoding="utf-8"))["verses"]
+
+    def cal_get(book, cv):
+        lines, sents = get(book, cv)
+        k = f"{book} {cv[0]}:{cv[1]}"
+        return (list(old_in[k]["lines"]), sents) if k in old_in else (lines, sents)
     try:
-        calibrate_new(get)
+        calibrate_new(cal_get)
     except AssertionError as e:
         if os.environ.get("SEAM_REACH_MODE", "0") != "1":
             raise

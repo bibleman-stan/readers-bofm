@@ -1,7 +1,7 @@
 # Plan: one build from the current rules
 
-Ledger: NOT_ONE_BUILD_FROM_CURRENT_RULES. atu-method cleared steps 1 to 3 on 2026-12-11. Steps 1 and 2 are done, step 3
-is stopped (below), and no published line has moved. The sizes and effort under the results are the first estimate.
+Ledger: NOT_ONE_BUILD_FROM_CURRENT_RULES. atu-method cleared steps 1 to 3 on 2026-12-11. All three are done and no
+published line has moved. Step 4 waits on the open ruling. The sizes and effort under the results are the first estimate.
 
 ## Results, 2026-12-11
 
@@ -21,11 +21,19 @@ Two of the idle verses stay held: Alma 7:27 (a self-test needs it) and Alma 19:2
 hold lists and joins "she arose / and stood" once the verse is off them. So "builds the same with all holds off" does
 not prove a single hold is idle; the full dry run does.
 
-**Step 3 (stopped).** On the regenerated file the engine's self-tests fail: 41 distinct failures, and the largest
+**Step 3, first attempt (stopped).** On the regenerated file the engine's self-tests fail: 41 distinct failures, and the largest
 self-test function crashes part way, so the count is a floor. The publisher would refuse to run. The first one is 2 Ne
 31:11, where the regenerated file splits "Repent ye, / repent ye," and the engine does not rejoin it. Each failure needs
 a reading: the rule is wrong on the new input, or the test describes the old input. This is not the no-change swap the
 plan assumed. Dry-run options added for the measurement: `--no-holds`, `--fill-holds`.
+
+**Step 3 (done, on atu-method's ruling).** `v4-assembled` is regenerated and reproduces. Self-tests that need the
+12-03 lines read them from `5-machinery/scripts/calibration-old-input.json`, which lists each verse with the engine
+gap it stands for (ledger ENGINE_NEEDS_1203_BREAKS). The 183 verses that would move are held at their published
+lines (`regen-held.txt`); the build equals the published text in every verse and 1,788 verses are held. Of the
+differing breaks in those 183, 111 are breaks only the 12-03 file supplied, 87 are new input breaks the engine keeps,
+26 are the engine adding or joining on its own, and 8 verses differ only at a dash. That is what the engine must learn
+before step 4.
 
 ## The goal
 
