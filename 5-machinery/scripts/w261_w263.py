@@ -19,6 +19,10 @@ import seam_sim as ss
 from ruled_cases import verses, al
 
 LIMIT = 6
+# the four builder fixes owed after atu-method's gate (2026-12-11), each switchable so its catch can be counted
+FIXES = {"tense", "negative", "series", "yea"}
+MODAL_DO = {"do", "did", "doth", "dost", "didst", "shall", "should", "will", "would", "may", "might", "can", "could",
+            "must", "shalt", "wilt", "canst", "mayest", "shouldst", "wouldst"}
 
 
 def rel(t):
@@ -76,6 +80,25 @@ def sites(lines, sents):
                           and not has(v, "mark", "aux"))
                       or (up in by and (by[up].lemma or "").lower() == "begin" and not has(v, "mark", "aux")))
             size = (len(one), len(second))
+            open_ = [(by[x].form or "").lower() for x in lead[:3]]
+            if "yea" in FIXES and ("yea" in open_ or al(by[max(x for x in sub(h) if x < lead[0])].form or "") == "yea"):
+                continue                                    # never across a stand-alone yea
+            negated = lambda i: any((by[c].form or "").lower() in ("not", "never", "neither", "no") for c in kids.get(i, []))
+            if "negative" in FIXES and (set(open_) & {"nor", "neither"} or (negated(v) and negated(h))):
+                continue                                    # w240: a second negative is a matched denial and keeps its break
+            # members of one series share their subject: a conjunct with a subject of its own starts a new clause
+            verbs = lambda i: [c for c in kids.get(i, []) if rel(by[c]) == "conj" and (by[c].upos in ("VERB", "AUX"))
+                               and not has(c, "nsubj", "expl", "csubj")]
+            if "series" in FIXES and (len(verbs(h)) >= 2 or verbs(v) or (rel(first) == "conj" and up in by
+                                      and by[up].upos in ("VERB", "AUX") and not has(h, "nsubj", "expl", "csubj"))):
+                continue                                    # three or more is a series, not a pair (w265)
+            if "tense" in FIXES and shared and not relword:
+                # a bare form is shared with to / began / a modal / do; a participle with have / be. Anything else carries
+                # its own tense: nothing is shared
+                bare = (t.form or "").lower() == (t.lemma or "").lower()
+                helpers = {(by[c].form or "").lower() for c in kids.get(h, []) if rel(by[c]) == "aux"}
+                if not bare and not helpers - MODAL_DO:      # with have / be the form does not tell
+                    continue
             if relword:
                 out.append((ln, "w261", first.form, t.form, size))
             elif shared and max(size) <= LIMIT:
