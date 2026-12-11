@@ -924,6 +924,29 @@ def opener_seams(s):
 
 
 
+def run_repairs(s):
+    """The engine's parse repairs on one sentence, in order. A repair never changes the head, deprel or word class of an
+    audited token (bofm_generate marks them; data/parses/audit-exceptions.json lists the ones a repair may change)."""
+    kept = [(t, t.head, t.deprel, t.upos) for t in s if getattr(t, "audited", False)]
+    repair_frame_time(s)
+    repair_save_clause(s)
+    if WO_CLAUSE:
+        repair_wo_clause(s)
+    if WHERE_REL:
+        repair_where_rel(s)
+    if EXCEPT_BUT:
+        repair_except_but(s)
+    if LEAD_ON:
+        repair_lead_on(s)
+    repair_lemmas(s)        # m101 rev 3: irregular pasts the parse lemmatized as themselves
+    if LEMMA_FIX:
+        repair_malformed_lemmas(s)
+    if VCONJ:
+        repair_verb_conj(s)
+    for t, h, r, u in kept:
+        t.head, t.deprel, t.upos = h, r, u
+
+
 class Verse:
     """The published lines of one verse with every token placed at its alnum offset."""
 
@@ -942,21 +965,7 @@ class Verse:
                         self.off[id(t)] = j; pos = j + len(f)
         self.cands = []                 # (offset, types, sentence, token id)
         for s in sents:
-            repair_frame_time(s)
-            repair_save_clause(s)
-            if WO_CLAUSE:
-                repair_wo_clause(s)
-            if WHERE_REL:
-                repair_where_rel(s)
-            if EXCEPT_BUT:
-                repair_except_but(s)
-            if LEAD_ON:
-                repair_lead_on(s)
-            repair_lemmas(s)        # m101 rev 3: irregular pasts the parse lemmatized as themselves
-            if LEMMA_FIX:
-                repair_malformed_lemmas(s)
-            if VCONJ:
-                repair_verb_conj(s)
+            run_repairs(s)
             ss, by = sp.seams(s)
             _b, _k, _sp = sp._tree(s)
             for k, x in _b.items():
@@ -1563,7 +1572,7 @@ def repair_where_rel(s):
             h_ = int(by[prev].head)
             if r_(prev) == "nmod" and by[h_].upos == "NOUN":
                 prev = h_
-            elif r_(prev) == "obl" and r_(h_) in ("acl", "amod") and by[h_].head and int(by[h_].head) in by \
+            elif r_(prev) == "obl" and r_(h_) in ("acl", "amod") and (by[h_].deprel or "") != "acl:relcl" and by[h_].head and int(by[h_].head) in by \
                     and by[int(by[h_].head)].upos == "NOUN":
                 prev = int(by[h_].head)
         anc, k = set(), prev
@@ -1654,7 +1663,16 @@ def repair_frame_time(s):
                 end = max(j for j in by if _in_sub(by, j, k))
                 cl = [j for j, y in by.items() if j > end and y.head and int(y.head) == int(came.id)
                       and (y.deprel or "").split(":")[0] in ("advcl", "ccomp", "parataxis")]
-                if cl:
+                absolute = lambda j: any(y.head and int(y.head) == j and (y.deprel or "").split(":")[0] == "aux"
+                                         and (y.form or "").lower() in ("having", "being") for y in by.values())
+                finite = [j for j in cl if not absolute(j)]
+                # a later conjoined clause of its own: the frame is not the participle's, and that clause may carry its
+                # own time phrase (1 Ne 1:4 "and in that same year there came ..."), so the frame stays where it is
+                resumed = any(j > end and y.head and int(y.head) == int(came.id) and (y.deprel or "") == "conj"
+                              for j, y in by.items())
+                if finite:
+                    x.head = str(min(finite))
+                elif cl and not resumed:
                     x.head = str(min(cl))
 
 

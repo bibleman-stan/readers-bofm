@@ -47,7 +47,7 @@ class Tok:
     # split_by: set when a decision (bofm_decisions) split this clause off — lets the
     # word-keyed forward-frame backup leave it alone. Not part of the cached parse.
     # register: the verse's register (register_spans.py), stamped at load. Not cached.
-    __slots__ = ("id", "head", "deprel", "upos", "lemma", "form", "start", "end", "split_by", "register")
+    __slots__ = ("id", "head", "deprel", "upos", "lemma", "form", "start", "end", "split_by", "register", "audited")
 
     def __init__(self, w):
         self.id, self.head = w.id, w.head
@@ -56,6 +56,7 @@ class Tok:
         self.start, self.end = w.start_char, w.end_char
         self.split_by = None
         self.register = None
+        self.audited = False
 
     @classmethod
     def from_dict(cls, d):
@@ -63,6 +64,7 @@ class Tok:
         (t.id, t.head, t.deprel, t.upos, t.lemma, t.form, t.start, t.end) = d
         t.split_by = None
         t.register = None
+        t.audited = False
         return t
 
     def as_list(self):
@@ -281,6 +283,7 @@ def parse_book(book):
 
 
 _AUDITED = None
+_EXCEPTIONS = None             # data/parses/audit-exceptions.json
 AUDITED_MISMATCH = []          # (book, c:v, sent, id, audited word, parse word): left alone, listed
 
 
@@ -311,6 +314,32 @@ def _apply_audited(book, parsed):
             t.head, t.deprel = h, r
             if u:
                 t.upos = u
+            t.audited = True
+    _apply_audit_exceptions(book, parsed)
+
+
+def _apply_audit_exceptions(book, parsed):
+    """data/parses/audit-exceptions.json (atu-method gates sec. 85): an audited token an engine repair is allowed to
+    change loses its protection; a correction to an audited value is applied here and protected like the audit's own."""
+    global _EXCEPTIONS
+    if _EXCEPTIONS is None:
+        f = REPO / "data" / "parses" / "audit-exceptions.json"
+        _EXCEPTIONS = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+    def token(cv, sn, i, form):
+        sents = parsed.get(tuple(int(x) for x in cv.split(":")))
+        t = next((x for x in sents[sn] if int(x.id) == i), None) if sents and sn < len(sents) else None
+        if t is None or t.form != form:
+            raise AssertionError(f"audit exception does not match the parse: {book} {cv} s{sn} {i} {form}")
+        return t
+
+    for b, cv, sn, i, form in _EXCEPTIONS.get("repair_may_change", []):
+        if b == book:
+            token(cv, sn, i, form).audited = False
+    for b, cv, sn, i, form, h, r, _why in _EXCEPTIONS.get("corrections", []):
+        if b == book:
+            t = token(cv, sn, i, form)
+            t.head, t.deprel, t.audited = h, r, True
 
 
 def _stamp_register(book, parsed):
