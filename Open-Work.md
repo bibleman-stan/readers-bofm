@@ -459,3 +459,16 @@ The held openings from the old w254 list, sorted by atu-method's rule (2026-12-1
 - atu-nlp-wiki w264 failures (the published opening already runs over two or more lines and the build loses a break): Alma 1:1, 51:1, 57:28, 59:1, Mosiah 25:17.
 - One-line openings whose end break is not built (W211_OPENING_CLAUSE_BREAKS, W214_AICTP_LONG_OPENINGS): 14 verses.
 - Differ some other way (the build breaks more finely, a spacing difference, or a late break that is not an opening): 8 verses.
+
+## Relative-word tagging, built into the rebuild on the 1830 text (Stan via atu-nlp-wiki, 2026-12-11; plan step 5)
+
+Built into the UD and Text-Fabric rebuild on the 1830 text, not patched onto the current text. For every relative word (who, whom, whose, which, that, the which, whoso / whosoever / whatsoever, and "which" before a noun) record:
+
+1. pronoun use or determiner use;
+2. personal or non-personal, from the antecedent (UD Animacy; a Text-Fabric node feature);
+3. the antecedent token, or "clause" for a sentential relative ("which thing");
+4. its function in its clause (subject, object, or an adjunct such as "in which" / "during which");
+5. the class w47, w88 and w267 give it (built in, added or open), with the reason, so a break rule can read it and a review can see why;
+6. a flag for a sentence-opening continuative "which" (Ether 1:33 "Which Jared came forth").
+
+The supporting evidence is held privately by the wiki; nothing from it is copied here. The tags and their Text-Fabric layer stay private.
