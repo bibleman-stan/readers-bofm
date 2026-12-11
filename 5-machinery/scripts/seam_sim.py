@@ -7142,12 +7142,11 @@ REL_WHICHNOUN = os.environ.get("SEAM_REL_WHICHNOUN", "0") == "1"
 
 
 def _which_det(w2, by):
-    for t in w2[:4]:
-        nxt = by.get(int(t.id) + 1)
-        if (t.form or "").lower() == "which" and by.get(int(t.id)) is t and nxt is not None and nxt.upos == "NOUN" \
-                and (t.deprel or "") == "det" and int(t.head or 0) == int(nxt.id):
-            return True
-    return False
+    t = next((x for x in w2[:4] if (x.form or "").lower() == "which"), None)   # the first "which" decides
+    if t is None or by.get(int(t.id)) is not t:
+        return False
+    nxt = by.get(int(t.id) + 1)
+    return nxt is not None and nxt.upos == "NOUN" and (t.deprel or "") == "det" and int(t.head or 0) == int(nxt.id)
 _WH_FIRST = {"who", "whom", "what", "where", "why", "how", "whither", "whence", "which"}
 
 
@@ -10250,7 +10249,8 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         if not cj or not licensed(v, pa, e, pb, cj[0][1], cj[0][2]):
             ASIDE_LOG["refused"] += 1
             return split_line(v, a, b, band, depth, skip | {o})
-        if FORCE_CLOSE:
+        _by = _unit_head(s, i)[1]
+        if FORCE_CLOSE or REL_WHICHNOUN and _which_det([_by[k] for k in sorted(_by) if k >= i], _by):
             ASIDE_LOG["closed"] += 1
             right[k:k + 1] = [(pa, e, inf), (e, pb, (sc2[0], "", sc2[2] + ["aside closed (class 1 vii)"]))]
         else:
@@ -16669,6 +16669,8 @@ def calibrate_new(get):
                                  # Alma 52:8 retired from this loop (2026-12-07): SEAM_NOUN_APPOS (shipped) moves it, so it
                                  # tested nothing; its role (frame test (i)) is asserted on 2 Ne 30:1 below, NOUN_APPOS off and on
                                  ("2nephi", (31, 4), "that I have spoken unto you concerning that prophet")):
+            if REL_WHICHNOUN and (bk_, cv_) == ("alma", (61, 8)):
+                continue    # this must-not rests on w88 (which + noun goes to review), which SEAM_REL_WHICHNOUN replaces
             off_ = fr_run(bk_, cv_, "oral", "OUTER_CONTENT2", False)
             if NOUN_APPOS and _note_ok("SEAM_NOUN_APPOS") and not any(x.startswith(start_) for x in off_):
                 # an unshipped batch switch moved the fixture (Alma 52:8: SEAM_NOUN_APPOS opens "orders unto him, / that he
