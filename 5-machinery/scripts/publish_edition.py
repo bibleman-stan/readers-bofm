@@ -403,6 +403,14 @@ def main():
                 print(w.stdout[-2000:], w.stderr[-3000:])
                 sys.exit("series-in-twos step failed: nothing written")
             print(w.stdout.strip().splitlines()[-1])
+        # members that repeat their opening word, one to a line (w222 (a), Stan 2026-12-10): after the lists in twos
+        if shipped.get("SEAM_W222_OPENERS") == "1" or "SEAM_W222_OPENERS" in _retired:
+            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w222_reach.py"), "--apply-folder", str(oral)],
+                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
+            if w.returncode != 0:
+                print(w.stdout[-2000:], w.stderr[-3000:])
+                sys.exit("repeated-opener step failed: nothing written")
+            print(w.stdout.strip().splitlines()[-1])
         # set expressions stay whole (w230 / w231; Stan 2026-12-10): last, so no earlier step's break survives inside one
         if shipped.get("SEAM_W231_SET_EXPRESSIONS") == "1" or "SEAM_W231_SET_EXPRESSIONS" in _retired:
             w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/set_expressions.py"), "--apply-folder", str(oral)],

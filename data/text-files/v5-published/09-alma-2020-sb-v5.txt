@@ -1116,7 +1116,8 @@ being called after the man who was slain by the hand of Nehor with the sword.
 6:8
 And Alma went
 and began to declare the word of God unto the church which was established in the valley of Gideon,
-according to the revelation of the truth of the word which had been spoken by his fathers, and according to the spirit of prophecy which was in him, according to the testimony of Jesus Christ,
+according to the revelation of the truth of the word which had been spoken by his fathers,
+and according to the spirit of prophecy which was in him, according to the testimony of Jesus Christ,
 the Son of God, who should come to redeem his people from their sins, and the holy order by which he was called.
 And thus it is written. Amen.
 
@@ -2885,9 +2886,11 @@ And thus ended the tenth year of the reign of the judges over the people of Neph
 
 16:1
 And it came to pass in the eleventh year of the reign of the judges over the people of Nephi,
-on the fifth day of the second month, there having been much peace in the land of Zarahemla,
+on the fifth day of the second month,
+there having been much peace in the land of Zarahemla,
 there having been no wars nor contentions for a certain number of years,
-even until the fifth day of the second month in the eleventh year, there was a cry of war heard throughout the land.
+even until the fifth day of the second month in the eleventh year,
+there was a cry of war heard throughout the land.
 
 16:2
 For behold, the armies of the Lamanites had come in upon the wilderness side, into the borders of the land,
@@ -4772,7 +4775,8 @@ Ammon, I fear that thy joy doth carry thee away unto boasting.
 
 26:11
 But Ammon said unto him:
-I do not boast in my own strength, nor in my own wisdom;
+I do not boast in my own strength,
+nor in my own wisdom;
 but behold, my joy is full,
 yea, my heart is brim with joy,
 and I will rejoice in my God.
@@ -10921,7 +10925,8 @@ And it came to pass that while Moroni was thus making preparations to go against
 behold, the people of Nephihah, who were gathered together from the city of Moroni and the city of Lehi and the city of Morianton, were attacked by the Lamanites.
 
 59:6
-Yea, even those who had been compelled to flee from the land of Manti, and from the land round about,
+Yea, even those who had been compelled to flee from the land of Manti,
+and from the land round about,
 had come over and joined the Lamanites in this part of the land.
 
 59:7
