@@ -453,3 +453,9 @@ Read-only triage. The verse list and Skousen's sides stay local, never committed
 
 - Alma 50:39: the join "fill the judgment-seat, in the stead" is not shown (atu-nlp-wiki w130).
 - 1 Ne 22:17: the break "for thus saith the prophet, / they shall be saved" is not shown (Stan's reading).
+
+The held openings from the old w254 list, sorted by atu-method's rule (2026-12-11; verse detail in the private reviews folder, w264-2026-12-11):
+
+- atu-nlp-wiki w264 failures (the published opening already runs over two or more lines and the build loses a break): Alma 1:1, 51:1, 57:28, 59:1, Mosiah 25:17.
+- One-line openings whose end break is not built (W211_OPENING_CLAUSE_BREAKS, W214_AICTP_LONG_OPENINGS): 14 verses.
+- Differ some other way (the build breaks more finely, a spacing difference, or a late break that is not an opening): 8 verses.
