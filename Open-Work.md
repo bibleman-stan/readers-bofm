@@ -446,3 +446,10 @@ Read-only triage. The verse list and Skousen's sides stay local, never committed
 **Published defects seen by atu-method's which+noun judges (2026-12-11; not part of that release):** Alma 43:25 ends a line on "lest by any means /"; 3 Ne 3:14 ends a line on the bare subject "that armies /" and then runs a very long line.
 
 **Published defects seen by the new-referent gate's rulebook lens (2026-12-11; gates sec. 97; fix by rule or parse, not by hand):** Alma 37:12 "it may suffice / if I only say": the parse reads the extraposed if-clause as an adverbial (advcl beside expl "it"), so the engine takes a clause seam there. 3 Ne 28:15: the engine forces a clause seam after the fronted whether-clause (line past the length bound). Neither is a hold, pin or override.
+
+## One build from the current rules: what the no-holds build still gets wrong (atu-method 2026-12-11; ledger NOT_ONE_BUILD_FROM_CURRENT_RULES)
+
+`publish_edition.py --dry-run --no-holds` fails two ruled cases:
+
+- Alma 50:39: the join "fill the judgment-seat, in the stead" is not shown (atu-nlp-wiki w130).
+- 1 Ne 22:17: the break "for thus saith the prophet, / they shall be saved" is not shown (Stan's reading).
