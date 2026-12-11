@@ -110,9 +110,9 @@ def sites(lines, sents):
                     # after a passive "be": a bare present, a simple past, or an active verb with its object shares nothing
                     if "passive" in FIXES and set(aux) & BE and (form in PAST_ONLY or form == lemma or has(v, "obj")):
                         continue
-                if "which-phrase" in FIXES and relword and any((by[x].form or "").lower() in ("which", "whom") and rel(by[x]) == "det"
-                                   for x in sub(h) if x < h):
-                    continue                                # "during which time ...": the clause has its own subject
+                if "which-phrase" in FIXES and relword and any((by[x].form or "").lower() in ("which", "whom")
+                        and (rel(by[x]) in ("det", "obl") or has(x, "case")) for x in sub(h) if x < h):
+                    continue                                # an adjunct "in which" / "during which": held (w279, waiting on Stan)
             if "tense" in FIXES and shared and not relword:
                 # a bare form is shared with to / began / a modal / do; a participle with have / be. Anything else carries
                 # its own tense: nothing is shared
