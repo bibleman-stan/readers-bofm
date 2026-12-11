@@ -1,8 +1,9 @@
 """atu-nlp-wiki w205 with w237 (framework FW-THAT-CONTENT): a finite trailing purpose clause ("that" with may, might,
 should, can, could or would; "lest") takes a break before it. A "that" clause that completes command, pray, hope and the
-like is not a purpose clause. Review only: this step is not in the publisher.
+like is not a purpose clause. A step after the holds.
 
     python 5-machinery/scripts/w205.py <out.md>                  reach report (writes no edition)
+    python 5-machinery/scripts/w205.py --apply-folder <folder>   pins, Stan's override lines and w205-held.txt skipped
 
 Outside by w205: complement, result and appositive clauses, a relative "that", a fronted purpose clause, a clause with
 no modal and no "lest", Stan's own lines. Outside by w238: a purpose clause the sentence denies (held). The clause is
@@ -131,6 +132,24 @@ def _changes(folder):
     return would, out, errors, already
 
 
+def apply_folder(folder):
+    os.chdir(REPO)
+    from w218 import _verses
+    held = {x.split("#")[0].strip() for x in (REPO / "5-machinery/scripts/w205-held.txt").read_text(encoding="utf-8").splitlines()}
+    would, _out, errors, _already = _changes(folder)
+    assert not errors, errors[:3]
+    new_of = {k: v[1] for k, v in would.items() if k not in held}
+    for f in sorted(Path(folder).glob("*.txt")):
+        book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
+        book = "words-of-mormon" if book == "wordsofmormon" else book
+        L, nl, spans = _verses(f)
+        for cv, i, e in reversed(spans):
+            if f"{book} {cv}" in new_of:
+                L[i:e] = new_of[f"{book} {cv}"]
+        f.write_bytes(nl.join(L).encode("utf-8"))
+    return sorted(new_of)
+
+
 def main(out_path):
     os.chdir(REPO)
     would, out, errors, already = _changes(None)
@@ -155,4 +174,7 @@ def main(out_path):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if sys.argv[1] == "--apply-folder":
+        print(f"break before a finite trailing purpose clause: {len(apply_folder(sys.argv[2]))} verses")
+    else:
+        main(sys.argv[1])
