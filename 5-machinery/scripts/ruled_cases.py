@@ -64,7 +64,7 @@ def check(folder):
         ov = json.loads(ovf.read_text(encoding="utf-8"))
         for k in json.loads(so.read_text(encoding="utf-8"))["verses"]:
             if ov.get(k) and _key(k) not in pinned and squash(V.get(_key(k), [])) != squash(ov[k]):
-                pending.append(f"{k}: Stan's override line not shown")
+                bad.append(f"{k}: Stan's override line not shown")
     for row in CASES.read_text(encoding="utf-8").splitlines():
         if not row.strip() or row.startswith("#"):
             continue

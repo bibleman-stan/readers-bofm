@@ -83,6 +83,8 @@ def _pins():
 def _changes(folder):
     import seam_sim as S
     pins = _pins()
+    # Stan's own override lines outrank the rule (m92)
+    pins |= set(json.loads((REPO / "5-machinery/scripts/stan-overrides.json").read_text(encoding="utf-8"))["verses"])
     would, doubt, errors = {}, [], []
     for key, lines, V, err in verses(folder):
         if err:
