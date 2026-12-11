@@ -21,7 +21,7 @@ def main(package, out_dir):
     out.mkdir(parents=True, exist_ok=True)
     books = sorted(p.stem for p in (REPO / "data/parses/v0-cache").glob("*.json"))
     tok = stanza.Pipeline("en", processors="tokenize", verbose=False, download_method=None)
-    kw = {} if package == "default" else {"package": package}
+    kw = {} if package == "default" else {"package": package, "model_dir": os.environ["STANZA_TRIAL_DIR"]}   # own folder: the live models stay untouched
     parse = stanza.Pipeline("en", processors="tokenize,pos,lemma,depparse", tokenize_pretokenized=True, verbose=False,
                             download_method=None if package == "default" else stanza.DownloadMethod.REUSE_RESOURCES, **kw)
     for book in books:

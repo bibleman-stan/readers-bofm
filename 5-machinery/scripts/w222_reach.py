@@ -2,6 +2,8 @@
 to a line when each is about four words or more. Report only.
 
     python 5-machinery/scripts/w222_reach.py <out.md>
+    python 5-machinery/scripts/w222_reach.py --apply-folder <folder>
+        the publisher runs it when edition-flags.json has SEAM_W222_OPENERS; pins and w222-held.txt are never touched
 
 Would break: phrase members, all 4+ words, not yet one to a line. Held apart (w244): an opener of "the" / "a" / "an"
 (weak by the rule itself). Not listed: pins; a break inside a set expression."""
@@ -30,6 +32,36 @@ def new_layout(lines, cuts):
     if any(i < off[c] < j for c in cuts for i, j, _n in E.spans(words)):
         return None
     return [" ".join(words[a:b]) for a, b in zip(pts, pts[1:] + [len(words)])]
+
+
+def apply_folder(folder):
+    os.chdir(REPO)
+    from w218 import _verses
+    pins = set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
+    held = {x.split("#")[0].strip() for x in (REPO / "5-machinery/scripts/w222-held.txt").read_text(encoding="utf-8").splitlines()}
+    new_of = {}
+    for key, lines, V, err in verses(folder):
+        assert not err, (key, err)
+        if key in pins or key in held:
+            continue
+        cuts = []
+        for opener, _size, length, state, _text, c in matched(lines, V):
+            if length == "all members 4+ words" and state != "each on its own line" and opener not in WEAK and new_layout(lines, c):
+                cuts += c
+        if cuts:
+            new = new_layout(lines, cuts)
+            assert al(" ".join(new)) == al(" ".join(lines)), key
+            if new != lines:
+                new_of[key] = new
+    for f in sorted(Path(folder).glob("*.txt")):
+        book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
+        book = "words-of-mormon" if book == "wordsofmormon" else book
+        L, nl, spans = _verses(f)
+        for cv, i, e in reversed(spans):
+            if f"{book} {cv}" in new_of:
+                L[i:e] = new_of[f"{book} {cv}"]
+        f.write_bytes(nl.join(L).encode("utf-8"))
+    return sorted(new_of)
 
 
 def main(out_path):
@@ -64,4 +96,9 @@ def main(out_path):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if sys.argv[1] == "--apply-folder":
+        done = apply_folder(sys.argv[2])
+        print("repeated openers:", ", ".join(done))
+        print(f"repeated openers one to a line in {len(done)} verses")
+    else:
+        main(sys.argv[1])
