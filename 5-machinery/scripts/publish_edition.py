@@ -183,10 +183,10 @@ def hold_drift(folder, release=False):
         holds.update({k.strip(): "switch gate: changed by a shipped switch, not released (held at published lines)"
                       for k in sg.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
     # verses carrying a break from a rule Stan has since withdrawn (w254 withdrew w211 and w214): kept as live until
-    # they have seen what would rejoin
+    # they have seen what would rejoin. Released under w258: the stored lines are now the rejoined ones
     wd = REPO / "5-machinery/scripts/w254-held.txt"
     if wd.exists() and not release:
-        holds.update({k.split("#")[0].strip(): "w254 withdrew the opening-clause rule: kept as live until Stan sees the list"
+        holds.update({k.split("#")[0].strip(): "w254 / w258: held at the released lines"
                       for k in wd.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
     # a pin is Stan's line for the verse, and his lines outrank the engine (m92); a hold only keeps the engine's change
     # off the page, so it never undoes a pin (2026-12-06: Hel 3:33's new pin was silently restored to v5 by

@@ -75,6 +75,19 @@ def result_clause_words(result_text: str) -> int:
     return word_count(result_text)
 
 
+def inside_opening(before_insomuch: str, result_text: str) -> str:
+    """The result clause of an 'insomuch that' that sits inside an opening when / after clause ends at that clause's
+    comma: what follows is the main clause the opening awaits, joined on the same line under atu-nlp-wiki w254
+    (1 Ne 18:12 'after they had bound me insomuch that I could not move, the compass ... did cease to work')."""
+    if re.search(r"\b(after|when)\b", before_insomuch, re.IGNORECASE):
+        return result_text.split(",", 1)[0]
+    return result_text
+
+
+assert result_clause_words(inside_opening("after they had bound me", "I could not move, the compass did cease")) == 4
+assert result_clause_words(inside_opening("And they did smite him", "I could not move, the compass did cease")) == 8
+
+
 # Subject-continuity heuristic
 # Pronouns that are likely co-referential with the preceding subject:
 CO_REF_PRONOUNS = {
@@ -205,7 +218,7 @@ def scan_file(path: Path, verbose: bool = False) -> list[dict]:
         result_raw = line[m.end():].strip()
 
         # Condition 1: result clause word count
-        rc_words = result_clause_words(result_raw)
+        rc_words = result_clause_words(inside_opening(before_insomuch, result_raw) if state == "MERGED" else result_raw)
         cond1 = rc_words <= 8
 
         # Condition 2: subject continuity
