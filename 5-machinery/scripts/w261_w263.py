@@ -20,7 +20,7 @@ from ruled_cases import verses, al
 
 LIMIT = 6
 # the four builder fixes owed after atu-method's gate (2026-12-11), each switchable so its catch can be counted
-FIXES = {"tense", "negative", "series", "yea", "have", "passive", "which-phrase"}
+FIXES = {"tense", "negative", "series", "yea", "have", "passive"}   # "which-phrase" retired: w279 (Stan 2026-12-11) takes w261 to "in which" / "during which"
 # "size" (count the helping verbs in the six words) is left off: on the first gate it dropped 13 cleared verses to catch 6
 HAVE = {"have", "has", "had", "hath", "hast", "hadst"}
 BE = {"be", "is", "are", "was", "were", "been", "being", "art", "wast", "am"}
@@ -110,9 +110,6 @@ def sites(lines, sents):
                     # after a passive "be": a bare present, a simple past, or an active verb with its object shares nothing
                     if "passive" in FIXES and set(aux) & BE and (form in PAST_ONLY or form == lemma or has(v, "obj")):
                         continue
-                if "which-phrase" in FIXES and relword and any((by[x].form or "").lower() in ("which", "whom")
-                        and (rel(by[x]) in ("det", "obl") or has(x, "case")) for x in sub(h) if x < h):
-                    continue                                # an adjunct "in which" / "during which": held (w279, waiting on Stan)
             if "tense" in FIXES and shared and not relword:
                 # a bare form is shared with to / began / a modal / do; a participle with have / be. Anything else carries
                 # its own tense: nothing is shared
