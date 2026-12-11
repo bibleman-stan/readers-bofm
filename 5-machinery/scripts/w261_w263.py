@@ -7,8 +7,8 @@ A site is a break before the second of two verbs the parse joins (conj), where t
   w261: the first verb heads a "who" / "which" clause.
   w263: the two share a word written once (a helping verb, "to", "began to"): the second verb has neither a helping verb
         nor "to" of its own, and each verb phrase is six words or fewer. A site that is both is listed under w261.
-Changes nothing."""
-import contextlib, io, re, sys
+--candidate <out.md> writes the gate candidate (before / after, with w268's holds). Changes nothing."""
+import contextlib, io, json, re, sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -97,7 +97,64 @@ def run():
     return found
 
 
+MAX_JOINED = 25
+# w268 (Stan 2026-12-11): held from the join; so is any joined line past 25 words
+W268_HELD = {"3nephi 19:14", "alma 34:35", "alma 41:7", "helaman 7:5", "2nephi 9:51"}
+
+
+def join(lines, found):
+    """(new lines, [(rule, joined line)], [joined lines refused as past 25 words]) for the sites `sites` found"""
+    new, done, long_ = list(lines), [], []
+    for ln, rule, *_ in sorted(found, reverse=True):
+        both = f"{new[ln - 1]} {new[ln]}"
+        if len(both.split()) > MAX_JOINED:
+            long_.append(both)
+            continue
+        new[ln - 1:ln + 1] = [both]
+        done.append((rule, both))
+    return new, done, long_
+
+
+def candidate(out):
+    """the gate candidate: before / after per verse. Writes no edition."""
+    S = REPO / "5-machinery/scripts"
+    keep = {al(k.split()[0]) + " " + k.split()[1] for k in
+            list(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
+            + list(json.loads((S / "stan-overrides.json").read_text(encoding="utf-8"))["verses"])}
+    by_verse = {}
+    for key, lines, *site in run():
+        by_verse.setdefault(key, (lines, []))[1].append(tuple(site))
+    rows, held, stan, long_ = [], [], [], []
+    for key, (lines, found) in by_verse.items():
+        if key in W268_HELD:
+            held.append(key)
+            continue
+        if key in keep:
+            stan.append(key)
+            continue
+        new, done, over = join(lines, found)
+        long_ += [(key, x) for x in over]
+        if done:
+            assert al(" ".join(new)) == al(" ".join(lines)), key
+            rows.append((key, sorted({r for r, _ in done}), lines, new))
+    assert any(k == "alma 1:2" for k, *_ in rows), "calibration: Alma 1:2 must be in the candidate"
+    assert not any(k in W268_HELD for k, *_ in rows)
+    M = ["# w261 + w263 gate candidate: verb pairs joined (publishes nothing)", "",
+         f"{len(rows)} verses change. Held by name (w268): {', '.join(sorted(held))}. Left alone as Stan's own lines: "
+         f"{', '.join(stan) or 'none'}. Joins refused as past {MAX_JOINED} words: {len(long_)}.", ""]
+    for key, rules, a, b in rows:
+        M += [f"## {key} ({', '.join(rules)})", "", "Before:", ""] + [f"    {x}" for x in a] + ["", "After:", ""] \
+            + [f"    {x}" for x in b] + [""]
+    M += ["## Refused as too long", ""] + [f"- {k}: {x}" for k, x in long_]
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    Path(out).write_text("\n".join(M) + "\n", encoding="utf-8")
+    print("verses", len(rows), "| held by name", len(held), "| Stan's", stan, "| past 25 words", len(long_))
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "--candidate":
+        candidate(sys.argv[2])
+        sys.exit()
     found = run()
     got = {(k, r) for k, _l, _n, r, *_ in found}
     assert ("alma 1:2", "w261") in got, "calibration: Alma 1:2 'who was large, / and was noted' not found"
