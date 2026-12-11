@@ -109,6 +109,13 @@ flowchart LR
 
 These currently **block any commit that stages canon or corpus**. Doc-only commits skip the check. Resolving them is a Stan decision: investigate, or waive with `--no-verify` and say why in the message.
 
+## Before a release: the assembled file must reproduce
+
+`.venv/Scripts/python.exe 5-machinery/scripts/assemble_check.py <scratch folder>` regenerates `v4-assembled` and
+compares; it must report 0 verses differing. A parse or generator change that moves it is committed with the
+regenerated file, and any verse that would move on the site is held or gated. The file went stale unnoticed from
+12-03 to 12-11 for want of this check.
+
 ## Related
 
 - `.claude/skills/bofm-rebreak-at-scale/SKILL.md` — the same chain as an invocable procedure

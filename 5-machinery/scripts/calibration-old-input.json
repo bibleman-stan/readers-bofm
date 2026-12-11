@@ -1,0 +1,412 @@
+{
+ "about": "The 12-03 assembled lines of the verses whose self-tests need them (atu-method's ruling 2026-12-11, ledger ENGINE_NEEDS_1203_BREAKS). The engine's calibrations read these in place of the current assembled lines, with the live parse. Each 'engine gap' entry is something the engine cannot yet do from the current input: remove it when it can. 'test input only' entries test a feature the current input no longer has.",
+ "verses": {
+  "3nephi 9:13": {
+   "kind": "test input only",
+   "what": "COMPARATIVE_THAN: the break before 'than'",
+   "lines": [
+    "O all ye that are spared because ye were more righteous",
+    "than they, will ye not now return unto me, and repent of your sins, and be converted, that I may heal you?"
+   ]
+  },
+  "helaman 4:25": {
+   "kind": "test input only",
+   "what": "COMPARATIVE_THAN: the break before 'than'",
+   "lines": [
+    "Therefore the Lord did cease to preserve them by his miraculous and matchless power,",
+    "for they had fallen into a state of unbelief and awful wickedness;",
+    "and they saw that the Lamanites were exceedingly more numerous",
+    "than they, and except they should cleave unto the Lord their God",
+    "they must unavoidably perish."
+   ]
+  },
+  "3nephi 11:33": {
+   "kind": "test input only",
+   "what": "FJ_SPAN_EXTENT",
+   "lines": [
+    "And whoso believeth in me, and is baptized,",
+    "the same shall be saved;",
+    "and they are they who shall inherit the kingdom of God."
+   ]
+  },
+  "3nephi 23:5": {
+   "kind": "test input only",
+   "what": "FJ_SPAN_EXTENT",
+   "lines": [
+    "And whosoever will hearken unto my words and repenteth and is baptized,",
+    "the same shall be saved.",
+    "Search the prophets,",
+    "for many there be that testify of these things."
+   ]
+  },
+  "mosiah 26:35": {
+   "kind": "test input only",
+   "what": "FJ_RESUMPTIVE_OBJ",
+   "lines": [
+    "And whosoever repented of their sins and did confess them,",
+    "them he did number among the people of the church;"
+   ]
+  },
+  "3nephi 15:1": {
+   "kind": "test input only",
+   "what": "FJ_RESUMPTIVE_OBJ",
+   "lines": [
+    "And now it came to pass",
+    "that when Jesus had ended these sayings he cast his eyes round about on the multitude, and said unto them:",
+    "Behold, ye have heard the things which I taught before I ascended to my Father;",
+    "therefore, whoso remembereth these sayings of mine and doeth them,",
+    "him will I raise up at the last day."
+   ]
+  },
+  "alma 7:8": {
+   "kind": "test input only",
+   "what": "W187",
+   "lines": [
+    "Behold, I do not say that he will come among us at the time of his dwelling in his mortal tabernacle;",
+    "for behold, the Spirit hath not said unto me that this should be the case.",
+    "Now as to this thing I do not know;",
+    "but this much I do know, that the Lord God hath power to do all things which are according to his word."
+   ]
+  },
+  "mormon 4:12": {
+   "kind": "test input only",
+   "what": "W190",
+   "lines": [
+    "And there never had been so great wickedness among all the children of Lehi,",
+    "nor even among all the house of Israel, according to the words of the Lord, as was among this people."
+   ]
+  },
+  "ether 2:9": {
+   "kind": "test input only",
+   "what": "INPUT_GUARD: 'possess it / shall serve God'",
+   "lines": [
+    "And now, we can behold the decrees of God concerning this land, that it is a land of promise;",
+    "and whatsoever nation shall possess it",
+    "shall serve God,",
+    "or they shall be swept off when the fulness of his wrath shall come upon them.",
+    "And the fulness of his wrath cometh upon them when they are ripened in iniquity."
+   ]
+  },
+  "1nephi 2:1": {
+   "kind": "test input only",
+   "what": "INV_COP",
+   "lines": [
+    "For behold, it came to pass that the Lord spake unto my father,",
+    "yea, even in a dream,",
+    "and said unto him: Blessed",
+    "art thou Lehi, because of the things which thou hast done;",
+    "and because thou hast been faithful and declared unto this people the things which I commanded thee,",
+    "behold, they seek to take away thy life."
+   ]
+  },
+  "alma 19:10": {
+   "kind": "test input only",
+   "what": "INV_COP",
+   "lines": [
+    "And Ammon said unto her:",
+    "Blessed",
+    "art thou because of thy exceeding faith;",
+    "I say unto thee, woman, there has not been such great faith among all the people of the Nephites."
+   ]
+  },
+  "jacob 6:3": {
+   "kind": "test input only",
+   "what": "INV_COP",
+   "lines": [
+    "And how blessed",
+    "are they who have labored diligently in his vineyard;",
+    "and how cursed",
+    "are they who shall be cast out into their own place!",
+    "And the world shall be burned with fire."
+   ]
+  },
+  "2nephi 31:11": {
+   "kind": "engine gap: fails to rejoin",
+   "what": "'Repent ye, / repent ye,'",
+   "lines": [
+    "And the Father said:",
+    "Repent ye, repent ye, and be baptized in the name of my Beloved Son."
+   ]
+  },
+  "alma 44:8": {
+   "kind": "engine gap: fails to rejoin",
+   "what": "'he came forth / and delivered up his sword'",
+   "lines": [
+    "And now it came to pass",
+    "that when Zerahemnah had heard these sayings he came forth and delivered up his sword and his cimeter, and his bow into the hands of Moroni, and said unto him:",
+    "Behold, here are our weapons of war;",
+    "we will deliver them up unto you,",
+    "but we will not suffer ourselves to take an oath unto you, which we know that we shall break, and also our children; but take our weapons of war, and suffer that we may depart into the wilderness;",
+    "otherwise we will retain our swords,",
+    "and we will perish or conquer."
+   ]
+  },
+  "alma 34:13": {
+   "kind": "engine gap: fails to rejoin",
+   "what": "'shall there be, / or it is expedient'",
+   "lines": [
+    "Therefore, it is expedient that there should be a great and last sacrifice,",
+    "and then shall there be, or it is expedient there should be, a stop to the shedding of blood;",
+    "then shall the law of Moses be fulfilled;",
+    "yea, it shall be all fulfilled, every jot and tittle,",
+    "and none shall have passed away."
+   ]
+  },
+  "alma 8:14": {
+   "kind": "engine gap: fails to rejoin",
+   "what": "'it came to pass / while Alma was thus weighed down'",
+   "lines": [
+    "And it came to pass",
+    "that while he was journeying thither, being weighed down with sorrow, wading through much tribulation and anguish of soul, because of the wickedness of the people who were in the city of Ammonihah, it came to pass while Alma was thus weighed down with sorrow, behold an angel of the Lord appeared unto him, saying:"
+   ]
+  },
+  "mormon 8:20": {
+   "kind": "engine gap: fails to rejoin",
+   "what": "'what the scripture says / --man shall not smite'",
+   "lines": [
+    "Behold what the scripture says--man shall not smite,",
+    "neither shall he judge; for judgment is mine, saith the Lord, and vengeance is mine also,",
+    "and I will repay."
+   ]
+  },
+  "1nephi 11:8": {
+   "kind": "engine gap: fails to rejoin",
+   "what": "'far beyond, / yea, exceeding'",
+   "lines": [
+    "And it came to pass",
+    "that the Spirit said unto me: Look!",
+    "And I looked",
+    "and beheld a tree;",
+    "and it was like unto the tree which my father had seen;",
+    "and the beauty thereof was",
+    "far",
+    "beyond, yea, exceeding of all beauty;",
+    "and the whiteness thereof did exceed the whiteness of the driven snow."
+   ]
+  },
+  "ether 12:29": {
+   "kind": "engine gap: fails to rejoin",
+   "what": "'having heard these words, / was comforted'",
+   "lines": [
+    "And I, Moroni, having heard these words, was comforted,",
+    "and said:",
+    "O Lord,",
+    "thy righteous will be done,",
+    "for I know that thou workest unto the children of men according to their faith;"
+   ]
+  },
+  "mosiah 2:24": {
+   "kind": "engine gap: fails to add",
+   "what": "'indebted unto him, / and are, and will be'",
+   "lines": [
+    "And secondly, he doth require that ye should do as he hath commanded you;",
+    "for which if ye do,",
+    "he doth immediately bless you;",
+    "and therefore he hath paid you.",
+    "And ye are still indebted unto him,",
+    "and are, and will be, forever and ever; therefore, of what have ye to boast?"
+   ]
+  },
+  "helaman 9:21": {
+   "kind": "engine gap: fails to add",
+   "what": "the address series 'O ye fools, / ye uncircumcised ... / ye blind'",
+   "lines": [
+    "But Nephi said unto them:",
+    "O ye fools,",
+    "ye uncircumcised of heart,",
+    "ye blind,",
+    "and ye stiffnecked people,",
+    "do ye know how long",
+    "the Lord your God will suffer you that ye shall go on in this your way of sin?"
+   ]
+  },
+  "mosiah 15:30": {
+   "kind": "engine gap: fails to add",
+   "what": "'sing together, / ye waste places'",
+   "lines": [
+    "Break forth into joy, sing together,",
+    "ye waste places of Jerusalem;",
+    "for the Lord hath comforted his people,",
+    "he hath redeemed Jerusalem."
+   ]
+  },
+  "3nephi 16:19": {
+   "kind": "engine gap: fails to add",
+   "what": "'sing together, / ye waste places'",
+   "lines": [
+    "Break forth into joy, sing together,",
+    "ye waste places of Jerusalem;",
+    "for the Lord hath comforted his people,",
+    "he hath redeemed Jerusalem."
+   ]
+  },
+  "3nephi 20:34": {
+   "kind": "engine gap: fails to add",
+   "what": "'Sing together, / ye waste places'",
+   "lines": [
+    "Then shall they break forth into joy--Sing together,",
+    "ye waste places of Jerusalem;",
+    "for the Father hath comforted his people,",
+    "he hath redeemed Jerusalem."
+   ]
+  },
+  "3nephi 27:20": {
+   "kind": "engine gap: fails to add",
+   "what": "'Repent, / all ye ends of the earth'",
+   "lines": [
+    "Now this is the commandment: Repent,",
+    "all ye ends of the earth,",
+    "and come unto me and be baptized in my name,",
+    "that ye may be sanctified by the reception of the Holy Ghost,",
+    "that ye may stand spotless before me at the last day."
+   ]
+  },
+  "mosiah 1:6": {
+   "kind": "engine gap: fails to add",
+   "what": "'plates of Nephi, / which contain'; 'until now, / and they are true'",
+   "lines": [
+    "O my sons, I would that ye should remember that these sayings are true,",
+    "and also that these records are true. And behold, also the plates of Nephi, which contain the records and the sayings of our fathers from the time they left Jerusalem until now,",
+    "and they are true;",
+    "and we can know of their surety because we have them before our eyes."
+   ]
+  },
+  "mosiah 18:30": {
+   "kind": "engine gap: fails to add",
+   "what": "the 'place / waters / forest of Mormon' series",
+   "lines": [
+    "And now it came to pass",
+    "that all this was done in Mormon,",
+    "yea, by the waters of Mormon, in the forest that was near the waters of Mormon;",
+    "yea, the place of Mormon, the waters of Mormon, the forest of Mormon,",
+    "how beautiful are they to the eyes of them who there came to the knowledge of their Redeemer;",
+    "yea, and how blessed are they, for they shall sing to his praise forever."
+   ]
+  },
+  "helaman 15:12": {
+   "kind": "engine gap: fails to add",
+   "what": "'in the latter times / the promises'",
+   "lines": [
+    "Yea, I say unto you, that in the latter times",
+    "the promises of the Lord have been extended to our brethren, the Lamanites;",
+    "and notwithstanding the many afflictions which they shall have, and notwithstanding they shall be driven to and fro upon the face of the earth, and be hunted,",
+    "and shall be smitten and scattered abroad, having no place for refuge,",
+    "the Lord shall be merciful unto them."
+   ]
+  },
+  "3nephi 3:8": {
+   "kind": "engine gap: fails to add",
+   "what": "'I swear unto you, / if ye will do this'",
+   "lines": [
+    "And behold, I swear unto you,",
+    "if ye will do this, with an oath, ye shall not be destroyed;",
+    "but if ye will not do this,",
+    "I swear unto you with an oath, that on the morrow month I will command that my armies shall come down against you,",
+    "and they shall not stay their hand and shall spare not,",
+    "but shall slay you,",
+    "and shall let fall the sword upon you even until ye shall become extinct."
+   ]
+  },
+  "mosiah 2:9": {
+   "kind": "engine gap: fails to rejoin and to add",
+   "what": "'hither / to trifle', 'your hearts / that'; loses the 'you that can hear' member",
+   "lines": [
+    "And these are the words which he spake and caused to be written, saying:",
+    "My brethren, all ye that have assembled yourselves together, you that can hear my words which I shall speak unto you this day;",
+    "for I have not commanded you to come up hither to trifle with the words which I shall speak,",
+    "but that you should hearken unto me, and open your ears that ye may hear,",
+    "and your hearts that ye may understand, and your minds that the mysteries of God may be unfolded to your view."
+   ]
+  },
+  "mosiah 16:2": {
+   "kind": "engine gap: fails to rejoin and to add",
+   "what": "'teeth; / and this because'; silent loses 'wail, / and gnash'",
+   "lines": [
+    "And then shall the wicked be cast out,",
+    "and they shall have cause to howl, and weep, and wail,",
+    "and gnash their teeth; and this because they would not hearken unto the voice of the Lord;",
+    "therefore the Lord redeemeth them not."
+   ]
+  },
+  "alma 35:15": {
+   "kind": "engine gap: fails to rejoin and to add",
+   "what": "the verse no longer goes to review",
+   "lines": [
+    "Now Alma, being grieved for the iniquity of his people,",
+    "yea for the wars,",
+    "and the bloodsheds, and the contentions which were among them; and having been to declare the word, or sent to declare the word, among all the people in every city; and seeing that the hearts of the people began to wax hard,",
+    "and that they began to be offended because of the strictness of the word,",
+    "his heart was exceedingly sorrowful."
+   ]
+  },
+  "ether 2:12": {
+   "kind": "test input only",
+   "what": "INPUT_GUARD must-find: 'possess it / shall be free'",
+   "lines": [
+    "Behold, this is a choice land,",
+    "and whatsoever nation shall possess it",
+    "shall be free from bondage, and from captivity, and from all other nations under heaven,",
+    "if they will but serve the God of the land, who is Jesus Christ, who hath been manifested by the things which we have written."
+   ]
+  },
+  "3nephi 1:7": {
+   "kind": "test input only",
+   "what": "INPUT_GUARD must-find: 'who believed / began to be'",
+   "lines": [
+    "And it came to pass",
+    "that they did make a great uproar throughout the land;",
+    "and the people who believed",
+    "began to be very sorrowful,",
+    "lest by any means those things which had been spoken might not come to pass."
+   ]
+  },
+  "alma 5:40": {
+   "kind": "test input only",
+   "what": "INPUT_GUARD must-find: 'whatsoever is good / cometh from God'",
+   "lines": [
+    "For I say unto you that whatsoever is good",
+    "cometh from God, and whatsoever is evil cometh from the devil."
+   ]
+  },
+  "alma 42:27": {
+   "kind": "test input only",
+   "what": "INPUT_GUARD must-find: 'whosoever will come / may come'",
+   "lines": [
+    "Therefore, O my son,",
+    "whosoever will come",
+    "may come and partake of the waters of life freely;",
+    "and whosoever will not come the same is not compelled to come;",
+    "but in the last day it shall be restored unto him according to his deeds."
+   ]
+  },
+  "helaman 9:36": {
+   "kind": "test input only",
+   "what": "INPUT_GUARD must-find: 'the matter save it / were given'",
+   "lines": [
+    "And then shall he say unto you, that I, Nephi, know nothing concerning the matter save it",
+    "were given unto me by the power of God.",
+    "And then shall ye know that I am an honest man, and that I am sent unto you from God."
+   ]
+  },
+  "3nephi 18:25": {
+   "kind": "test input only",
+   "what": "INPUT_GUARD must-find: 'this commandment / suffereth himself'",
+   "lines": [
+    "And ye see that I have commanded that none of you should go away, but rather have commanded that ye should come unto me,",
+    "that ye might feel and see;",
+    "even so shall ye do unto the world;",
+    "and whosoever breaketh this commandment",
+    "suffereth himself to be led into temptation."
+   ]
+  },
+  "3nephi 23:3": {
+   "kind": "test input only",
+   "what": "INPUT_GUARD must-find: 'that he spake / have been'",
+   "lines": [
+    "And all things that he spake",
+    "have been",
+    "and shall be, even according to the words which he spake."
+   ]
+  }
+ }
+}

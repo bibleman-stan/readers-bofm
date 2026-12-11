@@ -195,6 +195,11 @@ def hold_drift(folder, release=False):
     if wd.exists() and not release:
         holds.update({k.split("#")[0].strip(): "w254 / w258: held at the released lines"
                       for k in wd.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
+    # verses the regenerated v4-assembled would move (one-build step 3): held at their published lines until step 4
+    rg = REPO / "5-machinery/scripts/regen-held.txt"
+    if rg.exists() and not release:
+        holds.update({k.strip(): "regeneration 2026-12"
+                      for k in rg.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
     # a pin is Stan's line for the verse, and his lines outrank the engine (m92); a hold only keeps the engine's change
     # off the page, so it never undoes a pin (2026-12-06: Hel 3:33's new pin was silently restored to v5 by
     # switch-gate-held, because pins were applied first)
