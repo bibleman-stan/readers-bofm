@@ -241,6 +241,14 @@ def _ends_with_proper_noun(line: str) -> bool:
     return last in BOFM_PROPER_NOUNS
 
 
+# Pattern 10: line N ends in a passive infinitive ("to be judged,"). A passive takes no direct object, so the noun
+# phrase on N+1 renames something already said (Alma 1:2 "brought before him to be judged, / a man who was large", the
+# purpose infinitive joined to its verb under atu-nlp-wiki w259).
+PASSIVE_INFINITIVE_END_RE = re.compile(r"\bto\s+be\s+\w+(?:ed|en)[,;:]?\s*$", re.IGNORECASE)
+assert PASSIVE_INFINITIVE_END_RE.search("there was a man brought before him to be judged,")
+assert not PASSIVE_INFINITIVE_END_RE.search("and he had brought before him to judge,")
+
+
 def scan_file(path: Path) -> list[dict]:
     """Scan one v2-mine file for Rule 10 violations."""
     violations = []
@@ -315,6 +323,8 @@ def scan_file(path: Path) -> list[dict]:
         # Pattern 9: appositive NP — Line N ends with an attested BofM proper
         # noun. N+1 is then an appositive, not a DO.
         if _ends_with_proper_noun(line):
+            continue
+        if PASSIVE_INFINITIVE_END_RE.search(line):
             continue
 
         violations.append(

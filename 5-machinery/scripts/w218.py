@@ -62,7 +62,8 @@ def phrase_type(k, span, by, kids):
         return None if verbal else "X2"     # a conjoined predicate is clause-level
     if rel in ("advcl", "acl"):
         if words[0] == "to" or words[:2] == ["for", "to"] or (len(words) > 2 and words[:2] == ["in", "order"]):
-            return "A2"
+            # w259 takes the phrase of purpose (an adverbial clause) out of w219: it stays with its verb at any length
+            return None if rel == "advcl" else "A2"
         if not verbal:
             return "X3"
         # a participle phrase: -ing / -ed / -en head with no modal or finite auxiliary; any other form is a finite predicate

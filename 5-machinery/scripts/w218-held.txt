@@ -175,3 +175,4 @@ mosiah 20:5
 1nephi 2:11
 2nephi 5:6
 2nephi 2:14
+moroni 9:25  # w259 release: joined by the gate
