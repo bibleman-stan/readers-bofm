@@ -1529,19 +1529,22 @@ def write_conllu(book):
     engine are untouched: this is the validators' view only. Calibrated on every call."""
     from archaic_normalize import own_lemma, calibrate_own_lemma
     calibrate_own_lemma()
+    sys.path.insert(0, str(REPO / "5-machinery" / "parse"))
+    from lemma_table import lookup
     verses = read_v0(book)
     parsed = parse_book(book)
     out, sid = [], 0
     for (c, v) in sorted(verses):
         vtext = verses[(c, v)]
-        for sent in parsed.get((c, v), []):
+        for sn, sent in enumerate(parsed.get((c, v), [])):
             if not sent:
                 continue
             lo, hi = min(t.start for t in sent), max(t.end for t in sent)
             out.append(f"# sent_id = {sid}")
             out.append(f"# text = {vtext[lo:hi]}")
             for t in sent:
-                out.append("\t".join([str(t.id), t.form, own_lemma(t.form, t.lemma), t.upos, "_", "_",
+                lemma = lookup(book, f"{c}:{v}", sn, int(t.id), t.form, t.upos, t.lemma) or own_lemma(t.form, t.lemma)
+                out.append("\t".join([str(t.id), t.form, lemma, t.upos, "_", "_",
                                        str(t.head), t.deprel, "_", "_"]))
             out.append("")
             sid += 1
