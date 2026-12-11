@@ -25,6 +25,10 @@ Per canon: heuristic SOURCE candidates → likely stay-split is canon-correct
 (source/authority earns own line); heuristic MANNER candidates → likely
 merge-with-matrix is canon-correct (manner-adverbial conforms to matrix).
 Ambiguous cases (neither indicator) route to discourse-context review.
+
+Not surfaced (atu-nlp-wiki w212, framework FW-SEAM-SC, 2026-12-10, which reverses w190 (a)): a phrase that opens its own
+line, is six syllables or more, would make a line of seventeen or more if joined to the one before, and is not what "be"
+says of its subject. That break is the ruled layout.
 """
 from __future__ import annotations
 
@@ -63,6 +67,54 @@ def _show(n):
     return None if _os_full_report.environ.get("BOFM_FULL_REPORT") else n
 
 
+def ruled_w212(opens_line: bool, phrase_syl: int, joined_syl: int, after_be: bool) -> bool:
+    return opens_line and phrase_syl >= 6 and joined_syl >= 17 and not after_be
+
+
+assert ruled_w212(True, 11, 30, False), "calibration must-find: 1 Ne 8:8, 'according to the multitude of his tender mercies'"
+for _case, _why in (((True, 4, 30, False), "a short phrase"), ((True, 11, 12, False), "a short joined line"),
+                    ((True, 11, 30, True), "after 'be' (1 Ne 14:4)"), ((False, 11, 30, False), "the break is elsewhere")):
+    assert not ruled_w212(*_case), f"calibration must-not: {_why}"
+
+
+def _syl(text: str) -> int:
+    """syllables by spelling (the engine's stated fallback, seam_sim._syl_fallback): no dictionary, so the count is the
+    same under every interpreter the checks run in"""
+    import re
+    total = 0
+    for w in re.findall(r"[a-z]+", text.lower()):
+        n = len(re.findall(r"[aeiouy]+", w))
+        if w.endswith("e") and not w.endswith(("le", "ee", "ye")) and n > 1:
+            n -= 1
+        if w.endswith("ed") and not w.endswith(("ted", "ded")) and n > 1:
+            n -= 1
+        if re.match(r"(where|there|here)[a-z]", w):
+            n -= 1
+        if re.search(r"[aeiouy](eth|est)$", w):
+            n += 1
+        elif w.endswith("es") and not re.search(r"(s|x|z|ch|sh|ce|ge)es$", w) and n > 1:
+            n -= 1
+        total += max(n, 1)
+    return total
+
+
+assert _syl("according to the multitude of his tender mercies") >= 13, "calibration: syllables"
+
+
+def _w212_layout(sent, tok, np_head, line_map, lines) -> bool:
+    n = line_map.get((sent.sent_id, tok.id))
+    if n is None or not 0 < n <= len(lines):
+        return False
+    # line numbers may count from 0 or 1: take the one whose text holds the word
+    i = next((j for j in (n - 1, n) if 0 <= j < len(lines) and lines[j].lstrip().lower().startswith("according")), None)
+    if i is None or i == 0:
+        return False
+    phrase = " ".join(t.form for t in sent.subtree(np_head) if t.upos != "PUNCT" and t.id >= tok.id)
+    prev = lines[i - 1].split()
+    after_be = bool(prev) and prev[-1].lower().strip(",;:") in ("be", "is", "are", "was", "were", "am", "been")
+    return ruled_w212(True, _syl(phrase), _syl(lines[i - 1] + " " + lines[i]), after_be)
+
+
 def classify(np_head_lemma: str) -> tuple[str, str]:
     """Return (classification, suggested_disposition) per canon heuristic."""
     if np_head_lemma in SOURCE_AUTHORITY_INDICATORS:
@@ -78,6 +130,7 @@ def scan_book(book_id: str) -> list[dict]:
     line_map = build_line_map(v2_path, conllu_path)
 
     findings = []
+    lines = Path(v2_path).read_text(encoding="utf-8").split("\n")
     for sent in sentences:
         for tok in sent.tokens:
             # Canon §5 BOFM-EP-1 Scope: PPs "surface-headed by the multi-word preposition
@@ -100,6 +153,8 @@ def scan_book(book_id: str) -> list[dict]:
                 continue
             if np_line == matrix_line:
                 continue  # already same-line; not a candidate
+            if _w212_layout(sent, tok, np_head, line_map, lines):
+                continue
             classification, disposition = classify(np_head.lemma.lower())
             findings.append({
                 "book": book_id,
