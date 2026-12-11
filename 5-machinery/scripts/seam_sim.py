@@ -20151,7 +20151,11 @@ def _calib_seam(sents, end, start, who):
 def _hand_set(bk, cv):
     """True when the verse's published lines are set by a final pin, not by the engine: a calibration that compares
     the engine's layout with v5 has nothing to compare there (the engine-side assertions still run)"""
-    return f"{bk} {cv[0]}:{cv[1]}" in json.loads(_PINS_FILE.read_text(encoding="utf-8"))["pins"]
+    k = f"{bk} {cv[0]}:{cv[1]}"
+    ruled = _PINS_FILE.parents[3] / "5-machinery/scripts/ruled-step-verses.txt"
+    if ruled.exists() and k in ruled.read_text(encoding="utf-8").splitlines():
+        return True                         # set by a ruled step after the holds, not by the engine
+    return k in json.loads(_PINS_FILE.read_text(encoding="utf-8"))["pins"]
 
 
 def _v5_verse(bk, cv):
