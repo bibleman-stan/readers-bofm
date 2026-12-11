@@ -4422,6 +4422,43 @@
     "even until the fifth day of the second month in the eleventh year,",
     "there was a cry of war heard throughout the land."
    ]
+  },
+  "mormon 6:9": {
+   "ruling": "set expression whole (w231, Stan); layout passed atu-method's gate 2026-12-10, settled by the wiki; exit: set_expressions chooses the break",
+   "lines": [
+    "And it came to pass that they did fall upon my people with the sword,",
+    "and with the bow, and with the arrow,",
+    "and with the ax, and with all manner of weapons of war."
+   ]
+  },
+  "alma 15:16": {
+   "ruling": "set expression whole (w231, Stan); layout passed atu-method's gate 2026-12-10, settled by the wiki; exit: set_expressions chooses the break",
+   "lines": [
+    "And it came to pass that Alma and Amulek,",
+    "Amulek having forsaken all his gold, and silver, and his precious things,",
+    "which were in the land of Ammonihah, for the word of God,",
+    "he being rejected by those who were once his friends and also by his father and his kindred;"
+   ]
+  },
+  "1nephi 3:15": {
+   "ruling": "Stan, atu-nlp-wiki w252 (2026-12-10): the oath splits ('as the Lord liveth, / and as I / we live')",
+   "lines": [
+    "But behold I said unto them",
+    "that: As the Lord liveth,",
+    "and as we live,",
+    "we will not go down unto our father in the wilderness",
+    "until we have accomplished the thing which the Lord hath commanded us."
+   ]
+  },
+  "1nephi 4:32": {
+   "ruling": "Stan, atu-nlp-wiki w252 (2026-12-10): the oath splits ('as the Lord liveth, / and as I / we live')",
+   "lines": [
+    "And it came to pass that I spake with him, that if he would hearken unto my words,",
+    "as the Lord liveth,",
+    "and as I live,",
+    "even so that if he would hearken unto our words,",
+    "we would spare his life."
+   ]
   }
  }
 }

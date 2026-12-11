@@ -13,6 +13,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 MAX_WORDS = 8
+# Changed since the sheet: w252 (Stan) took "and as I / we live" out of "as the Lord liveth" - the oath splits.
 # The patterns are the approved sheet's own (bom-reader-private/reviews/fixed-pairs-w231/formulaic_list.py), one entry per
 # row of review-first.md, with the sheet's break count. Never rewrite them by hand: that lost "verily, verily I say unto
 # you" (3 Nephi 11:29).
@@ -26,7 +27,7 @@ PHRASES = {
     "I say unto you": (2, r"(?:(?:behold|yea|and now|verily verily|verily) )*i say unto you"),
     "thus saith the Lord": (1, r"(?:for )?thus saith the (?:lord(?: god)?(?: of hosts| almighty| omnipotent)?|father|lamb)"),
     "saith the Lord": (1, r"saith the (?:lord(?: god)?(?: of hosts| almighty)?|father|lamb(?: of god)?)"),
-    "as the Lord liveth": (2, r"as (?:surely as )?(?:the lord|god|thou|he) (?:liveth|livest|lives)(?: and as (?:i|we) live)?"),
+    "as the Lord liveth": (2, r"as (?:surely as )?(?:the lord|god|thou|he) (?:liveth|livest|lives)"),
     "save it were / be": (1, r"save (?:it )?(?:were|be|should be|was|is)(?: that)?"),
     "from this / that time forth": (1, r"from (?:this|that) time (?:forth|henceforth)(?: and forever)?"),
     "broken heart and contrite spirit": (4, r"(?:a )?broken hearts? and (?:a )?contrite spirits?"),
