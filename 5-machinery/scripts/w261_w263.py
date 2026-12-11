@@ -115,8 +115,9 @@ def join(lines, found):
     return new, done, long_
 
 
-def candidate(out):
-    """the gate candidate: before / after per verse. Writes no edition."""
+def candidate(out, addon=False):
+    """the gate candidate: before / after per verse. Writes no edition. addon: only the verses carrying a pin or a hand
+    edit (w262: breaks set before w254 are not protected; none of these was set since), each with its pin's own note."""
     S = REPO / "5-machinery/scripts"
     keep = {al(k.split()[0]) + " " + k.split()[1] for k in
             list(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
@@ -129,7 +130,9 @@ def candidate(out):
         if key in W268_HELD:
             held.append(key)
             continue
-        if key in keep:
+        if addon != (key in keep):
+            if addon:
+                continue
             stan.append(key)
             continue
         new, done, over = join(lines, found)
@@ -137,12 +140,15 @@ def candidate(out):
         if done:
             assert al(" ".join(new)) == al(" ".join(lines)), key
             rows.append((key, sorted({r for r, _ in done}), lines, new))
-    assert any(k == "alma 1:2" for k, *_ in rows), "calibration: Alma 1:2 must be in the candidate"
+    assert addon or any(k == "alma 1:2" for k, *_ in rows), "calibration: Alma 1:2 must be in the candidate"
+    notes = json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"]
     assert not any(k in W268_HELD for k, *_ in rows)
     M = ["# w261 + w263 gate candidate: verb pairs joined (publishes nothing)", "",
          f"{len(rows)} verses change. Held by name (w268): {', '.join(sorted(held))}. Left alone as Stan's own lines: "
          f"{', '.join(stan) or 'none'}. Joins refused as past {MAX_JOINED} words: {len(long_)}.", ""]
     for key, rules, a, b in rows:
+        if addon:
+            M += [f"<!-- {key}: {(notes.get(key) or {}).get('ruling', 'hand edit, no pin')} -->", ""]
         M += [f"## {key} ({', '.join(rules)})", "", "Before:", ""] + [f"    {x}" for x in a] + ["", "After:", ""] \
             + [f"    {x}" for x in b] + [""]
     M += ["## Refused as too long", ""] + [f"- {k}: {x}" for k, x in long_]
@@ -152,8 +158,8 @@ def candidate(out):
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "--candidate":
-        candidate(sys.argv[2])
+    if sys.argv[1] in ("--candidate", "--addon"):
+        candidate(sys.argv[2], sys.argv[1] == "--addon")
         sys.exit()
     found = run()
     got = {(k, r) for k, _l, _n, r, *_ in found}
