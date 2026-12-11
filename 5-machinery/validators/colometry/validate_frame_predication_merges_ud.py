@@ -37,6 +37,10 @@ Distinct from Rule 28 (validate_rule_28_speech_act_after_frame.py):
   Rule 28 targets frame + colon-terminated speech-tag specifically.
   This validator targets the broader frame+matrix one-proposition pattern.
 
+Not flagged (atu-nlp-wiki w225, framework FW-RBAR-SUBJ; 2026-12-10): a clause that interrupts - the matrix subject
+stands before it and that subject's verb after it - takes its own line (Alma 32:13 "for a man sometimes, / if he is
+compelled to be humble, / seeketh repentance").
+
 Paired regex validator: 5-machinery/validators/colometry/validate_frame_predication_merges.py
 """
 from __future__ import annotations
@@ -225,6 +229,32 @@ def _matrix_tokens_lines(sent: Sentence, matrix_root: Token,
     return lines
 
 
+def interrupts(subject_at: list, frame_at: list, verb_at: int, subject_line: int, frame_line: int) -> bool:
+    """w225: some subject of the verb stands before the whole frame, on an earlier line, and the verb after it.
+    *_at are positions in the sentence."""
+    return bool(frame_at) and verb_at > max(frame_at) and any(p < min(frame_at) for p in subject_at) \
+        and subject_line < frame_line
+
+
+def _calibrate_interrupts():
+    # "a man(1) sometimes , if(4) he is compelled to be humble(10) , seeketh(12)"
+    assert interrupts([1], list(range(4, 11)), 12, 1, 2), "must-find: Alma 32:13"
+    assert not interrupts([8], list(range(0, 6)), 9, 2, 1), "must-not: a fronted frame, the subject after it"
+    assert not interrupts([], list(range(0, 6)), 9, 1, 1), "must-not: no subject"
+    assert not interrupts([1], list(range(4, 11)), 12, 2, 2), "must-not: the subject shares the frame's line"
+
+
+_calibrate_interrupts()
+
+
+def _w225_interrupter(sent, matrix_root, frame_ids, frame_lines, line_map) -> bool:
+    pos = {t.id: i for i, t in enumerate(sent.tokens)}
+    subjects = [d for rel in ("nsubj", "nsubj:pass", "csubj", "dislocated") for d in sent.dependents_of(matrix_root, deprel=rel)]
+    at = [pos[t] for t in frame_ids if t in pos]
+    return any(interrupts([pos[d.id]], at, pos[matrix_root.id], line_map.get((sent.sent_id, d.id), 10 ** 9),
+                          min(frame_lines)) for d in subjects)
+
+
 def scan_book(book_id: str) -> list[dict]:
     v2_path, conllu_path = book_paths(book_id)
     sentences = load_conllu(conllu_path)
@@ -288,6 +318,9 @@ def scan_book(book_id: str) -> list[dict]:
             matrix_lines = _matrix_tokens_lines(
                 sent, matrix_root, frame_subtree_ids, line_map
             )
+
+            if _w225_interrupter(sent, matrix_root, frame_subtree_ids, frame_lines, line_map):
+                continue
 
             gap = matrix_line - frame_max_line
             if gap != 1:
