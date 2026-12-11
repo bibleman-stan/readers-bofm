@@ -1,0 +1,1 @@
+# verses a79.py leaves alone (add one 'book c:v' per line, with a reason after '#')
