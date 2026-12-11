@@ -7139,6 +7139,10 @@ def _pointer(ids, by):
 # text has to change before this is turned on. Read from the parse's det arc onto the very next word, so "the image
 # after which man was created" (Mosiah 7:27) is not one.
 REL_WHICHNOUN = os.environ.get("SEAM_REL_WHICHNOUN", "0") == "1"
+# SEAM_MOTREF_RETIRED (default off): FW-MOT-REF as w163 (a) left it - a new referent is a clause-level motivation and an
+# "a / an" noun is no test, so the a / an point is not scored anywhere. w163 was built inside SEAM_W130, which is off;
+# this retires the point on its own (1 Ne 16:13 "four days, / nearly a south-southeast direction", Stan 2026-12-11)
+MOTREF_RETIRED = os.environ.get("SEAM_MOTREF_RETIRED", "0") == "1"
 
 
 def _which_det(w2, by):
@@ -8279,6 +8283,7 @@ def score(v, a, o, b, tys, s, i):
                                  " ".join(by[k].form or "" for k in range(i, st190_[3] + 1) if k in by), line_syllables(f190_)))
     # (SEAM_D3_INSIDE leaves the new-referent point alone: l.114 lists it apart from D3, and w97 reaches D3 (a)-(c) only)
     if any((x.form or "").lower() in ("a", "an") and (x.deprel or "") == "det" for x in w2[:4]) and not C_ON("newref") \
+            and not MOTREF_RETIRED \
             and not (W130 and within_bound([x.form for x in v.toks(a, b) if x.upos != "PUNCT"]) and _w130_phrase(w2, h, by, kids)):
         # (SEAM_W130 with w163 (a): FW-MOT-REF is clause-level only - no new-referent point at a trailing phrase within the bound)
         # w75 C (newref): off - no ruling or citation; Lambrecht pp.184-186 speak of the clause, not the line
@@ -17038,7 +17043,8 @@ def calibrate_new(get):
         gm_opens("(iii)", "alma", (31, 37), "or what they should put on")
         gm_opens("(iii)", "alma", (31, 37), "or what they should drink")
         gm_opens("(iii)", "3nephi", (19, 2), "and that he had ministered unto them")
-        gm_opens("(iii)", "3nephi", (19, 27), "and went a little way off")
+        if not MOTREF_RETIRED:       # this break rests on the retired a / an point ("a little way"): reported, not re-ruled here
+            gm_opens("(iii)", "3nephi", (19, 27), "and went a little way off")
         gm_opens("(iii)", "3nephi", (19, 27), "and bowed himself to the earth")
         # (iv) a bare first verb may take a particle or adverb (FW-WT-PAIR, atu-method b1d7811: m108 V2 as ruled) - 1 Ne 8:22
         # 'did come forth, and commence' joins; 3 Ne 19:31 (a phrase under 'off') stays split (GM_KEEP below)
@@ -17638,7 +17644,9 @@ def calibrate_new(get):
         # both bands (atu-method's lens note): the five frames with no ratified join-default keep their layout - save Ether 12:11
         # in the silent band, where the D3a that scored "in the gift of his Son, / hath God" is gone (w97) and the new
         # referent alone does not carry the break at silent size; there the frame joins its clause (consistent with 21c1828)
-        for bk, cv in (("2nephi", (5, 24)), ("alma", (15, 15)), ("alma", (57, 16)), ("alma", (5, 12)), ("ether", (12, 11))):
+        # (all five of these breaks rest on the a / an point; with it retired the frames join - not this switch's must-not)
+        for bk, cv in () if MOTREF_RETIRED else (("2nephi", (5, 24)), ("alma", (15, 15)), ("alma", (57, 16)), ("alma", (5, 12)),
+                                                 ("ether", (12, 11))):
             for band in BANDS:
                 if (bk, cv, band) == ("ether", (12, 11), "silent"):
                     assert "But in the gift of his Son hath God prepared a more excellent way;" in d3_run(bk, cv, True, band), \
