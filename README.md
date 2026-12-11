@@ -130,9 +130,11 @@ bash 5-machinery/validators/hooks/install.sh
   the methodology is shared work between this repository and `atu-method`;
   see [`atu-method/LICENSE-DOCS`](https://github.com/bibleman-stan/atu-method/blob/main/LICENSE-DOCS)
   (CC-BY-4.0).
-- **Source text** (Book of Mormon): public-domain canonical text (1830/2020
-  LDS editions); editorial layer (ATU line-break positions) is original to
-  this project.
+- **Source text** (Book of Mormon): the wording of the 1830 edition is in the
+  public domain. This edition's text follows the current (2020) edition of The
+  Church of Jesus Christ of Latter-day Saints, whose copyright status for this
+  use is not established; permission is being sought. The editorial layer (ATU
+  line-break positions) is original to this project.
 
 If you use the methodology or the editorial approach in your own work,
 please cite per [`atu-method`'s CITATION.cff](https://github.com/bibleman-stan/atu-method/blob/main/CITATION.cff).
