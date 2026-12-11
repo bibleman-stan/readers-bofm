@@ -701,3 +701,11 @@ moroni 10:4
 moroni 10:7
 moroni 10:8
 moroni 10:22
+# formula 'it' relabelled expl 2026-12-11: held until gated
+jacob 7:1
+alma 45:20
+helaman 3:3
+helaman 3:10
+helaman 4:1
+3nephi 19:13
+4nephi 1:35

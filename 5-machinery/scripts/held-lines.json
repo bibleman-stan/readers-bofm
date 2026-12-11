@@ -3463,6 +3463,15 @@
     "and they were filled."
    ]
   },
+  "3nephi 19:13": {
+   "reason": "UD fold: lines held until gated (atu-method staged fold)",
+   "lines": [
+    "And it came to pass when they were all baptized",
+    "and had come up out of the water,",
+    "the Holy Ghost did fall upon them,",
+    "and they were filled with the Holy Ghost and with fire."
+   ]
+  },
   "3nephi 19:24": {
    "reason": "w254 / w258: held at the released lines",
    "lines": [
@@ -4923,6 +4932,13 @@
     "insomuch that they did receive all manner of wickedness,",
     "and did administer that which was sacred unto him",
     "to whom it had been forbidden because of unworthiness."
+   ]
+  },
+  "4nephi 1:35": {
+   "reason": "UD fold: lines held until gated (atu-method staged fold)",
+   "lines": [
+    "And now it came to pass in this year,",
+    "yea, in the two hundred and thirty and first year, there was a great division among the people."
    ]
   },
   "4nephi 1:37": {
@@ -7877,6 +7893,20 @@
     "a state of peace, where they shall rest from all their troubles and from all care, and sorrow."
    ]
   },
+  "alma 40:13": {
+   "reason": "engine review (w102 (2))",
+   "lines": [
+    "And then shall it come to pass, that the spirits of the wicked,",
+    "yea, who are evil--",
+    "for behold, they have no part nor portion of the Spirit of the Lord;",
+    "for behold, they chose evil works rather than good;",
+    "therefore the spirit of the devil did enter into them,",
+    "and take possession of their house",
+    "--and these shall be cast out into outer darkness;",
+    "there shall be weeping, and wailing, and gnashing of teeth,",
+    "and this because of their own iniquity, being led captive by the will of the devil."
+   ]
+  },
   "alma 40:14": {
    "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
@@ -8449,6 +8479,13 @@
     "and them shall the Lamanites pursue",
     "even until they shall become extinct.",
     "And now, because of iniquity, this prophecy shall be fulfilled."
+   ]
+  },
+  "alma 45:20": {
+   "reason": "UD fold: lines held until gated (atu-method staged fold)",
+   "lines": [
+    "And now it came to pass in the commencement of the nineteenth year of the reign of the judges over the people of Nephi,",
+    "that Helaman went forth among the people to declare the word unto them."
    ]
   },
   "alma 45:21": {
@@ -12674,6 +12711,13 @@
     "Let us go forth unto the judgment-seat."
    ]
   },
+  "helaman 3:10": {
+   "reason": "UD fold: lines held until gated (atu-method staged fold)",
+   "lines": [
+    "And it came to pass as timber was exceedingly scarce in the land northward,",
+    "they did send forth much by the way of shipping."
+   ]
+  },
   "helaman 3:12": {
    "reason": "UD fold: lines held until gated (atu-method staged fold)",
    "lines": [
@@ -12720,6 +12764,15 @@
     "yea, even tens of thousands."
    ]
   },
+  "helaman 3:3": {
+   "reason": "UD fold: lines held until gated (atu-method staged fold)",
+   "lines": [
+    "And it came to pass in the forty and sixth,",
+    "yea, there was much contention",
+    "and many dissensions; in the which there were an exceedingly great many who departed out of the land of Zarahemla,",
+    "and went forth unto the land northward to inherit the land."
+   ]
+  },
   "helaman 3:30": {
    "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
@@ -12758,6 +12811,14 @@
     "from the sea west to the sea east."
    ]
   },
+  "helaman 4:1": {
+   "reason": "UD fold: lines held until gated (atu-method staged fold)",
+   "lines": [
+    "And it came to pass in the fifty and fourth year there were many dissensions in the church,",
+    "and there was also a contention among the people,",
+    "insomuch that there was much bloodshed."
+   ]
+  },
   "helaman 4:12": {
    "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
@@ -12780,6 +12841,13 @@
     "therefore they did not prosper,",
     "but were afflicted and smitten, and driven before the Lamanites,",
     "until they had lost possession of almost all their lands."
+   ]
+  },
+  "helaman 4:20": {
+   "reason": "engine review (w102 (2))",
+   "lines": [
+    "And it came to pass, because of the greatness of the number of the Lamanites the Nephites were in great fear,",
+    "lest they should be overpowered, and trodden down, and slain, and destroyed."
    ]
   },
   "helaman 4:22": {
@@ -13040,6 +13108,14 @@
     "and they did have an exceeding plenty of gold, and of silver,",
     "and of all manner of precious metals, both in the land south",
     "and in the land north."
+   ]
+  },
+  "helaman 7:1": {
+   "reason": "engine review (w102 (2))",
+   "lines": [
+    "Behold, now it came to pass in the sixty and ninth year of the reign of the judges over the people of the Nephites,",
+    "that Nephi, the son of Helaman,",
+    "returned to the land of Zarahemla from the land northward."
    ]
   },
   "helaman 7:10": {
@@ -13728,6 +13804,13 @@
    "lines": [
     "Know ye not that if ye will do these things, that the power of the redemption and the resurrection, which is in Christ, will bring you to stand with shame",
     "and awful guilt before the bar of God?"
+   ]
+  },
+  "jacob 7:1": {
+   "reason": "UD fold: lines held until gated (atu-method staged fold)",
+   "lines": [
+    "And now it came to pass after some years had passed away,",
+    "there came a man among the people of Nephi, whose name was Sherem."
    ]
   },
   "jacob 7:26": {
