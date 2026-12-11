@@ -116,7 +116,7 @@ def matched(lines, V):
             state = "one line" if n == 0 else "each on its own line" if n == len(cut) else "partly broken"
             yield (by[bodies[0][0]].form.lower(), "pair" if len(spans) == 2 else "three or more",
                    "all members 4+ words" if min(map(len, bodies)) >= 4 else "a shorter member", state,
-                   " | ".join(" ".join(by[i].form for i in s) for s in spans))
+                   " | ".join(" ".join(by[i].form for i in s) for s in spans), cut)
 
 
 def main(out_dir):
