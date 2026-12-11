@@ -7038,14 +7038,13 @@ def _performative_frame(verb, sform):
         "said", "spake", "spoke", "cried", "answered", "told", "commanded", "asked", "prayed", "wrote", "declared")
 
 
-# SEAM_DQ_CROSS (default off; atu-method's order 2026-12-11): the frame verb stands in an EARLIER parsed sentence than the
+# DQ cross (default since 2026-12-11, atu-method eece688; atu-method's order 2026-12-11): the frame verb stands in an EARLIER parsed sentence than the
 # words after the seam. direct_quote read the verb's id inside the later sentence's tree (an id collision), so a quote the
 # parser split from its frame was never recognised ("And the angel said unto me: / These are made white", 1 Ne 12:11). Under
 # the switch the frame is read in its own tree: if it already has what it says (a noun object, a content clause, or the
 # antecedent of a relative: "the words which I spake") nothing is awaited; else the next sentence is its content, lifted by
 # the same signs as a quote in one sentence (a person, address or mood of its own) and binding on that / whether / if, a
 # first-person present frame (w121 (b)) or a backshift. In doubt it stays indirect (a42).
-DQ_CROSS = os.environ.get("SEAM_DQ_CROSS", "0") == "1"
 
 
 def _dq_cross(verb, w2, by, kids):
@@ -7064,7 +7063,7 @@ def _dq_cross(verb, w2, by, kids):
         return True                                       # the frame has what it says: nothing is awaited
     if (verb.lemma or "").lower() not in SPEECH_VERBS or _performative_frame(verb, sform):
         return False
-    if DQ_MOOD and _mood_shows(verb, w2, by):
+    if _mood_shows(verb, w2, by):
         return True
     words = [t for t in w2 if t.upos != "PUNCT"]
     if not words or by.get(int(words[0].id)) is not words[0] or any(int(k) < int(words[0].id) and by[k].upos != "PUNCT"
@@ -7086,18 +7085,17 @@ def _dq_cross(verb, w2, by, kids):
         return False
     own = set(_FIRST) if sform in ("i", "we") or sform in _SECOND else set()
     lift = (any((w in _FIRST or w in _SECOND or w in ("here", "now")) and w not in own for w in fw)
-            or (DQ_ANCHOR and _pointer(first, by))
+            or _pointer(first, by)
             or (fw and fw[0] in (_QUOTE_OPEN - {"o", "behold"}))
             or "Mood=Imp" in (getattr(root, "feats", "") or "")
             or _wish(root, by, kids) or _interrogative(root, int(words[0].id), by, kids))
     return bool(lift)
 
 
-# SEAM_DQ_LEADING (default off; atu-method 2026-12-11 (b)): (8) treats every inverted subject as a parenthetical tag. A
-# frame that LEADS its quote ("For thus saith the Lord: / I will contend", 2 Ne 6:17) is no tag: under the switch the frame
+# DQ leading (default since 2026-12-11, atu-method eece688; atu-method 2026-12-11 (b)): (8) treats every inverted subject as a parenthetical tag. A
+# frame that LEADS its quote ("For thus saith the Lord: / I will contend", 2 Ne 6:17) is no tag: the frame
 # is leading when every word before it in its sentence hangs under it, or the word just before it is its own connective or
 # adverb ("For thus saith"); a mid-quote tag has neither ("for I perceive, saith the Lord, / that there are many", Hel 13:12).
-DQ_LEADING = os.environ.get("SEAM_DQ_LEADING", "0") == "1"
 
 
 def _leading_frame(verb, by, kids):
@@ -7114,12 +7112,11 @@ def _leading_frame(verb, by, kids):
         "cc", "mark", "advmod", "discourse")
 
 
-# SEAM_DQ_ANCHOR (default off; FW-QUOTE, atu-method 9874269, "Anchoring without I, you or a command"): "these" / "this"
+# DQ anchor (default since 2026-12-11, atu-method eece688; FW-QUOTE, atu-method 9874269, "Anchoring without I, you or a command"): "these" / "this"
 # pointing from the speaker's position shows the words have their own speaker ("the angel said unto me: / These are made
 # white", 1 Ne 12:11). Only a demonstrative that stands alone is read so: "this / these" + noun may point back in the
 # narrator's own text, and a rule cannot tell. The tense sign (a present or "will" after a past frame that would not still
 # hold) is not a rule either; those cases are listed for the wiki. Backshift and that / whether / if still bind.
-DQ_ANCHOR = os.environ.get("SEAM_DQ_ANCHOR", "0") == "1"
 
 
 def _pointer(ids, by):
@@ -7127,14 +7124,13 @@ def _pointer(ids, by):
                or (by[j].deprel or "").split(":")[0] == "nsubj") for j in ids)
 
 
-# SEAM_DQ_MOOD (default off; atu-method 2026-12-11; FW-QUOTE "mood (imperative, jussive, vocative, interrogative)"): mood
+# DQ mood (default since 2026-12-11, atu-method eece688; atu-method 2026-12-11; FW-QUOTE "mood (imperative, jussive, vocative, interrogative)"): mood
 # or address at the start of the quoted words shows their own speaker, read from the words themselves and ahead of the
 # structural tests: "Behold" to the hearer; a vocative or "O" opening; a bare imperative ("Fear not"); a wh-question with
 # inversion ("Where is this man"; "what had happened" has no later subject and stays indirect). That / whether / if / to
 # first, and a first-person present frame (w121 (b)), still bind. Two structural misreadings go with it: "saying" is no
 # relative clause and a subject relative's frame still awaits its words (2); an if-clause and its main clause are not
 # backshift (1'').
-DQ_MOOD = os.environ.get("SEAM_DQ_MOOD", "0") == "1"
 
 
 # SEAM_REL_WHICHNOUN (default off; atu-method 2026-12-11): "which" as the determiner of a noun ("which things", "in
@@ -7182,9 +7178,8 @@ def _mood_shows(verb, w2, by):
                    and (by[j].deprel or "").split(":")[0] in ("nsubj", "expl", "aux", "mark", "cc") for j in by)
 
 
-# SEAM_DQ_LISTED (default off; atu-nlp-wiki 6f3b55c): the listed direct quotations that only tense could show, read
+# DQ listed (default since 2026-12-11, atu-method eece688; atu-nlp-wiki 6f3b55c): the listed direct quotations that only tense could show, read
 # from direct-quotes-listed.txt (data with a reason, like the held lines; the file names each row's exit)
-DQ_LISTED = os.environ.get("SEAM_DQ_LISTED", "0") == "1"
 _LISTED = {}
 for _ln in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "direct-quotes-listed.txt"), encoding="utf-8"):
     if _ln.strip() and not _ln.startswith("#"):
@@ -7195,6 +7190,12 @@ for _ln in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "direct
 def _listed_quote(w2):
     got = [(t.form or "").lower() for t in w2 if t.upos != "PUNCT"]
     return any(got[:len(ws)] == ws for ws in _LISTED.get(CURRENT_VERSE or "", []))
+
+
+def _log_lift(verb, w2, how):
+    """the early verdicts go in the same log as the rest (LIFTS holds every True verdict)"""
+    LIFTS[(CURRENT_VERSE, int(verb.id), int(w2[0].id))] = (verb.form, how)
+    return True
 
 
 def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
@@ -7218,14 +7219,14 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
     DQ_WHY[0] = "structural"
     if not QUOTE or by is None:
         return False
-    if DQ_LISTED and any(x is verb for x in w1) and _listed_quote(w2):
-        return True
-    if DQ_CROSS and by.get(int(verb.id)) is not verb and any(x is verb for x in w1):
-        return _dq_cross(verb, w2, by, kids)
-    if DQ_MOOD and by.get(int(verb.id)) is verb and any(x is verb for x in w1):
+    if any(x is verb for x in w1) and _listed_quote(w2):
+        return _log_lift(verb, w2, "listed")
+    if by.get(int(verb.id)) is not verb and any(x is verb for x in w1):
+        return _dq_cross(verb, w2, by, kids) and _log_lift(verb, w2, "earlier sentence")
+    if by.get(int(verb.id)) is verb and any(x is verb for x in w1):
         sj_ = [by[k] for k in kids.get(int(verb.id), []) if (by[k].deprel or "").startswith("nsubj")]
         if not _performative_frame(verb, (sj_[0].form or "").lower() if sj_ else "") and _mood_shows(verb, w2, by):
-            return True
+            return _log_lift(verb, w2, "mood")
     if (verb.lemma or "").lower() not in SPEECH_VERBS:                       # (6)
         return False
     if not any(x is verb for x in w1):                                       # (10) the frame precedes the break
@@ -7241,12 +7242,12 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
     vrel = (verb.deprel or "")
     if vrel.startswith("acl") or any(by[k].upos == "PRON" and (by[k].form or "").lower() in (
             "which", "whom", "whose", "who", "that") and k < vid for k in vk):  # (2)
-        open_ = DQ_MOOD and ((verb.form or "").lower() == "saying" or any(
+        open_ = ((verb.form or "").lower() == "saying" or any(
             (by[k].form or "").lower() in ("who", "that") and (by[k].deprel or "").startswith("nsubj") for k in vk))
         if not open_:
             return False
     subj = [by[k] for k in vk if (by[k].deprel or "").startswith("nsubj")]
-    if subj and int(subj[0].id) > vid and not (DQ_LEADING and _leading_frame(verb, by, kids)):
+    if subj and int(subj[0].id) > vid and not _leading_frame(verb, by, kids):
         return False                                                         # (8) saith the Lord, said he
     sform = (subj[0].form or "").lower() if subj else ""
     feats = getattr(verb, "feats", "") or ""
@@ -7372,7 +7373,7 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
             continue
         ck = kids.get(c, [])
         auxf = {(by[k].form or "").lower() for k in ck if (by[k].deprel or "").startswith("aux")}
-        if DQ_MOOD and any((by[j].deprel or "") == "mark" and (by[j].form or "").lower() == "if" for k in [c] + [
+        if any((by[j].deprel or "") == "mark" and (by[j].form or "").lower() == "if" for k in [c] + [
                 d for d in ck if (by[d].deprel or "").split(":")[0] == "advcl"] for j in kids.get(k, [])):
             continue                              # a conditional and its main clause: irrealis, not backshift
         purpose = any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "that" for k in ck) and \
@@ -7393,7 +7394,7 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
             DQ_WHY[0] = "indirect"
             return False
     lift = (any((w in _FIRST or w in _SECOND or w in ("here", "now")) and w not in own for w in fw)
-            or (DQ_ANCHOR and _pointer(first, by))
+            or _pointer(first, by)
             or (fw and fw[0] in (_QUOTE_OPEN - {"o", "behold"}))            # (5)
             or "Mood=Imp" in (getattr(qroot, "feats", "") or "")
             # (12) the live parse carries no mood: an imperative read from structure - the quote opens on its
@@ -15575,7 +15576,9 @@ def calibrate_new(get):
         # persist in your wickedness that your days shall not be prolonged' (a fronted conditional inside the that-clause); (2) a
         # backshifted indirect report - 1 Ne 10:9 'And my father said / he should baptize' (should + he); (3) a third-person
         # frame with declarative content - 1 Ne 13:3 'And he said unto me: / These are the nations'. Each scores the same with
-        # the switch off and on, and stays bound (barred, or under SEAM_W121 weighed under w121 (b))
+        # the switch off and on. The first two stay bound (barred, or under SEAM_W121 weighed under w121 (b)); 13:3 is a
+        # direct quotation since 2026-12-11 (FW-QUOTE: a stand-alone "these" pointing from the speaker), so only the
+        # no-w115 (a)-weight half holds there, and it must not be bound
         for bk_, cv_, before_, at__ in (("alma", (9, 18), "I say unto you ", "that if ye persist"),
                                        ("1nephi", (10, 9), "And my father said ", "he should baptize in Bethabara"),
                                        ("1nephi", (13, 3), "And he said unto me: ", "These are the nations")):
@@ -15591,12 +15594,14 @@ def calibrate_new(get):
             finally:
                 globals()["W115A"] = True
             globals()["CURRENT_VERSE"] = None
-            assert r_ and r_ == r_off_ and all(bound_(x) and not any("(w115 (a))" in w for w in x[2]) for x in r_), \
-                f"calibration: SEAM_W115A - {bk_} {cv_} '/ {at__}' must be unaffected by the switch and stay bound " \
+            want_bound_ = cv_ != (13, 3)
+            assert r_ and r_ == r_off_ and all(bool(bound_(x)) == want_bound_ and not any("(w115 (a))" in w for w in x[2])
+                                               for x in r_), \
+                f"calibration: SEAM_W115A - {bk_} {cv_} '/ {at__}' must be unaffected by the switch, bound={want_bound_} " \
                 f"(on {r_}; off {r_off_})"
         print("calibration: SEAM_W115A passed - must-find Alma 5:9 '/ were the bands' (mood); must-nots Alma 9:18 '/ that if ye "
               "persist' (complementizer: w121 (b)'s, not w115 (a)'s), 1 Ne 10:9 '/ he should baptize' (backshift), 1 Ne 13:3 "
-              "'/ These are the nations' (third-person frame) unchanged by the switch and bound; Alma 37:9 (conditional) and "
+              "'/ These are the nations' (direct: stand-alone these) unchanged by the switch and not bound; Alma 37:9 (conditional) and "
               "2 Ne 31:6 (indirect question) bound; no seam weighed by w115 (a) (one join-default per seam)")
     # SEAM_FROM_OBJ, w112 (e): must-finds barred at the from-phrase, must-nots not barred by this bar
     if FROM_OBJ:
@@ -19798,7 +19803,10 @@ GUARD_VETO_FIXTURES = [   # forced trials (no tag joins these): the veto alone m
     ("2nephi 6:4", "are to come;", "wherefore, I will", "VETO V4b"),
     ("3nephi 1:8", "as one day", "as if there", "VETO V4b"),
     ("2nephi 3:15", "called after me;", "and it shall", "VETO V6"),
-    ("1nephi 4:35", "which I spake.", "Now Zoram", "VETO V6")]   # the re-audit's under-fire: must not join
+    # 1 Ne 4:35, the re-audit's under-fire: it must not join. Re-derived 2026-12-11 (the frame read in its own sentence):
+    # "spake" has what it says ("the words which"), so the seam is no longer speech-frame barred, the trial re-splits it
+    # and there is nothing to veto; 2 Ne 3:15 still exercises V6
+    ("1nephi 4:35", "which I spake.", "Now Zoram", "no-op")]
 
 
 GUARD_TRAIL_MUST_FIND = [   # w149 (c): clause-final, empty slot, bare - joins below the bound

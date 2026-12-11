@@ -1,4 +1,4 @@
-# Breaks where the words after a speech frame are a direct quotation that no rule can read (SEAM_DQ_LISTED, default off).
+# Breaks where the words after a speech frame are a direct quotation that no rule can read (read by seam_sim.direct_quote).
 # Only tense could tell: a past frame, then a present or "will" with no I, you, mood, address or stand-alone these / this.
 # atu-nlp-wiki 6f3b55c (2026-12-11), relayed by atu-method: all are quotations and stay broken as published. Do not
 # generalise from them: "thus" and "this / these" + noun can point back in the narrator's own text.

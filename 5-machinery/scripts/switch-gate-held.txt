@@ -844,3 +844,5 @@ mormon 8:14
 3nephi 12:22
 2nephi 6:9
 2nephi 26:15
+# direct-quote tests made default 2026-12-11 (atu-method eece688): held until its gated release
+mosiah 12:30
