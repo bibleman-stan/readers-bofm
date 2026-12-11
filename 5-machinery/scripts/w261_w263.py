@@ -20,7 +20,13 @@ from ruled_cases import verses, al
 
 LIMIT = 6
 # the four builder fixes owed after atu-method's gate (2026-12-11), each switchable so its catch can be counted
-FIXES = {"tense", "negative", "series", "yea"}
+FIXES = {"tense", "negative", "series", "yea", "have", "passive", "which-phrase"}
+# "size" (count the helping verbs in the six words) is left off: on the first gate it dropped 13 cleared verses to catch 6
+HAVE = {"have", "has", "had", "hath", "hast", "hadst"}
+BE = {"be", "is", "are", "was", "were", "been", "being", "art", "wast", "am"}
+PAST_ONLY = {"came", "went", "saw", "took", "gave", "fell", "began", "ran", "knew", "wrote", "spake", "did", "was", "were",
+             "arose", "chose", "drove", "slew", "threw", "grew", "became"}
+SAME_PARTICIPLE = {"come", "become", "run", "overrun", "overcome"}
 MODAL_DO = {"do", "did", "doth", "dost", "didst", "shall", "should", "will", "would", "may", "might", "can", "could",
             "must", "shalt", "wilt", "canst", "mayest", "shouldst", "wouldst"}
 
@@ -71,7 +77,8 @@ def sites(lines, sents):
             if ln == 0 or where[(sn, lead[0])] != starts[ln] or line_of(where[(sn, h)]) != ln - 1:
                 continue                                    # the break falls exactly before the second verb phrase
             second = [x for x in lead if x != cc]
-            one = [x for x in sub(h) if h <= x < lead[0] and by[x].upos != "PUNCT"]
+            front = min([h] + [c for c in kids.get(h, []) if rel(by[c]) in ("aux", "cop") and "size" in FIXES])
+            one = [x for x in sub(h) if front <= x < lead[0] and by[x].upos != "PUNCT"]
             relword = first.deprel == "acl:relcl" and any((by[x].form or "").lower() in ("who", "which", "whom") for x in sub(h)
                                                           if x < h)
             up = int(first.head or 0)
@@ -92,6 +99,20 @@ def sites(lines, sents):
             if "series" in FIXES and (len(verbs(h)) >= 2 or verbs(v) or (rel(first) == "conj" and up in by
                                       and by[up].upos in ("VERB", "AUX") and not has(h, "nsubj", "expl", "csubj"))):
                 continue                                    # three or more is a series, not a pair (w265)
+            if True:                                        # causes named by the gate's reviewers (held-reasons.json)
+                aux = [(by[c].form or "").lower() for c in kids.get(h, []) if rel(by[c]) == "aux"]
+                form, lemma = (t.form or "").lower(), (t.lemma or "").lower()
+                modal = bool(set(aux) & (MODAL_DO))
+                if not modal and not has(v, "aux", "mark"):
+                    # after "have" a participle is shared; a simple past or a bare present carries its own tense
+                    if "have" in FIXES and set(aux) & HAVE and (form in PAST_ONLY or (form == lemma and lemma not in SAME_PARTICIPLE)):
+                        continue
+                    # after a passive "be": a bare present, a simple past, or an active verb with its object shares nothing
+                    if "passive" in FIXES and set(aux) & BE and (form in PAST_ONLY or form == lemma or has(v, "obj")):
+                        continue
+                if "which-phrase" in FIXES and relword and any((by[x].form or "").lower() in ("which", "whom") and rel(by[x]) == "det"
+                                   for x in sub(h) if x < h):
+                    continue                                # "during which time ...": the clause has its own subject
             if "tense" in FIXES and shared and not relword:
                 # a bare form is shared with to / began / a modal / do; a participle with have / be. Anything else carries
                 # its own tense: nothing is shared
@@ -122,7 +143,8 @@ def run():
 
 MAX_JOINED = 25
 # w268 (Stan 2026-12-11): held from the join; so is any joined line past 25 words
-W268_HELD = {"3nephi 19:14", "alma 34:35", "alma 41:7", "helaman 7:5", "2nephi 9:51"}
+W268_HELD = {"3nephi 19:14", "alma 34:35", "alma 41:7", "helaman 7:5", "2nephi 9:51",
+             "alma 62:36"}     # m101's known-bad verse (framework)
 
 
 def join(lines, found):
