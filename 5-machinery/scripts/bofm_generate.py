@@ -265,6 +265,11 @@ def parse_book(book):
         _apply_audited(book, out)
         _stamp_register(book, out)
         return out
+    # a missing cache is an error: re-parsing writes raw parser output where the corrected parse was, and every
+    # correction folded into it is gone (atu-method, ledger PARSE_CACHE_PROVENANCE, 2026-12-10)
+    if os.environ.get("BOFM_ALLOW_REPARSE") != "1":
+        raise FileNotFoundError(f"no parse cache for {book}: {cache}. Restore it (git checkout, or the backup); set "
+                                "BOFM_ALLOW_REPARSE=1 only to build a fresh, uncorrected parse on purpose.")
     out = _build_parses(read_v0(book))
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps({f"{c}:{v}": [[t.as_list() for t in s] for s in sents]
