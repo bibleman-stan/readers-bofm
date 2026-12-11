@@ -7036,6 +7036,58 @@ def _performative_frame(verb, sform):
         "said", "spake", "spoke", "cried", "answered", "told", "commanded", "asked", "prayed", "wrote", "declared")
 
 
+# SEAM_DQ_CROSS (default off; atu-method's order 2026-12-11): the frame verb stands in an EARLIER parsed sentence than the
+# words after the seam. direct_quote read the verb's id inside the later sentence's tree (an id collision), so a quote the
+# parser split from its frame was never recognised ("And the angel said unto me: / These are made white", 1 Ne 12:11). Under
+# the switch the frame is read in its own tree: if it already has what it says (a noun object, a content clause, or the
+# antecedent of a relative: "the words which I spake") nothing is awaited; else the next sentence is its content, lifted by
+# the same signs as a quote in one sentence (a person, address or mood of its own) and binding on that / whether / if, a
+# first-person present frame (w121 (b)) or a backshift. In doubt it stays indirect (a42).
+DQ_CROSS = os.environ.get("SEAM_DQ_CROSS", "0") == "1"
+
+
+def _dq_cross(verb, w2, by, kids):
+    sent = next((s for s in CURRENT_SENTS or [] if any(t is verb for t in s)), None)
+    if sent is None:
+        return False
+    fby, fkids, _sp = sp._tree(sent)
+    vid = int(verb.id)
+    vk = fkids.get(vid, [])
+    subj = [fby[k] for k in vk if (fby[k].deprel or "").startswith("nsubj")]
+    sform = (subj[0].form or "").lower() if subj else ""
+    relative = (verb.deprel or "").startswith("acl") and sform not in ("which", "who", "that")
+    if relative and (subj or any((fby[k].deprel or "") == "aux:pass" for k in vk)) or any(
+            (fby[k].deprel or "").split(":")[0] in ("ccomp", "csubj")
+            or ((fby[k].deprel or "").split(":")[0] == "obj" and fby[k].upos in ("NOUN", "PROPN")) for k in vk):
+        return True                                       # the frame has what it says: nothing is awaited
+    if (verb.lemma or "").lower() not in SPEECH_VERBS or _performative_frame(verb, sform):
+        return False
+    words = [t for t in w2 if t.upos != "PUNCT"]
+    if not words or by.get(int(words[0].id)) is not words[0] or any(int(k) < int(words[0].id) and by[k].upos != "PUNCT"
+                                                                    for k in by):
+        return False                                      # the seam does not open the later sentence
+    first_form = (words[0].form or "").lower()
+    if first_form in ("that", "whether", "if") and (words[0].deprel or "") == "mark":
+        return False
+    root = next((t for t in by.values() if (t.deprel or "") == "root"), None)
+    if root is None:
+        return False
+    rid = int(root.id)
+    first, st = {rid}, [k for k in kids.get(rid, []) if (by[k].deprel or "").split(":")[0] not in _CLAUSE_RELS]
+    while st:
+        d = st.pop(); first.add(d)
+        st += [k for k in kids.get(d, []) if (by[k].deprel or "").split(":")[0] not in _CLAUSE_RELS]
+    fw = [(by[j].form or "").lower() for j in sorted(first) if by[j].upos != "PUNCT"]
+    if any(w in _BACKSHIFT for w in fw) and any(w in _FIRST or w in ("he", "she", "they") for w in fw):
+        return False
+    own = set(_FIRST) if sform in ("i", "we") or sform in _SECOND else set()
+    lift = (any((w in _FIRST or w in _SECOND or w in ("here", "now")) and w not in own for w in fw)
+            or (fw and fw[0] in (_QUOTE_OPEN - {"o", "behold"}))
+            or "Mood=Imp" in (getattr(root, "feats", "") or "")
+            or _wish(root, by, kids) or _interrogative(root, int(words[0].id), by, kids))
+    return bool(lift)
+
+
 def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
     """framework §2.1 complement-vs-quote (step 2 (a)'s limit; m33): the speech-frame bar binds a content
     clause - "I say unto you that …", indirect speech, a first-person performative - but a quotative frame
@@ -7057,6 +7109,8 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
     DQ_WHY[0] = "structural"
     if not QUOTE or by is None:
         return False
+    if DQ_CROSS and by.get(int(verb.id)) is not verb and any(x is verb for x in w1):
+        return _dq_cross(verb, w2, by, kids)
     if (verb.lemma or "").lower() not in SPEECH_VERBS:                       # (6)
         return False
     if not any(x is verb for x in w1):                                       # (10) the frame precedes the break
