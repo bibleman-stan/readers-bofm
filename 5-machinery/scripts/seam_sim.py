@@ -7145,6 +7145,9 @@ def _which_det(w2, by):
     t = next((x for x in w2[:4] if (x.form or "").lower() == "which"), None)   # the first "which" decides
     if t is None or by.get(int(t.id)) is not t:
         return False
+    prev = by.get(int(t.id) - 1)
+    if prev is not None and (prev.form or "").lower() == "the":
+        return False                    # "the which" + noun is not covered by w267: it stays in review
     nxt = by.get(int(t.id) + 1)
     return nxt is not None and nxt.upos == "NOUN" and (t.deprel or "") == "det" and int(t.head or 0) == int(nxt.id)
 _WH_FIRST = {"who", "whom", "what", "where", "why", "how", "whither", "whence", "which"}
