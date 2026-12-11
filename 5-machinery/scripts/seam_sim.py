@@ -3067,6 +3067,8 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # relative set off by a comma, weighted -1 and [ours] (Quirk §17.22: "typical rather than
     # obligatory"; the 1830 commas are the typesetter's). a70: two line-blind readers both judging
     # the clause (v3) outrank the comma cue either way.
+    if REL_WHICHNOUN and gov is not None and "relcl" in (t.deprel or "") and not amplified and _which_det(w2, by):
+        amplified = True; wts.append((0, "[grammar] which + noun opens only a describing relative (H&P p.1059)"))
     if gov is not None and rel == "acl" and not amplified:
         ck = clause_key(by, kids, int(t.id))
         if "relcl" in (t.deprel or "") and first2 == "that":
@@ -7133,6 +7135,23 @@ def _pointer(ids, by):
 # relative clause and a subject relative's frame still awaits its words (2); an if-clause and its main clause are not
 # backshift (1'').
 DQ_MOOD = os.environ.get("SEAM_DQ_MOOD", "0") == "1"
+
+
+# SEAM_REL_WHICHNOUN (default off; atu-method 2026-12-11): "which" as the determiner of a noun ("which things", "in
+# which day", "many of which sayings") introduces only supplementary relatives (Huddleston & Pullum p.1059, table [3];
+# Quirk 6.35 note [c] agrees), so the relative is not left open. Framework w88 still sends these to review: the canon
+# text has to change before this is turned on. Read from the parse's det arc onto the very next word, so "the image
+# after which man was created" (Mosiah 7:27) is not one.
+REL_WHICHNOUN = os.environ.get("SEAM_REL_WHICHNOUN", "0") == "1"
+
+
+def _which_det(w2, by):
+    for t in w2[:4]:
+        nxt = by.get(int(t.id) + 1)
+        if (t.form or "").lower() == "which" and by.get(int(t.id)) is t and nxt is not None and nxt.upos == "NOUN" \
+                and (t.deprel or "") == "det" and int(t.head or 0) == int(nxt.id):
+            return True
+    return False
 _WH_FIRST = {"who", "whom", "what", "where", "why", "how", "whither", "whence", "which"}
 
 
