@@ -17,7 +17,7 @@
 15	among	among	ADP	_	_	18	case	_	_
 16	all	all	DET	_	_	18	det:predet	_	_
 17	the	the	DET	_	_	18	det	_	_
-18	people	person	NOUN	_	_	4	obl	_	_
+18	people	people	NOUN	_	_	4	obl	_	_
 19	who	who	PRON	_	_	20	nsubj	_	_
 20	belonged	belong	VERB	_	_	18	acl:relcl	_	_
 21	to	to	ADP	_	_	22	case	_	_
@@ -563,7 +563,7 @@
 18	,	,	PUNCT	_	_	21	punct	_	_
 19	that	that	SCONJ	_	_	21	mark	_	_
 20	he	he	PRON	_	_	21	nsubj	_	_
-21	waxed	grow	VERB	_	_	5	ccomp	_	_
+21	waxed	wax	VERB	_	_	5	ccomp	_	_
 22	old	old	ADJ	_	_	21	xcomp	_	_
 23	,	,	PUNCT	_	_	26	punct	_	_
 24	and	and	CCONJ	_	_	26	cc	_	_
@@ -646,17 +646,17 @@
 16	among	among	ADP	_	_	19	case	_	_
 17	all	all	DET	_	_	19	det:predet	_	_
 18	this	this	DET	_	_	19	det	_	_
-19	people	person	NOUN	_	_	9	obl	_	_
+19	people	people	NOUN	_	_	9	obl	_	_
 20	,	,	PUNCT	_	_	23	punct	_	_
 21	or	or	CCONJ	_	_	23	cc	_	_
 22	the	the	DET	_	_	23	det	_	_
-23	people	person	NOUN	_	_	19	conj	_	_
+23	people	people	NOUN	_	_	19	conj	_	_
 24	of	of	ADP	_	_	25	case	_	_
 25	Zarahemla	Zarahemla	PROPN	_	_	23	nmod	_	_
 26	,	,	PUNCT	_	_	27	punct	_	_
 27	and	and	CCONJ	_	_	29	cc	_	_
 28	the	the	DET	_	_	29	det	_	_
-29	people	person	NOUN	_	_	19	conj	_	_
+29	people	people	NOUN	_	_	19	conj	_	_
 30	of	of	ADP	_	_	31	case	_	_
 31	Mosiah	Mosiah	PROPN	_	_	29	nmod	_	_
 32	who	who	PRON	_	_	33	nsubj	_	_
@@ -683,7 +683,7 @@
 53	unto	unto	ADP	_	_	56	case	_	_
 54	this	this	DET	_	_	56	det	_	_
 55	my	my	PRON	_	_	56	nmod:poss	_	_
-56	people	person	NOUN	_	_	52	obl	_	_
+56	people	people	NOUN	_	_	52	obl	_	_
 57	out	out	ADP	_	_	61	case	_	_
 58	of	of	ADP	_	_	61	case	_	_
 59	mine	mine	PRON	_	_	61	nmod:poss	_	_
@@ -699,7 +699,7 @@
 69	ruler	ruler	NOUN	_	_	66	conj	_	_
 70	over	over	ADP	_	_	72	case	_	_
 71	this	this	DET	_	_	72	det	_	_
-72	people	person	NOUN	_	_	66	nmod	_	_
+72	people	people	NOUN	_	_	66	nmod	_	_
 73	,	,	PUNCT	_	_	80	punct	_	_
 74	whom	whom	PRON	_	_	80	obj	_	_
 75	the	the	DET	_	_	76	det	_	_
@@ -720,7 +720,7 @@
 5	shall	shall	AUX	_	_	6	aux	_	_
 6	give	give	VERB	_	_	0	root	_	_
 7	this	this	DET	_	_	8	det	_	_
-8	people	person	NOUN	_	_	6	iobj	_	_
+8	people	people	NOUN	_	_	6	iobj	_	_
 9	a	a	DET	_	_	10	det	_	_
 10	name	name	NOUN	_	_	6	obj	_	_
 11	,	,	PUNCT	_	_	17	punct	_	_
@@ -733,7 +733,7 @@
 18	above	above	ADP	_	_	21	case	_	_
 19	all	all	DET	_	_	21	det:predet	_	_
 20	the	the	DET	_	_	21	det	_	_
-21	people	person	NOUN	_	_	17	obl	_	_
+21	people	people	NOUN	_	_	17	obl	_	_
 22	which	which	PRON	_	_	27	obj	_	_
 23	the	the	DET	_	_	25	det	_	_
 24	Lord	Lord	PROPN	_	_	25	compound	_	_
@@ -757,7 +757,7 @@
 42	been	be	AUX	_	_	45	cop	_	_
 43	a	a	DET	_	_	45	det	_	_
 44	diligent	diligent	ADJ	_	_	45	amod	_	_
-45	people	person	NOUN	_	_	38	advcl	_	_
+45	people	people	NOUN	_	_	38	advcl	_	_
 46	in	in	SCONJ	_	_	47	mark	_	_
 47	keeping	keep	VERB	_	_	45	acl	_	_
 48	the	the	DET	_	_	49	det	_	_
@@ -780,7 +780,7 @@
 9	never	never	ADV	_	_	12	advmod	_	_
 10	shall	shall	AUX	_	_	12	aux	_	_
 11	be	be	AUX	_	_	12	aux:pass	_	_
-12	blotted	blote	VERB	_	_	7	acl:relcl	_	_
+12	blotted	blot	VERB	_	_	7	acl:relcl	_	_
 13	out	out	ADP	_	_	12	compound:prt	_	_
 14	,	,	PUNCT	_	_	19	punct	_	_
 15	except	except	SCONJ	_	_	19	mark	_	_
@@ -805,8 +805,8 @@
 11	if	if	SCONJ	_	_	20	mark	_	_
 12	this	this	DET	_	_	15	det	_	_
 13	highly	highly	ADV	_	_	14	advmod	_	_
-14	favored	favore	VERB	_	_	15	amod	_	_
-15	people	person	NOUN	_	_	20	nsubj	_	_
+14	favored	favor	VERB	_	_	15	amod	_	_
+15	people	people	NOUN	_	_	20	nsubj	_	_
 16	of	of	ADP	_	_	18	case	_	_
 17	the	the	DET	_	_	18	det	_	_
 18	Lord	Lord	PROPN	_	_	15	nmod	_	_
@@ -822,7 +822,7 @@
 28	and	and	CCONJ	_	_	30	cc	_	_
 29	an	a	DET	_	_	31	det	_	_
 30	adulterous	adulterous	ADJ	_	_	27	conj	_	_
-31	people	person	NOUN	_	_	25	xcomp	_	_
+31	people	people	NOUN	_	_	25	xcomp	_	_
 32	,	,	PUNCT	_	_	20	punct	_	_
 33	that	that	SCONJ	_	_	37	mark	_	_
 34	the	the	DET	_	_	35	det	_	_
@@ -1104,7 +1104,7 @@
 22	unto	unto	ADP	_	_	25	case	_	_
 23	all	all	DET	_	_	25	det:predet	_	_
 24	the	the	DET	_	_	25	det	_	_
-25	people	person	NOUN	_	_	21	obl	_	_
+25	people	people	NOUN	_	_	21	obl	_	_
 26	who	who	PRON	_	_	30	nsubj	_	_
 27	were	be	AUX	_	_	30	cop	_	_
 28	in	in	ADP	_	_	30	case	_	_
@@ -1170,7 +1170,7 @@
 27	,	,	PUNCT	_	_	31	punct	_	_
 28	that	that	SCONJ	_	_	31	mark	_	_
 29	the	the	DET	_	_	30	det	_	_
-30	people	person	NOUN	_	_	31	nsubj	_	_
+30	people	people	NOUN	_	_	31	nsubj	_	_
 31	gathered	gather	VERB	_	_	20	advcl	_	_
 32	themselves	themselves	PRON	_	_	31	obj	_	_
 33	together	together	ADV	_	_	31	advmod	_	_
@@ -1225,7 +1225,7 @@
 21	multiplied	multiply	VERB	_	_	3	advcl	_	_
 22	exceedingly	exceedingly	ADV	_	_	21	advmod	_	_
 23	and	and	CCONJ	_	_	24	cc	_	_
-24	waxed	grow	VERB	_	_	21	conj	_	_
+24	waxed	wax	VERB	_	_	21	conj	_	_
 25	great	great	ADJ	_	_	24	xcomp	_	_
 26	in	in	ADP	_	_	28	case	_	_
 27	the	the	DET	_	_	28	det	_	_
@@ -1507,7 +1507,7 @@
 31	that	that	SCONJ	_	_	36	mark	_	_
 32	thereby	thereby	ADV	_	_	36	advmod	_	_
 33	his	his	PRON	_	_	34	nmod:poss	_	_
-34	people	person	NOUN	_	_	36	nsubj	_	_
+34	people	people	NOUN	_	_	36	nsubj	_	_
 35	might	might	AUX	_	_	36	aux	_	_
 36	hear	hear	VERB	_	_	24	advcl	_	_
 37	the	the	DET	_	_	38	det	_	_
@@ -1534,7 +1534,7 @@
 10	speak	speak	VERB	_	_	8	xcomp	_	_
 11	to	to	ADP	_	_	13	case	_	_
 12	his	his	PRON	_	_	13	nmod:poss	_	_
-13	people	person	NOUN	_	_	10	obl	_	_
+13	people	people	NOUN	_	_	10	obl	_	_
 14	from	from	ADP	_	_	16	case	_	_
 15	the	the	DET	_	_	16	det	_	_
 16	tower	tower	NOUN	_	_	10	obl	_	_
@@ -1760,7 +1760,7 @@
 23	chosen	choose	VERB	_	_	6	conj	_	_
 24	by	by	ADP	_	_	26	case	_	_
 25	this	this	DET	_	_	26	det	_	_
-26	people	person	NOUN	_	_	23	obl:agent	_	_
+26	people	people	NOUN	_	_	23	obl:agent	_	_
 27	,	,	PUNCT	_	_	29	punct	_	_
 28	and	and	CCONJ	_	_	29	cc	_	_
 29	consecrated	consecrate	VERB	_	_	23	conj	_	_
@@ -1788,7 +1788,7 @@
 51	king	king	NOUN	_	_	48	conj	_	_
 52	over	over	ADP	_	_	54	case	_	_
 53	this	this	DET	_	_	54	det	_	_
-54	people	person	NOUN	_	_	51	nmod	_	_
+54	people	people	NOUN	_	_	51	nmod	_	_
 55	;	;	PUNCT	_	_	59	punct	_	_
 56	and	and	CCONJ	_	_	59	cc	_	_
 57	have	have	AUX	_	_	59	aux	_	_
@@ -1858,7 +1858,7 @@
 33	any	any	DET	_	_	34	det	_	_
 34	manner	manner	NOUN	_	_	29	conj	_	_
 35	of	of	ADP	_	_	36	case	_	_
-36	riches	rich	NOUN	_	_	34	nmod	_	_
+36	riches	riches	NOUN	_	_	34	nmod	_	_
 37	of	of	ADP	_	_	38	case	_	_
 38	you	you	PRON	_	_	28	obl	_	_
 39	;	;	PUNCT	_	_	2	punct	_	_
@@ -1950,7 +1950,7 @@
 5	myself	myself	PRON	_	_	3	appos	_	_
 6	,	,	PUNCT	_	_	3	punct	_	_
 7	have	have	AUX	_	_	8	aux	_	_
-8	labored	labore	VERB	_	_	0	root	_	_
+8	labored	labor	VERB	_	_	0	root	_	_
 9	with	with	ADP	_	_	12	case	_	_
 10	mine	mine	PRON	_	_	12	nmod:poss	_	_
 11	own	own	ADJ	_	_	12	amod	_	_
@@ -1984,7 +1984,7 @@
 39	grievous	grievous	ADJ	_	_	33	acl:relcl	_	_
 40	to	to	PART	_	_	42	mark	_	_
 41	be	be	AUX	_	_	42	aux:pass	_	_
-42	borne	borne	VERB	_	_	39	xcomp	_	_
+42	borne	bear	VERB	_	_	39	xcomp	_	_
 43	--	--	PUNCT	_	_	44	punct	_	_
 44	and	and	CCONJ	_	_	57	cc	_	_
 45	of	of	ADP	_	_	48	case	_	_
@@ -3023,7 +3023,7 @@
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	O	o	INTJ	_	_	7	discourse	_	_
 4	my	my	PRON	_	_	5	nmod:poss	_	_
-5	people	person	NOUN	_	_	7	vocative	_	_
+5	people	people	NOUN	_	_	7	vocative	_	_
 6	,	,	PUNCT	_	_	5	punct	_	_
 7	beware	beware	VERB	_	_	0	root	_	_
 8	lest	lest	SCONJ	_	_	11	mark	_	_
@@ -3413,7 +3413,7 @@
 20	divine	divine	ADJ	_	_	21	amod	_	_
 21	justice	justice	NOUN	_	_	18	nmod	_	_
 22	do	do	AUX	_	_	23	aux	_	_
-23	awaken	awake	VERB	_	_	0	root	_	_
+23	awaken	awaken	VERB	_	_	0	root	_	_
 24	his	his	PRON	_	_	26	nmod:poss	_	_
 25	immortal	immortal	ADJ	_	_	26	amod	_	_
 26	soul	soul	NOUN	_	_	23	obj	_	_
@@ -3497,7 +3497,7 @@
 24	a	a	DET	_	_	28	det	_	_
 25	never	never	ADV	_	_	27	advmod	_	_
 26	-	-	PUNCT	_	_	25	punct	_	_
-27	ending	ending	VERB	_	_	28	amod	_	_
+27	ending	end	VERB	_	_	28	amod	_	_
 28	torment	torment	NOUN	_	_	23	obj	_	_
 29	.	.	PUNCT	_	_	4	punct	_	_
 
@@ -3732,7 +3732,7 @@
 8	;	;	PUNCT	_	_	11	punct	_	_
 9	and	and	CCONJ	_	_	11	cc	_	_
 10	I	I	PRON	_	_	11	nsubj	_	_
-11	awoke	awoke	VERB	_	_	3	conj	_	_
+11	awoke	awake	VERB	_	_	3	conj	_	_
 12	,	,	PUNCT	_	_	14	punct	_	_
 13	and	and	CCONJ	_	_	16	cc	_	_
 14	behold	behold	INTJ	_	_	16	discourse	_	_
@@ -3774,7 +3774,7 @@
 28	you	you	PRON	_	_	26	obl	_	_
 29	the	the	DET	_	_	31	det	_	_
 30	glad	glad	ADJ	_	_	31	amod	_	_
-31	tidings	tiding	NOUN	_	_	26	obj	_	_
+31	tidings	tidings	NOUN	_	_	26	obj	_	_
 32	of	of	ADP	_	_	34	case	_	_
 33	great	great	ADJ	_	_	34	amod	_	_
 34	joy	joy	NOUN	_	_	31	nmod	_	_
@@ -3817,7 +3817,7 @@
 33	declare	declare	VERB	_	_	27	conj	_	_
 34	unto	unto	ADP	_	_	36	case	_	_
 35	thy	thy	PRON	_	_	36	nmod:poss	_	_
-36	people	person	NOUN	_	_	33	obl	_	_
+36	people	people	NOUN	_	_	33	obl	_	_
 37	,	,	PUNCT	_	_	43	punct	_	_
 38	that	that	SCONJ	_	_	43	mark	_	_
 39	they	they	PRON	_	_	43	nsubj:pass	_	_
@@ -3890,7 +3890,7 @@
 57	shall	shall	AUX	_	_	58	aux	_	_
 58	go	go	VERB	_	_	37	conj	_	_
 59	forth	forth	ADV	_	_	58	advmod	_	_
-60	amongst	among	ADP	_	_	61	case	_	_
+60	amongst	amongst	ADP	_	_	61	case	_	_
 61	men	man	NOUN	_	_	58	obl	_	_
 62	,	,	PUNCT	_	_	63	punct	_	_
 63	working	work	VERB	_	_	58	advcl	_	_
@@ -4017,7 +4017,7 @@
 54	abominations	abomination	NOUN	_	_	51	conj	_	_
 55	of	of	ADP	_	_	57	case	_	_
 56	his	his	PRON	_	_	57	nmod:poss	_	_
-57	people	person	NOUN	_	_	54	nmod	_	_
+57	people	people	NOUN	_	_	54	nmod	_	_
 58	.	.	PUNCT	_	_	6	punct	_	_
 
 # sent_id = 78
@@ -4202,7 +4202,7 @@
 36	who	who	PRON	_	_	39	nsubj	_	_
 37	have	have	AUX	_	_	39	aux	_	_
 38	ignorantly	ignorantly	ADV	_	_	39	advmod	_	_
-39	sinned	sinn	VERB	_	_	25	conj	_	_
+39	sinned	sin	VERB	_	_	25	conj	_	_
 40	.	.	PUNCT	_	_	8	punct	_	_
 
 # sent_id = 82
@@ -4321,11 +4321,11 @@
 5	saw	see	VERB	_	_	0	root	_	_
 6	that	that	SCONJ	_	_	12	mark	_	_
 7	his	his	PRON	_	_	8	nmod:poss	_	_
-8	people	person	NOUN	_	_	12	nsubj	_	_
+8	people	people	NOUN	_	_	12	nsubj	_	_
 9	were	be	AUX	_	_	12	cop	_	_
 10	a	a	DET	_	_	12	det	_	_
 11	stiffnecked	stiffnecked	ADJ	_	_	12	amod	_	_
-12	people	person	NOUN	_	_	5	ccomp	_	_
+12	people	people	NOUN	_	_	5	ccomp	_	_
 13	,	,	PUNCT	_	_	16	punct	_	_
 14	and	and	CCONJ	_	_	16	cc	_	_
 15	he	he	PRON	_	_	16	nsubj	_	_
@@ -4481,7 +4481,7 @@
 19	other	other	ADJ	_	_	20	amod	_	_
 20	way	way	NOUN	_	_	15	conj	_	_
 21	nor	nor	CCONJ	_	_	22	cc	_	_
-22	means	mean	NOUN	_	_	15	conj	_	_
+22	means	means	NOUN	_	_	15	conj	_	_
 23	whereby	whereby	ADV	_	_	26	advmod	_	_
 24	salvation	salvation	NOUN	_	_	26	nsubj	_	_
 25	can	can	AUX	_	_	26	aux	_	_
@@ -4711,7 +4711,7 @@
 28	tongue	tongue	NOUN	_	_	24	conj	_	_
 29	,	,	PUNCT	_	_	31	punct	_	_
 30	and	and	CCONJ	_	_	31	cc	_	_
-31	people	person	NOUN	_	_	24	conj	_	_
+31	people	people	NOUN	_	_	24	conj	_	_
 32	.	.	PUNCT	_	_	5	punct	_	_
 
 # sent_id = 92
@@ -4767,7 +4767,7 @@
 10	have	have	AUX	_	_	11	aux	_	_
 11	taught	teach	VERB	_	_	29	advcl	_	_
 12	thy	thy	PRON	_	_	13	nmod:poss	_	_
-13	people	person	NOUN	_	_	11	iobj	_	_
+13	people	people	NOUN	_	_	11	iobj	_	_
 14	the	the	DET	_	_	15	det	_	_
 15	things	thing	NOUN	_	_	11	obj	_	_
 16	which	which	PRON	_	_	22	obj	_	_
@@ -4841,7 +4841,7 @@
 13	testimony	testimony	NOUN	_	_	9	obl	_	_
 14	against	against	ADP	_	_	16	case	_	_
 15	this	this	DET	_	_	16	det	_	_
-16	people	person	NOUN	_	_	13	nmod	_	_
+16	people	people	NOUN	_	_	13	nmod	_	_
 17	,	,	PUNCT	_	_	21	punct	_	_
 18	at	at	ADP	_	_	21	case	_	_
 19	the	the	DET	_	_	21	det	_	_
@@ -4926,7 +4926,7 @@
 49	therefore	therefore	ADV	_	_	52	advmod	_	_
 50	they	they	PRON	_	_	52	nsubj	_	_
 51	have	have	AUX	_	_	52	aux	_	_
-52	drunk	drunk	VERB	_	_	8	parataxis	_	_
+52	drunk	drink	VERB	_	_	8	parataxis	_	_
 53	damnation	damnation	NOUN	_	_	52	obj	_	_
 54	to	to	ADP	_	_	57	case	_	_
 55	their	their	PRON	_	_	57	nmod:poss	_	_
@@ -4940,7 +4940,7 @@
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	they	they	PRON	_	_	5	nsubj	_	_
 4	have	have	AUX	_	_	5	aux	_	_
-5	drunk	drunk	VERB	_	_	0	root	_	_
+5	drunk	drink	VERB	_	_	0	root	_	_
 6	out	out	ADP	_	_	9	case	_	_
 7	of	of	ADP	_	_	6	fixed	_	_
 8	the	the	DET	_	_	9	det	_	_
@@ -5298,7 +5298,7 @@
 8	kindred	kindred	NOUN	_	_	2	conj	_	_
 9	and	and	CCONJ	_	_	11	cc	_	_
 10	my	my	PRON	_	_	11	nmod:poss	_	_
-11	people	person	NOUN	_	_	2	conj	_	_
+11	people	people	NOUN	_	_	2	conj	_	_
 12	,	,	PUNCT	_	_	2	punct	_	_
 13	I	I	PRON	_	_	16	nsubj	_	_
 14	would	would	AUX	_	_	16	aux	_	_
@@ -6243,7 +6243,7 @@
 37	for	for	ADP	_	_	40	case	_	_
 38	all	all	DET	_	_	40	det:predet	_	_
 39	the	the	DET	_	_	40	det	_	_
-40	riches	rich	NOUN	_	_	17	conj	_	_
+40	riches	riches	NOUN	_	_	17	conj	_	_
 41	which	which	PRON	_	_	43	obj	_	_
 42	we	we	PRON	_	_	43	nsubj	_	_
 43	have	have	VERB	_	_	40	acl:relcl	_	_
@@ -6271,7 +6271,7 @@
 15	name	name	NOUN	_	_	12	obl	_	_
 16	,	,	PUNCT	_	_	18	punct	_	_
 17	and	and	CCONJ	_	_	18	cc	_	_
-18	begging	begg	VERB	_	_	12	conj	_	_
+18	begging	beg	VERB	_	_	12	conj	_	_
 19	for	for	ADP	_	_	21	case	_	_
 20	a	a	DET	_	_	21	det	_	_
 21	remission	remission	NOUN	_	_	18	obl	_	_
@@ -6289,7 +6289,7 @@
 5	that	that	SCONJ	_	_	8	mark	_	_
 6	ye	ye	PRON	_	_	8	nsubj	_	_
 7	have	have	AUX	_	_	8	aux	_	_
-8	begged	begg	VERB	_	_	4	ccomp	_	_
+8	begged	beg	VERB	_	_	4	ccomp	_	_
 9	in	in	ADP	_	_	10	case	_	_
 10	vain	vain	NOUN	_	_	8	obl	_	_
 11	?	?	PUNCT	_	_	4	punct	_	_
@@ -6710,7 +6710,7 @@
 69	the	the	DET	_	_	70	det	_	_
 70	hungry	hungry	ADJ	_	_	68	obj	_	_
 71	,	,	PUNCT	_	_	72	punct	_	_
-72	clothing	clothing	VERB	_	_	68	conj	_	_
+72	clothing	clothe	VERB	_	_	68	conj	_	_
 73	the	the	DET	_	_	74	det	_	_
 74	naked	naked	ADJ	_	_	72	obj	_	_
 75	,	,	PUNCT	_	_	76	punct	_	_
@@ -6873,7 +6873,7 @@
 18	for	for	SCONJ	_	_	20	mark	_	_
 19	there	there	PRON	_	_	20	expl	_	_
 20	are	be	VERB	_	_	7	advcl	_	_
-21	divers	diver	ADJ	_	_	22	amod	_	_
+21	divers	divers	ADJ	_	_	22	amod	_	_
 22	ways	way	NOUN	_	_	20	nsubj	_	_
 23	and	and	CCONJ	_	_	24	cc	_	_
 24	means	means	NOUN	_	_	22	conj	_	_
@@ -6989,7 +6989,7 @@
 14	spoken	speak	VERB	_	_	20	advcl	_	_
 15	to	to	ADP	_	_	17	case	_	_
 16	his	his	PRON	_	_	17	nmod:poss	_	_
-17	people	person	NOUN	_	_	14	obl	_	_
+17	people	people	NOUN	_	_	14	obl	_	_
 18	,	,	PUNCT	_	_	14	punct	_	_
 19	he	he	PRON	_	_	20	nsubj	_	_
 20	sent	send	VERB	_	_	7	ccomp	_	_
@@ -7001,7 +7001,7 @@
 26	know	know	VERB	_	_	24	xcomp	_	_
 27	of	of	ADP	_	_	29	case	_	_
 28	his	his	PRON	_	_	29	nmod:poss	_	_
-29	people	person	NOUN	_	_	26	obl	_	_
+29	people	people	NOUN	_	_	26	obl	_	_
 30	if	if	SCONJ	_	_	32	mark	_	_
 31	they	they	PRON	_	_	32	nsubj	_	_
 32	believed	believe	VERB	_	_	26	ccomp	_	_
@@ -7063,7 +7063,7 @@
 44	,	,	PUNCT	_	_	47	punct	_	_
 45	which	which	PRON	_	_	47	nsubj	_	_
 46	has	have	AUX	_	_	47	aux	_	_
-47	wrought	wring	VERB	_	_	39	acl:relcl	_	_
+47	wrought	work	VERB	_	_	39	acl:relcl	_	_
 48	a	a	DET	_	_	50	det	_	_
 49	mighty	mighty	ADJ	_	_	50	amod	_	_
 50	change	change	NOUN	_	_	47	obj	_	_
@@ -7343,7 +7343,7 @@
 33	he	he	PRON	_	_	36	nsubj	_	_
 34	hath	have	AUX	_	_	36	aux	_	_
 35	spiritually	spiritually	ADV	_	_	36	advmod	_	_
-36	begotten	begotet	VERB	_	_	15	advcl	_	_
+36	begotten	beget	VERB	_	_	15	advcl	_	_
 37	you	you	PRON	_	_	36	obj	_	_
 38	;	;	PUNCT	_	_	41	punct	_	_
 39	for	for	SCONJ	_	_	41	mark	_	_
@@ -7568,7 +7568,7 @@
 24	never	never	ADV	_	_	27	advmod	_	_
 25	should	should	AUX	_	_	27	aux	_	_
 26	be	be	AUX	_	_	27	aux:pass	_	_
-27	blotted	blote	VERB	_	_	14	acl:relcl	_	_
+27	blotted	blot	VERB	_	_	14	acl:relcl	_	_
 28	out	out	ADP	_	_	27	compound:prt	_	_
 29	,	,	PUNCT	_	_	34	punct	_	_
 30	except	except	SCONJ	_	_	34	mark	_	_
@@ -7592,7 +7592,7 @@
 48	name	name	NOUN	_	_	51	nsubj:pass	_	_
 49	be	be	AUX	_	_	51	aux:pass	_	_
 50	not	not	PART	_	_	51	advmod	_	_
-51	blotted	blote	VERB	_	_	38	advcl	_	_
+51	blotted	blot	VERB	_	_	38	advcl	_	_
 52	out	out	ADP	_	_	55	case	_	_
 53	of	of	ADP	_	_	52	fixed	_	_
 54	your	your	PRON	_	_	55	nmod:poss	_	_
@@ -7827,7 +7827,7 @@
 41	ye	ye	PRON	_	_	43	nsubj	_	_
 42	may	may	AUX	_	_	43	aux	_	_
 43	have	have	VERB	_	_	36	advcl	_	_
-44	everlasting	everlast	ADJ	_	_	45	amod	_	_
+44	everlasting	everlasting	ADJ	_	_	45	amod	_	_
 45	salvation	salvation	NOUN	_	_	43	obj	_	_
 46	and	and	CCONJ	_	_	48	cc	_	_
 47	eternal	eternal	ADJ	_	_	48	amod	_	_
@@ -7888,7 +7888,7 @@
 14	speaking	speak	VERB	_	_	13	xcomp	_	_
 15	to	to	ADP	_	_	17	case	_	_
 16	the	the	DET	_	_	17	det	_	_
-17	people	person	NOUN	_	_	14	obl	_	_
+17	people	people	NOUN	_	_	14	obl	_	_
 18	,	,	PUNCT	_	_	22	punct	_	_
 19	that	that	SCONJ	_	_	22	mark	_	_
 20	he	he	PRON	_	_	22	nsubj	_	_
@@ -7988,7 +7988,7 @@
 33	king	king	NOUN	_	_	30	conj	_	_
 34	over	over	ADP	_	_	36	case	_	_
 35	his	his	PRON	_	_	36	nmod:poss	_	_
-36	people	person	NOUN	_	_	33	nmod	_	_
+36	people	people	NOUN	_	_	33	nmod	_	_
 37	,	,	PUNCT	_	_	40	punct	_	_
 38	and	and	CCONJ	_	_	40	cc	_	_
 39	had	have	AUX	_	_	40	aux	_	_
@@ -8009,7 +8009,7 @@
 54	to	to	PART	_	_	55	mark	_	_
 55	teach	teach	VERB	_	_	52	xcomp	_	_
 56	the	the	DET	_	_	57	det	_	_
-57	people	person	NOUN	_	_	55	obj	_	_
+57	people	people	NOUN	_	_	55	obj	_	_
 58	,	,	PUNCT	_	_	63	punct	_	_
 59	that	that	SCONJ	_	_	63	mark	_	_
 60	thereby	thereby	ADV	_	_	63	advmod	_	_
@@ -8175,7 +8175,7 @@
 4	did	do	AUX	_	_	5	aux	_	_
 5	cause	cause	VERB	_	_	0	root	_	_
 6	his	his	PRON	_	_	7	nmod:poss	_	_
-7	people	person	NOUN	_	_	5	iobj	_	_
+7	people	people	NOUN	_	_	5	iobj	_	_
 8	that	that	SCONJ	_	_	11	mark	_	_
 9	they	they	PRON	_	_	11	nsubj	_	_
 10	should	should	AUX	_	_	11	aux	_	_
@@ -8206,7 +8206,7 @@
 18	burdensome	burdensome	ADJ	_	_	17	xcomp	_	_
 19	to	to	ADP	_	_	21	case	_	_
 20	his	his	PRON	_	_	21	nmod:poss	_	_
-21	people	person	NOUN	_	_	18	obl	_	_
+21	people	people	NOUN	_	_	18	obl	_	_
 22	,	,	PUNCT	_	_	26	punct	_	_
 23	that	that	SCONJ	_	_	26	mark	_	_
 24	he	he	PRON	_	_	26	nsubj	_	_
@@ -8235,7 +8235,7 @@
 6	among	among	ADP	_	_	9	case	_	_
 7	all	all	DET	_	_	9	det:predet	_	_
 8	his	his	PRON	_	_	9	nmod:poss	_	_
-9	people	person	NOUN	_	_	5	nmod	_	_
+9	people	people	NOUN	_	_	5	nmod	_	_
 10	for	for	ADP	_	_	12	case	_	_
 11	the	the	DET	_	_	12	det	_	_
 12	space	space	NOUN	_	_	3	obl	_	_
@@ -8275,7 +8275,7 @@
 27	know	know	VERB	_	_	25	xcomp	_	_
 28	concerning	concern	VERB	_	_	30	case	_	_
 29	the	the	DET	_	_	30	det	_	_
-30	people	person	NOUN	_	_	27	obl	_	_
+30	people	people	NOUN	_	_	27	obl	_	_
 31	who	who	PRON	_	_	32	nsubj	_	_
 32	went	go	VERB	_	_	30	acl:relcl	_	_
 33	up	up	ADP	_	_	32	compound:prt	_	_
@@ -8300,7 +8300,7 @@
 52	;	;	PUNCT	_	_	57	punct	_	_
 53	for	for	SCONJ	_	_	57	mark	_	_
 54	his	his	PRON	_	_	55	nmod:poss	_	_
-55	people	person	NOUN	_	_	57	nsubj	_	_
+55	people	people	NOUN	_	_	57	nsubj	_	_
 56	had	have	AUX	_	_	57	aux	_	_
 57	heard	hear	VERB	_	_	25	advcl	_	_
 58	nothing	nothing	PRON	_	_	57	obj	_	_
@@ -8525,7 +8525,7 @@
 7	king	king	NOUN	_	_	5	obj	_	_
 8	of	of	ADP	_	_	10	case	_	_
 9	the	the	DET	_	_	10	det	_	_
-10	people	person	NOUN	_	_	7	nmod	_	_
+10	people	people	NOUN	_	_	7	nmod	_	_
 11	who	who	PRON	_	_	15	nsubj	_	_
 12	were	be	AUX	_	_	15	cop	_	_
 13	in	in	ADP	_	_	15	case	_	_
@@ -8681,7 +8681,7 @@
 54	voice	voice	NOUN	_	_	49	obl:agent	_	_
 55	of	of	ADP	_	_	57	case	_	_
 56	the	the	DET	_	_	57	det	_	_
-57	people	person	NOUN	_	_	54	nmod	_	_
+57	people	people	NOUN	_	_	54	nmod	_	_
 58	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 178
@@ -8968,7 +8968,7 @@
 14	cause	cause	VERB	_	_	6	conj	_	_
 15	that	that	SCONJ	_	_	19	mark	_	_
 16	my	my	PRON	_	_	17	nmod:poss	_	_
-17	people	person	NOUN	_	_	19	nsubj	_	_
+17	people	people	NOUN	_	_	19	nsubj	_	_
 18	shall	shall	AUX	_	_	19	aux	_	_
 19	rejoice	rejoice	VERB	_	_	14	ccomp	_	_
 20	also	also	ADV	_	_	19	advmod	_	_
@@ -8998,7 +8998,7 @@
 20	grievous	grievous	ADJ	_	_	17	acl:relcl	_	_
 21	to	to	PART	_	_	23	mark	_	_
 22	be	be	AUX	_	_	23	aux:pass	_	_
-23	borne	borne	VERB	_	_	20	xcomp	_	_
+23	borne	bear	VERB	_	_	20	xcomp	_	_
 24	.	.	PUNCT	_	_	7	punct	_	_
 
 # sent_id = 186
@@ -9159,7 +9159,7 @@
 17	among	among	ADP	_	_	20	case	_	_
 18	all	all	DET	_	_	20	det:predet	_	_
 19	his	his	PRON	_	_	20	nmod:poss	_	_
-20	people	person	NOUN	_	_	14	obl	_	_
+20	people	people	NOUN	_	_	14	obl	_	_
 21	,	,	PUNCT	_	_	26	punct	_	_
 22	that	that	SCONJ	_	_	26	mark	_	_
 23	thereby	thereby	ADV	_	_	26	advmod	_	_
@@ -9213,7 +9213,7 @@
 25	ye	ye	PRON	_	_	30	vocative	_	_
 26	,	,	PUNCT	_	_	25	punct	_	_
 27	my	my	PRON	_	_	28	nmod:poss	_	_
-28	people	person	NOUN	_	_	25	appos	_	_
+28	people	people	NOUN	_	_	25	appos	_	_
 29	,	,	PUNCT	_	_	25	punct	_	_
 30	lift	lift	VERB	_	_	22	ccomp	_	_
 31	up	up	ADP	_	_	30	compound:prt	_	_
@@ -9346,7 +9346,7 @@
 68	them	they	PRON	_	_	67	obj	_	_
 69	with	with	ADP	_	_	70	case	_	_
 70	man	man	NOUN	_	_	67	obl	_	_
-71	na	to	X	_	_	70	goeswith	_	_
+71	na	na	X	_	_	70	goeswith	_	_
 72	that	that	SCONJ	_	_	76	mark	_	_
 73	they	they	PRON	_	_	76	nsubj	_	_
 74	might	might	AUX	_	_	76	aux	_	_
@@ -9392,7 +9392,7 @@
 21	and	and	CCONJ	_	_	22	cc	_	_
 22	preserved	preserve	VERB	_	_	20	conj	_	_
 23	his	his	PRON	_	_	24	nmod:poss	_	_
-24	people	person	NOUN	_	_	20	obj	_	_
+24	people	people	NOUN	_	_	20	obj	_	_
 25	even	even	ADV	_	_	27	advmod	_	_
 26	until	until	ADP	_	_	27	case	_	_
 27	now	now	ADV	_	_	20	obl	_	_
@@ -9436,7 +9436,7 @@
 15	king	king	NOUN	_	_	14	xcomp	_	_
 16	over	over	ADP	_	_	18	case	_	_
 17	this	this	DET	_	_	18	det	_	_
-18	people	person	NOUN	_	_	14	obl	_	_
+18	people	people	NOUN	_	_	14	obl	_	_
 19	,	,	PUNCT	_	_	10	punct	_	_
 20	he	he	PRON	_	_	24	nsubj	_	_
 21	being	be	AUX	_	_	24	cop	_	_
@@ -9526,7 +9526,7 @@
 11	of	of	SCONJ	_	_	12	mark	_	_
 12	bringing	bring	VERB	_	_	10	acl	_	_
 13	this	this	DET	_	_	14	det	_	_
-14	people	person	NOUN	_	_	12	obj	_	_
+14	people	people	NOUN	_	_	12	obj	_	_
 15	into	into	ADP	_	_	16	case	_	_
 16	subjection	subjection	NOUN	_	_	12	obl	_	_
 17	or	or	CCONJ	_	_	19	cc	_	_
@@ -9625,7 +9625,7 @@
 7	grievous	grievous	ADJ	_	_	0	root	_	_
 8	to	to	PART	_	_	10	mark	_	_
 9	be	be	AUX	_	_	10	aux:pass	_	_
-10	borne	borne	VERB	_	_	7	xcomp	_	_
+10	borne	bear	VERB	_	_	7	xcomp	_	_
 11	?	?	PUNCT	_	_	7	punct	_	_
 12	And	and	CCONJ	_	_	20	cc	_	_
 13	is	be	AUX	_	_	20	cop	_	_
@@ -9680,14 +9680,14 @@
 24	brethren	brother	NOUN	_	_	21	nmod	_	_
 25	have	have	AUX	_	_	27	aux	_	_
 26	been	be	AUX	_	_	27	aux:pass	_	_
-27	slain	slain	VERB	_	_	19	ccomp	_	_
+27	slain	slay	VERB	_	_	19	ccomp	_	_
 28	,	,	PUNCT	_	_	34	punct	_	_
 29	and	and	CCONJ	_	_	34	cc	_	_
 30	their	their	PRON	_	_	31	nmod:poss	_	_
 31	blood	blood	NOUN	_	_	34	nsubj:pass	_	_
 32	has	have	AUX	_	_	34	aux	_	_
 33	been	be	AUX	_	_	34	aux:pass	_	_
-34	spilt	spilt	VERB	_	_	27	conj	_	_
+34	spilt	spill	VERB	_	_	27	conj	_	_
 35	in	in	ADP	_	_	36	case	_	_
 36	vain	vain	NOUN	_	_	34	obl	_	_
 37	,	,	PUNCT	_	_	42	punct	_	_
@@ -9703,7 +9703,7 @@
 1	For	for	SCONJ	_	_	15	mark	_	_
 2	if	if	SCONJ	_	_	7	mark	_	_
 3	this	this	DET	_	_	4	det	_	_
-4	people	person	NOUN	_	_	7	nsubj	_	_
+4	people	people	NOUN	_	_	7	nsubj	_	_
 5	had	have	AUX	_	_	7	aux	_	_
 6	not	not	PART	_	_	7	advmod	_	_
 7	fallen	fall	VERB	_	_	15	advcl	_	_
@@ -9767,7 +9767,7 @@
 6	Lord	Lord	PROPN	_	_	3	nmod	_	_
 7	have	have	AUX	_	_	9	aux	_	_
 8	they	they	PRON	_	_	9	nsubj	_	_
-9	slain	slain	VERB	_	_	0	root	_	_
+9	slain	slay	VERB	_	_	0	root	_	_
 10	;	;	PUNCT	_	_	11	punct	_	_
 11	yea	yea	INTJ	_	_	15	discourse	_	_
 12	,	,	PUNCT	_	_	11	punct	_	_
@@ -9973,7 +9973,7 @@
 11	not	not	PART	_	_	12	advmod	_	_
 12	succor	succor	VERB	_	_	7	ccomp	_	_
 13	my	my	PRON	_	_	14	nmod:poss	_	_
-14	people	person	NOUN	_	_	12	obj	_	_
+14	people	people	NOUN	_	_	12	obj	_	_
 15	in	in	ADP	_	_	17	case	_	_
 16	the	the	DET	_	_	17	det	_	_
 17	day	day	NOUN	_	_	12	obl	_	_
@@ -10016,7 +10016,7 @@
 6	:	:	PUNCT	_	_	15	punct	_	_
 7	If	if	SCONJ	_	_	11	mark	_	_
 8	my	my	PRON	_	_	9	nmod:poss	_	_
-9	people	person	NOUN	_	_	11	nsubj	_	_
+9	people	people	NOUN	_	_	11	nsubj	_	_
 10	shall	shall	AUX	_	_	11	aux	_	_
 11	sow	sow	VERB	_	_	15	advcl	_	_
 12	filthiness	filthiness	NOUN	_	_	11	obj	_	_
@@ -10047,7 +10047,7 @@
 5	:	:	PUNCT	_	_	14	punct	_	_
 6	If	if	SCONJ	_	_	10	mark	_	_
 7	my	my	PRON	_	_	8	nmod:poss	_	_
-8	people	person	NOUN	_	_	10	nsubj	_	_
+8	people	people	NOUN	_	_	10	nsubj	_	_
 9	shall	shall	AUX	_	_	10	aux	_	_
 10	sow	sow	VERB	_	_	14	advcl	_	_
 11	filthiness	filthiness	NOUN	_	_	10	obj	_	_
@@ -10161,7 +10161,7 @@
 15	speaking	speak	VERB	_	_	13	acl	_	_
 16	to	to	ADP	_	_	18	case	_	_
 17	his	his	PRON	_	_	18	nmod:poss	_	_
-18	people	person	NOUN	_	_	15	obl	_	_
+18	people	people	NOUN	_	_	15	obl	_	_
 19	,	,	PUNCT	_	_	22	punct	_	_
 20	for	for	SCONJ	_	_	22	mark	_	_
 21	he	he	PRON	_	_	22	nsubj	_	_
@@ -10186,7 +10186,7 @@
 40	he	he	PRON	_	_	41	nsubj	_	_
 41	told	tell	VERB	_	_	3	ccomp	_	_
 42	his	his	PRON	_	_	43	nmod:poss	_	_
-43	people	person	NOUN	_	_	41	iobj	_	_
+43	people	people	NOUN	_	_	41	iobj	_	_
 44	all	all	DET	_	_	46	det:predet	_	_
 45	the	the	DET	_	_	46	det	_	_
 46	things	thing	NOUN	_	_	41	obj	_	_
@@ -10258,7 +10258,7 @@
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	he	he	PRON	_	_	4	nsubj	_	_
 3	also	also	ADV	_	_	4	advmod	_	_
-4	rehearsed	rehears	VERB	_	_	0	root	_	_
+4	rehearsed	rehearse	VERB	_	_	0	root	_	_
 5	unto	unto	ADP	_	_	6	case	_	_
 6	them	they	PRON	_	_	4	obl	_	_
 7	the	the	DET	_	_	9	det	_	_
@@ -10276,7 +10276,7 @@
 19	them	they	PRON	_	_	18	obj	_	_
 20	to	to	ADP	_	_	22	case	_	_
 21	the	the	DET	_	_	22	det	_	_
-22	people	person	NOUN	_	_	18	obl	_	_
+22	people	people	NOUN	_	_	18	obl	_	_
 23	of	of	ADP	_	_	24	case	_	_
 24	king	king	NOUN	_	_	22	nmod	_	_
 25	Limhi	Limhi	PROPN	_	_	24	flat	_	_
@@ -10349,7 +10349,7 @@
 15	record	record	NOUN	_	_	13	obj	_	_
 16	of	of	ADP	_	_	18	case	_	_
 17	his	his	PRON	_	_	18	nmod:poss	_	_
-18	people	person	NOUN	_	_	15	nmod	_	_
+18	people	people	NOUN	_	_	15	nmod	_	_
 19	from	from	ADP	_	_	21	case	_	_
 20	the	the	DET	_	_	21	det	_	_
 21	time	time	NOUN	_	_	13	obl	_	_
@@ -10426,7 +10426,7 @@
 12	afflictions	affliction	NOUN	_	_	9	obl	_	_
 13	of	of	ADP	_	_	15	case	_	_
 14	my	my	PRON	_	_	15	nmod:poss	_	_
-15	people	person	NOUN	_	_	12	nmod	_	_
+15	people	people	NOUN	_	_	12	nmod	_	_
 16	,	,	PUNCT	_	_	9	punct	_	_
 17	I	I	PRON	_	_	18	nsubj	_	_
 18	caused	cause	VERB	_	_	4	ccomp	_	_
@@ -10436,7 +10436,7 @@
 22	three	three	NUM	_	_	20	conj	_	_
 23	of	of	ADP	_	_	25	case	_	_
 24	my	my	PRON	_	_	25	nmod:poss	_	_
-25	people	person	NOUN	_	_	20	nmod	_	_
+25	people	people	NOUN	_	_	20	nmod	_	_
 26	should	should	AUX	_	_	27	aux	_	_
 27	take	take	VERB	_	_	18	ccomp	_	_
 28	a	a	DET	_	_	29	det	_	_
@@ -10551,7 +10551,7 @@
 77	peopled	people	VERB	_	_	73	acl:relcl	_	_
 78	with	with	ADP	_	_	80	case	_	_
 79	a	a	DET	_	_	80	det	_	_
-80	people	person	NOUN	_	_	77	obl	_	_
+80	people	people	NOUN	_	_	77	obl	_	_
 81	who	who	PRON	_	_	84	nsubj	_	_
 82	were	be	AUX	_	_	84	cop	_	_
 83	as	as	ADV	_	_	84	advmod	_	_
@@ -10740,7 +10740,7 @@
 43	remnant	remnant	NOUN	_	_	40	nmod	_	_
 44	of	of	ADP	_	_	46	case	_	_
 45	the	the	DET	_	_	46	det	_	_
-46	people	person	NOUN	_	_	43	nmod	_	_
+46	people	people	NOUN	_	_	43	nmod	_	_
 47	who	who	PRON	_	_	50	nsubj:pass	_	_
 48	have	have	AUX	_	_	50	aux	_	_
 49	been	be	AUX	_	_	50	aux:pass	_	_
@@ -10765,7 +10765,7 @@
 68	of	of	ADP	_	_	71	case	_	_
 69	this	this	DET	_	_	71	det	_	_
 70	very	very	ADJ	_	_	71	amod	_	_
-71	people	person	NOUN	_	_	67	nmod	_	_
+71	people	people	NOUN	_	_	67	nmod	_	_
 72	who	who	PRON	_	_	75	nsubj:pass	_	_
 73	have	have	AUX	_	_	75	aux	_	_
 74	been	be	AUX	_	_	75	aux:pass	_	_
@@ -10901,7 +10901,7 @@
 5	king	king	NOUN	_	_	18	nsubj	_	_
 6	of	of	ADP	_	_	8	case	_	_
 7	the	the	DET	_	_	8	det	_	_
-8	people	person	NOUN	_	_	5	nmod	_	_
+8	people	people	NOUN	_	_	5	nmod	_	_
 9	who	who	PRON	_	_	13	nsubj	_	_
 10	are	be	AUX	_	_	13	cop	_	_
 11	in	in	ADP	_	_	13	case	_	_
@@ -11190,7 +11190,7 @@
 16	suffer	suffer	VERB	_	_	3	conj	_	_
 17	with	with	ADP	_	_	19	case	_	_
 18	his	his	PRON	_	_	19	nmod:poss	_	_
-19	people	person	NOUN	_	_	16	obl	_	_
+19	people	people	NOUN	_	_	16	obl	_	_
 20	;	;	PUNCT	_	_	21	punct	_	_
 21	yea	yea	INTJ	_	_	25	discourse	_	_
 22	,	,	PUNCT	_	_	21	punct	_	_
@@ -11252,7 +11252,7 @@
 21	,	,	PUNCT	_	_	24	punct	_	_
 22	and	and	CCONJ	_	_	24	cc	_	_
 23	are	be	AUX	_	_	24	aux:pass	_	_
-24	devoured	devoure	VERB	_	_	10	conj	_	_
+24	devoured	devour	VERB	_	_	10	conj	_	_
 25	by	by	ADP	_	_	27	case	_	_
 26	the	the	DET	_	_	27	det	_	_
 27	beasts	beast	NOUN	_	_	24	obl:agent	_	_
@@ -11392,7 +11392,7 @@
 38	I	I	PRON	_	_	41	nsubj:pass	_	_
 39	should	should	AUX	_	_	41	aux	_	_
 40	be	be	AUX	_	_	41	aux:pass	_	_
-41	slain	slain	VERB	_	_	36	ccomp	_	_
+41	slain	slay	VERB	_	_	36	ccomp	_	_
 42	;	;	PUNCT	_	_	46	punct	_	_
 43	but	but	CCONJ	_	_	46	cc	_	_
 44	I	I	PRON	_	_	46	nsubj:pass	_	_
@@ -11536,7 +11536,7 @@
 4	many	many	ADJ	_	_	5	amod	_	_
 5	days	day	NOUN	_	_	7	nmod:poss	_	_
 6	'	's	PART	_	_	5	case	_	_
-7	wandering	wonder	NOUN	_	_	12	obl	_	_
+7	wandering	wandering	NOUN	_	_	12	obl	_	_
 8	in	in	ADP	_	_	10	case	_	_
 9	the	the	DET	_	_	10	det	_	_
 10	wilderness	wilderness	NOUN	_	_	7	nmod	_	_
@@ -11551,7 +11551,7 @@
 19	our	our	PRON	_	_	20	nmod:poss	_	_
 20	brethren	brother	NOUN	_	_	22	nsubj:pass	_	_
 21	were	be	AUX	_	_	22	aux:pass	_	_
-22	slain	slain	VERB	_	_	17	acl:relcl	_	_
+22	slain	slay	VERB	_	_	17	acl:relcl	_	_
 23	,	,	PUNCT	_	_	26	punct	_	_
 24	which	which	PRON	_	_	26	nsubj	_	_
 25	was	be	AUX	_	_	26	cop	_	_
@@ -11612,7 +11612,7 @@
 44	in	in	ADV	_	_	43	advmod	_	_
 45	with	with	ADP	_	_	47	case	_	_
 46	my	my	PRON	_	_	47	nmod:poss	_	_
-47	people	person	NOUN	_	_	43	obl	_	_
+47	people	people	NOUN	_	_	43	obl	_	_
 48	and	and	CCONJ	_	_	49	cc	_	_
 49	possess	possess	VERB	_	_	43	conj	_	_
 50	the	the	DET	_	_	51	det	_	_
@@ -11662,7 +11662,7 @@
 4	commanded	command	VERB	_	_	0	root	_	_
 5	that	that	SCONJ	_	_	9	mark	_	_
 6	his	his	PRON	_	_	7	nmod:poss	_	_
-7	people	person	NOUN	_	_	9	nsubj	_	_
+7	people	people	NOUN	_	_	9	nsubj	_	_
 8	should	should	AUX	_	_	9	aux	_	_
 9	depart	depart	VERB	_	_	4	ccomp	_	_
 10	out	out	ADP	_	_	13	case	_	_
@@ -11674,7 +11674,7 @@
 16	I	I	PRON	_	_	20	nsubj	_	_
 17	and	and	CCONJ	_	_	19	cc	_	_
 18	my	my	PRON	_	_	19	nmod:poss	_	_
-19	people	person	NOUN	_	_	16	conj	_	_
+19	people	people	NOUN	_	_	16	conj	_	_
 20	went	go	VERB	_	_	4	conj	_	_
 21	into	into	ADP	_	_	23	case	_	_
 22	the	the	DET	_	_	23	det	_	_
@@ -11803,7 +11803,7 @@
 13	to	to	PART	_	_	14	mark	_	_
 14	bring	bring	VERB	_	_	5	advcl	_	_
 15	my	my	PRON	_	_	16	nmod:poss	_	_
-16	people	person	NOUN	_	_	14	obj	_	_
+16	people	people	NOUN	_	_	14	obj	_	_
 17	into	into	ADP	_	_	18	case	_	_
 18	bondage	bondage	NOUN	_	_	14	obl	_	_
 19	,	,	PUNCT	_	_	22	punct	_	_
@@ -11832,7 +11832,7 @@
 8	after	after	SCONJ	_	_	11	mark	_	_
 9	we	we	PRON	_	_	11	nsubj	_	_
 10	had	have	AUX	_	_	11	aux	_	_
-11	dwelt	dwele	VERB	_	_	24	advcl	_	_
+11	dwelt	dwell	VERB	_	_	24	advcl	_	_
 12	in	in	ADP	_	_	14	case	_	_
 13	the	the	DET	_	_	14	det	_	_
 14	land	land	NOUN	_	_	11	obl	_	_
@@ -11853,9 +11853,9 @@
 29	lest	lest	SCONJ	_	_	36	mark	_	_
 30	by	by	ADP	_	_	32	case	_	_
 31	any	any	DET	_	_	32	det	_	_
-32	means	mean	NOUN	_	_	36	obl	_	_
+32	means	means	NOUN	_	_	36	obl	_	_
 33	my	my	PRON	_	_	34	nmod:poss	_	_
-34	people	person	NOUN	_	_	36	nsubj	_	_
+34	people	people	NOUN	_	_	36	nsubj	_	_
 35	should	should	AUX	_	_	36	aux	_	_
 36	wax	wax	VERB	_	_	27	advcl	_	_
 37	strong	strong	ADJ	_	_	36	xcomp	_	_
@@ -11887,7 +11887,7 @@
 6	and	and	CCONJ	_	_	8	cc	_	_
 7	an	a	DET	_	_	9	det	_	_
 8	idolatrous	idolatrous	ADJ	_	_	5	conj	_	_
-9	people	person	NOUN	_	_	0	root	_	_
+9	people	people	NOUN	_	_	0	root	_	_
 10	;	;	PUNCT	_	_	14	punct	_	_
 11	therefore	therefore	ADV	_	_	14	advmod	_	_
 12	they	they	PRON	_	_	14	nsubj	_	_
@@ -11941,14 +11941,14 @@
 11	stir	stir	VERB	_	_	9	xcomp	_	_
 12	up	up	ADP	_	_	11	compound:prt	_	_
 13	his	his	PRON	_	_	14	nmod:poss	_	_
-14	people	person	NOUN	_	_	11	obj	_	_
+14	people	people	NOUN	_	_	11	obj	_	_
 15	that	that	SCONJ	_	_	18	mark	_	_
 16	they	they	PRON	_	_	18	nsubj	_	_
 17	should	should	AUX	_	_	18	aux	_	_
 18	contend	contend	VERB	_	_	11	ccomp	_	_
 19	with	with	ADP	_	_	21	case	_	_
 20	my	my	PRON	_	_	21	nmod:poss	_	_
-21	people	person	NOUN	_	_	18	obl	_	_
+21	people	people	NOUN	_	_	18	obl	_	_
 22	;	;	PUNCT	_	_	25	punct	_	_
 23	therefore	therefore	ADV	_	_	25	advmod	_	_
 24	there	there	PRON	_	_	25	expl	_	_
@@ -11992,7 +11992,7 @@
 25	,	,	PUNCT	_	_	30	punct	_	_
 26	when	when	ADV	_	_	30	advmod	_	_
 27	my	my	PRON	_	_	28	nmod:poss	_	_
-28	people	person	NOUN	_	_	30	nsubj	_	_
+28	people	people	NOUN	_	_	30	nsubj	_	_
 29	were	be	AUX	_	_	30	aux	_	_
 30	watering	water	VERB	_	_	46	advcl	_	_
 31	and	and	CCONJ	_	_	32	cc	_	_
@@ -12045,7 +12045,7 @@
 7	pass	pass	VERB	_	_	5	xcomp	_	_
 8	that	that	SCONJ	_	_	10	mark	_	_
 9	they	they	PRON	_	_	10	nsubj	_	_
-10	fled	flead	VERB	_	_	7	ccomp	_	_
+10	fled	flee	VERB	_	_	7	ccomp	_	_
 11	,	,	PUNCT	_	_	12	punct	_	_
 12	all	all	DET	_	_	9	appos	_	_
 13	that	that	PRON	_	_	16	nsubj:pass	_	_
@@ -12118,7 +12118,7 @@
 45	I	I	PRON	_	_	50	nsubj	_	_
 46	and	and	CCONJ	_	_	48	cc	_	_
 47	my	my	PRON	_	_	48	nmod:poss	_	_
-48	people	person	NOUN	_	_	45	conj	_	_
+48	people	people	NOUN	_	_	45	conj	_	_
 49	did	do	AUX	_	_	50	aux	_	_
 50	go	go	VERB	_	_	3	conj	_	_
 51	forth	forth	ADV	_	_	50	advmod	_	_
@@ -12153,7 +12153,7 @@
 20	I	I	PRON	_	_	25	nsubj	_	_
 21	and	and	CCONJ	_	_	23	cc	_	_
 22	my	my	PRON	_	_	23	nmod:poss	_	_
-23	people	person	NOUN	_	_	20	conj	_	_
+23	people	people	NOUN	_	_	20	conj	_	_
 24	did	do	AUX	_	_	25	aux	_	_
 25	cry	cry	VERB	_	_	11	advcl	_	_
 26	mightily	mightily	ADV	_	_	25	advmod	_	_
@@ -12293,7 +12293,7 @@
 35	our	our	PRON	_	_	36	nmod:poss	_	_
 36	brethren	brother	NOUN	_	_	29	nmod	_	_
 37	were	be	AUX	_	_	38	aux:pass	_	_
-38	slain	slain	VERB	_	_	12	conj	_	_
+38	slain	slay	VERB	_	_	12	conj	_	_
 39	.	.	PUNCT	_	_	38	punct	_	_
 
 # sent_id = 252
@@ -12348,7 +12348,7 @@
 21	weapons	weapon	NOUN	_	_	20	obj	_	_
 22	for	for	ADP	_	_	24	case	_	_
 23	my	my	PRON	_	_	24	nmod:poss	_	_
-24	people	person	NOUN	_	_	21	nmod	_	_
+24	people	people	NOUN	_	_	21	nmod	_	_
 25	against	against	ADP	_	_	27	case	_	_
 26	the	the	DET	_	_	27	det	_	_
 27	time	time	NOUN	_	_	20	obl	_	_
@@ -12362,7 +12362,7 @@
 35	war	war	NOUN	_	_	31	obl	_	_
 36	against	against	ADP	_	_	38	case	_	_
 37	my	my	PRON	_	_	38	nmod:poss	_	_
-38	people	person	NOUN	_	_	35	nmod	_	_
+38	people	people	NOUN	_	_	35	nmod	_	_
 39	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 254
@@ -12396,7 +12396,7 @@
 27	did	do	AUX	_	_	28	aux	_	_
 28	guard	guard	VERB	_	_	3	conj	_	_
 29	my	my	PRON	_	_	30	nmod:poss	_	_
-30	people	person	NOUN	_	_	28	obj	_	_
+30	people	people	NOUN	_	_	28	obj	_	_
 31	and	and	CCONJ	_	_	33	cc	_	_
 32	my	my	PRON	_	_	33	nmod:poss	_	_
 33	flocks	flock	NOUN	_	_	30	conj	_	_
@@ -12576,13 +12576,13 @@
 4	to	to	PART	_	_	5	mark	_	_
 5	stir	stir	VERB	_	_	3	xcomp	_	_
 6	his	his	PRON	_	_	7	nmod:poss	_	_
-7	people	person	NOUN	_	_	5	obj	_	_
+7	people	people	NOUN	_	_	5	obj	_	_
 8	up	up	ADP	_	_	5	compound:prt	_	_
 9	in	in	ADP	_	_	10	case	_	_
 10	rebellion	rebellion	NOUN	_	_	5	obl	_	_
 11	against	against	ADP	_	_	13	case	_	_
 12	my	my	PRON	_	_	13	nmod:poss	_	_
-13	people	person	NOUN	_	_	5	obl	_	_
+13	people	people	NOUN	_	_	5	obl	_	_
 14	;	;	PUNCT	_	_	17	punct	_	_
 15	therefore	therefore	ADV	_	_	17	advmod	_	_
 16	they	they	PRON	_	_	17	nsubj	_	_
@@ -12600,7 +12600,7 @@
 28	battle	battle	NOUN	_	_	25	obl	_	_
 29	against	against	ADP	_	_	31	case	_	_
 30	my	my	PRON	_	_	31	nmod:poss	_	_
-31	people	person	NOUN	_	_	25	obl	_	_
+31	people	people	NOUN	_	_	25	obl	_	_
 32	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 260
@@ -12640,7 +12640,7 @@
 33	come	come	VERB	_	_	4	advcl	_	_
 34	upon	upon	ADP	_	_	36	case	_	_
 35	my	my	PRON	_	_	36	nmod:poss	_	_
-36	people	person	NOUN	_	_	33	obl	_	_
+36	people	people	NOUN	_	_	33	obl	_	_
 37	and	and	CCONJ	_	_	38	cc	_	_
 38	destroy	destroy	VERB	_	_	33	conj	_	_
 39	them	they	PRON	_	_	38	obj	_	_
@@ -12710,7 +12710,7 @@
 60	and	and	CCONJ	_	_	63	cc	_	_
 61	they	they	PRON	_	_	63	nsubj:pass	_	_
 62	were	be	AUX	_	_	63	aux:pass	_	_
-63	girded	fasten	VERB	_	_	3	conj	_	_
+63	girded	gird	VERB	_	_	3	conj	_	_
 64	with	with	ADP	_	_	67	case	_	_
 65	a	a	DET	_	_	67	det	_	_
 66	leathern	leathern	ADJ	_	_	67	amod	_	_
@@ -12737,7 +12737,7 @@
 13	children	child	NOUN	_	_	11	conj	_	_
 14	of	of	ADP	_	_	16	case	_	_
 15	my	my	PRON	_	_	16	nmod:poss	_	_
-16	people	person	NOUN	_	_	11	nmod	_	_
+16	people	people	NOUN	_	_	11	nmod	_	_
 17	should	should	AUX	_	_	19	aux	_	_
 18	be	be	AUX	_	_	19	aux:pass	_	_
 19	hid	hide	VERB	_	_	8	ccomp	_	_
@@ -12897,7 +12897,7 @@
 3	were	be	AUX	_	_	6	cop	_	_
 4	a	a	DET	_	_	6	det	_	_
 5	strong	strong	ADJ	_	_	6	amod	_	_
-6	people	person	NOUN	_	_	0	root	_	_
+6	people	people	NOUN	_	_	0	root	_	_
 7	,	,	PUNCT	_	_	11	punct	_	_
 8	as	as	ADP	_	_	11	case	_	_
 9	to	to	ADP	_	_	8	fixed	_	_
@@ -12922,7 +12922,7 @@
 11	blood	blood	NOUN	_	_	13	compound	_	_
 12	-	-	PUNCT	_	_	11	punct	_	_
 13	thirsty	thirsty	ADJ	_	_	14	amod	_	_
-14	people	person	NOUN	_	_	4	conj	_	_
+14	people	people	NOUN	_	_	4	conj	_	_
 15	,	,	PUNCT	_	_	16	punct	_	_
 16	believing	believe	VERB	_	_	14	acl	_	_
 17	in	in	ADP	_	_	19	case	_	_
@@ -13024,7 +13024,7 @@
 42	therefore	therefore	ADV	_	_	45	advmod	_	_
 43	he	he	PRON	_	_	45	nsubj:pass	_	_
 44	was	be	AUX	_	_	45	aux:pass	_	_
-45	favored	favore	VERB	_	_	32	parataxis	_	_
+45	favored	favor	VERB	_	_	32	parataxis	_	_
 46	of	of	ADP	_	_	48	case	_	_
 47	the	the	DET	_	_	48	det	_	_
 48	Lord	Lord	PROPN	_	_	45	obl	_	_
@@ -13120,7 +13120,7 @@
 26	ruling	ruling	NOUN	_	_	24	obj	_	_
 27	of	of	ADP	_	_	29	case	_	_
 28	the	the	DET	_	_	29	det	_	_
-29	people	person	NOUN	_	_	26	nmod	_	_
+29	people	people	NOUN	_	_	26	nmod	_	_
 30	out	out	ADP	_	_	33	case	_	_
 31	of	of	ADP	_	_	33	case	_	_
 32	their	their	PRON	_	_	33	nmod:poss	_	_
@@ -13264,7 +13264,7 @@
 28	brought	bring	VERB	_	_	22	advcl	_	_
 29	this	this	DET	_	_	31	det	_	_
 30	my	my	PRON	_	_	31	nmod:poss	_	_
-31	people	person	NOUN	_	_	28	obj	_	_
+31	people	people	NOUN	_	_	28	obj	_	_
 32	up	up	ADP	_	_	28	compound:prt	_	_
 33	into	into	ADP	_	_	35	case	_	_
 34	this	this	DET	_	_	35	det	_	_
@@ -13306,7 +13306,7 @@
 12	things	thing	NOUN	_	_	9	obj	_	_
 13	unto	unto	ADP	_	_	15	case	_	_
 14	my	my	PRON	_	_	15	nmod:poss	_	_
-15	people	person	NOUN	_	_	9	obl	_	_
+15	people	people	NOUN	_	_	9	obl	_	_
 16	concerning	concern	VERB	_	_	18	case	_	_
 17	the	the	DET	_	_	18	det	_	_
 18	Lamanites	Lamanites	PROPN	_	_	9	obl	_	_
@@ -13363,7 +13363,7 @@
 16	;	;	PUNCT	_	_	19	punct	_	_
 17	and	and	CCONJ	_	_	19	cc	_	_
 18	we	we	PRON	_	_	19	nsubj	_	_
-19	slew	slew	VERB	_	_	3	conj	_	_
+19	slew	slay	VERB	_	_	3	conj	_	_
 20	them	they	PRON	_	_	19	obj	_	_
 21	with	with	ADP	_	_	24	case	_	_
 22	a	a	DET	_	_	24	det	_	_
@@ -13399,7 +13399,7 @@
 14	,	,	PUNCT	_	_	19	punct	_	_
 15	and	and	CCONJ	_	_	19	cc	_	_
 16	my	my	PRON	_	_	17	nmod:poss	_	_
-17	people	person	NOUN	_	_	19	nsubj	_	_
+17	people	people	NOUN	_	_	19	nsubj	_	_
 18	again	again	ADV	_	_	19	advmod	_	_
 19	began	begin	VERB	_	_	3	conj	_	_
 20	to	to	PART	_	_	21	mark	_	_
@@ -13449,7 +13449,7 @@
 4	Lord	lord	PROPN	_	_	5	nsubj	_	_
 5	bless	bless	VERB	_	_	0	root	_	_
 6	my	my	PRON	_	_	7	nmod:poss	_	_
-7	people	person	NOUN	_	_	5	obj	_	_
+7	people	people	NOUN	_	_	5	obj	_	_
 8	.	.	PUNCT	_	_	5	punct	_	_
 
 # sent_id = 279
@@ -13545,7 +13545,7 @@
 3	did	do	AUX	_	_	4	aux	_	_
 4	cause	cause	VERB	_	_	0	root	_	_
 5	his	his	PRON	_	_	6	nmod:poss	_	_
-6	people	person	NOUN	_	_	4	obj	_	_
+6	people	people	NOUN	_	_	4	obj	_	_
 7	to	to	PART	_	_	8	mark	_	_
 8	commit	commit	VERB	_	_	4	xcomp	_	_
 9	sin	sin	NOUN	_	_	8	obj	_	_
@@ -13760,12 +13760,12 @@
 29	put	put	VERB	_	_	24	acl:relcl	_	_
 30	upon	upon	ADP	_	_	32	case	_	_
 31	his	his	PRON	_	_	32	nmod:poss	_	_
-32	people	person	NOUN	_	_	29	obl	_	_
+32	people	people	NOUN	_	_	29	obl	_	_
 33	;	;	PUNCT	_	_	35	punct	_	_
 34	thus	thus	ADV	_	_	38	advmod	_	_
 35	did	do	AUX	_	_	38	aux	_	_
 36	the	the	DET	_	_	37	det	_	_
-37	people	person	NOUN	_	_	38	nsubj	_	_
+37	people	people	NOUN	_	_	38	nsubj	_	_
 38	labor	labor	VERB	_	_	7	parataxis	_	_
 39	exceedingly	exceedingly	ADV	_	_	38	advmod	_	_
 40	to	to	PART	_	_	41	mark	_	_
@@ -13884,7 +13884,7 @@
 12	throne	throne	NOUN	_	_	8	conj	_	_
 13	in	in	ADP	_	_	15	case	_	_
 14	the	the	DET	_	_	15	det	_	_
-15	midst	middle	NOUN	_	_	12	nmod	_	_
+15	midst	midst	NOUN	_	_	12	nmod	_	_
 16	thereof	thereof	ADV	_	_	15	advmod	_	_
 17	,	,	PUNCT	_	_	24	punct	_	_
 18	all	all	DET	_	_	24	nsubj	_	_
@@ -13915,7 +13915,7 @@
 4	caused	cause	VERB	_	_	0	root	_	_
 5	that	that	SCONJ	_	_	9	mark	_	_
 6	his	his	PRON	_	_	7	nmod:poss	_	_
-7	workmen	workmen	NOUN	_	_	9	nsubj	_	_
+7	workmen	workman	NOUN	_	_	9	nsubj	_	_
 8	should	should	AUX	_	_	9	aux	_	_
 9	work	work	VERB	_	_	4	ccomp	_	_
 10	all	all	DET	_	_	11	det	_	_
@@ -14003,7 +14003,7 @@
 56	words	word	NOUN	_	_	52	obj	_	_
 57	to	to	ADP	_	_	59	case	_	_
 58	his	his	PRON	_	_	59	nmod:poss	_	_
-59	people	person	NOUN	_	_	52	obl	_	_
+59	people	people	NOUN	_	_	52	obl	_	_
 60	.	.	PUNCT	_	_	22	punct	_	_
 
 # sent_id = 294
@@ -14126,7 +14126,7 @@
 48	the	the	DET	_	_	49	det	_	_
 49	time	time	NOUN	_	_	41	obl	_	_
 50	they	they	PRON	_	_	51	nsubj	_	_
-51	fled	flead	VERB	_	_	49	acl:relcl	_	_
+51	fled	flee	VERB	_	_	49	acl:relcl	_	_
 52	out	out	ADP	_	_	55	case	_	_
 53	of	of	ADP	_	_	55	case	_	_
 54	the	the	DET	_	_	55	det	_	_
@@ -14139,7 +14139,7 @@
 61	do	do	VERB	_	_	3	conj	_	_
 62	with	with	ADP	_	_	64	case	_	_
 63	the	the	DET	_	_	64	det	_	_
-64	riches	rich	NOUN	_	_	61	obl	_	_
+64	riches	riches	NOUN	_	_	61	obl	_	_
 65	which	which	PRON	_	_	67	obj	_	_
 66	he	he	PRON	_	_	67	nsubj	_	_
 67	obtained	obtain	VERB	_	_	64	acl:relcl	_	_
@@ -14148,7 +14148,7 @@
 70	taxation	taxation	NOUN	_	_	67	obl	_	_
 71	of	of	ADP	_	_	73	case	_	_
 72	his	his	PRON	_	_	73	nmod:poss	_	_
-73	people	person	NOUN	_	_	70	nmod	_	_
+73	people	people	NOUN	_	_	70	nmod	_	_
 74	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 296
@@ -14165,7 +14165,7 @@
 10	heart	heart	NOUN	_	_	8	obj	_	_
 11	upon	upon	ADP	_	_	13	case	_	_
 12	his	his	PRON	_	_	13	nmod:poss	_	_
-13	riches	rich	NOUN	_	_	8	obl	_	_
+13	riches	riches	NOUN	_	_	8	obl	_	_
 14	,	,	PUNCT	_	_	17	punct	_	_
 15	and	and	CCONJ	_	_	17	cc	_	_
 16	he	he	PRON	_	_	17	nsubj	_	_
@@ -14217,7 +14217,7 @@
 18	built	build	VERB	_	_	3	conj	_	_
 19	wine	wine	NOUN	_	_	21	compound	_	_
 20	-	-	PUNCT	_	_	19	punct	_	_
-21	presses	presse	NOUN	_	_	18	obj	_	_
+21	presses	press	NOUN	_	_	18	obj	_	_
 22	,	,	PUNCT	_	_	24	punct	_	_
 23	and	and	CCONJ	_	_	24	cc	_	_
 24	made	make	VERB	_	_	18	conj	_	_
@@ -14237,7 +14237,7 @@
 38	and	and	CCONJ	_	_	41	cc	_	_
 39	also	also	ADV	_	_	41	advmod	_	_
 40	his	his	PRON	_	_	41	nmod:poss	_	_
-41	people	person	NOUN	_	_	32	conj	_	_
+41	people	people	NOUN	_	_	32	conj	_	_
 42	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 298
@@ -14256,7 +14256,7 @@
 12	in	in	ADP	_	_	11	compound:prt	_	_
 13	upon	upon	ADP	_	_	15	case	_	_
 14	his	his	PRON	_	_	15	nmod:poss	_	_
-15	people	person	NOUN	_	_	11	obl	_	_
+15	people	people	NOUN	_	_	11	obl	_	_
 16	,	,	PUNCT	_	_	19	punct	_	_
 17	upon	upon	ADP	_	_	19	case	_	_
 18	small	small	ADJ	_	_	19	amod	_	_
@@ -14515,7 +14515,7 @@
 52	say	say	VERB	_	_	48	conj	_	_
 53	unto	unto	ADP	_	_	55	case	_	_
 54	this	this	DET	_	_	55	det	_	_
-55	people	person	NOUN	_	_	52	obl	_	_
+55	people	people	NOUN	_	_	52	obl	_	_
 56	,	,	PUNCT	_	_	58	punct	_	_
 57	thus	thus	ADV	_	_	58	advmod	_	_
 58	saith	say	VERB	_	_	52	ccomp	_	_
@@ -14526,7 +14526,7 @@
 63	be	be	AUX	_	_	66	cop	_	_
 64	unto	unto	ADP	_	_	66	case	_	_
 65	this	this	DET	_	_	66	det	_	_
-66	people	person	NOUN	_	_	58	parataxis	_	_
+66	people	people	NOUN	_	_	58	parataxis	_	_
 67	,	,	PUNCT	_	_	71	punct	_	_
 68	for	for	SCONJ	_	_	71	mark	_	_
 69	I	I	PRON	_	_	71	nsubj	_	_
@@ -14637,7 +14637,7 @@
 27	iniquities	iniquity	NOUN	_	_	25	obj	_	_
 28	of	of	ADP	_	_	30	case	_	_
 29	my	my	PRON	_	_	30	nmod:poss	_	_
-30	people	person	NOUN	_	_	27	nmod	_	_
+30	people	people	NOUN	_	_	27	nmod	_	_
 31	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 305
@@ -14651,7 +14651,7 @@
 7	that	that	SCONJ	_	_	23	mark	_	_
 8	except	except	SCONJ	_	_	11	mark	_	_
 9	this	this	DET	_	_	10	det	_	_
-10	people	person	NOUN	_	_	11	nsubj	_	_
+10	people	people	NOUN	_	_	11	nsubj	_	_
 11	repent	repent	VERB	_	_	23	advcl	_	_
 12	and	and	CCONJ	_	_	13	cc	_	_
 13	turn	turn	VERB	_	_	11	conj	_	_
@@ -14835,7 +14835,7 @@
 13	spoken	speak	VERB	_	_	9	acl:relcl	_	_
 14	unto	unto	ADP	_	_	16	case	_	_
 15	the	the	DET	_	_	16	det	_	_
-16	people	person	NOUN	_	_	13	obl	_	_
+16	people	people	NOUN	_	_	13	obl	_	_
 17	,	,	PUNCT	_	_	6	punct	_	_
 18	he	he	PRON	_	_	21	nsubj	_	_
 19	was	be	AUX	_	_	21	cop	_	_
@@ -14857,7 +14857,7 @@
 6	I	I	PRON	_	_	12	nsubj:pass	_	_
 7	and	and	CCONJ	_	_	9	cc	_	_
 8	my	my	PRON	_	_	9	nmod:poss	_	_
-9	people	person	NOUN	_	_	6	conj	_	_
+9	people	people	NOUN	_	_	6	conj	_	_
 10	should	should	AUX	_	_	12	aux	_	_
 11	be	be	AUX	_	_	12	aux:pass	_	_
 12	judged	judge	VERB	_	_	1	advcl	_	_
@@ -14875,7 +14875,7 @@
 24	bring	bring	VERB	_	_	20	acl:relcl	_	_
 25	upon	upon	ADP	_	_	27	case	_	_
 26	my	my	PRON	_	_	27	nmod:poss	_	_
-27	people	person	NOUN	_	_	24	obl	_	_
+27	people	people	NOUN	_	_	24	obl	_	_
 28	such	such	ADJ	_	_	30	amod	_	_
 29	great	great	ADJ	_	_	30	amod	_	_
 30	affliction	affliction	NOUN	_	_	24	obj	_	_
@@ -14909,7 +14909,7 @@
 24	stir	stir	VERB	_	_	18	advcl	_	_
 25	up	up	ADP	_	_	24	compound:prt	_	_
 26	my	my	PRON	_	_	27	nmod:poss	_	_
-27	people	person	NOUN	_	_	24	obj	_	_
+27	people	people	NOUN	_	_	24	obj	_	_
 28	to	to	PART	_	_	29	mark	_	_
 29	anger	anger	VERB	_	_	24	advcl	_	_
 30	one	one	NUM	_	_	29	obj	_	_
@@ -14922,7 +14922,7 @@
 37	contentions	contention	NOUN	_	_	36	obj	_	_
 38	among	among	ADP	_	_	40	case	_	_
 39	my	my	PRON	_	_	40	nmod:poss	_	_
-40	people	person	NOUN	_	_	36	obl	_	_
+40	people	people	NOUN	_	_	36	obl	_	_
 41	;	;	PUNCT	_	_	45	punct	_	_
 42	therefore	therefore	ADV	_	_	45	advmod	_	_
 43	I	I	PRON	_	_	45	nsubj	_	_
@@ -14938,7 +14938,7 @@
 3	eyes	eye	NOUN	_	_	8	nsubj:pass	_	_
 4	of	of	ADP	_	_	6	case	_	_
 5	the	the	DET	_	_	6	det	_	_
-6	people	person	NOUN	_	_	3	nmod	_	_
+6	people	people	NOUN	_	_	3	nmod	_	_
 7	were	be	AUX	_	_	8	aux:pass	_	_
 8	blinded	blind	VERB	_	_	0	root	_	_
 9	;	;	PUNCT	_	_	12	punct	_	_
@@ -15048,7 +15048,7 @@
 15	unto	unto	ADP	_	_	18	case	_	_
 16	this	this	DET	_	_	18	det	_	_
 17	my	my	PRON	_	_	18	nmod:poss	_	_
-18	people	person	NOUN	_	_	14	obl	_	_
+18	people	people	NOUN	_	_	14	obl	_	_
 19	,	,	PUNCT	_	_	23	punct	_	_
 20	for	for	SCONJ	_	_	23	mark	_	_
 21	they	they	PRON	_	_	23	nsubj	_	_
@@ -15173,7 +15173,7 @@
 43	and	and	CCONJ	_	_	46	cc	_	_
 44	shall	shall	AUX	_	_	46	aux	_	_
 45	be	be	AUX	_	_	46	aux:pass	_	_
-46	slain	slain	VERB	_	_	22	conj	_	_
+46	slain	slay	VERB	_	_	22	conj	_	_
 47	;	;	PUNCT	_	_	48	punct	_	_
 48	and	and	CCONJ	_	_	67	cc	_	_
 49	the	the	DET	_	_	50	det	_	_
@@ -15250,7 +15250,7 @@
 10	smite	smite	VERB	_	_	6	ccomp	_	_
 11	this	this	DET	_	_	13	det	_	_
 12	my	my	PRON	_	_	13	nmod:poss	_	_
-13	people	person	NOUN	_	_	10	obj	_	_
+13	people	people	NOUN	_	_	10	obj	_	_
 14	with	with	ADP	_	_	16	case	_	_
 15	sore	sore	ADJ	_	_	16	amod	_	_
 16	afflictions	affliction	NOUN	_	_	10	obl	_	_
@@ -15444,7 +15444,7 @@
 59	abominations	abomination	NOUN	_	_	57	obj	_	_
 60	of	of	ADP	_	_	62	case	_	_
 61	this	this	DET	_	_	62	det	_	_
-62	people	person	NOUN	_	_	59	nmod	_	_
+62	people	people	NOUN	_	_	59	nmod	_	_
 63	to	to	ADP	_	_	65	case	_	_
 64	other	other	ADJ	_	_	65	amod	_	_
 65	nations	nation	NOUN	_	_	57	obl	_	_
@@ -15460,7 +15460,7 @@
 6	prophesy	prophesy	VERB	_	_	0	root	_	_
 7	against	against	ADP	_	_	9	case	_	_
 8	this	this	DET	_	_	9	det	_	_
-9	people	person	NOUN	_	_	6	obl	_	_
+9	people	people	NOUN	_	_	6	obl	_	_
 10	.	.	PUNCT	_	_	6	punct	_	_
 
 # sent_id = 326
@@ -15510,7 +15510,7 @@
 43	evil	evil	NOUN	_	_	42	obj	_	_
 44	concerning	concern	VERB	_	_	46	case	_	_
 45	thy	thy	PRON	_	_	46	nmod:poss	_	_
-46	people	person	NOUN	_	_	42	obl	_	_
+46	people	people	NOUN	_	_	42	obl	_	_
 47	,	,	PUNCT	_	_	49	punct	_	_
 48	and	and	CCONJ	_	_	49	cc	_	_
 49	saith	say	VERB	_	_	42	conj	_	_
@@ -15581,7 +15581,7 @@
 28	the	the	DET	_	_	29	det	_	_
 29	beasts	beast	NOUN	_	_	25	obl:agent	_	_
 30	and	and	CCONJ	_	_	31	cc	_	_
-31	trodden	trodd	VERB	_	_	25	conj	_	_
+31	trodden	tread	VERB	_	_	25	conj	_	_
 32	under	under	ADP	_	_	33	case	_	_
 33	foot	foot	NOUN	_	_	31	obl	_	_
 34	.	.	PUNCT	_	_	5	punct	_	_
@@ -15684,7 +15684,7 @@
 17	sins	sin	NOUN	_	_	21	obj	_	_
 18	have	have	AUX	_	_	21	aux	_	_
 19	thy	thy	PRON	_	_	20	nmod:poss	_	_
-20	people	person	NOUN	_	_	21	nsubj	_	_
+20	people	people	NOUN	_	_	21	nsubj	_	_
 21	committed	commit	VERB	_	_	12	conj	_	_
 22	,	,	PUNCT	_	_	27	punct	_	_
 23	that	that	SCONJ	_	_	27	mark	_	_
@@ -15723,7 +15723,7 @@
 18	,	,	PUNCT	_	_	14	punct	_	_
 19	hast	have	AUX	_	_	21	aux	_	_
 20	not	not	PART	_	_	21	advmod	_	_
-21	sinned	sinn	VERB	_	_	11	conj	_	_
+21	sinned	sin	VERB	_	_	11	conj	_	_
 22	;	;	PUNCT	_	_	28	punct	_	_
 23	therefore	therefore	ADV	_	_	28	advmod	_	_
 24	,	,	PUNCT	_	_	23	punct	_	_
@@ -15923,7 +15923,7 @@
 28	boldly	boldly	ADV	_	_	26	advmod	_	_
 29	,	,	PUNCT	_	_	31	punct	_	_
 30	and	and	CCONJ	_	_	31	cc	_	_
-31	withstood	withstood	VERB	_	_	26	conj	_	_
+31	withstood	withstand	VERB	_	_	26	conj	_	_
 32	all	all	DET	_	_	34	det:predet	_	_
 33	their	their	PRON	_	_	34	nmod:poss	_	_
 34	questions	question	NOUN	_	_	31	obj	_	_
@@ -16007,7 +16007,7 @@
 11	that	that	PRON	_	_	12	nsubj	_	_
 12	bringeth	bring	VERB	_	_	10	acl:relcl	_	_
 13	good	good	ADJ	_	_	14	amod	_	_
-14	tidings	tiding	NOUN	_	_	12	obj	_	_
+14	tidings	tidings	NOUN	_	_	12	obj	_	_
 15	;	;	PUNCT	_	_	17	punct	_	_
 16	that	that	PRON	_	_	17	nsubj	_	_
 17	publisheth	publish	VERB	_	_	12	conj	_	_
@@ -16016,7 +16016,7 @@
 20	that	that	PRON	_	_	21	nsubj	_	_
 21	bringeth	bring	VERB	_	_	12	conj	_	_
 22	good	good	ADJ	_	_	23	amod	_	_
-23	tidings	tiding	NOUN	_	_	21	obj	_	_
+23	tidings	tidings	NOUN	_	_	21	obj	_	_
 24	of	of	ADP	_	_	25	case	_	_
 25	good	good	NOUN	_	_	23	nmod	_	_
 26	;	;	PUNCT	_	_	28	punct	_	_
@@ -16037,7 +16037,7 @@
 # sent_id = 342
 # text = Thy watchmen shall lift up the voice; with the voice together shall they sing; for they shall see eye to eye when the Lord shall bring again Zion;
 1	Thy	thy	PRON	_	_	2	nmod:poss	_	_
-2	watchmen	watchmen	NOUN	_	_	4	nsubj	_	_
+2	watchmen	watchman	NOUN	_	_	4	nsubj	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	lift	lift	VERB	_	_	0	root	_	_
 5	up	up	ADP	_	_	4	compound:prt	_	_
@@ -16089,7 +16089,7 @@
 17	hath	have	AUX	_	_	18	aux	_	_
 18	comforted	comfort	VERB	_	_	6	advcl	_	_
 19	his	his	PRON	_	_	20	nmod:poss	_	_
-20	people	person	NOUN	_	_	18	obj	_	_
+20	people	people	NOUN	_	_	18	obj	_	_
 21	,	,	PUNCT	_	_	18	punct	_	_
 22	he	he	PRON	_	_	24	nsubj	_	_
 23	hath	have	AUX	_	_	24	aux	_	_
@@ -16152,7 +16152,7 @@
 7	to	to	PART	_	_	8	mark	_	_
 8	teach	teach	VERB	_	_	6	xcomp	_	_
 9	this	this	DET	_	_	10	det	_	_
-10	people	person	NOUN	_	_	8	obj	_	_
+10	people	people	NOUN	_	_	8	obj	_	_
 11	,	,	PUNCT	_	_	14	punct	_	_
 12	and	and	CCONJ	_	_	14	cc	_	_
 13	to	to	PART	_	_	14	mark	_	_
@@ -16246,7 +16246,7 @@
 4	teach	teach	VERB	_	_	0	root	_	_
 5	ye	ye	PRON	_	_	4	nsubj	_	_
 6	this	this	DET	_	_	7	det	_	_
-7	people	person	NOUN	_	_	4	iobj	_	_
+7	people	people	NOUN	_	_	4	iobj	_	_
 8	?	?	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 350
@@ -16296,7 +16296,7 @@
 5	your	your	PRON	_	_	6	nmod:poss	_	_
 6	hearts	heart	NOUN	_	_	4	obj	_	_
 7	upon	upon	ADP	_	_	8	case	_	_
-8	riches	rich	NOUN	_	_	4	obl	_	_
+8	riches	riches	NOUN	_	_	4	obl	_	_
 9	?	?	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 353
@@ -16318,7 +16318,7 @@
 15	and	and	CCONJ	_	_	16	cc	_	_
 16	cause	cause	VERB	_	_	4	conj	_	_
 17	this	this	DET	_	_	18	det	_	_
-18	people	person	NOUN	_	_	16	obj	_	_
+18	people	people	NOUN	_	_	16	obj	_	_
 19	to	to	PART	_	_	20	mark	_	_
 20	commit	commit	VERB	_	_	16	xcomp	_	_
 21	sin	sin	NOUN	_	_	20	obj	_	_
@@ -16335,7 +16335,7 @@
 32	prophesy	prophesy	VERB	_	_	29	xcomp	_	_
 33	against	against	ADP	_	_	35	case	_	_
 34	this	this	DET	_	_	35	det	_	_
-35	people	person	NOUN	_	_	32	obl	_	_
+35	people	people	NOUN	_	_	32	obl	_	_
 36	,	,	PUNCT	_	_	37	punct	_	_
 37	yea	yea	INTJ	_	_	42	discourse	_	_
 38	,	,	PUNCT	_	_	37	punct	_	_
@@ -16345,7 +16345,7 @@
 42	evil	evil	NOUN	_	_	32	obj	_	_
 43	against	against	ADP	_	_	45	case	_	_
 44	this	this	DET	_	_	45	det	_	_
-45	people	person	NOUN	_	_	42	nmod	_	_
+45	people	people	NOUN	_	_	42	nmod	_	_
 46	?	?	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 354
@@ -16614,7 +16614,7 @@
 3	ye	ye	PRON	_	_	4	nsubj	_	_
 4	taught	teach	VERB	_	_	0	root	_	_
 5	this	this	DET	_	_	6	det	_	_
-6	people	person	NOUN	_	_	4	iobj	_	_
+6	people	people	NOUN	_	_	4	iobj	_	_
 7	that	that	SCONJ	_	_	10	mark	_	_
 8	they	they	PRON	_	_	10	nsubj	_	_
 9	should	should	AUX	_	_	10	aux	_	_
@@ -16700,7 +16700,7 @@
 13	;	;	PUNCT	_	_	16	punct	_	_
 14	but	but	CCONJ	_	_	16	cc	_	_
 15	he	he	PRON	_	_	16	nsubj	_	_
-16	withstood	withstood	VERB	_	_	3	conj	_	_
+16	withstood	withstand	VERB	_	_	3	conj	_	_
 17	them	they	PRON	_	_	16	obj	_	_
 18	,	,	PUNCT	_	_	20	punct	_	_
 19	and	and	CCONJ	_	_	20	cc	_	_
@@ -16840,7 +16840,7 @@
 11	words	word	NOUN	_	_	9	obj	_	_
 12	that	that	SCONJ	_	_	20	mark	_	_
 13	the	the	DET	_	_	14	det	_	_
-14	people	person	NOUN	_	_	20	nsubj	_	_
+14	people	people	NOUN	_	_	20	nsubj	_	_
 15	of	of	ADP	_	_	16	case	_	_
 16	king	king	NOUN	_	_	14	nmod	_	_
 17	Noah	Noah	PROPN	_	_	16	flat	_	_
@@ -17503,7 +17503,7 @@
 2	ye	ye	PRON	_	_	3	nsubj	_	_
 3	taught	teach	VERB	_	_	0	root	_	_
 4	this	this	DET	_	_	5	det	_	_
-5	people	person	NOUN	_	_	3	iobj	_	_
+5	people	people	NOUN	_	_	3	iobj	_	_
 6	that	that	SCONJ	_	_	9	mark	_	_
 7	they	they	PRON	_	_	9	nsubj	_	_
 8	should	should	AUX	_	_	9	aux	_	_
@@ -17550,7 +17550,7 @@
 26	evil	evil	NOUN	_	_	25	obj	_	_
 27	concerning	concern	VERB	_	_	29	case	_	_
 28	this	this	DET	_	_	29	det	_	_
-29	people	person	NOUN	_	_	25	obl	_	_
+29	people	people	NOUN	_	_	25	obl	_	_
 30	.	.	PUNCT	_	_	2	punct	_	_
 
 # sent_id = 402
@@ -17657,7 +17657,7 @@
 36	iniquities	iniquity	NOUN	_	_	34	conj	_	_
 37	of	of	ADP	_	_	39	case	_	_
 38	his	his	PRON	_	_	39	nmod:poss	_	_
-39	people	person	NOUN	_	_	34	nmod	_	_
+39	people	people	NOUN	_	_	34	nmod	_	_
 40	,	,	PUNCT	_	_	45	punct	_	_
 41	that	that	SCONJ	_	_	45	mark	_	_
 42	they	they	PRON	_	_	45	nsubj	_	_
@@ -17710,7 +17710,7 @@
 34	were	be	AUX	_	_	37	cop	_	_
 35	a	a	DET	_	_	37	det	_	_
 36	stiffnecked	stiffnecked	ADJ	_	_	37	amod	_	_
-37	people	person	NOUN	_	_	14	advcl	_	_
+37	people	people	NOUN	_	_	14	advcl	_	_
 38	,	,	PUNCT	_	_	39	punct	_	_
 39	quick	quick	ADJ	_	_	37	conj	_	_
 40	to	to	PART	_	_	41	mark	_	_
@@ -17881,7 +17881,7 @@
 20	should	should	AUX	_	_	21	aux	_	_
 21	redeem	redeem	VERB	_	_	12	conj	_	_
 22	his	his	PRON	_	_	23	nmod:poss	_	_
-23	people	person	NOUN	_	_	21	obj	_	_
+23	people	people	NOUN	_	_	21	obj	_	_
 24	?	?	PUNCT	_	_	7	punct	_	_
 
 # sent_id = 411
@@ -18081,7 +18081,7 @@
 12	sorrows	sorrow	NOUN	_	_	10	nmod	_	_
 13	,	,	PUNCT	_	_	15	punct	_	_
 14	and	and	CCONJ	_	_	15	cc	_	_
-15	acquainted	acquainted	VERB	_	_	3	conj	_	_
+15	acquainted	acquaint	VERB	_	_	3	conj	_	_
 16	with	with	ADP	_	_	17	case	_	_
 17	grief	grief	NOUN	_	_	15	obl	_	_
 18	;	;	PUNCT	_	_	21	punct	_	_
@@ -18112,7 +18112,7 @@
 1	Surely	surely	ADV	_	_	4	advmod	_	_
 2	he	he	PRON	_	_	4	nsubj	_	_
 3	has	have	AUX	_	_	4	aux	_	_
-4	borne	borne	VERB	_	_	0	root	_	_
+4	borne	bear	VERB	_	_	0	root	_	_
 5	our	our	PRON	_	_	6	nmod:poss	_	_
 6	griefs	grief	NOUN	_	_	4	obj	_	_
 7	,	,	PUNCT	_	_	9	punct	_	_
@@ -18168,7 +18168,7 @@
 28	stripes	stripe	NOUN	_	_	31	obl	_	_
 29	we	we	PRON	_	_	31	nsubj:pass	_	_
 30	are	be	AUX	_	_	31	aux:pass	_	_
-31	healed	healed	VERB	_	_	4	conj	_	_
+31	healed	heal	VERB	_	_	4	conj	_	_
 32	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 419
@@ -18288,7 +18288,7 @@
 32	transgressions	transgression	NOUN	_	_	38	obl	_	_
 33	of	of	ADP	_	_	35	case	_	_
 34	my	my	PRON	_	_	35	nmod:poss	_	_
-35	people	person	NOUN	_	_	32	nmod	_	_
+35	people	people	NOUN	_	_	32	nmod	_	_
 36	was	be	AUX	_	_	38	cop	_	_
 37	he	he	PRON	_	_	38	nsubj	_	_
 38	stricken	stricken	ADJ	_	_	20	parataxis	_	_
@@ -18333,7 +18333,7 @@
 # text = Yet it pleased the Lord to bruise him; he hath put him to grief; when thou shalt make his soul an offering for sin he shall see his seed, he shall prolong his days, and the pleasure of the Lord shall prosper in his hand.
 1	Yet	yet	CCONJ	_	_	3	cc	_	_
 2	it	it	PRON	_	_	3	expl	_	_
-3	pleased	pleased	VERB	_	_	0	root	_	_
+3	pleased	please	VERB	_	_	0	root	_	_
 4	the	the	DET	_	_	5	det	_	_
 5	Lord	Lord	PROPN	_	_	3	obj	_	_
 6	to	to	PART	_	_	7	mark	_	_
@@ -18504,7 +18504,7 @@
 27	shall	shall	AUX	_	_	28	aux	_	_
 28	redeem	redeem	VERB	_	_	18	conj	_	_
 29	his	his	PRON	_	_	30	nmod:poss	_	_
-30	people	person	NOUN	_	_	28	obj	_	_
+30	people	people	NOUN	_	_	28	obj	_	_
 31	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 427
@@ -18648,7 +18648,7 @@
 47	disowned	disown	VERB	_	_	37	conj	_	_
 48	by	by	ADP	_	_	50	case	_	_
 49	his	his	PRON	_	_	50	nmod:poss	_	_
-50	people	person	NOUN	_	_	47	obl:agent	_	_
+50	people	people	NOUN	_	_	47	obl:agent	_	_
 51	.	.	PUNCT	_	_	5	punct	_	_
 
 # sent_id = 431
@@ -18712,7 +18712,7 @@
 10	crucified	crucify	VERB	_	_	8	conj	_	_
 11	,	,	PUNCT	_	_	13	punct	_	_
 12	and	and	CCONJ	_	_	13	cc	_	_
-13	slain	slain	VERB	_	_	8	conj	_	_
+13	slain	slay	VERB	_	_	8	conj	_	_
 14	,	,	PUNCT	_	_	17	punct	_	_
 15	the	the	DET	_	_	16	det	_	_
 16	flesh	flesh	NOUN	_	_	17	nsubj	_	_
@@ -18948,7 +18948,7 @@
 54	would	would	AUX	_	_	55	aux	_	_
 55	redeem	redeem	VERB	_	_	50	ccomp	_	_
 56	his	his	PRON	_	_	57	nmod:poss	_	_
-57	people	person	NOUN	_	_	55	obj	_	_
+57	people	people	NOUN	_	_	55	obj	_	_
 58	,	,	PUNCT	_	_	61	punct	_	_
 59	and	and	CCONJ	_	_	61	cc	_	_
 60	have	have	AUX	_	_	61	aux	_	_
@@ -18997,7 +18997,7 @@
 6	sins	sin	NOUN	_	_	9	obj	_	_
 7	he	he	PRON	_	_	9	nsubj	_	_
 8	has	have	AUX	_	_	9	aux	_	_
-9	borne	borne	VERB	_	_	4	acl:relcl	_	_
+9	borne	bear	VERB	_	_	4	acl:relcl	_	_
 10	;	;	PUNCT	_	_	18	punct	_	_
 11	these	this	PRON	_	_	13	nsubj	_	_
 12	are	be	AUX	_	_	13	cop	_	_
@@ -19096,7 +19096,7 @@
 11	have	have	AUX	_	_	12	aux	_	_
 12	brought	bring	VERB	_	_	7	conj	_	_
 13	good	good	ADJ	_	_	14	amod	_	_
-14	tidings	tiding	NOUN	_	_	12	obj	_	_
+14	tidings	tidings	NOUN	_	_	12	obj	_	_
 15	of	of	ADP	_	_	16	case	_	_
 16	good	good	ADJ	_	_	14	nmod	_	_
 17	,	,	PUNCT	_	_	20	punct	_	_
@@ -19215,7 +19215,7 @@
 13	that	that	PRON	_	_	14	nsubj	_	_
 14	bringeth	bring	VERB	_	_	12	acl:relcl	_	_
 15	good	good	ADJ	_	_	16	amod	_	_
-16	tidings	tiding	NOUN	_	_	14	obj	_	_
+16	tidings	tidings	NOUN	_	_	14	obj	_	_
 17	,	,	PUNCT	_	_	21	punct	_	_
 18	that	that	PRON	_	_	21	nsubj	_	_
 19	is	be	AUX	_	_	21	cop	_	_
@@ -19234,7 +19234,7 @@
 32	has	have	AUX	_	_	33	aux	_	_
 33	redeemed	redeem	VERB	_	_	29	acl:relcl	_	_
 34	his	his	PRON	_	_	35	nmod:poss	_	_
-35	people	person	NOUN	_	_	33	obj	_	_
+35	people	people	NOUN	_	_	33	obj	_	_
 36	;	;	PUNCT	_	_	37	punct	_	_
 37	yea	yea	INTJ	_	_	39	discourse	_	_
 38	,	,	PUNCT	_	_	37	punct	_	_
@@ -19245,7 +19245,7 @@
 43	salvation	salvation	NOUN	_	_	42	obj	_	_
 44	unto	unto	ADP	_	_	46	case	_	_
 45	his	his	PRON	_	_	46	nmod:poss	_	_
-46	people	person	NOUN	_	_	42	obl	_	_
+46	people	people	NOUN	_	_	42	obl	_	_
 47	;	;	PUNCT	_	_	10	punct	_	_
 
 # sent_id = 450
@@ -19263,7 +19263,7 @@
 11	made	make	VERB	_	_	7	acl:relcl	_	_
 12	for	for	ADP	_	_	14	case	_	_
 13	his	his	PRON	_	_	14	nmod:poss	_	_
-14	people	person	NOUN	_	_	11	obl	_	_
+14	people	people	NOUN	_	_	11	obl	_	_
 15	,	,	PUNCT	_	_	18	punct	_	_
 16	which	which	PRON	_	_	18	nsubj:pass	_	_
 17	was	be	AUX	_	_	18	aux:pass	_	_
@@ -19598,7 +19598,7 @@
 51	that	that	PRON	_	_	54	nsubj	_	_
 52	have	have	AUX	_	_	54	aux	_	_
 53	wilfully	wilfully	ADV	_	_	54	advmod	_	_
-54	rebelled	rebell	VERB	_	_	38	acl:relcl	_	_
+54	rebelled	rebel	VERB	_	_	38	acl:relcl	_	_
 55	against	against	ADP	_	_	56	case	_	_
 56	God	God	PROPN	_	_	54	obl	_	_
 57	,	,	PUNCT	_	_	60	punct	_	_
@@ -19716,7 +19716,7 @@
 27	tongue	tongue	NOUN	_	_	23	conj	_	_
 28	,	,	PUNCT	_	_	30	punct	_	_
 29	and	and	CCONJ	_	_	30	cc	_	_
-30	people	person	NOUN	_	_	23	conj	_	_
+30	people	people	NOUN	_	_	23	conj	_	_
 31	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 462
@@ -19726,7 +19726,7 @@
 3	Lord	Lord	PROPN	_	_	8	vocative	_	_
 4	,	,	PUNCT	_	_	3	punct	_	_
 5	thy	thy	PRON	_	_	6	nmod:poss	_	_
-6	watchmen	watchmen	NOUN	_	_	8	nsubj	_	_
+6	watchmen	watchman	NOUN	_	_	8	nsubj	_	_
 7	shall	shall	AUX	_	_	8	aux	_	_
 8	lift	lift	VERB	_	_	0	root	_	_
 9	up	up	ADP	_	_	8	compound:prt	_	_
@@ -19780,7 +19780,7 @@
 18	hath	have	AUX	_	_	19	aux	_	_
 19	comforted	comfort	VERB	_	_	1	advcl	_	_
 20	his	his	PRON	_	_	21	nmod:poss	_	_
-21	people	person	NOUN	_	_	19	obj	_	_
+21	people	people	NOUN	_	_	19	obj	_	_
 22	,	,	PUNCT	_	_	19	punct	_	_
 23	he	he	PRON	_	_	25	nsubj	_	_
 24	hath	have	AUX	_	_	25	aux	_	_
@@ -19872,7 +19872,7 @@
 21	tongue	tongue	NOUN	_	_	17	conj	_	_
 22	,	,	PUNCT	_	_	26	punct	_	_
 23	and	and	CCONJ	_	_	24	cc	_	_
-24	people	person	NOUN	_	_	17	conj	_	_
+24	people	people	NOUN	_	_	17	conj	_	_
 25	shall	shall	AUX	_	_	26	aux	_	_
 26	see	see	VERB	_	_	8	conj	_	_
 27	eye	eye	NOUN	_	_	26	obj	_	_
@@ -20030,7 +20030,7 @@
 20	God	God	PROPN	_	_	21	nsubj	_	_
 21	redeemed	redeem	VERB	_	_	16	csubj	_	_
 22	his	his	PRON	_	_	23	nmod:poss	_	_
-23	people	person	NOUN	_	_	21	obj	_	_
+23	people	people	NOUN	_	_	21	obj	_	_
 24	from	from	ADP	_	_	29	case	_	_
 25	their	their	PRON	_	_	29	nmod:poss	_	_
 26	lost	lose	VERB	_	_	29	amod	_	_
@@ -20669,7 +20669,7 @@
 # text = But he fled from before them and hid himself that they found him not.
 1	But	but	CCONJ	_	_	3	cc	_	_
 2	he	he	PRON	_	_	3	nsubj	_	_
-3	fled	flead	VERB	_	_	0	root	_	_
+3	fled	flee	VERB	_	_	0	root	_	_
 4	from	from	ADP	_	_	6	case	_	_
 5	before	before	ADP	_	_	6	case	_	_
 6	them	they	PRON	_	_	3	obl	_	_
@@ -20832,7 +20832,7 @@
 42	me	I	PRON	_	_	39	obl	_	_
 43	and	and	CCONJ	_	_	45	cc	_	_
 44	my	my	PRON	_	_	45	nmod:poss	_	_
-45	people	person	NOUN	_	_	42	conj	_	_
+45	people	people	NOUN	_	_	42	conj	_	_
 46	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 493
@@ -20862,7 +20862,7 @@
 23	you	you	PRON	_	_	21	obl	_	_
 24	concerning	concern	VERB	_	_	26	case	_	_
 25	this	this	DET	_	_	26	det	_	_
-26	people	person	NOUN	_	_	21	obl	_	_
+26	people	people	NOUN	_	_	21	obl	_	_
 27	,	,	PUNCT	_	_	31	punct	_	_
 28	for	for	SCONJ	_	_	31	mark	_	_
 29	they	they	PRON	_	_	31	nsubj	_	_
@@ -21018,7 +21018,7 @@
 2	the	the	DET	_	_	3	det	_	_
 3	king	king	NOUN	_	_	5	nsubj:pass	_	_
 4	was	be	AUX	_	_	5	aux:pass	_	_
-5	stirred	stirr	VERB	_	_	0	root	_	_
+5	stirred	stir	VERB	_	_	0	root	_	_
 6	up	up	ADP	_	_	5	compound:prt	_	_
 7	in	in	ADP	_	_	8	case	_	_
 8	anger	anger	NOUN	_	_	5	obl	_	_
@@ -21034,7 +21034,7 @@
 18	he	he	PRON	_	_	21	nsubj:pass	_	_
 19	might	might	AUX	_	_	21	aux	_	_
 20	be	be	AUX	_	_	21	aux:pass	_	_
-21	slain	slain	VERB	_	_	14	advcl	_	_
+21	slain	slay	VERB	_	_	14	advcl	_	_
 22	.	.	PUNCT	_	_	5	punct	_	_
 
 # sent_id = 500
@@ -21188,7 +21188,7 @@
 17	scattered	scatter	VERB	_	_	15	conj	_	_
 18	to	to	ADV	_	_	17	advmod	_	_
 19	and	and	CCONJ	_	_	20	cc	_	_
-20	fro	for	ADV	_	_	18	conj	_	_
+20	fro	fro	ADV	_	_	18	conj	_	_
 21	,	,	PUNCT	_	_	28	punct	_	_
 22	even	even	ADV	_	_	28	advmod	_	_
 23	as	as	SCONJ	_	_	28	mark	_	_
@@ -21256,7 +21256,7 @@
 7	that	that	PRON	_	_	8	nsubj	_	_
 8	destroy	destroy	VERB	_	_	6	acl:relcl	_	_
 9	his	his	PRON	_	_	10	nmod:poss	_	_
-10	people	person	NOUN	_	_	8	obj	_	_
+10	people	people	NOUN	_	_	8	obj	_	_
 11	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 507
@@ -21333,7 +21333,7 @@
 10	,	,	PUNCT	_	_	13	punct	_	_
 11	who	who	PRON	_	_	13	nsubj	_	_
 12	had	have	AUX	_	_	13	aux	_	_
-13	fled	flead	VERB	_	_	9	acl:relcl	_	_
+13	fled	flee	VERB	_	_	9	acl:relcl	_	_
 14	from	from	ADP	_	_	16	case	_	_
 15	the	the	DET	_	_	16	det	_	_
 16	servants	servant	NOUN	_	_	13	obl	_	_
@@ -21354,7 +21354,7 @@
 31	privately	privately	ADV	_	_	29	advmod	_	_
 32	among	among	ADP	_	_	34	case	_	_
 33	the	the	DET	_	_	34	det	_	_
-34	people	person	NOUN	_	_	29	obl	_	_
+34	people	people	NOUN	_	_	29	obl	_	_
 35	,	,	PUNCT	_	_	37	punct	_	_
 36	and	and	CCONJ	_	_	37	cc	_	_
 37	began	begin	VERB	_	_	21	conj	_	_
@@ -21392,7 +21392,7 @@
 21	redemption	redemption	NOUN	_	_	14	conj	_	_
 22	of	of	ADP	_	_	24	case	_	_
 23	the	the	DET	_	_	24	det	_	_
-24	people	person	NOUN	_	_	21	nmod	_	_
+24	people	people	NOUN	_	_	21	nmod	_	_
 25	,	,	PUNCT	_	_	30	punct	_	_
 26	which	which	PRON	_	_	30	nsubj:pass	_	_
 27	was	be	AUX	_	_	30	aux	_	_
@@ -21713,7 +21713,7 @@
 44	be	be	AUX	_	_	45	aux:pass	_	_
 45	called	call	VERB	_	_	35	conj	_	_
 46	his	his	PRON	_	_	47	nmod:poss	_	_
-47	people	person	NOUN	_	_	45	xcomp	_	_
+47	people	people	NOUN	_	_	45	xcomp	_	_
 48	,	,	PUNCT	_	_	51	punct	_	_
 49	and	and	CCONJ	_	_	51	cc	_	_
 50	are	be	AUX	_	_	51	cop	_	_
@@ -21887,14 +21887,14 @@
 2	now	now	ADV	_	_	12	advmod	_	_
 3	when	when	ADV	_	_	7	advmod	_	_
 4	the	the	DET	_	_	5	det	_	_
-5	people	person	NOUN	_	_	7	nsubj	_	_
+5	people	people	NOUN	_	_	7	nsubj	_	_
 6	had	have	AUX	_	_	7	aux	_	_
 7	heard	hear	VERB	_	_	12	advcl	_	_
 8	these	this	DET	_	_	9	det	_	_
 9	words	word	NOUN	_	_	7	obj	_	_
 10	,	,	PUNCT	_	_	7	punct	_	_
 11	they	they	PRON	_	_	12	nsubj	_	_
-12	clapped	clapp	VERB	_	_	0	root	_	_
+12	clapped	clap	VERB	_	_	0	root	_	_
 13	their	their	PRON	_	_	14	nmod:poss	_	_
 14	hands	hand	NOUN	_	_	12	obj	_	_
 15	for	for	ADP	_	_	16	case	_	_
@@ -22363,7 +22363,7 @@
 23	had	have	AUX	_	_	24	aux	_	_
 24	redeemed	redeem	VERB	_	_	20	acl:relcl	_	_
 25	his	his	PRON	_	_	26	nmod:poss	_	_
-26	people	person	NOUN	_	_	24	obj	_	_
+26	people	people	NOUN	_	_	24	obj	_	_
 27	.	.	PUNCT	_	_	5	punct	_	_
 
 # sent_id = 535
@@ -22519,7 +22519,7 @@
 19	to	to	PART	_	_	20	mark	_	_
 20	teach	teach	VERB	_	_	16	advcl	_	_
 21	the	the	DET	_	_	22	det	_	_
-22	people	person	NOUN	_	_	20	obj	_	_
+22	people	people	NOUN	_	_	20	obj	_	_
 23	,	,	PUNCT	_	_	26	punct	_	_
 24	and	and	CCONJ	_	_	26	cc	_	_
 25	to	to	PART	_	_	26	mark	_	_
@@ -22558,7 +22558,7 @@
 7	depend	depend	VERB	_	_	0	root	_	_
 8	upon	upon	ADP	_	_	10	case	_	_
 9	the	the	DET	_	_	10	det	_	_
-10	people	person	NOUN	_	_	7	obl	_	_
+10	people	people	NOUN	_	_	7	obl	_	_
 11	for	for	ADP	_	_	13	case	_	_
 12	their	their	PRON	_	_	13	nmod:poss	_	_
 13	support	support	NOUN	_	_	7	obl	_	_
@@ -22611,7 +22611,7 @@
 4	commanded	command	VERB	_	_	0	root	_	_
 5	that	that	SCONJ	_	_	12	mark	_	_
 6	the	the	DET	_	_	7	det	_	_
-7	people	person	NOUN	_	_	12	nsubj	_	_
+7	people	people	NOUN	_	_	12	nsubj	_	_
 8	of	of	ADP	_	_	10	case	_	_
 9	the	the	DET	_	_	10	det	_	_
 10	church	church	NOUN	_	_	7	nmod	_	_
@@ -22882,7 +22882,7 @@
 15	movement	movement	NOUN	_	_	13	obj	_	_
 16	among	among	ADP	_	_	18	case	_	_
 17	the	the	DET	_	_	18	det	_	_
-18	people	person	NOUN	_	_	15	nmod	_	_
+18	people	people	NOUN	_	_	15	nmod	_	_
 19	,	,	PUNCT	_	_	10	punct	_	_
 20	sent	send	VERB	_	_	7	ccomp	_	_
 21	his	his	PRON	_	_	22	nmod:poss	_	_
@@ -22932,7 +22932,7 @@
 9	stirring	stir	VERB	_	_	5	ccomp	_	_
 10	up	up	ADP	_	_	9	compound:prt	_	_
 11	the	the	DET	_	_	12	det	_	_
-12	people	person	NOUN	_	_	9	obj	_	_
+12	people	people	NOUN	_	_	9	obj	_	_
 13	to	to	ADP	_	_	14	case	_	_
 14	rebellion	rebellion	NOUN	_	_	9	obl	_	_
 15	against	against	ADP	_	_	16	case	_	_
@@ -22959,7 +22959,7 @@
 7	Alma	Alma	PROPN	_	_	15	nsubj:pass	_	_
 8	and	and	CCONJ	_	_	10	cc	_	_
 9	the	the	DET	_	_	10	det	_	_
-10	people	person	NOUN	_	_	7	conj	_	_
+10	people	people	NOUN	_	_	7	conj	_	_
 11	of	of	ADP	_	_	13	case	_	_
 12	the	the	DET	_	_	13	det	_	_
 13	Lord	Lord	PROPN	_	_	10	nmod	_	_
@@ -23025,7 +23025,7 @@
 17	vain	vain	NOUN	_	_	15	obl	_	_
 18	for	for	ADP	_	_	20	case	_	_
 19	the	the	DET	_	_	20	det	_	_
-20	people	person	NOUN	_	_	15	obl	_	_
+20	people	people	NOUN	_	_	15	obl	_	_
 21	of	of	ADP	_	_	23	case	_	_
 22	the	the	DET	_	_	23	det	_	_
 23	Lord	Lord	PROPN	_	_	20	nmod	_	_
@@ -23061,7 +23061,7 @@
 26	remainder	remainder	NOUN	_	_	23	nmod	_	_
 27	of	of	ADP	_	_	29	case	_	_
 28	the	the	DET	_	_	29	det	_	_
-29	people	person	NOUN	_	_	26	nmod	_	_
+29	people	people	NOUN	_	_	26	nmod	_	_
 30	.	.	PUNCT	_	_	11	punct	_	_
 
 # sent_id = 554
@@ -23126,7 +23126,7 @@
 31	sword	sword	NOUN	_	_	29	obj	_	_
 32	,	,	PUNCT	_	_	34	punct	_	_
 33	and	and	CCONJ	_	_	34	cc	_	_
-34	swore	swore	VERB	_	_	29	conj	_	_
+34	swore	swear	VERB	_	_	29	conj	_	_
 35	in	in	ADP	_	_	37	case	_	_
 36	his	his	PRON	_	_	37	nmod:poss	_	_
 37	wrath	wrath	NOUN	_	_	34	obl	_	_
@@ -23166,7 +23166,7 @@
 24	him	he	PRON	_	_	23	obj	_	_
 25	,	,	PUNCT	_	_	17	punct	_	_
 26	he	he	PRON	_	_	27	nsubj	_	_
-27	fled	flead	VERB	_	_	3	conj	_	_
+27	fled	flee	VERB	_	_	3	conj	_	_
 28	and	and	CCONJ	_	_	29	cc	_	_
 29	ran	run	VERB	_	_	27	conj	_	_
 30	and	and	CCONJ	_	_	31	cc	_	_
@@ -23273,7 +23273,7 @@
 37	will	will	AUX	_	_	38	aux	_	_
 38	destroy	destroy	VERB	_	_	31	parataxis	_	_
 39	my	my	PRON	_	_	40	nmod:poss	_	_
-40	people	person	NOUN	_	_	38	obj	_	_
+40	people	people	NOUN	_	_	38	obj	_	_
 41	.	.	PUNCT	_	_	5	punct	_	_
 
 # sent_id = 559
@@ -23289,7 +23289,7 @@
 9	concerned	concerned	ADJ	_	_	0	root	_	_
 10	about	about	ADP	_	_	12	case	_	_
 11	his	his	PRON	_	_	12	nmod:poss	_	_
-12	people	person	NOUN	_	_	9	obl	_	_
+12	people	people	NOUN	_	_	9	obl	_	_
 13	as	as	SCONJ	_	_	19	mark	_	_
 14	he	he	PRON	_	_	19	nsubj	_	_
 15	was	be	AUX	_	_	19	cop	_	_
@@ -23314,7 +23314,7 @@
 3	king	king	NOUN	_	_	4	nsubj	_	_
 4	commanded	command	VERB	_	_	0	root	_	_
 5	the	the	DET	_	_	6	det	_	_
-6	people	person	NOUN	_	_	4	obj	_	_
+6	people	people	NOUN	_	_	4	obj	_	_
 7	that	that	SCONJ	_	_	10	mark	_	_
 8	they	they	PRON	_	_	10	nsubj	_	_
 9	should	should	AUX	_	_	10	aux	_	_
@@ -23438,7 +23438,7 @@
 8	their	their	PRON	_	_	9	nmod:poss	_	_
 9	children	child	NOUN	_	_	6	conj	_	_
 10	and	and	CCONJ	_	_	11	cc	_	_
-11	fled	flead	VERB	_	_	4	conj	_	_
+11	fled	flee	VERB	_	_	4	conj	_	_
 12	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 565
@@ -23708,7 +23708,7 @@
 7	they	they	PRON	_	_	8	nsubj	_	_
 8	met	meet	VERB	_	_	5	ccomp	_	_
 9	the	the	DET	_	_	10	det	_	_
-10	people	person	NOUN	_	_	8	obj	_	_
+10	people	people	NOUN	_	_	8	obj	_	_
 11	in	in	ADP	_	_	13	case	_	_
 12	the	the	DET	_	_	13	det	_	_
 13	wilderness	wilderness	NOUN	_	_	8	obl	_	_
@@ -23749,7 +23749,7 @@
 23	their	their	PRON	_	_	24	nmod:poss	_	_
 24	children	child	NOUN	_	_	21	conj	_	_
 25	were	be	AUX	_	_	26	aux:pass	_	_
-26	slain	slain	VERB	_	_	40	advcl	_	_
+26	slain	slay	VERB	_	_	40	advcl	_	_
 27	,	,	PUNCT	_	_	30	punct	_	_
 28	and	and	CCONJ	_	_	30	cc	_	_
 29	also	also	ADV	_	_	30	advmod	_	_
@@ -23827,7 +23827,7 @@
 15	,	,	PUNCT	_	_	18	punct	_	_
 16	and	and	CCONJ	_	_	18	cc	_	_
 17	they	they	PRON	_	_	18	nsubj	_	_
-18	fled	flead	VERB	_	_	4	conj	_	_
+18	fled	flee	VERB	_	_	4	conj	_	_
 19	before	before	ADP	_	_	20	case	_	_
 20	them	they	PRON	_	_	18	obl	_	_
 21	.	.	PUNCT	_	_	4	punct	_	_
@@ -23912,7 +23912,7 @@
 # text = And the people told the men of Gideon that they had slain the king, and his priests had fled from them farther into the wilderness.
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	the	the	DET	_	_	3	det	_	_
-3	people	person	NOUN	_	_	4	nsubj	_	_
+3	people	people	NOUN	_	_	4	nsubj	_	_
 4	told	tell	VERB	_	_	0	root	_	_
 5	the	the	DET	_	_	6	det	_	_
 6	men	man	NOUN	_	_	4	iobj	_	_
@@ -23921,7 +23921,7 @@
 9	that	that	SCONJ	_	_	12	mark	_	_
 10	they	they	PRON	_	_	12	nsubj	_	_
 11	had	have	AUX	_	_	12	aux	_	_
-12	slain	slain	VERB	_	_	4	ccomp	_	_
+12	slain	slay	VERB	_	_	4	ccomp	_	_
 13	the	the	DET	_	_	14	det	_	_
 14	king	king	NOUN	_	_	12	obj	_	_
 15	,	,	PUNCT	_	_	20	punct	_	_
@@ -23929,7 +23929,7 @@
 17	his	his	PRON	_	_	18	nmod:poss	_	_
 18	priests	priest	NOUN	_	_	20	nsubj	_	_
 19	had	have	AUX	_	_	20	aux	_	_
-20	fled	flead	VERB	_	_	12	conj	_	_
+20	fled	flee	VERB	_	_	12	conj	_	_
 21	from	from	ADP	_	_	22	case	_	_
 22	them	they	PRON	_	_	20	obl	_	_
 23	farther	far	ADV	_	_	20	advmod	_	_
@@ -23972,7 +23972,7 @@
 30	children	child	NOUN	_	_	27	conj	_	_
 31	were	be	AUX	_	_	33	aux:pass	_	_
 32	not	not	PART	_	_	33	advmod	_	_
-33	slain	slain	VERB	_	_	16	advcl	_	_
+33	slain	slay	VERB	_	_	16	advcl	_	_
 34	;	;	PUNCT	_	_	37	punct	_	_
 35	and	and	CCONJ	_	_	37	cc	_	_
 36	they	they	PRON	_	_	37	nsubj	_	_
@@ -24008,7 +24008,7 @@
 17	,	,	PUNCT	_	_	23	punct	_	_
 18	that	that	SCONJ	_	_	23	mark	_	_
 19	his	his	PRON	_	_	20	nmod:poss	_	_
-20	people	person	NOUN	_	_	23	nsubj	_	_
+20	people	people	NOUN	_	_	23	nsubj	_	_
 21	should	should	AUX	_	_	23	aux	_	_
 22	not	not	PART	_	_	23	advmod	_	_
 23	slay	slay	VERB	_	_	14	acl	_	_
@@ -24036,7 +24036,7 @@
 17	him	he	PRON	_	_	15	obl	_	_
 18	by	by	ADP	_	_	20	case	_	_
 19	the	the	DET	_	_	20	det	_	_
-20	people	person	NOUN	_	_	15	obl:agent	_	_
+20	people	people	NOUN	_	_	15	obl:agent	_	_
 21	,	,	PUNCT	_	_	7	punct	_	_
 22	made	make	VERB	_	_	0	root	_	_
 23	oath	oath	NOUN	_	_	22	obj	_	_
@@ -24048,7 +24048,7 @@
 29	Lamanites	Lamanites	PROPN	_	_	26	nmod	_	_
 30	that	that	SCONJ	_	_	34	mark	_	_
 31	his	his	PRON	_	_	32	nmod:poss	_	_
-32	people	person	NOUN	_	_	34	nsubj	_	_
+32	people	people	NOUN	_	_	34	nsubj	_	_
 33	should	should	AUX	_	_	34	aux	_	_
 34	pay	pay	VERB	_	_	22	ccomp	_	_
 35	tribute	tribute	NOUN	_	_	34	obj	_	_
@@ -24084,7 +24084,7 @@
 16	peace	peace	NOUN	_	_	15	obj	_	_
 17	among	among	ADP	_	_	19	case	_	_
 18	his	his	PRON	_	_	19	nmod:poss	_	_
-19	people	person	NOUN	_	_	15	obl	_	_
+19	people	people	NOUN	_	_	15	obl	_	_
 20	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 581
@@ -24107,7 +24107,7 @@
 16	might	might	AUX	_	_	17	aux	_	_
 17	keep	keep	VERB	_	_	7	advcl	_	_
 18	the	the	DET	_	_	19	det	_	_
-19	people	person	NOUN	_	_	17	obj	_	_
+19	people	people	NOUN	_	_	17	obj	_	_
 20	of	of	ADP	_	_	21	case	_	_
 21	Limhi	Limhi	PROPN	_	_	19	nmod	_	_
 22	in	in	ADP	_	_	24	case	_	_
@@ -24262,7 +24262,7 @@
 23	fearing	fear	VERB	_	_	10	conj	_	_
 24	that	that	SCONJ	_	_	28	mark	_	_
 25	the	the	DET	_	_	26	det	_	_
-26	people	person	NOUN	_	_	28	nsubj	_	_
+26	people	people	NOUN	_	_	28	nsubj	_	_
 27	would	would	AUX	_	_	28	aux	_	_
 28	slay	slay	VERB	_	_	23	ccomp	_	_
 29	them	they	PRON	_	_	28	obj	_	_
@@ -24380,7 +24380,7 @@
 20	angry	angry	ADJ	_	_	5	ccomp	_	_
 21	with	with	ADP	_	_	23	case	_	_
 22	the	the	DET	_	_	23	det	_	_
-23	people	person	NOUN	_	_	20	obl	_	_
+23	people	people	NOUN	_	_	20	obl	_	_
 24	of	of	ADP	_	_	25	case	_	_
 25	Limhi	Limhi	PROPN	_	_	23	nmod	_	_
 26	,	,	PUNCT	_	_	29	punct	_	_
@@ -24390,7 +24390,7 @@
 30	it	it	PRON	_	_	33	nsubj	_	_
 31	was	be	AUX	_	_	33	cop	_	_
 32	the	the	DET	_	_	33	det	_	_
-33	people	person	NOUN	_	_	29	ccomp	_	_
+33	people	people	NOUN	_	_	29	ccomp	_	_
 34	of	of	ADP	_	_	35	case	_	_
 35	Limhi	Limhi	PROPN	_	_	33	nmod	_	_
 36	.	.	PUNCT	_	_	3	punct	_	_
@@ -24413,7 +24413,7 @@
 14	went	go	VERB	_	_	3	parataxis	_	_
 15	before	before	ADP	_	_	17	case	_	_
 16	his	his	PRON	_	_	17	nmod:poss	_	_
-17	people	person	NOUN	_	_	14	obl	_	_
+17	people	people	NOUN	_	_	14	obl	_	_
 18	;	;	PUNCT	_	_	21	punct	_	_
 19	and	and	CCONJ	_	_	21	cc	_	_
 20	they	they	PRON	_	_	21	nsubj	_	_
@@ -24427,7 +24427,7 @@
 28	to	to	PART	_	_	29	mark	_	_
 29	destroy	destroy	VERB	_	_	21	advcl	_	_
 30	the	the	DET	_	_	31	det	_	_
-31	people	person	NOUN	_	_	29	obj	_	_
+31	people	people	NOUN	_	_	29	obj	_	_
 32	of	of	ADP	_	_	33	case	_	_
 33	Limhi	Limhi	PROPN	_	_	31	nmod	_	_
 34	.	.	PUNCT	_	_	3	punct	_	_
@@ -24458,7 +24458,7 @@
 22	he	he	PRON	_	_	23	nsubj	_	_
 23	gathered	gather	VERB	_	_	5	parataxis	_	_
 24	his	his	PRON	_	_	25	nmod:poss	_	_
-25	people	person	NOUN	_	_	23	obj	_	_
+25	people	people	NOUN	_	_	23	obj	_	_
 26	together	together	ADV	_	_	23	advmod	_	_
 27	,	,	PUNCT	_	_	29	punct	_	_
 28	and	and	CCONJ	_	_	29	cc	_	_
@@ -24492,7 +24492,7 @@
 13	,	,	PUNCT	_	_	19	punct	_	_
 14	that	that	SCONJ	_	_	19	mark	_	_
 15	the	the	DET	_	_	16	det	_	_
-16	people	person	NOUN	_	_	19	nsubj	_	_
+16	people	people	NOUN	_	_	19	nsubj	_	_
 17	of	of	ADP	_	_	18	case	_	_
 18	Limhi	Limhi	PROPN	_	_	16	nmod	_	_
 19	began	begin	VERB	_	_	5	ccomp	_	_
@@ -24545,7 +24545,7 @@
 5	pass	pass	VERB	_	_	3	xcomp	_	_
 6	that	that	SCONJ	_	_	11	mark	_	_
 7	the	the	DET	_	_	8	det	_	_
-8	people	person	NOUN	_	_	11	nsubj	_	_
+8	people	people	NOUN	_	_	11	nsubj	_	_
 9	of	of	ADP	_	_	10	case	_	_
 10	Limhi	Limhi	PROPN	_	_	8	nmod	_	_
 11	began	begin	VERB	_	_	5	ccomp	_	_
@@ -24643,7 +24643,7 @@
 40	flight	flight	NOUN	_	_	37	nsubj	_	_
 41	of	of	ADP	_	_	43	case	_	_
 42	his	his	PRON	_	_	43	nmod:poss	_	_
-43	people	person	NOUN	_	_	40	nmod	_	_
+43	people	people	NOUN	_	_	40	nmod	_	_
 44	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 596
@@ -24767,7 +24767,7 @@
 15	war	war	NOUN	_	_	12	obl	_	_
 16	against	against	ADP	_	_	18	case	_	_
 17	my	my	PRON	_	_	18	nmod:poss	_	_
-18	people	person	NOUN	_	_	12	obl	_	_
+18	people	people	NOUN	_	_	12	obl	_	_
 19	?	?	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 601
@@ -24775,7 +24775,7 @@
 1	Behold	behold	INTJ	_	_	7	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	my	my	PRON	_	_	4	nmod:poss	_	_
-4	people	person	NOUN	_	_	7	nsubj	_	_
+4	people	people	NOUN	_	_	7	nsubj	_	_
 5	have	have	AUX	_	_	7	aux	_	_
 6	not	not	PART	_	_	7	advmod	_	_
 7	broken	break	VERB	_	_	0	root	_	_
@@ -24800,7 +24800,7 @@
 26	made	make	VERB	_	_	23	acl:relcl	_	_
 27	unto	unto	ADP	_	_	29	case	_	_
 28	my	my	PRON	_	_	29	nmod:poss	_	_
-29	people	person	NOUN	_	_	26	obl	_	_
+29	people	people	NOUN	_	_	26	obl	_	_
 30	?	?	PUNCT	_	_	7	punct	_	_
 
 # sent_id = 602
@@ -24818,7 +24818,7 @@
 11	oath	oath	NOUN	_	_	9	obj	_	_
 12	because	because	SCONJ	_	_	16	mark	_	_
 13	thy	thy	PRON	_	_	14	nmod:poss	_	_
-14	people	person	NOUN	_	_	16	nsubj	_	_
+14	people	people	NOUN	_	_	16	nsubj	_	_
 15	did	do	AUX	_	_	16	aux	_	_
 16	carry	carry	VERB	_	_	9	advcl	_	_
 17	away	away	ADP	_	_	16	compound:prt	_	_
@@ -24826,7 +24826,7 @@
 19	daughters	daughter	NOUN	_	_	16	obj	_	_
 20	of	of	ADP	_	_	22	case	_	_
 21	my	my	PRON	_	_	22	nmod:poss	_	_
-22	people	person	NOUN	_	_	19	nmod	_	_
+22	people	people	NOUN	_	_	19	nmod	_	_
 23	;	;	PUNCT	_	_	24	punct	_	_
 24	therefore	therefore	ADV	_	_	31	advmod	_	_
 25	,	,	PUNCT	_	_	24	punct	_	_
@@ -24837,7 +24837,7 @@
 30	did	do	AUX	_	_	31	aux	_	_
 31	cause	cause	VERB	_	_	9	parataxis	_	_
 32	my	my	PRON	_	_	33	nmod:poss	_	_
-33	people	person	NOUN	_	_	31	obj	_	_
+33	people	people	NOUN	_	_	31	obj	_	_
 34	to	to	PART	_	_	35	mark	_	_
 35	come	come	VERB	_	_	31	xcomp	_	_
 36	up	up	ADP	_	_	35	compound:prt	_	_
@@ -24845,7 +24845,7 @@
 38	war	war	NOUN	_	_	35	obl	_	_
 39	against	against	ADP	_	_	41	case	_	_
 40	thy	thy	PRON	_	_	41	nmod:poss	_	_
-41	people	person	NOUN	_	_	35	obl	_	_
+41	people	people	NOUN	_	_	35	obl	_	_
 42	.	.	PUNCT	_	_	5	punct	_	_
 
 # sent_id = 603
@@ -24869,7 +24869,7 @@
 17	search	search	VERB	_	_	13	ccomp	_	_
 18	among	among	ADP	_	_	20	case	_	_
 19	my	my	PRON	_	_	20	nmod:poss	_	_
-20	people	person	NOUN	_	_	17	obl	_	_
+20	people	people	NOUN	_	_	17	obl	_	_
 21	and	and	CCONJ	_	_	28	cc	_	_
 22	whosoever	whosoever	PRON	_	_	28	nsubj	_	_
 23	has	have	AUX	_	_	24	aux	_	_
@@ -24892,7 +24892,7 @@
 8	made	make	VERB	_	_	3	xcomp	_	_
 9	among	among	ADP	_	_	11	case	_	_
 10	his	his	PRON	_	_	11	nmod:poss	_	_
-11	people	person	NOUN	_	_	8	obl	_	_
+11	people	people	NOUN	_	_	8	obl	_	_
 12	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 605
@@ -24931,7 +24931,7 @@
 32	not	not	PART	_	_	33	advmod	_	_
 33	search	search	VERB	_	_	28	conj	_	_
 34	this	this	DET	_	_	35	det	_	_
-35	people	person	NOUN	_	_	33	obj	_	_
+35	people	people	NOUN	_	_	33	obj	_	_
 36	,	,	PUNCT	_	_	38	punct	_	_
 37	and	and	CCONJ	_	_	38	cc	_	_
 38	lay	lay	VERB	_	_	28	conj	_	_
@@ -24958,7 +24958,7 @@
 11	,	,	PUNCT	_	_	15	punct	_	_
 12	whom	whom	PRON	_	_	17	obj	_	_
 13	this	this	DET	_	_	14	det	_	_
-14	people	person	NOUN	_	_	15	nsubj	_	_
+14	people	people	NOUN	_	_	15	nsubj	_	_
 15	sought	seek	VERB	_	_	7	acl:relcl	_	_
 16	to	to	PART	_	_	17	mark	_	_
 17	destroy	destroy	VERB	_	_	15	xcomp	_	_
@@ -25013,7 +25013,7 @@
 16	may	may	AUX	_	_	17	aux	_	_
 17	tell	tell	VERB	_	_	7	advcl	_	_
 18	his	his	PRON	_	_	19	nmod:poss	_	_
-19	people	person	NOUN	_	_	17	iobj	_	_
+19	people	people	NOUN	_	_	17	iobj	_	_
 20	that	that	SCONJ	_	_	24	mark	_	_
 21	they	they	PRON	_	_	24	nsubj:pass	_	_
 22	may	may	AUX	_	_	24	aux	_	_
@@ -25185,7 +25185,7 @@
 16	priests	priest	NOUN	_	_	12	conj	_	_
 17	that	that	PRON	_	_	19	nsubj	_	_
 18	had	have	AUX	_	_	19	aux	_	_
-19	fled	flead	VERB	_	_	16	acl:relcl	_	_
+19	fled	flee	VERB	_	_	16	acl:relcl	_	_
 20	into	into	ADP	_	_	22	case	_	_
 21	the	the	DET	_	_	22	det	_	_
 22	wilderness	wilderness	NOUN	_	_	19	obl	_	_
@@ -25216,7 +25216,7 @@
 10	pacified	pacify	VERB	_	_	5	ccomp	_	_
 11	towards	towards	ADP	_	_	13	case	_	_
 12	his	his	PRON	_	_	13	nmod:poss	_	_
-13	people	person	NOUN	_	_	10	obl	_	_
+13	people	people	NOUN	_	_	10	obl	_	_
 14	;	;	PUNCT	_	_	17	punct	_	_
 15	and	and	CCONJ	_	_	17	cc	_	_
 16	he	he	PRON	_	_	17	nsubj	_	_
@@ -25232,9 +25232,9 @@
 3	go	go	VERB	_	_	1	xcomp	_	_
 4	forth	forth	ADV	_	_	3	advmod	_	_
 5	to	to	PART	_	_	6	mark	_	_
-6	meet	fit	VERB	_	_	3	advcl	_	_
+6	meet	meet	VERB	_	_	3	advcl	_	_
 7	my	my	PRON	_	_	8	nmod:poss	_	_
-8	people	person	NOUN	_	_	6	obj	_	_
+8	people	people	NOUN	_	_	6	obj	_	_
 9	,	,	PUNCT	_	_	11	punct	_	_
 10	without	without	ADP	_	_	11	case	_	_
 11	arms	arm	NOUN	_	_	6	obl	_	_
@@ -25249,12 +25249,12 @@
 20	oath	oath	NOUN	_	_	15	obl	_	_
 21	that	that	SCONJ	_	_	26	mark	_	_
 22	my	my	PRON	_	_	23	nmod:poss	_	_
-23	people	person	NOUN	_	_	26	nsubj	_	_
+23	people	people	NOUN	_	_	26	nsubj	_	_
 24	shall	shall	AUX	_	_	26	aux	_	_
 25	not	not	PART	_	_	26	advmod	_	_
 26	slay	slay	VERB	_	_	15	ccomp	_	_
 27	thy	thy	PRON	_	_	28	nmod:poss	_	_
-28	people	person	NOUN	_	_	26	obj	_	_
+28	people	people	NOUN	_	_	26	obj	_	_
 29	.	.	PUNCT	_	_	1	punct	_	_
 
 # sent_id = 616
@@ -25276,7 +25276,7 @@
 15	without	without	ADP	_	_	16	case	_	_
 16	arms	arm	NOUN	_	_	13	obl	_	_
 17	to	to	PART	_	_	18	mark	_	_
-18	meet	fit	VERB	_	_	13	advcl	_	_
+18	meet	meet	VERB	_	_	13	advcl	_	_
 19	the	the	DET	_	_	20	det	_	_
 20	Lamanites	Lamanites	PROPN	_	_	18	obj	_	_
 21	.	.	PUNCT	_	_	3	punct	_	_
@@ -25291,7 +25291,7 @@
 6	that	that	SCONJ	_	_	9	mark	_	_
 7	they	they	PRON	_	_	9	nsubj	_	_
 8	did	do	AUX	_	_	9	aux	_	_
-9	meet	fit	VERB	_	_	5	ccomp	_	_
+9	meet	meet	VERB	_	_	5	ccomp	_	_
 10	the	the	DET	_	_	11	det	_	_
 11	Lamanites	Lamanites	PROPN	_	_	9	obj	_	_
 12	;	;	PUNCT	_	_	20	punct	_	_
@@ -25315,7 +25315,7 @@
 30	behalf	behalf	NOUN	_	_	28	obl	_	_
 31	of	of	ADP	_	_	33	case	_	_
 32	the	the	DET	_	_	33	det	_	_
-33	people	person	NOUN	_	_	30	nmod	_	_
+33	people	people	NOUN	_	_	30	nmod	_	_
 34	of	of	ADP	_	_	35	case	_	_
 35	Limhi	Limhi	PROPN	_	_	33	nmod	_	_
 36	.	.	PUNCT	_	_	3	punct	_	_
@@ -25328,7 +25328,7 @@
 4	Lamanites	Lamanites	PROPN	_	_	5	nsubj	_	_
 5	saw	see	VERB	_	_	18	advcl	_	_
 6	the	the	DET	_	_	7	det	_	_
-7	people	person	NOUN	_	_	5	obj	_	_
+7	people	people	NOUN	_	_	5	obj	_	_
 8	of	of	ADP	_	_	9	case	_	_
 9	Limhi	Limhi	PROPN	_	_	7	nmod	_	_
 10	,	,	PUNCT	_	_	5	punct	_	_
@@ -25373,7 +25373,7 @@
 7	Limhi	Limhi	PROPN	_	_	11	nsubj	_	_
 8	and	and	CCONJ	_	_	10	cc	_	_
 9	his	his	PRON	_	_	10	nmod:poss	_	_
-10	people	person	NOUN	_	_	7	conj	_	_
+10	people	people	NOUN	_	_	7	conj	_	_
 11	returned	return	VERB	_	_	5	ccomp	_	_
 12	to	to	ADP	_	_	14	case	_	_
 13	the	the	DET	_	_	14	det	_	_
@@ -25410,7 +25410,7 @@
 13	again	again	ADV	_	_	12	advmod	_	_
 14	to	to	PART	_	_	16	mark	_	_
 15	be	be	AUX	_	_	16	aux:pass	_	_
-16	stirred	stirr	VERB	_	_	12	xcomp	_	_
+16	stirred	stir	VERB	_	_	12	xcomp	_	_
 17	up	up	ADP	_	_	16	compound:prt	_	_
 18	in	in	ADP	_	_	19	case	_	_
 19	anger	anger	NOUN	_	_	16	obl	_	_
@@ -25556,7 +25556,7 @@
 5	pass	pass	VERB	_	_	3	xcomp	_	_
 6	that	that	SCONJ	_	_	9	mark	_	_
 7	the	the	DET	_	_	8	det	_	_
-8	people	person	NOUN	_	_	9	nsubj	_	_
+8	people	people	NOUN	_	_	9	nsubj	_	_
 9	began	begin	VERB	_	_	5	ccomp	_	_
 10	to	to	PART	_	_	11	mark	_	_
 11	murmur	murmur	VERB	_	_	9	xcomp	_	_
@@ -25660,7 +25660,7 @@
 16	back	back	ADV	_	_	14	advmod	_	_
 17	,	,	PUNCT	_	_	19	punct	_	_
 18	and	and	CCONJ	_	_	19	cc	_	_
-19	slew	slew	VERB	_	_	10	conj	_	_
+19	slew	slay	VERB	_	_	10	conj	_	_
 20	many	many	ADJ	_	_	19	obj	_	_
 21	of	of	ADP	_	_	22	case	_	_
 22	them	they	PRON	_	_	20	nmod	_	_
@@ -25679,7 +25679,7 @@
 9	lamentation	lamentation	NOUN	_	_	7	conj	_	_
 10	among	among	ADP	_	_	12	case	_	_
 11	the	the	DET	_	_	12	det	_	_
-12	people	person	NOUN	_	_	7	nmod	_	_
+12	people	people	NOUN	_	_	7	nmod	_	_
 13	of	of	ADP	_	_	14	case	_	_
 14	Limhi	Limhi	PROPN	_	_	12	nmod	_	_
 15	,	,	PUNCT	_	_	18	punct	_	_
@@ -25762,7 +25762,7 @@
 14	remainder	remainder	NOUN	_	_	11	obj	_	_
 15	of	of	ADP	_	_	17	case	_	_
 16	the	the	DET	_	_	17	det	_	_
-17	people	person	NOUN	_	_	14	nmod	_	_
+17	people	people	NOUN	_	_	14	nmod	_	_
 18	of	of	ADP	_	_	19	case	_	_
 19	Limhi	Limhi	PROPN	_	_	17	nmod	_	_
 20	to	to	ADP	_	_	21	case	_	_
@@ -25814,7 +25814,7 @@
 20	that	that	PRON	_	_	23	nsubj:pass	_	_
 21	were	be	AUX	_	_	23	aux:pass	_	_
 22	not	not	PART	_	_	23	advmod	_	_
-23	slain	slain	VERB	_	_	19	acl:relcl	_	_
+23	slain	slay	VERB	_	_	19	acl:relcl	_	_
 24	returned	return	VERB	_	_	4	conj	_	_
 25	again	again	ADV	_	_	24	advmod	_	_
 26	to	to	ADP	_	_	28	case	_	_
@@ -25844,7 +25844,7 @@
 16	of	of	ADP	_	_	17	case	_	_
 17	bondage	bondage	NOUN	_	_	15	nmod	_	_
 18	,	,	PUNCT	_	_	19	punct	_	_
-19	submitting	submitt	VERB	_	_	11	advcl	_	_
+19	submitting	submit	VERB	_	_	11	advcl	_	_
 20	themselves	themselves	PRON	_	_	19	obj	_	_
 21	to	to	PART	_	_	23	mark	_	_
 22	be	be	AUX	_	_	23	aux:pass	_	_
@@ -25856,7 +25856,7 @@
 28	driven	drive	VERB	_	_	23	conj	_	_
 29	to	to	ADV	_	_	28	advmod	_	_
 30	and	and	CCONJ	_	_	31	cc	_	_
-31	fro	for	ADV	_	_	29	conj	_	_
+31	fro	fro	ADV	_	_	29	conj	_	_
 32	,	,	PUNCT	_	_	34	punct	_	_
 33	and	and	CCONJ	_	_	34	cc	_	_
 34	burdened	burden	VERB	_	_	23	conj	_	_
@@ -26073,14 +26073,14 @@
 55	that	that	PRON	_	_	58	nsubj:pass	_	_
 56	had	have	AUX	_	_	58	aux	_	_
 57	been	be	AUX	_	_	58	aux:pass	_	_
-58	slain	slain	VERB	_	_	54	acl:relcl	_	_
+58	slain	slay	VERB	_	_	54	acl:relcl	_	_
 59	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 637
 # text = Now the people of Limhi kept together in a body as much as it was possible, and secured their grain and their flocks;
 1	Now	now	ADV	_	_	6	advmod	_	_
 2	the	the	DET	_	_	3	det	_	_
-3	people	person	NOUN	_	_	6	nsubj	_	_
+3	people	people	NOUN	_	_	6	nsubj	_	_
 4	of	of	ADP	_	_	5	case	_	_
 5	Limhi	Limhi	PROPN	_	_	3	nmod	_	_
 6	kept	keep	VERB	_	_	0	root	_	_
@@ -26153,7 +26153,7 @@
 3	caused	cause	VERB	_	_	0	root	_	_
 4	that	that	SCONJ	_	_	8	mark	_	_
 5	his	his	PRON	_	_	6	nmod:poss	_	_
-6	people	person	NOUN	_	_	8	nsubj	_	_
+6	people	people	NOUN	_	_	8	nsubj	_	_
 7	should	should	AUX	_	_	8	aux	_	_
 8	watch	watch	VERB	_	_	3	ccomp	_	_
 9	the	the	DET	_	_	10	det	_	_
@@ -26164,14 +26164,14 @@
 14	that	that	SCONJ	_	_	20	mark	_	_
 15	by	by	ADP	_	_	17	case	_	_
 16	some	some	DET	_	_	17	det	_	_
-17	means	mean	NOUN	_	_	20	obl	_	_
+17	means	means	NOUN	_	_	20	obl	_	_
 18	they	they	PRON	_	_	20	nsubj	_	_
 19	might	might	AUX	_	_	20	aux	_	_
 20	take	take	VERB	_	_	8	advcl	_	_
 21	those	that	DET	_	_	22	det	_	_
 22	priests	priest	NOUN	_	_	20	obj	_	_
 23	that	that	PRON	_	_	24	nsubj	_	_
-24	fled	flead	VERB	_	_	22	acl:relcl	_	_
+24	fled	flee	VERB	_	_	22	acl:relcl	_	_
 25	into	into	ADP	_	_	27	case	_	_
 26	the	the	DET	_	_	27	det	_	_
 27	wilderness	wilderness	NOUN	_	_	24	obl	_	_
@@ -26264,7 +26264,7 @@
 14	Lamanites	Lamanites	PROPN	_	_	11	nmod	_	_
 15	and	and	CCONJ	_	_	17	cc	_	_
 16	the	the	DET	_	_	17	det	_	_
-17	people	person	NOUN	_	_	14	conj	_	_
+17	people	people	NOUN	_	_	14	conj	_	_
 18	of	of	ADP	_	_	19	case	_	_
 19	Limhi	Limhi	PROPN	_	_	17	nmod	_	_
 20	,	,	PUNCT	_	_	24	punct	_	_
@@ -26524,7 +26524,7 @@
 11	record	record	NOUN	_	_	5	appos	_	_
 12	of	of	ADP	_	_	14	case	_	_
 13	the	the	DET	_	_	14	det	_	_
-14	people	person	NOUN	_	_	11	nmod	_	_
+14	people	people	NOUN	_	_	11	nmod	_	_
 15	whose	whose	PRON	_	_	16	nmod:poss	_	_
 16	bones	bone	NOUN	_	_	19	obj	_	_
 17	they	they	PRON	_	_	19	nsubj	_	_
@@ -26602,7 +26602,7 @@
 15	brethren	brother	NOUN	_	_	12	nmod	_	_
 16	had	have	AUX	_	_	18	aux	_	_
 17	been	be	AUX	_	_	18	aux:pass	_	_
-18	slain	slain	VERB	_	_	7	advcl	_	_
+18	slain	slay	VERB	_	_	7	advcl	_	_
 19	;	;	PUNCT	_	_	7	punct	_	_
 
 # sent_id = 649
@@ -26618,7 +26618,7 @@
 9	had	have	AUX	_	_	10	aux	_	_
 10	caused	cause	VERB	_	_	0	root	_	_
 11	the	the	DET	_	_	12	det	_	_
-12	people	person	NOUN	_	_	10	obj	_	_
+12	people	people	NOUN	_	_	10	obj	_	_
 13	to	to	PART	_	_	14	mark	_	_
 14	commit	commit	VERB	_	_	10	xcomp	_	_
 15	so	so	ADV	_	_	16	advmod	_	_
@@ -26649,7 +26649,7 @@
 40	Alma	Alma	PROPN	_	_	38	nmod	_	_
 41	and	and	CCONJ	_	_	43	cc	_	_
 42	the	the	DET	_	_	43	det	_	_
-43	people	person	NOUN	_	_	40	conj	_	_
+43	people	people	NOUN	_	_	40	conj	_	_
 44	that	that	PRON	_	_	45	nsubj	_	_
 45	went	go	VERB	_	_	43	acl:relcl	_	_
 46	with	with	ADP	_	_	47	case	_	_
@@ -26701,7 +26701,7 @@
 14	whither	whither	ADV	_	_	17	advmod	_	_
 15	they	they	PRON	_	_	17	nsubj	_	_
 16	had	have	AUX	_	_	17	aux	_	_
-17	fled	flead	VERB	_	_	12	ccomp	_	_
+17	fled	flee	VERB	_	_	12	ccomp	_	_
 18	.	.	PUNCT	_	_	5	punct	_	_
 
 # sent_id = 651
@@ -26760,7 +26760,7 @@
 22	many	many	ADJ	_	_	9	conj	_	_
 23	of	of	ADP	_	_	25	case	_	_
 24	his	his	PRON	_	_	25	nmod:poss	_	_
-25	people	person	NOUN	_	_	22	nmod	_	_
+25	people	people	NOUN	_	_	22	nmod	_	_
 26	,	,	PUNCT	_	_	28	punct	_	_
 27	to	to	PART	_	_	28	mark	_	_
 28	serve	serve	VERB	_	_	13	advcl	_	_
@@ -26785,7 +26785,7 @@
 10	many	many	ADJ	_	_	7	conj	_	_
 11	of	of	ADP	_	_	13	case	_	_
 12	his	his	PRON	_	_	13	nmod:poss	_	_
-13	people	person	NOUN	_	_	10	nmod	_	_
+13	people	people	NOUN	_	_	10	nmod	_	_
 14	were	be	AUX	_	_	15	cop	_	_
 15	desirous	desirous	ADJ	_	_	5	ccomp	_	_
 16	to	to	PART	_	_	18	mark	_	_
@@ -26863,7 +26863,7 @@
 13	,	,	PUNCT	_	_	16	punct	_	_
 14	who	who	PRON	_	_	16	nsubj	_	_
 15	had	have	AUX	_	_	16	aux	_	_
-16	fled	flead	VERB	_	_	9	acl:relcl	_	_
+16	fled	flee	VERB	_	_	9	acl:relcl	_	_
 17	into	into	ADP	_	_	19	case	_	_
 18	the	the	DET	_	_	19	det	_	_
 19	wilderness	wilderness	NOUN	_	_	16	obl	_	_
@@ -26925,14 +26925,14 @@
 7	Ammon	Ammon	PROPN	_	_	5	nmod	_	_
 8	and	and	CCONJ	_	_	10	cc	_	_
 9	his	his	PRON	_	_	10	nmod:poss	_	_
-10	people	person	NOUN	_	_	7	conj	_	_
+10	people	people	NOUN	_	_	7	conj	_	_
 11	,	,	PUNCT	_	_	14	punct	_	_
 12	and	and	CCONJ	_	_	14	cc	_	_
 13	king	king	NOUN	_	_	14	compound	_	_
 14	Limhi	Limhi	PROPN	_	_	7	conj	_	_
 15	and	and	CCONJ	_	_	17	cc	_	_
 16	his	his	PRON	_	_	17	nmod:poss	_	_
-17	people	person	NOUN	_	_	14	conj	_	_
+17	people	people	NOUN	_	_	14	conj	_	_
 18	,	,	PUNCT	_	_	5	punct	_	_
 19	was	be	AUX	_	_	21	cop	_	_
 20	to	to	PART	_	_	21	mark	_	_
@@ -26968,7 +26968,7 @@
 14	consult	consult	VERB	_	_	12	xcomp	_	_
 15	with	with	ADP	_	_	17	case	_	_
 16	the	the	DET	_	_	17	det	_	_
-17	people	person	NOUN	_	_	14	obl	_	_
+17	people	people	NOUN	_	_	14	obl	_	_
 18	how	how	ADV	_	_	21	advmod	_	_
 19	they	they	PRON	_	_	21	nsubj	_	_
 20	should	should	AUX	_	_	21	aux	_	_
@@ -26986,7 +26986,7 @@
 32	that	that	SCONJ	_	_	37	mark	_	_
 33	all	all	DET	_	_	35	det:predet	_	_
 34	the	the	DET	_	_	35	det	_	_
-35	people	person	NOUN	_	_	37	nsubj	_	_
+35	people	people	NOUN	_	_	37	nsubj	_	_
 36	should	should	AUX	_	_	37	aux	_	_
 37	gather	gather	VERB	_	_	31	ccomp	_	_
 38	themselves	themselves	PRON	_	_	37	obj	_	_
@@ -27004,7 +27004,7 @@
 50	voice	voice	NOUN	_	_	48	obj	_	_
 51	of	of	ADP	_	_	53	case	_	_
 52	the	the	DET	_	_	53	det	_	_
-53	people	person	NOUN	_	_	50	nmod	_	_
+53	people	people	NOUN	_	_	50	nmod	_	_
 54	concerning	concern	VERB	_	_	56	case	_	_
 55	the	the	DET	_	_	56	det	_	_
 56	matter	matter	NOUN	_	_	50	nmod	_	_
@@ -27070,7 +27070,7 @@
 56	impossible	impossible	ADJ	_	_	9	advcl	_	_
 57	for	for	SCONJ	_	_	63	mark	_	_
 58	the	the	DET	_	_	59	det	_	_
-59	people	person	NOUN	_	_	63	nsubj	_	_
+59	people	people	NOUN	_	_	63	nsubj	_	_
 60	of	of	ADP	_	_	61	case	_	_
 61	Limhi	Limhi	PROPN	_	_	59	nmod	_	_
 62	to	to	PART	_	_	63	mark	_	_
@@ -27203,7 +27203,7 @@
 61	and	and	CCONJ	_	_	62	cc	_	_
 62	deliver	deliver	VERB	_	_	60	conj	_	_
 63	this	this	DET	_	_	64	det	_	_
-64	people	person	NOUN	_	_	62	obj	_	_
+64	people	people	NOUN	_	_	62	obj	_	_
 65	out	out	ADP	_	_	67	case	_	_
 66	of	of	ADP	_	_	67	case	_	_
 67	bondage	bondage	NOUN	_	_	62	obl	_	_
@@ -27279,7 +27279,7 @@
 22	among	among	ADP	_	_	25	case	_	_
 23	all	all	DET	_	_	25	det:predet	_	_
 24	this	this	DET	_	_	25	det	_	_
-25	people	person	NOUN	_	_	19	obl	_	_
+25	people	people	NOUN	_	_	19	obl	_	_
 26	that	that	SCONJ	_	_	28	mark	_	_
 27	they	they	PRON	_	_	28	nsubj	_	_
 28	gather	gather	VERB	_	_	21	acl	_	_
@@ -27410,7 +27410,7 @@
 4	caused	cause	VERB	_	_	0	root	_	_
 5	that	that	SCONJ	_	_	9	mark	_	_
 6	his	his	PRON	_	_	7	nmod:poss	_	_
-7	people	person	NOUN	_	_	9	nsubj	_	_
+7	people	people	NOUN	_	_	9	nsubj	_	_
 8	should	should	AUX	_	_	9	aux	_	_
 9	gather	gather	VERB	_	_	4	ccomp	_	_
 10	their	their	PRON	_	_	11	nmod:poss	_	_
@@ -27467,7 +27467,7 @@
 5	pass	pass	VERB	_	_	3	xcomp	_	_
 6	that	that	SCONJ	_	_	13	mark	_	_
 7	the	the	DET	_	_	8	det	_	_
-8	people	person	NOUN	_	_	13	nsubj	_	_
+8	people	people	NOUN	_	_	13	nsubj	_	_
 9	of	of	ADP	_	_	10	case	_	_
 10	king	king	NOUN	_	_	8	nmod	_	_
 11	Limhi	Limhi	PROPN	_	_	10	flat	_	_
@@ -27580,7 +27580,7 @@
 18	joined	join	VERB	_	_	10	conj	_	_
 19	Mosiah	Mosiah	PROPN	_	_	21	nmod:poss	_	_
 20	's	's	PART	_	_	19	case	_	_
-21	people	person	NOUN	_	_	18	obj	_	_
+21	people	people	NOUN	_	_	18	obj	_	_
 22	,	,	PUNCT	_	_	24	punct	_	_
 23	and	and	CCONJ	_	_	24	cc	_	_
 24	became	become	VERB	_	_	10	conj	_	_
@@ -27619,7 +27619,7 @@
 27	found	find	VERB	_	_	23	acl:relcl	_	_
 28	by	by	ADP	_	_	30	case	_	_
 29	the	the	DET	_	_	30	det	_	_
-30	people	person	NOUN	_	_	27	obl:agent	_	_
+30	people	people	NOUN	_	_	27	obl:agent	_	_
 31	of	of	ADP	_	_	32	case	_	_
 32	Limhi	Limhi	PROPN	_	_	30	nmod	_	_
 33	.	.	PUNCT	_	_	3	punct	_	_
@@ -27639,7 +27639,7 @@
 11	found	find	VERB	_	_	6	advcl	_	_
 12	that	that	SCONJ	_	_	18	mark	_	_
 13	the	the	DET	_	_	14	det	_	_
-14	people	person	NOUN	_	_	18	nsubj	_	_
+14	people	people	NOUN	_	_	18	nsubj	_	_
 15	of	of	ADP	_	_	16	case	_	_
 16	Limhi	Limhi	PROPN	_	_	14	nmod	_	_
 17	had	have	AUX	_	_	18	aux	_	_
@@ -27721,7 +27721,7 @@
 25	known	know	VERB	_	_	23	xcomp	_	_
 26	to	to	ADP	_	_	28	case	_	_
 27	his	his	PRON	_	_	28	nmod:poss	_	_
-28	people	person	NOUN	_	_	25	obl	_	_
+28	people	people	NOUN	_	_	25	obl	_	_
 29	,	,	PUNCT	_	_	6	punct	_	_
 30	therefore	therefore	ADV	_	_	32	advmod	_	_
 31	they	they	PRON	_	_	32	nsubj	_	_
@@ -27760,7 +27760,7 @@
 7	,	,	PUNCT	_	_	16	punct	_	_
 8	that	that	SCONJ	_	_	16	mark	_	_
 9	the	the	DET	_	_	10	det	_	_
-10	people	person	NOUN	_	_	16	nsubj	_	_
+10	people	people	NOUN	_	_	16	nsubj	_	_
 11	of	of	ADP	_	_	12	case	_	_
 12	king	king	NOUN	_	_	10	nmod	_	_
 13	Noah	Noah	PROPN	_	_	12	flat	_	_
@@ -27777,7 +27777,7 @@
 # text = And they fled eight days' journey into the wilderness.
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	they	they	PRON	_	_	3	nsubj	_	_
-3	fled	flead	VERB	_	_	0	root	_	_
+3	fled	flee	VERB	_	_	0	root	_	_
 4	eight	eight	NUM	_	_	5	nummod	_	_
 5	days	day	NOUN	_	_	7	nmod:poss	_	_
 6	'	's	PART	_	_	5	case	_	_
@@ -27850,7 +27850,7 @@
 # text = And the people were desirous that Alma should be their king, for he was beloved by his people.
 1	And	and	CCONJ	_	_	5	cc	_	_
 2	the	the	DET	_	_	3	det	_	_
-3	people	person	NOUN	_	_	5	nsubj	_	_
+3	people	people	NOUN	_	_	5	nsubj	_	_
 4	were	be	AUX	_	_	5	cop	_	_
 5	desirous	desirous	ADJ	_	_	0	root	_	_
 6	that	that	SCONJ	_	_	11	mark	_	_
@@ -27863,10 +27863,10 @@
 13	for	for	SCONJ	_	_	16	mark	_	_
 14	he	he	PRON	_	_	16	nsubj:pass	_	_
 15	was	be	AUX	_	_	16	aux:pass	_	_
-16	beloved	beloved	VERB	_	_	5	advcl	_	_
+16	beloved	belove	VERB	_	_	5	advcl	_	_
 17	by	by	ADP	_	_	19	case	_	_
 18	his	his	PRON	_	_	19	nmod:poss	_	_
-19	people	person	NOUN	_	_	16	obl:agent	_	_
+19	people	people	NOUN	_	_	16	obl:agent	_	_
 20	.	.	PUNCT	_	_	5	punct	_	_
 
 # sent_id = 683
@@ -28153,7 +28153,7 @@
 27	Noah	Noah	PROPN	_	_	24	nmod	_	_
 28	and	and	CCONJ	_	_	30	cc	_	_
 29	his	his	PRON	_	_	30	nmod:poss	_	_
-30	people	person	NOUN	_	_	27	conj	_	_
+30	people	people	NOUN	_	_	27	conj	_	_
 31	,	,	PUNCT	_	_	32	punct	_	_
 32	and	and	CCONJ	_	_	36	cc	_	_
 33	also	also	ADV	_	_	36	advmod	_	_
@@ -28236,7 +28236,7 @@
 3	Alma	Alma	PROPN	_	_	4	nsubj	_	_
 4	teach	teach	VERB	_	_	0	root	_	_
 5	his	his	PRON	_	_	6	nmod:poss	_	_
-6	people	person	NOUN	_	_	4	obj	_	_
+6	people	people	NOUN	_	_	4	obj	_	_
 7	,	,	PUNCT	_	_	12	punct	_	_
 8	that	that	SCONJ	_	_	12	mark	_	_
 9	every	every	DET	_	_	10	det	_	_
@@ -28335,7 +28335,7 @@
 4	watch	watch	VERB	_	_	0	root	_	_
 5	over	over	ADP	_	_	7	case	_	_
 6	their	their	PRON	_	_	7	nmod:poss	_	_
-7	people	person	NOUN	_	_	4	obl	_	_
+7	people	people	NOUN	_	_	4	obl	_	_
 8	,	,	PUNCT	_	_	11	punct	_	_
 9	and	and	CCONJ	_	_	11	cc	_	_
 10	did	do	AUX	_	_	11	aux	_	_
@@ -28416,9 +28416,9 @@
 4	seeth	see	VERB	_	_	0	root	_	_
 5	fit	fit	ADJ	_	_	4	xcomp	_	_
 6	to	to	PART	_	_	7	mark	_	_
-7	chasten	chast	VERB	_	_	4	advcl	_	_
+7	chasten	chasten	VERB	_	_	4	advcl	_	_
 8	his	his	PRON	_	_	9	nmod:poss	_	_
-9	people	person	NOUN	_	_	7	obj	_	_
+9	people	people	NOUN	_	_	7	obj	_	_
 10	;	;	PUNCT	_	_	14	punct	_	_
 11	yea	yea	INTJ	_	_	14	discourse	_	_
 12	,	,	PUNCT	_	_	11	punct	_	_
@@ -28463,7 +28463,7 @@
 6	was	be	AUX	_	_	9	cop	_	_
 7	with	with	ADP	_	_	9	case	_	_
 8	this	this	DET	_	_	9	det	_	_
-9	people	person	NOUN	_	_	0	root	_	_
+9	people	people	NOUN	_	_	0	root	_	_
 10	.	.	PUNCT	_	_	9	punct	_	_
 
 # sent_id = 702
@@ -28600,7 +28600,7 @@
 8	brethren	brother	NOUN	_	_	11	nsubj	_	_
 9	of	of	ADP	_	_	10	case	_	_
 10	Alma	Alma	PROPN	_	_	8	nmod	_	_
-11	fled	flead	VERB	_	_	5	ccomp	_	_
+11	fled	flee	VERB	_	_	5	ccomp	_	_
 12	from	from	ADP	_	_	14	case	_	_
 13	their	their	PRON	_	_	14	nmod:poss	_	_
 14	fields	field	NOUN	_	_	11	obl	_	_
@@ -28768,7 +28768,7 @@
 10	followed	follow	VERB	_	_	3	acl:relcl	_	_
 11	after	after	ADP	_	_	13	case	_	_
 12	the	the	DET	_	_	13	det	_	_
-13	people	person	NOUN	_	_	10	obl	_	_
+13	people	people	NOUN	_	_	10	obl	_	_
 14	of	of	ADP	_	_	15	case	_	_
 15	king	king	NOUN	_	_	13	nmod	_	_
 16	Limhi	Limhi	PROPN	_	_	15	flat	_	_
@@ -29114,7 +29114,7 @@
 19	ruler	ruler	NOUN	_	_	16	conj	_	_
 20	over	over	ADP	_	_	22	case	_	_
 21	his	his	PRON	_	_	22	nmod:poss	_	_
-22	people	person	NOUN	_	_	19	nmod	_	_
+22	people	people	NOUN	_	_	19	nmod	_	_
 23	,	,	PUNCT	_	_	28	punct	_	_
 24	who	who	PRON	_	_	28	nsubj	_	_
 25	were	be	AUX	_	_	28	cop	_	_
@@ -29188,14 +29188,14 @@
 39	teachers	teacher	NOUN	_	_	38	xcomp	_	_
 40	over	over	ADP	_	_	42	case	_	_
 41	his	his	PRON	_	_	42	nmod:poss	_	_
-42	people	person	NOUN	_	_	38	obl	_	_
+42	people	people	NOUN	_	_	38	obl	_	_
 43	,	,	PUNCT	_	_	44	punct	_	_
 44	yea	yea	INTJ	_	_	49	discourse	_	_
 45	,	,	PUNCT	_	_	44	punct	_	_
 46	even	even	ADV	_	_	49	advmod	_	_
 47	over	over	ADP	_	_	49	case	_	_
 48	the	the	DET	_	_	49	det	_	_
-49	people	person	NOUN	_	_	38	obl	_	_
+49	people	people	NOUN	_	_	38	obl	_	_
 50	who	who	PRON	_	_	54	nsubj	_	_
 51	were	be	AUX	_	_	54	cop	_	_
 52	in	in	ADP	_	_	54	case	_	_
@@ -29290,7 +29290,7 @@
 5	over	over	ADP	_	_	8	case	_	_
 6	a	a	DET	_	_	8	det	_	_
 7	numerous	numerous	ADJ	_	_	8	amod	_	_
-8	people	person	NOUN	_	_	4	nmod	_	_
+8	people	people	NOUN	_	_	4	nmod	_	_
 9	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 724
@@ -29312,7 +29312,7 @@
 15	possessed	possess	VERB	_	_	12	acl:relcl	_	_
 16	by	by	ADP	_	_	18	case	_	_
 17	his	his	PRON	_	_	18	nmod:poss	_	_
-18	people	person	NOUN	_	_	15	obl:agent	_	_
+18	people	people	NOUN	_	_	15	obl:agent	_	_
 19	;	;	PUNCT	_	_	26	punct	_	_
 20	and	and	CCONJ	_	_	26	cc	_	_
 21	thus	thus	ADV	_	_	26	advmod	_	_
@@ -29327,7 +29327,7 @@
 30	among	among	ADP	_	_	33	case	_	_
 31	all	all	DET	_	_	33	det:predet	_	_
 32	the	the	DET	_	_	33	det	_	_
-33	people	person	NOUN	_	_	29	obl	_	_
+33	people	people	NOUN	_	_	29	obl	_	_
 34	of	of	ADP	_	_	36	case	_	_
 35	the	the	DET	_	_	36	det	_	_
 36	Lamanites	Lamanites	PROPN	_	_	33	nmod	_	_
@@ -29339,7 +29339,7 @@
 2	they	they	PRON	_	_	5	nsubj	_	_
 3	were	be	AUX	_	_	5	cop	_	_
 4	a	a	DET	_	_	5	det	_	_
-5	people	person	NOUN	_	_	0	root	_	_
+5	people	people	NOUN	_	_	0	root	_	_
 6	friendly	friendly	ADJ	_	_	5	amod	_	_
 7	one	one	PRON	_	_	6	obl	_	_
 8	with	with	ADP	_	_	9	case	_	_
@@ -29416,7 +29416,7 @@
 6	to	to	PART	_	_	7	mark	_	_
 7	increase	increase	VERB	_	_	5	xcomp	_	_
 8	in	in	ADP	_	_	9	case	_	_
-9	riches	rich	NOUN	_	_	7	obl	_	_
+9	riches	riches	NOUN	_	_	7	obl	_	_
 10	,	,	PUNCT	_	_	12	punct	_	_
 11	and	and	CCONJ	_	_	12	cc	_	_
 12	began	begin	VERB	_	_	5	conj	_	_
@@ -29438,7 +29438,7 @@
 28	and	and	CCONJ	_	_	31	cc	_	_
 29	a	a	DET	_	_	31	det	_	_
 30	wise	wise	ADJ	_	_	31	amod	_	_
-31	people	person	NOUN	_	_	27	conj	_	_
+31	people	people	NOUN	_	_	27	conj	_	_
 32	,	,	PUNCT	_	_	36	punct	_	_
 33	as	as	ADP	_	_	36	case	_	_
 34	to	to	ADP	_	_	33	fixed	_	_
@@ -29453,7 +29453,7 @@
 43	a	a	DET	_	_	46	det	_	_
 44	very	very	ADV	_	_	45	advmod	_	_
 45	cunning	cunning	ADJ	_	_	46	amod	_	_
-46	people	person	NOUN	_	_	27	appos	_	_
+46	people	people	NOUN	_	_	27	appos	_	_
 47	,	,	PUNCT	_	_	48	punct	_	_
 48	delighting	delight	VERB	_	_	46	acl	_	_
 49	in	in	ADP	_	_	51	case	_	_
@@ -29652,7 +29652,7 @@
 2	Alma	Alma	PROPN	_	_	8	nsubj	_	_
 3	and	and	CCONJ	_	_	5	cc	_	_
 4	his	his	PRON	_	_	5	nmod:poss	_	_
-5	people	person	NOUN	_	_	2	conj	_	_
+5	people	people	NOUN	_	_	2	conj	_	_
 6	did	do	AUX	_	_	8	aux	_	_
 7	not	not	PART	_	_	8	advmod	_	_
 8	raise	raise	VERB	_	_	0	root	_	_
@@ -29735,7 +29735,7 @@
 47	covenant	covenant	VERB	_	_	33	conj	_	_
 48	with	with	ADP	_	_	50	case	_	_
 49	my	my	PRON	_	_	50	nmod:poss	_	_
-50	people	person	NOUN	_	_	47	obl	_	_
+50	people	people	NOUN	_	_	47	obl	_	_
 51	and	and	CCONJ	_	_	52	cc	_	_
 52	deliver	deliver	VERB	_	_	47	conj	_	_
 53	them	they	PRON	_	_	52	obj	_	_
@@ -29811,7 +29811,7 @@
 63	do	do	AUX	_	_	64	aux	_	_
 64	visit	visit	VERB	_	_	52	ccomp	_	_
 65	my	my	PRON	_	_	66	nmod:poss	_	_
-66	people	person	NOUN	_	_	64	obj	_	_
+66	people	people	NOUN	_	_	64	obj	_	_
 67	in	in	ADP	_	_	69	case	_	_
 68	their	their	PRON	_	_	69	nmod:poss	_	_
 69	afflictions	affliction	NOUN	_	_	64	obl	_	_
@@ -29937,7 +29937,7 @@
 9	go	go	VERB	_	_	3	parataxis	_	_
 10	before	before	ADP	_	_	12	case	_	_
 11	this	this	DET	_	_	12	det	_	_
-12	people	person	NOUN	_	_	9	obl	_	_
+12	people	people	NOUN	_	_	9	obl	_	_
 13	,	,	PUNCT	_	_	17	punct	_	_
 14	and	and	CCONJ	_	_	17	cc	_	_
 15	I	I	PRON	_	_	17	nsubj	_	_
@@ -29948,7 +29948,7 @@
 20	and	and	CCONJ	_	_	21	cc	_	_
 21	deliver	deliver	VERB	_	_	17	conj	_	_
 22	this	this	DET	_	_	23	det	_	_
-23	people	person	NOUN	_	_	21	obj	_	_
+23	people	people	NOUN	_	_	21	obj	_	_
 24	out	out	ADP	_	_	26	case	_	_
 25	of	of	ADP	_	_	26	case	_	_
 26	bondage	bondage	NOUN	_	_	21	obl	_	_
@@ -29965,7 +29965,7 @@
 7	Alma	Alma	PROPN	_	_	16	nsubj	_	_
 8	and	and	CCONJ	_	_	10	cc	_	_
 9	his	his	PRON	_	_	10	nmod:poss	_	_
-10	people	person	NOUN	_	_	7	conj	_	_
+10	people	people	NOUN	_	_	7	conj	_	_
 11	in	in	ADP	_	_	15	case	_	_
 12	the	the	DET	_	_	15	det	_	_
 13	night	night	NOUN	_	_	15	compound	_	_
@@ -30037,7 +30037,7 @@
 2	Alma	Alma	PROPN	_	_	6	nsubj	_	_
 3	and	and	CCONJ	_	_	5	cc	_	_
 4	his	his	PRON	_	_	5	nmod:poss	_	_
-5	people	person	NOUN	_	_	2	conj	_	_
+5	people	people	NOUN	_	_	2	conj	_	_
 6	departed	depart	VERB	_	_	0	root	_	_
 7	into	into	ADP	_	_	9	case	_	_
 8	the	the	DET	_	_	9	det	_	_
@@ -30186,7 +30186,7 @@
 13	thou	thou	PRON	_	_	12	obj	_	_
 14	and	and	CCONJ	_	_	16	cc	_	_
 15	this	this	DET	_	_	16	det	_	_
-16	people	person	NOUN	_	_	13	conj	_	_
+16	people	people	NOUN	_	_	13	conj	_	_
 17	out	out	ADP	_	_	20	case	_	_
 18	of	of	ADP	_	_	20	case	_	_
 19	this	this	DET	_	_	20	det	_	_
@@ -30228,7 +30228,7 @@
 55	pursuit	pursuit	NOUN	_	_	51	obl	_	_
 56	of	of	ADP	_	_	58	case	_	_
 57	this	this	DET	_	_	58	det	_	_
-58	people	person	NOUN	_	_	55	nmod	_	_
+58	people	people	NOUN	_	_	55	nmod	_	_
 59	.	.	PUNCT	_	_	5	punct	_	_
 
 # sent_id = 745
@@ -30296,7 +30296,7 @@
 6	that	that	SCONJ	_	_	12	mark	_	_
 7	all	all	DET	_	_	9	det:predet	_	_
 8	the	the	DET	_	_	9	det	_	_
-9	people	person	NOUN	_	_	12	nsubj:pass	_	_
+9	people	people	NOUN	_	_	12	nsubj:pass	_	_
 10	should	should	AUX	_	_	12	aux	_	_
 11	be	be	AUX	_	_	12	aux:pass	_	_
 12	gathered	gather	VERB	_	_	5	ccomp	_	_
@@ -30333,7 +30333,7 @@
 26	were	be	VERB	_	_	6	advcl	_	_
 27	of	of	ADP	_	_	29	case	_	_
 28	the	the	DET	_	_	29	det	_	_
-29	people	person	NOUN	_	_	26	obl	_	_
+29	people	people	NOUN	_	_	26	obl	_	_
 30	of	of	ADP	_	_	31	case	_	_
 31	Zarahemla	Zarahemla	PROPN	_	_	29	nmod	_	_
 32	,	,	PUNCT	_	_	36	punct	_	_
@@ -30365,13 +30365,13 @@
 6	many	many	ADJ	_	_	3	nsubj	_	_
 7	of	of	ADP	_	_	9	case	_	_
 8	the	the	DET	_	_	9	det	_	_
-9	people	person	NOUN	_	_	6	nmod	_	_
+9	people	people	NOUN	_	_	6	nmod	_	_
 10	of	of	ADP	_	_	11	case	_	_
 11	Nephi	Nephi	PROPN	_	_	9	nmod	_	_
 12	and	and	CCONJ	_	_	15	cc	_	_
 13	of	of	ADP	_	_	15	case	_	_
 14	the	the	DET	_	_	15	det	_	_
-15	people	person	NOUN	_	_	9	conj	_	_
+15	people	people	NOUN	_	_	9	conj	_	_
 16	of	of	ADP	_	_	17	case	_	_
 17	Zarahemla	Zarahemla	PROPN	_	_	15	nmod	_	_
 18	as	as	SCONJ	_	_	20	mark	_	_
@@ -30397,7 +30397,7 @@
 2	now	now	ADV	_	_	9	advmod	_	_
 3	all	all	DET	_	_	5	det:predet	_	_
 4	the	the	DET	_	_	5	det	_	_
-5	people	person	NOUN	_	_	9	nsubj:pass	_	_
+5	people	people	NOUN	_	_	9	nsubj:pass	_	_
 6	of	of	ADP	_	_	7	case	_	_
 7	Nephi	Nephi	PROPN	_	_	5	nmod	_	_
 8	were	be	AUX	_	_	9	aux:pass	_	_
@@ -30408,7 +30408,7 @@
 13	also	also	ADV	_	_	16	advmod	_	_
 14	all	all	DET	_	_	16	det:predet	_	_
 15	the	the	DET	_	_	16	det	_	_
-16	people	person	NOUN	_	_	9	conj	_	_
+16	people	people	NOUN	_	_	9	conj	_	_
 17	of	of	ADP	_	_	18	case	_	_
 18	Zarahemla	Zarahemla	PROPN	_	_	16	nmod	_	_
 19	,	,	PUNCT	_	_	23	punct	_	_
@@ -30446,7 +30446,7 @@
 20	Zeniff	Zeniff	PROPN	_	_	18	nmod	_	_
 21	to	to	ADP	_	_	23	case	_	_
 22	his	his	PRON	_	_	23	nmod:poss	_	_
-23	people	person	NOUN	_	_	9	obl	_	_
+23	people	people	NOUN	_	_	9	obl	_	_
 24	;	;	PUNCT	_	_	28	punct	_	_
 25	yea	yea	INTJ	_	_	28	discourse	_	_
 26	,	,	PUNCT	_	_	25	punct	_	_
@@ -30456,7 +30456,7 @@
 30	records	record	NOUN	_	_	28	obj	_	_
 31	of	of	ADP	_	_	33	case	_	_
 32	the	the	DET	_	_	33	det	_	_
-33	people	person	NOUN	_	_	30	nmod	_	_
+33	people	people	NOUN	_	_	30	nmod	_	_
 34	of	of	ADP	_	_	35	case	_	_
 35	Zeniff	Zeniff	PROPN	_	_	33	nmod	_	_
 36	,	,	PUNCT	_	_	39	punct	_	_
@@ -30528,7 +30528,7 @@
 13	records	record	NOUN	_	_	11	obj	_	_
 14	,	,	PUNCT	_	_	7	punct	_	_
 15	his	his	PRON	_	_	16	nmod:poss	_	_
-16	people	person	NOUN	_	_	23	nsubj:pass	_	_
+16	people	people	NOUN	_	_	23	nsubj:pass	_	_
 17	who	who	PRON	_	_	18	nsubj	_	_
 18	tarried	tarry	VERB	_	_	16	acl:relcl	_	_
 19	in	in	ADP	_	_	21	case	_	_
@@ -30555,7 +30555,7 @@
 9	for	for	SCONJ	_	_	23	mark	_	_
 10	when	when	ADV	_	_	12	advmod	_	_
 11	they	they	PRON	_	_	12	nsubj	_	_
-12	beheld	see	VERB	_	_	23	advcl	_	_
+12	beheld	behold	VERB	_	_	23	advcl	_	_
 13	those	that	PRON	_	_	12	obj	_	_
 14	that	that	PRON	_	_	17	nsubj:pass	_	_
 15	had	have	AUX	_	_	17	aux	_	_
@@ -30587,7 +30587,7 @@
 10	who	who	PRON	_	_	13	nsubj:pass	_	_
 11	had	have	AUX	_	_	13	aux	_	_
 12	been	be	AUX	_	_	13	aux:pass	_	_
-13	slain	slain	VERB	_	_	9	acl:relcl	_	_
+13	slain	slay	VERB	_	_	9	acl:relcl	_	_
 14	by	by	ADP	_	_	16	case	_	_
 15	the	the	DET	_	_	16	det	_	_
 16	Lamanites	Lamanites	PROPN	_	_	13	obl:agent	_	_
@@ -30781,7 +30781,7 @@
 2	now	now	ADV	_	_	9	advmod	_	_
 3	all	all	DET	_	_	5	det:predet	_	_
 4	the	the	DET	_	_	5	det	_	_
-5	people	person	NOUN	_	_	9	nsubj:pass	_	_
+5	people	people	NOUN	_	_	9	nsubj:pass	_	_
 6	of	of	ADP	_	_	7	case	_	_
 7	Zarahemla	Zarahemla	PROPN	_	_	5	nmod	_	_
 8	were	be	AUX	_	_	9	aux:pass	_	_
@@ -30830,7 +30830,7 @@
 17	reading	read	VERB	_	_	15	conj	_	_
 18	to	to	ADP	_	_	20	case	_	_
 19	the	the	DET	_	_	20	det	_	_
-20	people	person	NOUN	_	_	17	obl	_	_
+20	people	people	NOUN	_	_	17	obl	_	_
 21	,	,	PUNCT	_	_	11	punct	_	_
 22	he	he	PRON	_	_	23	nsubj	_	_
 23	desired	desire	VERB	_	_	6	ccomp	_	_
@@ -30841,7 +30841,7 @@
 28	speak	speak	VERB	_	_	23	ccomp	_	_
 29	to	to	ADP	_	_	31	case	_	_
 30	the	the	DET	_	_	31	det	_	_
-31	people	person	NOUN	_	_	28	obl	_	_
+31	people	people	NOUN	_	_	28	obl	_	_
 32	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 761
@@ -30874,7 +30874,7 @@
 26	preaching	preach	VERB	_	_	19	advcl	_	_
 27	unto	unto	ADP	_	_	29	case	_	_
 28	the	the	DET	_	_	29	det	_	_
-29	people	person	NOUN	_	_	26	obl	_	_
+29	people	people	NOUN	_	_	26	obl	_	_
 30	repentance	repentance	NOUN	_	_	26	obj	_	_
 31	and	and	CCONJ	_	_	32	cc	_	_
 32	faith	faith	NOUN	_	_	30	conj	_	_
@@ -30890,7 +30890,7 @@
 3	did	do	AUX	_	_	4	aux	_	_
 4	exhort	exhort	VERB	_	_	0	root	_	_
 5	the	the	DET	_	_	6	det	_	_
-6	people	person	NOUN	_	_	4	obj	_	_
+6	people	people	NOUN	_	_	4	obj	_	_
 7	of	of	ADP	_	_	8	case	_	_
 8	Limhi	Limhi	PROPN	_	_	6	nmod	_	_
 9	and	and	CCONJ	_	_	11	cc	_	_
@@ -30935,7 +30935,7 @@
 9	had	have	AUX	_	_	10	aux	_	_
 10	taught	teach	VERB	_	_	30	advcl	_	_
 11	the	the	DET	_	_	12	det	_	_
-12	people	person	NOUN	_	_	10	iobj	_	_
+12	people	people	NOUN	_	_	10	iobj	_	_
 13	many	many	ADJ	_	_	14	amod	_	_
 14	things	thing	NOUN	_	_	10	obj	_	_
 15	,	,	PUNCT	_	_	18	punct	_	_
@@ -30963,7 +30963,7 @@
 37	and	and	CCONJ	_	_	42	cc	_	_
 38	all	all	DET	_	_	40	det:predet	_	_
 39	his	his	PRON	_	_	40	nmod:poss	_	_
-40	people	person	NOUN	_	_	42	nsubj	_	_
+40	people	people	NOUN	_	_	42	nsubj	_	_
 41	were	be	AUX	_	_	42	cop	_	_
 42	desirous	desirous	ADJ	_	_	3	conj	_	_
 43	that	that	SCONJ	_	_	47	mark	_	_
@@ -31089,7 +31089,7 @@
 7	were	be	VERB	_	_	4	advcl	_	_
 8	so	so	ADV	_	_	9	advmod	_	_
 9	many	many	ADJ	_	_	10	amod	_	_
-10	people	person	NOUN	_	_	7	nsubj	_	_
+10	people	people	NOUN	_	_	7	nsubj	_	_
 11	that	that	SCONJ	_	_	17	mark	_	_
 12	they	they	PRON	_	_	17	nsubj:pass	_	_
 13	could	could	AUX	_	_	17	aux	_	_
@@ -31258,7 +31258,7 @@
 3	were	be	AUX	_	_	4	aux:pass	_	_
 4	called	call	VERB	_	_	0	root	_	_
 5	the	the	DET	_	_	6	det	_	_
-6	people	person	NOUN	_	_	4	xcomp	_	_
+6	people	people	NOUN	_	_	4	xcomp	_	_
 7	of	of	ADP	_	_	8	case	_	_
 8	God	God	PROPN	_	_	6	nmod	_	_
 9	.	.	PUNCT	_	_	4	punct	_	_
@@ -31323,7 +31323,7 @@
 31	spake	speak	VERB	_	_	29	acl:relcl	_	_
 32	unto	unto	ADP	_	_	34	case	_	_
 33	his	his	PRON	_	_	34	nmod:poss	_	_
-34	people	person	NOUN	_	_	31	obl	_	_
+34	people	people	NOUN	_	_	31	obl	_	_
 35	;	;	PUNCT	_	_	40	punct	_	_
 36	and	and	CCONJ	_	_	40	cc	_	_
 37	they	they	PRON	_	_	40	nsubj	_	_
@@ -31413,7 +31413,7 @@
 3	were	be	AUX	_	_	6	cop	_	_
 4	a	a	DET	_	_	6	det	_	_
 5	separate	separate	ADJ	_	_	6	amod	_	_
-6	people	person	NOUN	_	_	0	root	_	_
+6	people	people	NOUN	_	_	0	root	_	_
 7	as	as	ADP	_	_	10	case	_	_
 8	to	to	ADP	_	_	7	fixed	_	_
 9	their	their	PRON	_	_	10	nmod:poss	_	_
@@ -31462,7 +31462,7 @@
 13	numerous	numerous	ADJ	_	_	0	root	_	_
 14	as	as	ADP	_	_	16	case	_	_
 15	the	the	DET	_	_	16	det	_	_
-16	people	person	NOUN	_	_	13	obl	_	_
+16	people	people	NOUN	_	_	13	obl	_	_
 17	of	of	ADP	_	_	18	case	_	_
 18	God	God	PROPN	_	_	16	nmod	_	_
 19	;	;	PUNCT	_	_	29	punct	_	_
@@ -31617,7 +31617,7 @@
 22	yea	yea	INTJ	_	_	26	discourse	_	_
 23	,	,	PUNCT	_	_	22	punct	_	_
 24	the	the	DET	_	_	25	det	_	_
-25	people	person	NOUN	_	_	26	nsubj	_	_
+25	people	people	NOUN	_	_	26	nsubj	_	_
 26	stood	stand	VERB	_	_	3	parataxis	_	_
 27	and	and	CCONJ	_	_	28	cc	_	_
 28	testified	testify	VERB	_	_	26	conj	_	_
@@ -31700,7 +31700,7 @@
 32	been	be	AUX	_	_	33	aux:pass	_	_
 33	taken	take	VERB	_	_	10	conj	_	_
 34	in	in	ADP	_	_	36	case	_	_
-35	divers	diver	ADJ	_	_	36	amod	_	_
+35	divers	divers	ADJ	_	_	36	amod	_	_
 36	iniquities	iniquity	NOUN	_	_	33	obl	_	_
 37	.	.	PUNCT	_	_	3	punct	_	_
 
@@ -31915,7 +31915,7 @@
 10	church	church	NOUN	_	_	8	obj	_	_
 11	among	among	ADP	_	_	13	case	_	_
 12	this	this	DET	_	_	13	det	_	_
-13	people	person	NOUN	_	_	8	obl	_	_
+13	people	people	NOUN	_	_	8	obl	_	_
 14	;	;	PUNCT	_	_	19	punct	_	_
 15	and	and	CCONJ	_	_	19	cc	_	_
 16	they	they	PRON	_	_	19	nsubj:pass	_	_
@@ -31928,7 +31928,7 @@
 23	shall	shall	AUX	_	_	26	aux	_	_
 24	be	be	AUX	_	_	26	cop	_	_
 25	my	my	PRON	_	_	26	nmod:poss	_	_
-26	people	person	NOUN	_	_	2	conj	_	_
+26	people	people	NOUN	_	_	2	conj	_	_
 27	.	.	PUNCT	_	_	2	punct	_	_
 
 # sent_id = 793
@@ -31938,7 +31938,7 @@
 3	blessed	bless	VERB	_	_	0	root	_	_
 4	is	be	AUX	_	_	3	aux:pass	_	_
 5	this	this	DET	_	_	6	det	_	_
-6	people	person	NOUN	_	_	3	nsubj:pass	_	_
+6	people	people	NOUN	_	_	3	nsubj:pass	_	_
 7	who	who	PRON	_	_	9	nsubj	_	_
 8	are	be	AUX	_	_	9	cop	_	_
 9	willing	willing	ADJ	_	_	6	acl:relcl	_	_
@@ -32371,7 +32371,7 @@
 5	often	often	ADV	_	_	12	advmod	_	_
 6	as	as	SCONJ	_	_	9	mark	_	_
 7	my	my	PRON	_	_	8	nmod:poss	_	_
-8	people	person	NOUN	_	_	9	nsubj	_	_
+8	people	people	NOUN	_	_	9	nsubj	_	_
 9	repent	repent	VERB	_	_	5	advcl	_	_
 10	will	will	AUX	_	_	12	aux	_	_
 11	I	I	PRON	_	_	12	nsubj	_	_
@@ -32452,7 +32452,7 @@
 22	numbered	number	VERB	_	_	7	conj	_	_
 23	among	among	ADP	_	_	25	case	_	_
 24	my	my	PRON	_	_	25	nmod:poss	_	_
-25	people	person	NOUN	_	_	22	obl	_	_
+25	people	people	NOUN	_	_	22	obl	_	_
 26	;	;	PUNCT	_	_	31	punct	_	_
 27	and	and	CCONJ	_	_	31	cc	_	_
 28	this	this	PRON	_	_	31	nsubj:pass	_	_
@@ -32494,7 +32494,7 @@
 25	might	might	AUX	_	_	26	aux	_	_
 26	judge	judge	VERB	_	_	19	conj	_	_
 27	the	the	DET	_	_	28	det	_	_
-28	people	person	NOUN	_	_	26	obj	_	_
+28	people	people	NOUN	_	_	26	obj	_	_
 29	of	of	ADP	_	_	31	case	_	_
 30	that	that	DET	_	_	31	det	_	_
 31	church	church	NOUN	_	_	28	nmod	_	_
@@ -32554,7 +32554,7 @@
 15	number	number	VERB	_	_	0	root	_	_
 16	among	among	ADP	_	_	18	case	_	_
 17	the	the	DET	_	_	18	det	_	_
-18	people	person	NOUN	_	_	15	obl	_	_
+18	people	people	NOUN	_	_	15	obl	_	_
 19	of	of	ADP	_	_	21	case	_	_
 20	the	the	DET	_	_	21	det	_	_
 21	church	church	NOUN	_	_	18	nmod	_	_
@@ -32583,7 +32583,7 @@
 19	numbered	number	VERB	_	_	0	root	_	_
 20	among	among	ADP	_	_	22	case	_	_
 21	the	the	DET	_	_	22	det	_	_
-22	people	person	NOUN	_	_	19	obl	_	_
+22	people	people	NOUN	_	_	19	obl	_	_
 23	of	of	ADP	_	_	25	case	_	_
 24	the	the	DET	_	_	25	det	_	_
 25	church	church	NOUN	_	_	22	nmod	_	_
@@ -32592,7 +32592,7 @@
 28	their	their	PRON	_	_	29	nmod:poss	_	_
 29	names	name	NOUN	_	_	31	nsubj:pass	_	_
 30	were	be	AUX	_	_	31	aux:pass	_	_
-31	blotted	blote	VERB	_	_	19	conj	_	_
+31	blotted	blot	VERB	_	_	19	conj	_	_
 32	out	out	ADP	_	_	31	compound:prt	_	_
 33	.	.	PUNCT	_	_	19	punct	_	_
 
@@ -32995,7 +32995,7 @@
 12	;	;	PUNCT	_	_	16	punct	_	_
 13	and	and	CCONJ	_	_	16	cc	_	_
 14	the	the	DET	_	_	15	det	_	_
-15	people	person	NOUN	_	_	16	nsubj	_	_
+15	people	people	NOUN	_	_	16	nsubj	_	_
 16	began	begin	VERB	_	_	3	conj	_	_
 17	to	to	PART	_	_	20	mark	_	_
 18	be	be	AUX	_	_	20	cop	_	_
@@ -33064,7 +33064,7 @@
 15	large	large	ADJ	_	_	18	amod	_	_
 16	and	and	CCONJ	_	_	17	cc	_	_
 17	wealthy	wealthy	ADJ	_	_	15	conj	_	_
-18	people	person	NOUN	_	_	13	xcomp	_	_
+18	people	people	NOUN	_	_	13	xcomp	_	_
 19	.	.	PUNCT	_	_	5	punct	_	_
 
 # sent_id = 825
@@ -33133,7 +33133,7 @@
 14	flattery	flattery	NOUN	_	_	12	obj	_	_
 15	to	to	ADP	_	_	17	case	_	_
 16	the	the	DET	_	_	17	det	_	_
-17	people	person	NOUN	_	_	12	obl	_	_
+17	people	people	NOUN	_	_	12	obl	_	_
 18	;	;	PUNCT	_	_	21	punct	_	_
 19	therefore	therefore	ADV	_	_	21	advmod	_	_
 20	he	he	PRON	_	_	21	nsubj	_	_
@@ -33141,7 +33141,7 @@
 22	many	many	ADJ	_	_	21	obj	_	_
 23	of	of	ADP	_	_	25	case	_	_
 24	the	the	DET	_	_	25	det	_	_
-25	people	person	NOUN	_	_	22	nmod	_	_
+25	people	people	NOUN	_	_	22	nmod	_	_
 26	to	to	PART	_	_	27	mark	_	_
 27	do	do	VERB	_	_	21	xcomp	_	_
 28	after	after	ADP	_	_	30	case	_	_
@@ -33175,14 +33175,14 @@
 19	hearts	heart	NOUN	_	_	16	obj	_	_
 20	of	of	ADP	_	_	22	case	_	_
 21	the	the	DET	_	_	22	det	_	_
-22	people	person	NOUN	_	_	19	nmod	_	_
+22	people	people	NOUN	_	_	19	nmod	_	_
 23	;	;	PUNCT	_	_	24	punct	_	_
 24	causing	cause	VERB	_	_	3	advcl	_	_
 25	much	much	ADJ	_	_	26	amod	_	_
 26	dissension	dissension	NOUN	_	_	24	obj	_	_
 27	among	among	ADP	_	_	29	case	_	_
 28	the	the	DET	_	_	29	det	_	_
-29	people	person	NOUN	_	_	26	nmod	_	_
+29	people	people	NOUN	_	_	26	nmod	_	_
 30	;	;	PUNCT	_	_	31	punct	_	_
 31	giving	give	VERB	_	_	3	advcl	_	_
 32	a	a	DET	_	_	33	det	_	_
@@ -33243,7 +33243,7 @@
 39	lead	lead	VERB	_	_	33	conj	_	_
 40	astray	astray	ADV	_	_	39	compound:prt	_	_
 41	the	the	DET	_	_	42	det	_	_
-42	people	person	NOUN	_	_	39	obj	_	_
+42	people	people	NOUN	_	_	39	obj	_	_
 43	of	of	ADP	_	_	45	case	_	_
 44	the	the	DET	_	_	45	det	_	_
 45	Lord	Lord	PROPN	_	_	42	nmod	_	_
@@ -33414,7 +33414,7 @@
 22	transgression	transgression	NOUN	_	_	15	advcl	_	_
 23	of	of	ADP	_	_	25	case	_	_
 24	my	my	PRON	_	_	25	nmod:poss	_	_
-25	people	person	NOUN	_	_	22	nmod	_	_
+25	people	people	NOUN	_	_	22	nmod	_	_
 26	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 834
@@ -33436,7 +33436,7 @@
 15	prayers	prayer	NOUN	_	_	13	obj	_	_
 16	of	of	ADP	_	_	18	case	_	_
 17	his	his	PRON	_	_	18	nmod:poss	_	_
-18	people	person	NOUN	_	_	15	nmod	_	_
+18	people	people	NOUN	_	_	15	nmod	_	_
 19	,	,	PUNCT	_	_	23	punct	_	_
 20	and	and	CCONJ	_	_	23	cc	_	_
 21	also	also	ADV	_	_	23	advmod	_	_
@@ -33714,7 +33714,7 @@
 26	eyes	eye	NOUN	_	_	29	obl	_	_
 27	they	they	PRON	_	_	29	nsubj	_	_
 28	had	have	AUX	_	_	29	aux	_	_
-29	beheld	see	VERB	_	_	10	advcl	_	_
+29	beheld	behold	VERB	_	_	10	advcl	_	_
 30	an	a	DET	_	_	31	det	_	_
 31	angel	angel	NOUN	_	_	29	obj	_	_
 32	of	of	ADP	_	_	34	case	_	_
@@ -33832,7 +33832,7 @@
 # text = And they rehearsed unto his father all that had happened unto them; and his father rejoiced, for he knew that it was the power of God.
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	they	they	PRON	_	_	3	nsubj	_	_
-3	rehearsed	rehears	VERB	_	_	0	root	_	_
+3	rehearsed	rehearse	VERB	_	_	0	root	_	_
 4	unto	unto	ADP	_	_	6	case	_	_
 5	his	his	PRON	_	_	6	nmod:poss	_	_
 6	father	father	NOUN	_	_	3	obl	_	_
@@ -33951,7 +33951,7 @@
 52	eyes	eye	NOUN	_	_	58	nsubj:pass	_	_
 53	of	of	ADP	_	_	55	case	_	_
 54	the	the	DET	_	_	55	det	_	_
-55	people	person	NOUN	_	_	52	nmod	_	_
+55	people	people	NOUN	_	_	52	nmod	_	_
 56	might	might	AUX	_	_	58	aux	_	_
 57	be	be	AUX	_	_	58	aux:pass	_	_
 58	opened	open	VERB	_	_	20	advcl	_	_
@@ -34078,7 +34078,7 @@
 24	,	,	PUNCT	_	_	25	punct	_	_
 25	tongues	tongue	NOUN	_	_	16	conj	_	_
 26	and	and	CCONJ	_	_	27	cc	_	_
-27	people	person	NOUN	_	_	16	conj	_	_
+27	people	people	NOUN	_	_	16	conj	_	_
 28	,	,	PUNCT	_	_	12	punct	_	_
 29	must	must	AUX	_	_	31	aux	_	_
 30	be	be	AUX	_	_	31	aux:pass	_	_
@@ -34182,7 +34182,7 @@
 1	Nevertheless	nevertheless	ADV	_	_	19	advmod	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	after	after	SCONJ	_	_	4	mark	_	_
-4	wading	wading	VERB	_	_	19	advcl	_	_
+4	wading	wade	VERB	_	_	19	advcl	_	_
 5	through	through	ADP	_	_	7	case	_	_
 6	much	much	ADJ	_	_	7	amod	_	_
 7	tribulation	tribulation	NOUN	_	_	4	obl	_	_
@@ -34438,7 +34438,7 @@
 14	to	to	PART	_	_	15	mark	_	_
 15	teach	teach	VERB	_	_	9	xcomp	_	_
 16	the	the	DET	_	_	17	det	_	_
-17	people	person	NOUN	_	_	15	obj	_	_
+17	people	people	NOUN	_	_	15	obj	_	_
 18	,	,	PUNCT	_	_	19	punct	_	_
 19	and	and	CCONJ	_	_	20	cc	_	_
 20	those	that	PRON	_	_	8	conj	_	_
@@ -34467,7 +34467,7 @@
 43	to	to	ADP	_	_	46	case	_	_
 44	all	all	DET	_	_	46	det:predet	_	_
 45	the	the	DET	_	_	46	det	_	_
-46	people	person	NOUN	_	_	42	obl	_	_
+46	people	people	NOUN	_	_	42	obl	_	_
 47	the	the	DET	_	_	48	det	_	_
 48	things	thing	NOUN	_	_	42	obj	_	_
 49	which	which	PRON	_	_	52	obj	_	_
@@ -34596,7 +34596,7 @@
 12	among	among	ADP	_	_	15	case	_	_
 13	all	all	DET	_	_	15	det:predet	_	_
 14	the	the	DET	_	_	15	det	_	_
-15	people	person	NOUN	_	_	7	conj	_	_
+15	people	people	NOUN	_	_	7	conj	_	_
 16	who	who	PRON	_	_	20	nsubj	_	_
 17	were	be	AUX	_	_	20	cop	_	_
 18	under	under	ADP	_	_	20	case	_	_
@@ -34607,7 +34607,7 @@
 23	Mosiah	Mosiah	PROPN	_	_	22	flat	_	_
 24	,	,	PUNCT	_	_	26	punct	_	_
 25	zealously	zealously	ADV	_	_	26	advmod	_	_
-26	striving	striving	VERB	_	_	3	advcl	_	_
+26	striving	strive	VERB	_	_	3	advcl	_	_
 27	to	to	PART	_	_	28	mark	_	_
 28	repair	repair	VERB	_	_	26	xcomp	_	_
 29	all	all	DET	_	_	31	det:predet	_	_
@@ -34702,7 +34702,7 @@
 14	did	do	AUX	_	_	15	aux	_	_
 15	publish	publish	VERB	_	_	10	conj	_	_
 16	good	good	ADJ	_	_	17	amod	_	_
-17	tidings	tiding	NOUN	_	_	15	obj	_	_
+17	tidings	tidings	NOUN	_	_	15	obj	_	_
 18	of	of	ADP	_	_	19	case	_	_
 19	good	good	NOUN	_	_	17	nmod	_	_
 20	;	;	PUNCT	_	_	24	punct	_	_
@@ -34712,7 +34712,7 @@
 24	declare	declare	VERB	_	_	10	conj	_	_
 25	unto	unto	ADP	_	_	27	case	_	_
 26	the	the	DET	_	_	27	det	_	_
-27	people	person	NOUN	_	_	24	obl	_	_
+27	people	people	NOUN	_	_	24	obl	_	_
 28	that	that	SCONJ	_	_	31	mark	_	_
 29	the	the	DET	_	_	30	det	_	_
 30	Lord	Lord	PROPN	_	_	31	nsubj	_	_
@@ -34964,7 +34964,7 @@
 15	were	be	AUX	_	_	18	cop	_	_
 16	the	the	DET	_	_	18	det	_	_
 17	very	very	ADV	_	_	18	advmod	_	_
-18	vilest	vilest	ADJ	_	_	9	advcl	_	_
+18	vilest	vile	ADJ	_	_	9	advcl	_	_
 19	of	of	ADP	_	_	20	case	_	_
 20	sinners	sinner	NOUN	_	_	18	nmod	_	_
 21	.	.	PUNCT	_	_	9	punct	_	_
@@ -35257,7 +35257,7 @@
 59	found	find	VERB	_	_	53	acl:relcl	_	_
 60	by	by	ADP	_	_	62	case	_	_
 61	the	the	DET	_	_	62	det	_	_
-62	people	person	NOUN	_	_	59	obl:agent	_	_
+62	people	people	NOUN	_	_	59	obl:agent	_	_
 63	of	of	ADP	_	_	64	case	_	_
 64	Limhi	Limhi	PROPN	_	_	62	nmod	_	_
 65	,	,	PUNCT	_	_	68	punct	_	_
@@ -35286,7 +35286,7 @@
 9	anxiety	anxiety	NOUN	_	_	4	obl	_	_
 10	of	of	ADP	_	_	12	case	_	_
 11	his	his	PRON	_	_	12	nmod:poss	_	_
-12	people	person	NOUN	_	_	9	nmod	_	_
+12	people	people	NOUN	_	_	9	nmod	_	_
 13	;	;	PUNCT	_	_	17	punct	_	_
 14	for	for	SCONJ	_	_	17	mark	_	_
 15	they	they	PRON	_	_	17	nsubj	_	_
@@ -35298,7 +35298,7 @@
 21	know	know	VERB	_	_	17	xcomp	_	_
 22	concerning	concern	VERB	_	_	24	case	_	_
 23	those	that	DET	_	_	24	det	_	_
-24	people	person	NOUN	_	_	21	obl	_	_
+24	people	people	NOUN	_	_	21	obl	_	_
 25	who	who	PRON	_	_	28	nsubj:pass	_	_
 26	had	have	AUX	_	_	28	aux	_	_
 27	been	be	AUX	_	_	28	aux:pass	_	_
@@ -35393,7 +35393,7 @@
 30	abominations	abomination	NOUN	_	_	28	conj	_	_
 31	of	of	ADP	_	_	33	case	_	_
 32	his	his	PRON	_	_	33	nmod:poss	_	_
-33	people	person	NOUN	_	_	28	nmod	_	_
+33	people	people	NOUN	_	_	28	nmod	_	_
 34	;	;	PUNCT	_	_	5	punct	_	_
 
 # sent_id = 881
@@ -35434,7 +35434,7 @@
 15	account	account	NOUN	_	_	13	obj	_	_
 16	of	of	ADP	_	_	18	case	_	_
 17	the	the	DET	_	_	18	det	_	_
-18	people	person	NOUN	_	_	15	nmod	_	_
+18	people	people	NOUN	_	_	15	nmod	_	_
 19	who	who	PRON	_	_	21	nsubj:pass	_	_
 20	were	be	AUX	_	_	21	aux:pass	_	_
 21	destroyed	destroy	VERB	_	_	18	acl:relcl	_	_
@@ -35460,12 +35460,12 @@
 41	time	time	NOUN	_	_	33	nmod	_	_
 42	the	the	DET	_	_	43	det	_	_
 43	Lord	Lord	PROPN	_	_	44	nsubj	_	_
-44	confounded	confuse	VERB	_	_	41	acl:relcl	_	_
+44	confounded	confound	VERB	_	_	41	acl:relcl	_	_
 45	the	the	DET	_	_	46	det	_	_
 46	language	language	NOUN	_	_	44	obj	_	_
 47	of	of	ADP	_	_	49	case	_	_
 48	the	the	DET	_	_	49	det	_	_
-49	people	person	NOUN	_	_	46	nmod	_	_
+49	people	people	NOUN	_	_	46	nmod	_	_
 50	and	and	CCONJ	_	_	53	cc	_	_
 51	they	they	PRON	_	_	53	nsubj:pass	_	_
 52	were	be	AUX	_	_	53	aux:pass	_	_
@@ -35502,7 +35502,7 @@
 4	did	do	AUX	_	_	5	aux	_	_
 5	cause	cause	VERB	_	_	0	root	_	_
 6	the	the	DET	_	_	7	det	_	_
-7	people	person	NOUN	_	_	5	obj	_	_
+7	people	people	NOUN	_	_	5	obj	_	_
 8	of	of	ADP	_	_	9	case	_	_
 9	Mosiah	Mosiah	PROPN	_	_	7	nmod	_	_
 10	to	to	PART	_	_	11	mark	_	_
@@ -35550,7 +35550,7 @@
 14	expedient	expedient	ADJ	_	_	6	advcl	_	_
 15	that	that	SCONJ	_	_	19	mark	_	_
 16	all	all	DET	_	_	17	det	_	_
-17	people	person	NOUN	_	_	19	nsubj	_	_
+17	people	people	NOUN	_	_	19	nsubj	_	_
 18	should	should	AUX	_	_	19	aux	_	_
 19	know	know	VERB	_	_	14	csubj	_	_
 20	the	the	DET	_	_	21	det	_	_
@@ -35647,7 +35647,7 @@
 80	record	record	NOUN	_	_	78	obj	_	_
 81	of	of	ADP	_	_	83	case	_	_
 82	the	the	DET	_	_	83	det	_	_
-83	people	person	NOUN	_	_	80	nmod	_	_
+83	people	people	NOUN	_	_	80	nmod	_	_
 84	,	,	PUNCT	_	_	85	punct	_	_
 85	handing	hand	VERB	_	_	78	advcl	_	_
 86	them	they	PRON	_	_	85	obj	_	_
@@ -35693,7 +35693,7 @@
 15	among	among	ADP	_	_	18	case	_	_
 16	all	all	DET	_	_	18	det:predet	_	_
 17	the	the	DET	_	_	18	det	_	_
-18	people	person	NOUN	_	_	8	obl	_	_
+18	people	people	NOUN	_	_	8	obl	_	_
 19	,	,	PUNCT	_	_	20	punct	_	_
 20	desiring	desire	VERB	_	_	8	advcl	_	_
 21	to	to	PART	_	_	22	mark	_	_
@@ -35720,7 +35720,7 @@
 8	voice	voice	NOUN	_	_	12	nsubj	_	_
 9	of	of	ADP	_	_	11	case	_	_
 10	the	the	DET	_	_	11	det	_	_
-11	people	person	NOUN	_	_	8	nmod	_	_
+11	people	people	NOUN	_	_	8	nmod	_	_
 12	came	come	VERB	_	_	5	ccomp	_	_
 13	,	,	PUNCT	_	_	14	punct	_	_
 14	saying	say	VERB	_	_	12	advcl	_	_
@@ -35803,7 +35803,7 @@
 5	again	again	ADV	_	_	4	advmod	_	_
 6	among	among	ADP	_	_	8	case	_	_
 7	the	the	DET	_	_	8	det	_	_
-8	people	person	NOUN	_	_	4	obl	_	_
+8	people	people	NOUN	_	_	4	obl	_	_
 9	;	;	PUNCT	_	_	10	punct	_	_
 10	yea	yea	INTJ	_	_	16	discourse	_	_
 11	,	,	PUNCT	_	_	10	punct	_	_
@@ -35815,7 +35815,7 @@
 17	he	he	PRON	_	_	16	nsubj	_	_
 18	among	among	ADP	_	_	20	case	_	_
 19	the	the	DET	_	_	20	det	_	_
-20	people	person	NOUN	_	_	16	obl	_	_
+20	people	people	NOUN	_	_	16	obl	_	_
 21	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 891
@@ -35839,7 +35839,7 @@
 3	O	o	INTJ	_	_	4	discourse	_	_
 4	ye	ye	PRON	_	_	20	vocative	_	_
 5	my	my	PRON	_	_	6	nmod:poss	_	_
-6	people	person	NOUN	_	_	4	appos	_	_
+6	people	people	NOUN	_	_	4	appos	_	_
 7	,	,	PUNCT	_	_	10	punct	_	_
 8	or	or	CCONJ	_	_	10	cc	_	_
 9	my	my	PRON	_	_	10	nmod:poss	_	_
@@ -35957,7 +35957,7 @@
 47	part	part	NOUN	_	_	44	obj	_	_
 48	of	of	ADP	_	_	50	case	_	_
 49	this	this	DET	_	_	50	det	_	_
-50	people	person	NOUN	_	_	47	nmod	_	_
+50	people	people	NOUN	_	_	47	nmod	_	_
 51	after	after	ADP	_	_	52	case	_	_
 52	him	he	PRON	_	_	44	obl	_	_
 53	,	,	PUNCT	_	_	56	punct	_	_
@@ -35995,7 +35995,7 @@
 85	souls	soul	NOUN	_	_	83	obj	_	_
 86	of	of	ADP	_	_	88	case	_	_
 87	many	many	ADJ	_	_	88	amod	_	_
-88	people	person	NOUN	_	_	85	nmod	_	_
+88	people	people	NOUN	_	_	85	nmod	_	_
 89	.	.	PUNCT	_	_	39	punct	_	_
 
 # sent_id = 895
@@ -36083,7 +36083,7 @@
 36	and	and	CCONJ	_	_	39	cc	_	_
 37	also	also	ADV	_	_	39	advmod	_	_
 38	this	this	DET	_	_	39	det	_	_
-39	people	person	NOUN	_	_	35	conj	_	_
+39	people	people	NOUN	_	_	35	conj	_	_
 40	to	to	PART	_	_	41	mark	_	_
 41	commit	commit	VERB	_	_	34	xcomp	_	_
 42	much	much	ADJ	_	_	43	amod	_	_
@@ -36116,7 +36116,7 @@
 22	peace	peace	NOUN	_	_	19	obl	_	_
 23	of	of	ADP	_	_	25	case	_	_
 24	this	this	DET	_	_	25	det	_	_
-25	people	person	NOUN	_	_	22	nmod	_	_
+25	people	people	NOUN	_	_	22	nmod	_	_
 26	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 898
@@ -36143,7 +36143,7 @@
 20	to	to	PART	_	_	21	mark	_	_
 21	judge	judge	VERB	_	_	17	advcl	_	_
 22	this	this	DET	_	_	23	det	_	_
-23	people	person	NOUN	_	_	21	obj	_	_
+23	people	people	NOUN	_	_	21	obj	_	_
 24	according	accord	VERB	_	_	27	case	_	_
 25	to	to	ADP	_	_	24	fixed	_	_
 26	our	our	PRON	_	_	27	nmod:poss	_	_
@@ -36158,7 +36158,7 @@
 35	affairs	affair	NOUN	_	_	33	obj	_	_
 36	of	of	ADP	_	_	38	case	_	_
 37	this	this	DET	_	_	38	det	_	_
-38	people	person	NOUN	_	_	35	nmod	_	_
+38	people	people	NOUN	_	_	35	nmod	_	_
 39	,	,	PUNCT	_	_	43	punct	_	_
 40	for	for	SCONJ	_	_	43	mark	_	_
 41	we	we	PRON	_	_	43	nsubj	_	_
@@ -36174,7 +36174,7 @@
 51	will	will	AUX	_	_	52	aux	_	_
 52	judge	judge	VERB	_	_	48	acl:relcl	_	_
 53	this	this	DET	_	_	54	det	_	_
-54	people	person	NOUN	_	_	52	obj	_	_
+54	people	people	NOUN	_	_	52	obj	_	_
 55	according	accord	VERB	_	_	58	case	_	_
 56	to	to	ADP	_	_	55	fixed	_	_
 57	the	the	DET	_	_	58	det	_	_
@@ -36251,7 +36251,7 @@
 26	and	and	CCONJ	_	_	27	cc	_	_
 27	judge	judge	VERB	_	_	20	conj	_	_
 28	this	this	DET	_	_	29	det	_	_
-29	people	person	NOUN	_	_	27	obj	_	_
+29	people	people	NOUN	_	_	27	obj	_	_
 30	according	accord	VERB	_	_	33	case	_	_
 31	to	to	ADP	_	_	30	fixed	_	_
 32	his	his	PRON	_	_	33	nmod:poss	_	_
@@ -36278,7 +36278,7 @@
 53	did	do	VERB	_	_	47	advcl	_	_
 54	for	for	ADP	_	_	56	case	_	_
 55	this	this	DET	_	_	56	det	_	_
-56	people	person	NOUN	_	_	53	obl	_	_
+56	people	people	NOUN	_	_	53	obl	_	_
 57	--	--	PUNCT	_	_	40	punct	_	_
 58	I	I	PRON	_	_	59	nsubj	_	_
 59	say	say	VERB	_	_	0	root	_	_
@@ -36316,7 +36316,7 @@
 3	I	I	PRON	_	_	6	nsubj	_	_
 4	myself	myself	PRON	_	_	3	nmod:unmarked	_	_
 5	have	have	AUX	_	_	6	aux	_	_
-6	labored	labore	VERB	_	_	0	root	_	_
+6	labored	labor	VERB	_	_	0	root	_	_
 7	with	with	ADP	_	_	10	case	_	_
 8	all	all	DET	_	_	10	det:predet	_	_
 9	the	the	DET	_	_	10	det	_	_
@@ -36485,7 +36485,7 @@
 18	abominations	abomination	NOUN	_	_	16	conj	_	_
 19	of	of	ADP	_	_	21	case	_	_
 20	his	his	PRON	_	_	21	nmod:poss	_	_
-21	people	person	NOUN	_	_	16	nmod	_	_
+21	people	people	NOUN	_	_	16	nmod	_	_
 22	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 906
@@ -36705,7 +36705,7 @@
 9	forth	forth	ADV	_	_	7	advmod	_	_
 10	among	among	ADP	_	_	12	case	_	_
 11	his	his	PRON	_	_	12	nmod:poss	_	_
-12	people	person	NOUN	_	_	7	obl	_	_
+12	people	people	NOUN	_	_	7	obl	_	_
 13	,	,	PUNCT	_	_	14	punct	_	_
 14	yea	yea	INTJ	_	_	16	discourse	_	_
 15	,	,	PUNCT	_	_	14	punct	_	_
@@ -36804,7 +36804,7 @@
 7	voice	voice	NOUN	_	_	3	obl	_	_
 8	of	of	ADP	_	_	10	case	_	_
 9	this	this	DET	_	_	10	det	_	_
-10	people	person	NOUN	_	_	7	nmod	_	_
+10	people	people	NOUN	_	_	7	nmod	_	_
 11	,	,	PUNCT	_	_	12	punct	_	_
 12	judges	judge	NOUN	_	_	3	obj	_	_
 13	,	,	PUNCT	_	_	18	punct	_	_
@@ -36855,7 +36855,7 @@
 8	voice	voice	NOUN	_	_	12	nsubj	_	_
 9	of	of	ADP	_	_	11	case	_	_
 10	the	the	DET	_	_	11	det	_	_
-11	people	person	NOUN	_	_	8	nmod	_	_
+11	people	people	NOUN	_	_	8	nmod	_	_
 12	desireth	desire	VERB	_	_	5	csubj	_	_
 13	anything	anything	PRON	_	_	12	obj	_	_
 14	contrary	contrary	ADJ	_	_	13	amod	_	_
@@ -36875,7 +36875,7 @@
 28	part	part	NOUN	_	_	33	nsubj	_	_
 29	of	of	ADP	_	_	31	case	_	_
 30	the	the	DET	_	_	31	det	_	_
-31	people	person	NOUN	_	_	28	nmod	_	_
+31	people	people	NOUN	_	_	28	nmod	_	_
 32	to	to	PART	_	_	33	mark	_	_
 33	desire	desire	VERB	_	_	24	csubj	_	_
 34	that	that	PRON	_	_	33	obj	_	_
@@ -36905,7 +36905,7 @@
 58	voice	voice	NOUN	_	_	53	obl	_	_
 59	of	of	ADP	_	_	61	case	_	_
 60	the	the	DET	_	_	61	det	_	_
-61	people	person	NOUN	_	_	58	nmod	_	_
+61	people	people	NOUN	_	_	58	nmod	_	_
 62	.	.	PUNCT	_	_	5	punct	_	_
 
 # sent_id = 915
@@ -36920,7 +36920,7 @@
 8	voice	voice	NOUN	_	_	13	nsubj	_	_
 9	of	of	ADP	_	_	11	case	_	_
 10	the	the	DET	_	_	11	det	_	_
-11	people	person	NOUN	_	_	8	nmod	_	_
+11	people	people	NOUN	_	_	8	nmod	_	_
 12	doth	do	AUX	_	_	13	aux	_	_
 13	choose	choose	VERB	_	_	4	acl:relcl	_	_
 14	iniquity	iniquity	NOUN	_	_	13	obj	_	_
@@ -37042,7 +37042,7 @@
 38	voice	voice	NOUN	_	_	30	obl	_	_
 39	of	of	ADP	_	_	41	case	_	_
 40	the	the	DET	_	_	41	det	_	_
-41	people	person	NOUN	_	_	38	nmod	_	_
+41	people	people	NOUN	_	_	38	nmod	_	_
 42	.	.	PUNCT	_	_	13	punct	_	_
 
 # sent_id = 918
@@ -37081,7 +37081,7 @@
 32	that	that	SCONJ	_	_	43	mark	_	_
 33	if	if	SCONJ	_	_	36	mark	_	_
 34	these	this	DET	_	_	35	det	_	_
-35	people	person	NOUN	_	_	36	nsubj	_	_
+35	people	people	NOUN	_	_	36	nsubj	_	_
 36	commit	commit	VERB	_	_	43	advcl	_	_
 37	sins	sin	NOUN	_	_	36	obj	_	_
 38	and	and	CCONJ	_	_	39	cc	_	_
@@ -37109,7 +37109,7 @@
 9	sins	sin	NOUN	_	_	15	nsubj:pass	_	_
 10	of	of	ADP	_	_	12	case	_	_
 11	many	many	ADJ	_	_	12	amod	_	_
-12	people	person	NOUN	_	_	9	nmod	_	_
+12	people	people	NOUN	_	_	9	nmod	_	_
 13	have	have	AUX	_	_	15	aux	_	_
 14	been	be	AUX	_	_	15	aux:pass	_	_
 15	caused	cause	VERB	_	_	4	ccomp	_	_
@@ -37154,7 +37154,7 @@
 17	among	among	ADP	_	_	20	case	_	_
 18	this	this	DET	_	_	20	det	_	_
 19	my	my	PRON	_	_	20	nmod:poss	_	_
-20	people	person	NOUN	_	_	11	obl	_	_
+20	people	people	NOUN	_	_	11	obl	_	_
 21	;	;	PUNCT	_	_	24	punct	_	_
 22	but	but	CCONJ	_	_	24	cc	_	_
 23	I	I	PRON	_	_	24	nsubj	_	_
@@ -37249,7 +37249,7 @@
 31	soul	soul	NOUN	_	_	29	nmod	_	_
 32	for	for	ADP	_	_	34	case	_	_
 33	their	their	PRON	_	_	34	nmod:poss	_	_
-34	people	person	NOUN	_	_	29	nmod	_	_
+34	people	people	NOUN	_	_	29	nmod	_	_
 35	,	,	PUNCT	_	_	40	punct	_	_
 36	and	and	CCONJ	_	_	40	cc	_	_
 37	also	also	ADV	_	_	40	advmod	_	_
@@ -37258,7 +37258,7 @@
 40	murmurings	murmuring	NOUN	_	_	17	conj	_	_
 41	of	of	ADP	_	_	43	case	_	_
 42	the	the	DET	_	_	43	det	_	_
-43	people	person	NOUN	_	_	40	nmod	_	_
+43	people	people	NOUN	_	_	40	nmod	_	_
 44	to	to	ADP	_	_	46	case	_	_
 45	their	their	PRON	_	_	46	nmod:poss	_	_
 46	king	king	NOUN	_	_	40	nmod	_	_
@@ -37295,7 +37295,7 @@
 19	upon	upon	ADP	_	_	22	case	_	_
 20	all	all	DET	_	_	22	det:predet	_	_
 21	the	the	DET	_	_	22	det	_	_
-22	people	person	NOUN	_	_	18	obl	_	_
+22	people	people	NOUN	_	_	18	obl	_	_
 23	,	,	PUNCT	_	_	28	punct	_	_
 24	that	that	SCONJ	_	_	28	mark	_	_
 25	every	every	DET	_	_	26	det	_	_
@@ -37318,7 +37318,7 @@
 8	the	the	DET	_	_	9	det	_	_
 9	disadvantages	disadvantage	NOUN	_	_	4	obj	_	_
 10	they	they	PRON	_	_	11	nsubj	_	_
-11	labored	labore	VERB	_	_	9	acl:relcl	_	_
+11	labored	labor	VERB	_	_	9	acl:relcl	_	_
 12	under	under	ADP	_	_	11	obl	_	_
 13	,	,	PUNCT	_	_	15	punct	_	_
 14	by	by	SCONJ	_	_	15	mark	_	_
@@ -37419,7 +37419,7 @@
 15	forth	forth	ADV	_	_	12	advmod	_	_
 16	among	among	ADP	_	_	18	case	_	_
 17	the	the	DET	_	_	18	det	_	_
-18	people	person	NOUN	_	_	12	obl	_	_
+18	people	people	NOUN	_	_	12	obl	_	_
 19	they	they	PRON	_	_	21	nsubj:pass	_	_
 20	were	be	AUX	_	_	21	aux:pass	_	_
 21	convinced	convince	VERB	_	_	18	acl:relcl	_	_
@@ -37592,7 +37592,7 @@
 52	had	have	AUX	_	_	54	aux	_	_
 53	not	not	PART	_	_	54	advmod	_	_
 54	exacted	exact	VERB	_	_	27	advcl	_	_
-55	riches	rich	NOUN	_	_	54	obj	_	_
+55	riches	riches	NOUN	_	_	54	obj	_	_
 56	of	of	ADP	_	_	57	case	_	_
 57	them	they	PRON	_	_	54	obl	_	_
 58	,	,	PUNCT	_	_	62	punct	_	_
@@ -37621,7 +37621,7 @@
 81	granted	grant	VERB	_	_	54	conj	_	_
 82	unto	unto	ADP	_	_	84	case	_	_
 83	his	his	PRON	_	_	84	nmod:poss	_	_
-84	people	person	NOUN	_	_	81	obl	_	_
+84	people	people	NOUN	_	_	81	obl	_	_
 85	that	that	SCONJ	_	_	89	mark	_	_
 86	they	they	PRON	_	_	89	nsubj:pass	_	_
 87	should	should	AUX	_	_	89	aux	_	_
@@ -37779,7 +37779,7 @@
 # text = And thus commenced the reign of the judges throughout all the land of Zarahemla, among all the people who were called the Nephites; and Alma was the first and chief judge.
 1	And	and	CCONJ	_	_	3	cc	_	_
 2	thus	thus	ADV	_	_	3	advmod	_	_
-3	commenced	begin	VERB	_	_	0	root	_	_
+3	commenced	commence	VERB	_	_	0	root	_	_
 4	the	the	DET	_	_	5	det	_	_
 5	reign	reign	NOUN	_	_	3	nsubj	_	_
 6	of	of	ADP	_	_	8	case	_	_
@@ -37795,7 +37795,7 @@
 16	among	among	ADP	_	_	19	case	_	_
 17	all	all	DET	_	_	19	det:predet	_	_
 18	the	the	DET	_	_	19	det	_	_
-19	people	person	NOUN	_	_	3	obl	_	_
+19	people	people	NOUN	_	_	3	obl	_	_
 20	who	who	PRON	_	_	22	nsubj:pass	_	_
 21	were	be	AUX	_	_	22	aux:pass	_	_
 22	called	call	VERB	_	_	19	acl:relcl	_	_
@@ -37901,7 +37901,7 @@
 8	kings	king	NOUN	_	_	5	nmod	_	_
 9	over	over	ADP	_	_	11	case	_	_
 10	the	the	DET	_	_	11	det	_	_
-11	people	person	NOUN	_	_	8	nmod	_	_
+11	people	people	NOUN	_	_	8	nmod	_	_
 12	of	of	ADP	_	_	13	case	_	_
 13	Nephi	Nephi	PROPN	_	_	11	nmod	_	_
 14	;	;	PUNCT	_	_	17	punct	_	_

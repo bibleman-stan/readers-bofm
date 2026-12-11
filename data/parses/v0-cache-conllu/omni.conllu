@@ -58,7 +58,7 @@
 20	to	to	PART	_	_	21	mark	_	_
 21	preserve	preserve	VERB	_	_	15	advcl	_	_
 22	my	my	PRON	_	_	23	nmod:poss	_	_
-23	people	person	NOUN	_	_	21	obj	_	_
+23	people	people	NOUN	_	_	21	obj	_	_
 24	,	,	PUNCT	_	_	26	punct	_	_
 25	the	the	DET	_	_	26	det	_	_
 26	Nephites	Nephites	PROPN	_	_	23	appos	_	_
@@ -512,7 +512,7 @@
 13	contention	contention	NOUN	_	_	11	conj	_	_
 14	between	between	ADP	_	_	16	case	_	_
 15	my	my	PRON	_	_	16	nmod:poss	_	_
-16	people	person	NOUN	_	_	11	nmod	_	_
+16	people	people	NOUN	_	_	11	nmod	_	_
 17	,	,	PUNCT	_	_	19	punct	_	_
 18	the	the	DET	_	_	19	det	_	_
 19	Nephites	Nephites	PROPN	_	_	16	appos	_	_
@@ -555,7 +555,7 @@
 5	record	record	NOUN	_	_	10	nsubj:pass	_	_
 6	of	of	ADP	_	_	8	case	_	_
 7	this	this	DET	_	_	8	det	_	_
-8	people	person	NOUN	_	_	5	nmod	_	_
+8	people	people	NOUN	_	_	5	nmod	_	_
 9	is	be	AUX	_	_	10	aux:pass	_	_
 10	engraven	engrave	VERB	_	_	0	root	_	_
 11	upon	upon	ADP	_	_	12	case	_	_
@@ -795,13 +795,13 @@
 2	they	they	PRON	_	_	3	nsubj	_	_
 3	discovered	discover	VERB	_	_	0	root	_	_
 4	a	a	DET	_	_	5	det	_	_
-5	people	person	NOUN	_	_	3	obj	_	_
+5	people	people	NOUN	_	_	3	obj	_	_
 6	,	,	PUNCT	_	_	9	punct	_	_
 7	who	who	PRON	_	_	9	nsubj:pass	_	_
 8	were	be	AUX	_	_	9	aux:pass	_	_
 9	called	call	VERB	_	_	5	acl:relcl	_	_
 10	the	the	DET	_	_	11	det	_	_
-11	people	person	NOUN	_	_	9	xcomp	_	_
+11	people	people	NOUN	_	_	9	xcomp	_	_
 12	of	of	ADP	_	_	13	case	_	_
 13	Zarahemla	Zarahemla	PROPN	_	_	11	nmod	_	_
 14	.	.	PUNCT	_	_	3	punct	_	_
@@ -816,7 +816,7 @@
 6	rejoicing	rejoicing	NOUN	_	_	4	nsubj	_	_
 7	among	among	ADP	_	_	9	case	_	_
 8	the	the	DET	_	_	9	det	_	_
-9	people	person	NOUN	_	_	6	nmod	_	_
+9	people	people	NOUN	_	_	6	nmod	_	_
 10	of	of	ADP	_	_	11	case	_	_
 11	Zarahemla	Zarahemla	PROPN	_	_	9	nmod	_	_
 12	;	;	PUNCT	_	_	17	punct	_	_
@@ -833,7 +833,7 @@
 23	had	have	AUX	_	_	24	aux	_	_
 24	sent	send	VERB	_	_	17	advcl	_	_
 25	the	the	DET	_	_	26	det	_	_
-26	people	person	NOUN	_	_	24	obj	_	_
+26	people	people	NOUN	_	_	24	obj	_	_
 27	of	of	ADP	_	_	28	case	_	_
 28	Mosiah	Mosiah	PROPN	_	_	26	nmod	_	_
 29	with	with	ADP	_	_	31	case	_	_
@@ -863,7 +863,7 @@
 9	discovered	discover	VERB	_	_	6	ccomp	_	_
 10	that	that	SCONJ	_	_	15	mark	_	_
 11	the	the	DET	_	_	12	det	_	_
-12	people	person	NOUN	_	_	15	nsubj	_	_
+12	people	people	NOUN	_	_	15	nsubj	_	_
 13	of	of	ADP	_	_	14	case	_	_
 14	Zarahemla	Zarahemla	PROPN	_	_	12	nmod	_	_
 15	came	come	VERB	_	_	9	ccomp	_	_
@@ -922,7 +922,7 @@
 30	and	and	CCONJ	_	_	33	cc	_	_
 31	they	they	PRON	_	_	33	nsubj	_	_
 32	had	have	AUX	_	_	33	aux	_	_
-33	dwelt	dwele	VERB	_	_	3	conj	_	_
+33	dwelt	dwell	VERB	_	_	3	conj	_	_
 34	there	there	ADV	_	_	33	advmod	_	_
 35	from	from	ADP	_	_	37	case	_	_
 36	that	that	DET	_	_	37	det	_	_
@@ -1002,7 +1002,7 @@
 50	,	,	PUNCT	_	_	53	punct	_	_
 51	nor	nor	CCONJ	_	_	53	cc	_	_
 52	the	the	DET	_	_	53	det	_	_
-53	people	person	NOUN	_	_	49	conj	_	_
+53	people	people	NOUN	_	_	49	conj	_	_
 54	of	of	ADP	_	_	55	case	_	_
 55	Mosiah	Mosiah	PROPN	_	_	53	nmod	_	_
 56	,	,	PUNCT	_	_	49	punct	_	_
@@ -1080,7 +1080,7 @@
 5	pass	pass	VERB	_	_	3	xcomp	_	_
 6	that	that	SCONJ	_	_	17	mark	_	_
 7	the	the	DET	_	_	8	det	_	_
-8	people	person	NOUN	_	_	17	nsubj	_	_
+8	people	people	NOUN	_	_	17	nsubj	_	_
 9	of	of	ADP	_	_	10	case	_	_
 10	Zarahemla	Zarahemla	PROPN	_	_	8	nmod	_	_
 11	,	,	PUNCT	_	_	14	punct	_	_
@@ -1159,7 +1159,7 @@
 12	slain	slain	NOUN	_	_	8	conj	_	_
 13	of	of	ADP	_	_	15	case	_	_
 14	his	his	PRON	_	_	15	nmod:poss	_	_
-15	people	person	NOUN	_	_	12	nmod	_	_
+15	people	people	NOUN	_	_	12	nmod	_	_
 16	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 33
@@ -1170,13 +1170,13 @@
 4	discovered	discover	VERB	_	_	0	root	_	_
 5	by	by	ADP	_	_	7	case	_	_
 6	the	the	DET	_	_	7	det	_	_
-7	people	person	NOUN	_	_	4	obl:agent	_	_
+7	people	people	NOUN	_	_	4	obl:agent	_	_
 8	of	of	ADP	_	_	9	case	_	_
 9	Zarahemla	Zarahemla	PROPN	_	_	7	nmod	_	_
 10	;	;	PUNCT	_	_	13	punct	_	_
 11	and	and	CCONJ	_	_	13	cc	_	_
 12	he	he	PRON	_	_	13	nsubj	_	_
-13	dwelt	dwele	VERB	_	_	4	conj	_	_
+13	dwelt	dwell	VERB	_	_	4	conj	_	_
 14	with	with	ADP	_	_	15	case	_	_
 15	them	they	PRON	_	_	13	obl	_	_
 16	for	for	ADP	_	_	18	case	_	_
@@ -1217,12 +1217,12 @@
 13	time	time	NOUN	_	_	5	obl	_	_
 14	the	the	DET	_	_	15	det	_	_
 15	Lord	Lord	PROPN	_	_	16	nsubj	_	_
-16	confounded	confuse	VERB	_	_	13	acl:relcl	_	_
+16	confounded	confound	VERB	_	_	13	acl:relcl	_	_
 17	the	the	DET	_	_	18	det	_	_
 18	language	language	NOUN	_	_	16	obj	_	_
 19	of	of	ADP	_	_	21	case	_	_
 20	the	the	DET	_	_	21	det	_	_
-21	people	person	NOUN	_	_	18	nmod	_	_
+21	people	people	NOUN	_	_	18	nmod	_	_
 22	;	;	PUNCT	_	_	29	punct	_	_
 23	and	and	CCONJ	_	_	29	cc	_	_
 24	the	the	DET	_	_	25	det	_	_
@@ -1245,7 +1245,7 @@
 41	and	and	CCONJ	_	_	44	cc	_	_
 42	their	their	PRON	_	_	43	nmod:poss	_	_
 43	bones	bone	NOUN	_	_	44	nsubj	_	_
-44	lay	lay	VERB	_	_	5	conj	_	_
+44	lay	lie	VERB	_	_	5	conj	_	_
 45	scattered	scatter	VERB	_	_	44	xcomp	_	_
 46	in	in	ADP	_	_	48	case	_	_
 47	the	the	DET	_	_	48	det	_	_
@@ -1643,7 +1643,7 @@
 25	they	they	PRON	_	_	28	nsubj:pass	_	_
 26	were	be	AUX	_	_	28	aux:pass	_	_
 27	all	all	ADV	_	_	28	advmod	_	_
-28	slain	slain	VERB	_	_	18	conj	_	_
+28	slain	slay	VERB	_	_	18	conj	_	_
 29	,	,	PUNCT	_	_	30	punct	_	_
 30	save	save	ADP	_	_	31	case	_	_
 31	fifty	fifty	NUM	_	_	28	obl	_	_

@@ -60,7 +60,7 @@
 27	,	,	PUNCT	_	_	26	punct	_	_
 28	it	it	PRON	_	_	31	expl	_	_
 29	must	must	AUX	_	_	31	aux	_	_
-30	needs	need	ADV	_	_	31	advmod	_	_
+30	needs	needs	ADV	_	_	31	advmod	_	_
 31	be	be	VERB	_	_	0	root	_	_
 32	that	that	SCONJ	_	_	34	mark	_	_
 33	I	I	PRON	_	_	34	nsubj	_	_
@@ -124,7 +124,7 @@
 7	;	;	PUNCT	_	_	10	punct	_	_
 8	and	and	CCONJ	_	_	10	cc	_	_
 9	this	this	PRON	_	_	10	nsubj	_	_
-10	sufficeth	suffic	VERB	_	_	2	conj	_	_
+10	sufficeth	suffice	VERB	_	_	2	conj	_	_
 11	me	I	PRON	_	_	10	obj	_	_
 12	.	.	PUNCT	_	_	2	punct	_	_
 
@@ -142,7 +142,7 @@
 10	done	do	VERB	_	_	5	csubj	_	_
 11	among	among	ADP	_	_	13	case	_	_
 12	this	this	DET	_	_	13	det	_	_
-13	people	person	NOUN	_	_	10	obl	_	_
+13	people	people	NOUN	_	_	10	obl	_	_
 14	,	,	PUNCT	_	_	18	punct	_	_
 15	because	because	ADP	_	_	18	case	_	_
 16	of	of	ADP	_	_	15	fixed	_	_
@@ -216,7 +216,7 @@
 14	are	be	AUX	_	_	17	cop	_	_
 15	not	not	PART	_	_	17	advmod	_	_
 16	all	all	ADV	_	_	17	advmod	_	_
-17	stiffnecked	stiffneck	ADJ	_	_	3	advcl	_	_
+17	stiffnecked	stiffnecked	ADJ	_	_	3	advcl	_	_
 18	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 7
@@ -227,7 +227,7 @@
 4	as	as	SCONJ	_	_	7	mark	_	_
 5	are	be	AUX	_	_	7	cop	_	_
 6	not	not	PART	_	_	7	advmod	_	_
-7	stiffnecked	stiffneck	ADJ	_	_	3	advcl	_	_
+7	stiffnecked	stiffnecked	ADJ	_	_	3	advcl	_	_
 8	and	and	CCONJ	_	_	9	cc	_	_
 9	have	have	VERB	_	_	7	conj	_	_
 10	faith	faith	NOUN	_	_	9	obj	_	_
@@ -270,11 +270,11 @@
 12	,	,	PUNCT	_	_	19	punct	_	_
 13	and	and	CCONJ	_	_	19	cc	_	_
 14	the	the	DET	_	_	15	det	_	_
-15	people	person	NOUN	_	_	19	nsubj	_	_
+15	people	people	NOUN	_	_	19	nsubj	_	_
 16	of	of	ADP	_	_	17	case	_	_
 17	Nephi	Nephi	PROPN	_	_	15	nmod	_	_
 18	had	have	AUX	_	_	19	aux	_	_
-19	waxed	grow	VERB	_	_	10	conj	_	_
+19	waxed	wax	VERB	_	_	10	conj	_	_
 20	strong	strong	ADJ	_	_	19	xcomp	_	_
 21	in	in	ADP	_	_	23	case	_	_
 22	the	the	DET	_	_	23	det	_	_
@@ -420,7 +420,7 @@
 18	they	they	PRON	_	_	19	nsubj	_	_
 19	taught	teach	VERB	_	_	9	conj	_	_
 20	the	the	DET	_	_	21	det	_	_
-21	people	person	NOUN	_	_	19	iobj	_	_
+21	people	people	NOUN	_	_	19	iobj	_	_
 22	the	the	DET	_	_	23	det	_	_
 23	ways	way	NOUN	_	_	19	obj	_	_
 24	of	of	ADP	_	_	26	case	_	_
@@ -430,7 +430,7 @@
 28	wherefore	wherefore	ADV	_	_	31	advmod	_	_
 29	,	,	PUNCT	_	_	28	punct	_	_
 30	we	we	PRON	_	_	31	nsubj	_	_
-31	withstood	withstood	VERB	_	_	9	parataxis	_	_
+31	withstood	withstand	VERB	_	_	9	parataxis	_	_
 32	the	the	DET	_	_	33	det	_	_
 33	Lamanites	Lamanites	PROPN	_	_	31	obj	_	_
 34	and	and	CCONJ	_	_	35	cc	_	_
@@ -566,7 +566,7 @@
 3	being	be	AUX	_	_	4	aux:pass	_	_
 4	prepared	prepare	VERB	_	_	13	advcl	_	_
 5	to	to	PART	_	_	6	mark	_	_
-6	meet	fit	VERB	_	_	4	xcomp	_	_
+6	meet	meet	VERB	_	_	4	xcomp	_	_
 7	the	the	DET	_	_	8	det	_	_
 8	Lamanites	Lamanites	PROPN	_	_	6	obj	_	_
 9	,	,	PUNCT	_	_	4	punct	_	_
@@ -630,7 +630,7 @@
 12	did	do	AUX	_	_	13	aux	_	_
 13	threaten	threaten	VERB	_	_	5	ccomp	_	_
 14	the	the	DET	_	_	15	det	_	_
-15	people	person	NOUN	_	_	13	obj	_	_
+15	people	people	NOUN	_	_	13	obj	_	_
 16	of	of	ADP	_	_	17	case	_	_
 17	Nephi	Nephi	PROPN	_	_	15	nmod	_	_
 18	,	,	PUNCT	_	_	22	punct	_	_
@@ -695,7 +695,7 @@
 22	-	-	PUNCT	_	_	21	punct	_	_
 23	suffering	suffer	NOUN	_	_	18	obl	_	_
 24	the	the	DET	_	_	25	det	_	_
-25	people	person	NOUN	_	_	18	obj	_	_
+25	people	people	NOUN	_	_	18	obj	_	_
 26	to	to	ADP	_	_	27	case	_	_
 27	diligence	diligence	NOUN	_	_	18	obl	_	_
 28	;	;	PUNCT	_	_	29	punct	_	_

@@ -1,0 +1,12 @@
+book	ref	sent	id	form	upos	current_lemma	correct_lemma
+omni	1:22	1	44	lay	VERB	lay	lie
+alma	15:3	0	4	lay	VERB	lay	lie
+alma	18:43	0	28	lay	VERB	lay	lie
+alma	19:17	0	48	lay	VERB	lay	lie
+alma	19:18	1	32	lay	VERB	lay	lie
+alma	22:19	1	14	lay	VERB	lay	lie
+alma	31:3	0	26	lay	VERB	lay	lie
+mormon	4:3	1	5	lay	VERB	lay	lie
+mormon	5:4	1	29	lay	VERB	lay	lie
+mormon	6:15	0	78	lay	VERB	lay	lie
+3nephi	4:28	1	13	fell	VERB	fall	fell
