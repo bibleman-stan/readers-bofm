@@ -19,6 +19,10 @@ appositive → STRONG. Otherwise → REVIEW-REQUIRED (requires substitution test
 Note: the 'cc' token attaches to the HEAD of the second conjunct (the conj
 token). The first conjunct is the head of the second conjunct's 'conj'
 relation — i.e., sent.head_of(conj_token).
+
+Not flagged (atu-nlp-wiki w222 (a), framework FW-OPENER; Stan 2026-12-10): a PAIR of phrases that repeat their opening
+word, each four words or more, broken before the "or" - they stand one to a line, a restating "or" included. A longer
+run keeps the flag (a restating group still counts as one member there, w144).
 """
 from __future__ import annotations
 
@@ -52,6 +56,43 @@ def _show(n):
 def content_token_count(sent: Sentence, tok: Token) -> int:
     """Count non-PUNCT tokens in the subtree of tok."""
     return sum(1 for t in sent.subtree(tok) if t.upos != "PUNCT")
+
+
+def opener_pair(first: list, second: list, conjuncts: int, broken_at_or: bool) -> bool:
+    """FW-OPENER lays this pair out one to a line. first / second: the members' words, the second without its "or"."""
+    return (conjuncts == 1 and broken_at_or and min(len(first), len(second)) >= 4
+            and first[0].lower() == second[0].lower() and first[0].lower() not in ("the", "a", "an", "as"))
+
+
+def _calibrate_opener_pair():
+    w = str.split
+    assert opener_pair(w("out of our bondage"), w("out of the hands of the Lamanites"), 1, True), "must-find: Mosiah 7:15"
+    for first, second, n, brk, why in (
+            ("this Messiah", "this Redeemer of the world", 1, True, "a member under four words"),
+            ("out of our bondage", "from the hands of the Lamanites", 1, True, "different openers"),
+            ("the day of his coming", "the day of our death", 1, True, "opens with 'the' alone"),
+            ("out of our bondage", "out of the hands of the Lamanites", 2, True, "a longer run"),
+            ("out of our bondage", "out of the hands of the Lamanites", 1, False, "the break is elsewhere")):
+        assert not opener_pair(w(first), w(second), n, brk), f"must-not: {why}"
+
+
+_calibrate_opener_pair()
+
+
+def _laid_out_pair(sent, first, second, cc, line_map) -> bool:
+    if first.upos in ("VERB", "AUX"):
+        return False
+    pos = {t.id: i for i, t in enumerate(sent.tokens)}
+    conjs = [t for t in sent.tokens if t.deprel == "conj" and getattr(sent.head_of(t), "id", None) == first.id]
+    away = {t.id for c in conjs for t in sent.subtree(c)}
+    a = sorted((t for t in sent.subtree(first) if t.id not in away and t.upos != "PUNCT" and pos[t.id] < pos[cc.id]),
+               key=lambda t: pos[t.id])
+    b = sorted((t for t in sent.subtree(second) if t.id != cc.id and t.upos != "PUNCT"), key=lambda t: pos[t.id])
+    before = [t for t in sent.tokens[:pos[cc.id]] if t.upos != "PUNCT"]
+    if not a or not b or not before:
+        return False
+    broken = line_map.get((sent.sent_id, before[-1].id)) != line_map.get((sent.sent_id, cc.id))
+    return opener_pair([t.form for t in a], [t.form for t in b], len(conjs), broken)
 
 
 def scan_book(book_id: str, *, verbose: bool = False) -> list[dict]:
@@ -97,6 +138,9 @@ def scan_book(book_id: str, *, verbose: bool = False) -> list[dict]:
                                    if first_pos < next((i for i, x in enumerate(sent.tokens) if x.id == t.id), -1) < second_pos]
                     if any(t.id in stack_leaders for t in intervening):
                         continue
+
+            if _laid_out_pair(sent, first_conjunct, conj_head, cc_tok, line_map):
+                continue
 
             # Categorise by heuristic
             same_upos = first_conjunct.upos == conj_head.upos
