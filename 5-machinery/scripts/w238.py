@@ -1,0 +1,78 @@
+"""atu-nlp-wiki w238 (framework FW-DENIED): no break before a trailing "because" or purpose clause that is itself what
+the sentence denies ("not ... because X, but because Y"). Review only: not in the publisher.
+
+    python 5-machinery/scripts/w238.py <out.md>     lists the published breaks the ruling would close
+
+MARKED (a candidate to join): a line opens with "because" / "that", the line or lines before it in the same sentence
+have "not" / "no" / "never", and the sentence goes on with "but because" / "but that" (or "just because" opens it).
+UNMARKED (listed apart, a judgment): "not" before the "because" line with no "but because" after it."""
+import glob, json, re, sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+REF = re.compile(r"^\d+:\d+$")
+OPEN = re.compile(r"^\W*(and |or |nor )?(just )?(because|that)\b", re.I)
+NEG = re.compile(r"\b(not|no|never|neither|cannot)\b", re.I)
+BUT = re.compile(r"\bbut\b[^.?!]{0,40}?\b(because|that)\b", re.I)
+END = re.compile(r"[.?!][\"')]*$")
+
+
+def classify(lines, i):
+    """lines[i] opens a clause after a break. Returns 'marked', 'unmarked' or None"""
+    m = OPEN.match(lines[i])
+    if not m or i == 0 or END.search(lines[i - 1].rstrip()):
+        return None
+    purpose = m.group(3).lower() == "that"
+    j = i - 1
+    while j > 0 and not END.search(lines[j - 1].rstrip()) and i - j < 3:
+        j -= 1
+    before = " ".join(lines[j:i])
+    if not NEG.search(lines[i - 1]):
+        return None
+    k, after = i, lines[i]
+    while k + 1 < len(lines) and not END.search(lines[k].rstrip()) and k - i < 3:
+        k += 1
+        after += " " + lines[k]
+    if BUT.search(after) or (m.group(2) and NEG.search(before)):
+        return "marked"
+    return None if purpose else "unmarked"
+
+
+_T = ["we do not say these things", "because we are angry,", "but because we love you."]
+assert classify(_T, 1) == "marked", "calibration must-find"
+assert classify(["he did not go,", "because he was sick."], 1) == "unmarked", "calibration: no 'but because'"
+assert classify(["he went,", "because he was able."], 1) is None, "calibration must-not: nothing denied"
+assert classify(["he did not go.", "Because of this they wept."], 1) is None, "calibration must-not: a new sentence"
+
+
+def main(out_path):
+    pins = set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
+    verses = []
+    for f in sorted(glob.glob(str(REPO / "data/text-files/v5-published/*.txt"))):
+        book = Path(f).stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
+        for line in Path(f).read_text(encoding="utf-8").splitlines():
+            if REF.match(line.strip()):
+                verses.append((f"{book} {line.strip()}", []))
+            elif line.strip() and verses:
+                verses[-1][1].append(line.strip())
+    got = {"marked": [], "unmarked": []}
+    for key, ls in verses:
+        for i in range(len(ls)):
+            c = classify(ls, i)
+            if c:
+                got[c].append((key, key in pins, ls[max(0, i - 1):i + 2], ls))
+    M = ["# No break before a denied because / purpose clause (w238; review only)", "",
+         f"- Marked (would join): **{len(got['marked'])}**. Unmarked, a judgment: {len(got['unmarked'])}.", ""]
+    for name in ("marked", "unmarked"):
+        M += [f"## {name.title()}", ""]
+        for key, pinned, _near, ls in got[name]:
+            M += [f"**{key}**" + (" (pinned: stays)" if pinned else ""), ""] + [f"> {x}  " for x in ls] + [""]
+    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+    Path(out_path).write_text("\n".join(M) + "\n", encoding="utf-8")
+    print("marked", len(got["marked"]), "| unmarked", len(got["unmarked"]))
+    for key, pinned, near, _ls in got["marked"]:
+        print(("[pinned] " if pinned else "") + f"{key}: " + " / ".join(near))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
