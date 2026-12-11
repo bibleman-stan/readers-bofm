@@ -1,5 +1,6 @@
 """atu-nlp-wiki w208: a describing relative, or an -ing / -ed aside, set between a subject and its verb takes its own
-line, with a break before it and after it, where the aside has three words or more. Review only: not in the publisher.
+line, with a break before it and after it, where the aside has three words or more. A step after the holds; only the
+verses in w208-passed.txt are applied.
 
     python 5-machinery/scripts/w208.py <out.md>     reach report (writes no edition)
 
@@ -124,12 +125,30 @@ def sites(S, V):
                 yield [c for c in cuts if c], why, text
 
 
-def main(out_path):
+def apply_folder(folder):
+    """only the verses the gate passed (w208-passed.txt); a new site waits for its own gate"""
     os.chdir(REPO)
+    from w218 import _verses
+    passed = {x.split("#")[0].strip() for x in (REPO / "5-machinery/scripts/w208-passed.txt").read_text(encoding="utf-8").splitlines()} - {""}
+    would, _out, errors, _already = _changes(folder)
+    assert not errors, errors[:3]
+    new_of = {k: v[1] for k, v in would.items() if k in passed}
+    for f in sorted(Path(folder).glob("*.txt")):
+        book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
+        book = "words-of-mormon" if book == "wordsofmormon" else book
+        L, nl, spans = _verses(f)
+        for cv, i, e in reversed(spans):
+            if f"{book} {cv}" in new_of:
+                L[i:e] = new_of[f"{book} {cv}"]
+        f.write_bytes(nl.join(L).encode("utf-8"))
+    return sorted(new_of)
+
+
+def _changes(folder):
     import seam_sim as S
     skip = _skip()
     would, out, errors, already = {}, [], [], 0
-    for key, lines, V, err in verses(None):
+    for key, lines, V, err in verses(folder):
         if err:
             errors.append((key, err))
             continue
@@ -152,6 +171,12 @@ def main(out_path):
             assert new and al(" ".join(new)) == al(" ".join(lines)), key
             if new != lines:
                 would[key] = (lines, new)
+    return would, out, errors, already
+
+
+def main(out_path):
+    os.chdir(REPO)
+    would, out, errors, already = _changes(None)
     show = lambda ls: [f"> {x}  " for x in ls]
     M = ["# A describing aside between subject and verb takes its line (w208; review only)", "",
          f"- Verses that would change: **{len(would)}**. Asides already on their own line: {already}. Kept joined or held: "
@@ -172,4 +197,7 @@ def main(out_path):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if sys.argv[1] == "--apply-folder":
+        print(f"describing aside between subject and verb on its own line: {len(apply_folder(sys.argv[2]))} verses")
+    else:
+        main(sys.argv[1])

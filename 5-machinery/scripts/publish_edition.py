@@ -451,6 +451,14 @@ def main():
                 print(w.stdout[-2000:], w.stderr[-3000:])
                 sys.exit("w205 step failed: nothing written")
             print(w.stdout.strip().splitlines()[-1])
+        # a describing aside between subject and verb takes its line (w208): a ruled step, after the holds
+        if shipped.get("SEAM_W208_ASIDE") == "1" or "SEAM_W208_ASIDE" in _retired:
+            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w208.py"), "--apply-folder", str(oral)],
+                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
+            if w.returncode != 0:
+                print(w.stdout[-2000:], w.stderr[-3000:])
+                sys.exit("w208 step failed: nothing written")
+            print(w.stdout.strip().splitlines()[-1])
         # a short line that says nothing of its own joins the line it hangs on (a79): a ruled step, after the holds
         if shipped.get("SEAM_A79_SHORT_TAILS") == "1" or "SEAM_A79_SHORT_TAILS" in _retired:
             w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/a79.py"), "--apply-folder", str(oral)],
