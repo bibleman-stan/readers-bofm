@@ -85,6 +85,7 @@ from validators.parsing.conllu_query import load_conllu, Sentence, Token
 from validators.parsing.line_mapping import build_line_map, build_line_map_full, book_paths
 # The frame join (w106 (f), w101 (a), w139 (a), w100 (a)) and the outer bound, mirrored from seam_sim.py
 from validators.colometry import frame_join_bound as fjb
+from validators.colometry.w211_opening import ruled_at  # noqa: E402
 
 
 SPEECH_LEMMAS = {"say", "speak", "declare", "cry", "answer"}
@@ -370,6 +371,9 @@ def scan_book(book_id: str, *, exempted: list | None = None, reviewed: list | No
                         exempted.append(record)
                     continue
                 if cls == "split-within":
+                    fl = fjb.file_lines(v2_path)
+                    if ruled_at(fl, fj["lo"] - 1, " ".join(fl[fj["lo"] - 1:verb_line - 1])):
+                        continue        # w211: the ruled break after a long opening clause
                     # The whole frame (every line of a stacked or multi-line frame) apart from its main clause,
                     # the joined line within the bound: the join-default broken ("below the outer bound length
                     # never releases it"). Once a PASS (or a STRONG, a stacked frame above it).

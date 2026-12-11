@@ -28,6 +28,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from w211_opening import ruled_at  # noqa: E402
+
 
 FRAME_LINE_RE = re.compile(
     r'^(?:And |But |Now |Then |And now |But now |Yea, |For )?'
@@ -80,6 +83,8 @@ def scan_file(path: Path, verbose: bool = False):
         if not is_frame_only(cur):
             continue
         if not PRED_LEAD_RE.match(nxt.strip()):
+            continue
+        if ruled_at(lines, i):          # w211: the ruled break after a long opening clause
             continue
         violations.append({
             "file": path.name,

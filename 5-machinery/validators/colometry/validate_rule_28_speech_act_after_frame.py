@@ -50,6 +50,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 # The frame join (w106 (f), w101 (a), w139 (a), w100 (a)) and the outer bound, mirrored from seam_sim.py
 from validators.colometry import frame_join_bound as fjb  # noqa: E402
+from validators.colometry.w211_opening import ruled_at  # noqa: E402
 
 _PUBLISHED = Path(__file__).resolve().parents[3] / "data" / "text-files" / "v5-published"
 
@@ -207,6 +208,8 @@ def scan_file(path: Path, verbose: bool = False, exempted: list | None = None,
                 # a stacked frame above this line: the WHOLE frame is split from its main clause
                 rec.update({"speech_tag": stripped, "frame_line": " / ".join(x.strip() for x in lines[k:i]),
                             "frame_line_num": i, "frame_kind": kind})
+                if within and ruled_at(lines, k, rec["frame_line"]):
+                    continue            # w211: the ruled break after a long opening clause
                 if within:
                     rec["kind"] = "FRAME-SPLIT-BELOW-BOUND"
                     violations.append(rec)
@@ -258,6 +261,8 @@ def scan_file(path: Path, verbose: bool = False, exempted: list | None = None,
                         "frame_kind": kind,
                         "syllables": fjb.line_syllables(joined.split()),
                     }
+                    if fjb.within_bound(joined.split()) and ruled_at(lines, k, rec["frame_line"]):
+                        continue        # w211
                     if fjb.within_bound(joined.split()):
                         violations.append(rec)
                     elif reviewed is not None:
@@ -291,7 +296,9 @@ CALIB_CASES = [
     ("18:11", ["And now when the people had heard these words, they clapped their hands for joy, and exclaimed:"],
      "exempt", "must-not: Mosiah 18:11's when-frame joined to its clause within the bound (w106 (f))"),
     ("18:11", ["And now when the people had heard these words,", "they clapped their hands for joy, and exclaimed:"],
-     "violation", "must-flag: the same frame alone on its line, the joined line within the bound"),
+     "ruled", "must-not: w211 now rules this break - a long opening when-clause outside the formula (2026-12-10)"),
+    ("18:11", ["And now it came to pass that when the people had heard these words,", "they clapped their hands, and said:"],
+     "violation", "must-flag: a frame inside 'it came to pass that' alone on its line, the joined line within the bound"),
 ]
 # The whole frame (atu-method's read of bcf5125): Alma 20:26 as published (main 7e91cb0), its first three lines -
 # a stacked when-frame of two lines + the tag line, 15 + 17 + 11 = 43 by atu-method's count: past the bound, review
@@ -328,6 +335,8 @@ def calibrate() -> list[str]:
             got_v, got_x, got_p = [r for r in vs if in_v(r)], [r for r in ex if in_v(r)], [r for r in ps if in_v(r)]
             if want == "exempt":
                 ok = bool(got_x) and not got_v
+            elif want == "ruled":
+                ok = not got_v
             else:
                 ok = any(r.get("kind") == "FRAME-SPLIT-BELOW-BOUND" for r in got_v) and not got_x
             detail = (f"violations {[r.get('kind', 'POTENTIAL-VIOLATION') for r in got_v]}, exempt {len(got_x)}, "
