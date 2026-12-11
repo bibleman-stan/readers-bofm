@@ -1,1 +1,6 @@
 # verses a79.py leaves alone (add one 'book c:v' per line, with a reason after '#')
+alma 13:7  # atu-method gate sec. 81: one audit failed the join
+alma 13:27  # atu-method gate sec. 81: one audit failed the join
+helaman 7:29  # atu-method gate sec. 81: one audit failed the join
+helaman 8:5  # atu-method gate sec. 81: one audit failed the join
+2nephi 33:11  # atu-method gate sec. 81: one audit failed the join
