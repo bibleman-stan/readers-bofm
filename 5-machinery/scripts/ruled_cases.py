@@ -65,6 +65,9 @@ def check(folder):
         for k in json.loads(so.read_text(encoding="utf-8"))["verses"]:
             if ov.get(k) and _key(k) not in pinned and squash(V.get(_key(k), [])) != squash(ov[k]):
                 bad.append(f"{k}: Stan's override line not shown")
+    for k, ls in V.items():                              # an opening bracket never ends a line
+        if any(x.endswith(("(", "[")) for x in ls):
+            bad.append(f"{k}: a line ends with an opening bracket")
     for row in CASES.read_text(encoding="utf-8").splitlines():
         if not row.strip() or row.startswith("#"):
             continue
