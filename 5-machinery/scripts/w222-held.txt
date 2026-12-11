@@ -7,6 +7,3 @@ alma 57:8  # atu-method gate 2026-12-10: a shared verb, tail or comparison stran
 helaman 11:31  # atu-method gate 2026-12-10: a shared verb, tail or comparison stranded on one side
 mosiah 25:3  # atu-method gate 2026-12-10: a shared verb, tail or comparison stranded on one side
 moroni 8:22  # atu-method gate 2026-12-10: a shared verb, tail or comparison stranded on one side
-2nephi 26:26  # 2026-12-10: the one-to-a-line layout raises the equivalence-'or' check; back to atu-method
-alma 24:15  # 2026-12-10: the one-to-a-line layout raises the equivalence-'or' check; back to atu-method
-mosiah 7:15  # 2026-12-10: the one-to-a-line layout raises the equivalence-'or' check; back to atu-method
