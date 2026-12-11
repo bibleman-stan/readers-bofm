@@ -1253,6 +1253,13 @@ def _verse_atu_lines_mech(verse_text, sentences, stage="v2"):
                 fixed.append(rest)
         else:
             fixed.append(ln)
+    # the mirror: an opening bracket attaches FORWARD, never ends a line (Moroni 3:3, "(or if he be a teacher,")
+    for i in range(len(fixed) - 1):
+        m = re.search(r"\s*([(\[]+)$", fixed[i])
+        if m:
+            fixed[i] = fixed[i][:m.start()]
+            fixed[i + 1] = m.group(1) + fixed[i + 1]
+    fixed = [ln for ln in fixed if ln]
     # BOFM-R9 + opener-integrity: a line that is ONLY a leader word (coordinating
     # conjunction or a subordinate/relative opener) never stands alone — it LEADS
     # its content, so merge it forward into the clause it introduces.
