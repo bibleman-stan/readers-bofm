@@ -7082,10 +7082,45 @@ def _dq_cross(verb, w2, by, kids):
         return False
     own = set(_FIRST) if sform in ("i", "we") or sform in _SECOND else set()
     lift = (any((w in _FIRST or w in _SECOND or w in ("here", "now")) and w not in own for w in fw)
+            or (DQ_ANCHOR and _pointer(first, by))
             or (fw and fw[0] in (_QUOTE_OPEN - {"o", "behold"}))
             or "Mood=Imp" in (getattr(root, "feats", "") or "")
             or _wish(root, by, kids) or _interrogative(root, int(words[0].id), by, kids))
     return bool(lift)
+
+
+# SEAM_DQ_LEADING (default off; atu-method 2026-12-11 (b)): (8) treats every inverted subject as a parenthetical tag. A
+# frame that LEADS its quote ("For thus saith the Lord: / I will contend", 2 Ne 6:17) is no tag: under the switch the frame
+# is leading when every word before it in its sentence hangs under it, or the word just before it is its own connective or
+# adverb ("For thus saith"); a mid-quote tag has neither ("for I perceive, saith the Lord, / that there are many", Hel 13:12).
+DQ_LEADING = os.environ.get("SEAM_DQ_LEADING", "0") == "1"
+
+
+def _leading_frame(verb, by, kids):
+    under, st = {int(verb.id)}, list(kids.get(int(verb.id), []))
+    while st:
+        d = st.pop()
+        under.add(d)
+        st += kids.get(d, [])
+    before = [k for k in sorted(by) if k < int(verb.id) and by[k].upos != "PUNCT"]
+    if all(k in under for k in before):
+        return True
+    prev = before[-1]
+    return by[prev].head and int(by[prev].head) == int(verb.id) and (by[prev].deprel or "").split(":")[0] in (
+        "cc", "mark", "advmod", "discourse")
+
+
+# SEAM_DQ_ANCHOR (default off; FW-QUOTE, atu-method 9874269, "Anchoring without I, you or a command"): "these" / "this"
+# pointing from the speaker's position shows the words have their own speaker ("the angel said unto me: / These are made
+# white", 1 Ne 12:11). Only a demonstrative that stands alone is read so: "this / these" + noun may point back in the
+# narrator's own text, and a rule cannot tell. The tense sign (a present or "will" after a past frame that would not still
+# hold) is not a rule either; those cases are listed for the wiki. Backshift and that / whether / if still bind.
+DQ_ANCHOR = os.environ.get("SEAM_DQ_ANCHOR", "0") == "1"
+
+
+def _pointer(ids, by):
+    return any((by[j].form or "").lower() in ("these", "this") and (by[j].upos == "PRON"
+               or (by[j].deprel or "").split(":")[0] == "nsubj") for j in ids)
 
 
 def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
@@ -7128,8 +7163,8 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
             "which", "whom", "whose", "who", "that") and k < vid for k in vk):  # (2)
         return False
     subj = [by[k] for k in vk if (by[k].deprel or "").startswith("nsubj")]
-    if subj and int(subj[0].id) > vid:                                       # (8) saith the Lord, said he
-        return False
+    if subj and int(subj[0].id) > vid and not (DQ_LEADING and _leading_frame(verb, by, kids)):
+        return False                                                         # (8) saith the Lord, said he
     sform = (subj[0].form or "").lower() if subj else ""
     feats = getattr(verb, "feats", "") or ""
     performative = _performative_frame(verb, sform)
@@ -7272,6 +7307,7 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
             DQ_WHY[0] = "indirect"
             return False
     lift = (any((w in _FIRST or w in _SECOND or w in ("here", "now")) and w not in own for w in fw)
+            or (DQ_ANCHOR and _pointer(first, by))
             or (fw and fw[0] in (_QUOTE_OPEN - {"o", "behold"}))            # (5)
             or "Mood=Imp" in (getattr(qroot, "feats", "") or "")
             # (12) the live parse carries no mood: an imperative read from structure - the quote opens on its
