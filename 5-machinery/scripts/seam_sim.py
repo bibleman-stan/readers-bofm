@@ -1910,6 +1910,26 @@ _ADV_MARKS = {"when", "while", "whilst", "because", "until", "till", "before", "
               "lest", "whereas"}   # not except / unless: conditionals after a speech verb are its content, as "if" ("Thou also sayest, / except we repent")
 
 
+# SEAM_SPEECHFRAME_OUTSIDE (default off; atu-method's order 2026-12-11, speech-frame bar misfires): the frame verb stands
+# inside a subordinate clause (advcl / acl) and the unit after the seam hangs, as a conjunct or adverbial clause, on a head
+# ABOVE that clause - so it cannot be what the frame says (Mosiah 10:16 "as the Lord had commanded him, / and took"; Alma
+# 1:17 "if it were known, for fear of the law, / for liars were punished"). Tree only.
+SPEECHFRAME_OUTSIDE = os.environ.get("SEAM_SPEECHFRAME_OUTSIDE", "0") == "1"
+
+
+def _said_outside_frame(frame, t, by):
+    if (t.deprel or "").split(":")[0] not in ("conj", "advcl") or not t.head:
+        return False
+    chain, x = [frame], frame
+    while x.head and int(x.head) in by and by[int(x.head)] not in chain:
+        x = by[int(x.head)]
+        chain.append(x)
+    if t in chain:
+        return False
+    sub = next((n for n, c in enumerate(chain) if (c.deprel or "").split(":")[0] in ("advcl", "acl")), None)
+    return sub is not None and any(int(t.head) == int(c.id) for c in chain[sub + 1:])
+
+
 def _adverbial_unit(t, by, kids):
     """SEAM_SPEECH_ADJ (Stan 2026-12-04 on 1 Ne 2:17 "And I spake unto Sam, / making known unto him …"; atu-method's
     speech-frame misfire class, 1 Ne 9:1 "and speak, / as he dwelt in a tent"): the line after a speech frame is not
@@ -2604,6 +2624,7 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             and all(x.upos in ("ADP", "PRON", "PUNCT", "PROPN", "DET", "NOUN") for x in w1[w1.index(verbs[-1]) + 1:]) \
             and (OLD_BARS or not said_slot_filled(verbs[-1], w1, w2, by, kids, t=t))             and not direct_quote(verbs[-1], w1, w2, by, kids, wts=wts) \
             and not (SPEECH_ADJ and _adverbial_unit(t, by, kids)) \
+            and not (SPEECHFRAME_OUTSIDE and _said_outside_frame(verbs[-1], t, by)) \
             and not (not (gov is verbs[-1] and _w121_oc_first(t, gov, by, kids, i))
                      and _w121(verbs[-1], wts, w2=w2, by=by, kids=kids)) \
             and not (OUTER_CONTENT and W135_PAST and gov is verbs[-1] and oc_content(t, gov, by, kids, i)
