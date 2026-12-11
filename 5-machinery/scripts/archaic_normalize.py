@@ -10,55 +10,27 @@ tags it correctly. Applied 1:1 per token (count + order preserved) so the parse
 maps back onto the ORIGINAL surface exactly; the rendered edition NEVER shows a
 normalized form — normalization touches the parse substrate only.
 
-SINGLE SOURCE OF TRUTH: the archaic->modern mappings are SOURCED FROM the build's
-swap lexicon (`build_book.SIMPLE_SWAPS` + `KNOWN_ETH`), the same audit-hardened
-table the modern-mode reading toggle uses, so the parse layer and the display
-layer cannot drift. We take only single-token->single-token entries (1:1
-alignment) and add a productive -eth/-est morphological fallback (mirroring
-build_book's eth_replace) for forms the lexicon doesn't enumerate. Spelling need
-not be perfect: stanza only needs a recognizable modern verb.
+FROZEN TABLE: the mappings are data, 5-machinery/parse/normalizer-table.json,
+taken on 2026-12-11 from the single-word entries of the reading toggle's swap
+lexicon (build_book) plus irregular forms. The parse no longer follows later
+edits to that lexicon, so the two can differ. A productive -eth fallback covers
+forms the table doesn't enumerate. Spelling need not be perfect: stanza only
+needs a recognizable modern verb.
 
-Coverage gaps (corpus -eth/-est forms absent from the lexicon) are reported by
-`gaps()` and fed BACK to extend the swap lexicon's modern-mode coverage.
+Coverage gaps (corpus -eth/-est forms absent from the table) are reported by
+`gaps()`.
 """
+import json
 import re
 import sys
 from pathlib import Path
 
-# build_book.py sits at the repo root (three levels up since the 5-machinery/scripts move;
-# parent.parent alone resolved to 5-machinery/ and the import worked only when a caller had
-# already put the root on sys.path).
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))  # repo root
-from build_book import SIMPLE_SWAPS, KNOWN_ETH  # noqa: E402  source of truth
+TABLE = Path(__file__).resolve().parent.parent / "parse" / "normalizer-table.json"
 
-# Single-token grammatical swaps from the source-of-truth lexicon: pronouns
-# (thou/thee/thy/ye/mine), auxiliaries/copulas (hath/doth/shalt/art...), and the
-# enumerated -eth/-est verbs. Restricted to 1:1 (single-token target) so the
-# parse stays index-aligned to the original token stream.
-_MAP = {}
-for _src, _tgt in SIMPLE_SWAPS:
-    if " " not in _src and " " not in _tgt:
-        _MAP.setdefault(_src.lower(), _tgt)
-for _src, _tgt in KNOWN_ETH.items():
-    if " " not in _src and " " not in str(_tgt):
-        _MAP.setdefault(_src.lower(), _tgt)
-
-# Irregular EME 2nd-person verb/aux/modal forms that the -eth/-est fallback CANNOT
-# reach (no -eth/-est suffix) and that the lexicon under-covers. Audited 2026-05-22:
-# stanza mis-tags "art" as NOUN ("Blessed ART thou" -> noun-phrase, no clause; 27x),
-# "beholdest" as ADP (3x), "mightest" as ADJ -- each destroying the clause and
-# cascading into the binding rules. The rest (dost/wilt/couldst...) usually tag VERB
-# but with a wrong lemma, which corrupts lemma-keyed rules (verba dicendi, AICTP);
-# normalizing fixes both. Targets are modern finite forms stanza tags VERB/AUX.
-_IRREGULAR = {
-    "art": "are", "beest": "be",
-    "dost": "do", "doest": "do",
-    "wilt": "will", "couldst": "could", "wouldst": "would",
-    "shouldst": "should", "mayest": "may", "mightest": "might",
-    "beholdest": "behold",
-}
-for _src, _tgt in _IRREGULAR.items():
-    _MAP.setdefault(_src, _tgt)
+# The map is data, frozen (5-machinery/parse/normalizer-table.json): single-word swaps first taken from the build's
+# reading-toggle tables, plus the irregular 2nd-person forms the -eth fallback cannot reach (art, beest, dost,
+# wilt, couldst, mayest, beholdest ...). A change here changes parses: record why.
+_MAP = json.loads(TABLE.read_text(encoding="utf-8"))["map"]
 
 # -eth/-est words that are NOT verbs — never touched by the morphological fallback.
 NONVERB = {

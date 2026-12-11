@@ -246,6 +246,13 @@ def _skousen_affected_verses(book):
 CACHE_DIR = Path(os.environ["BOFM_V0_CACHE_DIR"]) if os.environ.get("BOFM_V0_CACHE_DIR") else REPO / "data" / "parses" / "v0-cache"
 
 
+def _cache_words_match(sents, text):
+    """every token's word sits at its offsets in the verse, and the tokens cover every non-space character"""
+    toks = [t for s in sents for t in s]
+    return all(text[t.start:t.end] == t.form for t in toks) and \
+        "".join(t.form for t in toks).replace(" ", "") == "".join(text.split())
+
+
 def parse_book(book):
     """{(chap,verse): [[Tok,...sentence...], ...]} for the whole book — UD parse
     of the v0 (LDS-versification) prose, CACHED to JSON so rule iteration doesn't
@@ -257,12 +264,18 @@ def parse_book(book):
         raw = json.loads(cache.read_text(encoding="utf-8"))
         out = {tuple(int(x) for x in k.split(":")): [[Tok.from_dict(d) for d in s]
                for s in sents] for k, sents in raw.items()}
+        # a restored verse's parse is in the cache like any other (5-machinery/parse/ledger.jsonl); its words are
+        # checked against the restored text. Only an overridden cache (an old backup) is re-parsed here
         affected = _skousen_affected_verses(book)
         if affected:
             v0 = read_v0(book)
             for key in affected:
-                if key in v0:
-                    out[key] = _parse_verse(v0[key])
+                if key not in v0 or _cache_words_match(out.get(key, []), v0[key]):
+                    continue
+                if not os.environ.get("BOFM_V0_CACHE_DIR") and os.environ.get("BOFM_ALLOW_REPARSE") != "1":
+                    raise ValueError(f"the parse cache's words for {book} {key} are not the restored text: add its parse "
+                                     "to 5-machinery/parse/ledger.jsonl")
+                out[key] = _parse_verse(v0[key])
         _apply_parse_repairs(out)
         _apply_audited(book, out)
         _stamp_register(book, out)
