@@ -64,6 +64,8 @@ from validators.parsing.line_mapping import build_line_map_full, book_paths
 from validators.colometry.validate_rule_17_ud import GOVERNING_LEMMAS as _R17_GOVERNING_LEMMAS
 # The frame join (w101 (a), FW-KEEP-JD) and the outer bound, mirrored from seam_sim.py
 from validators.colometry import frame_join_bound as fjb
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+from w238 import GATED as _DENIED  # noqa: E402  (atu-nlp-wiki w238: the denied-clause verses ruled to stay joined)
 
 
 import os as _os_full_report
@@ -181,6 +183,17 @@ def _frame_join_bound(sent: Sentence, advcl_tok: Token, mark: Token, matrix: Tok
         return None              # not fronted: the matrix's subject precedes the frame (a medial frame, as before)
     a = fjb.frame_analysis(sent, advcl_tok, matrix, line_map, v2_path)
     return (fjb.classify(a), a) if a is not None else None
+
+
+def denied_join(verse: str, book_id: str, line: str) -> bool:
+    """w238: this verse's ruled "because" clause stands joined on this line"""
+    words = _DENIED.get(f"{book_id} {verse}")
+    return bool(words) and words in line.lower() and not line.lower().startswith(words)
+
+
+assert denied_join("60:13", "alma", "that the righteous are lost because they are slain;"), "calibration must-find"
+assert not denied_join("60:13", "alma", "because they are slain;"), "calibration must-not: broken, not joined"
+assert not denied_join("14:15", "alma", "ye are lost because they are slain"), "calibration must-not: another verse"
 
 
 def scan_book(book_id: str, *, verbose: bool = False, exempted: list | None = None,
@@ -306,6 +319,10 @@ def scan_book(book_id: str, *, verbose: bool = False, exempted: list | None = No
             else:
                 bucket = "STRONG-SPLIT-CANDIDATE"
                 review_reason = None
+
+            if denied_join(fjb.verse_of_line(v2_path, because_line), book_id,
+                                                                   fjb.file_lines(v2_path)[because_line - 1]):
+                continue        # w238: no break before a "because" clause that is what the sentence denies
 
             # Char-offset of the 'because' mark token within its v2-mine line.
             # Applier splits before this column — no regex needed.
