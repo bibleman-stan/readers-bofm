@@ -444,3 +444,5 @@ Read-only triage. The verse list and Skousen's sides stay local, never committed
 **Standing policy w244 (Stan; framework FW-UNSURE; relayed 2026-12-10):** where it is unsure whether a break would part a thought, make no break; the line stays long. Applies to rules, parser and builds (a parse doubt, or two parses disagreeing, leaves words together). It opens no break and removes none a ruling names. In reach reports, doubtful sites go in a held list, never the "would break" list.
 
 **Published defects seen by atu-method's which+noun judges (2026-12-11; not part of that release):** Alma 43:25 ends a line on "lest by any means /"; 3 Ne 3:14 ends a line on the bare subject "that armies /" and then runs a very long line.
+
+**Published defects seen by the new-referent gate's rulebook lens (2026-12-11; gates sec. 97; fix by rule or parse, not by hand):** Alma 37:12 "it may suffice / if I only say": the parse reads the extraposed if-clause as an adverbial (advcl beside expl "it"), so the engine takes a clause seam there. 3 Ne 28:15: the engine forces a clause seam after the fronted whether-clause (line past the length bound). Neither is a hold, pin or override.
