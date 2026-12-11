@@ -264,6 +264,26 @@
           "doth weary"
         ]
       ]
+    },
+    "1nephi 16:2": {
+      "why": "subject 'the guilty' (a group; the verse goes on 'it cutteth them') - Stan 2026-12-11",
+      "verbs": [
+        [
+          "taketh",
+          0,
+          "take"
+        ]
+      ]
+    },
+    "alma 11:23": {
+      "why": "subject 'the righteous' (a group) - same class as Stan's 1 Ne 16:2 flag, 2026-12-11",
+      "verbs": [
+        [
+          "yieldeth",
+          0,
+          "yield"
+        ]
+      ]
     }
   }
 }
