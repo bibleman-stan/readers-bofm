@@ -1,0 +1,34 @@
+# Verses the engine default (SEAM_MOTREF_RETIRED, the a / an new-referent point retired by w163) changes from the published
+# lines. Each keeps its published lines (held-lines.json) until Stan says yes. 'book c:v  # reason'. atu-method sec. 97 gate
+# (2026-12-11; verdicts: bom-reader-private/reviews/newref-1613-2026-12-11/gate-result.json): 14 passed both lenses, 27 held.
+# Reasons: "waiting on Stan's yes" = the new layout passed or is Stan's own flag; "defect" = the gate held it, with the cause.
+# This file is the visible defect list. Remove a line only when its verse is released (publish_edition then builds it new).
+# --- waiting on Stan's yes: passed both lenses (14) ---
+# --- waiting on Stan's yes: Stan's own flag (1) ---
+# --- defect: held by the gate (26) ---
+alma 37:12  # defect: preferred new by both lenses, but the new layout keeps a break the rulebook finds barred (it may suffice / if I only say)
+3nephi 28:15  # defect: preferred new by both lenses, but the new layout keeps a break the rulebook finds barred (a fronted whether-clause)
+mosiah 23:31  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent
+alma 5:12  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent
+alma 31:3  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent
+3nephi 21:4  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent
+alma 60:7  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent
+alma 42:15  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent
+ether 12:11  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent
+alma 17:39  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent
+3nephi 28:32  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent
+3nephi 28:22  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent
+alma 14:6  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent
+2nephi 29:2  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens prefers the published break
+alma 15:15  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens prefers the published break
+2nephi 5:24  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens prefers the published break
+alma 24:16  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens prefers the published break
+alma 53:4  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens prefers the published break
+alma 19:16  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens prefers the published break
+ether 1:42  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens prefers the published break
+alma 7:6  # defect: rulebook joins the trailing phrase (w130, w163); over-merge lens prefers the published break
+alma 28:6  # defect: rulebook lens prefers the published break; over-merge lens indifferent
+1nephi 21:21  # defect: rulebook lens prefers the published break; over-merge lens indifferent
+ether 8:15  # defect: rulebook lens prefers the published break; over-merge lens indifferent
+3nephi 19:27  # defect: rulebook lens prefers the published break; over-merge lens indifferent
+3nephi 19:19  # defect: both lenses prefer the published break

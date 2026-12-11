@@ -7139,10 +7139,12 @@ def _pointer(ids, by):
 # text has to change before this is turned on. Read from the parse's det arc onto the very next word, so "the image
 # after which man was created" (Mosiah 7:27) is not one.
 REL_WHICHNOUN = os.environ.get("SEAM_REL_WHICHNOUN", "0") == "1"
-# SEAM_MOTREF_RETIRED (default off): FW-MOT-REF as w163 (a) left it - a new referent is a clause-level motivation and an
-# "a / an" noun is no test, so the a / an point is not scored anywhere. w163 was built inside SEAM_W130, which is off;
-# this retires the point on its own (1 Ne 16:13 "four days, / nearly a south-southeast direction", Stan 2026-12-11)
-MOTREF_RETIRED = os.environ.get("SEAM_MOTREF_RETIRED", "0") == "1"
+# SEAM_MOTREF_RETIRED (default ON since 2026-12-11, atu-method on Stan's "we are hiding problems behind retired-but-not-gone
+# rules"): FW-MOT-REF as w163 (a) left it - a new referent is a clause-level motivation and an "a / an" noun is no test, so
+# the a / an point is not scored anywhere. w163 was built inside SEAM_W130, which is off; this retires the point on its own
+# (1 Ne 16:13 "four days, / nearly a south-southeast direction", Stan 2026-12-11). The 41 verses the default now changes
+# stay at their published lines through motref-held.txt, each with its reason (waiting on Stan's yes / defect)
+MOTREF_RETIRED = os.environ.get("SEAM_MOTREF_RETIRED", "1") == "1"
 
 
 def _which_det(w2, by):
@@ -11614,6 +11616,8 @@ def _guard_protections():
             "edition-flags hold": set(json.loads((S / "edition-flags.json").read_text(encoding="utf-8")).get("holds", {})),
             "ud-fold-held": listfile(S / "ud-fold-held.txt"),
             "switch-gate-held": listfile(S / "switch-gate-held.txt"),
+            "motref-held": {k.split("#")[0].strip() for k in (S / "motref-held.txt").read_text(encoding="utf-8").splitlines()
+                            if k.split("#")[0].strip()} if (S / "motref-held.txt").exists() else set(),
             "DASH_HELD": set(DASH_HELD),
             "DRIFT_HELD": set(_pe.DRIFT_HELD),
         }

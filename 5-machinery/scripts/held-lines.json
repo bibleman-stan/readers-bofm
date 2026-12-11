@@ -46,13 +46,6 @@
     "he spake unto them concerning the Jews--"
    ]
   },
-  "1nephi 10:22": {
-   "reason": "engine review (w102 (2))",
-   "lines": [
-    "And the Holy Ghost giveth authority that I should speak these things,",
-    "and deny them not."
-   ]
-  },
   "1nephi 10:7": {
    "reason": "w254 / w258: held at the released lines",
    "lines": [
@@ -589,6 +582,18 @@
     "and will have mercy upon his afflicted."
    ]
   },
+  "1nephi 21:21": {
+   "reason": "a/an point retired (w163): defect: rulebook lens prefers the published break; over-merge lens indifferent",
+   "lines": [
+    "Then shalt thou say in thine heart:",
+    "Who hath begotten me these,",
+    "seeing I have lost my children,",
+    "and am desolate, a captive, and removing to and fro?",
+    "And who hath brought up these?",
+    "Behold, I was left alone;",
+    "these, where have they been?"
+   ]
+  },
   "1nephi 21:5": {
    "reason": "UD fold: lines held until gated (atu-method staged fold)",
    "lines": [
@@ -905,17 +910,6 @@
     "and also of the seeds of fruit of every kind."
    ]
   },
-  "1nephi 8:27": {
-   "reason": "UD fold: lines held until gated (atu-method staged fold)",
-   "lines": [
-    "And it was filled with people, both old and young,",
-    "both male and female;",
-    "and their manner of dress was exceedingly fine;",
-    "and they were in the attitude of mocking",
-    "and pointing their fingers towards those who had come at",
-    "and were partaking of the fruit."
-   ]
-  },
   "1nephi 8:8": {
    "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
@@ -1173,18 +1167,6 @@
     "and understand with their heart, and be converted and be healed."
    ]
   },
-  "2nephi 16:5": {
-   "reason": "regeneration 2026-12",
-   "lines": [
-    "Then said",
-    "I: Wo is unto me!",
-    "for I am undone;",
-    "because I am a man of unclean lips;",
-    "and I dwell in the midst of a people of unclean lips;",
-    "for mine eyes have seen the King,",
-    "the Lord of Hosts."
-   ]
-  },
   "2nephi 17:1": {
    "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
@@ -1235,14 +1217,6 @@
     "fear not, neither be faint-hearted for the two tails of these smoking firebrands,",
     "for the fierce anger of Rezin with Syria,",
     "and of the son of Remaliah."
-   ]
-  },
-  "2nephi 18:12": {
-   "reason": "regeneration 2026-12",
-   "lines": [
-    "Say",
-    "ye not, A confederacy, to all to whom this people shall say, A confederacy;",
-    "neither fear ye their fear, nor be afraid."
    ]
   },
   "2nephi 18:14": {
@@ -1481,16 +1455,6 @@
     "the spirit of knowledge and of the fear of the Lord;"
    ]
   },
-  "2nephi 22:2": {
-   "reason": "regeneration 2026-12",
-   "lines": [
-    "Behold, God is my salvation;",
-    "I will trust,",
-    "and not be afraid;",
-    "for the Lord Jehovah is my strength and my song;",
-    "he also has become my salvation."
-   ]
-  },
   "2nephi 23:5": {
    "reason": "regeneration 2026-12",
    "lines": [
@@ -1631,19 +1595,6 @@
     "when the law ought to be done away."
    ]
   },
-  "2nephi 25:28": {
-   "reason": "regeneration 2026-12",
-   "lines": [
-    "And now behold, my people, ye are a stiffnecked people;",
-    "wherefore, I have spoken plainly unto you, that ye cannot misunderstand.",
-    "And the words which I have spoken shall stand as a testimony against you;",
-    "for they are sufficient to teach any man the right way;",
-    "for the right way is to believe in Christ",
-    "and deny him not;",
-    "for by denying him",
-    "ye also deny the prophets and the law."
-   ]
-  },
   "2nephi 25:4": {
    "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
@@ -1751,20 +1702,6 @@
     "that they should not commit whoredoms;",
     "and that they should do none of these things;",
     "for whoso doeth them shall perish."
-   ]
-  },
-  "2nephi 26:33": {
-   "reason": "UD fold: lines held until gated (atu-method staged fold)",
-   "lines": [
-    "For none of these iniquities come of the Lord;",
-    "for he doeth that which is good among the children of men;",
-    "and he doeth nothing save it be plain unto the children of men;",
-    "and he inviteth them all to come unto him",
-    "and partake of his goodness;",
-    "and he denieth none that come unto him,",
-    "black and white, bond and free, male and female;",
-    "and he remembereth the heathen;",
-    "and all are alike unto God, both Jew and Gentile."
    ]
   },
   "2nephi 26:6": {
@@ -1981,6 +1918,17 @@
     "and in the islands of the sea, that they shall write the words which I speak unto them; for out of the books which shall be written I will judge the world,",
     "every man according to their works,",
     "according to that which is written."
+   ]
+  },
+  "2nephi 29:2": {
+   "reason": "a/an point retired (w163): defect: rulebook joins the trailing phrase (w130, w163); over-merge lens prefers the published break",
+   "lines": [
+    "And also, that I may remember the promises which I have made unto thee,",
+    "Nephi, and also unto thy father,",
+    "that I would remember your seed;",
+    "and that the words of your seed should proceed forth out of my mouth unto your seed;",
+    "and my words shall hiss forth unto the ends of the earth,",
+    "for a standard unto my people, which are of the house of Israel;"
    ]
   },
   "2nephi 29:4": {
@@ -2341,14 +2289,6 @@
     "and witnesseth unto the Father that he would be obedient unto him in keeping his commandments."
    ]
   },
-  "2nephi 32:5": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "For behold, again I say unto you that if ye will enter in by the way,",
-    "and receive the Holy Ghost,",
-    "it will show unto you all things what ye should do."
-   ]
-  },
   "2nephi 33:1": {
    "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
@@ -2570,17 +2510,6 @@
     "Behold, it came to pass that I, Nephi, did cry much unto the Lord my God, because of the anger of my brethren."
    ]
   },
-  "2nephi 5:14": {
-   "reason": "regeneration 2026-12",
-   "lines": [
-    "And I, Nephi, did take the sword of Laban,",
-    "and after the manner of it did make many swords,",
-    "lest by any means",
-    "the people who were now called Lamanites should come upon us",
-    "and destroy us;",
-    "for I knew their hatred towards me and my children and those who were called my people."
-   ]
-  },
   "2nephi 5:15": {
    "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
@@ -2612,6 +2541,14 @@
     "wherefore, as they were white, and exceedingly fair and delightsome,",
     "that they might not be enticing unto my people",
     "the Lord God did cause a skin of blackness to come upon them."
+   ]
+  },
+  "2nephi 5:24": {
+   "reason": "a/an point retired (w163): defect: rulebook joins the trailing phrase (w130, w163); over-merge lens prefers the published break",
+   "lines": [
+    "And because of their cursing which was upon them",
+    "they did become an idle people, full of mischief and subtlety,",
+    "and did seek in the wilderness for beasts of prey."
    ]
   },
   "2nephi 5:6": {
@@ -3223,15 +3160,6 @@
     "hath the Father given me commandment that I should tell unto them concerning the other tribes of the house of Israel, whom the Father hath led away out of the land."
    ]
   },
-  "3nephi 15:24": {
-   "reason": "increment 9 (l.45 possessive fix) hold, atu-method f3e1072: m107 verb pair - held until the m107 check",
-   "lines": [
-    "But behold, ye have both heard my voice,",
-    "and seen me;",
-    "and ye are my sheep,",
-    "and ye are numbered among those whom the Father hath given me."
-   ]
-  },
   "3nephi 15:6": {
    "reason": "UD fold: lines held until gated (atu-method staged fold)",
    "lines": [
@@ -3472,6 +3400,15 @@
     "and they were filled with the Holy Ghost and with fire."
    ]
   },
+  "3nephi 19:19": {
+   "reason": "a/an point retired (w163): defect: both lenses prefer the published break",
+   "lines": [
+    "And it came to pass that Jesus departed out of the midst of them,",
+    "and went a little way off from them",
+    "and bowed himself to the earth,",
+    "and he said:"
+   ]
+  },
   "3nephi 19:24": {
    "reason": "w254 / w258: held at the released lines",
    "lines": [
@@ -3480,6 +3417,15 @@
     "and they did not multiply many words,",
     "for it was given unto them what they should pray,",
     "and they were filled with desire."
+   ]
+  },
+  "3nephi 19:27": {
+   "reason": "a/an point retired (w163): defect: rulebook lens prefers the published break; over-merge lens indifferent",
+   "lines": [
+    "And he turned from them again,",
+    "and went a little way off",
+    "and bowed himself to the earth;",
+    "and he prayed again unto the Father, saying:"
    ]
   },
   "3nephi 19:3": {
@@ -3803,6 +3749,16 @@
     "Verily, verily, I say unto you, when these things shall be made known unto them of the Father, and shall come forth of the Father, from them unto you;"
    ]
   },
+  "3nephi 21:4": {
+   "reason": "a/an point retired (w163): defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent",
+   "lines": [
+    "For it is wisdom in the Father that they should be established in this land,",
+    "and be set up as a free people by the power of the Father,",
+    "that these things might come forth from them",
+    "unto a remnant of your seed,",
+    "that the covenant of the Father may be fulfilled which he hath covenanted with his people, O house of Israel;"
+   ]
+  },
   "3nephi 21:5": {
    "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
@@ -3857,13 +3813,6 @@
    "lines": [
     "And now it came to pass that when Jesus had expounded all the scriptures in one, which they had written,",
     "he commanded them that they should teach the things which he had expounded unto them."
-   ]
-  },
-  "3nephi 23:3": {
-   "reason": "regeneration 2026-12",
-   "lines": [
-    "And all things that he spake have been",
-    "and shall be, even according to the words which he spake."
    ]
   },
   "3nephi 23:6": {
@@ -4132,6 +4081,16 @@
     "and saw and heard unspeakable things."
    ]
   },
+  "3nephi 28:15": {
+   "reason": "a/an point retired (w163): defect: preferred new by both lenses, but the new layout keeps a break the rulebook finds barred (a fronted whether-clause)",
+   "lines": [
+    "And whether they were in the body or out of the body,",
+    "they could not tell; for it did seem unto them",
+    "like a transfiguration of them,",
+    "that they were changed from this body of flesh into an immortal state,",
+    "that they could behold the things of God."
+   ]
+  },
   "3nephi 28:2": {
    "reason": "regeneration 2026-12",
    "lines": [
@@ -4142,6 +4101,15 @@
     "wherein thou hast called us,",
     "may have an end,",
     "that we may speedily come unto thee in thy kingdom."
+   ]
+  },
+  "3nephi 28:22": {
+   "reason": "a/an point retired (w163): defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent",
+   "lines": [
+    "And twice were they cast into a den of wild beasts;",
+    "and behold they did play with the beasts",
+    "as a child with a suckling lamb,",
+    "and received no harm."
    ]
   },
   "3nephi 28:29": {
@@ -4160,6 +4128,13 @@
     "Therefore, great and marvelous works shall be wrought by them,",
     "before the great and coming day when all people must surely stand",
     "before the judgment-seat of Christ;"
+   ]
+  },
+  "3nephi 28:32": {
+   "reason": "a/an point retired (w163): defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent",
+   "lines": [
+    "Yea even among the Gentiles",
+    "shall there be a great and marvelous work wrought by them, before that judgment day."
    ]
   },
   "3nephi 28:33": {
@@ -5336,18 +5311,6 @@
     "they choosing to repent and work righteousness rather than to perish;"
    ]
   },
-  "alma 13:12": {
-   "reason": "UD fold: lines held until gated (atu-method staged fold)",
-   "lines": [
-    "Now they, after being sanctified by the Holy Ghost,",
-    "having their garments made white,",
-    "being pure and spotless before God,",
-    "could not look upon sin save it were with abhorrence;",
-    "and there were many,",
-    "exceedingly great many, who were made pure",
-    "and entered into the rest of the Lord their God."
-   ]
-  },
   "alma 13:14": {
    "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
@@ -5413,29 +5376,6 @@
     "at the time of his coming,",
     "that the words of our fathers may be fulfilled,",
     "according to that which they have spoken concerning him, which was according to the spirit of prophecy which was in them."
-   ]
-  },
-  "alma 13:29": {
-   "reason": "engine review (w102 (2))",
-   "lines": [
-    "Having faith on the Lord;",
-    "having a hope that ye shall receive eternal life;",
-    "having the love of God always in your hearts,",
-    "that ye may be lifted up at the last day",
-    "and enter into his rest."
-   ]
-  },
-  "alma 13:3": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "And this is the manner after which they were ordained--being called and prepared from the foundation of the world",
-    "according to the foreknowledge of God, on account of their exceeding faith and good works;",
-    "in the first place being left to choose good or evil;",
-    "therefore they having chosen good,",
-    "and exercising exceedingly great faith,",
-    "are called with a holy calling,",
-    "yea, with that holy calling which was prepared with,",
-    "and according to, a preparatory redemption for such."
    ]
   },
   "alma 13:30": {
@@ -5525,11 +5465,32 @@
     "Now this was done before the chief judge of the land."
    ]
   },
+  "alma 14:6": {
+   "reason": "a/an point retired (w163): defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent",
+   "lines": [
+    "And it came to pass that Zeezrom was astonished at the words which had been spoken;",
+    "and he also knew concerning the blindness of the minds, which he had caused among the people by his lying words;",
+    "and his soul began to be harrowed up",
+    "under a consciousness of his own guilt;",
+    "yea, he began to be encircled about by the pains of hell."
+   ]
+  },
   "alma 15:13": {
    "reason": "w254 / w258: held at the released lines",
    "lines": [
     "And Alma established a church in the land of Sidom,",
     "and consecrated priests and teachers in the land, to baptize unto the Lord whosoever were desirous to be baptized."
+   ]
+  },
+  "alma 15:15": {
+   "reason": "a/an point retired (w163): defect: rulebook joins the trailing phrase (w130, w163); over-merge lens prefers the published break",
+   "lines": [
+    "But as to the people that were in the land of Ammonihah,",
+    "they yet remained a hard-hearted and a stiffnecked people;",
+    "and they repented not of their sins,",
+    "ascribing all the power of Alma and Amulek to the devil;",
+    "for they were of the profession of Nehor,",
+    "and did not believe in the repentance of their sins."
    ]
   },
   "alma 15:3": {
@@ -5708,6 +5669,18 @@
     "and they were not a few."
    ]
   },
+  "alma 17:39": {
+   "reason": "a/an point retired (w163): defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent",
+   "lines": [
+    "And when he had driven them afar off, he returned",
+    "and they watered their flocks",
+    "and returned them to the pasture of the king,",
+    "and then went in unto the king,",
+    "bearing the arms which had been smitten off by the sword of Ammon, of those who sought to slay him;",
+    "and they were carried in unto the king",
+    "for a testimony of the things which they had done."
+   ]
+  },
   "alma 17:4": {
    "reason": "w254 / w258: held at the released lines",
    "lines": [
@@ -5775,17 +5748,6 @@
     "he was astonished exceedingly, and said:",
     "Surely, this is more than a man.",
     "Behold, is not this the Great Spirit who doth send such great punishments upon this people, because of their murders?"
-   ]
-  },
-  "alma 18:20": {
-   "reason": "UD fold: lines held until gated (atu-method staged fold)",
-   "lines": [
-    "And the king said:",
-    "How knowest thou the thoughts of my heart?",
-    "Thou mayest speak boldly,",
-    "and tell me concerning these things;",
-    "and also tell me by what power ye slew",
-    "and smote off the arms of my brethren that scattered my flocks--"
    ]
   },
   "alma 18:3": {
@@ -5881,6 +5843,16 @@
     "and thanksgiving to God for what he had done for his brethren;",
     "and he was also overpowered with joy;",
     "and thus they all three had sunk to the earth."
+   ]
+  },
+  "alma 19:16": {
+   "reason": "a/an point retired (w163): defect: rulebook joins the trailing phrase (w130, w163); over-merge lens prefers the published break",
+   "lines": [
+    "And it came to pass that they did call on the name of the Lord, in their might,",
+    "even until they had all fallen to the earth,",
+    "save it were one of the Lamanitish women, whose name was Abish,",
+    "she having been converted unto the Lord for many years,",
+    "on account of a remarkable vision of her father--"
    ]
   },
   "alma 19:17": {
@@ -5998,14 +5970,6 @@
     "for liars were punished;",
     "therefore they pretended to preach according to their belief;",
     "and now the law could have no power on any man for his belief."
-   ]
-  },
-  "alma 1:2": {
-   "reason": "w254 / w258: held at the released lines",
-   "lines": [
-    "And it came to pass that in the first year of the reign of Alma in the judgment-seat, there was a man brought before him to be judged,",
-    "a man who was large,",
-    "and was noted for his much strength."
    ]
   },
   "alma 1:20": {
@@ -6268,21 +6232,6 @@
     "as if he were dead."
    ]
   },
-  "alma 22:19": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "And it came to pass that his servants ran",
-    "and told the queen all that had happened unto the king.",
-    "And she came in unto the king;",
-    "and when she saw him lay",
-    "as if he were dead,",
-    "and also Aaron and his brethren standing",
-    "as though they had been the cause of his fall,",
-    "she was angry with them,",
-    "and commanded that her servants, or the servants of the king, should take them",
-    "and slay them."
-   ]
-  },
   "alma 22:22": {
    "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
@@ -6481,6 +6430,16 @@
     "before him to be judged, that we have not stained our swords in the blood of our brethren",
     "since he imparted his word unto us",
     "and has made us clean thereby."
+   ]
+  },
+  "alma 24:16": {
+   "reason": "a/an point retired (w163): defect: rulebook joins the trailing phrase (w130, w163); over-merge lens prefers the published break",
+   "lines": [
+    "And now, my brethren, if our brethren seek to destroy us, behold, we will hide away our swords,",
+    "yea, even we will bury them deep in the earth,",
+    "that they may be kept bright,",
+    "as a testimony that we have never used them, at the last day;",
+    "and if our brethren destroy us, behold, we shall go to our God and shall be saved."
    ]
   },
   "alma 24:18": {
@@ -6784,6 +6743,14 @@
     "and joy because of the light of Christ unto life."
    ]
   },
+  "alma 28:6": {
+   "reason": "a/an point retired (w163): defect: rulebook lens prefers the published break; over-merge lens indifferent",
+   "lines": [
+    "And now surely this was a sorrowful day;",
+    "yea, a time of solemnity,",
+    "and a time of much fasting and prayer."
+   ]
+  },
   "alma 28:8": {
    "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
@@ -6852,14 +6819,6 @@
     "and with bows, and with arrows,",
     "and with stones, and with slings,",
     "and with all manner of weapons of war, of every kind."
-   ]
-  },
-  "alma 2:23": {
-   "reason": "C2+a61 fold hold (atu-method two lenses 2026-12-04): over-merge: the S-a seam before a coordinated participle clause removed (FW-SEAM-SA)",
-   "lines": [
-    "And it came to pass that on the morrow they returned into the camp of the Nephites in great haste,",
-    "being greatly astonished,",
-    "and struck with much fear, saying:"
    ]
   },
   "alma 2:24": {
@@ -7260,16 +7219,6 @@
     "therefore it is cast away."
    ]
   },
-  "alma 32:33": {
-   "reason": "engine review (w102 (2))",
-   "lines": [
-    "And now, behold, because ye have tried the experiment,",
-    "and planted the seed,",
-    "and it swelleth and sprouteth,",
-    "and beginneth to grow,",
-    "ye must needs know that the seed is good."
-   ]
-  },
   "alma 32:38": {
    "reason": "w254 / w258: held at the released lines",
    "lines": [
@@ -7532,15 +7481,6 @@
     "I was struck with such great fear and amazement",
     "lest perhaps I should be destroyed, that I fell to the earth",
     "and I did hear no more."
-   ]
-  },
-  "alma 36:14": {
-   "reason": "UD fold: lines held until gated (atu-method staged fold)",
-   "lines": [
-    "Yea, and I had murdered many of his children,",
-    "or rather led them away unto destruction;",
-    "yea, and in fine so great had been my iniquities,",
-    "that the very thought of coming into the presence of my God did rack my soul with inexpressible horror."
    ]
   },
   "alma 36:15": {
@@ -7893,20 +7833,6 @@
     "a state of peace, where they shall rest from all their troubles and from all care, and sorrow."
    ]
   },
-  "alma 40:13": {
-   "reason": "engine review (w102 (2))",
-   "lines": [
-    "And then shall it come to pass, that the spirits of the wicked,",
-    "yea, who are evil--",
-    "for behold, they have no part nor portion of the Spirit of the Lord;",
-    "for behold, they chose evil works rather than good;",
-    "therefore the spirit of the devil did enter into them,",
-    "and take possession of their house",
-    "--and these shall be cast out into outer darkness;",
-    "there shall be weeping, and wailing, and gnashing of teeth,",
-    "and this because of their own iniquity, being led captive by the will of the devil."
-   ]
-  },
   "alma 40:14": {
    "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
@@ -8104,6 +8030,18 @@
     "their souls were miserable, being cut off from the presence of the Lord."
    ]
   },
+  "alma 42:15": {
+   "reason": "a/an point retired (w163): defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent",
+   "lines": [
+    "And now, the plan of mercy could not be brought about",
+    "except an atonement should be made;",
+    "therefore God himself atoneth for the sins of the world,",
+    "to bring about the plan of mercy,",
+    "to appease the demands of justice,",
+    "that God might be a perfect, just God,",
+    "and a merciful God also."
+   ]
+  },
   "alma 42:19": {
    "reason": "barred fragment hidden by a misparse ('law' cut from its content)",
    "lines": [
@@ -8131,6 +8069,19 @@
     "And if there was no law given,",
     "if men sinned what could justice do, or mercy",
     "either, for they would have no claim upon the creature?"
+   ]
+  },
+  "alma 42:22": {
+   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
+   "lines": [
+    "But there is a law given,",
+    "and a punishment affixed,",
+    "and a repentance granted; which repentance, mercy claimeth;",
+    "otherwise, justice claimeth the creature",
+    "and executeth the law,",
+    "and the law inflicteth the punishment;",
+    "if not so, the works of justice would be destroyed,",
+    "and God would cease to be God."
    ]
   },
   "alma 42:23": {
@@ -8173,17 +8124,6 @@
     "but do you let the justice of God, and his mercy,",
     "and his long-suffering have full sway in your heart;",
     "and let it bring you down to the dust in humility."
-   ]
-  },
-  "alma 42:5": {
-   "reason": "engine review (w102 (2))",
-   "lines": [
-    "For behold, if Adam had put forth his hand immediately,",
-    "and partaken of the tree of life,",
-    "he would have lived forever, according to the word of God,",
-    "having no space for repentance;",
-    "yea, and also the word of God would have been void,",
-    "and the great plan of salvation would have been frustrated."
    ]
   },
   "alma 42:6": {
@@ -8249,16 +8189,6 @@
     "Now we shall say no more concerning their preaching, except that they preached the word,",
     "and the truth, according to the spirit of prophecy and revelation;",
     "and they preached after the holy order of God by which they were called."
-   ]
-  },
-  "alma 43:25": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "Now Moroni, leaving a part of his army in the land of Jershon, lest by any means",
-    "a part of the Lamanites should come into that land",
-    "and take possession of the city,",
-    "took the remaining part of his army",
-    "and marched over into the land of Manti."
    ]
   },
   "alma 43:26": {
@@ -8394,15 +8324,6 @@
     "Now as ye are in our hands",
     "we will spill your blood upon the ground,",
     "or ye shall submit to the conditions which I have proposed."
-   ]
-  },
-  "alma 44:14": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "Even as this scalp has fallen to the earth, which is the scalp of your chief,",
-    "so shall ye fall to the earth",
-    "except ye will deliver up your weapons of war",
-    "and depart with a covenant of peace."
    ]
   },
   "alma 44:15": {
@@ -8564,21 +8485,6 @@
     "that the Lord God may bless them."
    ]
   },
-  "alma 46:21": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "And it came to pass that when Moroni had proclaimed these words,",
-    "behold, the people came running together with their armor girded about their loins,",
-    "rending their garments in token, or as a covenant,",
-    "that they would not forsake the Lord their God;",
-    "or, in other words,",
-    "if they should transgress the commandments of God,",
-    "or fall into transgression,",
-    "and be ashamed to take upon them the name of Christ,",
-    "the Lord should rend them",
-    "even as they had rent their garments."
-   ]
-  },
   "alma 46:24": {
    "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
@@ -8653,15 +8559,6 @@
    "lines": [
     "And there were some who died with fevers, which at some seasons of the year were very frequent in the land--but not so much so with fevers,",
     "because of the excellent qualities of the many plants and roots which God had prepared to remove the cause of diseases, to which men were subject by the nature of the climate--"
-   ]
-  },
-  "alma 46:5": {
-   "reason": "engine review (w102 (2))",
-   "lines": [
-    "And they had been led by the flatteries of Amalickiah,",
-    "that if they would support him",
-    "and establish him to be their king",
-    "that he would make them rulers over the people."
    ]
   },
   "alma 47:12": {
@@ -9001,16 +8898,6 @@
     "save it were in bearing down in pure testimony against them."
    ]
   },
-  "alma 4:2": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "But the people were afflicted,",
-    "yea, greatly afflicted for the loss of their brethren,",
-    "and also for the loss of their flocks and herds,",
-    "and also for the loss of their fields of grain, which were trodden under foot",
-    "and destroyed by the Lamanites."
-   ]
-  },
   "alma 4:20": {
    "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
@@ -9118,16 +9005,6 @@
     "both of which were on the borders by the seashore."
    ]
   },
-  "alma 50:28": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "And it came to pass that when the people of Morianton, who were led by a man whose name was Morianton, found that the people of Lehi had fled",
-    "to the camp of Moroni,",
-    "they were exceedingly fearful",
-    "lest the army of Moroni should come upon them",
-    "and destroy them."
-   ]
-  },
   "alma 50:31": {
    "reason": "UD fold: lines held until gated (atu-method staged fold)",
    "lines": [
@@ -9141,19 +9018,6 @@
    "reason": "w254 / w258: held at the released lines",
    "lines": [
     "Therefore Moroni sent an army, with their camp, to head the people of Morianton, to stop their flight into the land northward."
-   ]
-  },
-  "alma 50:35": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "And it came to pass that the army which was sent by Moroni, which was led by a man whose name was Teancum, did meet the people of Morianton;",
-    "and so stubborn were the people of Morianton,",
-    "(being inspired by his wickedness and his flattering words)",
-    "that a battle commenced between them, in the which Teancum did slay Morianton",
-    "and defeat his army,",
-    "and took them prisoners,",
-    "and returned to the camp of Moroni.",
-    "And thus ended the twenty and fourth year of the reign of the judges over the people of Nephi."
    ]
   },
   "alma 50:37": {
@@ -9226,15 +9090,6 @@
     "desiring that he should read it,",
     "and give him (Moroni) power to compel those dissenters to defend their country",
     "or to put them to death."
-   ]
-  },
-  "alma 51:17": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "And it came to pass that Moroni commanded that his army should go against those king-men, to pull down their pride and their nobility",
-    "and level them with the earth,",
-    "or they should take up arms",
-    "and support the cause of liberty."
    ]
   },
   "alma 51:22": {
@@ -9340,15 +9195,6 @@
    "lines": [
     "And it came to pass that Moroni did arrive with his army at the land of Bountiful,",
     "in the latter end of the twenty and seventh year of the reign of the judges over the people of Nephi."
-   ]
-  },
-  "alma 52:19": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "And in the commencement of the twenty and eighth year, Moroni and Teancum and many of the chief captains held a council of war--what they should do to cause the Lamanites to come out against them",
-    "to battle; or that they might by some means flatter them out of their strongholds,",
-    "that they might gain advantage over them",
-    "and take again the city of Mulek."
    ]
   },
   "alma 52:20": {
@@ -9501,7 +9347,7 @@
    ]
   },
   "alma 53:4": {
-   "reason": "engine review (w102 (2))",
+   "reason": "a/an point retired (w163): defect: rulebook joins the trailing phrase (w130, w163); over-merge lens prefers the published break",
    "lines": [
     "And he caused that they should build a breastwork of timbers upon the inner bank of the ditch;",
     "and they cast up dirt out of the ditch against the breastwork of timbers;",
@@ -9569,15 +9415,6 @@
     "he was more angry,",
     "because he knew that Ammoron had a perfect knowledge of his fraud;",
     "yea, he knew that Ammoron knew that it was not a just cause that had caused him to wage a war against the people of Nephi."
-   ]
-  },
-  "alma 55:11": {
-   "reason": "regeneration 2026-12",
-   "lines": [
-    "For, said",
-    "they: We are weary,",
-    "therefore let us take of the wine,",
-    "and by and by we shall receive wine for our rations, which will strengthen us to go against the Nephites."
    ]
   },
   "alma 55:17": {
@@ -9879,17 +9716,6 @@
     "yea, and we had also plenty of provisions brought unto us."
    ]
   },
-  "alma 57:9": {
-   "reason": "UD fold: lines held until gated (atu-method staged fold)",
-   "lines": [
-    "And it came to pass that we did camp round about the city for many nights;",
-    "but we did sleep upon our swords,",
-    "and keep guards,",
-    "that the Lamanites could not come upon us by night",
-    "and slay us, which they attempted many times;",
-    "but as many times as they attempted this their blood was spilt."
-   ]
-  },
   "alma 58:1": {
    "reason": "engine review (w102 (2))",
    "lines": [
@@ -9923,17 +9749,6 @@
    "lines": [
     "And it came to pass that on the morrow, that when the Lamanites saw that we were in the borders by the wilderness which was near the city, that they sent out their spies round about us",
     "that they might discover the number and the strength of our army."
-   ]
-  },
-  "alma 58:15": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "And it came to pass that when they saw that we were not strong, according to our numbers,",
-    "and fearing that we should cut them off from their support",
-    "except they should come out to battle against us",
-    "and kill us,",
-    "and also supposing that they could easily destroy us with their numerous hosts,",
-    "therefore they began to make preparations to come out against us to battle."
    ]
   },
   "alma 58:16": {
@@ -9977,15 +9792,6 @@
     "Yea, and it became expedient that we should employ our men to the maintaining those parts of the land which we had regained of our possessions;",
     "therefore it became expedient that we should wait,",
     "that we might receive more strength from the land of Zarahemla and also a new supply of provisions."
-   ]
-  },
-  "alma 58:31": {
-   "reason": "regeneration 2026-12",
-   "lines": [
-    "And those cities which had been taken by the Lamanites, all of them are at this period of time in our possession;",
-    "and our fathers and our women and our children are returning to their homes,",
-    "all save it be those who have been taken prisoners",
-    "and carried off by the Lamanites."
    ]
   },
   "alma 58:34": {
@@ -10081,6 +9887,14 @@
     "Yea, what grounds had they to hope for salvation?",
     "What is the cause of their being loosed from the bands of death,",
     "yea, and also the chains of hell?"
+   ]
+  },
+  "alma 5:12": {
+   "reason": "a/an point retired (w163): defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent",
+   "lines": [
+    "And according to his faith",
+    "there was a mighty change wrought in his heart.",
+    "Behold I say unto you that this is all true."
    ]
   },
   "alma 5:15": {
@@ -10317,6 +10131,15 @@
     "even to your utter destruction."
    ]
   },
+  "alma 60:7": {
+   "reason": "a/an point retired (w163): defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent",
+   "lines": [
+    "Can you think to sit upon your thrones",
+    "in a state of thoughtless stupor,",
+    "while your enemies are spreading the work of death around you?",
+    "Yea, while they are murdering thousands of your brethren--"
+   ]
+  },
   "alma 60:8": {
    "reason": "engine review (w102 (2))",
    "lines": [
@@ -10369,16 +10192,6 @@
     "yea, and also all those who stand fast in that liberty",
     "wherewith God hath made them free.",
     "And now I close mine epistle to my beloved brother, Moroni."
-   ]
-  },
-  "alma 61:8": {
-   "reason": "engine review (w102 (2))",
-   "lines": [
-    "They have got possession of the land, or the city, of Zarahemla;",
-    "they have appointed a king over them,",
-    "and he hath written unto the king of the Lamanites, in the which he hath joined an alliance with him;",
-    "in the which alliance he hath agreed to maintain the city of Zarahemla, which maintenance he supposeth will enable the Lamanites to conquer the remainder of the land,",
-    "and he shall be placed king over this people when they shall be conquered under the Lamanites."
    ]
   },
   "alma 62:1": {
@@ -10503,15 +10316,6 @@
     "and did declare the word of God with much power",
     "unto the convincing of many people of their wickedness, which did cause them to repent of their sins",
     "and to be baptized unto the Lord their God."
-   ]
-  },
-  "alma 62:51": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "And they did pray unto the Lord their God continually,",
-    "insomuch that the Lord did bless them, according to his word,",
-    "so that they did wax strong",
-    "and prosper in the land."
    ]
   },
   "alma 62:6": {
@@ -10660,18 +10464,6 @@
     "therefore, his course is one eternal round."
    ]
   },
-  "alma 7:25": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "And may the Lord bless you,",
-    "and keep your garments spotless,",
-    "that ye may at last be brought to sit down with Abraham, Isaac, and Jacob,",
-    "and the holy prophets who have been ever since the world began,",
-    "having your garments spotless",
-    "even as their garments are spotless, in the kingdom of heaven",
-    "to go no more out."
-   ]
-  },
   "alma 7:27": {
    "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
@@ -10698,6 +10490,18 @@
     "for the brethren at Zarahemla,",
     "for behold, my joy cometh over them",
     "after wading through much affliction and sorrow."
+   ]
+  },
+  "alma 7:6": {
+   "reason": "a/an point retired (w163): defect: rulebook joins the trailing phrase (w130, w163); over-merge lens prefers the published break",
+   "lines": [
+    "But behold, I trust that ye are not in a state of so much unbelief as were your brethren;",
+    "I trust that ye are not lifted up in the pride of your hearts;",
+    "yea, I trust that ye have not set your hearts upon riches and the vain things of the world;",
+    "yea, I trust that you do not worship idols,",
+    "but that ye do worship the true and the living God,",
+    "and that ye look forward for the remission of your sins,",
+    "with an everlasting faith, which is to come."
    ]
   },
   "alma 7:9": {
@@ -10863,16 +10667,6 @@
     "if ye transgress;",
     "for has not the Lord expressly promised and firmly decreed,",
     "that if ye will rebel against him that ye shall utterly be destroyed from off the face of the earth?"
-   ]
-  },
-  "alma 9:25": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "And now for this cause, that ye may not be destroyed,",
-    "the Lord has sent his angel to visit many of his people,",
-    "declaring unto them that they must go forth",
-    "and cry mightily unto this people, saying:",
-    "Repent ye, for the kingdom of heaven is nigh at hand;"
    ]
   },
   "alma 9:28": {
@@ -11092,6 +10886,15 @@
     "And that the Lord God would send or bring forth another people to possess the land, by his power, after the manner by which he brought their fathers."
    ]
   },
+  "ether 12:11": {
+   "reason": "a/an point retired (w163): defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent",
+   "lines": [
+    "Wherefore, by faith was the law of Moses given.",
+    "But in the gift of his Son",
+    "hath God prepared a more excellent way;",
+    "and it is by faith that it hath been fulfilled."
+   ]
+  },
   "ether 12:17": {
    "reason": "engine review (w102 (2))",
    "lines": [
@@ -11170,15 +10973,6 @@
     "and the Holy Ghost, which beareth record of them, may be and abide in you forever. Amen."
    ]
   },
-  "ether 12:6": {
-   "reason": "regeneration 2026-12",
-   "lines": [
-    "And now, I, Moroni, would speak somewhat concerning these things;",
-    "I would show unto the world that faith is things which are hoped for and not seen; wherefore, dispute",
-    "not because ye see not,",
-    "for ye receive no witness until after the trial of your faith."
-   ]
-  },
   "ether 12:8": {
    "reason": "engine review (w102 (2))",
    "lines": [
@@ -11222,15 +11016,6 @@
     "it became a choice land above all other lands,",
     "a chosen land of the Lord;",
     "wherefore the Lord would have that all men should serve him who dwell upon the face thereof;"
-   ]
-  },
-  "ether 13:20": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "And in the second year",
-    "the word of the Lord came to Ether, that he should go and prophesy unto Coriantumr that, if he would repent, and all his household,",
-    "the Lord would give unto him his kingdom",
-    "and spare the people--"
    ]
   },
   "ether 13:31": {
@@ -11325,15 +11110,6 @@
     "wherefore, they returned to their camp."
    ]
   },
-  "ether 15:18": {
-   "reason": "UD fold: lines held until gated (atu-method staged fold)",
-   "lines": [
-    "And it came to pass that Coriantumr wrote again an epistle unto Shiz,",
-    "desiring that he would not come again to battle,",
-    "but that he would take the kingdom,",
-    "and spare the lives of the people."
-   ]
-  },
   "ether 15:33": {
    "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
@@ -11419,6 +11195,15 @@
     "and the friends of Jared and their families."
    ]
   },
+  "ether 1:42": {
+   "reason": "a/an point retired (w163): defect: rulebook joins the trailing phrase (w130, w163); over-merge lens prefers the published break",
+   "lines": [
+    "And when thou hast done this thou shalt go at the head of them down into the valley which is northward.",
+    "And there will I meet thee,",
+    "and I will go before thee",
+    "into a land which is choice above all the lands of the earth."
+   ]
+  },
   "ether 2:1": {
    "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
@@ -11454,18 +11239,6 @@
     "and the door thereof,",
     "when it was shut,",
     "was tight like unto a dish."
-   ]
-  },
-  "ether 2:20": {
-   "reason": "w254 / w258: held at the released lines",
-   "lines": [
-    "And the Lord said unto the brother of Jared:",
-    "Behold, thou shalt make a hole in the top, and also in the bottom;",
-    "and when thou shalt suffer for air",
-    "thou shalt unstop the hole",
-    "and receive air.",
-    "And if it be so that the water come in upon thee, behold, ye shall stop the hole,",
-    "that ye may not perish in the flood."
    ]
   },
   "ether 2:23": {
@@ -11719,6 +11492,15 @@
     "that whoso should vary from the assistance which Akish desired should lose his head;",
     "and whoso should divulge whatsoever thing Akish made known unto them,",
     "the same should lose his life."
+   ]
+  },
+  "ether 8:15": {
+   "reason": "a/an point retired (w163): defect: rulebook lens prefers the published break; over-merge lens indifferent",
+   "lines": [
+    "And it came to pass that thus they did agree with Akish.",
+    "And Akish did administer unto them the oaths which were given by them of old who also sought power,",
+    "which had been handed down even from Cain,",
+    "who was a murderer from the beginning."
    ]
   },
   "ether 8:16": {
@@ -12621,17 +12403,6 @@
     "that he might obtain the north parts of the land."
    ]
   },
-  "helaman 1:24": {
-   "reason": "UD fold: lines held until gated (atu-method staged fold)",
-   "lines": [
-    "And, supposing that their greatest strength was in the center of the land,",
-    "therefore he did march forth,",
-    "giving them no time to assemble themselves together",
-    "save it were in small bodies;",
-    "and in this manner they did fall upon them",
-    "and cut them down to the earth."
-   ]
-  },
   "helaman 1:25": {
    "reason": "UD fold: lines held until gated (atu-method staged fold)",
    "lines": [
@@ -12930,14 +12701,6 @@
     "And it came to pass that Nephi and Lehi did proceed from thence to go to the land of Nephi."
    ]
   },
-  "helaman 5:25": {
-   "reason": "regeneration 2026-12",
-   "lines": [
-    "For they saw that the Lamanites durst not lay their hands upon them;",
-    "neither durst they come near unto them, but stood",
-    "as if they were struck dumb with amazement."
-   ]
-  },
   "helaman 5:26": {
    "reason": "w254 / w258: held at the released lines",
    "lines": [
@@ -12964,14 +12727,6 @@
     "and seek no more to destroy my servants.",
     "And it came to pass that the earth shook again,",
     "and the walls trembled."
-   ]
-  },
-  "helaman 5:35": {
-   "reason": "UD fold: lines held until gated (atu-method staged fold)",
-   "lines": [
-    "Now there was one among them who was a Nephite by birth,",
-    "who had once belonged to the church of God",
-    "but had dissented from them."
    ]
   },
   "helaman 5:43": {
@@ -13256,17 +13011,6 @@
     "and all things which are in the earth, as a witness that they are true."
    ]
   },
-  "helaman 8:25": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "But behold, ye have rejected the truth,",
-    "and rebelled against your holy God;",
-    "and even at this time,",
-    "instead of laying up for yourselves treasures in heaven, where nothing doth corrupt,",
-    "and where nothing can come which is unclean,",
-    "ye are heaping up for yourselves wrath against the day of judgment."
-   ]
-  },
   "helaman 9:10": {
    "reason": "w254 / w258: held at the released lines",
    "lines": [
@@ -13449,16 +13193,6 @@
     "that I might declare unto you the word of God."
    ]
   },
-  "jacob 2:20": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "And now, my brethren, I have spoken unto you concerning pride;",
-    "and those of you which have afflicted your neighbor,",
-    "and persecuted him",
-    "because ye were proud in your hearts, of the things which God hath given you,",
-    "what say ye of it?"
-   ]
-  },
   "jacob 2:24": {
    "reason": "regeneration 2026-12",
    "lines": [
@@ -13520,18 +13254,6 @@
     "And also it grieveth me that I must use so much boldness of speech concerning you,",
     "before your wives and your children, many of whose feelings are exceedingly tender and chaste and delicate before God,",
     "which thing is pleasing unto God;"
-   ]
-  },
-  "jacob 2:9": {
-   "reason": "UD fold: lines held until gated (atu-method staged fold)",
-   "lines": [
-    "Wherefore, it burdeneth my soul that I should be constrained, because of the strict commandment which I have received from God,",
-    "to admonish you according to your crimes, to enlarge the wounds of those who are already wounded,",
-    "instead of consoling and healing their wounds;",
-    "and those who have not been wounded,",
-    "instead of feasting upon the pleasing word of God",
-    "have daggers placed to pierce their souls",
-    "and wound their delicate minds."
    ]
   },
   "jacob 3:11": {
@@ -13657,23 +13379,6 @@
     "and hid the natural branches of the tame olive tree in the nethermost parts of the vineyard,",
     "some in one and some in another,",
     "according to his will and pleasure."
-   ]
-  },
-  "jacob 5:20": {
-   "reason": "regeneration 2026-12",
-   "lines": [
-    "And it came to pass that they went forth",
-    "whither the master had hid the natural branches of the tree,",
-    "and he said unto the servant: Behold these;",
-    "and he beheld the first that it had brought forth much fruit;",
-    "and he beheld also that it was good.",
-    "And he said unto the servant:",
-    "Take of the fruit thereof,",
-    "and lay it up against the season,",
-    "that I may preserve it unto mine own self;",
-    "for behold, said",
-    "he, this long time have I nourished it,",
-    "and it hath brought forth much fruit."
    ]
   },
   "jacob 5:37": {
@@ -14099,16 +13804,6 @@
     "And it came to pass that the Lamanites did take possession of the city Desolation, and this because their number did exceed the number of the Nephites."
    ]
   },
-  "mormon 4:15": {
-   "reason": "UD fold: lines held until gated (atu-method staged fold)",
-   "lines": [
-    "And it came to pass that in the three hundred and sixty and seventh year, the Nephites being angry",
-    "because the Lamanites had sacrificed their women and their children,",
-    "that they did go against the Lamanites with exceedingly great anger,",
-    "insomuch that they did beat again the Lamanites,",
-    "and drive them out of their lands."
-   ]
-  },
   "mormon 5:1": {
    "reason": "engine review (w102 (2))",
    "lines": [
@@ -14265,15 +13960,6 @@
     "whereby he that is found guiltless before him at the judgment day hath it given unto him to dwell in the presence of God in his kingdom,",
     "to sing ceaseless praises with the choirs above, unto the Father, and unto the Son, and unto the Holy Ghost,",
     "which are one God, in a state of happiness which hath no end."
-   ]
-  },
-  "mormon 7:8": {
-   "reason": "engine review (w102 (2))",
-   "lines": [
-    "Therefore repent, and be baptized in the name of Jesus,",
-    "and lay hold upon the gospel of Christ,",
-    "which shall be set before you, not only in this record but also in the record which shall come unto the Gentiles from the Jews,",
-    "which record shall come from the Gentiles unto you."
    ]
   },
   "mormon 7:9": {
@@ -15791,16 +15477,6 @@
     "yea, and Ammon also did rejoice."
    ]
   },
-  "mosiah 21:3": {
-   "reason": "UD fold: lines held until gated (atu-method staged fold)",
-   "lines": [
-    "Now they durst not slay them, because of the oath which their king had made unto Limhi;",
-    "but they would smite them on their cheeks,",
-    "and exercise authority over them;",
-    "and began to put heavy burdens upon their backs,",
-    "and drive them as they would a dumb ass--"
-   ]
-  },
   "mosiah 21:30": {
    "reason": "UD fold: lines held until gated (atu-method staged fold)",
    "lines": [
@@ -15808,25 +15484,6 @@
     "and they also did mourn for the death of Abinadi;",
     "and also for the departure of Alma and the people that went with him,",
     "who had formed a church of God through the strength and power of God, and faith on the words which had been spoken by Abinadi."
-   ]
-  },
-  "mosiah 21:31": {
-   "reason": "w254 / w258: held at the released lines",
-   "lines": [
-    "Yea, they did mourn for their departure,",
-    "for they knew not whither they had fled.",
-    "Now they would have gladly joined with them,",
-    "for they themselves had entered into a covenant with God to serve him",
-    "and keep his commandments."
-   ]
-  },
-  "mosiah 21:32": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "And now since the coming of Ammon, king Limhi had also entered into a covenant with God,",
-    "and also many of his people,",
-    "to serve him",
-    "and keep his commandments."
    ]
   },
   "mosiah 21:35": {
@@ -15868,17 +15525,6 @@
     "that they sent an army into the wilderness to pursue them;"
    ]
   },
-  "mosiah 22:4": {
-   "reason": "engine review (w102 (2))",
-   "lines": [
-    "And now O king, if thou hast not found me to be an unprofitable servant,",
-    "or if thou hast hitherto listened to my words in any degree,",
-    "and they have been of service to thee,",
-    "even so I desire that thou wouldst listen to my words at this time,",
-    "and I will be thy servant",
-    "and deliver this people out of bondage."
-   ]
-  },
   "mosiah 22:6": {
    "reason": "engine review (w102 (2))",
    "lines": [
@@ -15912,6 +15558,15 @@
     "yea, he trieth their patience and their faith."
    ]
   },
+  "mosiah 23:31": {
+   "reason": "a/an point retired (w163): defect: rulebook joins the trailing phrase (w130, w163); over-merge lens indifferent",
+   "lines": [
+    "And behold, they had found those priests of king Noah,",
+    "in a place which they called Amulon;",
+    "and they had begun to possess the land of Amulon",
+    "and had begun to till the ground."
+   ]
+  },
   "mosiah 23:36": {
    "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
@@ -15943,15 +15598,6 @@
     "even while you are in bondage;",
     "and this will I do that ye may stand as witnesses for me hereafter,",
     "and that ye may know of a surety that I, the Lord God, do visit my people in their afflictions."
-   ]
-  },
-  "mosiah 25:10": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
-   "lines": [
-    "And again, when they thought of the immediate goodness of God,",
-    "and his power in delivering Alma and his brethren out of the hands of the Lamanites and of bondage,",
-    "they did raise their voices",
-    "and give thanks to God."
    ]
   },
   "mosiah 25:11": {
@@ -16004,16 +15650,6 @@
    "lines": [
     "And there were not so many of the people of Nephi and of the people of Zarahemla as there were of the Lamanites;",
     "yea, they were not half so numerous."
-   ]
-  },
-  "mosiah 25:5": {
-   "reason": "regeneration 2026-12",
-   "lines": [
-    "And it came to pass that Mosiah did read,",
-    "and caused to be read,",
-    "the records of Zeniff to his people;",
-    "yea, he read the records of the people of Zeniff, from the time they left the land of Zarahemla",
-    "until they returned again."
    ]
   },
   "mosiah 25:6": {
@@ -16251,20 +15887,6 @@
     "and that there should be no more contentions in all the land which the Lord their God had given them."
    ]
   },
-  "mosiah 28:20": {
-   "reason": "regeneration 2026-12",
-   "lines": [
-    "And now, as I said unto you, that after king Mosiah had done these things, he took the plates of brass,",
-    "and all the things which he had kept,",
-    "and conferred them upon Alma, who was the son of Alma;",
-    "yea, all the records,",
-    "and also the interpreters,",
-    "and conferred them upon him,",
-    "and commanded him that he should keep and preserve them,",
-    "and also keep a record of the people, handing them down from one generation to another,",
-    "even as they had been handed down from the time that Lehi left Jerusalem."
-   ]
-  },
   "mosiah 28:3": {
    "reason": "regeneration 2026-12",
    "lines": [
@@ -16278,16 +15900,6 @@
    "lines": [
     "And king Mosiah went and inquired of the Lord",
     "if he should let his sons go up among the Lamanites to preach the word."
-   ]
-  },
-  "mosiah 29:13": {
-   "reason": "engine review (w102 (2))",
-   "lines": [
-    "Therefore, if it were possible that you could have just men to be your kings,",
-    "who would establish the laws of God,",
-    "and judge this people according to his commandments,",
-    "yea, if ye could have men for your kings who would do even as my father Benjamin did for this people--",
-    "I say unto you, if this could always be the case then it would be expedient that ye should always have kings to rule over you."
    ]
   },
   "mosiah 29:14": {
@@ -16375,27 +15987,6 @@
    "reason": "UD fold: lines held until gated (atu-method staged fold)",
    "lines": [
     "I have not commanded you to come up hither that ye should fear me, or that ye should think that I of myself am more than a mortal man."
-   ]
-  },
-  "mosiah 2:11": {
-   "reason": "w254 / w258: held at the released lines",
-   "lines": [
-    "But I am like as yourselves, subject to all manner of infirmities in body and mind;",
-    "yet I have been chosen by this people,",
-    "and consecrated by my father,",
-    "and was suffered by the hand of the Lord that I should be a ruler and a king over this people;",
-    "and have been kept and preserved by his matchless power, to serve you with all the might, mind and strength",
-    "which the Lord hath granted unto me."
-   ]
-  },
-  "mosiah 2:19": {
-   "reason": "UD fold: lines held until gated (atu-method staged fold)",
-   "lines": [
-    "And behold also, if I, whom ye call your king,",
-    "who has spent his days in your service,",
-    "and yet has been in the service of God,",
-    "do merit any thanks from you,",
-    "O how you ought to thank your heavenly King!"
    ]
   },
   "mosiah 2:20": {
@@ -16884,16 +16475,6 @@
     "and even one half of all we have or possess the king of the Lamanites doth exact of us, or our lives."
    ]
   },
-  "mosiah 7:26": {
-   "reason": "UD fold: lines held until gated (atu-method staged fold)",
-   "lines": [
-    "And a prophet of the Lord have they slain;",
-    "yea, a chosen man of God,",
-    "who told them of their wickedness and abominations,",
-    "and prophesied of many things which are to come,",
-    "yea, even the coming of Christ."
-   ]
-  },
   "mosiah 7:29": {
    "reason": "UD fold: lines held until gated (atu-method staged fold)",
    "lines": [
@@ -16995,18 +16576,6 @@
     "And for a testimony that the things that they had said are true they have brought twenty-four plates",
     "which are filled with engravings,",
     "and they are of pure gold."
-   ]
-  },
-  "mosiah 9:1": {
-   "reason": "regeneration 2026-12",
-   "lines": [
-    "I, Zeniff, having been taught in all the language of the Nephites,",
-    "and having had a knowledge of the land of Nephi,",
-    "or of the land of our fathers' first inheritance,",
-    "and having been sent as a spy among the Lamanites that I might spy out their forces,",
-    "that our army might come upon them",
-    "and destroy them",
-    "--but when I saw that which was good among them I was desirous that they should not be destroyed."
    ]
   },
   "mosiah 9:10": {
@@ -17200,6 +16769,42 @@
     "And now, I do not know all things;",
     "but the Lord knoweth all things which are to come;",
     "wherefore, he worketh in me to do according to his will."
+   ]
+  },
+  "alma 50:35": {
+   "reason": "three-verb chain, outside w261/w263 wording, question with the wiki",
+   "lines": [
+    "And it came to pass that the army which was sent by Moroni, which was led by a man whose name was Teancum, did meet the people of Morianton;",
+    "and so stubborn were the people of Morianton,",
+    "(being inspired by his wickedness and his flattering words)",
+    "that a battle commenced between them, in the which Teancum did slay Morianton",
+    "and defeat his army,",
+    "and took them prisoners,",
+    "and returned to the camp of Moroni.",
+    "And thus ended the twenty and fourth year of the reign of the judges over the people of Nephi."
+   ]
+  },
+  "mosiah 2:11": {
+   "reason": "three-verb chain, outside w261/w263 wording, question with the wiki",
+   "lines": [
+    "But I am like as yourselves, subject to all manner of infirmities in body and mind;",
+    "yet I have been chosen by this people,",
+    "and consecrated by my father,",
+    "and was suffered by the hand of the Lord that I should be a ruler and a king over this people;",
+    "and have been kept and preserved by his matchless power, to serve you with all the might, mind and strength",
+    "which the Lord hath granted unto me."
+   ]
+  },
+  "mosiah 3:9": {
+   "reason": "three-verb chain, outside w261/w263 wording, question with the wiki",
+   "lines": [
+    "And lo, he cometh unto his own,",
+    "that salvation might come unto the children of men",
+    "even through faith on his name;",
+    "and even after all this they shall consider him a man,",
+    "and say that he hath a devil,",
+    "and shall scourge him,",
+    "and shall crucify him."
    ]
   }
  }

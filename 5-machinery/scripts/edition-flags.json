@@ -3,6 +3,7 @@
   "flags": {
     "SEAM_W176_TWO_FRAMES": "1",
     "SEAM_W218_SINGLES": "1",
+    "SEAM_REL_WHICHNOUN": "1",
     "SEAM_SERIES_IN_TWOS": "1",
     "SEAM_W231_SET_EXPRESSIONS": "1",
     "SEAM_W222_OPENERS": "1",
