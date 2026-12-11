@@ -7062,6 +7062,8 @@ def _dq_cross(verb, w2, by, kids):
         return True                                       # the frame has what it says: nothing is awaited
     if (verb.lemma or "").lower() not in SPEECH_VERBS or _performative_frame(verb, sform):
         return False
+    if DQ_MOOD and _mood_shows(verb, w2, by):
+        return True
     words = [t for t in w2 if t.upos != "PUNCT"]
     if not words or by.get(int(words[0].id)) is not words[0] or any(int(k) < int(words[0].id) and by[k].upos != "PUNCT"
                                                                     for k in by):
@@ -7123,6 +7125,44 @@ def _pointer(ids, by):
                or (by[j].deprel or "").split(":")[0] == "nsubj") for j in ids)
 
 
+# SEAM_DQ_MOOD (default off; atu-method 2026-12-11; FW-QUOTE "mood (imperative, jussive, vocative, interrogative)"): mood
+# or address at the start of the quoted words shows their own speaker, read from the words themselves and ahead of the
+# structural tests: "Behold" to the hearer; a vocative or "O" opening; a bare imperative ("Fear not"); a wh-question with
+# inversion ("Where is this man"; "what had happened" has no later subject and stays indirect). That / whether / if / to
+# first, and a first-person present frame (w121 (b)), still bind. Two structural misreadings go with it: "saying" is no
+# relative clause and a subject relative's frame still awaits its words (2); an if-clause and its main clause are not
+# backshift (1'').
+DQ_MOOD = os.environ.get("SEAM_DQ_MOOD", "0") == "1"
+_WH_FIRST = {"who", "whom", "what", "where", "why", "how", "whither", "whence", "which"}
+
+
+def _mood_shows(verb, w2, by):
+    words = [t for t in w2 if t.upos != "PUNCT" and by.get(int(t.id)) is t]
+    if not words or (verb.lemma or "").lower() not in SPEECH_VERBS:
+        return False
+    k = 0
+    while k < len(words) - 1 and (words[k].form or "").lower() in ("yea", "nay"):
+        k += 1
+    t, f = words[k], (words[k].form or "").lower()
+    if f in ("that", "whether", "if", "to"):
+        return False
+    if f in ("behold", "o") or (t.deprel or "").split(":")[0] == "vocative":
+        return True
+    head = by.get(int(t.head or 0))
+    if f in _WH_FIRST and k + 1 < len(words):
+        op = words[k + 1]
+        return (op.upos == "AUX" or (op.deprel or "").split(":")[0] in ("aux", "cop")) and any(
+            (x.deprel or "").split(":")[0] == "nsubj" for x in words[k + 2:k + 6])
+    # a bare imperative: a lexical verb (or the copula "be") in its own form, no subject, auxiliary or subordinator, and not
+    # a coordinate verb sharing them ("speak of the atonement, / and attain" is no command)
+    cop_be = (t.deprel or "") == "cop" and f == "be" and head is not None
+    pred = head if cop_be else t
+    if not (cop_be or (t.upos == "VERB" and f == (t.lemma or "").lower())) or f == "lo" or (pred.deprel or "") == "conj":
+        return False
+    return not any(by[j].head and int(by[j].head) == int(pred.id)
+                   and (by[j].deprel or "").split(":")[0] in ("nsubj", "expl", "aux", "mark", "cc") for j in by)
+
+
 def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
     """framework §2.1 complement-vs-quote (step 2 (a)'s limit; m33): the speech-frame bar binds a content
     clause - "I say unto you that …", indirect speech, a first-person performative - but a quotative frame
@@ -7146,6 +7186,10 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
         return False
     if DQ_CROSS and by.get(int(verb.id)) is not verb and any(x is verb for x in w1):
         return _dq_cross(verb, w2, by, kids)
+    if DQ_MOOD and by.get(int(verb.id)) is verb and any(x is verb for x in w1):
+        sj_ = [by[k] for k in kids.get(int(verb.id), []) if (by[k].deprel or "").startswith("nsubj")]
+        if not _performative_frame(verb, (sj_[0].form or "").lower() if sj_ else "") and _mood_shows(verb, w2, by):
+            return True
     if (verb.lemma or "").lower() not in SPEECH_VERBS:                       # (6)
         return False
     if not any(x is verb for x in w1):                                       # (10) the frame precedes the break
@@ -7161,7 +7205,10 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
     vrel = (verb.deprel or "")
     if vrel.startswith("acl") or any(by[k].upos == "PRON" and (by[k].form or "").lower() in (
             "which", "whom", "whose", "who", "that") and k < vid for k in vk):  # (2)
-        return False
+        open_ = DQ_MOOD and ((verb.form or "").lower() == "saying" or any(
+            (by[k].form or "").lower() in ("who", "that") and (by[k].deprel or "").startswith("nsubj") for k in vk))
+        if not open_:
+            return False
     subj = [by[k] for k in vk if (by[k].deprel or "").startswith("nsubj")]
     if subj and int(subj[0].id) > vid and not (DQ_LEADING and _leading_frame(verb, by, kids)):
         return False                                                         # (8) saith the Lord, said he
@@ -7289,6 +7336,9 @@ def direct_quote(verb, w1, w2, by=None, kids=None, qroot=None, wts=None):
             continue
         ck = kids.get(c, [])
         auxf = {(by[k].form or "").lower() for k in ck if (by[k].deprel or "").startswith("aux")}
+        if DQ_MOOD and any((by[j].deprel or "") == "mark" and (by[j].form or "").lower() == "if" for k in [c] + [
+                d for d in ck if (by[d].deprel or "").split(":")[0] == "advcl"] for j in kids.get(k, [])):
+            continue                              # a conditional and its main clause: irrealis, not backshift
         purpose = any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "that" for k in ck) and \
             auxf & {"may", "might", "mayest", "mightest"}
         subjf = {(by[k].form or "").lower() for k in ck if (by[k].deprel or "").startswith("nsubj")}
