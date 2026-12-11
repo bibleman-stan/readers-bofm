@@ -53,6 +53,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
 from validators.parsing.conllu_query import load_conllu, Sentence, Token
 from validators.parsing.line_mapping import build_line_map, book_paths
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from w211_opening import ruled_at  # noqa: E402
 
 BOOKS = [
     "1nephi", "2nephi", "jacob", "enos", "jarom", "omni",
@@ -321,6 +323,10 @@ def scan_book(book_id: str) -> list[dict]:
 
             if _w225_interrupter(sent, matrix_root, frame_subtree_ids, frame_lines, line_map):
                 continue
+            text = Path(v2_path).read_text(encoding="utf-8").splitlines()
+            lo = min(frame_lines) - 1
+            if ruled_at(text, lo, " ".join(text[lo:frame_max_line])):
+                continue        # w211: the ruled break after a long opening clause
 
             gap = matrix_line - frame_max_line
             if gap != 1:
