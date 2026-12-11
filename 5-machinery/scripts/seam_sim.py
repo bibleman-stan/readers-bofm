@@ -7449,6 +7449,9 @@ def _m119_site(h, w2, by, kids):
     return True
 
 
+from w71_anchors import barred as w71_barred  # noqa: E402
+
+
 def score(v, a, o, b, tys, s, i):
     """(score or None if barred, rank, reasons) for a split of the line span [a, b) at offset o."""
     # SEAM_W143, w159 (a) (FW-SEAM-SC, atu-method 1bc8731): below the outer bound a joined appositive's right edge opens no
@@ -7463,6 +7466,10 @@ def score(v, a, o, b, tys, s, i):
     first, second = v.toks(a, o), v.toks(o, b)
     w1 = [t for t in first if t.upos != "PUNCT"]; w2 = [t for t in second if t.upos != "PUNCT"]
     short_side = len(w1) < MIN_SIDE or len(w2) < MIN_SIDE
+    # Stan's must-not anchors (2026-12-10; w71): "I return / to an account", "bringeth to pass / the condition"
+    why71_ = w71_barred(" ".join(x.form or "" for x in w1), " ".join(x.form or "" for x in w2))
+    if why71_:
+        return None, 0, ["[grammar] " + why71_]
     # w75 group B (SEAM_MIN_WEIGHT): the 3-word floor becomes a weight - its citation (Nasselqvist p.130) counts
     # Greek syllables of a comma, and Marschall pp.146-147 rejects any floor; an empty side is still refused
     # SEAM_G1 (framework l.76, step 1's form-of-address paragraph; atu-method's lens verdict on SA_DEFAULT): a line
