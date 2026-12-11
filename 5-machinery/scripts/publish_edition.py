@@ -122,13 +122,29 @@ def _verse_span(lines, cv):
     return a + 1, b
 
 
-def _restore(folder, key):
-    """Put verse `key`'s current v5-published lines into the laid-out folder (words must be identical)."""
+# the held verses' lines are data, each with its reason (atu-nlp-wiki w251; step 1 of the parse-first order): a build
+# does not read them back from the edition it is writing. --store-holds (dry run) writes the file from the live edition
+HELD_LINES = REPO / "5-machinery/scripts/held-lines.json"
+_STORING = {} if "--store-holds" in sys.argv else None
+_HELD = None
+
+
+def _restore(folder, key, reason=""):
+    """Put verse `key`'s held lines into the laid-out folder (words must be identical)."""
+    global _HELD
     book, cv = key.rsplit(" ", 1)
     name = next(f.name for f in PUBLISHED.glob("*-v5.txt") if _norm(re.sub(r"^\d+-|-2020.*$", "", f.stem)) == _norm(book))
-    src = (PUBLISHED / name).read_text(encoding="utf-8").splitlines()
-    i, j = _verse_span(src, cv)
-    keep = src[i:j]
+    if _STORING is not None:
+        src = (PUBLISHED / name).read_text(encoding="utf-8").splitlines()
+        i, j = _verse_span(src, cv)
+        keep = src[i:j]
+        _STORING[key] = {"reason": reason, "lines": keep}
+    else:
+        if _HELD is None:
+            _HELD = json.loads(HELD_LINES.read_text(encoding="utf-8"))["verses"]
+        if key not in _HELD:
+            sys.exit(f"hold {key}: no stored lines - run publish_edition.py --dry-run --store-holds first")
+        keep = _HELD[key]["lines"]
     f = Path(folder) / name
     L = f.read_text(encoding="utf-8").splitlines()
     a, b = _verse_span(L, cv)
@@ -166,6 +182,12 @@ def hold_drift(folder, release=False):
     if sg.exists() and not release:
         holds.update({k.strip(): "switch gate: changed by a shipped switch, not released (held at published lines)"
                       for k in sg.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
+    # verses carrying a break from a rule Stan has since withdrawn (w254 withdrew w211 and w214): kept as live until
+    # they have seen what would rejoin
+    wd = REPO / "5-machinery/scripts/w254-held.txt"
+    if wd.exists() and not release:
+        holds.update({k.split("#")[0].strip(): "w254 withdrew the opening-clause rule: kept as live until Stan sees the list"
+                      for k in wd.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
     # a pin is Stan's line for the verse, and his lines outrank the engine (m92); a hold only keeps the engine's change
     # off the page, so it never undoes a pin (2026-12-06: Hel 3:33's new pin was silently restored to v5 by
     # switch-gate-held, because pins were applied first)
@@ -179,7 +201,7 @@ def hold_drift(folder, release=False):
     for key in holds:
         if key in pinned or key in m140_rel:
             continue
-        _restore(folder, key)
+        _restore(folder, key, holds[key])
         done.append(key)
     return done
 
@@ -507,6 +529,20 @@ def main():
             Path(release).mkdir(parents=True, exist_ok=True)
             for f in sorted(oral.glob("*-v5.txt")):
                 shutil.copyfile(f, Path(release) / f.name)
+        if _STORING is not None:
+            assert dry, "--store-holds is a dry run: add --dry-run"
+            HELD_LINES.write_text(json.dumps({"about": "Lines of every verse a publish holds back, with the reason: the "
+                                             "build reads these, not the edition it writes (publish_edition._restore)",
+                                             "verses": dict(sorted(_STORING.items()))}, ensure_ascii=False, indent=1) + "\n",
+                                  encoding="utf-8")
+            print(f"stored held lines: {len(_STORING)} verses")
+        # --keep <out> (dry run only): the built edition, holds and ruled steps applied, for comparison with the live one
+        if "--keep" in sys.argv:
+            assert dry, "--keep is for a dry run: add --dry-run"
+            keep = Path(sys.argv[sys.argv.index("--keep") + 1])
+            keep.mkdir(parents=True, exist_ok=True)
+            for f in sorted(oral.glob("*-v5.txt")):
+                shutil.copyfile(f, keep / f.name)
         _ruled(oral, stop=not dry)
         if dry:
             print("dry run: v5-published not written"); return
