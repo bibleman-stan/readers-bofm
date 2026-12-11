@@ -1,6 +1,31 @@
-# Plan: one build from the current rules (sized, not started)
+# Plan: one build from the current rules
 
-Ledger: NOT_ONE_BUILD_FROM_CURRENT_RULES. Nothing here is built, and no line has moved.
+Ledger: NOT_ONE_BUILD_FROM_CURRENT_RULES. atu-method cleared steps 1 to 3 on 2026-12-11. Steps 1 and 2 are done, step 3
+is stopped (below), and no published line has moved. The sizes and effort under the results are the first estimate.
+
+## Results, 2026-12-11
+
+**Step 1 (measured at a57ea08).** Verses differing from the published text:
+
+| Build | Assembled file | Holds | Verses |
+|---|---|---|---:|
+| B | frozen 12-03 | off | 1,477 |
+| C | regenerated | on | 183 |
+| D | regenerated | off | 1,684 |
+
+194 verses that move in D are not held today.
+
+**Step 2 (done).** Verses that build to the published lines without their hold came off the three hand-kept lists.
+Held verses went from 2,002 to 1,593; a full dry run with the self-tests on equals the published text in every verse.
+Two of the idle verses stay held: Alma 7:27 (a self-test needs it) and Alma 19:29, because the engine itself reads the
+hold lists and joins "she arose / and stood" once the verse is off them. So "builds the same with all holds off" does
+not prove a single hold is idle; the full dry run does.
+
+**Step 3 (stopped).** On the regenerated file the engine's self-tests fail: 41 distinct failures, and the largest
+self-test function crashes part way, so the count is a floor. The publisher would refuse to run. The first one is 2 Ne
+31:11, where the regenerated file splits "Repent ye, / repent ye," and the engine does not rejoin it. Each failure needs
+a reading: the rule is wrong on the new input, or the test describes the old input. This is not the no-change swap the
+plan assumed. Dry-run options added for the measurement: `--no-holds`, `--fill-holds`.
 
 ## The goal
 

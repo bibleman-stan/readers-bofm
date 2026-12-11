@@ -134,14 +134,21 @@ def _restore(folder, key, reason=""):
     global _HELD
     book, cv = key.rsplit(" ", 1)
     name = next(f.name for f in PUBLISHED.glob("*-v5.txt") if _norm(re.sub(r"^\d+-|-2020.*$", "", f.stem)) == _norm(book))
+    if _HELD is None and _STORING is None:
+        _HELD = json.loads(HELD_LINES.read_text(encoding="utf-8"))["verses"]
+    # --fill-holds (dry run only, for measuring a changed input): a verse newly held takes its published lines
+    if _STORING is None and key not in _HELD and "--fill-holds" in sys.argv:
+        assert "--dry-run" in sys.argv, "--fill-holds is a dry run: add --dry-run"
+        src = (PUBLISHED / name).read_text(encoding="utf-8").splitlines()
+        i, j = _verse_span(src, cv)
+        _HELD[key] = {"reason": reason, "lines": src[i:j]}
+        print("unstored hold:", key, "|", reason)
     if _STORING is not None:
         src = (PUBLISHED / name).read_text(encoding="utf-8").splitlines()
         i, j = _verse_span(src, cv)
         keep = src[i:j]
         _STORING[key] = {"reason": reason, "lines": keep}
     else:
-        if _HELD is None:
-            _HELD = json.loads(HELD_LINES.read_text(encoding="utf-8"))["verses"]
         if key not in _HELD:
             sys.exit(f"hold {key}: no stored lines - run publish_edition.py --dry-run --store-holds first")
         keep = _HELD[key]["lines"]
@@ -391,7 +398,12 @@ def main():
         # --release-holds <out> (dry run only): leave the switch-gate and UD-fold holds off and keep the result for comparison
         release = sys.argv[sys.argv.index("--release-holds") + 1] if "--release-holds" in sys.argv else None
         assert dry or not release, "--release-holds is a dry run: add --dry-run"
-        print("drift held at v5:", ", ".join(hold_drift(oral, bool(release))) or "none")
+        # --no-holds (dry run only): every hold list off, to measure what the current rules produce on their own
+        if "--no-holds" in sys.argv:
+            assert dry, "--no-holds is a dry run: add --dry-run"
+            print("holds: all off (measurement)")
+        else:
+            print("drift held at v5:", ", ".join(hold_drift(oral, bool(release))) or "none")
         # a ruled step applies after the holds (w250): a hold keeps back unreviewed engine drift, never a ruled change
         if shipped.get("SEAM_W214_AICTP_LONG_OPENINGS") == "1" or "SEAM_W214_AICTP_LONG_OPENINGS" in set(
                 json.loads((REPO / "5-machinery/scripts/edition-flags.json").read_text(encoding="utf-8")).get("retired", [])):
