@@ -7,4 +7,3 @@ alma 30:28  # gate sec. 77: a line would end on 'not' / 'should'
 alma 48:25  # gate sec. 77: the if-clause is inside the complement of 'was'
 alma 47:32  # gate sec. 77: the queen's verb does not follow
 mosiah 12:12  # gate sec. 77: a line would end on 'which'
-alma 32:13  # 2026-12-10: raises the frame / predication check (the if-clause's frame); back to atu-method
