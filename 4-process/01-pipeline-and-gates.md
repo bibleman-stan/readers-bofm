@@ -116,6 +116,13 @@ compares; it must report 0 verses differing. A parse or generator change that mo
 regenerated file, and any verse that would move on the site is held or gated. The file went stale unnoticed from
 12-03 to 12-11 for want of this check.
 
+## The parse cache is a build product
+
+`data/parses/v0-cache/` is the June base parse plus the corrections in `5-machinery/parse/ledger.jsonl`.
+`python 5-machinery/parse/build_cache.py` must report that the two are equal. To correct the parse, append a ledger
+record and run it with `--write`; do not edit a cache file. The modern word the parser is shown for an archaic one comes
+from `5-machinery/parse/normalizer-table.json`, frozen: changing it changes parses.
+
 ## Related
 
 - `.claude/skills/bofm-rebreak-at-scale/SKILL.md` — the same chain as an invocable procedure
