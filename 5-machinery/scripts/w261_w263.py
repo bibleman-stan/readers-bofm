@@ -1,0 +1,122 @@
+"""w261 + w263 reach, read-only (atu-method FW-REL-PAIR, FW-SHARED-WORD): published breaks between two verbs that the
+two rulings would keep on one line.
+
+    .venv/Scripts/python.exe 5-machinery/scripts/w261_w263.py <out.md>     (PYTHONPATH=../atu-method)
+
+A site is a break before the second of two verbs the parse joins (conj), where the second has no subject of its own.
+  w261: the first verb heads a "who" / "which" clause.
+  w263: the two share a word written once (a helping verb, "to", "began to"): the second verb has neither a helping verb
+        nor "to" of its own, and each verb phrase is six words or fewer. A site that is both is listed under w261.
+Changes nothing."""
+import contextlib, io, re, sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+for p in (REPO / "5-machinery/scripts", REPO / "5-machinery", REPO):
+    sys.path.insert(0, str(p))
+import bofm_generate as g
+import seam_sim as ss
+from ruled_cases import verses, al
+
+LIMIT = 6
+
+
+def rel(t):
+    return (t.deprel or "").split(":")[0]
+
+
+def sites(lines, sents):
+    """[(line number, rule, first verb, second verb, words in each verb phrase)]"""
+    text, where, pos = al(" ".join(lines)), {}, 0
+    starts, n = [], 0
+    for ln in lines:
+        starts.append(n)
+        n += len(al(ln))
+    for sn, s in enumerate(sents):
+        for t in s:
+            f = al(t.form or "")
+            if f:
+                j = text.find(f, pos)
+                if j >= 0:
+                    where[(sn, int(t.id))] = j
+                    pos = j + len(f)
+    line_of = lambda off: max(i for i, s_ in enumerate(starts) if s_ <= off)
+    out = []
+    for sn, s in enumerate(sents):
+        by = {int(t.id): t for t in s}
+        kids = {}
+        for i, t in by.items():
+            kids.setdefault(int(t.head or 0), []).append(i)
+
+        def sub(i):
+            return [i] + [x for c in kids.get(i, []) for x in sub(c)]
+
+        has = lambda i, *r: any(rel(by[c]) in r for c in kids.get(i, []))
+        for v, t in by.items():
+            h = int(t.head or 0)
+            if rel(t) != "conj" or h not in by or has(v, "nsubj", "expl", "csubj") or not (t.upos in ("VERB", "AUX") or has(v, "cop")):
+                continue
+            first = by[h]
+            if not (first.upos in ("VERB", "AUX") or has(h, "cop")):
+                continue
+            cc = next((c for c in sorted(kids.get(v, [])) if rel(by[c]) == "cc"), None)
+            lead = [x for x in sorted(sub(v)) if by[x].upos != "PUNCT"]
+            if not lead or (sn, lead[0]) not in where or (sn, h) not in where:
+                continue
+            ln = line_of(where[(sn, lead[0])])
+            if ln == 0 or where[(sn, lead[0])] != starts[ln] or line_of(where[(sn, h)]) != ln - 1:
+                continue                                    # the break falls exactly before the second verb phrase
+            second = [x for x in lead if x != cc]
+            one = [x for x in sub(h) if h <= x < lead[0] and by[x].upos != "PUNCT"]
+            relword = first.deprel == "acl:relcl" and any((by[x].form or "").lower() in ("who", "which", "whom") for x in sub(h)
+                                                          if x < h)
+            up = int(first.head or 0)
+            shared = ((has(h, "aux") and not has(v, "aux", "mark", "cop"))
+                      or (any(rel(by[c]) == "mark" and (by[c].form or "").lower() == "to" for c in kids.get(h, []))
+                          and not has(v, "mark", "aux"))
+                      or (up in by and (by[up].lemma or "").lower() == "begin" and not has(v, "mark", "aux")))
+            size = (len(one), len(second))
+            if relword:
+                out.append((ln, "w261", first.form, t.form, size))
+            elif shared and max(size) <= LIMIT:
+                out.append((ln, "w263", first.form, t.form, size))
+    return out
+
+
+def run():
+    V = verses(REPO / "data/text-files/v5-published")
+    found = []
+    for book in sorted(p.stem for p in (REPO / "data/parses/v0-cache").glob("*.json")):
+        with contextlib.redirect_stderr(io.StringIO()):
+            parsed = g.parse_book(book)
+        ss.apply_a61(book, parsed)
+        for (c, v), sents in parsed.items():
+            key = f"{al(book)} {c}:{v}"
+            if key in V:
+                found += [(key, V[key], *x) for x in sites(V[key], sents)]
+    return found
+
+
+if __name__ == "__main__":
+    found = run()
+    got = {(k, r) for k, _l, _n, r, *_ in found}
+    assert ("alma 1:2", "w261") in got, "calibration: Alma 1:2 'who was large, / and was noted' not found"
+    M = ["# w261 and w263 reach: breaks the two verb-pair rulings would join (read-only; needs Stan's yes to publish)", ""]
+    for r, title in (("w261", "Two verbs under one who / which"), ("w263", "Two verbs sharing a word written once, six words or fewer each")):
+        rows = [x for x in found if x[3] == r]
+        M += [f"## {r}: {title} ({len(rows)} breaks in {len({x[0] for x in rows})} verses)", ""]
+        for key, lines, ln, _r, a, b, size in rows:
+            joined = f"{lines[ln - 1]} {lines[ln]}"
+            M.append(f"- **{key}** ({a} + {b}; {len(joined.split())} words joined): {lines[ln - 1]} / {lines[ln]}")
+        M.append("")
+    M += ["Not checked: whether the joined line passes the other rules, or whether the parse is right.",
+          "Alma 1:5 (Stan's w263 example) is " + ("listed." if ("alma 1:5", "w263") in got else "NOT found by this search.")]
+    Path(sys.argv[1]).parent.mkdir(parents=True, exist_ok=True)
+    Path(sys.argv[1]).write_text("\n".join(M) + "\n", encoding="utf-8")
+    for r in ("w261", "w263"):
+        rows = [x for x in found if x[3] == r]
+        print(r, "breaks", len(rows), "verses", len({x[0] for x in rows}),
+              "| joined past 25 words:", sum(len(f"{x[1][x[2] - 1]} {x[1][x[2]]}".split()) > 25 for x in rows))
+        for key, lines, ln, *_ in rows[:4]:
+            print("   ", key, "|", lines[ln - 1][-50:], "/", lines[ln][:50])
+    print("Alma 1:5 w263:", ("alma 1:5", "w263") in got)
