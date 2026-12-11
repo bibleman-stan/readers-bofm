@@ -9,7 +9,7 @@
   "validate_line_final_tokens.py": 3,
   "validate_line_final_ud.py": 4,
   "validate_participial_phrases.py": 0,
-  "validate_polysyndetic_verb_chain_ud.py": 115,
+  "validate_polysyndetic_verb_chain_ud.py": 123,
   "validate_rule_01_ud.py": 0,
   "validate_rule_05_ud.py": 223,
   "validate_rule_06_ud.py": 33,

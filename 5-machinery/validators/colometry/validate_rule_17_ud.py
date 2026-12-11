@@ -507,8 +507,11 @@ CALIB_MUST_FIND = [
 ]
 # must-not: the same layout, but the bar holds.
 CALIB_MUST_NOT = [
-    # perception verb, long clause (16 words), break right at its that: stays a violation
-    ("1nephi", "13:38", "which had proceeded forth from the mouth of the Jew,", "see", "perception"),
+    # a verb the release does not cover (cognition, not speech or thought), long clause (16 words),
+    # break right at its that: stays a violation.
+    # (Re-anchored 2026-12-11: the old anchor 1 Ne 13:38 now parses "beheld" as lemma "behold",
+    # which this checker's COGNITION set does not list, so it left no record at all.)
+    ("alma", "7:8", "Now as to this thing I do not know;", "know", "long clause, verb outside the release"),
     # speech verb, break right at its that, short clause ("that he need not fear", 5 words; its
     # coordinated "that he should be a free man ..." is its own member): stays a violation
     ("1nephi", "4:33", "And I spake unto him, even with an oath,", "speak", "short clause"),

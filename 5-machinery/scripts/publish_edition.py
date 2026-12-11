@@ -189,6 +189,21 @@ def hold_drift(folder, release=False):
     if sg.exists() and not release:
         holds.update({k.strip(): "switch gate: changed by a shipped switch, not released (held at published lines)"
                       for k in sg.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
+    # the retired a / an new-referent point (w163) is the engine default (SEAM_MOTREF_RETIRED); each verse it changes keeps its
+    # published lines, with the reason - "waiting on Stan's yes" or "defect: <cause>" - the visible defect list (atu-method sec. 97)
+    mh = REPO / "5-machinery/scripts/motref-held.txt"
+    if mh.exists() and not release:
+        for ln in mh.read_text(encoding="utf-8").splitlines():
+            if ln.strip() and not ln.startswith("#"):
+                k, _, why = ln.partition("#")
+                holds[k.strip()] = "a/an point retired (w163): " + why.strip()
+    # three-verb chains the two-verb join (w261 / w263) does not cover: held at the published lines (atu-method 2026-12-11, m147)
+    ch = REPO / "5-machinery/scripts/chain3-held.txt"
+    if ch.exists() and not release:
+        for ln in ch.read_text(encoding="utf-8").splitlines():
+            if ln.strip() and not ln.startswith("#"):
+                k, _, why = ln.partition("#")
+                holds[k.strip()] = "three-verb chain: " + why.strip()
     # verses carrying a break from a rule Stan has since withdrawn (w254 withdrew w211 and w214): kept as live until
     # they have seen what would rejoin. Released under w258: the stored lines are now the rejoined ones
     wd = REPO / "5-machinery/scripts/w254-held.txt"
