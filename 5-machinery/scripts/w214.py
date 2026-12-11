@@ -198,12 +198,13 @@ def _reach(out_path):
 
 
 def _apply_folder(folder):
-    """publish step (publish_edition, after the engine and before the pins, so Stan's pins win): add w214's breaks to every
-    verse of a laid-out oral folder. A step outside seam_sim so the engine's own frame calibrations are not asked about it."""
+    """publish step (publish_edition, after the pins and the holds; pinned verses are skipped, so Stan's lines win): add
+    w214's breaks to every other verse of a laid-out oral folder. A step outside seam_sim so the engine's own frame calibrations are not asked about it."""
     sys.path.insert(0, str(REPO / "5-machinery/scripts"))
     os.chdir(REPO)
     import bofm_generate as g
     import seam_sim as S
+    pins = set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
     n = 0
     for f in sorted(Path(folder).glob("*.txt")):
         book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
@@ -223,7 +224,7 @@ def _apply_folder(folder):
                     e += 1
                 old = [x.strip() for x in L[i + 1:e]]
                 c, v = (int(x) for x in s.split(":"))
-                new = apply(old, P.get((c, v), []), S)
+                new = old if f"{book} {s}" in pins else apply(old, P.get((c, v), []), S)
                 if new != old:
                     L[i + 1:e] = new
                     n += 1

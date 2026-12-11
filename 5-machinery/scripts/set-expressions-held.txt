@@ -12,4 +12,3 @@ alma 15:16  # atu-method 2026-12-10: held for Stan
 helaman 16:18  # atu-method 2026-12-10: apposition of two titles, not the expression; held for good
 mormon 6:9  # atu-method 2026-12-10: held for Stan
 ether 4:7  # atu-method 2026-12-10: apposition of two titles, not the expression; held for good
-jacob 2:12  # 2026-12-10: the passed layout raises two checks (vocative, say / that); returned to atu-method
