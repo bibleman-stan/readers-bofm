@@ -133,8 +133,8 @@ bash 5-machinery/validators/hooks/install.sh
 - **Source text** (Book of Mormon): the wording of the 1830 edition is in the
   public domain. This edition's text follows the current (2020) edition of The
   Church of Jesus Christ of Latter-day Saints, whose copyright status for this
-  use is not established; permission is being sought. The editorial layer (ATU
-  line-break positions) is original to this project.
+  use is not established. The editorial layer (ATU line-break positions) is
+  original to this project.
 
 If you use the methodology or the editorial approach in your own work,
 please cite per [`atu-method`'s CITATION.cff](https://github.com/bibleman-stan/atu-method/blob/main/CITATION.cff).
