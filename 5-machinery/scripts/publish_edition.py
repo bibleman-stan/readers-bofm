@@ -459,6 +459,14 @@ def main():
                 print(w.stdout[-2000:], w.stderr[-3000:])
                 sys.exit("w208 step failed: nothing written")
             print(w.stdout.strip().splitlines()[-1])
+        # no break before a denied "because" clause (w238, gated verses): a ruled step, after the holds
+        if shipped.get("SEAM_W238_DENIED") == "1" or "SEAM_W238_DENIED" in _retired:
+            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w238.py"), "--apply-folder", str(oral)],
+                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
+            if w.returncode != 0:
+                print(w.stdout[-2000:], w.stderr[-3000:])
+                sys.exit("w238 step failed: nothing written")
+            print(w.stdout.strip().splitlines()[-1])
         # a short line that says nothing of its own joins the line it hangs on (a79): a ruled step, after the holds
         if shipped.get("SEAM_A79_SHORT_TAILS") == "1" or "SEAM_A79_SHORT_TAILS" in _retired:
             w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/a79.py"), "--apply-folder", str(oral)],

@@ -1,5 +1,5 @@
 """atu-nlp-wiki w238 (framework FW-DENIED): no break before a trailing "because" or purpose clause that is itself what
-the sentence denies ("not ... because X, but because Y"). Review only: not in the publisher.
+the sentence denies ("not ... because X, but because Y"). A step after the holds; --apply-folder joins only the gated verses.
 
     python 5-machinery/scripts/w238.py <out.md>     lists the published breaks the ruling would close
 
@@ -45,6 +45,32 @@ assert classify(["he went,", "because he was able."], 1) is None, "calibration m
 assert classify(["he did not go.", "Because of this they wept."], 1) is None, "calibration must-not: a new sentence"
 
 
+# the gate's verses (atu-method gates sec. 84): which clause is denied is a judgment, so each is named, by how its
+# line opens. Alma 14:15 was judged to stay broken.
+GATED = {"alma 60:13": "because they are slain", "mormon 9:31": "because of his imperfection",
+         "2nephi 24:29": "because the rod"}
+
+
+def apply_folder(folder):
+    sys.path.insert(0, str(REPO / "5-machinery/scripts"))
+    from w218 import _verses
+    done = []
+    for f in sorted(Path(folder).glob("*.txt")):
+        book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
+        L, nl, spans = _verses(f)
+        for cv, i, e in reversed(spans):
+            key = f"{book} {cv}"
+            if key not in GATED:
+                continue
+            assert GATED[key] in " ".join(L[i:e]).lower(), key
+            for n in range(e - 1, i, -1):
+                if L[n].lower().startswith(GATED[key]):
+                    L[n - 1:n + 1] = [L[n - 1].rstrip() + " " + L[n].lstrip()]
+                    done.append(key)
+        f.write_bytes(nl.join(L).encode("utf-8"))
+    return sorted(done)
+
+
 def main(out_path):
     pins = set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
     verses = []
@@ -75,4 +101,7 @@ def main(out_path):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if sys.argv[1] == "--apply-folder":
+        print(f"denied because clause joined: {len(apply_folder(sys.argv[2]))} verses")
+    else:
+        main(sys.argv[1])
