@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading judgments</title>
+<style>
+  :root { --ink:#111; --bg:#fbfaf6; --card:#fff; --line:#222; --soft:#e9e6dc; --shade:#fff0a8; --mark:#ffd23f; --a:#0b4f9c; --b:#0b6b3a; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family: Georgia, "Times New Roman", serif; }
+  body { font-size: 20px; line-height: 1.5; }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:10px 18px; background:#fff; border-bottom:2px solid var(--line); position:sticky; top:0; z-index:5; }
+  header .title { font-weight:bold; }
+  header .grow { flex:1 1 160px; min-width:140px; }
+  .bar { height:8px; background:var(--soft); border-radius:4px; overflow:hidden; margin-top:4px; }
+  .bar > div { height:100%; background:var(--a); width:0; transition:width .2s; }
+  .small { font-family: Arial, Helvetica, sans-serif; font-size:16px; min-height:44px; padding:6px 14px; border:2px solid var(--line); background:#fff; color:var(--ink); border-radius:8px; cursor:pointer; }
+  .small:hover, .small:focus { background:var(--shade); outline:3px solid var(--ink); outline-offset:1px; }
+  .small[disabled] { opacity:.45; cursor:default; }
+  main { max-width:1100px; margin:0 auto; padding:18px; }
+  #sentence { background:var(--card); border:2px solid var(--line); border-radius:12px; padding:26px 28px; font-size:30px; line-height:1.75; }
+  #sentence .foc { background:var(--shade); padding:2px 0; }
+  #sentence .mark { background:var(--mark); font-weight:bold; text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:5px; padding:2px 3px; border-radius:3px; }
+  #legend { font-family: Arial, Helvetica, sans-serif; font-size:16px; margin:10px 2px 14px; }
+  #legend .sw { display:inline-block; width:34px; height:16px; vertical-align:middle; border:1px solid var(--line); margin:0 6px 0 2px; }
+  #q { font-family: Arial, Helvetica, sans-serif; font-size:19px; font-weight:bold; margin:8px 2px 12px; }
+  .cards { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:820px) { .cards { grid-template-columns:1fr; } #sentence { font-size:25px; padding:18px; } }
+  .card { text-align:left; background:var(--card); border:4px solid var(--a); border-radius:14px; padding:14px 18px 16px; cursor:pointer; font:inherit; color:inherit; display:block; width:100%; min-height:150px; }
+  .card.b { border-color:var(--b); }
+  .card:hover, .card:focus { background:var(--shade); outline:4px solid var(--ink); outline-offset:2px; }
+  .card.chosen { background:#dfeeff; }
+  .card.b.chosen { background:#dff3e7; }
+  .card .letter { display:inline-block; font-family:Arial, Helvetica, sans-serif; font-weight:bold; font-size:26px; color:#fff; background:var(--a); border-radius:8px; padding:0 12px; margin-right:10px; }
+  .card.b .letter { background:var(--b); }
+  .card .label { font-family:Arial, Helvetica, sans-serif; font-weight:bold; font-size:22px; }
+  .card .mean { margin-top:8px; font-size:20px; }
+  .card .test { margin-top:10px; padding-top:8px; border-top:2px dashed #888; font-size:19px; }
+  .row { display:flex; flex-wrap:wrap; gap:14px; margin-top:16px; }
+  .big { font-family:Arial, Helvetica, sans-serif; font-size:20px; min-height:56px; padding:10px 22px; border:3px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); cursor:pointer; font-weight:bold; }
+  .big:hover, .big:focus { background:var(--shade); outline:4px solid var(--ink); outline-offset:2px; }
+  .big.chosen { background:#ece5ff; }
+  .hint { font-family:Arial, Helvetica, sans-serif; font-size:15px; color:#333; margin-top:14px; }
+  details { background:#fff; border:2px solid var(--line); border-radius:10px; margin:16px 0 4px; padding:6px 16px; font-family:Arial, Helvetica, sans-serif; }
+  details summary { cursor:pointer; font-weight:bold; padding:8px 0; min-height:44px; font-size:18px; }
+  details p { margin:6px 0 12px; font-size:17px; }
+  #overlay, #done { display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:20; align-items:center; justify-content:center; padding:20px; }
+  #overlay.on, #done.on { display:flex; }
+  .modal { background:#fff; border:4px solid var(--line); border-radius:16px; padding:28px; max-width:620px; font-family:Arial, Helvetica, sans-serif; }
+  .modal h2 { margin-top:0; }
+  #toast { position:fixed; left:50%; transform:translateX(-50%); bottom:18px; background:#111; color:#fff; padding:10px 18px; border-radius:8px; font-family:Arial, Helvetica, sans-serif; font-size:16px; display:none; z-index:30; }
+</style>
+</head>
+<body>
+<header>
+  <div class="title" id="ttl">Reading judgments</div>
+  <div class="grow"><div id="prog">Item 1 of 1</div><div class="bar"><div id="barfill"></div></div></div>
+  <button class="small" id="back" type="button">&#8592; Back / Undo</button>
+  <button class="small" id="export" type="button">Export answers</button>
+</header>
+<main>
+  <div id="sentence" aria-live="polite"></div>
+  <div id="legend"><span class="sw" style="background:var(--shade)"></span>the clause in question &nbsp; <span class="sw" style="background:var(--mark);text-decoration:underline"></span><b>underlined</b> = the word that opens it</div>
+  <div id="q">Which reading fits this clause better?</div>
+  <div class="cards">
+    <button class="card a" id="cardA" type="button"><span class="letter">A</span><span class="label" id="aL"></span><div class="mean" id="aM"></div><div class="test" id="aT"></div></button>
+    <button class="card b" id="cardB" type="button"><span class="letter">B</span><span class="label" id="bL"></span><div class="mean" id="bM"></div><div class="test" id="bT"></div></button>
+  </div>
+  <div class="row">
+    <button class="big" id="tie" type="button">T &nbsp;Both fit equally</button>
+    <button class="big" id="uns" type="button">U &nbsp;I can't tell</button>
+  </div>
+  <div class="hint">Keys: <b>A</b> or <b>1</b>, <b>B</b> or <b>2</b>, <b>T</b> or <b>3</b> (both fit), <b>U</b> or <b>4</b> (can't tell). <b>Backspace</b> or the left arrow goes back. Your answers save on this computer after every click.</div>
+  <details id="fallback"><summary>If the export file did not appear: copy these answers instead</summary><p>Press Export answers, then select everything in this box, copy it, and paste it into a new text file or an email to yourself.</p><textarea id="csvbox" rows="6" style="width:100%;font-size:15px" readonly></textarea></details>
+  <details id="cheat"><summary>Cheat-sheet: the one-line tests</summary><div id="cheatBody"></div></details>
+</main>
+<div id="overlay"><div class="modal"><h2>Good place to stop</h2><p id="ovMsg"></p><div class="row"><button class="big" id="keep" type="button">Keep going</button><button class="big" id="stopx" type="button">Export answers and stop</button></div></div></div>
+<div id="done"><div class="modal"><h2>All items answered</h2><p>Thank you. Please export the answers now and hand the file back.</p><div class="row"><button class="big" id="exp2" type="button">Export answers</button><button class="big" id="review" type="button">Look back through them</button></div></div></div>
+<div id="toast"></div>
+<script>
+"use strict";
+const DATA = /*__DATA__*/null;
+(function () {
+  const items = DATA.items, N = items.length, SKEY = "bomjudge-" + DATA.setId + "-v1";
+  let ans = {}, pos = 0, memOnly = false;
+  const $ = id => document.getElementById(id);
+  function load() {
+    try { const s = localStorage.getItem(SKEY); if (s) { const o = JSON.parse(s); ans = o.ans || {}; pos = Math.min(o.pos || 0, N - 1); } }
+    catch (e) { memOnly = true; }
+  }
+  function save() {
+    try { localStorage.setItem(SKEY, JSON.stringify({ ans: ans, pos: pos })); }
+    catch (e) { if (!memOnly) { memOnly = true; toast("This browser will not save between visits: export before you close the page."); } }
+  }
+  function toast(m) { const t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", 4500); }
+  function answered() { return Object.keys(ans).length; }
+  function esc(s) { return s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+  function render() {
+    const it = items[pos];
+    $("ttl").textContent = DATA.title;
+    $("prog").textContent = "Item " + (pos + 1) + " of " + N + "  (" + answered() + " answered)";
+    $("barfill").style.width = (100 * answered() / N) + "%";
+    $("sentence").innerHTML = it.w.map(p => p[1] === 2 ? '<span class="foc"><span class="mark">' + esc(p[0]) + '</span> </span>' : p[1] === 1 ? '<span class="foc">' + esc(p[0]) + ' </span>' : esc(p[0]) + ' ').join("");
+    $("aL").textContent = it.a[0]; $("aM").textContent = it.a[1]; $("aT").textContent = it.a[2];
+    $("bL").textContent = it.b[0]; $("bM").textContent = it.b[1]; $("bT").textContent = it.b[2];
+    const c = ans[it.id] ? ans[it.id][0] : "";
+    $("cardA").classList.toggle("chosen", c === "A"); $("cardB").classList.toggle("chosen", c === "B");
+    $("tie").classList.toggle("chosen", c === "T"); $("uns").classList.toggle("chosen", c === "U");
+    $("back").disabled = pos === 0;
+    window.scrollTo(0, 0);
+  }
+  function choose(c) {
+    if ($("overlay").classList.contains("on") || $("done").classList.contains("on")) return;
+    const it = items[pos];
+    ans[it.id] = [c, new Date().toISOString()];
+    const n = answered();
+    if (pos < N - 1) pos++;
+    save(); render();
+    if (n === N) { $("done").classList.add("on"); return; }
+    if (n % 25 === 0) { $("ovMsg").textContent = "You have answered " + n + " of " + N + ". Your answers are saved on this computer. Stop here if you like and come back later; the page will open where you left off."; $("overlay").classList.add("on"); }
+  }
+  function back() { if (pos > 0) { pos--; save(); render(); } }
+  function doExport() {
+    const rows = ["q_id,choice,timestamp"];
+    items.forEach(it => { if (ans[it.id]) rows.push(it.id + "," + ans[it.id][0] + "," + ans[it.id][1]); });
+    window.__lastExport = rows.join("\n") + "\n";
+    $("csvbox").value = window.__lastExport;
+    const d = new Date(), z = n => String(n).padStart(2, "0");
+    const name = "judge-" + DATA.setId.split("-")[0] + "-" + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + "-" + z(d.getHours()) + z(d.getMinutes()) + ".csv";
+    const blob = new Blob([rows.join("\n") + "\n"], { type: "text/csv" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast("Saved the file " + name + " with " + (rows.length - 1) + " answers (look in the Downloads folder).");
+  }
+  $("cardA").onclick = () => choose("A"); $("cardB").onclick = () => choose("B");
+  $("tie").onclick = () => choose("T"); $("uns").onclick = () => choose("U");
+  $("back").onclick = back; $("export").onclick = doExport; $("exp2").onclick = doExport;
+  $("keep").onclick = () => $("overlay").classList.remove("on");
+  $("stopx").onclick = () => { $("overlay").classList.remove("on"); doExport(); };
+  $("review").onclick = () => { $("done").classList.remove("on"); pos = 0; save(); render(); };
+  document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if ($("overlay").classList.contains("on")) { if (k === "enter" || k === " ") { e.preventDefault(); $("keep").click(); } return; }
+    if (k === "a" || k === "1") choose("A"); else if (k === "b" || k === "2") choose("B");
+    else if (k === "t" || k === "3") choose("T"); else if (k === "u" || k === "4") choose("U");
+    else if (k === "backspace" || k === "arrowleft") { e.preventDefault(); back(); }
+  });
+  $("cheatBody").innerHTML = DATA.cheat.map(c => "<p><b>" + esc(c[0]) + "</b><br>" + esc(c[1]) + "<br><i>" + esc(c[2]) + "</i></p>").join("");
+  load();
+  const firstOpen = items.findIndex(it => !ans[it.id]);
+  if (answered() > 0 && firstOpen >= 0) pos = firstOpen;
+  render();
+  window.__judge = { choose: choose, back: back, export: doExport, state: () => ({ pos: pos, n: answered(), N: N }) };
+})();
+</script>
+</body>
+</html>
