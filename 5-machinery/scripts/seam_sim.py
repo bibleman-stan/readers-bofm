@@ -23134,7 +23134,34 @@ def calibrate_lemma_rules(get):
         break
     else:
         raise AssertionError("calibration: lemma rules - 2 Ne 27:16 has no 'glory' frame to test")
-    print("calibration: lemma rules passed - _w54_slot reads 'commencement' as 'beginning' was read (must-find 3 Ne 6:17 under both lemmas; must-nots 2 Ne 27:16, lemma 'reason')")
+    # boundary_matrix._participant / _ambiguous (D3a "new participant"): the participant lexicon is keyed by LEMMA, and was built while the
+    # parse lemmatized "people" as "person"; the corrected lemma "people" is the same group noun (WordNet people.n.01) and must read as one
+    # must-find: a NOUN "people" is a participant and not ambiguous under the lemma "people" and under the old "person"; the verse that
+    # carried it (2 Ne 25:3 "Wherefore, I write unto my people, unto all those that ...") lays out the same under either lemma
+    # must-not: a NOUN "time" is no participant
+    import types as _ty
+    for lem_ in ("people", "person"):
+        n_ = _ty.SimpleNamespace(upos="NOUN", lemma=lem_, form="people")
+        assert bm._participant(n_) and not bm._ambiguous(n_), f"calibration: lemma rules - the noun 'people' (lemma {lem_}) must be a participant and no ambiguous one"
+    assert not bm._participant(_ty.SimpleNamespace(upos="NOUN", lemma="time", form="time")), "calibration: lemma rules - 'time' must-not: no participant"
+    lines_, sents_ = get("2nephi", (25, 3))
+    laid_ = {}
+    for lem_ in ("person", "people"):
+        toks_ = [x_ for s_ in sents_ for x_ in s_ if (x_.form or "").lower() == "people" and x_.upos == "NOUN"]
+        assert toks_, "calibration: lemma rules - 2 Ne 25:3 has no noun 'people'"
+        keep_ = [x_.lemma for x_ in toks_]
+        try:
+            for x_ in toks_:
+                x_.lemma = lem_
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "2nephi 25:3"
+            laid_[lem_] = simulate(list(lines_), sents_, "oral")[0]
+        finally:
+            for x_, k_ in zip(toks_, keep_):
+                x_.lemma = k_
+            globals()["CURRENT_VERSE"] = None
+    assert laid_["person"] == laid_["people"], \
+        f"calibration: lemma rules - 2 Ne 25:3 (oral) must lay out the same under the lemma 'people' as under 'person' ({laid_})"
+    print("calibration: lemma rules passed - _w54_slot reads 'commencement' as 'beginning' was read (must-find 3 Ne 6:17 under both lemmas; must-nots 2 Ne 27:16, lemma 'reason'); the participant lexicon reads 'people' as a participant, and 2 Ne 25:3 lays out alike under 'people' and 'person'")
 
 
 def main():
