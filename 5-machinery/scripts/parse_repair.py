@@ -255,7 +255,7 @@ def _repair_must_needs(sent):
     return n
 
 
-def _repair_crossing_clause(sent):
+def _repair_crossing_clause(sent, parallel_guard=True):
     """BOFM-R-CROSS. A clause hung back ACROSS a later coordinate clause. Returns count.
 
     Class: clause D is attached to verb H, but between them stands the head C of a
@@ -265,7 +265,16 @@ def _repair_crossing_clause(sent):
     refused to go up against mine enemies; and I did even as the Lord had commanded me"
     ("even as …" hung on "refused", stranding "and I did"); Ether 15:15 "…and they fought
     all that day, and conquered not" ("conquered" hung on an earlier verb, splitting it
-    from "fought"). Repair: D's head becomes the nearest such C; its relation is kept."""
+    from "fought"). Repair: D's head becomes the nearest such C; its relation is kept.
+
+    Exception, parallel subordination: a coordinate D that opens with the SAME subordinator
+    as H ("…bless my God … that he brought our fathers out … ( and no one knew it … ) and
+    that he hath given me …", 3 Ne 5:20) is the second member of H's own pair - the repeated
+    complementizer says which clause it coordinates with - while C, a bare main clause, is a
+    parenthesis that the parse hung high on a distant verb. Re-hanging D on C would make it a
+    conjunct of the parenthesis. Test (tree only, no word list, no punctuation): D is `conj`,
+    D and H each have a `mark` child of the same form, and C has none of that form.
+    `parallel_guard=False` restores the unguarded behaviour (the calibration plants it)."""
     n = 0
     toks = sorted(sent, key=lambda t: (_i(t.id) if _i(t.id) is not None else 0))
     by_id = {_i(t.id): t for t in toks}
@@ -312,6 +321,13 @@ def _repair_crossing_clause(sent):
         if not crossers:
             continue
         c = max(crossers, key=lambda t: _i(t.id))
+        if parallel_guard and (d.deprel or "").split(":")[0] == "conj":
+            def _marks(x):
+                return {(s.form or "").lower() for s in toks
+                        if _i(s.head) == _i(x.id) and (s.deprel or "") == "mark"}
+            shared = _marks(d) & _marks(h)
+            if shared and not (shared & _marks(c)):
+                continue
         # never make a loop: c must not sit inside d's own subtree
         up, seen = c, set()
         while up is not None and _i(up.id) not in seen and up is not d:
@@ -751,6 +767,52 @@ def calibrate_liken(parse_book):
     return 4
 
 
+def calibrate_cross(parse_book, repair_fn=None):
+    """BOFM-R-CROSS's calibration (m23). must-find, live parse: Mormon 3:16 "and I did even as the Lord had commanded me"
+    ("commanded" hung on the verb "did") and Ether 15:15 ("conquered" on "fought") are still re-hung. must-find, planted: a
+    true crossing, D with its own mark and no mark shared with H, is re-hung on C. must-not, planted: the 3 Ne 5:20 shape
+    ("that he brought ... ( and no one knew it ) and that he hath given me": D a conj with the same mark as H, C a bare main
+    clause) keeps its head. The planted must-not must FAIL with parallel_guard off, and the must-find with a repair that
+    does nothing: the check is shown able to fail. repair_fn lets a caller plant a broken repair. Returns the check count."""
+    fn = repair_fn or _repair_crossing_clause
+    from scripts.bofm_generate import Tok
+
+    def mk(rows):
+        return [Tok.from_dict((i, h, r, u, f.lower(), f, 0, 0)) for i, f, h, r, u in rows]
+
+    def head(sent, i):
+        return next(int(t.head) for t in sent if int(t.id) == i)
+
+    # a true crossing: "it came to pass that I refused to go ; and I did as the Lord commanded me"
+    find = [(1, "And", 3, "cc", "CCONJ"), (2, "it", 3, "nsubj", "PRON"), (3, "came", 0, "root", "VERB"),
+            (4, "that", 6, "mark", "SCONJ"), (5, "I", 6, "nsubj", "PRON"), (6, "refused", 3, "ccomp", "VERB"),
+            (7, "to", 8, "mark", "PART"), (8, "go", 6, "xcomp", "VERB"), (9, "and", 11, "cc", "CCONJ"),
+            (10, "I", 11, "nsubj", "PRON"), (11, "did", 3, "conj", "VERB"), (12, "as", 15, "mark", "SCONJ"),
+            (13, "the", 14, "det", "DET"), (14, "Lord", 15, "nsubj", "NOUN"), (15, "commanded", 6, "advcl", "VERB"),
+            (16, "me", 15, "obj", "PRON")]
+    # the 3 Ne 5:20 shape, as the 334 fold leaves it
+    keep = [(1, "I", 2, "nsubj", "PRON"), (2, "bless", 0, "root", "VERB"), (3, "God", 2, "obj", "PROPN"),
+            (4, "that", 6, "mark", "SCONJ"), (5, "he", 6, "nsubj", "PRON"), (6, "brought", 2, "advcl", "VERB"),
+            (7, "us", 6, "obj", "PRON"), (8, "and", 11, "cc", "CCONJ"), (9, "no", 10, "det", "DET"),
+            (10, "one", 11, "nsubj", "PRON"), (11, "knew", 2, "conj", "VERB"), (12, "it", 11, "obj", "PRON"),
+            (13, "and", 17, "cc", "CCONJ"), (14, "that", 17, "mark", "SCONJ"), (15, "he", 17, "nsubj", "PRON"),
+            (16, "hath", 17, "aux", "AUX"), (17, "given", 6, "conj", "VERB"), (18, "me", 17, "iobj", "PRON")]
+    s = mk(find); fn(s)
+    assert head(s, 15) == 11, f"calibration: BOFM-R-CROSS - a true crossing must be re-hung on its coordinate clause ({head(s, 15)})"
+    s = mk(keep); fn(s)
+    assert head(s, 17) == 6, f"calibration: BOFM-R-CROSS - the 3 Ne 5:20 shape (same mark on D and H) must keep its head ({head(s, 17)})"
+    s = mk(keep); _repair_crossing_clause(s, parallel_guard=False)
+    assert head(s, 17) == 11, "calibration: BOFM-R-CROSS - the planted must-not must break with the guard off"
+    s = mk(find); (lambda x: 0)(s)
+    assert head(s, 15) == 6, "calibration: BOFM-R-CROSS - the planted must-find must fail with a repair that does nothing"
+    for bk, cv, form, want in (("mormon", (3, 16), "commanded", "did"), ("ether", (15, 15), "conquered", "fought")):
+        sents = parse_book(bk).get(cv, [])
+        hit = [(t, {int(x.id): x for x in sn}) for sn in sents for t in sn if (t.form or "") == form]
+        assert hit and all((by[int(t.head)].form or "") == want for t, by in hit), \
+            f"calibration: BOFM-R-CROSS - {bk} {cv} '{form}' must hang on '{want}'"
+    return 6
+
+
 def repair(parsed):
     """Apply all repairs to a {(c,v): [[Tok,...], ...]} parse map, in place.
     Returns {repair_name: count}."""
@@ -787,6 +849,7 @@ def _main():
     """Size the repair classes corpus-wide (read-only report)."""
     import scripts.bofm_generate as G
     print(f"BOFM-R-LIKEN calibration: {calibrate_liken(G.parse_book)} checks pass")
+    print(f"BOFM-R-CROSS calibration: {calibrate_cross(G.parse_book)} checks pass")
     books =['1nephi', '2nephi', 'jacob', 'enos', 'jarom', 'omni', 'words-of-mormon',
              'mosiah', 'alma', 'helaman', '3nephi', '4nephi', 'mormon', 'ether', 'moroni']
     total = {"BOFM-R-INV": 0}
