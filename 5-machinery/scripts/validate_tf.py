@@ -2,7 +2,7 @@
 """TF validation suite — the release gate from atu-method/3-implementation/substrate.md §9 (the Opus red-team).
 
 A built TF must pass ALL of these before deploy, not merely "it loads". Run against any version dir:
-    python 5-machinery/scripts/validate_tf.py 0.1
+    python 5-machinery/scripts/validate_tf.py 1.0
 Reports PASS/FAIL/GAP per check. GAP = the fabric lacks the feature needed to even run the check
 (i.e. an audit flaw that is still open in that version); the v0.2 build closes the GAPs.
 
@@ -19,6 +19,8 @@ import sys, re, unicodedata
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.stdout.reconfigure(encoding="utf-8")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _atu_path  # noqa: E402,F401  (atu_method without a PYTHONPATH)
 import bofm_generate as B
 from tf.fabric import Fabric
 
