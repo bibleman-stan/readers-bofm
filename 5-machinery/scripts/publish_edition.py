@@ -481,13 +481,13 @@ def main():
                 print(w.stdout[-2000:], w.stderr[-3000:])
                 sys.exit("w225 step failed: nothing written")
             print(w.stdout.strip().splitlines()[-1])
-        # a break before a trailing "according to" phrase (w212): a ruled step, after the holds
+        # the "according to" step on Stan's w296 ruling (w212b: length alone, a cut at about 20 syllables; replaces w212): a ruled step, after the holds
         if shipped.get("SEAM_W212_ACCORDING_TO") == "1" or "SEAM_W212_ACCORDING_TO" in _retired:
-            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w212.py"), "--apply-folder", str(oral)],
+            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w212b.py"), "--apply-folder", str(oral)],
                                cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
             if w.returncode != 0:
                 print(w.stdout[-2000:], w.stderr[-3000:])
-                sys.exit("w212 step failed: nothing written")
+                sys.exit("w212b step failed: nothing written")
             print(w.stdout.strip().splitlines()[-1])
         # further time settings and absolute clauses in a dated opening, each on its own line (w215): after the holds
         if shipped.get("SEAM_W215_STACKED") == "1" or "SEAM_W215_STACKED" in _retired:

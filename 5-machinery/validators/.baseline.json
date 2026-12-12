@@ -3,8 +3,8 @@
   "validate_compound_coord.py": 55,
   "validate_compound_coord_ud.py": 12,
   "validate_doc_pointers.py": 13,
-  "validate_ep_01_according_to_ud.py": 37,
-  "validate_frame_predication_merges.py": 36,
+  "validate_ep_01_according_to_ud.py": 40,
+  "validate_frame_predication_merges.py": 37,
   "validate_frame_predication_merges_ud.py": 3,
   "validate_line_final_tokens.py": 2,
   "validate_line_final_ud.py": 4,
@@ -37,7 +37,7 @@
   "validate_rule_28_speech_act_after_frame.py": 0,
   "validate_rule_28_ud.py": 3,
   "validate_rule_29_ud.py": 48,
-  "validate_severed_complement.py": 27,
+  "validate_severed_complement.py": 28,
   "validate_severed_complement_ud.py": 3,
   "validate_text_integrity.py": 0
 }
