@@ -293,6 +293,10 @@ OBJ_CONTROL = {"cause", "command", "suffer", "set", "persuade", "compel", "const
                "deliver", "give", "grant", "make", "let", "require", "tell", "ask", "pray", "begin"}
 SLOT_TIME = {"day", "days", "year", "years", "time", "times", "morning", "night", "month", "months",
              "hour", "season", "seasons", "generation", "generations", "age", "ages", "life", "death"}
+# lemma 2026-12-12 (the wiki's lemma table, lemma-corrections.tsv): the parser lemmatized "commencement" as "beginning", and the
+# rules that read a time noun by LEMMA (bm.TIME_NOUNS has "beginning") met it through that substitute. With the corrected lemma
+# the noun is named for itself: "commencement" is the same time noun ("in the commencement of this, the thirtieth year", 3 Ne 6:17)
+LEMMA_TIME_NOUNS = set(bm.TIME_NOUNS) | {"commencement"}
 SLOT_PLACE = {"land", "lands", "city", "cities", "place", "places", "earth", "world", "wilderness",
               "country", "sea", "river", "valley", "mountain", "mountains", "hill", "house", "temple",
               "borders", "ground", "heaven", "heavens"}
@@ -6033,7 +6037,7 @@ def _w54_slot(F, by, kids, span):
     noun it measures: "in the commencement of the twenty and ninth year")."""
     if slot_of(F, by, kids) in ("time", "place"):
         return True
-    TP = set(SLOT_TIME) | set(SLOT_PLACE) | set(bm.TIME_NOUNS) | set(bm.PLACE_NOUNS) | {"then", "now", "there", "thence", "hence"}
+    TP = set(SLOT_TIME) | set(SLOT_PLACE) | set(LEMMA_TIME_NOUNS) | set(bm.PLACE_NOUNS) | {"then", "now", "there", "thence", "hence"}
     lem = lambda j: (by[j].lemma or by[j].form or "").lower()
     if lem(F) in TP:
         return True
@@ -23089,6 +23093,50 @@ def _calibrate_input_guard(live_get):
                                         if INPUT_GUARD & GUARD_JOIN_DEFAULT else ""))
 
 
+def calibrate_lemma_rules(get):
+    """Lemma table 2026-12-12 (atu-nlp-wiki lemma-corrections.tsv): each rule that read a corrected lemma through its old
+    value finds its known case and leaves its known non-case, whichever lemma the cache holds - the check sets the lemma
+    itself (the old value, then the corrected one) and puts it back."""
+    import io as _io, contextlib as _cl
+    # _w54_slot: "commencement" (the parser's lemma was "beginning") is a time noun the frame measures
+    # must-find: 3 Ne 6:17 "in the commencement of this, the thirtieth year" - the frame is a time frame under either lemma
+    # must-not: 2 Ne 27:16 "because of the glory of the world" is a cause frame; and a commencement token given a lemma that
+    # is no time noun ("reason") is no time frame - the slot follows the lemma, not the form
+    _l, sents_ = get("3nephi", (6, 17))
+    seen_ = 0
+    for s_ in sents_:
+        by_, kids_, span_ = sp._tree(s_)
+        for k_, x_ in by_.items():
+            if (x_.form or "").lower() != "commencement":
+                continue
+            keep_ = x_.lemma
+            try:
+                for lem_ in ("beginning", "commencement"):
+                    x_.lemma = lem_
+                    assert _w54_slot(k_, by_, kids_, span_), \
+                        f"calibration: lemma rules - _w54_slot must read 3 Ne 6:17's 'commencement' (lemma {lem_}) as a time frame"
+                x_.lemma = "reason"
+                assert not _w54_slot(k_, by_, kids_, span_), \
+                    "calibration: lemma rules - _w54_slot must-not: a commencement token with the lemma 'reason' is no time frame"
+            finally:
+                x_.lemma = keep_
+            seen_ += 1
+    assert seen_ >= 2, f"calibration: lemma rules - 3 Ne 6:17 should hold two 'commencement' tokens ({seen_})"
+    _l, sents_ = get("2nephi", (27, 16))
+    for s_ in sents_:
+        by_, kids_, span_ = sp._tree(s_)
+        for k_, x_ in by_.items():
+            if (x_.form or "").lower() == "glory" and (x_.deprel or "") == "obl":
+                assert not _w54_slot(k_, by_, kids_, span_), "calibration: lemma rules - _w54_slot must-not: 2 Ne 27:16's 'because of the glory' is a cause frame"
+                break
+        else:
+            continue
+        break
+    else:
+        raise AssertionError("calibration: lemma rules - 2 Ne 27:16 has no 'glory' frame to test")
+    print("calibration: lemma rules passed - _w54_slot reads 'commencement' as 'beginning' was read (must-find 3 Ne 6:17 under both lemmas; must-nots 2 Ne 27:16, lemma 'reason')")
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -23122,6 +23170,7 @@ def main():
         return (list(old_in[k]["lines"]), sents) if k in old_in else (lines, sents)
     try:
         calibrate_new(cal_get)
+        calibrate_lemma_rules(cal_get)
     except AssertionError as e:
         if os.environ.get("SEAM_REACH_MODE", "0") != "1":
             raise
