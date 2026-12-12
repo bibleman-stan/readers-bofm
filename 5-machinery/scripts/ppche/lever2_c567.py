@@ -320,10 +320,10 @@ def build_questions(S, recs, ref, cls, with_gold=True):
 
 
 ASK = {
-    "C6a": 'The bracketed word opens a clause. What kind of clause is it? (A) a RELATIVE clause: it says which one or what kind of noun is meant, or adds something about a noun it follows; (B) a FREE relative: it stands for a noun of its own with no head noun ("whoso ...", "that which ..."); (C) a CLEFT: "it is X that ..."; (D) a CONTENT clause: what a verb or noun says, thinks, asks or reports. If none is right, answer "N:" followed by the word the clause depends on.',
+    "C6a": 'The bracketed word opens a clause. What kind of clause is it? (A) a RELATIVE clause: it says which one or what kind of noun is meant, or adds something about a noun it follows; (B) a FREE relative: it stands for a noun of its own with no head noun ("whoso ...", "that which ..."); (C) a CLEFT: "it is X that ..."; (D) a CONTENT clause: what a verb or noun says, thinks, asks or reports.',
     "C6b": "The bracketed word opens a relative clause. Which word does the clause modify, the thing it says more about? Choose the noun, or W if it comments on the whole clause before it.",
-    "C7": "The bracketed -ing word heads a clause. Does the clause (A) DESCRIBE a noun, saying which one or what it is doing, or (B) add a CIRCUMSTANCE to its clause: when, how or why the main action happens? If none is right, answer \"N:\" followed by the word it depends on.",
-    "C5": "The bracketed word heads a clause. Is the clause (A) the PURPOSE of what the governing word does: why it is done, \"in order to\"; or (B) a COMPLEMENT: what the governing word itself requires or reports? If none is right, answer \"N:\" followed by the word it depends on.",
+    "C7": "The bracketed -ing word heads a clause. Does the clause (A) DESCRIBE a noun, saying which one or what it is doing, or (B) add a CIRCUMSTANCE to its clause: when, how or why the main action happens?",
+    "C5": "The bracketed word heads a clause. Is the clause (A) the PURPOSE of what the governing word does: why it is done, \"in order to\"; or (B) a COMPLEMENT: what the governing word itself requires or reports?",
 }
 NOTE = (' If none of the options is right, answer "N:" followed by the right word itself, exactly as it appears in the sentence '
         '(for example "N:went"). If you cannot tell, answer "unsure".')
@@ -878,6 +878,45 @@ class CalibrationError(Exception):
     pass
 
 
+LEAK_RUN = 6
+
+
+def _lw(t):
+    return [w for w in (STRIP(x).lower() for x in t.split()) if w]
+
+
+def leak_check(q):
+    """atu-method's overlap check: True when a run of LEAK_RUN words of the question's sentence is also in one of its own
+    worked examples (the reader could copy the answer). Fails closed: a question without its text or examples stops scoring."""
+    if not isinstance(q.get("text"), str) or not isinstance(q.get("examples"), list):
+        raise CalibrationError(f"question {q.get('id')} has no sentence or no examples: the overlap check cannot run; refusing to score")
+    w = _lw(q["text"])
+    grams = {tuple(w[i:i + LEAK_RUN]) for i in range(len(w) - LEAK_RUN + 1)}
+    for e in q["examples"]:
+        ew = _lw(e["sentence"])
+        if any(tuple(ew[i:i + LEAK_RUN]) in grams for i in range(len(ew) - LEAK_RUN + 1)):
+            return True
+    return False
+
+
+def leak_calibrate():
+    """Known-good the check must flag (Gen 2:15 'to dress it', shared run in its own example) and known-bad it must not
+    (a 5-word overlap; no overlap)."""
+    base = "and the LORD God took the man and put him into the garden of Eden to [dress] it and to keep it"
+    hit = {"id": "x", "text": base, "examples": [{"sentence": "and put him into the garden of Eden to [keep] it", "answer": "A"}]}
+    near = {"id": "y", "text": base, "examples": [{"sentence": "him into the garden of Rome", "answer": "A"}]}
+    none = {"id": "z", "text": base, "examples": [{"sentence": "then began men to [call] upon the name of the Lord", "answer": "B"}]}
+    assert leak_check(hit), "calibration: the overlap check missed a shared 6-word run (Gen 2:15 shape)"
+    assert not leak_check(near), "calibration: the overlap check flagged a 5-word overlap"
+    assert not leak_check(none), "calibration: the overlap check flagged a question with no overlap"
+    try:
+        leak_check({"id": "w", "text": "a b c"})
+    except CalibrationError:
+        pass
+    else:
+        raise AssertionError("calibration: the overlap check did not fail closed on a question with no examples")
+
+
 def wilson_low(k, n, z=1.0):
     if not n:
         return 0.0
@@ -902,22 +941,46 @@ def score(out, verbose=True, calib_ok=None):
     R = sorted(ans)
     if len(R) != 2:
         raise CalibrationError(f"two independent readers needed, found {R}")
+    all_batch = {k: q["batch"] for k, q in qs.items()}
+    leak_calibrate()
+    leaks = {k for k, q in qs.items() if leak_check(q)}
+    if "KC5-b001a" in qs and "KC5-b001a" not in leaks:
+        raise CalibrationError("calibration: the known case KC5-b001a (Gen 2:15 'to dress it') was not flagged by the overlap check; refusing to score")
+    real_leaks = sorted(k for k in leaks if qs[k]["set"] != "cal")
+    cal_leaks = sorted(k for k in leaks if qs[k]["set"] == "cal")
     dropped = defaultdict(set)
     batches = {q["batch"] for q in qs.values()}
+    clean_cal = {b: [k for k, q in qs.items() if q["set"] == "cal" and q["batch"] == b and k not in leaks] for b in batches}
+    unverified = sorted(b for b in batches if not clean_cal[b])          # every calibration item of the call leaks: not counted
+    cal_fig = {}
     for r in R:
+        ok_all = n_all = ok_cl = n_cl = 0
         for k, q in qs.items():
             if q["set"] == "cal" and k in ans[r]:
-                v = resolve(q, ans[r][k])
-                if v != (q["gold"] if q["class"] != "C6b" else q["gold"]):
-                    dropped[r].add(q["batch"])
+                hit = resolve(q, ans[r][k]) == q["gold"]
+                n_all += 1; ok_all += hit
+                if k not in leaks:
+                    n_cl += 1; ok_cl += hit
+                    if not hit:
+                        dropped[r].add(q["batch"])
+        dropped[r] |= set(unverified)
+        cal_fig[r] = (ok_cl, n_cl, ok_all, n_all)
         if verbose:
-            print(f"{r}: calibration missed in {len(dropped[r])} of {len(batches)} calls (those calls not counted)")
+            print(f"{r}: calibration on NON-leaking items {ok_cl} of {n_cl}; all items {ok_all} of {n_all} (inflated by the leaking ones); "
+                  f"{len(dropped[r])} of {len(batches)} calls not counted ({len(unverified)} with no clean calibration item)")
         if len(dropped[r]) > 0.25 * len(batches):
             raise CalibrationError(f"{r} missed calibration in {len(dropped[r])} of {len(batches)} calls: reader or gold label wrong; refusing to score")
+    qs = {k: q for k, q in qs.items() if k not in real_leaks}             # a leaked real item enters no gate table
     cols = ["agree with Stanza", "fixed", "broke", "churn", "disagree or unsure"]
     res = {}
     CLS = tuple(c for c in ("C5", "C6a", "C6b", "C7") if any(q["class"] == c for q in qs.values()))
     lines = []
+    lines.append(f"Overlap check (a {LEAK_RUN}-word run of the sentence is in one of its own worked examples): {len(real_leaks)} real item(s) leaked and excluded from every table: "
+                 + (", ".join(f"{k} (batch {all_batch[k]})" for k in real_leaks) or "none") + f"; {len(cal_leaks)} calibration item(s) leak.")
+    for r in R:
+        o1, n1, o2, n2 = cal_fig[r]
+        lines.append(f"- {r}: calibration accuracy on non-leaking items {o1} of {n1}; all items {o2} of {n2} (inflated); calls with no clean calibration item, not counted: {len(unverified)}")
+    lines.append("")
 
     def tally(sel):
         c = Counter()
@@ -991,6 +1054,21 @@ def score(out, verbose=True, calib_ok=None):
     return verdict
 
 
+def leaks_report(out):
+    qs = json.loads((out / "questions.json").read_text(encoding="utf-8"))
+    leak_calibrate()
+    fl = {q["id"] for q in qs if leak_check(q)}
+    cal = [q for q in qs if q["set"] == "cal"]
+    real = [q for q in qs if q["set"] != "cal"]
+    print(f"overlap check on {out.name}: calibration items {sum(q['id'] in fl for q in cal)} of {len(cal)} leak; "
+          f"real items {sum(q['id'] in fl for q in real)} of {len(real)} leak: " + (", ".join(f"{q['id']} (batch {q['batch']})" for q in real if q["id"] in fl) or "none"))
+    both = sorted({q["batch"] for q in cal if all(c["id"] in fl for c in cal if c["batch"] == q["batch"])})
+    print(f"calls whose every calibration item leaks (not counted by score): {len(both)}" + (": " + ", ".join(both) if both else ""))
+    if any(q["id"] == "KC5-b001a" for q in qs):
+        assert "KC5-b001a" in fl, "known case KC5-b001a not flagged"
+        print("known case KC5-b001a flagged")
+
+
 # ------------------------------------------------------------------ selftest: the scorer must refuse a planted wrong gold label
 def selftest():
     import tempfile
@@ -1002,7 +1080,10 @@ def selftest():
 
     def Q(i, cls, setn, gold, stanza, batch, off=True, **k):
         return dict({"id": i, "class": cls, "set": setn, "gold": gold, "stanza": stanza, "batch": batch, "offered": off,
-                     "values": {"A": "purpose", "B": "complement"}, "ref": "x", "head": 1}, **k)
+                     "values": {"A": "purpose", "B": "complement"}, "ref": "x", "head": 1,
+                     "text": f"sentence number {i} has its own words alone", "examples": [{"sentence": "nothing in common here at all", "answer": "A"}]}, **k)
+    GEN = "and the LORD God took the man and put him into the garden of Eden to [dress] it and to keep it"
+    LEAKY = [{"sentence": "and put him into the garden of Eden to [keep] it", "answer": "A, the purpose"}]
     qs = [Q("Ka", "C5", "cal", "purpose", "purpose", "b1", cal_expect="purpose"), Q("Kb", "C5", "cal", "complement", "complement", "b1", cal_expect="complement"),
           Q("t1", "C5", "nt", "purpose", "complement", "b1"),            # Stanza wrong: both readers say purpose -> fixed
           Q("t2", "C5", "nt", "complement", "complement", "b1"),         # Stanza right, readers agree -> agree with Stanza
@@ -1016,6 +1097,40 @@ def selftest():
     s = (tmp / "score.md").read_text(encoding="utf-8")
     assert "| C5 nt (gated) | 2 | 1 | 1 | 0 | 0 | 0 | 1 : 0 |" in s, "selftest: the scorer miscounted a scripted fixed / agree case:\n" + s
     print("scorer: scripted fixed and agree cases counted right")
+    # the overlap check: a leaked real item is listed and left out of every table; leaking calibration items do not count
+    leak_calibrate()
+    print("overlap check: Gen 2:15 shape flagged, 5-word overlap and no overlap not flagged, fails closed")
+    qs2 = [dict(q) for q in qs] + [
+        Q("KC5-b001a", "C5", "cal", "purpose", "purpose", "C5-b001", cal_expect="purpose", text=GEN, examples=LEAKY),
+        Q("KC5-b001b", "C5", "cal", "complement", "complement", "C5-b001", cal_expect="complement"),
+        Q("t4", "C5", "nt", "purpose", "complement", "C5-b001", text=GEN, examples=LEAKY),     # leaked real item: out of the tables
+        Q("t5", "C5", "nt", "purpose", "complement", "C5-b001")]
+    (tmp / "questions.json").write_text(json.dumps(qs2), encoding="utf-8")
+    for r in ("R1", "R2"):
+        (tmp / "answers" / f"{r}__b1.json").write_text(json.dumps(good), encoding="utf-8")
+        (tmp / "answers" / f"{r}__C5-b001.json").write_text(json.dumps([
+            {"id": "KC5-b001a", "answer": "B"},                     # misses the LEAKING calibration item: must not drop the call
+            {"id": "KC5-b001b", "answer": "B"}, {"id": "t4", "answer": "A"}, {"id": "t5", "answer": "A"}]), encoding="utf-8")
+    with contextlib.redirect_stdout(io.StringIO()):
+        score(tmp, verbose=True)
+    s2 = (tmp / "score.md").read_text(encoding="utf-8")
+    assert "t4 (batch C5-b001)" in s2 and "1 real item(s) leaked" in s2, "selftest: the leaked real item was not listed:\n" + s2
+    assert "| C5 nt (gated) | 3 | 1 | 2 | 0 | 0 | 0 | 2 : 0 |" in s2, "selftest: the leaked item entered a gate table or t5 was lost:\n" + s2
+    assert "non-leaking items 3 of 3; all items 3 of 4" in s2, "selftest: calibration figures wrong:\n" + s2
+    print("scorer: a leaked real item is listed and excluded; calibration is read on non-leaking items only")
+    # the known case must be flagged: remove its overlap and the scorer must refuse
+    qs3 = [dict(q, examples=[{"sentence": "nothing in common here at all", "answer": "A"}]) if q["id"] == "KC5-b001a" else q for q in qs2]
+    (tmp / "questions.json").write_text(json.dumps(qs3), encoding="utf-8")
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            score(tmp, verbose=True)
+    except CalibrationError as e:
+        print("the known case KC5-b001a not flagged -> score() refused")
+    else:
+        raise AssertionError("selftest FAILED: score() ran although the known leak case was not flagged")
+    for r in ("R1", "R2"):
+        (tmp / "answers" / f"{r}__C5-b001.json").unlink()
+    (tmp / "questions.json").write_text(json.dumps([q for q in qs]), encoding="utf-8")
     # planted wrong gold label on a calibration item: the scorer must refuse
     bad = json.loads((tmp / "questions.json").read_text(encoding="utf-8"))
     bad[0]["gold"] = "complement"
@@ -1072,5 +1187,7 @@ if __name__ == "__main__":
             run_shard(out, int(sys.argv[sys.argv.index("--shard") + 1]), int(sys.argv[sys.argv.index("--of") + 1]))
         elif cmd == "launch":
             launch(out)
+        elif cmd == "leaks":                 # read-only: the overlap check on a prepared run, no answers needed
+            leaks_report(out)
         elif cmd == "score":
             score(out)
