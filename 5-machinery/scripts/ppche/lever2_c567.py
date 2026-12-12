@@ -924,7 +924,7 @@ def wilson_low(k, n, z=1.0):
     return (p + z * z / (2 * n) - z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / (1 + z * z / n)
 
 
-def score(out, verbose=True, calib_ok=None):
+def score(out, verbose=True, calib_ok=None, exclude=(), save="score.md"):
     """Reads <out>/questions.json and <out>/answers. Calibration is checked first: a calibration item whose stored gold
     differs from what its recorded expectation says (a planted wrong label) stops the scoring."""
     qs = {q["id"]: q for q in json.loads((out / "questions.json").read_text(encoding="utf-8"))}
@@ -934,6 +934,10 @@ def score(out, verbose=True, calib_ok=None):
             have = kind_of_c6b(q) if q["class"] == "C6b" else q["gold"]
             if have != want:
                 raise CalibrationError(f"calibration item {k}: its gold label {have!r} is not the recorded expectation {want!r}; refusing to score")
+    excl = sorted(set(exclude))
+    bad = [k for k in excl if k not in qs or qs[k]["set"] == "cal"]
+    if bad:
+        raise CalibrationError(f"--exclude names ids that are not real items of this run: {bad}; refusing to score")
     ans = defaultdict(dict)
     for f in (out / "answers").glob("*.json"):
         for a in json.loads(f.read_text(encoding="utf-8")):
@@ -970,13 +974,15 @@ def score(out, verbose=True, calib_ok=None):
                   f"{len(dropped[r])} of {len(batches)} calls not counted ({len(unverified)} with no clean calibration item)")
         if len(dropped[r]) > 0.25 * len(batches):
             raise CalibrationError(f"{r} missed calibration in {len(dropped[r])} of {len(batches)} calls: reader or gold label wrong; refusing to score")
-    qs = {k: q for k, q in qs.items() if k not in real_leaks}             # a leaked real item enters no gate table
+    qs = {k: q for k, q in qs.items() if k not in real_leaks and k not in excl}   # a leaked or example-conflicted real item enters no gate table
     cols = ["agree with Stanza", "fixed", "broke", "churn", "disagree or unsure"]
     res = {}
     CLS = tuple(c for c in ("C5", "C6a", "C6b", "C7") if any(q["class"] == c for q in qs.values()))
     lines = []
     lines.append(f"Overlap check (a {LEAK_RUN}-word run of the sentence is in one of its own worked examples): {len(real_leaks)} real item(s) leaked and excluded from every table: "
                  + (", ".join(f"{k} (batch {all_batch[k]})" for k in real_leaks) or "none") + f"; {len(cal_leaks)} calibration item(s) leak.")
+    if excl:
+        lines.append("Example-conflicted, excluded (named with --exclude; out of every table): " + ", ".join(f"{k} ({all_batch[k]})" for k in excl))
     for r in R:
         o1, n1, o2, n2 = cal_fig[r]
         lines.append(f"- {r}: calibration accuracy on non-leaking items {o1} of {n1}; all items {o2} of {n2} (inflated); calls with no clean calibration item, not counted: {len(unverified)}")
@@ -1050,7 +1056,7 @@ def score(out, verbose=True, calib_ok=None):
     text = "\n".join(lines)
     if verbose:
         print(text)
-    (out / "score.md").write_text(text, encoding="utf-8")
+    (out / save).write_text(text, encoding="utf-8")
     return verdict
 
 
@@ -1118,6 +1124,22 @@ def selftest():
     assert "| C5 nt (gated) | 3 | 1 | 2 | 0 | 0 | 0 | 2 : 0 |" in s2, "selftest: the leaked item entered a gate table or t5 was lost:\n" + s2
     assert "non-leaking items 3 of 3; all items 3 of 4" in s2, "selftest: calibration figures wrong:\n" + s2
     print("scorer: a leaked real item is listed and excluded; calibration is read on non-leaking items only")
+    # --exclude: an excluded item is in no table, the total drops by exactly the number excluded, an unknown id refuses
+    with contextlib.redirect_stdout(io.StringIO()):
+        score(tmp, verbose=True, save="score-x.md")
+        score(tmp, verbose=True, exclude=["t5"], save="score-y.md")
+    sx, sy = (tmp / "score-x.md").read_text(encoding="utf-8"), (tmp / "score-y.md").read_text(encoding="utf-8")
+    assert "| C5 nt (gated) | 3 | 1 | 2 | 0 | 0 | 0 | 2 : 0 |" in sx and "| C5 nt (gated) | 2 | 1 | 1 | 0 | 0 | 0 | 1 : 0 |" in sy, "selftest: --exclude did not drop the total by exactly one:\n" + sy
+    assert "Example-conflicted, excluded" in sy and "t5 (C5-b001)" in sy and "Example-conflicted" not in sx, "selftest: the excluded item is not listed"
+    for bad_id in ("nope", "Ka"):
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                score(tmp, verbose=True, exclude=[bad_id], save="score-z.md")
+        except CalibrationError:
+            pass
+        else:
+            raise AssertionError(f"selftest FAILED: --exclude {bad_id} (not a real item) did not refuse")
+    print("--exclude: an excluded item leaves every table, the total drops by exactly one, an unknown or calibration id refuses")
     # the known case must be flagged: remove its overlap and the scorer must refuse
     qs3 = [dict(q, examples=[{"sentence": "nothing in common here at all", "answer": "A"}]) if q["id"] == "KC5-b001a" else q for q in qs2]
     (tmp / "questions.json").write_text(json.dumps(qs3), encoding="utf-8")
@@ -1190,4 +1212,5 @@ if __name__ == "__main__":
         elif cmd == "leaks":                 # read-only: the overlap check on a prepared run, no answers needed
             leaks_report(out)
         elif cmd == "score":
-            score(out)
+            score(out, exclude=[x for x in sys.argv[sys.argv.index("--exclude") + 1].split(",") if x] if "--exclude" in sys.argv else (),
+                  save=sys.argv[sys.argv.index("--save") + 1] if "--save" in sys.argv else "score.md")
