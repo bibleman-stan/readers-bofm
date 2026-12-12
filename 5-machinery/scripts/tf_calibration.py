@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "parse"))
 sys.stdout.reconfigure(encoding="utf-8")
+import _atu_path  # noqa: E402,F401  (atu_method without a PYTHONPATH)
 from tf.fabric import Fabric
 import bofm_generate as B
 import lemma_table as LT
