@@ -840,8 +840,9 @@ def _stack_ancestors_of(tok, by_id, max_depth=8):
 
 
 # a32 (a): a that-clause conjoined to another is a coordinate series member, not nested in it (False restores the old
-# grouping and nesting tests; a calibration plants it)
-A32_CONJ_SERIES = True
+# grouping and nesting tests; a calibration plants it). OFF by default: it changes no published layout today (0 of 6,604 verses)
+# and has had no lens read of its own (atu-method 2026-12-12: each switch is gated alone); it ships when a verse needs it
+A32_CONJ_SERIES = False
 
 
 def _stack_is_nested(head_a, head_b, by_id):
