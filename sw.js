@@ -2,15 +2,15 @@
 // Strategy: cache app shell eagerly, cache books lazily (on first open),
 // with option to pre-cache all books at once via message from page.
 
-const CACHE_NAME = 'bomreader-v519';
+const CACHE_NAME = 'bomreader-v520';
 
-// App shell — cached on install
+// App shell â€” cached on install
 const SHELL_ASSETS = [
   './',
   './index.html',
 ];
 
-// All book fragments — cached lazily or on demand
+// All book fragments â€” cached lazily or on demand
 const BOOK_IDS = [
   '1nephi','2nephi','jacob','enos','jarom','omni','words-of-mormon',
   'mosiah','alma','helaman','3nephi','4nephi','mormon','ether','moroni'
