@@ -210,6 +210,8 @@ SAYKNOW = {"say", "know", "testify", "declare", "speak", "tell", "write", "think
 # ("I write unto my people, … that they may know the judgments of God", 2 Ne 25:3) - a purpose clause is an
 # adjunct, not the verb's complement. Exempted behind a flag: "that" + may / might (the purpose modal)
 PURPOSE_EXEMPT = True
+A32_STRUCT = True          # a32 (a): the first that-member read by structure (is_first_that_member); False restores the label test
+A32_LOG = set()            # (verse, band, governor, clause head) where an advcl first member was read as the complement it is
 PURPOSE_BAR_LOG = []       # (verse, clause head) where the bar meets a purpose clause - reported per run
 # SEAM_SPEECHFRAME_PURPOSE (default off; class SPEECHFRAME_PURPOSE_EXEMPT, atu-method 7b5679b, found by the SLOT_FILLED probe,
 # lane-b/slot-filled-reach.md sec. 8): the speech-frame bar's LINE trigger ("[grammar] a speech frame is cut from what it says")
@@ -241,17 +243,7 @@ def is_purpose_that(t, by, kids):
     v2 (atu-method's verdict on e6a453a): an ADVCL only, never an acl (a that … might clause on "promise" is a noun
     complement, l.66), and "that" must be its SOLE subordinator - "if it so be that God may give" (Mormon 7:1) is
     a conditional whose that-clause is the extraposed subject of "be"."""
-    if (t.deprel or "").split(":")[0] != "advcl":
-        return False
-    marks = {(by[k].form or "").lower() for k in kids[int(t.id)] if (by[k].deprel or "") == "mark"}
-    if marks != {"that"}:
-        return False
-    anc = by.get(int(t.head)) if t.head else None      # a subordinator on the clause above ("if it so be / that")
-    if anc is not None and any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() != "that"
-                               for k in kids.get(int(anc.id), [])) and (anc.lemma or "").lower() == "be":
-        return False
-    aux = {(by[k].form or "").lower() for k in kids[int(t.id)] if (by[k].deprel or "").startswith("aux")}
-    hit = bool(aux & {"may", "might", "mayest", "mightest"})
+    hit = g._decisions.is_purpose_that_clause(t, by)       # one test, shared with the a32 first-member helper
     if hit:
         PURPOSE_BAR_LOG.append((CURRENT_VERSE, t.form))
     return hit
@@ -2941,18 +2933,28 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
                     if hi_c == last_id and lo_c < i:
                         g7_skip = True
                         break
-    if not w187_ and rel in ("ccomp", "csubj", "xcomp") and gov is not None and not g7_skip and (OLD_BARS or any(x is gov for x in w1))             and not (rel == "ccomp" and (gov.lemma or "").lower() in SPEECH_VERBS and direct_quote(gov, w1, w2, by, kids, t, wts=wts)):
+    # a32 (a), ledger A32_SERIES_KEYED_ON_DEPREL_LABEL: the first member of a that-series completes the word it follows, whatever
+    # label the parser gave its clause - an advcl that is the first member of a that-series (3 Ne 5:20 under the 334 fold) is
+    # barred exactly as the ccomp it was. is_first_that_member reads it by structure (the same complementizer on a sibling or
+    # a conjunct); a purpose clause (is_purpose_that_clause) is never one. Only an advcl is promoted: acl / conj keep their rules
+    a32_rel = rel
+    if rel == "advcl" and gov is not None and A32_STRUCT and any(
+            (by[k].form or "").lower() == "that" and (by[k].deprel or "") == "mark"
+            and g._decisions.is_first_that_member(by[k], by) for k in kids[int(t.id)]):
+        a32_rel = "ccomp"
+        A32_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", gov.form or "", t.form or ""))
+    if not w187_ and a32_rel in ("ccomp", "csubj", "xcomp") and gov is not None and not g7_skip and (OLD_BARS or any(x is gov for x in w1))             and not (a32_rel == "ccomp" and (gov.lemma or "").lower() in SPEECH_VERBS and direct_quote(gov, w1, w2, by, kids, t, wts=wts)):
         # SEAM_QUOTE (atu-method, folded in): the parse makes a direct quotation the ccomp of its speech
         # verb; the same complement-vs-quote test that limits the speech-frame bar limits this one. SEAM_W121: a speech
         # verb's content clause is weighed, not barred (w121 (b)); xcomp / csubj and cognition frames stay barred
-        if SLOT_FILLED and rel == "ccomp" and t is not None and para_slot_filled(gov, t, by, kids, clause_only=True, before=i):
+        if SLOT_FILLED and a32_rel == "ccomp" and t is not None and para_slot_filled(gov, t, by, kids, clause_only=True, before=i):
             # SEAM_SLOT_FILLED: the verb's earlier content clause is on the line - this one is a restating member (S-b)
             SLOT_FILLED_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", gov.form or "", t.form or "", "bar stands aside"))
-        elif not (rel == "ccomp" and not _w121_oc_first(t, gov, by, kids, i) and _w121(gov, wts, w2=w2, by=by, kids=kids)):
+        elif not (a32_rel == "ccomp" and not _w121_oc_first(t, gov, by, kids, i) and _w121(gov, wts, w2=w2, by=by, kids=kids)):
             # SEAM_OUTER_CONTENT (a): past the bound a long content clause releases at its that / whether (w121 (b), w124 (a))
             if OUTER_CONTENT and W135_PAST and oc_content(t, gov, by, kids, i):
                 oc_aside("a", t, gov, wts, i)
-            elif rel == "ccomp" and _w124(gov, w2, by, kids, wts):   # SEAM_W124: a thought / knowledge frame's content (w124 (a))
+            elif a32_rel == "ccomp" and _w124(gov, w2, by, kids, wts):   # SEAM_W124: a thought / knowledge frame's content (w124 (a))
                 pass
             else:
                 # SEAM_BAR_COMP_FIX: the break does not part the governor from this complement - it has opened on the line,
@@ -23269,6 +23271,190 @@ def calibrate_lemma_rules(get):
     print("calibration: lemma rules passed - _w54_slot reads 'commencement' as 'beginning' was read (must-find 3 Ne 6:17 under both lemmas; must-nots 2 Ne 27:16, lemma 'reason'); the participant lexicon reads 'people' as a participant, and 2 Ne 25:3 lays out alike under 'people' and 'person'; Alma 55:19 (oral) joins under 'Lamanite' and is split by the engine under 'Lamanites', which w240 covers")
 
 
+def calibrate_a32_first_member(get):
+    """m23 for the a32 (a) first-member read (atu-method ledger A32_SERIES_KEYED_ON_DEPREL_LABEL): the first member of a
+    that-series stays with the word it completes, later members take lines, read by STRUCTURE (bofm_decisions.
+    is_first_that_member) and not by the label the parser gave the first member's clause.
+    Must-find, planted trees (3 Ne 5:20's shape: "I bless God that he brought us ... and that he hath given me"), each with
+    the helper true for the first that-mark and false for the later one, and _detect_stack_leaders leading only the later
+    member: the CONTROL labels (first ccomp, later conj of the verb), V1 (first relabelled advcl, head unchanged), V3 (later
+    re-hung as a conjunct of the first), V2 (both, the 334 fold's own shape); a noun-complement series (acl). Must-find,
+    real verse: 3 Ne 5:20 on the live parse and on the same four label variants - the seam bar keeps "that he brought" on
+    the line (it fires as '[grammar] a complement is cut from what requires it') and the detector leads only
+    "and that he hath given". Must-not, planted: a purpose stack (that ... may, sibling and conjunct shapes; the
+    mark after "insomuch"), a relative "that" (acl:relcl), a lone that-clause on a noun - none is a first member, and a
+    purpose stack's first member keeps its own line. Mutation: each plant fails when its piece is broken - the old label
+    test in place of the helper (V1, V2, 5:20), A32_CONJ_SERIES off (V3, V2, 5:20), A32_STRUCT off (the seam bar on V1 / V2
+    / 5:20), a helper that is always false (every must-find), a helper that is always true (every must-not). Refuses on any
+    failure."""
+    who = "a32 (a) first that-member by structure"
+    D = g._decisions
+
+    def mk(rows):
+        return [g.Tok.from_dict((i, h, r, u, f.lower(), f, 0, 0)) for i, f, h, r, u in rows]
+
+    def label_test(that_tok, by_id, series=None):
+        """the test this replaces: the first that-mark's governor labelled ccomp / csubj / acl (bofm_generate 1022-1023)"""
+        h = by_id.get(int(that_tok.head)) if that_tok.head else None
+        return h is not None and (h.deprel or "").split(":")[0] in ("ccomp", "csubj", "acl") and series is not None \
+            and min(int(x.id) for x in series) == int(that_tok.id)
+
+    class _Patch:
+        def __init__(self, fn=None, conj=None, struct=None):
+            self.fn, self.conj, self.struct = fn, conj, struct
+
+        def __enter__(self):
+            self.old = (D.is_first_that_member, g.A32_CONJ_SERIES, globals()["A32_STRUCT"])
+            if self.fn is not None:
+                D.is_first_that_member = self.fn
+            if self.conj is not None:
+                g.A32_CONJ_SERIES = self.conj
+            if self.struct is not None:
+                globals()["A32_STRUCT"] = self.struct
+
+        def __exit__(self, *exc):
+            D.is_first_that_member, g.A32_CONJ_SERIES, globals()["A32_STRUCT"] = self.old
+
+    # --- planted trees: 3 Ne 5:20's shape. ids: 1 I, 2 bless, 3 God, 4 that, 5 he, 6 brought, 7 us, 8 and, 9 no, 10 one,
+    # 11 knew, 12 it, 13 and, 14 that, 15 he, 16 hath, 17 given, 18 me
+    def s520(first_rel, second_head, second_rel="conj"):
+        return mk([(1, "I", 2, "nsubj", "PRON"), (2, "bless", 0, "root", "VERB"), (3, "God", 2, "obj", "PROPN"),
+                   (4, "that", 6, "mark", "SCONJ"), (5, "he", 6, "nsubj", "PRON"), (6, "brought", 2, first_rel, "VERB"),
+                   (7, "us", 6, "obj", "PRON"), (8, "and", 11, "cc", "CCONJ"), (9, "no", 10, "det", "DET"),
+                   (10, "one", 11, "nsubj", "PRON"), (11, "knew", 2, "conj", "VERB"), (12, "it", 11, "obj", "PRON"),
+                   (13, "and", 17, "cc", "CCONJ"), (14, "that", 17, "mark", "SCONJ"), (15, "he", 17, "nsubj", "PRON"),
+                   (16, "hath", 17, "aux", "AUX"), (17, "given", second_head, second_rel, "VERB"), (18, "me", 17, "iobj", "PRON")])
+    variants = {"CONTROL (first ccomp, later conj of the verb)": s520("ccomp", 2),
+                "V1 (first relabelled advcl, head unchanged)": s520("advcl", 2),
+                "V3 (later re-hung as a conjunct of the first)": s520("ccomp", 6),
+                "V2 (both: the 334 fold's shape)": s520("advcl", 6)}
+
+    def read_planted(sent):
+        by = {int(t.id): t for t in sent}
+        return D.is_first_that_member(by[4], by), D.is_first_that_member(by[14], by), g._detect_stack_leaders([sent])
+
+    def want_planted(r):
+        return r[0] is True and r[1] is False and r[2] == {(0, 14)}
+
+    for name, sent in variants.items():
+        r = read_planted(sent)
+        assert want_planted(r), f"calibration: {who} must-find - planted {name}: first member true, later false, only the later " \
+                                f"leads ({r})"
+    # a noun-complement series (acl): "a witness that ye have entered ... and that ye have kept"
+    nc = mk([(1, "a", 2, "det", "DET"), (2, "witness", 0, "root", "NOUN"), (3, "that", 5, "mark", "SCONJ"), (4, "ye", 5, "nsubj", "PRON"),
+             (5, "entered", 2, "acl", "VERB"), (6, "and", 9, "cc", "CCONJ"), (7, "that", 9, "mark", "SCONJ"), (8, "ye", 9, "nsubj", "PRON"),
+             (9, "kept", 2, "acl", "VERB")])
+    nb = {int(t.id): t for t in nc}
+    assert D.is_first_that_member(nb[3], nb) and not D.is_first_that_member(nb[7], nb), \
+        f"calibration: {who} must-find - a noun-complement (acl) series: the first member, not the later"
+    # --- must-nots, planted
+    # purpose stack, siblings: "he laboured that they may gather , that they may assemble"; and the conjunct shape
+    ps = mk([(1, "he", 2, "nsubj", "PRON"), (2, "laboured", 0, "root", "VERB"), (3, "that", 6, "mark", "SCONJ"), (4, "they", 6, "nsubj", "PRON"),
+             (5, "may", 6, "aux", "AUX"), (6, "gather", 2, "advcl", "VERB"), (7, "that", 10, "mark", "SCONJ"), (8, "they", 10, "nsubj", "PRON"),
+             (9, "may", 10, "aux", "AUX"), (10, "assemble", 2, "advcl", "VERB")])
+    pc = mk([(1, "he", 2, "nsubj", "PRON"), (2, "laboured", 0, "root", "VERB"), (3, "that", 6, "mark", "SCONJ"), (4, "they", 6, "nsubj", "PRON"),
+             (5, "may", 6, "aux", "AUX"), (6, "gather", 2, "advcl", "VERB"), (7, "and", 11, "cc", "CCONJ"), (8, "that", 11, "mark", "SCONJ"),
+             (9, "they", 11, "nsubj", "PRON"), (10, "should", 11, "aux", "AUX"), (11, "assemble", 6, "conj", "VERB")])
+    # "insomuch that A , that B": the mark after insomuch is a result, not a complement member
+    ins = mk([(1, "they", 2, "nsubj", "PRON"), (2, "fled", 0, "root", "VERB"), (3, "insomuch", 6, "mark", "SCONJ"), (4, "that", 6, "mark", "SCONJ"),
+              (5, "he", 6, "nsubj", "PRON"), (6, "came", 2, "advcl", "VERB"), (7, "that", 9, "mark", "SCONJ"), (8, "he", 9, "nsubj", "PRON"),
+              (9, "saw", 2, "advcl", "VERB")])
+    # a relative "that" (acl:relcl) and a lone noun-complement that-clause
+    rel = mk([(1, "I", 2, "nsubj", "PRON"), (2, "saw", 0, "root", "VERB"), (3, "things", 2, "obj", "NOUN"), (4, "that", 6, "mark", "SCONJ"),
+              (5, "he", 6, "nsubj", "PRON"), (6, "brought", 3, "acl:relcl", "VERB"), (7, "and", 10, "cc", "CCONJ"), (8, "that", 10, "mark", "SCONJ"),
+              (9, "he", 10, "nsubj", "PRON"), (10, "gave", 6, "conj", "VERB")])
+    lone = mk([(1, "I", 2, "nsubj", "PRON"), (2, "heard", 0, "root", "VERB"), (3, "the", 4, "det", "DET"), (4, "report", 2, "obj", "NOUN"),
+               (5, "that", 7, "mark", "SCONJ"), (6, "he", 7, "nsubj", "PRON"), (7, "came", 4, "acl", "VERB")])
+
+    def firsts(sent):
+        by = {int(t.id): t for t in sent}
+        return [D.is_first_that_member(t, by) for t in sent if t.form == "that"]
+
+    def nots_hold():
+        """the must-nots as one bool: no first member in a purpose stack, 'insomuch that', a relative or a lone clause; the
+        purpose stack's first member keeps its own line; a conjunct purpose stack is not newly read as a series"""
+        ld = g._detect_stack_leaders([ps])
+        return not any(firsts(ps) + firsts(pc) + firsts(ins) + firsts(rel) + firsts(lone)) and (0, 3) in ld and (0, 7) in ld \
+            and g._detect_stack_leaders([pc]) == set()
+    assert nots_hold(), f"calibration: {who} must-not - purpose stacks (siblings, conjunct), 'insomuch that', a relative-clause " \
+                        f"'that', a lone noun-complement that-clause: no first member; the purpose stack's first keeps its own line"
+    # --- mutation: each plant fails when its piece is broken
+    for name, sent in variants.items():
+        for tag, p, fails_on in (("label test", _Patch(fn=label_test), ("V1", "V2")),
+                                 ("A32_CONJ_SERIES off", _Patch(conj=False), ("V3", "V2")),
+                                 ("always-false helper", _Patch(fn=lambda t, b, series=None: False), ("CONTROL", "V1", "V3", "V2"))):
+            if not name.startswith(fails_on):
+                continue
+            with p:
+                r = read_planted(sent)
+            assert not want_planted(r), f"calibration: {who} mutation - {tag} must fail the planted {name} ({r})"
+    with _Patch(fn=lambda t, b, series=None: True):
+        assert not nots_hold(), f"calibration: {who} mutation - an always-true helper must fail the must-nots"
+    keep_pur = D.is_purposive
+    D.is_purposive = lambda h, by_id: False
+    try:
+        assert not nots_hold(), f"calibration: {who} mutation - a purposive test that never fires must fail the purpose-stack must-nots"
+    finally:
+        D.is_purposive = keep_pur
+    # --- real verse: 3 Ne 5:20 on the live parse, and the same four label variants applied to its tokens
+    _l, sents_ = get("3nephi", (5, 20))
+    si = next(i for i, s in enumerate(sents_) if any((t.form or "") == "brought" for t in s))
+    s0 = sents_[si]
+    by0 = {int(t.id): t for t in s0}
+    mk_ = [t for t in s0 if (t.form or "").lower() == "that" and t.deprel == "mark"]
+    assert len(mk_) >= 2, f"calibration: {who} - 3 Ne 5:20 should hold two that-marks"
+    ta, tb = mk_[0], mk_[1]
+    brought, given = by0[int(ta.head)], by0[int(tb.head)]
+    root = next(t for t in s0 if (t.deprel or "") == "root")
+    keep = [(brought.head, brought.deprel), (given.head, given.deprel)]
+    typ = type(brought.head)
+
+    def bar520():
+        out = []
+        for band in BANDS:
+            out.append(_naming_probe(get, "3nephi", (5, 20), "Jesus Christ,", "that he brought", band))
+        return out
+
+    live_ = ("LIVE parse (fold: first advcl of 'bless', later conj of it)", None)
+    real = [live_, ("CONTROL labels", ("ccomp", root.id, root.id)), ("V1", ("advcl", root.id, root.id)),
+            ("V3", ("ccomp", root.id, brought.id)), ("V2", ("advcl", root.id, brought.id))]
+    try:
+        for name, v in real:
+            if v is not None:
+                brought.deprel, brought.head, given.head = v[0], typ(v[1]), typ(v[2])
+            by_ = {int(t.id): t for t in s0}
+            ld = g._detect_stack_leaders(sents_)
+            assert D.is_first_that_member(ta, by_) and not D.is_first_that_member(tb, by_), \
+                f"calibration: {who} must-find - 3 Ne 5:20 {name}: first member true, later false"
+            assert (si, int(tb.id)) in ld and (si, int(ta.id)) not in ld, \
+                f"calibration: {who} must-find - 3 Ne 5:20 {name}: 'that he brought' stays on its line, 'and that he hath given' leads ({sorted(ld)})"
+            for band, bar in zip(BANDS, bar520()):
+                assert bar and "a complement is cut from what requires it" in bar, \
+                    f"calibration: {who} must-find - 3 Ne 5:20 {name} ({band}): the seam before 'that he brought' is barred ({bar})"
+            if name.startswith(("LIVE", "V1", "V2")):
+                with _Patch(struct=False):
+                    assert not any(bar520()), f"calibration: {who} mutation - 3 Ne 5:20 {name}: with A32_STRUCT off the bar must not fire"
+                with _Patch(fn=label_test):
+                    assert (si, int(ta.id)) in g._detect_stack_leaders(sents_), \
+                        f"calibration: {who} mutation - 3 Ne 5:20 {name}: the label test leaves the first member leading a line of its own"
+            if name.startswith(("LIVE", "V3", "V2")):
+                with _Patch(conj=False):
+                    assert (si, int(tb.id)) not in g._detect_stack_leaders(sents_), \
+                        f"calibration: {who} mutation - 3 Ne 5:20 {name}: with A32_CONJ_SERIES off the series must be lost"
+    finally:
+        brought.head, brought.deprel = keep[0]
+        given.head, given.deprel = keep[1]
+        globals()["CURRENT_VERSE"] = None
+    A32_LOG.clear()
+    print(f"calibration: {who} passed - must-find: planted 3 Ne 5:20 shape under CONTROL / V1 (first advcl) / V3 (later conj of "
+          "the first) / V2 labels - first that-mark is the first member, the later is not, only the later leads; an acl "
+          "noun-complement series; 3 Ne 5:20 on the live parse and the four label variants - detector leads only 'and that he "
+          "hath given', the seam bar keeps 'that he brought' on its line in both bands; must-not: purpose stacks (siblings and "
+          "conjunct, may / should) keep their own first line, 'insomuch that', a relative-clause that, a lone noun-complement "
+          "that-clause; mutation: the old label test fails V1 / V2 / 5:20, A32_CONJ_SERIES off fails V3 / V2 / 5:20, A32_STRUCT "
+          "off lifts the bar on V1 / V2 / 5:20, an always-false helper fails every must-find, an always-true one the must-nots")
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -23313,7 +23499,7 @@ def main():
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
                  W190_ATTRIB_LOG, W176_LOG,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG):
         log_.clear()
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
