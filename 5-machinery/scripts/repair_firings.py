@@ -68,7 +68,36 @@ def changes(repair_name):
     return out
 
 
+def planted():
+    """Planted must-find / must-not for BOFM-R-REL's number-agreement guard (Ether 13:2). Each sentence is hand-built from
+    (id, head, deprel, upos, lemma, form); the relative is mis-hung on the clause verb 'serve' as stanza did at Ether 13:2."""
+    def run(rows):
+        sent = [g.Tok.from_dict(list(r) + [0, 0]) for r in rows]
+        n = pr._repair_light_relative(sent)
+        return n, {pr._i(t.id): t for t in sent}
+    def sv(pron, pron_lemma, verb, lemma, aux=False):
+        rows = [(1, 2, "nsubj", "NOUN", "man", "men"), (2, 0, "root", "VERB", "serve", "serve"),
+                (3, 2, "obj", "PRON", pron_lemma, pron), (4, 5, "nsubj", "PRON", "who", "who"),
+                (5, 2, "advcl:relcl", "VERB", lemma, verb)]
+        if aux:
+            rows.append((6, 5, "aux", "AUX", "would", "would"))
+        return rows
+    # must-not: Ether 13:2's shape - plural noun subject, singular 'him', bare present relative verb
+    n, t = run(sv("him", "he", "dwell", "dwell"))
+    assert n == 0 and t[5].head == 2, "planted must-not failed: 'men serve him who dwell' was re-hung onto 'him'"
+    # must-find: the same words with the verb marked singular (-eth): 'him who dwelleth' is the light-pronoun relative
+    n, t = run(sv("him", "he", "dwelleth", "dwell"))
+    assert n == 1 and t[5].head == 3, "planted must-find failed: 'serve him who dwelleth' not re-hung onto 'him'"
+    # must-find: a plural pronoun with the bare present verb ('serve them who dwell') agrees with 'them'
+    n, t = run(sv("them", "they", "dwell", "dwell"))
+    assert n == 1 and t[5].head == 3, "planted must-find failed: 'serve them who dwell' not re-hung onto 'them'"
+    # must-find: a singular pronoun, bare form but a modal with it ('him who would dwell'): not an agreement mismatch
+    n, t = run(sv("him", "he", "dwell", "dwell", aux=True))
+    assert n == 1 and t[5].head == 3, "planted must-find failed: 'serve him who would dwell' not re-hung onto 'him'"
+
+
 def main():
+    planted()
     if "--changes" in sys.argv:
         rows = changes(sys.argv[sys.argv.index("--changes") + 1])
         print(json.dumps(rows, ensure_ascii=False))
@@ -113,6 +142,8 @@ def main():
             print("CALIBRATION FAILED - BOFM-R-REL still re-hangs Alma 5:29's partitive relative onto 'you'"); sys.exit(2)
         if "mosiah 4:12" not in fired:
             print("CALIBRATION FAILED - BOFM-R-REL no longer re-hangs Mosiah 4:12 'of him that created'"); sys.exit(2)
+        if "ether 13:2" in fired:
+            print("CALIBRATION FAILED - BOFM-R-REL re-hangs Ether 13:2's 'all men ... serve him who dwell' onto 'him'"); sys.exit(2)
         # the partitive must-not (atu-method 2026-12-05): 3 Ne 19:36 'none of them that have seen' - 'none' heads
         if "3nephi 19:36" in fired:
             print("CALIBRATION FAILED - BOFM-R-REL re-hangs 3 Ne 19:36's partitive 'none of them that have seen'"); sys.exit(2)

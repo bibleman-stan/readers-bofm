@@ -464,6 +464,19 @@ def _descends(t, anc, by_id):
 _LIGHT_HEADS = {"them", "they", "he", "him", "those", "these", "all", "one", "ye", "you"}
 
 
+def _singular_pron(pron):
+    """he / him: the light pronouns of _LIGHT_HEADS that are singular by their own person-number (them, they, those, these,
+    ye, you, all are plural or number-neutral and never trigger the agreement test)."""
+    return (pron.form or "").lower() in ("he", "him")
+
+
+def _bare_present(v, toks):
+    """The relative verb is a bare present form: its form is its lemma and no auxiliary or modal stands with it, so a
+    third-person-singular subject would have shown -eth / -s (dwell, not dwelleth)."""
+    return v.upos == "VERB" and (v.form or "").lower() == (v.lemma or "").lower() \
+        and not any(_i(t.head) == _i(v.id) and t.deprel.startswith("aux") for t in toks)
+
+
 def _repair_light_relative(sent):
     """BOFM-R-REL. "I will feed them that oppress thee with their own flesh" (1 Ne 21:26), "Wo unto
     them that join house to house" (2 Ne 15:8): a relative clause opening right after a light
@@ -502,6 +515,17 @@ def _repair_light_relative(sent):
                 and old.upos in ("NOUN", "PROPN", "NUM", "DET", "ADJ", "PRON"):
             preps = [(t.form or "").lower() for t in toks if _i(t.head) == _i(pron.id) and t.deprel == "case"]
             if any(p in ("among", "in") for p in preps) or ("of" in preps and partitive_head(old, toks)):
+                continue
+        # number agreement against a singular pronoun: "the Lord would have that all men should serve him who dwell upon the
+        # face thereof" (Ether 13:2) - the relative verb is a bare present form (lemma = form, no auxiliary), which a singular
+        # "him" would mark -eth / -s, and the clause the relative hangs on has a plural noun subject (lemma != form: men / man)
+        # standing before the pronoun. "Who dwell" agrees with "men", across "serve him": the relative restricts the plural
+        # subject, not "him" (a relative may be separated from its head by clause material, and its verb agrees with its
+        # true antecedent). Number is read off the lemma / form pair and the
+        # pronoun's own person-number, never a word list of exceptions
+        if _singular_pron(pron) and _bare_present(v, toks) and old is not None and old.upos == "VERB":
+            if any(_i(t.head) == _i(old.id) and t.deprel.startswith("nsubj") and t.upos in ("NOUN", "PROPN")
+                   and (t.form or "").lower() != (t.lemma or "").lower() and _i(t.id) < _i(pron.id) for t in toks):
                 continue
         if REL_LOG is not None:
             REL_LOG.append((sent, pron, v, by_id.get(_i(v.head))))
