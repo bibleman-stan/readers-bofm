@@ -471,10 +471,19 @@ def _singular_pron(pron):
 
 
 def _bare_present(v, toks):
-    """The relative verb is a bare present form: its form is its lemma and no auxiliary or modal stands with it, so a
-    third-person-singular subject would have shown -eth / -s (dwell, not dwelleth)."""
-    return v.upos == "VERB" and (v.form or "").lower() == (v.lemma or "").lower() \
+    """The relative verb reads as a bare present on its own surface form: a VERB with no auxiliary / modal child and none
+    of the third-singular or past endings (-eth, -est, -th, -s, -ed, -'d), so a singular subject would have shown -eth / -s
+    (dwell, not dwelleth). Read off the form alone; the lemma is never consulted (the lemma table is folded into the parse)."""
+    f = (v.form or "").lower()
+    return v.upos == "VERB" and not f.endswith(("eth", "est", "th", "s", "ed", "'d")) \
         and not any(_i(t.head) == _i(v.id) and t.deprel.startswith("aux") for t in toks)
+
+
+def _plural_noun(t):
+    """An explicit plural test on a common noun's surface form: -s (not -ss), or the -men / -ren plurals (men, women,
+    brethren, children). Form only, never the lemma."""
+    f = (t.form or "").lower()
+    return t.upos == "NOUN" and ((f.endswith("s") and not f.endswith("ss")) or f.endswith(("men", "ren")))
 
 
 def _repair_light_relative(sent):
@@ -517,15 +526,15 @@ def _repair_light_relative(sent):
             if any(p in ("among", "in") for p in preps) or ("of" in preps and partitive_head(old, toks)):
                 continue
         # number agreement against a singular pronoun: "the Lord would have that all men should serve him who dwell upon the
-        # face thereof" (Ether 13:2) - the relative verb is a bare present form (lemma = form, no auxiliary), which a singular
-        # "him" would mark -eth / -s, and the clause the relative hangs on has a plural noun subject (lemma != form: men / man)
+        # face thereof" (Ether 13:2) - the relative verb is a bare present form (no -eth / -s / -ed ending, no auxiliary), which a singular
+        # "him" would mark -eth / -s, and the clause the relative hangs on has a plural noun subject (an explicit plural form: men)
         # standing before the pronoun. "Who dwell" agrees with "men", across "serve him": the relative restricts the plural
         # subject, not "him" (a relative may be separated from its head by clause material, and its verb agrees with its
-        # true antecedent). Number is read off the lemma / form pair and the
+        # true antecedent). Number is read off the surface forms and the
         # pronoun's own person-number, never a word list of exceptions
         if _singular_pron(pron) and _bare_present(v, toks) and old is not None and old.upos == "VERB":
-            if any(_i(t.head) == _i(old.id) and t.deprel.startswith("nsubj") and t.upos in ("NOUN", "PROPN")
-                   and (t.form or "").lower() != (t.lemma or "").lower() and _i(t.id) < _i(pron.id) for t in toks):
+            if any(_i(t.head) == _i(old.id) and t.deprel.startswith("nsubj") and _plural_noun(t)
+                   and _i(t.id) < _i(pron.id) for t in toks):
                 continue
         if REL_LOG is not None:
             REL_LOG.append((sent, pron, v, by_id.get(_i(v.head))))
