@@ -4027,6 +4027,37 @@ def r7_failures(v, out):
 BARE_AUX = True
 QUOTE = True
 M119 = True   # m119: a finite trailing reason clause is an ordinary clause seam
+# SEAM_COP_OUTSIDE: JD_PURPOSE's predicative exclusion reads only a copula BEFORE the clause's own that / lest (1 Ne 6:4), not a be inside it
+COP_OUTSIDE = os.environ.get("SEAM_COP_OUTSIDE", "0") == "1"
+# SEAM_FJ_VETO_FRAME_ONLY (atu-method 2026-12-12, wiki readings; w101 / w106 (f) / w181, w103 (d)): the frame join's displacement veto
+# discards the frame-join layout only where one of its added breaks parts a fronted frame from its main clause (a frame join site, or a
+# seam inside a frame). A break after the main clause - a trailing purpose clause, m122's ceiling - is not the frame join's business
+FJ_VETO_FRAME_ONLY = os.environ.get("SEAM_FJ_VETO_FRAME_ONLY", "0") == "1"
+FJ_VETO_LOG = []
+# SEAM_LEST_FEAR: a lest clause that says what is feared or guarded against completes its fear / guard word (FW-THAT-CONTENT, FW-BAR-COMP thought
+# class; the wiki's w205 reading of 2026-12-05: 1 Ne 18:13, 2 Ne 28:28, Alma 22:21, Alma 58:24, Mormon 8:17, 8:18) and carries no JD_PURPOSE
+LEST_FEAR = os.environ.get("SEAM_LEST_FEAR", "0") == "1"
+LEST_FEAR_LEMMAS = frozenset({"fear", "afraid", "fearful", "frighten", "tremble", "dread", "beware", "aware"})
+
+
+def _lest_after_fear(h, by, kids):
+    """the lest clause headed h hangs on a fear / guard word - its governor, or the governor's own xcomp / ccomp ("began to fear exceedingly,
+    lest ...": the parse hangs the clause on 'began')"""
+    g_ = by.get(int(by[h].head)) if by[h].head and str(by[h].head).isdigit() and int(by[h].head) in by else None
+    if g_ is None:
+        return False
+    if (g_.lemma or "").lower() in LEST_FEAR_LEMMAS:
+        return True
+    return any((by[k].deprel or "").split(":")[0] in ("xcomp", "ccomp") and (by[k].lemma or "").lower() in LEST_FEAR_LEMMAS
+               for k in kids.get(int(g_.id), []))
+
+
+def _opens_finite_purpose(v, o, b):
+    """the line after offset o opens on a FINITE purpose subordinator: that / lest / so that / in order that (no bare to / for to)"""
+    w = [(x.form or "").lower() for x in v.toks(o, b) if x.upos != "PUNCT"][:3]
+    if w and w[0] in ("and", "or", "but", "yea"):
+        w = w[1:]
+    return bool(w) and (w[0] in ("that", "lest") or w[:2] in (["so", "that"], ["in", "order"]))
 # SEAM_M119_BECAUSE (default off): the m119 site's verb-particle rule (R1) reads only "for" - "because" right after its verb
 # is still a reason clause (3 Ne 10:15 "and were slain / because they testified"; must-not Mosiah 8:13 "look / for that")
 M119_BECAUSE = os.environ.get("SEAM_M119_BECAUSE", "0") == "1"
@@ -4636,7 +4667,7 @@ def _w121(verb, wts, indirect=None, w2=None, by=None, kids=None):
 # review-held.txt, so publish keeps the published lines, m41) and is scored as an ordinary seam - no [undecided] or review
 # verdict here drives a join against a published break. Every other clausal object keeps its bar (command / cause / suffer
 # that). Read from the tree, never from punctuation; the -ing forms read from the form (the live parse has no morphology)
-W124 = True
+W124 = False
 # SEAM_W124_V4 (default off; atu-method gate sec. 30 on the shipped W124, three classes):
 #   W124_CLAUSELEN_NOT_ON_LINE - the content clause is counted on the line the JOIN makes (the span's other seams taken first,
 #       as m122 / SEAM_M122_WHOLE count the purpose join's line), not on the whole span being split: 1 Ne 5:5 counts 13, not
@@ -4661,7 +4692,9 @@ def _w124(verb, w2, by, kids, wts):
     """w124 (a): True where the bar stands aside - with the join-default recorded once, with the content clause's length, where
     the break before w2 opens a finite content clause of a core thought / knowledge frame (OC2_THOUGHT) at its own that /
     whether / if; with no weight where the frame is "supposing" (review). False: the bar stands."""
-    if not W124 or verb is None or wts is None or by is None or kids is None or verb.upos != "VERB":
+    # w282 (a), Stan 2026-12-11: W124 (the weighed join-default) is dropped, but the supposing-that REVIEW route is not part of
+    # it (FW-REASON's sense check, m41): it stays, so a verse that went to review under W124 goes there still (Alma 5:54)
+    if verb is None or wts is None or by is None or kids is None or verb.upos != "VERB":
         return False
     form = (verb.form or "").lower()
     first = next((x for x in w2 if x.upos != "PUNCT"), None)
@@ -4702,6 +4735,8 @@ def _w124(verb, w2, by, kids, wts):
         W124_PART_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", verb.form or "", "review (m41): not weighed, not barred", at_))
         W124_REVIEW.add((CURRENT_VERSE or "", CURRENT_BAND or ""))
         return True                     # neither weighed nor barred: the verse is held at its published lines for review
+    if not W124:
+        return False                    # w282 (a): no weighed join-default; the bar stands
     if form.endswith("ing"):
         W124_PART_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", verb.form or "", "weighed (a core thought verb's participle)", at_))
     cw_ = [j for j in _sub_ids(int(c.id), kids) if j in by and by[j].upos != "PUNCT"]
@@ -8385,9 +8420,13 @@ def score(v, a, o, b, tys, s, i):
             sc -= 2; why.append("join-default: reason / purpose (-2)" + (" [R7: to + VERB on a motion verb]" if r7inf else ""))
         # m122's ceiling is the PURPOSE join's (SEAM_M119 R5): lest, that + may / might, the infinitival purpose
         # (R7's, and "for to" + infinitive) - not a reason clause that keeps a21's join
-        if any((by[k].deprel or "") == "cop" and k < h for k in kids[h]):
+        # SEAM_COP_OUTSIDE (atu-method GO 2026-12-12, after the R5 probe): the copula that makes the clause predicative stands
+        # OUTSIDE it, before its own subordinator (1 Ne 6:4 "intent is / that I may persuade": the parse hangs "is" on the clause
+        # head). A be INSIDE the clause ("that thy days may be long", 1 Ne 17:55) is the clause's own predicate: a purpose clause
+        sub_ix_ = min((int(x.id) for x in opener if (x.form or "").lower() in ("that", "lest")), default=None)
+        if any((by[k].deprel or "") == "cop" and k < h and (not COP_OUTSIDE or sub_ix_ is None or k < sub_ix_) for k in kids[h]):
             pass                    # a predicative that-clause ("intent / is that I may persuade", 1 Ne 6:4) is no purpose
-        elif "lest" in ow or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}) or r7inf or (
+        elif ("lest" in ow and not (LEST_FEAR and _lest_after_fear(h, by, kids))) or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}) or r7inf or (
                 "for" in ow and (_for_to_infinitive(h, by, kids) if M119_SITE else any(
                     (by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "to" for k in kids[h]))):
             # SEAM_M119_SITE: "for … to" is a purpose only as a for (NP) to-infinitive - "for ye ought to tremble" is a
@@ -8815,9 +8854,17 @@ def _oc_sub(k, kids, seen=None):
     return out
 
 
+# w282 (a), Stan 2026-12-11: shape (a) is dropped from the build - a required content clause stays with its verb at any
+# length; past the outer bound such a line goes to review (w103 (d)). OC_SHAPE_A = False is the shipped state; True restores the
+# release (reach measurement only; the calibrations that encode the release run under it)
+OC_SHAPE_A = False
+
+
 def oc_content(t, gov, by, kids, i, rels=("ccomp",), marks=("that", "whether", "if")):
     """SEAM_OUTER_CONTENT (a): the clause headed t, opening at token i, is the content clause of a speech, thought, knowledge
     or perception verb gov, released at its that / whether past the bound."""
+    if not OC_SHAPE_A:
+        return False
     if t is None or gov is None or gov.upos != "VERB" or (t.deprel or "").split(":")[0] not in rels:
         return False
     if (gov.lemma or "").lower() not in (SPEECH_VERBS | SAYKNOW | set(PERCEPTION)):
@@ -12006,6 +12053,19 @@ def _simulate_body(lines, sents, band):
     bnd = lambda ls: {sum(len(al(x)) for x in ls[:k + 1]) for k in range(len(ls) - 1)}
     if bnd(out1) <= bnd(out0):
         return out1, added1
+    if FJ_VETO_FRAME_ONLY:
+        extra_ = sorted(bnd(out1) - bnd(out0))
+        v1_ = Verse(list(out1), sents)
+        frames_, sites_ = _fj_frames(v1_)
+        cut_ = [o_ for o_ in extra_ if o_ in sites_ or _fj_inside(v1_, o_, frames_)]
+        # the veto lifts only where EVERY added break opens a trailing purpose clause (the line after it opens on that / lest / to) and
+        # none parts a frame from its main clause: the veto's other work (a break moved elsewhere, 1 Ne 1:6's GATE_20261206 must-not)
+        # stays. The line the break opens ends at the next break of out1 (or the verse end)
+        ends_ = sorted(bnd(out1)) + [len(al("".join(out1)))]
+        purp_ = all(_opens_finite_purpose(v1_, o_, next(e_ for e_ in ends_ if e_ > o_)) for o_ in extra_)
+        FJ_VETO_LOG.append((CURRENT_VERSE, band, "kept" if (cut_ or not purp_) else "lifted", extra_))
+        if not cut_ and purp_:
+            return out1, added1
     out2 = frame_input_join(list(out0), sents)
     if any(_fj_past_bound(x) for x in out2):
         return out1, added1
@@ -14323,7 +14383,9 @@ def calibrate_new(get):
             assert r_ and all(x[0] is None for x in r_), f"calibration: SEAM_W121 - Alma 7:17 'I know / that' (cognition) must stay barred ({r_})"
     # SEAM_W124 (w124 (a)): a thought / knowledge frame's finite content clause is weighed at its that / whether / if under
     # w121 (b)'s join-default; an infinitival complement and every other clausal object keep the bar
-    if W124:
+    # w282 (a), Stan 2026-12-11: W124's weighed join-default is dropped from the build. The must-nots and the supposing review
+    # route below do not depend on it and run either way; the must-finds and the weighed -ing case run only with W124 on
+    if True:
         def w124_at(bk, cv, before, at):
             lines_, sents_ = get(bk, cv)
             j_ = " ".join(lines_)
@@ -14336,11 +14398,11 @@ def calibrate_new(get):
         # MUST-FIND: weighed under the join-default, not barred, carrying its content clause's length - the canon's own two
         # cases (framework l.76: 1 Ne 4:17; the assertion SEAM_W121 made the other way at Alma 7:17), and the lenses' refuted
         # bars this class reaches (the bar-comp family: Alma 30:28 believe, Alma 39:5 and Hel 15:7 know)
-        for bk_, cv_, before_, at__ in (("alma", (7, 17), "I know ", "that ye believe them"),
+        for bk_, cv_, before_, at__ in (() if not W124 else (("alma", (7, 17), "I know ", "that ye believe them"),
                                        ("1nephi", (4, 17), "I knew ", "that the Lord had delivered"),
                                        ("alma", (30, 28), "their pretended mysteries, ", "that they should"),
                                        ("alma", (39, 5), "not, my son, ", "that these things"),
-                                       ("helaman", (15, 7), "have witnessed it, ", "that as many")):
+                                       ("helaman", (15, 7), "have witnessed it, ", "that as many"))):
             r_ = w124_at(bk_, cv_, before_, at__)
             assert r_ and all(x[0] is not None and any("(w124 (a)" in w for w in x[2])
                               and any(w.startswith(CLAUSELEN_TAG) for w in x[2]) for x in r_), \
@@ -14362,7 +14424,7 @@ def calibrate_new(get):
                 f"calibration: SEAM_W124 - {bk_} {cv_} '/ {at__}' must stay barred ({r_})"
         # the length is the content clause's (FW-BAR-COMP: "A short content clause ... joins"): 1 Ne 3:29's 12-word clause
         # joins its frame "Know ye not" in both bands (SEAM_W146_PAIRFIX's must-not asserts the lines; here the reading)
-        for band_ in BANDS:
+        for band_ in (BANDS if W124 else ()):
             lines_, sents_ = get("1nephi", (3, 29))
             globals()["CURRENT_VERSE"] = "1nephi 3:29"; globals()["CURRENT_BAND"] = band_
             BROKEN_SERIES.clear()
@@ -14376,7 +14438,7 @@ def calibrate_new(get):
         # FW-REASON's -ing forms: a core thought verb's participle is weighed (Alma 7:4 "knowing / that"); "supposing / that" is
         # neither weighed nor barred - review, the verse review-held at its published lines (Alma 56:8)
         r_ = w124_at("alma", (7, 4), "knowing ", "that they are")
-        assert r_ and all(x[0] is not None and any("(w124 (a)" in w for w in x[2]) for x in r_), \
+        assert not W124 or (r_ and all(x[0] is not None and any("(w124 (a)" in w for w in x[2]) for x in r_)), \
             f"calibration: SEAM_W124 - Alma 7:4 '/ that they are' (knowing) must be weighed ({r_})"
         W124_REVIEW.clear()
         r_ = w124_at("alma", (56, 8), "supposing ", "that God")
@@ -14386,7 +14448,7 @@ def calibrate_new(get):
         W124_REVIEW.clear()
         print("calibration: SEAM_W124 - FW-REASON's -ing forms: Alma 7:1 'seeing / that' barred (subordinator), Alma 7:4 "
               "'knowing / that' weighed, Alma 56:8 'supposing / that' review (not weighed, not barred, review-held)")
-        print("calibration: SEAM_W124 passed - weighed under w124 (a)'s join-default with the content clause's length: Alma "
+        print("calibration: SEAM_W124 (must-nots and the supposing review route; W124 is " + ("on" if W124 else "off, w282 (a)") + ") passed - weighed under w124 (a)'s join-default with the content clause's length: Alma "
               "7:17 'I know / that', 1 Ne 4:17 'I knew / that', Alma 30:28, Alma 39:5, Hel 15:7; 1 Ne 3:29's short clause joins "
               "'Know ye not' (both bands); still barred: Mosiah 4:15 'teach them / to walk', Mormon 2:14 'wish / to die', 1 Ne "
               "3:2 'commanded me / that', 1 Ne 4:5 'caused / that', 1 Ne 17:12 'suffered / that', 1 Ne 13:38 'beheld … / "
@@ -15688,7 +15750,7 @@ def calibrate_new(get):
             for band_ in BANDS:
                 globals()["W135"] = False
                 out_, rv_ = sim_("omni", (1, 2), band_)
-                if OUTER_CONTENT:
+                if OUTER_CONTENT and OC_SHAPE_A:
                     # SEAM_OUTER_CONTENT: without w135 (c) the line still has an open seam - know's content clause, released
                     # at its that past the bound (w124 (a)) - so it splits there instead of going to review
                     assert not rv_ and any(ln.startswith("that I fought much with the sword") for ln in out_), \
@@ -15837,6 +15899,55 @@ def calibrate_new(get):
             r_, hit_ = w164_at_(bk_, cv_, end_, start_)
             assert not hit_, f"calibration: SEAM_W164 must-not {bk_} {cv_} '{end_} / {start_}' is unlisted ({r_})"
         W164_LOG.clear()
+    # SEAM_LEST_FEAR / the finite-only veto lift (atu-method 2026-12-12): the lest clause that says what is feared
+    # carries no JD_PURPOSE (must-not Alma 22:21 and the five other gate-80 lest-after-fear verses); a true lest purpose keeps it (Jacob 5:65,
+    # 1 Ne 4:36); a to-phrase never lifts the frame-join veto
+    # (must-not Alma 24:21 "went out / to meet them", Alma 47:22 "go forth / to meet the king"); a finite clause after the main clause is
+    # (must-find 1 Ne 17:11 "... together / that I might make fire", 1 Ne 16:33, Jacob 5:64)
+    if LEST_FEAR and M119:
+        for bk_, cv_, at_ in (("1nephi", (18, 13), "lest they should be drowned"), ("2nephi", (28, 28), "lest"), ("alma", (22, 21), "lest there should some evil"),
+                              ("alma", (58, 24), "lest"), ("mormon", (8, 17), "lest"), ("mormon", (8, 18), "lest")):
+            try:
+                r_ = seam_why(bk_, cv_, "", at_)
+            except ValueError:
+                continue
+            assert not any("JD_PURPOSE" in w_ for x_ in r_ for w_ in x_[2]), \
+                f"calibration: SEAM_LEST_FEAR must-not - {bk_} {cv_} lest-after-fear carries no JD_PURPOSE ({r_})"
+        for bk_, cv_, at_ in (("jacob", (5, 65), "lest the roots thereof"), ("1nephi", (4, 36), "lest they should pursue")):
+            r_ = seam_why(bk_, cv_, "", at_)
+            assert r_ and any("JD_PURPOSE" in w_ for x_ in r_ for w_ in x_[2]), \
+                f"calibration: SEAM_LEST_FEAR must-find - {bk_} {cv_} a true lest purpose keeps JD_PURPOSE ({r_})"
+    if FJ_VETO_FRAME_ONLY and COP_OUTSIDE:
+        for bk_, cv_, st_ in (("alma", (24, 21), "to meet them"), ("alma", (47, 22), "to meet the king"), ("alma", (22, 21), "lest there should some evil")):
+            out_, _rv = sim_(bk_, cv_, "oral")
+            assert not any(x.startswith(st_) for x in out_), \
+                f"calibration: SEAM_FJ_VETO_FRAME_ONLY must-not - {bk_} {cv_} must not open a line on '{st_}' ({out_})"
+        out_, _rv = sim_("1nephi", (17, 11), "oral")
+        assert any(x.startswith("that I might make fire") for x in out_), \
+            f"calibration: SEAM_FJ_VETO_FRAME_ONLY must-find - 1 Ne 17:11 must break before 'that I might make fire' ({out_})"
+    # SEAM_COP_OUTSIDE (atu-method GO 2026-12-12): a purpose clause whose own predicate is a be + complement still carries JD_PURPOSE
+    # (the seven the R5 probe found tag-missing); the predicative that-clause after a copula OUTSIDE it (1 Ne 6:4 "intent is / that I
+    # may persuade") does not
+    if COP_OUTSIDE and M119:
+        for bk_, cv_, at_ in (("1nephi", (17, 55), "that thy days may be long"), ("1nephi", (21, 6), "that thou mayest be my salvation"),
+                              ("3nephi", (19, 3), "that they might be on the morrow"), ("3nephi", (3, 7), "that ye may be like unto us"),
+                              ("alma", (2, 30), "that I may be an instrument"), ("alma", (5, 62), "that ye also may be partakers"),
+                              ("jacob", (5, 65), "lest the roots thereof")):
+            r_ = seam_why(bk_, cv_, "", at_)
+            assert r_ and any("JD_PURPOSE" in w_ for x_ in r_ for w_ in x_[2]), \
+                f"calibration: SEAM_COP_OUTSIDE must-find - {bk_} {cv_} '{at_}' is a purpose clause and carries JD_PURPOSE ({r_})"
+        r_ = seam_why("1nephi", (6, 4), "", "that I may persuade")
+        # (the engine scores no seam at "is / that" - the clause is barred there; the R5 must-not at 1 Ne 6:4 further down is the live test)
+        assert not any("JD_PURPOSE" in w_ for x_ in r_ for w_ in x_[2]), \
+            f"calibration: SEAM_COP_OUTSIDE must-not - 1 Ne 6:4 'intent is / that I may persuade' is predicative, no purpose ({r_})"
+    # SEAM_FJ_VETO_FRAME_ONLY (atu-method 2026-12-12): the frame join's displacement veto no longer discards a purpose-ceiling split
+    # that falls after the main clause (1 Ne 16:33, Jacob 5:64, Alma 37:37 each: frame + main clause + trailing purpose clause)
+    if FJ_VETO_FRAME_ONLY and COP_OUTSIDE:
+        for bk_, cv_, st_ in (("1nephi", (16, 33), "that we might tarry"), ("jacob", (5, 64), "that they may grow"),
+                              ("alma", (37, 37), "that he may watch over you")):
+            out_, _rv = sim_(bk_, cv_, "oral")
+            assert any(x.startswith(st_) for x in out_), \
+                f"calibration: SEAM_FJ_VETO_FRAME_ONLY must-not - {bk_} {cv_} must break before '{st_}' (m122's ceiling after the main clause) ({out_})"
     # SEAM_M119_SITE (the three tests fixed; JD_PURPOSE's "to" the same way): must-find 1 Ne 8:4; must-nots; Mosiah 26:17 held
     if M119_SITE and M119:
         def sites_(bk, cv):
@@ -16643,6 +16754,16 @@ def calibrate_new(get):
             if OUTER_CONTENT2 and (bk_, cv_) == ("1nephi", (18, 25)):
                 continue        # SEAM_OUTER_CONTENT2 (Q1): find is a perception verb - its must-not below replaces this find
             out_ = fr_run(bk_, cv_, "oral", "OUTER_CONTENT", True)
+            if not OC_SHAPE_A and (bk_, cv_) == ("1nephi", (10, 12)):
+                # w282 (a), Stan 2026-12-11: shape (a) is dropped - a required content clause stays with its verb at any length,
+                # so the long line is NOT cut at its that: it goes to review (w103 (d)); shapes (b) and (c) below still find.
+                # (1 Ne 18:25's shape-(a) find is skipped above under SEAM_OUTER_CONTENT2; its must-not is asserted in that block)
+                assert not any(x.startswith(start_) for x in out_), \
+                    f"calibration: SEAM_OUTER_CONTENT - {bk_} {cv_[0]}:{cv_[1]} (oral) must NOT split at '/ {start_}' " \
+                    f"(w282 (a): the content clause stays with its verb) ({out_})"
+                assert ("1nephi 10:12", "oral") in OUTER_REVIEW, \
+                    f"calibration: SEAM_OUTER_CONTENT - 1 Ne 10:12 (oral) must go to review (w103 (d)) with shape (a) dropped ({out_})"
+                continue
             assert any(x.startswith(start_) for x in out_), \
                 f"calibration: SEAM_OUTER_CONTENT - {bk_} {cv_[0]}:{cv_[1]} (oral) must split at '/ {start_}' ({out_})"
             out0_ = fr_run(bk_, cv_, "oral", "OUTER_CONTENT", False)
@@ -16693,6 +16814,14 @@ def calibrate_new(get):
             if REL_WHICHNOUN and (bk_, cv_) == ("alma", (61, 8)):
                 continue    # this must-not rests on w88 (which + noun goes to review), which SEAM_REL_WHICHNOUN replaces
             off_ = fr_run(bk_, cv_, "oral", "OUTER_CONTENT2", False)
+            if not OC_SHAPE_A and (bk_, cv_) in (("alma", (12, 28)), ("alma", (45, 10)), ("1nephi", (18, 25)),
+                                                 ("mosiah", (22, 15)), ("3nephi", (10, 18)), ("2nephi", (31, 4))):
+                # w282 (a), Stan 2026-12-11: shape (a) is dropped, so these content-clause seams are never released: not taken
+                # with FIX2 off either (the must-not now holds for want of the release, and is asserted so)
+                on_ = fr_run(bk_, cv_, "oral", "OUTER_CONTENT2", True)
+                assert not any(x.startswith(start_) for x in off_) and not any(x.startswith(start_) for x in on_), \
+                    f"calibration: SEAM_OUTER_CONTENT2 - {bk_} {cv_[0]}:{cv_[1]} must not split at '/ {start_}' (w282 (a)) ({off_} / {on_})"
+                continue
             if NOUN_APPOS and _note_ok("SEAM_NOUN_APPOS") and not any(x.startswith(start_) for x in off_):
                 # an unshipped batch switch moved the fixture (Alma 52:8: SEAM_NOUN_APPOS opens "orders unto him, / that he
                 # should retain", so the long line the must-not split is gone) - a note for atu-method, not a pass
@@ -21571,7 +21700,10 @@ def calibrate_w187_this_much(get):
     finds = [("mosiah", (4, 30), "But this much I can tell you,", "that if ye do not watch", "bar", _SPEECH_LINE_BAR),
              ("mosiah", (13, 10), "But this much I tell you,", "what you do with me,", "none", None),
              ("alma", (7, 8), "but this much I do know,", "that the Lord God hath power", "bar", _SPEECH_LINE_BAR),
-             ("alma", (18, 3), "but this much we do know,", "that he cannot be slain", "jd", "(w124 (a)"),
+             # w282 (a), Stan 2026-12-11: W124 is off, so "know / that" carries no w124 (a) join-default; the speech-frame bar
+             # holds it with the switch off, as at Alma 7:8
+             ("alma", (18, 3), "but this much we do know,", "that he cannot be slain",
+              *(("jd", "(w124 (a)") if W124 else ("bar", _SPEECH_LINE_BAR))),
              ("alma", (40, 21), "but this much I say,", "that there is a space", "bar", _SPEECH_LINE_BAR),
              ("alma", (45, 19), "Behold, this we know,", "that he was a righteous man;", "bar",
               "[undecided] a finite clause on a noun")]
@@ -23125,6 +23257,10 @@ def main():
         dis = sorted({r for r in FRAME_DISPLACED if r[0]}, key=str)
         (out_dir / "frame-displaced.txt").write_text("".join(f"{v}\t{b}\n" for v, b in dis), encoding="utf-8")
         print(f"SEAM_FRAME_JOIN displacement veto: {len(dis)} verse-bands took the closed-only layout (frame-displaced.txt)")
+        if FJ_VETO_FRAME_ONLY:
+            (out_dir / "fj-veto-log.txt").write_text("".join(f"{a}\t{b}\t{c}\t{d}\n" for a, b, c, d in sorted(set((a, b, c, tuple(d)) for a, b, c, d in FJ_VETO_LOG if a), key=str)), encoding="utf-8")
+            print(f"SEAM_FJ_VETO_FRAME_ONLY: {sum(1 for r in set((a, b, c) for a, b, c, d in FJ_VETO_LOG if a) if r[2] == 'kept')} verse-bands kept the veto, "
+                  f"{sum(1 for r in set((a, b, c) for a, b, c, d in FJ_VETO_LOG if a) if r[2] == 'lifted')} lifted (fj-veto-log.txt)")
         wh = sorted({r for r in FRAME_WHETHER if r[0]}, key=str)
         (out_dir / "frame-whether.txt").write_text("".join(f"{v}\t{b}\t{h}\n" for v, b, h in wh), encoding="utf-8")
         print(f"SEAM_FRAME_JOIN: {len({r[0] for r in wh})} verses hold a whether-clause the parse hangs as an advcl - no frame, "
