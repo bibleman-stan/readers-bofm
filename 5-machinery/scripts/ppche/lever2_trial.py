@@ -438,19 +438,12 @@ def _calibration_items():
     return cal
 
 
-def prepare_bofm(out, per_call, classes=("C2",)):
-    """m115 (a): a class that passed the held-out gate, asked of the Book of Mormon's own parse (the
-    edition's v0-cache-conllu with the a61 overlay, as seam_sim reads it), in the m115 format, 18 + 2
-    calibration a call. No gold: the answers become a PROPOSED overlay (overlay-bofm), audited by
-    atu-method before anything enters v0-cache."""
+def iter_bofm_sentences():
+    """(book, chapter, verse, sentence index, tokens) of the Book of Mormon's own parse, as seam_sim reads it (parse_book plus the a61
+    overlay), in corpus order; a sentence whose token ids are not 1..n is skipped. Shared by prepare_bofm (C2) and the C5/C6a driver."""
     import io, contextlib
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     import bofm_generate as gen, seam_sim as ss
-    calibrate2()
-    cal = _calibration_items()
-    pool = examples_pool()
-    rnd = random.Random(SEED)
-    qs = []
     for book in gen.BOOKFILE:
         with contextlib.redirect_stderr(io.StringIO()):
             parsed = gen.parse_book(book)
@@ -460,15 +453,28 @@ def prepare_bofm(out, per_call, classes=("C2",)):
                 toks = [t for t in snt if str(t.id).isdigit()]
                 if [int(t.id) for t in toks] != list(range(1, len(toks) + 1)):
                     continue
-                g = {"tokens": [{"id": int(t.id), "form": t.form, "norm": t.form, "head": int(t.head or 0)} for t in toks]}
-                pv = {"head": [int(t.head or 0) for t in toks], "deprel": [t.deprel or "" for t in toks]}
-                for q in questions_for(g, pv, [t.upos for t in toks]):
-                    if q["class"] not in classes:
-                        continue
-                    q["member_upos"] = toks[q["member"] - 1].upos
-                    q["bofm"] = {"case": f"{book} {c}:{v}", "sent": si, "id": q["member"], "form": toks[q["member"] - 1].form}
-                    q["gold"] = None; q["offered"] = None; q["set"] = "bofm"
-                    qs.append(q)
+                yield book, c, v, si, toks
+
+def prepare_bofm(out, per_call, classes=("C2",)):
+    """m115 (a): a class that passed the held-out gate, asked of the Book of Mormon's own parse (the
+    edition's v0-cache-conllu with the a61 overlay, as seam_sim reads it), in the m115 format, 18 + 2
+    calibration a call. No gold: the answers become a PROPOSED overlay (overlay-bofm), audited by
+    atu-method before anything enters v0-cache."""
+    calibrate2()
+    cal = _calibration_items()
+    pool = examples_pool()
+    rnd = random.Random(SEED)
+    qs = []
+    for book, c, v, si, toks in iter_bofm_sentences():
+        g = {"tokens": [{"id": int(t.id), "form": t.form, "norm": t.form, "head": int(t.head or 0)} for t in toks]}
+        pv = {"head": [int(t.head or 0) for t in toks], "deprel": [t.deprel or "" for t in toks]}
+        for q in questions_for(g, pv, [t.upos for t in toks]):
+            if q["class"] not in classes:
+                continue
+            q["member_upos"] = toks[q["member"] - 1].upos
+            q["bofm"] = {"case": f"{book} {c}:{v}", "sent": si, "id": q["member"], "form": toks[q["member"] - 1].form}
+            q["gold"] = None; q["offered"] = None; q["set"] = "bofm"
+            qs.append(q)
     assert all(q["stanza"] in q["cands"].values() for q in qs if q["class"] == "C2"), "calibration: Stanza's call always offered"
     for k, q in enumerate(qs, 1):
         q["id"] = f"B{k:05d}"
