@@ -149,6 +149,41 @@ def main():
             print("CALIBRATION FAILED - BOFM-R-REL re-hangs 3 Ne 19:36's partitive 'none of them that have seen'"); sys.exit(2)
     print("cache:", g.CACHE_DIR)
     print("firings by repair: " + "; ".join(f"{k} {n}" for k, n in sorted(own.items(), key=lambda x: -x[1])))
+    agree = Counter(); disagree_rows = []
+    SG_AUX, PL_AUX = {"is", "was", "hath", "doth", "has", "does"}, {"are", "were", "have"}
+    for book in g.BOOKFILE:
+        raw = json.loads((g.CACHE_DIR / f"{book}.json").read_text(encoding="utf-8"))
+        skip = set(g._skousen_affected_verses(book))
+        for k, sents in raw.items():
+            if tuple(int(x) for x in k.split(":")) in skip:
+                continue
+            for s_ in sents:
+                sent = [g.Tok.from_dict(d) for d in s_]
+                pr.REL_LOG = []
+                pr._repair_light_relative(sent)
+                for sn, pron, v, old in pr.REL_LOG:
+                    pn = "sg" if pron.form.lower() in ("he", "him", "one") else "pl"
+                    f = v.form.lower()
+                    auxs = [t.form.lower() for t in sn if pr._i(t.head) == pr._i(v.id) and t.deprel.startswith(("aux", "cop"))]
+                    cop = [a for a in auxs if a in SG_AUX | PL_AUX]
+                    if cop:
+                        vn = "sg" if cop[0] in SG_AUX else "pl"
+                    elif auxs:
+                        vn = "?"
+                    elif f.endswith(("eth", "s")) and not f.endswith("ss"):
+                        vn = "sg"
+                    elif f.endswith(("ed", "est", "th", "'d")):
+                        vn = "?"
+                    else:
+                        vn = "pl"
+                    r = "cannot tell" if vn == "?" else ("agrees" if vn == pn else "disagrees")
+                    agree[r] += 1
+                    if r == "disagrees":
+                        disagree_rows.append(f"{book} {k} {pron.form} {pn} / {v.form} {vn}")
+    pr.REL_LOG = None
+    print("BOFM-R-REL number agreement (pronoun vs relative verb; no lemma): " + "; ".join(f"{k} {n}" for k, n in agree.most_common()))
+    for r in disagree_rows:
+        print("  disagrees: " + r)
     print("BOFM-R-REL by shape: " + "; ".join(f"{k} {n}" for k, n in shapes.most_common()))
     if rel_list:
         for x in listing:

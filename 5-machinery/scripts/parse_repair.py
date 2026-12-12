@@ -480,8 +480,11 @@ def _bare_present(v, toks):
 
 
 def _plural_noun(t):
-    """An explicit plural test on a common noun's surface form: -s (not -ss), or the -men / -ren plurals (men, women,
-    brethren, children). Form only, never the lemma."""
+    """Stated plural rule for a common noun (upos NOUN), read from its surface form only, never the lemma: the form ends in
+    -s (but not -ss: grass, press), or ends in -men or -ren (the suffix patterns of the irregular plurals men, women,
+    brethren, children). It is two suffix tests, not a closed list of words, so it needs no per-word exceptions; its
+    known blind spot is an unmarked or other irregular plural (e.g. people, feet), which reads as 'cannot tell' and so
+    leaves the repair firing as before."""
     f = (t.form or "").lower()
     return t.upos == "NOUN" and ((f.endswith("s") and not f.endswith("ss")) or f.endswith(("men", "ren")))
 
