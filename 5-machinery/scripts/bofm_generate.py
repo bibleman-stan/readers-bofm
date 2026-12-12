@@ -839,11 +839,22 @@ def _stack_ancestors_of(tok, by_id, max_depth=8):
     return out
 
 
+# a32 (a): a that-clause conjoined to another is a coordinate series member, not nested in it (False restores the old
+# grouping and nesting tests; a calibration plants it)
+A32_CONJ_SERIES = True
+
+
 def _stack_is_nested(head_a, head_b, by_id):
     """Two 'that'-clauses are nested iff one's head is in the other's ancestor
     chain. Per framework.md:112 'each propositionally complete' — nested
     clauses fail propositional independence and are NOT §2.2 coordinate."""
     if head_a is None or head_b is None:
+        return False
+    # a32 (a), ledger A32_SERIES_KEYED_ON_DEPREL_LABEL: two conjuncts of one clause are coordinate, not nested
+    # ("that he brought ... and that he hath given", the second a conj of the first, 3 Ne 5:20). Complement
+    # clauses only: a purpose clause (a21's) keeps the older test
+    if _decisions.ACTIVE["on"] and A32_CONJ_SERIES and head_a is not head_b and _decisions._conj_root(head_a, by_id) is _decisions._conj_root(head_b, by_id) \
+            and not _decisions.is_purposive(head_a, by_id) and not _decisions.is_purposive(head_b, by_id):
         return False
     a = _stack_ancestors_of(head_a, by_id) | {int(head_a.id)}
     b = _stack_ancestors_of(head_b, by_id) | {int(head_b.id)}
@@ -941,6 +952,16 @@ def _detect_stack_leaders(sentences):
             if m is None:
                 continue
             parent = int(m.head) if int(m.head) != 0 else 0
+            # a32 (a): a that-clause hung as a conjunct of ANOTHER candidate's clause stands in that clause's group
+            # (the 334 fold hangs "that he hath given" on "brought", 3 Ne 5:20); complement clauses only
+            if _decisions.ACTIVE["on"] and A32_CONJ_SERIES and (m.deprel or "").split(":")[0] == "conj" and not _decisions.is_purposive(m, by_id):
+                cur_, seen_ = m, set()
+                while (cur_.deprel or "").split(":")[0] == "conj" and int(cur_.id) not in seen_ and by_id.get(int(cur_.head)) is not None \
+                        and any(int(c_[1].id) == int(cur_.head) for c_ in pairs):
+                    seen_.add(int(cur_.id))
+                    cur_ = by_id[int(cur_.head)]
+                    mm_ = _stack_find_matrix_verb(cur_, by_id)
+                    parent = int(mm_.head) if mm_ is not None and int(mm_.head) != 0 else 0
             groups[parent].append((t, h))
         for parent_id, all_members in groups.items():
             # a32 anchors count toward a series but take no part in the nesting test: the
@@ -972,8 +993,7 @@ def _detect_stack_leaders(sentences):
                     return any(int(ta.id) < int(x.id) < int(t1.id) and (x.form or "") in (".", "?", "!")
                                for x in by_pos)
                 prev = next((x for x in reversed(by_pos) if int(x.id) < int(t1.id) and x.upos != "PUNCT"), None)
-                if prev is not None and (prev.form or "").lower() in (
-                        "insomuch", "so", "such", "save", "except", "than", "now", "notwithstanding"):
+                if prev is not None and (prev.form or "").lower() in _decisions.NON_COMPLEMENT_THAT_PREV:
                     continue        # "insomuch that …" is a result, not a series member (1 Ne 18:20)
                 def _resumes(ta):
                     # "thou seest THAT after the book hath gone forth …, THAT there are many
@@ -1019,8 +1039,10 @@ def _detect_stack_leaders(sentences):
                     # a word ("a witness before him that ye have entered …", "acknowledge …
                     # that all his judgments are just") stays with that word; later
                     # members take their own lines. Purpose stacks (advcl) are a21's.
+                    # Read by structure (is_first_that_member: a that-mark whose sibling or conjunct carries the
+                    # same complementizer), not by the governor's deprel label (ledger A32_SERIES_KEYED_ON_DEPREL_LABEL)
                     if _decisions.ACTIVE["on"] and t is first and fh is not None and \
-                       (fh.deprel or "").split(":")[0] in ("ccomp", "csubj", "acl"):
+                       _decisions.is_first_that_member(t, by_id, series=qualifying):
                         continue
                     leaders.add((si, t.id))
     return leaders
