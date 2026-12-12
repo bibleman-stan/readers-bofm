@@ -9,7 +9,7 @@ the matrix then does not count it). Run with a Python that has nltk + the wordne
 
     py -3 5-machinery/scripts/build_participant_lexicon.py
 
-Calibration (m23): "person" (the lemma of "people"), "army", "angel", "man" must be participants; "fear",
+Calibration (m23): "people" (the group noun; the wiki's lemma table 2026-12-12 corrected its lemma from "person"), "army", "angel", "man" must be participants; "fear",
 "time", "land" must not.
 
 AMBIGUOUS (atu-nlp-wiki 7a89b3d, D3(a)): a noun naming an event or state is not a participant even
@@ -17,7 +17,7 @@ where a lexicon also gives it a group sense ("a division among the people", Hel 
 participant whose first sense is a group only (no person, spiritual-being or animal sense on its
 path) and which also has an event, act or state sense in WordNet [ours]. The matrix decides these
 by context where it can and sends the rest to review. "division" and "meeting" must be ambiguous;
-"king", "servant", "army", "person" must not.
+"king", "servant", "army", "people" must not.
 """
 import json
 from pathlib import Path
@@ -58,14 +58,14 @@ def main():
         p = participant(lem)
         if p is not None:
             out[lem] = p
-    for must in ("person", "army", "angel", "man"):        # the parse lemmatizes "people" as "person"
+    for must in ("people", "army", "angel", "man"):        # the corrected lemma of "people" is "people" (it was "person")
         assert out.get(must) is True, f"calibration: {must} must be a participant"
     for mustnot in ("fear", "time", "land", "earth"):
         assert out.get(mustnot) is False, f"calibration: {mustnot} must not be a participant"
     amb = sorted(lem for lem, v in out.items() if v and ambiguous(lem))
     for must in ("division", "meeting"):
         assert must in amb, f"calibration: {must} must be ambiguous (group / event)"
-    for mustnot in ("king", "servant", "army", "person"):
+    for mustnot in ("king", "servant", "army", "people"):
         assert mustnot not in amb, f"calibration: {mustnot} must not be ambiguous"
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"source": "WordNet 3.0 first sense; roots " + ", ".join(sorted(ROOTS)),
