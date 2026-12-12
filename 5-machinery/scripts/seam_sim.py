@@ -21317,9 +21317,14 @@ def calibrate_fj_kind_were_it_not(get):
     'were we to spare thee' (a to after the inverted subject; read 'purpose' off) is read conditional with the switch on, its
     site and layout the same. Must-nots of the narrowing (atu-method b238680: an inverted conditional is an advcl of a LATER
     main predicate): Alma 7:2 'were it not that the judgment-seat …' trails its predicate - the shipped reading ('that',
-    False) on and off; Ether 13:10 'blessed are they who dwell therein' - a relative clause hung as advcl:relcl of the
-    earlier 'blessed', read conditional by the shipped inversion branch (live) and withdrawn with the switch on ('other',
-    False, a log row); neither has a site, both lay out the same on and off.
+    False) on and off, no site, the same layout on and off. Ether 13:10 'blessed are they who dwell therein' is tested on
+    trees, not on the parse's reading of it (the parse once hung the relative clause 'dwell' as advcl:relcl of 'blessed',
+    'are' its cop before 'they'; the 334 fold corrected that, and a check that asserts a misparse aborts when it is fixed):
+    on the verse's own tree no clause is an inverted conditional or read conditional, no site moves, the layout is the
+    same on and off (holds on the old parse and the corrected one); and four trees planted in memory from it (the old
+    misparse; 'are' with a later governor; 'were' with the governor before; 'were' with a later governor): the first
+    three the shipped inversion branch reads conditional (live) and the switch withdraws (a log row), the fourth is the
+    planted must-find, an inverted conditional ('operator', ('conditional', True) on and off).
     Must-nots: 2 Ne 1:24 'were it not for him, / we must' and Mormon 4:4 'were it not for that, / the Lamanites' (read in
     gates sec. 48): the same conditional site on and off, no log row, the layout the same on and off, both bands. Questions
     by inversion (FW-PERFORMATIVE: "a direct question by subject-operator inversion") are no frame: Alma 5:9 'were the bands
@@ -21358,6 +21363,21 @@ def calibrate_fj_kind_were_it_not(get):
             a_, b_ = lay(l_, s_, band, False), lay(l_, s_, band, True)
             assert a_ == b_, f"calibration: {who} must-not - {bk} {cv} ({why}; {band}) lays out the same on and off " \
                              f"({a_} / {b_})"
+
+    def sites_same(bk, cv, tree):
+        """no token of the tree is a different frame site with the switch on than off"""
+        by2_, kids2_, span2_ = tree
+        for k in sorted(by2_):
+            if by2_[k].upos == "PUNCT":
+                continue
+            globals()["FJ_KIND_WERE_IT_NOT"] = False
+            a_ = frame_join_site(k, by2_, kids2_, span2_)
+            globals()["FJ_KIND_WERE_IT_NOT"] = True
+            b_ = frame_join_site(k, by2_, kids2_, span2_)
+            globals()["FJ_KIND_WERE_IT_NOT"] = on0
+            assert (a_ or (None,))[:1] == (b_ or (None,))[:1] and (a_ is None) == (b_ is None), \
+                f"calibration: {who} - {bk} {cv}: the site before '{by2_[k].form}' is the same frame on and off " \
+                f"({a_} / {b_})"
 
     def head_of(by_, kids_, words):
         """the clause head whose own words (leading connectives out) begin with `words` - the smallest such subtree"""
@@ -21410,9 +21430,7 @@ def calibrate_fj_kind_were_it_not(get):
                 ("alma", (1, 13), "were we to spare", ("purpose", True), ("conditional", True),
                  "an inverted conditional read before as another kind"),
                 ("alma", (7, 2), "were it not that the", ("that", False), ("that", False),
-                 "a trailing inverted conditional - no fronted frame"),
-                ("ether", (13, 10), "are they who dwell therein", ("conditional", True), ("other", False),
-                 "a relative clause after its governor - no inverted conditional")):
+                 "a trailing inverted conditional - no fronted frame"),):
             globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
             l2_, s2_ = get(bk, cv)
             tree_ = next((sp._tree(s) for s in s2_ if " ".join(words.split()[:3]) in " ".join(x.form for x in s)), None)
@@ -21425,19 +21443,67 @@ def calibrate_fj_kind_were_it_not(get):
             assert (was == now) == (not FJ_KIND_WERE_IT_NOT_LOG) and (
                     was == now or now[1] or any(r[2] == "withdrawn" for r in FJ_KIND_WERE_IT_NOT_LOG)), \
                 f"calibration: {who} - {bk} {cv} log rows ({sorted(FJ_KIND_WERE_IT_NOT_LOG)})"
-            by2_, kids2_, span2_ = tree_
-            for k in sorted(by2_):
-                if by2_[k].upos == "PUNCT":
-                    continue
-                globals()["FJ_KIND_WERE_IT_NOT"] = False
-                a_ = frame_join_site(k, by2_, kids2_, span2_)
-                globals()["FJ_KIND_WERE_IT_NOT"] = True
-                b_ = frame_join_site(k, by2_, kids2_, span2_)
-                globals()["FJ_KIND_WERE_IT_NOT"] = on0
-                assert (a_ or (None,))[:1] == (b_ or (None,))[:1] and (a_ is None) == (b_ is None), \
-                    f"calibration: {who} - {bk} {cv}: the site before '{by2_[k].form}' is the same frame on and off " \
-                    f"({a_} / {b_})"
+            sites_same(bk, cv, tree_)
             same_layout(bk, cv, l2_, s2_, why)
+        # must-not, Ether 13:10 'blessed are they who dwell therein': predicate fronting, not an inverted conditional (CGEL
+        # p.971: 'is' cannot introduce one; _FJ_INV_OP is had / were / should / could / might). The rule is asserted on
+        # TREES, not on the parse's reading of this verse (the first form of this check asserted the misparse - the relative
+        # clause 'dwell' hung as advcl:relcl of 'blessed', its copula 'are' before 'they' - and aborted when the parse was
+        # corrected: 'are' and 'they' now hang on 'blessed', no clause opens on 'are'). (1) the verse's tree as it stands:
+        # no clause in it is an inverted conditional and none is read conditional (holds on the old and the corrected
+        # parse), no site moves, the layout is the same on and off. (2) planted in memory from that tree: the misparse
+        # rebuilt (plant 'are', governor before) and its three one-step neighbours - the operator class, the governor test
+        # and the must-find where both hold. Each plant is live: the shipped inversion branch (switch off) reads the first two
+        # conditional, so each is a reading the switch withdraws, not a parse that never reached it.
+        import copy as _copy
+        bk, cv = "ether", (13, 10)
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "ether 13:10"
+        l2_, s2_ = get(bk, cv)
+        sx_ = next((s for s in s2_ if "blessed are they who dwell" in " ".join(x.form for x in s)), None)
+        assert sx_ is not None, f"calibration: {who} - {bk} {cv} has no 'blessed are they who dwell' - re-derive"
+        fx_ = [x.form for x in sx_]
+        j_ = next(j for j in range(len(fx_) - 4) if fx_[j:j + 5] == ["blessed", "are", "they", "who", "dwell"])
+        i_blessed, i_are, i_they, i_who, i_dwell = (int(sx_[j_ + d].id) for d in range(5))
+        i_later = next((int(x.id) for x in sx_ if int(x.id) > i_dwell + 1 and r_({int(y.id): y for y in sx_}, int(x.id)) == "conj"), None)
+        assert i_later is not None, f"calibration: {who} - {bk} {cv} has no later main predicate to plant - re-derive"
+        by2_, kids2_, span2_ = sp._tree(sx_)
+        for F2_ in sorted(by2_):
+            tk_ = [k for k in _fj_words(F2_, by2_, kids2_, span2_) if not (r_(by2_, k) in ("cc", "discourse") and k < F2_)]
+            assert not _fj_inverted(F2_, tk_, by2_, kids2_, fronted=False), \
+                f"calibration: {who} must-not - {bk} {cv}: no clause of 'blessed are they who dwell therein' is an inverted conditional ('{by2_[F2_].form}')"
+            assert frame_kind(F2_, by2_, kids2_, span2_)[0] != "conditional", \
+                f"calibration: {who} must-not - {bk} {cv}: the clause at '{by2_[F2_].form}' is read conditional"
+        sites_same(bk, cv, sp._tree(sx_))
+        same_layout(bk, cv, l2_, s2_, "predicate fronting, no inverted conditional")
+
+        def plant(are_form, gov):
+            """the verse's sentence with 'dwell' re-hung as an advcl:relcl of `gov`, 'are' (form `are_form`) its cop and
+            'they' its subject before the relative - the old misparse's shape for the words the rule reads"""
+            s_ = _copy.deepcopy(sx_)
+            by_ = {int(x.id): x for x in s_}
+            for i_, hd_, dr_ in ((i_are, i_dwell, "cop"), (i_they, i_dwell, "nsubj"), (i_who, i_dwell, "nsubj"),
+                                 (i_dwell, gov, "advcl:relcl")):
+                by_[i_].head, by_[i_].deprel = str(hd_), dr_
+            by_[i_are].form = are_form
+            return sp._tree(s_)
+        for are_form, gov, label, off_, on_k, shape in (
+                ("are", i_blessed, "the old misparse (a relative clause after its governor)", ("conditional", True), ("other", False), None),
+                ("are", i_later, "operator 'are' outside the class, governor after", ("conditional", True), ("other", False), None),
+                ("were", i_blessed, "operator in the class, governor before (trailing)", ("conditional", True), ("other", False), None),
+                ("were", i_later, "operator in the class, governor after", ("conditional", True), ("conditional", True), "operator")):
+            tr_ = plant(are_form, gov)
+            by2_, kids2_, span2_ = tr_
+            tk_ = [k for k in _fj_words(i_dwell, by2_, kids2_, span2_) if not (r_(by2_, k) in ("cc", "discourse") and k < i_dwell)]
+            assert by2_[tk_[0]].form == are_form and r_(by2_, tk_[0]) == "cop", \
+                f"calibration: {who} - the planted tree ({label}) must open on its operator - re-derive"
+            FJ_KIND_WERE_IT_NOT_LOG.clear()
+            got_ = (kind(i_dwell, tr_, False), kind(i_dwell, tr_, True))
+            assert got_ == (off_, on_k) and _fj_inverted(i_dwell, tk_, by2_, kids2_) == shape, \
+                f"calibration: {who} {'must-find' if shape else 'must-not'} - planted {label}: read {off_} off and {on_k} " \
+                f"on, shape {shape} ({got_}, {_fj_inverted(i_dwell, tk_, by2_, kids2_)})"
+            if shape is None:
+                assert any(r[2] == "withdrawn" for r in FJ_KIND_WERE_IT_NOT_LOG), \
+                    f"calibration: {who} - planted {label}: a withdrawn log row ({sorted(FJ_KIND_WERE_IT_NOT_LOG)})"
         # must-nots: 2 Ne 1:24 and Mormon 4:4 (read in gates sec. 48)
         for bk, cv, end, start in (("2nephi", (1, 24), "were it not for him", "we must have"),
                                    ("mormon", (4, 4), "were it not for that", "the Lamanites could")):
