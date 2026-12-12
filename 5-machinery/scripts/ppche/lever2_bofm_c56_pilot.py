@@ -203,7 +203,7 @@ def cell_of(key, q):
     return f"{q['stanza']}-" + ("that" if q["rel_word"] == "that" else "wh")
 
 
-def pilot_prepare(run):
+def pilot_prepare(run, stage="pilot"):
     preflight(run)
     L = libs()
     lt, c, cs, d, cn = L["lt"], L["c567"], L["cs"], L["d"], L["cn"]
@@ -260,11 +260,11 @@ def pilot_prepare(run):
     items = g.ItemTable()
     for qid, q in rows:
         q["id"] = qid; q.pop("vk", None); items[qid] = q          # the verse key lives only in vmap (written to the private idmap file)
-    pilot = [q for q in items.values() if q["pilot"]]
+    pilot = [q for q in items.values() if bool(q["pilot"]) == (stage == "pilot")]       # stage "full": the items the pilot did not ask
     for q in pilot:
         rnd = random.Random(f"{SEED}|ex|{q['id']}")
         q["examples"] = c.pick_examples(q, pool, rnd)
-    nid = 800001
+    nid = 800001 if stage == "pilot" else 900001
     batches = []
     for sub in ("batches", "answers", "prompts"):
         (run / sub).mkdir(exist_ok=True)
@@ -273,7 +273,7 @@ def pilot_prepare(run):
         lst = sorted((q for q in pilot if q["class"] == key), key=lambda q: q["id"])
         n = PER_CALL
         for b in range(0, len(lst), n):
-            bid = f"{key}-p{b // n + 1:03d}"
+            bid = f"{key}-{stage[0]}{b // n + 1:03d}"
             chunk = lst[b:b + n]
             cq = cal[key]
             cq = ([cq[0], cq[1]] if (b // n) % 2 == 0 else [cq[3], cq[2]]) if key == "C5" else cq
@@ -290,10 +290,13 @@ def pilot_prepare(run):
                 write_prompt(run, r, bid)
             batches.append(bid)
     nconf = gates(allfinal, "pilot", pool)
-    (run / "pilot-questions.json").write_text(json.dumps(allfinal, indent=1, ensure_ascii=False), encoding="utf-8")
-    (run / "idmap.json").write_text(json.dumps(vmap), encoding="utf-8")                  # id -> verse key: private only
-    (run / "full-draw.json").write_text(json.dumps({q["id"]: {"class": q["class"], "cell": q["cell"], "lane": q["lane"], "pilot": q["pilot"]} for q in items.values()}), encoding="utf-8")
-    (run / "launch-list.txt").write_text("\n".join(f"{r} {b}" for b in batches for r in ("R1", "R2")) + "\n", encoding="utf-8")
+    (run / f"{stage}-questions.json").write_text(json.dumps(allfinal, indent=1, ensure_ascii=False), encoding="utf-8")
+    if stage == "pilot":
+        (run / "idmap.json").write_text(json.dumps(vmap), encoding="utf-8")                  # id -> verse key: private only
+        (run / "full-draw.json").write_text(json.dumps({q["id"]: {"class": q["class"], "cell": q["cell"], "lane": q["lane"], "pilot": q["pilot"]} for q in items.values()}), encoding="utf-8")
+    else:
+        assert json.loads((run / "idmap.json").read_text(encoding="utf-8")) == vmap, "the draw is not the pilot's draw"
+    (run / f"launch-list-{stage}.txt").write_text("\n".join(f"{r} {b}" for b in batches for r in ("R1", "R2")) + "\n", encoding="utf-8")
     out = {"sentences": sentences}
     for key in ("C5", "C6a"):
         out[f"firings_{key}"] = cnt[("firings", key)]
@@ -315,17 +318,22 @@ def pilot_prepare(run):
     out["substratum_C5_notspanchecked-pilot"] = sum(1 for k, lst in drawn.items() if k[0] == "C5" for q in lst if q.get("sub") and q["pilot"])
     out["substratum_C5_parallel-left-unasked"] = len(par["C5"]) - len(drawn[("C5", "parallel")])
     out["substratum_C6a_sharestext"] = shares_text["C6a"]
-    counts(out, run / "pilot-prepare-counts.txt")
-    (run / "pilot-prepare-extra.txt").write_text(f"batches {len(batches)}; example-conflicted items {nconf}\n", encoding="utf-8")
+    counts(out, run / f"{stage}-prepare-counts.txt")
+    (run / f"{stage}-prepare-extra.txt").write_text(f"batches {len(batches)}; example-conflicted items {nconf}\n", encoding="utf-8")
 
 
 # ------------------------------------------------------------------ scoring and the stop rule
-def pilot_score(run):
+def pilot_score(run, stage="pilot"):
     preflight(run)
     c = libs()["c567"]
-    qs = json.loads((run / "pilot-questions.json").read_text(encoding="utf-8"))
+    stages = ("pilot", "full") if stage == "all" else (stage,)
+    qs = [q for s in stages for q in json.loads((run / f"{s}-questions.json").read_text(encoding="utf-8"))]
     draw = json.loads((run / "full-draw.json").read_text(encoding="utf-8"))
-    ans = answers_of(run, ("C5-", "C6a-"))
+    pre_ = tuple(f"{k}-{s[0]}" for s in stages for k in ("C5", "C6a"))
+    ans = answers_of(run, pre_)
+    if os.environ.get("C56_PARTIAL") == "1":                           # a wave check: only batches both readers have answered
+        have = {f.stem.split("__", 1)[1] for f in (run / "answers").glob("R1__*.json")} & {f.stem.split("__", 1)[1] for f in (run / "answers").glob("R2__*.json")}
+        qs = [q for q in qs if q["batch"] in have]
     R = ("R1", "R2")
     batches = sorted({q["batch"] for q in qs})
     missed = {r: set() for r in R}; lines = []
@@ -373,7 +381,7 @@ def pilot_score(run):
         out[f"calib_pass_{cls}"] = cal_ok[cls]; out[f"calib_total_{cls}"] = cal_n[cls]
     for o in ("agree_both", "differ_both", "split", "unsure"):
         out[f"substratum_C5_notspanchecked-{o.replace('_', '-')}"] = sub[o]
-    counts(out, run / "pilot-score-counts.txt")
+    counts(out, run / f"{stage}-score-counts.txt")
     # the report and the stop rule (rates only; no item text)
     rep = []
     stops = []
@@ -413,12 +421,11 @@ def pilot_score(run):
     rep.append(f"answers missing: {nmissing}")
     if nmissing:
         stops.append(f"{nmissing} answers missing")
-    pre = (run / "pilot-prepare-extra.txt").read_text(encoding="utf-8")
-    nconf = int(re.search(r"conflicted items (\d+)", pre).group(1))
+    nconf = sum(int(re.search(r"conflicted items (\d+)", (run / f"{s}-prepare-extra.txt").read_text(encoding="utf-8")).group(1)) for s in stages)
     if nconf:
         stops.append(f"{nconf} items hold conflicting worked examples")
     rep.append("STOP RULE: " + ("; ".join(stops) if stops else "none triggered"))
-    (run / "pilot-report.txt").write_text("\n".join(rep) + "\n", encoding="utf-8")
+    (run / f"{stage}-report.txt").write_text("\n".join(rep) + "\n", encoding="utf-8")
 
 
 def models(run):
@@ -460,7 +467,8 @@ def models(run):
     (run / "models-check.txt").write_text(f"calls found {len(rows)}; outside the reader set or no id {len(bad)}; with stray tool calls {sum(1 for r in rows if r[2])}\n", encoding="utf-8")
 
 
-STEPS = {"cal-prepare": cal_prepare, "cal-score": cal_score, "pilot-prepare": pilot_prepare, "pilot-score": pilot_score, "models": models}
+STEPS = {"cal-prepare": cal_prepare, "cal-score": cal_score, "pilot-prepare": pilot_prepare, "pilot-score": pilot_score, "models": models,
+         "full-prepare": lambda r: pilot_prepare(r, "full"), "full-score": lambda r: pilot_score(r, "full"), "all-score": lambda r: pilot_score(r, "all")}
 
 
 if __name__ == "__main__":
