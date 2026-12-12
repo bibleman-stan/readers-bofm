@@ -1,7 +1,7 @@
 # w65 basis column: engine CONSTANTS (group A), 2026-12-03
 
 S = `readers-bofm/5-machinery/scripts/seam_sim.py`; P = `seam_probe.py`; F = `atu-method/1-method/framework.md`;
-DLa / DLm / DLw = the readers-bofm / atu-method / atu-nlp-wiki `Decision-Log.md`. All line numbers read this session.
+DLa / DLm / DLw = the readers-bofm / atu-method / atu-nlp-wiki `bofm-decision-log.md`. All line numbers read this session.
 Read-only: no repo file was edited.
 
 ## Table

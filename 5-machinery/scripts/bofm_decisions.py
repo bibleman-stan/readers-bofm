@@ -1,4 +1,4 @@
-"""Stan's line-break decisions of 2026-11-30 (Decision-Log.md a1–a23), as production code.
+"""Stan's line-break decisions of 2026-11-30 (bofm-decision-log.md a1–a23), as production code.
 
 The mechanical pipeline (bofm_v1_fabric + bofm_generate) is left intact; this module adds
 the approved rules at the same four points the Mosiah trial used, and each rule names the

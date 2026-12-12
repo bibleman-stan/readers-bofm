@@ -20,7 +20,7 @@ REPO = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO))
 from atu_method.parsing.conllu_query import load_conllu  # noqa: E402
 
-try:                                   # Stan's 2026-11-30 decisions (Decision-Log a1–a23)
+try:                                   # Stan's 2026-11-30 decisions (bofm-decision-log a1–a23)
     import bofm_decisions as _decisions  # noqa: E402
 except ImportError:                    # imported from elsewhere without scripts/ on the path
     _decisions = None

@@ -1,5 +1,5 @@
 """a-ID conservation (the wiki's request, mirroring atu-method's m-check aba2a30): every decision ID a1 .. a(N-1), where N is
-Pending-Decisions.md's "Next ID", is either open in Pending-Decisions.md (a '### aK' heading) or logged in Decision-Log.md
+bofm-pending-decisions.md's "Next ID", is either open in bofm-pending-decisions.md (a '### aK' heading) or logged in bofm-decision-log.md
 (a '| **aK** |' row) - exactly once in total. Reports missing, duplicated and out-of-range IDs; exit 1 on any.
 Calibration (m23): a planted duplicate and a planted gap are both caught before the real check runs.
 
@@ -34,8 +34,8 @@ def calibrate():
 
 def main():
     calibrate()
-    pending = (R / "Pending-Decisions.md").read_text(encoding="utf-8")
-    log = (R / "Decision-Log.md").read_text(encoding="utf-8")
+    pending = (R / "bofm-pending-decisions.md").read_text(encoding="utf-8")
+    log = (R / "bofm-decision-log.md").read_text(encoding="utf-8")
     nxt, seen = ids(pending, log)
     missing, dup, over = problems(nxt, seen)
     print(f"a-IDs a1..a{nxt - 1}: {sum(1 for k in range(1, nxt) if seen[k] == 1)} conserved; "

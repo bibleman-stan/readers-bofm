@@ -14,7 +14,7 @@ not things you read.
 | **`3-project/`** (here) | what the product is — text, audio, UI, glossary, history | you're changing the edition |
 | [`../4-process/`](../4-process/) | how work gets done — pipeline, gates, protocols, loops | you're about to change something and want to not break it |
 | [`../5-machinery/`](../5-machinery/) | the code that runs it — `scripts/`, `validators/`, `colab/` | you're running or editing the pipeline itself |
-| [`../Pending-Decisions.md`](../Pending-Decisions.md) | what needs Stan's ruling | always, first |
+| [`../bofm-pending-decisions.md`](../bofm-pending-decisions.md) | what needs Stan's ruling | always, first |
 
 Cross-corpus methodology lives in `../../atu-method/` and is authoritative for
 canon questions. The theory and scholarship behind it live in

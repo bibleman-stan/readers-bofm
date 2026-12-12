@@ -4,8 +4,8 @@ The Book of Mormon reader (**bomreader.com**). This page only points; the full m
 
 | If you want… | Go to |
 |---|---|
-| **What needs your ruling** | [`Pending-Decisions.md`](Pending-Decisions.md) — open decisions only (`a`-IDs) |
-| What you have already decided | [`Decision-Log.md`](Decision-Log.md) |
+| **What needs your ruling** | [`bofm-pending-decisions.md`](bofm-pending-decisions.md) — open decisions only (`a`-IDs) |
+| What you have already decided | [`bofm-decision-log.md`](bofm-decision-log.md) |
 | **What work is in flight or waiting** | the [colometry-project board](https://github.com/users/bibleman-stan/projects/1) — the one place for work, across every repo (atu-method m29) |
 | The documentation map | [`3-project/00-index.md`](3-project/00-index.md) — the five numbered folders and what each holds |
 | What a line is *supposed* to be | [`1-method/colometry-canon.md`](1-method/colometry-canon.md), under [`../atu-method/1-method/framework.md`](../atu-method/1-method/framework.md) |
