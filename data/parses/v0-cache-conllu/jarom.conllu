@@ -54,7 +54,7 @@
 21	our	our	PRON	_	_	22	nmod:poss	_	_
 22	brethren	brother	NOUN	_	_	19	nmod	_	_
 23	the	the	DET	_	_	24	det	_	_
-24	Lamanites	Lamanites	PROPN	_	_	22	appos	_	_
+24	Lamanites	Lamanite	PROPN	_	_	22	appos	_	_
 25	,	,	PUNCT	_	_	6	punct	_	_
 26	wherefore	wherefore	ADV	_	_	31	advmod	_	_
 27	,	,	PUNCT	_	_	26	punct	_	_
@@ -344,7 +344,7 @@
 13	,	,	PUNCT	_	_	16	punct	_	_
 14	and	and	CCONJ	_	_	16	cc	_	_
 15	the	the	DET	_	_	16	det	_	_
-16	Lamanites	Lamanites	PROPN	_	_	4	conj	_	_
+16	Lamanites	Lamanite	PROPN	_	_	4	conj	_	_
 17	also	also	ADV	_	_	16	advmod	_	_
 18	.	.	PUNCT	_	_	4	punct	_	_
 
@@ -361,7 +361,7 @@
 9	they	they	PRON	_	_	8	nsubj	_	_
 10	of	of	ADP	_	_	12	case	_	_
 11	the	the	DET	_	_	12	det	_	_
-12	Nephites	Nephites	PROPN	_	_	9	nmod	_	_
+12	Nephites	Nephite	PROPN	_	_	9	nmod	_	_
 13	;	;	PUNCT	_	_	16	punct	_	_
 14	and	and	CCONJ	_	_	16	cc	_	_
 15	they	they	PRON	_	_	16	nsubj	_	_
@@ -392,7 +392,7 @@
 12	us	we	PRON	_	_	8	obl	_	_
 13	,	,	PUNCT	_	_	15	punct	_	_
 14	the	the	DET	_	_	15	det	_	_
-15	Nephites	Nephites	PROPN	_	_	12	appos	_	_
+15	Nephites	Nephite	PROPN	_	_	12	appos	_	_
 16	,	,	PUNCT	_	_	18	punct	_	_
 17	to	to	ADP	_	_	18	case	_	_
 18	battle	battle	NOUN	_	_	8	obl	_	_
@@ -432,7 +432,7 @@
 30	we	we	PRON	_	_	31	nsubj	_	_
 31	withstood	withstand	VERB	_	_	9	parataxis	_	_
 32	the	the	DET	_	_	33	det	_	_
-33	Lamanites	Lamanites	PROPN	_	_	31	obj	_	_
+33	Lamanites	Lamanite	PROPN	_	_	31	obj	_	_
 34	and	and	CCONJ	_	_	35	cc	_	_
 35	swept	sweep	VERB	_	_	31	conj	_	_
 36	them	they	PRON	_	_	35	obj	_	_
@@ -568,7 +568,7 @@
 5	to	to	PART	_	_	6	mark	_	_
 6	meet	meet	VERB	_	_	4	xcomp	_	_
 7	the	the	DET	_	_	8	det	_	_
-8	Lamanites	Lamanites	PROPN	_	_	6	obj	_	_
+8	Lamanites	Lamanite	PROPN	_	_	6	obj	_	_
 9	,	,	PUNCT	_	_	4	punct	_	_
 10	they	they	PRON	_	_	13	nsubj	_	_
 11	did	do	AUX	_	_	13	aux	_	_
@@ -693,7 +693,7 @@
 20	all	all	DET	_	_	23	det	_	_
 21	long	long	ADJ	_	_	23	amod	_	_
 22	-	-	PUNCT	_	_	21	punct	_	_
-23	suffering	suffer	NOUN	_	_	18	obl	_	_
+23	suffering	suffering	NOUN	_	_	18	obl	_	_
 24	the	the	DET	_	_	25	det	_	_
 25	people	people	NOUN	_	_	18	obj	_	_
 26	to	to	ADP	_	_	27	case	_	_

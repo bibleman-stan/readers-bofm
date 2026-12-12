@@ -1331,7 +1331,7 @@
 
 # sent_id = 28
 # text = Rebel no more against your brother, whose views have been glorious, and who hath kept the commandments from the time that we left Jerusalem; and who hath been an instrument in the hands of God, in bringing us forth into the land of promise; for were it not for him, we must have perished with hunger in the wilderness; nevertheless, ye sought to take away his life; yea, and he hath suffered much sorrow because of you.
-1	Rebel	Rebel	VERB	_	_	0	root	_	_
+1	Rebel	rebel	VERB	_	_	0	root	_	_
 2	no	no	ADV	_	_	3	advmod	_	_
 3	more	more	ADV	_	_	1	advmod	_	_
 4	against	against	ADP	_	_	6	case	_	_
@@ -1957,7 +1957,7 @@
 19	he	he	PRON	_	_	21	nsubj	_	_
 20	shall	shall	AUX	_	_	21	aux	_	_
 21	consecrate	consecrate	VERB	_	_	12	conj	_	_
-22	thine	thine	PRON	_	_	23	nmod:poss	_	_
+22	thine	thy	PRON	_	_	23	nmod:poss	_	_
 23	afflictions	affliction	NOUN	_	_	21	obj	_	_
 24	for	for	ADP	_	_	26	case	_	_
 25	thy	thy	PRON	_	_	26	nmod:poss	_	_
@@ -3740,7 +3740,7 @@
 21	thy	thy	PRON	_	_	22	nmod:poss	_	_
 22	mother	mother	NOUN	_	_	23	nsubj	_	_
 23	bear	bear	VERB	_	_	3	parataxis	_	_
-24	thee	thee	PRON	_	_	23	obj	_	_
+24	thee	thou	PRON	_	_	23	obj	_	_
 25	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 90
@@ -3752,7 +3752,7 @@
 5	consecrate	consecrate	VERB	_	_	0	root	_	_
 6	also	also	ADV	_	_	5	advmod	_	_
 7	unto	unto	ADP	_	_	8	case	_	_
-8	thee	thee	PRON	_	_	5	obl	_	_
+8	thee	thou	PRON	_	_	5	obl	_	_
 9	this	this	DET	_	_	10	det	_	_
 10	land	land	NOUN	_	_	5	obj	_	_
 11	,	,	PUNCT	_	_	17	punct	_	_
@@ -3764,7 +3764,7 @@
 17	land	land	NOUN	_	_	10	acl:relcl	_	_
 18	,	,	PUNCT	_	_	21	punct	_	_
 19	for	for	ADP	_	_	21	case	_	_
-20	thine	thine	PRON	_	_	21	nmod:poss	_	_
+20	thine	thy	PRON	_	_	21	nmod:poss	_	_
 21	inheritance	inheritance	NOUN	_	_	5	obl	_	_
 22	and	and	CCONJ	_	_	24	cc	_	_
 23	the	the	DET	_	_	24	det	_	_
@@ -3827,7 +3827,7 @@
 24	the	the	DET	_	_	25	det	_	_
 25	Lord	Lord	PROPN	_	_	26	nsubj	_	_
 26	bless	bless	VERB	_	_	0	root	_	_
-27	thee	thee	PRON	_	_	26	obj	_	_
+27	thee	thou	PRON	_	_	26	obj	_	_
 28	forever	forever	ADV	_	_	26	advmod	_	_
 29	,	,	PUNCT	_	_	37	punct	_	_
 30	for	for	SCONJ	_	_	37	mark	_	_
@@ -3977,7 +3977,7 @@
 77	,	,	PUNCT	_	_	80	punct	_	_
 78	unto	unto	ADP	_	_	80	case	_	_
 79	the	the	DET	_	_	80	det	_	_
-80	bringing	bring	NOUN	_	_	63	obl	_	_
+80	bringing	bringing	NOUN	_	_	63	obl	_	_
 81	of	of	ADP	_	_	82	case	_	_
 82	them	they	PRON	_	_	80	nmod	_	_
 83	out	out	ADP	_	_	85	case	_	_
@@ -4044,7 +4044,7 @@
 7	Thus	thus	ADV	_	_	8	advmod	_	_
 8	saith	say	VERB	_	_	5	parataxis	_	_
 9	the	the	DET	_	_	10	det	_	_
-10	Lord	lord	PROPN	_	_	8	nsubj	_	_
+10	Lord	Lord	PROPN	_	_	8	nsubj	_	_
 11	unto	unto	ADP	_	_	12	case	_	_
 12	me	I	PRON	_	_	8	obl	_	_
 13	:	:	PUNCT	_	_	19	punct	_	_
@@ -4114,7 +4114,7 @@
 33	even	even	ADV	_	_	36	advmod	_	_
 34	to	to	ADP	_	_	36	case	_	_
 35	the	the	DET	_	_	36	det	_	_
-36	bringing	bring	NOUN	_	_	29	nmod	_	_
+36	bringing	bringing	NOUN	_	_	29	nmod	_	_
 37	of	of	ADP	_	_	38	case	_	_
 38	them	they	PRON	_	_	36	nmod	_	_
 39	to	to	ADP	_	_	41	case	_	_
@@ -4437,7 +4437,7 @@
 24	unto	unto	ADP	_	_	26	case	_	_
 25	the	the	DET	_	_	26	det	_	_
 26	restoring	restore	VERB	_	_	18	advcl	_	_
-27	thee	thee	PRON	_	_	26	obj	_	_
+27	thee	thou	PRON	_	_	26	obj	_	_
 28	,	,	PUNCT	_	_	30	punct	_	_
 29	O	o	INTJ	_	_	30	discourse	_	_
 30	house	house	NOUN	_	_	8	vocative	_	_
@@ -4499,7 +4499,7 @@
 46	,	,	PUNCT	_	_	30	punct	_	_
 47	shall	shall	AUX	_	_	49	aux	_	_
 48	be	be	AUX	_	_	49	aux:pass	_	_
-49	fulfilled	fulfil	VERB	_	_	15	advcl	_	_
+49	fulfilled	fulfill	VERB	_	_	15	advcl	_	_
 50	.	.	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 107
@@ -4511,7 +4511,7 @@
 5	sure	sure	ADJ	_	_	0	root	_	_
 6	of	of	ADP	_	_	8	case	_	_
 7	the	the	DET	_	_	8	det	_	_
-8	fulfilling	fulfil	NOUN	_	_	5	obl	_	_
+8	fulfilling	fulfilling	NOUN	_	_	5	obl	_	_
 9	of	of	ADP	_	_	11	case	_	_
 10	this	this	DET	_	_	11	det	_	_
 11	promise	promise	NOUN	_	_	8	nmod	_	_
@@ -4939,7 +4939,7 @@
 38	,	,	PUNCT	_	_	41	punct	_	_
 39	unto	unto	ADP	_	_	41	case	_	_
 40	the	the	DET	_	_	41	det	_	_
-41	remembering	remember	NOUN	_	_	33	obl	_	_
+41	remembering	remembering	NOUN	_	_	33	obl	_	_
 42	of	of	ADP	_	_	44	case	_	_
 43	my	my	PRON	_	_	44	nmod:poss	_	_
 44	covenant	covenant	NOUN	_	_	41	nmod	_	_
@@ -5120,7 +5120,7 @@
 21	be	be	AUX	_	_	22	aux:pass	_	_
 22	done	do	VERB	_	_	8	conj	_	_
 23	unto	unto	ADP	_	_	24	case	_	_
-24	thee	thee	PRON	_	_	22	obl	_	_
+24	thee	thou	PRON	_	_	22	obl	_	_
 25	even	even	ADV	_	_	29	advmod	_	_
 26	according	accord	VERB	_	_	29	case	_	_
 27	to	to	ADP	_	_	26	fixed	_	_
@@ -5641,7 +5641,7 @@
 17	,	,	PUNCT	_	_	18	punct	_	_
 18	saying	say	VERB	_	_	14	advcl	_	_
 19	:	:	PUNCT	_	_	20	punct	_	_
-20	Blessed	bless	ADJ	_	_	18	ccomp	_	_
+20	Blessed	blessed	ADJ	_	_	18	ccomp	_	_
 21	art	be	AUX	_	_	20	cop	_	_
 22	thou	thou	PRON	_	_	20	nsubj	_	_
 23	,	,	PUNCT	_	_	26	punct	_	_
@@ -6095,7 +6095,7 @@
 9	even	even	ADV	_	_	12	advmod	_	_
 10	unto	unto	ADP	_	_	12	case	_	_
 11	the	the	DET	_	_	12	det	_	_
-12	consuming	consume	NOUN	_	_	3	obl	_	_
+12	consuming	consuming	NOUN	_	_	3	obl	_	_
 13	of	of	ADP	_	_	15	case	_	_
 14	my	my	PRON	_	_	15	nmod:poss	_	_
 15	flesh	flesh	NOUN	_	_	12	nmod	_	_
@@ -6111,7 +6111,7 @@
 6	,	,	PUNCT	_	_	9	punct	_	_
 7	unto	unto	ADP	_	_	9	case	_	_
 8	the	the	DET	_	_	9	det	_	_
-9	causing	cause	NOUN	_	_	3	obl	_	_
+9	causing	causing	NOUN	_	_	3	obl	_	_
 10	of	of	ADP	_	_	11	case	_	_
 11	them	they	PRON	_	_	9	nmod	_	_
 12	to	to	PART	_	_	13	mark	_	_
@@ -6443,7 +6443,7 @@
 19	I	I	PRON	_	_	21	nsubj	_	_
 20	will	will	AUX	_	_	21	aux	_	_
 21	praise	praise	VERB	_	_	14	ccomp	_	_
-22	thee	thee	PRON	_	_	21	obj	_	_
+22	thee	thou	PRON	_	_	21	obj	_	_
 23	forever	forever	ADV	_	_	21	advmod	_	_
 24	;	;	PUNCT	_	_	30	punct	_	_
 25	yea	yea	INTJ	_	_	30	discourse	_	_
@@ -6453,7 +6453,7 @@
 29	will	will	AUX	_	_	30	aux	_	_
 30	rejoice	rejoice	VERB	_	_	21	parataxis	_	_
 31	in	in	ADP	_	_	32	case	_	_
-32	thee	thee	PRON	_	_	30	obl	_	_
+32	thee	thou	PRON	_	_	30	obl	_	_
 33	,	,	PUNCT	_	_	35	punct	_	_
 34	my	my	PRON	_	_	35	nmod:poss	_	_
 35	God	God	PROPN	_	_	30	vocative	_	_
@@ -6671,14 +6671,14 @@
 5	have	have	AUX	_	_	6	aux	_	_
 6	trusted	trust	VERB	_	_	0	root	_	_
 7	in	in	ADP	_	_	8	case	_	_
-8	thee	thee	PRON	_	_	6	obl	_	_
+8	thee	thou	PRON	_	_	6	obl	_	_
 9	,	,	PUNCT	_	_	13	punct	_	_
 10	and	and	CCONJ	_	_	13	cc	_	_
 11	I	I	PRON	_	_	13	nsubj	_	_
 12	will	will	AUX	_	_	13	aux	_	_
 13	trust	trust	VERB	_	_	6	conj	_	_
 14	in	in	ADP	_	_	15	case	_	_
-15	thee	thee	PRON	_	_	13	obl	_	_
+15	thee	thou	PRON	_	_	13	obl	_	_
 16	forever	forever	ADV	_	_	13	advmod	_	_
 17	.	.	PUNCT	_	_	6	punct	_	_
 
@@ -6775,7 +6775,7 @@
 20	my	my	PRON	_	_	21	nmod:poss	_	_
 21	voice	voice	NOUN	_	_	18	obj	_	_
 22	unto	unto	ADP	_	_	23	case	_	_
-23	thee	thee	PRON	_	_	18	obl	_	_
+23	thee	thou	PRON	_	_	18	obl	_	_
 24	;	;	PUNCT	_	_	29	punct	_	_
 25	yea	yea	INTJ	_	_	29	discourse	_	_
 26	,	,	PUNCT	_	_	25	punct	_	_
@@ -6783,7 +6783,7 @@
 28	will	will	AUX	_	_	29	aux	_	_
 29	cry	cry	VERB	_	_	6	parataxis	_	_
 30	unto	unto	ADP	_	_	31	case	_	_
-31	thee	thee	PRON	_	_	29	obl	_	_
+31	thee	thou	PRON	_	_	29	obl	_	_
 32	,	,	PUNCT	_	_	34	punct	_	_
 33	my	my	PRON	_	_	34	nmod:poss	_	_
 34	God	God	PROPN	_	_	29	vocative	_	_
@@ -6806,7 +6806,7 @@
 7	ascend	ascend	VERB	_	_	0	root	_	_
 8	up	up	ADP	_	_	7	compound:prt	_	_
 9	unto	unto	ADP	_	_	10	case	_	_
-10	thee	thee	PRON	_	_	7	obl	_	_
+10	thee	thou	PRON	_	_	7	obl	_	_
 11	,	,	PUNCT	_	_	13	punct	_	_
 12	my	my	PRON	_	_	13	nmod:poss	_	_
 13	rock	rock	NOUN	_	_	7	vocative	_	_
@@ -7423,7 +7423,7 @@
 31	were	be	AUX	_	_	33	aux:pass	_	_
 32	now	now	ADV	_	_	33	advmod	_	_
 33	called	call	VERB	_	_	29	acl:relcl	_	_
-34	Lamanites	Lamanites	PROPN	_	_	33	xcomp	_	_
+34	Lamanites	Lamanite	PROPN	_	_	33	xcomp	_	_
 35	should	should	AUX	_	_	36	aux	_	_
 36	come	come	VERB	_	_	20	advcl	_	_
 37	upon	upon	ADP	_	_	38	case	_	_
@@ -7684,7 +7684,7 @@
 8	Lord	Lord	PROPN	_	_	5	nmod	_	_
 9	had	have	AUX	_	_	11	aux	_	_
 10	been	be	AUX	_	_	11	aux:pass	_	_
-11	fulfilled	fulfil	VERB	_	_	0	root	_	_
+11	fulfilled	fulfill	VERB	_	_	0	root	_	_
 12	unto	unto	ADP	_	_	14	case	_	_
 13	my	my	PRON	_	_	14	nmod:poss	_	_
 14	brethren	brother	NOUN	_	_	11	obl	_	_
@@ -7749,7 +7749,7 @@
 6	the	the	DET	_	_	7	det	_	_
 7	Lord	Lord	PROPN	_	_	4	nmod	_	_
 8	was	be	AUX	_	_	9	aux:pass	_	_
-9	fulfilled	fulfil	VERB	_	_	0	root	_	_
+9	fulfilled	fulfill	VERB	_	_	0	root	_	_
 10	which	which	PRON	_	_	12	obj	_	_
 11	he	he	PRON	_	_	12	nsubj	_	_
 12	spake	speak	VERB	_	_	4	acl:relcl	_	_
@@ -8658,7 +8658,7 @@
 14	hand	hand	NOUN	_	_	11	obj	_	_
 15	to	to	ADP	_	_	17	case	_	_
 16	the	the	DET	_	_	17	det	_	_
-17	Gentiles	Gentiles	PROPN	_	_	11	obl	_	_
+17	Gentiles	Gentile	PROPN	_	_	11	obl	_	_
 18	,	,	PUNCT	_	_	20	punct	_	_
 19	and	and	CCONJ	_	_	20	cc	_	_
 20	set	set	VERB	_	_	11	conj	_	_
@@ -8712,7 +8712,7 @@
 18	bow	bow	VERB	_	_	7	parataxis	_	_
 19	down	down	ADP	_	_	18	compound:prt	_	_
 20	to	to	ADP	_	_	21	case	_	_
-21	thee	thee	PRON	_	_	18	obl	_	_
+21	thee	thou	PRON	_	_	18	obl	_	_
 22	with	with	ADP	_	_	24	case	_	_
 23	their	their	PRON	_	_	24	nmod:poss	_	_
 24	faces	face	NOUN	_	_	18	obl	_	_
@@ -9018,7 +9018,7 @@
 2	blessed	bless	VERB	_	_	47	conj	_	_
 3	are	be	AUX	_	_	2	aux:pass	_	_
 4	the	the	DET	_	_	5	det	_	_
-5	Gentiles	Gentiles	PROPN	_	_	2	nsubj:pass	_	_
+5	Gentiles	Gentile	PROPN	_	_	2	nsubj:pass	_	_
 6	,	,	PUNCT	_	_	7	punct	_	_
 7	they	they	PRON	_	_	13	nsubj	_	_
 8	of	of	ADP	_	_	9	case	_	_
@@ -9067,7 +9067,7 @@
 51	Lord	Lord	PROPN	_	_	52	compound	_	_
 52	God	God	PROPN	_	_	54	nsubj	_	_
 53	will	will	AUX	_	_	54	aux	_	_
-54	fulfil	fulfil	VERB	_	_	47	advcl	_	_
+54	fulfil	fulfill	VERB	_	_	47	advcl	_	_
 55	his	his	PRON	_	_	56	nmod:poss	_	_
 56	covenants	covenant	NOUN	_	_	54	obj	_	_
 57	which	which	PRON	_	_	60	obj	_	_
@@ -9349,7 +9349,7 @@
 49	that	that	PRON	_	_	50	nsubj	_	_
 50	contendeth	contend	VERB	_	_	48	acl:relcl	_	_
 51	with	with	ADP	_	_	52	case	_	_
-52	thee	thee	PRON	_	_	50	obl	_	_
+52	thee	thou	PRON	_	_	50	obl	_	_
 53	--	--	PUNCT	_	_	40	punct	_	_
 
 # sent_id = 259
@@ -9361,7 +9361,7 @@
 5	them	they	PRON	_	_	4	obj	_	_
 6	that	that	PRON	_	_	7	nsubj	_	_
 7	oppress	oppress	VERB	_	_	5	acl:relcl	_	_
-8	thee	thee	PRON	_	_	7	obj	_	_
+8	thee	thou	PRON	_	_	7	obj	_	_
 9	,	,	PUNCT	_	_	13	punct	_	_
 10	with	with	ADP	_	_	13	case	_	_
 11	their	their	PRON	_	_	13	nmod:poss	_	_
@@ -9418,14 +9418,14 @@
 9	Have	have	AUX	_	_	11	aux	_	_
 10	I	I	PRON	_	_	11	nsubj	_	_
 11	put	put	VERB	_	_	5	parataxis	_	_
-12	thee	thee	PRON	_	_	11	obj	_	_
+12	thee	thou	PRON	_	_	11	obj	_	_
 13	away	away	ADP	_	_	11	compound:prt	_	_
 14	,	,	PUNCT	_	_	18	punct	_	_
 15	or	or	CCONJ	_	_	18	cc	_	_
 16	have	have	AUX	_	_	18	aux	_	_
 17	I	I	PRON	_	_	18	nsubj	_	_
 18	cast	cast	VERB	_	_	11	conj	_	_
-19	thee	thee	PRON	_	_	18	obj	_	_
+19	thee	thou	PRON	_	_	18	obj	_	_
 20	off	off	ADP	_	_	18	compound:prt	_	_
 21	forever	forever	ADV	_	_	18	advmod	_	_
 22	?	?	PUNCT	_	_	5	punct	_	_
@@ -9433,7 +9433,7 @@
 24	thus	thus	ADV	_	_	25	advmod	_	_
 25	saith	say	VERB	_	_	5	parataxis	_	_
 26	the	the	DET	_	_	27	det	_	_
-27	Lord	lord	PROPN	_	_	25	nsubj	_	_
+27	Lord	Lord	PROPN	_	_	25	nsubj	_	_
 28	:	:	PUNCT	_	_	29	punct	_	_
 29	Where	where	ADV	_	_	25	ccomp	_	_
 30	is	be	AUX	_	_	29	cop	_	_
@@ -9453,7 +9453,7 @@
 3	have	have	AUX	_	_	5	aux	_	_
 4	I	I	PRON	_	_	5	nsubj	_	_
 5	put	put	VERB	_	_	0	root	_	_
-6	thee	thee	PRON	_	_	5	obj	_	_
+6	thee	thou	PRON	_	_	5	obj	_	_
 7	away	away	ADP	_	_	5	compound:prt	_	_
 8	,	,	PUNCT	_	_	17	punct	_	_
 9	or	or	CCONJ	_	_	17	cc	_	_
@@ -9625,7 +9625,7 @@
 8	tongue	tongue	NOUN	_	_	5	obj	_	_
 9	of	of	ADP	_	_	11	case	_	_
 10	the	the	DET	_	_	11	det	_	_
-11	learned	learn	ADJ	_	_	8	nmod	_	_
+11	learned	learned	ADJ	_	_	8	nmod	_	_
 12	,	,	PUNCT	_	_	16	punct	_	_
 13	that	that	SCONJ	_	_	16	mark	_	_
 14	I	I	PRON	_	_	16	nsubj	_	_
@@ -9639,7 +9639,7 @@
 22	in	in	ADP	_	_	23	case	_	_
 23	season	season	NOUN	_	_	19	obl	_	_
 24	unto	unto	ADP	_	_	25	case	_	_
-25	thee	thee	PRON	_	_	19	obl	_	_
+25	thee	thou	PRON	_	_	19	obl	_	_
 26	,	,	PUNCT	_	_	28	punct	_	_
 27	O	o	INTJ	_	_	28	discourse	_	_
 28	house	house	NOUN	_	_	5	vocative	_	_
@@ -9670,7 +9670,7 @@
 6	hear	hear	VERB	_	_	2	advcl	_	_
 7	as	as	ADP	_	_	9	case	_	_
 8	the	the	DET	_	_	9	det	_	_
-9	learned	learn	ADJ	_	_	6	obl	_	_
+9	learned	learned	ADJ	_	_	6	obl	_	_
 10	.	.	PUNCT	_	_	2	punct	_	_
 
 # sent_id = 271
@@ -10059,7 +10059,7 @@
 
 # sent_id = 290
 # text = Joy and gladness shall be found therein, thanksgiving and the voice of melody.
-1	Joy	Joy	NOUN	_	_	6	nsubj:pass	_	_
+1	Joy	joy	NOUN	_	_	6	nsubj:pass	_	_
 2	and	and	CCONJ	_	_	3	cc	_	_
 3	gladness	gladness	NOUN	_	_	1	conj	_	_
 4	shall	shall	AUX	_	_	6	aux	_	_
@@ -10400,7 +10400,7 @@
 11	and	and	CCONJ	_	_	12	cc	_	_
 12	come	come	VERB	_	_	9	conj	_	_
 13	with	with	ADP	_	_	14	case	_	_
-14	singing	sing	NOUN	_	_	12	obl	_	_
+14	singing	singing	NOUN	_	_	12	obl	_	_
 15	unto	unto	ADP	_	_	16	case	_	_
 16	Zion	Zion	PROPN	_	_	12	obl	_	_
 17	;	;	PUNCT	_	_	27	punct	_	_
@@ -10425,7 +10425,7 @@
 36	;	;	PUNCT	_	_	41	punct	_	_
 37	sorrow	sorrow	NOUN	_	_	41	nsubj	_	_
 38	and	and	CCONJ	_	_	39	cc	_	_
-39	mourning	mourn	NOUN	_	_	37	conj	_	_
+39	mourning	mourning	NOUN	_	_	37	conj	_	_
 40	shall	shall	AUX	_	_	41	aux	_	_
 41	flee	flee	VERB	_	_	32	parataxis	_	_
 42	away	away	ADV	_	_	41	advmod	_	_
@@ -10612,7 +10612,7 @@
 11	and	and	CCONJ	_	_	13	cc	_	_
 12	have	have	AUX	_	_	13	aux	_	_
 13	covered	cover	VERB	_	_	4	conj	_	_
-14	thee	thee	PRON	_	_	13	obj	_	_
+14	thee	thou	PRON	_	_	13	obj	_	_
 15	in	in	ADP	_	_	17	case	_	_
 16	the	the	DET	_	_	17	det	_	_
 17	shadow	shadow	NOUN	_	_	13	obl	_	_
@@ -10683,7 +10683,7 @@
 32	the	the	DET	_	_	33	det	_	_
 33	cup	cup	NOUN	_	_	30	nmod	_	_
 34	of	of	ADP	_	_	35	case	_	_
-35	trembling	tremble	NOUN	_	_	33	nmod	_	_
+35	trembling	trembling	NOUN	_	_	33	nmod	_	_
 36	wrung	wring	VERB	_	_	33	acl	_	_
 37	out	out	ADP	_	_	36	compound:prt	_	_
 38	--	--	PUNCT	_	_	28	punct	_	_
@@ -10730,14 +10730,14 @@
 4	are	be	AUX	_	_	5	aux	_	_
 5	come	come	VERB	_	_	0	root	_	_
 6	unto	unto	ADP	_	_	7	case	_	_
-7	thee	thee	PRON	_	_	5	obl	_	_
+7	thee	thou	PRON	_	_	5	obl	_	_
 8	,	,	PUNCT	_	_	12	punct	_	_
 9	who	who	PRON	_	_	12	nsubj	_	_
 10	shall	shall	AUX	_	_	12	aux	_	_
 11	be	be	AUX	_	_	12	cop	_	_
 12	sorry	sorry	ADJ	_	_	3	acl:relcl	_	_
 13	for	for	ADP	_	_	14	case	_	_
-14	thee	thee	PRON	_	_	12	obl	_	_
+14	thee	thou	PRON	_	_	12	obl	_	_
 15	--	--	PUNCT	_	_	17	punct	_	_
 16	thy	thy	PRON	_	_	17	nmod:poss	_	_
 17	desolation	desolation	NOUN	_	_	14	appos	_	_
@@ -10757,7 +10757,7 @@
 31	shall	shall	AUX	_	_	33	aux	_	_
 32	I	I	PRON	_	_	33	nsubj	_	_
 33	comfort	comfort	VERB	_	_	5	conj	_	_
-34	thee	thee	PRON	_	_	33	obj	_	_
+34	thee	thou	PRON	_	_	33	obj	_	_
 35	?	?	PUNCT	_	_	5	punct	_	_
 
 # sent_id = 314
@@ -10851,12 +10851,12 @@
 22	taken	take	VERB	_	_	2	parataxis	_	_
 23	out	out	ADP	_	_	26	case	_	_
 24	of	of	ADP	_	_	23	fixed	_	_
-25	thine	thine	PRON	_	_	26	nmod:poss	_	_
+25	thine	thy	PRON	_	_	26	nmod:poss	_	_
 26	hand	hand	NOUN	_	_	22	obl	_	_
 27	the	the	DET	_	_	28	det	_	_
 28	cup	cup	NOUN	_	_	22	obj	_	_
 29	of	of	ADP	_	_	30	case	_	_
-30	trembling	tremble	NOUN	_	_	28	nmod	_	_
+30	trembling	trembling	NOUN	_	_	28	nmod	_	_
 31	,	,	PUNCT	_	_	33	punct	_	_
 32	the	the	DET	_	_	33	det	_	_
 33	dregs	dreg	NOUN	_	_	28	appos	_	_
@@ -10890,7 +10890,7 @@
 10	them	they	PRON	_	_	8	nmod	_	_
 11	that	that	PRON	_	_	12	nsubj	_	_
 12	afflict	afflict	VERB	_	_	10	acl:relcl	_	_
-13	thee	thee	PRON	_	_	12	obj	_	_
+13	thee	thou	PRON	_	_	12	obj	_	_
 14	;	;	PUNCT	_	_	17	punct	_	_
 15	who	who	PRON	_	_	17	nsubj	_	_
 16	have	have	AUX	_	_	17	aux	_	_
@@ -10963,7 +10963,7 @@
 31	more	more	ADV	_	_	32	advmod	_	_
 32	come	come	VERB	_	_	13	advcl	_	_
 33	into	into	ADP	_	_	34	case	_	_
-34	thee	thee	PRON	_	_	32	obl	_	_
+34	thee	thou	PRON	_	_	32	obl	_	_
 35	the	the	DET	_	_	36	det	_	_
 36	uncircumcised	uncircumcised	ADJ	_	_	32	nsubj	_	_
 37	and	and	CCONJ	_	_	39	cc	_	_
@@ -11286,7 +11286,7 @@
 8	men	man	NOUN	_	_	5	obl	_	_
 9	,	,	PUNCT	_	_	5	punct	_	_
 10	to	to	PART	_	_	11	mark	_	_
-11	fulfil	fulfil	VERB	_	_	5	advcl	_	_
+11	fulfil	fulfill	VERB	_	_	5	advcl	_	_
 12	the	the	DET	_	_	14	det	_	_
 13	merciful	merciful	ADJ	_	_	14	amod	_	_
 14	plan	plan	NOUN	_	_	11	obj	_	_
@@ -11825,7 +11825,7 @@
 61	and	and	CCONJ	_	_	65	cc	_	_
 62	they	they	PRON	_	_	65	nsubj	_	_
 63	are	be	AUX	_	_	65	cop	_	_
-64	living	live	ADJ	_	_	65	amod	_	_
+64	living	living	ADJ	_	_	65	amod	_	_
 65	souls	soul	NOUN	_	_	21	conj	_	_
 66	,	,	PUNCT	_	_	67	punct	_	_
 67	having	have	VERB	_	_	65	advcl	_	_
@@ -12105,7 +12105,7 @@
 30	law	law	NOUN	_	_	33	nsubj:pass	_	_
 31	must	must	AUX	_	_	33	aux	_	_
 32	be	be	AUX	_	_	33	aux:pass	_	_
-33	fulfilled	fulfil	VERB	_	_	13	conj	_	_
+33	fulfilled	fulfill	VERB	_	_	13	conj	_	_
 34	.	.	PUNCT	_	_	13	punct	_	_
 
 # sent_id = 340
@@ -12662,7 +12662,7 @@
 15	When	when	ADV	_	_	18	advmod	_	_
 16	they	they	PRON	_	_	18	nsubj	_	_
 17	are	be	AUX	_	_	18	cop	_	_
-18	learned	learn	ADJ	_	_	20	advcl	_	_
+18	learned	learned	ADJ	_	_	20	advcl	_	_
 19	they	they	PRON	_	_	20	nsubj	_	_
 20	think	think	VERB	_	_	3	parataxis	_	_
 21	they	they	PRON	_	_	23	nsubj	_	_
@@ -12717,7 +12717,7 @@
 1	But	but	CCONJ	_	_	6	cc	_	_
 2	to	to	PART	_	_	4	mark	_	_
 3	be	be	AUX	_	_	4	cop	_	_
-4	learned	learn	ADJ	_	_	6	csubj	_	_
+4	learned	learned	ADJ	_	_	6	csubj	_	_
 5	is	be	AUX	_	_	6	cop	_	_
 6	good	good	ADJ	_	_	0	root	_	_
 7	if	if	SCONJ	_	_	9	mark	_	_
@@ -13234,7 +13234,7 @@
 14	,	,	PUNCT	_	_	17	punct	_	_
 15	and	and	CCONJ	_	_	17	cc	_	_
 16	the	the	DET	_	_	17	det	_	_
-17	learned	learn	ADJ	_	_	13	conj	_	_
+17	learned	learned	ADJ	_	_	13	conj	_	_
 18	,	,	PUNCT	_	_	23	punct	_	_
 19	and	and	CCONJ	_	_	20	cc	_	_
 20	they	they	PRON	_	_	13	conj	_	_
@@ -14350,7 +14350,7 @@
 36	nations	nation	NOUN	_	_	42	nsubj	_	_
 37	of	of	ADP	_	_	39	case	_	_
 38	the	the	DET	_	_	39	det	_	_
-39	Gentiles	Gentiles	PROPN	_	_	36	nmod	_	_
+39	Gentiles	Gentile	PROPN	_	_	36	nmod	_	_
 40	shall	shall	AUX	_	_	42	aux	_	_
 41	be	be	AUX	_	_	42	cop	_	_
 42	great	great	ADJ	_	_	4	conj	_	_
@@ -14383,7 +14383,7 @@
 4	kings	king	NOUN	_	_	11	nsubj	_	_
 5	of	of	ADP	_	_	7	case	_	_
 6	the	the	DET	_	_	7	det	_	_
-7	Gentiles	Gentiles	PROPN	_	_	4	nmod	_	_
+7	Gentiles	Gentile	PROPN	_	_	4	nmod	_	_
 8	shall	shall	AUX	_	_	11	aux	_	_
 9	be	be	AUX	_	_	11	cop	_	_
 10	nursing	nurse	VERB	_	_	11	amod	_	_
@@ -14410,7 +14410,7 @@
 31	great	great	ADJ	_	_	11	parataxis	_	_
 32	unto	unto	ADP	_	_	34	case	_	_
 33	the	the	DET	_	_	34	det	_	_
-34	Gentiles	Gentiles	PROPN	_	_	31	obl	_	_
+34	Gentiles	Gentile	PROPN	_	_	31	obl	_	_
 35	,	,	PUNCT	_	_	39	punct	_	_
 36	for	for	SCONJ	_	_	39	mark	_	_
 37	he	he	PRON	_	_	39	nsubj	_	_
@@ -14440,12 +14440,12 @@
 12	a	a	DET	_	_	13	det	_	_
 13	land	land	NOUN	_	_	0	root	_	_
 14	of	of	ADP	_	_	16	case	_	_
-15	thine	thine	PRON	_	_	16	nmod:poss	_	_
+15	thine	thy	PRON	_	_	16	nmod:poss	_	_
 16	inheritance	inheritance	NOUN	_	_	13	nmod	_	_
 17	,	,	PUNCT	_	_	23	punct	_	_
 18	and	and	CCONJ	_	_	23	cc	_	_
 19	the	the	DET	_	_	20	det	_	_
-20	Gentiles	Gentiles	PROPN	_	_	23	nsubj:pass	_	_
+20	Gentiles	Gentile	PROPN	_	_	23	nsubj:pass	_	_
 21	shall	shall	AUX	_	_	23	aux	_	_
 22	be	be	AUX	_	_	23	aux:pass	_	_
 23	blessed	bless	VERB	_	_	13	conj	_	_
@@ -14467,7 +14467,7 @@
 9	liberty	liberty	NOUN	_	_	7	nmod	_	_
 10	unto	unto	ADP	_	_	12	case	_	_
 11	the	the	DET	_	_	12	det	_	_
-12	Gentiles	Gentiles	PROPN	_	_	7	nmod	_	_
+12	Gentiles	Gentile	PROPN	_	_	7	nmod	_	_
 13	,	,	PUNCT	_	_	17	punct	_	_
 14	and	and	CCONJ	_	_	17	cc	_	_
 15	there	there	PRON	_	_	17	expl	_	_
@@ -14485,7 +14485,7 @@
 27	up	up	ADP	_	_	26	compound:prt	_	_
 28	unto	unto	ADP	_	_	30	case	_	_
 29	the	the	DET	_	_	30	det	_	_
-30	Gentiles	Gentiles	PROPN	_	_	26	obl	_	_
+30	Gentiles	Gentile	PROPN	_	_	26	obl	_	_
 31	.	.	PUNCT	_	_	7	punct	_	_
 
 # sent_id = 404
@@ -14576,7 +14576,7 @@
 9	covenants	covenant	NOUN	_	_	12	nsubj:pass	_	_
 10	may	may	AUX	_	_	12	aux	_	_
 11	be	be	AUX	_	_	12	aux:pass	_	_
-12	fulfilled	fulfil	VERB	_	_	39	advcl	_	_
+12	fulfilled	fulfill	VERB	_	_	39	advcl	_	_
 13	which	which	PRON	_	_	16	obj	_	_
 14	I	I	PRON	_	_	16	nsubj	_	_
 15	have	have	AUX	_	_	16	aux	_	_
@@ -14681,7 +14681,7 @@
 1	For	for	SCONJ	_	_	4	mark	_	_
 2	I	I	PRON	_	_	4	nsubj	_	_
 3	will	will	AUX	_	_	4	aux	_	_
-4	fulfil	fulfil	VERB	_	_	0	root	_	_
+4	fulfil	fulfill	VERB	_	_	0	root	_	_
 5	my	my	PRON	_	_	6	nmod:poss	_	_
 6	promises	promise	NOUN	_	_	4	obj	_	_
 7	which	which	PRON	_	_	10	obj	_	_
@@ -14731,7 +14731,7 @@
 19	hand	hand	NOUN	_	_	14	obl	_	_
 20	of	of	ADP	_	_	22	case	_	_
 21	the	the	DET	_	_	22	det	_	_
-22	Gentiles	Gentiles	PROPN	_	_	19	nmod	_	_
+22	Gentiles	Gentile	PROPN	_	_	19	nmod	_	_
 23	;	;	PUNCT	_	_	24	punct	_	_
 24	nevertheless	nevertheless	ADV	_	_	28	advmod	_	_
 25	,	,	PUNCT	_	_	24	punct	_	_
@@ -14742,7 +14742,7 @@
 30	hearts	heart	NOUN	_	_	28	obj	_	_
 31	of	of	ADP	_	_	33	case	_	_
 32	the	the	DET	_	_	33	det	_	_
-33	Gentiles	Gentiles	PROPN	_	_	30	nmod	_	_
+33	Gentiles	Gentile	PROPN	_	_	30	nmod	_	_
 34	,	,	PUNCT	_	_	39	punct	_	_
 35	that	that	SCONJ	_	_	39	mark	_	_
 36	they	they	PRON	_	_	39	nsubj	_	_
@@ -14758,7 +14758,7 @@
 46	wherefore	wherefore	ADV	_	_	52	advmod	_	_
 47	,	,	PUNCT	_	_	46	punct	_	_
 48	the	the	DET	_	_	49	det	_	_
-49	Gentiles	Gentiles	PROPN	_	_	52	nsubj:pass	_	_
+49	Gentiles	Gentile	PROPN	_	_	52	nsubj:pass	_	_
 50	shall	shall	AUX	_	_	52	aux	_	_
 51	be	be	AUX	_	_	52	aux:pass	_	_
 52	blessed	bless	VERB	_	_	28	parataxis	_	_
@@ -15864,7 +15864,7 @@
 28	soothsayers	soothsayer	NOUN	_	_	26	obl	_	_
 29	like	like	ADP	_	_	31	case	_	_
 30	the	the	DET	_	_	31	det	_	_
-31	Philistines	Philistines	PROPN	_	_	28	nmod	_	_
+31	Philistines	Philistine	PROPN	_	_	28	nmod	_	_
 32	,	,	PUNCT	_	_	35	punct	_	_
 33	and	and	CCONJ	_	_	35	cc	_	_
 34	they	they	PRON	_	_	35	nsubj	_	_
@@ -15983,7 +15983,7 @@
 10	,	,	PUNCT	_	_	12	punct	_	_
 11	and	and	CCONJ	_	_	12	cc	_	_
 12	hide	hide	VERB	_	_	6	conj	_	_
-13	thee	thee	PRON	_	_	12	obj	_	_
+13	thee	thou	PRON	_	_	12	obj	_	_
 14	in	in	ADP	_	_	16	case	_	_
 15	the	the	DET	_	_	16	det	_	_
 16	dust	dust	NOUN	_	_	12	obl	_	_
@@ -16002,7 +16002,7 @@
 29	majesty	majesty	NOUN	_	_	26	nmod	_	_
 30	shall	shall	AUX	_	_	31	aux	_	_
 31	smite	smite	VERB	_	_	6	advcl	_	_
-32	thee	thee	PRON	_	_	31	obj	_	_
+32	thee	thou	PRON	_	_	31	obj	_	_
 33	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 443
@@ -16808,9 +16808,9 @@
 5	they	they	PRON	_	_	9	nsubj	_	_
 6	who	who	PRON	_	_	7	nsubj	_	_
 7	lead	lead	VERB	_	_	5	acl:relcl	_	_
-8	thee	thee	PRON	_	_	7	obj	_	_
+8	thee	thou	PRON	_	_	7	obj	_	_
 9	cause	cause	VERB	_	_	0	root	_	_
-10	thee	thee	PRON	_	_	9	obj	_	_
+10	thee	thou	PRON	_	_	9	obj	_	_
 11	to	to	PART	_	_	12	mark	_	_
 12	err	err	VERB	_	_	9	xcomp	_	_
 13	and	and	CCONJ	_	_	14	cc	_	_
@@ -17148,7 +17148,7 @@
 43	of	of	ADP	_	_	44	case	_	_
 44	sackcloth	sackcloth	NOUN	_	_	42	nmod	_	_
 45	;	;	PUNCT	_	_	46	punct	_	_
-46	burning	burn	NOUN	_	_	14	conj	_	_
+46	burning	burning	NOUN	_	_	14	conj	_	_
 47	instead	instead	ADV	_	_	49	case	_	_
 48	of	of	ADP	_	_	47	fixed	_	_
 49	beauty	beauty	NOUN	_	_	46	orphan	_	_
@@ -17254,7 +17254,7 @@
 6	branch	branch	NOUN	_	_	11	nsubj	_	_
 7	of	of	ADP	_	_	9	case	_	_
 8	the	the	DET	_	_	9	det	_	_
-9	Lord	lord	PROPN	_	_	6	nmod	_	_
+9	Lord	Lord	PROPN	_	_	6	nmod	_	_
 10	be	be	AUX	_	_	11	cop	_	_
 11	beautiful	beautiful	ADJ	_	_	0	root	_	_
 12	and	and	CCONJ	_	_	13	cc	_	_
@@ -17385,7 +17385,7 @@
 25	day	day	NOUN	_	_	21	nmod	_	_
 26	and	and	CCONJ	_	_	28	cc	_	_
 27	the	the	DET	_	_	28	det	_	_
-28	shining	shine	NOUN	_	_	21	conj	_	_
+28	shining	shining	NOUN	_	_	21	conj	_	_
 29	of	of	ADP	_	_	32	case	_	_
 30	a	a	DET	_	_	32	det	_	_
 31	flaming	flame	VERB	_	_	32	amod	_	_
@@ -18772,7 +18772,7 @@
 18	lips	lip	NOUN	_	_	16	obj	_	_
 19	;	;	PUNCT	_	_	24	punct	_	_
 20	and	and	CCONJ	_	_	24	cc	_	_
-21	thine	thine	PRON	_	_	22	nmod:poss	_	_
+21	thine	thy	PRON	_	_	22	nmod:poss	_	_
 22	iniquity	iniquity	NOUN	_	_	24	nsubj:pass	_	_
 23	is	be	AUX	_	_	24	aux:pass	_	_
 24	taken	take	VERB	_	_	16	conj	_	_
@@ -19238,7 +19238,7 @@
 14	evil	evil	ADJ	_	_	15	amod	_	_
 15	counsel	counsel	NOUN	_	_	13	obj	_	_
 16	against	against	ADP	_	_	17	case	_	_
-17	thee	thee	PRON	_	_	13	obl	_	_
+17	thee	thou	PRON	_	_	13	obl	_	_
 18	,	,	PUNCT	_	_	19	punct	_	_
 19	saying	say	VERB	_	_	13	advcl	_	_
 20	:	:	PUNCT	_	_	13	punct	_	_
@@ -19390,7 +19390,7 @@
 # sent_id = 551
 # text = Ask thee a sign of the Lord thy God; ask it either in the depths, or in the heights above.
 1	Ask	ask	VERB	_	_	0	root	_	_
-2	thee	thee	PRON	_	_	1	iobj	_	_
+2	thee	thou	PRON	_	_	1	iobj	_	_
 3	a	a	DET	_	_	4	det	_	_
 4	sign	sign	NOUN	_	_	1	obj	_	_
 5	of	of	ADP	_	_	7	case	_	_
@@ -19503,7 +19503,7 @@
 
 # sent_id = 555
 # text = Butter and honey shall he eat, that he may know to refuse the evil and to choose the good.
-1	Butter	Butter	NOUN	_	_	6	obj	_	_
+1	Butter	butter	NOUN	_	_	6	obj	_	_
 2	and	and	CCONJ	_	_	3	cc	_	_
 3	honey	honey	NOUN	_	_	1	conj	_	_
 4	shall	shall	AUX	_	_	6	aux	_	_
@@ -19563,7 +19563,7 @@
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	bring	bring	VERB	_	_	0	root	_	_
 5	upon	upon	ADP	_	_	6	case	_	_
-6	thee	thee	PRON	_	_	4	obl	_	_
+6	thee	thou	PRON	_	_	4	obl	_	_
 7	,	,	PUNCT	_	_	11	punct	_	_
 8	and	and	CCONJ	_	_	11	cc	_	_
 9	upon	upon	ADP	_	_	11	case	_	_
@@ -19683,7 +19683,7 @@
 4	day	day	NOUN	_	_	8	obl	_	_
 5	shall	shall	AUX	_	_	8	aux	_	_
 6	the	the	DET	_	_	7	det	_	_
-7	Lord	lord	PROPN	_	_	8	nsubj	_	_
+7	Lord	Lord	PROPN	_	_	8	nsubj	_	_
 8	shave	shave	VERB	_	_	0	root	_	_
 9	with	with	ADP	_	_	11	case	_	_
 10	a	a	DET	_	_	11	det	_	_
@@ -19876,7 +19876,7 @@
 27	be	be	AUX	_	_	30	cop	_	_
 28	for	for	ADP	_	_	30	case	_	_
 29	the	the	DET	_	_	30	det	_	_
-30	sending	send	NOUN	_	_	15	conj	_	_
+30	sending	sending	NOUN	_	_	15	conj	_	_
 31	forth	forth	ADV	_	_	30	advmod	_	_
 32	of	of	ADP	_	_	33	case	_	_
 33	oxen	oxen	NOUN	_	_	30	nmod	_	_
@@ -19903,7 +19903,7 @@
 10	me	I	PRON	_	_	8	obl	_	_
 11	:	:	PUNCT	_	_	12	punct	_	_
 12	Take	take	VERB	_	_	8	parataxis	_	_
-13	thee	thee	PRON	_	_	12	iobj	_	_
+13	thee	thou	PRON	_	_	12	iobj	_	_
 14	a	a	DET	_	_	16	det	_	_
 15	great	great	ADJ	_	_	16	amod	_	_
 16	roll	roll	NOUN	_	_	12	obj	_	_
@@ -20149,7 +20149,7 @@
 22	;	;	PUNCT	_	_	31	punct	_	_
 23	and	and	CCONJ	_	_	31	cc	_	_
 24	the	the	DET	_	_	25	det	_	_
-25	stretching	stretch	NOUN	_	_	31	nsubj	_	_
+25	stretching	stretching	NOUN	_	_	31	nsubj	_	_
 26	out	out	ADP	_	_	25	compound:prt	_	_
 27	of	of	ADP	_	_	29	case	_	_
 28	his	his	PRON	_	_	29	nmod:poss	_	_
@@ -20730,7 +20730,7 @@
 12	they	they	PRON	_	_	13	nsubj	_	_
 13	joy	joy	VERB	_	_	3	parataxis	_	_
 14	before	before	ADP	_	_	15	case	_	_
-15	thee	thee	PRON	_	_	13	obl	_	_
+15	thee	thou	PRON	_	_	13	obl	_	_
 16	according	accord	VERB	_	_	19	case	_	_
 17	to	to	ADP	_	_	16	fixed	_	_
 18	the	the	DET	_	_	19	det	_	_
@@ -21020,7 +21020,7 @@
 3	before	before	ADV	_	_	2	advmod	_	_
 4	and	and	CCONJ	_	_	6	cc	_	_
 5	the	the	DET	_	_	6	det	_	_
-6	Philistines	Philistines	PROPN	_	_	2	conj	_	_
+6	Philistines	Philistine	PROPN	_	_	2	conj	_	_
 7	behind	behind	ADV	_	_	6	advmod	_	_
 8	;	;	PUNCT	_	_	12	punct	_	_
 9	and	and	CCONJ	_	_	12	cc	_	_
@@ -21244,7 +21244,7 @@
 30	up	up	ADP	_	_	29	compound:prt	_	_
 31	like	like	ADP	_	_	33	case	_	_
 32	the	the	DET	_	_	33	det	_	_
-33	lifting	lift	NOUN	_	_	29	obl	_	_
+33	lifting	lifting	NOUN	_	_	29	obl	_	_
 34	up	up	ADP	_	_	33	compound:prt	_	_
 35	of	of	ADP	_	_	36	case	_	_
 36	smoke	smoke	NOUN	_	_	33	nmod	_	_
@@ -22217,7 +22217,7 @@
 26	he	he	PRON	_	_	28	nsubj	_	_
 27	shall	shall	AUX	_	_	28	aux	_	_
 28	smite	smite	VERB	_	_	21	parataxis	_	_
-29	thee	thee	PRON	_	_	28	obj	_	_
+29	thee	thou	PRON	_	_	28	obj	_	_
 30	with	with	ADP	_	_	32	case	_	_
 31	a	a	DET	_	_	32	det	_	_
 32	rod	rod	NOUN	_	_	28	obl	_	_
@@ -22229,7 +22229,7 @@
 38	his	his	PRON	_	_	39	nmod:poss	_	_
 39	staff	staff	NOUN	_	_	36	obj	_	_
 40	against	against	ADP	_	_	41	case	_	_
-41	thee	thee	PRON	_	_	36	obl	_	_
+41	thee	thou	PRON	_	_	36	obl	_	_
 42	,	,	PUNCT	_	_	45	punct	_	_
 43	after	after	ADP	_	_	45	case	_	_
 44	the	the	DET	_	_	45	det	_	_
@@ -22878,7 +22878,7 @@
 24	it	it	PRON	_	_	28	obl	_	_
 25	shall	shall	AUX	_	_	28	aux	_	_
 26	the	the	DET	_	_	27	det	_	_
-27	Gentiles	Gentiles	PROPN	_	_	28	nsubj	_	_
+27	Gentiles	Gentile	PROPN	_	_	28	nsubj	_	_
 28	seek	seek	VERB	_	_	7	conj	_	_
 29	;	;	PUNCT	_	_	35	punct	_	_
 30	and	and	CCONJ	_	_	35	cc	_	_
@@ -23041,7 +23041,7 @@
 7	shoulders	shoulder	NOUN	_	_	4	obl	_	_
 8	of	of	ADP	_	_	10	case	_	_
 9	the	the	DET	_	_	10	det	_	_
-10	Philistines	Philistines	PROPN	_	_	7	nmod	_	_
+10	Philistines	Philistine	PROPN	_	_	7	nmod	_	_
 11	towards	towards	ADP	_	_	13	case	_	_
 12	the	the	DET	_	_	13	det	_	_
 13	west	west	NOUN	_	_	4	obl	_	_
@@ -23181,7 +23181,7 @@
 12	I	I	PRON	_	_	14	nsubj	_	_
 13	will	will	AUX	_	_	14	aux	_	_
 14	praise	praise	VERB	_	_	7	ccomp	_	_
-15	thee	thee	PRON	_	_	14	obj	_	_
+15	thee	thou	PRON	_	_	14	obj	_	_
 16	;	;	PUNCT	_	_	26	punct	_	_
 17	though	though	SCONJ	_	_	20	mark	_	_
 18	thou	thou	PRON	_	_	20	nsubj	_	_
@@ -23189,7 +23189,7 @@
 20	angry	angry	ADJ	_	_	26	advcl	_	_
 21	with	with	ADP	_	_	22	case	_	_
 22	me	I	PRON	_	_	20	obl	_	_
-23	thine	thine	PRON	_	_	24	nmod:poss	_	_
+23	thine	thy	PRON	_	_	24	nmod:poss	_	_
 24	anger	anger	NOUN	_	_	26	nsubj:pass	_	_
 25	is	be	AUX	_	_	26	aux:pass	_	_
 26	turned	turn	VERB	_	_	14	parataxis	_	_
@@ -23316,7 +23316,7 @@
 
 # sent_id = 676
 # text = Cry out and shout, thou inhabitant of Zion; for great is the Holy One of Israel in the midst of thee.
-1	Cry	Cry	VERB	_	_	0	root	_	_
+1	Cry	cry	VERB	_	_	0	root	_	_
 2	out	out	ADP	_	_	1	compound:prt	_	_
 3	and	and	CCONJ	_	_	4	cc	_	_
 4	shout	shout	VERB	_	_	1	conj	_	_
@@ -23338,7 +23338,7 @@
 20	the	the	DET	_	_	21	det	_	_
 21	midst	midst	NOUN	_	_	16	nmod	_	_
 22	of	of	ADP	_	_	23	case	_	_
-23	thee	thee	PRON	_	_	21	nmod	_	_
+23	thee	thou	PRON	_	_	21	nmod	_	_
 24	.	.	PUNCT	_	_	1	punct	_	_
 
 # sent_id = 677
@@ -23858,7 +23858,7 @@
 5	stir	stir	VERB	_	_	0	root	_	_
 6	up	up	ADP	_	_	5	compound:prt	_	_
 7	the	the	DET	_	_	8	det	_	_
-8	Medes	Medes	PROPN	_	_	5	obj	_	_
+8	Medes	Mede	PROPN	_	_	5	obj	_	_
 9	against	against	ADP	_	_	10	case	_	_
 10	them	they	PRON	_	_	5	obl	_	_
 11	,	,	PUNCT	_	_	15	punct	_	_
@@ -23926,7 +23926,7 @@
 10	beauty	beauty	NOUN	_	_	2	appos	_	_
 11	of	of	ADP	_	_	15	case	_	_
 12	the	the	DET	_	_	13	det	_	_
-13	Chaldees	Chaldees	PROPN	_	_	15	nmod:poss	_	_
+13	Chaldees	Chaldee	PROPN	_	_	15	nmod:poss	_	_
 14	'	's	PART	_	_	13	case	_	_
 15	excellency	excellency	NOUN	_	_	10	nmod	_	_
 16	,	,	PUNCT	_	_	2	punct	_	_
@@ -24220,7 +24220,7 @@
 12	Lord	Lord	PROPN	_	_	14	nsubj	_	_
 13	shall	shall	AUX	_	_	14	aux	_	_
 14	give	give	VERB	_	_	6	ccomp	_	_
-15	thee	thee	PRON	_	_	14	iobj	_	_
+15	thee	thou	PRON	_	_	14	iobj	_	_
 16	rest	rest	NOUN	_	_	14	obj	_	_
 17	,	,	PUNCT	_	_	20	punct	_	_
 18	from	from	ADP	_	_	20	case	_	_
@@ -24363,7 +24363,7 @@
 5	trees	tree	NOUN	_	_	6	nsubj	_	_
 6	rejoice	rejoice	VERB	_	_	0	root	_	_
 7	at	at	ADP	_	_	8	case	_	_
-8	thee	thee	PRON	_	_	6	obl	_	_
+8	thee	thou	PRON	_	_	6	obl	_	_
 9	,	,	PUNCT	_	_	13	punct	_	_
 10	and	and	CCONJ	_	_	13	cc	_	_
 11	also	also	ADV	_	_	13	advmod	_	_
@@ -24396,10 +24396,10 @@
 4	is	be	AUX	_	_	5	aux:pass	_	_
 5	moved	move	VERB	_	_	0	root	_	_
 6	for	for	ADP	_	_	7	case	_	_
-7	thee	thee	PRON	_	_	5	obl	_	_
+7	thee	thou	PRON	_	_	5	obl	_	_
 8	to	to	PART	_	_	9	mark	_	_
 9	meet	meet	VERB	_	_	5	advcl	_	_
-10	thee	thee	PRON	_	_	9	obj	_	_
+10	thee	thou	PRON	_	_	9	obj	_	_
 11	at	at	ADP	_	_	13	case	_	_
 12	thy	thy	PRON	_	_	13	nmod:poss	_	_
 13	coming	coming	NOUN	_	_	9	obl	_	_
@@ -24410,7 +24410,7 @@
 18	the	the	DET	_	_	19	det	_	_
 19	dead	dead	ADJ	_	_	16	obj	_	_
 20	for	for	ADP	_	_	21	case	_	_
-21	thee	thee	PRON	_	_	16	obl	_	_
+21	thee	thou	PRON	_	_	16	obl	_	_
 22	,	,	PUNCT	_	_	27	punct	_	_
 23	even	even	ADV	_	_	27	advmod	_	_
 24	all	all	DET	_	_	27	det:predet	_	_
@@ -24445,7 +24445,7 @@
 5	and	and	CCONJ	_	_	6	cc	_	_
 6	say	say	VERB	_	_	4	conj	_	_
 7	unto	unto	ADP	_	_	8	case	_	_
-8	thee	thee	PRON	_	_	6	obl	_	_
+8	thee	thou	PRON	_	_	6	obl	_	_
 9	:	:	PUNCT	_	_	13	punct	_	_
 10	Art	be	AUX	_	_	13	aux	_	_
 11	thou	thou	PRON	_	_	13	nsubj	_	_
@@ -24491,13 +24491,13 @@
 21	is	be	AUX	_	_	22	aux:pass	_	_
 22	spread	spread	VERB	_	_	17	parataxis	_	_
 23	under	under	ADP	_	_	24	case	_	_
-24	thee	thee	PRON	_	_	22	obl	_	_
+24	thee	thou	PRON	_	_	22	obl	_	_
 25	,	,	PUNCT	_	_	29	punct	_	_
 26	and	and	CCONJ	_	_	29	cc	_	_
 27	the	the	DET	_	_	28	det	_	_
 28	worms	worm	NOUN	_	_	29	nsubj	_	_
 29	cover	cover	VERB	_	_	17	conj	_	_
-30	thee	thee	PRON	_	_	29	obj	_	_
+30	thee	thou	PRON	_	_	29	obj	_	_
 31	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 712
@@ -24626,17 +24626,17 @@
 1	They	they	PRON	_	_	7	nsubj	_	_
 2	that	that	PRON	_	_	3	nsubj	_	_
 3	see	see	VERB	_	_	1	acl:relcl	_	_
-4	thee	thee	PRON	_	_	7	nsubj	_	_
+4	thee	thou	PRON	_	_	7	nsubj	_	_
 5	shall	shall	AUX	_	_	7	aux	_	_
 6	narrowly	narrowly	ADV	_	_	7	advmod	_	_
 7	look	look	VERB	_	_	0	root	_	_
 8	upon	upon	ADP	_	_	9	case	_	_
-9	thee	thee	PRON	_	_	7	obl	_	_
+9	thee	thou	PRON	_	_	7	obl	_	_
 10	,	,	PUNCT	_	_	13	punct	_	_
 11	and	and	CCONJ	_	_	13	cc	_	_
 12	shall	shall	AUX	_	_	13	aux	_	_
 13	consider	consider	VERB	_	_	7	conj	_	_
-14	thee	thee	PRON	_	_	13	obj	_	_
+14	thee	thou	PRON	_	_	13	obj	_	_
 15	,	,	PUNCT	_	_	18	punct	_	_
 16	and	and	CCONJ	_	_	18	cc	_	_
 17	shall	shall	AUX	_	_	18	aux	_	_
@@ -25077,7 +25077,7 @@
 12	him	he	PRON	_	_	10	nmod	_	_
 13	that	that	PRON	_	_	14	nsubj	_	_
 14	smote	smite	VERB	_	_	12	acl:relcl	_	_
-15	thee	thee	PRON	_	_	14	obj	_	_
+15	thee	thou	PRON	_	_	14	obj	_	_
 16	is	be	AUX	_	_	17	aux:pass	_	_
 17	broken	break	VERB	_	_	1	advcl	_	_
 18	;	;	PUNCT	_	_	27	punct	_	_
@@ -25144,7 +25144,7 @@
 
 # sent_id = 734
 # text = Howl, O gate; cry, O city; thou, whole Palestina, art dissolved; for there shall come from the north a smoke, and none shall be alone in his appointed times.
-1	Howl	Howl	PROPN	_	_	17	vocative	_	_
+1	Howl	howl	PROPN	_	_	17	vocative	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	O	o	PROPN	_	_	1	flat	_	_
 4	gate	gate	NOUN	_	_	1	appos	_	_
@@ -25691,7 +25691,7 @@
 36	Isaiah	Isaiah	PROPN	_	_	34	nmod	_	_
 37	shall	shall	AUX	_	_	39	aux	_	_
 38	be	be	AUX	_	_	39	aux:pass	_	_
-39	fulfilled	fulfil	VERB	_	_	31	acl:relcl	_	_
+39	fulfilled	fulfill	VERB	_	_	31	acl:relcl	_	_
 40	men	man	NOUN	_	_	42	nsubj	_	_
 41	shall	shall	AUX	_	_	42	aux	_	_
 42	know	know	VERB	_	_	5	parataxis	_	_
@@ -26728,7 +26728,7 @@
 39	promise	promise	NOUN	_	_	42	nsubj:pass	_	_
 40	may	may	AUX	_	_	42	aux	_	_
 41	be	be	AUX	_	_	42	aux:pass	_	_
-42	fulfilled	fulfil	VERB	_	_	26	advcl	_	_
+42	fulfilled	fulfill	VERB	_	_	26	advcl	_	_
 43	unto	unto	ADP	_	_	44	case	_	_
 44	Joseph	Joseph	PROPN	_	_	42	obl	_	_
 45	,	,	PUNCT	_	_	51	punct	_	_
@@ -26882,7 +26882,7 @@
 26	law	law	NOUN	_	_	29	nsubj:pass	_	_
 27	shall	shall	AUX	_	_	29	aux	_	_
 28	be	be	AUX	_	_	29	aux:pass	_	_
-29	fulfilled	fulfil	VERB	_	_	17	advcl	_	_
+29	fulfilled	fulfill	VERB	_	_	17	advcl	_	_
 30	.	.	PUNCT	_	_	10	punct	_	_
 
 # sent_id = 766
@@ -27039,7 +27039,7 @@
 3	the	the	DET	_	_	4	det	_	_
 4	law	law	NOUN	_	_	6	nsubj:pass	_	_
 5	is	be	AUX	_	_	6	aux:pass	_	_
-6	fulfilled	fulfil	VERB	_	_	14	advcl	_	_
+6	fulfilled	fulfill	VERB	_	_	14	advcl	_	_
 7	in	in	ADP	_	_	8	case	_	_
 8	Christ	Christ	PROPN	_	_	6	obl	_	_
 9	,	,	PUNCT	_	_	6	punct	_	_
@@ -27249,7 +27249,7 @@
 21	law	law	NOUN	_	_	24	nsubj:pass	_	_
 22	shall	shall	AUX	_	_	24	aux	_	_
 23	be	be	AUX	_	_	24	aux:pass	_	_
-24	fulfilled	fulfil	VERB	_	_	12	advcl	_	_
+24	fulfilled	fulfill	VERB	_	_	12	advcl	_	_
 25	which	which	PRON	_	_	27	nsubj:pass	_	_
 26	was	be	AUX	_	_	27	aux:pass	_	_
 27	given	give	VERB	_	_	21	acl:relcl	_	_
@@ -27895,7 +27895,7 @@
 22	be	be	VERB	_	_	0	root	_	_
 23	that	that	SCONJ	_	_	27	mark	_	_
 24	the	the	DET	_	_	25	det	_	_
-25	Gentiles	Gentiles	PROPN	_	_	27	nsubj:pass	_	_
+25	Gentiles	Gentile	PROPN	_	_	27	nsubj:pass	_	_
 26	be	be	AUX	_	_	27	aux:pass	_	_
 27	convinced	convince	VERB	_	_	22	ccomp	_	_
 28	also	also	ADV	_	_	27	advmod	_	_
@@ -28023,7 +28023,7 @@
 20	smitten	smite	VERB	_	_	12	conj	_	_
 21	by	by	ADP	_	_	23	case	_	_
 22	the	the	DET	_	_	23	det	_	_
-23	Gentiles	Gentiles	PROPN	_	_	20	obl:agent	_	_
+23	Gentiles	Gentile	PROPN	_	_	20	obl:agent	_	_
 24	;	;	PUNCT	_	_	25	punct	_	_
 25	yea	yea	INTJ	_	_	33	discourse	_	_
 26	,	,	PUNCT	_	_	25	punct	_	_
@@ -28318,14 +28318,14 @@
 20	hand	hand	NOUN	_	_	17	obl:agent	_	_
 21	of	of	ADP	_	_	23	case	_	_
 22	the	the	DET	_	_	23	det	_	_
-23	Gentiles	Gentiles	PROPN	_	_	20	nmod	_	_
+23	Gentiles	Gentile	PROPN	_	_	20	nmod	_	_
 24	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 796
 # text = And the Gentiles are lifted up in the pride of their eyes, and have stumbled, because of the greatness of their stumbling block, that they have built up many churches; nevertheless, they put down the power and miracles of God, and preach up unto themselves their own wisdom and their own learning, that they may get gain and grind upon the face of the poor.
 1	And	and	CCONJ	_	_	5	cc	_	_
 2	the	the	DET	_	_	3	det	_	_
-3	Gentiles	Gentiles	PROPN	_	_	5	nsubj:pass	_	_
+3	Gentiles	Gentile	PROPN	_	_	5	nsubj:pass	_	_
 4	are	be	AUX	_	_	5	aux:pass	_	_
 5	lifted	lift	VERB	_	_	0	root	_	_
 6	up	up	ADP	_	_	5	compound:prt	_	_
@@ -29099,7 +29099,7 @@
 13	days	day	NOUN	_	_	8	conj	_	_
 14	of	of	ADP	_	_	16	case	_	_
 15	the	the	DET	_	_	16	det	_	_
-16	Gentiles	Gentiles	PROPN	_	_	13	nmod	_	_
+16	Gentiles	Gentile	PROPN	_	_	13	nmod	_	_
 17	--	--	PUNCT	_	_	8	punct	_	_
 18	yea	yea	INTJ	_	_	65	discourse	_	_
 19	,	,	PUNCT	_	_	18	punct	_	_
@@ -29109,7 +29109,7 @@
 23	nations	nation	NOUN	_	_	65	dislocated	_	_
 24	of	of	ADP	_	_	26	case	_	_
 25	the	the	DET	_	_	26	det	_	_
-26	Gentiles	Gentiles	PROPN	_	_	23	nmod	_	_
+26	Gentiles	Gentile	PROPN	_	_	23	nmod	_	_
 27	and	and	CCONJ	_	_	30	cc	_	_
 28	also	also	ADV	_	_	30	advmod	_	_
 29	the	the	DET	_	_	30	det	_	_
@@ -29959,7 +29959,7 @@
 18	them	they	PRON	_	_	17	obj	_	_
 19	unto	unto	ADP	_	_	21	case	_	_
 20	the	the	DET	_	_	21	det	_	_
-21	learned	learn	ADJ	_	_	17	obl	_	_
+21	learned	learned	ADJ	_	_	17	obl	_	_
 22	,	,	PUNCT	_	_	23	punct	_	_
 23	saying	say	VERB	_	_	17	advcl	_	_
 24	:	:	PUNCT	_	_	1	punct	_	_
@@ -29971,14 +29971,14 @@
 3	,	,	PUNCT	_	_	5	punct	_	_
 4	I	I	PRON	_	_	5	nsubj	_	_
 5	pray	pray	VERB	_	_	1	parataxis	_	_
-6	thee	thee	PRON	_	_	5	obj	_	_
+6	thee	thou	PRON	_	_	5	obj	_	_
 7	.	.	PUNCT	_	_	1	punct	_	_
 
 # sent_id = 836
 # text = And the learned shall say: Bring hither the book, and I will read them.
 1	And	and	CCONJ	_	_	5	cc	_	_
 2	the	the	DET	_	_	3	det	_	_
-3	learned	learn	ADJ	_	_	5	nsubj	_	_
+3	learned	learned	ADJ	_	_	5	nsubj	_	_
 4	shall	shall	AUX	_	_	5	aux	_	_
 5	say	say	VERB	_	_	0	root	_	_
 6	:	:	PUNCT	_	_	7	punct	_	_
@@ -30050,7 +30050,7 @@
 1	Then	then	ADV	_	_	5	advmod	_	_
 2	shall	shall	AUX	_	_	5	aux	_	_
 3	the	the	DET	_	_	4	det	_	_
-4	learned	learn	ADJ	_	_	5	nsubj	_	_
+4	learned	learned	ADJ	_	_	5	nsubj	_	_
 5	say	say	VERB	_	_	0	root	_	_
 6	:	:	PUNCT	_	_	10	punct	_	_
 7	I	I	PRON	_	_	10	nsubj	_	_
@@ -30087,7 +30087,7 @@
 23	that	that	PRON	_	_	26	nsubj	_	_
 24	is	be	AUX	_	_	26	cop	_	_
 25	not	not	PART	_	_	26	advmod	_	_
-26	learned	learn	ADJ	_	_	22	acl:relcl	_	_
+26	learned	learned	ADJ	_	_	22	acl:relcl	_	_
 27	;	;	PUNCT	_	_	36	punct	_	_
 28	and	and	CCONJ	_	_	36	cc	_	_
 29	the	the	DET	_	_	30	det	_	_
@@ -30095,14 +30095,14 @@
 31	that	that	PRON	_	_	34	nsubj	_	_
 32	is	be	AUX	_	_	34	cop	_	_
 33	not	not	PART	_	_	34	advmod	_	_
-34	learned	learn	ADJ	_	_	30	acl:relcl	_	_
+34	learned	learned	ADJ	_	_	30	acl:relcl	_	_
 35	shall	shall	AUX	_	_	36	aux	_	_
 36	say	say	VERB	_	_	4	conj	_	_
 37	:	:	PUNCT	_	_	41	punct	_	_
 38	I	I	PRON	_	_	41	nsubj	_	_
 39	am	be	AUX	_	_	41	cop	_	_
 40	not	not	PART	_	_	41	advmod	_	_
-41	learned	learn	ADJ	_	_	36	ccomp	_	_
+41	learned	learned	ADJ	_	_	36	ccomp	_	_
 42	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 841
@@ -30120,7 +30120,7 @@
 # sent_id = 842
 # text = The learned shall not read them, for they have rejected them, and I am able to do mine own work; wherefore thou shalt read the words which I shall give unto thee.
 1	The	the	DET	_	_	2	det	_	_
-2	learned	learn	ADJ	_	_	5	nsubj	_	_
+2	learned	learned	ADJ	_	_	5	nsubj	_	_
 3	shall	shall	AUX	_	_	5	aux	_	_
 4	not	not	PART	_	_	5	advmod	_	_
 5	read	read	VERB	_	_	0	root	_	_
@@ -30153,7 +30153,7 @@
 32	shall	shall	AUX	_	_	33	aux	_	_
 33	give	give	VERB	_	_	29	acl:relcl	_	_
 34	unto	unto	ADP	_	_	35	case	_	_
-35	thee	thee	PRON	_	_	33	obl	_	_
+35	thee	thou	PRON	_	_	33	obl	_	_
 36	.	.	PUNCT	_	_	5	punct	_	_
 
 # sent_id = 843
@@ -30212,7 +30212,7 @@
 10	I	I	PRON	_	_	12	nsubj	_	_
 11	have	have	AUX	_	_	12	aux	_	_
 12	commanded	command	VERB	_	_	8	acl:relcl	_	_
-13	thee	thee	PRON	_	_	12	iobj	_	_
+13	thee	thou	PRON	_	_	12	iobj	_	_
 14	,	,	PUNCT	_	_	16	punct	_	_
 15	and	and	CCONJ	_	_	16	cc	_	_
 16	obtained	obtain	VERB	_	_	6	conj	_	_
@@ -30223,7 +30223,7 @@
 21	have	have	AUX	_	_	22	aux	_	_
 22	promised	promise	VERB	_	_	18	acl:relcl	_	_
 23	unto	unto	ADP	_	_	24	case	_	_
-24	thee	thee	PRON	_	_	22	obl	_	_
+24	thee	thou	PRON	_	_	22	obl	_	_
 25	,	,	PUNCT	_	_	6	punct	_	_
 26	then	then	ADV	_	_	29	advmod	_	_
 27	shalt	shall	AUX	_	_	29	aux	_	_
@@ -30433,7 +30433,7 @@
 28	their	their	PRON	_	_	29	nmod:poss	_	_
 29	wise	wise	ADJ	_	_	26	nmod	_	_
 30	and	and	CCONJ	_	_	31	cc	_	_
-31	learned	learn	ADJ	_	_	29	conj	_	_
+31	learned	learned	ADJ	_	_	29	conj	_	_
 32	shall	shall	AUX	_	_	33	aux	_	_
 33	perish	perish	VERB	_	_	5	advcl	_	_
 34	,	,	PUNCT	_	_	43	punct	_	_
@@ -32332,7 +32332,7 @@
 2	be	be	AUX	_	_	5	cop	_	_
 3	unto	unto	ADP	_	_	5	case	_	_
 4	the	the	DET	_	_	5	det	_	_
-5	Gentiles	Gentiles	PROPN	_	_	7	ccomp	_	_
+5	Gentiles	Gentile	PROPN	_	_	7	ccomp	_	_
 6	,	,	PUNCT	_	_	5	punct	_	_
 7	saith	say	VERB	_	_	0	root	_	_
 8	the	the	DET	_	_	10	det	_	_
@@ -32487,7 +32487,7 @@
 12	have	have	AUX	_	_	13	aux	_	_
 13	made	make	VERB	_	_	9	acl:relcl	_	_
 14	unto	unto	ADP	_	_	15	case	_	_
-15	thee	thee	PRON	_	_	13	obl	_	_
+15	thee	thou	PRON	_	_	13	obl	_	_
 16	,	,	PUNCT	_	_	17	punct	_	_
 17	Nephi	Nephi	PROPN	_	_	9	appos	_	_
 18	,	,	PUNCT	_	_	19	punct	_	_
@@ -32564,7 +32564,7 @@
 9	many	many	ADJ	_	_	14	nsubj	_	_
 10	of	of	ADP	_	_	12	case	_	_
 11	the	the	DET	_	_	12	det	_	_
-12	Gentiles	Gentiles	PROPN	_	_	9	nmod	_	_
+12	Gentiles	Gentile	PROPN	_	_	9	nmod	_	_
 13	shall	shall	AUX	_	_	14	aux	_	_
 14	say	say	VERB	_	_	0	root	_	_
 15	:	:	PUNCT	_	_	17	punct	_	_
@@ -32654,7 +32654,7 @@
 3	what	what	PRON	_	_	7	obj	_	_
 4	do	do	AUX	_	_	7	aux	_	_
 5	the	the	DET	_	_	6	det	_	_
-6	Gentiles	Gentiles	PROPN	_	_	7	nsubj	_	_
+6	Gentiles	Gentile	PROPN	_	_	7	nsubj	_	_
 7	mean	mean	VERB	_	_	0	root	_	_
 8	?	?	PUNCT	_	_	7	punct	_	_
 
@@ -32689,14 +32689,14 @@
 27	salvation	salvation	NOUN	_	_	25	obj	_	_
 28	unto	unto	ADP	_	_	30	case	_	_
 29	the	the	DET	_	_	30	det	_	_
-30	Gentiles	Gentiles	PROPN	_	_	25	obl	_	_
+30	Gentiles	Gentile	PROPN	_	_	25	obl	_	_
 31	?	?	PUNCT	_	_	3	punct	_	_
 
 # sent_id = 902
 # text = O ye Gentiles, have ye remembered the Jews, mine ancient covenant people?
 1	O	O	INTJ	_	_	3	discourse	_	_
 2	ye	ye	PRON	_	_	3	det	_	_
-3	Gentiles	Gentiles	PROPN	_	_	7	vocative	_	_
+3	Gentiles	Gentile	PROPN	_	_	7	vocative	_	_
 4	,	,	PUNCT	_	_	3	punct	_	_
 5	have	have	AUX	_	_	7	aux	_	_
 6	ye	ye	PRON	_	_	7	nsubj	_	_
@@ -33193,7 +33193,7 @@
 20	speak	speak	VERB	_	_	6	conj	_	_
 21	unto	unto	ADP	_	_	23	case	_	_
 22	the	the	DET	_	_	23	det	_	_
-23	Nephites	Nephites	PROPN	_	_	20	obl	_	_
+23	Nephites	Nephite	PROPN	_	_	20	obl	_	_
 24	and	and	CCONJ	_	_	27	cc	_	_
 25	they	they	PRON	_	_	27	nsubj	_	_
 26	shall	shall	AUX	_	_	27	aux	_	_
@@ -33262,11 +33262,11 @@
 13	words	word	NOUN	_	_	11	obj	_	_
 14	of	of	ADP	_	_	16	case	_	_
 15	the	the	DET	_	_	16	det	_	_
-16	Nephites	Nephites	PROPN	_	_	13	nmod	_	_
+16	Nephites	Nephite	PROPN	_	_	13	nmod	_	_
 17	,	,	PUNCT	_	_	22	punct	_	_
 18	and	and	CCONJ	_	_	22	cc	_	_
 19	the	the	DET	_	_	20	det	_	_
-20	Nephites	Nephites	PROPN	_	_	22	nsubj	_	_
+20	Nephites	Nephite	PROPN	_	_	22	nsubj	_	_
 21	shall	shall	AUX	_	_	22	aux	_	_
 22	have	have	VERB	_	_	11	conj	_	_
 23	the	the	DET	_	_	24	det	_	_
@@ -33277,7 +33277,7 @@
 28	;	;	PUNCT	_	_	36	punct	_	_
 29	and	and	CCONJ	_	_	36	cc	_	_
 30	the	the	DET	_	_	31	det	_	_
-31	Nephites	Nephites	PROPN	_	_	36	nsubj	_	_
+31	Nephites	Nephite	PROPN	_	_	36	nsubj	_	_
 32	and	and	CCONJ	_	_	34	cc	_	_
 33	the	the	DET	_	_	34	det	_	_
 34	Jews	Jew	PROPN	_	_	31	conj	_	_
@@ -33304,7 +33304,7 @@
 55	words	word	NOUN	_	_	53	obj	_	_
 56	of	of	ADP	_	_	58	case	_	_
 57	the	the	DET	_	_	58	det	_	_
-58	Nephites	Nephites	PROPN	_	_	55	nmod	_	_
+58	Nephites	Nephite	PROPN	_	_	55	nmod	_	_
 59	and	and	CCONJ	_	_	61	cc	_	_
 60	the	the	DET	_	_	61	det	_	_
 61	Jews	Jew	PROPN	_	_	58	conj	_	_
@@ -33433,7 +33433,7 @@
 31	righteous	righteous	ADJ	_	_	26	ccomp	_	_
 32	than	than	SCONJ	_	_	36	mark	_	_
 33	the	the	DET	_	_	34	det	_	_
-34	Gentiles	Gentiles	PROPN	_	_	36	nsubj	_	_
+34	Gentiles	Gentile	PROPN	_	_	36	nsubj	_	_
 35	shall	shall	AUX	_	_	36	aux	_	_
 36	be	be	AUX	_	_	31	advcl	_	_
 37	.	.	PUNCT	_	_	11	punct	_	_
@@ -33469,7 +33469,7 @@
 67	suppose	suppose	VERB	_	_	65	xcomp	_	_
 68	that	that	SCONJ	_	_	73	mark	_	_
 69	the	the	DET	_	_	70	det	_	_
-70	Gentiles	Gentiles	PROPN	_	_	73	nsubj:pass	_	_
+70	Gentiles	Gentile	PROPN	_	_	73	nsubj:pass	_	_
 71	are	be	AUX	_	_	73	aux:pass	_	_
 72	utterly	utterly	ADV	_	_	73	advmod	_	_
 73	destroyed	destroy	VERB	_	_	67	ccomp	_	_
@@ -33489,7 +33489,7 @@
 10	many	many	ADJ	_	_	20	nsubj	_	_
 11	of	of	ADP	_	_	13	case	_	_
 12	the	the	DET	_	_	13	det	_	_
-13	Gentiles	Gentiles	PROPN	_	_	10	nmod	_	_
+13	Gentiles	Gentile	PROPN	_	_	10	nmod	_	_
 14	as	as	SCONJ	_	_	16	mark	_	_
 15	will	will	AUX	_	_	16	aux	_	_
 16	repent	repent	VERB	_	_	10	advcl	_	_
@@ -33559,7 +33559,7 @@
 11	Jews	Jew	PROPN	_	_	6	obl	_	_
 12	and	and	CCONJ	_	_	14	cc	_	_
 13	the	the	DET	_	_	14	det	_	_
-14	Gentiles	Gentiles	PROPN	_	_	11	conj	_	_
+14	Gentiles	Gentile	PROPN	_	_	11	conj	_	_
 15	.	.	PUNCT	_	_	6	punct	_	_
 16	For	for	SCONJ	_	_	46	mark	_	_
 17	after	after	SCONJ	_	_	26	mark	_	_
@@ -33579,7 +33579,7 @@
 31	written	write	VERB	_	_	26	conj	_	_
 32	unto	unto	ADP	_	_	34	case	_	_
 33	the	the	DET	_	_	34	det	_	_
-34	Gentiles	Gentiles	PROPN	_	_	31	obl	_	_
+34	Gentiles	Gentile	PROPN	_	_	31	obl	_	_
 35	,	,	PUNCT	_	_	37	punct	_	_
 36	and	and	CCONJ	_	_	37	cc	_	_
 37	sealed	seal	VERB	_	_	26	conj	_	_
@@ -34473,7 +34473,7 @@
 21	water	water	NOUN	_	_	19	obl	_	_
 22	,	,	PUNCT	_	_	24	punct	_	_
 23	to	to	PART	_	_	24	mark	_	_
-24	fulfil	fulfil	VERB	_	_	19	advcl	_	_
+24	fulfil	fulfill	VERB	_	_	19	advcl	_	_
 25	all	all	DET	_	_	26	det	_	_
 26	righteousness	righteousness	NOUN	_	_	24	obj	_	_
 27	,	,	PUNCT	_	_	28	punct	_	_
@@ -34522,7 +34522,7 @@
 17	of	of	ADP	_	_	18	case	_	_
 18	God	God	PROPN	_	_	16	nmod	_	_
 19	did	do	AUX	_	_	20	aux	_	_
-20	fulfil	fulfil	VERB	_	_	6	ccomp	_	_
+20	fulfil	fulfill	VERB	_	_	6	ccomp	_	_
 21	all	all	DET	_	_	22	det	_	_
 22	righteousness	righteousness	NOUN	_	_	20	obj	_	_
 23	in	in	SCONJ	_	_	25	mark	_	_
@@ -35236,7 +35236,7 @@
 57	,	,	PUNCT	_	_	60	punct	_	_
 58	unto	unto	ADP	_	_	60	case	_	_
 59	the	the	DET	_	_	60	det	_	_
-60	fulfilling	fulfil	NOUN	_	_	44	obl	_	_
+60	fulfilling	fulfilling	NOUN	_	_	44	obl	_	_
 61	of	of	ADP	_	_	63	case	_	_
 62	the	the	DET	_	_	63	det	_	_
 63	promise	promise	NOUN	_	_	60	nmod	_	_
@@ -35999,7 +35999,7 @@
 49	thy	thy	PRON	_	_	50	nmod:poss	_	_
 50	performance	performance	NOUN	_	_	48	obj	_	_
 51	unto	unto	ADP	_	_	52	case	_	_
-52	thee	thee	PRON	_	_	48	obl	_	_
+52	thee	thou	PRON	_	_	48	obl	_	_
 53	,	,	PUNCT	_	_	61	punct	_	_
 54	that	that	SCONJ	_	_	61	mark	_	_
 55	thy	thy	PRON	_	_	56	nmod:poss	_	_
@@ -36405,7 +36405,7 @@
 4	charity	charity	NOUN	_	_	3	obj	_	_
 5	for	for	ADP	_	_	7	case	_	_
 6	the	the	DET	_	_	7	det	_	_
-7	Gentiles	Gentiles	PROPN	_	_	3	obl	_	_
+7	Gentiles	Gentile	PROPN	_	_	3	obl	_	_
 8	.	.	PUNCT	_	_	3	punct	_	_
 9	But	but	CCONJ	_	_	18	cc	_	_
 10	behold	behold	INTJ	_	_	18	discourse	_	_

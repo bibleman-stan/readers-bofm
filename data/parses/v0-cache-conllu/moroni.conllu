@@ -45,7 +45,7 @@
 43	known	know	VERB	_	_	40	xcomp	_	_
 44	to	to	ADP	_	_	46	case	_	_
 45	the	the	DET	_	_	46	det	_	_
-46	Lamanites	Lamanites	PROPN	_	_	43	obl	_	_
+46	Lamanites	Lamanite	PROPN	_	_	43	obl	_	_
 47	lest	lest	SCONJ	_	_	50	mark	_	_
 48	they	they	PRON	_	_	50	nsubj	_	_
 49	should	should	AUX	_	_	50	aux	_	_
@@ -164,7 +164,7 @@
 46	brethren	brother	NOUN	_	_	43	obl	_	_
 47	,	,	PUNCT	_	_	49	punct	_	_
 48	the	the	DET	_	_	49	det	_	_
-49	Lamanites	Lamanites	PROPN	_	_	46	appos	_	_
+49	Lamanites	Lamanite	PROPN	_	_	46	appos	_	_
 50	,	,	PUNCT	_	_	54	punct	_	_
 51	in	in	ADP	_	_	54	case	_	_
 52	some	some	DET	_	_	54	det	_	_
@@ -298,7 +298,7 @@
 11	of	of	ADP	_	_	14	case	_	_
 12	his	his	PRON	_	_	14	nmod:poss	_	_
 13	first	first	ADJ	_	_	14	amod	_	_
-14	appearing	appear	NOUN	_	_	10	nmod	_	_
+14	appearing	appearing	NOUN	_	_	10	nmod	_	_
 15	;	;	PUNCT	_	_	19	punct	_	_
 16	and	and	CCONJ	_	_	19	cc	_	_
 17	the	the	DET	_	_	18	det	_	_
@@ -566,13 +566,13 @@
 7	,	,	PUNCT	_	_	6	punct	_	_
 8	we	we	PRON	_	_	9	nsubj	_	_
 9	ask	ask	VERB	_	_	0	root	_	_
-10	thee	thee	PRON	_	_	9	obj	_	_
+10	thee	thou	PRON	_	_	9	obj	_	_
 11	in	in	ADP	_	_	13	case	_	_
 12	the	the	DET	_	_	13	det	_	_
 13	name	name	NOUN	_	_	9	obl	_	_
 14	of	of	ADP	_	_	16	case	_	_
 15	thy	thy	PRON	_	_	16	nmod:poss	_	_
-16	Son	Son	NOUN	_	_	13	nmod	_	_
+16	Son	son	NOUN	_	_	13	nmod	_	_
 17	,	,	PUNCT	_	_	18	punct	_	_
 18	Jesus	Jesus	PROPN	_	_	16	appos	_	_
 19	Christ	Christ	PROPN	_	_	18	flat	_	_
@@ -610,7 +610,7 @@
 51	and	and	CCONJ	_	_	52	cc	_	_
 52	witness	witness	VERB	_	_	41	conj	_	_
 53	unto	unto	ADP	_	_	54	case	_	_
-54	thee	thee	PRON	_	_	52	obl	_	_
+54	thee	thou	PRON	_	_	52	obl	_	_
 55	,	,	PUNCT	_	_	56	punct	_	_
 56	O	o	INTJ	_	_	57	discourse	_	_
 57	God	God	PROPN	_	_	52	vocative	_	_
@@ -675,7 +675,7 @@
 5	the	the	DET	_	_	6	det	_	_
 6	wine	wine	NOUN	_	_	4	obj	_	_
 7	--	--	PUNCT	_	_	8	punct	_	_
-8	Behold	Behold	INTJ	_	_	11	discourse	_	_
+8	Behold	behold	INTJ	_	_	11	discourse	_	_
 9	,	,	PUNCT	_	_	2	punct	_	_
 10	they	they	PRON	_	_	11	nsubj	_	_
 11	took	take	VERB	_	_	0	root	_	_
@@ -697,7 +697,7 @@
 7	,	,	PUNCT	_	_	6	punct	_	_
 8	we	we	PRON	_	_	9	nsubj	_	_
 9	ask	ask	VERB	_	_	0	root	_	_
-10	thee	thee	PRON	_	_	9	obj	_	_
+10	thee	thou	PRON	_	_	9	obj	_	_
 11	,	,	PUNCT	_	_	14	punct	_	_
 12	in	in	ADP	_	_	14	case	_	_
 13	the	the	DET	_	_	14	det	_	_
@@ -751,7 +751,7 @@
 61	may	may	AUX	_	_	62	aux	_	_
 62	witness	witness	VERB	_	_	42	conj	_	_
 63	unto	unto	ADP	_	_	64	case	_	_
-64	thee	thee	PRON	_	_	62	obl	_	_
+64	thee	thou	PRON	_	_	62	obl	_	_
 65	,	,	PUNCT	_	_	66	punct	_	_
 66	O	o	INTJ	_	_	67	discourse	_	_
 67	God	God	PROPN	_	_	62	vocative	_	_
@@ -1208,7 +1208,7 @@
 13	of	of	ADP	_	_	15	case	_	_
 14	my	my	PRON	_	_	15	nmod:poss	_	_
 15	father	father	NOUN	_	_	12	nmod	_	_
-16	Mormon	mormon	PROPN	_	_	15	appos	_	_
+16	Mormon	Mormon	PROPN	_	_	15	appos	_	_
 17	,	,	PUNCT	_	_	20	punct	_	_
 18	which	which	PRON	_	_	20	obj	_	_
 19	he	he	PRON	_	_	20	nsubj	_	_
@@ -1256,7 +1256,7 @@
 2	now	now	ADV	_	_	7	advmod	_	_
 3	I	I	PRON	_	_	7	nsubj	_	_
 4	,	,	PUNCT	_	_	3	punct	_	_
-5	Mormon	mormon	PROPN	_	_	3	appos	_	_
+5	Mormon	Mormon	PROPN	_	_	3	appos	_	_
 6	,	,	PUNCT	_	_	3	punct	_	_
 7	speak	speak	VERB	_	_	0	root	_	_
 8	unto	unto	ADP	_	_	9	case	_	_
@@ -2175,7 +2175,7 @@
 8	,	,	PUNCT	_	_	11	punct	_	_
 9	being	be	AUX	_	_	11	cop	_	_
 10	from	from	ADP	_	_	11	case	_	_
-11	everlasting	everlast	NOUN	_	_	18	advcl	_	_
+11	everlasting	everlasting	NOUN	_	_	18	advcl	_	_
 12	to	to	ADP	_	_	13	case	_	_
 13	everlasting	everlasting	NOUN	_	_	11	obl	_	_
 14	,	,	PUNCT	_	_	15	punct	_	_
@@ -2624,7 +2624,7 @@
 13	,	,	PUNCT	_	_	16	punct	_	_
 14	and	and	CCONJ	_	_	16	cc	_	_
 15	to	to	PART	_	_	16	mark	_	_
-16	fulfil	fulfil	VERB	_	_	9	conj	_	_
+16	fulfil	fulfill	VERB	_	_	9	conj	_	_
 17	and	and	CCONJ	_	_	19	cc	_	_
 18	to	to	PART	_	_	19	mark	_	_
 19	do	do	VERB	_	_	16	conj	_	_
@@ -3593,7 +3593,7 @@
 3	of	of	ADP	_	_	5	case	_	_
 4	my	my	PRON	_	_	5	nmod:poss	_	_
 5	father	father	NOUN	_	_	2	nmod	_	_
-6	Mormon	mormon	PROPN	_	_	5	appos	_	_
+6	Mormon	Mormon	PROPN	_	_	5	appos	_	_
 7	,	,	PUNCT	_	_	8	punct	_	_
 8	written	write	VERB	_	_	2	acl	_	_
 9	to	to	ADP	_	_	10	case	_	_
@@ -4088,7 +4088,7 @@
 6	repentance	repentance	NOUN	_	_	0	root	_	_
 7	to	to	ADP	_	_	9	case	_	_
 8	the	the	DET	_	_	9	det	_	_
-9	fulfilling	fulfil	VERB	_	_	6	nmod	_	_
+9	fulfilling	fulfill	VERB	_	_	6	nmod	_	_
 10	the	the	DET	_	_	11	det	_	_
 11	commandments	commandment	NOUN	_	_	9	obj	_	_
 12	unto	unto	ADP	_	_	14	case	_	_
@@ -4676,13 +4676,13 @@
 14	faith	faith	NOUN	_	_	12	obl	_	_
 15	unto	unto	ADP	_	_	17	case	_	_
 16	the	the	DET	_	_	17	det	_	_
-17	fulfilling	fulfil	VERB	_	_	12	obl	_	_
+17	fulfilling	fulfill	VERB	_	_	12	obl	_	_
 18	the	the	DET	_	_	19	det	_	_
 19	commandments	commandment	NOUN	_	_	17	obj	_	_
 20	;	;	PUNCT	_	_	26	punct	_	_
 21	and	and	CCONJ	_	_	26	cc	_	_
 22	the	the	DET	_	_	23	det	_	_
-23	fulfilling	fulfil	VERB	_	_	26	csubj	_	_
+23	fulfilling	fulfill	VERB	_	_	26	csubj	_	_
 24	the	the	DET	_	_	25	det	_	_
 25	commandments	commandment	NOUN	_	_	23	obj	_	_
 26	bringeth	bring	VERB	_	_	8	conj	_	_
@@ -4776,7 +4776,7 @@
 17	soon	soon	ADV	_	_	14	advmod	_	_
 18	against	against	ADP	_	_	20	case	_	_
 19	the	the	DET	_	_	20	det	_	_
-20	Lamanites	Lamanites	PROPN	_	_	14	obl	_	_
+20	Lamanites	Lamanite	PROPN	_	_	14	obl	_	_
 21	.	.	PUNCT	_	_	8	punct	_	_
 
 # sent_id = 122
@@ -4794,7 +4794,7 @@
 11	people	people	NOUN	_	_	7	conj	_	_
 12	of	of	ADP	_	_	14	case	_	_
 13	the	the	DET	_	_	14	det	_	_
-14	Nephites	Nephites	PROPN	_	_	11	nmod	_	_
+14	Nephites	Nephite	PROPN	_	_	11	nmod	_	_
 15	,	,	PUNCT	_	_	4	punct	_	_
 16	hath	have	AUX	_	_	17	aux	_	_
 17	proven	prove	VERB	_	_	0	root	_	_
@@ -4891,7 +4891,7 @@
 16	,	,	PUNCT	_	_	19	punct	_	_
 17	unto	unto	ADP	_	_	19	case	_	_
 18	the	the	DET	_	_	19	det	_	_
-19	fulfilling	fulfil	NOUN	_	_	14	obl	_	_
+19	fulfilling	fulfilling	NOUN	_	_	14	obl	_	_
 20	of	of	ADP	_	_	22	case	_	_
 21	the	the	DET	_	_	22	det	_	_
 22	prophecies	prophecy	NOUN	_	_	19	nmod	_	_
@@ -4984,7 +4984,7 @@
 9	battle	battle	NOUN	_	_	6	obj	_	_
 10	with	with	ADP	_	_	12	case	_	_
 11	the	the	DET	_	_	12	det	_	_
-12	Lamanites	Lamanites	PROPN	_	_	9	nmod	_	_
+12	Lamanites	Lamanite	PROPN	_	_	9	nmod	_	_
 13	,	,	PUNCT	_	_	19	punct	_	_
 14	in	in	ADP	_	_	15	case	_	_
 15	which	which	PRON	_	_	19	obl	_	_
@@ -5035,7 +5035,7 @@
 9	fear	fear	VERB	_	_	0	root	_	_
 10	lest	lest	SCONJ	_	_	14	mark	_	_
 11	the	the	DET	_	_	12	det	_	_
-12	Lamanites	Lamanites	PROPN	_	_	14	nsubj	_	_
+12	Lamanites	Lamanite	PROPN	_	_	14	nsubj	_	_
 13	shall	shall	AUX	_	_	14	aux	_	_
 14	destroy	destroy	VERB	_	_	9	ccomp	_	_
 15	this	this	DET	_	_	16	det	_	_
@@ -5256,7 +5256,7 @@
 25	behold	behold	INTJ	_	_	29	discourse	_	_
 26	,	,	PUNCT	_	_	25	punct	_	_
 27	the	the	DET	_	_	28	det	_	_
-28	Lamanites	Lamanites	PROPN	_	_	29	nsubj	_	_
+28	Lamanites	Lamanite	PROPN	_	_	29	nsubj	_	_
 29	have	have	VERB	_	_	4	advcl	_	_
 30	many	many	ADJ	_	_	31	amod	_	_
 31	prisoners	prisoner	NOUN	_	_	29	obj	_	_
@@ -5343,7 +5343,7 @@
 5	abomination	abomination	NOUN	_	_	13	obl	_	_
 6	of	of	ADP	_	_	8	case	_	_
 7	the	the	DET	_	_	8	det	_	_
-8	Lamanites	Lamanites	PROPN	_	_	5	nmod	_	_
+8	Lamanites	Lamanite	PROPN	_	_	5	nmod	_	_
 9	,	,	PUNCT	_	_	5	punct	_	_
 10	it	it	PRON	_	_	13	nsubj	_	_
 11	doth	do	AUX	_	_	13	aux	_	_
@@ -5368,7 +5368,7 @@
 7	daughters	daughter	NOUN	_	_	4	nmod	_	_
 8	of	of	ADP	_	_	10	case	_	_
 9	the	the	DET	_	_	10	det	_	_
-10	Lamanites	Lamanites	PROPN	_	_	7	nmod	_	_
+10	Lamanites	Lamanite	PROPN	_	_	7	nmod	_	_
 11	have	have	AUX	_	_	13	aux	_	_
 12	they	they	PRON	_	_	13	nsubj	_	_
 13	taken	take	VERB	_	_	0	root	_	_
@@ -5611,7 +5611,7 @@
 24	provisions	provision	NOUN	_	_	21	nmod	_	_
 25	which	which	PRON	_	_	30	obj	_	_
 26	the	the	DET	_	_	27	det	_	_
-27	Lamanites	Lamanites	PROPN	_	_	30	nsubj	_	_
+27	Lamanites	Lamanite	PROPN	_	_	30	nsubj	_	_
 28	did	do	AUX	_	_	30	aux	_	_
 29	not	not	PART	_	_	30	advmod	_	_
 30	carry	carry	VERB	_	_	24	acl:relcl	_	_
@@ -5668,7 +5668,7 @@
 13	armies	army	NOUN	_	_	19	nsubj	_	_
 14	of	of	ADP	_	_	16	case	_	_
 15	the	the	DET	_	_	16	det	_	_
-16	Lamanites	Lamanites	PROPN	_	_	13	nmod	_	_
+16	Lamanites	Lamanite	PROPN	_	_	13	nmod	_	_
 17	are	be	AUX	_	_	19	cop	_	_
 18	betwixt	betwixt	ADP	_	_	19	case	_	_
 19	Sherrizah	Sherrizah	PROPN	_	_	9	conj	_	_
@@ -5867,7 +5867,7 @@
 28	that	that	PRON	_	_	27	obj	_	_
 29	of	of	ADP	_	_	31	case	_	_
 30	the	the	DET	_	_	31	det	_	_
-31	Lamanites	Lamanites	PROPN	_	_	28	nmod	_	_
+31	Lamanites	Lamanite	PROPN	_	_	28	nmod	_	_
 32	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 153
@@ -5901,7 +5901,7 @@
 6	,	,	PUNCT	_	_	5	punct	_	_
 7	I	I	PRON	_	_	8	nsubj	_	_
 8	recommend	recommend	VERB	_	_	0	root	_	_
-9	thee	thee	PRON	_	_	8	obj	_	_
+9	thee	thou	PRON	_	_	8	obj	_	_
 10	unto	unto	ADP	_	_	11	case	_	_
 11	God	God	PROPN	_	_	8	obl	_	_
 12	,	,	PUNCT	_	_	15	punct	_	_
@@ -5971,7 +5971,7 @@
 8	like	like	ADP	_	_	11	case	_	_
 9	unto	unto	ADP	_	_	11	case	_	_
 10	the	the	DET	_	_	11	det	_	_
-11	Jaredites	Jaredites	PROPN	_	_	0	root	_	_
+11	Jaredites	Jaredite	PROPN	_	_	0	root	_	_
 12	,	,	PUNCT	_	_	16	punct	_	_
 13	because	because	ADP	_	_	16	case	_	_
 14	of	of	ADP	_	_	13	fixed	_	_
@@ -6011,7 +6011,7 @@
 19	over	over	ADV	_	_	18	advmod	_	_
 20	unto	unto	ADP	_	_	22	case	_	_
 21	the	the	DET	_	_	22	det	_	_
-22	Lamanites	Lamanites	PROPN	_	_	18	obl	_	_
+22	Lamanites	Lamanite	PROPN	_	_	18	obl	_	_
 23	,	,	PUNCT	_	_	29	punct	_	_
 24	and	and	CCONJ	_	_	29	cc	_	_
 25	many	many	ADJ	_	_	26	amod	_	_
@@ -6042,7 +6042,7 @@
 50	and	and	CCONJ	_	_	52	cc	_	_
 51	not	not	PART	_	_	52	advmod	_	_
 52	see	see	VERB	_	_	45	conj	_	_
-53	thee	thee	PRON	_	_	52	obj	_	_
+53	thee	thou	PRON	_	_	52	obj	_	_
 54	;	;	PUNCT	_	_	57	punct	_	_
 55	but	but	CCONJ	_	_	57	cc	_	_
 56	I	I	PRON	_	_	57	nsubj	_	_
@@ -6051,7 +6051,7 @@
 59	I	I	PRON	_	_	61	nsubj	_	_
 60	may	may	AUX	_	_	61	aux	_	_
 61	see	see	VERB	_	_	57	ccomp	_	_
-62	thee	thee	PRON	_	_	61	obj	_	_
+62	thee	thou	PRON	_	_	61	obj	_	_
 63	soon	soon	ADV	_	_	61	advmod	_	_
 64	;	;	PUNCT	_	_	67	punct	_	_
 65	for	for	SCONJ	_	_	67	mark	_	_
@@ -6065,7 +6065,7 @@
 73	deliver	deliver	VERB	_	_	69	acl:relcl	_	_
 74	up	up	ADP	_	_	73	compound:prt	_	_
 75	unto	unto	ADP	_	_	76	case	_	_
-76	thee	thee	PRON	_	_	73	obl	_	_
+76	thee	thou	PRON	_	_	73	obl	_	_
 77	.	.	PUNCT	_	_	11	punct	_	_
 
 # sent_id = 157
@@ -6088,11 +6088,11 @@
 16	have	have	AUX	_	_	17	aux	_	_
 17	written	write	VERB	_	_	13	acl:relcl	_	_
 18	grieve	grieve	VERB	_	_	5	conj	_	_
-19	thee	thee	PRON	_	_	18	obj	_	_
+19	thee	thou	PRON	_	_	18	obj	_	_
 20	,	,	PUNCT	_	_	22	punct	_	_
 21	to	to	PART	_	_	22	mark	_	_
 22	weigh	weigh	VERB	_	_	18	advcl	_	_
-23	thee	thee	PRON	_	_	22	obj	_	_
+23	thee	thou	PRON	_	_	22	obj	_	_
 24	down	down	ADP	_	_	22	compound:prt	_	_
 25	unto	unto	ADP	_	_	26	case	_	_
 26	death	death	NOUN	_	_	22	obl	_	_
@@ -6101,7 +6101,7 @@
 29	may	may	AUX	_	_	31	aux	_	_
 30	Christ	Christ	PROPN	_	_	31	nsubj	_	_
 31	lift	lift	VERB	_	_	5	conj	_	_
-32	thee	thee	PRON	_	_	31	obj	_	_
+32	thee	thou	PRON	_	_	31	obj	_	_
 33	up	up	ADP	_	_	31	compound:prt	_	_
 34	,	,	PUNCT	_	_	38	punct	_	_
 35	and	and	CCONJ	_	_	70	cc	_	_
@@ -6226,7 +6226,7 @@
 18	brethren	brother	NOUN	_	_	15	obl	_	_
 19	,	,	PUNCT	_	_	21	punct	_	_
 20	the	the	DET	_	_	21	det	_	_
-21	Lamanites	Lamanites	PROPN	_	_	18	appos	_	_
+21	Lamanites	Lamanite	PROPN	_	_	18	appos	_	_
 22	;	;	PUNCT	_	_	29	punct	_	_
 23	and	and	CCONJ	_	_	25	cc	_	_
 24	I	I	PRON	_	_	25	nsubj	_	_
@@ -7249,7 +7249,7 @@
 4	things	thing	NOUN	_	_	2	obj	_	_
 5	unto	unto	ADP	_	_	7	case	_	_
 6	the	the	DET	_	_	7	det	_	_
-7	fulfilling	fulfil	NOUN	_	_	2	obl	_	_
+7	fulfilling	fulfilling	NOUN	_	_	2	obl	_	_
 8	of	of	ADP	_	_	10	case	_	_
 9	the	the	DET	_	_	10	det	_	_
 10	prophecies	prophecy	NOUN	_	_	7	nmod	_	_
@@ -7398,7 +7398,7 @@
 54	hath	have	AUX	_	_	55	aux	_	_
 55	made	make	VERB	_	_	47	acl:relcl	_	_
 56	unto	unto	ADP	_	_	57	case	_	_
-57	thee	thee	PRON	_	_	55	obl	_	_
+57	thee	thou	PRON	_	_	55	obl	_	_
 58	,	,	PUNCT	_	_	60	punct	_	_
 59	O	o	INTJ	_	_	60	discourse	_	_
 60	house	house	NOUN	_	_	55	vocative	_	_
@@ -7407,7 +7407,7 @@
 63	,	,	PUNCT	_	_	47	punct	_	_
 64	may	may	AUX	_	_	66	aux	_	_
 65	be	be	AUX	_	_	66	aux:pass	_	_
-66	fulfilled	fulfil	VERB	_	_	28	advcl	_	_
+66	fulfilled	fulfill	VERB	_	_	28	advcl	_	_
 67	.	.	PUNCT	_	_	2	punct	_	_
 
 # sent_id = 193
