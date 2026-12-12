@@ -1485,7 +1485,7 @@
 9	Benjamin	Benjamin	PROPN	_	_	12	nsubj	_	_
 10	could	could	AUX	_	_	12	aux	_	_
 11	not	not	PART	_	_	12	advmod	_	_
-12	teach	teach	VERB	_	_	6	ccomp	_	_
+12	teach	teach	VERB	_	_	6	advcl	_	_
 13	them	they	PRON	_	_	12	obj	_	_
 14	all	all	DET	_	_	13	det	_	_
 15	within	within	ADP	_	_	17	case	_	_
@@ -26088,12 +26088,12 @@
 8	in	in	ADP	_	_	10	case	_	_
 9	a	a	DET	_	_	10	det	_	_
 10	body	body	NOUN	_	_	6	obl	_	_
-11	as	as	ADV	_	_	12	advmod	_	_
-12	much	much	ADJ	_	_	6	advmod	_	_
-13	as	as	SCONJ	_	_	16	mark	_	_
+11	as	as	ADV	_	_	16	mark	_	_
+12	much	much	ADJ	_	_	11	fixed	_	_
+13	as	as	SCONJ	_	_	11	fixed	_	_
 14	it	it	PRON	_	_	16	nsubj	_	_
 15	was	be	AUX	_	_	16	cop	_	_
-16	possible	possible	ADJ	_	_	12	advcl	_	_
+16	possible	possible	ADJ	_	_	6	advcl	_	_
 17	,	,	PUNCT	_	_	19	punct	_	_
 18	and	and	CCONJ	_	_	19	cc	_	_
 19	secured	secure	VERB	_	_	6	conj	_	_

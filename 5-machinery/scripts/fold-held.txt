@@ -1,0 +1,2 @@
+# UD parse folds (2026-12-12): verses whose fold moves a published line the lenses rejected stay at published lines; reason and exit in held-lines.json
+mormon 2:21  # JD_PURPOSE_FIRES_ON_SISTER_CLAUSE_LINE

@@ -16960,6 +16960,14 @@
     "And now I say unto you",
     "that the time shall come that the salvation of the Lord shall be declared to every nation, kindred, tongue, and people."
    ]
+  },
+  "mormon 2:21": {
+   "reason": "JD_PURPOSE_FIRES_ON_SISTER_CLAUSE_LINE: the UD fold (as much as -> mark+fixed) moves the break to before 'as much as' and joins the purpose clause onto that line; the m122 ceiling is measured on the line the join makes, not on the purpose clause's own main clause (atu-method 2026-12-12, REJECT). Held at published lines. Exit: the class fix after the cleanup, probed firing, reach run, both lenses",
+   "lines": [
+    "And it came to pass that we did fortify the city of Shem,",
+    "and we did gather in our people as much as it were possible,",
+    "that perhaps we might save them from destruction."
+   ]
   }
  }
 }
