@@ -446,8 +446,79 @@ def example_pool(ot):
                 ans = example_answer(S, q)
                 pool[(q["class"], q["gold"] if q["class"] != "C6b" else ("W" if q["gold"] == "W" else ("near" if q["gold"] == q["nearest"] else "far")))].append(
                     {"key": q.get("rel_word") or q.get("gw") or q.get("shape", ""), "gov": q.get("gov", ""), "len": q["hi"] - q["lo"] + 1,
-                     "sentence": q["text"], "answer": ans, "sid": sid_of(g), "head": q["head"]})
+                     "sentence": q["text"], "answer": ans, "sid": sid_of(g), "head": q["head"],
+                     "fam": family(g["_f"]), "bk": book_chapter(g)})
     return pool
+
+
+def book_chapter(g):
+    """(book code, chapter) from the sentence id, e.g. 'AUTHOLD-1611-E2-H,2,1G.151' -> ('1G', '2'). The id's last number is a
+    running sentence count, not a verse, so a verse has no key of its own: the same verse in the AV and in Tyndale is told
+    by text (dedupe_pool)."""
+    m = re.search(r",(\d+),(\w+)\.\d+$", g["units"][0]["sid"])
+    return (m.group(2), m.group(1)) if m else None
+
+
+# ------------------------------------------------------------------ the pool: one copy of each verse, none of a calibration verse
+def _runs(sentence, n=None):
+    """The n-word runs (default LEAK_RUN) of a sentence, lower-cased and punctuation-stripped."""
+    n = n or LEAK_RUN
+    w = _lw(sentence)
+    return {tuple(w[i:i + n]) for i in range(len(w) - n + 1)}
+
+
+def _dup_sig(sentence):
+    """What two copies of one verse share: the LEAK_RUN-word windows around the bracketed word; a sentence shorter than that is
+    compared whole."""
+    g = _grams(sentence)
+    if g:
+        return g
+    w = tuple(_lw(sentence))
+    return {w} if w else set()
+
+
+def dedupe_pool(pool):
+    """One copy of each verse. The AV and Tyndale give the same verse twice; the sentence ids carry book and chapter but no verse,
+    so two pool examples are the same verse when they are of one class and one book and chapter, have the same bracketed word, and share
+    a window around it (_dup_sig), one from each translation. The AV copy stays; the Tyndale copy goes. -> (pool, stats)"""
+    flat = [(k, e) for k, v in sorted(pool.items()) for e in v]
+    groups = defaultdict(list)
+    for n, (k, e) in enumerate(flat):
+        groups[(k[0], e["bk"], _bracket(e["sentence"]))].append(n)
+    drop, differ = set(), 0
+    for ids in groups.values():
+        av = [n for n in ids if flat[n][1]["fam"] == "av"]
+        for n in ids:
+            k, e = flat[n]
+            if e["fam"] == "av" or e["bk"] is None:
+                continue
+            sig = _dup_sig(e["sentence"])
+            twins = [m for m in av if sig & _dup_sig(flat[m][1]["sentence"])]
+            if twins:
+                drop.add(n)
+                differ += any(example_label(k[0], flat[m][1]["answer"]) != example_label(k[0], e["answer"]) for m in twins)
+    out = defaultdict(list)
+    for n, (k, e) in enumerate(flat):
+        if n not in drop:
+            out[k].append(e)
+    return out, {"before": len(flat), "dropped": len(drop), "dropped_with_other_answer": differ,
+                 "no_book_chapter": sum(1 for k, e in flat if e["bk"] is None)}
+
+
+def drop_calibration_overlap(pool, cal_texts):
+    """No example shares a LEAK_RUN-word run with a calibration sentence (the same verse in the other translation, or a repeated
+    passage). -> (pool, number dropped)"""
+    cal = set()
+    for t in cal_texts:
+        cal |= _runs(t)
+    out, n = defaultdict(list), 0
+    for k, v in pool.items():
+        for e in v:
+            if _runs(e["sentence"]) & cal:
+                n += 1
+            else:
+                out[k].append(e)
+    return out, n
 
 
 def example_answer(S, q):
@@ -477,15 +548,23 @@ def pick_examples(q, pool, rnd, exclude_sid=()):
         groups, per = ["purpose", "complement"], 2
     key = q.get("rel_word") or q.get("gw") or q.get("shape", "")
     L = q["hi"] - q["lo"] + 1
+    own = _runs(q["text"])
+    clean = lambda e: e["sid"] not in exclude_sid and not (_runs(e["sentence"]) & own)   # never an example the reader could copy from
     chosen = []
     for gname in groups:
-        cand = [e for e in pool.get((c, gname), []) if e["sid"] not in exclude_sid]
+        cand = [e for e in pool.get((c, gname), []) if clean(e)]
         cand.sort(key=lambda e: -(3 * (e["key"] == key) + 2 * (e["gov"] == q.get("gov")) - abs(e["len"] - L) / 10) + rnd.random() * 0.01)
-        chosen += cand[:per]
+        take = []
+        for e in cand:                                  # best first; never one that contradicts an example already chosen
+            if len(take) < per and not any(find_conflicts([(c, e["sentence"], e["answer"]), (c, x["sentence"], x["answer"])]) for x in chosen + take):
+                take.append(e)
+        chosen += take
     if c == "C6b" and len(chosen) < 4:
-        rest = [e for g2 in ("near", "far") for e in pool.get((c, g2), []) if e not in chosen]
+        rest = [e for g2 in ("near", "far") for e in pool.get((c, g2), []) if e not in chosen and clean(e)]
         rnd.shuffle(rest)
-        chosen += rest[:4 - len(chosen)]
+        for e in rest:
+            if len(chosen) < 4 and not any(find_conflicts([(c, e["sentence"], e["answer"]), (c, x["sentence"], x["answer"])]) for x in chosen):
+                chosen.append(e)
     rnd.shuffle(chosen)
     return [{"sentence": e["sentence"], "answer": e["answer"]} for e in chosen]
 
@@ -742,7 +821,12 @@ def prepare(out, classes, dry, parse_live=True, tags="stanza", views_dir=None):
     test_sids = {sid_of(g) for g in nt + e2}
     cal_sids = {q["ref"] for qs in cal.values() for q in qs}
     assert not cal_sids & test_sids, "calibration: a calibration sentence is in the test set"
+    dedupe_calibrate()
     pool = example_pool([g for g in ot if sid_of(g) not in cal_sids])
+    pool, pst = dedupe_pool(pool)
+    pool, ncal = drop_calibration_overlap(pool, [q["text"] for qs in cal.values() for q in qs])
+    print(f"example pool: {pst['before']} examples; one copy of each verse: {pst['dropped']} Tyndale twins dropped ({pst['dropped_with_other_answer']} with another answer than the AV's); "
+          f"{ncal} dropped for sharing a {LEAK_RUN}-word run with a calibration sentence; {sum(len(v) for v in pool.values())} left")
     rnd = random.Random(SEED)
     print("example pool (class, answer): " + ", ".join(f"{k[0]}/{k[1]} {len(v)}" for k, v in sorted(pool.items())))
     views = stanza_views(nt + e2, parse_live, tags) if tags == "gold" else load_views(views_dir or (out / "views"), nt + e2)
@@ -804,9 +888,10 @@ def prepare(out, classes, dry, parse_live=True, tags="stanza", views_dir=None):
     out.mkdir(parents=True, exist_ok=True)
     (out / ("counts-PROVISIONAL-gold-tags.txt" if tags == "gold" else "counts.txt")).write_text(text, encoding="utf-8")
     if dry:
+        print(leak_gate(allq, out.name))
+        print(conflict_gate(allq, pool, out))
         return
-    (out / "batches").mkdir(exist_ok=True); (out / "answers").mkdir(exist_ok=True); (out / "prompts").mkdir(exist_ok=True)
-    final, launch = [], []
+    final, launch, pending = [], [], []
     for cls in classes:
         subs = sorted({q["class"] for q in allq if q["class"].startswith(cls)})
         for sub in subs:
@@ -831,10 +916,16 @@ def prepare(out, classes, dry, parse_live=True, tags="stanza", views_dir=None):
                 rnd.shuffle(chunk)
                 for q in chunk:
                     q["batch"] = bid
-                (out / "batches" / f"{bid}.json").write_text(json.dumps([reader_view(q) for q in chunk], indent=1, ensure_ascii=False), encoding="utf-8")
+                pending.append((bid, json.dumps([reader_view(q) for q in chunk], indent=1, ensure_ascii=False)))
                 for r in ("R1", "R2"):
-                    write_prompt(out, r, bid)
                     launch.append(f"{r} {bid}")
+    print(leak_gate(final, out.name))            # fails the build before any file is written
+    print(conflict_gate(final, pool, out))
+    (out / "batches").mkdir(exist_ok=True); (out / "answers").mkdir(exist_ok=True); (out / "prompts").mkdir(exist_ok=True)
+    for bid, body in pending:
+        (out / "batches" / f"{bid}.json").write_text(body, encoding="utf-8")
+        for r in ("R1", "R2"):
+            write_prompt(out, r, bid)
     for q in final:
         q.pop("_S", None)
         if tags == "gold":
@@ -890,13 +981,8 @@ def leak_check(q):
     worked examples (the reader could copy the answer). Fails closed: a question without its text or examples stops scoring."""
     if not isinstance(q.get("text"), str) or not isinstance(q.get("examples"), list):
         raise CalibrationError(f"question {q.get('id')} has no sentence or no examples: the overlap check cannot run; refusing to score")
-    w = _lw(q["text"])
-    grams = {tuple(w[i:i + LEAK_RUN]) for i in range(len(w) - LEAK_RUN + 1)}
-    for e in q["examples"]:
-        ew = _lw(e["sentence"])
-        if any(tuple(ew[i:i + LEAK_RUN]) in grams for i in range(len(ew) - LEAK_RUN + 1)):
-            return True
-    return False
+    grams = _runs(q["text"])
+    return any(_runs(e["sentence"]) & grams for e in q["examples"])
 
 
 def leak_calibrate():
@@ -1145,6 +1231,93 @@ def conflicts_calibrate():
     assert not find_conflicts([("C5", "then began men to [call] upon the name of the Lord", pb), ("C5", av, pa)]), "calibration: unrelated sentences were flagged"
 
 
+# ------------------------------------------------------------------ the build's own checks: dedupe, leaks (fail), conflicts (flag)
+class BuildError(Exception):
+    pass
+
+
+def _iid(q):
+    return q.get("id") or f"{q.get('ref')}|{q.get('head')}"
+
+
+_AV = "and the LORD God took the man and put him into the garden of Eden to [dress] it and to keep it"
+_TY = "and the Lord God took Adam and put him in the garden of Eden to [dress] it and to keep it"
+_PA, _PB = "A, the purpose of the governing word", "B, a complement: what the governing word requires"
+
+
+def _pe(sentence, answer, fam, bk=("1G", "2")):
+    return {"sentence": sentence, "answer": answer, "fam": fam, "bk": bk, "sid": f"{fam}:{sentence[:12]}", "key": "to", "gov": "", "len": 3, "head": 1}
+
+
+def dedupe_calibrate():
+    """Known-good: the same verse in the AV and in Tyndale (Gen 2:15, with a different answer on each) leaves one copy, the AV's.
+    Known-bad, must stay: a Tyndale example with no AV twin; the same text in another chapter; another bracketed word; two examples of one
+    translation; an example of another class."""
+    pool = defaultdict(list, {("C5", "purpose"): [_pe(_AV, _PA, "av")], ("C5", "complement"): [_pe(_TY, _PB, "tynd")]})
+    out, st = dedupe_pool(pool)
+    kept = [(k, e["fam"]) for k, v in out.items() for e in v]
+    assert kept == [(("C5", "purpose"), "av")] and st["dropped"] == 1 and st["dropped_with_other_answer"] == 1, f"calibration: the Gen 2:15 AV / Tyndale pair was not reduced to the AV copy: {kept} {st}"
+    lone = defaultdict(list, {("C5", "purpose"): [_pe(_TY, _PA, "tynd")]})
+    assert dedupe_pool(lone)[1]["dropped"] == 0, "calibration: a Tyndale example with no AV twin was dropped"
+    other_ch = defaultdict(list, {("C5", "purpose"): [_pe(_AV, _PA, "av")], ("C5", "complement"): [_pe(_TY, _PA, "tynd", ("1G", "3"))]})
+    assert dedupe_pool(other_ch)[1]["dropped"] == 0, "calibration: the same text in another chapter was merged"
+    other_w = defaultdict(list, {("C5", "purpose"): [_pe(_AV, _PA, "av")], ("C5", "complement"): [_pe(_TY.replace("[dress]", "dress").replace("keep", "[keep]"), _PA, "tynd")]})
+    assert dedupe_pool(other_w)[1]["dropped"] == 0, "calibration: a different bracketed word was merged"
+    same_tr = defaultdict(list, {("C5", "purpose"): [_pe(_AV, _PA, "av"), _pe(_AV.replace("into", "in"), _PA, "av")]})
+    assert dedupe_pool(same_tr)[1]["dropped"] == 0, "calibration: two examples of one translation were merged"
+    other_c = defaultdict(list, {("C5", "purpose"): [_pe(_AV, _PA, "av")], ("C7", "describes"): [_pe(_TY, "A, it describes", "tynd")]})
+    assert dedupe_pool(other_c)[1]["dropped"] == 0, "calibration: examples of two classes were merged"
+    # the calibration-verse filter: the Tyndale twin of a calibration sentence goes; an unrelated example stays
+    p2 = defaultdict(list, {("C5", "purpose"): [_pe(_TY, _PA, "tynd"), _pe("then began men to [call] upon the name of the Lord", _PB, "av", ("1G", "4"))]})
+    out2, n2 = drop_calibration_overlap(p2, [_AV])
+    assert n2 == 1 and [e["fam"] for v in out2.values() for e in v] == ["av"], "calibration: the calibration verse's other-translation twin was not dropped alone"
+
+
+_PLANT_LEAK = {"id": "PLANTED-LEAK", "ref": "x", "head": 1, "set": "cal", "text": _AV,
+               "examples": [{"sentence": _TY, "answer": _PA}, {"sentence": "then began men to [call] upon the name of the Lord", "answer": _PB}]}
+_PLANT_CONFLICT = {"id": "PLANTED-CONFLICT", "ref": "x", "head": 2, "set": "nt", "class": "C5", "text": "nothing in common here at all",
+                   "examples": [{"sentence": _AV, "answer": _PA}, {"sentence": _TY, "answer": _PB}]}
+
+
+def leak_gate(items, label):
+    """FAILS THE BUILD (BuildError) if any item's own sentence shares a LEAK_RUN-word run with one of its worked examples; a
+    calibration item is named as such. A checker that fails its calibration refuses to report. A zero is only reported after the check
+    has found a planted leak in the same call."""
+    leak_calibrate()
+    flagged = {_iid(q) for q in list(items) + [_PLANT_LEAK] if leak_check(q)}
+    if "PLANTED-LEAK" not in flagged:
+        raise BuildError("leak check: the planted leak was not found; refusing to report")
+    bad = [q for q in items if _iid(q) in flagged]
+    if bad:
+        raise BuildError(f"LEAK CHECK FAILED on {label}: {sum(q['set'] == 'cal' for q in bad)} calibration and {sum(q['set'] != 'cal' for q in bad)} real "
+                         f"item(s) share a {LEAK_RUN}-word run with a worked example: " + ", ".join(_iid(q) for q in bad))
+    return f"leak check on {label}: 0 of {len(items)} items share a {LEAK_RUN}-word run with a worked example (planted leak found in the same run)"
+
+
+def item_conflicts(items):
+    """The items whose own worked examples hold a conflicting pair (same bracketed word, shared window, different answers)."""
+    return [q for q in items if find_conflicts([(q["class"], e["sentence"], e["answer"]) for e in q["examples"]])]
+
+
+def conflict_gate(items, pool, out=None):
+    """FLAGS (does not fail): conflicting pairs inside the pool, and the items whose own examples hold one. Calibrated first; a
+    zero is reported only after the planted conflicting item was found in the same call. Writes example-checks.txt to out."""
+    conflicts_calibrate()
+    if _iid(_PLANT_CONFLICT) not in {_iid(q) for q in item_conflicts(list(items) + [_PLANT_CONFLICT])}:
+        raise BuildError("conflict check: the planted conflicting item was not found; refusing to report")
+    pp = find_conflicts([(k[0], e["sentence"], e["answer"]) for k, v in pool.items() for e in v])
+    held = item_conflicts(items)
+    msg = (f"conflict check: {len(pp)} conflicting pairs in the pool; {len(held)} of {len(items)} items hold such a pair "
+           f"({sum(q['set'] == 'cal' for q in held)} calibration, {sum(q['set'] != 'cal' for q in held)} real)" + (" (planted conflict found in the same run)" if not held else ""))
+    if out is not None:
+        L = [msg, "", "items: " + (", ".join(_iid(q) for q in held) or "none"), "", "pool pairs:"]
+        for c, s1, a1, s2, a2 in pp:
+            L += [f"- {c}: `{s1}` -> {a1.split(',')[0]}", f"  vs `{s2}` -> {a2.split(',')[0]}"]
+        Path(out).mkdir(parents=True, exist_ok=True)
+        (Path(out) / "example-checks.txt").write_text("\n".join(L), encoding="utf-8")
+    return msg
+
+
 def conflicts_report(runs):
     """Read-only. For each run folder: every pair of worked examples shipped to readers that conflict, every question whose own
     examples hold such a pair, and every question whose sentence overlaps an example with a different answer. Writes <run>/conflicts.md."""
@@ -1332,6 +1505,15 @@ def selftest():
         print("a partial set of chunks is refused:", e)
     else:
         raise AssertionError("selftest FAILED: load_views accepted missing chunks")
+    dedupe_calibrate()
+    print("example pool: the Gen 2:15 AV / Tyndale pair reduced to the AV copy; twin-less, other-chapter, other-word, same-translation, other-class and calibration-unrelated examples kept")
+    try:
+        leak_gate([dict(_PLANT_LEAK)], "selftest")
+    except BuildError:
+        print("leak gate: a planted calibration leak FAILS the build")
+    else:
+        raise AssertionError("selftest FAILED: the leak gate passed a planted leak")
+    print(leak_gate([dict(q, id=f"ok{i}") for i, q in enumerate([_PLANT_CONFLICT])], "selftest clean item"))
     conflicts_calibrate()
     print("conflicting examples: the Gen 2:15 pair found, identical sentence with identical answer not flagged")
     print("selftest passed")
