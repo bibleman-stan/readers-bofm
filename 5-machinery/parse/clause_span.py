@@ -30,7 +30,8 @@ is not in that subtree. Each gap token is tested on its OWN relation and on the 
   - otherwise it is matrix material inside a discontinuous span and is exempt. Vocative and discourse are exempt ONLY when their head is the
     governor or one of its ancestors.
 The relativizer is the token the caller names; rel_index may be None for a call that has none (a purpose / complement question): a relative
-call with no relativizer is unchecked.
+call with no relativizer is unchecked. A None relativizer also switches off free-or-fused and rel-adverb detection: the caller owns passing the
+relativizer on a free-relative or where-relative call.
 
 Rows: a list of dicts {"id", "head", "deprel", "upos"} (id 1..n, head 0 = root). rows_from_toks() adapts the parse's Tok objects: it drops
 multiword-token ranges and empty nodes, and a head of "_" becomes a non-integer head, so the check returns unchecked:input-type.
@@ -83,7 +84,7 @@ def rows_from_toks(toks):
             continue
         i = t.id
         if isinstance(i, str):
-            if not i.isdigit():
+            if not (i.isascii() and i.isdigit()):
                 continue
             i = int(i)
         elif not isinstance(i, int) or isinstance(i, bool):
@@ -92,7 +93,7 @@ def rows_from_toks(toks):
         if h is None:
             h = 0
         elif isinstance(h, str):
-            h = int(h) if h.isdigit() else "_"
+            h = int(h) if (h.isascii() and h.isdigit()) else "_"
         rows.append({"id": i, "head": h, "deprel": t.deprel or "", "upos": t.upos or ""})
     return rows
 
@@ -531,6 +532,69 @@ plantf("rows_from_toks: a multiword-token range and an empty node are dropped",
                                 _Tok(id="3", head="4", deprel="nsubj", upos="PRON"), _Tok(id="4", head="2", deprel="acl:relcl", upos="VERB")]), 4, 3), OK)
 
 
+# --- the second independent audit's tree killers and input cases, promoted to plants
+_b4 = lambda gu="NOUN", gd="obj": _L(("VERB", 0, "root"), (gu, 1, gd), ("PRON", 4, "nsubj"), ("VERB", 2, "acl:relcl"))
+plant("K-c08 the clause head is token 1 (the governor follows it)", _L(("VERB", 2, "acl:relcl"), ("NOUN", 0, "root"), ("PRON", 1, "nsubj")), 1, 3, WH)
+plant("K-c19 a head of -1 is out of range", _L(("DET", -1, "det"), ("NOUN", 0, "root"), ("PRON", 4, "nsubj"), ("VERB", 2, "acl:relcl")), 4, 3, UC)
+_t = _b4(); _t[2] = ("PRON", 4, "advmod")
+plant("K-c43a a PRON relativizer with deprel advmod is not an adverb", _t, 4, 3, OK)
+_t = _b4(); _t[2] = ("ADV", 4, "obl")
+plant("K-c43b an ADV relativizer with deprel obl is an adverb", _t, 4, 3, RADV)
+_t = _b4(); _t[2] = ("PART", 4, "nsubj")
+plant("K-c45 a PART relativizer is not an adverb", _t, 4, 3, OK)
+plant("K-c78 a non-relative call whose relativizer lies outside the clause, a gap chain off the root",
+      _L(("PART", 0, "root"), ("ADP", 4, "root"), ("PUNCT", 1, "amod"), ("NOUN", 0, "acl:relcl")), 1, 2, DANG)
+plant("K-c86 the relativizer is a matrix token inside the hull, not in the subtree",
+      _L(("DET", 2, "det"), ("NOUN", 6, "nsubj"), ("PRON", 5, "nsubj"), ("PRON", 6, "advmod"), ("VERB", 2, "acl:relcl"), ("VERB", 0, "root"),
+         ("PRON", 6, "obj")), 5, 4, NR)
+plant("K-c120 the governor's own nominal modifier and an outside adverb in the stretch",
+      _L(("VERB", 0, "root"), ("NOUN", 1, "obj"), ("NOUN", 2, "nmod"), ("ADV", 1, "advmod"), ("PRON", 6, "nsubj"), ("VERB", 2, "acl:relcl")), 6, 5, EXT)
+plant("K-o09 a verb governor with a stranger in the stretch is wrong_head, not extraposed",
+      _L(("VERB", 0, "root"), ("VERB", 1, "obj"), ("ADV", 1, "advmod"), ("PRON", 5, "nsubj"), ("VERB", 2, "acl:relcl")), 5, 4, WH)
+plant("K-c139 an AUX governor is not a nominal", _b4("AUX", "obj"), 4, 3, WH)
+_t = _L(("DET", 2, "det"), ("NOUN", 0, "root"), ("PRON", 4, "nsubj"), ("ADV", 2, "acl:relcl"))
+plant("K-c140 a relativizer equal to the clause head, upos ADV: unchecked before the adverb test", _t, 4, 4, "unchecked:relativizer-is-clause-head")
+_t = _L(("DET", 2, "det"), ("ADV", 0, "root"), ("PRON", 4, "nsubj"), ("VERB", 2, "acl:relcl"))
+plant("K-o04 a relativizer equal to the governor, upos ADV: unchecked before the adverb test", _t, 4, 2, UG)
+plantf("K-o01 ids not contiguous and the clause head out of range: the ids test comes first",
+       lambda: ([{"id": 1, "head": 2, "deprel": "det", "upos": "DET"}, {"id": 2, "head": 0, "deprel": "root", "upos": "NOUN"},
+                 {"id": 5, "head": 2, "deprel": "obj", "upos": "NOUN"}], 99, 1), UI)
+plant("K-o08 the clause head out of range and a head cycle: the range test comes first",
+      _L(("DET", 2, "det"), ("NOUN", 3, "root"), ("PRON", 2, "nsubj"), ("VERB", 2, "acl:relcl")), 99, 3, UR)
+plant("K-d24 a non-relative call whose governor is an appositive inside the clause's own hull is flagged",
+      _L(("PRON", 3, "nsubj"), ("NOUN", 4, "appos"), ("VERB", 2, "ccomp"), ("VERB", 0, "root")), 3, 1, DANG)
+# _well_typed: a row lacking only one key, a list row holding the key names
+for _key in ("id", "head", "deprel"):
+    plantf(f"input: a row lacking only '{_key}'", _with(lambda S, _key=_key: S[0].__delitem__(_key)), UT)
+plantf("input: a list row holding the four key names", _with(lambda S: S.__setitem__(0, ["id", "head", "deprel", "upos"])), UT)
+# rows_from_toks: each attribute missing singly, odd ids and heads, non-ASCII digits
+_gt = lambda: [_Tok(id=1, head=2, deprel="det", upos="DET"), _Tok(id=2, head=0, deprel="root", upos="NOUN"),
+               _Tok(id=3, head=4, deprel="nsubj", upos="PRON"), _Tok(id=4, head=2, deprel="acl:relcl", upos="VERB")]
+
+
+def _tk(f, want_drop=None):
+    def b():
+        g = _gt()
+        r = f(g)
+        return rows_from_toks(g if r is None else r), 4, 3
+    return b
+
+
+for _a in ("id", "head", "deprel", "upos"):
+    plantf(f"rows_from_toks: the first token lacks only '{_a}'", _tk(lambda g, _a=_a: g[0].__dict__.pop(_a) and None), UT)
+for _lab, _v in (("True", True), ("None", None), ("1.5", 1.5)):
+    plantf(f"rows_from_toks: an extra token with id {_lab} is dropped", _tk(lambda g, _v=_v: g.append(_Tok(id=_v, head=2, deprel="det", upos="DET"))), OK)
+plantf("rows_from_toks: a head of None is the root", _tk(lambda g: setattr(g[1], "head", None)), OK)
+plantf("rows_from_toks: a deprel of None becomes empty", _tk(lambda g: setattr(g[0], "deprel", None)), OK)
+plantf("rows_from_toks: a upos of None on the governor becomes empty: not a nominal", _tk(lambda g: setattr(g[1], "upos", None)), WH)
+plantf("rows_from_toks: a deprel of None on the governor stays checkable", _tk(lambda g: setattr(g[1], "deprel", None)), OK)
+plantf("rows_from_toks: string ids and heads are read, the verb governor is flagged",
+       _tk(lambda g: [_Tok(id=str(t.id), head=str(t.head), deprel=t.deprel, upos="VERB" if t.id == 2 else t.upos) for t in g]), WH)
+for _lab, _s in (("superscript two", "²"), ("circled one", "①"), ("one half", "½")):
+    plantf(f"rows_from_toks: an extra token with the non-ASCII id '{_lab}' is dropped", _tk(lambda g, _s=_s: g.append(_Tok(id=_s, head="2", deprel="det", upos="DET"))), OK)
+    plantf(f"rows_from_toks: the non-ASCII head '{_lab}' is unchecked, never an exception", _tk(lambda g, _s=_s: setattr(g[0], "head", _s)), UT)
+
+
 # ---------------------------------------------------------------- calibration
 def _run(p):
     try:
@@ -585,27 +649,56 @@ def _expect_refusal(label, needle, **kw):
         calibrate(**kw)
     except AssertionError as e:
         assert needle in str(e), f"calibrate self-test ({label}): refused for another reason: {str(e)[:120]}"
-        return
+        return 1
     finally:
         for k, v in saved.items():
             globals()[k] = v
     raise AssertionError(f"calibrate self-test ({label}): a planted defect was not refused")
 
 
+def _mixed_rows_exact():
+    """rows_from_toks on a mixed input equals this list exactly (a range, an empty node, a missing attribute, a None head, a "_" head, True)"""
+    got = rows_from_toks([_Tok(id=1, head=2, deprel="det", upos="DET"), _Tok(id="2", head=None, deprel=None, upos=None), _Tok(id="3-4", head="_", deprel="_", upos="_"),
+                          _Tok(id="3.1", head="_", deprel="_", upos="_"), _Tok(id=True, head=1, deprel="x", upos="X"), _Tok(id=5), _Tok(id="6", head="_", deprel="d", upos="u")])
+    want = [{"id": 1, "head": 2, "deprel": "det", "upos": "DET"}, {"id": 2, "head": 0, "deprel": "", "upos": ""},
+            {"id": None, "head": None, "deprel": None, "upos": None}, {"id": 6, "head": "_", "deprel": "d", "upos": "u"}]
+    assert got == want, "clause_span calibration: rows_from_toks changed on a mixed input"
+
+
 def _meta():
+    _mixed_rows_exact()
     clean = [p for p in PLANTS if p[0].startswith("clean relative")][0]
-    _expect_refusal("a plant with a wrong expectation", "(plants)", plants=PLANTS + [("wrong", clean[1], "extraposed", ())])
-    _expect_refusal("a mutation no plant is named to kill", "no plant is named", plants=[p for p in PLANTS if "flip:input_type" not in p[3]])
-    _expect_refusal("a set element no plant is named to kill", "no plant is named", plants=[p for p in PLANTS if "drop:NOMINAL:PROPN" not in p[3]])
-    _expect_refusal("a kill claim that changes nothing", "did not change", plants=PLANTS + [("idle", clean[1], OK, ("flip:far",))])
-    _expect_refusal("a kill claim naming no mutation", "name no mutation", plants=PLANTS + [("ghost", clean[1], OK, ("flip:no_such_condition",))])
+    n = _expect_refusal("a plant with a wrong expectation", "(plants)", plants=PLANTS + [("wrong", clean[1], "extraposed", ())])
+    n += _expect_refusal("a mutation no plant is named to kill", "to kill: ['flip:input_type']", plants=[p for p in PLANTS if "flip:input_type" not in p[3]])
+    n += _expect_refusal("a set element no plant is named to kill", "to kill: ['drop:NOMINAL:PROPN']", plants=[p for p in PLANTS if "drop:NOMINAL:PROPN" not in p[3]])
+    n += _expect_refusal("a kill claim that changes nothing", "did not change", plants=PLANTS + [("idle", clean[1], OK, ("flip:far",))])
+    n += _expect_refusal("a kill claim naming no mutation", "name no mutation", plants=PLANTS + [("ghost", clean[1], OK, ("flip:no_such_condition",))])
+    try:                                                   # the refusal test itself must refuse a calibration that does NOT raise
+        _expect_refusal("nothing wrong", "x", plants=PLANTS)
+    except AssertionError as e:
+        assert "was not refused" in str(e), "clause_span calibration: the refusal test failed for another reason"
+        n += 1
+    else:
+        raise AssertionError("clause_span calibration: the refusal test accepted a calibration that did not refuse")
+    _DROP.add(("SENT_RELS", "advcl"))                      # m() drops one element of one set, not the element everywhere
+    try:
+        assert m("CLAUSE_RELS", "advcl") and not m("SENT_RELS", "advcl"), "clause_span calibration: m() dropped an element from another set"
+        n += 1
+    finally:
+        _DROP.clear()
     SETS["NOMINAL"].add("X")
     try:
-        _expect_refusal("a set element added", "frozen snapshot")
+        n += _expect_refusal("a set element added", "frozen snapshot")
     finally:
         SETS["NOMINAL"].discard("X")
-    _expect_refusal("FAR moved", "FAR is pinned", setglobs={"FAR": 7}, globs=["FAR"])
+    n += _expect_refusal("FAR moved", "FAR is pinned", setglobs={"FAR": 7}, globs=["FAR"])
+    return n
 
 
 NPLANTS, NMUTATIONS = calibrate()
-_meta()
+assert NPLANTS == len(PLANTS) and NMUTATIONS > 0, "clause_span calibration: calibrate() returned a count that is not the plants"
+NMETA = _meta()
+assert NMETA == 9, "clause_span calibration: the self-test did not run every check"
+# the self-test restores what it perturbed: confirm it did, so a dropped restore cannot leave the module altered
+assert FAR == 6 and {k: sorted(v) for k, v in SETS.items()} == FROZEN, "clause_span: the calibration self-test left a set or FAR altered"
+CALIBRATED = NPLANTS > 0 and NMETA == 9
