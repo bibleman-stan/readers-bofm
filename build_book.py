@@ -1470,6 +1470,18 @@ def apply_swaps(text, swap_list):
             re.IGNORECASE
         )
         m = _hide_that_re.search(result)
+        # The stated design (comment above) is a "that" complementizer right after a speech verb. The
+        # pattern alone also fired on result clauses ("did guide the ship, that we sailed") and on a
+        # perception verb's own complement ("I, Nephi, beheld the pointers ..., that they did work",
+        # 1 Ne 16:28; Stan 2026-12-12): there "that" belongs to the verb, not to the AICTP frame, and
+        # dropping it leaves a comma splice. So hide only when the word just before ", that" is a
+        # speech/record verb itself.
+        if m:
+            _prev = re.findall(r"[A-Za-z]+", result[:m.start()])
+            if not _prev or _prev[-1].lower() not in {
+                    'said', 'say', 'saying', 'saith', 'record', 'testify', 'testified', 'testifieth',
+                    'declare', 'declared', 'declareth'}:
+                m = None
         if m:
             full_match = m.group(0)  # ", that <pronoun> <verb>"
             comma_part = ', '         # what to keep visible in modern mode
