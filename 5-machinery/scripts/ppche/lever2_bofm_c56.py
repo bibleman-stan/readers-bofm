@@ -53,7 +53,7 @@ def dry(out):
                 if q["class"] != key:
                     continue
                 det[key] += 1
-                v_ = cs.clause_span_check(R, q["head"], q["mark"][0])
+                v_ = cs.clause_span_check(R, q["head"], None if key == "C5" else q["mark"][0])   # a purpose / complement call has no relativizer
                 verdict[key][v_] += 1
                 if v_.startswith("span-flagged"):
                     flagged[key] += 1
