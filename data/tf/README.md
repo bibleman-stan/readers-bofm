@@ -12,8 +12,7 @@ rewritten; a new build is a new version.
 - **1.0** (current, stage A: parse-derived, public). Built from the live corrected parse, the lemma fold and the published edition (v5).
   `1.0/MANIFEST.json` carries the provenance tuple: `tf_version`, `parse_version` (content-addressed), `input_commit`, `v5_hash`,
   plus the builder's hash and node / source counts.
-- **0.1** (June 2026, stale; kept until 1.0 is accepted). Built from the earlier Stanza parse, before the parse folds and the lemma
-  table; its `atu` layer is an older edition. Do not query it for current work.
+- **0.1** (June 2026) was removed once 1.0 was accepted: it predated the parse folds and the lemma table, and nothing read it. It stays in git history.
 
 ## Load
 
