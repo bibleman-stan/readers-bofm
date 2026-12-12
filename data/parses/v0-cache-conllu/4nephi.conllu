@@ -81,7 +81,7 @@
 # sent_id = 2
 # text = And it came to pass in the thirty and sixth year, the people were all converted unto the Lord, upon all the face of the land, both Nephites and Lamanites, and there were no contentions and disputations among them, and every man did deal justly one with another.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -1660,7 +1660,7 @@
 # text = And now it came to pass in this year, yea, in the two hundred and thirty and first year, there was a great division among the people.
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	now	now	ADV	_	_	4	advmod	_	_
-3	it	it	PRON	_	_	4	nsubj	_	_
+3	it	it	PRON	_	_	4	expl	_	_
 4	came	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
 6	pass	pass	VERB	_	_	4	xcomp	_	_

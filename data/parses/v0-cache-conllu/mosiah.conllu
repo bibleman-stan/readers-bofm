@@ -1938,7 +1938,7 @@
 71	he	he	PRON	_	_	73	nsubj	_	_
 72	hath	have	AUX	_	_	73	aux	_	_
 73	commanded	command	VERB	_	_	69	acl:relcl	_	_
-74	you	you	PRON	_	_	73	obj	_	_
+74	you	you	PRON	_	_	73	iobj	_	_
 75	--	--	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 35
@@ -2622,7 +2622,7 @@
 8	ye	ye	PRON	_	_	9	nsubj	_	_
 9	call	call	VERB	_	_	5	acl:relcl	_	_
 10	your	your	PRON	_	_	11	nmod:poss	_	_
-11	king	king	NOUN	_	_	9	obj	_	_
+11	king	king	NOUN	_	_	9	xcomp	_	_
 12	,	,	PUNCT	_	_	5	punct	_	_
 13	am	be	AUX	_	_	15	cop	_	_
 14	no	no	ADV	_	_	15	advmod	_	_
@@ -7455,7 +7455,7 @@
 # sent_id = 149
 # text = And it shall come to pass that whosoever doeth this shall be found at the right hand of God, for he shall know the name by which he is called; for he shall be called by the name of Christ.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -7502,7 +7502,7 @@
 # text = And now it shall come to pass, that whosoever shall not take upon him the name of Christ must be called by some other name; therefore, he findeth himself on the left hand of God.
 1	And	and	CCONJ	_	_	5	cc	_	_
 2	now	now	ADV	_	_	5	advmod	_	_
-3	it	it	PRON	_	_	5	nsubj	_	_
+3	it	it	PRON	_	_	5	expl	_	_
 4	shall	shall	AUX	_	_	5	aux	_	_
 5	come	come	VERB	_	_	0	root	_	_
 6	to	to	PART	_	_	7	mark	_	_
@@ -7521,7 +7521,7 @@
 19	Christ	Christ	PROPN	_	_	17	nmod	_	_
 20	must	must	AUX	_	_	22	aux	_	_
 21	be	be	AUX	_	_	22	aux:pass	_	_
-22	called	call	VERB	_	_	5	parataxis	_	_
+22	called	call	VERB	_	_	7	ccomp	_	_
 23	by	by	ADP	_	_	26	case	_	_
 24	some	some	DET	_	_	26	det	_	_
 25	other	other	ADJ	_	_	26	amod	_	_
@@ -8270,7 +8270,7 @@
 22	,	,	PUNCT	_	_	13	punct	_	_
 23	he	he	PRON	_	_	25	nsubj	_	_
 24	was	be	AUX	_	_	25	cop	_	_
-25	desirous	desirous	ADJ	_	_	5	parataxis	_	_
+25	desirous	desirous	ADJ	_	_	7	ccomp	_	_
 26	to	to	PART	_	_	27	mark	_	_
 27	know	know	VERB	_	_	25	xcomp	_	_
 28	concerning	concern	VERB	_	_	30	case	_	_
@@ -12039,7 +12039,7 @@
 1	Yea	yea	INTJ	_	_	5	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	and	and	CCONJ	_	_	5	cc	_	_
-4	it	it	PRON	_	_	5	nsubj	_	_
+4	it	it	PRON	_	_	5	expl	_	_
 5	came	come	VERB	_	_	0	root	_	_
 6	to	to	PART	_	_	7	mark	_	_
 7	pass	pass	VERB	_	_	5	xcomp	_	_
@@ -14609,7 +14609,7 @@
 # sent_id = 304
 # text = And it shall come to pass that they shall know that I am the Lord their God, and am a jealous God, visiting the iniquities of my people.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -14643,7 +14643,7 @@
 # sent_id = 305
 # text = And it shall come to pass that except this people repent and turn unto the Lord their God, they shall be brought into bondage; and none shall deliver them, except it be the Lord the Almighty God.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -14664,7 +14664,7 @@
 20	they	they	PRON	_	_	23	nsubj:pass	_	_
 21	shall	shall	AUX	_	_	23	aux	_	_
 22	be	be	AUX	_	_	23	aux:pass	_	_
-23	brought	bring	VERB	_	_	4	parataxis	_	_
+23	brought	bring	VERB	_	_	6	ccomp	_	_
 24	into	into	ADP	_	_	25	case	_	_
 25	bondage	bondage	NOUN	_	_	23	obl	_	_
 26	;	;	PUNCT	_	_	30	punct	_	_
@@ -14689,7 +14689,7 @@
 1	Yea	yea	INTJ	_	_	6	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	and	and	CCONJ	_	_	6	cc	_	_
-4	it	it	PRON	_	_	6	nsubj	_	_
+4	it	it	PRON	_	_	6	expl	_	_
 5	shall	shall	AUX	_	_	6	aux	_	_
 6	come	come	VERB	_	_	0	root	_	_
 7	to	to	PART	_	_	8	mark	_	_
@@ -14795,7 +14795,7 @@
 14	them	they	PRON	_	_	10	obl	_	_
 15	they	they	PRON	_	_	17	nsubj	_	_
 16	were	be	AUX	_	_	17	cop	_	_
-17	wroth	wroth	ADJ	_	_	3	parataxis	_	_
+17	wroth	wroth	ADJ	_	_	5	ccomp	_	_
 18	with	with	ADP	_	_	19	case	_	_
 19	him	he	PRON	_	_	17	obl	_	_
 20	,	,	PUNCT	_	_	22	punct	_	_
@@ -15133,7 +15133,7 @@
 3	the	the	DET	_	_	4	det	_	_
 4	Lord	Lord	PROPN	_	_	2	nsubj	_	_
 5	,	,	PUNCT	_	_	4	punct	_	_
-6	it	it	PRON	_	_	8	nsubj	_	_
+6	it	it	PRON	_	_	8	expl	_	_
 7	shall	shall	AUX	_	_	8	aux	_	_
 8	come	come	VERB	_	_	2	ccomp	_	_
 9	to	to	PART	_	_	10	mark	_	_
@@ -15202,7 +15202,7 @@
 # sent_id = 319
 # text = And it shall come to pass that the life of king Noah shall be valued even as a garment in a hot furnace; for he shall know that I am the Lord.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -15239,7 +15239,7 @@
 # sent_id = 320
 # text = And it shall come to pass that I will smite this my people with sore afflictions, yea, with famine and with pestilence; and I will cause that they shall howl all the day long.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -15310,7 +15310,7 @@
 # sent_id = 322
 # text = And it shall come to pass that I will send forth hail among them, and it shall smite them; and they shall also be smitten with the east wind; and insects shall pester their land also, and devour their grain.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -15384,7 +15384,7 @@
 # sent_id = 324
 # text = And it shall come to pass that except they repent I will utterly destroy them from off the face of the earth; yet they shall leave a record behind them, and I will preserve them for other nations which shall possess the land; yea, even this will I do that I may discover the abominations of this people to other nations.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -16384,7 +16384,7 @@
 # sent_id = 356
 # text = And it shall come to pass that ye shall be smitten for your iniquities, for ye have said that ye teach the law of Moses.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -17381,7 +17381,7 @@
 16	land	land	NOUN	_	_	13	obl	_	_
 17	which	which	PRON	_	_	22	obj	_	_
 18	the	the	DET	_	_	19	det	_	_
-19	Lord	Lord	PROPN	_	_	22	obj	_	_
+19	Lord	Lord	PROPN	_	_	22	nsubj	_	_
 20	thy	thy	PRON	_	_	21	nmod:poss	_	_
 21	God	God	PROPN	_	_	19	appos	_	_
 22	giveth	give	VERB	_	_	16	acl:relcl	_	_
@@ -21146,7 +21146,7 @@
 # sent_id = 503
 # text = And it will come to pass that ye shall be afflicted with all manner of diseases because of your iniquities.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	will	will	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -23519,7 +23519,7 @@
 9	and	and	CCONJ	_	_	10	cc	_	_
 10	took	take	VERB	_	_	5	conj	_	_
 11	them	they	PRON	_	_	10	obj	_	_
-12	captives	captive	NOUN	_	_	10	obj	_	_
+12	captives	captive	NOUN	_	_	10	xcomp	_	_
 13	and	and	CCONJ	_	_	14	cc	_	_
 14	carried	carry	VERB	_	_	5	conj	_	_
 15	them	they	PRON	_	_	14	obj	_	_
@@ -27628,7 +27628,7 @@
 # text = And now it came to pass when the Lamanites had found that the people of Limhi had departed out of the land by night, that they sent an army into the wilderness to pursue them;
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	now	now	ADV	_	_	4	advmod	_	_
-3	it	it	PRON	_	_	4	nsubj	_	_
+3	it	it	PRON	_	_	4	expl	_	_
 4	came	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
 6	pass	pass	VERB	_	_	4	xcomp	_	_
@@ -30183,7 +30183,7 @@
 10	thee	thee	PRON	_	_	9	obj	_	_
 11	and	and	CCONJ	_	_	12	cc	_	_
 12	get	get	VERB	_	_	9	conj	_	_
-13	thou	thou	PRON	_	_	12	obj	_	_
+13	thou	thou	PRON	_	_	12	nsubj	_	_
 14	and	and	CCONJ	_	_	16	cc	_	_
 15	this	this	DET	_	_	16	det	_	_
 16	people	people	NOUN	_	_	13	conj	_	_
@@ -32173,7 +32173,7 @@
 # sent_id = 801
 # text = And it shall come to pass that when the second trump shall sound then shall they that never knew me come forth and shall stand before me.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -37404,7 +37404,7 @@
 # text = And now it came to pass, after king Mosiah had sent these things forth among the people they were convinced of the truth of his words.
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	now	now	ADV	_	_	4	advmod	_	_
-3	it	it	PRON	_	_	4	nsubj	_	_
+3	it	it	PRON	_	_	4	expl	_	_
 4	came	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
 6	pass	pass	VERB	_	_	4	xcomp	_	_

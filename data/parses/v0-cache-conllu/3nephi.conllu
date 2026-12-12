@@ -995,7 +995,7 @@
 # sent_id = 21
 # text = And it had come to pass, yea, all things, every whit, according to the words of the prophets.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	had	have	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -2327,7 +2327,7 @@
 # sent_id = 51
 # text = And it came to pass in the commencement of the fourteenth year, the war between the robbers and the people of Nephi did continue and did become exceedingly sore; nevertheless, the people of Nephi did gain some advantage of the robbers, insomuch that they did drive them back out of their lands into the mountains and into their secret places.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -6070,7 +6070,7 @@
 12	all	all	DET	_	_	14	det:predet	_	_
 13	the	the	DET	_	_	14	det	_	_
 14	robbers	robber	NOUN	_	_	11	obj	_	_
-15	prisoners	prisoner	NOUN	_	_	11	obj	_	_
+15	prisoners	prisoner	NOUN	_	_	11	xcomp	_	_
 16	,	,	PUNCT	_	_	17	punct	_	_
 17	insomuch	insomuch	ADJ	_	_	11	advmod	_	_
 18	that	that	SCONJ	_	_	21	mark	_	_
@@ -6328,10 +6328,10 @@
 
 # sent_id = 132
 # text = But behold there are records which do contain all the proceedings of this people; and a shorter but true account was given by Nephi.
-1	But	but	CCONJ	_	_	2	cc	_	_
-2	behold	behold	VERB	_	_	0	root	_	_
+1	But	but	CCONJ	_	_	4	cc	_	_
+2	behold	behold	INTJ	_	_	4	discourse	_	_
 3	there	there	PRON	_	_	4	expl	_	_
-4	are	be	VERB	_	_	2	ccomp	_	_
+4	are	be	VERB	_	_	0	root	_	_
 5	records	record	NOUN	_	_	4	nsubj	_	_
 6	which	which	PRON	_	_	8	nsubj	_	_
 7	do	do	AUX	_	_	8	aux	_	_
@@ -6350,10 +6350,10 @@
 20	true	true	ADJ	_	_	18	conj	_	_
 21	account	account	NOUN	_	_	23	nsubj:pass	_	_
 22	was	be	AUX	_	_	23	aux:pass	_	_
-23	given	give	VERB	_	_	2	conj	_	_
+23	given	give	VERB	_	_	4	conj	_	_
 24	by	by	ADP	_	_	25	case	_	_
 25	Nephi	Nephi	PROPN	_	_	23	obl:agent	_	_
-26	.	.	PUNCT	_	_	2	punct	_	_
+26	.	.	PUNCT	_	_	4	punct	_	_
 
 # sent_id = 133
 # text = Therefore I have made my record of these things according to the record of Nephi, which was engraven on the plates which were called the plates of Nephi.
@@ -9883,7 +9883,7 @@
 # text = And now it came to pass, if there was no mistake made by this man in the reckoning of our time, the thirty and third year had passed away;
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	now	now	ADV	_	_	4	advmod	_	_
-3	it	it	PRON	_	_	4	nsubj	_	_
+3	it	it	PRON	_	_	4	expl	_	_
 4	came	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
 6	pass	pass	VERB	_	_	4	xcomp	_	_
@@ -9991,7 +9991,7 @@
 # sent_id = 217
 # text = And it came to pass in the thirty and fourth year, in the first month, on the fourth day of the month, there arose a great storm, such an one as never had been known in all the land.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -12398,7 +12398,7 @@
 16	behold	behold	INTJ	_	_	19	discourse	_	_
 17	,	,	PUNCT	_	_	16	punct	_	_
 18	they	they	PRON	_	_	19	nsubj	_	_
-19	began	begin	VERB	_	_	4	parataxis	_	_
+19	began	begin	VERB	_	_	6	ccomp	_	_
 20	to	to	PART	_	_	21	mark	_	_
 21	weep	weep	VERB	_	_	19	xcomp	_	_
 22	and	and	CCONJ	_	_	23	cc	_	_
@@ -13349,7 +13349,7 @@
 # sent_id = 300
 # text = And it came to pass, as they understood they cast their eyes up again towards heaven; and behold, they saw a Man descending out of heaven; and he was clothed in a white robe; and he came down and stood in the midst of them; and the eyes of the whole multitude were turned upon him, and they durst not open their mouths, even one to another, and wist not what it meant, for they thought it was an angel that had appeared unto them.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -18833,7 +18833,7 @@
 13	words	word	NOUN	_	_	11	obj	_	_
 14	,	,	PUNCT	_	_	11	punct	_	_
 15	he	he	PRON	_	_	16	nsubj	_	_
-16	said	say	VERB	_	_	4	parataxis	_	_
+16	said	say	VERB	_	_	6	ccomp	_	_
 17	unto	unto	ADP	_	_	19	case	_	_
 18	those	that	DET	_	_	19	det	_	_
 19	twelve	twelve	NUM	_	_	16	obl	_	_
@@ -21222,7 +21222,7 @@
 17	Father	Father	PROPN	_	_	14	obl	_	_
 18	,	,	PUNCT	_	_	10	punct	_	_
 19	he	he	PRON	_	_	20	nsubj	_	_
-20	arose	arise	VERB	_	_	3	parataxis	_	_
+20	arose	arise	VERB	_	_	5	ccomp	_	_
 21	;	;	PUNCT	_	_	27	punct	_	_
 22	but	but	CCONJ	_	_	24	cc	_	_
 23	so	so	ADV	_	_	24	advmod	_	_
@@ -22117,7 +22117,7 @@
 14	Father	Father	PROPN	_	_	16	nsubj	_	_
 15	hath	have	AUX	_	_	16	aux	_	_
 16	commanded	command	VERB	_	_	10	acl:relcl	_	_
-17	me	I	PRON	_	_	16	obj	_	_
+17	me	I	PRON	_	_	16	iobj	_	_
 18	that	that	SCONJ	_	_	21	mark	_	_
 19	I	I	PRON	_	_	21	nsubj	_	_
 20	should	should	AUX	_	_	21	aux	_	_
@@ -23655,7 +23655,7 @@
 # sent_id = 620
 # text = And it came to pass when they were all baptized and had come up out of the water, the Holy Ghost did fall upon them, and they were filled with the Holy Ghost and with fire.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -23764,7 +23764,7 @@
 16	behold	behold	INTJ	_	_	19	discourse	_	_
 17	,	,	PUNCT	_	_	16	punct	_	_
 18	Jesus	Jesus	PROPN	_	_	19	nsubj	_	_
-19	came	come	VERB	_	_	3	parataxis	_	_
+19	came	come	VERB	_	_	5	ccomp	_	_
 20	and	and	CCONJ	_	_	21	cc	_	_
 21	stood	stand	VERB	_	_	19	conj	_	_
 22	in	in	ADP	_	_	24	case	_	_
@@ -24093,7 +24093,7 @@
 14	Father	Father	PROPN	_	_	11	obl	_	_
 15	,	,	PUNCT	_	_	11	punct	_	_
 16	he	he	PRON	_	_	17	nsubj	_	_
-17	came	come	VERB	_	_	3	parataxis	_	_
+17	came	come	VERB	_	_	5	ccomp	_	_
 18	unto	unto	ADP	_	_	20	case	_	_
 19	his	his	PRON	_	_	20	nmod:poss	_	_
 20	disciples	disciple	NOUN	_	_	17	obl	_	_
@@ -24177,13 +24177,13 @@
 32	shine	shine	VERB	_	_	3	conj	_	_
 33	upon	upon	ADP	_	_	34	case	_	_
 34	them	they	PRON	_	_	32	obl	_	_
-35	,	,	PUNCT	_	_	37	punct	_	_
-36	and	and	CCONJ	_	_	37	cc	_	_
-37	behold	behold	VERB	_	_	32	conj	_	_
+35	,	,	PUNCT	_	_	41	punct	_	_
+36	and	and	CCONJ	_	_	41	cc	_	_
+37	behold	behold	INTJ	_	_	41	discourse	_	_
 38	they	they	PRON	_	_	41	nsubj	_	_
 39	were	be	AUX	_	_	41	cop	_	_
 40	as	as	ADV	_	_	41	advmod	_	_
-41	white	white	ADJ	_	_	37	ccomp	_	_
+41	white	white	ADJ	_	_	32	conj	_	_
 42	as	as	ADP	_	_	44	case	_	_
 43	the	the	DET	_	_	44	det	_	_
 44	countenance	countenance	NOUN	_	_	41	obl	_	_
@@ -24419,12 +24419,12 @@
 11	unto	unto	ADP	_	_	13	case	_	_
 12	his	his	PRON	_	_	13	nmod:poss	_	_
 13	disciples	disciple	NOUN	_	_	9	obl	_	_
-14	;	;	PUNCT	_	_	16	punct	_	_
-15	and	and	CCONJ	_	_	16	cc	_	_
-16	behold	behold	VERB	_	_	9	conj	_	_
+14	;	;	PUNCT	_	_	19	punct	_	_
+15	and	and	CCONJ	_	_	19	cc	_	_
+16	behold	behold	INTJ	_	_	19	discourse	_	_
 17	they	they	PRON	_	_	19	nsubj	_	_
 18	did	do	AUX	_	_	19	aux	_	_
-19	pray	pray	VERB	_	_	16	ccomp	_	_
+19	pray	pray	VERB	_	_	9	conj	_	_
 20	steadfastly	steadfastly	ADV	_	_	19	advmod	_	_
 21	,	,	PUNCT	_	_	23	punct	_	_
 22	without	without	SCONJ	_	_	23	mark	_	_
@@ -24440,12 +24440,12 @@
 32	upon	upon	ADP	_	_	33	case	_	_
 33	them	they	PRON	_	_	31	obl	_	_
 34	again	again	ADV	_	_	31	advmod	_	_
-35	;	;	PUNCT	_	_	37	punct	_	_
-36	and	and	CCONJ	_	_	37	cc	_	_
-37	behold	behold	VERB	_	_	31	conj	_	_
+35	;	;	PUNCT	_	_	40	punct	_	_
+36	and	and	CCONJ	_	_	40	cc	_	_
+37	behold	behold	INTJ	_	_	40	discourse	_	_
 38	they	they	PRON	_	_	40	nsubj	_	_
 39	were	be	AUX	_	_	40	cop	_	_
-40	white	white	ADJ	_	_	37	ccomp	_	_
+40	white	white	ADJ	_	_	31	conj	_	_
 41	,	,	PUNCT	_	_	44	punct	_	_
 42	even	even	ADV	_	_	44	advmod	_	_
 43	as	as	ADP	_	_	44	case	_	_
@@ -24967,7 +24967,7 @@
 14	Jesus	Jesus	PROPN	_	_	11	obl	_	_
 15	,	,	PUNCT	_	_	11	punct	_	_
 16	he	he	PRON	_	_	17	nsubj	_	_
-17	said	say	VERB	_	_	3	parataxis	_	_
+17	said	say	VERB	_	_	5	ccomp	_	_
 18	unto	unto	ADP	_	_	19	case	_	_
 19	them	they	PRON	_	_	17	obl	_	_
 20	:	:	PUNCT	_	_	3	punct	_	_
@@ -24985,7 +24985,7 @@
 9	Father	Father	PROPN	_	_	11	nsubj	_	_
 10	hath	have	AUX	_	_	11	aux	_	_
 11	commanded	command	VERB	_	_	6	acl:relcl	_	_
-12	me	I	PRON	_	_	11	obj	_	_
+12	me	I	PRON	_	_	11	iobj	_	_
 13	concerning	concern	VERB	_	_	15	case	_	_
 14	this	this	DET	_	_	15	det	_	_
 15	people	people	NOUN	_	_	11	obl	_	_
@@ -25399,7 +25399,7 @@
 # sent_id = 669
 # text = And it shall come to pass, saith the Father, that the sword of my justice shall hang over them at that day; and except they repent it shall fall upon them, saith the Father, yea, even upon all the nations of the Gentiles.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -25452,7 +25452,7 @@
 # sent_id = 670
 # text = And it shall come to pass that I will establish my people, O house of Israel.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -25587,7 +25587,7 @@
 # sent_id = 674
 # text = And it shall come to pass that every soul who will not hear that prophet shall be cut off from among the people.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -25950,7 +25950,7 @@
 # sent_id = 684
 # text = And it shall come to pass that the time cometh, when the fulness of my gospel shall be preached unto them;
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -27043,7 +27043,7 @@
 5	shall	shall	AUX	_	_	6	aux	_	_
 6	come	come	VERB	_	_	10	advcl	_	_
 7	,	,	PUNCT	_	_	6	punct	_	_
-8	it	it	PRON	_	_	10	nsubj	_	_
+8	it	it	PRON	_	_	10	expl	_	_
 9	shall	shall	AUX	_	_	10	aux	_	_
 10	come	come	VERB	_	_	0	root	_	_
 11	to	to	PART	_	_	12	mark	_	_
@@ -27194,7 +27194,7 @@
 # sent_id = 714
 # text = Therefore it shall come to pass that whosoever will not believe in my words, who am Jesus Christ, which the Father shall cause him to bring forth unto the Gentiles, and shall give unto him power that he shall bring them forth unto the Gentiles, (it shall be done even as Moses said) they shall be cut off from among my people who are of the covenant.
 1	Therefore	therefore	ADV	_	_	4	advmod	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -27368,7 +27368,7 @@
 10	repent	repent	VERB	_	_	7	advcl	_	_
 11	;	;	PUNCT	_	_	15	punct	_	_
 12	for	for	SCONJ	_	_	15	mark	_	_
-13	it	it	PRON	_	_	15	nsubj	_	_
+13	it	it	PRON	_	_	15	expl	_	_
 14	shall	shall	AUX	_	_	15	aux	_	_
 15	come	come	VERB	_	_	7	advcl	_	_
 16	to	to	PART	_	_	17	mark	_	_
@@ -27508,7 +27508,7 @@
 # sent_id = 722
 # text = And it shall come to pass that all lyings, and deceivings, and envyings, and strifes, and priestcrafts, and whoredoms, shall be done away.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -27541,7 +27541,7 @@
 # sent_id = 723
 # text = For it shall come to pass, saith the Father, that at that day whosoever will not repent and come unto my Beloved Son, them will I cut off from among my people, O house of Israel;
 1	For	for	SCONJ	_	_	4	mark	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	8	advcl	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -30898,7 +30898,7 @@
 # text = Behold, it came to pass on the morrow that the multitude gathered themselves together, and they both saw and heard these children; yea, even babes did open their mouths and utter marvelous things; and the things which they did utter were forbidden that there should not any man write them.
 1	Behold	behold	INTJ	_	_	4	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
-3	it	it	PRON	_	_	4	nsubj	_	_
+3	it	it	PRON	_	_	4	expl	_	_
 4	came	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
 6	pass	pass	VERB	_	_	4	xcomp	_	_
@@ -31832,7 +31832,7 @@
 # sent_id = 844
 # text = And it shall come to pass, that whoso repenteth and is baptized in my name shall be filled; and if he endureth to the end, behold, him will I hold guiltless before my Father at that day when I shall stand to judge the world.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -33250,7 +33250,7 @@
 12	words	word	NOUN	_	_	10	obj	_	_
 13	,	,	PUNCT	_	_	10	punct	_	_
 14	he	he	PRON	_	_	15	nsubj	_	_
-15	touched	touch	VERB	_	_	3	parataxis	_	_
+15	touched	touch	VERB	_	_	5	ccomp	_	_
 16	every	every	DET	_	_	17	det	_	_
 17	one	one	NOUN	_	_	15	obj	_	_
 18	of	of	ADP	_	_	19	case	_	_
@@ -33858,7 +33858,7 @@
 # sent_id = 900
 # text = And it shall come to pass, when the Lord seeth fit in his wisdom that they shall minister unto all the scattered tribes of Israel, and unto all nations, kindreds, tongues and people, and shall bring out of them unto Jesus many souls, that their desire may be fulfilled, and also because of the convincing power of God which is in them.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_

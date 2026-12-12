@@ -315,7 +315,7 @@
 # sent_id = 7
 # text = And it came to pass in this year there began to be a war between the Nephites, who consisted of the Nephites and the Jacobites and the Josephites and the Zoramites; and this war was between the Nephites, and the Lamanites and the Lemuelites and the Ishmaelites.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -851,7 +851,7 @@
 # sent_id = 20
 # text = And it came to pass in that same year there began to be a war again between the Nephites and the Lamanites.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -5539,7 +5539,7 @@
 1	But	but	CCONJ	_	_	6	cc	_	_
 2	behold	behold	INTJ	_	_	6	discourse	_	_
 3	,	,	PUNCT	_	_	2	punct	_	_
-4	it	it	PRON	_	_	6	nsubj	_	_
+4	it	it	PRON	_	_	6	expl	_	_
 5	shall	shall	AUX	_	_	6	aux	_	_
 6	come	come	VERB	_	_	0	root	_	_
 7	to	to	PART	_	_	8	mark	_	_
@@ -5978,7 +5978,7 @@
 25	,	,	PUNCT	_	_	26	punct	_	_
 26	Mormon	mormon	PROPN	_	_	24	appos	_	_
 27	,	,	PUNCT	_	_	24	punct	_	_
-28	began	begin	VERB	_	_	3	parataxis	_	_
+28	began	begin	VERB	_	_	5	ccomp	_	_
 29	to	to	PART	_	_	31	mark	_	_
 30	be	be	AUX	_	_	31	cop	_	_
 31	old	old	ADJ	_	_	28	xcomp	_	_
@@ -9037,7 +9037,7 @@
 # sent_id = 219
 # text = O ye wicked and perverse and stiffnecked people, why have ye built up churches unto yourselves to get gain?
 1	O	o	INTJ	_	_	8	discourse	_	_
-2	ye	ye	PRON	_	_	8	nmod:poss	_	_
+2	ye	ye	PRON	_	_	8	det	_	_
 3	wicked	wicked	ADJ	_	_	8	amod	_	_
 4	and	and	CCONJ	_	_	5	cc	_	_
 5	perverse	perverse	ADJ	_	_	3	conj	_	_
@@ -9316,13 +9316,13 @@
 # sent_id = 227
 # text = O ye pollutions, ye hypocrites, ye teachers, who sell yourselves for that which will canker, why have ye polluted the holy church of God?
 1	O	o	INTJ	_	_	23	discourse	_	_
-2	ye	ye	PRON	_	_	3	nmod:poss	_	_
+2	ye	ye	PRON	_	_	3	det	_	_
 3	pollutions	pollution	NOUN	_	_	23	vocative	_	_
 4	,	,	PUNCT	_	_	6	punct	_	_
-5	ye	ye	PRON	_	_	6	compound	_	_
+5	ye	ye	PRON	_	_	6	det	_	_
 6	hypocrites	hypocrite	NOUN	_	_	3	conj	_	_
 7	,	,	PUNCT	_	_	9	punct	_	_
-8	ye	ye	PRON	_	_	9	compound	_	_
+8	ye	ye	PRON	_	_	9	det	_	_
 9	teachers	teacher	NOUN	_	_	3	conj	_	_
 10	,	,	PUNCT	_	_	12	punct	_	_
 11	who	who	PRON	_	_	12	nsubj	_	_
