@@ -93,7 +93,6 @@
 2nephi 10:16
 2nephi 10:20
 2nephi 11:3
-2nephi 11:6
 2nephi 13:1
 2nephi 15:3
 2nephi 15:8
@@ -251,7 +250,6 @@ mosiah 26:39
 mosiah 27:8
 mosiah 27:9
 mosiah 27:10
-mosiah 27:11
 mosiah 27:16
 mosiah 27:22
 mosiah 27:23
@@ -650,7 +648,6 @@ ether 2:1
 ether 2:3
 ether 2:16
 ether 2:20
-ether 2:25
 ether 3:1
 ether 3:13
 ether 4:7

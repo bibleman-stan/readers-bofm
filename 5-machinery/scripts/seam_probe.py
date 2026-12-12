@@ -255,6 +255,24 @@ CONJ_FRONTED_OBJ_LOG = set()   # (verse, conjunct head, its subject, the fronted
 # verse list. seam_sim mirrors its env read into this global
 SA_DEFAULT_KEEP = True   # shipped 97bbdb0; flag retired (release train sec. 4) - its calibration toggles this global
 SA_DEFAULT_KEEP_LOG = set()   # (verse, clause head, relation, the span's edge word, the own-words edge word)
+# SEAM_SA_NEAR_EDGE (default off; lineend release 2026-12-11, the near-edge twin of SEAM_SA_DEFAULT_KEEP): the NEAR edge of a
+# clause (its S-a seam, FW-SEAM-SA) was read off the clause's subtree SPAN, whose first token is any punctuation mark the
+# parse hangs on the clause head - also one that stands before words of the clause's GOVERNOR. Ether 2:25 "...things; /
+# for ye cannot cross this great deep save I prepare you ...": the semicolon after "things" hangs on "prepare" (advcl of
+# "cross"), so the span of "save I prepare ..." opened at the semicolon and the seam fell on "for" - the governor's own
+# mark - and the clause's real edge "deep / save I prepare" carried no seam at all. Under the switch the near edge is the
+# clause's own first WORD (its non-punctuation subtree) wherever the walk from the span's start to that word crosses a
+# predicate of another clause (a VERB / AUX outside the subtree): the span has swallowed the governor's words. A gap of
+# function words only ("; and / because ...") is the clause's own coordinator or mark and keeps its seam where it was.
+# Narrowed after atu-method's audit of the first build (2026-12-11): only an adverbial clause (advcl) whose own first word is
+# its own mark dependent - a complement, relative or cleft clause, or a clause whose 'own' verb is a misparse, keeps the span
+# reading - and only where the words the move strands before the new seam (the walk's gap) are at least SA_NEAR_EDGE_FLOOR
+# syllables (FW-RBAR-FLOOR: no short side stands alone, 'neither can ye / if ye have no hope').
+# Tree only: no mark is tested and no word or verse list. seam_sim mirrors its env read into this global
+SA_NEAR_EDGE = os.environ.get("SEAM_SA_NEAR_EDGE", "0") == "1"
+SA_NEAR_EDGE_LOG = set()   # (verse, clause head, relation, the span-walk edge word, the own-words edge word)
+SA_NEAR_EDGE_FLOOR = 5     # syllables: the gap before the new seam may not be shorter (1 Ne 10:6 "and ever would be" = 5 is the shortest kept)
+SYLLABLES = None           # seam_sim hands in its syllable counter (word -> int); without it the floor counts words
 
 
 def appended_dem(d, by):
@@ -591,7 +609,18 @@ def seams(sent):
                 (by[k].deprel or "").startswith("nsubj") and (by[k].form or "").lower() == "wo" for k in kids[i]):
             copular = True
         if rel in CLAUSAL and (t.upos in ("VERB", "AUX") or rel == "parataxis" or copular) and kids[i]:
-            add(lo, "S-a")
+            lo_near = lo
+            if SA_NEAR_EDGE:
+                own_n = sorted(j for j in _subtree(i, by, kids) if by[j].upos != "PUNCT")
+                walk_ = _skip_punct(lo, by, last)
+                gap_ = [j for j in range(walk_, own_n[0]) if j in by and by[j].upos != "PUNCT" and j not in set(own_n)] if own_n else []
+                gap_syl = sum((SYLLABLES(by[j].form or "") if SYLLABLES else 1) for j in gap_)
+                if own_n and own_n[0] > walk_ and rel == "advcl" and (by[own_n[0]].deprel or "") == "mark" \
+                        and by[own_n[0]].head and int(by[own_n[0]].head) == i and gap_syl >= SA_NEAR_EDGE_FLOOR \
+                        and any(by[j].upos in ("VERB", "AUX") for j in gap_):
+                    lo_near = own_n[0]
+                    SA_NEAR_EDGE_LOG.add((VERSE_TAG or "", t.form or "", rel, by[walk_].form or "", by[own_n[0]].form or ""))
+            add(lo_near, "S-a")
             # the far edge of a clause is a clause seam only when the clause is not inside a phrase:
             # where a relative or participle on a noun ends, its phrase (often a subject) ends - S-g
             # covers that ("the rod of him that smote thee / is broken", 2 Ne 24:29: a 7-word subject)
