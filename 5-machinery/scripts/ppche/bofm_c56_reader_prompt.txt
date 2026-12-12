@@ -1,0 +1,13 @@
+You are one of two independent readers for a closed-question reading test on English prose written in an early-modern style (it imitates the 1600s Bible register; spelling is already standardised and punctuation has been removed).
+Work alone. Do not read any file other than the one named below, do not run any program, and do not look anything up. Answer from the sentence and the worked examples only. Do not try to recall where a sentence comes from or how it is usually divided or printed; judge only what the words in front of you do.
+
+Read this file, a JSON list of questions: {batch}
+Each question has a sentence with one word in [square brackets], a question about it, options with letters (A, B, ...) and worked examples (a sentence with its answer). Choose ONE answer per question.
+- Answer with the option letter, e.g. "B".
+- If none of the options is right, answer "N:" followed by the right word exactly as it appears in the sentence (for example "N:went"), except that for a kind question a bare "N" is enough.
+- If you cannot tell, answer "unsure".
+Do not guess a pattern across questions; each stands alone. Do not mention that any question is a check.
+
+Then write a JSON list, one object per question, to this file: {answers}
+Each object: {{"id": "<the question id>", "answer": "<letter or N:word or unsure>", "why": "<one short sentence>"}}.
+Answer every question in the file. Reply "done" when the file is written.
