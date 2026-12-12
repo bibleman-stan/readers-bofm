@@ -76,9 +76,7 @@ The facts below are standing rules, not a snapshot:
   mechanism and is not closed.)
 - **The live parse is `data/parses/v0-cache/<book>.json`** (`bofm_generate.py` CACHE_DIR).
   `data/parses/v0-cache-conllu/` is its CoNLL-U export (`bofm_generate.py` writes it), and it
-  can drift from the live parse. The validators read neither: they read the May
-  `data/parses/llm-direct/` parse (`5-machinery/validators/parsing/line_mapping.py`, unless `BOFM_CONLLU_DIR`
-  is set) until the owed a26 repoint lands. Never `data/parses/ensemble/stanza/` (superseded
+  can drift from the live parse. Never `data/parses/ensemble/stanza/` (superseded
   reference only).
 - `5-machinery/scripts/bofm_generate.py --stage v1` renders the bare clause layer to
   `data/text-files/v1-clauses/` as a parallel view. Default stays `v2`.
@@ -93,8 +91,7 @@ The facts below are standing rules, not a snapshot:
   after the per-violation set-diff explained every rise (a7; Stan's OK in this session, and
   atu-method m113). **Never `--update-baseline` on your own**: a re-baseline needs the
   set-diff (`violation_diff.py`) first and Stan's OK in this session. Many validators still
-  encode the pre-w37 canon, and they read the May `llm-direct` parse, not the live one (the
-  a26 repoint is owed). Do not `--no-verify` without Stan saying so.
+  encode the pre-w37 canon. Do not `--no-verify` without Stan saying so.
 
 ## Third-party material
 
