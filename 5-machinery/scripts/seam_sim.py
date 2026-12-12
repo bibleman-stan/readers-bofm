@@ -23161,7 +23161,31 @@ def calibrate_lemma_rules(get):
             globals()["CURRENT_VERSE"] = None
     assert laid_["person"] == laid_["people"], \
         f"calibration: lemma rules - 2 Ne 25:3 (oral) must lay out the same under the lemma 'people' as under 'person' ({laid_})"
-    print("calibration: lemma rules passed - _w54_slot reads 'commencement' as 'beginning' was read (must-find 3 Ne 6:17 under both lemmas; must-nots 2 Ne 27:16, lemma 'reason'); the participant lexicon reads 'people' as a participant, and 2 Ne 25:3 lays out alike under 'people' and 'person'")
+    # Alma 55:19 (oral): the engine's raw layout moves with the lemma. Under the parse's old lemma "Lamanites" (plural test, seam_sim.py:1328)
+    # it splits "he would not fall upon the Lamanites / and destroy them ..." and ships joined only because w240 ("one not, two verbs")
+    # re-joins it; under the corrected lemma "Lamanite" the engine joins it itself. Named here so a change to w240 (w240_reach.py, w240-held.txt)
+    # or to that plural test fails loudly: LEMMA_FOLD_MASKED_ENGINE_MOVES. must-find: the verse is joined under the corrected lemma;
+    # must-not: it is not joined by the engine under the old lemma (the dependency this calibration records), and Moroni 'Lamanite' elsewhere is untouched
+    lines_, sents_ = get("alma", (55, 19))
+    toks_ = [x_ for s_ in sents_ for x_ in s_ if (x_.form or "").lower() == "lamanites"]
+    assert toks_, "calibration: lemma rules - Alma 55:19 has no 'Lamanites' token"
+    laid_ = {}
+    keep_ = [x_.lemma for x_ in toks_]
+    try:
+        for lem_ in ("Lamanites", "Lamanite"):
+            for x_ in toks_:
+                x_.lemma = lem_
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "alma 55:19"
+            laid_[lem_] = simulate(list(lines_), sents_, "oral")[0]
+    finally:
+        for x_, k_ in zip(toks_, keep_):
+            x_.lemma = k_
+        globals()["CURRENT_VERSE"] = None
+    _joined = lambda out_: any("fall upon the Lamanites and destroy them" in l_ for l_ in out_)
+    assert _joined(laid_["Lamanite"]), f"calibration: lemma rules - Alma 55:19 (oral) must lay out joined under the corrected lemma 'Lamanite' ({laid_['Lamanite']})"
+    assert not _joined(laid_["Lamanites"]), \
+        f"calibration: lemma rules - Alma 55:19 (oral) is expected split by the engine under the old lemma 'Lamanites' (w240 covers it); if this now joins, w240's cover and this note are out of date ({laid_['Lamanites']})"
+    print("calibration: lemma rules passed - _w54_slot reads 'commencement' as 'beginning' was read (must-find 3 Ne 6:17 under both lemmas; must-nots 2 Ne 27:16, lemma 'reason'); the participant lexicon reads 'people' as a participant, and 2 Ne 25:3 lays out alike under 'people' and 'person'; Alma 55:19 (oral) joins under 'Lamanite' and is split by the engine under 'Lamanites', which w240 covers")
 
 
 def main():
