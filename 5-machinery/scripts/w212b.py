@@ -438,6 +438,11 @@ def calibrate(allsites):
         assert t["action"] != "held" and "theme" not in t["why"], f"calibration theme guard must-not {key} (intransitive come) failed: {t}"
     # (2b) round 4, A: a with-phrase is not the theme (Alma 37:16 'do with these things / according to'); B: a passive with a bare
     # placeholder 'it' lacks its theme (Alma 29:5 'to him it is given /'), a passive with a referring subject does not
+    # layout guard: the fixtures above are written against the published layout, where Alma 37:16's phrase ends its line. On raw engine
+    # lines it is one 66-syllable line and the phrase does not (the --no-holds failure); if calibrate is ever fed such a layout again,
+    # fail here, naming the cause, not at a guard that merely reads differently
+    assert one("alma 37:16", "according to that which the lord")["runs_to_end"], \
+        "calibration: fixtures must be read on the published layout (apply_folder calibrates on _changes(None), never on the folder being built)"
     for key, frag in (("alma 37:16", "according to that which the lord"), ("alma 29:5", "according to his desires")):
         t = one(key, frag)
         assert t["action"] == "held" and "theme" in t["why"], f"calibration theme guard A/B must-find {key} failed: {t}"
@@ -468,19 +473,29 @@ def calibrate(allsites):
     t = one("alma 12:9", "according to", 1)
     assert t["action"] == "held" and "lone" in t["why"], f"calibration lone complement Alma 12:9 failed: {t}"
     assert one("alma 12:22", "according to")["action"] == "break", "calibration must-not: Alma 12:22 still breaks"
-    # a join is never made past the outer bound (the real check is in _changes: it raises on a joined line over OUTER)
+    invariants(allsites)
+    return True
+
+
+def invariants(allsites):
+    """Layout-free: true of the sites of ANY input layout (the real outer-bound check is in _changes: it raises on a joined line over OUTER)"""
     assert all(d["syl"] < CUT_SYL for d in allsites if d.get("action") == "release"), "calibration: a release is only below the threshold"
     assert all(d["syl"] <= OUTER for d in allsites if d.get("action") == "release"), "calibration: a release past the outer bound"
-    return True
 
 
 def apply_folder(folder):
     os.chdir(REPO)
     from w218 import _verses
     held = _held_list()
+    # The calibration's fixtures are named verses ('Alma 37:16', 'Alma 23:6', 'Alma 12:9'), and several guards are defined on the LINE
+    # BEFORE the phrase (hangs_on_noun, lone_complement, the line-end bars), so a fixture only means what it says on the layout it was
+    # written against: the published v5 (as main() already runs it). It is read there, never from the folder being built - under
+    # --no-holds the folder holds raw engine lines (Alma 37:16 is one 66-syllable line) and the same rule rightly decides differently.
+    # Read first: _changes reloads the transitivity statistic from whatever it is given, so the folder pass below sets its own.
+    calibrate(_changes(None)[3])
     would, _doubt, errors, allsites = _changes(folder)
     assert not errors, errors[:3]
-    calibrate(allsites)
+    invariants(allsites)
     new_of = {k: v[1] for k, v in would.items() if k not in held}
     for f in sorted(Path(folder).glob("*.txt")):
         book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
