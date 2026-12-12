@@ -1075,6 +1075,116 @@ def leaks_report(out):
         print("known case KC5-b001a flagged")
 
 
+# ------------------------------------------------------------------ conflicting worked examples (read-only report)
+ANS_LABEL = {"C5": {"A": "purpose", "B": "complement"}, "C6a": {"A": "relative", "B": "free", "C": "cleft", "D": "complement"},
+             "C7": {"A": "describes", "B": "circumstance"}}
+
+
+def _bracket(sentence):
+    m = re.findall(r"\[([^\]]+)\]", sentence)
+    return STRIP(m[0]).lower() if m else ""
+
+
+def _grams(sentence):
+    """The 6-word windows that contain the bracketed word: two sentences share one only when they share the same stretch of
+    text around the same clause (a long sentence with two clauses, each bracketed in its own example, is not a conflict)."""
+    toks = [(STRIP(x).lower(), "[" in x) for x in sentence.split()]
+    toks = [(w, b) for w, b in toks if w]
+    w = [t[0] for t in toks]
+    at = next((i for i, t in enumerate(toks) if t[1]), None)
+    return {tuple(w[i:i + LEAK_RUN]) for i in range(len(w) - LEAK_RUN + 1) if at is None or i <= at < i + LEAK_RUN}
+
+
+def example_label(cls, answer):
+    """The canonical answer an example's answer text stands for."""
+    if cls == "C6b":
+        return "W" if answer.startswith("W,") else ("near" if "(the nearest noun)" in answer else "far")
+    return ANS_LABEL[cls][answer.split(",")[0].strip()]
+
+
+def find_conflicts(exs):
+    """exs: [(class, sentence, answer text)] (duplicates allowed). Returns the conflicting pairs: same bracketed word, a 6-word run
+    in common, different canonical answers. An identical sentence with an identical answer is not a conflict."""
+    uniq = sorted({(c, sen, ans) for c, sen, ans in exs})
+    by_gram = defaultdict(list)
+    for i, (c, sen, ans) in enumerate(uniq):
+        for g in _grams(sen):
+            by_gram[(c, g)].append(i)
+    pairs = set()
+    for ids in by_gram.values():
+        for x in range(len(ids)):
+            for y in range(x + 1, len(ids)):
+                pairs.add((ids[x], ids[y]))
+    out = []
+    for i, j in sorted(pairs):
+        (c, s1, a1), (_, s2, a2) = uniq[i], uniq[j]
+        if _bracket(s1) == _bracket(s2) and example_label(c, a1) != example_label(c, a2):
+            out.append((c, s1, a1, s2, a2))
+    return out
+
+
+def conflicts_calibrate():
+    av = "and the LORD God took the man and put him into the garden of Eden to [dress] it and to keep it"
+    ty = "and the LORD God took the man and put him in the garden of Eden to [dress] it and to keep it"
+    pa, pb = "A, the purpose of the governing word", "B, a complement: what the governing word requires"
+    assert len(find_conflicts([("C5", av, pa), ("C5", ty, pb)])) == 1, "calibration: the Gen 2:15 pair (two translations, two answers) was not found"
+    assert not find_conflicts([("C5", av, pa), ("C5", av, pa), ("C5", ty, pa)]), "calibration: an identical sentence with an identical answer was flagged"
+    assert not find_conflicts([("C5", av, pa), ("C5", av.replace("[dress]", "dress").replace("keep", "[keep]"), pb)]), "calibration: a different bracketed word was flagged"
+    two = "and God saw [that] it was good and God made the beast and every thing that creeps upon the earth after his kind"
+    two2 = "and God saw that it was good and God made the beast and every thing [that] creeps upon the earth after his kind"
+    assert not find_conflicts([("C6a", two, "D, a content clause"), ("C6a", two2, "A, a relative clause")]), "calibration: two clauses of one sentence, each bracketed in its own example, were flagged"
+    assert not find_conflicts([("C5", "then began men to [call] upon the name of the Lord", pb), ("C5", av, pa)]), "calibration: unrelated sentences were flagged"
+
+
+def conflicts_report(runs):
+    """Read-only. For each run folder: every pair of worked examples shipped to readers that conflict, every question whose own
+    examples hold such a pair, and every question whose sentence overlaps an example with a different answer. Writes <run>/conflicts.md."""
+    conflicts_calibrate()
+    for out in runs:
+        qs = json.loads((out / "questions.json").read_text(encoding="utf-8"))
+        exs = [(q["class"], e["sentence"], e["answer"]) for q in qs for e in q["examples"]]
+        conf = find_conflicts(exs)
+        cset = {(c, s1, a1, s2, a2) for c, s1, a1, s2, a2 in conf}
+        pairkey = {}
+        for c, s1, a1, s2, a2 in conf:
+            pairkey[(c, s1, a1)] = pairkey.get((c, s1, a1), []) + [(s2, a2)]
+            pairkey[(c, s2, a2)] = pairkey.get((c, s2, a2), []) + [(s1, a1)]
+        inside, overlap = {}, {}
+        for q in qs:
+            cls = q["class"]
+            held = [(cls, e["sentence"], e["answer"]) for e in q["examples"]]
+            hit = [k for k in held if k in pairkey and any((cls, o[0], o[1]) in held for o in pairkey[k])]
+            if hit:
+                inside[q["id"]] = q
+            qg = _grams(q["text"])
+            gold = kind_of_c6b(q) if cls == "C6b" else q["gold"]
+            for e in q["examples"]:
+                if _bracket(e["sentence"]) == _bracket(q["text"]) and qg & _grams(e["sentence"]) and example_label(cls, e["answer"]) != gold:
+                    overlap[q["id"]] = (q, e)
+        if any(q["id"] == "KC5-b001a" for q in qs):
+            assert "KC5-b001a" in overlap, "known case: the Gen 2:15 calibration question and its example of a different answer (same verse, other translation) not found"
+        by = Counter(c[0] for c in conf)
+        L = [f"# Conflicting worked examples: {out.name}", "",
+             f"{len(set((c, a, b) for c, a, b, d, e in conf))} distinct conflicting pairs ({dict(by)}); {len(inside)} questions hold such a pair "
+             f"({sum(q['set'] == 'cal' for q in inside.values())} calibration, {sum(q['set'] != 'cal' for q in inside.values())} real); "
+             f"{len(overlap)} questions overlap an example with a different answer "
+             f"({sum(v[0]['set'] == 'cal' for v in overlap.values())} calibration, {sum(v[0]['set'] != 'cal' for v in overlap.values())} real).", "",
+             "Real questions affected (own examples conflict): " + (", ".join(f"{k} ({q['batch']})" for k, q in sorted(inside.items()) if q["set"] != "cal") or "none"),
+             "", "Real questions whose sentence overlaps an example with a different answer: "
+             + (", ".join(f"{k} ({v[0]['batch']})" for k, v in sorted(overlap.items()) if v[0]["set"] != "cal") or "none"),
+             "", "Calibration questions affected: " + (", ".join(sorted(set([k for k, q in inside.items() if q["set"] == "cal"] + [k for k, v in overlap.items() if v[0]["set"] == "cal"]))) or "none"),
+             "", "## Conflicting pairs", ""]
+        for c, s1, a1, s2, a2 in conf:
+            L += [f"- {c}: `{s1}` -> {a1.split(',')[0]}", f"  vs `{s2}` -> {a2.split(',')[0]}"]
+        text = "\n".join(L)
+        (out / "conflicts.md").write_text(text, encoding="utf-8")
+        print(f"{out.name}: {len(conf)} conflicting example pairs {dict(by)}; own-examples-conflict {len(inside)} questions "
+              f"({sum(q['set'] != 'cal' for q in inside.values())} real); sentence-overlaps-differing-example {len(overlap)} "
+              f"({sum(v[0]['set'] != 'cal' for v in overlap.values())} real) -> {out / 'conflicts.md'}")
+        print("  real, own examples conflict: " + (", ".join(f"{k}({q['batch']})" for k, q in sorted(inside.items()) if q["set"] != "cal") or "none"))
+        print("  real, overlaps differing example: " + (", ".join(f"{k}({v[0]['batch']})" for k, v in sorted(overlap.items()) if v[0]["set"] != "cal") or "none"))
+
+
 # ------------------------------------------------------------------ selftest: the scorer must refuse a planted wrong gold label
 def selftest():
     import tempfile
@@ -1189,6 +1299,8 @@ def selftest():
         print("a partial set of chunks is refused:", e)
     else:
         raise AssertionError("selftest FAILED: load_views accepted missing chunks")
+    conflicts_calibrate()
+    print("conflicting examples: the Gen 2:15 pair found, identical sentence with identical answer not flagged")
     print("selftest passed")
 
 
@@ -1199,7 +1311,7 @@ if __name__ == "__main__":
     if cmd == "selftest":
         selftest()
     else:
-        out = Path(sys.argv[2])
+        out = Path(sys.argv[2].split(',')[0])
         if cmd == "prepare":
             cl = sys.argv[sys.argv.index("--classes") + 1].split(",") if "--classes" in sys.argv else ["C5", "C6", "C7"]
             tg = sys.argv[sys.argv.index("--tags") + 1] if "--tags" in sys.argv else "stanza"
@@ -1209,6 +1321,8 @@ if __name__ == "__main__":
             run_shard(out, int(sys.argv[sys.argv.index("--shard") + 1]), int(sys.argv[sys.argv.index("--of") + 1]))
         elif cmd == "launch":
             launch(out)
+        elif cmd == "conflicts":             # read-only: out = one or more run folders, comma-separated
+            conflicts_report([Path(x) for x in sys.argv[2].split(",")])
         elif cmd == "leaks":                 # read-only: the overlap check on a prepared run, no answers needed
             leaks_report(out)
         elif cmd == "score":
