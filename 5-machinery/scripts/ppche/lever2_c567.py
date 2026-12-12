@@ -924,7 +924,7 @@ def wilson_low(k, n, z=1.0):
     return (p + z * z / (2 * n) - z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / (1 + z * z / n)
 
 
-def score(out, verbose=True, calib_ok=None, exclude=(), save="score.md"):
+def score(out, verbose=True, calib_ok=None, exclude=(), save="score.md", cal_ignore=()):
     """Reads <out>/questions.json and <out>/answers. Calibration is checked first: a calibration item whose stored gold
     differs from what its recorded expectation says (a planted wrong label) stops the scoring."""
     qs = {q["id"]: q for q in json.loads((out / "questions.json").read_text(encoding="utf-8"))}
@@ -954,21 +954,27 @@ def score(out, verbose=True, calib_ok=None, exclude=(), save="score.md"):
     cal_leaks = sorted(k for k in leaks if qs[k]["set"] == "cal")
     dropped = defaultdict(set)
     batches = {q["batch"] for q in qs.values()}
-    clean_cal = {b: [k for k, q in qs.items() if q["set"] == "cal" and q["batch"] == b and k not in leaks] for b in batches}
+    ign = {k for k, q in qs.items() if q["set"] == "cal" and q["cal_expect"] in set(cal_ignore)}
+    clean_cal = {b: [k for k, q in qs.items() if q["set"] == "cal" and q["batch"] == b and k not in leaks and k not in ign] for b in batches}
     unverified = sorted(b for b in batches if not clean_cal[b])          # every calibration item of the call leaks: not counted
     cal_fig = {}
+    ign_fig = {r: [0, 0] for r in R}
     for r in R:
         ok_all = n_all = ok_cl = n_cl = 0
         for k, q in qs.items():
             if q["set"] == "cal" and k in ans[r]:
                 hit = resolve(q, ans[r][k]) == q["gold"]
                 n_all += 1; ok_all += hit
-                if k not in leaks:
+                if k in ign:
+                    ign_fig[r][0] += hit; ign_fig[r][1] += 1
+                if k not in leaks and k not in ign:
                     n_cl += 1; ok_cl += hit
                     if not hit:
                         dropped[r].add(q["batch"])
         dropped[r] |= set(unverified)
         cal_fig[r] = (ok_cl, n_cl, ok_all, n_all)
+        if verbose and ign:
+            print(f"{r}: calibration items ignored for the drop rule ({sorted(set(cal_ignore))}; gold not calibrated): hit {ign_fig[r][0]} of {ign_fig[r][1]}")
         if verbose:
             print(f"{r}: calibration on NON-leaking items {ok_cl} of {n_cl}; all items {ok_all} of {n_all} (inflated by the leaking ones); "
                   f"{len(dropped[r])} of {len(batches)} calls not counted ({len(unverified)} with no clean calibration item)")
@@ -981,6 +987,9 @@ def score(out, verbose=True, calib_ok=None, exclude=(), save="score.md"):
     lines = []
     lines.append(f"Overlap check (a {LEAK_RUN}-word run of the sentence is in one of its own worked examples): {len(real_leaks)} real item(s) leaked and excluded from every table: "
                  + (", ".join(f"{k} (batch {all_batch[k]})" for k in real_leaks) or "none") + f"; {len(cal_leaks)} calibration item(s) leak.")
+    if ign:
+        lines.append(f"Calibration items with expected answer {sorted(set(cal_ignore))} are IGNORED for the drop rule (their gold is not calibrated): "
+                     + "; ".join(f"{r} hit {ign_fig[r][0]} of {ign_fig[r][1]}" for r in R) + f"; calls left with no clean calibration item are not counted ({len(unverified)}).")
     if excl:
         lines.append("Example-conflicted, excluded (named with --exclude; out of every table): " + ", ".join(f"{k} ({all_batch[k]})" for k in excl))
     for r in R:
@@ -1249,6 +1258,30 @@ def selftest():
             pass
         else:
             raise AssertionError(f"selftest FAILED: --exclude {bad_id} (not a real item) did not refuse")
+    qs4 = [dict(q) for q in qs2]
+    for q in qs4:
+        if q["id"] == "KC5-b001b":
+            q["cal_expect"], q["gold"] = "W", "W"
+            q["values"] = {"A": "purpose", "B": "complement", "C": "W"}
+    qs4.append(Q("KC5-b001c", "C5", "cal", "purpose", "purpose", "C5-b001", cal_expect="purpose"))
+    (tmp / "questions.json").write_text(json.dumps(qs4), encoding="utf-8")
+    for r in ("R1", "R2"):
+        (tmp / "answers" / f"{r}__C5-b001.json").write_text(json.dumps([
+            {"id": "KC5-b001a", "answer": "B"}, {"id": "KC5-b001b", "answer": "A"}, {"id": "KC5-b001c", "answer": "A"}, {"id": "t4", "answer": "A"}, {"id": "t5", "answer": "A"}]), encoding="utf-8")
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            score(tmp, verbose=True, save="score-w.md")
+        refused = False
+    except CalibrationError:
+        refused = True
+    with contextlib.redirect_stdout(io.StringIO()):
+        score(tmp, verbose=True, save="score-w.md", cal_ignore=["W"])
+    sw = (tmp / "score-w.md").read_text(encoding="utf-8")
+    assert "IGNORED for the drop rule" in sw and "hit 0 of 1" in sw, "selftest: an ignored calibration kind is not labelled:\n" + sw
+    for r in ("R1", "R2"):
+        (tmp / "answers" / f"{r}__C5-b001.json").unlink(missing_ok=True)
+    (tmp / "questions.json").write_text(json.dumps(qs), encoding="utf-8")
+    print("--cal-ignore: an ignored calibration kind is labelled with the readers' hit rate on it (default behaviour refused: %s)" % refused)
     print("--exclude: an excluded item leaves every table, the total drops by exactly one, an unknown or calibration id refuses")
     # the known case must be flagged: remove its overlap and the scorer must refuse
     qs3 = [dict(q, examples=[{"sentence": "nothing in common here at all", "answer": "A"}]) if q["id"] == "KC5-b001a" else q for q in qs2]
@@ -1261,7 +1294,7 @@ def selftest():
     else:
         raise AssertionError("selftest FAILED: score() ran although the known leak case was not flagged")
     for r in ("R1", "R2"):
-        (tmp / "answers" / f"{r}__C5-b001.json").unlink()
+        (tmp / "answers" / f"{r}__C5-b001.json").unlink(missing_ok=True)
     (tmp / "questions.json").write_text(json.dumps([q for q in qs]), encoding="utf-8")
     # planted wrong gold label on a calibration item: the scorer must refuse
     bad = json.loads((tmp / "questions.json").read_text(encoding="utf-8"))
@@ -1327,4 +1360,5 @@ if __name__ == "__main__":
             leaks_report(out)
         elif cmd == "score":
             score(out, exclude=[x for x in sys.argv[sys.argv.index("--exclude") + 1].split(",") if x] if "--exclude" in sys.argv else (),
-                  save=sys.argv[sys.argv.index("--save") + 1] if "--save" in sys.argv else "score.md")
+                  save=sys.argv[sys.argv.index("--save") + 1] if "--save" in sys.argv else "score.md",
+                  cal_ignore=[x for x in sys.argv[sys.argv.index("--cal-ignore") + 1].split(",") if x] if "--cal-ignore" in sys.argv else ())
