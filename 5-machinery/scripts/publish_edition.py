@@ -204,6 +204,14 @@ def hold_drift(folder, release=False):
             if ln.strip() and not ln.startswith("#"):
                 k, _, why = ln.partition("#")
                 holds[k.strip()] = "three-verb chain: " + why.strip()
+    # the undo of the withdrawn w205 / w208 steps (w285 (c), w284 (c); atu-method 2026-12-11): a verse whose engine layout still
+    # carries a break the step made is held at its pre-step lines, with the reason in held-lines.json
+    uh = REPO / "5-machinery/scripts/undo-held.txt"
+    if uh.exists() and not release:
+        for ln in uh.read_text(encoding="utf-8").splitlines():
+            if ln.strip() and not ln.startswith("#"):
+                k, _, why = ln.partition("#")
+                holds[k.strip()] = "undo of the withdrawn w205 / w208 step (w285 (c), w284 (c)): " + why.strip()
     # verses carrying a break from a rule Stan has since withdrawn (w254 withdrew w211 and w214): kept as live until
     # they have seen what would rejoin. Released under w258: the stored lines are now the rejoined ones
     wd = REPO / "5-machinery/scripts/w254-held.txt"

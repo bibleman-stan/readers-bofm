@@ -1,0 +1,20 @@
+# w285 (c) / w284 (c) undo: verses held at their pre-step joined lines (a break the withdrawn w205 / w208 step made is off); reason and exit in held-lines.json
+1nephi 17:36  # undo of the withdrawn w205 / w208 step
+1nephi 4:31  # undo of the withdrawn w205 / w208 step
+3nephi 18:8  # undo of the withdrawn w205 / w208 step
+alma 58:19  # undo of the withdrawn w205 / w208 step
+ether 10:22  # undo of the withdrawn w205 / w208 step
+ether 6:19  # undo of the withdrawn w205 / w208 step
+jacob 7:3  # undo of the withdrawn w205 / w208 step
+mosiah 21:4  # undo of the withdrawn w205 / w208 step
+omni 1:7  # undo of the withdrawn w205 / w208 step
+2nephi 23:2  # a31 (Stan 2026-12-11 w295: two items are a pair, three or more are a list): this purpose clause belongs to the
+jacob 5:27  # a31 (Stan 2026-12-11 w295: two items are a pair, three or more are a list): this purpose clause belongs to the
+moroni 7:34  # a31 (Stan 2026-12-11 w295: two items are a pair, three or more are a list): this purpose clause belongs to the
+helaman 7:5  # a31 (Stan 2026-12-11 w295: two items are a pair, three or more are a list): this purpose clause belongs to the
+alma 58:41  # joined line would pass the 35-syllable outer bound (w102): held at the published lines for review; exit: the r
+1nephi 20:7  # UNDO_PURPOSE_JOIN_OVER_17_NOT_REACHED
+3nephi 18:31  # UNDO_PURPOSE_JOIN_OVER_17_NOT_REACHED
+alma 17:11  # UNDO_PURPOSE_JOIN_OVER_17_NOT_REACHED
+alma 17:16  # UNDO_PURPOSE_JOIN_OVER_17_NOT_REACHED
+alma 26:25  # UNDO_PURPOSE_JOIN_OVER_17_NOT_REACHED
