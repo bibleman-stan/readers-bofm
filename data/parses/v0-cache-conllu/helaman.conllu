@@ -851,7 +851,7 @@
 # sent_id = 20
 # text = And it came to pass that because of so much contention and so much difficulty in the government, that they had not kept sufficient guards in the land of Zarahemla; for they had supposed that the Lamanites durst not come into the heart of their lands to attack that great city Zarahemla.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -2539,7 +2539,7 @@
 # sent_id = 58
 # text = And it came to pass in the forty and sixth, yea, there was much contention and many dissensions; in the which there were an exceedingly great many who departed out of the land of Zarahemla, and went forth unto the land northward to inherit the land.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -2891,7 +2891,7 @@
 # sent_id = 65
 # text = And it came to pass as timber was exceedingly scarce in the land northward, they did send forth much by the way of shipping.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -4201,7 +4201,7 @@
 # sent_id = 95
 # text = And it came to pass in the fifty and third year of the reign of the judges, Helaman died, and his eldest son Nephi began to reign in his stead.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -4278,7 +4278,7 @@
 # sent_id = 97
 # text = And it came to pass in the fifty and fourth year there were many dissensions in the church, and there was also a contention among the people, insomuch that there was much bloodshed.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -5112,7 +5112,7 @@
 # sent_id = 115
 # text = And it came to pass in the sixty and second year of the reign of the judges, that Moronihah could obtain no more possessions over the Lamanites.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -5197,7 +5197,7 @@
 # sent_id = 117
 # text = And it came to pass, because of the greatness of the number of the Lamanites the Nephites were in great fear, lest they should be overpowered, and trodden down, and slain, and destroyed.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -9038,7 +9038,7 @@
 # text = And now it had come to pass that there were many, even among the Nephites, of Gadianton's band.
 1	And	and	CCONJ	_	_	5	cc	_	_
 2	now	now	ADV	_	_	5	advmod	_	_
-3	it	it	PRON	_	_	5	nsubj	_	_
+3	it	it	PRON	_	_	5	expl	_	_
 4	had	have	AUX	_	_	5	aux	_	_
 5	come	come	VERB	_	_	0	root	_	_
 6	to	to	PART	_	_	7	mark	_	_
@@ -10280,7 +10280,7 @@
 1	Behold	behold	INTJ	_	_	5	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	now	now	ADV	_	_	5	advmod	_	_
-4	it	it	PRON	_	_	5	nsubj	_	_
+4	it	it	PRON	_	_	5	expl	_	_
 5	came	come	VERB	_	_	0	root	_	_
 6	to	to	PART	_	_	7	mark	_	_
 7	pass	pass	VERB	_	_	5	xcomp	_	_
@@ -15487,7 +15487,7 @@
 12	this	this	DET	_	_	13	det	_	_
 13	people	people	NOUN	_	_	11	obj	_	_
 14	,	,	PUNCT	_	_	7	punct	_	_
-15	it	it	PRON	_	_	17	nsubj	_	_
+15	it	it	PRON	_	_	17	expl	_	_
 16	shall	shall	AUX	_	_	17	aux	_	_
 17	come	come	VERB	_	_	0	root	_	_
 18	to	to	PART	_	_	19	mark	_	_
@@ -15562,7 +15562,7 @@
 19	,	,	PUNCT	_	_	14	punct	_	_
 20	he	he	PRON	_	_	22	nsubj	_	_
 21	did	do	AUX	_	_	22	aux	_	_
-22	stop	stop	VERB	_	_	6	parataxis	_	_
+22	stop	stop	VERB	_	_	8	ccomp	_	_
 23	and	and	CCONJ	_	_	26	cc	_	_
 24	did	do	AUX	_	_	26	aux	_	_
 25	not	not	PART	_	_	26	advmod	_	_
@@ -15909,7 +15909,7 @@
 # text = And now it came to pass in the seventy and second year of the reign of the judges that the contentions did increase, insomuch that there were wars throughout all the land among all the people of Nephi.
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	now	now	ADV	_	_	4	advmod	_	_
-3	it	it	PRON	_	_	4	nsubj	_	_
+3	it	it	PRON	_	_	4	expl	_	_
 4	came	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
 6	pass	pass	VERB	_	_	4	xcomp	_	_
@@ -16852,7 +16852,7 @@
 # text = And thus it did come to pass that the people of Nephi began to prosper again in the land, and began to build up their waste places, and began to multiply and spread, even until they did cover the whole face of the land, both on the northward and on the southward, from the sea west to the sea east.
 1	And	and	CCONJ	_	_	5	cc	_	_
 2	thus	thus	ADV	_	_	5	advmod	_	_
-3	it	it	PRON	_	_	5	nsubj	_	_
+3	it	it	PRON	_	_	5	expl	_	_
 4	did	do	AUX	_	_	5	aux	_	_
 5	come	come	VERB	_	_	0	root	_	_
 6	to	to	PART	_	_	7	mark	_	_
@@ -17444,7 +17444,7 @@
 # sent_id = 429
 # text = And it came to pass in the commencement of the eighty and first year they did go forth again against this band of robbers, and did destroy many; and they were also visited with much destruction.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -17529,7 +17529,7 @@
 # sent_id = 431
 # text = And it came to pass that thus ended this year.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -17747,7 +17747,7 @@
 # sent_id = 439
 # text = And it came to pass in the eighty and fifth year they did wax stronger and stronger in their pride, and in their wickedness; and thus they were ripening again for destruction.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -18907,7 +18907,7 @@
 # text = And now it came to pass in the eighty and sixth year, the Nephites did still remain in wickedness, yea, in great wickedness, while the Lamanites did observe strictly to keep the commandments of God, according to the law of Moses.
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	now	now	ADV	_	_	4	advmod	_	_
-3	it	it	PRON	_	_	4	nsubj	_	_
+3	it	it	PRON	_	_	4	expl	_	_
 4	came	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
 6	pass	pass	VERB	_	_	4	xcomp	_	_
@@ -19831,7 +19831,7 @@
 # sent_id = 491
 # text = And it shall come to pass, saith the Lord of Hosts, yea, our great and true God, that whoso shall hide up treasures in the earth shall find them again no more, because of the great curse of the land, save he be a righteous man and shall hide it up unto the Lord.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -21468,7 +21468,7 @@
 # sent_id = 526
 # text = And it shall come to pass that ye shall all be amazed, and wonder, insomuch that ye shall fall to the earth.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -21496,7 +21496,7 @@
 # sent_id = 527
 # text = And it shall come to pass that whosoever shall believe on the Son of God, the same shall have everlasting life.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	shall	shall	AUX	_	_	4	aux	_	_
 4	come	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_

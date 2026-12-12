@@ -3689,15 +3689,15 @@
 26	waters	water	NOUN	_	_	23	obl	_	_
 27	of	of	ADP	_	_	28	case	_	_
 28	Sidon	Sidon	PROPN	_	_	26	nmod	_	_
-29	;	;	PUNCT	_	_	31	punct	_	_
-30	and	and	CCONJ	_	_	31	cc	_	_
-31	behold	behold	VERB	_	_	23	conj	_	_
+29	;	;	PUNCT	_	_	37	punct	_	_
+30	and	and	CCONJ	_	_	37	cc	_	_
+31	behold	behold	INTJ	_	_	37	discourse	_	_
 32	their	their	PRON	_	_	33	nmod:poss	_	_
 33	bones	bone	NOUN	_	_	37	nsubj	_	_
 34	are	be	AUX	_	_	37	cop	_	_
 35	in	in	ADP	_	_	37	case	_	_
 36	the	the	DET	_	_	37	det	_	_
-37	depths	depth	NOUN	_	_	31	ccomp	_	_
+37	depths	depth	NOUN	_	_	23	conj	_	_
 38	of	of	ADP	_	_	40	case	_	_
 39	the	the	DET	_	_	40	det	_	_
 40	sea	sea	NOUN	_	_	37	nmod	_	_
@@ -4753,7 +4753,7 @@
 # sent_id = 105
 # text = Now it came to pass in the sixth year of the reign of the judges over the people of Nephi, there were no contentions nor wars in the land of Zarahemla;
 1	Now	now	ADV	_	_	3	advmod	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -5376,7 +5376,7 @@
 # sent_id = 115
 # text = And it came to pass in the commencement of the ninth year, Alma saw the wickedness of the church, and he saw also that the example of the church began to lead those who were unbelievers on from one piece of iniquity to another, thus bringing on the destruction of the people.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -9512,7 +9512,7 @@
 30	Zarahemla	Zarahemla	PROPN	_	_	28	nmod	_	_
 31	,	,	PUNCT	_	_	11	punct	_	_
 32	he	he	PRON	_	_	33	nsubj	_	_
-33	ordained	ordain	VERB	_	_	4	parataxis	_	_
+33	ordained	ordain	VERB	_	_	6	ccomp	_	_
 34	priests	priest	NOUN	_	_	33	obj	_	_
 35	and	and	CCONJ	_	_	36	cc	_	_
 36	elders	elder	NOUN	_	_	34	conj	_	_
@@ -9574,7 +9574,7 @@
 # sent_id = 228
 # text = And it also came to pass that whosoever did belong to the church that did not repent of their wickedness and humble themselves before God--I mean those who were lifted up in the pride of their hearts--the same were rejected, and their names were blotted out, that their names were not numbered among those of the righteous.
 1	And	and	CCONJ	_	_	4	cc	_	_
-2	it	it	PRON	_	_	4	nsubj	_	_
+2	it	it	PRON	_	_	4	expl	_	_
 3	also	also	ADV	_	_	4	advmod	_	_
 4	came	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
@@ -9617,7 +9617,7 @@
 42	the	the	DET	_	_	43	det	_	_
 43	same	same	ADJ	_	_	45	nsubj:pass	_	_
 44	were	be	AUX	_	_	45	aux:pass	_	_
-45	rejected	reject	VERB	_	_	4	parataxis	_	_
+45	rejected	reject	VERB	_	_	6	ccomp	_	_
 46	,	,	PUNCT	_	_	51	punct	_	_
 47	and	and	CCONJ	_	_	51	cc	_	_
 48	their	their	PRON	_	_	49	nmod:poss	_	_
@@ -12492,7 +12492,7 @@
 22	thus	thus	ADV	_	_	23	advmod	_	_
 23	saith	say	VERB	_	_	13	advcl	_	_
 24	the	the	DET	_	_	25	det	_	_
-25	Lord	Lord	PROPN	_	_	23	obj	_	_
+25	Lord	Lord	PROPN	_	_	23	nsubj	_	_
 26	)	)	PUNCT	_	_	23	punct	_	_
 27	which	which	PRON	_	_	29	nsubj	_	_
 28	is	be	AUX	_	_	29	cop	_	_
@@ -12536,7 +12536,7 @@
 17	the	the	DET	_	_	18	det	_	_
 18	Lord	Lord	PROPN	_	_	15	nmod	_	_
 19	he	he	PRON	_	_	20	nsubj	_	_
-20	returned	return	VERB	_	_	3	parataxis	_	_
+20	returned	return	VERB	_	_	5	ccomp	_	_
 21	speedily	speedily	ADV	_	_	20	advmod	_	_
 22	to	to	ADP	_	_	24	case	_	_
 23	the	the	DET	_	_	24	det	_	_
@@ -12998,7 +12998,7 @@
 34	thus	thus	ADV	_	_	35	advmod	_	_
 35	saith	say	VERB	_	_	30	advcl	_	_
 36	the	the	DET	_	_	37	det	_	_
-37	Lord	Lord	PROPN	_	_	35	obj	_	_
+37	Lord	Lord	PROPN	_	_	35	nsubj	_	_
 38	,	,	PUNCT	_	_	41	punct	_	_
 39	except	except	SCONJ	_	_	41	mark	_	_
 40	ye	ye	PRON	_	_	41	nsubj	_	_
@@ -19733,7 +19733,7 @@
 17	,	,	PUNCT	_	_	10	punct	_	_
 18	the	the	DET	_	_	19	det	_	_
 19	people	people	NOUN	_	_	20	nsubj	_	_
-20	began	begin	VERB	_	_	3	parataxis	_	_
+20	began	begin	VERB	_	_	5	ccomp	_	_
 21	to	to	PART	_	_	24	mark	_	_
 22	be	be	AUX	_	_	24	cop	_	_
 23	more	more	ADV	_	_	24	advmod	_	_
@@ -25315,7 +25315,7 @@
 # text = And now it came to pass, before the Nephites could raise a sufficient army to drive them out of the land, they had destroyed the people who were in the city of Ammonihah, and also some around the borders of Noah, and taken others captive into the wilderness.
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	now	now	ADV	_	_	4	advmod	_	_
-3	it	it	PRON	_	_	4	nsubj	_	_
+3	it	it	PRON	_	_	4	expl	_	_
 4	came	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
 6	pass	pass	VERB	_	_	4	xcomp	_	_
@@ -26428,7 +26428,7 @@
 30	astonishment	astonishment	NOUN	_	_	33	obl	_	_
 31	,	,	PUNCT	_	_	30	punct	_	_
 32	he	he	PRON	_	_	33	nsubj	_	_
-33	met	meet	VERB	_	_	4	parataxis	_	_
+33	met	meet	VERB	_	_	6	ccomp	_	_
 34	with	with	ADP	_	_	36	case	_	_
 35	the	the	DET	_	_	36	det	_	_
 36	sons	son	NOUN	_	_	33	obl	_	_
@@ -29502,7 +29502,7 @@
 16	,	,	PUNCT	_	_	19	punct	_	_
 17	therefore	therefore	ADV	_	_	19	advmod	_	_
 18	he	he	PRON	_	_	19	nsubj	_	_
-19	perceived	perceive	VERB	_	_	3	parataxis	_	_
+19	perceived	perceive	VERB	_	_	5	ccomp	_	_
 20	the	the	DET	_	_	21	det	_	_
 21	thoughts	thought	NOUN	_	_	19	obj	_	_
 22	of	of	ADP	_	_	24	case	_	_
@@ -33086,7 +33086,7 @@
 13	thither	thither	ADV	_	_	12	advmod	_	_
 14	,	,	PUNCT	_	_	12	punct	_	_
 15	they	they	PRON	_	_	16	nsubj	_	_
-16	met	meet	VERB	_	_	3	parataxis	_	_
+16	met	meet	VERB	_	_	5	ccomp	_	_
 17	the	the	DET	_	_	18	det	_	_
 18	father	father	NOUN	_	_	16	obj	_	_
 19	of	of	ADP	_	_	20	case	_	_
@@ -46741,7 +46741,7 @@
 # sent_id = 1119
 # text = But it came to pass in the latter end of the seventeenth year, there came a man into the land of Zarahemla, and he was Anti-Christ, for he began to preach unto the people against the prophecies which had been spoken by the prophets, concerning the coming of Christ.
 1	But	but	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -47116,7 +47116,7 @@
 5	which	which	PRON	_	_	7	obj	_	_
 6	ye	ye	PRON	_	_	7	nsubj	_	_
 7	call	call	VERB	_	_	4	acl:relcl	_	_
-8	prophecies	prophecy	NOUN	_	_	7	obj	_	_
+8	prophecies	prophecy	NOUN	_	_	7	xcomp	_	_
 9	,	,	PUNCT	_	_	12	punct	_	_
 10	which	which	PRON	_	_	14	nsubj:pass	_	_
 11	ye	ye	PRON	_	_	12	nsubj	_	_
@@ -50714,7 +50714,7 @@
 19	,	,	PUNCT	_	_	16	punct	_	_
 20	they	they	PRON	_	_	22	nsubj:pass	_	_
 21	were	be	AUX	_	_	22	aux:pass	_	_
-22	astonished	astonish	VERB	_	_	3	parataxis	_	_
+22	astonished	astonish	VERB	_	_	5	ccomp	_	_
 23	beyond	beyond	ADP	_	_	25	case	_	_
 24	all	all	DET	_	_	25	det	_	_
 25	measure	measure	NOUN	_	_	22	obl	_	_
@@ -56974,7 +56974,7 @@
 15	words	word	NOUN	_	_	12	nmod	_	_
 16	,	,	PUNCT	_	_	10	punct	_	_
 17	they	they	PRON	_	_	18	nsubj	_	_
-18	withdrew	withdraw	VERB	_	_	3	parataxis	_	_
+18	withdrew	withdraw	VERB	_	_	5	ccomp	_	_
 19	themselves	themselves	PRON	_	_	18	obj	_	_
 20	from	from	ADP	_	_	22	case	_	_
 21	the	the	DET	_	_	22	det	_	_
@@ -57051,7 +57051,7 @@
 27	,	,	PUNCT	_	_	16	punct	_	_
 28	they	they	PRON	_	_	30	nsubj	_	_
 29	were	be	AUX	_	_	30	cop	_	_
-30	angry	angry	ADJ	_	_	3	parataxis	_	_
+30	angry	angry	ADJ	_	_	5	ccomp	_	_
 31	because	because	ADP	_	_	34	case	_	_
 32	of	of	ADP	_	_	31	fixed	_	_
 33	the	the	DET	_	_	34	det	_	_
@@ -58533,7 +58533,7 @@
 28	behold	behold	INTJ	_	_	31	discourse	_	_
 29	,	,	PUNCT	_	_	18	punct	_	_
 30	I	I	PRON	_	_	31	nsubj	_	_
-31	remembered	remember	VERB	_	_	3	parataxis	_	_
+31	remembered	remember	VERB	_	_	5	ccomp	_	_
 32	also	also	ADV	_	_	31	advmod	_	_
 33	to	to	PART	_	_	35	mark	_	_
 34	have	have	AUX	_	_	35	aux	_	_
@@ -60082,7 +60082,7 @@
 23	Lord	Lord	PROPN	_	_	25	nsubj	_	_
 24	doth	do	AUX	_	_	25	aux	_	_
 25	command	command	VERB	_	_	20	acl:relcl	_	_
-26	you	you	PRON	_	_	25	obj	_	_
+26	you	you	PRON	_	_	25	iobj	_	_
 27	,	,	PUNCT	_	_	4	punct	_	_
 28	(	(	PUNCT	_	_	32	punct	_	_
 29	for	for	SCONJ	_	_	32	mark	_	_
@@ -64126,7 +64126,7 @@
 1	And	and	CCONJ	_	_	5	cc	_	_
 2	then	then	ADV	_	_	5	advmod	_	_
 3	shall	shall	AUX	_	_	5	aux	_	_
-4	it	it	PRON	_	_	5	nsubj	_	_
+4	it	it	PRON	_	_	5	expl	_	_
 5	come	come	VERB	_	_	0	root	_	_
 6	to	to	PART	_	_	7	mark	_	_
 7	pass	pass	VERB	_	_	5	xcomp	_	_
@@ -64184,7 +64184,7 @@
 1	And	and	CCONJ	_	_	5	cc	_	_
 2	then	then	ADV	_	_	5	advmod	_	_
 3	shall	shall	AUX	_	_	5	aux	_	_
-4	it	it	PRON	_	_	5	nsubj	_	_
+4	it	it	PRON	_	_	5	expl	_	_
 5	come	come	VERB	_	_	0	root	_	_
 6	to	to	PART	_	_	7	mark	_	_
 7	pass	pass	VERB	_	_	5	xcomp	_	_
@@ -68497,7 +68497,7 @@
 # sent_id = 1652
 # text = But it came to pass, as soon as they had departed into the wilderness Moroni sent spies into the wilderness to watch their camp; and Moroni, also, knowing of the prophecies of Alma, sent certain men unto him, desiring him that he should inquire of the Lord whither the armies of the Nephites should go to defend themselves against the Lamanites.
 1	But	but	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -72195,7 +72195,7 @@
 6	saith	say	VERB	_	_	3	parataxis	_	_
 7	the	the	DET	_	_	9	det	_	_
 8	Lord	Lord	PROPN	_	_	9	compound	_	_
-9	God	God	PROPN	_	_	15	nsubj	_	_
+9	God	God	PROPN	_	_	6	nsubj	_	_
 10	--	--	PUNCT	_	_	15	punct	_	_
 11	Cursed	curse	VERB	_	_	6	parataxis	_	_
 12	shall	shall	AUX	_	_	11	aux	_	_
@@ -72456,7 +72456,7 @@
 # text = And now it came to pass in the commencement of the nineteenth year of the reign of the judges over the people of Nephi, that Helaman went forth among the people to declare the word unto them.
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	now	now	ADV	_	_	4	advmod	_	_
-3	it	it	PRON	_	_	4	nsubj	_	_
+3	it	it	PRON	_	_	4	expl	_	_
 4	came	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
 6	pass	pass	VERB	_	_	4	xcomp	_	_
@@ -73458,7 +73458,7 @@
 15	God	God	PROPN	_	_	10	obl	_	_
 16	,	,	PUNCT	_	_	10	punct	_	_
 17	he	he	PRON	_	_	18	nsubj	_	_
-18	named	name	VERB	_	_	3	parataxis	_	_
+18	named	name	VERB	_	_	5	ccomp	_	_
 19	all	all	DET	_	_	21	det:predet	_	_
 20	the	the	DET	_	_	21	det	_	_
 21	land	land	NOUN	_	_	18	obj	_	_
@@ -78064,7 +78064,7 @@
 # text = And now it came to pass in the eleventh month of the nineteenth year, on the tenth day of the month, the armies of the Lamanites were seen approaching towards the land of Ammonihah.
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	now	now	ADV	_	_	4	advmod	_	_
-3	it	it	PRON	_	_	4	nsubj	_	_
+3	it	it	PRON	_	_	4	expl	_	_
 4	came	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
 6	pass	pass	VERB	_	_	4	xcomp	_	_
@@ -78884,11 +78884,11 @@
 
 # sent_id = 1883
 # text = And now behold it came to pass, that when the Lamanites had found that Lehi commanded the city they were again disappointed, for they feared Lehi exceedingly; nevertheless their chief captains had sworn with an oath to attack the city; therefore, they brought up their armies.
-1	And	and	CCONJ	_	_	3	cc	_	_
-2	now	now	ADV	_	_	3	advmod	_	_
-3	behold	behold	VERB	_	_	0	root	_	_
-4	it	it	PRON	_	_	5	nsubj	_	_
-5	came	come	VERB	_	_	3	ccomp	_	_
+1	And	and	CCONJ	_	_	5	cc	_	_
+2	now	now	ADV	_	_	5	advmod	_	_
+3	behold	behold	INTJ	_	_	5	discourse	_	_
+4	it	it	PRON	_	_	5	expl	_	_
+5	came	come	VERB	_	_	0	root	_	_
 6	to	to	PART	_	_	7	mark	_	_
 7	pass	pass	VERB	_	_	5	xcomp	_	_
 8	,	,	PUNCT	_	_	23	punct	_	_
@@ -78935,7 +78935,7 @@
 49	up	up	ADP	_	_	48	compound:prt	_	_
 50	their	their	PRON	_	_	51	nmod:poss	_	_
 51	armies	army	NOUN	_	_	48	obj	_	_
-52	.	.	PUNCT	_	_	3	punct	_	_
+52	.	.	PUNCT	_	_	5	punct	_	_
 
 # sent_id = 1884
 # text = Now behold, the Lamanites could not get into their forts of security by any other way save by the entrance, because of the highness of the bank which had been thrown up, and the depth of the ditch which had been dug round about, save it were by the entrance.
@@ -79375,7 +79375,7 @@
 # sent_id = 1891
 # text = And it came to pass, that when the Lamanites saw that their chief captains were all slain they fled into the wilderness.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -79527,7 +79527,7 @@
 # sent_id = 1895
 # text = And it came to pass, that on the other hand, the people of Nephi did thank the Lord their God, because of his matchless power in delivering them from the hands of their enemies.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -80037,7 +80037,7 @@
 29	possessions	possession	NOUN	_	_	25	nmod	_	_
 30	,	,	PUNCT	_	_	10	punct	_	_
 31	he	he	PRON	_	_	32	nsubj	_	_
-32	caused	cause	VERB	_	_	3	parataxis	_	_
+32	caused	cause	VERB	_	_	5	ccomp	_	_
 33	that	that	SCONJ	_	_	50	mark	_	_
 34	the	the	DET	_	_	35	det	_	_
 35	inhabitants	inhabitant	NOUN	_	_	50	nsubj	_	_
@@ -81738,7 +81738,7 @@
 # text = And now it came to pass in the commencement of the twenty and fifth year of the reign of the judges over the people of Nephi, they having established peace between the people of Lehi and the people of Morianton concerning their lands, and having commenced the twenty and fifth year in peace;
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	now	now	ADV	_	_	4	advmod	_	_
-3	it	it	PRON	_	_	4	nsubj	_	_
+3	it	it	PRON	_	_	4	expl	_	_
 4	came	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
 6	pass	pass	VERB	_	_	4	xcomp	_	_
@@ -87060,7 +87060,7 @@
 # text = And now it came to pass in the commencement of the twenty and ninth year of the judges, that Ammoron sent unto Moroni desiring that he would exchange prisoners.
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	now	now	ADV	_	_	4	advmod	_	_
-3	it	it	PRON	_	_	4	nsubj	_	_
+3	it	it	PRON	_	_	4	expl	_	_
 4	came	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
 6	pass	pass	VERB	_	_	4	xcomp	_	_
@@ -88844,7 +88844,7 @@
 # sent_id = 2096
 # text = And it came to pass they did drink and were merry, and by and by they were all drunken.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -89356,7 +89356,7 @@
 14	he	he	PRON	_	_	16	nsubj	_	_
 15	had	have	AUX	_	_	16	aux	_	_
 16	taken	take	VERB	_	_	11	acl:relcl	_	_
-17	prisoners	prisoner	NOUN	_	_	16	obj	_	_
+17	prisoners	prisoner	NOUN	_	_	16	xcomp	_	_
 18	,	,	PUNCT	_	_	22	punct	_	_
 19	that	that	SCONJ	_	_	22	mark	_	_
 20	they	they	PRON	_	_	22	nsubj	_	_
@@ -89742,7 +89742,7 @@
 # text = And now it came to pass in the commencement of the thirtieth year of the reign of the judges, on the second day in the first month, Moroni received an epistle from Helaman, stating the affairs of the people in that quarter of the land.
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	now	now	ADV	_	_	4	advmod	_	_
-3	it	it	PRON	_	_	4	nsubj	_	_
+3	it	it	PRON	_	_	4	expl	_	_
 4	came	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
 6	pass	pass	VERB	_	_	4	xcomp	_	_
@@ -90881,7 +90881,7 @@
 # text = And now it came to pass in the second month of this year, there was brought unto us many provisions from the fathers of those my two thousand sons.
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	now	now	ADV	_	_	4	advmod	_	_
-3	it	it	PRON	_	_	4	nsubj	_	_
+3	it	it	PRON	_	_	4	expl	_	_
 4	came	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
 6	pass	pass	VERB	_	_	4	xcomp	_	_
@@ -91396,7 +91396,7 @@
 # sent_id = 2167
 # text = And it came to pass that before the dawn of the morning, behold, the Lamanites were pursuing us.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -91413,7 +91413,7 @@
 16	the	the	DET	_	_	17	det	_	_
 17	Lamanites	Lamanites	PROPN	_	_	19	nsubj	_	_
 18	were	be	AUX	_	_	19	aux	_	_
-19	pursuing	pursue	VERB	_	_	3	parataxis	_	_
+19	pursuing	pursue	VERB	_	_	5	ccomp	_	_
 20	us	we	PRON	_	_	19	obj	_	_
 21	.	.	PUNCT	_	_	3	punct	_	_
 
@@ -91541,7 +91541,7 @@
 # sent_id = 2170
 # text = And it came to pass that again, when the light of the morning came we saw the Lamanites upon us, and we did flee before them.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -91556,7 +91556,7 @@
 14	morning	morning	NOUN	_	_	11	nmod	_	_
 15	came	come	VERB	_	_	17	advcl	_	_
 16	we	we	PRON	_	_	17	nsubj	_	_
-17	saw	see	VERB	_	_	3	parataxis	_	_
+17	saw	see	VERB	_	_	5	ccomp	_	_
 18	the	the	DET	_	_	19	det	_	_
 19	Lamanites	Lamanites	PROPN	_	_	17	obj	_	_
 20	upon	upon	ADP	_	_	21	case	_	_
@@ -92200,7 +92200,7 @@
 17	behold	behold	INTJ	_	_	20	discourse	_	_
 18	,	,	PUNCT	_	_	17	punct	_	_
 19	I	I	PRON	_	_	20	nsubj	_	_
-20	numbered	number	VERB	_	_	4	parataxis	_	_
+20	numbered	number	VERB	_	_	6	ccomp	_	_
 21	those	that	DET	_	_	23	det	_	_
 22	young	young	ADJ	_	_	23	amod	_	_
 23	men	man	NOUN	_	_	20	obj	_	_
@@ -93990,7 +93990,7 @@
 # sent_id = 2227
 # text = And it came to pass because of their rebellion we did cause that our swords should come upon them.
 1	And	and	CCONJ	_	_	3	cc	_	_
-2	it	it	PRON	_	_	3	nsubj	_	_
+2	it	it	PRON	_	_	3	expl	_	_
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
@@ -95636,7 +95636,7 @@
 # text = And thus it came to pass, that by this stratagem we did take possession of the city of Manti without the shedding of blood.
 1	And	and	CCONJ	_	_	4	cc	_	_
 2	thus	thus	ADV	_	_	4	advmod	_	_
-3	it	it	PRON	_	_	4	nsubj	_	_
+3	it	it	PRON	_	_	4	expl	_	_
 4	came	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
 6	pass	pass	VERB	_	_	4	xcomp	_	_
@@ -99061,7 +99061,7 @@
 1	Behold	behold	INTJ	_	_	5	discourse	_	_
 2	,	,	PUNCT	_	_	1	punct	_	_
 3	now	now	ADV	_	_	5	advmod	_	_
-4	it	it	PRON	_	_	5	nsubj	_	_
+4	it	it	PRON	_	_	5	expl	_	_
 5	came	come	VERB	_	_	0	root	_	_
 6	to	to	PART	_	_	7	mark	_	_
 7	pass	pass	VERB	_	_	5	xcomp	_	_
@@ -99079,7 +99079,7 @@
 19	governor	governor	NOUN	_	_	13	obl	_	_
 20	,	,	PUNCT	_	_	13	punct	_	_
 21	he	he	PRON	_	_	22	nsubj	_	_
-22	received	receive	VERB	_	_	5	parataxis	_	_
+22	received	receive	VERB	_	_	7	ccomp	_	_
 23	an	a	DET	_	_	24	det	_	_
 24	epistle	epistle	NOUN	_	_	22	obj	_	_
 25	from	from	ADP	_	_	26	case	_	_
@@ -101437,7 +101437,7 @@
 14	them	they	PRON	_	_	17	obl	_	_
 15	it	it	PRON	_	_	17	nsubj:pass	_	_
 16	was	be	AUX	_	_	17	aux:pass	_	_
-17	granted	grant	VERB	_	_	3	parataxis	_	_
+17	granted	grant	VERB	_	_	5	ccomp	_	_
 18	according	accord	VERB	_	_	21	case	_	_
 19	to	to	ADP	_	_	18	fixed	_	_
 20	their	their	PRON	_	_	21	nmod:poss	_	_
@@ -102311,7 +102311,7 @@
 28	strong	strong	ADJ	_	_	10	advcl	_	_
 29	,	,	PUNCT	_	_	28	punct	_	_
 30	he	he	PRON	_	_	31	nsubj	_	_
-31	returned	return	VERB	_	_	3	parataxis	_	_
+31	returned	return	VERB	_	_	5	ccomp	_	_
 32	to	to	ADP	_	_	34	case	_	_
 33	the	the	DET	_	_	34	det	_	_
 34	city	city	NOUN	_	_	31	obl	_	_
@@ -102961,7 +102961,7 @@
 15	,	,	PUNCT	_	_	14	punct	_	_
 16	therefore	therefore	ADV	_	_	18	advmod	_	_
 17	he	he	PRON	_	_	18	nsubj	_	_
-18	went	go	VERB	_	_	3	parataxis	_	_
+18	went	go	VERB	_	_	5	ccomp	_	_
 19	forth	forth	ADV	_	_	18	advmod	_	_
 20	and	and	CCONJ	_	_	21	cc	_	_
 21	built	build	VERB	_	_	18	conj	_	_

@@ -507,7 +507,7 @@
 16	,	,	PUNCT	_	_	10	punct	_	_
 17	the	the	DET	_	_	18	det	_	_
 18	Lord	Lord	PROPN	_	_	19	nsubj	_	_
-19	said	say	VERB	_	_	3	parataxis	_	_
+19	said	say	VERB	_	_	5	ccomp	_	_
 20	unto	unto	ADP	_	_	21	case	_	_
 21	me	I	PRON	_	_	19	obl	_	_
 22	:	:	PUNCT	_	_	25	punct	_	_
