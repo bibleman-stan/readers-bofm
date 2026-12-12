@@ -29,7 +29,9 @@ PER_CALL, N_CAL = 18, 2                           # 18 real items and 2 calibrat
 SPAN_FAULT_STOP = 0.03                            # pre-registered before any pilot call: span-flagged share of a class's firings
 SUBAGENTS = Path(os.path.expanduser("~")) / ".claude" / "projects" / "c--Users-bibleman-repos-readers-bofm" / "f9a8d221-1959-4218-973b-c31c8bd12c62" / "subagents"
 READER_MODELS = {"claude-sonnet-5-5"}
-ALLOW = [r"sentences", r"firings_(C5|C6a)", r"cell_size_(C5|C6a)_[a-z-]+", r"drawn_(C5|C6a)_[a-z-]+", r"verdict_(C5|C6a)_[a-z:_-]+",
+AUDIT_MODELS = {"claude-opus-5-5"}                # plan amendment (j) / rule (c): disjoint from the readers' set in id
+assert not (READER_MODELS & AUDIT_MODELS)
+ALLOW = [r"audit_(asked|agree-readers|agree-parse|other|split|unsure|missing)_(C5|C6a)(_[a-z-]+)?", r"audit_calls_[A-Za-z0-9-]+",r"sentences", r"firings_(C5|C6a)", r"cell_size_(C5|C6a)_[a-z-]+", r"drawn_(C5|C6a)_[a-z-]+", r"verdict_(C5|C6a)_[a-z:_-]+",
          r"span_flagged_(C5|C6a)", r"punct_only_gap_(C5|C6a)", r"asked_(C5|C6a)(_[a-z-]+)?", r"pilot_(C5|C6a)(_[a-z-]+)?",
          r"per_book_asked_(C5|C6a)_[A-Za-z0-9-]+", r"(agree_both|differ_both|split|unsure)_(C5|C6a)(_[a-z-]+)?", r"differ_(C5|C6a)_[a-z-]+",
          r"calib_(pass|total)_(C5|C6a)", r"lane_(C5|C6a)_(span|parallel|main)", r"substratum_(C5|C6a)_[a-z-]+"]
@@ -443,7 +445,7 @@ def models(run):
             if o.get("type") == "user" and first is None:
                 m = o.get("message", {}).get("content")
                 txt = m if isinstance(m, str) else " ".join(b.get("text", "") for b in m if isinstance(b, dict))
-                first = re.search(r"(R[12]__[A-Za-z0-9-]+)\.txt", txt) if run_s in txt.replace("\\", "/").lower() else None
+                first = re.search(r"([RA][12]__[A-Za-z0-9-]+)\.txt", txt) if run_s in txt.replace("\\", "/").lower() else None
                 if first is None:
                     break
                 own = first.group(1)
@@ -463,12 +465,105 @@ def models(run):
         if first is not None:
             rows.append((own, ",".join(sorted(ids)), stray))
     (run / "models.tsv").write_text("call\treturned_model_ids\tstray_tool_calls\n" + "\n".join(f"{a}\t{b}\t{c_}" for a, b, c_ in rows) + "\n", encoding="utf-8")
-    bad = [a for a, b, c_ in rows if not b or not set(b.split(",")) <= READER_MODELS]
-    (run / "models-check.txt").write_text(f"calls found {len(rows)}; outside the reader set or no id {len(bad)}; with stray tool calls {sum(1 for r in rows if r[2])}\n", encoding="utf-8")
+    want = lambda a: AUDIT_MODELS if a.startswith("A") else READER_MODELS
+    bad = [a for a, b, c_ in rows if not b or not set(b.split(",")) <= want(a)]
+    rr = [r for r in rows if r[0].startswith("R")]; aa = [r for r in rows if r[0].startswith("A")]
+    ln = f"calls found {len(rows)}; outside the reader set or no id {len([a for a in bad if a.startswith('R')])}; with stray tool calls {sum(1 for r in rows if r[2])}\n"
+    if aa:
+        ln += f"audit calls found {len(aa)}; outside the audit set or no id {len([a for a in bad if a.startswith('A')])}; with stray tool calls {sum(1 for r in aa if r[2])}\n"
+    (run / "models-check.txt").write_text(ln, encoding="utf-8")
+    (run / "models-bad.txt").write_text("\n".join(bad) + ("\n" if bad else ""), encoding="utf-8")
+
+
+# ------------------------------------------------------------------ the audit pair (plan amendment (j))
+def _reader_outcome(q, ans):
+    """The readers' value for one item, or None when they did not agree on a real value."""
+    c = libs()["c567"]
+    got = [c.resolve(q, ans[r].get(q["id"])) if q["id"] in ans[r] else None for r in ("R1", "R2")]
+    if None in got or "N" in got or got[0] != got[1]:
+        return None
+    return got[0]
+
+
+def audit_prepare(run):
+    preflight(run)
+    c = libs()["c567"]
+    qs = [q for s in ("pilot", "full") for q in json.loads((run / f"{s}-questions.json").read_text(encoding="utf-8"))]
+    ans = answers_of(run, tuple(f"{k}-{s}" for s in ("p", "f") for k in ("C5", "C6a")))
+    items = []
+    for q in qs:
+        if q["set"] == "cal":
+            continue
+        v = _reader_outcome(q, ans)
+        if v is not None and v != q["stanza"]:
+            items.append(dict(q, reader_value=v))
+    assert len(items) == 265, f"expected 265 both-differ items, found {len(items)}"
+    assert sum(1 for q in items if q["class"] == "C5") == 62 and sum(1 for q in items if q["class"] == "C6a") == 203
+    random.Random(f"{SEED}|audit").shuffle(items)
+    nb = 14
+    for j, q in enumerate(items):
+        q["audit_batch"] = f"A-a{j % nb + 1:02d}"
+    for sub in ("batches", "answers", "prompts"):
+        (run / sub).mkdir(exist_ok=True)
+    bids = sorted({q["audit_batch"] for q in items})
+    for b in bids:
+        (run / "batches" / f"{b}.json").write_text(json.dumps([c.reader_view(q) for q in items if q["audit_batch"] == b], indent=1, ensure_ascii=False), encoding="utf-8")
+        for r in ("A1", "A2"):
+            write_prompt(run, r, b)
+    (run / "audit-questions.json").write_text(json.dumps(items, indent=1, ensure_ascii=False), encoding="utf-8")
+    d = {f"audit_asked_{cl}": sum(1 for q in items if q["class"] == cl) for cl in ("C5", "C6a")}
+    for q in items:
+        k = f"audit_asked_{q['class']}_{q['cell'] if q['lane'] == 'main' else q['lane']}"
+        d[k] = d.get(k, 0) + 1
+    d["audit_calls_batches"] = len(bids)
+    counts(d, run / "audit-prepare-counts.txt")
+
+
+def audit_score(run):
+    preflight(run)
+    c = libs()["c567"]
+    models(run)
+    bad = set((run / "models-bad.txt").read_text(encoding="utf-8").split())
+    items = json.loads((run / "audit-questions.json").read_text(encoding="utf-8"))
+    ans = answers_of(run, ("A-",))
+    res = collections.defaultdict(collections.Counter)
+    for q in items:
+        got = []
+        for r in ("A1", "A2"):
+            ok = q["id"] in ans[r] and f"{r}__{q['audit_batch']}" not in bad          # a call outside the audit set is discarded, never relabelled
+            got.append(c.resolve(q, ans[r][q["id"]]) if ok else None)
+        if None in got:
+            o = "missing"
+        elif "N" in got:
+            o = "unsure"
+        elif got[0] != got[1]:
+            o = "split"
+        elif got[0] == q["reader_value"]:
+            o = "agree-readers"
+        elif got[0] == q["stanza"]:
+            o = "agree-parse"
+        else:
+            o = "other"
+        grp = q["cell"] if q["lane"] == "main" else q["lane"]
+        res[(q["class"], grp)][o] += 1; res[(q["class"], "ALL")][o] += 1
+    out = {}; rep = []
+    for (cl, grp), cn_ in sorted(res.items()):
+        suf = "" if grp == "ALL" else f"_{grp}"
+        for o in ("agree-readers", "agree-parse", "other", "split", "unsure", "missing"):
+            out[f"audit_{o}_{cl}{suf}"] = cn_[o]
+        out[f"audit_asked_{cl}{suf}"] = sum(cn_.values())
+        rep.append(f"{cl} {grp}: asked {sum(cn_.values())}; audit agrees with the readers {cn_['agree-readers']}; audit agrees with the parse {cn_['agree-parse']}; "
+                   f"audit pair splits {cn_['split']}; unsure or none-of-these {cn_['unsure']}; a third value {cn_['other']}; missing {cn_['missing']}")
+    counts(out, run / "audit-score-counts.txt")
+    nmiss = sum(cn_["missing"] for (cl, grp), cn_ in res.items() if grp == "ALL")
+    rep.append("(same-family readers and auditors show agreement only; plants only, no check on real parse rows. A cell where the audit sides with the parse or splits is a cell where the parse label and the readers' reading differ; it is not a finding.)")
+    rep.append(f"audit calls discarded for a model id outside the audit set: {len(bad)}; items missing: {nmiss}")
+    (run / "audit-report.txt").write_text("\n".join(rep) + "\n", encoding="utf-8")
 
 
 STEPS = {"cal-prepare": cal_prepare, "cal-score": cal_score, "pilot-prepare": pilot_prepare, "pilot-score": pilot_score, "models": models,
-         "full-prepare": lambda r: pilot_prepare(r, "full"), "full-score": lambda r: pilot_score(r, "full"), "all-score": lambda r: pilot_score(r, "all")}
+         "full-prepare": lambda r: pilot_prepare(r, "full"), "full-score": lambda r: pilot_score(r, "full"), "all-score": lambda r: pilot_score(r, "all"),
+         "audit-prepare": audit_prepare, "audit-score": audit_score}
 
 
 if __name__ == "__main__":
