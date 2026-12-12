@@ -274,6 +274,9 @@ def _repair_crossing_clause(sent, parallel_guard=True):
     parenthesis that the parse hung high on a distant verb. Re-hanging D on C would make it a
     conjunct of the parenthesis. Test (tree only, no word list, no punctuation): D is `conj`,
     D and H each have a `mark` child of the same form, and C has none of that form.
+    The guard keys on a closed-class function word - the mark's form - which is a feature of the tree,
+    not an exception list: no verse and no content word is named.  A subordinator that is repeated is
+    how English marks the second member of a coordinate subordinate pair.
     `parallel_guard=False` restores the unguarded behaviour (the calibration plants it)."""
     n = 0
     toks = sorted(sent, key=lambda t: (_i(t.id) if _i(t.id) is not None else 0))
