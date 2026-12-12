@@ -15,6 +15,7 @@ Gold trees are never changed by normalisation; the form Stanza is fed is stored 
 writes <substrate>/ppche-work/gold/<release>__<file>.jsonl (private: CC BY-NC-SA 4.0 derived data)
 """
 import re, sys, json
+from collections import defaultdict
 from pathlib import Path
 
 SUB = Path.home() / "Dropbox/bom-reader-private/substrate"
@@ -158,6 +159,8 @@ def deprel_for(child, parent, is_root_clause=False):
 cv.head_child_index, cv.deprel_for = head_child_index, deprel_for
 FINAL = {".", "?", "!"}
 MARKS = {}                       # unit id -> {token: purpose / complement mark} (phrase_marks)
+CLAUSES = False                   # lever-2 C5/C6/C7: keep each token's enclosing CP / IP / RRC and the clause records (clause_info)
+CL = {}                          # unit id -> (clause records, cp, ip, rrc) per 1-based token
 
 
 def stanza_form(w):
@@ -275,6 +278,150 @@ def phrase_marks(cleaned):
     return marks
 
 
+def _feats(label):
+    """The feature suffixes of a Penn label, less the co-indexing numbers: CP-REL-SPE-1 -> ['REL', 'SPE']."""
+    return [re.sub(r"=\d+$", "", f) for f in label.split("-")[1:] if not f.isdigit()]
+
+
+def clause_info(raw, cleaned):
+    """Lever-2 C5/C6/C7 (design-lever2-c5-c6-c7-trial-2026-12-10.md, build step 1): for one unit, the clause
+    records and, per 1-based token, its enclosing CP / IP / RRC label.
+    records: {lab, kind, head, lo, hi, parent, att, att_how} for every CP-REL / FRL / CLF / THT / ADV, IP-INF,
+    IP-PPL and RRC; head = the token that heads the clause (the converter's own head rule), lo / hi = its
+    first and last token, parent = the base label of the node it sits under, att = for a CP-REL the head of
+    the noun phrase it modifies (an extraposed CP-REL-n is resolved through its *ICH*-n trace to the NP that
+    holds the trace; att_how 'np' / 'ich' / 'clause' when it hangs on no noun phrase)."""
+    pre = []
+    cv.leaves_in_order(cleaned, pre)
+    n = len(pre)
+    idx = {id(x): i + 1 for i, x in enumerate(pre)}
+    # raw tree: index the surviving leaves the way clean() does, and find each *ICH*-n host NP's span
+    ctr = [0]
+    ich = {}
+
+    def rwalk(t, anc):
+        """-> (lo, hi) of the surviving leaves under t, or None."""
+        if cv._is_leaf_tree(t):
+            w = t[0]
+            if cv.base_pos(t.label()) in cv.DROP_LABELS:
+                return None
+            m = re.match(r"\*ICH\*-(\d+)$", w)
+            if m and cv._phrase_base(t.label()) == "CP":
+                host = next((a for a in reversed(anc) if cv._phrase_base(a.label()) in ("NP", "NX")), None)
+                ich[int(m.group(1))] = host
+            if cv.is_trace_leaf(w):
+                return None
+            ctr[0] += 1
+            return ctr[0], ctr[0]
+        lo = hi = None
+        for c in t:
+            if isinstance(c, Tree):
+                r = rwalk(c, anc + [t])
+                if r:
+                    lo = r[0] if lo is None else lo
+                    hi = r[1]
+        return (lo, hi) if lo is not None else None
+    spans = {}
+
+    def rspan(t, anc):
+        # remember each host NP's span (the node is a key by identity)
+        if cv._is_leaf_tree(t):
+            return None
+        lo = hi = None
+        for c in t:
+            if isinstance(c, Tree):
+                if cv._is_leaf_tree(c):
+                    w = c[0]
+                    if cv.base_pos(c.label()) in cv.DROP_LABELS or cv.is_trace_leaf(w):
+                        continue
+                    ctr[0] += 1
+                    r = (ctr[0], ctr[0])
+                else:
+                    r = rspan(c, anc + [t])
+                if r:
+                    lo = r[0] if lo is None else lo
+                    hi = r[1]
+        spans[id(t)] = (lo, hi)
+        return (lo, hi) if lo is not None else None
+    ctr[0] = 0
+    rwalk(raw, [])
+    if ctr[0] != n:
+        return [], [None] * n, [None] * n, [None] * n          # the raw and cleaned leaves do not line up: no records
+    ctr[0] = 0
+    rspan(raw, [])
+    host_span = {k: spans.get(id(v)) for k, v in ich.items() if v is not None}
+
+    nodes = []                                                   # (node, parent, lo, hi)
+    cp, ip, rrc = [None] * n, [None] * n, [None] * n
+
+    def cwalk(t, par, ecp, eip, err):
+        if cv._is_leaf_tree(t):
+            i = idx[id(t)]
+            cp[i - 1], ip[i - 1], rrc[i - 1] = ecp, eip, err
+            return i, i
+        b = cv._phrase_base(t.label())
+        if b == "CP":
+            ecp = t.label()
+        elif b == "IP":
+            eip = t.label()
+        elif b == "RRC":
+            err = t.label()
+        lo = hi = None
+        for c in t:
+            if isinstance(c, Tree):
+                r = cwalk(c, t, ecp, eip, err)
+                lo = r[0] if lo is None else min(lo, r[0])
+                hi = r[1] if hi is None else max(hi, r[1])
+        nodes.append((t, par, lo, hi))
+        return lo, hi
+    cwalk(cleaned, None, None, None, None)
+
+    def head_of(node):
+        while not cv._is_leaf_tree(node):
+            node = node[head_child_index(node)]
+        return idx.get(id(node))
+    recs = []
+    parent_of = {id(x[0]): x[1] for x in nodes}
+    for t, par, lo, hi in nodes:
+        gpar = parent_of.get(id(par)) if par is not None else None
+        lab = t.label()
+        b, fs = cv._phrase_base(lab), _feats(lab)
+        kind = None
+        if b == "CP" and any(f in fs for f in ("REL", "FRL", "CLF", "THT", "ADV")):
+            kind = next(f for f in ("REL", "FRL", "CLF", "THT", "ADV") if f in fs)
+        elif b == "IP" and ("INF" in fs or "PPL" in fs):
+            kind = "INF" if "INF" in fs else "PPL"
+        elif b == "RRC":
+            kind = "RRC"
+        if not kind:
+            continue
+        h = head_of(t)
+        if not h:
+            continue
+        rec = {"lab": re.sub(r"(=\d+|-\d+)$", "", lab), "kind": kind, "head": h, "lo": lo, "hi": hi,
+               "parent": cv._phrase_base(par.label()) if par is not None else "ROOT",
+               "gparent": cv._phrase_base(gpar.label()) if gpar is not None else "ROOT"}
+        if par is not None:
+            rec["plab"] = par.label()
+        if kind == "REL":
+            num = re.search(r"-(\d+)$", lab)
+            att, how = None, "clause"
+            if num and int(num.group(1)) in host_span and host_span[int(num.group(1))]:
+                hs = host_span[int(num.group(1))]
+                cand = [(x[3] - x[2], x[0]) for x in nodes if (x[2], x[3]) == hs and cv._phrase_base(x[0].label()) in ("NP", "NX", "WNP")]
+                if cand:
+                    att, how = head_of(min(cand, key=lambda c: c[0])[1]), "ich"
+            elif par is not None and cv._phrase_base(par.label()) in ("NP", "NX"):
+                a = head_of(par)
+                if a and not (lo <= a <= hi):
+                    att, how = a, "np"
+            if att:
+                rec["att"] = att
+            rec["att_how"] = how
+        recs.append(rec)
+    return recs, cp, ip, rrc
+
+
 def speech_info(raw, cleaned):
     """(the unit is itself speech, the 1-based token of the last speech clause embedded in it or None,
     whether that clause has an overt subject). PPCHE marks direct speech -SPE."""
@@ -322,6 +469,8 @@ def build_file(rel, psd, genre, date):
         rows = reattach_nominal_conj(rows)
         if rows:
             MARKS[sid] = phrase_marks(cleaned)
+            if CLAUSES:
+                CL[sid] = clause_info(raw, cleaned)
             units.append((sid, rows) + unit_info(raw) + speech_info(raw, cleaned))
     groups, cur = [], []
     for u in units:
@@ -337,6 +486,7 @@ def build_file(rel, psd, genre, date):
     out = []
     for g in groups:
         toks, heads_of_units, off, overt_head, prev_head = [], [], 0, None, None
+        clauses, extra = [], defaultdict(dict)
         sp_root = sp_overt = None
         for k, (sid, rows, starts_cc, con, overt, ends, is_spe, sp_head, sp_ov) in enumerate(g):
             uroot = None
@@ -361,6 +511,13 @@ def build_file(rel, psd, genre, date):
                 att = overt_head if (con and overt_head) else root
                 t = toks[uroot - 1]
                 t[4], t[5] = att, "conj"
+            if CLAUSES and CL.get(sid):
+                for c in CL[sid][0]:
+                    clauses.append(dict(c, **{k: c[k] + off for k in ('head', 'lo', 'hi', 'att') if c.get(k)}))
+                for q in range(len(rows)):
+                    for nm, arr in zip(('cp', 'ip', 'rrc'), CL[sid][1:]):
+                        if arr[q]:
+                            extra[q + 1 + off][nm] = arr[q]
             heads_of_units.append({"sid": sid, "head": uroot, "con": con, "overt": overt, "cc": starts_cc})
             if overt or k == 0:
                 overt_head = uroot
@@ -379,7 +536,8 @@ def build_file(rel, psd, genre, date):
         out.append({"rel": rel, "file": psd.stem, "period": period(rel, psd.stem), "genre": genre, "date": date,
                     "units": heads_of_units,
                     "tokens": [dict({"id": t[0], "form": t[1], "norm": stanza_form(t[1]), "upos": t[2], "xpos": t[3],
-                                     "head": t[4], "deprel": t[5]}, **({"mark": t[6]} if t[6] else {})) for t in toks]})
+                                     "head": t[4], "deprel": t[5]}, **({"mark": t[6]} if t[6] else {}), **extra.get(t[0], {})) for t in toks],
+                    **({"clauses": clauses} if CLAUSES else {})})
     return out
 
 
@@ -430,13 +588,23 @@ def calibrate():
     print("calibration passed: Gen 4:1 (1611) -", " ".join(t["form"] for t in g["tokens"]))
 
 
+CLAUSE_FILES = ("authold-", "authnew-", "tyndold-", "tyndnew-", "hayward-1612", "hooker-a-1614", "hooker-b-1614",
+                "smith-1591", "stow-1580")      # the OT examples, the NT test, the e2 non-biblical test
+
+
 def main():
+    global OUT, CLAUSES
+    if "--clauses" in sys.argv:           # lever-2 C5/C6/C7: a SEPARATE gold folder, the existing gold is not touched
+        CLAUSES = True
+        OUT = SUB / "ppche-work/gold-clauses"
     calibrate()
     OUT.mkdir(parents=True, exist_ok=True)
     info = info_map()
     tot = {}
     for rel in ("PPCME2-RELEASE-5", "PPCEME-RELEASE-4", "PPCMBE2-RELEASE-2"):
         for psd in sorted((PPCHE / rel / "data").rglob("*.psd")):
+            if CLAUSES and "--all" not in sys.argv and not any(x in psd.stem for x in CLAUSE_FILES):
+                continue
             genre, date = info.get((rel, key_psd(rel, psd.stem))) or info_fallback(info, rel, psd.stem)
             groups = build_file(rel, psd, genre, date)
             sub = psd.parent.parent.name if rel.startswith("PPCEME") else ""
