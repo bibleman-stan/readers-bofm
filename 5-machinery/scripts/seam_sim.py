@@ -14349,9 +14349,10 @@ def calibrate_new(get):
             return calib_fixture(bk, cv)
         return _live_get(bk, cv)
     # BOFM-R-LIKEN (parse_repair, always on): the bare verb "liken" carries lemma liken; the adjective "like" keeps like
-    from parse_repair import calibrate_liken
+    from parse_repair import calibrate_liken, calibrate_cross
     with contextlib.redirect_stderr(io.StringIO()):
         calibrate_liken(g.parse_book)
+        calibrate_cross(g.parse_book)   # BOFM-R-CROSS: true crossing re-hung, 3 Ne 5:20 parallel-mark shape kept
     # SEAM_W121 (w121 (b)): a speech frame's content is weighed under a heavy join-default; a cognition frame stays barred
     if W121:
         def w121_at(bk, cv, before, at):
