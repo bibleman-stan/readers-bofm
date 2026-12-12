@@ -179,12 +179,12 @@
 32	touch	touch	VERB	_	_	22	conj	_	_
 33	upon	upon	ADP	_	_	34	case	_	_
 34	them	they	PRON	_	_	32	obl	_	_
-35	as	as	ADV	_	_	36	advmod	_	_
-36	much	much	ADV	_	_	32	advmod	_	_
-37	as	as	SCONJ	_	_	40	mark	_	_
+35	as	as	ADV	_	_	40	mark	_	_
+36	much	much	ADV	_	_	35	fixed	_	_
+37	as	as	SCONJ	_	_	35	fixed	_	_
 38	it	it	PRON	_	_	40	nsubj	_	_
 39	were	be	AUX	_	_	40	cop	_	_
-40	possible	possible	ADJ	_	_	36	advcl	_	_
+40	possible	possible	ADJ	_	_	32	advcl	_	_
 41	,	,	PUNCT	_	_	45	punct	_	_
 42	for	for	ADP	_	_	45	case	_	_
 43	Christ	Christ	PROPN	_	_	45	nmod:poss	_	_
