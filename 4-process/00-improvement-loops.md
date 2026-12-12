@@ -154,7 +154,7 @@ win.)*
 cannot be tested from `raw/` alone: *"the primary instrument testing the
 hypothesis is currently also its source."* Corpus evidence is the missing half of
 its falsification program, and a `findings/` layer is queued in its
-`Pending-Decisions.md` awaiting Stan.
+`bofm-pending-decisions.md` awaiting Stan.
 
 ## Loop ⑤ — Theory → canon → rules (BLOCKED, and this is the binding constraint)
 
@@ -170,7 +170,7 @@ finding arrives at a canon with an instruction to reject it.
 **The rule is correct about licensing and over-broad about noticing.** A syllable
 count must never *license* a break; that is the objectivity firewall and it
 should hold. But nothing about that firewall requires being unable to *see* a
-121-word line. The licensor-vs-detector ruling in `Pending-Decisions.md` is the
+121-word line. The licensor-vs-detector ruling in `bofm-pending-decisions.md` is the
 single decision that unblocks loops ③–⑤ together.
 
 ## What no loop covers
@@ -214,6 +214,6 @@ quietly. But the findings that would change what the edition *is* all sit in
 ## Related
 
 - [`01-pipeline-and-gates.md`](01-pipeline-and-gates.md) — the gates themselves, and their blind spots
-- [`../Pending-Decisions.md`](../Pending-Decisions.md) — the rulings loops ④/⑤ wait on
+- [`../bofm-pending-decisions.md`](../bofm-pending-decisions.md) — the rulings loops ④/⑤ wait on
 - [`../2-evidence/`](../2-evidence/) — what loop ③ has produced so far
 - [`.claude/skills/repoint-paths-safely/`](.claude/skills/repoint-paths-safely/) — loop ②'s first output

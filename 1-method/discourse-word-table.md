@@ -7,7 +7,7 @@ formula frames the speaker's own words, so it joins what follows; a *quotation* 
 the main thought resumes. **Not yet canon,
 and no code has changed:** the rule edits happen at step 5 of the order of work below,
 after the Mosiah trial and the §7.3 audit. Rulings recorded in
-[`Decision-Log.md`](../Decision-Log.md).
+[`bofm-decision-log.md`](../bofm-decision-log.md).
 
 ---
 

@@ -1188,7 +1188,7 @@ def _rule_passes(segs, sentences=None):
 
 
 def verse_atu_lines(verse_text, sentences, stage="v2"):
-    """ATU lines for one verse WITH Stan's 2026-11-30 decisions (Decision-Log a1–a23).
+    """ATU lines for one verse WITH Stan's 2026-11-30 decisions (bofm-decision-log a1–a23).
 
     Runs the mechanical pipeline twice — decisions off (the baseline) and on — and hands
     both to bofm_decisions.post, whose final passes (a17 speech frames, stranded words,

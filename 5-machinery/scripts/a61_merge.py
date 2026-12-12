@@ -1,4 +1,4 @@
-"""a61 aimed parse check (decided under Stan's delegation; Decision-Log a61): merge two line-blind
+"""a61 aimed parse check (decided under Stan's delegation; bofm-decision-log a61): merge two line-blind
 readers' UD corrections into the overlay the w37 simulation reads.
 
 A change is kept only where BOTH readers propose the identical (sentence, token, head, deprel). A case's

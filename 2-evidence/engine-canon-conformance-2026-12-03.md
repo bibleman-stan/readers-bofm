@@ -7,7 +7,7 @@
 **Sources.**
 - C = `1-method/colometry-canon.md`
 - F = `atu-method/1-method/framework.md`
-- DLa = this repo's `Decision-Log.md`; DLm = `atu-method/Decision-Log.md`; DLw = the wiki's Decision-Log (atu-nlp-wiki's Decision-Log)
+- DLa = this repo's `bofm-decision-log.md`; DLm = `atu-method/method-decision-log.md`; DLw = the wiki's Decision-Log (atu-nlp-wiki's Decision-Log)
 - RL = `atu-method/Rulings.md` (the generated master list; "in force" is its status column)
 
 **Status words.** *live bar*, *live weight*, *default*, *retired*, *held*, *pending gold-score*, *measurement-only*, *tooling*, *unknown*. "unknown" means I did not find the status in a source this session.
@@ -34,7 +34,7 @@ Rows marked **yes (audit)** come from atu-method's a68 atomicity audit. Their li
 - **Ruling:** a21 has two roles.
   - At a clause seam it is a join-default (step 3): **live** (F l.127).
   - On a long line it is a keep-reason: **pending gold-score**. F l.153: *"A keep-reason counts only once its detector is scored on gold (m109; for purpose, PPCEME `IP-INF-PRP`)."* C l.617 says the same for BOFM-R7.
-  - w74 is open (atu-nlp-wiki `Pending-Decisions.md` l.57–59). It scores "a21's reason-clause openers (*because*, *lest*, *for*, *that … may*)", and no pass mark is set.
+  - w74 is open (atu-nlp-wiki `bofm-pending-decisions.md` l.57–59). It scores "a21's reason-clause openers (*because*, *lest*, *for*, *that … may*)", and no pass mark is set.
 - **Measured** with the default engine (scratch probe, not committed): count the lines past 13 counted words that hold an S-a seam on a join-default.
   - Mosiah 18: 4 lines. 18:12 (19 words) and 18:26 (20 words) are held before *that*. 18:7 and 18:32 are D2's.
   - All of Mosiah: 49 lines and 50 seams. The longest is 24 words.

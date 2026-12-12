@@ -1,8 +1,8 @@
 # Open Work — readers-bofm
 
 Work Claude owes that is **not** a decision for Stan. Decisions waiting on Stan are in
-[`Pending-Decisions.md`](Pending-Decisions.md); decisions made are in
-[`Decision-Log.md`](Decision-Log.md). "Nothing pending" there never means nothing is
+[`bofm-pending-decisions.md`](bofm-pending-decisions.md); decisions made are in
+[`bofm-decision-log.md`](bofm-decision-log.md). "Nothing pending" there never means nothing is
 left to do here (Stan, 2026-12-02: *"i thought you said there was nothing pending, but
 you still haven't built m90 yet...?"*). An item leaves this file when its commit lands;
 say which commit.

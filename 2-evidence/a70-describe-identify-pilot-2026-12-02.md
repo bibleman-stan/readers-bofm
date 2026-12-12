@@ -1,6 +1,6 @@
 # a70: describe or identify, the v3 pilot on Mosiah (2026-12-02)
 
-**Decision:** a70, decided by Claude under Stan's delegation (2026-12-02; see `Decision-Log.md`). It works alongside atu-nlp-wiki **w47**, decided the same day under the same delegation. w47's grammar cues classify a relative or participle first, and a70's two readers settle what the cues leave open (atu-method m41: "in doubt → v3/v4").
+**Decision:** a70, decided by Claude under Stan's delegation (2026-12-02; see `bofm-decision-log.md`). It works alongside atu-nlp-wiki **w47**, decided the same day under the same delegation. w47's grammar cues classify a relative or participle first, and a70's two readers settle what the cues leave open (atu-method m41: "in doubt → v3/v4").
 
 ## Order of tests in the simulation (`seam_sim.py`)
 

@@ -11,7 +11,7 @@ scratchpad. The decisions this review raises are readers-bofm a64–a66.
   BDD edit relabelling "after". Undoing that edit alone leaves the line unchanged. Undoing the "that"
   obl→mark edit alone removes it, and Stage 1 graded that edit as correct grammar. So the defect comes
   from a correct parse meeting a line rule, not from a wrong edit.
-- **Stale citations.** The "781 remain" sentence in `Pending-Decisions.md` was at line 57 by the time
+- **Stale citations.** The "781 remain" sentence in `bofm-pending-decisions.md` was at line 57 by the time
   of the check, not line 35. The complement bar in `5-machinery/scripts/seam_sim.py` moved to lines
   251-252 with commit cc980af.
 - **106 vs 111 malformed trees.** Q4 says the June gate let 106 malformed trees through; Q3 and the
@@ -135,7 +135,7 @@ sentences at 7041a6d: 7487; verses with >1 sentence: 720
   sum total 781 returned 781 with_edits 499 ...  gated survivors 482 gate failed 17
   ```
 
-  `4-process/01-pipeline-and-gates.md:37` and `Pending-Decisions.md:35` both say 781 remain.
+  `4-process/01-pipeline-and-gates.md:37` and `bofm-pending-decisions.md:35` both say 781 remain.
   Nothing remains in that list; 282 came back "no correction" and 17 failed the gate.
 - **What the engine actually reads** is the parse file *plus* repairs applied each time it loads
   (`5-machinery/scripts/bofm_generate.py:251-263`, `parse_repair.py`). The exported
@@ -174,7 +174,7 @@ Two points follow from the record itself, before any sampling:
 The two-lens audit did not gate what shipped. In the pilot it killed 38 of 39 proposals
 (`data/parses/audit/ud-pilot-path-compare.json`: `"opus_survivors": 1, "opus_killed": 38`), and the
 mass runs then used the propose-only path ("NO in-workflow Opus audit",
-`build_ud_correction_workflow_v2.py:6-9`). `Pending-Decisions.md:35` describes the pipeline as
+`build_ud_correction_workflow_v2.py:6-9`). `bofm-pending-decisions.md:35` describes the pipeline as
 "two blind audits gate it"; for the edits in the parse, that is not what happened.
 
 ### 2b. Hand review
@@ -443,7 +443,7 @@ $ python treecheck.py
   (`5-machinery/scripts/lever2_review/stage1/damage_by_commit.py`). Crossings are legal, but a rise of a quarter after hand edits is a sign
   of wrong heads.
 
-**The "2 Nephi numbering restarts" lead** (`Pending-Decisions.md` a61; `seam_probe.py:48` "a cycle
+**The "2 Nephi numbering restarts" lead** (`bofm-pending-decisions.md` a61; `seam_probe.py:48` "a cycle
 in the parse (restarted ids)"). Two different things were found, neither a lever-2 edit:
 
 - **In the parse the engine loads** there are 4 loops, at 2 Ne 1:12 and Mosiah 4:11, 4:24, 4:26
@@ -479,7 +479,7 @@ opinion, and the commit gate's validators read it by default
 
 | rule in the old prompts | files | status today | what replaces it |
 |---|---|---|---|
-| "PROJECT RULES (these OUTRANK UD-v2 defaults on conflict)" | all four RULES blocks and the v1 RULESET | **Unusable.** With grammar a hard bar (m86, `atu-method/Decision-Log.md:95`), a label is read as a fact of grammar. A label chosen because a project rule outranked UD is a ruling wearing that label. | UD decides the parse. Project rules are not shown to the proposer. |
+| "PROJECT RULES (these OUTRANK UD-v2 defaults on conflict)" | all four RULES blocks and the v1 RULESET | **Unusable.** With grammar a hard bar (m86, `atu-method/method-decision-log.md:95`), a label is read as a fact of grammar. A label chosen because a project rule outranked UD is a ruling wearing that label. | UD decides the parse. Project rules are not shown to the proposer. |
 | "Framework §2.1 — bidirectional ATU test (primary)" | `build_ud_audit_workflow.py:30`, `build_ud_correction_workflow.py:30` | Out of date. Since m14 a break must be "licensed, guarded and not joined" ([§2][f2]); the bidirectional test is step 2, the guard. | Nothing: it is a test on lines and has no place in a parse prompt. |
 | "ellipsis-restoration … shared FINITE verb only"; "EME English requires overt copula" | same, `:31` | Out of date. [§2.1][f21] now has the two-remnant floor (m37 b), the shared-modal case (m1), and calls the copula rule "a working default, not a grammar fact" (w34). | Nothing (line rule). |
 | "clausal complement BINDS regardless of cognition/speech/perception class" | `:33` | Still in [§2.1][f21] as a rule about lines. m86 keeps "a speech frame with its content" inside the hard bar. | Nothing in the prompt. The parse says only whether the clause *is* a complement. |
@@ -582,7 +582,7 @@ first).
 *Recommendation:* not now. It becomes the fallback if Option 3 cannot be measured cleanly.
 
 **Whichever option:** correct the record — `4-process/01-pipeline-and-gates.md:37`,
-`Pending-Decisions.md:35` (two statements), `seam_probe.py:48`'s comment, and the note that the
+`bofm-pending-decisions.md:35` (two statements), `seam_probe.py:48`'s comment, and the note that the
 validators read `llm-direct` — and state `llm-direct`'s condition wherever it is offered as a
 witness. Those edits were outside this review's one-file limit.
 
@@ -818,7 +818,7 @@ review was written. The review missed four things:
 | 3 | class table | CONFIRMED (totals) | PTA 717/464, PDS 963/712, CSA 74, WH 17, and-that 30 and pure-that 150 match. The LDA / BDD / both split depends on the candidate list: with `candidates-*.json` I get 384 / 90 / 30, not 384 / 94 / 25. The "lines change" column reproduces (155, 102, 62, 13, 5, 7, 12, 19, 91). |
 | 4 | wave-3 LDA never landed | CONFIRMED | All 37 rows of `data/parses/audit/lda-wave3-survivors.json` hold the baseline value at `79b4083`, at `10ce1eb` and today. BDD wave 3: 9 rows landed, 1 was already set, 1 did not land (the rollback the commit names). |
 | 5 | four PDS waves; 2a entered with `53ddb1b`; 718 merged; 8,327 → 7,425 → 7,487 | CONFIRMED | `760517f` touches no `v0-cache` file. Merged verses 86 + 301 + 131 + 200 = 718. |
-| 6 | "781 remain" is wrong | CONFIRMED; one cite stale | Chunks: 781 total, 781 returned, 499 with edits, 282 without; 482 gate pass, 17 gate fail. `4-process/01-pipeline-and-gates.md:37` is right. In `Pending-Decisions.md` the sentence ("two blind audits gate it … 781 earlier candidates remain") is at **line 57**, not 35. |
+| 6 | "781 remain" is wrong | CONFIRMED; one cite stale | Chunks: 781 total, 781 returned, 499 with edits, 282 without; 482 gate pass, 17 gate fail. `4-process/01-pipeline-and-gates.md:37` is right. In `bofm-pending-decisions.md` the sentence ("two blind audits gate it … 781 earlier candidates remain") is at **line 57**, not 35. |
 | 7 | the two-lens audit gated nothing shipped | CONFIRMED | `data/parses/audit/ud-pilot-path-compare.json`: 39 proposals, 1 Opus survivor, 38 killed. Propose-only path: `build_ud_correction_workflow_v2.py:6-9`, `build_ud_fullclass_workflow.py:21`. See N6. |
 | 8 | every proposer prompt: "PROJECT RULES (these OUTRANK UD-v2…)" | CONFIRMED | The four cited lines are exact. All 15 shipped workflow families carry it. In the WH, and-that and pure-that files it reads "(outrank UD-v2 defaults on conflict)", in lower case, at line 9. |
 | 9 | candidates from published lines; prior-line heads only; lens B | CONFIRMED | Every candidate carries `line_text` and `prior_line`. Heads offered: WH `prior_line_nouns`; and-that `prior_line_verbs` only; pure-that prior-line verbs and nouns. Lens B is at `build_ud_audit_workflow.py:116-119`. Fairness: each of these prompts also gave REJECT conditions and "Conservative bias". |
@@ -838,7 +838,7 @@ review was written. The review missed four things:
 | 23 | 4 load-time loops from `_repair_desiderative_would`, on the pre-June parse too; llm-direct 2nephi 8 repeated ids | CONFIRMED | Engine-loaded parse: loops at 2 Ne 1:12 and Mosiah 4:11, 4:24, 4:26. Replaying the repairs one at a time, each loop appears at the WLD step. The same 4 appear with the pre-June cache. No restarted ids inside a sentence. `parse_repair.py:80`, `:120-121`. |
 | 24 | llm-direct: 218 malformed, 121 text≠words (Mormon 90); the gate reads it | CONFIRMED | Exact: 8,260 / 218 / 121 / 90. `line_mapping.py:44`; the hook (`.git/hooks/pre-commit:30`) sets no `BOFM_CONLLU_DIR`; 22 colometry validators call `book_paths`. Also defaulted in `violation_diff.py:167` (the a7 per-violation tool) and `validate_m4_bofm_1_subject_orphan.py:456`. |
 | 25 | crossings 1,381 / 868 → 1,711 / 950 | CONFIRMED | Exact, counting non-punctuation arcs. Including punctuation: 2,071 → 2,659. A merge creates new crossing opportunities, so part of the rise is mechanical. |
-| 26 | RULES blocks not fit to reuse | UNVERIFIABLE (judgment) | Its citations check out: `framework.md:75` (the corollary addresses binding rules), `:50` (restrictiveness per instance, "In doubt → v3/v4"), `atu-method/Decision-Log.md:95` (m86). |
+| 26 | RULES blocks not fit to reuse | UNVERIFIABLE (judgment) | Its citations check out: `framework.md:75` (the corollary addresses binding rules), `:50` (restrictiveness per instance, "In doubt → v3/v4"), `atu-method/method-decision-log.md:95` (m86). |
 | 27 | parse prompts should not quote colometry rules | UNVERIFIABLE (recommendation) | — |
 | 28 | a rerun needs a tree gate, explicit addresses, a line-blind reader | UNVERIFIABLE (recommendation) | Supported by N1, N2 and N5. |
 | 29 | order: Option 2, then a61 (a); pre-June as fallback | UNVERIFIABLE (recommendation) | — |
@@ -937,7 +937,7 @@ Items (G grammar, R ruling-driven, W wrong, U undecided):
   has the edit's label, whatever head it gives. Strict scoring lowers pure-that (llm-direct 50% →
   41%) and BDD (74% → 69%). No conclusion changes.
 - **N8. The record moved while the review was being written.** `cc980af` and `eb175ac` (11:25 and
-  11:29 today) shifted `seam_sim.py`, and `75f6557` (11:10) shifted `Pending-Decisions.md`. Re-cite
+  11:29 today) shifted `seam_sim.py`, and `75f6557` (11:10) shifted `bofm-pending-decisions.md`. Re-cite
   claims 6 and 15 before the review is committed.
 - **N9. Small.** 22 of the 2,454 "token edits" only move a punctuation mark (PTA 16, PDS 4, LDA 2;
   for example Ether 3:4's final "."). `7041a6d`'s own message says 106 damaged trees and "55
@@ -966,4 +966,4 @@ The parse (`data/parses/`) is untouched by the staged set.
 strengthened, not weakened. N1, N2 and N5 add at least 19 plus 3 mechanical defects of the same
 kind, and up to 40 more. One correction is needed before it goes to Stan: 3 Ne 27:14 is caused by
 the "that"→mark edit the review graded correct, not by the "after" edit. Two citations need
-re-pointing: `Pending-Decisions.md:57` and `seam_sim.py:251-252`.
+re-pointing: `bofm-pending-decisions.md:57` and `seam_sim.py:251-252`.

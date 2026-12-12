@@ -13,7 +13,7 @@ words — a pin may move line breaks, never change a word.
 2. **what we want** instead,
 3. **why** — and which of these it is:
    - **evidence that a rule is missing or wrong** → it also goes into
-     [`Pending-Decisions.md`](../../../Pending-Decisions.md) as a rule proposal, and the
+     [`bofm-pending-decisions.md`](../../../bofm-pending-decisions.md) as a rule proposal, and the
      pin is dropped once the rule is in the code; or
    - **a genuine one-off judgment** (usually a garbled parse the rules cannot read) →
      the pin stays, with its reason written down.

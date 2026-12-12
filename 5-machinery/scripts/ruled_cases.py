@@ -90,8 +90,8 @@ def calibrate():
 def harvest(out_path):
     V = verses(PUBLISHED)
     flat = {k: al(" ".join(ls)) for k, ls in V.items()}
-    sources = [Path.home() / "work/atu-nlp-wiki/Decision-Log.md", REPO.parent / "atu-method/Decision-Log.md",
-               REPO.parent / "atu-method/1-method/framework.md", REPO / "Decision-Log.md"]
+    sources = [Path.home() / "work/atu-nlp-wiki/wiki-decision-log.md", REPO.parent / "atu-method/method-decision-log.md",
+               REPO.parent / "atu-method/1-method/framework.md", REPO / "bofm-decision-log.md"]
     seen, rows, shown = set(), [], 0
     for f in sources:
         for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):

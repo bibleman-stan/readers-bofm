@@ -28,9 +28,9 @@ this folder; book files are `*-2020-sb-v5.txt`) → `build_book.py --all booklis
 
 | For | Go to |
 |---|---|
-| **decisions waiting on Stan** | [`Pending-Decisions.md`](Pending-Decisions.md) — open only, each with an ID (`a1` …) |
+| **decisions waiting on Stan** | [`bofm-pending-decisions.md`](bofm-pending-decisions.md) — open only, each with an ID (`a1` …) |
 | **work Claude still owes (not decisions)** | [`Open-Work.md`](Open-Work.md) — "nothing pending" in the queue never means nothing left to do |
-| **decisions already made** | [`Decision-Log.md`](Decision-Log.md) — same IDs; read before re-asking anything |
+| **decisions already made** | [`bofm-decision-log.md`](bofm-decision-log.md) — same IDs; read before re-asking anything |
 | the doc map (all five places) | [`3-project/00-index.md`](3-project/00-index.md) |
 | **how the work is meant to improve itself** | [`4-process/00-improvement-loops.md`](4-process/00-improvement-loops.md) |
 | **pipeline + every gate + what nothing catches** | [`4-process/01-pipeline-and-gates.md`](4-process/01-pipeline-and-gates.md) — read the blind spots twice |
