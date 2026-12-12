@@ -464,29 +464,87 @@ def _descends(t, anc, by_id):
 _LIGHT_HEADS = {"them", "they", "he", "him", "those", "these", "all", "one", "ye", "you"}
 
 
-def _singular_pron(pron):
-    """he / him: the light pronouns of _LIGHT_HEADS that are singular by their own person-number (them, they, those, these,
-    ye, you, all are plural or number-neutral and never trigger the agreement test)."""
-    return (pron.form or "").lower() in ("he", "him")
+_SG_FIN = {"is", "was", "hath", "has", "doth", "does"}        # third-singular finite auxiliary / copula forms
+_PL_FIN = {"are", "were", "have"}                              # plural finite auxiliary / copula forms
+_PAST_AUX = {"did", "had", "was", "were", "been"}
 
 
-def _bare_present(v, toks):
-    """The relative verb reads as a bare present on its own surface form: a VERB with no auxiliary / modal child and none
-    of the third-singular or past endings (-eth, -est, -th, -s, -ed, -'d), so a singular subject would have shown -eth / -s
-    (dwell, not dwelleth). Read off the form alone; the lemma is never consulted (the lemma table is folded into the parse)."""
+def _pron_number(pron):
+    """he / him are singular, them / they / those / these plural, ye / you plural-or-second-person (ambiguous: 'you' may be
+    one person, so it is clashed only by a third-singular mark, never by a bare or plural form). Anything else: None."""
+    f = (pron.form or "").lower()
+    if f in ("he", "him"):
+        return "sg"
+    if f in ("them", "they", "those", "these"):
+        return "pl"
+    if f in ("ye", "you"):
+        return "you"
+    return None
+
+
+def _verb_number(v, old, toks):
+    """The relative verb's own number from its surface marks only (never the lemma): 'sg3' = -eth / -s on the verb, or a
+    finite is / was / hath / has / doth / does; 'sg2' = -est; 'pl' = a finite are / were / have; 'bare' = a bare plural
+    present (a VERB with none of -eth / -est / -th / -s / -ed / -'d and no aux), counted ONLY when the clause it hangs on
+    is a verb that is itself not past (no did / had / was / were / been and no -ed form) - otherwise a bare form may be an
+    irregular past (smote, gave) that carries no number. A modal, did / had / been, a past form, or a nominal predicate
+    without a copula form: None (cannot tell). The first auxiliary or copula (by position) decides."""
+    marks = sorted((t for t in toks if _i(t.head) == _i(v.id) and (t.deprel.startswith("aux") or t.deprel == "cop")),
+                   key=lambda t: _i(t.id))
+    if marks:
+        f = (marks[0].form or "").lower()
+        return "sg3" if f in _SG_FIN else "pl" if f in _PL_FIN else None
+    if v.upos != "VERB":
+        return None
     f = (v.form or "").lower()
-    return v.upos == "VERB" and not f.endswith(("eth", "est", "th", "s", "ed", "'d")) \
-        and not any(_i(t.head) == _i(v.id) and t.deprel.startswith("aux") for t in toks)
+    if f.endswith("eth") or (f.endswith("s") and not f.endswith("ss")):
+        return "sg3"
+    if f.endswith("est"):
+        return "sg2"
+    if f.endswith(("ed", "th", "'d")):
+        return None
+    if old is not None and old.upos == "VERB" and not (old.form or "").lower().endswith("ed") \
+            and not any(_i(t.head) == _i(old.id) and t.deprel.startswith("aux") and (t.form or "").lower() in _PAST_AUX
+                        for t in toks):
+        return "bare"
+    return None
 
 
 def _plural_noun(t):
-    """Stated plural rule for a common noun (upos NOUN), read from its surface form only, never the lemma: the form ends in
-    -s (but not -ss: grass, press), or ends in -men or -ren (the suffix patterns of the irregular plurals men, women,
-    brethren, children). It is two suffix tests, not a closed list of words, so it needs no per-word exceptions; its
-    known blind spot is an unmarked or other irregular plural (e.g. people, feet), which reads as 'cannot tell' and so
-    leaves the repair firing as before."""
+    """Stated plural rule for a common noun (upos NOUN), from its surface form only, never the lemma: the form ends in -s
+    (but not -ss: grass, press), or in -men or -ren (the suffix patterns of men, women, brethren, children). Two suffix
+    tests, not a word list. Blind spot: unmarked or other irregular plurals (people, feet) and collectives (multitude,
+    company) are NOT read as plural."""
     f = (t.form or "").lower()
     return t.upos == "NOUN" and ((f.endswith("s") and not f.endswith("ss")) or f.endswith(("men", "ren")))
+
+
+def number_clash(pron, v, old, toks):
+    """True when the relative verb's own number explicitly contradicts the pronoun's, so the relative cannot restrict it.
+    Surface marks only (see _verb_number). Two directions, deliberately asymmetric (Stan 2026-12-12, read on 2 Ne 7:10,
+    Alma 32:4, 3 Ne 20:40):
+      - a singular-marked verb (-eth / -s, is / was / hath; -est) against a plural-marked pronoun (them / they / those /
+        these; ye / you only against -eth / -s / is / was / hath): 'Who is among you that feareth' (the relative hangs on
+        'Who'), 'him that bringeth ... unto them, that publisheth' (on 'him'). Always a clash.
+      - a plural verb (are / were / have, or a bare plural present) against he / him: a clash ONLY when an explicit plural
+        noun subject (_plural_noun) of the clause the relative hangs on stands before the pronoun, as the nearer real
+        antecedent: 'all men should serve him who dwell' (Ether 13:2, on 'men'). Without one it is NOT a clash: a generic
+        'him' ('he who' = 'all those who') takes a plural verb, and a collective noun (multitude, people, company) takes one
+        too, so 'a great multitude unto him, who were those' (Alma 32:4, expected head 'multitude') is NOT skipped - a
+        collective is not told from a singular noun without a word list, so that case is left firing and stays wrong.
+    Blind spots, all of which keep the repair firing: past tense, modals and number-neutral verbs ('him that smote');
+    collective and unmarked plural nouns; you / ye number; 'were' after a singular pronoun read as plural though it can be
+    subjunctive ('him that were')."""
+    pn, vn = _pron_number(pron), _verb_number(v, old, toks)
+    if pn == "sg":
+        return vn in ("pl", "bare") and old is not None and old.upos == "VERB" and any(
+            _i(t.head) == _i(old.id) and t.deprel.startswith("nsubj") and _plural_noun(t) and _i(t.id) < _i(pron.id)
+            for t in toks)
+    if pn == "pl":
+        return vn in ("sg3", "sg2")
+    if pn == "you":
+        return vn == "sg3"
+    return False
 
 
 def _repair_light_relative(sent):
@@ -528,17 +586,12 @@ def _repair_light_relative(sent):
             preps = [(t.form or "").lower() for t in toks if _i(t.head) == _i(pron.id) and t.deprel == "case"]
             if any(p in ("among", "in") for p in preps) or ("of" in preps and partitive_head(old, toks)):
                 continue
-        # number agreement against a singular pronoun: "the Lord would have that all men should serve him who dwell upon the
-        # face thereof" (Ether 13:2) - the relative verb is a bare present form (no -eth / -s / -ed ending, no auxiliary), which a singular
-        # "him" would mark -eth / -s, and the clause the relative hangs on has a plural noun subject (an explicit plural form: men)
-        # standing before the pronoun. "Who dwell" agrees with "men", across "serve him": the relative restricts the plural
-        # subject, not "him" (a relative may be separated from its head by clause material, and its verb agrees with its
-        # true antecedent). Number is read off the surface forms and the
-        # pronoun's own person-number, never a word list of exceptions
-        if _singular_pron(pron) and _bare_present(v, toks) and old is not None and old.upos == "VERB":
-            if any(_i(t.head) == _i(old.id) and t.deprel.startswith("nsubj") and _plural_noun(t)
-                   and _i(t.id) < _i(pron.id) for t in toks):
-                continue
+        # a relative whose verb's own number explicitly contradicts the pronoun's does not restrict that pronoun: "all men should
+        # serve him who dwell" (Ether 13:2, 'who dwell' agrees with 'men'), "Who is among you that feareth" (2 Ne 7:10),
+        # "him that bringeth ... unto them, that publisheth" (3 Ne 20:40; Alma 32:4 "unto him, who were those" is NOT covered,
+        # see number_clash). The token keeps the head the parse gave it; see number_clash for the rule and its blind spots
+        if number_clash(pron, v, old, toks):
+            continue
         if REL_LOG is not None:
             REL_LOG.append((sent, pron, v, by_id.get(_i(v.head))))
         v.head = pron.id

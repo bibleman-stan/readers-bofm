@@ -69,31 +69,55 @@ def changes(repair_name):
 
 
 def planted():
-    """Planted must-find / must-not for BOFM-R-REL's number-agreement guard (Ether 13:2). Each sentence is hand-built from
-    (id, head, deprel, upos, lemma, form); the relative is mis-hung on the clause verb 'serve' as stanza did at Ether 13:2."""
-    def run(rows):
+    """Planted must-nots and must-finds for BOFM-R-REL's number-agreement guard (parse_repair.number_clash). Each sentence is
+    hand-built from (id, head, deprel, upos, lemma, form, 0, 0) with the relative mis-hung on the host as stanza did. 'verb'
+    host: 'the men should serve <pron> <who> <verb>' (the relative hangs on 'serve'); 'noun' host: 'the rod of <pron> <who>
+    <verb>' (it hangs on 'rod'). Lemma fields are never read by the guard (they are filled with the form)."""
+    def build(pron, vform, aux=None, auxdep="aux", host="verb", vupos="VERB", subj="men", hostform="rod"):
+        if host == "verb":
+            rows = [(1, 2, "nsubj", "NOUN", subj, subj), (2, 0, "root", "VERB", "serve", "serve"), (7, 2, "aux", "AUX", "should", "should"),
+                    (3, 2, "obj", "PRON", pron, pron)]
+        else:
+            rows = [(1, 0, "root", "NOUN", hostform, hostform), (3, 1, "nmod", "PRON", pron, pron)]
+        rows += [(4, 5, "nsubj", "PRON", "who", "who"), (5, 1 if host == "noun" else 2, "acl:relcl" if host == "noun" else "advcl:relcl", vupos, vform, vform)]
+        if aux:
+            rows.append((6, 5, auxdep, "AUX", aux, aux))
+        return rows
+
+    def fires(rows):
         sent = [g.Tok.from_dict(list(r) + [0, 0]) for r in rows]
         n = pr._repair_light_relative(sent)
-        return n, {pr._i(t.id): t for t in sent}
-    def sv(pron, pron_lemma, verb, lemma, aux=False):
-        rows = [(1, 2, "nsubj", "NOUN", "man", "men"), (2, 0, "root", "VERB", "serve", "serve"),
-                (3, 2, "obj", "PRON", pron_lemma, pron), (4, 5, "nsubj", "PRON", "who", "who"),
-                (5, 2, "advcl:relcl", "VERB", lemma, verb)]
-        if aux:
-            rows.append((6, 5, "aux", "AUX", "would", "would"))
-        return rows
-    # must-not: Ether 13:2's shape - plural noun subject, singular 'him', bare present relative verb
-    n, t = run(sv("him", "he", "dwell", "dwell"))
-    assert n == 0 and t[5].head == 2, "planted must-not failed: 'men serve him who dwell' was re-hung onto 'him'"
-    # must-find: the same words with the verb marked singular (-eth): 'him who dwelleth' is the light-pronoun relative
-    n, t = run(sv("him", "he", "dwelleth", "dwell"))
-    assert n == 1 and t[5].head == 3, "planted must-find failed: 'serve him who dwelleth' not re-hung onto 'him'"
-    # must-find: a plural pronoun with the bare present verb ('serve them who dwell') agrees with 'them'
-    n, t = run(sv("them", "they", "dwell", "dwell"))
-    assert n == 1 and t[5].head == 3, "planted must-find failed: 'serve them who dwell' not re-hung onto 'them'"
-    # must-find: a singular pronoun, bare form but a modal with it ('him who would dwell'): not an agreement mismatch
-    n, t = run(sv("him", "he", "dwell", "dwell", aux=True))
-    assert n == 1 and t[5].head == 3, "planted must-find failed: 'serve him who would dwell' not re-hung onto 'him'"
+        by = {pr._i(t.id): t for t in sent}
+        assert (n == 1) == (pr._i(by[5].head) == 3), "planted: count and head disagree"
+        return n == 1
+    MUST_NOT = {
+        "Ether 13:2 'all men should serve him who dwell'": build("him", "dwell"),
+        "2 Ne 7:10 'Who is among you that feareth'": build("you", "feareth"),
+        "3 Ne 20:40 'unto them, that publisheth'": build("them", "publisheth"),
+    }
+    MUST_FIND = {
+        "plural verb, no plural noun candidate: 'a man should serve him who dwell'": build("him", "dwell", subj="man"),
+        "Alma 32:4 'a great multitude unto him, who were those' is NOT skipped on number alone (collective, no word list)":
+            build("him", "those", aux="were", auxdep="cop", vupos="PRON", host="noun", hostform="multitude"),
+        "-eth: 'serve him who dwelleth'": build("him", "dwelleth"),
+        "-s: 'serve him who dwells'": build("him", "dwells"),
+        "-est: 'serve ye who dwellest'": build("ye", "dwellest"),
+        "is: 'serve him who is mighty'": build("him", "mighty", aux="is", auxdep="cop", vupos="ADJ"),
+        "was: 'serve him who was sent'": build("him", "sent", aux="was", auxdep="aux:pass"),
+        "hath: 'serve him who hath sinned'": build("him", "sinned", aux="hath"),
+        "are: 'serve them who are mighty'": build("them", "mighty", aux="are", auxdep="cop", vupos="ADJ"),
+        "were: 'serve them who were sent'": build("them", "sent", aux="were", auxdep="aux:pass"),
+        "have: 'serve them who have sinned'": build("them", "sinned", aux="have"),
+        "bare plural present: 'serve them who dwell'": build("them", "dwell"),
+        "modal: 'serve him who would dwell'": build("him", "dwell", aux="would"),
+        "past, host noun (2 Ne 24:29 'the rod of him that smote')": build("him", "smote", host="noun"),
+        "past, host noun (Hel 13:21 'the rod of him who gave')": build("him", "gave", host="noun"),
+        "you + plural form: 'serve you who dwell'": build("you", "dwell"),
+    }
+    for name, rows in MUST_NOT.items():
+        assert not fires(rows), f"planted must-not failed - the repair re-hung the relative: {name}"
+    for name, rows in MUST_FIND.items():
+        assert fires(rows), f"planted must-find failed - the repair no longer fires: {name}"
 
 
 def main():
@@ -149,8 +173,10 @@ def main():
             print("CALIBRATION FAILED - BOFM-R-REL re-hangs 3 Ne 19:36's partitive 'none of them that have seen'"); sys.exit(2)
     print("cache:", g.CACHE_DIR)
     print("firings by repair: " + "; ".join(f"{k} {n}" for k, n in sorted(own.items(), key=lambda x: -x[1])))
+    # the split of the firings that remain, by the guard's own reading (number_clash is False for every one of them), plus
+    # a looser reading: a bare form after a noun host, or a past form, is "cannot tell"; a firing the guard reads as a clash
+    # cannot appear here, so "disagrees" counts only what the guard cannot see (should be 0 by construction)
     agree = Counter(); disagree_rows = []
-    SG_AUX, PL_AUX = {"is", "was", "hath", "doth", "has", "does"}, {"are", "were", "have"}
     for book in g.BOOKFILE:
         raw = json.loads((g.CACHE_DIR / f"{book}.json").read_text(encoding="utf-8"))
         skip = set(g._skousen_affected_verses(book))
@@ -162,26 +188,18 @@ def main():
                 pr.REL_LOG = []
                 pr._repair_light_relative(sent)
                 for sn, pron, v, old in pr.REL_LOG:
-                    pn = "sg" if pron.form.lower() in ("he", "him", "one") else "pl"
-                    f = v.form.lower()
-                    auxs = [t.form.lower() for t in sn if pr._i(t.head) == pr._i(v.id) and t.deprel.startswith(("aux", "cop"))]
-                    cop = [a for a in auxs if a in SG_AUX | PL_AUX]
-                    if cop:
-                        vn = "sg" if cop[0] in SG_AUX else "pl"
-                    elif auxs:
-                        vn = "?"
-                    elif f.endswith(("eth", "s")) and not f.endswith("ss"):
-                        vn = "sg"
-                    elif f.endswith(("ed", "est", "th", "'d")):
-                        vn = "?"
+                    pn, vn = pr._pron_number(pron), pr._verb_number(v, old, sn)
+                    if pn is None or vn is None:
+                        r = "cannot tell"
+                    elif (pn == "sg" and vn == "sg3") or (pn == "pl" and vn in ("pl", "bare")) \
+                            or (pn == "you" and vn in ("pl", "bare", "sg2")):
+                        r = "agrees"
                     else:
-                        vn = "pl"
-                    r = "cannot tell" if vn == "?" else ("agrees" if vn == pn else "disagrees")
-                    agree[r] += 1
-                    if r == "disagrees":
+                        r = "disagrees"          # a mark that contradicts the pronoun yet the guard left firing (collective / generic)
                         disagree_rows.append(f"{book} {k} {pron.form} {pn} / {v.form} {vn}")
+                    agree[r] += 1
     pr.REL_LOG = None
-    print("BOFM-R-REL number agreement (pronoun vs relative verb; no lemma): " + "; ".join(f"{k} {n}" for k, n in agree.most_common()))
+    print("BOFM-R-REL number agreement of the remaining firings (pronoun vs relative verb, surface marks only): " + "; ".join(f"{k} {n}" for k, n in agree.most_common()))
     for r in disagree_rows:
         print("  disagrees: " + r)
     print("BOFM-R-REL by shape: " + "; ".join(f"{k} {n}" for k, n in shapes.most_common()))
