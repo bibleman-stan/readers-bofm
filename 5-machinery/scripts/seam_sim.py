@@ -9765,6 +9765,9 @@ def syllables(word):
     return n
 
 
+sp.SYLLABLES = syllables
+
+
 def line_syllables(words):
     """SEAM_W102: a line's syllables, its "And it came to pass" frame not counted (m103 / a73)."""
     words = [w for w in words if re.sub(r"[^A-Za-z]", "", w)]
@@ -12739,6 +12742,12 @@ SUBJ_INTERPOSED_LOG = set()   # (verse, band, "subject … / piece …", subject
 SA_DEFAULT_KEEP = True   # shipped 97bbdb0; flag retired (release train sec. 4) - its calibration toggles this global
 sp.SA_DEFAULT_KEEP = SA_DEFAULT_KEEP
 SA_DEFAULT_KEEP_LOG = sp.SA_DEFAULT_KEEP_LOG   # the same set: (verse, clause head, relation, span edge word, own edge word)
+# SEAM_SA_NEAR_EDGE (default off; lineend release 2026-12-11): the near edge of a clause whose span a stray mark stretches back
+# over its governor's predicate is the clause's own first word (seam_probe.seams carries the test and its ground); this global
+# is the env read, mirrored into seam_probe, and the calibration toggles both. Tree only; no word or verse list
+SA_NEAR_EDGE = sp.SA_NEAR_EDGE
+sp.SYLLABLES = syllables if 'syllables' in globals() else None   # (re-set below, after def syllables)
+SA_NEAR_EDGE_LOG = sp.SA_NEAR_EDGE_LOG
 
 
 def subj_interposed(i, by, kids, span):
@@ -17414,6 +17423,8 @@ def calibrate_new(get):
         calibrate_fj_resumptive_obj(get)
     if SA_DEFAULT_KEEP:
         calibrate_sa_default_keep(get)
+    if SA_NEAR_EDGE:
+        calibrate_sa_near_edge(get)
     if FJ_WALK_SPAN:
         calibrate_fj_walk_span(get)
     if FJ_KIND_WERE_IT_NOT:
@@ -20794,6 +20805,88 @@ def calibrate_sa_default_keep(get):
           "whose span a mark stretches: typed S-a on, not off; v5's two lines on, one line off, both bands); must-not "
           "Alma 15:18 (fronted participle clause kept joined: typing and layout the same on and off), Mosiah 14:10, "
           "Jacob 2:22 (fronted frames, outside the class: the same on and off)")
+
+
+def calibrate_sa_near_edge(get):
+    """m23 for SEAM_SA_NEAR_EDGE (lineend release 2026-12-11). The switch lives in seam_probe (seams() reads sp.SA_NEAR_EDGE);
+    this toggles both globals.
+    Must-find, live: Ether 2:25 'for ye cannot cross this great deep / save I prepare you' - the semicolon after "things" hangs
+    on 'prepare' (advcl of 'cross'), so the clause's span opens before 'for' (the shape must hold, else the must-find tests
+    nothing). The seam before 'save' is typed S-a with the switch on and not with it off, with a log row ('prepare', the span
+    walk's edge 'for', the own edge 'save').
+    Must-not (a gap of function words only, outside the class): 1 Ne 2:1 '; and because ...' - the clause's own coordinator
+    stands between the mark and its first word, no predicate of another clause: the seams typed the same on and off, and no log
+    row. Must-not (no stray mark, the span opens on the clause's own word): Omni 1:25 'good / save it comes' typed S-a on and
+    off. Refuses on any failure."""
+    who = "SEAM_SA_NEAR_EDGE"
+
+    def setsw(on):
+        globals()["SA_NEAR_EDGE"] = on
+        sp.SA_NEAR_EDGE = on
+
+    def types(l_, s_, at, on):
+        setsw(on)
+        j_ = " ".join(l_)
+        v_ = Verse([j_], s_)
+        o_ = len(al(j_[:j_.index(at)]))
+        return set().union(set(), *[ty for oo, ty, s0_, i0_ in v_.cands if oo == o_])
+
+    def allseams(l_, s_, on):
+        setsw(on)
+        v_ = Verse([" ".join(l_)], s_)
+        return sorted((oo, tuple(sorted(ty))) for oo, ty, s0_, i0_ in v_.cands)
+    on0 = SA_NEAR_EDGE
+    try:
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "ether 2:25"
+        l_, s_ = get("ether", (2, 25))
+        by_ = {int(t.id): t for t in s_[0] if str(t.id).isdigit()}
+        kids_ = {}
+        for t in by_.values():
+            if t.head and int(t.head) in by_:
+                kids_.setdefault(int(t.head), []).append(int(t.id))
+        sv = next(k for k, t in by_.items() if (t.form or "").lower() == "save")
+        ch = int(by_[sv].head)
+        assert by_[ch].form == "prepare" and (by_[ch].deprel or "").split(":")[0] == "advcl" \
+            and any(by_[c].upos == "PUNCT" and c < sv - 5 for c in kids_.get(ch, [])), \
+            f"calibration: {who} - Ether 2:25's tree must keep a mark before 'for' hung on 'prepare' (advcl of 'cross'), else the " \
+            f"must-find tests nothing - re-derive ({by_[ch].form}, kids {[(by_[c].form, by_[c].deprel) for c in kids_.get(ch, [])]})"
+        SA_NEAR_EDGE_LOG.clear()
+        t_off, t_on = types(l_, s_, "save I prepare", False), types(l_, s_, "save I prepare", True)
+        assert "S-a" not in t_off and "S-a" in t_on, \
+            f"calibration: {who} must-find - Ether 2:25 '/ save I prepare' typed S-a with the switch on, not off (on {sorted(t_on)}, off {sorted(t_off)})"
+        assert ("ether 2:25", "prepare", "advcl", "for", "save") in SA_NEAR_EDGE_LOG, \
+            f"calibration: {who} must-find - Ether 2:25 log row ({sorted(SA_NEAR_EDGE_LOG)})"
+        # must-not: a function-word gap only (1 Ne 2:1), and a verse with no stray mark (Omni 1:25's save)
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "1nephi 2:1"
+        l2_, s2_ = get("1nephi", (2, 1))
+        SA_NEAR_EDGE_LOG.clear()
+        a_, b_ = allseams(l2_, s2_, False), allseams(l2_, s2_, True)
+        assert a_ == b_ and not any(r[0] == "1nephi 2:1" for r in SA_NEAR_EDGE_LOG), \
+            f"calibration: {who} must-not - 1 Ne 2:1 (a gap of function words only) typed the same on and off, no log row ({SA_NEAR_EDGE_LOG})"
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "omni 1:25"
+        l3_, s3_ = get("omni", (1, 25))
+        SA_NEAR_EDGE_LOG.clear()
+        a_, b_ = types(l3_, s3_, "save it comes", False), types(l3_, s3_, "save it comes", True)
+        assert a_ == b_ and "S-a" in a_ and not any(r[0] == "omni 1:25" for r in SA_NEAR_EDGE_LOG), \
+            f"calibration: {who} must-not - Omni 1:25 'good / save it comes' is S-a on and off, no log row ({sorted(a_)} / {sorted(b_)})"
+        # must-nots (atu-method audit 2026-12-11): a parataxis clause whose "own" verb is a misparse (Alma 23:14 "were" parsed conj),
+        # a complement clause (2 Ne 9:44 ccomp), a stranded side under the syllable floor (Jacob 3:5 "that they should have /",
+        # 3 Ne 26:5 "who was /", Moroni 10:21 "neither can ye /"): every seam typed the same on and off, no log row
+        for bk_, cv_ in (("alma", (23, 14)), ("2nephi", (9, 44)), ("jacob", (3, 5)), ("3nephi", (26, 5)), ("moroni", (10, 21))):
+            tag_ = f"{bk_} {cv_[0]}:{cv_[1]}"
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = tag_
+            l4_, s4_ = get(bk_, cv_)
+            SA_NEAR_EDGE_LOG.clear()
+            a_, b_ = allseams(l4_, s4_, False), allseams(l4_, s4_, True)
+            assert a_ == b_ and not any(r[0] == tag_ for r in SA_NEAR_EDGE_LOG), \
+                f"calibration: {who} must-not - {tag_} typed the same on and off, no log row ({sorted(SA_NEAR_EDGE_LOG)})"
+    finally:
+        setsw(on0)
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+    SA_NEAR_EDGE_LOG.clear()
+    print(f"calibration: {who} passed - must-find Ether 2:25 '… this great deep / save I prepare' (the clause's span opens at a mark "
+          "before the governor's words: typed S-a on, not off); must-not 1 Ne 2:1 (function-word gap: the same on and off), "
+          "Omni 1:25 (no stray mark: S-a on and off); must-not Alma 23:14, 2 Ne 9:44, Jacob 3:5, 3 Ne 26:5, Moroni 10:21 (the same on and off)")
 
 
 def calibrate_w186_floor(get):

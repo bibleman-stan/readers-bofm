@@ -1042,13 +1042,6 @@
     "and he proveth all his words."
    ]
   },
-  "2nephi 11:6": {
-   "reason": "UD fold: lines held until gated (atu-method staged fold)",
-   "lines": [
-    "And my soul delighteth in proving unto my people that",
-    "save Christ should come all men must perish."
-   ]
-  },
   "2nephi 12:20": {
    "reason": "engine review (w102 (2))",
    "lines": [
@@ -3965,14 +3958,12 @@
    ]
   },
   "3nephi 27:14": {
-   "reason": "w254 / w258: held at the released lines",
+   "reason": "ship form (atu-method two-lens audit 2026-12-11): 'that as I have been lifted up by men even so should men be lifted up by the Father, to stand before me, to be judged of their works,' on one line (FW-PURPOSE-TO, w259). The engine force-splits it before 'to stand' (the interim 25-word proxy, W102 (B), on a line within 35 syllables; r7_site's later-purpose exclusion leaves no join-default there). Exit: retire the W102 (B) in-bound proxy, or a first-member purpose join that keeps the audited R29 non-cases",
    "lines": [
-    "And my Father sent me",
-    "that I might be lifted up upon the cross; and after",
-    "that I had been lifted up upon the cross,",
+    "And my Father sent me that I might be lifted up upon the cross;",
+    "and after that I had been lifted up upon the cross,",
     "that I might draw all men unto me,",
-    "that as I have been lifted up by men",
-    "even so should men be lifted up by the Father, to stand before me, to be judged of their works,",
+    "that as I have been lifted up by men even so should men be lifted up by the Father, to stand before me, to be judged of their works,",
     "whether they be good",
     "or whether they be evil--"
    ]
@@ -11252,18 +11243,6 @@
     "for ye shall not go by the light of fire."
    ]
   },
-  "ether 2:25": {
-   "reason": "UD fold: lines held until gated (atu-method staged fold)",
-   "lines": [
-    "And behold, I prepare you against these things;",
-    "for ye cannot cross this great deep save",
-    "I prepare you against the waves of the sea,",
-    "and the winds which have gone forth, and the floods which shall come.",
-    "Therefore what will ye that I should prepare for you",
-    "that ye may have light when ye are swallowed up",
-    "in the depths of the sea?"
-   ]
-  },
   "ether 2:3": {
    "reason": "UD fold: lines held until gated (atu-method staged fold)",
    "lines": [
@@ -15714,17 +15693,6 @@
     "or even the king--"
    ]
   },
-  "mosiah 27:11": {
-   "reason": "UD fold: lines held until gated (atu-method staged fold)",
-   "lines": [
-    "And as I said unto you, as they were going about rebelling against God,",
-    "behold, the angel of the Lord appeared unto them;",
-    "and he descended",
-    "as it were in a cloud;",
-    "and he spake as it were with a voice of thunder, which caused the earth to shake upon which",
-    "they stood;"
-   ]
-  },
   "mosiah 27:16": {
    "reason": "UD fold: lines held until gated (atu-method staged fold)",
    "lines": [
@@ -16668,7 +16636,7 @@
    ]
   },
   "omni 1:25": {
-   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
+   "reason": "ship form (atu-method two-lens audit 2026-12-11): published lines 1-9 kept, only the 'save' break moved before 'save' (SEAM_SA_NEAR_EDGE gives the engine the same S-a); the engine's whole-verse layout for this verse (review hold w102 (2)) leaves a 39-syllable line and 'all things / which are good'. Exit: that layout passes the two lenses, then list the verse in m140-released.txt",
    "lines": [
     "And it came to pass that I began to be old;",
     "and, having no seed, and knowing king Benjamin to be a just man before the Lord,",
@@ -16679,8 +16647,8 @@
     "and in the ministering of angels,",
     "and in the gift of speaking with tongues, and in the gift of interpreting languages,",
     "and in all things which are good;",
-    "for there is nothing which is good save",
-    "it comes from the Lord:",
+    "for there is nothing which is good",
+    "save it comes from the Lord:",
     "and that which is evil cometh from the devil."
    ]
   },
