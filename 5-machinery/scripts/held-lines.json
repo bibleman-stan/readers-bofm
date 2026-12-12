@@ -16968,6 +16968,110 @@
     "and we did gather in our people as much as it were possible,",
     "that perhaps we might save them from destruction."
    ]
+  },
+  "2nephi 24:18": {
+   "reason": "both lenses: the subject 'All the kings of the nations,' stands alone on a line and 'lie in glory,' is stranded without it (a split that breaks bars). Held at published lines. Exit: the layout is read again after the cleanup, or a rule keeps the subject with its verb. [atu-method 2026-12-12 lenses (over-merge, atomicity; line-blind, framework 2.1/2.2)]",
+   "lines": [
+    "All the kings of the nations, yea, all of them, lie in glory,",
+    "every one of them in his own house."
+   ]
+  },
+  "2nephi 33:11": {
+   "reason": "both lenses: one 21-word line joins the if-clause, 'judge ye' and the 'for Christ will show' reason clause, and leaves 'at the last day;' a bare prepositional phrase on its own line. Held at published lines. Exit: the layout is read again after the cleanup, or a rule keeps 'at the last day' with its verb. [atu-method 2026-12-12 lenses (over-merge, atomicity; line-blind, framework 2.1/2.2)]",
+   "lines": [
+    "And if they are not the words of Christ,",
+    "judge ye--for Christ will show unto you, with power and great glory,",
+    "that they are his words, at the last day;",
+    "and you and I shall stand face to face before his bar;",
+    "and ye shall know that I have been commanded of him to write these things,",
+    "notwithstanding my weakness."
+   ]
+  },
+  "3nephi 19:23": {
+   "reason": "framework 2.1 single-remnant reading unruled: the candidate passes only on the literal 'single remnant' reading; under the strict 'two heavy members' reading (Mosiah 18:2) the remnant lines are stranded fragments. Held at published lines. Exit: framework 2.1 single-remnant reading ruled (m166). [atu-method 2026-12-12 lenses (over-merge, atomicity; line-blind, framework 2.1/2.2)]",
+   "lines": [
+    "And now Father, I pray unto thee for them,",
+    "and also for all those who shall believe on their words, that they may believe in me,",
+    "that I may be in them as thou, Father, art in me,",
+    "that we may be one."
+   ]
+  },
+  "3nephi 19:28": {
+   "reason": "framework 2.1 single-remnant reading unruled (same as 3 Ne 19:23). Held at published lines. Exit: framework 2.1 single-remnant reading ruled (m166). [atu-method 2026-12-12 lenses (over-merge, atomicity; line-blind, framework 2.1/2.2)]",
+   "lines": [
+    "Father, I thank thee that thou hast purified those whom I have chosen, because of their faith,",
+    "and I pray for them,",
+    "and also for them who shall believe on their words, that they may be purified in me, through faith on their words,",
+    "even as they are purified in me."
+   ]
+  },
+  "3nephi 19:29": {
+   "reason": "framework 2.1 single-remnant reading unruled (same as 3 Ne 19:23). Held at published lines. Exit: framework 2.1 single-remnant reading ruled (m166). [atu-method 2026-12-12 lenses (over-merge, atomicity; line-blind, framework 2.1/2.2)]",
+   "lines": [
+    "Father, I pray not for the world, but for those whom thou hast given me out of the world, because of their faith, that they may be purified in me,",
+    "that I may be in them as thou, Father, art in me,",
+    "that we may be one,",
+    "that I may be glorified in them."
+   ]
+  },
+  "3nephi 5:20": {
+   "reason": "a32 (a) collision (atu-method 2026-12-12): the fold tree gives the first member of the that-series ('that he brought ...') its own line, and a32 (a) keeps the first member with the word it completes ('bless'); two lenses passed it without checking a32. Held at published lines. Exit: a32 series rule read by structure (ledger A32_SERIES_KEYED_ON_DEPREL_LABEL; the break comes from seam_sim.py:2944, a bar keyed on the deprel label ccomp/csubj/xcomp that an advcl first member escapes). [atu-method 2026-12-12 lenses (over-merge, atomicity; line-blind, framework 2.1/2.2)]",
+   "lines": [
+    "I am Mormon, and a pure descendant of Lehi.",
+    "I have reason to bless my God and my Savior Jesus Christ, that he brought our fathers out of the land of Jerusalem,",
+    "(and no one knew it save it were himself",
+    "and those whom he brought out of that land)",
+    "and that he hath given me and my people so much knowledge unto the salvation of our souls."
+   ]
+  },
+  "3nephi 5:26": {
+   "reason": "both lenses: 'who is Jesus Christ,' is merged onto the main clause and 'the Son of God;' is left as a verbless fragment (the 'yea, as the Lord liveth so shall it be' rejoin in this verse is a real fix, a possible later pin). Held at published lines. Exit: the appositive is kept whole and the rejoin is pinned, or a rule decides it. [atu-method 2026-12-12 lenses (over-merge, atomicity; line-blind, framework 2.1/2.2)]",
+   "lines": [
+    "And then shall they know their Redeemer,",
+    "who is Jesus Christ, the Son of God;",
+    "and then shall they be gathered in from the four quarters of the earth unto their own lands, from whence they have been dispersed;",
+    "yea, as the Lord liveth so",
+    "shall it be. Amen."
+   ]
+  },
+  "3nephi 5:3": {
+   "reason": "atomicity lens: line 2 is bare objects of 'forsake' with no verb. Held at published lines. Exit: the layout is read again after the cleanup, or a rule keeps the object list with its verb. [atu-method 2026-12-12 lenses (over-merge, atomicity; line-blind, framework 2.1/2.2)]",
+   "lines": [
+    "Therefore they did forsake all their sins,",
+    "and their abominations, and their whoredoms, and did serve God with all diligence day and night."
+   ]
+  },
+  "ether 13:15": {
+   "reason": "over-merge lens: line 2 holds 'who rose up, who were mighty men, and sought to destroy Coriantumr ...', pulling a coordinated verb with its own object onto the line (30-word line). Held at published lines. Exit: the layout is read again after the cleanup. [atu-method 2026-12-12 lenses (over-merge, atomicity; line-blind, framework 2.1/2.2)]",
+   "lines": [
+    "And it came to pass that in that same year in which he was cast out from among the people there began to be a great war among the people,",
+    "for there were many who rose up, who were mighty men,",
+    "and sought to destroy Coriantumr by their secret plans of wickedness, of which hath been spoken."
+   ]
+  },
+  "ether 13:23": {
+   "reason": "over-merge lens: 'insomuch that in the third year he did bring him into captivity' is a full clause with its own time frame and a new event; the published layout keeps such result clauses on their own line (cf. 3 Ne 5:4); the lenses' reading stands, the fold does not decide it. Held at published lines. Exit: the layout is read again after the cleanup. [atu-method 2026-12-12 lenses (over-merge, atomicity; line-blind, framework 2.1/2.2)]",
+   "lines": [
+    "And it came to pass that there arose up Shared,",
+    "and he also gave battle unto Coriantumr;",
+    "and he did beat him,",
+    "insomuch that in the third year he did bring him into captivity."
+   ]
+  },
+  "ether 13:5": {
+   "reason": "over-merge lens: line 2 welds 'and the Jerusalem from whence Lehi should come--' to 'after it should be destroyed it should be built up again,' and swallows the 'after it should be destroyed' frame the published lines set off. Held at published lines. Exit: the layout is read again after the cleanup. [atu-method 2026-12-12 lenses (over-merge, atomicity; line-blind, framework 2.1/2.2)]",
+   "lines": [
+    "And he spake also concerning the house of Israel,",
+    "and the Jerusalem from whence Lehi should come--",
+    "after it should be destroyed",
+    "it should be built up again,",
+    "a holy city unto the Lord;",
+    "wherefore, it could not be a new Jerusalem",
+    "for it had been in a time of old;",
+    "but it should be built up again,",
+    "and become a holy city of the Lord;",
+    "and it should be built unto the house of Israel--"
+   ]
   }
  }
 }
