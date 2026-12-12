@@ -24183,7 +24183,7 @@
 38	they	they	PRON	_	_	41	nsubj	_	_
 39	were	be	AUX	_	_	41	cop	_	_
 40	as	as	ADV	_	_	41	advmod	_	_
-41	white	white	ADJ	_	_	32	conj	_	_
+41	white	white	ADJ	_	_	3	conj	_	_
 42	as	as	ADP	_	_	44	case	_	_
 43	the	the	DET	_	_	44	det	_	_
 44	countenance	countenance	NOUN	_	_	41	obl	_	_
@@ -24445,7 +24445,7 @@
 37	behold	behold	INTJ	_	_	40	discourse	_	_
 38	they	they	PRON	_	_	40	nsubj	_	_
 39	were	be	AUX	_	_	40	cop	_	_
-40	white	white	ADJ	_	_	31	conj	_	_
+40	white	white	ADJ	_	_	9	conj	_	_
 41	,	,	PUNCT	_	_	44	punct	_	_
 42	even	even	ADV	_	_	44	advmod	_	_
 43	as	as	ADP	_	_	44	case	_	_
