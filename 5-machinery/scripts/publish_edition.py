@@ -212,6 +212,14 @@ def hold_drift(folder, release=False):
             if ln.strip() and not ln.startswith("#"):
                 k, _, why = ln.partition("#")
                 holds[k.strip()] = "undo of the withdrawn w205 / w208 step (w285 (c), w284 (c)): " + why.strip()
+    # UD parse folds (2026-12-12): a verse whose fold moves a line the lenses rejected is held at its published lines, with the
+    # reason and exit in held-lines.json (atu-method: Mormon 2:21 REJECT)
+    fh = REPO / "5-machinery/scripts/fold-held.txt"
+    if fh.exists() and not release:
+        for ln in fh.read_text(encoding="utf-8").splitlines():
+            if ln.strip() and not ln.startswith("#"):
+                k, _, why = ln.partition("#")
+                holds[k.strip()] = "UD parse fold, lenses rejected the moved line: " + why.strip()
     # verses carrying a break from a rule Stan has since withdrawn (w254 withdrew w211 and w214): kept as live until
     # they have seen what would rejoin. Released under w258: the stored lines are now the rejoined ones
     wd = REPO / "5-machinery/scripts/w254-held.txt"

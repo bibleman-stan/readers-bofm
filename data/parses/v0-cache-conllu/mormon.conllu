@@ -1962,12 +1962,12 @@
 19	in	in	ADP	_	_	18	compound:prt	_	_
 20	our	our	PRON	_	_	21	nmod:poss	_	_
 21	people	people	NOUN	_	_	18	obj	_	_
-22	as	as	ADV	_	_	23	advmod	_	_
-23	much	much	ADV	_	_	18	advmod	_	_
-24	as	as	SCONJ	_	_	27	mark	_	_
+22	as	as	ADV	_	_	27	mark	_	_
+23	much	much	ADV	_	_	22	fixed	_	_
+24	as	as	SCONJ	_	_	22	fixed	_	_
 25	it	it	PRON	_	_	27	nsubj	_	_
 26	were	be	AUX	_	_	27	cop	_	_
-27	possible	possible	ADJ	_	_	23	advcl	_	_
+27	possible	possible	ADJ	_	_	18	advcl	_	_
 28	,	,	PUNCT	_	_	33	punct	_	_
 29	that	that	SCONJ	_	_	33	mark	_	_
 30	perhaps	perhaps	ADV	_	_	33	advmod	_	_
@@ -7875,7 +7875,7 @@
 36	Lord	Lord	PROPN	_	_	39	nsubj	_	_
 37	would	would	AUX	_	_	39	aux	_	_
 38	not	not	PART	_	_	39	advmod	_	_
-39	suffer	suffer	VERB	_	_	33	ccomp	_	_
+39	suffer	suffer	VERB	_	_	33	advcl	_	_
 40	them	they	PRON	_	_	39	obj	_	_
 41	to	to	PART	_	_	42	mark	_	_
 42	remain	remain	VERB	_	_	39	xcomp	_	_

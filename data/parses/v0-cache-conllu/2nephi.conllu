@@ -35131,7 +35131,7 @@
 35	that	that	SCONJ	_	_	38	mark	_	_
 36	ye	ye	PRON	_	_	38	nsubj	_	_
 37	might	might	AUX	_	_	38	aux	_	_
-38	know	know	VERB	_	_	31	advcl	_	_
+38	know	know	VERB	_	_	27	acl	_	_
 39	the	the	DET	_	_	40	det	_	_
 40	gate	gate	NOUN	_	_	38	obj	_	_
 41	by	by	ADP	_	_	42	case	_	_
