@@ -1,43 +1,51 @@
 # Book of Mormon — Text-Fabric
 
 A queryable [Text-Fabric](https://annotation.github.io/text-fabric/) representation of the Book of
-Mormon, in the same ecosystem format as BHSA (Hebrew), Macula, and the LXX/Vulgate fabrics — so
-BoFM can be queried structurally and compared cross-corpus (the ATU-convergence thesis).
+Mormon, so the corpus can be queried by structure and compared across the `readers-*` corpora.
 
-Built by [`5-machinery/scripts/build_tf.py`](../../5-machinery/scripts/build_tf.py). Regenerate: `python 5-machinery/scripts/build_tf.py`.
+Built by [`5-machinery/scripts/build_tf.py`](../../5-machinery/scripts/build_tf.py); Text-Fabric is pinned in
+[`5-machinery/requirements-tf.txt`](../../5-machinery/requirements-tf.txt). A version directory is written once and never
+rewritten; a new build is a new version.
+
+## Versions
+
+- **1.0** (current, stage A: parse-derived, public). Built from the live corrected parse, the lemma fold and the published edition (v5).
+  `1.0/MANIFEST.json` carries the provenance tuple: `tf_version`, `parse_version` (content-addressed), `input_commit`, `v5_hash`,
+  plus the builder's hash and node / source counts.
+- **0.1** (June 2026, stale; kept until 1.0 is accepted). Built from the earlier Stanza parse, before the parse folds and the lemma
+  table; its `atu` layer is an older edition. Do not query it for current work.
 
 ## Load
 
 ```python
 from tf.fabric import Fabric
-api = Fabric(locations="data/tf", modules="0.1").load("form lemma pos deprel atu_seq atu_text ref book chapter verse")
+api = Fabric(locations="data/tf", modules="1.0").load("form lemma upos udrel head atu_seq atu_text ref book chapter verse")
 F, L, T = api.F, api.L, api.T
 ```
 
-## Structure (version 0.1)
+## Structure (1.0)
 
-| node type | count | what |
-|---|---|---|
-| `book` | 15 | book (feature `book` = display name, `book_id` = slug) |
-| `chapter` | 239 | chapter |
-| `verse` | 6,604 | verse (`ref` = "c:v") |
-| `atu` | 16,004 | **one deployed ATU line** — the colometric unit shipped to bomreader.com (`atu_seq`, `atu_text`) |
-| `word` (slot) | 302,624 | token (`form`, `lemma`, `pos`, `deprel`) + a `head` dependency edge |
+Node types: `book` (15), `chapter` (239), `verse` (6,604), `sentence` (8,190), `atu` (24,892), `word` (302,628, the slot).
+`atu` is **one published line** (edition v5), `sentence` is a parse sentence; they are separate node types over the same words
+(a line can cut a sentence).
 
-The `atu` layer is the distinctive one: word-membership of each ATU node matches the deployed
-segmentation exactly (punctuation included), so you can query the corpus **by atomic-thought-unit**,
-not just by verse.
+Word features: `form`, `lemma` (corrected), `lemma_parser` (the live cache's lemma before the fold), `lemma_source`
+(`parser | table-row | table-place | own_lemma | fallback-form`), `lemma_fold_src` (set only where the fold changed the lemma),
+`pos` / `upos`, `deprel` / `udrel`, `is_root`, `syn_source` (the parse version), and the `head` edge (dependent to governor).
+`atu` features: `atu_seq`, `atu_text`, `boundary_source`.
 
-## Provenance + the syntax caveat
+## What the syntax layer is
 
-- `form` / `lemma` / `pos` — from the cached **Stanza** UD parse of the v0 text. Solid.
-- `deprel` / `head` — **PROVISIONAL.** This is the weak Stanza *modern-English* dependency parse —
-  the very layer the **PCEEC-trained Early-Modern-English parser** will replace. It is included so
-  the fabric is syntactically queryable now; the syntax layer upgrades in place when the EModE
-  parser lands (see `private/substrate/emode-substrate/BUILD-PLAN.md`). Treat `head`/`deprel` as a
-  draft, `form`/`pos`/`atu_*` as sound.
-- The ATU layer = the published edition (stage v5, atu-method m34/m42; folder
-  `data/text-files/v5-published/`, formerly `v2/`): the v2 binding rules + the v4 editorial
-  overrides (hand-pins).
+`head` / `deprel` / `upos` are the live parse in `data/parses/v0-cache`: Stanza's output with the audited corrections and parse
+repairs applied. It is a corrected silver parse, not gold, and there is no accuracy measure for it today. Morphological features
+(Animacy and others) are not in 1.0.
 
-Version bumps when the syntax layer is regenerated from the EModE parser.
+## Checks and query provenance
+
+- The build refuses unless the parse, conllu export, lemma table and v5 folders are clean in git, the conllu export equals the
+  cache token for token, and the Text-Fabric version is readable. It ends with
+  [`tf_calibration.py`](../../5-machinery/scripts/tf_calibration.py) (planted must-find / must-not cases); a failure exits non-zero.
+- [`validate_tf.py`](../../5-machinery/scripts/validate_tf.py) `1.0` runs the release checks (round trip, atu count equals the published
+  line count in every verse, edge integrity, provenance, manifest).
+- [`tf_query.py`](../../5-machinery/scripts/tf_query.py) stamps every result with (query, parse version, TF version, input commit) and
+  `replay` refuses if the dataset on disk has moved.

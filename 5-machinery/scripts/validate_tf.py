@@ -23,7 +23,8 @@ import bofm_generate as B
 from tf.fabric import Fabric
 
 REPO = Path(__file__).resolve().parent.parent.parent
-VERSION = sys.argv[1] if len(sys.argv) > 1 else "0.1"
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.0"
+HARD = not VERSION.startswith("0.")      # from 1.0 on, a GAP is a failure (no open audit flaws remain)
 _REF = re.compile(r"^\d+:\d+$")
 def nfc(s): return unicodedata.normalize("NFC", s)
 def squash(s): return re.sub(r"\s+", "", nfc(s))
@@ -83,7 +84,7 @@ def main():
 
     # 3. edge-integrity (needs is_root + sentence node)
     if "is_root" not in feats or "sentence" not in F.otype.all:
-        results["3 edge-integrity"] = "GAP (no is_root / sentence node — open audit flaw #1; closes in v0.2)"
+        results["3 edge-integrity"] = ("FAIL" if HARD else "GAP") + " (no is_root / sentence node)"
     else:
         edgeless = sum(1 for w in F.otype.s("word") if not Es(w))
         roots = sum(1 for w in F.otype.s("word") if F.is_root.v(w))
@@ -91,7 +92,7 @@ def main():
 
     # 4. provenance completeness
     if "boundary_source" not in feats or "syn_source" not in feats:
-        results["4 provenance completeness"] = "GAP (no boundary_source/syn_source — open audit flaw #5; closes in v0.2)"
+        results["4 provenance completeness"] = ("FAIL" if HARD else "GAP") + " (no boundary_source/syn_source)"
     else:
         miss_a = sum(1 for a in F.otype.s("atu") if not F.boundary_source.v(a))
         miss_w = sum(1 for w in F.otype.s("word") if not F.syn_source.v(w))
@@ -100,6 +101,19 @@ def main():
     # 5. cross-corpus golden query
     results["5 cross-corpus golden query"] = "N/A (pending harmonization layer — audit flaw #2; convergence track)"
 
+    # 6. manifest present and consistent (from 1.0)
+    if HARD:
+        mf = vdir / "MANIFEST.json"
+        if not mf.exists():
+            results["6 manifest"] = "FAIL (no MANIFEST.json)"
+        else:
+            import json
+            man = json.loads(mf.read_text(encoding="utf-8"))
+            need = ("tf_version", "parse_version", "input_commit", "v5_hash")
+            miss = [k for k in need if not man.get(k)]
+            syn = {F.syn_source.v(w) for w in F.otype.s("word")}
+            ok = not miss and syn == {man.get("parse_version")} and str(man.get("verified", "")).startswith("tf_calibration:")
+            results["6 manifest"] = "PASS" if ok else f"FAIL (missing {miss}; syn_source values {len(syn)}; verified={man.get('verified')!r})"
     for k, v in results.items():
         print(f"  [{v.split()[0]:4}] {k}: {v}")
     hard_fail = any(r.startswith("FAIL") for r in results.values())
