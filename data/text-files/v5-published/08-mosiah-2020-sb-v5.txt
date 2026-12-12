@@ -2344,7 +2344,8 @@ yea, and also a life which is endless, that there can be no more death.
 16:10
 Even this mortal shall put on immortality,
 and this corruption shall put on incorruption,
-and shall be brought to stand before the bar of God, to be judged of him according to their works
+and shall be brought to stand before the bar of God, to be judged of him
+according to their works
 whether they be good
 or whether they be evil--
 
@@ -4018,8 +4019,7 @@ Behold, the Lord hath heard the prayers of his people,
 and also the prayers of his servant, Alma, who is thy father;
 for he has prayed with much faith concerning thee that thou mightest be brought to the knowledge of the truth;
 therefore, for this purpose have I come to convince thee of the power and authority of God,
-that the prayers of his servants might be answered
-according to their faith.
+that the prayers of his servants might be answered according to their faith.
 
 27:15
 And now behold, can ye dispute the power of God?
@@ -4438,8 +4438,7 @@ ye can cause that they may be judged of a higher judge.
 
 29:29
 If your higher judges do not judge righteous judgments, ye shall cause that a small number of your lower judges should be gathered together,
-and they shall judge your higher judges,
-according to the voice of the people.
+and they shall judge your higher judges, according to the voice of the people.
 
 29:30
 And I command you to do these things in the fear of the Lord;
