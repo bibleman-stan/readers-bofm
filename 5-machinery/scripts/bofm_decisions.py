@@ -939,6 +939,140 @@ def is_clausal_subject(that_tok, by_id):
     return h is not None and (h.deprel or "").split(":")[0] == "csubj"
 
 
+# ---- a32 (a): the first member of a that-series, read by structure (ledger A32_SERIES_KEYED_ON_DEPREL_LABEL)
+# A "that" after one of these does not open a complement: a result / exception / comparison marker, never a series member
+# (1 Ne 18:20 "insomuch that"). Shared by _detect_stack_leaders (the anchor path) and is_first_that_member
+NON_COMPLEMENT_THAT_PREV = ("insomuch", "so", "such", "save", "except", "than", "now", "notwithstanding")
+PURPOSE_MODALS = frozenset({"may", "might", "mayest", "mightest"})
+
+
+def is_purpose_that_clause(h, by_id):
+    """The purpose reading of a that-clause, the engine's own (seam_sim.is_purpose_that delegates here): an ADVCL whose
+    sole subordinator is "that" and whose modal is may / might (mayest, mightest); "if it so be that God may give" is a
+    conditional's extraposed subject (Mormon 7:1), not purpose. Looked up from by_id, no log. a21's, never a32's."""
+    if (h.deprel or "").split(":")[0] != "advcl":
+        return False
+    ks = [x for x in by_id.values() if _i(x.head) == _i(h.id)]
+    if {(x.form or "").lower() for x in ks if (x.deprel or "") == "mark"} != {"that"}:
+        return False
+    anc = by_id.get(_i(h.head)) if h.head else None
+    if anc is not None and (anc.lemma or "").lower() == "be" and any(
+            _i(x.head) == _i(anc.id) and (x.deprel or "") == "mark" and (x.form or "").lower() != "that"
+            for x in by_id.values()):
+        return False
+    return bool({(x.form or "").lower() for x in ks if (x.deprel or "").startswith("aux")} & PURPOSE_MODALS)
+
+
+# Modal auxiliaries that mark a that-clause as purpose / result (a21's) unless the parse labels it a complement
+SERIES_MODALS = PURPOSE_MODALS | {"would", "should", "shall", "could", "can", "will", "must", "wouldest", "shouldest",
+                                  "couldest", "shalt", "wilt", "canst"}
+_COMPLEMENT_LABELS = ("ccomp", "csubj", "xcomp", "acl")
+
+
+def is_purposive(h, by_id):
+    """a21's, not a32's: the clause h (read at the head of its conjunct chain - a conjunct of a purpose clause is purpose)
+    is a purpose clause the engine types (is_purpose_that_clause) or carries a purpose / result modal (may, might, would,
+    should, shall, could, can, will, must) while the parse does not label it a complement (ccomp / csubj / xcomp / acl)."""
+    root = _conj_root(h, by_id)
+    if is_purpose_that_clause(root, by_id) or is_purpose_that_clause(h, by_id):
+        return True
+    if (root.deprel or "").split(":")[0] in _COMPLEMENT_LABELS:
+        return False
+    return any(_i(x.head) == _i(root.id) and (x.deprel or "").startswith("aux") and (x.form or "").lower() in SERIES_MODALS
+               for x in by_id.values())
+
+
+def _conj_root(h, by_id):
+    """h climbed through its conj arcs to the first conjunct (UD: every conjunct hangs on the first). Loop-guarded."""
+    seen = set()
+    while (h.deprel or "").split(":")[0] == "conj" and _i(h.id) not in seen and by_id.get(_i(h.head)) is not None:
+        seen.add(_i(h.id))
+        h = by_id[_i(h.head)]
+    return h
+
+
+def _complement_that_head(t, by_id, ordered):
+    """The head of the clause the "that" mark t opens, if t is a complementizer of a would-be series member: not after
+    so / such / insomuch / save / except / than / now / notwithstanding / "in order"; not the a73 frame ("to pass that");
+    not the mark of a relative clause (acl:relcl); not a purpose clause (is_purpose_that_clause, a21's); the clause's only
+    subordinator. Else None."""
+    if (t.form or "").lower() != "that" or ((t.deprel or "") != "mark" and t.upos != "SCONJ"):
+        return None
+    h = by_id.get(_i(t.head)) if t.head else None
+    if h is None or _i(t.head) == 0 or (h.deprel or "").startswith("acl:relcl"):
+        return None
+    pos = ordered.index(t)
+    prev = [x for x in ordered[:pos] if x.upos != "PUNCT"]
+    if prev and ((prev[-1].form or "").lower() in NON_COMPLEMENT_THAT_PREV
+                 or ((prev[-1].form or "").lower() == "order" and len(prev) > 1 and (prev[-2].form or "").lower() == "in")):
+        return None
+    if "to pass" in " ".join((x.form or "").lower() for x in prev[-5:]):
+        return None
+    if is_purposive(h, by_id):
+        return None
+    return h
+
+
+def _same_series(ha, hb, by_id):
+    """Two that-clause heads belong to one series iff they are siblings (one governor) or conjuncts of one another (a
+    chain of conj arcs, or hung on the first conjunct's governor). A clause nested INSIDE the other (a ccomp of its verb,
+    not a conj) is no coordinate member - framework l.112, "each propositionally complete"."""
+    ra, rb = _conj_root(ha, by_id), _conj_root(hb, by_id)
+    return (ra is rb or (_i(ha.head) == _i(hb.head) and _i(ha.head) != 0)
+            or (_i(ra.head) == _i(rb.head) and _i(ra.head) != 0))
+
+
+def is_first_that_member(that_tok, by_id, series=None):
+    """a32 (a) (Stan's ruling; atu-method ledger A32_SERIES_KEYED_ON_DEPREL_LABEL): is the clause this "that" opens the
+    FIRST member of a that-series - so it stays with the word it completes and only the later members take lines?
+    One helper for both readers: the seam bar (seam_sim, no series known: it finds the mates itself) and the engine's
+    stack detector (_detect_stack_leaders, which has already found the series and passes it as `series`, the that-marks
+    it qualified; then t is first iff it is the earliest of them and a complementizer).
+
+    Basis, structure only, no deprel of the governor: (1) t is a complementizer (_complement_that_head); (2) another
+    that-mark LATER in the same sentence opens a clause that is a series mate (_same_series: sibling under one governor,
+    or conjunct of this clause or of its chain - so a parse that hangs the first member as ccomp, acl or advcl, and the
+    later one as its sibling or as its conjunct, reads alike), the same complementizer, no full stop between; (3) no
+    EARLIER such mate exists (else t is a later member, which leads its own line); (4) t's clause is not itself a
+    conjunct (it follows what it is coordinated with, so it is not the first of anything).
+
+    Blind spots (named): (a) a series whose second member the parser nests inside the first by a non-conj arc is not
+    seen by the seam bar (a chain, not a series; the engine's detector decides there); (b) purpose is told by label and
+    modal only - an advcl with a modal (would / should / shall / may / might ...) is purpose, so a modal complement a
+    parser relabels advcl is read as purpose (a21's) and is NOT found; an advcl WITHOUT a modal is read as a complement,
+    so a consecutive-result series ("it came to pass that ... press upon ..., that they beat them, that they caused them
+    to flee", Ether 15:10) reads as a complement series - structure cannot tell the two apart; (c) same complementizer
+    only; (d) a "that" with no mark deprel and no SCONJ tag is not seen.
+    NOT: a purpose stack (the mark after so / such / insomuch / in order, a clause is_purpose_that_clause types as
+    purpose, or a modal advcl, is not a member - a21's); not a relative "that" or relcl; not the "to pass that" frame;
+    and it never marks a LATER member."""
+    ordered = sorted(by_id.values(), key=lambda x: _i(x.id) or 0)
+    h = _complement_that_head(that_tok, by_id, ordered)
+    if h is None or (h.deprel or "").split(":")[0] == "conj":
+        return False                    # a conjunct is never the FIRST: it follows the clause it is coordinated with
+    if series is not None:
+        # the detector's series: t is its earliest, and at least one OTHER member is a complement too (a purpose member
+        # does not make a complement series: "that they had become like unto a flint ..., that they might not be
+        # enticing", 2 Ne 5:21, stays a21's stack)
+        return min(_i(x.id) for x in series) == _i(that_tok.id) and sum(
+            1 for x in series if _complement_that_head(x, by_id, ordered) is not None) >= 2
+    pos = ordered.index(that_tok)
+    later = False
+    for j, x in enumerate(ordered):
+        if x is that_tok:
+            continue
+        hx = _complement_that_head(x, by_id, ordered)
+        if hx is None or hx is h or not _same_series(h, hx, by_id):
+            continue
+        lo, hi = (pos, j) if pos < j else (j, pos)
+        if any((y.form or "") in (".", "?", "!") for y in ordered[lo:hi]):
+            continue                    # a full stop between them: a series never runs across one
+        if j < pos:
+            return False
+        later = True
+    return later
+
+
 def registry(base):
     return (set(base) | NEW_MARKERS) if ACTIVE["on"] else set(base)
 
