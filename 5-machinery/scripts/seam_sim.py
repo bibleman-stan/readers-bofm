@@ -52,7 +52,14 @@ import seam_probe as sp
 import boundary_matrix as bm
 
 al = sp.al
-RANK = {"S-a": 3, "S-g": 2, "S-h": 0}   # S-h lowest (wiki w52): taken last in rank-first selection; its score base is 1 like other sub-clausal seams
+RANK = {"S-a": 3, "M88": 3, "S-g": 2, "S-h": 0}   # S-h lowest (wiki w52): taken last in rank-first selection; its score base is 1 like other sub-clausal seams
+M88_SEEN = set()         # a1np8f: (verse, band, types) of every scored seam carrying the M88 carry-over mark
+
+
+def _sa_def(tys):
+    """a1np8f: the clause default's test - an S-a seam, or a below-clause seam carrying m88's carry-over mark (M88)"""
+    return "S-a" in tys or "M88" in tys
+
 # oral 0/2/3 (atu-method m92, 2026-12-02): of 0/1/3, 0/2/3 and 0/2/4, the finest that keeps every
 # must-not and a19 join (0/2/4 split Hel 8:26 "and your fornication")
 BANDS = {"oral": [(6, 0), (13, 2), (25, 3)], "silent": [(13, 0), (19, 1), (25, 3)]}
@@ -1069,6 +1076,38 @@ class Verse:
                         j = min((k for k in by if k > span[tid][1] and by[k].upos != "PUNCT"), default=None)
                         if j is not None and j == int(subj.head) and j not in ss:
                             ss[j] = {"S-f"}
+            # SEAM_A1_REL (a1np5; atu-method 2026-12-13, FW-REL-WEIGHT): a relative on a noun is never S-a - a describing one is
+            # S-c, a defining / open / unclassed one a below-clause seam ("S-r", rank 1: no FW-ACT default, no S-a exemption)
+            if A1_REL:
+                for t in s:
+                    if (t.deprel or "") != "acl:relcl" or not t.head or int(t.head) not in by:
+                        continue
+                    tid_ = int(t.id); gov_ = by[int(t.head)]
+                    sub_ = [j for j in _oc_sub(tid_, kids) if j in by and by[j].upos != "PUNCT"]
+                    if not sub_ or min(sub_) <= int(gov_.id) or "S-a" not in ss.get(min(sub_), set()):
+                        continue
+                    lo_ = min(sub_)
+                    _A1_HITS[0] += 1
+                    # a1np8 (atu-method bc2a1ef; FW-BAR-REL's bracket): a describing relative is S-c, and with its own
+                    # finite verb keeps the clause default by class (m88's carry-over) - whatever the frozen text has. Its
+                    # join is w178 (a)'s (W87B, behind W87B's displacement veto) or the read-aloud test's, never A1's
+                    # a1np8e: a that relative defines (w47; score() l.3122) - never this branch
+                    if (by[lo_].form or "").lower() != "that" and \
+                            (clause_key(by, kids, tid_) in DESCRIBED or _named(gov_, by, kids, lo_)):
+                        fin_ = _a1_finite(t, by, kids)
+                        # a1np8e: with its own finite verb the clause default (S-a) is its break, and nothing more - S-c
+                        # would add score()'s +1 interruption, which the bracket does not give
+                        # a1np8f: typed S-c; with its own finite verb it carries the clause default as m88's mark (M88)
+                        ss[lo_] = (ss[lo_] - {"S-a"}) | ({"S-c", "M88"} if fin_ else {"S-c"})
+                        A1_RETYPE_LOG.add((CURRENT_VERSE or "", lo_, ("desc-default" + ("-w178a" if w87b_site(lo_, by, kids, span)
+                                                                     is not None else "")) if fin_ else "desc-nonfinite"))
+                        continue
+                    if A1_DESC:
+                        continue            # a1np8h: the describing part alone - the S-r retype waits on w305
+                    # a1np8c (atu-method ed5311b): a defining / open / unclassed relative is no FW-ACT carry-over item - S-r,
+                    # its join lean, behind W87B's displacement veto; no edition's lines are read
+                    ss[lo_] = (ss[lo_] - {"S-a"}) | {"S-r"}
+                    A1_RETYPE_LOG.add((CURRENT_VERSE or "", lo_, "below-clause"))
             if CANDS:
                 for i, ty in opener_seams(s):
                     ss.setdefault(i, {ty})
@@ -1252,7 +1291,7 @@ def pair_modal(t, tys, by, kids, clause_out=False):
     gv = by[int(t.head)]; gi = int(gv.id)
     rel_of = lambda k: (by[k].deprel or "").split(":")[0]
     tk, gk = kids.get(ti, []), kids.get(gi, [])
-    if "S-a" in tys or any(rel_of(k) in ("nsubj", "mark") for k in tk):                       # (a)
+    if _sa_def(tys) or any(rel_of(k) in ("nsubj", "mark") for k in tk):                       # (a)
         return False
     if (t.lemma or "").lower() in ("behold", "yea") or any(
             rel_of(k) == "ccomp" and any(rel_of(m) == "nsubj" for m in kids.get(k, [])) for k in tk):   # (b)
@@ -2605,6 +2644,8 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         return "[grammar] a comparison is cut from its second term (so many … / as)"
     if first2 in ("when", "where", "whither", "whence") and w1[-1].upos in ("NOUN", "PROPN"):
         # grounding audit (1dc31e0): Quirk §17.24 gives ", where …" as non-defining too - review (m41)
+        # (read from the words, this misfires on a when / where clause that is no relative of the noun - its own class, not
+        # SEAM_A1_REL's: A1 changes relative seams only)
         return "[undecided] a when / where relative may define or describe its noun (w47 as re-grounded; v3)"
     verbs = [x for x in w1 if x.upos == "VERB"]
     if verbs and (verbs[-1].lemma or "").lower() in ("call", "name") and not any(
@@ -3096,7 +3137,10 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     if gov is not None and rel == "acl" and not amplified:
         ck = clause_key(by, kids, int(t.id))
         if "relcl" in (t.deprel or "") and first2 == "that":
-            return "[grammar] a that relative defines its noun (w47; Quirk §17.22)"
+            if a1_release(t, gov, by, kids, wts, force="def"):
+                oc_rel = True           # SEAM_A1_REL: below the bound, w87 (b)'s seam with the defining lean
+            else:
+                return "[grammar] a that relative defines its noun (w47; Quirk §17.22)"
         # rev 4: a w47 defining cue is never overridden by a describes call - a head led by
         # that / those / such points ahead to the clause
         # w75 group B (SEAM_HEAD_WEIGHT): w47 names only that / those / such - "these" and "same" go - and an [ours]
@@ -3107,18 +3151,20 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
                 (by[k].form or "").lower() in dets and (by[k].deprel or "") == "det"
                 for k in kids[int(gov.id)]):
             wts.append((-2, "[ours w47] a head led by that / those / such: defined by its clause (-2)"))
-        if ck in IDENTIFIED:
+        if ck in IDENTIFIED and not oc_rel:
             # SEAM_OUTER_CONTENT (b): past the bound a defining relative ending its clause is w87 (b)'s seam, the lean kept
             if OUTER_CONTENT and W135_PAST and oc_rel_final(t, gov, by, kids):
                 oc_aside("b-def", t, gov, wts, i)
                 oc_rel = True           # released: the [undecided] bars below are not this relative's
+            elif a1_release(t, gov, by, kids, wts, force="def"):
+                oc_rel = True           # SEAM_A1_REL: the same seam below the bound
             else:
                 return "[grammar] a relative that defines its noun (v3: both readers, a70)"
         if any((by[k].form or "").lower() == "having" and (by[k].deprel or "").startswith("aux") for k in kids[int(t.id)]):
             definite = gov.upos == "PROPN" or any(
                 (by[k].form or "").lower() in ("the", "this", "that", "these", "those") or (by[k].deprel or "") == "nmod:poss"
                 for k in kids[int(gov.id)] if (by[k].deprel or "").split(":")[0] in ("det", "nmod"))
-            if not definite and ck not in DESCRIBED:
+            if not definite and ck not in DESCRIBED and not oc_rel:
                 return "[undecided] a perfective participle on an indefinite head may define or describe (w47 as re-grounded; v3)"
             amplified = True; wts.append((0, "[w47 (ii)] a perfective participle describes (definite head)"))
         elif ck in DESCRIBED:
@@ -3129,13 +3175,18 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     if "relcl" in (t.deprel or "") and gov is not None and not amplified:
         if any((by[k].lemma or "").lower() == "it" and (by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(gov.id)])                 and any((by[k].deprel or "") == "cop" for k in kids[int(gov.id)]):
             return "[grammar] a cleft (it is X that) is one statement"
-        if first2 in ("when", "where", "whither", "whence") and clause_key(by, kids, int(t.id)) not in DESCRIBED:
-            return "[undecided] a when / where relative may define or describe its noun (w47 as re-grounded; v3)"
+        if first2 in ("when", "where", "whither", "whence") and clause_key(by, kids, int(t.id)) not in DESCRIBED and not oc_rel:
+            if a1_release(t, gov, by, kids, wts, force="none"):
+                oc_rel = True           # SEAM_A1_REL: a clause-final when / where relative, neither lean (715a553)
+            else:
+                return "[undecided] a when / where relative may define or describe its noun (w47 as re-grounded; v3)"
         if not oc_rel and not _named(gov, by, kids, i) and clause_key(by, kids, int(t.id)) not in DESCRIBED:
             # SEAM_OUTER_CONTENT (b): past the bound an unclassed relative ending its clause is w87 (b)'s seam, no lean
             if OUTER_CONTENT and W135_PAST and oc_rel_final(t, gov, by, kids):
                 oc_aside("b", t, gov, wts, i)
                 oc_rel = True
+            elif a1_release(t, gov, by, kids, wts):
+                oc_rel = True           # SEAM_A1_REL: below the bound, w87 (b)'s seam with the lean its kind takes
             else:
                 return "[undecided] a relative may define its noun or describe it - the words cannot tell (v4)"
     if not w187_ and rel == "acl" and gov is not None and gov.upos in ("NOUN", "PRON") and not amplified and not oc_rel \
@@ -3978,7 +4029,7 @@ def pair_join(v, out):
         # m108 V2 as framework §2 step 3 carries it (atu-method 14b1dff): an [ours] weight never acts at a clause seam
         # (l.80) - 2 Ne 13:13 "standeth up to plead, / and standeth to judge" is S-a. 3 Ne 9:15's gapped conjoin (the
         # parse makes "the Father" a nominal conj) is held, not detected
-        at_sa = PAIR_VARIANT in ("V1", "V2") and any("S-a" in ty for oo, ty, _s, _i in v.cands if oo == starts[j])
+        at_sa = PAIR_VARIANT in ("V1", "V2") and any(_sa_def(ty) for oo, ty, _s, _i in v.cands if oo == starts[j])
         if t_s is not None and res[-1] == out[j - 1] and not at_sa and CURRENT_VERSE not in V2_HELD:   # never chain joins
             t, s_ = t_s
             by, kids, span = sp._tree(s_)
@@ -7989,7 +8040,7 @@ def score(v, a, o, b, tys, s, i):
         return None, 0, ["[ruling w79] a lone conjunct joins the line it opens (Wherefore, / after my father)"]
     # w79 (2) (SEAM_W79, part floor): under the weighted floor, a one- or two-word CLAUSE side stays barred ("Look, /",
     # "Repent ye, /") - [ours], until Stan's gold lines test it
-    if short_side and (not MIN_WEIGHT or not w1 or not w2 or (_w79("floor") and "S-a" in tys)):
+    if short_side and (not MIN_WEIGHT or not w1 or not w2 or (_w79("floor") and _sa_def(tys))):
         return None, 0, ["a side under 3 words"]
     # SEAM_LONE_WORD (l.76): a side that is only interjections, discourse words, forms of address or bare function
     # words never stands alone ("O then, / why", Jacob 4:9). A lone conjunctive adverb ("Wherefore, /") or a one-word
@@ -8075,7 +8126,7 @@ def score(v, a, o, b, tys, s, i):
     # w79 (3) (part tail): a two-word tail with no dependent of its own ("/ to battle", Mosiah 9:16) is no seam, neither
     # S-a nor S-h (S-h w52 needs a dependent; the weak tendency of w77) - so it is no candidate. A tail with a word of
     # its own ("/ having faith", Jacob 4:11) is not bare: it falls under the floor (part floor)
-    if _w79("tail") and 0 < len(w2) <= 2 and tys & {"S-a", "S-h"} and not any(
+    if _w79("tail") and 0 < len(w2) <= 2 and (_sa_def(tys) or "S-h" in tys) and not any(
             by[k].upos != "PUNCT" and (by[k].deprel or "").split(":")[0] not in ("case", "det", "cc", "mark", "fixed")
             for k in kids.get(h, [])):
         return None, 0, ["[w79] a bare two-word tail is no seam (/ to battle)"]
@@ -8192,7 +8243,7 @@ def score(v, a, o, b, tys, s, i):
             return None, 0, ["[grammar FW-TEST-FWD m37 (b)] a single remnant of a gapped clause is a coordinated phrase, not a "
                              "closed clause (and also the sword girded about my loins)"]
     # SEAM_PSEUDO_COORD (w150 (a)): at a pseudo pair's seam rule (1) acts as a weight (applied at the end of scoring)
-    pseudo_ = "S-b" in tys and "S-a" not in tys and span[h][0] <= i and _pseudo_second(h, by, kids)
+    pseudo_ = "S-b" in tys and not _sa_def(tys) and span[h][0] <= i and _pseudo_second(h, by, kids)
     # SEAM_W99 (l.79 / l.80): a measure is never cut from its before / after; a defining before / after on a time noun is
     # barred inside its clause, and leans to join where it ends its clause
     # W102 AT-1 bars (atu-method 2026-12-04): l.75 complement, l.73 complex preposition, l.35 restrictive name, l.79 shared name
@@ -8345,7 +8396,7 @@ def score(v, a, o, b, tys, s, i):
     # seam INSIDE a short pair under one governor the weight acts in the scoring, so the layout does not choose that
     # seam - not only the after-the-fact join, which acts only when the joined line is the pair itself. Stan 2026-12-03
     # on 1 Ne 1:8 "… in the attitude of singing / and praising their God.": "too short". Never at S-a (l.80)
-    if PAIR_SCORE and PAIR_SCORE_LIVE and PAIR_N and "S-b" in tys and "S-a" not in tys and pair_site(by, kids, span, i) \
+    if PAIR_SCORE and PAIR_SCORE_LIVE and PAIR_N and "S-b" in tys and not _sa_def(tys) and pair_site(by, kids, span, i) \
             and _pair_guards(v, s, by, kids, span, i, tys):
         sc -= PAIR_PEN; why.append(f"[ours m106 / V2] a short pair under one governor stays on one line (-{PAIR_PEN})")
     if PAIR_MODAL and "S-b" in tys and rel == "conj" and pair_modal(t, tys, by, kids):
@@ -8497,8 +8548,14 @@ def score(v, a, o, b, tys, s, i):
     low2 = " ".join((x.form or "").lower() for x in w2[:2])
     if (w0 == "yea" and not perf_seam) or low2 == "or rather":
         sc += 1; why.append("marker (D5)")
+    if "M88" in tys:
+        M88_SEEN.add((CURRENT_VERSE or "", CURRENT_BAND or "", "/".join(sorted(tys))))
     if tys & {"S-c", "S-f"}:
-        sc += 1; why.append("interruption")
+        # a1np8f (atu-method 2026-12-13): a relative that ends its clause interrupts nothing - the type is no interruption
+        if "M88" in tys or (REL_NOINT and "relcl" in (t.deprel or "") and oc_rel_final(t, gov, by, kids)):
+            why.append("[a1np8g] a clause-final relative: no interruption (+0)")
+        else:
+            sc += 1; why.append("interruption")
     # SEAM_W143 (w143 (b), w118 folded in): w118's class - an appositive right after a 1st / 2nd-person personal pronoun, its
     # own clause or not (Mormon 3:18 'yea, unto you, / twelve tribes of Israel, who shall be judged') - keeps w118's
     # join-default weighed by length (FW-MOT-SCSF), not a bar, at any length. w143's own class (no clause of its own, any
@@ -9184,6 +9241,157 @@ def oc2_rel_ok(t, gov, by, kids, sub):
         return True
     if sum(1 for j in np_ if j < first and "relcl" in (by[j].deprel or "") and stacked(j)) >= 2:
         return False
+    return True
+
+
+# SEAM_A1_REL (m185 (2) A1; atu-method e7f30d5, 2-evidence/m185-bar-pass-2026-12-13.md, and 715a553 for when / where; default
+# off). FW-BAR-REL l.136-141: a relative bars only inside its clause; "A relative that ends its clause is a seam whose pull
+# rises with line length" (w87 (b)). One that w47 classes defining (a that or zero relative, v3's both-readers "identifies",
+# a pronoun head) "leans toward a join, more weakly as the line grows"; a who / which relative w47 leaves open "leans to stay
+# with its noun, less so as the line grows: a lean, not a bar" (w256 (a)); any other unclassed relative, and a clause-final
+# when / where relative (the wiki's reading at l.396), take neither lean. Weighed by length as every lean in the engine is:
+# a fixed lean against the band pressure, which grows with the line. The two sizes are [ours] stand-ins (A1_DEF is
+# SEAM_OUTER_CONTENT's defining lean; A1_OPEN is weaker), never fitted here: the canon sizes them under w85 and the gold.
+# BELOW THE BOUND ONLY: past it SEAM_OUTER_CONTENT (b) keeps its release, unchanged. Not reached, the bar or review kept: a
+# relative inside its clause (l.136), a head led by this / these / such / same or a demonstrative standing as the head, a
+# which + noun relative (FW-WHICH-NOUN), a relative inside a so ... that pair, a third relative stacked on one noun
+# (oc2_rel_ok, as SEAM_OUTER_CONTENT2 has them)
+REL_NOINT = os.environ.get("SEAM_REL_NOINT", "0") == "1"   # measurement (default off): no S-c +1 at any clause-final relative
+A1_DESC = os.environ.get("SEAM_A1_DESC", "0") == "1"   # a1np8h: A1's describing part alone (m188 (a)), measurement
+A1_REL = os.environ.get("SEAM_A1_REL", "0") == "1" or A1_DESC
+A1_DEF = int(os.environ.get("SEAM_A1_DEF", "2"))
+A1_OPEN = int(os.environ.get("SEAM_A1_OPEN", "1"))
+A1_NOPRESS = os.environ.get("SEAM_A1_NOPRESS", "0") == "1"   # measurement: no S-a default, no band pressure at A1 seams
+A1_JD = os.environ.get("SEAM_A1_JD", "0") == "1"   # measurement: the def / open leans as a join-default (w118's -2)
+A1_TAG = "[w87 (b) A1]"
+_A1_HITS = [0]            # a1np8d: A1 retypes and releases, counted (the veto lays the A1-off layout only then)
+_A1_IN = False
+A1_VETO = set()           # (verse, band, A1 layout): A1 moved a break at a not-relative seam - the A1-off layout stood
+A1_RETYPE_LOG = set()     # (verse, seam token, desc | below-clause): every relative seam a1np5 retyped from S-a
+
+
+def _a1_finite(t, by, kids):
+    """a1np6: the relative headed t has its own finite verb (FW-ACT l.174's 'with its own finite verb')"""
+    return _finite_gov(int(t.id), by, kids) and not nonfinite_head(t, by, kids)   # the parse carries no features
+
+
+def _a1_dump():
+    """a1np6: write A1_RETYPE_LOG to $A1_RETYPE_OUT (tab-separated: verse, seam token, decision)"""
+    if os.environ.get("A1_RETYPE_OUT"):
+        with open(os.environ["A1_RETYPE_OUT"], "w", encoding="utf-8") as fh_:
+            fh_.writelines(f"{a}\t{b}\t{c}\n" for a, b, c in sorted(A1_RETYPE_LOG, key=str))
+
+
+import atexit as _a1_atexit
+_a1_atexit.register(_a1_dump)
+
+
+
+
+
+
+A1_LOG = set()            # (verse, band, kind, head, first word of the relative): every seam A1 released
+A1_HEADLED = ("those", "that", "such")   # the head weight w47 already gives (-2 in the acl block): no second lean on it
+A1_REVIEW_HEAD = ("this", "these", "same")   # w88 / l.144: this / these + relative goes to review
+
+
+def _rel_ends_clause(t, gov, by, kids, sub):
+    """the relative headed t, its words sub, ends the clause its head noun stands in (oc_rel_final's walk)"""
+    hi = max(sub)
+    r_ = lambda x: (by[x].deprel or "").split(":")[0]
+    c = int(gov.id)
+    seen = set()
+    while c in by and c not in seen and not (by[c].upos in ("VERB", "AUX") or any(r_(x) in ("cop", "nsubj") for x in kids.get(c, []))) \
+            and by[c].head and int(by[c].head) in by:
+        seen.add(c)
+        c = int(by[c].head)
+    own = set(_oc_sub(c, kids))
+    for ch in kids.get(c, []):
+        if r_(ch) in W87B_CLAUSE_OWN and ch > hi:
+            own -= set(_oc_sub(ch, kids))
+    return not any(j > hi and j in by and by[j].upos != "PUNCT" for j in own)
+
+
+def a1_rel_kind(t, gov, by, kids):
+    """SEAM_A1_REL: "def", "open" or "none" for a relative (acl on gov, headed t) that ends its clause; None where the bar
+    or the review stays"""
+    # a1np8d: a relative only (acl:relcl) - a participle / gerund / infinitive on a noun is no relative (Mosiah 1:9)
+    if t is None or gov is None or "relcl" not in (t.deprel or ""):
+        return None
+    k = int(t.id)
+    sub = [j for j in _oc_sub(k, kids) if j in by and by[j].upos != "PUNCT"]
+    if not sub:
+        return None
+    # this / these / same head (w88 / l.144: review) keeps its bar; that / those / such is w47's defining cue (the lean)
+    if (gov.form or "").lower() in A1_REVIEW_HEAD or any(
+            (by[c].form or "").lower() in A1_REVIEW_HEAD and (by[c].deprel or "") == "det" for c in kids.get(int(gov.id), [])):
+        return None
+    # oc2_rel_ok's other three tests (which + noun, a so ... that straddle, a third stacked relative), its demonstrative test
+    # set aside: that one is A1_REVIEW_HEAD's above, narrowed to the canon's review heads
+    global OC2_DEM
+    saved_ = OC2_DEM
+    OC2_DEM = ()
+    try:
+        ok_ = oc2_rel_ok(t, gov, by, kids, sub)
+    finally:
+        OC2_DEM = saved_
+    if not ok_:
+        return None
+    if not _rel_ends_clause(t, gov, by, kids, sub):
+        return None
+    # a relative after an apposition closes an aside too (S-f): the aside rules govern it, not A1 (3 Ne 25:4 'Moses, my servant,
+    # which'; Moro 7:1 'my father Mormon, which') - its noun is an apposition, or the word before it sits inside one
+    if (gov.deprel or "").split(":")[0] == "appos":
+        return None
+    prev = max((x for x in by if x < min(sub) and by[x].upos != "PUNCT"), default=None)
+    seen_ = set()
+    while prev is not None and prev in by and prev != int(gov.id) and prev not in seen_:
+        seen_.add(prev)
+        if (by[prev].deprel or "").split(":")[0] == "appos":
+            return None
+        prev = int(by[prev].head) if by[prev].head and int(by[prev].head) in by else None
+    word = next(((by[j].form or "").lower() for j in sub if j < k and (
+        (by[j].form or "").lower() in sp.REL_PRON or ((by[j].form or "").lower().startswith("where") and len(by[j].form or "") > 5))), None)
+    # FW-THAT-WHICH (w236 (a)): "that which" (= what) is never cut, at any length - the bar stays
+    if (gov.form or "").lower() == "that" and word == "which" and min(sub) == int(gov.id) + 1:
+        return None
+    # w47: a head led by that / those / such is the defining cue - def, whatever the relative word (the head weight
+    # is then its only lean, a1_release's def branch; no open lean on top of it)
+    headled = (gov.form or "").lower() in A1_HEADLED or any(
+        (by[c].form or "").lower() in A1_HEADLED and (by[c].deprel or "") == "det" for c in kids.get(int(gov.id), []))
+    if word is None or word == "that" or gov.upos in ("PRON", "DET", "NUM") or headled:
+        return "def"
+    return "open" if word in ("who", "whom", "which") else "none"
+
+
+def a1_release(t, gov, by, kids, wts, force=None):
+    """SEAM_A1_REL: below the bound, release a clause-final relative's bar as w87 (b)'s seam and record its lean; False
+    where the bar stays"""
+    if not A1_REL or A1_DESC or W135_PAST:   # below the bound only, whatever OUTER_CONTENT says; a1np8h: no release
+        return False
+    kind = a1_rel_kind(t, gov, by, kids)
+    if kind is None:
+        return False
+    kind = force or kind
+    if kind == "none":
+        return False            # l.141: no motivation below the bound - the bar stays (past it, SEAM_OUTER_CONTENT (b))
+    headled = (gov.form or "").lower() in A1_HEADLED or any(
+        (by[c].form or "").lower() in A1_HEADLED and (by[c].deprel or "") == "det" for c in kids.get(int(gov.id), []))
+    first = next((x for x in sorted(by) if x >= min(_oc_sub(int(t.id), kids)) and by[x].upos != "PUNCT"), None)
+    A1_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", kind, gov.form or "", (by[first].form or "") if first else ""))
+    _A1_HITS[0] += 1
+    if wts is not None:
+        if A1_JD and kind in ("def", "open"):
+            wts.append((W118_JD, f"join-default: a {'defining' if kind == 'def' else 'who / which open'} relative ending its "
+                                 f"clause joins its noun, weighed by length (w87 (b) A1, measurement) ({W118_JD})"))
+        elif kind == "def":
+            wts.append((0 if headled else -A1_DEF, f"{A1_TAG} w87 (b): a defining relative ending its clause leans toward a join "
+                                                  f"({'the head weight' if headled else -A1_DEF})"))
+        elif kind == "open":
+            wts.append((-A1_OPEN, f"{A1_TAG} w256 (a): a who / which relative w47 leaves open, ending its clause, leans to stay "
+                                  f"(-{A1_OPEN})"))
+        else:
+            wts.append((0, f"{A1_TAG} w87 (b): a relative ending its clause, no lean"))
     return True
 
 
@@ -10132,7 +10340,7 @@ def w57d_keeps(why):
 
 def w57d_decide(sc, p, why, tys, n, band):
     """'take' | 'skip' | 'score' for the best seam of a line of n counted words (w57 (d), w59 (a))."""
-    clause = "S-a" in tys
+    clause = _sa_def(tys)
     if not clause and W59_STRICT:
         # the strict reading of w59 (a), measured: below the clause size adds nothing at all - the seam's
         # own motivations must reach the threshold
@@ -10297,7 +10505,7 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     for o, tys, s, i in v.cands:
         if not (a < o < b) or o in skip or o in FORBID:
             continue
-        if sa_under and "S-a" not in tys:
+        if sa_under and not _sa_def(tys):
             continue
         if fj_keys and _fj_inside(v, o, fj_keys):
             # SEAM_FRAME_JOIN v2 (2): the whole frame joins its main clause - no seam inside a frame whose join is on this  [m187 TC1: FW-KEEP-JD]
@@ -10436,7 +10644,10 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     # Seam rank, weights and size pressure do not count there. A held join leaves the line's other
     # seams to be tried.
     jd = any(w.startswith("join-default:") for w in why)
-    sa_take = "S-a" in tys and not jd and SA_ON("under" if p == 0 else "over") and not (G6 and _g6_not_sa(s, i)) \
+    a1np_ = A1_NOPRESS and any(w.startswith(A1_TAG) for w in why)
+    if a1np_ and p is not None:
+        p = 0                   # SEAM_A1_NOPRESS (measurement): band pressure barred at an A1 relative seam below the bound
+    sa_take = _sa_def(tys) and not jd and not a1np_ and SA_ON("under" if p == 0 else "over") and not (G6 and _g6_not_sa(s, i)) \
         and not any(w.startswith(("[w99", "[w87b")) for w in why)   # SEAM_W99 (l.80): the clause-final site is w87 (b)'s seam "in place of S-a"; SEAM_W87B the same
     # SEAM_W156: the S-a default does not take a seam inside a degree correlative - the pair's join weight stands there
     sa_take = sa_take and not any(w.startswith(W156_TAG) for w in why)
@@ -10687,7 +10898,7 @@ def _pair_guards(v, s, by, kids, span, i, tys):
     no "and also" / "yea" member (m106 round 2); no hidden third member - a later coordinator and a verb with no subject
     (Mosiah 22:3); and the misparse guard - the second member does not open a subordinate or relative clause its
     partner is outside of (Mosiah 4:22, Alma 30:39)."""
-    if CURRENT_VERSE in V2_HELD or "S-a" in tys:
+    if CURRENT_VERSE in V2_HELD or _sa_def(tys):
         return False
     h, *_x = _unit_head_of(i, by, kids, span)
     if h is None:
@@ -12102,7 +12313,7 @@ def guard_veto(lines, sents, k, o, out0, outj, revj, join_default=False, pair=Fa
                     globals()["W135_PAST"] = False
             if sc_ is None:
                 bad.append(f"@{x} barred: {(why[0] if why else '')[:80]}")
-            if "S-a" not in c[0][0]:
+            if not _sa_def(c[0][0]):
                 nosa.append(x)
         jt = [t.form for t in v.toks(lo, hi) if t.upos != "PUNCT"]
         jsyl = line_syllables(jt)
@@ -12341,7 +12552,39 @@ def _simulate_body(lines, sents, band):
     SEAM_W87B takes m106's veto too, outermost (the resized lean only joins: a verse where it would move a break keeps its
     switch-off layout, W87B_VETO; the switch-off layout is laid out only where a W87B site was reached)."""
     # [m187 TC1: FW-KEEP-JD]
-    global FRAME_JOIN, W87B, _W87B_IN
+    global FRAME_JOIN, W87B, _W87B_IN, A1_REL, _A1_IN
+    # a1np8d: A1 behind the displacement veto - every break A1 changes must sit at a relative seam
+    if A1_REL and not _A1_IN:
+        _A1_IN = True
+        try:
+            hits0 = _A1_HITS[0]
+            out1 = simulate(lines, sents, band)
+            if _A1_HITS[0] == hits0:
+                return out1                  # A1 touched nothing here
+            A1_REL = False
+            try:
+                out0 = simulate(lines, sents, band)
+            finally:
+                A1_REL = True
+        finally:
+            _A1_IN = False
+        bnd = lambda ls: {sum(len(al(x)) for x in ls[:k + 1]) for k in range(len(ls) - 1)}
+        changed = bnd(out1[0]) ^ bnd(out0[0])
+        if not changed:
+            return out1
+        v_ = Verse([" ".join(lines)], sents)
+        rel_ = set()
+        for s_ in sents:
+            by_, kids_, span_ = sp._tree(s_)
+            for x_ in s_:
+                if "relcl" in (x_.deprel or ""):
+                    sub_ = [j for j in _oc_sub(int(x_.id), kids_) if j in by_ and by_[j].upos != "PUNCT"]
+                    if sub_ and id(by_[min(sub_)]) in v_.off:
+                        rel_.add(v_.off[id(by_[min(sub_)])])
+        if changed <= rel_:
+            return out1
+        A1_VETO.add((CURRENT_VERSE, band, " / ".join(out1[0])))
+        return out0
     if W87B and not _W87B_IN:
         _W87B_IN = True
         try:
@@ -14137,7 +14380,7 @@ def m107_split(v, out):
         a, b = acc, acc + len(al(ln)); acc = b
         cur, base = ln, a
         for o, tys, s, i in sorted(v.cands, key=lambda c: c[0]):
-            if not (base < o < b) or "S-a" in tys:
+            if not (base < o < b) or _sa_def(tys):
                 continue
             by, kids, span = sp._tree(s)
             _M107_O[0] = o
@@ -18240,6 +18483,64 @@ def calibrate_new(get):
             f"calibration: w178 (a) wording - {bk_} {cv_} '{ph_}' must match w87b_shape and be no w87b_site ({shp_}, {site_})"
     for bk_, cv_, ph_ in (("alma", (63, 17), "who was his son"), ("1nephi", (10, 11), "who should come")):
         assert _w178a_at(bk_, cv_, ph_)[1] is not None, f"calibration: w178 (a) wording - {bk_} {cv_} '{ph_}' must be a w87b_site"
+    # a1np8 (atu-method bc2a1ef): a describing relative keeps the clause default under A1 - must-finds, break kept (oral): the two
+    # W87B_MUST_NOT relatives and Mosiah 16:15 (l.143 'Not reached')
+    if A1_REL:
+        for bk_, cv_, ph_ in (("mosiah", (15, 18), "who has redeemed his people"),
+                              ("ether", (10, 16), "whom he anointed king in his stead"),
+                              ("mosiah", (16, 15), "who is the very Eternal Father")):
+            globals()["CURRENT_VERSE"] = f"{bk_} {cv_[0]}:{cv_[1]}"
+            out_ = [x.strip() for x in simulate(*get(bk_, cv_), "oral")[0]]
+            assert any(x.startswith(ph_) for x in out_), \
+                f"calibration: a1np8 - {bk_} {cv_} must keep '/ {ph_}' (a describing relative keeps the clause default): {out_}"
+        # a1np8e: under W87B, A1 leaves w178 (a)'s joins as W87B lays them (A1 on == A1 off)
+        if W87B:
+            for bk_, cv_ in (("2nephi", (28, 4)), ("alma", (63, 17)), ("ether", (4, 12)), ("1nephi", (10, 11))):
+                globals()["CURRENT_VERSE"] = f"{bk_} {cv_[0]}:{cv_[1]}"
+                on_ = [x.strip() for x in simulate(*get(bk_, cv_), "oral")[0]]
+                globals()["A1_REL"] = False
+                try:
+                    off_ = [x.strip() for x in simulate(*get(bk_, cv_), "oral")[0]]
+                finally:
+                    globals()["A1_REL"] = True
+                assert on_ == off_, f"calibration: a1np8e - A1 moved w178 (a)'s join verse {bk_} {cv_}: {on_} vs {off_}"
+        globals()["CURRENT_VERSE"] = "mosiah 1:9"
+        out_ = [x.strip() for x in simulate(*get("mosiah", (1, 9)), "oral")[0]]
+        assert not any(x.startswith("of teaching his sons") for x in out_), \
+            f"calibration: a1np8d - Mosiah 1:9's gerund 'an end / of teaching his sons' is no relative: {out_}"
+        for bk_, cv_, ph_ in (("mosiah", (15, 18), "who has redeemed his people"),
+                              ("ether", (10, 16), "whom he anointed king in his stead"),
+                              ("mosiah", (16, 15), "who is the very Eternal Father")):
+            globals()["CURRENT_VERSE"] = f"{bk_} {cv_[0]}:{cv_[1]}"
+            lines_, sents_ = get(bk_, cv_)
+            j_ = " ".join(lines_)
+            v_ = Verse([j_], sents_)
+            o_ = len(al(j_[:j_.index(ph_)]))
+            ty_ = [ty for oo, ty, _s, _i in v_.cands if oo == o_]
+            assert ty_ and "S-c" in ty_[0] and "M88" in ty_[0] and "S-a" not in ty_[0], \
+                f"calibration: a1np8f - {bk_} {cv_} '/ {ph_}' must read S-c + M88, never S-a: {ty_}"
+        globals()["CURRENT_VERSE"] = None
+        print("calibration: a1np8 passed - describing relatives keep the clause default (must-finds Mosiah 15:18, Ether 10:16, "
+              "Mosiah 16:15 keep their break, oral)")
+    # SEAM_REL_NOINT (measurement): must-finds 1 Ne 19:10 both bands. Must-not 1 Ne 2:13 silent, under every flag set:
+    # a1np8f's break there ("the Jews / who were") came from a1np8f's own gate, which kept the +1 at an M88 seam that is
+    # not clause-final (a second relative follows) - never this switch's reach (probe, 2026-12-13)
+    if REL_NOINT:
+        cases_ = [("1nephi", (19, 10), "oral", True), ("1nephi", (19, 10), "silent", True),
+                  ("1nephi", (2, 13), "silent", False)]
+        for bk_, cv_, band_, moves_ in cases_:
+            globals()["CURRENT_VERSE"] = f"{bk_} {cv_[0]}:{cv_[1]}"
+            on_ = [x.strip() for x in simulate(*get(bk_, cv_), band_)[0]]
+            globals()["REL_NOINT"] = False
+            try:
+                off_ = [x.strip() for x in simulate(*get(bk_, cv_), band_)[0]]
+            finally:
+                globals()["REL_NOINT"] = True
+            assert (on_ != off_) == moves_, (f"calibration: SEAM_REL_NOINT {'must-find' if moves_ else 'must-not'} "
+                                             f"{bk_} {cv_} {band_}: on {on_} | off {off_}")
+        globals()["CURRENT_VERSE"] = None
+        print("calibration: SEAM_REL_NOINT passed - " + "; ".join(
+            f"{c_[0]} {c_[1][0]}:{c_[1][1]} {c_[2]} {'moves' if c_[3] else 'does not move'}" for c_ in cases_))
     # SEAM_W87B (w87 (b) calibrated on Skousen in the <= 4-word band): asserted on the engine's own output, pins not applied
     if W87B:
         def w87b_run(bk, cv, on, band="oral"):
@@ -24275,6 +24576,18 @@ def main():
         rows = sorted({r for r in W147_LOG if r[0]}, key=str)
         (out_dir / "w147.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_W147: {dict(Counter(r[1] for r in rows))} (w147.txt)")
+    if A1_REL:
+        bad_ = sorted(r for r in M88_SEEN if "S-a" in r[2].split("/"))
+        assert M88_SEEN and not bad_, f"a1np8f: M88 seams that read S-a: {len(bad_)} {bad_[:5]}"
+        print(f"SEAM_A1_REL a1np8f: {len({r[:2] for r in M88_SEEN})} verse-bands scored M88 (S-c + m88's mark) seams; none reads S-a")
+        if A1_DESC:
+            srs_ = [r for r in A1_RETYPE_LOG if r[2] == "below-clause"]
+            assert not srs_ and not A1_LOG, f"a1np8h: the describing part alone took an S-r retype ({len(srs_)}) or a release ({len(A1_LOG)})"
+            print(f"SEAM_A1_DESC a1np8h: describing part alone - {len(A1_RETYPE_LOG)} describing retypes, 0 S-r retypes, 0 releases")
+        print(f"SEAM_A1_REL a1np8d: displacement veto held {len(A1_VETO)} verse-bands at the A1-off layout")
+        if os.environ.get("A1_VETO_OUT"):
+            Path(os.environ["A1_VETO_OUT"]).write_text("".join(f"{a}\t{b}\t{c}\n" for a, b, c in sorted(A1_VETO, key=str)),
+                                                     encoding="utf-8")
     if W87B:
         rows = sorted({r for r in W87B_LOG if r[0]}, key=str)
         jn = sorted({r for r in W87B_JOINED if r[0]}, key=str)
