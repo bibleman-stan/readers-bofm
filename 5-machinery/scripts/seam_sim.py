@@ -5383,7 +5383,9 @@ def noun_appos_time_head(n):
     return lem in NOUN_APPOS_TIME_HEADS or lem.rstrip("s") in NOUN_APPOS_TIME_HEADS
 
 
-NOUN_APPOS_LIFTED = set()       # id() of the "that" token at a seam whose bar the class lifted (a21's join does not reach it)
+NOUN_APPOS_LIFTED = {}          # id() -> the "that" token at a seam whose bar the class lifted (a21's join does not reach it);
+# the token is held so its id is never reused by a later verse's token (atu-method 2026-12-13: id()-keyed state never
+# cleared is run-order dependent) - a hit is the same object, not an equal number
 
 
 def noun_appos_kind(k, by, kids, i):
@@ -5448,7 +5450,7 @@ def noun_appos_open(k, by, kids, i, wts):
         if NOUN_APPOS_HOLD:
             return False
     NOUN_APPOS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", kind, by[int(by[k].head)].form or "", by[k].form or ""))
-    NOUN_APPOS_LIFTED.add(id(by[i]))
+    NOUN_APPOS_LIFTED[id(by[i])] = by[i]
     if wts is not None and not any(str(w_[1]).startswith(("[w120] a noun", "[w96] a that", "[w93] a that")) for w_ in wts):
         wts.append((0, {"postponed": "[w120] a noun's appositive that-clause postponed past the predicate: S-a, no bar",
                         "reviewed": "[w96] a that-clause on a noun the w93 review read nonrestrictive: no bar",
@@ -8604,7 +8606,7 @@ def score(v, a, o, b, tys, s, i):
     w96_seam = W96 and w96_clause(h, by, kids) is not None
     # SEAM_NOUN_APPOS: nor at a that-clause on a noun whose bar the class lifted at this seam (w120 postponed, w96 reviewed,
     # or the review's reading) - only where it lifted a bar, so a seam no bar held keeps its weights as before
-    if NOUN_APPOS and not w96_seam and i in by and id(by[i]) in NOUN_APPOS_LIFTED:
+    if NOUN_APPOS and not w96_seam and i in by and NOUN_APPOS_LIFTED.get(id(by[i])) is by[i]:
         w96_seam = True
     # SEAM_FRAME_JOIN: at a frame seam inside a reason / purpose clause, the clause's own subordinator stands before the frame  [m187 TC1: FW-KEEP-JD]
     # (on the line before) - a21's join belongs to the seam that opens on it, not to this one (Alma 38:2 "for as you have
