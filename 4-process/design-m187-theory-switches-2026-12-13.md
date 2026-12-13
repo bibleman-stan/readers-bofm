@@ -1,6 +1,10 @@
 # Design: theory switches, one per thesis claim (m187 (a)), 2026-12-13, v2
 
-**Status: design only, v2. It goes through atu-method's §7.3 audit gate again before any code is written.** Stan ruled
+**Status: design v2, passed atu-method's §7.3 gate on 2026-12-13 (an LLM gate, delegated; not Stan's approval). Order
+of work: TF 1.1's three gates first; then the inventory, one claim at a time from TC1, with its tagging commits
+(script-only, no line moves, identity chain against dfa39e8); then the mechanism code through the built-code gate
+(identity at all-current against dfa39e8, its own must-finds / must-nots, atu-method's check); then each claim's
+alternate branch set through both lenses before its first alternate build. TC5 (a)/(b) wait for w310 / w305.** Stan ruled
 m187 (a) on 2026-12-13 ("m287 a", then "I meant 187", in the atu-method session; logged at atu-method ec18e55). v1
 (acc201f) was NOT APPROVED by both lenses; atu-method listed 14 points, and each is answered below under its number
 (§n ↔ point n). The shape v1 had stands: one switch per claim, alternates in dry runs only, an identity gate, a manifest.
@@ -143,8 +147,10 @@ The compare reads the gold-study split labels (w303 / w304):
 - Stan sees current and alternate unlabelled, in random order, v5 withheld;
 - claim values are compared on dev chapters and Skousen's check half only; the score record carries the full theory
   vector (all seven values);
-- the w292 wall validator is extended to the `--keep` folder. (Its location is to be named: a grep of readers-bofm
-  `5-machinery/` and atu-method's Python finds no w292 validator.)
+- the w292 wall validator covers the `--keep` folder too. It is not built yet: the gold-study build owes it ("The wall
+  validator scans the repo root and the validators folder too, catches v5 readers on the calibration side, and carries
+  its own must-find / must-not", atu-method 2-evidence/gold-study-build-plan-2026-12-13.md l.53). It is ONE validator,
+  built once by whichever build comes first, as with the shared off-switch (§5).
 
 ## 7. The guard on the switch (point 7)
 
