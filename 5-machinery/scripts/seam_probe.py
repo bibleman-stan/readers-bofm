@@ -248,7 +248,7 @@ CONJ_FRONTED_OBJ_LOG = set()   # (verse, conjunct head, its subject, the fronted
 # on the resumed predicate: interposed_clause) is the clause's own last WORD (its non-punctuation subtree), so the S-a
 # default (FW-ACT, m87) reaches the seam the canon types; no join-default reaches an interposed clause. Fronted frames and
 # other far edges keep the span reading: measured unscoped, the same reading at them exposes three other gaps (a frame
-# join frame_join_site's span walk misses, Mosiah 14:10; frame_kind's inverted "were it not", Jacob 2:22; FRAME_JOIN's
+# join frame_join_site's span walk misses, Mosiah 14:10; frame_kind's inverted "were it not", Jacob 2:22; FRAME_JOIN's  [m187 TC1: FW-KEEP-JD]
 # closed-only veto against a frame-first layout, Hel 5:22, 3 Ne 12:1, Alma 15:18, Ether 12:37) and w130's trailing
 # phrase at a parataxis far edge (2 Ne 15:3) - lane-b sa-default-drop-reach.md. Tree only: a punctuation mark's
 # attachment no longer moves the seam (the switch removes punctuation's influence; it tests no mark); no word list, no
@@ -394,6 +394,7 @@ def _skip_punct(i, by, last):
 
 
 def interposed_clause(i, own, by, kids):
+    # [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
     """SEAM_SA_DEFAULT_KEEP's class: clause i (own = its non-punctuation words, sorted) stands between its governor's
     subject and the governor - the governor has a subject whose words all come before the clause, the clause ends before
     the governor, and the first word after the clause is the governor itself or its own auxiliary / copula, so the line

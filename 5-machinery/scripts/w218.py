@@ -82,7 +82,7 @@ def phrase_type(k, span, by, kids):
     return "X3"
 
 
-# a73: nothing breaks between the formula and what follows it (atu-method 2026-12-10; w214 keeps that)
+# a73: nothing breaks between the formula and what follows it (atu-method 2026-12-10; w214 keeps that)  [m187 TC1: FW-COMPLETE(settings)]
 AFTER_FORMULA = re.compile(r"\b(came|come|cometh) to pass(,? (that|behold|yea))*[,;:]?$", re.I)
 
 

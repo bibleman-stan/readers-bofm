@@ -992,7 +992,7 @@ class Verse:
                     j = _anacoluthon(v_, _b, _k, _sp)
                     if j is not None:
                         ss.setdefault(j, set()).add("S-f")
-            # SEAM_W105 (atu-method 2026-12-04): the resumption after a fronted w54 frame + nonrestrictive aside "stays licensed
+            # SEAM_W105 (atu-method 2026-12-04): the resumption after a fronted w54 frame + nonrestrictive aside "stays licensed  [m187 TC1: FW-KEEP-JD]
             # and is weighed" - so it must exist: an S-f seam at the main clause's subject ("in this same year, yea, the thirtieth
             # year, / they did destroy", 3 Ne 7:1; "in the commencement of this, the thirtieth year, / they were", 3 Ne 6:17)
             if W105:
@@ -1002,6 +1002,7 @@ class Verse:
                         continue
                     s0 = min(j for j in _sub_ids(subj_[0], _k) if j in _b and _b[j].upos != "PUNCT")
                     for F_ in _k.get(c_, []):
+                        # [m187 TC1: FW-KEEP-JD]
                         if (_b[F_].deprel or "").split(":")[0] in ("obl", "advmod") and _sp[F_][1] < s0 \
                                 and _w54_slot(F_, _b, _k, _sp) and w105_aside(F_, s0, _b, _k, _sp):
                             ss.setdefault(s0, set()).add("S-f")
@@ -1642,6 +1643,7 @@ def repair_wo_clause(s):
 
 
 def repair_frame_time(s):
+    # [m187 TC1: FW-KEEP-JD]
     """w54 (atu-nlp-wiki cda1397): in "it came to pass + a fronted time frame + clause" the parse hangs
     the frame on "came to pass", the frame-marker; the frame belongs to the clause it opens ("And it
     came to pass after many days there were a goodly number gathered", Mosiah 18:7). Re-attach it, in
@@ -4182,9 +4184,10 @@ QUOTE = True
 M119 = True   # m119: a finite trailing reason clause is an ordinary clause seam
 # SEAM_COP_OUTSIDE: JD_PURPOSE's predicative exclusion reads only a copula BEFORE the clause's own that / lest (1 Ne 6:4), not a be inside it
 COP_OUTSIDE = os.environ.get("SEAM_COP_OUTSIDE", "0") == "1"
-# SEAM_FJ_VETO_FRAME_ONLY (atu-method 2026-12-12, wiki readings; w101 / w106 (f) / w181, w103 (d)): the frame join's displacement veto
+# SEAM_FJ_VETO_FRAME_ONLY (atu-method 2026-12-12, wiki readings; w101 / w106 (f) / w181, w103 (d)): the frame join's displacement veto  [m187 TC1: FW-KEEP-JD]
 # discards the frame-join layout only where one of its added breaks parts a fronted frame from its main clause (a frame join site, or a
 # seam inside a frame). A break after the main clause - a trailing purpose clause, m122's ceiling - is not the frame join's business
+# [m187 TC1: FW-KEEP-JD]
 FJ_VETO_FRAME_ONLY = os.environ.get("SEAM_FJ_VETO_FRAME_ONLY", "0") == "1"
 FJ_VETO_LOG = []
 # SEAM_LEST_FEAR: a lest clause that says what is feared or guarded against completes its fear / guard word (FW-THAT-CONTENT, FW-BAR-COMP thought
@@ -4259,7 +4262,7 @@ M119_SITE_LOG = set()               # (verse, band, test): a verdict the fixed t
 #      "their record is true / for they all of them did see" (3 Ne 17:25) is a reason clause. "because" right after its verb
 #      is SEAM_M119_BECAUSE's (awaiting its gate) and is left to it.
 # Every other refusal is a ruled join and keeps a21's join: FW-RBAR-FLOOR ("Repent ye, / for", Alma 8:29), R1's non-clauses
-# (because of, for (NP) to, the gerund, the absolute), R2 (the break falls at the subordinator), R3 fronted (w101 (a)'s frame
+# (because of, for (NP) to, the gerund, the absolute), R2 (the break falls at the subordinator), R3 fronted (w101 (a)'s frame  [m187 TC1: FW-KEEP-JD]
 # join) and predicative, R4. The purpose join (lest, that + may / might, the infinitival purpose; m122's ceiling) is
 # untouched: the switch changes which seams are m119 sites, never the purpose test
 REASON_JD = True
@@ -4269,10 +4272,10 @@ REASON_JD_LOG = set()               # (verse, band, test, subordinator): a refus
 # seam". A lifted join has no force at ANY seam of a reason clause, yet a seam inside one (its for / because on the line
 # before, e.g. "For for this end / was the law given", 2 Ne 25:25) still drew a21's -2: _m119_site refuses it (R2, not at
 # the subordinator) and the refusal falls back to the join. Under the switch such a seam scores as its own type (an S-d
-# fronted adverbial is still taken only on size or another motivation, w54). A finite purpose clause keeps a21's join
+# fronted adverbial is still taken only on size or another motivation, w54). A finite purpose clause keeps a21's join  [m187 TC1: FW-KEEP-JD]
 # (m119 (a)), even inside a reason clause; R2's own case - a vocative or inverted copula before the subordinator, which is
 # then on the second line ("We thank thee, / O God, for we are") - is not inside and keeps it; held M119 verses (M119 off)
-# keep it. The seam where a fronted frame inside the reason clause meets its own clause is the frame's join (w101 (a),
+# keep it. The seam where a fronted frame inside the reason clause meets its own clause is the frame's join (w101 (a),  [m187 TC1: FW-KEEP-JD]
 # FW-KEEP-JD), not a21's: with SEAM_FRAME_JOIN off (it carries that join) the -2 standing there is left (Jacob 5:75 "for
 # because ye have been diligent …, / behold ye shall have joy", M119_SITE_REASON_JOIN's gated layout). Needs SEAM_REASON_JD
 # and SEAM_M119
@@ -4290,6 +4293,7 @@ def _reason_inner(h, opener, second, by, kids):
 
 
 def _fj_site_quiet(i, by, kids, span):
+    # [m187 TC1: FW-KEEP-JD]
     """SEAM_REASON_JD_INNER: frame_join_site read with SEAM_FRAME_JOIN off - its logs (the whether-clause review, the
     AICTP report) restored, so the read leaves no review hold or report row behind"""
     keep_ = (set(FRAME_WHETHER), set(FRAME_AICTP_LOG))
@@ -5041,7 +5045,7 @@ def at1_bar(i, by, kids, span):
             if V >= first or by[V].upos not in ("VERB", "AUX"):
                 continue
             lem = (by[V].lemma or by[V].form or "").lower()
-            # not the formula's verb ("it came / shall come to pass that …": its content is a73 / w98's), nor a verb with an
+            # not the formula's verb ("it came / shall come to pass that …": its content is a73 / w98's), nor a verb with an  [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
             # expletive "it" (an extraposed subject: w108, Stan's ruling, not built)
             if lem == "come" and any((by[c].form or "").lower() == "pass" for c in _sub_ids(V, kids) if c in by):
                 continue
@@ -5533,7 +5537,7 @@ def _conj_part_gov(t, gov, by, kids):
 # not a D3 point at that seam"; "No D3 point ever moves to the frame-clause seam (Alma 1:2 …)"). At a frame edge - the
 # line before ends a fronted frame (an obl / advmod phrase, or an advcl) of a clause that opens after the break with its own
 # subject - D3a and D3b score nothing (the new-referent point stays live: l.114 lists it apart from D3; atu-nlp-wiki 21c1828),
-# and at a time / place phrase frame w54's frame join-default holds the join. The point is not moved: where the break before
+# and at a time / place phrase frame w54's frame join-default holds the join. The point is not moved: where the break before  [m187 TC1: FW-KEEP-JD]
 # the frame is barred or joined, it lapses. The edge test is d3_frame_breaks.py's calibrated detector (32f0fc1), widened to
 # clause frames; never at an interruption seam (S-c / S-f) nor before a non-finite clause (1 Ne 1:4's parenthetical absolute)
 D3_INSIDE = True
@@ -6182,7 +6186,7 @@ def w105_aside(F, i, by, kids, span):
     return False
 
 
-def _w54_slot(F, by, kids, span):
+def _w54_slot(F, by, kids, span):  # [m187 TC1: FW-KEEP-JD]
     """SEAM_D3_INSIDE: the phrase frame F is a time or place frame (its slot, or a time / place word heading it or the
     noun it measures: "in the commencement of the twenty and ninth year")."""
     if slot_of(F, by, kids) in ("time", "place"):
@@ -6247,31 +6251,33 @@ def frame_edge_at(i, by, kids, span):
     return None
 
 
-# SEAM_FRAME_JOIN (default off; atu-method ledger W98_FRAME_JOIN_NOT_BUILT + W101_FRONTED_FRAMES_JOIN, one mechanism; framework
+# SEAM_FRAME_JOIN (default off; atu-method ledger W98_FRAME_JOIN_NOT_BUILT + W101_FRONTED_FRAMES_JOIN, one mechanism; framework  [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
 # FW-KEEP-JD, FW-MOT-D3 / w98 (f), w106 (f), w100 (a), w101 (a), w137 (b), w138 (c), w139 (a), FW-KEEP-CEIL, FW-SIZE-OUTER):
 # EVERY fronted frame clause joins its main clause by default below the outer bound, given or new - no content release, and
 # length never releases it below the bound (the join-default's threshold is not lowered on a long line, FW-KEEP-CEIL).
-# Reached, by the frame's own subordinator (a closed grammatical class, stated once in _FJ_MARK): temporal (w98 (1) as
-# w106 (f) widened it), conditional (if, inasmuch as; a subject-auxiliary inverted conditional, "had we remained", "were it
+# Reached, by the frame's own subordinator (a closed grammatical class, stated once in _FJ_MARK): temporal (w98 (1) as  [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
+# w106 (f) widened it), conditional (if, inasmuch as; a subject-auxiliary inverted conditional, "had we remained", "were it  [m187 TC1: FW-KEEP-JD]
 # not for"), causal (because), concessive (though, although, notwithstanding), proportional and every other fronted "as"
-# (a27's correlative "as (much as) … (even) so", w101 (a); the oath formula "as the Lord liveth", w137 (b); a temporal as,
-# w98), whether (w137 (b)), the free-choice frame (w137 (b): its pronoun, _FJ_FREE) and fronted purpose (to, lest, that +
-# may / might: w139 (a)). After "And it came to pass" / "And it shall come to pass" (the future form where SEAM_FRAME_FUTURE
-# applies), ANY circumstance of the clause the formula introduces, phrase or clause, joins it (w98 (2), w100 (a)). Not
+# (a27's correlative "as (much as) … (even) so", w101 (a); the oath formula "as the Lord liveth", w137 (b); a temporal as,  [m187 TC1: FW-KEEP-JD]
+# w98), whether (w137 (b)), the free-choice frame (w137 (b): its pronoun, _FJ_FREE) and fronted purpose (to, lest, that +  [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
+# may / might: w139 (a)). After "And it came to pass" / "And it shall come to pass" (the future form where SEAM_FRAME_FUTURE  [m187 TC1: FW-KEEP-JD]
+# applies), ANY circumstance of the clause the formula introduces, phrase or clause, joins it (w98 (2), w100 (a)). Not  [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
 # reached: fronted where / save / since clauses (FW-KEEP-JD: "not ruled"; except / unless are read with save, insomuch as
 # with since - its 'since' reading, framework l.127) and every other fronted clause (a participle, by + -ing, for), unless
-# the formula introduces it. A frame joins its FIRST main clause whatever its scope (w138 (c)): the site is the seam
+# the formula introduces it. A frame joins its FIRST main clause whatever its scope (w138 (c)): the site is the seam  [m187 TC1: FW-KEEP-JD]
 # between the frame and the predicate it hangs on, wherever that seam falls between them. Trailing clauses are unchanged
 # (w57; m119 still lifts a trailing reason join): a frame must stand wholly before its predicate, with nothing of its
 # clause before it but connectives and other frames. Not at a seam inside the frame (a27's site, atu-method on 98b2327),
 # nor across an interrupting piece the class does not reach (2 Ne 9:16: an interposed for-clause between oath formula and
 # oath, FW-KEEP-JD). w97: no D3 point scores at the site. Past the bound OUTER_ATU's rule governs (a frame never leaves its
 # main clause: outer_open (3)) - not duplicated here. The input's own breaks at a site join (frame_input_join)
+# [m187 TC1: FW-KEEP-JD]
 FRAME_JOIN = True
 SYLLABLE_BOUND = os.environ.get("SEAM_SYLLABLE_BOUND", "0") == "1"   # the outer bound in syllables (split_line)
 
 
 def within_bound(words):
+    # [m187 TC1: FW-KEEP-JD]
     """FW-SIZE-OUTER under SEAM_SYLLABLE_BOUND (atu-method's OUTER_BOUND_WORD_PROXY; its definition, 2026-12-06): is a line of
     these words within the outer bound - at most 35 syllables (W102_SYL), the frame-marker not counted (line_syllables),
     exactly 35 within; nothing else, and no word count is an alternative test either way (3 Ne 2:18's 24-word line of 43
@@ -6297,13 +6303,13 @@ _FJ_NOT = {"since", "where", "whereas", "wheresoever", "whither", "whithersoever
 _FJ_FREE = {"whoso", "whosoever", "whomsoever", "whatsoever", "whatever", "whoever", "however", "howsoever"}
 _FJ_MODAL = {"may", "might", "mayest", "mightest"}
 # SEAM_FJ_SPAN_EXTENT (default off; atu-method ledger FJ_SPAN_EXTENT, 1009bfd; found by the guard-fixture repair, 60f9536,
-# lane-b guard-fixtures-2026-12-07.md). SEAM_FRAME_JOIN read a fronted frame's extent from span[F] - the first to the last
+# lane-b guard-fixtures-2026-12-07.md). SEAM_FRAME_JOIN read a fronted frame's extent from span[F] - the first to the last  [m187 TC1: FW-KEEP-JD]
 # token of its subtree, punctuation included - and took every word in that range as the frame's. Where the parse hangs a
 # punctuation token inside the frame from past its main clause (3 Ne 11:33 and 3 Ne 23:5: the sentence's final period hung on
 # the whoso / whosoever topic), the range runs over the main clause, the frame seems to end after the break, and the ruled
 # join (FW-KEEP-JD; w137 (b)'s free-choice frame) does not fire: the layout is decided by where the parser hangs a period,
 # against FW-PUNCT ("Punctuation has ZERO force - including parser decisions conditioned on it"). Under the switch the
-# frame's extent is its own subtree with punctuation left out (_fj_words), everywhere SEAM_FRAME_JOIN reads it:
+# frame's extent is its own subtree with punctuation left out (_fj_words), everywhere SEAM_FRAME_JOIN reads it:  [m187 TC1: FW-KEEP-JD]
 # frame_join_site (where the frame ends, what stands between it and its predicate), _fj_frames (v2 (2)'s whole frame - its
 # first and last word), frame_kind (its first word), _fj_trails, _fj_aictp_main, _fj_formula_far: from the first to the
 # last WORD of F's subtree. Tree only: no punctuation test (a punctuation token is never a word of the extent, whatever it
@@ -6315,7 +6321,7 @@ FJ_SPAN_EXTENT_LOG = set()   # (verse, band, frame's first words, "… / …" at
 # words, a fronted frame can end before a piece that belongs to neither the frame nor its main clause - 3 Ne 3:8 "I swear
 # unto you, if ye will do this, with an oath, ye shall not be destroyed": the parse hangs "with an oath" on "swear", so the
 # words between the if-frame and "ye shall not be destroyed" are not all the clause's and frame_join_site's last test took
-# the site away; the frame join (w101 (a)) fell, and the S-a seam "with an oath, / ye shall" split the protasis from its
+# the site away; the frame join (w101 (a)) fell, and the S-a seam "with an oath, / ye shall" split the protasis from its  [m187 TC1: FW-KEEP-JD]
 # apodosis below the bound - against FW-KEEP-JD ("below the outer bound length never releases it ... protasis and apodosis
 # are never split"). The canon's interrupting piece is a CLAUSE: "2 Ne 9:16 is not an example: an interposed for-clause
 # stands between formula and oath, so its break falls before an interrupting piece", and the one lift it rules for a w101
@@ -6324,7 +6330,7 @@ FJ_SPAN_EXTENT_LOG = set()   # (verse, band, frame's first words, "… / …" at
 # predicate does not take the site away when every such piece is NON-CLAUSAL: its subtree lies wholly between the frame's
 # last word and the break, and holds no verb or auxiliary and no clausal relation or subordinator (a phrase: "with an
 # oath"). A clausal piece still does (2 Ne 9:16's for-clause; the interrupting piece). Tree only: no punctuation, no word
-# or verse list. Not reached: a w54 / w98 temporal frame, a w100 (a) circumstance after the formula, a fronted purpose
+# or verse list. Not reached: a w54 / w98 temporal frame, a w100 (a) circumstance after the formula, a fronted purpose  [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
 # clause (w139), a free-choice or whether frame (w137); an oath formula frame_kind reads as "as" (w183 (1)(a)) is reached
 FJ_NONCLAUSAL_PIECE = True   # shipped e759e0c; flag retired (release train sec. 4) - its calibration toggles this global
 FJ_NONCLAUSAL_PIECE_LOG = set()   # (verse, band, joined | kept away, frame kind, "frame … / clause …", the piece(s), where hung)
@@ -6335,8 +6341,8 @@ _FJ_CLAUSAL_REL = {"advcl", "acl", "ccomp", "csubj", "parataxis", "xcomp", "mark
 # doubting nothing, / unto him will I confirm all my words", Mormon 9:25: a non-clausal obl) but stopped at a resumptive OBJ
 # as an interrupting piece ("And whosoever repented of their sins and did confess them, / them he did number", Mosiah
 # 26:35; "whoso remembereth these sayings of mine and doeth them, / him will I raise up", 3 Ne 15:1) - a line drawn by the
-# parser's obl / obj label that no canon sentence draws. w137 (b) joins every free-choice frame to its main clause (FW-KEEP-
-# JD: "a free-choice frame"; w136, closed by it: "Whether a fronted whosoever frame joins its main clause: w137 (b) joins
+# parser's obl / obj label that no canon sentence draws. w137 (b) joins every free-choice frame to its main clause (FW-KEEP-  [m187 TC1: FW-KEEP-JD]
+# JD: "a free-choice frame"; w136, closed by it: "Whether a fronted whosoever frame joins its main clause: w137 (b) joins  [m187 TC1: FW-KEEP-JD]
 # every free-choice frame, so it does"); a pronoun fronted in that clause to resume the topic is the clause's own word, and
 # FW-KEEP-JD's interrupting piece is an interposed CLAUSE ("an interposed for-clause stands between formula and oath",
 # 2 Ne 9:16). Under the switch a resumptive pronoun does not stop the walk: the frame is the main clause's dislocated topic
@@ -6354,7 +6360,7 @@ FJ_RESUMPTIVE_OBJ_LOG = set()   # (verse, band, frame kind, "topic … / pronoun
 # words, the span runs over the frame: Mosiah 14:10 "when thou shalt make his soul an offering for sin he shall see his
 # seed, he shall prolong his days" - the ';' after "grief" hangs on the conjunct 'prolong', whose span then starts before
 # 'when', so the walk read a clause standing before the frame and stopped; the w106 (f) temporal frame join (FW-KEEP-JD,
-# w98 (1): "every fronted temporal clause joins its main clause below the outer bound") was missed. A layout decided by
+# w98 (1): "every fronted temporal clause joins its main clause below the outer bound") was missed. A layout decided by  [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
 # where the parser hangs a mark, against FW-PUNCT ("Punctuation has ZERO force - including parser decisions conditioned on
 # it"). Under the switch the walk reads each dependent on its own words, as _fj_words reads the frame: from the first to
 # the last WORD of its subtree (a dependent with no word - a punctuation token itself - keeps its span), and whether a
@@ -6396,6 +6402,7 @@ def _fj_resumptive(F, x, c, by, kids):
 
 
 def _fj_foreign_pieces(F, c, i, by, kids, span):
+    # [m187 TC1: FW-KEEP-JD]
     """SEAM_FRAME_JOIN: the pieces of another structure between frame F's last word and the break before token i - [piece
     head], the highest word of each run whose head is not itself foreign; a word is foreign when it is neither the clause c
     nor below it."""
@@ -6416,6 +6423,7 @@ def _fj_piece_nonclausal(p, hi, i, by, kids):
 
 
 def _fj_words(F, by, kids, span):
+    # [m187 TC1: FW-KEEP-JD]
     """SEAM_FRAME_JOIN: the words (punctuation excluded) inside frame F's extent, in order. Off: the extent is span[F],
     whose ends may be punctuation tokens; under SEAM_FJ_SPAN_EXTENT it runs from the first to the last WORD of F's own
     subtree. Inside the extent it is read as before (a word of another structure between included), so the two readings
@@ -6430,7 +6438,7 @@ def _fj_words(F, by, kids, span):
 
 
 # SEAM_FJ_KIND_WERE_IT_NOT (default off; atu-method gates sec. 51, 661f49e - owed class FJ_KIND_WERE_IT_NOT; census
-# lane-b sa-default-drop-reach.md). frame_kind reads an inverted conditional (w101 (a): "A fronted conditional ... clause
+# lane-b sa-default-drop-reach.md). frame_kind reads an inverted conditional (w101 (a): "A fronted conditional ... clause  [m187 TC1: FW-KEEP-JD]
 # joins its main clause by default") only where the parse makes the operator an aux / cop of the frame's head ("were it not
 # for him", 2 Ne 1:24; "were this all we had suffered", Alma 60:4) or makes the head itself an AUX. "were it not that I must
 # speak ..." (Jacob 2:22) has a clausal complement: the parse makes "were" the frame's head, tagged VERB, with an expletive
@@ -6497,6 +6505,7 @@ def _fj_inverted(F, toks, by, kids, fronted=True):
 
 
 def frame_kind(F, by, kids, span):
+    # [m187 TC1: FW-KEEP-JD]
     """SEAM_FRAME_JOIN: (kind, reached) of the fronted frame F - _frame_kind's reading, except that under
     SEAM_FJ_KIND_WERE_IT_NOT an inverted conditional (_fj_inverted, a fronted advcl) is ('conditional', True) whatever its
     parse, and the shipped inversion branch is replaced by that test (a frame it alone read is withdrawn)."""
@@ -6514,6 +6523,7 @@ def frame_kind(F, by, kids, span):
 
 
 def _frame_kind(F, by, kids, span, inv=True):
+    # [m187 TC1: FW-KEEP-JD]
     """SEAM_FRAME_JOIN: (kind, reached) of the fronted frame F - its own subordinator read in _FJ_MARK, else the free-choice
     pronoun opening it, else a subject-auxiliary inversion (an inverted conditional), else "as much as" heading a clausal
     phrase; anything else is not reached (a participle, a phrase, by + -ing ...)."""
@@ -6523,7 +6533,7 @@ def _frame_kind(F, by, kids, span, inv=True):
     if subs:
         w = f_(subs[0])
         if w == "that" or (w == "in" and any(f_(k) == "order" for k in kids.get(F, []))):
-            # a finite purpose clause: that + may / might (a21's form), fronted (w139 (a)); any other fronted that-clause
+            # a finite purpose clause: that + may / might (a21's form), fronted (w139 (a)); any other fronted that-clause  [m187 TC1: FW-KEEP-JD]
             # ("now that", a result) is not reached
             if any(r_(k) == "aux" and f_(k) in _FJ_MODAL for k in kids.get(F, [])):
                 return "purpose", True
@@ -6532,7 +6542,7 @@ def _frame_kind(F, by, kids, span, inv=True):
             return "purpose", True
         if (w in ("unless", "except") or (w == "save" and W181)) and any(r_(k) in ("nsubj", "expl") for k in kids.get(F, [])) and (
                 by[F].upos in ("VERB", "AUX") or any(r_(k) in ("cop", "aux") for k in kids.get(F, []))):
-            return "conditional", True       # (ruling (4)): w101 (a)'s conditional frame, not save's ("except ye repent")
+            return "conditional", True       # (ruling (4)): w101 (a)'s conditional frame, not save's ("except ye repent")  [m187 TC1: FW-KEEP-JD]
         if w == "insomuch" and f_(subs[0] + 1) == "as" if subs[0] + 1 in by else False:
             return "causal", True            # (ruling (4)): "insomuch as" ('since', framework l.127) read as causal (2 Ne 9:15)
         if w in _FJ_MARK:
@@ -6559,6 +6569,7 @@ def _frame_kind(F, by, kids, span, inv=True):
 
 
 def _fj_formula(c, by, kids):
+    # [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
     """SEAM_FRAME_JOIN, w98 (2): c is the clause "And it came to pass" (or, where SEAM_FRAME_FUTURE applies, "And it shall
     come to pass") introduces - its governor is the formula's "pass" or its "came" (expletive it + to pass)."""
     f_ = lambda k: (by[k].form or "").lower()
@@ -6577,10 +6588,10 @@ def _fj_formula(c, by, kids):
     return False
 
 
-# SEAM_FRAME_AICTP (on with SEAM_FRAME_JOIN; Stan 2026-12-06 on 1 Ne 8:36, "AICTP construction"): with no "that" after the
+# SEAM_FRAME_AICTP (on with SEAM_FRAME_JOIN; Stan 2026-12-06 on 1 Ne 8:36, "AICTP construction"): with no "that" after the  [m187 TC1: FW-KEEP-JD]
 # formula, the parse hangs a fronted frame on the formula itself ("after my father had spoken …": advcl of "pass") and the
 # main clause on "came" as its parataxis / ccomp ("he said unto us"), so the frame's head is the formula and frame_join_site
-# found no frame | main-clause pair (w98 (2)'s circumstance-after-AICTP type, missed). Under the switch the frame's main
+# found no frame | main-clause pair (w98 (2)'s circumstance-after-AICTP type, missed). Under the switch the frame's main  [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
 # clause is the formula complement's main verb: the first finite clause hung on "came" / "pass" (parataxis, ccomp, advcl,
 # conj) that begins after the frame. 0 = frame-batch as merged (A/B only)
 FRAME_AICTP = os.environ.get("SEAM_FRAME_AICTP", "1") == "1"
@@ -6608,10 +6619,10 @@ def _fj_aictp_main(c, F, by, kids, span):
     return cand[0] if cand else None
 
 
-# SEAM_FRAME_JOIN v2 (atu-method gates sec. 31, ledger 89a8cf0 and 33b2312; unshipped, so revised in place - the default
-# build, FRAME_JOIN off, never reaches any of it). FW-SIZE-OUTER: "a frame never leaves its main clause ... Where no such
-# seam exists, the line stays long and goes to review with its published layout kept"; "A line that holds a frame w98,
-# w106 (f) or w101 (a) joins splits only at a complete-ATU seam outside the frame-clause join, else goes to review with its
+# SEAM_FRAME_JOIN v2 (atu-method gates sec. 31, ledger 89a8cf0 and 33b2312; unshipped, so revised in place - the default  [m187 TC1: FW-KEEP-JD]
+# build, FRAME_JOIN off, never reaches any of it). FW-SIZE-OUTER: "a frame never leaves its main clause ... Where no such  [m187 TC1: FW-KEEP-JD]
+# seam exists, the line stays long and goes to review with its published layout kept"; "A line that holds a frame w98,  [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
+# w106 (f) or w101 (a) joins splits only at a complete-ATU seam outside the frame-clause join, else goes to review with its  [m187 TC1: FW-KEEP-JD]
 # layout kept (w103 (d))". The sample gate's misfire shapes, each fixed here:
 #   (1) the bound of a line holding a frame join is within_bound's 35 syllables, both ways (the 25-word proxy hid joined
 #       lines past it: 1 Ne 5:10, 12:23, 16:14, Omni 1:18, Alma 11:20, 18:10, 2 Ne 31:7, 4 Ne 1:45) - split_line;
@@ -6637,7 +6648,7 @@ FRAME_EXCEPT = set()    # (verse, band, word): a fronted except / unless / save 
 # and a finite head), and frame_join_site takes it under its existing site test, as it takes "if" (FRAME_JD_TAG: no length
 # release; v2's whole frame, syllable bound, review past it, no barred re-layout cut). An exceptive frame not so read stays
 # out (FRAME_EXCEPT). Never reached: a trailing clause (its predicate precedes it), an interrupting "save it were" (its
-# clause's subject stands before it), save as a preposition (a case, no clause). 0 = FRAME_JOIN v2 as shipped (fix (5))
+# clause's subject stands before it), save as a preposition (a case, no clause). 0 = FRAME_JOIN v2 as shipped (fix (5))  [m187 TC1: FW-KEEP-JD]
 W181 = True   # shipped 122c75a; flag retired (release train sec. 4) - calibrate_w181 still toggles this global
 W181_LOG = set()        # (verse, band, word, frame words): a fronted exceptive frame the switch let into the frame join
 
@@ -6656,6 +6667,7 @@ FRAME_INFRAME_INPUT = set()   # (verse, break shown): an input break inside a fr
 
 
 def _fj_exceptive(F, by, kids):
+    # [m187 TC1: FW-KEEP-JD]
     """SEAM_FRAME_JOIN v2 (5): the subordinator of frame F (its first mark / advmod / case before it) is except, unless or
     save - the fronted exceptive frames the canon has not ruled (w181)."""
     subs = sorted(k for k in kids.get(F, []) if k < F and (by[k].deprel or "").split(":")[0] in ("mark", "advmod", "case"))
@@ -6664,6 +6676,7 @@ def _fj_exceptive(F, by, kids):
 
 
 def _fj_trails(F, c, by, kids, span):
+    # [m187 TC1: FW-KEEP-JD]
     """SEAM_FRAME_JOIN v2 (4): frame F may trail the clause before it rather than front its main clause c. The frame stands
     between two clause openings with nothing to tie it to either: c is a coordinate or paratactic clause (conj, parataxis)
     of a predicate before the frame that is no speech verb; no coordinator or connective opens the frame (of c's own or the
@@ -6697,6 +6710,7 @@ def _fj_trails(F, c, by, kids, span):
 
 
 def _fj_frames(v):
+    # [m187 TC1: FW-KEEP-JD]
     """SEAM_FRAME_JOIN v2: the verse's frames that join a main clause - {(id(sent), F): (first token offset, last token
     offset, {offsets of the frame's join sites})}, and {offset: (id(sent), F)} for every join site - read once per
     Verse from frame_join_site at every token (its whether log and AICTP log are left as the scoring leaves them)."""
@@ -6720,9 +6734,11 @@ def _fj_frames(v):
                 key = (id(s), F)
                 if key not in frames:
                     first_ = ft[0]
+                    # [m187 TC1: FW-W176]
                     if W176:
-                        # SEAM_W176_TWO_FRAMES: the join reaches only the frame next to the clause - the whole frame kept
+                        # SEAM_W176_TWO_FRAMES: the join reaches only the frame next to the clause - the whole frame kept  [m187 TC1: FW-W176]
                         # together opens at the last second frame's connective
+                        # [m187 TC1: FW-W176]
                         first_ = max((cc_ for cc_, _o, _F2 in _w176_seconds(F, by, kids, span) if id(by[cc_]) in v.off
                                       and cc_ <= ft[-1]), default=first_)
                     frames[key] = (v.off[id(by[first_])], v.off[id(by[ft[-1]])], set())
@@ -6736,12 +6752,14 @@ def _fj_frames(v):
 
 
 def _fj_span(v, a, b):
+    # [m187 TC1: FW-KEEP-JD]
     """SEAM_FRAME_JOIN v2: the frames whose join lies on the span [a, b) - a join site strictly inside it."""
     frames, sites = _fj_frames(v)
     return {key for o, key in sites.items() if a < o < b}
 
 
 def _fj_formula_far(c, F, by, kids, span):
+    # [m187 TC1: FW-KEEP-JD]
     """SEAM_FRAME_JOIN v2: the formula ("it came / shall come to pass") governing c stands before frame F with another
     clause's predicate between them (a verb, or an auxiliary heading its own clause; not the formula's words, not F's own)
     - F is no circumstance of the clause the formula introduces (w100 (a))."""
@@ -6765,6 +6783,7 @@ def _fj_formula_far(c, F, by, kids, span):
 
 
 def _fj_content_on_line(v, s, i, o, b):
+    # [m187 TC1: FW-KEEP-JD]
     """SEAM_FRAME_JOIN v2 (3): where the seam at token i (offset o) opens a content clause on its own that / whether / if -
     the ccomp of a speech or core thought verb (SPEECH_VERBS, OC2_THOUGHT: the governors FW-BAR-COMP's w121 (b) / w124 (a)
     name) - the clause's words on the line [o, b); else None."""
@@ -6784,32 +6803,34 @@ def _fj_content_on_line(v, s, i, o, b):
 
 
 def _fj_inside(v, o, keys):
+    # [m187 TC1: FW-KEEP-JD]
     """SEAM_FRAME_JOIN v2 (2): the seam at offset o is inside one of these frames (after its first word, up to its last)."""
     frames = _fj_frames(v)[0]
     return any(frames[k][0] < o <= frames[k][1] for k in keys)
 
 
-# SEAM_W176_TWO_FRAMES (default off; atu-nlp-wiki w176 (a) and w193 (a), Stan 2026-12-09: "w176 - a", "w193 - a"; the canon
+# SEAM_W176_TWO_FRAMES (default off; atu-nlp-wiki w176 (a) and w193 (a), Stan 2026-12-09: "w176 - a", "w193 - a"; the canon  [m187 TC1: FW-W176]
 # does not carry it yet): "where two fronted frames joined by and or or, the second with its own subject, stand before one
 # main clause, the frame join reaches only the frame next to that clause; between the frames the clause break is taken. It
-# narrows w106 (f), w101 (a), w137 (b), w139 (a) and w138 (c)", "After And it came to pass it applies too (w193 (a))". A
-# condition on the frame join (_w176_seconds), read three ways: (1) frame_join_site - a frame does not reach across a second
+# narrows w106 (f), w101 (a), w137 (b), w139 (a) and w138 (c)", "After And it came to pass it applies too (w193 (a))". A  [m187 TC1: FW-KEEP-JD, FW-W176]
+# condition on the frame join (_w176_seconds), read three ways: (1) frame_join_site - a frame does not reach across a second  [m187 TC1: FW-W176]
 # frame; (2) _fj_frames - the whole frame of a coordinated group opens at its LAST second frame, so the seam between the
 # frames is not inside it; (3) outer_open - that seam is open past the bound. The break itself is the S-a default's (FW-ACT).
 # A second frame: a conj of the first, or a later frame dependent of the same predicate, standing before it; joined by "and"
 # or "or" (its own first word, or the cc right before it); with its own subordinator (frame_kind reaches it) and its own
 # finite verb and subject (clause_conjunct_subject). Not a second frame: a clause that drops the subordinator (it is the same
-# frame's second clause - atu-nlp-wiki admin/pending-detail/w176.md leaves it unscoped), a shared subject, a pair with no
+# frame's second clause - atu-nlp-wiki admin/pending-detail/w176.md leaves it unscoped), a shared subject, a pair with no  [m187 TC1: FW-W176]
 # "and" / "or" (yea, asyndetic). The first: a frame frame_kind reaches, a phrase opening on a frame subordinator
 # ("notwithstanding the many afflictions", Hel 15:12), or a circumstance of the clause "it came to pass" introduces.
 # HELD (w195, open): an "or" pair whose second frame restates the first - the same subordinator and the same predicate
 # ("when the Lamanites had passed by, or when the army had passed by", Alma 58:20) - is left as the switch-off build reads it
 # until Stan rules where its break falls. Tree only: no punctuation test, no verse list. 0 = the frame join as shipped
+# [m187 TC1: FW-W176]
 W176 = os.environ.get("SEAM_W176_TWO_FRAMES", "0") == "1"
-W176_LOG = set()   # (verse, band, verdict, connective, "first frame's words … / second frame's words …")
+W176_LOG = set()   # (verse, band, verdict, connective, "first frame's words … / second frame's words …")  [m187 TC1: FW-W176]
 
 
-def _w176_seconds(F, by, kids, span):
+def _w176_seconds(F, by, kids, span):  # [m187 TC1: FW-W176]
     """SEAM_W176_TWO_FRAMES: [(connective id, the second frame's first own word, F2)] for the second frames joined to the
     fronted frame F before F's predicate, in order; [] when there is none."""
     r_ = lambda k: (by[k].deprel or "").split(":")[0]
@@ -6852,30 +6873,38 @@ def _w176_seconds(F, by, kids, span):
         row = f"{' '.join(by[k].form or '' for k in range(max(1, F - 3), F + 1) if k in by)} … / " \
               f"{' '.join(by[k].form or '' for k in range(cc, min(cc + 6, ws[-1] + 1)) if k in by)}"
         if not sp.clause_conjunct_subject(F2, by, kids):
+            # [m187 TC1: FW-W176]
             W176_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "no own subject / finite verb: the join as shipped",
                           f_(cc), row))
             continue
         if f_(cc) == "or" and sub_(F) and sub_(F) == sub_(F2) and (by[F].lemma or "").lower() == (by[F2].lemma or "").lower():
+            # [m187 TC1: FW-W176]
             W176_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "held: a restating or (w195 open)", f_(cc), row))
             continue
+        # [m187 TC1: FW-W176]
         W176_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "two frames: the break between them is open", f_(cc), row))
         out.append((cc, own, F2))
     return out
 
 
-def _w176_cut_offsets(v):
+def _w176_cut_offsets(v):  # [m187 TC1: FW-W176]
     """SEAM_W176_TWO_FRAMES: the offsets of the seams between two frames in the verse - before the second's connective."""
+    # [m187 TC1: FW-W176]
     if getattr(v, "_w176", None) is None:
         out = set()
         for s in v.sents:
             by, kids, span = sp._tree(s)
             for F in sorted(by):
+                # [m187 TC1: FW-W176]
                 out.update(v.off[id(by[cc])] for cc, _own, _F2 in _w176_seconds(F, by, kids, span) if id(by[cc]) in v.off)
+        # [m187 TC1: FW-W176]
         v._w176 = out
+    # [m187 TC1: FW-W176]
     return v._w176
 
 
 def frame_join_site(i, by, kids, span):
+    # [m187 TC1: FW-KEEP-JD]
     """SEAM_FRAME_JOIN: (frame F, kind, after-the-formula) when the break before token i falls between a fronted frame the
     canon joins and the predicate it hangs on, else None. The frame stands wholly before the break; its predicate follows
     it and is finite; nothing of the clause precedes the frame but connectives and other frames; and between the frame's end
@@ -6902,12 +6931,13 @@ def frame_join_site(i, by, kids, span):
             last_ = w_[-1] if w_ else None
         if last_ is None or last_ >= i:
             continue
+        # [m187 TC1: FW-W176]
         if W176 and any(F2_ not in _sub_ids(F, kids) or i <= own_
                         for _cc, own_, F2_ in _w176_seconds(F, by, kids, span)):
-            # SEAM_W176_TWO_FRAMES: a second frame stands between - only it joins the clause. Where the parse makes the two
+            # SEAM_W176_TWO_FRAMES: a second frame stands between - only it joins the clause. Where the parse makes the two  [m187 TC1: FW-W176]
             # frames siblings under the predicate, the first has no site at all
             continue
-        # (atu-method's ruling on the frame batch, 2026-12-06, (1): w98, w101 (a) and w106 (f) join a frame to its main
+        # (atu-method's ruling on the frame batch, 2026-12-06, (1): w98, w101 (a) and w106 (f) join a frame to its main  [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
         # clause; they do not freeze the frame's own seams - inside a frame each seam follows its own rule, S-a's clause
         # default, w130 for phrases, m107 and w84 as usual. Mosiah 2:33 "if he listeth to obey him, / and remaineth" is a
         # must-not)
@@ -6934,7 +6964,7 @@ def frame_join_site(i, by, kids, span):
             FRAME_WHETHER.add((CURRENT_VERSE or "", CURRENT_BAND or "", (by[c].lemma or by[c].form or "").lower()))
             continue
         if aictp and not reached and _fj_formula_far(c, F, by, kids, span):
-            # v2: w100 (a) reaches "any circumstance after And it came to pass" of the clause the formula introduces - not a
+            # v2: w100 (a) reaches "any circumstance after And it came to pass" of the clause the formula introduces - not a  [m187 TC1: FW-KEEP-JD]
             # piece past another clause the formula already introduced (Mosiah 18:30's series topic after "all this was done
             # in Mormon"; Ether 10:17's "away" three clauses on). A frame reached on its own subordinator still joins (B-D)
             aictp = False
@@ -7024,6 +7054,7 @@ def frame_join_site(i, by, kids, span):
                                                    int(by[p_].head) in by else str(by[p_].deprel) for p_ in pcs_)))
             if not ok_:
                 continue                   # an interposed clause is an interrupting piece (2 Ne 9:16): no site
+        # [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
         cand = (F, (f"w98 (2) {kind}" if aictp and not reached else kind), aictp, last_, span_last)
         if best is None or cand[3] > best[3]:
             best = cand
@@ -7043,6 +7074,7 @@ def frame_join_site(i, by, kids, span):
 
 
 def frame_input_join(lines, sents):
+    # [m187 TC1: FW-KEEP-JD]
     """SEAM_FRAME_JOIN for the INPUT's own breaks (the engine only adds breaks): a break at a frame site joins the two
     lines; the joined line is then laid out like any other, where the frame join holds below the bound and OUTER_ATU's
     rule governs past it (a complete-ATU seam elsewhere, else review with the published layout kept)."""
@@ -8250,12 +8282,12 @@ def score(v, a, o, b, tys, s, i):
     d3_edge = d3_frame is not None
     if d3_edge:
         D3_INSIDE_LOG.add((CURRENT_VERSE, i))
-    # SEAM_FRAME_JOIN: a fronted frame's seam with its predicate (frame_join_site) - w97, no D3 point scores there either
+    # SEAM_FRAME_JOIN: a fronted frame's seam with its predicate (frame_join_site) - w97, no D3 point scores there either  [m187 TC1: FW-KEEP-JD]
     fj_ = frame_join_site(i, by, kids, span) if FRAME_JOIN else None
     if fj_ is not None:
         d3_edge = True
     # SEAM_BAR_COMP_FIX: where the complement-cut bar stood aside, the seam it held is often a fronted frame's seam with its
-    # main clause INSIDE the complement - which the canon joins (w98 (f) / w106 (f), w100 (a), w101 (a): a join-default that
+    # main clause INSIDE the complement - which the canon joins (w98 (f) / w106 (f), w100 (a), w101 (a): a join-default that  [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
     # length does not release below the bound; past it the frame never leaves its main clause, outer_open (3)). The bar had
     # been holding that join under the wrong name; here the join keeps its strength under its own (FW-KEEP-JD)
     bcf_fj_ = bcf_frame_join(t, gov, by, kids, span, i) if (
@@ -8265,7 +8297,7 @@ def score(v, a, o, b, tys, s, i):
     if subj and not any((by[k].deprel or "") == "expl" for k in kids[h]) and bm._participant(subj[0]) \
             and not bm._ambiguous(subj[0]) and (subj[0].lemma or "").lower() not in first_lemmas and not d3_edge:
         sc += 1; why.append("new participant (D3a)")
-    # w54 (atu-nlp-wiki cda1397): the time-frame point scores only the break BEFORE the frame - the
+    # w54 (atu-nlp-wiki cda1397): the time-frame point scores only the break BEFORE the frame - the  [m187 TC1: FW-KEEP-JD]
     # frame must open the second line (k >= i), never sit on the first ("after many days / there were")
     # framework ca366ba: a fronted PLACE frame is a point of departure too, scored the same way
     # A time word that is the unit's OWN marker or preposition ("even until death", "until you are
@@ -8493,10 +8525,11 @@ def score(v, a, o, b, tys, s, i):
             sc -= 1; why.append("same subject continues (D6 -1)")
     # a ratified join-default holds here (readers-bofm a21-a23 reason / purpose, a27 fronted if):
     # w37 weighs it, it does not repeal it
-    # SEAM_D3_INSIDE + w54's frame join-default (framework l.101: "w54's frame join-default is time and place only"; l.105:
+    # SEAM_D3_INSIDE + w54's frame join-default (framework l.101: "w54's frame join-default is time and place only"; l.105:  [m187 TC1: FW-KEEP-JD]
     # "The S-d seam after such a frame stays licensed and is taken only on size or another motivation"): at the edge of a
     # fronted time / place PHRASE frame the join holds unless the positive signs (l.149: a shift of vantage, parallelism, an
     # author marker - not a new referent) reach the threshold. A clause frame keeps S-a's default
+    # [m187 TC1: FW-KEEP-JD]
     if d3_frame is not None and (by[d3_frame].deprel or "").split(":")[0] in ("obl", "advmod") and _w54_slot(d3_frame, by, kids, span):
         if W105 and w105_aside(d3_frame, i, by, kids, span):
             # w105 (framework l.183): a nonrestrictive aside on the frame's last noun lifts the frame join at this S-f
@@ -8504,6 +8537,7 @@ def score(v, a, o, b, tys, s, i):
             W105_LOG.add((CURRENT_VERSE, i))
             why.append("[w105] an aside on the frame's last noun lifts its join at the resumption (weighed)")
         else:
+            # [m187 TC1: FW-KEEP-JD]
             sc -= 2; why.append("join-default: time / place frame (w54) (-2)")
     opener = [by[k] for k in kids[h] if int(k) < h and (by[k].deprel or "").split(":")[0] in ("mark", "advmod", "cc")]
     ow = {(x.form or "").lower() for x in opener}
@@ -8526,11 +8560,12 @@ def score(v, a, o, b, tys, s, i):
     if REASON_JD_INNER and REASON_JD and M119 and join_openers & {"because", "for"} \
             and _reason_inner(h, opener, second, by, kids):
         sub_ = ",".join(sorted((x.form or "").lower() for x in opener if (x.form or "").lower() in ("for", "because")))
+        # [m187 TC1: FW-KEEP-JD]
         if not FRAME_JOIN and _fj_site_quiet(i, by, kids, span) is not None:
             # the seam where a fronted frame inside the reason clause meets its own clause (Jacob 5:75 "for because ye
             # have been diligent …, / behold ye shall have joy"): the join there is the frame's (w101 (a), FW-KEEP-JD; the
-            # SEAM_FRAME_JOIN comment on Alma 38:2), not a21's. SEAM_FRAME_JOIN, which carries it, is off, so the -2
-            # standing there is left as it is; under SEAM_FRAME_JOIN its own frame join-default holds and a21's is off
+            # SEAM_FRAME_JOIN comment on Alma 38:2), not a21's. SEAM_FRAME_JOIN, which carries it, is off, so the -2  [m187 TC1: FW-KEEP-JD]
+            # standing there is left as it is; under SEAM_FRAME_JOIN its own frame join-default holds and a21's is off  [m187 TC1: FW-KEEP-JD]
             REASON_JD_INNER_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", f"{by[i].form if i in by else '?'}",
                                      sub_, "kept: a fronted frame's seam (w101 (a))"))
         else:
@@ -8554,9 +8589,9 @@ def score(v, a, o, b, tys, s, i):
     # or the review's reading) - only where it lifted a bar, so a seam no bar held keeps its weights as before
     if NOUN_APPOS and not w96_seam and i in by and id(by[i]) in NOUN_APPOS_LIFTED:
         w96_seam = True
-    # SEAM_FRAME_JOIN: at a frame seam inside a reason / purpose clause, the clause's own subordinator stands before the frame
+    # SEAM_FRAME_JOIN: at a frame seam inside a reason / purpose clause, the clause's own subordinator stands before the frame  [m187 TC1: FW-KEEP-JD]
     # (on the line before) - a21's join belongs to the seam that opens on it, not to this one (Alma 38:2 "for as you have
-    # commenced …, / even so I hope": the join there is the frame's, w101 (a))
+    # commenced …, / even so I hope": the join there is the frame's, w101 (a))  [m187 TC1: FW-KEEP-JD]
     fj_a21_off = fj_ is not None and not any(id(x) in {id(y) for y in second} for x in opener
                                             if (x.form or "").lower() in join_openers | {"that"})
     if not w96_seam and not fj_a21_off and (ow & join_openers or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}) or r7inf):
@@ -8607,6 +8642,7 @@ def score(v, a, o, b, tys, s, i):
     # SEAM_FRAME_JOIN (FW-KEEP-JD; w98 / w106 (f), w100 (a), w101 (a), w137 (b), w138 (c), w139 (a)): the frame joins its main
     # clause; the join stands unless the positive signs reach the threshold (FW-CALIB), and length never lowers it
     if fj_ is not None:
+        # [m187 TC1: FW-KEEP-JD]
         if not any(w.startswith("join-default: time / place frame (w54)") for w in why):
             sc -= 2
         why.append(f"join-default: a fronted frame joins its main clause ({fj_[1]}; FW-KEEP-JD) (-2)")
@@ -8615,8 +8651,10 @@ def score(v, a, o, b, tys, s, i):
                             " ".join(by[k].form or "" for k in range(span[fj_[0]][0], span[fj_[0]][1] + 1) if k in by)[:60],
                             " ".join(x.form or "" for x in w2[:6])))
     if bcf_fj_ is not None:
+        # [m187 TC1: FW-KEEP-JD]
         if not any(w.startswith("join-default: time / place frame (w54)") for w in why):
             sc -= 2
+        # [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
         why.append(f"join-default: a fronted frame joins its main clause inside the complement ({bcf_fj_}; w98 (f) / "
                    f"w106 (f), w100 (a), w101 (a); FW-KEEP-JD) (-2)")
         why.append(FRAME_JD_TAG)
@@ -9014,7 +9052,7 @@ OC_REL_LEAN = int(os.environ.get("SEAM_OUTER_CONTENT_LEAN", "2"))   # w87 (b)'s 
 #       w156_straddle), and a third stacked relative in one noun phrase (w84's series: Alma 27:22)
 #   frames: a released seam is refused where a part holds a fronted adverbial clause whose head lies after the part (a line
 #       ending on a fronted frame: Alma 52:8 "for as the Lamanites had taken many prisoners, /"), or where the first part
-#       holds the a73 frame marker with a fronted circumstance while the clause it frames runs on past the seam (w98 (f):
+#       holds the a73 frame marker with a fronted circumstance while the clause it frames runs on past the seam (w98 (f):  [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
 #       formula and circumstance are one frame with their clause - Mosiah 22:15, 3 Ne 10:18)
 #   guard: guard_veto's V3 window scores an added break with the past-bound flag split_line used when it took that break
 #       (_OC2_PAST), so one seam cannot read open in the trial and barred in V3 (2 Ne 6:4)
@@ -9175,6 +9213,7 @@ def _oc_frame_cut(v, pieces):
 
 
 def oc2_frame_bad(v, a, o, b):
+    # [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
     """SEAM_OUTER_CONTENT2: why a released seam at o in [a, b) breaks a frame, or None.
       (i) a part holds a fronted adverbial clause (advcl, wholly in the part, before its head) whose head lies after the part:
           the part ends on a frame cut from its clause (Alma 52:8 "…; for as the Lamanites had taken many prisoners, /");
@@ -9297,6 +9336,7 @@ def w135_purpose_open(x, by, kids, v=None):
 
 
 def outer_open(v, a, o, b, s, i):
+    # [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
     """SEAM_OUTER_ATU: past the outer bound, is the seam at offset o open - does each part predicate AND close, a complete
     ATU (FW-SIZE-OUTER as w103 (d) / w134 (a) amended it)? A part's TOPS are its words whose head stands outside it (or is
     the root); the a73 frame-marker's verb, a coordinator, a discourse word and punctuation are not counted. Each part must
@@ -9331,8 +9371,9 @@ def outer_open(v, a, o, b, s, i):
     A top hung on a word outside the line (an earlier line's phrase the input layout already set apart: Alma 40:2's "until
     after the coming of Christ" after its dashed aside) is the line's own state, not the seam's doing: it is not judged here,
     and it is no predicate of its part."""
+    # [m187 TC1: FW-W176]
     if W176 and o in _w176_cut_offsets(v):
-        return True                        # SEAM_W176_TWO_FRAMES: between two frames the clause break is taken (w176 (a))
+        return True                        # SEAM_W176_TWO_FRAMES: between two frames the clause break is taken (w176 (a))  [m187 TC1: FW-W176]
     trees = {}
     for s_ in v.sents:
         by_, kids_, _sp = sp._tree(s_)
@@ -9530,7 +9571,7 @@ SLOT_FILLED_LOG = set()    # (verse, band, governor, later clause head, what)
 #       score() already makes when the clause's subject stands before the break (rel "pred"). A vocative, a discourse word or
 #       punctuation the parse hangs on the complement does not open it: "And I would, my brethren, / that ye should know"
 #       (1 Ne 22:10) keeps the bar (the over-fire that stopped SEAM_G7's starts-here test). Where the seam ends a fronted
-#       frame of the complement (bcf_frame_join: a frame SEAM_FRAME_JOIN's class reaches, or any circumstance after "it came
+#       frame of the complement (bcf_frame_join: a frame SEAM_FRAME_JOIN's class reaches, or any circumstance after "it came  [m187 TC1: FW-KEEP-JD]
 #       to pass"), the bar was holding the canon's frame join under the wrong name: score() puts the frame join-default there
 #       instead (w98 (f) / w106 (f), w100 (a), w101 (a); FW-KEEP-JD), and split_line's 25-word forced split does not take
 #       it within 35 syllables - so the layout keeps the join, now under its own name (a join-default, which m140 does not
@@ -9599,6 +9640,7 @@ def bar_comp_fix(t, gov, by, kids, i):
 
 
 def bcf_frame_join(t, gov, by, kids, span, i):
+    # [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
     """SEAM_BAR_COMP_FIX: the frame's kind where the break before token i ends a fronted frame of the complement clause t (its
     last word is the last word before the break) that the canon joins to its main clause - a frame SEAM_FRAME_JOIN's class
     reaches (frame_kind: temporal, conditional, causal, concessive, as, whether, free-choice, fronted purpose), or any
@@ -9631,6 +9673,7 @@ def bcf_frame_join(t, gov, by, kids, span, i):
         if reached:
             return kind
         if formula:
+            # [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
             return f"w98 (2) {kind}"
     return None
 
@@ -10167,9 +10210,10 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             p = None
         elif p is None:
             p = BANDS[band][-1][1]
-    # SEAM_FRAME_JOIN v2 (gates sec. 31 (1), (3); FW-SIZE-OUTER): a span holding a frame join is measured by within_bound,
+    # SEAM_FRAME_JOIN v2 (gates sec. 31 (1), (3); FW-SIZE-OUTER): a span holding a frame join is measured by within_bound,  [m187 TC1: FW-KEEP-JD]
     # both ways - past 35 syllables it is past the bound (whatever its words: the proxy hid 1 Ne 5:10's 36), within them it
     # keeps the top pressure and is never force-split (3 Ne 28:33's "know / that", a re-layout cut to get under the proxy)
+    # [m187 TC1: FW-KEEP-JD]
     fj_keys = _fj_span(v, a, b) if FRAME_JOIN else set()
     fj_past = False
     if fj_keys:
@@ -10237,7 +10281,7 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         if sa_under and "S-a" not in tys:
             continue
         if fj_keys and _fj_inside(v, o, fj_keys):
-            # SEAM_FRAME_JOIN v2 (2): the whole frame joins its main clause - no seam inside a frame whose join is on this
+            # SEAM_FRAME_JOIN v2 (2): the whole frame joins its main clause - no seam inside a frame whose join is on this  [m187 TC1: FW-KEEP-JD]
             # line (never a tail-only join; Alma 55:26's re-layout cut inside the frame)
             FRAME_WHOLE.add((CURRENT_VERSE, CURRENT_BAND, o))
             continue
@@ -10260,7 +10304,7 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         if sc is None:
             continue
         if fj_past:
-            # SEAM_FRAME_JOIN v2 (3): a frame line past the bound is not brought under it by a cut at a seam FW-BAR-COMP
+            # SEAM_FRAME_JOIN v2 (3): a frame line past the bound is not brought under it by a cut at a seam FW-BAR-COMP  [m187 TC1: FW-KEEP-JD]
             # keeps joined - "a short one joins its frame" (w124 (a), w121 (b)); only a long content clause "may release at
             # its that" (3 Ne 28:33 "know / that these things must surely come"). Short is the clause measure W121_CLAUSELEN
             # reads (JD_ONSET words of the clause on the line, [ours]), whether the seam carries w124's / w121's join-default
@@ -10271,6 +10315,7 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
                 cl_ = _fj_content_on_line(v, s, i, o, b)
             if cl_ is not None and cl_ <= JD_ONSET:
                 OUTER_SHUT.add((CURRENT_VERSE, CURRENT_BAND, o))
+                # [m187 TC1: FW-KEEP-JD]
                 OUTER_WHY[(CURRENT_VERSE, CURRENT_BAND, o)] = "SEAM_FRAME_JOIN v2: a short content clause joins its frame"
                 continue
         # SEAM_BAR_COMP_FIX: a frame's seam inside a complement (bcf_frame_join) is not released by length below the canon's
@@ -10294,7 +10339,7 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         if OUTER_CONTENT and OUTER_CONTENT2 and outer_past and any(oc_released(w) for w in why):
             fb_ = oc2_frame_bad(v, a, o, b)
             if fb_:
-                # SEAM_OUTER_CONTENT2: a released seam never leaves a frame without its clause (w98 (f), FW-SIZE-OUTER)
+                # SEAM_OUTER_CONTENT2: a released seam never leaves a frame without its clause (w98 (f), FW-SIZE-OUTER)  [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
                 OUTER_SHUT.add((CURRENT_VERSE, CURRENT_BAND, o))
                 OUTER_WHY[(CURRENT_VERSE, CURRENT_BAND, o)] = f"SEAM_OUTER_CONTENT2: {fb_}"
                 continue
@@ -10309,8 +10354,9 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         if W102 and w102_past:
             # w102 (l.161): past the bound, "the licensed, guarded seam the weights score highest"; rank only breaks ties
             key = (sc, rank, -abs(n1 - n2), -o)
+        # [m187 TC1: FW-KEEP-JD]
         if FRAME_JOIN and p is None and not outer_past:
-            # SEAM_FRAME_JOIN in the word proxy's band (past 25 words, within 35 syllables - below the canon's bound): the
+            # SEAM_FRAME_JOIN in the word proxy's band (past 25 words, within 35 syllables - below the canon's bound): the  [m187 TC1: FW-KEEP-JD]
             # forced split yields from a frame-join seam to any other (a frame never leaves its main clause, FW-SIZE-OUTER)
             key = (0 if FRAME_JD_TAG in why else 1,) + key
         if W124_V4 and p is None and not outer_past:
@@ -10481,7 +10527,7 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     right = [(o, b, None)] if oc_min and _wb(o, b) else split_line(v, o, b, band, depth + 1)
     if oc_min and _oc_frame_cut(v, left + right):
         # SEAM_OUTER_CONTENT: a released seam whose parts, laid out again, cut a fronted frame from its main clause is not
-        # taken ("a frame never leaves its main clause", FW-SIZE-OUTER; below the bound w106 (f) joins it, SEAM_FRAME_JOIN
+        # taken ("a frame never leaves its main clause", FW-SIZE-OUTER; below the bound w106 (f) joins it, SEAM_FRAME_JOIN  [m187 TC1: FW-KEEP-JD]
         # unshipped): Mosiah 7:1, OUTER_ATU's must-not. The next seam is tried, else the line goes to review
         OUTER_SHUT.add((CURRENT_VERSE, CURRENT_BAND, o))
         OUTER_WHY[(CURRENT_VERSE, CURRENT_BAND, o)] = "SEAM_OUTER_CONTENT: its parts would cut a frame from its clause"
@@ -12151,6 +12197,7 @@ FRAME_DISPLACED = set()     # (verse, band): the frame join's own layout moved a
 
 
 def _fj_past_bound(line):
+    # [m187 TC1: FW-KEEP-JD]
     """SEAM_FRAME_JOIN's displacement veto: is this line past the outer bound - within_bound's 35 syllables, nothing else
     (the frame-marker not counted)."""
     return not within_bound(line.split())
@@ -12264,6 +12311,7 @@ def simulate(lines, sents, band):
 
 
 def _simulate_body(lines, sents, band):
+    # [m187 TC1: FW-KEEP-JD]
     """[ours] SEAM_FRAME_JOIN's displacement veto - m106's carry (accepted by atu-method's ruling (2), 2026-12-06): the frame
     join closes the breaks between a fronted frame and its clause; below the bound it never moves a break elsewhere. The
     layout with the switch is used when its breaks are a subset of the layout without it; otherwise the layout without it
@@ -12273,6 +12321,7 @@ def _simulate_body(lines, sents, band):
     doth bless you / and prosper you") are the cases.
     SEAM_W87B takes m106's veto too, outermost (the resized lean only joins: a verse where it would move a break keeps its
     switch-off layout, W87B_VETO; the switch-off layout is laid out only where a W87B site was reached)."""
+    # [m187 TC1: FW-KEEP-JD]
     global FRAME_JOIN, W87B, _W87B_IN
     if W87B and not _W87B_IN:
         _W87B_IN = True
@@ -12293,18 +12342,22 @@ def _simulate_body(lines, sents, band):
             return out1
         W87B_VETO.add((CURRENT_VERSE, band, " / ".join(out1[0])))
         return out0
+    # [m187 TC1: FW-KEEP-JD]
     if not FRAME_JOIN:
         return _simulate_fj(lines, sents, band)
+    # [m187 TC1: FW-KEEP-JD]
     FRAME_JOIN = False
     try:
         out0, added0 = _simulate_fj(lines, sents, band)
     finally:
+        # [m187 TC1: FW-KEEP-JD]
         FRAME_JOIN = True
     rv_ = set(OUTER_REVIEW)
     out1, added1 = _simulate_fj(lines, sents, band)
     bnd = lambda ls: {sum(len(al(x)) for x in ls[:k + 1]) for k in range(len(ls) - 1)}
     if bnd(out1) <= bnd(out0):
         return out1, added1
+    # [m187 TC1: FW-KEEP-JD]
     if FJ_VETO_FRAME_ONLY:
         extra_ = sorted(bnd(out1) - bnd(out0))
         v1_ = Verse(list(out1), sents)
@@ -12386,8 +12439,9 @@ def _input_passes(lines, sents):
         lines = a34_join(lines, sents)     # SEAM_A34_TAG: an input break before a sentence-final speech tag
     if SPEECHFRAME_FIX:                    # SEAM_BAR_SPEECHFRAME_FIX: an input break before a released medial tag (a34)
         lines = a34_join(lines, sents, test=_medial_tag, log=SPEECHFRAME_TAG_LOG, past=SPEECHFRAME_TAG_PAST)
+    # [m187 TC1: FW-KEEP-JD]
     if FRAME_JOIN:
-        lines = frame_input_join(lines, sents)   # SEAM_FRAME_JOIN: an input break between a fronted frame and its clause
+        lines = frame_input_join(lines, sents)   # SEAM_FRAME_JOIN: an input break between a fronted frame and its clause  [m187 TC1: FW-KEEP-JD]
     if W143:
         lines = w143_join(lines, sents)    # SEAM_W143: an input break before a w143 appositive (w143 (b))
     if W87B:
@@ -14072,8 +14126,9 @@ def m107_split(v, out):
                 continue
             if score(v, base, o, b, tys, s, i)[0] is None:
                 continue
+            # [m187 TC1: FW-KEEP-JD]
             if FRAME_JOIN and _fj_inside(v, o, _fj_span(v, base, b)):
-                # SEAM_FRAME_JOIN v2 (2): the whole frame joins its main clause - no m107 split inside a joined frame
+                # SEAM_FRAME_JOIN v2 (2): the whole frame joins its main clause - no m107 split inside a joined frame  [m187 TC1: FW-KEEP-JD]
                 # (1 Ne 15:24 "and whoso would hearken unto the word of God, / and would hold fast unto it, they would")
                 FRAME_WHOLE.add((CURRENT_VERSE, CURRENT_BAND, o))
                 continue
@@ -14231,9 +14286,10 @@ def _w84_apply(v, out, starts, total, seams, join, s_):
         c = [(ty, s2, i2) for oo, ty, s2, i2 in v.cands if oo == o]
         if not c or score(v, a, o, b, *c[0])[0] is None:
             return None
+        # [m187 TC1: FW-KEEP-JD]
         if FRAME_JOIN and _fj_inside(v, o, _fj_span(v, a, b)):
             FRAME_WHOLE.add((CURRENT_VERSE, CURRENT_BAND, o))
-            return None                 # SEAM_FRAME_JOIN v2 (2): no member split inside a joined frame
+            return None                 # SEAM_FRAME_JOIN v2 (2): no member split inside a joined frame  [m187 TC1: FW-KEEP-JD]
         left, right = _split_text_at(res[j], o - a)
         if not left or not right:
             return None
@@ -14285,6 +14341,7 @@ DASH_SPLIT = True
 CURRENT_VERSE = None  # "book c:v" while the main loop lays a verse out (None in probes)
 # atu-method's two-lens verdict on SEAM_DASH_SPLIT (2026-12-03): these verses keep their published lines (m41)
 # until their class is fixed or ruled - each released when its class is. Listed in the build report.
+# [m187 TC1: FW-KEEP-JD]
 DASH_HELD = {
     "alma 32:26": "barred fragment hidden by a misparse (indirect 'that it was' cut from 'said')",
     "alma 42:19": "barred fragment hidden by a misparse ('law' cut from its content)",
