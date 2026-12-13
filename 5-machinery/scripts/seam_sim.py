@@ -4233,13 +4233,16 @@ def r7_failures(v, out):
 BARE_AUX = True
 QUOTE = True
 M119 = True   # m119: a finite trailing reason clause is an ordinary clause seam
-# SEAM_COP_OUTSIDE: JD_PURPOSE's predicative exclusion reads only a copula BEFORE the clause's own that / lest (1 Ne 6:4), not a be inside it
-COP_OUTSIDE = os.environ.get("SEAM_COP_OUTSIDE", "0") == "1"
+# SEAM_COP_OUTSIDE: JD_PURPOSE's predicative exclusion reads only a copula BEFORE the clause's own that / lest (1 Ne 6:4), not a be inside it.
+# Shipped 2026-12-12; flag retired 2026-12-13 (m147 (4), m185 (3); its rule carries no T kind). The guards that read it stay, so a
+# calibration can still toggle the global
+COP_OUTSIDE = True   # a constant: the shipped value
 # SEAM_FJ_VETO_FRAME_ONLY (atu-method 2026-12-12, wiki readings; w101 / w106 (f) / w181, w103 (d)): the frame join's displacement veto  [m187 TC1: FW-KEEP-JD]
 # discards the frame-join layout only where one of its added breaks parts a fronted frame from its main clause (a frame join site, or a
 # seam inside a frame). A break after the main clause - a trailing purpose clause, m122's ceiling - is not the frame join's business
 # [m187 TC1: FW-KEEP-JD]
-FJ_VETO_FRAME_ONLY = os.environ.get("SEAM_FJ_VETO_FRAME_ONLY", "0") == "1"
+# Shipped 2026-12-12; flag retired 2026-12-13 (m147 (4), m185 (3); its rule carries no T kind)
+FJ_VETO_FRAME_ONLY = True   # a constant: the shipped value
 FJ_VETO_LOG = []
 # SEAM_LEST_FEAR: a lest clause that says what is feared or guarded against completes its fear / guard word (FW-THAT-CONTENT, FW-BAR-COMP thought
 # class; the wiki's w205 reading of 2026-12-05: 1 Ne 18:13, 2 Ne 28:28, Alma 22:21, Alma 58:24, Mormon 8:17, 8:18) and carries no JD_PURPOSE.
