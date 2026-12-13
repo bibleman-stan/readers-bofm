@@ -17383,6 +17383,12 @@ def calibrate_new(get):
                                  "weakness in the days of your poverty and in the hour of your sorrow;", band_)
                 assert any(x.startswith("that they shall take no advantage") for x in out_), \
                     f"calibration: SEAM_W156 (w170 (2)(c)) must-find - 'is sufficient for the meek, / that' past the bound ({band_}) divides ({out_})"
+                # must-not (atu-method F2): the adjective's own "for X" complement is not divided from it - with the bar gone and
+                # "sufficient" not in ADJ_PREP that inner seam is weight-only; the divided line ends at the that-clause, never
+                # on "sufficient" or "for" (also checked on a 50-syllable variant with a coordinated "for the meek and for the
+                # humble and for the contrite in heart": divides only before "that")
+                assert not any(x.rstrip(",;").endswith(("sufficient", " for")) for x in out_), \
+                    f"calibration: SEAM_W156 (w170 (2)(c)) must-not - 'sufficient / for the meek' is not divided ({band_}) ({out_})"
             h_, by_, kids_, sp_, i_ = unit_at("alma", (5, 6), "that he has delivered")
             assert not w156_straddle(i_, by_, kids_), "calibration: SEAM_W156 (w170 (2)(c)) must-not - Alma 5:6 'sufficiently' is no degree pair"
             # must-not: a so … that past the bound still opens where both parts close (w134 (a)) - Ether 14:21's 40-syllable
