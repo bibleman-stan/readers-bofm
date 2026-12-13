@@ -24088,7 +24088,16 @@ def main():
             (out_dir / band).mkdir(exist_ok=True)
             (out_dir / band / g._published_target(book).name).write_text("\n".join(body) + "\n", encoding="utf-8")
         print(book, {b: len(changed[b]) for b in BANDS}, flush=True)
+    # canonical order (book order, then chapter, verse) whatever order the books ran in, so a reordered run is byte-identical
+    # and list order can never read as a change (atu-method 2026-12-13, the double-baseline's reversed-order run)
+    _bk_ix = {b_: n_ for n_, b_ in enumerate(g.BOOKFILE)}
+
+    def _ref_key(r_):
+        bk_, cv_ = r_["ref"].rsplit(" ", 1)
+        c_, v_ = cv_.split(":")
+        return (_bk_ix.get(bk_, len(_bk_ix)), int(c_), int(v_))
     for band in BANDS:
+        changed[band].sort(key=_ref_key)
         (out_dir / f"changed-{band}.json").write_text(json.dumps(changed[band], indent=1, ensure_ascii=False), encoding="utf-8")
     summary = {b: dict(stats[b], verses_changed=len(changed[b]),
                        words_per_line_before=round(stats[b]["words"] / stats[b]["lines_before"], 1),
