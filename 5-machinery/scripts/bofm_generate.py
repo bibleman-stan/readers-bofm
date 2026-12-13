@@ -221,7 +221,13 @@ def read_v0(book):
     """{(chap, verse): verse_text} from v0-bofm-original (verse-keyed prose).
     Applies Skousen restorations (token-level insertions per
     data/text-files/v0-skousen-restorations.json) BEFORE Stanza parses. The
-    on-disk v0 file is never modified — restorations apply in-memory only."""
+    on-disk v0 file is never modified — restorations apply in-memory only.
+
+    v0-bofm-original is gitignored (local reference text). Where it is absent (a clean git archive: m179 (a),
+    recompute from tracked files only) the same restored verse texts are rebuilt from the tracked parse cache
+    (v0_from_cache); validate_text_integrity asserts the two are identical in every verse while the folder is present."""
+    if not V0.is_dir():
+        return v0_from_cache(book)
     text = (V0 / BOOKFILE[book]).read_text(encoding="utf-8")
     out, ref = {}, None
     for line in text.splitlines():
@@ -235,6 +241,21 @@ def read_v0(book):
         for r in restorations.get((book, ch, v), []):
             verse_text = _apply_skousen_restoration(verse_text, r)
         out[(ch, v)] = verse_text
+    return out
+
+
+def v0_from_cache(book):
+    """{(chap, verse): verse_text} rebuilt from the tracked parse cache: every token's form placed at its character
+    offsets, single spaces between. The cache's words are the restored text (parse_book checks the restored verses), so
+    this equals read_v0 with the folder present - asserted, with a planted change, by validate_text_integrity."""
+    raw = json.loads((CACHE_DIR / f"{book}.json").read_text(encoding="utf-8"))
+    out = {}
+    for k, sents in raw.items():
+        toks = [t for s in sents for t in s]          # cache rows: id, head, deprel, upos, lemma, form, start, end
+        buf = [" "] * max(t[7] for t in toks)
+        for t in toks:
+            buf[t[6]:t[7]] = list(t[5])
+        out[tuple(int(x) for x in k.split(":"))] = "".join(buf)
     return out
 
 
