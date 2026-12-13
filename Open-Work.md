@@ -24,6 +24,10 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
 - **No separate tasks for changes that move nothing on the site** (audit grades, labels, dead branches): they ride in
   the next ship commit.
 - Confirmations and counts atu-method can make from an export go to atu-method, not here.
+- **SEAM_W121 must not ship as built** (atu-method 2026-12-13): seam_sim's w121 (b) site weighs a speech verb's heavy
+  join-default by length, which w282 (a) withdrew for every required content clause (framework l.120), and it keeps
+  cognition frames barred, the inverse of the wiki's w313 option (b) (release only the optional verbs know, see,
+  remember, understand, perceive, ask). It waits on w313; atu-method sends a rebuild spec if Stan picks (b).
 
 ## Before Stan judges the w37 simulation (`5-machinery/scripts/seam_sim.py`)
 
