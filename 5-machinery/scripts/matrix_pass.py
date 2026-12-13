@@ -24,6 +24,8 @@ What it does, and only this:
 BOFM_MATRIX_SELFCUE=0 (variant B) does not count the cause/purpose cue (D3 c) at a clause that
 the cue itself makes a reason or purpose clause - the class the a21-a23 join-defaults name -
 so the join-default's own defining word is not evidence against it. Default 0 (variant B): the grounding audit of 2026-12-01 found the self-cue the largest class of ungrounded breaks (26 of 100 sampled); BOFM_MATRIX_SELFCUE=1 restores the draft.
+Since w107 D3 (c) (a), boundary_matrix's D3 no longer carries (c) at all (it is kept apart as
+D3c), so variant B is the grade itself and SELFCUE=1 adds (c) back.
 
 CEILING is the corpus's calibrated line-length ceiling: the 95th percentile of the witness's
 sense-lines (length_scrutiny.py computes it from local Skousen data; only the number is kept).
@@ -358,8 +360,10 @@ def sites_to_break(lines, verse_text, sentences, book, cv):
             # (tail signs aside) - that is decision a58's class, not this pass's (grounding audit
             # round 2, 2026-12-01: 18 trailing time clauses and 6 contrastive "while" scored here)
             continue
-        if not SELFCUE and D["D3"]:
-            score -= 1          # the reason/purpose word that makes the join-default scored D3(c)
+        if SELFCUE:
+            # the draft (variant A) counted the self-cue; D3 no longer carries (c) (w107 D3 (c) (a)),
+            # so the draft adds it back. Variant B, the default, is now the grade itself.
+            score += min(3, D["D3"] + D.get("D3c", 0)) - D["D3"]
         if D["D4"] and s["w"] and _narrated(sentences):
             # wiki c21e823: "Narration is never part of [a speech span] … ('For he had said unto
             # him …', Ether 3:26, is narration)". Register v2 cannot yet tell a narrated verse
