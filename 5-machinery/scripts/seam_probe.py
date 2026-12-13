@@ -255,7 +255,8 @@ CONJ_FRONTED_OBJ_LOG = set()   # (verse, conjunct head, its subject, the fronted
 # verse list. seam_sim mirrors its env read into this global
 SA_DEFAULT_KEEP = True   # shipped 97bbdb0; flag retired (release train sec. 4) - its calibration toggles this global
 SA_DEFAULT_KEEP_LOG = set()   # (verse, clause head, relation, the span's edge word, the own-words edge word)
-# SEAM_SA_NEAR_EDGE (default off; lineend release 2026-12-11, the near-edge twin of SEAM_SA_DEFAULT_KEEP): the NEAR edge of a
+# SEAM_SA_NEAR_EDGE (shipped 2026-12-11, lineend release; flag retired 2026-12-13, m185 (3): FW-SEAM-SA, kind F, its floor
+# FW-RBAR-FLOOR, kind S - atu-method checked the mapping; the near-edge twin of SEAM_SA_DEFAULT_KEEP): the NEAR edge of a
 # clause (its S-a seam, FW-SEAM-SA) was read off the clause's subtree SPAN, whose first token is any punctuation mark the
 # parse hangs on the clause head - also one that stands before words of the clause's GOVERNOR. Ether 2:25 "...things; /
 # for ye cannot cross this great deep save I prepare you ...": the semicolon after "things" hangs on "prepare" (advcl of
@@ -269,7 +270,7 @@ SA_DEFAULT_KEEP_LOG = set()   # (verse, clause head, relation, the span's edge w
 # reading - and only where the words the move strands before the new seam (the walk's gap) are at least SA_NEAR_EDGE_FLOOR
 # syllables (FW-RBAR-FLOOR: no short side stands alone, 'neither can ye / if ye have no hope').
 # Tree only: no mark is tested and no word or verse list. seam_sim mirrors its env read into this global
-SA_NEAR_EDGE = os.environ.get("SEAM_SA_NEAR_EDGE", "0") == "1"
+SA_NEAR_EDGE = True   # shipped 2026-12-11; flag retired (m185 (3)) - calibrate_sa_near_edge toggles this global
 SA_NEAR_EDGE_LOG = set()   # (verse, clause head, relation, the span-walk edge word, the own-words edge word)
 SA_NEAR_EDGE_FLOOR = 5     # syllables: the gap before the new seam may not be shorter (1 Ne 10:6 "and ever would be" = 5 is the shortest kept)
 SYLLABLES = None           # seam_sim hands in its syllable counter (word -> int); without it the floor counts words

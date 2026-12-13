@@ -1,4 +1,4 @@
-"""Reach report for w240 (a), Stan 2026-12-10: two verbs under one "not" stay joined; a second negative (nor, neither, a
+"""Reach report for FW-W240 (w240 (a), Stan 2026-12-10): two verbs under one "not" stay joined; a second negative (nor, neither, a
 repeated not) still breaks; "or" pairs unchanged.
 --apply-folder joins the sites (publisher: SEAM_W240_ONE_NOT); pins, w240-held.txt and the unclear ones are not touched.
 

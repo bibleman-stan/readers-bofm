@@ -1,4 +1,5 @@
-"""w212b: the "according to" step on Stan's w296 ruling (2026-12-11; wiki Decision-Log w296 (a), Framework.md). A CANDIDATE; not shipped.
+"""w212b: the "according to" step on Stan's w296 ruling (FW-ACCORDING-TO, kind S; 2026-12-11; wiki Decision-Log w296 (a), Framework.md).
+Shipped; its flag SEAM_W212_ACCORDING_TO retired 2026-12-13 (m185 (3)) - the publisher runs it on every build.
 
 THE RULE (length alone; NO comma cue - FW-PUNCT, w207 (b), w226 (b), unamended): a trailing "according to" phrase takes its own
 line when the joined line would reach CUT_SYL syllables (about 20: the wiki's reading, 306 of 355 against Skousen - not Stan's
