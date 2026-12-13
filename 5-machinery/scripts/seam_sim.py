@@ -10139,6 +10139,15 @@ def w124_v4_short_join(v, a, o, b, band, depth, skip, s, why):
     return True
 
 
+def _tf_key(pa, why):
+    """TF 1.1 (v5.1 addendum 8): the engine's own record of a taken break, "<pa>|<S-types>" - pa the alnum-character offset of
+    the break, S-types the set score() used (after the W143 trim) sorted and joined with '+'. An immutable string, read by
+    nothing in the engine: it rides on the info tuple as a 4th element and changes no decision."""
+    w0 = why[0] if why and isinstance(why[0], str) else ""
+    tys = sorted(t for t in w0.split(" rank ")[0].split("/") if t) if " rank " in w0 else []
+    return f"{pa}|{'+'.join(tys)}"
+
+
 def split_line(v, a, b, band, depth=0, skip=frozenset()):
     """[(start, end, strength-of-the-break-before or None)] for the line span [a, b)."""
     span_words = [x.form for x in v.toks(a, b) if x.upos != "PUNCT"]
@@ -10501,11 +10510,11 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         _by = _unit_head(s, i)[1]
         if FORCE_CLOSE or REL_WHICHNOUN and _which_det([_by[k] for k in sorted(_by) if k >= i], _by):
             ASIDE_LOG["closed"] += 1
-            right[k:k + 1] = [(pa, e, inf), (e, pb, (sc2[0], "", sc2[2] + ["aside closed (class 1 vii)"]))]
+            right[k:k + 1] = [(pa, e, inf), (e, pb, (sc2[0], "", sc2[2] + ["aside closed (class 1 vii)"], _tf_key(e, sc2[2])))]
         else:
             ASIDE_LOG["licensed"] = ASIDE_LOG.get("licensed", 0) + 1
     strength = sc + (p if p is not None else 0)
-    right[0] = (right[0][0], right[0][1], (strength, "forced" if p is None else "", why))
+    right[0] = (right[0][0], right[0][1], (strength, "forced" if p is None else "", why, _tf_key(right[0][0], why)))
     return left + right
 
 
@@ -23980,7 +23989,8 @@ def main():
                 if added:
                     changed[band].append({"ref": f"{book} {cv[0]}:{cv[1]}", "before": lines, "after": out,
                                           "breaks": [{"word": w, "strength": i[0] if i else None,
-                                                      "forced": bool(i and i[1]), "why": i[2] if i else []} for w, i in added]})
+                                                      "forced": bool(i and i[1]), "why": i[2] if i else [],
+                                                      "tf": i[3] if i and len(i) > 3 else ""} for w, i in added]})
             (out_dir / band).mkdir(exist_ok=True)
             (out_dir / band / g._published_target(book).name).write_text("\n".join(body) + "\n", encoding="utf-8")
         print(book, {b: len(changed[b]) for b in BANDS}, flush=True)
