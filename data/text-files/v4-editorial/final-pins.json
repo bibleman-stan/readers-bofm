@@ -2,7 +2,7 @@
  "about": "Lever-3 per-verse pins: Stan's per-verse judgment, each citing its ruling. Applied after the seam simulation by publish_edition.py (words must match the assembled verse exactly); checked against what the engine alone would produce on every build, and reported where it differs (pin_vs_rules.py). A last resort under the weighed criteria, not a freeze: nothing here is exempt from review.",
  "pins": {
   "1nephi 1:4": {
-   "ruling": "atu-method m118 (c), Stan 2026-12-03: no rule; Skousen's lineation for 1 Ne 1:4, no break after 'my father, Lehi,'; Stan 2026-12-03 (later): 'first year / of the reign' over-broken - joined (the noun phrase keeps its of-phrase, F l.65)",
+   "ruling": "atu-method m118 (c), Stan 2026-12-03: no rule; no break after 'my father, Lehi,'; Stan 2026-12-03 (later): 'first year / of the reign' over-broken - joined (the noun phrase keeps its of-phrase, F l.65)",
    "lines": [
     "For it came to pass in the commencement of the first year of the reign of Zedekiah, king of Judah,",
     "(my father, Lehi, having dwelt at Jerusalem in all his days);",
@@ -100,7 +100,7 @@
    ]
   },
   "ether 1:43": {
-   "ruling": "Stan w73 (atu-nlp-wiki Decision-Log; framework l.150): Ether 1:43 takes Skousen's three lines; the '/ which' break is held as witness divergence under the relative bar (gold pilot), the '/ upon' break is live and binds under m92. Pinned at its published lines (atu-method 2026-12-04) so it holds with or without w102, not by DRIFT_HELD alone",
+   "ruling": "Stan w73 (atu-nlp-wiki Decision-Log; framework l.150): Ether 1:43 takes three lines; the '/ which' break is held under the relative bar (gold pilot), the '/ upon' break is live and binds under m92. Pinned at its published lines (atu-method 2026-12-04) so it holds with or without w102, not by DRIFT_HELD alone",
    "lines": [
     "And there will I bless thee and thy seed,",
     "and raise up unto me of thy seed, and of the seed of thy brother, and they who shall go with thee,",
@@ -283,7 +283,7 @@
    ]
   },
   "1nephi 10:17": {
-   "ruling": "Stan 2026-12-06 ('and the Son of God was the Messiah + who should come'), pinned under the m147 train: a 3-word describing relative on a name joins below the bound - the W87B_SHORT_DESCRIBING_REL calibration (w87 (b) sized against Skousen under w85) gives the same line; drop when SEAM_W87B ships. Other lines as published | Amended 2026-12-06 (Stan: 'it feels like these verbs should all be together or each verb on a different line, but not mixed'; chose 'Break before which'): the trio 'see, and hear, and know' on one line (w48 / w84, Stan's 1 Ne 2:10 'a trio, not a duo + 1'; an 'and' before each member weighs toward one line), then the relative 'which is the gift of God ...', 'as well ...' as published. The two-plus-one split had been carried in from v5 when the verse was pinned.",
+   "ruling": "Stan 2026-12-06 ('and the Son of God was the Messiah + who should come'), pinned under the m147 train: a 3-word describing relative on a name joins below the bound - the W87B_SHORT_DESCRIBING_REL calibration (w87 (b), sized under w85) gives the same line; drop when SEAM_W87B ships. Other lines as published | Amended 2026-12-06 (Stan: 'it feels like these verbs should all be together or each verb on a different line, but not mixed'; chose 'Break before which'): the trio 'see, and hear, and know' on one line (w48 / w84, Stan's 1 Ne 2:10 'a trio, not a duo + 1'; an 'and' before each member weighs toward one line), then the relative 'which is the gift of God ...', 'as well ...' as published. The two-plus-one split had been carried in from v5 when the verse was pinned.",
    "lines": [
     "And it came to pass after I, Nephi, having heard all the words of my father, concerning the things which he saw in a vision,",
     "and also the things which he spake by the power of the Holy Ghost,",
