@@ -2590,7 +2590,14 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         nxt = wide1[n + 1] if n + 1 < len(wide1) else None
         return f in ("so", "as") and nxt is not None and (
             nxt.upos in ("ADJ", "ADV", "NUM") or (nxt.form or "").lower() in ("many", "much", "few", "great"))
-    if first2 == "as" and BAR_SENT:
+    if first2 == "as" and W172 and len(w2) > 1 and (w2[1].form or "").lower() in ("if", "though") \
+            and w172_site(i, by, kids) is not None:
+        # SEAM_W172 (atu-method, m177 follow-up): an 'as if' / 'as though' clause that hangs on a verb (a w172 site) is a simile
+        # conjunction, never the second term of an earlier so / as ... as comparison (the comment above says so; the
+        # word-anywhere branch below did not). Not where it follows a noun or adjective: "should be as one day / as if there
+        # were no night" (3 Ne 1:8) is a real as ... as pair and keeps the bar
+        pass
+    elif first2 == "as" and BAR_SENT:
         if any(degree(n) for n in range(len(wide1) - 1)):
             return "[grammar] a comparison is cut from its second term (so many … / as)"
     elif first2 == "as" and any(low1[j] in ("so", "as", "such") for j in range(len(low1) - 1)):
@@ -2625,7 +2632,13 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
                      and _w121(verbs[-1], wts, w2=w2, by=by, kids=kids)) \
             and not (OUTER_CONTENT and W135_PAST and gov is verbs[-1] and oc_content(t, gov, by, kids, i)
                      and oc_aside("a", t, gov, wts, i) is None) \
+            and not (W172 and first2 == "as" and len(w2) > 1 and (w2[1].form or "").lower() in ("if", "though")
+                     and w172_would_join(i, by, kids, w1, w2)
+                     and not any((by[k].deprel or "").split(":")[0] in ("ccomp", "obj", "parataxis", "csubj") and k >= i
+                                 for k in kids.get(int(verbs[-1].id), []) if k in by)) \
             and not _w124(verbs[-1], w2, by, kids, wts):     # SEAM_W124: a thought / knowledge frame's content (w124 (a))
+        # (SEAM_W172, the wiki's A / C: an as if / as though clause is a manner adjunct, not the content clause the frame takes -
+        # the bar stands aside unless the verb still awaits its content past the clause (B: an interposed piece, unchanged))
         # (SEAM_OUTER_CONTENT (a): past the bound the frame's that / whether content clause releases there - "I knew / that
         # the Lord had delivered", 1 Ne 4:17, FW-BAR-COMP's own example of the weighed seam)
         # SEAM_BAR_SPEECHFRAME_FIX: a postposed tag ("…, saith the Lord, / but …") has said what it says - FW-QUOTE / a34
@@ -3431,6 +3444,138 @@ W156_TAG = "[FW-BAR-CORREL, w156 (b)]"
 W156_LOG = set()       # (verse, band, "degree … / that …", "below" | "past"): every w156 seam scored in a run's layout
 W156_FREED = set()     # (verse, band): a line within the bound the proxy would have force-split, kept at the top pressure
 W156_ADJ_ASIDE = set() # (verse, band, "so ADJ / that"): the adjective-complement bar stood aside for the pair's weight
+# SEAM_W172 (w172 (1)(b) / (2) narrowed (a), Stan typed 2026-12-12; m177): a finite 'as if' / 'as though' clause right after its
+# verb takes a join weight (score). Part 1: a complement verb (the clause completes it) - so ... that's weight, any length. Part 2:
+# any other verb, no clause between the verb and 'as', and the line being cut is about 15 words or fewer (read <= 15). The
+# ruling's "no comma before it" is NOT tested (FW-PUNCT; m183 with Stan): the rule is structure only. 'even as' (a2), non-finite and
+# verbless clauses, and a clause whose parent is not a verb are no site. Default off until shipped through edition-flags.json.
+W172 = os.environ.get("SEAM_W172", "0") == "1"
+W172_W = int(os.environ.get("SEAM_W172_W", str(W156_W)))
+W172_WORDS = int(os.environ.get("SEAM_W172_WORDS", "15"))
+W172_TAG = "[w172 (1)(b) / (2)]"
+W172_LOG = set()       # (verse, band, part, verb, line words, "weighed" | "heavy"): every as-if seam scored in a run
+_W172_COMP = {"treat", "make", "appear", "look", "seem", "become", "remain", "feel", "sound", "taste", "smell", "be"}
+_W172_CLAUSE = ("ccomp", "advcl", "conj", "parataxis", "acl", "xcomp", "csubj")
+
+
+def w172_site(i, by, kids):
+    """(part, parent verb id, clause head id) when the seam at token i opens a finite 'as if' / 'as though' clause right after
+    its verb; None otherwise. Part 1: the parent's lemma is a complement verb; part 2: any other verb with no clause of any kind
+    between the verb and 'as'. Not 'even as if'; the clause needs a subject of its own; the parent must be a verb or auxiliary."""
+    x, y = by.get(i), by.get(i + 1)
+    if x is None or y is None or (x.form or "").lower() != "as" or (y.form or "").lower() not in ("if", "though"):
+        return None
+    ch = int(y.head) if y.head else 0
+    if ch in (i, i + 1) or (ch in by and (by[ch].deprel or "") in ("mark", "fixed")):
+        ch = int(x.head) if x.head else 0
+    if ch not in by or (by[ch].deprel or "").split(":")[0] != "advcl":
+        return None
+    if not any((by[k].deprel or "").startswith(("nsubj", "csubj", "expl")) for k in kids[ch]):
+        return None
+    par = int(by[ch].head) if by[ch].head else 0
+    if par not in by or par >= i or by[par].upos not in ("VERB", "AUX"):
+        return None
+    prev = [k for k in sorted(by) if k < i and by[k].upos != "PUNCT"]
+    if prev and (by[prev[-1]].form or "").lower() == "even":
+        return None
+    lem_ = (by[par].lemma or "").lower()
+    if lem_ in _W172_COMP and not (
+            lem_ == "look" and any((by[k].deprel or "").split(":")[0] in ("obj", "iobj", "obl", "case", "nmod")
+                                   for k in range(par + 1, i) if k in by and by[k].upos != "PUNCT")):
+        # look takes the clause as its complement only with nothing between ("looked as if", not "looked steadfastly upon him
+        # as if", an adjunct clause: part 2; atu-method's lens, condition 2)
+        return 1, par, ch
+    if any((by[k].deprel or "").split(":")[0] in _W172_CLAUSE for k in range(par + 1, i) if k in by and by[k].upos != "PUNCT"):
+        return None
+    return 2, par, ch
+def w172_would_join(i, by, kids, w1, w2):
+    """The bars' stand-aside test (atu-method, w244: where unsure, no change): an as if / as though seam that is a w172 site AND whose
+    weight can join it - part 1 on a line within the bound, part 2 on a line of W172_WORDS words or fewer, the line being the two
+    sides together (score()'s own test). Past that the old bar's effect (keep the line whole) stands."""
+    st = w172_site(i, by, kids)
+    if st is None:
+        return False
+    ws = [x for x in list(w1) + list(w2) if x.upos != "PUNCT"]
+    if st[0] == 1:
+        return within_bound([x.form for x in ws])
+    return len(ws) <= W172_WORDS
+# SEAM_W171 (w171 (1)(d) and (2)(b), Stan, relayed through atu-method 2026-12-12, m177): a coordinated verb pair of a verb of motion
+# keeps its joined line when the joined line is short - "R <goal phrase> and H" (part 1: the goal phrase on the first verb, H right after
+# 'and') and "R ... and did H" (part 2). A weight (-W171_W, FW-KEEP-CEIL), applied only where the joined line is W171_WORDS words or fewer
+# (w218's 10-word measure); the second member has no subject of its own. The list: the twelve plus fall, bow, rise, creep, stand
+# (appear out). Default off until shipped through edition-flags.json.
+W171 = os.environ.get("SEAM_W171", "0") == "1"
+W171_W = int(os.environ.get("SEAM_W171_W", str(W156_W)))
+W171_WORDS = int(os.environ.get("SEAM_W171_WORDS", "10"))
+W171_TAG = "[w171 (1)(d) / (2)(b)]"
+W171_LOG = set()       # (verse, band, part, first verb, joined line words, "weighed" | "long"): every such seam scored in a run
+_W171_MOTION = {"come", "go", "return", "flee", "enter", "ascend", "depart", "walk", "retreat", "leap", "march", "run",
+                "fall", "bow", "rise", "creep", "stand"}
+_W171_GOAL = {"unto", "to", "into", "before", "toward", "towards", "upon", "onto", "forth"}
+_W171_DIRECTION = {"forth", "back", "away", "thither", "hither", "out", "down", "up", "over", "in"}
+W171_OFF = set()       # reach report only: tests of w171_site ("a" third member, "b" negation, "t" temporal / manner phrase) left off
+
+
+def w171_site(i, by, kids):
+    """(part, first verb id, second verb id) when the seam at token i is the 'and' of a verb of motion's coordinated verb pair
+    with no subject of its own on the second member; None otherwise. Part 1: the second verb stands right after 'and' and the
+    first has a goal phrase (an oblique with unto / to / into / before / toward / upon / onto / forth); part 2: only 'did' between."""
+    x = by.get(i)
+    if x is None or (x.form or "").lower() != "and" or (x.deprel or "") != "cc":
+        return None
+    h = int(x.head) if x.head else 0
+    if h not in by or (by[h].deprel or "") != "conj" or by[h].upos != "VERB" or h <= i:
+        return None
+    r = int(by[h].head) if by[h].head else 0
+    if r not in by or by[r].upos != "VERB" or (by[r].lemma or "").lower() not in _W171_MOTION or r >= i:
+        return None
+    if any((by[c].deprel or "").startswith(("nsubj", "csubj", "expl")) for c in kids[h]):
+        return None
+    # atu-method's atomicity lens (2026-12-12) and the wiki's answer: the case is outside the class Stan ruled, not w244's doubt.
+    # (a) no third verb member: a three-verb chain is a list (FW-LIST-DEFAULT, w223; m147's chain3-held); (b) [ours] the second member
+    # carries no negation of its own - a reading of 'pair' (w240, Quirk 13.48); (t) the phrase before 'and' is goal or direction,
+    # not temporal or manner: a time or manner adjunct of the first verb, alone or beside the goal phrase, is outside the class
+    # (1 Ne 15:30 'ever', Alma 62:21, 3 Ne 19:35). W171_OFF names tests left off, for the reach report only
+    if "a" not in W171_OFF and len(_chain(h, by, kids)[1]) > 2:
+        return None
+    if "b" not in W171_OFF and any((by[c].form or "").lower() in ("not", "never", "no", "nor")
+                                   and (by[c].deprel or "").split(":")[0] in ("advmod", "det", "cc") for c in kids[h]):
+        return None
+    if "t" not in W171_OFF:
+        for c in kids[r]:
+            if not (r < c < i) or c not in by or by[c].upos == "PUNCT":
+                continue
+            dr = (by[c].deprel or "").split(":")[0]
+            if dr in ("advmod", "obl", "nmod", "advcl", "obl:tmod", "nmod:tmod"):
+                goal = (dr == "advmod" and (by[c].form or "").lower() in _W171_DIRECTION) or (dr in ("obl", "nmod") and any(
+                    (by[k].deprel or "") == "case" and (by[k].form or "").lower() in _W171_GOAL for k in kids[c]))
+                if not goal:
+                    return None
+    between = [k for k in range(i + 1, h) if k in by and by[k].upos != "PUNCT"]
+    if not between:
+        if any((by[c].deprel or "").startswith("obl") and any((by[k].deprel or "") == "case" and (by[k].form or "").lower() in _W171_GOAL
+                                                               for k in kids[c]) for c in kids[r]):
+            return 1, r, h
+        return None
+    if len(between) == 1 and (by[between[0]].lemma or "").lower() == "do":
+        return 2, r, h
+    return None
+
+
+def w171_joined_words(r, h, by, kids, span):
+    """The pair's own words as one line: from the first verb's own words (its subject, 'but' / 'yea', auxiliary, an adverb before it)
+    to the end of the second member's own phrase, its clausal dependents ("that they found him not") left for their own line - what
+    the two published lines hold, not the whole line the engine has not yet divided (w218's measure)."""
+    cl = ("advcl", "ccomp", "acl", "parataxis", "conj", "csubj", "mark", "appos")
+
+    def own(x):
+        ids, stack = {x}, [x]
+        while stack:
+            for k in kids[stack.pop()]:
+                if k in by and (by[k].deprel or "").split(":")[0] not in cl:
+                    ids.add(k); stack.append(k)
+        return ids
+    return len([k for k in own(r) | own(h) if by[k].upos != "PUNCT"])
 _W156_DEG = {"so", "such", "sufficient", "enough"}
 
 
@@ -8493,6 +8638,37 @@ def score(v, a, o, b, tys, s, i):
         sc -= W156_W
         why.append(f"{W156_TAG} the result clause joins its degree word ({by[w156_[0]].form} … that) - a weight (-{W156_W}); "
                    f"the line {syl_} syllables, {'within' if syl_ <= W102_SYL else 'past'} the bound")
+    # SEAM_W172 (w172 (1)(b) and (2) narrowed (a), Stan typed 2026-12-12, m177): a finite 'as if' / 'as though' clause right after
+    # its verb takes a join weight - part 1 (the verb takes the clause as its complement: treat, make, appear, look, become,
+    # remain, be ...) the same weight as so ... that (w156 (b), -W156_W, at any length: below the bound no length pressure takes
+    # it, past it it leans); part 2 (any other verb) -W172_W only when the line being cut is W172_WORDS words or fewer
+    st172_ = w172_site(i, by, kids) if W172 else None
+    if st172_ is not None:
+        # the joined line = the line being cut, as it would stand joined (Stan's 'combined (joined) line', m177; atu-method's
+        # lens condition 1): its words, a..b. Not the verb's subtree span, which counted a fronted clause and left the whole
+        # line out of the measure
+        n172_ = len([x for x in v.toks(a, b) if x.upos != "PUNCT"])
+        on172_ = (CURRENT_VERSE, CURRENT_BAND, o) not in W17X_VETO and (st172_[0] == 1 or n172_ <= W172_WORDS)
+        if on172_:
+            W17X_SEEN.add((CURRENT_VERSE, CURRENT_BAND, o, None if st172_[0] == 1 else W172_WORDS))
+        W172_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", st172_[0], by[st172_[1]].form or "", n172_, "weighed" if on172_ else "heavy"))
+        if on172_:
+            sc -= W172_W
+            why.append(f"{W172_TAG} a finite as if / as though clause joins its verb ({by[st172_[1]].form}), part {st172_[0]} - "
+                       f"a weight (-{W172_W}); the line {n172_} words")
+    # SEAM_W171 (w171 (1)(d) / (2)(b)): a verb of motion's coordinated pair joins while the joined line is short (the line being cut,
+    # as it would stand joined: b - a words)
+    st171_ = w171_site(i, by, kids) if W171 else None
+    if st171_ is not None:
+        n171_ = w171_joined_words(st171_[1], st171_[2], by, kids, span)
+        on171_ = (CURRENT_VERSE, CURRENT_BAND, o) not in W17X_VETO and n171_ <= W171_WORDS
+        if on171_:
+            W17X_SEEN.add((CURRENT_VERSE, CURRENT_BAND, o, W171_WORDS))
+        W171_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", st171_[0], by[st171_[1]].form or "", n171_, "weighed" if on171_ else "long"))
+        if on171_:
+            sc -= W171_W
+            why.append(f"{W171_TAG} a verb of motion's pair joins ({by[st171_[1]].form} ... and {by[st171_[2]].form}), part {st171_[0]} - "
+                       f"a weight (-{W171_W}); the line {n171_} words")
     return sc, rank, why
 
 
@@ -10144,7 +10320,7 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             # preserve the words", M119 R5's must-not)
             # (SEAM_W156: the correlative's join weight leans so too - w102 (5); the tag is present only under the switch)
             # (SEAM_OUTER_CONTENT: w87 (b)'s defining lean on a clause-final relative leans so too; tagged only under the switch)
-            key = (0 if any(w.startswith("join-default:") or w.startswith(W156_TAG) or w.startswith(OC_LEAN_TAG)
+            key = (0 if any(w.startswith("join-default:") or w.startswith(W156_TAG) or w.startswith(W172_TAG) or w.startswith(W171_TAG) or w.startswith(OC_LEAN_TAG)
                             for w in why) else 1,) + key
             if OUTER_CONTENT:
                 # SEAM_OUTER_CONTENT: a seam the switch released is the long line's fallback - taken only where the line has
@@ -10193,6 +10369,10 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         and not any(w.startswith(("[w99", "[w87b")) for w in why)   # SEAM_W99 (l.80): the clause-final site is w87 (b)'s seam "in place of S-a"; SEAM_W87B the same
     # SEAM_W156: the S-a default does not take a seam inside a degree correlative - the pair's join weight stands there
     sa_take = sa_take and not any(w.startswith(W156_TAG) for w in why)
+    # SEAM_W172 the same: the as if / as though weight (score) stands against the S-a default, as w156's pair weight does
+    sa_take = sa_take and not any(w.startswith(W172_TAG) for w in why)
+    # SEAM_W171 the same: the motion pair's weight (score) stands against the S-a default
+    sa_take = sa_take and not any(w.startswith(W171_TAG) for w in why)
     if sa_take and (p == 0 or (p is not None and sc + p < THRESHOLD)):
         SA_LOG.add((CURRENT_VERSE, CURRENT_BAND, o))
     if d57 == "take" or sa_take:
@@ -12008,13 +12188,70 @@ def w174_attach(lines, sents, band=None):
     return list(lines[:-2]) + [joined]
 
 
+# w172 / w171 lens fix (atu-method, over-merge lens, 2026-12-12): the weight is judged on the FINAL joined line, not on the recursion
+# span score() sees. A weighed seam is recorded in W17X_SEEN with its cap (None = no length cap); after the layout, simulate() reads the
+# line each such seam sits inside, and where that line is past its cap the seam is vetoed (W17X_VETO) and the verse laid out again -
+# the veto only takes the weight (and w171's m107 stand-aside) off that one seam.
+W17X_SEEN = set()      # (verse, band, alnum offset, cap or None): a seam a weight was applied at in the current layout
+W17X_VETO = set()      # (verse, band, alnum offset): seams whose weight left a final line past its cap
+_M107_O = [None]       # the alnum offset m107_split is testing (read by _m107_site's w171 stand-aside)
+
+
+def _w17x_clean(ln):
+    """a line's words with the punctuation at their ends stripped, so a marker written 'came to pass,' is still the marker"""
+    return [x for x in (re.sub(r"^[^A-Za-z]+|[^A-Za-z]+$", "", w) for w in ln.split()) if x]
+
+
+def _w17x_words(ln):
+    """a line's words, its 'And it came to pass' frame-marker not counted (FW-SIZE-FRAMECOUNT, [ours] carried from m103: 'And it came to pass' is not counted, 'that' is; atu-method's atomicity lens; the wiki closed it 2026-12-12)"""
+    ws = _w17x_clean(ln)
+    return len(ws) - frame_words(ws)
+
+
+def _w17x_settle(lines, sents, band, res):
+    for _round in range(5):
+        out = res[0]
+        starts, acc = [], 0
+        for ln in out:
+            starts.append(acc); acc += len(al(ln))
+        new = set()
+        for (cv, bd, o, cap) in list(W17X_SEEN):
+            if cv != CURRENT_VERSE or bd != band or (cv, bd, o) in W17X_VETO:
+                continue
+            for k, ln in enumerate(out):
+                if starts[k] < o < starts[k] + len(al(ln)):
+                    # the cap in words (marker not counted) AND the outer bound in syllables (35, W102_SYL): the engine's own
+                    # syllable test is off in the shipped flags, so the final-line check carries it (FW-SIZE-OUTER)
+                    if (cap is not None and _w17x_words(ln) > cap) or line_syllables(_w17x_clean(ln)) > W102_SYL:
+                        new.add((cv, bd, o))
+                    break
+        if not new:
+            return res
+        # the layout after the last round is checked like every other; a verse that still holds a vetoable join then is a fault of
+        # the rule, never reported as a result
+        assert _round < 4, f"W17X settle: {CURRENT_VERSE} ({band}) still has a weighed join past its cap after 4 re-layouts"
+        W17X_VETO.update(new)
+        W17X_SEEN.difference_update({e for e in W17X_SEEN if e[0] == CURRENT_VERSE and e[1] == band})
+        _SIM_DEPTH[0] += 1
+        try:
+            res = _simulate_body(lines, sents, band)
+        finally:
+            _SIM_DEPTH[0] -= 1
+    return res
+
+
 def simulate(lines, sents, band):
     """the layout (_simulate_body), and at the outermost call SEAM_W174_AMEN_JOIN's attach of a closing lone Amen"""
+    if _SIM_DEPTH[0] == 0:
+        W17X_SEEN.difference_update({e for e in W17X_SEEN if e[0] == CURRENT_VERSE and e[1] == band})
+        W17X_VETO.difference_update({e for e in W17X_VETO if e[0] == CURRENT_VERSE and e[1] == band})
     _SIM_DEPTH[0] += 1
     try:
         res = _simulate_body(lines, sents, band)
     finally:
         _SIM_DEPTH[0] -= 1
+    if _SIM_DEPTH[0] == 0 and (globals().get("W172") or globals().get("W171")) and W17X_SEEN:
+        res = _w17x_settle(lines, sents, band, res)
     if W174_AMEN and _SIM_DEPTH[0] == 0:
         res = (w174_attach(res[0], sents, band),) + tuple(res[1:])
     return res
@@ -13693,6 +13930,16 @@ def _m107_site(by, kids, span, i, tys):
     compl = lambda m, lim: any((by[c].deprel or "").split(":")[0] in _COMPL and c < lim for c in kids.get(m, []))
     if not (compl(r, lo_h) and compl(h, 10 ** 6)):
         return False
+    # SEAM_W171 (w171 (1)(d) / (2)(b)): a verb of motion's pair with a goal phrase (or 'and did') is no m107 split while its own
+    # words as one line are W171_WORDS or fewer
+    if W171:
+        st_ = w171_site(i, by, kids)
+        if (st_ is not None and w171_joined_words(st_[1], st_[2], by, kids, span) <= W171_WORDS
+                and (CURRENT_VERSE, CURRENT_BAND, _M107_O[0]) not in W17X_VETO):
+            if _M107_O[0] is not None:
+                W17X_SEEN.add((CURRENT_VERSE, CURRENT_BAND, _M107_O[0], W171_WORDS))
+            W171_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", st_[0], by[st_[1]].form or "", 0, "m107 split not taken"))
+            return False
     if CURRENT_VERSE in V2_HELD:
         return False
     # w141 (a) (FW-WT-PAIR, m131 ruled 2026-12-05): inside a purpose / lest / except frame m107 does not act - the size rule
@@ -13814,6 +14061,7 @@ def m107_split(v, out):
             if not (base < o < b) or "S-a" in tys:
                 continue
             by, kids, span = sp._tree(s)
+            _M107_O[0] = o
             if not _m107_site(by, kids, span, i, tys):
                 continue
             if score(v, base, o, b, tys, s, i)[0] is None:
@@ -17332,7 +17580,7 @@ def calibrate_new(get):
                     f"calibration: SEAM_W156 (w170 (2)(c)) - Mosiah 4:24 ({band_}) must keep 'sufficient, that ye remain' ({out_})"
             import copy as _cp
 
-            def w170_long(bk, cv, form, spec, old, new, band_):
+            def w170_long(bk, cv, form, spec, old, new, band_, build_only=False):
                 """the verse with trailing tokens `spec` inserted after the last `form` token (heads: 'A' = that token, 'Nk' =
                 the k-th inserted, an int = an old id) and `old` replaced by `new` in its input line"""
                 lines_, sents_ = get(bk, cv)
@@ -17357,6 +17605,8 @@ def calibrate_new(get):
                     sents2_.append(new_)
                 j_ = next(n for n, x in enumerate(lines_) if old in x)
                 lines_[j_] = lines_[j_].replace(old, new)
+                if build_only:
+                    return lines_, sents2_
                 globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
                 try:
                     return [x.strip() for x in simulate(lines_, sents2_, band_)[0]]
@@ -17422,6 +17672,124 @@ def calibrate_new(get):
             globals()["W156"] = w156_was_
             globals()["CURRENT_VERSE"] = None
         W156_LOG.clear(); W156_FREED.clear()
+    # SEAM_W172 (w172 (1)(b) / (2), m177; the wiki's A / C): the weight must be found where the guards used to bar it, and
+    # real comparisons and real speech frames keep their bars. Must-find: Alma 27:4 "treated / as though" (the comparison bar
+    # read the verse's earlier "so dearly" as a so ... as pair), Alma 22:19's second as though (the earlier "as if" read as a
+    # degree word), 1 Ne 4:23 "spake unto him / as if it had been Laban" (a speech frame with nothing awaited, class C), each
+    # scored weighed (no bar). Must-not: Alma 37:44 "as easy ... / as it was" keeps the comparison bar, 1 Ne 15:12 "I say
+    # unto you, / that the house of Israel" keeps the speech-frame bar (or w121 (b)'s join weight under SEAM_W121)
+    if W172:
+        def w172_scores(bk, cv, before, at):
+            r_ = seam_why(bk, cv, before, at)
+            assert r_, f"calibration: SEAM_W172 - no seam at {bk} {cv} before '{at}'"
+            return r_
+        for bk_, cv_, b_, a_ in (("1nephi", (4, 23), "spake unto him ", "as if it had been Laban"),):
+            r_ = w172_scores(bk_, cv_, b_, a_)
+            # the verse is one short line (10 words): the bars stand aside where the weight can join, and it is weighed
+            assert all(x[0] is not None for x in r_) and any(W172_TAG in w for x in r_ for w in x[2]), \
+                f"calibration: SEAM_W172 must-find - {bk_} {cv_} '/ {a_}' is weighed, not barred ({r_})"
+        # must-not (atu-method, w244: where unsure, no change): where the weight cannot join the seam - the verse as one line is past
+        # the bound (part 1) or past 15 words (part 2) - the old bar's effect stands and the as-if seam is not opened: Alma 27:4
+        # (part 1, comparison bar), Alma 22:19's second clause, 2 Ne 27:13 and Alma 11:36 (speech-frame bar)
+        # Alma 27:4 (atu-method's atomicity lens, 2026-12-12): 'as though' is never the second term of an earlier so ... as
+        # comparison, whatever the bound - the comparison bar stands aside at any length, and the seam is weighed (part 1) and
+        # stays below the split threshold: the ruled result is the single join 'treated / as though'
+        r_ = w172_scores("alma", (27, 4), "treated ", "as though they were angels")
+        assert all(x[0] is not None and x[0] < THRESHOLD and any(W172_TAG in w for w in x[2]) for x in r_), \
+            f"calibration: SEAM_W172 must-find - Alma 27:4 'treated / as though' is weighed below the threshold, not barred ({r_})"
+        for bk_, cv_, b_, a_ in (("alma", (22, 19), "lay as if he were dead, and also Aaron and his brethren standing ", "as though they had been the cause"),
+                                 ("2nephi", (27, 13), "speak ", "as if it were from the dead"),
+                                 ("alma", (11, 36), "I spake ", "as though I had authority")):
+            r_ = w172_scores(bk_, cv_, b_, a_)
+            # the as-though comparison bar no longer applies at any length (Alma 27:4's class), so the seam is barred OR scored below
+            # the split threshold - never opened: the old bar's effect (the as-if seam is not taken) stands
+            assert all(x[0] is None or x[0] < THRESHOLD for x in r_), \
+                f"calibration: SEAM_W172 must-not - {bk_} {cv_} '/ {a_}' is not opened where the weight cannot join it ({r_})"
+        r_ = w172_scores("alma", (37, 44), "", " as it was for our fathers")
+        assert all(x[0] is None and "comparison is cut" in x[2][0] for x in r_), \
+            f"calibration: SEAM_W172 must-not - Alma 37:44 'as easy ... / as it was' keeps the comparison bar ({r_})"
+        r_ = w172_scores("3nephi", (1, 8), "", " as if there were no night")
+        assert all(x[0] is None and "comparison is cut" in x[2][0] for x in r_), \
+            f"calibration: SEAM_W172 must-not - 3 Ne 1:8 'as one day / as if there' (an as ... as pair, no verb site) keeps the bar ({r_})"
+        r_ = w172_scores("1nephi", (15, 12), "I say unto you, ", "that the house of Israel")
+        assert all((x[0] is None and "speech frame is cut" in x[2][0]) or any("w121 (b)" in w for w in x[2]) for x in r_), \
+            f"calibration: SEAM_W172 must-not - 1 Ne 15:12's content clause keeps the speech-frame bar ({r_})"
+        # constructed B (the wiki's class B; the corpus has none): 1 Ne 15:12 with "as if ye were present" set between the
+        # speech verb and its still-awaited content clause - "I say unto you as if ye were present, / that the house of
+        # Israel was compared ...". The speech verb has its ccomp AFTER the seam, so the child test is exercised: the frame's
+        # bar must still hold at the as-if seam (not weighed, not freed), in both bands the as-if stays on the frame's line
+        # (the line-length gate is lifted for these constructed tests - W172_WORDS is set high - so what they exercise is the
+        # exemption's site test and the speech verb's child test, not the length; positive control: the class C speech verses
+        # 2 Ne 27:13 and Alma 11:36 are not barred then, so the hunk's stand-aside is live)
+        w172_words_ = W172_WORDS
+        globals()["W172_WORDS"] = 999
+        try:
+            for bk_, cv_, b_, a_ in (("2nephi", (27, 13), "speak ", "as if it were from the dead"),
+                                     ("alma", (11, 36), "I spake ", "as though I had authority")):
+                r_ = w172_scores(bk_, cv_, b_, a_)
+                assert all(x[0] is not None for x in r_), \
+                    f"calibration: SEAM_W172 positive control - {bk_} {cv_} (class C) is not barred when the length gate is lifted ({r_})"
+        finally:
+            globals()["W172_WORDS"] = w172_words_
+        globals()["W172_WORDS"] = 999
+        b_spec_ = [("as", "SCONJ", "mark", "N5"), ("if", "SCONJ", "mark", "N5"), ("ye", "PRON", "nsubj", "N5"),
+                   ("were", "AUX", "cop", "N5"), ("present", "ADJ", "advcl", 4)]
+        lb_, sb_ = w170_long("1nephi", (15, 12), "you", b_spec_, "unto you,", "unto you as if ye were present,", None, build_only=True)
+        jb_ = " ".join(lb_)
+        globals()["CURRENT_VERSE"] = "1nephi 15:12"
+        vb_ = Verse([jb_], sb_)
+        ob_ = len(al(jb_[:jb_.index("as if ye were present")]))
+        rb_ = [score(vb_, 0, o, len(al(jb_)), ty, s_, i_) for o, ty, s_, i_ in vb_.cands if o == ob_]
+        globals()["CURRENT_VERSE"] = None
+        assert rb_ and all(x[0] is None and "speech frame is cut" in x[2][0] for x in rb_), \
+            f"calibration: SEAM_W172 must-not (constructed B) - an as if between a speech verb and its awaited content keeps the frame bar ({rb_})"
+        # the width of the two bar exemptions (atu-method's lens, condition 5): (i) the as-if seam of a verse whose speech verb
+        # awaits its content is no site; the next seam in the same verse, "present, / that the house of Israel", is no as-if
+        # seam and keeps the frame bar; (ii) the same clause hung on the pronoun "you" (a parent that is no verb: not a site)
+        # keeps the frame bar although nothing is awaited - the exemption's site test must hold, or this fails
+        o2_ = len(al(jb_[:jb_.index("that the house of Israel")]))
+        globals()["CURRENT_VERSE"] = "1nephi 15:12"
+        r2_ = [score(vb_, 0, o, len(al(jb_)), ty, s_, i_) for o, ty, s_, i_ in vb_.cands if o == o2_]
+        globals()["CURRENT_VERSE"] = None
+        assert r2_ and all(x[0] is None and not any(W172_TAG in w for w in x[2]) for x in r2_), \
+            f"calibration: SEAM_W172 must-not - the seam after the as-if clause, 'present, / that the house', is no as-if seam and stays barred ({r2_})"
+        n_spec_ = list(b_spec_); n_spec_[4] = ("present", "ADJ", "advcl", 6)
+        lc_, sc_ = w170_long("1nephi", (15, 12), "you", n_spec_, "unto you,", "unto you as if ye were present,", None, build_only=True)
+        jc_ = " ".join(lc_)
+        globals()["CURRENT_VERSE"] = "1nephi 15:12"
+        vc_ = Verse([jc_], sc_)
+        oc2_ = len(al(jc_[:jc_.index("as if ye were present")]))
+        rc_ = [score(vc_, 0, o, len(al(jc_)), ty, s_, i_) for o, ty, s_, i_ in vc_.cands if o == oc2_]
+        globals()["CURRENT_VERSE"] = None
+        assert rc_ and all(x[0] is None and not any(W172_TAG in w for w in x[2]) for x in rc_), \
+            f"calibration: SEAM_W172 must-not - an as-if clause on a non-verb parent is no site; the frame bar holds ({rc_})"
+        globals()["W172_WORDS"] = w172_words_
+        W172_LOG.clear()
+    # SEAM_W171 (w171 (1)(d) / (2)(b), m177): must-find 1 Ne 22:1 "my brethren came unto me and said unto me" (part 1, nine words as one
+    # line) stands on one line in both bands; must-nots - Alma 62:45 "went forth, / and did declare the word of God with much
+    # power" (the pair's words are past ten) and Hel 5:33 "the voice came, / and did speak unto them marvelous words" keep their
+    # break in both bands
+    if W171:
+        for band_ in BANDS:
+            # must-find (atu-method over-merge lens, 2026-12-12): Alma 5:35 "Yea, come unto me and bring forth works of
+            # righteousness" is ONE line of ten words (oral band), the whole line tested - never a substring of a longer one
+            if band_ == "oral":
+                out_ = fr_run("alma", (5, 35), band_, "W171", True)
+                ln_ = [x for x in out_ if "come unto me" in x]
+                assert len(ln_) == 1 and ln_[0].strip().startswith("Yea, come unto me and bring forth works of righteousness") \
+                    and _w17x_words(ln_[0]) <= W171_WORDS, \
+                    f"calibration: SEAM_W171 must-find - Alma 5:35 ({band_}) is one line of {W171_WORDS} words or fewer ({out_})"
+            # must-not: no line the weight joins is past W171_WORDS - 1 Ne 22:1's pair stays past the bound (the lens's KEEP)
+            out_ = fr_run("1nephi", (22, 1), band_, "W171", True)
+            assert all(_w17x_words(x) <= W171_WORDS for x in out_ if "came unto me and said unto me" in x), \
+                f"calibration: SEAM_W171 must-not - 1 Ne 22:1 ({band_}) is not joined past {W171_WORDS} words ({out_})"
+            out_ = fr_run("alma", (62, 45), band_, "W171", True)
+            assert any(x.startswith("and did declare the word of God") for x in out_), \
+                f"calibration: SEAM_W171 must-not - Alma 62:45 ({band_}) keeps '/ and did declare' ({out_})"
+            out_ = fr_run("helaman", (5, 33), band_, "W171", True)
+            assert any(x.startswith("and did speak unto them") for x in out_), \
+                f"calibration: SEAM_W171 must-not - Hel 5:33 ({band_}) keeps '/ and did speak unto them' ({out_})"
+        W171_LOG.clear()
     # (w155 (a)'s similes: calibrated in calibrate_w147, beside w149 (c)'s join they ride on)
     # SEAM_LINEEND_LONE: the detector fires at each must-find's input break (the 13 published lines of
     # class_size_asyndetic_conj.py part (2), and Hel 2:8 "and how / that", the same class behind a coordinator), and with
