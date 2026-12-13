@@ -30,6 +30,23 @@ def source():
     return out
 
 
+def cache_rebuild(src):
+    """The clean-archive fallback (m179 (a)): read_v0 rebuilds the verse texts from the tracked parse cache when the
+    gitignored folder is absent. While the folder is present, the rebuild must equal it in every verse, or a clean
+    archive would lay out different words. Returns the differing verses; calibrated with a planted change."""
+    sys.path.insert(0, str(REPO / "5-machinery/scripts"))
+    import bofm_generate as g
+    reb = {}
+    for book in g.BOOKFILE:
+        for (c, v), text in g.v0_from_cache(book).items():
+            reb[(norm(book), f"{c}:{v}")] = text
+    diff = lambda a: sorted(k for k in set(a) | set(reb) if a.get(k) != reb.get(k))
+    key = next(k for k in src if k[0] == "jarom")
+    planted = dict(src); planted[key] = planted[key][:-1] + "#"
+    assert diff(planted) == [key], "calibration: a planted one-character change in the source must be the only difference"
+    return diff(src)
+
+
 def merges():
     import json
     m = json.loads((REPO / "data/text-files/v4-editorial/cross-verse-merges.json").read_text(encoding="utf-8"))["merges"]
@@ -153,9 +170,17 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8")
     src = source()
     calibrate(src)
+    if V0.is_dir():
+        rd = cache_rebuild(src)
+        print(f"source: {V0.name} (independent of the parse); the parse-cache rebuild equals it in "
+              f"{len(src) - len(rd)} of {len(src)} verses")
+    else:
+        rd = []
+        print(f"source: {V0.name} absent - FELL BACK to the parse-cache rebuild, which is not independent of the parse")
     folder = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "data/text-files/v5-published"
     n, bad = check(folder, src)
     print(f"{folder}: {n} verses checked, {len(bad)} differ from the source")
+    bad += [(f"{b} {cv}", "parse-cache rebuild differs from v0-bofm-original") for b, cv in rd]
     books = REPO / "books"
     if len(sys.argv) <= 1 and books.exists():
         pages = {norm(f.stem): f.read_text(encoding="utf-8") for f in books.glob("*.html")}
