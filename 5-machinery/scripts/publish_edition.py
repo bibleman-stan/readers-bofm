@@ -223,10 +223,12 @@ def hold_drift(folder, release=False):
             if ln.strip() and not ln.startswith("#"):
                 k, _, why = ln.partition("#")
                 holds[k.strip()] = "UD parse fold, lenses rejected the moved line: " + why.strip()
-    # verses carrying a break from a rule Stan has since withdrawn (w254 withdrew w211 and w214): kept as live until
+    # verses carrying a break from a rule Stan has since withdrawn (w254 withdrew w211 and w214): kept as live until  [m187 TC1: FW-COMPLETE(settings)]
     # they have seen what would rejoin. Released under w258: the stored lines are now the rejoined ones
+    # [m187 TC1: FW-COMPLETE(settings)]
     wd = REPO / "5-machinery/scripts/w254-held.txt"
     if wd.exists() and not release:
+        # [m187 TC1: FW-COMPLETE(settings)]
         holds.update({k.split("#")[0].strip(): "w254 / w258: held at the released lines"
                       for k in wd.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
     # verses the regenerated v4-assembled would move (one-build step 3): held at their published lines until step 4
@@ -452,12 +454,15 @@ def main():
         else:
             print("drift held at v5:", ", ".join(hold_drift(oral, bool(release))) or "none")
         # a ruled step applies after the holds (w250): a hold keeps back unreviewed engine drift, never a ruled change
+        # [m187 TC1: FW-COMPLETE(settings)]
         if shipped.get("SEAM_W214_AICTP_LONG_OPENINGS") == "1" or "SEAM_W214_AICTP_LONG_OPENINGS" in set(
                 json.loads((REPO / "5-machinery/scripts/edition-flags.json").read_text(encoding="utf-8")).get("retired", [])):
+            # [m187 TC1: FW-COMPLETE(settings)]
             w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w214.py"), "--apply-folder", str(oral)],
                                cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
             if w.returncode != 0:
                 print(w.stdout[-2000:], w.stderr[-3000:])
+                # [m187 TC1: FW-COMPLETE(settings)]
                 sys.exit("w214 step failed: nothing written")
             print(w.stdout.strip().splitlines()[-1])
         # m151 (2): after the holds, so a held verse's closing Amen joins too. A retired switch is shipped for good (its
@@ -508,15 +513,18 @@ def main():
                 print(w.stdout[-2000:], w.stderr[-3000:])
                 sys.exit("w212b step failed: nothing written")
             print(w.stdout.strip().splitlines()[-1])
-        # further time settings and absolute clauses in a dated opening, each on its own line (w215): after the holds
+        # further time settings and absolute clauses in a dated opening, each on its own line (w215): after the holds  [m187 TC1: FW-W215]
         if shipped.get("SEAM_W215_STACKED") == "1" or "SEAM_W215_STACKED" in _retired:
+            # [m187 TC1: FW-W215]
             w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w215.py"), "--apply-folder", str(oral)],
                                cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
             if w.returncode != 0:
                 print(w.stdout[-2000:], w.stderr[-3000:])
+                # [m187 TC1: FW-W215]
                 sys.exit("w215 step failed: nothing written")
             print(w.stdout.strip().splitlines()[-1])
         # a break after a long opening "when / after / if" clause (w211): a ruled step, after the holds
+        # [m187 TC1: FW-COMPLETE(settings)]
         if shipped.get("SEAM_W211_OPENING") == "1" or "SEAM_W211_OPENING" in _retired:
             w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w211.py"), "--apply-folder", str(oral)],
                                cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")

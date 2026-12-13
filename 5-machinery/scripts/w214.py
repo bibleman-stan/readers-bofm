@@ -1,3 +1,4 @@
+# [m187 TC1: FW-COMPLETE(settings)]
 """SEAM_W214_AICTP_LONG_OPENINGS (default off; atu-method 4788d6c, FW-W211; Stan's w214). After "it came to pass that":
 (1) a date carrying "of the reign of ..." takes a break after the whole date (its "over the people of ..." included);
 (2) a when / after / if clause of 6+ syllables takes a break before its main clause ("behold" goes with the main clause).
@@ -40,7 +41,7 @@ def sites(sents, syllables):
         for n in range(len(words) - 3):
             if words[n:n + 4] != ["it", "came", "to", "pass"]:
                 continue
-            # w214 says 'after it came to pass': 'that' is optional (atu-method 2026-12-10); 'it shall come to pass' never matches
+            # w214 says 'after it came to pass': 'that' is optional (atu-method 2026-12-10); 'it shall come to pass' never matches  [m187 TC1: FW-COMPLETE(settings)]
             start = n + 4 + (1 if n + 4 < len(words) and words[n + 4] == "that" else 0)
             if start >= len(words):
                 continue
@@ -61,7 +62,7 @@ def sites(sents, syllables):
                     if h not in by:
                         break
                     x = h
-            # w214 covers CLAUSES only (atu-method 2026-12-10): the opening needs its own verb - "after two days" is a phrase
+            # w214 covers CLAUSES only (atu-method 2026-12-10): the opening needs its own verb - "after two days" is a phrase  [m187 TC1: FW-COMPLETE(settings)]
             if clause is not None and not (by[clause].upos in ("VERB", "AUX") or any(
                     (by[c].deprel or "").split(":")[0] in ("nsubj", "cop", "aux", "expl", "csubj") for c in kids.get(clause, []))):
                 continue
@@ -108,6 +109,7 @@ def split_at(line, n):
 
 
 def apply(lines, sents, S, log=None):
+    # [m187 TC1: FW-COMPLETE(settings)]
     """the lines with the w214 breaks added (S is seam_sim: Verse offsets and the syllable counter)"""
     found = sites(sents, S.syllables)
     if not found:
@@ -181,6 +183,7 @@ def _reach(out_path):
         assert not [s for s in sites(g.parse_book(bk_)[cv_], S.syllables) if s[2] != "date of the reign"], \
             f"calibration: {bk_} {cv_} opens with a phrase, not a clause - must not be found"
     assert d83, "calibration: Alma 8:3 'it came to pass in the commencement ... of the reign' (no 'that') must be found"
+    # [m187 TC1: FW-COMPLETE(settings)]
     M = [f"# w214: breaks after \"it came to pass\" (review only; nothing published)", "",
          f"- **{len(changed)} verses** would change: " + ", ".join(f"{k} {v}" for k, v in counts.most_common()) + ".",
          f"- {len(pinned)} pinned verses would also be touched; their pins stay, so they do not change.",
@@ -198,6 +201,7 @@ def _reach(out_path):
 
 
 def _apply_folder(folder):
+    # [m187 TC1: FW-COMPLETE(settings)]
     """publish step (publish_edition, after the pins and the holds; pinned verses are skipped, so Stan's lines win): add
     w214's breaks to every other verse of a laid-out oral folder. A step outside seam_sim so the engine's own frame calibrations are not asked about it."""
     sys.path.insert(0, str(REPO / "5-machinery/scripts"))
@@ -233,6 +237,7 @@ def _apply_folder(folder):
             else:
                 i += 1
         f.write_bytes(nl.join(L).encode("utf-8"))
+    # [m187 TC1: FW-COMPLETE(settings)]
     print(f"w214 applied to {n} verses")
 
 
