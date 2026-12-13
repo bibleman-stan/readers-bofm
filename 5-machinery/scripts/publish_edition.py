@@ -132,6 +132,10 @@ _STORING = {} if "--store-holds" in sys.argv else None
 _HELD = None
 
 
+BOOK_KEYS = {"1nephi", "2nephi", "jacob", "enos", "jarom", "omni", "words-of-mormon", "mosiah", "alma", "helaman", "3nephi",
+             "4nephi", "mormon", "ether", "moroni"}   # the engine's book keys (bofm_generate BOOKFILE)
+
+
 def _restore(folder, key, reason=""):
     """Put verse `key`'s held lines into the laid-out folder (words must be identical)."""
     global _HELD
@@ -246,6 +250,10 @@ def hold_drift(folder, release=False):
     m140 = REPO / "5-machinery/scripts/m140-released.txt"
     m140_rel = {k.strip() for k in m140.read_text(encoding="utf-8").splitlines()
                 if k.strip() and not k.startswith("#")} if m140.exists() else set()
+    # the pin and m140 checks compare keys exactly, so every hold must carry the engine's book key ("words-of-mormon"):
+    # a hold keyed "wordsofmormon 1:7" still restored its verse (_restore normalizes) but would have outranked a pin on it
+    bad = sorted(k for k in holds if k.rsplit(" ", 1)[0] not in BOOK_KEYS)
+    assert not bad, f"holds keyed by a book name the pins and releases do not use: {bad}"
     for key in holds:
         if key in pinned or key in m140_rel:
             continue

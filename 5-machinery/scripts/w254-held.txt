@@ -218,5 +218,5 @@ mosiah 7:2  # w259 release
 mosiah 7:9  # w259 release
 mosiah 8:6  # w259 release
 mosiah 9:10  # w259 release
-wordsofmormon 1:7  # w259 release
+words-of-mormon 1:7  # w259 release
 mosiah 18:7  # w259 gate held it
