@@ -4374,7 +4374,9 @@ def _for_to_infinitive(c, by, kids):
 # SEAM_FRAME_ON_LINE (default off): the parataxis speech-frame bar fires only with the frame verb on the line being cut
 FRAME_ON_LINE = os.environ.get("SEAM_FRAME_ON_LINE", "0") == "1"
 # SEAM_W121 (default off): w121 (b) - indirect speech is a heavy join-default weighed by length, not a bar (FW-BAR-COMP,
-# atu-method 6eec951; Croft-1995 Tables 12 and 17). Speech verbs only: a cognition frame's content clause is not ruled
+# atu-method 6eec951; Croft-1995 Tables 12 and 17). Rebuilt under w313 (2) (b) (framework l.122, atu-method d56263e / 68fa333):
+# the verbs of saying only (W121_SAYING), and only at the content clause's own that / whether; a thought or knowledge verb's
+# content clause stays with its verb at any length (w313 (1) (a)), so its bar stands
 W121 = os.environ.get("SEAM_W121", "0") == "1"
 # SEAM_W143 (default off): w143 (b) (FW-SEAM-SC, atu-method 8aeeebf; atu-nlp-wiki w143 (b), Stan 2026-12-06 "All are
 # approved") - a nonrestrictive appositive noun phrase with no clause of its own joins its host below the outer bound (35
@@ -4840,12 +4842,19 @@ def _w121(verb, wts, indirect=None, w2=None, by=None, kids=None):
     """w121 (b): True (and the join-default recorded once) where a speech frame's content would have been barred AS
     INDIRECT SPEECH - by default, direct_quote's last verdict (DQ_WHY). SEAM_W121_CLAUSELEN: the content clause's length is
     recorded for the join-default rule (w2 / by / kids given by the bar)."""
-    if indirect is None:
-        indirect = DQ_WHY[0] == "indirect"
-    if not W121 or verb is None or wts is None or (verb.lemma or "").lower() not in SPEECH_VERBS:
+    if not W121 or verb is None or wts is None or (verb.lemma or "").lower() not in W121_SAYING:
         return False
+    if indirect is None:
+        # a saying verb outside SPEECH_VERBS (promise, warn …) never met the quote test: the bar read its clause as complement
+        indirect = DQ_WHY[0] == "indirect" if (verb.lemma or "").lower() in SPEECH_VERBS else True
     if not indirect:
         return False                    # a structural refusal (participial / relative frame, filled slot …) keeps its bar
+    # w313 (2) (b), framework l.122 / l.448: a long content clause "may release at its *that* or *whether*" - the seam must open
+    # on that mark. An if-clause, an asked-what (wh-word) and a clause with no complementizer stay with the verb (w313 (1) (a)'s
+    # stay, as for thought verbs), so the bar keeps them
+    w0_ = next((x for x in (w2 or []) if x.upos != "PUNCT"), None)
+    if w0_ is None or (w0_.form or "").lower() not in ("that", "whether") or (w0_.deprel or "") != "mark":
+        return False
     jd_ = f"join-default: indirect speech joins its frame (w121 (b), Croft-1995) ({W121_JD})"
     if not any(w_ == jd_ for _, w_ in wts):
         wts.append((W121_JD, jd_))
@@ -4879,6 +4888,9 @@ def _w121(verb, wts, indirect=None, w2=None, by=None, kids=None):
 # review-held.txt, so publish keeps the published lines, m41) and is scored as an ordinary seam - no [undecided] or review
 # verdict here drives a join against a published break. Every other clausal object keeps its bar (command / cause / suffer
 # that). Read from the tree, never from punctuation; the -ing forms read from the form (the live parse has no morphology)
+# RETIRED: superseded by w313 (1) (a) (framework l.120-121, l.452: "w124 (a)'s release for thought verbs stays withdrawn";
+# atu-method 2026-12-13). A thought or knowledge verb's content clause stays with its verb at any length. The constant stays
+# False and its calibrations run only if it is set True (reach measurement of the withdrawn release)
 W124 = False
 # SEAM_W124_V4 (default off; atu-method gate sec. 30 on the shipped W124, three classes):
 #   W124_CLAUSELEN_NOT_ON_LINE - the content clause is counted on the line the JOIN makes (the span's other seams taken first,
@@ -5015,8 +5027,10 @@ def _w121_oc_first(t, gov, by, kids, i, rels=("ccomp",), marks=("that", "whether
     as SEAM_W124's does - so the release keeps its minimal cut (oc_min: a part within the bound stays whole). With W121's
     weight first the seam was taken as a forced split and its left part split again (Moroni 8:3 'unto God / the Father')."""
     return W121 and W121_CLAUSELEN and OUTER_CONTENT and W135_PAST and oc_content(t, gov, by, kids, i, rels=rels, marks=marks)
-# SEAM_M122_WHOLE (Stan 2026-12-04 on 1 Ne 4:36, "that the Jews might not know concerning our flight into the wilderness, /
-# lest they should pursue us and destroy us."): m122's ceiling is the length of the line the purpose join makes, and the
+# SEAM_M122_WHOLE (grounds: m122's 17-word purpose ceiling, oral band only - the silent band keeps its own line limit - and
+# w141 (a), fw l.236, which names 1 Ne 4:36's 5+2 pair as joining; counting the clause whole is [ours]. Stan's 2026-12-04
+# line on 1 Ne 4:36, "… our flight into the wilderness, / lest they should pursue us and destroy us.", was an instinct, not
+# a ruling - method-decision-log m131): m122's ceiling is the length of the line the purpose join makes, and the
 # join keeps the purpose clause with its main clause - so the clause counts whole. A held layout that breaks INSIDE the
 # purpose clause ("lest they should pursue us / and destroy us") does not shorten the join's line under 17: that layout
 # keeps only part of the clause it claims to keep. Other seams of the span (outside the clause) are still taken first
@@ -7200,6 +7214,15 @@ _DEIXIS = {"i", "me", "my", "mine", "myself", "we", "us", "our", "ours", "thou",
            "your", "yours", "here", "now"}
 SPEECH_VERBS = {"say", "speak", "cry", "answer", "declare", "testify", "tell", "command", "ask", "swear", "pray",
                 "call", "write", "read", "reply", "preach", "prophesy", "exclaim", "proclaim"}
+# SEAM_W121's class (w313 (2) (b), framework l.122, atu-method 68fa333 / atu-nlp-wiki 7c81f0d): the verbs of saying - any verb
+# denoting a speech act (Halliday 2014 p.527; verbal clauses, Tables 7-20 p.514 and 7-23 p.523), asking and commanding included,
+# declare / testify / cry / prophesy for the BoFM. Out: speak (Halliday's "talking" type, Table 5-25 p.305) and read (the reader is
+# not the Sayer: "read that" joins as knowing does). Added: the saying verbs the live parse has with a ccomp (v0-cache,
+# 2026-12-13: promise 10, warn 5, inquire 7, plead 10, request 1, order 1, urge 1, threaten 1, beseech 6, bid 3); report,
+# demand, suggest, offer, entreat and charge have none and are left out. Used by _w121 only: SPEECH_VERBS still decides the
+# speech-frame bar, the quote test and the performative frame, so the default build does not move
+W121_SAYING = (SPEECH_VERBS - {"speak", "read"}) | {"promise", "warn", "inquire", "plead", "request", "order", "urge",
+                                                   "threaten", "beseech", "bid"}
 _QUOTE_OPEN = {"o", "behold", "wo", "woe", "lo", "hear", "hearken", "verily", "yea", "nay", "alas"}
 
 
@@ -7863,11 +7886,14 @@ def _m119_site(h, w2, by, kids):
             and by[gid].upos != "VERB":
         # SEAM_REASON_JD: only a verb takes a particle - a "for" right after a non-verb governor is a reason clause's
         rjd_.append("R1 particle on a non-verb -> site")
-    elif gid and int(op.id) - 1 == gid and not (M119_BECAUSE and (op.form or "").lower() == "because"):
+    elif gid and int(op.id) - 1 == gid and not (M119_BECAUSE and (op.form or "").lower() == "because"
+                                                 and gid in by and by[gid].upos == "VERB"):
         # nothing at all between the governing verb and "for": the verb's own particle ("lest he should look / for that
         # he ought not", Mosiah 8:13; l.61), not a reason clause after a complete one. SEAM_M119_BECAUSE (default off;
         # the over-merge lens on SEAM_W115A, 3 Ne 10:15 "and were slain / because they testified"): "because" is never a
-        # verb's particle, so the test is for "for" alone
+        # verb's particle, so the test is for "for" alone - but only right after a VERB, as REASON_JD reads "for" just
+        # above (atu-method's m190 lens, 2026-12-13: Mormon 4:15's adjective "angry / because", inside a fronted absolute,
+        # is no m119 site - opening it left "the Nephites being angry" alone before its main clause, w254)
         M119_OUT["R1 the verb's particle"] += 1; return False
     if gid and gid > ch:
         M119_OUT["R3 fronted"] += 1; return False
@@ -12844,6 +12870,12 @@ def _address_member_side(side, v):
         extra = [c for c in kids_.get(vk, []) if (by_[c].deprel or "").split(":")[0] in ("appos", "conj")]
         if not extra:
             continue                                   # a single address: l.76 holds
+        # one head, two modifiers: an adjective vocative whose only conjunct is a noun ("ye hardened and ye stiffnecked
+        # people", Hel 13:29 - the parse hangs "people" as conj on "hardened") is ONE member, the adjective sharing the noun;
+        # it is not split between "members" (atu-method's m190 answer, 2026-12-13; the ground is the grammar - m191)
+        if len(extra) == 1 and vt.upos == "ADJ" and by_[extra[0]].upos == "NOUN" \
+                and (by_[extra[0]].deprel or "").split(":")[0] == "conj":
+            continue
         members = [sub_(vk) - set().union(*(sub_(c) for c in extra))] + [sub_(c) for c in extra]
         content = lambda m: {j for j in m if by_[j].upos != "PUNCT" and (by_[j].deprel or "").split(":")[0] != "cc"}
         whole = [m for m in members if content(m) and content(m) <= ids]
@@ -12879,6 +12911,11 @@ def _np_address_side(side, v):
     k, lead = 0, []
     while k < len(side):
         x = side[k]; f = (x.form or "").lower()
+        # an interjection that predicates (Moroni 8:30's "Farewell" over its until-clause) is no opening particle: the line
+        # is then no address line (atu-method's m190 answer, 2026-12-13: "an address-only test that leaves out Farewell")
+        tb_, tk_ = _addr_tree(x, v)
+        if tb_ is not None and _intj_predicates(x, tb_, tk_):
+            break
         if f in _G1_LEAD or x.upos in ("CCONJ", "INTJ") or (f == "for" and int(x.id) == first_word) \
                 or (f == "ye" and lead and lead[-1] == "o"):
             lead.append(f); k += 1
@@ -12990,6 +13027,15 @@ def _addr_phrase_ok(a, by_, kids_):
     return True
 
 
+def _intj_predicates(x, by_, kids_):
+    """An interjection heading its sentence and governing a clause predicates (Moroni 8:30 "Farewell ... until I shall
+    write"; framework l.448: a Farewell can be a complete part) - no address word, no opening particle of an address line.
+    The parse's INTJ tag only: a "behold" the parse makes a VERB root over the next clause is no predicate - Alma 24:11
+    "And now behold, my brethren, since it has been all ..." keeps its address bar."""
+    return (x.deprel or "").split(":")[0] == "root" and x.upos == "INTJ" and any(
+        (by_[c].deprel or "").split(":")[0] in ("advcl", "ccomp", "xcomp", "csubj") for c in kids_.get(int(x.id), []))
+
+
 def _address_like_fix(x, v):
     """_address_like read under SEAM_BAR_ADDRESS_FIX (A): as _address_like, except that an interjection heading its sentence
     and governing a clause predicates (Moroni 8:30 "Farewell ... until I shall write"); the climb stops at a clausal
@@ -13000,10 +13046,7 @@ def _address_like_fix(x, v):
         return _address_like(x, v)
     f = (x.form or "").lower()
     rel = (x.deprel or "").split(":")[0]
-    # (the parse's INTJ tag only: a "behold" the parse makes a VERB root over the next clause is no predicate - Alma 24:11
-    # "And now behold, my brethren, since it has been all ..." keeps its address bar)
-    if rel == "root" and x.upos == "INTJ" and any(
-            (by_[c].deprel or "").split(":")[0] in ("advcl", "ccomp", "xcomp", "csubj") for c in kids_.get(int(x.id), [])):
+    if _intj_predicates(x, by_, kids_):
         return False
     if x.upos in ("CCONJ", "INTJ") or f in LONE_CONJ | {"o", "behold", "yea", "farewell"} or rel == "discourse":
         return True
@@ -13864,28 +13907,35 @@ def _coord_group(h, by, kids):
     explain; "in sorceries, and in idolatry or idleness, and in babblings, and in envyings", Alma 1:32). On a tie the later
     coordinator spans and the earlier nests (Alma 32:19). `[ours]`: the nesting is read off the coordinators alone.
     Otherwise the whole chain (_chain).
-    SEAM_W144 (w144 (a)) replaces the frequency-and-tie reading with nesting by cue (_w144_nest); a mixed chain no cue
-    nests is read whole, so the pair rule does not fire across it, and it goes to review (W144_REVIEW)."""
+    SEAM_W144 (w144 (a)) replaces the frequency-and-tie reading with nesting by cue (_w144_nest), for a mixed chain that
+    carries an "and" (framework l.238); a mixed chain no cue nests goes to review (W144_REVIEW) and keeps the reading above
+    (atu-method's m190 lens, 2026-12-13)."""
     r, chain = _chain(h, by, kids)
     if not W131 or h == r:
         return r, chain
     later = [m for m in chain if m != r]
     words = [_cc_word(m, by, kids) for m in later]
-    if W144 and len({w for w in words if w}) > 1 and h in later:
+    # w144's scope (framework l.238, "When and and or (or nor) mix in one chain"; atu-method's m190 lens on Alma 23:1's
+    # or / or / or / nor): a mixed chain with no "and" is out of w144 and keeps the W131 reading below
+    w144_ = W144 and len({w for w in words if w}) > 1 and "and" in words
+    if w144_ and h in later:
         if not all(words):          # an asyndetic member: no coordinator to nest by - read whole, listed for review
             W144_REVIEW.add((CURRENT_VERSE, "asyndetic", " ".join(by[m].form for m in chain)))
             return r, chain
         cue, nests = _w144_nest(r, chain, by, kids)
         if cue is None:
+            # cue (4): no cue reads the chain - it is listed for review, and the switch leaves it as W131 reads it (atu-method's
+            # m190 lens on Alma 12:1 silent, 2026-12-13: "Leave it to review, not to the switch")
             W144_REVIEW.add((CURRENT_VERSE, "no cue", " ".join(by[m].form for m in chain)))
-            return r, chain
-        W144_LOG.add((CURRENT_VERSE, cue, "; ".join(" / ".join(by[m].form for m in g_) for _l, g_ in sorted(nests.items()))))
-        for lead, grp in nests.items():
-            if h in grp[1:]:
-                return lead, grp
-        nested = {m for grp in nests.values() for m in grp[1:]}
-        return r, [m for m in chain if m not in nested]
-    if not W144 and all(words) and len(set(words)) > 1 and h in later:
+            w144_ = False
+        else:
+            W144_LOG.add((CURRENT_VERSE, cue, "; ".join(" / ".join(by[m].form for m in g_) for _l, g_ in sorted(nests.items()))))
+            for lead, grp in nests.items():
+                if h in grp[1:]:
+                    return lead, grp
+            nested = {m for grp in nests.values() for m in grp[1:]}
+            return r, [m for m in chain if m not in nested]
+    if not w144_ and all(words) and len(set(words)) > 1 and h in later:
         cnt = {w: words.count(w) for w in words}
         top = max(cnt.values())
         major = next(w for w in reversed(words) if cnt[w] == top)
@@ -14013,7 +14063,7 @@ def _w144_nested(m, by, kids, outer=True):
     if r == m and outer and (by[m].deprel or "").startswith("conj"):
         return [x for x in chain if x != m]
     words = [_cc_word(x, by, kids) for x in chain if x != r]
-    if len(chain) >= 3 and all(words) and len(set(words)) > 1:
+    if len(chain) >= 3 and all(words) and len(set(words)) > 1 and "and" in words:   # w144's scope (framework l.238)
         return _w144_nest(r, chain, by, kids)[1].get(m, [m])[1:]
     return []
 
@@ -14945,15 +14995,27 @@ def calibrate_new(get):
             r_ = [score(v_, 0, o, len(al(j_)), ty, s_, i_) for o, ty, s_, i_ in v_.cands if o == o_]
             globals()["CURRENT_VERSE"] = None
             return r_
+        # w313 (2) (b) (framework l.122): a verb of saying's content clause is weighed at its that / whether - Ether 13:20's
+        # second seam (the canon's own case, weighed again under w313) and 2 Ne 9:53 "promised unto us / that our seed" (a
+        # saying verb outside SPEECH_VERBS, added to W121_SAYING)
         for bk_, cv_, before_, at__ in (("ether", (13, 20), "prophesy unto Coriantumr ", "that, if he would repent"),
-                                       ("1nephi", (3, 5), "saying ", "it is a hard thing")):
+                                       ("2nephi", (9, 53), "promised unto us ", "that our seed shall not")):
             r_ = w121_at(bk_, cv_, before_, at__)
             assert r_ and all(x[0] is not None and any("(w121 (b)" in w for w in x[2]) for x in r_), \
                 f"calibration: SEAM_W121 - {bk_} {cv_} '/ {at__}' must be weighed under the indirect-speech join-default ({r_})"
-        # 1 Ne 3:5: a SHORT content clause joins under w121 (b), and its witness (Skousen) joins "saying it is a hard thing …".
-        # The published "saying /" break is the generator's INPUT break, which the engine never re-examines
-        # (UNLICENSED_INPUT_BREAK's mechanism), so W121 weighs the seam (asserted above) but cannot join the line: the join
-        # waits on that class, not on this switch. No layout assertion here (it would test the input, not W121)
+        # must-not (w313's edges, framework l.122 / l.448): no release, so no w121 (b) weight - content with no complementizer
+        # (1 Ne 3:5 "saying / it is a hard thing": it stays with its verb), speak (Halliday's talking type: 1 Ne 4:33 "spake …
+        # / that he need not fear"), read (the reader is not the Sayer: Hel 12:25 "we read / that"), an if-clause after ask
+        # (Moroni 10:4) and an asked-what (Mosiah 26:13 "inquired of the Lord / what he should do"). The published "saying /"
+        # break in 1 Ne 3:5 is the generator's INPUT break (UNLICENSED_INPUT_BREAK's class): no layout assertion here
+        for bk_, cv_, before_, at__ in (("1nephi", (3, 5), "saying ", "it is a hard thing"),
+                                       ("1nephi", (4, 33), "even with an oath, ", "that he need not fear"),
+                                       ("helaman", (12, 25), "But we read ", "that in the great"),
+                                       ("moroni", (10, 4), "in the name of Christ, ", "if these things are not true"),
+                                       ("mosiah", (26, 13), "inquired of the Lord ", "what he should do")):
+            r_ = w121_at(bk_, cv_, before_, at__)
+            assert r_ and not any(any("(w121 (b)" in w for w in x[2]) for x in r_ if x[0] is not None), \
+                f"calibration: SEAM_W121 / w313 - {bk_} {cv_} '/ {at__}' must not be weighed as releasable indirect speech ({r_})"
         # FW-QUOTE mood / address before a42 (the re-weigh gate's item 4): a third-person or narrator frame's direct question
         # or address is a quotation - not weighed as indirect
         for bk_, cv_, before_, at__ in (("alma", (11, 28), "Now Zeezrom said: ", "Is there more than one God?"),
@@ -15006,7 +15068,10 @@ def calibrate_new(get):
                                        ("mosiah", (23, 36), "and his brethren, ", "that if they"),
                                        ("alma", (7, 1), "by my own mouth, seeing ", "that it is the first")):
             r_ = w124_at(bk_, cv_, before_, at__)
-            assert r_ and all(x[0] is None for x in r_), \
+            # under SEAM_W121 a verb of saying's that-clause is weighed by w121 (b) instead (w313 (2) (b): promise, Mosiah
+            # 23:36, joined the class) - never by w124 (a)
+            assert r_ and all(x[0] is None or (W121 and any("(w121 (b)" in w for w in x[2])
+                                               and not any("(w124 (a)" in w for w in x[2])) for x in r_), \
                 f"calibration: SEAM_W124 - {bk_} {cv_} '/ {at__}' must stay barred ({r_})"
         # the length is the content clause's (FW-BAR-COMP: "A short content clause ... joins"): 1 Ne 3:29's 12-word clause
         # joins its frame "Know ye not" in both bands (SEAM_W146_PAIRFIX's must-not asserts the lines; here the reading)
@@ -15548,8 +15613,10 @@ def calibrate_new(get):
         # 1 Ne 7:12 "according to his will, / for the children of men" (27 words / 33 syllables) join, both bands. Hel 16:5
         # "/ to the intent that they might believe" was already joined in the build: it must stay so. Since w163 (a) the
         # content-clause sites with an "a / an" join with no exemption patch (FW-MOT-REF never fires there): flagged w163
-        w148_finds_ = (("mosiah", (18, 10), "as a witness before him that ye have entered",
-                        "being baptized in the name of the lord as a witness before him that ye have entered into a covenant with him"),
+        # Mosiah 18:10 (atu-method 68fa333, w314): w148 (a) + w152 (a) join before "as a witness"; the content-clause seam after
+        # "before him" is left unasserted (w93 review) - the old whole_ reproduced Stan's 12-10 line, which is evidence only
+        w148_finds_ = (("mosiah", (18, 10), "as a witness before him",
+                        "being baptized in the name of the lord as a witness before him"),
                        ("mosiah", (21, 35), "as a witness and a testimony that", None),
                        ("alma", (24, 16), "as a testimony that we have never used them", None),
                        ("alma", (30, 41), "as a testimony that these things are true", None),
@@ -15606,6 +15673,8 @@ def calibrate_new(get):
             raise AssertionError(f"calibration: SEAM_M119_BECAUSE - {bk} {cv} '{prev_form} {word}' not found")
         assert site_("3nephi", (10, 15), "because", "slain"), "calibration: SEAM_M119_BECAUSE - 3 Ne 10:15 must be an m119 site"
         assert not site_("mosiah", (8, 13), "for", "look"), "calibration: SEAM_M119_BECAUSE - Mosiah 8:13 'look / for' is a particle"
+        assert not site_("mormon", (4, 15), "because", "angry"), \
+            "calibration: SEAM_M119_BECAUSE - Mormon 4:15 'angry / because' (an adjective in a fronted absolute) is no m119 site"
     # SEAM_W115C (w115 (c2)): on the parse audit's adjudicated 2 Ne 33:13 (brethren vocative, ends NOUN conj>brethren with its
     # determiners, Farewell INTJ, 'come' advcl>Farewell; applied in memory), 'my beloved brethren, / all those …' splits
     if W115C:
@@ -15780,26 +15849,46 @@ def calibrate_new(get):
         assert c_ == "opener" and n_ == {"king": ["king", "house"]}, f"calibration: SEAM_W144 - Alma 19:19 ({c_}, {n_})"
         # (3) a restatement "or" nests with what it restates: Alma 32:19 (above, by this cue). The detector's measured miss:
         # Alma 12:1 "to explain things beyond, or to unfold the scriptures beyond" shares no content word (its "beyond" is an
-        # adverb, then a preposition), so it has no cue and is read whole - either way the pair rule does not join it (its
-        # second member is past the bound; Skousen splits it)
+        # adverb, then a preposition), so it has no cue: it goes to review and the switch leaves it as W131 reads it
         c_, n_, _x = nest_("alma", (32, 19), "believeth", "or")
         assert c_ == "restatement" and n_ == {"believeth": ["believeth", "hath"]}, f"calibration: SEAM_W144 - Alma 32:19 ({c_}, {n_})"
+        def same_off_(x_):
+            """cue (4): a no-cue chain is read as W131 reads it (the switch leaves it to review)."""
+            by_, kids_, span_, i_ = x_
+            h_ = _unit_head_of(i_, by_, kids_, span_)[0]
+            on_ = _coord_group(h_, by_, kids_)
+            globals()["W144"] = False
+            try:
+                off_ = _coord_group(h_, by_, kids_)
+            finally:
+                globals()["W144"] = True
+            return on_ == off_
         c_, n_, x_ = nest_("alma", (12, 1), "beyond", "or")
-        assert c_ is None and pair_site(*x_) is None, f"calibration: SEAM_W144 - Alma 12:1 ({c_}, {n_})"
+        assert c_ is None and same_off_(x_), f"calibration: SEAM_W144 - Alma 12:1 has no cue and is left to review ({c_}, {n_})"
         # Alma 41:12 by cue (2), the subordinator read before the frame's subject: "to take a thing … and place it …, / or to
         # place it in a state opposite to its nature"
         c_, n_, _x = nest_("alma", (41, 12), "state", "or")
         assert c_ == "opener" and n_ == {"take": ["take", "place"]}, f"calibration: SEAM_W144 - Alma 41:12 ({c_}, {n_})"
-        # (4) no cue: "easily overpower and subject their brethren …, or slay and massacre them" (Alma 49:7) - read whole,
-        # the pair rule silent across it, listed for review
+        # (4) no cue: "easily overpower and subject their brethren …, or slay and massacre them" (Alma 49:7) - listed for
+        # review; the switch leaves the chain as W131 reads it (atu-method's m190 lens, 2026-12-13)
         c_, n_, x_ = nest_("alma", (49, 7), "bondage", "or")
-        assert c_ is None and pair_site(*x_) is None, f"calibration: SEAM_W144 - Alma 49:7 has no cue ({c_}, {n_})"
+        assert c_ is None and same_off_(x_), f"calibration: SEAM_W144 - Alma 49:7 has no cue and is left to review ({c_}, {n_})"
         # the higher pair counts the nested group whole: Alma 32:19's first member at "/ and falleth" is the or-group
         by_, kids_, span_, i_ = at_("alma", (32, 19), "believe", "and")
         h_ = _unit_head_of(i_, by_, kids_, span_)[0]
         r_ = _coord_group(h_, by_, kids_)[0]
         assert [by_[k].form for k in _w144_nested(r_, by_, kids_, False)] == ["hath"], \
             f"calibration: SEAM_W144 - Alma 32:19's first member at '/ and falleth' nests 'hath'"
+        # w144's scope (framework l.238, "When and and or (or nor) mix in one chain"): a mixed chain with no "and" is out of
+        # w144 and keeps the W131 reading - must-not Alma 23:1 "on Ammon, or Aaron, or Omner, or Himni, nor either of their
+        # brethren" (atu-method's m190 lens: the unscoped switch removed a published break there). Not vacuous: the chain
+        # must be an or / nor mix with no "and"
+        by_, kids_, span_, i_ = at_("alma", (23, 1), "ammon", "or")
+        h_ = _unit_head_of(i_, by_, kids_, span_)[0]
+        r_, ch_ = _chain(h_, by_, kids_)
+        ws_ = {_cc_word(m, by_, kids_) for m in ch_ if m != r_}
+        assert {"or", "nor"} <= ws_ and "and" not in ws_, f"calibration: SEAM_W144 scope - Alma 23:1's chain is no or / nor mix ({ws_})"
+        assert same_off_((by_, kids_, span_, i_)), "calibration: SEAM_W144 scope must-not - Alma 23:1's or / nor chain is read as without w144"
     if W146:
         def tok_(bk, cv, form, nth=0):
             """(by, kids, id) of the nth token `form` in the verse."""
@@ -17672,14 +17761,20 @@ def calibrate_new(get):
                     f"calibration: SEAM_W157 - {bk} {cv} ({band}) must keep '{pair_}' on one line within the bound ({out_})"
                 assert all(line_syllables(x.split()) <= W102_SYL for x in out_ if pair_ in x), \
                     f"calibration: SEAM_W157 - {bk} {cv} ({band}): the pair's line is past the bound ({out_})"
-            for bk, cv, not_, but_ in (("helaman", (3, 33), "not into the church of God", "but into the hearts"),
-                                       ("2nephi", (3, 5), "not the Messiah", "but a branch which")):
+            # Hel 3:33's line is no longer past the bound ("/ who professed to belong to the church of God--" now has its own
+            # line; atu-method's m190 answer, 2026-12-13: drop the stale premise there) - it keeps the no-line-on-the-aside test.
+            # Anchored on w157 (b) (the not/but halves one unit, no seam before the aside), not on a pinned line (w314 / m191).
+            # 2 Ne 3:5's "but a branch / which was to be broken off" is cut with the switch off too (base 241c830): a describing-
+            # relative seam, not this switch's, so the test stops at "but a branch" (atu-method 2026-12-13: fw l.55's unit governs
+            # the but seam), and with that relative off the line it is within the bound - neither verse is past it any more
+            for bk, cv, not_, but_, past_ in (("helaman", (3, 33), "not into the church of God", "but into the hearts", False),
+                                              ("2nephi", (3, 5), "not the Messiah", "but a branch", False)):
                 out_ = fr_run(bk, cv, band, "W157", True)
                 hold_ = [x for x in out_ if not_ in x]
-                assert hold_ and line_syllables(hold_[0].split()) > W102_SYL and but_ in hold_[0] \
+                assert hold_ and (not past_ or line_syllables(hold_[0].split()) > W102_SYL) and but_ in hold_[0] \
                     and not any(x.startswith((not_, but_)) for x in out_), \
-                    f"calibration: SEAM_W157 - {bk} {cv} ({band}) is past the bound: w134 (a), no line on the aside ({out_})"
-                if OUTER_ATU:
+                    f"calibration: SEAM_W157 - {bk} {cv} ({band}): w134 (a), no line on the aside (past the bound: {past_}) ({out_})"
+                if OUTER_ATU and past_:
                     assert (f"{bk} {cv[0]}:{cv[1]}", band) in OUTER_REVIEW, \
                         f"calibration: SEAM_W157 - {bk} {cv} ({band}) has no complete-ATU seam past the bound: review"
             for bk, cv in (("alma", (26, 28)), ("2nephi", (3, 11)), ("helaman", (6, 24)), ("helaman", (16, 20)), ("alma", (26, 26))):
@@ -17837,6 +17932,14 @@ def calibrate_new(get):
         }
         for (bk, cv), want_ in GM_KEEP.items():
             got_ = gm_(bk, cv)
+            if M122_WHOLE and (bk, cv) in (("1nephi", (4, 36)), ("alma", (26, 25))):
+                # SEAM_M122_WHOLE: m122's 17-word purpose ceiling (oral band only; the silent band keeps its own line limit)
+                # counts the lest-clause whole, so the oral line splits before "lest"; w141 (a) keeps its pair (fw l.236,
+                # 4:36's 5+2 joins). Counting the clause whole is [ours] (atu-method's m190 answer, 2026-12-13). Alma 26:25
+                # is the same shape (purpose clause + lest-clause, 18 words): the class, not one verse
+                last_ = want_[-1]
+                k_ = last_.index(", lest ") + 1
+                want_ = list(want_[:-1]) + [last_[:k_], last_[k_ + 1:]]
             if FRAME_JOIN:
                 # SEAM_FRAME_JOIN: the gate's lines with every frame-clause break joined (FW-KEEP-JD; Omni 1:26 "and as the
                 # Lord liveth / ye will be saved" is w137 (b)'s oath formula, Mosiah 2:24 "for which if ye do, / he doth
@@ -18794,8 +18897,8 @@ def calibrate_new(get):
         assert w108_cut(6, pl_, {3: [1, 2, 5, 8], 5: [4], 8: [6, 7]}) is None, "calibration: SEAM_W108 planted interrupter"
         pl_[5].deprel = "obl:agent"
         assert w108_cut(6, pl_, {3: [1, 2, 5, 8], 5: [4], 8: [6, 7]}) is not None, "calibration: SEAM_W108 a by-agent parts nothing"
-    # SEAM_M122_WHOLE (Stan 2026-12-04): 1 Ne 4:36 splits before "lest" and keeps the pair; Mosiah 18:32 (Stan's 17-word
-    # join) and 1 Ne 3:25 ("to slay us, / that he might obtain", the 13-word join) come out as without the switch
+    # SEAM_M122_WHOLE (m122 + w141 (a)): 1 Ne 4:36 splits before "lest" in the oral band and keeps the pair; Mosiah 18:32
+    # (the 17-word join) and 1 Ne 3:25 ("to slay us, / that he might obtain", the 13-word join) come out as without the switch
     if M122_WHOLE and M119:
         def mw_run(bk, cv, on):
             globals()["M122_WHOLE"] = on
@@ -19083,6 +19186,11 @@ def calibrate_new(get):
             "calibration: SEAM_G1 must bar Alma 33:21 'O my brethren, /'"
         assert "never stands alone" not in g1_why("moroni", (8, 30), "Farewell, my son", " or shall meet you again"), \
             "calibration: SEAM_G1 must not bar Moroni 8:30 '… until I shall write unto you, / or shall meet you again'"
+        # SEAM_G1_NP: a "Farewell" governing its clause predicates (framework l.448), so "Farewell, my son," is no address-only
+        # line - must-not Moroni 8:30 (atu-method's m190 answer, 2026-12-13; the switch must be right by class, m191)
+        if G1_NP:
+            assert "never stands alone" not in g1_why("moroni", (8, 30), "Farewell, my son", " until I shall write"), \
+                "calibration: SEAM_G1_NP must not read Moroni 8:30 'Farewell, my son, /' as an address-only line"
         # the input's own lone lines join the clause they open: 2 Ne 11:3 "Nevertheless," and Ether 12:29 "O Lord,"
         for bk, cv, lone in (("2nephi", (11, 3), "Nevertheless,"), ("ether", (12, 29), "O Lord,")):
             globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
@@ -19119,7 +19227,9 @@ def calibrate_new(get):
         BA_KEEP = [("1nephi", (22, 14), "O house of Israel, / shall be turned"), ("2nephi", (24, 31), "Howl, O gate; / cry, O city;"),
                    ("2nephi", (27, 1), "lands of the earth, / behold, they will"), ("mosiah", (1, 6), "records are true. / And behold, also"),
                    ("helaman", (9, 21), "O ye fools, / ye uncircumcised of heart, / ye blind, / and ye stiffnecked people, / do ye know"),
-                   ("3nephi", (22, 5), "Holy One of Israel-- / the God of"), ("moroni", (8, 30), "Farewell, my son, / until I shall")]
+                   ("3nephi", (22, 5), "Holy One of Israel-- / the God of")]
+        # (Moroni 8:30 "Farewell, my son, / until I shall" left this list 2026-12-13: it protected an engine line, not a ruling
+        # - m191; G1_NP's own must-not above covers the class)
         BA_UNNAMED = [("2nephi", (27, 1), "of the Gentiles", "and also the Jews"),
                       ("2nephi", (31, 6), "my beloved brethren,", "wherein the Lamb"),
                       ("alma", (40, 3), "of the dead.", "But behold, my son,"),
@@ -19532,6 +19642,24 @@ def calibrate_new(get):
                 hits = [n_ for n_, x in enumerate(ls) if x.startswith(ph)]
                 if r_ == "R5" and hits and hits[0] > 0:
                     jw_ = re.findall(r"[\w'-]+", ls[hits[0] - 1] + " " + ls[hits[0]])
+                    if M122_WHOLE:
+                        # SEAM_M122_WHOLE counts the purpose clause whole (its subtree in the parse), as the engine does:
+                        # the frame's line plus every word of the clause, wherever the layout breaks inside it (Mosiah 2:3)
+                        first_ = ph.split()[0].lower()
+                        for s_ in get(bk, cv)[1]:
+                            by_, kids_, _sp_ = sp._tree(s_)
+                            mk_ = next((k for k in sorted(by_) if (by_[k].form or "").lower() == first_
+                                        and (by_[k].deprel or "") == "mark"
+                                        and " ".join(by_[j].form for j in sorted(by_) if j >= k and by_[j].upos != "PUNCT")
+                                        .startswith(ph)), None)
+                            if mk_ is not None:
+                                sub_, st_ = {int(by_[mk_].head)}, [int(by_[mk_].head)]
+                                while st_:
+                                    for c_ in kids_.get(st_.pop(), []):
+                                        sub_.add(c_); st_.append(c_)
+                                cw_ = sum(1 for j in sub_ if by_[j].upos != "PUNCT")
+                                jw_ = re.findall(r"[\w'-]+", ls[hits[0] - 1]) + ["w"] * cw_
+                                break
                     if len(jw_) - frame_words(jw_) > W57D_PURPOSE_CEIL:
                         hits = []
                 assert not hits, f"calibration: SEAM_M119 {r_} - {bk} {cv} must not open a line on '{ph}' ({ls})"
