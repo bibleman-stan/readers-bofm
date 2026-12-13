@@ -16,7 +16,7 @@ Sources, all fixed by commit:
   193 rows: F 34, D 6, T 50, P 63, S 8, X 32, with a `fw_line` column (the framework line, located when the wiki built the
   list; membership is still matched by ID only, since lines drift). (The 13552e3 list, 189 rows, hashed b60247a1…, is
   superseded.)
-- **Alternates:** atu-nlp-wiki `admin/kind-sort/switch-alternates.md` at c6b1fe4, audited (w58) and corrected. It
+- **Alternates:** switch-alternates.md in atu-nlp-wiki's admin/kind-sort folder at c6b1fe4, audited (w58) and corrected. It
   settles: alternates are stated per subclass, with a pull direction for every T rule; rules that already lean to the
   alternate (FW-W176, FW-W215, FW-W293, FW-OPENING-END under TC1, and the like under the others) are **kept** in the
   alternate, never reversed; FW-COMPLETE is split (the definition D; its application to settings T under TC1; its
@@ -66,7 +66,7 @@ phrase-frame join at seam_sim ~l.8507 tagged w54 only, the w215 step), and a sit
 **Gate:** a claim's alternate may be built only when its inventory has no untagged site. Untagged sites are tagged
 (their reason strings gain the FW ID) in a script-only commit that moves no line, before any gating.
 
-The flag map that feeds it (`flag_tc_map.py`, private reviews folder, run on the c6b1fe4 blob above): 261 flags — 143
+The flag map that feeds it (flag_tc_map.py, in the private reviews folder m185-a1-2026-12-13, run on the c6b1fe4 blob above): 261 flags — 143
 retired, 109 unshipped, 9 shipped; 31 carry a T rule; shipped with a T rule: SEAM_W172 (TC2), SEAM_W176_TWO_FRAMES
 (TC1), SEAM_W215_STACKED (TC1); three flags span two claims (SEAM_REASON_JD_INNER, SEAM_SA_DEFAULT_KEEP,
 SEAM_SHORT_QUOTE_FRAME_JOIN) and are gated per site (§2). Membership is by
@@ -149,7 +149,7 @@ The compare reads the gold-study split labels (w303 / w304):
   vector (all seven values);
 - the w292 wall validator covers the `--keep` folder too. It is not built yet: the gold-study build owes it ("The wall
   validator scans the repo root and the validators folder too, catches v5 readers on the calibration side, and carries
-  its own must-find / must-not", atu-method 2-evidence/gold-study-build-plan-2026-12-13.md l.53). It is ONE validator,
+  its own must-find / must-not", atu-method/2-evidence/gold-study-build-plan-2026-12-13.md l.53). It is ONE validator,
   built once by whichever build comes first, as with the shared off-switch (§5).
 
 ## 7. The guard on the switch (point 7)
@@ -218,7 +218,7 @@ report lists every site that held value decides. No S value is fitted or judged 
 The committed list of moved verse keys **excludes**, and gives as counts only: pinned verses (final-pins.json, 408),
 held-lines (1,797), edition-flags holds (63), Stan's overrides (8), and every `*-held` list the publish reads
 (5-machinery/scripts: 21 `*-held.txt` files and lever2_review/a64-held-for-rules.json). Counts measured 2026-12-13 by
-`count_excl.py` (private reviews folder). No per-verse Skousen or Parry column ever, in any file. The list's writer is
+count_excl.py (in the private reviews folder m185-a1-2026-12-13). No per-verse Skousen or Parry column ever, in any file. The list's writer is
 calibrated: a known pinned verse is left out, and 1 Ne 4:20 (unpinned, unheld) is kept.
 
 ## 14. Nits (point 14)
