@@ -38,6 +38,48 @@ def clause_of(S, lo, hi):
     return " ".join(t["norm"] for t in S[lo - 1:hi] if t["upos"] != "PUNCT")
 
 
+def own_span(S, mark):
+    """the wh-clause's own words (m173 audit, round 2): from the marker through the own dependents of the first VERB (not AUX) at or after the marker;
+    the subtrees of that verb's conj and parataxis children (a following coordinated clause) and everything outside the marker's clause are left out;
+    the matrix predicate is never included. Returns (lo, hi) 1-based, or None when there is no verb after the marker."""
+    m = S[mark - 1]
+    v = next((t for t in S[mark - 1:] if t["upos"] == "VERB"), None)
+    if v is None:
+        return None
+    def sub(root):
+        ids = {root}
+        grew = True
+        while grew:
+            grew = False
+            for c in S:
+                if c["head"] in ids and c["id"] not in ids:
+                    ids.add(c["id"]); grew = True
+        return ids
+    keep = sub(v["id"])
+    for c in S:
+        if c["head"] == v["id"] and c["deprel"] in ("conj", "parataxis"):
+            keep -= sub(c["id"])
+    keep |= sub(m["id"]) - {x["id"] for x in S if x["id"] < m["id"] and x["id"] not in sub(m["id"])}
+    keep = {i for i in keep if i >= m["id"]}
+    return m["id"], max(keep)
+
+
+SPEECH_COG = {"say", "know", "suppose", "think", "believe", "tell", "declare", "ask", "see", "hear", "perceive", "learn", "behold", "find", "understand", "remember"}
+
+
+def embedded(S, mark):
+    """is the marker's own verb a complement clause of a matrix verb? -> (flag text, intended head text)"""
+    m = S[mark - 1]
+    v = S[m["head"] - 1] if m["head"] else None
+    if v is None or v["upos"] not in ("VERB", "AUX"):
+        return "no (the marker's head is not a verb)", None
+    if v["deprel"] in ("ccomp", "xcomp", "csubj") and v["head"]:
+        g = S[v["head"] - 1]
+        kind = "say/know/suppose-type" if (g["lemma"] or "").lower() in SPEECH_COG else "other matrix verb"
+        return f"yes: under '{g['norm']}' ({kind})", v["norm"]
+    return "no", v["norm"]
+
+
 def antecedent(S, lo):
     j = lo - 2
     while j >= 0 and S[j]["upos"] == "PUNCT":
@@ -90,8 +132,11 @@ def main(design):
                 cand = f"acl:relcl on the word before the clause ({up}, not a noun)"
             else:
                 cand = f"acl:relcl on '{ant}'"
-        add(sub, "real", text, clause_of(S, q["lo"], q["hi"]), q["rel_word"], S[q["head"] - 1]["deprel"], cand,
-            {"q": i, "judged": r["judged"], "stan_side": r["stan_side"], "outcome": r["outcome"]})
+        sp_ = own_span(S, q["mark"][0]) if sub == "A" else None
+        cl_ = clause_of(S, sp_[0], sp_[1]) if sp_ else clause_of(S, q["lo"], q["hi"])
+        emb_, eh_ = embedded(S, q["mark"][0])
+        add(sub, "real", text, cl_, q["rel_word"], S[q["head"] - 1]["deprel"], cand,
+            {"q": i, "judged": r["judged"], "stan_side": r["stan_side"], "outcome": r["outcome"], "embedded": emb_, "intended_head": eh_})
         usedtext.add(text)
     nreal = collections.Counter(r["sub"] for r in rows)
     print("real:", dict(nreal), "B without a noun antecedent:", realB_noant)
@@ -124,7 +169,7 @@ def main(design):
         if text in usedtext or len(text.split()) > 60:
             continue
         ant = S[S[ti - 1]["head"] - 1]["norm"]
-        plantB.append(("B", "must-find", text, clause_of(S, a, b), m["norm"], "ccomp", f"acl:relcl on '{ant}'", {"source": "BoM parse acl:relcl on a noun", "label_degraded": True}))
+        plantB.append(("B", "must-find", text, clause_of(S, a, b), m["norm"], "ccomp", f"acl:relcl on '{ant}'", {"source": "BoM parse acl:relcl on a noun", "label_degraded": True, "embedded": embedded(S, m["id"])[0], "intended_head": embedded(S, m["id"])[1]}))
         usedtext.add(text)
         if len(plantB) >= 20:
             break
@@ -148,7 +193,10 @@ def main(design):
                     for c in S:
                         if c["head"] in sub_ids and c["id"] not in sub_ids:
                             sub_ids.add(c["id"]); changed = True
-                a, b = min(sub_ids | {ti}), max(sub_ids)
+                sp_ = own_span(S, ti)
+                if sp_ is None:
+                    continue
+                a, b = sp_
                 if b - a < 3 or b - a > 22:
                     continue
                 text = mk_text(S, a, b, ti)
@@ -170,7 +218,7 @@ def main(design):
             ant, up = antecedent(S, q["lo"])
             mustnotB.append(("B", "must-not", text, clause_of(S, q["lo"], q["hi"]), q["rel_word"], S[q["head"] - 1]["deprel"],
                              f"acl:relcl on the word before the clause ({up}, not a noun)" if ant is None else f"acl:relcl on '{ant}'",
-                             {"source": "cell item, readers and parse agree", "prev_upos": up}))
+                             {"source": "cell item, readers and parse agree", "prev_upos": up, "embedded": embedded(S, q["mark"][0])[0], "intended_head": embedded(S, q["mark"][0])[1]}))
     # constructed verb-before embedded questions (complement, not relative): hand-built, flagged, to bring the must-not set to 20
     cb = [("and he knew not {w} he had sent", "whom"), ("and they could not tell {w} had done it", "who"), ("and I asked {w} of the men had come", "which"),
           ("and he saw {w} the king had chosen", "whom"), ("and the people knew {w} he had spoken", "which"), ("and I desired to know {w} had been slain", "who"),
@@ -180,7 +228,7 @@ def main(design):
     for tmpl, w in cb:
         words = tmpl.format(w=w).split(); mi = words.index(w) + 1
         txt = " ".join(f"[{x}]" if j == mi else x for j, x in enumerate(words, 1))
-        mustnotB.append(("B", "must-not", txt, " ".join(words[mi - 1:]), w, "ccomp", f"acl:relcl on '{words[mi - 2]}'" if False else f"acl:relcl on the word before the clause (VERB, not a noun)", {"source": "hand-built, constructed", "constructed": True}))
+        mustnotB.append(("B", "must-not", txt, " ".join(words[mi - 1:]), w, "ccomp", f"acl:relcl on '{words[mi - 2]}'" if False else f"acl:relcl on the word before the clause (VERB, not a noun)", {"source": "hand-built, constructed", "constructed": True, "embedded": f"yes: under '{words[mi - 2]}' (say/know/suppose-type)", "intended_head": None}))
     print("must-not B pool:", len(mustnotB))
     plantB += mustnotB
     rng.shuffle(plantB)
@@ -222,7 +270,11 @@ def main(design):
     out, keyd = [], {}
     for n, r in enumerate(rows, 1):
         iid = f"a{n:03d}"
-        out.append({"id": iid, "text": r["text"], "clause": r["clause"], "marker": r["marker"], "parse_label": r["parse_label"], "candidate": r["candidate"]})
+        item = {"id": iid, "text": r["text"], "clause": r["clause"], "marker": r["marker"], "parse_label": r["parse_label"], "candidate": r["candidate"]}
+        if r["sub"] == "B":
+            item["embedded"] = r["extra"].get("embedded", "no")
+            item["intended_head"] = r["extra"].get("intended_head")
+        out.append(item)
         keyd[iid] = {"sub": r["sub"], "kind": r["kind"], **r["extra"]}
     d = design / "auditpkg"
     d.mkdir(exist_ok=True)
