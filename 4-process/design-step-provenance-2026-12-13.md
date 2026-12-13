@@ -75,8 +75,8 @@ cannot desynchronise the history from the layout it describes.
 
 ## 4. Output, and identity
 
-A new side file per band, `step-provenance-oral.json` and `step-provenance-silent.json` (verse → entries). Nothing else
-changes. Identity chain against dfa39e8: the band `.txt`, `summary.json`, `split-drops.txt` and `changed-*.json` are
+A new side file per band in the engine's output folder, step-provenance-oral.json and step-provenance-silent.json (verse → entries). Nothing else
+changes. Identity chain against dfa39e8: the band `.txt`, the output folder's summary.json, split-drops.txt and `changed-*.json` are
 byte-identical (seeded, `PYTHONHASHSEED=0`), and `publish_edition --dry-run` shows 0 of 15 books differing from v5. The
 file is private-safe: offsets, step names and FW IDs only, no text. Whether any of it becomes public is TF 1.1's leak
 gate's question, not this design's.
