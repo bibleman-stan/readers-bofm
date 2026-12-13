@@ -33,7 +33,9 @@ SK_DIR = REPO / "data/text-files/v1-skousen-breaks"
 V5_DIR = REPO / "data/text-files/v5-published"
 WH = ("which", "who", "whom", "whose")
 CLAUSE_OWN = ("conj", "parataxis", "advcl")
-FIT = {"alma", "helaman", "ether", "moroni", "4nephi", "omni", "enos", "wordsofmormon"}   # FW-GAUGE's frozen split
+FIT = {"alma", "helaman", "ether", "moroni", "4nephi", "omni", "enos", "words-of-mormon"}   # FW-GAUGE's frozen split
+# keyed as the engine keys books: "wordsofmormon" never matched, so Words of Mormon fell silently into the check half
+assert FIT <= set(ss.g.BOOKFILE), f"FIT names a book the engine does not key: {FIT - set(ss.g.BOOKFILE)}"
 BANDS = [(1, 3), (4, 6), (7, 9), (10, 12), (13, 16), (17, 999)]
 al = ss.al
 

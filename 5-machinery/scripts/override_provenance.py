@@ -65,7 +65,7 @@ def load(commit, path):
 
 BOOKS = r"(1 ?Ne(?:phi)?|2 ?Ne(?:phi)?|3 ?Ne(?:phi)?|4 ?Ne(?:phi)?|Jacob|Enos|Jarom|Omni|Words of Mormon|WoM|Mosiah|Alma|Hel(?:aman)?|Mormon|Morm|Ether|Moro(?:ni)?)"
 FULL = {"1ne": "1nephi", "2ne": "2nephi", "3ne": "3nephi", "4ne": "4nephi", "hel": "helaman", "morm": "mormon",
-        "moro": "moroni", "wom": "wordsofmormon"}
+        "moro": "moroni", "wom": "words-of-mormon", "wordsofmormon": "words-of-mormon"}   # the engine's key
 
 
 def refs(text):
@@ -146,6 +146,7 @@ def calibrate(P):
     assert bucket("365fd33", "alma 12:15") == "stan", "calibration: Alma 12:15 (Stan's hand edit) must be stan"
     assert bucket("6ce127c", "alma 12:15") != "stan", "calibration: 6ce127c names Stan's verses only to exclude them"
     assert refs("Mosiah 2:21, 18:8-10; Alma 11:22") >= {"mosiah 2:21", "mosiah 18:9", "alma 11:22"}, "calibration: refs"
+    assert refs("Words of Mormon 1:5; WoM 1:7") == {"words-of-mormon 1:5", "words-of-mormon 1:7"}, "calibration: refs WoM key"
 
 
 def main():
