@@ -15,6 +15,8 @@ candidate break, i.e. on the clause the break would open:
                    (when / after / before / until / while / then; "in that day / year …",
                    there / thither); (c) a causal or purpose turn from a closed list (because,
                    for, lest, insomuch, wherefore, therefore, thereby; that + may / might).
+                   (c) weighs 0 under w107 D3 (c) (a) until the gold measures it: it is
+                   kept as D3c and does not add to D3.
                    A cue word counts only as a subordinator or clause adverb, never as a
                    preposition or the expletive "there". Temporal "since" (wiki c5dc643) is not
                    graded: the parse cannot tell it from causal "since", which never counts.
@@ -311,7 +313,11 @@ def grade(t, by, pos, offsets, lines_before, reg):
         (x.deprel or "").split(":")[0] == "obl" and (x.form or "").lower() in TIME_NOUNS and int(x.id) < int(t.id) for x in ks))
     aux = {(x.form or "").lower() for x in ks if (x.deprel or "").startswith("aux")}
     c = int(bool(ow & CAUSE) or ("that" in ow and bool(aux & {"may", "might", "mayest", "mightest"})))
-    D["D3"] = min(3, a + b + c)
+    # w107 D3 (c) (a) (wiki 56a1bff; atu-method f7677fe): a causal or purpose marker weighs 0 as a
+    # discontinuity until the gold measures it. (c) is still read and kept as D3c, so the
+    # calibration can show it fires; it no longer adds to D3.
+    D["D3"] = min(3, a + b)
+    D["D3c"] = c
     # parallel member - D4, wiki c5dc643: a match needs the same FUNCTION (complement "that" is not
     # purpose "that"; sentence-opening "For" is not reason "for"); two adverbial clauses match only
     # if they are the same kind; a coordinated pair is never its own parallel (m37 (c))
@@ -442,6 +448,16 @@ def calibrate():
         lines = g.verse_atu_lines(text, sents)
     res, reg, _ = analyse(text, sents, lines)
     assert any(r["matrix"] for r in res), "calibration: Mosiah 17:5 has no break at all"
+    # w107 D3 (c) (a): the cue is still read (D3c fires at 1 Ne 1:16 "for he hath written", so the
+    # zero is not blind) and adds nothing to D3 there
+    with contextlib.redirect_stderr(io.StringIO()):
+        sents = g.parse_book("1nephi")[(1, 16)]
+        text = g.read_v0("1nephi")[(1, 16)]
+        lines = g.verse_atu_lines(text, sents)
+    at = al(text).index(al("for he hath written"))
+    hit = [r for r in analyse(text, sents, lines, "1nephi", (1, 16))[0] if r["pos"] == at]
+    assert hit and hit[0]["D"]["D3c"] == 1 and hit[0]["D"]["D3"] == 0, \
+        f"calibration: 1 Ne 1:16 'for he hath written' D3c/D3 = {hit and hit[0]['D']}, expected 1/0"
     # expletive "there" (atu-nlp-wiki d097453): presenting a participant scores, stating existence
     # never does, and a participant with "be" goes to review
     for book, cv, noun, want in (("1nephi", (1, 4), "prophets", ("score",)),
