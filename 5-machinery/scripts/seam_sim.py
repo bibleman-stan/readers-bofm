@@ -3008,14 +3008,18 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         # term, not the adjective's own complement (FW-BAR-CORREL, w156 (b); CGEL pp.967, 969: an "indirect complement",
         # licensed by the degree word, not by the adjective) - so here the bar stands aside wherever W156's pair test finds a
         # so / such degree word on the adjective governing that "that", and the pair's weight (W156_W) decides. A bare
-        # adjective's complement ("sure / that", "glad that") keeps the bar; sufficient / enough keep w162 (b)'s bar (score).
+        # adjective's complement ("sure / that", "glad that") keeps the bar; sufficient / enough stand aside the same way
+        # (w170 (2)(c), Stan 2026-12-12: a weight, no longer w162 (b)'s bar).
         # Within the outer bound only, for now: past it the bar's verdict stands - Ether 14:21 (40 syllables) would move its
         # forced split from "/ and so long had been the scene" to "/ that the whole face", because the parse hangs the
         # result clause on the first conjunct "so great" rather than on "so long" (a lever-2 parse item; with the clause on
         # "long" the seam before "and so long" lies outside the pair and stays the neutral one). Raised to atu-method
         w156a_ = w156_straddle(i, by, kids) if W156 else None
-        if w156a_ and w156a_[1] == int(t.id) and (by[w156a_[0]].form or "").lower() in ("so", "such") \
-                and by[w156a_[1]].head and int(by[w156a_[1]].head) == int(gov.id) and within_bound([x.form for x in w1 + w2]):
+        # sufficient / enough (w170 (2)(c): "divides only past the bound"): at any length - the within-bound limit above is
+        # the so / such parse caveat (Ether 14:21's conjunct), which no sufficient / enough site carries
+        if w156a_ and w156a_[1] == int(t.id) and by[w156a_[1]].head and int(by[w156a_[1]].head) == int(gov.id) \
+                and ((by[w156a_[0]].form or "").lower() in ("sufficient", "enough")
+                     or ((by[w156a_[0]].form or "").lower() in ("so", "such") and within_bound([x.form for x in w1 + w2]))):
             W156_ADJ_ASIDE.add((CURRENT_VERSE or "", CURRENT_BAND or "", f"{by[w156a_[0]].form} {gov.form} / that"))
         else:
             return "[grammar] an adjective is cut from its complement (desirous to know)"
@@ -3407,8 +3411,10 @@ PSEUDO_W = THRESHOLD
 #      (3) past the bound the seam is open where outer_open finds both parts closed (w134 (a)), and the weight leans against
 #          it there: it yields to a neutral open seam (FW-SIZE-OUTER, w102 (5), "a seam a weight leans against yields to a
 #          neutral one"), as a join-default does.
-#      sufficient / enough … that is no weight: w162 (b) (Stan 2026-12-06, "sufficent that/enough that feel unbreakable to
-#      me"; FW-BAR-CORREL) keeps the comparison bar on it at any length, within the bound and past it (score).
+#      sufficient / enough … that takes the same weight: w170 (2)(c) (Stan 2026-12-12) reverses w162 (b)'s bar (Stan
+#      2026-12-06, "sufficent that/enough that feel unbreakable to me"); score() no longer bars it, and grammar_bar's
+#      adjective-complement bar stands aside for it as for so / such (at any length, so a line past the bound can divide
+#      before the that-clause; so / such stay within-bound only, the Ether 14:21 parse caveat).
 #      The within-bound exemption from the 25-word proxy stays until the bound is reconciled (atu-method). The other
 #      correlative pairs (so many … as, better … than) keep the bar.
 W156 = True
@@ -8480,15 +8486,10 @@ def score(v, a, o, b, tys, s, i):
     w156_ = w156_straddle(i, by, kids) if W156 else None
     if w156_:
         syl_ = line_syllables([x.form for x in v.toks(a, b) if x.upos != "PUNCT"])
-        bar_ = (by[w156_[0]].form or "").lower() in ("sufficient", "enough")
         W156_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", f"{by[w156_[0]].form} … / {' '.join(x.form for x in w2[:4])}",
-                      ("bar, " if bar_ else "") + ("below" if syl_ <= W102_SYL else "past")))
-        if bar_:
-            # w162 (b) (Stan 2026-12-06: "sufficent that/enough that feel unbreakable to me"; FW-BAR-CORREL): sufficient /
-            # enough … that keeps the comparison bar at any length, within the bound and past it; only so / such … that
-            # is the weight
-            return None, 0, ["[grammar FW-BAR-CORREL, w162 (b)] sufficient / enough is never cut from its that-clause "
-                             "(have sufficient, / that ye remain)"]
+                      "below" if syl_ <= W102_SYL else "past"))
+        # w170 (2)(c) (Stan, typed 2026-12-12; reverses w162 (b)'s bar, "sufficent that/enough that feel unbreakable to me"):
+        # sufficient / enough … that takes so … that's weight (w156 (b)) - the same -W156_W as so / such, no bar at any length
         sc -= W156_W
         why.append(f"{W156_TAG} the result clause joins its degree word ({by[w156_[0]].form} … that) - a weight (-{W156_W}); "
                    f"the line {syl_} syllables, {'within' if syl_ <= W102_SYL else 'past'} the bound")
@@ -17319,14 +17320,71 @@ def calibrate_new(get):
             avg_ = RANK["S-a"] + 1 - W156_W
             assert all(avg_ + BANDS[b_][-1][1] >= THRESHOLD for b_ in BANDS), \
                 f"calibration: SEAM_W156 (FW-KEEP-CEIL) - W156_W={W156_W} acts as a bar: no length within the bound overcomes it"
-            # Mosiah 4:24 (w154 (a), w162 (b): "sufficent that/enough that feel unbreakable to me", Stan 2026-12-06): the pair is
-            # barred at any length, so the engine keeps "have sufficient, that ye remain from day to day" on one line in both
-            # bands, though its line holding the pair runs past the bound (the break before "I mean" is barred by the
-            # speech-frame bar, W115 unbuilt; the verse is pinned to Stan's line anyway)
+            # Mosiah 4:24 (w154 (a); w170 (2)(c), Stan 2026-12-12, reversing w162 (b)'s bar): sufficient / enough … that is a
+            # weight now, and the real line "have sufficient, that ye remain from day to day" is within the bound, so the engine
+            # still keeps it on one line in both bands (the verse is pinned to Stan's line anyway). The weight is not a bar:
+            # must-find, a constructed pair past the bound (the verse's first line lengthened by a trailing prepositional chain,
+            # 44 syllables; the same for Ether 12:26's "is sufficient for the meek, that", an adjective's complement) divides
+            # before the that-clause, in both bands; Alma 5:6's adverb "sufficiently retained … that" is no degree pair
             for band_ in BANDS:
                 out_ = fr_run("mosiah", (4, 24), band_, "W156", True)
                 assert any("have sufficient, that ye remain from day to day" in x for x in out_), \
-                    f"calibration: SEAM_W156 (w162 (b)) - Mosiah 4:24 ({band_}) must keep 'sufficient, that ye remain' ({out_})"
+                    f"calibration: SEAM_W156 (w170 (2)(c)) - Mosiah 4:24 ({band_}) must keep 'sufficient, that ye remain' ({out_})"
+            import copy as _cp
+
+            def w170_long(bk, cv, form, spec, old, new, band_):
+                """the verse with trailing tokens `spec` inserted after the last `form` token (heads: 'A' = that token, 'Nk' =
+                the k-th inserted, an int = an old id) and `old` replaced by `new` in its input line"""
+                lines_, sents_ = get(bk, cv)
+                lines_ = list(lines_); sents2_ = []
+                for s_ in sents_:
+                    hit_ = [int(t.id) for t in s_ if (t.form or "") == form]
+                    if not hit_:
+                        sents2_.append(s_); continue
+                    aft_, n_ = hit_[-1], len(spec)
+
+                    def nid_(h):
+                        return aft_ if h == "A" else aft_ + int(h[1:]) if isinstance(h, str) else (h if h <= aft_ else h + n_)
+                    new_ = []
+                    for t in s_:
+                        t2 = _cp.copy(t); t2.id = int(t.id) + (n_ if int(t.id) > aft_ else 0)
+                        t2.head = nid_(int(t.head)) if t.head not in (None, 0, "0") else t.head
+                        new_.append(t2)
+                        if int(t.id) == aft_:
+                            for k_, (f_, u_, d_, h_) in enumerate(spec, 1):
+                                x_ = _cp.copy(t); x_.id = aft_ + k_; x_.form = f_; x_.lemma = f_.lower(); x_.upos = u_
+                                x_.deprel = d_; x_.head = nid_(h_); new_.append(x_)
+                    sents2_.append(new_)
+                j_ = next(n for n, x in enumerate(lines_) if old in x)
+                lines_[j_] = lines_[j_].replace(old, new)
+                globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+                try:
+                    return [x.strip() for x in simulate(lines_, sents2_, band_)[0]]
+                finally:
+                    globals()["CURRENT_VERSE"] = None
+            pp_ = [("in", "ADP", "case", "N3"), ("the", "DET", "det", "N3"), ("days", "NOUN", "obl", "A"), ("of", "ADP", "case", "N6"),
+                   ("your", "PRON", "nmod:poss", "N6"), ("poverty", "NOUN", "nmod", "N3"), ("and", "CCONJ", "cc", "N10"),
+                   ("in", "ADP", "case", "N10"), ("the", "DET", "det", "N10"), ("hour", "NOUN", "conj", "N3"),
+                   ("of", "ADP", "case", "N13"), ("your", "PRON", "nmod:poss", "N13"), ("sorrow", "NOUN", "nmod", "N10")]
+            for band_ in BANDS:
+                lines_, sents_ = get("mosiah", (4, 24))
+                rem_ = next(int(t.id) for s_ in sents_ for t in s_ if (t.form or "") == "remain")
+                pa_ = [(f_, u_, d_, (rem_ if h_ == "A" else h_)) for f_, u_, d_, h_ in pp_]
+                out_ = w170_long("mosiah", (4, 24), "day", pa_, "from day to day;",
+                                 "from day to day in the days of your poverty and in the hour of your sorrow;", band_)
+                assert any(x.startswith("that ye remain from day to day in the days") for x in out_) and not any(
+                    "have sufficient, that ye" in x for x in out_), \
+                    f"calibration: SEAM_W156 (w170 (2)(c)) must-find - a sufficient pair past the bound ({band_}) divides before 'that' ({out_})"
+                lines_, sents_ = get("ether", (12, 26))
+                wk_ = next(int(t.id) for s_ in sents_ for t in s_ if (t.form or "") == "weakness")
+                pb_ = [(f_, u_, d_, (wk_ if h_ == "A" else h_)) for f_, u_, d_, h_ in pp_]
+                pb_[2] = ("days", "NOUN", "nmod", wk_)
+                out_ = w170_long("ether", (12, 26), "weakness", pb_, "weakness;",
+                                 "weakness in the days of your poverty and in the hour of your sorrow;", band_)
+                assert any(x.startswith("that they shall take no advantage") for x in out_), \
+                    f"calibration: SEAM_W156 (w170 (2)(c)) must-find - 'is sufficient for the meek, / that' past the bound ({band_}) divides ({out_})"
+            h_, by_, kids_, sp_, i_ = unit_at("alma", (5, 6), "that he has delivered")
+            assert not w156_straddle(i_, by_, kids_), "calibration: SEAM_W156 (w170 (2)(c)) must-not - Alma 5:6 'sufficiently' is no degree pair"
             # must-not: a so … that past the bound still opens where both parts close (w134 (a)) - Ether 14:21's 40-syllable
             # line "so great and lasting had been the war, / and so long had been the scene of bloodshed and carnage, that …"
             for band_ in BANDS:
