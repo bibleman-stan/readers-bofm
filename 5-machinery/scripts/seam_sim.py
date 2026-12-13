@@ -5268,11 +5268,28 @@ def w87b_shape(i, by, kids, span, require_name=True):
     return None
 
 
+def _w178a_outside(g, by, kids):
+    """w178 (a)'s wording (framework l.143) past w87b_shape's tests: the relative's head noun g is NOT 'a singular name
+    outside a prepositional or of-phrase' - g, walked up through appos / flat / compound to its nominal head, is an nmod /
+    obl or has a case word (3 Ne 20:13 'the knowledge of the Lord their God, / who'), or g heads a coordination of names
+    (Alma 31:6 'Amulek and Zeezrom, / who'). A relative on the LAST conjunct stands on one name (Alma 63:17 'and also
+    Shiblon, / who was his son')."""
+    r_ = lambda x: (by[x].deprel or "").split(":")[0]
+    n = g
+    while r_(n) in ("appos", "flat", "compound") and by[n].head and int(by[n].head) in by:
+        n = int(by[n].head)
+    if r_(n) in ("nmod", "obl") or any(r_(c) == "case" for c in kids.get(n, [])):
+        return True
+    return any(r_(c) == "conj" and by[c].upos in ("PROPN", "NOUN") for c in kids.get(g, []))
+
+
 def w87b_site(i, by, kids, span):
     """the relative head when the seam before token i is W87B's: a short (<= W87B_MAX words) which / who relative on a
-    singular name that ends its clause"""
+    singular name that ends its clause, the name outside a prepositional or of-phrase (w178 (a)'s wording, l.143)"""
     r = w87b_shape(i, by, kids, span)
-    return r[0] if r and r[1] <= W87B_MAX and r[2] and r[3] else None
+    if not (r and r[1] <= W87B_MAX and r[2] and r[3]):
+        return None
+    return None if _w178a_outside(int(by[r[0]].head), by, kids) else r[0]
 
 
 # SEAM_W96 (atu-nlp-wiki w96, audited 8876928 / 94073c3; framework l.100): a finite that-clause on a noun that the w93
@@ -18202,6 +18219,25 @@ def calibrate_new(get):
             for band in BANDS:
                 assert w99_run(bk, cv, True, band) == w99_run(bk, cv, False, band), f"calibration: SEAM_W99 must leave {bk} {cv} ({band})"
         globals()["CURRENT_VERSE"] = None
+    # w87b_site holds w178 (a)'s wording (framework l.143; atu-method 2026-12-13), whatever W87B is: the canon's 'Not reached'
+    # 3 Ne 20:13 and Alma 31:6 keep w87b_shape's match but are no site; Alma 63:17 and 1 Ne 10:11 are
+    def _w178a_at(bk, cv, phrase):
+        lines_, sents_ = get(bk, cv)
+        j_ = " ".join(lines_)
+        v_ = Verse([j_], sents_)
+        o_ = len(al(j_[:j_.index(phrase)]))
+        for s_ in sents_:
+            t_ = next((x for x in s_ if id(x) in v_.off and v_.off[id(x)] == o_ and x.upos != "PUNCT"), None)
+            if t_ is not None:
+                by_, kids_, span_ = sp._tree(s_)
+                return w87b_shape(int(t_.id), by_, kids_, span_), w87b_site(int(t_.id), by_, kids_, span_)
+        raise AssertionError(f"calibration: w178 (a) wording - {bk} {cv} '{phrase}' not found")
+    for bk_, cv_, ph_ in (("3nephi", (20, 13), "who hath redeemed them"), ("alma", (31, 6), "who were at Melek")):
+        shp_, site_ = _w178a_at(bk_, cv_, ph_)
+        assert shp_ is not None and shp_[1] <= W87B_MAX and shp_[2] and shp_[3] and site_ is None, \
+            f"calibration: w178 (a) wording - {bk_} {cv_} '{ph_}' must match w87b_shape and be no w87b_site ({shp_}, {site_})"
+    for bk_, cv_, ph_ in (("alma", (63, 17), "who was his son"), ("1nephi", (10, 11), "who should come")):
+        assert _w178a_at(bk_, cv_, ph_)[1] is not None, f"calibration: w178 (a) wording - {bk_} {cv_} '{ph_}' must be a w87b_site"
     # SEAM_W87B (w87 (b) calibrated on Skousen in the <= 4-word band): asserted on the engine's own output, pins not applied
     if W87B:
         def w87b_run(bk, cv, on, band="oral"):
