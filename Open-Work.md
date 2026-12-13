@@ -9,6 +9,22 @@ say which commit.
 
 Last checked against the repo: 2026-12-02.
 
+## How this lane works since m190 (2026-12-13; relayed through atu-method, d95c49b)
+
+Stan, typed in atu-method's session: *"i want to see IT largely/mostly doing things moving the website forward toward
+cleaner/better breaks"*; atu-method and the wiki do *"more heavy-lifting on also getting the theory/scholarship/mechanisms
+lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section "The ship list".
+
+- **Order of work:** by what moves the published breaks. First the shipped switches whose flags m147 (4) still owes
+  retirement (SEAM_COP_OUTSIDE, SEAM_FJ_VETO_FRAME_ONLY, SEAM_W172, SEAM_W176_TWO_FRAMES); then the ruled switches still
+  off, in atu-method's ranked order.
+- **atu-method prepares each ship:** its reach (oral and silent, from an export of a commit named here), the line from
+  ruling to framework to source, and the gauge. Do not re-measure what its list carries. This lane runs the identity
+  chain, takes the ship to the gate with Stan's typed OK, and deploys.
+- **No separate tasks for changes that move nothing on the site** (audit grades, labels, dead branches): they ride in
+  the next ship commit.
+- Confirmations and counts atu-method can make from an export go to atu-method, not here.
+
 ## Before Stan judges the w37 simulation (`5-machinery/scripts/seam_sim.py`)
 
 1. ~~m90 backward containment is not in the simulation~~ — **built** (`bc_fails`, `SEAM_BC=1`,

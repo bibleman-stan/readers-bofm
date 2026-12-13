@@ -26,8 +26,8 @@ candidate break, i.e. on the clause the break would open:
                    own parallel. Weight 0 in narrative summation, 2 in a heightened passage.
   D5 marker        opens with the corpus's registry token - BoFM: yea, or rather
   (atu-nlp-wiki c5dc643 / the step-3 grounding audit of 2026-12-01)
-  D6 continuity    -1: no subject of its own (zero anaphora), or a pronoun subject that
-                   repeats the first side's subject
+  D6 continuity    -1: a conjunct with no subject of its own (zero anaphora). A pronoun subject
+                   that repeats the first side's subject no longer scores (w107 (D6), 2026-12-13)
   D7 same event    semantic - never graded here; review only
 
 Register (m47 features, per verse): HEIGHTENED if any of - second person / a vocative; a run
@@ -345,12 +345,10 @@ def grade(t, by, pos, offsets, lines_before, reg):
     # _MARKER_REGISTRY); even + clause and behold are decided by the clause rules, not here
     w2 = [(x.form or "").lower() for x in words_after[:2]]
     D["D5"] = int(fw in MARKERS or w2 == ["or", "rather"])
-    fs = None
-    h = by.get(int(t.head)) if t.head else None
-    if h is not None:
-        fs = next((x for x in kids(h, by) if (x.deprel or "").split(":")[0] == "nsubj"), None)
-    cont = (not subj and rel == "conj") or (subj and fs is not None and subj[0].upos == "PRON"
-                                             and (subj[0].form or "").lower() == (fs.form or "").lower())
+    # w107 (D6) (Stan 2026-12-13, wiki decision log): the -1 tail sign is kept only for a conjunct verb that continues
+    # the previous verb's subject by zero anaphora; the repeated-pronoun branch is dropped (it scored "and I make it",
+    # "therefore I make", "because thou art" alike)
+    cont = not subj and rel == "conj"
     D["D6"] = -1 if cont else 0
     return D
 
@@ -458,6 +456,17 @@ def calibrate():
     hit = [r for r in analyse(text, sents, lines, "1nephi", (1, 16))[0] if r["pos"] == at]
     assert hit and hit[0]["D"]["D3c"] == 1 and hit[0]["D"]["D3"] == 0, \
         f"calibration: 1 Ne 1:16 'for he hath written' D3c/D3 = {hit and hit[0]['D']}, expected 1/0"
+    # w107 (D6): a zero-anaphora conjunct keeps -1 (1 Ne 1:6 "and dwelt upon a rock"); a repeated-pronoun conjunct
+    # scores 0 (1 Ne 1:3 "and I make it according to my knowledge")
+    for cv, phrase, want in (((1, 6), "and dwelt upon a rock", -1), ((1, 3), "and I make it according to my knowledge", 0)):
+        with contextlib.redirect_stderr(io.StringIO()):
+            sents = g.parse_book("1nephi")[cv]
+            text = g.read_v0("1nephi")[cv]
+            lines = g.verse_atu_lines(text, sents)
+        at = al(text).index(al(phrase))
+        hit = [r for r in analyse(text, sents, lines, "1nephi", cv)[0] if r["pos"] == at]
+        assert hit and hit[0]["D"]["D6"] == want, \
+            f"calibration: w107 (D6) 1 Ne {cv[0]}:{cv[1]} '{phrase}' D6 = {hit and hit[0]['D']}, expected {want}"
     # expletive "there" (atu-nlp-wiki d097453): presenting a participant scores, stating existence
     # never does, and a participant with "be" goes to review
     for book, cv, noun, want in (("1nephi", (1, 4), "prophets", ("score",)),
