@@ -93,7 +93,18 @@ the shipped switches) - verse count, and every move / removal checked against th
 move is residue, to atu-method); (b) a short committed line-diff doc for Stan, both bands, before / after; (c) on his OK,
 apply to v0-cache as its own commit, then ship the live-text change as an increment. Runs alongside the SA batch.
 
-**m128 / m129: lever-2 C6 (relative clauses) + C7 (participle clauses) trial on PPCEME - ruled yes, never started.**
+**Correction, 2026-12-13 (atu-method, from its 2-evidence/c5c6a-bom-run-results-and-slice-protocol-2026-12-12.md; checked
+against this repo's private run folder reviews/c5c6a-bom-design-2026-12-12):** the two entries below were stale. C5 and C6a
+both RAN on the Book of Mormon on 2026-12-12 (m168), with the audit pair on every both-differ item; Stan judged the C6a
+blind slice (m169 / m170): reader side 92 of 100, Wilson lower 85.0%, control not void; the m173 round-2 survivors (A 65,
+B 18) are in the private silver correction log (silver-correction-log-complement-wh-2026-12-12.json, label only, not
+applied). What is still open in lever 2: **C7** (m129, trial only, PPCEME IP-PPL / RRC, under m115's gate; atu-method
+builds it in the measurement lane, m189 (a)); the relative-that class brief (atu-method writes it); C5's optional judging
+sitting (not taken, not scheduled). Ledger: C6_C7_TRIAL_NOT_STARTED now means C7 only; C5_NOT_BUILT is closed (run
+2026-12-12; nothing from it is applied to the live parse).
+
+**m128 / m129: lever-2 C6 (relative clauses) + C7 (participle clauses) trial on PPCEME - ruled yes; C6a ran on the Book
+of Mormon 2026-12-12 (above); C7 never started (ledger LEVER2_C6_C7_TRIAL_NOT_STARTED, C7 only).**
 C6 (m128, Stan: *"Let's do the relative clause trial"*): what kind a *which / who / that* clause is and which node it
 hangs on, scored on PPCEME release 4 (CP-REL, CP-REL-SPE, CP-FRL, CP-CLF, CP-THT). C7 (m129): whether an *-ing* clause
 describes a noun or adds a circumstance (IP-PPL, RRC). About 100 runs each, trial only; a Book of Mormon run needs its
@@ -101,7 +112,8 @@ own approval after a pass. Owed first: the trial design to atu-method - m115's q
 Stanza's own call always offered), the label-to-option map, the held-out split, calibration items, run count, gate
 numbers. **No runs until atu-method has read the design.**
 
-**m112: lever-2 C5 "purpose or complement?" - ruled (a), never built (ledger LEVER2_C5_NOT_BUILT).** Trailing
+**m112: lever-2 C5 "purpose or complement?" - ruled (a); RAN on the Book of Mormon 2026-12-12 (correction above;
+ledger LEVER2_C5_NOT_BUILT is closed). Nothing from it is applied; the optional judging sitting is not taken.** Trailing
 to-infinitives and *that … may / might* clauses, tested on the AV + Tyndale held-out set; `lever2_trial.py` has C1 and C2
 only, and `purpose_eval.py` (d643946) measures Stanza's own call, not C5. It is the clearance SEAM_W57D waits on (w77).
 Folded into the C6 + C7 trial design (same m115 format, its own gate numbers).
