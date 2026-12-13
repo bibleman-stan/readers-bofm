@@ -26,7 +26,8 @@ def that_offsets(lines, head):
     return out
 
 
-BOOKNAME = {"1 Nephi": "1nephi", "2 Nephi": "2nephi", "3 Nephi": "3nephi", "4 Nephi": "4nephi", "Words of Mormon": "wordsofmormon"}
+BOOKNAME = {"1 Nephi": "1nephi", "2 Nephi": "2nephi", "3 Nephi": "3nephi", "4 Nephi": "4nephi", "Words of Mormon": "words-of-mormon"}
+assert set(BOOKNAME.values()) <= set(g.BOOKFILE), "BOOKNAME names a book the engine does not key"   # engine keys: "words-of-mormon"
 
 
 def clause_starts(review_input):
