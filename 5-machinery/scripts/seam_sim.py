@@ -169,7 +169,6 @@ if V3_SUPPLEMENT.exists() and os.environ.get("SEAM_V3", "1") == "1":
 A27 = os.environ.get("SEAM_A27", "0") == "1"   # a27 fronted-if join-default LIFTED by a72 (b) (Stan 2026-12-03, "a72 - b"); 1 = the old join-default
 D4_LOG = []
 D4_CAL_BAD = ("alma", (2, 17))   # the D4 known non-case: "contend with the Nephites / with great strength"                      # the D4 sister matches, counted for the run summary
-GROUND_OLD = os.environ.get("SEAM_GROUND_OLD", "0") == "1"   # A/B only: w47/w50 before the grounding audit (1dc31e0)   # m101 applied (f0ac7f9); on once its calibration gate passes (calibrate_new)
 POSITIVE_SIGNS = ("(D3a)", "(D3b", "(D4", "(D5)")   # the only signs that split a join-default site (§2 step 3)
 OLD_BARS = os.environ.get("SEAM_OLD_BARS", "0") == "1"
 BC = os.environ.get("SEAM_BC", "1") == "1"                  # m90 backward containment guard
@@ -2374,7 +2373,7 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         if hd is not None and (x.deprel or "") == "cc" and id(x) in ids1 and id(hd) in ids2 \
                 and not any((by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids.get(int(hd.id), [])) \
                 and not (FRONT_NOT_ASIDE and _fronted_not_aside(x, hd, w1, w2, by, kids)):
-            return "[ruling] a coordinator is cut from its member by an aside (and also, …, / to assemble)"
+            return "[grammar FW-BAR-LINEEND] a coordinator is cut from its member by an aside (and also, …, / to assemble)"
     if lastw.upos == "PART" and last == "to" and lastw.head and int(lastw.head) >= i:
         return "[grammar] the line ends on the infinitive 'to'"
     if last in SUBORDINATING_END:
@@ -2407,7 +2406,7 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             return "[grammar] a subordinate clause is cut after its subject (save it / were)"
     # a postposed "also" that ends its clause ("…the Lamanites also") is not stranded (m91 rev 3)
     if lastw.upos == "CCONJ" or (last in STRANDED_END and not (last == "also" and lastw.head and int(lastw.head) < i)):
-        return "[ruling] a stranded coordinator or focusing word at the line's end (seam.md veto list)"
+        return "[grammar FW-BAR-LINEEND] a stranded coordinator or focusing word at the line's end"
     # SEAM_G2 (framework l.25, l.66): a relative, infinitive or complement clause on a NOUN is never S-a - read from the
     # words, because the parse often hangs it on a verb (advcl / parataxis: "the power / to baptize", 3 Ne 12:1; "a
     # witness … / that I am God", 2 Ne 29:8; "many things / which we know not", Hel 16:20). It is a seam (S-c) only when
@@ -2448,7 +2447,7 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # ("so great / were their afflictions that", Mosiah 24:10)
     if G6 and len(w1) >= 2 and (w1[-2].form or "").lower() in ("so", "such", "as") and w1[-1].upos in ("ADJ", "ADV") \
             and w2[0].upos in ("AUX", "VERB"):
-        return "[grammar l.63, G6] a fronted degree head is cut from its inverted clause (so great / were)"
+        return "[grammar FW-BAR-CORREL, G6] a fronted degree head is cut from its inverted clause (so great / were)"
     # atu-method m91 rev 3: a relative or interrogative word cannot end a line when its clause is to
     # come ("Christ, whom / he has prepared"; "what / have you")
     if last in ("which", "whom", "whose", "what", "who") and lastw.head and int(lastw.head) >= i:
@@ -2468,7 +2467,7 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             and not ((lastw.lemma or "").lower() in ("father", "mother")
                      and any((by[k].deprel or "") == "nmod:poss" for k in kids.get(int(lastw.id), []))):
         TITLE_NAME_REACH.add((CURRENT_VERSE, f"{lastw.form} / {w2[0].form}"))
-        return "[grammar l.28] a title or noun is cut from the bare name that restricts it (the prophet / Samuel)"
+        return "[grammar FW-SEAM-SC: restrictive apposition, w79] a title or noun is cut from the bare name that restricts it (the prophet / Samuel)"
     # SEAM_INV_COP (framework l.60: never "separate an auxiliary or copula from its verb, even across the subject";
     # atu-method 2026-12-04 from 1 Ne 2:1 "and said unto him: Blessed / art thou Lehi"): a fronted predicate is not cut
     # from its inverted copula - the line ends on the predicate and the next opens on that predicate's own copula
@@ -2476,7 +2475,7 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # "art" as the copula of "Lehi"). The line ends on an adjective or past participle; the next opens on a form of
     # "be" and its subject. A noun-final line ("… the souls of men / is the thing", Alma 40:9) is no fronted predicate
     if INV_COP and _inv_cop(lastw, w2):
-        return "[grammar l.60] a fronted predicate is cut from its inverted copula (Blessed / art thou)"
+        return "[grammar FW-BAR-AUX] a fronted predicate is cut from its inverted copula (Blessed / art thou)"
     # SEAM_DO_AS (Stan 2026-12-04 on 1 Ne 2:3 "wherefore he did / as the Lord commanded him."; rebuilt on atu-nlp-wiki's
     # AUDITED grading, seam.md fn s87-s89, s92): an active, objectless main-verb "do" is not cut from the as-clause that
     # completes it. CLAUDE'S ANALYSIS on l.61's own definition (a verb with its required complement; Quirk §15.22 p.1074,
@@ -2502,7 +2501,9 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             or (_bp() and lastw.upos == "PRON" and (lastw.deprel or "").startswith(("vocative", "dislocated")))) and (
             len(w1) < 2 or (w1[-2].form or "").lower() in ("and", "but", "or", "yea", "now", "for")
             or w1[-2].upos in ("CCONJ", "PUNCT", "INTJ")):
-        return "[grammar] a bare pronoun is left at the line's end before its verb (And this / he said)"
+        # m185 (2) C: the subject case is m105's ruled bar (FW-RBAR-SUBJ); the fronted object is FW-BAR-COMP (m104)
+        return ("[grammar FW-BAR-COMP, m104]" if (lastw.deprel or "").startswith("obj") else "[ruling m105]") \
+            + " a bare pronoun is left at the line's end before its verb (And this / he said)"
     # SEAM_M119 R4 (Alma 32:25 "for I verily / believe"): a bare pronoun subject followed only by adverbs on its verb is
     # still a bare subject left at the line's end (l.26). Behind M119, so the shipped output does not move without it
     if M119 and _bp() and len(w1) >= 2 and lastw.upos == "ADV" and lastw.head and int(lastw.head) >= i:
@@ -2514,7 +2515,7 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
                 k_ == 0 or (w1[k_ - 1].form or "").lower() in ("and", "but", "or", "yea", "now", "for")
                 or w1[k_ - 1].upos in ("CCONJ", "PUNCT", "INTJ", "SCONJ")):
             M119_OUT["R4 bare pronoun + adverb barred"] += 1
-            return "[grammar] a bare pronoun is left at the line's end before its verb, past an adverb (for I verily / believe)"
+            return "[ruling m105] a bare pronoun is left at the line's end before its verb, past an adverb (for I verily / believe)"
     # SEAM_BARE_PRON, m117 (framework l.26): a subject with only a bare name in apposition never ends a line - "I, Nephi,
     # / did make" (1 Ne 16:23), "my father, Lehi, / also found" (1 Ne 5:14); a pronoun with a bare name is a bare
     # pronoun subject. The name has no word of its own, so it is no aside with content to resume after (m105)
@@ -2569,11 +2570,9 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             return "[undecided] save/except + a noun and a finite verb: an exception clause or phrase? (w50, listed)"
         # grounding audit (atu-nlp-wiki 1dc31e0, framework f0e91e1): a save / except PHRASE after an
         # absolute head is not split and is LISTED for review, not barred
-        if GROUND_OLD:
-            return "[grammar] an exception phrase is cut from its absolute head (none … / save the meek; w50)"
         return "[undecided] a save / except phrase after an absolute head (none … / save the meek; w50 as re-grounded, listed)"
     # the hard bar stays only for "but" + a phrase after an absolute head ("none … / but the Lord")
-    if not GROUND_OLD and first2 == "but" and any((x.form or "").lower() in ABSOLUTE for x in wide1) and len(w2) > 1 \
+    if first2 == "but" and any((x.form or "").lower() in ABSOLUTE for x in wide1) and len(w2) > 1 \
             and (w2[1].form or "").lower() not in ("it", "ye", "he", "she", "they", "we", "i", "thou", "there", "behold") \
             and not any(x.upos in ("VERB", "AUX") for x in w2[1:6]):
         return "[grammar] an exception phrase is cut from its absolute head (none … / but the Lord; w50)"
@@ -2604,8 +2603,6 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         return "[grammar] a comparison is cut from its second term (so many … / as)"
     if first2 in ("when", "where", "whither", "whence") and w1[-1].upos in ("NOUN", "PROPN"):
         # grounding audit (1dc31e0): Quirk §17.24 gives ", where …" as non-defining too - review (m41)
-        if GROUND_OLD:
-            return "[grammar] a relative when / where defines the noun before it (a day / when)"
         return "[undecided] a when / where relative may define or describe its noun (w47 as re-grounded; v3)"
     verbs = [x for x in w1 if x.upos == "VERB"]
     if verbs and (verbs[-1].lemma or "").lower() in ("call", "name") and not any(
@@ -2689,7 +2686,7 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
                 and bar_boundary_clause(w1, w2, by, kids, i, "shared auxiliary"):
             pass
         else:
-            return "[grammar] a bare verb is cut from the auxiliary it shares (live / and move)"
+            return "[ruling m37 (c), FW-RBAR-SHAREDAUX] a bare verb is cut from the auxiliary it shares (live / and move)"
     # Stan on 1 Ne 1:6 (atu-method approved; l.61, l.201 valency): "and he saw / and heard much" - a transitive
     # first conjunct with no object of its own, coordinated with a verb whose object follows, shares that object
     # (right-node coordination); the parse hangs "much" on "heard" alone. Transitivity is read from the corpus
@@ -2719,7 +2716,7 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # and first", 4 Ne 1:6: two numbered phrases)
     if NUM_BAR and w1 and len(w2) > 1 and w1[-1].upos == "NUM" and (w2[0].form or "").lower() == "and" \
             and (w2[1].upos == "NUM" or (w2[1].upos == "ADJ" and re.search(r"(th|first|second|third)$", (w2[1].form or "").lower()))):
-        return "[grammar] a number is cut inside itself (twenty / and four)"
+        return "[grammar FW-BAR-NP] a number is cut inside itself (twenty / and four)"
     # a perception verb and its participle complement are one clause (1 Ne 11:24: "I beheld … going forth")
     if gov is not None and (gov.lemma or "").lower() in PERCEPTION \
             and rel in ("xcomp", "advcl", "acl") and (t.form or "").lower().endswith("ing") and int(gov.id) < i \
@@ -2774,7 +2771,9 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     if gov is not None and nonfinite and not free and rel in ("advcl", "xcomp", "ccomp", "csubj") and int(gov.id) < i and all(
             by[j].upos in ("PART", "ADP", "SCONJ", "PUNCT") or (by[j].deprel or "") in ("compound:prt", "mark")
             for j in range(int(gov.id) + 1, i) if j in by):
-        return "[grammar] a verb is cut from the verb it governs (brought to pass, go about spreading)"
+        if rel == "advcl" and any((by[k].form or "").lower() == "to" and (by[k].deprel or "") == "mark" for k in kids[int(t.id)]):
+            return "[ruling w259, FW-PURPOSE-TO] a to-phrase of purpose stays with its verb (brought before him / to be judged)"
+        return "[grammar FW-BAR-COMP] a verb is cut from the verb it governs (brought to pass, go about spreading)"
     # The "to" branch is only for verbs that take an object plus an infinitive complement (OBJ_CONTROL,
     # [ours]); after any other verb a "to" infinitive is purpose, an S-a seam ("gather themselves
     # together / to teach the people", Mosiah 18:25; atu-nlp-wiki sweep 210840a)
@@ -3100,13 +3099,11 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         # that / those / such points ahead to the clause
         # w75 group B (SEAM_HEAD_WEIGHT): w47 names only that / those / such - "these" and "same" go - and an [ours]
         # cue is a weight, not a bar
-        heads = ("those", "that", "such") if HEAD_WEIGHT else ("those", "that", "these", "such")
-        dets = ("that", "those", "such") if HEAD_WEIGHT else ("that", "those", "such", "same", "these")
+        heads = ("those", "that", "such")
+        dets = ("that", "those", "such")
         if (gov.form or "").lower() in heads or any(
                 (by[k].form or "").lower() in dets and (by[k].deprel or "") == "det"
                 for k in kids[int(gov.id)]):
-            if not HEAD_WEIGHT:
-                return "[ours] a head led by that / those / such is defined by its clause (w47)"
             wts.append((-2, "[ours w47] a head led by that / those / such: defined by its clause (-2)"))
         if ck in IDENTIFIED:
             # SEAM_OUTER_CONTENT (b): past the bound a defining relative ending its clause is w87 (b)'s seam, the lean kept
@@ -3119,7 +3116,7 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             definite = gov.upos == "PROPN" or any(
                 (by[k].form or "").lower() in ("the", "this", "that", "these", "those") or (by[k].deprel or "") == "nmod:poss"
                 for k in kids[int(gov.id)] if (by[k].deprel or "").split(":")[0] in ("det", "nmod"))
-            if not definite and ck not in DESCRIBED and not GROUND_OLD:
+            if not definite and ck not in DESCRIBED:
                 return "[undecided] a perfective participle on an indefinite head may define or describe (w47 as re-grounded; v3)"
             amplified = True; wts.append((0, "[w47 (ii)] a perfective participle describes (definite head)"))
         elif ck in DESCRIBED:
@@ -3130,8 +3127,6 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     if "relcl" in (t.deprel or "") and gov is not None and not amplified:
         if any((by[k].lemma or "").lower() == "it" and (by[k].deprel or "").startswith(("nsubj", "expl")) for k in kids[int(gov.id)])                 and any((by[k].deprel or "") == "cop" for k in kids[int(gov.id)]):
             return "[grammar] a cleft (it is X that) is one statement"
-        if first2 in ("when", "where", "whither", "whence") and GROUND_OLD:
-            return "[grammar] a relative when / where defines its noun (a day / when)"
         if first2 in ("when", "where", "whither", "whence") and clause_key(by, kids, int(t.id)) not in DESCRIBED:
             return "[undecided] a when / where relative may define or describe its noun (w47 as re-grounded; v3)"
         if not oc_rel and not _named(gov, by, kids, i) and clause_key(by, kids, int(t.id)) not in DESCRIBED:
@@ -5079,13 +5074,13 @@ def at1_bar(i, by, kids, span):
                         continue
                     if rc == "ccomp" and any(r_(m) == "advmod" and (by[m].form or "").lower() in ("insomuch", "so") for m in kids.get(V, [])):
                         continue                      # the parse hangs "insomuch" on the verb and the that-clause as its ccomp (1 Ne 18:12)
-                    return f"[grammar l.75] a verb is cut from its {rc} still to come (and they granted / unto those robbers … lands)"
+                    return f"[grammar FW-BAR-COMP] a verb is cut from its {rc} still to come (and they granted / unto those robbers … lands)"
                 if rc == "obl" and lem in OBL_PREP and sub_lo(c) >= first and not any(
                         r_(x) in ("nsubj", "cop", "expl") for x in kids.get(c, [])) and any(
                         r_(m) == "case" and (by[m].form or "").lower() in OBL_PREP[lem] for m in kids.get(c, [])):
-                    return "[grammar l.75] a verb is cut from its obligatory prepositional complement (confer … / upon the son of Helaman)"
+                    return "[grammar FW-BAR-COMP] a verb is cut from its obligatory prepositional complement (confer … / upon the son of Helaman)"
     if BAR_CPREP and (by[last].form or "").lower() in CPREP_FIRST and (by[first].form or "").lower() in CPREP_FIRST[(by[last].form or "").lower()]:
-        return "[grammar l.73] a complex preposition is never cut (previous / to the time)"
+        return "[grammar FW-BAR-LINEEND] a complex preposition is never cut (previous / to the time)"
     if BAR_NAME and by[first].upos == "PROPN" and r_(first) in ("appos", "flat") and by[first].head and int(by[first].head) in by:
         g_ = int(by[first].head)
         heads = [g_] + [c for c in kids.get(g_, []) if r_(c) == "conj" and c < first]
@@ -5099,7 +5094,7 @@ def at1_bar(i, by, kids, span):
                        for k in range(max(heads) + 1, first) if k in by)
         has_conj = any((by[c].deprel or "").split(":")[0] == "conj" for c in kids.get(first, []))
         if has_det and not kin and not indicator and adjacent and not has_conj and all(by[h_].upos in ("NOUN", "PROPN") for h_ in heads):
-            return "[grammar l.35] a name after a determiner or possessive + common noun is restrictive (the river / Sidon)"
+            return "[grammar FW-SEAM-SC: restrictive apposition, w79] a name after a determiner or possessive + common noun is restrictive (the river / Sidon)"
     if BAR_SHNAME:
         for C2 in by:
             if r_(C2) != "conj" or not by[C2].head or int(by[C2].head) not in by:
@@ -5109,7 +5104,7 @@ def at1_bar(i, by, kids, span):
             if not (C1 < first <= C2) or by[C1].upos != "NOUN" or by[C2].upos != "NOUN":
                 continue
             if any(by[n_].upos == "PROPN" and r_(n_) in ("appos", "flat", "nmod") and n_ > C2 for n_ in kids.get(C1, [])):
-                return "[grammar l.79] a name the two members share is never cut between them (the land, / or the city, Bountiful)"
+                return "[grammar FW-BAR-NP] a name the two members share is never cut between them (the land, / or the city, Bountiful)"
     return None
 
 
@@ -7898,7 +7893,7 @@ def score(v, a, o, b, tys, s, i):
         for side in (w1, w2):
             if side and (all(_addr_word(x, v) for x in side) or (G1_NP and _np_address_side(side, v))) \
                     and not _whole_sentence(side, v) and not (W115C and _address_member_side(side, v)):
-                return None, 0, ["[ruling l.76] an address, interjection or conjunct never stands alone (And now my brethren, / if ye)"]
+                return None, 0, ["[ruling FW-RBAR-LONE] an address, interjection or conjunct never stands alone (And now my brethren, / if ye)"]
         # SEAM_BAR_ADDRESS_FIX (B): the address keeps its line - never cut from the clause it opens, never heading a line
         # in mid-clause (FW-ADDRESS)
         if BAR_ADDRESS_FIX:
@@ -7954,7 +7949,7 @@ def score(v, a, o, b, tys, s, i):
                 (x.deprel or "").split(":")[0] in ("discourse", "vocative")
             intj = lambda x: x.upos == "INTJ" or (x.deprel or "").split(":")[0] in ("discourse", "vocative")
             if all(fn(x) for x in side) or (any(intj(x) for x in side) and all(fn(x) or x.upos == "ADV" for x in side)):
-                return None, 0, ["[l.76] an interjection, address or bare function word stands alone"]
+                return None, 0, ["[ruling FW-RBAR-LONE] an interjection, address or bare function word stands alone"]
             if all(fn(x) or x.upos in ("ADV", "VERB") for x in side):
                 LONE_LOG.add((CURRENT_VERSE, " ".join(x.form for x in side)))
     h, by, kids, span = _unit_head(s, i)
@@ -8075,9 +8070,9 @@ def score(v, a, o, b, tys, s, i):
                     if not G4:
                         SUBJECT_BAR_ALL_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
                                                  f"{by[k].form} … / {by[i].form if i in by else '?'}"))
-                        return None, 0, ["[ruling m105, l.26: SEAM_SUBJECT_BAR_ALL] a subject never ends a line alone "
+                        return None, 0, ["[ruling m105, FW-RBAR-SUBJ: SEAM_SUBJECT_BAR_ALL] a subject never ends a line alone "
                                          "(Amalickiah and his brethren / were)"]
-                    return None, 0, ["[ruling l.26, G4] a subject never ends a line alone (Amalickiah and his brethren / were)"]
+                    return None, 0, ["[ruling m40, FW-RBAR-SUBJ, G4] a subject never ends a line alone (Amalickiah and his brethren / were)"]
     # SEAM_SUBJ_INTERPOSED: the same bar where a piece of the predicate's own stands between the subject and its verb
     if SUBJ_INTERPOSED:
         why_ = subj_interposed(i, by, kids, span)
@@ -10846,7 +10841,7 @@ def line_end_reason(w1, w2, by_of):
         if pre == ("insomuch",) and INSOMUCH_MARK:
             continue                                 # INSOMUCH_MARK breaks there and moves "insomuch" down itself
         if tuple(words1[-len(pre):]) == pre and (nxt.form or "").lower() == second:
-            return "[grammar l.73] a complex subordinator is cut inside (to the intent / that)"
+            return "[grammar FW-BAR-REL] a complex subordinator is cut inside (to the intent / that)"
     bx, kx = by_of(x)
     if bx is None or by_of(nxt)[0] is not bx:
         return None                                  # a sentence edge: nothing of x's waits on the next line
@@ -10898,7 +10893,7 @@ def line_end_reason(w1, w2, by_of):
             and bx[h].head and after(int(bx[h].head)):
         cls = "a subordinator"
     if cls:
-        return f"[grammar l.73] a line ends on {cls} whose word is still to come"
+        return f"[grammar FW-BAR-LINEEND] a line ends on {cls} whose word is still to come"
     # a "be" ending the line with nothing of its own after it while its sentence goes on: a copula cut from its
     # predicate, whatever the parse calls it ("as much as it was / in their power", Alma 52:13: "was" parsed a head)
     # only when its subject or its predicate lies after the break (atu-method 2026-12-04): "how merciful the Lord had been
@@ -10911,7 +10906,7 @@ def line_end_reason(w1, w2, by_of):
         # he that putteth", 2 Ne 4:34 - the parse hangs "he" on "putteth")
         subj_to_come = pred != i_x and not after(pred) and not any(not after(c) for c in subj)
         if any(after(c) for c in subj) or (pred != i_x and after(pred)) or bare_head or subj_to_come:
-            return "[grammar l.74] a copula is cut from its subject or predicate (as much as it was / in their power)"
+            return "[grammar FW-BAR-AUX] a copula is cut from its subject or predicate (as much as it was / in their power)"
     # l.74: an aux / copula before the break, its verb after it, in the same clause
     for a_ in c1:
         if by_of(a_)[0] is not bx or not a_.head:
@@ -10935,7 +10930,7 @@ def line_end_reason(w1, w2, by_of):
         between = [bx[k] for k in range(ia + 1, hd) if k in bx and int(bx[k].head or 0) != hd]
         if any(t.upos == "VERB" or (t.upos == "AUX" and int(t.head or 0) != hd) or (t.deprel or "") == "mark" for t in between):
             continue                                 # another clause stands between: parse-led, not one clause
-        return "[grammar l.74] an auxiliary or copula is cut from its verb (did my brother Laman / stir up)"
+        return "[grammar FW-BAR-AUX] an auxiliary or copula is cut from its verb (did my brother Laman / stir up)"
     return None
 
 
@@ -11022,7 +11017,7 @@ def lone_end_reason(w1, w2, by_of):
                 "prospereth)", True)
     hrel = (bx[h].deprel or "").split(":")[0]
     if rel == "advmod" and (hrel in _LONE_SUBCLAUSE or any((bx[c].deprel or "") == "mark" for c in kx.get(h, []))):
-        return ("[grammar l.73] a line ends on a relative or interrogative word on its own, its clause still to come "
+        return ("[grammar FW-BAR-LINEEND] a line ends on a relative or interrogative word on its own, its clause still to come "
                 "(whither / they had fled)", False)
     return None
 
@@ -18942,8 +18937,10 @@ def calibrate_new(get):
                                           ("helaman", (14, 12), "to the intent", "that ye might", "to the intent that"),
                                           ("1nephi", (16, 5), "great hopes of them,", "that they would", "w93 agreed restrictive")):
             sc_, why_, kind_ = na_seam(bk, cv, left, right)
-            # "to the intent that" parses as a that-clause on "intent" (kind 'review'), but l.73's complex-subordinator bar holds it
-            assert sc_ is None and (kind_ in (None, "bound") or any(w.startswith("[grammar l.73]") for w in why_)), \
+            # "to the intent that" parses as a that-clause on "intent" (kind 'review'), but the complex-subordinator bar holds it
+            # (FW-BAR-REL l.134; the old "l.73" tags split into FW-BAR-LINEEND and FW-BAR-REL, m185 (2) C)
+            assert sc_ is None and (kind_ in (None, "bound") or any(
+                w.startswith(("[grammar FW-BAR-LINEEND]", "[grammar FW-BAR-REL]")) for w in why_)), \
                 f"calibration: SEAM_NOUN_APPOS must keep the bar at {bk} {cv} '{left} / {right}' ({what}: {sc_}, {kind_}, {why_})"
             res_.append(f"BAR {bk} {cv[0]}:{cv[1]}")
         NOUN_APPOS_SEEN.clear(); NOUN_APPOS_REVIEW.clear(); NOUN_APPOS_LOG.clear()
