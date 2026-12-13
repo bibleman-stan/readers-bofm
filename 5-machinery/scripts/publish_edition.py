@@ -90,6 +90,9 @@ DRIFT_HELD = {
     # one line of 60 counted words (l.139); loses the licensed break before "because of the excellent qualities";
     # release when the "--but" elliptical conjunct / a61 round 3 fix passes
     "alma 46:40": "drift verdict 2ae96b6: 60-word line",
+    # w170 (2)(c): the engine now divides "then is his grace sufficient for you, / that by his grace ye may be perfect" (it left
+    # the engine-review set, so no other hold names it); the verse keeps its published lines until Stan has seen the divided form
+    "moroni 10:32": "w170 (2)(c): engine divides before 'that by his grace'; held at the published lines until Stan sees it",
 }
 # "unto me / of thy seed, upon all the face of the earth" was a fragment (l.127): released with SEAM_REL_END (cleared in
 # the oral band by atu-method's lenses, dd9fca4), which ships in edition-flags.json
