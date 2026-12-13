@@ -426,6 +426,14 @@ def main():
         sys.exit(f"publish refused: the environment overrides shipped flags {edition_flags.overrides()} or sets unshipped "
                  f"ones {stray} - ship a switch by adding it to edition-flags.json")
     print("edition flags:", ", ".join(f"{k}={v}" for k, v in sorted(shipped.items())) or "none")
+    # m185 (1): the anchor registry is replayed on every build, dry runs included; a red entry (a rule colliding with an
+    # older one, or a known collision a change has moved) stops the build before anything is laid out
+    a = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/anchor_replay.py")],
+                       cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
+    if a.returncode != 0:
+        print(a.stdout[-3000:], a.stderr[-3000:])
+        sys.exit("anchor registry red (m185): nothing written - fix the rule, or rewrite the entry in the fixing commit")
+    print(a.stdout.strip().splitlines()[-1])
     with tempfile.TemporaryDirectory() as td:
         r = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/seam_sim.py"), td],
                            cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
