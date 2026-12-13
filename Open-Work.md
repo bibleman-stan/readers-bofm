@@ -472,3 +472,7 @@ Built into the UD and Text-Fabric rebuild on the 1830 text, not patched onto the
 6. a flag for a sentence-opening continuative "which" (Ether 1:33 "Which Jared came forth").
 
 The supporting evidence is held privately by the wiki; nothing from it is copied here. The tags and their Text-Fabric layer stay private.
+
+## TF 1.1 first-build gate: seam-type vocabulary after m88's carry-over mark (atu-method 2026-12-13)
+
+- **The ledger's seam-type vocabulary must admit `M88+S-c`, and its tests must assert that no describing relative carries `S-a`.** Under A1 (a1np8g, accepted by atu-method 2026-12-13), a describing clause-final relative is typed S-c with m88's clause default carried as its own mark, M88. In a1np8g, 87 oral and 78 silent break records carry tf `M88+S-c` where the A1-off engine wrote `S-a`. This joins the first-build gate list in atu-method's `2-evidence/tf-1-1-engine-edit-gate-2026-12-13.md` (l.23). Nothing in `data/tf` until that gate passes.
