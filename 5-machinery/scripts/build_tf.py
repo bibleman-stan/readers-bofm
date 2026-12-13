@@ -207,6 +207,8 @@ def director(cv):
             for sn, sent in enumerate(parsed[(c, v)]):
                 if not sent:
                     continue
+                # a sentence node is the parse's sentence split, made on PUNCTUATED text: punctuation-derived until the parse
+                # runs on stripped text, so no rule may key on these nodes meanwhile (FW-PUNCT; m185 registry entry C8)
                 snode = cv.node("sentence")
                 cv.feature(snode, ref=f"{c}:{v}")
                 stats["sentences"] += 1
