@@ -1,4 +1,4 @@
-"""Series laid out in groups of two (Stan 2026-12-10, from Helaman 1:14: "when there are clear groupings of two (or
+"""Series laid out in groups of two (w223 / FW-W223, kind T, TC4; Stan 2026-12-10, from Helaman 1:14: "when there are clear groupings of two (or
 three) those are, for me, instinctive/automatic breaks"). Stan said publish (2026-12-10) after
 atu-method's review: the publisher runs --apply-folder when edition-flags.json has SEAM_SERIES_IN_TWOS. Pinned verses and
 series-groups-held.txt (the verses the review rejected) are never touched.

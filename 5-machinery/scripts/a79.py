@@ -1,4 +1,4 @@
-"""readers-bofm a79 (Stan, 2026-12-10): a line of three words or fewer stands only if it says something of its own.
+"""FW-SHORT (readers-bofm a79, Stan, 2026-12-10): a line of three words or fewer stands only if it says something of its own.
 One that is only a piece hung on its neighbour joins it. A step after the holds.
 
     python 5-machinery/scripts/a79.py <out.md>                  report of every short verbless line (writes no edition)

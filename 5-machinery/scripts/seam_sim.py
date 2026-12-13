@@ -3444,7 +3444,7 @@ W156_ADJ_ASIDE = set() # (verse, band, "so ADJ / that"): the adjective-complemen
 # any other verb, no clause between the verb and 'as', and the line being cut is about 15 words or fewer (read <= 15). The
 # ruling's "no comma before it" is NOT tested (FW-PUNCT; m183 with Stan): the rule is structure only. 'even as' (a2), non-finite and
 # verbless clauses, and a clause whose parent is not a verb are no site. Default off until shipped through edition-flags.json.
-W172 = os.environ.get("SEAM_W172", "0") == "1"
+W172 = os.environ.get("SEAM_W172", "0") == "1"   # FW-AS-IF (TC2: kept as a rollout flag, m187)
 W172_W = int(os.environ.get("SEAM_W172_W", str(W156_W)))
 W172_WORDS = int(os.environ.get("SEAM_W172_WORDS", "15"))
 W172_TAG = "[w172 (1)(b) / (2)]"
@@ -3494,12 +3494,13 @@ def w172_would_join(i, by, kids, w1, w2):
     if st[0] == 1:
         return within_bound([x.form for x in ws])
     return len(ws) <= W172_WORDS
-# SEAM_W171 (w171 (1)(d) and (2)(b), Stan, relayed through atu-method 2026-12-12, m177): a coordinated verb pair of a verb of motion
+# SEAM_W171 (FW-GOAL-PAIR, kind P; w171 (1)(d) and (2)(b), Stan, relayed through atu-method 2026-12-12, m177; shipped 82f2a78,
+# flag retired 2026-12-13, m185 (3), atu-method's check of the audited kind list): a coordinated verb pair of a verb of motion
 # keeps its joined line when the joined line is short - "R <goal phrase> and H" (part 1: the goal phrase on the first verb, H right after
 # 'and') and "R ... and did H" (part 2). A weight (-W171_W, FW-KEEP-CEIL), applied only where the joined line is W171_WORDS words or fewer
 # (w218's 10-word measure); the second member has no subject of its own. The list: the twelve plus fall, bow, rise, creep, stand
-# (appear out). Default off until shipped through edition-flags.json.
-W171 = os.environ.get("SEAM_W171", "0") == "1"
+# (appear out).
+W171 = True   # a constant: the shipped value; calibrate's fr_run toggles this global
 W171_W = int(os.environ.get("SEAM_W171_W", str(W156_W)))
 W171_WORDS = int(os.environ.get("SEAM_W171_WORDS", "10"))
 W171_TAG = "[w171 (1)(d) / (2)(b)]"
@@ -4187,8 +4188,9 @@ COP_OUTSIDE = os.environ.get("SEAM_COP_OUTSIDE", "0") == "1"
 FJ_VETO_FRAME_ONLY = os.environ.get("SEAM_FJ_VETO_FRAME_ONLY", "0") == "1"
 FJ_VETO_LOG = []
 # SEAM_LEST_FEAR: a lest clause that says what is feared or guarded against completes its fear / guard word (FW-THAT-CONTENT, FW-BAR-COMP thought
-# class; the wiki's w205 reading of 2026-12-05: 1 Ne 18:13, 2 Ne 28:28, Alma 22:21, Alma 58:24, Mormon 8:17, 8:18) and carries no JD_PURPOSE
-LEST_FEAR = os.environ.get("SEAM_LEST_FEAR", "0") == "1"
+# class; the wiki's w205 reading of 2026-12-05: 1 Ne 18:13, 2 Ne 28:28, Alma 22:21, Alma 58:24, Mormon 8:17, 8:18) and carries no JD_PURPOSE.
+# Shipped; flag retired 2026-12-13 (m185 (3): both rules kind F in the audited kind list, atu-method's check)
+LEST_FEAR = True   # a constant: the shipped value
 LEST_FEAR_LEMMAS = frozenset({"fear", "afraid", "fearful", "frighten", "tremble", "dread", "beware", "aware"})
 
 
@@ -7322,12 +7324,12 @@ def _pointer(ids, by):
 # backshift (1'').
 
 
-# SEAM_REL_WHICHNOUN (default off; atu-method 2026-12-11): "which" as the determiner of a noun ("which things", "in
-# which day", "many of which sayings") introduces only supplementary relatives (Huddleston & Pullum p.1059, table [3];
-# Quirk 6.35 note [c] agrees), so the relative is not left open. Framework w88 still sends these to review: the canon
-# text has to change before this is turned on. Read from the parse's det arc onto the very next word, so "the image
+# SEAM_REL_WHICHNOUN (shipped; flag retired 2026-12-13, m185 (3): FW-WHICH-NOUN (w267), kind F - atu-method checked the
+# mapping): "which" as the determiner of a noun ("which things", "in which day", "many of which sayings") introduces only
+# supplementary relatives (Huddleston & Pullum p.1059, table [3]; Quirk 6.35 note [c] agrees), so the relative is not left
+# open. FW-WHICH-NOUN amends w88's review for these. Read from the parse's det arc onto the very next word, so "the image
 # after which man was created" (Mosiah 7:27) is not one.
-REL_WHICHNOUN = os.environ.get("SEAM_REL_WHICHNOUN", "0") == "1"
+REL_WHICHNOUN = True   # a constant: the shipped value
 # SEAM_MOTREF_RETIRED (default ON since 2026-12-11, atu-method on Stan's "we are hiding problems behind retired-but-not-gone
 # rules"): FW-MOT-REF as w163 (a) left it - a new referent is a clause-level motivation and an "a / an" noun is no test, so
 # the a / an point is not scored anywhere. w163 was built inside SEAM_W130, which is off; this retires the point on its own
@@ -13052,9 +13054,9 @@ SUBJ_INTERPOSED_LOG = set()   # (verse, band, "subject … / piece …", subject
 SA_DEFAULT_KEEP = True   # shipped 97bbdb0; flag retired (release train sec. 4) - its calibration toggles this global
 sp.SA_DEFAULT_KEEP = SA_DEFAULT_KEEP
 SA_DEFAULT_KEEP_LOG = sp.SA_DEFAULT_KEEP_LOG   # the same set: (verse, clause head, relation, span edge word, own edge word)
-# SEAM_SA_NEAR_EDGE (default off; lineend release 2026-12-11): the near edge of a clause whose span a stray mark stretches back
-# over its governor's predicate is the clause's own first word (seam_probe.seams carries the test and its ground); this global
-# is the env read, mirrored into seam_probe, and the calibration toggles both. Tree only; no word or verse list
+# SEAM_SA_NEAR_EDGE (shipped 2026-12-11; flag retired 2026-12-13, m185 (3)): the near edge of a clause whose span a stray mark
+# stretches back over its governor's predicate is the clause's own first word (seam_probe.seams carries the test and its
+# ground); this global mirrors seam_probe's constant, and the calibration toggles both. Tree only; no word or verse list
 SA_NEAR_EDGE = sp.SA_NEAR_EDGE
 sp.SYLLABLES = syllables if 'syllables' in globals() else None   # (re-set below, after def syllables)
 SA_NEAR_EDGE_LOG = sp.SA_NEAR_EDGE_LOG
@@ -16166,7 +16168,7 @@ def calibrate_new(get):
     # 1 Ne 4:36); a to-phrase never lifts the frame-join veto
     # (must-not Alma 24:21 "went out / to meet them", Alma 47:22 "go forth / to meet the king"); a finite clause after the main clause is
     # (must-find 1 Ne 17:11 "... together / that I might make fire", 1 Ne 16:33, Jacob 5:64)
-    if LEST_FEAR and M119:
+    if M119:        # SEAM_LEST_FEAR retired (m185 (3)): no longer waits on the flag; M119 is FW-REASON's (T, TC2 under m187)
         for bk_, cv_, at_ in (("1nephi", (18, 13), "lest they should be drowned"), ("2nephi", (28, 28), "lest"), ("alma", (22, 21), "lest there should some evil"),
                               ("alma", (58, 24), "lest"), ("mormon", (8, 17), "lest"), ("mormon", (8, 18), "lest")):
             try:
@@ -17067,14 +17069,15 @@ def calibrate_new(get):
         for bk_, cv_, start_ in (("alma", (12, 28), "that it was expedient"), ("alma", (45, 10), "that this very people"),
                                  ("1nephi", (18, 25), "that there were beasts"), ("alma", (37, 44), "which would point unto them"),
                                  ("alma", (58, 3), "which we had regained"), ("helaman", (6, 26), "who did entice our first"),
-                                 ("alma", (61, 8), "which maintenance he supposeth"), ("helaman", (3, 25), "which were poured out"),
+                                 # Alma 61:8 "/ which maintenance he supposeth" retired from this loop (2026-12-13, m185
+                                 # (3)): it rested on w88's review of which + noun, which FW-WHICH-NOUN (w267) amends; the
+                                 # loop skipped it whenever SEAM_REL_WHICHNOUN was on, as it was in every shipped build
+                                 ("helaman", (3, 25), "which were poured out"),
                                  ("alma", (27, 22), "which is on the south of the land Bountiful"),
                                  ("mosiah", (22, 15), "that the people of Limhi"), ("3nephi", (10, 18), "that the people of Nephi"),
                                  # Alma 52:8 retired from this loop (2026-12-07): SEAM_NOUN_APPOS (shipped) moves it, so it
                                  # tested nothing; its role (frame test (i)) is asserted on 2 Ne 30:1 below, NOUN_APPOS off and on
                                  ("2nephi", (31, 4), "that I have spoken unto you concerning that prophet")):
-            if REL_WHICHNOUN and (bk_, cv_) == ("alma", (61, 8)):
-                continue    # this must-not rests on w88 (which + noun goes to review), which SEAM_REL_WHICHNOUN replaces
             off_ = fr_run(bk_, cv_, "oral", "OUTER_CONTENT2", False)
             if not OC_SHAPE_A and (bk_, cv_) in (("alma", (12, 28)), ("alma", (45, 10)), ("1nephi", (18, 25)),
                                                  ("mosiah", (22, 15)), ("3nephi", (10, 18)), ("2nephi", (31, 4))):
@@ -17773,27 +17776,27 @@ def calibrate_new(get):
     # line) stands on one line in both bands; must-nots - Alma 62:45 "went forth, / and did declare the word of God with much
     # power" (the pair's words are past ten) and Hel 5:33 "the voice came, / and did speak unto them marvelous words" keep their
     # break in both bands
-    if W171:
-        for band_ in BANDS:
-            # must-find (atu-method over-merge lens, 2026-12-12): Alma 5:35 "Yea, come unto me and bring forth works of
-            # righteousness" is ONE line of ten words (oral band), the whole line tested - never a substring of a longer one
-            if band_ == "oral":
-                out_ = fr_run("alma", (5, 35), band_, "W171", True)
-                ln_ = [x for x in out_ if "come unto me" in x]
-                assert len(ln_) == 1 and ln_[0].strip().startswith("Yea, come unto me and bring forth works of righteousness") \
-                    and _w17x_words(ln_[0]) <= W171_WORDS, \
-                    f"calibration: SEAM_W171 must-find - Alma 5:35 ({band_}) is one line of {W171_WORDS} words or fewer ({out_})"
-            # must-not: no line the weight joins is past W171_WORDS - 1 Ne 22:1's pair stays past the bound (the lens's KEEP)
-            out_ = fr_run("1nephi", (22, 1), band_, "W171", True)
-            assert all(_w17x_words(x) <= W171_WORDS for x in out_ if "came unto me and said unto me" in x), \
-                f"calibration: SEAM_W171 must-not - 1 Ne 22:1 ({band_}) is not joined past {W171_WORDS} words ({out_})"
-            out_ = fr_run("alma", (62, 45), band_, "W171", True)
-            assert any(x.startswith("and did declare the word of God") for x in out_), \
-                f"calibration: SEAM_W171 must-not - Alma 62:45 ({band_}) keeps '/ and did declare' ({out_})"
-            out_ = fr_run("helaman", (5, 33), band_, "W171", True)
-            assert any(x.startswith("and did speak unto them") for x in out_), \
-                f"calibration: SEAM_W171 must-not - Hel 5:33 ({band_}) keeps '/ and did speak unto them' ({out_})"
-        W171_LOG.clear()
+    # unconditional: SEAM_W171 is retired (m185 (3)); fr_run toggles W171 itself
+    for band_ in BANDS:
+        # must-find (atu-method over-merge lens, 2026-12-12): Alma 5:35 "Yea, come unto me and bring forth works of
+        # righteousness" is ONE line of ten words (oral band), the whole line tested - never a substring of a longer one
+        if band_ == "oral":
+            out_ = fr_run("alma", (5, 35), band_, "W171", True)
+            ln_ = [x for x in out_ if "come unto me" in x]
+            assert len(ln_) == 1 and ln_[0].strip().startswith("Yea, come unto me and bring forth works of righteousness") \
+                and _w17x_words(ln_[0]) <= W171_WORDS, \
+                f"calibration: SEAM_W171 must-find - Alma 5:35 ({band_}) is one line of {W171_WORDS} words or fewer ({out_})"
+        # must-not: no line the weight joins is past W171_WORDS - 1 Ne 22:1's pair stays past the bound (the lens's KEEP)
+        out_ = fr_run("1nephi", (22, 1), band_, "W171", True)
+        assert all(_w17x_words(x) <= W171_WORDS for x in out_ if "came unto me and said unto me" in x), \
+            f"calibration: SEAM_W171 must-not - 1 Ne 22:1 ({band_}) is not joined past {W171_WORDS} words ({out_})"
+        out_ = fr_run("alma", (62, 45), band_, "W171", True)
+        assert any(x.startswith("and did declare the word of God") for x in out_), \
+            f"calibration: SEAM_W171 must-not - Alma 62:45 ({band_}) keeps '/ and did declare' ({out_})"
+        out_ = fr_run("helaman", (5, 33), band_, "W171", True)
+        assert any(x.startswith("and did speak unto them") for x in out_), \
+            f"calibration: SEAM_W171 must-not - Hel 5:33 ({band_}) keeps '/ and did speak unto them' ({out_})"
+    W171_LOG.clear()
     # (w155 (a)'s similes: calibrated in calibrate_w147, beside w149 (c)'s join they ride on)
     # SEAM_LINEEND_LONE: the detector fires at each must-find's input break (the 13 published lines of
     # class_size_asyndetic_conj.py part (2), and Hel 2:8 "and how / that", the same class behind a coordinator), and with
@@ -17997,8 +18000,7 @@ def calibrate_new(get):
         calibrate_fj_resumptive_obj(get)
     if SA_DEFAULT_KEEP:
         calibrate_sa_default_keep(get)
-    if SA_NEAR_EDGE:
-        calibrate_sa_near_edge(get)
+    calibrate_sa_near_edge(get)     # unconditional: the flag is retired (m185 (3)); the calibration toggles the global itself
     if FJ_WALK_SPAN:
         calibrate_fj_walk_span(get)
     if FJ_KIND_WERE_IT_NOT:
