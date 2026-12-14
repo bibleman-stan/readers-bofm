@@ -43,8 +43,10 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   - The build follows approval and nothing sooner. The kept-entries cost probe went to atu-method
     (`bom-reader-private/reviews/step-provenance-2026-12-14/`).
   - TF 1.1 waits on this design.
-- **SEAM_W321** (02f55c6): test publish done; **a88** asks Stan to ship it (6 verses change; 7 more keep their lines
-  under a pin or hold).
+- **SEAM_W321** (02f55c6): Stan ruled **a88 narrow** (2026-12-14). Build the narrowed w321 (b) default off: the break at
+  "that" only where the knowing verb carries an object, oblique, adverbial clause or complement of its own before "that".
+  Calibrations: must-find Alma 36:30, Ether 12:35; must-not Jacob 3:8, Alma 8:12, 2 Ne 4:5, 3 Ne 4:16. Then a test
+  publish, and back to Stan to ship.
 - **SEAM_W320 with its class fixes, and SEAM_W324** (both default off; 9f9e01d, w325 (a) 4d37e92). atu-method measured
   them: ship with holds. **a89** asks Stan.
   - At ship, hold Alma 19:31 and Alma 43:23 (lever 2, adverb attachments), Alma 5:3 (until a87), Alma 2:30 ("cried,
