@@ -29,9 +29,12 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   `calibrate_slot_reopen` and `calibrate_w187_this_much` hold W121 off inside themselves, since their cases sit on say /
   tell / declare / command frames. Before W121 flips on, re-run all three with W121 on. Each must-find and must-not must still hold, or be re-grounded the way Mosiah
   23:36 was in BAR_COMP_FIX. Otherwise those two calibrations test a configuration the edition does not run.
-- **When SEAM_DENIED_LIST ships, drop 2 Ne 24:29 from `w238.py` GATED** (atu-method 2026-12-13). The engine owns that
-  verse then, and the step already leaves it alone and names it "already joined upstream". Alma 60:13 and Mormon 9:31
-  stay in the step until a class rule reaches them.
+- **`w238.py` GATED keeps 2 Ne 24:29** (superseded 2026-12-13). SEAM_DENIED_LIST is now a lister only: it joins
+  nothing, because the corpus has no marked just-because / not-because-X-but-because-Y case to calibrate a join on (FW-DENIED;
+  every unmarked site is a judgment, framework l.496). So the engine never owns that verse, and the earlier "drop it when
+  the switch ships" note is moot. The lister's sites are a review list for Stan's gold readings (m191 / w314), kept
+  private; never engine joins. Pre-existing drift to watch in a82's dry run: the engine base breaks 2 Ne 24:29 where
+  live v5 joins it (not the switch's doing). Alma 60:13 and Mormon 9:31 stay in the step until a class rule reaches them.
 - **Gold-study back end: two files owed, formats to come** (atu-method 82a41d6,
   `2-evidence/gold-study-build-plan-2026-12-13.md`, "Back end"). Both go in the private gold-study folder's `backend/`.
   (1) `engine-<commit>.json`: the raw engine lines for each verse. One file per commit, never overwritten, written to a
