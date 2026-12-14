@@ -73,14 +73,30 @@ def engine_key(ref):
     return f"{BOOK[book][1]} {cv}"
 
 
-def build(pregold, out, path=None):
-    """Copy the pre-gold edition to `out` and lay every chapter's latest gold entry over it. Returns the report."""
+def pending_draw(why):
+    """A held verse that is a retest draw not yet released (w304 (2)(a)): not done, done but held until the closing
+    freeze (w318 (a)), or done with unreadable marks. Read from gold.json's held reasons only (gold_import.held_draws
+    writes them) - never the study file, never marks."""
+    return why.startswith("retest")
+
+
+def build(pregold, out, path=None, prev=None):
+    """Copy the pre-gold edition to `out` and lay every chapter's latest gold entry over it. Returns the report.
+
+    The pending-draw hold (atu-method and atu-nlp-wiki 2026-12-14, under w304 (2)(a); the wiki's reading of w25): a verse
+    still awaiting Stan's blind retest keeps the line the site already shows - `prev`, the published edition before this
+    build (default data/text-files/v5-published, which is written only after this returns) - whatever a switch or a ruled
+    step now gives its pre-gold line, so no change puts a layout in front of him before his retest. Every pending draw
+    alike, exposed ones too. It lifts when gold_import releases the draw (w318 (a): only once a freeze covers its
+    closing pass), and that build lays Stan's retest line over the verse, so a held change never shows in the build that
+    first sees the draw done. Counted as "held (w304 pending draw)", never as applied."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     for f in sorted(Path(pregold).glob("*-v5.txt")):
         shutil.copyfile(f, out / f.name)
+    prev = Path(prev) if prev is not None else REPO / "data/text-files/v5-published"
     L = latest(load(path))
-    applied, held, files = [], {}, {}
+    applied, held, files, draws = [], {}, {}, []
     for ch, e in sorted(L.items()):
         for ref, lines in sorted(e.get("verses", {}).items()):
             assert chapter_of(ref) == ch, f"gold layer: {ref} is not in {ch}"
@@ -94,20 +110,37 @@ def build(pregold, out, path=None):
             applied.append(ref)
         for ref, why in (e.get("held") or {}).items():
             held[ref] = why
+            if not pending_draw(why):
+                continue
+            f, cv = book_file(out, ref)
+            pf = prev / f.name
+            if not pf.exists():
+                continue    # no published edition yet (a first publish): nothing on the site to keep
+            P = pf.read_text(encoding="utf-8").splitlines()
+            T = files.setdefault(f, f.read_text(encoding="utf-8").splitlines())
+            a, b = _verse_span(T, cv)
+            pa, pb = _verse_span(P, cv)
+            if T[a:b] == P[pa:pb]:
+                continue
+            assert _words(T[a:b]) == _words(P[pa:pb]), f"gold layer: pending draw {ref}'s words differ from the site - refused"
+            T[a:b] = P[pa:pb]
+            draws.append(ref)
     for f, T in files.items():
         f.write_text("\n".join(T) + "\n", encoding="utf-8")
     pins = set(json.loads(PINS.read_text(encoding="utf-8"))["pins"]) if PINS.exists() else set()
     hl = REPO / "5-machinery/scripts/held-lines.json"
     holds = set(json.loads(hl.read_text(encoding="utf-8"))["verses"]) if hl.exists() else set()
     keys = {engine_key(r) for r in applied}
-    return {"chapters": sorted(L), "applied": applied, "held": held,
+    return {"chapters": sorted(L), "applied": applied, "held": held, "draw_held": draws,
             "covered_pins": len(keys & pins), "covered_holds": len(keys & holds)}
 
 
 def summary(rep):
+    # the count only: a pending draw is not named in a build log (w304 (2)(a))
     return (f"gold layer: {len(rep['applied'])} verses in {len(rep['chapters'])} chapters "
             f"({', '.join(rep['chapters']) or 'none'}); {len(rep['held'])} held at pre-gold; covered by gold: "
-            f"{rep['covered_pins']} pins, {rep['covered_holds']} holds (their lists unchanged)")
+            f"{rep['covered_pins']} pins, {rep['covered_holds']} holds (their lists unchanged); "
+            f"held (w304 pending draw): {len(rep.get('draw_held', []))} verses kept at the site's line, not applied")
 
 
 def enforce_flags(gold_edition, entries_latest):
@@ -149,15 +182,51 @@ def calibrate():
                          "1 Ne 1:2": ["Yea,", "I make a record"]},
               "held": {"1 Ne 1:2": "retest draw, not done"}}
         gj.write_text(json.dumps({"entries": [e1]}), encoding="utf-8")
-        rep = build(pg, out, gj)
+        pv = Path(td) / "prev"     # the site's edition before the build: here the same lines as pre-gold
+        pv.mkdir()
+        shutil.copyfile(pg / "01-1_nephi-2020-sb-v5.txt", pv / "01-1_nephi-2020-sb-v5.txt")
+        rep = build(pg, out, gj, prev=pv)
         t = (out / "01-1_nephi-2020-sb-v5.txt").read_text(encoding="utf-8")
         assert "I, Nephi,\nhaving been born of goodly parents, therefore I was taught\n" in t, "calibration: gold layer must-find"
         assert "1:2\nYea, I make a record\n" in t, "calibration: gold layer must-not - a held verse keeps its pre-gold line"
         assert rep["applied"] == ["1 Ne 1:1"], f"calibration: gold layer - applied {rep['applied']}"
+        assert rep["draw_held"] == [], "calibration: pending-draw hold - nothing to keep when the line did not move"
+        # the pending-draw hold (w304 (2)(a)): a switch moves three verses' pre-gold lines - a pending draw (1:2), a done
+        # draw released with its retest line (1:3), a verse never drawn and not overlaid (1:4) - and one held for a
+        # reason that is not a draw (1:5)
+        site = ("1:1\nI, Nephi, having been born of goodly parents,\ntherefore I was taught\n\n1:2\nYea, I make a record\n\n"
+                "1:3\nAnd I know that the record is true\n\n1:4\nAnd I make it with mine own hand\n\n"
+                "1:5\nAnd I make it according to my knowledge\n")
+        (pv / "01-1_nephi-2020-sb-v5.txt").write_text(site, encoding="utf-8")
+        (pg / "01-1_nephi-2020-sb-v5.txt").write_text(
+            "1:1\nI, Nephi, having been born of goodly parents,\ntherefore I was taught\n\n1:2\nYea,\nI make a record\n\n"
+            "1:3\nAnd I know\nthat the record is true\n\n1:4\nAnd I make it\nwith mine own hand\n\n"
+            "1:5\nAnd I make it\naccording to my knowledge\n", encoding="utf-8")
+        e3 = dict(e1, verses=dict(e1["verses"], **{"1 Ne 1:3": ["And I know that the record", "is true"]}),
+                  held={"1 Ne 1:2": "retest draw, not done", "1 Ne 1:5": "typographic defect: x"}, released=["1 Ne 1:3"])
+        gj.write_text(json.dumps({"entries": [e3]}), encoding="utf-8")
+        rep = build(pg, out, gj, prev=pv)
+        t = (out / "01-1_nephi-2020-sb-v5.txt").read_text(encoding="utf-8")
+        assert "1:2\nYea, I make a record\n" in t, "calibration: pending-draw hold must-find - a pending draw keeps the site's line"
+        assert rep["draw_held"] == ["1 Ne 1:2"], f"calibration: pending-draw hold counted {rep['draw_held']}"
+        assert "1:3\nAnd I know that the record\nis true\n" in t, \
+            "calibration: pending-draw hold must-not - a released (done) draw takes its retest line, not the held one"
+        assert "1:4\nAnd I make it\nwith mine own hand\n" in t, "calibration: pending-draw hold must-not - a verse never drawn"
+        assert "1:5\nAnd I make it\naccording to my knowledge\n" in t, \
+            "calibration: pending-draw hold must-not - a verse held for another reason keeps its pre-gold line"
+        assert pending_draw("retest draw done, closed by pass 2: held until a freeze of pass >= 2 is imported") \
+            and pending_draw("retest done, its marks unreadable (w318)") and not pending_draw("no frozen gold for this verse")
+        (pv / "01-1_nephi-2020-sb-v5.txt").write_text(site.replace("Yea, I make a record", "Yea, I make records"), encoding="utf-8")
+        try:
+            build(pg, Path(td) / "o3", gj, prev=pv); raise RuntimeError("no refusal")
+        except AssertionError:
+            pass
+        (pg / "01-1_nephi-2020-sb-v5.txt").write_text("1:1\nI, Nephi, having been born of goodly parents,\ntherefore I was taught\n\n"
+                                                      "1:2\nYea, I make a record\n", encoding="utf-8")
         bad = dict(e1, verses={"1 Ne 1:1": ["I, Nephi, having been born of goodly parents, therefore I was"]})
         gj.write_text(json.dumps({"entries": [bad]}), encoding="utf-8")
         try:
-            build(pg, Path(td) / "o2", gj); raise RuntimeError("no refusal")
+            build(pg, Path(td) / "o2", gj, prev=pv); raise RuntimeError("no refusal")
         except AssertionError:
             pass
         e2 = dict(e1, version=1, prev_sha256=entry_sha(e1))
@@ -184,7 +253,9 @@ def calibrate():
         except AssertionError:
             pass
     return ("gold_layer: calibration passed (overlay, held verse kept, word change refused, chain and version order; a w318 "
-            "retest update on the same freeze loads, on another freeze refuses)")
+            "retest update on the same freeze loads, on another freeze refuses; the pending-draw hold keeps a pending draw "
+            "at the site's line, releases a done draw to its retest line, leaves a verse never drawn and a verse held for "
+            "another reason alone, and refuses a word difference)")
 
 
 if __name__ == "__main__":
