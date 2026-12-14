@@ -1,7 +1,7 @@
 # Pending Decisions — readers-bofm
 
 Open decisions only, each Stan's to make; ruled ones are in [`bofm-decision-log.md`](bofm-decision-log.md), the convention in [`4-process/decisions-convention.md`](4-process/decisions-convention.md).
-Next ID: **a83**.
+Next ID: **a84**.
 
 ---
 
@@ -41,6 +41,24 @@ is a judgment call the lenses left to you, not to the switch. Eight other verses
 because they are already held.
 
 **Recommendation: yes.** Answer "a82 yes" or "a82 no".
+
+### a83 — Ship SEAM_W115C: two addresses split into their members (2 Ne 33:13, Mosiah 2:40)
+
+Asked in chat 2026-12-14; logged here 2026-12-14. atu-method's two review lenses: ship (the address-member class, passed
+in round 3; atu-method's own test run passed, recorded in its ship list at 8eba6c3). Built at 4736b46. Test publish
+there: words identical in every book, anchor registry clean, 0 ruled cases failing. Nothing in Mosiah 18 changes.
+
+- **2 Ne 33:13.** Now: "And now, my beloved brethren, all those who are of the house of Israel, / and all ye ends of the
+  earth, …" After: "And now, my beloved brethren, / all those who are of the house of Israel, / and all ye ends of the
+  earth, …"
+- **Mosiah 2:40.** Now: "O, all ye old men, and also ye young men, and you little children who can understand my words, /
+  for I have spoken plainly…" After: "O, all ye old men, / and also ye young men, / and you little children who can
+  understand my words, / for I have spoken plainly…"
+
+**What the fix stopped:** 3 Ne 10:5 ("O ye people of the house of Israel, ye that dwell at Jerusalem") no longer moves.
+"ye that dwell at Jerusalem" renames the same people, so it is not a second person being addressed.
+
+**Recommendation: yes.** It can ride with a82 in one publish. Answer "a83 yes" or "a83 no".
 
 ---
 
