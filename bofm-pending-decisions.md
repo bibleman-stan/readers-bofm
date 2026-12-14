@@ -1,7 +1,7 @@
 # Pending Decisions — readers-bofm
 
 Open decisions only, each Stan's to make; ruled ones are in [`bofm-decision-log.md`](bofm-decision-log.md), the convention in [`4-process/decisions-convention.md`](4-process/decisions-convention.md).
-Next ID: **a85**.
+Next ID: **a86**.
 
 ---
 
@@ -71,6 +71,29 @@ Joining such a clause to its line can change the meaning, so the switch never jo
 for a reader to look at. The list stays private, because it names verses.
 
 **Recommendation: yes.** It changes nothing on the site, and the list feeds the reading queue. Answer "a84 yes" or "a84 no".
+
+### a85 — Ship SEAM_W121: a long reported "that"-clause after a verb of saying gets its own line (61 verses; 7 held)
+
+Logged 2026-12-14. Built at 4756131. atu-method's two review lenses read every changed verse: ship with holds (atu-method
+d4496e4, dc34bf6). The rule (w121 (b)): what someone said, commanded or prayed, reported as "that …", normally stays with
+its verb; a long one may start its own line at the "that". Short ones stay joined.
+
+Examples:
+- **1 Ne 8:8.** Now: "…I began to pray unto the Lord that he would have mercy on me, according to the multitude of his
+  tender mercies." After: "…I began to pray unto the Lord / that he would have mercy on me, according to the multitude of
+  his tender mercies."
+- **1 Ne 1:19.** Now: "and he testified that the things which he saw and heard, and also the things which he read in the
+  book, manifested plainly…" After: "and he testified / that the things which he saw and heard, …"
+- **Mosiah 18:24** (your test passage). Now: "And he also commanded them that the priests whom he had ordained should
+  labor with their own hands for their support." After: "And he also commanded them / that the priests whom he had
+  ordained should labor with their own hands for their support."
+
+It reaches 67 verses (68 counted together with W315, which is in a82). **7 are held at their current lines** until four class fixes land (Alma 20:12, Alma 40:19, Ether
+8:24, Mormon 3:17, Ether 15:5, Alma 9:23, 3 Ne 16:9). In Ether 8:24, for example, the switch would leave "when ye shall
+see these things come among you" on the first line, away from what is commanded. atu-method's ship list counts **61
+verses to change** across W121 and W315 together; the exact list is recomputed at the publish.
+
+**Recommendation: yes, with the 7 holds.** Answer "a85 yes" or "a85 no".
 
 ---
 
