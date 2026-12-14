@@ -26,14 +26,16 @@ Rule 3 (imports): nothing imports publish_edition but publish_edition itself (T2
   anchor_replay the modules anchor-registry.json names).
 Rule 4 (content, S5 / T7): no data file outside data/gold/gold.json, the two editions and 6-stan-edits holds a gold verse
   laid out with the gold break set where that differs from the pre-gold break set (nested JSON, .tsv, .txt, verse blocks,
-  and "a / b" strings). The outside editors' witness files (Skousen, Parry; gitignored, licensed) are excluded, and pinned
+  and "a / b" strings) - unless the file already held that verse with that break set at the last commit on main before
+  the chapter's opening (the entry's "opened", gold_import), so it cannot hold it from the gold (an engine stage that lined
+  the verse as Stan did first). The outside editors' witness files (Skousen, Parry; gitignored, licensed) are excluded, and pinned
   (M5 / F6): one sha256 over their names and bytes - hashed, never read for lines - must equal gold_wall_witness.json's;
   a changed, added or removed witness file, or a witness with no pin, is red (rule 4w). Re-pin deliberately, after
   checking what changed: gold_wall.py --pin-witness.
 Rule 5 (the reader's edition): v5-published is byte for byte gold_layer.build(v5-pregold).
 Rule 6 (TF): where data/tf-gold/<sha>/ exists, gold_line is empty on every held verse and its MANIFEST names gold.json's sha.
 """
-import ast, hashlib, json, re, shutil, subprocess, sys, tempfile, warnings
+import ast, hashlib, json, os, re, shutil, subprocess, sys, tempfile, warnings
 from datetime import date
 from pathlib import Path
 
@@ -236,7 +238,7 @@ def gold_targets(gold_latest, pregold):
             T = f.read_text(encoding="utf-8").splitlines()
             a, b = _verse_span(T, cv)
             if breakset(lines) != breakset(T[a:b]):
-                out[_ns("".join(lines))] = (ref, breakset(lines))
+                out[_ns("".join(lines))] = (ref, breakset(lines), e.get("opened"))
     return out
 
 
@@ -315,41 +317,83 @@ def pin_witness(root, pin_path):
     return got
 
 
-def scan_content(root, targets):
+def layouts_in(text, suffix):
+    """every candidate layout in a file's text: (lines, where) - nested JSON, 'a / b' cells, verse blocks"""
+    if suffix == ".json":
+        try:
+            d = json.loads(text)
+        except ValueError:
+            return
+        for ls in _layouts(d):
+            yield ls, "json"
+        return
+    block = None
+    for ln in text.splitlines():
+        s = ln.strip()
+        for cell in s.split("\t"):
+            if " / " in cell:
+                yield [x.strip() for x in cell.split(" / ")], "a / b"
+        if re.fullmatch(r"\d+:\d+", s):
+            if block:
+                yield block, "verse block"
+            block = []
+        elif block is not None and s:
+            block.append(s)
+        elif block is not None and not s and block:
+            yield block, "verse block"
+            block = []
+    if block:
+        yield block, "verse block"
+
+
+def _git_env():
+    """the environment without the GIT_* variables a hook sets (GIT_DIR, GIT_INDEX_FILE): -C names the repo"""
+    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+
+def _git(root, *a):
+    r = subprocess.run(["git", "-C", str(root), *a], capture_output=True, encoding="utf-8", errors="replace", env=_git_env())
+    return r.stdout if r.returncode == 0 else None
+
+
+def held_before_opening(root, p, opened, key, bs, _memo={}):
+    """atu-method 2026-12-14 (1 Ne 4:4, 4:7, 4:21 red in v4-assembled, an engine stage that lined them as Stan did before he
+    opened the chapter): the file, at the last commit on main before the chapter's opening, already held this verse with
+    this break set - so it cannot hold it from the gold. False without an opening time, for a file git does not have at that
+    commit, or for any other layout there."""
+    if not opened:
+        return False
+    try:
+        rel = Path(p).resolve().relative_to(Path(root).resolve()).as_posix()
+    except ValueError:
+        return False
+    if (root, opened) not in _memo:
+        _memo[(root, opened)] = (_git(root, "rev-list", "-1", f"--before={opened}", "main") or "").strip() or None
+    c = _memo[(root, opened)]
+    if not c:
+        return False
+    if (root, c, rel) not in _memo:
+        old = _git(root, "show", f"{c}:{rel}")
+        _memo[(root, c, rel)] = {(_ns("".join(ls)), breakset(ls)) for ls, _w in layouts_in(old, Path(rel).suffix)} if old else set()
+    return (key, bs) in _memo[(root, c, rel)]
+
+
+def scan_content(root, targets, spared=None):
+    """rule 4's red rows; a hit the file already held before the chapter's opening is not red (listed in `spared`)"""
     red = []
     if not targets:
         return red
-
-    def hit(lines, p, where):
-        t = _ns("".join(lines))
-        if t in targets and breakset(lines) == targets[t][1]:
-            red.append(("4", Path(p).name, 0, f"{targets[t][0]}'s gold layout ({where})"))
     for p in content_files(root):
         text = p.read_text(encoding="utf-8", errors="replace")
-        if p.suffix == ".json":
-            try:
-                d = json.loads(text)
-            except ValueError:
-                continue
-            for ls in _layouts(d):
-                hit(ls, p, "json")
-        else:
-            block = None
-            for ln in text.splitlines():
-                s = ln.strip()
-                for cell in s.split("\t"):
-                    if " / " in cell:
-                        hit([x.strip() for x in cell.split(" / ")], p, "a / b")
-                if re.fullmatch(r"\d+:\d+", s):
-                    if block:
-                        hit(block, p, "verse block")
-                    block = []
-                elif block is not None and s:
-                    block.append(s)
-                elif block is not None and not s and block:
-                    hit(block, p, "verse block"); block = []
-            if block:
-                hit(block, p, "verse block")
+        for lines, where in layouts_in(text, p.suffix):
+            t = _ns("".join(lines))
+            if t in targets and breakset(lines) == targets[t][1]:
+                opened = targets[t][2] if len(targets[t]) > 2 else None
+                if held_before_opening(root, p, opened, t, targets[t][1]):
+                    if spared is not None:
+                        spared.append((Path(p).name, targets[t][0], where))
+                    continue
+                red.append(("4", Path(p).name, 0, f"{targets[t][0]}'s gold layout ({where})"))
     return red
 
 
@@ -416,6 +460,33 @@ def calibrate():
         (root / "data/gold/gold.json").write_text(json.dumps(nested), encoding="utf-8")
         (root / "5-machinery/scripts/pins-plant.json").unlink()
         assert not scan_content(root, targets), "calibration: gold_wall must-not - rule 4, gold.json itself"
+        # rule 4's opening (atu-method 2026-12-14): on a throwaway repo with dated commits and the chapter opened on day 2 -
+        # x.txt held the gold layout at day 1 (an engine stage that lined it so first): spared; y.txt held another layout at
+        # day 1 and took the gold layout on day 3: red; z.txt, never committed: red; with no opening time, all three red
+        gr = td / "dated"; d4 = gr / "data/text-files/v4-assembled"; d4.mkdir(parents=True)
+        (gr / "5-machinery/scripts").mkdir(parents=True)
+        gold_blk = "1:1\nI, Nephi,\nhaving been born of goodly parents\n"
+
+        def gcommit(day, *files):
+            env = dict(_git_env(), GIT_AUTHOR_DATE=f"2026-01-0{day}T00:00:00Z", GIT_COMMITTER_DATE=f"2026-01-0{day}T00:00:00Z")
+            for f in files:
+                subprocess.run(["git", "-C", str(gr), "add", f], check=True, capture_output=True, env=_git_env())
+            subprocess.run(["git", "-C", str(gr), "-c", "user.name=cal", "-c", "user.email=cal@x", "commit", "-q", "-m", f"d{day}"],
+                           check=True, capture_output=True, env=env)
+        subprocess.run(["git", "init", "-q", "-b", "main", str(gr)], check=True, capture_output=True, env=_git_env())
+        (d4 / "x.txt").write_text(gold_blk, encoding="utf-8")
+        (d4 / "y.txt").write_text("1:1\nI, Nephi, having been\nborn of goodly parents\n", encoding="utf-8")
+        gcommit(1, "data/text-files/v4-assembled/x.txt", "data/text-files/v4-assembled/y.txt")
+        (d4 / "y.txt").write_text(gold_blk, encoding="utf-8")
+        gcommit(3, "data/text-files/v4-assembled/y.txt")
+        (d4 / "z.txt").write_text(gold_blk, encoding="utf-8")
+        key_, bs_ = next(iter(targets)), targets[next(iter(targets))][1]
+        sp_ = []
+        got_ = {r[1] for r in scan_content(gr, {key_: ("1 Ne 1:1", bs_, "2026-01-02T00:00:00Z")}, sp_)}
+        assert got_ == {"y.txt", "z.txt"}, f"calibration: gold_wall rule 4 - after the opening red, before it spared ({got_})"
+        assert [s[0] for s in sp_] == ["x.txt"], f"calibration: gold_wall must-not - rule 4, a layout held before the opening ({sp_})"
+        got_ = {r[1] for r in scan_content(gr, {key_: ("1 Ne 1:1", bs_, None)})}
+        assert got_ == {"x.txt", "y.txt", "z.txt"}, f"calibration: gold_wall rule 4 - no opening time spares nothing ({got_})"
         # rule 4w (M5 / F6): the witness pin, on synthetic witness files
         wr, pp = td / "wit", td / "wit-pin.json"
         assert check_witness(wr, pp) == [], "calibration: gold_wall must-not - rule 4w with no witness files"
@@ -429,7 +500,7 @@ def calibrate():
         (wr / WITNESS[2]).write_text("{}\n", encoding="utf-8")
         assert check_witness(wr, pp), "calibration: gold_wall must-find - rule 4w, an added witness file"
     return ("gold_wall: calibration passed (14 must-finds over rules 1-3, 7 must-nots; rule 4: nested shape, 'a / b', "
-            "3 must-nots; rule 4w: unpinned, changed, added; 2 must-nots)")
+            "3 must-nots, and the opening: changed after it and uncommitted red, held before it spared, no time spares none; rule 4w: unpinned, changed, added; 2 must-nots)")
 
 
 def main():
@@ -443,7 +514,11 @@ def main():
     red = scan(REPO) + check_witness(REPO, WITNESS_PIN)
     import gold_layer as gl
     L = gl.latest(gl.load())
-    red += scan_content(REPO, gold_targets(L, PREGOLD))
+    spared = []
+    red += scan_content(REPO, gold_targets(L, PREGOLD), spared)
+    if spared:
+        print(f"gold wall rule 4: {len(spared)} gold layouts held before their chapter's opening, not red: "
+              + "; ".join(f"{r} in {f}" for f, r, _w in spared[:8]))
     with tempfile.TemporaryDirectory() as td:
         gl.build(PREGOLD, td)
         diff = sorted(f.name for f in Path(td).glob("*-v5.txt")

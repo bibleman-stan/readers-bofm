@@ -278,8 +278,15 @@ def import_chapter(gold, data, S, ch, meta, ents, now):
             unsure[ref] = {str(g): ("break" if g in pg else "join") for g in u}
             notes.append({"ref": ref, "kind": "unsure", "text": unsure_text(w, unsure[ref])})
         verses[ref] = lines
+    # the chapter's opening (gold_study_score.opened_of's reading: the earliest records[ref].opened, page ms since the epoch),
+    # kept on the entry for gold_wall rule 4: a file that held a verse's layout at the last commit before the opening cannot
+    # hold it from the gold. None when a record lacks the time (rule 4 then spares nothing)
+    ts_ = [((fr.get("records") or {}).get(r) or {}).get("opened") for r in words]
+    opened = (datetime.fromtimestamp(min(ts_) / 1000, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+              if ts_ and all(isinstance(t, (int, float)) for t in ts_) else None)
     e = {"chapter": ch, "split": (S.get("split") or {}).get(ch), "version": meta["version"], "pass": meta["pass"],
-         "frozen_file": meta["file"], "frozen_sha256": meta["sha256"], "imported": now, "verses": verses, "held": held,
+         "frozen_file": meta["file"], "frozen_sha256": meta["sha256"], "imported": now, "opened": opened,
+         "verses": verses, "held": held,
          "released": sorted(r for r, _ in released), "unsure_resolved": sum(len(x) for x in unsure.values())}
     return e, {"unsure": unsure, "released": released, "questions": questions, "notes": notes, "chapter": ch,
                "version": meta["version"], "verses": len(verses), "held": len(held),
