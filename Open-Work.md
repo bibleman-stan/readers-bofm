@@ -38,6 +38,8 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
 - **Step provenance v5.1** (`4-process/design-step-provenance-v5.1-2026-12-14.md`): v5 (29b95c4) approved with conditions by
   both lenses; v5.1 writes the ten conditions in. Build order: the `_guard_protections()` suffix fix (own commit, test
   publish), the `_step()` refactor (identical output), then the record.
+  - Done: the guard suffix fix (47b9361; test publish 0 verses changed) and the `_step()` refactor (f870c4c; 0 verses
+    changed, 15/15 pregold files byte-identical). Next: C1's serialisation check on `_step()`, then the record.
   - The build follows approval and nothing sooner. The kept-entries cost probe went to atu-method
     (`bom-reader-private/reviews/step-provenance-2026-12-14/`).
   - TF 1.1 waits on this design.
@@ -53,8 +55,22 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     must-not (seam_sim l.15506) when W324 becomes the default.
   - Mosiah 20:3 and Mosiah 7:21: atu-method's lever-2 item 5 (a topic taken up by a pronoun should be dislocated).
   - The bare-topic give-way cites w128 (i) + m105. Closed in 092d847 (atu-nlp-wiki e0dec68).
-- **SEAM_W322** (w322 (b), FW-WT-PAIR l.236): built in a worktree, its corpus scan running; commit and calibration verses
-  from the scan follow.
+- **SEAM_W322** (w322 (b), FW-WT-PAIR l.236; 5ebbb7b, default off): **held whole** (atu-method's lenses; the wiki,
+  atu-nlp-wiki ec125c8).
+  - The m37 (b) conflict (1 Ne 4:21, 1 Ne 15:14 are named joins) is **w328**, Stan's. The wiki recommends (a): break only
+    when both members carry a postmodifier or complement. Not built: 1 Ne 15:14 doesn't fit the literal test (both members
+    carry an of-phrase), and that question is with atu-method. Under (a), 1 Ne 12:14 and Mosiah 22:14 would join.
+  - SEAM_W322B (sub-flag, default off; built in a worktree): correlatives (cc:preconj), a stand-alone-yea conjoin (2 Ne
+    4:10), and a first member inside a fronted frame, topic or waiting subject leave the site outside W322. The calibration
+    swaps the overrides.json verses (Alma 30:21 -> Mosiah 22:14, 1 Ne 20:12 -> 2 Ne 27:11).
+  - Holds on free verses (attachment questions, lever 2's queue): 3 Ne 19:25, Alma 31:32, Alma 18:35; Alma 50:31 (an
+    infinitive acl; class question with the wiki).
+- **SEAM_W320_FJ** (edeb9f7, sub-flag of W320, default off): no frame join-default inside a W320 offset; w86 (a)'s S-a
+  seams between asides stand. It ships with W320 (a89). Alma 52:33 waits for SEAM_PART_CONJ's own ship.
+- **SEAM_SPEECHFRAME_TREE** (db1aeb0, default off): the speech-frame bar's LINE trigger read from the tree. Reach on the
+  edition: 4 free verses (2 Ne 29:9, Alma 22:35, 3 Ne 10:17, 3 Ne 11:28), with atu-method for its measure; Alma 22:35
+  (subject across an aside) and 3 Ne 11:28 (short fronted frame) are doubtful. SEAM_SPEECHFRAME_OUTSIDE is a narrower test
+  of the same class - retire or keep, atu-method's call.
 - **BOFM-R-CMP fold** (atu-method's spec, 2026-12-14; after W322's scan). The runtime repair (parse_repair.py l.160-179)
   becomes correction-ledger records in build_cache, on the route of the where-relative fold (696d575):
   - enumerate every firing over v0-cache (Alma 36:30 is the one W321 needs) and report the count;
