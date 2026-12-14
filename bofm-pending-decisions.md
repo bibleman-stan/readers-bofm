@@ -59,7 +59,21 @@ The six verses that change on the site:
 **What else this does:** the engine reaches 13 verses. The other 7 keep their current lines, because a pin or a hold
 already covers them.
 
-**Recommendation: yes.** Answer "a88 yes" or "a88 no".
+**Your reaction (2026-12-14):** "the 'bond' between verbs of knowing feels stronger than saying; some of those verses feel
+ok, but others feel overbroken."
+
+**My reaction: you are right, and the line is sharp.** Two of the six keep a real line before "that": Alma 36:30 ("ye ought
+to know as I do know,") and Ether 12:35 ("I know by this thing which thou hast said,"). The other four leave the verb
+alone with its subject: "O my brethren, I fear" (Jacob 3:8), "And now we know" (Alma 8:12), "for behold, I know"
+(2 Ne 4:5), "for they did suppose" (3 Ne 4:16). A saying verb names an event: someone spoke to someone, and the words
+are a second voice. "I know" names no event; what is known is the whole content of the knowing. Cut it off and the
+first line says nothing. That is your standing rule that a long line that completes the thought beats a fragment.
+
+**Recommendation changed: not as built.** Narrow it first: take the break at "that" only where the knowing verb has words
+of its own before "that" (a comparison like "as I do know", a means phrase like "by this thing"). An address, "behold",
+"now" or a connective doesn't count. Then Alma 36:30 and Ether 12:35 change and the other four stay whole. This changes
+your w321 (b), so it goes to atu-method to write first. Answer "a88 narrow" (build that and bring it back), "a88 no", or
+"a88 yes" (ship as built).
 
 ### a89 — Ship SEAM_W320 and SEAM_W324: words that interrupt a subject and its verb get their own line
 
