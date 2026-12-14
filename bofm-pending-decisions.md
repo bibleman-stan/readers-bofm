@@ -1,7 +1,7 @@
 # Pending Decisions — readers-bofm
 
 Open decisions only, each Stan's to make; ruled ones are in [`bofm-decision-log.md`](bofm-decision-log.md), the convention in [`4-process/decisions-convention.md`](4-process/decisions-convention.md).
-Next ID: **a87**.
+Next ID: **a88**.
 
 ---
 
@@ -108,6 +108,20 @@ moves). It follows the canon line that this oath "is one unit and stays on one l
 1 Ne 4 is still sealed in the gold study, so 4:32 becomes a blind test of this rule when you mark it.
 
 **Recommendation: yes.** Answer "a86 yes" or "a86 no".
+
+### a87 — When an old per-verse line fix disagrees with your newer ruling, which wins? (Alma 5:3)
+
+Logged 2026-12-14. Raised by atu-method's check of SEAM_W320 (your w320 (b): a phrase that interrupts a subject and its verb gets its own line).
+
+The edition keeps an older file of per-verse line fixes, `overrides.json`. Its line for Alma 5:3 keeps the whole opening together:
+- **overrides.json:** "I, Alma, having been consecrated by my father, Alma, to be a high priest over the church of God, he having power and authority from God to do these things,"
+- **Under w320 (b):** "I, Alma, / having been consecrated by my father, Alma, to be a high priest over the church of God, / he having power …"
+
+The switch reads your own override list (stan-overrides.json), not this older file. atu-method said not to settle the question inside a switch. Under m191, only your gold lines and your numbered rulings bind; per-verse fixes are evidence. Read that way, your ruling wins and the old fix gives way.
+
+When W320 ships, Alma 5:3 is held at its current lines until you answer.
+
+**Recommendation: the ruling wins.** Answer "a87 ruling" to let your newer ruling replace the old fix (Alma 5:3 goes "I, Alma, / having been consecrated …"). Answer "a87 override" to keep the old per-verse fixes ahead of newer rulings.
 
 ---
 
