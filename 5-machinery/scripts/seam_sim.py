@@ -5049,10 +5049,13 @@ M122_WHOLE = os.environ.get("SEAM_M122_WHOLE", "0") == "1"
 # SEAM_DENIED_LIST (default off; FW-DENIED, w238 - atu-method's atomicity lens, 2026-12-13: "seam_sim has no FW-DENIED
 # handling"): FW-DENIED is a judgment, so this is a lister, not a decider. A trailing reason or purpose clause whose
 # governing verb is negated, or stands in a reported content (a ccomp, through its conjunct chain - "to suppose that God
-# saveth one child …, and the other must perish because …", Moroni 8:15), is logged for review. In the negation scope
-# (FW-DENIED's basis) m119 opens nothing there: the words stay together (FW-UNSURE, w244); the content scope is listed and
-# logged only, since its force may not exceed that basis (w65; atu-method 2026-12-13). Not built: the question scope - the tree gives no clean question signal
-# (subject-auxiliary inversion is also narrative inversion, "thus did they"), and the edition's "?" is punctuation
+# saveth one child …, and the other must perish because …", Moroni 8:15), is logged for review, and no line moves. FW-DENIED
+# joins only with a marker ("With no marker (just, but because) which reading is meant is a judgment"); unmarked, the
+# because-clause may give the reason FOR the negation (wide scope: 2 Ne 24:20, Ether 12:5, Alma 33:2), and FW-UNSURE closes
+# none that a ruling names, so m119 (a)'s break stands (atu-method round 3, 2026-12-13: 9 of 12 unmarked joins wrong). The
+# edition holds no marked case (no "just because", no "not because X, but because Y" clause pair), so no join is built.
+# Not built: the question scope - the tree gives no clean question signal (subject-auxiliary inversion is also narrative
+# inversion, "thus did they"), and the edition's "?" is punctuation
 DENIED_LIST = os.environ.get("SEAM_DENIED_LIST", "0") == "1"
 DENIED_LOG = set()      # (verse, band, reason / purpose, negation / content, the clause's first words)
 
@@ -8725,14 +8728,6 @@ def score(v, a, o, b, tys, s, i):
         if dn_scope_:
             DENIED_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", dn_kind_, dn_scope_,
                             " ".join(x.form or "" for x in w2[:6])))
-            # only the negation scope suppresses (FW-DENIED's basis, "not … because X, but because Y"); a content scope is
-            # listed and logged alone - its force may not exceed that basis (w65; atu-method 2026-12-13). The basis is a
-            # subordinate "because": a "for" clause is coordinate, gives the speaker's ground for saying the negation, and
-            # never falls inside its scope (1 Ne 6:3 "I make not the full account ... / for I desire the room")
-            if dn_kind_ == "reason" and dn_scope_ == "negation" and "because" in ow \
-                    and not join_openers & {"because", "for"}:
-                join_openers = join_openers | {"because", "for"}
-                why.append(f"[FW-DENIED w238, listed] a reason clause in a {dn_scope_}'s scope: m119 opens nothing (review)")
     # SEAM_REASON_JD_INNER (class A21_INNER_SEAM): a seam INSIDE a finite reason clause - its for / because on the line
     # before - takes no a21 reason join; the seam scores as its own type. A purpose clause keeps its join (the that + may /
     # might, lest and infinitive tests below are untouched), and so does a for (NP) to infinitive or a nonfinite clause
@@ -15891,11 +15886,12 @@ def calibrate_new(get):
         assert not site_("mosiah", (8, 13), "for", "look"), "calibration: SEAM_M119_BECAUSE - Mosiah 8:13 'look / for' is a particle"
         assert not site_("mormon", (4, 15), "because", "angry"), \
             "calibration: SEAM_M119_BECAUSE - Mormon 4:15 'angry / because' (an adjective in a fronted absolute) is no m119 site"
-    # SEAM_DENIED_LIST (FW-DENIED, w238): must-find (negation scope, suppressed) 2 Ne 24:29 "Rejoice not thou, whole
-    # Palestina, / because the rod" - listed, and m119 opens nothing there; must-find (content scope, listed only) Moroni 8:15
-    # "and the other must perish / because he hath no baptism" - logged, its m119 break untouched; must-not 1 Ne 2:12 "And
-    # they did murmur / because they knew not" - a plain main clause (the "not" is the reason clause's own), not listed.
-    # Read as score() reads them, the whole verse one line, with M119_BECAUSE on
+    # SEAM_DENIED_LIST (FW-DENIED, w238), a lister: must-find (negation scope) 2 Ne 24:29 "Rejoice not thou, whole
+    # Palestina, / because the rod" - listed, its m119 break untouched; must-find (content scope) Moroni 8:15 "and the other
+    # must perish / because he hath no baptism" - listed, break untouched; must-not 1 Ne 2:12 "And they did murmur / because
+    # they knew not" - a plain main clause (the "not" is the reason clause's own), not listed; must-nots (round 3, unmarked
+    # wide-scope reasons) 2 Ne 24:20, Ether 12:5, Alma 33:2 - nothing joined. Read as score() reads them, the whole verse
+    # one line, with M119_BECAUSE on
     if DENIED_LIST and M119:
         def dn_why(bk, cv, before):
             lines_, sents_ = get(bk, cv)
@@ -15913,9 +15909,14 @@ def calibrate_new(get):
                 globals()["CURRENT_VERSE"] = None
         DENIED_LOG.clear()
         r_ = dn_why("2nephi", (24, 29), " because the rod of him")
-        assert "[FW-DENIED w238, listed]" in r_ and "join-default" in r_ \
-            and any(x[0] == "2nephi 24:29" and x[3] == "negation" for x in DENIED_LOG), \
-            f"calibration: SEAM_DENIED_LIST must-find - 2 Ne 24:29 '/ because the rod' is listed (negation) and joined ({r_})"
+        assert "[FW-DENIED" not in r_ and any(x[0] == "2nephi 24:29" and x[3] == "negation" for x in DENIED_LOG), \
+            f"calibration: SEAM_DENIED_LIST must-find - 2 Ne 24:29 '/ because the rod' is listed (negation), not joined ({r_})"
+        for bk_, cv_, at_ in (("2nephi", (24, 20), " because thou hast destroyed"), ("ether", (12, 5), " because they saw"),
+                              ("alma", (33, 2), " because ye are cast out")):
+            r_ = dn_why(bk_, cv_, at_)
+            assert "[FW-DENIED" not in r_ and "FW-DENIED" not in r_, \
+                f"calibration: SEAM_DENIED_LIST must-not - {bk_} {cv_} '/{at_}' is an unmarked wide-scope reason: " \
+                f"nothing joined ({r_})"
         r_ = dn_why("moroni", (8, 15), " because he hath no baptism")
         assert "[FW-DENIED" not in r_ and any(x[0] == "moroni 8:15" and x[3] == "content" for x in DENIED_LOG), \
             f"calibration: SEAM_DENIED_LIST must-find - Moroni 8:15 is logged (content scope) and its break untouched " \
@@ -15928,8 +15929,9 @@ def calibrate_new(get):
             f"calibration: SEAM_DENIED_LIST must-not - 1 Ne 6:3 '/ for I desire the room' is a coordinate for-clause, the " \
             f"speaker's ground, never inside 'mattereth not''s scope ({r_})"
         DENIED_LOG.clear()
-        print("calibration: SEAM_DENIED_LIST passed - must-find 2 Ne 24:29 listed (negation) and joined; Moroni 8:15 listed "
-              "(content) with its break untouched; must-nots 1 Ne 2:12 not listed, 1 Ne 6:3's for-clause not suppressed")
+        print("calibration: SEAM_DENIED_LIST passed (a lister) - must-finds 2 Ne 24:29 (negation) and Moroni 8:15 (content) "
+              "listed, breaks untouched; must-nots 1 Ne 2:12 not listed, 1 Ne 6:3's for-clause not suppressed, 2 Ne 24:20, "
+              "Ether 12:5, Alma 33:2 nothing joined")
     # SEAM_W115C (w115 (c2)): on the parse audit's adjudicated 2 Ne 33:13 (brethren vocative, ends NOUN conj>brethren with its
     # determiners, Farewell INTJ, 'come' advcl>Farewell; applied in memory), 'my beloved brethren, / all those …' splits
     if W115C:
@@ -17028,16 +17030,6 @@ def calibrate_new(get):
             if FRAME_JOIN and (_rv or sim_(bk_, tuple(int(n) for n in c_.split(":")), "oral")[1]):
                 # SEAM_FRAME_JOIN v2 (gates sec. 31 (2)): the verse goes to review - its whole frame plus clause is past the
                 # bound (Jacob 5:75's because-frame) - so publish keeps its published, gated layout (review-held.txt)
-                continue
-            got_ = tuple(" ".join(x.split()[:3]) for x in out_)
-            if DENIED_LIST and got_ != starts_ and any(r[0] == ref_ for r in DENIED_LOG) \
-                    and any(got_ == tuple(x for x in starts_ if x != s_) for s_ in starts_
-                            if s_.split()[0].lower() in ("because", "for")):
-                # SEAM_DENIED_LIST (FW-DENIED, w238): the gate's layout is an engine layout (m191 / w314); a reason clause
-                # in a negation's or a reported content's scope is listed for review and joined (FW-UNSURE) - the lister's
-                # class effect ("Rejoice not thou, whole Palestina, / because the rod", 2 Ne 24:29), printed for the
-                # lenses. Any other change to the verse still fails
-                print(f"calibration note: SEAM_DENIED_LIST - {ref_} ({band_}) joins its listed reason clause (for review)")
                 continue
             assert tuple(" ".join(x.split()[:3]) for x in out_) == starts_, \
                 f"calibration: M119_SITE_REASON_JOIN must-not - {ref_} ({band_}) must keep its gated layout ({out_})"
