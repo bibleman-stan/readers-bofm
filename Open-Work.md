@@ -530,6 +530,10 @@ Built into the UD and Text-Fabric rebuild on the 1830 text, not patched onto the
 
 The supporting evidence is held privately by the wiki; nothing from it is copied here. The tags and their Text-Fabric layer stay private.
 
+## TF 1.0 is stale for four verses until TF 1.1's first build (2026-12-14)
+
+- The where-relative fold (696d575) changed the live parse of 3 Ne 12:30, Alma 2:21, Hel 5:12 and Morm 7:7. TF 1.0 (input 0530a1f) still carries the old heads and relations there. No separate TF 1.0 rebuild: the rebuild is folded into TF 1.1's first build, which builds from the current cache (atu-method asked which, 2026-12-14). Until then, a TF query that reaches those four verses reads the pre-fold parse.
+
 ## TF 1.1 first-build gate: seam-type vocabulary after m88's carry-over mark (atu-method 2026-12-13)
 
 - **The ledger's seam-type vocabulary must admit `M88+S-c`, and its tests must assert that no describing relative carries `S-a`.** Under A1 (a1np8g, accepted by atu-method 2026-12-13), a describing clause-final relative is typed S-c with m88's clause default carried as its own mark, M88. In a1np8g, 87 oral and 78 silent break records carry tf `M88+S-c` where the A1-off engine wrote `S-a`. This joins the first-build gate list in atu-method's `2-evidence/tf-1-1-engine-edit-gate-2026-12-13.md` (l.23). Nothing in `data/tf` until that gate passes.

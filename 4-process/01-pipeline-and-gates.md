@@ -109,6 +109,8 @@ flowchart LR
 - **`--baseline-check` is counts-only.** A fix and a new break of equal size cancel out. Honest triage needs a per-violation set diff.
 - **`--update-baseline` on a regressed run is forbidden.** It converts a regression into the new normal.
 - **A gate only sees what it is pointed at** — the 2026-08-06 incident. Cross-repo tooling must walk the canon under `private/`, not just public docs.
+- **A git call inside a hook inherits the hook's `GIT_*` variables** — the 2026-12-14 incident. gold_wall's new rule 4 calibration ran `git init` and `git add` on a throwaway repo from inside the pre-commit hook. The hook's `GIT_DIR` and `GIT_INDEX_FILE` leaked in: the init rewrote this repository's shared `.git/config` with `core.bare=true` (07:24:35 local), so every git command in main failed. The add also put the fixture files in a worktree's index. core.bare was set back to false within minutes; no commit was lost and none strayed (reflog checked). A 5-minute gold publish run in that window would have failed on git. Fix (ad45de2): every git call gold_wall makes passes an environment without `GIT_*` (`_git_env`), and `-C` names the repository. Rule for any script a hook runs: never let a subprocess git inherit `GIT_*`.
+- **main must not be left dirty, even for a default-off switch** — 2026-12-14. A SEAM_W320 edit in progress in main's working copy made the 5-minute task refuse Stan's frozen 1 Ne 4 (14:02Z). Engine work happens in a scratch worktree, and main takes only finished commits.
 
 ## Current gate state (2026-08-06)
 
