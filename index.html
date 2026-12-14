@@ -916,13 +916,17 @@
   .transitions-enabled .verse {
     transition: margin-bottom 0.3s ease;
   }
-  /* Publication (b): a verse lined by hand in the gold study (w303 (3)(a), "marked hand-lined"). A thin rule in the left
-     margin, outside the text column so no line moves; the title attribute names it on hover. */
-  .verse.hand-lined {
-    box-shadow: -0.62em 0 0 -0.4em rgba(176, 141, 60, 0.75);
+  /* Publication (b): a verse lined by hand in the gold study (w303 (3)(a), "marked hand-lined") carries a small gold
+     asterisk right after its verse number (m197, Stan 2026-12-14: "put a little gold asterisk after the verse number";
+     the margin bar it replaces made reading worse). Drawn by CSS, so the page text and every line are unchanged; the
+     title attribute names it on hover; it hides with the verse numbers. */
+  .verse.hand-lined .verse-num::after {
+    content: "*";
+    margin-left: 0.08em;
+    color: rgba(176, 141, 60, 0.75);
   }
-  body.light-mode .verse.hand-lined {
-    box-shadow: -0.62em 0 0 -0.4em rgba(150, 112, 30, 0.7);
+  body.light-mode .verse.hand-lined .verse-num::after {
+    color: rgba(150, 112, 30, 0.7);
   }
 
   .verse-num {
