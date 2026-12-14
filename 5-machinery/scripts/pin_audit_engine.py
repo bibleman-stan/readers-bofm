@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import skousen_column as sc
 
 REPO = Path(__file__).resolve().parents[2]
-SHIPPED = REPO / "data/text-files/v5-published"
+SHIPPED = REPO / "data/text-files/v5-pregold"
 
 
 def main():

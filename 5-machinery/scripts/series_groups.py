@@ -144,7 +144,7 @@ def main(out_path):
         return parses[book]
 
     changed, agree, differ, errors, long_ = [], [], [], [], []
-    for f in sorted((REPO / "data/text-files/v5-published").glob("*.txt")):
+    for f in sorted((REPO / "data/text-files/v5-pregold").glob("*.txt")):
         book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
         book = "words-of-mormon" if book == "wordsofmormon" else book
         cv, lines = None, []

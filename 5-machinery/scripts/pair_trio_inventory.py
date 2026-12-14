@@ -7,7 +7,7 @@ member has a dependent of its own under l.45's count, recurrence of the lemma se
 p.971's "virtually irreversible order"), member token frequencies and association (MI = log2(O/E), Brezina-2018
 pp.94-95; E = f1*f2/N with N the book's nominal tokens and O the coordinations joining the two lemmas), distance in
 verses to the previous occurrence of the set (Chafe's givenness), and the layout of the members (one line / split / uneven)
-live (v5-published = oral), in the silent band of a run folder, and in Skousen's lines (LOCAL ONLY).
+live (v5-pregold = oral), in the silent band of a run folder, and in Skousen's lines (LOCAL ONLY).
 
 A set's occurrences include its appearance as consecutive members inside a longer series (1 Ne 2:4's five-member list holds
 "gold, silver, precious things").
@@ -50,9 +50,9 @@ def main():
             p = g.parse_book(book)
         ss.apply_a61(book, p)
         name = g._published_target(book).name
-        live = sc.verses(REPO / "data/text-files/v5-published" / name)
+        live = sc.verses(REPO / "data/text-files/v5-pregold" / name)
         silent = sc.verses(silent_dir / "silent" / name)
-        skf = sc.skousen_file(REPO / "data/text-files/v5-published" / name, sc.SKOUSEN)
+        skf = sc.skousen_file(REPO / "data/text-files/v5-pregold" / name, sc.SKOUSEN)
         sk = sc.verses(skf) if skf else {}
         for (c, vno), sents in sorted(p.items()):
             ref = f"{c}:{vno}"

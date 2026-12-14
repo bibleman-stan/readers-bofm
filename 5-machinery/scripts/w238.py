@@ -82,7 +82,7 @@ def apply_folder(folder):
 def main(out_path):
     pins = set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
     verses = []
-    for f in sorted(glob.glob(str(REPO / "data/text-files/v5-published/*.txt"))):
+    for f in sorted(glob.glob(str(REPO / "data/text-files/v5-pregold/*.txt"))):
         book = Path(f).stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
         for line in Path(f).read_text(encoding="utf-8").splitlines():
             if REF.match(line.strip()):

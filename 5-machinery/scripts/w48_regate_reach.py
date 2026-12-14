@@ -20,7 +20,7 @@ sys.path.insert(0, str(HERE))
 import skousen_column as sc
 
 REPO = HERE.parents[1]
-V5 = REPO / "data/text-files/v5-published"
+V5 = REPO / "data/text-files/v5-pregold"
 HELD = {ln.strip() for ln in (HERE / "ud-fold-held.txt").read_text(encoding="utf-8").splitlines()
         if ln.strip() and not ln.startswith("#")}
 

@@ -27,7 +27,7 @@ import skousen_column as sc
 
 g = esr.g
 REPO = Path(__file__).resolve().parents[2]
-V5 = REPO / "data/text-files/v5-published"
+V5 = REPO / "data/text-files/v5-pregold"
 BANDS = ("oral", "silent")
 
 

@@ -349,7 +349,7 @@ def run(folder, write, log_out=None):
 
 def preview(out_path):
     log = []
-    changed = run(REPO / "data/text-files/v5-published", False, log)
+    changed = run(REPO / "data/text-files/v5-pregold", False, log)
     changed.sort(key=lambda r: r[0])
     S = sys.modules["seam_sim"]
     taken = collections.Counter(ty for _k, ty, why, *_ in log if not why)
@@ -385,7 +385,7 @@ def preview(out_path):
 
 
 def books():
-    for f in sorted((REPO / "data/text-files/v5-published").glob("*.txt")):
+    for f in sorted((REPO / "data/text-files/v5-pregold").glob("*.txt")):
         book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
         yield ("words-of-mormon" if book == "wordsofmormon" else book), f
 

@@ -7,7 +7,7 @@ R = Path(__file__).resolve().parents[2]
 sys.stdout.reconfigure(encoding="utf-8")
 PAT = re.compile(r"\b(compar\w*|liken\w*)\b((?:\s+[A-Za-z,']+){0,6}?)\s+(like unto)\b", re.I)
 n = 0
-for f in sorted((R / "data/text-files/v5-published").glob("*-v5.txt")):
+for f in sorted((R / "data/text-files/v5-pregold").glob("*-v5.txt")):
     cur, buf = None, []
 
     def flush():

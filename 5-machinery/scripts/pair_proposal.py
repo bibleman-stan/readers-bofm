@@ -13,7 +13,7 @@ import seam_sim as ss, seam_probe as sp, bofm_generate as g, skousen_column as s
 import v5_defect_scan as vs
 
 REPO = Path(__file__).resolve().parents[2]
-V5 = REPO / "data/text-files/v5-published"
+V5 = REPO / "data/text-files/v5-pregold"
 
 
 def main():

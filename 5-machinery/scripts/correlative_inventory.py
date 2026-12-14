@@ -21,7 +21,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 import seam_sim as ss, seam_probe as sp, bofm_generate as g, skousen_column as sc
 
 REPO = Path(__file__).resolve().parents[2]
-V5 = REPO / "data/text-files/v5-published"
+V5 = REPO / "data/text-files/v5-pregold"
 # protasis openers, longest first (matched on the words at the protasis' start, after a leading conjunction)
 OPENERS = [("as much as", "as much as"), ("inasmuch as", "inasmuch as"), ("insomuch as", "insomuch as"), ("forasmuch as", "forasmuch as"),
            ("according as", "according as"), ("even as", "even as"), ("as often as", "as often as"), ("as many as", "as many as"),

@@ -113,7 +113,7 @@ def main(private):
     import bofm_generate as g
     import seam_sim as S
     pins = set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
-    pub = REPO / "data/text-files/v5-published"
+    pub = REPO / "data/text-files/v5-pregold"
     Ts = (10, 14)
     dirs = {T: Path(tempfile.mkdtemp()) for T in Ts}
     used = {T: collections.Counter() for T in Ts}

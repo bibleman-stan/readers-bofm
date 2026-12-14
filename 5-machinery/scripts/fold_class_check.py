@@ -53,7 +53,7 @@ def main():
     import bofm_generate as g
     for key in verses:
         bk, cv = key.split()
-        f = next(x for x in (Path(__file__).resolve().parents[2] / "data/text-files/v5-published").glob("*.txt")
+        f = next(x for x in (Path(__file__).resolve().parents[2] / "data/text-files/v5-pregold").glob("*.txt")
                  if re.sub(r"[^a-z0-9]", "", re.sub(r"^\d+-|-2020.*$", "", x.stem).lower()) == re.sub(r"[^a-z0-9]", "", bk))
         pub = sc.verses(f).get(cv, [])
         fixed = res[key]["fixed"]

@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import skousen_column as sc
 
 REPO = Path(__file__).resolve().parents[2]
-V5 = REPO / "data/text-files/v5-published"
+V5 = REPO / "data/text-files/v5-pregold"
 HELD = {l.strip() for l in (REPO / "5-machinery/scripts/ud-fold-held.txt").read_text(encoding="utf-8").splitlines()
         if l.strip() and not l.startswith("#")}
 

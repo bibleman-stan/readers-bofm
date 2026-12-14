@@ -1523,12 +1523,11 @@ def generate(book, chap=None, stage="v2"):
     return out
 
 
-OUT_DIR = REPO / "data" / "text-files" / "v5-published"
 V1_OUT_DIR = REPO / "data" / "text-files" / "v1-clauses"
 # Since the w37 simulation shipped (Stan 2026-12-03, "ship the preview version; it's an improvement"), this
 # generator's output is the simulation's BASE, not the edition: it is written to v4-assembled/ (binding
 # rules + the v4 editorial pins, assembled), and publish_edition.py lays it out with seam_sim.py into
-# v5-published/, which the build and the validators read. Writing here never touches the published text.
+# v5-pregold/ (the validators read it) and v5-published/ (the build reads it). Writing here never touches the published text.
 ASSEMBLED_DIR = Path(os.environ["BOFM_ASSEMBLED_DIR"]) if os.environ.get("BOFM_ASSEMBLED_DIR") else REPO / "data" / "text-files" / "v4-assembled"   # tooling: regenerate into scratch to measure a generator change
 
 
@@ -1548,13 +1547,19 @@ def _published_target(book):
 
 _v2_target = _published_target   # m42: old name kept as an alias
 
+
+def _pregold_target(book):
+    """The pre-gold edition's file for a book (data/text-files/v5-pregold, same name as booklist's): what every reader that
+    measures, gates, calibrates or feeds the engine reads (publication (b); booklist.txt names the reader's edition)."""
+    return REPO / "data" / "text-files" / "v5-pregold" / _published_target(book).name
+
 def _stage_target(book, stage):
     """Where a stage's render is written. v2 -> the deployed booklist path; v1 ->
     the same basename under data/text-files/v1-clauses/, a PARALLEL layer nothing
     builds or deploys from (build_book.py + the validators read booklist.txt, so
     they never see this directory)."""
-    v2 = _published_target(book)
-    return ASSEMBLED_DIR / v2.name if stage != "v1" else V1_OUT_DIR / v2.name
+    name = _published_target(book).name
+    return ASSEMBLED_DIR / name if stage != "v1" else V1_OUT_DIR / name
 
 
 CONLLU_OUT = REPO / "data" / "parses" / "v0-cache-conllu"

@@ -16,7 +16,7 @@ import bofm_generate as g
 import skousen_column as sc
 
 REPO = Path(__file__).resolve().parents[2]
-V5 = REPO / "data/text-files/v5-published"
+V5 = REPO / "data/text-files/v5-pregold"
 al = ss.al
 _cache = {}
 
@@ -50,7 +50,7 @@ def trace(ref, tree=False, whole=False):
     print("v4-assembled (engine input):")
     for ln in lines:
         print(f"   [{len(ln.split()):2d}w] {ln}")
-    print("v5-published:")
+    print("v5-pregold:")
     for ln in v5_lines(book, cv):
         print(f"   [{len(ln.split()):2d}w] {ln}")
     if tree:

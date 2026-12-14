@@ -25,7 +25,7 @@ import boundary_matrix as bm   # noqa: E402
 
 SPAN = 6                                   # English focus span, upper end (Chafe 4-6 words)
 PCT = 95
-V5 = REPO / "data" / "text-files" / "v5-published"
+V5 = REPO / "data" / "text-files" / "v5-pregold"
 SKOUSEN = REPO / "data" / "text-files" / "v1-skousen-breaks"
 VERSE = re.compile(r"^(\d+):(\d+)$")
 

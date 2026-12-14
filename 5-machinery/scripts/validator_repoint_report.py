@@ -7,7 +7,7 @@
                                      Words of Mormon's text)
   run_all_mormonfix_llmdirect.txt  BOFM_CONLLU_DIR=data/parses/llm-direct run_all.py on the new code
   run_all_after_lemma.txt          run_all.py on the new code: default parse = the export with own-word lemmas
-  setdiff_parse_lemma.json         violation_diff.py --candidate data/text-files/v5-published
+  setdiff_parse_lemma.json         violation_diff.py --candidate data/text-files/v5-pregold
                                      --conllu-dir data/parses/llm-direct --candidate-conllu-dir data/parses/v0-cache-conllu
 Prints markdown to stdout. Cross-check: for every parse-reading validator the violation_diff count on each side
 equals the matching run_all count (same code, same parse, same text), so the set-diff and the gate measure the

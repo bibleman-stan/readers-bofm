@@ -54,6 +54,8 @@ for ln in (REPO / "booklist.txt").read_text(encoding="utf-8").splitlines():
     if not ln or ln.startswith("#"):
         continue
     bk, f = ln.split()[:2]
+    from edition_paths import pregold_of
+    f = pregold_of(f)   # booklist names the reader's edition; measure pre-gold
     with contextlib.redirect_stderr(io.StringIO()):
         parsed = g.parse_book(bk)
     ss.apply_a61(bk, parsed)

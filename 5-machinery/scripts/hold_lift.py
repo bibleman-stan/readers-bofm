@@ -46,7 +46,7 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     bdir, packet, names = Path(args[0]), Path(args[1]), args[2:]
     build = verses_dir(bdir / "oral", key_of)
-    v5 = verses_dir(R / "data/text-files/v5-published", key_of)
+    v5 = verses_dir(R / "data/text-files/v5-pregold", key_of)
     # calibration
     if names:
         probe = dict(build); probe[names[0]] = (build.get(names[0]) or []) + ["planted"]

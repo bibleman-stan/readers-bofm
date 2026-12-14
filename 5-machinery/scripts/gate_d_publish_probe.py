@@ -11,10 +11,10 @@ any hold differs from v5 (a D change gets through). Exit 2 on a failure.
 import re, sys, shutil, tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import publish_edition as pe, skousen_column as sc
+import publish_steps as pe, skousen_column as sc
 
 REPO = Path(__file__).resolve().parents[2]
-V5 = REPO / "data/text-files/v5-published"
+V5 = REPO / "data/text-files/v5-pregold"
 
 
 def key_of(name):

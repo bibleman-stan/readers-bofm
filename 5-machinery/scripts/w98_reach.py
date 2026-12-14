@@ -20,7 +20,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 import seam_sim as ss, bofm_generate as g, skousen_column as sc, boundary_matrix as bm
 
 REPO = Path(__file__).resolve().parents[2]
-V5 = REPO / "data/text-files/v5-published"
+V5 = REPO / "data/text-files/v5-pregold"
 SK = REPO / "data/text-files/v1-skousen-breaks"
 TEMPORAL = {"after", "when", "as", "before", "until", "till", "while", "since", "whensoever"}
 PROFORMS = {"this", "these", "that", "it", "those", "them", "so"}

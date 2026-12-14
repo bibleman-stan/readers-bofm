@@ -11,7 +11,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 import seam_sim as ss, bofm_generate as g, skousen_column as sc
 
 REPO = Path(__file__).resolve().parents[2]
-V5 = REPO / "data/text-files/v5-published"
+V5 = REPO / "data/text-files/v5-pregold"
 SK = REPO / "data/text-files/v1-skousen-breaks"
 FRONTED = {"2nephi 10:15", "alma 9:25", "helaman 12:22"}
 

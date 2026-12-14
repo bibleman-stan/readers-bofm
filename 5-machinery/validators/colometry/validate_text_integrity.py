@@ -6,7 +6,7 @@ moves words between two verses, so the pair is compared as one (atu-method, 2026
 change a word. Calibrated before it reports (m23): an injected duplicate word must be caught, and the source
 compared with itself must pass.
 
-    python 5-machinery/validators/colometry/validate_text_integrity.py [layout_dir]   (default: v5-published)
+    python 5-machinery/validators/colometry/validate_text_integrity.py [layout_dir]   (default: v5-pregold)
 Exit 1 on any mismatch; prints "RESULT: violations=N" for run_all.py's gate (baseline 0, so any differing verse
 blocks a commit). The calibration runs on every call.
 """
@@ -177,7 +177,7 @@ def main():
     else:
         rd = []
         print(f"source: {V0.name} absent - FELL BACK to the parse-cache rebuild, which is not independent of the parse")
-    folder = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "data/text-files/v5-published"
+    folder = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "data/text-files/v5-pregold"
     n, bad = check(folder, src)
     print(f"{folder}: {n} verses checked, {len(bad)} differ from the source")
     bad += [(f"{b} {cv}", "parse-cache rebuild differs from v0-bofm-original") for b, cv in rd]

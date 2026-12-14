@@ -22,7 +22,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 import seam_sim as ss, seam_probe as sp, bofm_generate as g, skousen_column as sc
 
 REPO = Path(__file__).resolve().parents[2]
-V5 = REPO / "data/text-files/v5-published"
+V5 = REPO / "data/text-files/v5-pregold"
 D3 = ("new referent", "new participant", "new action", "D3")
 REPLACED_CUT = {"mormon 1:8", "mormon 2:2", "mormon 4:1", "ether 13:18", "2nephi 4:13"}
 CONNECT = ("cc", "mark", "punct", "discourse")

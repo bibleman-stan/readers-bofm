@@ -19,6 +19,8 @@ Usage:
     python3 5-machinery/validators/apply_pericope_floor_sweep.py --apply    # apply
     python3 5-machinery/validators/apply_pericope_floor_sweep.py --verbose  # show each
 """
+import sys as _sys
+_sys.exit("RETIRED (publication (b), 2026-12-14): this script rewrote the edition in place, outside the publish pipeline. Line changes go through the engine (seam_sim.py), a pin (final-pins.json) or Stan's gold, and publish_edition.py writes both editions.")
 
 import argparse
 import json
@@ -29,7 +31,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 INDEX_PATH = REPO_ROOT / "data" / "pericope_index.json"
-CORPUS_DIR = REPO_ROOT / "data" / "text-files" / "v5-published"
+CORPUS_DIR = REPO_ROOT / "data" / "text-files" / "v5-pregold"
 
 BOOK_FILES = {
     "1nephi": "01-1_nephi-2020-sb-v5.txt",

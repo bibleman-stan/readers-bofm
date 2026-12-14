@@ -12,7 +12,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 import seam_sim as ss, seam_probe as sp, bofm_generate as g, skousen_column as sc, boundary_matrix as bm
 
 REPO = Path(__file__).resolve().parents[2]
-V5 = REPO / "data/text-files/v5-published"
+V5 = REPO / "data/text-files/v5-pregold"
 POST = ("hence", "ago", "since", "before", "after", "afterward", "afterwards", "hereafter")
 TIME_N = set(bm.TIME_NOUNS) | {"day", "days", "year", "years", "month", "months", "time", "times", "season", "while", "hour", "hours",
                                 "week", "weeks", "night", "nights", "generation", "generations"}

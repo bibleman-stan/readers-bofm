@@ -3,7 +3,7 @@ clause (that- / to- / if-) after anticipatory 'it', cut from its predicate with 
 
     PYTHONPATH=../atu-method .venv/Scripts/python.exe 5-machinery/scripts/w108_reach.py [--it expl|expl+nsubj] [--list]
 
-Reads the live parse (the loader + apply_a61) and data/text-files/v5-published. A line boundary is mapped to the token that
+Reads the live parse (the loader + apply_a61) and data/text-files/v5-pregold. A line boundary is mapped to the token that
 opens the next line by cumulative letter count (punctuation-free), within a sentence; a boundary between sentences is skipped.
 Reports the barred published breaks by mark and by the 'it' that licenses them, and every one with --list. Also reports the
 sites the bar finds in the parse at all (break or not), for the if-clause count atu-method asked for.
@@ -22,7 +22,7 @@ if "--it" in a_:
 import seam_sim as ss, bofm_generate as g
 import skousen_column as sc
 
-V5 = Path(__file__).resolve().parents[2] / "data/text-files/v5-published"
+V5 = Path(__file__).resolve().parents[2] / "data/text-files/v5-pregold"
 alnum = lambda s: len(re.sub(r"[^A-Za-z0-9]", "", s or ""))
 
 

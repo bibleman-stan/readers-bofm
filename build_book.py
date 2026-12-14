@@ -2784,6 +2784,33 @@ def mark_confound(texts, key):
 _CONFOUND = json.loads((Path(__file__).resolve().parent / "5-machinery/scripts/confound-senses.json").read_text(encoding="utf-8"))
 
 
+_GOLD = None
+
+
+def _gold_verses():
+    """{'1nephi 1:1': version} for every verse whose lines are Stan's frozen gold (data/gold/gold.json, each chapter's
+    latest entry, held verses excluded) - the hand-lined mark (publication (b)). The lines themselves come from
+    v5-published like every other verse; this only marks them."""
+    global _GOLD
+    if _GOLD is None:
+        import json as _json
+        _GOLD = {}
+        p = Path(__file__).resolve().parent / "data/gold/gold.json"
+        if p.exists():
+            books = {"1 Ne": "1nephi", "2 Ne": "2nephi", "Jacob": "jacob", "Enos": "enos", "Jarom": "jarom", "Omni": "omni",
+                     "W of M": "words-of-mormon", "Mosiah": "mosiah", "Alma": "alma", "Hel": "helaman", "3 Ne": "3nephi",
+                     "4 Ne": "4nephi", "Morm": "mormon", "Ether": "ether", "Moro": "moroni"}
+            last = {}
+            for e in _json.loads(p.read_text(encoding="utf-8")).get("entries", []):
+                last[e["chapter"]] = e
+            for e in last.values():
+                for r in e.get("verses", {}):
+                    if r not in (e.get("held") or {}):
+                        b, cv = r.rsplit(" ", 1)
+                        _GOLD[f"{books[b]} {cv}"] = e["version"]
+    return _GOLD
+
+
 def gen_verse(verse, swap_list, book_id=None, parallel_map=None, parry_lines=None, deep_structure_verses=None):
     ref = verse['ref']
     fixed_lines = _fix_double_that(verse['lines'])
@@ -2866,7 +2893,11 @@ def gen_verse(verse, swap_list, book_id=None, parallel_map=None, parry_lines=Non
         return ''
 
     div_class = 'verse has-kjv-diff' if has_diff else 'verse'
-    parts = [f'<div class="{div_class}"><span class="verse-num">{ref}</span>']
+    gold_attr = ''
+    if _skey and _skey in _gold_verses():
+        div_class += ' hand-lined'
+        gold_attr = f' data-gold="v{_gold_verses()[_skey]}" title="Lined by hand (gold study)"'
+    parts = [f'<div class="{div_class}"{gold_attr}><span class="verse-num">{ref}</span>']
 
     # Paragraph span (base layer — visible by default)
     if para_html:

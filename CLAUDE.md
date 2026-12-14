@@ -18,7 +18,11 @@ is `data/parses/v0-cache/<book>.json`) → clause atoms (`bofm_v1_fabric.py`) �
 `data/text-files/v3-adjudication/` (the a61 parse-fix overlay, the describe / identify calls, the participle supplement) → `v4` editorial review (hand-pins, cross-verse merges,
 `data/text-files/v4-editorial/`) → the assembled lines, `data/text-files/v4-assembled/`
 (`bofm_generate.py` writes here) → the w37 seam simulation, `5-machinery/scripts/seam_sim.py`,
-run by `publish_edition.py` (it checks the words are unchanged) → `v5` published edition
+run by `publish_edition.py` (it checks the words are unchanged) → the engine's edition,
+`data/text-files/v5-pregold/` (everything that measures, gates, calibrates or feeds the engine reads this one) →
+Stan's frozen gold-study lines laid over it last (gold.json in `data/gold/`, written by `gold_import.py`; laid by `gold_layer.py`; a newly frozen chapter goes
+live through `gold_publish.py --on-freeze`, and `gold_wall.py` in the pre-commit hook keeps gold out of every measure)
+→ `v5` published edition, the reader's
 (`data/text-files/v5-published/`; folder names are stage number + role word, frozen — atu-method
 m42 — the old name "v2" is retired and never reused, so an old record that names it means
 this folder; book files are `*-2020-sb-v5.txt`) → `build_book.py --all booklist.txt --out books/`

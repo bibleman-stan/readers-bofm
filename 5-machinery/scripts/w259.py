@@ -80,7 +80,7 @@ def run(folder):
 
 
 if __name__ == "__main__":
-    join, between = run(sys.argv[2] if len(sys.argv) > 2 else REPO / "data/text-files/v5-published")
+    join, between = run(sys.argv[2] if len(sys.argv) > 2 else REPO / "data/text-files/v5-pregold")
     found = {k for k, *_ in join}
     assert "alma 1:2" in found, "calibration: Alma 1:2 'to be judged' not found"
     assert not any(verb.lower() in ("earth", "lord") for _, _, _, verb, _, _ in join), "calibration: a 'to' phrase counted"

@@ -20,7 +20,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 import seam_sim as ss, bofm_generate as g, skousen_column as sc
 
 REPO = Path(__file__).resolve().parents[2]
-V5 = REPO / "data/text-files/v5-published"
+V5 = REPO / "data/text-files/v5-pregold"
 PINS = set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
 SPEECH = {"say", "saith", "cry", "speak", "spake", "answer", "command", "write", "declare", "exclaim"}
 

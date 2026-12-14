@@ -20,6 +20,8 @@ Usage:
     python3 5-machinery/validators/apply_rule_15_vocative_splits.py            # dry-run
     python3 5-machinery/validators/apply_rule_15_vocative_splits.py --apply    # actually edit
 """
+import sys as _sys
+_sys.exit("RETIRED (publication (b), 2026-12-14): this script rewrote the edition in place, outside the publish pipeline. Line changes go through the engine (seam_sim.py), a pin (final-pins.json) or Stan's gold, and publish_edition.py writes both editions.")
 
 import argparse
 import re
@@ -28,7 +30,7 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-CORPUS_DIR = REPO_ROOT / "data" / "text-files" / "v5-published"
+CORPUS_DIR = REPO_ROOT / "data" / "text-files" / "v5-pregold"
 
 VOCATIVE_PHRASES = [
     r"my brethren",

@@ -30,7 +30,7 @@ import seam_sim as ss                    # noqa: E402  (edition flags applied at
 
 REPO = Path(__file__).resolve().parents[2]
 SK_DIR = REPO / "data/text-files/v1-skousen-breaks"
-V5_DIR = REPO / "data/text-files/v5-published"
+V5_DIR = REPO / "data/text-files/v5-pregold"
 WH = ("which", "who", "whom", "whose")
 CLAUSE_OWN = ("conj", "parataxis", "advcl")
 FIT = {"alma", "helaman", "ether", "moroni", "4nephi", "omni", "enos", "words-of-mormon"}   # FW-GAUGE's frozen split

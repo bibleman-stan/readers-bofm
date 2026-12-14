@@ -46,7 +46,7 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-CORPUS_DIR = REPO_ROOT / "data" / "text-files" / "v5-published"
+CORPUS_DIR = REPO_ROOT / "data" / "text-files" / "v5-pregold"
 
 # One address phrase: the common-noun forms (optionally "O", "ye", "my", "beloved", "fellow") with an
 # optional following name ("my son Helaman"), or an O-form ("O Lord", "O ye Nephites", "O house of Israel").

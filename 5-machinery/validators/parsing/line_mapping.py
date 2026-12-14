@@ -32,7 +32,7 @@ from atu_method.parsing.line_mapping import (  # noqa: F401  (re-export)
 )
 
 REPO = Path(__file__).resolve().parent.parent.parent.parent
-DEFAULT_V2_DIR = REPO / "data" / "text-files" / "v5-published"
+DEFAULT_V2_DIR = REPO / "data" / "text-files" / "v5-pregold"
 DEFAULT_CONLLU_DIR = REPO / "data" / "parses" / "v0-cache-conllu"
 STALE_CONLLU_DIR = REPO / "data" / "parses" / "llm-direct"   # the May parse; calibration contrast only
 BOOKS = ["1nephi", "2nephi", "jacob", "enos", "jarom", "omni", "words-of-mormon", "mosiah",
@@ -205,7 +205,7 @@ def _end_to_end_must_not(planted: Path) -> list[str]:
 def v2_files():
     """Return the sorted list of v2 corpus .txt paths, HONORING the BOFM_PUBLISHED_DIR
     override. The older (regex-based) colometry validators historically globbed
-    `data/text-files/v5-published/*-v5.txt` directly and so silently measured the STALE
+    `data/text-files/v5-pregold/*-v5.txt` directly and so silently measured the STALE
     deployed corpus during an override-based prototype run. They should call this
     instead. Override dir uses flat `<book>.txt`; the default dir uses the canonical
     `NN-bookname-2020-sb-v5.txt`. (The conllu-consuming `_ud` validators already

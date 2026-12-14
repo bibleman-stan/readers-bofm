@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 REPO = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent / "calibration-published-lines.json"
-V5 = REPO / "data/text-files/v5-published"
+V5 = REPO / "data/text-files/v5-pregold"   # never gold (publication (b))
 al = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
 
 
@@ -39,7 +39,8 @@ def main():
             print("kept (already frozen):", k); continue
         bk, cv = k.split()
         name = g._published_target(bk).name
-        old = subprocess.run(["git", "show", f"{commit}:data/text-files/v5-published/{name}"], cwd=REPO, capture_output=True,
+        from edition_paths import pregold_at   # pre-gold at the commit (before it existed, v5 had no gold)
+        old = subprocess.run(["git", "show", f"{commit}:{pregold_at(commit)}/{name}"], cwd=REPO, capture_output=True,
                              text=True, encoding="utf-8", check=True).stdout
         lines = verses(old).get(cv)
         now = verses((V5 / name).read_text(encoding="utf-8")).get(cv)

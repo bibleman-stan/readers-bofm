@@ -4,8 +4,10 @@
     .venv python  5-machinery/scripts/build_tf.py [VERSION]        (default 1.0; PYTHONPATH=atu-method as for the pipeline)
 
 Node types:  book -> chapter -> verse -> atu / sentence -> word (slot).  `atu` and `sentence` are separate
-node types over the same slots (a line can cut a sentence). The `atu` layer is the PUBLISHED edition
-(data/text-files/v5-published), so the fabric is queryable BY atomic-thought-unit.
+node types over the same slots (a line can cut a sentence). The `atu` layer is the engine's PRE-GOLD edition
+(data/text-files/v5-pregold), so the fabric is queryable BY atomic-thought-unit; it differs from the reader where Stan's
+gold stands (publication (b)) - the gold lines are a separate module, built by tf_gold_feature.py, loaded only
+explicitly. This builder never reads gold.
 
 Slot features: form, lemma (the corrected lemma = the conllu export's), lemma_parser (the parser's own),
 lemma_source, lemma_fold_src, pos, upos, deprel, udrel, syn_source, is_root; edge `head`.
@@ -49,7 +51,7 @@ BOOK_NAME = {  # display names
     "4nephi": "4 Nephi", "mormon": "Mormon", "ether": "Ether", "moroni": "Moroni",
 }
 _REF = re.compile(r"^\d+:\d+$")
-GATE_PATHS = ["data/parses/v0-cache", "data/parses/v0-cache-conllu", "5-machinery/parse", "data/text-files/v5-published"]
+GATE_PATHS = ["data/parses/v0-cache", "data/parses/v0-cache-conllu", "5-machinery/parse", "data/text-files/v5-pregold"]
 FEATURE_COUNTS = {}          # feature -> non-empty count (filled by the director)
 SOURCE_COUNTS = {"lemma_source": {}, "syn_source": {}}
 STATS = {}
@@ -84,7 +86,7 @@ def parse_version():
 def v5_hash():
     h = hashlib.sha256()
     for book in BOOK_ORDER:
-        h.update(_sha256(B._published_target(book)).encode())
+        h.update(_sha256(B._pregold_target(book)).encode())
     return h.hexdigest()
 
 
@@ -119,9 +121,9 @@ def gate():
 
 
 def v2_lines_by_verse(book):
-    """{(c,v): [atu_line, ...]} from the published (v5) file for a book."""
+    """{(c,v): [atu_line, ...]} from the pre-gold (v5-pregold) file for a book."""
     out, cur = {}, None
-    for ln in B._published_target(book).read_text(encoding="utf-8").splitlines():
+    for ln in B._pregold_target(book).read_text(encoding="utf-8").splitlines():
         s = ln.strip()
         if _REF.match(s):
             c, v = s.split(":"); cur = (int(c), int(v)); out[cur] = []
@@ -305,7 +307,7 @@ def meta():
         "verse": {"description": "verse number"},
         "ref": {"description": "chapter:verse reference"},
         "atu_seq": {"description": "1-based sequence of the ATU line within its verse"},
-        "atu_text": {"description": "the published ATU line text (edition v5)"},
+        "atu_text": {"description": "engine (pre-gold) lines; differs from the reader where gold stands (the gold module, tf_gold_feature.py)"},
         "boundary_source": {"description": "mechanical-v1 | v2-llm (adjudicated override) -- coarse provenance of the line breaks of the verse"},
     }
 

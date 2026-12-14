@@ -17,7 +17,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 import seam_sim as ss, seam_probe as sp, bofm_generate as g, skousen_column as sc
 
 REPO = Path(__file__).resolve().parents[2]
-V5 = REPO / "data/text-files/v5-published"
+V5 = REPO / "data/text-files/v5-pregold"
 SK = REPO / "data/text-files/v1-skousen-breaks"
 ASIDE = ("appos", "acl")
 REVIEW_NAMED = {"mosiah 27:31", "alma 52:22", "alma 56:7"}

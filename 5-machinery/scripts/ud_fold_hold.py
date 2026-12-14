@@ -1,10 +1,10 @@
 """The UD fold's hold list (atu-method's staged fold, 2026-12-05: the parse audit's corrections fold into v0-cache now; every
-verse whose built lines differ from v5-published is held at its published lines until the two lenses clear it - m41).
+verse whose built lines differ from v5-pregold is held at its published lines until the two lenses clear it - m41).
 
     PYTHONPATH=../atu-method .venv/Scripts/python.exe 5-machinery/scripts/ud_fold_hold.py [--run <existing seam_sim dir>]
 
 Builds with the shipped flags on the live (folded) parse - or reads --run - compares the read-aloud (oral, published) band
-with data/text-files/v5-published verse by verse, and writes 5-machinery/scripts/ud-fold-held.txt: one 'book c:v' per line,
+with data/text-files/v5-pregold verse by verse, and writes 5-machinery/scripts/ud-fold-held.txt: one 'book c:v' per line,
 the verses whose lines differ. publish_edition.py restores each listed verse to its published lines with the reason "UD fold:
 lines held until gated (atu-method staged fold)". Prints the count and every verse, always.
 
@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import skousen_column as sc
 
 REPO = Path(__file__).resolve().parents[2]
-V5 = REPO / "data/text-files/v5-published"
+V5 = REPO / "data/text-files/v5-pregold"
 OUT = REPO / "5-machinery/scripts/ud-fold-held.txt"
 
 

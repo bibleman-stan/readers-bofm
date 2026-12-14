@@ -1,0 +1,242 @@
+"""The publish steps that act on a laid-out folder: the pins (final-pins.json) and the holds (hold_drift and its restore),
+moved out of publish_edition.py so that no script needs to import publish_edition (publication (b), atu-method's tactical
+lens T2/T3 (b)). Reads no edition but the pre-gold one (data/text-files/v5-pregold, for --store-holds / --fill-holds only)
+and nothing of gold.
+"""
+import json, re, sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "5-machinery/scripts"))
+from edition_paths import PREGOLD
+
+PINS = REPO / "data/text-files/v4-editorial/final-pins.json"
+_norm = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())   # book-file name matching only (not a word check)
+
+
+def _words(lines):
+    """The verse's exact tokens (atu-method's B1 ruling, 2026-12-06): whitespace-split, case and punctuation kept, so a
+    fused word ('men,to'), a split word, a case or punctuation change, or a stray '+' / '/' is a word change. The one
+    stated exception: SPACING beside a '--' dash is ignored ('--' is its own token). A line break at a dash records no
+    space either way, and the source has both ('Jews--even' broken at the dash; Alma 9:28 'been-- if', Hel 12:13
+    'Move-- it' - the m149 re-read showed a narrower rule false-refusing those two). Residual, stated: a pin may change
+    the spacing at a dash; it cannot change, fuse or split a word or any other punctuation.
+    Replaces _norm here, which kept letters and digits only and let all of those through (m149 audit, B1)."""
+    return re.sub(r"\s*--\s*", " -- ", " ".join(l.strip() for l in lines)).split()
+
+
+def _calibrate_words():
+    """Must refuse each planted change; must accept a pure break move and a break at '--' (m23)."""
+    v = ["and they are given by the manifestations of the Spirit of God unto men,", "to profit them."]
+    ok = lambda new: _words(v) == _words(new)
+    assert ok(["and they are given by the manifestations of the Spirit of God unto men, to profit them."]), "a join"
+    assert ok(["and they are given by the manifestations", "of the Spirit of God unto men,", "to profit them."]), "a split"
+    assert _words(["the Jews--", "even"]) == _words(["the Jews--even"]), "a break at -- is no word change"
+    assert _words(["the Jews", "--even"]) == _words(["the Jews--even"]), "a break before -- is no word change"
+    assert _words(["been--", "if they"]) == _words(["been-- if they"]), "Alma 9:28's shape: a break at a spaced dash"
+    assert _words(["earth--Move--", "it is moved."]) == _words(["earth--Move-- it is moved."]), "Hel 12:13's shape"
+    assert _words(["the Jews--even"]) != _words(["the Jews even"]), "a deleted -- is a word change"
+    assert _words(["the ⁴Jews"]) != _words(["the Jews"]), "a dropped marker is a word change"
+    for bad in (["and they are given by the manifestations of the Spirit of God unto men,to profit them."],
+                ["and they are given by the manifestations of the Spirit of Godunto men,", "to profit them."],
+                ["and they are given by the mani festations of the Spirit of God unto men,", "to profit them."],
+                ["and they are given by the manifestations of the Spirit of God unto men,", "To profit them."],
+                ["and they are given by the manifestations of the Spirit of God unto men, + to profit them."],
+                ["and they are given by the manifestations of the Spirit of God unto men, / to profit them."],
+                ["and they are given by the manifestations of the Spirit of God unto men", "to profit them."],
+                ["and they are given by the manifestations of the Spirit of God unto men,", "to profit them;"],
+                ["and they are given by the manifestations of the Spirit of God to men,", "to profit them."]):
+        assert not ok(bad), f"calibration: _words must refuse {bad}"
+
+
+_calibrate_words()
+
+
+def apply_pins(folder):
+    """Lever-3 per-verse pins (final-pins.json): Stan's per-verse judgment, applied after the simulation; checked
+    against the engine on every build and reported where it differs (pin_vs_rules.py). Refuses if a pin's words
+    differ from the verse's. Returns the pinned verse names."""
+    if not PINS.exists():
+        return []
+    pins = json.loads(PINS.read_text(encoding="utf-8"))["pins"]
+    done = []
+    for key, pin in pins.items():
+        book, cv = key.rsplit(" ", 1)
+        f = next((f for f in Path(folder).glob("*-v5.txt") if _norm(re.sub(r"^\d+-|-2020.*$", "", f.stem)) == _norm(book)), None)
+        assert f is not None, f"pin {key}: no book file"
+        L = f.read_text(encoding="utf-8").splitlines()
+        i = L.index(cv)
+        j = i + 1
+        while j < len(L) and L[j].strip() and not re.fullmatch(r"\d+:\d+", L[j].strip()):
+            j += 1
+        old = L[i + 1:j]
+        assert _words(old) == _words(pin["lines"]), f"pin {key}: words differ from the verse - refused"
+        L[i + 1:j] = pin["lines"]
+        f.write_text("\n".join(L) + "\n", encoding="utf-8")
+        done.append(key)
+    return done
+
+
+# Verses whose engine lines drifted and failed the two-lens audit (atu-method's drift verdict on 2ae96b6, 2026-12-03,
+# PASS-WITH-EXCLUSIONS), and w170 (2)(c): each keeps its stored lines until its engine fix passes. A data file
+# (drift-held.json), read here and by seam_sim, so the engine imports no publish code. (The dead "ether 1:43" branch,
+# released with SEAM_REL_END, went with the move.)
+DRIFT_HELD = json.loads((REPO / "5-machinery/scripts/drift-held.json").read_text(encoding="utf-8"))["verses"]
+
+
+def _dash_held():
+    """seam_sim.DASH_HELD, read as a literal from seam_sim.py (no import of the engine here)."""
+    import ast
+    tree = ast.parse((REPO / "5-machinery/scripts/seam_sim.py").read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "DASH_HELD" for t in node.targets):
+            d = ast.literal_eval(node.value)
+            assert "3nephi 6:17" in d, "DASH_HELD: 3 Ne 6:17 must be on the list (calibration)"
+            return d
+    raise AssertionError("DASH_HELD not found in seam_sim.py")
+
+
+def _verse_span(lines, cv):
+    a = lines.index(cv); b = a + 1
+    while b < len(lines) and lines[b].strip() and not re.fullmatch(r"\d+:\d+", lines[b].strip()):
+        b += 1
+    return a + 1, b
+
+
+# the held verses' lines are data, each with its reason (atu-nlp-wiki w251; step 1 of the parse-first order): a build
+# does not read them back from the edition it is writing. --store-holds (dry run) writes the file from the live edition
+HELD_LINES = REPO / "5-machinery/scripts/held-lines.json"
+_STORING = {} if "--store-holds" in sys.argv else None
+_HELD = None
+
+
+BOOK_KEYS = {"1nephi", "2nephi", "jacob", "enos", "jarom", "omni", "words-of-mormon", "mosiah", "alma", "helaman", "3nephi",
+             "4nephi", "mormon", "ether", "moroni"}   # the engine's book keys (bofm_generate BOOKFILE)
+
+
+def _restore(folder, key, reason=""):
+    """Put verse `key`'s held lines into the laid-out folder (words must be identical)."""
+    global _HELD
+    book, cv = key.rsplit(" ", 1)
+    name = next(f.name for f in PREGOLD.glob("*-v5.txt") if _norm(re.sub(r"^\d+-|-2020.*$", "", f.stem)) == _norm(book))
+    if _HELD is None and _STORING is None:
+        _HELD = json.loads(HELD_LINES.read_text(encoding="utf-8"))["verses"]
+    # --fill-holds (dry run only, for measuring a changed input): a verse newly held takes its published lines
+    if _STORING is None and key not in _HELD and "--fill-holds" in sys.argv:
+        assert "--dry-run" in sys.argv, "--fill-holds is a dry run: add --dry-run"
+        src = (PREGOLD / name).read_text(encoding="utf-8").splitlines()
+        i, j = _verse_span(src, cv)
+        _HELD[key] = {"reason": reason, "lines": src[i:j]}
+        print("unstored hold:", key, "|", reason)
+    if _STORING is not None:
+        src = (PREGOLD / name).read_text(encoding="utf-8").splitlines()
+        i, j = _verse_span(src, cv)
+        keep = src[i:j]
+        _STORING[key] = {"reason": reason, "lines": keep}
+    else:
+        if key not in _HELD:
+            sys.exit(f"hold {key}: no stored lines - run publish_edition.py --dry-run --store-holds first")
+        keep = _HELD[key]["lines"]
+    f = Path(folder) / name
+    L = f.read_text(encoding="utf-8").splitlines()
+    a, b = _verse_span(L, cv)
+    # letters and digits compared (as validate_text_integrity does): a break at a dash ("blessed-- / unto", SEAM_DASH_SPLIT)
+    # changes the whitespace split, not the words
+    assert _words(L[a:b]) == _words(keep), f"drift hold {key}: words differ - refused"
+    L[a:b] = keep
+    f.write_text("\n".join(L) + "\n", encoding="utf-8")
+
+
+def hold_drift(folder, release=False):
+    """Put each held verse's stored lines (held-lines.json) into the laid-out folder. Returns the held names."""
+    done = []
+    # an increment's interaction holds (edition-flags.json "holds"): verses where the shipped switches together give a
+    # layout no single switch gave alone keep their published lines until that interaction is audited
+    holds = dict(DRIFT_HELD)    # drift-held.json
+    holds.update(json.loads((REPO / "5-machinery/scripts/edition-flags.json").read_text(encoding="utf-8")).get("holds", {}))
+    # seam_sim's DASH_HELD verses "keep their published lines (m41)" - held here too, at publish, not only at the dash split
+    # (atu-method 2026-12-04, ledger DASH_HELD_NOT_A_HOLD). Read from seam_sim.py's source, so there is one list
+    holds.update(_dash_held())
+    # the engine's review list (w102 (2): verses past the bound in an "it came to pass" verse keep their published layout
+    # until Stan rules w103), written by seam_sim beside its band folders
+    rv = Path(folder).parent / "review-held.txt"
+    if rv.exists():
+        holds.update({k.strip(): "engine review (w102 (2))" for k in rv.read_text(encoding="utf-8").splitlines() if k.strip()})
+    # the parse-audit fold (atu-method's staged fold, 2026-12-05): every verse whose lines the corrected parse changes keeps
+    # its published lines until the two lenses gate it (m41) - the list ud_fold_hold.py writes
+    uf = REPO / "5-machinery/scripts/ud-fold-held.txt"
+    if uf.exists() and not release:
+        holds.update({k.strip(): "UD fold: lines held until gated (atu-method staged fold)"
+                      for k in uf.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
+    # a shipped switch set's verses the gate did not release (atu-method's release rule, 2026-12-06: "every other changed
+    # verse is held at its current published lines") - written by switch_gate_hold.py, one 'book c:v' per line
+    sg = REPO / "5-machinery/scripts/switch-gate-held.txt"
+    if sg.exists() and not release:
+        holds.update({k.strip(): "switch gate: changed by a shipped switch, not released (held at published lines)"
+                      for k in sg.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
+    # the retired a / an new-referent point (w163) is the engine default (SEAM_MOTREF_RETIRED); each verse it changes keeps its
+    # published lines, with the reason - "waiting on Stan's yes" or "defect: <cause>" - the visible defect list (atu-method sec. 97)
+    mh = REPO / "5-machinery/scripts/motref-held.txt"
+    if mh.exists() and not release:
+        for ln in mh.read_text(encoding="utf-8").splitlines():
+            if ln.strip() and not ln.startswith("#"):
+                k, _, why = ln.partition("#")
+                holds[k.strip()] = "a/an point retired (w163): " + why.strip()
+    # three-verb chains the two-verb join (w261 / w263) does not cover: held at the published lines (atu-method 2026-12-11, m147)
+    ch = REPO / "5-machinery/scripts/chain3-held.txt"
+    if ch.exists() and not release:
+        for ln in ch.read_text(encoding="utf-8").splitlines():
+            if ln.strip() and not ln.startswith("#"):
+                k, _, why = ln.partition("#")
+                holds[k.strip()] = "three-verb chain: " + why.strip()
+    # the undo of the withdrawn w205 / w208 steps (w285 (c), w284 (c); atu-method 2026-12-11): a verse whose engine layout still
+    # carries a break the step made is held at its pre-step lines, with the reason in held-lines.json
+    uh = REPO / "5-machinery/scripts/undo-held.txt"
+    if uh.exists() and not release:
+        for ln in uh.read_text(encoding="utf-8").splitlines():
+            if ln.strip() and not ln.startswith("#"):
+                k, _, why = ln.partition("#")
+                holds[k.strip()] = "undo of the withdrawn w205 / w208 step (w285 (c), w284 (c)): " + why.strip()
+    # UD parse folds (2026-12-12): a verse whose fold moves a line the lenses rejected is held at its published lines, with the
+    # reason and exit in held-lines.json (atu-method: Mormon 2:21 REJECT)
+    fh = REPO / "5-machinery/scripts/fold-held.txt"
+    if fh.exists() and not release:
+        for ln in fh.read_text(encoding="utf-8").splitlines():
+            if ln.strip() and not ln.startswith("#"):
+                k, _, why = ln.partition("#")
+                holds[k.strip()] = "UD parse fold, lenses rejected the moved line: " + why.strip()
+    # verses carrying a break from a rule Stan has since withdrawn (w254 withdrew w211 and w214): kept as live until  [m187 TC1: FW-COMPLETE(settings)]
+    # they have seen what would rejoin. Released under w258: the stored lines are now the rejoined ones
+    # [m187 TC1: FW-COMPLETE(settings)]
+    wd = REPO / "5-machinery/scripts/w254-held.txt"
+    if wd.exists() and not release:
+        # [m187 TC1: FW-COMPLETE(settings)]
+        holds.update({k.split("#")[0].strip(): "w254 / w258: held at the released lines"
+                      for k in wd.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
+    # verses the regenerated v4-assembled would move (one-build step 3): held at their published lines until step 4
+    rg = REPO / "5-machinery/scripts/regen-held.txt"
+    if rg.exists() and not release:
+        holds.update({k.strip(): "regeneration 2026-12"
+                      for k in rg.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
+    # a pin is Stan's line for the verse, and Stan's lines outrank the engine (m92); a hold only keeps the engine's change
+    # off the page, so it never undoes a pin (2026-12-06: Hel 3:33's new pin was silently restored to v5 by
+    # switch-gate-held, because pins were applied first)
+    pinned = set(json.loads(PINS.read_text(encoding="utf-8"))["pins"]) if PINS.exists() else set()
+    # m140 (Stan 2026-12-06, 'Yes, narrowly'): past the bound, where no seam is open and the published break is one the canon
+    # bars, the engine's long line replaces the cut - verse by verse, after atu-method's two-lens gate. A gated verse is
+    # listed in m140-released.txt and takes the engine's lines through every hold (review included).
+    m140 = REPO / "5-machinery/scripts/m140-released.txt"
+    m140_rel = {k.strip() for k in m140.read_text(encoding="utf-8").splitlines()
+                if k.strip() and not k.startswith("#")} if m140.exists() else set()
+    # the pin and m140 checks compare keys exactly, so every hold must carry the engine's book key ("words-of-mormon"):
+    # a hold keyed "wordsofmormon 1:7" still restored its verse (_restore normalizes) but would have outranked a pin on it
+    bad = sorted(k for k in holds if k.rsplit(" ", 1)[0] not in BOOK_KEYS)
+    assert not bad, f"holds keyed by a book name the pins and releases do not use: {bad}"
+    for key in holds:
+        if key in pinned or key in m140_rel:
+            continue
+        _restore(folder, key, holds[key])
+        done.append(key)
+    return done
+
+

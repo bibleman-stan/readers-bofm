@@ -46,7 +46,7 @@ def main():
     calibrate()
     os.chdir(REPO)
     hits = []
-    for f in sorted((REPO / "data/text-files/v5-published").glob("*.txt")):
+    for f in sorted((REPO / "data/text-files/v5-pregold").glob("*.txt")):
         book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
         cv, lines = None, []
         for ln in f.read_text(encoding="utf-8").splitlines() + [""]:

@@ -1,0 +1,296 @@
+"""Import Stan's frozen gold into data/gold/gold.json (publication (b); design r3 / r4 and both lenses' conditions).
+
+    python gold_import.py --gold <private gold-study folder> --data <page data folder> [--dry-run]
+
+A chapter is imported when its current freeze (S.sections[ch].sha256) is not the one gold.json last imported for it:
+  - dev chapter: at once (w303 (3)(a), "publishes at once");
+  - test chapter: only once its w304 score exists (gold_source.scored, checked BEFORE the frozen file is opened; w304
+    (1)(a)); until then nothing of it is read past S.split and the section's four fields;
+  - any other split: skipped, named.
+A freeze whose version is not above the chapter's last imported version is refused.
+
+Per verse (the page's words, data-<slug>.js; the frozen gold marks {gap: "b" | "u"}):
+  - the lines are cut from the PRE-GOLD verse text (data/text-files/v5-pregold: the generator's text after the editorial
+    cross-verse merges, F7 / N4) at the gold breaks, so the words are the pre-gold verse's by construction. A verse whose
+    page words do not align with its pre-gold text (it sits inside a cross-verse merge bound, cross-verse-merges.json) is
+    held, with that reason;
+  - an unsure gap ("u") takes the pre-gold line's choice here, at import, and is never recomputed (w317: the line changes
+    only when Stan freezes again); each choice is logged privately (backend/gold-unsure-<slug>.json);
+  - a typographic defect - a line with no word (a lone "--") or a line ending in an opening bracket - holds THAT verse
+    with the reason, the rest of the chapter publishes, and the verse goes to Stan as a question in
+    backend/replies-readers-bofm.json (F2 / F3; not a w317 (4) reopen).
+Retest draws (T5, w318): held = every not-done draw in the chapter, and every done draw closed by "pass k" while gold.json
+has no freeze entry for the chapter with pass >= k (the entry being written counts). Release happens only in
+release_done_retest (one named function, w318 (a)); every release is logged privately. A draw whose chapter cannot be read
+refuses the import. A later import may shrink the held set only by such releases or by the chapter's re-freeze.
+Reads of the state: S.split, S.sections[ch]'s file / sha256 / version / pass, S.retest[].ref / done / closedBy - never
+.marks or .orig, never S.verses.
+"""
+import argparse, json, os, re, sys, tempfile, time
+from datetime import datetime, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from edition_paths import REPO, PREGOLD, GOLD_JSON
+import gold_source as gs
+from gold_source import Refused, chapter_of
+import gold_layer as gl
+from publish_steps import _verse_span, _words
+
+WRITER = "readers-bofm gold_import.py"
+
+
+def nonspace(s):
+    return re.sub(r"\s", "", s)
+
+
+def pregold_lines(ref, folder=PREGOLD):
+    f, cv = gl.book_file(folder, ref)
+    T = f.read_text(encoding="utf-8").splitlines()
+    a, b = _verse_span(T, cv)
+    return T[a:b]
+
+
+def word_starts(words):
+    starts, acc = [], 0
+    for w in words:
+        starts.append(acc); acc += len(nonspace(w))
+    return starts, acc
+
+
+def pregold_gaps(words, lines):
+    """The gaps (word indexes 1..n-1) at which the pre-gold lines break; a cut inside a page word whose rest is dashes
+    maps to the next gap (gold_study_score.gaps_of); any other cut inside a word is not a gap."""
+    starts, _ = word_starts(words)
+    at = {s: k for k, s in enumerate(starts) if k > 0}
+    out, acc = set(), 0
+    for l in lines[:-1]:
+        acc += len(nonspace(l))
+        if acc in at:
+            out.add(at[acc])
+        else:
+            k = max(i for i, s in enumerate(starts) if s <= acc)
+            rest = nonspace(words[k])[acc - starts[k]:]
+            if rest and set(rest) <= {"-", "—", "–"} and k + 1 < len(words):
+                out.add(k + 1)
+    return out
+
+
+def cut(lines, words, breaks):
+    """The pre-gold verse text cut at the gaps `breaks` (non-space offsets of the page words)."""
+    text = " ".join(l.strip() for l in lines)
+    pos = [i for i, c in enumerate(text) if not c.isspace()]
+    starts, n = word_starts(words)
+    if n != len(pos) or "".join(nonspace(w) for w in words) != "".join(text[i] for i in pos):
+        return None
+    out, prev = [], 0
+    for k in sorted(breaks):
+        i = pos[starts[k]]
+        out.append(text[prev:i].strip()); prev = i
+    out.append(text[prev:].strip())
+    return out
+
+
+def defect(lines):
+    """A typographic defect that holds the verse (F2 / F3), or None."""
+    for l in lines:
+        if not re.search(r"[A-Za-z0-9]", l):
+            return "a line with no word in it (a lone dash)"
+        if l.endswith(("(", "[")):
+            return "a line ends with an opening bracket"
+    return None
+
+
+def release_done_retest(draw, passes):
+    """w318 (a): a done retest draw is released - no longer held - once Stan's later freeze covers it: a draw closed by
+    "pass k" is released only when gold.json has (or this import writes) a freeze entry for the chapter with pass >= k;
+    a done draw with no closedBy is released (w318 (a); a (b) ruling changes this one function). Returns (released, why)."""
+    cb = draw.get("closedBy")
+    if not cb:
+        return True, "w318 (a): done, no closedBy"
+    m = re.search(r"\d+", str(cb))
+    if not m:
+        return False, f"done, closedBy unreadable ({cb!r}): held"
+    k = int(m.group())
+    if any(p >= k for p in passes):
+        return True, f"w318 (a): done, closed by pass {k}; a freeze entry with pass >= {k} exists"
+    return False, f"retest draw done, closed by pass {k}: held until a freeze of pass >= {k} is imported"
+
+
+def held_draws(S, ch, passes):
+    """T5: {ref: reason} held, and [(ref, why)] released, for the chapter's retest draws."""
+    held, released = {}, []
+    for d in S.get("retest") or []:
+        ref = d.get("ref") if isinstance(d, dict) else None
+        if not isinstance(ref, str) or not re.fullmatch(r".+ \d+:\d+", ref):
+            raise Refused("a retest draw's chapter cannot be read")
+        if chapter_of(ref) != ch:
+            continue
+        if not d.get("done"):
+            held[ref] = "retest draw, not done"
+            continue
+        ok, why = release_done_retest({"closedBy": d.get("closedBy")}, passes)
+        if ok:
+            released.append((ref, why))
+        else:
+            held[ref] = why
+    return held, released
+
+
+def write_json_atomic(path, obj):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".tmp-")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(json.dumps(obj, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
+    os.replace(tmp, path)
+
+
+def import_chapter(gold, data, S, ch, meta, ents, now):
+    """One chapter's entry (not yet chained), and its private logs."""
+    fr = gs.load_frozen(gold, meta, ch)
+    words = gs.load_words(data, ch)
+    marks = fr.get("gold") or {}
+    passes = [e["pass"] for e in ents if e["chapter"] == ch] + [meta["pass"]]
+    held, released = held_draws(S, ch, passes)
+    prev = gl.latest(ents).get(ch)
+    if prev:
+        shrunk = set(prev.get("held") or {}) - set(held) - {r for r, _ in released}
+        if shrunk and meta["version"] <= prev["version"]:
+            raise Refused("the held set shrank without a release")
+    verses, unsure, questions = {}, {}, []
+    for ref in sorted(words, key=lambda r: int(r.rsplit(":", 1)[1])):
+        if ref in held:
+            continue
+        if ref not in marks:
+            held[ref] = "no frozen gold for this verse"; continue
+        pl = pregold_lines(ref)
+        w = words[ref]
+        m = {}
+        for k, x in (marks[ref] or {}).items():
+            try:
+                g = int(k)
+            except (TypeError, ValueError):
+                continue
+            if 1 <= g < len(w):
+                m[g] = x
+        pg = pregold_gaps(w, pl)
+        br = {g for g, x in m.items() if x == "b"} | {g for g, x in m.items() if x == "u" and g in pg}
+        lines = cut(pl, w, br)
+        if lines is None:
+            held[ref] = "its words do not align with the pre-gold text (an editorial cross-verse merge bound, F7)"
+            continue
+        assert _words(lines) == _words(pl), f"{ref}: cut words differ"
+        dfx = defect(lines)
+        if dfx:
+            held[ref] = f"typographic defect: {dfx}"
+            questions.append({"id": f"gold-defect-{re.sub(r'[^a-z0-9]', '', ref.lower())}-v{meta['version']}", "ref": ref,
+                              "from": "readers-bofm", "asked": now, "question": True,
+                              "text": f"Your frozen lines for {ref} (version {meta['version']}) give {dfx}. The verse keeps "
+                                      "its current line on the site until you freeze it again. Is that break meant?"})
+            continue
+        u = sorted(g for g, x in m.items() if x == "u")
+        if u:
+            unsure[ref] = {str(g): ("break" if g in pg else "join") for g in u}
+        verses[ref] = lines
+    e = {"chapter": ch, "split": (S.get("split") or {}).get(ch), "version": meta["version"], "pass": meta["pass"],
+         "frozen_file": meta["file"], "frozen_sha256": meta["sha256"], "imported": now, "verses": verses, "held": held,
+         "released": sorted(r for r, _ in released), "unsure_resolved": sum(len(x) for x in unsure.values())}
+    return e, {"unsure": unsure, "released": released, "questions": questions}
+
+
+def run(gold, data, dry=False, path=None, repo=REPO):
+    """Import every newly frozen chapter. Returns the report {imported: [...], skipped: {ch: why}, nothing_new: bool}."""
+    S = gs.load_state(gold)
+    ents = gl.load(path)
+    last = gl.latest(ents)
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    rep, logs = {"imported": [], "skipped": {}, "held": {}}, {}
+    for ch in sorted(S.get("sections") or {}):
+        split = (S.get("split") or {}).get(ch)
+        meta = gs.section_meta(S, ch)
+        if not meta or not meta.get("sha256"):
+            rep["skipped"][ch] = "no frozen section"; continue
+        if ch in last and last[ch]["frozen_sha256"] == meta["sha256"]:
+            continue                                     # nothing new for this chapter
+        if split == "test":
+            if not gs.scored(gold, ch, S, repo):         # before anything of the chapter is opened (r3 H8)
+                rep["skipped"][ch] = "test chapter, not yet scored (w304): sealed"; continue
+        elif split != "dev":
+            rep["skipped"][ch] = f"split {split!r} is neither dev nor test"; continue
+        if ch in last and meta["version"] <= last[ch]["version"]:
+            raise Refused(f"{ch}: a freeze whose version is not above the chapter's last import")
+        if meta.get("version") is None or meta.get("pass") is None:
+            raise Refused(f"{ch}: the section records no version or pass")
+        e, lg = import_chapter(gold, data, S, ch, meta, ents, now)
+        e["prev_sha256"] = gl.entry_sha(ents[-1]) if ents else None
+        ents.append(e)
+        logs[ch] = lg
+        rep["imported"].append({"chapter": ch, "version": e["version"], "verses": len(e["verses"]), "held": len(e["held"]),
+                                "unsure_resolved": e["unsure_resolved"], "questions": len(lg["questions"])})
+    rep["nothing_new"] = not rep["imported"]
+    if dry or rep["nothing_new"]:
+        return rep, ents
+    write_json_atomic(Path(path or GOLD_JSON), {
+        "about": "Stan's frozen gold lines, laid over the pre-gold edition for the reader (publication (b); gold_layer.py). "
+                 "One entry per imported freeze, newest last, chained by prev_sha256. Written by gold_import.py only.",
+        "entries": ents})
+    be = Path(gold) / "backend"
+    for ch, lg in logs.items():
+        slug = re.sub(r"[^a-z0-9]", "", ch.lower())
+        write_json_atomic(be / f"gold-unsure-{slug}.json", {"writer": WRITER, "version": 1, "data": {
+            "unsure": lg["unsure"], "released": [{"ref": r, "why": w} for r, w in lg["released"]]}})
+    qs = [q for lg in logs.values() for q in lg["questions"]]
+    if qs:
+        rp = be / "replies-readers-bofm.json"
+        old = json.loads(rp.read_text(encoding="utf-8")).get("data", []) if rp.exists() else []
+        have = {q.get("id") for q in old}
+        write_json_atomic(rp, {"writer": WRITER, "version": 1, "data": old + [q for q in qs if q["id"] not in have]})
+    return rep, ents
+
+
+def calibrate():
+    """m23: the cut, the unsure choice, the defects, and T5's held set (freeze v1, pass 2 started before the v1 import:
+    the draws stay held)."""
+    w = ["I", "had", "cast", "lots--", "who", "of", "us"]
+    pl = ["I had cast lots--who of us"]
+    assert cut(pl, w, {4}) == ["I had cast lots--", "who of us"], "calibration: gold_import - 1 Ne 3:11's dash cut"
+    assert cut(pl, w, set()) == ["I had cast lots--who of us"], "calibration: gold_import - joined at the dash"
+    assert pregold_gaps(w, ["I had cast lots--", "who of us"]) == {4}, "calibration: gold_import - the pre-gold gap at a dash"
+    assert cut(["I had cast lots"], w, {4}) is None, "calibration: gold_import must-not - text that does not align"
+    assert defect(["Jews", "--", "even"]) and defect(["a (", "b"]) and not defect(["lots--", "who"]), \
+        "calibration: gold_import - the defects"
+    S = {"retest": [{"ref": "1 Ne 9:2", "done": False}, {"ref": "1 Ne 9:3", "done": True, "closedBy": "pass 2"},
+                    {"ref": "1 Ne 9:4", "done": True}, {"ref": "1 Ne 8:1", "done": False}]}
+    h, r = held_draws(S, "1 Ne 9", [1])
+    assert set(h) == {"1 Ne 9:2", "1 Ne 9:3"} and [x for x, _ in r] == ["1 Ne 9:4"], \
+        f"calibration: gold_import T5 - v1 imported after pass 2 began: the draws stay held ({h}, {r})"
+    h, r = held_draws(S, "1 Ne 9", [1, 2])
+    assert set(h) == {"1 Ne 9:2"} and sorted(x for x, _ in r) == ["1 Ne 9:3", "1 Ne 9:4"], \
+        "calibration: gold_import T5 - a pass-2 freeze entry releases the draw it closed"
+    try:
+        held_draws({"retest": [{"ref": None}]}, "1 Ne 9", [1]); raise RuntimeError("no refusal")
+    except Refused:
+        pass
+    return "gold_import: calibration passed (dash cut, joined, alignment, defects, T5 held set, unreadable draw refused)"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--gold", required=True)
+    ap.add_argument("--data", required=True)
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+    print(gs.calibrate()); print(gl.calibrate()); print(calibrate())
+    try:
+        rep, _ = run(a.gold, a.data, a.dry_run)
+    except Refused as e:
+        sys.exit(f"refusing: {e}")
+    print(json.dumps(rep, indent=1))
+
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    main()

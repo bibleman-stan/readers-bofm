@@ -14,18 +14,32 @@ flowchart LR
     V0["v0<br/>source text"] --> P["Stanza parse<br/>→ v0-cache-conllu"]
     P --> V1["v1<br/>clause atoms<br/>(bofm_v1_fabric)"]
     V1 --> V2["v2<br/>binding rules<br/>(bofm_decisions, apply_rule_*)"]
-    V2 --> V5["v5<br/>published ATU lines<br/>(folder data/text-files/v5-published/)"]
-    OV["v4 editorial<br/>overrides.json (pins)"] --> V5
+    V2 --> PG["v5-pregold<br/>the engine's edition<br/>(every measure reads this)"]
+    OV["v4 editorial<br/>overrides.json (pins)"] --> PG
+    PG --> V5["v5<br/>published ATU lines<br/>(folder data/text-files/v5-published/)"]
+    GOLD["gold study<br/>gold.json"] --> V5
     V5 --> HTML["build_book.py<br/>→ books/*.html"]
     HTML --> SITE(("bomreader.com"))
     linkStyle default stroke:#26A69A,stroke-width:2px
 ```
 
 ```
- v0 ──parse──▶ v0-cache-conllu ──▶ v1 clause atoms ──▶ v2 binding rules ──▶ v5
-                                        v4 editorial: overrides.json ─────▶ v5
- v5 ──build_book.py──▶ books/*.html ──▶ bomreader.com   (+ bump sw.js cache)
+ v0 ──parse──▶ v0-cache-conllu ──▶ v1 clause atoms ──▶ v2 binding rules ──▶ v5-pregold
+                                        v4 editorial: overrides.json ─────▶ v5-pregold
+ v5-pregold + gold layer (gold.json) ──▶ v5-published
+ v5-published ──build_book.py──▶ books/*.html ──▶ bomreader.com   (+ bump sw.js cache)
 ```
+
+**Two editions (publication (b), 2026-12-14).** `publish_edition.py` writes both: `v5-pregold/` is the
+engine's edition (engine, pins, holds, ruled steps) and is what every measure, gate, calibration
+and engine input reads; `v5-published/` is the reader's, the pre-gold edition with Stan's frozen
+gold-study lines laid over it last (`gold_layer.py`; retest-held verses and unsure gaps keep the
+pre-gold line). A newly frozen chapter goes live through `gold_publish.py --on-freeze`, which never
+carries an engine change (it asserts pre-gold unchanged). **`gold_wall.py`**, first in the
+pre-commit hook on every commit, refuses any script outside the gold side that reads gold.json,
+the reader's edition or publish_edition, any gold content in a measured file, a reader's edition
+that is not exactly the gold layer over pre-gold, and a gold Text-Fabric module
+(`data/tf-gold/<sha12>/`) that disagrees with gold.json.
 
 Stage numbers follow atu-method m34 (v3 = LLM adjudication, not built); folder names are
 stage number + role word, frozen (m42): `v1-clauses/`, `v4-editorial/`, `v5-published/`. The

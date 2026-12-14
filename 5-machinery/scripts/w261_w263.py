@@ -125,7 +125,7 @@ def sites(lines, sents):
 
 
 def run():
-    V = verses(REPO / "data/text-files/v5-published")
+    V = verses(REPO / "data/text-files/v5-pregold")
     found = []
     for book in sorted(p.stem for p in (REPO / "data/parses/v0-cache").glob("*.json")):
         with contextlib.redirect_stderr(io.StringIO()):

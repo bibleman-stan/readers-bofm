@@ -25,7 +25,7 @@ CONJ = {"and", "or", "nor"}
 def verses(folder=None):
     import bofm_generate as g
     import seam_sim as S
-    for f in sorted(Path(folder or REPO / "data/text-files/v5-published").glob("*.txt")):
+    for f in sorted(Path(folder or REPO / "data/text-files/v5-pregold").glob("*.txt")):
         book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
         book = "words-of-mormon" if book == "wordsofmormon" else book
         with contextlib.redirect_stderr(io.StringIO()):

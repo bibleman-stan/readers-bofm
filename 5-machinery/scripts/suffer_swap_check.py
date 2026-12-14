@@ -55,6 +55,8 @@ def v5_verses():
         if not line.strip() or line.startswith("#"):
             continue
         bid, path = line.split()[:2]
+        from edition_paths import pregold_of
+        path = pregold_of(path)   # booklist names the reader's edition; measure pre-gold
         cur = None
         for l in (R / path).read_text(encoding="utf-8").splitlines():
             m = re.fullmatch(r"(\d+):(\d+)", l.strip())

@@ -449,7 +449,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument(
         "--published-dir", "--v2-dir", dest="v2_dir",
-        default="data/text-files/v5-published",
+        default="data/text-files/v5-pregold",
     )
     ap.add_argument(
         "--conllu-dir",
