@@ -14090,3 +14090,7 @@
 {"n":1,"step":"0f849d9","ref":"ether 13:31","set":[[0,12,2,"ccomp","advcl"]]}
 {"n":1,"step":"c0f3222","ref":"3nephi 19:25","set":[[0,40,1,32,3]]}
 {"n":1,"step":"c0f3222","ref":"3nephi 19:30","set":[[0,39,1,31,9]]}
+{"n":1,"step":"where-rel-fold-2026-12-14","ref":"3nephi 12:30","set":[[0,16,1,8,12],[0,16,2,"advcl","acl:relcl"]]}
+{"n":1,"step":"where-rel-fold-2026-12-14","ref":"alma 2:21","set":[[0,23,2,"mark","advmod"],[0,26,1,16,22],[0,26,2,"advcl","acl:relcl"]]}
+{"n":1,"step":"where-rel-fold-2026-12-14","ref":"helaman 5:12","set":[[0,110,1,115,107],[0,110,2,"advcl","acl:relcl"]]}
+{"n":1,"step":"where-rel-fold-2026-12-14","ref":"mormon 7:7","set":[[0,12,2,"mark","advmod"],[0,24,1,4,8],[0,24,2,"advcl","acl:relcl"]]}

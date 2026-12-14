@@ -934,8 +934,7 @@ def run_repairs(s):
     repair_save_clause(s)
     if WO_CLAUSE:
         repair_wo_clause(s)
-    if WHERE_REL:
-        repair_where_rel(s)
+    # repair_where_rel: folded into the parse cache (5-machinery/parse/fold_where_rel.py, step where-rel-fold-2026-12-14)
     if EXCEPT_BUT:
         repair_except_but(s)
     if LEAD_ON:
