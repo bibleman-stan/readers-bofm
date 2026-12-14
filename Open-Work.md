@@ -35,9 +35,9 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   the switch ships" note is moot. The lister's sites are a review list for Stan's gold readings (m191 / w314), kept
   private; never engine joins. Pre-existing drift to watch in a82's dry run: the engine base breaks 2 Ne 24:29 where
   live v5 joins it (not the switch's doing). Alma 60:13 and Mormon 9:31 stay in the step until a class rule reaches them.
-- **Step provenance v5** (29b95c4, `4-process/design-step-provenance-v5-2026-12-14.md`). v4 (b676a89) passed the tactical
-  lens with conditions and failed the strategic lens on A4 only; v5 answers A4 and the conditions.
-  - It waits on atu-method's re-check of v5.
+- **Step provenance v5.1** (`4-process/design-step-provenance-v5.1-2026-12-14.md`): v5 (29b95c4) approved with conditions by
+  both lenses; v5.1 writes the ten conditions in. Build order: the `_guard_protections()` suffix fix (own commit, test
+  publish), the `_step()` refactor (identical output), then the record.
   - The build follows approval and nothing sooner. The kept-entries cost probe went to atu-method
     (`bom-reader-private/reviews/step-provenance-2026-12-14/`).
   - TF 1.1 waits on this design.
