@@ -41,8 +41,8 @@ def now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def git(*a, check=True):
-    r = subprocess.run(["git", *a], cwd=REPO, capture_output=True, text=True, encoding="utf-8")
+def git(*a, check=True, cwd=None):
+    r = subprocess.run(["git", *a], cwd=cwd or REPO, capture_output=True, text=True, encoding="utf-8")
     if check and r.returncode != 0:
         raise Stop(f"git {' '.join(a[:2])} failed: {(r.stderr or r.stdout).strip()[-300:]}")
     return r.stdout
@@ -70,16 +70,59 @@ def status(gold, obj, dry):
     print(f"status written to backend/{name}:", json.dumps(obj))
 
 
-def restore():
-    """Put every gold path back to HEAD (the run changes nothing when it refuses). Only paths HEAD has are checked out (a
-    path git does not know, such as data/gold before the first publish, would fail the whole checkout). Returns what is
-    still not clean ("" when restored)."""
-    tracked = [p for p in GOLD_PATHS if git("ls-files", "--", p, check=False).strip()]
+def restore(cwd=None):
+    """Put every gold path back to HEAD (the run changes nothing when it refuses). First unstage them (a run that failed
+    after `git add` leaves them in the index); then check out only the paths HEAD has (a path HEAD lacks, such as data/gold
+    before the first publish, would fail the whole checkout); then clean the rest. Returns what is still not clean ("" when
+    restored)."""
+    for p in GOLD_PATHS:
+        git("reset", "-q", "HEAD", "--", p, check=False, cwd=cwd)
+    tracked = [p for p in GOLD_PATHS if git("ls-tree", "-r", "--name-only", "HEAD", "--", p, check=False, cwd=cwd).strip()]
     if tracked:
-        git("checkout", "HEAD", "--", *tracked, check=False)
-    git("clean", "-fdq", "--", *GOLD_PATHS, check=False)
-    git("clean", "-fdxq", "--", "data/gold", "data/tf-gold", check=False)   # and their ignored files (a .tf/ cache)
-    return git("status", "--porcelain", "--", *GOLD_PATHS, check=False).strip()
+        git("checkout", "HEAD", "--", *tracked, check=False, cwd=cwd)
+    git("clean", "-fdq", "--", *GOLD_PATHS, check=False, cwd=cwd)
+    git("clean", "-fdxq", "--", "data/gold", "data/tf-gold", check=False, cwd=cwd)   # and their ignored files (a .tf/ cache)
+    return git("status", "--porcelain", "--", *GOLD_PATHS, check=False, cwd=cwd).strip()
+
+
+def calibrate_restore():
+    """restore() on a throwaway repository: a tracked gold file changed and staged, a new gold file staged, an untracked one
+    left - all must come back to HEAD (H2: a failure after `git add`)."""
+    with tempfile.TemporaryDirectory() as td:
+        t = Path(td)
+        git("init", "-q", cwd=t)
+        git("config", "user.email", "calibration@localhost", cwd=t); git("config", "user.name", "calibration", cwd=t)
+        for rel, body in (("data/text-files/v5-published/a-v5.txt", "1:1\nold line\n"), ("books/a.html", "<p>old</p>\n"),
+                          ("sw.js", "bomreader-v1\n"), ("data/tf-gold/.gitignore", ".tf/\n"), ("notes.md", "x\n")):
+            (t / rel).parent.mkdir(parents=True, exist_ok=True); (t / rel).write_text(body, encoding="utf-8")
+        git("add", "-A", cwd=t); git("commit", "-q", "-m", "base", cwd=t)   # a fresh repository: no hooks configured
+        (t / "data/text-files/v5-published/a-v5.txt").write_text("1:1\nnew\nline\n", encoding="utf-8")
+        (t / "sw.js").write_text("bomreader-v2\n", encoding="utf-8")
+        (t / "data/gold").mkdir(parents=True); (t / "data/gold/gold.json").write_text("[]\n", encoding="utf-8")
+        (t / "data/tf-gold/abc").mkdir(parents=True); (t / "data/tf-gold/abc/gold_line.tf").write_text("x\n", encoding="utf-8")
+        git("add", "--", "data/text-files/v5-published", "data/gold", "sw.js", cwd=t)       # staged, as after `git add`
+        (t / "books/a.html").write_text("<p>new</p>\n", encoding="utf-8")                   # changed, not staged
+        (t / "notes.md").write_text("y\n", encoding="utf-8")                                # outside the gold paths
+        left = restore(cwd=t)
+        assert left == "", f"calibration: restore must-find - gold paths not restored after a staged failure: {left}"
+        assert not (t / "data/gold").exists() and not (t / "data/tf-gold/abc").exists(), \
+            "calibration: restore - new gold files must be removed"
+        assert (t / "sw.js").read_text(encoding="utf-8") == "bomreader-v1\n", "calibration: restore - sw.js back to HEAD"
+        assert (t / "notes.md").read_text(encoding="utf-8") == "y\n", \
+            "calibration: restore must-not - a file outside the gold paths is never touched"
+    return "gold_publish: restore calibration passed (staged change, staged new file, unstaged change, untracked module; " \
+           "a file outside the gold paths untouched)"
+
+
+def build_inputs_dirty():
+    """H3: the build reads the shared working tree, so a modified tracked file it could read refuses the run. Only notes
+    (.md) and editor settings (.obsidian/, .vscode/) may be modified; untracked files are not read by the build."""
+    out = []
+    for ln in git("status", "--porcelain", "--untracked-files=no").splitlines():
+        p = ln[3:].strip().strip('"')
+        if not (p.endswith(".md") or p.startswith((".obsidian/", ".vscode/"))):
+            out.append(p)
+    return out
 
 
 def guards():
@@ -87,6 +130,9 @@ def guards():
         raise Stop("the repo is not on branch main")
     if git("diff", "--cached", "--name-only").strip():
         raise Stop("something is staged in the repo: a run never commits another change")
+    dirty_in = build_inputs_dirty()
+    if dirty_in:
+        raise Stop(f"tracked files the build could read are modified ({', '.join(dirty_in[:4])}): commit or stash them first")
     dirty = git("status", "--porcelain", "--", *GOLD_PATHS).strip()
     if dirty:
         raise Stop(f"gold paths differ from HEAD ({dirty.splitlines()[0][:80]} ...)")
@@ -107,12 +153,14 @@ def bump_sw():
     return f"bomreader-v{int(m.group(1)) + 1}"
 
 
+def venv_python():
+    return (REPO / ".venv" / "Scripts" / "python.exe").resolve()
+
+
 def on_freeze(gold, data, dry=False, push=True):
-    rep, _ = gi.run(gold, data, dry=True)
-    if rep["nothing_new"]:
-        print("nothing new frozen" + (f"; skipped: {rep['skipped']}" if rep["skipped"] else ""))
-        return 0
-    chapters = [x["chapter"] for x in rep["imported"]]
+    # H1: Text-Fabric (the tf-gold module) and the engine's imports exist only in the repo's .venv
+    if Path(sys.executable).resolve() != venv_python():
+        print(f"refused: run with {venv_python()} (this is {sys.executable})"); return 1
     lock = Path(gold) / "backend" / ".publish-readers-bofm.lock"
     try:
         if lock.exists() and time.time() - lock.stat().st_mtime > 7200:
@@ -121,9 +169,17 @@ def on_freeze(gold, data, dry=False, push=True):
         os.close(fd)
     except FileExistsError:
         print("another run holds the lock"); return 0
-    res = {"time": now(), "chapters": chapters, "result": "refused", "reason": None, "commit": None, "live": None}
-    wrote = False
+    res = {"time": now(), "chapters": [], "result": "refused", "reason": None, "commit": None, "live": None}
+    wrote, quiet = False, False
     try:
+        # M2: the first look at the gold-study state is inside the guarded block too
+        rep, _ = gi.run(gold, data, dry=True)
+        if rep["nothing_new"]:
+            quiet = True                 # nothing to publish: the last run's status stays as it was
+            print("nothing new frozen" + (f"; skipped: {rep['skipped']}" if rep["skipped"] else ""))
+            return 0
+        chapters = res["chapters"] = [x["chapter"] for x in rep["imported"]]
+        print(calibrate_restore())
         guards()
         pg0 = tree_sha(PREGOLD)
         wrote = True
@@ -156,7 +212,12 @@ def on_freeze(gold, data, dry=False, push=True):
                        would_change=len(changed))
             print(f"rehearsal passed: {len(changed)} paths would change; restored")
             status(gold, res, dry); return 0
+        # H3: stage and commit the gold paths only (guards refused anything else staged, and any modified build input)
         git("add", "--", *GOLD_PATHS)
+        outside = [p for p in git("diff", "--cached", "--name-only").splitlines()
+                   if not any(p == g or p.startswith(g + "/") for g in GOLD_PATHS)]
+        if outside:
+            raise Stop(f"staged files outside the gold paths: {outside[:4]}")
         moved = [x for x in rep["imported"]]
         msg = (f"gold: publish {', '.join(chapters)} - Stan's frozen lines (freeze = go live, w303 (3)(a) / w304 (1)(a)). "
                f"Category: gold. Lines move only through the gold layer; v5-pregold unchanged. "
@@ -166,27 +227,33 @@ def on_freeze(gold, data, dry=False, push=True):
                + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n")
         mf = Path(tempfile.mkstemp(suffix=".txt")[1])
         mf.write_text(msg, encoding="utf-8")
-        git("commit", "-q", "-F", str(mf))
+        git("commit", "-q", "-F", str(mf), "--", *GOLD_PATHS)
         mf.unlink()
         commit = git("rev-parse", "HEAD").strip()
         res["commit"] = commit
-        out = run([sys.executable, str(HERE / "live_check.py"), "--commit", commit, "--local"], "live_check --local")
+        out = run([sys.executable, str(HERE / "live_check.py"), "--commit", commit, "--local", "--gold"], "live_check --local")
         print(out.strip().splitlines()[-1])
         if not push:
             res.update(result="committed, not pushed (--no-push)"); return 0
         git("push", "-q", "origin", "main")
         res.update(result="pushed")
+        last = ""
         for _ in range(15):
             time.sleep(60)
-            r = subprocess.run([sys.executable, str(HERE / "live_check.py"), "--commit", commit], cwd=REPO,
+            r = subprocess.run([sys.executable, str(HERE / "live_check.py"), "--commit", commit, "--gold"], cwd=REPO,
                                capture_output=True, text=True, encoding="utf-8")
+            last = (r.stdout or r.stderr or "").strip()
             if r.returncode == 0:
-                res.update(result="live", live="pass: " + r.stdout.strip().splitlines()[-1]); break
+                res.update(result="live", live="pass: " + last.splitlines()[-1]); break
         else:
-            res["live"] = "fail: the live site did not carry the moved verses within 15 minutes"
+            # M3: a publish the site never showed is a failure, in the exit code and the status
+            res.update(result="pushed; not live", live="fail: the live site did not carry the moved verses within 15 "
+                       f"minutes: {last[-400:]}")
+            print("refused:", res["live"])
+            return 1
         return 0
-    except (Stop, gs.Refused, AssertionError) as e:
-        res["reason"] = str(e)[:1000]
+    except Exception as e:           # H1: whatever fails, the gold paths go back and the reason is reported
+        res["reason"] = f"{type(e).__name__}: {e}"[:1000]
         if res["commit"]:
             res["result"] = "committed; " + ("push failed" if res["result"] != "pushed" else "after the push")
         elif wrote:
@@ -196,8 +263,11 @@ def on_freeze(gold, data, dry=False, push=True):
         print("refused:", res["reason"])
         return 1
     finally:
-        if not dry or res["reason"]:
-            status(gold, res, dry)
+        if not quiet and (not dry or res["reason"]):
+            try:
+                status(gold, res, dry)
+            except Exception as e:
+                print("status not written:", e)
         try:
             lock.unlink()
         except OSError:

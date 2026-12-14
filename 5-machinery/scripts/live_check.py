@@ -35,6 +35,7 @@ class _Page(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.out, self.verse, self.depth, self.cur, self.num = {}, None, 0, None, False
+        self.div, self.mark = None, {}      # the verse div's hand-lined mark: {c:v: (class has hand-lined, data-gold)}
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -43,6 +44,8 @@ class _Page(HTMLParser):
             if tag == "span":
                 self.depth += 1
             return
+        if tag == "div" and "verse" in cls.split():
+            self.div = ("hand-lined" in cls.split(), a.get("data-gold"))
         if tag == "span" and "verse-num" in cls.split():
             self.num = True
         elif tag == "span" and "data-line-index" in a and self.verse:
@@ -60,6 +63,7 @@ class _Page(HTMLParser):
         if self.num:
             if re.fullmatch(r"\d+:\d+", d.strip()):
                 self.verse = d.strip(); self.out[self.verse] = []
+                self.mark[self.verse] = self.div or (False, None)
         elif self.cur is not None:
             self.cur.append(d)
 
@@ -68,6 +72,38 @@ def page_lines(page):
     """{c:v: [line text]} from a built book page: the data-line-index spans (class 'line' plus any modifier, as Isaiah verses carry)."""
     p = _Page(); p.feed(page)
     return p.out
+
+
+def page_marks(page):
+    """{c:v: (hand-lined class, data-gold)} from a built book page (publication (b): a gold verse is marked hand-lined)."""
+    p = _Page(); p.feed(page)
+    return p.mark
+
+
+def gold_verses():
+    """{(book, c:v): "v<version>"} for the published gold verses (gold.json's latest entries, held verses excluded), with the
+    book named as this script names it."""
+    sys.path.insert(0, str(REPO / "5-machinery/scripts"))
+    import gold_layer as gl
+    from gold_source import BOOK
+    out = {}
+    for ch, e in gl.latest(gl.load()).items():
+        for ref in e.get("verses", {}):
+            if ref not in (e.get("held") or {}):
+                bk, cv = ref.rsplit(" ", 1)
+                out[(BOOK[bk][0].replace("_", "").lower(), cv)] = f"v{e['version']}"
+    return out
+
+
+def calibrate_marks():
+    """The mark reader: a hand-lined div is read as marked with its version, a plain one as not."""
+    page = ('<div class="verse hand-lined" data-gold="v2" title="x"><span class="verse-num">3:4</span>'
+            '<span class="line" data-line-index="0">a</span></div>'
+            '<div class="verse"><span class="verse-num">3:5</span><span class="line" data-line-index="0">b</span></div>')
+    m = page_marks(page)
+    if m.get("3:4") != (True, "v2") or m.get("3:5") != (False, None):
+        sys.exit(f"calibration FAIL: the hand-lined mark reader read {m!r}")
+    print("calibration: the hand-lined mark is read on a marked verse and absent on a plain one -> OK")
 
 
 def calibrate():
@@ -101,6 +137,12 @@ def main():
     rev = args[args.index("--commit") + 1] if "--commit" in args else "HEAD"
     local = "--local" in args
     calibrate()
+    gold, gold_ok = None, []
+    if "--gold" in args:
+        # a gold publish (gold_publish.py): every gold verse the commit moved must show its lines AND the hand-lined mark,
+        # and at least one must be checked - a check that met no gold verse passes nothing (M4)
+        calibrate_marks()
+        gold = gold_verses()
     if "--verses" in args:
         keys = [tuple(l.split()) for l in Path(args[args.index("--verses") + 1]).read_text(encoding="utf-8").splitlines() if l.strip()]
         keys = [(b, cv) for b, cv in keys]
@@ -126,13 +168,30 @@ def main():
         got = page_lines(pages[book]).get(cv)
         if got != want:
             bad.append((book, cv, f"live {got!r} != published {want!r}"))
+    if gold is not None:
+        # every gold verse on each page fetched - moved or not (a gold line equal to the engine's is still hand-lined)
+        marks = {}
+        for (book, cv), ver in sorted(gold.items()):
+            if not pages.get(book):
+                continue
+            if book not in marks:
+                marks[book] = page_marks(pages[book])
+            mk = marks[book].get(cv)
+            if mk != (True, ver):
+                bad.append((book, cv, f"a gold verse not marked hand-lined {ver} (read {mk!r})"))
+            else:
+                gold_ok.append((book, cv))
     sw_local = re.search(r"bomreader-v\d+", (REPO / "sw.js").read_text(encoding="utf-8")).group(0)
     if not local:
         sw_live = re.search(r"bomreader-v\d+", urllib.request.urlopen(f"{SITE}/sw.js?x={random.random()}", timeout=60).read().decode("utf-8")).group(0)
         print(f"sw.js: live {sw_live}, tree {sw_local}", "OK" if sw_live == sw_local else "DIFFERENT")
         if sw_live != sw_local:
             bad.append(("sw.js", "", f"live {sw_live} != tree {sw_local}"))
-    print(f"{len(keys)} verses moved by {rev}; {len(keys) - len({(b, c) for b, c, _ in bad})} identical on {'the local pages' if local else 'the live site'}; {len(bad)} differ")
+    if gold is not None:
+        print(f"gold verses checked and marked hand-lined: {len(gold_ok)}")
+        if not gold_ok:
+            bad.append(("gold", "", "no gold verse was checked: the check would pass vacuously (M4)"))
+    print(f"{len(keys)} verses moved by {rev}; {len(keys) - len({(b, c) for b, c, _ in bad} & set(keys))} identical on {'the local pages' if local else 'the live site'}; {len(bad)} differ")
     for b in bad[:40]:
         print("  DIFF", *b)
     sys.exit(1 if bad else 0)
