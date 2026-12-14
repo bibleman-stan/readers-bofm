@@ -4386,6 +4386,12 @@ FRAME_ON_LINE = os.environ.get("SEAM_FRAME_ON_LINE", "0") == "1"
 # the verbs of saying only (W121_SAYING), and only at the content clause's own that / whether; a thought or knowledge verb's
 # content clause stays with its verb at any length (w313 (1) (a)), so its bar stands
 W121 = os.environ.get("SEAM_W121", "0") == "1"
+_W121_HITS = [0]          # round 3 fix 4: W121 sites met (the switch-off layout is laid out only then)
+_W121_IN = False
+W121_SITE_IDS = set()     # id() of the that / whether token opening each W121 site
+W121_SHORT = [0]          # round 3 fix 1b: W121 candidates refused as short content clauses
+W121_EXPL_TAG = [0]       # round 3 fix 5b: W121 candidates refused under an earlier expletive frame
+W121_KEPT = set()         # (verse, band, the switch-on layout): a knock-on change dropped, the switch-off layout kept
 # SEAM_W143 (default off): w143 (b) (FW-SEAM-SC, atu-method 8aeeebf; atu-nlp-wiki w143 (b), Stan 2026-12-06 "All are
 # approved") - a nonrestrictive appositive noun phrase with no clause of its own joins its host below the outer bound (35
 # syllables, FW-SIZE-OUTER; a line of exactly 35 is within), weighed by length (a weight, not a bar: w65) - past the bound
@@ -4852,6 +4858,27 @@ def _w121(verb, wts, indirect=None, w2=None, by=None, kids=None):
     recorded for the join-default rule (w2 / by / kids given by the bar)."""
     if not W121 or verb is None or wts is None or (verb.lemma or "").lower() not in W121_SAYING:
         return False
+    # round 3 fix 3: a VERB's content clause only - a noun's (Ether 12:17 "a promise / that") is FW-BAR-COMP / w120 territory
+    if verb.upos != "VERB":
+        return False
+    # round 3 fix 5: a speech tag - a parataxis verb with no ccomp of its own ("For it shall come to pass, / saith the
+    # Father, that at that day", 3 Ne 21:20: the that-clause is the come-to-pass frame's) - frames nothing
+    if by is not None and kids is not None and verb.id and str(verb.id).isdigit() \
+            and (verb.deprel or "").split(":")[0] == "parataxis" \
+            and not any((by[k].deprel or "").split(":")[0] == "ccomp" for k in kids.get(int(verb.id), []) if k in by):
+        return False
+    # round 3 fix 5b: an expletive frame before the verb owns the that-clause - the verb has an earlier dependent clause
+    # with an expletive subject and no clausal complement / subject of its own ('For it shall come to pass, / saith the
+    # Father, that at that day', 3 Ne 21:20, parsed 'saith' root, 'come' its advcl): the clause is the expletive's
+    # extraposed subject, the verb a tag (as fix 5)
+    if by is not None and kids is not None and verb.id and str(verb.id).isdigit():
+        for k_ in kids.get(int(verb.id), []):
+            if k_ in by and k_ < int(verb.id) and by[k_].upos in ("VERB", "AUX", "ADJ") \
+                    and any((by[j].deprel or "") == "expl" for j in kids.get(k_, []) if j in by) \
+                    and not any((by[j].deprel or "").split(":")[0] in ("ccomp", "csubj")
+                                for j in kids.get(k_, []) if j in by):
+                W121_EXPL_TAG[0] += 1
+                return False
     if indirect is None:
         # a saying verb outside SPEECH_VERBS (promise, warn …) never met the quote test: the bar read its clause as complement
         indirect = DQ_WHY[0] == "indirect" if (verb.lemma or "").lower() in SPEECH_VERBS else True
@@ -4863,6 +4890,27 @@ def _w121(verb, wts, indirect=None, w2=None, by=None, kids=None):
     w0_ = next((x for x in (w2 or []) if x.upos != "PUNCT"), None)
     if w0_ is None or (w0_.form or "").lower() not in ("that", "whether") or (w0_.deprel or "") != "mark":
         return False
+    # round 3 fix 2: the content clause's FIRST that / whether only - a resumptive that after an if-clause ("decreed, that
+    # if ye will rebel against him / that ye shall utterly be destroyed", Alma 9:24) is no site: an earlier that / whether
+    # mark inside the same clause, between the frame verb and this one, refuses it (FW-COMPLETE)
+    if by is not None and kids is not None and w0_.head and str(w0_.id).isdigit() and int(w0_.head) in by \
+            and verb.id and str(verb.id).isdigit() and by.get(int(w0_.id)) is w0_:
+        sub_, st_ = {int(w0_.head)}, list(kids.get(int(w0_.head), []))
+        while st_:
+            d_ = st_.pop(); sub_.add(d_); st_ += kids.get(d_, [])
+        if any(int(verb.id) < k < int(w0_.id) and (by[k].form or "").lower() in ("that", "whether")
+               and (by[k].deprel or "") == "mark" for k in sub_ if k in by):
+            return False
+    # round 3 fix 1b (framework l.122: "A short content clause ... joins"): a content clause of JD_ONSET words or fewer
+    # in all is no site - the bar keeps it. Fix 1 holds the join where the line is weighed; past the outer bound the
+    # line is split without weighing (p is None), and the clause's seam must not be a candidate there (2 Ne 1:3, 31
+    # words: 'warning us / that we should flee', a 10-word clause)
+    if by is not None and kids is not None:
+        cw_ = _content_words(verb, w2, by, kids)
+        if cw_ is not None and cw_[0] <= JD_ONSET:
+            W121_SHORT[0] += 1
+            return False
+    W121_SITE_IDS.add(id(w0_)); _W121_HITS[0] += 1
     jd_ = f"join-default: indirect speech joins its frame (w121 (b), Croft-1995) ({W121_JD})"
     if not any(w_ == jd_ for _, w_ in wts):
         wts.append((W121_JD, jd_))
@@ -10823,6 +10871,8 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
                         cl_ = n4_
                 why = why + [f"[ours w124 V4] content clause words on the joined line: {cl_}"]
             need = 1 if (JD_LOW and cl_ > JD_ONSET) else 2
+            if W121 and cl_ <= JD_ONSET and all("(w121 (b)" in w for w in jds_):
+                need = float("inf")  # round 3 fix 1 (framework l.122): a short content clause joins - no W121 release
         if FRAME_JD_TAG in why:
             need = 2        # SEAM_FRAME_JOIN: below the outer bound length never releases a frame join (FW-KEEP-JD, FW-KEEP-CEIL)
         a21_neg_ = A21_NEG and A21_NEG_TAG in why and p is not None
@@ -12699,7 +12749,33 @@ def _simulate_body(lines, sents, band):
     SEAM_W87B takes m106's veto too, outermost (the resized lean only joins: a verse where it would move a break keeps its
     switch-off layout, W87B_VETO; the switch-off layout is laid out only where a W87B site was reached)."""
     # [m187 TC1: FW-KEEP-JD]
-    global FRAME_JOIN, W87B, _W87B_IN, A1_REL, _A1_IN
+    global FRAME_JOIN, W87B, _W87B_IN, A1_REL, _A1_IN, W121, _W121_IN
+    # SEAM_W121 round 3 fix 4 (atu-method 2026-12-13): W121 changes only the breaks at its own that / whether sites. Laid
+    # out with the switch on; where a W121 site was met, laid out with it off too, and the result is the switch-off layout
+    # plus the on-layout's breaks at W121's own sites - a re-layout elsewhere (a frame cut inside, Moroni 8:3; a series break
+    # dropped, 3 Ne 16:9) is not W121's and is dropped (W121_KEPT). Splitting a switch-off line never passes the bound
+    if W121 and not _W121_IN:
+        _W121_IN = True
+        try:
+            hits0 = _W121_HITS[0]
+            out1 = simulate(lines, sents, band)
+            if _W121_HITS[0] == hits0:
+                return out1                  # no W121 site met: the switch-off layout itself
+            W121 = False
+            try:
+                out0 = simulate(lines, sents, band)
+            finally:
+                W121 = True
+        finally:
+            _W121_IN = False
+        bnd = lambda ls: {sum(len(al(x)) for x in ls[:k + 1]) for k in range(len(ls) - 1)}
+        b0_, b1_ = bnd(out0[0]), bnd(out1[0])
+        v_ = Verse([" ".join(lines)], sents)
+        add_ = (b1_ & {v_.off[i] for i in W121_SITE_IDS if i in v_.off}) - b0_
+        if b1_ == b0_ | add_:
+            return out1
+        W121_KEPT.add((CURRENT_VERSE or "", band, " / ".join(out1[0])))
+        return out0 if not add_ else (_relayout(out0[0], b0_ | add_),) + tuple(out0[1:])
     # a1np8d: A1 behind the displacement veto - every break A1 changes must sit at a relative seam
     if A1_REL and not _A1_IN:
         _A1_IN = True
@@ -15239,6 +15315,33 @@ def calibrate_new(get):
                 f"calibration: SEAM_W121 + SEAM_W124 - Alma 7:17 'I know / that' is weighed under w124 (a) ({r_})"
         else:
             assert r_ and all(x[0] is None for x in r_), f"calibration: SEAM_W121 - Alma 7:17 'I know / that' (cognition) must stay barred ({r_})"
+        # round 3 (atu-method 2026-12-13): layout must-finds and must-nots, both bands, oral governing the finds
+        def w121_lay(bk, cv, band):
+            lines_, sents_ = get(bk, cv)
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"; globals()["CURRENT_BAND"] = band
+            try:
+                out_ = simulate(lines_, sents_, band)
+            finally:
+                globals()["CURRENT_VERSE"] = None
+            return [x.strip() for x in (out_[0] if isinstance(out_, tuple) else out_)]
+        for bk_, cv_, end_, start_ in (("1nephi", (1, 19), "and he testified", "that the things which he saw"),
+                                       ("3nephi", (3, 8), "I swear unto you with an oath,", "that on the morrow month"),
+                                       ("ether", (13, 20), "prophesy unto Coriantumr", "that, if he would repent")):
+            L_ = w121_lay(bk_, cv_, "oral")
+            assert any(x.endswith(end_) and y.startswith(start_) for x, y in zip(L_, L_[1:])), \
+                f"calibration: SEAM_W121 round 3 must-find - {bk_} {cv_} '{end_} / {start_}' ({L_})"
+        for band_ in BANDS:
+            for bk_, cv_, bad_ in (("2nephi", (1, 3), "that we should flee"), ("alma", (9, 24), "that ye shall utterly"),
+                                   ("3nephi", (21, 20), "that at that day"), ("moroni", (8, 3), "in the name of his Holy")):
+                L_ = w121_lay(bk_, cv_, band_)
+                assert not any(x.startswith(bad_) for x in L_), \
+                    f"calibration: SEAM_W121 round 3 must-not - {bk_} {cv_} ({band_}) no line opens '{bad_}' ({L_})"
+        r_ = w121_at("ether", (12, 17), "obtained a promise ", "that they should not taste")
+        assert not any(any("(w121 (b)" in w for w in x[2]) for x in r_ if x[0] is not None), \
+            f"calibration: SEAM_W121 round 3 must-not - Ether 12:17 'a promise / that' (a noun's clause) is not weighed ({r_})"
+        print("calibration: SEAM_W121 round 3 passed - must-finds 1 Ne 1:19, 3 Ne 3:8, Ether 13:20 (oral layout); must-nots "
+              "2 Ne 1:3 (short), Alma 9:24 (resumptive that), 3 Ne 21:20 (tag), Moroni 8:3 (no frame-internal break), both "
+              "bands; Ether 12:17 (a noun's clause) not weighed")
     # SEAM_W124 (w124 (a)): a thought / knowledge frame's finite content clause is weighed at its that / whether / if under
     # w121 (b)'s join-default; an infinitival complement and every other clausal object keep the bar
     # w282 (a), Stan 2026-12-11: W124's weighed join-default is dropped from the build. The must-nots and the supposing review
@@ -25415,6 +25518,11 @@ def main():
         (out_dir / "denied-list.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_DENIED_LIST: {len(rows)} verse-band reason / purpose sites in a negation's or a reported content's "
               f"scope listed for review in {len({r[0] for r in rows})} verses (denied-list.txt)")
+    if W121:
+        rows = sorted({r for r in W121_KEPT if r[0]}, key=str)
+        (out_dir / "w121-kept.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_W121: {len(rows)} verse-bands where a knock-on re-layout was dropped (switch-off layout plus W121's own "
+              f"breaks kept) in {len({r[0] for r in rows})} verses (w121-kept.txt)")
     if REASON_JD:
         rows = sorted({r for r in REASON_JD_LOG if r[0]}, key=str)
         (out_dir / "reason-jd.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
