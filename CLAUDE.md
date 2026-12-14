@@ -21,7 +21,9 @@ is `data/parses/v0-cache/<book>.json`) → clause atoms (`bofm_v1_fabric.py`) �
 run by `publish_edition.py` (it checks the words are unchanged) → the engine's edition,
 `data/text-files/v5-pregold/` (everything that measures, gates, calibrates or feeds the engine reads this one) →
 Stan's frozen gold-study lines laid over it last (gold.json, written by `gold_import.py` into a gold folder it creates on the first publish; laid by `gold_layer.py`; a newly frozen chapter goes
-live through `gold_publish.py --on-freeze`, and `gold_wall.py` in the pre-commit hook keeps gold out of every measure)
+live through `gold_publish.py --on-freeze`, which the Windows task "readers-bofm gold publish" runs every 5 minutes
+(`gold_publish_task.py`; it refuses while main has modified tracked build inputs or is not at origin/main, and tells Stan
+so on his page, so don't leave main dirty), and `gold_wall.py` in the pre-commit hook keeps gold out of every measure)
 → `v5` published edition, the reader's
 (`data/text-files/v5-published/`; folder names are stage number + role word, frozen — atu-method
 m42 — the old name "v2" is retired and never reused, so an old record that names it means
