@@ -1,7 +1,7 @@
 # Pending Decisions — readers-bofm
 
 Open decisions only, each Stan's to make; ruled ones are in [`bofm-decision-log.md`](bofm-decision-log.md), the convention in [`4-process/decisions-convention.md`](4-process/decisions-convention.md).
-Next ID: **a91**.
+Next ID: **a92**.
 
 ---
 
@@ -209,6 +209,39 @@ Example from a verse on no list:
   of that reading reports, then it is released and ships as the switch lays it out.
 
 **Recommendation: yes, with the holds.** Answer "a90 yes" or "a90 no".
+
+### a91 — Ship SEAM_W322: "and also X" gets its own line when it brings something new (answer after you rule w328)
+
+Logged 2026-12-14. Your ruling w322 (b). Built at 5ebbb7b and 6c983d9 (with SEAM_W322B's fixes). atu-method's lenses:
+both builds ship once w328 is ruled; it must come first, because two of the canon's examples (1 Ne 4:21, 1 Ne 15:14) are
+reconciled by whichever option you pick there.
+- **What it does:** in "X, and also Y", Y gets its own line when it carries something of its own (an of-phrase, a
+  "which …" clause); a short Y joins the line before. Not touched: "both … and also", a "yea, and also …" line, and an
+  "and also" inside an opening phrase or a subject.
+- **w328 decides which build ships:**
+  - **(b), the "and also" part alone decides:** about 33 verses change (36 in the silent band).
+  - **(a), both parts must carry something:** about 18 verses change (19 silent). Some current breaks are joined instead:
+    Mosiah 27:21 "for his son, / and also for those that were with him" and Alma 61:3 become one line each.
+
+Examples from verses on no list:
+- **1 Ne 12:14 (b only).** Now: "Behold thy seed, and also the seed of thy brethren." After: "Behold thy seed, / and also
+  the seed of thy brethren."
+- **Alma 2:38 (b only).** Now: "and were devoured by those beasts and also the vultures of the air;" After: "and were
+  devoured by those beasts / and also the vultures of the air;"
+- **Helaman 4:21 (both builds, silent band).** Now: "Yea, they began to remember the prophecies of Alma, and also the
+  words of Mosiah;" After: "Yea, they began to remember the prophecies of Alma, / and also the words of Mosiah;"
+
+**Held at their current lines:** 3 Ne 19:25, Alma 31:32 and Alma 18:35 (the parse may attach a word wrongly; lever 2).
+Under (a) they don't move anyway.
+
+**Before the ship I re-read:** two short new lines, Helaman 16:21 "and also servants unto them," and Ether 12:16 "and also
+those who were after." (about 8 syllables each; they pass the rules).
+
+**Not yet in:** a fix that lets W322 see a site when a separate clause follows (1 Ne 3:3's shape) is built and in checks;
+if it clears, its added verses join this ship and the counts above are updated here.
+
+**Recommendation: yes - after w328, ship the build that matches your ruling, with the holds.** Answer "a91 yes" or
+"a91 no".
 
 ---
 
