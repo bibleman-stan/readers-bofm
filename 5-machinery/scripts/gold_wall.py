@@ -250,9 +250,12 @@ def _layouts(obj):
 
 def content_files(root):
     root = Path(root)
-    skip = {(root / "data/gold/gold.json").resolve()}
+    # the outside editors' arrangements (Skousen, Parry; gitignored, licensed) are other editors' lines from before any
+    # gold existed: a verse laid out there as Stan laid it is agreement with a witness, not gold copied into a measure
+    skip = {(root / "data/gold/gold.json").resolve(), (root / "data/parry_index.json").resolve()}
     skip_dirs = [root / "data/text-files/v5-published", root / "data/text-files/v5-pregold", root / "6-stan-edits",
-                 root / "data/parses", root / "books", root / ".git", root / ".venv", root / "_archive"]
+                 root / "data/parses", root / "books", root / ".git", root / ".venv", root / "_archive",
+                 root / "data/text-files/v1-skousen-breaks", root / "data/text-files/parry"]
     for base in (root / "5-machinery/scripts", root / "data"):
         for p in base.rglob("*"):
             if p.suffix not in (".json", ".tsv", ".txt") or not p.is_file() or p.resolve() in skip:

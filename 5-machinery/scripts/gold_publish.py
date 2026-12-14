@@ -70,10 +70,15 @@ def status(gold, obj, dry):
 
 
 def restore():
-    """Put every gold path back to HEAD (the run changes nothing when it refuses)."""
-    git("checkout", "HEAD", "--", *[p for p in GOLD_PATHS if (REPO / p).exists() or p == "data/gold"], check=False)
+    """Put every gold path back to HEAD (the run changes nothing when it refuses). Only paths HEAD has are checked out (a
+    path git does not know, such as data/gold before the first publish, would fail the whole checkout). Returns what is
+    still not clean ("" when restored)."""
+    tracked = [p for p in GOLD_PATHS if git("ls-files", "--", p, check=False).strip()]
+    if tracked:
+        git("checkout", "HEAD", "--", *tracked, check=False)
     git("clean", "-fdq", "--", *GOLD_PATHS, check=False)
     git("clean", "-fdxq", "--", "data/gold", "data/tf-gold", check=False)   # and their ignored files (a .tf/ cache)
+    return git("status", "--porcelain", "--", *GOLD_PATHS, check=False).strip()
 
 
 def guards():
@@ -144,8 +149,7 @@ def on_freeze(gold, data, dry=False, push=True):
         sw = bump_sw()
         if dry:
             changed = git("status", "--porcelain", "--", *GOLD_PATHS).strip().splitlines()
-            restore()
-            if git("status", "--porcelain", "--", *GOLD_PATHS).strip():
+            if restore():
                 raise Stop("rehearsal: the gold paths were not restored")
             res.update(result="rehearsal passed (nothing committed; every gold path restored)", imported=rep["imported"],
                        would_change=len(changed))
@@ -185,7 +189,9 @@ def on_freeze(gold, data, dry=False, push=True):
         if res["commit"]:
             res["result"] = "committed; " + ("push failed" if res["result"] != "pushed" else "after the push")
         elif wrote:
-            restore()
+            left = restore()
+            if left:
+                res["reason"] += f" | RESTORE INCOMPLETE - these gold paths still differ from HEAD: {left[:300]}"
         print("refused:", res["reason"])
         return 1
     finally:
