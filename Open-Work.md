@@ -24,10 +24,21 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
 - **No separate tasks for changes that move nothing on the site** (audit grades, labels, dead branches): they ride in
   the next ship commit.
 - Confirmations and counts atu-method can make from an export go to atu-method, not here.
-- **SEAM_W121 must not ship as built** (atu-method 2026-12-13): seam_sim's w121 (b) site weighs a speech verb's heavy
-  join-default by length, which w282 (a) withdrew for every required content clause (framework l.120), and it keeps
-  cognition frames barred, the inverse of the wiki's w313 option (b) (release only the optional verbs know, see,
-  remember, understand, perceive, ask). It waits on w313; atu-method sends a rebuild spec if Stan picks (b).
+- **SEAM_W121 ship condition** (atu-method 2026-12-13): rebuilt under w313 in 3f5271b (a saying verb's content clause
+  releases only at its own that / whether; thought verbs keep their content). `calibrate_speechframe_purpose`,
+  `calibrate_slot_reopen` and `calibrate_w187_this_much` hold W121 off inside themselves, since their cases sit on say /
+  tell / declare / command frames. Before W121 flips on, re-run all three with W121 on. Each must-find and must-not must still hold, or be re-grounded the way Mosiah
+  23:36 was in BAR_COMP_FIX. Otherwise those two calibrations test a configuration the edition does not run.
+- **When SEAM_DENIED_LIST ships, drop 2 Ne 24:29 from `w238.py` GATED** (atu-method 2026-12-13). The engine owns that
+  verse then, and the step already leaves it alone and names it "already joined upstream". Alma 60:13 and Mormon 9:31
+  stay in the step until a class rule reaches them.
+- **Gold-study back end: two files owed, formats to come** (atu-method 82a41d6,
+  `2-evidence/gold-study-build-plan-2026-12-13.md`, "Back end"). Both go in the private gold-study folder's `backend/`.
+  (1) `engine-<commit>.json`: the raw engine lines for each verse. One file per commit, never overwritten, written to a
+  temp file and then renamed. It fills practice (dev) chapters only. It waits on the trace redesign and the single
+  pin-and-hold off-switch. (2) `scores/<chapter>.json`: written by the scorer when a test chapter is scored; the commit
+  and aggregates only, never per-verse rows. Its existence is the w304 seal. atu-method sends the exact formats after
+  the scorer (c) re-audit.
 
 ## Before Stan judges the w37 simulation (`5-machinery/scripts/seam_sim.py`)
 
