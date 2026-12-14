@@ -55,8 +55,9 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     must-not (seam_sim l.15506) when W324 becomes the default.
   - Mosiah 20:3 and Mosiah 7:21: atu-method's lever-2 item 5 (a topic taken up by a pronoun should be dislocated).
   - The bare-topic give-way cites w128 (i) + m105. Closed in 092d847 (atu-nlp-wiki e0dec68).
-- **SEAM_W322** (w322 (b), FW-WT-PAIR l.236; 5ebbb7b, default off): **held whole** (atu-method's lenses; the wiki,
-  atu-nlp-wiki ec125c8).
+- **SEAM_W322** (w322 (b), FW-WT-PAIR l.236; 5ebbb7b, default off; SEAM_W322B and SEAM_W322_BOTH 6c983d9): atu-method:
+  both builds ship once w328 is ruled - **a91** asks Stan. The sister-clause fix (1 Ne 3:3's shape) is built in a
+  worktree; its delta goes to atu-method from the next SHA.
   - The m37 (b) conflict (1 Ne 4:21, 1 Ne 15:14 are named joins) is **w328**, Stan's. The wiki recommends (a): break only
     when both members carry a postmodifier or complement. Not built: 1 Ne 15:14 doesn't fit the literal test (both members
     carry an of-phrase), and that question is with atu-method. Under (a), 1 Ne 12:14 and Mosiah 22:14 would join.
