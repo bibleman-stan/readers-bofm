@@ -4,8 +4,9 @@ predates the chapter's opening, with the commit recorded).
 
     py -3 -I gold_study_score.py --calibrate
     py -3 -I gold_study_score.py --gold <private gold-study folder> --data <page folder> --run <export>/_runs/base/oral
-                           --chapter "1 Ne 2" --engine-commit 15da9d2 --holds on --derivation "<how the commit was chosen>"
-                           [--expect-opened <ISO time>] [--repo <readers-bofm>]
+                           --chapter "1 Ne 2" --engine-commit 15da9d2 --derivation "<how the commit was chosen>"
+                           [--expect-opened <ISO time>] [--repo <readers-bofm>] [--engine-python <exe>] [--atu-method <dir>]
+    (holds is derived from the run's env file; see load_env)
 
 The score runs at the FREEZE (wiki 49431f7: "closes" in w304 (1)(a) is the freeze). It refuses a chapter with no
 S.sections entry, a missing frozen file, a frozen file with no recorded SHA-256 or one that does not match, a state whose
@@ -42,8 +43,12 @@ is 1. The reading-voice column: n awaits gaps and how many the engine breaks.
 What it writes: <gold>/backend/scores/<chapter>/<full commit>-holds-<on|off>.json, aggregates only, created exclusively
 (O_EXCL): a duplicate of (chapter, commit, holds) is refused, a different commit or holds setting is not. With it: engine
 commit, the manifest's fields, the edition flags' SHA-256 at the commit, the engine output's and the chapter data file's
-SHA-256, the scorer's own SHA-256, guard_protected_verses / guard_protected_sites and the status ("provisional" unless no
-site), awaits_filter, and the opening time.
+SHA-256, the scorer's own SHA-256, guard_protected_verses / guard_protected_sites, the route probe and the status from it
+("unheld in practice" when no verse of the chapter moves with every verse-named route emptied, else "provisional"), the
+w304 role (from the commit: the last commit on main before the opening, holds on, is the one score), the in-sample count
+and its warning (a diagnostic beside the headline), the in-sample kappas over the verses named in seam_sim's source at the
+engine commit and over the unnamed ones (diagnostics; the split is read from the source before any mark; the Stan-cited
+subset as a count only), awaits_filter, and the opening time.
 
 Calibration (runs first, every time; the script refuses to score if it fails) - see calibrate(): each check prints.
 """
@@ -244,8 +249,11 @@ def tally(by_verse):
 
 # ---- the chapter ------------------------------------------------------------------------------------------------------
 
-def score_chapter(S, data, engine_lines, chapter, frozen, per_verse=False):
-    """Score at the FREEZE. `frozen` is the parsed frozen file; both mark sets come from it. Aggregates only."""
+def score_chapter(S, data, engine_lines, chapter, frozen, per_verse=False, named=None):
+    """Score at the FREEZE. `frozen` is the parsed frozen file; both mark sets come from it. Aggregates only. `named`:
+    (verse numbers named in seam_sim's source at the engine commit, comment-only included; those cited with Stan),
+    computed before any mark is read - the in-sample diagnostic kappas over the named and the unnamed verses (wiki, w25
+    lane, 2026-12-13), counts only for the Stan-cited subset."""
     if (S.get("clockOffset") or 0) != 0:
         raise Refused("the page clock offset is not 0: opening and commit times are not wall-clock")
     split = (S.get("split") or {}).get(chapter)
@@ -299,6 +307,22 @@ def score_chapter(S, data, engine_lines, chapter, frozen, per_verse=False):
     res["headline"] = {"statistic": HEADLINE, "kappa": res["blind"]["readings"]["as_marked"]["kappa"],
                        "beside": {"w305 join, unfiltered (filter not built)": "blind.readings.w305_join_unfiltered",
                                   "awaits excluded": "blind.readings.awaits_excluded"}}
+    if named is not None:
+        nm, st = named
+        vn = [int(r.rsplit(":", 1)[1]) for r in refs]
+
+        def safe_tally(bv):             # an empty subset is reported, never a refusal of the whole score
+            try:
+                return tally(bv)
+            except Refused:
+                return {"readings": None, "note": "no scorable gap in this subset"}
+        sub = lambda keep: {"n_verses": sum(1 for v in vn if keep(v)),
+                            "blind": safe_tally([g for g, v in zip(vb_all, vn) if keep(v)]),
+                            "frozen": safe_tally([g for g, v in zip(vf_all, vn) if keep(v)])}
+        res["in_sample"] = {"label": "diagnostic, not a correction; the headline stays all verses",
+                            "named": "anywhere in seam_sim's source at the engine commit, comment-only included",
+                            "named_verses": sub(lambda v: v in nm), "unnamed_verses": sub(lambda v: v not in nm),
+                            "stan_cited": {"n_verses": sum(1 for v in vn if v in st), "kappa": "not computed (counts only)"}}
     return (res, per) if per_verse else res
 
 
@@ -466,16 +490,27 @@ def _route_probe_child(export, run, chapters):
     A = {(slug, ch): lay(slug, vs) for slug, stem, ch, vs in todo}
     named = 0
     ss.STAN_OV_VERSES = type(ss.STAN_OV_VERSES)()
+    # G4 / method lens 3 (fa11e07): every module-level container whose name CONTAINS "HELD" (BP_HELD_NO_G7,
+    # SPEECH_ADJ_HELD_BAND as well as the *_HELD sets), and the verse-named review sets the lens listed
+    review_ = {"W96_NONRESTRICTIVE", "W93_BOUND", "W147_EXTENT_REVIEW", "W108B_REVIEW_NAMED"}
     for n, x in list(vars(ss).items()):
-        if n.endswith("_HELD") and isinstance(x, (set, dict)):
-            named += 1; x.clear()
+        if ("HELD" in n or n in review_) and isinstance(x, (set, dict, list, frozenset, tuple)) and x:
+            named += 1
+            if isinstance(x, (set, dict, list)):
+                x.clear()
+            else:
+                setattr(ss, n, type(x)())
     prot = ss._guard_protections()
     for k in prot:
         prot[k] = set()
-    td = tempfile.mkdtemp()
-    pf = Path(td) / "final-pins.json"; pf.write_text('{"pins": {}}', encoding="utf-8")
-    ss._PINS_FILE = pf
-    B = {(slug, ch): lay(slug, vs) for slug, stem, ch, vs in todo}
+    # overrides.json enters at the generator (v4-assembled, ss.sp.published's input), upstream of the engine: it is not
+    # emptied here; its entries on the chapter's verses are counted and the status names them
+    ovf = E / "data/text-files/v4-editorial/overrides.json"
+    ov = set(json.loads(ovf.read_text(encoding="utf-8"))) if ovf.exists() else set()
+    with tempfile.TemporaryDirectory() as td:
+        pf = Path(td) / "final-pins.json"; pf.write_text('{"pins": {}}', encoding="utf-8")
+        ss._PINS_FILE = pf
+        B = {(slug, ch): lay(slug, vs) for slug, stem, ch, vs in todo}
     cut = lambda L: {sum(len(x.replace(" ", "")) for x in L[:i + 1]) for i in range(len(L) - 1)}
     res = {}
     for slug, stem, ch, vs in todo:
@@ -483,7 +518,8 @@ def _route_probe_child(export, run, chapters):
         ch_ = [cv for cv in vs if a[cv] != b[cv]]
         res[f"{slug} {ch}"] = {"n_verses": len(vs), "reproduce_run": sum(1 for cv in vs if a[cv] == rf.get(cv)),
                                "verses_changed": len(ch_), "breaks_moved": sum(len(cut(a[cv]) ^ cut(b[cv])) for cv in ch_),
-                               "held_names_emptied": named}
+                               "held_names_emptied": named,
+                               "overrides_upstream": sum(1 for cv in vs if f"{slug} {cv[0]}:{cv[1]}" in ov)}
     print("ROUTE-PROBE " + json.dumps(res, sort_keys=True))
 
 
@@ -513,6 +549,8 @@ def write_excl(path, text):
             os.link(tmp, path)
         except FileExistsError:
             raise Refused("a score for this chapter, commit and holds setting already exists (w304 (1)(a): scored once)")
+        except OSError as e:
+            raise Refused(f"the score folder's filesystem refused a hard link ({e.__class__.__name__}); nothing written")
     finally:
         try:
             os.unlink(tmp)
@@ -547,9 +585,12 @@ def env_check(env, name, shipped):
     flags = env.get("flags") or {}
     if any(not k.startswith(("SEAM_", "BOFM_", "A1_")) for k in flags):
         raise Refused("the env file holds a flag outside SEAM_ / BOFM_ / A1_")
-    if any(k in shipped and str(v) != str(shipped[k]) for k, v in flags.items()):
-        raise Refused("the run's env overrides a shipped flag")
-    if any(("HOLD" in k or "PIN" in k) for k in flags):
+    # G1 / G2 (correctness lens, fa11e07): every flag the env sets must be a shipped flag at the engine commit with the
+    # same value - an unshipped switch turned on (SEAM_W108B=1) or a holds switch under another name (SEAM_M119_HELD_OFF)
+    # is a different engine from the commit's edition, refused
+    if any(k not in shipped or str(v) != str(shipped[k]) for k, v in flags.items()):
+        raise Refused("the run's env sets a flag that is not the commit's shipped flag with the same value")
+    if any(("HOLD" in k or "HELD" in k or "PIN" in k) for k in flags):
         raise Refused("the env names a holds / pins switch the scorer does not know")
     return "on"
 
@@ -567,11 +608,16 @@ def route_check(res, key):
     t = res[key]
     rp = {"chapter_verses": t["n_verses"], "verses_changed": t["verses_changed"], "breaks_moved": t["breaks_moved"],
           "chapters_probed": len(res), "chapters_moving": sum(1 for v in res.values() if v["verses_changed"]),
-          "held_names_emptied": t["held_names_emptied"]}
-    status = ("unheld in practice (route probe: 0 of {0} verses change, 0 breaks move with every verse-named route "
-              "emptied)".format(t["n_verses"]) if not t["verses_changed"] else
-              "provisional (route probe: {0} of {1} verses change, {2} breaks move with every verse-named route emptied)"
-              .format(t["verses_changed"], t["n_verses"], t["breaks_moved"]))
+          "held_names_emptied": t["held_names_emptied"], "overrides_upstream": t.get("overrides_upstream", 0)}
+    what = ("the pins file, Stan's engine overrides, the guard's protections, every container named *HELD* and the "
+            "verse-named review sets emptied")
+    status = ("unheld in practice (route probe: 0 of {0} verses change, 0 breaks move with {1})".format(t["n_verses"], what)
+              if not t["verses_changed"] else
+              "provisional (route probe: {0} of {1} verses change, {2} breaks move with {3})"
+              .format(t["verses_changed"], t["n_verses"], t["breaks_moved"], what))
+    if rp["overrides_upstream"]:
+        status += "; {0} of {1} verses carry a generator override (overrides.json, upstream of the engine, not emptied)" \
+            .format(rp["overrides_upstream"], t["n_verses"])
     return rp, status
 
 
@@ -593,28 +639,70 @@ def route_probe(export, run, chapter, env, engine_python, atu):
     return route_check(json.loads(line[-1][len("ROUTE-PROBE "):]), f"{slug} {int(ch)}")
 
 
-def w304_role(out, split, holds):
-    """One w304 score per test chapter: the first holds-on score of a test chapter is the w304 score; a later engine's is a
-    paired comparison against the same v1; a holds-off score is a recompute. Dev chapters are not w304 scores."""
+def w304_commit(repo, opened_iso):
+    """The w304 engine: the last commit on main before the chapter's opening (method lens, fa11e07)."""
+    return subprocess.run(["git", "-C", repo, "rev-list", "-1", f"--before={opened_iso}", "main"], capture_output=True,
+                          text=True, check=True).stdout.strip()
+
+
+def w304_role(full, w304c, split, holds):
+    """The role follows the commit, not the file order (method lens, fa11e07): a test chapter's w304 score is the one at
+    the last commit before its opening with holds on; the same commit with holds off is the w304 headline's recompute,
+    never a second score (wiki 49431f7 reading (3)); any other pre-open commit is a comparison. Dev chapters: dev."""
     if split != "test":
         return False, "dev"
-    if holds != "on":
-        return False, "holds-off recompute"
-    if any(f.name.endswith("-holds-on.json") for f in out.parent.glob("*.json")) if out.parent.exists() else False:
-        return False, "comparison (a later engine against the same v1)"
-    return True, "w304 (the chapter's one score)"
+    if full == w304c:
+        return (True, "w304 (the chapter's one score)") if holds == "on" else \
+            (False, "w304 headline recompute (holds off)")
+    return False, "comparison: another pre-open engine against the same v1"
 
 
-def calib_named_verses(repo, commit, chapter):
-    """In-sample diagnostic (w314 (3)): how many of the chapter's verses seam_sim's source names at the commit (as
-    "slug", (c, v) / "slug c:v" / "Book c:v"). A count, approximate by construction."""
-    book, ch = chapter.rsplit(" ", 1)
-    src = subprocess.run(["git", "-C", repo, "show", f"{commit}:5-machinery/scripts/seam_sim.py"], capture_output=True,
-                         check=True).stdout.decode("utf-8")
+def named_sets(src, book, ch):
+    """The verse numbers behind named_verses: (named in code, named in a comment, cited with Stan). Used inside this
+    process only (the subset kappas); never written - a test chapter's output names no verse."""
     slug = BOOK[book][1]
     pats = [rf'"{re.escape(slug)}",\s*\({ch},\s*(\d+)\)', rf"\b{re.escape(slug)} {ch}:(\d+)",
             rf"\b{re.escape(book)} {ch}:(\d+)"]
-    return len({int(m) for p_ in pats for m in re.findall(p_, src)})
+    code, comment, stan = set(), set(), set()
+    for line in src.splitlines():
+        h = line.find("#")
+        for p_ in pats:
+            for m in re.finditer(p_, line):
+                v = int(m.group(1))
+                (comment if 0 <= h < m.start() else code).add(v)
+                if "Stan" in line:
+                    stan.add(v)
+    return code, comment, stan
+
+
+def named_verses(src, book, ch):
+    """In-sample diagnostic (w314 (3)) over seam_sim's source text: the chapter's verses named as "slug", (c, v) /
+    "slug c:v" / "Book c:v". A verse is named in code when any match is not after a '#' on its line (asserts, fixtures,
+    strings), comment-only otherwise; it cites Stan when a matching line contains "Stan". Source-text counts, approximate;
+    the Stan test is a heuristic."""
+    code, comment, stan = named_sets(src, book, ch)
+    named = code | comment
+    return {"named": len(named), "named_in_code": len(code), "comment_only": len(comment - code),
+            "cites_stan": len(stan), "method": "seam_sim source text at the engine commit; approximate; the Stan "
+                                               "citation is a heuristic (a matching line contains 'Stan')"}
+
+
+def calib_named_verses(repo, commit, chapter):
+    """(counts, (code, comment, stan) sets) from seam_sim's source at the commit - read before any mark (wiki, w25 lane)."""
+    book, ch = chapter.rsplit(" ", 1)
+    src = subprocess.run(["git", "-C", repo, "show", f"{commit}:5-machinery/scripts/seam_sim.py"], capture_output=True,
+                         check=True).stdout.decode("utf-8")
+    return named_verses(src, book, ch), named_sets(src, book, ch)
+
+
+def in_sample_warning(nv, n_verses, unheld):
+    """The label beside the headline (method lens, fa11e07) - a diagnostic, not a correction. Its last clause states the
+    route probe's result, so it is only said when the probe found the chapter unheld."""
+    return (f"In-sample warning: {nv['named']} of {n_verses} verses are named in seam_sim's source at the engine commit "
+            f"(calibration cases, fixtures or rule examples; a source-text count, approximate); for {nv['cites_stan']} a "
+            "source line cites Stan's earlier reading. The engine was developed with them in view; "
+            + ("no pin or hold reaches their lines (route probe)." if unheld else
+               "the route probe moves some of the chapter's lines (see status)."))
 
 
 # ---- calibration ------------------------------------------------------------------------------------------------------
@@ -659,6 +747,20 @@ def calibrate():
     ok.append(("independent marks give |kappa| < 3 se; jackknife se within 2x of analytic",
                abs(r2["kappa"]) < 3 * r2["se_analytic"] and r2["se_analytic"] > 0
                and 0.5 < r2["se_jackknife_verse"] / r2["se_analytic"] < 2))
+    # in-sample subsets: the engine agrees on verses 1-20 (named) and is random on 21-40 (unnamed); the named kappa is 1,
+    # the unnamed near 0, the headline still all 40; the Stan-cited subset is counts only; an empty subset is reported
+    half = {r: (same[r] if int(r.rsplit(":", 1)[1]) <= 20 else rand[r]) for r in stan}
+    ins = score_chapter(S, data, half, "T 1", F, named=(set(range(1, 21)), {1, 2}))
+    nk, uk = hd(ins["in_sample"]["named_verses"]), hd(ins["in_sample"]["unnamed_verses"])
+    ins_all = score_chapter(S, data, same, "T 1", F, named=(set(range(1, 41)), set()))["in_sample"]
+    ok.append(("in-sample subsets: named kappa 1 and unnamed near 0 on a planted split, n verses 20 / 20, Stan-cited counts "
+               "only, headline all verses, an empty subset reported not refused, none without a split",
+               nk["kappa"] == 1.0 and abs(uk["kappa"]) < 3 * uk["se_analytic"]
+               and ins["in_sample"]["named_verses"]["n_verses"] == ins["in_sample"]["unnamed_verses"]["n_verses"] == 20
+               and ins["in_sample"]["stan_cited"]["n_verses"] == 2 and ins["n_verses"] == 40
+               and ins["headline"]["kappa"] == hd(ins)["kappa"]
+               and ins_all["unnamed_verses"]["n_verses"] == 0 and ins_all["unnamed_verses"]["blind"]["readings"] is None
+               and "in_sample" not in r1))
     # hand case: one gap of each cell; kappa 0, P = R = F1 = 0.5, se and jackknife by hand
     k_, se_, po_ = kappa([(1, 1), (1, 0), (0, 1), (0, 0)])
     jk = jackknife_se([[(1, 1)], [(1, 0)], [(0, 1)], [(0, 0)]])
@@ -829,19 +931,22 @@ def calibrate():
         gx = guard_exposure(Path(td) / "oral", "1 Ne 2")
         ok.append(("guard exposure counts the chapter's V0-protected rows in the run's band only",
                    (gx["guard_protected_verses"], gx["guard_protected_sites"]) == (1, 2)))
-    # the run's env: a shipped flag overridden, another run named, a flag outside the prefixes or an unknown holds switch is
-    # refused; a shipped value repeated or an unshipped switch set is accepted, holds derived "on"
+    # the run's env: a shipped flag overridden, another run named, a flag outside the prefixes, an unshipped switch turned
+    # on (SEAM_W108B) or a holds switch by another name (SEAM_M119_HELD_OFF) is refused; no flags or a shipped value
+    # repeated is accepted, holds derived "on"
     sh_ = {"SEAM_W157": "1"}
     env_ok = env_check({"run": "base", "flags": {}}, "base", sh_) == "on" \
-        and env_check({"run": "base", "flags": {"SEAM_W157": "1", "SEAM_W121": "1"}}, "base", sh_) == "on"
+        and env_check({"run": "base", "flags": {"SEAM_W157": "1"}}, "base", sh_) == "on"
     env_bad = []
     for e_ in ({"run": "other", "flags": {}}, {"run": "base", "flags": {"SEAM_W157": "0"}},
-               {"run": "base", "flags": {"PYTHONX": "1"}}, {"run": "base", "flags": {"BOFM_HOLDS_OFF": "1"}}):
+               {"run": "base", "flags": {"PYTHONX": "1"}}, {"run": "base", "flags": {"BOFM_HOLDS_OFF": "1"}},
+               {"run": "base", "flags": {"SEAM_W108B": "1"}}, {"run": "base", "flags": {"SEAM_M119_HELD_OFF": "1"}},
+               {"run": "base", "flags": {"SEAM_W157": "1", "SEAM_W121": "1"}}):
         try:
             env_check(e_, "base", sh_); env_bad.append(False)
         except Refused:
             env_bad.append(True)
-    ok.append(("env: overrides, wrong run, foreign or holds flags refused; shipped repeats accepted, holds derived",
+    ok.append(("env: overrides, wrong run, foreign, unshipped or holds flags refused; shipped repeats accepted, holds derived",
                env_ok and all(env_bad)))
     # route probe: must reproduce the run in every chapter, must find a moving chapter; the status follows the target
     rc_ = lambda n, rep, chg, mv: {"n_verses": n, "reproduce_run": rep, "verses_changed": chg, "breaks_moved": mv,
@@ -855,20 +960,38 @@ def calibrate():
             route_check(r_, "b 2"); rbad.append(False)
         except Refused:
             rbad.append(True)
-    ok.append(("route probe: unheld at 0, provisional with counts, refused if it does not reproduce or finds nothing",
+    ov_ = dict(rc_(24, 24, 0, 0), overrides_upstream=2)
+    rp2, st2 = route_check({"b 2": ov_, "b 16": rc_(39, 39, 1, 1)}, "b 2")
+    ok.append(("route probe: unheld at 0, provisional with counts, overrides named, refused if it does not reproduce or "
+               "finds nothing",
                st0.startswith("unheld in practice (route probe: 0 of 24") and st1.startswith("provisional (route probe: 2 of 24")
-               and rp1["breaks_moved"] == 3 and all(rbad)))
-    # w304: the first holds-on score of a test chapter is the w304 score; a later one a comparison; holds-off a recompute
+               and rp1["breaks_moved"] == 3 and all(rbad) and "generator override" not in st0
+               and st2.endswith("2 of 24 verses carry a generator override (overrides.json, upstream of the engine, not "
+                                "emptied)") and rp2["overrides_upstream"] == 2))
+    # w304 from the commit, not the file order: the last pre-open commit with holds on is the one score, with holds off its
+    # headline recompute; any other pre-open commit a comparison, whatever was written first; dev is dev
+    W_, X_ = "a" * 40, "b" * 40
+    r1_, r2_ = w304_role(W_, W_, "test", "on"), w304_role(W_, W_, "test", "off")
+    r3_, r4_ = w304_role(X_, W_, "test", "on"), w304_role(W_, W_, "dev", "on")
     with tempfile.TemporaryDirectory() as td:
-        o1 = safe_out(td, "T 1", "a" * 40, "on")
-        r1_ = w304_role(o1, "test", "on")
+        o1 = safe_out(td, "T 1", X_, "on")
         write_excl(o1, '{"chapter": "T 1", "written": "x"}')
-        r2_ = w304_role(safe_out(td, "T 1", "b" * 40, "on"), "test", "on")
-        r3_ = w304_role(safe_out(td, "T 1", "b" * 40, "off"), "test", "off")
-        r4_ = w304_role(safe_out(td, "D 1", "a" * 40, "on"), "dev", "on")
+        r5_ = w304_role(W_, W_, "test", "on")          # an earlier comparison file does not take the one score's role
         left_ = [f.name for f in o1.parent.iterdir() if f.name.startswith(".tmp")]
-        ok.append(("w304: first holds-on test score true, later comparison / holds-off / dev false; no temp file left",
-                   r1_[0] and not r2_[0] and r2_[1].startswith("comparison") and not r3_[0] and not r4_[0] and not left_))
+    ok.append(("w304: role from the commit - one score at the last pre-open commit (holds on), its recompute holds off, "
+               "another commit a comparison, dev dev; no temp file left",
+               r1_ == (True, "w304 (the chapter's one score)") and r2_ == (False, "w304 headline recompute (holds off)")
+               and r3_ == (False, "comparison: another pre-open engine against the same v1") and r4_ == (False, "dev")
+               and r5_[0] and not left_))
+    # in-sample count: code vs comment-only, the Stan heuristic, other chapters and books not counted
+    src_ = "\n".join(['    ("1nephi", (2, 3)),   # Stan 2026-12-05', '    assert x  # 1 Ne 2:5 is a comment only',
+                      '    k = "1nephi 2:7"', '    # 1nephi 2:7 again, in a comment', '    ("1nephi", (12, 3))',
+                      '    ("alma", (2, 9))', '    s = "1 Ne 2:11"  # Stan'])
+    nv_ = named_verses(src_, "1 Ne", "2")
+    ok.append(("in-sample count: named in code vs comment-only, Stan-citing lines; other chapters / books not counted",
+               (nv_["named"], nv_["named_in_code"], nv_["comment_only"], nv_["cites_stan"]) == (4, 3, 1, 2)
+               and "no pin or hold reaches" in in_sample_warning(nv_, 24, True)
+               and "no pin or hold reaches" not in in_sample_warning(nv_, 24, False)))
     # output: keyed by chapter / commit-holds; outside the gold folder refused; a duplicate triple refused, others not
     with tempfile.TemporaryDirectory() as td:
         c1, c2 = "a" * 40, "b" * 40
@@ -954,27 +1077,32 @@ def main():
                                capture_output=True, check=True).stdout
         eng, eng_file = load_engine(a.run, a.chapter)
         guard = guard_exposure(a.run, a.chapter)
-        res = score_chapter(S, data, eng, a.chapter, fr)
+        # the named / unnamed split comes from the source at the engine commit, before any mark is read
+        nv, (nc_, nm_, ns_) = calib_named_verses(repo, full, a.chapter)
+        res = score_chapter(S, data, eng, a.chapter, fr, named=(nc_ | nm_, ns_))
         export = Path(a.run).resolve().parents[2]
         rp, status = route_probe(export, a.run, a.chapter, env,
                                  a.engine_python or str(Path(repo) / ".venv" / "Scripts" / "python.exe"),
                                  a.atu_method or str(Path(repo).parent / "atu-method"))
-        w304, role = w304_role(out, res["split"], holds)
+        w304c = w304_commit(repo, opened_iso)
+        w304, role = w304_role(full, w304c, res["split"], holds)
         dfiles = sorted({file_of[r] for r in refs})
         res.update(
             chapter=a.chapter, engine_commit=full, engine_commit_time=ct, holds=holds, derivation=a.derivation,
-            opened=opened_iso, w304=w304, role=role,
+            opened=opened_iso, w304=w304, role=role, w304_engine_commit=w304c,
             manifest={"file_sha256": sha256_bytes(mf.read_bytes()), "commit": full, "atu_method": manifest.get("atu_method"),
                       "missing": manifest.get("missing")},
             run_env={"file": ef.name, "sha256": sha256_bytes(ef.read_bytes()), "contents": env,
-                     "label": env.get("note", "written at launch")},
+                     "label": env.get("note") or "no provenance note"},
             run_log_sha256=sha256_bytes(runlog.read_bytes()),
             edition_flags_sha256_at_commit=sha256_bytes(flags), engine_output={"file": eng_file.name, "band": Path(a.run).name,
                                                                                 "sha256": sha256_bytes(eng_file.read_bytes())},
             data_files={f.name: sha256_bytes(f.read_bytes()) for f in dfiles}, data_version=S.get("dataVersion"),
             scorer_sha256=sha256_bytes(Path(__file__).read_bytes()), frozen_file=sec.get("file"),
             frozen_sha256=sec.get("sha256"), **guard, route_probe=rp, status=status,
-            calibration_named_verses=calib_named_verses(repo, full, a.chapter),
+            calibration_named_verses=nv,
+            in_sample_warning={"label": "diagnostic, not a correction",
+                               "text": in_sample_warning(nv, len(refs), rp["verses_changed"] == 0)},
             written=time.strftime("%Y-%m-%dT%H:%M:%S%z"))
         text = json.dumps(res, indent=1, sort_keys=True)
         write_excl(out, text)
