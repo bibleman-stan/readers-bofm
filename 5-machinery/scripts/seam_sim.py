@@ -12991,6 +12991,12 @@ def _address_member_side(side, v):
         if (vt.deprel or "").split(":")[0] != "vocative":
             continue
         extra = [c for c in kids_.get(vk, []) if (by_[c].deprel or "").split(":")[0] in ("appos", "conj")]
+        # an appositive of the vocative headed by a second-person pronoun renames the same addressee ("yea, O ye people of
+        # the house of Israel, ye that dwell at Jerusalem", 3 Ne 10:5) - no distinct member (atu-method's round-3 verdict,
+        # 2026-12-13; framework l.101 "A single address still does not stand alone"). An appositive that names a group
+        # beside the vocative stays a member ("my beloved brethren, / all those who are of the house of Israel", 2 Ne 33:13)
+        extra = [c for c in extra if not ((by_[c].deprel or "").split(":")[0] == "appos" and by_[c].upos == "PRON"
+                                          and (by_[c].form or "").lower() in SECOND_PERSON)]
         if not extra:
             continue                                   # a single address: l.76 holds
         # an address right after a second-person pronoun that is an argument of the clause ("ascend up unto thee, my rock and
@@ -15969,6 +15975,25 @@ def calibrate_new(get):
         globals()["CURRENT_VERSE"] = None
         assert r_ and all(x[0] is None for x in r_), \
             f"calibration: SEAM_W115C must-not - 2 Ne 4:35 'my rock, / and mine everlasting God' must stay barred ({r_})"
+        # must-not (round 3): 3 Ne 10:5 "yea, O ye people of the house of Israel, / ye that dwell at Jerusalem" - "ye" is in
+        # apposition to the vocative, one addressee renamed; the seam stays barred
+        lines_, sents_ = get("3nephi", (10, 5))
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = "3nephi 10:5"
+        v_ = Verse([j_], sents_)
+        a_ = len(al(j_[:j_.rindex("yea, O ye people of the house of Israel")]))
+        o_ = len(al(j_[:j_.index("ye that dwell at Jerusalem")]))
+        r_ = [score(v_, a_, o, len(al(j_)), ty, s_, i_) for o, ty, s_, i_ in v_.cands if o == o_]
+        globals()["CURRENT_VERSE"] = None
+        assert r_ and all(x[0] is None for x in r_), \
+            f"calibration: SEAM_W115C must-not - 3 Ne 10:5 'house of Israel, / ye that dwell' must stay barred ({r_})"
+        # must-find (round 3): Mosiah 2:40's conj members still split, oral band
+        lines_, sents_ = get("mosiah", (2, 40))
+        globals()["CURRENT_VERSE"] = "mosiah 2:40"; globals()["CURRENT_BAND"] = "oral"
+        out_ = [x.strip() for x in simulate(lines_, sents_, "oral")[0]]
+        globals()["CURRENT_VERSE"] = None
+        assert "O, all ye old men," in out_ and "and also ye young men," in out_, \
+            f"calibration: SEAM_W115C must-find - Mosiah 2:40's members split ({out_})"
     # SEAM_W48_CLAUSE (atu-method 2026-12-05): Omni 1:26 takes '/ and continue', not '/ as an offering' (oral); Mosiah 2:21's
     # bare members under one modal stay one line (m37 (c)); FW-WT-PAIR's Mosiah 18:16 pair still splits (m107)
     if W48_CLAUSE:
