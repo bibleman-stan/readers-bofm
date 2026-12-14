@@ -75,6 +75,13 @@ of its own before "that" (a comparison like "as I do know", a means phrase like 
 your w321 (b), so it goes to atu-method to write first. Answer "a88 narrow" (build that and bring it back), "a88 no", or
 "a88 yes" (ship as built).
 
+**atu-method's wording for "a88 narrow" (2026-12-14), the exact text you would be ruling:** "w321 (b) applies only where
+the knowing verb carries a dependent of its own before *that*: an object, an oblique, an adverbial clause or a complement
+(Alma 36:30 *ye ought to know as I do know, / that inasmuch*; Ether 12:35 *I know by this thing which thou hast said, /
+that if*). A bare knowing verb, with nothing of its own before *that* but an address, a discourse *behold*, *now* or a
+connective, stays with its content clause at any length: a long line that completes the thought beats a bare-verb
+fragment (Stan, a88, 2026-12-14: "the bond between verbs of knowing feels stronger than saying")."
+
 ### a89 — Ship SEAM_W320 and SEAM_W324: words that interrupt a subject and its verb get their own line
 
 Logged 2026-12-14; updated the same day for 1eca592. Your rulings w320 (b), w324 (b), w325 (a), and since then w326 (b)
