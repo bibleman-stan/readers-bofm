@@ -42,6 +42,16 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   pin-and-hold off-switch. (2) `scores/<chapter>.json`: written by the scorer when a test chapter is scored; the commit
   and aggregates only, never per-verse rows. Its existence is the w304 seal. atu-method sends the exact formats after
   the scorer (c) re-audit.
+- **Publication (b) is live and runs itself** (5c3dd20 first publish, 1 Ne 1-3; the Windows task "readers-bofm gold
+  publish" every 5 minutes, 154dc2b). Owed:
+  - **m194 (a), ruled by Stan 2026-12-14** (atu-method method-decision-log.md l.208): on a verse his frozen gold
+    covers, gold wins and he edits it on the gold page. When sync_v6's sync is built, it refuses a v6 change to a gold
+    verse and tells him to reopen that verse on the gold page. The same sync treats a verse equal to one of its previous
+    bases (`_base.json` "previous") as a stale save: it asks Stan and never applies it (atu-method, 2026-12-14).
+  - F3 follow-up: a refusal inside gold_import's first look that names a chapter posts that chapter's publish note.
+  - Within the week (atu-method's verdict on 97efe93): F5 (the shrink guard cannot be reached: make it reachable or
+    drop it), F8 (the on-disk TF base is still labelled "published"), F9 (list covered pins privately), L1-L4.
+  - m195 (a): a public commentary tier on each hand-lined verse, published by readers-bofm, comes later; nothing asked yet.
 
 ## Before Stan judges the w37 simulation (`5-machinery/scripts/seam_sim.py`)
 

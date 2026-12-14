@@ -13,7 +13,8 @@
   - every refreshed verse keeps its earlier bases in "previous": {book: {c:v: [commit, ...]}}. Contract for the sync
     when it is built (atu-method, 2026-12-14): a folder verse equal to one of its PREVIOUS base texts is a stale save
     (an editor that held the file open across a refresh wrote the old lines back) - the sync asks Stan and never applies
-    it as his edit;
+    it as his edit. And m194 (a), ruled by Stan 2026-12-14: on a verse his frozen gold covers, gold wins - the sync
+    refuses a v6 change to a gold verse and tells him to reopen that verse on the gold page;
   - the folder is copied to bom-reader-private/stan-v6-snapshots/<time>/ first (M5); each file is written atomically,
     the target re-read just before the rename, and the file redone if Stan saved in between (N12);
   - v5 in the working tree must equal HEAD's. Calibrated first (m23) on a throwaway repository.
