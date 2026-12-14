@@ -96,7 +96,7 @@ Examples from verses on no list:
 **Not yet done:** the test publish runs at ship. Two wiki readings these switches use are still in the wiki's audit: the
 bare-subject give-way and the group-name answer. If the audit reverses either, the fix lands before the publish.
 
-**Test publish (2026-12-14, the reach of record now):** 24 verses change on the site, matching atu-method's count. A verse still awaiting your blind retest keeps its current line under any switch until you have retested it (the pending-draw hold, atu-method and the wiki under w304; being built now), so a switch never shows you a layout before your retest. One of the 24 is such a verse, so 23 change when this ships.
+**Test publish (2026-12-14, the reach of record now):** 24 verses change on the site, matching atu-method's count. A verse still awaiting your blind retest keeps its current line under any switch until you have retested it (the pending-draw hold, atu-method and the wiki under w304; built, de3d24d), so a switch never shows you a layout before your retest. One of the 24 is such a verse, so 23 change when this ships.
 
 **Recommendation: yes, with the holds.** Answer "a89 yes" or "a89 no".
 
@@ -127,7 +127,7 @@ Examples from verses on no list:
   topic set out first, then picked up by "they", as in Alma 17:37; w128 (i)). It stays held only until the wiki's own audit
   of that reading reports, then it is released and ships as the switch lays it out.
 
-**Test publish (2026-12-14, the reach of record now):** two verses the count above missed. 3 Ne 21:3 "…made known unto them of the Father, / and shall come forth of the Father, from them unto you;" was read and passed (atu-method). Alma 7:16 would join three lines into one long line, an over-merge (atu-method), so it is a third hold, kept at its current lines. A verse still awaiting your blind retest keeps its current line under any switch until you have retested it (the pending-draw hold, atu-method and the wiki under w304; being built now), so a switch never shows you a layout before your retest.
+**Test publish (2026-12-14, the reach of record now):** two verses the count above missed. 3 Ne 21:3 "…made known unto them of the Father, / and shall come forth of the Father, from them unto you;" was read and passed (atu-method). Alma 7:16 would join three lines into one long line, an over-merge (atu-method), so it is a third hold, kept at its current lines. A verse still awaiting your blind retest keeps its current line under any switch until you have retested it (the pending-draw hold, atu-method and the wiki under w304; built, de3d24d), so a switch never shows you a layout before your retest.
 
 **Recommendation: yes, with the holds.** Answer "a90 yes" or "a90 no".
 
