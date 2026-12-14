@@ -12732,6 +12732,153 @@ def _w17x_settle(lines, sents, band, res):
     return res
 
 
+# SEAM_W320 (default off; atu-nlp-wiki w320 (b), Stan 2026-12-14: "w320 b"; atu-method framework 7775ca4, FW-SEAM-SG-RETIRED
+# l.41, with l.140, l.161, l.317): "An offset between a subject and its verb takes its own line, with a break before it and
+# after it" - amending m105 and m117 on the break before the offset (w208's content, now Stan's own ruling). Read from the
+# tree only (no punctuation, no word or verse list):
+#   participle  the one kind of offset: a supplementive participle clause (Quirk sec. 15.60-15.61): a clause the parse hangs on the verb (advcl, or
+#               acl on a verb head) or on the subject (acl), with no subordinator and no subject of its own, whose head passes
+#               the framework's participle test (l.220: its form differs from its lemma and does not end in -ing; atu-method's
+#               brief adds the -ing form, a gerund-participle, and a having / being auxiliary or copula chain - the live parse
+#               keeps no VerbForm, PARSE_CACHE_DROPS_FEATURES). Hung on the subject it must describe: the test m105's S-f
+#               resumption uses (on a name, _named; w47 (ii)'s perfective on a definite head; or both a70 readers)
+#   no relative a relative on the subject, describing or not, is the subject's own words here: Stan narrowed w320 the same day
+#               (atu-nlp-wiki 4af5eeb: "it strikes me as wrong to say because you made a ruling about a tenseless
+#               construction, therefore a relative pronoun is also impacted"; framework l.41 "A describing relative is not an
+#               offset"), so it keeps m105's layout until w324 (open) is ruled - Mosiah 18:1 "that Alma, who had fled from the
+#               servants of king Noah, / repented" takes no break before "who"
+#   size       three words or more (w79's floor); a shorter one follows m104, m105 and w87 (b) - no break
+#   where       after the subject - any subject, a bare name or pronoun included, and a dislocated subject the verb takes up
+#               again ("I, Nephi, being exceedingly young, ... wherefore I did cry") - and before its verb: before the offset
+#               only the subject's own words or the verb's one-word adverb, after it only another offset or the verb's own
+#               one-word dependents (an auxiliary or copula, the resumed subject, an adverb or discourse word)
+# Not reached: a subject with nothing between it and its verb never ends a line (m105, m117: no offset, no site); a clause
+# with a subordinator in the slot keeps w288 (c) - the pair is held and logged, no break made (the 1 Ne 1:5 pin, m118 / m120,
+# is that shape: "my father, Lehi, as he went forth"); Stan's own override verses (STAN_OV) are untouched. Applied after the
+# layout, as W121's added breaks are: the layout's breaks plus one before and one after each offset; no break is removed, so
+# a long offset keeps the breaks the layout gave it inside. If the reach shows participles the parse mislabels, they go to
+# the lever-2 queue, not into this switch (atu-method's brief)
+W320 = os.environ.get("SEAM_W320", "0") == "1"
+W320_LOG = set()   # (verse, band, kind, "subject | offset", verdict)
+_W320_LEAF = ("aux", "cop", "advmod", "nsubj", "expl", "discourse")
+
+
+def _w320_participle(a, by, kids):
+    """the clause headed by a is a participle clause: no subordinator or subject of its own; a having / being chain, an -ing
+    form, or a verb whose form differs from its lemma (framework l.220)"""
+    rel_ = lambda c: (by[c].deprel or "").split(":")[0]
+    ks = [c for c in kids.get(a, []) if c in by]
+    if any(rel_(c) in ("mark", "nsubj", "csubj") for c in ks):
+        return False
+    if any(rel_(c) in ("aux", "cop") and (by[c].form or "").lower() in ("having", "being") for c in ks):
+        return True
+    t = by[a]
+    f, lem = (t.form or "").lower(), (t.lemma or "").lower()
+    return t.upos in ("VERB", "AUX") and bool(lem) and (f.endswith("ing") or f != lem)
+
+
+def w320_sites(s):
+    """SEAM_W320 for one sentence: [(kind, subject id, offset ids, id of the first word after it, verdict)] - verdict None
+    is a site (a break before and after the offset); otherwise why none is made"""
+    by, kids, _span = sp._tree(s)
+    rel_ = lambda c: (by[c].deprel or "").split(":")[0]
+    words = lambda ids: sorted(j for j in ids if j in by and by[j].upos != "PUNCT")
+    out = []
+    for p in sorted(by):
+        subs = [c for c in kids.get(p, []) if c in by and rel_(c) in ("nsubj", "dislocated") and c < p]
+        if not subs:
+            continue
+        sb = min(subs)
+        subj = by[sb]
+        sub_all = set(words(_oc_sub(sb, kids)))
+        cands = [("participle", c, "verb") for c in kids.get(p, [])
+                 if c in by and sb < c < p and rel_(c) in ("advcl", "acl") and "relcl" not in (by[c].deprel or "")]
+        cands += [("relative" if "relcl" in (by[c].deprel or "") else "participle", c, "subject")
+                  for h in sorted(sub_all) for c in kids.get(h, []) if c in by and c > h and rel_(c) == "acl"]
+        offs, held, core_add = [], [], set()
+        for kind, c, hangs in cands:
+            ids = words(_oc_sub(c, kids))
+            if not ids or ids[-1] >= p or ids[0] <= sb:
+                continue
+            h = int(by[c].head)
+            if hangs == "subject":
+                head = by[h]
+                if kind == "relative":
+                    desc = False                  # w320 narrowed: a relative is no offset (w324 open)
+                else:
+                    perf = any((by[x].form or "").lower() == "having" and rel_(x) == "aux" for x in kids.get(c, [])) and (
+                        head.upos == "PROPN" or any((by[x].form or "").lower() in ("the", "this", "that", "these", "those")
+                                                    or (by[x].deprel or "") == "nmod:poss" for x in kids.get(h, [])))
+                    desc = _w320_participle(c, by, kids) and (
+                        _named(head, by, kids, ids[0]) or perf or clause_key(by, kids, c) in DESCRIBED)
+                if not desc or len(ids) < 3:
+                    core_add.update(ids)          # the subject's own words (a defining piece, or under the floor)
+                    continue
+            else:
+                if any(rel_(x) == "mark" for x in kids.get(c, []) if x in by):
+                    held.append((kind, c, ids, "kept: w288 (c), a clause with a subordinator in the slot"))
+                    continue
+                if not _w320_participle(c, by, kids):
+                    held.append((kind, c, ids, "held: a clause in the slot that is not a participle clause"))
+                    continue
+                if len(ids) < 3:
+                    held.append((kind, c, ids, "kept: under three words"))
+                    continue
+            if [j for j in words(range(ids[0], ids[-1] + 1))] != ids:
+                held.append((kind, c, ids, "held: the parse does not give the offset as one run"))
+                continue
+            offs.append((kind, c, ids))
+        if not offs and not held:
+            continue
+        offs.sort(key=lambda x: x[2][0])
+        in_off = {j for _k, _c, ids in offs for j in ids}
+        core = (sub_all | core_add) - in_off
+        stretch = words(range(min(sub_all | {sb}), p))
+        why = None
+        if held:
+            why = held[0][3] if not offs else "held: " + held[0][3].split(": ", 1)[1] + " stands in the slot too"
+        else:
+            first = offs[0][2][0]
+            for j in stretch:
+                if j in in_off:
+                    continue
+                if j < first and (j in core or (int(by[j].head or 0) == p and rel_(j) in ("advmod", "discourse")
+                                                and not words(kids.get(j, [])))):
+                    continue                      # the subject's words, or the verb's one-word adverb ("Jacob and Joseph also,")
+                if j > first and int(by[j].head or 0) == p and rel_(j) in _W320_LEAF and not words(kids.get(j, [])):
+                    continue
+                why = f"held: '{by[j].form}' stands between the subject and its verb outside an offset"
+                break
+        for kind, c, ids, w in held:
+            out.append((kind, sb, ids, None, w))
+        for kind, c, ids in offs:
+            after = next((j for j in words(range(ids[-1] + 1, p + 1))), None)
+            out.append((kind, sb, ids, after, why if after is not None else "held: no word after the offset"))
+    return out
+
+
+def w320_apply(lines, sents, band):
+    """SEAM_W320's step after the layout: the layout's own breaks plus one before and one after each offset (W320_LOG)"""
+    lines = list(lines)
+    v_ = Verse([" ".join(lines)], sents)
+    bnd = {sum(len(al(x)) for x in lines[:k + 1]) for k in range(len(lines) - 1)}
+    end_ = len(al(" ".join(lines)))
+    add = set()
+    for s in sents:
+        by = {int(t.id): t for t in s if str(t.id).isdigit()}
+        for kind, sb, ids, after, why in w320_sites(s):
+            txt = f"{by[sb].form} | " + " ".join(by[j].form or "" for j in ids)
+            if why is None:
+                cuts = {v_.off.get(id(by[ids[0]])), v_.off.get(id(by[after]))}
+                if None in cuts or not all(0 < o < end_ for o in cuts):
+                    why = "held: an edge of the offset is not placed in the verse's text"
+                else:
+                    why = "site: breaks added" if cuts - bnd else "site: already on its own line"
+                    add |= cuts - bnd
+            W320_LOG.add((CURRENT_VERSE or "", band, kind, txt, why))
+    return _relayout(lines, bnd | add) if add else lines
+
+
 def simulate(lines, sents, band):
     """the layout (_simulate_body), and at the outermost call SEAM_W174_AMEN_JOIN's attach of a closing lone Amen"""
     if _SIM_DEPTH[0] == 0:
@@ -12744,6 +12891,8 @@ def simulate(lines, sents, band):
         _SIM_DEPTH[0] -= 1
     if _SIM_DEPTH[0] == 0 and (globals().get("W172") or globals().get("W171")) and W17X_SEEN:
         res = _w17x_settle(lines, sents, band, res)
+    if W320 and _SIM_DEPTH[0] == 0 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES):
+        res = (w320_apply(res[0], sents, band),) + tuple(res[1:])
     if W174_AMEN and _SIM_DEPTH[0] == 0:
         res = (w174_attach(res[0], sents, band),) + tuple(res[1:])
     return res
@@ -18860,6 +19009,8 @@ def calibrate_new(get):
         calibrate_w176(get)
     if W252_OATH:
         calibrate_w252_oath(get)
+    if W320:
+        calibrate_w320(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -21994,6 +22145,72 @@ def calibrate_w252_oath(get):
     W176_LOG.clear()
     print(f"calibration: {who} passed - must-find, the oath on one line (both bands): 1 Ne 3:15, 1 Ne 4:32; must-not, the "
           "same off and on: Alma 30:59 (a paired as-clause on another verb), Alma 22:18, 1 Ne 10:11, Alma 5:26, Moroni 6:7")
+
+
+def calibrate_w320(get):
+    """m23 for SEAM_W320 (w320 (b) as narrowed the same day: a supplementive participle clause of three words or more between a
+    subject and its verb takes its own line). Layouts are simulate()'s on the verse's input lines, both bands, off and on.
+    Must-finds (on): 1 Ne 2:12 - a line ends on "Laman and Lemuel", lines open on "being the eldest" and "did murmur"; 1 Ne 2:16
+    - a line ends on "I, Nephi", lines open on "being exceedingly young" and on "wherefore I did cry"; each logs a site, keeps
+    every break of the off layout (the step only adds), and differs from the off layout in some band (the test is live).
+    Must-nots (the same off and on, no site row): 1 Ne 16:1 ("after I, Nephi, had made": nothing between the subject and its
+    verb, m117); Mosiah 18:1 ("that Alma, who had fled ...": a relative is no offset - w324 open; no line opens on "who");
+    Mosiah 10:22 ("I, being old,": under three words, logged so); 2 Ne 20:11 and the 1 Ne 1:5 pin ("my father, Lehi, as he
+    went forth": a subordinator in the slot, w288 (c), logged so). Refuses on any failure."""
+    who = "SEAM_W320"
+    on0, band0 = W320, CURRENT_BAND
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+    opens_ = lambda lines, ph: any(al(x).startswith(al(ph)) for x in lines)
+    ends_ = lambda lines, ph: any(al(x).endswith(al(ph)) for x in lines)
+    bnd_ = lambda ls: {sum(len(al(x)) for x in ls[:k + 1]) for k in range(len(ls) - 1)}
+
+    def lay(bk, cv, band, on):
+        globals()["W320"] = on
+        W320_LOG.clear()
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        try:
+            l_, s_ = get(bk, cv)
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]], {r for r in W320_LOG if r[0] == key_(bk, cv)}
+        finally:
+            globals()["W320"] = on0
+    finds = [("1nephi", (2, 12), "Laman and Lemuel", "being the eldest", "did murmur"),
+             ("1nephi", (2, 16), "I, Nephi", "being exceedingly young", "wherefore I did cry")]
+    nots = [("1nephi", (16, 1), None), ("mosiah", (18, 1), None), ("mosiah", (10, 22), "kept: under three words"),
+            ("2nephi", (20, 11), "kept: w288 (c)"), ("1nephi", (1, 5), "kept: w288 (c)")]
+    try:
+        for bk, cv, subj, off, after in finds:
+            live = False
+            for band in BANDS:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows = lay(bk, cv, band, True)
+                live |= on_ != off_
+                assert ends_(on_, subj) and opens_(on_, off) and opens_(on_, after), \
+                    f"calibration: {who} must-find - {key_(bk, cv)} ({band}): '{subj} / {off} ... / {after}' ({on_})"
+                assert any(r[4].startswith("site") for r in rows), \
+                    f"calibration: {who} must-find - {key_(bk, cv)} ({band}): a site row ({sorted(rows)})"
+                assert bnd_(off_) <= bnd_(on_), \
+                    f"calibration: {who} - {key_(bk, cv)} ({band}): a break of the off layout was lost ({off_} -> {on_})"
+            assert live, f"calibration: {who} - {key_(bk, cv)}: the same off and on in both bands - the test is not live"
+        for bk, cv, row in nots:
+            for band in BANDS:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows = lay(bk, cv, band, True)
+                assert on_ == off_ and not any(r[4].startswith("site") for r in rows), \
+                    f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the same off and on, no site ({off_} / {on_}; " \
+                    f"{sorted(rows)})"
+                assert row is None or any(r[4].startswith(row) for r in rows), \
+                    f"calibration: {who} must-not - {key_(bk, cv)} ({band}): logged '{row}' ({sorted(rows)})"
+                if cv == (18, 1):
+                    assert not opens_(on_, "who had fled"), f"calibration: {who} - Mosiah 18:1: no break before 'who' ({on_})"
+    finally:
+        globals()["W320"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    W320_LOG.clear()
+    print(f"calibration: {who} passed - must-find, the participle on its own line (both bands): 1 Ne 2:12, 1 Ne 2:16; must-not, "
+          "the same off and on: 1 Ne 16:1 (m117), Mosiah 18:1 (a relative, w324 open), Mosiah 10:22 (under three words), "
+          "2 Ne 20:11 and 1 Ne 1:5 (w288 (c))")
 
 
 def calibrate_w176(get):
