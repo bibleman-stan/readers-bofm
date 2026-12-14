@@ -96,7 +96,7 @@ Examples from verses on no list:
 **Not yet done:** the test publish runs at ship. Two wiki readings these switches use are still in the wiki's audit: the
 bare-subject give-way and the group-name answer. If the audit reverses either, the fix lands before the publish.
 
-**Test publish (2026-12-14, the reach of record now):** 24 verses change on the site, the same count as above, but one needs atu-method's read first: 1 Ne 1:1 would read "I, Nephi, / having been born of goodly parents," (a two-word line). Wait for that read before answering.
+**Test publish (2026-12-14, the reach of record now):** 24 verses change on the site, matching atu-method's count. A verse still awaiting your blind retest keeps its current line under any switch until you have retested it (the pending-draw hold, atu-method and the wiki under w304; being built now), so a switch never shows you a layout before your retest. One of the 24 is such a verse, so 23 change when this ships.
 
 **Recommendation: yes, with the holds.** Answer "a89 yes" or "a89 no".
 
@@ -110,7 +110,7 @@ ruling). atu-method's lens on a13b9bc: ship with two holds.
   "commanded" no longer counts as what the frame says, and a passive verb's "by …" phrase stays with it.
 - **Reach:** atu-method counts 21 verses in the read-aloud band and 22 in the silent band; most are pinned or held and keep
   their lines. Free verses that change: 2 Ne 29:9 and Alma 18:24 (both bands); Alma 18:42, Alma 45:9 and Hel 8:10 (the
-  silent band). One more is a verse waiting on your blind retest, which keeps its current line on the site anyway. Two are
+  silent band). One more is a verse waiting on your blind retest; it keeps its current line (the pending-draw hold, below). Two are
   held, below. 3 Ne 11:28 no longer moves.
 
 Examples from verses on no list:
@@ -127,7 +127,7 @@ Examples from verses on no list:
   topic set out first, then picked up by "they", as in Alma 17:37; w128 (i)). It stays held only until the wiki's own audit
   of that reading reports, then it is released and ships as the switch lays it out.
 
-**Test publish (2026-12-14, the reach of record now):** two verses the count above missed: 3 Ne 21:3 (a split) and Alma 7:16, where three lines join into one long line, which may be an over-merge. The retest verse does change on the site after all. All three are with atu-method; wait for its read before answering.
+**Test publish (2026-12-14, the reach of record now):** two verses the count above missed. 3 Ne 21:3 "…made known unto them of the Father, / and shall come forth of the Father, from them unto you;" was read and passed (atu-method). Alma 7:16 would join three lines into one long line, an over-merge (atu-method), so it is a third hold, kept at its current lines. A verse still awaiting your blind retest keeps its current line under any switch until you have retested it (the pending-draw hold, atu-method and the wiki under w304; being built now), so a switch never shows you a layout before your retest.
 
 **Recommendation: yes, with the holds.** Answer "a90 yes" or "a90 no".
 
@@ -156,7 +156,7 @@ were after." (about 8 syllables each).
 **Held at their current lines:** none needed: 3 Ne 19:25, Alma 31:32 and Alma 18:35 (a possible parse fault) don't move
 under w328 (a).
 
-**Test publish (2026-12-14, the reach of record now):** two more joins than listed above: Alma 30:44 "… all these thy brethren, and also all the holy prophets?" (one 17-word line, over a hand-set break) and Hel 3:19 "yea, even in the forty and seventh year, and also in the forty and eighth year." Both are with atu-method; wait for its read before answering.
+**Test publish (2026-12-14, the reach of record now):** 6 verses change on the site: Mosiah 27:21, Alma 61:3, Helaman 16:21, Ether 12:16, and two more joins atu-method read and passed: Alma 30:44 "Show unto me a sign, when ye have the testimony of all these thy brethren, and also all the holy prophets?" (one line; it replaces an old hand-set break, under your a87, the newer ruling wins) and Helaman 3:19 "yea, even in the forty and seventh year, and also in the forty and eighth year."
 
 **Recommendation: yes.** Answer "a91 yes" or "a91 no".
 
