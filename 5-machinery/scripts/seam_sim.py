@@ -1965,6 +1965,43 @@ def _said_outside_frame(frame, t, by):
     return sub is not None and any(int(t.head) == int(c.id) for c in chain[sub + 1:])
 
 
+# SEAM_SPEECHFRAME_TREE (default off; atu-method 2026-12-14, a deterministic fix - the bar's own rule read from the tree, no
+# new ruling): the speech-frame bar's LINE trigger ("a speech frame is cut from what it says") read the line, not the tree -
+# the line's last verb of saying or knowing with only nominal words after it - so it fired where the next line is not what
+# the frame says (1 Ne 2:16 "…desires to know of the mysteries of God, / wherefore, I did cry"; "when he had said this / he
+# fell unto the earth", Alma 18:42). Under the switch the trigger fires only where the next line is what the frame says:
+#   the next line's unit head t is under the frame verb (its content, or a piece of its own clause);
+#   the frame is set beside its content (parataxis: "I say unto you, / he that hath") or is the xcomp of a verb that
+#   governs it ("made known unto them / the plan"), and t is under the verb the frame hangs on;
+#   t is a that-clause SEAM_SLOT_REOPEN reads as reopening the frame's slot (hung on its chain of heads, 1 Ne 7:15);
+#   t is the word the frame hangs on and the frame's slot is empty (the parse's comment-clause inversion, Alma 60:12)
+# A true frame - t under the frame verb - fires as before, so the bar's in-subtree fires are unchanged. SEAM_SPEECHFRAME_OUTSIDE
+# (2026-12-11, default off) is a narrower test of the same class (t a conjunct or adverbial clause above the frame's clause)
+SPEECHFRAME_TREE = os.environ.get("SEAM_SPEECHFRAME_TREE", "0") == "1"
+SPEECHFRAME_TREE_LOG = set()   # (verse, band, "frame … / next …", frame verb, its deprel, next head): a released LINE trigger
+
+
+def _frame_says_next(frame, t, by, kids):
+    """SEAM_SPEECHFRAME_TREE: the next line (unit head t) is what the frame verb says - see above"""
+    if t is None or by.get(int(frame.id)) is not frame or by.get(int(t.id)) is not t:
+        return True                          # nothing to read: the trigger stands as before
+    if int(t.id) in _oc_sub(int(frame.id), kids):
+        return True
+    # a that-clause hung on the frame's chain of heads (its antecedent, the antecedent's governor) is what a relative frame
+    # says - SEAM_SLOT_REOPEN's reading (atu-method 62275a9; 1 Ne 7:15 "the words which I speak unto you, / that if ye go")
+    if slot_reopen(frame, t, by, kids) is not None:
+        return True
+    # a frame the parse hangs on its own content (the comment-clause inversion: "for I say unto you, / there are many", Alma
+    # 60:12 - say advcl of are) says the next line, unless its own slot is filled ("when he had said this / he fell", Alma 18:42)
+    if frame.head and int(frame.head) in (int(t.id), int(t.head or 0)) and not any(
+            (by[c].deprel or "").split(":")[0] in ("obj", "ccomp", "xcomp", "csubj") for c in kids.get(int(frame.id), []) if c in by):
+        return True
+    rel = (frame.deprel or "").split(":")[0]
+    if rel in ("parataxis", "xcomp") and frame.head and int(frame.head) in by:
+        return int(t.id) in _oc_sub(int(frame.head), kids)
+    return False
+
+
 def _adverbial_unit(t, by, kids):
     """SEAM_SPEECH_ADJ (Stan 2026-12-04 on 1 Ne 2:17 "And I spake unto Sam, / making known unto him …"; atu-method's
     speech-frame misfire class, 1 Ne 9:1 "and speak, / as he dwelt in a tent"): the line after a speech frame is not
@@ -2702,6 +2739,11 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             SPEECHFRAME_PURPOSE_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
                                          " ".join(x.form or "" for x in w1[-5:]) + " / " + " ".join(x.form or "" for x in w2[:5]),
                                          verbs[-1].form or "", t.form or "", "on the frame" if gov is verbs[-1] else "elsewhere"))
+        # SEAM_SPEECHFRAME_TREE: the next line is not what the frame says (read from the tree) - the trigger stands aside
+        elif SPEECHFRAME_TREE and not _frame_says_next(verbs[-1], t, by, kids):
+            SPEECHFRAME_TREE_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                                      " ".join(x.form or "" for x in w1[-5:]) + " / " + " ".join(x.form or "" for x in w2[:5]),
+                                      verbs[-1].form or "", verbs[-1].deprel or "", t.form if t is not None else ""))
         else:
             return "[grammar] a speech frame is cut from what it says (I say unto you, / there are)"
     if first2 in ("as", "that", "than") and len(w1) >= 2 and ((w1[-2].form or "").lower() in DEGREE or last in DEGREE) \
@@ -17985,11 +18027,17 @@ def calibrate_new(get):
             "calibration: SEAM_SPEECH_ADVCL must-find - Alma 36:30 keeps '/ for ye ought to know'"
         # Alma 36:26: the switch's only change is its own sound break "of which I have spoken, / as I do know"; the join of
         # the series member "and have tasted" is the default build's (held at v5 by switch-gate-held since c25a3c8), so the
-        # switch must leave that seam as it finds it
-        for band_ in BANDS:
-            on_, off_ = adv_("alma", (36, 26), band_, True), adv_("alma", (36, 26), band_, False)
-            assert on_[0] == off_[0] and "as I do know;" in on_ and "as I do know;" not in off_, \
-                f"calibration: SEAM_SPEECH_ADVCL - Alma 36:26 ({band_}) changes only '/ as I do know' ({on_} / {off_})"
+        # switch must leave that seam as it finds it. SEAM_SPEECHFRAME_TREE reaches the same seam ("as I do know" is not
+        # under "spoken"), so the check measures this switch with the tree test held off
+        sft_ = SPEECHFRAME_TREE
+        try:
+            globals()["SPEECHFRAME_TREE"] = False
+            for band_ in BANDS:
+                on_, off_ = adv_("alma", (36, 26), band_, True), adv_("alma", (36, 26), band_, False)
+                assert on_[0] == off_[0] and "as I do know;" in on_ and "as I do know;" not in off_, \
+                    f"calibration: SEAM_SPEECH_ADVCL - Alma 36:26 ({band_}) changes only '/ as I do know' ({on_} / {off_})"
+        finally:
+            globals()["SPEECHFRAME_TREE"] = sft_
         # must-not: the four released verses keep their gated breaks (both lenses ACCEPT, sec. 13)
         for bk_, cv_, band_, line_ in (("1nephi", (11, 11), "oral", "as a man speaketh with another."),
                                        ("helaman", (9, 1), "oral", "as they went:"),
@@ -19490,6 +19538,8 @@ def calibrate_new(get):
         calibrate_w324(get)
     if W322:
         calibrate_w322(get)
+    if SPEECHFRAME_TREE:
+        calibrate_speechframe_tree(get)
     if W320_FJ:
         assert W320, "SEAM_W320_FJ acts only with SEAM_W320: turn both on"
         calibrate_w320_fj(get)
@@ -22774,6 +22824,60 @@ def calibrate_w320(get):
           "Alma 2:16 (agreement, planted)")
 
 
+def calibrate_speechframe_tree(get):
+    """m23 for SEAM_SPEECHFRAME_TREE: the speech-frame bar's LINE trigger fires only where the next line is what the frame
+    says. Each case is a two-line split of the verse's text planted before the named words, asked of grammar_bar as
+    licensed() asks it (calibrate_bar_boundary's harness), both bands, switch off and on. Must-finds (barred off, released
+    on): 1 Ne 2:16 before "wherefore, I did cry" (run-time; a held gold verse), Ether 12:26 before "the Lord spake unto me",
+    Alma 18:42 before "he fell unto the earth". Must-nots (barred both ways): a true frame, Alma 7:7 "I say unto you / there be
+    many things" (the next line under the frame verb; SEAM_BAR_BOUNDARY's must-not too), an xcomp chain (Alma 12:30 "made known
+    unto them / the plan of redemption"), a parataxis frame (Mosiah 29:21 "I say unto you, / ye cannot dethrone"). Refuses
+    on any failure."""
+    who = "SEAM_SPEECHFRAME_TREE"
+    on0, band0 = SPEECHFRAME_TREE, CURRENT_BAND
+    BAR = "a speech frame is cut from what it says"
+
+    def reason(bk, cv, at, band, on):
+        globals()["SPEECHFRAME_TREE"] = on
+        globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+        globals()["CURRENT_BAND"] = band
+        l_, s_ = get(bk, cv)
+        j_ = " ".join(l_)
+        assert j_.count(at) == 1, f"calibration: {who} - {bk} {cv}: '{at}' not once in the text"
+        k_ = j_.index(at)
+        ls_ = [j_[:k_].strip(), j_[k_:].strip()]
+        v_ = Verse(ls_, s_)
+        a_, b_ = len(al(ls_[0])), len(al(" ".join(ls_)))
+        hit_ = [(s, t) for s in s_ for t in s if v_.off.get(id(t)) == a_ and t.upos != "PUNCT" and str(t.id).isdigit()]
+        assert hit_, f"calibration: {who} - {bk} {cv}: no word token at '{at}'"
+        s0_, t0_ = hit_[0]
+        i_ = int(t0_.id)
+        w1_ = [x for x in v_.toks(0, a_) if x.upos != "PUNCT"]; w2_ = [x for x in v_.toks(a_, b_) if x.upos != "PUNCT"]
+        h_, by_, kids_, _span = _unit_head(s0_, i_)
+        t_ = by_[h_]
+        gov_ = by_.get(int(t_.head)) if t_.head else None
+        return grammar_bar(w1_, w2_, t_, (t_.deprel or "").split(":")[0], gov_, by_, kids_, i_, [])
+    try:
+        for band in BANDS:
+            for bk, cv, at in (("1nephi", (2, 16), "wherefore, I did cry"), ("ether", (12, 26), "the Lord spake unto me"),
+                               ("alma", (18, 42), "he fell unto the earth")):
+                off_, on_ = reason(bk, cv, at, band, False), reason(bk, cv, at, band, True)
+                assert off_ and BAR in off_, f"calibration: {who} - {bk} {cv} '/ {at}' ({band}) is barred off ({off_})"
+                assert not (on_ and BAR in on_), f"calibration: {who} must-find - {bk} {cv} '/ {at}' ({band}) released ({on_})"
+            for bk, cv, at in (("alma", (7, 7), "there be many things"), ("alma", (12, 30), "the plan of redemption"),
+                               ("mosiah", (29, 21), "ye cannot dethrone")):
+                off_, on_ = reason(bk, cv, at, band, False), reason(bk, cv, at, band, True)
+                assert off_ and BAR in off_ and on_ and BAR in on_, \
+                    f"calibration: {who} must-not - {bk} {cv} '/ {at}' ({band}) barred both ways ({off_} / {on_})"
+    finally:
+        globals()["SPEECHFRAME_TREE"] = on0
+        globals()["CURRENT_VERSE"] = None
+        globals()["CURRENT_BAND"] = band0
+    SPEECHFRAME_TREE_LOG.clear()
+    print(f"calibration: {who} passed - must-finds: 1 Ne 2:16 (run-time), Ether 12:26, Alma 18:42 released; must-nots: Alma "
+          "7:7 (true frame), Alma 12:30 (xcomp), Mosiah 29:21 (parataxis) still barred, both bands")
+
+
 def calibrate_w320_fj(get):
     """m23 for SEAM_W320_FJ (with SEAM_W320): no frame join-default at a seam inside a W320 offset. Must-find (run-time; a
     held verse): 1 Ne 2:16 with SEAM_PART_CONJ on too - a line opens on "nevertheless being large in stature" with the
@@ -25200,7 +25304,15 @@ def calibrate_bar_boundary(get):
     try:
         for band in BANDS:
             for bk, cv, at, why in finds:
-                off_, on_ = reason(bk, cv, at, band, False), reason(bk, cv, at, band, True)
+                # SEAM_SPEECHFRAME_TREE releases 3 Ne 6:21's frame seam too (the next clause is not under the frame verb),
+                # so the switch-off side is measured with the tree test held off; the must-nots below run as set
+                sft_ = SPEECHFRAME_TREE
+                try:
+                    globals()["SPEECHFRAME_TREE"] = False
+                    off_ = reason(bk, cv, at, band, False)
+                finally:
+                    globals()["SPEECHFRAME_TREE"] = sft_
+                on_ = reason(bk, cv, at, band, True)
                 assert off_ and why in off_, \
                     f"calibration: SEAM_BAR_BOUNDARY - {bk} {cv} '/ {at}' ({band}) is barred by '{why}' with the switch off (the test is live) ({off_})"
                 assert on_ is None, f"calibration: SEAM_BAR_BOUNDARY must-find - {bk} {cv} '/ {at}' ({band}) is licensed ({on_})"
