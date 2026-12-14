@@ -38,7 +38,7 @@ from edition_paths import REPO, PREGOLD, PUBLISHED, GOLD_JSON
 
 GOLD_SIDE = {"gold_source.py", "gold_import.py", "gold_layer.py", "gold_publish.py", "gold_wall.py", "tf_gold_feature.py",
              "gold_study_score.py", "build_book.py", "publish_edition.py",
-             "edition_paths.py"}
+             "edition_paths.py", "live_check.py"}
 PUBLISHED_SIDE = {"publish_edition.py", "build_book.py", "live_check.py", "sync_v6.py", "edition_paths.py", "gold_layer.py",
                   "gold_publish.py", "gold_wall.py", "rename_published_identifiers.py", "repoint_published_folder.py",
                   "validate_doc_pointers.py"}

@@ -916,6 +916,14 @@
   .transitions-enabled .verse {
     transition: margin-bottom 0.3s ease;
   }
+  /* Publication (b): a verse lined by hand in the gold study (w303 (3)(a), "marked hand-lined"). A thin rule in the left
+     margin, outside the text column so no line moves; the title attribute names it on hover. */
+  .verse.hand-lined {
+    box-shadow: -0.62em 0 0 -0.4em rgba(176, 141, 60, 0.75);
+  }
+  body.light-mode .verse.hand-lined {
+    box-shadow: -0.62em 0 0 -0.4em rgba(150, 112, 30, 0.7);
+  }
 
   .verse-num {
     font-size: 0.6em;
