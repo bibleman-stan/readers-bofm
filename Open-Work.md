@@ -314,6 +314,15 @@ Skousen column (Ether 1:43 must reach "/ upon"), then the two-lens audit. Queued
     still match only `acl:relcl`; Rule 17 precedence is unimplemented in
     `validate_rule_19_ud.py`.
 
+## From meta-llm-wiki's read of this repo (2026-12-14; the four defects it found are fixed in 735d66d)
+
+- **`a_id_check.py` has no caller.** It found a78 missing only because meta-llm-wiki ran it by hand. Wire it into the
+  pre-commit hook for any commit touching the two decision files. The hook is guarded against in-place edits
+  (P4-LIVE-GUARD): make the change the guarded way, not around it.
+- **The w58 `unaudited` mark.** Rows "Decided by Claude under Stan's delegation" carry no `unaudited` token. Read
+  w58's wording first, then mark the rows it covers or record why it does not apply here.
+- **Full re-check of this file's older items** (its header says the last full check was 2026-12-02).
+
 ## Stan's own (not Claude's to do)
 
 - a25 (b): restrict or rotate the old Google API key in the Google console.
