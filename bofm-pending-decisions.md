@@ -1,7 +1,7 @@
 # Pending Decisions — readers-bofm
 
 Open decisions only, each Stan's to make; ruled ones are in [`bofm-decision-log.md`](bofm-decision-log.md), the convention in [`4-process/decisions-convention.md`](4-process/decisions-convention.md).
-Next ID: **a88**.
+Next ID: **a89**.
 
 ---
 
@@ -122,6 +122,37 @@ The switch reads your own override list (stan-overrides.json), not this older fi
 When W320 ships, Alma 5:3 is held at its current lines until you answer.
 
 **Recommendation: the ruling wins.** Answer "a87 ruling" to let your newer ruling replace the old fix (Alma 5:3 goes "I, Alma, / having been consecrated …"). Answer "a87 override" to keep the old per-verse fixes ahead of newer rulings.
+
+### a88 — Ship SEAM_W321: after "I know" / "I fear", a long "that"-clause opening with "if" or "because" gets its own line (6 verses)
+
+Logged 2026-12-14. Your ruling w321 (b). Built at 02f55c6. atu-method's measurement: ship.
+- **Test publish:** words identical in every book; anchor registry clean; 0 ruled cases failing; nothing in Mosiah 18 changes.
+- **The rule:** after a verb of knowing or thinking ("know", "fear", "suppose", "remember" and the rest of the framework's
+  list), a "that"-clause that opens with its own "if", "unless", "because" or "inasmuch as" clause starts a new line at
+  "that", when the joined line would run past 15 words. A shorter line stays joined.
+
+The six verses that change on the site:
+- **Jacob 3:8.** Now: "O my brethren, I fear that unless ye shall repent of your sins that their skins will be whiter than
+  yours," After: "O my brethren, I fear / that unless ye shall repent of your sins that their skins will be whiter than
+  yours,"
+- **Alma 8:12.** Now: "And now we know that because we are not of thy church we know that thou hast no power over us;"
+  After: "And now we know / that because we are not of thy church we know that thou hast no power over us;"
+- **2 Ne 4:5.** Now: "for behold, I know that if ye are brought up in the way ye should go ye will not depart from it."
+  After: "for behold, I know / that if ye are brought up in the way ye should go ye will not depart from it."
+- **Alma 36:30.** Now: "for ye ought to know as I do know, that inasmuch as ye shall keep the commandments of God ye shall
+  prosper in the land; / and ye ought to know also, that inasmuch as ye will not keep …" After: "for ye ought to know as I
+  do know, / that inasmuch as ye shall keep the commandments of God ye shall prosper in the land; / and ye ought to know
+  also, / that inasmuch as ye will not keep …"
+- **3 Ne 4:16.** Now: "for they did suppose that if they should cut off the people of Nephi from their lands," After:
+  "for they did suppose / that if they should cut off the people of Nephi from their lands,"
+- **Ether 12:35.** Now: "Wherefore, I know by this thing which thou hast said, that if the Gentiles have not charity, because
+  of our weakness, that thou wilt prove them," After: "Wherefore, I know by this thing which thou hast said, / that if the
+  Gentiles have not charity, because of our weakness, that thou wilt prove them,"
+
+**What else this does:** the engine reaches 13 verses. The other 7 keep their current lines, because a pin or a hold
+already covers them.
+
+**Recommendation: yes.** Answer "a88 yes" or "a88 no".
 
 ---
 
