@@ -15980,7 +15980,7 @@
 14	wherein	wherein	ADV	_	_	17	advmod	_	_
 15	ye	ye	PRON	_	_	17	nsubj	_	_
 16	will	will	AUX	_	_	17	aux	_	_
-17	take	take	VERB	_	_	8	advcl	_	_
+17	take	take	VERB	_	_	12	acl:relcl	_	_
 18	up	up	ADP	_	_	17	compound:prt	_	_
 19	your	your	PRON	_	_	20	nmod:poss	_	_
 20	cross	cross	NOUN	_	_	17	obj	_	_

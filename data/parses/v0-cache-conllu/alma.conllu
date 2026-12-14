@@ -2746,10 +2746,10 @@
 21	their	their	PRON	_	_	22	nmod:poss	_	_
 22	plots	plot	NOUN	_	_	19	conj	_	_
 23	,	,	PUNCT	_	_	27	punct	_	_
-24	whereby	whereby	SCONJ	_	_	27	mark	_	_
+24	whereby	whereby	SCONJ	_	_	27	advmod	_	_
 25	he	he	PRON	_	_	27	nsubj	_	_
 26	might	might	AUX	_	_	27	aux	_	_
-27	guard	guard	VERB	_	_	16	advcl	_	_
+27	guard	guard	VERB	_	_	22	acl:relcl	_	_
 28	himself	himself	PRON	_	_	27	obj	_	_
 29	against	against	ADP	_	_	30	case	_	_
 30	them	they	PRON	_	_	27	obl	_	_
