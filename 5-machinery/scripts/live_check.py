@@ -106,6 +106,57 @@ def calibrate_marks():
     print("calibration: the hand-lined mark is read on a marked verse and absent on a plain one -> OK")
 
 
+def style_faults(page):
+    """m197 (Stan 2026-12-14): a gold verse is marked by a small gold asterisk after its verse number, hidden whenever the
+    verse numbers are ("make sure the gold asterisks are hidden if the "hide verses" toggle is enabled"); the margin bar is
+    gone. Read from index.html's rules, not rendered (no headless browser here): the asterisk must hang inside .verse-num
+    (::after / ::before), so the toggle's 'body.hide-verse-num .verse-num { display: none }' removes it with the number in
+    every view and theme; that rule must stand; no other rule may set .verse-num's display except the bare base rule (which
+    the toggle's rule outranks); no hand-lined rule may draw a box-shadow. Returns the faults (empty: the page is right)."""
+    css = " ".join(re.findall(r"<style[^>]*>(.*?)</style>", page, re.S))
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    rules = [(sel.strip(), body) for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css)]
+    prop = lambda body, name: (re.search(rf"(?:^|;)\s*{name}\s*:\s*([^;]+)", body) or [None, None])[1]
+    out, star, hide = [], 0, False
+    for sel, body in rules:
+        sels = [x.strip() for x in sel.split(",")]
+        if any("hand-lined" in x for x in sels):
+            if (prop(body, "content") or "").strip() == '"*"':
+                star += 1
+                out += [f"the asterisk is not inside .verse-num: {x}" for x in sels
+                        if not re.search(r"\.verse-num::?(after|before)$", x)]
+            if prop(body, "box-shadow"):
+                out.append(f"the margin bar is still drawn: {sel}")
+        for x in sels:
+            if re.search(r"\.verse-num$", x) and prop(body, "display"):
+                d = prop(body, "display").strip()
+                if x == "body.hide-verse-num .verse-num" and d == "none":
+                    hide = True
+                elif x != ".verse-num" or "!important" in d:
+                    out.append(f"a rule other than the toggle's sets .verse-num's display: {x} {{display: {d}}}")
+    if not star:
+        out.append("no gold asterisk rule (content \"*\" on a hand-lined verse's number)")
+    if not hide:
+        out.append("the verse-number toggle's rule 'body.hide-verse-num .verse-num { display: none }' is missing")
+    return out
+
+
+def calibrate_style():
+    """style_faults must pass the m197 shape and catch each way it can go wrong"""
+    good = ('<style>.verse-num { display: inline; } body.hide-verse-num .verse-num { display: none; }'
+            '.verse.hand-lined .verse-num::after { content: "*"; color: gold; }</style>')
+    bad = {"asterisk outside the number": good.replace(".verse-num::after", "::after"),
+           "toggle rule missing": good.replace("body.hide-verse-num .verse-num { display: none; }", ""),
+           "a view shows the numbers again": good.replace("</style>", "body.show-lines .verse-num { display: inline; }</style>"),
+           "margin bar kept": good.replace("</style>", ".verse.hand-lined { box-shadow: -1px 0 0 gold; }</style>")}
+    if style_faults(good):
+        sys.exit(f"calibration FAIL: the m197 style check faults the right shape: {style_faults(good)}")
+    for why, page in bad.items():
+        if not style_faults(page):
+            sys.exit(f"calibration FAIL: the m197 style check missed: {why}")
+    print("calibration: the gold asterisk style check passes the m197 shape and catches 4 wrong ones -> OK")
+
+
 def calibrate():
     page = (REPO / "books/alma.html").read_text(encoding="utf-8")
     got = page_lines(page).get("13:8")
@@ -188,6 +239,15 @@ def main():
         if sw_live != sw_local:
             bad.append(("sw.js", "", f"live {sw_live} != tree {sw_local}"))
     if gold is not None:
+        # m197: the asterisk, hidden with the verse numbers; the bar gone (index.html's rules, local or live)
+        calibrate_style()
+        try:
+            ix = (REPO / "index.html").read_text(encoding="utf-8") if local else \
+                urllib.request.urlopen(f"{SITE}/index.html?x={random.random()}", timeout=60).read().decode("utf-8")
+            bad += [("index.html", "", f) for f in style_faults(ix)]
+            print("gold asterisk style (m197):", "OK" if not style_faults(ix) else "FAULTS")
+        except Exception as e:
+            bad.append(("index.html", "", f"page not fetched: {e}"))
         print(f"gold verses checked and marked hand-lined: {len(gold_ok)}")
         if not gold_ok:
             bad.append(("gold", "", "no gold verse was checked: the check would pass vacuously (M4)"))
