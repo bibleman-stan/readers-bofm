@@ -13289,6 +13289,8 @@ W322_ADV = frozenset({"also", "too", "even", "indeed", "likewise"})   # FW-WT-PA
 #                m40) or a subject or fronted object waiting for its verb (FW-RBAR-SUBJ, as _inside_subject_or_fronted_object
 #                reads it), the member itself before that head: the seam is the frame's or the subject's, as for any clause
 #                seam (Alma 18:2, Ether 5:4, Alma 3:11)
+#   and one reading that keeps a site in: a coordinated sister clause after the conjoin (conj or parataxis of the first
+#   member's head) does not make the first conjoin medial - the engine matching (ii)'s definition (atu-method 2026-12-14)
 # The canon names the marker yea (l.226); no other word list
 W322B = os.environ.get("SEAM_W322B", "0") == "1"
 if W322B and not W322:
@@ -13340,7 +13342,16 @@ def _w322_kind(h, by, kids):
     clause = words(_oc_sub(g, kids)) - h_sub - r_sub
     if any(max(r_sub) < j < min(h_sub) for j in clause):
         return ("i", None)
-    if any(j > max(h_sub) for j in clause) or max(r_sub) > min(h_sub):
+    # SEAM_W322B: a coordinated sister clause after the conjoin (a conj or parataxis of g, with its subtree) does not make
+    # the first conjoin medial - it still ends its clause in (ii)'s sense ("Laban hath the record …, and also a genealogy
+    # …, / and they are engraven upon plates of brass"); a real dependent of g after the conjoin still does
+    after = clause
+    if W322B:
+        for c in kids.get(g, []):
+            sub_c = words(_oc_sub(c, kids)) if c in by and rel_(c) in ("conj", "parataxis") else set()
+            if sub_c and min(sub_c) > max(h_sub):
+                after = after - sub_c
+    if any(j > max(h_sub) for j in after) or max(r_sub) > min(h_sub):
         return None
     if not any(rel_(c) == "advmod" and (by[c].form or "").lower() in W322_ADV for c in kids.get(h, []) if c in by):
         return None
@@ -23178,6 +23189,22 @@ def calibrate_w322(get):
                 _l, rows = lay("alma", (18, 35), band, True)
                 assert rows and not any(r[3].startswith("outside") for r in rows), \
                     f"calibration: SEAM_W322B must-not - Alma 18:35 ({band}): a W322 site, not outside ({sorted(rows)})"
+            # the sister clause: must-find Alma 20:27 "astonished at the words …, and also at the words …, / therefore he
+            # was desirous" - a W322 site under W322B, none without it; must-not Alma 10:12 "… and also of the things which
+            # were to come, / according to the spirit of prophecy" - a real dependent of the verb follows: no site
+            sis_ = lambda rows, w: [r for r in rows if r[2].endswith(w) and r[3].startswith("site:")]
+            for band in BANDS:
+                _l, rows = lay("alma", (20, 27), band, True)
+                assert sis_(rows, "words"), f"calibration: SEAM_W322B - Alma 20:27 ({band}): a site past the sister clause ({sorted(rows)})"
+                _l, rows = lay("alma", (10, 12), band, True)
+                assert not sis_(rows, "things"), \
+                    f"calibration: SEAM_W322B must-not - Alma 10:12 ({band}): 'according to' follows, no site ({sorted(rows)})"
+            globals()["W322B"] = False
+            try:
+                _l, rows = lay("alma", (20, 27), "oral", True)
+                assert not sis_(rows, "words"), f"calibration: SEAM_W322B - Alma 20:27: a site without W322B too - not live"
+            finally:
+                globals()["W322B"] = True
             globals()["W322B"] = False
             try:
                 live = any(lay("2nephi", (4, 10), band, True)[0] != lay("2nephi", (4, 10), band, False)[0] for band in BANDS)
@@ -23193,7 +23220,8 @@ def calibrate_w322(get):
           f"{'Helaman 4:21, 2 Ne 9:10' if W322_BOTH else '1 Ne 12:14, Mosiah 22:14'}; "
           "the short join: Helaman 3:19; must-not: 1 Ne 3:28 (short, already joined), 2 Ne 27:11 (a clause), 1 Ne 1:19's "
           "ordinary pair" + ("; SEAM_W322B: outside W322 - 2 Ne 4:10 (yea), 1 Ne 8:1 (correlative), Alma 18:2, Ether 5:4, Alma "
-                             "3:11 (frame); Alma 18:35 stays a site" if W322B else "")
+                             "3:11 (frame); Alma 18:35 stays a site; the sister clause: Alma 20:27 a site, Alma 10:12 none"
+                             if W322B else "")
           + ("; SEAM_W322_BOTH (w328 (a)): breaks 1 Ne 1:19, Helaman 4:21, 2 Ne 9:10; joins 1 Ne 12:14, Mosiah 22:14"
              if W322_BOTH else ""))
 
