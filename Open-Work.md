@@ -35,15 +35,30 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   the switch ships" note is moot. The lister's sites are a review list for Stan's gold readings (m191 / w314), kept
   private; never engine joins. Pre-existing drift to watch in a82's dry run: the engine base breaks 2 Ne 24:29 where
   live v5 joins it (not the switch's doing). Alma 60:13 and Mormon 9:31 stay in the step until a class rule reaches them.
-- **Step provenance v3** (9d25989, `4-process/design-step-provenance-v3-2026-12-14.md`). It waits on atu-method's two lenses.
-  - It replaces v2 (0234ea4), which was NOT APPROVED on 2026-12-14.
-  - The build follows the lenses' approval and nothing sooner.
-  - Before it, send the kept-entries cost probe's size (`bom-reader-private/reviews/step-provenance-2026-12-14/`).
+- **Step provenance v4** (b676a89, `4-process/design-step-provenance-v4-2026-12-14.md`). It answers the lenses' twelve
+  findings on v3 (9d25989); v3 was NOT APPROVED on 2026-12-14, the protection half passing in full.
+  - It waits on atu-method's combined re-check (the first lens: not approved on A4 only). A v5 follows if needed.
+  - The build follows approval and nothing sooner. The kept-entries cost probe went to atu-method
+    (`bom-reader-private/reviews/step-provenance-2026-12-14/`).
   - TF 1.1 waits on this design.
-- **SEAM_W320 and SEAM_W321** (both default off; 02f55c6). atu-method measures them on an export, and each ships only on
-  Stan's typed OK.
-  - Mosiah 20:3 has no W320 row. atu-method put it on its lever-2 queue as a parse item; the wiki agrees it is shape (ii).
+- **SEAM_W321** (02f55c6): test publish done; **a88** asks Stan to ship it (6 verses change; 7 more keep their lines
+  under a pin or hold).
+- **SEAM_W320 with its class fixes, and SEAM_W324** (both default off; 9f9e01d, w325 label 605d267). atu-method measures
+  them on an export; they go to Stan together, each on his typed OK.
+  - At ship, hold Alma 19:31 and Alma 43:23 (lever 2, adverb attachments) and Alma 5:3 (until a87).
+  - Mosiah 20:3 and Mosiah 7:21: atu-method's lever-2 item 5 (a topic taken up by a pronoun should be dislocated).
   - The bare-topic give-way cites w128 (i) + m105. Closed in 092d847 (atu-nlp-wiki e0dec68).
+- **SEAM_W322** (w322 (b), FW-WT-PAIR l.236): built in a worktree, its corpus scan running; commit and calibration verses
+  from the scan follow.
+- **BOFM-R-CMP fold** (atu-method's spec, 2026-12-14; after W322's scan). The runtime repair (parse_repair.py l.160-179)
+  becomes correction-ledger records in build_cache, on the route of the where-relative fold (696d575):
+  - enumerate every firing over v0-cache (Alma 36:30 is the one W321 needs) and report the count;
+  - one ledger record per firing: the repair's ID, before / after head and deprel per changed token;
+  - identity: build_cache base + ledger equal in all 15 books; v4 before vs after the fold, 0 verses differ; the engine
+    edition vs v5-pregold, 0 verses differ;
+  - retire the runtime repair only if it then fires on 0 verses; else keep it and log why;
+  - keep its must-find (Alma 36:30's "that" marks "prosper" under "know") as a check on the folded cache;
+  - list the verses TF 1.0 goes stale on until TF 1.1's first build, here.
 - **Gold-study back end: two files owed, formats to come** (atu-method 82a41d6,
   `2-evidence/gold-study-build-plan-2026-12-13.md`, "Back end"). Both go in the private gold-study folder's `backend/`.
   (1) `engine-<commit>.json`: the raw engine lines for each verse. One file per commit, never overwritten, written to a
