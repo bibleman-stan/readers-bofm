@@ -134,6 +134,79 @@ def calibrate_restore():
            "a file outside the gold paths untouched)"
 
 
+def notify(gold, look, res, result, published, why=None):
+    """F3: the outcome on Stan's page - the chapter's publish note (upserted by id, on its first verse not held for a
+    retest) and, when published, its notes (unsure choices with their words; holds other than retest draws, which are
+    never noted: blinding). A failure here is recorded, never raised: it must not mask the run's own result."""
+    try:
+        logs = look["logs"]
+        day = look["now"][:10]
+        st = {ch: gi.status_text(lg, result, day, why) for ch, lg in logs.items()}
+        res["notes"] = gi.post_notes(gold, logs, look["now"], st, published)
+    except Exception as e:
+        res["notes"] = f"not posted: {type(e).__name__}: {e}"[:300]
+        print("notes to Stan's page not posted:", res["notes"])
+
+
+def recover_unpushed(cwd=None):
+    """F4 / M1: a run that failed after its commit (the local page check, the push) leaves main ahead of origin/main.
+    If main is ahead ONLY by gold-publish commits that touch only the gold paths, move main back to origin/main (soft) and
+    restore the gold paths: this run imports and builds the chapter again from scratch. Not pushed as it stands, because
+    the failure may have been the check of its pages. Anything else ahead, or main behind or diverged, is left for the
+    guards, which refuse. Returns the commits reset (their shas stay in the reflog and the status file)."""
+    git("fetch", "-q", "origin", "main", cwd=cwd)
+    if git("rev-list", "HEAD..origin/main", cwd=cwd).strip():
+        return []
+    ahead = git("rev-list", "origin/main..HEAD", cwd=cwd).split()
+    for c in ahead:
+        if not git("log", "-1", "--format=%s", c, cwd=cwd).startswith("gold: publish "):
+            return []
+        touched = git("diff-tree", "--no-commit-id", "--name-only", "-r", c, cwd=cwd).split()
+        if any(not any(p == g or p.startswith(g + "/") for g in GOLD_PATHS) for p in touched):
+            return []
+    if ahead:
+        git("reset", "-q", "--soft", "origin/main", cwd=cwd)
+        left = restore(cwd)
+        if left:
+            raise Stop(f"an unpushed gold commit was reset but the gold paths are not clean: {left[:80]}")
+    return ahead
+
+
+def calibrate_recover():
+    """recover_unpushed on a throwaway repository with its own origin: an unpushed gold commit is reset and its files
+    restored; a commit of any other kind, or one touching a path outside the gold paths, is left alone (the guards refuse)."""
+    with tempfile.TemporaryDirectory() as td:
+        t, o = Path(td) / "w", Path(td) / "o.git"
+        git("init", "-q", "--bare", str(o), cwd=td)
+        git("init", "-q", "-b", "main", str(t), cwd=td)
+        git("config", "user.email", "calibration@localhost", cwd=t); git("config", "user.name", "calibration", cwd=t)
+        for rel, body in (("sw.js", "bomreader-v1\n"), ("notes.md", "x\n")):
+            (t / rel).write_text(body, encoding="utf-8")
+        git("add", "-A", cwd=t); git("commit", "-q", "-m", "base", cwd=t)
+        git("remote", "add", "origin", str(o), cwd=t); git("push", "-q", "origin", "main", cwd=t)
+        base = git("rev-parse", "HEAD", cwd=t).strip()
+
+        def commit(msg, rel, body):
+            (t / rel).parent.mkdir(parents=True, exist_ok=True); (t / rel).write_text(body, encoding="utf-8")
+            git("add", "--", rel, cwd=t); git("commit", "-q", "-m", msg, cwd=t)
+        commit("gold: publish 1 Ne 9", "sw.js", "bomreader-v2\n")
+        commit("gold: publish 1 Ne 9", "data/gold/gold.json", "[]\n")
+        got = recover_unpushed(cwd=t)
+        assert len(got) == 2 and git("rev-parse", "HEAD", cwd=t).strip() == base, \
+            "calibration: recover must-find - an unpushed gold commit is reset to origin/main"
+        assert (t / "sw.js").read_text(encoding="utf-8") == "bomreader-v1\n" and not (t / "data/gold").exists(), \
+            "calibration: recover - the reset commit's gold files are restored"
+        commit("script: x", "sw.js", "bomreader-v3\n")
+        assert recover_unpushed(cwd=t) == [] and git("rev-parse", "HEAD", cwd=t).strip() != base, \
+            "calibration: recover must-not - a commit of another kind is never reset"
+        git("reset", "-q", "--hard", base, cwd=t)
+        commit("gold: publish 1 Ne 9", "notes.md", "y\n")
+        assert recover_unpushed(cwd=t) == [] and git("rev-parse", "HEAD", cwd=t).strip() != base, \
+            "calibration: recover must-not - a 'gold: publish' commit touching a path outside the gold paths"
+    return "gold_publish: recover calibration passed (unpushed gold commits reset and restored; another kind, and one " \
+           "outside the gold paths, left alone)"
+
+
 def build_inputs_dirty():
     """H3: the build reads the shared working tree, so a modified tracked file it could read refuses the run. Only notes
     (.md) and editor settings (.obsidian/, .vscode/) may be modified; untracked files are not read by the build."""
@@ -198,10 +271,18 @@ def on_freeze(gold, data, dry=False, push=True):
     except FileExistsError:
         print("another run holds the lock"); return 0
     res = {"time": now(), "chapters": [], "result": "refused", "reason": None, "commit": None, "live": None}
-    wrote, quiet = False, False
+    wrote, quiet, look = False, False, None
     try:
+        # F4 / M1: before the first look (an unpushed commit's gold.json would make its chapter look imported already)
+        if not dry and git("rev-list", "origin/main..HEAD").strip():
+            print(calibrate_recover())
+            reset = recover_unpushed()
+            if reset:
+                res["reset_unpushed"] = reset
+                print(f"reset {len(reset)} unpushed gold commit(s) left by an earlier run: {', '.join(c[:7] for c in reset)}")
         # M2: the first look at the gold-study state is inside the guarded block too
         rep, _ = gi.run(gold, data, dry=True)
+        look = rep
         if rep["nothing_new"]:
             quiet = True                 # nothing to publish: the last run's status stays as it was
             print("nothing new frozen" + (f"; skipped: {rep['skipped']}" if rep["skipped"] else ""))
@@ -211,7 +292,8 @@ def on_freeze(gold, data, dry=False, push=True):
         guards()
         pg0 = tree_sha(PREGOLD)
         wrote = True
-        rep, ents = gi.run(gold, data, dry=False)
+        rep, ents = gi.run(gold, data, dry=False, post=False)    # F3: the notes are posted once the outcome is known
+        look = rep
         with tempfile.TemporaryDirectory() as td:
             lay = gl.build(PREGOLD, td)
             for f in sorted(Path(td).glob("*-v5.txt")):
@@ -271,6 +353,9 @@ def on_freeze(gold, data, dry=False, push=True):
             # The first real run was refused there (validate_text_integrity's page reader missed the hand-lined verses).
             out = run(["py", "-3", "5-machinery/validators/run_all.py", "--baseline-check"], "the pre-commit validators")
             print(" | ".join(x for x in out.strip().splitlines() if x.startswith(("TOTAL VIOLATIONS", "No regressions"))))
+            would = gi.build_replies([], rep["logs"], rep["now"], {ch: "live" for ch in rep["logs"]})
+            print(f"notes for Stan's page (a rehearsal posts none): {len(would)} "
+                  f"({sum(1 for q in would if q['id'].startswith('gold-publish-'))} publish notes)")
             changed = git("status", "--porcelain", "--", *GOLD_PATHS).strip().splitlines()
             if restore():
                 raise Stop("rehearsal: the gold paths were not restored")
@@ -299,7 +384,9 @@ def on_freeze(gold, data, dry=False, push=True):
             res.update(result="pushed; not live", live="fail: the live site did not carry the moved verses within 15 "
                        f"minutes: {last[-400:]}")
             print("refused:", res["live"])
+            notify(gold, look, res, "pushed; not live", published=True)
             return 1
+        notify(gold, look, res, "live", published=True)
         return 0
     except Exception as e:           # H1: whatever fails, the gold paths go back and the reason is reported
         res["reason"] = f"{type(e).__name__}: {e}"[:1000]
@@ -310,6 +397,9 @@ def on_freeze(gold, data, dry=False, push=True):
             if left:
                 res["reason"] += f" | RESTORE INCOMPLETE - these gold paths still differ from HEAD: {left[:300]}"
         print("refused:", res["reason"])
+        if not dry and look:             # F3: a freeze that publishes nothing tells Stan so, on the page
+            pushed = res["result"].endswith("after the push")
+            notify(gold, look, res, "pushed; not live" if pushed else "refused", published=pushed, why=res["reason"])
         return 1
     finally:
         if not quiet and (not dry or res["reason"]):
