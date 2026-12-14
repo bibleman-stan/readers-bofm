@@ -3191,7 +3191,7 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         if not oc_rel and not _named(gov, by, kids, i) and clause_key(by, kids, int(t.id)) not in DESCRIBED:
             # SEAM_OUTER_CONTENT (b): past the bound an unclassed relative ending its clause is w87 (b)'s seam, no lean
             if OUTER_CONTENT and W135_PAST and oc_rel_final(t, gov, by, kids):
-                oc_aside("b", t, gov, wts, i)
+                oc_aside("b", t, gov, wts, i, by=by, kids=kids)
                 oc_rel = True
             elif a1_release(t, gov, by, kids, wts):
                 oc_rel = True           # SEAM_A1_REL: below the bound, w87 (b)'s seam with the lean its kind takes
@@ -9215,6 +9215,21 @@ OUTER_CONTENT = True
 OUTER_CONTENT_LOG = set()  # (verse, band, shape, governor / head, first word): a bar that stood aside past the bound
 OC_LEAN_TAG = "[outer-content lean]"
 OC_REL_LEAN = int(os.environ.get("SEAM_OUTER_CONTENT_LEAN", "2"))   # w87 (b)'s defining lean ([ours] stand-in, as W99_LEAN)
+# SEAM_W256 (default off; w256 (a), framework l.148 and {FW-REL-OPEN} l.465: "A *who* / *which* relative whose kind w47's cues
+# leave open leans to stay with its noun, less so as the line grows: a lean, not a bar"; atu-method 2026-12-13 (option (a)),
+# the wiki confirming the reading): past the outer bound, SEAM_OUTER_CONTENT (b)'s fallback seam before such a relative carries
+# the lean - split_line tags it OC_LEAN_TAG, so it ranks last among the long line's licensed seams (below the other released
+# seams too). A lean lowers a seam's rank and never closes it (FW-SIZE-OUTER l.280-282; w65): where it is the line's only open
+# seam the line still splits there (2 Ne 3:5). Its weight weakens as the relative grows, counted as the relative's words on the
+# line being split (w256_on_line; the parse can hang later clauses on the relative's verb, so the subtree is not the measure):
+# W256_LEAN up to W256_SHORT words, half that up to twice as many, none beyond ([ours]: the canon gives the direction, not the
+# numbers). Shape (b) reaches a relative only once w47's cues have left its kind open (DESCRIBED, the comma cue and Q2's cases
+# are decided before); a when / where relative and an unclassed relative of another shape take no lean (fw l.148)
+W256 = os.environ.get("SEAM_W256", "0") == "1"
+W256_LEAN = 2
+W256_SHORT = 8
+W256_TAG = "[outer-content w256 open relative]"   # oc_released reads it as released (OUTER_CONTENT2 checks)
+W256_LOG = set()          # (verse, band, offset, relative words on the line, lean)
 # SEAM_OUTER_CONTENT2 (default off; part 2, atu-method gate sec. 29 on the shipped switch's 38 unheld verses): it only NARROWS
 # SEAM_OUTER_CONTENT - with it off the shipped behaviour is byte-identical.
 #   Q1 (unanimous; atu-method's design, a POSITIVE list): (a) releases only the governors the canon names - speech frames
@@ -9615,8 +9630,9 @@ def oc_released(w):
     return w.startswith("[outer-content") or "SEAM_OUTER_CONTENT)" in w
 
 
-def oc_aside(shape, t, gov, wts, i):
-    """SEAM_OUTER_CONTENT: record the bar standing aside past the bound (log + the lean the canon keeps)."""
+def oc_aside(shape, t, gov, wts, i, by=None, kids=None):
+    """SEAM_OUTER_CONTENT: record the bar standing aside past the bound (log + the lean the canon keeps). SEAM_W256: shape (b)
+    at a who / which relative (by / kids given) is tagged with the relative's id span; split_line weighs it on the line."""
     OUTER_CONTENT_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", shape, (gov.form or "") if gov is not None else "",
                            (t.form or "") if t is not None else ""))
     if wts is None:
@@ -9628,10 +9644,33 @@ def oc_aside(shape, t, gov, wts, i):
             wts.append((W121_JD, jd_))
     elif shape == "b-def":
         wts.append((-OC_REL_LEAN, f"{OC_LEAN_TAG} w87 (b): a defining relative ending its clause leans toward a join (-{OC_REL_LEAN})"))
+    elif shape == "b" and W256 and by is not None and t is not None and i in by \
+            and (by[i].form or "").lower() in ("who", "whom", "whose", "which"):
+        ids_ = [k for k in _oc_sub(int(t.id), kids) if k in by]
+        wts.append((0, f"{W256_TAG} ids {min(ids_)}-{max(ids_)}: w256 (a), a who / which relative of open kind"))
     elif shape == "b":
         wts.append((0, f"{OC_LEAN_TAG.replace('lean', 'seam')} w87 (b): an unclassed relative ending its clause, no lean"))
     elif shape == "c":
         wts.append((0, "[outer-content seam] FW-WT-PAIR: an or-member with its own complement, past the outer bound"))
+
+
+def w256_on_line(v, s, o, b, sc, why):
+    """SEAM_W256: the relative's words on the line [o, b) set the lean (W256_LEAN / half / none); a lean seam is re-tagged
+    OC_LEAN_TAG (split_line ranks it last), a spent one keeps the plain released seam. Returns (sc, why)."""
+    out, lean_ = [], 0
+    for w in why:
+        if not w.startswith(W256_TAG):
+            out.append(w); continue
+        lo, hi = map(int, w[len(W256_TAG):].split(":")[0].replace("ids", "").strip().split("-"))
+        n_ = sum(1 for x in v.toks(o, b) if x.upos != "PUNCT" and any(x is y for y in s) and x.id and lo <= int(x.id) <= hi)
+        lean_ = W256_LEAN if n_ <= W256_SHORT else (W256_LEAN // 2 if n_ <= 2 * W256_SHORT else 0)
+        W256_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", o, n_, lean_))
+        if lean_:
+            out.append(f"{OC_LEAN_TAG} w256 (a): a who / which relative of open kind leans to stay with its noun, less so as it "
+                       f"grows ({n_} words on the line, -{lean_})")
+        else:
+            out.append(f"{OC_LEAN_TAG.replace('lean', 'seam')} w256 (a): the open relative's lean is spent ({n_} words on the line)")
+    return sc - lean_, out
 
 
 def w135_purpose_open(x, by, kids, v=None):
@@ -10675,6 +10714,8 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
                 continue
         if frame_end:
             sc -= A73_PEN; why = why + [f"[default a73, w66 (1)] the line ends on the frame (-{A73_PEN})", "W57D_KEEP"]
+        if W256 and any(w.startswith(W256_TAG) for w in why):
+            sc, why = w256_on_line(v, s, o, b, sc, why)
         n1 = len([x for x in v.toks(a, o) if x.upos != "PUNCT"]); n2 = len([x for x in v.toks(o, b) if x.upos != "PUNCT"])
         # rank first (a clause end before a phrase end: ours, after Levelt-1989 pp.304-305's qualitative
         # order, which has no numeric rank - w75), then the score, then
@@ -19848,6 +19889,36 @@ def calibrate_new(get):
         W315_REACH.clear()
         print("calibration: SEAM_W315 passed - Moroni 8:3, Ether 7:19, 3 Ne 25:5, 3 Ne 8:3 (stacked) closed; Mormon 5:14 as "
               "without it; Moroni 8:3 keeps 'unto God the Father' on one line, both bands")
+    # SEAM_W256 (w256 (a)): must-find Alma 12:9 - the long line "that they shall not impart ... unto him" has two released
+    # relative seams; the short open relative "which they give unto him" (5 words on the line) leans to its noun and ranks
+    # last, so the line splits at "/ which he doth grant" and "... the heed and diligence which they give unto him" stays one
+    # line (both bands; with the switch off it splits there - the test is live). Must-not 2 Ne 3:5: the relative is the line's
+    # only open seam, so the lean never closes it - its lines are the same off and on (both bands)
+    if W256:
+        def w256_lay(bk_, cv_, band_, on_):
+            lines_, sents_ = get(bk_, cv_)
+            was_ = W256
+            globals()["W256"] = on_
+            globals()["CURRENT_VERSE"] = f"{bk_} {cv_[0]}:{cv_[1]}"; globals()["CURRENT_BAND"] = band_
+            try:
+                out_ = simulate(lines_, sents_, band_)
+            finally:
+                globals()["W256"] = was_
+                globals()["CURRENT_VERSE"] = None; globals()["CURRENT_BAND"] = None
+            return [x.strip() for x in (out_[0] if isinstance(out_, tuple) else out_)]
+        joined_ = "which he doth grant unto the children of men, according to the heed and diligence which they give unto him."
+        for band_ in BANDS:
+            on_, off_ = w256_lay("alma", (12, 9), band_, True), w256_lay("alma", (12, 9), band_, False)
+            assert joined_ in on_, f"calibration: SEAM_W256 must-find - Alma 12:9 ({band_}) keeps '... diligence which they " \
+                f"give unto him.' on one line ({on_})"
+            assert "which they give unto him." in off_, \
+                f"calibration: SEAM_W256 - Alma 12:9 ({band_}) splits at '/ which they give' with the switch off (live) ({off_})"
+            on_, off_ = w256_lay("2nephi", (3, 5), band_, True), w256_lay("2nephi", (3, 5), band_, False)
+            assert on_ == off_, f"calibration: SEAM_W256 must-not - 2 Ne 3:5 ({band_}): the lean never closes the line's only " \
+                f"open seam; lines the same off and on ({on_} / {off_})"
+        W256_LOG.clear()
+        print("calibration: SEAM_W256 passed - must-find Alma 12:9 joins '... diligence which they give unto him' (live: split "
+              "switch-off); must-not 2 Ne 3:5 the same off and on; both bands")
     # SEAM_M119 R1-R5 (atu-method's verdict on M119 + M123, 2026-12-04), oral band: no line may OPEN on a must-not phrase,
     # and a line must open on each must phrase
     if M119:
