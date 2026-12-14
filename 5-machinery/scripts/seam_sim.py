@@ -12783,7 +12783,9 @@ _W320_LEAF = ("aux", "cop", "advmod", "nsubj", "expl", "discourse")
 #               Mosiah 7:21, the wiki's): the subject's own words, logged. The topic is read as resumed when the parse makes
 #               it dislocated, or makes it a subject whose verb carries a second, pronoun subject after it
 #   size        no floor is ruled, so none is read (W320's three words are not borrowed); a relative under three words is a
-#               site and its row says so, listed for the wiki
+#               site and its row says "w325 pending" (filed for Stan by the wiki, atu-nlp-wiki 8cefd1d: a floor is his call;
+#               the wiki's weak recommendation is (a), this build - consecutive relatives one parenthetical line). A plural
+#               group name takes no name cue and needs no ruling (the same commit): such a relative goes to review under w47
 # The bars that give way at a W320 site (SUBJ_INTERPOSED, m105; BAR_ADDRESS_FIX2 (T)) give way at a W324 site the same way
 # (_w320_opens_site reads w320_sites); a W324 site is never shape (ii), which the w128 (i) reading keeps whole.
 W324 = os.environ.get("SEAM_W324", "0") == "1"
@@ -12900,7 +12902,7 @@ def w320_sites(s, tree=None):
                     elif W324 and not desc:
                         kept.append((kind, c, ids, f"kept: the subject's own words ({cue_ or 'neither cue: undecided'})"))
                     if desc:
-                        kind = f"relative:{cue_.split(':')[1]}" + (" (under three words: for the wiki)" if len(ids) < 3 else "")
+                        kind = f"relative:{cue_.split(':')[1]}" + (" (under three words: w325 pending)" if len(ids) < 3 else "")
                         if [j for j in words(range(ids[0], ids[-1] + 1))] != ids:
                             held.append((kind, c, ids, "held: the parse does not give the offset as one run"))
                             continue
