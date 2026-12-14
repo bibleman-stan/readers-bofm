@@ -1,7 +1,7 @@
 # Pending Decisions — readers-bofm
 
 Open decisions only, each Stan's to make; ruled ones are in [`bofm-decision-log.md`](bofm-decision-log.md), the convention in [`4-process/decisions-convention.md`](4-process/decisions-convention.md).
-Next ID: **a86**.
+Next ID: **a87**.
 
 ---
 
@@ -94,6 +94,20 @@ see these things come among you" on the first line, away from what is commanded.
 verses to change** across W121 and W315 together; the exact list is recomputed at the publish.
 
 **Recommendation: yes, with the 7 holds.** Answer "a85 yes" or "a85 no".
+
+### a86 — Ship SEAM_W252_OATH: keep the oath "as the Lord liveth, and as I live" on one line
+
+Logged 2026-12-14. Built at de73495. atu-method's count matches (3 verse-bands in 2 verses; only the break inside the oath
+moves). It follows the canon line that this oath "is one unit and stays on one line" (framework l.276).
+
+- **1 Ne 4:32.** Now: "… / as the Lord liveth, / and as I live, / even so that …" After: "… / as the Lord liveth, and as I
+  live, / even so that …"
+- **1 Ne 3:15.** In the engine's own edition the oath joins its line ("As the Lord liveth, and as we live, we will not go
+  down unto our father in the wilderness"). Your frozen gold governs that verse on the site, so readers keep your lines.
+
+1 Ne 4 is still sealed in the gold study, so 4:32 becomes a blind test of this rule when you mark it.
+
+**Recommendation: yes.** Answer "a86 yes" or "a86 no".
 
 ---
 
