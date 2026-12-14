@@ -632,6 +632,164 @@
     ]
    },
    "version": 1
+  },
+  {
+   "chapter": "1 Ne 5",
+   "frozen_file": "1ne5-v1.json",
+   "frozen_sha256": "1c7c3a06bd46d6a7ee0592cc605a94edc92b10abf445ab732c75b81a7054a4d2",
+   "held": {
+    "1 Ne 5:11": "retest draw, not done",
+    "1 Ne 5:12": "retest draw, not done",
+    "1 Ne 5:16": "retest draw, not done",
+    "1 Ne 5:7": "retest draw, not done",
+    "1 Ne 5:9": "retest draw, not done"
+   },
+   "imported": "2026-12-14T14:47:31Z",
+   "opened": "2026-12-14T14:22:23Z",
+   "pass": 1,
+   "prev_sha256": "eb700a6a66466e9b854a013e76b8f68f84881c8bea7b906163f3ecb2aeba637b",
+   "released": [],
+   "split": "dev",
+   "unsure_resolved": 0,
+   "verses": {
+    "1 Ne 5:1": [
+     "And it came to pass that after we had come down into the wilderness unto our father,",
+     "behold, he was filled with joy,",
+     "and also my mother, Sariah, was exceedingly glad,",
+     "for she truly had mourned because of us."
+    ],
+    "1 Ne 5:10": [
+     "And after they had given thanks unto the God of Israel,",
+     "my father, Lehi, took the records which were engraven upon the plates of brass,",
+     "and he did search them from the beginning."
+    ],
+    "1 Ne 5:13": [
+     "And also the prophecies of the holy prophets, from the beginning,",
+     "even down to the commencement of the reign of Zedekiah;",
+     "and also many prophecies which have been spoken by the mouth of Jeremiah."
+    ],
+    "1 Ne 5:14": [
+     "And it came to pass that my father, Lehi, also found upon the plates of brass a genealogy of his fathers;",
+     "wherefore he knew that he was a descendant of Joseph;",
+     "yea, even that Joseph who was the son of Jacob, who was sold into Egypt,",
+     "and who was preserved by the hand of the Lord,",
+     "that he might preserve his father, Jacob, and all his household from perishing with famine."
+    ],
+    "1 Ne 5:15": [
+     "And they were also led out of captivity",
+     "and out of the land of Egypt,",
+     "by that same God who had preserved them."
+    ],
+    "1 Ne 5:17": [
+     "And now when my father saw all these things, he was filled with the Spirit,",
+     "and began to prophesy concerning his seed--"
+    ],
+    "1 Ne 5:18": [
+     "That these plates of brass should go forth unto all nations, kindreds, tongues, and people who were of his seed."
+    ],
+    "1 Ne 5:19": [
+     "Wherefore, he said that these plates of brass should never perish;",
+     "neither should they be dimmed any more by time.",
+     "And he prophesied many things concerning his seed."
+    ],
+    "1 Ne 5:2": [
+     "For she had supposed that we had perished in the wilderness;",
+     "and she also had complained against my father,",
+     "telling him that he was a visionary man; saying:",
+     "Behold thou hast led us forth from the land of our inheritance,",
+     "and my sons are no more,",
+     "and we perish in the wilderness."
+    ],
+    "1 Ne 5:20": [
+     "And it came to pass that thus far",
+     "I and my father had kept the commandments wherewith the Lord had commanded us."
+    ],
+    "1 Ne 5:21": [
+     "And we had obtained the records which the Lord had commanded us,",
+     "and searched them and found that they were desirable;",
+     "yea, even of great worth unto us,",
+     "insomuch that we could preserve the commandments of the Lord unto our children."
+    ],
+    "1 Ne 5:22": [
+     "Wherefore, it was wisdom in the Lord that we should carry them with us,",
+     "as we journeyed in the wilderness towards the land of promise."
+    ],
+    "1 Ne 5:3": [
+     "And after this manner of language had my mother complained against my father."
+    ],
+    "1 Ne 5:4": [
+     "And it had come to pass that my father spake unto her, saying:",
+     "I know that I am a visionary man;",
+     "for if I had not seen the things of God in a vision",
+     "I should not have known the goodness of God,",
+     "but had tarried at Jerusalem,",
+     "and had perished with my brethren."
+    ],
+    "1 Ne 5:5": [
+     "But behold, I have obtained a land of promise, in the which things I do rejoice;",
+     "yea, and I know that the Lord will deliver my sons out of the hands of Laban,",
+     "and bring them down again unto us in the wilderness."
+    ],
+    "1 Ne 5:6": [
+     "And after this manner of language did my father, Lehi, comfort my mother, Sariah, concerning us,",
+     "while we journeyed in the wilderness up to the land of Jerusalem, to obtain the record of the Jews."
+    ],
+    "1 Ne 5:8": [
+     "And she spake, saying:",
+     "Now I know of a surety that the Lord hath commanded my husband to flee into the wilderness;",
+     "yea, and I also know of a surety that the Lord hath protected my sons,",
+     "and delivered them out of the hands of Laban,",
+     "and given them power whereby they could accomplish the thing which the Lord hath commanded them.",
+     "And after this manner of language did she speak."
+    ]
+   },
+   "version": 1
+  },
+  {
+   "chapter": "1 Ne 6",
+   "frozen_file": "1ne6-v1.json",
+   "frozen_sha256": "321138d54941e60df42f0b8211602114ab08c02030a42f2521c1ca7232af2e66",
+   "held": {},
+   "imported": "2026-12-14T14:47:31Z",
+   "opened": "2026-12-14T14:39:54Z",
+   "pass": 1,
+   "prev_sha256": "acd5559dad63fd16b742edbcf6223dffb42ffd08b6fcb543eff2ae14e724d204",
+   "released": [],
+   "split": "dev",
+   "unsure_resolved": 0,
+   "verses": {
+    "1 Ne 6:1": [
+     "And now I, Nephi, do not give the genealogy of my fathers in this part of my record;",
+     "neither at any time shall I give it after upon these plates which I am writing;",
+     "for it is given in the record which has been kept by my father;",
+     "wherefore, I do not write it in this work."
+    ],
+    "1 Ne 6:2": [
+     "For it sufficeth me to say that we are descendants of Joseph."
+    ],
+    "1 Ne 6:3": [
+     "And it mattereth not to me that I am particular to give a full account of all the things of my father,",
+     "for they cannot be written upon these plates,",
+     "for I desire the room that I may write of the things of God."
+    ],
+    "1 Ne 6:4": [
+     "For the fulness of mine intent",
+     "is that I may persuade men to come unto the God of Abraham,",
+     "and the God of Isaac,",
+     "and the God of Jacob,",
+     "and be saved."
+    ],
+    "1 Ne 6:5": [
+     "Wherefore, the things which are pleasing unto the world I do not write,",
+     "but the things which are pleasing unto God",
+     "and unto those who are not of the world."
+    ],
+    "1 Ne 6:6": [
+     "Wherefore, I shall give commandment unto my seed,",
+     "that they shall not occupy these plates with things which are not of worth unto the children of men."
+    ]
+   },
+   "version": 1
   }
  ]
 }
