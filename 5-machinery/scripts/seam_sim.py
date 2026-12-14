@@ -625,7 +625,8 @@ def required_pp(h, by, kids):
     v = by.get(h)
     listed = (v.lemma or "").lower() in PREP_VERBS if v is not None else False
     if PREP_LIST and v is not None:
-        listed = ((v.lemma or "").lower() in PREP_VERBS | PREP_LIST_ON) and (v.lemma or "").lower() not in PREP_LIST_OFF
+        listed = ((v.lemma or "").lower() in PREP_VERBS | PREP_LIST_ON | (_W173_VERBS if W173 else set())) \
+            and (v.lemma or "").lower() not in PREP_LIST_OFF
     if v is None or (not listed and not (v.upos == "ADJ" and (v.lemma or "").lower() in ADJ_PREP)):
         return None
     # a passive verb's by-agent is an adjunct, never its required phrase ("had been spoken / by the mouth
@@ -661,6 +662,15 @@ def required_pp(h, by, kids):
                 return None
             post = [c for c in post if {(by[m].form or "").lower() for m in kids.get(c, [])
                                         if (by[m].deprel or "") in ("case", "fixed")} & DIRECTIONAL]
+        if W173 and lem in _W173_VERBS:
+            # SEAM_W173: stand / lie bar a PLACE phrase only (w173 (2) (b)) - a phrase on a position preposition (Quirk
+            # §9.15-9.17; "stand as a testimony", "stand against" are not places) whose head is a name or pronoun or is
+            # determined (a determiner or possessive: "in the dust", "before us", "in his blood"); a bare noun after it is
+            # a state, not a place ("stand in need", "lie in sorrow", "in safety")
+            post = [c for c in post if {(by[m].form or "").lower() for m in kids.get(c, [])
+                                        if (by[m].deprel or "") in ("case", "fixed")} & POSITIONAL
+                    and (by[c].upos in ("PROPN", "PRON") or any((by[m].deprel or "").split(":")[0] == "det"
+                                                                 or (by[m].deprel or "") == "nmod:poss" for m in kids.get(c, [])))]
         # 3 Ne 28:12's idiom: "the three who should tarry" (4 Ne 1:14, Morm 9:22) - tarry in a relative clause stands bare
         if (v.form or "").lower().startswith("tarr") and (v.deprel or "").startswith("acl"):
             return None
@@ -671,6 +681,14 @@ PREP_LIST = True
 PREP_LIST_OFF = {"flee", "depart", "return", "arrive"}      # stand bare in their motion sense ("and fled", Mosiah 19:12)
 PREP_LIST_ON = {"dwell", "tarry", "remain", "stay", "live"}  # a place or state fills the slot (Quirk §8.38 "lived in poverty");
 #                                                             the parse lemmatizes every "tarry" as stay
+# SEAM_W173 (default off; w173 (2) (b), Stan's own ruling 2026-12-14, "W173 2 b", atu-nlp-wiki 6e418e5; atu-method framework
+# cfe9b32, l.80): stand and lie with a place phrase are listed as bars too, like live / remain / stay (Quirk p.1175). The
+# wiki reports 50 of 50 already joined: an identity change expected
+W173 = os.environ.get("SEAM_W173", "0") == "1"
+_W173_VERBS = frozenset({"stand", "lie"})   # read at each call, so calibrate_w173 can toggle W173
+# position prepositions (Quirk §9.15-9.17: positive position at / on / in, and relative position): SEAM_W173's place test
+POSITIONAL = {"at", "on", "in", "upon", "before", "behind", "beside", "by", "near", "among", "amongst", "amid", "amidst",
+              "between", "above", "over", "below", "under", "beneath", "underneath", "round", "around", "about", "within"}
 # goal / source / path prepositions (Quirk §9.15-9.17); "in" / "on" / "at" are position, "with" accompaniment
 DIRECTIONAL = {"to", "unto", "into", "onto", "upon", "toward", "towards", "from", "out", "through", "throughout",
                "over", "across", "along", "up", "down", "by", "before", "after", "forth", "away", "round", "around",
@@ -6609,6 +6627,54 @@ FJ_SPAN_EXTENT_LOG = set()   # (verse, band, frame's first words, "… / …" at
 FJ_NONCLAUSAL_PIECE = True   # shipped e759e0c; flag retired (release train sec. 4) - its calibration toggles this global
 FJ_NONCLAUSAL_PIECE_LOG = set()   # (verse, band, joined | kept away, frame kind, "frame … / clause …", the piece(s), where hung)
 _FJ_W101_KINDS = {"conditional", "causal", "concessive", "as"}
+# SEAM_W319 (default off; w319 (b), Stan's own ruling 2026-12-14, "w319 b", atu-nlp-wiki 6e418e5; atu-method framework
+# cfe9b32: FW-KEEP-JD l.321-322, with l.40, l.186-188, l.291, l.314, l.335, l.388): "a fronted adverbial clause takes its
+# own line by default before its main clause" - w106 (f)'s temporal join and w101 (a)'s conditional, causal, concessive
+# and proportional join are withdrawn (w197 (a)'s hold overtaken; w254's "the when / after / if breaks on the site are
+# rejoined" withdrawn). Read at frame_join_site, the one source of the frame join: a frame of a withdrawn kind is no frame
+# site, so the score's join-default, the outer bound's no-closure (w103 (d); l.291 now names w98 (2) frames only) and the
+# input-break join all stand aside, and the seam is S-a's, taken by its default (l.40). Withdrawn: temporal; conditional
+# (if, inasmuch as, and an inverted conditional, w101 (a)'s clarification); causal (because); concessive; and the
+# proportional "as much as ... (even) so" (Alma 38:5: kind "as" read from "as much as", no subordinator of its own).
+# Not reached (the wiki's reading, unaudited; l.321): the formula's circumstance after "And it came to pass" / "shall come
+# to pass" (w98 (2), w100 (a): aictp); fronted phrases (no frame site here); an except / unless / save frame (w181 (a):
+# _fj_exceptive); every other fronted "as" clause and a causal since or insomuch as (w183 (1)(a), (2)(a)); the speech-act,
+# oath, whether and free-choice frames (w137 (b)); purpose (w139 (a)) - whether w319 reaches these is w329, Stan's to rule,
+# and W319_W329_LOG counts the sites it would add (atu-method 2026-12-14). Pins and holds that keep a joined frame are not
+# moved (w257 / w262 test cases): the publish chain keeps them, and the reach lists them
+W319 = os.environ.get("SEAM_W319", "0") == "1"
+W319_LOG = set()   # (verse, band, kind, the frame's words): a fronted frame whose join w319 (b) withdrew
+W319_W329_LOG = set()   # (verse, band, ruling, the frame's words): a frame still joining that w329 would reach if it extends w319
+_W319_KINDS = frozenset({"temporal", "conditional", "causal", "concessive"})
+# calibrate_w319's cases, (book, (ch, v), the words after the seam, must-find?), all on no protection list. Must-finds, one per
+# withdrawn kind: temporal (1 Ne 16:17 "after we had traveled for the space of many days, / we did pitch our tents"),
+# conditional (2 Ne 17:9 "If ye will not believe / surely ye shall not be established"), causal (2 Ne 1:31 "because thou hast
+# been faithful / thy seed shall be blessed"), concessive (2 Ne 22:1 "though thou wast angry with me / thine anger is turned
+# away"). Must-nots, frames w319 does not reach: purpose (3 Ne 28:38, w139 (a)), a fronted "as" (1 Ne 8:12, w183 (1)(a)),
+# except (Alma 37:25, w181 (a)), free-choice (3 Ne 18:20, w137 (b)), the formula's circumstance (Alma 8:8 "And it came to
+# pass that when Alma had come to the city of Ammonihah / he began to preach", w98 (2))
+W319_CASES = (("1nephi", (16, 17), "we did pitch our tents", True), ("2nephi", (17, 9), "surely ye shall not be established", True),
+              ("2nephi", (1, 31), "thy seed shall be blessed", True), ("2nephi", (22, 1), "thine anger is turned away", True),
+              ("3nephi", (28, 38), "there was a change wrought", False), ("1nephi", (8, 12), "it filled my soul", False),
+              ("alma", (37, 25), "I will destroy them", False), ("3nephi", (18, 20), "behold it shall be given unto you", False),
+              ("alma", (8, 8), "he began to preach", False))
+
+
+def _w319_withdrawn(F, kind, by, kids):
+    """SEAM_W319: True when the fronted frame F of this kind (frame_kind's) is one whose join w319 (b) withdrew; else the
+    ruling that keeps it joining, for the w329 count (w181 (a), w183, w137 (b), w139 (a)), or None"""
+    f_ = lambda k: (by[k].form or "").lower()
+    r_ = lambda k: (by[k].deprel or "").split(":")[0]
+    own = sorted(k for k in kids.get(F, []) if k < F and r_(k) in ("mark", "advmod") and (f_(k) in _FJ_MARK or f_(k) in _FJ_NOT))
+    if _fj_exceptive(F, by, kids):
+        return "w181 (a) except / unless / save"
+    if own and f_(own[0]) == "insomuch":
+        return "w183 (2)(a) insomuch as"
+    if kind == "as":
+        return True if not own else "w183 (1)(a) as"   # only the proportional "as much as" (no "as" of its own) is w101 (a)'s
+    if kind in _W319_KINDS:
+        return True
+    return {"free-choice": "w137 (b) free-choice", "whether": "w137 (b) whether", "purpose": "w139 (a) purpose"}.get(kind)
 _FJ_CLAUSAL_REL = {"advcl", "acl", "ccomp", "csubj", "parataxis", "xcomp", "mark", "cop", "aux", "nsubj", "expl"}
 # SEAM_FJ_RESUMPTIVE_OBJ (default off; atu-method ledger FJ_RESUMPTIVE_OBJ, 0657204). frame_join_site's walk over what
 # stands between a fronted frame and its predicate let a resumptive OBL through ("And whosoever shall believe in my name,
@@ -7342,6 +7408,16 @@ def frame_join_site(i, by, kids, span):
                                                    int(by[p_].head) in by else str(by[p_].deprel) for p_ in pcs_)))
             if not ok_:
                 continue                   # an interposed clause is an interrupting piece (2 Ne 9:16): no site
+        w319_ = _w319_withdrawn(F, kind, by, kids) if W319 and not aictp else None
+        if w319_ is True:
+            # SEAM_W319: w319 (b) withdrew this frame's join - no frame site; the seam is S-a's
+            W319_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", kind,
+                          " ".join(by[k].form or "" for k in _fj_words(F, by, kids, span))[:60]))
+            continue
+        if w319_:
+            # still joins under its own ruling; counted for w329 (would w319 reach it?)
+            W319_W329_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", w319_,
+                               " ".join(by[k].form or "" for k in _fj_words(F, by, kids, span))[:60]))
         # [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
         cand = (F, (f"w98 (2) {kind}" if aictp and not reached else kind), aictp, last_, span_last)
         if best is None or cand[3] > best[3]:
@@ -16069,6 +16145,23 @@ def calib_shape_note(get, bk, cv, form, check):
 
 
 def calibrate_new(get):
+    """The engine's calibrations (_calibrate_new), then SEAM_W319's. While SEAM_W319 is default off, the shipped calibrations
+    run with it off: they encode w106 (f) / w101 (a)'s join of a fronted temporal, conditional, causal or concessive frame
+    (must-finds and gated layouts such as Jacob 5:64, 3 Ne 27:22, 1 Ne 15:11, 3 Ne 3:8, Jacob 2:22), which w319 (b)
+    withdraws. calibrate_w319 tests the switch, and its reach report (every verse, both bands) is where its effect on the
+    other rules is read. Before W319 ships, each shipped calibration asserting such a join is retired or flipped (atu-method
+    2026-12-14; the mechanical enumeration is bom-reader-private reviews/w319-w173-2026-12-14/enum_w319_cals.out)."""
+    w319_on_ = W319
+    globals()["W319"] = False
+    try:
+        _calibrate_new(get)
+    finally:
+        globals()["W319"] = w319_on_
+    if W319:
+        calibrate_w319(get, W319_CASES)
+
+
+def _calibrate_new(get):
     """m23: each detector added on 2026-12-02 finds its known case and leaves its known non-case."""
     _live_get = get
 
@@ -19679,6 +19772,8 @@ def calibrate_new(get):
     if W320_FJ:
         assert W320, "SEAM_W320_FJ acts only with SEAM_W320: turn both on"
         calibrate_w320_fj(get)
+    if W173:
+        calibrate_w173(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -23047,6 +23142,81 @@ def calibrate_speechframe_tree(get):
     print(f"calibration: {who} passed - must-finds: 1 Ne 2:16 (run-time), Ether 12:26, Alma 18:42, Hel 8:10, Alma 18:24 "
           "released; must-nots: Alma 7:7 (true frame), Alma 12:30 (xcomp), Mosiah 29:21 (parataxis), 3 Ne 11:28 "
           "(addressee), Alma 5:46 (passive agent) still barred, both bands")
+
+
+def calibrate_w173(get):
+    """m23 for SEAM_W173 (w173 (2) (b): stand and lie bar a place phrase, like live / remain / stay). Must-find: Ether 14:18
+    "Who can stand / before the army of Shiz" - the required phrase is "army" with the switch on, none with it off. Must-nots
+    (switch on): "ye stand in need" (Alma 7:23, Mormon 9:27) - a bare noun after "in" is a state, not a place, so no
+    required phrase, though the parse gives "stand" an obl on "in" there (asserted, so the place test is what decides).
+    Refuses on any failure."""
+    who = "SEAM_W173"
+    on0 = W173
+
+    def req(bk, cv, form, on):
+        globals()["W173"] = on
+        for s_ in get(bk, cv)[1]:
+            repair_lemmas(s_)
+            repair_malformed_lemmas(s_)
+            by_, kids_, _ = sp._tree(s_)
+            for k_, x in by_.items():
+                if (x.form or "").lower() == form:
+                    r_ = required_pp(k_, by_, kids_)
+                    obl_ = [c for c in kids_.get(k_, []) if c > k_ and (by_[c].deprel or "").split(":")[0] == "obl"]
+                    return (None if r_ is None else (by_[r_].form or "").lower()), [(by_[c].form or "").lower() for c in obl_]
+        raise AssertionError(f"calibration: {who} - no '{form}' in {bk} {cv}")
+    try:
+        assert req("ether", (14, 18), "stand", True)[0] == "army" and req("ether", (14, 18), "stand", False)[0] is None, \
+            f"calibration: {who} must-find - Ether 14:18 'stand / before the army of Shiz' required with the switch only " \
+            f"({req('ether', (14, 18), 'stand', True)} / {req('ether', (14, 18), 'stand', False)})"
+        for bk, cv in (("alma", (7, 23)), ("mormon", (9, 27))):
+            r_, obl_ = req(bk, cv, "stand", True)
+            assert "need" in obl_ and r_ is None, \
+                f"calibration: {who} must-not - {bk} {cv} 'stand in need' is a state, no required phrase ({r_}; obls {obl_})"
+    finally:
+        globals()["W173"] = on0
+    print(f"calibration: {who} passed - must-find: Ether 14:18 'stand / before the army of Shiz' required; must-nots: Alma "
+          "7:23, Mormon 9:27 'stand in need' no required phrase")
+
+
+def calibrate_w319(get, cases):
+    """m23 for SEAM_W319 (w319 (b): a fronted adverbial clause takes its own line by default). Each case is a seam asked of
+    score() on the verse's text joined to one line: the fronted frame's join-default (FRAME_JD_TAG) is in the seam's reasons
+    with the switch off. Must-finds: with the switch on it is not, and W319_LOG has the row. Must-nots: with the switch on it
+    still is (a frame w319 does not reach). Refuses on any failure."""
+    who = "SEAM_W319"
+    on0, band0 = W319, CURRENT_BAND
+
+    def jd(bk, cv, at, on):
+        globals()["W319"] = on
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
+        globals()["CURRENT_BAND"] = "oral"
+        l_, s_ = get(bk, cv)
+        j_ = " ".join(l_)
+        assert j_.count(at) == 1, f"calibration: {who} - {bk} {cv}: '{at}' not once in the text"
+        v_ = Verse([j_], s_)
+        o_ = len(al(j_[:j_.index(at)]))
+        rs_ = [score(v_, 0, o, len(al(j_)), ty, s0, i0) for o, ty, s0, i0 in v_.cands if o == o_]
+        assert rs_, f"calibration: {who} - {bk} {cv}: no seam before '{at}'"
+        return any(r[0] is not None and FRAME_JD_TAG in r[2] for r in rs_)
+    try:
+        for bk, cv, at, find in cases:
+            W319_LOG.clear()
+            assert jd(bk, cv, at, False), f"calibration: {who} - {bk} {cv} '/ {at}': the frame's join-default stands off"
+            on_ = jd(bk, cv, at, True)
+            hit_ = any(r[0] == f"{bk} {cv[0]}:{cv[1]}" for r in W319_LOG)
+            if find:
+                assert not on_ and hit_, f"calibration: {who} must-find - {bk} {cv} '/ {at}': join-default withdrawn ({on_}, log {hit_})"
+            else:
+                assert on_ and not hit_, f"calibration: {who} must-not - {bk} {cv} '/ {at}': join-default kept ({on_}, log {hit_})"
+    finally:
+        globals()["W319"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    W319_LOG.clear()
+    W319_W329_LOG.clear()
+    print(f"calibration: {who} passed - " + "; ".join(f"{'must-find' if f else 'must-not'} {b} {c[0]}:{c[1]} '/ {a}'"
+                                                      for b, c, a, f in cases))
 
 
 def calibrate_w320_fj(get):
@@ -26780,7 +26950,10 @@ def main():
                                      "SEAM_SPEECHFRAME_TREE: the LINE trigger stood aside"),
                                     (W320_FJ, W320_FJ_LOG, "w320-fj.txt", "SEAM_W320_FJ: no frame join-default inside an offset"),
                                     (W321, W321_LOG, "w321.txt", "SEAM_W321: sites"),
-                                    (W322, W322_LOG, "w322.txt", "SEAM_W322: sites")):
+                                    (W322, W322_LOG, "w322.txt", "SEAM_W322: sites"),
+                                    (W319, W319_LOG, "w319.txt", "SEAM_W319: frame joins withdrawn"),
+                                    (W319, W319_W329_LOG, "w319-w329.txt",
+                                     "SEAM_W319: frames still joining that w329 would reach")):
         if on_:
             rows = sorted({tuple(map(str, r)) for r in log_ if r[0]}, key=str)
             (out_dir / name_).write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
