@@ -64,9 +64,10 @@ def tree_sha(folder):
 
 
 def status(gold, obj, dry):
-    if dry:
-        print("status (dry run, not written):", json.dumps(obj)); return
-    gi.write_json_atomic(Path(gold) / "backend" / "publish-readers-bofm.json", {"writer": WRITER, "version": 1, "data": obj})
+    # a rehearsal writes its record beside the real one, never over it (the page reads only publish-readers-bofm.json)
+    name = "publish-readers-bofm.dryrun.json" if dry else "publish-readers-bofm.json"
+    gi.write_json_atomic(Path(gold) / "backend" / name, {"writer": WRITER, "version": 1, "data": obj})
+    print(f"status written to backend/{name}:", json.dumps(obj))
 
 
 def restore():
