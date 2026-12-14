@@ -8154,7 +8154,7 @@ def score(v, a, o, b, tys, s, i):
                 BAR_ADDRESS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", why_.split("] ")[1][:20],
                                      " ".join(x.form for x in w1[-4:]), " ".join(x.form for x in w2[:4])))
                 return None, 0, [why_]
-            # SEAM_BAR_ADDRESS_FIX2 (T): w128 (ii) / m105 - a bare topic stays with its resumption, below the outer bound
+            # SEAM_BAR_ADDRESS_FIX2 (T): w128 (i)/(ii), m105 - a bare topic never ends a line alone, below the outer bound
             bt_ = BAR_ADDRESS_FIX2 and w1 and w2 and within_bound([x.form for x in w1 + w2]) and _bare_topic_side(w1, o, v)
             if bt_ == "pair" and not BAR_ADDRESS_PAIR_OPEN:
                 # unruled: held off the layout and, where that changes the verse, routed to review like OUTER_REVIEW /
@@ -8171,7 +8171,7 @@ def score(v, a, o, b, tys, s, i):
             if bt_ == "single" and not _w320_opens_site(w2[0], v.sents):
                 BAR_ADDRESS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "bare topic", " ".join(x.form for x in w1[-4:]),
                                      " ".join(x.form for x in w2[:4])))
-                return None, 0, ["[w128 (ii), m105] a bare topic never ends a line alone: it stays with its resumption (And the Lamanites, / thus seeing)"]
+                return None, 0, ["[w128 (i)/(ii), m105] a bare topic never ends a line alone: it keeps its aside's line, or with no aside stays with its resumption (And the Lamanites, / thus seeing)"]
     # SEAM_THAN_END_FIX (2), FW-ADDRESS: an address that carries a clause stays with the clause it opens - the line before
     # the seam is never only that address or a piece of it ("O all ye that are spared / because ye were more righteous than
     # they, will ye", 3 Ne 9:13)
@@ -13647,8 +13647,11 @@ def _address_edge_bar(w1, w2, o, v):
 
 
 # SEAM_BAR_ADDRESS_FIX2 (default off; only with SEAM_BAR_ADDRESS_FIX): part 2, on atu-method's gate of part 1 (gates sec. 28):
-#  (T) a bare topic never ends a line alone (atu-nlp-wiki w128 (ii): "A bare topic with no aside predicates nothing. It
-#      stays with its resumption: m105"). Part (A) frees a dislocated topic from the address bar ("And the Lamanites, /
+#  (T) a bare topic never ends a line alone (atu-nlp-wiki w128 (i)/(ii), m105; framework 2edfc63, atu-nlp-wiki e0dec68):
+#      under (i), a topic with an aside, the topic keeps the aside's line - Alma 56:29 "And the Lamanites, / thus seeing" is
+#      (i)'s example; under (ii), "A bare topic with no aside predicates nothing. It stays with its resumption: m105" - the
+#      calibration has no live (ii) example. With SEAM_W320 on the bar gives way under (i) only, at a participle aside that
+#      opens a W320 site (_w320_opens_site). Part (A) frees a dislocated topic from the address bar ("And the Lamanites, /
 #      thus seeing", Alma 56:29; "Now, the leader of the Nephites, / or the man who", Alma 43:16); m105's subject bar keys
 #      on nsubj and never saw it. A line of conjuncts plus a dislocated topic (or the topic's first members) with no
 #      predication of its own, its resumption after the break, is barred - below the outer bound; past it FW-SIZE-OUTER
