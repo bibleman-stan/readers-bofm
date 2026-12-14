@@ -69,8 +69,18 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   seams between asides stand. It ships with W320 (a89). Alma 52:33 waits for SEAM_PART_CONJ's own ship.
 - **SEAM_SPEECHFRAME_TREE** (db1aeb0, default off): the speech-frame bar's LINE trigger read from the tree. Reach on the
   edition: 4 free verses (2 Ne 29:9, Alma 22:35, 3 Ne 10:17, 3 Ne 11:28), with atu-method for its measure; Alma 22:35
-  (subject across an aside) and 3 Ne 11:28 (short fronted frame) are doubtful. SEAM_SPEECHFRAME_OUTSIDE is a narrower test
-  of the same class - retire or keep, atu-method's call.
+  (subject across an aside) and 3 Ne 11:28 (short fronted frame) are doubtful. atu-method: **ship with holds** - **a90**
+  asks Stan (holds Alma 22:35, 3 Ne 11:28, 3 Ne 10:17). Owed:
+  - class fix: w288 (c)'s short subordinate-clause join enforced on ordinary layout seams (today consulted only on W320's
+    path); lifts Alma 22:35's hold;
+  - class fix: frame_join_site reads "according as" (according = mark, as = fixed); lifts 3 Ne 11:28's hold;
+  - narrow reading (4)'s arm (the frame hangs on t's head; 66 sites, about half not speech frames): only a parataxis frame
+    or an advcl with no subordinator or with "as", and t the subject or expletive of the shared head;
+  - the slot test counts an addressee object ("commanded you") as filling the slot; branch (2)'s xcomp arm holds Hel 8:10
+    ("began again to speak unto them, / seeing that"), not a frame;
+  - write SPEECHFRAME_TREE_LOG to a file like the other logs;
+  - retire SEAM_SPEECHFRAME_OUTSIDE once TREE ships;
+  - 3 Ne 10:17 (bare left-dislocated NP) is with the wiki.
 - **BOFM-R-CMP fold** (atu-method's spec, 2026-12-14; after W322's scan). The runtime repair (parse_repair.py l.160-179)
   becomes correction-ledger records in build_cache, on the route of the where-relative fold (696d575):
   - enumerate every firing over v0-cache (Alma 36:30 is the one W321 needs) and report the count;
