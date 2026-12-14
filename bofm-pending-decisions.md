@@ -1,7 +1,7 @@
 # Pending Decisions — readers-bofm
 
 Open decisions only, each Stan's to make; ruled ones are in [`bofm-decision-log.md`](bofm-decision-log.md), the convention in [`4-process/decisions-convention.md`](4-process/decisions-convention.md).
-Next ID: **a89**.
+Next ID: **a90**.
 
 ---
 
@@ -153,6 +153,37 @@ The six verses that change on the site:
 already covers them.
 
 **Recommendation: yes.** Answer "a88 yes" or "a88 no".
+
+### a89 — Ship SEAM_W320 and SEAM_W324: words that interrupt a subject and its verb get their own line
+
+Logged 2026-12-14. Your rulings w320 (b), w324 (b) and w325 (a). Built at 9f9e01d and 4d37e92. atu-method's three lenses
+(atomicity, over-merge, rule fidelity): W320 ship with holds; W324 ship with one hold.
+- **W320:** a phrase between a subject and its verb ("being …", "having …") gets its own line.
+- **W324:** so does a describing relative ("who was the chief judge"). Two or more in a row share one line (w325 (a)).
+- **Reach:** W320 moves 52 verses, W324 about 18. Most are already pinned or held, so they keep their current lines.
+  About 17 W320 verses and 4 W324 verses change on the site; the exact list is recomputed at the publish.
+
+Examples from verses on no list:
+- **Alma 3:22.** Now: "Now Alma himself being afflicted with a wound did not go up to battle …" After: "Now Alma himself /
+  being afflicted with a wound / did not go up to battle …"
+- **1 Ne 18:19.** Now: "And Jacob and Joseph also, being young, having need of much nourishment, were grieved …" After:
+  "And Jacob and Joseph also, / being young, having need of much nourishment, / were grieved …"
+- **Helaman 1:21.** Now: "And it came to pass that Pacumeni, who was the chief judge, did flee before Coriantumr," After:
+  "And it came to pass that Pacumeni, / who was the chief judge, / did flee before Coriantumr,"
+- **3 Ne 2:9.** Now: "And Nephi, who was the father of Nephi, who had the charge of the records, did not return …" After:
+  "And Nephi, / who was the father of Nephi, who had the charge of the records, / did not return …"
+
+**Held at their current lines** (they keep today's lines until a fix or your ruling):
+- Alma 2:30: "cried, saying:" would be a two-word line.
+- Mosiah 17:4: "And he" would be a one-word line. The wiki is answering the lone-pronoun question.
+- Alma 19:31 and Alma 43:23: the parse is wrong there (lever 2).
+- Alma 5:3: waits on a87.
+- 2 Ne 6:8: a relative inside another relative. The wiki filed this for you as w326.
+
+**Not yet done:** the test publish runs at ship. Two wiki readings these switches use are still in the wiki's audit: the
+bare-subject give-way and the group-name answer. If the audit reverses either, the fix lands before the publish.
+
+**Recommendation: yes, with the holds.** Answer "a89 yes" or "a89 no".
 
 ---
 

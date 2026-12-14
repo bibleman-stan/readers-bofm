@@ -35,17 +35,22 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   the switch ships" note is moot. The lister's sites are a review list for Stan's gold readings (m191 / w314), kept
   private; never engine joins. Pre-existing drift to watch in a82's dry run: the engine base breaks 2 Ne 24:29 where
   live v5 joins it (not the switch's doing). Alma 60:13 and Mormon 9:31 stay in the step until a class rule reaches them.
-- **Step provenance v4** (b676a89, `4-process/design-step-provenance-v4-2026-12-14.md`). It answers the lenses' twelve
-  findings on v3 (9d25989); v3 was NOT APPROVED on 2026-12-14, the protection half passing in full.
-  - It waits on atu-method's combined re-check (the first lens: not approved on A4 only). A v5 follows if needed.
+- **Step provenance v5** (29b95c4, `4-process/design-step-provenance-v5-2026-12-14.md`). v4 (b676a89) passed the tactical
+  lens with conditions and failed the strategic lens on A4 only; v5 answers A4 and the conditions.
+  - It waits on atu-method's re-check of v5.
   - The build follows approval and nothing sooner. The kept-entries cost probe went to atu-method
     (`bom-reader-private/reviews/step-provenance-2026-12-14/`).
   - TF 1.1 waits on this design.
 - **SEAM_W321** (02f55c6): test publish done; **a88** asks Stan to ship it (6 verses change; 7 more keep their lines
   under a pin or hold).
-- **SEAM_W320 with its class fixes, and SEAM_W324** (both default off; 9f9e01d, w325 label 605d267). atu-method measures
-  them on an export; they go to Stan together, each on his typed OK.
-  - At ship, hold Alma 19:31 and Alma 43:23 (lever 2, adverb attachments) and Alma 5:3 (until a87).
+- **SEAM_W320 with its class fixes, and SEAM_W324** (both default off; 9f9e01d, w325 (a) 4d37e92). atu-method measured
+  them: ship with holds. **a89** asks Stan.
+  - At ship, hold Alma 19:31 and Alma 43:23 (lever 2, adverb attachments), Alma 5:3 (until a87), Alma 2:30 ("cried,
+    saying:"), Mosiah 17:4 (lone "he"; the wiki's lone-pronoun question) and 2 Ne 6:8 (w326).
+  - Class fixes owed before any pin or hold on a W320/W324 verse lifts: (iii) a verb line under the floor before an S-a
+    seam (3 Ne 4:14), widen the w79 join; (iv) a merged-aside line past the outer bound keeps the licensed seam between
+    its asides (Alma 4:15). (i) lone pronoun and (ii) three asides on a line wait on the wiki. Retire m105's Mosiah 18:1
+    must-not (seam_sim l.15506) when W324 becomes the default.
   - Mosiah 20:3 and Mosiah 7:21: atu-method's lever-2 item 5 (a topic taken up by a pronoun should be dislocated).
   - The bare-topic give-way cites w128 (i) + m105. Closed in 092d847 (atu-nlp-wiki e0dec68).
 - **SEAM_W322** (w322 (b), FW-WT-PAIR l.236): built in a worktree, its corpus scan running; commit and calibration verses
