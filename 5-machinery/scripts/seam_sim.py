@@ -10847,6 +10847,11 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             # purpose join yields only to silent's own line limit
             if M119 and W57D == "0" and band == "oral" and "JD_PURPOSE" in why and _opens_purpose(v, o, b):
                 piece = next(((pa, pb) for pa, pb, _ in held if pa < o < pb), None)
+                if R5_M107 and M107_SPLIT and band in M107_BANDS and piece is not None:
+                    p2_ = r5_join_line(v, piece, o)
+                    if p2_ != piece:
+                        M119_OUT["R5_M107 the join's line measured after m107's pair cut"] += 1
+                        piece = p2_
                 if M122_WHOLE and piece is not None:
                     hh_, by_, _k_, sp_ = _unit_head(s, i)
                     last_ = max((j for j in range(sp_[hh_][0], sp_[hh_][1] + 1) if j in by_ and by_[j].upos != "PUNCT"
@@ -14447,6 +14452,12 @@ M107_SPLIT = True
 M107_BANDS = {"oral", "silent"} if False else {"oral"}
 M107_LOG = set()
 _M107_CC = ("and", "or", "nor", "but")
+# SEAM_R5_M107 (default off; atu-method 2026-12-13, m122 "the line the join makes"): M119 R5 measures the purpose join's line
+# on the held layout (the span's other seams first), and that layout is split_line's alone - m107's later oral pair cut is not
+# in it. Where the pair seam does not clear the threshold inside split_line, R5 measured the span through the pair and released
+# a join m107 then left at 17 words or fewer (3 Ne 12:16 under SEAM_W75_OWNDEP=all: 23 words measured, 15 laid out). With the
+# switch on, R5 applies m107's own cuts (_m107_walk, the same pair test and band) to the held line before measuring it
+R5_M107 = os.environ.get("SEAM_R5_M107", "0") == "1"
 
 
 def _m107_site(by, kids, span, i, tys):
@@ -14596,34 +14607,62 @@ def _w141_frame(r, h, by, kids):
     return True
 
 
+def _m107_walk(v, a, b, take):
+    """m107's site walk over one line (a, b): each candidate seam that opens an m107 pair's second member, is licensed (not
+    barred) and is not inside a joined frame is offered to take(o, base); when take returns True the line's start moves to o.
+    Shared by m107_split (which takes the cut) and SEAM_R5_M107's measure (which only records it), so the pair test is one."""
+    base = a
+    for o, tys, s, i in sorted(v.cands, key=lambda c: c[0]):
+        if not (base < o < b) or _sa_def(tys):
+            continue
+        by, kids, span = sp._tree(s)
+        _M107_O[0] = o
+        if not _m107_site(by, kids, span, i, tys):
+            continue
+        if score(v, base, o, b, tys, s, i)[0] is None:
+            continue
+        # [m187 TC1: FW-KEEP-JD]
+        if FRAME_JOIN and _fj_inside(v, o, _fj_span(v, base, b)):
+            # SEAM_FRAME_JOIN v2 (2): the whole frame joins its main clause - no m107 split inside a joined frame  [m187 TC1: FW-KEEP-JD]
+            # (1 Ne 15:24 "and whoso would hearken unto the word of God, / and would hold fast unto it, they would")
+            FRAME_WHOLE.add((CURRENT_VERSE, CURRENT_BAND, o))
+            continue
+        if take(o, base):
+            base = o
+
+
 def m107_split(v, out):
     """SEAM_M107_SPLIT: split each line at an m107 site inside it, where the seam is licensed and not barred."""
     res, acc = [], 0
     for ln in out:
         a, b = acc, acc + len(al(ln)); acc = b
-        cur, base = ln, a
-        for o, tys, s, i in sorted(v.cands, key=lambda c: c[0]):
-            if not (base < o < b) or _sa_def(tys):
-                continue
-            by, kids, span = sp._tree(s)
-            _M107_O[0] = o
-            if not _m107_site(by, kids, span, i, tys):
-                continue
-            if score(v, base, o, b, tys, s, i)[0] is None:
-                continue
-            # [m187 TC1: FW-KEEP-JD]
-            if FRAME_JOIN and _fj_inside(v, o, _fj_span(v, base, b)):
-                # SEAM_FRAME_JOIN v2 (2): the whole frame joins its main clause - no m107 split inside a joined frame  [m187 TC1: FW-KEEP-JD]
-                # (1 Ne 15:24 "and whoso would hearken unto the word of God, / and would hold fast unto it, they would")
-                FRAME_WHOLE.add((CURRENT_VERSE, CURRENT_BAND, o))
-                continue
-            spl = sp_split(cur, o - base)
+        st_ = [ln]
+
+        def take_(o, base_):
+            spl = sp_split(st_[0], o - base_)
             if spl is None:
-                continue
-            res.append(spl[0]); cur, base = spl[1], o
+                return False
+            res.append(spl[0]); st_[0] = spl[1]
             M107_LOG.add((CURRENT_VERSE, CURRENT_BAND, o))
-        res.append(cur)
+            return True
+        _m107_walk(v, a, b, take_)
+        res.append(st_[0])
     return res
+
+
+def r5_join_line(v, piece, o):
+    """SEAM_R5_M107: the line the purpose join at o makes once m107's pair cuts are applied to the held line `piece` - the
+    part of piece between the nearest cuts on either side of o. Side-effect free: the logs and settle sets m107's walk writes
+    (W17X_SEEN feeds _w17x_settle) are restored, so measuring never changes the layout it measures."""
+    saved_ = (set(W17X_SEEN), set(W171_LOG), set(FRAME_WHOLE), _M107_O[0])
+    cuts_ = []
+    try:
+        _m107_walk(v, piece[0], piece[1], lambda oo, _b: cuts_.append(oo) is None)
+    finally:
+        for s_, old_ in zip((W17X_SEEN, W171_LOG, FRAME_WHOLE), saved_[:3]):
+            s_.clear(); s_.update(old_)
+        _M107_O[0] = saved_[3]
+    return (max([piece[0]] + [c for c in cuts_ if c < o]), min([piece[1]] + [c for c in cuts_ if c > o]))
 
 
 def _frame_tail_runs_on(out, sents):
@@ -19919,6 +19958,29 @@ def calibrate_new(get):
         W256_LOG.clear()
         print("calibration: SEAM_W256 passed - must-find Alma 12:9 joins '... diligence which they give unto him' (live: split "
               "switch-off); must-not 2 Ne 3:5 the same off and on; both bands")
+    # SEAM_R5_M107: r5_join_line applies m107's own cuts to a held line. Must-find 3 Ne 12:16: the whole verse held, the join
+    # at "that they may see" makes the line up to m107's pair cut "/ and glorify your Father" (15 words, not 23). Must-not 1 Ne
+    # 4:36: "lest they should pursue us and destroy us" is in a w141 frame (no m107 site, W141_ANCHORS), so the held line is
+    # measured whole. Both calls leave m107's logs and the settle sets as they were
+    if R5_M107:
+        def r5_case(bk, cv, at_, cut_):
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            vv = Verse([j_], sents_)
+            n_ = len(al(j_))
+            o_ = len(al(j_[:j_.index(at_)]))
+            c_ = len(al(j_[:j_.index(cut_)])) if cut_ else n_
+            before_ = (set(W17X_SEEN), set(W171_LOG), set(FRAME_WHOLE), set(M107_LOG))
+            got_ = r5_join_line(vv, (0, n_), o_)
+            assert (set(W17X_SEEN), set(W171_LOG), set(FRAME_WHOLE), set(M107_LOG)) == before_, \
+                f"calibration: SEAM_R5_M107 - r5_join_line must leave m107's logs and the settle sets unchanged ({bk} {cv})"
+            return got_, (0, c_)
+        got_, want_ = r5_case("3nephi", (12, 16), "that they may see", " and glorify your Father")
+        assert got_ == want_, f"calibration: SEAM_R5_M107 must-find - 3 Ne 12:16's held line ends at m107's cut ({got_} / {want_})"
+        got_, want_ = r5_case("1nephi", (4, 36), "lest they should pursue", None)
+        assert got_ == want_, f"calibration: SEAM_R5_M107 must-not - 1 Ne 4:36's w141 pair is no m107 cut ({got_} / {want_})"
+        print("calibration: SEAM_R5_M107 passed - must-find 3 Ne 12:16 (the held line ends at m107's '/ and glorify'); must-not "
+              "1 Ne 4:36 (a w141 frame pair, measured whole); no log or settle set changed")
     # SEAM_M119 R1-R5 (atu-method's verdict on M119 + M123, 2026-12-04), oral band: no line may OPEN on a must-not phrase,
     # and a line must open on each must phrase
     if M119:
