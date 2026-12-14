@@ -8520,6 +8520,12 @@ def score(v, a, o, b, tys, s, i):
         BAR_COMP_FIX and fj_ is None and any(str(r_).startswith(BCF_TAG) for _d, r_ in wts)) else None
     if bcf_fj_ is not None:
         d3_edge = True
+    # SEAM_W320_FJ (with SEAM_W320): no frame join-default at a seam inside a W320 offset - the asides are an offset, not a
+    # frame of the clause (the D3 point stays off there as before)
+    if (fj_ is not None or bcf_fj_ is not None) and W320 and W320_FJ and _w320_inside(s, i):
+        W320_FJ_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", (fj_ or (None, bcf_fj_))[1],
+                         " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4])))
+        fj_ = bcf_fj_ = None
     if subj and not any((by[k].deprel or "") == "expl" for k in kids[h]) and bm._participant(subj[0]) \
             and not bm._ambiguous(subj[0]) and (subj[0].lemma or "").lower() not in first_lemmas and not d3_edge:
         sc += 1; why.append("new participant (D3a)")
@@ -12799,6 +12805,30 @@ _W320_LEAF = ("aux", "cop", "advmod", "nsubj", "expl", "discourse")
 # The bars that give way at a W320 site (SUBJ_INTERPOSED, m105; BAR_ADDRESS_FIX2 (T)) give way at a W324 site the same way
 # (_w320_opens_site reads w320_sites); a W324 site is never shape (ii), which the w128 (i) reading keeps whole.
 W324 = os.environ.get("SEAM_W324", "0") == "1"
+# SEAM_W320_FJ (default off; acts only with SEAM_W320; the wiki's reading G, cleared by its batch audit, atu-method
+# 2026-12-14; atu-method's FW-KEEP-JD carries the exception, at a w320 offset only): w320 (b), Stan's later ruling, gives an
+# offset its own lines, and w86 (a) decides the seams inside it (a participle clause with dependents of its own is
+# clause-level and takes S-a), so neither FRAME_JD (the frame join-default, FW-KEEP-JD) nor w103 (d)'s no-closure (a line
+# past the outer bound goes to review whole) weighs a seam inside a W320 site offset. Inside an ordinary frame both stand.
+# Two places: score() drops the join-default at a seam whose first word lies in a site offset past its first word
+# (_w320_inside); and w320_apply, which cuts the offset's edges after the layout (a line in review was never weighed),
+# takes an S-a seam inside the offset that score(), on the offset's own line, neither bars nor joins by a weight. With
+# SEAM_PART_CONJ off the seam before "nevertheless being large in stature" (1 Ne 2:16) is S-b and nothing is added; with it
+# on it is S-a and taken
+W320_FJ = os.environ.get("SEAM_W320_FJ", "0") == "1"
+W320_FJ_LOG = set()   # (verse, band, frame kind, "line end / next line")
+_W320_INSIDE = {}     # (id(sentence), W324) -> (sentence, the words of its site offsets past each offset's first word)
+
+
+def _w320_inside(s, i):
+    """SEAM_W320_FJ: the word i of sentence s lies inside a W320 site offset (not its first word); Stan's override verses
+    have no W320 site"""
+    if STAN_OV and CURRENT_VERSE in STAN_OV_VERSES:
+        return False
+    k = (id(s), W324)
+    if k not in _W320_INSIDE:
+        _W320_INSIDE[k] = (s, frozenset(j for _kd, _sb, ids, _af, why in w320_sites(s) if why is None for j in ids[1:]))
+    return i in _W320_INSIDE[k][1]
 
 
 class _W320Ids(list):
@@ -12951,7 +12981,8 @@ def w320_sites(s, tree=None):
         # consecutive participle asides between one subject and its verb are one offset, one line: no break between them
         # (framework l.42: the seam between two asides is not w320's to settle; atu-method's gate on 02f55c6, as 1 Ne 2:16,
         # 1 Ne 18:19 and Alma 52:33 read). Two the parse joins by conj are one subtree already. Asides with a word of
-        # neither between them stay apart
+        # neither between them stay apart. Under SEAM_W320_FJ the merge's decline-to-add is retired where the inner seam is S-a
+        # by w86 (a) (the wiki's reading F, atu-method 2026-12-14; w320_apply takes it): it stands only for a seam that is not
         merged = []
         for kind, c, ids in offs:
             if merged and not words(range(merged[-1][2][-1] + 1, ids[0])):
@@ -13042,6 +13073,19 @@ def w320_apply(lines, sents, band):
                             add.add(o_in)
                             W320_LOG.add((CURRENT_VERSE or "", band, "inner", txt,
                                           "kept: the W320-off layout's break between two asides"))
+                    # SEAM_W320_FJ: w86 (a)'s S-a seams inside the offset stand - weighed on the offset's own line by score()
+                    # (no frame join-default there), taken unless barred or joined by a weight. The layout may never have
+                    # weighed them: a line past the outer bound goes to review whole, and w320_apply cuts it after
+                    if W320_FJ:
+                        a_off, b_off = v_.off[id(by[ids[0]])], v_.off[id(by[after])]
+                        for o_in, ty_in, s_in, i_in in v_.cands:
+                            if not a_off < o_in < b_off or o_in in bnd or o_in in add or "S-a" not in ty_in:
+                                continue
+                            r_in = score(v_, a_off, o_in, b_off, ty_in, s_in, i_in)
+                            if r_in[0] is not None and r_in[0] > 0 and not any("join-default" in w_ for w_ in r_in[2]):
+                                add.add(o_in)
+                                W320_LOG.add((CURRENT_VERSE or "", band, "inner", txt,
+                                              "kept: w86 (a), an S-a seam inside the offset stands (W320_FJ)"))
             W320_LOG.add((CURRENT_VERSE or "", band, kind, txt, why))
     nb = bnd | add
     # the w79 join (atu-method's gate on 02f55c6, Alma 43:48): where the break after an offset leaves the verb's line under
@@ -19446,6 +19490,9 @@ def calibrate_new(get):
         calibrate_w324(get)
     if W322:
         calibrate_w322(get)
+    if W320_FJ:
+        assert W320, "SEAM_W320_FJ acts only with SEAM_W320: turn both on"
+        calibrate_w320_fj(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -22725,6 +22772,69 @@ def calibrate_w320(get):
           "the same off and on: 1 Ne 16:1 (m117), Mosiah 18:1 (a relative, w324 off), Mosiah 10:22 (under three words), "
           "2 Ne 20:11 and 1 Ne 1:5 (w288 (c)); class fixes: Alma 2:30 (merge, inner break kept), Ether 14:30 (planted join), "
           "Alma 2:16 (agreement, planted)")
+
+
+def calibrate_w320_fj(get):
+    """m23 for SEAM_W320_FJ (with SEAM_W320): no frame join-default at a seam inside a W320 offset. Must-find (run-time; a
+    held verse): 1 Ne 2:16 with SEAM_PART_CONJ on too - a line opens on "nevertheless being large in stature" with the
+    sub-flag on, none with it off (live), and a W320_FJ_LOG row. Must-not: 3 Ne 27:7's fronted frame "whatsoever ye shall
+    do," keeps its join-default before "ye shall do it in my name" (no offset there: FRAME_JD_TAG still in the seam's
+    reasons, no W320_FJ_LOG row). Refuses on any failure."""
+    who = "SEAM_W320_FJ"
+    on0, pc0, band0 = W320_FJ, os.environ.get("SEAM_PART_CONJ"), CURRENT_BAND
+    ph = "nevertheless being large in stature"
+
+    def lay(on):
+        globals()["W320_FJ"] = on
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "1nephi 2:16"
+        globals()["CURRENT_BAND"] = "oral"
+        l_, s_ = get("1nephi", (2, 16))
+        return [x.strip() for x in simulate(list(l_), s_, "oral")[0]]
+    try:
+        os.environ["SEAM_PART_CONJ"] = "1"
+        W320_FJ_LOG.clear()
+        off_ = lay(False)
+        on_ = lay(True)
+        assert any(x.startswith(ph) for x in on_) and not any(x.startswith(ph) for x in off_), \
+            f"calibration: {who} must-find - 1 Ne 2:16 (oral, SEAM_PART_CONJ on): a line opens on '{ph}' with the sub-flag only ({off_} / {on_})"
+        assert any(r[0] == "1nephi 2:16" for r in W320_FJ_LOG), f"calibration: {who} - 1 Ne 2:16 logged no row"
+        W320_FJ_LOG.clear()
+        os.environ.pop("SEAM_PART_CONJ", None)
+        # the merge's decline-to-add retired where the inner seam is S-a by w86 (a) (atu-method 2026-12-14, the wiki's reading
+        # F): two asyndetic asides with dependents of their own break between them without SEAM_PART_CONJ - Mosiah 19:26
+        # (run-time; a held verse); a bare two-word aside is no such seam and stays merged - 1 Ne 18:19 "being young, having
+        # need of much nourishment" one line (committed; on no list)
+        for bk, cv, ph, find in (("mosiah", (19, 26), "having the kingdom conferred", True),
+                                 ("1nephi", (18, 19), "having need of much nourishment", False)):
+            for band in BANDS:
+                globals()["W320_FJ"] = True
+                globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
+                globals()["CURRENT_BAND"] = band
+                l_, s_ = get(bk, cv)
+                out_ = [x.strip() for x in simulate(list(l_), s_, band)[0]]
+                assert any(x.startswith(ph) for x in out_) == find, \
+                    f"calibration: {who} {'must-find' if find else 'must-not'} - {bk} {cv} ({band}): a line opens on '{ph}': {find} ({out_})"
+        globals()["W320_FJ"] = True
+        lines_, sents_ = get("3nephi", (27, 7))
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "3nephi 27:7"
+        v_ = Verse([j_], sents_)
+        o_ = len(al(j_[:j_.index("ye shall do it in my name")]))
+        rs = [score(v_, 0, o, len(al(j_)), ty, s_, i_) for o, ty, s_, i_ in v_.cands if o == o_]
+        assert rs and all(r[0] is not None and FRAME_JD_TAG in r[2] for r in rs) and not W320_FJ_LOG, \
+            f"calibration: {who} must-not - 3 Ne 27:7's frame keeps its join-default outside any offset ({rs}; {sorted(W320_FJ_LOG)})"
+    finally:
+        globals()["W320_FJ"] = on0
+        if pc0 is None:
+            os.environ.pop("SEAM_PART_CONJ", None)
+        else:
+            os.environ["SEAM_PART_CONJ"] = pc0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    W320_FJ_LOG.clear()
+    print(f"calibration: {who} passed - must-finds: 1 Ne 2:16 (run-time, with SEAM_PART_CONJ) opens a line on '{ph}', Mosiah "
+          "19:26 (run-time) breaks between its asides; must-nots: 1 Ne 18:19's bare aside stays merged, 3 Ne 27:7's fronted "
+          "frame keeps its join-default")
 
 
 def calibrate_w324(get):
