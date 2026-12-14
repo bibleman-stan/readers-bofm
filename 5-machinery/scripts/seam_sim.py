@@ -12783,8 +12783,9 @@ _W320_LEAF = ("aux", "cop", "advmod", "nsubj", "expl", "discourse")
 #               Mosiah 7:21, the wiki's): the subject's own words, logged. The topic is read as resumed when the parse makes
 #               it dislocated, or makes it a subject whose verb carries a second, pronoun subject after it
 #   size        no floor is ruled, so none is read (W320's three words are not borrowed); a relative under three words is a
-#               site and its row says "w325 pending" (filed for Stan by the wiki, atu-nlp-wiki 8cefd1d: a floor is his call;
-#               the wiki's weak recommendation is (a), this build - consecutive relatives one parenthetical line). A plural
+#               site and its row says "w325 (a)": Stan ruled w325 (a) 2026-12-14 ("w325 a", atu-nlp-wiki 9117f75) -
+#               describing relatives in a row between a subject and its verb share one parenthetical line, a break before and
+#               after the run, and no length floor applies to a relative (Mosiah 3:5, the run-time must-find). A plural
 #               group name takes no name cue and needs no ruling (the same commit): such a relative goes to review under w47
 # The bars that give way at a W320 site (SUBJ_INTERPOSED, m105; BAR_ADDRESS_FIX2 (T)) give way at a W324 site the same way
 # (_w320_opens_site reads w320_sites); a W324 site is never shape (ii), which the w128 (i) reading keeps whole.
@@ -12902,7 +12903,7 @@ def w320_sites(s, tree=None):
                     elif W324 and not desc:
                         kept.append((kind, c, ids, f"kept: the subject's own words ({cue_ or 'neither cue: undecided'})"))
                     if desc:
-                        kind = f"relative:{cue_.split(':')[1]}" + (" (under three words: w325 pending)" if len(ids) < 3 else "")
+                        kind = f"relative:{cue_.split(':')[1]}" + (" (under three words: w325 (a))" if len(ids) < 3 else "")
                         if [j for j in words(range(ids[0], ids[-1] + 1))] != ids:
                             held.append((kind, c, ids, "held: the parse does not give the offset as one run"))
                             continue
@@ -22608,7 +22609,8 @@ def calibrate_w324(get):
     """m23 for SEAM_W324 (w324 (b): a describing relative between a subject and its verb takes its own line), with SEAM_W320 on
     in both layouts and W324 off vs on, both bands. Must-find: Helaman 1:21 - lines open on "who was the chief judge" and "did
     flee", a site row, every break of the off layout kept, live in some band; and Stan's 2026-12-10 layout of Mosiah 18:1
-    ("that Alma, / who had fled from the servants of king Noah, / repented"), a runtime check. Must-nots (the same off and on,
+    ("that Alma, / who had fled from the servants of king Noah, / repented"), and Mosiah 3:5's two relatives in a row on one
+    line ("the Lord Omnipotent / who reigneth, who was, and is ... / shall come down": w325 (a)), runtime checks. Must-nots (the same off and on,
     no site, the named row logged): 1 Ne 22:14 ("all that fight against Zion": an identifying 'that' relative, w206 barred);
     Helaman 1:33 ("the Lamanites who had been taken prisoners": a plural group name is no name cue). Planted: Helaman 1:21 with
     its subject read as a resumed topic (dislocated) keeps the topic's line (w128 (i)), no site. Refuses on any failure."""
@@ -22631,7 +22633,9 @@ def calibrate_w324(get):
         finally:
             globals()["W320"], globals()["W324"] = w320_0, on0
     finds = [("helaman", (1, 21), "Pacumeni,", "who was the chief judge", "did flee before Coriantumr"),
-             ("mosiah", (18, 1), "that Alma,", "who had fled from the servants of king Noah", "repented of his sins")]
+             ("mosiah", (18, 1), "that Alma,", "who had fled from the servants of king Noah", "repented of his sins"),
+             ("mosiah", (3, 5), "the Lord Omnipotent", "who reigneth, who was, and is from all eternity",
+              "shall come down from heaven")]
     nots = [("1nephi", (22, 14), "kept: the subject's own words (identifying:that)"),
             ("helaman", (1, 33), "kept: the subject's own words (neither cue")]
     try:
@@ -22647,6 +22651,10 @@ def calibrate_w324(get):
                     f"calibration: {who} must-find - {key_(bk, cv)} ({band}): a relative site row ({sorted(rows)})"
                 assert bnd_(off_) <= bnd_(on_), \
                     f"calibration: {who} - {key_(bk, cv)} ({band}): a break of the off layout was lost ({off_} -> {on_})"
+                if cv == (3, 5):
+                    # w325 (a): the two relatives in a row share one line - no break between them, no length floor
+                    assert not opens_(on_, "who was, and is"), \
+                        f"calibration: {who} - Mosiah 3:5 ({band}): the relatives in a row share one line, w325 (a) ({on_})"
             assert live, f"calibration: {who} - {key_(bk, cv)}: the same off and on in both bands - the test is not live"
         for bk, cv, row in nots:
             for band in BANDS:
@@ -22678,8 +22686,8 @@ def calibrate_w324(get):
         globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
         globals()["CURRENT_BAND"] = band0
     W320_LOG.clear()
-    print(f"calibration: {who} passed - must-find, the describing relative on its own line (both bands): Helaman 1:21, and "
-          "Mosiah 18:1's 2026-12-10 layout; must-not: 1 Ne 22:14 (identifying), Helaman 1:33 (a group name), Helaman 1:21 "
+    print(f"calibration: {who} passed - must-find, the describing relative on its own line (both bands): Helaman 1:21, "
+          "Mosiah 18:1's 2026-12-10 layout, and Mosiah 3:5's two relatives on one line (w325 (a)); must-not: 1 Ne 22:14 (identifying), Helaman 1:33 (a group name), Helaman 1:21 "
           "planted as a resumed topic (w128 (i))")
 
 
