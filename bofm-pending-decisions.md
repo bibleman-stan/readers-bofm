@@ -30,64 +30,6 @@ verses to change** across W121 and W315 together; the exact list is recomputed a
 
 **Recommendation: yes, with the 7 holds.** Answer "a85 yes" or "a85 no".
 
-### a88 — Ship SEAM_W321: after "I know" / "I fear", a long "that"-clause opening with "if" or "because" gets its own line (6 verses)
-
-Logged 2026-12-14. Your ruling w321 (b). Built at 02f55c6. atu-method's measurement: ship.
-- **Test publish:** words identical in every book; anchor registry clean; 0 ruled cases failing; nothing in Mosiah 18 changes.
-- **The rule:** after a verb of knowing or thinking ("know", "fear", "suppose", "remember" and the rest of the framework's
-  list), a "that"-clause that opens with its own "if", "unless", "because" or "inasmuch as" clause starts a new line at
-  "that", when the joined line would run past 15 words. A shorter line stays joined.
-
-The six verses that change on the site:
-- **Jacob 3:8.** Now: "O my brethren, I fear that unless ye shall repent of your sins that their skins will be whiter than
-  yours," After: "O my brethren, I fear / that unless ye shall repent of your sins that their skins will be whiter than
-  yours,"
-- **Alma 8:12.** Now: "And now we know that because we are not of thy church we know that thou hast no power over us;"
-  After: "And now we know / that because we are not of thy church we know that thou hast no power over us;"
-- **2 Ne 4:5.** Now: "for behold, I know that if ye are brought up in the way ye should go ye will not depart from it."
-  After: "for behold, I know / that if ye are brought up in the way ye should go ye will not depart from it."
-- **Alma 36:30.** Now: "for ye ought to know as I do know, that inasmuch as ye shall keep the commandments of God ye shall
-  prosper in the land; / and ye ought to know also, that inasmuch as ye will not keep …" After: "for ye ought to know as I
-  do know, / that inasmuch as ye shall keep the commandments of God ye shall prosper in the land; / and ye ought to know
-  also, / that inasmuch as ye will not keep …"
-- **3 Ne 4:16.** Now: "for they did suppose that if they should cut off the people of Nephi from their lands," After:
-  "for they did suppose / that if they should cut off the people of Nephi from their lands,"
-- **Ether 12:35.** Now: "Wherefore, I know by this thing which thou hast said, that if the Gentiles have not charity, because
-  of our weakness, that thou wilt prove them," After: "Wherefore, I know by this thing which thou hast said, / that if the
-  Gentiles have not charity, because of our weakness, that thou wilt prove them,"
-
-**What else this does:** the engine reaches 13 verses. The other 7 keep their current lines, because a pin or a hold
-already covers them.
-
-**Your reaction (2026-12-14):** "the 'bond' between verbs of knowing feels stronger than saying; some of those verses feel
-ok, but others feel overbroken."
-
-**My reaction: you are right, and the line is sharp.** Two of the six keep a real line before "that": Alma 36:30 ("ye ought
-to know as I do know,") and Ether 12:35 ("I know by this thing which thou hast said,"). The other four leave the verb
-alone with its subject: "O my brethren, I fear" (Jacob 3:8), "And now we know" (Alma 8:12), "for behold, I know"
-(2 Ne 4:5), "for they did suppose" (3 Ne 4:16). A saying verb names an event: someone spoke to someone, and the words
-are a second voice. "I know" names no event; what is known is the whole content of the knowing. Cut it off and the
-first line says nothing. That is your standing rule that a long line that completes the thought beats a fragment.
-
-**Recommendation changed: not as built.** Narrow it first: take the break at "that" only where the knowing verb has words
-of its own before "that" (a comparison like "as I do know", a means phrase like "by this thing"). An address, "behold",
-"now" or a connective doesn't count. Then Alma 36:30 and Ether 12:35 change and the other four stay whole. This changes
-your w321 (b), so it goes to atu-method to write first. Answer "a88 narrow" (build that and bring it back), "a88 no", or
-"a88 yes" (ship as built).
-
-**atu-method's wording for "a88 narrow" (2026-12-14), the exact text you would be ruling:** "w321 (b) applies only where
-the knowing verb carries a dependent of its own before *that*: an object, an oblique, an adverbial clause or a complement
-(Alma 36:30 *ye ought to know as I do know, / that inasmuch*; Ether 12:35 *I know by this thing which thou hast said, /
-that if*). A bare knowing verb, with nothing of its own before *that* but an address, a discourse *behold*, *now* or a
-connective, stays with its content clause at any length: a long line that completes the thought beats a bare-verb
-fragment (Stan, a88, 2026-12-14: "the bond between verbs of knowing feels stronger than saying")."
-
-atu-nlp-wiki (2026-12-14) finds the grounds sound (moderate). It adds two build details, neither of which changes which
-verses move:
-- A subject, a helping verb, "now", "behold", "for" and "and" never count as the verb's own words.
-- A "this" that the that-clause then spells out ("I know this, that …") doesn't count either. It is a different shape and
-  gets its own reading.
-
 ### a89 — Ship SEAM_W320 and SEAM_W324: words that interrupt a subject and its verb get their own line
 
 Logged 2026-12-14; updated the same day for 1eca592. Your rulings w320 (b), w324 (b), w325 (a), and since then w326 (b)
