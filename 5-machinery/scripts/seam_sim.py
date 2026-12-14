@@ -8164,8 +8164,10 @@ def score(v, a, o, b, tys, s, i):
                 BAR_ADDRESS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "pair topic (review)", " ".join(x.form for x in w1[-4:]),
                                      " ".join(x.form for x in w2[:4])))
                 return None, 0, ["[w128 (ii) applied to a pair topic: unruled, review]"]
-            # SEAM_W320 on: w320 (b) amends m105 at a participle offset, so the bare-topic bar yields where the break opens a
-            # W320 site (shape (ii), a dislocated subject the verb takes up again: "And the Lamanites, / thus seeing", Alma 56:29)
+            # SEAM_W320 on: w320 (b) amends w128 (i) + m105 (atu-nlp-wiki e0dec68), so the bar yields where the break opens a
+            # W320 site: a topic the verb takes up again with a pronoun, a participle aside of three words or more between
+            # (W320's shape (ii); "And the Lamanites, / thus seeing", Alma 56:29). w128 (ii), a bare topic with no aside,
+            # stays with its resumption: w320 leaves it alone
             if bt_ == "single" and not _w320_opens_site(w2[0], v.sents):
                 BAR_ADDRESS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "bare topic", " ".join(x.form for x in w1[-4:]),
                                      " ".join(x.form for x in w2[:4])))
@@ -12862,7 +12864,8 @@ def w320_sites(s, tree=None):
 
 def _w320_opens_site(tok, sents):
     """SEAM_W320 on (and not one of Stan's override verses): tok is the first word of a W320 offset that is a site - the
-    break before it is w320 (b)'s, so a bar grounded on m105 yields there (SUBJ_INTERPOSED; BAR_ADDRESS_FIX2 (T), shape (ii))"""
+    break before it is w320 (b)'s, so a bar grounded on m105 yields there (SUBJ_INTERPOSED, m105; BAR_ADDRESS_FIX2 (T) at
+    shape (ii), w128 (i) + m105 - atu-nlp-wiki e0dec68)"""
     if not W320 or (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES):
         return False
     for s in sents or []:
@@ -19979,8 +19982,9 @@ def calibrate_new(get):
             res2_ = []
             _l, _s, out = ba_out("alma", (56, 29))
             if W320:
-                # SEAM_W320 on: Alma 56:29 is w320 (b)'s shape (ii) (a dislocated subject the verb takes up again), so (T)
-                # yields there - the topic and the participle offset each take a line
+                # SEAM_W320 on: Alma 56:29 is w128 (i) (a topic resumed by a pronoun, a participle aside of three words or
+                # more between: W320's shape (ii)), which w320 (b) amends (atu-nlp-wiki e0dec68), so (T) yields there - the
+                # topic and the participle offset each take a line
                 assert [al(x) for x in out[:2]] == [al("And the Lamanites"), al("thus seeing our forces increase daily")], \
                     f"calibration: SEAM_BAR_ADDRESS_FIX2 (T) (SEAM_W320 on) - Alma 56:29 is W320's layout ({out[:3]})"
                 # (T)'s own must-find where w320 leaves m105 standing: 3 Ne 10:17 'And these things / which testify' (a
