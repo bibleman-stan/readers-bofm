@@ -205,6 +205,23 @@ def on_freeze(gold, data, dry=False, push=True):
         run([sys.executable, "build_book.py", "--all", "booklist.txt", "--out", "books/"], "build_book")
         sw = bump_sw()
         if dry:
+            # F2 through the real build: live_check --local --gold on the built pages. Its lines check takes one non-gold
+            # verse per book (unchanged since HEAD); its mark check reads every gold verse on those pages.
+            gk = {(gs.BOOK[r.rsplit(" ", 1)[0]][0], r.rsplit(" ", 1)[1]) for e in gl.latest(ents).values()
+                  for r in e.get("verses", {}) if r not in (e.get("held") or {})}
+            lines_ = []
+            for stem in sorted({s for s, _ in gk}):
+                f_ = next(f for f in PUBLISHED.glob("*-v5.txt") if re.sub(r"^\d+-|-2020.*$", "", f.stem) == stem)
+                cvs_ = re.findall(r"(?m)^(\d+:\d+)\s*$", f_.read_text(encoding="utf-8"))
+                lines_.append(f"{stem.replace('_', '').lower()} {next(cv for cv in cvs_ if (stem, cv) not in gk)}")
+            vf = Path(tempfile.mkstemp(suffix=".txt")[1])
+            vf.write_text("\n".join(lines_) + "\n", encoding="utf-8")
+            try:
+                out = run([sys.executable, str(HERE / "live_check.py"), "--local", "--gold", "--verses", str(vf)],
+                          "live_check --local --gold (rehearsal)")
+            finally:
+                vf.unlink()
+            print(" | ".join(x for x in out.strip().splitlines() if x.startswith(("gold verses", "calibration: the hand"))))
             changed = git("status", "--porcelain", "--", *GOLD_PATHS).strip().splitlines()
             if restore():
                 raise Stop("rehearsal: the gold paths were not restored")
