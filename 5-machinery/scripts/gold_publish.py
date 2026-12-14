@@ -28,6 +28,8 @@ from edition_paths import REPO, PREGOLD, PUBLISHED, GOLD_JSON
 import gold_source as gs
 import gold_layer as gl
 import gold_import as gi
+sys.path.insert(0, str(HERE.parent / "validators"))
+import check_commit_scope as ccs        # the commit-msg hook's own classifier names the message's categories
 
 WRITER = "readers-bofm gold_publish.py"
 GOLD_PATHS = ["data/gold", "data/tf-gold", "data/text-files/v5-pregold", "data/text-files/v5-published", "books", "sw.js"]
@@ -54,6 +56,24 @@ def run(cmd, what, timeout=1800):
     if r.returncode != 0:
         raise Stop(f"{what} failed: {(r.stdout[-600:] + r.stderr[-600:]).strip()}")
     return r.stdout
+
+
+def commit_message(chapters, imported, lay, sw, staged):
+    """The gold commit's message. Its categories are the scope check's own classification of the staged files, and it
+    names every gold path, so each category is mentioned by the check's own aliases; refused here if one is not."""
+    cats = sorted({ccs.classify(p) for p in staged} - {"other"})
+    msg = (f"gold: publish {', '.join(chapters)} - Stan's frozen lines (freeze = go live, w303 (3)(a) / w304 (1)(a)). "
+           f"Category: {', '.join(cats)}. Paths: {', '.join(g + ('' if '.' in g else '/') for g in GOLD_PATHS)}. "
+           f"Lines move only through the gold layer; v5-pregold unchanged. "
+           + "; ".join(f"{x['chapter']} v{x['version']}: {x['verses']} verses gold, {x['held']} held at pre-gold"
+                       for x in imported)
+           + f"; covered by gold: {lay['covered_pins']} pins, {lay['covered_holds']} holds (lists unchanged). sw.js {sw}."
+           + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n")
+    low = ccs.strip_comment_lines(msg).lower()
+    missing = [c for c in cats if not ccs.message_mentions(low, c)]
+    if missing:
+        raise Stop(f"the commit message does not mention categories {missing}")
+    return msg
 
 
 def tree_sha(folder):
@@ -212,6 +232,24 @@ def on_freeze(gold, data, dry=False, push=True):
         print("w314 (2) flags (ruled-case rows, enforce):", sum(len(v) for v in flags.values()))
         run([sys.executable, "build_book.py", "--all", "booklist.txt", "--out", "books/"], "build_book")
         sw = bump_sw()
+        # H3: stage the gold paths only (guards refused anything else staged, and any modified build input). Both modes:
+        # the rehearsal runs the commit-msg hook's checks on the real message and the real staged set (the second
+        # real run was refused there: the message named a category, "gold", the scope check does not have).
+        git("add", "--", *GOLD_PATHS)
+        staged = git("diff", "--cached", "--name-only").splitlines()
+        outside = [p for p in staged if not any(p == g or p.startswith(g + "/") for g in GOLD_PATHS)]
+        if outside:
+            raise Stop(f"staged files outside the gold paths: {outside[:4]}")
+        msg = commit_message(chapters, rep["imported"], lay, sw, staged)
+        mf = text_file(msg)
+        try:
+            for chk in ("check_canon_extensions.py", "check_commit_scope.py"):
+                run(["py", "-3", f"5-machinery/validators/{chk}", str(mf)], f"the commit-msg hook's {chk}")
+            print("commit-msg checks passed on the staged gold paths")
+            if not dry:
+                git("commit", "-q", "-F", str(mf), "--", *GOLD_PATHS)
+        finally:
+            mf.unlink(missing_ok=True)
         if dry:
             # F2 through the real build: live_check --local --gold on the built pages. Its lines check takes one non-gold
             # verse per book (unchanged since HEAD); its mark check reads every gold verse on those pages.
@@ -240,24 +278,6 @@ def on_freeze(gold, data, dry=False, push=True):
                        would_change=len(changed))
             print(f"rehearsal passed: {len(changed)} paths would change; restored")
             status(gold, res, dry); return 0
-        # H3: stage and commit the gold paths only (guards refused anything else staged, and any modified build input)
-        git("add", "--", *GOLD_PATHS)
-        outside = [p for p in git("diff", "--cached", "--name-only").splitlines()
-                   if not any(p == g or p.startswith(g + "/") for g in GOLD_PATHS)]
-        if outside:
-            raise Stop(f"staged files outside the gold paths: {outside[:4]}")
-        moved = [x for x in rep["imported"]]
-        msg = (f"gold: publish {', '.join(chapters)} - Stan's frozen lines (freeze = go live, w303 (3)(a) / w304 (1)(a)). "
-               f"Category: gold. Lines move only through the gold layer; v5-pregold unchanged. "
-               + "; ".join(f"{x['chapter']} v{x['version']}: {x['verses']} verses gold, {x['held']} held at pre-gold"
-                           for x in moved)
-               + f"; covered by gold: {lay['covered_pins']} pins, {lay['covered_holds']} holds (lists unchanged). sw.js {sw}."
-               + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n")
-        mf = text_file(msg)
-        try:
-            git("commit", "-q", "-F", str(mf), "--", *GOLD_PATHS)
-        finally:
-            mf.unlink(missing_ok=True)
         commit = git("rev-parse", "HEAD").strip()
         res["commit"] = commit
         out = run([sys.executable, str(HERE / "live_check.py"), "--commit", commit, "--local", "--gold"], "live_check --local")
