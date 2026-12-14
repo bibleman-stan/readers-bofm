@@ -7,7 +7,7 @@ left to do here (Stan, 2026-12-02: *"i thought you said there was nothing pendin
 you still haven't built m90 yet...?"*). An item leaves this file when its commit lands;
 say which commit.
 
-Last checked against the repo: 2026-12-02.
+Last full check against the repo: 2026-12-02. Items opened since are added as they open; a full re-check of the older items is owed (meta-llm-wiki 2026-12-14).
 
 ## How this lane works since m190 (2026-12-13; relayed through atu-method, d95c49b)
 
