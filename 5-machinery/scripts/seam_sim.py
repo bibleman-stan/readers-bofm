@@ -26527,6 +26527,17 @@ def main():
         rows = sorted({r for r in SPEECH_ADVCL_LOG if r[0]}, key=str)
         (out_dir / "speech-advcl-misfires.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_SPEECH_ADVCL: an as-clause kept as the frame's (shapes a / b / c) at {len(rows)} sites in {len({r[0] for r in rows})} verses")
+    # the tree-read and post-layout switches' logs, written like the others so an audit reads the file, not an instrumented
+    # re-run (atu-method on db1aeb0)
+    for on_, log_, name_, what_ in ((SPEECHFRAME_TREE, SPEECHFRAME_TREE_LOG, "speechframe-tree.txt",
+                                     "SEAM_SPEECHFRAME_TREE: the LINE trigger stood aside"),
+                                    (W320_FJ, W320_FJ_LOG, "w320-fj.txt", "SEAM_W320_FJ: no frame join-default inside an offset"),
+                                    (W321, W321_LOG, "w321.txt", "SEAM_W321: sites"),
+                                    (W322, W322_LOG, "w322.txt", "SEAM_W322: sites")):
+        if on_:
+            rows = sorted({tuple(map(str, r)) for r in log_ if r[0]}, key=str)
+            (out_dir / name_).write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+            print(f"{what_} at {len(rows)} rows in {len({r[0] for r in rows})} verses ({name_})")
     if SPEECHFRAME_FIX:
         rows = sorted({r for r in SPEECHFRAME_FIX_LOG if r[0]}, key=str)
         (out_dir / "speechframe-fix.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
