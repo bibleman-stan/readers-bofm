@@ -8164,7 +8164,9 @@ def score(v, a, o, b, tys, s, i):
                 BAR_ADDRESS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "pair topic (review)", " ".join(x.form for x in w1[-4:]),
                                      " ".join(x.form for x in w2[:4])))
                 return None, 0, ["[w128 (ii) applied to a pair topic: unruled, review]"]
-            if bt_ == "single":
+            # SEAM_W320 on: w320 (b) amends m105 at a participle offset, so the bare-topic bar yields where the break opens a
+            # W320 site (shape (ii), a dislocated subject the verb takes up again: "And the Lamanites, / thus seeing", Alma 56:29)
+            if bt_ == "single" and not _w320_opens_site(w2[0], v.sents):
                 BAR_ADDRESS_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "bare topic", " ".join(x.form for x in w1[-4:]),
                                      " ".join(x.form for x in w2[:4])))
                 return None, 0, ["[w128 (ii), m105] a bare topic never ends a line alone: it stays with its resumption (And the Lamanites, / thus seeing)"]
@@ -12777,10 +12779,11 @@ def _w320_participle(a, by, kids):
     return t.upos in ("VERB", "AUX") and bool(lem) and (f.endswith("ing") or f != lem)
 
 
-def w320_sites(s):
+def w320_sites(s, tree=None):
     """SEAM_W320 for one sentence: [(kind, subject id, offset ids, id of the first word after it, verdict)] - verdict None
-    is a site (a break before and after the offset); otherwise why none is made"""
-    by, kids, _span = sp._tree(s)
+    is a site (a break before and after the offset); otherwise why none is made. tree: the sentence's (by, kids, span),
+    when the caller already holds it (SEAM_SUBJ_INTERPOSED's yield)"""
+    by, kids, _span = tree if tree is not None else sp._tree(s)
     rel_ = lambda c: (by[c].deprel or "").split(":")[0]
     words = lambda ids: sorted(j for j in ids if j in by and by[j].upos != "PUNCT")
     out = []
@@ -12857,6 +12860,18 @@ def w320_sites(s):
     return out
 
 
+def _w320_opens_site(tok, sents):
+    """SEAM_W320 on (and not one of Stan's override verses): tok is the first word of a W320 offset that is a site - the
+    break before it is w320 (b)'s, so a bar grounded on m105 yields there (SUBJ_INTERPOSED; BAR_ADDRESS_FIX2 (T), shape (ii))"""
+    if not W320 or (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES):
+        return False
+    for s in sents or []:
+        if any(t is tok for t in s):
+            by = {int(t.id): t for t in s if str(t.id).isdigit()}
+            return any(why is None and by.get(ids[0]) is tok for _kd, _sb, ids, _af, why in w320_sites(s))
+    return False
+
+
 def w320_apply(lines, sents, band):
     """SEAM_W320's step after the layout: the layout's own breaks plus one before and one after each offset (W320_LOG)"""
     lines = list(lines)
@@ -12879,6 +12894,102 @@ def w320_apply(lines, sents, band):
     return _relayout(lines, bnd | add) if add else lines
 
 
+# SEAM_W321 (default off; atu-nlp-wiki w321 (b), Stan 2026-12-14: "w321 b", atu-nlp-wiki b7e4e9f; atu-method framework
+# l.121 (FW-BAR-COMP, thought and knowledge verbs) and l.125 (which verbs are in)): a thought verb's content clause stays with
+# its verb at any length (w313 (1)(a)), "save where both of these hold, when the break before *that* is taken: (i) the
+# content clause opens with a fronted adverbial clause, so the content clause's own main clause comes on a later line; and
+# (ii) the joined line would pass about 15 words." Read from the tree only (no punctuation, no verse list):
+#   verb        the head of a ccomp whose lemma is in l.125's thought class (W321_THOUGHT, the canon's own list: "think,
+#               believe, know, suppose, understand, remember, find, fear, doubt, hope, consider"); perception verbs stay out
+#               (1 Ne 13:38 "beheld … that"), and a verb of saying is w313 (2)(b)'s own release, not this one
+#   that        the content clause's mark is "that" (the ruling's word), after the verb
+#   (i)         an advcl of the content clause's head, wholly after "that" and before the head's subject, with no word
+#               between "that" and it; an advcl the parse hangs on the thought verb in that slot is held and logged for
+#               lever 2's queue (atu-method's brief: misattached advcls go there, not into this switch)
+#   (ii)        the laid-out line holding the seam before "that" passes 15 words, counted as the line-length rules count
+#               them (_w17x_words: "And it came to pass" not counted, FW-SIZE-FRAMECOUNT)
+# Applied after the layout (and after SEAM_W320): the layout's breaks plus the one before "that"; no break is removed. Stan's
+# own override verses (STAN_OV) are untouched. Anchor: 1 Ne 1:18 (challenge mc3); 1 Ne 4:17 joins (no fronted clause).
+W321 = os.environ.get("SEAM_W321", "0") == "1"
+W321_LOG = set()   # (verse, band, "verb … that | fronted clause", verdict)
+W321_THOUGHT = frozenset({"think", "believe", "know", "suppose", "understand", "remember", "find", "fear", "doubt", "hope",
+                          "consider"})   # framework l.125, verbatim
+W321_WORDS = 15    # framework l.121: "about 15 words", Stan's own threshold; passing it is more than 15
+
+
+def w321_sites(s):
+    """SEAM_W321 for one sentence: [(verb id, 'that' id, content head id, fronted clause word ids, verdict)] for every
+    content clause marked 'that' under a ccomp, whose verb is in the thought class or which opens with a fronted clause -
+    verdict None meets (i) (the line test (ii) is w321_apply's); otherwise why not"""
+    by, kids, _span = sp._tree(s)
+    rel_ = lambda c: (by[c].deprel or "").split(":")[0]
+    words = lambda ids: sorted(j for j in ids if j in by and by[j].upos != "PUNCT")
+    out = []
+    for h in sorted(by):
+        if rel_(h) != "ccomp" or not by[h].head or int(by[h].head) not in by:
+            continue
+        v = int(by[h].head)
+        mk = [c for c in kids.get(h, []) if c in by and rel_(c) == "mark" and c < h]
+        if not mk or (by[min(mk)].form or "").lower() != "that" or v > min(mk):
+            continue
+        m = min(mk)
+        subj = min((c for c in kids.get(h, []) if c in by and rel_(c) in ("nsubj", "csubj", "expl") and c > m), default=h)
+        fronted = [(c, words(_oc_sub(c, kids))) for c in kids.get(h, [])
+                   if c in by and rel_(c) == "advcl" and m < c < subj]
+        fronted = [(c, ids) for c, ids in fronted if ids and ids[0] > m and ids[-1] < subj]
+        on_verb = [c for c in kids.get(v, []) if c in by and rel_(c) == "advcl" and m < c < h]
+        thought = (by[v].lemma or "").lower() in W321_THOUGHT
+        if not fronted:
+            if thought and on_verb:
+                out.append((v, m, h, words(_oc_sub(on_verb[0], kids)),
+                            "held: the fronted clause hangs on the thought verb, not the content clause (lever 2)"))
+            elif thought:
+                out.append((v, m, h, [], "kept: no fronted adverbial clause"))
+            continue
+        a, ids = min(fronted, key=lambda x: x[1][0])
+        if not thought:
+            out.append((v, m, h, ids, f"held: '{by[v].lemma}' is not in the thought class (l.125)"))
+            continue
+        between = words(range(m + 1, ids[0]))
+        if between:
+            out.append((v, m, h, ids, f"held: '{by[between[0]].form}' stands between 'that' and the fronted clause"))
+            continue
+        out.append((v, m, h, ids, None))
+    return out
+
+
+def w321_apply(lines, sents, band):
+    """SEAM_W321's step after the layout: the layout's own breaks plus the one before 'that' at each site whose line passes
+    15 words (W321_LOG)"""
+    lines = list(lines)
+    v_ = Verse([" ".join(lines)], sents)
+    starts, acc = [], 0
+    for x in lines:
+        starts.append(acc); acc += len(al(x))
+    bnd, end_ = set(starts[1:]), acc
+    add = set()
+    for s in sents:
+        by = {int(t.id): t for t in s if str(t.id).isdigit()}
+        for vb, m, h, ids, why in w321_sites(s):
+            txt = f"{by[vb].form} … {by[m].form} | " + " ".join(by[j].form or "" for j in ids)
+            if why is None:
+                o = v_.off.get(id(by[m]))
+                if o is None or not 0 < o < end_:
+                    why = "held: 'that' is not placed in the verse's text"
+                elif o in bnd:
+                    why = "site: already broken before 'that'"
+                else:
+                    k = max(j for j, st in enumerate(starts) if st < o)
+                    n = _w17x_words(lines[k])
+                    if n > W321_WORDS:
+                        add.add(o)
+                        why = f"site: break added (the joined line {n} words)"
+                    else:
+                        why = f"kept: the joined line {n} words, not past {W321_WORDS}"
+            W321_LOG.add((CURRENT_VERSE or "", band, txt, why))
+    return _relayout(lines, bnd | add) if add else lines
+
+
 def simulate(lines, sents, band):
     """the layout (_simulate_body), and at the outermost call SEAM_W174_AMEN_JOIN's attach of a closing lone Amen"""
     if _SIM_DEPTH[0] == 0:
@@ -12893,6 +13004,8 @@ def simulate(lines, sents, band):
         res = _w17x_settle(lines, sents, band, res)
     if W320 and _SIM_DEPTH[0] == 0 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES):
         res = (w320_apply(res[0], sents, band),) + tuple(res[1:])
+    if W321 and _SIM_DEPTH[0] == 0 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES):
+        res = (w321_apply(res[0], sents, band),) + tuple(res[1:])
     if W174_AMEN and _SIM_DEPTH[0] == 0:
         res = (w174_attach(res[0], sents, band),) + tuple(res[1:])
     return res
@@ -13840,6 +13953,13 @@ def subj_interposed(i, by, kids, span):
         pc = int(by[pc].head)
     if (by[pc].deprel or "").split(":")[0] in ("aux", "cop"):
         return None                       # the predicate's own auxiliary or copula: SEAM_SUBJECT_BAR_ALL's seam, not a piece
+    # SEAM_W320 on: w320 (b) amends m105 on the break before a participle offset of three words or more, so the bar yields
+    # where the break opens a W320 site (W320's own reading of the tree, w320_sites; Stan's override verses excepted, as
+    # w320_apply's are). It still governs what w320 leaves to m105: a relative (w324 open), an offset under three words, a
+    # clause with a subordinator (w288 (c)), and every held site
+    if W320 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES) and any(
+            why is None and ids[0] == i for _kd, _sb, ids, _af, why in w320_sites(None, (by, kids, span))):
+        return None
     return (f"{by[prev].form} / {by[i].form}", by[k].form or "", f"{by[pc].form} ({by[pc].deprel})", by[p].form or "")
 # m108 V2 read with shared clause-level advcls left out of the first member (atu-method 2026-12-04; measurement, Alma 19:5)
 V2_SHARED = True
@@ -19011,6 +19131,8 @@ def calibrate_new(get):
         calibrate_w252_oath(get)
     if W320:
         calibrate_w320(get)
+    if W321:
+        calibrate_w321(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -19856,9 +19978,33 @@ def calibrate_new(get):
         if BAR_ADDRESS_FIX2:
             res2_ = []
             _l, _s, out = ba_out("alma", (56, 29))
-            assert "And the Lamanites," not in [ln.strip() for ln in out], \
-                f"calibration: SEAM_BAR_ADDRESS_FIX2 (T) - Alma 56:29's bare topic 'And the Lamanites,' ends a line alone ({out})"
-            res2_.append("T alma 56:29")
+            if W320:
+                # SEAM_W320 on: Alma 56:29 is w320 (b)'s shape (ii) (a dislocated subject the verb takes up again), so (T)
+                # yields there - the topic and the participle offset each take a line
+                assert [al(x) for x in out[:2]] == [al("And the Lamanites"), al("thus seeing our forces increase daily")], \
+                    f"calibration: SEAM_BAR_ADDRESS_FIX2 (T) (SEAM_W320 on) - Alma 56:29 is W320's layout ({out[:3]})"
+                # (T)'s own must-find where w320 leaves m105 standing: 3 Ne 10:17 'And these things / which testify' (a
+                # relative, w324 open) - the seam, wherever it falls inside a laid-out line, is shut by (T)'s reason
+                _l, s10_, out10 = ba_out("3nephi", (10, 17))
+                j_ = " ".join(out10)
+                o_ = len(al(j_[:j_.index("which testify")]))
+                acc_, a_, b_ = 0, None, None
+                for ln in out10:
+                    if acc_ <= o_ < acc_ + len(al(ln)):
+                        a_, b_ = acc_, acc_ + len(al(ln))
+                    acc_ += len(al(ln))
+                vv_ = Verse(out10, s10_)
+                c_ = [(ty, s_, i_) for oo, ty, s_, i_ in vv_.cands if oo == o_]
+                assert a_ != o_ and c_, f"calibration: SEAM_BAR_ADDRESS_FIX2 (T) - 3 Ne 10:17 '/ which testify' is no open seam " \
+                                        f"inside a line - re-derive ({out10})"
+                r_ = score(vv_, a_, o_, b_, *c_[0])
+                assert r_[0] is None and any("a bare topic never ends a line alone" in w for w in r_[2]), \
+                    f"calibration: SEAM_BAR_ADDRESS_FIX2 (T) must-find - 3 Ne 10:17 'And these things / which testify' ({r_})"
+                res2_.append("T alma 56:29 (W320: yields), T 3nephi 10:17")
+            else:
+                assert "And the Lamanites," not in [ln.strip() for ln in out], \
+                    f"calibration: SEAM_BAR_ADDRESS_FIX2 (T) - Alma 56:29's bare topic 'And the Lamanites,' ends a line alone ({out})"
+                res2_.append("T alma 56:29")
             # a pair topic is unruled: review (m41), never a ruled bar - Alma 43:16 lands on review with (T)'s review reason,
             # and its published line is kept
             BAR_ADDRESS_REVIEW.clear(); BAR_ADDRESS_PAIR_SEEN.clear()
@@ -22213,6 +22359,80 @@ def calibrate_w320(get):
           "2 Ne 20:11 and 1 Ne 1:5 (w288 (c))")
 
 
+def calibrate_w321(get):
+    """m23 for SEAM_W321 (w321 (b): a thought verb's content clause takes the break before 'that' when it opens with a fronted
+    adverbial clause and the joined line passes 15 words). Layouts are simulate()'s on the verse's input lines, both bands.
+    Must-finds (on): 1 Ne 1:18 (the anchor, challenge mc3) and Jacob 3:8 ('fear … that unless ye') - a line opens on the
+    words at the gap, a site row, every break of the off layout kept, and the off layout differs in some band (live).
+    Planted must-find: 1 Ne 1:18's fronted clause re-hung on the thought verb in a copy of its parse is held for lever 2.
+    Must-nots (the same off and on, no site row, the named row logged): 1 Ne 4:17 (no fronted clause, framework l.121's own
+    must-not); Alma 60:12 (fronted, the joined line under 15); 1 Ne 7:15 (a verb of saying: w313 (2)(b)'s release, not this
+    one); 1 Ne 14:5 ('beheld … that if': a perception verb, l.125). Refuses on any failure."""
+    import copy
+    who = "SEAM_W321"
+    on0, band0 = W321, CURRENT_BAND
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+    opens_ = lambda lines, ph: any(al(x).startswith(al(ph)) for x in lines)
+    bnd_ = lambda ls: {sum(len(al(x)) for x in ls[:k + 1]) for k in range(len(ls) - 1)}
+
+    def lay(bk, cv, band, on):
+        globals()["W321"] = on
+        W321_LOG.clear()
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        try:
+            l_, s_ = get(bk, cv)
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]], {r for r in W321_LOG if r[0] == key_(bk, cv)}
+        finally:
+            globals()["W321"] = on0
+    finds = [("1nephi", (1, 18), "that after the Lord"), ("jacob", (3, 8), "that unless ye")]
+    nots = [("1nephi", (4, 17), "kept: no fronted adverbial clause"), ("alma", (60, 12), "kept: the joined line"),
+            ("1nephi", (7, 15), "held: 'say'"), ("1nephi", (14, 5), "held: 'behold'")]
+    try:
+        for bk, cv, ph in finds:
+            live = False
+            for band in BANDS:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows = lay(bk, cv, band, True)
+                live |= on_ != off_
+                assert opens_(on_, ph) and any(r[3].startswith("site") for r in rows), \
+                    f"calibration: {who} must-find - {key_(bk, cv)} ({band}): a line opens on '{ph}', a site row ({sorted(rows)})"
+                assert bnd_(off_) <= bnd_(on_), f"calibration: {who} - {key_(bk, cv)} ({band}): a break of the off layout was lost"
+            assert live, f"calibration: {who} - {key_(bk, cv)}: the same off and on in both bands - the test is not live"
+        for bk, cv, row in nots:
+            for band in BANDS:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows = lay(bk, cv, band, True)
+                assert on_ == off_ and not any(r[3].startswith("site") for r in rows), \
+                    f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the same off and on, no site ({sorted(rows)})"
+                assert any(r[3].startswith(row) for r in rows), \
+                    f"calibration: {who} must-not - {key_(bk, cv)} ({band}): logged '{row}' ({sorted(rows)})"
+        # planted: the fronted clause hung on the thought verb (a misattached advcl) is held for lever 2, never a site
+        _l, s_ = get("1nephi", (1, 18))
+        hit = False
+        for s in s_:
+            for vb, m, h, ids, why in w321_sites(s):
+                if why is not None:
+                    continue
+                s2 = copy.deepcopy(s)
+                by2 = {int(t.id): t for t in s2 if str(t.id).isdigit()}
+                a = next(c for c in by2 if by2[c].head and int(by2[c].head) == h
+                         and (by2[c].deprel or "").split(":")[0] == "advcl" and c in ids)
+                by2[a].head = type(by2[a].head)(vb)
+                got = [w for _v, _m, _h, _i, w in w321_sites(s2)]
+                assert any(w and "lever 2" in w for w in got) and None not in got, \
+                    f"calibration: {who} must-find (planted) - 1 Ne 1:18's fronted clause on the thought verb is held for lever 2 ({got})"
+                hit = True
+        assert hit, f"calibration: {who} - 1 Ne 1:18 gave no site to plant on - re-derive"
+    finally:
+        globals()["W321"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    W321_LOG.clear()
+    print(f"calibration: {who} passed - must-find, the break before 'that' (both bands): 1 Ne 1:18, Jacob 3:8; planted lever-2 "
+          "hold; must-not, the same off and on: 1 Ne 4:17, Alma 60:12, 1 Ne 7:15, 1 Ne 14:5")
+
+
 def calibrate_w176(get):
     """m23 for SEAM_W176_TWO_FRAMES (atu-nlp-wiki w176 (a) / w193 (a), Stan 2026-12-09: where two fronted frames joined by
     and / or, the second with its own subject, stand before one main clause, the frame join reaches only the frame next to
@@ -22472,21 +22692,54 @@ def calibrate_subj_interposed(get):
     try:
         globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "mosiah 21:23"
         l_, s_ = get("mosiah", (21, 23))
-        assert subj_interposed(*_calib_seam(s_, "And the king", "having been", who)), \
-            f"calibration: {who} must-find - Mosiah 21:23 'And the king / having been' is a subject cut before a piece"
-        for band in BANDS:
-            globals()["CURRENT_BAND"] = band
-            r_on, r_off = sc_at(l_, s_, "having been", True), sc_at(l_, s_, "having been", False)
-            assert r_on[0] is None and any(who in w for w in r_on[2]), \
-                f"calibration: {who} must-find - Mosiah 21:23 ({band}) 'And the king / having been' is barred ({r_on})"
-            assert r_off[0] is not None, \
-                f"calibration: {who} - Mosiah 21:23 ({band}) 'And the king / having been' is open with the switch off " \
-                f"(the test is live) ({r_off})"
-            on_, off_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
-            assert "And the king" not in on_ and on_[0].startswith("And the king having been"), \
-                f"calibration: {who} must-find - Mosiah 21:23 ({band}) keeps its subject off a line of its own ({on_})"
-            assert "And the king" in off_, \
-                f"calibration: {who} - Mosiah 21:23 ({band}) strands 'And the king' with the switch off (the test is live) ({off_})"
+        if W320:
+            # SEAM_W320 on: w320 (b) amends m105 at a participle offset of three words or more, so the bar yields at
+            # Mosiah 21:23 (shape (i)): the seam is open, and the verse is W320's layout with this switch on or off
+            assert subj_interposed(*_calib_seam(s_, "And the king", "having been", who)) is None, \
+                f"calibration: {who} (SEAM_W320 on) - Mosiah 21:23 'And the king / having been' is W320's site: the bar yields"
+            for band in BANDS:
+                globals()["CURRENT_BAND"] = band
+                r_on = sc_at(l_, s_, "having been", True)
+                assert r_on[0] is not None, \
+                    f"calibration: {who} (SEAM_W320 on) - Mosiah 21:23 ({band}) 'And the king / having been' is open ({r_on})"
+                on_, off_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
+                assert [al(x) for x in on_[:2]] == [al("And the king"), al("having been without the gates of the city with his guard")] \
+                    and on_ == off_, f"calibration: {who} (SEAM_W320 on) - Mosiah 21:23 ({band}) is W320's layout, on and " \
+                                     f"off ({on_[:3]} / {off_[:3]})"
+            # the bar's own must-find where w320 leaves m105 standing: a clause with a subordinator in the slot (w288 (c))
+            fv, fcv, fend, fstart = "alma 35:2", ("alma", (35, 2)), "the rest of the brethren", "after they had preached"
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = fv
+            l_, s_ = get(*fcv)
+            assert subj_interposed(*_calib_seam(s_, fend, fstart, who)), \
+                f"calibration: {who} must-find - {fv} '{fend} / {fstart}' is a subject cut before a piece (w288 (c))"
+            for band in BANDS:
+                globals()["CURRENT_BAND"] = band
+                r_on, r_off = sc_at(l_, s_, fstart, True), sc_at(l_, s_, fstart, False)
+                assert r_on[0] is None and any(who in w for w in r_on[2]), \
+                    f"calibration: {who} must-find - {fv} ({band}) '{fend} / {fstart}' is barred ({r_on})"
+                assert r_off[0] is not None, \
+                    f"calibration: {who} - {fv} ({band}) '{fend} / {fstart}' is open with the switch off (the test is live) ({r_off})"
+                on_, off_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
+                assert not any(al(x).endswith(al(fend)) for x in on_), \
+                    f"calibration: {who} must-find - {fv} ({band}) keeps its subject off the end of a line ({on_})"
+                assert any(al(x).endswith(al(fend)) for x in off_), \
+                    f"calibration: {who} - {fv} ({band}) ends a line on its subject with the switch off (the test is live) ({off_})"
+        else:
+            assert subj_interposed(*_calib_seam(s_, "And the king", "having been", who)), \
+                  f"calibration: {who} must-find - Mosiah 21:23 'And the king / having been' is a subject cut before a piece"
+            for band in BANDS:
+                globals()["CURRENT_BAND"] = band
+                r_on, r_off = sc_at(l_, s_, "having been", True), sc_at(l_, s_, "having been", False)
+                assert r_on[0] is None and any(who in w for w in r_on[2]), \
+                    f"calibration: {who} must-find - Mosiah 21:23 ({band}) 'And the king / having been' is barred ({r_on})"
+                assert r_off[0] is not None, \
+                    f"calibration: {who} - Mosiah 21:23 ({band}) 'And the king / having been' is open with the switch off " \
+                    f"(the test is live) ({r_off})"
+                on_, off_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
+                assert "And the king" not in on_ and on_[0].startswith("And the king having been"), \
+                    f"calibration: {who} must-find - Mosiah 21:23 ({band}) keeps its subject off a line of its own ({on_})"
+                assert "And the king" in off_, \
+                    f"calibration: {who} - Mosiah 21:23 ({band}) strands 'And the king' with the switch off (the test is live) ({off_})"
         for bk, cv, end, start, why in (
                 ("mosiah", (21, 23), "with his guard", "discovered Ammon", "the verb itself opens the line"),
                 ("jacob", (1, 18), "my brother Joseph", "had been consecrated", "the predicate's own auxiliary"),
@@ -22689,8 +22942,15 @@ def calibrate_sa_default_keep(get):
         want = ["And the king having been without the gates of the city with his guard,", "discovered Ammon and his brethren;"]
         assert _hand_set("mosiah", (21, 23)) or _v5_verse("mosiah", (21, 23))[:2] == want, \
             f"calibration: {who} - Mosiah 21:23's v5 first sentence is no longer {want} - re-derive"
+        # SEAM_W320 on: w320 (b) gives the participle offset its own line, a break before it and after it, with this switch
+        # on or off - so the layout is W320's three lines both ways, and the typing above is this switch's live test
+        want320 = ["And the king,", "having been without the gates of the city with his guard,", "discovered Ammon and his brethren;"]
         for band in BANDS:
             on_, off_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
+            if W320:
+                assert [al(x) for x in on_[:3]] == [al(x) for x in want320] and on_ == off_, \
+                    f"calibration: {who} (SEAM_W320 on) - Mosiah 21:23 ({band}) is W320's layout on and off ({on_[:3]} / {off_[:3]})"
+                continue
             assert on_[:2] == want, f"calibration: {who} must-find - Mosiah 21:23 ({band}) keeps v5's '… with his guard, / " \
                                     f"discovered' with 'And the king' joined ({on_[:3]})"
             assert off_[0] == " ".join(want), \
