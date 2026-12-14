@@ -63,7 +63,7 @@ The lens found that 66% of `score()`'s None returns carry no FW ID. Examples are
 (48,252), "a side under 3 words" (18,694), `[ruling m105]` and `[ours m40]`.
 
 **v4:**
-- **A tag-to-ID table**, committed as `5-machinery/scripts/provenance_tags.json`. It maps each `score()` None-return
+- **A tag-to-ID table**, committed as provenance_tags.json (planned, in 5-machinery/scripts). It maps each `score()` None-return
   tag to its public ID: an FW, w, m or a ID. A bar that carries no tag gets the fixed code `untagged-bar`. The free
   text stays private (v3 §5, item 12).
 - **The table is asserted complete in every run.** Every None-return tag that occurs must have a row. An unmapped tag
@@ -121,7 +121,7 @@ stage's own source:
   source also equals gold. The eight measured cases then show as "agrees with gold, sourced", one row each in the
   report.
 - **Red:** any owner outside the closed list: `input`, `override:<class>`, a seam_sim step name, a publish-step name,
-  `pin`, `hold:<lists>`, `stan-override`, `merge`, `dropped`. The list is committed in `provenance.py`.
+  `pin`, `hold:<lists>`, `stan-override`, `merge`, `dropped`. The list is committed in provenance.py (planned).
 - **Closing.** `provenance.close()` asserts `'gold_layer' not in sys.modules` and freezes the record. An append after
   close raises. A planted append is a must-find.
 - **The write point, reconciled.** v3 §4 put the write before l.400, and v3 §7 put it in the L1 staged swap. v4 uses
@@ -181,7 +181,7 @@ round cannot supply the cap, and v3's reading was wrong.
 seam_sim runs as a subprocess (publish_edition l.224: `subprocess.run([sys.executable, …seam_sim.py, td], …)`).
 
 **v4:**
-- **The file.** seam_sim writes `td/provenance-seam.json`: both bands' kept records, and a header with the count of
+- **The file.** seam_sim writes provenance-seam.json (planned) in the build's temporary folder: both bands' kept records, and a header with the count of
   (verse, band) iterations of the main loop (l.25573).
 - **The read-back.** provenance.py reads that file after the subprocess returns (publish_edition l.226-229), before
   `apply_pins` (l.230).
