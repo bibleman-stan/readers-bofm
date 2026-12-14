@@ -82,6 +82,12 @@ that if*). A bare knowing verb, with nothing of its own before *that* but an add
 connective, stays with its content clause at any length: a long line that completes the thought beats a bare-verb
 fragment (Stan, a88, 2026-12-14: "the bond between verbs of knowing feels stronger than saying")."
 
+atu-nlp-wiki (2026-12-14) finds the grounds sound (moderate). It adds two build details, neither of which changes which
+verses move:
+- A subject, a helping verb, "now", "behold", "for" and "and" never count as the verb's own words.
+- A "this" that the that-clause then spells out ("I know this, that …") doesn't count either. It is a different shape and
+  gets its own reading.
+
 ### a89 — Ship SEAM_W320 and SEAM_W324: words that interrupt a subject and its verb get their own line
 
 Logged 2026-12-14; updated the same day for 1eca592. Your rulings w320 (b), w324 (b), w325 (a), and since then w326 (b)
