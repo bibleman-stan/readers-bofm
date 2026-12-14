@@ -180,6 +180,25 @@ def _ruled(folder, stop=True):
         sys.exit("publish refused: a ruled verse case is not shown")
 
 
+
+def _run_step(oral, script, label, extra=()):
+    """one ruled publish step: the script rewrites the oral folder in place (--apply-folder); a failure stops the build with
+    nothing written. script: its repo-relative path, written out in full where it is named (anchor_replay.publish_chain finds the chain by that text). The one place every subprocess step runs (step-provenance v5.1 C1: the chain's before / after
+    snapshots are taken here, once that build lands)"""
+    w = subprocess.run([sys.executable, str(REPO / script), "--apply-folder", str(oral), *extra],
+                       cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
+    if w.returncode != 0:
+        print(w.stdout[-2000:], w.stderr[-3000:])
+        sys.exit(f"{label} step failed: nothing written")
+    print(w.stdout.strip().splitlines()[-1])
+
+
+def _step(oral, shipped, retired, flag, script, label):
+    """a ruled step gated on its switch: shipped in edition-flags, or retired (a retired switch is shipped for good)"""
+    if shipped.get(flag) == "1" or flag in retired:
+        _run_step(oral, script, label)
+
+
 def main():
     sys.path.insert(0, str(REPO / "5-machinery/scripts"))
     dry = "--dry-run" in sys.argv
@@ -239,131 +258,43 @@ def main():
             print("drift held at v5:", ", ".join(hold_drift(oral, bool(release))) or "none")
         # a ruled step applies after the holds (w250): a hold keeps back unreviewed engine drift, never a ruled change
         # [m187 TC1: FW-COMPLETE(settings)]
-        if shipped.get("SEAM_W214_AICTP_LONG_OPENINGS") == "1" or "SEAM_W214_AICTP_LONG_OPENINGS" in set(
-                json.loads((REPO / "5-machinery/scripts/edition-flags.json").read_text(encoding="utf-8")).get("retired", [])):
-            # [m187 TC1: FW-COMPLETE(settings)]
-            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w214.py"), "--apply-folder", str(oral)],
-                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
-            if w.returncode != 0:
-                print(w.stdout[-2000:], w.stderr[-3000:])
-                # [m187 TC1: FW-COMPLETE(settings)]
-                sys.exit("w214 step failed: nothing written")
-            print(w.stdout.strip().splitlines()[-1])
+        _retired = set(json.loads((REPO / "5-machinery/scripts/edition-flags.json").read_text(encoding="utf-8")).get("retired", []))
+        _step(oral, shipped, _retired, "SEAM_W214_AICTP_LONG_OPENINGS", "5-machinery/scripts/w214.py", "w214")
         # m151 (2): after the holds, so a held verse's closing Amen joins too. A retired switch is shipped for good (its
         # seam_sim global is a constant), so the attach keeps running once the flag leaves "flags" for "retired"
-        _retired = set(json.loads((REPO / "5-machinery/scripts/edition-flags.json").read_text(encoding="utf-8")).get("retired", []))
         if shipped.get("SEAM_W174_AMEN_JOIN") == "1" or "SEAM_W174_AMEN_JOIN" in _retired:
             print("w174 closing Amen attached:", len(attach_amen(oral)), "verses")
         # w218 runs after the holds (a held verse takes the new breaks too) and skips pinned verses itself
         w218 = [c for c, f in (("pairs", "SEAM_W218_PAIRS"), ("series", "SEAM_W218_SERIES"), ("singles", "SEAM_W218_SINGLES"))
                 if shipped.get(f) == "1" or f in _retired]
         if w218:
-            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w218.py"), "--apply-folder", str(oral),
-                                "--classes", ",".join(w218)],
-                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
-            if w.returncode != 0:
-                print(w.stdout[-2000:], w.stderr[-3000:])
-                sys.exit("w218 step failed: nothing written")
-            print(w.stdout.strip().splitlines()[-1])
+            _run_step(oral, "5-machinery/scripts/w218.py", "w218", ["--classes", ",".join(w218)])
         # lists two items to a line (Stan 2026-12-10): after w218; skips pinned and review-rejected verses itself
-        if shipped.get("SEAM_SERIES_IN_TWOS") == "1" or "SEAM_SERIES_IN_TWOS" in _retired:
-            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/series_groups.py"), "--apply-folder", str(oral)],
-                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
-            if w.returncode != 0:
-                print(w.stdout[-2000:], w.stderr[-3000:])
-                sys.exit("series-in-twos step failed: nothing written")
-            print(w.stdout.strip().splitlines()[-1])
+        _step(oral, shipped, _retired, "SEAM_SERIES_IN_TWOS", "5-machinery/scripts/series_groups.py", "series-in-twos")
         # members that repeat their opening word, one to a line (w222 (a), Stan 2026-12-10): after the lists in twos
-        if shipped.get("SEAM_W222_OPENERS") == "1" or "SEAM_W222_OPENERS" in _retired:
-            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w222_reach.py"), "--apply-folder", str(oral)],
-                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
-            if w.returncode != 0:
-                print(w.stdout[-2000:], w.stderr[-3000:])
-                sys.exit("repeated-opener step failed: nothing written")
-            print(w.stdout.strip().splitlines()[-1])
+        _step(oral, shipped, _retired, "SEAM_W222_OPENERS", "5-machinery/scripts/w222_reach.py", "repeated-opener")
         # an adverbial clause between a subject and its verb takes its own line (w225): a ruled step, after the holds
-        if shipped.get("SEAM_W225_ADVERBIAL") == "1" or "SEAM_W225_ADVERBIAL" in _retired:
-            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w225.py"), "--apply-folder", str(oral)],
-                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
-            if w.returncode != 0:
-                print(w.stdout[-2000:], w.stderr[-3000:])
-                sys.exit("w225 step failed: nothing written")
-            print(w.stdout.strip().splitlines()[-1])
+        _step(oral, shipped, _retired, "SEAM_W225_ADVERBIAL", "5-machinery/scripts/w225.py", "w225")
         # the "according to" step on Stan's w296 ruling (w212b: length alone, a cut at about 20 syllables; replaces w212): a ruled step, after the holds
-        if shipped.get("SEAM_W212_ACCORDING_TO") == "1" or "SEAM_W212_ACCORDING_TO" in _retired:
-            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w212b.py"), "--apply-folder", str(oral)],
-                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
-            if w.returncode != 0:
-                print(w.stdout[-2000:], w.stderr[-3000:])
-                sys.exit("w212b step failed: nothing written")
-            print(w.stdout.strip().splitlines()[-1])
+        _step(oral, shipped, _retired, "SEAM_W212_ACCORDING_TO", "5-machinery/scripts/w212b.py", "w212b")
         # further time settings and absolute clauses in a dated opening, each on its own line (w215): after the holds  [m187 TC1: FW-W215]
-        if shipped.get("SEAM_W215_STACKED") == "1" or "SEAM_W215_STACKED" in _retired:
-            # [m187 TC1: FW-W215]
-            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w215.py"), "--apply-folder", str(oral)],
-                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
-            if w.returncode != 0:
-                print(w.stdout[-2000:], w.stderr[-3000:])
-                # [m187 TC1: FW-W215]
-                sys.exit("w215 step failed: nothing written")
-            print(w.stdout.strip().splitlines()[-1])
+        # [m187 TC1: FW-W215]
+        _step(oral, shipped, _retired, "SEAM_W215_STACKED", "5-machinery/scripts/w215.py", "w215")
         # a break after a long opening "when / after / if" clause (w211): a ruled step, after the holds
         # [m187 TC1: FW-COMPLETE(settings)]
-        if shipped.get("SEAM_W211_OPENING") == "1" or "SEAM_W211_OPENING" in _retired:
-            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w211.py"), "--apply-folder", str(oral)],
-                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
-            if w.returncode != 0:
-                print(w.stdout[-2000:], w.stderr[-3000:])
-                sys.exit("w211 step failed: nothing written")
-            print(w.stdout.strip().splitlines()[-1])
+        _step(oral, shipped, _retired, "SEAM_W211_OPENING", "5-machinery/scripts/w211.py", "w211")
         # a break before a finite trailing purpose clause (w205 / w237): a ruled step, after the holds
-        if shipped.get("SEAM_W205_PURPOSE") == "1" or "SEAM_W205_PURPOSE" in _retired:
-            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w205.py"), "--apply-folder", str(oral)],
-                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
-            if w.returncode != 0:
-                print(w.stdout[-2000:], w.stderr[-3000:])
-                sys.exit("w205 step failed: nothing written")
-            print(w.stdout.strip().splitlines()[-1])
+        _step(oral, shipped, _retired, "SEAM_W205_PURPOSE", "5-machinery/scripts/w205.py", "w205")
         # a describing aside between subject and verb takes its line (w208): a ruled step, after the holds
-        if shipped.get("SEAM_W208_ASIDE") == "1" or "SEAM_W208_ASIDE" in _retired:
-            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w208.py"), "--apply-folder", str(oral)],
-                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
-            if w.returncode != 0:
-                print(w.stdout[-2000:], w.stderr[-3000:])
-                sys.exit("w208 step failed: nothing written")
-            print(w.stdout.strip().splitlines()[-1])
+        _step(oral, shipped, _retired, "SEAM_W208_ASIDE", "5-machinery/scripts/w208.py", "w208")
         # no break before a denied "because" clause (w238, gated verses): a ruled step, after the holds
-        if shipped.get("SEAM_W238_DENIED") == "1" or "SEAM_W238_DENIED" in _retired:
-            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w238.py"), "--apply-folder", str(oral)],
-                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
-            if w.returncode != 0:
-                print(w.stdout[-2000:], w.stderr[-3000:])
-                sys.exit("w238 step failed: nothing written")
-            print(w.stdout.strip().splitlines()[-1])
+        _step(oral, shipped, _retired, "SEAM_W238_DENIED", "5-machinery/scripts/w238.py", "w238")
         # a short line that says nothing of its own joins the line it hangs on (a79): a ruled step, after the holds
-        if shipped.get("SEAM_A79_SHORT_TAILS") == "1" or "SEAM_A79_SHORT_TAILS" in _retired:
-            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/a79.py"), "--apply-folder", str(oral)],
-                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
-            if w.returncode != 0:
-                print(w.stdout[-2000:], w.stderr[-3000:])
-                sys.exit("a79 step failed: nothing written")
-            print(w.stdout.strip().splitlines()[-1])
+        _step(oral, shipped, _retired, "SEAM_A79_SHORT_TAILS", "5-machinery/scripts/a79.py", "a79")
         # set expressions stay whole (w230 / w231; Stan 2026-12-10): last, so no earlier step's break survives inside one
-        if shipped.get("SEAM_W231_SET_EXPRESSIONS") == "1" or "SEAM_W231_SET_EXPRESSIONS" in _retired:
-            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/set_expressions.py"), "--apply-folder", str(oral)],
-                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
-            if w.returncode != 0:
-                print(w.stdout[-2000:], w.stderr[-3000:])
-                sys.exit("set-expression step failed: nothing written")
-            print(w.stdout.strip().splitlines()[-1])
+        _step(oral, shipped, _retired, "SEAM_W231_SET_EXPRESSIONS", "5-machinery/scripts/set_expressions.py", "set-expression")
         # two verbs under one "not" stay joined (w240 (a), Stan 2026-12-10)
-        if shipped.get("SEAM_W240_ONE_NOT") == "1" or "SEAM_W240_ONE_NOT" in _retired:
-            w = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/w240_reach.py"), "--apply-folder", str(oral)],
-                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
-            if w.returncode != 0:
-                print(w.stdout[-2000:], w.stderr[-3000:])
-                sys.exit("w240 step failed: nothing written")
-            print(w.stdout.strip().splitlines()[-1])
+        _step(oral, shipped, _retired, "SEAM_W240_ONE_NOT", "5-machinery/scripts/w240_reach.py", "w240")
         bad, lines_old, lines_new = 0, 0, 0
         for f in sorted(ASSEMBLED.glob("*-v5.txt")):
             A, B = blocks(f.read_text(encoding="utf-8")), blocks((oral / f.name).read_text(encoding="utf-8"))
