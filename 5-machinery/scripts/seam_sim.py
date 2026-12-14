@@ -1992,14 +1992,50 @@ def _frame_says_next(frame, t, by, kids):
     if slot_reopen(frame, t, by, kids) is not None:
         return True
     # a frame the parse hangs on its own content (the comment-clause inversion: "for I say unto you, / there are many", Alma
-    # 60:12 - say advcl of are) says the next line, unless its own slot is filled ("when he had said this / he fell", Alma 18:42)
-    if frame.head and int(frame.head) in (int(t.id), int(t.head or 0)) and not any(
-            (by[c].deprel or "").split(":")[0] in ("obj", "ccomp", "xcomp", "csubj") for c in kids.get(int(frame.id), []) if c in by):
-        return True
+    # 60:12 - say advcl of are) says the next line, unless its own slot is filled ("when he had said this / he fell", Alma 18:42).
+    # An addressee object - a personal pronoun ("commanded you") - fills no content slot (atu-method on db1aeb0)
     rel = (frame.deprel or "").split(":")[0]
+    rel_ = lambda c: (by[c].deprel or "").split(":")[0]
+    slot = any(rel_(c) in ("obj", "ccomp", "xcomp", "csubj")
+               and not (rel_(c) == "obj" and by[c].upos == "PRON" and (by[c].form or "").lower() in _ADDRESSEE_FORMS)
+               for c in kids.get(int(frame.id), []) if c in by)
+    if frame.head and not slot:
+        if int(frame.head) == int(t.id):
+            return True
+        # the sibling arm (the frame and t share a head), narrowed (atu-method on db1aeb0): only a parataxis frame, or an
+        # advcl frame with no subordinator - none marked, or "as" / "for", and not opened by its own adverb ("when Jesus had
+        # thus spoken, / he cast", 3 Ne 17:5: when = advmod) - and t the shared head's subject or expletive
+        if int(frame.head) == int(t.head or 0) and (rel_(int(t.id)) in ("nsubj", "expl")) and (
+                rel == "parataxis" or (rel == "advcl" and _frame_unsubordinated(frame, by, kids))):
+            return True
     if rel in ("parataxis", "xcomp") and frame.head and int(frame.head) in by:
-        return int(t.id) in _oc_sub(int(frame.head), kids)
+        h_ = int(frame.head)
+        if int(t.id) not in _oc_sub(h_, kids):
+            return False
+        if rel == "parataxis":
+            return True
+        # xcomp: t is the governing verb's content (its object, subject or complement, or a passive's agent - the logical
+        # subject: "made known unto me / by the Holy Spirit", Alma 5:46), not an adverbial of it ("began again to speak
+        # unto them, / seeing that", Hel 8:10: seeing = advcl of began)
+        via = next((c for c in kids.get(h_, []) if c in by and int(t.id) in _oc_sub(c, kids)), h_)
+        return via == h_ or rel_(via) in ("obj", "nsubj", "csubj", "ccomp", "xcomp", "expl", "iobj") \
+            or (by[via].deprel or "") == "obl:agent"
     return False
+
+
+_ADDRESSEE_FORMS = frozenset({"me", "you", "thee", "him", "her", "us", "them"})   # the personal object pronouns (closed class)
+
+
+def _frame_unsubordinated(frame, by, kids):
+    """SEAM_SPEECHFRAME_TREE's sibling arm: an advcl frame with no subordinator but a comment clause's "as" / "for" (a marker
+    other than these, or an adverb opening the frame's clause, subordinates it)"""
+    marks = [(by[c].form or "").lower() for c in kids.get(int(frame.id), []) if c in by and (by[c].deprel or "") == "mark"]
+    if any(m not in ("as", "for") for m in marks):
+        return False
+    words = sorted(j for j in _oc_sub(int(frame.id), kids) if j in by and by[j].upos not in ("PUNCT", "CCONJ"))
+    first = words[0] if words else int(frame.id)
+    return not ((by[first].deprel or "").split(":")[0] == "advmod" and by[first].head and int(by[first].head) == int(frame.id)
+                and first not in [c for c in kids.get(int(frame.id), []) if (by[c].deprel or "") == "mark"])
 
 
 def _adverbial_unit(t, by, kids):
@@ -22884,10 +22920,16 @@ def calibrate_speechframe_tree(get):
     says. Each case is a two-line split of the verse's text planted before the named words, asked of grammar_bar as
     licensed() asks it (calibrate_bar_boundary's harness), both bands, switch off and on. Must-finds (barred off, released
     on): 1 Ne 2:16 before "wherefore, I did cry" (run-time; a held gold verse), Ether 12:26 before "the Lord spake unto me",
-    Alma 18:42 before "he fell unto the earth". Must-nots (barred both ways): a true frame, Alma 7:7 "I say unto you / there be
-    many things" (the next line under the frame verb; SEAM_BAR_BOUNDARY's must-not too), an xcomp chain (Alma 12:30 "made known
-    unto them / the plan of redemption"), a parataxis frame (Mosiah 29:21 "I say unto you, / ye cannot dethrone"). Refuses
-    on any failure."""
+    Alma 18:42 before "he fell unto the earth"; and the narrowed arms (atu-method's spec on db1aeb0): an adverbial of the
+    governing verb is not what an xcomp frame says (Hel 8:10 "began again to speak unto them, / seeing that he had"), a
+    sister clause with its own subject is not a parataxis/advcl frame's content unless the frame is unsubordinated (Alma
+    18:24 "began to speak unto him with boldness, / and said unto him"). Must-nots (barred both ways): a true frame, Alma 7:7
+    "I say unto you / there be many things" (the next line under the frame verb; SEAM_BAR_BOUNDARY's must-not too), an xcomp
+    chain (Alma 12:30 "made known unto them / the plan of redemption"), a parataxis frame (Mosiah 29:21 "I say unto you, /
+    ye cannot dethrone"), an addressee object does not fill the frame's slot (3 Ne 11:28 "according as I have commanded you
+    / thus shall ye baptize"), and the governing verb's passive agent is its logical subject, so it stays with an xcomp
+    frame like the verb's other arguments (Alma 5:46 "made known unto me / by the Holy Spirit of God"). Refuses on any
+    failure."""
     who = "SEAM_SPEECHFRAME_TREE"
     on0, band0 = SPEECHFRAME_TREE, CURRENT_BAND
     BAR = "a speech frame is cut from what it says"
@@ -22898,16 +22940,22 @@ def calibrate_speechframe_tree(get):
         globals()["CURRENT_BAND"] = band
         l_, s_ = get(bk, cv)
         j_ = " ".join(l_)
+        fr = None
+        if isinstance(at, tuple):  # (where the first line starts, where the second starts): a three-line split
+            fr, at = at
+            assert j_.count(fr) == 1, f"calibration: {who} - {bk} {cv}: '{fr}' not once in the text"
         assert j_.count(at) == 1, f"calibration: {who} - {bk} {cv}: '{at}' not once in the text"
         k_ = j_.index(at)
-        ls_ = [j_[:k_].strip(), j_[k_:].strip()]
+        kf = j_.index(fr) if fr else 0
+        ls_ = ([j_[:kf].strip()] if fr else []) + [j_[kf:k_].strip(), j_[k_:].strip()]
         v_ = Verse(ls_, s_)
-        a_, b_ = len(al(ls_[0])), len(al(" ".join(ls_)))
+        a0_ = len(al(ls_[0])) if fr else 0
+        a_, b_ = len(al(" ".join(ls_[:-1]))), len(al(" ".join(ls_)))
         hit_ = [(s, t) for s in s_ for t in s if v_.off.get(id(t)) == a_ and t.upos != "PUNCT" and str(t.id).isdigit()]
         assert hit_, f"calibration: {who} - {bk} {cv}: no word token at '{at}'"
         s0_, t0_ = hit_[0]
         i_ = int(t0_.id)
-        w1_ = [x for x in v_.toks(0, a_) if x.upos != "PUNCT"]; w2_ = [x for x in v_.toks(a_, b_) if x.upos != "PUNCT"]
+        w1_ = [x for x in v_.toks(a0_, a_) if x.upos != "PUNCT"]; w2_ = [x for x in v_.toks(a_, b_) if x.upos != "PUNCT"]
         h_, by_, kids_, _span = _unit_head(s0_, i_)
         t_ = by_[h_]
         gov_ = by_.get(int(t_.head)) if t_.head else None
@@ -22915,12 +22963,17 @@ def calibrate_speechframe_tree(get):
     try:
         for band in BANDS:
             for bk, cv, at in (("1nephi", (2, 16), "wherefore, I did cry"), ("ether", (12, 26), "the Lord spake unto me"),
-                               ("alma", (18, 42), "he fell unto the earth")):
+                               ("alma", (18, 42), "he fell unto the earth"), ("helaman", (8, 10), ("therefore he began", "seeing that he had")),
+                               ("alma", (18, 24), "and said unto him")):
                 off_, on_ = reason(bk, cv, at, band, False), reason(bk, cv, at, band, True)
-                assert off_ and BAR in off_, f"calibration: {who} - {bk} {cv} '/ {at}' ({band}) is barred off ({off_})"
+                # the narrowed arms' rows need only the release: db1aeb0's tree barred them, and with the switch off
+                # SEAM_SPEECH_ADJ may already release Hel 8:10's "seeing" (its band hold is in SPEECH_ADJ_HELD_BAND)
+                assert bk == "helaman" or (off_ and BAR in off_), \
+                    f"calibration: {who} - {bk} {cv} '/ {at}' ({band}) is barred off ({off_})"
                 assert not (on_ and BAR in on_), f"calibration: {who} must-find - {bk} {cv} '/ {at}' ({band}) released ({on_})"
             for bk, cv, at in (("alma", (7, 7), "there be many things"), ("alma", (12, 30), "the plan of redemption"),
-                               ("mosiah", (29, 21), "ye cannot dethrone")):
+                               ("mosiah", (29, 21), "ye cannot dethrone"), ("3nephi", (11, 28), "thus shall ye baptize"),
+                               ("alma", (5, 46), "by the Holy Spirit of God")):
                 off_, on_ = reason(bk, cv, at, band, False), reason(bk, cv, at, band, True)
                 assert off_ and BAR in off_ and on_ and BAR in on_, \
                     f"calibration: {who} must-not - {bk} {cv} '/ {at}' ({band}) barred both ways ({off_} / {on_})"
@@ -22929,8 +22982,9 @@ def calibrate_speechframe_tree(get):
         globals()["CURRENT_VERSE"] = None
         globals()["CURRENT_BAND"] = band0
     SPEECHFRAME_TREE_LOG.clear()
-    print(f"calibration: {who} passed - must-finds: 1 Ne 2:16 (run-time), Ether 12:26, Alma 18:42 released; must-nots: Alma "
-          "7:7 (true frame), Alma 12:30 (xcomp), Mosiah 29:21 (parataxis) still barred, both bands")
+    print(f"calibration: {who} passed - must-finds: 1 Ne 2:16 (run-time), Ether 12:26, Alma 18:42, Hel 8:10, Alma 18:24 "
+          "released; must-nots: Alma 7:7 (true frame), Alma 12:30 (xcomp), Mosiah 29:21 (parataxis), 3 Ne 11:28 "
+          "(addressee), Alma 5:46 (passive agent) still barred, both bands")
 
 
 def calibrate_w320_fj(get):
