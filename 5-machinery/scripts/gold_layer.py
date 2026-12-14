@@ -5,7 +5,8 @@ data/gold/gold.json is a chain of import entries, newest last; each chapter's la
   {chapter, split, version, pass, frozen_file, frozen_sha256, imported, verses: {ref: [line, ...]}, held: {ref: reason},
    released: [ref, ...], unsure_resolved, prev_sha256}
 prev_sha256 is the SHA-256 of the previous entry's canonical JSON (sorted keys, no spaces); the loader checks the chain and
-that a chapter's versions only rise. A verse in `held` (a retest draw, or a verse whose frozen lines could not be cut
+that a chapter's versions only rise - save a retest update (w318: "retest_update": true), which repeats the chapter's
+version on the same freeze (the same frozen_sha256) to publish a done retest's line. A verse in `held` (a retest draw, or a verse whose frozen lines could not be cut
 cleanly) is not overlaid: it shows its pre-gold line, pins and holds on.
 
 The lines were cut from the pre-gold verse text at import (gold_import.py), so a gold verse's words are the pre-gold
@@ -36,14 +37,16 @@ def load(path=None):
         return []
     d = json.loads(p.read_text(encoding="utf-8"))
     ents = d.get("entries") or []
-    prev, last_v = None, {}
+    prev, last_v, last_sha = None, {}, {}
     for i, e in enumerate(ents):
         assert e.get("prev_sha256") == (entry_sha(prev) if prev is not None else None), \
             f"gold.json: entry {i} ({e.get('chapter')}) breaks the chain (prev_sha256)"
         ch = e["chapter"]
-        assert ch not in last_v or e["version"] > last_v[ch], \
+        same_ = e.get("retest_update") and ch in last_v and e["version"] == last_v[ch] \
+            and e.get("frozen_sha256") == last_sha.get(ch)
+        assert ch not in last_v or e["version"] > last_v[ch] or same_, \
             f"gold.json: entry {i} ({ch} v{e['version']}) is not above the chapter's last version (v{last_v.get(ch)})"
-        last_v[ch] = e["version"]
+        last_v[ch], last_sha[ch] = e["version"], e.get("frozen_sha256")
         prev = e
     return ents
 
@@ -163,13 +166,25 @@ def calibrate():
             load(gj); raise RuntimeError("no refusal")
         except AssertionError:
             pass
+        # w318: a retest update repeats the version on the same freeze; on another freeze it still refuses
+        e1s = dict(e1, frozen_sha256="a" * 64)
+        e2 = dict(e1s, retest_update=True, prev_sha256=entry_sha(e1s))
+        gj.write_text(json.dumps({"entries": [e1s, e2]}), encoding="utf-8")
+        assert len(load(gj)) == 2, "calibration: gold layer - a retest update on the same freeze loads"
+        e2 = dict(e1s, retest_update=True, frozen_sha256="b" * 64, prev_sha256=entry_sha(e1s))
+        gj.write_text(json.dumps({"entries": [e1s, e2]}), encoding="utf-8")
+        try:
+            load(gj); raise RuntimeError("no refusal")
+        except AssertionError:
+            pass
         e2 = dict(e1, version=2, prev_sha256="0" * 64)
         gj.write_text(json.dumps({"entries": [e1, e2]}), encoding="utf-8")
         try:
             load(gj); raise RuntimeError("no refusal")
         except AssertionError:
             pass
-    return "gold_layer: calibration passed (overlay, held verse kept, word change refused, chain and version order)"
+    return ("gold_layer: calibration passed (overlay, held verse kept, word change refused, chain and version order; a w318 "
+            "retest update on the same freeze loads, on another freeze refuses)")
 
 
 if __name__ == "__main__":
