@@ -7021,6 +7021,15 @@ def _fj_inside(v, o, keys):
 # [m187 TC1: FW-W176]
 W176 = os.environ.get("SEAM_W176_TWO_FRAMES", "0") == "1"
 W176_LOG = set()   # (verse, band, verdict, connective, "first frame's words … / second frame's words …")  [m187 TC1: FW-W176]
+# SEAM_W252_OATH (default off; w252 as reversed 2026-12-14, atu-method framework FW-HENDIADYS l.276 at 8eba6c3; Stan on
+# his frozen 1 Ne 3:15, method challenge mc1: "upon this reading, i (obviously) saw the oath as a cohesive unit"; 1 Ne
+# 3:15, 4:32). The oath "as the Lord liveth, and as we / I live" is one unit and stays on one line - a carve-out from w176,
+# which still breaks other paired as-clauses. In _w176_seconds the second member is no distinct second frame when the
+# first frame and the second both stand on the subordinator "as" and both predicate on the lemma "live": the named
+# formula itself (FW-HENDIADYS names it, as w230 names the Abraham formula), so the lemma is the ruling's definition, not
+# a word list. With the pair no second frame, the frame join reads it as the switch-off build of w176 did (the whole
+# frame with its clause). Tree only: no punctuation test, no verse list. 0 = w176 as shipped (the oath splits)
+W252_OATH = os.environ.get("SEAM_W252_OATH", "0") == "1"
 
 
 def _w176_seconds(F, by, kids, span):  # [m187 TC1: FW-W176]
@@ -7073,6 +7082,11 @@ def _w176_seconds(F, by, kids, span):  # [m187 TC1: FW-W176]
         if f_(cc) == "or" and sub_(F) and sub_(F) == sub_(F2) and (by[F].lemma or "").lower() == (by[F2].lemma or "").lower():
             # [m187 TC1: FW-W176]
             W176_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "held: a restating or (w195 open)", f_(cc), row))
+            continue
+        if W252_OATH and f_(cc) == "and" and sub_(F) == "as" and sub_(F2) == "as" \
+                and (by[F].lemma or "").lower() == "live" and (by[F2].lemma or "").lower() == "live":
+            # SEAM_W252_OATH: the oath formula's two members are one unit (w252 reversed) - no second frame
+            W176_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "oath: one unit (w252 reversed)", f_(cc), row))
             continue
         # [m187 TC1: FW-W176]
         W176_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "two frames: the break between them is open", f_(cc), row))
@@ -18845,6 +18859,8 @@ def calibrate_new(get):
         calibrate_a21_neg_scope(get)
     if W176:
         calibrate_w176(get)
+    if W252_OATH:
+        calibrate_w252_oath(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -21924,6 +21940,63 @@ def calibrate_conj_fronted_obj(get):
 
 
 
+def calibrate_w252_oath(get):
+    """m23 for SEAM_W252_OATH (w252 reversed, FW-HENDIADYS l.276: the oath "as the Lord liveth, and as we / I live" is one
+    unit on one line; a carve-out from w176, which still breaks other paired as-clauses). Layouts are simulate()'s on the
+    verse's input lines, both bands, SEAM_W176_TWO_FRAMES on, the oath switch off and on.
+    Must-finds (on): 1 Ne 3:15 and 4:32 - one line holds "as the Lord liveth, and as we / I live", no line opens on
+    "and as we / I live", and the oath row is logged; off, read-aloud: a line opens on "and as …" (the test is live).
+    Must-nots (the same off and on): Alma 30:59 ("and as he went forth": a paired as-clause on another verb - w176 still
+    breaks it), Alma 22:18, 1 Ne 10:11, Alma 5:26, Moroni 6:7 (w176's other must-finds). Refuses on any failure."""
+    who = "SEAM_W252_OATH"
+    if not W176:
+        print(f"calibration note: {who} - SEAM_W176_TWO_FRAMES is off, so the oath pair is never split; nothing to test")
+        return
+    on0, band0 = W252_OATH, CURRENT_BAND
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+    opens_ = lambda lines, ph: any(al(x).startswith(al(ph)) for x in lines)
+    has_ = lambda lines, ph: any(al(ph) in al(x) for x in lines)
+
+    def lay(bk, cv, band, on):
+        globals()["W252_OATH"] = on
+        W176_LOG.clear()
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        try:
+            l_, s_ = get(bk, cv)
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]], {r for r in W176_LOG if r[0] == key_(bk, cv)}
+        finally:
+            globals()["W252_OATH"] = on0
+    finds = [("1nephi", (3, 15), "as the Lord liveth, and as we live", "and as we live"),
+             ("1nephi", (4, 32), "as the Lord liveth, and as I live", "and as I live")]
+    nots = [("alma", (30, 59)), ("alma", (22, 18)), ("1nephi", (10, 11)), ("alma", (5, 26)), ("moroni", (6, 7))]
+    try:
+        for band in BANDS:
+            for bk, cv, whole, second in finds:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows_on = lay(bk, cv, band, True)
+                if band == "oral":
+                    assert opens_(off_, second), f"calibration: {who} - {key_(bk, cv)} (oral): a line opens on " \
+                                                 f"'{second}' with the switch off - the test is live ({off_})"
+                assert has_(on_, whole) and not opens_(on_, second), \
+                    f"calibration: {who} must-find - {key_(bk, cv)} ({band}): '{whole}' on one line ({off_} -> {on_})"
+                assert any(r[2].startswith("oath") for r in rows_on), \
+                    f"calibration: {who} must-find - {key_(bk, cv)} ({band}): the oath row ({sorted(rows_on)})"
+            for bk, cv in nots:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows_on = lay(bk, cv, band, True)
+                assert on_ == off_ and not any(r[2].startswith("oath") for r in rows_on), \
+                    f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the same off and on, no oath row " \
+                    f"({off_} / {on_}; {sorted(rows_on)})"
+    finally:
+        globals()["W252_OATH"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    W176_LOG.clear()
+    print(f"calibration: {who} passed - must-find, the oath on one line (both bands): 1 Ne 3:15, 1 Ne 4:32; must-not, the "
+          "same off and on: Alma 30:59 (a paired as-clause on another verb), Alma 22:18, 1 Ne 10:11, Alma 5:26, Moroni 6:7")
+
+
 def calibrate_w176(get):
     """m23 for SEAM_W176_TWO_FRAMES (atu-nlp-wiki w176 (a) / w193 (a), Stan 2026-12-09: where two fronted frames joined by
     and / or, the second with its own subject, stand before one main clause, the frame join reaches only the frame next to
@@ -21966,6 +22039,8 @@ def calibrate_w176(get):
              ("moroni", (6, 7), "and if they repented not", "their names were blotted out")]
     nots = [("2nephi", (31, 14)), ("2nephi", (27, 16)), ("words-of-mormon", (1, 16)), ("alma", (14, 29)), ("alma", (34, 33)),
             ("mosiah", (29, 13)), ("1nephi", (17, 48)), ("alma", (58, 20))]
+    if W252_OATH:
+        finds = [x for x in finds if x[1] != (3, 15)]   # SEAM_W252_OATH: the oath stays one unit - calibrate_w252_oath
     try:
         for band in BANDS:
             for bk, cv, second, main in finds:
@@ -24152,7 +24227,7 @@ def calibrate_frame_join_v2(get, fj_lines, site_at):
                        ("1nephi", (3, 15), "As the Lord liveth, and as we live, we will not go down"),
                        ("1nephi", (15, 24), "and whoso would hearken unto the word of God, and would hold fast unto it, they"),
                        ("alma", (14, 8), "and whosoever believed or had been taught to believe in the word of God they caused")):
-        if W176 and (bk, cv) == ("1nephi", (3, 15)):
+        if W176 and not W252_OATH and (bk, cv) == ("1nephi", (3, 15)):
             continue                       # SEAM_W176_TWO_FRAMES: the oath pair splits between its frames - calibrate_w176
         out, rv, _tr = run(bk, cv)
         assert not rv and any(ph in x for x in out), \
