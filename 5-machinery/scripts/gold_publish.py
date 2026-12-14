@@ -153,6 +153,14 @@ def bump_sw():
     return f"bomreader-v{int(m.group(1)) + 1}"
 
 
+def text_file(text):
+    """A temporary .txt holding text, its handle closed (on Windows an open mkstemp handle blocks the later unlink)."""
+    fd, p = tempfile.mkstemp(suffix=".txt")
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    return Path(p)
+
+
 def venv_python():
     return (REPO / ".venv" / "Scripts" / "python.exe").resolve()
 
@@ -214,8 +222,7 @@ def on_freeze(gold, data, dry=False, push=True):
                 f_ = next(f for f in PUBLISHED.glob("*-v5.txt") if re.sub(r"^\d+-|-2020.*$", "", f.stem) == stem)
                 cvs_ = re.findall(r"(?m)^(\d+:\d+)\s*$", f_.read_text(encoding="utf-8"))
                 lines_.append(f"{stem.replace('_', '').lower()} {next(cv for cv in cvs_ if (stem, cv) not in gk)}")
-            vf = Path(tempfile.mkstemp(suffix=".txt")[1])
-            vf.write_text("\n".join(lines_) + "\n", encoding="utf-8")
+            vf = text_file("\n".join(lines_) + "\n")
             try:
                 out = run([sys.executable, str(HERE / "live_check.py"), "--local", "--gold", "--verses", str(vf)],
                           "live_check --local --gold (rehearsal)")
@@ -242,10 +249,11 @@ def on_freeze(gold, data, dry=False, push=True):
                            for x in moved)
                + f"; covered by gold: {lay['covered_pins']} pins, {lay['covered_holds']} holds (lists unchanged). sw.js {sw}."
                + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n")
-        mf = Path(tempfile.mkstemp(suffix=".txt")[1])
-        mf.write_text(msg, encoding="utf-8")
-        git("commit", "-q", "-F", str(mf), "--", *GOLD_PATHS)
-        mf.unlink()
+        mf = text_file(msg)
+        try:
+            git("commit", "-q", "-F", str(mf), "--", *GOLD_PATHS)
+        finally:
+            mf.unlink(missing_ok=True)
         commit = git("rev-parse", "HEAD").strip()
         res["commit"] = commit
         out = run([sys.executable, str(HERE / "live_check.py"), "--commit", commit, "--local", "--gold"], "live_check --local")
