@@ -19,6 +19,10 @@ Per verse (the page's words, data-<slug>.js; the frozen gold marks {gap: "b" | "
   - a typographic defect - a line with no word (a lone "--") or a line ending in an opening bracket - holds THAT verse
     with the reason, the rest of the chapter publishes, and the verse goes to Stan as a question in
     backend/replies-readers-bofm.json (F2 / F3; not a w317 (4) reopen).
+Notes to Stan's page (F3; replies-readers-bofm.json, shown on a committed verse): each unsure choice with the words either
+side of its gap, each hold other than a retest draw (never noted: blinding, w304 (2)(a)), and the chapter's publish note
+on its first verse not held for a retest (live / not live / refused, upserted by id; written by gold_publish.py once the
+outcome is known, run(post=False)). A new version's notes replace the chapter's earlier ones; a posted question is kept.
 Retest draws (T5, w318): held = every not-done draw in the chapter, and every done draw closed by "pass k" while gold.json
 has no freeze entry for the chapter with pass >= k (the entry being written counts). Release happens only in
 release_done_retest (one named function, w318 (a)); every release is logged privately. A draw whose chapter cannot be read
@@ -147,6 +151,82 @@ def write_json_atomic(path, obj):
     os.replace(tmp, path)
 
 
+# ---- F3: notes to Stan's page (backend/replies-readers-bofm.json; the page shows them on a committed verse, as text) ----
+NOTE_NO_GOLD = "Your freeze has no lines for this verse, so the site keeps the engine's lines here."
+NOTE_ALIGN = ("This verse keeps the engine's lines on the site: in the edition its words run across a verse boundary "
+              "(an editorial join of two verses), so your lines cannot be laid over it yet.")
+
+
+def slug(s):
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+
+def unsure_text(words, choices):
+    """The unsure gaps of one verse, each with the two words either side, and the line the site took there."""
+    def at(g):
+        g = int(g)
+        return f"“{' '.join(words[max(0, g - 2):g])} | {' '.join(words[g:g + 2])}”"
+    parts = [f"{at(g)} {'breaks' if c == 'break' else 'stays on one line'}" for g, c in sorted(choices.items(), key=lambda x: int(x[0]))]
+    n = len(parts)
+    return (f"You marked {n} place{'s' if n > 1 else ''} in this verse unsure, so the site follows the engine's lines there: "
+            + "; ".join(parts) + f". To change {'one' if n > 1 else 'it'}, mark it firmly and freeze the chapter again.")
+
+
+def anchor_of(words, retest):
+    """The verse a chapter's publish note goes on: its first verse not held for a blind retest (the page shows nothing
+    on a verse waiting for its retest)."""
+    refs = sorted((r for r in words if r not in retest), key=lambda r: int(r.rsplit(":", 1)[1]))
+    return refs[0] if refs else None
+
+
+def status_text(lg, result, date, why=None):
+    ch, v = lg["chapter"], lg["version"]
+    if result == "live":
+        return (f"Version {v} of {ch} is live on bomreader.com ({date}): {lg['verses']} verses in your lines, "
+                f"{lg['held']} still in the engine's lines for now.")
+    if result.startswith("pushed"):
+        return (f"Version {v} of {ch} was published ({date}) but had not appeared on bomreader.com after 15 minutes. "
+                "readers-bofm is checking; nothing for you to do.")
+    return (f"Your freeze of {ch} (version {v}) did not go live ({date}): a safety check stopped it, so nothing changed "
+            f"on the site. readers-bofm is fixing it; nothing for you to do. The check said: {str(why or '')[:240]}")
+
+
+def build_replies(old, logs, now, status=None, published=True):
+    """The replies file's new data. Upserts by id: when a chapter publishes, its earlier notes (any version) are replaced
+    by this version's and its questions are added if new (an answered question keeps its id); the chapter's publish note
+    (id gold-publish-<chapter>) is replaced every time. Other chapters' entries and other ids are kept."""
+    out, day = list(old), now[:10]
+    for ch, lg in logs.items():
+        s = slug(ch)
+        if published:
+            out = [q for q in out if not str(q.get("id", "")).startswith(f"gold-note-{s}-")]
+            out += [{"id": f"gold-note-{s}-v{n['ref'].rsplit(':', 1)[1]}-{n['kind']}", "ref": n["ref"], "from": "readers-bofm",
+                     "asked": day, "question": False, "text": n["text"]} for n in lg.get("notes", [])]
+            have = {q.get("id") for q in out}
+            out += [q for q in lg.get("questions", []) if q["id"] not in have]
+        if status and ch in status and lg.get("anchor"):
+            sid = f"gold-publish-{s}"
+            out = [q for q in out if q.get("id") != sid]
+            out.append({"id": sid, "ref": lg["anchor"], "from": "readers-bofm", "asked": day, "question": False,
+                        "text": status[ch]})
+    return out
+
+
+def post_notes(gold, logs, now, status=None, published=True):
+    """Write the page-facing notes (and, for a published import, the private unsure logs). One writer: readers-bofm."""
+    be = Path(gold) / "backend"
+    if published:
+        for ch, lg in logs.items():
+            write_json_atomic(be / f"gold-unsure-{slug(ch)}.json", {"writer": WRITER, "version": 1, "data": {
+                "unsure": lg["unsure"], "released": [{"ref": r, "why": w} for r, w in lg["released"]]}})
+    rp = be / "replies-readers-bofm.json"
+    old = json.loads(rp.read_text(encoding="utf-8")).get("data", []) if rp.exists() else []
+    new = build_replies(old, logs, now, status, published)
+    if new != old:
+        write_json_atomic(rp, {"writer": WRITER, "version": 1, "data": new})
+    return len(new) - len(old)
+
+
 def import_chapter(gold, data, S, ch, meta, ents, now):
     """One chapter's entry (not yet chained), and its private logs."""
     fr = gs.load_frozen(gold, meta, ch)
@@ -154,17 +234,19 @@ def import_chapter(gold, data, S, ch, meta, ents, now):
     marks = fr.get("gold") or {}
     passes = [e["pass"] for e in ents if e["chapter"] == ch] + [meta["pass"]]
     held, released = held_draws(S, ch, passes)
+    retest = set(held)                   # no note is ever posted on these (blinding, w304 (2)(a)); the page marks them itself
     prev = gl.latest(ents).get(ch)
     if prev:
         shrunk = set(prev.get("held") or {}) - set(held) - {r for r, _ in released}
         if shrunk and meta["version"] <= prev["version"]:
             raise Refused("the held set shrank without a release")
-    verses, unsure, questions = {}, {}, []
+    verses, unsure, questions, notes = {}, {}, [], []
     for ref in sorted(words, key=lambda r: int(r.rsplit(":", 1)[1])):
         if ref in held:
             continue
         if ref not in marks:
-            held[ref] = "no frozen gold for this verse"; continue
+            held[ref] = "no frozen gold for this verse"
+            notes.append({"ref": ref, "kind": "held", "text": NOTE_NO_GOLD}); continue
         pl = pregold_lines(ref)
         w = words[ref]
         m = {}
@@ -180,6 +262,7 @@ def import_chapter(gold, data, S, ch, meta, ents, now):
         lines = cut(pl, w, br)
         if lines is None:
             held[ref] = "its words do not align with the pre-gold text (an editorial cross-verse merge bound, F7)"
+            notes.append({"ref": ref, "kind": "held", "text": NOTE_ALIGN})
             continue
         assert _words(lines) == _words(pl), f"{ref}: cut words differ"
         dfx = defect(lines)
@@ -193,15 +276,19 @@ def import_chapter(gold, data, S, ch, meta, ents, now):
         u = sorted(g for g, x in m.items() if x == "u")
         if u:
             unsure[ref] = {str(g): ("break" if g in pg else "join") for g in u}
+            notes.append({"ref": ref, "kind": "unsure", "text": unsure_text(w, unsure[ref])})
         verses[ref] = lines
     e = {"chapter": ch, "split": (S.get("split") or {}).get(ch), "version": meta["version"], "pass": meta["pass"],
          "frozen_file": meta["file"], "frozen_sha256": meta["sha256"], "imported": now, "verses": verses, "held": held,
          "released": sorted(r for r, _ in released), "unsure_resolved": sum(len(x) for x in unsure.values())}
-    return e, {"unsure": unsure, "released": released, "questions": questions}
+    return e, {"unsure": unsure, "released": released, "questions": questions, "notes": notes, "chapter": ch,
+               "version": meta["version"], "verses": len(verses), "held": len(held),
+               "anchor": anchor_of(words, retest)}
 
 
-def run(gold, data, dry=False, path=None, repo=REPO):
-    """Import every newly frozen chapter. Returns the report {imported: [...], skipped: {ch: why}, nothing_new: bool}."""
+def run(gold, data, dry=False, path=None, repo=REPO, post=None):
+    """Import every newly frozen chapter. Returns the report {imported: [...], skipped: {ch: why}, nothing_new: bool,
+    logs: {ch: ...}, now}. post: write the notes to Stan's page (default: when not dry)."""
     S = gs.load_state(gold)
     ents = gl.load(path)
     last = gl.latest(ents)
@@ -230,23 +317,15 @@ def run(gold, data, dry=False, path=None, repo=REPO):
         rep["imported"].append({"chapter": ch, "version": e["version"], "verses": len(e["verses"]), "held": len(e["held"]),
                                 "unsure_resolved": e["unsure_resolved"], "questions": len(lg["questions"])})
     rep["nothing_new"] = not rep["imported"]
+    rep["logs"], rep["now"] = logs, now
     if dry or rep["nothing_new"]:
         return rep, ents
     write_json_atomic(Path(path or GOLD_JSON), {
         "about": "Stan's frozen gold lines, laid over the pre-gold edition for the reader (publication (b); gold_layer.py). "
                  "One entry per imported freeze, newest last, chained by prev_sha256. Written by gold_import.py only.",
         "entries": ents})
-    be = Path(gold) / "backend"
-    for ch, lg in logs.items():
-        slug = re.sub(r"[^a-z0-9]", "", ch.lower())
-        write_json_atomic(be / f"gold-unsure-{slug}.json", {"writer": WRITER, "version": 1, "data": {
-            "unsure": lg["unsure"], "released": [{"ref": r, "why": w} for r, w in lg["released"]]}})
-    qs = [q for lg in logs.values() for q in lg["questions"]]
-    if qs:
-        rp = be / "replies-readers-bofm.json"
-        old = json.loads(rp.read_text(encoding="utf-8")).get("data", []) if rp.exists() else []
-        have = {q.get("id") for q in old}
-        write_json_atomic(rp, {"writer": WRITER, "version": 1, "data": old + [q for q in qs if q["id"] not in have]})
+    if post is None or post:             # gold_publish passes post=False and posts once it knows the outcome (F3)
+        post_notes(gold, logs, now)
     return rep, ents
 
 
@@ -273,7 +352,35 @@ def calibrate():
         held_draws({"retest": [{"ref": None}]}, "1 Ne 9", [1]); raise RuntimeError("no refusal")
     except Refused:
         pass
-    return "gold_import: calibration passed (dash cut, joined, alignment, defects, T5 held set, unreadable draw refused)"
+    # F3: the notes. The unsure text names the words either side of each gap and the line taken there.
+    t = unsure_text(["And", "my", "father", "dwelt", "in", "a", "tent"], {"3": "join", "5": "break"})
+    assert "“my father | dwelt in” stays on one line" in t and "“dwelt in | a tent” breaks" in t \
+        and t.startswith("You marked 2 places"), f"calibration: gold_import F3 - the unsure note's words ({t})"
+    W = {"1 Ne 9:1": [], "1 Ne 9:2": [], "1 Ne 9:10": []}
+    assert anchor_of(W, {"1 Ne 9:1"}) == "1 Ne 9:2" and anchor_of(W, set()) == "1 Ne 9:1", \
+        "calibration: gold_import F3 - the publish note skips a verse held for its retest"
+    lg = {"chapter": "1 Ne 9", "version": 2, "verses": 2, "held": 1, "anchor": "1 Ne 9:2",
+          "notes": [{"ref": "1 Ne 9:2", "kind": "unsure", "text": "u2"}],
+          "questions": [{"id": "gold-defect-1ne910-v2", "ref": "1 Ne 9:10", "question": True, "text": "q"}]}
+    old = [{"id": "gold-note-1ne9-v6-unsure", "ref": "1 Ne 9:6", "text": "a version 1 note"},
+           {"id": "gold-note-1ne8-v1-held", "ref": "1 Ne 8:1", "text": "another chapter"},
+           {"id": "gold-defect-1ne910-v2", "ref": "1 Ne 9:10", "question": True, "text": "asked before"},
+           {"id": "gold-publish-1ne9", "ref": "1 Ne 9:2", "text": "refused earlier"}]
+    new = build_replies(old, {"1 Ne 9": lg}, "2026-12-14T00:00:00Z", {"1 Ne 9": "live"})
+    ids = [q["id"] for q in new]
+    assert "gold-note-1ne9-v6-unsure" not in ids and "gold-note-1ne8-v1-held" in ids and "gold-note-1ne9-v2-unsure" in ids, \
+        f"calibration: gold_import F3 - a new version replaces only its own chapter's notes ({ids})"
+    assert ids.count("gold-defect-1ne910-v2") == 1 and \
+        next(q for q in new if q["id"] == "gold-defect-1ne910-v2")["text"] == "asked before", \
+        "calibration: gold_import F3 must-not - a question already posted (maybe answered) is never replaced"
+    assert ids.count("gold-publish-1ne9") == 1 and next(q for q in new if q["id"] == "gold-publish-1ne9")["text"] == "live", \
+        "calibration: gold_import F3 - the publish note is upserted by id"
+    ref_ = build_replies(old, {"1 Ne 9": lg}, "2026-12-14T00:00:00Z", {"1 Ne 9": "refused"}, published=False)
+    assert [q["id"] for q in ref_ if q["id"] != "gold-publish-1ne9"] == [q["id"] for q in old if q["id"] != "gold-publish-1ne9"], \
+        "calibration: gold_import F3 must-not - a refused run posts only its publish note"
+    return ("gold_import: calibration passed (dash cut, joined, alignment, defects, T5 held set, unreadable draw refused; "
+            "F3: unsure words, retest-free anchor, notes replaced per version, questions kept, publish note upserted, "
+            "refusal posts only its note)")
 
 
 def main():

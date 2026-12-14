@@ -1,0 +1,6 @@
+{
+ "about": "gold_wall.py rule 4w: one sha256 over the witness files' relative names and bytes (Skousen, Parry; gitignored and local). Hashes only: nothing of their lines. Re-pin with gold_wall.py --pin-witness.",
+ "tree_sha256": "681bcc21138ce40bfe1ae38b79091b858c73e3d4fb2e1f7119da4830fee878e2",
+ "files": 32,
+ "pinned": "2026-12-14"
+}

@@ -25,11 +25,15 @@ Rule 3 (imports): nothing imports publish_edition but publish_edition itself (T2
   anchor_replay the modules anchor-registry.json names).
 Rule 4 (content, S5 / T7): no data file outside data/gold/gold.json, the two editions and 6-stan-edits holds a gold verse
   laid out with the gold break set where that differs from the pre-gold break set (nested JSON, .tsv, .txt, verse blocks,
-  and "a / b" strings).
+  and "a / b" strings). The outside editors' witness files (Skousen, Parry; gitignored, licensed) are excluded, and pinned
+  (M5 / F6): one sha256 over their names and bytes - hashed, never read for lines - must equal gold_wall_witness.json's;
+  a changed, added or removed witness file, or a witness with no pin, is red (rule 4w). Re-pin deliberately, after
+  checking what changed: gold_wall.py --pin-witness.
 Rule 5 (the reader's edition): v5-published is byte for byte gold_layer.build(v5-pregold).
 Rule 6 (TF): where data/tf-gold/<sha>/ exists, gold_line is empty on every held verse and its MANIFEST names gold.json's sha.
 """
-import ast, json, re, shutil, subprocess, sys, tempfile, warnings
+import ast, hashlib, json, re, shutil, subprocess, sys, tempfile, warnings
+from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -251,11 +255,12 @@ def _layouts(obj):
 def content_files(root):
     root = Path(root)
     # the outside editors' arrangements (Skousen, Parry; gitignored, licensed) are other editors' lines from before any
-    # gold existed: a verse laid out there as Stan laid it is agreement with a witness, not gold copied into a measure
-    skip = {(root / "data/gold/gold.json").resolve(), (root / "data/parry_index.json").resolve()}
+    # gold existed: a verse laid out there as Stan laid it is agreement with a witness, not gold copied into a measure.
+    # The exclusion holds only while they are the pinned files (check_witness, rule 4w).
+    skip = {(root / "data/gold/gold.json").resolve()} | {(root / w).resolve() for w in WITNESS}
     skip_dirs = [root / "data/text-files/v5-published", root / "data/text-files/v5-pregold", root / "6-stan-edits",
                  root / "data/parses", root / "books", root / ".git", root / ".venv", root / "_archive",
-                 root / "data/text-files/v1-skousen-breaks", root / "data/text-files/parry"]
+                 *(root / w for w in WITNESS)]
     for base in (root / "5-machinery/scripts", root / "data"):
         for p in base.rglob("*"):
             if p.suffix not in (".json", ".tsv", ".txt") or not p.is_file() or p.resolve() in skip:
@@ -263,6 +268,49 @@ def content_files(root):
             if any(p.is_relative_to(d) for d in skip_dirs) or p.stat().st_size > 60_000_000:
                 continue
             yield p
+
+
+WITNESS = ["data/text-files/v1-skousen-breaks", "data/text-files/parry", "data/parry_index.json"]
+WITNESS_PIN = HERE / "gold_wall_witness.json"
+
+
+def witness_hash(root):
+    """(sha256, file count) over the witness paths' relative names and bytes, or None when none of them exists (a clone
+    without the local witness files: nothing is excluded, so nothing needs a pin)."""
+    root, h, n = Path(root), hashlib.sha256(), 0
+    for rel in WITNESS:
+        p = root / rel
+        fs = [p] if p.is_file() else (sorted(x for x in p.rglob("*") if x.is_file()) if p.is_dir() else [])
+        for f in fs:
+            h.update(f.relative_to(root).as_posix().encode("utf-8") + b"\0")
+            h.update(f.read_bytes())
+            n += 1
+    return (h.hexdigest(), n) if n else None
+
+
+def check_witness(root, pin_path):
+    """M5 / F6: rule 4's witness exclusion holds only while the witness files are the ones pinned."""
+    got = witness_hash(root)
+    if got is None:
+        return []
+    if not Path(pin_path).exists():
+        return [("4w", "witness", 0, "the witness files are excluded from rule 4 but not pinned (gold_wall.py --pin-witness)")]
+    pin = json.loads(Path(pin_path).read_text(encoding="utf-8"))
+    if (pin.get("tree_sha256"), pin.get("files")) != got:
+        return [("4w", "witness", 0, f"the witness files changed since they were pinned on {pin.get('pinned')} "
+                                     f"({pin.get('files')} -> {got[1]} files): check what changed, then --pin-witness")]
+    return []
+
+
+def pin_witness(root, pin_path):
+    got = witness_hash(root)
+    if got is None:
+        raise SystemExit("no witness files here: nothing to pin")
+    Path(pin_path).write_text(json.dumps({
+        "about": "gold_wall.py rule 4w: one sha256 over the witness files' relative names and bytes (Skousen, Parry; "
+                 "gitignored and local). Hashes only: nothing of their lines. Re-pin with gold_wall.py --pin-witness.",
+        "tree_sha256": got[0], "files": got[1], "pinned": date.today().isoformat()}, indent=1) + "\n", encoding="utf-8")
+    return got
 
 
 def scan_content(root, targets):
@@ -366,14 +414,31 @@ def calibrate():
         (root / "data/gold/gold.json").write_text(json.dumps(nested), encoding="utf-8")
         (root / "5-machinery/scripts/pins-plant.json").unlink()
         assert not scan_content(root, targets), "calibration: gold_wall must-not - rule 4, gold.json itself"
-    return "gold_wall: calibration passed (14 must-finds over rules 1-3, 7 must-nots; rule 4: nested shape, 'a / b', 3 must-nots)"
+        # rule 4w (M5 / F6): the witness pin, on synthetic witness files
+        wr, pp = td / "wit", td / "wit-pin.json"
+        assert check_witness(wr, pp) == [], "calibration: gold_wall must-not - rule 4w with no witness files"
+        (wr / WITNESS[0]).mkdir(parents=True); (wr / WITNESS[0] / "a.txt").write_text("x\n", encoding="utf-8")
+        assert check_witness(wr, pp), "calibration: gold_wall must-find - rule 4w, a witness with no pin"
+        pin_witness(wr, pp)
+        assert check_witness(wr, pp) == [], "calibration: gold_wall must-not - rule 4w, the pinned files unchanged"
+        (wr / WITNESS[0] / "a.txt").write_text("y\n", encoding="utf-8")
+        assert check_witness(wr, pp), "calibration: gold_wall must-find - rule 4w, a changed witness file"
+        (wr / WITNESS[0] / "a.txt").write_text("x\n", encoding="utf-8")
+        (wr / WITNESS[2]).write_text("{}\n", encoding="utf-8")
+        assert check_witness(wr, pp), "calibration: gold_wall must-find - rule 4w, an added witness file"
+    return ("gold_wall: calibration passed (14 must-finds over rules 1-3, 7 must-nots; rule 4: nested shape, 'a / b', "
+            "3 must-nots; rule 4w: unpinned, changed, added; 2 must-nots)")
 
 
 def main():
     print(calibrate())
     if "--calibrate-only" in sys.argv:
         return 0
-    red = scan(REPO)
+    if "--pin-witness" in sys.argv:
+        sha, n = pin_witness(REPO, WITNESS_PIN)
+        print(f"pinned {n} witness files: {sha[:12]} -> {WITNESS_PIN.name}")
+        return 0
+    red = scan(REPO) + check_witness(REPO, WITNESS_PIN)
     import gold_layer as gl
     L = gl.latest(gl.load())
     red += scan_content(REPO, gold_targets(L, PREGOLD))
