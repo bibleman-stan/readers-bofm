@@ -7,7 +7,8 @@ first, every run (m23), and refuses to report if a plant is missed or a must-not
 
 The two named sides (everything else in the repo is the engine / measurement side, computed, not listed):
   GOLD side       - may read gold (the state, the frozen files, gold.json, gold_line): gold_source, gold_import,
-                    gold_layer, gold_publish, gold_wall, tf_gold_feature, gold_study_score, build_book (the mark only),
+                    gold_layer, gold_publish, gold_publish_task (its 5-minute launcher), gold_wall, tf_gold_feature,
+                    gold_study_score, build_book (the mark only),
                     publish_edition (imports gold_layer, last).
   PUBLISHED side  - may name the reader's edition: publish_edition (writes it), build_book, live_check, sync_v6,
                     edition_paths, gold_layer, gold_publish, gold_wall, and the folder-name tools rename_published_identifiers,
@@ -40,7 +41,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from edition_paths import REPO, PREGOLD, PUBLISHED, GOLD_JSON
 
-GOLD_SIDE = {"gold_source.py", "gold_import.py", "gold_layer.py", "gold_publish.py", "gold_wall.py", "tf_gold_feature.py",
+GOLD_SIDE = {"gold_source.py", "gold_import.py", "gold_layer.py", "gold_publish.py", "gold_publish_task.py", "gold_wall.py",
+             "tf_gold_feature.py",
              "gold_study_score.py", "build_book.py", "publish_edition.py",
              "edition_paths.py", "live_check.py"}
 PUBLISHED_SIDE = {"publish_edition.py", "build_book.py", "live_check.py", "sync_v6.py", "edition_paths.py", "gold_layer.py",
