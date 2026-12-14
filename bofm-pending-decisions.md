@@ -30,34 +30,6 @@ verses to change** across W121 and W315 together; the exact list is recomputed a
 
 **Recommendation: yes, with the 7 holds.** Answer "a85 yes" or "a85 no".
 
-### a86 — Ship SEAM_W252_OATH: keep the oath "as the Lord liveth, and as I live" on one line
-
-Logged 2026-12-14. Built at de73495. atu-method's count matches (3 verse-bands in 2 verses; only the break inside the oath
-moves). It follows the canon line that this oath "is one unit and stays on one line" (framework l.276).
-
-- **1 Ne 4:32.** Now: "… / as the Lord liveth, / and as I live, / even so that …" After: "… / as the Lord liveth, and as I
-  live, / even so that …"
-- **1 Ne 3:15.** In the engine's own edition the oath joins its line ("As the Lord liveth, and as we live, we will not go
-  down unto our father in the wilderness"). Your frozen gold governs that verse on the site, so readers keep your lines.
-
-1 Ne 4 is still sealed in the gold study, so 4:32 becomes a blind test of this rule when you mark it.
-
-**Recommendation: yes.** Answer "a86 yes" or "a86 no".
-
-### a87 — When an old per-verse line fix disagrees with your newer ruling, which wins? (Alma 5:3)
-
-Logged 2026-12-14. Raised by atu-method's check of SEAM_W320 (your w320 (b): a phrase that interrupts a subject and its verb gets its own line).
-
-The edition keeps an older file of per-verse line fixes, `overrides.json`. Its line for Alma 5:3 keeps the whole opening together:
-- **overrides.json:** "I, Alma, having been consecrated by my father, Alma, to be a high priest over the church of God, he having power and authority from God to do these things,"
-- **Under w320 (b):** "I, Alma, / having been consecrated by my father, Alma, to be a high priest over the church of God, / he having power …"
-
-The switch reads your own override list (stan-overrides.json), not this older file. atu-method said not to settle the question inside a switch. Under m191, only your gold lines and your numbered rulings bind; per-verse fixes are evidence. Read that way, your ruling wins and the old fix gives way.
-
-When W320 ships, Alma 5:3 is held at its current lines until you answer.
-
-**Recommendation: the ruling wins.** Answer "a87 ruling" to let your newer ruling replace the old fix (Alma 5:3 goes "I, Alma, / having been consecrated …"). Answer "a87 override" to keep the old per-verse fixes ahead of newer rulings.
-
 ### a88 — Ship SEAM_W321: after "I know" / "I fear", a long "that"-clause opening with "if" or "because" gets its own line (6 verses)
 
 Logged 2026-12-14. Your ruling w321 (b). Built at 02f55c6. atu-method's measurement: ship.
@@ -91,12 +63,14 @@ already covers them.
 
 ### a89 — Ship SEAM_W320 and SEAM_W324: words that interrupt a subject and its verb get their own line
 
-Logged 2026-12-14. Your rulings w320 (b), w324 (b) and w325 (a). Built at 9f9e01d and 4d37e92. atu-method's three lenses
-(atomicity, over-merge, rule fidelity): W320 ship with holds; W324 ship with one hold.
-- **W320:** a phrase between a subject and its verb ("being …", "having …") gets its own line.
+Logged 2026-12-14; updated the same day for 1eca592. Your rulings w320 (b), w324 (b), w325 (a), and since then w326 (b)
+and w327 (b), all built at 1eca592. atu-method's lenses on 1eca592: ship with three holds (below).
+- **W320:** a phrase between a subject and its verb ("being …", "having …") gets its own line. A one-word pronoun subject
+  ("he") stays with that phrase rather than standing alone (w327 (b)).
 - **W324:** so does a describing relative ("who was the chief judge"). Two or more in a row share one line (w325 (a)).
-- **Reach:** W320 moves 52 verses, W324 about 18. Most are already pinned or held, so they keep their current lines.
-  About 17 W320 verses and 4 W324 verses change on the site; the exact list is recomputed at the publish.
+  Only a relative on the subject itself breaks off, not one tucked inside another (w326 (b)).
+- **Reach (atu-method, 1eca592):** 66 verses in the read-aloud band and 68 in the silent band; most are pinned or held and
+  keep their current lines. 24 verses on no list change on the site.
 
 Examples from verses on no list:
 - **Alma 3:22.** Now: "Now Alma himself being afflicted with a wound did not go up to battle …" After: "Now Alma himself /
@@ -110,14 +84,14 @@ Examples from verses on no list:
 
 **Held at their current lines** (they keep today's lines until a fix or your ruling):
 - Alma 2:30: "cried, saying:" would be a two-word line.
-- Mosiah 17:4: "And he / being concealed for many days / did write". Your w327 (b) (a lone pronoun rides with its aside)
-  is built at 1eca592 and reads only a one-word subject line, so "And he" keeps w320's layout. The hold stays unless you
-  release it.
 - Alma 19:31 and Alma 43:23: the parse is wrong there (lever 2).
-- Alma 5:3: waits on a87.
 
-**Released:** 2 Ne 6:8 (a relative inside another relative). Your w326 (b), built at 1eca592, breaks off only the relative
-on the subject's own head, so 2 Ne 6:8 now lays out as it does today and needs no hold.
+**Released, no longer held:**
+- 2 Ne 6:8 (a relative inside another relative): under w326 (b) it lays out as it does today.
+- Mosiah 17:4: "And he / being concealed for many days / did write". Your w327 (b) names this verse; "And he" is two words,
+  so w320's layout stands (atu-method's lens).
+- Alma 5:3: your a87 ("newer ruling wins") lets w320 (b) replace the old per-verse fix: "I, Alma, / having been
+  consecrated by my father, Alma, to be a high priest over the church of God, / he having power …".
 
 **Not yet done:** the test publish runs at ship. Two wiki readings these switches use are still in the wiki's audit: the
 bare-subject give-way and the group-name answer. If the audit reverses either, the fix lands before the publish.
@@ -153,38 +127,32 @@ Examples from verses on no list:
 
 **Recommendation: yes, with the holds.** Answer "a90 yes" or "a90 no".
 
-### a91 — Ship SEAM_W322: "and also X" gets its own line when it brings something new (answer after you rule w328)
+### a91 — Ship SEAM_W322: in "X, and also Y", Y gets its own line when both parts carry something of their own
 
-Logged 2026-12-14. Your ruling w322 (b). Built at 5ebbb7b and 6c983d9 (with SEAM_W322B's fixes). atu-method's lenses:
-both builds ship once w328 is ruled; it must come first, because two of the canon's examples (1 Ne 4:21, 1 Ne 15:14) are
-reconciled by whichever option you pick there.
-- **What it does:** in "X, and also Y", Y gets its own line when it carries something of its own (an of-phrase, a
-  "which …" clause); a short Y joins the line before. Not touched: "both … and also", a "yea, and also …" line, and an
-  "and also" inside an opening phrase or a subject.
-- **w328 decides which build ships:**
-  - **(b), the "and also" part alone decides:** about 33 verses change (36 in the silent band).
-  - **(a), both parts must carry something:** about 18 verses change (19 silent). Some current breaks are joined instead:
-    Mosiah 27:21 "for his son, / and also for those that were with him" and Alma 61:3 become one line each.
+Logged 2026-12-14; updated the same day for 1eca592. Your rulings w322 (b) and w328 (a), built at 1eca592 as one switch
+(the earlier sub-switches are folded in). atu-method's lens on 1eca592: ship.
+- **What it does:** in "X, and also Y", Y gets its own line when both X and Y carry something of their own (an of-phrase,
+  a "which …" clause); otherwise Y joins the line before. Not touched: "both … and also", a "yea, and also …" line, an
+  "and also" inside an opening phrase or a subject, and a part with no noun at its head (Hel 12:1 "how false, and also the
+  unsteadiness").
+- **Reach (atu-method, 1eca592):** 19 verses in the read-aloud band and 24 in the silent band; 5 and 9 of them on no list.
+- **Two current breaks are joined** on verses on no list: Mosiah 27:21 "that they might witness what the Lord had done for
+  his son, and also for those that were with him." and Alma 61:3 "yea, insomuch that they have risen up in rebellion
+  against me, and also those of my people who are freemen," each become one line (the first part is too light to stand).
 
-Examples from verses on no list:
-- **1 Ne 12:14 (b only).** Now: "Behold thy seed, and also the seed of thy brethren." After: "Behold thy seed, / and also
-  the seed of thy brethren."
-- **Alma 2:38 (b only).** Now: "and were devoured by those beasts and also the vultures of the air;" After: "and were
-  devoured by those beasts / and also the vultures of the air;"
-- **Helaman 4:21 (both builds, silent band).** Now: "Yea, they began to remember the prophecies of Alma, and also the
-  words of Mosiah;" After: "Yea, they began to remember the prophecies of Alma, / and also the words of Mosiah;"
+Examples from verses on no list (silent band):
+- **Helaman 4:21.** Now: "Yea, they began to remember the prophecies of Alma, and also the words of Mosiah;" After: "Yea,
+  they began to remember the prophecies of Alma, / and also the words of Mosiah;"
+- **Alma 28:5.** After: "Yea, the cry of widows mourning for their husbands, / and also of fathers mourning for their sons,"
+- **Mosiah 8:17.** After: "But a seer can know of things which are past, / and also of things which are to come,"
 
-**Held at their current lines:** 3 Ne 19:25, Alma 31:32 and Alma 18:35 (the parse may attach a word wrongly; lever 2).
-Under (a) they don't move anyway.
+**Read and passed:** two short new lines, Helaman 16:21 "and also servants unto them," and Ether 12:16 "and also those who
+were after." (about 8 syllables each).
 
-**Before the ship I re-read:** two short new lines, Helaman 16:21 "and also servants unto them," and Ether 12:16 "and also
-those who were after." (about 8 syllables each; they pass the rules).
+**Held at their current lines:** none needed: 3 Ne 19:25, Alma 31:32 and Alma 18:35 (a possible parse fault) don't move
+under w328 (a).
 
-**Not yet in:** a fix that lets W322 see a site when a separate clause follows (1 Ne 3:3's shape) is built and in checks;
-if it clears, its added verses join this ship and the counts above are updated here.
-
-**Recommendation: yes - after w328, ship the build that matches your ruling, with the holds.** Answer "a91 yes" or
-"a91 no".
+**Recommendation: yes.** Answer "a91 yes" or "a91 no".
 
 ---
 
