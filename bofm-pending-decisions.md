@@ -7,36 +7,6 @@ Next ID: **a92**.
 
 ## Open — Stan's to make
 
-### a83 — Ship SEAM_W115C: two addresses split into their members (2 Ne 33:13, Mosiah 2:40)
-
-Asked in chat 2026-12-14; logged here 2026-12-14. atu-method's two review lenses: ship (the address-member class, passed
-in round 3; atu-method's own test run passed, recorded in its ship list at 8eba6c3). Built at 4736b46. Test publish
-there: words identical in every book, anchor registry clean, 0 ruled cases failing. Nothing in Mosiah 18 changes.
-
-- **2 Ne 33:13.** Now: "And now, my beloved brethren, all those who are of the house of Israel, / and all ye ends of the
-  earth, …" After: "And now, my beloved brethren, / all those who are of the house of Israel, / and all ye ends of the
-  earth, …"
-- **Mosiah 2:40.** Now: "O, all ye old men, and also ye young men, and you little children who can understand my words, /
-  for I have spoken plainly…" After: "O, all ye old men, / and also ye young men, / and you little children who can
-  understand my words, / for I have spoken plainly…"
-
-**What the fix stopped:** 3 Ne 10:5 ("O ye people of the house of Israel, ye that dwell at Jerusalem") no longer moves.
-"ye that dwell at Jerusalem" renames the same people, so it is not a second person being addressed.
-
-**Recommendation: yes.** It can ride with a82 in one publish. Answer "a83 yes" or "a83 no".
-
-### a84 — Turn on SEAM_DENIED_LIST as a review list (moves no lines)
-
-Logged 2026-12-14. Built at 0ce4072. atu-method's check (a3d71bf): with the switch on, no verse changes, its calibration
-passed, and it listed 423 places in 212 verses for review.
-
-What it lists: a "because" or "that …" purpose clause at the end of a sentence, sitting inside a "not" or inside reported
-speech. An example is "I did **not** do it **because** I was afraid": does the "because" explain the doing or the not-doing?
-Joining such a clause to its line can change the meaning, so the switch never joins anything. It only lists these places
-for a reader to look at. The list stays private, because it names verses.
-
-**Recommendation: yes.** It changes nothing on the site, and the list feeds the reading queue. Answer "a84 yes" or "a84 no".
-
 ### a85 — Ship SEAM_W121: a long reported "that"-clause after a verb of saying gets its own line (61 verses; 7 held)
 
 Logged 2026-12-14. Built at 4756131. atu-method's two review lenses read every changed verse: ship with holds (atu-method
@@ -156,23 +126,27 @@ bare-subject give-way and the group-name answer. If the audit reverses either, t
 
 ### a90 — Ship SEAM_SPEECHFRAME_TREE: the speech-frame bar stops firing where the next line isn't what the frame says
 
-Logged 2026-12-14. Built at db1aeb0, a fix of the bar's own rule (no new ruling). atu-method's lens: ship with holds.
+Logged 2026-12-14; updated the same day. Built at db1aeb0 and narrowed at a13b9bc, a fix of the bar's own rule (no new
+ruling). atu-method's lens on a13b9bc: ship with two holds.
 - **What it fixes:** the bar keeps a verb of saying or knowing ("said", "know") on the same line as what it says. It read
   the line rather than the sentence, so it also fired where the next line is something else, e.g. "when he had said this /
-  he fell unto the earth" (Alma 18:42). Now it checks the sentence's structure.
-- **Reach:** atu-method counts 15 verses per band; most are pinned or held and keep their lines. Free verses that change:
-  2 Ne 29:9 and Alma 18:42 (the silent band). Three more are held, below.
+  he fell unto the earth" (Alma 18:42). Now it checks the sentence's structure. a13b9bc tightened that check: "you" after
+  "commanded" no longer counts as what the frame says, and a passive verb's "by …" phrase stays with it.
+- **Reach:** atu-method counts 21 verses in the read-aloud band and 22 in the silent band; most are pinned or held and keep
+  their lines. Free verses that change: 2 Ne 29:9 and Alma 18:24 (both bands); Alma 18:42, Alma 45:9 and Hel 8:10 (the
+  silent band). One more is a verse waiting on your blind retest, which keeps its current line on the site anyway. Two are
+  held, below. 3 Ne 11:28 no longer moves.
 
-Example from a verse on no list:
+Examples from verses on no list:
 - **2 Ne 29:9.** Now: "And because that I have spoken one word ye need not suppose that I cannot speak another; for my
   work is not yet finished;" After: "And because that I have spoken one word ye need not suppose that I cannot speak
   another; / for my work is not yet finished;"
+- **Alma 18:24.** After: "… with boldness, / and said unto him: / Believest …"
+- **Alma 45:9 (silent band).** After: "… shall not be made known, / even until the prophecy is fulfilled;"
 
 **Held at their current lines** (they keep today's lines until a fix lands):
 - Alma 22:35 "And now I, after having said this, / return again": a short after-clause should join (w288 (c)), and no
   line may end on a bare "I" (m117); the engine doesn't yet apply that on ordinary lines. Class fix owed.
-- 3 Ne 11:28 "And according as I have commanded you / thus shall ye baptize.": a short "as … thus" opening should join
-  (FW-KEEP-JD); the join detector misses "according as". Class fix owed.
 - 3 Ne 10:17 "And these things which testify of us, / are they not written …": the wiki reads this break as allowed (a
   topic set out first, then picked up by "they", as in Alma 17:37; w128 (i)). It stays held only until the wiki's own audit
   of that reading reports, then it is released and ships as the switch lays it out.
