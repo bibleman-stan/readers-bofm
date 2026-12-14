@@ -42,9 +42,8 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   - TF 1.1 waits on this design.
 - **SEAM_W320 and SEAM_W321** (both default off; 02f55c6). atu-method measures them on an export, and each ships only on
   Stan's typed OK.
-  - W320 open item, routed to atu-method: Mosiah 20:3 gets no W320 row, though it looks like shape (ii). It goes to lever 2
-    or to the shape (ii) reading, whichever atu-method rules.
-  - atu-method is also asked to confirm that w320 (b) amends w128 (ii) (BAR_ADDRESS_FIX2 (T)) at shape (ii).
+  - Mosiah 20:3 has no W320 row. atu-method put it on its lever-2 queue as a parse item; the wiki agrees it is shape (ii).
+  - The bare-topic give-way cites w128 (i) + m105. Closed in 092d847 (atu-nlp-wiki e0dec68).
 - **Gold-study back end: two files owed, formats to come** (atu-method 82a41d6,
   `2-evidence/gold-study-build-plan-2026-12-13.md`, "Back end"). Both go in the private gold-study folder's `backend/`.
   (1) `engine-<commit>.json`: the raw engine lines for each verse. One file per commit, never overwritten, written to a
