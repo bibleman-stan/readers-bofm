@@ -52,9 +52,13 @@ GATED = {"alma 60:13": "because they are slain", "mormon 9:31": "because of his 
 
 
 def apply_folder(folder):
+    """Join the gated verses. A gated verse whose clause already comes in joined (the engine's SEAM_DENIED_LIST reaches
+    2 Ne 24:29; Mormon 9:31's line comes out of the engine as gated) is left alone and named as upstream, so the ruling
+    runs in one place per verse; the step reads no engine switch and the engine reads no verse list (atu-method
+    2026-12-13: "one ruling runs in two places")"""
     sys.path.insert(0, str(REPO / "5-machinery/scripts"))
     from w218 import _verses
-    done = []
+    done, upstream = [], []
     for f in sorted(Path(folder).glob("*.txt")):
         book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
         L, nl, spans = _verses(f)
@@ -63,12 +67,16 @@ def apply_folder(folder):
             if key not in GATED:
                 continue
             assert GATED[key] in " ".join(L[i:e]).lower(), key
+            hit_ = False
             for n in range(e - 1, i, -1):
                 if L[n].lower().startswith(GATED[key]):
                     L[n - 1:n + 1] = [L[n - 1].rstrip() + " " + L[n].lstrip()]
                     done.append(key)
+                    hit_ = True
+            if not hit_:
+                upstream.append(key)
         f.write_bytes(nl.join(L).encode("utf-8"))
-    return sorted(done)
+    return sorted(done), sorted(set(upstream))
 
 
 def main(out_path):
@@ -102,6 +110,8 @@ def main(out_path):
 
 if __name__ == "__main__":
     if sys.argv[1] == "--apply-folder":
-        print(f"denied because clause joined: {len(apply_folder(sys.argv[2]))} verses")
+        done_, up_ = apply_folder(sys.argv[2])
+        print(f"denied because clause joined: {len(done_)} verses ({', '.join(done_)}); already joined upstream: "
+              f"{', '.join(up_) or 'none'}")
     else:
         main(sys.argv[1])

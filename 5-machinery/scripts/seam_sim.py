@@ -2509,6 +2509,14 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
                      and any((by[k].deprel or "") == "nmod:poss" for k in kids.get(int(lastw.id), []))):
         TITLE_NAME_REACH.add((CURRENT_VERSE, f"{lastw.form} / {w2[0].form}"))
         return "[grammar FW-SEAM-SC: restrictive apposition, w79] a title or noun is cut from the bare name that restricts it (the prophet / Samuel)"
+    # SEAM_W315 (default off; w315, audited atu-nlp-wiki 2745c73; fw l.44, atu-method e3cbc39): SEAM_TITLE_NAME's reversed
+    # order - a person's name directly followed by "the" + a bare noun ("God / the Father", Moroni 8:3; "Shule / the king";
+    # "Samuel / the Lamanite") is read by default as restrictive apposition and opens no S-c (w315_epithet)
+    if W315 and lastw.upos == "PROPN":
+        ep_ = w315_epithet(lastw, w2, by, kids)
+        if ep_ is not None:
+            W315_REACH.add((CURRENT_VERSE, CURRENT_BAND, f"{lastw.form} / the {ep_.form}"))
+            return "[grammar FW-SEAM-SC: restrictive apposition, w315] a name is cut from the bare epithet that restricts it (God / the Father)"
     # SEAM_INV_COP (framework l.60: never "separate an auxiliary or copula from its verb, even across the subject";
     # atu-method 2026-12-04 from 1 Ne 2:1 "and said unto him: Blessed / art thou Lehi"): a fronted predicate is not cut
     # from its inverted copula - the line ends on the predicate and the next opens on that predicate's own copula
@@ -5036,6 +5044,53 @@ def _w121_oc_first(t, gov, by, kids, i, rels=("ccomp",), marks=("that", "whether
 # keeps only part of the clause it claims to keep. Other seams of the span (outside the clause) are still taken first
 # (1 Ne 3:25)
 M122_WHOLE = os.environ.get("SEAM_M122_WHOLE", "0") == "1"
+
+
+# SEAM_DENIED_LIST (default off; FW-DENIED, w238 - atu-method's atomicity lens, 2026-12-13: "seam_sim has no FW-DENIED
+# handling"): FW-DENIED is a judgment, so this is a lister, not a decider. A trailing reason or purpose clause whose
+# governing verb is negated, or stands in a reported content (a ccomp, through its conjunct chain - "to suppose that God
+# saveth one child …, and the other must perish because …", Moroni 8:15), is logged for review. In the negation scope
+# (FW-DENIED's basis) m119 opens nothing there: the words stay together (FW-UNSURE, w244); the content scope is listed and
+# logged only, since its force may not exceed that basis (w65; atu-method 2026-12-13). Not built: the question scope - the tree gives no clean question signal
+# (subject-auxiliary inversion is also narrative inversion, "thus did they"), and the edition's "?" is punctuation
+DENIED_LIST = os.environ.get("SEAM_DENIED_LIST", "0") == "1"
+DENIED_LOG = set()      # (verse, band, reason / purpose, negation / content, the clause's first words)
+
+
+def denied_scope(g, by, kids):
+    """SEAM_DENIED_LIST: "negation" when the governing verb g carries a not / never, "content" when g (or the first
+    conjunct of its chain) is a ccomp - a reported content; else None."""
+    if any((by[k].form or "").lower() in ("not", "never") and (by[k].deprel or "").split(":")[0] == "advmod"
+           for k in kids.get(g, [])):
+        return "negation"
+    x, seen_ = g, set()
+    while (by[x].deprel or "").startswith("conj") and by[x].head and int(by[x].head) in by and x not in seen_:
+        seen_.add(x); x = int(by[x].head)
+    return "content" if (by[x].deprel or "").split(":")[0] == "ccomp" else None
+
+
+def m122_cataphoric(hh_, by_):
+    """SEAM_M122_WHOLE: the that-clause headed by hh_ restates a fronted "for this / that N" on its governing verb - an
+    appositive clause to a determined noun (fw l.178, w96: "for this cause, that …"), not m122's purpose class (atu-method's
+    two-lens verdict, 2026-12-13: Mormon 5:14 "and for this intent shall they go--that they may be persuaded"). The test is
+    the tree's: a "that" mark on hh_, and on hh_'s governor an obl NOUN before the clause with case "for" and a
+    demonstrative det."""
+    t_ = by_.get(hh_)
+    if t_ is None or not t_.head or int(t_.head) not in by_:
+        return False
+    kids_ = lambda j: [k for k, x in by_.items() if x.head and int(x.head) == j]
+    if not any((by_[k].form or "").lower() == "that" and (by_[k].deprel or "").split(":")[0] == "mark" for k in kids_(hh_)):
+        return False
+    g_ = int(t_.head)
+    for k in kids_(g_):
+        x = by_[k]
+        if k < hh_ and x.upos == "NOUN" and (x.deprel or "").split(":")[0] == "obl":
+            ks_ = kids_(k)
+            if any((by_[c].form or "").lower() == "for" and (by_[c].deprel or "") == "case" for c in ks_) \
+                    and any((by_[c].form or "").lower() in ("this", "that") and (by_[c].deprel or "").split(":")[0] == "det"
+                            for c in ks_):
+                return True
+    return False
 # SEAM_D3B_FRONT (atu-method 2026-12-04 on the D3 frame-edge report; framework l.104: "A trailing time or place phrase or
 # clause scores nothing under D3; only a fronted frame does"): D3b's frame must OPEN the second line (only connectives
 # before it), and the clause it frames must open on that line too (nothing of that clause but connectives before the
@@ -8659,6 +8714,25 @@ def score(v, a, o, b, tys, s, i):
     # and the infinitival purpose keep a21's join at ordinary seams. Behind SEAM_M119.
     join_openers = {"lest", "insomuch"} if (M119 and ow & {"because", "for"} and _m119_site(h, w2, by, kids)) \
         else {"because", "for", "lest", "insomuch"}
+    # SEAM_DENIED_LIST (FW-DENIED, w238): a trailing reason or purpose clause inside a negation's or a reported content's
+    # scope may be what the sentence denies - a judgment, so it is listed for review and m119 opens nothing there (the
+    # words stay together, FW-UNSURE)
+    if DENIED_LIST:
+        dn_kind_ = "reason" if ow & {"because", "for"} else (
+            "purpose" if "lest" in ow or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}) else None)
+        dn_scope_ = denied_scope(int(by[h].head), by, kids) \
+            if dn_kind_ and by[h].head and int(by[h].head) in by and int(by[h].head) < h else None
+        if dn_scope_:
+            DENIED_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", dn_kind_, dn_scope_,
+                            " ".join(x.form or "" for x in w2[:6])))
+            # only the negation scope suppresses (FW-DENIED's basis, "not … because X, but because Y"); a content scope is
+            # listed and logged alone - its force may not exceed that basis (w65; atu-method 2026-12-13). The basis is a
+            # subordinate "because": a "for" clause is coordinate, gives the speaker's ground for saying the negation, and
+            # never falls inside its scope (1 Ne 6:3 "I make not the full account ... / for I desire the room")
+            if dn_kind_ == "reason" and dn_scope_ == "negation" and "because" in ow \
+                    and not join_openers & {"because", "for"}:
+                join_openers = join_openers | {"because", "for"}
+                why.append(f"[FW-DENIED w238, listed] a reason clause in a {dn_scope_}'s scope: m119 opens nothing (review)")
     # SEAM_REASON_JD_INNER (class A21_INNER_SEAM): a seam INSIDE a finite reason clause - its for / because on the line
     # before - takes no a21 reason join; the seam scores as its own type. A purpose clause keeps its join (the that + may /
     # might, lest and infinitive tests below are untouched), and so does a for (NP) to infinitive or a nonfinite clause
@@ -10736,6 +10810,9 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
                     hh_, by_, _k_, sp_ = _unit_head(s, i)
                     last_ = max((j for j in range(sp_[hh_][0], sp_[hh_][1] + 1) if j in by_ and by_[j].upos != "PUNCT"
                                  and id(by_[j]) in v.off), default=None)
+                    if last_ is not None and m122_cataphoric(hh_, by_):
+                        M119_OUT["M122_WHOLE an appositive that-clause on 'for this N' (not counted whole)"] += 1
+                        last_ = None
                     if last_ is not None:
                         end_ = min(b, v.off[id(by_[last_])] + len(al(by_[last_].form or "")))
                         if end_ > piece[1]:
@@ -12870,6 +12947,14 @@ def _address_member_side(side, v):
         extra = [c for c in kids_.get(vk, []) if (by_[c].deprel or "").split(":")[0] in ("appos", "conj")]
         if not extra:
             continue                                   # a single address: l.76 holds
+        # an address right after a second-person pronoun that is an argument of the clause ("ascend up unto thee, my rock and
+        # mine everlasting God", 2 Ne 4:35) is in apposition to that pronoun - one addressee, so no multi-member address
+        # (atu-method's two-lens HOLD of 2026-12-13: w115 (c2) admits only members that are distinct addressees)
+        lo_ = min((j for j in sub_(vk) if by_[j].upos != "PUNCT"), default=vk)
+        pv_ = max((j for j in by_ if j < lo_ and by_[j].upos != "PUNCT"), default=None)
+        if pv_ is not None and by_[pv_].upos == "PRON" and (by_[pv_].form or "").lower() in ("thee", "you", "ye", "thou") \
+                and (by_[pv_].deprel or "").split(":")[0] in ("obj", "iobj", "obl", "nsubj"):
+            continue
         # one head, two modifiers: an adjective vocative whose only conjunct is a noun ("ye hardened and ye stiffnecked
         # people", Hel 13:29 - the parse hangs "people" as conj on "hardened") is ONE member, the adjective sharing the noun;
         # it is not split between "members" (atu-method's m190 answer, 2026-12-13; the ground is the grammar - m191)
@@ -12930,9 +13015,16 @@ def _np_address_side(side, v):
         return False
     n = heads[0]
     vocal = "o" in lead or "ye" in lead
-    if any(x.upos == "AUX" for x in rest) or any(x.upos == "VERB" and not (x is n and vocal) for x in rest):
-        return False
     kids_ = lambda j: [x for x in s if x.head and int(x.head) == j]
+    # a head the parse tags VERB passes after O / ye only when it takes no argument, clause or auxiliary of its own (a
+    # mis-tagged noun of address); a predicating verb after the address is a clause, not an address-only line: "O Lord,
+    # look upon me in pity," (Ether 3:3), "Behold, O God, they cry unto thee," (Alma 31:27), "O Lord, have mercy" (Alma
+    # 2:30) - atu-method's two-lens HOLD of 2026-12-13 (12 of 14 bands joined a clause seam or a two-verb pair)
+    clausal_ = n.upos == "VERB" and any((c.deprel or "").split(":")[0] in (
+        "nsubj", "csubj", "expl", "obj", "iobj", "obl", "ccomp", "xcomp", "advcl", "aux", "cop", "compound", "mark")
+        for c in kids_(int(n.id)))
+    if any(x.upos == "AUX" for x in rest) or any(x.upos == "VERB" and not (x is n and vocal and not clausal_) for x in rest):
+        return False
     if not vocal and not ((n.form or "").lower() in _G1_ADDR and any((c.form or "").lower() == "my" for c in kids_(int(n.id)))):
         return False
     # "O the wisdom of God", "O how great the holiness": an exclamation, not an address (as _address_like: 2 Ne 9:8)
@@ -13529,6 +13621,43 @@ COMPOUND_SUB = True   # l.59: "inasmuch / as" is a subordinator cut in two
 COMPOUND_FIRST = ("inasmuch", "insomuch", "forasmuch")
 TITLE_NAME = os.environ.get("SEAM_TITLE_NAME", "0") == "1"   # l.28: "the prophet / Samuel" is no seam
 TITLE_NAME_REACH = set()
+# SEAM_W315 (default off; w315, audited atu-nlp-wiki 2745c73; framework l.44, atu-method e3cbc39): "a person's name directly
+# followed by *the* + a bare noun with no further modifier (*God the Father*, *Christ the Son*, *Christ the Lord*, *Samuel the
+# Lamanite*, *Elijah the prophet*, *Shule the king*) is read as restrictive apposition and opens no S-c. The cue is form, not
+# commas. It is a default, not a classification" (Quirk §17.68 pp.1303-1304, §17.91 p.1319; CGEL §14.3 p.447; counter-pressure
+# held: Quirk p.1304 [4a]). Out of scope, unchanged: a modified designation (*Christ, the Son of God*; w297's *God, the Father of
+# ...*) and an indefinite (*a Lamanite*), under w143 (b)
+W315 = os.environ.get("SEAM_W315", "0") == "1"
+W315_REACH = set()        # (verse, band, "name / the noun"): every seam the reversed-order bar closed
+
+
+def w315_epithet(name, w2, by, kids):
+    """w315's form, read from the tree: the break falls right after the PROPN `name`, the next words are "the" + a NOUN / PROPN
+    adjacent to it (only punctuation between the name and "the"), "the" is that noun's det and its ONLY non-punctuation dependent
+    (a bare noun: no "of God", no adjective, no relative), and the noun is appos / flat on the name - or, UD's stacked apposition
+    (3 Ne 8:3 "the prophet Samuel, the Lamanite"), on the head the name itself is in apposition to. The noun, else None."""
+    ws = [x for x in w2 if x.upos != "PUNCT"]
+    if len(ws) < 2 or (ws[0].form or "").lower() != "the":
+        return None
+    det, n = ws[0], ws[1]
+    if not all(str(x.id).isdigit() for x in (name, det, n)):
+        return None
+    mi, di, ni = int(name.id), int(det.id), int(n.id)
+    if by.get(mi) is not name or by.get(di) is not det or by.get(ni) is not n:
+        return None
+    if n.upos not in ("NOUN", "PROPN") or ni != di + 1 or not det.head or int(det.head) != ni \
+            or (det.deprel or "").split(":")[0] != "det":
+        return None
+    if any(j in by and by[j].upos != "PUNCT" for j in range(mi + 1, di)):
+        return None
+    if any(by[k].upos != "PUNCT" and k != di for k in kids.get(ni, [])):
+        return None
+    if (n.deprel or "").split(":")[0] not in ("appos", "flat") or not n.head:
+        return None
+    h = int(n.head)
+    if h == mi or ((name.deprel or "").split(":")[0] == "appos" and name.head and int(name.head) == h):
+        return n
+    return None
 HEAVY_PAIR = True   # m127: a subject pair whose members each carry a clause may part
 HEAVY_PAIR_REACH = set()
 LEMMA_FIX = True   # malformed irregular-past lemmas ("dwelt" -> "dwele")
@@ -15212,7 +15341,8 @@ def calibrate_new(get):
         assert r_ and all(x[0] is not None and any("(w121 (b)" in w for w in x[2])
                           and any(w.startswith(CLAUSELEN_TAG) for w in x[2]) for x in r_), \
             f"calibration: SEAM_W121_CLAUSELEN - Ether 13:20 '/ that, if he would repent' carries its clause length ({r_})"
-        # MUST-NOT (atu-method 2026-12-06): Moroni 8:3 "unto God / the Father" - a cut inside a name's apposition, made when
+        # MUST-NOT (atu-method 2026-12-06; its rule is w315, SEAM_W315 - W121 is measured with it on): Moroni 8:3 "unto God / the
+        # Father" - a cut inside a name's apposition, made when
         # w121 (b)'s weight took "/ that he" as a forced split ahead of SEAM_OUTER_CONTENT's minimal-cut release
         for band_ in BANDS:
             lines_, sents_ = get("moroni", (8, 3))
@@ -15675,6 +15805,45 @@ def calibrate_new(get):
         assert not site_("mosiah", (8, 13), "for", "look"), "calibration: SEAM_M119_BECAUSE - Mosiah 8:13 'look / for' is a particle"
         assert not site_("mormon", (4, 15), "because", "angry"), \
             "calibration: SEAM_M119_BECAUSE - Mormon 4:15 'angry / because' (an adjective in a fronted absolute) is no m119 site"
+    # SEAM_DENIED_LIST (FW-DENIED, w238): must-find (negation scope, suppressed) 2 Ne 24:29 "Rejoice not thou, whole
+    # Palestina, / because the rod" - listed, and m119 opens nothing there; must-find (content scope, listed only) Moroni 8:15
+    # "and the other must perish / because he hath no baptism" - logged, its m119 break untouched; must-not 1 Ne 2:12 "And
+    # they did murmur / because they knew not" - a plain main clause (the "not" is the reason clause's own), not listed.
+    # Read as score() reads them, the whole verse one line, with M119_BECAUSE on
+    if DENIED_LIST and M119:
+        def dn_why(bk, cv, before):
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
+            vv = Verse([j_], sents_)
+            o = len(al(j_[:j_.index(before)]))
+            c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+            was_ = M119_BECAUSE
+            globals()["M119_BECAUSE"] = True
+            try:
+                return " ".join(score(vv, 0, o, len(al(j_)), *c[0])[2]) if c else "no seam"
+            finally:
+                globals()["M119_BECAUSE"] = was_
+                globals()["CURRENT_VERSE"] = None
+        DENIED_LOG.clear()
+        r_ = dn_why("2nephi", (24, 29), " because the rod of him")
+        assert "[FW-DENIED w238, listed]" in r_ and "join-default" in r_ \
+            and any(x[0] == "2nephi 24:29" and x[3] == "negation" for x in DENIED_LOG), \
+            f"calibration: SEAM_DENIED_LIST must-find - 2 Ne 24:29 '/ because the rod' is listed (negation) and joined ({r_})"
+        r_ = dn_why("moroni", (8, 15), " because he hath no baptism")
+        assert "[FW-DENIED" not in r_ and any(x[0] == "moroni 8:15" and x[3] == "content" for x in DENIED_LOG), \
+            f"calibration: SEAM_DENIED_LIST must-find - Moroni 8:15 is logged (content scope) and its break untouched " \
+            f"({r_}; {sorted(DENIED_LOG)})"
+        r_ = dn_why("1nephi", (2, 12), " because they knew not")
+        assert "[FW-DENIED" not in r_ and not any(x[0] == "1nephi 2:12" for x in DENIED_LOG), \
+            f"calibration: SEAM_DENIED_LIST must-not - 1 Ne 2:12 '/ because they knew not' is a main clause's reason ({r_})"
+        r_ = dn_why("1nephi", (6, 3), " for I desire the room")
+        assert "[FW-DENIED" not in r_, \
+            f"calibration: SEAM_DENIED_LIST must-not - 1 Ne 6:3 '/ for I desire the room' is a coordinate for-clause, the " \
+            f"speaker's ground, never inside 'mattereth not''s scope ({r_})"
+        DENIED_LOG.clear()
+        print("calibration: SEAM_DENIED_LIST passed - must-find 2 Ne 24:29 listed (negation) and joined; Moroni 8:15 listed "
+              "(content) with its break untouched; must-nots 1 Ne 2:12 not listed, 1 Ne 6:3's for-clause not suppressed")
     # SEAM_W115C (w115 (c2)): on the parse audit's adjudicated 2 Ne 33:13 (brethren vocative, ends NOUN conj>brethren with its
     # determiners, Farewell INTJ, 'come' advcl>Farewell; applied in memory), 'my beloved brethren, / all those …' splits
     if W115C:
@@ -15708,6 +15877,18 @@ def calibrate_new(get):
         r_ = [score(v_, 0, o, len(al(j_)), ty, s_, i_) for o, ty, s_, i_ in v_.cands if o == o_]
         globals()["CURRENT_VERSE"] = None
         assert all(x[0] is None for x in r_), f"calibration: SEAM_W115C - 1 Ne 8:4 'Laman and Lemuel, /' must stay barred ({r_})"
+        # must-not (atu-method's two-lens HOLD, 2026-12-13): 2 Ne 4:35 "unto thee, my rock / and mine everlasting God" - an
+        # address in apposition to the pronoun "thee" is one addressee, not a multi-member address; the seam stays barred
+        lines_, sents_ = get("2nephi", (4, 35))
+        j_ = " ".join(lines_)
+        globals()["CURRENT_VERSE"] = "2nephi 4:35"
+        v_ = Verse([j_], sents_)
+        a_ = len(al(j_[:j_.index("Behold, my voice shall")]))
+        o_ = len(al(j_[:j_.index("and mine everlasting God")]))
+        r_ = [score(v_, a_, o, len(al(j_)), ty, s_, i_) for o, ty, s_, i_ in v_.cands if o == o_]
+        globals()["CURRENT_VERSE"] = None
+        assert r_ and all(x[0] is None for x in r_), \
+            f"calibration: SEAM_W115C must-not - 2 Ne 4:35 'my rock, / and mine everlasting God' must stay barred ({r_})"
     # SEAM_W48_CLAUSE (atu-method 2026-12-05): Omni 1:26 takes '/ and continue', not '/ as an offering' (oral); Mosiah 2:21's
     # bare members under one modal stay one line (m37 (c)); FW-WT-PAIR's Mosiah 18:16 pair still splits (m107)
     if W48_CLAUSE:
@@ -16743,6 +16924,16 @@ def calibrate_new(get):
                 # SEAM_FRAME_JOIN v2 (gates sec. 31 (2)): the verse goes to review - its whole frame plus clause is past the
                 # bound (Jacob 5:75's because-frame) - so publish keeps its published, gated layout (review-held.txt)
                 continue
+            got_ = tuple(" ".join(x.split()[:3]) for x in out_)
+            if DENIED_LIST and got_ != starts_ and any(r[0] == ref_ for r in DENIED_LOG) \
+                    and any(got_ == tuple(x for x in starts_ if x != s_) for s_ in starts_
+                            if s_.split()[0].lower() in ("because", "for")):
+                # SEAM_DENIED_LIST (FW-DENIED, w238): the gate's layout is an engine layout (m191 / w314); a reason clause
+                # in a negation's or a reported content's scope is listed for review and joined (FW-UNSURE) - the lister's
+                # class effect ("Rejoice not thou, whole Palestina, / because the rod", 2 Ne 24:29), printed for the
+                # lenses. Any other change to the verse still fails
+                print(f"calibration note: SEAM_DENIED_LIST - {ref_} ({band_}) joins its listed reason clause (for review)")
+                continue
             assert tuple(" ".join(x.split()[:3]) for x in out_) == starts_, \
                 f"calibration: M119_SITE_REASON_JOIN must-not - {ref_} ({band_}) must keep its gated layout ({out_})"
         globals()["M119_SITE"] = True
@@ -17164,7 +17355,9 @@ def calibrate_new(get):
             # barred cut only with that switch off - SLOT_FILLED's own must-not, on == off above, holds either way)
             if (bk_, cv_) in (("1nephi", (15, 12)), ("alma", (44, 17))) \
                     or ((bk_, cv_) == ("helaman", (9, 16)) and not SPEECHFRAME_PURPOSE):
-                assert all(x[0] is None for x in off_), \
+                # under SEAM_W121 a verb of saying's that-clause (say, command: w313 (2) (b), fw l.122) is weighed by w121 (b)
+                # instead - its heavy join-default keeps the short clause joined
+                assert all(x[0] is None or (W121 and any("(w121 (b)" in w for w in x[1])) for x in off_), \
                     f"calibration: SEAM_SLOT_FILLED (b) must-not - {bk_} {cv_} '/ {at_}' is a barred cut ({off_})"
         print("calibration: SEAM_SLOT_FILLED - must-find 1 Ne 10:9 (S-b); (b) Hel 9:15, Jarom 1:9, Omni 1:6, Hel 5:9 licensed "
               "both bands (speech-frame barred switch-off); must-not 1 Ne 10:9's first clause, Alma 36:30, the 15 one-clause "
@@ -17650,6 +17843,10 @@ def calibrate_new(get):
                 ("1nephi", (7, 11), "and also that we should obtain", "coordinated", False),   # S-b, coordinated complements
                 ("mosiah", (19, 22), "and that the Lamanites had granted", "coordinated", False)):
             off_, on_ = bcf_at(bk, cv, before, False), bcf_at(bk, cv, before, True)
+            if W121 and all(x[1][0] is not None and any("(w121 (b)" in w for w in x[1][2]) for x in off_ + on_):
+                # w313 (2)(b): promise is a verb of saying, so Mosiah 23:36's content clause after it is weighed at its
+                # "that" by w121 (b) before the complement bar is reached - with SEAM_W121 on the bar does not name this seam
+                continue
             assert all(x[1][0] is None and comp_ in x[1][2][0] for x in off_), \
                 f"calibration: SEAM_BAR_COMP_FIX - {bk} {cv} '/ {before}': without the switch the complement-cut bar must be " \
                 f"named here (the refuted misfire) ({off_})"
@@ -18183,7 +18380,10 @@ def calibrate_new(get):
         globals()["CURRENT_VERSE"] = "1nephi 15:12"
         r2_ = [score(vb_, 0, o, len(al(jb_)), ty, s_, i_) for o, ty, s_, i_ in vb_.cands if o == o2_]
         globals()["CURRENT_VERSE"] = None
-        assert r2_ and all(x[0] is None and not any(W172_TAG in w for w in x[2]) for x in r2_), \
+        # (SEAM_W121 on: w313 (2)(b) weighs the say-content clause at its "that" (w121 (b)) instead of the frame bar - the same
+        # class effect as SLOT_FILLED's 1 Ne 15:12; the seam must still be no as-if seam)
+        assert r2_ and all((x[0] is None or (W121 and any("(w121 (b)" in w for w in x[2])))
+                           and not any(W172_TAG in w for w in x[2]) for x in r2_), \
             f"calibration: SEAM_W172 must-not - the seam after the as-if clause, 'present, / that the house', is no as-if seam and stays barred ({r2_})"
         n_spec_ = list(b_spec_); n_spec_[4] = ("present", "ADJ", "advcl", 6)
         lc_, sc_ = w170_long("1nephi", (15, 12), "you", n_spec_, "unto you,", "unto you as if ye were present,", None, build_only=True)
@@ -18911,6 +19111,16 @@ def calibrate_new(get):
         assert "lest they should pursue us and destroy us." in out_, f"calibration: SEAM_M122_WHOLE 1 Ne 4:36 ({out_})"
         for bk, cv in (("mosiah", (18, 32)), ("1nephi", (3, 25))):
             assert mw_run(bk, cv, True) == mw_run(bk, cv, False), f"calibration: SEAM_M122_WHOLE must leave {bk} {cv}"
+        # must-not (atu-method's two-lens verdict, 2026-12-13): Mormon 5:14's "for this intent shall they go--that they may
+        # be persuaded" is an appositive clause to "this intent" (fw l.178, w96), not a purpose clause - laid out as without
+        # the switch; must-find of the test: the clause is read as cataphoric, and 1 Ne 4:36's "lest" clause is not
+        assert mw_run("mormon", (5, 14), True) == mw_run("mormon", (5, 14), False), \
+            "calibration: SEAM_M122_WHOLE must leave Mormon 5:14 (an appositive that-clause, not purpose)"
+        for bk, cv, form, want in (("mormon", (5, 14), "persuaded", True), ("1nephi", (4, 36), "pursue", False)):
+            s0_ = next(s_ for s_ in get(bk, cv)[1] if any(x.form == form for x in s_))
+            b0_ = {int(x.id): x for x in s0_ if str(x.id).isdigit()}
+            k0_ = next(k for k, x in b0_.items() if x.form == form)
+            assert m122_cataphoric(k0_, b0_) == want, f"calibration: SEAM_M122_WHOLE - {bk} {cv} '{form}' cataphoric = {want}"
         globals()["CURRENT_VERSE"] = None
     # SEAM_V2_SHARED (atu-method cleared 2026-12-04): a shared clause-level advcl is not the first verb's own - Mosiah 28:6
     # "went and inquired of the Lord" joins; with CONJ_CLAUSE, Alma 19:5 "go in and see my husband" joins
@@ -19191,6 +19401,17 @@ def calibrate_new(get):
         if G1_NP:
             assert "never stands alone" not in g1_why("moroni", (8, 30), "Farewell, my son", " until I shall write"), \
                 "calibration: SEAM_G1_NP must not read Moroni 8:30 'Farewell, my son, /' as an address-only line"
+            # must-find: an address-only line the parse does not label vocative (2 Ne 26:23); must-nots (atu-method's
+            # two-lens HOLD, 2026-12-13): a clause after the address is no address-only line, so the switch never joins
+            # its clause seam or two-verb pair (Ether 3:3, Alma 31:27, Alma 2:30, Jacob 6:11)
+            assert "never stands alone" in g1_why("2nephi", (26, 23), "For behold, my beloved brethren", " I say unto you"), \
+                "calibration: SEAM_G1_NP must read 2 Ne 26:23 'For behold, my beloved brethren, /' as an address-only line"
+            for bk, cv, start, before in (("ether", (3, 3), "O Lord, look upon me", " and turn away thine anger"),
+                                          ("alma", (31, 27), "Behold, O God, they cry unto thee,", " and yet their hearts"),
+                                          ("alma", (2, 30), "O Lord, have mercy", " and spare my life"),
+                                          ("jacob", (6, 11), "O then, my beloved brethren, repent ye", " and enter in")):
+                assert "never stands alone" not in g1_why(bk, cv, start, before), \
+                    f"calibration: SEAM_G1_NP must not read {bk} {cv} '{start} …, /' as an address-only line"
         # the input's own lone lines join the clause they open: 2 Ne 11:3 "Nevertheless," and Ether 12:29 "O Lord,"
         for bk, cv, lone in (("2nephi", (11, 3), "Nevertheless,"), ("ether", (12, 29), "O Lord,")):
             globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
@@ -19538,10 +19759,11 @@ def calibrate_new(get):
             # bar is asserted on the verse's frozen pre-fold tree (atu-method's ruling, 2026-12-05), the live verse logged
             with (calib_on_fixture(bk, cv) if (bk, cv) == ("alma", (60, 12)) else contextlib.nullcontext()):
                 r_ = sa_why(bk, cv, before)
-            # under SEAM_W121 (w121 (b)) a first-person performative frame with no change of mood is weighed under the
-            # indirect-speech join-default, not barred (Alma 60:12, 3 Ne 19:36 'I say unto you, / there are'); SEAM_W115A adds
-            # no weight of its own (one join-default per seam, atu-method 8bb5a55), so under it alone the bar stands
-            want_ = ("join-default:" if W121 and "saying" not in before else "speech frame")
+            # SEAM_W121 as rebuilt under w313 (3f5271b) weighs a saying verb's content only at the content clause's own that /
+            # whether, so these unmarked contents ('I say unto you, / there are') keep the bar with it on too - the earlier
+            # build's join-default here is withdrawn; SEAM_W115A adds no weight of its own (one join-default per seam,
+            # atu-method 8bb5a55), so under it alone the bar stands
+            want_ = "speech frame"
             assert (want_ in r_ if "saying" not in before else not r_.startswith("S-")), \
                 f"calibration: SEAM_SPEECH_ADJ must keep the speech-frame bar at {bk} {cv} ({r_})"
             if (bk, cv) == ("alma", (60, 12)):
@@ -19590,7 +19812,42 @@ def calibrate_new(get):
         vv_ = Verse([j_], sents_)
         o_ = len(al(j_[:j_.index("Samuel") + len("Samuel")]))
         assert not [ty for oo, ty, s_, i_ in vv_.cands if oo == o_ and "S-f" in ty], \
-            "calibration: SEAM_TITLE_NAME - no far-edge S-f after 3 Ne 8:3's 'the prophet Samuel' (the S-c of the contentful 'the Lamanite' stays)"
+            "calibration: SEAM_TITLE_NAME - no far-edge S-f after 3 Ne 8:3's 'the prophet Samuel'"
+    # SEAM_W315 (w315): the reversed order opens no S-c - must-find Moroni 8:3 "unto God / the Father" (and its line in both
+    # bands), Ether 7:19 "Shule / the king", 3 Ne 25:5 "Elijah / the prophet", and 3 Ne 8:3's stacked "Samuel, / the
+    # Lamanite"; must-not Mormon 5:14 "the Christ, / the Son of the living God" (a modified designation) keeps its handling
+    if W315:
+        def w315_why(bk, cv, before):
+            globals()["CURRENT_VERSE"] = None
+            lines_, sents_ = get(bk, cv)
+            j_ = " ".join(lines_)
+            vv = Verse([j_], sents_)
+            o = len(al(j_[:j_.index(before)]))
+            c = [(ty, s_, i_) for oo, ty, s_, i_ in vv.cands if oo == o]
+            return " ".join(score(vv, 0, o, len(al(j_)), *c[0])[2]) if c else "no seam"
+        for bk, cv, before in (("moroni", (8, 3), " the Father in the name"), ("ether", (7, 19), " the king, and the people"),
+                               ("3nephi", (25, 5), " the prophet before the coming"), ("3nephi", (8, 3), " the Lamanite")):
+            r_ = w315_why(bk, cv, before)
+            assert r_ == "no seam" or "w315" in r_, f"calibration: SEAM_W315 must close {bk} {cv} '/{before}' ({r_})"
+        globals()["W315"] = False
+        try:
+            off_ = w315_why("mormon", (5, 14), " the Son of the living God")
+        finally:
+            globals()["W315"] = True
+        on_ = w315_why("mormon", (5, 14), " the Son of the living God")
+        assert on_ == off_ and "w315" not in on_, f"calibration: SEAM_W315 must leave Mormon 5:14 (on: {on_}; off: {off_})"
+        for band_ in BANDS:
+            lines_, sents_ = get("moroni", (8, 3))
+            globals()["CURRENT_VERSE"] = "moroni 8:3"; globals()["CURRENT_BAND"] = band_
+            try:
+                out_ = simulate(lines_, sents_, band_)
+            finally:
+                globals()["CURRENT_VERSE"] = None
+            out_ = [x.strip() for x in (out_[0] if isinstance(out_, tuple) else out_)]
+            assert any("unto God the Father" in x for x in out_), f"calibration: SEAM_W315 - Moroni 8:3 ({band_}) ({out_})"
+        W315_REACH.clear()
+        print("calibration: SEAM_W315 passed - Moroni 8:3, Ether 7:19, 3 Ne 25:5, 3 Ne 8:3 (stacked) closed; Mormon 5:14 as "
+              "without it; Moroni 8:3 keeps 'unto God the Father' on one line, both bands")
     # SEAM_M119 R1-R5 (atu-method's verdict on M119 + M123, 2026-12-04), oral band: no line may OPEN on a must-not phrase,
     # and a line must open on each must phrase
     if M119:
@@ -21576,6 +21833,19 @@ def calibrate_fj_nonclausal_piece(get):
             # (the silent band's lower pressure keeps the line whole either way; the read-aloud band is the live layout test)
             assert band != "oral" or any(x.endswith("with an oath,") for x in off_), \
                 f"calibration: {who} - 3 Ne 3:8 ({band}) splits at 'with an oath, /' with the switch off (the test is live) ({off_})"
+            if W121 and on_ != v5_:
+                # SEAM_W121 (w313 (2)(b)): "swear" is a verb of saying, so its long content clause may release at its own
+                # "that" - the v5 lines are engine lines (m191 / w314); the only change allowed is that one split
+                sp_ = "but if ye will not do this, I swear unto you with an oath,"
+                rj_ = [x for x in on_]
+                k_ = next((n for n, x in enumerate(rj_) if x == sp_), None)
+                assert k_ is not None and k_ + 1 < len(rj_) and rj_[k_ + 1].startswith("that on the morrow") \
+                    and rj_[:k_] + [rj_[k_] + " " + rj_[k_ + 1]] + rj_[k_ + 2:] == v5_, \
+                    f"calibration: {who} must-find - 3 Ne 3:8 ({band}) under SEAM_W121 differs from v5 only at '/ that on the " \
+                    f"morrow' ({on_} / v5 {v5_})"
+                print(f"calibration note: SEAM_W121 - 3 Ne 3:8 ({band}) releases 'swear … with an oath, / that on the morrow' "
+                      f"(w313 (2)(b), the class effect, for the two-lens audit)")
+                continue
             assert on_ == v5_, \
                 f"calibration: {who} must-find - 3 Ne 3:8 ({band}): the whole verse equals its v5 lines ({on_} / v5 {v5_})"
         for bk, cv, end, start, why in (
@@ -22773,7 +23043,10 @@ def calibrate_w187_this_much(get):
             # after its verb (the census' two "this" objects a dropped front test would reach)
             ("2nephi", (27, 15), "Read this,", "I pray thee.", False),
             ("1nephi", (20, 20), "utter to the end of the earth;", "say ye:", False)]
-    was_ = W187_THIS_MUCH_SPLIT
+    was_, w121_was_ = W187_THIS_MUCH_SPLIT, W121
+    # SEAM_W121 held off, as in calibrate_speechframe_purpose: the must-finds' "tell" / "say" frames are w313 (2)(b) saying
+    # verbs, whose content w121 (b) weighs before the bar this switch lifts is reached (SEAM_W121's ship condition, Open-Work)
+    globals()["W121"] = False
     key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
 
     def ask(bk, cv, lf, rt, band, on):
@@ -22865,6 +23138,7 @@ def calibrate_w187_this_much(get):
                                       f"({on_l} / {off_l})"
     finally:
         globals()["W187_THIS_MUCH_SPLIT"] = was_
+        globals()["W121"] = w121_was_
         globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
         globals()["CURRENT_BAND"] = None
     W187_THIS_MUCH_LOG.clear(); W187_NOT_LOG.clear()
@@ -23235,7 +23509,10 @@ def calibrate_speechframe_purpose(get):
             ("alma", (44, 17), "he commanded his people", "that they should fall"),
             ("1nephi", (15, 12), "Behold, I say unto you,", "that the house of Israel")]
     same = [("2nephi", (25, 3), "these things which I write,", "that they may know")]
-    was_ = SPEECHFRAME_PURPOSE
+    was_, w121_was_ = SPEECHFRAME_PURPOSE, W121
+    # SEAM_W121 is held off here: w313 (2)(b) weighs a saying verb's that-clause before the line trigger is reached, so with
+    # it on these seams never reach the mechanism under test (Hel 9:16 "declare"); SEAM_W121's own calibration covers that class
+    globals()["W121"] = False
     try:
         for band in BANDS:
             for bk, cv, lf, rt in finds:
@@ -23278,6 +23555,7 @@ def calibrate_speechframe_purpose(get):
                     f"branch, is licensed and untouched ({off_} / {on_}; {sorted(SPEECHFRAME_PURPOSE_LOG)})"
     finally:
         globals()["SPEECHFRAME_PURPOSE"] = was_
+        globals()["W121"] = w121_was_
         globals()["CURRENT_BAND"] = None
         globals()["CURRENT_VERSE"] = None
     SPEECHFRAME_PURPOSE_LOG.clear()
@@ -23316,7 +23594,10 @@ def calibrate_slot_reopen(get):
                ("helaman", (9, 15), "and only this much we know,", "we ran and came")]
     finds_a = [("alma", (6, 5), "that none were deprived"), ("alma", (62, 50), "that he had delivered them from death"),
                ("3nephi", (15, 23), "that I should not manifest"), ("3nephi", (17, 2), "that ye cannot understand")]
-    was_ = SLOT_REOPEN
+    was_, w121_was_ = SLOT_REOPEN, W121
+    # SEAM_W121 held off, as in calibrate_speechframe_purpose (the must-nots' "declare" / "commanded" frames are w313 (2)(b)
+    # saying verbs; SEAM_W121's own calibration covers that class)
+    globals()["W121"] = False
 
     def lay(bk, cv, band, on):
         globals()["SLOT_REOPEN"] = on
@@ -23373,6 +23654,7 @@ def calibrate_slot_reopen(get):
                     f"of the frame's head chain does not reopen ({off_} / {on_}; {sorted(SLOT_REOPEN_LOG)})"
     finally:
         globals()["SLOT_REOPEN"] = was_
+        globals()["W121"] = w121_was_
         globals()["CURRENT_BAND"] = None
         globals()["CURRENT_VERSE"] = None
     SLOT_REOPEN_LOG.clear()
@@ -24978,6 +25260,11 @@ def main():
         (out_dir / "m119-site.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_M119_SITE: the fixed tests changed {len(rows)} m119 verdicts in {len({r[0] for r in rows})} verses "
               f"(m119-site.txt)")
+    if DENIED_LIST:
+        rows = sorted({r for r in DENIED_LOG if r[0]}, key=str)
+        (out_dir / "denied-list.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_DENIED_LIST: {len(rows)} verse-band reason / purpose sites in a negation's or a reported content's "
+              f"scope listed for review in {len({r[0] for r in rows})} verses (denied-list.txt)")
     if REASON_JD:
         rows = sorted({r for r in REASON_JD_LOG if r[0]}, key=str)
         (out_dir / "reason-jd.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
