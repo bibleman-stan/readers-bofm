@@ -191,6 +191,13 @@ def awaits_gaps(marks, complete, n):
     return out
 
 
+def unmarked_lines(marks, complete, n):
+    """Lines of `marks` (breaks + 1) that carry no completeness mark ("y" or "n") in `complete`."""
+    nl = sum(1 for x in clean(marks, n).values() if x == "b") + 1
+    c = {str(k): x for k, x in (complete or {}).items()}
+    return sum(1 for j in range(nl) if c.get(str(j)) not in ("y", "n"))
+
+
 def verse_gaps(words, marks, awaits, eng):
     """Per gap of one verse: (stan 0/1, engine 0/1, kind), kind "u" unsure, "a" a break of this mark set at an awaits gap,
     "" otherwise."""
@@ -254,7 +261,7 @@ def score_chapter(S, data, engine_lines, chapter, frozen, per_verse=False):
         if any((recs[r].get("mode") or "") != "blind" for r in refs):
             raise Refused("a test chapter has a verse not lined blind")
     vb_all, vf_all, per = [], [], {}
-    n_backfilled = 0
+    n_backfilled, n_unmarked = 0, [0, 0]
     for r in refs:
         if r not in engine_lines:
             raise Refused("a verse has no engine lines in the run")
@@ -270,6 +277,13 @@ def score_chapter(S, data, engine_lines, chapter, frozen, per_verse=False):
         # blindComplete indexes the blind lines, complete the final lines (revised, else blind)
         aw_b = awaits_gaps(blind, rec.get("blindComplete"), n)
         aw_f = awaits_gaps(rec.get("revised") or blind, rec.get("complete"), n)
+        # lines with no completeness mark (the page refuses a commit without one since atu-nlp-wiki 173fd5f; a dev verse
+        # committed before it may lack them): their gaps score as not awaits; a test chapter must have every blind line marked
+        ub_, uf_ = unmarked_lines(blind, rec.get("blindComplete"), n), unmarked_lines(rec.get("revised") or blind,
+                                                                                    rec.get("complete"), n)
+        if split == "test" and ub_:
+            raise Refused("a test verse has a line with no blind completeness mark")
+        n_unmarked[0] += ub_; n_unmarked[1] += uf_
         vb = verse_gaps(words, blind, aw_b, eng)
         vb_all.append(vb)
         vf_all.append(verse_gaps(words, gold[r] or {}, aw_f, eng))
@@ -281,6 +295,7 @@ def score_chapter(S, data, engine_lines, chapter, frozen, per_verse=False):
            "blind_complete": (f"backfilled ({n_backfilled} of {len(refs)} verses: committed before the lock; nothing shows "
                               f"whether an awaits mark changed after the reveal)") if n_backfilled else "locked at commit",
            "blind": tally(vb_all), "frozen": tally(vf_all), "awaits_filter": "none (w305 filter not built)"}
+    res["blind"]["n_unmarked_lines"], res["frozen"]["n_unmarked_lines"] = n_unmarked
     res["headline"] = {"statistic": HEADLINE, "kappa": res["blind"]["readings"]["as_marked"]["kappa"],
                        "beside": {"w305 join, unfiltered (filter not built)": "blind.readings.w305_join_unfiltered",
                                   "awaits excluded": "blind.readings.awaits_excluded"}}
@@ -404,6 +419,74 @@ def guard_exposure(run, chapter):
             "guard_log_sha256": sha256_bytes(gf.read_bytes())}
 
 
+def _route_probe_child(export, run, chapters):
+    """Runs in the ENGINE's interpreter (the export's seam_sim, the run's env). For each chapter [book slug, v5 file stem,
+    chapter]: lay every verse out (oral) as the run did, check it reproduces the run's file, then empty every verse-named
+    route - Stan's overrides (STAN_OV_VERSES), every *_HELD set / dict, the input guard's protections, the pins file - lay
+    out again, and count what moves. Prints one JSON line, counts only (atu-method's route probe, method lens 2026-12-13)."""
+    import contextlib, io
+    E = Path(export)
+    sys.path.insert(0, str(E / "5-machinery/scripts"))
+    sys.argv = ["seam_sim.py", "x"]          # import only; main() is not called
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        import seam_sim as ss
+    books, todo = {}, []
+    for slug, stem, ch in chapters:
+        if slug not in books:
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                pub, p = ss.sp.published(slug), ss.g.parse_book(slug)
+                ss.apply_a61(slug, p)
+            books[slug] = (pub, p)
+        for c_ in (sorted({cv[0] for cv in books[slug][0]}) if ch == "*" else [ch]):
+            todo.append((slug, stem, c_, sorted(cv for cv in books[slug][0] if cv[0] == c_)))
+
+    def lay(slug, vs):
+        pub, p = books[slug]
+        out = {}
+        for cv in vs:
+            ss.CURRENT_VERSE = ss.sp.VERSE_TAG = f"{slug} {cv[0]}:{cv[1]}"
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                o = ss.simulate(list(pub[cv]), p.get(cv, []), "oral")
+            out[cv] = [x.strip() for x in (o[0] if isinstance(o, tuple) else o)]
+        ss.CURRENT_VERSE = None
+        return out
+
+    def run_file(stem, ch):
+        f = next(iter(Path(run).glob(f"*-{stem}-2020-sb-v5.txt")))
+        out, cur = {}, None
+        for ln in f.read_text(encoding="utf-8").splitlines():
+            s = ln.strip()
+            if REF_LINE.match(s):
+                c, v = map(int, s.split(":")); cur = (c, v) if c == ch else None
+                if cur:
+                    out[cur] = []
+            elif s and cur:
+                out[cur].append(s)
+        return out
+    A = {(slug, ch): lay(slug, vs) for slug, stem, ch, vs in todo}
+    named = 0
+    ss.STAN_OV_VERSES = type(ss.STAN_OV_VERSES)()
+    for n, x in list(vars(ss).items()):
+        if n.endswith("_HELD") and isinstance(x, (set, dict)):
+            named += 1; x.clear()
+    prot = ss._guard_protections()
+    for k in prot:
+        prot[k] = set()
+    td = tempfile.mkdtemp()
+    pf = Path(td) / "final-pins.json"; pf.write_text('{"pins": {}}', encoding="utf-8")
+    ss._PINS_FILE = pf
+    B = {(slug, ch): lay(slug, vs) for slug, stem, ch, vs in todo}
+    cut = lambda L: {sum(len(x.replace(" ", "")) for x in L[:i + 1]) for i in range(len(L) - 1)}
+    res = {}
+    for slug, stem, ch, vs in todo:
+        a, b, rf = A[(slug, ch)], B[(slug, ch)], run_file(stem, ch)
+        ch_ = [cv for cv in vs if a[cv] != b[cv]]
+        res[f"{slug} {ch}"] = {"n_verses": len(vs), "reproduce_run": sum(1 for cv in vs if a[cv] == rf.get(cv)),
+                               "verses_changed": len(ch_), "breaks_moved": sum(len(cut(a[cv]) ^ cut(b[cv])) for cv in ch_),
+                               "held_names_emptied": named}
+    print("ROUTE-PROBE " + json.dumps(res, sort_keys=True))
+
+
 def safe_out(gold, chapter, commit, holds):
     if holds not in ("on", "off"):
         raise Refused("--holds must be on or off")
@@ -417,23 +500,121 @@ def safe_out(gold, chapter, commit, holds):
 
 
 def write_excl(path, text):
-    """Create the file exclusively: an existing (chapter, commit, holds) score is refused, never replaced."""
+    """Atomic and exclusive: the whole text goes to a temporary file in the same folder, which is then hard-linked to the
+    final name (os.link fails if the name exists) - a partial file never appears under the final name, and an existing
+    (chapter, commit, holds) score is refused, never replaced. The temporary file is removed either way."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0))
-    except FileExistsError:
-        raise Refused("a score for this chapter, commit and holds setting already exists (w304 (1)(a): scored once)")
-    ok = False
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".tmp-score-")
     try:
         with os.fdopen(fd, "wb") as f:
             f.write(text.encode("utf-8"))
-        ok = True
+            f.flush(); os.fsync(f.fileno())
+        try:
+            os.link(tmp, path)
+        except FileExistsError:
+            raise Refused("a score for this chapter, commit and holds setting already exists (w304 (1)(a): scored once)")
     finally:
-        if not ok:
-            try:
-                path.unlink()
-            except OSError:
-                pass
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+
+
+def load_env(run, repo, commit):
+    """The run's env file, <export>/_runs/<run>.env.json, written by atu-method's runner: its "run" must name the run
+    folder; a SEAM_ / BOFM_ / A1_ value that differs from the commit's shipped flag is refused (as publish refuses
+    edition_flags.overrides()); a holds or pins switch the scorer does not know is refused. --holds is DERIVED: no holds-off
+    switch exists at the engine commits scored so far, so "on" unless one is named (then refused until it is known)."""
+    run = Path(run).resolve()
+    name = run.parent.name
+    ef = run.parents[1] / f"{name}.env.json"
+    if not ef.exists():
+        raise Refused("the run has no <run>.env.json beside it")
+    env = json.loads(ef.read_text(encoding="utf-8"))
+    shipped = json.loads(subprocess.run(["git", "-C", repo, "show", f"{commit}:5-machinery/scripts/edition-flags.json"],
+                                        capture_output=True, check=True).stdout.decode("utf-8")).get("flags", {})
+    holds = env_check(env, name, shipped)
+    log = run.parents[1] / f"{name}.log"
+    if not log.exists():
+        raise Refused("the run has no <run>.log beside it")
+    return env, ef, log, holds
+
+
+def env_check(env, name, shipped):
+    """load_env's tests on the parsed env file; returns the derived holds setting."""
+    if env.get("run") != name:
+        raise Refused("the env file names a different run")
+    flags = env.get("flags") or {}
+    if any(not k.startswith(("SEAM_", "BOFM_", "A1_")) for k in flags):
+        raise Refused("the env file holds a flag outside SEAM_ / BOFM_ / A1_")
+    if any(k in shipped and str(v) != str(shipped[k]) for k, v in flags.items()):
+        raise Refused("the run's env overrides a shipped flag")
+    if any(("HOLD" in k or "PIN" in k) for k in flags):
+        raise Refused("the env names a holds / pins switch the scorer does not know")
+    return "on"
+
+
+def route_check(res, key):
+    """The route probe's result, calibrated: every probed chapter must reproduce the run's own lines (the probe IS the run,
+    routes in place), and some chapter must move when every verse-named route is emptied (the emptying acts: the
+    must-find); the target's counts then give the status - 0 verses changed is "unheld in practice"."""
+    if key not in res:
+        raise Refused("the route probe did not lay out the chapter")
+    if any(v["reproduce_run"] != v["n_verses"] for v in res.values()):
+        raise Refused("route probe calibration: the probe does not reproduce the run's lines")
+    if not any(v["verses_changed"] for v in res.values()):
+        raise Refused("route probe calibration: no probed chapter moves with every verse-named route emptied (must-find)")
+    t = res[key]
+    rp = {"chapter_verses": t["n_verses"], "verses_changed": t["verses_changed"], "breaks_moved": t["breaks_moved"],
+          "chapters_probed": len(res), "chapters_moving": sum(1 for v in res.values() if v["verses_changed"]),
+          "held_names_emptied": t["held_names_emptied"]}
+    status = ("unheld in practice (route probe: 0 of {0} verses change, 0 breaks move with every verse-named route "
+              "emptied)".format(t["n_verses"]) if not t["verses_changed"] else
+              "provisional (route probe: {0} of {1} verses change, {2} breaks move with every verse-named route emptied)"
+              .format(t["verses_changed"], t["n_verses"], t["breaks_moved"]))
+    return rp, status
+
+
+def route_probe(export, run, chapter, env, engine_python, atu):
+    """Run _route_probe_child in the engine's interpreter under the run's env (flags and python env from the env file,
+    every other SEAM_ / BOFM_ / A1_ / DUMP_ variable removed): the target's whole book, plus 1 Nephi when the book differs."""
+    book, ch = chapter.rsplit(" ", 1)
+    stem, slug = BOOK[book]
+    chs = [[slug, stem, "*"]] + ([["1nephi", "1_nephi", "*"]] if slug != "1nephi" else [])
+    e = {k: v for k, v in os.environ.items() if not k.startswith(("SEAM_", "BOFM_", "A1_", "DUMP_"))}
+    e.update({k: str(v) for k, v in (env.get("python_env") or {}).items()})
+    e.update({k: str(v) for k, v in (env.get("flags") or {}).items()})
+    e["PYTHONPATH"] = atu
+    r = subprocess.run([engine_python, "-B", "-s", "-P", str(Path(__file__).resolve()), "--route-probe-child", str(export),
+                        str(run), json.dumps(chs)], env=e, capture_output=True, text=True, encoding="utf-8")
+    line = [l for l in r.stdout.splitlines() if l.startswith("ROUTE-PROBE ")]
+    if r.returncode or not line:
+        raise Refused(f"the route probe failed (exit {r.returncode})")
+    return route_check(json.loads(line[-1][len("ROUTE-PROBE "):]), f"{slug} {int(ch)}")
+
+
+def w304_role(out, split, holds):
+    """One w304 score per test chapter: the first holds-on score of a test chapter is the w304 score; a later engine's is a
+    paired comparison against the same v1; a holds-off score is a recompute. Dev chapters are not w304 scores."""
+    if split != "test":
+        return False, "dev"
+    if holds != "on":
+        return False, "holds-off recompute"
+    if any(f.name.endswith("-holds-on.json") for f in out.parent.glob("*.json")) if out.parent.exists() else False:
+        return False, "comparison (a later engine against the same v1)"
+    return True, "w304 (the chapter's one score)"
+
+
+def calib_named_verses(repo, commit, chapter):
+    """In-sample diagnostic (w314 (3)): how many of the chapter's verses seam_sim's source names at the commit (as
+    "slug", (c, v) / "slug c:v" / "Book c:v"). A count, approximate by construction."""
+    book, ch = chapter.rsplit(" ", 1)
+    src = subprocess.run(["git", "-C", repo, "show", f"{commit}:5-machinery/scripts/seam_sim.py"], capture_output=True,
+                         check=True).stdout.decode("utf-8")
+    slug = BOOK[book][1]
+    pats = [rf'"{re.escape(slug)}",\s*\({ch},\s*(\d+)\)', rf"\b{re.escape(slug)} {ch}:(\d+)",
+            rf"\b{re.escape(book)} {ch}:(\d+)"]
+    return len({int(m) for p_ in pats for m in re.findall(p_, src)})
 
 
 # ---- calibration ------------------------------------------------------------------------------------------------------
@@ -454,11 +635,16 @@ def calibrate():
     data = {r: {"ref": r, "words": list(words)} for r in stan}
     S = {"split": {"T 1": "test", "D 1": "dev"}, "clockOffset": 0}
 
+    def filled(g, given):          # every line marked complete ("y") unless given says otherwise
+        d = {str(j): "y" for j in range(len(g) + 1)}
+        d.update(given or {})
+        return d
+
     def frozen_of(blind, gold=None, complete=None, bcomplete=None, **extra):
         return {"chapter": "T 1", "version": 1, "pass": 1,
                 "records": {r: {"committed": True, "mode": "blind", "opened": 1765667134000 + i,
-                                "blind": {str(k): "b" for k in g}, "complete": dict(complete or {}),
-                                "blindComplete": dict(bcomplete if bcomplete is not None else (complete or {}))}
+                                "blind": {str(k): "b" for k in g}, "complete": filled(g, complete),
+                                "blindComplete": filled(g, bcomplete if bcomplete is not None else complete)}
                             for i, (r, g) in enumerate(blind.items())},
                 "gold": {r: {str(k): "b" for k in g} for r, g in (gold or blind).items()}, **extra}
     F = frozen_of(stan)
@@ -551,7 +737,7 @@ def calibrate():
     # out-of-range and gap-0 keys are ignored
     F_o = json.loads(json.dumps(F))
     for rec in F_o["records"].values():
-        rec["blind"].update({"0": "b", "30": "b", "99": "u", "x": "b"}); rec["blindComplete"] = {"7": "n"}
+        rec["blind"].update({"0": "b", "30": "b", "99": "u", "x": "b"}); rec["blindComplete"]["7"] = "n"
     r7 = score_chapter(S, data, same, "T 1", F_o)["blind"]
     ok.append(("gap 0 and out-of-range keys are ignored", hd({"blind": r7})["kappa"] == 1.0 and r7["n_unsure"] == 0
                and r7["n_awaits"] == 0))
@@ -585,6 +771,20 @@ def calibrate():
     rd_ = score_chapter(S, {r.replace("T 1", "D 1"): {**v, "ref": r.replace("T 1", "D 1")} for r, v in data.items()},
                         {r.replace("T 1", "D 1"): v for r, v in same.items()}, "D 1", Fd)
     ok.append(("a dev chapter's correct-mode verses are scored and counted", rd_["n_correct_mode_verses"] == 40))
+    # unmarked lines: a dev verse's line with no blind completeness mark is counted and scores as not awaits; a test
+    # chapter's is refused
+    Fdu = json.loads(json.dumps(Fd))
+    for rec in Fdu["records"].values():
+        rec["blindComplete"].pop("0", None)
+    rdu_ = score_chapter(S, {r.replace("T 1", "D 1"): {**v, "ref": r.replace("T 1", "D 1")} for r, v in data.items()},
+                         {r.replace("T 1", "D 1"): v for r, v in same.items()}, "D 1", Fdu)
+    F_un = json.loads(json.dumps(F)); next(iter(F_un["records"].values()))["blindComplete"].pop("0")
+    try:
+        score_chapter(S, data, same, "T 1", F_un); un_refused = False
+    except Refused:
+        un_refused = True
+    ok.append(("unmarked lines: counted on a dev chapter (not awaits), refused on a test chapter",
+               rdu_["blind"]["n_unmarked_lines"] == 40 and rdu_["blind"]["n_awaits"] == 0 and un_refused))
     # the opening time is the earliest record's
     ok.append(("the opening time is the earliest verse record's",
                opened_of(F, list(stan)) == datetime.fromtimestamp(1765667134, tz=timezone.utc)))
@@ -629,6 +829,46 @@ def calibrate():
         gx = guard_exposure(Path(td) / "oral", "1 Ne 2")
         ok.append(("guard exposure counts the chapter's V0-protected rows in the run's band only",
                    (gx["guard_protected_verses"], gx["guard_protected_sites"]) == (1, 2)))
+    # the run's env: a shipped flag overridden, another run named, a flag outside the prefixes or an unknown holds switch is
+    # refused; a shipped value repeated or an unshipped switch set is accepted, holds derived "on"
+    sh_ = {"SEAM_W157": "1"}
+    env_ok = env_check({"run": "base", "flags": {}}, "base", sh_) == "on" \
+        and env_check({"run": "base", "flags": {"SEAM_W157": "1", "SEAM_W121": "1"}}, "base", sh_) == "on"
+    env_bad = []
+    for e_ in ({"run": "other", "flags": {}}, {"run": "base", "flags": {"SEAM_W157": "0"}},
+               {"run": "base", "flags": {"PYTHONX": "1"}}, {"run": "base", "flags": {"BOFM_HOLDS_OFF": "1"}}):
+        try:
+            env_check(e_, "base", sh_); env_bad.append(False)
+        except Refused:
+            env_bad.append(True)
+    ok.append(("env: overrides, wrong run, foreign or holds flags refused; shipped repeats accepted, holds derived",
+               env_ok and all(env_bad)))
+    # route probe: must reproduce the run in every chapter, must find a moving chapter; the status follows the target
+    rc_ = lambda n, rep, chg, mv: {"n_verses": n, "reproduce_run": rep, "verses_changed": chg, "breaks_moved": mv,
+                                   "held_names_emptied": 11}
+    rp0, st0 = route_check({"b 2": rc_(24, 24, 0, 0), "b 16": rc_(39, 39, 1, 1)}, "b 2")
+    rp1, st1 = route_check({"b 2": rc_(24, 24, 2, 3), "b 16": rc_(39, 39, 1, 1)}, "b 2")
+    rbad = []
+    for r_ in ({"b 2": rc_(24, 23, 0, 0), "b 16": rc_(39, 39, 1, 1)}, {"b 2": rc_(24, 24, 0, 0), "b 16": rc_(39, 39, 0, 0)},
+               {"b 16": rc_(39, 39, 1, 1)}):
+        try:
+            route_check(r_, "b 2"); rbad.append(False)
+        except Refused:
+            rbad.append(True)
+    ok.append(("route probe: unheld at 0, provisional with counts, refused if it does not reproduce or finds nothing",
+               st0.startswith("unheld in practice (route probe: 0 of 24") and st1.startswith("provisional (route probe: 2 of 24")
+               and rp1["breaks_moved"] == 3 and all(rbad)))
+    # w304: the first holds-on score of a test chapter is the w304 score; a later one a comparison; holds-off a recompute
+    with tempfile.TemporaryDirectory() as td:
+        o1 = safe_out(td, "T 1", "a" * 40, "on")
+        r1_ = w304_role(o1, "test", "on")
+        write_excl(o1, '{"chapter": "T 1", "written": "x"}')
+        r2_ = w304_role(safe_out(td, "T 1", "b" * 40, "on"), "test", "on")
+        r3_ = w304_role(safe_out(td, "T 1", "b" * 40, "off"), "test", "off")
+        r4_ = w304_role(safe_out(td, "D 1", "a" * 40, "on"), "dev", "on")
+        left_ = [f.name for f in o1.parent.iterdir() if f.name.startswith(".tmp")]
+        ok.append(("w304: first holds-on test score true, later comparison / holds-off / dev false; no temp file left",
+                   r1_[0] and not r2_[0] and r2_[1].startswith("comparison") and not r3_[0] and not r4_[0] and not left_))
     # output: keyed by chapter / commit-holds; outside the gold folder refused; a duplicate triple refused, others not
     with tempfile.TemporaryDirectory() as td:
         c1, c2 = "a" * 40, "b" * 40
@@ -658,12 +898,15 @@ def calibrate():
 # ---- main -------------------------------------------------------------------------------------------------------------
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--route-probe-child":
+        _route_probe_child(sys.argv[2], sys.argv[3], json.loads(sys.argv[4]))
+        return
     ap = argparse.ArgumentParser()
     ap.add_argument("--calibrate", action="store_true")
     ap.add_argument("--align-only", action="store_true",
                     help="check the run's lines align with the page's words for the chapter; reads no marks, prints counts")
-    for a in ("--gold", "--data", "--run", "--chapter", "--engine-commit", "--derivation", "--holds", "--expect-opened",
-              "--repo"):
+    for a in ("--gold", "--data", "--run", "--chapter", "--engine-commit", "--derivation", "--expect-opened", "--repo",
+              "--engine-python", "--atu-method"):
         ap.add_argument(a)
     a = ap.parse_args()
     if not calibrate():
@@ -682,13 +925,15 @@ def main():
         except Refused as e:
             sys.exit(f"refusing: {e}")
         return
-    for k in ("gold", "data", "run", "chapter", "engine_commit", "derivation", "holds"):
+    for k in ("gold", "data", "run", "chapter", "engine_commit", "derivation"):
         if not getattr(a, k):
             sys.exit(f"refusing: --{k.replace('_', '-')} is required")
     try:
+        repo = a.repo or str(Path(__file__).resolve().parents[2])
         manifest, mf = load_manifest(a.run, a.engine_commit)
         full = manifest["commit"]
-        out = safe_out(a.gold, a.chapter, full, a.holds)
+        env, ef, runlog, holds = load_env(a.run, repo, full)
+        out = safe_out(a.gold, a.chapter, full, holds)
         if out.exists():
             raise Refused("a score for this chapter, commit and holds setting already exists (w304 (1)(a): scored once)")
         S = json.loads((Path(a.gold) / STATE).read_text(encoding="utf-8"))
@@ -698,7 +943,6 @@ def main():
         data, file_of = load_data(a.data)
         refs = [r for r in data if chapter_of(r) == a.chapter]
         opened = opened_of(fr, refs)
-        repo = a.repo or str(Path(__file__).resolve().parents[2])
         ct = subprocess.run(["git", "-C", repo, "show", "-s", "--format=%cI", full], capture_output=True, text=True,
                             check=True).stdout.strip()
         if not datetime.fromisoformat(ct) < opened:
@@ -711,18 +955,26 @@ def main():
         eng, eng_file = load_engine(a.run, a.chapter)
         guard = guard_exposure(a.run, a.chapter)
         res = score_chapter(S, data, eng, a.chapter, fr)
+        export = Path(a.run).resolve().parents[2]
+        rp, status = route_probe(export, a.run, a.chapter, env,
+                                 a.engine_python or str(Path(repo) / ".venv" / "Scripts" / "python.exe"),
+                                 a.atu_method or str(Path(repo).parent / "atu-method"))
+        w304, role = w304_role(out, res["split"], holds)
         dfiles = sorted({file_of[r] for r in refs})
         res.update(
-            engine_commit=full, engine_commit_time=ct, holds=a.holds, derivation=a.derivation, opened=opened_iso,
+            chapter=a.chapter, engine_commit=full, engine_commit_time=ct, holds=holds, derivation=a.derivation,
+            opened=opened_iso, w304=w304, role=role,
             manifest={"file_sha256": sha256_bytes(mf.read_bytes()), "commit": full, "atu_method": manifest.get("atu_method"),
-                      "missing": manifest.get("missing"), "env": manifest.get("env", "not recorded by the export manifest"),
-                      "flags": manifest.get("flags", "not recorded by the export manifest")},
+                      "missing": manifest.get("missing")},
+            run_env={"file": ef.name, "sha256": sha256_bytes(ef.read_bytes()), "contents": env,
+                     "label": env.get("note", "written at launch")},
+            run_log_sha256=sha256_bytes(runlog.read_bytes()),
             edition_flags_sha256_at_commit=sha256_bytes(flags), engine_output={"file": eng_file.name, "band": Path(a.run).name,
                                                                                 "sha256": sha256_bytes(eng_file.read_bytes())},
             data_files={f.name: sha256_bytes(f.read_bytes()) for f in dfiles}, data_version=S.get("dataVersion"),
             scorer_sha256=sha256_bytes(Path(__file__).read_bytes()), frozen_file=sec.get("file"),
-            frozen_sha256=sec.get("sha256"), **guard,
-            status="provisional" if guard["guard_protected_sites"] else "unheld in practice (no guard-protected site)",
+            frozen_sha256=sec.get("sha256"), **guard, route_probe=rp, status=status,
+            calibration_named_verses=calib_named_verses(repo, full, a.chapter),
             written=time.strftime("%Y-%m-%dT%H:%M:%S%z"))
         text = json.dumps(res, indent=1, sort_keys=True)
         write_excl(out, text)
