@@ -12355,9 +12355,14 @@ def _guard_protections():
             "DASH_HELD": set(DASH_HELD),
             "DRIFT_HELD": set(json.loads((S / "drift-held.json").read_text(encoding="utf-8"))["verses"]),
         }
+        # every *_HELD* list, the suffixed ones too (SPEECH_ADJ_HELD_BAND, BP_HELD_NO_G7 - atu-method's step-provenance
+        # check, 2026-12-14: the endswith test missed them); BP_HELD_NO_G7 holds only where SEAM_G7 does not release the
+        # verse (G7_RESOLVES, the same test as _bp)
         for n, x in list(globals().items()):
-            if n.endswith("_HELD") and n not in ("DASH_HELD",) and isinstance(x, (set, dict)):
+            if "_HELD" in n and n not in ("DASH_HELD",) and isinstance(x, (set, dict)):
                 for e in x:
+                    if n == "BP_HELD_NO_G7" and G7 and e in G7_RESOLVES:
+                        continue
                     if isinstance(e, str) and re.fullmatch(r"\S+ \d+:\d+", e):
                         prot.setdefault(n, set()).add(e)
                     elif isinstance(e, tuple) and len(e) == 2 and isinstance(e[0], str) and e[1] in BANDS:
@@ -25496,6 +25501,15 @@ def _calibrate_input_guard(live_get):
         GUARD_TRIAL = False
     assert input_guard_join(list(L), sents, "oral") != L or guard_protected("ether 2:9", "oral", L), \
         "calibration: SEAM_INPUT_GUARD - outside a trial the pass must join Ether 2:9 (unless V0 protects it)"
+    # (7b) V0 reads every *_HELD* list, the suffixed ones too: a band-keyed hold protects its band only, BP_HELD_NO_G7 holds
+    # where SEAM_G7 does not release the verse, and a log whose rows are not verse keys protects nothing
+    prot_ = _guard_protections()
+    for e in SPEECH_ADJ_HELD_BAND:
+        assert e in prot_.get("SPEECH_ADJ_HELD_BAND", set()), f"calibration: SEAM_INPUT_GUARD - V0 misses SPEECH_ADJ_HELD_BAND {e}"
+    for e in BP_HELD_NO_G7:
+        assert (e in prot_.get("BP_HELD_NO_G7", set())) == (not (G7 and e in G7_RESOLVES)), \
+            f"calibration: SEAM_INPUT_GUARD - V0's BP_HELD_NO_G7 entry for {e} disagrees with _bp's release (G7_RESOLVES)"
+    assert "W147_HELD_LOG" not in prot_, "calibration: SEAM_INPUT_GUARD - a log is no protection"
     # (8) Stan's lines: every ANCHORS_SPLIT verse comes out unchanged in both bands; 1 Ne 7:12 and 1 Ne 6:6 (engine-made
     # breaks, OUTER_BOUND_WORD_PROXY's) give the guard no site
     for (bk, cv) in ANCHORS_SPLIT:
