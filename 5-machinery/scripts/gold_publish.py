@@ -229,6 +229,10 @@ def on_freeze(gold, data, dry=False, push=True):
             finally:
                 vf.unlink()
             print(" | ".join(x for x in out.strip().splitlines() if x.startswith(("gold verses", "calibration: the hand"))))
+            # the commit's own gate on the built state: the pre-commit hook's validators, as the hook runs them (py -3).
+            # The first real run was refused there (validate_text_integrity's page reader missed the hand-lined verses).
+            out = run(["py", "-3", "5-machinery/validators/run_all.py", "--baseline-check"], "the pre-commit validators")
+            print(" | ".join(x for x in out.strip().splitlines() if x.startswith(("TOTAL VIOLATIONS", "No regressions"))))
             changed = git("status", "--porcelain", "--", *GOLD_PATHS).strip().splitlines()
             if restore():
                 raise Stop("rehearsal: the gold paths were not restored")
