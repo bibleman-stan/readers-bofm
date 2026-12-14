@@ -12760,11 +12760,62 @@ def _w17x_settle(lines, sents, band, res):
 # with a subordinator in the slot keeps w288 (c) - the pair is held and logged, no break made (the 1 Ne 1:5 pin, m118 / m120,
 # is that shape: "my father, Lehi, as he went forth"); Stan's own override verses (STAN_OV) are untouched. Applied after the
 # layout, as W121's added breaks are: the layout's breaks plus one before and one after each offset; no break is removed, so
-# a long offset keeps the breaks the layout gave it inside. If the reach shows participles the parse mislabels, they go to
+# a long offset keeps the breaks the layout gave it inside - save one join: where the break after an offset leaves the verb's
+# line under w79's three-word floor before its coordinated second verb, the layout's break between the two verbs goes
+# (w320_apply). atu-method's gate on 02f55c6 added three more readings: consecutive asides are one offset; shape (ii)'s
+# resumed pronoun must agree with the topic in number, else held for review; and an adverb the parse hangs on the
+# participle that belongs to the main verb ("And he, immediately, seeing ...") is a parse repair (lever 2), not read here. If the reach shows participles the parse mislabels, they go to
 # the lever-2 queue, not into this switch (atu-method's brief)
 W320 = os.environ.get("SEAM_W320", "0") == "1"
 W320_LOG = set()   # (verse, band, kind, "subject | offset", verdict)
 _W320_LEAF = ("aux", "cop", "advmod", "nsubj", "expl", "discourse")
+# SEAM_W324 (default off; an arm of SEAM_W320, acting only with it; atu-nlp-wiki w324 (b), Stan 2026-12-14: "324 - b",
+# atu-nlp-wiki 96ea0ed; atu-method framework 73de903): "a describing relative between a subject and its verb is a
+# parenthetical: it takes its own line, with a break before and after it" - amending m105, and replacing m104's 2026-12-03
+# layout of Mosiah 18:1 with Stan's 2026-12-10 one ("that Alma, / who had fled from the servants of king Noah, / repented").
+# Read from the tree only, by w47's cues as score() reads them (no punctuation: the comma cue, COMMA_CUE, is not read):
+#   describing  the v3 readers' describes call (DESCRIBED), a named head (_named) that is not a plural group name
+#               (_w87b_plural: "the Lamanites who had been taken prisoners" restricts its group), or which + noun
+#               (REL_WHICHNOUN, H&P p.1059)
+#   identifying a "that" relative (w47), the v3 readers' identifies call (IDENTIFIED), or a head led by that / those / such:
+#               the subject's own words, never broken (w206 stays barred); neither cue: the subject's own words too, logged
+#   w128 (i)    a describing relative on a topic the verb takes up again with a pronoun keeps the topic's line (1 Ne 17:33,
+#               Mosiah 7:21, the wiki's): the subject's own words, logged. The topic is read as resumed when the parse makes
+#               it dislocated, or makes it a subject whose verb carries a second, pronoun subject after it
+#   size        no floor is ruled, so none is read (W320's three words are not borrowed); a relative under three words is a
+#               site and its row says so, listed for the wiki
+# The bars that give way at a W320 site (SUBJ_INTERPOSED, m105; BAR_ADDRESS_FIX2 (T)) give way at a W324 site the same way
+# (_w320_opens_site reads w320_sites); a W324 site is never shape (ii), which the w128 (i) reading keeps whole.
+W324 = os.environ.get("SEAM_W324", "0") == "1"
+
+
+class _W320Ids(list):
+    """a merged offset's word ids; .inner holds the first word of each aside after the first (the seams between them)"""
+    inner = ()
+
+
+_W320_BASE = [None]   # simulate(): the W320-off layout of the verse being laid out, read where a merged offset has inner seams
+
+
+def _w324_cue(c, h, ids, by, kids):
+    """w47's reading of the relative c on the subject word h: 'describing:<cue>', 'identifying:<cue>' or None (neither)"""
+    if (by[ids[0]].form or "").lower() == "that":
+        return "identifying:that"
+    ck = clause_key(by, kids, c)
+    if ck in IDENTIFIED:
+        return "identifying:v3"
+    if (by[h].form or "").lower() in ("those", "that", "such") or any(
+            (by[k].form or "").lower() in ("that", "those", "such") and (by[k].deprel or "") == "det" for k in kids.get(h, [])):
+        return "identifying:head"
+    if ck in DESCRIBED:
+        return "describing:v3"
+    # a plural group name (Lamanites, Jews) is no name cue - _w87b_plural, as SEAM_G2 reads it: "the Lamanites who had been
+    # taken prisoners" restricts its group; only one person's or place's name takes nothing but a describing relative
+    if _named(by[h], by, kids, ids[0]) and not (by[h].upos == "PROPN" and _w87b_plural(by[h])):
+        return "describing:named"
+    if REL_WHICHNOUN and _which_det([by[k] for k in sorted(by) if k >= ids[0]], by):
+        return "describing:which-noun"
+    return None
 
 
 def _w320_participle(a, by, kids):
@@ -12779,6 +12830,33 @@ def _w320_participle(a, by, kids):
     t = by[a]
     f, lem = (t.form or "").lower(), (t.lemma or "").lower()
     return t.upos in ("VERB", "AUX") and bool(lem) and (f.endswith("ing") or f != lem)
+
+
+def _w320_pron_number(t):
+    """a pronoun's number from its form: parse_repair._pron_number's rule, carried here (parse_repair imports bofm_generate
+    by another package path, so importing it into the engine would load a second copy). he / him singular; they / them /
+    these / those plural; anything else None (I, we, ye, you, she, it: no clash is read)"""
+    f = (t.form or "").lower()
+    if f in ("he", "him"):
+        return "sg"
+    if f in ("they", "them", "those", "these"):
+        return "pl"
+    return None
+
+
+def _w320_topic_plural(h, by, kids):
+    """the topic h reads plural: a group name (_w87b_plural), a common noun by parse_repair._plural_noun's suffix rule (-s not
+    -ss, -men, -ren), or two conjuncts joined by 'and' (eth_plural_census.plural's coordination test). The parse carries no
+    number feature; collectives (people, multitude) read singular, so a plural pronoun on one is held, never broken"""
+    t = by[h]
+    f = (t.form or "").lower()
+    if t.upos == "PROPN" and _w87b_plural(t):
+        return True
+    if t.upos == "NOUN" and ((f.endswith("s") and not f.endswith("ss")) or f.endswith(("men", "ren"))):
+        return True
+    return any((by[c].deprel or "").split(":")[0] == "conj" and any(
+        (by[x].deprel or "") == "cc" and (by[x].form or "").lower() == "and" for x in kids.get(c, []) if x in by)
+        for c in kids.get(h, []) if c in by)
 
 
 def w320_sites(s, tree=None):
@@ -12800,7 +12878,7 @@ def w320_sites(s, tree=None):
                  if c in by and sb < c < p and rel_(c) in ("advcl", "acl") and "relcl" not in (by[c].deprel or "")]
         cands += [("relative" if "relcl" in (by[c].deprel or "") else "participle", c, "subject")
                   for h in sorted(sub_all) for c in kids.get(h, []) if c in by and c > h and rel_(c) == "acl"]
-        offs, held, core_add = [], [], set()
+        offs, held, core_add, kept = [], [], set(), []
         for kind, c, hangs in cands:
             ids = words(_oc_sub(c, kids))
             if not ids or ids[-1] >= p or ids[0] <= sb:
@@ -12809,7 +12887,27 @@ def w320_sites(s, tree=None):
             if hangs == "subject":
                 head = by[h]
                 if kind == "relative":
-                    desc = False                  # w320 narrowed: a relative is no offset (w324 open)
+                    # w320 narrowed: a relative is no offset; SEAM_W324 (w324 (b)) makes a describing one an offset, no floor
+                    cue_ = _w324_cue(c, h, ids, by, kids) if W324 else None
+                    desc = cue_ is not None and cue_.startswith("describing")
+                    # w128 (i): a topic the verb takes up again - parsed as dislocated, or as a subject the verb carries a
+                    # second, pronoun subject for after it (Mosiah 7:21 "that Zeniff, who was made king ..., he being")
+                    resumed_ = rel_(sb) == "dislocated" or any(
+                        c in by and c > sb and rel_(c) == "nsubj" and by[c].upos == "PRON" for c in kids.get(p, []))
+                    if W324 and desc and resumed_:
+                        kept.append((kind, c, ids, "kept: w128 (i), a describing relative on a resumed topic keeps the topic's line"))
+                        desc = False
+                    elif W324 and not desc:
+                        kept.append((kind, c, ids, f"kept: the subject's own words ({cue_ or 'neither cue: undecided'})"))
+                    if desc:
+                        kind = f"relative:{cue_.split(':')[1]}" + (" (under three words: for the wiki)" if len(ids) < 3 else "")
+                        if [j for j in words(range(ids[0], ids[-1] + 1))] != ids:
+                            held.append((kind, c, ids, "held: the parse does not give the offset as one run"))
+                            continue
+                        offs.append((kind, c, ids))
+                        continue
+                    core_add.update(ids)
+                    continue
                 else:
                     perf = any((by[x].form or "").lower() == "having" and rel_(x) == "aux" for x in kids.get(c, [])) and (
                         head.upos == "PROPN" or any((by[x].form or "").lower() in ("the", "this", "that", "these", "those")
@@ -12833,9 +12931,26 @@ def w320_sites(s, tree=None):
                 held.append((kind, c, ids, "held: the parse does not give the offset as one run"))
                 continue
             offs.append((kind, c, ids))
+        # SEAM_W324's kept relatives: logged only - they are the subject's own words, and never hold the slot's offsets
+        out.extend((kind, sb, ids, None, w) for kind, c, ids, w in kept)
         if not offs and not held:
             continue
         offs.sort(key=lambda x: x[2][0])
+        # consecutive participle asides between one subject and its verb are one offset, one line: no break between them
+        # (framework l.42: the seam between two asides is not w320's to settle; atu-method's gate on 02f55c6, as 1 Ne 2:16,
+        # 1 Ne 18:19 and Alma 52:33 read). Two the parse joins by conj are one subtree already. Asides with a word of
+        # neither between them stay apart
+        merged = []
+        for kind, c, ids in offs:
+            if merged and not words(range(merged[-1][2][-1] + 1, ids[0])):
+                # the merge only declines to add: the first word of each later aside is kept (.inner), so that a break the
+                # W320-off layout has there survives (w320_apply; atu-method's condition on the class fixes)
+                ids_ = _W320Ids(merged[-1][2] + ids)
+                ids_.inner = tuple(getattr(merged[-1][2], "inner", ())) + (ids[0],)
+                merged[-1] = (merged[-1][0], merged[-1][1], ids_)
+                continue
+            merged.append((kind, c, ids))
+        offs = merged
         in_off = {j for _k, _c, ids in offs for j in ids}
         core = (sub_all | core_add) - in_off
         stretch = words(range(min(sub_all | {sb}), p))
@@ -12854,6 +12969,16 @@ def w320_sites(s, tree=None):
                     continue
                 why = f"held: '{by[j].form}' stands between the subject and its verb outside an offset"
                 break
+        # shape (ii) is a topic the verb takes up again with a pronoun: the pronoun must agree with the topic in number,
+        # else it may resume something else (an absolute clause, framework l.317: "Now Alma, having been warned ..., therefore
+        # they gathered") - held for review, no break made (atu-method's gate on 02f55c6)
+        if why is None and rel_(sb) == "dislocated":
+            res_ = [c for c in kids.get(p, []) if c in by and rel_(c) == "nsubj" and c > sb and by[c].upos == "PRON"]
+            pn_ = _w320_pron_number(by[res_[0]]) if res_ else None
+            tp_ = _w320_topic_plural(sb, by, kids)
+            if (pn_ == "pl" and not tp_) or (pn_ == "sg" and tp_):
+                why = (f"held: the resumed pronoun '{by[res_[0]].form}' does not agree with the topic '{subj.form}' in number "
+                       "(review: a resumed topic, or an absolute clause, l.317)")
         for kind, c, ids, w in held:
             out.append((kind, sb, ids, None, w))
         for kind, c, ids in offs:
@@ -12876,12 +13001,13 @@ def _w320_opens_site(tok, sents):
 
 
 def w320_apply(lines, sents, band):
-    """SEAM_W320's step after the layout: the layout's own breaks plus one before and one after each offset (W320_LOG)"""
+    """SEAM_W320's step after the layout: the layout's own breaks plus one before and one after each offset (W320_LOG); and
+    the one join below"""
     lines = list(lines)
     v_ = Verse([" ".join(lines)], sents)
     bnd = {sum(len(al(x)) for x in lines[:k + 1]) for k in range(len(lines) - 1)}
     end_ = len(al(" ".join(lines)))
-    add = set()
+    add, afters = set(), []
     for s in sents:
         by = {int(t.id): t for t in s if str(t.id).isdigit()}
         for kind, sb, ids, after, why in w320_sites(s):
@@ -12893,8 +13019,47 @@ def w320_apply(lines, sents, band):
                 else:
                     why = "site: breaks added" if cuts - bnd else "site: already on its own line"
                     add |= cuts - bnd
+                    afters.append((v_.off[id(by[after])], s, int(by[sb].head), txt))
+                    # a merged offset: a break the W320-off layout has between two of its asides survives (the merge only
+                    # declines to add; the bars' give-way at the offset's first word can move the layout's own choice)
+                    base_ = _W320_BASE[0]
+                    base_cuts = {sum(len(al(x)) for x in base_[:k + 1]) for k in range(len(base_) - 1)} if base_ else set()
+                    for j in getattr(ids, "inner", ()):
+                        o_in = v_.off.get(id(by[j]))
+                        if o_in is not None and o_in in base_cuts and o_in not in bnd:
+                            add.add(o_in)
+                            W320_LOG.add((CURRENT_VERSE or "", band, "inner", txt,
+                                          "kept: the W320-off layout's break between two asides"))
             W320_LOG.add((CURRENT_VERSE or "", band, kind, txt, why))
-    return _relayout(lines, bnd | add) if add else lines
+    nb = bnd | add
+    # the w79 join (atu-method's gate on 02f55c6, Alma 43:48): where the break after an offset leaves the verb's line under
+    # w79's three-word floor and the layout's next break opens the verb's coordinated second verb ("sent forth / and
+    # inspired"), that break goes - the two verbs share one line, as the published lines have them - if the joined line is
+    # within the outer bound (FW-SIZE-OUTER). Only a layout break is removed, never one W320 made
+    for o_a, s, p, txt in afters:
+        if o_a not in add:
+            continue
+        later = sorted(x for x in nb if x > o_a)
+        if not later or later[0] not in bnd:
+            continue
+        nxt = later[0]
+        if len([x for x in v_.toks(o_a, nxt) if x.upos != "PUNCT"]) >= 3:
+            continue
+        by = {int(t.id): t for t in s if str(t.id).isdigit()}
+        at = next((j for j in by if v_.off.get(id(by[j])) == nxt), None)
+        if at is None:
+            continue
+        rel_at = (by[at].deprel or "").split(":")[0]
+        conj_ = at if rel_at == "conj" else (int(by[at].head) if rel_at == "cc" and int(by[at].head or 0) in by else None)
+        if conj_ is None or (by[conj_].deprel or "").split(":")[0] != "conj" or int(by[conj_].head or 0) != p:
+            continue
+        stop = min([x for x in nb if x > nxt] + [end_])
+        if not within_bound([x.form for x in v_.toks(o_a, stop) if x.upos != "PUNCT"]):
+            continue
+        nb.discard(nxt)
+        W320_LOG.add((CURRENT_VERSE or "", band, "join", txt,
+                      "joined: the verb's line under three words before its coordinated verb (w79)"))
+    return _relayout(lines, nb) if nb != bnd else lines
 
 
 # SEAM_W321 (default off; atu-nlp-wiki w321 (b), Stan 2026-12-14: "w321 b", atu-nlp-wiki b7e4e9f; atu-method framework
@@ -12995,6 +13160,16 @@ def w321_apply(lines, sents, band):
 
 def simulate(lines, sents, band):
     """the layout (_simulate_body), and at the outermost call SEAM_W174_AMEN_JOIN's attach of a closing lone Amen"""
+    # SEAM_W320: a verse with a merged offset is first laid out with W320 off, so that w320_apply keeps that layout's breaks
+    # between the offset's asides (the merge only declines to add). Only such verses pay for the second layout
+    w320_base = None
+    if W320 and _SIM_DEPTH[0] == 0 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES) and any(
+            getattr(ids, "inner", ()) and why is None for s in sents for _k, _sb, ids, _af, why in w320_sites(s)):
+        globals()["W320"] = False
+        try:
+            w320_base = list(simulate(lines, sents, band)[0])
+        finally:
+            globals()["W320"] = True
     if _SIM_DEPTH[0] == 0:
         W17X_SEEN.difference_update({e for e in W17X_SEEN if e[0] == CURRENT_VERSE and e[1] == band})
         W17X_VETO.difference_update({e for e in W17X_VETO if e[0] == CURRENT_VERSE and e[1] == band})
@@ -13006,7 +13181,11 @@ def simulate(lines, sents, band):
     if _SIM_DEPTH[0] == 0 and (globals().get("W172") or globals().get("W171")) and W17X_SEEN:
         res = _w17x_settle(lines, sents, band, res)
     if W320 and _SIM_DEPTH[0] == 0 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES):
-        res = (w320_apply(res[0], sents, band),) + tuple(res[1:])
+        _W320_BASE[0] = w320_base
+        try:
+            res = (w320_apply(res[0], sents, band),) + tuple(res[1:])
+        finally:
+            _W320_BASE[0] = None
     if W321 and _SIM_DEPTH[0] == 0 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES):
         res = (w321_apply(res[0], sents, band),) + tuple(res[1:])
     if W174_AMEN and _SIM_DEPTH[0] == 0:
@@ -19139,6 +19318,9 @@ def calibrate_new(get):
         calibrate_w320(get)
     if W321:
         calibrate_w321(get)
+    if W324:
+        assert W320, "SEAM_W324 is an arm of SEAM_W320 (w324 (b) amends w320's layout): turn both on"
+        calibrate_w324(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -22309,7 +22491,11 @@ def calibrate_w320(get):
     Must-nots (the same off and on, no site row): 1 Ne 16:1 ("after I, Nephi, had made": nothing between the subject and its
     verb, m117); Mosiah 18:1 ("that Alma, who had fled ...": a relative is no offset - w324 open; no line opens on "who");
     Mosiah 10:22 ("I, being old,": under three words, logged so); 2 Ne 20:11 and the 1 Ne 1:5 pin ("my father, Lehi, as he
-    went forth": a subordinator in the slot, w288 (c), logged so). Refuses on any failure."""
+    went forth": a subordinator in the slot, w288 (c), logged so). With SEAM_W324 on, Mosiah 18:1 leaves the must-nots
+    (calibrate_w324 reads it). The class fixes of atu-method's gate on 02f55c6, on verses no protection list holds: the merge
+    (Alma 2:30: one offset, one inner seam; the W320-off layout's break between the asides kept in both bands); the w79 join
+    (Ether 14:30 with a planted break before its second verb: the verbs share a line, a 'joined' row); agreement (Alma 2:16 a
+    site, and a copy with its resumed pronoun read 'they' held). Refuses on any failure."""
     who = "SEAM_W320"
     on0, band0 = W320, CURRENT_BAND
     key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
@@ -22331,6 +22517,9 @@ def calibrate_w320(get):
              ("1nephi", (2, 16), "I, Nephi", "being exceedingly young", "wherefore I did cry")]
     nots = [("1nephi", (16, 1), None), ("mosiah", (18, 1), None), ("mosiah", (10, 22), "kept: under three words"),
             ("2nephi", (20, 11), "kept: w288 (c)"), ("1nephi", (1, 5), "kept: w288 (c)")]
+    if W324:
+        # SEAM_W324 on: Mosiah 18:1's relative is w324 (b)'s offset - calibrate_w324 checks the new layout there
+        nots = [n for n in nots if n[:2] != ("mosiah", (18, 1))]
     try:
         for bk, cv, subj, off, after in finds:
             live = False
@@ -22356,14 +22545,140 @@ def calibrate_w320(get):
                     f"calibration: {who} must-not - {key_(bk, cv)} ({band}): logged '{row}' ({sorted(rows)})"
                 if cv == (18, 1):
                     assert not opens_(on_, "who had fled"), f"calibration: {who} - Mosiah 18:1: no break before 'who' ({on_})"
+        # the class fixes (atu-method's gate on 02f55c6), from verses on no pin, hold or override list:
+        # (1) the merge: Alma 2:30's two asides are one offset with one inner seam, and the W320-off layout's break between
+        #     them survives in both bands (the merge only declines to add), logged as kept where W320's layout dropped it
+        import copy
+        _l, s_ = get("alma", (2, 30))
+        st_ = [(ids, why) for s in s_ for kd, sb, ids, af, why in w320_sites(s) if why is None]
+        assert len(st_) == 1 and len(getattr(st_[0][0], "inner", ())) == 1, \
+            f"calibration: {who} must-find - Alma 2:30: one merged offset with one inner seam ({st_})"
+        kept_ = False
+        for band in BANDS:
+            off_, _r = lay("alma", (2, 30), band, False)
+            on_, rows = lay("alma", (2, 30), band, True)
+            assert bnd_(off_) <= bnd_(on_) and opens_(on_, "being a man of God") and opens_(on_, "being exercised") \
+                and opens_(on_, "cried, saying"), f"calibration: {who} must-find - Alma 2:30 ({band}): the asides' break kept ({on_})"
+            kept_ |= any(r[4].startswith("kept: the W320-off layout's break") for r in rows)
+        assert kept_, f"calibration: {who} - Alma 2:30: the kept inner break is not logged in either band (the test is not live)"
+        # (2) the w79 join, planted (no free verse has the layout break): Ether 14:30 laid out with a break before its second
+        #     verb and none after the offset - the break W320 adds before "fainted," leaves it under three words, so the
+        #     layout's break before "and was carried" goes and the two verbs share a line
+        _l, s_ = get("ether", (14, 30))
+        planted = ["And it came to pass that Shiz smote upon Coriantumr that he gave him many deep wounds;",
+                   "and Coriantumr, having lost his blood, fainted,", "and was carried away as though he were dead."]
+        globals()["W320"] = True
+        W320_LOG.clear()
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "ether 14:30"
+        try:
+            got_ = [x.strip() for x in w320_apply(planted, s_, BANDS[0] if isinstance(BANDS, (list, tuple)) else next(iter(BANDS)))]
+        finally:
+            globals()["W320"] = on0
+        assert got_[-3:] == ["and Coriantumr,", "having lost his blood,", "fainted, and was carried away as though he were dead."] \
+            and any(r[4].startswith("joined:") for r in W320_LOG), \
+            f"calibration: {who} must-find - Ether 14:30 (planted): the verbs share a line ({got_}; {sorted(W320_LOG)})"
+        # (3) agreement, planted: Alma 2:16's topic is resumed by "he" (a site); a copy whose resumed pronoun reads "they"
+        #     is held for review, no break made
+        _l, s_ = get("alma", (2, 16))
+        assert any(why is None and kd == "participle" for s in s_ for kd, sb, ids, af, why in w320_sites(s)), \
+            f"calibration: {who} must-not - Alma 2:16: 'Alma ... he' agrees, a site"
+        s2_ = copy.deepcopy(s_)
+        n_ = 0
+        for s in s2_:
+            for t in s:
+                if (t.form or "") == "he" and (t.deprel or "") == "nsubj":
+                    t.form = "they"; n_ += 1
+        assert n_ >= 1, f"calibration: {who} - Alma 2:16 (planted): no resumed 'he' to change"
+        assert any((why or "").startswith("held: the resumed pronoun 'they'") for s in s2_ for kd, sb, ids, af, why in w320_sites(s)), \
+            f"calibration: {who} must-find - Alma 2:16 (planted 'they'): held for review, the pronoun does not agree"
     finally:
         globals()["W320"] = on0
         globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
         globals()["CURRENT_BAND"] = band0
     W320_LOG.clear()
     print(f"calibration: {who} passed - must-find, the participle on its own line (both bands): 1 Ne 2:12, 1 Ne 2:16; must-not, "
-          "the same off and on: 1 Ne 16:1 (m117), Mosiah 18:1 (a relative, w324 open), Mosiah 10:22 (under three words), "
-          "2 Ne 20:11 and 1 Ne 1:5 (w288 (c))")
+          "the same off and on: 1 Ne 16:1 (m117), Mosiah 18:1 (a relative, w324 off), Mosiah 10:22 (under three words), "
+          "2 Ne 20:11 and 1 Ne 1:5 (w288 (c)); class fixes: Alma 2:30 (merge, inner break kept), Ether 14:30 (planted join), "
+          "Alma 2:16 (agreement, planted)")
+
+
+def calibrate_w324(get):
+    """m23 for SEAM_W324 (w324 (b): a describing relative between a subject and its verb takes its own line), with SEAM_W320 on
+    in both layouts and W324 off vs on, both bands. Must-find: Helaman 1:21 - lines open on "who was the chief judge" and "did
+    flee", a site row, every break of the off layout kept, live in some band; and Stan's 2026-12-10 layout of Mosiah 18:1
+    ("that Alma, / who had fled from the servants of king Noah, / repented"), a runtime check. Must-nots (the same off and on,
+    no site, the named row logged): 1 Ne 22:14 ("all that fight against Zion": an identifying 'that' relative, w206 barred);
+    Helaman 1:33 ("the Lamanites who had been taken prisoners": a plural group name is no name cue). Planted: Helaman 1:21 with
+    its subject read as a resumed topic (dislocated) keeps the topic's line (w128 (i)), no site. Refuses on any failure."""
+    import copy
+    who = "SEAM_W324"
+    w320_0, on0, band0 = W320, W324, CURRENT_BAND
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+    opens_ = lambda lines, ph: any(al(x).startswith(al(ph)) for x in lines)
+    ends_ = lambda lines, ph: any(al(x).endswith(al(ph)) for x in lines)
+    bnd_ = lambda ls: {sum(len(al(x)) for x in ls[:k + 1]) for k in range(len(ls) - 1)}
+
+    def lay(bk, cv, band, on):
+        globals()["W320"], globals()["W324"] = True, on
+        W320_LOG.clear()
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        try:
+            l_, s_ = get(bk, cv)
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]], {r for r in W320_LOG if r[0] == key_(bk, cv)}
+        finally:
+            globals()["W320"], globals()["W324"] = w320_0, on0
+    finds = [("helaman", (1, 21), "Pacumeni,", "who was the chief judge", "did flee before Coriantumr"),
+             ("mosiah", (18, 1), "that Alma,", "who had fled from the servants of king Noah", "repented of his sins")]
+    nots = [("1nephi", (22, 14), "kept: the subject's own words (identifying:that)"),
+            ("helaman", (1, 33), "kept: the subject's own words (neither cue")]
+    try:
+        for bk, cv, subj, off, after in finds:
+            live = False
+            for band in BANDS:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows = lay(bk, cv, band, True)
+                live |= on_ != off_
+                assert ends_(on_, subj) and opens_(on_, off) and opens_(on_, after), \
+                    f"calibration: {who} must-find - {key_(bk, cv)} ({band}): '{subj} / {off} ... / {after}' ({on_})"
+                assert any(r[2].startswith("relative") and r[4].startswith("site") for r in rows), \
+                    f"calibration: {who} must-find - {key_(bk, cv)} ({band}): a relative site row ({sorted(rows)})"
+                assert bnd_(off_) <= bnd_(on_), \
+                    f"calibration: {who} - {key_(bk, cv)} ({band}): a break of the off layout was lost ({off_} -> {on_})"
+            assert live, f"calibration: {who} - {key_(bk, cv)}: the same off and on in both bands - the test is not live"
+        for bk, cv, row in nots:
+            for band in BANDS:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows = lay(bk, cv, band, True)
+                assert on_ == off_ and not any(r[2].startswith("relative") and r[4].startswith("site") for r in rows), \
+                    f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the same off and on, no site ({sorted(rows)})"
+                assert any(r[4].startswith(row) for r in rows), \
+                    f"calibration: {who} must-not - {key_(bk, cv)} ({band}): logged '{row}' ({sorted(rows)})"
+        # planted w128 (i): the same relative on a topic the verb takes up again keeps the topic's line
+        _l, s_ = get("helaman", (1, 21))
+        s2_ = copy.deepcopy(s_)
+        n_ = 0
+        for s in s2_:
+            for t in s:
+                if (t.form or "") == "Pacumeni" and (t.deprel or "").startswith("nsubj"):
+                    t.deprel = "dislocated"; n_ += 1
+        assert n_ == 1, f"calibration: {who} - Helaman 1:21 (planted): the subject 'Pacumeni' not found once ({n_})"
+        globals()["W320"], globals()["W324"] = True, True
+        try:
+            got_ = [r for s in s2_ for r in w320_sites(s)]
+        finally:
+            globals()["W320"], globals()["W324"] = w320_0, on0
+        assert not any(r[0].startswith("relative") and r[4] is None for r in got_) and any(
+            (r[4] or "").startswith("kept: w128 (i)") for r in got_), \
+            f"calibration: {who} must-not - Helaman 1:21 (planted topic): the relative keeps the topic's line ({got_})"
+    finally:
+        globals()["W320"], globals()["W324"] = w320_0, on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    W320_LOG.clear()
+    print(f"calibration: {who} passed - must-find, the describing relative on its own line (both bands): Helaman 1:21, and "
+          "Mosiah 18:1's 2026-12-10 layout; must-not: 1 Ne 22:14 (identifying), Helaman 1:33 (a group name), Helaman 1:21 "
+          "planted as a resumed topic (w128 (i))")
 
 
 def calibrate_w321(get):
