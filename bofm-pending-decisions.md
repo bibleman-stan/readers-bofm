@@ -200,12 +200,13 @@ Example from a verse on no list:
   another; / for my work is not yet finished;"
 
 **Held at their current lines** (they keep today's lines until a fix lands):
-- Alma 22:35 "And now I, after having said this, / return again": a short after-clause should join (w288 (c)); the engine
-  doesn't yet apply that on ordinary lines. Class fix owed.
+- Alma 22:35 "And now I, after having said this, / return again": a short after-clause should join (w288 (c)), and no
+  line may end on a bare "I" (m117); the engine doesn't yet apply that on ordinary lines. Class fix owed.
 - 3 Ne 11:28 "And according as I have commanded you / thus shall ye baptize.": a short "as … thus" opening should join
   (FW-KEEP-JD); the join detector misses "according as". Class fix owed.
-- 3 Ne 10:17 "And these things which testify of us, / are they not written …": no ruling covers this shape yet; it is
-  with the wiki.
+- 3 Ne 10:17 "And these things which testify of us, / are they not written …": the wiki reads this break as allowed (a
+  topic set out first, then picked up by "they", as in Alma 17:37; w128 (i)). It stays held only until the wiki's own audit
+  of that reading reports, then it is released and ships as the switch lays it out.
 
 **Recommendation: yes, with the holds.** Answer "a90 yes" or "a90 no".
 
