@@ -109,7 +109,7 @@ wrongly allowed `skipped:` or `scored:`.
 
 v1's settle set is 15 verses and 17 breaks, identical at ae99e1c. Nine of the 15 are on a pin, hold or protection
 list, so the list never enters committed code as keys. atu-method keeps it in
-`bom-reader-private/reviews/step-provenance-v2-2026-12-14/w17x-settle-17-ae99e1c.json`.
+the private folder's reviews/step-provenance-v2-2026-12-14, file w17x-settle-17-ae99e1c (JSON).
 
 The calibration asserts the run's settle set by:
 - count: 15 verses, 17 breaks;
@@ -132,14 +132,14 @@ rule 1 does not police it. Rule 4 has two blind spots:
 The probe's upper bound for both record files was 61.5 MB.
 
 **The v3 fixes:**
-- **Writer.** The record writer is a new engine-side module, `provenance.py`. It is not in GOLD_SIDE, so rule 1
+- **Writer.** The record writer is a new engine-side module, provenance.py (planned). It is not in GOLD_SIDE, so rule 1
   polices it. publish_edition only calls it.
 - **Closing.** The record is closed and written after `_ruled(oral, ...)` (l.398) and before `import gold_layer`
   (l.400). Nothing after that point appends to it.
 - **gold_wall, rule 4p (new).**
   - For each gold verse, the record's final oral break set must equal the break set read from the v5-pregold file the
     same build wrote. A record agreeing with gold is allowed only where v5-pregold itself agrees.
-  - Must-find: a planted fixture `step-provenance-oral.json` that carries a gold verse's gold break set as offsets, where
+  - Must-find: a planted fixture step-provenance-oral.json (planned) that carries a gold verse's gold break set as offsets, where
     v5-pregold differs, is red.
   - Must-not: the real record of this build is green.
 - **Size.** Only the kept layout's entries are persisted. The tactical lens estimates 5-10 MB of JSON.
@@ -164,7 +164,7 @@ The probe's upper bound for both record files was 61.5 MB.
    (publish_steps l.162-220):
    - `chain3-held.txt`, `undo-held.txt`, `fold-held.txt` (as distinct from `ud-fold-held.txt`, which it does read),
      `w254-held.txt` and `regen-held.txt`;
-   - the build's own `review-held.txt`;
+   - the build's own review-held.txt (written beside the band folders);
    - `m140-released.txt` (l.228), a release that outranks every hold.
 
    So it cannot be the oracle for publish_edition's holds.
@@ -233,7 +233,7 @@ New or changed:
 
 ## 7. Output and identity
 
-- **Files.** `step-provenance-oral.json` and `step-provenance-silent.json`, written by `provenance.py` into
+- **Files.** step-provenance-oral.json (planned) and step-provenance-silent.json (planned), written by provenance.py (planned) into
   `data/provenance/`, with offsets, names and FW IDs only. They are committed with each publish, inside the L1 staged
   swap. The reason text is a private side file (§5, item 12).
 - **Identity chain** against the parent commit:

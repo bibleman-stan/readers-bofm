@@ -2,7 +2,7 @@
 
 **Status: design only, for atu-method's §7.3 gate (both lenses). Nothing is built before it passes.** v1
 ([design-step-provenance-2026-12-13.md](design-step-provenance-2026-12-13.md), e29e3f7) failed both lenses on 2026-12-13
-(atu-method `4-process/log.md` l.322, `3-implementation/component-map.md` §6 item 4). v1's carrier held: an in-memory probe
+(`atu-method/4-process/log.md` l.322, `atu-method/3-implementation/component-map.md` §6 item 4). v1's carrier held: an in-memory probe
 over every verse in both bands passed the replay gate. Two faults decided against it, and they set what v2 owes:
 
 - **It stopped at seam_sim.** publish_edition then applies pins, holds and the ruled steps, which record nothing. So for a
