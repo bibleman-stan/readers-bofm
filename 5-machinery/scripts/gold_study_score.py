@@ -47,8 +47,9 @@ SHA-256, the scorer's own SHA-256, guard_protected_verses / guard_protected_site
 ("unheld in practice" when no verse of the chapter moves with every verse-named route emptied, else "provisional"), the
 w304 role (from the commit: the last commit on main before the opening, holds on, is the one score), the in-sample count
 and its warning (a diagnostic beside the headline), the in-sample kappas over the verses named in seam_sim's source at the
-engine commit and over the unnamed ones (diagnostics; the split is read from the source before any mark; the Stan-cited
-subset as a count only), awaits_filter, and the opening time.
+engine commit and over the unnamed ones (diagnostics; the split comes from the source alone, independent of the marks;
+the Stan-cited subset as a count only; in a test chapter a subset under 5 verses is suppressed), awaits_filter, and the
+opening time. A test chapter at any commit other than its w304 commit is refused unless --comparison is given.
 
 Calibration (runs first, every time; the script refuses to score if it fails) - see calibrate(): each check prints.
 """
@@ -58,6 +59,7 @@ from pathlib import Path
 
 STATE = "gold-study-state.json"
 DATA_VERSION = 2
+SUBSET_MIN = 5          # a test chapter's in-sample subset under this many verses is suppressed
 # page book name -> (v5 file stem, the engine's verse-key book slug)
 BOOK = {"1 Ne": ("1_nephi", "1nephi"), "2 Ne": ("2_nephi", "2nephi"), "Jacob": ("jacob", "jacob"), "Enos": ("enos", "enos"),
         "Jarom": ("jarom", "jarom"), "Omni": ("omni", "omni"), "W of M": ("words_of_mormon", "words-of-mormon"),
@@ -252,8 +254,9 @@ def tally(by_verse):
 def score_chapter(S, data, engine_lines, chapter, frozen, per_verse=False, named=None):
     """Score at the FREEZE. `frozen` is the parsed frozen file; both mark sets come from it. Aggregates only. `named`:
     (verse numbers named in seam_sim's source at the engine commit, comment-only included; those cited with Stan),
-    computed before any mark is read - the in-sample diagnostic kappas over the named and the unnamed verses (wiki, w25
-    lane, 2026-12-13), counts only for the Stan-cited subset."""
+    computed from the source alone - after the frozen file is loaded, but independent of the marks - giving the in-sample
+    diagnostic kappas over the named and the unnamed verses (wiki, w25 lane, 2026-12-13), counts only for the Stan-cited
+    subset; in a test chapter a subset of under SUBSET_MIN verses is suppressed."""
     if (S.get("clockOffset") or 0) != 0:
         raise Refused("the page clock offset is not 0: opening and commit times are not wall-clock")
     split = (S.get("split") or {}).get(chapter)
@@ -316,9 +319,13 @@ def score_chapter(S, data, engine_lines, chapter, frozen, per_verse=False, named
                 return tally(bv)
             except Refused:
                 return {"readings": None, "note": "no scorable gap in this subset"}
-        sub = lambda keep: {"n_verses": sum(1 for v in vn if keep(v)),
-                            "blind": safe_tally([g for g, v in zip(vb_all, vn) if keep(v)]),
-                            "frozen": safe_tally([g for g, v in zip(vf_all, vn) if keep(v)])}
+        def sub(keep):
+            n_ = sum(1 for v in vn if keep(v))
+            if split == "test" and n_ < SUBSET_MIN:
+                # a test chapter's subset of under 5 verses would come close to printing one verse's kappa (atu-method)
+                return {"n_verses": n_, "suppressed": f"under {SUBSET_MIN} verses in a test chapter"}
+            return {"n_verses": n_, "blind": safe_tally([g for g, v in zip(vb_all, vn) if keep(v)]),
+                    "frozen": safe_tally([g for g, v in zip(vf_all, vn) if keep(v)])}
         res["in_sample"] = {"label": "diagnostic, not a correction; the headline stays all verses",
                             "named": "anywhere in seam_sim's source at the engine commit, comment-only included",
                             "named_verses": sub(lambda v: v in nm), "unnamed_verses": sub(lambda v: v not in nm),
@@ -657,6 +664,13 @@ def w304_role(full, w304c, split, holds):
     return False, "comparison: another pre-open engine against the same v1"
 
 
+def comparison_refused(split, full, w304c, comparison):
+    """A test chapter at a commit other than its w304 commit is a comparison: refused unless --comparison is given."""
+    if split == "test" and full != w304c and not comparison:
+        raise Refused("this commit is not the test chapter's w304 commit (the last before its opening); pass "
+                      "--comparison for a paired comparison")
+
+
 def named_sets(src, book, ch):
     """The verse numbers behind named_verses: (named in code, named in a comment, cited with Stan). Used inside this
     process only (the subset kappas); never written - a test chapter's output names no verse."""
@@ -759,8 +773,23 @@ def calibrate():
                and ins["in_sample"]["named_verses"]["n_verses"] == ins["in_sample"]["unnamed_verses"]["n_verses"] == 20
                and ins["in_sample"]["stan_cited"]["n_verses"] == 2 and ins["n_verses"] == 40
                and ins["headline"]["kappa"] == hd(ins)["kappa"]
-               and ins_all["unnamed_verses"]["n_verses"] == 0 and ins_all["unnamed_verses"]["blind"]["readings"] is None
+               and ins_all["unnamed_verses"]["n_verses"] == 0 and "suppressed" in ins_all["unnamed_verses"]
                and "in_sample" not in r1))
+    # a test chapter's subset under SUBSET_MIN verses is suppressed (no kappa, no tally), the other side kept
+    sm_ = score_chapter(S, data, same, "T 1", F, named=({1, 2, 3}, set()))["in_sample"]
+    ok.append(("in-sample: a test chapter's subset under 5 verses is suppressed, the other side scored",
+               sm_["named_verses"] == {"n_verses": 3, "suppressed": "under 5 verses in a test chapter"}
+               and hd(sm_["unnamed_verses"])["kappa"] == 1.0))
+    # a test chapter at another commit is refused unless --comparison; the w304 commit and dev chapters pass
+    cmp_ = []
+    for args_, want in ((("test", "b" * 40, "a" * 40, False), True), (("test", "b" * 40, "a" * 40, True), False),
+                        (("test", "a" * 40, "a" * 40, False), False), (("dev", "b" * 40, "a" * 40, False), False)):
+        try:
+            comparison_refused(*args_); cmp_.append(not want)
+        except Refused:
+            cmp_.append(want)
+    ok.append(("a test chapter off its w304 commit is refused without --comparison; with it, at w304, or dev it passes",
+               all(cmp_)))
     # hand case: one gap of each cell; kappa 0, P = R = F1 = 0.5, se and jackknife by hand
     k_, se_, po_ = kappa([(1, 1), (1, 0), (0, 1), (0, 0)])
     jk = jackknife_se([[(1, 1)], [(1, 0)], [(0, 1)], [(0, 0)]])
@@ -1028,6 +1057,8 @@ def main():
     ap.add_argument("--calibrate", action="store_true")
     ap.add_argument("--align-only", action="store_true",
                     help="check the run's lines align with the page's words for the chapter; reads no marks, prints counts")
+    ap.add_argument("--comparison", action="store_true",
+                    help="allow a test chapter at a commit other than its w304 commit (a paired comparison, never the score)")
     for a in ("--gold", "--data", "--run", "--chapter", "--engine-commit", "--derivation", "--expect-opened", "--repo",
               "--engine-python", "--atu-method"):
         ap.add_argument(a)
@@ -1073,6 +1104,10 @@ def main():
         opened_iso = opened.strftime("%Y-%m-%dT%H:%M:%SZ")
         if a.expect_opened and a.expect_opened != opened_iso:
             raise Refused(f"the derived opening {opened_iso} differs from --expect-opened")
+        # a test chapter is scored at its w304 commit; any other commit is a comparison, and only on --comparison -
+        # checked here, before the route probe and the scoring (atu-method, after e3d6234)
+        w304c = w304_commit(repo, opened_iso)
+        comparison_refused(((S.get("split") or {}).get(a.chapter)), full, w304c, a.comparison)
         flags = subprocess.run(["git", "-C", repo, "show", f"{full}:5-machinery/scripts/edition-flags.json"],
                                capture_output=True, check=True).stdout
         eng, eng_file = load_engine(a.run, a.chapter)
@@ -1084,7 +1119,6 @@ def main():
         rp, status = route_probe(export, a.run, a.chapter, env,
                                  a.engine_python or str(Path(repo) / ".venv" / "Scripts" / "python.exe"),
                                  a.atu_method or str(Path(repo).parent / "atu-method"))
-        w304c = w304_commit(repo, opened_iso)
         w304, role = w304_role(full, w304c, res["split"], holds)
         dfiles = sorted({file_of[r] for r in refs})
         res.update(
