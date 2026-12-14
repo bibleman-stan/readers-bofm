@@ -245,6 +245,19 @@ def main():
         if r.returncode != 0:
             print(r.stdout[-2000:], r.stderr[-3000:])
             sys.exit("seam_sim failed (calibration or error): nothing written")
+        # a84 (Stan 2026-12-14 "a84 - yes"; atu-method: "a stale copy is worse than none"): SEAM_DENIED_LIST's review list
+        # names verses, so it goes to the private folder on every real publish, named for the commit the build was made from
+        dl = Path(td) / "denied-list.txt"
+        if not dry and dl.exists():
+            priv = Path.home() / "Dropbox/bom-reader-private/reviews/denied-list"
+            if priv.parent.exists():
+                head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True,
+                                      text=True).stdout.strip() or "unknown"
+                priv.mkdir(exist_ok=True)
+                shutil.copyfile(dl, priv / f"denied-list-{head}.txt")
+                print(f"denied list: copied to the private folder (denied-list-{head}.txt)")
+            else:
+                print("denied list: no private folder on this machine - not copied")
         oral = Path(td) / "oral"
         print("pinned:", ", ".join(apply_pins(oral)) or "none")
         # --release-holds <out> (dry run only): leave the switch-gate and UD-fold holds off and keep the result for comparison

@@ -176,3 +176,4 @@ mosiah 20:5
 2nephi 5:6
 2nephi 2:14
 moroni 9:25  # w259 release: joined by the gate
+alma 10:17  # kept (atu-method 2026-12-14, a83 ship): a renaming of the same addressee, not a distinct one - SEAM_W115C reached it through w218's renaming-phrase step, not w115 (c2); published one line stays
