@@ -1,7 +1,7 @@
 # Pending Decisions — readers-bofm
 
 Open decisions only, each Stan's to make; ruled ones are in [`bofm-decision-log.md`](bofm-decision-log.md), the convention in [`4-process/decisions-convention.md`](4-process/decisions-convention.md).
-Next ID: **a84**.
+Next ID: **a85**.
 
 ---
 
@@ -59,6 +59,18 @@ there: words identical in every book, anchor registry clean, 0 ruled cases faili
 "ye that dwell at Jerusalem" renames the same people, so it is not a second person being addressed.
 
 **Recommendation: yes.** It can ride with a82 in one publish. Answer "a83 yes" or "a83 no".
+
+### a84 — Turn on SEAM_DENIED_LIST as a review list (moves no lines)
+
+Logged 2026-12-14. Built at 0ce4072. atu-method's check (a3d71bf): with the switch on, no verse changes, its calibration
+passed, and it listed 423 places in 212 verses for review.
+
+What it lists: a "because" or "that …" purpose clause at the end of a sentence, sitting inside a "not" or inside reported
+speech. An example is "I did **not** do it **because** I was afraid": does the "because" explain the doing or the not-doing?
+Joining such a clause to its line can change the meaning, so the switch never joins anything. It only lists these places
+for a reader to look at. The list stays private, because it names verses.
+
+**Recommendation: yes.** It changes nothing on the site, and the list feeds the reading queue. Answer "a84 yes" or "a84 no".
 
 ---
 
