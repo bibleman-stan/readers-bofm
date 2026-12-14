@@ -1,7 +1,7 @@
 # Pending Decisions — readers-bofm
 
 Open decisions only, each Stan's to make; ruled ones are in [`bofm-decision-log.md`](bofm-decision-log.md), the convention in [`4-process/decisions-convention.md`](4-process/decisions-convention.md).
-Next ID: **a90**.
+Next ID: **a91**.
 
 ---
 
@@ -184,6 +184,30 @@ Examples from verses on no list:
 bare-subject give-way and the group-name answer. If the audit reverses either, the fix lands before the publish.
 
 **Recommendation: yes, with the holds.** Answer "a89 yes" or "a89 no".
+
+### a90 — Ship SEAM_SPEECHFRAME_TREE: the speech-frame bar stops firing where the next line isn't what the frame says
+
+Logged 2026-12-14. Built at db1aeb0, a fix of the bar's own rule (no new ruling). atu-method's lens: ship with holds.
+- **What it fixes:** the bar keeps a verb of saying or knowing ("said", "know") on the same line as what it says. It read
+  the line rather than the sentence, so it also fired where the next line is something else, e.g. "when he had said this /
+  he fell unto the earth" (Alma 18:42). Now it checks the sentence's structure.
+- **Reach:** atu-method counts 15 verses per band; most are pinned or held and keep their lines. Free verses that change:
+  2 Ne 29:9 and Alma 18:42 (the silent band). Three more are held, below.
+
+Example from a verse on no list:
+- **2 Ne 29:9.** Now: "And because that I have spoken one word ye need not suppose that I cannot speak another; for my
+  work is not yet finished;" After: "And because that I have spoken one word ye need not suppose that I cannot speak
+  another; / for my work is not yet finished;"
+
+**Held at their current lines** (they keep today's lines until a fix lands):
+- Alma 22:35 "And now I, after having said this, / return again": a short after-clause should join (w288 (c)); the engine
+  doesn't yet apply that on ordinary lines. Class fix owed.
+- 3 Ne 11:28 "And according as I have commanded you / thus shall ye baptize.": a short "as … thus" opening should join
+  (FW-KEEP-JD); the join detector misses "according as". Class fix owed.
+- 3 Ne 10:17 "And these things which testify of us, / are they not written …": no ruling covers this shape yet; it is
+  with the wiki.
+
+**Recommendation: yes, with the holds.** Answer "a90 yes" or "a90 no".
 
 ---
 
