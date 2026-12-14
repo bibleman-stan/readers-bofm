@@ -13279,11 +13279,43 @@ def w321_apply(lines, sents, band):
 W322 = os.environ.get("SEAM_W322", "0") == "1"
 W322_LOG = set()   # (verse, band, "first / conjoin", verdict)
 W322_ADV = frozenset({"also", "too", "even", "indeed", "likewise"})   # FW-WT-PAIR l.236, the canon's list verbatim
+# SEAM_W322B (default off, a sub-flag of SEAM_W322; atu-method's W322 lenses on 5ebbb7b, the wiki's answer atu-nlp-wiki
+# ec125c8 (2)-(4)): three readings leave a (ii) site outside W322, so the pair and correlative rules read it as before -
+#   correlative  the pair announced, not appended: a cc:preconj ("both", "either") on either member (Quirk p.938, p.956,
+#                p.975; 1 Ne 8:1 "both … and also", Alma 11:7 "either … and also")
+#   yea          a conjoin opened by a stand-alone yea: its break is the S-e break (FW-WT-PAIR l.226), not a pair seam - the
+#                pair rule never acts on it, so W322 does not join across it (2 Ne 4:10 "yea, and even all his household")
+#   frame        the first member inside a fronted frame or topic (an advcl or dislocated phrase before its head: FW-KEEP-JD,
+#                m40) or a subject or fronted object waiting for its verb (FW-RBAR-SUBJ, as _inside_subject_or_fronted_object
+#                reads it), the member itself before that head: the seam is the frame's or the subject's, as for any clause
+#                seam (Alma 18:2, Ether 5:4, Alma 3:11)
+# The canon names the marker yea (l.226); no other word list
+W322B = os.environ.get("SEAM_W322B", "0") == "1"
+if W322B and not W322:
+    raise SystemExit("SEAM_W322B is a sub-flag of SEAM_W322: set SEAM_W322=1 too")
+# SEAM_W322_BOTH (default off, a sub-flag of SEAM_W322; w328 (a), Stan's to rule - the wiki's precise test, atu-nlp-wiki
+# aa9967c, reconciling m37 (b), framework l.425): an appended conjoin breaks only when BOTH members are heavy - each has a
+# dependent after its head noun (the noun its preposition takes): a prepositional phrase (an of-phrase counts, complement or
+# postmodifier) or a relative, participle or infinitive clause; a determiner or possessive alone does not count, and a
+# trailing clause counts like any other dependent. Otherwise the conjoin is short and joins within the outer bound. Breaks:
+# 1 Ne 1:19, 1 Ne 15:14 (amends m40's old 15:14 join); joins: 1 Ne 3:28, 1 Ne 12:14, Mosiah 22:14. Off, the conjoin alone
+# decides (w322 (b) as built)
+W322_BOTH = os.environ.get("SEAM_W322_BOTH", "0") == "1"
+if W322_BOTH and not W322:
+    raise SystemExit("SEAM_W322_BOTH is a sub-flag of SEAM_W322: set SEAM_W322=1 too")
+
+
+def _w322_heavy(x, by, kids):
+    """SEAM_W322: the member x has a dependent of its own after it - a prepositional phrase (nmod, not nmod:poss) or a clause
+    on it (acl: relative, participle, infinitive)"""
+    return any(c > x and (((by[c].deprel or "").split(":")[0] == "nmod" and (by[c].deprel or "") != "nmod:poss")
+                          or (by[c].deprel or "").split(":")[0] == "acl") for c in kids.get(x, []) if c in by)
 
 
 def _w322_kind(h, by, kids):
     """the appended-conjoin reading of the conj h: ('ii', new) for the marked site (new: h has a postmodifier of its own),
-    ('i', None) for a discontinuous one (counted only), or None (no appended conjoin: an ordinary pair, a series, verbs)"""
+    ('i', None) for a discontinuous one (counted only), ('x', reason) for a (ii) site SEAM_W322B leaves outside W322
+    (correlative, yea, frame: the pair rule reads it), or None (no appended conjoin: an ordinary pair, a series, verbs)"""
     rel_ = lambda c: (by[c].deprel or "").split(":")[0]
     words = lambda ids: {j for j in ids if j in by and by[j].upos != "PUNCT"}
     if h not in by or rel_(h) != "conj" or not by[h].head or int(by[h].head) not in by:
@@ -13312,8 +13344,18 @@ def _w322_kind(h, by, kids):
         return None
     if not any(rel_(c) == "advmod" and (by[c].form or "").lower() in W322_ADV for c in kids.get(h, []) if c in by):
         return None
-    new = any(c > h and ((rel_(c) == "nmod" and (by[c].deprel or "") != "nmod:poss") or rel_(c) == "acl")
-              for c in kids.get(h, []) if c in by)
+    if W322B:
+        if any((by[c].deprel or "") == "cc:preconj" for x in (r, h) for c in kids.get(x, []) if c in by):
+            return ("x", "correlative")
+        if any((by[j].form or "").lower() == "yea" for j in h_sub if j < h):
+            return ("x", "yea")
+        # a fronted frame, topic, subject or object whose head is still to come AFTER the first member (a relative the
+        # parse hangs on a subject but placed after its verb waits for nothing: Alma 18:35 "dwelleth in me, which giveth me
+        # knowledge, / and also power")
+        if any(rel_(j) in ("advcl", "dislocated", "nsubj", "csubj", "obj") and by[j].head and int(by[j].head) > j
+               and r < int(by[j].head) for j in _ancestors(r, by)):
+            return ("x", "frame")
+    new = _w322_heavy(h, by, kids) and (not W322_BOTH or _w322_heavy(r, by, kids))
     return ("ii", new)
 
 
@@ -13346,6 +13388,8 @@ def w322_apply(lines, sents, band):
             o = v_.off.get(id(by[first]))
             if kind == "i":
                 why = "counted: (i) discontinuity, not built"
+            elif kind == "x":
+                why = f"outside W322 (SEAM_W322B): {new}"
             elif o is None or not 0 < o < end_:
                 why = "held: the conjoin is not placed in the verse's text"
             elif new:
@@ -23029,11 +23073,15 @@ def calibrate_w324(get):
 
 def calibrate_w322(get):
     """m23 for SEAM_W322 (w322 (b): an appended conjoin is outside the pair rule; the seam weighed by the conjoin), W322 off vs
-    on, both bands. Must-finds: 1 Ne 1:19 (run-time), 1 Ne 12:14 and Alma 30:21 - a line opens on the new-idea conjoin, a
+    on, both bands. Must-finds: 1 Ne 1:19 (run-time), 1 Ne 12:14 and Mosiah 22:14 - a line opens on the new-idea conjoin, a
     new-idea site row, every break of the off layout kept, live in some band (the engine itself joins 1:19 today); Helaman
-    3:19's short conjoin joined. Must-nots: 1 Ne 20:12 ("and I am also the last": a clause, no W322 row); 1 Ne 3:28 ("angry with me,
+    3:19's short conjoin joined. Must-nots: 2 Ne 27:11 ("and which ever will be even unto the end": a clause, no W322 row); 1 Ne
+    3:28 ("angry with me,
     and also with my father": short, joined, the same off and on); 1 Ne 1:19's "their wickedness and their abominations" (no
-    adverbial: an ordinary pair, no W322 row, still pair_site's pair with W322 on). Refuses on any failure."""
+    adverbial: an ordinary pair, no W322 row, still pair_site's pair with W322 on). Verses on an override, pin or hold list
+    are run-time checks only (1 Ne 1:19, 1 Ne 3:28). Under SEAM_W322B (checked at the end): the yea, the
+    correlative and the frame readings each leave their site outside W322. Under SEAM_W322_BOTH (w328 (a)): 1 Ne 12:14 and
+    Mosiah 22:14 join (must-nots), Helaman 4:21 and 2 Ne 9:10 break (must-finds, free). Refuses on any failure."""
     who = "SEAM_W322"
     on0, band0 = W322, CURRENT_BAND
     key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
@@ -23050,10 +23098,18 @@ def calibrate_w322(get):
             return [x.strip() for x in simulate(list(l_), s_, band)[0]], {r for r in W322_LOG if r[0] == key_(bk, cv)}
         finally:
             globals()["W322"] = on0
-    finds = [("1nephi", (1, 19), "and also the redemption of the world", "redemption"),
-             ("1nephi", (12, 14), "and also the seed of thy brethren", "seed"),
-             ("alma", (30, 21), "and also the chief judge over the land", "judge")]
+    # (b), the conjoin alone decides: 1 Ne 12:14 and Mosiah 22:14 (a bare first member) break. Under SEAM_W322_BOTH (w328
+    # (a)) both members must be heavy: those two join (must-nots), and the must-finds are 1 Ne 1:19 (run-time), Helaman 4:21
+    # "the prophecies of Alma, / and also the words of Mosiah" (the break added in a band: live) and 2 Ne 9:10 "the death of
+    # the body, / and also the death of the spirit" (already broken: a new-idea row, not live by itself)
+    finds = [("1nephi", (1, 19), "and also the redemption of the world", "redemption", True),
+             ("1nephi", (12, 14), "and also the seed of thy brethren", "seed", True),
+             ("mosiah", (22, 14), "and also the records which had been found", "records", True)]
     nots = [("1nephi", (3, 28), "father", "site: short")]
+    if W322_BOTH:
+        finds = [finds[0], ("helaman", (4, 21), "and also the words of Mosiah", "words", True),
+                 ("2nephi", (9, 10), "and also the death of the spirit", "death", False)]
+        nots += [("1nephi", (12, 14), "seed", "site: short"), ("mosiah", (22, 14), "records", "site: short")]
     try:
         # the short conjoin's join: Helaman 3:19 "yea, even in the forty and seventh year, and also in the forty and eighth
         # year" - a joined row, no line opens on the conjoin, and the off layout's break there removed in some band
@@ -23067,12 +23123,12 @@ def calibrate_w322(get):
         assert joined, f"calibration: {who} must-find - Helaman 3:19: the short conjoin joined in no band (not live)"
         # a conjoin that is a clause of its own (subject and copula on its predicate) is not an appended conjoin
         for band in BANDS:
-            off_, _r = lay("1nephi", (20, 12), band, False)
-            on_, rows = lay("1nephi", (20, 12), band, True)
+            off_, _r = lay("2nephi", (27, 11), band, False)
+            on_, rows = lay("2nephi", (27, 11), band, True)
             assert on_ == off_ and not rows, \
-                f"calibration: {who} must-not - 1 Ne 20:12 ({band}): 'and I am also the last' is a clause, no W322 row ({sorted(rows)})"
-        for bk, cv, ph, w in finds:
-            live = False
+                f"calibration: {who} must-not - 2 Ne 27:11 ({band}): 'and which ever will be' is a clause, no W322 row ({sorted(rows)})"
+        for bk, cv, ph, w, need_live in finds:
+            live = not need_live
             for band in BANDS:
                 off_, _r = lay(bk, cv, band, False)
                 on_, rows = lay(bk, cv, band, True)
@@ -23102,14 +23158,44 @@ def calibrate_w322(get):
             globals()["W322"] = on0
         assert hit and all(k is None and p is not None for k, p in hit), \
             f"calibration: {who} must-not - 1 Ne 1:19 'their wickedness and their abominations' is an ordinary pair ({hit})"
+        # SEAM_W322B: each reading leaves its site outside W322 - an 'outside' row, no site row for it, the verse laid out as
+        # with W322 off. Must-find (free): 2 Ne 4:10, the yea-opened conjoin "yea, and even all his household" keeps its break
+        # (W322 alone joins it - the test is live). Run-time (each verse on a list): 1 Ne 8:1 (correlative, "both … and
+        # also"), Alma 18:2 (frame: a fronted when-clause), Ether 5:4 (frame: a dislocated topic), Alma 3:11 (frame: the
+        # whosoever subject before its verb). The must-finds above (1 Ne 12:14, Mosiah 22:14, Helaman 3:19) are its must-nots
+        if W322B:
+            for bk, cv, why in (("2nephi", (4, 10), "yea"), ("1nephi", (8, 1), "correlative"), ("alma", (18, 2), "frame"),
+                                ("ether", (5, 4), "frame"), ("alma", (3, 11), "frame")):
+                for band in BANDS:
+                    off_, _r = lay(bk, cv, band, False)
+                    on_, rows = lay(bk, cv, band, True)
+                    assert on_ == off_ and any(r[3] == f"outside W322 (SEAM_W322B): {why}" for r in rows), \
+                        f"calibration: SEAM_W322B - {key_(bk, cv)} ({band}): outside W322 ({why}), laid out as with W322 off " \
+                        f"({sorted(rows)})"
+            # must-not: a relative the parse hangs on the subject but placed after its verb waits for nothing - Alma 18:35
+            # "dwelleth in me, which giveth me knowledge, / and also power" stays a W322 site
+            for band in BANDS:
+                _l, rows = lay("alma", (18, 35), band, True)
+                assert rows and not any(r[3].startswith("outside") for r in rows), \
+                    f"calibration: SEAM_W322B must-not - Alma 18:35 ({band}): a W322 site, not outside ({sorted(rows)})"
+            globals()["W322B"] = False
+            try:
+                live = any(lay("2nephi", (4, 10), band, True)[0] != lay("2nephi", (4, 10), band, False)[0] for band in BANDS)
+            finally:
+                globals()["W322B"] = True
+            assert live, "calibration: SEAM_W322B - 2 Ne 4:10: W322 alone leaves the yea break too - the test is not live"
     finally:
         globals()["W322"] = on0
         globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
         globals()["CURRENT_BAND"] = band0
     W322_LOG.clear()
-    print(f"calibration: {who} passed - must-find, the new-idea conjoin on its own line: 1 Ne 1:19, 1 Ne 12:14, Alma 30:21; "
-          "the short join: Helaman 3:19; must-not: 1 Ne 3:28 (short, already joined), 1 Ne 20:12 (a clause), 1 Ne 1:19's "
-          "ordinary pair")
+    print(f"calibration: {who} passed - must-find, the new-idea conjoin on its own line: 1 Ne 1:19, "
+          f"{'Helaman 4:21, 2 Ne 9:10' if W322_BOTH else '1 Ne 12:14, Mosiah 22:14'}; "
+          "the short join: Helaman 3:19; must-not: 1 Ne 3:28 (short, already joined), 2 Ne 27:11 (a clause), 1 Ne 1:19's "
+          "ordinary pair" + ("; SEAM_W322B: outside W322 - 2 Ne 4:10 (yea), 1 Ne 8:1 (correlative), Alma 18:2, Ether 5:4, Alma "
+                             "3:11 (frame); Alma 18:35 stays a site" if W322B else "")
+          + ("; SEAM_W322_BOTH (w328 (a)): breaks 1 Ne 1:19, Helaman 4:21, 2 Ne 9:10; joins 1 Ne 12:14, Mosiah 22:14"
+             if W322_BOTH else ""))
 
 
 def calibrate_w321(get):
