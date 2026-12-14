@@ -80,7 +80,8 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     ("began again to speak unto them, / seeing that"), not a frame;
   - write SPEECHFRAME_TREE_LOG to a file like the other logs;
   - retire SEAM_SPEECHFRAME_OUTSIDE once TREE ships;
-  - 3 Ne 10:17 (bare left-dislocated NP) is with the wiki.
+  - 3 Ne 10:17: the wiki allows the break (w128 (i), atu-nlp-wiki a5cf08d); release its hold when the wiki's w58 audit
+    reports (atu-method will say).
 - **BOFM-R-CMP fold** (atu-method's spec, 2026-12-14; after W322's scan). The runtime repair (parse_repair.py l.160-179)
   becomes correction-ledger records in build_cache, on the route of the where-relative fold (696d575):
   - enumerate every firing over v0-cache (Alma 36:30 is the one W321 needs) and report the count;
