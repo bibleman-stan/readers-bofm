@@ -96,6 +96,8 @@ Examples from verses on no list:
 **Not yet done:** the test publish runs at ship. Two wiki readings these switches use are still in the wiki's audit: the
 bare-subject give-way and the group-name answer. If the audit reverses either, the fix lands before the publish.
 
+**Test publish (2026-12-14, the reach of record now):** 24 verses change on the site, the same count as above, but one needs atu-method's read first: 1 Ne 1:1 would read "I, Nephi, / having been born of goodly parents," (a two-word line). Wait for that read before answering.
+
 **Recommendation: yes, with the holds.** Answer "a89 yes" or "a89 no".
 
 ### a90 — Ship SEAM_SPEECHFRAME_TREE: the speech-frame bar stops firing where the next line isn't what the frame says
@@ -125,6 +127,8 @@ Examples from verses on no list:
   topic set out first, then picked up by "they", as in Alma 17:37; w128 (i)). It stays held only until the wiki's own audit
   of that reading reports, then it is released and ships as the switch lays it out.
 
+**Test publish (2026-12-14, the reach of record now):** two verses the count above missed: 3 Ne 21:3 (a split) and Alma 7:16, where three lines join into one long line, which may be an over-merge. The retest verse does change on the site after all. All three are with atu-method; wait for its read before answering.
+
 **Recommendation: yes, with the holds.** Answer "a90 yes" or "a90 no".
 
 ### a91 — Ship SEAM_W322: in "X, and also Y", Y gets its own line when both parts carry something of their own
@@ -151,6 +155,8 @@ were after." (about 8 syllables each).
 
 **Held at their current lines:** none needed: 3 Ne 19:25, Alma 31:32 and Alma 18:35 (a possible parse fault) don't move
 under w328 (a).
+
+**Test publish (2026-12-14, the reach of record now):** two more joins than listed above: Alma 30:44 "… all these thy brethren, and also all the holy prophets?" (one 17-word line, over a hand-set break) and Hel 3:19 "yea, even in the forty and seventh year, and also in the forty and eighth year." Both are with atu-method; wait for its read before answering.
 
 **Recommendation: yes.** Answer "a91 yes" or "a91 no".
 
