@@ -4,8 +4,8 @@ live"; w303 (3)(a), w304 (1)(a)). The one entry point that takes a newly frozen 
     <repo>/.venv/Scripts/python.exe <repo>/5-machinery/scripts/gold_publish.py --on-freeze
         --gold <private gold-study folder> --data <page data folder> [--dry-run] [--no-push]
 
-  1. Nothing new frozen (every chapter's S.sections sha256 is the one gold.json last imported, or the chapter is sealed):
-     exit 0, touching nothing.
+  1. Nothing new frozen (every chapter's S.sections sha256 is the one gold.json last imported, or the chapter is sealed)
+     and no new retest done (w318: gold_import.retest_update_due): exit 0, touching nothing.
   2. Guards: on branch main, at origin/main, nothing staged, and the gold paths (data/gold, both editions, books/, sw.js)
      clean against HEAD; the reader's edition equals the gold layer over pre-gold (no other difference).
   3. gold_import (gold.json), the gold layer over the UNCHANGED pre-gold edition (asserted byte for byte: this trigger

@@ -27,8 +27,19 @@ Retest draws (T5, w318): held = every not-done draw in the chapter, and every do
 has no freeze entry for the chapter with pass >= k (the entry being written counts). Release happens only in
 release_done_retest (one named function, w318 (a)); every release is logged privately. A draw whose chapter cannot be read
 refuses the import. A later import may shrink the held set only by such releases or by the chapter's re-freeze.
-Reads of the state: S.split, S.sections[ch]'s file / sha256 / version / pass, S.retest[].ref / done / closedBy - never
-.marks or .orig, never S.verses.
+w318 (Stan 2026-12-14: "the site should always reflect my most recent judgment until or unless it violates something";
+atu-method's design lens and the wiki's confirmation, 2026-12-14): a draw Stan has retested (done, no closedBy) against the
+chapter's current freeze version is published in its RETEST line - cut from the pre-gold text at the retest's own marks,
+as a freeze's are - until a later freeze of the chapter, whose line then shows. The entry records the source
+(retest_lines: {ref: {source, pass, retested, read}}; the page shows the same gold asterisk, no other mark). A retest done
+after the chapter's last import triggers a retest update: the same version on the same freeze (gold_layer allows it), no
+new freeze needed. The reopen to Stan of a disagreeing retest (w317 (1)) is the page's, not this import's. No retest score
+record exists yet (the self-kappa is computed on the page): each read of a done draw's marks is logged privately with its
+time (backend/gold-retest-reads.json), so a later score can be shown to predate any publish; a score record, once a scorer
+writes one, is to be required here first. Exposed draws (w323) take the same path.
+Reads of the state: S.split, S.sections[ch]'s file / sha256 / version / pass, S.retest[].ref / done / closedBy / version /
+t, and S.retest[].marks of a DONE draw only (w318; retest_lines) - never .orig, never a not-done draw's marks, never
+S.verses.
 """
 import argparse, json, os, re, sys, tempfile, time
 from datetime import datetime, timezone
@@ -120,6 +131,22 @@ def release_done_retest(draw, passes):
     if any(p >= k for p in passes):
         return True, f"w318 (a): done, closed by pass {k}; a freeze entry with pass >= {k} exists"
     return False, f"retest draw done, closed by pass {k}: held until a freeze of pass >= {k} is imported"
+
+
+def retest_lines(S, ch, version):
+    """w318: {ref: (marks, retested time)} for the chapter's draws Stan has retested (done, no closedBy) against this freeze
+    version. The only read of .marks, and only of a done draw; .orig is never read. A done draw whose marks are not a dict
+    is returned with marks None (held by the caller)."""
+    out = {}
+    for d in S.get("retest") or []:
+        if not isinstance(d, dict) or not d.get("done") or d.get("closedBy"):
+            continue
+        ref = d.get("ref")
+        if not isinstance(ref, str) or chapter_of(ref) != ch or d.get("version") != version:
+            continue
+        m = d.get("marks")
+        out[ref] = (m if isinstance(m, dict) else None, d.get("t"))
+    return out
 
 
 def held_draws(S, ch, passes):
@@ -234,6 +261,8 @@ def import_chapter(gold, data, S, ch, meta, ents, now):
     marks = fr.get("gold") or {}
     passes = [e["pass"] for e in ents if e["chapter"] == ch] + [meta["pass"]]
     held, released = held_draws(S, ch, passes)
+    rl = retest_lines(S, ch, meta["version"])           # w318: the retest's line replaces the freeze's for these verses
+    rt_src, rt_reads = {}, []
     retest = set(held)                   # no note is ever posted on these (blinding, w304 (2)(a)); the page marks them itself
     prev = gl.latest(ents).get(ch)
     if prev:
@@ -244,13 +273,20 @@ def import_chapter(gold, data, S, ch, meta, ents, now):
     for ref in sorted(words, key=lambda r: int(r.rsplit(":", 1)[1])):
         if ref in held:
             continue
-        if ref not in marks:
+        src = marks.get(ref)
+        if ref in rl:
+            if rl[ref][0] is None:
+                held[ref] = "retest done, its marks unreadable (w318)"; continue
+            src = rl[ref][0]
+            rt_src[ref] = {"source": "retest", "pass": meta["pass"], "retested": rl[ref][1], "read": now}
+            rt_reads.append({"ref": ref, "what": "retest line", "read": now, "retested": rl[ref][1]})
+        elif ref not in marks:
             held[ref] = "no frozen gold for this verse"
             notes.append({"ref": ref, "kind": "held", "text": NOTE_NO_GOLD}); continue
         pl = pregold_lines(ref)
         w = words[ref]
         m = {}
-        for k, x in (marks[ref] or {}).items():
+        for k, x in (src or {}).items():
             try:
                 g = int(k)
             except (TypeError, ValueError):
@@ -274,7 +310,7 @@ def import_chapter(gold, data, S, ch, meta, ents, now):
                                       "its current line on the site until you freeze it again. Is that break meant?"})
             continue
         u = sorted(g for g, x in m.items() if x == "u")
-        if u:
+        if u and ref not in rt_src:
             unsure[ref] = {str(g): ("break" if g in pg else "join") for g in u}
             notes.append({"ref": ref, "kind": "unsure", "text": unsure_text(w, unsure[ref])})
         verses[ref] = lines
@@ -287,10 +323,31 @@ def import_chapter(gold, data, S, ch, meta, ents, now):
     e = {"chapter": ch, "split": (S.get("split") or {}).get(ch), "version": meta["version"], "pass": meta["pass"],
          "frozen_file": meta["file"], "frozen_sha256": meta["sha256"], "imported": now, "opened": opened,
          "verses": verses, "held": held,
-         "released": sorted(r for r, _ in released), "unsure_resolved": sum(len(x) for x in unsure.values())}
+         "released": sorted(r for r, _ in released), "unsure_resolved": sum(len(x) for x in unsure.values()),
+         "retest_lines": {r: x for r, x in rt_src.items() if r in verses}}
     return e, {"unsure": unsure, "released": released, "questions": questions, "notes": notes, "chapter": ch,
+               "retest_reads": rt_reads,
                "version": meta["version"], "verses": len(verses), "held": len(held),
                "anchor": anchor_of(words, retest)}
+
+
+def retest_update_due(last_e, S, ch, meta):
+    """w318's trigger: the chapter's freeze is the one last imported, and Stan has since retested a draw of it - a done,
+    unclosed draw of this version not yet published in its retest line"""
+    return bool(set(retest_lines(S, ch, meta["version"])) - set(last_e.get("retest_lines") or {}))
+
+
+def post_retest_reads(gold, logs):
+    """w318: the private log of every read of a done draw's marks - ref, "retest line", the read's time and the retest's;
+    never the marks. Appended to backend/gold-retest-reads.json"""
+    rows = [r for lg in logs.values() for r in lg.get("retest_reads", [])]
+    if not rows:
+        return 0
+    p = Path(gold) / "backend" / "gold-retest-reads.json"
+    old = json.loads(p.read_text(encoding="utf-8")).get("data", []) if p.exists() else []
+    write_json_atomic(p, {"writer": WRITER, "version": 1, "about": "w318: reads of a done retest draw's marks (no retest "
+                          "score record exists yet; the times show a later score predates any publish)", "data": old + rows})
+    return len(rows)
 
 
 def run(gold, data, dry=False, path=None, repo=REPO, post=None):
@@ -306,18 +363,21 @@ def run(gold, data, dry=False, path=None, repo=REPO, post=None):
         meta = gs.section_meta(S, ch)
         if not meta or not meta.get("sha256"):
             rep["skipped"][ch] = "no frozen section"; continue
-        if ch in last and last[ch]["frozen_sha256"] == meta["sha256"]:
+        update = ch in last and last[ch]["frozen_sha256"] == meta["sha256"]
+        if update and not retest_update_due(last[ch], S, ch, meta):
             continue                                     # nothing new for this chapter
         if split == "test":
             if not gs.scored(gold, ch, S, repo):         # before anything of the chapter is opened (r3 H8)
                 rep["skipped"][ch] = "test chapter, not yet scored (w304): sealed"; continue
         elif split != "dev":
             rep["skipped"][ch] = f"split {split!r} is neither dev nor test"; continue
-        if ch in last and meta["version"] <= last[ch]["version"]:
+        if ch in last and meta["version"] <= last[ch]["version"] and not update:
             raise Refused(f"{ch}: a freeze whose version is not above the chapter's last import")
         if meta.get("version") is None or meta.get("pass") is None:
             raise Refused(f"{ch}: the section records no version or pass")
         e, lg = import_chapter(gold, data, S, ch, meta, ents, now)
+        if update:
+            e["retest_update"] = True                    # w318: the same freeze, a done retest's line published
         e["prev_sha256"] = gl.entry_sha(ents[-1]) if ents else None
         ents.append(e)
         logs[ch] = lg
@@ -331,6 +391,7 @@ def run(gold, data, dry=False, path=None, repo=REPO, post=None):
         "about": "Stan's frozen gold lines, laid over the pre-gold edition for the reader (publication (b); gold_layer.py). "
                  "One entry per imported freeze, newest last, chained by prev_sha256. Written by gold_import.py only.",
         "entries": ents})
+    post_retest_reads(gold, logs)
     if post is None or post:             # gold_publish passes post=False and posts once it knows the outcome (F3)
         post_notes(gold, logs, now)
     return rep, ents
@@ -359,6 +420,29 @@ def calibrate():
         held_draws({"retest": [{"ref": None}]}, "1 Ne 9", [1]); raise RuntimeError("no refusal")
     except Refused:
         pass
+    # w318: a done, unclosed draw of the current version is read (its marks); a not-done one, one closed by a pass, or one
+    # of an earlier version is not; the trigger fires only for a retest not yet published
+    S2 = {"retest": [{"ref": "1 Ne 9:2", "done": True, "version": 1, "marks": {"2": "b"}, "t": 5, "orig": {"9": "b"}},
+                     {"ref": "1 Ne 9:3", "done": False, "version": 1, "marks": {}},
+                     {"ref": "1 Ne 9:4", "done": True, "version": 1, "closedBy": "pass 2", "marks": {}},
+                     {"ref": "1 Ne 9:5", "done": True, "version": 2, "marks": {}}]}
+    rl_ = retest_lines(S2, "1 Ne 9", 1)
+    assert rl_ == {"1 Ne 9:2": ({"2": "b"}, 5)}, f"calibration: gold_import w318 - only the done, unclosed draw of v1 ({rl_})"
+    assert retest_update_due({"retest_lines": {}}, S2, "1 Ne 9", {"version": 1}) and \
+        not retest_update_due({"retest_lines": {"1 Ne 9:2": {}}}, S2, "1 Ne 9", {"version": 1}), \
+        "calibration: gold_import w318 - the trigger fires once per retest"
+    assert retest_lines(S2, "1 Ne 9", 2) == {"1 Ne 9:5": ({}, None)}, \
+        "calibration: gold_import w318 must-not - a later freeze version does not take an earlier version's retest"
+    # the lines: a disagreeing retest publishes its own line, an agreeing one the freeze's line, a not-done draw stays held
+    w9 = ["And", "it", "came", "to", "pass"]
+    pl9 = ["And it came to pass"]
+    frozen_ = {"3": "b"}
+    assert cut(pl9, w9, {2}) == ["And it", "came to pass"] and cut(pl9, w9, {3}) == ["And it came", "to pass"], \
+        "calibration: gold_import w318 - the retest's line differs from the freeze's where the marks differ"
+    assert cut(pl9, w9, {int(k) for k, x in frozen_.items() if x == "b"}) == cut(pl9, w9, {3}), \
+        "calibration: gold_import w318 - an agreeing retest gives the freeze's line"
+    h2, _r2 = held_draws(S2, "1 Ne 9", [1])
+    assert "1 Ne 9:3" in h2 and "1 Ne 9:2" not in h2, "calibration: gold_import w318 - a not-done draw stays held at pre-gold"
     # F3: the notes. The unsure text names the words either side of each gap and the line taken there.
     t = unsure_text(["And", "my", "father", "dwelt", "in", "a", "tent"], {"3": "join", "5": "break"})
     assert "“my father | dwelt in” stays on one line" in t and "“dwelt in | a tent” breaks" in t \
@@ -386,6 +470,8 @@ def calibrate():
     assert [q["id"] for q in ref_ if q["id"] != "gold-publish-1ne9"] == [q["id"] for q in old if q["id"] != "gold-publish-1ne9"], \
         "calibration: gold_import F3 must-not - a refused run posts only its publish note"
     return ("gold_import: calibration passed (dash cut, joined, alignment, defects, T5 held set, unreadable draw refused; "
+            "w318: a done retest's marks read, a not-done or closed draw's never, the trigger once per retest, a later "
+            "version's freeze not taking an earlier retest, a disagreeing retest's own line, an agreeing one the freeze's; "
             "F3: unsure words, retest-free anchor, notes replaced per version, questions kept, publish note upserted, "
             "refusal posts only its note)")
 
