@@ -109,7 +109,8 @@ def summary(rep):
 
 def enforce_flags(gold_edition, entries_latest):
     """F5: the ruled-case rows marked "enforce" (ruled-cases.tsv) run against the gold lines - report only, never a
-    refusal; "ruled-case rows (enforce) only; not a w314 (2) census". {chapter: [{ref, row, rule, detail}]}"""
+    refusal; "ruled-case rows (enforce) only; not a w314 (2) census". {chapter: [{ref, kind, words, row, rule, detail}]}
+    (kind and words are the row's own, so a consumer can turn a flag into a check)"""
     import ruled_cases as rc
     V = rc.verses(gold_edition)
     gold_keys = {}
@@ -126,7 +127,8 @@ def enforce_flags(gold_edition, entries_latest):
             continue
         if not rc.shows(V.get(rc._key(k), []), kind, words):
             ch, ref = gold_keys[rc._key(k)]
-            out.setdefault(ch, []).append({"ref": ref, "row": n, "rule": ruling, "detail": f"{kind} '{words}' not shown"})
+            out.setdefault(ch, []).append({"ref": ref, "kind": kind, "words": words, "row": n, "rule": ruling,
+                                           "detail": f"{kind} '{words}' not shown"})
     return out
 
 
