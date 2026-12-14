@@ -3898,6 +3898,10 @@ def pair_site(by, kids, span, i):
     h, _by, _kids, _span = _unit_head_of(i, by, kids, span)
     if h is None or (by[h].deprel or "").split(":")[0] != "conj":
         return None
+    # SEAM_W322 (FW-WT-PAIR l.236): an appended conjoin, the marked (ii) site, is outside the pair rule - its seam is
+    # w322_apply's ((i) is counted only, so the pair rule still reads it)
+    if W322 and (_w322_kind(h, by, kids) or ("",))[0] == "ii":
+        return None
     # SEAM_W131 (1): or / nor as and; a nested coordination is read by its coordinators (_coord_group)
     r, chain = _coord_group(h, by, kids)
     if len(chain) != 2 or chain[1] != h:
@@ -13166,6 +13170,115 @@ def w321_apply(lines, sents, band):
     return _relayout(lines, bnd | add) if add else lines
 
 
+# SEAM_W322 (default off; atu-nlp-wiki w322 (b), Stan 2026-12-14: "322 - b", atu-nlp-wiki b0d143c; what marks the class, the
+# wiki's reading under w25, atu-nlp-wiki 529e6b6; atu-method framework FW-WT-PAIR l.236, e599a70 and 5e1b7f9): "An appended
+# conjoin is outside the pair rule ... The break before it is a clause seam, weighed by the conjoin. A conjoin that is a new
+# idea with a dependent of its own (a noun with its of-phrase or a relative) breaks ... A short conjoin the story already holds
+# joins ... also alone decides nothing: it does not decide break or join, though it can mark the class." Read from the tree
+# only (no punctuation - FW-PUNCT; no word list beyond the canon's own five adverbs):
+#   pair        a conj h on a first member r that is not a verb (two verbs are the pair rule's and S-a's), r's only conjunct
+#               (a series is w48's), with a coordinator of its own (and, or, nor: the pair rule's, w131 (1))
+#   (ii)        the marked site: the first conjoin ends its clause - no word of its clause (the subtree of r's head) between
+#               r's words and h's, nor after h's - and h carries one of the canon's adverbials of its own (W322_ADV, an
+#               advmod of h). Without it "X and Y" is an ordinary pair under the pair rule (1 Ne 1:19 "their wickedness and
+#               their abominations")
+#   (i)         discontinuity - words of the first conjoin's clause between the two conjoins - is counted only, not built
+#               (atu-method's brief: "Count these sites first")
+#   new idea    h's own postmodifier after it: a prepositional phrase (nmod, not nmod:poss), a relative or a participle (acl);
+#               a determiner, a possessive or an adjective alone does not count (1 Ne 3:28 "my father") - [ours], the canon's
+# At a (ii) site the pair rule does not act (pair_site), and after the layout (after SEAM_W321): a new-idea conjoin gets the
+# break before its first word; a short one has a layout break there removed when the joined line is within the outer bound
+# (FW-SIZE-OUTER). Stan's own override verses (STAN_OV) are untouched. The site leans on the advmod hanging on the conjoin;
+# misattachments go to lever 2's queue, not into this switch
+W322 = os.environ.get("SEAM_W322", "0") == "1"
+W322_LOG = set()   # (verse, band, "first / conjoin", verdict)
+W322_ADV = frozenset({"also", "too", "even", "indeed", "likewise"})   # FW-WT-PAIR l.236, the canon's list verbatim
+
+
+def _w322_kind(h, by, kids):
+    """the appended-conjoin reading of the conj h: ('ii', new) for the marked site (new: h has a postmodifier of its own),
+    ('i', None) for a discontinuous one (counted only), or None (no appended conjoin: an ordinary pair, a series, verbs)"""
+    rel_ = lambda c: (by[c].deprel or "").split(":")[0]
+    words = lambda ids: {j for j in ids if j in by and by[j].upos != "PUNCT"}
+    if h not in by or rel_(h) != "conj" or not by[h].head or int(by[h].head) not in by:
+        return None
+    r = int(by[h].head)
+    if by[r].upos in ("VERB", "AUX") or by[h].upos in ("VERB", "AUX"):
+        return None
+    if [c for c in kids.get(r, []) if c in by and rel_(c) == "conj"] != [h]:
+        return None
+    # a conjoin with a subject, copula, auxiliary or subordinator of its own is a clause (UD heads a copular clause on its
+    # predicate: 1 Ne 20:12 "I am the first, and I am also the last"), the S-a rule's, not an appended conjoin
+    if any(rel_(c) in ("nsubj", "csubj", "cop", "aux", "expl", "mark") for c in kids.get(h, []) if c in by):
+        return None
+    ccs = [c for c in kids.get(h, []) if c in by and rel_(c) == "cc" and c < h]
+    if not ccs or (by[min(ccs)].form or "").lower() not in _PAIR_CC:
+        return None
+    if not by[r].head or int(by[r].head) not in by:
+        return None
+    g = int(by[r].head)
+    h_sub = words(_oc_sub(h, kids))
+    r_sub = words(_oc_sub(r, kids)) - h_sub
+    clause = words(_oc_sub(g, kids)) - h_sub - r_sub
+    if any(max(r_sub) < j < min(h_sub) for j in clause):
+        return ("i", None)
+    if any(j > max(h_sub) for j in clause) or max(r_sub) > min(h_sub):
+        return None
+    if not any(rel_(c) == "advmod" and (by[c].form or "").lower() in W322_ADV for c in kids.get(h, []) if c in by):
+        return None
+    new = any(c > h and ((rel_(c) == "nmod" and (by[c].deprel or "") != "nmod:poss") or rel_(c) == "acl")
+              for c in kids.get(h, []) if c in by)
+    return ("ii", new)
+
+
+def w322_sites(s):
+    """SEAM_W322 for one sentence: [(r, h, first word id of the conjoin, kind, new)] for every appended conjoin, (i) and (ii)"""
+    by, kids, _span = sp._tree(s)
+    out = []
+    for h in sorted(by):
+        k = _w322_kind(h, by, kids)
+        if k is not None:
+            first = min(j for j in _oc_sub(h, kids) if j in by and by[j].upos != "PUNCT")
+            out.append((int(by[h].head), h, first, k[0], k[1]))
+    return out
+
+
+def w322_apply(lines, sents, band):
+    """SEAM_W322's step after the layout: at each (ii) site, the break before a new-idea conjoin, or the join of a short one
+    within the outer bound (W322_LOG); (i) sites are logged only"""
+    lines = list(lines)
+    v_ = Verse([" ".join(lines)], sents)
+    starts, acc = [], 0
+    for x in lines:
+        starts.append(acc); acc += len(al(x))
+    bnd, end_ = set(starts[1:]), acc
+    nb = set(bnd)
+    for s in sents:
+        by = {int(t.id): t for t in s if str(t.id).isdigit()}
+        for r, h, first, kind, new in w322_sites(s):
+            txt = f"{by[r].form} / {by[first].form} … {by[h].form}"
+            o = v_.off.get(id(by[first]))
+            if kind == "i":
+                why = "counted: (i) discontinuity, not built"
+            elif o is None or not 0 < o < end_:
+                why = "held: the conjoin is not placed in the verse's text"
+            elif new:
+                why = "site: new idea, already broken" if o in nb else "site: new idea, break added"
+                nb.add(o)
+            elif o not in nb:
+                why = "site: short, already joined"
+            else:
+                lo = max([x for x in nb if x < o] + [0])
+                hi = min([x for x in nb if x > o] + [end_])
+                if within_bound([t.form for t in v_.toks(lo, hi) if t.upos != "PUNCT"]):
+                    nb.discard(o)
+                    why = "site: short, joined"
+                else:
+                    why = "kept: short, but the joined line passes the outer bound"
+            W322_LOG.add((CURRENT_VERSE or "", band, txt, why))
+    return _relayout(lines, nb) if nb != bnd else lines
+
+
 def simulate(lines, sents, band):
     """the layout (_simulate_body), and at the outermost call SEAM_W174_AMEN_JOIN's attach of a closing lone Amen"""
     # SEAM_W320: a verse with a merged offset is first laid out with W320 off, so that w320_apply keeps that layout's breaks
@@ -13196,6 +13309,8 @@ def simulate(lines, sents, band):
             _W320_BASE[0] = None
     if W321 and _SIM_DEPTH[0] == 0 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES):
         res = (w321_apply(res[0], sents, band),) + tuple(res[1:])
+    if W322 and _SIM_DEPTH[0] == 0 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES):
+        res = (w322_apply(res[0], sents, band),) + tuple(res[1:])
     if W174_AMEN and _SIM_DEPTH[0] == 0:
         res = (w174_attach(res[0], sents, band),) + tuple(res[1:])
     return res
@@ -19329,6 +19444,8 @@ def calibrate_new(get):
     if W324:
         assert W320, "SEAM_W324 is an arm of SEAM_W320 (w324 (b) amends w320's layout): turn both on"
         calibrate_w324(get)
+    if W322:
+        calibrate_w322(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -22694,6 +22811,91 @@ def calibrate_w324(get):
     print(f"calibration: {who} passed - must-find, the describing relative on its own line (both bands): Helaman 1:21, "
           "Mosiah 18:1's 2026-12-10 layout, and Mosiah 3:5's two relatives on one line (w325 (a)); must-not: 1 Ne 22:14 (identifying), Helaman 1:33 (a group name), Helaman 1:21 "
           "planted as a resumed topic (w128 (i))")
+
+
+def calibrate_w322(get):
+    """m23 for SEAM_W322 (w322 (b): an appended conjoin is outside the pair rule; the seam weighed by the conjoin), W322 off vs
+    on, both bands. Must-finds: 1 Ne 1:19 (run-time), 1 Ne 12:14 and Alma 30:21 - a line opens on the new-idea conjoin, a
+    new-idea site row, every break of the off layout kept, live in some band (the engine itself joins 1:19 today); Helaman
+    3:19's short conjoin joined. Must-nots: 1 Ne 20:12 ("and I am also the last": a clause, no W322 row); 1 Ne 3:28 ("angry with me,
+    and also with my father": short, joined, the same off and on); 1 Ne 1:19's "their wickedness and their abominations" (no
+    adverbial: an ordinary pair, no W322 row, still pair_site's pair with W322 on). Refuses on any failure."""
+    who = "SEAM_W322"
+    on0, band0 = W322, CURRENT_BAND
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+    opens_ = lambda lines, ph: any(al(x).startswith(al(ph)) for x in lines)
+    bnd_ = lambda ls: {sum(len(al(x)) for x in ls[:k + 1]) for k in range(len(ls) - 1)}
+
+    def lay(bk, cv, band, on):
+        globals()["W322"] = on
+        W322_LOG.clear()
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        try:
+            l_, s_ = get(bk, cv)
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]], {r for r in W322_LOG if r[0] == key_(bk, cv)}
+        finally:
+            globals()["W322"] = on0
+    finds = [("1nephi", (1, 19), "and also the redemption of the world", "redemption"),
+             ("1nephi", (12, 14), "and also the seed of thy brethren", "seed"),
+             ("alma", (30, 21), "and also the chief judge over the land", "judge")]
+    nots = [("1nephi", (3, 28), "father", "site: short")]
+    try:
+        # the short conjoin's join: Helaman 3:19 "yea, even in the forty and seventh year, and also in the forty and eighth
+        # year" - a joined row, no line opens on the conjoin, and the off layout's break there removed in some band
+        joined = False
+        for band in BANDS:
+            off_, _r = lay("helaman", (3, 19), band, False)
+            on_, rows = lay("helaman", (3, 19), band, True)
+            assert not opens_(on_, "and also in the forty"), \
+                f"calibration: {who} must-find - Helaman 3:19 ({band}): a line opens on the short conjoin ({on_})"
+            joined |= opens_(off_, "and also in the forty") and any(r[3] == "site: short, joined" for r in rows)
+        assert joined, f"calibration: {who} must-find - Helaman 3:19: the short conjoin joined in no band (not live)"
+        # a conjoin that is a clause of its own (subject and copula on its predicate) is not an appended conjoin
+        for band in BANDS:
+            off_, _r = lay("1nephi", (20, 12), band, False)
+            on_, rows = lay("1nephi", (20, 12), band, True)
+            assert on_ == off_ and not rows, \
+                f"calibration: {who} must-not - 1 Ne 20:12 ({band}): 'and I am also the last' is a clause, no W322 row ({sorted(rows)})"
+        for bk, cv, ph, w in finds:
+            live = False
+            for band in BANDS:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows = lay(bk, cv, band, True)
+                live |= on_ != off_
+                assert opens_(on_, ph) and any(w in r[2] and r[3].startswith("site: new idea") for r in rows), \
+                    f"calibration: {who} must-find - {key_(bk, cv)} ({band}): a line opens on '{ph}', a new-idea row ({sorted(rows)})"
+                assert bnd_(off_) <= bnd_(on_), f"calibration: {who} - {key_(bk, cv)} ({band}): a break of the off layout was lost"
+            assert live, f"calibration: {who} - {key_(bk, cv)}: the same off and on in both bands - the test is not live"
+        for bk, cv, w, row in nots:
+            for band in BANDS:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows = lay(bk, cv, band, True)
+                assert on_ == off_ and any(w in r[2] and r[3].startswith(row) for r in rows), \
+                    f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the same off and on, '{row}' logged ({sorted(rows)})"
+        # the ordinary pair: no adverbial of its own, so no W322 reading, and pair_site still reads it with W322 on
+        _l, s_ = get("1nephi", (1, 19))
+        globals()["W322"] = True
+        try:
+            hit = []
+            for s in s_:
+                by, kids, span = sp._tree(s)
+                for t in s:
+                    if (t.form or "") == "abominations" and (t.deprel or "").startswith("conj"):
+                        first = min(j for j in _oc_sub(int(t.id), kids) if j in by and by[j].upos != "PUNCT")
+                        hit.append((_w322_kind(int(t.id), by, kids), pair_site(by, kids, span, first)))
+        finally:
+            globals()["W322"] = on0
+        assert hit and all(k is None and p is not None for k, p in hit), \
+            f"calibration: {who} must-not - 1 Ne 1:19 'their wickedness and their abominations' is an ordinary pair ({hit})"
+    finally:
+        globals()["W322"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    W322_LOG.clear()
+    print(f"calibration: {who} passed - must-find, the new-idea conjoin on its own line: 1 Ne 1:19, 1 Ne 12:14, Alma 30:21; "
+          "the short join: Helaman 3:19; must-not: 1 Ne 3:28 (short, already joined), 1 Ne 20:12 (a clause), 1 Ne 1:19's "
+          "ordinary pair")
 
 
 def calibrate_w321(get):
