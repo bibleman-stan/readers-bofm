@@ -16,8 +16,8 @@ several decisions carries one ID per decision, so each can be closed on its own.
   (the counter is kept at the head of bofm-pending-decisions.md).
 - **No decision hides** (Stan, 2026-12-01): every open question for Stan — including one
   raised in chat, in a proposal or in an evidence file — has an entry here until he closes
-  it. Method questions live in atu-method's bofm-pending-decisions.md, theory in
-  atu-nlp-wiki's bofm-pending-decisions.md.
+  it. Method questions live in atu-method's method-pending-decisions.md, theory in
+  atu-nlp-wiki's wiki-pending-decisions.md.
 
-Same name and format as atu-nlp-wiki's bofm-pending-decisions.md, deliberately — one
+Same format as atu-nlp-wiki's wiki-pending-decisions.md, deliberately (since 2026-12-12 each file's name says whose it is) — one
 place to look, in every repo.
