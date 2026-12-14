@@ -48,7 +48,7 @@ def calibrate():
     item = p.get((9, 6))
     old = ["for behold, he hath all power unto the fulfilling of all his words.", "And thus it is.", "Amen."]
     new = old[:-2] + ["And thus it is. Amen."]
-    head = [x for x in (R / "data/text-files/v5-published/01-1_nephi-2020-sb-v5.txt").read_text(encoding="utf-8")
+    head = [x for x in (R / "data/text-files/v5-pregold/01-1_nephi-2020-sb-v5.txt").read_text(encoding="utf-8")
             .split("\n9:6\n", 1)[1].split("\n\n")[0].splitlines() if x.strip()]
     head = head[:-3] if head[-1] == "Amen." else head[:-2]          # the verse's lines before the tail, either layout
     found = lone_rows("1nephi 9:6", head + old, item)
@@ -67,6 +67,8 @@ def main():
         if not line.strip() or line.startswith("#"):
             continue
         bid, path = line.split()[:2]
+        from edition_paths import pregold_of
+        path = pregold_of(path)   # booklist names the reader's edition; measure pre-gold
         p = _parse(bid)
         cur, lines = None, {}
         for l in (R / path).read_text(encoding="utf-8").splitlines():

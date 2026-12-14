@@ -16,7 +16,7 @@ Usage:
 import argparse, json, re, sys, glob, os
 from pathlib import Path
 
-V2_DEFAULT = Path(__file__).resolve().parent.parent.parent / "data" / "text-files" / "v5-published"
+V2_DEFAULT = Path(__file__).resolve().parent.parent.parent / "data" / "text-files" / "v5-pregold"
 _REF = re.compile(r"^\d+:\d+$")
 
 # coarse genre buckets by book id (for by-genre defect deltas)

@@ -4,10 +4,10 @@
 
 REPO_ROOT=$(git rev-parse --show-toplevel)
 
-cp "$REPO_ROOT/validators/hooks/pre-commit" "$REPO_ROOT/.git/hooks/pre-commit"
+cp "$REPO_ROOT/5-machinery/validators/hooks/pre-commit" "$REPO_ROOT/.git/hooks/pre-commit"
 chmod +x "$REPO_ROOT/.git/hooks/pre-commit"
 
-cp "$REPO_ROOT/validators/hooks/commit-msg" "$REPO_ROOT/.git/hooks/commit-msg"
+cp "$REPO_ROOT/5-machinery/validators/hooks/commit-msg" "$REPO_ROOT/.git/hooks/commit-msg"
 chmod +x "$REPO_ROOT/.git/hooks/commit-msg"
 
 echo "Hooks installed:"

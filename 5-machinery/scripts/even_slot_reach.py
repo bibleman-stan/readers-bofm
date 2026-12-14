@@ -28,7 +28,7 @@ import skousen_column as sc
 
 sp, g, al = ss.sp, ss.g, sc.al
 REPO = Path(__file__).resolve().parents[2]
-V5 = REPO / "data/text-files/v5-published"
+V5 = REPO / "data/text-files/v5-pregold"
 SK = REPO / "data/text-files/v1-skousen-breaks"
 CLAUSE_RELS = ("nsubj", "csubj", "acl", "advcl", "ccomp", "xcomp", "parataxis", "cop")
 SK_MAX = 88

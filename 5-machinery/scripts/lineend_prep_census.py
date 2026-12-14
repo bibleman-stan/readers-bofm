@@ -5,7 +5,7 @@ live parse hangs it and whether the word has an object of its own before the bre
     PYTHONPATH=../atu-method .venv/Scripts/python.exe 5-machinery/scripts/lineend_prep_census.py <lines_dir> [<label>]
         [--md out.md] [--switch]
 
-<lines_dir> holds the book files (*-2020-sb-v5.txt): data/text-files/v5-published, or a seam_sim band folder
+<lines_dir> holds the book files (*-2020-sb-v5.txt): data/text-files/v5-pregold, or a seam_sim band folder
 (<out>/oral, <out>/silent). --switch also prints what SEAM_LINEEND_PREP's test (seam_sim.lineend_prep_reason) says.
 
 Classes (read from the tree, never from punctuation):

@@ -13,7 +13,7 @@ as `regen_to_dir.py` writes them. Both sides use the same parse (--conllu-dir, d
 the validators' own default, data/parses/v0-cache-conllu — llm-direct until 2026-12-05),
 so only the text differs.
 
-Parse comparison (same text, two parses): `--candidate data/text-files/v5-published
+Parse comparison (same text, two parses): `--candidate data/text-files/v5-pregold
 --conllu-dir <old parse> --candidate-conllu-dir <new parse>`. Then only the parse differs;
 validators that read no parse must show 0 new / 0 cleared (a built-in control).
 Each row also records `Books/Files scanned` and `[skip]` lines per side, so a parse
@@ -44,7 +44,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
 VAL = REPO / "5-machinery" / "validators"
-DEPLOYED = REPO / "data" / "text-files" / "v5-published"
+DEPLOYED = REPO / "data" / "text-files" / "v5-pregold"   # the pre-gold edition (publication (b)); validators gate on it
 NAME_RE = re.compile(r"^\d+-(.+)-2020-sb-v5\.txt$")
 RESULT_RE = re.compile(r"^RESULT:\s+violations=(\d+)", re.M)
 COUNT_RE = re.compile(r"(?:violations? found|candidate violations|deviations? found|matches? found|total candidates):?\s*(\d+)", re.I)
@@ -402,7 +402,8 @@ def calibrate(git=True):
         cu = git_materialize(CALIB_AFTER, "data/parses/v0-cache-conllu", tmp / "conllu")
         outs, ancs = [], []
         for rev in (CALIB_BEFORE, CALIB_AFTER):
-            txt = git_materialize(rev, "data/text-files/v5-published", tmp / rev / "v5")
+            from edition_paths import pregold_at      # pre-gold at the revision (before it existed: the same text)
+            txt = git_materialize(rev, pregold_at(rev), tmp / rev / "v5")
             flat = tmp / rev / "flat"
             flat_copy(txt, flat)
             rc, out = run_source(src, REPO / val_rel, "env", txt, flat, cu, ["--verbose"])

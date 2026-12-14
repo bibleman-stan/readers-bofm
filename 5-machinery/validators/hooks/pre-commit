@@ -8,8 +8,15 @@
 
 set -e
 
+# The gold wall (publication (b), H7): before the RELEVANT filter, on every commit - nothing that measures, gates,
+# calibrates or feeds the engine reads gold or the reader's edition, and v5-published is the gold layer over v5-pregold.
+if ! PYTHONIOENCODING=utf-8 py -3 5-machinery/scripts/gold_wall.py; then
+    echo "pre-commit: the gold wall is red - commit refused (5-machinery/scripts/gold_wall.py)"
+    exit 1
+fi
+
 # Only run validators if relevant files are staged.
-RELEVANT=$(git diff --cached --name-only | grep -E "^(data/text-files/v5-published/|1-method/colometry-canon\.md|1-method/pericope-canon\.md|5-machinery/validators/)" || true)
+RELEVANT=$(git diff --cached --name-only | grep -E "^(data/text-files/v5-published/|data/text-files/v5-pregold/|1-method/colometry-canon\.md|1-method/pericope-canon\.md|5-machinery/validators/)" || true)
 
 if [ -z "$RELEVANT" ]; then
     exit 0

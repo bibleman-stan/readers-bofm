@@ -20,7 +20,7 @@ for book in g.BOOKFILE:
     with contextlib.redirect_stderr(io.StringIO()):
         parsed = g.parse_book(book)
     ss.apply_a61(book, parsed)
-    ours = Path("data/text-files/v5-published") / g._published_target(book).name
+    ours = Path("data/text-files/v5-pregold") / g._published_target(book).name
     SK = sc.verses(sc.skousen_file(ours, sc.SKOUSEN))
     for (c, v), sents in parsed.items():
         sk = SK.get(f"{c}:{v}")

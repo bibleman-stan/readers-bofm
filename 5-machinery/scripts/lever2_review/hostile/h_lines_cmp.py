@@ -12,7 +12,7 @@ for b in BOOKS:
     stem = b.replace("-", "_")
     if stem[0].isdigit():
         stem = stem[0] + "_" + stem[1:]
-    f = [p for p in (REPO / "data/text-files/v5-published").glob(f"*-{stem}-2020-sb-v5.txt")]
+    f = [p for p in (REPO / "data/text-files/v5-pregold").glob(f"*-{stem}-2020-sb-v5.txt")]
     assert len(f) == 1, (b, f)
     PUB[b] = split_verses(f[0].read_text(encoding="utf-8").splitlines())
 

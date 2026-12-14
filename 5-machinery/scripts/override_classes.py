@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import seam_sim as ss, bofm_generate as g, skousen_column as sc, override_provenance as op
 
 REPO = Path(__file__).resolve().parents[2]
-SHIPPED = REPO / "data/text-files/v5-published"
+SHIPPED = REPO / "data/text-files/v5-pregold"
 
 
 def short(r):

@@ -57,7 +57,7 @@ def main():
         with contextlib.redirect_stderr(io.StringIO()):
             parsed = g.parse_book(book)
         ss.apply_a61(book, parsed)
-        ours = Path("data/text-files/v5-published") / g._published_target(book).name
+        ours = Path("data/text-files/v5-pregold") / g._published_target(book).name
         skf = sc.skousen_file(ours, sc.SKOUSEN)
         if skf is None:
             continue

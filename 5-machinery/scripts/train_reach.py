@@ -5,7 +5,7 @@ sorted fewest-first.
     PYTHONPATH=../atu-method python 5-machinery/scripts/train_reach.py <off_dir> <out.md> <label>=<on_dir> [...]
 
 "Would publish" applies publish_edition's apply_pins and hold_drift to a copy of each build and counts the verses that then
-differ from v5-published (the default build gives 0 in the read-aloud band - publish reproduces v5). publish_edition writes
+differ from v5-pregold (the default build gives 0 in the read-aloud band - publish reproduces v5). publish_edition writes
 the read-aloud band only; the silent band is counted the same way for comparison. Counts and refs only (our own data).
 """
 import sys, shutil, tempfile, json
@@ -13,12 +13,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.stdout.reconfigure(encoding="utf-8")
-import publish_edition as pe
+import publish_steps as pe            # the pins and holds (publish_edition is imported by nothing)
+from edition_paths import PREGOLD
 import switch_reach as sr
 
 
 def published_diff(build, band):
-    """{verse} that differ from v5-published after pins and holds, on a copy of build's band"""
+    """{verse} that differ from v5-pregold after pins and holds, on a copy of build's band"""
     with tempfile.TemporaryDirectory() as td:
         tdir = Path(td) / band
         shutil.copytree(build / band, tdir)
@@ -29,7 +30,7 @@ def published_diff(build, band):
         out = set()
         for f in sorted(tdir.glob("*-v5.txt")):
             num = f.name.split("-")[0]
-            a, b = sr.verses(f), sr.verses(pe.PUBLISHED / f.name)
+            a, b = sr.verses(f), sr.verses(PREGOLD / f.name)
             out |= {f"{sr.KEYS[num]} {k}" for k in a if a[k] != b.get(k)}
         return out
 

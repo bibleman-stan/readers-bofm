@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent.parent
-CORPUS_DIR = REPO / "data/text-files/v5-published"
+CORPUS_DIR = REPO / "data/text-files/v5-pregold"
 OUT_DIR = REPO / "data/parses/ensemble"
 
 BOOK_FILES = {

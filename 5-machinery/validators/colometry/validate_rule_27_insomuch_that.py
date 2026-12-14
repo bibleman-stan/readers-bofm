@@ -31,7 +31,7 @@ import re
 import sys
 from pathlib import Path
 
-V2_DIR = Path("data/text-files/v5-published")
+V2_DIR = Path("data/text-files/v5-pregold")
 
 # Tokenizer — split on whitespace, strip punctuation for counting
 _PUNCT_RE = re.compile(r"[^\w']+")

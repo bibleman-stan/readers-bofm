@@ -63,6 +63,8 @@ def main():
         if not line.strip() or line.startswith("#"):
             continue
         bid, path = line.split()[:2]
+        from edition_paths import pregold_of
+        path = pregold_of(path)   # booklist names the reader's edition; measure pre-gold
         now = v5_verses((R / path).read_text(encoding="utf-8"), bid)
         head = v5_verses(subprocess.run(["git", "show", f"HEAD:{path}"], cwd=R, capture_output=True, text=True,
                                         encoding="utf-8").stdout, bid)

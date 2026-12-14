@@ -18,7 +18,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.stdout.reconfigure(encoding="utf-8")
 import switch_reach as sr
-import publish_edition as pe
+import publish_steps as pe            # the pins and holds (publish_edition is imported by nothing)
+from edition_paths import PREGOLD
 _argv = sys.argv
 sys.argv = ["seam_sim.py", "x"]
 with contextlib.redirect_stdout(io.StringIO()):
@@ -48,7 +49,7 @@ def marks(a, b, pub, sk, sk_ok):
 
 
 def published_diff(build, band):
-    """{verse} that differ from v5-published after pins and holds, on a copy of build's band (train_reach.py's test)"""
+    """{verse} that differ from v5-pregold after pins and holds, on a copy of build's band (train_reach.py's test)"""
     with tempfile.TemporaryDirectory() as td:
         tdir = Path(td) / band
         shutil.copytree(build / band, tdir)
@@ -60,7 +61,7 @@ def published_diff(build, band):
         out = set()
         for f in sorted(tdir.glob("*-v5.txt")):
             num = f.name.split("-")[0]
-            a, b = sr.verses(f), sr.verses(pe.PUBLISHED / f.name)
+            a, b = sr.verses(f), sr.verses(PREGOLD / f.name)
             out |= {f"{sr.KEYS[num]} {k}" for k in a if a[k] != b.get(k)}
         return out
 

@@ -27,7 +27,7 @@ def verses_of(f):
 for book in g.BOOKFILE:
     with contextlib.redirect_stderr(io.StringIO()):
         parsed, pub = g.parse_book(book), sp.published(book)
-    ship = verses_of(Path("data/text-files/v5-published") / g._published_target(book).name)
+    ship = verses_of(Path("data/text-files/v5-pregold") / g._published_target(book).name)
     ss.apply_a61(book, parsed)
     for cv, sents in parsed.items():
         lines = pub.get(cv, [])

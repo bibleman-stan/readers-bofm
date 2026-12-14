@@ -14,7 +14,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-PUB = REPO / "data/text-files/v5-published"
+PUB = REPO / "data/text-files/v5-pregold"
 HELD = HERE / "ud-fold-held.txt"
 KEYS = {"01": "1nephi", "02": "2nephi", "03": "jacob", "04": "enos", "05": "jarom", "06": "omni", "07": "words-of-mormon",
         "08": "mosiah", "09": "alma", "10": "helaman", "11": "3nephi", "12": "4nephi", "13": "mormon", "14": "ether",

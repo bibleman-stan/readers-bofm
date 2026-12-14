@@ -111,7 +111,7 @@ def run(version):
     for vnode in F.otype.s("verse"):
         bk = NAME_BOOK[F.book.v(vnode)]
         if bk not in cache:
-            cache[bk] = (line_counts("v5-published", bk), line_counts("v4-assembled", bk))
+            cache[bk] = (line_counts("v5-pregold", bk), line_counts("v4-assembled", bk))
         v5c, v4c = cache[bk]
         key = (F.chapter.v(vnode), F.verse.v(vnode))
         got_n = len(L.d(vnode, "atu"))

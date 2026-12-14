@@ -121,7 +121,7 @@ def inside(head, tail):
 
 
 def report(out_path, folder=None):
-    folder = Path(folder) if folder else REPO / "data/text-files/v5-published"
+    folder = Path(folder) if folder else REPO / "data/text-files/v5-pregold"
     # calibration
     assert inside("unto the God of Abraham,", "and the God of Isaac, and the God of Jacob,"), "calibration: Abraham"
     assert inside("and their gold,", "and their silver, and all"), "calibration: gold and silver"

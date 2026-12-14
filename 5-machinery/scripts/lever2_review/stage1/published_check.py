@@ -9,7 +9,7 @@ from lines_effect_util import per_verse
 live = json.loads((SCR / "lines_live.json").read_text(encoding="utf-8"))
 tot = same = 0
 nlines = 0
-for f in sorted((REPO / "data/text-files/v5-published").glob("*-2020-sb-v5.txt")):
+for f in sorted((REPO / "data/text-files/v5-pregold").glob("*-2020-sb-v5.txt")):
     book = f.name.split("-2020")[0]
     book = re.sub(r"^\d+-", "", book)
     pub = per_verse(f.read_text(encoding="utf-8").splitlines())

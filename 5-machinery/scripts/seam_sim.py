@@ -12315,7 +12315,7 @@ def even_trail_cut(v, o, pw, nw, at=""):
 
 def _guard_protections():
     """V0 (design §4): every list that protects a verse's lines. Pins, Stan's overrides and overrides.json; the edition's
-    holds (edition-flags.json), ud-fold-held.txt, switch-gate-held.txt, DASH_HELD, publish_edition's DRIFT_HELD; and every
+    holds (edition-flags.json), ud-fold-held.txt, switch-gate-held.txt, DASH_HELD, drift-held.json (publish_steps' DRIFT_HELD); and every
     seam_sim *_HELD set ('book c:v', or (verse, band) for the band it names). The frozen pre-guard review list is the verse's
     own guard-off layout (guard_trial's review flag), checked per verse in input_guard_join."""
     global _GUARD_PROT
@@ -12326,7 +12326,6 @@ def _guard_protections():
         def listfile(p):
             return {k.strip() for k in p.read_text(encoding="utf-8").splitlines()
                     if k.strip() and not k.startswith("#")} if p.exists() else set()
-        import publish_edition as _pe
         prot = {
             "pin": set(json.loads(_PINS_FILE.read_text(encoding="utf-8"))["pins"]) if _PINS_FILE.exists() else set(),
             "stan-override": set(STAN_OV_VERSES),
@@ -12337,7 +12336,7 @@ def _guard_protections():
             "motref-held": {k.split("#")[0].strip() for k in (S / "motref-held.txt").read_text(encoding="utf-8").splitlines()
                             if k.split("#")[0].strip()} if (S / "motref-held.txt").exists() else set(),
             "DASH_HELD": set(DASH_HELD),
-            "DRIFT_HELD": set(_pe.DRIFT_HELD),
+            "DRIFT_HELD": set(json.loads((S / "drift-held.json").read_text(encoding="utf-8"))["verses"]),
         }
         for n, x in list(globals().items()):
             if n.endswith("_HELD") and n not in ("DASH_HELD",) and isinstance(x, (set, dict)):
@@ -15145,7 +15144,7 @@ def anchor_report(get):
     # class check, report only (atu-method 2026-12-04): any LIVE cut between a fronted predicate and its inverted copula +
     # subject in the published v5 lines (INV_COP's own detection). Pre-filtered on the text: a line opening on a finite
     # "be" after another line
-    v5 = Path(__file__).resolve().parents[2] / "data/text-files/v5-published"
+    v5 = Path(__file__).resolve().parents[2] / "data/text-files/v5-pregold"
     live = []
     for f in sorted(v5.glob("*-v5.txt")):
         stem = re.sub(r"^\d+-|-2020.*$", "", f.stem)
@@ -15575,7 +15574,7 @@ def calibrate_new(get):
         def w143_v5(bk, cv):
             """The verse's published (v5) lines."""
             out_, cur_ = [], None
-            v5_dir_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-published"
+            v5_dir_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-pregold"
             for ln_ in (v5_dir_ / g._published_target(bk).name).read_text(encoding="utf-8").split("\n"):
                 if re.fullmatch(r"\d+:\d+", ln_.strip()):
                     cur_ = ln_.strip() == f"{cv[0]}:{cv[1]}"
@@ -20753,7 +20752,7 @@ def calibrate_new(get):
         # predicates nothing, so past the bound it is not open (FW-SIZE-OUTER, w123 (a)) and the verse goes to review with
         # its published layout - the layout this check keeps - held (2-evidence/fold-regate-held-traces-2026-12-05.md)
         if OUTER_ATU and ("1nephi 11:25", "oral") in OUTER_REVIEW:
-            pub_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-published" / g._published_target("1nephi").name
+            pub_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-pregold" / g._published_target("1nephi").name
             out = [x.strip() for x in pub_.read_text(encoding="utf-8").split("\n11:25\n", 1)[1].split("\n\n")[0].splitlines()
                    if x.strip() and not re.fullmatch(r"\d+:\d+", x.strip())]
         if OUTER_CONTENT:
@@ -20931,7 +20930,7 @@ def calibrate_new(get):
             # must-find ("…unto life, / insomuch as they have become immortal, / they must appear"), which is asserted there
             ref_ = f"{bk} {cv[0]}:{cv[1]}"
             if OUTER_ATU and (ref_, "oral") in OUTER_REVIEW and not any(x.startswith(ph) for x in out_):
-                pub_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-published" / g._published_target(bk).name
+                pub_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-pregold" / g._published_target(bk).name
                 txt_ = pub_.read_text(encoding="utf-8").replace("\r\n", "\n")
                 out_ = [x.strip() for x in txt_.split(f"\n{cv[0]}:{cv[1]}\n", 1)[1].split("\n\n")[0].splitlines()
                         if x.strip() and not re.fullmatch(r"\d+:\d+", x.strip())]
@@ -21340,7 +21339,7 @@ def calibrate_w147(get):
             # published one: v5's line holding the simile is in the layout unchanged (2 Ne 27:3, on ud-fold-held, differs
             # from v5 elsewhere in the verse, so there the simile's own words are asserted on one line)
             if W155_SIMILE:
-                v5_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-published"
+                v5_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-pregold"
                 for bk, cv, head, keep in W155_SIMILES:
                     r = one(bk, cv, head)
                     assert r["verdict"] == "simile", f"calibration: SEAM_W149 (w155 (a)) - {bk} {cv} '{head}' must read simile: {r['verdict']}"
@@ -22028,8 +22027,8 @@ def _hand_set(bk, cv):
 
 
 def _v5_verse(bk, cv):
-    """the published v5 lines of one verse (data/text-files/v5-published)"""
-    pub_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-published" / g._published_target(bk).name
+    """the published v5 lines of one verse (data/text-files/v5-pregold)"""
+    pub_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-pregold" / g._published_target(bk).name
     txt_ = pub_.read_text(encoding="utf-8").replace("\r\n", "\n")
     return [x.strip() for x in txt_.split(f"\n{cv[0]}:{cv[1]}\n", 1)[1].split("\n\n")[0].splitlines()
             if x.strip() and not re.fullmatch(r"\d+:\d+", x.strip())]

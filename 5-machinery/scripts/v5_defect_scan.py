@@ -66,7 +66,7 @@ def classify(lines, sents):
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    folder = Path(sys.argv[1]) if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else REPO / "data/text-files/v5-published"
+    folder = Path(sys.argv[1]) if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else REPO / "data/text-files/v5-pregold"
     files = {re.sub(r"[^a-z0-9]", "", re.sub(r"^\d+-|-2020.*$", "", f.stem)): f for f in folder.glob("*-v5.txt")}
     parsed = {}
 

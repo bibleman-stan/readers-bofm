@@ -10,10 +10,12 @@ Usage:
   python 5-machinery/validators/apply_frame_merges.py            # dry-run
   python 5-machinery/validators/apply_frame_merges.py --apply    # write merges
 """
+import sys as _sys
+_sys.exit("RETIRED (publication (b), 2026-12-14): this script rewrote the edition in place, outside the publish pipeline. Line changes go through the engine (seam_sim.py), a pin (final-pins.json) or Stan's gold, and publish_edition.py writes both editions.")
 import re
 from pathlib import Path
 
-CORPUS = Path(__file__).resolve().parent.parent.parent / "data/text-files/v5-published"
+CORPUS = Path(__file__).resolve().parent.parent.parent / "data/text-files/v5-pregold"
 
 # Frame patterns: line begins with AICTP-like phrase or "And/But/Now/Then" + AICTP
 # AND line contains a temporal/circumstantial subordinator marker

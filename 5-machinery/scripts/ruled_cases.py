@@ -1,7 +1,7 @@
 """The publish check for ruled verse cases (atu-nlp-wiki w250; atu-method, 2026-12-10): every case a ruling fixes shows in
 the edition, or the publish fails.
 
-    python 5-machinery/scripts/ruled_cases.py [folder]            check (default: v5-published); exit 1 on a failure
+    python 5-machinery/scripts/ruled_cases.py [folder]            check (default: v5-pregold); exit 1 on a failure
     python 5-machinery/scripts/ruled_cases.py --harvest <out.md>  every "a / b" quoted in the rulings that the edition
                                                                   does not break there (for classifying; not enforced)
 
@@ -11,7 +11,7 @@ import json, re, sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-PUBLISHED = REPO / "data/text-files/v5-published"
+PUBLISHED = REPO / "data/text-files/v5-pregold"
 CASES = REPO / "5-machinery/scripts/ruled-cases.tsv"
 al = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
 

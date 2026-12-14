@@ -1,4 +1,4 @@
-"""What a seam_sim build would put on the page: its verses that differ from v5-published, raw and after publish_edition's own
+"""What a seam_sim build would put on the page: its verses that differ from v5-pregold, raw and after publish_edition's own
 pins and holds (final-pins.json; the drift, edition-flags, DASH_HELD, review-held, ud-fold-held and switch-gate-held holds;
 m140-released). Read-only: works on a copy of the build.
 
@@ -12,7 +12,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.stdout.reconfigure(encoding="utf-8")
-import publish_edition as pe
+import publish_steps as pe            # the pins and holds (publish_edition is imported by nothing)
+from edition_paths import PREGOLD
 import switch_reach as sr
 
 build = Path(sys.argv[1])
@@ -28,19 +29,19 @@ for band in ("oral", "silent"):
         raw = {}
         for f in sorted(tdir.glob("*-v5.txt")):
             num = f.name.split("-")[0]
-            a, b = sr.verses(f), sr.verses(pe.PUBLISHED / f.name)
+            a, b = sr.verses(f), sr.verses(PREGOLD / f.name)
             raw.update({f"{sr.KEYS[num]} {k}": 1 for k in a if a[k] != b.get(k)})
         pinned = pe.apply_pins(tdir)
         held = pe.hold_drift(tdir)
         after = {}
         for f in sorted(tdir.glob("*-v5.txt")):
             num = f.name.split("-")[0]
-            a, b = sr.verses(f), sr.verses(pe.PUBLISHED / f.name)
+            a, b = sr.verses(f), sr.verses(PREGOLD / f.name)
             after.update({f"{sr.KEYS[num]} {k}": 1 for k in a if a[k] != b.get(k)})
         res[band] = (len(raw), len(after))
-        rows += [(band, k, "reaches v5" if k in after else "held / pinned") for k in sorted(raw)]
-        rows += [(band, k, "pin or hold differs from v5 (not the build's change)") for k in sorted(set(after) - set(raw))]
+        rows += [(band, k, "reaches pre-gold" if k in after else "held / pinned") for k in sorted(raw)]
+        rows += [(band, k, "pin or hold differs from pre-gold (not the build's change)") for k in sorted(set(after) - set(raw))]
 for band, (r, a) in res.items():
-    print(f"{band}: {r} verses differ from v5 in the build; {a} would differ after pins and holds")
+    print(f"{band}: {r} verses differ from pre-gold in the build; {a} would differ after pins and holds")
 if out_tsv:
     out_tsv.write_text("\n".join("\t".join(x) for x in rows) + "\n", encoding="utf-8")

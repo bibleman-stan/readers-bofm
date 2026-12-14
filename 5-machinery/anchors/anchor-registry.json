@@ -70,14 +70,10 @@
       "id": "C8-tf-sentence-nodes-punctuation",
       "rulings": ["FW-PUNCT", "m179"],
       "status": "known collision",
-      "what": "TF sentence nodes come from the parse's sentence split, made on punctuated text, until the parse runs on stripped text; no rule may key on them meanwhile. Asserted: no engine or publish-step script reads data/tf.",
+      "what": "TF sentence nodes come from the parse's sentence split, made on punctuated text, until the parse runs on stripped text; no rule may key on them meanwhile. Asserted: no engine or publish-step script reads data/tf or data/tf-gold. The list is computed (anchor_replay.publish_chain: every script publish_edition runs and every local module they import; its floor is the old static list of 13), so a new publish step is covered without an edit here (publication (b), T4 / T6).",
       "check": "files_absent",
-      "params": {"files": ["5-machinery/scripts/seam_sim.py", "5-machinery/scripts/bofm_generate.py", "5-machinery/scripts/bofm_v1_fabric.py",
-                           "5-machinery/scripts/publish_edition.py", "5-machinery/scripts/w218.py", "5-machinery/scripts/series_groups.py",
-                           "5-machinery/scripts/w222_reach.py", "5-machinery/scripts/w225.py", "5-machinery/scripts/w212b.py",
-                           "5-machinery/scripts/w215.py", "5-machinery/scripts/set_expressions.py", "5-machinery/scripts/w240_reach.py",
-                           "5-machinery/scripts/register_spans.py"],
-                 "pattern": "data/tf|tf/1\\.|text-fabric|from tf\\b|import tf\\b"},
+      "params": {"files": "computed: publish chain",
+                 "pattern": "data/tf|tf-gold|tf/1\\.|text-fabric|from tf\\b|import tf\\b"},
       "expect": {"absent": true}
     }
   ]

@@ -388,7 +388,7 @@ def main():
                         help="Apply mechanical merges to canonical files")
     parser.add_argument(
         "--published-dir", "--v2-dir", dest="v2_dir",
-        default="data/text-files/v5-published",
+        default="data/text-files/v5-pregold",
     )
     args = parser.parse_args()
     _calibrate()   # refuses to report (AssertionError) if the bareness test is miscalibrated

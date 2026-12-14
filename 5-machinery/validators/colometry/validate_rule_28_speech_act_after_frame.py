@@ -52,7 +52,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 from validators.colometry import frame_join_bound as fjb  # noqa: E402
 from validators.colometry.w211_opening import ruled_at  # noqa: E402
 
-_PUBLISHED = Path(__file__).resolve().parents[3] / "data" / "text-files" / "v5-published"
+_PUBLISHED = Path(__file__).resolve().parents[3] / "data" / "text-files" / "v5-pregold"
 
 # A line that OPENS with a fronted frame the canon joins (ours, the regex form of frame_join_bound's classes):
 # leading connectives, then either the formula ("it came / shall come to pass", optional "that") - its own
@@ -384,7 +384,7 @@ def main():
     parser.add_argument("--verbose", "-v", action="store_true", help="Show each match as found")
     parser.add_argument(
         "--published-dir", "--v2-dir", dest="v2_dir",
-        default="data/text-files/v5-published",
+        default="data/text-files/v5-pregold",
         help="Directory containing v2-mine canonical files",
     )
     parser.add_argument("--calibrate", action="store_true", help="run the calibration only; exit 1 on failure")

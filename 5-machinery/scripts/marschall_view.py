@@ -39,7 +39,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 REPO = Path(__file__).resolve().parent.parent.parent
-V2 = REPO / "data" / "text-files" / "v5-published"
+V2 = REPO / "data" / "text-files" / "v5-pregold"
 CONLLU = REPO / "data" / "parses" / "v0-cache-conllu"
 
 BOOK_FILES = {"1nephi": "01-1_nephi-2020-sb-v5.txt"}

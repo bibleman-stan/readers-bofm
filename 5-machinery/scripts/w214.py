@@ -151,7 +151,7 @@ def _reach(out_path):
     import seam_sim as S
     pins = set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
     changed, pinned, counts = [], [], collections.Counter()
-    for f in sorted((REPO / "data/text-files/v5-published").glob("*.txt")):
+    for f in sorted((REPO / "data/text-files/v5-pregold").glob("*.txt")):
         book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
         book = "words-of-mormon" if book == "wordsofmormon" else book
         with contextlib.redirect_stderr(io.StringIO()):

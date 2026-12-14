@@ -18,7 +18,7 @@ import skousen_column as sc  # noqa: E402
 import seam_sim as ss  # noqa: E402
 
 REPO = HERE.parents[1]
-V5 = REPO / "data/text-files/v5-published"
+V5 = REPO / "data/text-files/v5-pregold"
 al = sc.al
 
 

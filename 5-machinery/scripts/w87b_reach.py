@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import seam_sim as ss                    # noqa: E402  (line_syllables: the engine's own count)
-import publish_edition as pe             # noqa: E402
+import publish_steps as pe               # noqa: E402  (the pins and holds; publish_edition is imported by nothing)
 
 REPO = Path(__file__).resolve().parents[2]
 _norm = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
@@ -70,7 +70,7 @@ def main():
     ap.add_argument("--named", default="")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    v5 = read(REPO / "data/text-files/v5-published")
+    v5 = read(REPO / "data/text-files/v5-pregold")
     pins = set(json.loads(pe.PINS.read_text(encoding="utf-8"))["pins"]) if pe.PINS.exists() else set()
     H = holds(a.on)
     out, summary = [], []

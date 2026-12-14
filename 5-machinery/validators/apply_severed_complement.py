@@ -16,10 +16,12 @@ Usage:
   python 5-machinery/validators/apply_severed_complement.py            # dry-run
   python 5-machinery/validators/apply_severed_complement.py --apply    # write merges
 """
+import sys as _sys
+_sys.exit("RETIRED (publication (b), 2026-12-14): this script rewrote the edition in place, outside the publish pipeline. Line changes go through the engine (seam_sim.py), a pin (final-pins.json) or Stan's gold, and publish_edition.py writes both editions.")
 import re
 from pathlib import Path
 
-CORPUS = Path(__file__).resolve().parent.parent.parent / "data/text-files/v5-published"
+CORPUS = Path(__file__).resolve().parent.parent.parent / "data/text-files/v5-pregold"
 
 # Line N pattern: "...that <temporal-conjunction> ...," at end of line.
 # The 'that' is the complementizer; the temporal conj launches the frame.

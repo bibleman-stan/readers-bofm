@@ -81,7 +81,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--published-dir", "--v2-dir", dest="v2_dir",
-        default="data/text-files/v5-published",
+        default="data/text-files/v5-pregold",
     )
     args = parser.parse_args()
 

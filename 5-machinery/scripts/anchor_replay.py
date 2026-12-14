@@ -152,8 +152,41 @@ def c_register_sentences(p):
     return {"with_stops": R.sentences(p["with_stops"]), "without": R.sentences(p["without"])}
 
 
+_C8_FLOOR = ["seam_sim.py", "bofm_generate.py", "bofm_v1_fabric.py", "publish_edition.py", "w218.py", "series_groups.py",
+             "w222_reach.py", "w225.py", "w212b.py", "w215.py", "set_expressions.py", "w240_reach.py", "register_spans.py"]
+
+
+def publish_chain():
+    """The engine and publish-step scripts, computed (publication (b), T4 / T6: anchor C8's list was static): every script
+    publish_edition.py runs ("5-machinery/scripts/<x>.py" in its source), seam_sim / bofm_generate / bofm_v1_fabric /
+    register_spans, and every local module any of them imports (ast, imports inside functions too). Repo-relative paths.
+    Its floor is C8's old static list (asserted)."""
+    import ast
+    dirs = [REPO / "5-machinery/scripts", REPO / "5-machinery/parse"]
+    local = {p.stem: p for d in dirs for p in d.glob("*.py")}
+    pe = (REPO / "5-machinery/scripts/publish_edition.py").read_text(encoding="utf-8")
+    todo = ["publish_edition", "seam_sim", "bofm_generate", "bofm_v1_fabric", "register_spans"] + \
+        re.findall(r"5-machinery/scripts/(\w+)\.py", pe)
+    seen = set()
+    while todo:
+        m = todo.pop()
+        if m in seen or m not in local:
+            continue
+        seen.add(m)
+        for n in ast.walk(ast.parse(local[m].read_text(encoding="utf-8"))):
+            if isinstance(n, ast.Import):
+                todo += [a.name.split(".")[0] for a in n.names]
+            elif isinstance(n, ast.ImportFrom) and n.module and not n.level:
+                todo.append(n.module.split(".")[0])
+    out = sorted(local[m].relative_to(REPO).as_posix() for m in seen)
+    floor = {f"5-machinery/scripts/{x}" for x in _C8_FLOOR}
+    assert floor <= set(out), f"publish_chain: the computed list lost {sorted(floor - set(out))}"
+    return out
+
+
 def c_files_absent(p):
-    return {"absent": not any(re.search(p["pattern"], (REPO / f).read_text(encoding="utf-8")) for f in p["files"])}
+    files = publish_chain() if p["files"] == "computed: publish chain" else p["files"]
+    return {"absent": not any(re.search(p["pattern"], (REPO / f).read_text(encoding="utf-8")) for f in files)}
 
 
 CHECKS = {"pair_site": c_pair_site, "seam_scores": c_seam_scores, "engine_layout": c_engine_layout,
