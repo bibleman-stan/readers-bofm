@@ -35,6 +35,16 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   the switch ships" note is moot. The lister's sites are a review list for Stan's gold readings (m191 / w314), kept
   private; never engine joins. Pre-existing drift to watch in a82's dry run: the engine base breaks 2 Ne 24:29 where
   live v5 joins it (not the switch's doing). Alma 60:13 and Mormon 9:31 stay in the step until a class rule reaches them.
+- **Step provenance v3** (9d25989, `4-process/design-step-provenance-v3-2026-12-14.md`). It waits on atu-method's two lenses.
+  - It replaces v2 (0234ea4), which was NOT APPROVED on 2026-12-14.
+  - The build follows the lenses' approval and nothing sooner.
+  - Before it, send the kept-entries cost probe's size (`bom-reader-private/reviews/step-provenance-2026-12-14/`).
+  - TF 1.1 waits on this design.
+- **SEAM_W320 and SEAM_W321** (both default off; 02f55c6). atu-method measures them on an export, and each ships only on
+  Stan's typed OK.
+  - W320 open item, routed to atu-method: Mosiah 20:3 gets no W320 row, though it looks like shape (ii). It goes to lever 2
+    or to the shape (ii) reading, whichever atu-method rules.
+  - atu-method is also asked to confirm that w320 (b) amends w128 (ii) (BAR_ADDRESS_FIX2 (T)) at shape (ii).
 - **Gold-study back end: two files owed, formats to come** (atu-method 82a41d6,
   `2-evidence/gold-study-build-plan-2026-12-13.md`, "Back end"). Both go in the private gold-study folder's `backend/`.
   (1) `engine-<commit>.json`: the raw engine lines for each verse. One file per commit, never overwritten, written to a
