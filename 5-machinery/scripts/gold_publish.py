@@ -148,6 +148,23 @@ def notify(gold, look, res, result, published, why=None):
         print("notes to Stan's page not posted:", res["notes"])
 
 
+def refresh_v6(res):
+    """Stan's editing copy follows every release (Stan, 2026-12-11): after the push, sync_v6 --refresh rewrites only the
+    verses he has not edited, keeps each one's earlier base (a stale save is then recognisable, atu-method's condition
+    (2)), and the refreshed verses go to the status file (3). Recorded, never raised."""
+    try:
+        import sync_v6
+        if not sync_v6.BASE.exists():
+            res["v6"] = "no 6-stan-edits base record here: not refreshed"; return
+        print(sync_v6.calibrate())
+        r = sync_v6.refresh(apply=True)
+        res["v6"] = {"refreshed": r["refreshed"], "edited_left_untouched": len(r["edited"]), "snapshot": r["snapshot"]}
+        print(f"v6 (6-stan-edits) refreshed: {len(r['refreshed'])} verses; his edited verses left untouched: {len(r['edited'])}")
+    except Exception as e:
+        res["v6"] = f"not refreshed: {type(e).__name__}: {e}"[:300]
+        print("v6 not refreshed:", res["v6"])
+
+
 def recover_unpushed(cwd=None):
     """F4 / M1: a run that failed after its commit (the local page check, the push) leaves main ahead of origin/main.
     If main is ahead ONLY by gold-publish commits that touch only the gold paths, move main back to origin/main (soft) and
@@ -385,8 +402,10 @@ def on_freeze(gold, data, dry=False, push=True):
                        f"minutes: {last[-400:]}")
             print("refused:", res["live"])
             notify(gold, look, res, "pushed; not live", published=True)
+            refresh_v6(res)
             return 1
         notify(gold, look, res, "live", published=True)
+        refresh_v6(res)
         return 0
     except Exception as e:           # H1: whatever fails, the gold paths go back and the reason is reported
         res["reason"] = f"{type(e).__name__}: {e}"[:1000]
@@ -400,6 +419,8 @@ def on_freeze(gold, data, dry=False, push=True):
         if not dry and look:             # F3: a freeze that publishes nothing tells Stan so, on the page
             pushed = res["result"].endswith("after the push")
             notify(gold, look, res, "pushed; not live" if pushed else "refused", published=pushed, why=res["reason"])
+            if pushed:
+                refresh_v6(res)
         return 1
     finally:
         if not quiet and (not dry or res["reason"]):
