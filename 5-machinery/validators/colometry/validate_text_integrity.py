@@ -111,7 +111,9 @@ def page_verses(html):
     # Two verse kinds: plain, and "has-kjv-diff" (551 verses, the Isaiah / KJV parallels), whose lines carry
     # "line verse-normal" and are followed by a KJV comparison line - KJV text, not the edition's, so it is not read.
     nxt = r'(?=<span data-line-index|<span class="line verse-diff"|$)'
-    for m in re.finditer(r'<div class="verse(?: has-kjv-diff)?"><span class="verse-num">(\d+:\d+)</span>(.*?)</div>', html, flags=re.S):
+    # A gold-study verse (publication (b)) adds the class "hand-lined" and the attributes data-gold and title
+    for m in re.finditer(r'<div class="verse(?: has-kjv-diff)?(?: hand-lined)?"(?: [^>]*)?><span class="verse-num">(\d+:\d+)</span>(.*?)</div>',
+                         html, flags=re.S):
         ref, body = m.group(1), m.group(2)
         para = re.search(r'<span class="line-para">(.*?)</span>\s*' + nxt, body, flags=re.S)
         lines = re.findall(r'<span data-line-index="\d+" class="line(?: verse-normal)?">(.*?)</span>\s*' + nxt, body, flags=re.S)
@@ -159,6 +161,13 @@ def calibrate_pages(folder, pages):
     n = check_pages(folder, pages)[0]
     want = sum(len(layout(f)) for f in Path(folder).glob("*.txt"))
     assert n == want, f"calibration: {n} verses read from the pages, the layout has {want} - the markup reader is blind to some"
+    # a hand-lined (gold-study) verse must be read: the first plain verse of 1 Nephi, given the gold markup, still is
+    m_ = re.search(r'<div class="verse"><span class="verse-num">(\d+:\d+)</span>', pages["1nephi"])
+    assert m_, "calibration: no plain verse found in 1 Nephi to give the hand-lined markup"
+    gold_page = pages["1nephi"].replace(m_.group(0), f'<div class="verse hand-lined" data-gold="v1" title="Lined by hand '
+                                        f'(gold study)"><span class="verse-num">{m_.group(1)}</span>', 1)
+    assert m_.group(1) in page_verses(gold_page) and page_verses(gold_page)[m_.group(1)] == page_verses(pages["1nephi"])[m_.group(1)], \
+        f"calibration: a hand-lined verse (1 Ne {m_.group(1)} with the gold markup) must be read as before"
     # a KJV-diff verse (1 Ne 20:1, Isaiah 48) must be read, and its KJV comparison line must not be
     pv = page_verses(pages["1nephi"])
     assert "20:1" in pv and "hearkenandhearthis" in pv["20:1"][1] and "hearyethis" not in pv["20:1"][1], \
