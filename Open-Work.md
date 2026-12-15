@@ -71,8 +71,13 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     stops every build. Identity 0 verses changed.
   - In progress: the protection writers, one group per commit. Done: seam_sim's 13 lists (25ebf2a): each test goes
     through one writer and lands in the record as `exempt:` on the seam or `skip:protected:` on the verse; a test that
-    bypasses it stops the build. Identity 0 verses changed. Next: hold_drift / apply_pins / gold_layer, then the 14
-    steps, then the verdict lists' `literal:` entries.
+    bypasses it stops the build. Identity 0 verses changed. SPEECH_ADJ_HELD retired (3d5d3f9; the parse ledger now
+    protects Mosiah 15:6, and a calibration fails if it loses the record). Group 2: hold_drift / apply_pins / gold_layer
+    in the record (gold verse keys only). Next: the 14 steps (group 3), then the verdict lists' `literal:` entries.
+  - Required step (atu-method, 2026-12-15): any commit that changes `protections_scan.py` or its read vocabulary runs
+    the real-path e2e - a planted new read of each kind, gold.json included, must stop a dry publish. The script is
+    private (`bom-reader-private/reviews/step-provenance-record-2026-12-14/protections-c4-writers-g2/prot_e2e_reads2.py`):
+    the gold wall keeps the gold file's name out of the scan itself.
   - Next after the writers: the commit-time rule 4p.
   - atu-method answered (2026-12-15): w304 does not cover the committed v5-pregold file; the record's withhold stays.
   - TF 1.1 waits on the record.
