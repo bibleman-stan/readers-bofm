@@ -46,5 +46,7 @@ Logged 2026-12-14. Your a88 ("a88 narrow") and w331 (a) ("keep the break (weak)"
 - Jacob 3:8, Alma 8:12, 2 Ne 4:5 and 3 Ne 4:16 stay as they are now. The other verses the rule reaches (2 Ne 31:16, 1 Ne
   7:1, Alma 9:14) are pinned or held and keep their lines.
 
-**Waiting on:** atu-method's read of the two changes. **Recommendation:** after that read. Answer "a92 yes" or "a92 no".
+atu-method read the reach (2026-12-14): exactly these two verses, as expected, no review hold lifted, words identical.
+
+**Recommendation: yes.** Answer "a92 yes" or "a92 no".
 
