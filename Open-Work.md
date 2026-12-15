@@ -54,11 +54,12 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     oc-min, A8 split drops) and every pass's step, from the input to the band files, checked in every build
     (`provenance.check_carrier`: replay, ownership, the run's must-finds; D1 / D2 as atu-method cleared). Identity 0
     verses changed. The carrier stays in the build's temporary folder for now (about 4 MB per band).
-  - Next: the tag table (A3 / C8: barred / undecided tags to public IDs), then the record's seam_sim section with
-    check_public over it and the pending-draw withhold (D3; report its size to atu-method before its first commit), the
-    evaluator and settle entries (A6 / C6 / C9), the protections scan (A5 / C4), and the commit-time rule 4p.
-  - Asked atu-method: does w304 cover the committed v5-pregold file? It holds each pending draw's pre-gold layout, which
-    was already true before this work.
+  - Done: the tag table and the record's seam_sim section (46d241d): `provenance_tags.json` maps every barred /
+    undecided tag in the engine's source to a public ID (checked at commit time when seam_sim, w71_anchors or the table
+    is staged); the record now holds every seam's verdict per verse, pending draws withheld. Identity 0 verses changed;
+    record 4.3 MB oral, 3.8 MB silent (under atu-method's 10 MB line).
+  - Next: the evaluator and settle entries (A6 / C6 / C9), the protections scan (A5 / C4), and the commit-time rule 4p.
+  - atu-method answered (2026-12-15): w304 does not cover the committed v5-pregold file; the record's withhold stays.
   - TF 1.1 waits on the record.
 - **SEAM_W321** narrowed (a88 + w331 (a)) is built (9871e73, default off). Its test publish moves Alma 36:30 and Ether
   12:35 only. **a92** asks Stan to ship it.
