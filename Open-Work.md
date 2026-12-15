@@ -24,6 +24,9 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
 - **No separate tasks for changes that move nothing on the site** (audit grades, labels, dead branches): they ride in
   the next ship commit.
 - Confirmations and counts atu-method can make from an export go to atu-method, not here.
+- **a85 rebuild on a95 (owed; Stan 2026-12-15, a95 "line only")**: SEAM_W121's "long" becomes the whole joined line past
+  about 20 words (a weighed default, never a forced cut); the over-14-word clause test goes. Rebuild, re-run its reach,
+  atu-method's lenses, then a85 back to Stan with its new verse list. After the W319 length test (a98).
 - **SEAM_W121 ship condition** (atu-method 2026-12-13): rebuilt under w313 in 3f5271b (a saying verb's content clause
   releases only at its own that / whether; thought verbs keep their content). `calibrate_speechframe_purpose`,
   `calibrate_slot_reopen` and `calibrate_w187_this_much` hold W121 off inside themselves, since their cases sit on say /

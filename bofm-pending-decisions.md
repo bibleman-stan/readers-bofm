@@ -31,7 +31,7 @@ verses to change** across W121 and W315 together; the exact list is recomputed a
 **Your question (2026-12-15), "define long":** see a95. Today "long" means the clause after "that" is more than 14
 words, and that can split a line of 20 words or fewer. a95 would add the 20-word line test.
 
-**Recommendation: rule a95 first, then a85 comes back rebuilt.** Answer "a85 yes" or "a85 no".
+**a95 is ruled (2026-12-15): line only.** "Long" becomes the whole line past about 20 words, a weighed default, not a cut. a85 is being rebuilt on it and comes back to you with its new verse list; nothing to answer until then.
 
 ### a92 — Ship the narrowed SEAM_W321: after "I know" with words of its own, a long "that"-clause opening with "if" or "because" gets its own line (2 verses)
 
@@ -72,8 +72,12 @@ ruled against those openings.
 Logged 2026-12-15. You ruled a93 yes, *"unless it's exceptionally short"*. To build that, the rule needs a number:
 the opening "when / after / where …" clause stays on one line with the start of its main clause while that joined line
 is at or under the figure, and takes its own line past it. This is the wiki's w335 question; your a93 answer settles
-its main point (short ones join), so only the figure is open.
+its main point (short ones join), so only the figure is open (the wiki closed w335 as overtaken by a93).
 
+Your frozen lines at these seams, by the joined line's length: you join 7 of 8 at 12 words or fewer, 12 of 16 at 15 or
+fewer, 5 of 12 at 16-18, and 3 of 23 over 18. (Counted only to show what each figure means; nothing is tuned on them.)
+
+- **About 12 words.** Closest to "exceptionally short": you joined nearly all of these.
 - **About 15 words** (w335 (a)). Your own figure for a line that starts to feel long (w321), and already the figure
   for the two other opening-clause rules (w321 (b), w329 (c2)). In your frozen chapters you join 13 of the 15 places
   where the joined line is 14 words or fewer. It keeps w319's example broken: "And after we had gathered these things
@@ -81,46 +85,9 @@ its main point (short ones join), so only the figure is open.
 - **About 18 words** (w335 (b)). Fits your frozen lines slightly better (41 of 48 against 39), but joins 1 Ne 3:23 and
   adds a fourth length figure.
 
-What happens next either way: I build the length test into a93's rule, test-publish it, atu-method reads which verses
-move, and it ships together with a94 (yes, 2026-12-15). Nothing moves on the site before that.
+**In progress (2026-12-15):** the length test is built (switched off) and is being test-published at all three
+figures. atu-method's two lenses read the verses each one moves, and this entry gets each figure's verse list and
+examples before you answer. Then a93 ships with your figure, together with a94 (yes, 2026-12-15).
 
-**Recommendation: about 15.** Answer "a98 15" or "a98 18" (or another number).
-
-### a95 — a85's "long": measure the whole line, so a said-"that" clause stays with its verb while the line is 20 words or fewer
-
-Logged 2026-12-15, from your a85 question ("define long … 17-20 wds … about the tolerable upper limit").
-- **What "long" means in a85 today:** the reported clause, from "that" to its end, is more than 14 words. The words
-  before "that" are not counted. So a line of 20 words or fewer can still be split.
-- **Your 17-20 checked against your own frozen lines** (1 Ne 1-7 and Ether 1, 600 lines): half are 10 words or fewer,
-  95% are 18 or fewer, only 6 are over 20, and the longest is 23. The engine's lines for the same verses: 37 are over 20,
-  and the longest is 32. You're right: 20 is your ceiling. (The canon's "about 15" is where your lines start to thin out,
-  not where they stop.) This was used only to check your number; nothing is tuned on your frozen lines.
-- **What a85 would cut that fits within 20:** 6 lines. Examples: 1 Ne 8:15 "and I also did say unto them with a loud voice
-  / that they should come unto me," (17 words); 3 Ne 16:1 "And verily, verily, I say unto you / that I have other
-  sheep," (12); Alma 17:9 "and prayed much / that the Lord would grant unto them a portion of his Spirit …" (19). The
-  other three: 1 Ne 15:28, Mosiah 3:17, Alma 52:13.
-- **The change:** 20 words becomes the point where the "keep it with its verb" default gives way. The clause must still
-  be long (over 14 words), and the whole joined line must also run past 20 words. At 20 or fewer the join holds. Past 20
-  the break is still weighed, not forced. It's a calibration point, not a hard cut-off, the way the canon treats length
-  figures. Then a85 is rebuilt and re-read by atu-method, and comes back to you with its new verse list.
-- **Your own lines go by the line's length, not the clause's.** In Mosiah 2:30 you broke "…that I should declare unto you
-  this day, / that my son Mosiah is a king and a ruler over you." The clause is only 11 words, but the joined line would
-  be 24. The "over 14 words" clause test would miss this. If you want the line alone to decide, answer "a95 line only".
-  Your joins after an opening "when / if / because" clause show the same thing: past 20 words you broke 19 times and
-  joined once.
-- **What it leaves alone.** Verbs of saying only. The "about 15" for knowing verbs (your w321 number, which a92 uses) and
-  the "about 15" in w329 stay as they are. a95 doesn't replace either of them.
-- **Where it gets filed.** It changes a wiki-filed ruling (w121 (b)), so the wiki is framing it as a w-entry, and
-  atu-method will carry your answer into the canon. Answering here is enough; your answer goes to both.
-
-Evidence: `bom-reader-private/reviews/a85-long-2026-12-15/`.
-
-**Your answer so far (2026-12-15):** *"this seems like a good 'rule of thumb,' but as you are seeing, i am trying not to
-be too dogmatic abt any given rule, given that there are possibly addtional variables that will only become obvious with
-more data and also because sometimes it just doesn't work fully"*. So 20 words is accepted as a rule of thumb: a
-weighed default, never a forced cut, and a place where it doesn't work is a sign of a variable not yet named. Still
-open: which length decides.
-
-**Recommendation: "a95 line only"** (your own lines decide on the line). Answer "a95 line only" or "a95 clause and line".
-
-
+**Recommendation: about 15 for now; it may change once the three test runs show what each figure moves.** Answer
+"a98 12", "a98 15" or "a98 18" (or another number).
