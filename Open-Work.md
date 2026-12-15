@@ -73,7 +73,12 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     through one writer and lands in the record as `exempt:` on the seam or `skip:protected:` on the verse; a test that
     bypasses it stops the build. Identity 0 verses changed. SPEECH_ADJ_HELD retired (3d5d3f9; the parse ledger now
     protects Mosiah 15:6, and a calibration fails if it loses the record). Group 2: hold_drift / apply_pins / gold_layer
-    in the record (gold verse keys only). Next: the 14 steps (group 3), then the verdict lists' `literal:` entries.
+    in the record (gold verse keys only). Group 3 (a2d0f2e): the 14 publish steps' skips, by source, through
+    `publish_steps.skip_protected` and a `--protected-out` file each step is given. A protection test on a step's apply
+    path outside it stops the build. Identity 0 verses changed. Next: the verdict lists' `literal:` entries (closes C4).
+  - Order agreed with atu-method (2026-12-15): lever 2's per-verse pair (Alma 46:28, Mosiah 13:25) first; then the
+    `literal:` entries; rule 4p; TF 1.1's rebuild; lever 2's C5/C6/C7 trial. Queued after the pair: the dry count for the
+    wiki's mc9 (a trailing phrase after a broken D4 pair that attaches to the members' shared head, Ether 1:33's shape).
   - Required step (atu-method, 2026-12-15): any commit that changes `protections_scan.py` or its read vocabulary runs
     the real-path e2e - a planted new read of each kind, gold.json included, must stop a dry publish. The script is
     private (`bom-reader-private/reviews/step-provenance-record-2026-12-14/protections-c4-writers-g2/prot_e2e_reads2.py`):
