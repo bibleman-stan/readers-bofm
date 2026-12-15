@@ -210,10 +210,18 @@ def check_reads(rows, unres, table):
 #   "_held"                          seam_sim's: _held("NAME", key)
 #   "publish_steps._protect"         the publish side's (group 2): _protect("NAME", keys), in publish_steps
 #   "publish_steps.skip_protected"   a publish step's (group 3): skip_protected(key, {..., "NAME": NAME})
+#   "_literal"                       seam_sim's verdict lists: _literal("NAME", key[, hit=...])
+#   "publish_steps.literal_hit"      a step's verdict list (w238's GATED): literal_hit("NAME", key, NAME)
+# A verdict-literal row is held to a wider rule than a membership test (atu-method 2026-12-15): any load of the list's
+# name in a function - in, &, .get, [...], iteration - stops the build unless it is inside its writer call, in a
+# calibration or the input guard's registry, or the list's module-level build (W96's .add, _LISTED's file read). Other
+# modules' loads count too (from <module> import NAME; <module alias>.NAME).
 WRITERS = {"_held": (None, r"_held\(\s*[\"']{n}[\"']"),
            "publish_steps._protect": ("publish_steps", r"_protect\(\s*[\"']{n}[\"']"),
-           "publish_steps.skip_protected": (None, r"skip_protected\(.*[\"']{n}[\"']\s*:")}
-_READ_ONLY_FN = re.compile(r"_calibrate\w*|_guard_protections")
+           "publish_steps.skip_protected": (None, r"skip_protected\(.*[\"']{n}[\"']\s*:"),
+           "_literal": (None, r"_literal\(\s*[\"']{n}[\"']"),
+           "publish_steps.literal_hit": (None, r"literal_hit\(\s*[\"']{n}[\"']")}
+_READ_ONLY_FN = re.compile(r"_?calibrat\w*|_guard_protections")
 
 
 def _functions(lines):
@@ -229,13 +237,46 @@ def _functions(lines):
             yield i, fn, ln
 
 
+def _literal_loads(texts, trees, m, name, wname):
+    """["file:line NAME"]: the loads of verdict list m.NAME in any function of the scanned modules, outside its writer
+    call (wname("NAME", ...)) and outside calibrations"""
+    out = []
+    for s, text in sorted(texts.items()):
+        if s not in trees:
+            trees[s] = ast.parse(text)
+        t = trees[s]
+        names = {name} if s == m else {x.asname or x.name for i in ast.walk(t) if isinstance(i, ast.ImportFrom)
+                                       and i.module == m for x in i.names if x.name == name}
+        mods = {x.asname or x.name for i in ast.walk(t) if isinstance(i, ast.Import) for x in i.names if x.name == m}
+        if not names and not mods:
+            continue
+        fns = [n for n in t.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))] + \
+            [n for c in t.body if isinstance(c, ast.ClassDef) for n in c.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+        for fd in fns:
+            if _READ_ONLY_FN.fullmatch(fd.name):
+                continue
+            quiet = {id(x) for c in ast.walk(fd) if isinstance(c, ast.Call) and _callname(c) == wname and c.args
+                     and isinstance(c.args[0], ast.Constant) and c.args[0].value == name for x in ast.walk(c)}
+            for x in ast.walk(fd):
+                if id(x) in quiet:
+                    continue
+                if (isinstance(x, ast.Name) and x.id in names and isinstance(x.ctx, ast.Load)) or (
+                        isinstance(x, ast.Attribute) and x.attr == name and isinstance(x.value, ast.Name)
+                        and x.value.id in mods and isinstance(x.ctx, ast.Load)):
+                    out.append(f"{s}.py:{x.lineno} {name}")
+    return sorted(set(out))
+
+
 def writer_tests(paths, table):
-    """(bare, unwritten, missing): bare membership tests of a written protection list ["file:line NAME"]; the rows whose
-    writer is never called for them; protection rows with no writer"""
-    src = {p.stem: p.read_text(encoding="utf-8", errors="replace").splitlines() for p in paths}
+    """(bare, unwritten, missing): tests of a written protection list, and loads of a verdict list, outside its writer
+    ["file:line NAME"]; the rows whose writer is never called for them; protection and verdict-literal rows with no
+    writer"""
+    texts = {p.stem: p.read_text(encoding="utf-8", errors="replace") for p in paths}
+    src = {s: t.splitlines() for s, t in texts.items()}
+    trees = {}
     bare, unwritten, missing = [], [], []
     for key, r in sorted(table["rows"].items()):
-        if r.get("class") != "protection":
+        if r.get("class") not in ("protection", "verdict literal"):
             continue
         m, name = key.split(".", 1)
         if r.get("writer") is None:
@@ -246,9 +287,12 @@ def writer_tests(paths, table):
         wm, pat = WRITERS[r["writer"]]
         call, wm = re.compile(pat.replace("{n}", re.escape(name))), wm or m
         found = any(call.search(code) for _i, _fn, code in _functions(src.get(wm, [])))
-        for i, fn, code in _functions(src.get(m, [])):
-            if test.search(code.split("#")[0]) and not _READ_ONLY_FN.fullmatch(fn):
-                bare.append(f"{m}.py:{i} {name}")
+        if r["class"] == "verdict literal":
+            bare += _literal_loads(texts, trees, m, name, r["writer"].split(".")[-1])
+        else:
+            for i, fn, code in _functions(src.get(m, [])):
+                if test.search(code.split("#")[0]) and not _READ_ONLY_FN.fullmatch(fn):
+                    bare.append(f"{m}.py:{i} {name}")
         if not found:
             unwritten.append(key)
     return bare, unwritten, missing
@@ -469,6 +513,25 @@ def _calibrate():
         assert writer_tests([s_, e_], tp) == ([], [], []), f"calibration: the publish writer ({writer_tests([s_, e_], tp)})"
         s_.write_text('LST = {"alma 7:16": "x"}\n', encoding="utf-8")
         assert writer_tests([s_, e_], tp)[1] == ["pe.LST"], "calibration: a publish row whose writer is never called"
+        # a verdict list (the literal: group): every load of it in a function goes through its writer - an `in`, an `&`, a
+        # .get and a subscript each stop, in its own module or through another module's import; the writer call's own
+        # arguments, a calibration and the module-level build do not
+        lv, lm = Path(td) / "plit.py", Path(td) / "plm.py"
+        good_l = ('LST = {"alma 7:16": "x"}\nLST.setdefault("ether 3:4", "y")\n\n\n'
+                  'def rule(v, ws):\n    return _literal("LST", v, hit=any(w in LST.get(v, "") for w in ws))\n\n\n'
+                  'def _calibrate_plit():\n    assert "alma 7:16" in LST\n')
+        tl = {"rows": {"plit.LST": {"class": "verdict literal", "writer": "_literal"}}}
+        lv.write_text(good_l, encoding="utf-8")
+        lm.write_text("import plit as P\n", encoding="utf-8")
+        assert writer_tests([lv, lm], tl) == ([], [], []), f"calibration: a verdict list read through its writer ({writer_tests([lv, lm], tl)})"
+        for plant in ("    return v in LST\n", "    return {v} & set(LST)\n", "    return LST.get(v)\n", "    return LST[v]\n"):
+            lv.write_text(good_l + "\n\ndef bad(v):\n" + plant, encoding="utf-8")
+            assert writer_tests([lv, lm], tl)[0] == ["plit.py:14 LST"], f"calibration: a bare verdict-list load {plant!r} must stop"
+        lv.write_text(good_l, encoding="utf-8")
+        lm.write_text("import plit as P\n\n\ndef f(v):\n    return P.LST.get(v)\n", encoding="utf-8")
+        assert writer_tests([lv, lm], tl)[0] == ["plm.py:5 LST"], "calibration: another module's load of a verdict list must stop"
+        assert writer_tests([lv], {"rows": {"plit.LST": {"class": "verdict literal"}}})[2] == ["plit.LST"], \
+            "calibration: a verdict-literal row with no writer must stop"
         # a step's writer, skip_protected, naming the list among its sources (group 3); a bare test of the list stops
         d_ = Path(td) / "pd.py"
         d_.write_text('RJ = {"alma 7:16"}\n\n\ndef ch(k, skip):\n    return skip_protected(k, {**skip, "RJ": RJ})\n', encoding="utf-8")

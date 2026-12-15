@@ -587,7 +587,7 @@ def even_reading(e, by, kids, span):
     elif w147_range(u, by, kids, span):
         r["verdict"] = "range-verb" if by[gov].upos in ("VERB", "AUX") or any(
             (by[c].deprel or "").split(":")[0] == "cop" for c in kids.get(gov, [])) else "range-noun"
-    elif w147_shape(k, by, kids, span) == "particle" and (CURRENT_VERSE, (by[k].form or "").lower()) in W147_EXTENT_REVIEW:
+    elif w147_shape(k, by, kids, span) == "particle" and _literal("W147_EXTENT_REVIEW", (CURRENT_VERSE, (by[k].form or "").lower())):
         r["verdict"] = "review-extent"
     elif w147_particle_fills(k, by, kids, span):
         r["verdict"] = "particle"
@@ -781,7 +781,7 @@ def extra_seams(x, k, by, kids, span):
                     W147_LOG.add((CURRENT_VERSE or "", "range: its second half opens no S-c", ph_))
                 out = [t_ for t_ in out if t_ != "S-c"]
             elif not out and w147_shape(k, by, kids, span) == "particle":
-                if (CURRENT_VERSE, (by[k].form or "").lower()) in W147_EXTENT_REVIEW:
+                if _literal("W147_EXTENT_REVIEW", (CURRENT_VERSE, (by[k].form or "").lower())):
                     W147_LOG.add((CURRENT_VERSE or "", "review: extent / result after a particle (ruled, m41)", ph_))
                 elif w147_particle_fills(k, by, kids, span):
                     out.append("S-c")
@@ -5596,7 +5596,7 @@ def w96_clause(k, by, kids):
     if n is None or n.upos not in ("NOUN", "PROPN"):
         return None
     lem = (n.lemma or n.form or "").lower()
-    if (CURRENT_VERSE, lem) not in W96_NONRESTRICTIVE and (CURRENT_VERSE, lem.rstrip("s")) not in W96_NONRESTRICTIVE:
+    if not [k_ for k_ in ((CURRENT_VERSE, lem), (CURRENT_VERSE, lem.rstrip("s"))) if _literal("W96_NONRESTRICTIVE", k_)]:
         return None
     j = int(n.id)
     while j in by and by[j].upos not in ("VERB", "AUX") and not any((by[c].deprel or "") == "cop" for c in kids.get(j, [])) \
@@ -5704,9 +5704,9 @@ def noun_appos_kind(k, by, kids, i):
         return post_
     lem = (by[g_].lemma or by[g_].form or "").lower()
     keys = {(CURRENT_VERSE, lem), (CURRENT_VERSE, lem.rstrip("s"))}
-    if keys & W93_BOUND:
+    if [k_ for k_ in sorted(keys) if _literal("W93_BOUND", k_)]:
         return "bound"
-    if W96 and keys & W96_NONRESTRICTIVE:
+    if W96 and [k_ for k_ in sorted(keys) if _literal("W96_NONRESTRICTIVE", k_)]:
         return "reviewed"
     return "review"
 
@@ -6424,7 +6424,7 @@ def w108_bar(w1, w2, by, kids):
     ids2 = [int(x.id) for x in w2 if x.id and by.get(int(x.id)) is x and x.upos != "PUNCT"]
     if not ids1 or not ids2:
         return None
-    if CURRENT_VERSE in W108B_REVIEW_NAMED:
+    if _literal("W108B_REVIEW_NAMED", CURRENT_VERSE):
         return None                        # review's, not the bar's (FW-SEAM-SC names it; atu-method 0cebecc)
     site = w108_cut(min(ids2), by, kids)
     if site is None or site[0] not in ids1:
@@ -7900,7 +7900,7 @@ for _ln in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "direct
 
 def _listed_quote(w2):
     got = [(t.form or "").lower() for t in w2 if t.upos != "PUNCT"]
-    return any(got[:len(ws)] == ws for ws in _LISTED.get(CURRENT_VERSE or "", []))
+    return _literal("_LISTED", CURRENT_VERSE, hit=any(got[:len(ws)] == ws for ws in _LISTED.get(CURRENT_VERSE or "", [])))
 
 
 def _log_lift(verb, w2, how):
@@ -10910,6 +10910,23 @@ def _held(name, key, release=False):
     PROT_HITS.append([CURRENT_VERSE, name])
     return True
 
+
+# C4's verdict lists (the "verdict literal" rows; design v5.1 C4, atu-method 2026-12-15): a list that sets a seam's verdict,
+# either way, is read only through _literal, which keeps the test's truth value - `key in LIST`, or `hit` where the list
+# is read by lookup (_LISTED) - and records [verse, list]. A hit made while split_line scores a seam becomes that seam's
+# literal:<LIST> entry; main gives every other hit of the verse-band as a verse-band literal:<LIST> entry. Where two keys
+# are tried, every hit is recorded before the truth value is taken. protections_scan asserts that no function loads a
+# verdict list outside its writer call, a calibration, or the list's own module-level build.
+LIT_HITS = []
+_NO_HIT = object()
+
+
+def _literal(name, key, hit=_NO_HIT):
+    got = (key in globals()[name]) if hit is _NO_HIT else bool(hit)
+    if got:
+        LIT_HITS.append([CURRENT_VERSE, name])
+    return got
+
 _W17X_EVAL = []        # the evaluators a stamp is made under, innermost last: (name, break set of the layout it weighs)
 W17X_SELECTS = {}      # (verse, band) -> the settle's select rows: [round, offset, cap, tests, from_kept, via]
 W17X_CLASS = {}        # run counts over every stamp the settle read: "<from_kept> <via or split_line>" -> n (C6's must-find)
@@ -11098,11 +11115,14 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
                 frame_end = True    # w66 (1): a strong default - heavily penalized, not barred
         # (atu-method m98, 2026-12-02: a resumption break taken without its opening is tested like
         # any seam - licensed, guarded, scored; the blanket refusal that stood here is dropped)
-        n_st_, n_ph_ = len(W17X_STAMPS), len(PROT_HITS)
+        n_st_, n_ph_, n_lh_ = len(W17X_STAMPS), len(PROT_HITS), len(LIT_HITS)
         sc, rank, why = score(v, a, o, b, tys, s, i)
         for nm_ in sorted({x[1] for x in PROT_HITS[n_ph_:]}):    # C4: the rule is off at this seam by the list
             G_.append((o, depth, a, b, "exempt:" + nm_))
         del PROT_HITS[n_ph_:]
+        for nm_ in sorted({x[1] for x in LIT_HITS[n_lh_:]}):     # C4: a verdict list set this seam's verdict
+            G_.append((o, depth, a, b, "literal:" + nm_))
+        del LIT_HITS[n_lh_:]
         mine_ = [x for x in W17X_STAMPS[n_st_:] if x[2] == o and x[6] is None]
         for x_ in mine_:      # A6: the stamp names this call; the entry carries it with the layout (no verdict: resolve skips it)
             x_[6] = (o, depth, a, b)
@@ -27483,6 +27503,7 @@ def main():
             for cv, lines in pub.items():
                 globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{book} {cv[0]}:{cv[1]}"
                 PROT_HITS.clear()     # C4: this iteration's protection hits
+                LIT_HITS.clear()      # and its verdict-list hits
                 out, added = simulate(lines, p.get(cv, []), band)
                 sel_ = [list(r_) for r_ in W17X_SELECTS.get((CURRENT_VERSE, band), ())]   # A6: before any later re-layout
                 bar_address_pair_review(lines, p.get(cv, []), band, out)   # SEAM_BAR_ADDRESS_FIX2 (T): a pair topic - review
@@ -27501,7 +27522,7 @@ def main():
                         W143_W159.difference_update({r for r in W143_W159 if r[0] == CURRENT_VERSE and r[1] == band})
                 # w108 (b) (2): an interrupted predicate / postponed subject goes to review, its published lines kept (m41),
                 # except where Stan licensed the resumption (Alma 41:2)
-                if W108B and CURRENT_VERSE not in W108B_LICENSED and (CURRENT_VERSE in W108B_REVIEW_NAMED
+                if W108B and CURRENT_VERSE not in W108B_LICENSED and (_literal("W108B_REVIEW_NAMED", CURRENT_VERSE)
                                                                       or w108b_candidates(p.get(cv, []))):
                     W108B_REVIEW.add((CURRENT_VERSE, band))
                 body += [f"{cv[0]}:{cv[1]}"] + out + [""]
@@ -27510,9 +27531,10 @@ def main():
                     [ln.strip() for ln in out if ln.strip()]))
                 pk_ = f"{g._published_target(book).name} {cv[0]}:{cv[1]}"
                 if isinstance(out, Laid):
-                    assert all(x_[0] == CURRENT_VERSE for x_ in PROT_HITS), "C4: a protection hit for another verse"
+                    assert all(x_[0] == CURRENT_VERSE for x_ in PROT_HITS + LIT_HITS), "C4: a list hit for another verse"
                     prov_carrier[band][pk_] = {"input": sorted(_bset(lines)), "gaps": [list(g_) for g_ in out.gaps] + [
-                        [None, 0, 0, 0, "skip:protected:" + n_] for n_ in sorted({x_[1] for x_ in PROT_HITS})],
+                        [None, 0, 0, 0, "skip:protected:" + n_] for n_ in sorted({x_[1] for x_ in PROT_HITS})] + [
+                        [None, 0, 0, 0, "literal:" + n_] for n_ in sorted({x_[1] for x_ in LIT_HITS})],
                                                "steps": out.steps}
                 else:
                     prov_lost.append((band, pk_))
