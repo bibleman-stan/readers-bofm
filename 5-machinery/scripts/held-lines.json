@@ -17086,6 +17086,24 @@
     "For awful is the wickedness to suppose that God saveth one child because of baptism,",
     "and the other must perish because he hath no baptism."
    ]
+  },
+  "alma 2:30": {
+   "reason": "SEAM_W320 hold (a89; atu-method's lens on 1eca592): the switch leaves 'cried, saying:' as a two-word line; published lines kept until a fix (held at published lines)",
+   "lines": [
+    "And it came to pass that Alma, being a man of God,",
+    "being exercised with much faith, cried, saying:",
+    "O Lord, have mercy",
+    "and spare my life,",
+    "that I may be an instrument in thy hands to save and preserve this people."
+   ]
+  },
+  "alma 43:23": {
+   "reason": "SEAM_W320 hold (a89; atu-method's lens on 1eca592): the parse is wrong here (lever 2); published lines kept until the parse fix (held at published lines)",
+   "lines": [
+    "But it came to pass, as soon as they had departed into the wilderness Moroni sent spies into the wilderness to watch their camp;",
+    "and Moroni, also, knowing of the prophecies of Alma, sent certain men unto him,",
+    "desiring him that he should inquire of the Lord whither the armies of the Nephites should go to defend themselves against the Lamanites."
+   ]
   }
  }
 }
