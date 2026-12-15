@@ -37,6 +37,25 @@ Word features: `form`, `lemma` (corrected), `lemma_parser` (the live cache's lem
 `pos` / `upos`, `deprel` / `udrel`, `is_root`, `syn_source` (the parse version), and the `head` edge (dependent to governor).
 `atu` features: `atu_seq`, `atu_text`, `boundary_source`.
 
+## The gold module and the line labels
+
+Stan's frozen gold lines are a separate module, `data/tf-gold/<sha12>/`, built by
+[`tf_gold_feature.py`](../../5-machinery/scripts/tf_gold_feature.py) at every gold publish and never rewritten. Its node ids
+are those of the base it was built on, named in its feature headers and MANIFEST (`base_tf_version`). Load it only with that
+base; `locations()` reads the base from the module and refuses any other (1.1's `atu` ids are not 1.0's):
+
+```python
+import tf_gold_feature as tgf   # 5-machinery/scripts
+api = Fabric(locations=tgf.locations("data/tf-gold/<sha12>"), modules=[""]).load("gold_line gold_held break_source s_type_engine")
+```
+
+Modules built on 1.1 carry the line labels: `break_source` (`engine` / `other`) on the `atu` opening each line after a
+verse's first, and `s_type_engine` on `engine` only. Labels follow the reader's edition: wherever gold lays or holds a verse,
+every label is `other`. The MANIFEST's `labels` field names the label features, or says `none (<why>)` (for example an engine
+table older than the current pre-gold edition). A module without labels is not a pass for labels. The engine-side table the
+labels start from (`data/tf-build/engine-labels-pregold.json`) describes the pre-gold edition, not the reader's; nothing but
+the gold module reads it.
+
 ## What the syntax layer is
 
 `head` / `deprel` / `upos` are the live parse in `data/parses/v0-cache`: Stanza's output with the audited corrections and parse

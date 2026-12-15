@@ -667,11 +667,11 @@ Built into the UD and Text-Fabric rebuild on the 1830 text, not patched onto the
 
 The supporting evidence is held privately by the wiki; nothing from it is copied here. The tags and their Text-Fabric layer stay private.
 
-## TF 1.0 is stale for four verses until TF 1.1's first build (2026-12-14)
+## TF 1.0 is stale for four verses until TF 1.1's first build (2026-12-14) - closed by TF 1.1 (9096ce4)
 
 - The where-relative fold (696d575) changed the live parse of 3 Ne 12:30, Alma 2:21, Hel 5:12 and Morm 7:7. TF 1.0 (input 0530a1f) still carries the old heads and relations there. No separate TF 1.0 rebuild: the rebuild is folded into TF 1.1's first build, which builds from the current cache (atu-method asked which, 2026-12-14). Until then, a TF query that reaches those four verses reads the pre-fold parse.
 
-## TF 1.1 first build: steps (1)-(3) closed privately; (4)-(6) and the repo landing owed (atu-method 2026-12-15)
+## TF 1.1 first build: steps (1)-(6) closed; landed in two commits (atu-method 2026-12-15)
 
 - **Closed (private builds, accepted by atu-method 2026-12-15):** (1) the ledger gate, with the engine-moved bucket read from the step-provenance record; (2) the seam-type vocabulary admits `M88+S-c`, and a test asserts no describing relative carries `S-a` (its one allowed exception is the A1 displacement veto, read from the run's own `A1_VETO_OUT` list, which must equal the run's log line); (3) the label build.
 - **Standing checks in the label build:** calibration cases never come from a frozen gold chapter (derived from gold.json at build time); the withheld set is the record's plus every pending draw in gold.json; no `engine` label in any frozen chapter; gold arithmetic asserted (the chapters' verses = laid + held, held all pending draws); the build header carries gold.json's sha256, so the labels rebuild at every gold publish. Private reasons (`gold-verse`, `withheld`, `a1-vetoed`) never reach public TF, which gets counts only.
@@ -679,6 +679,16 @@ The supporting evidence is held privately by the wiki; nothing from it is copied
 - **Untested, not passing:** four verses whose parse words lag the text (PARSE_WORDS_BEHIND_TEXT) carry `untested-offset`.
 - **Steps (4) and (5) closed privately (2026-12-15):** the leak gate (a clean `git archive` run equals the working-tree run; an independent second labeller agrees on every break; planted greps; the private table refused in the repo) and the natural must-nots and row mutations. Owed: (6), the MANIFEST whitelist, then the repo landing.
 - **Known under-label, in 1.1's MANIFEST as a count only:** "curated by the union though an m140 release outranks the hold: 6; labelled other; the reader shows the engine's lines there". The label build refuses if the count moves until it is re-reported to atu-method.
+- **Landed (2026-12-15):** step (6) closed; base TF 1.1 is 9096ce4; the split builder, the engine table (`data/tf-build/engine-labels-pregold.json`) and the label writing in `tf_gold_feature.build()` are the second commit. The current gold module (0159b20ea8e1) stays on base 1.0 with no labels: a module is never rewritten, so the first labelled module is the next gold publish's (route (A), atu-method 2026-12-15).
+
+## Owed: regenerate the engine table at every engine publish (atu-method 2026-12-15, route (3))
+
+- The table goes stale whenever v5-pregold changes; `tf_gold_feature.build()` then writes the module with `labels: none (engine table stale)` in its MANIFEST and says so in the build log. To wire it: `publish_edition.py`'s seam_sim run sets `A1_VETO_OUT=<run>-a1veto.tsv`, then runs `tf_labels.py <run>` and commits the table with the edition. Wiring it puts `tf_labels.py` in the publish chain, where anchor C8's pattern (`data/tf`) matches its `data/tf-build` path; settle that with atu-method in the same change.
+- Until it is wired, a hand regeneration after an engine publish counts only if its run set `A1_VETO_OUT` and the veto list equals the run's log line (`tf_labels.py` refuses otherwise), as in step (3).
+
+## TF 1.2: a gold module's name must not depend on core.autocrlf (atu-method 2026-12-15)
+
+- `provenance.py` and `tf_gold_feature.gold_sha()` hash gold.json's working-file bytes, which are CRLF on a checkout with `core.autocrlf=true` (this machine). A clone with autocrlf false hashes the same gold.json to another name. In 1.2, hash LF-normalised bytes (or the git blob) in both places together, with a migration note mapping existing module names. Not in 1.1: it would rename modules.
 
 ## TF 1.2: "curated" follows hold_drift (follow-up, not a 1.1 change; atu-method 2026-12-15)
 
