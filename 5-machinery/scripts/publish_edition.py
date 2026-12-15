@@ -181,16 +181,49 @@ def _ruled(folder, stop=True):
 
 
 
+_CHAIN = [None]   # the build's provenance.Chain over the oral folder (step-provenance v5.1 C1), set in main()
+
+
+def _chained(label, fn, *args):
+    """run the oral folder's writer fn(*args) inside the step chain (provenance.Chain.step); a broken link or an al() offset
+    collision stops the build with nothing written"""
+    import provenance
+    if _CHAIN[0] is None:
+        return fn(*args)
+    try:
+        return _CHAIN[0].step(label, fn, *args)
+    except (provenance.ChainBroken, provenance.OffsetCollision) as e:
+        sys.exit(f"step provenance (design v5.1 C1 / C3): {e} - nothing written")
+
+
 def _run_step(oral, script, label, extra=()):
     """one ruled publish step: the script rewrites the oral folder in place (--apply-folder); a failure stops the build with
-    nothing written. script: its repo-relative path, written out in full where it is named (anchor_replay.publish_chain finds the chain by that text). The one place every subprocess step runs (step-provenance v5.1 C1: the chain's before / after
-    snapshots are taken here, once that build lands)"""
-    w = subprocess.run([sys.executable, str(REPO / script), "--apply-folder", str(oral), *extra],
-                       cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
-    if w.returncode != 0:
-        print(w.stdout[-2000:], w.stderr[-3000:])
-        sys.exit(f"{label} step failed: nothing written")
-    print(w.stdout.strip().splitlines()[-1])
+    nothing written. script: its repo-relative path, written out in full where it is named (anchor_replay.publish_chain finds the chain by that text). The one place every subprocess step runs, so the chain's before / after
+    snapshots are taken here (step-provenance v5.1 C1, _chained)"""
+    def run():
+        w = subprocess.run([sys.executable, str(REPO / script), "--apply-folder", str(oral), *extra],
+                           cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
+        if w.returncode != 0:
+            print(w.stdout[-2000:], w.stderr[-3000:])
+            sys.exit(f"{label} step failed: nothing written")
+        print(w.stdout.strip().splitlines()[-1])
+    _chained(label, run)
+
+
+def _plant_uncovered_write(oral):
+    """design v5.1 C1's fixture (dry runs only, --plant-uncovered-write): join the first two lines of the first verse with
+    more than one line, outside any writer - the next link of the step chain must be red. It plants in the last book file
+    (Moroni), away from the gold-study chapters"""
+    for f in sorted(Path(oral).glob("*-v5.txt"), reverse=True):
+        L = f.read_text(encoding="utf-8").splitlines()
+        for k in range(len(L) - 2):
+            if re.fullmatch(r"\d+:\d+", L[k].strip()) and L[k + 1].strip() and L[k + 2].strip() \
+                    and not re.fullmatch(r"\d+:\d+", L[k + 2].strip()):
+                L[k + 1:k + 3] = [L[k + 1].rstrip() + " " + L[k + 2].strip()]
+                f.write_text("\n".join(L) + "\n", encoding="utf-8")
+                print(f"planted: an uncovered write in {f.name} {L[k].strip()} (C1 fixture)")
+                return
+    raise AssertionError("C1 fixture: no verse with two lines to join")
 
 
 def _step(oral, shipped, retired, flag, script, label):
@@ -259,7 +292,14 @@ def main():
             else:
                 print("denied list: no private folder on this machine - not copied")
         oral = Path(td) / "oral"
-        print("pinned:", ", ".join(apply_pins(oral)) or "none")
+        # step-provenance v5.1 C1: every writer of the oral folder from here on runs inside one chain; its first
+        # before-snapshot is the folder as seam_sim wrote it (the A7 read-back point)
+        import provenance
+        try:
+            _CHAIN[0] = provenance.Chain(oral)
+        except provenance.OffsetCollision as e:
+            sys.exit(f"step provenance (design v5.1 C3): {e} - nothing written")
+        print("pinned:", ", ".join(_chained("apply_pins", apply_pins, oral)) or "none")
         # --release-holds <out> (dry run only): leave the switch-gate and UD-fold holds off and keep the result for comparison
         release = sys.argv[sys.argv.index("--release-holds") + 1] if "--release-holds" in sys.argv else None
         assert dry or not release, "--release-holds is a dry run: add --dry-run"
@@ -268,7 +308,10 @@ def main():
             assert dry, "--no-holds is a dry run: add --dry-run"
             print("holds: all off (measurement)")
         else:
-            print("drift held at v5:", ", ".join(hold_drift(oral, bool(release))) or "none")
+            print("drift held at v5:", ", ".join(_chained("hold_drift", hold_drift, oral, bool(release))) or "none")
+        if "--plant-uncovered-write" in sys.argv:
+            assert dry, "--plant-uncovered-write is a dry run (the C1 fixture): add --dry-run"
+            _plant_uncovered_write(oral)
         # a ruled step applies after the holds (w250): a hold keeps back unreviewed engine drift, never a ruled change
         # [m187 TC1: FW-COMPLETE(settings)]
         _retired = set(json.loads((REPO / "5-machinery/scripts/edition-flags.json").read_text(encoding="utf-8")).get("retired", []))
@@ -276,7 +319,7 @@ def main():
         # m151 (2): after the holds, so a held verse's closing Amen joins too. A retired switch is shipped for good (its
         # seam_sim global is a constant), so the attach keeps running once the flag leaves "flags" for "retired"
         if shipped.get("SEAM_W174_AMEN_JOIN") == "1" or "SEAM_W174_AMEN_JOIN" in _retired:
-            print("w174 closing Amen attached:", len(attach_amen(oral)), "verses")
+            print("w174 closing Amen attached:", len(_chained("attach_amen", attach_amen, oral)), "verses")
         # w218 runs after the holds (a held verse takes the new breaks too) and skips pinned verses itself
         w218 = [c for c, f in (("pairs", "SEAM_W218_PAIRS"), ("series", "SEAM_W218_SERIES"), ("singles", "SEAM_W218_SINGLES"))
                 if shipped.get(f) == "1" or f in _retired]
@@ -348,6 +391,13 @@ def main():
         fl = gold_layer.enforce_flags(gold_dir, gold_layer.latest(gold_layer.load()))
         print("gold edition, ruled-case rows (enforce) on gold verses - report only (w314 (2) flags; "
               f"gold_publish writes the private file): {sum(len(v) for v in fl.values())}")
+        # step-provenance v5.1 C1 / C10: the oral folder after the gold layer (which reads it) equals the last writer's
+        # after-snapshot - a write after the last writer, or by the gold layer, breaks the chain
+        try:
+            _CHAIN[0].close("gold_layer / close")
+        except (provenance.ChainBroken, provenance.OffsetCollision) as e:
+            sys.exit(f"step provenance (design v5.1 C1 / C10): {e} - nothing written")
+        print(_CHAIN[0].summary())
         if "--keep" in sys.argv:
             kg = Path(sys.argv[sys.argv.index("--keep") + 1]) / "published"
             kg.mkdir(parents=True, exist_ok=True)
