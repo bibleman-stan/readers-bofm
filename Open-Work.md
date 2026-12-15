@@ -75,7 +75,9 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     protects Mosiah 15:6, and a calibration fails if it loses the record). Group 2: hold_drift / apply_pins / gold_layer
     in the record (gold verse keys only). Group 3 (a2d0f2e): the 14 publish steps' skips, by source, through
     `publish_steps.skip_protected` and a `--protected-out` file each step is given. A protection test on a step's apply
-    path outside it stops the build. Identity 0 verses changed. Next: the verdict lists' `literal:` entries (closes C4).
+    path outside it stops the build. Identity 0 verses changed. The verdict lists' `literal:` entries closed C4 (8951333;
+    identity 0 / 0; _LISTED marked inert today, 04626f3). The record-size rise after the pair: the two corrected verses'
+    seam verdicts only (private lever2-pair-2026-12-15/results.md).
   - Order agreed with atu-method (2026-12-15): lever 2's per-verse pair (Alma 46:28, Mosiah 13:25; done, 3cd3237);
     then the `literal:` entries; rule 4p; TF 1.1's rebuild; lever 2's C5/C6/C7 trial. Queued after the pair: the dry count for the
     wiki's mc9 (a trailing phrase after a broken D4 pair that attaches to the members' shared head, Ether 1:33's shape).
@@ -83,7 +85,7 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     the real-path e2e - a planted new read of each kind, gold.json included, must stop a dry publish. The script is
     private (`bom-reader-private/reviews/step-provenance-record-2026-12-14/protections-c4-writers-g2/prot_e2e_reads2.py`):
     the gold wall keeps the gold file's name out of the scan itself.
-  - Next after the writers: the commit-time rule 4p.
+  - Next after the writers: the commit-time rule 4p. It goes in gold_wall.py, so it waits on Stan's a96.
   - atu-method answered (2026-12-15): w304 does not cover the committed v5-pregold file; the record's withhold stays.
   - TF 1.1 waits on the record.
 - **SEAM_W321** narrowed (a88 + w331 (a)) is built (9871e73, default off). Its test publish moves Alma 36:30 and Ether
