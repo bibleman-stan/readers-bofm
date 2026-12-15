@@ -289,7 +289,8 @@ And it came to pass that the Amlicites came upon the hill Amnihu, which was east
 and there they began to make war with the Nephites.
 
 2:16
-Now Alma, being the chief judge and the governor of the people of Nephi,
+Now Alma,
+being the chief judge and the governor of the people of Nephi,
 therefore he went up with his people,
 yea, with his captains, and chief captains,
 yea, at the head of his armies, against the Amlicites to battle.
@@ -519,7 +520,9 @@ upon the people of Nephi, in the same place where the first army met the Amlicit
 And it came to pass that there was an army sent to drive them out of their land.
 
 3:22
-Now Alma himself being afflicted with a wound did not go up to battle at this time against the Lamanites;
+Now Alma himself
+being afflicted with a wound
+did not go up to battle at this time against the Lamanites;
 
 3:23
 But he sent up a numerous army against them;
@@ -689,7 +692,8 @@ And these are the words which he spake to the people in the church which was est
 in the city of Zarahemla, according to his own record, saying:
 
 5:3
-I, Alma, having been consecrated by my father, Alma, to be a high priest over the church of God,
+I, Alma,
+having been consecrated by my father, Alma, to be a high priest over the church of God,
 he having power and authority from God to do these things,
 behold, I say unto you that he began to establish a church in the land which was in the borders of Nephi;
 yea, the land which was called the land of Mormon;
@@ -2127,7 +2131,8 @@ And thus ended the words of Amulek,
 or this is all that I have written.
 
 12:1
-Now Alma, seeing that the words of Amulek had silenced Zeezrom,
+Now Alma,
+seeing that the words of Amulek had silenced Zeezrom,
 for he beheld that Amulek had caught him in his lying and deceiving to destroy him,
 and seeing that he began to tremble under a consciousness of his guilt,
 he opened his mouth
@@ -2768,7 +2773,9 @@ and every soul within the walls thereof, save it were Alma and Amulek, was slain
 and they straightway came forth into the city.
 
 14:29
-Now the people having heard a great noise came running together by multitudes to know the cause of it;
+Now the people
+having heard a great noise
+came running together by multitudes to know the cause of it;
 and when they saw Alma and Amulek coming forth out of the prison, and the walls thereof had fallen to the earth, they were struck with great fear,
 and fled from the presence of Alma and Amulek
 even as a goat fleeth with her young from two lions;
@@ -3651,7 +3658,8 @@ for they were angry with Ammon because of the number which he had slain of their
 while defending the flocks of the king.
 
 19:22
-Now, one of them, whose brother had been slain with the sword of Ammon, being exceedingly angry with Ammon,
+Now, one of them, whose brother had been slain with the sword of Ammon,
+being exceedingly angry with Ammon,
 drew his sword
 and went forth that he might let it fall upon Ammon, to slay him;
 and as he lifted the sword to smite him, behold, he fell dead.
@@ -9611,7 +9619,8 @@ and Jacob was killed.
 52:36
 And Lehi pressed upon their rear with such fury with his strong men,
 that the Lamanites in the rear delivered up their weapons of war;
-and the remainder of them, being much confused,
+and the remainder of them,
+being much confused,
 knew not whither to go or to strike.
 
 52:37
@@ -10228,7 +10237,8 @@ And also there were sent two thousand men unto us from the land of Zarahemla.
 And thus we were prepared with ten thousand men, and provisions for them, and also for their wives and their children.
 
 56:29
-And the Lamanites, thus seeing our forces increase daily,
+And the Lamanites,
+thus seeing our forces increase daily,
 and provisions arrive for our support,
 they began to be fearful,
 and began to sally forth,
@@ -10276,7 +10286,9 @@ before Antipus should overtake them,
 and this that they might not be surrounded by our people.
 
 56:38
-And now Antipus, beholding our danger, did speed the march of his army.
+And now Antipus,
+beholding our danger,
+did speed the march of his army.
 But behold, it was night;
 therefore they did not overtake us,
 neither did Antipus overtake them;
