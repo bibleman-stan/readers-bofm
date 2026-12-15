@@ -1,7 +1,7 @@
 # Pending Decisions — readers-bofm
 
 Open decisions only, each Stan's to make; ruled ones are in [`bofm-decision-log.md`](bofm-decision-log.md), the convention in [`4-process/decisions-convention.md`](4-process/decisions-convention.md).
-Next ID: **a95**.
+Next ID: **a96**.
 
 ---
 
@@ -28,7 +28,10 @@ It reaches 67 verses (68 counted together with W315, which is in a82). **7 are h
 see these things come among you" on the first line, away from what is commanded. atu-method's ship list counts **61
 verses to change** across W121 and W315 together; the exact list is recomputed at the publish.
 
-**Recommendation: yes, with the 7 holds.** Answer "a85 yes" or "a85 no".
+**Your question (2026-12-15), "define long":** see a95. Today "long" means the clause after "that" is more than 14
+words, and that can split a line of 20 words or fewer. a95 would add the 20-word line test.
+
+**Recommendation: rule a95 first, then a85 comes back rebuilt.** Answer "a85 yes" or "a85 no".
 
 ### a92 — Ship the narrowed SEAM_W321: after "I know" with words of its own, a long "that"-clause opening with "if" or "because" gets its own line (2 verses)
 
@@ -47,6 +50,19 @@ Logged 2026-12-14. Your a88 ("a88 narrow") and w331 (a) ("keep the break (weak)"
   7:1, Alma 9:14) are pinned or held and keep their lines.
 
 atu-method read the reach (2026-12-14): exactly these two verses, as expected, no review hold lifted, words identical.
+
+**Your question (2026-12-15): how long do lines really get "at any length"?** These are the longest real lines where a
+bare "I know / I fear / they did suppose" keeps a that-clause opening with "if", "because" or "inasmuch" on its own line:
+- Alma 36:30, second half: 25 words, "and ye ought to know also, that inasmuch as ye will not keep the commandments of God
+  ye shall be cut off from his presence."
+- 2 Ne 4:5: 22 words.
+- Jacob 3:8 and Alma 8:12: 21 words each.
+
+Every other line in the class is 18 words or fewer. Two things limit length in practice. First, a line past about 25
+words goes to review under the canon's outer bound. Second, other breaks inside the clause still apply: 3 Ne 4:16 keeps
+"they did suppose that if …" (17 words) together, and the clause then breaks at its later if-clauses.
+Capping this at 20 would put those four lines back to a bare-verb opening line such as "O my brethren, I fear". Your a88
+ruled against those openings.
 
 **Recommendation: yes.** Answer "a92 yes" or "a92 no".
 
@@ -105,4 +121,24 @@ Logged 2026-12-15. Built at 83aa58a (switched off). atu-method read the reach: c
 Evidence: `bom-reader-private/reviews/w319-w173-2026-12-14/reach-fthat/`.
 
 **Recommendation: yes, after a93.** Answer "a94 yes" or "a94 no".
+
+### a95 — a85's "long": measure the whole line, so a said-"that" clause stays with its verb while the line is 20 words or fewer
+
+Logged 2026-12-15, from your a85 question ("define long … 17-20 wds … about the tolerable upper limit").
+- **What "long" means in a85 today:** the reported clause, from "that" to its end, is more than 14 words. The words
+  before "that" are not counted. So a line of 20 words or fewer can still be split.
+- **Your 17-20 checked against your own frozen lines** (1 Ne 1-7 and Ether 1, 600 lines): half are 10 words or fewer,
+  95% are 18 or fewer, only 6 are over 20, and the longest is 23. The engine's lines for the same verses: 37 are over 20,
+  and the longest is 32. You're right: 20 is your ceiling. (The canon's "about 15" is where your lines start to thin out,
+  not where they stop.) This was used only to check your number; nothing is tuned on your frozen lines.
+- **What a85 would cut that fits within 20:** 6 lines. Examples: 1 Ne 8:15 "and I also did say unto them with a loud voice
+  / that they should come unto me," (17 words); 3 Ne 16:1 "And verily, verily, I say unto you / that I have other
+  sheep," (12); Alma 17:9 "and prayed much / that the Lord would grant unto them a portion of his Spirit …" (19). The
+  other three: 1 Ne 15:28, Mosiah 3:17, Alma 52:13.
+- **The change:** the clause must still be long (over 14 words), and the whole line must also run past 20 words. A line
+  of 20 or fewer stays whole. Then a85 is rebuilt and re-read by atu-method, and comes back to you with its new verse list.
+
+Evidence: `bom-reader-private/reviews/a85-long-2026-12-15/`.
+
+**Recommendation: yes.** Answer "a95 yes" or "a95 no".
 
