@@ -169,6 +169,19 @@ def _calibrate_clean_v5():
     assert _v5_dirty(lambda n: real[n] + ("x" if n == first else "")) == [first], "calibration: a changed v5 file must be found"
 
 
+def _parse_switches(env):
+    """the BOFM_R_* parse-repair switches `env` sets on (parse_repair reads any value but '' and '0' as on)"""
+    return sorted(k for k, v in env.items() if k.startswith("BOFM_R_") and v not in ("", "0"))
+
+
+def _calibrate_parse_switch_guard():
+    """m23: must refuse BOFM_R_FTHAT=1; must pass with no BOFM_R_* set, with one set to '0' or '', and with other BOFM_ vars"""
+    assert _parse_switches({"BOFM_R_FTHAT": "1"}) == ["BOFM_R_FTHAT"], "calibration: BOFM_R_FTHAT=1 must be refused"
+    assert _parse_switches({}) == [], "calibration: no BOFM_R_* set must pass"
+    assert _parse_switches({"BOFM_R_FTHAT": "0", "BOFM_R_ASIDE": "", "BOFM_AUDITED": "0", "BOFM_ALLOW_REPARSE": "1"}) == [], \
+        "calibration: a switch set off, and the non-repair BOFM_ variables, must pass"
+
+
 def _ruled(folder, stop=True):
     """every ruled verse case shows, or the publish fails (ruled_cases.py)"""
     import ruled_cases
@@ -263,6 +276,16 @@ def main():
     if edition_flags.overrides() or stray:
         sys.exit(f"publish refused: the environment overrides shipped flags {edition_flags.overrides()} or sets unshipped "
                  f"ones {stray} - ship a switch by adding it to edition-flags.json")
+    # the same refusal for the parse-repair switches (BOFM_R_*, read by parse_repair at load): a parse repair ships as a code
+    # default (m147 (4)), never as a flag, so one set in the environment is unshipped - a real publish with it would lay out
+    # lines no commit records. Dry runs keep it (that is how a repair's reach is measured) and say so (atu-method 2026-12-15)
+    _calibrate_parse_switch_guard()
+    on_ = _parse_switches(os.environ)
+    if on_ and not dry:
+        sys.exit(f"publish refused: the environment sets parse-repair switches {on_} - a parse repair ships as a code "
+                 "default in parse_repair.repair(); unset them")
+    if on_:
+        print(f"parse-repair switches set (dry run only): {', '.join(on_)}")
     print("edition flags:", ", ".join(f"{k}={v}" for k, v in sorted(shipped.items())) or "none")
     # m185 (1): the anchor registry is replayed on every build, dry runs included; a red entry (a rule colliding with an
     # older one, or a known collision a change has moved) stops the build before anything is laid out
