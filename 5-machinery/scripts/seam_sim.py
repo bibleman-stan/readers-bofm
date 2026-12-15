@@ -13474,9 +13474,11 @@ W322_LOG = set()   # (verse, band, "first / conjoin", verdict)
 W322_ADV = frozenset({"also", "too", "even", "indeed", "likewise"})   # FW-WT-PAIR l.236, the canon's list verbatim
 # SEAM_W322B (default off, a sub-flag of SEAM_W322; atu-method's W322 lenses on 5ebbb7b, the wiki's answer atu-nlp-wiki
 # ec125c8 (2)-(4)): three readings leave a (ii) site outside W322, so the pair and correlative rules read it as before -
-#   correlative  the pair announced, not appended: a cc:preconj ("both", "either") on either member (Quirk p.938, p.956,
-#                p.975; 1 Ne 8:1 "both … and also", Alma 11:7 "either … and also")
-#   yea          a conjoin opened by a stand-alone yea: its break is the S-e break (FW-WT-PAIR l.226), not a pair seam - the
+#   correlative  the pair announced, not appended: a cc:preconj ("both", "either") on either member (FW-WT-PAIR l.236:
+#                Quirk p.920's "anticipatory" words, against p.975's appended conjoin; 1 Ne 8:1 and Mormon 2:8 "both … and
+#                also". Alma 11:7's "either" pairs with "or" and is not this case - the wiki's audit D, atu-nlp-wiki e6ea824)
+#   yea          a conjoin opened by a stand-alone yea: its break is the S-e break (FW-WT-SHAREDAUX l.226, m101: the pair
+#                weight "never acts ... on a conjunct opened by a stand-alone yea (S-e)"), not a pair seam - the
 #                pair rule never acts on it, so W322 does not join across it (2 Ne 4:10 "yea, and even all his household")
 #   frame        the first member inside a fronted frame or topic (an advcl or dislocated phrase before its head: FW-KEEP-JD,
 #                m40) or a subject or fronted object waiting for its verb (FW-RBAR-SUBJ, as _inside_subject_or_fronted_object
