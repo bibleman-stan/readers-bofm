@@ -1071,6 +1071,126 @@ def calibrate_cross(parse_book, repair_fn=None):
     return 6
 
 
+def _repair_it_cleft(sent):
+    """BOFM-R-CLEFT (atu-method's build order 2026-12-15, ledger PARSE_IT_CLEFT). An it-cleft with a prepositional
+    focus - "it was by faith that Christ showed himself" (Ether 12:7), "it is because of their iniquity that they know not
+    of them" (3 Ne 15:20), "it was for the space of three days and three nights that I could not open my mouth" (Alma
+    36:10) - is one statement (CGEL ch.16 sec.9.1, the cleft; UD: the cleft clause is a relative clause of the focus,
+    acl:relcl / advcl:relcl). The parse hangs the cleft clause on the focus but labels it csubj, ccomp, acl, conj, advcl
+    or parataxis, so the engine's cleft bar (seam_sim: a relcl whose governor has 'it' and a copula) does not read it.
+    The site, by structure only: the focus F has a copula child and an 'it' child (expl or nsubj) before the copula, and
+    an adposition child (case) standing between the copula and F - the focus is a prepositional phrase. Not reached: an
+    adjective ("it is expedient that ..." is an extraposed subject), a bare noun phrase ("it is the wicked that stir up",
+    no adverbial focus to key on), and a clause focus: its subordinator (mark) is no cleft signature - "save it were to
+    declare the truth, that we may have rejoicings" (Alma 30:34) and "it may be that he will turn away his anger ...,
+    that he confound not" (Ether 1:36) carry a purpose clause, and the one true clause-focus cleft on the live parse,
+    "it is because that ye are cast out, that ye are despised" (Alma 32:12), is an audited token the overlay keeps.
+    The cleft clause C is F's first clausal dependent after F whose subtree opens with "that"; it is relabelled
+    advcl:relcl, its head kept. A clause already labelled *relcl is left as it is (Mormon 4:4, Moroni 7:37's first
+    cleft). Known structural mis-fire: a prepositional predicate with an extraposed that-subject ("It is against the law
+    ... that there should be any slaves", Alma 27:9; "save it be on conditions that ye will deliver", Alma 54:11) has the
+    same tree; both are audited tokens, so the overlay keeps their audited value. Default off: on with BOFM_R_CLEFT=1.
+    Returns the number of clauses relabelled."""
+    by = {}
+    for t in sent:
+        i = _i(t.id)
+        if i is not None:
+            by[i] = t
+    kids = {}
+    for i, t in by.items():
+        h = _i(t.head)
+        if h:
+            kids.setdefault(h, []).append(i)
+    rel = lambda i: (by[i].deprel or "").split(":")[0]
+
+    def left(i):
+        out, todo = [], [i]
+        while todo:
+            x = todo.pop()
+            out.append(x)
+            todo.extend(kids.get(x, []))
+        return min(j for j in out if by[j].upos != "PUNCT")
+
+    n = 0
+    for F in sorted(by):
+        ks = kids.get(F, [])
+        cop = [k for k in ks if rel(k) == "cop" and k < F]
+        if not cop:
+            continue
+        c0 = min(cop)
+        if not any(k < c0 and (by[k].form or "").lower() == "it" and rel(k) in ("expl", "nsubj") for k in ks):
+            continue
+        if not any(c0 < k < F and rel(k) == "case" for k in ks):
+            continue
+        for C in sorted(k for k in ks if k > F):
+            if rel(C) not in ("csubj", "ccomp", "acl", "conj", "advcl", "parataxis"):
+                continue
+            if (by[left(C)].form or "").lower() != "that":
+                continue
+            if "relcl" not in (by[C].deprel or ""):
+                by[C].deprel = "advcl:relcl"
+                n += 1
+            break
+    return n
+
+
+def calibrate_cleft(parse_book, repair_fn=None):
+    """BOFM-R-CLEFT's calibration (m23), on copies of the live sentences (the checks hold with the switch off; with
+    BOFM_R_CLEFT on, parse_book's own result must already show the relabel at the must-finds, none of them audited).
+    must-find: Ether 12:10 "it was by faith that they of old were called" (called, csubj of faith) and Alma 36:10 "it was
+    for the space of three days and three nights that I could not open my mouth" (open, ccomp of space) become
+    advcl:relcl. must-not, live: 1 Ne 4:13 "It is better that one man should perish" (adjective focus: an extraposed
+    subject), Alma 34:9 "it is expedient that an atonement should be made" (the same), Alma 14:23's parenthesis "it was on
+    the twelfth day ..." (the that-clause hangs on 'pass', not on the focus), Alma 30:27 "even as it were in bondage, that
+    ye may glut" (the that-clause hangs on 'keep'), Alma 30:34 "save it were to declare the truth, that we may have" and
+    Ether 1:36 "it may be that he will turn ..., that he confound not" (a clause focus: a purpose clause, no cleft), and
+    Mormon 4:4 (already advcl:relcl) are left exactly as they are. A repair that does nothing must fail the must-finds;
+    so must one that also takes a subordinator (mark) as the focus signature, at the must-nots Alma 30:34 / Ether 1:36.
+    Returns the number of checks."""
+    import copy
+    fn = repair_fn or _repair_it_cleft
+    on = _os.environ.get("BOFM_R_CLEFT", "") not in ("0", "")
+
+    def snap(sents):
+        return [[(t.head, t.deprel) for t in s] for s in sents]
+
+    n = 0
+    for bk, cv, form in (("ether", (12, 10), "called"), ("alma", (36, 10), "open")):
+        live = parse_book(bk).get(cv, [])
+        # with the switch on the loaded parse already carries the relabel, so the do-nothing check runs only when off
+        for f, tag in ((fn, "the repair"),) + ((((lambda s: 0), "a repair that does nothing"),) if not on else ()):
+            cp = copy.deepcopy(live)
+            for s in cp:
+                f(s)
+            got = [t.deprel for s in cp for t in s if t.form == form]
+            ok = bool(got) and all(r == "advcl:relcl" for r in got)
+            assert ok == (tag == "the repair"), f"calibration: BOFM-R-CLEFT - {bk} {cv} '{form}' under {tag}: {got}"
+            n += 1
+        if on:
+            got = [t.deprel for s in live for t in s if t.form == form]
+            assert got and all(r == "advcl:relcl" for r in got), \
+                f"calibration: BOFM-R-CLEFT - {bk} {cv}: the loaded parse lost the relabel (audited overlay?) {got}"
+            n += 1
+    # the planted wide variant (case or mark as the focus signature) must fire at the clause-focus must-nots
+    import inspect, textwrap
+    src = textwrap.dedent(inspect.getsource(_repair_it_cleft)).replace('rel(k) == "case"', 'rel(k) in ("case", "mark")')
+    assert src != textwrap.dedent(inspect.getsource(_repair_it_cleft)), "calibration: BOFM-R-CLEFT - the planted variant did not plant"
+    ns = {"_i": _i}
+    exec(src, ns)
+    wide = sum(ns["_repair_it_cleft"](s) for bk, cv in (("alma", (30, 34)), ("ether", (1, 36)))
+               for s in copy.deepcopy(parse_book(bk).get(cv, [])))
+    assert wide == 2, f"calibration: BOFM-R-CLEFT - the mark-wide variant must fire at Alma 30:34 and Ether 1:36 ({wide})"
+    n += 1
+    for bk, cv in (("1nephi", (4, 13)), ("alma", (34, 9)), ("alma", (14, 23)), ("alma", (30, 27)), ("alma", (30, 34)),
+                   ("ether", (1, 36)), ("mormon", (4, 4))):
+        live = parse_book(bk).get(cv, [])
+        cp = copy.deepcopy(live)
+        hits = sum(fn(s) for s in cp)
+        assert hits == 0 and snap(cp) == snap(live), f"calibration: BOFM-R-CLEFT - {bk} {cv} must be left as it is"
+        n += 1
+    return n
+
+
 def repair(parsed):
     """Apply all repairs to a {(c,v): [[Tok,...], ...]} parse map, in place.
     Returns {repair_name: count}."""
@@ -1103,6 +1223,9 @@ def repair(parsed):
             # default off (atu-method 2026-12-15): on with BOFM_R_FTHAT=1 until its reach is reviewed and Stan rules
             if _os.environ.get("BOFM_R_FTHAT", "") not in ("0", ""):
                 counts["BOFM-R-FTHAT"] = counts.get("BOFM-R-FTHAT", 0) + _repair_formula_that(sent)
+            # default off (atu-method's build order 2026-12-15): on with BOFM_R_CLEFT=1 until its reach is gated and Stan rules
+            if _os.environ.get("BOFM_R_CLEFT", "") not in ("0", ""):
+                counts["BOFM-R-CLEFT"] = counts.get("BOFM-R-CLEFT", 0) + _repair_it_cleft(sent)
     return counts
 
 
