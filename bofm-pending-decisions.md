@@ -1,7 +1,7 @@
 # Pending Decisions — readers-bofm
 
 Open decisions only, each Stan's to make; ruled ones are in [`bofm-decision-log.md`](bofm-decision-log.md), the convention in [`4-process/decisions-convention.md`](4-process/decisions-convention.md).
-Next ID: **a92**.
+Next ID: **a93**.
 
 ---
 
@@ -29,4 +29,22 @@ see these things come among you" on the first line, away from what is commanded.
 verses to change** across W121 and W315 together; the exact list is recomputed at the publish.
 
 **Recommendation: yes, with the 7 holds.** Answer "a85 yes" or "a85 no".
+
+### a92 — Ship the narrowed SEAM_W321: after "I know" with words of its own, a long "that"-clause opening with "if" or "because" gets its own line (2 verses)
+
+Logged 2026-12-14. Your a88 ("a88 narrow") and w331 (a) ("keep the break (weak)"), built at 9871e73 (switch off).
+- **The rule now:** the break before "that" is taken only when the knowing verb has words of its own before "that" (a
+  comparison, a means phrase, an object), or stands under "I would that …" (w331 (a)). A bare "I know", "I fear" or "they
+  did suppose" stays with what is known, at any length.
+- **Test publish (the reach of record):** 2 verses change on the site:
+  - **Alma 36:30.** After: "for ye ought to know as I do know, / that inasmuch as ye shall keep the commandments of God ye
+    shall prosper in the land;" The verse's second half, "and ye ought to know also, that inasmuch as ye will not keep …",
+    stays one line: "also" is an adverb, which your ruling says doesn't count. It's the one place the narrowing splits a
+    parallel pair.
+  - **Ether 12:35.** After: "Wherefore, I know by this thing which thou hast said, / that if the Gentiles have not charity,
+    …"
+- Jacob 3:8, Alma 8:12, 2 Ne 4:5 and 3 Ne 4:16 stay as they are now. The other verses the rule reaches (2 Ne 31:16, 1 Ne
+  7:1, Alma 9:14) are pinned or held and keep their lines.
+
+**Waiting on:** atu-method's read of the two changes. **Recommendation:** after that read. Answer "a92 yes" or "a92 no".
 
