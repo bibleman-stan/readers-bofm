@@ -174,6 +174,21 @@ def _parse_switches(env):
     return sorted(k for k, v in env.items() if k.startswith("BOFM_R_") and v not in ("", "0"))
 
 
+def _seam_strays(env, shipped):
+    """the SEAM_ switches `env` sets that edition-flags.json does not ship - SEAM_FORCE_CLOSE and SEAM_RETRY_OLD among them"""
+    return sorted(k for k in env if k.startswith("SEAM_") and k not in shipped)
+
+
+def _calibrate_seam_stray_guard(shipped):
+    """m23 (atu-method 2026-12-15): must refuse SEAM_FORCE_CLOSE=1 and SEAM_RETRY_OLD=1 (layout switches read by seam_sim,
+    shipped by no file); must pass a shipped flag set as shipped, and names outside SEAM_"""
+    for k in ("SEAM_FORCE_CLOSE", "SEAM_RETRY_OLD"):
+        assert k not in shipped and _seam_strays({k: "1"}, shipped) == [k], f"calibration: {k}=1 must be refused"
+    on_ = sorted(shipped)[0]
+    assert _seam_strays({on_: shipped[on_], "PATH": "x", "PYTHONHASHSEED": "0"}, shipped) == [], \
+        "calibration: a shipped flag and names outside SEAM_ must pass"
+
+
 def _calibrate_parse_switch_guard():
     """m23: must refuse BOFM_R_FTHAT=1; must pass with no BOFM_R_* set, with one set to '0' or '', and with other BOFM_ vars"""
     assert _parse_switches({"BOFM_R_FTHAT": "1"}) == ["BOFM_R_FTHAT"], "calibration: BOFM_R_FTHAT=1 must be refused"
@@ -281,7 +296,8 @@ def main():
                      f"({', '.join(bad_[:3])}) - commit or restore it first (step provenance v5.1 C2)")
     if os.environ.get("BOFM_ASSEMBLED_DIR"):
         sys.exit("publish refused: BOFM_ASSEMBLED_DIR is set (a scratch generator output is never published)")
-    stray = sorted(k for k in os.environ if k.startswith("SEAM_") and k not in shipped)
+    _calibrate_seam_stray_guard(shipped)
+    stray = _seam_strays(os.environ, shipped)
     if edition_flags.overrides() or stray:
         sys.exit(f"publish refused: the environment overrides shipped flags {edition_flags.overrides()} or sets unshipped "
                  f"ones {stray} - ship a switch by adding it to edition-flags.json")
@@ -295,6 +311,23 @@ def main():
                  "default in parse_repair.repair(); unset them")
     if on_:
         print(f"parse-repair switches set (dry run only): {', '.join(on_)}")
+    # every other switch the publish chain reads, whatever its prefix (env_guard, atu-method 2026-12-15): the names are found in
+    # the chain's source on every build, so a switch written tomorrow is refused the day it is written. A real publish with one
+    # set would lay out lines no file records; dry runs keep them (that is how they measure) and say so. A read by a variable
+    # the scan cannot name stops every build until env_guard.DYNAMIC says what it reads
+    import env_guard
+    mods_, names_, unres_ = env_guard._calibrate()
+    if unres_:
+        sys.exit(f"publish refused: {len(unres_)} environment read(s) by a variable the env guard cannot name "
+                 f"({'; '.join(f'{f}: {c}' for f, c in unres_[:2])}) - add each to env_guard.DYNAMIC with what it reads")
+    bad_ = env_guard.refused(os.environ, names_)
+    if bad_ and not dry:
+        sys.exit(f"publish refused: the environment sets {bad_}, read by the publish chain "
+                 f"({', '.join(names_[k][0] for k in bad_)}) and shipped by no file - unset them")
+    if bad_:
+        print(f"environment switches set (dry run only): {', '.join(bad_)}")
+    print(f"env guard: {len(mods_)} modules scanned, {len(names_)} names read, none set outside the shipped flags"
+          if not bad_ else f"env guard: {len(mods_)} modules scanned, {len(names_)} names read")
     print("edition flags:", ", ".join(f"{k}={v}" for k, v in sorted(shipped.items())) or "none")
     # m185 (1): the anchor registry is replayed on every build, dry runs included; a red entry (a rule colliding with an
     # older one, or a known collision a change has moved) stops the build before anything is laid out
