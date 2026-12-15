@@ -1,7 +1,7 @@
 # Pending Decisions — readers-bofm
 
 Open decisions only, each Stan's to make; ruled ones are in [`bofm-decision-log.md`](bofm-decision-log.md), the convention in [`4-process/decisions-convention.md`](4-process/decisions-convention.md).
-Next ID: **a94**.
+Next ID: **a95**.
 
 ---
 
@@ -81,4 +81,28 @@ What else is in the ship:
 Evidence: `bom-reader-private/reviews/w319-w173-2026-12-14/reach-w319-ship/`.
 
 **Recommendation: yes.** Answer "a93 yes" or "a93 no".
+
+### a94 — Ship the formula-"that" parse fix (BOFM-R-FTHAT): after a93, 1 verse moves on the site (Mosiah 1:9)
+
+Logged 2026-12-15. Built at 83aa58a (switched off). atu-method read the reach: cleared for your OK, after a93.
+
+- **What it fixes.** In "And it came to pass that when …, he did …", the parser sometimes tied the "that" to the "when"
+  clause instead of the main clause, so the rule in a93 could not see the opening clause. This repairs the parse in 5
+  verses: Jacob 5:75, Alma 24:17, Mosiah 1:9, Mosiah 1:15, Alma 18:40. It also gives the text-structure data the right
+  sentence shape there.
+- **What moves on the site: one verse, Mosiah 1:9.** Now: "And it came to pass that after king Benjamin had made an end of
+  teaching his sons, that he waxed old, / …" After: "And it came to pass that after king Benjamin had made an end of
+  teaching his sons, / that he waxed old, / …" No line break is removed anywhere.
+- **Why the other four don't move.**
+  - Mosiah 1:15 and Jacob 5:75 already have this break in their current lines; Jacob 5:75 is held.
+  - Alma 18:40 is pinned.
+  - Alma 24:17 is held at its current lines until you rule w334 (in the wiki queue): whether "and all the people were
+    assembled together" keeps its own line after "when the king had made an end of these sayings".
+- **Not reached.** Two verses have a different parse error, queued for one-verse parse corrections: Alma 46:28 and Mosiah
+  13:25. Five others turned out not to be this error.
+- How it ships: the fix becomes always-on in the parse repair code (no switch), with Alma 24:17's hold.
+
+Evidence: `bom-reader-private/reviews/w319-w173-2026-12-14/reach-fthat/`.
+
+**Recommendation: yes, after a93.** Answer "a94 yes" or "a94 no".
 
