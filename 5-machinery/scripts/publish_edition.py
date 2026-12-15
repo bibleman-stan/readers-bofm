@@ -533,7 +533,7 @@ def main():
             sys.exit(f"step provenance (design v5.1 C1 / C10): {e} - nothing written")
         print(_CHAIN[0].summary())
         # the record's header (v5 A4 (b), v5.1 C2): build commit, v4-assembled's hash, the dry flag, the files the chain read
-        hd_ = provenance.header(REPO, dry, _CHAIN[0])
+        hd_ = provenance.header(REPO, dry, _CHAIN[0], gold=gold_layer.GOLD_JSON)
         print(f"provenance header: build {hd_['build_commit'][:12]}, v4-assembled {hd_['v4_assembled_sha256'][:12]}, "
               f"dry {hd_['dry']}, {len(hd_['read'])} files read")
         # the record, one file per band (design v3 sec. 7): written in td, kept on a dry run with --keep, staged on a real one
@@ -556,7 +556,13 @@ def main():
                       for b_ in ("oral", "silent")}
         except provenance.UnmappedTag as e:
             sys.exit(f"step provenance (C8): {e} - nothing written")
-        recs_ = [_CHAIN[0].record(hd_, "oral", draws_, seams_["oral"], seam_["settle"]["oral"]),
+        # C4 (5): gold_layer is the published edition's writer - its gold verse keys only, no break sets
+        gold_keys_ = set()
+        for r_ in rep["applied"]:
+            f_, cv_ = gold_layer.book_file(oral, r_)
+            gold_keys_.add(f"{f_.name} {cv_}")
+        recs_ = [_CHAIN[0].record(hd_, "oral", draws_, seams_["oral"], seam_["settle"]["oral"],
+                                  gold=("gold.json", gold_keys_)),
                  silent_chain.record(hd_, "silent", draws_, seams_["silent"], seam_["settle"]["silent"])]
         print(f"provenance record: {len(draws_)} pending retest draws withheld; verses dropped: "
               + ", ".join(f"{r['band']} {r['withheld']}" for r in recs_))

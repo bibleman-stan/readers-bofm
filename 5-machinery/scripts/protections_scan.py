@@ -9,7 +9,14 @@ table (protections.json), one class each:
   review               decides a review flag or a report only; no line moves
   calibration fixture  read by a calibration or an anchor report only
 An entry the scan finds with no row, a row the scan no longer finds, or a row classed dead stops the build; the table is
-asserted by hash. Usage: protections_scan.py --inventory <out.json> | --check <inventory.json>"""
+asserted by hash. Usage: protections_scan.py --inventory <out.json> | --check <inventory.json>
+
+A REQUIRED STEP for any commit that changes this scan or its read vocabulary (atu-method 2026-12-15, (B)): the real-path
+e2e - a planted new read of each kind (a held / pins / overrides file, m140-released and any *released* file, gold.json,
+edition-flags.json's "holds", and an unresolved f-string read) in a publish-chain module must stop a dry publish before
+seam_sim, naming it. The script is private (bom-reader-private/reviews/step-provenance-record-2026-12-14/
+protections-c4-writers-g2/prot_e2e_reads2.py), because the gold wall's rule 1 keeps a gold.json literal out of every
+module outside GOLD_SIDE - this one included, so the in-script calibration below plants every kind but gold.json."""
 import hashlib, importlib, json, re, sys
 from pathlib import Path
 
@@ -95,9 +102,13 @@ def tally(table):
 # scan cannot resolve to a literal (an f-string, a glob, a concatenation naming a held / pins / overrides file) stops every
 # build until DYNAMIC_READS says what it reads.
 READ_CLASSES = ("writer", "reach-report", "output", "calibration fixture")
-_PFILE = re.compile(r"[A-Za-z0-9_.-]*(?:held[A-Za-z0-9_.-]*|final-pins|overrides)\.(?:txt|json)")
+_PFILE = re.compile(r"[A-Za-z0-9_.-]*(?:held[A-Za-z0-9_.-]*|final-pins|overrides|released[A-Za-z0-9_.-]*|gold)\.(?:txt|json)")
 _QUOTED = re.compile(r"""(?<![A-Za-z0-9_])[rRbB]?(["'])([^"'\n]*)\1""")
-_NAMEWORD = re.compile(r"held|pins|overrides")
+_NAMEWORD = re.compile(r"held|pins|overrides|released|gold")
+# edition-flags.json's "holds" (atu-method 2026-12-15): a function that names edition-flags.json and indexes "holds" reads a
+# protection; the file's switch flags are no protection, and "holds" on another dict (gold_source's role) is no such read
+_EFLAGS = re.compile(r"edition-flags\.json")
+_HOLDS_IDX = re.compile(r"""(?:\.get\(\s*|\[\s*)["']holds["']""")
 _FSTR = re.compile(r"""(?<![A-Za-z0-9_])[rR]?[fF][rR]?(["'])([^"'\n]*)\1""")
 _GLOB = re.compile(r"""\.r?glob\(\s*[rRfF]?["']([^"'\n]*)["']""")
 DYNAMIC_READS = {}     # (file name, the line's code as written): what it reads
@@ -143,6 +154,7 @@ def file_reads(paths):
     rows, unres = {}, []
     for m, lines in src.items():
         fn = "<module>"
+        ef_ = {}       # function -> (names edition-flags.json, the lines indexing "holds")
         for i, ln in enumerate(lines, 1):
             d = re.match(r"(?:async\s+)?def\s+(\w+)|class\s+(\w+)", ln)
             if d:
@@ -158,8 +170,15 @@ def file_reads(paths):
                     files.update(fs)
             for f in files:
                 rows.setdefault(f"{m}.{fn} {f}", []).append(f"{m}.py:{i}")
+            e_ = ef_.setdefault(fn, [False, []])
+            e_[0] |= bool(_EFLAGS.search(code))
+            if _HOLDS_IDX.search(code):
+                e_[1].append(f"{m}.py:{i}")
             if _dynamic(code) and (f"{m}.py", code) not in DYNAMIC_READS:
                 unres.append((f"{m}.py", code))
+        for fn_, (named_, sites_) in ef_.items():
+            if named_ and sites_:
+                rows.setdefault(f"{m}.{fn_} edition-flags.json", []).extend(sites_)
     return rows, unres
 
 
@@ -187,7 +206,10 @@ def check_reads(rows, unres, table):
 # a calibration or the input guard's registry, which read the lists and switch nothing off - stops the build, so a new
 # test cannot bypass the record. The publish-side protections get their writers in the next groups (atu-method's
 # order, 2026-12-15); until then they are named here, and any other protection row without a writer stops the build.
-WRITER_PENDING = frozenset({"publish_steps.DRIFT_HELD", "publish_edition.DRIFT_HELD", "w205.RULED_JOINED"})
+WRITER_PENDING = frozenset({"w205.RULED_JOINED"})
+# a row's writer: "_held" (seam_sim's, called in the row's own module) or "<module>._protect" (the publish side's,
+# called in that module, group 2) - a bare `in NAME` in the row's own module stops the build either way
+WRITERS = {"_held": None, "publish_steps._protect": "publish_steps"}
 _READ_ONLY_FN = re.compile(r"_calibrate\w*|_guard_protections")
 
 
@@ -205,8 +227,8 @@ def _functions(lines):
 
 
 def writer_tests(paths, table):
-    """(bare, unwritten, missing): bare membership tests of a _held-written protection list ["file:line NAME"]; those
-    rows with no _held("NAME" call in their module; protection rows with no writer that are not on WRITER_PENDING"""
+    """(bare, unwritten, missing): bare membership tests of a written protection list ["file:line NAME"]; the rows whose
+    writer is never called for them; protection rows with no writer that are not on WRITER_PENDING"""
     src = {p.stem: p.read_text(encoding="utf-8", errors="replace").splitlines() for p in paths}
     bare, unwritten, missing = [], [], []
     for key, r in sorted(table["rows"].items()):
@@ -217,12 +239,12 @@ def writer_tests(paths, table):
             if key not in WRITER_PENDING:
                 missing.append(key)
             continue
-        assert r["writer"] == "_held", f"protections.json: {key}'s writer {r['writer']!r} is not one the scan knows"
+        assert r["writer"] in WRITERS, f"protections.json: {key}'s writer {r['writer']!r} is not one the scan knows"
         test = re.compile(rf"\bin\s+{re.escape(name)}\b")
-        call = re.compile(rf"_held\(\s*[\"']{re.escape(name)}[\"']")
-        found = False
+        call = re.compile(rf"{re.escape(r['writer'].split('.')[-1])}\(\s*[\"']{re.escape(name)}[\"']")
+        wm = WRITERS[r["writer"]] or m
+        found = any(call.search(code) for _i, _fn, code in _functions(src.get(wm, [])))
         for i, fn, code in _functions(src.get(m, [])):
-            found |= bool(call.search(code))
             if test.search(code.split("#")[0]) and not _READ_ONLY_FN.fullmatch(fn):
                 bare.append(f"{m}.py:{i} {name}")
         if not found:
@@ -277,13 +299,18 @@ def _calibrate():
                      'def j(d):\n    return list(d.glob("*-held.txt"))\n\n\n'
                      'def q(x):\n    return open(x + "-held.txt")\n\n\n'
                      'def r(n):\n    print(f"held {n} verses (review-held.txt)")\n', encoding="utf-8")
-        b.write_text('from pa import (PINS,\n                QUIET)\n\n\ndef k():\n    return PINS\n', encoding="utf-8")
+        b.write_text('from pa import (PINS,\n                QUIET)\n\n\ndef k():\n    return PINS\n\n\n'
+                     'def m140():\n    return open("m140-released.txt")\n\n\n'
+                     'def flags():\n    return json.loads((S / "edition-flags.json").read_text()).get("holds", {})\n\n\n'
+                     'def switches():\n    return json.loads((S / "edition-flags.json").read_text())["shipped"]\n\n\n'
+                     'def role(d):\n    return d.get("holds") == "on"\n\n\n'
+                     'def rel(n):\n    return Path(f"{n}-released.txt").read_text()\n', encoding="utf-8")
         rw, un = file_reads([a, b])
         want = {"pa.<module> final-pins.json", "pa.f final-pins.json", "pa.g w9-held.txt", "pb.<module> final-pins.json",
-                "pb.k final-pins.json"}
+                "pb.k final-pins.json", "pb.m140 m140-released.txt", "pb.flags edition-flags.json"}
         assert set(rw) == want, f"calibration: file reads ({sorted(rw)})"
         assert [c for _f, c in un] == ['return Path(f"{n}-held.txt").read_text()', 'return list(d.glob("*-held.txt"))',
-                                       'return open(x + "-held.txt")'], \
+                                       'return open(x + "-held.txt")', 'return Path(f"{n}-released.txt").read_text()'], \
             f"calibration: the f-string, glob and fragment reads must be unresolved; a message naming a file must not ({un})"
         reads = {k: {"class": "writer"} for k in rw}
         t = {"rows": {}, "reads": reads}
@@ -307,6 +334,15 @@ def _calibrate():
             "calibration: a protection row with no writer must stop"
         assert writer_tests([c], {"rows": {"w205.RULED_JOINED": {"class": "protection"}}})[2] == [], \
             "calibration: a pending writer row does not stop"
+        # the publish side's writer: called in publish_steps for a list another module imports
+        s_ = Path(td) / "publish_steps.py"
+        s_.write_text('LST = {"alma 7:16": "x"}\n\n\ndef hold(f):\n    _protect("LST", LST)\n', encoding="utf-8")
+        e_ = Path(td) / "pe.py"
+        e_.write_text('from publish_steps import LST\n', encoding="utf-8")
+        tp = {"rows": {"pe.LST": {"class": "protection", "writer": "publish_steps._protect"}}}
+        assert writer_tests([s_, e_], tp) == ([], [], []), f"calibration: the publish writer ({writer_tests([s_, e_], tp)})"
+        s_.write_text('LST = {"alma 7:16": "x"}\n', encoding="utf-8")
+        assert writer_tests([s_, e_], tp)[1] == ["pe.LST"], "calibration: a publish row whose writer is never called"
 
 
 def chain_modules():

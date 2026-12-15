@@ -103,17 +103,42 @@ def v4_dirty(porcelain):
     return [ln[3:].strip() for ln in porcelain.splitlines() if ln.strip()]
 
 
-def header(repo, dry, chain=None, git=None):
+def header(repo, dry, chain=None, git=None, gold=None):
     """the record's header (design v5 A4 (b), v5.1 C2): the build commit's sha, v4-assembled's tree hash (a later
     regeneration reads as stale at commit time, not as a leak), the dry flag (a committed record marked dry is red at
     commit time), and the sha256 of every file the chain read at its start - the oral folder as seam_sim wrote it.
-    git(args) -> stdout, for a stub in calibration."""
+    git(args) -> stdout, for a stub in calibration. `gold`, gold.json's path: its sha256 (None when it does not exist) and
+    the line saying the published edition is this record's pregold edition with the gold layer over it (C4 (5))."""
     import subprocess
     run = git or (lambda a: subprocess.run(["git", *a], cwd=repo, capture_output=True, text=True, check=True).stdout)
     return {"build_commit": run(["rev-parse", "HEAD"]).strip(),
             "v4_assembled_sha256": tree_hash(Path(repo) / V4_ASSEMBLED),
             "dry": bool(dry),
-            "read": dict(chain.start_hashes) if chain is not None else {}}
+            "read": dict(chain.start_hashes) if chain is not None else {},
+            "gold_json_sha256": hashlib.sha256(Path(gold).read_bytes()).hexdigest() if gold and Path(gold).exists() else None,
+            "published": GOLD_PUBLISHED}
+
+
+# C4's publish-side writers (atu-method 2026-12-15): a writer that skips or holds a verse because a protection names it
+# records it here - protect(source, keys) - and Chain.step files the step's records under the step. A source is a name from
+# a closed vocabulary (protect_sources): a protection list's name, a protection file's name, or outranked:<file> - never a
+# reason. The keys are record keys ('<book file> c:v').
+_PROTECT = []
+GOLD_PUBLISHED = "published = this record's pregold edition + gold_layer(gold.json)"
+
+
+def protect(source, keys):
+    _PROTECT.extend((source, k) for k in keys)
+
+
+def protect_sources():
+    """the closed source vocabulary: protections.json's protection-list names and the file names of its read rows (the
+    scan's pattern names edition-flags.json's "holds", m140-released.txt and gold.json too); and outranked:<any file>"""
+    import json
+    t = json.loads(Path(__file__).with_name("protections.json").read_text(encoding="utf-8"))
+    files = {k.split(" ", 1)[1] for k in t.get("reads", {})}
+    lists = {k.split(".", 1)[1] for k, r in t["rows"].items() if r.get("class") == "protection"}
+    return frozenset(lists | files | {"outranked:" + f for f in files})
 
 
 class Chain:
@@ -126,6 +151,7 @@ class Chain:
         self.start_hashes = dict(self.prev[1])   # the files as the first writer found them (header "read")
         self.links = []          # (writer, verses whose break set it changed, files whose bytes it changed)
         self.moves = []          # per link: {verse: (break set before, break set after)} - the record's entries
+        self.protected = []      # per link: {source: [verse keys]} - the step's protect() records (C4)
         self.start_sets = dict(self.prev[0])   # the break sets as the first writer found them (A7's read-back point)
         self.closed = False
 
@@ -142,11 +168,17 @@ class Chain:
         """run the writer fn(*args, **kw) between two snapshots; returns what fn returns"""
         assert not self.closed, f"step chain: '{label}' after close()"
         before = self._link(label)
+        _PROTECT.clear()
         out = fn(*args, **kw)
         after = snapshot(self.folder)
         verses, files = _diff(before, after)
         self.links.append((label, verses, files))
         self.moves.append({k: (before[0].get(k), after[0].get(k)) for k in verses})
+        pr_ = {}
+        for src, k in _PROTECT:
+            pr_.setdefault(src, set()).add(k)
+        self.protected.append({s: sorted(v) for s, v in sorted(pr_.items())})
+        _PROTECT.clear()
         self.prev, self.last = after, label
         return out
 
@@ -155,12 +187,16 @@ class Chain:
         self._link(label)
         self.closed = True
 
-    def record(self, hdr, band, withhold=frozenset(), seam=None, settle=None):
+    def record(self, hdr, band, withhold=frozenset(), seam=None, settle=None, gold=None):
         """the band's record (design v3 sec. 7, v5 A4 (b), v5.1 C1): the header; for each writer in order, the verses whose
         break set it changed, with the set before and after (offsets in al() units). Every replayed link must hold: the
         start sets with each writer's moves applied in order give the closed folder's sets (checked here, over every
         verse). Then the verses in `withhold` - the pending retest draws (w304 (2)(a), atu-method 2026-12-14) - leave the
-        record: their layouts stay off every public file until the draw is done; only their count is kept."""
+        record: their layouts stay off every public file until the draw is done; only their count is kept. Each writer's
+        entry carries the verses a protection made it skip or hold, by source (C4). `gold`, (source, verse keys) for the
+        verses gold_layer laid over the published edition, adds its entry - the keys only, no break sets (atu-method
+        2026-12-15 (5)). The caller, publish_edition (GOLD_SIDE), names the source: this module stays gold-blind
+        (gold_wall rule 1, design v3 sec. 4)."""
         assert self.closed, "record: the chain is not closed"
         sets = dict(self.start_sets)
         for m in self.moves:
@@ -172,14 +208,21 @@ class Chain:
                     sets[k] = a
         assert sets == self.prev[0], "record: replay of the writers' entries does not give the closed folder"
         seam, settle = seam or {}, settle or {}
+        prot = list(self.protected) + [{}] * (len(self.links) - len(self.protected))
+        named = {k for m in self.moves for k in m} | set(seam) | set(settle) | {k for p in prot for v in p.values()
+                                                                               for k in v} | set(gold[1] if gold else ())
+        writers = [{"writer": w, "verses": {k: [list(b) if b is not None else None, list(a) if a is not None else None]
+                                            for k, (b, a) in sorted(m.items()) if k not in withhold},
+                    "protected": {s: [k for k in v if k not in withhold] for s, v in p.items()}}
+                   for (w, _v, _f), m, p in zip(self.links, self.moves, prot)]
+        if gold is not None:
+            writers.append({"writer": "gold_layer", "verses": {},
+                            "protected": {gold[0]: sorted(k for k in gold[1] if k not in withhold)}})
         return {"about": _ABOUT, "band": band, "header": hdr,
-                "withheld": len(({k for m in self.moves for k in m} | set(seam) | set(settle)) & set(withhold)),
+                "withheld": len(named & set(withhold)),
                 "seam": {k: c for k, c in sorted(seam.items()) if k not in withhold},
                 "settle": {k: r for k, r in sorted(settle.items()) if k not in withhold},
-                "writers": [{"writer": w, "verses": {k: [list(b) if b is not None else None, list(a) if a is not None
-                                                         else None] for k, (b, a) in sorted(m.items())
-                                                     if k not in withhold}}
-                            for (w, _v, _f), m in zip(self.links, self.moves)]}
+                "writers": writers}
 
     def summary(self):
         return (f"step chain: {len(self.links)} writers after seam_sim, every link holds; breaks changed per writer: "
@@ -502,13 +545,24 @@ def check_public(rec, withhold=frozenset(), ids=frozenset()):
     assert rec["about"] == _ABOUT and rec["band"] in ("oral", "silent"), "record: about / band"
     assert isinstance(rec["withheld"], int) and not isinstance(rec["withheld"], bool), "record: withheld is a count"
     h = rec["header"]
-    assert set(h) == {"build_commit", "v4_assembled_sha256", "dry", "read"}, f"record: header keys {sorted(h)}"
+    assert set(h) == {"build_commit", "v4_assembled_sha256", "dry", "read", "gold_json_sha256", "published"}, \
+        f"record: header keys {sorted(h)}"
+    assert h["published"] == GOLD_PUBLISHED and (h["gold_json_sha256"] is None or _HEX.fullmatch(h["gold_json_sha256"])), \
+        "record: header gold"
     assert _HEX.fullmatch(h["build_commit"]) and _HEX.fullmatch(h["v4_assembled_sha256"]), "record: header hashes"
     assert isinstance(h["dry"], bool), "record: header dry"
     assert all(_BOOKF.fullmatch(k) and _HEX.fullmatch(v) for k, v in h["read"].items()), "record: header read"
+    srcs = protect_sources()
     for w in rec["writers"]:
-        assert set(w) == {"writer", "verses"} and _WRITER.fullmatch(w["writer"]), \
-            f"record: a writer entry is not a name and its verses ({len(str(w.get('writer')))} chars)"
+        assert set(w) == {"writer", "verses", "protected"} and _WRITER.fullmatch(w["writer"]), \
+            f"record: a writer entry is not a name, its verses and its protected ({len(str(w.get('writer')))} chars)"
+        assert isinstance(w["protected"], dict) and all(s in srcs and isinstance(v, list) for s, v in w["protected"].items()), \
+            "record: a protected source outside the closed vocabulary (C4)"
+        for v in w["protected"].values():
+            assert all(isinstance(k, str) and _VKEY.fullmatch(k) and k not in withhold for k in v), \
+                "record: a protected verse key, or a withheld verse"
+        assert w["writer"] != "gold_layer" or (w["verses"] == {} and len(w["protected"]) <= 1), \
+            "record: the gold_layer entry carries gold verse keys under its one source only, never a break set (C4 (5))"
         for k, ba in w["verses"].items():
             assert _VKEY.fullmatch(k), "record: a verse key is not '<book file> c:v'"
             assert k not in withhold, "record: a withheld verse (pending retest draw) has an entry"
@@ -561,12 +615,25 @@ def _calibrate():
         ch.close()
         # the record: the covered write's entry carries the set before and after; it replays to the closed folder; the
         # staged pair passes L1's check, and a missing band file or a different header is refused
-        hdr = {"build_commit": "a" * 40, "v4_assembled_sha256": "b" * 64, "dry": True, "read": dict(ch.start_hashes)}
+        hdr = {"build_commit": "a" * 40, "v4_assembled_sha256": "b" * 64, "dry": True, "read": dict(ch.start_hashes),
+               "gold_json_sha256": None, "published": GOLD_PUBLISHED}
         rec = ch.record(hdr, "oral")
+        assert all(w["protected"] == {} for w in rec["writers"]), "calibration: C4 - no protect() call, no protected entry"
         e = rec["writers"][0]["verses"][f"{f.name} 1:1"]
         assert rec["writers"][0]["writer"] == "w-a" and e[0] != e[1] and len(e[1]) == len(e[0]) - 1 \
             and rec["writers"][1]["verses"] == {} and rec["withheld"] == 0, \
             f"calibration: record - the writer's entry ({rec['writers']})"
+        # C4: a writer's protect() records land under it, by source; the gold entry carries keys only; a withheld verse leaves
+        # both and is counted
+        chp = Chain(d)
+        chp.step("w-p", lambda: protect("final-pins.json", [f"{f.name} 1:2", f"{f.name} 1:1"]))
+        chp.close()
+        rp = chp.record(hdr, "oral", withhold=frozenset({f"{f.name} 1:1"}),
+                        gold=("final-pins.json", [f"{f.name} 1:2", f"{f.name} 1:1"]))
+        assert rp["writers"][0]["protected"] == {"final-pins.json": [f"{f.name} 1:2"]} and rp["writers"][1] == {
+            "writer": "gold_layer", "verses": {}, "protected": {"final-pins.json": [f"{f.name} 1:2"]}} and rp["withheld"] == 1, \
+            f"calibration: C4 - protected and gold entries ({rp['writers']}, withheld {rp['withheld']})"
+        check_public(rp, frozenset({f"{f.name} 1:1"}))
         # a pending retest draw leaves the record (only its count stays), and a record that still names it is refused
         wk = frozenset({f"{f.name} 1:1"})
         rw = ch.record(hdr, "oral", withhold=wk)
@@ -579,7 +646,16 @@ def _calibrate():
                             ("reason as writer", lambda r: r["writers"][0].update(writer="held: the other witness breaks here")),
                             ("extra reason key", lambda r: r["writers"][0].update(reason="pin ruling")),
                             ("string in a set", lambda r: r["writers"][0]["verses"][f"{f.name} 1:1"].__setitem__(1, ["x"])),
-                            ("reason as verse key", lambda r: r["writers"][0]["verses"].update({"see Skousen 1:1": [None, []]}))):
+                            ("reason as verse key", lambda r: r["writers"][0]["verses"].update({"see Skousen 1:1": [None, []]})),
+                            ("reason as a protected source",
+                             lambda r: r["writers"][0]["protected"].update({"held: the other witness": [f"{f.name} 1:2"]})),
+                            ("an unknown protected source", lambda r: r["writers"][0]["protected"].update({"NOT_A_LIST": []})),
+                            ("a break set under gold_layer", lambda r: r["writers"].append(
+                                {"writer": "gold_layer", "verses": {f"{f.name} 1:2": [[1], [2]]}, "protected": {}})),
+                            ("two sources under gold_layer", lambda r: r["writers"].append(
+                                {"writer": "gold_layer", "verses": {},
+                                 "protected": {"final-pins.json": [], "held-lines.json": []}})),
+                            ("a header without the published line", lambda r: r["header"].update(published="x"))):
             r = copy.deepcopy(rec)
             if plant is not None:
                 plant(r)
@@ -803,6 +879,9 @@ def _calibrate():
         (repo / V4_ASSEMBLED).mkdir(parents=True)
         (repo / V4_ASSEMBLED / "01-x-2020-sb-v5.txt").write_text("1:1\nAnd it came to pass\n", encoding="utf-8")
         hd = header(repo, True, ch, git=lambda a: "abc123\n")
+        assert hd["gold_json_sha256"] is None and hd["published"] == GOLD_PUBLISHED, f"calibration: header gold ({hd})"
+        assert header(repo, True, ch, git=lambda a: "abc123\n", gold=f)["gold_json_sha256"] == hashlib.sha256(
+            f.read_bytes()).hexdigest(), "calibration: header - gold.json's sha256"
         assert hd["build_commit"] == "abc123" and hd["dry"] is True and hd["read"] == start \
             and hd["read"][f.name] != ch.prev[1][f.name], f"calibration: header - read hashes are the chain's start ({hd})"
         (repo / V4_ASSEMBLED / "01-x-2020-sb-v5.txt").write_text("1:1\nAnd it came\nto pass\n", encoding="utf-8")

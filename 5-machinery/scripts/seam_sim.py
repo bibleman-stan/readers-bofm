@@ -27415,6 +27415,23 @@ def main():
     def get(book, cv):
         pub, p = load(book)
         return pub[cv], p.get(cv, [])
+
+    # SPEECH_ADJ_HELD's exit (3d5d3f9, atu-method 2026-12-15): Mosiah 15:6 "as a sheep before the shearer is dumb" keeps its
+    # subject with "is dumb" because the live parse reads "before" as the preposition of "shearer" (ledger.jsonl record
+    # n:18, step f280ef7), not the subordinator of an adverbial clause. A cache that lost n:18 fails here, not on the page.
+    # The parse only: the verse is held (switch-gate-held.txt), so its lines are no calibration
+    def _n18(sents_):
+        bf_ = [t_ for s_ in sents_ for t_ in s_ if (t_.form or "").lower() == "before"]
+        return len(bf_) == 1 and bf_[0].upos == "ADP" and (bf_[0].deprel or "") == "case"
+    import copy as _copy_n18
+    s156_ = get("mosiah", (15, 6))[1]
+    pl_ = [[_copy_n18.copy(t_) for t_ in s_] for s_ in s156_]
+    for t_ in (t_ for s_ in pl_ for t_ in s_ if (t_.form or "").lower() == "before"):
+        t_.upos, t_.deprel = "SCONJ", "mark"
+    assert not _n18(pl_), "calibration: Mosiah 15:6's n:18 check must refuse the planted misparse ('before' SCONJ mark)"
+    assert _n18(s156_), ("calibration: Mosiah 15:6 - the live parse lost ledger record n:18 (f280ef7): 'before the shearer' "
+                         f"reads {[(t_.upos, t_.deprel) for s_ in s156_ for t_ in s_ if (t_.form or '').lower() == 'before']}, "
+                         "not ADP case - rebuild the cache (5-machinery/parse/build_cache.py)")
     # SEAM_REACH_MODE (reach reports only, never a publish): a calibration conflict is printed as a finding instead of
     # stopping the run, so a switch's reach can be measured where it collides with an existing must (w102 x M119 R4)
     # the calibrations that describe the 12-03 assembled lines still read them (calibration-old-input.json lists each

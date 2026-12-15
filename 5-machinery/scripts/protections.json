@@ -1,12 +1,16 @@
 {
  "about": "step provenance A5 / C4: every verse-keyed list in the publish chain's modules (rows), and every read of a protection file - pins, overrides, Stan's overrides, held-lines, every *held* file - by function (reads), classed by use (protections_scan.py). A new list or read stops the build until it has a row here.",
- "hash": "7b50ba8e28bf6463db0f2f4ca06aed7a53a90dc2b41b03baa39d7c8686c9832c",
+ "hash": "1c4b64dce95be3b54ffc471f74835e0b9c042b86ca0d6423a9b386fe37ada52f",
  "reads": {
   "a79.apply_folder a79-held.txt": {
    "class": "writer",
    "use": "the step's apply path: a79-held.txt's verses skipped"
   },
   "anchor_replay.c_hold_storage chain3-held.txt": {
+   "class": "reach-report",
+   "use": "the anchor registry's check that held verses are stored"
+  },
+  "anchor_replay.c_hold_storage edition-flags.json": {
    "class": "reach-report",
    "use": "the anchor registry's check that held verses are stored"
   },
@@ -50,9 +54,17 @@
    "class": "writer",
    "use": "the generator's overrides.json (v4 stage; its breaks are owned override:<class>, A9)"
   },
+  "edition_paths.<module> gold.json": {
+   "class": "writer",
+   "use": "GOLD_JSON, the gold layer's only input (imported by gold_layer and publish_edition)"
+  },
   "gold_layer.<module> final-pins.json": {
    "class": "writer",
    "use": "PINS imported for gold_layer.build"
+  },
+  "gold_layer.<module> gold.json": {
+   "class": "writer",
+   "use": "GOLD_JSON imported from edition_paths"
   },
   "gold_layer.build final-pins.json": {
    "class": "writer",
@@ -61,6 +73,22 @@
   "gold_layer.build held-lines.json": {
    "class": "writer",
    "use": "the gold layer keeps pinned and held verses at the site's line"
+  },
+  "gold_layer.calibrate gold.json": {
+   "class": "calibration fixture",
+   "use": "gold_layer's calibration: a planted gold.json"
+  },
+  "gold_layer.load gold.json": {
+   "class": "writer",
+   "use": "gold.json's entries, read for the gold layer"
+  },
+  "provenance._calibrate final-pins.json": {
+   "class": "calibration fixture",
+   "use": "C4 group 2: a planted protect() source in the record calibration"
+  },
+  "provenance._calibrate held-lines.json": {
+   "class": "calibration fixture",
+   "use": "C4 group 2: a planted two-source gold_layer entry in the record calibration"
   },
   "publish_edition.<module> drift-held.json": {
    "class": "reach-report",
@@ -106,6 +134,10 @@
    "class": "calibration fixture",
    "use": "the w174 attach calibration"
   },
+  "publish_edition.main gold.json": {
+   "class": "writer",
+   "use": "the publish refuses a gold.json that differs from HEAD; its sha256 in the record's header"
+  },
   "publish_edition.main held-lines.json": {
    "class": "output",
    "use": "--store-holds (dry runs only) writes held-lines.json"
@@ -138,6 +170,10 @@
    "class": "writer",
    "use": "every hold list (and review-held.txt) restored to its published lines"
   },
+  "publish_steps.hold_drift edition-flags.json": {
+   "class": "writer",
+   "use": "hold_drift: edition-flags.json's interaction holds keep their published lines"
+  },
   "publish_steps.hold_drift final-pins.json": {
    "class": "writer",
    "use": "every hold list (and review-held.txt) restored to its published lines"
@@ -145,6 +181,10 @@
   "publish_steps.hold_drift fold-held.txt": {
    "class": "writer",
    "use": "every hold list (and review-held.txt) restored to its published lines"
+  },
+  "publish_steps.hold_drift m140-released.txt": {
+   "class": "writer",
+   "use": "hold_drift: an m140-released verse outranks every hold (outranked:m140-released.txt)"
   },
   "publish_steps.hold_drift motref-held.txt": {
    "class": "writer",
@@ -202,6 +242,10 @@
    "class": "writer",
    "use": "the input guard's protections: a protected verse's input break is never joined"
   },
+  "seam_sim._guard_protections edition-flags.json": {
+   "class": "writer",
+   "use": "the input guard's protections: a protected verse's input break is never joined"
+  },
   "seam_sim._guard_protections final-pins.json": {
    "class": "writer",
    "use": "the input guard's protections: a protected verse's input break is never joined"
@@ -241,6 +285,10 @@
   "seam_sim.main w147-held.txt": {
    "class": "output",
    "use": "review-held.txt and w147-held.txt written for the publish"
+  },
+  "seam_sim.main w163-released.txt": {
+   "class": "output",
+   "use": "the w163-released.txt report written beside the band folders"
   },
   "series_groups.<module> series-groups-held.txt": {
    "class": "writer",
@@ -414,11 +462,13 @@
   },
   "publish_edition.DRIFT_HELD": {
    "class": "protection",
-   "use": "the same object, imported from publish_steps"
+   "use": "the same object, imported from publish_steps",
+   "writer": "publish_steps._protect"
   },
   "publish_steps.DRIFT_HELD": {
    "class": "protection",
-   "use": "hold_drift: drift-held.json's verses keep their published lines"
+   "use": "hold_drift: drift-held.json's verses keep their published lines",
+   "writer": "publish_steps._protect"
   },
   "register_spans.CAL": {
    "class": "calibration fixture",

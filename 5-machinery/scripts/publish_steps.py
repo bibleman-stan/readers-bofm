@@ -52,6 +52,14 @@ def _calibrate_words():
 _calibrate_words()
 
 
+def _protect(source, keys):
+    """C4's publish-side writer: the verses (engine keys, 'alma 12:15') a protection made this step hold or skip, into the
+    step provenance record as '<book file> c:v' under `source` - a list or file name, never a reason"""
+    import provenance
+    names = {_norm(re.sub(r"^\d+-|-2020.*$", "", f.stem)): f.name for f in PREGOLD.glob("*-v5.txt")}
+    provenance.protect(source, [f"{names[_norm(k.rsplit(' ', 1)[0])]} {k.rsplit(' ', 1)[1]}" for k in keys])
+
+
 def apply_pins(folder):
     """Lever-3 per-verse pins (final-pins.json): Stan's per-verse judgment, applied after the simulation; checked
     against the engine on every build and reported where it differs (pin_vs_rules.py). Refuses if a pin's words
@@ -74,6 +82,7 @@ def apply_pins(folder):
         L[i + 1:j] = pin["lines"]
         f.write_text("\n".join(L) + "\n", encoding="utf-8")
         done.append(key)
+    _protect("final-pins.json", done)
     return done
 
 
@@ -150,29 +159,38 @@ def _restore(folder, key, reason=""):
 def hold_drift(folder, release=False):
     """Put each held verse's stored lines (held-lines.json) into the laid-out folder. Returns the held names."""
     done = []
+    # C4: every source's verses, each list a verse is on (a later .update overwrites only the reason); recorded at the end
+    srcs = {}
+
+    class _Holds(dict):
+        def add(self, src, d):
+            self.update(d)
+            srcs.setdefault(src, set()).update(d)
     # an increment's interaction holds (edition-flags.json "holds"): verses where the shipped switches together give a
     # layout no single switch gave alone keep their published lines until that interaction is audited
-    holds = dict(DRIFT_HELD)    # drift-held.json
-    holds.update(json.loads((REPO / "5-machinery/scripts/edition-flags.json").read_text(encoding="utf-8")).get("holds", {}))
+    holds = _Holds()
+    holds.add("DRIFT_HELD", DRIFT_HELD)    # drift-held.json
+    holds.add("edition-flags.json", json.loads((REPO / "5-machinery/scripts/edition-flags.json").read_text(
+        encoding="utf-8")).get("holds", {}))
     # seam_sim's DASH_HELD verses "keep their published lines (m41)" - held here too, at publish, not only at the dash split
     # (atu-method 2026-12-04, ledger DASH_HELD_NOT_A_HOLD). Read from seam_sim.py's source, so there is one list
-    holds.update(_dash_held())
+    holds.add("DASH_HELD", _dash_held())
     # the engine's review list (w102 (2): verses past the bound in an "it came to pass" verse keep their published layout
     # until Stan rules w103), written by seam_sim beside its band folders
     rv = Path(folder).parent / "review-held.txt"
     if rv.exists():
-        holds.update({k.strip(): "engine review (w102 (2))" for k in rv.read_text(encoding="utf-8").splitlines() if k.strip()})
+        holds.add("review-held.txt", {k.strip(): "engine review (w102 (2))" for k in rv.read_text(encoding="utf-8").splitlines() if k.strip()})
     # the parse-audit fold (atu-method's staged fold, 2026-12-05): every verse whose lines the corrected parse changes keeps
     # its published lines until the two lenses gate it (m41) - the list ud_fold_hold.py writes
     uf = REPO / "5-machinery/scripts/ud-fold-held.txt"
     if uf.exists() and not release:
-        holds.update({k.strip(): "UD fold: lines held until gated (atu-method staged fold)"
+        holds.add("ud-fold-held.txt", {k.strip(): "UD fold: lines held until gated (atu-method staged fold)"
                       for k in uf.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
     # a shipped switch set's verses the gate did not release (atu-method's release rule, 2026-12-06: "every other changed
     # verse is held at its current published lines") - written by switch_gate_hold.py, one 'book c:v' per line
     sg = REPO / "5-machinery/scripts/switch-gate-held.txt"
     if sg.exists() and not release:
-        holds.update({k.strip(): "switch gate: changed by a shipped switch, not released (held at published lines)"
+        holds.add("switch-gate-held.txt", {k.strip(): "switch gate: changed by a shipped switch, not released (held at published lines)"
                       for k in sg.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
     # the retired a / an new-referent point (w163) is the engine default (SEAM_MOTREF_RETIRED); each verse it changes keeps its
     # published lines, with the reason - "waiting on Stan's yes" or "defect: <cause>" - the visible defect list (atu-method sec. 97)
@@ -182,6 +200,7 @@ def hold_drift(folder, release=False):
             if ln.strip() and not ln.startswith("#"):
                 k, _, why = ln.partition("#")
                 holds[k.strip()] = "a/an point retired (w163): " + why.strip()
+                srcs.setdefault("motref-held.txt", set()).add(k.strip())
     # three-verb chains the two-verb join (w261 / w263) does not cover: held at the published lines (atu-method 2026-12-11, m147)
     ch = REPO / "5-machinery/scripts/chain3-held.txt"
     if ch.exists() and not release:
@@ -189,6 +208,7 @@ def hold_drift(folder, release=False):
             if ln.strip() and not ln.startswith("#"):
                 k, _, why = ln.partition("#")
                 holds[k.strip()] = "three-verb chain: " + why.strip()
+                srcs.setdefault("chain3-held.txt", set()).add(k.strip())
     # the undo of the withdrawn w205 / w208 steps (w285 (c), w284 (c); atu-method 2026-12-11): a verse whose engine layout still
     # carries a break the step made is held at its pre-step lines, with the reason in held-lines.json
     uh = REPO / "5-machinery/scripts/undo-held.txt"
@@ -197,6 +217,7 @@ def hold_drift(folder, release=False):
             if ln.strip() and not ln.startswith("#"):
                 k, _, why = ln.partition("#")
                 holds[k.strip()] = "undo of the withdrawn w205 / w208 step (w285 (c), w284 (c)): " + why.strip()
+                srcs.setdefault("undo-held.txt", set()).add(k.strip())
     # UD parse folds (2026-12-12): a verse whose fold moves a line the lenses rejected is held at its published lines, with the
     # reason and exit in held-lines.json (atu-method: Mormon 2:21 REJECT)
     fh = REPO / "5-machinery/scripts/fold-held.txt"
@@ -205,18 +226,19 @@ def hold_drift(folder, release=False):
             if ln.strip() and not ln.startswith("#"):
                 k, _, why = ln.partition("#")
                 holds[k.strip()] = "UD parse fold, lenses rejected the moved line: " + why.strip()
+                srcs.setdefault("fold-held.txt", set()).add(k.strip())
     # verses carrying a break from a rule Stan has since withdrawn (w254 withdrew w211 and w214): kept as live until  [m187 TC1: FW-COMPLETE(settings)]
     # they have seen what would rejoin. Released under w258: the stored lines are now the rejoined ones
     # [m187 TC1: FW-COMPLETE(settings)]
     wd = REPO / "5-machinery/scripts/w254-held.txt"
     if wd.exists() and not release:
         # [m187 TC1: FW-COMPLETE(settings)]
-        holds.update({k.split("#")[0].strip(): "w254 / w258: held at the released lines"
+        holds.add("w254-held.txt", {k.split("#")[0].strip(): "w254 / w258: held at the released lines"
                       for k in wd.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
     # verses the regenerated v4-assembled would move (one-build step 3): held at their published lines until step 4
     rg = REPO / "5-machinery/scripts/regen-held.txt"
     if rg.exists() and not release:
-        holds.update({k.strip(): "regeneration 2026-12"
+        holds.add("regen-held.txt", {k.strip(): "regeneration 2026-12"
                       for k in rg.read_text(encoding="utf-8").splitlines() if k.strip() and not k.startswith("#")})
     # a pin is Stan's line for the verse, and Stan's lines outrank the engine (m92); a hold only keeps the engine's change
     # off the page, so it never undoes a pin (2026-12-06: Hel 3:33's new pin was silently restored to v5 by
@@ -234,9 +256,14 @@ def hold_drift(folder, release=False):
     assert not bad, f"holds keyed by a book name the pins and releases do not use: {bad}"
     for key in holds:
         if key in pinned or key in m140_rel:
+            srcs.setdefault("outranked:final-pins.json", set()).update({key} & pinned)    # C4: the hold the pin outranks
+            srcs.setdefault("outranked:m140-released.txt", set()).update({key} & m140_rel)
             continue
         _restore(folder, key, holds[key])
         done.append(key)
+    _protect("DRIFT_HELD", sorted(srcs.pop("DRIFT_HELD", ())))    # the protection list by name (the scan's writer check)
+    for src_, ks_ in sorted(srcs.items()):
+        _protect(src_, sorted(ks_))
     return done
 
 
