@@ -43,37 +43,40 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   - The build follows approval and nothing sooner. The kept-entries cost probe went to atu-method
     (`bom-reader-private/reviews/step-provenance-2026-12-14/`).
   - TF 1.1 waits on this design.
-- **SEAM_W321** (02f55c6): Stan ruled **a88 narrow** (2026-12-14). Build the narrowed w321 (b) default off: the break at
-  "that" only where the knowing verb carries an object, oblique, adverbial clause or complement of its own before "that".
-  Calibrations: must-find Alma 36:30, Ether 12:35; must-not Jacob 3:8, Alma 8:12, 2 Ne 4:5, 3 Ne 4:16. Then a test
-  publish, and back to Stan to ship.
-- **SEAM_W320 with its class fixes, and SEAM_W324** (both default off; 9f9e01d, w325 (a) 4d37e92). atu-method measured
-  them: ship with holds. **a89** asks Stan.
-  - At ship, hold Alma 19:31 and Alma 43:23 (lever 2, adverb attachments), Alma 5:3 (until a87), Alma 2:30 ("cried,
-    saying:"), Mosiah 17:4 (lone "he"; the wiki's lone-pronoun question) and 2 Ne 6:8 (w326).
+- **SEAM_W321** narrowed (a88 + w331 (a)) is built (9871e73, default off). Its test publish moves Alma 36:30 and Ether
+  12:35 only. **a92** asks Stan to ship it.
+- **SEAM_W319 with w329** (887f37c, default off; SEAM_W319_AICTP is w332's sub-flag, off until Stan rules w332). Reach on
+  the a89 edition: 459 site verses (8 review holds lifted); AICTP adds 104 (3 lifted). atu-method's lenses, 2 of 3 in:
+  - holds at ship: Alma 60:27 (38 syllables, m140) and Jacob 5:75 (pending w332; the parse hangs the formula's "that" on
+    the when-clause, so frame_kind reads kind "that" - lever 2);
+  - class defect to fix before ship: the W319 break must fall at the frame's end, where the main clause starts, not inside
+    the frame (Hel 13:26, Ether 12:31, Mosiah 28:20, Hel 13:27, Mosiah 11:25, Mosiah 29:7, 1 Ne 8:13, 2 Ne 17:16, Alma
+    20:13, Alma 46:11); missed seams 3 Ne 3:21, Mosiah 27:11; medium items Alma 33:21, Ether 2:15, Alma 54:11, 3 Ne
+    13:30, Hel 11:16, Jacob 7:21, Ether 15:30;
+  - class 2 to fix with it: no w319 break inside a content clause whose governing verb stands on the line before the
+    fronted clause (framework l.122 w321 (b) / a88, l.123 w313 (2) (b), l.388); about 30 verses (Alma 8:12, Mosiah 4:12
+    ...); Alma 36:30 still comes out per a92;
+  - more holds: Hel 16:18 ("if so," has no verb), 3 Ne 4:28 (w244), and Ether 2:15, Alma 54:11, Alma 33:21 kept joined
+    pending review; check why Alma 60:27 was tagged "review hold lifted" (word proxy vs syllables?);
+  - then a new reach test publish for atu-method's lens;
+  - at ship, anchor C3's expect is rewritten in the same commit (Alma 27:4 and Moroni 10:32 change under W319).
+- **SEAM_W320 and SEAM_W324: shipped** (a89, 48b1831, 2026-12-14; holds Alma 2:30, Alma 43:23, Alma 19:31).
   - Class fixes owed before any pin or hold on a W320/W324 verse lifts: (iii) a verb line under the floor before an S-a
     seam (3 Ne 4:14), widen the w79 join; (iv) a merged-aside line past the outer bound keeps the licensed seam between
     its asides (Alma 4:15). (i) lone pronoun and (ii) three asides on a line wait on the wiki. Retire m105's Mosiah 18:1
     must-not (seam_sim l.15506) when W324 becomes the default.
   - Mosiah 20:3 and Mosiah 7:21: atu-method's lever-2 item 5 (a topic taken up by a pronoun should be dislocated).
   - The bare-topic give-way cites w128 (i) + m105. Closed in 092d847 (atu-nlp-wiki e0dec68).
-- **SEAM_W322** (w322 (b), FW-WT-PAIR l.236; 5ebbb7b, default off; SEAM_W322B and SEAM_W322_BOTH 6c983d9): atu-method:
-  both builds ship once w328 is ruled - **a91** asks Stan. The sister-clause fix (a verse awaiting Stan's blind retest has this shape) is built in a
-  worktree; its delta goes to atu-method from the next SHA.
-  - The m37 (b) conflict (1 Ne 4:21, 1 Ne 15:14 are named joins) is **w328**, Stan's. The wiki recommends (a): break only
-    when both members carry a postmodifier or complement. Not built: 1 Ne 15:14 doesn't fit the literal test (both members
-    carry an of-phrase), and that question is with atu-method. Under (a), 1 Ne 12:14 and Mosiah 22:14 would join.
-  - SEAM_W322B (sub-flag, default off; built in a worktree): correlatives (cc:preconj), a stand-alone-yea conjoin (2 Ne
-    4:10), and a first member inside a fronted frame, topic or waiting subject leave the site outside W322. The calibration
-    swaps the overrides.json verses (Alma 30:21 -> Mosiah 22:14, 1 Ne 20:12 -> 2 Ne 27:11).
-  - Holds on free verses (attachment questions, lever 2's queue): 3 Ne 19:25, Alma 31:32, Alma 18:35; Alma 50:31 (an
-    infinitive acl; class question with the wiki).
+- **SEAM_W322: shipped** (a91, a0a9f2e, 2026-12-14; w322 (b) + w328 (a), with W322B and W322_BOTH folded in; no holds).
+  Audit D's comment fixes are in 78790a6. Lever 2's queue keeps the attachment questions on 3 Ne 19:25, Alma 31:32 and
+  Alma 18:35, and Alma 50:31 (an infinitive acl; class question with the wiki).
 - **SEAM_W320_FJ** (edeb9f7, sub-flag of W320, default off): no frame join-default inside a W320 offset; w86 (a)'s S-a
-  seams between asides stand. It ships with W320 (a89). Alma 52:33 waits for SEAM_PART_CONJ's own ship.
+  seams between asides stand. It was expected to ride with W320, but a89 asked about SEAM_W320 and SEAM_W324 only, so it
+  did not ship. Owed: its publish-diff reach on the live edition (a0a9f2e) -> atu-method's read -> its own question to
+  Stan. Alma 52:33 waits for SEAM_PART_CONJ's own ship.
 - **SEAM_SPEECHFRAME_TREE** (db1aeb0, default off): the speech-frame bar's LINE trigger read from the tree. Reach on the
-  edition: 4 free verses (2 Ne 29:9, Alma 22:35, 3 Ne 10:17, 3 Ne 11:28), with atu-method for its measure; Alma 22:35
-  (subject across an aside) and 3 Ne 11:28 (short fronted frame) are doubtful. atu-method: **ship with holds** - **a90**
-  asks Stan (holds Alma 22:35, 3 Ne 11:28, 3 Ne 10:17). Owed:
+  **Shipped** (a90, fd1c00c, 2026-12-14; holds Alma 22:35, 3 Ne 10:17, Alma 7:16 - the last comes off when SEAM_W319
+  ships). Owed:
   - class fix: w288 (c)'s short subordinate-clause join enforced on ordinary layout seams (today consulted only on W320's
     path); lifts Alma 22:35's hold;
   - class fix: frame_join_site reads "according as" (according = mark, as = fixed); lifts 3 Ne 11:28's hold;
