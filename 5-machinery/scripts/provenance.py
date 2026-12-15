@@ -213,12 +213,24 @@ def read_back(seam, starts):
     return n_rec
 
 
+MARKERS = ("weighed:", "exempt:", "skip:protected:")    # A6's stamp marker; C4's protection entries - no verdict
+
+
+def protected():
+    """the protection lists (C4): the names of protections.json's "protection" rows - the only lists an exempt: or
+    skip:protected: entry may name"""
+    import json
+    rows = json.loads(Path(__file__).with_name("protections.json").read_text(encoding="utf-8"))["rows"]
+    return frozenset(k.split(".", 1)[1] for k, r in rows.items() if r.get("class") == "protection")
+
+
 def resolve(gaps):
     """a seam's verdict (design v4 A2): the entry of the deepest call whose span strictly contains it - every entry's span
-    does - and within one depth the later entry wins. Call-level markers (offset None) are no seam's. {offset: entry}"""
+    does - and within one depth the later entry wins. Call-level markers (offset None) are no seam's; nor are A6's stamp
+    markers and C4's protection entries (MARKERS). {offset: entry}"""
     best = {}
     for g in gaps:
-        if g[4].startswith("weighed:"):     # A6: a stamp's marker on its call, no verdict
+        if g[4].startswith(MARKERS):
             continue
         if g[0] is not None and (g[0] not in best or g[1] >= best[g[0]][1]):
             best[g[0]] = g
@@ -235,14 +247,16 @@ def check_carrier(seam):
       - replaying its steps from its input breaks gives its kept set, and the layout step removes no input break;
       - every break the layout added resolves to a taken verdict, and no seam the layout left whole resolves to one.
     Then the must-finds drawn from the run (no verse named): a break taken at depth 1 or deeper whose shallower entry is
-    superseded (A2); a whole:oc-min seam (A1); a break owned by taken:aside-close (A10). Returns the counts; raises
-    CarrierBroken naming at most three verses."""
+    superseded (A2); a whole:oc-min seam (A1); a break owned by taken:aside-close (A10); a seam a protection list
+    exempted and a verse-band one skipped (C4). Every protection entry names a protection list, a skip:protected: one
+    on no seam. Returns the counts; raises CarrierBroken naming at most three verses."""
     if (seam.get("header") or {}).get("carrier_lost"):
         raise CarrierBroken(f"carrier: {seam['header']['carrier_lost']} verse-band(s) lost their record in simulate()")
     car = seam.get("carrier") or {}
     if set(car) != set(seam.get("bands") or {}):
         raise CarrierBroken(f"carrier: bands {sorted(car)} are not the kept sets' {sorted(seam.get('bands') or {})}")
     n, bad, deep, ocmin, aside, drops, owners, w320b = 0, {}, 0, 0, 0, 0, {}, 0
+    plists, prot = protected(), {"exempt": {}, "skip:protected": {}}
     for band in sorted(car):
         if set(car[band]) != set(seam["bands"][band]):
             raise CarrierBroken(f"carrier: {band} - its verses are not the kept sets' verses")
@@ -268,6 +282,12 @@ def check_carrier(seam):
                     lay_add = add
             if S != set(seam["bands"][band][k]):
                 bad.setdefault("the replay is not the kept set", []).append(f"{band} {k}")
+            for g in c["gaps"]:
+                if g[4].startswith(("exempt:", "skip:protected:")):
+                    kind, nm = g[4].rsplit(":", 1)
+                    if nm not in plists or (kind == "skip:protected") != (g[0] is None):
+                        bad.setdefault("a protection entry naming no protection list, or misplaced", []).append(f"{band} {k}")
+                    prot[kind][nm] = prot[kind].get(nm, 0) + 1
             res = resolve(c["gaps"])
             for o in lay_add:
                 if not (o in res and res[o][4].startswith("taken")):
@@ -275,7 +295,7 @@ def check_carrier(seam):
             for o, g in res.items():
                 if g[4].startswith("taken") and o not in lay_add:
                     bad.setdefault("a taken verdict on a seam the layout left whole", []).append(f"{band} {k}")
-                if g[4] == "taken" and g[1] >= 1 and any(h[0] == o and h[1] < g[1] and not h[4].startswith("weighed:")
+                if g[4] == "taken" and g[1] >= 1 and any(h[0] == o and h[1] < g[1] and not h[4].startswith(MARKERS)
                                                          for h in c["gaps"]):
                     deep += 1
                 if g[4] == "whole:oc-min":
@@ -291,11 +311,14 @@ def check_carrier(seam):
     if bad:
         raise CarrierBroken("carrier: " + "; ".join(f"{why} ({len(ks)}: {', '.join(ks[:3])})" for why, ks in sorted(bad.items())))
     for what, got in (("a deeper call's taken break superseding its parent's entry (A2)", deep),
-                      ("a whole:oc-min seam (A1)", ocmin), ("a break owned by taken:aside-close (A10)", aside)):
+                      ("a whole:oc-min seam (A1)", ocmin), ("a break owned by taken:aside-close (A10)", aside),
+                      ("a seam a protection list exempted (C4)", sum(prot["exempt"].values())),
+                      ("a verse-band a protection list skipped (C4)", sum(prot["skip:protected"].values()))):
         if not got:
             raise CarrierBroken(f"carrier: must-find from the run - {what}: none found")
     return {"verse_bands": n, "deep_taken": deep, "oc_min_seams": ocmin, "aside_close": aside, "split_drops": drops,
-            "w320_from_base": w320b, "owners": dict(sorted(owners.items(), key=lambda x: -x[1]))}
+            "w320_from_base": w320b, "owners": dict(sorted(owners.items(), key=lambda x: -x[1])),
+            "protected": {kd: dict(sorted(v.items())) for kd, v in prot.items()}}
 
 
 EVALUATORS = frozenset({"move_gen_breaks", "guard_veto", "_w84_apply", "_m107_site"})   # v5 A6
@@ -454,7 +477,8 @@ def _check_seam(seam, withhold, ids):
                 "record: seam - an entry's shape"
             v = g[4]
             ok = v in SEAM_VERDICTS or bool(_UNTAGGED.fullmatch(v)) or (
-                v.startswith(("barred:", "undecided:")) and v.split(":", 1)[1] in ids)
+                v.startswith(("barred:", "undecided:")) and v.split(":", 1)[1] in ids) or (
+                v.startswith(("exempt:", "skip:protected:")) and v.rsplit(":", 1)[1] in protected())
             assert ok, f"record: seam - a verdict outside the vocabulary and the tag table ({v.split(':')[0]})"
             if len(g) == 6:
                 d = g[5]
@@ -616,14 +640,17 @@ def _calibrate():
         # an oc-min literal with a seam at 27
         gp = [[5, 0, 0, 10, "taken"], [20, 0, 10, 30, "scored", {}], [25, 0, 10, 30, "taken"], [20, 1, 10, 25, "taken"],
               [27, 1, 25, 30, "whole:oc-min"], [22, 2, 20, 25, "whole:pressure"], [22, 2, 20, 25, "taken:aside-close"],
-              [None, 2, 20, 25, "call:whole:pressure"]]
+              [None, 2, 20, 25, "call:whole:pressure"], [27, 1, 25, 30, "exempt:PAIR_HELD"],
+              [None, 0, 0, 0, "skip:protected:STAN_OV_VERSES"]]
         cg = {"header": {"iterations": 1, "carrier_lost": 0}, "bands": {"oral": {"k": [5, 10, 20, 22, 25]}},
               "carrier": {"oral": {"k": {"input": [10], "gaps": gp, "steps": [["layout", [5, 20, 22, 25], []]]}}}}
         r_ = resolve(gp)
         assert r_[20][4] == "taken" and r_[20][1] == 1 and r_[22][4] == "taken:aside-close" and None not in r_, \
             f"calibration: A2 - the deepest entry, the later at one depth ({r_})"
         cc = check_carrier(cg)
-        assert cc["deep_taken"] == 1 and cc["oc_min_seams"] == 1 and cc["aside_close"] == 1, f"calibration: carrier ({cc})"
+        assert cc["deep_taken"] == 1 and cc["oc_min_seams"] == 1 and cc["aside_close"] == 1 and cc["protected"] == {
+            "exempt": {"PAIR_HELD": 1}, "skip:protected": {"STAN_OV_VERSES": 1}}, f"calibration: carrier ({cc})"
+        assert r_[27][4] == "whole:oc-min", f"calibration: C4 - resolve must skip an exempt: entry ({r_[27]})"
         for name, plant in (("a kept set the replay does not give", lambda s: s["bands"]["oral"]["k"].append(27)),
                             ("a layout break whose verdict is not taken",
                              lambda s: s["carrier"]["oral"]["k"]["gaps"].append([25, 0, 10, 30, "scored", {}])),
@@ -631,7 +658,12 @@ def _calibrate():
                             ("a taken verdict on a seam left whole",
                              lambda s: s["carrier"]["oral"]["k"]["gaps"].append([27, 2, 25, 30, "taken"])),
                             ("no aside close (the must-find)",
-                             lambda s: s["carrier"]["oral"]["k"]["gaps"][6].__setitem__(4, "taken"))):
+                             lambda s: s["carrier"]["oral"]["k"]["gaps"][6].__setitem__(4, "taken")),
+                            ("an exempt entry naming a verdict list", lambda s: s["carrier"]["oral"]["k"]["gaps"][8]
+                             .__setitem__(4, "exempt:W93_BOUND")),
+                            ("a skip:protected entry on a seam", lambda s: s["carrier"]["oral"]["k"]["gaps"][9]
+                             .__setitem__(0, 27)),
+                            ("no exempt entry (the must-find)", lambda s: s["carrier"]["oral"]["k"]["gaps"].pop(8))):
             s_ = copy.deepcopy(cg)
             plant(s_)
             try:
@@ -655,6 +687,8 @@ def _calibrate():
         bad = []
         for name, plant in (("raw tag text", lambda s: s[vk]["gaps"][0].__setitem__(4, "barred:w128 (ii) applied to a pair")),
                             ("reason text as a verdict", lambda s: s[vk]["gaps"].append([6, 0, 0, 10, "held: and the words"])),
+                            ("an exempt entry naming no protection list",
+                             lambda s: s[vk]["gaps"].append([6, 0, 0, 10, "exempt:the other witness breaks here"])),
                             ("a detail off a scored entry",
                              lambda s: s[vk]["gaps"][0].append({"key": [], "names": [], "won": None})),
                             ("an unknown key part", lambda s: s[vk]["gaps"][1][5]["names"].append("why")),

@@ -1,6 +1,6 @@
 {
  "about": "step provenance A5 / C4: every verse-keyed list in the publish chain's modules (rows), and every read of a protection file - pins, overrides, Stan's overrides, held-lines, every *held* file - by function (reads), classed by use (protections_scan.py). A new list or read stops the build until it has a row here.",
- "hash": "c15a6c1628e9f27bd1f20b45dc93f52380482ba2d83d417d2d4e6691f359db70",
+ "hash": "a034214391ccfa27301524e55f83f0373b223310d93ce579d29b11646896a870",
  "reads": {
   "a79.apply_folder a79-held.txt": {
    "class": "writer",
@@ -454,19 +454,23 @@
   },
   "seam_sim.BP_HELD": {
    "class": "protection",
-   "use": "_bp: the bare-pronoun rule is off for the verse"
+   "use": "_bp: the bare-pronoun rule is off for the verse",
+   "writer": "_held"
   },
   "seam_sim.BP_HELD_NO_G7": {
    "class": "protection",
-   "use": "_bp: the same, unless SEAM_G7 releases the verse (G7_RESOLVES)"
+   "use": "_bp: the same, unless SEAM_G7 releases the verse (G7_RESOLVES)",
+   "writer": "_held"
   },
   "seam_sim.DASH_HELD": {
    "class": "protection",
-   "use": "sp_split: no split at a dash for the verse; publish_steps._dash_held reads it too"
+   "use": "sp_split: no split at a dash for the verse; publish_steps._dash_held reads it too",
+   "writer": "_held"
   },
   "seam_sim.FRAME_FUTURE_HELD": {
    "class": "protection",
-   "use": "_future_on: the future-frame reading is off for the verse-band"
+   "use": "_future_on: the future-frame reading is off for the verse-band",
+   "writer": "_held"
   },
   "seam_sim.G7_RESOLVES": {
    "class": "release",
@@ -502,15 +506,18 @@
   },
   "seam_sim.INSOMUCH_HELD": {
    "class": "protection",
-   "use": "score: the insomuch / compound split is off for the verse-band"
+   "use": "score: the insomuch / compound split is off for the verse-band",
+   "writer": "_held"
   },
   "seam_sim.L39_HELD": {
    "class": "protection",
-   "use": "extra_seams: the l39 seams are off for the verse"
+   "use": "extra_seams: the l39 seams are off for the verse",
+   "writer": "_held"
   },
   "seam_sim.M119_HELD": {
    "class": "protection",
-   "use": "_simulate_fj: m119 is off for the verse-band"
+   "use": "_simulate_fj: m119 is off for the verse-band",
+   "writer": "_held"
   },
   "seam_sim.MUST_JOIN": {
    "class": "calibration fixture",
@@ -526,27 +533,33 @@
   },
   "seam_sim.PAIR_HELD": {
    "class": "protection",
-   "use": "_grammar_bar: the pair bar is off for the verse"
+   "use": "_grammar_bar: the pair bar is off for the verse",
+   "writer": "_held"
   },
   "seam_sim.SHARED_HELD": {
    "class": "protection",
-   "use": "_grammar_bar: the shared-object bar is off for the verse"
+   "use": "_grammar_bar: the shared-object bar is off for the verse",
+   "writer": "_held"
   },
   "seam_sim.SPEECH_ADJ_HELD": {
    "class": "protection",
-   "use": "_adverbial_unit: the speech-adjunct unit is off for the verse"
+   "use": "_adverbial_unit: the speech-adjunct unit is off for the verse",
+   "writer": "_held"
   },
   "seam_sim.SPEECH_ADJ_HELD_BAND": {
    "class": "protection",
-   "use": "_adverbial_unit: the same, for the band it names"
+   "use": "_adverbial_unit: the same, for the band it names",
+   "writer": "_held"
   },
   "seam_sim.STAN_OV_VERSES": {
    "class": "protection",
-   "use": "file-built (stan-overrides.json): Stan's lines replace the layout; the post-layout steps skip"
+   "use": "file-built (stan-overrides.json): Stan's lines replace the layout; the post-layout steps skip",
+   "writer": "_held"
   },
   "seam_sim.V2_HELD": {
    "class": "protection",
-   "use": "pair_join / _pair_guards / _m107_site: no pair join or m107 split for the verse"
+   "use": "pair_join / _pair_guards / _m107_site: no pair join or m107 split for the verse",
+   "writer": "_held"
   },
   "seam_sim.W108B_LICENSED": {
    "class": "review",

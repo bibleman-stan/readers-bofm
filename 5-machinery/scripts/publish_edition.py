@@ -342,11 +342,13 @@ def main():
         import protections_scan
         pinv_, ptab_ = json.loads(inv_p_.read_text(encoding="utf-8")), protections_scan.load_table()
         # part two: every protection-file read by function, and none the scan cannot resolve to a literal
-        pbad_ = protections_scan.check(pinv_["lists"], ptab_) + protections_scan.check_reads(pinv_["reads"], pinv_["unresolved"], ptab_)
+        pbad_ = protections_scan.check(pinv_["lists"], ptab_) + protections_scan.check_reads(pinv_["reads"], pinv_["unresolved"], ptab_) + \
+            protections_scan.check_writers(pinv_["writers"])
         if pbad_:
             sys.exit("step provenance (A5 / C4, the protections scan): " + "; ".join(pbad_) + " - nothing written")
         print(f"protections scan: every verse-keyed list classified ({protections_scan.tally(ptab_)}); "
-              f"{len(pinv_['reads'])} protection-file reads classified, none unresolved")
+              f"{len(pinv_['reads'])} protection-file reads classified, none unresolved; every protection list tested "
+              f"only through its writer")
     print("edition flags:", ", ".join(f"{k}={v}" for k, v in sorted(shipped.items())) or "none")
     # m185 (1): the anchor registry is replayed on every build, dry runs included; a red entry (a rule colliding with an
     # older one, or a known collision a change has moved) stops the build before anything is laid out
@@ -411,6 +413,8 @@ def main():
               f"oc-min seams {cc_['oc_min_seams']:,}, aside closes {cc_['aside_close']}, split drops {cc_['split_drops']}, "
               f"w320 from its base layout {cc_['w320_from_base']}; final breaks by owner: "
               + ", ".join(f"{k} {v:,}" for k, v in cc_["owners"].items()))
+        print("provenance protections (C4): " + "; ".join(
+            f"{kd} " + (", ".join(f"{n} {c:,}" for n, c in v.items()) or "none") for kd, v in cc_["protected"].items()))
         # the settle's selects (A6 / C6 / C9): each row's offset, cap, test and where its stamp came from; C6's must-find from
         # the run; C9's unit counted and hashed - reported, the gate on them set once the lenses have the counts (v5 A6)
         try:
