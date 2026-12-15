@@ -13323,8 +13323,11 @@ def w320_apply(lines, sents, band):
 #               lever 2's queue (atu-method's brief: misattached advcls go there, not into this switch)
 #   (ii)        the laid-out line holding the seam before "that" passes 15 words, counted as the line-length rules count
 #               them (_w17x_words: "And it came to pass" not counted, FW-SIZE-FRAMECOUNT)
+#   (a88)       the knowing verb carries a dependent of its own before "that", or stands under a wish or command frame
+#               (w331 (a)) (_w321_own, below); a bare knowing verb stays with its content clause at any length
 # Applied after the layout (and after SEAM_W320): the layout's breaks plus the one before "that"; no break is removed. Stan's
-# own override verses (STAN_OV) are untouched. Anchor: 1 Ne 1:18 (challenge mc3); 1 Ne 4:17 joins (no fronted clause).
+# own override verses (STAN_OV) are untouched. Must-finds since a88: Alma 36:30, Ether 12:35; 1 Ne 4:17 joins (no fronted
+# clause).
 W321 = os.environ.get("SEAM_W321", "0") == "1"
 W321_LOG = set()   # (verse, band, "verb … that | fronted clause", verdict)
 W321_THOUGHT = frozenset({"think", "believe", "know", "suppose", "understand", "remember", "find", "fear", "doubt", "hope",
@@ -13369,8 +13372,49 @@ def w321_sites(s):
         if between:
             out.append((v, m, h, ids, f"held: '{by[between[0]].form}' stands between 'that' and the fronted clause"))
             continue
+        if not _w321_own(v, h, m, by, kids):
+            out.append((v, m, h, ids, "kept: a bare knowing verb (a88): nothing of its own before 'that'"))
+            continue
         out.append((v, m, h, ids, None))
     return out
+
+
+# a88 (Stan 2026-12-14, "a88 narrow"; atu-method framework w321 line, after 59dd82a; atu-nlp-wiki's two build details):
+# "w321 (b) applies only where the knowing verb carries a dependent of its own before *that*: an object, an oblique, an
+# adverbial clause or a complement ... A bare knowing verb, with nothing of its own before *that* but an address, a discourse
+# *behold*, *now* or a connective, stays with its content clause at any length." Read from the tree: a dependent of the verb
+# whose relation is one of W321_OWN and whose words all stand before "that"; the content clause itself never counts. A
+# subject, an auxiliary, an advmod, a discourse word, an address, cc and mark are not in W321_OWN, so they never count. An
+# object that is a lone pronoun (no dependents of its own) does not count either: before a that-clause it is the cataphoric
+# "this" the clause renames ("I know this, that ...") or the proleptic object the clause then speaks of ("they understood me
+# not, that ...", 3 Ne 15:23) - a different construction, with its own reading. The parse cache keeps no pronoun features,
+# so the two are not told apart; neither reaches a site today (no fronted clause follows either)
+W321_OWN = frozenset({"obj", "iobj", "obl", "advcl", "xcomp", "ccomp"})
+# w331 (a) (Stan 2026-12-14, "keep the break (weak)", atu-nlp-wiki 684e2d2; atu-method framework w321 line): a knowing verb
+# under a wish or command frame ("Therefore, I would that ye should know, that after ...", 1 Ne 1:18) is not bare - the
+# frame counts as the line's own words. Read from the tree: the knowing verb is itself the complement (ccomp / xcomp) of a
+# verb of wishing or commanding - the desiderative "would" BOFM-R-WLD makes a main verb, wish, want, desire, command
+W331_FRAME = frozenset({"would", "wish", "want", "desire", "command"})
+
+
+def _w321_own(v, h, m, by, kids):
+    """a88: does the knowing verb v carry a dependent of its own (W321_OWN) wholly before 'that' (m), other than its content
+    clause h and a lone cataphoric pronoun object? w331 (a): or is v itself the complement of a wish or command frame?"""
+    rel_ = lambda c: (by[c].deprel or "").split(":")[0]
+    g_ = int(by[v].head or 0)
+    if rel_(v) in ("ccomp", "xcomp") and g_ in by and ((by[g_].lemma or "").lower() in W331_FRAME
+                                                         or (by[g_].form or "").lower() in W331_FRAME):
+        return True                                   # w331 (a): the wish / command frame is the line's own words
+    for c in kids.get(v, []):
+        if c not in by or c == h or rel_(c) not in W321_OWN:
+            continue
+        ids = [j for j in _oc_sub(c, kids) if j in by and by[j].upos != "PUNCT"]
+        if not ids or max(ids) >= m:
+            continue
+        if rel_(c) == "obj" and by[c].upos == "PRON" and len(ids) == 1:
+            continue                                  # the cataphoric "this" (atu-nlp-wiki, a88)
+        return True
+    return False
 
 
 def w321_apply(lines, sents, band):
@@ -23530,14 +23574,19 @@ def calibrate_w322(get):
 
 
 def calibrate_w321(get):
-    """m23 for SEAM_W321 (w321 (b): a thought verb's content clause takes the break before 'that' when it opens with a fronted
-    adverbial clause and the joined line passes 15 words). Layouts are simulate()'s on the verse's input lines, both bands.
-    Must-finds (on): 1 Ne 1:18 (the anchor, challenge mc3) and Jacob 3:8 ('fear … that unless ye') - a line opens on the
-    words at the gap, a site row, every break of the off layout kept, and the off layout differs in some band (live).
-    Planted must-find: 1 Ne 1:18's fronted clause re-hung on the thought verb in a copy of its parse is held for lever 2.
-    Must-nots (the same off and on, no site row, the named row logged): 1 Ne 4:17 (no fronted clause, framework l.121's own
-    must-not); Alma 60:12 (fronted, the joined line under 15); 1 Ne 7:15 (a verb of saying: w313 (2)(b)'s release, not this
-    one); 1 Ne 14:5 ('beheld … that if': a perception verb, l.125). Refuses on any failure."""
+    """m23 for SEAM_W321 (w321 (b) as a88 narrowed it: a thought verb's content clause takes the break before 'that' when it
+    opens with a fronted adverbial clause, the verb carries a dependent of its own before 'that', and the joined line passes
+    15 words). Layouts are simulate()'s on the verse's input lines, both bands.
+    Must-finds (on): Alma 36:30 ('know as I do know, / that inasmuch': an adverbial clause of its own) and Ether 12:35
+    ('know by this thing which thou hast said, / that if': an oblique) - a line opens on the words at the gap, a site row,
+    every break of the off layout kept, and the off layout differs in some band (live).
+    Planted must-find: Ether 12:35's fronted clause re-hung on the thought verb in a copy of its parse is held for lever 2.
+    Must-nots (the same off and on, no site row, the named row logged): a88's four bare knowing verbs - Jacob 3:8 ('O my
+    brethren, I fear': an address), Alma 8:12 ('And now we know': now), 2 Ne 4:5 ('for behold, I know'), 3 Ne 4:16 ('for they
+    did suppose'); 1 Ne 4:17 (no fronted clause, framework l.121's own must-not); 1 Ne 7:15 (a verb of saying: w313
+    (2)(b)'s release, not this one); 1 Ne 14:5 ('beheld … that if': a perception verb, l.125). w331 (a), on the tree:
+    Mosiah 15:1's 'I would that ye should understand' is not bare, Jacob 3:8's 'I fear' is. Every verse w331 (a) moves is
+    pinned or held, so its layouts are run-time checks only. Refuses on any failure."""
     import copy
     who = "SEAM_W321"
     on0, band0 = W321, CURRENT_BAND
@@ -23555,9 +23604,11 @@ def calibrate_w321(get):
             return [x.strip() for x in simulate(list(l_), s_, band)[0]], {r for r in W321_LOG if r[0] == key_(bk, cv)}
         finally:
             globals()["W321"] = on0
-    finds = [("1nephi", (1, 18), "that after the Lord"), ("jacob", (3, 8), "that unless ye")]
-    nots = [("1nephi", (4, 17), "kept: no fronted adverbial clause"), ("alma", (60, 12), "kept: the joined line"),
-            ("1nephi", (7, 15), "held: 'say'"), ("1nephi", (14, 5), "held: 'behold'")]
+    finds = [("alma", (36, 30), "that inasmuch as ye shall keep"), ("ether", (12, 35), "that if the Gentiles")]
+    bare_ = "kept: a bare knowing verb"
+    nots = [("jacob", (3, 8), bare_), ("alma", (8, 12), bare_), ("2nephi", (4, 5), bare_), ("3nephi", (4, 16), bare_),
+            ("1nephi", (4, 17), "kept: no fronted adverbial clause"), ("1nephi", (7, 15), "held: 'say'"),
+            ("1nephi", (14, 5), "held: 'behold'")]
     try:
         for bk, cv, ph in finds:
             live = False
@@ -23577,8 +23628,21 @@ def calibrate_w321(get):
                     f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the same off and on, no site ({sorted(rows)})"
                 assert any(r[3].startswith(row) for r in rows), \
                     f"calibration: {who} must-not - {key_(bk, cv)} ({band}): logged '{row}' ({sorted(rows)})"
+        # w331 (a): a knowing verb under a wish frame is not bare - Mosiah 15:1 "I would that ye should understand that God
+        # himself shall come down" (no fronted clause, so no site; the frame reading is asserted on the tree), and the
+        # bare verb of Jacob 3:8 still reads bare
+        for bk, cv, want in (("mosiah", (15, 1), True), ("jacob", (3, 8), False)):
+            seen_ = False
+            for s in get(bk, cv)[1]:
+                by_, kids_, _sp = sp._tree(s)
+                for vb, m, h, _ids, _why in w321_sites(s):
+                    if (by_[vb].lemma or "").lower() in ("understand", "fear"):
+                        seen_ = True
+                        assert _w321_own(vb, h, m, by_, kids_) is want, \
+                            f"calibration: {who} - {key_(bk, cv)}: the knowing verb reads {'not ' if want else ''}bare (w331 (a))"
+            assert seen_, f"calibration: {who} - {key_(bk, cv)}: no thought-verb site - re-derive"
         # planted: the fronted clause hung on the thought verb (a misattached advcl) is held for lever 2, never a site
-        _l, s_ = get("1nephi", (1, 18))
+        _l, s_ = get("ether", (12, 35))
         hit = False
         for s in s_:
             for vb, m, h, ids, why in w321_sites(s):
@@ -23591,9 +23655,9 @@ def calibrate_w321(get):
                 by2[a].head = type(by2[a].head)(vb)
                 got = [w for _v, _m, _h, _i, w in w321_sites(s2)]
                 assert any(w and "lever 2" in w for w in got) and None not in got, \
-                    f"calibration: {who} must-find (planted) - 1 Ne 1:18's fronted clause on the thought verb is held for lever 2 ({got})"
+                    f"calibration: {who} must-find (planted) - Ether 12:35's fronted clause on the thought verb is held for lever 2 ({got})"
                 hit = True
-        assert hit, f"calibration: {who} - 1 Ne 1:18 gave no site to plant on - re-derive"
+        assert hit, f"calibration: {who} - Ether 12:35 gave no site to plant on - re-derive"
     finally:
         globals()["W321"] = on0
         globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
