@@ -372,7 +372,7 @@
 19	word	word	NOUN	_	_	16	obl	_	_
 20	,	,	PUNCT	_	_	12	punct	_	_
 21	he	he	PRON	_	_	22	nsubj	_	_
-22	met	meet	VERB	_	_	3	parataxis	_	_
+22	met	meet	VERB	_	_	5	ccomp	_	_
 23	a	a	DET	_	_	24	det	_	_
 24	man	man	NOUN	_	_	22	obj	_	_
 25	who	who	PRON	_	_	26	nsubj	_	_
@@ -4774,7 +4774,7 @@
 20	Nephi	Nephi	PROPN	_	_	18	nmod	_	_
 21	,	,	PUNCT	_	_	23	punct	_	_
 22	there	there	PRON	_	_	23	expl	_	_
-23	were	be	VERB	_	_	3	parataxis	_	_
+23	were	be	VERB	_	_	5	ccomp	_	_
 24	no	no	DET	_	_	25	det	_	_
 25	contentions	contention	NOUN	_	_	23	nsubj	_	_
 26	nor	nor	CCONJ	_	_	27	cc	_	_
@@ -5389,7 +5389,7 @@
 12	year	year	NOUN	_	_	8	nmod	_	_
 13	,	,	PUNCT	_	_	15	punct	_	_
 14	Alma	Alma	PROPN	_	_	15	nsubj	_	_
-15	saw	see	VERB	_	_	3	parataxis	_	_
+15	saw	see	VERB	_	_	5	ccomp	_	_
 16	the	the	DET	_	_	17	det	_	_
 17	wickedness	wickedness	NOUN	_	_	15	obj	_	_
 18	of	of	ADP	_	_	20	case	_	_
@@ -13217,7 +13217,7 @@
 49	them	they	PRON	_	_	47	obl	_	_
 50	,	,	PUNCT	_	_	52	punct	_	_
 51	they	they	PRON	_	_	52	nsubj	_	_
-52	began	begin	VERB	_	_	40	parataxis	_	_
+52	began	begin	VERB	_	_	42	ccomp	_	_
 53	to	to	PART	_	_	54	mark	_	_
 54	contend	contend	VERB	_	_	52	xcomp	_	_
 55	with	with	ADP	_	_	56	case	_	_
@@ -15948,7 +15948,7 @@
 11	him	he	PRON	_	_	10	obj	_	_
 12	,	,	PUNCT	_	_	14	punct	_	_
 13	he	he	PRON	_	_	14	nsubj	_	_
-14	perceived	perceive	VERB	_	_	3	parataxis	_	_
+14	perceived	perceive	VERB	_	_	5	ccomp	_	_
 15	their	their	PRON	_	_	16	nmod:poss	_	_
 16	thoughts	thought	NOUN	_	_	14	obj	_	_
 17	,	,	PUNCT	_	_	20	punct	_	_
@@ -25338,7 +25338,7 @@
 23	,	,	PUNCT	_	_	26	punct	_	_
 24	they	they	PRON	_	_	26	nsubj	_	_
 25	had	have	AUX	_	_	26	aux	_	_
-26	destroyed	destroy	VERB	_	_	4	parataxis	_	_
+26	destroyed	destroy	VERB	_	_	6	ccomp	_	_
 27	the	the	DET	_	_	28	det	_	_
 28	people	people	NOUN	_	_	26	obj	_	_
 29	who	who	PRON	_	_	33	nsubj	_	_
@@ -34813,7 +34813,7 @@
 14	them	they	PRON	_	_	10	obl	_	_
 15	they	they	PRON	_	_	17	nsubj	_	_
 16	were	be	AUX	_	_	17	cop	_	_
-17	angry	angry	ADJ	_	_	3	parataxis	_	_
+17	angry	angry	ADJ	_	_	5	ccomp	_	_
 18	with	with	ADP	_	_	19	case	_	_
 19	him	he	PRON	_	_	17	obl	_	_
 20	,	,	PUNCT	_	_	22	punct	_	_
@@ -46755,7 +46755,7 @@
 13	year	year	NOUN	_	_	9	nmod	_	_
 14	,	,	PUNCT	_	_	16	punct	_	_
 15	there	there	PRON	_	_	16	expl	_	_
-16	came	come	VERB	_	_	3	parataxis	_	_
+16	came	come	VERB	_	_	5	ccomp	_	_
 17	a	a	DET	_	_	18	det	_	_
 18	man	man	NOUN	_	_	16	nsubj	_	_
 19	into	into	ADP	_	_	21	case	_	_
@@ -68102,7 +68102,7 @@
 26	the	the	DET	_	_	27	det	_	_
 27	Nephites	Nephite	PROPN	_	_	24	nmod	_	_
 28	were	be	AUX	_	_	29	aux:pass	_	_
-29	prepared	prepare	VERB	_	_	3	parataxis	_	_
+29	prepared	prepare	VERB	_	_	5	ccomp	_	_
 30	to	to	PART	_	_	31	mark	_	_
 31	meet	meet	VERB	_	_	29	xcomp	_	_
 32	them	they	PRON	_	_	31	obj	_	_
@@ -68512,7 +68512,7 @@
 14	the	the	DET	_	_	15	det	_	_
 15	wilderness	wilderness	NOUN	_	_	12	obl	_	_
 16	Moroni	Moroni	PROPN	_	_	17	nsubj	_	_
-17	sent	send	VERB	_	_	3	parataxis	_	_
+17	sent	send	VERB	_	_	5	ccomp	_	_
 18	spies	spy	NOUN	_	_	17	obj	_	_
 19	into	into	ADP	_	_	21	case	_	_
 20	the	the	DET	_	_	21	det	_	_
@@ -76335,7 +76335,7 @@
 7	the	the	DET	_	_	8	det	_	_
 8	morrow	morrow	NOUN	_	_	5	obl	_	_
 9	he	he	PRON	_	_	10	nsubj	_	_
-10	entered	enter	VERB	_	_	3	parataxis	_	_
+10	entered	enter	VERB	_	_	5	ccomp	_	_
 11	the	the	DET	_	_	12	det	_	_
 12	city	city	NOUN	_	_	10	obj	_	_
 13	Nephi	Nephi	PROPN	_	_	12	appos	_	_
@@ -78091,7 +78091,7 @@
 27	the	the	DET	_	_	28	det	_	_
 28	Lamanites	Lamanite	PROPN	_	_	25	nmod	_	_
 29	were	be	AUX	_	_	30	aux:pass	_	_
-30	seen	see	VERB	_	_	4	parataxis	_	_
+30	seen	see	VERB	_	_	6	ccomp	_	_
 31	approaching	approach	VERB	_	_	30	xcomp	_	_
 32	towards	towards	ADP	_	_	34	case	_	_
 33	the	the	DET	_	_	34	det	_	_
@@ -89770,7 +89770,7 @@
 28	month	month	NOUN	_	_	24	nmod	_	_
 29	,	,	PUNCT	_	_	24	punct	_	_
 30	Moroni	Moroni	PROPN	_	_	31	nsubj	_	_
-31	received	receive	VERB	_	_	4	parataxis	_	_
+31	received	receive	VERB	_	_	6	ccomp	_	_
 32	an	a	DET	_	_	33	det	_	_
 33	epistle	epistle	NOUN	_	_	31	obj	_	_
 34	from	from	ADP	_	_	35	case	_	_
@@ -90895,7 +90895,7 @@
 14	,	,	PUNCT	_	_	17	punct	_	_
 15	there	there	PRON	_	_	17	expl	_	_
 16	was	be	AUX	_	_	17	aux:pass	_	_
-17	brought	bring	VERB	_	_	4	parataxis	_	_
+17	brought	bring	VERB	_	_	6	ccomp	_	_
 18	unto	unto	ADP	_	_	19	case	_	_
 19	us	we	PRON	_	_	17	obl	_	_
 20	many	many	ADJ	_	_	21	amod	_	_
@@ -96482,7 +96482,7 @@
 16	Zarahemla	Zarahemla	PROPN	_	_	14	nmod	_	_
 17	,	,	PUNCT	_	_	19	punct	_	_
 18	he	he	PRON	_	_	19	nsubj	_	_
-19	began	begin	VERB	_	_	3	parataxis	_	_
+19	began	begin	VERB	_	_	5	ccomp	_	_
 20	again	again	ADV	_	_	19	advmod	_	_
 21	to	to	PART	_	_	22	mark	_	_
 22	lay	lay	VERB	_	_	19	xcomp	_	_
@@ -100668,7 +100668,7 @@
 26	,	,	PUNCT	_	_	29	punct	_	_
 27	Moroni	Moroni	PROPN	_	_	29	nsubj	_	_
 28	immediately	immediately	ADV	_	_	29	advmod	_	_
-29	caused	cause	VERB	_	_	3	parataxis	_	_
+29	caused	cause	VERB	_	_	5	ccomp	_	_
 30	that	that	SCONJ	_	_	34	mark	_	_
 31	provisions	provision	NOUN	_	_	34	nsubj:pass	_	_
 32	should	should	AUX	_	_	34	aux	_	_
@@ -100862,7 +100862,7 @@
 10	them	they	PRON	_	_	9	obj	_	_
 11	,	,	PUNCT	_	_	13	punct	_	_
 12	they	they	PRON	_	_	13	nsubj	_	_
-13	caused	cause	VERB	_	_	3	parataxis	_	_
+13	caused	cause	VERB	_	_	5	ccomp	_	_
 14	them	they	PRON	_	_	13	obj	_	_
 15	to	to	PART	_	_	16	mark	_	_
 16	enter	enter	VERB	_	_	13	xcomp	_	_
@@ -103224,7 +103224,7 @@
 17	judges	judge	NOUN	_	_	14	nmod	_	_
 18	,	,	PUNCT	_	_	20	punct	_	_
 19	Shiblon	Shiblon	PROPN	_	_	20	nsubj	_	_
-20	died	die	VERB	_	_	3	parataxis	_	_
+20	died	die	VERB	_	_	5	ccomp	_	_
 21	also	also	ADV	_	_	20	advmod	_	_
 22	,	,	PUNCT	_	_	26	punct	_	_
 23	and	and	CCONJ	_	_	26	cc	_	_

@@ -264,7 +264,7 @@
 11	Lord	Lord	PROPN	_	_	8	obl	_	_
 12	,	,	PUNCT	_	_	14	punct	_	_
 13	there	there	PRON	_	_	14	expl	_	_
-14	came	come	VERB	_	_	3	parataxis	_	_
+14	came	come	VERB	_	_	5	ccomp	_	_
 15	a	a	DET	_	_	16	det	_	_
 16	pillar	pillar	NOUN	_	_	14	nsubj	_	_
 17	of	of	ADP	_	_	18	case	_	_
@@ -3370,7 +3370,7 @@
 18	of	of	ADP	_	_	20	case	_	_
 19	the	the	DET	_	_	20	det	_	_
 20	Lord	Lord	PROPN	_	_	17	nmod	_	_
-21	came	come	VERB	_	_	3	parataxis	_	_
+21	came	come	VERB	_	_	5	ccomp	_	_
 22	and	and	CCONJ	_	_	23	cc	_	_
 23	stood	stand	VERB	_	_	21	conj	_	_
 24	before	before	ADP	_	_	25	case	_	_
@@ -6607,7 +6607,7 @@
 10	,	,	PUNCT	_	_	13	punct	_	_
 11	they	they	PRON	_	_	13	nsubj	_	_
 12	were	be	AUX	_	_	13	cop	_	_
-13	desirous	desirous	ADJ	_	_	3	parataxis	_	_
+13	desirous	desirous	ADJ	_	_	5	ccomp	_	_
 14	to	to	PART	_	_	15	mark	_	_
 15	return	return	VERB	_	_	13	xcomp	_	_
 16	unto	unto	ADP	_	_	18	case	_	_
@@ -7790,7 +7790,7 @@
 11	the	the	DET	_	_	12	det	_	_
 12	Lord	Lord	PROPN	_	_	9	obl	_	_
 13	I	I	PRON	_	_	14	nsubj	_	_
-14	beheld	behold	VERB	_	_	3	parataxis	_	_
+14	beheld	behold	VERB	_	_	5	ccomp	_	_
 15	a	a	DET	_	_	19	det	_	_
 16	large	large	ADJ	_	_	19	amod	_	_
 17	and	and	CCONJ	_	_	18	cc	_	_
@@ -8846,7 +8846,7 @@
 22	many	many	ADJ	_	_	13	acl:relcl	_	_
 23	,	,	PUNCT	_	_	25	punct	_	_
 24	he	he	PRON	_	_	25	nsubj	_	_
-25	said	say	VERB	_	_	3	parataxis	_	_
+25	said	say	VERB	_	_	5	ccomp	_	_
 26	unto	unto	ADP	_	_	27	case	_	_
 27	us	we	PRON	_	_	25	obl	_	_
 28	,	,	PUNCT	_	_	32	punct	_	_
@@ -10807,7 +10807,7 @@
 11	tree	tree	NOUN	_	_	9	obj	_	_
 12	,	,	PUNCT	_	_	14	punct	_	_
 13	I	I	PRON	_	_	14	nsubj	_	_
-14	said	say	VERB	_	_	3	parataxis	_	_
+14	said	say	VERB	_	_	5	ccomp	_	_
 15	unto	unto	ADP	_	_	17	case	_	_
 16	the	the	DET	_	_	17	det	_	_
 17	Spirit	Spirit	PROPN	_	_	14	obl	_	_
@@ -12345,7 +12345,7 @@
 10	things	thing	NOUN	_	_	8	obj	_	_
 11	,	,	PUNCT	_	_	13	punct	_	_
 12	I	I	PRON	_	_	13	nsubj	_	_
-13	saw	see	VERB	_	_	3	parataxis	_	_
+13	saw	see	VERB	_	_	5	ccomp	_	_
 14	the	the	DET	_	_	15	det	_	_
 15	vapor	vapor	NOUN	_	_	13	obj	_	_
 16	of	of	ADP	_	_	17	case	_	_
@@ -24218,7 +24218,7 @@
 30	,	,	PUNCT	_	_	33	punct	_	_
 31	we	we	PRON	_	_	33	nsubj	_	_
 32	did	do	AUX	_	_	33	aux	_	_
-33	put	put	VERB	_	_	3	parataxis	_	_
+33	put	put	VERB	_	_	5	ccomp	_	_
 34	forth	forth	ADV	_	_	33	advmod	_	_
 35	into	into	ADP	_	_	37	case	_	_
 36	the	the	DET	_	_	37	det	_	_
@@ -25014,7 +25014,7 @@
 12	behold	behold	INTJ	_	_	15	discourse	_	_
 13	,	,	PUNCT	_	_	12	punct	_	_
 14	I	I	PRON	_	_	15	nsubj	_	_
-15	took	take	VERB	_	_	3	parataxis	_	_
+15	took	take	VERB	_	_	5	ccomp	_	_
 16	the	the	DET	_	_	17	det	_	_
 17	compass	compass	NOUN	_	_	15	obj	_	_
 18	,	,	PUNCT	_	_	22	punct	_	_

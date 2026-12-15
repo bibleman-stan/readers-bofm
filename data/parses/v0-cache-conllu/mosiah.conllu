@@ -8584,7 +8584,7 @@
 14	they	they	PRON	_	_	17	nsubj:pass	_	_
 15	were	be	AUX	_	_	17	aux:pass	_	_
 16	again	again	ADV	_	_	17	advmod	_	_
-17	brought	bring	VERB	_	_	3	parataxis	_	_
+17	brought	bring	VERB	_	_	5	ccomp	_	_
 18	before	before	ADP	_	_	20	case	_	_
 19	the	the	DET	_	_	20	det	_	_
 20	king	king	NOUN	_	_	17	obl	_	_
@@ -32479,7 +32479,7 @@
 10	these	this	DET	_	_	11	det	_	_
 11	words	word	NOUN	_	_	9	obj	_	_
 12	he	he	PRON	_	_	13	nsubj	_	_
-13	wrote	write	VERB	_	_	3	parataxis	_	_
+13	wrote	write	VERB	_	_	5	ccomp	_	_
 14	them	they	PRON	_	_	13	obj	_	_
 15	down	down	ADP	_	_	13	compound:prt	_	_
 16	that	that	SCONJ	_	_	19	mark	_	_
@@ -33995,7 +33995,7 @@
 23	limbs	limb	NOUN	_	_	26	nsubj	_	_
 24	of	of	ADP	_	_	25	case	_	_
 25	Alma	Alma	PROPN	_	_	23	nmod	_	_
-26	received	receive	VERB	_	_	3	parataxis	_	_
+26	received	receive	VERB	_	_	5	ccomp	_	_
 27	their	their	PRON	_	_	28	nmod:poss	_	_
 28	strength	strength	NOUN	_	_	26	obj	_	_
 29	,	,	PUNCT	_	_	32	punct	_	_

@@ -860,7 +860,7 @@
 8	same	same	ADJ	_	_	9	amod	_	_
 9	year	year	NOUN	_	_	5	obl	_	_
 10	there	there	PRON	_	_	11	expl	_	_
-11	began	begin	VERB	_	_	3	parataxis	_	_
+11	began	begin	VERB	_	_	5	ccomp	_	_
 12	to	to	PART	_	_	13	mark	_	_
 13	be	be	VERB	_	_	11	xcomp	_	_
 14	a	a	DET	_	_	15	det	_	_

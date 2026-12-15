@@ -7620,7 +7620,7 @@
 17	sons	son	NOUN	_	_	20	nsubj	_	_
 18	of	of	ADP	_	_	19	case	_	_
 19	Shule	Shule	PROPN	_	_	17	nmod	_	_
-20	crept	creep	VERB	_	_	3	parataxis	_	_
+20	crept	creep	VERB	_	_	5	ccomp	_	_
 21	into	into	ADP	_	_	23	case	_	_
 22	the	the	DET	_	_	23	det	_	_
 23	house	house	NOUN	_	_	20	obl	_	_
@@ -11792,7 +11792,7 @@
 20	of	of	ADP	_	_	21	case	_	_
 21	Riplakish	Riplakish	PROPN	_	_	19	nmod	_	_
 22	)	)	PUNCT	_	_	19	punct	_	_
-23	gathered	gather	VERB	_	_	3	parataxis	_	_
+23	gathered	gather	VERB	_	_	5	ccomp	_	_
 24	together	together	ADV	_	_	23	compound:prt	_	_
 25	an	a	DET	_	_	26	det	_	_
 26	army	army	NOUN	_	_	23	obj	_	_
@@ -18667,7 +18667,7 @@
 12	wounds	wound	NOUN	_	_	9	obl	_	_
 13	,	,	PUNCT	_	_	15	punct	_	_
 14	he	he	PRON	_	_	15	nsubj	_	_
-15	began	begin	VERB	_	_	3	parataxis	_	_
+15	began	begin	VERB	_	_	5	ccomp	_	_
 16	to	to	PART	_	_	17	mark	_	_
 17	remember	remember	VERB	_	_	15	xcomp	_	_
 18	the	the	DET	_	_	19	det	_	_
