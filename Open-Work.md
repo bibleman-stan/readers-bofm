@@ -94,6 +94,9 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   - TF 1.1 waits on the record.
 - **SEAM_W321** narrowed (a88 + w331 (a)) is built (9871e73, default off). Its test publish moves Alma 36:30 and Ether
   12:35 only. **a92** asks Stan to ship it.
+- **SEAM_W319 and w335** (2026-12-15): if Stan rules a length grade for w335 (atu-nlp-wiki 35d9af0), W319 gets a length
+  test before a93 ships (a93's timing choice). Its reach must then include the shapes the w335 scan missed: a fronted
+  clause inside a content clause, an if ... then, and "I say, if ..." (Mosiah 2:17, 2:18, 2:21; the wiki's finding).
 - **SEAM_W319** (w319 (b), w329, and w332 (a) folded in; default off). Rebuilt as a step after the layout (c120bf9); w332
   (a) folded, with the fronted "where" and atomicity fixes A-E (bb09ca0); B and E narrowed (64c6edd). SEAM_W319_AICTP is
   gone. atu-method's three lenses on c120bf9 are in (no new class). The delta reach of record (c120bf9 W319+AICTP to
