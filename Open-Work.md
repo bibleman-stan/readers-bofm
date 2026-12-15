@@ -65,7 +65,15 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     discarded) and each select's offset, cap and test, in the record. C9's unit at fba3d77 is 18 verses, 31 selects,
     31 rows. 16 of the 31 act on a stamp made only in a discarded branch; measured directly, every kept line fails its
     test, so the vetoes are correct and the gate is set on that unit (63b6dc6; a real publish stops if it moves).
-  - Next: the protections scan (A5 / C4), and the commit-time rule 4p.
+  - Done: the protections scan (A5 / C4). Part one (c8028db): every verse-keyed list in the publish chain's modules,
+    read at run time and classed by use in `protections.json` (asserted by hash). Part two (7488c69): every read of a
+    pins / overrides / hold file, by function. A new list, a new read, or a read whose path the scan cannot resolve
+    stops every build. Identity 0 verses changed.
+  - In progress: the protection writers, one group per commit. Done: seam_sim's 13 lists (25ebf2a): each test goes
+    through one writer and lands in the record as `exempt:` on the seam or `skip:protected:` on the verse; a test that
+    bypasses it stops the build. Identity 0 verses changed. Next: hold_drift / apply_pins / gold_layer, then the 14
+    steps, then the verdict lists' `literal:` entries.
+  - Next after the writers: the commit-time rule 4p.
   - atu-method answered (2026-12-15): w304 does not cover the committed v5-pregold file; the record's withhold stays.
   - TF 1.1 waits on the record.
 - **SEAM_W321** narrowed (a88 + w331 (a)) is built (9871e73, default off). Its test publish moves Alma 36:30 and Ether
