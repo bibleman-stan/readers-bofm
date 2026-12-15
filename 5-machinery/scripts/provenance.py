@@ -125,6 +125,8 @@ class Chain:
         self.prev = snapshot(self.folder)
         self.start_hashes = dict(self.prev[1])   # the files as the first writer found them (header "read")
         self.links = []          # (writer, verses whose break set it changed, files whose bytes it changed)
+        self.moves = []          # per link: {verse: (break set before, break set after)} - the record's entries
+        self.start_sets = dict(self.prev[0])   # the break sets as the first writer found them (A7's read-back point)
         self.closed = False
 
     def _link(self, label):
@@ -144,6 +146,7 @@ class Chain:
         after = snapshot(self.folder)
         verses, files = _diff(before, after)
         self.links.append((label, verses, files))
+        self.moves.append({k: (before[0].get(k), after[0].get(k)) for k in verses})
         self.prev, self.last = after, label
         return out
 
@@ -152,9 +155,66 @@ class Chain:
         self._link(label)
         self.closed = True
 
+    def record(self, hdr, band):
+        """the band's record (design v3 sec. 7, v5 A4 (b), v5.1 C1): the header; for each writer in order, the verses whose
+        break set it changed, with the set before and after (offsets in al() units). Every replayed link must hold: the
+        start sets with each writer's moves applied in order give the closed folder's sets (checked here)."""
+        assert self.closed, "record: the chain is not closed"
+        sets = dict(self.start_sets)
+        for m in self.moves:
+            for k, (b, a) in m.items():
+                assert sets.get(k) == b, f"record: replay - {k}'s set before a writer is not the previous one's after"
+                if a is None:
+                    sets.pop(k, None)
+                else:
+                    sets[k] = a
+        assert sets == self.prev[0], "record: replay of the writers' entries does not give the closed folder"
+        return {"about": "step provenance (4-process/design-step-provenance-v5.1-2026-12-14.md): each writer's changed "
+                         "verses, break sets before and after, line starts in al() units",
+                "band": band, "header": hdr,
+                "writers": [{"writer": w, "verses": {k: [list(b) if b is not None else None, list(a) if a is not None
+                                                         else None] for k, (b, a) in sorted(m.items())}}
+                            for (w, _v, _f), m in zip(self.links, self.moves)]}
+
     def summary(self):
         return (f"step chain: {len(self.links)} writers after seam_sim, every link holds; breaks changed per writer: "
                 + ", ".join(f"{w} {len(v)}" for w, v, _f in self.links))
+
+
+RECORD_DIR = "data/provenance"
+RECORD_MAX = 30_000_000   # bytes per record file (design v3 sec. 6, must-not size)
+
+
+def header_hash(hdr):
+    """sha256 of the header as written (sorted keys) - the L1 staging assertion compares it with the closed record"""
+    import json
+    return hashlib.sha256(json.dumps(hdr, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def write_records(records, folder):
+    """write each band's record as step-provenance-<band>.json into folder; returns the paths. Refuses a file over
+    RECORD_MAX bytes."""
+    import json
+    Path(folder).mkdir(parents=True, exist_ok=True)
+    out = []
+    for rec in records:
+        p = Path(folder) / f"step-provenance-{rec['band']}.json"
+        txt = json.dumps(rec, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n"
+        assert len(txt.encode("utf-8")) < RECORD_MAX, f"record {p.name}: {len(txt):,} bytes, over {RECORD_MAX:,} (v3 sec. 6)"
+        p.write_text(txt, encoding="utf-8")
+        out.append(p)
+    return out
+
+
+def check_staged(folder, bands, hdr):
+    """L1's provenance assertion (v5 A4 L1): every band's record file is present in the staging folder, and its header's
+    hash equals the closed record's. Raises AssertionError."""
+    import json
+    for b in bands:
+        p = Path(folder) / f"step-provenance-{b}.json"
+        assert p.exists(), f"staging {folder}: {p.name} missing (L1)"
+        got = header_hash(json.loads(p.read_text(encoding="utf-8"))["header"])
+        assert got == header_hash(hdr), f"staging {folder}: {p.name}'s header is not the closed record's (L1)"
 
 
 def _calibrate():
@@ -173,6 +233,35 @@ def _calibrate():
         assert ch.links[0][1] == [f"{f.name} 1:1"] and ch.links[1][1] == [], \
             f"calibration: step chain - the covered write is recorded on its writer ({ch.links})"
         ch.close()
+        # the record: the covered write's entry carries the set before and after; it replays to the closed folder; the
+        # staged pair passes L1's check, and a missing band file or a different header is refused
+        hdr = {"build_commit": "abc123", "dry": True}
+        rec = ch.record(hdr, "oral")
+        e = rec["writers"][0]["verses"][f"{f.name} 1:1"]
+        assert rec["writers"][0]["writer"] == "w-a" and e[0] != e[1] and len(e[1]) == len(e[0]) - 1 \
+            and rec["writers"][1]["verses"] == {}, f"calibration: record - the writer's entry ({rec['writers']})"
+        sil = Chain(d)
+        sil.close()
+        out = Path(td) / "_staged"
+        write_records([rec, sil.record(hdr, "silent")], out)
+        check_staged(out, ("oral", "silent"), hdr)
+        try:
+            check_staged(out, ("oral", "silent"), dict(hdr, dry=False))
+            raise AssertionError("calibration: L1 - a header that is not the closed record's must be refused")
+        except AssertionError as x:
+            assert "header is not" in str(x), str(x)
+        (out / "step-provenance-silent.json").unlink()
+        try:
+            check_staged(out, ("oral", "silent"), hdr)
+            raise AssertionError("calibration: L1 - a missing band file must be refused")
+        except AssertionError as x:
+            assert "missing" in str(x), str(x)
+        ch.moves[0][f"{f.name} 1:1"] = (ch.moves[0][f"{f.name} 1:1"][0], (99,))
+        try:
+            ch.record(hdr, "oral")
+            raise AssertionError("calibration: record - an entry that does not replay to the closed folder must be red")
+        except AssertionError as x:
+            assert "replay" in str(x), str(x)
         # must-find: a write between w-c and w-d
         ch = Chain(d)
         ch.step("w-c", lambda: None)

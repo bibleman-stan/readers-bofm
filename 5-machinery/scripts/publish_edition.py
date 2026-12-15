@@ -329,6 +329,8 @@ def main():
         import provenance
         try:
             _CHAIN[0] = provenance.Chain(oral)
+            # the silent band has no writer after seam_sim: its chain only closes, so a write to it is caught too
+            silent_chain = provenance.Chain(Path(td) / "silent")
         except provenance.OffsetCollision as e:
             sys.exit(f"step provenance (design v5.1 C3): {e} - nothing written")
         print("pinned:", ", ".join(_chained("apply_pins", apply_pins, oral)) or "none")
@@ -427,6 +429,7 @@ def main():
         # after-snapshot - a write after the last writer, or by the gold layer, breaks the chain
         try:
             _CHAIN[0].close("gold_layer / close")
+            silent_chain.close("gold_layer / close")
         except (provenance.ChainBroken, provenance.OffsetCollision) as e:
             sys.exit(f"step provenance (design v5.1 C1 / C10): {e} - nothing written")
         print(_CHAIN[0].summary())
@@ -434,6 +437,15 @@ def main():
         hd_ = provenance.header(REPO, dry, _CHAIN[0])
         print(f"provenance header: build {hd_['build_commit'][:12]}, v4-assembled {hd_['v4_assembled_sha256'][:12]}, "
               f"dry {hd_['dry']}, {len(hd_['read'])} files read")
+        # the record, one file per band (design v3 sec. 7): written in td, kept on a dry run with --keep, staged on a real one
+        rec_dir = Path(td) / "provenance"
+        rec_paths = provenance.write_records([_CHAIN[0].record(hd_, "oral"), silent_chain.record(hd_, "silent")], rec_dir)
+        print("provenance record: " + ", ".join(f"{p.name} {p.stat().st_size:,} bytes" for p in rec_paths))
+        if "--keep" in sys.argv:
+            kp = Path(sys.argv[sys.argv.index("--keep") + 1]) / "provenance"
+            kp.mkdir(parents=True, exist_ok=True)
+            for p in rec_paths:
+                shutil.copyfile(p, kp / p.name)
         if "--keep" in sys.argv:
             kg = Path(sys.argv[sys.argv.index("--keep") + 1]) / "published"
             kg.mkdir(parents=True, exist_ok=True)
@@ -452,11 +464,23 @@ def main():
             assert sorted(x.name for x in st.glob("*-v5.txt")) == sorted(x.name for x in oral.glob("*-v5.txt")), \
                 f"staging {dst.name}: the book files"
             staged.append((st, dst))
+        # the provenance record goes in the same swap (v5 A4 L1): both band files present, headers the closed record's
+        prov = REPO / provenance.RECORD_DIR
+        prov.mkdir(parents=True, exist_ok=True)
+        stp = prov.parent / (prov.name + ".staging")
+        shutil.rmtree(stp, ignore_errors=True)
+        stp.mkdir()
+        for p in rec_paths:
+            shutil.copyfile(p, stp / p.name)
+        provenance.check_staged(stp, ("oral", "silent"), hd_)
         for st, dst in staged:
             for f in sorted(st.glob("*-v5.txt")):
                 os.replace(f, dst / f.name)
             st.rmdir()
-        print(f"wrote {PREGOLD} and {PUBLISHED}")
+        for p in sorted(stp.glob("*.json")):
+            os.replace(p, prov / p.name)
+        stp.rmdir()
+        print(f"wrote {PREGOLD}, {PUBLISHED} and {prov}")
 
 
 if __name__ == "__main__":
