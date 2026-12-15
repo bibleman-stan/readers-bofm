@@ -474,10 +474,20 @@ def main():
                     draws_.add(f"{f_.name} {cv_}")
         draws_ = frozenset(draws_)
         rec_dir = Path(td) / "provenance"
-        recs_ = [_CHAIN[0].record(hd_, "oral", draws_), silent_chain.record(hd_, "silent", draws_)]
-        print(f"provenance record: {len(draws_)} pending retest draws withheld; entries dropped: "
+        # the seam_sim section (D3): the carrier with every bar tag mapped to its public ID through the committed tag table
+        # (C8); a tag with no row, or an unknown untagged reason, stops the build
+        import provenance_tags
+        rows_ = provenance_tags.load()
+        try:
+            seams_ = {b_: provenance.public_seam(seam_["carrier"][b_], rows_, provenance_tags.known_untagged())
+                      for b_ in ("oral", "silent")}
+        except provenance.UnmappedTag as e:
+            sys.exit(f"step provenance (C8): {e} - nothing written")
+        recs_ = [_CHAIN[0].record(hd_, "oral", draws_, seams_["oral"]),
+                 silent_chain.record(hd_, "silent", draws_, seams_["silent"])]
+        print(f"provenance record: {len(draws_)} pending retest draws withheld; verses dropped: "
               + ", ".join(f"{r['band']} {r['withheld']}" for r in recs_))
-        rec_paths = provenance.write_records(recs_, rec_dir, draws_)
+        rec_paths = provenance.write_records(recs_, rec_dir, draws_, {r_["id"] for r_ in rows_.values() if r_.get("id")})
         print("provenance record: " + ", ".join(f"{p.name} {p.stat().st_size:,} bytes" for p in rec_paths))
         if "--keep" in sys.argv:
             kp = Path(sys.argv[sys.argv.index("--keep") + 1]) / "provenance"

@@ -15,6 +15,15 @@ if ! PYTHONIOENCODING=utf-8 py -3 5-machinery/scripts/gold_wall.py; then
     exit 1
 fi
 
+# Step provenance's tag table (design v5 A3, v5.1 C8): every seam-bar tag seam_sim's source can give score()'s bars has a
+# row in provenance_tags.json - checked on a commit that touches seam_sim, a script it takes bar reasons from, or the table
+if git diff --cached --name-only | grep -qE "^5-machinery/scripts/(seam_sim\.py|w71_anchors\.py|provenance_tags\.(py|json))$"; then
+    if ! PYTHONIOENCODING=utf-8 py -3 5-machinery/scripts/provenance_tags.py --check; then
+        echo "pre-commit: a seam-bar tag has no row in provenance_tags.json - commit refused (run provenance_tags.py --write, review the new rows)"
+        exit 1
+    fi
+fi
+
 # Only run validators if relevant files are staged.
 RELEVANT=$(git diff --cached --name-only | grep -E "^(data/text-files/v5-published/|data/text-files/v5-pregold/|1-method/colometry-canon\.md|1-method/pericope-canon\.md|5-machinery/validators/)" || true)
 

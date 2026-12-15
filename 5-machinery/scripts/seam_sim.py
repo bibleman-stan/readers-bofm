@@ -10907,15 +10907,7 @@ def _oc_literal(v, x, y, depth):
     return _pieces([(x, y, None)], [(o_, depth, x, y, "whole:oc-min") for o_, _t, _s, _i in v.cands if x < o_ < y])
 
 
-def _bar_verdict(why):
-    """the verdict of a seam score() bars (v4 A3, v5 A3): the bracket tag only - never the reason's text"""
-    w0 = why[0] if why and isinstance(why[0], str) else ""
-    if w0 == "a side under 3 words":
-        return "floor:side-under-3"
-    m_ = re.match(r"\[([^\]]*)\]", w0)
-    if not m_:
-        return "untagged-bar"
-    return ("undecided:" if m_.group(1).startswith("undecided") else "barred:") + m_.group(1)
+from provenance_tags import bar_verdict as _bar_verdict   # noqa: E402  (the tag only; untagged by hash - v5 A3)
 
 
 def split_line(v, a, b, band, depth=0, skip=frozenset()):
