@@ -10887,6 +10887,37 @@ def _tf_key(pa, why):
     return f"{pa}|{'+'.join(tys)}"
 
 
+class Pieces(list):
+    """split_line's return with its carrier (step provenance, design v3 sec. 2): .gaps, the entries
+    (offset, depth, a, b, verdict[, detail]) of the calls that built it - a call-level marker has offset None. A seam's
+    verdict is the entry of the deepest call whose span strictly contains it; within one depth and span the later entry
+    wins (v4 A2). Read by nothing in the engine: it changes no decision."""
+    gaps = ()
+
+
+def _pieces(items, *gap_lists):
+    out = Pieces(items)
+    out.gaps = [g_ for gl_ in gap_lists for g_ in gl_]
+    return out
+
+
+def _oc_literal(v, x, y, depth):
+    """SEAM_OUTER_CONTENT's minimal cut takes a part whole without laying it out (v4 A1): each candidate seam inside it
+    reads whole:oc-min, at the depth and span of the part"""
+    return _pieces([(x, y, None)], [(o_, depth, x, y, "whole:oc-min") for o_, _t, _s, _i in v.cands if x < o_ < y])
+
+
+def _bar_verdict(why):
+    """the verdict of a seam score() bars (v4 A3, v5 A3): the bracket tag only - never the reason's text"""
+    w0 = why[0] if why and isinstance(why[0], str) else ""
+    if w0 == "a side under 3 words":
+        return "floor:side-under-3"
+    m_ = re.match(r"\[([^\]]*)\]", w0)
+    if not m_:
+        return "untagged-bar"
+    return ("undecided:" if m_.group(1).startswith("undecided") else "barred:") + m_.group(1)
+
+
 def split_line(v, a, b, band, depth=0, skip=frozenset()):
     """[(start, end, strength-of-the-break-before or None)] for the line span [a, b)."""
     span_words = [x.form for x in v.toks(a, b) if x.upos != "PUNCT"]
@@ -10969,24 +11000,35 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
                 break
     sa_under = SA_ON("under") and p == 0          # m87: under the span only clause seams are tried
     if (p == 0 and not sa_under) or depth > 12:
-        return [(a, b, None)]
+        # step provenance (v3 sec. 2, v5 A10): no loop ran - every candidate seam in the span, and a call-level marker
+        w_ = "whole:depth" if depth > 12 else "whole:pressure"
+        return _pieces([(a, b, None)], [(o_, depth, a, b, w_) for o_, _t, _s, _i in v.cands if a < o_ < b],
+                       [(None, depth, a, b, "call:" + w_)])
     best = None
     entries = []
+    G_ = []           # step provenance: this call's entries (offset, depth, a, b, verdict[, detail])
+    S_ = []           # the seams weighed to the end: (offset, ranking key, the key's part names)
     global W135_PAST
     W135_PAST = outer_past    # SEAM_W135 (c): grammar_bar's w47 reading past the bound reads it; reset after the loop
     for o, tys, s, i in v.cands:
-        if not (a < o < b) or o in skip or o in FORBID:
+        if not (a < o < b):
+            continue
+        if o in skip or o in FORBID:
+            G_.append((o, depth, a, b, "skip:backtrack-set" if o in skip else "skip:forbid"))
             continue
         if sa_under and not _sa_def(tys):
+            G_.append((o, depth, a, b, "skip:sa-under"))
             continue
         if fj_keys and _fj_inside(v, o, fj_keys):
             # SEAM_FRAME_JOIN v2 (2): the whole frame joins its main clause - no seam inside a frame whose join is on this  [m187 TC1: FW-KEEP-JD]
             # line (never a tail-only join; Alma 55:26's re-layout cut inside the frame)
             FRAME_WHOLE.add((CURRENT_VERSE, CURRENT_BAND, o))
+            G_.append((o, depth, a, b, "skip:frame-whole"))
             continue
         if fj_past and _fj_frames(v)[1].get(o) in fj_keys:
             # v2 (1): past the bound the line splits only at a complete-ATU seam OUTSIDE the frame-clause join (FW-SIZE-OUTER)
             OUTER_SHUT.add((CURRENT_VERSE, CURRENT_BAND, o))
+            G_.append((o, depth, a, b, "skip:outer-frame"))
             continue
         frame_end = False
         if AICTP_JOIN:
@@ -10995,12 +11037,14 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
                 left_w = left_w[:-1]     # "And it came to pass that / before the dawn" (Alma 56:39) too
             if frame_tail(left_w) and not (left_w[-4] in ("shall", "will") and _frames_nothing(v, a, o)):
                 if W57D == "0":
+                    G_.append((o, depth, a, b, "skip:a73-tail"))
                     continue    # a73 [grammar]: the frame is never cut from the clause it frames
                 frame_end = True    # w66 (1): a strong default - heavily penalized, not barred
         # (atu-method m98, 2026-12-02: a resumption break taken without its opening is tested like
         # any seam - licensed, guarded, scored; the blanket refusal that stood here is dropped)
         sc, rank, why = score(v, a, o, b, tys, s, i)
         if sc is None:
+            G_.append((o, depth, a, b, _bar_verdict(why)))
             continue
         if fj_past:
             # SEAM_FRAME_JOIN v2 (3): a frame line past the bound is not brought under it by a cut at a seam FW-BAR-COMP  [m187 TC1: FW-KEEP-JD]
@@ -11016,16 +11060,19 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
                 OUTER_SHUT.add((CURRENT_VERSE, CURRENT_BAND, o))
                 # [m187 TC1: FW-KEEP-JD]
                 OUTER_WHY[(CURRENT_VERSE, CURRENT_BAND, o)] = "SEAM_FRAME_JOIN v2: a short content clause joins its frame"
+                G_.append((o, depth, a, b, "shut:fj-short-clause"))
                 continue
         # SEAM_BAR_COMP_FIX: a frame's seam inside a complement (bcf_frame_join) is not released by length below the canon's
         # bound (FW-KEEP-JD: "not released by length below the outer bound"), so the 25-word proxy's forced split, an interim
         # departure within 35 syllables, does not take it - as the complement-cut bar it replaces did not (Mosiah 29:13 "if this
         # could always be the case / then it would be expedient", 26 words / 33 syllables). Past the bound outer_open rules
         if BAR_COMP_FIX and p is None and not outer_past and BCF_FJ_TAG in why:
+            G_.append((o, depth, a, b, "shut:bar-comp-fix"))
             continue
         # SEAM_OUTER_ATU (FW-SIZE-OUTER, w134 (a)): past the bound only a seam where both parts predicate and close is open
         if outer_past and not outer_open(v, a, o, b, s, i):
             OUTER_SHUT.add((CURRENT_VERSE, CURRENT_BAND, o))
+            G_.append((o, depth, a, b, "shut:outer-open"))
             continue
         if OUTER_CONTENT and outer_past and not SYLLABLE_BOUND and any(oc_released(w) for w in why) \
                 and _oc_proxy_band(v, a, o, b, band):
@@ -11034,6 +11081,7 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             # where a frame may leave its main clause (Mosiah 7:1, OUTER_ATU's must-not)
             OUTER_SHUT.add((CURRENT_VERSE, CURRENT_BAND, o))
             OUTER_WHY[(CURRENT_VERSE, CURRENT_BAND, o)] = "SEAM_OUTER_CONTENT: a part would fall in the word proxy's band"
+            G_.append((o, depth, a, b, "shut:outer-content"))
             continue
         if OUTER_CONTENT and OUTER_CONTENT2 and outer_past and any(oc_released(w) for w in why):
             fb_ = oc2_frame_bad(v, a, o, b)
@@ -11041,6 +11089,7 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
                 # SEAM_OUTER_CONTENT2: a released seam never leaves a frame without its clause (w98 (f), FW-SIZE-OUTER)  [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
                 OUTER_SHUT.add((CURRENT_VERSE, CURRENT_BAND, o))
                 OUTER_WHY[(CURRENT_VERSE, CURRENT_BAND, o)] = f"SEAM_OUTER_CONTENT2: {fb_}"
+                G_.append((o, depth, a, b, "shut:outer-content2"))
                 continue
         if frame_end:
             sc -= A73_PEN; why = why + [f"[default a73, w66 (1)] the line ends on the frame (-{A73_PEN})", "W57D_KEEP"]
@@ -11052,20 +11101,24 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         # balance, then the earlier seam: a weak seam is never taken while a clause seam in the same
         # line goes unused (blind reading audit, 2026-12-02)
         key = (rank, sc, -abs(n1 - n2), -o)
+        kn_ = ("rank", "score", "balance", "offset")
         if W102 and w102_past:
             # w102 (l.161): past the bound, "the licensed, guarded seam the weights score highest"; rank only breaks ties
             key = (sc, rank, -abs(n1 - n2), -o)
+            kn_ = ("w102:score-first", "rank", "balance", "offset")
         # [m187 TC1: FW-KEEP-JD]
         if FRAME_JOIN and p is None and not outer_past:
             # SEAM_FRAME_JOIN in the word proxy's band (past 25 words, within 35 syllables - below the canon's bound): the  [m187 TC1: FW-KEEP-JD]
             # forced split yields from a frame-join seam to any other (a frame never leaves its main clause, FW-SIZE-OUTER)
             key = (0 if FRAME_JD_TAG in why else 1,) + key
+            kn_ = ("frame-join-yield",) + kn_
         if W124_V4 and p is None and not outer_past:
             # SEAM_W124_V4 (W124_CLAUSELEN_NOT_ON_LINE) in the word proxy's band: the forced split yields from a content clause's
             # join-default whose clause, counted on the line the join makes (the span laid out with this seam held), is short -
             # "A short content clause ... joins" (FW-BAR-COMP; JD_ONSET, [ours]) - as it yields from a frame join above.
             # The word proxy itself (OUTER_BOUND_WORD_PROXY) is not changed here: it still forces a split; only its choice is
             key = (0 if w124_v4_short_join(v, a, o, b, band, depth, skip, s, why) else 1,) + key
+            kn_ = ("w124-v4-short-join",) + kn_
         if outer_past:
             # SEAM_OUTER_ATU (FW-SIZE-OUTER, w102 (5)): "a seam a weight leans against yields to a neutral one" - past the bound
             # a ratified join-default no longer holds its seam (p is None), but it still leans against it: an open seam no
@@ -11075,11 +11128,14 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             # (SEAM_OUTER_CONTENT: w87 (b)'s defining lean on a clause-final relative leans so too; tagged only under the switch)
             key = (0 if any(w.startswith("join-default:") or w.startswith(W156_TAG) or w.startswith(W172_TAG) or w.startswith(W171_TAG) or w.startswith(OC_LEAN_TAG)
                             for w in why) else 1,) + key
+            kn_ = ("outer-lean",) + kn_
             if OUTER_CONTENT:
                 # SEAM_OUTER_CONTENT: a seam the switch released is the long line's fallback - taken only where the line has
                 # no other open seam (the class is the long line the engine left whole for want of one); every line the
                 # default build already splits keeps its split (Ether 13:11's gated layout, M119_SITE_REASON_JOIN)
                 key = (0 if any(oc_released(w) for w in why) else 1,) + key
+                kn_ = ("outer-content-release",) + kn_
+        S_.append((o, key, kn_))
         if REL_END:
             entries.append((key, o, sc, why, s, i, tys))
         elif best is None or key > best[0]:
@@ -11096,16 +11152,24 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         best = max(entries, key=lambda e: (e[0][0], -1 if inside(e) else 0) + e[0][1:])
         if best[1] != plain[1]:
             REL_END_LOG.add((CURRENT_VERSE, CURRENT_BAND))
+    # step provenance: every seam weighed to the end is scored, with its key by name and the seam that won (v4 A3); the
+    # seam REL_END demoted is marked so
+    won_ = best[1] if best is not None else None
+    dem_ = plain[1] if (REL_END and entries and best[1] != plain[1]) else None
+    G_ += [(o_, depth, a, b, "scored:rel-end-demoted" if o_ == dem_ else "scored",
+            {"key": list(k_), "names": list(n_), "won": won_}) for o_, k_, n_ in S_]
     if best is None:
         if outer_past:
             OUTER_REVIEW.add((CURRENT_VERSE, CURRENT_BAND))   # FW-SIZE-OUTER: no complete-ATU seam - review, layout kept
-        return [(a, b, None)]
+        return _pieces([(a, b, None)], G_, [(None, depth, a, b, "call:no-seam")],
+                       [(None, depth, a, b, "call:review")] if outer_past else [])
     (_k, o, sc, why, s, i, tys) = best
     if OUTER_CONTENT2:
         _OC2_PAST[(CURRENT_VERSE, CURRENT_BAND, o)] = outer_past   # guard_veto's V3 reads the flag this break was taken under
     d57 = w57d_decide(sc, p, why, tys, text_words, band) if W57D != "0" else "score"
     if d57 == "skip":
-        return split_line(v, a, b, band, depth, skip | {o})
+        r_ = split_line(v, a, b, band, depth, skip | {o})
+        return _pieces(r_, r_.gaps, [(o, depth, a, b, "backtrack:w57d")])
     if d57 == "take":
         why = why + ["w57 (d): no keep-reason holds past the strong point"]
         W57D_LOG["taken"] += 1
@@ -11205,21 +11269,23 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
                     # SEAM_A21_NEG_SCOPE: m122's ceiling does not release a21's join inside a negation's scope
                     A21_NEG_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", _a21_neg_site(v, a, o, b),
                                      f"ceiling held ({_line_words(v, *piece)} words > {ceil_})"))
-                    return held
+                    return _pieces(held, held.gaps, [(o, depth, a, b, "held:a21-neg-ceiling")])
                 if piece is not None and _line_words(v, *piece) > ceil_:
                     M119_OUT["R5 the purpose join's line passes 17"] += 1
+                    G_.append((o, depth, a, b, "released:r5-ceiling"))
                     why = why + ([f"[m122, w135 (a)] the purpose infinitive's line passes its ceiling ({ceil_})"]
                                  if ceil_ != W57D_PURPOSE_CEIL else ["[m122] the purpose join's line passes its ceiling (17)"])
                 else:
-                    return held
+                    return _pieces(held, held.gaps, [(o, depth, a, b, "held:join-default")])
             else:
-                return held
+                return _pieces(held, held.gaps, [(o, depth, a, b, "held:join-default")])
     elif p is not None and sc + p < THRESHOLD and not RETRY_OLD:
         # the best-ranked seam failing does not hold the line: its other seams are tried (m101 audit,
         # Ether 4:6 "until the day"), as at a held join-default
-        return split_line(v, a, b, band, depth, skip | {o})
+        r_ = split_line(v, a, b, band, depth, skip | {o})
+        return _pieces(r_, r_.gaps, [(o, depth, a, b, "retry:threshold")])      # v5.1 C7: the shipped path
     elif p is not None and sc + p < THRESHOLD:
-        return [(a, b, None)]
+        return _pieces([(a, b, None)], G_, [(None, depth, a, b, "call:whole:threshold")])   # RETRY_OLD: A/B only
     h, by, _kids, _span = _unit_head(s, i)
     if (by[h].deprel or "").startswith("conj") and by[h].head:
         if "member" in W84_PARTS:
@@ -11237,15 +11303,16 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     # the default build kept the line whole: Helaman 9:10 "to mourn and to fast, / at the burial" would follow otherwise)
     oc_min = OUTER_CONTENT and outer_past and any(oc_released(w) for w in why)
     _wb = lambda x, y: within_bound([t.form for t in v.toks(x, y) if t.upos != "PUNCT"])
-    left = [(a, o, None)] if oc_min and _wb(a, o) else split_line(v, a, o, band, depth + 1)
-    right = [(o, b, None)] if oc_min and _wb(o, b) else split_line(v, o, b, band, depth + 1)
+    left = _oc_literal(v, a, o, depth + 1) if oc_min and _wb(a, o) else split_line(v, a, o, band, depth + 1)
+    right = _oc_literal(v, o, b, depth + 1) if oc_min and _wb(o, b) else split_line(v, o, b, band, depth + 1)
     if oc_min and _oc_frame_cut(v, left + right):
         # SEAM_OUTER_CONTENT: a released seam whose parts, laid out again, cut a fronted frame from its main clause is not
         # taken ("a frame never leaves its main clause", FW-SIZE-OUTER; below the bound w106 (f) joins it, SEAM_FRAME_JOIN  [m187 TC1: FW-KEEP-JD]
         # unshipped): Mosiah 7:1, OUTER_ATU's must-not. The next seam is tried, else the line goes to review
         OUTER_SHUT.add((CURRENT_VERSE, CURRENT_BAND, o))
         OUTER_WHY[(CURRENT_VERSE, CURRENT_BAND, o)] = "SEAM_OUTER_CONTENT: its parts would cut a frame from its clause"
-        return split_line(v, a, b, band, depth, skip | {o})
+        r_ = split_line(v, a, b, band, depth, skip | {o})     # the children above are a dropped trial (v4 A10)
+        return _pieces(r_, r_.gaps, [(o, depth, a, b, "backtrack:outer-content-frame")])
     # atu-method m91 rev 4, class 1 (vii): an aside broken off before it is broken off after it,
     # unless it ends its sentence - "the king, / having discovered …, / sent" (Mosiah 18:32), never
     # "the king, / having discovered …, sent". Close it at its far edge if grammar allows; else the
@@ -11254,6 +11321,7 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
     # LICENSED (grammar allows it) whether or not it is taken - step 3's score decides. FORCE_CLOSE
     # keeps the earlier stricter reading (rev 4: always take it) for comparison
     e = aside_end(v, s, i, b)
+    ac_ = None
     if e is not None and o < e and e not in [pc[0] for pc in right]:
         k = next(n for n, pc in enumerate(right) if pc[0] < e < pc[1])
         pa, pb, inf = right[k]
@@ -11263,16 +11331,20 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         # or not step 3 takes that break")
         if not cj or not licensed(v, pa, e, pb, cj[0][1], cj[0][2]):
             ASIDE_LOG["refused"] += 1
-            return split_line(v, a, b, band, depth, skip | {o})
+            r_ = split_line(v, a, b, band, depth, skip | {o})   # the children are a dropped trial (v4 A10)
+            return _pieces(r_, r_.gaps, [(o, depth, a, b, "backtrack:aside-refused")])
         _by = _unit_head(s, i)[1]
         if FORCE_CLOSE or REL_WHICHNOUN and _which_det([_by[k] for k in sorted(_by) if k >= i], _by):
             ASIDE_LOG["closed"] += 1
             right[k:k + 1] = [(pa, e, inf), (e, pb, (sc2[0], "", sc2[2] + ["aside closed (class 1 vii)"], _tf_key(e, sc2[2])))]
+            # v5 A10: at the depth and span of the call that returned the piece split here - the deepest entry for e
+            dc_ = max((g_ for g_ in right.gaps if g_[0] == e), key=lambda g_: g_[1], default=None)
+            ac_ = (e, dc_[1], dc_[2], dc_[3], "taken:aside-close") if dc_ else (e, depth + 1, pa, pb, "taken:aside-close")
         else:
             ASIDE_LOG["licensed"] = ASIDE_LOG.get("licensed", 0) + 1
     strength = sc + (p if p is not None else 0)
     right[0] = (right[0][0], right[0][1], (strength, "forced" if p is None else "", why, _tf_key(right[0][0], why)))
-    return left + right
+    return _pieces(left + right, left.gaps, right.gaps, G_, [(o, depth, a, b, "taken")], [ac_] if ac_ else [])
 
 
 INSOMUCH_MARK = True
@@ -12685,9 +12757,9 @@ def _guard_restore(state):
 def _layout_tail(lines, sents, band):
     """_simulate_inner after its input passes: GEN_MOVE, the layout, the insomuch mark"""
     if GEN_MOVE:
-        lines = move_gen_breaks(lines, sents)
+        lines = _pass(lines, "gen-move", lambda x: move_gen_breaks(x, sents))
     out, added = _simulate_all(lines, sents, band)
-    return (insomuch_mark(out) if INSOMUCH_MARK else out), added
+    return (_pass(out, "insomuch", insomuch_mark) if INSOMUCH_MARK else out), added
 
 
 def guard_trial(lines, sents, band, k=None):
@@ -13950,17 +14022,20 @@ def simulate(lines, sents, band):
     if W320 and _SIM_DEPTH[0] == 0 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES):
         _W320_BASE[0] = w320_base
         try:
-            res = (w320_apply(res[0], sents, band),) + tuple(res[1:])
+            res = (_pass(res[0], "w320", lambda x: w320_apply(x, sents, band)),) + tuple(res[1:])
+            st_ = res[0].steps[-1] if res[0].steps and res[0].steps[-1][0] == "w320" else None
+            if st_ is not None and w320_base is not None:
+                st_.append(sorted(set(st_[1]) & _bset(w320_base)))   # D1: the breaks it took from the base layout
         finally:
             _W320_BASE[0] = None
     if W321 and _SIM_DEPTH[0] == 0 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES):
-        res = (w321_apply(res[0], sents, band),) + tuple(res[1:])
+        res = (_pass(res[0], "w321", lambda x: w321_apply(x, sents, band)),) + tuple(res[1:])
     if W319 and _SIM_DEPTH[0] == 0 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES):
-        res = (w319_apply(res[0], sents, band),) + tuple(res[1:])    # w319 (b) / w329: the seam break after the layout
+        res = (_pass(res[0], "w319", lambda x: w319_apply(x, sents, band)),) + tuple(res[1:])    # w319 (b) / w329
     if W322 and _SIM_DEPTH[0] == 0 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES):
-        res = (w322_apply(res[0], sents, band),) + tuple(res[1:])
+        res = (_pass(res[0], "w322", lambda x: w322_apply(x, sents, band)),) + tuple(res[1:])
     if W174_AMEN and _SIM_DEPTH[0] == 0:
-        res = (w174_attach(res[0], sents, band),) + tuple(res[1:])
+        res = (_pass(res[0], "w174", lambda x: w174_attach(x, sents, band)),) + tuple(res[1:])
     return res
 
 
@@ -14002,7 +14077,7 @@ def _simulate_body(lines, sents, band):
         if b1_ == b0_ | add_:
             return out1
         W121_KEPT.add((CURRENT_VERSE or "", band, " / ".join(out1[0])))
-        return out0 if not add_ else (_relayout(out0[0], b0_ | add_),) + tuple(out0[1:])
+        return out0 if not add_ else (_pass(out0[0], "w121-merge", lambda x: _relayout(x, b0_ | add_)),) + tuple(out0[1:])
     # a1np8d: A1 behind the displacement veto - every break A1 changes must sit at a relative seam
     if A1_REL and not _A1_IN:
         _A1_IN = True
@@ -14083,7 +14158,7 @@ def _simulate_body(lines, sents, band):
         FJ_VETO_LOG.append((CURRENT_VERSE, band, "kept" if (cut_ or not purp_) else "lifted", extra_))
         if not cut_ and purp_:
             return out1, added1
-    out2 = frame_input_join(list(out0), sents)
+    out2 = _pass(out0, "frame-veto", lambda x: frame_input_join(list(x), sents))
     if any(_fj_past_bound(x) for x in out2):
         return out1, added1
     FRAME_DISPLACED.add((CURRENT_VERSE, band))
@@ -14107,7 +14182,7 @@ def _simulate_fj(lines, sents, band):
     # "stan" class, stan-overrides.json) are protected like final pins - the engine splits nothing inside them. It was
     # re-splitting six of them live (Alma 12:15 "…stand before him in his glory, and in his power, …" as three lines)
     if STAN_OV and CURRENT_VERSE in STAN_OV_VERSES:
-        return list(lines), []
+        return _laid(list(lines), [], [["stan-override", "replace", sorted(_bset(lines))]]), []
     if not PAIR_SCORE:
         return _simulate_inner(lines, sents, band)
     PAIR_SCORE_LIVE = False
@@ -14125,39 +14200,40 @@ def _simulate_inner(lines, sents, band):
     CURRENT_BAND = band
     lines = _input_passes(lines, sents)
     if INPUT_GUARD:
-        lines = input_guard_join(lines, sents, band)   # SEAM_INPUT_GUARD: no-seam input breaks (off inside a guard trial)
+        lines = _pass(lines, "input-guard", lambda x: input_guard_join(x, sents, band))   # SEAM_INPUT_GUARD: no-seam input breaks (off inside a guard trial)
     return _layout_tail(lines, sents, band)
 
 
 def _input_passes(lines, sents):
     """the passes that re-examine the INPUT's own breaks, each for one bar (the guard runs after them)"""
     if G1:
-        lines = g1_join(lines, sents)
+        lines = _pass(lines, "g1", lambda x: g1_join(x, sents))
     if INV_COP:
-        lines = inv_cop_join(lines, sents)
+        lines = _pass(lines, "inv-cop", lambda x: inv_cop_join(x, sents))
     if LINE_END:
-        lines = line_end_join(lines, sents)
+        lines = _pass(lines, "line-end", lambda x: line_end_join(x, sents))
     if LINEEND_LONE:
-        lines = lone_end_join(lines, sents)
+        lines = _pass(lines, "lone-end", lambda x: lone_end_join(x, sents))
     if LINEEND_PREP:
-        lines = lineend_prep_join(lines, sents)
+        lines = _pass(lines, "lineend-prep", lambda x: lineend_prep_join(x, sents))
     if ASIDE_STRANDED:
-        lines = aside_stranded_join(lines, sents)   # SEAM_ASIDE_STRANDED: a verb left before an aside, its complement past it
+        lines = _pass(lines, "aside-stranded", lambda x: aside_stranded_join(x, sents))   # SEAM_ASIDE_STRANDED: a verb left before an aside, its complement past it
     if COMPARATIVE_THAN:
-        lines = comparative_than_join(lines, sents)   # SEAM_COMPARATIVE_THAN: a comparative cut from its than-term
+        lines = _pass(lines, "comparative-than", lambda x: comparative_than_join(x, sents))   # SEAM_COMPARATIVE_THAN: a comparative cut from its than-term
     if W99 or W104:
-        lines = w99_join(lines, sents)     # SEAM_W99 / SEAM_W104 input breaks
+        lines = _pass(lines, "w99", lambda x: w99_join(x, sents))     # SEAM_W99 / SEAM_W104 input breaks
     if A34_TAG:
-        lines = a34_join(lines, sents)     # SEAM_A34_TAG: an input break before a sentence-final speech tag
+        lines = _pass(lines, "a34", lambda x: a34_join(x, sents))     # SEAM_A34_TAG: an input break before a sentence-final speech tag
     if SPEECHFRAME_FIX:                    # SEAM_BAR_SPEECHFRAME_FIX: an input break before a released medial tag (a34)
-        lines = a34_join(lines, sents, test=_medial_tag, log=SPEECHFRAME_TAG_LOG, past=SPEECHFRAME_TAG_PAST)
+        lines = _pass(lines, "speechframe-tag", lambda x: a34_join(x, sents, test=_medial_tag, log=SPEECHFRAME_TAG_LOG,
+                                                                    past=SPEECHFRAME_TAG_PAST))
     # [m187 TC1: FW-KEEP-JD]
     if FRAME_JOIN:
-        lines = frame_input_join(lines, sents)   # SEAM_FRAME_JOIN: an input break between a fronted frame and its clause  [m187 TC1: FW-KEEP-JD]
+        lines = _pass(lines, "frame-input-join", lambda x: frame_input_join(x, sents))   # SEAM_FRAME_JOIN: an input break between a fronted frame and its clause  [m187 TC1: FW-KEEP-JD]
     if W143:
-        lines = w143_join(lines, sents)    # SEAM_W143: an input break before a w143 appositive (w143 (b))
+        lines = _pass(lines, "w143", lambda x: w143_join(x, sents))    # SEAM_W143: an input break before a w143 appositive (w143 (b))
     if W87B:
-        lines = w87b_join(lines, sents)    # SEAM_W87B input breaks
+        lines = _pass(lines, "w87b", lambda x: w87b_join(x, sents))    # SEAM_W87B input breaks
     return lines
 
 
@@ -16011,7 +16087,7 @@ R7_EVER = set()
 
 def _simulate_r7(lines, sents, band):
     if AICTP_JOIN:
-        lines = aictp_join(lines)
+        lines = _pass(lines, "aictp", aictp_join)
     v = Verse(lines, sents)
     forbid = set()
     R7_NO.clear()
@@ -16025,8 +16101,9 @@ def _simulate_r7(lines, sents, band):
             continue
         bad = bc_failures(v, out, offs) if BC else []
         if not bad:
-            res_ = w84_alike(v, pair_join(v, m107_split(v, out) if (M107_SPLIT and band in M107_BANDS) else out))
-            return (remnant_floor(v, res_) if REMNANT_SIM else res_), added
+            res_ = _pass(out, "m107", lambda x: m107_split(v, x)) if (M107_SPLIT and band in M107_BANDS) else out
+            res_ = _pass(_pass(res_, "pair-join", lambda x: pair_join(v, x)), "w84", lambda x: w84_alike(v, x))
+            return (_pass(res_, "remnant-floor", lambda x: remnant_floor(v, x)) if REMNANT_SIM else res_), added
         BC_LOG.extend(bad); forbid |= set(bad)
     return out, added
 
@@ -16157,21 +16234,67 @@ def bc_failures(v, out, offs):
 def _simulate_once(v, lines, band, forbid):
     BROKEN_SERIES.clear()
     out, added, acc, offs = [], [], 0, set()
+    gaps_, ins_ = [], set()
     for ln in lines:
         a, b = acc, acc + len(al(ln)); acc = b
+        if a:
+            ins_.add(a)
         FORBID.clear(); FORBID.update(forbid)
         pieces = split_line(v, a, b, band)
+        gaps_.extend(pieces.gaps)
         cur, base = ln, a
         for (pa, pb, info) in pieces[1:]:
             spl = sp_split(cur, pa - base)
             if spl is None:
+                gaps_.append((pa, _DROP_DEPTH, a, b, "dropped:split-drops"))   # v4 A8: on the carrier, every time
                 if (CURRENT_VERSE, cur, pa - base) not in SPLIT_DROPS:   # unique: a re-layout round re-finds it
                     SPLIT_DROPS.append((CURRENT_VERSE, cur, pa - base))     # A1: never silent - counted and reported
                 continue
             out.append(spl[0]); cur, base = spl[1], pa
             added.append((spl[1].split(" ")[0], info)); offs.add(pa)
         out.append(cur)
-    return out, added, offs
+    lay_ = _bset(out)
+    return _laid(out, gaps_, list(getattr(lines, "steps", ())) + [["layout", sorted(lay_ - ins_), sorted(ins_ - lay_)]]), \
+        added, offs
+
+
+_DROP_DEPTH = 99      # a split drop is the last word on its seam: deeper than any call (split_line stops at depth 12)
+
+
+class Laid(list):
+    """a verse's lines with their carrier (step provenance, v3 sec. 2): .gaps, every split_line entry of the layout
+    kept; .steps, each writer's change to the break set in order - [name, added, removed], the layout itself as
+    'layout'. Offsets are the verse's al() offsets throughout. Read by nothing in the engine."""
+    gaps = ()
+    steps = ()
+
+
+def _laid(items, gaps, steps):
+    out = Laid(items)
+    out.gaps, out.steps = gaps, steps
+    return out
+
+
+def _bset(ls):
+    """a layout's break set: each line start after the first, in al() units"""
+    acc, out = 0, set()
+    for ln in list(ls)[:-1]:
+        acc += len(al(ln)); out.add(acc)
+    return out
+
+
+def _pass(prev, name, fn):
+    """run the list-to-list pass fn on prev and carry prev's record over, with the pass's own step when it changed the
+    break set (v3 sec. 5 item 14: the _prov passes). The before-set is taken first: a pass may change its input in place"""
+    before = tuple(prev)
+    b0 = _bset(before)
+    new = fn(prev)
+    out = _laid(new, list(getattr(prev, "gaps", ())), list(getattr(prev, "steps", ())))
+    if tuple(new) != before:
+        b1 = _bset(new)
+        if b1 != b0:
+            out.steps.append([name, sorted(b1 - b0), sorted(b0 - b1)])
+    return out
 
 
 SPLIT_DROPS = []      # A1 (atu-method, a68 over-merge audit): chosen breaks the layout could not take
@@ -27214,6 +27337,7 @@ def main():
     # provenance-seam.json beside the band folders; publish_edition reads it back before the first writer runs
     import provenance
     prov_kept, prov_iter = {b: {} for b in BANDS}, 0
+    prov_carrier, prov_lost = {b: {} for b in BANDS}, []
     for book in (BOOKS or g.BOOKFILE):
         pub, p = load(book)
         for band in BANDS:
@@ -27244,6 +27368,12 @@ def main():
                 prov_iter += 1
                 prov_kept[band][f"{g._published_target(book).name} {cv[0]}:{cv[1]}"] = list(provenance._breaks(
                     [ln.strip() for ln in out if ln.strip()]))
+                pk_ = f"{g._published_target(book).name} {cv[0]}:{cv[1]}"
+                if isinstance(out, Laid):
+                    prov_carrier[band][pk_] = {"input": sorted(_bset(lines)), "gaps": [list(g_) for g_ in out.gaps],
+                                               "steps": out.steps}
+                else:
+                    prov_lost.append((band, pk_))
                 st = stats[band]
                 st["lines_before"] += len(lines); st["lines_after"] += len(out)
                 st["words"] += sum(len(l.split()) for l in lines)
@@ -27259,7 +27389,9 @@ def main():
             (out_dir / band / g._published_target(book).name).write_text("\n".join(body) + "\n", encoding="utf-8")
         print(book, {b: len(changed[b]) for b in BANDS}, flush=True)
     (out_dir / "provenance-seam.json").write_text(json.dumps(
-        {"header": {"iterations": prov_iter}, "bands": {b: dict(sorted(prov_kept[b].items())) for b in BANDS}},
+        {"header": {"iterations": prov_iter, "carrier_lost": len(prov_lost)},
+         "bands": {b: dict(sorted(prov_kept[b].items())) for b in BANDS},
+         "carrier": {b: dict(sorted(prov_carrier[b].items())) for b in BANDS}},
         sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
     # canonical order (book order, then chapter, verse) whatever order the books ran in, so a reordered run is byte-identical
     # and list order can never read as a change (atu-method 2026-12-13, the double-baseline's reversed-order run)
