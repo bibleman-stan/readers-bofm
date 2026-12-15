@@ -140,6 +140,11 @@ Logged 2026-12-15, from your a85 question ("define long … 17-20 wds … about 
   be long (over 14 words), and the whole joined line must also run past 20 words. At 20 or fewer the join holds. Past 20
   the break is still weighed, not forced. It's a calibration point, not a hard cut-off, the way the canon treats length
   figures. Then a85 is rebuilt and re-read by atu-method, and comes back to you with its new verse list.
+- **Your own lines go by the line's length, not the clause's.** In Mosiah 2:30 you broke "…that I should declare unto you
+  this day, / that my son Mosiah is a king and a ruler over you." The clause is only 11 words, but the joined line would
+  be 24. The "over 14 words" clause test would miss this. If you want the line alone to decide, answer "a95 line only".
+  Your joins after an opening "when / if / because" clause show the same thing: past 20 words you broke 19 times and
+  joined once.
 - **What it leaves alone.** Verbs of saying only. The "about 15" for knowing verbs (your w321 number, which a92 uses) and
   the "about 15" in w329 stay as they are. a95 doesn't replace either of them.
 - **Where it gets filed.** It changes a wiki-filed ruling (w121 (b)), so the wiki is framing it as a w-entry, and
@@ -147,5 +152,5 @@ Logged 2026-12-15, from your a85 question ("define long … 17-20 wds … about 
 
 Evidence: `bom-reader-private/reviews/a85-long-2026-12-15/`.
 
-**Recommendation: yes.** Answer "a95 yes" or "a95 no".
+**Recommendation: "a95 line only"** (your own lines decide on the line). Answer "a95 line only", "a95 yes" (clause and line) or "a95 no".
 
