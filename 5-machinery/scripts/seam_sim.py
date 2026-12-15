@@ -6702,7 +6702,12 @@ W319_CASES = (("1nephi", (16, 17), "we did pitch our tents", True, ()),
               ("alma", (5, 58), "it matters not", False, ()),
               ("ether", (4, 10), "judge ye", False, ()),
               ("ether", (15, 31), "he died", False, ()),
-              ("alma", (38, 8), "did I receive", False, ()))
+              ("alma", (38, 8), "did I receive", False, ()),
+              # the narrowings (atu-method 2026-12-15): B does not bar an imperative (Jacob 6:6 "Yea, today, if ye will
+              # hear his voice, / harden not your hearts"); E does not fire on an inverted question after "now" (Alma
+              # 34:11 "Now, if a man murdereth, / behold will our law, which is just, take the life of his brother?")
+              ("jacob", (6, 6), "harden not your hearts", True, ()),
+              ("alma", (34, 11), "behold will our law", True, ()))
 # w332 (a): the must-finds whose row must carry the kind - the formula's circumstance (Alma 8:8; no line may open on "he
 # began" without its "that": the clause's own mark goes with it, class A) and the fronted "where" (3 Ne 13:21 "For where
 # your treasure is, / there will your heart be also")
@@ -13590,28 +13595,50 @@ def _w319_frames(sents, v_):
 
 def _w319_clause_bar(F, fw, c, site, by, kids):
     """atu-method's W319 atomicity lens, 2026-12-15: a reason the seam break is not taken, or None.
-    (B) w254's bar (framework l.388: it "still holds for a subject awaiting its verb"): the main clause c has no subject of
-        its own after the seam - none expressed (Ether 13:12 "And when these things come, / bringeth to pass") or one the
-        parse places inside the frame (Mormon 2:1 "And notwithstanding I being young, / was large in stature").
-    (E) w244 (doubtful, keep joined): the frame stands inside its main clause - a dependent of c that is no connective,
-        address or frame stands before the frame, and c's operator precedes c's subject after the frame (the inversion that
-        fronted word triggers: "and never, until I did cry out ... for mercy, / did I receive", Alma 38:8)."""
+    (B) w254's bar (framework l.388: it "still holds for a subject awaiting its verb"): the main clause c is finite and has
+        no subject of its own after the seam - none expressed (Ether 13:12 "And when these things come, / bringeth to
+        pass") or one the parse places inside the frame (Mormon 2:1 "And notwithstanding I being young, / was large in
+        stature"). An imperative has no subject to await and closes on its own (§2.1; atu-method 2026-12-15): "If ye will
+        hear me, / go and do" is the w319 seam. The parse cache keeps no mood or tag, so the imperative is read on the
+        form: the clause's first operator (an aux / cop of c before it, else c) is a bare base form - its form is its
+        lemma - and, when it is an auxiliary, "be" or "do" (CGEL p.802: an imperative's auxiliaries are do and, most
+        usually, be; the perfect have is "quite rare in imperatives" and is not read). "bringeth" and "was" are finite;
+        "go", "be ye", "do not" are not.
+    (E) w244 (doubtful, keep joined): the frame stands inside its main clause - a negative or restrictive element of c
+        stands before the frame, and c's operator precedes c's subject after it: the subject-operator inversion that a
+        fronted negative element requires (Quirk-1985 p.779, "Never will I make that mistake again"; the minimizers
+        barely, hardly, little, scarcely p.600; atu-method's list 2026-12-15 adds "only" + adverbial). "and never, until I
+        did cry out ... for mercy, / did I receive" (Alma 38:8). An inverted question after "now", "behold" or "yea" is a
+        fronted frame before its main clause and takes the seam (Alma 5:26 "And now, if ye have ..., / can ye feel so now?")."""
     r_ = lambda k: (by[k].deprel or "").split(":")[0]
+    f_ = lambda k: (by[k].form or "").lower()
     if c not in by:
         return None
     subj = [k for k in kids.get(c, []) if k in by and r_(k) in ("nsubj", "expl", "csubj")]
     if not subj:
+        ops = sorted(k for k in kids.get(c, []) if k in by and k < c and r_(k) in ("aux", "cop"))
+        op = ops[0] if ops else c
+        imp_ = by[op].upos in ("VERB", "AUX") and f_(op) == (by[op].lemma or "").lower() \
+            and (not ops or f_(op) in ("be", "do"))
+        if imp_:
+            return None
         return "kept: the main clause has no subject of its own (w254's bar, l.388)"
     s0 = min(j for k in subj for j in _sub_ids(k, kids) if j in by and by[j].upos != "PUNCT")
     if s0 < site:
         return f"kept: the main clause's subject '{by[min(subj)].form}' stands before the seam (w254's bar, l.388)"
-    pre = [k for k in kids.get(c, []) if k in by and k < min(fw) and r_(k) not in _D3B_CONNECT
-           and r_(k) not in ("vocative", "advcl", "dislocated", "obl")]
+    pre = [k for k in kids.get(c, []) if k in by and k < min(fw) and r_(k) not in ("vocative", "advcl", "dislocated")
+           and any(f_(j) in W319_NEG_FRONT for j in _sub_ids(k, kids) if j in by and j < min(fw))
+           and (r_(k) not in _D3B_CONNECT or f_(k) in ("nor", "neither"))]
     inv = [k for k in kids.get(c, []) if k in by and r_(k) in ("aux", "cop") and max(fw) < k < min(subj)]
     if pre and inv:
         return (f"kept: the frame stands inside its inverted main clause ('{by[pre[0]].form}' before it, "
                 f"'{by[inv[0]].form}' before the subject; w244, doubtful: joined)")
     return None
+# _w319_clause_bar (E): the negative and restrictive elements whose fronting requires subject-operator inversion (Quirk-1985
+# p.779: not, no, never, nor, neither, "no longer", "under no circumstances", "not until"; p.600: the minimizers
+# hardly, scarcely, barely, little; atu-method 2026-12-15: "only" + adverbial). A closed grammatical class, read as the
+# word anywhere in the fronted dependent ("not until yesterday", "under no circumstances")
+W319_NEG_FRONT = frozenset({"not", "no", "never", "nor", "neither", "hardly", "scarcely", "barely", "little", "only"})
 
 
 def _w319_content_bar(F, fw, by, kids, v_, bnd):
