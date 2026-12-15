@@ -76,8 +76,8 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     in the record (gold verse keys only). Group 3 (a2d0f2e): the 14 publish steps' skips, by source, through
     `publish_steps.skip_protected` and a `--protected-out` file each step is given. A protection test on a step's apply
     path outside it stops the build. Identity 0 verses changed. Next: the verdict lists' `literal:` entries (closes C4).
-  - Order agreed with atu-method (2026-12-15): lever 2's per-verse pair (Alma 46:28, Mosiah 13:25) first; then the
-    `literal:` entries; rule 4p; TF 1.1's rebuild; lever 2's C5/C6/C7 trial. Queued after the pair: the dry count for the
+  - Order agreed with atu-method (2026-12-15): lever 2's per-verse pair (Alma 46:28, Mosiah 13:25; done, 3cd3237);
+    then the `literal:` entries; rule 4p; TF 1.1's rebuild; lever 2's C5/C6/C7 trial. Queued after the pair: the dry count for the
     wiki's mc9 (a trailing phrase after a broken D4 pair that attaches to the members' shared head, Ether 1:33's shape).
   - Required step (atu-method, 2026-12-15): any commit that changes `protections_scan.py` or its read vocabulary runs
     the real-path e2e - a planted new read of each kind, gold.json included, must stop a dry publish. The script is
@@ -111,8 +111,9 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   the reach is re-running (expected: Mosiah 1:9 only, 0 removals). Then atu-method's read, then its own ask.
   - Not this misparse (atu-method agrees): 1 Ne 14:1, W of M 1:15 and Alma 30:1 (main clause in a later verse); Ether
     6:4 (the formula restarts); 4 Ne 1:47 (sentence split; atu-method's PARSE_SENTENCE_FUSION, f3cbf20).
-  - **Lever 2's per-verse queue:** Alma 46:28 and Mosiah 13:25 - the main clause read as a relative on the frame's
-    object (v0-cache correction, validate gate).
+  - Done, lever 2's per-verse path (3cd3237): Alma 46:28 and Mosiah 13:25, the main clause read as a relative on the
+    frame's object, corrected in the parse ledger to BOFM-R-FTHAT's target shape (trees confirmed by atu-method). No
+    line moves: both frames sit on a short line.
 - **w47 cue coverage** (Ether 1:3's class): 461 W320/W324 relative sites keep the subject's words on "neither cue" (398
   verses, 205 on no list). atu-method takes the count to the wiki; the remedy named is the existing v3 describes /
   identifies pass over those sites, not a new cue.
