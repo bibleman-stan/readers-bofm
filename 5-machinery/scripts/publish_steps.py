@@ -3,7 +3,7 @@ moved out of publish_edition.py so that no script needs to import publish_editio
 lens T2/T3 (b)). Reads no edition but the pre-gold one (data/text-files/v5-pregold, for --store-holds / --fill-holds only)
 and nothing of gold.
 """
-import json, re, sys
+import atexit, contextlib, json, re, sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -50,6 +50,98 @@ def _calibrate_words():
 
 
 _calibrate_words()
+
+
+# C4's skip writer for the subprocess steps (atu-method 2026-12-15, group 3). publish_edition's _run_step passes each step
+# '--protected-out <path>'; the step's first call, take_protected_out, takes it off sys.argv, and every protection test on
+# the step's apply path goes through skip_protected, which records [source, verse] there. A run without the argument (a
+# report, a standalone run) records nothing; a step given the path that records nothing has skipped nothing.
+_PROT_OUT = {"path": None, "rows": set(), "paused": False}
+
+
+def take_protected_out():
+    """a publish step's first call: take '--protected-out <path>' off sys.argv (before the step reads its own arguments),
+    create the file empty, and write the recorded rows there at exit"""
+    if "--protected-out" not in sys.argv:
+        return
+    n = sys.argv.index("--protected-out")
+    _PROT_OUT["path"] = Path(sys.argv[n + 1])
+    del sys.argv[n:n + 2]
+    _PROT_OUT["path"].write_text("", encoding="utf-8")
+    atexit.register(_write_protected_out)
+
+
+def _write_protected_out():
+    _PROT_OUT["path"].write_text("".join(json.dumps(list(r)) + "\n" for r in sorted(_PROT_OUT["rows"])), encoding="utf-8")
+
+
+def skip_protected(key, sources):
+    """C4's skip writer: True when a protection holds the verse - the truth value of `key in` the union of sources
+    ({source: set of verse keys}, each source a protection list's or file's name) - and, in a run given --protected-out,
+    the verse recorded under every source that holds it"""
+    hit = [s for s, ks in sources.items() if key in ks]
+    if hit and _PROT_OUT["path"] is not None and not _PROT_OUT["paused"]:
+        _PROT_OUT["rows"].update((s, key) for s in hit)
+    return bool(hit)
+
+
+@contextlib.contextmanager
+def unrecorded():
+    """protection tests made on another edition than the one being built (w212b's calibration reads the published one)
+    are not this build's skips"""
+    was, _PROT_OUT["paused"] = _PROT_OUT["paused"], True
+    try:
+        yield
+    finally:
+        _PROT_OUT["paused"] = was
+
+
+def read_protected_out(path):
+    """{source: sorted verse keys} from a step's --protected-out file; a source outside C4's closed vocabulary
+    (provenance.protect_sources) stops the build"""
+    import provenance
+    ok, out = provenance.protect_sources(), {}
+    for ln in Path(path).read_text(encoding="utf-8").splitlines():
+        src, key = json.loads(ln)
+        if src not in ok:
+            raise ValueError(f"protection source {src!r} is not in C4's vocabulary")
+        out.setdefault(src, set()).add(key)
+    return {s: sorted(k) for s, k in sorted(out.items())}
+
+
+def _calibrate_protected_out():
+    """m23: skip_protected keeps the truth value of `in` and records every source that holds the verse, only when given a
+    path and not paused; read_protected_out reads the rows back and refuses a source outside the vocabulary"""
+    import tempfile
+    saved = dict(_PROT_OUT, rows=set(_PROT_OUT["rows"]))
+    src = {"final-pins.json": {"alma 7:16", "mosiah 2:1"}, "stan-overrides.json": {"alma 7:16"}}
+    try:
+        _PROT_OUT.update(path=None, rows=set(), paused=False)
+        assert skip_protected("alma 7:16", src) and not _PROT_OUT["rows"], "calibration: a run with no path records nothing"
+        with tempfile.TemporaryDirectory() as td:
+            _PROT_OUT["path"] = Path(td) / "p.jsonl"
+            for k in ("alma 7:16", "mosiah 2:1", "ether 3:4"):
+                assert skip_protected(k, src) == (k in set().union(*src.values())), f"calibration: the truth value at {k}"
+            with unrecorded():
+                assert skip_protected("alma 7:16", {"w9-held.txt": {"alma 7:16"}})
+            assert _PROT_OUT["rows"] == {("final-pins.json", "alma 7:16"), ("stan-overrides.json", "alma 7:16"),
+                                         ("final-pins.json", "mosiah 2:1")}, f"calibration: the rows ({_PROT_OUT['rows']})"
+            _write_protected_out()
+            assert read_protected_out(_PROT_OUT["path"]) == {"final-pins.json": ["alma 7:16", "mosiah 2:1"],
+                                                             "stan-overrides.json": ["alma 7:16"]}, "calibration: read back"
+            _PROT_OUT["path"].write_text('["planted-list", "alma 7:16"]\n', encoding="utf-8")
+            try:
+                read_protected_out(_PROT_OUT["path"])
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("calibration: a source outside the vocabulary must stop")
+    finally:
+        _PROT_OUT.clear()
+        _PROT_OUT.update(saved)
+
+
+_calibrate_protected_out()
 
 
 def _protect(source, keys):

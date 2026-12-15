@@ -227,13 +227,26 @@ def _chained(label, fn, *args):
 def _run_step(oral, script, label, extra=()):
     """one ruled publish step: the script rewrites the oral folder in place (--apply-folder); a failure stops the build with
     nothing written. script: its repo-relative path, written out in full where it is named (anchor_replay.publish_chain finds the chain by that text). The one place every subprocess step runs, so the chain's before / after
-    snapshots are taken here (step-provenance v5.1 C1, _chained)"""
+    snapshots are taken here (step-provenance v5.1 C1, _chained). C4 (group 3): the step is given --protected-out <a file
+    this call names>; the verses its protections made it skip come back there, by source, into this link's record. A step
+    that does not create the file stops the build; one that writes nothing skipped nothing"""
     def run():
-        w = subprocess.run([sys.executable, str(REPO / script), "--apply-folder", str(oral), *extra],
-                           cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
-        if w.returncode != 0:
-            print(w.stdout[-2000:], w.stderr[-3000:])
-            sys.exit(f"{label} step failed: nothing written")
+        with tempfile.TemporaryDirectory() as td_:
+            po_ = Path(td_) / "protected.jsonl"
+            w = subprocess.run([sys.executable, str(REPO / script), "--apply-folder", str(oral), *extra, "--protected-out", str(po_)],
+                               cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
+            if w.returncode != 0:
+                print(w.stdout[-2000:], w.stderr[-3000:])
+                sys.exit(f"{label} step failed: nothing written")
+            if not po_.exists():
+                sys.exit(f"step provenance (C4): the {label} step did not take --protected-out, so its skips would go "
+                         f"unrecorded - nothing written")
+            try:
+                got_ = publish_steps.read_protected_out(po_)
+            except ValueError as e:
+                sys.exit(f"step provenance (C4): the {label} step: {e} - nothing written")
+        for src_, keys_ in got_.items():
+            publish_steps._protect(src_, keys_)
         print(w.stdout.strip().splitlines()[-1])
     _chained(label, run)
 
@@ -348,7 +361,7 @@ def main():
             sys.exit("step provenance (A5 / C4, the protections scan): " + "; ".join(pbad_) + " - nothing written")
         print(f"protections scan: every verse-keyed list classified ({protections_scan.tally(ptab_)}); "
               f"{len(pinv_['reads'])} protection-file reads classified, none unresolved; every protection list tested "
-              f"only through its writer")
+              f"only through its writer, and every step's apply path through skip_protected")
     print("edition flags:", ", ".join(f"{k}={v}" for k, v in sorted(shipped.items())) or "none")
     # m185 (1): the anchor registry is replayed on every build, dry runs included; a red entry (a rule colliding with an
     # older one, or a known collision a change has moved) stops the build before anything is laid out

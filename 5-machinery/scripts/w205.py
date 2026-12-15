@@ -12,6 +12,7 @@ something else is not found."""
 import os, sys
 from collections import Counter
 from pathlib import Path
+from publish_steps import skip_protected, take_protected_out   # C4's skip writer (step provenance, group 3)
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "5-machinery/scripts"))
@@ -19,7 +20,7 @@ from w71_w222_counts import verses, line_starts  # noqa: E402
 from w222_reach import new_layout  # noqa: E402
 from w214 import al, _tree, _sub  # noqa: E402
 from w212 import NO_END  # noqa: E402
-from w211 import _skip  # noqa: E402
+from w211 import _skip_sources  # noqa: E402
 
 MODAL = {"may", "might", "should", "can", "could", "would", "mayest", "mightest", "shouldst", "shouldest", "canst",
          "couldst", "wouldst"}
@@ -105,7 +106,7 @@ def sites(S, V):
 
 def _changes(folder):
     import seam_sim as S
-    skip = _skip()
+    skip = _skip_sources()
     would, out, errors, already = {}, [], [], 0
     for key, lines, V, err in verses(folder):
         if err:
@@ -116,7 +117,7 @@ def _changes(folder):
             if o in starts:
                 already += why is None
                 continue
-            if key in skip or key in RULED_JOINED:
+            if skip_protected(key, {**skip, "RULED_JOINED": RULED_JOINED}):
                 continue
             if why is None and new_layout(lines, [o]) is None:
                 why = "held: it would cut a set expression or a word"
@@ -135,10 +136,10 @@ def _changes(folder):
 def apply_folder(folder):
     os.chdir(REPO)
     from w218 import _verses
-    held = {x.split("#")[0].strip() for x in (REPO / "5-machinery/scripts/w205-held.txt").read_text(encoding="utf-8").splitlines()}
+    held = {"w205-held.txt": {x.split("#")[0].strip() for x in (REPO / "5-machinery/scripts/w205-held.txt").read_text(encoding="utf-8").splitlines()}}
     would, _out, errors, _already = _changes(folder)
     assert not errors, errors[:3]
-    new_of = {k: v[1] for k, v in would.items() if k not in held}
+    new_of = {k: v[1] for k, v in would.items() if not skip_protected(k, held)}
     for f in sorted(Path(folder).glob("*.txt")):
         book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
         book = "words-of-mormon" if book == "wordsofmormon" else book
@@ -174,6 +175,7 @@ def main(out_path):
 
 
 if __name__ == "__main__":
+    take_protected_out()   # C4: takes '--protected-out <path>' off sys.argv before anything reads it
     if sys.argv[1] == "--apply-folder":
         print(f"break before a finite trailing purpose clause: {len(apply_folder(sys.argv[2]))} verses")
     else:

@@ -1,6 +1,6 @@
 {
  "about": "step provenance A5 / C4: every verse-keyed list in the publish chain's modules (rows), and every read of a protection file - pins, overrides, Stan's overrides, held-lines, every *held* file - by function (reads), classed by use (protections_scan.py). A new list or read stops the build until it has a row here.",
- "hash": "1c4b64dce95be3b54ffc471f74835e0b9c042b86ca0d6423a9b386fe37ada52f",
+ "hash": "ac48384d071da9a8e08b7b9a0bd09ae8ff11794e686f40d1909efdfb9d4dee52",
  "reads": {
   "a79.apply_folder a79-held.txt": {
    "class": "writer",
@@ -153,6 +153,18 @@
   "publish_steps.<module> held-lines.json": {
    "class": "writer",
    "use": "PINS, DRIFT_HELD and HELD_LINES for apply_pins / hold_drift / _restore"
+  },
+  "publish_steps._calibrate_protected_out final-pins.json": {
+   "class": "calibration fixture",
+   "use": "skip_protected's calibration: planted source names, no file read"
+  },
+  "publish_steps._calibrate_protected_out stan-overrides.json": {
+   "class": "calibration fixture",
+   "use": "skip_protected's calibration: planted source names, no file read"
+  },
+  "publish_steps._calibrate_protected_out w9-held.txt": {
+   "class": "calibration fixture",
+   "use": "skip_protected's calibration: planted source names, no file read"
   },
   "publish_steps._restore held-lines.json": {
    "class": "writer",
@@ -334,13 +346,13 @@
    "class": "writer",
    "use": "the step's apply path: w205-held.txt skipped (pins through w211._skip)"
   },
-  "w211._skip final-pins.json": {
+  "w211._skip_sources final-pins.json": {
    "class": "writer",
-   "use": "pins, overrides and Stan's overrides skipped - w211, and a79 / w205 / w208 through the import"
+   "use": "the step's apply path: pins and Stan's overrides skipped, by file, through skip_protected - w211, and a79 / w205 / w208 through the import (w211._skip, their union, is w229's)"
   },
-  "w211._skip stan-overrides.json": {
+  "w211._skip_sources stan-overrides.json": {
    "class": "writer",
-   "use": "pins, overrides and Stan's overrides skipped - w211, and a79 / w205 / w208 through the import"
+   "use": "the step's apply path: pins and Stan's overrides skipped, by file, through skip_protected - w211, and a79 / w205 / w208 through the import (w211._skip, their union, is w229's)"
   },
   "w211.apply_folder w211-held.txt": {
    "class": "writer",
@@ -366,13 +378,17 @@
    "class": "writer",
    "use": "the step's own-line holds in w212b-held.txt"
   },
-  "w212b._pins final-pins.json": {
+  "w212b._pins_sources final-pins.json": {
    "class": "writer",
-   "use": "the step's apply path: pins and Stan's overrides skipped"
+   "use": "the step's apply path: pins and Stan's overrides skipped, by file, through skip_protected"
   },
-  "w212b._pins stan-overrides.json": {
+  "w212b._pins_sources stan-overrides.json": {
    "class": "writer",
-   "use": "the step's apply path: pins and Stan's overrides skipped"
+   "use": "the step's apply path: pins and Stan's overrides skipped, by file, through skip_protected"
+  },
+  "w212b.calibrate w212b-held.txt": {
+   "class": "calibration fixture",
+   "use": "the Alma 62:28 own-line hold must be named in w212b-held.txt (an assert)"
   },
   "w214._apply_folder final-pins.json": {
    "class": "writer",
@@ -382,13 +398,13 @@
    "class": "reach-report",
    "use": "reach mode"
   },
-  "w215._skip final-pins.json": {
+  "w215._skip_sources final-pins.json": {
    "class": "writer",
-   "use": "the step's apply path: pins and Stan's overrides skipped"
+   "use": "the step's apply path: pins and Stan's overrides skipped, by file, through skip_protected"
   },
-  "w215._skip stan-overrides.json": {
+  "w215._skip_sources stan-overrides.json": {
    "class": "writer",
-   "use": "the step's apply path: pins and Stan's overrides skipped"
+   "use": "the step's apply path: pins and Stan's overrides skipped, by file, through skip_protected"
   },
   "w215.apply_folder w215-held.txt": {
    "class": "writer",
@@ -421,6 +437,10 @@
   "w222_reach.main final-pins.json": {
    "class": "reach-report",
    "use": "reach mode"
+  },
+  "w225._changes final-pins.json": {
+   "class": "writer",
+   "use": "the step's apply path: the pins (w225._pins) skipped, through skip_protected"
   },
   "w225._pins final-pins.json": {
    "class": "writer",
@@ -688,7 +708,8 @@
   },
   "w205.RULED_JOINED": {
    "class": "protection",
-   "use": "_changes: the step skips the verse, as it skips a pin"
+   "use": "_changes: the step skips the verse, as it skips a pin, through skip_protected",
+   "writer": "publish_steps.skip_protected"
   },
   "w215.MUST": {
    "class": "calibration fixture",
