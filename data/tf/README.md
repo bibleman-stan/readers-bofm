@@ -9,7 +9,11 @@ rewritten; a new build is a new version.
 
 ## Versions
 
-- **1.0** (current, stage A: parse-derived, public). Built from the live corrected parse, the lemma fold and the published edition (v5).
+- **1.1** (current, 2026-12-15; stage A, as 1.0). Rebuilt from the current corrected parse and the engine's pre-gold
+  edition: it clears 1.0's four stale verses (the where-relative fold) and carries the lines the edition has today. It has
+  no line-label feature: TF 1.1's labels (`break_source`, `s_type_engine`) live only in the gold module
+  (`data/tf-gold/<sha12>/`), rebuilt at every gold publish.
+- **1.0** (stage A: parse-derived, public). Built from the live corrected parse, the lemma fold and the published edition (v5).
   `1.0/MANIFEST.json` carries the provenance tuple: `tf_version`, `parse_version` (content-addressed), `input_commit`, `v5_hash`,
   plus the builder's hash and node / source counts.
 - **0.1** (June 2026) was removed once 1.0 was accepted: it predated the parse folds and the lemma table, and nothing read it. It stays in git history.
