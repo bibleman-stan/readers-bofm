@@ -136,7 +136,12 @@ Logged 2026-12-15, from your a85 question ("define long … 17-20 wds … about 
   sheep," (12); Alma 17:9 "and prayed much / that the Lord would grant unto them a portion of his Spirit …" (19). The
   other three: 1 Ne 15:28, Mosiah 3:17, Alma 52:13.
 - **The change:** the clause must still be long (over 14 words), and the whole line must also run past 20 words. A line
-  of 20 or fewer stays whole. Then a85 is rebuilt and re-read by atu-method, and comes back to you with its new verse list.
+  of 20 or fewer stays whole. Past 20 nothing changes: the break is still weighed, not forced. Then a85 is rebuilt and
+  re-read by atu-method, and comes back to you with its new verse list.
+- **What it leaves alone.** Verbs of saying only. The "about 15" for knowing verbs (your w321 number, which a92 uses) and
+  the "about 15" in w329 stay as they are. a95 doesn't replace either of them.
+- **Where it gets filed.** It changes a wiki-filed ruling (w121 (b)), so the wiki is framing it as a w-entry, and
+  atu-method will carry your answer into the canon. Answering here is enough; your answer goes to both.
 
 Evidence: `bom-reader-private/reviews/a85-long-2026-12-15/`.
 
