@@ -1,7 +1,7 @@
 # Pending Decisions — readers-bofm
 
 Open decisions only, each Stan's to make; ruled ones are in [`bofm-decision-log.md`](bofm-decision-log.md), the convention in [`4-process/decisions-convention.md`](4-process/decisions-convention.md).
-Next ID: **a93**.
+Next ID: **a94**.
 
 ---
 
@@ -49,4 +49,38 @@ Logged 2026-12-14. Your a88 ("a88 narrow") and w331 (a) ("keep the break (weak)"
 atu-method read the reach (2026-12-14): exactly these two verses, as expected, no review hold lifted, words identical.
 
 **Recommendation: yes.** Answer "a92 yes" or "a92 no".
+
+### a93 — Ship SEAM_W319: an opening "when …", "after …" or "where …" clause gets its own line, and the main clause starts the next (572 verses on the site)
+
+Logged 2026-12-14. Built at 64c6edd (switch off); ship test publish on main 94907ef. It carries three rulings together:
+w319 (b), w329, and your w332 (a) ("a fronted clause after 'And it came to pass that' takes its own line; fronted where
+too"). atu-method's two lenses read the whole reach, and then the change the w332 fold made: **ship, no holds**.
+
+Examples:
+- **Alma 8:8.** Now: "And it came to pass that when Alma had come to the city of Ammonihah he began to preach the word of
+  God unto them." After: "And it came to pass that when Alma had come to the city of Ammonihah / he began to preach the
+  word of God unto them."
+- **3 Ne 13:21.** Now: "For where your treasure is, there will your heart be also." After: "For where your treasure is, /
+  there will your heart be also."
+- **Mosiah 19:24.** After: "And it came to pass that after they had ended the ceremony, / that they returned to the land
+  of Nephi, rejoicing, / …"
+
+What else is in the ship:
+- **Reach (the test publish against the live site):** 572 verses change on the site (602 in the edition before your gold
+  lines). The words are identical. Mosiah 18, your test passage, does not change.
+- **Two breaks come out.** They are w296 (a) joins later in the build, not this rule: Mosiah 26:29 ("him shall ye judge
+  according to the sins which he has committed") and 3 Ne 5:22 ("he hath blessed them and prospered them according to his
+  word").
+- **Alma 7:16's hold (a90) comes off.** It was waiting on this rule, which gives the break before "the same". Now: "And
+  whosoever doeth this, / and keepeth the commandments of God from thenceforth, / the same will remember that I say unto
+  him, yea, he will remember that I have said unto him, / …" After: "And whosoever doeth this, and keepeth the commandments
+  of God from thenceforth, / the same will remember that I say unto him, / yea, he will remember that I have said unto
+  him, / …" It is the one verse whose hold lifts.
+- **Not yet reached:** Jacob 5:75 and four other verses where the parser attaches the formula's "that" to the "when"
+  clause. They stay joined until a parse fix ships. That fix is built and comes to you as its own question.
+- One check entry is rewritten in the same commit (anchor C3, which records line lengths this rule changes).
+
+Evidence: `bom-reader-private/reviews/w319-w173-2026-12-14/reach-w319-ship/`.
+
+**Recommendation: yes.** Answer "a93 yes" or "a93 no".
 
