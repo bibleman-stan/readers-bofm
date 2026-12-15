@@ -155,7 +155,7 @@ class Chain:
         self._link(label)
         self.closed = True
 
-    def record(self, hdr, band, withhold=frozenset()):
+    def record(self, hdr, band, withhold=frozenset(), seam=None):
         """the band's record (design v3 sec. 7, v5 A4 (b), v5.1 C1): the header; for each writer in order, the verses whose
         break set it changed, with the set before and after (offsets in al() units). Every replayed link must hold: the
         start sets with each writer's moves applied in order give the closed folder's sets (checked here, over every
@@ -171,8 +171,10 @@ class Chain:
                 else:
                     sets[k] = a
         assert sets == self.prev[0], "record: replay of the writers' entries does not give the closed folder"
+        seam = seam or {}
         return {"about": _ABOUT, "band": band, "header": hdr,
-                "withheld": len({k for m in self.moves for k in m} & set(withhold)),
+                "withheld": len(({k for m in self.moves for k in m} | set(seam)) & set(withhold)),
+                "seam": {k: c for k, c in sorted(seam.items()) if k not in withhold},
                 "writers": [{"writer": w, "verses": {k: [list(b) if b is not None else None, list(a) if a is not None
                                                          else None] for k, (b, a) in sorted(m.items())
                                                      if k not in withhold}}
@@ -308,14 +310,84 @@ _BOOKF = re.compile(r"\d\d-[a-z0-9_]+-2020-sb-v5\.txt")
 _HEX = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 _ABOUT = ("step provenance (4-process/design-step-provenance-v5.1-2026-12-14.md): each writer's changed verses, break "
           "sets before and after, line starts in al() units")
+# the seam_sim section's closed vocabulary (b00e07b's carrier; v3 sec. 2 as amended by v4 / v5 / v5.1)
+SEAM_VERDICTS = frozenset({
+    "skip:backtrack-set", "skip:forbid", "skip:sa-under", "skip:frame-whole", "skip:outer-frame", "skip:a73-tail",
+    "floor:side-under-3", "shut:fj-short-clause", "shut:bar-comp-fix", "shut:outer-open", "shut:outer-content",
+    "shut:outer-content2", "scored", "scored:rel-end-demoted", "whole:pressure", "whole:depth", "whole:oc-min",
+    "call:whole:pressure", "call:whole:depth", "call:no-seam", "call:review", "call:whole:threshold", "backtrack:w57d",
+    "backtrack:outer-content-frame", "backtrack:aside-refused", "held:join-default", "held:a21-neg-ceiling",
+    "released:r5-ceiling", "retry:threshold", "taken", "taken:aside-close", "dropped:split-drops"})
+KEY_NAMES = frozenset({"rank", "score", "balance", "offset", "w102:score-first", "frame-join-yield", "w124-v4-short-join",
+                       "outer-lean", "outer-content-release"})
+_UNTAGGED = re.compile(r"untagged-bar:[0-9a-f]{12}")
 
 
-def check_public(rec, withhold=frozenset()):
+class UnmappedTag(Exception):
+    """a seam bar's tag with no row in the committed tag table, or an untagged reason not on its list"""
+
+
+def public_seam(carrier_band, rows, untagged):
+    """the record's seam_sim section for one band (D3): each verse-band's input breaks, carrier entries and steps, with
+    every bar tag mapped to its public ID through the committed tag table (provenance_tags.json, C8). A tag with no row,
+    or an untagged reason whose hash is not on the committed list, raises UnmappedTag - printing only the tag's first
+    word, or the hash (v4 A3, v5 A3)"""
+    out, miss, unk = {}, set(), set()
+    for k, c in carrier_band.items():
+        gaps = []
+        for g in c["gaps"]:
+            v = g[4]
+            if v.startswith(("barred:", "undecided:")):
+                kind, tag = v.split(":", 1)
+                if not (rows.get(tag) or {}).get("id"):
+                    miss.add(tag.split()[0] if tag.split() else "(empty)")
+                    continue
+                v = f"{kind}:{rows[tag]['id']}"
+            elif v.startswith("untagged-bar:") and v.split(":", 1)[1] not in untagged:
+                unk.add(v.split(":", 1)[1])
+            gaps.append(list(g[:4]) + [v] + list(g[5:]))
+        out[k] = {"input": list(c["input"]), "gaps": gaps, "steps": c["steps"]}
+    if miss or unk:
+        raise UnmappedTag(f"tag table: {len(miss)} tag(s) with no row (first words: {sorted(miss)}); "
+                          f"{len(unk)} untagged reason(s) not on the list (hashes: {sorted(unk)})")
+    return out
+
+
+def _check_seam(seam, withhold, ids):
+    """the seam_sim section by shape (D3): verse keys; input offsets; entries [offset or None, depth, a, b, verdict
+    (, detail)] with the verdict from the closed vocabulary, a bar's public ID from the tag table, or an untagged hash;
+    a scored entry's detail only its key's numbers, the key's part names and the winning offset; steps [name, added,
+    removed (, from the base layout)] or [name, 'replace', set]"""
+    isint = lambda x: isinstance(x, int) and not isinstance(x, bool)
+    ints = lambda xs: isinstance(xs, list) and all(isint(x) for x in xs)
+    for k, c in seam.items():
+        assert _VKEY.fullmatch(k) and k not in withhold, "record: seam - a verse key, or a withheld verse"
+        assert set(c) == {"input", "gaps", "steps"} and ints(c["input"]), "record: seam - a verse-band's keys or input"
+        for g in c["gaps"]:
+            assert isinstance(g, list) and len(g) in (5, 6) and (g[0] is None or isint(g[0])) and all(isint(x) for x in g[1:4]), \
+                "record: seam - an entry's shape"
+            v = g[4]
+            ok = v in SEAM_VERDICTS or bool(_UNTAGGED.fullmatch(v)) or (
+                v.startswith(("barred:", "undecided:")) and v.split(":", 1)[1] in ids)
+            assert ok, f"record: seam - a verdict outside the vocabulary and the tag table ({v.split(':')[0]})"
+            if len(g) == 6:
+                d = g[5]
+                assert v.startswith("scored") and set(d) == {"key", "names", "won"} and set(d["names"]) <= KEY_NAMES \
+                    and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in d["key"]) \
+                    and (d["won"] is None or isint(d["won"])), "record: seam - a scored entry's detail"
+        for st in c["steps"]:
+            assert isinstance(st, list) and _WRITER.fullmatch(st[0]), "record: seam - a step's name"
+            assert (st[1] == "replace" and len(st) == 3 and ints(st[2])) or (
+                ints(st[1]) and ints(st[2]) and (len(st) == 3 or (len(st) == 4 and ints(st[3])))), "record: seam - a step"
+
+
+def check_public(rec, withhold=frozenset(), ids=frozenset()):
     """the record is a public file (atu-method 2026-12-14): it may carry writer names, verse keys, book-file names,
-    hashes, offsets and counts only - never a reason from a pin, hold or override (some carry another witness's
-    strings) - and no withheld verse (a pending retest draw). Checked by shape, every key and value. Raises
-    AssertionError."""
-    assert set(rec) == {"about", "band", "header", "withheld", "writers"}, f"record: keys {sorted(rec)}"
+    hashes, offsets, counts and the seam section's closed vocabulary and tag-table IDs only - never a reason from a pin,
+    hold or override (some carry another witness's strings), nor a bar's reason text - and no withheld verse (a pending
+    retest draw). Checked by shape, every key and value. Raises AssertionError."""
+    assert set(rec) == {"about", "band", "header", "withheld", "writers", "seam"}, f"record: keys {sorted(rec)}"
+    _check_seam(rec["seam"], withhold, ids)
     assert rec["about"] == _ABOUT and rec["band"] in ("oral", "silent"), "record: about / band"
     assert isinstance(rec["withheld"], int) and not isinstance(rec["withheld"], bool), "record: withheld is a count"
     h = rec["header"]
@@ -333,14 +405,14 @@ def check_public(rec, withhold=frozenset()):
                                         not isinstance(o, bool) for o in s)) for s in ba), "record: a set is not offsets"
 
 
-def write_records(records, folder, withhold=frozenset()):
+def write_records(records, folder, withhold=frozenset(), ids=frozenset()):
     """write each band's record as step-provenance-<band>.json into folder; returns the paths. Refuses a record that
     fails check_public, and a file over RECORD_MAX bytes."""
     import json
     Path(folder).mkdir(parents=True, exist_ok=True)
     out = []
     for rec in records:
-        check_public(rec, withhold)
+        check_public(rec, withhold, ids)
         p = Path(folder) / f"step-provenance-{rec['band']}.json"
         txt = json.dumps(rec, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n"
         assert len(txt.encode("utf-8")) < RECORD_MAX, f"record {p.name}: {len(txt):,} bytes, over {RECORD_MAX:,} (v3 sec. 6)"
@@ -480,6 +552,45 @@ def _calibrate():
                 raise AssertionError(f"calibration: carrier - {name} must be red")
             except CarrierBroken as x:
                 assert name != "no aside close (the must-find)" or "must-find" in str(x), str(x)
+        # the record's seam section (D3, C8): tags map to their public IDs; the shape check refuses reason text in a verdict,
+        # a raw tag, a detail off a scored entry, an unknown key part and a withheld verse; an unmapped tag or an unknown
+        # untagged reason stops the mapping
+        vk = f"{f.name} 1:1"
+        rows_ = {"w128 (ii) applied to a pair topic: unruled, review": {"id": "w128 (ii)"}}
+        ids_ = {"w128 (ii)"}
+        cb = {vk: {"input": [10], "steps": [["layout", [5], []]],
+                   "gaps": [[5, 0, 0, 10, "barred:w128 (ii) applied to a pair topic: unruled, review"],
+                            [7, 0, 0, 10, "scored", {"key": [1, 2.5, -1, -7], "names": ["rank", "score", "balance", "offset"],
+                                                     "won": 5}], [None, 0, 0, 10, "call:no-seam"]]}}
+        ps = public_seam(cb, rows_, set())
+        assert ps[vk]["gaps"][0][4] == "barred:w128 (ii)", f"calibration: seam section - tag mapping ({ps[vk]['gaps'][0]})"
+        _check_seam(ps, frozenset(), ids_)
+        bad = []
+        for name, plant in (("raw tag text", lambda s: s[vk]["gaps"][0].__setitem__(4, "barred:w128 (ii) applied to a pair")),
+                            ("reason text as a verdict", lambda s: s[vk]["gaps"].append([6, 0, 0, 10, "held: and the words"])),
+                            ("a detail off a scored entry",
+                             lambda s: s[vk]["gaps"][0].append({"key": [], "names": [], "won": None})),
+                            ("an unknown key part", lambda s: s[vk]["gaps"][1][5]["names"].append("why")),
+                            ("a withheld verse", None)):
+            s_ = copy.deepcopy(ps)
+            if plant is not None:
+                plant(s_)
+            try:
+                _check_seam(s_, frozenset({vk}) if plant is None else frozenset(), ids_)
+                bad.append(name)
+            except AssertionError:
+                pass
+        assert not bad, f"calibration: seam section - must refuse {bad}"
+        for name, cb_, unt in (("an unmapped tag", {vk: dict(cb[vk], gaps=[[5, 0, 0, 10, "barred:grammar FW-NEW"]])}, set()),
+                               ("an unknown untagged reason", {vk: dict(cb[vk], gaps=[[5, 0, 0, 10, "untagged-bar:0123456789ab"]])},
+                                {"ba9876543210"})):
+            try:
+                public_seam(cb_, rows_, unt)
+                raise AssertionError(f"calibration: seam section - {name} must stop the mapping")
+            except UnmappedTag as x:
+                assert "and the words" not in str(x), str(x)
+        assert public_seam({vk: dict(cb[vk], gaps=[[5, 0, 0, 10, "untagged-bar:0123456789ab"]])}, rows_,
+                           {"0123456789ab"})[vk]["gaps"][0][4] == "untagged-bar:0123456789ab", "calibration: a known untagged hash"
         # must-find: a write between w-c and w-d
         ch = Chain(d)
         ch.step("w-c", lambda: None)
