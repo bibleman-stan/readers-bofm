@@ -17104,6 +17104,20 @@
     "and Moroni, also, knowing of the prophecies of Alma, sent certain men unto him,",
     "desiring him that he should inquire of the Lord whither the armies of the Nephites should go to defend themselves against the Lamanites."
    ]
+  },
+  "alma 22:35": {
+   "reason": "SEAM_SPEECHFRAME_TREE hold (a90; atu-method's lens on a13b9bc): 'And now I, after having said this, / return again' - a short after-clause should join (w288 (c)) and no line may end on a bare 'I' (m117); the class fix is owed (held at published lines)",
+   "lines": [
+    "And now I, after having said this, return again to the account of Ammon and Aaron, Omner and Himni, and their brethren."
+   ]
+  },
+  "3nephi 10:17": {
+   "reason": "SEAM_SPEECHFRAME_TREE hold (a90): the topic-then-'they' break (w128 (i)) waits on atu-nlp-wiki's audit of that reading; released when it reports (held at published lines)",
+   "lines": [
+    "Behold, our father Jacob also testified concerning a remnant of the seed of Joseph.",
+    "And behold, are not we a remnant of the seed of Joseph?",
+    "And these things which testify of us, are they not written upon the plates of brass which our father Lehi brought out of Jerusalem?"
+   ]
   }
  }
 }
