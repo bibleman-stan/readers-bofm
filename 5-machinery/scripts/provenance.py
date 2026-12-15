@@ -210,6 +210,88 @@ def read_back(seam, starts):
     return n_rec
 
 
+def resolve(gaps):
+    """a seam's verdict (design v4 A2): the entry of the deepest call whose span strictly contains it - every entry's span
+    does - and within one depth the later entry wins. Call-level markers (offset None) are no seam's. {offset: entry}"""
+    best = {}
+    for g in gaps:
+        if g[0] is not None and (g[0] not in best or g[1] >= best[g[0]][1]):
+            best[g[0]] = g
+    return best
+
+
+class CarrierBroken(Exception):
+    """seam_sim's carrier does not account for its own kept layout"""
+
+
+def check_carrier(seam):
+    """the carrier's run checks (design v3 sec. 6, v4 A1 / A2 / A8, v5 A10), over every verse-band of provenance-seam.json:
+      - every verse-band carries its record (no layout lost its carrier on the way out of simulate());
+      - replaying its steps from its input breaks gives its kept set, and the layout step removes no input break;
+      - every break the layout added resolves to a taken verdict, and no seam the layout left whole resolves to one.
+    Then the must-finds drawn from the run (no verse named): a break taken at depth 1 or deeper whose shallower entry is
+    superseded (A2); a whole:oc-min seam (A1); a break owned by taken:aside-close (A10). Returns the counts; raises
+    CarrierBroken naming at most three verses."""
+    if (seam.get("header") or {}).get("carrier_lost"):
+        raise CarrierBroken(f"carrier: {seam['header']['carrier_lost']} verse-band(s) lost their record in simulate()")
+    car = seam.get("carrier") or {}
+    if set(car) != set(seam.get("bands") or {}):
+        raise CarrierBroken(f"carrier: bands {sorted(car)} are not the kept sets' {sorted(seam.get('bands') or {})}")
+    n, bad, deep, ocmin, aside, drops, owners, w320b = 0, {}, 0, 0, 0, 0, {}, 0
+    for band in sorted(car):
+        if set(car[band]) != set(seam["bands"][band]):
+            raise CarrierBroken(f"carrier: {band} - its verses are not the kept sets' verses")
+        for k, c in car[band].items():
+            n += 1
+            S, own = set(c["input"]), {o: "input" for o in c["input"]}
+            lay_add, base_ = set(), set()
+            for st in c["steps"]:
+                if st[1] == "replace":
+                    S, own = set(st[2]), {o: st[0] for o in st[2]}
+                    continue
+                if st[0] == "w320" and len(st) > 3:
+                    base_ = set(st[3])     # D1: the breaks w320_apply took from SEAM_W320's base layout
+                add, rm = set(st[1]), set(st[2])
+                if not rm <= S or add & S or (st[0] == "layout" and rm):
+                    bad.setdefault("a step's change does not fit the set before it", []).append(f"{band} {k}")
+                S = (S - rm) | add
+                for o in rm:
+                    own.pop(o, None)
+                for o in add:
+                    own[o] = st[0]
+                if st[0] == "layout":
+                    lay_add = add
+            if S != set(seam["bands"][band][k]):
+                bad.setdefault("the replay is not the kept set", []).append(f"{band} {k}")
+            res = resolve(c["gaps"])
+            for o in lay_add:
+                if not (o in res and res[o][4].startswith("taken")):
+                    bad.setdefault("a layout break whose verdict is not taken", []).append(f"{band} {k}")
+            for o, g in res.items():
+                if g[4].startswith("taken") and o not in lay_add:
+                    bad.setdefault("a taken verdict on a seam the layout left whole", []).append(f"{band} {k}")
+                if g[4] == "taken" and g[1] >= 1 and any(h[0] == o and h[1] < g[1] for h in c["gaps"]):
+                    deep += 1
+                if g[4] == "whole:oc-min":
+                    ocmin += 1
+            for o in S:
+                w = own.get(o)
+                if w == "layout" and res[o][4] == "taken:aside-close":
+                    aside += 1
+                if w == "w320" and o in base_:
+                    w320b += 1
+                owners[w] = owners.get(w, 0) + 1
+            drops += sum(1 for g in c["gaps"] if g[4] == "dropped:split-drops")
+    if bad:
+        raise CarrierBroken("carrier: " + "; ".join(f"{why} ({len(ks)}: {', '.join(ks[:3])})" for why, ks in sorted(bad.items())))
+    for what, got in (("a deeper call's taken break superseding its parent's entry (A2)", deep),
+                      ("a whole:oc-min seam (A1)", ocmin), ("a break owned by taken:aside-close (A10)", aside)):
+        if not got:
+            raise CarrierBroken(f"carrier: must-find from the run - {what}: none found")
+    return {"verse_bands": n, "deep_taken": deep, "oc_min_seams": ocmin, "aside_close": aside, "split_drops": drops,
+            "w320_from_base": w320b, "owners": dict(sorted(owners.items(), key=lambda x: -x[1]))}
+
+
 RECORD_DIR = "data/provenance"
 RECORD_MAX = 30_000_000   # bytes per record file (design v3 sec. 6, must-not size)
 
@@ -370,6 +452,34 @@ def _calibrate():
                 raise AssertionError(f"calibration: A7 - {name} must be red")
             except ReadBackMismatch:
                 pass
+        # the carrier (A1 / A2 / A10): line 1 [0, 10) takes 5; line 2 [10, 30) takes 25 at depth 0, its left part takes 20
+        # at depth 1 (superseding the parent's scored entry), an aside close at 22 inside [20, 25), and its right part is
+        # an oc-min literal with a seam at 27
+        gp = [[5, 0, 0, 10, "taken"], [20, 0, 10, 30, "scored", {}], [25, 0, 10, 30, "taken"], [20, 1, 10, 25, "taken"],
+              [27, 1, 25, 30, "whole:oc-min"], [22, 2, 20, 25, "whole:pressure"], [22, 2, 20, 25, "taken:aside-close"],
+              [None, 2, 20, 25, "call:whole:pressure"]]
+        cg = {"header": {"iterations": 1, "carrier_lost": 0}, "bands": {"oral": {"k": [5, 10, 20, 22, 25]}},
+              "carrier": {"oral": {"k": {"input": [10], "gaps": gp, "steps": [["layout", [5, 20, 22, 25], []]]}}}}
+        r_ = resolve(gp)
+        assert r_[20][4] == "taken" and r_[20][1] == 1 and r_[22][4] == "taken:aside-close" and None not in r_, \
+            f"calibration: A2 - the deepest entry, the later at one depth ({r_})"
+        cc = check_carrier(cg)
+        assert cc["deep_taken"] == 1 and cc["oc_min_seams"] == 1 and cc["aside_close"] == 1, f"calibration: carrier ({cc})"
+        for name, plant in (("a kept set the replay does not give", lambda s: s["bands"]["oral"]["k"].append(27)),
+                            ("a layout break whose verdict is not taken",
+                             lambda s: s["carrier"]["oral"]["k"]["gaps"].append([25, 0, 10, 30, "scored", {}])),
+                            ("a lost carrier", lambda s: s["header"].__setitem__("carrier_lost", 1)),
+                            ("a taken verdict on a seam left whole",
+                             lambda s: s["carrier"]["oral"]["k"]["gaps"].append([27, 2, 25, 30, "taken"])),
+                            ("no aside close (the must-find)",
+                             lambda s: s["carrier"]["oral"]["k"]["gaps"][6].__setitem__(4, "taken"))):
+            s_ = copy.deepcopy(cg)
+            plant(s_)
+            try:
+                check_carrier(s_)
+                raise AssertionError(f"calibration: carrier - {name} must be red")
+            except CarrierBroken as x:
+                assert name != "no aside close (the must-find)" or "must-find" in str(x), str(x)
         # must-find: a write between w-c and w-d
         ch = Chain(d)
         ch.step("w-c", lambda: None)

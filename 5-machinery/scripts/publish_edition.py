@@ -346,6 +346,19 @@ def main():
         except provenance.ReadBackMismatch as e:
             sys.exit(f"step provenance (A7 read-back): {e} - nothing written")
         print(f"provenance A7: seam_sim's kept sets equal its band files ({n_:,} verse-bands, oral and silent)")
+        # the carrier (v3 sec. 2 / 6, v4 A1 / A2 / A8, v5 A10, D1 / D2): every verse-band's record replays to its kept set,
+        # every break the layout took resolves to a taken verdict, and the must-finds hold on this run
+        try:
+            cc_ = provenance.check_carrier(seam_)
+            if shipped.get("SEAM_W320") == "1" and not cc_["w320_from_base"]:
+                raise provenance.CarrierBroken("carrier: must-find from the run - a break w320_apply took from SEAM_W320's "
+                                               "base layout, owned by the w320 pass (D1): none found")
+        except provenance.CarrierBroken as e:
+            sys.exit(f"step provenance (the seam_sim carrier): {e} - nothing written")
+        print(f"provenance carrier: every verse-band replays; taken at depth 1+ over a parent {cc_['deep_taken']:,}, "
+              f"oc-min seams {cc_['oc_min_seams']:,}, aside closes {cc_['aside_close']}, split drops {cc_['split_drops']}, "
+              f"w320 from its base layout {cc_['w320_from_base']}; final breaks by owner: "
+              + ", ".join(f"{k} {v:,}" for k, v in cc_["owners"].items()))
         print("pinned:", ", ".join(_chained("apply_pins", apply_pins, oral)) or "none")
         # --release-holds <out> (dry run only): leave the switch-gate and UD-fold holds off and keep the result for comparison
         release = sys.argv[sys.argv.index("--release-holds") + 1] if "--release-holds" in sys.argv else None
