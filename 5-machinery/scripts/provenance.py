@@ -155,10 +155,12 @@ class Chain:
         self._link(label)
         self.closed = True
 
-    def record(self, hdr, band):
+    def record(self, hdr, band, withhold=frozenset()):
         """the band's record (design v3 sec. 7, v5 A4 (b), v5.1 C1): the header; for each writer in order, the verses whose
         break set it changed, with the set before and after (offsets in al() units). Every replayed link must hold: the
-        start sets with each writer's moves applied in order give the closed folder's sets (checked here)."""
+        start sets with each writer's moves applied in order give the closed folder's sets (checked here, over every
+        verse). Then the verses in `withhold` - the pending retest draws (w304 (2)(a), atu-method 2026-12-14) - leave the
+        record: their layouts stay off every public file until the draw is done; only their count is kept."""
         assert self.closed, "record: the chain is not closed"
         sets = dict(self.start_sets)
         for m in self.moves:
@@ -169,11 +171,11 @@ class Chain:
                 else:
                     sets[k] = a
         assert sets == self.prev[0], "record: replay of the writers' entries does not give the closed folder"
-        return {"about": "step provenance (4-process/design-step-provenance-v5.1-2026-12-14.md): each writer's changed "
-                         "verses, break sets before and after, line starts in al() units",
-                "band": band, "header": hdr,
+        return {"about": _ABOUT, "band": band, "header": hdr,
+                "withheld": len({k for m in self.moves for k in m} & set(withhold)),
                 "writers": [{"writer": w, "verses": {k: [list(b) if b is not None else None, list(a) if a is not None
-                                                         else None] for k, (b, a) in sorted(m.items())}}
+                                                         else None] for k, (b, a) in sorted(m.items())
+                                                     if k not in withhold}}
                             for (w, _v, _f), m in zip(self.links, self.moves)]}
 
     def summary(self):
@@ -191,13 +193,45 @@ def header_hash(hdr):
     return hashlib.sha256(json.dumps(hdr, sort_keys=True).encode("utf-8")).hexdigest()
 
 
-def write_records(records, folder):
-    """write each band's record as step-provenance-<band>.json into folder; returns the paths. Refuses a file over
-    RECORD_MAX bytes."""
+_WRITER = re.compile(r"[a-z0-9][a-z0-9_-]{0,39}")
+_VKEY = re.compile(r"\d\d-[a-z0-9_]+-2020-sb-v5\.txt \d+:\d+")
+_BOOKF = re.compile(r"\d\d-[a-z0-9_]+-2020-sb-v5\.txt")
+_HEX = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
+_ABOUT = ("step provenance (4-process/design-step-provenance-v5.1-2026-12-14.md): each writer's changed verses, break "
+          "sets before and after, line starts in al() units")
+
+
+def check_public(rec, withhold=frozenset()):
+    """the record is a public file (atu-method 2026-12-14): it may carry writer names, verse keys, book-file names,
+    hashes, offsets and counts only - never a reason from a pin, hold or override (some carry another witness's
+    strings) - and no withheld verse (a pending retest draw). Checked by shape, every key and value. Raises
+    AssertionError."""
+    assert set(rec) == {"about", "band", "header", "withheld", "writers"}, f"record: keys {sorted(rec)}"
+    assert rec["about"] == _ABOUT and rec["band"] in ("oral", "silent"), "record: about / band"
+    assert isinstance(rec["withheld"], int) and not isinstance(rec["withheld"], bool), "record: withheld is a count"
+    h = rec["header"]
+    assert set(h) == {"build_commit", "v4_assembled_sha256", "dry", "read"}, f"record: header keys {sorted(h)}"
+    assert _HEX.fullmatch(h["build_commit"]) and _HEX.fullmatch(h["v4_assembled_sha256"]), "record: header hashes"
+    assert isinstance(h["dry"], bool), "record: header dry"
+    assert all(_BOOKF.fullmatch(k) and _HEX.fullmatch(v) for k, v in h["read"].items()), "record: header read"
+    for w in rec["writers"]:
+        assert set(w) == {"writer", "verses"} and _WRITER.fullmatch(w["writer"]), \
+            f"record: a writer entry is not a name and its verses ({len(str(w.get('writer')))} chars)"
+        for k, ba in w["verses"].items():
+            assert _VKEY.fullmatch(k), "record: a verse key is not '<book file> c:v'"
+            assert k not in withhold, "record: a withheld verse (pending retest draw) has an entry"
+            assert len(ba) == 2 and all(s is None or (isinstance(s, list) and all(isinstance(o, int) and
+                                        not isinstance(o, bool) for o in s)) for s in ba), "record: a set is not offsets"
+
+
+def write_records(records, folder, withhold=frozenset()):
+    """write each band's record as step-provenance-<band>.json into folder; returns the paths. Refuses a record that
+    fails check_public, and a file over RECORD_MAX bytes."""
     import json
     Path(folder).mkdir(parents=True, exist_ok=True)
     out = []
     for rec in records:
+        check_public(rec, withhold)
         p = Path(folder) / f"step-provenance-{rec['band']}.json"
         txt = json.dumps(rec, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n"
         assert len(txt.encode("utf-8")) < RECORD_MAX, f"record {p.name}: {len(txt):,} bytes, over {RECORD_MAX:,} (v3 sec. 6)"
@@ -235,14 +269,43 @@ def _calibrate():
         ch.close()
         # the record: the covered write's entry carries the set before and after; it replays to the closed folder; the
         # staged pair passes L1's check, and a missing band file or a different header is refused
-        hdr = {"build_commit": "abc123", "dry": True}
+        hdr = {"build_commit": "a" * 40, "v4_assembled_sha256": "b" * 64, "dry": True, "read": dict(ch.start_hashes)}
         rec = ch.record(hdr, "oral")
         e = rec["writers"][0]["verses"][f"{f.name} 1:1"]
         assert rec["writers"][0]["writer"] == "w-a" and e[0] != e[1] and len(e[1]) == len(e[0]) - 1 \
-            and rec["writers"][1]["verses"] == {}, f"calibration: record - the writer's entry ({rec['writers']})"
+            and rec["writers"][1]["verses"] == {} and rec["withheld"] == 0, \
+            f"calibration: record - the writer's entry ({rec['writers']})"
+        # a pending retest draw leaves the record (only its count stays), and a record that still names it is refused
+        wk = frozenset({f"{f.name} 1:1"})
+        rw = ch.record(hdr, "oral", withhold=wk)
+        assert rw["withheld"] == 1 and all(f"{f.name} 1:1" not in w["verses"] for w in rw["writers"]), \
+            f"calibration: withhold - a pending draw must leave the record ({rw['writers']})"
+        # public shape: reason text as a writer name, an extra key, a string in a set, a non-verse key - each refused
+        import copy
+        bad = []
+        for name, plant in (("withheld verse", None),
+                            ("reason as writer", lambda r: r["writers"][0].update(writer="held: the other witness breaks here")),
+                            ("extra reason key", lambda r: r["writers"][0].update(reason="pin ruling")),
+                            ("string in a set", lambda r: r["writers"][0]["verses"][f"{f.name} 1:1"].__setitem__(1, ["x"])),
+                            ("reason as verse key", lambda r: r["writers"][0]["verses"].update({"see Skousen 1:1": [None, []]}))):
+            r = copy.deepcopy(rec)
+            if plant is not None:
+                plant(r)
+            try:
+                check_public(r, wk if plant is None else frozenset())
+                bad.append(name)
+            except AssertionError:
+                pass
+        assert not bad, f"calibration: public shape - must refuse {bad}"
+        check_public(rec)
         sil = Chain(d)
         sil.close()
         out = Path(td) / "_staged"
+        try:
+            write_records([rec], Path(td) / "_refused", withhold=wk)
+            raise AssertionError("calibration: write_records - a record naming a withheld verse must be refused")
+        except AssertionError as x:
+            assert "withheld" in str(x), str(x)
         write_records([rec, sil.record(hdr, "silent")], out)
         check_staged(out, ("oral", "silent"), hdr)
         try:
