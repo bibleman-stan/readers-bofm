@@ -438,8 +438,20 @@ def main():
         print(f"provenance header: build {hd_['build_commit'][:12]}, v4-assembled {hd_['v4_assembled_sha256'][:12]}, "
               f"dry {hd_['dry']}, {len(hd_['read'])} files read")
         # the record, one file per band (design v3 sec. 7): written in td, kept on a dry run with --keep, staged on a real one
+        # a pending retest draw's layouts stay off the public record (w304 (2)(a), atu-method 2026-12-14): the same draws
+        # gold_layer.build keeps at the site's line, read from gold.json's held reasons only; the log gives the count
+        draws_ = set()
+        for e_ in gold_layer.latest(gold_layer.load()).values():
+            for ref_, why_ in (e_.get("held") or {}).items():
+                if gold_layer.pending_draw(why_):
+                    f_, cv_ = gold_layer.book_file(oral, ref_)
+                    draws_.add(f"{f_.name} {cv_}")
+        draws_ = frozenset(draws_)
         rec_dir = Path(td) / "provenance"
-        rec_paths = provenance.write_records([_CHAIN[0].record(hd_, "oral"), silent_chain.record(hd_, "silent")], rec_dir)
+        recs_ = [_CHAIN[0].record(hd_, "oral", draws_), silent_chain.record(hd_, "silent", draws_)]
+        print(f"provenance record: {len(draws_)} pending retest draws withheld; entries dropped: "
+              + ", ".join(f"{r['band']} {r['withheld']}" for r in recs_))
+        rec_paths = provenance.write_records(recs_, rec_dir, draws_)
         print("provenance record: " + ", ".join(f"{p.name} {p.stat().st_size:,} bytes" for p in rec_paths))
         if "--keep" in sys.argv:
             kp = Path(sys.argv[sys.argv.index("--keep") + 1]) / "provenance"
