@@ -102,7 +102,9 @@ def tally(table):
 # scan cannot resolve to a literal (an f-string, a glob, a concatenation naming a held / pins / overrides file) stops every
 # build until DYNAMIC_READS says what it reads.
 READ_CLASSES = ("writer", "reach-report", "output", "calibration fixture")
-_PFILE = re.compile(r"[A-Za-z0-9_.-]*(?:held[A-Za-z0-9_.-]*|final-pins|overrides|released[A-Za-z0-9_.-]*|gold)\.(?:txt|json)")
+# "gold" only as a whole name part (gold.json, x-gold.json): "pregold" names the engine's edition, which protects nothing
+_PFILE = re.compile(r"(?:[A-Za-z0-9_.-]*(?:held[A-Za-z0-9_.-]*|final-pins|overrides|released[A-Za-z0-9_.-]*)"
+                    r"|(?:[A-Za-z0-9_.-]*[-_.])?gold)\.(?:txt|json)")
 _QUOTED = re.compile(r"""(?<![A-Za-z0-9_])[rRbB]?(["'])([^"'\n]*)\1""")
 _NAMEWORD = re.compile(r"held|pins|overrides|released|gold")
 # edition-flags.json's "holds" (atu-method 2026-12-15): a function that names edition-flags.json and indexes "holds" reads a
@@ -459,6 +461,10 @@ def _calibrate():
         t["hash"] = table_hash(t["rows"])
         assert any(want in b for b in check(inv, t)), f"calibration: check must name the {name} entry"
     assert any("hash" in b for b in check(inv, {"rows": rows, "hash": "0" * 64})), "calibration: a stale hash must be named"
+    # (planted .txt names: the gold wall keeps the real gold file's name out of this module)
+    assert _files_in('p = "a/gold.txt"') == {"gold.txt"} and _files_in('"a/x-gold.txt"') == {"x-gold.txt"}, \
+        "calibration: a gold file is a protection file"
+    assert not _files_in('T = "x/planted-pregold.txt"'), "calibration: pregold is no gold file"
     # part two: a literal read, a module constant used in a function, a constant imported from another module, and an
     # f-string read the scan must refuse to resolve
     import tempfile

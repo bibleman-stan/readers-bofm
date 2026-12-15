@@ -16,7 +16,7 @@
   mismatch; base 1.1's atu ids are not 1.0's). Loaded only explicitly, e.g.
      Fabric(locations=locations("data/tf-gold/<sha12>"), modules=[""]).load("gold_line gold_held break_source")
   - never by build_tf.py, tf_calibration.py or anything on the engine side (gold_wall rule 1: "tf-gold", "gold_line").
-Line labels come from tf_labels.py's engine table (data/tf-build/engine-labels-pregold.json; pre-gold, never public by
+Line labels come from tf_labels.py's engine table (data/engine-labels/pregold.json; pre-gold, never public by
 itself). overlay_labels() is the only writer of public label values (atu-method's wall ruling 2026-12-15 (b)-(d)).
 """
 import hashlib, json, re, subprocess, sys, tempfile
@@ -187,7 +187,7 @@ def _labels(api, vn, L):
 TABLE_READERS = {"5-machinery/scripts/tf_labels.py", "5-machinery/scripts/tf_gold_feature.py", tl.TABLE_REL}
 READER_SUFFIX = {".py", ".pyw", ".js", ".mjs", ".html", ".htm", ".json", ".tf", ".ps1", ".sh", ".bat", ".cmd", ".yml",
                  ".yaml", ".toml", ".cfg", ".ini", ".txt", ".css", ".ipynb"}
-READER_PAT = re.compile(r"engine-labels-pregold|tf-build")
+READER_PAT = re.compile(r"engine-labels")
 
 
 def other_readers(root=REPO, files=None):
@@ -216,7 +216,7 @@ def readers_calibrate():
     with tempfile.TemporaryDirectory() as td:
         t = Path(td)
         plant = {"5-machinery/scripts/planted_reader.py": f'p = "{tl.TABLE_REL}"\n',
-                 "data/tf/9.9/MANIFEST.json": '{"from": "data/tf-build/"}\n',
+                 "data/tf/9.9/MANIFEST.json": '{"from": "data/engine-labels/"}\n',
                  "5-machinery/scripts/tf_labels.py": f'TABLE = "{tl.TABLE_REL}"\n',
                  "5-machinery/scripts/tf_gold_feature.py": f'TABLE = "{tl.TABLE_REL}"\n',
                  "Open-Work.md": f"the table at {tl.TABLE_REL}\n", "5-machinery/scripts/other.py": "x = 1\n"}
@@ -262,6 +262,12 @@ def overlay_labels(table, L):
     assert not [v for v, ls in pub.items() if v.rsplit(":", 1)[0] in chapters and any(l == "engine" for _, l, _ in ls)], \
         "overlay: an engine label in a frozen gold chapter"
     n_eng = sum(1 for _, lab, _ in vals if lab == "engine")
+    # the counts reconcile (atu-method 2026-12-15 (1)): the engine labels the overlay turns to `other` are exactly the
+    # pre-overlay engine labels inside the frozen chapters - tf_labels' printed engine count minus this module's
+    pre_eng = sum(1 for ls in table["labels"].values() for _, lab, _ in ls if lab == "engine")
+    in_ch = sum(1 for v, ls in table["labels"].items() if v.rsplit(":", 1)[0] in chapters for _, lab, _ in ls
+                if lab == "engine")
+    assert pre_eng - n_eng == in_ch, f"overlay: engine {pre_eng} before, {n_eng} after, but {in_ch} in the frozen chapters"
     block = {"label_features": ["break_source", "s_type_engine"],
              "label_values": {"break_source": ["engine", "other"],
                               "s_type_engine": "(M88\\+S-c|S-[a-z])(\\+S-[a-z])*, on engine only"},
@@ -290,7 +296,7 @@ def label_calibrate():
     assert pub["synthbook 1:1"] == [[5, "other", ""]], "must-find: a gold-laid verse's label is other"
     assert pub["synthbook 2:1"] == [[4, "other", ""]], "must-find: a pending draw's label is other"
     assert pub["synthbook 3:1"] == [[6, "engine", "S-a"]], "must-not: a verse outside gold keeps its engine label"
-    assert block["label_counts"] == {"engine": 1, "other": 2}
+    assert block["label_counts"] == {"engine": 1, "other": 2}, "the counts: 3 engine before, 2 in frozen chapters, 1 after"
 
 
 def parse_tf(path):

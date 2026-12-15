@@ -1,6 +1,6 @@
 {
  "about": "step provenance A5 / C4: every verse-keyed list in the publish chain's modules (rows), and every read of a protection file - pins, overrides, Stan's overrides, held-lines, every *held* file - by function (reads), classed by use (protections_scan.py). A new list or read stops the build until it has a row here.",
- "hash": "f94cc65375b68f523d4518c1b6f9b6dfb61b0bc9aa0b53bc97a4fad564dcdbb8",
+ "hash": "aebe6e8929562c7b90542b89727437534f7cb92660bc699117fcd2e78b8778ad",
  "reads": {
   "a79.apply_folder a79-held.txt": {
    "class": "writer",
@@ -141,6 +141,10 @@
   "publish_edition.main held-lines.json": {
    "class": "output",
    "use": "--store-holds (dry runs only) writes held-lines.json"
+  },
+  "publish_edition.main review-held.txt": {
+   "class": "reach-report",
+   "use": "copied with the raw seam_sim run for tf_labels.py (TF 1.1's engine table); the hold itself is applied by hold_drift"
   },
   "publish_steps.<module> drift-held.json": {
    "class": "writer",
@@ -341,6 +345,74 @@
   "skousen_column.main overrides.json": {
    "class": "reach-report",
    "use": "a private comparison column (a report)"
+  },
+  "tf_labels.build final-pins.json": {
+   "class": "reach-report",
+   "use": "TF 1.1's engine table: a verse on this list is curated, so its line starts are labelled `other`; reads only, changes no line"
+  },
+  "tf_labels.build m140-released.txt": {
+   "class": "reach-report",
+   "use": "TF 1.1's engine table: a verse on this list is curated, so its line starts are labelled `other`; reads only, changes no line"
+  },
+  "tf_labels.curated_sources chain3-held.txt": {
+   "class": "reach-report",
+   "use": "TF 1.1's engine table: a verse on this list is curated, so its line starts are labelled `other`; reads only, changes no line"
+  },
+  "tf_labels.curated_sources drift-held.json": {
+   "class": "reach-report",
+   "use": "TF 1.1's engine table: a verse on this list is curated, so its line starts are labelled `other`; reads only, changes no line"
+  },
+  "tf_labels.curated_sources edition-flags.json": {
+   "class": "reach-report",
+   "use": "TF 1.1's engine table: a verse on this list is curated, so its line starts are labelled `other`; reads only, changes no line"
+  },
+  "tf_labels.curated_sources final-pins.json": {
+   "class": "reach-report",
+   "use": "TF 1.1's engine table: a verse on this list is curated, so its line starts are labelled `other`; reads only, changes no line"
+  },
+  "tf_labels.curated_sources fold-held.txt": {
+   "class": "reach-report",
+   "use": "TF 1.1's engine table: a verse on this list is curated, so its line starts are labelled `other`; reads only, changes no line"
+  },
+  "tf_labels.curated_sources held-lines.json": {
+   "class": "reach-report",
+   "use": "TF 1.1's engine table: a verse on this list is curated, so its line starts are labelled `other`; reads only, changes no line"
+  },
+  "tf_labels.curated_sources motref-held.txt": {
+   "class": "reach-report",
+   "use": "TF 1.1's engine table: a verse on this list is curated, so its line starts are labelled `other`; reads only, changes no line"
+  },
+  "tf_labels.curated_sources overrides.json": {
+   "class": "reach-report",
+   "use": "TF 1.1's engine table: a verse on this list is curated, so its line starts are labelled `other`; reads only, changes no line"
+  },
+  "tf_labels.curated_sources regen-held.txt": {
+   "class": "reach-report",
+   "use": "TF 1.1's engine table: a verse on this list is curated, so its line starts are labelled `other`; reads only, changes no line"
+  },
+  "tf_labels.curated_sources review-held.txt": {
+   "class": "reach-report",
+   "use": "TF 1.1's engine table: a verse on this list is curated, so its line starts are labelled `other`; reads only, changes no line"
+  },
+  "tf_labels.curated_sources stan-overrides.json": {
+   "class": "reach-report",
+   "use": "TF 1.1's engine table: a verse on this list is curated, so its line starts are labelled `other`; reads only, changes no line"
+  },
+  "tf_labels.curated_sources switch-gate-held.txt": {
+   "class": "reach-report",
+   "use": "TF 1.1's engine table: a verse on this list is curated, so its line starts are labelled `other`; reads only, changes no line"
+  },
+  "tf_labels.curated_sources ud-fold-held.txt": {
+   "class": "reach-report",
+   "use": "TF 1.1's engine table: a verse on this list is curated, so its line starts are labelled `other`; reads only, changes no line"
+  },
+  "tf_labels.curated_sources undo-held.txt": {
+   "class": "reach-report",
+   "use": "TF 1.1's engine table: a verse on this list is curated, so its line starts are labelled `other`; reads only, changes no line"
+  },
+  "tf_labels.curated_sources w254-held.txt": {
+   "class": "reach-report",
+   "use": "TF 1.1's engine table: a verse on this list is curated, so its line starts are labelled `other`; reads only, changes no line"
   },
   "w205.apply_folder w205-held.txt": {
    "class": "writer",
