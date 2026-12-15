@@ -1,0 +1,250 @@
+{
+ "about": "step provenance A5 / C4: every verse-keyed list in the publish chain's modules, classed by use (protections_scan.py). A new list stops the build until it has a row here.",
+ "hash": "c4dffc0494879af113eef1df3af005e34446b8e365695e1798499bd13345d230",
+ "rows": {
+  "matrix_pass.MUST_BREAK": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "matrix_pass.MUST_NOT": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "matrix_pass.MUST_NOT_GROUNDING": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "publish_edition.DRIFT_HELD": {
+   "class": "protection",
+   "use": "the same object, imported from publish_steps"
+  },
+  "publish_steps.DRIFT_HELD": {
+   "class": "protection",
+   "use": "hold_drift: drift-held.json's verses keep their published lines"
+  },
+  "register_spans.CAL": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_probe.ANCHORS": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.A19_JOINS": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.A19_REASON": {
+   "class": "review",
+   "use": "anchor_report only: the a19 reason joins out under M119"
+  },
+  "seam_sim.A21_NEG_FINDS": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.A21_NEG_NOTS": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.A21_NEG_RULED_NOTS": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.ANCHORS_SPLIT": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.BP_HELD": {
+   "class": "protection",
+   "use": "_bp: the bare-pronoun rule is off for the verse"
+  },
+  "seam_sim.BP_HELD_NO_G7": {
+   "class": "protection",
+   "use": "_bp: the same, unless SEAM_G7 releases the verse (G7_RESOLVES)"
+  },
+  "seam_sim.DASH_HELD": {
+   "class": "protection",
+   "use": "sp_split: no split at a dash for the verse; publish_steps._dash_held reads it too"
+  },
+  "seam_sim.FRAME_FUTURE_HELD": {
+   "class": "protection",
+   "use": "_future_on: the future-frame reading is off for the verse-band"
+  },
+  "seam_sim.G7_RESOLVES": {
+   "class": "release",
+   "use": "takes a verse back out of BP_HELD_NO_G7 when SEAM_G7 is on"
+  },
+  "seam_sim.GUARD_BAR_MUST_NOT": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.GUARD_EVEN_MUST_NOT": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.GUARD_MUST_FIND": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.GUARD_NO_CAND_MUST_NOT": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.GUARD_RANGE_MUST_FIND": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.GUARD_TRAIL_MUST_FIND": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.GUARD_VETO_FIXTURES": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.INSOMUCH_HELD": {
+   "class": "protection",
+   "use": "score: the insomuch / compound split is off for the verse-band"
+  },
+  "seam_sim.L39_HELD": {
+   "class": "protection",
+   "use": "extra_seams: the l39 seams are off for the verse"
+  },
+  "seam_sim.M119_HELD": {
+   "class": "protection",
+   "use": "_simulate_fj: m119 is off for the verse-band"
+  },
+  "seam_sim.MUST_JOIN": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.MUST_NOT": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.NAMED_ROWS": {
+   "class": "review",
+   "use": "seam_sim_chapter.py's chapter sheet: unruled seams shown for step 3"
+  },
+  "seam_sim.PAIR_HELD": {
+   "class": "protection",
+   "use": "_grammar_bar: the pair bar is off for the verse"
+  },
+  "seam_sim.SHARED_HELD": {
+   "class": "protection",
+   "use": "_grammar_bar: the shared-object bar is off for the verse"
+  },
+  "seam_sim.SPEECH_ADJ_HELD": {
+   "class": "protection",
+   "use": "_adverbial_unit: the speech-adjunct unit is off for the verse"
+  },
+  "seam_sim.SPEECH_ADJ_HELD_BAND": {
+   "class": "protection",
+   "use": "_adverbial_unit: the same, for the band it names"
+  },
+  "seam_sim.STAN_OV_VERSES": {
+   "class": "protection",
+   "use": "file-built (stan-overrides.json): Stan's lines replace the layout; the post-layout steps skip"
+  },
+  "seam_sim.V2_HELD": {
+   "class": "protection",
+   "use": "pair_join / _pair_guards / _m107_site: no pair join or m107 split for the verse"
+  },
+  "seam_sim.W108B_LICENSED": {
+   "class": "review",
+   "use": "main: a verse exempt from the W108B review list"
+  },
+  "seam_sim.W108B_REVIEW_NAMED": {
+   "class": "verdict literal",
+   "use": "w108_bar: the verse's w108 bar reads named for review; main's review list too"
+  },
+  "seam_sim.W135_BELOW_NOTS": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.W141_ANCHORS": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.W147_EXTENT_REVIEW": {
+   "class": "verdict literal",
+   "use": "even_reading / extra_seams: the (verse, particle) is an extent / result - review, no S-c"
+  },
+  "seam_sim.W147_PARTICLE_S_C": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.W147_RANGE_NO_S_C": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.W149_CLAUSE_FINAL": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.W149_MOSIAH_TRIAL": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.W155_SIMILES": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.W163_FLAGGED": {
+   "class": "review",
+   "use": "a calibration assertion and the w163-released.txt report"
+  },
+  "seam_sim.W163_SIMILES": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.W319_CASES": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.W319_CASE_KIND": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.W87B_MUST_NOT": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.W87B_RISING": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim.W93_BOUND": {
+   "class": "verdict literal",
+   "use": "noun_appos_kind: the (verse, noun) reads bound"
+  },
+  "seam_sim.W96_NONRESTRICTIVE": {
+   "class": "verdict literal",
+   "use": "w96_clause / noun_appos_kind: the (verse, lemma) reads non-restrictive; grows by a module-level .add"
+  },
+  "seam_sim.WATCH": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "seam_sim._LISTED": {
+   "class": "verdict literal",
+   "use": "_listed_quote: direct-quotes-listed.txt's quote openings read as direct quotes"
+  },
+  "w205.RULED_JOINED": {
+   "class": "protection",
+   "use": "_changes: the step skips the verse, as it skips a pin"
+  },
+  "w215.MUST": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "w215.UNIT": {
+   "class": "calibration fixture",
+   "use": "read by a calibration or an anchor report only"
+  },
+  "w238.GATED": {
+   "class": "verdict literal",
+   "use": "apply_folder: the step acts only on these verses, each with the phrase it must contain"
+  }
+ }
+}

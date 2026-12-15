@@ -328,6 +328,22 @@ def main():
         print(f"environment switches set (dry run only): {', '.join(bad_)}")
     print(f"env guard: {len(mods_)} modules scanned, {len(names_)} names read, none set outside the shipped flags"
           if not bad_ else f"env guard: {len(mods_)} modules scanned, {len(names_)} names read")
+    # the protections scan (step provenance A5 / C4): every verse-keyed list in the chain's modules, read at run time in a
+    # process of its own (seam_sim runs as __main__, so importing the chain inside it would load a second seam_sim), against
+    # the committed table protections.json (asserted by hash). A list with no row, a row the scan no longer finds, or a
+    # class outside the five stops every build, dry runs included
+    with tempfile.TemporaryDirectory() as ptd_:
+        inv_p_ = Path(ptd_) / "protections-inventory.json"
+        ps_ = subprocess.run([sys.executable, "-B", str(REPO / "5-machinery/scripts/protections_scan.py"), "--inventory", str(inv_p_)],
+                             cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
+        if ps_.returncode != 0:
+            print(ps_.stdout[-2000:], ps_.stderr[-3000:])
+            sys.exit("protections scan failed (calibration or import): nothing written")
+        import protections_scan
+        pbad_ = protections_scan.check(json.loads(inv_p_.read_text(encoding="utf-8")), protections_scan.load_table())
+        if pbad_:
+            sys.exit("step provenance (A5 / C4, the protections scan): " + "; ".join(pbad_) + " - nothing written")
+        print(f"protections scan: every verse-keyed list classified ({protections_scan.tally(protections_scan.load_table())})")
     print("edition flags:", ", ".join(f"{k}={v}" for k, v in sorted(shipped.items())) or "none")
     # m185 (1): the anchor registry is replayed on every build, dry runs included; a red entry (a rule colliding with an
     # older one, or a known collision a change has moved) stops the build before anything is laid out
