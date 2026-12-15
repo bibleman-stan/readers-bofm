@@ -270,13 +270,21 @@ against this repo's private run folder reviews/c5c6a-bom-design-2026-12-12):** t
 both RAN on the Book of Mormon on 2026-12-12 (m168), with the audit pair on every both-differ item; Stan judged the C6a
 blind slice (m169 / m170): reader side 92 of 100, Wilson lower 85.0%, control not void; the m173 round-2 survivors (A 65,
 B 18) are in the private silver correction log (silver-correction-log-complement-wh-2026-12-12.json, label only, not
-applied). What is still open in lever 2: **C7** (m129, trial only, PPCEME IP-PPL / RRC, under m115's gate; atu-method
-builds it in the measurement lane, m189 (a)); the relative-that class brief (atu-method writes it); C5's optional judging
-sitting (not taken, not scheduled). Ledger: C6_C7_TRIAL_NOT_STARTED now means C7 only; C5_NOT_BUILT is closed (run
-2026-12-12; nothing from it is applied to the live parse).
+applied). What is still open in lever 2: **C7** is not open as a build: it ran (see below) and failed; whether it is
+redesigned is Stan's m202 (atu-method recommends dropping it under m115). Also open: the relative-that class brief
+(atu-method writes it); C5's optional judging sitting (not taken, not scheduled). Ledger: C6_C7_TRIAL_NOT_STARTED is
+closed (atu-method 9b7d640, 2026-12-15); C5_NOT_BUILT is closed (run 2026-12-12; nothing from it is applied to the live
+parse).
 
 **m128 / m129: lever-2 C6 (relative clauses) + C7 (participle clauses) trial on PPCEME - ruled yes; C6a ran on the Book
-of Mormon 2026-12-12 (above); C7 never started (ledger LEVER2_C6_C7_TRIAL_NOT_STARTED, C7 only).**
+of Mormon 2026-12-12 (above). C7 ran: harness c56-bom bffc63e (2026-12-11); run 1 FAILED m115's gate on NT, 16 fixed :
+22 broken (private reviews/lever2-c5c6c7-2026-12-11/run1/C7/score.md; the failure is the post-noun circumstance shape,
+8 : 20). An earlier line here said "C7 never started"; that was wrong (corrected 2026-12-15). Redesign or drop: Stan's
+m202. Defects atu-method found, owed only if m202 picks redesign: (a) c56-bom's C7 detector tests only the clause's head
+word, so it misses being / having clauses (m129's anchor Alma 18:16 among them); (b) clause_info drops 3 of 76
+IP-PPL / RRC nodes in authnew-1611-e2-h, cause not traced; (c) pceec_to_conllu.py l.153 maps every IP-PPL to advcl
+whatever its parent, so 731 IP-PPL under NP come out advcl in gold/*.jsonl - anything reading those files as UD gold
+inherits it.**
 C6 (m128, Stan: *"Let's do the relative clause trial"*): what kind a *which / who / that* clause is and which node it
 hangs on, scored on PPCEME release 4 (CP-REL, CP-REL-SPE, CP-FRL, CP-CLF, CP-THT). C7 (m129): whether an *-ing* clause
 describes a noun or adds a circumstance (IP-PPL, RRC). About 100 runs each, trial only; a Book of Mormon run needs its
