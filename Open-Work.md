@@ -39,27 +39,30 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   both lenses; v5.1 writes the ten conditions in. Build order: the `_guard_protections()` suffix fix (own commit, test
   publish), the `_step()` refactor (identical output), then the record.
   - Done: the guard suffix fix (47b9361; test publish 0 verses changed) and the `_step()` refactor (f870c4c; 0 verses
-    changed, 15/15 pregold files byte-identical). Next: C1's serialisation check on `_step()`, then the record.
-  - The build follows approval and nothing sooner. The kept-entries cost probe went to atu-method
-    (`bom-reader-private/reviews/step-provenance-2026-12-14/`).
-  - TF 1.1 waits on this design.
+    changed, 15/15 pregold files byte-identical).
+  - Done: step 3's first part, the in-build step chain (148bdd3): `provenance.py`, with C1's chain over every oral writer,
+    C3's al() offset-collision stop, and C10's close after the gold layer. Identity test publish 0 verses changed; the
+    planted uncovered write (`--plant-uncovered-write`, dry only) is red.
+  - Next: the record itself - header (build sha, v4-assembled hash; C2's dirty guard on v4-assembled), the A7 read-back
+    of the kept seam_sim sets, the per-seam owners (A2 / A6 / A10, C6 / C7), the protections scan (A5 / C4), the tag table
+    (A3 / C8), the settle unit (C9), the commit-time rule 4p, and L1's staging assertion - each with its fixtures.
+  - TF 1.1 waits on the record.
 - **SEAM_W321** narrowed (a88 + w331 (a)) is built (9871e73, default off). Its test publish moves Alma 36:30 and Ether
   12:35 only. **a92** asks Stan to ship it.
-- **SEAM_W319 with w329** (887f37c, default off; SEAM_W319_AICTP is w332's sub-flag, off until Stan rules w332). Reach on
-  the a89 edition: 459 site verses (8 review holds lifted); AICTP adds 104 (3 lifted). atu-method's lenses, 2 of 3 in:
-  - holds at ship: Alma 60:27 (38 syllables, m140) and Jacob 5:75 (pending w332; the parse hangs the formula's "that" on
-    the when-clause, so frame_kind reads kind "that" - lever 2);
-  - class defect to fix before ship: the W319 break must fall at the frame's end, where the main clause starts, not inside
-    the frame (Hel 13:26, Ether 12:31, Mosiah 28:20, Hel 13:27, Mosiah 11:25, Mosiah 29:7, 1 Ne 8:13, 2 Ne 17:16, Alma
-    20:13, Alma 46:11); missed seams 3 Ne 3:21, Mosiah 27:11; medium items Alma 33:21, Ether 2:15, Alma 54:11, 3 Ne
-    13:30, Hel 11:16, Jacob 7:21, Ether 15:30;
-  - class 2 to fix with it: no w319 break inside a content clause whose governing verb stands on the line before the
-    fronted clause (framework l.122 w321 (b) / a88, l.123 w313 (2) (b), l.388); about 30 verses (Alma 8:12, Mosiah 4:12
-    ...); Alma 36:30 still comes out per a92;
-  - more holds: Hel 16:18 ("if so," has no verb), 3 Ne 4:28 (w244), and Ether 2:15, Alma 54:11, Alma 33:21 kept joined
-    pending review; check why Alma 60:27 was tagged "review hold lifted" (word proxy vs syllables?);
-  - then a new reach test publish for atu-method's lens;
-  - at ship, anchor C3's expect is rewritten in the same commit (Alma 27:4 and Moroni 10:32 change under W319).
+- **SEAM_W319** (w319 (b), w329, and w332 (a) folded in; default off). Rebuilt as a step after the layout (c120bf9); w332
+  (a) folded, with the fronted "where" and atomicity fixes A-E (bb09ca0); B and E narrowed (64c6edd). SEAM_W319_AICTP is
+  gone. atu-method's three lenses on c120bf9 are in (no new class). The delta reach of record (c120bf9 W319+AICTP to
+  64c6edd W319: 23 site verses, 0 review holds lifted) went to atu-method 2026-12-15 for its delta review
+  (`bom-reader-private/reviews/w319-w173-2026-12-14/reach-w332-fold/`). Then:
+  - **a93** to Stan, with a ship test publish: holds Alma 60:27, Jacob 5:75 (until the formula-"that" parse fix),
+    Hel 16:18, 3 Ne 4:28, Ether 2:15, Alma 54:11, Alma 33:21; Alma 7:16's a90 hold comes off;
+  - at ship, anchor C3's expect is rewritten in the same commit (the observed values are in the delta's message).
+- **Formula-"that" parse class** (lever 2; Jacob 5:75's cause): 12 sites in 12 verses where the formula's "that" hangs on
+  a fronted clause's verb with its own subordinator (2 as an advcl of "came", 10 as the ccomp of "pass"). Counted and
+  sent to atu-method with three examples; the parse_repair class waits on its answer.
+- **w47 cue coverage** (Ether 1:3's class): 461 W320/W324 relative sites keep the subject's words on "neither cue" (398
+  verses, 205 on no list). atu-method takes the count to the wiki; the remedy named is the existing v3 describes /
+  identifies pass over those sites, not a new cue.
 - **SEAM_W320 and SEAM_W324: shipped** (a89, 48b1831, 2026-12-14; holds Alma 2:30, Alma 43:23, Alma 19:31).
   - Class fixes owed before any pin or hold on a W320/W324 verse lifts: (iii) a verb line under the floor before an S-a
     seam (3 Ne 4:14), widen the w79 join; (iv) a merged-aside line past the outer bound keeps the licensed seam between
