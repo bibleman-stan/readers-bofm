@@ -58,8 +58,9 @@ bare "I know / I fear / they did suppose" keeps a that-clause opening with "if",
 - 2 Ne 4:5: 22 words.
 - Jacob 3:8 and Alma 8:12: 21 words each.
 
-Every other line in the class is 18 words or fewer. Two things limit length in practice. First, a line past about 25
-words goes to review under the canon's outer bound. Second, other breaks inside the clause still apply: 3 Ne 4:16 keeps
+Every other line in the class is 18 words or fewer. Two things limit length in practice. First, a line past the canon's
+outer bound goes to review. The bound is 35 syllables (25 words is only a rough guide), so even a 24-word line can be
+past it. Second, other breaks inside the clause still apply: 3 Ne 4:16 keeps
 "they did suppose that if …" (17 words) together, and the clause then breaks at its later if-clauses.
 Capping this at 20 would put those four lines back to a bare-verb opening line such as "O my brethren, I fear". Your a88
 ruled against those openings.
@@ -135,9 +136,10 @@ Logged 2026-12-15, from your a85 question ("define long … 17-20 wds … about 
   / that they should come unto me," (17 words); 3 Ne 16:1 "And verily, verily, I say unto you / that I have other
   sheep," (12); Alma 17:9 "and prayed much / that the Lord would grant unto them a portion of his Spirit …" (19). The
   other three: 1 Ne 15:28, Mosiah 3:17, Alma 52:13.
-- **The change:** the clause must still be long (over 14 words), and the whole line must also run past 20 words. A line
-  of 20 or fewer stays whole. Past 20 nothing changes: the break is still weighed, not forced. Then a85 is rebuilt and
-  re-read by atu-method, and comes back to you with its new verse list.
+- **The change:** 20 words becomes the point where the "keep it with its verb" default gives way. The clause must still
+  be long (over 14 words), and the whole joined line must also run past 20 words. At 20 or fewer the join holds. Past 20
+  the break is still weighed, not forced. It's a calibration point, not a hard cut-off, the way the canon treats length
+  figures. Then a85 is rebuilt and re-read by atu-method, and comes back to you with its new verse list.
 - **What it leaves alone.** Verbs of saying only. The "about 15" for knowing verbs (your w321 number, which a92 uses) and
   the "about 15" in w329 stay as they are. a95 doesn't replace either of them.
 - **Where it gets filed.** It changes a wiki-filed ruling (w121 (b)), so the wiki is framing it as a w-entry, and
