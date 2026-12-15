@@ -862,7 +862,8 @@ def _repair_formula_that(sent):
     its own, in shape (a) or (b); (b) needs M's own "that" and no cc (a cc makes it a coordinate content clause). A
     frame with no such M is left as it is: its main clause is in a later verse (1 Ne 14:1, W of M 1:15, Alma 30:1), in
     a parse sentence of its own (4 Ne 1:47), or the formula restarts (Ether 6:4). An M the parse took for a relative
-    clause inside F (Alma 46:28, Mosiah 13:25) is not reached. Default off: on with BOFM_R_FTHAT=1."""
+    clause inside F is not reached here: the two such verses (Alma 46:28, Mosiah 13:25) are corrected to this shape in the
+    parse ledger (step lever2-pair-2026-12-15). Default off: on with BOFM_R_FTHAT=1."""
     by = {}
     for t in sent:
         i = _i(t.id)
