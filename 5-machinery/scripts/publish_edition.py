@@ -402,6 +402,13 @@ def main():
               f"offset rows, hash {cs_['hash']}; rows by source: "
               + ", ".join(f"{k} {v}" for k, v in cs_["from_kept"].items())
               + "; stamps read: " + ", ".join(f"{k} {v:,}" for k, v in cs_["stamps"].items()))
+        # C9's gate (atu-method 2026-12-15): a real publish whose settle unit moved stops - the commit that moves it re-measures
+        # the unit, takes it to atu-method's lenses and updates provenance.SETTLE_UNIT. A dry run reports it (reach runs move it)
+        mv_ = provenance.settle_moved(cs_)
+        if mv_ and not dry:
+            sys.exit(f"step provenance (C9's gate): the settle unit moved ({'; '.join(mv_)}) - re-measure it, take it to "
+                     "atu-method's lenses, and update provenance.SETTLE_UNIT in the commit that moves it. Nothing written")
+        print(f"provenance settle (C9's gate): {'moved (dry run only): ' + '; '.join(mv_) if mv_ else 'the unit holds'}")
         print("pinned:", ", ".join(_chained("apply_pins", apply_pins, oral)) or "none")
         # --release-holds <out> (dry run only): leave the switch-gate and UD-fold holds off and keep the result for comparison
         release = sys.argv[sys.argv.index("--release-holds") + 1] if "--release-holds" in sys.argv else None

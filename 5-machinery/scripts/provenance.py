@@ -335,6 +335,21 @@ def _check_settle_rows(settle, withhold):
                 "record: settle - a row's from_kept / via"
 
 
+# C9's gate (atu-method 2026-12-15): the settle unit as measured at fba3d77. Each of its 31 selects was measured directly on
+# the kept layout's own line - all fail their test there, the 16 whose stamp came from a discarded branch included, so
+# from_kept = discarded is provenance only. A commit that moves the unit re-measures it, takes the counts to atu-method's
+# lenses, and updates this in the same commit
+SETTLE_UNIT = {"verses": 18, "selects": 31, "rows": 31,
+               "hash": "89388ba6e27692b0c2375452d97282a3852dfc27972cf572e927a73d693d1fdd"}
+
+
+def settle_moved(got, unit=None):
+    """C9: the unit's counts and hash against SETTLE_UNIT - [] when they hold, else what moved"""
+    unit = unit or SETTLE_UNIT
+    return [f"{k} {unit[k]} -> {got[k]}" if k != "hash" else f"hash {unit[k][:12]} -> {got[k][:12]}"
+            for k in ("verses", "selects", "rows", "hash") if got.get(k) != unit[k]]
+
+
 class SettleBroken(Exception):
     """the settle's select rows are malformed, or a must-find from the run is missing"""
 
@@ -706,6 +721,10 @@ def _calibrate():
         assert check_settle(sd2_)["hash"] == c9_["hash"], "calibration: C9 - the hash is over the sorted rows"
         sd2_["settle"]["oral"][vk][0][1] = 15
         assert check_settle(sd2_)["hash"] != c9_["hash"], "calibration: C9 - a moved offset changes the hash"
+        assert settle_moved(c9_, c9_) == [], "calibration: C9's gate - the same unit holds"
+        assert settle_moved(check_settle(sd2_), c9_) == [f"hash {c9_['hash'][:12]} -> {check_settle(sd2_)['hash'][:12]}"], \
+            "calibration: C9's gate - a moved offset alone must be caught"
+        assert settle_moved(dict(c9_, verses=2), c9_)[0] == "verses 1 -> 2", "calibration: C9's gate - a count moved"
         try:
             check_settle({"header": {"w17x_class": {"evaluator _m107_site": 3}}, "settle": {}})
             raise AssertionError("calibration: C6 - a run with no kept _m107_site stamp must fail the must-find")
