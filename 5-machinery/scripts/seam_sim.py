@@ -6631,53 +6631,67 @@ _FJ_W101_KINDS = {"conditional", "causal", "concessive", "as"}
 # cfe9b32: FW-KEEP-JD l.321-322, with l.40, l.186-188, l.291, l.314, l.335, l.388): "a fronted adverbial clause takes its
 # own line by default before its main clause" - w106 (f)'s temporal join and w101 (a)'s conditional, causal, concessive
 # and proportional join are withdrawn (w197 (a)'s hold overtaken; w254's "the when / after / if breaks on the site are
-# rejoined" withdrawn). Read at frame_join_site, the one source of the frame join: a frame of a withdrawn kind is no frame
-# site, so the score's join-default, the outer bound's no-closure (w103 (d); l.291 now names w98 (2) frames only) and the
-# input-break join all stand aside, and the seam is S-a's, taken by its default (l.40). Withdrawn: temporal; conditional
-# (if, inasmuch as, and an inverted conditional, w101 (a)'s clarification); causal (because); concessive; and the
-# proportional "as much as ... (even) so" (Alma 38:5: kind "as" read from "as much as", no subordinator of its own).
-# Not reached (l.321): the formula's circumstance after "And it came to pass" / "shall come to pass" (w98 (2), w100 (a):
-# aictp); fronted phrases (no frame site here; w329 (d)). Stan's w329 (2026-12-14, below) widened the switch to the except /
-# unless / save frame, the other fronted "as" clauses, insomuch as and purpose, and graded w137 (b)'s kinds by length;
-# _w319_withdrawn no longer returns a ruling name, so W319_W329_LOG stays empty (kept for its readers). Pins and holds that keep a joined frame are not
-# moved (w257 / w262 test cases): the publish chain keeps them, and the reach lists them
+# rejoined" withdrawn). Withdrawn: temporal; conditional (if, inasmuch as, and an inverted conditional, w101 (a)'s
+# clarification); causal (because); concessive; and the proportional "as much as ... (even) so" (Alma 38:5). Stan's w329
+# (2026-12-14, below) widened it to the except / unless / save frame, the other fronted "as" clauses, insomuch as and
+# purpose, and graded w137 (b)'s kinds by length. Not reached (l.321): the formula's circumstance after "And it came to
+# pass" (w98 (2), w100 (a); SEAM_W319_AICTP, w332); fronted phrases and frames with no verb (w329 (d)).
+# HOW (rebuilt on atu-method's three W319 lenses, 2026-12-14): the layout runs with every frame joined, so each break it
+# makes is one the existing rules make, and w319_apply then adds the break at the frame's SEAM - where its main clause
+# starts, past any stacked frame on the same predicate (_w319_frames). The first build withdrew the join inside
+# frame_join_site and left the seam to S-a's default; the layout then broke inside the frame (Hel 13:26 "if a prophet come
+# among you / and declareth ...", Ether 12:31) or inside a content clause (Alma 8:12, Mosiah 4:12), and it lifted review
+# holds the joined layout keeps. Not at a seam inside a content clause whose governing verb shares the frame's line
+# (_w319_content_bar; l.122 w321 (b) / a88, l.123 w313 (2) (b), l.388). No break is removed. Pins and holds that keep a
+# joined frame are not moved (w257 / w262 test cases): the publish chain keeps them, and the reach lists them
 W319 = os.environ.get("SEAM_W319", "0") == "1"
-W319_LOG = set()   # (verse, band, kind, the frame's words): a fronted frame whose join w319 (b) withdrew
-W319_W329_LOG = set()   # (verse, band, ruling, the frame's words): a frame still joining that w329 would reach if it extends w319
+W319_LOG = set()   # (verse, band, kind, the frame's words, verdict): w319_apply's withdrawn frames
+W319_W329_LOG = set()   # empty since w329 (its readers kept)
 _W319_KINDS = frozenset({"temporal", "conditional", "causal", "concessive"})
 # SEAM_W319_AICTP (default off; a sub-flag of SEAM_W319, which it needs; w332 (1), PENDING Stan - atu-nlp-wiki audit D,
 # e6ea824, recommends "reached, weak"; atu-method 2026-12-14 asked for it behind its own flag with its own count): the
 # formula's circumstance - a fronted clause after "And it came to pass that" (_fj_formula; w98 (2), w100 (a)) - is read
-# by _w319_withdrawn as any other fronted frame is: withdrawn, graded or kept by its kind. Its W319_LOG rows carry the kind
-# as "w332 aictp <kind>", so the reach report counts them apart. Off, the formula's circumstance is not reached (as built)
+# by _w319_withdrawn as any other fronted frame is: withdrawn, graded or kept by its kind. Its W319_LOG / W329_LOG rows
+# carry the kind as "w332 aictp <kind>", so the reach report counts them apart. Off, the formula's circumstance is not
+# reached (as built)
 W319_AICTP = os.environ.get("SEAM_W319_AICTP", "0") == "1"
 W332_TAG = "w332 aictp "
-# calibrate_w319's cases, (book, (ch, v), the words after the seam, must-find?), all on no protection list. Must-finds, one per
-# withdrawn kind: temporal (1 Ne 16:17 "after we had traveled for the space of many days, / we did pitch our tents"),
-# conditional (2 Ne 17:9 "If ye will not believe / surely ye shall not be established"), causal (2 Ne 1:31 "because thou hast
-# been faithful / thy seed shall be blessed"), concessive (2 Ne 22:1 "though thou wast angry with me / thine anger is turned
-# away"); and, since w329 widened it, purpose (3 Ne 28:38 "that they might not taste of death / there was a change
-# wrought", w329 (b)), a fronted "as" (1 Ne 8:12 "as I partook of the fruit thereof / it filled my soul", w329 (a)), except
-# (Alma 37:25 "except they repent / I will destroy them", w329 (a)). Must-nots, frames whose join-default stands: free-choice
-# (3 Ne 18:20, w137 (b): w329 (c2) grades its line after the layout, calibrate_w329), the formula's circumstance (Alma 8:8
-# "And it came to pass that when Alma had come to the city of Ammonihah / he began to preach", w98 (2)) - PENDING w332:
-# atu-nlp-wiki's audit D (e6ea824) found the not-reached reading wrong (Stan's w319 question listed 1 Ne 2:6 among the
-# breaks (b) frees) and put the question to Stan; this must-not stands as built until he answers
-W319_CASES = (("1nephi", (16, 17), "we did pitch our tents", True), ("2nephi", (17, 9), "surely ye shall not be established", True),
-              ("2nephi", (1, 31), "thy seed shall be blessed", True), ("2nephi", (22, 1), "thine anger is turned away", True),
-              ("3nephi", (28, 38), "there was a change wrought", True), ("1nephi", (8, 12), "it filled my soul", True),
-              ("alma", (37, 25), "I will destroy them", True), ("3nephi", (18, 20), "behold it shall be given unto you", False),
-              ("alma", (8, 8), "he began to preach", False))
+# calibrate_w319's cases, (book, (ch, v), the main clause's first words, must-find?, phrases no line may open on), all on no
+# protection list. Must-finds, one per withdrawn kind: temporal (1 Ne 16:17 "after we had traveled for the space of many
+# days, / we did pitch our tents"), conditional (2 Ne 17:9 "If ye will not believe / surely ye shall not be established"),
+# causal (2 Ne 1:31 "because thou hast been faithful / thy seed shall be blessed"), concessive (2 Ne 22:1 "though thou wast
+# angry with me / thine anger is turned away"); purpose (3 Ne 28:38, w329 (b)); a fronted "as" (1 Ne 8:12, w329 (a));
+# except (Alma 37:25, w329 (a)). The lenses' class 1 - the break at the frame's end, the frame kept whole: Ether 12:31
+# ("for after they had faith, and did speak in thy name, / thou didst show thyself"), Mosiah 28:20 (no line opens on
+# "after king Mosiah": "that" is not stranded); stacked frames share one seam: 3 Ne 3:21 ("as the Lord liveth, if we do this
+# / he will deliver them") and Mosiah 27:11 ("as I said unto you, as they were going about rebelling against God, / behold").
+# Must-nots: class 2, a content clause whose governing verb shares the frame's line (Mosiah 4:12 "I say unto you that if ye
+# do this ye shall always rejoice"; Alma 8:12 "we know that because we are not of thy church we know that ..."); the
+# formula's circumstance (Alma 8:8, w98 (2)) - PENDING w332 (atu-nlp-wiki audit D, e6ea824): this must-not stands as built
+# until Stan answers. Graded frames (w329 (c2)) are calibrate_w329's
+W319_CASES = (("1nephi", (16, 17), "we did pitch our tents", True, ()),
+              ("2nephi", (17, 9), "surely ye shall not be established", True, ()),
+              ("2nephi", (1, 31), "thy seed shall be blessed", True, ()),
+              ("2nephi", (22, 1), "thine anger is turned away", True, ()),
+              ("3nephi", (28, 38), "there was a change wrought", True, ()),
+              ("1nephi", (8, 12), "it filled my soul", True, ()),
+              ("alma", (37, 25), "I will destroy them", True, ()),
+              ("ether", (12, 31), "thou didst show thyself", True, ("and did speak",)),
+              ("mosiah", (28, 20), "he took the plates of brass", True, ("after king Mosiah",)),
+              ("3nephi", (3, 21), "he will deliver them into our hands", True, ("if we do this",)),
+              ("mosiah", (27, 11), "behold, the angel of the Lord", True, ("as they were going",)),
+              ("mosiah", (4, 12), "ye shall always rejoice", False, ("if ye do this",)),
+              ("alma", (8, 12), "we know that thou hast no power", False, ()),
+              ("alma", (8, 8), "he began to preach", False, ()))
 # calibrate_w319's SEAM_W319_AICTP case (w332): the same Alma 8:8 formula frame, a must-find with the sub-flag on
-W319_AICTP_CASES = (("alma", (8, 8), "he began to preach", True),)
-
+W319_AICTP_CASES = (("alma", (8, 8), "he began to preach", True, ()),)
 
 # w329 (Stan 2026-12-14, "w239 - a and b yes, (mod) c2 (weak) d no (mod)", atu-nlp-wiki 01ae2b3; atu-method framework
 # FW-KEEP-JD l.321, l.324, l.326-327), under SEAM_W319: (a) a fronted except / unless / save frame (w181 (a)), a fronted
 # causal, analogy or manner "as" and an "insomuch as" (w183 (1)-(2)) take their own line by default; (b) so does a fronted
 # purpose clause (w139 (a) withdrawn); (c2) w137 (b)'s kinds - a speech-act qualifier (comment "as" and the oath formula
 # "as the Lord liveth" included), a whether frame and a free-choice frame - are length-graded: they still join, and
-# w329_apply takes the break after the frame where the laid-out line holding it passes about 15 words, measured as
+# w319_apply takes the break at the frame's seam where the laid-out line holding it passes about 15 words, measured as
 # SEAM_W321 measures (the wiki's build reading, audit pending); (d) fronted phrases are not reached. A causal "since" is no
 # frame site at all (_FJ_NOT), so it has no join to withdraw. The speech-act "as" is told from the others by the tree
 # (_w329_qualifier_as, this build's reading for atu-method's lens): its clause is a bare predication - a subject and its
@@ -6686,7 +6700,7 @@ W319_AICTP_CASES = (("alma", (8, 8), "he began to preach", True),)
 # (or temporal) "as" of (a). W329_AS_LOG lists every fronted "as" with its bin, for the lens
 W329_GRADED = "w329 (c2) graded"
 W329_WORDS = 15   # framework l.327: "past about 15 words", Stan's w321 figure; passing it is more than 15 (as W321_WORDS)
-W329_LOG = set()      # (verse, band, kind, frame words, verdict): w329_apply's graded sites
+W329_LOG = set()      # (verse, band, kind, frame words, verdict): w319_apply's graded frames
 W329_AS_LOG = set()   # (verse, band, bin, frame words): every fronted "as" frame W319 reads, (a) withdrawn or (c2) graded
 _W329_BARE = {"mark", "nsubj", "expl", "aux", "cop", "advmod", "punct", "cc", "discourse"}
 
@@ -6714,12 +6728,18 @@ def _w329_qualifier_as(F, by, kids):
 
 def _w319_withdrawn(F, kind, by, kids):
     """SEAM_W319: True when the fronted frame F of this kind (frame_kind's) is one whose join w319 (b) or w329 (a) / (b)
-    withdrew; W329_GRADED for w329 (c2)'s length-graded kinds (the frame still joins; w329_apply grades the line); else
+    withdrew; W329_GRADED for w329 (c2)'s length-graded kinds (the frame still joins; w319_apply grades the line); else
     None"""
     f_ = lambda k: (by[k].form or "").lower()
     r_ = lambda k: (by[k].deprel or "").split(":")[0]
     own = sorted(k for k in kids.get(F, []) if k < F and r_(k) in ("mark", "advmod") and (f_(k) in _FJ_MARK or f_(k) in _FJ_NOT))
     words_ = lambda: " ".join(by[k].form or "" for k in sorted(_sub_ids(F, kids)) if by[k].upos != "PUNCT")[:60]
+    own_ = set(_sub_ids(F, kids)) - {j for k in kids.get(F, []) if k in by and r_(k) == "conj" for j in _sub_ids(k, kids)}
+    if not (by[F].upos in ("VERB", "AUX") or any(r_(k) in ("nsubj", "cop") for k in kids.get(F, []) if k in by)
+            or any(j in by and by[j].upos in ("VERB", "AUX") for j in own_)):
+        return None                                   # w329 (d), widened by atu-method's W319 lenses: a frame whose own
+                                                      # words (its conjuncts aside) hold no verb ("if so", Hel 16:18; "as
+                                                      # yet") is a phrase, not reached; "whosoever doeth this" has its verb
     if _fj_exceptive(F, by, kids):
         return True                                   # w329 (a): w181 (a)'s except / unless / save
     if own and f_(own[0]) == "insomuch":
@@ -7471,17 +7491,9 @@ def frame_join_site(i, by, kids, span):
                                                    int(by[p_].head) in by else str(by[p_].deprel) for p_ in pcs_)))
             if not ok_:
                 continue                   # an interposed clause is an interrupting piece (2 Ne 9:16): no site
-        w319_ = _w319_withdrawn(F, kind, by, kids) if W319 and (not aictp or W319_AICTP) else None
-        if w319_ is True:
-            # SEAM_W319: w319 (b) withdrew this frame's join - no frame site; the seam is S-a's (SEAM_W319_AICTP: w332)
-            W319_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", (W332_TAG + kind) if aictp else kind,
-                          " ".join(by[k].form or "" for k in _fj_words(F, by, kids, span))[:60]))
-            continue
-        if w319_ and w319_ != W329_GRADED:
-            # still joins under its own ruling, outside w319 (b) and w329
-            W319_W329_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", w319_,
-                               " ".join(by[k].form or "" for k in _fj_words(F, by, kids, span))[:60]))
-        # (a W329_GRADED frame joins here; w329_apply grades its line after the layout)
+        # (SEAM_W319 does not act here: every frame joins in the layout, and w319_apply adds the seam break after it - the
+        # atu-method W319 lenses, 2026-12-14: withdrawing the join here left the seam to the S-a layout, which broke inside
+        # the frame or inside a content clause instead)
         # [m187 TC1: FW-KEEP-JD, FW-W98-JOIN]
         cand = (F, (f"w98 (2) {kind}" if aictp and not reached else kind), aictp, last_, span_last)
         if best is None or cand[3] > best[3]:
@@ -13513,14 +13525,68 @@ def w321_apply(lines, sents, band):
     return _relayout(lines, bnd | add) if add else lines
 
 
-def w329_apply(lines, sents, band):
-    """SEAM_W319, w329 (c2)'s step after the layout: the layout's own breaks plus one right after each length-graded frame
-    (_w319_withdrawn's W329_GRADED: a w137 (b) speech-act qualifier or free-choice frame that still joins its main clause)
-    whose laid-out line passes W329_WORDS, counted as SEAM_W321 counts (_w17x_words); no break is removed. The site is the
-    frame's first join site (the token right after the frame's last word). The scan asks frame_join_site at every token, so
-    every list that call writes (the review lists FRAME_WHETHER, FRAME_TRAIL, FRAME_EXCEPT and the frame-join and W319 logs)
-    is restored after it: only the scorer's own calls write them. A whether-frame never reaches here: frame_join_site gives
-    it no site (ruling (6)), so it stays under review with its published lines (W329_LOG)"""
+def _w319_frames(sents, v_):
+    """SEAM_W319's frames, read after the layout: per sentence, every frame frame_join_site joins (formula frames only under
+    SEAM_W319_AICTP), each with its kind, its words, whether it follows the formula, and its SEAM SITE - the token where its
+    main clause starts: the first join site past the frame's own words and past every later fronted frame that hangs on the
+    same predicate (stacked frames share one seam: "as the Lord liveth, if we do this / he will deliver", 3 Ne 3:21)."""
+    out = []
+    for s in sents:
+        by, kids, span = sp._tree(s)
+        hits = {}
+        for i in sorted(k for k in by if by[k].upos != "PUNCT"):
+            hit = frame_join_site(i, by, kids, span)
+            if hit:
+                hits[i] = hit
+        frames = {}
+        for i, hit in hits.items():
+            frames.setdefault(hit[0], (hit[1].removeprefix("w98 (2) "), hit[2]))
+        words = {F: [k for k in _fj_words(F, by, kids, span) if k in by and by[k].upos != "PUNCT"] for F in frames}
+        for F, (kind, aictp) in frames.items():
+            if aictp and not W319_AICTP or not words[F]:
+                continue
+            later = [G for G in frames if G != F and words[G] and min(words[G]) > max(words[F])
+                     and by[G].head == by[F].head]
+            end_ = max([max(words[F])] + [max(words[G]) for G in later])
+            site = min((i for i, h in hits.items() if i > end_ and h[0] in [F] + later), default=None)
+            out.append((s, by, kids, F, kind, aictp, words[F], site))
+    return out
+
+
+def _w319_content_bar(F, fw, by, kids, v_, bnd):
+    """atu-method's W319 lenses, class 2 (framework l.122 w321 (b) as narrowed by a88, l.123 w313 (2) (b), l.388): the w319
+    seam does not fire inside a content clause - or a that-clause of purpose or result - whose governing verb stands on the
+    same line before the fronted clause ("And behold, I say unto you that if ye do this / ye shall always rejoice", Mosiah
+    4:12). Where an earlier break already puts the governing verb on the line before (SEAM_W321 at Alma 36:30, "/ that
+    inasmuch ..."), the fronted clause heads the content clause's own line and the seam fires (atu-method 2026-12-14, l.122
+    condition (i)). (the governing verb's token, True when it shares the frame's line - the bar), or None when the frame's
+    clause is no content clause"""
+    r_ = lambda k: (by[k].deprel or "").split(":")[0]
+    P = int(by[F].head) if by[F].head else 0
+    if P not in by:
+        return None
+    content_ = r_(P) == "ccomp" or any(r_(k) == "mark" and (by[k].form or "").lower() == "that" and k < min(fw)
+                                       for k in kids.get(P, []) if k in by)
+    G = int(by[P].head) if by[P].head else 0
+    if not content_ or G not in by or G > min(fw):
+        return None
+    og, of_ = v_.off.get(id(by[G])), v_.off.get(id(by[min(fw)]))
+    if og is None or of_ is None:
+        return None
+    return G, not any(og < x <= of_ for x in bnd)
+
+
+def w319_apply(lines, sents, band):
+    """SEAM_W319's step after the layout (atu-method's W319 lenses, 2026-12-14; w319 (b), w329): the layout runs with every
+    fronted frame joined, so each break it makes is one the existing rules make; this step adds the w319 break at the frame's
+    seam (_w319_frames: where the main clause starts) - for a frame _w319_withdrawn gives True (w319 (b), w329 (a) / (b)) at
+    any length, for a W329_GRADED frame (w329 (c2)) only where the laid-out line holding the seam passes W329_WORDS (counted
+    as SEAM_W321 counts, _w17x_words). No break is removed. Not at a seam inside a content clause whose governing verb shares
+    the frame's line (_w319_content_bar). The scan asks frame_join_site at every token, so every list that call writes (the
+    review lists FRAME_WHETHER, FRAME_TRAIL, FRAME_EXCEPT and the frame-join logs) is restored after it; the review lists are
+    the layout's own, so W319 lifts no review hold. A whether-frame never reaches here: frame_join_site gives it no site
+    (ruling (6)). Rows: W319_LOG (withdrawn frames), W329_LOG (graded frames), each (verse, band, kind, words, verdict); a
+    formula frame's kind carries W332_TAG"""
     lines = list(lines)
     v_ = Verse([" ".join(lines)], sents)
     starts, acc = [], 0
@@ -13530,41 +13596,47 @@ def w329_apply(lines, sents, band):
     add = set()
     keep = [(g, set(g)) for g in (FRAME_WHETHER, FRAME_TRAIL, FRAME_EXCEPT, FRAME_AICTP_LOG, FJ_RESUMPTIVE_OBJ_LOG,
                                   FJ_WALK_SPAN_LOG, FJ_NONCLAUSAL_PIECE_LOG, FJ_SPAN_EXTENT_LOG, FJ_KIND_WERE_IT_NOT_LOG,
-                                  W176_LOG, W181_LOG, W319_LOG, W319_W329_LOG, W329_AS_LOG)]
-    rows = []
+                                  W176_LOG, W181_LOG, FRAME_JOIN_LOG)]
+    rows319, rows329 = [], []
     try:
-        for s in sents:
-            by, kids, span = sp._tree(s)
-            seen = set()
-            for i in sorted(k for k in by if by[k].upos != "PUNCT"):
-                hit = frame_join_site(i, by, kids, span)
-                if not hit or (hit[2] and not W319_AICTP) or hit[0] in seen:
-                    continue
-                # a formula frame (SEAM_W319_AICTP, w332) is graded on its own kind, logged with the w332 tag
-                F, kind = hit[0], hit[1].removeprefix("w98 (2) ")
-                if _w319_withdrawn(F, kind, by, kids) != W329_GRADED:
-                    continue
-                seen.add(F)
-                fw = " ".join(by[k].form or "" for k in _fj_words(F, by, kids, span))[:60]
-                o = v_.off.get(id(by[i]))
-                if o is None or not 0 < o < end_:
-                    why = "held: the site is not placed in the verse's text"
-                elif o in bnd:
-                    why = "site: already broken after the frame"
-                else:
-                    k = max(j for j, st in enumerate(starts) if st < o)
-                    n = _w17x_words(lines[k])
-                    if n > W329_WORDS:
-                        add.add(o)
-                        why = f"site: break added (the joined line {n} words)"
-                    else:
-                        why = f"kept: the joined line {n} words, not past {W329_WORDS}"
-                rows.append((CURRENT_VERSE or "", band, (W332_TAG + kind) if hit[2] else kind, fw, why))
+        found = _w319_frames(sents, v_)
+        judged = [(fr, _w319_withdrawn(fr[3], fr[4], fr[1], fr[2])) for fr in found]
     finally:
         for g, old in keep:
             g.clear()
             g.update(old)
-    W329_LOG.update(rows)
+    # withdrawn frames first: a graded frame stacked with one shares its seam and finds it broken
+    for (s, by, kids, F, kind, aictp, fw, site), verdict in sorted(judged, key=lambda x: x[1] is not True):
+        if verdict is not True and verdict != W329_GRADED:
+            continue
+        tag_ = (W332_TAG + kind) if aictp else kind
+        words_ = " ".join(by[k].form or "" for k in fw)[:60]
+        o = v_.off.get(id(by[site])) if site is not None else None
+        # a formula frame's clause is the formula's complement ("it came to pass that"), no verb's content clause (w332)
+        cb_ = _w319_content_bar(F, fw, by, kids, v_, bnd | add) if o is not None and not aictp else None
+        G = cb_[0] if cb_ and cb_[1] else None
+        # the content clause on its own line (an earlier break, e.g. SEAM_W321's, put its verb on the line before): counted
+        own_ = f" (content clause on its own line; '{by[cb_[0]].form}' on the line before)" if cb_ and not cb_[1] else ""
+        if o is None or not 0 < o < end_:
+            why = "held: no seam site placed in the verse's text"
+        elif o in bnd | add:
+            why = "site: already broken at the seam"
+        elif G is not None:
+            why = f"kept: inside a content clause whose governing verb '{by[G].form}' shares the frame's line (class 2)"
+        elif verdict is True:
+            add.add(o)
+            why = "site: break added at the seam" + own_
+        else:
+            k = max(j for j, st in enumerate(starts) if st < o)
+            n = _w17x_words(lines[k])
+            if n > W329_WORDS:
+                add.add(o)
+                why = f"site: break added at the seam (the joined line {n} words)" + own_
+            else:
+                why = f"kept: the joined line {n} words, not past {W329_WORDS}"
+        (rows319 if verdict is True else rows329).append((CURRENT_VERSE or "", band, tag_, words_, why))
+    W319_LOG.update(rows319)
+    W329_LOG.update(rows329)
     return _relayout(lines, bnd | add) if add else lines
 
 
@@ -13773,7 +13845,7 @@ def simulate(lines, sents, band):
     if W321 and _SIM_DEPTH[0] == 0 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES):
         res = (w321_apply(res[0], sents, band),) + tuple(res[1:])
     if W319 and _SIM_DEPTH[0] == 0 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES):
-        res = (w329_apply(res[0], sents, band),) + tuple(res[1:])    # w329 (c2): the length-graded w137 (b) frames
+        res = (w319_apply(res[0], sents, band),) + tuple(res[1:])    # w319 (b) / w329: the seam break after the layout
     if W322 and _SIM_DEPTH[0] == 0 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES):
         res = (w322_apply(res[0], sents, band),) + tuple(res[1:])
     if W174_AMEN and _SIM_DEPTH[0] == 0:
@@ -16336,11 +16408,10 @@ def calibrate_w329(get):
     an oblique of its own); Jacob 2:4 'as yet' is not reached (w329 (d): a phrase). The grading, on simulate()'s layout of
     the verse's input lines, both bands, W319 on: must-finds - a line opens on the main clause after the frame and
     W329_LOG has the 'break added' row: Mosiah 26:29 ('whosoever transgresseth against me, / him shall ye judge', a
-    free-choice frame) and Alma 10:10 ('as the Lord liveth, / even so has he sent his angel', the oath - read as the
-    correlative analogy "as ... even so" it is w329 (a)'s and takes its own line by default: both readings give this break,
-    so a later change to either rule cannot flip it silently; atu-method 2026-12-14); must-nots - no
-    line opens there and the 'kept' row is logged: Omni 1:26 ('as the Lord liveth ye will be saved', 9 words) and Alma 42:27
-    ('whosoever will not come the same is not compelled to come', 12). All on no pin, hold or override list. Run-time
+    free-choice frame); must-nots - no line opens there and the 'kept' row is logged: Omni 1:26 ('as the Lord liveth ye
+    will be saved', 9 words), Alma 42:27 ('whosoever will not come the same is not compelled to come', 12) and Alma 10:10 ('I
+    say unto you, that as the Lord liveth, even so has he sent': the oath stands inside the content clause of 'say', which
+    shares its line - atu-method's W319 lenses, class 2, framework l.123; it was a must-find before that bar). All on no pin, hold or override list. Run-time
     checks (held verses, not committed here): Alma 7:16 breaks before 'the same'. Refuses on any failure."""
     who = "SEAM_W319 (w329)"
     on0, band0 = W319, CURRENT_BAND
@@ -16378,9 +16449,10 @@ def calibrate_w329(get):
             f"calibration: {who} - 2 Ne 1:12 'as one generation passeth to another' is (a), withdrawn"
         assert frame_of("jacob", (2, 4), "as yet") is None, f"calibration: {who} - Jacob 2:4 'as yet' is a phrase, not reached"
         for bk, cv, ph, find in (("mosiah", (26, 29), "him shall ye judge", True),
-                                 ("alma", (10, 10), "even so has he sent", True),
+
                                  ("omni", (1, 26), "ye will be saved", False),
-                                 ("alma", (42, 27), "the same is not compelled", False)):
+                                 ("alma", (42, 27), "the same is not compelled", False),
+                                 ("alma", (10, 10), "even so has he sent", False)):
             for band in BANDS:
                 on_, rows = lay(bk, cv, band)
                 if find:
@@ -16395,8 +16467,8 @@ def calibrate_w329(get):
         globals()["CURRENT_BAND"] = band0
     W329_LOG.clear()
     W329_AS_LOG.clear()
-    print(f"calibration: {who} passed - bins Omni 1:26 (c2), 2 Ne 1:12 (a), Jacob 2:4 not reached; must-find Mosiah 26:29, "
-          f"Alma 10:10; must-not Omni 1:26, Alma 42:27")
+    print(f"calibration: {who} passed - bins Omni 1:26 (c2), 2 Ne 1:12 (a), Jacob 2:4 not reached; must-find Mosiah 26:29; "
+          f"must-not Omni 1:26, Alma 42:27, Alma 10:10 (class 2)")
 
 
 def _calibrate_new(get):
@@ -23418,50 +23490,63 @@ def calibrate_w173(get):
 
 
 def calibrate_w319(get, cases, aictp=False):
-    """m23 for SEAM_W319 (w319 (b): a fronted adverbial clause takes its own line by default). Each case is a seam asked of
-    score() on the verse's text joined to one line: the fronted frame's join-default (FRAME_JD_TAG) is in the seam's reasons
-    with the switch off. Must-finds: with the switch on it is not, and W319_LOG has the row. Must-nots: with the switch on it
-    still is (a frame w319 does not reach). SEAM_W319_AICTP is held at aictp for the run (False for W319_CASES, whatever the
-    environment says; True for W319_AICTP_CASES). Refuses on any failure."""
+    """m23 for SEAM_W319 (w319 (b): a fronted adverbial clause takes its own line by default; w319_apply adds the break at
+    the frame's seam after the layout). Each case is simulate()'s layout of the verse's input lines, both bands, the switch
+    off and on. Must-finds: on, a line opens on the main clause's first words `at`, and off none does (the case tests the
+    switch); a W319_LOG row names the verse. Must-nots: on, no line opens on `at` (class 2's content clause, a frame w319
+    does not reach). Each case's `nots`: phrases no line may open on with the switch on - the frame stays whole and the seam
+    break is the one at its end (atu-method's W319 lenses, class 1: Ether 12:31 'and did speak', Mosiah 28:20 'after king
+    Mosiah', 3 Ne 3:21 'if we do this'). SEAM_W319_AICTP is held at aictp for the run (False for W319_CASES, whatever the
+    environment says; True for W319_AICTP_CASES, whose rows must carry W332_TAG). Refuses on any failure."""
     who = "SEAM_W319" + ("_AICTP" if aictp else "")
     on0, band0, ai0 = W319, CURRENT_BAND, W319_AICTP
     globals()["W319_AICTP"] = aictp
+    opens_ = lambda lines, ph: any(al(x).startswith(al(ph)) for x in lines)
 
-    def jd(bk, cv, at, on):
+    def lay(bk, cv, band, on):
         globals()["W319"] = on
         globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
-        globals()["CURRENT_BAND"] = "oral"
+        globals()["CURRENT_BAND"] = band
         l_, s_ = get(bk, cv)
-        j_ = " ".join(l_)
-        assert j_.count(at) == 1, f"calibration: {who} - {bk} {cv}: '{at}' not once in the text"
-        v_ = Verse([j_], s_)
-        o_ = len(al(j_[:j_.index(at)]))
-        rs_ = [score(v_, 0, o, len(al(j_)), ty, s0, i0) for o, ty, s0, i0 in v_.cands if o == o_]
-        assert rs_, f"calibration: {who} - {bk} {cv}: no seam before '{at}'"
-        return any(r[0] is not None and FRAME_JD_TAG in r[2] for r in rs_)
+        return [x.strip() for x in simulate(list(l_), s_, band)[0]]
     try:
-        for bk, cv, at, find in cases:
-            W319_LOG.clear()
-            assert jd(bk, cv, at, False), f"calibration: {who} - {bk} {cv} '/ {at}': the frame's join-default stands off"
-            on_ = jd(bk, cv, at, True)
-            hit_ = any(r[0] == f"{bk} {cv[0]}:{cv[1]}" for r in W319_LOG)
-            if find:
-                assert not on_ and hit_, f"calibration: {who} must-find - {bk} {cv} '/ {at}': join-default withdrawn ({on_}, log {hit_})"
-            else:
-                assert on_ and not hit_, f"calibration: {who} must-not - {bk} {cv} '/ {at}': join-default kept ({on_}, log {hit_})"
-            if find and aictp:
-                assert any(r[0] == f"{bk} {cv[0]}:{cv[1]}" and r[2].startswith(W332_TAG) for r in W319_LOG), \
-                    f"calibration: {who} must-find - {bk} {cv}: the row is not tagged '{W332_TAG.strip()}'"
+        for bk, cv, at, find, nots in cases:
+            key_ = f"{bk} {cv[0]}:{cv[1]}"
+            for band in BANDS:
+                W319_LOG.clear()
+                off_, on_ = lay(bk, cv, band, False), lay(bk, cv, band, True)
+                rows_ = [r for r in W319_LOG if r[0] == key_]
+                if find:
+                    assert opens_(on_, at) and not opens_(off_, at) and rows_, \
+                        f"calibration: {who} must-find - {key_} ({band}) '/ {at}': off {off_}; on {on_}; rows {rows_}"
+                    if aictp:
+                        assert any(r[2].startswith(W332_TAG) for r in rows_), \
+                            f"calibration: {who} must-find - {key_}: the row is not tagged '{W332_TAG.strip()}' ({rows_})"
+                else:
+                    assert not opens_(on_, at), f"calibration: {who} must-not - {key_} ({band}) '/ {at}': on {on_}; rows {rows_}"
+                for ph in nots:
+                    assert not opens_(on_, ph), \
+                        f"calibration: {who} - {key_} ({band}): a line opens on '{ph}' inside the frame ({on_})"
+        # w329 (d) widened: a frame whose own words hold no verb is not reached (Hel 11:16 'if so')
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "helaman 11:16"
+        found_ = False
+        for s in get("helaman", (11, 16))[1]:
+            by, kids, span = sp._tree(s)
+            for F in by:
+                if (by[F].form or "").lower() == "so" and any((by[k].form or "").lower() == "if" for k in kids.get(F, [])):
+                    found_ = True
+                    assert _w319_withdrawn(F, frame_kind(F, by, kids, span)[0], by, kids) is None, \
+                        f"calibration: {who} - Hel 11:16 'if so' has no verb: not reached"
+        assert found_, f"calibration: {who} - Hel 11:16: no 'if so' frame found - re-derive"
     finally:
         globals()["W319"] = on0
         globals()["W319_AICTP"] = ai0
         globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
         globals()["CURRENT_BAND"] = band0
     W319_LOG.clear()
-    W319_W329_LOG.clear()
+    W329_LOG.clear()
     print(f"calibration: {who} passed - " + "; ".join(f"{'must-find' if f else 'must-not'} {b} {c[0]}:{c[1]} '/ {a}'"
-                                                      for b, c, a, f in cases))
-
+                                                      for b, c, a, f, _n in cases) + "; Hel 11:16 'if so' not reached")
 
 def calibrate_w320_fj(get):
     """m23 for SEAM_W320_FJ (with SEAM_W320): no frame join-default at a seam inside a W320 offset. Must-find (run-time; a
@@ -27215,9 +27300,8 @@ def main():
                                     (W320_FJ, W320_FJ_LOG, "w320-fj.txt", "SEAM_W320_FJ: no frame join-default inside an offset"),
                                     (W321, W321_LOG, "w321.txt", "SEAM_W321: sites"),
                                     (W322, W322_LOG, "w322.txt", "SEAM_W322: sites"),
-                                    (W319, W319_LOG, "w319.txt", "SEAM_W319: frame joins withdrawn"),
-                                    (W319, W319_W329_LOG, "w319-w329.txt",
-                                     "SEAM_W319: frames still joining that w329 would reach")):
+                                    (W319, W319_LOG, "w319.txt", "SEAM_W319: withdrawn frames, the seam break"),
+                                    (W319, W329_LOG, "w329.txt", "SEAM_W319 (w329 (c2)): graded frames")):
         if on_:
             rows = sorted({tuple(map(str, r)) for r in log_ if r[0]}, key=str)
             (out_dir / name_).write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
