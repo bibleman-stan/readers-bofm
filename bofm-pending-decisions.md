@@ -1,7 +1,7 @@
 # Pending Decisions — readers-bofm
 
 Open decisions only, each Stan's to make; ruled ones are in [`bofm-decision-log.md`](bofm-decision-log.md), the convention in [`4-process/decisions-convention.md`](4-process/decisions-convention.md).
-Next ID: **a96**.
+Next ID: **a97**.
 
 ---
 
@@ -154,3 +154,21 @@ Evidence: `bom-reader-private/reviews/a85-long-2026-12-15/`.
 
 **Recommendation: "a95 line only"** (your own lines decide on the line). Answer "a95 line only", "a95 yes" (clause and line) or "a95 no".
 
+
+### a96 — May I add one more check (rule 4p) to the gold wall, the guard that keeps your gold out of the engine?
+
+Logged 2026-12-15. The gold wall runs on every commit. I don't change it without your OK.
+- **What 4p adds.** From the next full publish (a93), each publish saves a record of which step made each line break.
+  4p checks that record when it's committed:
+  - it was built from the files it names;
+  - its final lines match the edition we commit;
+  - every break has a known owner;
+  - it isn't a test run's record.
+  It also prints, for each of your gold verses, the step where the engine's lines first matched yours. That's a
+  report only and never stops a commit.
+- **What it doesn't change.** No line on the site moves. The wall's existing rules stay as they are; this adds one.
+- **Without it,** the record still gets checked while the publish runs, but nothing checks the committed copy afterwards.
+
+Design: `4-process/design-step-provenance-v5-2026-12-14.md` (A4) and v5.1 (C2). atu-method agreed the order.
+
+**Recommendation: yes.** Answer "a96 yes" or "a96 no".
