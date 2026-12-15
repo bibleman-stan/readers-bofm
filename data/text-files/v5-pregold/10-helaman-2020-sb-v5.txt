@@ -381,8 +381,7 @@ The forty and sixth year of the reign of the judges ended;
 
 3:19
 And it came to pass that there was still great contention in the land,
-yea, even in the forty and seventh year,
-and also in the forty and eighth year.
+yea, even in the forty and seventh year, and also in the forty and eighth year.
 
 3:20
 Nevertheless Helaman did fill the judgment-seat with justice and equity;
@@ -2828,7 +2827,8 @@ for we cannot witness with our own eyes that they are true.
 
 16:21
 And they will, by the cunning and the mysterious arts of the evil one, work some great mystery which we cannot understand,
-which will keep us down to be servants to their words, and also servants unto them,
+which will keep us down to be servants to their words,
+and also servants unto them,
 for we depend upon them to teach us the word;
 and thus will they keep us in ignorance
 if we will yield ourselves unto them, all the days of our lives.

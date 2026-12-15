@@ -1739,7 +1739,8 @@ Behold, it was the faith of Ammon and his brethren which wrought so great a mira
 
 12:16
 Yea, and even all they who wrought miracles wrought them by faith,
-even those who were before Christ and also those who were after.
+even those who were before Christ
+and also those who were after.
 
 12:17
 And it was by faith that the three disciples obtained a promise that they should not taste of death;
