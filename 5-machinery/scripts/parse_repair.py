@@ -1089,8 +1089,9 @@ def _repair_it_cleft(sent):
     advcl:relcl, its head kept. A clause already labelled *relcl is left as it is (Mormon 4:4, Moroni 7:37's first
     cleft). Known structural mis-fire: a prepositional predicate with an extraposed that-subject ("It is against the law
     ... that there should be any slaves", Alma 27:9; "save it be on conditions that ye will deliver", Alma 54:11) has the
-    same tree; both are audited tokens, so the overlay keeps their audited value. Default off: on with BOFM_R_CLEFT=1.
-    Returns the number of clauses relabelled."""
+    same tree; both are audited tokens, so the overlay keeps their audited value. Built default-off (d44d253); folded into
+    the parse cache (ledger step cleft-fold-2026-12-15, 5-machinery/parse/fold_cleft.py; atu-method's gate, m189) and
+    retired from load time: kept for its calibration and the fold. Returns the number of clauses relabelled."""
     by = {}
     for t in sent:
         i = _i(t.id)
@@ -1135,42 +1136,60 @@ def _repair_it_cleft(sent):
 
 
 def calibrate_cleft(parse_book, repair_fn=None):
-    """BOFM-R-CLEFT's calibration (m23), on copies of the live sentences (the checks hold with the switch off; with
-    BOFM_R_CLEFT on, parse_book's own result must already show the relabel at the must-finds, none of them audited).
-    must-find: Ether 12:10 "it was by faith that they of old were called" (called, csubj of faith) and Alma 36:10 "it was
-    for the space of three days and three nights that I could not open my mouth" (open, ccomp of space) become
-    advcl:relcl. must-not, live: 1 Ne 4:13 "It is better that one man should perish" (adjective focus: an extraposed
-    subject), Alma 34:9 "it is expedient that an atonement should be made" (the same), Alma 14:23's parenthesis "it was on
-    the twelfth day ..." (the that-clause hangs on 'pass', not on the focus), Alma 30:27 "even as it were in bondage, that
-    ye may glut" (the that-clause hangs on 'keep'), Alma 30:34 "save it were to declare the truth, that we may have" and
-    Ether 1:36 "it may be that he will turn ..., that he confound not" (a clause focus: a purpose clause, no cleft), and
-    Mormon 4:4 (already advcl:relcl) are left exactly as they are. A repair that does nothing must fail the must-finds;
-    so must one that also takes a subordinator (mark) as the focus signature, at the must-nots Alma 30:34 / Ether 1:36.
-    Returns the number of checks."""
+    """BOFM-R-CLEFT's calibration (m23). The repair is folded into the parse cache (ledger step cleft-fold-2026-12-15,
+    5-machinery/parse/fold_cleft.py) and no longer runs at load time, so this reads the folded cache.
+    must-find, live: Ether 12:10 "it was by faith that they of old were called" ('called') and Alma 36:10 "it was for the
+    space of three days and three nights that I could not open my mouth" ('open') are advcl:relcl in the loaded parse.
+    must-find, planted: with the label set back to its pre-fold value (csubj / ccomp, the ledger's old), the repair
+    restores advcl:relcl, and a repair that does nothing does not; on the live (folded) sentences the repair changes
+    nothing (the cache carries every cleft it finds). must-not, live: 1 Ne 4:13 "It is better that one man should perish"
+    (adjective focus: an extraposed subject), Alma 34:9 "it is expedient that an atonement should be made" (the same),
+    Alma 14:23's parenthesis "it was on the twelfth day ..." (the that-clause hangs on 'pass', not on the focus), Alma
+    30:27 "even as it were in bondage, that ye may glut" (the that-clause hangs on 'keep'), Alma 30:34 "save it were to
+    declare the truth, that we may have" and Ether 1:36 "it may be that he will turn ..., that he confound not" (a clause
+    focus: a purpose clause, no cleft), and Mormon 4:4 (already advcl:relcl) are left exactly as they are; a variant that
+    also takes a subordinator (mark) as the focus signature must fire at Alma 30:34 / Ether 1:36. must-not the overlay
+    protects (atu-method 2026-12-15): Alma 27:9 "It is against the law ... that there should be any slaves" ('be') and
+    Alma 54:11 "save it be on conditions that ye will deliver" ('deliver') - an extraposed that-subject with a PP
+    predicate, the rule's known mis-fire - are audited tokens: the repair DOES fire on them, and the loaded parse must
+    keep their audited, non-relcl value. If a later audit change drops either, this fails, so the mis-fire never shows
+    silently. Returns the number of checks."""
     import copy
     fn = repair_fn or _repair_it_cleft
-    on = _os.environ.get("BOFM_R_CLEFT", "") not in ("0", "")
 
     def snap(sents):
         return [[(t.head, t.deprel) for t in s] for s in sents]
 
     n = 0
-    for bk, cv, form in (("ether", (12, 10), "called"), ("alma", (36, 10), "open")):
+    for bk, cv, form, old in (("ether", (12, 10), "called", "csubj"), ("alma", (36, 10), "open", "ccomp")):
         live = parse_book(bk).get(cv, [])
-        # with the switch on the loaded parse already carries the relabel, so the do-nothing check runs only when off
-        for f, tag in ((fn, "the repair"),) + ((((lambda s: 0), "a repair that does nothing"),) if not on else ()):
+        got = [t.deprel for s in live for t in s if t.form == form]
+        assert got and all(r == "advcl:relcl" for r in got), \
+            f"calibration: BOFM-R-CLEFT - {bk} {cv} '{form}' is not advcl:relcl in the folded cache ({got})"
+        cp = copy.deepcopy(live)
+        assert sum(fn(s) for s in cp) == 0 and snap(cp) == snap(live), \
+            f"calibration: BOFM-R-CLEFT - {bk} {cv}: the folded cache must already carry the cleft"
+        for f, tag in ((fn, "the repair"), ((lambda s: 0), "a repair that does nothing")):
             cp = copy.deepcopy(live)
             for s in cp:
+                for t in s:
+                    if t.form == form:
+                        t.deprel = old
                 f(s)
             got = [t.deprel for s in cp for t in s if t.form == form]
             ok = bool(got) and all(r == "advcl:relcl" for r in got)
-            assert ok == (tag == "the repair"), f"calibration: BOFM-R-CLEFT - {bk} {cv} '{form}' under {tag}: {got}"
+            assert ok == (tag == "the repair"), f"calibration: BOFM-R-CLEFT - {bk} {cv} '{form}' ({old}) under {tag}: {got}"
             n += 1
-        if on:
-            got = [t.deprel for s in live for t in s if t.form == form]
-            assert got and all(r == "advcl:relcl" for r in got), \
-                f"calibration: BOFM-R-CLEFT - {bk} {cv}: the loaded parse lost the relabel (audited overlay?) {got}"
-            n += 1
+        n += 2
+    for bk, cv, form in (("alma", (27, 9), "be"), ("alma", (54, 11), "deliver")):
+        live = parse_book(bk).get(cv, [])
+        toks = [t for s in live for t in s if t.form == form]
+        cp = copy.deepcopy(live)
+        assert sum(fn(s) for s in cp) >= 1, f"calibration: BOFM-R-CLEFT - {bk} {cv}: the known mis-fire no longer fires"
+        assert toks and all(getattr(t, "audited", False) and "relcl" not in (t.deprel or "") for t in toks), \
+            f"calibration: BOFM-R-CLEFT - {bk} {cv} '{form}': the audit no longer protects the known mis-fire " \
+            f"({[(t.deprel, getattr(t, 'audited', False)) for t in toks]})"
+        n += 2
     # the planted wide variant (case or mark as the focus signature) must fire at the clause-focus must-nots
     import inspect, textwrap
     src = textwrap.dedent(inspect.getsource(_repair_it_cleft)).replace('rel(k) == "case"', 'rel(k) in ("case", "mark")')
@@ -1223,9 +1242,7 @@ def repair(parsed):
             # default off (atu-method 2026-12-15): on with BOFM_R_FTHAT=1 until its reach is reviewed and Stan rules
             if _os.environ.get("BOFM_R_FTHAT", "") not in ("0", ""):
                 counts["BOFM-R-FTHAT"] = counts.get("BOFM-R-FTHAT", 0) + _repair_formula_that(sent)
-            # default off (atu-method's build order 2026-12-15): on with BOFM_R_CLEFT=1 until its reach is gated and Stan rules
-            if _os.environ.get("BOFM_R_CLEFT", "") not in ("0", ""):
-                counts["BOFM-R-CLEFT"] = counts.get("BOFM-R-CLEFT", 0) + _repair_it_cleft(sent)
+            # BOFM-R-CLEFT is folded into the cache (cleft-fold-2026-12-15) and does not run here
     return counts
 
 

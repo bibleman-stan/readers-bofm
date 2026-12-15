@@ -3782,7 +3782,7 @@
 30	,	,	PUNCT	_	_	33	punct	_	_
 31	that	that	SCONJ	_	_	33	mark	_	_
 32	we	we	PRON	_	_	33	nsubj	_	_
-33	have	have	VERB	_	_	19	ccomp	_	_
+33	have	have	VERB	_	_	19	advcl:relcl	_	_
 34	power	power	NOUN	_	_	33	obj	_	_
 35	to	to	PART	_	_	36	mark	_	_
 36	do	do	VERB	_	_	34	acl	_	_

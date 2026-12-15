@@ -2965,7 +2965,7 @@
 23	faith	faith	NOUN	_	_	13	conj	_	_
 24	that	that	SCONJ	_	_	26	mark	_	_
 25	angels	angel	NOUN	_	_	26	nsubj	_	_
-26	appear	appear	VERB	_	_	23	acl	_	_
+26	appear	appear	VERB	_	_	23	advcl:relcl	_	_
 27	and	and	CCONJ	_	_	28	cc	_	_
 28	minister	minister	VERB	_	_	26	conj	_	_
 29	unto	unto	ADP	_	_	30	case	_	_

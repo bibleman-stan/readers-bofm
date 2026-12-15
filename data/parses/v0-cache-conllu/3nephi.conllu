@@ -39,7 +39,7 @@
 37	was	be	AUX	_	_	40	cop	_	_
 38	the	the	DET	_	_	40	det	_	_
 39	chief	chief	ADJ	_	_	40	amod	_	_
-40	judge	judge	NOUN	_	_	34	acl	_	_
+40	judge	judge	NOUN	_	_	34	advcl:relcl	_	_
 41	and	and	CCONJ	_	_	43	cc	_	_
 42	the	the	DET	_	_	43	det	_	_
 43	governor	governor	NOUN	_	_	40	conj	_	_
@@ -19130,7 +19130,7 @@
 26	iniquity	iniquity	NOUN	_	_	5	conj	_	_
 27	that	that	SCONJ	_	_	29	mark	_	_
 28	they	they	PRON	_	_	29	nsubj	_	_
-29	know	know	VERB	_	_	26	ccomp	_	_
+29	know	know	VERB	_	_	26	advcl:relcl	_	_
 30	not	not	PART	_	_	29	advmod	_	_
 31	of	of	ADP	_	_	32	case	_	_
 32	them	they	PRON	_	_	29	obl	_	_
@@ -23940,7 +23940,7 @@
 29	that	that	SCONJ	_	_	32	mark	_	_
 30	I	I	PRON	_	_	32	nsubj	_	_
 31	have	have	AUX	_	_	32	aux	_	_
-32	chosen	choose	VERB	_	_	26	acl	_	_
+32	chosen	choose	VERB	_	_	26	advcl:relcl	_	_
 33	them	they	PRON	_	_	32	obj	_	_
 34	out	out	ADP	_	_	37	case	_	_
 35	of	of	ADP	_	_	37	case	_	_
