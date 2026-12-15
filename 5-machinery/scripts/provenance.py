@@ -83,6 +83,39 @@ def _diff(a, b):
     return verses, files
 
 
+def tree_hash(folder):
+    """sha256 over every file of the folder, in name order: each name, then its bytes (a renamed, added or removed file
+    changes it, as a changed byte does)"""
+    h = hashlib.sha256()
+    for f in sorted(p for p in Path(folder).iterdir() if p.is_file()):
+        h.update(f.name.encode("utf-8") + b"\0")
+        h.update(f.read_bytes())
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+V4_ASSEMBLED = "data/text-files/v4-assembled"
+
+
+def v4_dirty(porcelain):
+    """C2's dirty guard: the paths `git status --porcelain --untracked-files=all -- <v4-assembled>` reports (modified,
+    added, deleted or untracked) - a build from such a tree reads a file no commit records"""
+    return [ln[3:].strip() for ln in porcelain.splitlines() if ln.strip()]
+
+
+def header(repo, dry, chain=None, git=None):
+    """the record's header (design v5 A4 (b), v5.1 C2): the build commit's sha, v4-assembled's tree hash (a later
+    regeneration reads as stale at commit time, not as a leak), the dry flag (a committed record marked dry is red at
+    commit time), and the sha256 of every file the chain read at its start - the oral folder as seam_sim wrote it.
+    git(args) -> stdout, for a stub in calibration."""
+    import subprocess
+    run = git or (lambda a: subprocess.run(["git", *a], cwd=repo, capture_output=True, text=True, check=True).stdout)
+    return {"build_commit": run(["rev-parse", "HEAD"]).strip(),
+            "v4_assembled_sha256": tree_hash(Path(repo) / V4_ASSEMBLED),
+            "dry": bool(dry),
+            "read": dict(chain.start_hashes) if chain is not None else {}}
+
+
 class Chain:
     """the ordered writers of one folder, each between a before- and an after-snapshot (C1)"""
 
@@ -90,6 +123,7 @@ class Chain:
         self.folder = Path(folder)
         self.last = start
         self.prev = snapshot(self.folder)
+        self.start_hashes = dict(self.prev[1])   # the files as the first writer found them (header "read")
         self.links = []          # (writer, verses whose break set it changed, files whose bytes it changed)
         self.closed = False
 
@@ -157,6 +191,37 @@ def _calibrate():
             raise AssertionError("calibration: step chain - a write after the last writer must be red at close()")
         except ChainBroken as e:
             assert "0 verse(s)" in str(e) and "1 file(s)" in str(e), f"calibration: step chain - bytes-only write ({e})"
+        # header: the tree hash moves with a changed byte, an added file and a rename; the read hashes are the start's
+        f.write_text("Header\n\n1:1\nAnd it came to pass\nthat he went\n", encoding="utf-8")
+        h0 = tree_hash(d)
+        assert tree_hash(d) == h0, "calibration: header - the tree hash is stable"
+        f.write_text(f.read_text(encoding="utf-8") + " ", encoding="utf-8")
+        h1 = tree_hash(d)
+        assert h1 != h0, "calibration: header - a changed byte must change the tree hash"
+        (d / "02-y-2020-sb-v5.txt").write_text("1:1\nx\n", encoding="utf-8")
+        assert tree_hash(d) != h1, "calibration: header - an added file must change the tree hash"
+        (d / "02-y-2020-sb-v5.txt").rename(d / "03-y-2020-sb-v5.txt")
+        h2 = tree_hash(d)
+        (d / "03-y-2020-sb-v5.txt").rename(d / "02-y-2020-sb-v5.txt")
+        assert tree_hash(d) != h2, "calibration: header - a renamed file must change the tree hash"
+        ch = Chain(d)
+        start = dict(ch.start_hashes)
+        ch.step("w-f", lambda: f.write_text(f.read_text(encoding="utf-8").replace("to pass\nthat", "to pass that"),
+                                            encoding="utf-8"))
+        repo = Path(td) / "_repo"
+        (repo / V4_ASSEMBLED).mkdir(parents=True)
+        (repo / V4_ASSEMBLED / "01-x-2020-sb-v5.txt").write_text("1:1\nAnd it came to pass\n", encoding="utf-8")
+        hd = header(repo, True, ch, git=lambda a: "abc123\n")
+        assert hd["build_commit"] == "abc123" and hd["dry"] is True and hd["read"] == start \
+            and hd["read"][f.name] != ch.prev[1][f.name], f"calibration: header - read hashes are the chain's start ({hd})"
+        (repo / V4_ASSEMBLED / "01-x-2020-sb-v5.txt").write_text("1:1\nAnd it came\nto pass\n", encoding="utf-8")
+        assert header(repo, False, ch, git=lambda a: "abc123\n")["v4_assembled_sha256"] != hd["v4_assembled_sha256"], \
+            "calibration: header - a regenerated v4-assembled must change its hash (stale at commit time)"
+        # C2's dirty guard: modified, added and untracked paths found; a clean status passes
+        assert v4_dirty("") == [], "calibration: C2 - a clean v4-assembled must pass"
+        st = f" M {V4_ASSEMBLED}/01-x.txt\n?? {V4_ASSEMBLED}/new.txt\nD  {V4_ASSEMBLED}/02-y.txt\n"
+        assert v4_dirty(st) == [f"{V4_ASSEMBLED}/01-x.txt", f"{V4_ASSEMBLED}/new.txt", f"{V4_ASSEMBLED}/02-y.txt"], \
+            f"calibration: C2 - modified, untracked and deleted paths must be found ({v4_dirty(st)})"
         # C3: two breaks at one al() offset are refused
         f.write_text("1:1\nAnd he said\n--\nthat\n", encoding="utf-8")
         try:

@@ -270,6 +270,15 @@ def main():
         g_ = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "data/gold/gold.json"], cwd=REPO)
         if g_.returncode != 0:
             sys.exit("publish refused: data/gold/gold.json differs from HEAD - commit the import first")
+        # step-provenance v5.1 C2: v4-assembled is the engine's input, and the record's header names it by the build
+        # commit and its hash - a tree where it is modified, added to or untracked builds from a file no commit records
+        import provenance
+        v4_ = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all", "--", provenance.V4_ASSEMBLED],
+                             cwd=REPO, capture_output=True, text=True, check=True)
+        bad_ = provenance.v4_dirty(v4_.stdout)
+        if bad_:
+            sys.exit(f"publish refused: {provenance.V4_ASSEMBLED} differs from HEAD in {len(bad_)} path(s) "
+                     f"({', '.join(bad_[:3])}) - commit or restore it first (step provenance v5.1 C2)")
     if os.environ.get("BOFM_ASSEMBLED_DIR"):
         sys.exit("publish refused: BOFM_ASSEMBLED_DIR is set (a scratch generator output is never published)")
     stray = sorted(k for k in os.environ if k.startswith("SEAM_") and k not in shipped)
@@ -421,6 +430,10 @@ def main():
         except (provenance.ChainBroken, provenance.OffsetCollision) as e:
             sys.exit(f"step provenance (design v5.1 C1 / C10): {e} - nothing written")
         print(_CHAIN[0].summary())
+        # the record's header (v5 A4 (b), v5.1 C2): build commit, v4-assembled's hash, the dry flag, the files the chain read
+        hd_ = provenance.header(REPO, dry, _CHAIN[0])
+        print(f"provenance header: build {hd_['build_commit'][:12]}, v4-assembled {hd_['v4_assembled_sha256'][:12]}, "
+              f"dry {hd_['dry']}, {len(hd_['read'])} files read")
         if "--keep" in sys.argv:
             kg = Path(sys.argv[sys.argv.index("--keep") + 1]) / "published"
             kg.mkdir(parents=True, exist_ok=True)
