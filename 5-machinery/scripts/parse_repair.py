@@ -832,6 +832,171 @@ def _repair_liken_lemma(sent):
     return n
 
 
+_FJ_MARK_CACHE = []
+
+
+def _fj_mark():
+    """seam_sim._FJ_MARK, the closed class of fronted-frame subordinators (FW-KEEP-JD), read from seam_sim.py's source
+    so there is one list (as publish_steps._dash_held reads DASH_HELD): parse_repair cannot import the engine."""
+    if not _FJ_MARK_CACHE:
+        import ast
+        from pathlib import Path as _P
+        src = (_P(__file__).resolve().parent / "seam_sim.py").read_text(encoding="utf-8")
+        node = next(n for n in ast.parse(src).body if isinstance(n, ast.Assign)
+                    and any(getattr(t, "id", None) == "_FJ_MARK" for t in n.targets))
+        _FJ_MARK_CACHE.append(frozenset(ast.literal_eval(node.value)) - {"that"})
+    return _FJ_MARK_CACHE[0]
+
+
+def _repair_formula_that(sent):
+    """BOFM-R-FTHAT (atu-method 2026-12-15, lever 2; Jacob 5:75's class). In "it came to pass that when X ..., M" the
+    formula's "that" marks the main clause M and the fronted frame F ("when X ...") is an adverbial clause of M - the
+    shape the parse gives where it reads the verse right (Ether 6:4's second formula: "that when they had done all these
+    things they got aboard": that -> got, done advcl of got, got ccomp of pass). The misparse hangs the formula's "that"
+    on F itself, and M lands elsewhere: (a) a parataxis of the formula's "came" (Jacob 5:75, Alma 24:17), or (b) a second
+    ccomp of "pass" carrying a resumptive "that" of its own (Mosiah 1:9 "that after king Benjamin had made an end ...,
+    that he waxed old"). Repair: the formula's "that" -> mark of M, M -> ccomp of "pass", F -> advcl of M.
+    The site, by structure: the "that" follows the formula's "pass" (xcomp of come); its head F has a subject, and a
+    subordinator of the closed class _FJ_MARK stands between the "that" and that subject (a fronted frame's opener, not
+    an infinitive's "to" after the subject - Alma 58:1). M: the first clause after F's whole subtree with a subject of
+    its own, in shape (a) or (b); (b) needs M's own "that" and no cc (a cc makes it a coordinate content clause). A
+    frame with no such M is left as it is: its main clause is in a later verse (1 Ne 14:1, W of M 1:15, Alma 30:1), in
+    a parse sentence of its own (4 Ne 1:47), or the formula restarts (Ether 6:4). An M the parse took for a relative
+    clause inside F (Alma 46:28, Mosiah 13:25) is not reached. Default off: on with BOFM_R_FTHAT=1."""
+    by = {}
+    for t in sent:
+        i = _i(t.id)
+        if i is not None:
+            by[i] = t
+    kids = {}
+    for i, t in by.items():
+        h = _i(t.head)
+        if h:
+            kids.setdefault(h, []).append(i)
+    words = [i for i in sorted(by) if by[i].upos != "PUNCT"]
+    marks = _fj_mark()
+    rel = lambda i: (by[i].deprel or "").split(":")[0]
+    subj = lambda i: [j for j in kids.get(i, []) if rel(j) in ("nsubj", "expl")]
+
+    def sub(i):
+        out, todo = set(), [i]
+        while todo:
+            x = todo.pop()
+            if x not in out:
+                out.add(x)
+                todo.extend(kids.get(x, []))
+        return out
+
+    n = 0
+    for w, k in enumerate(words[1:], 1):
+        P = words[w - 1]
+        if (by[k].form or "").lower() != "that" or (by[P].form or "").lower() != "pass" or rel(P) != "xcomp":
+            continue
+        C = _i(by[P].head)
+        F = _i(by[k].head)
+        if C not in by or (by[C].lemma or "").lower() != "come" or F not in by or F in (P, C) or rel(k) != "mark":
+            continue
+        sF = subj(F)
+        if not sF or not any(k < j < min(sF) and rel(j) in ("mark", "advmod") and (by[j].form or "").lower() in marks
+                             for j in kids.get(F, [])):
+            continue
+        end = max(sub(F))
+        cand = [j for j in kids.get(C, []) if j > end and rel(j) == "parataxis" and subj(j)]
+        cand += [j for j in kids.get(P, []) if j > end and j != F and rel(j) == "ccomp" and subj(j)
+                 and any((by[x].form or "").lower() == "that" and rel(x) == "mark" for x in kids[j])
+                 and not any(rel(x) == "cc" for x in kids[j])]
+        if not cand:
+            continue
+        M = min(cand)
+        by[k].head = M
+        by[M].head, by[M].deprel = P, "ccomp"
+        by[F].head, by[F].deprel = M, "advcl"
+        n += 1
+    return n
+
+
+def calibrate_fthat(parse_book, repair_fn=None):
+    """BOFM-R-FTHAT's calibration (m23). Live verses on no pin / hold / override list. must-find: Alma 24:17 (shape (a):
+    "took" a parataxis of "came"), Mosiah 1:9 ("waxed") and Mosiah 1:15 ("gave") (shape (b), the resumptive "that"): the
+    formula's "that" ends on M, M a ccomp of "pass", the frame an advcl of M. must-not: Alma 8:8 (the formula's "that"
+    already on its main clause "began") and 4 Ne 1:47 (no main clause in the sentence: "Amos died" is parsed as the next
+    sentence) are left exactly as they are. Planted must-not: an infinitive's "to" after the subject (Alma 58:1's
+    shape) is no frame subordinator. The repair runs on a copy of each live sentence, so the checks hold with the switch
+    off; with BOFM_R_FTHAT on, parse_book's own result (after the audited overlay) must already show the rehang. A repair
+    that does nothing must fail the must-finds. repair_fn lets a caller plant a broken repair. Returns the check count."""
+    import copy
+    fn = repair_fn or _repair_formula_that
+    from scripts.bofm_generate import Tok
+    on = _os.environ.get("BOFM_R_FTHAT", "") not in ("0", "")
+
+    def state(sents, M_form, F_form):
+        for s in sents:
+            by = {int(t.id): t for t in s}
+            M = next((t for t in s if t.form == M_form), None)
+            F = next((t for t in s if t.form == F_form), None)
+            P = next((t for t in s if (t.form or "").lower() == "pass"), None)
+            if not (M and F and P):
+                continue
+            th = next(t for t in s if int(t.id) == int(P.id) + 1 and (t.form or "").lower() == "that") \
+                if any(int(t.id) == int(P.id) + 1 for t in s) else None
+            return (int(th.head) == int(M.id) if th else None, int(M.head) == int(P.id) and M.deprel == "ccomp",
+                    int(F.head) == int(M.id) and F.deprel == "advcl")
+        return None
+
+    def snap(sents):
+        return [[(t.head, t.deprel) for t in s] for s in sents]
+
+    n = 0
+    for bk, cv, M_form, F_form in (("alma", (24, 17), "took", "made"), ("mosiah", (1, 9), "waxed", "made"),
+                                   ("mosiah", (1, 15), "gave", "made")):
+        live = parse_book(bk).get(cv, [])
+        cp = copy.deepcopy(live)
+        for s in cp:
+            fn(s)
+        got = state(cp, M_form, F_form)
+        assert got == (True, True, True), f"calibration: BOFM-R-FTHAT - {bk} {cv}: the formula's 'that' must end on " \
+                                          f"'{M_form}', '{M_form}' a ccomp of 'pass', '{F_form}' its advcl ({got})"
+        n += 1
+        if on:
+            assert state(live, M_form, F_form) == (True, True, True), \
+                f"calibration: BOFM-R-FTHAT - {bk} {cv}: the loaded parse lost the rehang (audited overlay?)"
+            n += 1
+        cp = copy.deepcopy(live) if not on else None
+        if cp is not None:
+            for s in cp:
+                (lambda x: 0)(s)
+            assert state(cp, M_form, F_form) != (True, True, True), \
+                f"calibration: BOFM-R-FTHAT - {bk} {cv}: a repair that does nothing must fail the must-find"
+            n += 1
+    for bk, cv in (("alma", (8, 8)), ("4nephi", (1, 47))):
+        live = parse_book(bk).get(cv, [])
+        cp = copy.deepcopy(live)
+        hits = sum(fn(s) for s in cp)
+        assert hits == 0 and snap(cp) == snap(live), f"calibration: BOFM-R-FTHAT - {bk} {cv} must be left as it is"
+        n += 1
+
+    def mk(rows):
+        return [Tok.from_dict((i, h, r, u, "come" if f == "came" else f.lower(), f, 0, 0)) for i, f, h, r, u in rows]
+    # "it came to pass that our object was to obtain the city we took it": "to" after the subject - no frame
+    keep = [(1, "it", 2, "expl", "PRON"), (2, "came", 0, "root", "VERB"), (3, "to", 4, "mark", "PART"),
+            (4, "pass", 2, "xcomp", "VERB"), (5, "that", 10, "mark", "SCONJ"), (6, "our", 7, "nmod:poss", "PRON"),
+            (7, "object", 10, "nsubj", "NOUN"), (8, "was", 10, "cop", "AUX"), (9, "to", 10, "mark", "PART"),
+            (10, "obtain", 4, "ccomp", "VERB"), (11, "the", 12, "det", "DET"), (12, "city", 10, "obj", "NOUN"),
+            (13, "we", 14, "nsubj", "PRON"), (14, "took", 2, "parataxis", "VERB"), (15, "it", 14, "obj", "PRON")]
+    s = mk(keep)
+    assert fn(s) == 0 and next(int(t.head) for t in s if int(t.id) == 5) == 10, \
+        "calibration: BOFM-R-FTHAT - an infinitive's 'to' after the subject is no frame subordinator"
+    # its twin with the subordinator before the subject ("that when our object was to obtain the city we took it")
+    # must be re-hung: the planted must-not is shown to turn on the subordinator's place alone
+    sh = lambda h: h + 1 if h > 5 else h
+    find = ([(i, f, sh(h), r, u) for i, f, h, r, u in keep[:5]] + [(6, "when", 11, "advmod", "ADV")]
+            + [(i + 1, f, sh(h), r, u) for i, f, h, r, u in keep[5:]])
+    s = mk(find)
+    assert fn(s) == 1 and next(int(t.head) for t in s if int(t.id) == 5) == 15, \
+        "calibration: BOFM-R-FTHAT - the planted frame with its subordinator before the subject must be re-hung"
+    return n + 2
+
+
 def calibrate_liken(parse_book):
     """BOFM-R-LIKEN's calibration, on the repaired parse (parse_book runs repair at load). must-find: 3 Ne 14:24 "I will
     liken him" -> lemma liken. must-not: Jacob 5:3 "like unto a tame olive tree" keeps lemma like (its verb "liken" is
@@ -934,6 +1099,9 @@ def repair(parsed):
             # held (atu-method, 2026-12-01): on only with BOFM_R_ASIDE=1 until the m45 audit settles its wording
             if _os.environ.get("BOFM_R_ASIDE", "") not in ("0", ""):
                 counts["BOFM-R-ASIDE"] = counts.get("BOFM-R-ASIDE", 0) + _repair_descriptive_aside(sent)
+            # default off (atu-method 2026-12-15): on with BOFM_R_FTHAT=1 until its reach is reviewed and Stan rules
+            if _os.environ.get("BOFM_R_FTHAT", "") not in ("0", ""):
+                counts["BOFM-R-FTHAT"] = counts.get("BOFM-R-FTHAT", 0) + _repair_formula_that(sent)
     return counts
 
 
