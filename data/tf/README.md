@@ -53,7 +53,7 @@ Modules built on 1.1 carry the line labels: `break_source` (`engine` / `other`) 
 verse's first, and `s_type_engine` on `engine` only. Labels follow the reader's edition: wherever gold lays or holds a verse,
 every label is `other`. The MANIFEST's `labels` field names the label features, or says `none (<why>)` (for example an engine
 table older than the current pre-gold edition). A module without labels is not a pass for labels. The engine-side table the
-labels start from (`data/tf-build/engine-labels-pregold.json`) describes the pre-gold edition, not the reader's; nothing but
+labels start from (`data/engine-labels/pregold.json`) describes the pre-gold edition, not the reader's; nothing but
 the gold module reads it.
 
 ## What the syntax layer is

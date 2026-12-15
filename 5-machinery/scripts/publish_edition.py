@@ -371,12 +371,23 @@ def main():
         print(a.stdout[-3000:], a.stderr[-3000:])
         sys.exit("anchor registry red (m185): nothing written - fix the rule, or rewrite the entry in the fixing commit")
     print(a.stdout.strip().splitlines()[-1])
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory() as td, tempfile.TemporaryDirectory() as raw_td:
+        # TF 1.1's engine table (Open-Work 2026-12-15, route (3)): tf_labels.py needs the raw run as seam_sim left it, so
+        # the veto list (A1_VETO_OUT: a diagnostic file, no line changes) and a copy of the raw run are kept before any
+        # post-step rewrites the oral folder; the table is rebuilt after the swap, from the new v5-pregold
+        raw_run = Path(raw_td) / "run"
+        env_ = os.environ.copy()
+        env_["A1_VETO_OUT"] = str(Path(raw_td) / "run-a1veto.tsv")
         r = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/seam_sim.py"), td],
-                           cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
+                           cwd=REPO, env=env_, capture_output=True, text=True, encoding="utf-8")
         if r.returncode != 0:
             print(r.stdout[-2000:], r.stderr[-3000:])
             sys.exit("seam_sim failed (calibration or error): nothing written")
+        shutil.copytree(Path(td) / "oral", raw_run / "oral")
+        for n_ in ("changed-oral.json", "review-held.txt"):
+            if (Path(td) / n_).exists():
+                shutil.copyfile(Path(td) / n_, raw_run / n_)
+        (Path(raw_td) / "run.log").write_text(r.stdout + r.stderr, encoding="utf-8")
         # a84 (Stan 2026-12-14 "a84 - yes"; atu-method: "a stale copy is worse than none"): SEAM_DENIED_LIST's review list
         # names verses, so it goes to the private folder on every real publish, named for the commit the build was made from
         dl = Path(td) / "denied-list.txt"
@@ -621,6 +632,17 @@ def main():
             os.replace(p, prov / p.name)
         stp.rmdir()
         print(f"wrote {PREGOLD}, {PUBLISHED} and {prov}")
+        # TF 1.1's engine table, rebuilt from this run against the v5-pregold just written. It never blocks the edition:
+        # on a failure the old table stays, reads as stale, and the next gold module carries no labels (its MANIFEST and
+        # log say so)
+        t_ = subprocess.run([sys.executable, str(REPO / "5-machinery/scripts/tf_labels.py"), str(raw_run)],
+                            cwd=REPO, env=os.environ.copy(), capture_output=True, text=True, encoding="utf-8")
+        if t_.returncode != 0:
+            print(t_.stdout[-2000:], t_.stderr[-3000:])
+            print("ENGINE LABEL TABLE NOT REBUILT: tf_labels.py's table is stale, so gold modules carry no line labels "
+                  "until it is rebuilt - the edition itself was written")
+        else:
+            print(t_.stdout.strip().splitlines()[-1] + " (tf_labels.py's table rebuilt: commit it with the edition)")
 
 
 if __name__ == "__main__":

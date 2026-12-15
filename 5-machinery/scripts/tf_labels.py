@@ -3,7 +3,7 @@ of the engine's edition - `engine` or `other` - before any gold. It reads the in
 edition (v5-pregold), the engine's own raw run, and the tracked hold sources; never the reader's edition, never gold. The
 gold overlay (tf_gold_feature.py) is the only writer of public label features; this file writes the engine table it reads.
 
-    .venv python 5-machinery/scripts/tf_labels.py <raw seam_sim run folder> [<out>; default data/tf-build/engine-labels-pregold.json]
+    .venv python 5-machinery/scripts/tf_labels.py <raw seam_sim run folder> [<out>; default data/engine-labels/pregold.json]
 
 The raw run must have been made with A1_VETO_OUT=<run>-a1veto.tsv (its count must equal the run's own log line).
 The table describes v5-pregold's line starts, NOT the reader's edition (its "describes" header says so). Its only readers are
@@ -26,7 +26,8 @@ sys.path.insert(0, str(HERE))
 from edition_paths import REPO, PREGOLD
 
 ASSEMBLED = REPO / "data/text-files/v4-assembled"
-TABLE_REL = "data/tf-build/engine-labels-pregold.json"
+# outside the TF folders on purpose (atu-method 2026-12-15, anchor C8 route (ii)): the engine's own output
+TABLE_REL = "data/engine-labels/pregold.json"
 TABLE = REPO / TABLE_REL
 DESCRIBES = "v5-pregold line starts, not the reader's edition; use the gold module's break_source"
 STYPE = re.compile(r"(M88\+S-c|S-[a-z])(\+S-[a-z])*")
