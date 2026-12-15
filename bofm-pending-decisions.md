@@ -97,7 +97,15 @@ What else is in the ship:
 
 Evidence: `bom-reader-private/reviews/w319-w173-2026-12-14/reach-w319-ship/`.
 
-**Recommendation: yes.** Answer "a93 yes" or "a93 no".
+**Timing (added 2026-12-15).** The wiki has filed w335 for you: should an opening "when / if / because" clause join
+its main clause when the joined line is short? The choices are (a) join up to about 15 words, (b) up to about 18, or
+(c) keep a93's rule, which always breaks. Your frozen lines join 13 of the 15 such places that would make a line of 14 words or fewer,
+and a93 as built breaks all of them. If you rule a length for w335, a93's rule gets a length test. So the choice is:
+- **ship a93 now**, and adjust it after w335 (the short ones would then move back to joined), or
+- **hold a93** until you rule w335, and ship it once, with the length test in.
+
+**Recommendation: hold a93 until w335**, so the same verses don't move twice. If you'd rather not wait, "a93 yes" ships
+it now. Answer "a93 hold", "a93 yes" or "a93 no".
 
 ### a94 — Ship the formula-"that" parse fix (BOFM-R-FTHAT): after a93, 1 verse moves on the site (Mosiah 1:9)
 
