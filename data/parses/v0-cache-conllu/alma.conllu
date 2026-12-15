@@ -16784,7 +16784,7 @@
 27	judges	judge	NOUN	_	_	24	xcomp	_	_
 28	,	,	PUNCT	_	_	11	punct	_	_
 29	should	should	AUX	_	_	30	aux	_	_
-30	receive	receive	VERB	_	_	6	csubj	_	_
+30	receive	receive	VERB	_	_	6	advcl:relcl	_	_
 31	wages	wage	NOUN	_	_	30	obj	_	_
 32	according	accord	VERB	_	_	35	case	_	_
 33	to	to	ADP	_	_	32	fixed	_	_
@@ -58209,7 +58209,7 @@
 26	I	I	PRON	_	_	29	nsubj	_	_
 27	could	could	AUX	_	_	29	aux	_	_
 28	not	not	PART	_	_	29	advmod	_	_
-29	open	open	VERB	_	_	18	ccomp	_	_
+29	open	open	VERB	_	_	18	advcl:relcl	_	_
 30	my	my	PRON	_	_	31	nmod:poss	_	_
 31	mouth	mouth	NOUN	_	_	29	obj	_	_
 32	,	,	PUNCT	_	_	34	punct	_	_
@@ -82410,7 +82410,7 @@
 24	that	that	SCONJ	_	_	27	mark	_	_
 25	they	they	PRON	_	_	27	nsubj	_	_
 26	had	have	AUX	_	_	27	aux	_	_
-27	begun	begin	VERB	_	_	23	acl	_	_
+27	begun	begin	VERB	_	_	23	advcl:relcl	_	_
 28	to	to	PART	_	_	29	mark	_	_
 29	settle	settle	VERB	_	_	27	xcomp	_	_
 30	the	the	DET	_	_	31	det	_	_

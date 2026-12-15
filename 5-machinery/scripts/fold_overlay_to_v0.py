@@ -50,7 +50,6 @@ def write_report(path, refused, undone, base, target, g):
     import parse_repair as pr
     order = REPAIR_ORDER + ([("BOFM-R-ASIDE", "_repair_descriptive_aside")] if os.environ.get("BOFM_R_ASIDE", "") not in ("0", "") else [])
     order += [("BOFM-R-FTHAT", "_repair_formula_that")] if os.environ.get("BOFM_R_FTHAT", "") not in ("0", "") else []
-    order += [("BOFM-R-CLEFT", "_repair_it_cleft")] if os.environ.get("BOFM_R_CLEFT", "") not in ("0", "") else []
     rows, raw = [], {}
     def entry(c):
         return {"verse": c["case"], "sent": c["sent"], "id": c["id"], "word": c["form"], "file": c["_src"],

@@ -16857,7 +16857,7 @@ def _calibrate_new(get):
         calibrate_liken(g.parse_book)
         calibrate_cross(g.parse_book)   # BOFM-R-CROSS: true crossing re-hung, 3 Ne 5:20 parallel-mark shape kept
         calibrate_fthat(g.parse_book)   # BOFM-R-FTHAT (default off): formula "that" to the main clause; checked either way
-        calibrate_cleft(g.parse_book)   # BOFM-R-CLEFT (default off): adverbial-focus cleft clause -> advcl:relcl; either way
+        calibrate_cleft(g.parse_book)   # BOFM-R-CLEFT (folded into the cache 2026-12-15): PP-focus cleft clause advcl:relcl
     # SEAM_W121 (w121 (b)): a speech frame's content is weighed under a heavy join-default; a cognition frame stays barred
     if W121:
         def w121_at(bk, cv, before, at):

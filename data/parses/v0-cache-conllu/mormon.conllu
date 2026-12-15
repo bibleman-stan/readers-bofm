@@ -3712,7 +3712,7 @@
 21	the	the	DET	_	_	22	det	_	_
 22	wicked	wicked	NOUN	_	_	24	nsubj:pass	_	_
 23	are	be	AUX	_	_	24	aux:pass	_	_
-24	punished	punish	VERB	_	_	19	csubj	_	_
+24	punished	punish	VERB	_	_	19	advcl:relcl	_	_
 25	;	;	PUNCT	_	_	30	punct	_	_
 26	for	for	SCONJ	_	_	30	mark	_	_
 27	it	it	PRON	_	_	30	expl	_	_

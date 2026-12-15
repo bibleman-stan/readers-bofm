@@ -14096,3 +14096,17 @@
 {"n":1,"step":"where-rel-fold-2026-12-14","ref":"mormon 7:7","set":[[0,12,2,"mark","advmod"],[0,24,1,4,8],[0,24,2,"advcl","acl:relcl"]]}
 {"n": 1, "step": "lever2-pair-2026-12-15", "ref": "alma 46:28", "set": [[0, 6, 1, 11, 15], [0, 14, 1, 13, 6], [0, 14, 2, "acl:relcl", "ccomp"], [0, 10, 1, 4, 15]]}
 {"n": 1, "step": "lever2-pair-2026-12-15", "ref": "mosiah 13:25", "set": [[0, 5, 1, 10, 18], [0, 17, 1, 15, 5], [0, 17, 2, "acl:relcl", "ccomp"], [0, 9, 1, 5, 18], [0, 9, 2, "ccomp", "advcl"]]}
+{"n":1,"step":"cleft-fold-2026-12-15","ref":"3nephi 1:1","set":[[0,39,2,"acl","advcl:relcl"]]}
+{"n":1,"step":"cleft-fold-2026-12-15","ref":"3nephi 15:20","set":[[0,28,2,"ccomp","advcl:relcl"]]}
+{"n":1,"step":"cleft-fold-2026-12-15","ref":"3nephi 19:20","set":[[0,31,2,"acl","advcl:relcl"]]}
+{"n":1,"step":"cleft-fold-2026-12-15","ref":"alma 11:1","set":[[0,29,2,"csubj","advcl:relcl"]]}
+{"n":1,"step":"cleft-fold-2026-12-15","ref":"alma 36:10","set":[[0,28,2,"ccomp","advcl:relcl"]]}
+{"n":1,"step":"cleft-fold-2026-12-15","ref":"alma 51:12","set":[[1,26,2,"acl","advcl:relcl"]]}
+{"n":1,"step":"cleft-fold-2026-12-15","ref":"ether 12:7","set":[[0,7,2,"csubj","advcl:relcl"]]}
+{"n":1,"step":"cleft-fold-2026-12-15","ref":"ether 12:10","set":[[0,10,2,"csubj","advcl:relcl"]]}
+{"n":1,"step":"cleft-fold-2026-12-15","ref":"ether 12:11","set":[[1,24,2,"acl","advcl:relcl"]]}
+{"n":1,"step":"cleft-fold-2026-12-15","ref":"ether 12:17","set":[[0,9,2,"csubj","advcl:relcl"]]}
+{"n":1,"step":"cleft-fold-2026-12-15","ref":"ether 12:22","set":[[0,9,2,"csubj","advcl:relcl"]]}
+{"n":1,"step":"cleft-fold-2026-12-15","ref":"jacob 4:7","set":[[0,32,2,"ccomp","advcl:relcl"]]}
+{"n":1,"step":"cleft-fold-2026-12-15","ref":"mormon 4:5","set":[[0,23,2,"csubj","advcl:relcl"]]}
+{"n":1,"step":"cleft-fold-2026-12-15","ref":"moroni 7:37","set":[[0,25,2,"acl","advcl:relcl"]]}

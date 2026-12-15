@@ -14236,7 +14236,7 @@
 5	faith	faith	NOUN	_	_	0	root	_	_
 6	that	that	SCONJ	_	_	8	mark	_	_
 7	Christ	Christ	PROPN	_	_	8	nsubj	_	_
-8	showed	show	VERB	_	_	5	csubj	_	_
+8	showed	show	VERB	_	_	5	advcl:relcl	_	_
 9	himself	himself	PRON	_	_	8	obj	_	_
 10	unto	unto	ADP	_	_	12	case	_	_
 11	our	our	PRON	_	_	12	nmod:poss	_	_
@@ -14379,7 +14379,7 @@
 8	of	of	ADP	_	_	9	case	_	_
 9	old	old	ADJ	_	_	7	nmod	_	_
 10	were	be	AUX	_	_	11	aux:pass	_	_
-11	called	call	VERB	_	_	5	csubj	_	_
+11	called	call	VERB	_	_	5	advcl:relcl	_	_
 12	after	after	ADP	_	_	15	case	_	_
 13	the	the	DET	_	_	15	det	_	_
 14	holy	holy	ADJ	_	_	15	amod	_	_
@@ -14428,7 +14428,7 @@
 22	it	it	PRON	_	_	25	nsubj:pass	_	_
 23	hath	have	AUX	_	_	25	aux	_	_
 24	been	be	AUX	_	_	25	aux:pass	_	_
-25	fulfilled	fulfill	VERB	_	_	20	acl	_	_
+25	fulfilled	fulfill	VERB	_	_	20	advcl:relcl	_	_
 26	.	.	PUNCT	_	_	10	punct	_	_
 
 # sent_id = 396
@@ -14585,7 +14585,7 @@
 7	the	the	DET	_	_	9	det	_	_
 8	three	three	NUM	_	_	9	nummod	_	_
 9	disciples	disciple	NOUN	_	_	10	nsubj	_	_
-10	obtained	obtain	VERB	_	_	5	csubj	_	_
+10	obtained	obtain	VERB	_	_	5	advcl:relcl	_	_
 11	a	a	DET	_	_	12	det	_	_
 12	promise	promise	NOUN	_	_	10	obj	_	_
 13	that	that	SCONJ	_	_	17	mark	_	_
@@ -14828,7 +14828,7 @@
 7	my	my	PRON	_	_	8	nmod:poss	_	_
 8	fathers	father	NOUN	_	_	10	nsubj	_	_
 9	have	have	AUX	_	_	10	aux	_	_
-10	obtained	obtain	VERB	_	_	5	csubj	_	_
+10	obtained	obtain	VERB	_	_	5	advcl:relcl	_	_
 11	the	the	DET	_	_	12	det	_	_
 12	promise	promise	NOUN	_	_	10	obj	_	_
 13	that	that	SCONJ	_	_	17	mark	_	_
