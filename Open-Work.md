@@ -58,7 +58,14 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     undecided tag in the engine's source to a public ID (checked at commit time when seam_sim, w71_anchors or the table
     is staged); the record now holds every seam's verdict per verse, pending draws withheld. Identity 0 verses changed;
     record 4.3 MB oral, 3.8 MB silent (under atu-method's 10 MB line).
-  - Next: the evaluator and settle entries (A6 / C6 / C9), the protections scan (A5 / C4), and the commit-time rule 4p.
+  - Done: the env guard (6ee18ce, atu-method's request): a real publish refuses every environment switch the publish
+    chain reads, found in its source on every build, whatever its prefix (the BOFM_* parse and decision switches were
+    the open gap).
+  - Done: the settle's select rows (fba3d77, A6 / C6 / C9): each length-cap stamp's source (kept > evaluator >
+    discarded) and each select's offset, cap and test, in the record. C9's unit at fba3d77 is 18 verses, 31 selects,
+    31 rows; sent to atu-method, gate not set until its lenses answer. 16 of the 31 selects act on a stamp made only in
+    a discarded branch: a rule question put to atu-method.
+  - Next: the protections scan (A5 / C4), and the commit-time rule 4p; then C9's gate once atu-method answers.
   - atu-method answered (2026-12-15): w304 does not cover the committed v5-pregold file; the record's withhold stays.
   - TF 1.1 waits on the record.
 - **SEAM_W321** narrowed (a88 + w331 (a)) is built (9871e73, default off). Its test publish moves Alma 36:30 and Ether
