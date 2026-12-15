@@ -131,6 +131,23 @@ def protect(source, keys):
     _PROTECT.extend((source, k) for k in keys)
 
 
+# C4's verdict lists on the publish side: a step whose verdict a list sets (w238's GATED) records the verses here -
+# literal(LIST, keys) - and Chain.step files them under the step's "literal" entry. LIST is a verdict-literal row's name.
+_LITERAL = []
+
+
+def literal(name, keys):
+    _LITERAL.extend((name, k) for k in keys)
+
+
+def literals():
+    """the verdict lists (C4): the names of protections.json's "verdict literal" rows - the only lists a literal: entry
+    may name"""
+    import json
+    rows = json.loads(Path(__file__).with_name("protections.json").read_text(encoding="utf-8"))["rows"]
+    return frozenset(k.split(".", 1)[1] for k, r in rows.items() if r.get("class") == "verdict literal")
+
+
 def protect_sources():
     """the closed source vocabulary: protections.json's protection-list names and the file names of its read rows (the
     scan's pattern names edition-flags.json's "holds", m140-released.txt and gold.json too); and outranked:<any file>"""
@@ -152,6 +169,7 @@ class Chain:
         self.links = []          # (writer, verses whose break set it changed, files whose bytes it changed)
         self.moves = []          # per link: {verse: (break set before, break set after)} - the record's entries
         self.protected = []      # per link: {source: [verse keys]} - the step's protect() records (C4)
+        self.literal = []        # per link: {verdict list: [verse keys]} - the step's literal() records (C4)
         self.start_sets = dict(self.prev[0])   # the break sets as the first writer found them (A7's read-back point)
         self.closed = False
 
@@ -169,6 +187,7 @@ class Chain:
         assert not self.closed, f"step chain: '{label}' after close()"
         before = self._link(label)
         _PROTECT.clear()
+        _LITERAL.clear()
         out = fn(*args, **kw)
         after = snapshot(self.folder)
         verses, files = _diff(before, after)
@@ -179,6 +198,11 @@ class Chain:
             pr_.setdefault(src, set()).add(k)
         self.protected.append({s: sorted(v) for s, v in sorted(pr_.items())})
         _PROTECT.clear()
+        li_ = {}
+        for nm, k in _LITERAL:
+            li_.setdefault(nm, set()).add(k)
+        self.literal.append({s: sorted(v) for s, v in sorted(li_.items())})
+        _LITERAL.clear()
         self.prev, self.last = after, label
         return out
 
@@ -209,12 +233,14 @@ class Chain:
         assert sets == self.prev[0], "record: replay of the writers' entries does not give the closed folder"
         seam, settle = seam or {}, settle or {}
         prot = list(self.protected) + [{}] * (len(self.links) - len(self.protected))
-        named = {k for m in self.moves for k in m} | set(seam) | set(settle) | {k for p in prot for v in p.values()
+        lit = list(self.literal) + [{}] * (len(self.links) - len(self.literal))
+        named = {k for m in self.moves for k in m} | set(seam) | set(settle) | {k for p in prot + lit for v in p.values()
                                                                                for k in v} | set(gold[1] if gold else ())
-        writers = [{"writer": w, "verses": {k: [list(b) if b is not None else None, list(a) if a is not None else None]
-                                            for k, (b, a) in sorted(m.items()) if k not in withhold},
-                    "protected": {s: [k for k in v if k not in withhold] for s, v in p.items()}}
-                   for (w, _v, _f), m, p in zip(self.links, self.moves, prot)]
+        writers = [dict({"writer": w, "verses": {k: [list(b) if b is not None else None, list(a) if a is not None else None]
+                                                 for k, (b, a) in sorted(m.items()) if k not in withhold},
+                         "protected": {s: [k for k in v if k not in withhold] for s, v in p.items()}},
+                        **({"literal": {s: [k for k in v if k not in withhold] for s, v in li.items()}} if li else {}))
+                   for (w, _v, _f), m, p, li in zip(self.links, self.moves, prot, lit)]
         if gold is not None:
             writers.append({"writer": "gold_layer", "verses": {},
                             "protected": {gold[0]: sorted(k for k in gold[1] if k not in withhold)}})
@@ -256,7 +282,7 @@ def read_back(seam, starts):
     return n_rec
 
 
-MARKERS = ("weighed:", "exempt:", "skip:protected:")    # A6's stamp marker; C4's protection entries - no verdict
+MARKERS = ("weighed:", "exempt:", "skip:protected:", "literal:")    # A6's stamp marker; C4's list entries - no verdict
 
 
 def protected():
@@ -291,15 +317,16 @@ def check_carrier(seam):
       - every break the layout added resolves to a taken verdict, and no seam the layout left whole resolves to one.
     Then the must-finds drawn from the run (no verse named): a break taken at depth 1 or deeper whose shallower entry is
     superseded (A2); a whole:oc-min seam (A1); a break owned by taken:aside-close (A10); a seam a protection list
-    exempted and a verse-band one skipped (C4). Every protection entry names a protection list, a skip:protected: one
-    on no seam. Returns the counts; raises CarrierBroken naming at most three verses."""
+    exempted and a verse-band one skipped (C4); a literal: entry (a verdict list set a verdict, on a seam or the
+    verse-band). Every protection entry names a protection list, a skip:protected: one on no seam; every literal: entry
+    names a verdict list. Returns the counts; raises CarrierBroken naming at most three verses."""
     if (seam.get("header") or {}).get("carrier_lost"):
         raise CarrierBroken(f"carrier: {seam['header']['carrier_lost']} verse-band(s) lost their record in simulate()")
     car = seam.get("carrier") or {}
     if set(car) != set(seam.get("bands") or {}):
         raise CarrierBroken(f"carrier: bands {sorted(car)} are not the kept sets' {sorted(seam.get('bands') or {})}")
     n, bad, deep, ocmin, aside, drops, owners, w320b = 0, {}, 0, 0, 0, 0, {}, 0
-    plists, prot = protected(), {"exempt": {}, "skip:protected": {}}
+    plists, llists, prot = protected(), literals(), {"exempt": {}, "skip:protected": {}, "literal": {}}
     for band in sorted(car):
         if set(car[band]) != set(seam["bands"][band]):
             raise CarrierBroken(f"carrier: {band} - its verses are not the kept sets' verses")
@@ -331,6 +358,11 @@ def check_carrier(seam):
                     if nm not in plists or (kind == "skip:protected") != (g[0] is None):
                         bad.setdefault("a protection entry naming no protection list, or misplaced", []).append(f"{band} {k}")
                     prot[kind][nm] = prot[kind].get(nm, 0) + 1
+                elif g[4].startswith("literal:"):
+                    nm = g[4].split(":", 1)[1]
+                    if nm not in llists:
+                        bad.setdefault("a literal: entry naming no verdict list", []).append(f"{band} {k}")
+                    prot["literal"][nm] = prot["literal"].get(nm, 0) + 1
             res = resolve(c["gaps"])
             for o in lay_add:
                 if not (o in res and res[o][4].startswith("taken")):
@@ -356,7 +388,8 @@ def check_carrier(seam):
     for what, got in (("a deeper call's taken break superseding its parent's entry (A2)", deep),
                       ("a whole:oc-min seam (A1)", ocmin), ("a break owned by taken:aside-close (A10)", aside),
                       ("a seam a protection list exempted (C4)", sum(prot["exempt"].values())),
-                      ("a verse-band a protection list skipped (C4)", sum(prot["skip:protected"].values()))):
+                      ("a verse-band a protection list skipped (C4)", sum(prot["skip:protected"].values())),
+                      ("a literal: entry, a verdict a list set (C4)", sum(prot["literal"].values()))):
         if not got:
             raise CarrierBroken(f"carrier: must-find from the run - {what}: none found")
     return {"verse_bands": n, "deep_taken": deep, "oc_min_seams": ocmin, "aside_close": aside, "split_drops": drops,
@@ -521,7 +554,8 @@ def _check_seam(seam, withhold, ids):
             v = g[4]
             ok = v in SEAM_VERDICTS or bool(_UNTAGGED.fullmatch(v)) or (
                 v.startswith(("barred:", "undecided:")) and v.split(":", 1)[1] in ids) or (
-                v.startswith(("exempt:", "skip:protected:")) and v.rsplit(":", 1)[1] in protected())
+                v.startswith(("exempt:", "skip:protected:")) and v.rsplit(":", 1)[1] in protected()) or (
+                v.startswith("literal:") and v.split(":", 1)[1] in literals())
             assert ok, f"record: seam - a verdict outside the vocabulary and the tag table ({v.split(':')[0]})"
             if len(g) == 6:
                 d = g[5]
@@ -552,10 +586,15 @@ def check_public(rec, withhold=frozenset(), ids=frozenset()):
     assert _HEX.fullmatch(h["build_commit"]) and _HEX.fullmatch(h["v4_assembled_sha256"]), "record: header hashes"
     assert isinstance(h["dry"], bool), "record: header dry"
     assert all(_BOOKF.fullmatch(k) and _HEX.fullmatch(v) for k, v in h["read"].items()), "record: header read"
-    srcs = protect_sources()
+    srcs, lnames = protect_sources(), literals()
     for w in rec["writers"]:
-        assert set(w) == {"writer", "verses", "protected"} and _WRITER.fullmatch(w["writer"]), \
-            f"record: a writer entry is not a name, its verses and its protected ({len(str(w.get('writer')))} chars)"
+        assert {"writer", "verses", "protected"} <= set(w) <= {"writer", "verses", "protected", "literal"} and \
+            _WRITER.fullmatch(w["writer"]), \
+            f"record: a writer entry is not a name, its verses, its protected (and literal) ({len(str(w.get('writer')))} chars)"
+        assert "literal" not in w or (w["literal"] and w["writer"] != "gold_layer" and all(
+            s in lnames and isinstance(v, list) and all(isinstance(k, str) and _VKEY.fullmatch(k) and k not in withhold
+                                                        for k in v) for s, v in w["literal"].items())), \
+            "record: a literal entry naming no verdict list, empty, on gold_layer, or with a withheld verse (C4)"
         assert isinstance(w["protected"], dict) and all(s in srcs and isinstance(v, list) for s, v in w["protected"].items()), \
             "record: a protected source outside the closed vocabulary (C4)"
         for v in w["protected"].values():
@@ -634,6 +673,23 @@ def _calibrate():
             "writer": "gold_layer", "verses": {}, "protected": {"final-pins.json": [f"{f.name} 1:2"]}} and rp["withheld"] == 1, \
             f"calibration: C4 - protected and gold entries ({rp['writers']}, withheld {rp['withheld']})"
         check_public(rp, frozenset({f"{f.name} 1:1"}))
+        import copy
+        chl = Chain(d)
+        chl.step("w-l", lambda: literal("_LISTED", [f"{f.name} 1:2"]))
+        chl.close()
+        rl = chl.record(hdr, "oral")
+        assert rl["writers"][0]["literal"] == {"_LISTED": [f"{f.name} 1:2"]} and "literal" not in rp["writers"][0], \
+            f"calibration: C4 - a step's literal() records, and none where it made none ({rl['writers']})"
+        check_public(rl)
+        for name_, plant_ in (("a literal entry naming a protection list", {"PAIR_HELD": [f"{f.name} 1:2"]}),
+                              ("an empty literal entry", {})):
+            r_l = copy.deepcopy(rl)
+            r_l["writers"][0]["literal"] = plant_
+            try:
+                check_public(r_l)
+                raise AssertionError(f"calibration: C4 - {name_} must be refused")
+            except AssertionError as x:
+                assert "literal" in str(x), str(x)
         # a pending retest draw leaves the record (only its count stays), and a record that still names it is refused
         wk = frozenset({f"{f.name} 1:1"})
         rw = ch.record(hdr, "oral", withhold=wk)
@@ -717,7 +773,8 @@ def _calibrate():
         gp = [[5, 0, 0, 10, "taken"], [20, 0, 10, 30, "scored", {}], [25, 0, 10, 30, "taken"], [20, 1, 10, 25, "taken"],
               [27, 1, 25, 30, "whole:oc-min"], [22, 2, 20, 25, "whole:pressure"], [22, 2, 20, 25, "taken:aside-close"],
               [None, 2, 20, 25, "call:whole:pressure"], [27, 1, 25, 30, "exempt:PAIR_HELD"],
-              [None, 0, 0, 0, "skip:protected:STAN_OV_VERSES"]]
+              [None, 0, 0, 0, "skip:protected:STAN_OV_VERSES"], [27, 1, 25, 30, "literal:W93_BOUND"],
+              [None, 0, 0, 0, "literal:_LISTED"]]
         cg = {"header": {"iterations": 1, "carrier_lost": 0}, "bands": {"oral": {"k": [5, 10, 20, 22, 25]}},
               "carrier": {"oral": {"k": {"input": [10], "gaps": gp, "steps": [["layout", [5, 20, 22, 25], []]]}}}}
         r_ = resolve(gp)
@@ -725,8 +782,9 @@ def _calibrate():
             f"calibration: A2 - the deepest entry, the later at one depth ({r_})"
         cc = check_carrier(cg)
         assert cc["deep_taken"] == 1 and cc["oc_min_seams"] == 1 and cc["aside_close"] == 1 and cc["protected"] == {
-            "exempt": {"PAIR_HELD": 1}, "skip:protected": {"STAN_OV_VERSES": 1}}, f"calibration: carrier ({cc})"
-        assert r_[27][4] == "whole:oc-min", f"calibration: C4 - resolve must skip an exempt: entry ({r_[27]})"
+            "exempt": {"PAIR_HELD": 1}, "skip:protected": {"STAN_OV_VERSES": 1},
+            "literal": {"W93_BOUND": 1, "_LISTED": 1}}, f"calibration: carrier ({cc})"
+        assert r_[27][4] == "whole:oc-min", f"calibration: C4 - resolve must skip exempt: and literal: entries ({r_[27]})"
         for name, plant in (("a kept set the replay does not give", lambda s: s["bands"]["oral"]["k"].append(27)),
                             ("a layout break whose verdict is not taken",
                              lambda s: s["carrier"]["oral"]["k"]["gaps"].append([25, 0, 10, 30, "scored", {}])),
@@ -739,7 +797,11 @@ def _calibrate():
                              .__setitem__(4, "exempt:W93_BOUND")),
                             ("a skip:protected entry on a seam", lambda s: s["carrier"]["oral"]["k"]["gaps"][9]
                              .__setitem__(0, 27)),
-                            ("no exempt entry (the must-find)", lambda s: s["carrier"]["oral"]["k"]["gaps"].pop(8))):
+                            ("no exempt entry (the must-find)", lambda s: s["carrier"]["oral"]["k"]["gaps"].pop(8)),
+                            ("a literal entry naming a protection list", lambda s: s["carrier"]["oral"]["k"]["gaps"][10]
+                             .__setitem__(4, "literal:PAIR_HELD")),
+                            ("no literal entry (the must-find)", lambda s: s["carrier"]["oral"]["k"].__setitem__(
+                                "gaps", s["carrier"]["oral"]["k"]["gaps"][:10]))):
             s_ = copy.deepcopy(cg)
             plant(s_)
             try:
@@ -765,6 +827,8 @@ def _calibrate():
                             ("reason text as a verdict", lambda s: s[vk]["gaps"].append([6, 0, 0, 10, "held: and the words"])),
                             ("an exempt entry naming no protection list",
                              lambda s: s[vk]["gaps"].append([6, 0, 0, 10, "exempt:the other witness breaks here"])),
+                            ("a literal entry naming no verdict list",
+                             lambda s: s[vk]["gaps"].append([6, 0, 0, 10, "literal:the other witness breaks here"])),
                             ("a detail off a scored entry",
                              lambda s: s[vk]["gaps"][0].append({"key": [], "names": [], "won": None})),
                             ("an unknown key part", lambda s: s[vk]["gaps"][1][5]["names"].append("why")),

@@ -1,6 +1,6 @@
 {
  "about": "step provenance A5 / C4: every verse-keyed list in the publish chain's modules (rows), and every read of a protection file - pins, overrides, Stan's overrides, held-lines, every *held* file - by function (reads), classed by use (protections_scan.py). A new list or read stops the build until it has a row here.",
- "hash": "ac48384d071da9a8e08b7b9a0bd09ae8ff11794e686f40d1909efdfb9d4dee52",
+ "hash": "9a2baa2345db82bea455f00f62d5f4b06e7e75424d006ea890fbe1608bab7355",
  "reads": {
   "a79.apply_folder a79-held.txt": {
    "class": "writer",
@@ -632,7 +632,8 @@
   },
   "seam_sim.W108B_REVIEW_NAMED": {
    "class": "verdict literal",
-   "use": "w108_bar: the verse's w108 bar reads named for review; main's review list too"
+   "use": "w108_bar: the verse's w108 bar reads named for review; main's review list too",
+   "writer": "_literal"
   },
   "seam_sim.W135_BELOW_NOTS": {
    "class": "calibration fixture",
@@ -644,7 +645,8 @@
   },
   "seam_sim.W147_EXTENT_REVIEW": {
    "class": "verdict literal",
-   "use": "even_reading / extra_seams: the (verse, particle) is an extent / result - review, no S-c"
+   "use": "even_reading / extra_seams: the (verse, particle) is an extent / result - review, no S-c",
+   "writer": "_literal"
   },
   "seam_sim.W147_PARTICLE_S_C": {
    "class": "calibration fixture",
@@ -692,11 +694,13 @@
   },
   "seam_sim.W93_BOUND": {
    "class": "verdict literal",
-   "use": "noun_appos_kind: the (verse, noun) reads bound"
+   "use": "noun_appos_kind: the (verse, noun) reads bound",
+   "writer": "_literal"
   },
   "seam_sim.W96_NONRESTRICTIVE": {
    "class": "verdict literal",
-   "use": "w96_clause / noun_appos_kind: the (verse, lemma) reads non-restrictive; grows by a module-level .add"
+   "use": "w96_clause / noun_appos_kind: the (verse, lemma) reads non-restrictive; grows by a module-level .add",
+   "writer": "_literal"
   },
   "seam_sim.WATCH": {
    "class": "calibration fixture",
@@ -704,7 +708,8 @@
   },
   "seam_sim._LISTED": {
    "class": "verdict literal",
-   "use": "_listed_quote: direct-quotes-listed.txt's quote openings read as direct quotes"
+   "use": "_listed_quote: direct-quotes-listed.txt's quote openings read as direct quotes",
+   "writer": "_literal"
   },
   "w205.RULED_JOINED": {
    "class": "protection",
@@ -721,7 +726,8 @@
   },
   "w238.GATED": {
    "class": "verdict literal",
-   "use": "apply_folder: the step acts only on these verses, each with the phrase it must contain"
+   "use": "apply_folder: the step acts only on these verses, each with the phrase it must contain",
+   "writer": "publish_steps.literal_hit"
   }
  }
 }

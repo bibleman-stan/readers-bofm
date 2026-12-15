@@ -8,7 +8,7 @@ have "not" / "no" / "never", and the sentence goes on with "but because" / "but 
 UNMARKED (listed apart, a judgment): "not" before the "because" line with no "but because" after it."""
 import glob, json, re, sys
 from pathlib import Path
-from publish_steps import take_protected_out   # C4's skip writer (step provenance, group 3)
+from publish_steps import literal_hit, take_protected_out   # C4's skip writer (step provenance, group 3)
 
 REPO = Path(__file__).resolve().parents[2]
 REF = re.compile(r"^\d+:\d+$")
@@ -65,12 +65,13 @@ def apply_folder(folder):
         L, nl, spans = _verses(f)
         for cv, i, e in reversed(spans):
             key = f"{book} {cv}"
-            if key not in GATED:
+            phrase = literal_hit("GATED", key, GATED)    # C4: the list sets the step's verdict for the verse
+            if phrase is None:
                 continue
-            assert GATED[key] in " ".join(L[i:e]).lower(), key
+            assert phrase in " ".join(L[i:e]).lower(), key
             hit_ = False
             for n in range(e - 1, i, -1):
-                if L[n].lower().startswith(GATED[key]):
+                if L[n].lower().startswith(phrase):
                     L[n - 1:n + 1] = [L[n - 1].rstrip() + " " + L[n].lstrip()]
                     done.append(key)
                     hit_ = True

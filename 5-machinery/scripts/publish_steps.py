@@ -96,11 +96,21 @@ def unrecorded():
         _PROT_OUT["paused"] = was
 
 
+def literal_hit(name, key, table):
+    """C4's verdict-list writer for a step (w238's GATED): the list's entry for the verse - a dict's value, True for a set
+    member - or None; in a run given --protected-out, a verse the list names is recorded as literal:<name>"""
+    if key not in table:
+        return None
+    if _PROT_OUT["path"] is not None and not _PROT_OUT["paused"]:
+        _PROT_OUT["rows"].add(("literal:" + name, key))
+    return table[key] if isinstance(table, dict) else True
+
+
 def read_protected_out(path):
     """{source: sorted verse keys} from a step's --protected-out file; a source outside C4's closed vocabulary
-    (provenance.protect_sources) stops the build"""
+    (provenance.protect_sources, or literal:<a verdict list>) stops the build"""
     import provenance
-    ok, out = provenance.protect_sources(), {}
+    ok, out = provenance.protect_sources() | {"literal:" + n for n in provenance.literals()}, {}
     for ln in Path(path).read_text(encoding="utf-8").splitlines():
         src, key = json.loads(ln)
         if src not in ok:
@@ -126,8 +136,11 @@ def _calibrate_protected_out():
                 assert skip_protected("alma 7:16", {"w9-held.txt": {"alma 7:16"}})
             assert _PROT_OUT["rows"] == {("final-pins.json", "alma 7:16"), ("stan-overrides.json", "alma 7:16"),
                                          ("final-pins.json", "mosiah 2:1")}, f"calibration: the rows ({_PROT_OUT['rows']})"
+            assert literal_hit("_LISTED", "alma 7:16", {"alma 7:16": "and he"}) == "and he" and \
+                literal_hit("_LISTED", "ether 3:4", {"alma 7:16": "and he"}) is None, "calibration: literal_hit's value"
             _write_protected_out()
             assert read_protected_out(_PROT_OUT["path"]) == {"final-pins.json": ["alma 7:16", "mosiah 2:1"],
+                                                             "literal:_LISTED": ["alma 7:16"],
                                                              "stan-overrides.json": ["alma 7:16"]}, "calibration: read back"
             _PROT_OUT["path"].write_text('["planted-list", "alma 7:16"]\n', encoding="utf-8")
             try:
@@ -146,10 +159,15 @@ _calibrate_protected_out()
 
 def _protect(source, keys):
     """C4's publish-side writer: the verses (engine keys, 'alma 12:15') a protection made this step hold or skip, into the
-    step provenance record as '<book file> c:v' under `source` - a list or file name, never a reason"""
+    step provenance record as '<book file> c:v' under `source` - a list or file name, never a reason. A source
+    literal:<LIST> (a verdict list set the step's verdict, w238's GATED) goes to the step's literal entry instead"""
     import provenance
     names = {_norm(re.sub(r"^\d+-|-2020.*$", "", f.stem)): f.name for f in PREGOLD.glob("*-v5.txt")}
-    provenance.protect(source, [f"{names[_norm(k.rsplit(' ', 1)[0])]} {k.rsplit(' ', 1)[1]}" for k in keys])
+    rk = [f"{names[_norm(k.rsplit(' ', 1)[0])]} {k.rsplit(' ', 1)[1]}" for k in keys]
+    if source.startswith("literal:"):
+        provenance.literal(source.split(":", 1)[1], rk)
+    else:
+        provenance.protect(source, rk)
 
 
 def apply_pins(folder):
