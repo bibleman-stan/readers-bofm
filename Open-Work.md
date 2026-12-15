@@ -119,7 +119,10 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   count is 29 sites in 26 verses, in `reach-fthat/`). So Alma 24:17 is held at its published lines, "pending w334", and
   the reach is re-running (expected: Mosiah 1:9 only, 0 removals). Then atu-method's read, then its own ask.
   - Not this misparse (atu-method agrees): 1 Ne 14:1, W of M 1:15 and Alma 30:1 (main clause in a later verse); Ether
-    6:4 (the formula restarts); 4 Ne 1:47 (sentence split; atu-method's PARSE_SENTENCE_FUSION, f3cbf20).
+    6:4 (the formula restarts); 4 Ne 1:47 (sentence split; it was under atu-method's PARSE_SENTENCE_FUSION, f3cbf20,
+    which atu-method dropped on 2026-12-15 (option c): its structural signature reached 1535 sites, 7 of them real
+    fusions, and reading the printed sentence end is barred by FW-PUNCT. The split direction is a separate shape, not
+    queued. Evidence: private `reviews/parse-fusion-2026-12-15/`).
   - Done, lever 2's per-verse path (3cd3237): Alma 46:28 and Mosiah 13:25, the main clause read as a relative on the
     frame's object, corrected in the parse ledger to BOFM-R-FTHAT's target shape (trees confirmed by atu-method). No
     line moves: both frames sit on a short line.
