@@ -1,6 +1,404 @@
 {
- "about": "step provenance A5 / C4: every verse-keyed list in the publish chain's modules, classed by use (protections_scan.py). A new list stops the build until it has a row here.",
- "hash": "c4dffc0494879af113eef1df3af005e34446b8e365695e1798499bd13345d230",
+ "about": "step provenance A5 / C4: every verse-keyed list in the publish chain's modules (rows), and every read of a protection file - pins, overrides, Stan's overrides, held-lines, every *held* file - by function (reads), classed by use (protections_scan.py). A new list or read stops the build until it has a row here.",
+ "hash": "c15a6c1628e9f27bd1f20b45dc93f52380482ba2d83d417d2d4e6691f359db70",
+ "reads": {
+  "a79.apply_folder a79-held.txt": {
+   "class": "writer",
+   "use": "the step's apply path: a79-held.txt's verses skipped"
+  },
+  "anchor_replay.c_hold_storage chain3-held.txt": {
+   "class": "reach-report",
+   "use": "the anchor registry's check that held verses are stored"
+  },
+  "anchor_replay.c_hold_storage fold-held.txt": {
+   "class": "reach-report",
+   "use": "the anchor registry's check that held verses are stored"
+  },
+  "anchor_replay.c_hold_storage held-lines.json": {
+   "class": "reach-report",
+   "use": "the anchor registry's check that held verses are stored"
+  },
+  "anchor_replay.c_hold_storage motref-held.txt": {
+   "class": "reach-report",
+   "use": "the anchor registry's check that held verses are stored"
+  },
+  "anchor_replay.c_hold_storage regen-held.txt": {
+   "class": "reach-report",
+   "use": "the anchor registry's check that held verses are stored"
+  },
+  "anchor_replay.c_hold_storage switch-gate-held.txt": {
+   "class": "reach-report",
+   "use": "the anchor registry's check that held verses are stored"
+  },
+  "anchor_replay.c_hold_storage ud-fold-held.txt": {
+   "class": "reach-report",
+   "use": "the anchor registry's check that held verses are stored"
+  },
+  "anchor_replay.c_hold_storage undo-held.txt": {
+   "class": "reach-report",
+   "use": "the anchor registry's check that held verses are stored"
+  },
+  "anchor_replay.c_hold_storage w254-held.txt": {
+   "class": "reach-report",
+   "use": "the anchor registry's check that held verses are stored"
+  },
+  "bofm_generate.<module> overrides.json": {
+   "class": "writer",
+   "use": "the generator's overrides.json (v4 stage; its breaks are owned override:<class>, A9)"
+  },
+  "bofm_generate._overrides overrides.json": {
+   "class": "writer",
+   "use": "the generator's overrides.json (v4 stage; its breaks are owned override:<class>, A9)"
+  },
+  "gold_layer.<module> final-pins.json": {
+   "class": "writer",
+   "use": "PINS imported for gold_layer.build"
+  },
+  "gold_layer.build final-pins.json": {
+   "class": "writer",
+   "use": "the gold layer keeps pinned and held verses at the site's line"
+  },
+  "gold_layer.build held-lines.json": {
+   "class": "writer",
+   "use": "the gold layer keeps pinned and held verses at the site's line"
+  },
+  "publish_edition.<module> drift-held.json": {
+   "class": "reach-report",
+   "use": "imports and constants for the amen check and --store-holds; the writers are publish_steps'"
+  },
+  "publish_edition.<module> final-pins.json": {
+   "class": "reach-report",
+   "use": "imports and constants for the amen check and --store-holds; the writers are publish_steps'"
+  },
+  "publish_edition.<module> held-lines.json": {
+   "class": "reach-report",
+   "use": "imports and constants for the amen check and --store-holds; the writers are publish_steps'"
+  },
+  "publish_edition.<module> overrides.json": {
+   "class": "reach-report",
+   "use": "imports and constants for the amen check and --store-holds; the writers are publish_steps'"
+  },
+  "publish_edition.<module> stan-overrides.json": {
+   "class": "reach-report",
+   "use": "imports and constants for the amen check and --store-holds; the writers are publish_steps'"
+  },
+  "publish_edition._amen_refusals final-pins.json": {
+   "class": "reach-report",
+   "use": "a refusal check: pins / Stan overrides ending in a lone Amen"
+  },
+  "publish_edition._amen_refusals overrides.json": {
+   "class": "reach-report",
+   "use": "a refusal check: pins / Stan overrides ending in a lone Amen"
+  },
+  "publish_edition._amen_refusals stan-overrides.json": {
+   "class": "reach-report",
+   "use": "a refusal check: pins / Stan overrides ending in a lone Amen"
+  },
+  "publish_edition._calibrate_amen final-pins.json": {
+   "class": "calibration fixture",
+   "use": "the w174 attach calibration"
+  },
+  "publish_edition._calibrate_amen switch-gate-held.txt": {
+   "class": "calibration fixture",
+   "use": "the w174 attach calibration"
+  },
+  "publish_edition._calibrate_amen ud-fold-held.txt": {
+   "class": "calibration fixture",
+   "use": "the w174 attach calibration"
+  },
+  "publish_edition.main held-lines.json": {
+   "class": "output",
+   "use": "--store-holds (dry runs only) writes held-lines.json"
+  },
+  "publish_steps.<module> drift-held.json": {
+   "class": "writer",
+   "use": "PINS, DRIFT_HELD and HELD_LINES for apply_pins / hold_drift / _restore"
+  },
+  "publish_steps.<module> final-pins.json": {
+   "class": "writer",
+   "use": "PINS, DRIFT_HELD and HELD_LINES for apply_pins / hold_drift / _restore"
+  },
+  "publish_steps.<module> held-lines.json": {
+   "class": "writer",
+   "use": "PINS, DRIFT_HELD and HELD_LINES for apply_pins / hold_drift / _restore"
+  },
+  "publish_steps._restore held-lines.json": {
+   "class": "writer",
+   "use": "hold_drift's restore of a held verse's stored lines"
+  },
+  "publish_steps.apply_pins final-pins.json": {
+   "class": "writer",
+   "use": "the pins laid over the edition"
+  },
+  "publish_steps.hold_drift chain3-held.txt": {
+   "class": "writer",
+   "use": "every hold list (and review-held.txt) restored to its published lines"
+  },
+  "publish_steps.hold_drift drift-held.json": {
+   "class": "writer",
+   "use": "every hold list (and review-held.txt) restored to its published lines"
+  },
+  "publish_steps.hold_drift final-pins.json": {
+   "class": "writer",
+   "use": "every hold list (and review-held.txt) restored to its published lines"
+  },
+  "publish_steps.hold_drift fold-held.txt": {
+   "class": "writer",
+   "use": "every hold list (and review-held.txt) restored to its published lines"
+  },
+  "publish_steps.hold_drift motref-held.txt": {
+   "class": "writer",
+   "use": "every hold list (and review-held.txt) restored to its published lines"
+  },
+  "publish_steps.hold_drift regen-held.txt": {
+   "class": "writer",
+   "use": "every hold list (and review-held.txt) restored to its published lines"
+  },
+  "publish_steps.hold_drift review-held.txt": {
+   "class": "writer",
+   "use": "every hold list (and review-held.txt) restored to its published lines"
+  },
+  "publish_steps.hold_drift switch-gate-held.txt": {
+   "class": "writer",
+   "use": "every hold list (and review-held.txt) restored to its published lines"
+  },
+  "publish_steps.hold_drift ud-fold-held.txt": {
+   "class": "writer",
+   "use": "every hold list (and review-held.txt) restored to its published lines"
+  },
+  "publish_steps.hold_drift undo-held.txt": {
+   "class": "writer",
+   "use": "every hold list (and review-held.txt) restored to its published lines"
+  },
+  "publish_steps.hold_drift w254-held.txt": {
+   "class": "writer",
+   "use": "every hold list (and review-held.txt) restored to its published lines"
+  },
+  "ruled_cases.check final-pins.json": {
+   "class": "reach-report",
+   "use": "the ruled-cases gate (a check, no line moves)"
+  },
+  "ruled_cases.check overrides.json": {
+   "class": "reach-report",
+   "use": "the ruled-cases gate (a check, no line moves)"
+  },
+  "ruled_cases.check stan-overrides.json": {
+   "class": "reach-report",
+   "use": "the ruled-cases gate (a check, no line moves)"
+  },
+  "seam_sim.<module> final-pins.json": {
+   "class": "writer",
+   "use": "_PINS_FILE and STAN_OV_VERSES (Stan's lines replace the layout)"
+  },
+  "seam_sim.<module> stan-overrides.json": {
+   "class": "writer",
+   "use": "_PINS_FILE and STAN_OV_VERSES (Stan's lines replace the layout)"
+  },
+  "seam_sim._calibrate_new final-pins.json": {
+   "class": "calibration fixture",
+   "use": "calibrations reading pins"
+  },
+  "seam_sim._guard_protections drift-held.json": {
+   "class": "writer",
+   "use": "the input guard's protections: a protected verse's input break is never joined"
+  },
+  "seam_sim._guard_protections final-pins.json": {
+   "class": "writer",
+   "use": "the input guard's protections: a protected verse's input break is never joined"
+  },
+  "seam_sim._guard_protections motref-held.txt": {
+   "class": "writer",
+   "use": "the input guard's protections: a protected verse's input break is never joined"
+  },
+  "seam_sim._guard_protections overrides.json": {
+   "class": "writer",
+   "use": "the input guard's protections: a protected verse's input break is never joined"
+  },
+  "seam_sim._guard_protections switch-gate-held.txt": {
+   "class": "writer",
+   "use": "the input guard's protections: a protected verse's input break is never joined"
+  },
+  "seam_sim._guard_protections ud-fold-held.txt": {
+   "class": "writer",
+   "use": "the input guard's protections: a protected verse's input break is never joined"
+  },
+  "seam_sim._hand_set final-pins.json": {
+   "class": "calibration fixture",
+   "use": "a calibration skips a verse set by a pin"
+  },
+  "seam_sim.anchor_report final-pins.json": {
+   "class": "reach-report",
+   "use": "the anchor report"
+  },
+  "seam_sim.calibrate_w174_amen overrides.json": {
+   "class": "calibration fixture",
+   "use": "the w174 calibration"
+  },
+  "seam_sim.main review-held.txt": {
+   "class": "output",
+   "use": "review-held.txt and w147-held.txt written for the publish"
+  },
+  "seam_sim.main w147-held.txt": {
+   "class": "output",
+   "use": "review-held.txt and w147-held.txt written for the publish"
+  },
+  "series_groups.<module> series-groups-held.txt": {
+   "class": "writer",
+   "use": "series-groups-held.txt for apply_folder"
+  },
+  "series_groups.apply_folder final-pins.json": {
+   "class": "writer",
+   "use": "the step's apply path: pins and series-groups-held.txt skipped"
+  },
+  "series_groups.apply_folder series-groups-held.txt": {
+   "class": "writer",
+   "use": "the step's apply path: pins and series-groups-held.txt skipped"
+  },
+  "series_groups.main final-pins.json": {
+   "class": "reach-report",
+   "use": "reach mode"
+  },
+  "set_expressions.apply_folder final-pins.json": {
+   "class": "writer",
+   "use": "the step's apply path: pins and set-expressions-held.txt skipped"
+  },
+  "set_expressions.apply_folder set-expressions-held.txt": {
+   "class": "writer",
+   "use": "the step's apply path: pins and set-expressions-held.txt skipped"
+  },
+  "set_expressions.report final-pins.json": {
+   "class": "reach-report",
+   "use": "reach report"
+  },
+  "set_expressions.report set-expressions-held.txt": {
+   "class": "reach-report",
+   "use": "reach report"
+  },
+  "skousen_column.main final-pins.json": {
+   "class": "reach-report",
+   "use": "a private comparison column (a report)"
+  },
+  "skousen_column.main overrides.json": {
+   "class": "reach-report",
+   "use": "a private comparison column (a report)"
+  },
+  "w205.apply_folder w205-held.txt": {
+   "class": "writer",
+   "use": "the step's apply path: w205-held.txt skipped (pins through w211._skip)"
+  },
+  "w211._skip final-pins.json": {
+   "class": "writer",
+   "use": "pins, overrides and Stan's overrides skipped - w211, and a79 / w205 / w208 through the import"
+  },
+  "w211._skip stan-overrides.json": {
+   "class": "writer",
+   "use": "pins, overrides and Stan's overrides skipped - w211, and a79 / w205 / w208 through the import"
+  },
+  "w211.apply_folder w211-held.txt": {
+   "class": "writer",
+   "use": "the step's apply path: w211-held.txt skipped"
+  },
+  "w212._changes stan-overrides.json": {
+   "class": "reach-report",
+   "use": "w212 is imported for NO_END only; not run by the publish"
+  },
+  "w212._pins final-pins.json": {
+   "class": "reach-report",
+   "use": "w212 is imported for NO_END only; not run by the publish"
+  },
+  "w212.apply_folder w212-held.txt": {
+   "class": "reach-report",
+   "use": "w212 is imported for NO_END only; not run by the publish"
+  },
+  "w212b._held_list w212b-held.txt": {
+   "class": "writer",
+   "use": "the step's w212b-held.txt"
+  },
+  "w212b._own_line_list w212b-held.txt": {
+   "class": "writer",
+   "use": "the step's own-line holds in w212b-held.txt"
+  },
+  "w212b._pins final-pins.json": {
+   "class": "writer",
+   "use": "the step's apply path: pins and Stan's overrides skipped"
+  },
+  "w212b._pins stan-overrides.json": {
+   "class": "writer",
+   "use": "the step's apply path: pins and Stan's overrides skipped"
+  },
+  "w214._apply_folder final-pins.json": {
+   "class": "writer",
+   "use": "the step's apply path: pins skipped"
+  },
+  "w214._reach final-pins.json": {
+   "class": "reach-report",
+   "use": "reach mode"
+  },
+  "w215._skip final-pins.json": {
+   "class": "writer",
+   "use": "the step's apply path: pins and Stan's overrides skipped"
+  },
+  "w215._skip stan-overrides.json": {
+   "class": "writer",
+   "use": "the step's apply path: pins and Stan's overrides skipped"
+  },
+  "w215.apply_folder w215-held.txt": {
+   "class": "writer",
+   "use": "the step's apply path: w215-held.txt skipped"
+  },
+  "w218.<module> w218-held.txt": {
+   "class": "writer",
+   "use": "w218-held.txt for run"
+  },
+  "w218.reach final-pins.json": {
+   "class": "reach-report",
+   "use": "reach mode"
+  },
+  "w218.run final-pins.json": {
+   "class": "writer",
+   "use": "the step's apply path: pins and w218-held.txt skipped"
+  },
+  "w218.run w218-held.txt": {
+   "class": "writer",
+   "use": "the step's apply path: pins and w218-held.txt skipped"
+  },
+  "w222_reach.apply_folder final-pins.json": {
+   "class": "writer",
+   "use": "the step's apply path: pins and w222-held.txt skipped"
+  },
+  "w222_reach.apply_folder w222-held.txt": {
+   "class": "writer",
+   "use": "the step's apply path: pins and w222-held.txt skipped"
+  },
+  "w222_reach.main final-pins.json": {
+   "class": "reach-report",
+   "use": "reach mode"
+  },
+  "w225._pins final-pins.json": {
+   "class": "writer",
+   "use": "the step's apply path: pins skipped"
+  },
+  "w225.apply_folder w225-held.txt": {
+   "class": "writer",
+   "use": "the step's apply path: w225-held.txt skipped"
+  },
+  "w238.main final-pins.json": {
+   "class": "reach-report",
+   "use": "reach mode; the apply path reads no pins - its protection is the GATED allow-list"
+  },
+  "w240_reach.apply_folder final-pins.json": {
+   "class": "writer",
+   "use": "the step's apply path: pins and w240-held.txt skipped"
+  },
+  "w240_reach.apply_folder w240-held.txt": {
+   "class": "writer",
+   "use": "the step's apply path: pins and w240-held.txt skipped"
+  },
+  "w240_reach.main final-pins.json": {
+   "class": "reach-report",
+   "use": "reach mode"
+  }
+ },
  "rows": {
   "matrix_pass.MUST_BREAK": {
    "class": "calibration fixture",
