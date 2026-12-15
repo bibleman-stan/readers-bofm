@@ -1,7 +1,7 @@
 # Pending Decisions — readers-bofm
 
 Open decisions only, each Stan's to make; ruled ones are in [`bofm-decision-log.md`](bofm-decision-log.md), the convention in [`4-process/decisions-convention.md`](4-process/decisions-convention.md).
-Next ID: **a98**.
+Next ID: **a99**.
 
 ---
 
@@ -67,69 +67,24 @@ ruled against those openings.
 
 **Recommendation: yes.** Answer "a92 yes" or "a92 no".
 
-### a93 — Ship SEAM_W319: an opening "when …", "after …" or "where …" clause gets its own line, and the main clause starts the next (571 verses on the site)
+### a98 — a93's "unless it's exceptionally short": how short?
 
-Logged 2026-12-14. Built at 64c6edd (switch off); ship test publish on main 94907ef. It carries three rulings together:
-w319 (b), w329, and your w332 (a) ("a fronted clause after 'And it came to pass that' takes its own line; fronted where
-too"). atu-method's two lenses read the whole reach, and then the change the w332 fold made: **ship, no holds**.
+Logged 2026-12-15. You ruled a93 yes, *"unless it's exceptionally short"*. To build that, the rule needs a number:
+the opening "when / after / where …" clause stays on one line with the start of its main clause while that joined line
+is at or under the figure, and takes its own line past it. This is the wiki's w335 question; your a93 answer settles
+its main point (short ones join), so only the figure is open.
 
-Examples:
-- **Alma 8:8.** Now: "And it came to pass that when Alma had come to the city of Ammonihah he began to preach the word of
-  God unto them." After: "And it came to pass that when Alma had come to the city of Ammonihah / he began to preach the
-  word of God unto them."
-- **3 Ne 13:21.** Now: "For where your treasure is, there will your heart be also." After: "For where your treasure is, /
-  there will your heart be also."
-- **Mosiah 19:24.** After: "And it came to pass that after they had ended the ceremony, / that they returned to the land
-  of Nephi, rejoicing, / …"
+- **About 15 words** (w335 (a)). Your own figure for a line that starts to feel long (w321), and already the figure
+  for the two other opening-clause rules (w321 (b), w329 (c2)). In your frozen chapters you join 13 of the 15 places
+  where the joined line is 14 words or fewer. It keeps w319's example broken: "And after we had gathered these things
+  together, / we went up" (1 Ne 3:23, 17 words joined).
+- **About 18 words** (w335 (b)). Fits your frozen lines slightly better (41 of 48 against 39), but joins 1 Ne 3:23 and
+  adds a fourth length figure.
 
-What else is in the ship:
-- **Reach (the test publish against the live site):** 571 verses change on the site. The words are identical. Mosiah 18,
-  your test passage, does not change.
-- **Two breaks come out.** They are w296 (a) joins later in the build, not this rule: Mosiah 26:29 ("him shall ye judge
-  according to the sins which he has committed") and 3 Ne 5:22 ("he hath blessed them and prospered them according to his
-  word").
-- **Alma 7:16 stays held at its current lines** (amended 2026-12-14, atu-method). Lifting its hold would also join "And
-  whosoever doeth this, / and keepeth the commandments…" into one line, against the rule's own example verse. Its right
-  layout, the current lines plus a break before "the same", comes to you as its own small follow-up.
-- **Not yet reached:** Jacob 5:75 and four other verses where the parser attaches the formula's "that" to the "when"
-  clause. They stay joined until a parse fix ships. That fix is built and comes to you as its own question.
-- One check entry is rewritten in the same commit (anchor C3, which records line lengths this rule changes).
+What happens next either way: I build the length test into a93's rule, test-publish it, atu-method reads which verses
+move, and it ships together with a94 (yes, 2026-12-15). Nothing moves on the site before that.
 
-Evidence: `bom-reader-private/reviews/w319-w173-2026-12-14/reach-w319-ship/`.
-
-**Timing (added 2026-12-15).** The wiki has filed w335 for you: should an opening "when / if / because" clause join
-its main clause when the joined line is short? The choices are (a) join up to about 15 words, (b) up to about 18, or
-(c) keep a93's rule, which always breaks. Your frozen lines join 13 of the 15 such places that would make a line of 14 words or fewer,
-and a93 as built breaks all of them. If you rule a length for w335, a93's rule gets a length test. So the choice is:
-- **ship a93 now**, and adjust it after w335 (the short ones would then move back to joined), or
-- **hold a93** until you rule w335, and ship it once, with the length test in.
-
-**Recommendation: hold a93 until w335**, so the same verses don't move twice. If you'd rather not wait, "a93 yes" ships
-it now. Answer "a93 hold", "a93 yes" or "a93 no".
-
-### a94 — Ship the formula-"that" parse fix (BOFM-R-FTHAT): after a93, 1 verse moves on the site (Mosiah 1:9)
-
-Logged 2026-12-15. Built at 83aa58a (switched off). atu-method read the reach: cleared for your OK, after a93.
-
-- **What it fixes.** In "And it came to pass that when …, he did …", the parser sometimes tied the "that" to the "when"
-  clause instead of the main clause, so the rule in a93 could not see the opening clause. This repairs the parse in 5
-  verses: Jacob 5:75, Alma 24:17, Mosiah 1:9, Mosiah 1:15, Alma 18:40. It also gives the text-structure data the right
-  sentence shape there.
-- **What moves on the site: one verse, Mosiah 1:9.** Now: "And it came to pass that after king Benjamin had made an end of
-  teaching his sons, that he waxed old, / …" After: "And it came to pass that after king Benjamin had made an end of
-  teaching his sons, / that he waxed old, / …" No line break is removed anywhere.
-- **Why the other four don't move.**
-  - Mosiah 1:15 and Jacob 5:75 already have this break in their current lines; Jacob 5:75 is held.
-  - Alma 18:40 is pinned.
-  - Alma 24:17 is held at its current lines until you rule w334 (in the wiki queue): whether "and all the people were
-    assembled together" keeps its own line after "when the king had made an end of these sayings".
-- **Not reached.** Two verses have a different parse error, queued for one-verse parse corrections: Alma 46:28 and Mosiah
-  13:25. Five others turned out not to be this error.
-- How it ships: the fix becomes always-on in the parse repair code (no switch), with Alma 24:17's hold.
-
-Evidence: `bom-reader-private/reviews/w319-w173-2026-12-14/reach-fthat/`.
-
-**Recommendation: yes, after a93.** Answer "a94 yes" or "a94 no".
+**Recommendation: about 15.** Answer "a98 15" or "a98 18" (or another number).
 
 ### a95 — a85's "long": measure the whole line, so a said-"that" clause stays with its verb while the line is 20 words or fewer
 
