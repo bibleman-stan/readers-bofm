@@ -1,6 +1,6 @@
 {
  "about": "step provenance A5 / C4: every verse-keyed list in the publish chain's modules (rows), and every read of a protection file - pins, overrides, Stan's overrides, held-lines, every *held* file - by function (reads), classed by use (protections_scan.py). A new list or read stops the build until it has a row here.",
- "hash": "a034214391ccfa27301524e55f83f0373b223310d93ce579d29b11646896a870",
+ "hash": "7b50ba8e28bf6463db0f2f4ca06aed7a53a90dc2b41b03baa39d7c8686c9832c",
  "reads": {
   "a79.apply_folder a79-held.txt": {
    "class": "writer",
@@ -539,11 +539,6 @@
   "seam_sim.SHARED_HELD": {
    "class": "protection",
    "use": "_grammar_bar: the shared-object bar is off for the verse",
-   "writer": "_held"
-  },
-  "seam_sim.SPEECH_ADJ_HELD": {
-   "class": "protection",
-   "use": "_adverbial_unit: the speech-adjunct unit is off for the verse",
    "writer": "_held"
   },
   "seam_sim.SPEECH_ADJ_HELD_BAND": {

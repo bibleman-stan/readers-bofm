@@ -1943,9 +1943,11 @@ def _do_as_bar(lastw, w2, by, kids):
 
 
 SPEECH_ADJ = True
-# Mosiah 15:6 "as a sheep / before the shearer is dumb": "before" is a preposition the parse tags SCONJ, so the break cuts
-# the subject "a sheep" from "is dumb" (m105) - held, the parse case routed to a61 (atu-method 2026-12-04)
-SPEECH_ADJ_HELD = {"mosiah 15:6"}
+# (SPEECH_ADJ_HELD, retired 2026-12-15 by atu-method's measure: Mosiah 15:6 "as a sheep / before the shearer is dumb" was
+# held because the parse tagged the preposition "before" SCONJ, the mark of an advcl. The live parse has read it ADP case
+# of "shearer" since f280ef7 - ledger.jsonl record n:18, which build_cache.py keeps in the cache - so _adverbial_unit is
+# never called for the verse, and its lines are the same with the hold or without it, in both bands. The ledger record
+# protects the verse now.)
 # SEAM_SPEECH_ADVCL (default off; atu-method's ruling, ledger GATE_20261206_ENGINE_MISREADS): the speech-frame bar misread
 # 1 Ne 9:1 "see, and hear, and speak, / as he dwelt in a tent" - a temporal clause, not speak's content. Under the switch an
 # adverbial clause (advcl) opened by "as", "when", "while", "after" or "before" is no content of the frame (_adverbial_unit),
@@ -2062,8 +2064,7 @@ def _adverbial_unit(t, by, kids):
     what the frame says when it is an ADVERBIAL clause - an advcl that is a bare -ing participle (no auxiliary; the a70
     readers both read 2:17's as supplementive: "what I did while speaking to Sam") or that opens on an adverbial
     subordinator (as, when, while, because ...). A that-clause, a quotation or a bare clause stays the frame's content."""
-    if t is None or (t.deprel or "").split(":")[0] != "advcl" or _held("SPEECH_ADJ_HELD", CURRENT_VERSE) \
-            or _held("SPEECH_ADJ_HELD_BAND", (CURRENT_VERSE, CURRENT_BAND)):
+    if t is None or (t.deprel or "").split(":")[0] != "advcl" or _held("SPEECH_ADJ_HELD_BAND", (CURRENT_VERSE, CURRENT_BAND)):
         return False
     # a participle of "say" is the quotative frame itself (l.219), never after the frame: "commanded me, saying:" stays
     # on the frame line (Mosiah 11:20, 12:1; the corpus's "…unto me, saying:", 1 Ne 2:19)
