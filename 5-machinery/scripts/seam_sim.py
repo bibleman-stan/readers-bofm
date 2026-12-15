@@ -800,7 +800,7 @@ def extra_seams(x, k, by, kids, span):
         ELLIPSIS_LOG.add((CURRENT_VERSE, hv.form, x.form))
     # SEAM_L39 (framework l.39, group C verdict item 2): a possessive does not count, and an attributive adjective does
     # not count "until m84's redraft settles the count" - S-h's own switch, apart from m84's frozen ADJ_COUNTS
-    l39 = L39 and CURRENT_VERSE not in L39_HELD
+    l39 = L39 and not _held("L39_HELD", CURRENT_VERSE)
     kinds = SH_OWN + (("amod",) if ADJ_COUNTS and not l39 else ())
     counts = lambda c: (by[c].deprel or "").split(":")[0] in kinds and not (l39 and (by[c].deprel or "") == "nmod:poss")
     own = [c for c in kids.get(k, []) if counts(c)]
@@ -2062,8 +2062,8 @@ def _adverbial_unit(t, by, kids):
     what the frame says when it is an ADVERBIAL clause - an advcl that is a bare -ing participle (no auxiliary; the a70
     readers both read 2:17's as supplementive: "what I did while speaking to Sam") or that opens on an adverbial
     subordinator (as, when, while, because ...). A that-clause, a quotation or a bare clause stays the frame's content."""
-    if t is None or (t.deprel or "").split(":")[0] != "advcl" or CURRENT_VERSE in SPEECH_ADJ_HELD \
-            or (CURRENT_VERSE, CURRENT_BAND) in SPEECH_ADJ_HELD_BAND:
+    if t is None or (t.deprel or "").split(":")[0] != "advcl" or _held("SPEECH_ADJ_HELD", CURRENT_VERSE) \
+            or _held("SPEECH_ADJ_HELD_BAND", (CURRENT_VERSE, CURRENT_BAND)):
         return False
     # a participle of "say" is the quotative frame itself (l.219), never after the frame: "commanded me, saying:" stays
     # on the frame line (Mosiah 11:20, 12:1; the corpus's "…unto me, saying:", 1 Ne 2:19)
@@ -2846,7 +2846,7 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             and not any((by[k].deprel or "").endswith(":pass") for k in kids[int(gov.id)]) \
             and not any((by[k].deprel or "") in ("acl", "ccomp") for o in kids[int(t.id)]
                         if (by[o].deprel or "").split(":")[0] == "obj" for k in kids[o]) \
-            and CURRENT_VERSE not in SHARED_HELD:
+            and not _held("SHARED_HELD", CURRENT_VERSE):
         # not a passive first verb - no object slot ("graves shall be opened, / and shall yield up", Hel 14:25);
         # not when the second verb's object has a clause of its own - the light-verb idiom ("the disciples saw /
         # and did bear record that he ascended", 3 Ne 18:39: "saw record" is no shared object; atu-method's lenses)
@@ -3005,7 +3005,7 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # PAIR_BAR's own reach is a bare two-member pair only: the first noun has exactly one conjunct, the second
     # member opens on its coordinator and has nothing else of its own (measured: wider, it joined lists - "Nephi, /
     # Jacob, and Joseph" - a misparsed apposition - "your mother / Sariah" - and members with phrases of their own)
-    pair_ok = PAIR_BAR and CURRENT_VERSE not in PAIR_HELD and gov is not None and t is not None and \
+    pair_ok = PAIR_BAR and not _held("PAIR_HELD", CURRENT_VERSE) and gov is not None and t is not None and \
         sum(1 for k in kids[int(gov.id)] if (by[k].deprel or "").split(":")[0] == "conj") == 1 and \
         any((by[k].deprel or "") == "cc" for k in kids[int(t.id)]) and \
         all((by[k].deprel or "") in ("cc", "punct", "det") for k in kids[int(t.id)])
@@ -4137,7 +4137,7 @@ def pair_join(v, out):
         # (l.80) - 2 Ne 13:13 "standeth up to plead, / and standeth to judge" is S-a. 3 Ne 9:15's gapped conjoin (the
         # parse makes "the Father" a nominal conj) is held, not detected
         at_sa = PAIR_VARIANT in ("V1", "V2") and any(_sa_def(ty) for oo, ty, _s, _i in v.cands if oo == starts[j])
-        if t_s is not None and res[-1] == out[j - 1] and not at_sa and CURRENT_VERSE not in V2_HELD:   # never chain joins
+        if t_s is not None and res[-1] == out[j - 1] and not at_sa and not _held("V2_HELD", CURRENT_VERSE):   # never chain joins
             t, s_ = t_s
             by, kids, span = sp._tree(s_)
             pr = pair_site(by, kids, span, int(t.id))
@@ -9088,7 +9088,7 @@ def score(v, a, o, b, tys, s, i):
     # held: 1 Ne 16:39 (silent) - the insomuch seam wins the forced split and "food, / that we did not perish" is
     # lost (over-merge lens, atu-method 2026-12-03); released at the THRESHOLD refit (w75 step 4)
     # SEAM_COMPOUND_SUB moves the insomuch seam before "insomuch" - w67 (a)'s split default goes with it
-    if (INSOMUCH_SPLIT or COMPOUND_SUB) and (CURRENT_VERSE, CURRENT_BAND) not in INSOMUCH_HELD \
+    if (INSOMUCH_SPLIT or COMPOUND_SUB) and not _held("INSOMUCH_HELD", (CURRENT_VERSE, CURRENT_BAND)) \
             and i in by and (by[i].form or "").lower() == "insomuch" and i + 1 in by \
             and (by[i + 1].form or "").lower() == "that" and any(x is by[i] for x in opener):
         join_openers = join_openers - {"insomuch"}
@@ -9443,7 +9443,7 @@ FRAME_FUTURE_HELD = {("2nephi 10:8", "silent"), ("2nephi 24:3", "silent"), ("mos
 
 
 def _future_on():
-    return FRAME_FUTURE and (CURRENT_VERSE, CURRENT_BAND) not in FRAME_FUTURE_HELD
+    return FRAME_FUTURE and not _held("FRAME_FUTURE_HELD", (CURRENT_VERSE, CURRENT_BAND))
 
 
 _FRAME_PAST = re.compile(r"^\W*(?:(?:and|but|now|thus)[\s,]+)*it\s+came\s+to\s+pass\W*$", re.I)
@@ -10892,6 +10892,23 @@ def _tf_key(pa, why):
 # split_line call (offset, depth, a, b) it was made in (or None)] - and the settle's select rows of the kept layout per
 # verse-band. Read by nothing in the engine: they change no decision
 W17X_STAMPS = []
+
+# step provenance C4 (design v5 A5, v5.1 C4), the protection writers: every membership test of a protection list (the
+# "protection" rows of protections.json) goes through _held, which returns the test's own truth value and records the
+# hit - [verse, list]. A hit made while split_line scores a seam becomes that seam's exempt:<LIST> entry (the rule is off
+# there by the list); main gives every other hit of the verse-band's iteration as its skip:protected:<LIST> (a step skipped
+# the verse; main clears the hits before each iteration, so the band is the iteration's - STAN_OV's and M119's tests run
+# before simulate sets CURRENT_BAND). A release (G7_RESOLVES for BP_HELD_NO_G7) makes the test false and records nothing.
+# protections_scan asserts no bare membership test of a protection list is left.
+PROT_HITS = []
+
+
+def _held(name, key, release=False):
+    if release or key not in globals()[name]:
+        return False
+    PROT_HITS.append([CURRENT_VERSE, name])
+    return True
+
 _W17X_EVAL = []        # the evaluators a stamp is made under, innermost last: (name, break set of the layout it weighs)
 W17X_SELECTS = {}      # (verse, band) -> the settle's select rows: [round, offset, cap, tests, from_kept, via]
 W17X_CLASS = {}        # run counts over every stamp the settle read: "<from_kept> <via or split_line>" -> n (C6's must-find)
@@ -11080,8 +11097,11 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
                 frame_end = True    # w66 (1): a strong default - heavily penalized, not barred
         # (atu-method m98, 2026-12-02: a resumption break taken without its opening is tested like
         # any seam - licensed, guarded, scored; the blanket refusal that stood here is dropped)
-        n_st_ = len(W17X_STAMPS)
+        n_st_, n_ph_ = len(W17X_STAMPS), len(PROT_HITS)
         sc, rank, why = score(v, a, o, b, tys, s, i)
+        for nm_ in sorted({x[1] for x in PROT_HITS[n_ph_:]}):    # C4: the rule is off at this seam by the list
+            G_.append((o, depth, a, b, "exempt:" + nm_))
+        del PROT_HITS[n_ph_:]
         mine_ = [x for x in W17X_STAMPS[n_st_:] if x[2] == o and x[6] is None]
         for x_ in mine_:      # A6: the stamp names this call; the entry carries it with the layout (no verdict: resolve skips it)
             x_[6] = (o, depth, a, b)
@@ -11499,7 +11519,7 @@ def _pair_guards(v, s, by, kids, span, i, tys):
     no "and also" / "yea" member (m106 round 2); no hidden third member - a later coordinator and a verb with no subject
     (Mosiah 22:3); and the misparse guard - the second member does not open a subordinate or relative clause its
     partner is outside of (Mosiah 4:22, Alma 30:39)."""
-    if CURRENT_VERSE in V2_HELD or _sa_def(tys):
+    if _held("V2_HELD", CURRENT_VERSE) or _sa_def(tys):
         return False
     h, *_x = _unit_head_of(i, by, kids, span)
     if h is None:
@@ -13224,7 +13244,7 @@ _W320_INSIDE = {}     # (id(sentence), W324) -> (sentence, the words of its site
 def _w320_inside(s, i):
     """SEAM_W320_FJ: the word i of sentence s lies inside a W320 site offset (not its first word); Stan's override verses
     have no W320 site"""
-    if STAN_OV and CURRENT_VERSE in STAN_OV_VERSES:
+    if STAN_OV and _held("STAN_OV_VERSES", CURRENT_VERSE):
         return False
     k = (id(s), W324)
     if k not in _W320_INSIDE:
@@ -13452,7 +13472,7 @@ def _w320_opens_site(tok, sents):
     """SEAM_W320 on (and not one of Stan's override verses): tok is the first word of a W320 offset that is a site - the
     break before it is w320 (b)'s, so a bar grounded on m105 yields there (SUBJ_INTERPOSED, m105; BAR_ADDRESS_FIX2 (T) at
     shape (ii), w128 (i) + m105 - atu-nlp-wiki e0dec68)"""
-    if not W320 or (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES):
+    if not W320 or (STAN_OV and _held("STAN_OV_VERSES", CURRENT_VERSE)):
         return False
     for s in sents or []:
         if any(t is tok for t in s):
@@ -14060,7 +14080,7 @@ def simulate(lines, sents, band):
     # SEAM_W320: a verse with a merged offset is first laid out with W320 off, so that w320_apply keeps that layout's breaks
     # between the offset's asides (the merge only declines to add). Only such verses pay for the second layout
     w320_base = None
-    if W320 and _SIM_DEPTH[0] == 0 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES) and any(
+    if W320 and _SIM_DEPTH[0] == 0 and not (STAN_OV and _held("STAN_OV_VERSES", CURRENT_VERSE)) and any(
             getattr(ids, "inner", ()) and why is None for s in sents for _k, _sb, ids, _af, why in w320_sites(s)):
         globals()["W320"] = False
         try:
@@ -14079,7 +14099,7 @@ def simulate(lines, sents, band):
         _SIM_DEPTH[0] -= 1
     if _SIM_DEPTH[0] == 0 and (globals().get("W172") or globals().get("W171")) and W17X_SEEN:
         res = _w17x_settle(lines, sents, band, res)
-    if W320 and _SIM_DEPTH[0] == 0 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES):
+    if W320 and _SIM_DEPTH[0] == 0 and not (STAN_OV and _held("STAN_OV_VERSES", CURRENT_VERSE)):
         _W320_BASE[0] = w320_base
         try:
             res = (_pass(res[0], "w320", lambda x: w320_apply(x, sents, band)),) + tuple(res[1:])
@@ -14088,11 +14108,11 @@ def simulate(lines, sents, band):
                 st_.append(sorted(set(st_[1]) & _bset(w320_base)))   # D1: the breaks it took from the base layout
         finally:
             _W320_BASE[0] = None
-    if W321 and _SIM_DEPTH[0] == 0 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES):
+    if W321 and _SIM_DEPTH[0] == 0 and not (STAN_OV and _held("STAN_OV_VERSES", CURRENT_VERSE)):
         res = (_pass(res[0], "w321", lambda x: w321_apply(x, sents, band)),) + tuple(res[1:])
-    if W319 and _SIM_DEPTH[0] == 0 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES):
+    if W319 and _SIM_DEPTH[0] == 0 and not (STAN_OV and _held("STAN_OV_VERSES", CURRENT_VERSE)):
         res = (_pass(res[0], "w319", lambda x: w319_apply(x, sents, band)),) + tuple(res[1:])    # w319 (b) / w329
-    if W322 and _SIM_DEPTH[0] == 0 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES):
+    if W322 and _SIM_DEPTH[0] == 0 and not (STAN_OV and _held("STAN_OV_VERSES", CURRENT_VERSE)):
         res = (_pass(res[0], "w322", lambda x: w322_apply(x, sents, band)),) + tuple(res[1:])
     if W174_AMEN and _SIM_DEPTH[0] == 0:
         res = (_pass(res[0], "w174", lambda x: w174_attach(x, sents, band)),) + tuple(res[1:])
@@ -14231,7 +14251,7 @@ def _simulate_fj(lines, sents, band):
     subset of the layout without it - the weight may close a pair's break, never move one elsewhere."""
     global PAIR_SCORE_LIVE, M119
     # SEAM_M119's holds (atu-method's verdict, per band): the held verse is laid out with M119 off - at A
-    if M119 and (CURRENT_VERSE, band) in M119_HELD:
+    if M119 and _held("M119_HELD", (CURRENT_VERSE, band)):
         M119 = False
         try:
             return simulate(lines, sents, band)
@@ -14241,7 +14261,7 @@ def _simulate_fj(lines, sents, band):
     # SEAM_STAN_OV (atu-method's miss audit, 2026-12-04, priority 1): Stan's hand-set overrides (override_provenance's
     # "stan" class, stan-overrides.json) are protected like final pins - the engine splits nothing inside them. It was
     # re-splitting six of them live (Alma 12:15 "…stand before him in his glory, and in his power, …" as three lines)
-    if STAN_OV and CURRENT_VERSE in STAN_OV_VERSES:
+    if STAN_OV and _held("STAN_OV_VERSES", CURRENT_VERSE):
         return _laid(list(lines), [], [["stan-override", "replace", sorted(_bset(lines))]]), []
     if not PAIR_SCORE:
         return _simulate_inner(lines, sents, band)
@@ -15049,7 +15069,7 @@ def subj_interposed(i, by, kids, span):
     # where the break opens a W320 site (W320's own reading of the tree, w320_sites; Stan's override verses excepted, as
     # w320_apply's are). It still governs what w320 leaves to m105: a relative (w324 open), an offset under three words, a
     # clause with a subordinator (w288 (c)), and every held site
-    if W320 and not (STAN_OV and CURRENT_VERSE in STAN_OV_VERSES) and any(
+    if W320 and not (STAN_OV and _held("STAN_OV_VERSES", CURRENT_VERSE)) and any(
             why is None and ids[0] == i for _kd, _sb, ids, _af, why in w320_sites(None, (by, kids, span))):
         return None
     return (f"{by[prev].form} / {by[i].form}", by[k].form or "", f"{by[pc].form} ({by[pc].deprel})", by[p].form or "")
@@ -15277,8 +15297,8 @@ BP_HELD_NO_G7 = {"2nephi 4:12": "the frame's 'pass' read as a complement governo
 # the narrow G7 (atu-method's ruling 2026-12-04: drop a hold only where the narrow G7 resolves it) resolves 2 Ne 4:12 only:
 # "… which was in him, / he waxed old". Alma 9:31 still loses the w62 edge before "behold" and 1 Ne 18:22 "/ that we sailed"
 G7_RESOLVES = {"2nephi 4:12"}
-_bp = lambda: BARE_PRON and CURRENT_VERSE not in BP_HELD and (
-    CURRENT_VERSE not in BP_HELD_NO_G7 or (G7 and CURRENT_VERSE in G7_RESOLVES))
+_bp = lambda: BARE_PRON and not _held("BP_HELD", CURRENT_VERSE) and \
+    not _held("BP_HELD_NO_G7", CURRENT_VERSE, release=G7 and CURRENT_VERSE in G7_RESOLVES)
 LONE_WORD = True   # l.76: a lone interjection / address / function word
 LONE_LOG = set()        # lone conjunctive adverbs and one-word verbs, logged for atu-method
 HEAD_WEIGHT = True   # w75 group B: the those/such head as a weight
@@ -15946,7 +15966,7 @@ def _m107_site(by, kids, span, i, tys):
                 _w17x_stamp(_M107_O[0], W171_WORDS)
             W171_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", st_[0], by[st_[1]].form or "", 0, "m107 split not taken"))
             return False
-    if CURRENT_VERSE in V2_HELD:
+    if _held("V2_HELD", CURRENT_VERSE):
         return False
     # w141 (a) (FW-WT-PAIR, m131 ruled 2026-12-05): inside a purpose / lest / except frame m107 does not act - the size rule
     # (2) decides, on the members' own words: split only when a member is past the bound. Read before SHAREDAUX: in the frame
@@ -16424,7 +16444,7 @@ def sp_split(line, rel):
     edition writes it ("borne--"). Returns None only where neither is possible."""
     import matrix_pass as mp
     r = mp._split_at(line, rel)
-    if r is not None or not DASH_SPLIT or CURRENT_VERSE in DASH_HELD:
+    if r is not None or not DASH_SPLIT or _held("DASH_HELD", CURRENT_VERSE):
         return r
     acc = 0
     for m in re.finditer(r"\S+", line):
@@ -27444,6 +27464,7 @@ def main():
             body = []
             for cv, lines in pub.items():
                 globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{book} {cv[0]}:{cv[1]}"
+                PROT_HITS.clear()     # C4: this iteration's protection hits
                 out, added = simulate(lines, p.get(cv, []), band)
                 sel_ = [list(r_) for r_ in W17X_SELECTS.get((CURRENT_VERSE, band), ())]   # A6: before any later re-layout
                 bar_address_pair_review(lines, p.get(cv, []), band, out)   # SEAM_BAR_ADDRESS_FIX2 (T): a pair topic - review
@@ -27471,7 +27492,9 @@ def main():
                     [ln.strip() for ln in out if ln.strip()]))
                 pk_ = f"{g._published_target(book).name} {cv[0]}:{cv[1]}"
                 if isinstance(out, Laid):
-                    prov_carrier[band][pk_] = {"input": sorted(_bset(lines)), "gaps": [list(g_) for g_ in out.gaps],
+                    assert all(x_[0] == CURRENT_VERSE for x_ in PROT_HITS), "C4: a protection hit for another verse"
+                    prov_carrier[band][pk_] = {"input": sorted(_bset(lines)), "gaps": [list(g_) for g_ in out.gaps] + [
+                        [None, 0, 0, 0, "skip:protected:" + n_] for n_ in sorted({x_[1] for x_ in PROT_HITS})],
                                                "steps": out.steps}
                 else:
                     prov_lost.append((band, pk_))
