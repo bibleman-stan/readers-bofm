@@ -695,3 +695,8 @@ The supporting evidence is held privately by the wiki; nothing from it is copied
 ## TF 1.2: "curated" follows hold_drift (follow-up, not a 1.1 change; atu-method 2026-12-15)
 
 - TF 1.1 labels a verse curated by the plain union of the hold sources (design v5.1 section 5, as gated). hold_drift does not restore a hold that a pin or an m140 release outranks (`publish_steps.py` hold_drift, the pin / m140 check), so on 6 verses the reader shows the engine's lines while the label says `other`. In 1.2, a hold that a pin or m140 outranks does not curate. The safe direction (never a false `engine`), so it waits for 1.2.
+- A second known under-claim, the same safe direction: a break that seam_sim's w320 pass adds after the layout carries no provenance row, so the label table marks it `other`, although the engine made it (Mosiah 17:4 "And he / being concealed", Alma 3:22; atu-method 2026-12-15, 7be05a7). Count it at the next TF item; no change now.
+
+## Hygiene: score() names m105 where w320 (b) / w324 (b) amend it (low priority; atu-method 2026-12-15, 7be05a7)
+
+- `seam_sim.score()` still gives "[ruling m105] a subject never ends a line alone …" at seams that w320 (b) (an offset between a subject and its verb takes its own line) and w324 (b) (a describing relative on the subject) amend, so a tool that reads reasons sees a bar the edition rightly breaks. 15 such published breaks: w320's pass 9, pins 4, hold restores 2. All are ruled or curated, with no line defect. The reason text should name the amendment. A wording change only: no line may move, and a reach must show 0 moved.
