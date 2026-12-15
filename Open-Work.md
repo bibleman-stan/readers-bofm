@@ -43,7 +43,10 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   - Done: step 3's first part, the in-build step chain (148bdd3): `provenance.py`, with C1's chain over every oral writer,
     C3's al() offset-collision stop, and C10's close after the gold layer. Identity test publish 0 verses changed; the
     planted uncovered write (`--plant-uncovered-write`, dry only) is red.
-  - Next: the record itself - header (build sha, v4-assembled hash; C2's dirty guard on v4-assembled), the A7 read-back
+  - Done: the record's header and C2's dirty guard (0fe5caa): build commit, v4-assembled tree hash, dry flag, the
+    chain's read hashes; a real publish from a tree with v4-assembled modified or untracked is refused. Identity test
+    publish 0 verses changed. Also 839b87f: a real publish refuses BOFM_R_* parse switches.
+  - Next: the record file itself (`data/provenance/step-provenance-{oral,silent}.json`, the header in it), the A7 read-back
     of the kept seam_sim sets, the per-seam owners (A2 / A6 / A10, C6 / C7), the protections scan (A5 / C4), the tag table
     (A3 / C8), the settle unit (C9), the commit-time rule 4p, and L1's staging assertion - each with its fixtures.
   - TF 1.1 waits on the record.
