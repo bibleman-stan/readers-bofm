@@ -333,6 +333,19 @@ def main():
             silent_chain = provenance.Chain(Path(td) / "silent")
         except provenance.OffsetCollision as e:
             sys.exit(f"step provenance (design v5.1 C3): {e} - nothing written")
+        # A7 (design v4 A7, v5 A4 (b)): seam_sim's own record of its kept layout read back against the band files it
+        # wrote - the last point they are unmodified - before the first writer. --plant-kept-mismatch (dry only) is the
+        # in-build fixture: one kept set changed, which must stop the build
+        seam_ = json.loads((Path(td) / "provenance-seam.json").read_text(encoding="utf-8"))
+        if "--plant-kept-mismatch" in sys.argv:
+            assert dry, "--plant-kept-mismatch is a dry run (the A7 fixture): add --dry-run"
+            k_ = sorted(seam_["bands"]["oral"])[0]
+            seam_["bands"]["oral"][k_] = seam_["bands"]["oral"][k_] + [10 ** 9]
+        try:
+            n_ = provenance.read_back(seam_, {"oral": _CHAIN[0].start_sets, "silent": silent_chain.start_sets})
+        except provenance.ReadBackMismatch as e:
+            sys.exit(f"step provenance (A7 read-back): {e} - nothing written")
+        print(f"provenance A7: seam_sim's kept sets equal its band files ({n_:,} verse-bands, oral and silent)")
         print("pinned:", ", ".join(_chained("apply_pins", apply_pins, oral)) or "none")
         # --release-holds <out> (dry run only): leave the switch-gate and UD-fold holds off and keep the result for comparison
         release = sys.argv[sys.argv.index("--release-holds") + 1] if "--release-holds" in sys.argv else None
