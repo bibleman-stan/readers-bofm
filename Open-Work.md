@@ -53,13 +53,27 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   (a) folded, with the fronted "where" and atomicity fixes A-E (bb09ca0); B and E narrowed (64c6edd). SEAM_W319_AICTP is
   gone. atu-method's three lenses on c120bf9 are in (no new class). The delta reach of record (c120bf9 W319+AICTP to
   64c6edd W319: 23 site verses, 0 review holds lifted) went to atu-method 2026-12-15 for its delta review
-  (`bom-reader-private/reviews/w319-w173-2026-12-14/reach-w332-fold/`). Then:
-  - **a93** to Stan, with a ship test publish: holds Alma 60:27, Jacob 5:75 (until the formula-"that" parse fix),
-    Hel 16:18, 3 Ne 4:28, Ether 2:15, Alma 54:11, Alma 33:21; Alma 7:16's a90 hold comes off;
-  - at ship, anchor C3's expect is rewritten in the same commit (the observed values are in the delta's message).
-- **Formula-"that" parse class** (lever 2; Jacob 5:75's cause): 12 sites in 12 verses where the formula's "that" hangs on
-  a fronted clause's verb with its own subordinator (2 as an advcl of "came", 10 as the ccomp of "pass"). Counted and
-  sent to atu-method with three examples; the parse_repair class waits on its answer.
+  (`bom-reader-private/reviews/w319-w173-2026-12-14/reach-w332-fold/`). atu-method: ship, no holds.
+  - **a93** is with Stan. Ship = SEAM_W319 + anchor C3's rewrite. No new holds. Alma 60:27, Jacob 5:75 and Hel 16:18
+    keep their lines on held_lines; 3 Ne 4:28, Ether 2:15, Alma 54:11 and Alma 33:21 change, as reviewed. Removals:
+    Mosiah 26:29 and 3 Ne 5:22 only (w296 (a)). Evidence `reach-w319-ship/`.
+  - **Alma 7:16 stays held** (atu-method's read of the ship test). Lifted, the base engine joins "doeth this, / and
+    keepeth" against w329 (c2)'s anchor (framework l.327). Owed after a93: its held lines plus the break before "the
+    same", as a hold-line update or a pin with Stan's OK. Say in it whether the "yea, he will remember" split is wanted;
+    if so it needs a lens.
+- **Formula-"that" parse class: BOFM-R-FTHAT built** (lever 2; default off, BOFM_R_FTHAT=1; uncommitted, `wt-fthat`).
+  The formula's "that" goes to the main clause M, M becomes ccomp of "pass", and the frame becomes advcl of M. It
+  reaches 5 of the 12 counted sites: Jacob 5:75 and Alma 24:17 (M a parataxis of "came"); Mosiah 1:9, Mosiah 1:15 and
+  Alma 18:40 (M a second ccomp with a resumptive "that"). The corpus-wide reach is asserted, a61 undoes none, and
+  calibrate_fthat passes 10 checks with the switch off and on. The first line reach on top of W319 moved Mosiah 1:9
+  (w332 (a), right) and joined Alma 24:17's frame onto one line. That join is an over-merge: w176 (a) leaves a second
+  clause with its own subject but no subordinator unscoped. That question is now w334 (atu-nlp-wiki a3bb892; the parse
+  count is 29 sites in 26 verses, in `reach-fthat/`). So Alma 24:17 is held at its published lines, "pending w334", and
+  the reach is re-running (expected: Mosiah 1:9 only, 0 removals). Then atu-method's read, then its own ask.
+  - Not this misparse (atu-method agrees): 1 Ne 14:1, W of M 1:15 and Alma 30:1 (main clause in a later verse); Ether
+    6:4 (the formula restarts); 4 Ne 1:47 (sentence split; atu-method's PARSE_SENTENCE_FUSION, f3cbf20).
+  - **Lever 2's per-verse queue:** Alma 46:28 and Mosiah 13:25 - the main clause read as a relative on the frame's
+    object (v0-cache correction, validate gate).
 - **w47 cue coverage** (Ether 1:3's class): 461 W320/W324 relative sites keep the subject's words on "neither cue" (398
   verses, 205 on no list). atu-method takes the count to the wiki; the remedy named is the existing v3 describes /
   identifies pass over those sites, not a new cue.
