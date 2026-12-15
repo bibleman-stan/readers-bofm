@@ -57,8 +57,10 @@ def load_table(path=TABLE):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def table_hash(rows):
-    return hashlib.sha256(json.dumps(rows, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+def table_hash(rows, reads=None):
+    """sha256 over the list rows, and the read rows when the table has them"""
+    payload = rows if reads is None else {"rows": rows, "reads": reads}
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
 def check(inv, table):
@@ -75,7 +77,7 @@ def check(inv, table):
     if odd:
         bad.append(f"{len(odd)} row(s) whose class is not one of {CLASSES} (a dead list is deleted, not classed): "
                    f"{', '.join(odd[:5])}")
-    if table.get("hash") != table_hash(rows):
+    if table.get("hash") != table_hash(rows, table.get("reads")):
         bad.append("protections.json's rows do not match its recorded hash (rewrite it with --write-hash after review)")
     return bad
 
@@ -85,6 +87,98 @@ def tally(table):
     for r in table["rows"].values():
         t[r["class"]] = t.get(r["class"], 0) + 1
     return dict(sorted(t.items()))
+
+
+# part two (C4, atu-method 2026-12-15): the protection files read inside functions - pins, overrides, Stan's overrides,
+# held-lines and every *held* file. Each (module, function, file) is a row: a literal naming the file in the function, or a
+# use there of a module-level name bound to such a literal (in the module, or imported from one). A read whose file the
+# scan cannot resolve to a literal (an f-string, a glob, a concatenation naming a held / pins / overrides file) stops every
+# build until DYNAMIC_READS says what it reads.
+READ_CLASSES = ("writer", "reach-report", "output", "calibration fixture")
+_PFILE = re.compile(r"[A-Za-z0-9_.-]*(?:held[A-Za-z0-9_.-]*|final-pins|overrides)\.(?:txt|json)")
+_QUOTED = re.compile(r"""(?<![A-Za-z0-9_])[rRbB]?(["'])([^"'\n]*)\1""")
+_NAMEWORD = re.compile(r"held|pins|overrides")
+_FSTR = re.compile(r"""(?<![A-Za-z0-9_])[rR]?[fF][rR]?(["'])([^"'\n]*)\1""")
+_GLOB = re.compile(r"""\.r?glob\(\s*[rRfF]?["']([^"'\n]*)["']""")
+DYNAMIC_READS = {}     # (file name, the line's code as written): what it reads
+
+
+def _dynamic(code):
+    """a protection-file path the scan cannot resolve: a path-shaped token naming held / pins / overrides built in an
+    f-string (a brace in the token), a glob over such a name, or a quoted fragment of one ('-held.txt', '_pins.json')"""
+    for _q, s in _FSTR.findall(code):
+        for tok in s.split():
+            if "{" in tok and re.search(r"\.(?:txt|json)\b", tok) and _NAMEWORD.search(tok):
+                return True
+    if any(_NAMEWORD.search(g) for g in _GLOB.findall(code)):
+        return True
+    for _q, s in _QUOTED.findall(code):
+        b = s.split("/")[-1]
+        if _PFILE.fullmatch(b) and b[:1] in "-_.":
+            return True
+    return False
+
+
+def _files_in(code):
+    return {b for b in (s.split("/")[-1] for _q, s in _QUOTED.findall(code)) if _PFILE.fullmatch(b) and b[:1] not in "-_."}
+
+
+def file_reads(paths):
+    """(rows, unresolved): rows {"module.function file": ["file:line", ...]}; unresolved [(file name, code)] not on
+    DYNAMIC_READS"""
+    src = {p.stem: p.read_text(encoding="utf-8", errors="replace").splitlines() for p in paths}
+    const = {m: {} for m in src}
+    for m, lines in src.items():
+        for ln in lines:
+            a = re.match(r"([A-Za-z_]\w*)\s*(?::[^=]+)?=(?!=)(.*)", ln)
+            if a and _files_in(a.group(2)):
+                const[m][a.group(1)] = sorted(_files_in(a.group(2)))
+    for m, lines in src.items():
+        text = "\n".join(lines)
+        for frm, names in re.findall(r"^from\s+(\w+)\s+import\s+(\([^)]*\)|[^\n]+)", text, re.M):
+            for nm in names.strip("()").replace("\n", " ").split(","):
+                parts = nm.split("#")[0].split()
+                if parts and frm in const and parts[0] in const[frm]:
+                    const[m][parts[-1]] = const[frm][parts[0]]
+    rows, unres = {}, []
+    for m, lines in src.items():
+        fn = "<module>"
+        for i, ln in enumerate(lines, 1):
+            d = re.match(r"(?:async\s+)?def\s+(\w+)|class\s+(\w+)", ln)
+            if d:
+                fn = d.group(1) or d.group(2)
+            elif re.match(r"[^\s#@)\]}]", ln):
+                fn = "<module>"
+            code = ln.strip()
+            if code.startswith("#"):
+                continue
+            files = set(_files_in(code))
+            for nm, fs in const[m].items():
+                if re.search(rf"\b{re.escape(nm)}\b", code):
+                    files.update(fs)
+            for f in files:
+                rows.setdefault(f"{m}.{fn} {f}", []).append(f"{m}.py:{i}")
+            if _dynamic(code) and (f"{m}.py", code) not in DYNAMIC_READS:
+                unres.append((f"{m}.py", code))
+    return rows, unres
+
+
+def check_reads(rows, unres, table):
+    """[] when every protection-file read has a row and every unresolved read is named, else what stops the build"""
+    reads, bad = table.get("reads") or {}, []
+    un = sorted(set(rows) - set(reads))
+    gone = sorted(set(reads) - set(rows))
+    odd = sorted(k for k, r in reads.items() if r.get("class") not in READ_CLASSES)
+    if un:
+        bad.append(f"{len(un)} protection-file read(s) with no row in protections.json: {', '.join(un[:5])}")
+    if gone:
+        bad.append(f"{len(gone)} read row(s) the scan no longer finds: {', '.join(gone[:5])}")
+    if odd:
+        bad.append(f"{len(odd)} read row(s) whose class is not one of {READ_CLASSES}: {', '.join(odd[:5])}")
+    if unres:
+        bad.append(f"{len(unres)} protection-file read(s) the scan cannot resolve to a literal - name each in "
+                   f"protections_scan.DYNAMIC_READS: {'; '.join(f'{f}: {c[:80]}' for f, c in unres[:3])}")
+    return bad
 
 
 def _calibrate():
@@ -110,6 +204,31 @@ def _calibrate():
         t["hash"] = table_hash(t["rows"])
         assert any(want in b for b in check(inv, t)), f"calibration: check must name the {name} entry"
     assert any("hash" in b for b in check(inv, {"rows": rows, "hash": "0" * 64})), "calibration: a stale hash must be named"
+    # part two: a literal read, a module constant used in a function, a constant imported from another module, and an
+    # f-string read the scan must refuse to resolve
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        a, b = Path(td) / "pa.py", Path(td) / "pb.py"
+        a.write_text('PINS = REPO / "data/final-pins.json"\n\n\ndef f():\n    return PINS.read_text()\n\n\n'
+                     'def g():\n    return open("5-machinery/scripts/w9-held.txt")\n\n\n'
+                     'def h(n):\n    return Path(f"{n}-held.txt").read_text()\n\n\n'
+                     'def j(d):\n    return list(d.glob("*-held.txt"))\n\n\n'
+                     'def q(x):\n    return open(x + "-held.txt")\n\n\n'
+                     'def r(n):\n    print(f"held {n} verses (review-held.txt)")\n', encoding="utf-8")
+        b.write_text('from pa import (PINS,\n                QUIET)\n\n\ndef k():\n    return PINS\n', encoding="utf-8")
+        rw, un = file_reads([a, b])
+        want = {"pa.<module> final-pins.json", "pa.f final-pins.json", "pa.g w9-held.txt", "pb.<module> final-pins.json",
+                "pb.k final-pins.json"}
+        assert set(rw) == want, f"calibration: file reads ({sorted(rw)})"
+        assert [c for _f, c in un] == ['return Path(f"{n}-held.txt").read_text()', 'return list(d.glob("*-held.txt"))',
+                                       'return open(x + "-held.txt")'], \
+            f"calibration: the f-string, glob and fragment reads must be unresolved; a message naming a file must not ({un})"
+        reads = {k: {"class": "writer"} for k in rw}
+        t = {"rows": {}, "reads": reads}
+        assert check_reads(rw, [], t) == [], "calibration: agreeing read rows must pass"
+        assert any("cannot resolve" in x for x in check_reads(rw, un, t)), "calibration: an unresolved read must stop"
+        assert any("no row" in x for x in check_reads(rw, [], {"reads": {k: v for k, v in reads.items() if k != "pa.g w9-held.txt"}})), \
+            "calibration: a read with no row must stop"
 
 
 def chain_modules():
@@ -127,15 +246,19 @@ def chain_modules():
 if __name__ == "__main__":
     _calibrate()
     if sys.argv[1:2] == ["--inventory"]:
-        inv = inventory(chain_modules())
-        Path(sys.argv[2]).write_text(json.dumps(inv, sort_keys=True, indent=0), encoding="utf-8")
-        print(f"protections scan: {len(inv)} verse-keyed lists in the chain's modules")
+        mods = chain_modules()
+        inv = inventory(mods)
+        rw, un = file_reads(sorted(Path(m.__file__) for m in mods.values()))
+        Path(sys.argv[2]).write_text(json.dumps({"lists": inv, "reads": rw, "unresolved": un}, sort_keys=True, indent=0),
+                                     encoding="utf-8")
+        print(f"protections scan: {len(inv)} verse-keyed lists, {len(rw)} protection-file reads, {len(un)} unresolved")
     elif sys.argv[1:2] == ["--check"]:
-        bad = check(json.loads(Path(sys.argv[2]).read_text(encoding="utf-8")), load_table())
-        print("\n".join(bad) or f"protections scan: every list classified ({tally(load_table())})")
+        d = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+        bad = check(d["lists"], load_table()) + check_reads(d["reads"], d["unresolved"], load_table())
+        print("\n".join(bad) or f"protections scan: every list and read classified ({tally(load_table())})")
         sys.exit(1 if bad else 0)
     elif sys.argv[1:2] == ["--write-hash"]:
         t = load_table()
-        t["hash"] = table_hash(t["rows"])
+        t["hash"] = table_hash(t["rows"], t.get("reads"))
         TABLE.write_text(json.dumps(t, sort_keys=True, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"protections.json: hash written over {len(t['rows'])} rows ({tally(t)})")

@@ -340,10 +340,13 @@ def main():
             print(ps_.stdout[-2000:], ps_.stderr[-3000:])
             sys.exit("protections scan failed (calibration or import): nothing written")
         import protections_scan
-        pbad_ = protections_scan.check(json.loads(inv_p_.read_text(encoding="utf-8")), protections_scan.load_table())
+        pinv_, ptab_ = json.loads(inv_p_.read_text(encoding="utf-8")), protections_scan.load_table()
+        # part two: every protection-file read by function, and none the scan cannot resolve to a literal
+        pbad_ = protections_scan.check(pinv_["lists"], ptab_) + protections_scan.check_reads(pinv_["reads"], pinv_["unresolved"], ptab_)
         if pbad_:
             sys.exit("step provenance (A5 / C4, the protections scan): " + "; ".join(pbad_) + " - nothing written")
-        print(f"protections scan: every verse-keyed list classified ({protections_scan.tally(protections_scan.load_table())})")
+        print(f"protections scan: every verse-keyed list classified ({protections_scan.tally(ptab_)}); "
+              f"{len(pinv_['reads'])} protection-file reads classified, none unresolved")
     print("edition flags:", ", ".join(f"{k}={v}" for k, v in sorted(shipped.items())) or "none")
     # m185 (1): the anchor registry is replayed on every build, dry runs included; a red entry (a rule colliding with an
     # older one, or a known collision a change has moved) stops the build before anything is laid out
