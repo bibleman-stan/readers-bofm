@@ -63,9 +63,9 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     the open gap).
   - Done: the settle's select rows (fba3d77, A6 / C6 / C9): each length-cap stamp's source (kept > evaluator >
     discarded) and each select's offset, cap and test, in the record. C9's unit at fba3d77 is 18 verses, 31 selects,
-    31 rows; sent to atu-method, gate not set until its lenses answer. 16 of the 31 selects act on a stamp made only in
-    a discarded branch: a rule question put to atu-method.
-  - Next: the protections scan (A5 / C4), and the commit-time rule 4p; then C9's gate once atu-method answers.
+    31 rows. 16 of the 31 act on a stamp made only in a discarded branch; measured directly, every kept line fails its
+    test, so the vetoes are correct and the gate is set on that unit (63b6dc6; a real publish stops if it moves).
+  - Next: the protections scan (A5 / C4), and the commit-time rule 4p.
   - atu-method answered (2026-12-15): w304 does not cover the committed v5-pregold file; the record's withhold stays.
   - TF 1.1 waits on the record.
 - **SEAM_W321** narrowed (a88 + w331 (a)) is built (9871e73, default off). Its test publish moves Alma 36:30 and Ether
