@@ -183,6 +183,33 @@ class Chain:
                 + ", ".join(f"{w} {len(v)}" for w, v, _f in self.links))
 
 
+class ReadBackMismatch(Exception):
+    """A7: seam_sim's record of its kept layout and the band files it wrote disagree"""
+
+
+def read_back(seam, starts):
+    """A7's read-back (design v4 A7, v5 A4 (b)): seam_sim's provenance-seam.json against the band folders as it wrote them,
+    before the first writer runs. `starts` is {band: the band chain's start_sets}. Two gates:
+      - the count: the header's verse-band iterations equal the record's entries, and equal the verses of the band files
+        summed over the bands (every band file holds every verse);
+      - the kept sets: each band's kept break set of every verse equals the file's.
+    Raises ReadBackMismatch, naming at most three verses."""
+    bands = seam.get("bands") or {}
+    if set(bands) != set(starts):
+        raise ReadBackMismatch(f"A7: the record's bands {sorted(bands)} are not the build's {sorted(starts)}")
+    n_rec = sum(len(v) for v in bands.values())
+    n_files = sum(len(v) for v in starts.values())
+    n_hdr = (seam.get("header") or {}).get("iterations")
+    if not (n_hdr == n_rec == n_files):
+        raise ReadBackMismatch(f"A7: count - main-loop iterations {n_hdr}, record entries {n_rec}, band-file verses {n_files}")
+    for b in sorted(starts):
+        kept = {k: tuple(v) for k, v in bands[b].items()}
+        bad = sorted(k for k in set(kept) | set(starts[b]) if kept.get(k) != starts[b].get(k))
+        if bad:
+            raise ReadBackMismatch(f"A7: {b} - {len(bad)} verse(s) whose kept set is not the file's ({', '.join(bad[:3])})")
+    return n_rec
+
+
 RECORD_DIR = "data/provenance"
 RECORD_MAX = 30_000_000   # bytes per record file (design v3 sec. 6, must-not size)
 
@@ -325,6 +352,24 @@ def _calibrate():
             raise AssertionError("calibration: record - an entry that does not replay to the closed folder must be red")
         except AssertionError as x:
             assert "replay" in str(x), str(x)
+        # A7: the read-back passes on seam_sim's own sets; a changed kept set, a missing verse-band and a wrong count are red
+        st0 = Chain(d).start_sets
+        good = {"header": {"iterations": 2 * len(st0)}, "bands": {b: {k: list(v) for k, v in st0.items()}
+                                                                   for b in ("oral", "silent")}}
+        assert read_back(good, {"oral": st0, "silent": st0}) == 2 * len(st0), "calibration: A7 - the read-back must pass"
+        import copy
+        k0 = f"{f.name} 1:1"
+        for name, plant in (("a changed kept set", lambda s: s["bands"]["oral"].__setitem__(k0, [1])),
+                            ("a missing verse-band", lambda s: (s["bands"]["silent"].pop(k0),
+                                                                s["header"].__setitem__("iterations", 2 * len(st0) - 1))),
+                            ("a wrong count", lambda s: s["header"].__setitem__("iterations", 2 * len(st0) + 1))):
+            s_ = copy.deepcopy(good)
+            plant(s_)
+            try:
+                read_back(s_, {"oral": st0, "silent": st0})
+                raise AssertionError(f"calibration: A7 - {name} must be red")
+            except ReadBackMismatch:
+                pass
         # must-find: a write between w-c and w-d
         ch = Chain(d)
         ch.step("w-c", lambda: None)

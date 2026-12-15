@@ -27209,6 +27209,11 @@ def main():
         return
     stats = {b: Counter() for b in BANDS}
     changed = {b: [] for b in BANDS}
+    # step provenance A7 (design v4 A7, v5 A4 (b)): the main loop's kept break set of every verse-band, in the record's
+    # units (provenance._breaks over al()), and the count of the loop's verse-band iterations - written to
+    # provenance-seam.json beside the band folders; publish_edition reads it back before the first writer runs
+    import provenance
+    prov_kept, prov_iter = {b: {} for b in BANDS}, 0
     for book in (BOOKS or g.BOOKFILE):
         pub, p = load(book)
         for band in BANDS:
@@ -27236,6 +27241,9 @@ def main():
                                                                       or w108b_candidates(p.get(cv, []))):
                     W108B_REVIEW.add((CURRENT_VERSE, band))
                 body += [f"{cv[0]}:{cv[1]}"] + out + [""]
+                prov_iter += 1
+                prov_kept[band][f"{g._published_target(book).name} {cv[0]}:{cv[1]}"] = list(provenance._breaks(
+                    [ln.strip() for ln in out if ln.strip()]))
                 st = stats[band]
                 st["lines_before"] += len(lines); st["lines_after"] += len(out)
                 st["words"] += sum(len(l.split()) for l in lines)
@@ -27250,6 +27258,9 @@ def main():
             (out_dir / band).mkdir(exist_ok=True)
             (out_dir / band / g._published_target(book).name).write_text("\n".join(body) + "\n", encoding="utf-8")
         print(book, {b: len(changed[b]) for b in BANDS}, flush=True)
+    (out_dir / "provenance-seam.json").write_text(json.dumps(
+        {"header": {"iterations": prov_iter}, "bands": {b: dict(sorted(prov_kept[b].items())) for b in BANDS}},
+        sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
     # canonical order (book order, then chapter, verse) whatever order the books ran in, so a reordered run is byte-identical
     # and list order can never read as a change (atu-method 2026-12-13, the double-baseline's reversed-order run)
     _bk_ix = {b_: n_ for n_, b_ in enumerate(g.BOOKFILE)}
