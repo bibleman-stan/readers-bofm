@@ -50,10 +50,13 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     break sets before and after, replay-checked; written on a dry run with `--keep`, staged and checked (L1) in a real
     publish. Then 96dfe34: the record is checked as a public file (no reason text; shape only), and pending retest draws
     are withheld (count kept). Identity dry runs 0 verses changed. The first real publish commits `data/provenance/` too.
-  - Next: seam_sim's carrier for the A7 read-back. Departures sent to atu-method before code (W320's base layout as a
-    discarded trial; w319 / w322 / w174 as post-layout passes; the record's seam_sim section). Then the per-seam owners
-    (A2 / A6 / A10, C6 / C7), the protections scan (A5 / C4), the tag table (A3 / C8), the settle unit (C9), and the
-    commit-time rule 4p - each with its fixtures.
+  - Done: the A7 read-back (760d0e8) and the seam_sim carrier (b00e07b): every seam's verdict (A2 / A10 / C7, A1
+    oc-min, A8 split drops) and every pass's step, from the input to the band files, checked in every build
+    (`provenance.check_carrier`: replay, ownership, the run's must-finds; D1 / D2 as atu-method cleared). Identity 0
+    verses changed. The carrier stays in the build's temporary folder for now (about 4 MB per band).
+  - Next: the tag table (A3 / C8: barred / undecided tags to public IDs), then the record's seam_sim section with
+    check_public over it and the pending-draw withhold (D3; report its size to atu-method before its first commit), the
+    evaluator and settle entries (A6 / C6 / C9), the protections scan (A5 / C4), and the commit-time rule 4p.
   - Asked atu-method: does w304 cover the committed v5-pregold file? It holds each pending draw's pre-gold layout, which
     was already true before this work.
   - TF 1.1 waits on the record.
