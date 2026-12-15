@@ -12,6 +12,7 @@ its aside (only the break after it is made). Pins and Stan's override lines are 
 import os, sys
 from collections import Counter
 from pathlib import Path
+from publish_steps import skip_protected, take_protected_out   # C4's skip writer (step provenance, group 3)
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "5-machinery/scripts"))
@@ -19,7 +20,7 @@ from w71_w222_counts import verses, line_starts  # noqa: E402
 from w222_reach import new_layout  # noqa: E402
 from w214 import al, _tree, _sub  # noqa: E402
 from w212 import NO_END  # noqa: E402
-from w211 import _skip  # noqa: E402
+from w211 import _skip_sources  # noqa: E402
 
 REL = ("who", "which", "whom", "whose")
 
@@ -146,13 +147,13 @@ def apply_folder(folder):
 
 def _changes(folder):
     import seam_sim as S
-    skip = _skip()
+    skip = _skip_sources()
     would, out, errors, already = {}, [], [], 0
     for key, lines, V, err in verses(folder):
         if err:
             errors.append((key, err))
             continue
-        if key in skip:
+        if skip_protected(key, skip):
             continue
         cuts, starts = [], line_starts(lines)
         for cs, why, text in sites(S, V):
@@ -197,6 +198,7 @@ def main(out_path):
 
 
 if __name__ == "__main__":
+    take_protected_out()   # C4: takes '--protected-out <path>' off sys.argv before anything reads it
     if sys.argv[1] == "--apply-folder":
         print(f"describing aside between subject and verb on its own line: {len(apply_folder(sys.argv[2]))} verses")
     else:

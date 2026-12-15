@@ -8,6 +8,7 @@ A site, from the live parse: a clause with its own opening word ("when", "as", "
 clause under three words, or one whose words the parse does not give as one run."""
 import json, os, sys
 from pathlib import Path
+from publish_steps import skip_protected, take_protected_out   # C4's skip writer (step provenance, group 3)
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "5-machinery/scripts"))
@@ -63,7 +64,7 @@ def _pins():
 def _changes(folder):
     """{verse: (old lines, new lines, notes)} for the sure sites, and the doubtful ones apart"""
     would, doubt, errors = {}, [], []
-    pins = _pins()
+    pins = {"final-pins.json": _pins()}
     for key, lines, V, err in verses(folder):
         if err:
             errors.append((key, err))
@@ -81,7 +82,7 @@ def _changes(folder):
                 continue
             cuts += [a, b]
             notes.append(f"*{words}* (before *{verb}*{', subject taken up again' if resumed else ''})")
-        if cuts and key not in pins:
+        if cuts and not skip_protected(key, pins):
             new = new_layout(lines, cuts)
             if new and new != lines:
                 assert al(" ".join(new)) == al(" ".join(lines)), key
@@ -92,10 +93,10 @@ def _changes(folder):
 def apply_folder(folder):
     os.chdir(REPO)
     from w218 import _verses
-    held = {x.split("#")[0].strip() for x in (REPO / "5-machinery/scripts/w225-held.txt").read_text(encoding="utf-8").splitlines()}
+    held = {"w225-held.txt": {x.split("#")[0].strip() for x in (REPO / "5-machinery/scripts/w225-held.txt").read_text(encoding="utf-8").splitlines()}}
     would, _doubt, errors = _changes(folder)
     assert not errors, errors[:3]
-    new_of = {k: v[1] for k, v in would.items() if k not in held}
+    new_of = {k: v[1] for k, v in would.items() if not skip_protected(k, held)}
     for f in sorted(Path(folder).glob("*.txt")):
         book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
         book = "words-of-mormon" if book == "wordsofmormon" else book
@@ -124,6 +125,7 @@ def main(out_path):
 
 
 if __name__ == "__main__":
+    take_protected_out()   # C4: takes '--protected-out <path>' off sys.argv before anything reads it
     if sys.argv[1] == "--apply-folder":
         print(f"adverbial clause between subject and verb: {len(apply_folder(sys.argv[2]))} verses")
     else:

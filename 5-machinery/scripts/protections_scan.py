@@ -17,7 +17,7 @@ edition-flags.json's "holds", and an unresolved f-string read) in a publish-chai
 seam_sim, naming it. The script is private (bom-reader-private/reviews/step-provenance-record-2026-12-14/
 protections-c4-writers-g2/prot_e2e_reads2.py), because the gold wall's rule 1 keeps a gold.json literal out of every
 module outside GOLD_SIDE - this one included, so the in-script calibration below plants every kind but gold.json."""
-import hashlib, importlib, json, re, sys
+import ast, hashlib, importlib, json, re, sys
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent
@@ -204,12 +204,15 @@ def check_reads(rows, unres, table):
 # seam by a list writes exempt:<LIST>"). A protection row names its writer; seam_sim's is _held(name, key), which returns
 # the membership test's truth value and records the hit. A membership test of the list anywhere else in its module - but
 # a calibration or the input guard's registry, which read the lists and switch nothing off - stops the build, so a new
-# test cannot bypass the record. The publish-side protections get their writers in the next groups (atu-method's
-# order, 2026-12-15); until then they are named here, and any other protection row without a writer stops the build.
-WRITER_PENDING = frozenset({"w205.RULED_JOINED"})
-# a row's writer: "_held" (seam_sim's, called in the row's own module) or "<module>._protect" (the publish side's,
-# called in that module, group 2) - a bare `in NAME` in the row's own module stops the build either way
-WRITERS = {"_held": None, "publish_steps._protect": "publish_steps"}
+# test cannot bypass the record. Every protection row has a writer (group 3, 2026-12-15, gave w205.RULED_JOINED its
+# own); a protection row without one stops the build. A row's writer -> (the module that calls it, None for the row's
+# own; the call that names the list) - a bare `in NAME` in the row's own module stops the build whichever it is:
+#   "_held"                          seam_sim's: _held("NAME", key)
+#   "publish_steps._protect"         the publish side's (group 2): _protect("NAME", keys), in publish_steps
+#   "publish_steps.skip_protected"   a publish step's (group 3): skip_protected(key, {..., "NAME": NAME})
+WRITERS = {"_held": (None, r"_held\(\s*[\"']{n}[\"']"),
+           "publish_steps._protect": ("publish_steps", r"_protect\(\s*[\"']{n}[\"']"),
+           "publish_steps.skip_protected": (None, r"skip_protected\(.*[\"']{n}[\"']\s*:")}
 _READ_ONLY_FN = re.compile(r"_calibrate\w*|_guard_protections")
 
 
@@ -228,7 +231,7 @@ def _functions(lines):
 
 def writer_tests(paths, table):
     """(bare, unwritten, missing): bare membership tests of a written protection list ["file:line NAME"]; the rows whose
-    writer is never called for them; protection rows with no writer that are not on WRITER_PENDING"""
+    writer is never called for them; protection rows with no writer"""
     src = {p.stem: p.read_text(encoding="utf-8", errors="replace").splitlines() for p in paths}
     bare, unwritten, missing = [], [], []
     for key, r in sorted(table["rows"].items()):
@@ -236,13 +239,12 @@ def writer_tests(paths, table):
             continue
         m, name = key.split(".", 1)
         if r.get("writer") is None:
-            if key not in WRITER_PENDING:
-                missing.append(key)
+            missing.append(key)
             continue
         assert r["writer"] in WRITERS, f"protections.json: {key}'s writer {r['writer']!r} is not one the scan knows"
         test = re.compile(rf"\bin\s+{re.escape(name)}\b")
-        call = re.compile(rf"{re.escape(r['writer'].split('.')[-1])}\(\s*[\"']{re.escape(name)}[\"']")
-        wm = WRITERS[r["writer"]] or m
+        wm, pat = WRITERS[r["writer"]]
+        call, wm = re.compile(pat.replace("{n}", re.escape(name))), wm or m
         found = any(call.search(code) for _i, _fn, code in _functions(src.get(wm, [])))
         for i, fn, code in _functions(src.get(m, [])):
             if test.search(code.split("#")[0]) and not _READ_ONLY_FN.fullmatch(fn):
@@ -252,14 +254,139 @@ def writer_tests(paths, table):
     return bare, unwritten, missing
 
 
+# C4's skip writer on the publish side (atu-method 2026-12-15, group 3): every protection test on a publish step's apply
+# path goes through publish_steps.skip_protected. The steps are the scripts publish_edition runs (_step / _run_step); a
+# step's apply path is every function of its own module reachable by name from the __main__ branch that takes
+# --apply-folder (its reports are not). There, a membership test (in / not in) of a name bound from a protection-file
+# read, or of a call to a function that reads one (itself or through another such function), stops the build. A test
+# inside an assert decides nothing and does not. Its reach: a step's own module; a name bound by assignment.
+_STEP = re.compile(r"""_(?:run_)?step\([^\n]*["']5-machinery/scripts/(\w+)\.py["']""")
+
+
+def step_modules(publish_text):
+    """the modules publish_edition runs as steps, from its _step / _run_step calls"""
+    return sorted(set(_STEP.findall(publish_text)))
+
+
+def _callname(c):
+    return c.func.id if isinstance(c.func, ast.Name) else c.func.attr if isinstance(c.func, ast.Attribute) else None
+
+
+def _apply_path(tree):
+    """the module's functions reachable by name from its __main__ --apply-folder branch"""
+    funcs = {n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    calls = lambda node: [_callname(c) for c in ast.walk(node) if isinstance(c, ast.Call)]
+    todo, seen = [], set()
+    for n in tree.body:
+        if isinstance(n, ast.If) and "__main__" in ast.unparse(n.test):
+            for b in ast.walk(n):
+                if isinstance(b, ast.If) and "'--apply-folder'" in ast.unparse(b.test):
+                    todo += [x for s in b.body for x in calls(s)]
+    while todo:
+        f = todo.pop()
+        if f in funcs and f not in seen:
+            seen.add(f)
+            todo += calls(funcs[f])
+    return [funcs[f] for f in sorted(seen)]
+
+
+def _loaders(trees, src):
+    """{(module, function)}: the loaders - functions whose return value is a protection-file read: a protection-file
+    literal, a module constant holding one, a call to a loader (its own module's, one imported by name, or module.name),
+    or a name the function bound from one of those. Returns (loaders, reads, bound_in, loader_call)"""
+    consts, funcs, names, mods, lines = {}, {}, {}, {}, {}
+    for m, t in trees.items():
+        lines[m] = src[m].splitlines()
+        consts[m] = {a.targets[0].id for a in t.body if isinstance(a, ast.Assign) and len(a.targets) == 1
+                     and isinstance(a.targets[0], ast.Name) and _files_in(_seg(lines[m], a.value))}
+        funcs[m] = {f.name: f for f in t.body if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef))}
+        names[m] = {x.asname or x.name: (i.module, x.name) for i in ast.walk(t) if isinstance(i, ast.ImportFrom)
+                    and i.module in trees for x in i.names}
+        mods[m] = {x.asname or x.name: x.name for i in ast.walk(t) if isinstance(i, ast.Import) for x in i.names
+                   if x.name in trees}
+    found, memo = set(), {}
+
+    def loader_call(m, c):
+        if isinstance(c.func, ast.Name):
+            return (m, c.func.id) in found or names[m].get(c.func.id) in found
+        return isinstance(c.func, ast.Attribute) and isinstance(c.func.value, ast.Name) and \
+            (mods[m].get(c.func.value.id), c.func.attr) in found
+
+    def facts(m, node):
+        """(a literal or constant read, the calls in it) - computed once per node"""
+        if id(node) not in memo:
+            sub = list(ast.walk(node))
+            memo[id(node)] = (bool(_files_in(_seg(lines[m], node))) or any(isinstance(x, ast.Name) and x.id in consts[m]
+                                                                          for x in sub),
+                              [x for x in sub if isinstance(x, ast.Call)])
+        return memo[id(node)]
+
+    def reads(m, node, bound=frozenset()):
+        static, calls = facts(m, node)
+        return static or any(loader_call(m, x) for x in calls) or (isinstance(node, ast.Name) and node.id in bound)
+
+    shape = {}     # (module, function) -> (its single-name assignments' values, its return values)
+    for m, fs in funcs.items():
+        for n, fd in fs.items():
+            sub = list(ast.walk(fd))
+            shape[m, n] = ([a for a in sub if isinstance(a, ast.Assign) and len(a.targets) == 1 and isinstance(a.targets[0], ast.Name)],
+                           [r.value for r in sub if isinstance(r, ast.Return) and r.value is not None])
+
+    def bound_in(m, fd):
+        return {a.targets[0].id for a in shape[m, fd.name][0] if reads(m, a.value)}
+    while True:
+        new = set()
+        for (m, n), (_assigns, rets) in shape.items():
+            if (m, n) not in found and rets:
+                bound = bound_in(m, funcs[m][n]) if any(isinstance(r, ast.Name) for r in rets) else frozenset()
+                if any(reads(m, r, bound) for r in rets):
+                    new.add((m, n))
+        if not new:
+            return found, reads, bound_in, loader_call
+        found |= new
+
+
+def _seg(lines, node):
+    """the node's source text (ast.get_source_segment re-splits the whole file on every call)"""
+    s = [x.encode("utf-8") for x in lines[node.lineno - 1:node.end_lineno]]     # the offsets count UTF-8 bytes
+    if not s:
+        return ""
+    if len(s) == 1:
+        return s[0][node.col_offset:node.end_col_offset].decode("utf-8", "replace")
+    return b"\n".join([s[0][node.col_offset:]] + s[1:-1] + [s[-1][:node.end_col_offset]]).decode("utf-8", "replace")
+
+
+def skip_tests(paths, steps):
+    """["file:line function"]: the membership tests (in / not in) on a step's apply path of a name bound from a
+    protection-file read or a loader call, or of a loader call itself, made outside skip_protected"""
+    src = {p.stem: p.read_text(encoding="utf-8", errors="replace") for p in paths}
+    trees = {m: ast.parse(t) for m, t in src.items()}
+    _found, reads, bound_in, loader_call = _loaders(trees, src)
+    out = []
+    for m in sorted(set(steps) & set(trees)):
+        for fd in _apply_path(trees[m]):
+            bound = bound_in(m, fd)
+            quiet = {id(c) for a in ast.walk(fd) if isinstance(a, ast.Assert) for c in ast.walk(a)}
+            for c in ast.walk(fd):
+                if isinstance(c, ast.Compare) and id(c) not in quiet:
+                    for op, r in zip(c.ops, c.comparators):
+                        if isinstance(op, (ast.In, ast.NotIn)) and ((isinstance(r, ast.Name) and r.id in bound) or
+                                                                    (isinstance(r, ast.Call) and loader_call(m, r))):
+                            out.append(f"{m}.py:{c.lineno} {fd.name}")
+    return sorted(set(out), key=lambda s: (s.split(":")[0], int(s.split(":")[1].split()[0])))
+
+
 def check_writers(w):
     """[] when every protection list is tested only through its writer, else what stops the build"""
     bad = []
     if w["bare"]:
-        bad.append(f"{len(w['bare'])} membership test(s) of a protection list outside its writer _held (C4): "
+        bad.append(f"{len(w['bare'])} membership test(s) of a protection list outside its writer (C4): "
                    f"{', '.join(w['bare'][:5])}")
     if w["unwritten"]:
-        bad.append(f"protection row(s) whose module never calls _held for them: {', '.join(w['unwritten'][:5])}")
+        bad.append(f"protection row(s) whose writer is never called for them: {', '.join(w['unwritten'][:5])}")
+    if w["skip_bare"]:
+        bad.append(f"{len(w['skip_bare'])} protection test(s) on a publish step's apply path outside skip_protected (C4): "
+                   f"{', '.join(w['skip_bare'][:5])}")
     if w["missing"]:
         bad.append(f"protection row(s) with no writer (C4): {', '.join(w['missing'][:5])}")
     return bad
@@ -327,13 +454,12 @@ def _calibrate():
         tw = {"rows": {"pc.HELD": {"class": "protection", "writer": "_held"}}}
         assert writer_tests([c], tw) == (["pc.py:9 HELD"], [], []), f"calibration: writers ({writer_tests([c], tw)})"
         c.write_text('HELD = {"alma 7:16"}\n\n\ndef rule(v):\n    return not _held("HELD", v)\n', encoding="utf-8")
-        assert writer_tests([c], tw) == ([], [], []) and check_writers({"bare": [], "unwritten": [], "missing": []}) == []
+        assert writer_tests([c], tw) == ([], [], []) and \
+            check_writers({"bare": [], "unwritten": [], "missing": [], "skip_bare": []}) == []
         assert writer_tests([c], {"rows": {"pc.OTHER": {"class": "protection", "writer": "_held"}}})[1] == ["pc.OTHER"], \
             "calibration: a writer row whose module never calls _held for it must be named"
         assert writer_tests([c], {"rows": {"pc.HELD": {"class": "protection"}}})[2] == ["pc.HELD"], \
             "calibration: a protection row with no writer must stop"
-        assert writer_tests([c], {"rows": {"w205.RULED_JOINED": {"class": "protection"}}})[2] == [], \
-            "calibration: a pending writer row does not stop"
         # the publish side's writer: called in publish_steps for a list another module imports
         s_ = Path(td) / "publish_steps.py"
         s_.write_text('LST = {"alma 7:16": "x"}\n\n\ndef hold(f):\n    _protect("LST", LST)\n', encoding="utf-8")
@@ -343,6 +469,37 @@ def _calibrate():
         assert writer_tests([s_, e_], tp) == ([], [], []), f"calibration: the publish writer ({writer_tests([s_, e_], tp)})"
         s_.write_text('LST = {"alma 7:16": "x"}\n', encoding="utf-8")
         assert writer_tests([s_, e_], tp)[1] == ["pe.LST"], "calibration: a publish row whose writer is never called"
+        # a step's writer, skip_protected, naming the list among its sources (group 3); a bare test of the list stops
+        d_ = Path(td) / "pd.py"
+        d_.write_text('RJ = {"alma 7:16"}\n\n\ndef ch(k, skip):\n    return skip_protected(k, {**skip, "RJ": RJ})\n', encoding="utf-8")
+        tdr = {"rows": {"pd.RJ": {"class": "protection", "writer": "publish_steps.skip_protected"}}}
+        assert writer_tests([d_], tdr) == ([], [], []), f"calibration: the step writer ({writer_tests([d_], tdr)})"
+        d_.write_text('RJ = {"alma 7:16"}\n\n\ndef ch(k, skip):\n    return skip_protected(k, skip) or k in RJ\n', encoding="utf-8")
+        assert writer_tests([d_], tdr) == (["pd.py:5 RJ"], ["pd.RJ"], []), f"calibration: a bare step test ({writer_tests([d_], tdr)})"
+        # group 3: a step's apply path tests its protections only through skip_protected; its report may test them bare
+        assert step_modules('    _step(oral, s, r, "F", "5-machinery/scripts/w9.py", "w9")\n'
+                            '        _run_step(oral, "5-machinery/scripts/w8.py", "w8", ["--classes", x])\n'
+                            '    import w7\n') == ["w8", "w9"], "calibration: the step list"
+        st = Path(td) / "pstep.py"
+        good_ = ('import json, sys\nfrom publish_steps import skip_protected\nHELD = REPO / "5-machinery/scripts/p-held.txt"\n\n\n'
+                 'def _pins():\n    return set(json.loads(open("final-pins.json").read())["pins"])\n\n\n'
+                 'def _changes(folder):\n    pins = {"final-pins.json": _pins()}\n'
+                 '    held = {HELD.name: set(HELD.read_text().split())}\n    out = []\n'
+                 '    for k in folder:\n        if skip_protected(k, {**pins, **held}):\n            continue\n        out.append(k)\n'
+                 '    assert "alma 7:16" in _pins()\n    return out\n\n\n'
+                 'def apply_folder(folder):\n    gone = _sizes(folder)\n    return [k for k in _changes(folder) if k not in gone]\n\n\n'
+                 'def _sizes(folder):\n    pins = _pins()\n    return {len(k) for k in folder if k in pins}\n\n\n'
+                 'def report(out):\n    pins = _pins()\n    return [k for k in out if k in pins]\n\n\n'
+                 'if __name__ == "__main__":\n    if sys.argv[1] == "--apply-folder":\n        apply_folder(sys.argv[2])\n'
+                 '    else:\n        report(sys.argv[1])\n')
+        for plant, want in ((None, []), ("if k in pins:", ["pstep.py:15 _changes"]),
+                            ("if k not in _pins():", ["pstep.py:15 _changes"]),
+                            ("if k in held or skip_protected(k, pins):", ["pstep.py:15 _changes"])):
+            # _sizes is on the apply path, so its bare `k in pins` is named too - the good module has one
+            want = sorted(want + ["pstep.py:29 _sizes"], key=lambda s: int(s.split(":")[1].split()[0]))
+            st.write_text(good_ if plant is None else good_.replace("if skip_protected(k, {**pins, **held}):", plant), encoding="utf-8")
+            got_ = skip_tests([st], ["pstep"])
+            assert got_ == want, f"calibration: the step tests with {plant!r} ({got_})"
 
 
 def chain_modules():
@@ -365,11 +522,15 @@ if __name__ == "__main__":
         paths = sorted(Path(m.__file__) for m in mods.values())
         rw, un = file_reads(paths)
         wb, wu, wm = writer_tests(paths, load_table())
+        steps = step_modules((SCRIPTS / "publish_edition.py").read_text(encoding="utf-8"))
+        unseen = sorted(set(steps) - {p.stem for p in paths})
+        assert steps and not unseen, f"protections scan: publish steps outside the chain's closure: {unseen}"
+        wsk = skip_tests(paths, steps)
         Path(sys.argv[2]).write_text(json.dumps({"lists": inv, "reads": rw, "unresolved": un,
-                                                 "writers": {"bare": wb, "unwritten": wu, "missing": wm}},
+                                                 "writers": {"bare": wb, "unwritten": wu, "missing": wm, "skip_bare": wsk}},
                                                 sort_keys=True, indent=0), encoding="utf-8")
         print(f"protections scan: {len(inv)} verse-keyed lists, {len(rw)} protection-file reads, {len(un)} unresolved, "
-              f"{len(wb)} bare protection test(s)")
+              f"{len(wb)} bare protection test(s), {len(steps)} steps, {len(wsk)} bare step test(s)")
     elif sys.argv[1:2] == ["--check"]:
         d = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
         bad = check(d["lists"], load_table()) + check_reads(d["reads"], d["unresolved"], load_table()) + \

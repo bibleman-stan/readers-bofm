@@ -8,6 +8,7 @@ have "not" / "no" / "never", and the sentence goes on with "but because" / "but 
 UNMARKED (listed apart, a judgment): "not" before the "because" line with no "but because" after it."""
 import glob, json, re, sys
 from pathlib import Path
+from publish_steps import take_protected_out   # C4's skip writer (step provenance, group 3)
 
 REPO = Path(__file__).resolve().parents[2]
 REF = re.compile(r"^\d+:\d+$")
@@ -109,6 +110,7 @@ def main(out_path):
 
 
 if __name__ == "__main__":
+    take_protected_out()   # C4: takes '--protected-out <path>' off sys.argv before anything reads it
     if sys.argv[1] == "--apply-folder":
         done_, up_ = apply_folder(sys.argv[2])
         print(f"denied because clause joined: {len(done_)} verses ({', '.join(done_)}); already joined upstream: "

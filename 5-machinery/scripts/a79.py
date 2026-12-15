@@ -30,12 +30,13 @@ is not asked about)."""
 import json, os, re, sys
 from collections import Counter
 from pathlib import Path
+from publish_steps import skip_protected, take_protected_out   # C4's skip writer (step provenance, group 3)
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "5-machinery/scripts"))
 from w71_w222_counts import verses  # noqa: E402
 from w214 import al, _tree  # noqa: E402
-from w211 import _skip  # noqa: E402
+from w211 import _skip_sources  # noqa: E402
 
 IGNORE = {"cc", "discourse", "advmod", "mark", "punct"}       # little words that ride with the phrase
 BACK = {"obl", "nmod", "obj"}                                  # a phrase or object hung on the line before
@@ -121,7 +122,7 @@ def sites(lines, V):
 
 
 def _changes(folder):
-    skip = _skip()
+    skip = _skip_sources()
     would, stays, errors = {}, [], []
     for key, lines, V, err in verses(folder):
         if err:
@@ -129,7 +130,7 @@ def _changes(folder):
             continue
         drop = set()                                       # line starts to remove
         for i, move, why in sites(lines, V):
-            if key in skip:
+            if skip_protected(key, skip):
                 stays.append((key, "a pinned or Stan-edited verse", lines[i]))
             elif move:
                 drop.add(i if move < 0 else i + 1)
@@ -150,10 +151,10 @@ def _changes(folder):
 def apply_folder(folder):
     os.chdir(REPO)
     from w218 import _verses
-    held = {x.split("#")[0].strip() for x in (REPO / "5-machinery/scripts/a79-held.txt").read_text(encoding="utf-8").splitlines()}
+    held = {"a79-held.txt": {x.split("#")[0].strip() for x in (REPO / "5-machinery/scripts/a79-held.txt").read_text(encoding="utf-8").splitlines()}}
     would, _stays, errors = _changes(folder)
     assert not errors, errors[:3]
-    new_of = {k: v[1] for k, v in would.items() if k not in held}
+    new_of = {k: v[1] for k, v in would.items() if not skip_protected(k, held)}
     for f in sorted(Path(folder).glob("*.txt")):
         book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
         book = "words-of-mormon" if book == "wordsofmormon" else book
@@ -184,6 +185,7 @@ def main(out_path):
 
 
 if __name__ == "__main__":
+    take_protected_out()   # C4: takes '--protected-out <path>' off sys.argv before anything reads it
     if sys.argv[1] == "--apply-folder":
         print(f"short lines joined to the line they hang on: {len(apply_folder(sys.argv[2]))} verses")
     else:

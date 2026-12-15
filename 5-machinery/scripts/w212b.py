@@ -20,6 +20,7 @@ calls it trailing (nothing of its clause follows it), it runs to its line end, a
 Pins and Stan's override lines are never touched."""
 import json, os, sys
 from pathlib import Path
+from publish_steps import skip_protected, take_protected_out, unrecorded   # C4's skip writer (step provenance, group 3)
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "5-machinery/scripts"))
@@ -307,23 +308,23 @@ def sites(S, V, lines):
             yield d
 
 
-def _pins():
-    p = set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
-    # Stan's own override lines outrank the rule (m92)
-    p |= set(json.loads((REPO / "5-machinery/scripts/stan-overrides.json").read_text(encoding="utf-8"))["verses"])
-    return p
+def _pins_sources():
+    """the verses the step skips, by the file that holds each: the pins, and Stan's own override lines, which outrank
+    the rule (m92)"""
+    return {"final-pins.json": set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"]),
+            "stan-overrides.json": set(json.loads((REPO / "5-machinery/scripts/stan-overrides.json").read_text(encoding="utf-8"))["verses"])}
 
 
 def _held_list():
-    return {x.split("#")[0].strip() for x in (REPO / "5-machinery/scripts/w212b-held.txt").read_text(encoding="utf-8").splitlines()
-            if not x.startswith("own-line:")} - {""}
+    return {"w212b-held.txt": {x.split("#")[0].strip() for x in (REPO / "5-machinery/scripts/w212b-held.txt").read_text(encoding="utf-8").splitlines()
+                               if not x.startswith("own-line:")} - {""}}
 
 
 def _own_line_list():
     """Named holds at the published layout ('own-line: <verse>  # reason; exit'): the step puts the verse's 'according to' phrase on
     its own line where guard B bars it, so the verse keeps the published layout. A named hold, not an engine rule."""
-    return {x.split("#")[0].split(":", 1)[1].strip() for x in (REPO / "5-machinery/scripts/w212b-held.txt").read_text(encoding="utf-8").splitlines()
-            if x.startswith("own-line:")}
+    return {"w212b-held.txt": {x.split("#")[0].split(":", 1)[1].strip() for x in (REPO / "5-machinery/scripts/w212b-held.txt").read_text(encoding="utf-8").splitlines()
+                               if x.startswith("own-line:")}}
 
 
 def _join_at(lines, offs):
@@ -340,7 +341,7 @@ def _join_at(lines, offs):
 
 def _changes(folder):
     import seam_sim as S
-    pins = _pins()
+    pins = _pins_sources()
     would, doubt, errors, allsites = {}, [], [], []
     items = list(verses(folder))
     _load_stats(items)
@@ -352,12 +353,12 @@ def _changes(folder):
         cuts, joins, notes = [], [], []
         for d in sites(S, V, lines):
             d["key"] = key
-            d["pinned"] = key in pins
+            d["pinned"] = skip_protected(key, pins)
             allsites.append(d)
-            if key in pins:
+            if d["pinned"]:
                 continue
             act = d["action"]
-            if key in own_line and not d["was_open"] and act == "held" and "theme" in d["why"]:
+            if not d["was_open"] and act == "held" and "theme" in d["why"] and skip_protected(key, own_line):
                 d.update(action="break", why=d["why"] + "; own-line hold (named in w212b-held.txt): the verse keeps its published own line")
                 act = "break"
             if d["was_open"] and act == "release":
@@ -453,7 +454,7 @@ def calibrate(allsites):
         assert "theme" not in t["why"], f"calibration theme guard B must-not (referring subject) {key} failed: {t}"
     # (2c) round 5: guard B cannot tell a placeholder 'it' from a referring one in the parse (Alma 29:5 / Alma 62:28 / Enos 1:18 have the same
     # structure; no antecedent test is possible from nouns present). Alma 62:28 is a named own-line hold; Enos 1:18 is decided by length first.
-    assert "alma 62:28" in _own_line_list(), "calibration: the Alma 62:28 own-line hold is named in w212b-held.txt"
+    assert "alma 62:28" in _own_line_list()["w212b-held.txt"], "calibration: the Alma 62:28 own-line hold is named in w212b-held.txt"
     t = one("alma 62:28", "according to their desires")
     assert t["action"] in ("held", "break"), f"calibration Alma 62:28 failed: {t}"
     t = one("enos 1:18", "according to their faith")
@@ -493,11 +494,12 @@ def apply_folder(folder):
     # written against: the published v5 (as main() already runs it). It is read there, never from the folder being built - under
     # --no-holds the folder holds raw engine lines (Alma 37:16 is one 66-syllable line) and the same rule rightly decides differently.
     # Read first: _changes reloads the transitivity statistic from whatever it is given, so the folder pass below sets its own.
-    calibrate(_changes(None)[3])
+    with unrecorded():   # C4: the published edition's protections are not this build's skips
+        calibrate(_changes(None)[3])
     would, _doubt, errors, allsites = _changes(folder)
     assert not errors, errors[:3]
     invariants(allsites)
-    new_of = {k: v[1] for k, v in would.items() if k not in held}
+    new_of = {k: v[1] for k, v in would.items() if not skip_protected(k, held)}
     for f in sorted(Path(folder).glob("*.txt")):
         book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
         book = "words-of-mormon" if book == "wordsofmormon" else book
@@ -554,6 +556,7 @@ def main(out_path):
 
 
 if __name__ == "__main__":
+    take_protected_out()   # C4: takes '--protected-out <path>' off sys.argv before anything reads it
     if sys.argv[1] == "--apply-folder":
         ks, nj, nb = apply_folder(sys.argv[2])
         print(f"'according to' step (w212b): {len(ks)} verses ({nj} phrases joined, {nb} breaks)")

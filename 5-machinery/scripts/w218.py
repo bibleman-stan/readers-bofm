@@ -11,6 +11,7 @@ starts inside it; 3+ words on each side; the line before does not end on a funct
 (score(), with w130's join of a trailing adjunct off, since w218 amends it) do not close the break."""
 import io, os, re, sys, json, contextlib, collections
 from pathlib import Path
+from publish_steps import skip_protected, take_protected_out   # C4's skip writer (step provenance, group 3)
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "5-machinery/scripts"))
@@ -316,9 +317,9 @@ def run(folder, write, log_out=None):
     import seam_sim as S
     S.W130 = False
     S.CURRENT_BAND = "oral"
-    pins = set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
+    pins = {"final-pins.json": set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])}
     changed = []
-    held = {x.split("#")[0].strip() for x in HELD.read_text(encoding="utf-8").splitlines()} if HELD.exists() else set()
+    held = {HELD.name: {x.split("#")[0].strip() for x in HELD.read_text(encoding="utf-8").splitlines()} if HELD.exists() else set()}
     for f in sorted(Path(folder).glob("*.txt")):
         book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
         book = "words-of-mormon" if book == "wordsofmormon" else book
@@ -329,7 +330,7 @@ def run(folder, write, log_out=None):
         for cv, i, e in reversed(spans):
             key = f"{book} {cv}"
             old = [x.strip() for x in L[i:e]]
-            if key in pins or key in held or not any(len(x.split()) >= MIN_LINE for x in old):
+            if skip_protected(key, {**pins, **held}) or not any(len(x.split()) >= MIN_LINE for x in old):
                 continue
             S.CURRENT_VERSE = S.sp.VERSE_TAG = key
             log = []
@@ -481,6 +482,7 @@ def report(out_path, found, bars, long_lines, pinned_lines, errors):
 
 
 if __name__ == "__main__":
+    take_protected_out()   # C4: takes '--protected-out <path>' off sys.argv before anything reads it
     if "--classes" in sys.argv:
         n = sys.argv.index("--classes")
         picked = set(sys.argv[n + 1].split(","))

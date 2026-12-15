@@ -8,6 +8,7 @@ the two breaks; nothing else moves. Pins and Stan's lines are applied after it, 
     python 5-machinery/scripts/w214.py --reach <out.md>     # every v5 verse it would change, before / after (read-only)"""
 import io, json, os, re, sys, contextlib, collections
 from pathlib import Path
+from publish_steps import skip_protected, take_protected_out   # C4's skip writer (step provenance, group 3)
 
 REPO = Path(__file__).resolve().parents[2]
 al = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
@@ -208,7 +209,7 @@ def _apply_folder(folder):
     os.chdir(REPO)
     import bofm_generate as g
     import seam_sim as S
-    pins = set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
+    pins = {"final-pins.json": set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])}
     n = 0
     for f in sorted(Path(folder).glob("*.txt")):
         book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
@@ -228,7 +229,7 @@ def _apply_folder(folder):
                     e += 1
                 old = [x.strip() for x in L[i + 1:e]]
                 c, v = (int(x) for x in s.split(":"))
-                new = old if f"{book} {s}" in pins else apply(old, P.get((c, v), []), S)
+                new = old if skip_protected(f"{book} {s}", pins) else apply(old, P.get((c, v), []), S)
                 if new != old:
                     L[i + 1:e] = new
                     n += 1
@@ -242,6 +243,7 @@ def _apply_folder(folder):
 
 
 if __name__ == "__main__":
+    take_protected_out()   # C4: takes '--protected-out <path>' off sys.argv before anything reads it
     if len(sys.argv) == 3 and sys.argv[1] == "--apply-folder":
         _apply_folder(sys.argv[2])
     elif len(sys.argv) == 3 and sys.argv[1] == "--reach":

@@ -9,6 +9,7 @@ apart (w244 and atu-method's line-end bars): the parse does not give the clause 
 word that cannot end one; a break inside a set expression."""
 import json, os, re, sys
 from pathlib import Path
+from publish_steps import skip_protected, take_protected_out   # C4's skip writer (step provenance, group 3)
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "5-machinery/scripts"))
@@ -67,20 +68,26 @@ def sites(S, V):
             yield o, why is None, why, " ".join(clause)
 
 
+def _skip_sources():
+    """the verses the step skips, by the file that holds each: pins and Stan's override lines (a79, w205 and w208
+    import it)"""
+    return {"final-pins.json": set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"]),
+            "stan-overrides.json": set(json.loads((REPO / "5-machinery/scripts/stan-overrides.json").read_text(encoding="utf-8"))["verses"])}
+
+
 def _skip():
-    p = set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
-    return p | set(json.loads((REPO / "5-machinery/scripts/stan-overrides.json").read_text(encoding="utf-8"))["verses"])
+    return set().union(*_skip_sources().values())
 
 
 def _changes(folder):
     import seam_sim as S
-    skip = _skip()
+    skip = _skip_sources()
     would, doubt, errors = {}, [], []
     for key, lines, V, err in verses(folder):
         if err:
             errors.append((key, err))
             continue
-        if key in skip:
+        if skip_protected(key, skip):
             continue
         cuts, notes, starts = [], [], line_starts(lines)
         for o, sure, why, clause in sites(S, V):
@@ -104,10 +111,10 @@ def _changes(folder):
 def apply_folder(folder):
     os.chdir(REPO)
     from w218 import _verses
-    held = {x.split("#")[0].strip() for x in (REPO / "5-machinery/scripts/w211-held.txt").read_text(encoding="utf-8").splitlines()}
+    held = {"w211-held.txt": {x.split("#")[0].strip() for x in (REPO / "5-machinery/scripts/w211-held.txt").read_text(encoding="utf-8").splitlines()}}
     would, _doubt, errors = _changes(folder)
     assert not errors, errors[:3]
-    new_of = {k: v[1] for k, v in would.items() if k not in held}
+    new_of = {k: v[1] for k, v in would.items() if not skip_protected(k, held)}
     for f in sorted(Path(folder).glob("*.txt")):
         book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
         book = "words-of-mormon" if book == "wordsofmormon" else book
@@ -136,6 +143,7 @@ def main(out_path):
 
 
 if __name__ == "__main__":
+    take_protected_out()   # C4: takes '--protected-out <path>' off sys.argv before anything reads it
     if sys.argv[1] == "--apply-folder":
         print(f"break after a long opening when / after / if clause: {len(apply_folder(sys.argv[2]))} verses")
     else:

@@ -12,6 +12,7 @@ line; an odd last one stands alone if it has 4+ words, otherwise it makes a grou
 and so does any series without that signal."""
 import io, os, re, sys, json, contextlib
 from pathlib import Path
+from publish_steps import skip_protected, take_protected_out   # C4's skip writer (step provenance, group 3)
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "5-machinery/scripts"))
@@ -196,8 +197,8 @@ def apply_folder(folder):
     os.chdir(REPO)
     import bofm_generate as g
     import seam_sim as S
-    pins = set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])
-    held = {x.split("#")[0].strip() for x in HELD.read_text(encoding="utf-8").splitlines()}
+    pins = {"final-pins.json": set(json.loads((REPO / "data/text-files/v4-editorial/final-pins.json").read_text(encoding="utf-8"))["pins"])}
+    held = {HELD.name: {x.split("#")[0].strip() for x in HELD.read_text(encoding="utf-8").splitlines()}}
     done = []
     for f in sorted(Path(folder).glob("*.txt")):
         book = f.stem.split("-2020")[0].split("-", 1)[1].replace("_", "")
@@ -208,7 +209,7 @@ def apply_folder(folder):
         L, nl, spans = _verses(f)
         for cv, i, e in reversed(spans):
             key = f"{book} {cv}"
-            if key in pins or key in held:
+            if skip_protected(key, {**pins, **held}):
                 continue
             old = [x.strip() for x in L[i:e]]
             S.CURRENT_VERSE, S.CURRENT_BAND = key, "oral"
@@ -222,6 +223,7 @@ def apply_folder(folder):
 
 
 if __name__ == "__main__":
+    take_protected_out()   # C4: takes '--protected-out <path>' off sys.argv before anything reads it
     if sys.argv[1] == "--apply-folder":
         print(f"lists in twos applied to {len(apply_folder(sys.argv[2]))} verses")
     else:
