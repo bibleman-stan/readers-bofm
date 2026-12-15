@@ -46,9 +46,16 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   - Done: the record's header and C2's dirty guard (0fe5caa): build commit, v4-assembled tree hash, dry flag, the
     chain's read hashes; a real publish from a tree with v4-assembled modified or untracked is refused. Identity test
     publish 0 verses changed. Also 839b87f: a real publish refuses BOFM_R_* parse switches.
-  - Next: the record file itself (`data/provenance/step-provenance-{oral,silent}.json`, the header in it), the A7 read-back
-    of the kept seam_sim sets, the per-seam owners (A2 / A6 / A10, C6 / C7), the protections scan (A5 / C4), the tag table
-    (A3 / C8), the settle unit (C9), the commit-time rule 4p, and L1's staging assertion - each with its fixtures.
+  - Done: the record file (bb6b664): `data/provenance/step-provenance-{oral,silent}.json`, each writer's moved verses with
+    break sets before and after, replay-checked; written on a dry run with `--keep`, staged and checked (L1) in a real
+    publish. Then 96dfe34: the record is checked as a public file (no reason text; shape only), and pending retest draws
+    are withheld (count kept). Identity dry runs 0 verses changed. The first real publish commits `data/provenance/` too.
+  - Next: seam_sim's carrier for the A7 read-back. Departures sent to atu-method before code (W320's base layout as a
+    discarded trial; w319 / w322 / w174 as post-layout passes; the record's seam_sim section). Then the per-seam owners
+    (A2 / A6 / A10, C6 / C7), the protections scan (A5 / C4), the tag table (A3 / C8), the settle unit (C9), and the
+    commit-time rule 4p - each with its fixtures.
+  - Asked atu-method: does w304 cover the committed v5-pregold file? It holds each pending draw's pre-gold layout, which
+    was already true before this work.
   - TF 1.1 waits on the record.
 - **SEAM_W321** narrowed (a88 + w331 (a)) is built (9871e73, default off). Its test publish moves Alma 36:30 and Ether
   12:35 only. **a92** asks Stan to ship it.
