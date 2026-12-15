@@ -155,7 +155,7 @@ class Chain:
         self._link(label)
         self.closed = True
 
-    def record(self, hdr, band, withhold=frozenset(), seam=None):
+    def record(self, hdr, band, withhold=frozenset(), seam=None, settle=None):
         """the band's record (design v3 sec. 7, v5 A4 (b), v5.1 C1): the header; for each writer in order, the verses whose
         break set it changed, with the set before and after (offsets in al() units). Every replayed link must hold: the
         start sets with each writer's moves applied in order give the closed folder's sets (checked here, over every
@@ -171,10 +171,11 @@ class Chain:
                 else:
                     sets[k] = a
         assert sets == self.prev[0], "record: replay of the writers' entries does not give the closed folder"
-        seam = seam or {}
+        seam, settle = seam or {}, settle or {}
         return {"about": _ABOUT, "band": band, "header": hdr,
-                "withheld": len(({k for m in self.moves for k in m} | set(seam)) & set(withhold)),
+                "withheld": len(({k for m in self.moves for k in m} | set(seam) | set(settle)) & set(withhold)),
                 "seam": {k: c for k, c in sorted(seam.items()) if k not in withhold},
+                "settle": {k: r for k, r in sorted(settle.items()) if k not in withhold},
                 "writers": [{"writer": w, "verses": {k: [list(b) if b is not None else None, list(a) if a is not None
                                                          else None] for k, (b, a) in sorted(m.items())
                                                      if k not in withhold}}
@@ -217,6 +218,8 @@ def resolve(gaps):
     does - and within one depth the later entry wins. Call-level markers (offset None) are no seam's. {offset: entry}"""
     best = {}
     for g in gaps:
+        if g[4].startswith("weighed:"):     # A6: a stamp's marker on its call, no verdict
+            continue
         if g[0] is not None and (g[0] not in best or g[1] >= best[g[0]][1]):
             best[g[0]] = g
     return best
@@ -272,7 +275,8 @@ def check_carrier(seam):
             for o, g in res.items():
                 if g[4].startswith("taken") and o not in lay_add:
                     bad.setdefault("a taken verdict on a seam the layout left whole", []).append(f"{band} {k}")
-                if g[4] == "taken" and g[1] >= 1 and any(h[0] == o and h[1] < g[1] for h in c["gaps"]):
+                if g[4] == "taken" and g[1] >= 1 and any(h[0] == o and h[1] < g[1] and not h[4].startswith("weighed:")
+                                                         for h in c["gaps"]):
                     deep += 1
                 if g[4] == "whole:oc-min":
                     ocmin += 1
@@ -292,6 +296,73 @@ def check_carrier(seam):
             raise CarrierBroken(f"carrier: must-find from the run - {what}: none found")
     return {"verse_bands": n, "deep_taken": deep, "oc_min_seams": ocmin, "aside_close": aside, "split_drops": drops,
             "w320_from_base": w320b, "owners": dict(sorted(owners.items(), key=lambda x: -x[1]))}
+
+
+EVALUATORS = frozenset({"move_gen_breaks", "guard_veto", "_w84_apply", "_m107_site"})   # v5 A6
+SETTLE_TESTS = ("cap", "W102_SYL")
+FROM_KEPT = ("kept", "evaluator", "discarded")     # v5.1 C6's order
+
+
+def w17x_from_kept(stamps, calls, chain):
+    """A6 / C6: where a W17X_SEEN stamp came from, read through the layout it was evaluated on. `stamps` are its records
+    [verse, band, offset, cap, via, the break set of the layout an evaluator weighs or None, the split_line call
+    (offset, depth, a, b) or None]; `calls` the split_line calls the kept layout's carrier holds a weighed:w17x entry
+    for; `chain` the break sets of every layout on the kept layout's way from its input. kept > evaluator > discarded:
+    kept when one record's call is the kept layout's or its evaluator weighed a layout on the kept chain; else evaluator
+    when one was made by an evaluator (the function in via); else discarded. Returns (from_kept, via)"""
+    for x in stamps:
+        if (x[6] is not None and tuple(x[6]) in calls) or (x[5] is not None and x[5] in chain):
+            return "kept", x[4]
+    for x in stamps:
+        if x[4]:
+            return "evaluator", x[4]
+    return "discarded", None
+
+
+def _check_settle_rows(settle, withhold):
+    """the settle section by shape (A6): verse keys, none withheld; each row [round, offset, cap or None, the tests that
+    fired, from_kept, via] - every value a number or from a closed list, never a reason"""
+    isint = lambda x: isinstance(x, int) and not isinstance(x, bool)
+    for k, rows in settle.items():
+        assert _VKEY.fullmatch(k) and k not in withhold, "record: settle - a verse key, or a withheld verse"
+        assert isinstance(rows, list) and rows, "record: settle - a verse's rows"
+        for r in rows:
+            assert isinstance(r, list) and len(r) == 6 and isint(r[0]) and r[0] >= 0 and isint(r[1]) \
+                and (r[2] is None or isint(r[2])), "record: settle - a row's round, offset or cap"
+            assert isinstance(r[3], list) and r[3] and all(x in SETTLE_TESTS for x in r[3]) and len(set(r[3])) == len(r[3]), \
+                "record: settle - a row's tests"
+            assert r[4] in FROM_KEPT and (r[5] is None or r[5] in EVALUATORS) and (r[4] != "evaluator" or r[5]), \
+                "record: settle - a row's from_kept / via"
+
+
+class SettleBroken(Exception):
+    """the settle's select rows are malformed, or a must-find from the run is missing"""
+
+
+def check_settle(seam, must_find=True):
+    """A6 / C6 / C9 over provenance-seam.json's settle section: every select row carries offset, cap, test and from_kept
+    (by shape); C6's must-find from the run - a stamp of _m107_site's read as kept through the layout it weighed; and
+    C9's unit: verses, verse-band selects, offset rows, and the hash over the sorted (verse, band, offset) rows. The
+    counts are reported; the gate on them is set once the lenses have them (v5 A6). Raises SettleBroken"""
+    import json
+    st = seam.get("settle") or {}
+    verses, vb, rows = set(), 0, set()
+    for band in sorted(st):
+        try:
+            _check_settle_rows(st[band], frozenset())
+        except AssertionError as e:
+            raise SettleBroken(f"settle: {band} - {e}")
+        for k, rs in st[band].items():
+            vb += 1
+            verses.add(k)
+            rows.update((k, band, r[1]) for r in rs)
+    cls = (seam.get("header") or {}).get("w17x_class") or {}
+    if must_find and not cls.get("kept _m107_site"):
+        raise SettleBroken("settle: must-find from the run - a stamp of _m107_site's read as kept through the layout it "
+                           f"weighed (C6): none found (stamps read: {cls})")
+    h = hashlib.sha256(json.dumps(sorted(rows)).encode("utf-8")).hexdigest()
+    return {"verses": len(verses), "selects": vb, "rows": len(rows), "hash": h, "stamps": dict(sorted(cls.items())),
+            "from_kept": {fk: sum(1 for b in st.values() for rs in b.values() for r in rs if r[4] == fk) for fk in FROM_KEPT}}
 
 
 RECORD_DIR = "data/provenance"
@@ -317,7 +388,7 @@ SEAM_VERDICTS = frozenset({
     "shut:outer-content2", "scored", "scored:rel-end-demoted", "whole:pressure", "whole:depth", "whole:oc-min",
     "call:whole:pressure", "call:whole:depth", "call:no-seam", "call:review", "call:whole:threshold", "backtrack:w57d",
     "backtrack:outer-content-frame", "backtrack:aside-refused", "held:join-default", "held:a21-neg-ceiling",
-    "released:r5-ceiling", "retry:threshold", "taken", "taken:aside-close", "dropped:split-drops"})
+    "released:r5-ceiling", "retry:threshold", "taken", "taken:aside-close", "dropped:split-drops", "weighed:w17x"})
 KEY_NAMES = frozenset({"rank", "score", "balance", "offset", "w102:score-first", "frame-join-yield", "w124-v4-short-join",
                        "outer-lean", "outer-content-release"})
 _UNTAGGED = re.compile(r"untagged-bar:[0-9a-f]{12}")
@@ -386,8 +457,9 @@ def check_public(rec, withhold=frozenset(), ids=frozenset()):
     hashes, offsets, counts and the seam section's closed vocabulary and tag-table IDs only - never a reason from a pin,
     hold or override (some carry another witness's strings), nor a bar's reason text - and no withheld verse (a pending
     retest draw). Checked by shape, every key and value. Raises AssertionError."""
-    assert set(rec) == {"about", "band", "header", "withheld", "writers", "seam"}, f"record: keys {sorted(rec)}"
+    assert set(rec) == {"about", "band", "header", "withheld", "writers", "seam", "settle"}, f"record: keys {sorted(rec)}"
     _check_seam(rec["seam"], withhold, ids)
+    _check_settle_rows(rec["settle"], withhold)
     assert rec["about"] == _ABOUT and rec["band"] in ("oral", "silent"), "record: about / band"
     assert isinstance(rec["withheld"], int) and not isinstance(rec["withheld"], bool), "record: withheld is a count"
     h = rec["header"]
@@ -591,6 +663,54 @@ def _calibrate():
                 assert "and the words" not in str(x), str(x)
         assert public_seam({vk: dict(cb[vk], gaps=[[5, 0, 0, 10, "untagged-bar:0123456789ab"]])}, rows_,
                            {"0123456789ab"})[vk]["gaps"][0][4] == "untagged-bar:0123456789ab", "calibration: a known untagged hash"
+        # A6 / C6: a stamp's source, read through the layout it weighed - kept > evaluator > discarded
+        L0, L1 = frozenset({5}), frozenset({5, 9})
+        chain_, call_ = {frozenset(), L0}, (9, 1, 0, 20)
+        sl_ = [vk, "oral", 9, 12, None, None, call_]
+        assert w17x_from_kept([sl_], {call_}, chain_) == ("kept", None), "calibration: A6 - a kept split_line stamp"
+        assert w17x_from_kept([sl_], set(), chain_) == ("discarded", None), "calibration: A6 - a dropped split_line stamp"
+        assert w17x_from_kept([[vk, "oral", 9, 12, "_m107_site", L0, None]], set(), chain_) == ("kept", "_m107_site"), \
+            "calibration: A6 - an _m107_site stamp on the kept chain reads kept (the run's must-find, in shape)"
+        for fn_ in ("move_gen_breaks", "guard_veto", "_w84_apply"):     # planted: no stamps of theirs in the run (C6)
+            assert w17x_from_kept([[vk, "oral", 9, 12, fn_, L1, None]], set(), chain_) == ("evaluator", fn_), \
+                f"calibration: A6 - {fn_}'s stamp off the kept chain reads evaluator"
+        ev_ = [vk, "oral", 9, 12, "guard_veto", L1, None]
+        assert w17x_from_kept([ev_, sl_], {call_}, chain_) == ("kept", None), "calibration: C6 - kept before evaluator"
+        assert w17x_from_kept([sl_, ev_], set(), chain_) == ("evaluator", "guard_veto"), "calibration: C6 - evaluator before discarded"
+        # the weighed:w17x marker is no seam's verdict
+        assert resolve([[9, 1, 0, 20, "weighed:w17x"], [9, 0, 0, 20, "scored"]])[9][4] == "scored", \
+            "calibration: A6 - resolve must skip a weighed:w17x marker"
+        # the settle rows by shape (A6), and C9's unit
+        set_ = {vk: [[0, 9, 12, ["cap"], "kept", None], [1, 14, None, ["W102_SYL"], "evaluator", "guard_veto"]]}
+        _check_settle_rows(set_, frozenset())
+        bad = []
+        for name, plant in (("a reason as via", lambda s: s[vk][0].__setitem__(5, "held: and the words")),
+                            ("an unknown test", lambda s: s[vk][0].__setitem__(3, ["cap", "why"])),
+                            ("evaluator with no via", lambda s: s[vk][1].__setitem__(5, None)),
+                            ("a seventh field", lambda s: s[vk][0].append("x")),
+                            ("a withheld verse", None)):
+            s_ = copy.deepcopy(set_)
+            if plant is not None:
+                plant(s_)
+            try:
+                _check_settle_rows(s_, frozenset({vk}) if plant is None else frozenset())
+                bad.append(name)
+            except AssertionError:
+                pass
+        assert not bad, f"calibration: settle rows - must refuse {bad}"
+        sd_ = {"header": {"w17x_class": {"kept _m107_site": 1}}, "settle": {"oral": set_, "silent": {vk: set_[vk][:1]}}}
+        c9_ = check_settle(sd_)
+        assert (c9_["verses"], c9_["selects"], c9_["rows"]) == (1, 2, 3), f"calibration: C9 - the unit's counts ({c9_})"
+        sd2_ = copy.deepcopy(sd_)
+        sd2_["settle"]["oral"][vk].reverse()
+        assert check_settle(sd2_)["hash"] == c9_["hash"], "calibration: C9 - the hash is over the sorted rows"
+        sd2_["settle"]["oral"][vk][0][1] = 15
+        assert check_settle(sd2_)["hash"] != c9_["hash"], "calibration: C9 - a moved offset changes the hash"
+        try:
+            check_settle({"header": {"w17x_class": {"evaluator _m107_site": 3}}, "settle": {}})
+            raise AssertionError("calibration: C6 - a run with no kept _m107_site stamp must fail the must-find")
+        except SettleBroken:
+            pass
         # must-find: a write between w-c and w-d
         ch = Chain(d)
         ch.step("w-c", lambda: None)

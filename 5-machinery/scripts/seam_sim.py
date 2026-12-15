@@ -9194,7 +9194,7 @@ def score(v, a, o, b, tys, s, i):
         n172_ = len([x for x in v.toks(a, b) if x.upos != "PUNCT"])
         on172_ = (CURRENT_VERSE, CURRENT_BAND, o) not in W17X_VETO and (st172_[0] == 1 or n172_ <= W172_WORDS)
         if on172_:
-            W17X_SEEN.add((CURRENT_VERSE, CURRENT_BAND, o, None if st172_[0] == 1 else W172_WORDS))
+            _w17x_stamp(o, None if st172_[0] == 1 else W172_WORDS)
         W172_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", st172_[0], by[st172_[1]].form or "", n172_, "weighed" if on172_ else "heavy"))
         if on172_:
             sc -= W172_W
@@ -9207,7 +9207,7 @@ def score(v, a, o, b, tys, s, i):
         n171_ = w171_joined_words(st171_[1], st171_[2], by, kids, span)
         on171_ = (CURRENT_VERSE, CURRENT_BAND, o) not in W17X_VETO and n171_ <= W171_WORDS
         if on171_:
-            W17X_SEEN.add((CURRENT_VERSE, CURRENT_BAND, o, W171_WORDS))
+            _w17x_stamp(o, W171_WORDS)
         W171_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", st171_[0], by[st171_[1]].form or "", n171_, "weighed" if on171_ else "long"))
         if on171_:
             sc -= W171_W
@@ -10887,6 +10887,51 @@ def _tf_key(pa, why):
     return f"{pa}|{'+'.join(tys)}"
 
 
+# step provenance A6 / C6 / C9 (design v4 A6, v5 A6, v5.1 C6 / C9): each W17X_SEEN stamp as it is made - [verse, band,
+# offset, cap, via (the evaluator's name or None), the break set of the layout the evaluator weighs (or None), the
+# split_line call (offset, depth, a, b) it was made in (or None)] - and the settle's select rows of the kept layout per
+# verse-band. Read by nothing in the engine: they change no decision
+W17X_STAMPS = []
+_W17X_EVAL = []        # the evaluators a stamp is made under, innermost last: (name, break set of the layout it weighs)
+W17X_SELECTS = {}      # (verse, band) -> the settle's select rows: [round, offset, cap, tests, from_kept, via]
+W17X_CLASS = {}        # run counts over every stamp the settle read: "<from_kept> <via or split_line>" -> n (C6's must-find)
+
+
+def _w17x_stamp(o, cap):
+    """W17X_SEEN's one writer (A6): the stamp, and its record"""
+    W17X_SEEN.add((CURRENT_VERSE, CURRENT_BAND, o, cap))
+    fn_, lay_ = _W17X_EVAL[-1] if _W17X_EVAL else (None, None)
+    W17X_STAMPS.append([CURRENT_VERSE, CURRENT_BAND, o, cap, fn_, lay_, None])
+
+
+def _w17x_evaluator(name, layout_arg):
+    """v5 A6: a function that weighs a layout rather than builds one. The stamps made inside it carry its name and the
+    break set of the layout it weighs (its positional argument layout_arg)"""
+    def wrap(fn):
+        def inner(*args, **kw):
+            _W17X_EVAL.append((name, frozenset(_bset(args[layout_arg]))))
+            try:
+                return fn(*args, **kw)
+            finally:
+                _W17X_EVAL.pop()
+        inner.__name__, inner.__qualname__, inner.__doc__ = fn.__name__, fn.__qualname__, fn.__doc__
+        inner._w17x_eval = name
+        return inner
+    return wrap
+
+
+def _w17x_kept(lines, out):
+    """the kept layout's own weighing (A6 / C6): the split_line calls whose weighed:w17x entries its carrier holds, and the
+    break set of every layout on its way from the input (the layout an evaluator weighs is one of them, or was dropped)"""
+    calls = {tuple(g[:4]) for g in getattr(out, "gaps", ()) if g[4] == "weighed:w17x"}
+    S = set(_bset(lines))
+    chain = {frozenset(S)}
+    for st in getattr(out, "steps", ()):
+        S = set(st[2]) if st[1] == "replace" else (S - set(st[2])) | set(st[1])
+        chain.add(frozenset(S))
+    return calls, chain
+
+
 class Pieces(list):
     """split_line's return with its carrier (step provenance, design v3 sec. 2): .gaps, the entries
     (offset, depth, a, b, verdict[, detail]) of the calls that built it - a call-level marker has offset None. A seam's
@@ -10908,6 +10953,7 @@ def _oc_literal(v, x, y, depth):
 
 
 from provenance_tags import bar_verdict as _bar_verdict   # noqa: E402  (the tag only; untagged by hash - v5 A3)
+import provenance as _prov   # noqa: E402  (A6 / C6: a stamp's source, read through the layout it weighed)
 
 
 def split_line(v, a, b, band, depth=0, skip=frozenset()):
@@ -11034,7 +11080,13 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
                 frame_end = True    # w66 (1): a strong default - heavily penalized, not barred
         # (atu-method m98, 2026-12-02: a resumption break taken without its opening is tested like
         # any seam - licensed, guarded, scored; the blanket refusal that stood here is dropped)
+        n_st_ = len(W17X_STAMPS)
         sc, rank, why = score(v, a, o, b, tys, s, i)
+        mine_ = [x for x in W17X_STAMPS[n_st_:] if x[2] == o and x[6] is None]
+        for x_ in mine_:      # A6: the stamp names this call; the entry carries it with the layout (no verdict: resolve skips it)
+            x_[6] = (o, depth, a, b)
+        if mine_:
+            G_.append((o, depth, a, b, "weighed:w17x"))
         if sc is None:
             G_.append((o, depth, a, b, _bar_verdict(why)))
             continue
@@ -11380,6 +11432,7 @@ def _split_text_at(text, k):
     return text, ""
 
 
+@_w17x_evaluator("move_gen_breaks", 0)
 def move_gen_breaks(lines, sents):
     """w75 group A part 2 (atu-nlp-wiki's no-seam sort, group 3): a break the GENERATOR made where the engine opens
     no seam, but a licensed seam (offered, and not barred in the two-line window) lies within two words, moves
@@ -12808,6 +12861,7 @@ def _clause_ids(v, a, b):
     return out
 
 
+@_w17x_evaluator("guard_veto", 5)
 def guard_veto(lines, sents, k, o, out0, outj, revj, join_default=False, pair=False):
     """The displacement veto (design §3, revision 2, with the re-audit's fixes) for the join of the input break at o (before
     line k of `lines`): out0 / outj are the guard-off layout and the layout with this join alone. Returns (verdict, detail);
@@ -13050,16 +13104,27 @@ def _w17x_settle(lines, sents, band, res):
         for ln in out:
             starts.append(acc); acc += len(al(ln))
         new = set()
+        calls_, chain_ = _w17x_kept(lines, out)
+        rows_ = []
         for (cv, bd, o, cap) in list(W17X_SEEN):
             if cv != CURRENT_VERSE or bd != band or (cv, bd, o) in W17X_VETO:
                 continue
+            fk_, via_ = _prov.w17x_from_kept([x for x in W17X_STAMPS if (x[0], x[1], x[2], x[3]) == (cv, bd, o, cap)],
+                                             calls_, chain_)
+            ck_ = f"{fk_} {via_ or 'split_line'}"
+            W17X_CLASS[ck_] = W17X_CLASS.get(ck_, 0) + 1
             for k, ln in enumerate(out):
                 if starts[k] < o < starts[k] + len(al(ln)):
                     # the cap in words (marker not counted) AND the outer bound in syllables (35, W102_SYL): the engine's own
                     # syllable test is off in the shipped flags, so the final-line check carries it (FW-SIZE-OUTER)
-                    if (cap is not None and _w17x_words(ln) > cap) or line_syllables(_w17x_clean(ln)) > W102_SYL:
+                    t_cap_ = cap is not None and _w17x_words(ln) > cap
+                    t_syl_ = line_syllables(_w17x_clean(ln)) > W102_SYL
+                    if t_cap_ or t_syl_:
                         new.add((cv, bd, o))
+                        # A6: the select's row - offset, cap, the test that fired, and where its stamp came from (C6)
+                        rows_.append([_round, o, cap, (["cap"] if t_cap_ else []) + (["W102_SYL"] if t_syl_ else []), fk_, via_])
                     break
+        W17X_SELECTS.setdefault((CURRENT_VERSE, band), []).extend(sorted(rows_, key=str))
         if not new:
             return res
         # the layout after the last round is checked like every other; a verse that still holds a vetoable join then is a fault of
@@ -13067,6 +13132,7 @@ def _w17x_settle(lines, sents, band, res):
         assert _round < 4, f"W17X settle: {CURRENT_VERSE} ({band}) still has a weighed join past its cap after 4 re-layouts"
         W17X_VETO.update(new)
         W17X_SEEN.difference_update({e for e in W17X_SEEN if e[0] == CURRENT_VERSE and e[1] == band})
+        W17X_STAMPS[:] = [x for x in W17X_STAMPS if not (x[0] == CURRENT_VERSE and x[1] == band)]
         _SIM_DEPTH[0] += 1
         try:
             res = _simulate_body(lines, sents, band)
@@ -14004,6 +14070,8 @@ def simulate(lines, sents, band):
     if _SIM_DEPTH[0] == 0:
         W17X_SEEN.difference_update({e for e in W17X_SEEN if e[0] == CURRENT_VERSE and e[1] == band})
         W17X_VETO.difference_update({e for e in W17X_VETO if e[0] == CURRENT_VERSE and e[1] == band})
+        W17X_STAMPS[:] = [x for x in W17X_STAMPS if not (x[0] == CURRENT_VERSE and x[1] == band)]
+        W17X_SELECTS.pop((CURRENT_VERSE, band), None)    # A6: a laid-out-again verse keeps only its last layout's selects
     _SIM_DEPTH[0] += 1
     try:
         res = _simulate_body(lines, sents, band)
@@ -15875,7 +15943,7 @@ def _m107_site(by, kids, span, i, tys):
         if (st_ is not None and w171_joined_words(st_[1], st_[2], by, kids, span) <= W171_WORDS
                 and (CURRENT_VERSE, CURRENT_BAND, _M107_O[0]) not in W17X_VETO):
             if _M107_O[0] is not None:
-                W17X_SEEN.add((CURRENT_VERSE, CURRENT_BAND, _M107_O[0], W171_WORDS))
+                _w17x_stamp(_M107_O[0], W171_WORDS)
             W171_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", st_[0], by[st_[1]].form or "", 0, "m107 split not taken"))
             return False
     if CURRENT_VERSE in V2_HELD:
@@ -16013,6 +16081,7 @@ def _m107_walk(v, a, b, take):
             base = o
 
 
+@_w17x_evaluator("_m107_site", 1)
 def m107_split(v, out):
     """SEAM_M107_SPLIT: split each line at an m107 site inside it, where the seam is licensed and not barred."""
     res, acc = [], 0
@@ -16032,11 +16101,46 @@ def m107_split(v, out):
     return res
 
 
+def _calibrate_a6():
+    """A6 / C6 fixtures (m23), run before the main loop: the four evaluators are wrapped with their names; a stamp made under
+    an evaluator carries its name and the break set of the layout it weighs; r5_join_line's stamps leave no record
+    (planted: a stub walk that stamps - SEAM_R5_M107 is off, so the run cannot show it)"""
+    for fn_, name_ in ((move_gen_breaks, "move_gen_breaks"), (guard_veto, "guard_veto"), (_w84_apply, "_w84_apply"),
+                       (m107_split, "_m107_site")):
+        assert getattr(fn_, "_w17x_eval", None) == name_, f"calibration: A6 - {name_} is not wrapped as an evaluator"
+    cv0, n0, seen0, walk0 = CURRENT_VERSE, len(W17X_STAMPS), set(W17X_SEEN), _m107_walk
+    globals()["CURRENT_VERSE"] = "calibration 0:0"
+    try:
+        @_w17x_evaluator("guard_veto", 0)
+        def plant_(lay):
+            _w17x_stamp(7, 12)
+        plant_(["a b", "c d"])
+        st_ = W17X_STAMPS[-1]
+        assert st_[4] == "guard_veto" and st_[5] == frozenset(_bset(["a b", "c d"])) and not _W17X_EVAL, \
+            "calibration: A6 - a stamp made under an evaluator must carry its name and the layout it weighs"
+        _w17x_stamp(8, 12)
+        assert W17X_STAMPS[-1][4] is None and W17X_STAMPS[-1][5] is None, "calibration: A6 - a stamp outside any evaluator"
+        del W17X_STAMPS[n0:]
+        W17X_SEEN.clear(); W17X_SEEN.update(seen0)
+        globals()["_m107_walk"] = lambda v_, a_, b_, take_: (_w17x_stamp(a_ + 1, W171_WORDS), take_(a_ + 1, a_))
+        r5_join_line(None, (0, 10), 5)
+        assert len(W17X_STAMPS) == n0 and W17X_SEEN == seen0, \
+            "calibration: A6 must-not - r5_join_line's stamps must leave no record"
+    finally:
+        globals()["_m107_walk"] = walk0
+        globals()["CURRENT_VERSE"] = cv0
+        del W17X_STAMPS[n0:]
+        W17X_SEEN.clear(); W17X_SEEN.update(seen0)
+    print("calibration: A6 passed - four evaluators wrapped; an evaluator's stamp carries its name and layout; "
+          "r5_join_line's planted stamps leave no record", flush=True)
+
+
 def r5_join_line(v, piece, o):
     """SEAM_R5_M107: the line the purpose join at o makes once m107's pair cuts are applied to the held line `piece` - the
     part of piece between the nearest cuts on either side of o. Side-effect free: the logs and settle sets m107's walk writes
     (W17X_SEEN feeds _w17x_settle) are restored, so measuring never changes the layout it measures."""
     saved_ = (set(W17X_SEEN), set(W171_LOG), set(FRAME_WHOLE), _M107_O[0])
+    n_st_ = len(W17X_STAMPS)
     cuts_ = []
     try:
         _m107_walk(v, piece[0], piece[1], lambda oo, _b: cuts_.append(oo) is None)
@@ -16044,6 +16148,7 @@ def r5_join_line(v, piece, o):
         for s_, old_ in zip((W17X_SEEN, W171_LOG, FRAME_WHOLE), saved_[:3]):
             s_.clear(); s_.update(old_)
         _M107_O[0] = saved_[3]
+        del W17X_STAMPS[n_st_:]       # A6: and the stamps' records (v5 A6 must-not)
     return (max([piece[0]] + [c for c in cuts_ if c < o]), min([piece[1]] + [c for c in cuts_ if c > o]))
 
 
@@ -16171,6 +16276,7 @@ def w84_alike(v, out):
     return out
 
 
+@_w17x_evaluator("_w84_apply", 1)
 def _w84_apply(v, out, starts, total, seams, join, s_):
     """Join every member seam (no joined line past OUTER) or split at every member seam (each licensed, unbarred);
     (new lines, join) or None when it cannot be done."""
@@ -27330,6 +27436,8 @@ def main():
     import provenance
     prov_kept, prov_iter = {b: {} for b in BANDS}, 0
     prov_carrier, prov_lost = {b: {} for b in BANDS}, []
+    prov_settle = {b: {} for b in BANDS}
+    _calibrate_a6()
     for book in (BOOKS or g.BOOKFILE):
         pub, p = load(book)
         for band in BANDS:
@@ -27337,6 +27445,7 @@ def main():
             for cv, lines in pub.items():
                 globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{book} {cv[0]}:{cv[1]}"
                 out, added = simulate(lines, p.get(cv, []), band)
+                sel_ = [list(r_) for r_ in W17X_SELECTS.get((CURRENT_VERSE, band), ())]   # A6: before any later re-layout
                 bar_address_pair_review(lines, p.get(cv, []), band, out)   # SEAM_BAR_ADDRESS_FIX2 (T): a pair topic - review
                 noun_appos_review(lines, p.get(cv, []), band, out)        # SEAM_NOUN_APPOS: the w93 namely review
                 if W142:              # SEAM_W142: a review verb's object broken from its with-phrase - review (m41)
@@ -27366,6 +27475,8 @@ def main():
                                                "steps": out.steps}
                 else:
                     prov_lost.append((band, pk_))
+                if sel_:
+                    prov_settle[band][pk_] = sel_
                 st = stats[band]
                 st["lines_before"] += len(lines); st["lines_after"] += len(out)
                 st["words"] += sum(len(l.split()) for l in lines)
@@ -27381,9 +27492,10 @@ def main():
             (out_dir / band / g._published_target(book).name).write_text("\n".join(body) + "\n", encoding="utf-8")
         print(book, {b: len(changed[b]) for b in BANDS}, flush=True)
     (out_dir / "provenance-seam.json").write_text(json.dumps(
-        {"header": {"iterations": prov_iter, "carrier_lost": len(prov_lost)},
+        {"header": {"iterations": prov_iter, "carrier_lost": len(prov_lost), "w17x_class": dict(sorted(W17X_CLASS.items()))},
          "bands": {b: dict(sorted(prov_kept[b].items())) for b in BANDS},
-         "carrier": {b: dict(sorted(prov_carrier[b].items())) for b in BANDS}},
+         "carrier": {b: dict(sorted(prov_carrier[b].items())) for b in BANDS},
+         "settle": {b: dict(sorted(prov_settle[b].items())) for b in BANDS}},
         sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
     # canonical order (book order, then chapter, verse) whatever order the books ran in, so a reordered run is byte-identical
     # and list order can never read as a change (atu-method 2026-12-13, the double-baseline's reversed-order run)

@@ -392,6 +392,16 @@ def main():
               f"oc-min seams {cc_['oc_min_seams']:,}, aside closes {cc_['aside_close']}, split drops {cc_['split_drops']}, "
               f"w320 from its base layout {cc_['w320_from_base']}; final breaks by owner: "
               + ", ".join(f"{k} {v:,}" for k, v in cc_["owners"].items()))
+        # the settle's selects (A6 / C6 / C9): each row's offset, cap, test and where its stamp came from; C6's must-find from
+        # the run; C9's unit counted and hashed - reported, the gate on them set once the lenses have the counts (v5 A6)
+        try:
+            cs_ = provenance.check_settle(seam_)
+        except provenance.SettleBroken as e:
+            sys.exit(f"step provenance (the settle, A6): {e} - nothing written")
+        print(f"provenance settle (A6 / C9): {cs_['verses']} verses, {cs_['selects']} verse-band selects, {cs_['rows']} "
+              f"offset rows, hash {cs_['hash']}; rows by source: "
+              + ", ".join(f"{k} {v}" for k, v in cs_["from_kept"].items())
+              + "; stamps read: " + ", ".join(f"{k} {v:,}" for k, v in cs_["stamps"].items()))
         print("pinned:", ", ".join(_chained("apply_pins", apply_pins, oral)) or "none")
         # --release-holds <out> (dry run only): leave the switch-gate and UD-fold holds off and keep the result for comparison
         release = sys.argv[sys.argv.index("--release-holds") + 1] if "--release-holds" in sys.argv else None
@@ -516,8 +526,8 @@ def main():
                       for b_ in ("oral", "silent")}
         except provenance.UnmappedTag as e:
             sys.exit(f"step provenance (C8): {e} - nothing written")
-        recs_ = [_CHAIN[0].record(hd_, "oral", draws_, seams_["oral"]),
-                 silent_chain.record(hd_, "silent", draws_, seams_["silent"])]
+        recs_ = [_CHAIN[0].record(hd_, "oral", draws_, seams_["oral"], seam_["settle"]["oral"]),
+                 silent_chain.record(hd_, "silent", draws_, seams_["silent"], seam_["settle"]["silent"])]
         print(f"provenance record: {len(draws_)} pending retest draws withheld; verses dropped: "
               + ", ".join(f"{r['band']} {r['withheld']}" for r in recs_))
         rec_paths = provenance.write_records(recs_, rec_dir, draws_, {r_["id"] for r_ in rows_.values() if r_.get("id")})
