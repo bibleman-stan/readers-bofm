@@ -96,7 +96,7 @@
 14	people	people	NOUN	_	_	17	nsubj:pass	_	_
 15	were	be	AUX	_	_	17	aux:pass	_	_
 16	all	all	ADV	_	_	17	advmod	_	_
-17	converted	convert	VERB	_	_	3	parataxis	_	_
+17	converted	convert	VERB	_	_	5	ccomp	_	_
 18	unto	unto	ADP	_	_	20	case	_	_
 19	the	the	DET	_	_	20	det	_	_
 20	Lord	Lord	PROPN	_	_	17	obl	_	_
@@ -1681,7 +1681,7 @@
 21	year	year	NOUN	_	_	24	obl	_	_
 22	,	,	PUNCT	_	_	21	punct	_	_
 23	there	there	PRON	_	_	24	expl	_	_
-24	was	be	VERB	_	_	4	parataxis	_	_
+24	was	be	VERB	_	_	6	ccomp	_	_
 25	a	a	DET	_	_	27	det	_	_
 26	great	great	ADJ	_	_	27	amod	_	_
 27	division	division	NOUN	_	_	24	nsubj	_	_

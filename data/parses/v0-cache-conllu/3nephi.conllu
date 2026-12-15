@@ -2350,7 +2350,7 @@
 22	of	of	ADP	_	_	23	case	_	_
 23	Nephi	Nephi	PROPN	_	_	21	nmod	_	_
 24	did	do	AUX	_	_	25	aux	_	_
-25	continue	continue	VERB	_	_	3	parataxis	_	_
+25	continue	continue	VERB	_	_	5	ccomp	_	_
 26	and	and	CCONJ	_	_	28	cc	_	_
 27	did	do	AUX	_	_	28	aux	_	_
 28	become	become	VERB	_	_	25	conj	_	_
@@ -3166,7 +3166,7 @@
 12	he	he	PRON	_	_	15	nsubj	_	_
 13	was	be	AUX	_	_	15	cop	_	_
 14	exceedingly	exceedingly	ADV	_	_	15	advmod	_	_
-15	astonished	astonished	ADJ	_	_	4	parataxis	_	_
+15	astonished	astonished	ADJ	_	_	6	ccomp	_	_
 16	,	,	PUNCT	_	_	20	punct	_	_
 17	because	because	ADP	_	_	20	case	_	_
 18	of	of	ADP	_	_	17	fixed	_	_
@@ -3795,7 +3795,7 @@
 21	of	of	ADP	_	_	22	case	_	_
 22	Lachoneus	Lachoneus	PROPN	_	_	20	nmod	_	_
 23	had	have	AUX	_	_	24	aux	_	_
-24	gone	go	VERB	_	_	3	parataxis	_	_
+24	gone	go	VERB	_	_	5	ccomp	_	_
 25	forth	forth	ADV	_	_	24	advmod	_	_
 26	throughout	throughout	ADP	_	_	29	case	_	_
 27	all	all	DET	_	_	29	det:predet	_	_
@@ -9910,7 +9910,7 @@
 27	third	third	ADJ	_	_	25	conj	_	_
 28	year	year	NOUN	_	_	30	nsubj	_	_
 29	had	have	AUX	_	_	30	aux	_	_
-30	passed	pass	VERB	_	_	4	parataxis	_	_
+30	passed	pass	VERB	_	_	6	ccomp	_	_
 31	away	away	ADV	_	_	30	advmod	_	_
 32	;	;	PUNCT	_	_	4	punct	_	_
 
@@ -10016,7 +10016,7 @@
 24	month	month	NOUN	_	_	21	nmod	_	_
 25	,	,	PUNCT	_	_	21	punct	_	_
 26	there	there	PRON	_	_	27	expl	_	_
-27	arose	arise	VERB	_	_	3	parataxis	_	_
+27	arose	arise	VERB	_	_	5	ccomp	_	_
 28	a	a	DET	_	_	30	det	_	_
 29	great	great	ADJ	_	_	30	amod	_	_
 30	storm	storm	NOUN	_	_	27	nsubj	_	_
@@ -32693,7 +32693,7 @@
 11	words	word	NOUN	_	_	9	obj	_	_
 12	,	,	PUNCT	_	_	14	punct	_	_
 13	he	he	PRON	_	_	14	nsubj	_	_
-14	spake	speak	VERB	_	_	3	parataxis	_	_
+14	spake	speak	VERB	_	_	5	ccomp	_	_
 15	unto	unto	ADP	_	_	17	case	_	_
 16	his	his	PRON	_	_	17	nmod:poss	_	_
 17	disciples	disciple	NOUN	_	_	14	obl	_	_

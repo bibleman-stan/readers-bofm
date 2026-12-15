@@ -1224,7 +1224,8 @@ def _repair_formula_content(sent):
     and K (2 Ne 28:3, 3 Ne 7:14: the formula's content is that clause) and not an inverted speech tag (a verb of the
     _VERBA_DICENDI class whose non-expletive subject follows it: "it shall come to pass, saith the Father, that ...",
     3 Ne 20:20). Repair: K -> ccomp of 'pass'. Frames before K (when / after / as clauses, time phrases) keep their heads.
-    Default off: on with BOFM_R_PASS=1. Returns the number of clauses re-hung."""
+    Folded into the parse cache (ledger step pass-fold-2026-12-15, 5-machinery/parse/fold_pass.py); it no longer runs at
+    load time and stays here for its calibration and the fold's replay. Returns the number of clauses re-hung."""
     by = {}
     for t in sent:
         i = _i(t.id)
@@ -1274,19 +1275,24 @@ def _repair_formula_content(sent):
 def calibrate_pass(parse_book, repair_fn=None):
     """BOFM-R-PASS's calibration (m23), on copies of live sentences on no pin / hold / override / Stan-override list and
     outside the gold-study chapters (atu-method's anchors 1 Ne 1:6 and 1 Ne 8:9 are gold, so they are not used here).
-    must-find: Alma 30:6 "in the latter end of the seventeenth year, there came a man" ('came'), 1 Ne 11:9 "after I had
-    seen the tree, I said unto the Spirit" ('said'), Mormon 2:1 "in that same year there began to be a war" ('began'):
-    each becomes a ccomp of 'pass'. must-not: 1 Ne 11:14 "it came to pass that I saw" and Alma 55:14 "it came to pass
-    they did drink" (already ccomp of 'pass'), 3 Ne 20:20 "it shall come to pass, saith the Father, that" (a speech
+    The repair is folded into the parse cache (ledger step pass-fold-2026-12-15, 5-machinery/parse/fold_pass.py) and
+    no longer runs at load time, so this reads the folded cache.
+    must-find, live: Alma 30:6 "in the latter end of the seventeenth year, there came a man" ('came'), 1 Ne 11:9 "after
+    I had seen the tree, I said unto the Spirit" ('said'), Mormon 2:1 "in that same year there began to be a war"
+    ('began') are ccomp of 'pass' in the loaded parse, and the repair changes nothing there. must-find, planted: with
+    the clause set back to its pre-fold value (parataxis of 'came', the ledger's old), the repair restores it, and a
+    repair that does nothing does not. must-not: 1 Ne 11:14 "it came to pass that I saw" and Alma 55:14 "it came to
+    pass they did drink" (already ccomp of 'pass'), 3 Ne 20:20 "it shall come to pass, saith the Father, that" (a speech
     tag), 2 Ne 28:3 (a that-clause between the formula and the parataxis), Alma 24:17 (BOFM-R-FTHAT's shape: 'pass'
-    has its ccomp) are left exactly as they are. A repair that does nothing must fail the must-finds; a variant without
-    the speech-tag test must fire at 3 Ne 20:20, and one without the that-between test at 2 Ne 28:3. A planted absolute
-    participle clause beside the formula (1 Ne 1:4's shape; that verse is gold, so the sentence is built, not read) must
-    keep its head, and a variant without the participle test must fire on it. With BOFM_R_PASS
-    on, parse_book's own result must already show the rehang. Returns the number of checks."""
+    has its ccomp) are left exactly as they are; a variant without the speech-tag test must fire at 3 Ne 20:20, and
+    one without the that-between test at 2 Ne 28:3. A planted absolute participle clause beside the formula (1 Ne
+    1:4's shape; that verse is gold, so the sentence is built, not read) must keep its head, and a variant without the
+    participle test must fire on it. must-not the overlay protects (atu-method 2026-12-15): 2 Ne 13:24, 2 Ne 17:22,
+    2 Ne 17:23, Alma 4:5, Hel 2:1 - audited tokens a lever-2 review kept at parataxis: the repair DOES fire on them,
+    and the loaded parse must keep their audited parataxis. If a later audit change drops one, this fails, so the
+    repair's reach there never shows silently. Returns the number of checks."""
     import copy, inspect, textwrap
     fn = repair_fn or _repair_formula_content
-    on = _os.environ.get("BOFM_R_PASS", "") not in ("0", "")
 
     def snap(sents):
         return [[(t.head, t.deprel) for t in s] for s in sents]
@@ -1302,16 +1308,32 @@ def calibrate_pass(parse_book, repair_fn=None):
     n = 0
     for bk, cv, form in (("alma", (30, 6), "came"), ("1nephi", (11, 9), "said"), ("mormon", (2, 1), "began")):
         live = parse_book(bk).get(cv, [])
-        if on:
-            assert on_pass(live, form), f"calibration: BOFM-R-PASS - {bk} {cv}: the loaded parse lost the rehang (audited overlay?)"
-            n += 1
-            continue
+        assert on_pass(live, form), f"calibration: BOFM-R-PASS - {bk} {cv} '{form}' is not ccomp of 'pass' in the folded cache"
+        cp = copy.deepcopy(live)
+        assert sum(fn(s) for s in cp) == 0 and snap(cp) == snap(live), \
+            f"calibration: BOFM-R-PASS - {bk} {cv}: the folded cache must already carry the rehang"
+        n += 2
         for f, tag in ((fn, "the repair"), ((lambda s: 0), "a repair that does nothing")):
             cp = copy.deepcopy(live)
             for s in cp:
+                by = {int(t.id): t for t in s}
+                for t in s:
+                    if t.form == form and t.deprel == "ccomp" and (by[int(t.head)].form or "").lower() == "pass":
+                        t.head, t.deprel = by[int(t.head)].head, "parataxis"     # back on 'came', the pre-fold value
                 f(s)
             assert on_pass(cp, form) == (tag == "the repair"), f"calibration: BOFM-R-PASS - {bk} {cv} '{form}' under {tag}"
             n += 1
+    for bk, cv in (("2nephi", (13, 24)), ("2nephi", (17, 22)), ("2nephi", (17, 23)), ("alma", (4, 5)), ("helaman", (2, 1))):
+        live = parse_book(bk).get(cv, [])
+        cp = copy.deepcopy(live)
+        assert sum(fn(s) for s in cp) >= 1, f"calibration: BOFM-R-PASS - {bk} {cv}: the protected site no longer fires"
+        moved = [(sn, pos) for sn, (a, b) in enumerate(zip(live, cp)) for pos, (x, y) in enumerate(zip(a, b))
+                 if (x.head, x.deprel) != (y.head, y.deprel)]
+        toks = [live[sn][pos] for sn, pos in moved]
+        assert toks and all(getattr(t, "audited", False) and t.deprel == "parataxis" for t in toks), \
+            f"calibration: BOFM-R-PASS - {bk} {cv}: the audit no longer keeps the clause at parataxis " \
+            f"({[(t.form, t.deprel, getattr(t, 'audited', False)) for t in toks]})"
+        n += 2
     for bk, cv in (("1nephi", (11, 14)), ("alma", (55, 14)), ("3nephi", (20, 20)), ("2nephi", (28, 3)), ("alma", (24, 17))):
         live = parse_book(bk).get(cv, [])
         cp = copy.deepcopy(live)
@@ -1377,9 +1399,7 @@ def repair(parsed):
             if _os.environ.get("BOFM_R_FTHAT", "") not in ("0", ""):
                 counts["BOFM-R-FTHAT"] = counts.get("BOFM-R-FTHAT", 0) + _repair_formula_that(sent)
             # BOFM-R-CLEFT is folded into the cache (cleft-fold-2026-12-15) and does not run here
-            # default off (atu-method 2026-12-15, lever-2 class (iii)): on with BOFM_R_PASS=1 until lenses, m115 and Stan
-            if _os.environ.get("BOFM_R_PASS", "") not in ("0", ""):
-                counts["BOFM-R-PASS"] = counts.get("BOFM-R-PASS", 0) + _repair_formula_content(sent)
+            # BOFM-R-PASS is folded into the cache (pass-fold-2026-12-15) and does not run here
     return counts
 
 

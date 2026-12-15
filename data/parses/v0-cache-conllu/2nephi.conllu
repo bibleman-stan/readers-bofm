@@ -19738,7 +19738,7 @@
 11	a	a	DET	_	_	12	det	_	_
 12	man	man	NOUN	_	_	14	nsubj	_	_
 13	shall	shall	AUX	_	_	14	aux	_	_
-14	nourish	nourish	VERB	_	_	4	parataxis	_	_
+14	nourish	nourish	VERB	_	_	6	ccomp	_	_
 15	a	a	DET	_	_	17	det	_	_
 16	young	young	ADJ	_	_	17	amod	_	_
 17	cow	cow	NOUN	_	_	14	obj	_	_

@@ -1116,7 +1116,7 @@
 10	Mosiah	Mosiah	PROPN	_	_	8	nmod	_	_
 11	,	,	PUNCT	_	_	13	punct	_	_
 12	there	there	PRON	_	_	13	expl	_	_
-13	was	be	VERB	_	_	3	parataxis	_	_
+13	was	be	VERB	_	_	5	ccomp	_	_
 14	a	a	DET	_	_	16	det	_	_
 15	large	large	ADJ	_	_	16	amod	_	_
 16	stone	stone	NOUN	_	_	13	nsubj	_	_
