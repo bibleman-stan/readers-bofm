@@ -86,6 +86,10 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     private (`bom-reader-private/reviews/step-provenance-record-2026-12-14/protections-c4-writers-g2/prot_e2e_reads2.py`):
     the gold wall keeps the gold file's name out of the scan itself.
   - Next after the writers: the commit-time rule 4p. It goes in gold_wall.py, so it waits on Stan's a96.
+  - The committed record (data/provenance, about 8.4 MB, both bands): atu-method cleared its size and public placement
+    (2026-12-15) on one condition. After the first two full publishes that carry it, report the repo's packed growth per
+    publish (`git count-objects -vH` before and after). Over about 1 MB packed per publish: write it only when it changes,
+    or gzipped.
   - atu-method answered (2026-12-15): w304 does not cover the committed v5-pregold file; the record's withhold stays.
   - TF 1.1 waits on the record.
 - **SEAM_W321** narrowed (a88 + w331 (a)) is built (9871e73, default off). Its test publish moves Alma 36:30 and Ether
