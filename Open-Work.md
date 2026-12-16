@@ -86,8 +86,14 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
 - **Shipped 2026-12-16** (details in each commit): SEAM_PAIR_UNDER_SPLIT + SEAM_W338 + SEAM_W341 (7159eb4, Alma 24:27
   only); SEAM_W339 (w339 + w340 (a)) with SEAM_W173 and SEAM_W144 riding along at reach 0, and review-released.json
   (795398d; 11 pre-gold verses, Omni 1:6 and Alma 43:46 released through it). What these ships left owed:
-  - Alma 43:47 stays on w254-held: with W339 its lines also gain an unlensed break before "to defend themselves" (the
-    purpose-to class). Release it when SEAM_PURPOSE_TO_JOIN ships, or when atu-method lenses those lines.
+  - SEAM_PURPOSE_TO_JOIN shipped (d6d4cdd; Alma 4:17, Hel 1:28). Alma 43:47 is released: it comes off w254-held and
+    gets a review-released.json row (the hold_drift-time lines). Its page lines change only W339's "that:"; atu-method
+    passed them. The engine-layer findings stay open: the series line past the bound (W265, parked) and the input
+    break before "even unto bloodshed" (UNLICENSED_INPUT_BREAK). The ruled steps repair both on the page. Probe:
+    private reviews/m204-holds-2026-12-16/probe_alma_43_47.*.
+  - m204 lists rebuilt on d6d4cdd: private reviews/m204-holds-2026-12-16/rebuild-d6d4cdd/ (00-summary.json; 01-08 per
+    static file; 09-engine-review.json, the engine-review route; past_bound tags mark W265 candidates, atu-method's ask).
+    Lensing resumes from these lists in atu-method's order.
   - W339's known latent limits (atu-method, not must-nots): Mosiah 12:11, Alma 5:23, Alma 31:29 read as quotations
     (reporter named only in an earlier verse); no "that" break, so no line moves. Any layout change that moves one goes
     to the lens. w340 (a)'s word-for-word citations with no person shift stay unbuilt (no such site breaks today).
@@ -97,7 +103,8 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   - SEAM_W341's expected mover, 3 Ne 5:10, is switch-gate held, which is why W341 moved nothing on the published edition.
     It goes to the rebuilt m204 switch-gate batches. (The trailing-PP W130 rows list it too.)
   - review-released.json is also the route for the engine-review holds in m204 (held-lines.json's "engine review
-    (w102 (2))" reason): put those verses in the rebuilt lists; lensed survivors get rows.
+    (w102 (2))" reason): done, as 09-engine-review.json in the rebuilt lists; lensed survivors get rows. A row stores
+    "engine_prehold" (what hold_drift compares), and the lens reads "released" (the page, after the ruled steps).
 - **SEAM_SUBJ_TITLE: CLEARED TO SHIP** (atu-method, both lenses, 0 rejects; checks on Alma 24:7 and Hel 14:1 clean).
   Reach 12 verses. Patch: private reviews/horde-2026-12-16/subject-title-cut/subj-title.patch (built on 3b122cf; merge
   onto HEAD). Its NP bar acts at any length, possessive titles included (FW-SEAM-SC, FW-SIZE-OUTER). 1 Ne 21:26's
