@@ -67,6 +67,17 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     - 28 verb-to-object seams typed S-a (16 "bring to pass", 6 "made known unto").
   - The calibration break it names (calibrate_fj_kind_were_it_not on Jacob 2:22) is the one fixed in wt-a94:
     _v5_verse reads v5 with the w319 step undone, from the committed record.
+- **Trailing PP whose noun holds a relative clause, cut from its verb** (atu-nlp-wiki bf15849, checked by atu-method
+  2026-12-16). 3 Ne 5:10 (v5-pregold, no hold, no pin) breaks "according to the record of Nephi, which was engraven /
+  on the plates which were called the plates of Nephi." Joined, the line is 19 words, below the bound. w130 + w148 (a):
+  "a trailing phrase predicates nothing even when a relative or content clause sits inside its noun"; "the phrase's head
+  decides". Sweep the shape with a calibrated detector: a trailing adjunct PP after its verb, a relative inside its
+  noun, the joined line below the bound, and the engine breaking before the PP. Must-find 3 Ne 5:10; must-nots a PP
+  that heads a clause, and a case past the bound. The reach goes to atu-method for its lens.
+- **w339 heads-up (in the wiki's audit; build nothing yet):** "that:" before a quotation opens the quote line, outside
+  word-for-word KJV citations (a33 / a52), as in Stan's gold at 1 Ne 3:15 and 4:14. If the audit passes: 14 pregold
+  frame-line sites get a default-off build, a reach, and both lenses (1 Ne 4:14, 17:14; 2 Ne 1:20, 4:4, 5:20; Jarom 1:9;
+  Omni 1:6; Mosiah 4:24; Alma 9:13 x2, 10:21, 43:46, 43:47; Hel 11:14). Wait for atu-method's go.
 - **m204 (b), the held-verse release campaign** (Stan in atu-method's session: "m204 - spend the tokens, release the
   verses"; atu-method 49bf7f6). Build one release list per hold file (UD-fold file first, then the switch gate): a dry
   publish with that file's holds released, against v5-published. Per verse: ref, hold file, reason, current lines,
