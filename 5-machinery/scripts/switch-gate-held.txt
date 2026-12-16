@@ -752,6 +752,8 @@ mosiah 3:4
 helaman 10:9
 helaman 12:14
 helaman 12:16
+# helaman 12:17: closing dash would open a line (the 1 Ne 21:5 closing-dash class); held until that build ships (atu-method 2026-12-16, SEAM_DIRECT_SPEECH reach)
+helaman 12:17
 helaman 12:20
 helaman 12:21
 2nephi 26:15

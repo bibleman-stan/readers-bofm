@@ -8668,6 +8668,217 @@ def frame_join_site(i, by, kids, span):
     return best[:3] if best else None
 
 
+# SEAM_DIRECT_SPEECH (default off; m204 wave 2 class 12 with wave 1 class 6 and wave 3's "and said" quotes, atu-method's
+# lenses on the held verses, 2026-12-16). m33 / FW-ADDRESS: "a quotation with its own speaker starts a new line"; "A longer
+# quotation still starts its own line (m33)"; FW-QUOTE: the quoted words have their own speaker, "shown by person, address,
+# mood (imperative, jussive, vocative, interrogative: w115 (a)) ... never by a first- or second-person form that belongs to
+# the frame speaker himself"; FW-PUNCT: no mark decides it. The engine joined such a quote to its frame two ways (observed,
+# probe_ds.py): (a) SEAM_FRAME_JOIN's frame_input_join closes every input break INSIDE a fronted frame, and a quote after a
+# conditional speech frame is inside it (the parse hangs the quote on the frame's "say" as ccomp), so "if ye shall say unto
+# this mountain, / Be thou cast down and become smooth," was joined (Hel 10:9, 12:14, 12:16, 12:20, 12:21); the frame's join
+# site after the quote then ran the quote's line into the main clause ("... smooth, it shall be done"), the frame split and
+# its tail run on (SEAM_VETO_FRAME's defect, §2.1); (b) the input itself holds a frame and its quote on one line ("and
+# said: Behold, here is the king of the Lamanites", Mosiah 20:13) and the layout never splits a line below its band's span.
+# The test (_ds_quote, tree only, no punctuation, no list): a verb of saying (SPEECH_VERBS) leading its words - not a
+# postposed tag, a relative or participial frame, a passive, or a first-person performative ("I say unto you", w115 (a)'s
+# own class, FW-PERFORMATIVE) - whose clausal object opens at the break with no complementizer (that / whether / if / to:
+# indirect content, a42 / a95, stays) and whose slot is not already filled before it; and one sign of an own speaker in
+# the quoted words: (i) an imperative - Mood=Imp, or the clause opening bare on its verb (form = lemma) or on "be", with no
+# subject, auxiliary or subordinator before it and any subject a second person after it ("Be thou cast down"); (ii) a
+# second person (thou / thee / ye / you ...) where neither the frame's subject nor anything else in the frame is one (the
+# frame's own addressee "unto you" makes the person the frame's: FW-QUOTE's exclusion); (iii) a vocative. A first person
+# is no sign (it may be the reporter's: Alma 21:6), nor is behold / O alone (direct_quote's (5)); and a first person in the
+# quote of the frame speaker's own number voids (i) and (ii) (a42 / FW-QUOTE: no deictic shift; "if he say unto us, go down
+# unto our brethren" binds - see _ds_quote).
+# Arm (a): frame_input_join keeps an input break before such a quote inside a fronted frame, and does not join that frame
+# to its clause (the join cannot make one line of the frame, only run its quote into the clause). Arm (b), the input pass
+# ds_split: in an input line holding the frame and three words or more of the quote, the break is taken before the quote
+# when the frame's side has three words or more (FW-RBAR-FLOOR); when the frame is only "and said" (two words or fewer,
+# its verb a conjunct whose head or an earlier conjunct of the same head stands on the line before), the frame goes up to
+# that line and the quote opens the next (the held
+# layout: "and brought him before Limhi, and said: / Behold, here is the king ..."). Reported speech is untouched.
+DIRECT_SPEECH = os.environ.get("SEAM_DIRECT_SPEECH", "0") == "1"
+DIRECT_SPEECH_LOG = set()   # (verse, "frame … / quote …", sign, arm): every site the switch kept or took a break at
+
+
+def _ds_quote(verb, b0, by, kids):
+    """SEAM_DIRECT_SPEECH's test: (quote root, sign) when speech verb `verb` leads a direct quotation that opens at token
+    id b0 and shows its own speaker by the tree (see above); None otherwise. Never reads punctuation."""
+    r_ = lambda k: (by[k].deprel or "").split(":")[0]
+    f_ = lambda k: (by[k].form or "").lower()
+    if verb is None or not verb.id or not str(verb.id).isdigit() or verb.upos != "VERB" \
+            or (verb.lemma or "").lower() not in SPEECH_VERBS:
+        return None
+    vid = int(verb.id)
+    if by.get(vid) is not verb or b0 <= vid or b0 not in by:
+        return None
+    if (verb.deprel or "").startswith("acl"):
+        return None                         # a relative / participial frame (direct_quote (2)): not reached
+    vk = [k for k in kids.get(vid, []) if k in by]
+    subj = [k for k in vk if (by[k].deprel or "").startswith("nsubj")]
+    if subj and subj[0] > vid and not _leading_frame(verb, by, kids):
+        return None                         # a postposed tag ("saith the Lord", direct_quote (8)): a34's
+    if any((by[k].deprel or "").endswith(":pass") for k in vk) and any(
+            r_(k) == "aux" and (by[k].lemma or "").lower() == "be" for k in vk):
+        return None                         # a passive frame names no speaker (direct_quote (13))
+    sform = f_(subj[0]) if subj else ""
+    if _performative_frame(verb, sform):
+        return None                         # "I say unto you": FW-PERFORMATIVE's class (w115 (a)), not this one
+    Q = None
+    for k in vk:
+        # the quotation is a clause the frame governs as ccomp or parataxis (direct_quote (9)): a predicate of its own - a
+        # verb, or a verbless clause with its subject or copula ("here is the king"); a noun object ("declare / the word",
+        # "commanded / you") is no quotation
+        if k > vid and r_(k) in ("ccomp", "parataxis") and (by[k].upos in ("VERB", "AUX") or any(
+                r_(c) in ("nsubj", "cop", "expl") for c in kids.get(k, []) if c in by)):
+            w_ = [j for j in _sub_ids(k, kids) if j in by and by[j].upos != "PUNCT"]
+            if w_ and min(w_) == b0:
+                Q = k
+                break
+    if Q is None:
+        return None
+    span = _sub_ids(Q, kids)
+    if any(r_(j) == "mark" for j in kids.get(Q, []) if j in by) or (r_(b0) == "mark" and f_(b0) in (
+            "that", "whether", "if", "to")):
+        return None                         # a subordinator: the frame's content, reported (a42, a95's join)
+    for k in vk:
+        if k < b0 and k not in span and (r_(k) in ("ccomp", "csubj") or (r_(k) == "obj" and by[k].upos in ("NOUN", "PROPN"))):
+            return None                     # the frame's slot is filled before the break (direct_quote (11))
+    frame = {vid}
+    for k in vk:
+        if k not in span:
+            frame |= _sub_ids(k, kids)
+    frame_second = sform in _SECOND or any(j in by and f_(j) in _SECOND for j in frame)
+    q = by[Q]
+    # the clause proper: its first word past an opening address or interjection hung on the quote root
+    skip = set()
+    for c in kids.get(Q, []):
+        if c in by and c < Q and (r_(c) in ("vocative", "discourse") or by[c].upos == "INTJ"):
+            skip |= _sub_ids(c, kids)
+    w0 = min((j for j in span if j in by and by[j].upos != "PUNCT" and j not in skip), default=None)
+    # a42 / FW-QUOTE: "Quote status is not sufficient by itself; it counts when a deictic shift shows it." The frame's
+    # speaker is the first person the frame's clause is addressed from: a first-person pronoun among the frame verb's own
+    # dependents outside the quote, other than its subject ("if he say unto us": the reporter is one of "us"); where the
+    # frame's subject is itself the first person ("I said unto them"), the reporter is the quote's own speaker and there is
+    # no such point. When the quote carries a first person of that speaker's number ("go down unto our brethren"), the
+    # person has not shifted - the words are the reporter's - and an imperative or second-person form is no sign; a
+    # vocative still is. Person and number are read from the engine's closed pronoun class _FIRST (the live parse carries
+    # no PronType / Person / Number: PARSE_CACHE_DROPS_FEATURES), split by number.
+    if not (subj and f_(subj[0]) in _FIRST):
+        subj_ids = _sub_ids(subj[0], kids) if subj else set()
+        fs_num = {_FIRST_NUM[f_(j)] for j in frame if j in by and j not in subj_ids and f_(j) in _FIRST_NUM}
+        if fs_num & {_FIRST_NUM[f_(j)] for j in span if j in by and f_(j) in _FIRST_NUM}:
+            return (Q, "vocative") if any(j in by and r_(j) == "vocative" for j in span) else None
+    if "Mood=Imp" in (getattr(q, "feats", "") or ""):
+        return Q, "imperative (Mood=Imp)"
+    if w0 is not None:
+        qk = [c for c in kids.get(Q, []) if c in by]
+        bare_verb = w0 == Q and q.upos == "VERB" and f_(Q) == (q.lemma or "").lower() and f_(Q) not in ("o", "behold", "lo") \
+            and not any(r_(c) == "aux" for c in qk)
+        bare_be = w0 != Q and w0 in qk and r_(w0) in ("aux", "cop") and f_(w0) == "be" and (by[w0].lemma or "").lower() == "be" \
+            and not any(r_(c) == "aux" and c != w0 for c in qk)
+        subj_q = [c for c in qk if (by[c].deprel or "").startswith("nsubj") or r_(c) == "expl"]
+        if (bare_verb or bare_be) and not any(r_(c) == "mark" for c in qk) \
+                and all(c > w0 and f_(c) in _SECOND for c in subj_q):
+            return Q, "imperative (bare verb first)"
+    if not frame_second and any(j in by and f_(j) in _SECOND for j in span):
+        return Q, "second person"
+    if any(j in by and r_(j) == "vocative" for j in span):
+        return Q, "vocative"
+    return None
+
+
+def _ds_at(tok, by, kids):
+    """SEAM_DIRECT_SPEECH: (frame verb, quote root, sign) when token tok opens a direct quotation (_ds_quote) of a speech
+    verb standing before it in the same sentence; None otherwise"""
+    if tok is None or not tok.id or not str(tok.id).isdigit() or by.get(int(tok.id)) is not tok:
+        return None
+    b0, a, seen = int(tok.id), int(tok.id), set()
+    while a in by and a not in seen and by[a].head and int(by[a].head) in by:
+        seen.add(a)
+        h = int(by[a].head)
+        if h < b0 and by[h].upos == "VERB" and (by[h].lemma or "").lower() in SPEECH_VERBS:
+            got = _ds_quote(by[h], b0, by, kids)
+            return (by[h],) + got if got else None
+        a = h
+    return None
+
+
+def _ds_words(toks):
+    return sum(1 for x in toks if x.upos != "PUNCT")
+
+
+def ds_split(lines, sents):
+    """SEAM_DIRECT_SPEECH arm (b): an input line holding a speech frame and three words or more of its direct quotation is
+    broken before the quotation - where the frame's side has three words or more; where it is a two-word or shorter frame
+    whose verb is conjoined to a verb on the line before, the frame goes up to that line (see DIRECT_SPEECH)."""
+    if not DIRECT_SPEECH or not lines:
+        return lines
+    v = Verse(lines, sents)
+    starts, acc = [], 0
+    for ln in lines:
+        starts.append(acc); acc += len(al(ln))
+    ends = starts[1:] + [acc]
+    brk = set(starts[1:])
+    for s in sents:
+        by, kids, _span = sp._tree(s)
+        for t in s:
+            if t.upos == "PUNCT" or id(t) not in v.off:
+                continue
+            o = v.off[id(t)]
+            li = max(i for i, st in enumerate(starts) if st <= o)
+            if o == starts[li]:
+                continue                    # the quote already opens its line
+            got = _ds_at(t, by, kids)
+            if not got or id(got[0]) not in v.off or v.off[id(got[0])] < starts[li]:
+                continue                    # the frame verb is not on this line
+            verb, q_, sign = got
+            qspan = _sub_ids(int(q_), kids)
+            front = _ds_words(v.toks(starts[li], o))
+            back = _ds_words(x for x in v.toks(o, ends[li]) if any(x is y for y in s) and int(x.id) in qspan)
+            if back < 3:
+                continue                    # a one- or two-word quote stays on its frame's line (w188 (a), FW-RBAR-FLOOR)
+            shown = f"{lines[li][:50]} / {' '.join(x.form for x in v.toks(o, ends[li]))[:40]}"
+            if front >= 3:
+                brk.add(o)
+                DIRECT_SPEECH_LOG.add((CURRENT_VERSE or "", shown, sign, "split"))
+            elif li > 0 and (verb.deprel or "").split(":")[0] == "conj" and verb.head and int(verb.head) in by \
+                    and any(x is by[int(verb.head)] or ((x.deprel or "").split(":")[0] == "conj" and x.head
+                                                         and int(x.head) == int(verb.head) and int(x.id) < int(verb.id))
+                            for x in v.toks(starts[li - 1], starts[li]) if any(x is y for y in s)) \
+                    and all((x.deprel or "").split(":")[0] in ("cc", "advmod") or x is verb or x.upos == "PUNCT"
+                            for x in v.toks(starts[li], o)):
+                brk.discard(starts[li]); brk.add(o)
+                DIRECT_SPEECH_LOG.add((CURRENT_VERSE or "", shown, sign, "frame up"))
+    if brk == set(starts[1:]):
+        return lines
+    return _relayout(lines, brk)
+
+
+def _ds_frame_keys(v, lines, sents, frames):
+    """SEAM_DIRECT_SPEECH arm (a): the fronted frames (frame_input_join's keys) holding an input break before a direct
+    quotation of three words or more on its line, the frame's side three words or more"""
+    keys, acc = set(), len(al(lines[0]))
+    for n, ln in enumerate(lines[1:], 1):
+        for s in sents:
+            tok = next((x for x in s if id(x) in v.off and v.off[id(x)] == acc and x.upos != "PUNCT"), None)
+            if tok is None:
+                continue
+            by, kids, _span = sp._tree(s)
+            got = _ds_at(tok, by, kids)
+            qspan = _sub_ids(int(got[1]), kids) if got else set()
+            if got and _ds_words(x for x in v.toks(acc, acc + len(al(ln))) if any(x is y for y in s)
+                                 and int(x.id) in qspan) >= 3 \
+                    and _ds_words(v.toks(acc - len(al(lines[n - 1])), acc)) >= 3:
+                in_ = {k for k in frames if frames[k][0] < acc <= frames[k][1] and k[0] == id(s)}
+                keys |= in_
+                if in_:
+                    DIRECT_SPEECH_LOG.add((CURRENT_VERSE or "", f"{lines[n - 1][-40:]} / {ln[:40]}", got[2], "frame kept"))
+            break
+        acc += len(al(ln))
+    return keys
+
+
 def frame_input_join(lines, sents):
     # [m187 TC1: FW-KEEP-JD]
     """SEAM_FRAME_JOIN for the INPUT's own breaks (the engine only adds breaks): a break at a frame site joins the two
@@ -8677,17 +8888,25 @@ def frame_input_join(lines, sents):
         return lines
     v = Verse(lines, sents)
     frames, sites = _fj_frames(v)          # v2 (2): the whole frame joins - an input break inside it joins too
+    ds_keys = _ds_frame_keys(v, lines, sents, frames) if DIRECT_SPEECH else set()   # SEAM_DIRECT_SPEECH arm (a)
     out, acc = [lines[0]], len(al(lines[0]))
     for ln in lines[1:]:
-        hit = None
+        hit, key_ = None, None
         for s in sents:
             tok = next((x for x in s if id(x) in v.off and v.off[id(x)] == acc and x.upos != "PUNCT"), None)
             if tok is not None:
                 by, kids, span = sp._tree(s)
                 if any(id(x) in v.off and v.off[id(x)] < acc for x in s):
                     hit = frame_join_site(int(tok.id), by, kids, span)
+                    key_ = (id(s), hit[0]) if hit else None
                 break
         inside = not hit and _fj_inside(v, acc, frames)
+        if ds_keys:
+            # SEAM_DIRECT_SPEECH (a): a frame holding its own direct quotation is not joined, inside or to its clause
+            if hit and key_ in ds_keys:
+                hit = None
+            if inside and all(k in ds_keys for k in frames if frames[k][0] < acc <= frames[k][1]):
+                inside = False
         acc += len(al(ln))
         if hit:
             FRAME_JOIN_INPUT.add((CURRENT_VERSE, hit[1], out[-1][-40:] + " / " + ln[:40]))
@@ -8736,6 +8955,8 @@ _QUOTE_OPEN = {"o", "behold", "wo", "woe", "lo", "hear", "hearken", "verily", "y
 
 _FIRST = {"i", "me", "my", "mine", "myself", "we", "us", "our", "ours", "ourselves"}
 _SECOND = {"thou", "thee", "thy", "thine", "thyself", "ye", "you", "your", "yours", "yourselves"}
+# _FIRST by number (SEAM_DIRECT_SPEECH's frame speaker): the same closed class, its singular and plural members
+_FIRST_NUM = {w: ("sg" if w in ("i", "me", "my", "mine", "myself") else "pl") for w in _FIRST}
 _BACKSHIFT = {"would", "should", "could", "might", "had", "wouldst", "shouldst", "couldst", "hadst"}
 _CLAUSE_RELS = ("advcl", "acl", "ccomp", "csubj", "xcomp", "parataxis", "conj")
 _BE = {"be", "is", "are", "was", "were", "been", "being", "am", "art", "wast", "wert"}
@@ -15942,6 +16163,8 @@ def _input_passes(lines, sents):
         lines = _pass(lines, "w143", lambda x: w143_join(x, sents))    # SEAM_W143: an input break before a w143 appositive (w143 (b))
     if W87B:
         lines = _pass(lines, "w87b", lambda x: w87b_join(x, sents))    # SEAM_W87B input breaks
+    if DIRECT_SPEECH:                      # SEAM_DIRECT_SPEECH (b): a frame and its direct quotation on one input line
+        lines = _pass(lines, "direct-speech", lambda x: ds_split(x, sents))
     return lines
 
 
@@ -22273,6 +22496,8 @@ def _calibrate_new(get):
         calibrate_w339(get)
     if SUBJ_TITLE:
         calibrate_subj_title(get)
+    if DIRECT_SPEECH:
+        calibrate_direct_speech(get)
     if W324:
         assert W320, "SEAM_W324 is an arm of SEAM_W320 (w324 (b) amends w320's layout): turn both on"
         calibrate_w324(get)
@@ -22947,6 +23172,10 @@ def _calibrate_new(get):
         # the speaker's, under a thou subject), Alma 5:50 (frame verb after the break), Ether 8:24 (a complementizer
         # on a sibling clause; a perception complement), Hel 9:2 (an xcomp is no quote: "commanded him / to prophesy")
         saved = CURRENT_VERSE
+        # SEAM_DIRECT_SPEECH takes Mosiah 12:37's break in its input pass (ds_split), before the layout scores the seam, so
+        # direct_quote's lift is never asked there: this probe of the layout's own lift runs with that switch off
+        ds_saved_ = DIRECT_SPEECH
+        globals()["DIRECT_SPEECH"] = False
         try:
             for bk, cv, must in (("mosiah", (12, 37), True), ("alma", (21, 6), False), ("alma", (5, 50), False),
                                  ("ether", (8, 24), False), ("helaman", (9, 2), False)):
@@ -22983,12 +23212,14 @@ def _calibrate_new(get):
                 del LIFTS[k]
             simulate(*get("helaman", (11, 14)), "oral")
             assert any(k[0] == ref for k in LIFTS), f"calibration: SEAM_QUOTE v3.1 must still lift in {ref}"
-            # (4'): the lift is placed at the quote's first word, never one word inside it
+            # (4'): the lift is placed at the quote's first word, never one word inside it (a layout check: the switch as set)
+            globals()["DIRECT_SPEECH"] = ds_saved_
             globals()["CURRENT_VERSE"] = "2nephi 16:7"
             out = simulate(*get("2nephi", (16, 7)), "oral")[0]
             assert not any(ln.rstrip().endswith("Lo,") for ln in out), f"calibration: SEAM_QUOTE v3 must not break after 'Lo,' in 2 Ne 16:7 ({out})"
         finally:
             globals()["CURRENT_VERSE"] = saved
+            globals()["DIRECT_SPEECH"] = ds_saved_
             LIFTS.clear()
     # Stan's own 18:9 line (his w53 reaction): "… in all places that ye may be in, / even until death," - a must-keep in
     # every run (atu-method, 2026-12-03: SEAM_W48_MEMBER undid it while the old 18:9 checks still passed)
@@ -26314,6 +26545,111 @@ def calibrate_subj_title(get):
     print(f"calibration: {who} passed - subject must-finds 1 Ne 21:26, Hel 14:1; NP must-finds Alma 24:7, Hel 9:23; must-not "
           f"Mosiah 17:4, Ether 11:11 (w320 (b)), Alma 33:3 (an appositive of its own); on the tree Moroni 5:2 (address, w81), "
           f"2 Ne 9:24 (w143 (b)), planted w51 distributive")
+
+
+def calibrate_direct_speech(get):
+    """m23 for SEAM_DIRECT_SPEECH (m33 / FW-ADDRESS, FW-QUOTE; see DIRECT_SPEECH). Layouts are simulate()'s on the verse's
+    input lines, switch off and on. Every committed verse is on no pin, hold or override list and outside the frozen gold
+    chapters; the lens-cited held verses (Hel 10:9, 12:14, 12:16, 12:20, 12:21; Mosiah 20:13, 2 Ne 4:30, 3 Ne 17:14, 23:10)
+    are run-time probes only (probe_ds.py).
+    Must-finds (on: the quote opens its line; off: it does not, so the test is live):
+      arm (b), frame up after "and said": Alma 14:19 'the judge stood before them, and said: / Why do ye not answer' and
+      Alma 19:12 'unto the woman, and said: / Blessed be the name of God' (both bands);
+      arm (b), split: Alma 20:5 'and he said unto me-- / Go and deliver thy brethren' (an imperative; silent), Mosiah 12:37
+      'Now Abinadi said unto them, / Have ye done all this?' (a second person; silent).
+      Arm (a) has no must-find here: every verse it reaches is held, pinned or in a gold chapter (Hel 10:9, 12:14-21, 2 Ne
+      18:19), and no free verse reaches it even with an input break planted before each of its 23 mid-line quotes
+      (builds/direct-speech/scan_plant.py, 2026-12-16); its live check is the run-time probe of the held verses (held_cmp.py).
+    Must-nots (the same layout off and on, both bands): the frame speaker's own first person (a42 / FW-QUOTE, no deictic
+    shift) - Alma 27:7 'and if he say unto us, go down unto our brethren' stays one line, and its tree reads an imperative
+    but for "our" (so the refusal is the first-person test's); reported speech that a95 keeps joined - Mosiah 8:15 'And the king said
+    that a seer is greater than a prophet.' and Alma 30:24 'Ye say that this people is a free people.' (a short say-that
+    content clause, the second under a second-person frame); a one-word quote stays on its frame's line (w188 (a)) - Alma
+    27:8 'if the Lord saith unto us go, we will go down'; a relative frame - 3 Ne 27:5 'the scriptures, which say ye must
+    take upon you'; a noun object - Jacob 2:11 'declare the word which I shall give thee'.
+    On the tree: _ds_at gives no quotation at Mosiah 8:15's "that", 3 Ne 27:5's "ye", Jacob 2:11's "the"; and Alma 14:19's
+    verdict at "Why" is the same in a copy of the parse with every punctuation token removed (FW-PUNCT). Refuses on any
+    failure."""
+    who = "SEAM_DIRECT_SPEECH"
+    on0, band0 = DIRECT_SPEECH, CURRENT_BAND
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+
+    def lay(bk, cv, band, on):
+        globals()["DIRECT_SPEECH"] = on
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        try:
+            l_, s_ = get(bk, cv)
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]]
+        finally:
+            globals()["DIRECT_SPEECH"] = on0
+
+    def at(bk, cv, word, sents=None, after=None):
+        # the first token `word` in the verse's parse; with `after`, the first one following a token `after`
+        s_all = sents if sents is not None else get(bk, cv)[1]
+        for s in s_all:
+            by_, kids_, _sp = sp._tree(s)
+            i0 = next((i for i, x in enumerate(s) if x.form == after), None) if after else -1
+            if i0 is None:
+                continue
+            t = next((x for x in s[i0 + 1:] if x.form == word), None)
+            if t is not None:
+                return _ds_at(t, by_, kids_)
+        raise AssertionError(f"calibration: {who} - no '{word}' in {key_(bk, cv)}'s parse - re-derive")
+    try:
+        for bk, cv, end_, start_, bands in (
+                ("alma", (14, 19), "stood before them, and said:", "Why do ye not answer", BANDS),
+                ("alma", (19, 12), "unto the woman, and said:", "Blessed be the name of God", BANDS),
+                ("alma", (20, 5), "and he said unto me--", "Go and deliver thy brethren", ("silent",)),
+                ("mosiah", (12, 37), "Now Abinadi said unto them,", "Have ye done all this?", ("silent",))):
+            for band in bands:
+                on_, off_ = lay(bk, cv, band, True), lay(bk, cv, band, False)
+                ok_ = any(al(a_).endswith(al(end_)) and al(b_).startswith(al(start_)) for a_, b_ in zip(on_, on_[1:]))
+                assert ok_, f"calibration: {who} must-find - {key_(bk, cv)} ({band}): '{end_} / {start_}' ({on_})"
+                assert not any(al(x).startswith(al(start_)) for x in off_), \
+                    f"calibration: {who} - {key_(bk, cv)} ({band}): '/ {start_}' already opens a line with the switch off " \
+                    f"- the test is not live, re-derive ({off_})"
+        for bk, cv in (("mosiah", (8, 15)), ("alma", (30, 24)), ("alma", (27, 8)), ("3nephi", (27, 5)), ("jacob", (2, 11)),
+                       ("alma", (27, 7))):
+            for band in BANDS:
+                on_, off_ = lay(bk, cv, band, True), lay(bk, cv, band, False)
+                assert on_ == off_, f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the same off and on ({off_} / {on_})"
+        assert any(al(x) == al("And the king said that a seer is greater than a prophet.") for x in lay(
+            "mosiah", (8, 15), "oral", True)), f"calibration: {who} must-not - Mosiah 8:15's say-that clause stays on its frame's line"
+        assert any(al(x) == al("Ye say that this people is a free people.") for x in lay(
+            "alma", (30, 24), "oral", True)), f"calibration: {who} must-not - Alma 30:24's say-that clause stays on its frame's line"
+        for bk, cv, w_, a_ in (("mosiah", (8, 15), "that", None), ("3nephi", (27, 5), "ye", None),
+                               ("jacob", (2, 11), "the", None), ("alma", (27, 7), "go", "us")):
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+            got_ = at(bk, cv, w_, after=a_)
+            assert got_ is None, f"calibration: {who} must-not - {key_(bk, cv)}: no direct quotation opens at '{w_}' ({got_})"
+        # Alma 27:7's refusal is the frame speaker's own first person ("unto us" / "our brethren"), not a missing sign: the
+        # same quote with the first-person test set aside reads as an imperative, so the must-not is live (a42 / FW-QUOTE)
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_("alma", (27, 7))
+        fn_ = dict(_FIRST_NUM)
+        try:
+            _FIRST_NUM.clear()
+            got_ = at("alma", (27, 7), "go", after="us")
+        finally:
+            _FIRST_NUM.update(fn_)
+        assert got_ and got_[2].startswith("imperative"), \
+            f"calibration: {who} - Alma 27:7 'go down' must read as an imperative but for the frame speaker's 'our' ({got_})"
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_("alma", (14, 19))
+        got_ = at("alma", (14, 19), "Why")
+        assert got_ and got_[2] == "second person", f"calibration: {who} - Alma 14:19 'Why' reads a second person ({got_})"
+        bare_ = [[x for x in s if x.upos != "PUNCT"] for s in get("alma", (14, 19))[1]]
+        got2_ = at("alma", (14, 19), "Why", sents=bare_)
+        assert got2_ and got2_[2] == got_[2] and int(got2_[1]) == int(got_[1]), \
+            f"calibration: {who} (FW-PUNCT) - Alma 14:19's verdict must not change with the punctuation removed ({got2_})"
+    finally:
+        globals()["DIRECT_SPEECH"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    DIRECT_SPEECH_LOG.clear()
+    print(f"calibration: {who} passed - must-finds Alma 14:19, 19:12 (and said, frame up), Alma 20:5, Mosiah 12:37 (split), "
+          f"(arm (a): no free case); must-nots Alma 27:7 (the frame speaker's 'our', a42), Mosiah 8:15, Alma 30:24 (say-that, "
+          f"a95), Alma 27:8 (one-word quote), 3 Ne 27:5 (relative frame), Jacob 2:11 (noun object); on the tree 4 refusals "
+          f"and Alma 14:19 punctuation-blind")
 
 
 def calibrate_purpose_to_join(get):
@@ -30524,7 +30860,7 @@ def main():
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W130_EXCL_LOG, W130_VETO, W146_REMNANT_SKIP, W143_LOG, W143_W159,
                  W190_ATTRIB_LOG, W176_LOG, PAIR_UNDER_SPLIT_LOG,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW, W285_LOG, W285_PAST, W285_KEPT):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW, W285_LOG, W285_PAST, W285_KEPT, DIRECT_SPEECH_LOG):
         log_.clear()
     W339_LOG.clear()      # SEAM_W339: rows a calibration's layout left are not the run's
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
