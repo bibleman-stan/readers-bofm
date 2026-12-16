@@ -260,19 +260,20 @@ COMPOUND_SWAPS = [
     # Dropped 2026-04-12: produced "feared ... for fear that" stutter (Hel 2:11,
     # Alma 22:22). "Lest" in all forms is now preserved.
     # ("lest that", "for fear that"),
-    # ── abomination collision avoidance ──
-    # "wickedness and abominations" → avoid "wickedness and evil practices" (a doubled word either way)
-    ("wickedness and abominations", "wickedness and evil deeds"),
-    ("wickedness and abomination", "wickedness and evil deeds"),
-    ("wickedness and their abominations", "wickedness and their evil deeds"),
-    ("wickedness and his abominations", "wickedness and his evil deeds"),
-    # "iniquity and abominations" → same issue (iniquity ≈ wickedness)
-    ("iniquity and abominations", "iniquity and evil deeds"),
-    ("iniquities and abominations", "iniquities and evil deeds"),
-    ("iniquity and abomination", "iniquity and evil deeds"),
-    # "wicked abominations" → collapse redundancy
-    ("wicked abominations", "wicked practices"),
-    ("wicked abomination", "wicked practice"),
+    # ── abomination(s): "horrible sin(s)" (Stan 2026-12-16, typed in atu-method's session: "is "evil practice(s)" too weak?
+    # maybe "horrible sins?"", then "horrible sins, smooth those spots"). The general swap is below; these smooth the spots
+    # where it reads badly (private reviews/gloss-abominations-2026-12-16/measure-horrible.txt). The old "wickedness /
+    # iniquity and abominations" -> "evil deeds" rules are gone: they only avoided a doubled "wicked", which "horrible
+    # sins" does not make.
+    # after an adjective the adjective carries the weight: plain "sin(s)"
+    ("secret abominations", "secret sins"), ("great abomination", "great sin"), ("such abominations", "such sins"),
+    ("much abomination", "much sin"), ("wicked abominations", "wicked sins"), ("wicked abomination", "wicked sin"),
+    # beside "sins" in the same verse: another noun, the strength kept (Alma 39:5, "above all sins" on the next line;
+    # Moroni 9:15 "hide their sins, and wickedness, and abominations"; 3 Ne 5:3 "forsake all their sins, / and their
+    # abominations")
+    ("are an abomination in the sight of the Lord", "are a horrible thing in the sight of the Lord"),
+    ("sins, and wickedness, and abominations", "sins, and wickedness, and horrible deeds"),
+    ("and their abominations, and their whoredoms", "and their horrible deeds, and their whoredoms"),
     # "mother of abominations" → biblical title (Rev 17), keep as-is
     ("mother of abominations", "mother of abominations"),
     ("hither and thither", "this way and that"),
@@ -562,11 +563,10 @@ SIMPLE_SWAPS = [
     # when glued to literal "thou")
     ("thyself", "yourself"), ("Thyself", "Yourself"),
     ("thyselves", "yourselves"), ("Thyselves", "Yourselves"),
-    # "evil practices", not "wicked practices" (Stan 2026-12-16, on Mosiah 3:7 "the wickedness and the wicked practices"):
-    # "wicked practices" sat beside wicked / wickedness on 5 lines (2 Ne 28:14, Mosiah 3:7, Mosiah 11:20, Alma 37:29,
-    # Moroni 9:15); "evil practices" sits beside evil on none (private reviews/gloss-abominations-2026-12-16/)
-    ("abominations", "evil practices"), ("Abominations", "Evil practices"),
-    ("abomination", "evil practice"), ("Abomination", "Evil practice"),
+    # "horrible sin(s)" (Stan 2026-12-16; it replaced "evil practice(s)", 616a890, and before that "wicked practice(s)");
+    # the smoothing rules are with the collision rules above
+    ("abominations", "horrible sins"), ("Abominations", "Horrible sins"),
+    ("abomination", "horrible sin"), ("Abomination", "Horrible sin"),
     ("abridgment", "summary"), ("Abridgment", "Summary"),
     ("abridged", "summarized"), ("Abridged", "Summarized"),
     ("stiffneckedness", "stubbornness"), ("Stiffneckedness", "Stubbornness"),
