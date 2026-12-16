@@ -4937,7 +4937,7 @@ def _w143_trailing_unit(s, i):
     return (by[h].deprel or "").split(":")[0] in ("obl", "advmod", "nmod") and by[h].upos not in ("VERB", "AUX")
 
 
-def _w143_right_edge(v, a, o, b):
+def _w143_right_edge(v, a, o, b, log=True):
     """w159 (a): the break at offset o ends a w143 appositive (class 'join') whose host is on the line being cut, and that
     line is within the outer bound - the appositive's right edge."""
     if line_syllables([x.form for x in v.toks(a, b) if x.upos != "PUNCT"]) > W102_SYL:
@@ -4960,7 +4960,8 @@ def _w143_right_edge(v, a, o, b):
                 if st_ and st_[0] == k and st_[2] == "join" and id(by[st_[1]]) in v.off \
                         and a <= v.off[id(by[st_[1]])] < o and nxt_ is not None and id(by[nxt_]) in v.off \
                         and v.off[id(by[nxt_])] == o:
-                    W143_LOG.add((CURRENT_VERSE, CURRENT_BAND, "right-edge", f"{by[st_[1]].form} … / {by[nxt_].form}"))
+                    if log:
+                        W143_LOG.add((CURRENT_VERSE, CURRENT_BAND, "right-edge", f"{by[st_[1]].form} … / {by[nxt_].form}"))
                     return True
             if not by[k].head or int(by[k].head) == 0:
                 break
@@ -5087,10 +5088,29 @@ def _w130_phrase(w2, h, by, kids):
     sub_, st_ = {h}, list(kids.get(h, []))
     while st_:
         d_ = st_.pop(); sub_.add(d_); st_ += kids.get(d_, [])
-    if not set(ids2) <= sub_ or (by[h].deprel or "").split(":")[0] not in ("obl", "advmod", "nmod"):
+    # a form of address closing the line rides with it (FW-ADDRESS: "the piece does not stand as a line by itself: it stays
+    # on its frame's line or on the clause it opens"): words of the second side outside the phrase are allowed only where
+    # they are a vocative's own words after the phrase ("like unto Moses, whom …, / O house of Israel", 2 Ne 3:9)
+    out_ = set(ids2) - sub_
+    if out_ and sub_ & set(ids2):
+        last_ = max(sub_ & set(ids2))
+        voc_ = set()
+        for j_, x_ in by.items():
+            if j_ > last_ and (x_.deprel or "").startswith("vocative") and not (x_.head and int(x_.head) in sub_):
+                st2_ = [j_]
+                while st2_:
+                    d_ = st2_.pop(); voc_.add(d_); st2_ += kids.get(d_, [])
+        if out_ <= voc_:
+            ids2 = [j_ for j_ in ids2 if j_ in sub_]
+    deg_ = _w130_degree(h, by, kids)
+    if not set(ids2) <= sub_ or ((by[h].deprel or "").split(":")[0] not in ("obl", "advmod", "nmod") and not deg_):
         return False
     if not by[h].head or int(by[h].head) >= min(ids2):
         return False                    # it must hang on a word of the line before
+    if _w130_condsub(h, by, kids):
+        return False                    # "on condition that …": a conditional subordinator, its clause an S-a seam
+    if deg_:
+        return True                     # the comparative clause is the degree phrase's own complement
     # w148 (a) (atu-nlp-wiki cb837f4, Stan 2026-12-06; w152 (a)): the phrase's head decides - a relative or content clause
     # inside its noun does not make the phrase predicate. That clause keeps its own seam (w87 (b); FW-SEAM-SC): only the
     # phrase's words outside it are tested below. A clause on a noun with a subject of its own (a relative, acl:relcl; a
@@ -5114,6 +5134,140 @@ def _w130_phrase(w2, h, by, kids):
 
 
 _W148_NOMINAL = {"NOUN", "PROPN", "PRON", "NUM", "DET"}
+# framework FW-KEEP-SCOPE, the w130 / w148 (a) bullet (atu-method 2026-12-16, the wiki's two rulings):
+#   "A comparative clause inside a degree phrase is part of the phrase … as much as was in his power (Alma 52:10), as much
+#   as it were possible (Mormon 2:21). A comparative clause is the complement of as / than (CGEL p.64, p.1081), so the
+#   trailing phrase joins below the bound like any other."
+#   "On condition (that) is a conditional subordinator, not a noun with its content clause … with no determiner before
+#   condition, the clause is a conditional adjunct and takes an S-a seam, so w148 (a) does not reach it (Alma 27:24). With
+#   a determiner (on the condition that), it is a noun with its content clause and w148 (a) applies."
+# The degree words: the quantity determinatives that head a degree phrase (much, many, little, few) - "as soon as" and
+# "as long as" stay subordinators of time and condition (Quirk's complex subordinators), "as well as" a coordinator
+_W130_DEGREE = {"much", "many", "little", "few"}
+
+
+def _w130_degree(h, by, kids):
+    """The unit at h is a degree phrase with its comparative clause, as the live parse gives it: an adverbial clause
+    (advcl) marked by 'as' whose fixed words are a quantity determinative and the second 'as' ("as much as was in his
+    power", Alma 52:10: as/mark + much/fixed + as/fixed on 'power'). Read from the tree only."""
+    if (by[h].deprel or "").split(":")[0] != "advcl":
+        return False
+    for c in kids.get(h, []):
+        if (by[c].deprel or "") != "mark" or (by[c].form or "").lower() != "as":
+            continue
+        fx = [(by[d].lemma or by[d].form or "").lower() for d in sorted(kids.get(c, [])) if (by[d].deprel or "") == "fixed"]
+        if len(fx) == 2 and fx[0] in _W130_DEGREE and fx[1] == "as":
+            return True
+    return False
+
+
+def _w130_condsub(h, by, kids):
+    """'on condition (that) …' with no determiner: the obl noun 'condition' (either number), its case 'on', no det, and a
+    clause on it (acl / ccomp / advcl) - Quirk p.1089's conditional subordinator, not a noun with its content clause."""
+    if (by[h].lemma or "").lower() != "condition" or (by[h].deprel or "").split(":")[0] != "obl":
+        return False
+    ks = kids.get(h, [])
+    return any((by[c].deprel or "") == "case" and (by[c].lemma or by[c].form or "").lower() == "on" for c in ks) \
+        and not any((by[c].deprel or "").split(":")[0] == "det" for c in ks) \
+        and any((by[c].deprel or "").split(":")[0] in ("acl", "ccomp", "advcl") for c in ks)
+# m190 round 2's five engine classes (atu-method 2-evidence/m190-ship-list-2026-12-13.md, the W130 hold), built inside the
+# switch (m204 wave 1, build order #2, 2026-12-16):
+#   1. according to / because of: W130_CUT_SYL, _w130_cut20 (w296 (a), w306 (a))
+#   2. D4: _w130_d4 (the matrix's "same function")
+#   3. a head on an earlier line: _w130_host_on_line
+#   4. re-flow inside a pair: the displacement veto in _simulate_body (w130 joins; it never moves a break - W130_VETO)
+#   5. the bound in the engine's own syllables: within_bound (already so; w152 (a))
+W130_CUT_SYL = 20       # w296 (a) / w306 (a): "about 20" syllables on the joined line - w212b.CUT_SYL's number, one reading
+W130_EXCL_LOG = set()   # (verse, band, why excluded: a D4 opener or the cut-20 marker, phrase): w130 sites a motivation keeps
+W130_VETO = set()       # (verse, band, the switch-on layout): w130's bar moved a break, not only closed one - joins applied
+_W130_HITS = [0]        # w130 joins scored (the veto lays a verse out twice only where one was)
+_W130_IN = False
+
+
+_W130_INSERT = ("parataxis", "discourse", "vocative", "appos", "dislocated", "reparandum", "list", "orphan")
+
+
+def _w130_host_on_line(v, a, o, h, by, kids):
+    """m190 round 2, class 3: "A phrase whose head sits on an earlier line, past an interposed piece, is joined. That is an
+    S-f resumption, which w130 excludes." The phrase joins the line being cut [a, o) where the word it hangs on (h's head
+    g) stands on it; or, g on an earlier line, where that line holds only g's own earlier dependents in a clause relation
+    - "I baptize thee, / having authority from the Almighty God, as a testimony that …" (Mosiah 18:13, w152 (a)'s
+    must-join: the participle and the phrase are both baptize's). It does not join where the line is an interposed piece -
+    a word outside g's subtree, or a unit set in (parataxis, a discourse word, an address, an appositive, a dislocation):
+    "judge, / I pray you, / betwixt me and my vineyard" (2 Ne 15:3), "there is no peace, / saith the Lord, / unto the
+    wicked" (1 Ne 20:22)."""
+    g = int(by[h].head) if by[h].head and int(by[h].head) in by else None
+    if g is None or id(by[g]) not in v.off:
+        return False
+    if a <= v.off[id(by[g])] < o:
+        return True
+    if v.off[id(by[g])] >= o:
+        return False
+    first = {k for k, x in by.items() if x.upos != "PUNCT" and id(x) in v.off and a <= v.off[id(x)] < o}
+    if not first:
+        return False
+    sub_g = _sub_ids(g, kids)
+    if not first <= sub_g:
+        return False
+    tops = [k for k in first if not by[k].head or int(by[k].head) not in first]
+    return not any((by[k].deprel or "").split(":")[0] in _W130_INSERT for k in tops)
+
+
+def _w130_d4(v, a, o, h, rel, by, kids, span, w1, w2):
+    """D4 at a w130 site, in the matrix's terms ("the second side repeats a head, subordinator or frame of the first in the
+    same function"): the opener word that makes the phrase a parallel member (D4 (i), parallel_member) or a third series
+    member (D4 (ii), series_member); else a repeated line opener that is the same word in the same function - same part of
+    speech, same relation - as the line's first word. None where D4 does not fire."""
+    pm = parallel_member(v, a, o, h, rel, by, kids, span)
+    if pm:
+        return f"D4 (i) parallel member '{pm}'"
+    if series_member(h, rel, by, kids, span):
+        return "D4 (ii) series member"
+    x1, x2 = w1[0], w2[0]
+    f1, f2 = (x1.form or "").lower(), (x2.form or "").lower()
+    if f2 not in ("and", "but", "or") and f1 == f2 and x1.upos == x2.upos \
+            and (x1.deprel or "").split(":")[0] == (x2.deprel or "").split(":")[0]:
+        return f"D4 repeated opener '{f2}' (one function)"
+    return None
+
+
+def _w130_cut20(h, by, kids):
+    """The phrase at h is a trailing 'according to' or 'because of' phrase (its case marker with its fixed second word,
+    read from the tree): the marker, else None. Its line terms are w296 (a)'s and w306 (a)'s, not w130's."""
+    for c in kids.get(h, []):
+        if (by[c].deprel or "") != "case":
+            continue
+        f = (by[c].form or "").lower()
+        fx = [(by[d].form or "").lower() for d in kids.get(c, []) if (by[d].deprel or "") == "fixed"]
+        if (f, fx[:1]) in (("according", ["to"]), ("because", ["of"])):
+            return f"{f} {fx[0]} (about {W130_CUT_SYL} syllables, w296 (a) / w306 (a))"
+    if (by[h].form or "").lower() == "according" and _w130_cprep(h, by, kids):
+        return f"according to (about {W130_CUT_SYL} syllables, w296 (a))"
+    return None
+
+
+def _w130_join_pass(out, lines, sents):
+    """The displacement veto's result: the switch-off layout `out` with each break w130 joins removed, left to right - the
+    seam scored on the line it would join (the line before it and the line after, as the layout stands), and removed where
+    score() returns the w130 join. The input's own breaks are not w130's (it acts at engine seams only), so they stay."""
+    words = list(out)
+    v_ = Verse([" ".join(words)], sents)
+    inb_ = _bset(lines)
+    total_ = len(al(" ".join(words)))
+    cur_ = sorted(_bset(words))
+    for o_ in list(cur_):
+        if o_ in inb_:
+            continue
+        a_ = max([x for x in cur_ if x < o_], default=0)
+        b_ = min([x for x in cur_ if x > o_], default=total_)
+        for oo_, ty_, s_, i_ in v_.cands:
+            if oo_ != o_:
+                continue
+            r_ = score(v_, a_, o_, b_, ty_, s_, i_)
+            if r_[0] is None and any(w.startswith("[w130]") for w in r_[2]):
+                cur_.remove(o_)
+                break
+    return _relayout(words, cur_)
 
 
 def _w148_content(n, by, kids):
@@ -6738,6 +6892,12 @@ def calibrate_w341(get):
     key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
     on0, w0, band0, cv0 = W341, W341_W, CURRENT_BAND, CURRENT_VERSE
     PL = "w341-planted"
+    # SEAM_W130 joins both must-join sites before any weight is scored (the surface phrase is a trailing adjunct that
+    # predicates nothing, below the bound: w126 decided 2 Ne 5:12's twin, 1 Ne 3:24, by w122 (a)), so the weight's own tests
+    # run with W130 held off here, as calibrate_speechframe_purpose holds W121 off; W130's join at both sites is asserted
+    # after them, in the edition's configuration
+    w130_0 = W130
+    globals()["W130"] = False
 
     def classes(bk, cv, sents=None):
         globals()["CURRENT_VERSE"] = key_(bk, cv)
@@ -6861,8 +7021,20 @@ def calibrate_w341(get):
             k_ = [k for k, f, _p in classes(bk, cv) if f == verb]
             assert k_ and all(k == "review" for k in k_), \
                 f"calibration: {who} - {key_(bk, cv)} '{verb}' goes to review, not the join ({classes(bk, cv)})"
+        # with SEAM_W130 on (the edition's value restored): both must-join sites join under w130 itself, in every band
+        if w130_0:
+            globals()["W130"] = True
+            for bk, cv, before, at, a, b in (("1nephi", (21, 16), "graven thee ", "upon the palms", "graven", "upon the palms"),
+                                             ("2nephi", (5, 12), "were engraven ", "upon the plates", "engraven", "upon the plates")):
+                r_ = seam(bk, cv, before, at, w0)
+                assert r_ and all(x[0] is None and any("[w130]" in w for w in x[2]) for x in r_), \
+                    f"calibration: {who} x SEAM_W130 - {key_(bk, cv)} '{before}/ {at}' joins under w130 ({r_})"
+                for band in [b_ for b_ in BANDS if b_ != PL]:
+                    assert together(lay(bk, cv, band, True, w0), a, b), \
+                        f"calibration: {who} x SEAM_W130 - {key_(bk, cv)} ({band}): '{a}' and '{b}' on one line"
     finally:
         BANDS.pop(PL, None)
+        globals()["W130"] = w130_0
         globals()["W341"] = on0; globals()["W341_W"] = w0
         globals()["CURRENT_VERSE"] = sp.VERSE_TAG = cv0
         globals()["CURRENT_BAND"] = band0
@@ -9369,8 +9541,11 @@ def score(v, a, o, b, tys, s, i):
     # that …" (19 / 32). Past it, whatever its words: 3 Ne 2:18's 24-word line (43 syllables). A span past the 25-word proxy
     # but within 35 syllables escapes the proxy's forced split only under SEAM_SYLLABLE_BOUND: SEAM_W130 is meant to run with it
     w130_n_ = len([x for x in v.toks(a, b) if x.upos != "PUNCT"]) if W130 else 0
-    if W130 and within_bound([x.form for x in v.toks(a, b) if x.upos != "PUNCT"]) \
-            and _w130_phrase(w2, h, by, kids):
+    w130_f_ = [x.form for x in v.toks(a, b) if x.upos != "PUNCT"] if W130 else []
+    # m190 round 2's class 3 (atu-method, m190-ship-list-2026-12-13: "A phrase whose head sits on an earlier line, past an
+    # interposed piece, is joined. That is an S-f resumption, which w130 excludes"): the phrase joins ITS line - the word it
+    # hangs on stands on the line being cut, before the seam (_w130_host_on_line)
+    if W130 and within_bound(w130_f_) and _w130_phrase(w2, h, by, kids) and _w130_host_on_line(v, a, o, h, by, kids):
         w0_ = (w2[0].form or "").lower()
         # SEAM_EVEN_SLOT: "even" leaves the amplifier exclusion - w53's filled slot is typed S-c (excluded just below); the
         # shapes w147 holds open (a direction particle, a from … to range) stay excluded until the wiki rules
@@ -9389,12 +9564,33 @@ def score(v, a, o, b, tys, s, i):
             vd_ = rd_["verdict"] if rd_ else None
             amp_ = _W130_AMP - {"even"} if ((W147 and vd_ == "range-verb") or (W149 and vd_ in ("empty", "simile"))) \
                 else _W130_AMP
-        excl_ = (tys & {"S-c", "S-f"}) or w0_ in amp_ or " ".join((x.form or "").lower() for x in w2[:2]) == "or rather" \
-            or (w0_ not in ("and", "but", "or") and w0_ == (w1[0].form or "").lower())
+        # w159 (a) (FW-KEEP-SCOPE's exclusions, framework l.356: "A joined appositive's right edge opens no S-c or S-f seam
+        # of its own (w159 (a), FW-SEAM-SC), so nothing is excluded there on that ground"): an S-c / S-f the seam carries
+        # only as the right edge of a w143 appositive whose host is on the line ("the Lord their God / in this their time of
+        # affliction") is not an exclusion - read through SEAM_W143's own tests, whether or not W143 is on
+        tys_x_ = set(tys)
+        if tys_x_ & {"S-c", "S-f"} and _w143_trailing_unit(s, i) and _w143_right_edge(v, a, o, b, log=False):
+            tys_x_ -= {"S-c", "S-f"}
+        # m190 round 2's class 2 (D4, framework l.356: "D4 (a parallel or series member)"): read in the matrix's own terms -
+        # "the second side repeats a head, subordinator or frame of the first in the same function" (parallel_member, D4 (i);
+        # series_member, D4 (ii); a repeated opener counts only where the two openers are one word in one function, the same
+        # part of speech and relation: "For so great … / for the loss" (3 Ne 10:2) or "before the riches … / before the king"
+        # (2 Ne 18:4) repeat a word in two functions, which the matrix does not count)
+        d4_ = _w130_d4(v, a, o, h, rel, by, kids, span, w1, w2)
+        # m190 round 2's class 1 (w296 (a), w306 (a); FW-KEEP-SCOPE l.353): a trailing "according to" or "because of" phrase
+        # takes its own line when the joined line would reach about 20 syllables - w130 does not join it there (the seam is
+        # then scored as any other; w212b's publish step owns the according-to break)
+        cut20_ = _w130_cut20(h, by, kids)
+        cut20_ = cut20_ if cut20_ and line_syllables(w130_f_) >= W130_CUT_SYL else None
+        excl_ = (tys_x_ & {"S-c", "S-f"}) or w0_ in amp_ or " ".join((x.form or "").lower() for x in w2[:2]) == "or rather" \
+            or d4_ or cut20_
+        if d4_ or cut20_:
+            W130_EXCL_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", d4_ or cut20_, " ".join(x.form or "" for x in w2)[:80]))
         # w163 (a): FW-MOT-REF never fires here - no a/an stand-in, no exemption patch (W163_LOG: the joins the retired
         # blocker would have refused)
         arts_ = [x for x in w2[:4] if (x.form or "").lower() in ("a", "an") and (x.deprel or "") == "det"]
         if not excl_:
+            _W130_HITS[0] += 1
             if arts_:
                 W163_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", " ".join(x.form or "" for x in w2)[:80]))
             if w130_n_ > OUTER:
@@ -15220,7 +15416,31 @@ def _simulate_body(lines, sents, band):
     SEAM_W87B takes m106's veto too, outermost (the resized lean only joins: a verse where it would move a break keeps its
     switch-off layout, W87B_VETO; the switch-off layout is laid out only where a W87B site was reached)."""
     # [m187 TC1: FW-KEEP-JD]
-    global FRAME_JOIN, W87B, _W87B_IN, A1_REL, _A1_IN, W121, _W121_IN
+    global FRAME_JOIN, W87B, _W87B_IN, A1_REL, _A1_IN, W121, _W121_IN, W130, _W130_IN
+    # SEAM_W130's displacement veto (m190 round 2, class 4: "Re-flow cuts inside a two-noun pair inside a prepositional
+    # phrase"; FW-KEEP-SCOPE l.354: "w130 joins it below the outer bound and does not retype it"). w130 is a join: laid out
+    # with the switch on and, where a w130 join was scored, with it off too; the switch-on layout stands where its breaks are
+    # a subset of the switch-off layout's (it only closed breaks). Otherwise its bar moved a break elsewhere - "and he lay /
+    # as if he were dead for the space of two days / and two nights" (Alma 18:43) - and the result is the switch-off layout
+    # with w130's joins made on it (_w130_join_pass), nothing moved
+    if W130 and not _W130_IN:
+        _W130_IN = True
+        try:
+            hits0 = _W130_HITS[0]
+            out1 = simulate(lines, sents, band)
+            if _W130_HITS[0] == hits0:
+                return out1                  # no w130 join scored: the switch-off layout itself
+            W130 = False
+            try:
+                out0 = simulate(lines, sents, band)
+            finally:
+                W130 = True
+        finally:
+            _W130_IN = False
+        if _bset(out1[0]) <= _bset(out0[0]):
+            return out1
+        W130_VETO.add((CURRENT_VERSE or "", band, " / ".join(out1[0])))
+        return (_pass(out0[0], "w130-veto", lambda x: _w130_join_pass(x, lines, sents)),) + tuple(out0[1:])
     # SEAM_W121 round 3 fix 4 (atu-method 2026-12-13): W121 changes only the breaks at its own that / whether sites. Laid
     # out with the switch on; where a W121 site was met, laid out with it off too, and the result is the switch-off layout
     # plus the on-layout's breaks at W121's own sites - a re-layout elsewhere (a frame cut inside, Moroni 8:3; a series break
@@ -18727,6 +18947,89 @@ def _calibrate_new(get):
                 on_ = w130_lines_(bk_, cv_, band_)
                 assert not any(x.startswith(al(phrase_)) for x in on_), \
                     f"calibration: SEAM_W130 / w163 - {bk_} {cv_} '/ {phrase_}' must stay joined ({band_}: {on_})"
+        # m190 round 2's five classes (m204 wave 1, build order #2), on verses on no pin, hold, override or gold chapter.
+        # must-join: the phrase opens a line with the switch off and none with it on, in every band where it is split off
+        # (at least one) - the word it hangs on on the line (Alma 37:18 preserve / for a wise purpose; Alma 19:5 laid /
+        # for the space; 3 Ne 5:8 done / in the space; 2 Ne 3:19 go forth / unto the fruit; Omni 1:22 came / at the time
+        # the Lord confounded, w148 (a): the phrase's head decides, the clause inside its noun rides with it)
+        for bk_, cv_, phrase_ in (("alma", (37, 18), "for a wise purpose in him"),
+                                  ("alma", (19, 5), "for the space of two days"),
+                                  ("3nephi", (5, 8), "in the space of twenty and five years"),
+                                  ("2nephi", (3, 19), "unto the fruit of thy loins"),
+                                  ("omni", (1, 22), "at the time the lord confounded")):
+            split_ = 0
+            for band_ in BANDS:
+                if not any(x.startswith(al(phrase_)) for x in w130_lines_(bk_, cv_, band_, False)):
+                    continue
+                split_ += 1
+                on_ = w130_lines_(bk_, cv_, band_)
+                assert not any(x.startswith(al(phrase_)) for x in on_), \
+                    f"calibration: SEAM_W130 (m190 r2) - {bk_} {cv_} '/ {phrase_}' must join ({band_}: {on_})"
+            assert split_, f"calibration: SEAM_W130 (m190 r2) - {bk_} {cv_} '/ {phrase_}' is not split with the switch off: vacuous"
+        # must-not, class 2 (D4 (i), framework l.350: "an unconnected pair that repeats its preposition (to …, to …) remains
+        # a D4 member, so w130 does not join it"): Mosiah 12:34 "out of the land of Egypt, / out of the house of bondage",
+        # 2 Ne 24:15 "down to hell, / to the sides of the pit"; class 1 (w306 (a), w296 (a): about 20 syllables or more
+        # joined): Alma 51:11 "/ because of the many thousands …", Alma 1:14 "/ according to the law which has been given us
+        # …" - the break stays (oral) and W130_EXCL_LOG names the motivation that kept it
+        for bk_, cv_, phrase_, why_ in (("mosiah", (12, 34), "out of the house of bondage", "D4 (i)"),
+                                        ("2nephi", (24, 15), "to the sides of the pit", "D4 (i)"),
+                                        ("alma", (51, 11), "because of the many thousands", "because of"),
+                                        ("alma", (1, 14), "according to the law which has been given", "according to")):
+            W130_EXCL_LOG.clear()
+            on_ = w130_lines_(bk_, cv_, "oral")
+            assert any(x.startswith(al(phrase_)) for x in on_), \
+                f"calibration: SEAM_W130 (m190 r2) - {bk_} {cv_} '/ {phrase_}' must stay broken ({why_}; oral: {on_})"
+            vk_ = f"{bk_} {cv_[0]}:{cv_[1]}"
+            assert any(r_[0] == vk_ and r_[2].startswith(why_) for r_ in W130_EXCL_LOG), \
+                f"calibration: SEAM_W130 (m190 r2) - {bk_} {cv_}: no '{why_}' exclusion logged ({sorted(W130_EXCL_LOG)})"
+        W130_EXCL_LOG.clear()
+        # must-not, class 4 (the displacement veto): Alma 24:13 - the bar would move a break ("I say unto you, / Nay"
+        # re-flowed); w130 only closes breaks, so the switch-on breaks are a subset of the switch-off ones, both bands,
+        # and the veto is recorded
+        for band_ in BANDS:
+            W130_VETO.clear()
+            on_ = w130_lines_("alma", (24, 13), band_)
+            off_ = w130_lines_("alma", (24, 13), band_, False)
+            assert _bset(on_) <= _bset(off_), \
+                f"calibration: SEAM_W130 (m190 r2) - Alma 24:13 must only close breaks ({band_}: {on_} vs {off_})"
+            assert any(r_[0] == "alma 24:13" and r_[1] == band_ for r_ in W130_VETO), \
+                f"calibration: SEAM_W130 (m190 r2) - Alma 24:13's displacement veto not recorded ({band_})"
+        W130_VETO.clear()
+        # the wiki's two rulings (FW-KEEP-SCOPE, the w130 / w148 (a) bullet, atu-method 2026-12-16). A comparative clause in
+        # a degree phrase is part of the phrase: must-join Mosiah 21:18 "kept together in a body / as much as it was
+        # possible" (Alma 52:10 and Mormon 2:21, the ruling's own cases, are held). "on condition (that)" with no
+        # determiner is a conditional subordinator: its one corpus site, Alma 27:24, is held, so the test is asserted on
+        # planted trees of free verses - Alma 42:13 "only on conditions of repentance" (no clause: not the subordinator;
+        # its 'repentance' planted as an acl clause: the subordinator) and Alma 17:15 "on the conditions of repentance"
+        # (planted the same, but a determiner: w148 (a), not the subordinator)
+        split_ = 0
+        for band_ in BANDS:
+            if any(x.startswith(al("as much as it was possible")) for x in w130_lines_("mosiah", (21, 18), band_, False)):
+                split_ += 1
+                on_ = w130_lines_("mosiah", (21, 18), band_)
+                assert not any(x.startswith(al("as much as it was possible")) for x in on_), \
+                    f"calibration: SEAM_W130 (degree phrase) - Mosiah 21:18 '/ as much as it was possible' must join ({band_}: {on_})"
+        assert split_, "calibration: SEAM_W130 (degree phrase) - Mosiah 21:18 is not split with the switch off: vacuous"
+
+        def cond_at_(bk, cv, plant):
+            for s_ in get(bk, cv)[1]:
+                by_, kids_, _sp = sp._tree(s_)
+                for k_, x_ in by_.items():
+                    if (x_.lemma or "").lower() == "condition" and (x_.deprel or "").split(":")[0] == "obl":
+                        r_ = [c_ for c_ in kids_.get(k_, []) if (by_[c_].form or "").lower() == "repentance"]
+                        old_ = [by_[c_].deprel for c_ in r_]
+                        try:
+                            if plant:
+                                for c_ in r_:
+                                    by_[c_].deprel = "acl"
+                            return _w130_condsub(k_, by_, kids_)
+                        finally:
+                            for c_, d_ in zip(r_, old_):
+                                by_[c_].deprel = d_
+            raise AssertionError(f"calibration: SEAM_W130 (on condition) - {bk} {cv}: no obl 'condition'")
+        assert not cond_at_("alma", (42, 13), False), "calibration: SEAM_W130 - Alma 42:13 'on conditions of' has no clause"
+        assert cond_at_("alma", (42, 13), True), "calibration: SEAM_W130 - Alma 42:13 planted 'on conditions' + clause must read as the subordinator"
+        assert not cond_at_("alma", (17, 15), True), "calibration: SEAM_W130 - Alma 17:15 planted 'on the conditions' + clause: a determiner, w148 (a)"
         # must-not (w145 (a)): Alma 41:2 stays the only "according to" aside - w130 leaves its layout as built; and the w147
         # particle-extent sites go to review, nothing built on them (Alma 10:18, 27:17, 29:16, 54:9, Hel 3:34)
         for bk_, cv_ in (("alma", (41, 2)), ("alma", (10, 18)), ("alma", (27, 17)), ("alma", (29, 16)), ("alma", (54, 9)),
@@ -29634,7 +29937,7 @@ def main():
     for log_ in (OUTER_REVIEW, OUTER_SHUT, OUTER_WHY, GAP_FLOOR_LOG, PARA_FRAME_LOG, PSEUDO_LOG, W157_LOG, W144_REVIEW,
                  W144_LOG, W146_LOG, FRAME_JOIN_LOG, FRAME_JOIN_INPUT, FRAME_DISPLACED, FRAME_WHETHER, FRAME_EXCEPT,
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
-                 W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
+                 W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W130_EXCL_LOG, W130_VETO, W146_REMNANT_SKIP, W143_LOG, W143_W159,
                  W190_ATTRIB_LOG, W176_LOG, PAIR_UNDER_SPLIT_LOG,
                  W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW):
         log_.clear()
@@ -30200,6 +30503,14 @@ def main():
                                                               for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_W130 / w163 (a): {len(rows)} seam joins in {len({r[0] for r in rows})} verses the retired any-a/an blocker "
               f"would have refused ({len({r[0] for r in rows} & W163_FLAGGED)} of w163's named verses; w163-released.txt)")
+        rows = sorted({r for r in W130_EXCL_LOG if r[0]}, key=str)
+        (out_dir / "w130-excluded.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_W130: {len(rows)} sites a motivation keeps out of the join (D4 in the matrix's terms; according to / "
+              f"because of at {W130_CUT_SYL}+ syllables, w296 (a) / w306 (a)) in {len({r[0] for r in rows})} verses (w130-excluded.txt)")
+        rows = sorted({r for r in W130_VETO if r[0]}, key=str)
+        (out_dir / "w130-veto.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_W130: displacement veto in {len(rows)} verse-bands - the bar moved a break, so the switch-off layout "
+              f"took w130's joins only (w130-veto.txt)")
     if W156:
         rows = sorted({r for r in W156_LOG if r[0]}, key=str)
         (out_dir / "w156-sites.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
