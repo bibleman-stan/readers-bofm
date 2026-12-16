@@ -21,19 +21,22 @@ _RETURN = re.compile(r"\b(I|we)\b(?:\s+(?:now|will|shall|must))*\s+return(?:\s+n
 _GRAVEN = re.compile(r"\bgraven(?:\s+(?:thee|me|him|them|it))?[,;:]?$", re.I)      # 1 Nephi 21:16
 
 
-def barred(head, tail):
-    """why a break between these two pieces is barred, or None"""
+def barred(head, tail, graven=True):
+    """why a break between these two pieces is barred, or None. graven=False retires the 1 Nephi 21:16 pattern (seam_sim's
+    SEAM_W341: w341's general writing-verb join weight covers the verse)"""
     if _BRING.search(head) and _NOMINAL.match(tail):
         return "w71: 'bring to pass' needs its object"
     if _RETURN.search(head) and re.match(r"(to|unto)\b", tail, re.I):
         return "w71: the narrator's 'I return' needs its 'to ...' phrase"
-    if _GRAVEN.search(head) and re.match(r"upon\b", tail, re.I):
+    if graven and _GRAVEN.search(head) and re.match(r"upon\b", tail, re.I):
         return "w71: 'graven' needs what it is graven upon"
     return None
 
 
 def calibrate():
     assert barred("I have graven thee", "upon the palms of my hands;"), "calibration: 1 Nephi 21:16"
+    assert not barred("I have graven thee", "upon the palms of my hands;", graven=False), \
+        "calibration: 1 Nephi 21:16 - the pattern bar is off under SEAM_W341 (w341's weight covers it)"
     assert barred("Yea, and it bringeth to pass", "the condition of repentance,"), "calibration: Helaman 14:18"
     assert barred("And now I return", "to an account of the wars"), "calibration: Alma 43:3"
     assert not barred("And it came to pass", "the people did gather"), "calibration: the formula is not 'bring to pass'"

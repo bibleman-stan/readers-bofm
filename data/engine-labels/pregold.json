@@ -1,7 +1,7 @@
 {
 "about": "TF 1.1 engine-side line labels (pre-gold); the gold overlay in tf_gold_feature.py writes the public features from this table. Offsets: letters and digits before the line start.",
 "describes": "v5-pregold line starts, not the reader's edition; use the gold module's break_source",
-"pregold_sha256": "d498b3158671807bf3462cdbababd912bf9d75ec22b81ea1daa3e77adb7e5ae9",
+"pregold_sha256": "5acc0743b6c72025360145a0309918ea743b64bac6835cfbf7cfc4c9d7f1490f",
 "under_label_m140": 6,
 "labels": {
 "1nephi 10:1": [[85,"other",""],[118,"other",""]],
@@ -2522,7 +2522,7 @@
 "alma 24:24": [[55,"other",""],[146,"other",""]],
 "alma 24:25": [[49,"other",""],[77,"engine","S-a"],[127,"other",""],[161,"engine","S-a"]],
 "alma 24:26": [[84,"other",""],[126,"other",""]],
-"alma 24:27": [[38,"other",""],[67,"engine","S-a"],[98,"other",""]],
+"alma 24:27": [[38,"other",""],[98,"other",""]],
 "alma 24:28": [[96,"engine","M88+S-c"]],
 "alma 24:29": [[82,"other",""],[108,"other",""]],
 "alma 24:3": [[39,"other",""]],
