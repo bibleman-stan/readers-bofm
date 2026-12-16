@@ -65,16 +65,24 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     - Alma 14:27 and Alma 37:43 (FJ_WRONG_MAIN_CLAUSE);
     - 3 Ne 9:15, a clause conjunct with its own subject typed S-b, not S-a;
     - 28 verb-to-object seams typed S-a (16 "bring to pass", 6 "made known unto").
-  - The calibration break it names (calibrate_fj_kind_were_it_not on Jacob 2:22) is the one fixed in wt-a94:
-    _v5_verse reads v5 with the w319 step undone, from the committed record.
-- **Trailing PP whose noun holds a relative clause, cut from its verb** (atu-nlp-wiki bf15849, checked by atu-method
-  2026-12-16). 3 Ne 5:10 (v5-pregold, no hold, no pin) breaks "according to the record of Nephi, which was engraven /
-  on the plates which were called the plates of Nephi." Joined, the line is 19 words, below the bound. w130 + w148 (a):
-  "a trailing phrase predicates nothing even when a relative or content clause sits inside its noun"; "the phrase's head
-  decides". Sweep the shape with a calibrated detector: a trailing adjunct PP after its verb, a relative inside its
-  noun, the joined line below the bound, and the engine breaking before the PP. Must-find 3 Ne 5:10; must-nots a PP
-  that heads a clause, and a case past the bound. The reach goes to atu-method for its lens. Exclude the writing-verb
-  sites from this sweep's reach: w341 covers them (atu-method 2026-12-16), so the sweep keeps to non-writing verbs.
+  - The calibration break it names (calibrate_fj_kind_were_it_not on Jacob 2:22) is fixed in dbca96f: _v5_verse
+    reads v5 with the w319 step undone, from the committed record.
+- **Trailing PP whose noun holds a relative clause: the sweep is done and folds into W130** (detector in private
+  reviews/horde-2026-12-16/trailing-pp-sweep/; atu-method 2026-12-16). 3 Ne 5:10 is on a switch-gate hold (the note
+  here said "no hold"; it was wrong). The class is the 55 breaks before the trailing phrase only. The 43 breaks inside
+  it belong to the pair / series seam (FW-WT-PAIR, w48, w223) or to w53. Trailing "according to" phrases are w212b's
+  (w287 / w296 (a)). SEAM_W130 (seam_sim ~l.4818) already carries the w148 (a) test, so no second switch: when W130
+  is built (build-order item 2), its fresh reach covers these rows, and the 7 free ones (1 Ne 19:8, 2 Ne 10:1,
+  Jacob 2:23, Omni 1:22, Alma 56:10, Mormon 1:3, Ether 3:18) go to atu-method with W130's lens pass. Check Alma 56:10's
+  parenthesis attachment first (a parse question). Add 3 Ne 28:31 to _w130_phrase as a must-find: a case-marked -ing
+  heading a PP object ("before the great and coming day when ...") is a phrase head, not a predicate.
+- **A closing dash that opens a line** (atu-method's m204 pilot, 2026-12-16): 1 Ne 21:5's released lines read "...to
+  bring Jacob again to him / --though Israel be not gathered,"; the aside's closing dash should end the line before.
+  The break already sits there in v4-assembled (bofm_generate), so it is upstream of seam_sim's sp_split (which ends
+  the first line with the dash). The live site has 104 lines opening with "--". Many are right: an aside's OPENING dash
+  starts its own line ("--and this remnant of whom I speak is the seed of thy father--"). The build must tell a
+  closing dash from an opening one (pairing within the verse), with a must-find (1 Ne 21:5) and a must-not (an
+  opening dash at a line start), plus a reach. 1 Ne 21:5 stays on ud-fold-held until this ships.
 - **w341: CLEAR TO BUILD, default-off** (Stan at the wiki 2026-12-16T02:40:23Z; audited atu-nlp-wiki 834525b; canon
   atu-method 4a75cf6, after the SVOA place bullet). Stan's caveat: a very strong join weight, NOT an FW-BAR-COMP bar
   ("like everything, we should speak in terms of very strong, not absolute"). Engine join weight only: no UD, no lever 2.
@@ -107,6 +115,23 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   released lines; changed lines only. Exclude gold-chapter verses, pinned verses and verses awaiting Stan's retest. Also
   list the verses that release with no line change. JSON to private reviews/m204-holds-2026-12-16/ for atu-method's
   lenses (batches of about 40; the first batch is the pilot).
+  - Lists built (one --release-holds dry publish; a per-file run trips anchor C6). Pilot (ud-fold batch 1): 18 cleared
+    by both lenses, 22 stay held. Released first: the 15 held by ud-fold alone. Waiting: 2 Ne 4:9 (also on
+    switch-gate-held) and 2 Ne 1:7 (also on w254-held) until those files' batches are lensed; 1 Ne 21:5 until the
+    closing-dash build ships. 1 Ne 22:17 can never release while its ruled break is not shown. Mosiah 21:26's ruled
+    case is now w320 (b)'s break, "pending" until the verse releases.
+  - The pilot's rejects, for the build queue, most frequent first: (1) a subject cut at an appositive or title inside
+    it ("the Lord thy God / shall", 1 Ne 17:55; 2 Ne 1:17; "I the Lord / am", 2 Ne 6:18; m105 / FW-SEAM-SG-RETIRED);
+    (2) a verb pair split under a95's 20-word line ("And I, Nephi, heard / and bear record", 1 Ne 14:27; 1 Ne 12:7;
+    FW-WT-PAIR / w313 (2)(b)); (3) lists on one line past about 10 words or past the bound (2 Ne 9:26, 5:15; w223 /
+    w265); (4) a W319 miss, 2 Ne 10:20 ("seeing that" frame joined at 18 words); (5) singles: 2 Ne 2:19, 1:19, 5:1,
+    11:3, 3:22, 2:5; 1 Ne 22:4, 18:20. Classes (1) and (2) go in wave 2, since each raises later batches' pass rate.
+- **atu-method's ranked build order after the current waves** (private reviews/build-order-2026-12-16/, 67 classes by
+  published breaks changed / size; estimates predate a93, so measure fresh at each gate): 1. SEAM_SYLLABLE_BOUND
+  (OUTER_BOUND_WORD_PROXY, ~57 verses; mostly joins, so the over-merge lens matters most; first, since W130 runs on
+  top of it); 2. W130 (~45; needs the five engine classes from m190 round 2's over-merge failures fixed first);
+  3. OUTER_OPEN_FRAME_THAT_TOP (~25; unblocks MOSIAH_5_12 and ENGINE_REVIEW_HOLDS_NEW_IN_UNDO). Then the classes of 6
+  breaks or fewer, in the file's order.
 - **Built and approved but never shipped (atu-method's ledger reconciliation, 2026-12-16)**, queued after a94, the gloss
   (done 616a890), a92 and w338, in this order:
   1. SEAM_W173 (w173 (2) (b), built 56815b1; expected 0 moves) and SEAM_W144: each one's reach of record. A reach of 0
@@ -200,8 +225,11 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     sw.js v548. The baseline was re-set under a99, and v6 refreshed 329 verses. The first committed step-provenance
     record is in this commit. Its packed size is about 0.94 MB for the two record files, as full objects with no delta
     yet; the whole commit packs to about 2.49 MB. That is under atu-method's 1 MB-per-publish line for the record; the
-    second publish's figure is still owed. tf_labels: 18686 line starts, engine 2848, other 15838. Next: a94 (FTHAT) on
-    top.
+    second publish's figure is still owed. tf_labels: 18686 line starts, engine 2848, other 15838.
+  - **a94 shipped: 3b122cf (2026-12-16).** BOFM-R-FTHAT is folded into the parse cache (5 verses, 18 fields) and its
+    switch retired. Only Mosiah 1:9 moved, cleared by both lenses; it is live-checked on v551. The baseline showed no
+    regressions, and v6 refreshed 1 verse. The record's packed growth at this second publish is 1,890 bytes (git
+    pack-objects), and atu-method closed that watch.
   - **Alma 7:16 stays held** (atu-method's read of the ship test). Lifted, the base engine joins "doeth this, / and
     keepeth" against w329 (c2)'s anchor (framework l.327). Owed after a93: its held lines plus the break before "the
     same", as a hold-line update or a pin with Stan's OK. Say in it whether the "yea, he will remember" split is wanted;
