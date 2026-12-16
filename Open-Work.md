@@ -132,12 +132,12 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   gone. atu-method's three lenses on c120bf9 are in (no new class). The delta reach of record (c120bf9 W319+AICTP to
   64c6edd W319: 23 site verses, 0 review holds lifted) went to atu-method 2026-12-15 for its delta review
   (`bom-reader-private/reviews/w319-w173-2026-12-14/reach-w332-fold/`). atu-method: ship, no holds.
-  - **a93 ruled yes, with a length exception; a98 ruled 15** (Stan 2026-12-15). The length test is built (SEAM_W319_LEN,
-    f0fdd31) and the lenses cleared it at 15. Owed now: ship SEAM_W319 + SEAM_W319_LEN = 15 + anchor C3's rewrite (re-check
-    C3 at 15), then a94 (FTHAT) on top. Report the record's packed growth and tf_labels at this first engine publish
-    carrying data/provenance. No new holds. Alma 60:27, Jacob 5:75 and Hel 16:18
-    keep their lines on held_lines; 3 Ne 4:28, Ether 2:15, Alma 54:11 and Alma 33:21 change, as reviewed. Removals:
-    Mosiah 26:29 and 3 Ne 5:22 only (w296 (a)). Evidence `reach-w319-ship/`.
+  - **a93 shipped at a98's 15: published 3498150 (2026-12-16).** The live check found 329 moved verses, all 329 identical,
+    sw.js v548. The baseline was re-set under a99, and v6 refreshed 329 verses. The first committed step-provenance
+    record is in this commit. Its packed size is about 0.94 MB for the two record files, as full objects with no delta
+    yet; the whole commit packs to about 2.49 MB. That is under atu-method's 1 MB-per-publish line for the record; the
+    second publish's figure is still owed. tf_labels: 18686 line starts, engine 2848, other 15838. Next: a94 (FTHAT) on
+    top.
   - **Alma 7:16 stays held** (atu-method's read of the ship test). Lifted, the base engine joins "doeth this, / and
     keepeth" against w329 (c2)'s anchor (framework l.327). Owed after a93: its held lines plus the break before "the
     same", as a hold-line update or a pin with Stan's OK. Say in it whether the "yea, he will remember" split is wanted;

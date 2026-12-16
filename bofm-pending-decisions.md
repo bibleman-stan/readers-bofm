@@ -69,20 +69,3 @@ ruled against those openings.
 
 **2026-12-16:** in atu-method's session you typed "a92 - narrowed rule accepted (pass on)" (01:10:05). A ship needs your OK
 typed in this session, so it is asked here again: answer "a92 yes" here and it ships after a93 and a94.
-
-### a99 — Reset the rule-checker counts so a93 (the 15-word length test) can go live
-
-Logged 2026-12-16. a93 is built and its words check identical, but the commit gate refused it. Four of the older rule
-checkers count more complaints than their saved counts (frame_predication_merges 37 to 76, severed_complement 28 to 62,
-rule_06_ud 33 to 44, rule_28 0 to 1). Those saved counts can only be reset with your OK here.
-- **Every new complaint was traced to a verse.** All of them are on verses a93 was meant to move: the reviewed list you
-  ruled on in a98. None is on any other verse. Some old complaints cleared.
-- **Why they complain:** those checkers still encode the older join of "And it came to pass that when …" with its main
-  clause. a93 (w319 (b), w332 (a)) withdrew that join when the joined line runs past 15 words. Example, 3 Ne 15:11:
-  "And now it came to pass that when Jesus had spoken these words, / he said unto those twelve whom he had chosen:"
-- **atu-method read the list (2026-12-16):** nothing a93 didn't intend.
-- **After the ship:** the checkers will be taught that this break is licensed, so the same reset is not asked at every
-  later ship.
-- Evidence: private `reviews/a93-baseline-2026-12-16/` (results.md, the full list by checker).
-
-**Recommendation: yes.** Answer "a99 yes" or "a99 no".
