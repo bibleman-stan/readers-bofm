@@ -271,6 +271,11 @@
    "in_source": true,
    "seen": true
   },
+  "ruling FW-BAR-NP, m204: SEAM_SUBJ_TITLE": {
+   "hand": false,
+   "id": "ruling FW-BAR-NP m204 SEAM_SUBJ_TITLE",
+   "in_source": true
+  },
   "ruling FW-RBAR-LONE": {
    "hand": false,
    "id": "ruling FW-RBAR-LONE",

@@ -2608,6 +2608,14 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
         if ep_ is not None:
             W315_REACH.add((CURRENT_VERSE, CURRENT_BAND, f"{lastw.form} / the {ep_.form}"))
             return "[grammar FW-SEAM-SC: restrictive apposition, w315] a name is cut from the bare epithet that restricts it (God / the Father)"
+    # SEAM_SUBJ_TITLE, NP-internal part (FW-BAR-NP; see SUBJ_TITLE): a noun or name is not cut from the title appositive that
+    # follows it, in any position - "the Lord / their God" (Alma 20:18), "my people, / the Nephites" (Omni 1:10). After
+    # SEAM_TITLE_NAME and SEAM_W315, so a site those rules close keeps their reason
+    if SUBJ_TITLE:
+        hit_ = _np_title_cut(w1, w2, by, kids)
+        if hit_:
+            SUBJ_TITLE_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", hit_, "np"))
+            return "[ruling FW-BAR-NP, m204: SEAM_SUBJ_TITLE] a noun is cut from its title appositive (the Lord / their God)"
     # SEAM_INV_COP (framework l.60: never "separate an auxiliary or copula from its verb, even across the subject";
     # atu-method 2026-12-04 from 1 Ne 2:1 "and said unto him: Blessed / art thou Lehi"): a fronted predicate is not cut
     # from its inverted copula - the line ends on the predicate and the next opens on that predicate's own copula
@@ -9017,6 +9025,12 @@ def score(v, a, o, b, tys, s, i):
                 if aside and (by[last_dep].deprel or "").split(":")[0] == "acl" \
                         and not (_named(by[k], by, kids, i) or clause_key(by, kids, last_dep) in DESCRIBED):
                     aside = False
+                # SEAM_SUBJ_TITLE (m105): a title appositive ("the Lord thy God", "Aaron thy son") is the subject's own
+                # words, no aside - the break after it is a subject cut from its verb
+                if aside and SUBJ_TITLE and _subj_title(k, last_dep, by, kids):
+                    aside = False
+                    SUBJ_TITLE_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                                        f"{by[k].form} … {by[last_dep].form} / {by[i].form if i in by else '?'}", "bar-all"))
                 if not aside:
                     if not G4:
                         SUBJECT_BAR_ALL_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
@@ -15848,6 +15862,99 @@ SUBJECT_BAR_ALL_LOG = set()         # (verse, band, "subject / verb"): a seam th
 # Tree only: no punctuation, no word or verse list
 SUBJ_INTERPOSED = True   # shipped e759e0c; flag retired (release train sec. 4) - its calibration toggles this global
 SUBJ_INTERPOSED_LOG = set()   # (verse, band, "subject … / piece …", subject, the piece's head and relation, predicate)
+# SEAM_SUBJ_TITLE (default off; m204, atu-method's lenses on held verses, 2026-12-16): m105 (FW-SEAM-SG-RETIRED: "A subject
+# never ends a line alone. The break between a subject and its predicate is taken only where a nonrestrictive aside on the
+# subject stands between them, and it is then that aside's resumption"). The aside test SEAM_SUBJECT_BAR_ALL and
+# SEAM_SUBJ_INTERPOSED share counts an appositive as a contentful aside when it has ANY word of its own, so a determiner or a
+# possessor made a title an aside and licensed the break after it: "the Lord thy God / shall give thee" (1 Ne 17:55), "I the
+# Lord / am" (2 Ne 6:18), "I the Lord God / will not suffer" (Jacob 2:26), "Aaron thy son / should be" (Mosiah 29:2), "my
+# people, the Nephites, / should fall" (Enos 1:13). A bare name there ("I, Nephi,") already licensed nothing (no word of its
+# own). Under the switch a title appositive is the subject's own words, like the bare name: an appositive (a noun or name)
+# directly after the subject's head (only punctuation between), whose own words are only a determiner, a possessor, name
+# words, a number or a one-word adjective (SUBJ_TITLE_DEPS: no prepositional phrase, no clause anywhere under it), licenses
+# no break after it, so m105's bar holds there. Untouched: an appositive with words of its own beyond a title ("the son of
+# Lehi"), a relative or participle aside (w324 (b), w320 (b): "and they, / having supposed"; Mosiah 17:4), and the W320 yield
+# in SUBJ_INTERPOSED. Its second part, NP-internal (FW-BAR-NP; _np_title_cut, grammar_bar): in any position, a noun is not
+# cut from the title appositive after it ("the Lord / their God", "unto the Lord / my God", "my people, / the Nephites").
+# Tree only: no punctuation test, no word or verse list (w81's ruled S-c heads, W81_HEADS, are that ruling's own scope)
+SUBJ_TITLE = os.environ.get("SEAM_SUBJ_TITLE", "0") == "1"
+SUBJ_TITLE_LOG = set()   # (verse, band, "subject … appositive / next word", path): where the switch withheld the aside licence
+SUBJ_TITLE_DEPS = frozenset({"det", "nmod:poss", "compound", "flat", "amod", "nummod"})
+# w51's distributive absolute ("impart of their substance, every one according to that which he had", Mosiah 18:27; "they
+# shall every man turn", 2 Ne 23:14): the parse reads its "every one" / "each man" as an appositive, but it is no title -
+# the ruling's own determiners
+W51_DISTRIBUTIVE = frozenset({"every", "each"})
+
+
+def _title_form(d, by, kids):
+    """SEAM_SUBJ_TITLE's form: d is an appositive noun or name whose own words are a title's only (SUBJ_TITLE_DEPS, each a
+    single word) - a bare name included - with no clause under it"""
+    if (by[d].deprel or "").split(":")[0] != "appos" or by[d].upos not in ("NOUN", "PROPN"):
+        return False
+    if any(j in by and by[j].upos in ("VERB", "AUX") for j in _sub_ids(d, kids)):
+        return False                      # a clause under it: content of its own
+    for c in kids.get(d, []):
+        if by[c].upos == "PUNCT":
+            continue
+        if (by[c].form or "").lower() in W51_DISTRIBUTIVE:
+            return False                  # w51's distributive ("every one / according to"), which the parse reads appos
+        if (by[c].deprel or "") not in SUBJ_TITLE_DEPS or any(by[j].upos != "PUNCT" for j in kids.get(c, []) if j in by):
+            return False                  # a phrase of its own ("the son / of Lehi"), or a modifier with words of its own
+    return True
+
+
+def _subj_title(k, d, by, kids):
+    """SEAM_SUBJ_TITLE: is d, the subject head k's last dependent, a title appositive (see above) - so no aside of m105's?
+    Only punctuation, or another appositive of k in the same form ("I, Samuel, a Lamanite,"), stands between k and d."""
+    if d <= k or not _title_form(d, by, kids):
+        return False
+    gap_ = {j for j in range(k + 1, min(_sub_ids(d, kids))) if j in by and by[j].upos != "PUNCT"}
+    for e in kids.get(k, []):
+        if e != d and e > k and _title_form(e, by, kids):
+            gap_ -= _sub_ids(e, kids)
+    return not gap_
+
+
+# SEAM_SUBJ_TITLE's NP-internal part (atu-method's lenses 2026-12-16: "the Lord / their God", Alma 20:18, 37:30, 43:49;
+# FW-BAR-NP: never cut a noun phrase inside itself): the break may not fall between a noun or name and a title appositive of
+# it (_title_form, with at least one word of its own: a bare name is SEAM_TITLE_NAME's), the appositive's first word opening
+# the next line and nothing but punctuation or another such title of the same head between them. Kept open, as ruled: w81's
+# two S-c forms (a possessor + father / mother / Son + a name: "my father, / Lehi", "his Son, / Jesus Christ", framework
+# l.44), and an address (the head or the appositive a vocative: "O God, / the Eternal Father", FW-ADDRESS). An appositive
+# with words of its own beyond a title ("the Holy One / of Israel") is not reached (w143 (b), SEAM_W143)
+W81_HEADS = frozenset({"father", "mother", "son"})
+
+
+def _np_title_cut(w1, w2, by, kids):
+    """SEAM_SUBJ_TITLE (NP-internal): 'head … / title' if the break between w1 and w2 cuts a head from its title appositive"""
+    L = next((x for x in reversed(w1) if x.upos != "PUNCT"), None)
+    F = next((x for x in w2 if x.upos != "PUNCT"), None)
+    if L is None or F is None:
+        return None
+    try:
+        li, fi = int(L.id), int(F.id)
+    except (TypeError, ValueError):
+        return None
+    if by.get(li) is not L or by.get(fi) is not F:
+        return None
+    for d, t in by.items():
+        if d < fi or (t.deprel or "").split(":")[0] != "appos" or not t.head or int(t.head) not in by:
+            continue
+        sub_ = {j for j in _sub_ids(d, kids) if j in by and by[j].upos != "PUNCT"}
+        if min(sub_) != fi or not _title_form(d, by, kids) or not any(by[c].upos != "PUNCT" for c in kids.get(d, [])):
+            continue
+        h = int(t.head)
+        if h > li:
+            continue
+        hd = by[h]
+        if "vocative" in ((hd.deprel or "") + (t.deprel or "")):
+            continue                      # an address (FW-ADDRESS)
+        if (hd.lemma or "").lower() in W81_HEADS and t.upos == "PROPN" and any(
+                (by[k].deprel or "") == "nmod:poss" for k in kids.get(h, [])):
+            continue                      # w81's S-c forms (my father, / Lehi; his Son, / Jesus Christ)
+        if _subj_title(h, d, by, kids):
+            return f"{hd.form} / {' '.join(by[j].form for j in sorted(sub_) if by[j].upos != 'PUNCT')}"
+    return None
 # SEAM_SA_DEFAULT_KEEP (default off; atu-method gates sec. 49, 7545434; Open-Work's Mosiah 21:23 re-lay; Lane B): an
 # interposed clause's far-edge S-a (FW-SEAM-SA; the clause stands between its governor's subject and the governor, and the
 # next line opens on the resumed predicate: seam_probe.interposed_clause) sits after the clause's own last WORD, not after
@@ -15900,8 +16007,13 @@ def subj_interposed(i, by, kids, span):
     if last_dep is not None and prev in _sub_ids(last_dep, kids) and (
             (by[last_dep].deprel or "").split(":")[0] in ("acl", "advcl", "appos", "parataxis")
             or by[last_dep].upos in ("VERB", "AUX")) and any(by[c].upos != "PUNCT" for c in kids.get(last_dep, [])):
-        if not ((by[last_dep].deprel or "").split(":")[0] == "acl"
-                and not (_named(by[k], by, kids, i) or clause_key(by, kids, last_dep) in DESCRIBED)):
+        if SUBJ_TITLE and _subj_title(k, last_dep, by, kids):
+            # SEAM_SUBJ_TITLE (m105): a title appositive is the subject's own words, no aside - the bar holds (the W320
+            # yield below still gives a participle offset its break)
+            SUBJ_TITLE_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                                f"{by[k].form} … {by[last_dep].form} / {by[i].form}", "interposed"))
+        elif not ((by[last_dep].deprel or "").split(":")[0] == "acl"
+                  and not (_named(by[k], by, kids, i) or clause_key(by, kids, last_dep) in DESCRIBED)):
             return None
     # the piece: the highest word below the predicate on the chain from the word after the break
     pc = i
@@ -21283,6 +21395,8 @@ def _calibrate_new(get):
         calibrate_w321(get)
     if W339:
         calibrate_w339(get)
+    if SUBJ_TITLE:
+        calibrate_subj_title(get)
     if W324:
         assert W320, "SEAM_W324 is an arm of SEAM_W320 (w324 (b) amends w320's layout): turn both on"
         calibrate_w324(get)
@@ -25223,6 +25337,107 @@ def calibrate_w322(get):
           "18:2, Ether 5:4, Alma 3:11 (frame), Hel 12:1 (no head noun); Alma 18:35 stays a site; the sister clause: Alma 20:27 a site, Alma 10:12 none")
 
 
+def calibrate_subj_title(get):
+    """m23 for SEAM_SUBJ_TITLE (m105's subject bar, FW-BAR-NP; see SUBJ_TITLE). Layouts are simulate()'s on the verse's input
+    lines, both bands. All committed verses are on no pin, hold or override list and outside the frozen gold chapters; the
+    held examples atu-method's lenses named (1 Ne 17:55, 2 Ne 1:17, 2 Ne 6:18, Jacob 2:26, Mosiah 24:14, 28:2, 29:2, Enos
+    1:13; 2 Ne 5:1, Omni 1:10, Alma 20:18, 37:30, 43:49) are run-time probes only.
+    Subject part - must-finds (on: no line ends on the subject's title and opens on its verb, the bar-all row logged; off:
+    that line break in some band, so the test is live): 1 Ne 21:26 'I, the Lord, / am thy Savior', Hel 14:1 'Samuel, the
+    Lamanite, / did prophesy'.
+    NP-internal part - must-finds (the same, the np row): Alma 24:7 'these our brethren, / the Nephites', Hel 9:23
+    'Seezoram, / our chief judge'.
+    Must-nots (the same layout off and on, both bands): w320 (b)'s offset - Mosiah 17:4 'And he / being concealed for many
+    days / did write', Ether 11:11 'And Ethem, / being a descendant of Ahah, / did obtain' (a name appositive the switch reads,
+    then the offset: its two breaks stay); an appositive with words of its own, m105's licence - Alma 33:3 'Zenos, the
+    prophet of old, / has said' (oral).
+    NP-internal must-nots on the tree (_np_title_cut gives no cut): an address - Moroni 5:2 'O God, / the Eternal Father'; w81's
+    S-c form - Moroni 5:2 'thy Son, / Jesus Christ'; an appositive with words of its own (w143 (b), not this switch) - 2 Ne
+    9:24 'the Lord God, / the Holy One of Israel'; planted w51 distributive - Alma 24:7's 'the Nephites' with its
+    determiner read 'every' in a copy of the parse is no title. Refuses on any failure."""
+    import copy
+    who = "SEAM_SUBJ_TITLE"
+    on0, band0 = SUBJ_TITLE, CURRENT_BAND
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+
+    def lay(bk, cv, band, on):
+        globals()["SUBJ_TITLE"] = on
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        SUBJ_TITLE_LOG.clear()
+        try:
+            l_, s_ = get(bk, cv)
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]], {r for r in SUBJ_TITLE_LOG if r[0] == key_(bk, cv)}
+        finally:
+            globals()["SUBJ_TITLE"] = on0
+
+    def cut_at(sents, before, after):
+        # _np_title_cut at the break between the words `before` and `after` (the last / first words around it)
+        for s in sents:
+            by_, kids_, _sp = sp._tree(s)
+            toks_ = [by_[j] for j in sorted(by_)]
+            for n_ in range(1, len(toks_)):
+                w1_ = [x for x in toks_[:n_] if x.upos != "PUNCT"]
+                w2_ = [x for x in toks_[n_:] if x.upos != "PUNCT"]
+                if toks_[n_].upos == "PUNCT" or not w1_ or not w2_:
+                    continue
+                if " ".join(x.form for x in w1_[-len(before.split()):]) == before \
+                        and " ".join(x.form for x in w2_[:len(after.split())]) == after:
+                    return _np_title_cut(toks_[:n_], toks_[n_:], by_, kids_), (s, by_, kids_, toks_, n_)
+        raise AssertionError(f"calibration: {who} - no break '{before} / {after}' in the parse - re-derive")
+    try:
+        for bk, cv, a, b, part in (("1nephi", (21, 26), "I, the Lord,", "am thy Savior", "bar-all"),
+                                   ("helaman", (14, 1), "Samuel, the Lamanite,", "did prophesy", "bar-all"),
+                                   ("alma", (24, 7), "these our brethren,", "the Nephites, unto us", "np"),
+                                   ("helaman", (9, 23), "murder Seezoram,", "our chief judge.", "np")):
+            live = False
+            for band in BANDS:
+                on_, rows = lay(bk, cv, band, True)
+                off_, _r = lay(bk, cv, band, False)
+                assert not any(al(x).startswith(al(b)) for x in on_), \
+                    f"calibration: {who} must-find - {key_(bk, cv)} ({band}): '{a} / {b}' must not be cut ({on_})"
+                assert any(r[3] == part for r in rows), \
+                    f"calibration: {who} must-find - {key_(bk, cv)} ({band}): a '{part}' row ({sorted(rows)})"
+                live = live or any(al(x).startswith(al(b)) for x in off_)
+            assert live, f"calibration: {who} - {key_(bk, cv)}: '/ {b}' is cut in no band with the switch off - re-derive"
+        for bk, cv, bands in (("mosiah", (17, 4), BANDS), ("ether", (11, 11), BANDS), ("alma", (33, 3), ("oral",))):
+            for band in bands:
+                on_, _r = lay(bk, cv, band, True)
+                off_, _r = lay(bk, cv, band, False)
+                assert on_ == off_, f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the same off and on ({off_} / {on_})"
+        assert any(x == "being concealed for many days" for x in lay("mosiah", (17, 4), "oral", True)[0]), \
+            f"calibration: {who} must-not - Mosiah 17:4 keeps w320 (b)'s offset line"
+        assert any(al(x).startswith(al("being a descendant of Ahah")) for x in lay("ether", (11, 11), "oral", True)[0]), \
+            f"calibration: {who} must-not - Ether 11:11 keeps w320 (b)'s offset line"
+        assert any(al(x).startswith(al("has said concerning prayer")) for x in lay("alma", (33, 3), "oral", True)[0]), \
+            f"calibration: {who} must-not - Alma 33:3 keeps m105's licensed break after 'Zenos, the prophet of old,'"
+        globals()["SUBJ_TITLE"] = True
+        for bk, cv, a, b in (("moroni", (5, 2), "O God", "the Eternal Father"), ("moroni", (5, 2), "thy Son", "Jesus Christ"),
+                             ("2nephi", (9, 24), "the Lord God", "the Holy One of Israel")):
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+            got_, _ctx = cut_at(get(bk, cv)[1], a, b)
+            assert got_ is None, f"calibration: {who} must-not - {key_(bk, cv)} '{a} / {b}' is no title cut ({got_})"
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_("alma", (24, 7))
+        got_, (s_, by_, kids_, toks_, n_) = cut_at(get("alma", (24, 7))[1], "these our brethren", "the Nephites")
+        assert got_, f"calibration: {who} - Alma 24:7's tree reads the title cut ({got_})"
+        s2_ = [copy.copy(x) for x in s_]
+        for x in s2_:
+            if x.form == "the" and x.head and any(y.form == "Nephites" and int(y.id) == int(x.head) for y in s2_):
+                x.form = "every"
+        by2_, kids2_, _sp2 = sp._tree(s2_)
+        toks2_ = [by2_[j] for j in sorted(by2_)]
+        assert _np_title_cut(toks2_[:n_], toks2_[n_:], by2_, kids2_) is None, \
+            f"calibration: {who} must-not (planted) - a w51 distributive ('every Nephites') is no title"
+    finally:
+        globals()["SUBJ_TITLE"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    SUBJ_TITLE_LOG.clear()
+    print(f"calibration: {who} passed - subject must-finds 1 Ne 21:26, Hel 14:1; NP must-finds Alma 24:7, Hel 9:23; must-not "
+          f"Mosiah 17:4, Ether 11:11 (w320 (b)), Alma 33:3 (an appositive of its own); on the tree Moroni 5:2 (address, w81), "
+          f"2 Ne 9:24 (w143 (b)), planted w51 distributive")
+
+
 def calibrate_w321(get):
     """m23 for SEAM_W321 (w321 (b) as a88 narrowed it: a thought verb's content clause takes the break before 'that' when it
     opens with a fronted adverbial clause, the verb carries a dependent of its own before 'that', and the joined line passes
@@ -28781,7 +28996,7 @@ def main():
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
                  W190_ATTRIB_LOG, W176_LOG, PAIR_UNDER_SPLIT_LOG,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG):
         log_.clear()
     W339_LOG.clear()      # SEAM_W339: rows a calibration's layout left are not the run's
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
