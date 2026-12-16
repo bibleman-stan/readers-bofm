@@ -471,8 +471,7 @@ and even as I appear unto thee to be in the spirit
 will I appear unto my people in the flesh.
 
 3:17
-And now, as I, Moroni, said
-I could not make a full account of these things which are written,
+And now, as I, Moroni, said I could not make a full account of these things which are written,
 therefore it sufficeth me to say that Jesus showed himself unto this man in the spirit,
 even after the manner and in the likeness of the same body
 even as he showed himself unto the Nephites.
@@ -1901,7 +1900,8 @@ yea, and also unto my brethren whom I love,
 until we shall meet before the judgment-seat of Christ, where all men shall know that my garments are not spotted with your blood.
 
 12:39
-And then shall ye know that I have seen Jesus, and that he hath talked with me face to face,
+And then shall ye know that I have seen Jesus,
+and that he hath talked with me face to face,
 and that he told me in plain humility,
 even as a man telleth another in mine own language, concerning these things;
 
@@ -2095,8 +2095,9 @@ in which time all the people upon the face of the land were shedding blood,
 and there was none to restrain them.
 
 14:1
-And now there began to be a great curse upon all the land because of the iniquity of the people, in which, if a man should lay his tool
-or his sword upon his shelf, or upon the place whither he would keep it, behold, upon the morrow, he could not find it,
+And now there began to be a great curse upon all the land because of the iniquity of the people,
+in which, if a man should lay his tool or his sword upon his shelf, or upon the place whither he would keep it,
+behold, upon the morrow, he could not find it,
 so great was the curse upon the land.
 
 14:2
@@ -2241,8 +2242,7 @@ wherefore, Coriantumr did gather his armies together upon the hill Comnor,
 and did sound a trumpet unto the armies of Shiz to invite them forth to battle.
 
 14:29
-And it came to pass that they came forth,
-but were driven again;
+And it came to pass that they came forth, but were driven again;
 and they came the second time,
 and they were driven again the second time.
 And it came to pass that they came again the third time,

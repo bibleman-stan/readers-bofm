@@ -55,7 +55,7 @@
       "check": "hold_storage",
       "params": {},
       "expect": {"switch-gate-held.txt": 81, "ud-fold-held.txt": 69, "motref-held.txt": 2, "chain3-held.txt": 0, "undo-held.txt": 0,
-                 "fold-held.txt": 0, "w254-held.txt": 15, "regen-held.txt": 5, "edition-flags holds": 8, "held-lines not in a static list": 263}
+                 "fold-held.txt": 0, "w254-held.txt": 15, "regen-held.txt": 5, "edition-flags holds": 8, "held-lines not in a static list": 243}
     },
     {
       "id": "C7-register-classifier-punctuation",

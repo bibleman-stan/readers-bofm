@@ -1,7 +1,6 @@
 # w285 (c) / w284 (c) undo: verses held at their pre-step joined lines (a break the withdrawn w205 / w208 step made is off); reason and exit in held-lines.json
 1nephi 17:36  # undo of the withdrawn w205 / w208 step
 1nephi 4:31  # undo of the withdrawn w205 / w208 step
-3nephi 18:8  # undo of the withdrawn w205 / w208 step
 alma 58:19  # undo of the withdrawn w205 / w208 step
 ether 6:19  # undo of the withdrawn w205 / w208 step
 jacob 7:3  # undo of the withdrawn w205 / w208 step

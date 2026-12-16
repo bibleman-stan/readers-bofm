@@ -1,6 +1,5 @@
 1:1
-And now behold, it came to pass in the commencement of the fortieth year of the reign of the judges over the people of Nephi,
-there began to be a serious difficulty among the people of the Nephites.
+And now behold, it came to pass in the commencement of the fortieth year of the reign of the judges over the people of Nephi, there began to be a serious difficulty among the people of the Nephites.
 
 1:2
 For behold, Pahoran had died, and gone the way of all the earth;
@@ -214,7 +213,9 @@ behold there was no one to fill the judgment-seat;
 therefore there began to be a contention again among the people concerning who should fill the judgment-seat.
 
 2:2
-And it came to pass that Helaman, who was the son of Helaman, was appointed to fill the judgment-seat, by the voice of the people.
+And it came to pass that Helaman,
+who was the son of Helaman,
+was appointed to fill the judgment-seat, by the voice of the people.
 
 2:3
 But behold, Kishkumen, who had murdered Pahoran, did lay wait to destroy Helaman also;
@@ -395,8 +396,7 @@ and unto the youngest, the name of Lehi.
 And they began to grow up unto the Lord.
 
 3:22
-And it came to pass that the wars and contentions began to cease, in a small degree,
-among the people of the Nephites, in the latter end of the forty and eighth year of the reign of the judges over the people of Nephi.
+And it came to pass that the wars and contentions began to cease, in a small degree, among the people of the Nephites, in the latter end of the forty and eighth year of the reign of the judges over the people of Nephi.
 
 3:23
 And it came to pass in the forty and ninth year of the reign of the judges, there was continual peace established in the land,
@@ -1091,8 +1091,7 @@ and did build up unto themselves idols of their gold and their silver.
 
 6:32
 And it came to pass that all these iniquities did come unto them in the space of not many years,
-insomuch that a more part of it had come unto them
-in the sixty and seventh year of the reign of the judges over the people of Nephi.
+insomuch that a more part of it had come unto them in the sixty and seventh year of the reign of the judges over the people of Nephi.
 
 6:33
 And they did grow in their iniquities in the sixty and eighth year also, to the great sorrow and lamentation of the righteous.
@@ -1138,9 +1137,7 @@ and ripening for an everlasting destruction.
 And it came to pass that thus ended the sixty and eighth year of the reign of the judges over the people of Nephi.
 
 7:1
-Behold, now it came to pass in the sixty and ninth year of the reign of the judges over the people of the Nephites,
-that Nephi, the son of Helaman,
-returned to the land of Zarahemla from the land northward.
+Behold, now it came to pass in the sixty and ninth year of the reign of the judges over the people of the Nephites, that Nephi, the son of Helaman, returned to the land of Zarahemla from the land northward.
 
 7:2
 For he had been forth among the people who were in the land northward,
@@ -1225,8 +1222,7 @@ because ye are given away
 that the devil has got so great hold upon your hearts.
 
 7:16
-Yea, how could you have given way to the enticing of him who is seeking to hurl away your souls down to everlasting misery
-and endless wo?
+Yea, how could you have given way to the enticing of him who is seeking to hurl away your souls down to everlasting misery and endless wo?
 
 7:17
 O repent ye, repent ye!
@@ -1488,8 +1484,7 @@ Behold, now we will know of a surety whether this man be a prophet
 and God hath commanded him to prophesy such marvelous things unto us.
 Behold, we do not believe that he hath;
 yea, we do not believe that he is a prophet;
-nevertheless, if this thing which he has said concerning the chief judge be true,
-that he be dead,
+nevertheless, if this thing which he has said concerning the chief judge be true, that he be dead,
 then will we believe that the other words which he has spoken are true.
 
 9:3
@@ -1943,7 +1938,8 @@ save it were a few contentions concerning the points of doctrine which had been 
 
 11:23
 And in the seventy and ninth year there began to be much strife.
-But it came to pass that Nephi and Lehi, and many of their brethren who knew concerning the true points of doctrine, having many revelations daily,
+But it came to pass that Nephi and Lehi, and many of their brethren who knew concerning the true points of doctrine,
+having many revelations daily,
 therefore they did preach unto the people,
 insomuch that they did put an end to their strife in that same year.
 
@@ -2515,9 +2511,9 @@ that thereby men may be brought into the presence of the Lord.
 14:16
 Yea, behold, this death bringeth to pass the resurrection,
 and redeemeth all mankind from the first death--that spiritual death;
-for all mankind, by the fall of Adam being cut off
-from the presence of the Lord, are considered as dead, both as to things temporal
-and to things spiritual.
+for all mankind,
+by the fall of Adam being cut off from the presence of the Lord,
+are considered as dead, both as to things temporal and to things spiritual.
 
 14:17
 But behold, the resurrection of Christ redeemeth mankind,
@@ -2820,9 +2816,8 @@ and to contend among themselves, saying:
 
 16:18
 That it is not reasonable that such a being as a Christ shall come;
-if so, and he be the Son of God,
-the Father of heaven and of earth,
-as it has been spoken, why will he not show himself unto us as well as unto them who shall be at Jerusalem?
+if so, and he be the Son of God, the Father of heaven and of earth, as it has been spoken,
+why will he not show himself unto us as well as unto them who shall be at Jerusalem?
 
 16:19
 Yea, why will he not show himself in this land as well as in the land of Jerusalem?
