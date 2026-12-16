@@ -3,7 +3,6 @@
 1nephi 11:1  # w214 break, held as live
 1nephi 18:4  # w214 break, held as live
 1nephi 22:1  # w214 break, held as live
-2nephi 1:7  # w211 break, held as live
 2nephi 1:9  # w211 break, held as live
 2nephi 2:13  # w211 break, held as live
 2nephi 5:7  # w211 break, held as live
@@ -99,7 +98,6 @@ alma 17:12  # w259 release
 alma 17:2  # w259 release
 alma 17:4  # w259 release
 alma 17:8  # w259 release
-alma 18:16  # w259 release
 alma 18:34  # w259 release
 alma 18:7  # w259 release
 alma 19:26  # w259 release
