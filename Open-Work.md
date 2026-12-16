@@ -715,6 +715,10 @@ A better tree makes the rules see more; it does not make the lines right by itse
    And 3 Ne 28:35 (atu-method, NAMED_IN_PP gate): "that thereby salvation might come" hangs on "trampled" (inside the
    relative) in v0-cache, but it reads equally with "get rid of"; FW-UNSURE keeps the published lines (static hold) until two
    line-blind readers settle the advcl head of "come".
+   And Alma 42:2 (atu-method gates sec. 109, from the wiki's per-verse class 10 readings, atu-nlp-wiki 847497a): "to keep"
+   hangs on "placed" or on "turned" ("he placed at the east end of the garden of Eden, cherubim, and a flaming sword which turned every way, to keep the
+   tree of life"); an
+   attachment question, not a relative one. The verse stays held until two line-blind readers settle the head.
 9. **Known limit, SEAM_W285_FINITE (atu-method 2026-12-16: leave it, log it)** - `_opens_purpose` skips a leading "and" but
    not "and also", so at an "and also that ... may" pair member FW-KEEP-CEIL's 17 never releases the join. Today's sites
    (Alma 43:8, Hel 14:11) sit past the outer bound anyway, so no line changes.

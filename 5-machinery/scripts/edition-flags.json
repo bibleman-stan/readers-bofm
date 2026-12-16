@@ -40,7 +40,8 @@
     "SEAM_W285_FINITE": "1",
     "SEAM_DIRECT_SPEECH": "1",
     "SEAM_FW_ACT_NAMED": "1",
-    "SEAM_AUX_BAR_TREE": "1"
+    "SEAM_AUX_BAR_TREE": "1",
+    "SEAM_PURPOSE_TO_BETWEEN": "1"
   },
   "holds": {
     "2nephi 24:16": "SEAM_BARE_AUX: only Mosiah 20:1, Hel 2:8, Moroni 6:9 were cleared (atu-method 2026-12-03 20:41); held at published lines",

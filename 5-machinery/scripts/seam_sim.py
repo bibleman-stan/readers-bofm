@@ -286,6 +286,8 @@ def purpose_to_site(t, rel, gov, by, kids, i):
     if any(j in by and by[j].upos != "PUNCT" for j in range(i, first)) or first < i:
         return None                      # the seam is not at the opening of the to-phrase
     g_ = int(gov.id)
+    if PURPOSE_TO_BETWEEN:
+        return _pt_between_read(t, gov, by, kids, i)
     for j in range(g_ + 1, i):
         if j not in by or by[j].upos == "PUNCT":
             continue
@@ -320,6 +322,226 @@ def purpose_to_site(t, rel, gov, by, kids, i):
             if r_ not in _PT_PLAIN:
                 return False, f"between: {r_} '{x.form}'"
     return True, "joined"
+
+
+# SEAM_PURPOSE_TO_BETWEEN (default off; atu-method 222b1b2, narrowed by b5e635e; its reading of w259 audited by the wiki
+# 2026-12-16, moderate): what "comes between" means, read as framework FW-PURPOSE-TO now states it. "(i) It is measured
+# from the to phrase's own head in the tree. ... (ii) A phrase with a relative or content clause inside its noun is still
+# a phrase, and its head decides (carrying w148 (a)'s class to w259 is our analysis); a plain phrase is not something
+# between (Alma 1:2 brought before him / to be judged). So Mosiah 29:14 joins. Where the parse hangs the to phrase on the
+# relative's own verb, the tree stands and the phrase is that verb's own purpose ... The site is ambiguous, and goes to
+# review, only where the relative's verb already has a purpose or complement that the to phrase would compete with ...
+# An appositive inside the intervening object (these our brethren, the Nephites, Alma 24:7) is a plain phrase, so it does
+# not come between either. (iii) Where the to phrase is shared by coordinated verbs, an intervening coordinator and
+# conjunct are not between only while the intervening conjunct carries no object, oblique or clausal complement of its
+# own (m107's test); otherwise it is a second predication and comes between. Alma 10:14 hired or appointed by the people
+# to administer the law joins." Read on the tree: (i) the walk starts at the to-phrase's head, as the shipped walk does;
+# (ii) a relative (acl:relcl) or content clause (an acl with a subject of its own) whose head is the noun of an object or
+# oblique of the verb (or of a noun inside that phrase) belongs to the phrase, and what sits above it in the phrase is read
+# as before; a participle or infinitive on the noun is neither and still comes between. An appositive on the object or
+# oblique noun is part of the phrase, not an aside (atu-method b5e635e: "An appositive inside the intervening object
+# (these our brethren, the Nephites, Alma 24:7) is a plain phrase"; grounded since the wiki's w58 audit, 860eead /
+# atu-method fd2ae97, on m117 - a bare name in apposition is not an aside - and w159 (a)). A to-phrase whose own head is the verb of such a
+# relative, inside an object or oblique of an earlier verb, stands as that verb's purpose (b5e635e: "Where the parse hangs
+# the to phrase on the relative's own verb, the tree stands ... either attachment keeps it on the line"), and the walk runs
+# from that verb as from any other; it is an ambiguous site - not joined, routed to engine review like a
+# purpose-to-review.txt row (the verse keeps its published lines), logged for lever 2 - "only where the relative's verb
+# already has a purpose or complement that the to phrase would compete with" (_pt_competing: an xcomp, a ccomp, or an
+# advcl purpose of that verb other than this to-phrase). (iii) a verb conjunct of the to-phrase's head, with no subject of its own and no complement by m107's own test
+# (_m107_compl), is passed with its coordinator, and its own dependents are read against it as the head's are. Asides,
+# adverbial clauses, a conjunct with its own complement or subject, and a participle or infinitive still come between, and
+# the seam is left to the weights. The wiki's ruling on Mosiah 23:33 (FW-PURPOSE-TO reading (ii), atu-method 2026-12-16)
+# narrows (ii): "a DESCRIBING relative inside the object comes between. A DEFINING relative or a content clause does not",
+# read by w47's structural cues as the engine already reads them (_pt_w47: _w324_cue, then a1_rel_kind's zero relative and
+# pronoun head) - a describing relative comes between, a defining one or a content clause belongs to the phrase, and one
+# w47 leaves open (a who / which relative on a common-noun head) is an ambiguous site, not joined and routed to engine
+# review. Punctuation is never read
+PURPOSE_TO_BETWEEN =os.environ.get("SEAM_PURPOSE_TO_BETWEEN", "0") == "1"
+PURPOSE_TO_BETWEEN_LOG = set()   # (verse, band, "verb / to-verb", the new reading where it differs from the shipped one)
+_PT_NOMINAL = ("NOUN", "PROPN", "PRON", "NUM")
+
+
+def _pt_noun_clause(k, by, kids):
+    """SEAM_PURPOSE_TO_BETWEEN (ii): token k heads a relative (acl:relcl) or a content clause (an acl verb with a subject
+    of its own) on a noun - FW-PURPOSE-TO's "a relative or content clause inside its noun" (w148 (a)'s class)."""
+    x = by[k]
+    if (x.deprel or "").split(":")[0] != "acl" or not x.head or int(x.head) not in by \
+            or by[int(x.head)].upos not in _PT_NOMINAL:
+        return False
+    return (x.deprel or "") == "acl:relcl" or any(
+        (by[c].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for c in kids.get(k, []))
+
+
+def _pt_rel_host(gov, by, kids):
+    """SEAM_PURPOSE_TO_BETWEEN (ii), the ambiguous case: the to-phrase's own head gov is the verb of a relative inside an
+    object or oblique of an earlier verb (FW-PURPOSE-TO: "unless the parse hangs the to phrase on the relative's verb,
+    which makes the site ambiguous"). The relative's noun is climbed through its own phrase (a noun's nmod, conjunct,
+    compound or flat name) to the object or oblique. Returns that earlier verb's form, or None."""
+    if (gov.deprel or "") != "acl:relcl" or not gov.head or int(gov.head) not in by:
+        return None
+    n_, seen = int(gov.head), set()
+    while n_ in by and n_ not in seen and by[n_].upos in _PT_NOMINAL:
+        seen.add(n_)
+        r_ = (by[n_].deprel or "").split(":")[0]
+        h_ = int(by[n_].head or 0)
+        if r_ in ("obj", "iobj", "obl") and h_ in by and by[h_].upos in ("VERB", "AUX") and h_ < int(gov.id):
+            return by[h_].form or ""
+        if r_ not in ("nmod", "conj", "compound", "flat") or h_ == 0:
+            return None
+        n_ = h_
+    return None
+
+
+def _pt_competing(t, gov, by, kids):
+    """SEAM_PURPOSE_TO_BETWEEN (ii), b5e635e: a dependent of the relative's verb gov, other than the to-phrase t, that the
+    to-phrase would compete with - FW-PURPOSE-TO: "only where the relative's verb already has a purpose or complement that
+    the to phrase would compete with". Read on the tree: an xcomp or ccomp of gov, or an advcl purpose of gov - a
+    to-infinitive (an advcl verb with a "to" mark and no subject of its own, purpose_to_site's own test) or a that + modal
+    purpose clause (the engine's is_purpose_that test, g._decisions.is_purpose_that_clause). Returns "rel 'form'" or None."""
+    for c in kids.get(int(gov.id), []):
+        if c == int(t.id) or c not in by:
+            continue
+        x = by[c]
+        r_ = (x.deprel or "").split(":")[0]
+        if r_ in ("xcomp", "ccomp"):
+            return f"{r_} '{x.form}'"
+        if r_ == "advcl":
+            ks = kids.get(c, [])
+            to_inf = any((by[k].form or "").lower() == "to" and (by[k].deprel or "") == "mark" for k in ks) and not any(
+                (by[k].deprel or "").startswith(("nsubj", "expl", "csubj")) for k in ks)
+            if to_inf or g._decisions.is_purpose_that_clause(x, by):
+                return f"advcl purpose '{x.form}'"
+    return None
+
+
+def _pt_w47(c, by, kids):
+    """SEAM_PURPOSE_TO_BETWEEN (ii), the wiki's ruling on Mosiah 23:33 (FW-PURPOSE-TO reading (ii), atu-method 2026-12-16):
+    "a DESCRIBING relative inside the object comes between. A DEFINING relative or a content clause does not", read by
+    w47's structural cues as the engine already reads them - never punctuation, never the relative word "who" alone.
+    c heads a noun clause (_pt_noun_clause). Returns (kind, cue), kind "content", "defining", "describing" or "open":
+      content     an acl with a subject of its own that is no relative (a content clause)
+      w47's cues  _w324_cue, the engine's own reading of w47 (a "that" relative, v3's identifies call (IDENTIFIED) or a
+                  head led by that / those / such: defining; v3's describes call (DESCRIBED), a named head (_named, a plural
+                  group name excepted) or which + noun: describing)
+      a1_rel_kind's defining cues past those: a zero relative (no relative word before its verb) or a pronoun head
+      open        any other relative (a who / which relative on a common-noun head): w47 leaves it open - engine review"""
+    x = by[c]
+    if (x.deprel or "") != "acl:relcl":
+        return "content", "a content clause"
+    h = int(x.head)
+    ids = sorted(j for j in _oc_sub(c, kids) if j in by and by[j].upos != "PUNCT")
+    cue = _w324_cue(c, h, ids, by, kids)
+    if cue is not None:
+        kind_, why_ = cue.split(":", 1)
+        return ("defining" if kind_ == "identifying" else "describing"), why_
+    word = next(((by[j].form or "").lower() for j in ids if j < c and (
+        (by[j].form or "").lower() in sp.REL_PRON or ((by[j].form or "").lower().startswith("where") and len(by[j].form or "") > 5))), None)
+    if word is None:
+        return "defining", "zero relative"
+    if by[h].upos in ("PRON", "DET", "NUM"):
+        return "defining", "pronoun head"
+    return "open", word
+
+
+def _pt_np_appos(chain, top, by):
+    """SEAM_PURPOSE_TO_BETWEEN (ii), b5e635e: the appositives in the chain hung on the object or oblique noun top itself -
+    read as part of its phrase, not as asides ("these our brethren, the Nephites", Alma 24:7)."""
+    return {k for k in chain[:-1] if (by[k].deprel or "").split(":")[0] == "appos" and int(by[k].head or 0) == top}
+
+
+def _pt_between_read(t, gov, by, kids, i):
+    """SEAM_PURPOSE_TO_BETWEEN: purpose_to_site's "between" walk under FW-PURPOSE-TO's reading (i)-(iii) (see the block
+    above): (joined, detail), the detail strings the shipped walk's where it leaves the seam to the weights."""
+    g_ = int(gov.id)
+    how_ = set()
+    host_ = _pt_rel_host(gov, by, kids)
+    if host_ is not None:
+        # b5e635e: the tree stands - the to-phrase is the relative's own verb's purpose (Alma 5:27), and either attachment
+        # keeps it on the line; the site is ambiguous only where it competes with that verb's own purpose or complement
+        comp_ = _pt_competing(t, gov, by, kids)
+        if comp_ is not None:
+            return False, (f"ambiguous: the to-phrase hangs on the relative's verb '{gov.form}' inside a phrase of "
+                           f"'{host_}', which has its own {comp_} (lever 2)")
+        how_.add("the relative's own verb")
+    amb_ = None
+    for j in range(g_ + 1, i):
+        if j not in by or by[j].upos == "PUNCT":
+            continue
+        k, chain = j, []
+        while k != g_:
+            x = by.get(k)
+            if x is None or k in chain or not x.head or int(x.head) == 0:
+                return False, f"between: '{by[j].form}' hangs outside the verb's own phrase"
+            chain.append(k)
+            k = int(x.head)
+        why_ = _pt_chain(chain, g_, by, kids, i, how_)
+        if why_ is not None:
+            if why_.startswith("ambiguous"):
+                amb_ = amb_ or why_      # an open relative goes to review unless something else comes between
+                continue
+            return False, why_
+    if amb_ is not None:
+        return False, amb_
+    return True, "joined" + (f" ({', '.join(sorted(how_))})" if how_ else "")
+
+
+def _pt_chain(chain, a_, by, kids, i, how_):
+    """SEAM_PURPOSE_TO_BETWEEN: the chain (a word between, up to a_'s own dependent, chain[-1]) read against the anchor
+    a_ - None when the word belongs to a_'s own plain phrases, else what comes between (the shipped walk's words)."""
+    top = chain[-1]
+    x = by[top]
+    if (x.deprel or "").split(":")[0] == "conj" and x.upos in ("VERB", "AUX") and top < i \
+            and not any((by[c].deprel or "").split(":")[0] in ("nsubj", "csubj", "expl") for c in kids.get(top, [])):
+        # (iii): the intervening conjunct and its coordinator are passed while the conjunct carries no complement of its own
+        if _m107_compl(top, by, kids):
+            return f"between: a second predication (conj '{x.form}' with its own complement, m107)"
+        how_.add("a coordinated predicate passed")
+        return None if len(chain) == 1 else _pt_chain(chain[:-1], top, by, kids, i, how_)
+    # (ii): in an object or oblique, a relative or content clause on a noun belongs to the phrase - only what sits above
+    # it in the phrase is read
+    np_appos = set()
+    if (x.deprel or "").split(":")[0] in ("obj", "iobj", "obl") and x.upos in _PT_NOMINAL:
+        for n_ in range(len(chain) - 2, -1, -1):          # from the phrase's head down: the outermost such clause
+            if _pt_noun_clause(chain[n_], by, kids):
+                # the wiki's ruling on Mosiah 23:33: a describing relative comes between, a defining one or a content
+                # clause belongs to the phrase, and one w47 leaves open goes to engine review
+                c_ = by[chain[n_]]
+                kind_, cue_ = _pt_w47(chain[n_], by, kids)
+                if kind_ == "describing":
+                    return f"between: a describing relative (w47, {cue_}: '{c_.form}' on '{by[int(c_.head)].form}')"
+                if kind_ == "open":
+                    return (f"ambiguous: a relative w47 leaves open ('{cue_}' ... '{c_.form}' on '{by[int(c_.head)].form}') "
+                            f"inside the phrase (review)")
+                chain = chain[n_ + 1:]
+                how_.add("a content clause inside the phrase's noun" if kind_ == "content"
+                         else f"a defining relative inside the phrase's noun ({cue_})")
+                break
+        # b5e635e: "An appositive inside the intervening object (these our brethren, the Nephites, Alma 24:7) is a plain
+        # phrase" - an appos on the object or oblique noun itself is read as part of the phrase, not as an aside (ground:
+        # m117, a bare name in apposition is not an aside, and w159 (a); atu-method fd2ae97)
+        np_appos = _pt_np_appos(chain, top, by)
+        if np_appos:
+            how_.add("an appositive inside the phrase")
+    for k in reversed(chain):
+        y = by[k]
+        r_ = (y.deprel or "").split(":")[0]
+        if r_ in _PT_ASIDE and k not in np_appos:
+            return f"between: an aside ({r_} '{y.form}')"
+        if (r_ in _PT_CLAUSE and y.upos in ("VERB", "AUX")) or (r_ in ("acl", "advcl", "ccomp", "csubj", "parataxis")) \
+                or any((by[c].deprel or "").startswith(("nsubj", "csubj")) for c in kids.get(k, [])):
+            return f"between: a clause ({r_} '{y.form}')"
+    for k in reversed(chain):
+        y = by[k]
+        r_ = (y.deprel or "").split(":")[0]
+        if r_ == "nsubj" and int(y.head) == a_ and k > a_:
+            continue                     # an inverted subject (the shipped walk's reading, Jacob 5:21)
+        if k in np_appos:
+            continue                     # an appositive inside the phrase (b5e635e)
+        if r_ == "xcomp":
+            return f"between: a predicate (xcomp '{y.form}')"
+        if r_ not in _PT_PLAIN:
+            return f"between: {r_} '{y.form}'"
+    return None
 
 
 PURPOSE_TO_REVIEW = set()   # (verse, band): a purpose site routed to engine review (purpose_to_review) - review-held.txt
@@ -3277,11 +3499,29 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # time / to recover them", 2 Ne 6:14, SEAM_ADV_MARK's anchor)
     if PURPOSE_TO_JOIN and not free:
         pt_ = purpose_to_site(t, rel, gov, by, kids, i)
+        if pt_ is not None and PURPOSE_TO_BETWEEN:
+            # SEAM_PURPOSE_TO_BETWEEN's row: where FW-PURPOSE-TO's reading of "between" decides the site otherwise than the
+            # shipped walk, or reads it ambiguous
+            globals()["PURPOSE_TO_BETWEEN"] = False
+            try:
+                old_ = purpose_to_site(t, rel, gov, by, kids, i)
+            finally:
+                globals()["PURPOSE_TO_BETWEEN"] = True
+            if old_ is None or old_[0] != pt_[0] or pt_[1].startswith("ambiguous"):
+                PURPOSE_TO_BETWEEN_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                                            f"{gov.form if gov is not None else ''} / {t.form}",
+                                            f"{pt_[1]} (shipped: {old_[1] if old_ else 'no site'})"))
         if pt_ is not None:
             rv_ = pt_[0] and purpose_to_review(t, gov, by, kids, i)
+            # SEAM_PURPOSE_TO_BETWEEN: an ambiguous attachment "goes to parse repair and is held" (FW-PURPOSE-TO (i)): the
+            # same engine-review routing as a listed site - not joined, the seam weighed as without the switch, the verse
+            # keeping its published lines (review-held.txt)
+            amb_ = PURPOSE_TO_BETWEEN and not pt_[0] and pt_[1].startswith("ambiguous")
             PURPOSE_TO_JOIN_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
                                      " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4]),
-                                     "review: listed (purpose-to-review.txt)" if rv_ else pt_[1]))
+                                     "review: listed (purpose-to-review.txt)" if rv_ else
+                                     ("review: " + pt_[1]) if amb_ else pt_[1]))
+            rv_ = rv_ or amb_
             if rv_:
                 # routed to engine review, not to the w259 join (purpose-to-review.txt, atu-method's hand-check): the seam is
                 # weighed as without the switch, and the verse keeps its published lines (review-held.txt, w102 (2)'s list)
@@ -4348,6 +4588,12 @@ def _chain(k, by, kids):
 _COMPL = ("obj", "iobj", "obl", "ccomp", "xcomp")
 
 
+def _m107_compl(m, by, kids):
+    """m107's per-verb test as pair_site reads it (both_compl): the verb m carries an object, oblique or clausal complement
+    of its own. Shared with SEAM_PURPOSE_TO_BETWEEN (iii), which FW-PURPOSE-TO reads by "m107's test"."""
+    return any((by[c].deprel or "").split(":")[0] in _COMPL for c in kids.get(m, []))
+
+
 def pair_site(by, kids, span, i):
     """atu-method m106 as audited (eae275f): '<first> n1 / <second> n2' when a break before token i is
     the seam before the second member of a real pair; else None.
@@ -4413,8 +4659,7 @@ def pair_site(by, kids, span, i):
     # m107 as ruled: "lay" with an object is not posture ("lay snares and catch fowls", Ether 2:2)
     motion = (by[r].lemma or "").lower() in PAIR_MOTION and not (
         (by[r].lemma or "").lower() == "lay" and any((by[c].deprel or "").split(":")[0] == "obj" for c in kids.get(r, [])))
-    both_compl = pos(by[r]) == "V" and all(
-        any((by[c].deprel or "").split(":")[0] in _COMPL for c in kids.get(m, [])) for m in (r, h))
+    both_compl = pos(by[r]) == "V" and all(_m107_compl(m, by, kids) for m in (r, h))
     # SEAM_PAIR_UNDER_SPLIT: the first verb's complements are its own only before the second member; one after it is the
     # pair's shared dependent (UD hangs it on the first conjunct), as w131 (3)'s count reads it
     if PAIR_UNDER_SPLIT and both_compl and not any(
@@ -11729,6 +11974,8 @@ def outer_open(v, a, o, b, s, i):
                 if s_ is not None and s_[0] and purpose_to_review(x, g_, by_, kids_, f_):
                     PURPOSE_TO_REVIEW.add((CURRENT_VERSE or "", CURRENT_BAND or ""))
                     return False, "review"
+                if PURPOSE_TO_BETWEEN and s_ is not None and not s_[0] and s_[1].startswith("ambiguous"):
+                    PURPOSE_TO_REVIEW.add((CURRENT_VERSE or "", CURRENT_BAND or ""))   # held, as at the seam (grammar_bar)
                 return s_
             if any(s_ is not None and s_[0] for s_ in [site_(*r) for r in right]):
                 OUTER_WHY[(CURRENT_VERSE, CURRENT_BAND, o)] = "w259: a to-phrase of purpose stays with its verb (SEAM_PURPOSE_TO_JOIN)"
@@ -18836,6 +19083,8 @@ def calibrate_new(get):
         _calibrate_new(get)
         if PURPOSE_TO_JOIN:
             calibrate_purpose_to_join(get)
+            if PURPOSE_TO_BETWEEN:
+                calibrate_purpose_to_between(get)
     finally:
         globals()["W319"] = w319_on_
     if W319:
@@ -26917,8 +27166,12 @@ def calibrate_purpose_to_join(get):
     # to destroy"), a participle clause (Helaman 5:14 "went forth, keeping the commandments of God, / to teach"), an
     # apposition (2 Ne 9:4 "searched much, many of you, / to know"), a secondary predicate (2 Ne 23:9 "cometh, cruel both
     # with wrath and fierce anger, / to lay the land desolate")
-    nots_pt = (("mosiah", (23, 33), "to plead with their brethren", "between: a clause"),
-                       ("mormon", (5, 4), "to destroy the inhabitants", "between: a clause"),
+    # SEAM_PURPOSE_TO_BETWEEN flips the two relative-clause rows (FW-PURPOSE-TO (ii), atu-method 222b1b2: "A phrase with a
+    # relative or content clause inside its noun is still a phrase, and its head decides"): with it on they are its
+    # must-finds (calibrate_purpose_to_between), not must-nots here
+    nots_rel_pt = (("mosiah", (23, 33), "to plead with their brethren", "between: a clause"),
+                   ("mormon", (5, 4), "to destroy the inhabitants", "between: a clause"))
+    nots_pt = (() if PURPOSE_TO_BETWEEN else nots_rel_pt) + (
                        ("helaman", (5, 14), "to teach the word of God", "between: a clause"),
                        ("2nephi", (9, 4), "to know of things", "between: an aside"),
                        ("2nephi", (23, 9), "to lay the land desolate", "between: a predicate"))
@@ -27342,6 +27595,320 @@ def calibrate_aux_bar_tree(get):
           f"and on ({on_} | {on2_}); must-not (planted on 2 Ne 5:12, 'had' VERB, 'also' mark) this bar off and on; must-find "
           f"(planted on 1 Ne 11:12, Alma 42:16's shape) this bar off, on {fon_}; "
           f"probe Alma 42:16 '/ affixed': off {p4_[0]}, on {p4_[1]}")
+
+
+def calibrate_purpose_to_between(get):
+    """m23 for SEAM_PURPOSE_TO_BETWEEN (FW-PURPOSE-TO's "What comes between means", atu-method 222b1b2). Run with
+    SEAM_PURPOSE_TO_JOIN on; the switch is toggled here, so "off" is the shipped walk and "on" the new reading. Layouts are
+    simulate()'s on the verse's input lines, both bands. Every case is on no pin, hold or override list and outside the
+    gold chapters; Mosiah 29:14 and Alma 10:14, the canon's own examples, are held, so they are probed, never asserted.
+    (ii), the wiki's ruling on Mosiah 23:33 (w47's cues, _pt_w47): must-find (planted), a defining relative inside the
+    verb's object or oblique belongs to the phrase - Mormon 5:4 with its relative word read "that": off a line opens on the
+    to-phrase and the tree reads 'between: a clause'; on, no line opens on it in either band and a joined row names the
+    defining relative; must-not, a describing relative comes between - Mosiah 23:33 as it stands (v3's describes call),
+    and Mormon 5:4 with its head planted a name standing as the object: not joined, the same layout off and on, nothing
+    routed; the open case - Mormon 5:4 as it stands ("which" on "country") - is not joined and goes to engine review in
+    both bands, the same layout off and on. (iii) a coordinated predicate passed: the corpus has no unprotected verse whose
+    reading (iii) changes (the scan found Alma 10:14 and Ether 11:21, both held), so the case is planted on Alma 13:6:
+    the oblique of the intervening conjunct "ordained" re-hung on the first conjunct, as UD hangs a shared dependent
+    (Alma 10:14's "by the people" hangs on "hired"), leaves "ordained" with nothing of its own, and the tree reads joined.
+    Must-nots: (iii) a conjunct with its own complement (m107's test) comes between - Alma 13:6 and Alma 46:31 as they
+    stand; a genuine clause or aside of the verb between (Helaman 5:14's participle advcl, 2 Ne 9:4's apposition): the
+    same layout and the same row with the switch off and on, the to-phrase on its own line read aloud. atu-method b5e635e:
+    must-find, an appositive on the object noun is part of the phrase (Alma 24:7 "these our brethren, the Nephites"):
+    between off, joined on, no line opening on the to-phrase in either band; must-find (planted), Mormon 5:4 with its
+    to-phrase hung on the relative's verb "lay" - the tree stands, joined off and on, nothing routed to review; must-not
+    (planted), the same with "us" relabelled an xcomp of "lay", so the to-phrase competes with that verb's own complement
+    - 'ambiguous', not joined, and the verse held for engine review in the read-aloud band (FW-PURPOSE-TO (i): "the site
+    goes to parse repair and is held"; no free verse has the shape). The review list: every purpose-to-review.txt row still names exactly
+    one joined site directly after the verb's object with the switch on. Refuses on any failure."""
+    import copy
+    who = "SEAM_PURPOSE_TO_BETWEEN"
+    on0, join0, band0 = PURPOSE_TO_BETWEEN, PURPOSE_TO_JOIN, CURRENT_BAND
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+    opens_ = lambda lines, ph: any(al(x).startswith(al(ph)) for x in lines)
+    # (ii), the wiki's ruling on Mosiah 23:33 (w47's cues, _pt_w47). The corpus has one defining relative inside an object
+    # before a purpose to-phrase, Mosiah 29:14 (v3's identifies call), held - so the defining must-find is planted: Mormon
+    # 5:4's "the country which lay before us" with its relative word read as "that" (w47's that-relative cue).
+    # (book, (ch, v), the to-phrase, the relative word, the form planted for it)
+    finds_def_planted = (("mormon", (5, 4), "to destroy the inhabitants", "which", "that"),)
+    # must-not, a describing relative comes between: Mosiah 23:33 "sent forth their wives, who were the daughters of the
+    # Lamanites, to plead with their brethren" (v3's describes call) as it stands - (book, (ch, v), the to-phrase, the cue)
+    nots_desc = (("mosiah", (23, 33), "to plead with their brethren", "v3"),)
+    # must-not (planted), a name head: no free verse has a relative on a name inside an object before a purpose to-phrase,
+    # so Mormon 5:4's head "country" is planted a name (PROPN) standing as the object (_named reads no name in an oblique)
+    # - (book, (ch, v), the to-phrase, the head noun)
+    nots_named_planted = (("mormon", (5, 4), "to destroy the inhabitants", "country"),)
+    # the open case goes to engine review: Mormon 5:4 as it stands ("which" on the common noun "country", no that / those /
+    # such: w47 leaves it open) - not joined, held for review read aloud, the same layout off and on
+    open_review = (("mormon", (5, 4), "to destroy the inhabitants"),)
+    # (book, (ch, v), the to-phrase, the conjunct's form): Alma 13:6 "called by this holy calling, and ordained unto the
+    # high priesthood of the holy order of God, to teach his commandments"; Alma 46:31 "took his army and marched out with
+    # his tents into the wilderness, to cut off the people"
+    nots_iii = (("alma", (13, 6), "to teach his commandments", "ordained"), ("alma", (46, 31), "to cut off the", "marched"))
+    finds_iii_planted = (("alma", (13, 6), "to teach his commandments", "ordained"),)
+    # (book, (ch, v), the to-phrase, the row): a participle clause of the verb between (Hel 5:14 "went forth, keeping the
+    # commandments of God, to teach the word of God"), an apposition (2 Ne 9:4 "searched much, many of you, to know")
+    nots_clause = (("helaman", (5, 14), "to teach the word of God", "between: a clause (advcl"),
+                   ("2nephi", (9, 4), "to know of things", "between: an aside"))
+    # (ii), b5e635e: an appositive on the object noun is part of the phrase (Alma 24:7 "sent these our brethren, the
+    # Nephites, unto us, to preach unto us") - (book, (ch, v), the to-phrase)
+    finds_appos = (("alma", (24, 7), "to preach unto us"),)
+    # (ii), b5e635e: the to-phrase hung on the relative's own verb - (book, (ch, v), the to-phrase, the relative's verb the
+    # plant hangs it on, the relative verb's dependent the plant relabels xcomp, or None). With nothing competing, the tree
+    # stands (joined on and off, nothing routed); with an xcomp of that verb planted ("us" of "before us" relabelled), the
+    # to-phrase competes with it - ambiguous, not joined, held for review on. No free verse has the competing shape (the
+    # scan found Alma 24:15, an xcomp "stand", and Alma 30:23, two to-phrases on "laid", both held), so it is planted
+    stands_planted = (("mormon", (5, 4), "to destroy the inhabitants", "lay", None),)
+    amb_planted = (("mormon", (5, 4), "to destroy the inhabitants", "lay", "us"),)
+
+    def find_(sents, ph):
+        # the sentence and the infinitive (the head of the "to" mark) of the words ph
+        w_ = ph.split()
+        for n_s, s in enumerate(sents):
+            by, kids, span = sp._tree(s)
+            ws = [k for k in sorted(by) if by[k].upos != "PUNCT"]
+            for n, k in enumerate(ws):
+                if [by[x].form for x in ws[n:n + len(w_)]] == w_:
+                    to_ = next(x for x in ws[n:n + len(w_)] if (by[x].form or "").lower() == "to"
+                               and (by[x].deprel or "") == "mark")
+                    return n_s, int(by[to_].head)
+        raise AssertionError(f"calibration: {who} - no words '{ph}' in the parse")
+
+    def site_(sents, ph, on):
+        n_s, k = find_(sents, ph)
+        by, kids, span = sp._tree(sents[n_s])
+        t = by[k]
+        gov = by.get(int(t.head)) if t.head else None
+        i_ = min(j for j in _sub_ids(k, kids) if j in by and by[j].upos != "PUNCT")
+        globals()["PURPOSE_TO_BETWEEN"] = on
+        try:
+            return purpose_to_site(t, (t.deprel or "").split(":")[0], gov, by, kids, i_)
+        finally:
+            globals()["PURPOSE_TO_BETWEEN"] = on0
+
+    def planted_(sents, ph, fn):
+        # a deep copy of the verse's sentences, fn(sentence's tokens by id, the infinitive's id) applied
+        s2 = copy.deepcopy(sents)
+        n_s, k = find_(s2, ph)
+        fn(sp._tree(s2[n_s])[0], k)
+        return s2
+
+    def lay(bk, cv, band, on, sents=None):
+        globals()["PURPOSE_TO_BETWEEN"] = on
+        globals()["PURPOSE_TO_JOIN"] = True
+        PURPOSE_TO_JOIN_LOG.clear()
+        PURPOSE_TO_BETWEEN_LOG.clear()
+        PURPOSE_TO_REVIEW.clear()
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        try:
+            l_, s_ = get(bk, cv)
+            out_ = [x.strip() for x in simulate(list(l_), sents if sents is not None else s_, band)[0]]
+            return out_, {r for r in PURPOSE_TO_JOIN_LOG if r[0] == key_(bk, cv)}
+        finally:
+            globals()["PURPOSE_TO_BETWEEN"] = on0
+            globals()["PURPOSE_TO_JOIN"] = join0
+
+    def rehang_compl(conj_form):
+        # the conjunct's own complements re-hung on its first conjunct (UD's shared dependent)
+        def p_(tok, k):
+            c_ = next(x for x in tok.values() if (x.form or "") == conj_form and (x.deprel or "") == "conj")
+            for x in tok.values():
+                if int(x.head or 0) == int(c_.id) and (x.deprel or "").split(":")[0] in _COMPL:
+                    x.head = c_.head
+        return p_
+
+    def rehang_to(verb_form, xcomp_form=None):
+        def p_(tok, k):
+            v_ = next(x for x in tok.values() if (x.form or "") == verb_form)
+            tok[k].head = v_.id
+            if xcomp_form is not None:
+                c_ = next(x for x in tok.values() if (x.form or "") == xcomp_form and int(x.head or 0) == int(v_.id))
+                c_.deprel = "xcomp"
+        return p_
+    def set_form(old_form, new_form):
+        def p_(tok, k):
+            # the last such word before the infinitive k: the relative word of the clause before the to-phrase
+            tok[max(j for j, x in tok.items() if j < k and (x.form or "").lower() == old_form)].form = new_form
+        return p_
+
+    def make_name(head_form):
+        # the head noun planted a singular name standing as the verb's object
+        def p_(tok, k):
+            x = next(x for x in tok.values() if (x.form or "") == head_form)
+            x.upos, x.lemma, x.deprel = "PROPN", x.form, "obj"
+        return p_
+    try:
+        for bk, cv, ph, wf, pf in finds_def_planted:
+            pl_ = planted_(get(bk, cv)[1], ph, set_form(wf, pf))
+            off_s, on_s = site_(pl_, ph, False), site_(pl_, ph, True)
+            assert off_s and not off_s[0] and off_s[1].startswith("between: a clause (acl") \
+                and on_s and on_s[0] and f"a defining relative inside the phrase's noun ({pf})" in on_s[1], \
+                f"calibration: {who} must-find (ii, planted) - {key_(bk, cv)}: a '{pf}' relative inside the phrase defines " \
+                f"its noun - between off, joined on ({off_s} / {on_s})"
+            live = False
+            for band in BANDS:
+                off_, _r = lay(bk, cv, band, False, pl_)
+                on_, rows = lay(bk, cv, band, True, pl_)
+                live |= opens_(off_, ph)
+                assert not opens_(on_, ph) and any(r[3].startswith("joined") for r in rows), \
+                    f"calibration: {who} must-find (ii, planted) - {key_(bk, cv)} ({band}): '{ph}' stays with its verb " \
+                    f"({on_}; {sorted(rows)})"
+            assert live, f"calibration: {who} - {key_(bk, cv)}: no line opens on '{ph}' with the switch off - the test is not live"
+        for bk, cv, ph, cue in nots_desc:
+            off_s, on_s = site_(get(bk, cv)[1], ph, False), site_(get(bk, cv)[1], ph, True)
+            assert off_s and not off_s[0] and on_s and not on_s[0] \
+                and on_s[1].startswith(f"between: a describing relative (w47, {cue}"), \
+                f"calibration: {who} must-not (ii) - {key_(bk, cv)}: a describing relative inside the phrase comes between " \
+                f"({off_s} / {on_s})"
+            for band in BANDS:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows = lay(bk, cv, band, True)
+                assert on_ == off_ and (band != "oral" or opens_(on_, ph)) and (key_(bk, cv), band) not in PURPOSE_TO_REVIEW, \
+                    f"calibration: {who} must-not (ii) - {key_(bk, cv)} ({band}): the same off and on, '{ph}' on its own " \
+                    f"line read aloud, nothing routed ({off_} / {on_})"
+        for bk, cv, ph, hf in nots_named_planted:
+            pl_ = planted_(get(bk, cv)[1], ph, make_name(hf))
+            off_s, on_s = site_(pl_, ph, False), site_(pl_, ph, True)
+            assert off_s and not off_s[0] and on_s and not on_s[0] \
+                and on_s[1].startswith("between: a describing relative (w47, named"), \
+                f"calibration: {who} must-not (ii, planted) - {key_(bk, cv)}: a relative on the name '{hf}' describes and " \
+                f"comes between ({off_s} / {on_s})"
+            for band in BANDS:
+                off_, _r = lay(bk, cv, band, False, pl_)
+                on_, rows = lay(bk, cv, band, True, pl_)
+                assert on_ == off_ and (key_(bk, cv), band) not in PURPOSE_TO_REVIEW, \
+                    f"calibration: {who} must-not (ii, planted) - {key_(bk, cv)} ({band}): the same off and on, nothing " \
+                    f"routed ({off_} / {on_})"
+        for bk, cv, ph in open_review:
+            off_s, on_s = site_(get(bk, cv)[1], ph, False), site_(get(bk, cv)[1], ph, True)
+            assert off_s and not off_s[0] and on_s and not on_s[0] \
+                and on_s[1].startswith("ambiguous: a relative w47 leaves open"), \
+                f"calibration: {who} must-not (ii, open) - {key_(bk, cv)}: a relative w47 leaves open goes to review, not " \
+                f"joined ({off_s} / {on_s})"
+            for band in BANDS:
+                off_, _r = lay(bk, cv, band, False)
+                listed_off = (key_(bk, cv), band) in PURPOSE_TO_REVIEW
+                on_, rows = lay(bk, cv, band, True)
+                listed_on = (key_(bk, cv), band) in PURPOSE_TO_REVIEW
+                assert on_ == off_ and listed_on and not listed_off \
+                    and any(r[3].startswith("review: ambiguous") for r in rows) \
+                    and not any(r[3].startswith("joined") for r in rows), \
+                    f"calibration: {who} must-not (ii, open) - {key_(bk, cv)} ({band}): held for review on, not off, the " \
+                    f"same layout ({listed_off} / {listed_on}; {off_} / {on_}; {sorted(rows)})"
+        for bk, cv, ph, cf in nots_iii:
+            got = site_(get(bk, cv)[1], ph, True)
+            assert got and not got[0] and got[1].startswith(f"between: a second predication (conj '{cf}'"), \
+                f"calibration: {who} must-not (iii) - {key_(bk, cv)}: '{cf}' carries its own complement and comes between ({got})"
+            for band in BANDS:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows = lay(bk, cv, band, True)
+                assert on_ == off_ and (band != "oral" or opens_(on_, ph)), \
+                    f"calibration: {who} must-not (iii) - {key_(bk, cv)} ({band}): the same off and on, '{ph}' on its own " \
+                    f"line read aloud ({off_} / {on_})"
+        for bk, cv, ph, cf in finds_iii_planted:
+            pl_ = planted_(get(bk, cv)[1], ph, rehang_compl(cf))
+            off_s, on_s = site_(pl_, ph, False), site_(pl_, ph, True)
+            assert off_s and not off_s[0] and on_s and on_s[0] and "a coordinated predicate passed" in on_s[1], \
+                f"calibration: {who} must-find (iii, planted) - {key_(bk, cv)}: '{cf}' with nothing of its own is passed " \
+                f"with its coordinator ({off_s} / {on_s})"
+        for bk, cv, ph, row in nots_clause:
+            off_s, on_s = site_(get(bk, cv)[1], ph, False), site_(get(bk, cv)[1], ph, True)
+            assert off_s == on_s and on_s and not on_s[0] and on_s[1].startswith(row), \
+                f"calibration: {who} must-not - {key_(bk, cv)}: '{ph}' read '{row}' off and on ({off_s} / {on_s})"
+            for band in BANDS:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows = lay(bk, cv, band, True)
+                assert on_ == off_ and any(r[3].startswith(row) for r in rows) and (band != "oral" or opens_(on_, ph)), \
+                    f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the same off and on, the row '{row}' " \
+                    f"({off_} / {on_}; {sorted(rows)})"
+        for bk, cv, ph in finds_appos:
+            off_s, on_s = site_(get(bk, cv)[1], ph, False), site_(get(bk, cv)[1], ph, True)
+            assert off_s and not off_s[0] and off_s[1].startswith("between: an aside (appos") \
+                and on_s and on_s[0] and "an appositive inside the phrase" in on_s[1], \
+                f"calibration: {who} must-find (ii, appositive) - {key_(bk, cv)}: '{ph}' between off, joined on ({off_s} / {on_s})"
+            live = False
+            for band in BANDS:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows = lay(bk, cv, band, True)
+                live |= opens_(off_, ph)
+                assert not opens_(on_, ph) and any(r[3].startswith("joined") for r in rows), \
+                    f"calibration: {who} must-find (ii, appositive) - {key_(bk, cv)} ({band}): '{ph}' stays with its verb " \
+                    f"({on_}; {sorted(rows)})"
+            assert live, f"calibration: {who} - {key_(bk, cv)}: no line opens on '{ph}' with the switch off - the test is not live"
+        for bk, cv, ph, vf, xf in stands_planted:
+            # the tree stands: hung on the relative's own verb with nothing to compete with, the site is joined on as off,
+            # and the read-aloud layout routes nothing to review
+            pl_ = planted_(get(bk, cv)[1], ph, rehang_to(vf, xf))
+            off_s, on_s = site_(pl_, ph, False), site_(pl_, ph, True)
+            assert off_s and off_s[0] and on_s and on_s[0] and "the relative's own verb" in on_s[1], \
+                f"calibration: {who} must-find (ii, planted) - {key_(bk, cv)}: '{ph}' hung on the relative's verb '{vf}' " \
+                f"stands as its purpose, joined off and on ({off_s} / {on_s})"
+            _l, rows_on = lay(bk, cv, "oral", True, pl_)
+            assert (key_(bk, cv), "oral") not in PURPOSE_TO_REVIEW and not any(r[3].startswith("review") for r in rows_on), \
+                f"calibration: {who} must-find (ii, planted) - {key_(bk, cv)} (oral): nothing routed to review ({sorted(rows_on)})"
+        for bk, cv, ph, vf, xf in amb_planted:
+            pl_ = planted_(get(bk, cv)[1], ph, rehang_to(vf, xf))
+            off_s, on_s = site_(pl_, ph, False), site_(pl_, ph, True)
+            # off, the shipped walk reads the planted xcomp as a predicate between (Alma 24:15's own shape: "brought to
+            # stand before him to be judged"); on, the competition is named before any walk
+            assert off_s and not off_s[0] and not off_s[1].startswith("ambiguous") and on_s and not on_s[0] \
+                and on_s[1].startswith("ambiguous") and f"xcomp '{xf}'" in on_s[1], \
+                f"calibration: {who} must-not (ii, ambiguous, planted) - {key_(bk, cv)}: '{ph}' hung on the relative's verb " \
+                f"'{vf}', which has its own xcomp '{xf}', is ambiguous and not joined on ({off_s} / {on_s})"
+            # held (FW-PURPOSE-TO (i)): on, the read-aloud layout routes the verse to engine review with an 'ambiguous'
+            # row and no w259 join; off, nothing is routed
+            _l, rows_off = lay(bk, cv, "oral", False, pl_)
+            listed_off = (key_(bk, cv), "oral") in PURPOSE_TO_REVIEW
+            _l, rows_on = lay(bk, cv, "oral", True, pl_)
+            listed_on = (key_(bk, cv), "oral") in PURPOSE_TO_REVIEW
+            assert listed_on and not listed_off and any(r[3].startswith("review: ambiguous") for r in rows_on) \
+                and not any(r[3].startswith("joined") for r in rows_on), \
+                f"calibration: {who} must-not (ii, ambiguous, planted) - {key_(bk, cv)} (oral): held for review on, not " \
+                f"off ({listed_off} / {listed_on}; {sorted(rows_on)})"
+        # the review list, read with the switch on: each row names exactly one joined site directly after the verb's object
+        globals()["PURPOSE_TO_BETWEEN"] = True
+        for ref_, verb_, inf_ in sorted(PT_REVIEW_LISTED):
+            bk_, cv_ = ref_.rsplit(" ", 1)
+            c_, v_ = (int(x) for x in cv_.split(":"))
+            hit_ = 0
+            for s in get(bk_, (c_, v_))[1]:
+                by, kids, span = sp._tree(s)
+                for k in sorted(by):
+                    t = by[k]
+                    gov = by.get(int(t.head)) if t.head and int(t.head) != 0 else None
+                    if gov is None or (t.form or "").lower() != inf_ or (gov.form or "").lower() != verb_:
+                        continue
+                    i_ = min(j for j in _sub_ids(k, kids) if j in by and by[j].upos != "PUNCT")
+                    st_ = purpose_to_site(t, (t.deprel or "").split(":")[0], gov, by, kids, i_)
+                    if st_ is not None and st_[0] and _pt_after_object(t, gov, by, kids, i_):
+                        hit_ += 1
+            assert hit_ == 1, f"calibration: {who} - purpose-to-review.txt's row {ref_} | {verb_} | {inf_} names {hit_} " \
+                              f"joined sites directly after the verb's object with the switch on, not one"
+        globals()["PURPOSE_TO_BETWEEN"] = on0
+    finally:
+        globals()["PURPOSE_TO_BETWEEN"] = on0
+        globals()["PURPOSE_TO_JOIN"] = join0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    PURPOSE_TO_JOIN_LOG.clear()
+    PURPOSE_TO_BETWEEN_LOG.clear()
+    PURPOSE_TO_REVIEW.clear()
+    print(f"calibration: {who} passed - must-find (ii, planted), a defining relative inside the verb's object or oblique "
+          f"belongs to the phrase (both bands): {', '.join(key_(b, c) for b, c, _p, _w, _f in finds_def_planted)}; must-not "
+          f"(ii), a describing relative comes between: {', '.join(key_(b, c) for b, c, _p, _c in nots_desc)}, and planted on "
+          f"a name: {', '.join(key_(b, c) for b, c, _p, _h in nots_named_planted)}; a relative w47 leaves open goes to "
+          f"engine review, not joined: {', '.join(key_(b, c) for b, c, _p in open_review)}; must-find (iii, planted), a conjunct "
+          f"with nothing of its own is passed: {', '.join(key_(b, c) for b, c, _p, _f in finds_iii_planted)}; must-not "
+          f"(iii), a conjunct with its own complement comes between (the same off and on): "
+          f"{', '.join(key_(b, c) for b, c, _p, _f in nots_iii)}; must-not, a clause or aside of the verb between: "
+          f"{', '.join(key_(b, c) for b, c, _p, _r in nots_clause)}; must-find, an appositive on the object noun is in "
+          f"the phrase: {', '.join(key_(b, c) for b, c, _p in finds_appos)}; must-find (planted), the to-phrase hung on "
+          f"the relative's own verb stands: {', '.join(key_(b, c) for b, c, _p, _v, _x in stands_planted)}; must-not "
+          f"(planted), hung on a relative's verb with its own xcomp it competes - ambiguous, not joined, held for review: "
+          f"{', '.join(key_(b, c) for b, c, _p, _v, _x in amb_planted)}; every "
+          f"purpose-to-review.txt row ({len(PT_REVIEW_LISTED)}) one joined site after the verb's object, switch on")
 
 
 def calibrate_w321(get):
@@ -31208,7 +31775,7 @@ def main():
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W130_EXCL_LOG, W130_VETO, W146_REMNANT_SKIP, W143_LOG, W143_W159,
                  W190_ATTRIB_LOG, W176_LOG, PAIR_UNDER_SPLIT_LOG,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW, W285_LOG, W285_PAST, W285_KEPT, DIRECT_SPEECH_LOG, FW_ACT_NAMED_LOG, AUX_BAR_TREE_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW, W285_LOG, W285_PAST, W285_KEPT, DIRECT_SPEECH_LOG, FW_ACT_NAMED_LOG, AUX_BAR_TREE_LOG, PURPOSE_TO_BETWEEN_LOG):
         log_.clear()
     W339_LOG.clear()      # SEAM_W339: rows a calibration's layout left are not the run's
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
@@ -31486,6 +32053,8 @@ def main():
                                      "SEAM_FW_ACT_NAMED: participle seams w47's name cue took out of w60's review"),
                                     (AUX_BAR_TREE, AUX_BAR_TREE_LOG, "aux-bar-tree.txt",
                                      "SEAM_AUX_BAR_TREE: the adjacency aux bar's matches (kept | lifted)"),
+                                    (PURPOSE_TO_BETWEEN, PURPOSE_TO_BETWEEN_LOG, "purpose-to-between.txt",
+                                     "SEAM_PURPOSE_TO_BETWEEN: purpose sites FW-PURPOSE-TO's reading of between decides otherwise"),
                                     (W319, W319_LOG, "w319.txt", "SEAM_W319: withdrawn frames, the seam break"),
                                     (W319, W329_LOG, "w329.txt", "SEAM_W319 (w329 (c2)): graded frames")):
         if on_:
