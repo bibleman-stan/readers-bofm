@@ -6729,6 +6729,15 @@ W319_CASE_KIND = {"alma 8:8": W332_TAG, "3nephi 13:21": "where"}
 W329_GRADED = "w329 (c2) graded"
 W329_WORDS = 15   # framework l.327: "past about 15 words", Stan's w321 figure; passing it is more than 15 (as W321_WORDS)
 W329_LOG = set()      # (verse, band, kind, frame words, verdict): w319_apply's graded frames
+# SEAM_W319_LEN (default off; Stan's a93, 2026-12-15: "unless it's exceptionally short, i think yes, this is a good rule";
+# the figure is a98, open): a frame w319 (b) / w329 (a) / (b) / w332 (a) withdraws (_w319_withdrawn True) is graded as
+# w329 (c2)'s frames are - the break at its seam is taken only where the joined line passes the figure - instead of at any
+# length. The measure is w329 (c2)'s and w321 (b)'s, one measure in all three places: the laid-out line holding the seam,
+# the frame joined, counted by _w17x_words (as SEAM_W321 counts); passing the figure is more than it. The value is the
+# figure in words (12, 15 or 18 are the reaches a98 is ruled on); unset or 0 is off: every withdrawn frame breaks, as
+# built. W329_WORDS is untouched. A rule of thumb, never a forced cut (Stan's a95, 2026-12-15): a frame kept joined by the
+# figure is still laid out by every other rule
+W319_LEN = int(os.environ.get("SEAM_W319_LEN", "0") or 0)
 W329_AS_LOG = set()   # (verse, band, bin, frame words): every fronted "as" frame W319 reads, (a) withdrawn or (c2) graded
 _W329_BARE = {"mark", "nsubj", "expl", "aux", "cop", "advmod", "punct", "cc", "discourse"}
 
@@ -13905,17 +13914,20 @@ def w319_apply(lines, sents, band):
             why = bar_
         elif short_side(o):
             why = "kept: a one- or two-word side (FW-RBAR-FLOOR)"
-        elif verdict is True:
+        elif verdict is True and not W319_LEN:
             add.add(o)
             why = "site: break added at the seam" + own_
         else:
+            # w329 (c2)'s grading; under SEAM_W319_LEN a withdrawn frame too, at a98's figure (one measure, _w17x_words on
+            # the laid-out line holding the seam)
+            fig_ = W319_LEN if verdict is True else W329_WORDS
             k = max(j for j, st in enumerate(starts) if st < o)
             n = _w17x_words(lines[k])
-            if n > W329_WORDS:
+            if n > fig_:
                 add.add(o)
                 why = f"site: break added at the seam (the joined line {n} words)" + own_
             else:
-                why = f"kept: the joined line {n} words, not past {W329_WORDS}"
+                why = f"kept: the joined line {n} words, not past {fig_}"
         (rows319 if verdict is True else rows329).append((CURRENT_VERSE or "", band, tag_, words_, why))
     W319_LOG.update(rows319)
     W329_LOG.update(rows329)
@@ -16770,8 +16782,16 @@ def calibrate_new(get):
     finally:
         globals()["W319"] = w319_on_
     if W319:
-        calibrate_w319(get, W319_CASES)
-        calibrate_w329(get)
+        # the base rule's cases encode w319 (b) as built (every withdrawn frame breaks; several are short), so they run
+        # with SEAM_W319_LEN off; calibrate_w319_len tests the grading
+        len_ = W319_LEN
+        globals()["W319_LEN"] = 0
+        try:
+            calibrate_w319(get, W319_CASES)
+            calibrate_w329(get)
+        finally:
+            globals()["W319_LEN"] = len_
+        calibrate_w319_len(get)      # the length test at every figure a98 is ruled on, whatever SEAM_W319_LEN is set to
 
 
 def calibrate_w329(get):
@@ -23921,6 +23941,54 @@ def calibrate_w319(get, cases):
     print(f"calibration: {who} passed - " + "; ".join(f"{'must-find' if f else 'must-not'} {b} {c[0]}:{c[1]} '/ {a}'"
                                                       for b, c, a, f, _n in cases) + "; Hel 11:16 'if so' not reached")
 
+def calibrate_w319_len(get):
+    """m23 for SEAM_W319_LEN (a93's "unless it's exceptionally short"; a98's figure): simulate()'s layout of the verse's
+    input lines, both bands, SEAM_W319 on, at each figure a98 is ruled on (12, 15, 18) and with the length test off (0, the
+    build as it was: every withdrawn frame breaks). Cases, all on no pin, hold or override list and outside the gold-study
+    chapters (1 Ne 3:23, w319's own example, is in a gold chapter, so 1 Ne 17:14 stands in for its shape):
+      must-join at every figure: 2 Ne 9:30 "For because they are rich they despise the poor" (9 words joined) - and with the
+        test off a line opens on "they despise the poor", so the join is the test's;
+      graded: 1 Ne 17:14 "After ye have arrived in the promised land, / ye shall know ..." (17 words joined) - broken at
+        12 and 15, joined at 18;
+      must-break at every figure: 1 Ne 16:17 "And after we had traveled for the space of many days, / we did pitch our tents"
+        (22 words joined).
+    A joined case logs its W319_LOG row as "kept: the joined line n words, not past <figure>". Refuses on any failure."""
+    who = "SEAM_W319_LEN"
+    on0, len0, band0 = W319, W319_LEN, CURRENT_BAND
+    opens_ = lambda lines, ph: any(al(x).startswith(al(ph)) for x in lines)
+    cases = (("2nephi", (9, 30), "they despise the poor", {12: False, 15: False, 18: False}),
+             ("1nephi", (17, 14), "ye shall know", {12: True, 15: True, 18: False}),
+             ("1nephi", (16, 17), "we did pitch our tents", {12: True, 15: True, 18: True}))
+    n = 0
+    try:
+        for bk, cv, at, want in cases:
+            key_ = f"{bk} {cv[0]}:{cv[1]}"
+            for band in BANDS:
+                for fig in (0, 12, 15, 18):
+                    globals()["W319"], globals()["W319_LEN"] = True, fig
+                    globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_
+                    globals()["CURRENT_BAND"] = band
+                    W319_LOG.clear()
+                    l_, s_ = get(bk, cv)
+                    out_ = [x.strip() for x in simulate(list(l_), s_, band)[0]]
+                    exp_ = True if fig == 0 else want[fig]
+                    assert opens_(out_, at) == exp_, \
+                        f"calibration: {who} - {key_} ({band}, figure {fig}): '/ {at}' expected {exp_} ({out_})"
+                    if not exp_:
+                        assert any(r[0] == key_ and str(r[4]).startswith("kept: the joined line") and
+                                   str(r[4]).endswith(f"not past {fig}") for r in W319_LOG), \
+                            f"calibration: {who} - {key_} ({band}, figure {fig}): no 'kept' row ({sorted(W319_LOG)})"
+                    n += 1
+    finally:
+        globals()["W319"], globals()["W319_LEN"] = on0, len0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    W319_LOG.clear()
+    W329_LOG.clear()
+    print(f"calibration: {who} passed - {n} layouts: 2 Ne 9:30 joined at 12 / 15 / 18; 1 Ne 17:14 broken at 12 / 15, "
+          "joined at 18; 1 Ne 16:17 broken at all; each broken with the test off")
+
+
 def calibrate_w320_fj(get):
     """m23 for SEAM_W320_FJ (with SEAM_W320): no frame join-default at a seam inside a W320 offset. Must-find (run-time; a
     held verse): 1 Ne 2:16 with SEAM_PART_CONJ on too - a line opens on "nevertheless being large in stature" with the
@@ -28142,6 +28210,10 @@ def main():
         (out_dir / "l2-stale.txt").write_text(chr(10).join(L2_STALE) + chr(10), encoding="utf-8")
         print(f"SEAM_L2_OVERLAY: {len(L2_STALE)} entries skipped as made on another base (l2-stale.txt)")
     anchors = anchor_report(get)
+    if W319:              # SEAM_W319's rows, for its reach (a98's figures read the joined-line words here)
+        for name_, log_ in (("w319.txt", W319_LOG), ("w329.txt", W329_LOG)):
+            rows = sorted((r for r in log_ if r[0]), key=str)
+            (out_dir / name_).write_text("".join("\t".join(map(str, r)) + "\n" for r in rows), encoding="utf-8")
     (out_dir / "summary.json").write_text(json.dumps({"bands": summary, "anchors": anchors, "asides": ASIDE_LOG}, indent=1), encoding="utf-8")
     (out_dir / "sh-suppressed.txt").write_text("\n".join(sorted(SH_SUPPRESSED)) + "\n", encoding="utf-8")
     (out_dir / "part-review.txt").write_text("\n".join(sorted(PART_REVIEW_LIST)) + "\n", encoding="utf-8")
