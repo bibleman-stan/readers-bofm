@@ -482,6 +482,52 @@ def check_settle(seam, must_find=True):
 RECORD_DIR = "data/provenance"
 RECORD_MAX = 30_000_000   # bytes per record file (design v3 sec. 6, must-not size)
 
+# Rule 4p's closed owner list (gold_wall, a96, Stan 2026-12-15; design v5 A4 (b): "every owner in the closed list"). A break
+# in a committed record is owned by the verse's input, by a seam_sim step (a _pass name; the layout; a Stan-override
+# replace), or by a publish writer of the oral chain (publish_edition's _chained / _run_step / _step labels; gold_layer's
+# entry carries verse keys only, never a break). gold_wall's calibration holds this list equal to the names in the code
+# (owner_drift), so a new step or writer is added here in the same commit
+SEAM_STEPS = frozenset({
+    "layout", "stan-override", "gen-move", "insomuch", "w320", "w321", "w319", "w322", "w174", "w121-merge", "frame-veto",
+    "input-guard", "g1", "inv-cop", "line-end", "lone-end", "lineend-prep", "aside-stranded", "comparative-than", "w99",
+    "a34", "speechframe-tag", "frame-input-join", "w143", "w87b", "aictp", "m107", "pair-join", "w84", "remnant-floor"})
+PUBLISH_WRITERS = frozenset({
+    "apply_pins", "hold_drift", "attach_amen", "w214", "w218", "series-in-twos", "repeated-opener", "w225", "w212b", "w215",
+    "w211", "w205", "w208", "w238", "a79", "set-expression", "w240"})
+OWNERS = frozenset({"input", "gold_layer"}) | SEAM_STEPS | PUBLISH_WRITERS
+
+
+def owner_drift(seam_src, publish_src):
+    """the step and writer names in the code against the closed list: (names in the code and not the list, names in the
+    list and not the code). seam_sim: every _pass(x, "<name>", ...) and every literal step [name, ...] given to _laid;
+    publish_edition: every _chained("<label>", ...), _run_step(oral, script, "<label>"), _step(..., "<label>") outside those
+    three functions' own bodies. A name that is not a literal is returned as "(not a literal, <file> l.<n>)", so a step
+    whose name the check cannot read is never let through"""
+    import ast
+    seam, pub = set(), set()
+    for n in ast.walk(ast.parse(seam_src)):
+        if not (isinstance(n, ast.Call) and isinstance(n.func, ast.Name)):
+            continue
+        if n.func.id == "_pass" and len(n.args) >= 2:
+            a = n.args[1]
+            seam.add(a.value if isinstance(a, ast.Constant) and isinstance(a.value, str) else f"(not a literal, seam_sim l.{n.lineno})")
+        elif n.func.id == "_laid" and len(n.args) >= 3:
+            for m in ast.walk(n.args[2]):
+                if isinstance(m, ast.List) and m.elts and isinstance(m.elts[0], ast.Constant) and isinstance(m.elts[0].value, str):
+                    seam.add(m.elts[0].value)
+    WHERE = {"_chained": 0, "_run_step": 2, "_step": 5}
+    tree = ast.parse(publish_src)
+    inside = {id(m) for f in ast.walk(tree) if isinstance(f, ast.FunctionDef) and f.name in WHERE for m in ast.walk(f)}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in WHERE and id(n) not in inside:
+            i = WHERE[n.func.id]
+            a = n.args[i] if len(n.args) > i else None
+            pub.add(a.value if isinstance(a, ast.Constant) and isinstance(a.value, str)
+                    else f"(not a literal, publish_edition l.{n.lineno})")
+    code = seam | pub
+    listed = SEAM_STEPS | PUBLISH_WRITERS
+    return sorted(code - listed), sorted(listed - code)
+
 
 def header_hash(hdr):
     """sha256 of the header as written (sorted keys) - the L1 staging assertion compares it with the closed record"""
