@@ -492,7 +492,7 @@ RECORD_MAX = 30_000_000   # bytes per record file (design v3 sec. 6, must-not si
 SEAM_STEPS = frozenset({
     "layout", "stan-override", "gen-move", "insomuch", "w320", "w321", "w319", "w322", "w174", "w121-merge", "frame-veto",
     "input-guard", "g1", "inv-cop", "line-end", "lone-end", "lineend-prep", "aside-stranded", "comparative-than", "w99",
-    "a34", "speechframe-tag", "frame-input-join", "w143", "w87b", "aictp", "m107", "pair-join", "w84", "remnant-floor", "w338", "w339", "w130-veto"})
+    "a34", "speechframe-tag", "frame-input-join", "w143", "w87b", "aictp", "m107", "pair-join", "w84", "remnant-floor", "w338", "w339", "w130-veto", "w285"})
 PUBLISH_WRITERS = frozenset({
     "apply_pins", "hold_drift", "attach_amen", "w214", "w218", "series-in-twos", "repeated-opener", "w225", "w212b", "w215",
     "w211", "w205", "w208", "w238", "a79", "set-expression", "w240"})

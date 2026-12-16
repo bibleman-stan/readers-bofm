@@ -36,7 +36,8 @@
     "SEAM_W144": "1",
     "SEAM_SUBJ_TITLE": "1",
     "SEAM_PURPOSE_TO_JOIN": "1",
-    "SEAM_W130": "1"
+    "SEAM_W130": "1",
+    "SEAM_W285_FINITE": "1"
   },
   "holds": {
     "2nephi 24:16": "SEAM_BARE_AUX: only Mosiah 20:1, Hel 2:8, Moroni 6:9 were cleared (atu-method 2026-12-03 20:41); held at published lines",
@@ -110,7 +111,8 @@
     "alma 22:35": "SEAM_SPEECHFRAME_TREE hold (a90; atu-method's lens on a13b9bc): 'And now I, after having said this, / return again' - a short after-clause should join (w288 (c)) and no line may end on a bare 'I' (m117); the class fix is owed",
     "3nephi 10:17": "SEAM_SPEECHFRAME_TREE hold (a90): the topic-then-'they' break (w128 (i)) waits on atu-nlp-wiki's audit of that reading; released when it reports",
     "alma 7:16": "SEAM_SPEECHFRAME_TREE hold (a90; atu-method's test-publish read): the switch joins three lines into one long line (an over-merge); w329 (c2) gives the break before 'the same'. Kept when SEAM_W319 shipped (atu-method on a93): lifted, the base engine joins the frame onto one line against w329 (c2)'s anchor (framework l.327); the held lines plus the break before 'the same' come as their own follow-up",
-    "alma 24:17": "BOFM-R-FTHAT hold, pending w334 (atu-nlp-wiki a3bb892): the frame join would take 'and all the people were assembled together' (its own subject, no subordinator of its own) onto the frame's line; published lines kept until w334 is ruled (w244)"
+    "alma 24:17": "BOFM-R-FTHAT hold, pending w334 (atu-nlp-wiki a3bb892): the frame join would take 'and all the people were assembled together' (its own subject, no subordinator of its own) onto the frame's line; published lines kept until w334 is ruled (w244)",
+    "helaman 7:13": "SEAM_W285_FINITE hold (atu-method 2026-12-16, m204 class 1): the parse joins a question and its answer (PARSE_QUOTE_SENTENCE_SPLIT); lever 2 - published lines kept until the parse splits 'why have ye gathered yourselves together?' from 'That I may tell you of your iniquities?'"
   },
   "retired": [
     "SEAM_A21_NEG_SCOPE",

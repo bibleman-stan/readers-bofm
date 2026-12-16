@@ -14275,6 +14275,15 @@
     "that I may be an instrument in thy hands to save and preserve this people."
    ]
   },
+  "helaman 7:13": {
+   "reason": "SEAM_W285_FINITE hold (atu-method 2026-12-16, m204 class 1): the parse joins a question and its answer (PARSE_QUOTE_SENTENCE_SPLIT); lever 2 - published lines kept until the parse splits 'why have ye gathered yourselves together?' from 'That I may tell you of your iniquities?' (held at published lines)",
+   "lines": [
+    "And it came to pass that he opened his mouth",
+    "and said unto them:",
+    "Behold, why have ye gathered yourselves together?",
+    "That I may tell you of your iniquities?"
+   ]
+  },
   "alma 43:23": {
    "reason": "SEAM_W320 hold (a89; atu-method's lens on 1eca592): the parse is wrong here (lever 2); published lines kept until the parse fix (held at published lines)",
    "lines": [
