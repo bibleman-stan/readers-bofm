@@ -120,6 +120,10 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     switch-gate-held) and 2 Ne 1:7 (also on w254-held) until those files' batches are lensed; 1 Ne 21:5 until the
     closing-dash build ships. 1 Ne 22:17 can never release while its ruled break is not shown. Mosiah 21:26's ruled
     case is now w320 (b)'s break, "pending" until the verse releases.
+  - Released so far: 68. Release 1 (9195f7b) is the 15 above. Release 2 (bd0b4b8, sw v553, live-checked) is 53:
+    ud-fold batches 2-5 plus 2 Ne 4:9 and 2 Ne 1:7, taken off ud-fold, switch-gate and w254. Both had exact diffs.
+    Lensing is paused until the wave 2 fixes ship (PAIR_UNDER_SPLIT, W338, W341, W339, SUBJ_TITLE, PURPOSE_TO_JOIN).
+    Then rebuild the lists on the fixed engine and lens what is left.
   - The pilot's rejects, for the build queue, most frequent first: (1) a subject cut at an appositive or title inside
     it ("the Lord thy God / shall", 1 Ne 17:55; 2 Ne 1:17; "I the Lord / am", 2 Ne 6:18; m105 / FW-SEAM-SG-RETIRED);
     (2) a verb pair split under a95's 20-word line ("And I, Nephi, heard / and bear record", 1 Ne 14:27; 1 Ne 12:7;
