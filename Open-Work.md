@@ -55,6 +55,18 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
      shipped and no w288 build exists. Build w288 (c) default-off, with its reach, for the lenses.
   4. SEAM_W256 (reaches only Alma 12:9) and SEAM_W173 (expected to move no line) await their reach. If either moves
      nothing, it rides a ship.
+- **Built and approved but never shipped (atu-method's ledger reconciliation, 2026-12-16)**, queued after a94, the gloss
+  (done 616a890), a92 and w338, in this order:
+  1. SEAM_W173 (w173 (2) (b), built 56815b1; expected 0 moves) and SEAM_W144: each one's reach of record. A reach of 0
+     rides the next ship commit with no lens. If anything moves, send the verses to atu-method.
+  2. SEAM_W256 (w256 (a), built c3c708f; reaches Alma 12:9 only): reach, then atu-method's lens.
+  3. SEAM_W87B (approved in 27a8ef1), SEAM_W143 and SEAM_A34_TAG: none is in either edition-flags list. The pins for
+     1 Ne 10:11, 10:17 and the nine noun-appositive verses still stand in final-pins.json. For each switch: confirm the
+     approval row, run the reach, and list which pins its ship would make redundant. Pins come off only by the usual
+     pin-release step. A34_TAG alone leaves 1 Ne 8:35 open; 1 Ne 8 is now gold, so judge the engine side.
+  4. TF 1.2's two owed items, now that the first provenance record is committed: "curated" follows hold_drift; and
+     LF-normalised hashing in provenance.py and gold_sha() together, on gold wall 4p's cat-file --filters precedent.
+  SEAM_W130 stays held (the m190 round-2 hold, never re-measured). A re-measure goes to atu-method as a normal reach.
 - **SEAM_W121 ship condition** (atu-method 2026-12-13): rebuilt under w313 in 3f5271b (a saying verb's content clause
   releases only at its own that / whether; thought verbs keep their content). `calibrate_speechframe_purpose`,
   `calibrate_slot_reopen` and `calibrate_w187_this_much` hold W121 off inside themselves, since their cases sit on say /
