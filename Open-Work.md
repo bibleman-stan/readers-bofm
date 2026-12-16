@@ -73,7 +73,17 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   "a trailing phrase predicates nothing even when a relative or content clause sits inside its noun"; "the phrase's head
   decides". Sweep the shape with a calibrated detector: a trailing adjunct PP after its verb, a relative inside its
   noun, the joined line below the bound, and the engine breaking before the PP. Must-find 3 Ne 5:10; must-nots a PP
-  that heads a clause, and a case past the bound. The reach goes to atu-method for its lens.
+  that heads a clause, and a case past the bound. The reach goes to atu-method for its lens. Exclude the writing-verb
+  sites from this sweep's reach: w341 covers them (atu-method 2026-12-16).
+- **w341 and w340 (Stan at the wiki, 2026-12-16T02:40:23Z: "...be barred from breaking?" - yes; w340 - yes";
+  atu-nlp-wiki 3b9b82d). HOLD both builds until atu-method sends the wiki's audit results.**
+  - w341: FW-BAR-COMP bars a break between a writing verb (write / engrave / grave, every form, active and passive) and
+    the surface written on (upon / on / in / into + plates, palms, stone, book). It does not reach phrases of language,
+    manner, instrument, recipient or purpose, or the nouns engravings / writings. Past the outer bound, the verse goes to
+    review (w102). It replaces the three-word-pattern bar for 1 Ne 21:16 with a class bar. Rough reach: about 62 verb
+    sites, of which only 3 Ne 5:10 breaks today; that verse joins.
+  - w340: in word-for-word citations too, "that" opens the quote line. With w339, every "that" before a quotation does.
+    w340 moves no line by itself.
 - **w339 heads-up (in the wiki's audit; build nothing yet):** "that:" before a quotation opens the quote line, outside
   word-for-word KJV citations (a33 / a52), as in Stan's gold at 1 Ne 3:15 and 4:14. If the audit passes: 14 pregold
   frame-line sites get a default-off build, a reach, and both lenses (1 Ne 4:14, 17:14; 2 Ne 1:20, 4:4, 5:20; Jarom 1:9;
