@@ -146,7 +146,25 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   Not cleared: W108 / W108B wait on Stan's w308 (a bar, or a very strong join).
 - **The engine's whole-verse lines** (2026-12-16): 19 unheld verses are one line past 25 words (Alma 3:11 at 63). Canon
   {FW-SIZE-OUTER} rules the case: no least-bad cut; the line stays long and goes to review. Review has had no consumer
-  since b578936. atu-method is reviewing the 19 now, and each missed licensed seam comes back as an engine class.
+  since b578936. Reviewed by atu-method under FW-REVIEW; its file is reviews/whole-verse-review-2026-12-15/.
+  Only 2 Ne 14:3 (38 syllables) and Alma 3:11 (82) are past the canon's 35-syllable bound; the other 17 were picked by
+  OUTER's 25-word proxy (one more reason for SEAM_SYLLABLE_BOUND). frame_words does not strip "it shall come to pass,"
+  when a comma rides on "pass" (2 Ne 14:3 counts 44, not 38). Fix it on the words, not the comma.
+  Missed seams, each one a class:
+  1. UD repair: a finite main clause after a fronted when / after frame is parsed as a relative (acl:relcl) on the
+     frame's last noun. Mosiah 29:37 ("convinced" on "people"; W319 then finds no main clause; the split goes "...among
+     the people / they were convinced") and Hel 4:10 ("succeeded" on "judges"; no line change).
+  2. UD repair: an appositive is parsed as a second subject. 2 Ne 14:3 ("every one that is written" as a second
+     nsubj:pass of "called"); the split goes before "every one" (w219 / w233).
+  3. W121_SAYING lacks "persuade": 1 Ne 3:21 "...did I persuade my brethren, / that they might be faithful" (Stan's
+     gold). Goes in the a85 rebuild with show / teach / exhort.
+  4. A describing relative's default break is not taken: Alma 21:18 "...to the land of Ishmael, / which was the land
+     of their inheritance." (a unique named place; w178 (a) does not reach it). Check the describing cue's weight.
+  5. w242 (a) / w306 (a) is unbuilt: a trailing "because of" phrase takes its own line at about 20 syllables
+     (FW-KEEP-SCOPE); 4 Ne 1:15 is joined at 27. seam_sim has no such term; a small build.
+  Doubts, held: 2 Ne 33:12 and 3 Ne 1:5 (cases for the a85 rebuild); Alma 3:11 (describe or identify decides w324 (b));
+  Alma 43:34 and Ether 14:7 (describe or identify; Stan's gold settles them); 2 Ne 17:23 (an anacoluthon; stays long).
+  The other 8 are rightly long and logged as reviewed.
 - **atu-method's ranked build order after the current waves** (private reviews/build-order-2026-12-16/, 67 classes by
   published breaks changed / size; estimates predate a93, so measure fresh at each gate): 1. SEAM_SYLLABLE_BOUND
   (OUTER_BOUND_WORD_PROXY, ~57 verses; mostly joins, so the over-merge lens matters most; first, since W130 runs on
