@@ -440,8 +440,12 @@ def _check_settle_rows(settle, withhold):
 # lenses, and updates this in the same commit
 # Re-set 2026-12-16 with SEAM_W130 (atu-method's W130 gate): +1 verse, Alma 18:43 oral offset 89 - W130 joins "for the
 # space ..." and the line reaches 17 words, so w172 (2)(a) lapses at 17 words and the as-if seam is taken (FW-ACT)
-SETTLE_UNIT = {"verses": 19, "selects": 32, "rows": 32,
-               "hash": "8e9793e9f607d42f4f2828417d040c407ed0f4be6e25868ac1a64a08c9bdf6c0"}
+# Re-set 2026-12-16 with SEAM_NAMED_IN_PP (atu-method's NAMED_IN_PP gate, a99 read of the settle diff): 32 -> 31 selects and
+# rows, verses unchanged. Hel 9:26 loses its offset-63 select in both bands - round 3's right-edge fix turns the w171 pair
+# weight off at the describing relative's right edge, so the settle has nothing left to veto and the lines are the lensed
+# ones; Omni 1:26 gains one at offset 78 in the silent band only (inside SILENT_BAND_RELATIVE_RIGHT_EDGE, unpublished)
+SETTLE_UNIT = {"verses": 19, "selects": 31, "rows": 31,
+               "hash": "12e476af839103891c5a00e72f2c793f0e2a0f1ea05c35d3608121a9d6d0c418"}
 
 
 def settle_moved(got, unit=None):

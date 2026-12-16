@@ -1376,6 +1376,8 @@ class Verse:
         self.lines, self.sents = lines, sents
         global CURRENT_SENTS
         CURRENT_SENTS = sents
+        if NAMED_IN_PP:
+            _PP_LINE[0] = None      # the seam types below are read with no line in hand (_pp_joined_words: the tree span)
         A = al(" ".join(lines))
         self.off, pos = {}, 0
         for s in sents:
@@ -1605,6 +1607,80 @@ ABSOLUTE = {"nothing", "none", "no", "all", "any", "every", "naught", "nought", 
             "everything", "anybody", "everybody", "everyone", "whatsoever"}
 
 
+# SEAM_NAMED_IN_PP (default off; atu-method's ruling on the sc-sa-default build, 2026-12-16): w47's name cue reads a name
+# inside a prepositional or of-phrase too (_named below). Independent of SEAM_FW_ACT_NAMED: that switch's name test climbs
+# the phrase itself and calls _named only for a noun head, whose branch this switch does not touch
+NAMED_IN_PP = os.environ.get("SEAM_NAMED_IN_PP", "0") == "1"
+NAMED_IN_PP_LOG = set()    # (verse, band, name, deprel): every time _named read a PP name as a name under the switch
+_W47_WHEN_WHERE = ("when", "where", "whither", "whence")   # the w47 bar's own when / where words (grammar_bar's test)
+
+
+def _pp_rel_excluded(gov, by, kids, i):
+    """SEAM_NAMED_IN_PP round 4 (atu-method's gate of round 3, 2026-12-16): why a relative on a name inside a phrase is NOT
+    read as described under the switch (the switch-off reading stands), or None. The relative is gov's acl:relcl whose
+    words hold i (the seam word the caller passes). Read from the tree only:
+    (a) FW-REL-W47: "a when / where relative is not a cue either way" (w342 keeps it in review) - the relative's own first
+        word, a case word before it skipped ("from whence we came", 2 Ne 9:5), is one of the w47 bar's when / where words;
+    (b) FW-COMPLETE / w294 (b) (atu-method's ruling on Jacob 4:15, 2026-12-16): "where the line before the piece would end
+        on ... a verb awaiting its complement, no break is taken before the piece" - the verb the name's phrase hangs on
+        (climbing nmod / obl), ANY verb, has its required clausal complement (ccomp, from the tree) still to come after the
+        relative. The one release is w313 (2) (b) / a95 (framework l.125): a verb of saying (W121_SAYING, the engine's own
+        w313 (2) (b) class) whose whole joined line passes about 20 words (PP_SAY_WORDS) keeps its weighed break. The joined
+        line is measured as the words of the line being split (score's [a, b), _PP_LINE) from the first word of the verb's
+        clause to the last word of its content clause, counted as _w17x_words counts (the frame-marker not counted); with no
+        line in hand, the tree span alone ([ours]: the line cannot hold more than the clause and its content)."""
+    rel_ = None
+    for c in kids.get(int(gov.id), []):
+        if c in by and (by[c].deprel or "") == "acl:relcl":
+            sub_ = sorted(j for j in _sub_ids(c, kids) if j in by and by[j].upos != "PUNCT")
+            if sub_ and (c == i or i in sub_):
+                rel_ = (c, sub_)
+                break
+    if rel_ is None:
+        return None
+    c, sub_ = rel_
+    lead_ = [j for j in sub_ if by[j].upos != "ADP"]
+    if lead_ and (by[lead_[0]].form or "").lower() in _W47_WHEN_WHERE:
+        return "when / where relative (FW-REL-W47)"
+    v = gov
+    while v.upos != "VERB" and (v.deprel or "").split(":")[0] in ("nmod", "obl") and v.head and int(v.head) in by:
+        v = by[int(v.head)]
+    if v.upos != "VERB":
+        return None
+    cc_ = [k for k in kids.get(int(v.id), []) if k in by and k > sub_[-1] and (by[k].deprel or "").split(":")[0] == "ccomp"]
+    if not cc_:
+        return None
+    if (v.lemma or "").lower() in W121_SAYING:
+        n_ = _pp_joined_words(v, cc_[0], by, kids, i)
+        if n_ > PP_SAY_WORDS:
+            NAMED_IN_PP_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", v.form or "",
+                                 f"saying release: the joined line {n_} words, past {PP_SAY_WORDS} (w313 (2) (b))"))
+            return None
+        return f"'{v.lemma}' awaits its content clause, the joined line {n_} words (FW-COMPLETE)"
+    return f"'{v.lemma}' awaits its content clause (FW-COMPLETE)"
+
+
+PP_SAY_WORDS = 20    # framework l.125 (a95, Stan 2026-12-15): "about 20 words or fewer"; passing it is more than 20
+_PP_LINE = [None]    # (Verse, a, b): the line score() is splitting, set under SEAM_NAMED_IN_PP only
+
+
+def _pp_joined_words(v, k, by, kids, i):
+    """the whole joined line of verb v and its content clause k (w313 (2) (b) / a95's measure, line only): the words of the
+    line being split from the first word of v's clause to the last of k's, the frame-marker not counted (_w17x_words)"""
+    vs_ = [j for j in _sub_ids(int(v.id), kids) if j in by and by[j].upos != "PUNCT"]
+    ks_ = [j for j in _sub_ids(k, kids) if j in by and by[j].upos != "PUNCT"]
+    lo_, hi_ = min(vs_), max(ks_)
+    ids_ = [j for j in range(lo_, hi_ + 1) if j in by and by[j].upos != "PUNCT"]
+    ln_ = _PP_LINE[0]
+    if ln_ is not None and i in by:
+        vv_, a_, b_ = ln_
+        o_ = vv_.off.get(id(by[i]))
+        if o_ is not None and a_ <= o_ < b_:
+            on_ = {id(x) for x in vv_.toks(a_, b_)}
+            ids_ = [j for j in ids_ if id(by[j]) in on_]
+    return _w17x_words(" ".join(by[j].form or "" for j in ids_))
+
+
 def _named(gov, by, kids, i):
     """The noun is a name, or is given a name in its own phrase ("a place which was called Mormon"),
     with no demonstrative pointing ahead to what follows ("that God / who", "those / whom") - only
@@ -1618,12 +1694,60 @@ def _named(gov, by, kids, i):
     if gov.upos == "PROPN":
         # a name inside an "of" phrase ("the power of God / which is in us"): the relative may belong
         # to the head noun instead - the parse cannot tell which, so it is not a describing case
-        return (gov.deprel or "").split(":")[0] not in ("nmod", "obl")
+        in_pp_ = (gov.deprel or "").split(":")[0] in ("nmod", "obl")
+        # SEAM_NAMED_IN_PP (default off): atu-method's ruling, 2026-12-16 - "_named() is wrong to refuse a name inside a PP.
+        # A name in a PP is still a name for w47's describing class. Only w178 (a)'s join is limited to names 'outside a
+        # prepositional or of-phrase'. So: name in a PP -> describing -> break taken by default (no w178 (a) join)". The
+        # tree decides which word the clause hangs on: where the parse hangs it on the head noun ("the land of Zarahemla,
+        # which ..." with the relative on "land"), gov is that noun and this branch is not reached. A plural group name
+        # stays no name cue (_w87b_plural; Hel 5:27). w178 (a)'s join keeps its own test (_w178a_outside refuses a PP name)
+        if in_pp_ and NAMED_IN_PP and not _w87b_plural(gov):
+            why_ = _pp_rel_excluded(gov, by, kids, i)      # round 4: when / where relatives; any verb's awaited content
+            if why_ is None:
+                NAMED_IN_PP_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", gov.form or "", (gov.deprel or "")))
+                return True
+            NAMED_IN_PP_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", gov.form or "", "excluded: " + why_))
+        return not in_pp_
     for k in kids[int(gov.id)]:
         if k < i and "relcl" in (by[k].deprel or "") and (by[k].lemma or "").lower() in ("call", "name") \
                 and any(by[c].upos == "PROPN" for c in kids[k]):
             return True
     return False
+
+
+def _pp_rel_right_edge(v, a, i, by, kids):
+    """SEAM_NAMED_IN_PP, round 3 (atu-method's ruling on the round-2 report, 2026-12-16): "A describing relative's right edge
+    is not a new seam. Where it coincides with a seam the sentence already has, that seam keeps its own type and default,
+    and the relative's line must not absorb it." True when the switch is on, the line being cut (it starts at alnum offset
+    a) opens on a relative clause (acl:relcl) whose head is a name inside a prepositional or of-phrase that _named reads as
+    a name - the line this switch's break made - and token i is the first word after that relative (its right edge). The
+    weights that keep a pair's line together (w171's) then have no pair on this line: the pair's first verb stands before
+    the name, on the line above. Read only; no new seam, no new type."""
+    if not NAMED_IN_PP or i not in by:
+        return False
+    toks_ = [x for x in v.toks(a, 10 ** 9) if x.upos != "PUNCT"]
+    if not toks_:
+        return False
+    first = min(toks_, key=lambda x: v.off[id(x)])
+    k = int(first.id) if str(first.id).isdigit() else None
+    if k is None or by.get(k) is not first:
+        return False                         # the line opens in another sentence
+    rel_ = None
+    while k in by:
+        if (by[k].deprel or "") == "acl:relcl":
+            sub_ = [j for j in _sub_ids(k, kids) if j in by and by[j].upos != "PUNCT"]
+            if sub_ and min(sub_) == int(first.id):
+                rel_ = (k, max(sub_))
+            break
+        k = int(by[k].head) if by[k].head else 0
+    if rel_ is None or not by[rel_[0]].head or int(by[rel_[0]].head) not in by:
+        return False
+    gov = by[int(by[rel_[0]].head)]
+    if gov.upos != "PROPN" or (gov.deprel or "").split(":")[0] not in ("nmod", "obl") \
+            or not _named(gov, by, kids, int(first.id)):
+        return False
+    nxt_ = min((j for j in by if j > rel_[1] and by[j].upos != "PUNCT"), default=None)
+    return nxt_ == i
 
 
 from irregular_pasts import repair_lemmas  # noqa: E402
@@ -10109,6 +10233,8 @@ from w71_anchors import barred as w71_barred  # noqa: E402
 
 def score(v, a, o, b, tys, s, i):
     """(score or None if barred, rank, reasons) for a split of the line span [a, b) at offset o."""
+    if NAMED_IN_PP:
+        _PP_LINE[0] = (v, a, b)     # SEAM_NAMED_IN_PP's saying release measures the line being split (_pp_joined_words)
     # SEAM_W143, w159 (a) (FW-SEAM-SC, atu-method 1bc8731): below the outer bound a joined appositive's right edge opens no
     # S-c / S-f seam of its own; what follows is decided by its own seam. Only where what follows is a phrase that predicates
     # nothing (an obl / advmod / nmod with no verb at its head: "ask God, the Eternal Father, / in the name of Christ"): a
@@ -10989,6 +11115,13 @@ def score(v, a, o, b, tys, s, i):
     # SEAM_W171 (w171 (1)(d) / (2)(b)): a verb of motion's coordinated pair joins while the joined line is short (the line being cut,
     # as it would stand joined: b - a words)
     st171_ = w171_site(i, by, kids) if W171 else None
+    if st171_ is not None and _pp_rel_right_edge(v, a, i, by, kids):
+        # SEAM_NAMED_IN_PP, round 3: the line being cut opens on the describing relative this switch broke off, and this
+        # seam is its right edge - the pair's first verb is on the line above, so the pair's weight has no pair here and
+        # would only fold the seam into the relative's line (Hel 9:26). The seam keeps its own type and score
+        NAMED_IN_PP_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", f"{by[st171_[1]].form} … / {by[i].form}",
+                             "right edge: w171 weight off"))
+        st171_ = None
     if st171_ is not None:
         n171_ = w171_joined_words(st171_[1], st171_[2], by, kids, span)
         on171_ = (CURRENT_VERSE, CURRENT_BAND, o) not in W17X_VETO and n171_ <= W171_WORDS
@@ -15004,6 +15137,7 @@ def w174_attach(lines, sents, band=None):
 W17X_SEEN = set()      # (verse, band, alnum offset, cap or None): a seam a weight was applied at in the current layout
 W17X_VETO = set()      # (verse, band, alnum offset): seams whose weight left a final line past its cap
 _M107_O = [None]       # the alnum offset m107_split is testing (read by _m107_site's w171 stand-aside)
+_M107_LINE = [None]    # SEAM_NAMED_IN_PP round 3: (Verse, line start offset) of the line _m107_walk is cutting, set only around _m107_site
 
 
 def _w17x_clean(ln):
@@ -18291,6 +18425,12 @@ def _m107_site(by, kids, span, i, tys):
     # words as one line are W171_WORDS or fewer
     if W171:
         st_ = w171_site(i, by, kids)
+        if st_ is not None and _M107_LINE[0] is not None and _pp_rel_right_edge(_M107_LINE[0][0], _M107_LINE[0][1], i, by, kids):
+            # SEAM_NAMED_IN_PP, round 3: as in score() - at the right edge of the relative this switch broke off, the pair's
+            # first verb is on the line above; the stand-aside has no pair to keep, so m107 reads the seam as it would anyway
+            NAMED_IN_PP_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", f"{by[st_[1]].form} … / {by[i].form}",
+                                 "right edge: m107 stand-aside off"))
+            st_ = None
         if (st_ is not None and w171_joined_words(st_[1], st_[2], by, kids, span) <= W171_WORDS
                 and (CURRENT_VERSE, CURRENT_BAND, _M107_O[0]) not in W17X_VETO):
             if _M107_O[0] is not None:
@@ -18418,7 +18558,12 @@ def _m107_walk(v, a, b, take):
             continue
         by, kids, span = sp._tree(s)
         _M107_O[0] = o
-        if not _m107_site(by, kids, span, i, tys):
+        _M107_LINE[0] = (v, base)       # SEAM_NAMED_IN_PP round 3: the line m107 is cutting, for _m107_site's stand-aside
+        try:
+            site_ = _m107_site(by, kids, span, i, tys)
+        finally:
+            _M107_LINE[0] = None
+        if not site_:
             continue
         if score(v, base, o, b, tys, s, i)[0] is None:
             continue
@@ -22368,6 +22513,12 @@ def _calibrate_new(get):
                 globals()["CURRENT_VERSE"] = f"{bk} {cv[0]}:{cv[1]}"
                 want_ = frame_input_join(list(want_), get(bk, cv)[1])
                 globals()["CURRENT_VERSE"] = None
+            if NAMED_IN_PP and (bk, cv) == ("omni", (1, 26)):
+                # SEAM_NAMED_IN_PP (atu-method's ruling, 2026-12-16): "unto Christ" is a name inside a prepositional phrase,
+                # still w47's name cue, so its describing relative takes its break by default (FW-ACT); the gate's lines
+                # otherwise stand (the gate's classes are not this one)
+                k_ = want_[0].index(" who is the Holy One of Israel")
+                want_ = [want_[0][:k_], want_[0][k_ + 1:]] + list(want_[1:])
             assert got_ == want_, f"calibration: GATE_20261206 must-not - {bk} {cv} must keep its lines ({got_})"
         PSEUDO_LOG.clear()
 
@@ -22893,6 +23044,8 @@ def _calibrate_new(get):
         calibrate_w322(get)
     if SPEECHFRAME_TREE:
         calibrate_speechframe_tree(get)
+    if NAMED_IN_PP:
+        calibrate_named_in_pp(get)
     if W320_FJ:
         assert W320, "SEAM_W320_FJ acts only with SEAM_W320: turn both on"
         calibrate_w320_fj(get)
@@ -26834,6 +26987,225 @@ def calibrate_w322(get):
           "18:2, Ether 5:4, Alma 3:11 (frame), Hel 12:1 (no head noun); Alma 18:35 stays a site; the sister clause: Alma 20:27 a site, Alma 10:12 none")
 
 
+def calibrate_named_in_pp(get):
+    """m23 for SEAM_NAMED_IN_PP (atu-method's ruling, 2026-12-16: a name inside a prepositional or of-phrase is still a name
+    for w47's describing class; only w178 (a)'s join is limited to names outside one). Every committed verse is on no pin,
+    hold or override list and outside the frozen gold chapters.
+    On the tree: Omni 1:12's 'Mosiah' and 2 Ne 4:1's 'Joseph' (each an obl name, 'concerning ...') are no name cue off and a
+    name cue on; Mormon 5:19's 'Gentiles' (an obl plural group name, _w87b_plural) stays no cue on.
+    Must-finds on the layout (both bands): the line changes, and with the switch on a line opens on the relative - Omni
+    1:12 'who was made king over the land of Zarahemla', 2 Ne 4:1 'who was carried into Egypt'.
+    Must-nots on the layout (the same off and on, both bands): Mormon 2:6 'the land of Joshua, which ...' and 4 Ne 1:15
+    'the love of God which ...' (the parse hangs the relative on the head noun, so the name is not the relative's head);
+    Mormon 5:19 (the plural group name). Round 4: FW-REL-W47 (a planted whence relative) and FW-COMPLETE for any verb
+    (must-nots Jacob 4:15, Alma 7:5; the saying release keeps 2 Ne 1:6 at round 3's lines), each with a knock-out.
+    Refuses on any failure."""
+    who = "SEAM_NAMED_IN_PP"
+    on0, band0 = NAMED_IN_PP, CURRENT_BAND
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+
+    def name_tok(bk, cv, form):
+        for s in get(bk, cv)[1]:
+            by_, kids_, _sp = sp._tree(s)
+            for t_ in by_.values():
+                if (t_.form or "") == form and t_.upos == "PROPN" \
+                        and (t_.deprel or "").split(":")[0] in ("nmod", "obl"):
+                    return t_, by_, kids_
+        raise AssertionError(f"calibration: {who} - no PP name '{form}' in {key_(bk, cv)}'s parse - re-derive")
+
+    def cue(ctx, on):
+        t_, by_, kids_ = ctx
+        globals()["NAMED_IN_PP"] = on
+        try:
+            return _named(t_, by_, kids_, int(t_.id) + 1)
+        finally:
+            globals()["NAMED_IN_PP"] = on0
+
+    def lay(bk, cv, band, on):
+        globals()["NAMED_IN_PP"] = on
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        try:
+            l_, s_ = get(bk, cv)
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]]
+        finally:
+            globals()["NAMED_IN_PP"] = on0
+    try:
+        for bk, cv, nm in (("omni", (1, 12), "Mosiah"), ("2nephi", (4, 1), "Joseph")):
+            ctx = name_tok(bk, cv, nm)
+            off_, on_ = cue(ctx, False), cue(ctx, True)
+            assert off_ is False and on_ is True, \
+                f"calibration: {who} must-find - {key_(bk, cv)} '{nm}': no name cue off, a name cue on (got {off_} / {on_})"
+        ctx = name_tok("mormon", (5, 19), "Gentiles")
+        assert cue(ctx, True) is False, f"calibration: {who} must-not - Mormon 5:19 'Gentiles' (a plural group name) stays no cue"
+        for bk, cv, opens in (("omni", (1, 12), "who was made king over the land of Zarahemla"),
+                              ("2nephi", (4, 1), "who was carried into Egypt")):
+            for band in BANDS:
+                off_, on_ = lay(bk, cv, band, False), lay(bk, cv, band, True)
+                assert off_ != on_, f"calibration: {who} must-find - {key_(bk, cv)} ({band}) changes on ({off_})"
+                assert any(al(x).startswith(al(opens)) for x in on_), \
+                    f"calibration: {who} must-find - {key_(bk, cv)} ({band}): a line opens '{opens}' on ({on_})"
+                assert not any(al(x).startswith(al(opens)) for x in off_), \
+                    f"calibration: {who} must-find - {key_(bk, cv)} ({band}): no line opens '{opens}' off ({off_})"
+        for bk, cv in (("mormon", (2, 6)), ("4nephi", (1, 15)), ("mormon", (5, 19))):
+            for band in BANDS:
+                off_, on_ = lay(bk, cv, band, False), lay(bk, cv, band, True)
+                assert off_ == on_, f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the same off and on ({off_} / {on_})"
+        # round 3 (atu-method's ruling on the round-2 report): the relative's right edge is no new seam, and the relative's
+        # line must not absorb the seam the sentence already has there (_pp_rel_right_edge). Read-aloud band (the published
+        # layout); every verse on no pin, hold or override list, outside gold
+        edge_ = lambda bk, cv: [r for r in NAMED_IN_PP_LOG if r[0] == key_(bk, cv) and str(r[3]).startswith("right edge")]
+        NAMED_IN_PP_LOG.clear()
+        on_ = lay("helaman", (9, 26), "oral", True)
+        assert "who is the brother of Seezoram," in on_ and "and say unto him--" in on_ and edge_("helaman", (9, 26)), \
+            f"calibration: {who} must-not (fold) - Hel 9:26: 'and say unto him' keeps its own line, the w171 pair weight " \
+            f"off at the relative's right edge ({on_})"
+        # knock-out: with the right-edge test planted out, the fold must come back - the check above is live
+        edge0_ = globals()["_pp_rel_right_edge"]
+        globals()["_pp_rel_right_edge"] = lambda *a_: False
+        try:
+            ko_ = lay("helaman", (9, 26), "oral", True)
+        finally:
+            globals()["_pp_rel_right_edge"] = edge0_
+        assert "who is the brother of Seezoram, and say unto him--" in ko_, \
+            f"calibration: {who} knock-out - without the right-edge test Hel 9:26 must fold again ({ko_})"
+        # the Omni 1:26 shape (two verbs, each with a complement, the relative between): the second verb keeps its line
+        for bk, cv, rel_ln, nxt_ in (("omni", (1, 26), "who is the Holy One of Israel,", "and partake of his salvation"),
+                                     ("2nephi", (1, 6), "which is in me,", "that there shall none come into this land"),
+                                     ("ether", (13, 3), "which should come down out of heaven,", "and the holy sanctuary of the Lord.")):
+            on_ = lay(bk, cv, "oral", True)
+            assert rel_ln in on_ and any(x.startswith(nxt_) for x in on_), \
+                f"calibration: {who} must-not (fold) - {key_(bk, cv)}: '{rel_ln}' is its own line, '{nxt_}' opens the next ({on_})"
+        # on the tree: the right edge holds only on the line the relative opens, and only for a name inside a phrase
+        import copy
+        l_, s_ = get("helaman", (9, 26))
+
+        def edge_at(sents_, start_form):
+            vv_ = Verse([" ".join(l_)], sents_)
+            for s2_ in sents_:
+                by_, kids_, _sp = sp._tree(s2_)
+                st_ = next((t_ for t_ in by_.values() if (t_.form or "") == start_form), None)
+                and_ = next((t_ for t_ in by_.values() if (t_.form or "") == "and" and (t_.deprel or "") == "cc"
+                             and t_.head and (by_[int(t_.head)].form or "") == "say"), None)
+                if st_ is not None and and_ is not None:
+                    globals()["NAMED_IN_PP"] = True
+                    try:
+                        return _pp_rel_right_edge(vv_, vv_.off[id(st_)], int(and_.id), by_, kids_)
+                    finally:
+                        globals()["NAMED_IN_PP"] = on0
+            raise AssertionError(f"calibration: {who} - Hel 9:26's parse lacks '{start_form}' or 'and say' - re-derive")
+        assert edge_at(s_, "who") is True, f"calibration: {who} must-find (tree) - Hel 9:26 'who … / and say' is the right edge"
+        assert edge_at(s_, "Go") is False, \
+            f"calibration: {who} must-not (tree) - a line opening on the pair's first verb 'Go' is no right-edge line"
+        planted_ = [[copy.copy(x) for x in s2_] for s2_ in s_]
+        for s2_ in planted_:
+            for x in s2_:
+                if (x.form or "") == "Seantum":
+                    x.deprel = "obj"
+        assert edge_at(planted_, "who") is False, \
+            f"calibration: {who} must-not (planted) - Hel 9:26 with 'Seantum' outside a phrase is no right edge of this switch"
+        # a clause the tree hangs inside the relative goes with it (w285 reads the tree head): planted, Hel 9:26's 'say' hung
+        # on the relative's 'brother' - 'and say unto him' is the relative's own, so 'and' is no right edge
+        inside_ = [[copy.copy(x) for x in s2_] for s2_ in s_]
+        for s2_ in inside_:
+            br_ = next((x for x in s2_ if (x.form or "") == "brother"), None)
+            for x in s2_:
+                if br_ is not None and (x.form or "") == "say" and (x.deprel or "").startswith("conj"):
+                    x.head = br_.id
+        assert edge_at(inside_, "who") is False, \
+            f"calibration: {who} must-not (planted) - a clause hung inside the relative is the relative's own (w285)"
+        # round 4 (atu-method's gate of round 3): _pp_rel_excluded. (a) a when / where relative is no cue (FW-REL-W47; the
+        # corpus's one site, 2 Ne 9:5, is on overrides.json, so planted): Omni 1:12's 'who' read as 'whence' is no name cue
+        # on, and with the exclusion planted out it is one again (the knock-out refuses)
+        l12_, s12_ = get("omni", (1, 12))
+        ww_ = [[copy.copy(x) for x in s2_] for s2_ in s12_]
+        for s2_ in ww_:
+            for x in s2_:
+                if (x.form or "") == "who" and (x.deprel or "").startswith("nsubj"):
+                    x.form = x.lemma = "whence"
+        ctx_ = next(((t_, by_, kids_) for s2_ in ww_ for by_, kids_, _sp in [sp._tree(s2_)] for t_ in by_.values()
+                     if (t_.form or "") == "Mosiah" and (t_.deprel or "").split(":")[0] in ("nmod", "obl")), None)
+        assert ctx_ is not None, f"calibration: {who} - Omni 1:12's parse lacks the obl 'Mosiah' - re-derive"
+        rel_i_ = min(j for j in ctx_[1] if (ctx_[1][j].form or "") == "whence")
+        globals()["NAMED_IN_PP"] = True
+        try:
+            assert _named(ctx_[0], ctx_[1], ctx_[2], rel_i_) is False, \
+                f"calibration: {who} must-not (planted) - a whence relative on 'Mosiah' is no name cue (FW-REL-W47)"
+            ex0_ = globals()["_pp_rel_excluded"]
+            globals()["_pp_rel_excluded"] = lambda *a_: None
+            try:
+                assert _named(ctx_[0], ctx_[1], ctx_[2], rel_i_) is True, \
+                    f"calibration: {who} knock-out - without the exclusion the planted whence relative must read as named"
+            finally:
+                globals()["_pp_rel_excluded"] = ex0_
+        finally:
+            globals()["NAMED_IN_PP"] = on0
+        # (b) FW-COMPLETE / w294 (b), any verb (atu-method's ruling on Jacob 4:15, 2026-12-16): a relative between a verb
+        # and its content clause still to come takes no break. Must-nots, the real verses (free; the that-clause hangs on its
+        # own verb in the live parse): Jacob 4:15 'perceive by the workings of the Spirit / which is in me, / that' and Alma
+        # 7:5 'trust, according to the Spirit of God / which is in me, / that' - the switch-off layout, both bands, the
+        # exclusion logged. Knock-out: with the exclusion planted out, Jacob 4:15 takes the relative's break again (Alma 7:5
+        # keeps its line without it too, so it is a must-not with no knock-out of its own)
+        cpl_ = lambda bk, cv: [r for r in NAMED_IN_PP_LOG if r[0] == key_(bk, cv) and "(FW-COMPLETE)" in str(r[3])]
+        for bk, cv in (("jacob", (4, 15)), ("alma", (7, 5))):
+            for band in BANDS:
+                NAMED_IN_PP_LOG.clear()
+                off_, on_ = lay(bk, cv, band, False), lay(bk, cv, band, True)
+                assert off_ == on_ and cpl_(bk, cv), f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the switch-off " \
+                    f"layout, the relative held to its verb's awaited content clause (FW-COMPLETE) ({off_} / {on_})"
+                assert "which is in me," not in on_, f"calibration: {who} must-not - {key_(bk, cv)} ({band}) ({on_})"
+            ex0_ = globals()["_pp_rel_excluded"]
+            globals()["_pp_rel_excluded"] = lambda *a_: None
+            try:
+                ko_ = lay(bk, cv, "oral", True)
+            finally:
+                globals()["_pp_rel_excluded"] = ex0_
+            if bk == "jacob":
+                assert "which is in me," in ko_, \
+                    f"calibration: {who} knock-out - without the exclusion {key_(bk, cv)} takes the relative's break ({ko_})"
+            else:
+                # Alma 7:5: the exclusion fires (logged above) but is not what decides the line - without it the engine
+                # still keeps the relative joined (by its own weights), so this must-not has no knock-out of its own
+                assert "which is in me," not in ko_, \
+                    f"calibration: {who} - {key_(bk, cv)} moved without the exclusion: give it a knock-out ({ko_})"
+        # the one release, w313 (2) (b) / a95: a verb of saying whose joined line passes about 20 words keeps its weighed
+        # break - 2 Ne 1:6 'prophesy' (34 words), exactly round 3's lines in both bands; knock-out: with the figure planted
+        # past the line (no release) the verse falls back to the switch-off layout
+        r3_ = {"oral": ["Wherefore, I, Lehi, prophesy according to the workings of the Spirit", "which is in me,",
+                        "that there shall none come into this land", "save they shall be brought by the hand of the Lord."],
+               "silent": ["Wherefore, I, Lehi, prophesy according to the workings of the Spirit",
+                          "which is in me, that there shall none come into this land",
+                          "save they shall be brought by the hand of the Lord."]}
+        for band in BANDS:
+            NAMED_IN_PP_LOG.clear()
+            on_ = lay("2nephi", (1, 6), band, True)
+            rel_ = [r for r in NAMED_IN_PP_LOG if r[0] == "2nephi 1:6" and str(r[3]).startswith("saying release")]
+            assert on_ == r3_[band] and rel_, \
+                f"calibration: {who} must-find - 2 Ne 1:6 ({band}, a verb of saying past about 20 words) keeps round 3's lines " \
+                f"({on_} / {rel_})"
+        sw0_ = globals()["PP_SAY_WORDS"]
+        globals()["PP_SAY_WORDS"] = 10 ** 6
+        try:
+            ko_, off_ = lay("2nephi", (1, 6), "oral", True), lay("2nephi", (1, 6), "oral", False)
+        finally:
+            globals()["PP_SAY_WORDS"] = sw0_
+        assert ko_ == off_ and ko_ != r3_["oral"], \
+            f"calibration: {who} knock-out - with no saying release 2 Ne 1:6 falls back to the switch-off layout ({ko_})"
+    finally:
+        globals()["NAMED_IN_PP"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    NAMED_IN_PP_LOG.clear()
+    print(f"calibration: {who} passed - must-finds Omni 1:12 'concerning Mosiah, / who', 2 Ne 4:1 'concerning Joseph, / who' "
+          f"(tree and layout, both bands); must-nots Mormon 2:6, 4 Ne 1:15 (relative on the head noun), Mormon 5:19 (plural "
+          f"group name; tree and layout); round 3, the right edge: Hel 9:26 'and say unto him' keeps its line (knock-out "
+          f"folds it back), Omni 1:26, 2 Ne 1:6, Ether 13:3 keep the next seam; on the tree Hel 9:26's right edge (line from "
+          f"'who') yes, from 'Go' no, planted 'Seantum' obj no, planted 'say' inside the relative no; round 4: planted whence "
+          f"relative (Omni 1:12) no cue, knock-out reads it named; FW-COMPLETE (any verb): must-nots Jacob 4:15 'perceive' and "
+          f"Alma 7:5 'trust' keep the switch-off layout (both bands), knock-out takes Jacob 4:15's break; the saying release: 2 Ne 1:6 "
+          f"'prophesy' (joined line past {PP_SAY_WORDS} words) keeps round 3's lines (both bands), knock-out falls back to off")
+
+
 def calibrate_subj_title(get):
     """m23 for SEAM_SUBJ_TITLE (m105's subject bar, FW-BAR-NP; see SUBJ_TITLE). Layouts are simulate()'s on the verse's input
     lines, both bands. All committed verses are on no pin, hold or override list and outside the frozen gold chapters; the
@@ -29858,6 +30230,11 @@ def calibrate_w174_amen(get):
                                  "justice, and mercy of him who created all things, in heaven and in earth,"),
                  ("moroni 5:2", "that they may do it in remembrance of the blood of thy Son, which was shed for them;"))
         for key, line_ in keeps:
+            if NAMED_IN_PP and key == "2nephi 31:21":
+                # SEAM_NAMED_IN_PP (atu-method's ruling, 2026-12-16): the relative "which is one God" on the Father, the Son
+                # and the Holy Ghost (the parse hangs it on "Father", inside "of the Father") is describing, typed S-c, and
+                # the read-aloud layout splits the line before "and the only and true doctrine": the attach must keep that half
+                line_ = line_[line_.index("and the only and true doctrine"):]
             assert line_ in lay_on[(key, "oral")][0], f"calibration: {who} - {key}'s off layout (oral) no longer has " \
                                                       f"'{line_}' - re-derive"
             for band in BANDS:
@@ -31796,6 +32173,7 @@ def main():
     prov_kept, prov_iter = {b: {} for b in BANDS}, 0
     prov_carrier, prov_lost = {b: {} for b in BANDS}, []
     prov_settle = {b: {} for b in BANDS}
+    NAMED_IN_PP_LOG.clear()   # SEAM_NAMED_IN_PP: rows the calibrations' _named calls left are not the run's
     _calibrate_a6()
     for book in (BOOKS or g.BOOKFILE):
         pub, p = load(book)
@@ -32037,6 +32415,8 @@ def main():
     for on_, log_, name_, what_ in ((SPEECHFRAME_TREE, SPEECHFRAME_TREE_LOG, "speechframe-tree.txt",
                                      "SEAM_SPEECHFRAME_TREE: the LINE trigger stood aside"),
                                     (W320_FJ, W320_FJ_LOG, "w320-fj.txt", "SEAM_W320_FJ: no frame join-default inside an offset"),
+                                    (NAMED_IN_PP, NAMED_IN_PP_LOG, "named-in-pp.txt",
+                                     "SEAM_NAMED_IN_PP: names inside a prepositional or of-phrase read as w47's name cue"),
                                     (W321, W321_LOG, "w321.txt", "SEAM_W321: sites"),
                                     (W322, W322_LOG, "w322.txt", "SEAM_W322: sites"),
                                     (W338, W338_LOG, "w338.txt", "SEAM_W338: an existential's extension kept with its noun"),
