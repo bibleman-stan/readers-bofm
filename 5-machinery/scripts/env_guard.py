@@ -106,13 +106,13 @@ def chain_reads():
 
 def _calibrate():
     """m23. must-find: the scan finds BOFM_V0_CACHE_DIR (bofm_generate), BOFM_MATRIX (matrix_pass), SEAM_FORCE_CLOSE (seam_sim)
-    and parse_repair's BOFM_R_FTHAT, and a planted read by a variable is unresolved; must-refuse BOFM_V0_CACHE_DIR and
+    and parse_repair's BOFM_R_ASIDE (BOFM_R_FTHAT until its fold, a94), and a planted read by a variable is unresolved; must-refuse BOFM_V0_CACHE_DIR and
     BOFM_MATRIX set (to any value, '0' included); must-pass: an environment with only names the chain does not read (PATH,
     PYTHON*, logging), the ALLOWED paths, and SEAM_ / BOFM_R_ names (their own guards)"""
     import tempfile
     mods, names, unres = chain_reads()
     for want, where in (("BOFM_V0_CACHE_DIR", "bofm_generate.py"), ("BOFM_MATRIX", "matrix_pass.py"),
-                        ("SEAM_FORCE_CLOSE", "seam_sim.py"), ("BOFM_R_FTHAT", "parse_repair.py")):
+                        ("SEAM_FORCE_CLOSE", "seam_sim.py"), ("BOFM_R_ASIDE", "parse_repair.py")):
         assert any(x.startswith(where + ":") for x in names.get(want, [])), \
             f"calibration: env guard - the scan must find {want} in {where} ({len(mods)} modules followed)"
     with tempfile.TemporaryDirectory() as td:

@@ -863,7 +863,8 @@ def _repair_formula_that(sent):
     frame with no such M is left as it is: its main clause is in a later verse (1 Ne 14:1, W of M 1:15, Alma 30:1), in
     a parse sentence of its own (4 Ne 1:47), or the formula restarts (Ether 6:4). An M the parse took for a relative
     clause inside F is not reached here: the two such verses (Alma 46:28, Mosiah 13:25) are corrected to this shape in the
-    parse ledger (step lever2-pair-2026-12-15). Default off: on with BOFM_R_FTHAT=1."""
+    parse ledger (step lever2-pair-2026-12-15). Folded into the parse cache (step fthat-fold-2026-12-16, Stan's a94):
+    it no longer runs at load time; calibrate_fthat checks the folded cache."""
     by = {}
     for t in sent:
         i = _i(t.id)
@@ -917,18 +918,31 @@ def _repair_formula_that(sent):
 
 
 def calibrate_fthat(parse_book, repair_fn=None):
-    """BOFM-R-FTHAT's calibration (m23). Live verses on no pin / hold / override list. must-find: Alma 24:17 (shape (a):
-    "took" a parataxis of "came"), Mosiah 1:9 ("waxed") and Mosiah 1:15 ("gave") (shape (b), the resumptive "that"): the
-    formula's "that" ends on M, M a ccomp of "pass", the frame an advcl of M. must-not: Alma 8:8 (the formula's "that"
-    already on its main clause "began") and 4 Ne 1:47 (no main clause in the sentence: "Amos died" is parsed as the next
-    sentence) are left exactly as they are. Planted must-not: an infinitive's "to" after the subject (Alma 58:1's
-    shape) is no frame subordinator. The repair runs on a copy of each live sentence, so the checks hold with the switch
-    off; with BOFM_R_FTHAT on, parse_book's own result (after the audited overlay) must already show the rehang. A repair
-    that does nothing must fail the must-finds. repair_fn lets a caller plant a broken repair. Returns the check count."""
-    import copy
+    """BOFM-R-FTHAT's calibration (m23), on copies of live sentences on no pin / hold / override / Stan-override list.
+    The repair is folded into the parse cache (ledger step fthat-fold-2026-12-16, 5-machinery/parse/fold_fthat.py; Stan's
+    a94) and no longer runs at load time, so this reads the folded cache.
+    must-find, live: Mosiah 1:9 ("waxed") and Mosiah 1:15 ("gave") (shape (b), the resumptive "that") are already in
+    the target shape in the loaded parse - the formula's "that" on M, M a ccomp of "pass", the frame ("made") an advcl
+    of M - and the repair changes nothing there. must-find, set back: with the fold's fields restored to their pre-fold
+    values (the ledger's olds), the repair restores the shape, and a repair that does nothing does not. Alma 24:17
+    (shape (a)) is no longer a live case: its lines are held pending w334, so the planted twin below carries shape (a).
+    When w334 releases Alma 24:17's hold, put it back as a live must-find ("took" / "made"; atu-method 2026-12-16).
+    must-not: Alma 8:8 (the formula's "that" already on its main clause "began") and 4 Ne 1:47 (no main clause in the
+    sentence: "Amos died" is parsed as the next sentence) are left exactly as they are. Planted must-not: an
+    infinitive's "to" after the subject (Alma 58:1's shape) is no frame subordinator; its twin with the subordinator
+    before the subject (shape (a): M a parataxis of "came") must be re-hung. repair_fn lets a caller plant a broken
+    repair. Returns the check count."""
+    import copy, json as _json
+    from pathlib import Path as _P
     fn = repair_fn or _repair_formula_that
     from scripts.bofm_generate import Tok
-    on = _os.environ.get("BOFM_R_FTHAT", "") not in ("0", "")
+    ledger = _P(__file__).resolve().parent.parent / "parse" / "ledger.jsonl"
+    olds = {}
+    for ln in ledger.read_text(encoding="utf-8").splitlines():
+        if ln.strip():
+            r = _json.loads(ln)
+            if r.get("step") == "fthat-fold-2026-12-16":
+                olds[r["ref"]] = r["set"]
 
     def state(sents, M_form, F_form):
         for s in sents:
@@ -948,26 +962,31 @@ def calibrate_fthat(parse_book, repair_fn=None):
         return [[(t.head, t.deprel) for t in s] for s in sents]
 
     n = 0
-    for bk, cv, M_form, F_form in (("alma", (24, 17), "took", "made"), ("mosiah", (1, 9), "waxed", "made"),
-                                   ("mosiah", (1, 15), "gave", "made")):
+    for bk, cv, M_form, F_form in (("mosiah", (1, 9), "waxed", "made"), ("mosiah", (1, 15), "gave", "made")):
         live = parse_book(bk).get(cv, [])
+        assert state(live, M_form, F_form) == (True, True, True), \
+            f"calibration: BOFM-R-FTHAT - {bk} {cv}: the folded cache must carry the rehang ({state(live, M_form, F_form)})"
         cp = copy.deepcopy(live)
-        for s in cp:
-            fn(s)
-        got = state(cp, M_form, F_form)
-        assert got == (True, True, True), f"calibration: BOFM-R-FTHAT - {bk} {cv}: the formula's 'that' must end on " \
-                                          f"'{M_form}', '{M_form}' a ccomp of 'pass', '{F_form}' its advcl ({got})"
-        n += 1
-        if on:
-            assert state(live, M_form, F_form) == (True, True, True), \
-                f"calibration: BOFM-R-FTHAT - {bk} {cv}: the loaded parse lost the rehang (audited overlay?)"
-            n += 1
-        cp = copy.deepcopy(live) if not on else None
-        if cp is not None:
+        assert sum(fn(s) for s in cp) == 0 and snap(cp) == snap(live), \
+            f"calibration: BOFM-R-FTHAT - {bk} {cv}: the repair must change nothing on the folded cache"
+        n += 2
+        sets = olds.get(f"{bk} {cv[0]}:{cv[1]}")
+        assert sets, f"calibration: BOFM-R-FTHAT - {bk} {cv}: no fold record in the ledger"
+        for f, tag in ((fn, "the repair"), ((lambda s: 0), "a repair that does nothing")):
+            cp = copy.deepcopy(live)
+            for sn, pos, field, old, new in sets:
+                t = cp[sn][pos]
+                if field == 1:
+                    t.head = int(old)
+                else:
+                    t.deprel = old
+            assert state(cp, M_form, F_form) != (True, True, True), f"calibration: BOFM-R-FTHAT - {bk} {cv}: set-back failed"
             for s in cp:
-                (lambda x: 0)(s)
-            assert state(cp, M_form, F_form) != (True, True, True), \
-                f"calibration: BOFM-R-FTHAT - {bk} {cv}: a repair that does nothing must fail the must-find"
+                f(s)
+            want = tag == "the repair"
+            assert (state(cp, M_form, F_form) == (True, True, True)) == want, \
+                f"calibration: BOFM-R-FTHAT - {bk} {cv}: set back to the pre-fold parse, {tag} must " \
+                f"{'restore' if want else 'not restore'} the shape"
             n += 1
     for bk, cv in (("alma", (8, 8)), ("4nephi", (1, 47))):
         live = parse_book(bk).get(cv, [])
@@ -1395,9 +1414,7 @@ def repair(parsed):
             # held (atu-method, 2026-12-01): on only with BOFM_R_ASIDE=1 until the m45 audit settles its wording
             if _os.environ.get("BOFM_R_ASIDE", "") not in ("0", ""):
                 counts["BOFM-R-ASIDE"] = counts.get("BOFM-R-ASIDE", 0) + _repair_descriptive_aside(sent)
-            # default off (atu-method 2026-12-15): on with BOFM_R_FTHAT=1 until its reach is reviewed and Stan rules
-            if _os.environ.get("BOFM_R_FTHAT", "") not in ("0", ""):
-                counts["BOFM-R-FTHAT"] = counts.get("BOFM-R-FTHAT", 0) + _repair_formula_that(sent)
+            # BOFM-R-FTHAT is folded into the cache (fthat-fold-2026-12-16; Stan's a94) and does not run here
             # BOFM-R-CLEFT is folded into the cache (cleft-fold-2026-12-15) and does not run here
             # BOFM-R-PASS is folded into the cache (pass-fold-2026-12-15) and does not run here
     return counts

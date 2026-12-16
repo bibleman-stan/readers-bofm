@@ -30492,11 +30492,11 @@
 3	came	come	VERB	_	_	0	root	_	_
 4	to	to	PART	_	_	5	mark	_	_
 5	pass	pass	VERB	_	_	3	xcomp	_	_
-6	that	that	SCONJ	_	_	10	mark	_	_
+6	that	that	SCONJ	_	_	25	mark	_	_
 7	after	after	SCONJ	_	_	10	mark	_	_
 8	he	he	PRON	_	_	10	nsubj	_	_
 9	had	have	AUX	_	_	10	aux	_	_
-10	said	say	VERB	_	_	5	ccomp	_	_
+10	said	say	VERB	_	_	25	advcl	_	_
 11	all	all	DET	_	_	13	det:predet	_	_
 12	these	this	DET	_	_	13	det	_	_
 13	things	thing	NOUN	_	_	10	obj	_	_
@@ -39632,12 +39632,12 @@
 4	came	come	VERB	_	_	0	root	_	_
 5	to	to	PART	_	_	6	mark	_	_
 6	pass	pass	VERB	_	_	4	xcomp	_	_
-7	that	that	SCONJ	_	_	12	mark	_	_
+7	that	that	SCONJ	_	_	28	mark	_	_
 8	when	when	ADV	_	_	12	advmod	_	_
 9	the	the	DET	_	_	10	det	_	_
 10	king	king	NOUN	_	_	12	nsubj	_	_
 11	had	have	AUX	_	_	12	aux	_	_
-12	made	make	VERB	_	_	6	ccomp	_	_
+12	made	make	VERB	_	_	28	advcl	_	_
 13	an	a	DET	_	_	14	det	_	_
 14	end	end	NOUN	_	_	12	obj	_	_
 15	of	of	ADP	_	_	17	case	_	_
@@ -39653,7 +39653,7 @@
 25	together	together	ADV	_	_	24	advmod	_	_
 26	,	,	PUNCT	_	_	28	punct	_	_
 27	they	they	PRON	_	_	28	nsubj	_	_
-28	took	take	VERB	_	_	4	parataxis	_	_
+28	took	take	VERB	_	_	6	ccomp	_	_
 29	their	their	PRON	_	_	30	nmod:poss	_	_
 30	swords	sword	NOUN	_	_	28	obj	_	_
 31	,	,	PUNCT	_	_	35	punct	_	_
