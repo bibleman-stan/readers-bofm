@@ -17,7 +17,7 @@
   "validate_rule_07_ud.py": 0,
   "validate_rule_10_ud.py": 20,
   "validate_rule_10_verb_do_split.py": 1,
-  "validate_rule_12_compound_verb.py": 11,
+  "validate_rule_12_compound_verb.py": 12,
   "validate_rule_15_vocative.py": 9,
   "validate_rule_16_aictp_dangling_that.py": 0,
   "validate_rule_16_ud.py": 0,
@@ -36,7 +36,7 @@
   "validate_rule_27_ud.py": 78,
   "validate_rule_28_speech_act_after_frame.py": 1,
   "validate_rule_28_ud.py": 3,
-  "validate_rule_29_ud.py": 48,
+  "validate_rule_29_ud.py": 47,
   "validate_severed_complement.py": 64,
   "validate_severed_complement_ud.py": 3,
   "validate_text_integrity.py": 0
