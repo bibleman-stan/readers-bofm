@@ -4619,6 +4619,315 @@ def _opens_finite_purpose(v, o, b):
     if w and w[0] in ("and", "or", "but", "yea"):
         w = w[1:]
     return bool(w) and (w[0] in ("that", "lest") or w[:2] in (["so", "that"], ["in", "order"]))
+
+
+# SEAM_W285_FINITE (default off; m204 wave 1, atu-method's lens classes 1: "Finite purpose clause split below m122's 17
+# words, against w285's join-default"). w285 (c) (Stan 2026-12-11): "A finite trailing purpose clause (that with a modal;
+# lest) joins its main clause again (w196 (a), and the purpose halves of m119 and m122; a21 and a31 hold)". w196 (a): "the
+# finite purpose join-default covers that … should purpose clauses too, with can, could and would, not only may / might
+# and lest, weighed by length as that class is ... Complements and result clauses are outside it". w114 (a): "A former
+# ceiling (m122's 17 for purpose) is a calibration point, not a cut-off". The probe (m204 class 1, 2026-12-16) found every
+# cited tree right and two misses, both rule-side:
+#   (A) score()'s a21 purpose test reads that + may / might only, so a trailing "that … should / can / could / would"
+#       purpose clause carries no join-default and the oral band cuts it on S-a alone (1 Ne 17:36, Omni 1:7, Alma 11:2).
+#       Under the switch a that-clause with one of w196's six modals carries a21's purpose join-default (JD_PURPOSE) too -
+#       only an advcl after its governor whose sole subordinator is "that" (a complement, ccomp / acl / csubj, is outside
+#       it, w196), with the existing exclusions (a predicative that-clause, COP_OUTSIDE; the negation scope tag).
+#   (B) an INPUT break before a finite purpose clause is never weighed: seam_sim splits only inside input lines, and the
+#       generator (v4-assembled, regenerated ffb1988) breaks there on a38's camera-angle cue (a38:s1), the §2.2 stack
+#       detector's first member, or the a56 matrix (1 Ne 13:27, 17:9; 2 Ne 9:22, 20:19; Jacob 5:53, 5:59, 7:3; Mosiah
+#       21:4). The input pass w285_join joins such a break when the line after it opens on the purpose clause's own
+#       subordinator, the clause's governor stands on the line before, and a21's own split reasons do not hold; the
+#       joined line is then laid out like any line, so the join-default is weighed (m122's 17-word calibration point in
+#       the oral band, the silent band's own limit) and a long joined line still splits. Never past the outer bound
+#       (within_bound). Never a punctuation test: the tree only. a21's reasons: (ii)-(iv) as bofm_decisions.a21_reason
+#       reads them (a parallel because / for series, scope over a preceding list - a31, a hinge into therefore /
+#       wherefore); (i) NARROWED (atu-method's ruling on this build, 2026-12-16): "a21 (i) is a stack: a coordinate stack
+#       of 2 or more that-clauses that the purpose clause belongs to as a whole, by a31's structural test (attached to the
+#       stack's head, not its last member) ... A single earlier that-clause up the head chain, a complement one included,
+#       is not a stack." a21_reason's (i) walks the head chain for ANY earlier "that" (Jacob 4:17, Jacob 5:44, 2 Ne 26:24
+#       kept on one complement that-clause), so (i) is read here by w285_stack_head - gate sec. 37's re-cut test
+#       (SEAM_A21_STACK's a21_stack_head, a21-stack 0ef9c1c, never merged), with its negation bar (_a21_neg_scope, a21:
+#       "Never split inside the scope of a negation").
+#       atu-method's ruling on revision 2 (2026-12-16): Q1 - "w285 overrides a38:s1 for finite purpose clauses below the
+#       bound"; over 14 words the break stays where a genuine new participant takes over, a56's own test (FW-REASON's a56
+#       bullet: "a new participant taking over in a line over 14 words"), read by matrix_pass.sites_to_break and
+#       boundary_matrix's D3 (a) (w285_a56_keeps), never a38. Q2 - by tree structure: a purpose clause with a purpose-clause
+#       SISTER on the same head is a parallel series (a21 (ii) and D4; gate sec. 37 left the first member open), so its
+#       input break stays (w285_sister); a CHAIN member (a purpose on the verb of the one before) is a nested purpose of its
+#       own head and joins, weighed by length.
+W285_FINITE =os.environ.get("SEAM_W285_FINITE", "0") == "1"
+# the switch's two parts: "input" (B, the input pass) runs by default; "jd" (A, the join-default at an engine seam) is
+# HELD (atu-method's ruling, 2026-12-16) and runs only under SEAM_W285_PARTS=jd,input (or jd). Each part's calibration runs
+# under its own setting.
+W285_PARTS = frozenset(os.environ.get("SEAM_W285_PARTS", "input").split(","))
+W285_LOG = set()     # (verse, band, "words / clause", "jd: <modal>" | "joined: <governor> / <subordinator>")
+W285_PAST = set()    # (verse, band, "words / clause", syllables): an input site whose joined line passes the outer bound
+W285_KEPT = set()    # (verse, band, "words / clause", a21's reason): an input site a21's own split reason keeps
+# w196 (a)'s six modals (may, might, should, can, could, would) with their -est forms; the same closed set as _W141_SIX
+_W285_MODALS = frozenset({"may", "might", "should", "can", "could", "would",
+                          "mayest", "mightest", "shouldst", "canst", "couldst", "wouldst"})
+
+
+def w285_that(h, ow, aux, by):
+    """SEAM_W285_FINITE (A): the clause headed h, opened by ow and carrying the auxiliaries aux (lower-case forms), is a
+    finite trailing purpose that-clause of w196 (a)'s six modals: an advcl after its governor, "that" its sole subordinator"""
+    if not W285_FINITE or "jd" not in W285_PARTS or "that" not in ow or not (aux & _W285_MODALS):
+        return False
+    t = by.get(h)
+    if t is None or (t.deprel or "").split(":")[0] != "advcl" or not t.head or int(t.head) not in by or int(t.head) >= h:
+        return False
+    mk_ = [k for k in by if by[k].head and int(by[k].head) == h and (by[k].deprel or "") == "mark"]
+    if {(by[k].form or "").lower() for k in mk_} != {"that"}:
+        return False
+    # FW-THAT-CONTENT (w237): "A that … may / might / should clause that completes command, pray, hope and the like is not
+    # a purpose clause" - after the engine's own saying / knowing verbs (SAYKNOW, SPEECH_VERBS) a should / can / could / would
+    # that-clause keeps the content handling it has (SPEECHFRAME_PURPOSE: "an advcl with should / shall / no modal keeps
+    # the bar"); may / might there is untouched (PURPOSE_EXEMPT)
+    if (by[int(t.head)].lemma or "").lower() in SAYKNOW | SPEECH_VERBS:
+        return False
+    # w196 (a): "Complements and result clauses are outside it" - the degree correlative's result clause (so / such /
+    # sufficient / enough … that, w156_site: FW-BAR-CORREL, w156 (b)) keeps its own join weight, not a21's
+    return not any(w156_site(k, by, _w285_kids(by)) for k in mk_)
+
+
+def _w285_kids(by):
+    """{head id: [child ids]} of a sentence's by-map (w285_that has no kids map at its call site)"""
+    out = {}
+    for k, x in by.items():
+        if x.head and str(x.head).isdigit():
+            out.setdefault(int(x.head), []).append(k)
+    return out
+
+
+def w285_site(x, by, kids):
+    """SEAM_W285_FINITE (B): (clause head, governor, subordinator) when the token x opens a finite trailing purpose clause -
+    x is the clause's sole subordinator mark, "that" with one of w196's six modals or "lest" (not after a fear / guard
+    word, LEST_FEAR), on an advcl after its governor, its subtree starting at x, and not predicative (a copula of its own
+    before x) - else None"""
+    f_ = (x.form or "").lower()
+    if f_ not in ("that", "lest") or (x.deprel or "") != "mark" or not x.head or int(x.head) not in by:
+        return None
+    h = int(x.head)
+    t = by[h]
+    if (t.deprel or "").split(":")[0] != "advcl" or not t.head or int(t.head) not in by or int(t.head) >= int(x.id):
+        return None
+    ks = kids.get(h, [])
+    if {(by[k].form or "").lower() for k in ks if (by[k].deprel or "") == "mark"} != {f_}:
+        return None
+    if min((j for j in _sub_ids(h, kids) if j in by and by[j].upos != "PUNCT"), default=None) != int(x.id):
+        return None
+    if any((by[k].deprel or "") == "cop" and k < int(x.id) for k in ks):
+        return None
+    if f_ == "that" and not ({(by[k].form or "").lower() for k in ks if (by[k].deprel or "").startswith("aux")} & _W285_MODALS):
+        return None
+    if f_ == "lest" and LEST_FEAR and _lest_after_fear(h, by, kids):
+        return None
+    if f_ == "that" and w156_site(int(x.id), by, kids):
+        return None                       # a degree correlative's result clause (w196 (a): result clauses are outside)
+    return h, int(t.head), f_
+
+
+def _w285_that_mark(k, by, kids):
+    """the subordinator "that" (mark) opening clause k, before its head, or None (0ef9c1c's _a21_that)"""
+    return next((c for c in kids.get(k, []) if c < k and (by[c].deprel or "") == "mark"
+                 and (by[c].form or "").lower() == "that"), None)
+
+
+def _w285_purpose_form(k, by, kids):
+    """clause k is opened by that and carries one of w196 (a)'s six modals (the finite purpose form)"""
+    return _w285_that_mark(k, by, kids) is not None and any(
+        (by[c].deprel or "").startswith("aux") and (by[c].form or "").lower() in _W285_MODALS for c in kids.get(k, []))
+
+
+def w285_stack_head(h, by, kids):
+    """a21 (i), narrowed (atu-method 2026-12-16; gate sec. 37's re-cut, SEAM_A21_STACK's a21_stack_head of 0ef9c1c): the
+    head H of the coordinate that-stack whose WHOLE the purpose clause h belongs to, or None. h is opened by that, stands
+    in an adverbial relation on H; H is opened by that and is not of purpose form; H has at least one conj opened by that
+    and not of purpose form (the stack's later members, FW-MARKER's repeated subordinator); h stands after every member
+    (a31: a whole-list purpose hangs on the list's head; on the last member it joins). Never inside a negation's scope
+    (_a21_neg_scope). A single earlier that-clause up the head chain - a complement one included - is no stack."""
+    m = _w285_that_mark(h, by, kids)
+    if m is None or (by[h].deprel or "").split(":")[0] != "advcl" or not by[h].head:
+        return None
+    H = int(by[h].head)
+    if H not in by or _w285_that_mark(H, by, kids) is None or _w285_purpose_form(H, by, kids):
+        return None
+    mem = [c for c in kids.get(H, []) if c != h and (by[c].deprel or "").startswith("conj")
+           and _w285_that_mark(c, by, kids) is not None and not _w285_purpose_form(c, by, kids)]
+    if not mem or m < max(max(_sub_ids(c, kids)) for c in mem):
+        return None
+    if _a21_neg_scope(h, by, kids) is not None:
+        return None
+    return H
+
+
+def w285_a21_reason(h, gv, by, kids):
+    """(reason a21 keeps the input break for, or None; what bofm_decisions.a21_reason alone said): a21's (ii)-(iv) as
+    a21_reason reads them, its (i) replaced by w285_stack_head"""
+    sub_toks = g._decisions._subtree(by[h], by)
+    marks_ = [(c.form or "").lower() for c in g._decisions.kids(by[h], by)
+              if (c.deprel or "") in ("mark", "fixed") or c.upos == "SCONJ" or (c.deprel or "").split(":")[0] == "advmod"]
+    old_ = g._decisions.a21_reason(by[h], by[gv], sub_toks, marks_, by)
+    why_ = g._decisions.a21_reason(by[h], by[gv], sub_toks, [x for x in marks_ if x != "that"], by)
+    if why_ is None:
+        H = w285_stack_head(h, by, kids)
+        if H is not None:
+            why_ = f"a21 (i) narrowed: a purpose on the whole of a coordinate that-stack (head {by[H].form})"
+    return why_, old_
+
+
+def _w285_purpose_clause(c, by, kids):
+    """clause c is a finite purpose clause: opened by that with one of w196 (a)'s six modals, or by lest"""
+    return _w285_purpose_form(c, by, kids) or any(
+        (by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "lest" for k in kids.get(c, []))
+
+
+def _w285_has_cc(c, by, kids):
+    """clause c carries a coordinator of its own (cc: and / or / nor / but ...)"""
+    return any((by[k].deprel or "").split(":")[0] == "cc" for k in kids.get(c, []))
+
+
+def _w285_conj_members(c, by, kids):
+    """c and every conj of it (recursively) that is a finite purpose clause"""
+    out, st = [c], [c]
+    while st:
+        x = st.pop()
+        for k in kids.get(x, []):
+            if (by[k].deprel or "").split(":")[0] == "conj" and _w285_purpose_clause(k, by, kids):
+                out.append(k); st.append(k)
+    return out
+
+
+def w285_sister(h, gv, by, kids):
+    """Q2 (atu-method's ruling on revision 2) as amended on revision 3 (2026-12-16): a CHAIN (a purpose on the verb of the
+    one before) is a nested purpose of its own head and joins; a coordinated PAIR "that X, and that Y" is no sister set -
+    FW-MOT-D4 (i)'s parallel pair has "no coordinator", m37 (c) "a coordinated pair is not its own parallel", w221 a series
+    is three or more - each member is a purpose clause of the head and joins, weighed by length. Sisters, whose input
+    breaks stay, are: (i) two or more ASYNDETIC finite purpose clauses on the same head - another advcl purpose clause of
+    gv, either side of h, the later of the two with no coordinator of its own (a repeated subordinator); or (ii) a series
+    of THREE or more finite purpose clauses on the same head however linked - the advcl purpose clauses of gv with their
+    conj purpose members counted. Returns ("i" | "ii", a member's id) or None."""
+    sibs = [c for c in kids.get(gv, []) if (by[c].deprel or "").split(":")[0] == "advcl" and _w285_purpose_clause(c, by, kids)]
+    for c in sibs:
+        if c != h and not _w285_has_cc(max(c, h), by, kids):
+            return "i", c
+    members = [m for c in sibs for m in _w285_conj_members(c, by, kids)]
+    if h in members and len(members) >= 3:
+        return "ii", next(m for m in members if m != h)
+    return None
+
+
+def w285_conj_site(x, by, kids):
+    """The later member of a coordinated purpose pair or series (atu-method's corrected ruling (a) on revision 3: "in a
+    coordinated 'that X, and that Y' on one head, EACH member is a finite purpose clause of that head. So w285's
+    join-default applies to each, weighed by length"): (Y, X, gv, subordinator) when the token x opens clause Y - its cc or
+    its own mark, the first word of Y's subtree - Y a conj of X and a finite purpose clause (that with one of w196's six
+    modals, or lest), X a finite purpose advcl after its governor gv (w285_site's own test on X's mark); else None."""
+    if (x.deprel or "").split(":")[0] not in ("cc", "mark") or not x.head or int(x.head) not in by:
+        return None
+    y = int(x.head)
+    t = by[y]
+    if (t.deprel or "").split(":")[0] != "conj" or not t.head or int(t.head) not in by or not _w285_purpose_clause(y, by, kids):
+        return None
+    if min((j for j in _sub_ids(y, kids) if j in by and by[j].upos != "PUNCT"), default=None) != int(x.id):
+        return None
+    X = int(t.head)
+    mX = next((c for c in kids.get(X, []) if (by[c].deprel or "") == "mark"
+               and (by[c].form or "").lower() in ("that", "lest")), None)
+    sX = w285_site(by[mX], by, kids) if mX is not None else None
+    if sX is None or sX[0] != X:
+        return None
+    f_ = next(((by[c].form or "").lower() for c in kids.get(y, []) if (by[c].deprel or "") == "mark"), "that")
+    return y, X, sX[1], f_
+
+
+def w285_a56_keeps(lines, k, sents):
+    """atu-method's ruling on revision 2 (Q1): w285 overrides a38:s1 below the bound; over 14 words (B) keeps the input
+    break when a genuine new participant takes over - a56's own test, FW-REASON's a56 bullet: "a new participant taking
+    over in a line over 14 words". The a56 matrix itself decides: matrix_pass.sites_to_break on the lines with the break
+    at k joined (its guards, its ratified purpose join-default, THRESHOLD_LONG past matrix_pass.CEILING), and the break is
+    kept only where the joined line is over matrix_pass.CEILING words and the clause's D3 (a) fires - boundary_matrix
+    grade()'s participant shift, read with grade()'s own calls (presentative, bofm_decisions.protagonist_shift,
+    _participant, _ambiguous). Returns the subject's form when it keeps, else None."""
+    import matrix_pass as mp
+    if not CURRENT_VERSE or " " not in CURRENT_VERSE:
+        return None
+    book, cvs = CURRENT_VERSE.rsplit(" ", 1)
+    cv = tuple(int(p) for p in cvs.split(":"))
+    trial = lines[:k - 1] + [lines[k - 1] + " " + lines[k]] + lines[k + 1:]
+    o = sum(len(al(x)) for x in lines[:k])
+    hit = [r for r in mp.sites_to_break(trial, " ".join(lines), sents, book, cv) if r[0] == o]
+    if not hit or hit[0][3] <= mp.CEILING:
+        return None
+    _c, _rb, offsets, _t = bm.verse_sites(" ".join(trial), sents, trial)
+    t, by_ = bm.clause_at(sents, o, offsets)
+    if t is None:
+        return None
+    ks = bm.kids(t, by_)
+    subj = [x for x in ks if (x.deprel or "").split(":")[0] in ("nsubj", "csubj")]
+    first_ids = {i for i, x in by_.items() if offsets[id(x)] < o}
+    pres = bm.presentative(t, by_, ks, first_ids)
+    a = bool(subj) and pres in (None, "score") and bm.d.protagonist_shift(first_ids, t, by_) \
+        and bm._participant(subj[0]) and not (pres is None and bm._ambiguous(subj[0]))
+    return subj[0].form if a else None
+
+
+def w285_join(lines, sents):
+    """SEAM_W285_FINITE (B)'s input pass: an input break right before a finite trailing purpose clause (w285_site) joins
+    the two lines where the clause's governor stands on the line before, a21's own split reasons do not hold
+    (bofm_decisions.a21_reason), and the joined line is within the outer bound"""
+    if len(lines) < 2:
+        return lines
+    k = 1
+    while k < len(lines):
+        v = Verse(lines, sents)
+        o = sum(len(al(x)) for x in lines[:k])
+        a0 = o - len(al(lines[k - 1]))
+        nw = [x for x in v.toks(o, o + len(al(lines[k]))) if x.upos != "PUNCT"]
+        s = _guard_sent_of(v, nw[0]) if nw else None
+        if s is not None:
+            by, kids, span = sp._tree(s)
+            own_ = by.get(int(nw[0].id)) is nw[0]
+            site = w285_site(nw[0], by, kids) if own_ else None
+            # the anchor that must stand on the line before: the clause's governor; for a coordinated member (w285_conj_site),
+            # the member it is coordinated with
+            anchor_, member_ = (site[1], site[0]) if site is not None else (None, None)
+            if site is None and own_:
+                cs_ = w285_conj_site(nw[0], by, kids)
+                if cs_ is not None:
+                    site, anchor_, member_ = (cs_[0], cs_[2], cs_[3]), cs_[1], cs_[1]
+            if site is not None and a0 <= v.off.get(id(by[anchor_]), -1) < o:
+                h, gv, sub_ = site
+                shown = lines[k - 1][-40:] + " / " + lines[k][:30]
+                why_, old_ = w285_a21_reason(h, gv, by, kids)
+                sis_ = w285_sister(member_, gv, by, kids) if not why_ else None
+                if not why_ and sis_ is None and member_ != h and not _w285_has_cc(h, by, kids):
+                    sis_ = ("i", member_)        # a conj member with no coordinator: asyndetic, (i)
+                if sis_ is not None:
+                    why_ = (f"a21 (ii) / D4: sisters ({sis_[0]}) - "
+                            + ("two or more asyndetic purpose clauses" if sis_[0] == "i" else "a series of three or more")
+                            + f" ({by[sis_[1]].form}) on {by[gv].form}")
+                if why_:
+                    W285_KEPT.add((CURRENT_VERSE or "", CURRENT_BAND or "", shown, why_))
+                else:
+                    jw = [x.form for x in v.toks(a0, o + len(al(lines[k]))) if x.upos != "PUNCT"]
+                    a56_ = w285_a56_keeps(lines, k, sents) if within_bound(jw) else None
+                    if a56_ is not None:
+                        W285_KEPT.add((CURRENT_VERSE or "", CURRENT_BAND or "", shown,
+                                       f"a56: a new participant ({a56_}) takes over in a line over 14 words (matrix_pass)"))
+                    elif within_bound(jw):
+                        # a site a21_reason's wide (i) would have kept is named, so the narrowing's reach reads off the log
+                        W285_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", shown,
+                                      f"joined: {by[gv].form} / {sub_}"
+                                      + (f" [coordinated member of {by[member_].form}]" if member_ != h else "")
+                                      + (f" [a21_reason: {old_}; no stack]" if old_ else "")))
+                        lines = lines[:k - 1] + [lines[k - 1] + " " + lines[k]] + lines[k + 1:]
+                        continue
+                    else:
+                        W285_PAST.add((CURRENT_VERSE or "", CURRENT_BAND or "", shown, str(line_syllables(jw))))
+        k += 1
+    return lines
 # SEAM_M119_BECAUSE (default off): the m119 site's verb-particle rule (R1) reads only "for" - "because" right after its verb
 # is still a reason clause (3 Ne 10:15 "and were slain / because they testified"; must-not Mosiah 8:13 "look / for that")
 M119_BECAUSE = os.environ.get("SEAM_M119_BECAUSE", "0") == "1"
@@ -9973,12 +10282,18 @@ def score(v, a, o, b, tys, s, i):
     # commenced …, / even so I hope": the join there is the frame's, w101 (a))  [m187 TC1: FW-KEEP-JD]
     fj_a21_off = fj_ is not None and not any(id(x) in {id(y) for y in second} for x in opener
                                             if (x.form or "").lower() in join_openers | {"that"})
-    if not w96_seam and not fj_a21_off and (ow & join_openers or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}) or r7inf):
+    # SEAM_W285_FINITE (A): w196 (a)'s should / can / could / would purpose that-clause joins as may / might does (w285 (c))
+    fin_that_ = bool("that" in ow and aux & {"may", "might", "mayest", "mightest"})
+    if not fin_that_ and not w96_seam and not fj_a21_off and w285_that(h, ow, aux, by):
+        fin_that_ = True
+        W285_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", " ".join(x.form or "" for x in w1[-4:]) + " / "
+                      + " ".join(x.form or "" for x in w2[:4]), "jd: " + ",".join(sorted(aux & _W285_MODALS))))
+    if not w96_seam and not fj_a21_off and (ow & join_openers or fin_that_ or r7inf):
         # SEAM_W135 (a): a same-subject infinitive of purpose (R7's site, or "for to" + infinitive, with no subject of its own)
         # carries the heavier infinitival keep weight; a finite purpose or a reason clause keeps -2
         inf_ = W135 and (r7inf or ("for" in ow and any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "to"
                                                         for k in kids[h]))) \
-            and "lest" not in ow and not ("that" in ow and aux & {"may", "might", "mayest", "mightest"}) \
+            and "lest" not in ow and not fin_that_ \
             and not any((by[k].deprel or "").startswith(("nsubj", "csubj", "expl")) for k in kids[h])
         if inf_:
             sc += W135_INF_JD
@@ -9996,7 +10311,7 @@ def score(v, a, o, b, tys, s, i):
         sub_ix_ = min((int(x.id) for x in opener if (x.form or "").lower() in ("that", "lest")), default=None)
         if any((by[k].deprel or "") == "cop" and k < h and (not COP_OUTSIDE or sub_ix_ is None or k < sub_ix_) for k in kids[h]):
             pass                    # a predicative that-clause ("intent / is that I may persuade", 1 Ne 6:4) is no purpose
-        elif ("lest" in ow and not (LEST_FEAR and _lest_after_fear(h, by, kids))) or ("that" in ow and aux & {"may", "might", "mayest", "mightest"}) or r7inf or (
+        elif ("lest" in ow and not (LEST_FEAR and _lest_after_fear(h, by, kids))) or fin_that_ or r7inf or (
                 "for" in ow and (_for_to_infinitive(h, by, kids) if M119_SITE else any(
                     (by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "to" for k in kids[h]))):
             # SEAM_M119_SITE: "for … to" is a purpose only as a for (NP) to-infinitive - "for ye ought to tremble" is a
@@ -15618,6 +15933,8 @@ def _input_passes(lines, sents):
                                                                     past=SPEECHFRAME_TAG_PAST))
     if W338:                               # SEAM_W338: an input break before an existential's extension (w338 (a))
         lines = _pass(lines, "w338", lambda x: w338_join(x, sents))
+    if W285_FINITE and "input" in W285_PARTS:   # SEAM_W285_FINITE (B): an input break before a finite trailing purpose clause (w285 (c))
+        lines = _pass(lines, "w285", lambda x: w285_join(x, sents))
     # [m187 TC1: FW-KEEP-JD]
     if FRAME_JOIN:
         lines = _pass(lines, "frame-input-join", lambda x: frame_input_join(x, sents))   # SEAM_FRAME_JOIN: an input break between a fronted frame and its clause  [m187 TC1: FW-KEEP-JD]
@@ -21972,6 +22289,8 @@ def _calibrate_new(get):
         calibrate_pair_under_split(get)
     if W338:
         calibrate_w338(get)
+    if W285_FINITE:
+        calibrate_w285_finite(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -26540,6 +26859,272 @@ def calibrate_w338(get):
           "2 Ne 20:23 (no existential), Alma 12:20, Hel 7:11 (a finite verb, no participle clause)")
 
 
+def calibrate_w285_finite(get):
+    """m23 for SEAM_W285_FINITE (w285 (c): a finite trailing purpose clause joins its main clause, w196 (a)'s six modals,
+    weighed by length - m122's 17 a calibration point, w114 (a); a21 and a31 hold). Layouts are simulate()'s on the verse's
+    input lines, both bands, the switch off and on. Every case is on no pin, hold, Stan-override or overrides.json list, and
+    none is in a frozen gold chapter (m204 class 1's cited verses are held: they are reach targets only).
+    (A) the join-default at an engine seam:
+      must-find Ether 4:1 "did king Mosiah keep them, / that they should not come unto the world": off, a line opens on
+        "that they should not come" in some band (live); on, none does in either band, a "jd: should" row, and score() at
+        the seam carries JD_PURPOSE on and not off.
+      must-not 1 Ne 17:49 "God had commanded me that I should build a ship": a content clause (ccomp), never w196's purpose
+        - w285_that refuses it; Alma 2:35 "they were so numerous that they could not be numbered": a degree correlative's
+        result clause (w156_site; w196: result clauses are outside it) - w285_that refuses it, score() carries no
+        JD_PURPOSE with the switch on.
+    (B) the input pass:
+      must-find Moroni 8:28 "Pray for them, my son, / that repentance may come unto them" (an input break; a38's camera
+        angle split it): off, the input break stands in both bands; on, joined in both bands with a "joined" row.
+      (Moroni 8:28 is also Q1's must-not below the bound: a new subject, a 10-word joined line - w285 overrides a38:s1.)
+      Q2 must-not, a sister series: Alma 3:8 "And this was done / that their seed …, / that thereby the Lord God …, /
+        that they might not mix …" (three advcl of done): no member re-joined, a sister row for each, both bands.
+      Q2 must-find, a chain: Mosiah 12:19 "… question him, that they might cross him, / that thereby they might have …"
+        (have the advcl of cross, the advcl of question): joined, both bands.
+      Revision 4 (pairs are not sisters; sisters are (i) asyndetic or (ii) three or more): must-not 2 Ne 8:14 (a series
+        of three linked by and / nor: kept, an (ii) row); must-find Jacob 5:63 (a pair's later member "and that the first
+        may be last" joined, the line within 17, both bands); must-not 2 Ne 20:2 (a pair member past the outer bound: the
+        break stands, a past row).
+      Q1 must-find, a56 over 14 words: Mosiah 10:2 "And I set guards round about the land, / that the Lamanites might
+        not come upon us": kept with an a56 row (matrix_pass.sites_to_break and D3 (a)), the break stands, both bands.
+      a21 (i) narrowed (w285_stack_head): must-find Jacob 5:60 (a coordinate stack of two indicative that-clauses, the
+        purpose on its head: kept, a narrowed-(i) row, the line stands in both bands); must-not Jacob 4:17, 2 Ne 26:24,
+        Jacob 5:44 (one earlier that-clause up the chain: no stack, while a21_reason's wide (i) says "stack"); Jacob 5:44
+        joins in the silent band (released).
+      weighed, not forced: Jarom 1:1 "… according to the commandment of my father, Enos, / that our genealogy may be
+        kept": on, the pass joins it (a "joined" row) and the layout still opens a line on "that our genealogy" in the
+        oral band (the joined line is past m122's 17-word calibration point; the join-default is weighed, not a bar).
+    Also: _W285_MODALS is _W141_SIX (one closed set, w196 (a)'s six modals). Refuses on any failure."""
+    who = "SEAM_W285_FINITE"
+    on0, band0 = W285_FINITE, CURRENT_BAND
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+    opens_ = lambda lines, ph: any(al(x).startswith(al(ph)) for x in lines)
+    assert _W285_MODALS == frozenset(_W141_SIX), f"calibration: {who} - _W285_MODALS drifted from _W141_SIX"
+
+    def lay(bk, cv, band, on):
+        globals()["W285_FINITE"] = on
+        W285_LOG.clear(); W285_KEPT.clear(); W285_PAST.clear()
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        try:
+            l_, s_ = get(bk, cv)
+            out_ = [x.strip() for x in simulate(list(l_), s_, band)[0]]
+            return out_, {r for r in W285_LOG if r[0] == key_(bk, cv)}, {r for r in W285_KEPT if r[0] == key_(bk, cv)}
+        finally:
+            globals()["W285_FINITE"] = on0
+
+    def seam_score(bk, cv, ph, on):
+        l_, s_ = get(bk, cv)
+        j_ = " ".join(l_)
+        assert ph in j_, f"calibration: {who} - {key_(bk, cv)}: '{ph}' not in the verse - re-derive"
+        o_ = len(al(j_[:j_.index(ph)]))
+        acc_, a_, b_ = 0, None, None
+        for x in l_:
+            if acc_ < o_ < acc_ + len(al(x)):
+                a_, b_ = acc_, acc_ + len(al(x))
+            acc_ += len(al(x))
+        assert a_ is not None, f"calibration: {who} - {key_(bk, cv)}: '{ph}' is not inside an input line - re-derive"
+        v_ = Verse([j_], s_)
+        c_ = next((c for c in v_.cands if c[0] == o_), None)
+        assert c_ is not None, f"calibration: {who} - {key_(bk, cv)}: no candidate seam before '{ph}' - re-derive"
+        globals()["W285_FINITE"] = on
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = next(iter(BANDS))
+        try:
+            return score(v_, a_, o_, b_, c_[1], c_[2], c_[3])
+        finally:
+            globals()["W285_FINITE"] = on0
+
+    def that_clause(bk, cv, ph):
+        """w285_that on the that-clause opening at ph, the switch on: (h, ow, aux, by) read from the tree"""
+        l_, s_ = get(bk, cv)
+        j_ = " ".join(l_)
+        v_ = Verse([j_], s_)
+        o_ = len(al(j_[:j_.index(ph)]))
+        for s in s_:
+            by_, kids_, _sp = sp._tree(s)
+            for k, x in by_.items():
+                if v_.off.get(id(x)) == o_ and (x.form or "").lower() == "that" and (x.deprel or "") == "mark":
+                    h_ = int(x.head)
+                    aux_ = {(by_[c].form or "").lower() for c in kids_.get(h_, []) if (by_[c].deprel or "").startswith("aux")}
+                    globals()["W285_FINITE"] = True
+                    try:
+                        return w285_that(h_, {"that"}, aux_, by_), (by_[h_].deprel or ""), aux_
+                    finally:
+                        globals()["W285_FINITE"] = on0
+        raise AssertionError(f"calibration: {who} - {key_(bk, cv)}: no that-mark opens '{ph}' - re-derive")
+    try:
+        if "jd" in W285_PARTS:
+            # (A) must-find Ether 4:1
+            bk, cv, ph = "ether", (4, 1), "that they should not come"
+            live = False
+            for band in BANDS:
+                off_, _r, _k = lay(bk, cv, band, False)
+                on_, rows, _k = lay(bk, cv, band, True)
+                live |= opens_(off_, ph)
+                assert not opens_(on_, ph) and any(r[3].startswith("jd: should") for r in rows), \
+                    f"calibration: {who} must-find (A) - {key_(bk, cv)} ({band}): no line opens on '{ph}', a jd row ({on_}; {sorted(rows)})"
+            assert live, f"calibration: {who} - {key_(bk, cv)}: no line opens on '{ph}' with the switch off - not live"
+            on_s, off_s = seam_score(bk, cv, ph, True), seam_score(bk, cv, ph, False)
+            assert "JD_PURPOSE" in on_s[2] and "JD_PURPOSE" not in off_s[2], \
+                f"calibration: {who} must-find (A) - {key_(bk, cv)}: JD_PURPOSE on and not off ({on_s[2]} / {off_s[2]})"
+            # (A) must-nots: a content clause, a degree correlative's result clause
+            hit_, rel_, aux_ = that_clause("1nephi", (17, 49), "that I should build")
+            assert not hit_ and rel_.split(":")[0] == "ccomp" and "should" in aux_, \
+                f"calibration: {who} must-not (A) - 1 Ne 17:49 'commanded me that I should build' is a content clause ({hit_}, {rel_}, {aux_})"
+            hit_, rel_, aux_ = that_clause("alma", (2, 35), "that they could not be numbered")
+            assert not hit_ and rel_.split(":")[0] == "advcl" and "could" in aux_, \
+                f"calibration: {who} must-not (A) - Alma 2:35 'so numerous that they could not' is a result clause ({hit_}, {rel_}, {aux_})"
+            r_ = seam_score("alma", (2, 35), "that they could not be numbered", True)
+            assert "JD_PURPOSE" not in r_[2], f"calibration: {who} must-not (A) - Alma 2:35 carries no JD_PURPOSE ({r_[2]})"
+        if "input" in W285_PARTS:
+            # (B) must-find Moroni 8:28
+            bk, cv, ph = "moroni", (8, 28), "that repentance may come"
+            for band in BANDS:
+                off_, _r, _k = lay(bk, cv, band, False)
+                on_, rows, _k = lay(bk, cv, band, True)
+                assert opens_(off_, ph), f"calibration: {who} - {key_(bk, cv)} ({band}): the input break stands off - not live ({off_})"
+                assert not opens_(on_, ph) and any(r[3].startswith("joined:") for r in rows), \
+                    f"calibration: {who} must-find (B) - {key_(bk, cv)} ({band}): joined ({on_}; {sorted(rows)})"
+            # (B) Q2 (atu-method 2026-12-16), by tree structure. Must-not, a SISTER series: Alma 3:8 "And this was done / that
+            # their seed might be distinguished …, / that thereby the Lord God might preserve his people, / that they might not
+            # mix …" - distinguished, preserve and mix are all advcl of done: every input break before a member stays (no
+            # join; the first member's site keeps with a sister row - the later members' governor, done, is not on the line
+            # before them, so the pass never weighs them), the lines as off, both bands
+            bk, cv = "alma", (3, 8)
+            for band in BANDS:
+                off_, _r, _k = lay(bk, cv, band, False)
+                on_, rows, kept = lay(bk, cv, band, True)
+                assert all(opens_(off_, p_) for p_ in ("that their seed", "that thereby the Lord God", "that they might not mix")), \
+                    f"calibration: {who} - {key_(bk, cv)} ({band}): not live ({off_})"
+                assert on_ == off_ and not rows and any(r[3].startswith("a21 (ii) / D4") and "(preserve) on done" in r[3]
+                                                        for r in kept), \
+                    f"calibration: {who} must-not (B, sister series) - {key_(bk, cv)} ({band}): no member re-joined ({on_}; {sorted(rows)}; {sorted(kept)})"
+            # must-find, a CHAIN: Mosiah 12:19 "And they began to question him, that they might cross him, / that thereby they
+            # might have wherewith to accuse him" - have is the advcl of cross, itself the advcl of question: a nested purpose
+            # of its own head, no sister; the pass joins it (a joined row on cross), both bands; off, the input break stands
+            bk, cv, ph = "mosiah", (12, 19), "that thereby they might have"
+            for band in BANDS:
+                off_, _r, _k = lay(bk, cv, band, False)
+                on_, rows, kept = lay(bk, cv, band, True)
+                assert opens_(off_, ph), f"calibration: {who} - {key_(bk, cv)} ({band}): the input break stands off - not live ({off_})"
+                assert any(r[3].startswith("joined: cross / that") for r in rows) \
+                    and not any(r[3].startswith("a21 (ii) / D4") for r in kept), \
+                    f"calibration: {who} must-find (B, chain) - {key_(bk, cv)} ({band}): the chain member joins ({on_}; {sorted(rows)}; {sorted(kept)})"
+            # revision 4 (atu-method's ruling (a) on revision 3, as corrected). Must-not, a series of THREE or more linked by
+            # coordinators (sisters (ii)): 2 Ne 8:14 "The captive exile hasteneth, that he may be loosed, / and that he should
+            # not die in the pit, / nor that his bread should fail" - loosed the advcl of hasteneth, die and fail its conj
+            # members: no asyndetic sister, three members; the break before "and that he should not die" stays, an (ii) row,
+            # the lines as off, both bands
+            bk, cv = "2nephi", (8, 14)
+            for band in BANDS:
+                off_, _r, _k = lay(bk, cv, band, False)
+                on_, rows, kept = lay(bk, cv, band, True)
+                assert opens_(off_, "and that he should not die"), f"calibration: {who} - {key_(bk, cv)} ({band}): not live ({off_})"
+                assert on_ == off_ and not rows and any(r[3].startswith("a21 (ii) / D4: sisters (ii)") for r in kept), \
+                    f"calibration: {who} must-not (B, a series of three) - {key_(bk, cv)} ({band}): kept ({on_}; {sorted(rows)}; {sorted(kept)})"
+            # must-find, a coordinated PAIR's later member, weighed by length: Jacob 5:63 "begin at the last that they may be
+            # first, / and that the first may be last" - last is the conj of first (the advcl of begin): a purpose clause of
+            # the head, no sister; the pass joins it (a "coordinated member" row) and the joined line, within m122's 17, keeps
+            # it whole in both bands; off, a line opens on "and that the first"
+            bk, cv, ph = "jacob", (5, 63), "and that the first may be last"
+            for band in BANDS:
+                off_, _r, _k = lay(bk, cv, band, False)
+                on_, rows, kept = lay(bk, cv, band, True)
+                assert opens_(off_, ph), f"calibration: {who} - {key_(bk, cv)} ({band}): the input break stands off - not live ({off_})"
+                assert not opens_(on_, ph) and any("[coordinated member of first]" in r[3] for r in rows) \
+                    and any("that they may be first, and that the first may be last" in x for x in on_), \
+                    f"calibration: {who} must-find (B, pair member) - {key_(bk, cv)} ({band}): joined ({on_}; {sorted(rows)}; {sorted(kept)})"
+            # must-not, a pair member whose joined line is past the weighing: 2 Ne 20:2 "… that widows may be their prey, / and
+            # that they may rob the fatherless!" - the pass weighs the join (the first member already on the line) and leaves
+            # it past the outer bound (a past row); the break stands, both bands. (No unprotected verse has a pair member the
+            # pass joins and m122's 17 then re-splits.)
+            bk, cv, ph = "2nephi", (20, 2), "and that they may rob"
+            for band in BANDS:
+                on_, rows, kept = lay(bk, cv, band, True)
+                past_ = {r for r in W285_PAST if r[0] == key_(bk, cv)}
+                assert opens_(on_, ph) and any(r[2].split(" / ", 1)[-1].startswith(ph[:20]) for r in past_), \
+                    f"calibration: {who} must-not (B, pair member past the weighing) - {key_(bk, cv)} ({band}) ({on_}; {sorted(past_)})"
+            # Q1: a56's participant shift over 14 words (matrix_pass.sites_to_break, CEILING 14). Must-find Mosiah 10:2 "And
+            # I set guards round about the land, / that the Lamanites might not come upon us …": the joined line is over 14
+            # words and the Lamanites take over - kept with an a56 row, the break stands, both bands. Must-not below the
+            # bound: Moroni 8:28 (a new subject, repentance, in a joined line of 10 words) joins - asserted above
+            bk, cv, ph = "mosiah", (10, 2), "that the Lamanites might not"
+            for band in BANDS:
+                on_, rows, kept = lay(bk, cv, band, True)
+                assert opens_(on_, ph) and any(r[3].startswith("a56: a new participant (Lamanites)") for r in kept) \
+                    and not any(r[2].split(" / ", 1)[-1].startswith(ph[:20]) for r in rows), \
+                    f"calibration: {who} must-find (B, a56) - {key_(bk, cv)} ({band}): kept by a56 ({on_}; {sorted(rows)}; {sorted(kept)})"
+            # a21 (i) narrowed (atu-method 2026-12-16; gate sec. 37's re-cut). Must-find Jacob 5:60 "because that I have
+            # preserved …, and that I have grafted in …, / that, perhaps, the trees of my vineyard may bring forth": a
+            # coordinate stack of two indicative that-clauses, the purpose on its head (preserved) - the one stack the live
+            # parse carries: w285_stack_head finds "preserved" (the tree), w285_a21_reason keeps the site, and the line
+            # stands in both bands with the switch on. (The ruling's must-finds Mosiah 18:10 and 2 Ne 32:9 are protected -
+            # final-pins / ud-fold-held, overrides.json - and the live parse carries no stack at either: ledger
+            # A21_STACK_RELEASE, lever 2.)
+            bk, cv, ph = "jacob", (5, 60), "that, perhaps, the trees"
+            l_, s_ = get(bk, cv)
+            j_ = " ".join(l_)
+            v_ = Verse([j_], s_)
+            o_ = len(al(j_[:j_.index(ph)]))
+            hit_ = None
+            for s in s_:
+                by_, kids_, _sp = sp._tree(s)
+                for k, x in by_.items():
+                    if v_.off.get(id(x)) == o_ and w285_site(x, by_, kids_):
+                        h_, gv_, _f = w285_site(x, by_, kids_)
+                        H_ = w285_stack_head(h_, by_, kids_)
+                        hit_ = ((by_[H_].form if H_ is not None else None),) + w285_a21_reason(h_, gv_, by_, kids_)
+            assert hit_ is not None and hit_[0] == "preserved" and (hit_[1] or "").startswith("a21 (i) narrowed"), \
+                f"calibration: {who} must-find (B, a21 (i)) - {key_(bk, cv)} '{ph}': the stack on 'preserved' ({hit_})"
+            for band in BANDS:
+                on_, rows, kept = lay(bk, cv, band, True)
+                assert opens_(on_, ph), \
+                    f"calibration: {who} must-find (B, a21 (i)) - {key_(bk, cv)} ({band}): the stack keeps its line ({on_}; {sorted(rows)})"
+            # must-not a stack: one earlier that-clause up the head chain, which a21_reason's (i) read as a stack - Jacob 4:17
+            # (a complement of "possible"), 2 Ne 26:24 ("even that he layeth down"), Jacob 5:44 (a complement of "beheldest");
+            # w285_stack_head finds none at each, and a21_reason's wide (i) still says "stack" (the narrowing is live)
+            for bk, cv, ph in (("jacob", (4, 17), "that it may become"), ("2nephi", (26, 24), "that he may draw"),
+                               ("jacob", (5, 44), "that I might plant")):
+                l_, s_ = get(bk, cv)
+                j_ = " ".join(l_)
+                v_ = Verse([j_], s_)
+                o_ = len(al(j_[:j_.index(ph)]))
+                hit_ = None
+                for s in s_:
+                    by_, kids_, _sp = sp._tree(s)
+                    for k, x in by_.items():
+                        if v_.off.get(id(x)) == o_ and w285_site(x, by_, kids_):
+                            h_, gv_, _f = w285_site(x, by_, kids_)
+                            hit_ = (w285_stack_head(h_, by_, kids_),) + w285_a21_reason(h_, gv_, by_, kids_)
+                assert hit_ is not None and hit_[0] is None and hit_[1] is None and hit_[2] == "stack of that-clauses", \
+                    f"calibration: {who} must-not (B, a21 (i)) - {key_(bk, cv)} '{ph}': no stack, a21_reason's wide (i) live ({hit_})"
+            # the release reaches layout: Jacob 5:44 joins in the silent band (off: the input break stands)
+            bk, cv, ph = "jacob", (5, 44), "that I might plant"
+            off_, _r, _k = lay(bk, cv, "silent", False)
+            on_, rows, _k = lay(bk, cv, "silent", True)
+            assert opens_(off_, ph) and not opens_(on_, ph) and any("no stack" in r[3] for r in rows), \
+                f"calibration: {who} must-find (B, a21 (i)) - {key_(bk, cv)} (silent): released and joined ({off_} -> {on_}; {sorted(rows)})"
+            # (B) weighed, not forced: Jarom 1:1
+            bk, cv, ph = "jarom", (1, 1), "that our genealogy"
+            on_, rows, _k = lay(bk, cv, "oral", True)
+            assert any(r[3].startswith("joined:") for r in rows) and opens_(on_, ph), \
+                f"calibration: {who} - {key_(bk, cv)} (oral): joined by the pass and re-split by the weights ({on_}; {sorted(rows)})"
+    finally:
+        globals()["W285_FINITE"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    W285_LOG.clear(); W285_KEPT.clear(); W285_PAST.clear()
+    print(f"calibration: {who} passed (parts {','.join(sorted(W285_PARTS))}; a part that is off is not checked) - (A) must-find Ether 4:1 ('keep them, / that they should not come' joined, both bands, "
+          "JD_PURPOSE on and not off); must-not 1 Ne 17:49 (a content clause) and Alma 2:35 (a degree result clause); (B) "
+          "must-find Moroni 8:28 (the input break joined, both bands; below the bound, over a38:s1); must-not Alma 3:8 (a "
+          "sister series: no member re-joined); must-find Mosiah 12:19 (a chain: joined); must-not 2 Ne 8:14 (a series of "
+          "three, (ii)); must-find Jacob 5:63 (a pair's later member joined, weighed); must-not 2 Ne 20:2 (a pair member past "
+          "the bound); must-find Mosiah 10:2 (a56: a new "
+          "participant over 14 words keeps the break); a21 (i) narrowed: must-find Jacob 5:60 (a coordinate that-stack keeps "
+          "its line, both bands), must-not Jacob 4:17, 2 Ne 26:24, Jacob 5:44 (one earlier that-clause, no stack), Jacob 5:44 "
+          "released and joined (silent); Jarom 1:1 joined by the pass and re-split by the weights (oral)")
+
+
 def calibrate_w339(get):
     """m23 for SEAM_W339 (w339 + w340 (a): in the Book of Mormon "that" before a quotation opens the quote line; atu-method
     3f27148). Layouts are simulate()'s on the verse's input lines, both bands, switch off and on. Every verse here is on no
@@ -29939,7 +30524,7 @@ def main():
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W130_EXCL_LOG, W130_VETO, W146_REMNANT_SKIP, W143_LOG, W143_W159,
                  W190_ATTRIB_LOG, W176_LOG, PAIR_UNDER_SPLIT_LOG,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW, W285_LOG, W285_PAST, W285_KEPT):
         log_.clear()
     W339_LOG.clear()      # SEAM_W339: rows a calibration's layout left are not the run's
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
@@ -30207,6 +30792,12 @@ def main():
                                     (W338, W338_PAST, "w338-past.txt", "SEAM_W338: past the outer bound, left"),
                                     (PURPOSE_TO_JOIN, PURPOSE_TO_JOIN_LOG, "purpose-to-join.txt",
                                      "SEAM_PURPOSE_TO_JOIN: purpose to-phrase seams (joined | between)"),
+                                    (W285_FINITE, W285_LOG, "w285-finite.txt",
+                                     "SEAM_W285_FINITE: finite purpose join-defaults added (jd) and input breaks joined"),
+                                    (W285_FINITE, W285_PAST, "w285-finite-past.txt",
+                                     "SEAM_W285_FINITE: input sites past the outer bound, left"),
+                                    (W285_FINITE, W285_KEPT, "w285-finite-kept.txt",
+                                     "SEAM_W285_FINITE: input sites a21's own split reason keeps"),
                                     (W319, W319_LOG, "w319.txt", "SEAM_W319: withdrawn frames, the seam break"),
                                     (W319, W329_LOG, "w329.txt", "SEAM_W319 (w329 (c2)): graded frames")):
         if on_:
