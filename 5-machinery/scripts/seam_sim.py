@@ -14617,6 +14617,304 @@ def w322_apply(lines, sents, band):
     return _relayout(lines, nb) if nb != bnd else lines
 
 
+# SEAM_W339 (default off): w339 + w340 (a) (w339 audited, atu-nlp-wiki b013e50; w340 (a) Stan 2026-12-16, "w340 - yes"; canon
+# atu-method 3f27148, framework {FW-BAR-LINEEND} and the citations bullet): "A citing complementizer is barred like any
+# subordinator: in the Book of Mormon *that* before a quotation opens the quote line ... and in word-for-word citations too
+# ..., which withdraws a33's frame-line exception." line_end_reason's a33 exception lets the layout break AFTER a frame's
+# "that" ("which he spake unto me, saying that: / Inasmuch as ..."); with the switch on, the step after the layout moves each
+# such break to BEFORE "that", so "that" opens the quote line. No break is added or removed elsewhere.
+# The site, read from the tree only - never punctuation or capitals (the colon after "that" is the LDS edition's):
+#   frame   a verb of saying (SPEECH_VERBS, direct_quote's (6)), before "that"
+#   that    the mark "that" of a clause h that is the frame's ccomp or parataxis; or the parse's pronoun "that" hung on the
+#           frame as its object, with nothing of its own, right before the first word of such a clause of the frame
+#           (2 Ne 4:4 "hath said that: / Inasmuch as": "that" PRON obj, "prosper" parataxis - a misparse, logged as such)
+# The quotation: direct_quote's signs, read on the that-clause with "that" set aside (direct_quote reads every that-clause as
+# indirect, its (3); w339 says a that-clause can be a quotation). _w339_quote: a relative-clause frame binds ((2), "which
+# saith that", Alma 12:21's paraphrase); a first-person non-past frame is performative and binds ((7), w121 (b), "I say unto
+# you that ye must repent"); a backshifted modal or perfect in any clause with a first- or third-person subject marks
+# indirect speech ((1'')); otherwise a deictic shift - a first or second person, "here" or "now", that is not the frame
+# speaker's own ((1')), or a stand-alone "this / these" (DQ anchor) - in the content's first clause. The first clause is the
+# content root's own words with any adverbial clause fronted before the root ("Inasmuch as they will not hearken unto thy
+# words / they shall be cut off", 2 Ne 5:20: the fronted clause is the first the reader meets) [ours: direct_quote's first
+# clause is the root's alone, and no BoFM that-quotation was read by it]. In doubt it is indirect (a42) and keeps the bar.
+#   (14')   [ours] direct_quote's (14) read for a second-person frame too: under a PAST frame whose subject is "thou" / "ye",
+#           a present-anchored content's first person is the quoted self, not the narrator's ("for thou saidst that: If this
+#           people repent I will spare them", Hel 11:14; a report would be "thou wouldst spare them")
+#   passive a passive frame is read like any other ("And again it is said that: Inasmuch as ye will not keep my
+#           commandments", Alma 9:13) - direct_quote's (13) refuses it, but a citing "it is said / written" is a33's own frame
+# Not built: a word-for-word citation with no deictic shift (w340 (a) / a52: it needs the KJV verse, which the engine does not
+# read); none breaks after "that" in v5-pregold today. Stan's own override verses (STAN_OV) are untouched.
+# After the move, a line left holding only the frame's participle rejoins the frame's line (_w339_lone_frame, below).
+# Tightened after atu-method's lens over the first build's 46 quotation verdicts (2026-12-16; FW-QUOTE, a42): person is
+# reckoned from the reporter - the speaker of the whole sentence - not the frame verb's subject (_w339_reporter); a request
+# (command / pray / ask / cry / desire + should / may / might / will) and "should" after a past verb of saying are indirect
+# whatever the pronouns; only a this / these that is the content's own subject anchors, never in a "should" clause; and the
+# site check (_w339_site_bad): no quote opening between frame and "that", no medial tag. Known residue, read as quotations
+# with no break after "that" (no line moves): Mosiah 12:11, Alma 5:23, Alma 31:29 - their reporter is named only in earlier
+# verses, which the verse-bounded reporter test cannot see. atu-method 2026-12-16: known latent limits, not must-nots (a
+# verse list would be a carve-out); any layout change that moves one is lensed. No one-verse look-back: it breaks 1 Ne 17:14,
+# whose verse before is the Lord's own speech with no frame.
+W339 =os.environ.get("SEAM_W339", "0") == "1"
+W339_LOG = set()   # (verse, band, "frame … that | content", verdict)
+
+
+def _w339_past(verb, by=None, kids=None):
+    """a simple past frame ('said', 'saidst'); a perfect ('thou hast said', 'he hath said') is anchored at the reporter's now,
+    not past (Ether 3:2 'thou hast said that we must be encompassed' is no (14') case)"""
+    f = (verb.form or "").lower()
+    if by is not None and any((by[k].deprel or "").startswith("aux") and (by[k].lemma or "").lower() == "have"
+                              for k in kids.get(int(verb.id), [])):
+        return False
+    return "Tense=Past" in (getattr(verb, "feats", "") or "") or f in _PAST_SPEECH or (
+        f.endswith("st") and (f[:-2] in _PAST_SPEECH or f[:-3] in _PAST_SPEECH))    # saidst, spakest, toldest
+
+
+def w339_sites(s):
+    """SEAM_W339 for one sentence: [(frame verb id, 'that' id, content head id, how 'that' is parsed)] for every 'that' that
+    opens a clause a verb of saying takes (the mark of its ccomp / parataxis, or the parse's bare pronoun object 'that'
+    right before it)"""
+    by, kids, _span = sp._tree(s)
+    rel_ = lambda c: (by[c].deprel or "").split(":")[0]
+    out = []
+    for m in sorted(by):
+        if (by[m].form or "").lower() != "that" or not by[m].head or int(by[m].head) not in by:
+            continue
+        hd = int(by[m].head)
+        if rel_(m) == "mark":
+            h = hd
+            if rel_(h) not in ("ccomp", "parataxis") or not by[h].head or int(by[h].head) not in by:
+                continue
+            v = int(by[h].head)
+            how = "mark"
+        elif rel_(m) == "obj" and by[m].upos == "PRON" and not any(by[c].upos != "PUNCT" for c in kids.get(m, [])):
+            v = hd
+            nxt = min((j for j in by if j > m and by[j].upos != "PUNCT"), default=None)
+            h = next((c for c in kids.get(v, []) if c in by and rel_(c) in ("ccomp", "parataxis") and nxt is not None
+                      and min(j for j in _oc_sub(c, kids) if j in by and by[j].upos != "PUNCT") == nxt), None)
+            if h is None:
+                continue
+            how = "the parse's pronoun object 'that' (lever 2)"
+        else:
+            continue
+        if (by[v].lemma or "").lower() not in SPEECH_VERBS or not v < m < h:
+            continue
+        if _w339_site_bad(v, m, h, by, kids):
+            continue
+        out.append((v, m, h, how))
+    return out
+
+
+# the site check (atu-method's lens over the first build's 46 verdicts, 2026-12-16): the "that" follows the frame verb, or
+# the verb's own object or adjunct, directly - with no quote opening between them (a vocative, an interjection or quote
+# opener such as Behold / O, a clause such as "How is it"). That leaves out "saying: O that thou mightest" (1 Ne 2:9, 2:10),
+# the cleft "How is it that" (1 Ne 15:10) and a "that" after a vocative inside the quote (Alma 44:1). A medial tag - the verb
+# with its subject after it, not leading its sentence (direct_quote's (8): "it shall come to pass, saith the Father, that",
+# 3 Ne 20:20, 21:14, 21:20) - is no site: the "that" belongs to what stands before the tag
+_W339_BETWEEN = ("obj", "iobj", "obl", "advmod", "nsubj", "expl", "aux", "compound", "nmod")
+
+
+def _w339_site_bad(v, m, h, by, kids):
+    """SEAM_W339's site check: why the 'that' at m is no frame's complementizer for v (a string), or None"""
+    rel_ = lambda c: (by[c].deprel or "").split(":")[0]
+    vk = kids.get(v, [])
+    subj = [k for k in vk if (by[k].deprel or "").startswith("nsubj")]
+    # the parse may hang what precedes the tag on the tag itself ("For it shall come to pass, saith the Father, that",
+    # 3 Ne 21:20: "come" advcl of "saith"), so a clause of the verb's own standing before it also makes the tag medial
+    if subj and subj[0] > v and (not _leading_frame(by[v], by, kids) or any(
+            d < v and rel_(d) in ("advcl", "ccomp", "csubj", "parataxis", "xcomp") for d in vk)):
+        return "a medial tag (8)"
+    allowed = set()
+    for d in vk:
+        if d != h and rel_(d) in _W339_BETWEEN:
+            allowed |= set(_oc_sub(d, kids))
+    for j in range(v + 1, m):
+        if j not in by or by[j].upos == "PUNCT":
+            continue
+        if j not in allowed or by[j].upos == "INTJ" or rel_(j) in ("vocative", "discourse") \
+                or (by[j].form or "").lower() in _QUOTE_OPEN:
+            return f"'{by[j].form}' stands between the frame and 'that'"
+    return None
+
+
+def _w339_reporter(sents):
+    """the reporter's persons: the first- and second-person forms of the verse's words outside every W339 site's content
+    clause - the speaker of the whole sentence (and verse) and the one he speaks to (atu-method's lens, 2026-12-16: person is
+    reckoned from the speaker of the whole sentence, not the frame verb's subject)"""
+    out = set()
+    for s in sents:
+        by, kids, _span = sp._tree(s)
+        inside = set()
+        for _v, m, h, _how in w339_sites(s):
+            inside |= set(_oc_sub(h, kids)) | {m}
+        out |= {(by[j].form or "").lower() for j in by if j not in inside} & (_FIRST | _SECOND)
+    return out
+
+
+# the request class (atu-method's lens, 2026-12-16; FW-QUOTE "asked that they come"): a request or command reports what is
+# to be done, so its that-clause is indirect whatever its pronouns - with should / may / might, or will where the one asked
+# to act is not the speaker himself ([ours]: "doth he cry ... that: I will come down", Alma 10:21, is the crier's own
+# promise, a quotation; "Cry unto the Lord, that he will not confound us", Ether 1:34, is a request)
+_W339_REQUEST = frozenset({"command", "pray", "ask", "cry", "desire"})
+_W339_SHOULD = frozenset({"should", "shouldst", "shouldest"})
+_W339_REQ_AUX = _W339_SHOULD | {"may", "might", "mayest", "mightest"}
+_W339_WILL = frozenset({"will", "wilt"})
+
+
+def _w339_quote(v, m, h, by, kids, reporter=None):
+    """SEAM_W339: is the clause h, opened by 'that' (m) under the speech frame v, a quotation? -> (True / False, why).
+    reporter: the reporter's person forms (_w339_reporter); None reads them from CURRENT_SENTS"""
+    rel_ = lambda c: (by[c].deprel or "").split(":")[0]
+    verb = by[v]
+    vk = kids.get(v, [])
+    span = set(_oc_sub(h, kids)) - {m}
+    if reporter is None:
+        reporter = _w339_reporter(CURRENT_SENTS or [])
+    h_aux = {(by[k].form or "").lower() for k in kids.get(h, []) if (by[k].deprel or "").startswith("aux")}
+    h_subj = {(by[k].form or "").lower() for k in kids.get(h, []) if (by[k].deprel or "").startswith("nsubj")}
+    if (verb.lemma or "").lower() in _W339_REQUEST and (h_aux & _W339_REQ_AUX or (
+            h_aux & _W339_WILL and not h_subj & {"i", "we"})):
+        return False, f"indirect: a request ('{verb.lemma}' that … '{sorted(h_aux & (_W339_REQ_AUX | _W339_WILL))[0]}')"
+    if _w339_past(verb) and h_aux & _W339_SHOULD:
+        return False, "indirect: 'should' after a past verb of saying"
+    # (2) a relative-clause frame binds, save "saying" or a who / that subject still awaiting its words
+    if (verb.deprel or "").startswith("acl") or any(by[k].upos == "PRON" and (by[k].form or "").lower() in (
+            "which", "whom", "whose", "who", "that") and k < v for k in vk):
+        if not ((verb.form or "").lower() == "saying" or any(
+                (by[k].form or "").lower() in ("who", "that") and (by[k].deprel or "").startswith("nsubj") for k in vk)):
+            return False, "indirect: a relative-clause frame (2)"
+    # the frame's subject: its own, or [ours] the subject it shares with the verb it is coordinated with or (a participle
+    # "saying") hangs on - "for I denied the Christ, and said that I believed the scriptures" (Jacob 7:19) is Sherem's own
+    # "I", not a shift
+    sv, seen = v, set()
+    subj = [by[k] for k in vk if (by[k].deprel or "").startswith("nsubj")]
+    while not subj and sv not in seen and by[sv].head and int(by[sv].head) in by and (
+            rel_(sv) == "conj" or (rel_(sv) in ("advcl", "xcomp") and (by[sv].form or "").lower().endswith("ing"))):
+        seen.add(sv); sv = int(by[sv].head)
+        subj = [by[k] for k in kids.get(sv, []) if (by[k].deprel or "").startswith("nsubj")]
+    sform = (subj[0].form or "").lower() if subj else ""
+    if _performative_frame(verb, sform):
+        return False, "indirect: a first-person non-past frame is performative (7), w121 (b)"
+    # (1') the reporter's own persons (atu-method's lens, 2026-12-16): person is reckoned from the speaker of the whole
+    # sentence, not the frame verb's subject - a first or second person counts only where it cannot be the reporter's own I /
+    # we / you / ye. The reporter's own: a first or second person anywhere in the verse outside the content clauses
+    # (_w339_reporter); a first-person frame subject; and the first person under a thou / ye subject (the reporter speaks to
+    # that "thou")
+    own = set()
+    if sform in ("i", "we", "me", "us") or sform in _SECOND:
+        own |= _FIRST
+    frame_forms = {(by[j].form or "").lower() for k in vk if k not in span and k != m and k < m for j in _oc_sub(k, kids)}
+    for forms_ in (frame_forms, reporter):
+        if forms_ & _FIRST:
+            own |= _FIRST
+        if forms_ & _SECOND:
+            own |= _SECOND
+    # (14) and (14'): under a past first- or second-person frame, a present-anchored content's first person is the quoted self
+    if (sform in ("i", "we") or sform in _SECOND) and _w339_past(verb, by, kids) and _present_anchored(by[h], by, kids) \
+            and not (sform in ("i", "we") and _inside_quotation(verb, by)):
+        own -= _FIRST
+    # (1'') backshift anywhere in the content, clause by clause (an if-clause and its main clause are irrealis; a may / might
+    # purpose clause is no backshift)
+    for c in sorted(span):
+        if c != h and rel_(c) not in _CLAUSE_RELS:
+            continue
+        ck = kids.get(c, [])
+        auxf = {(by[k].form or "").lower() for k in ck if (by[k].deprel or "").startswith("aux")}
+        # [ours] after a past frame a conditional is no shelter: "would" for "will" is FW-QUOTE's own backshift ("they swore
+        # ... that, if it were possible, they would destroy our records", Enos 1:14)
+        if not _w339_past(verb, by, kids) and any((by[j].deprel or "") == "mark" and (by[j].form or "").lower() == "if" for k in [c] + [
+                d for d in ck if rel_(d) == "advcl"] for j in kids.get(k, [])):
+            continue
+        purpose = c != h and any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() == "that" for k in ck) and \
+            auxf & {"may", "might", "mayest", "mightest"}
+        subjf = {(by[k].form or "").lower() for k in ck if (by[k].deprel or "").startswith("nsubj")}
+        if not purpose and auxf & _BACKSHIFT and subjf & (_FIRST | {"he", "she", "they"}) - own:
+            return False, f"indirect: backshift ('{sorted(auxf & _BACKSHIFT)[0]}') (1'')"
+    # the first clause: the root's own words, and any adverbial clause fronted before it, each without its nested clauses
+    first, st = {h}, [k for k in kids.get(h, []) if rel_(k) not in _CLAUSE_RELS or (rel_(k) == "advcl" and m < k < h)]
+    while st:
+        d = st.pop(); first.add(d)
+        st += [k for k in kids.get(d, []) if rel_(k) not in _CLAUSE_RELS]
+    first -= {m}
+    fw = [(by[j].form or "").lower() for j in sorted(first) if by[j].upos != "PUNCT"]
+    shift = [w for w in fw if (w in _FIRST or w in _SECOND or w in ("here", "now")) and w not in own]
+    if shift:
+        return True, f"quotation: '{shift[0]}' cannot be the reporter's own"
+    # DQ anchor, narrowed (atu-method's lens, 2026-12-16): an anaphoric this / these never anchors, nor any in a "should"
+    # clause. Read [ours] as: only a stand-alone this / these that is the content clause's own subject ("These are made
+    # white", 1 Ne 12:11), in a clause with no "should" - "greater things than these" (Hel 14:28) points back
+    if not h_aux & _W339_SHOULD and any((by[k].form or "").lower() in ("this", "these") and rel_(k) == "nsubj"
+                                         and by[k].upos == "PRON" for k in kids.get(h, [])):
+        return True, "quotation: a stand-alone 'this / these' as the content's subject points from the speaker"
+    return False, "indirect: no deictic shift in the first clause (a42)"
+
+
+def w339_apply(lines, sents, band):
+    """SEAM_W339's step after the layout: at each site whose content is a quotation, a layout break right after 'that' moves
+    to right before it (W339_LOG)"""
+    lines = list(lines)
+    v_ = Verse([" ".join(lines)], sents)
+    starts, acc = [], 0
+    for x in lines:
+        starts.append(acc); acc += len(al(x))
+    bnd, end_ = set(starts[1:]), acc
+    nb = set(bnd)
+    rep = _w339_reporter(sents)
+    for s in sents:
+        by, kids, _span = sp._tree(s)
+        for vb, m, h, how in w339_sites(s):
+            nxt = min((j for j in by if j > m and by[j].upos != "PUNCT"), default=None)
+            txt = f"{by[vb].form} … {by[m].form} | " + " ".join(by[j].form or "" for j in sorted(by)
+                                                             if nxt is not None and nxt <= j < nxt + 6)
+            quote, why = _w339_quote(vb, m, h, by, kids, rep)
+            if how != "mark":
+                why += f"; {how}"
+            if quote:
+                o_m, o_n = v_.off.get(id(by[m])), (v_.off.get(id(by[nxt])) if nxt is not None else None)
+                if o_m is None or o_n is None or not 0 < o_m < end_:
+                    why = "held: 'that' is not placed in the verse's text; " + why
+                elif o_m in nb:
+                    why = "site: already opens the quote line; " + why
+                elif o_n not in nb:
+                    why = "site: no break after 'that'; " + why
+                else:
+                    nb.discard(o_n); nb.add(o_m)
+                    why = "site: break moved before 'that'; " + why
+                    lone = _w339_lone_frame(vb, m, by, v_, nb)
+                    if lone is not None:
+                        nb.discard(lone)
+                        why += "; the lone frame participle rejoins its frame's line (FW-SHORT / a79)"
+            else:
+                why = "kept: " + why
+            W339_LOG.add((CURRENT_VERSE or "", band, txt, why))
+    return _relayout(lines, nb) if nb != bnd else lines
+
+
+# W339's lone frame participle (atu-method on the W339 reach, 2026-12-16; FW-SHORT / a79: no one-word line, and the
+# participle belongs to its frame): once "that" has moved to the quote line, a line left holding only the site's frame
+# verb - a participle (an -ing form hung on its head as advcl / xcomp / acl), the line's one word - rejoins the line before
+# it when that line holds the participle's head, the speech frame ("which he spake unto our fathers, / saying / that: …",
+# Jarom 1:9 -> "which he spake unto our fathers, saying / that: …"). Read from the parse and the break offsets only: no
+# word list, no punctuation. A participle line that carries other words is left as it is
+def _w339_lone_frame(vb, m, by, v_, nb):
+    """the break to remove (the start of the lone participle's line), or None"""
+    t = by[vb]
+    if (t.deprel or "").split(":")[0] not in ("advcl", "xcomp", "acl") or not (t.form or "").lower().endswith("ing") \
+            or not t.head or int(t.head) not in by:
+        return None
+    o_m, o_v, o_h = v_.off.get(id(by[m])), v_.off.get(id(t)), v_.off.get(id(by[int(t.head)]))
+    if o_m is None or o_v is None or o_h is None:
+        return None
+    lo = max((x for x in nb if x < o_m), default=0)      # the start of the line now ending before "that"
+    if lo != o_v or lo == 0:
+        return None                                       # the frame verb does not open its line, or it is the first line
+    inline = [j for j in by if by[j].upos != "PUNCT" and v_.off.get(id(by[j])) is not None
+              and lo <= v_.off.get(id(by[j])) < o_m]
+    if inline != [vb]:
+        return None                                       # the line carries other words: left as it is
+    lo2 = max((x for x in nb if x < lo), default=0)       # the line before: it must hold the participle's head
+    return lo if lo2 <= o_h < lo else None
+
+
 def simulate(lines, sents, band):
     """the layout (_simulate_body), and at the outermost call SEAM_W174_AMEN_JOIN's attach of a closing lone Amen"""
     # SEAM_W320: a verse with a merged offset is first laid out with W320 off, so that w320_apply keeps that layout's breaks
@@ -14656,6 +14954,8 @@ def simulate(lines, sents, band):
         res = (_pass(res[0], "w319", lambda x: w319_apply(x, sents, band)),) + tuple(res[1:])    # w319 (b) / w329
     if W322 and _SIM_DEPTH[0] == 0 and not (STAN_OV and _held("STAN_OV_VERSES", CURRENT_VERSE)):
         res = (_pass(res[0], "w322", lambda x: w322_apply(x, sents, band)),) + tuple(res[1:])
+    if W339 and _SIM_DEPTH[0] == 0 and not (STAN_OV and _held("STAN_OV_VERSES", CURRENT_VERSE)):
+        res = (_pass(res[0], "w339", lambda x: w339_apply(x, sents, band)),) + tuple(res[1:])   # w339 / w340 (a)
     if W174_AMEN and _SIM_DEPTH[0] == 0:
         res = (_pass(res[0], "w174", lambda x: w174_attach(x, sents, band)),) + tuple(res[1:])
     return res
@@ -20981,6 +21281,8 @@ def _calibrate_new(get):
         calibrate_w320(get)
     if W321:
         calibrate_w321(get)
+    if W339:
+        calibrate_w339(get)
     if W324:
         assert W320, "SEAM_W324 is an arm of SEAM_W320 (w324 (b) amends w320's layout): turn both on"
         calibrate_w324(get)
@@ -25120,6 +25422,159 @@ def calibrate_w338(get):
           "2 Ne 20:23 (no existential), Alma 12:20, Hel 7:11 (a finite verb, no participle clause)")
 
 
+def calibrate_w339(get):
+    """m23 for SEAM_W339 (w339 + w340 (a): in the Book of Mormon "that" before a quotation opens the quote line; atu-method
+    3f27148). Layouts are simulate()'s on the verse's input lines, both bands, switch off and on. Every verse here is on no
+    pin, hold or override list and in no frozen gold chapter.
+    Must-finds - the off layout ends a line on the frame's "that" ("… that: / <quote>"), the on layout opens a line on "that"
+    + the quote, every other break kept, and a 'site: break moved' row: Alma 10:21 ('doth he cry, by the voice of his angels
+    / that: I will come down', a third-person frame, "I"); 2 Ne 5:20 ('saying / that: Inasmuch as they will not hearken unto
+    thy words': the shift is in the fronted clause); Hel 11:14 ('for thou saidst / that: If this people repent I will spare
+    them': (14'), a past thou-frame and a present-anchored "I"); 2 Ne 4:4 ('hath said / that: Inasmuch as ye shall keep my
+    commandments': the parse's pronoun "that"); Alma 9:13 (two sites: 'saying / that:' under a relative "which he spake", and
+    the passive 'it is said / that:').
+    Must-nots - reported speech, "that" stays where it is: the same layout off and on, and a 'kept: indirect' row: 2 Ne 27:13
+    ('the Lord God hath said that the words of the faithful should speak': no shift), Jacob 1:3 ('he said that the history of
+    his people should be engraven': backshift), Alma 7:14 ('I say unto you that ye must repent': performative, w121 (b)),
+    Jacob 7:19 ('and said that I believed the scriptures': Sherem's own "I", the subject shared with "denied").
+    The lone frame participle (_w339_lone_frame), on planted inputs of Jarom 1:9's shape (Jarom 1:9 is on overrides.json, so
+    it is no committed case): must-find 2 Ne 5:20 with 'saying that:' a line of its own - on, 'saying' rejoins 'which he
+    spake unto me,'; must-not Alma 9:13 with 'which he spake unto Lehi, saying that:' - on, that line keeps its other words
+    and is not joined.
+    atu-method's lens (2026-12-16), on the tree, committed where clean: the indirect verdicts (the reporter's own person, the
+    request class, 'should' after a past frame) and the wrong-"that" sites (the cleft 'How is it that', a 'that' after a
+    vocative, the medial tag 'saith the Father, that'). Refuses on any failure."""
+    who = "SEAM_W339"
+    on0, band0 = W339, CURRENT_BAND
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+
+    def lay(bk, cv, band, on, planted=None):
+        globals()["W339"] = on
+        W339_LOG.clear()
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        try:
+            l_, s_ = get(bk, cv)
+            if planted is not None:
+                assert al(" ".join(planted)) == al(" ".join(l_)), f"calibration: {who} - {key_(bk, cv)}: the planted " \
+                                                                   "input's words differ from the verse's - re-derive"
+                l_ = planted
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]], {r for r in W339_LOG if r[0] == key_(bk, cv)}
+        finally:
+            globals()["W339"] = on0
+    finds = [("alma", (10, 21), ["that I will come down"]), ("2nephi", (5, 20), ["that Inasmuch as they will not hearken"]),
+             ("helaman", (11, 14), ["that If this people repent"]), ("2nephi", (4, 4), ["that Inasmuch as ye shall keep"]),
+             ("alma", (9, 13), ["that Inasmuch as ye shall keep", "that Inasmuch as ye will not keep"])]
+    nots = [("2nephi", (27, 13), "kept: indirect: 'should' after a past verb"), ("jacob", (1, 3), "kept: indirect: 'should' after a past verb"),
+            ("alma", (7, 14), "kept: indirect: a first-person non-past frame"), ("jacob", (7, 19), "kept: indirect: no deictic")]
+    try:
+        for bk, cv, phs in finds:
+            for band in BANDS:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows = lay(bk, cv, band, True)
+                for ph in phs:
+                    assert not any(al(x).startswith(al(ph)) for x in off_) and any(al(x).endswith("that") and
+                                                                                 al(y).startswith(al(ph)[4:])
+                                                                                 for x, y in zip(off_, off_[1:])), \
+                        f"calibration: {who} must-find - {key_(bk, cv)} ({band}): the off layout ends a line on 'that' ({off_})"
+                    assert any(al(x).startswith(al(ph)) for x in on_), \
+                        f"calibration: {who} must-find - {key_(bk, cv)} ({band}): a line opens on '{ph}' ({on_})"
+                moved = [r for r in rows if r[3].startswith("site: break moved")]
+                assert len(moved) == len(phs), f"calibration: {who} must-find - {key_(bk, cv)} ({band}): {sorted(rows)}"
+                b_off, b_on = _bset(off_), _bset(on_)
+                assert len(b_off) == len(b_on) and len(b_off - b_on) == len(phs), \
+                    f"calibration: {who} must-find - {key_(bk, cv)} ({band}): only the break after 'that' moves ({off_} / {on_})"
+        for bk, cv, row in nots:
+            for band in BANDS:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows = lay(bk, cv, band, True)
+                assert on_ == off_ and rows and all(r[3].startswith(row) for r in rows), \
+                    f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the same off and on, '{row}' ({sorted(rows)})"
+        # atu-method's lens over the first build's 46 quotation verdicts (2026-12-16): its indirect ones and its wrong-"that"
+        # sites, read on the tree - each committed verse is on no pin, hold or override list and in no gold chapter (the
+        # rest are probed, not committed). Indirect: no site of the verse reads as a quotation, and the named "that" is a site
+        # read as indirect with the named reason. Site errors: the named "that" is no site at all
+        lens_indirect = [("2nephi", (9, 40), "I have spoken hard", "no deictic shift"),       # the reporter's own I / you
+                         ("mosiah", (12, 10), "thy life shall be", "no deictic shift"),      # the reporter's own thy
+                         ("mosiah", (20, 19), "they may be pacified", "no deictic shift"),
+                         ("helaman", (9, 36), "I , Nephi , know", "no deictic shift"),
+                         ("helaman", (13, 21), "ye are cursed", "no deictic shift"),
+                         ("3nephi", (18, 25), "none of you should", "a request"),
+                         ("3nephi", (18, 25), "ye should come", "a request"),
+                         ("3nephi", (20, 14), "I should give", "a request"),
+                         ("mormon", (9, 28), "ye will yield", "a request"),
+                         ("alma", (7, 8), "this should be", "'should' after a past")]
+        lens_site = [("1nephi", (15, 10), "ye do not keep"), ("alma", (44, 1), "we do not desire"),
+                     ("3nephi", (20, 20), "the sword of my"), ("3nephi", (21, 14), "I will cut off")]
+
+        def that_at(by, m, ph):
+            got = [by[j].form or "" for j in sorted(by) if j > m][:len(ph.split())]
+            return " ".join(got).lower() == ph.lower()
+        for bk, cv, ph, why_ in lens_indirect:
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+            _l, s_ = get(bk, cv)
+            rep_ = _w339_reporter(s_)
+            seen_ = False
+            for s in s_:
+                by_, kids_, _sp = sp._tree(s)
+                for v_, m_, h_, _how in w339_sites(s):
+                    q_, w_ = _w339_quote(v_, m_, h_, by_, kids_, rep_)
+                    assert not q_, f"calibration: {who} must-not (lens) - {key_(bk, cv)}: '{by_[v_].form} … that' reads " \
+                                   f"as a quotation ({w_})"
+                    if that_at(by_, m_, ph):
+                        seen_ = True
+                        assert w_.startswith("indirect: " + why_), \
+                            f"calibration: {who} must-not (lens) - {key_(bk, cv)} 'that {ph}': '{why_}' ({w_})"
+            assert seen_, f"calibration: {who} must-not (lens) - {key_(bk, cv)}: no site at 'that {ph}' - re-derive"
+        for bk, cv, ph in lens_site:
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+            _l, s_ = get(bk, cv)
+            assert any(that_at(sp._tree(s)[0], m_, ph) for s in s_ for m_ in sp._tree(s)[0]
+                       if (sp._tree(s)[0][m_].form or "").lower() == "that"), \
+                f"calibration: {who} must-not (lens) - {key_(bk, cv)}: no 'that {ph}' in the parse - re-derive"
+            for s in s_:
+                by_ = sp._tree(s)[0]
+                assert not any(that_at(by_, m_, ph) for _v, m_, _h, _how in w339_sites(s)), \
+                    f"calibration: {who} must-not (lens site) - {key_(bk, cv)}: 'that {ph}' is no frame's complementizer"
+        # the lone frame participle (_w339_lone_frame), on planted inputs of Jarom 1:9's shape (Jarom 1:9 itself is on
+        # overrides.json): 2 Ne 5:20 with "saying that:" a line of its own - must-find, "saying" rejoins "which he spake unto
+        # me," and no line is the participle alone; Alma 9:13 with "which he spake unto Lehi, saying that:" - must-not, the
+        # participle's line carries other words and stays its own line
+        lone_find = ["Wherefore, the word of the Lord was fulfilled which he spake unto me,", "saying that:",
+                     "Inasmuch as they will not hearken unto thy words", "they shall be cut off from the presence of the Lord.",
+                     "And behold, they were cut off from his presence."]
+        lone_not = ["Behold, do ye not remember the words", "which he spake unto Lehi, saying that:",
+                    "Inasmuch as ye shall keep my commandments, ye shall prosper in the land?", "And again it is said that:",
+                    "Inasmuch as ye will not keep my commandments", "ye shall be cut off from the presence of the Lord."]
+        for band in BANDS:
+            off_, _r = lay("2nephi", (5, 20), band, False, lone_find)
+            on_, rows = lay("2nephi", (5, 20), band, True, lone_find)
+            assert "saying that:" in off_, f"calibration: {who} lone participle (planted 2 Ne 5:20, {band}): the off " \
+                                           f"layout keeps the planted 'saying that:' line - re-plant ({off_})"
+            assert any(al(x).endswith("spakeuntomesaying") for x in on_) and "saying" not in on_ and \
+                any(al(x).startswith("thatinasmuchastheywillnot") for x in on_) and \
+                any("lone frame participle rejoins" in r[3] for r in rows), \
+                f"calibration: {who} must-find - lone participle (planted 2 Ne 5:20, {band}): 'saying' rejoins its " \
+                f"frame's line ({on_}; {sorted(rows)})"
+            off_, _r = lay("alma", (9, 13), band, False, lone_not)
+            on_, rows = lay("alma", (9, 13), band, True, lone_not)
+            assert "which he spake unto Lehi, saying that:" in off_ and "which he spake unto Lehi, saying" in on_ and \
+                "Behold, do ye not remember the words" in on_ and not any("lone frame participle" in r[3] for r in rows), \
+                f"calibration: {who} must-not - lone participle (planted Alma 9:13, {band}): a participle line with other " \
+                f"words is left as it is ({off_} / {on_}; {sorted(rows)})"
+    finally:
+        globals()["W339"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    W339_LOG.clear()
+    print(f"calibration: {who} passed - must-find, 'that' opens the quote line (both bands): Alma 10:21, 2 Ne 5:20, Hel 11:14, "
+          "2 Ne 4:4, Alma 9:13 (two sites); must-not, reported speech, the same off and on: 2 Ne 27:13, Jacob 1:3, Alma 7:14, "
+          "Jacob 7:19; lone frame participle (planted inputs): must-find 2 Ne 5:20 'spake unto me, saying / that:', "
+          "must-not Alma 9:13 'which he spake unto Lehi, saying' kept as its own line; atu-method's lens, on the tree: indirect "
+          "2 Ne 9:40, Mosiah 12:10, 20:19, Hel 9:36, 13:21, 3 Ne 18:25 (two), 20:14, Mormon 9:28, Alma 7:8; no site 1 Ne 15:10, "
+          "Alma 44:1, 3 Ne 20:20, 21:14")
+
+
 def calibrate_w176(get):
     """m23 for SEAM_W176_TWO_FRAMES (atu-nlp-wiki w176 (a) / w193 (a), Stan 2026-12-09: where two fronted frames joined by
     and / or, the second with its own subject, stand before one main clause, the frame join reaches only the frame next to
@@ -28328,6 +28783,7 @@ def main():
                  W190_ATTRIB_LOG, W176_LOG, PAIR_UNDER_SPLIT_LOG,
                  W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST):
         log_.clear()
+    W339_LOG.clear()      # SEAM_W339: rows a calibration's layout left are not the run's
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
         for book, cv in list(ANCHORS_SPLIT):
@@ -29016,6 +29472,11 @@ def main():
         for name_, log_ in (("w319.txt", W319_LOG), ("w329.txt", W329_LOG)):
             rows = sorted((r for r in log_ if r[0]), key=str)
             (out_dir / name_).write_text("".join("\t".join(map(str, r)) + "\n" for r in rows), encoding="utf-8")
+    if W339:              # SEAM_W339's rows (verse, band, frame … that | content, verdict), for its reach
+        rows = sorted((r for r in W339_LOG if r[0]), key=str)
+        (out_dir / "w339.txt").write_text("".join("\t".join(map(str, r)) + "\n" for r in rows), encoding="utf-8")
+        print(f"SEAM_W339: {sum(r[3].startswith('site: break moved') for r in rows)} verse-band breaks moved before 'that' "
+              f"in {len({r[0] for r in rows if r[3].startswith('site: break moved')})} verses (w339.txt)")
     (out_dir / "summary.json").write_text(json.dumps({"bands": summary, "anchors": anchors, "asides": ASIDE_LOG}, indent=1), encoding="utf-8")
     (out_dir / "sh-suppressed.txt").write_text("\n".join(sorted(SH_SUPPRESSED)) + "\n", encoding="utf-8")
     (out_dir / "part-review.txt").write_text("\n".join(sorted(PART_REVIEW_LIST)) + "\n", encoding="utf-8")

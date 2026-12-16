@@ -266,6 +266,34 @@ def _restore(folder, key, reason=""):
     f.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
+def _folder_lines(folder, key):
+    """Verse `key`'s lines in the laid-out folder, or None when the verse is not there."""
+    book, cv = key.rsplit(" ", 1)
+    name = next((f.name for f in PREGOLD.glob("*-v5.txt") if _norm(re.sub(r"^\d+-|-2020.*$", "", f.stem)) == _norm(book)), None)
+    f = Path(folder) / name if name else None
+    if f is None or not f.exists():
+        return None
+    L = f.read_text(encoding="utf-8").splitlines()
+    if cv not in L:
+        return None
+    a, b = _verse_span(L, cv)
+    return L[a:b]
+
+
+def _review_release_ok(engine_lines, lensed_lines):
+    """A review release holds only while the engine's lines equal the lensed lines exactly (atu-method 2026-12-16)."""
+    return engine_lines is not None and [l.rstrip() for l in engine_lines] == [l.rstrip() for l in lensed_lines]
+
+
+def _calibrate_review_release():
+    """m23: must-release (lines equal), must-hold (a line moved; a verse missing)."""
+    lensed = ["For the Lord would not suffer,", "that: Inasmuch as ye will not keep"]
+    assert _review_release_ok(list(lensed), lensed), "calibration: review release - equal lines must release"
+    assert not _review_release_ok(["For the Lord would not suffer, that:", "Inasmuch as ye will not keep"], lensed), \
+        "calibration: review release - moved lines must hold"
+    assert not _review_release_ok(None, lensed), "calibration: review release - a missing verse must hold"
+
+
 def hold_drift(folder, release=False):
     """Put each held verse's stored lines (held-lines.json) into the laid-out folder. Returns the held names."""
     done = []
@@ -360,14 +388,24 @@ def hold_drift(folder, release=False):
     m140 = REPO / "5-machinery/scripts/m140-released.txt"
     m140_rel = {k.strip() for k in m140.read_text(encoding="utf-8").splitlines()
                 if k.strip() and not k.startswith("#")} if m140.exists() else set()
+    # review releases (atu-method 2026-12-16, option (b); review-released.json's "about"): a lensed verse passes every hold,
+    # but only while the engine's lines here equal the lines the lenses cleared; moved since, it is held and reported
+    rr = REPO / "5-machinery/scripts/review-released.json"
+    rr_rows = json.loads(rr.read_text(encoding="utf-8"))["verses"] if rr.exists() else {}
+    _calibrate_review_release()
+    rr_rel = {k for k, row in rr_rows.items() if _review_release_ok(_folder_lines(folder, k), row["lines"])}
+    for k in sorted(set(rr_rows) - rr_rel):
+        print(f"review-released: {k} - the engine's lines differ from the lensed lines; held, back to atu-method")
     # the pin and m140 checks compare keys exactly, so every hold must carry the engine's book key ("words-of-mormon"):
     # a hold keyed "wordsofmormon 1:7" still restored its verse (_restore normalizes) but would have outranked a pin on it
     bad = sorted(k for k in holds if k.rsplit(" ", 1)[0] not in BOOK_KEYS)
+    bad += sorted(k for k in rr_rows if k.rsplit(" ", 1)[0] not in BOOK_KEYS)
     assert not bad, f"holds keyed by a book name the pins and releases do not use: {bad}"
     for key in holds:
-        if key in pinned or key in m140_rel:
+        if key in pinned or key in m140_rel or key in rr_rel:
             srcs.setdefault("outranked:final-pins.json", set()).update({key} & pinned)    # C4: the hold the pin outranks
             srcs.setdefault("outranked:m140-released.txt", set()).update({key} & m140_rel)
+            srcs.setdefault("outranked:review-released.json", set()).update({key} & rr_rel)
             continue
         _restore(folder, key, holds[key])
         done.append(key)
