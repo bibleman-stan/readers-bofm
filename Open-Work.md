@@ -84,10 +84,14 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     sites, of which only 3 Ne 5:10 breaks today; that verse joins.
   - w340: in word-for-word citations too, "that" opens the quote line. With w339, every "that" before a quotation does.
     w340 moves no line by itself.
-- **w339 heads-up (in the wiki's audit; build nothing yet):** "that:" before a quotation opens the quote line, outside
-  word-for-word KJV citations (a33 / a52), as in Stan's gold at 1 Ne 3:15 and 4:14. If the audit passes: 14 pregold
-  frame-line sites get a default-off build, a reach, and both lenses (1 Ne 4:14, 17:14; 2 Ne 1:20, 4:4, 5:20; Jarom 1:9;
-  Omni 1:6; Mosiah 4:24; Alma 9:13 x2, 10:21, 43:46, 43:47; Hel 11:14). Wait for atu-method's go.
+- **w339 + w340 (a): CLEAR TO BUILD** (wiki audit b013e50; canon atu-method 3f27148, {FW-BAR-LINEEND} and the
+  citations bullet; a33's frame-line exception withdrawn). In the Book of Mormon, "that" before a quotation opens the
+  quote line, citations included. Build it default-off, after the current queue: the 14 v5-pregold sites where "that"
+  ends the frame line before a quotation move "that" to open the quote line. The sites: 1 Ne 4:14, 17:14; 2 Ne 1:20,
+  4:4, 5:20; Jarom 1:9; Omni 1:6; Mosiah 4:24; Alma 9:13 x2, 10:21, 43:46, 43:47; Hel 11:14. 1 Ne 4:14 is gold, so
+  judge the engine side only. Out of scope: Alma 12:21 (a paraphrase, held by Stan's pin, a52). Calibration: must-find
+  a non-gold site from the list; must-not a "that" opening an indirect (not quoted) clause. Reach by dry publish, then
+  atu-method's lens. Note: the colon in "that:" is the LDS edition's, not Skousen's; correct any note that says otherwise.
 - **m204 (b), the held-verse release campaign** (Stan in atu-method's session: "m204 - spend the tokens, release the
   verses"; atu-method 49bf7f6). Build one release list per hold file (UD-fold file first, then the switch gate): a dry
   publish with that file's holds released, against v5-published. Per verse: ref, hold file, reason, current lines,
