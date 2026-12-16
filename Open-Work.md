@@ -74,16 +74,25 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   decides". Sweep the shape with a calibrated detector: a trailing adjunct PP after its verb, a relative inside its
   noun, the joined line below the bound, and the engine breaking before the PP. Must-find 3 Ne 5:10; must-nots a PP
   that heads a clause, and a case past the bound. The reach goes to atu-method for its lens. Exclude the writing-verb
-  sites from this sweep's reach: w341 covers them (atu-method 2026-12-16).
-- **w341 and w340 (Stan at the wiki, 2026-12-16T02:40:23Z: "...be barred from breaking?" - yes; w340 - yes";
-  atu-nlp-wiki 3b9b82d). HOLD both builds until atu-method sends the wiki's audit results.**
-  - w341: FW-BAR-COMP bars a break between a writing verb (write / engrave / grave, every form, active and passive) and
-    the surface written on (upon / on / in / into + plates, palms, stone, book). It does not reach phrases of language,
-    manner, instrument, recipient or purpose, or the nouns engravings / writings. Past the outer bound, the verse goes to
-    review (w102). It replaces the three-word-pattern bar for 1 Ne 21:16 with a class bar. Rough reach: about 62 verb
-    sites, of which only 3 Ne 5:10 breaks today; that verse joins.
-  - w340: in word-for-word citations too, "that" opens the quote line. With w339, every "that" before a quotation does.
-    w340 moves no line by itself.
+  sites from this sweep's reach: w341 covers them (atu-method 2026-12-16), so the sweep keeps to non-writing verbs.
+- **w341: CLEAR TO BUILD, default-off** (Stan at the wiki 2026-12-16T02:40:23Z; audited atu-nlp-wiki 834525b; canon
+  atu-method 4a75cf6, after the SVOA place bullet). Stan's caveat: a very strong join weight, NOT an FW-BAR-COMP bar
+  ("like everything, we should speak in terms of very strong, not absolute"). Engine join weight only: no UD, no lever 2.
+  - Scope: write / engrave / grave, every form, active and passive, and the surface written on after the verb (upon /
+    on / in / into + plates, palms, stone, book; figurative surfaces such as hearts included).
+  - Not reached: language, manner, instrument, recipient and purpose phrases; the nouns engravings / writings; a place
+    phrase that comes first or sits in a relative.
+  - Exception: a piece between verb and phrase (interjection, aside, address), set off as w294 (b) does. Every other
+    case goes to review, never to length alone; past the bound, review.
+  - To the review list, not the join: 2 Ne 26:17, Omni 1:9 (shared phrases), Mormon 8:5, 1 Ne 6:1, Mosiah 28:19 (in
+    this work / account), Omni 1:18, Alma 3:4 (mark).
+  - Calibration: must-joins 1 Ne 21:16 and a non-gold case of my choosing (1 Ne 3:24 is in a gold chapter); must-not
+    joins: the exception, Omni 1:4 (a relative clause between), Mosiah 5:12 ("always" between).
+  - Replaces the three-word-pattern bar for 1 Ne 21:16.
+  - Reach of record by dry publish: about 70 verb sites expected, 3 Ne 5:10 the one that moves. Send the moved verses
+    to atu-method.
+- **w340**: in word-for-word citations too, "that" opens the quote line. With w339, every "that" before a quotation
+  does. w340 moves no line by itself.
 - **w339 + w340 (a): CLEAR TO BUILD** (wiki audit b013e50; canon atu-method 3f27148, {FW-BAR-LINEEND} and the
   citations bullet; a33's frame-line exception withdrawn). In the Book of Mormon, "that" before a quotation opens the
   quote line, citations included. Build it default-off, after the current queue: the 14 v5-pregold sites where "that"
