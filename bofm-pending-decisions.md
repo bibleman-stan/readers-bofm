@@ -85,9 +85,46 @@ fewer, 5 of 12 at 16-18, and 3 of 23 over 18. (Counted only to show what each fi
 - **About 18 words** (w335 (b)). Fits your frozen lines slightly better (41 of 48 against 39), but joins 1 Ne 3:23 and
   adds a fourth length figure.
 
-**In progress (2026-12-15):** the length test is built (switched off) and is being test-published at all three
-figures. atu-method's two lenses read the verses each one moves, and this entry gets each figure's verse list and
-examples before you answer. Then a93 ships with your figure, together with a94 (yes, 2026-12-15).
+**The test runs (2026-12-15, built at f0fdd31, switched off).** Each figure was test-published:
 
-**Recommendation: about 15 for now; it may change once the three test runs show what each figure moves.** Answer
-"a98 12", "a98 15" or "a98 18" (or another number).
+| figure | verses that change on the site | at your frozen seams: moves toward your lines / away |
+|---|---|---|
+| 12 | 447 | 24 / 12 |
+| 15 | 329 | 23 / 6 |
+| 18 | 219 | 14 / 1 |
+
+Every run kept the words identical and left every ruled case passing. atu-method's two review lenses read every layout
+the length test made new: nothing over-merged, and the five doubts are all answered below. Nothing is held.
+
+What each figure does, by example (the opening clause and the joined line's length):
+- **Short, joined at every figure.** "and after I had prayed the winds did cease," stays one line (1 Ne 18:21, 9
+  words).
+- **13-15 words: broken only at 12.** 2 Ne 26:10, "And when these things have passed away a speedy destruction cometh
+  unto my people;" (14 words). At 12 it becomes two lines; at 15 and 18 it stays one.
+- **16-18 words: broken at 12 and 15, joined at 18.** 1 Ne 17:14, "After ye have arrived in the promised land, / ye
+  shall know that I, the Lord, am God" (17). 1 Ne 3:23 (17) is in this band too, so 18 would join it.
+- **Over 18 words: broken at every figure.** 1 Ne 17:17, "And when my brethren saw that I was about to build a ship,
+  / they began to murmur against me, saying:" (20).
+- **Mosiah 18 (your test passage)** doesn't change at any figure.
+
+Three things to see before you choose:
+- **A matched pair can come out uneven**, because each half is measured on its own. 2 Ne 1:20 at 15: "Inasmuch as ye
+  shall keep my commandments ye shall prosper in the land;" stays one line (13 words), while "but inasmuch as ye will not
+  keep my commandments / ye shall be cut off from my presence." splits (17). At 18 both stay joined, as today. 2 Ne 4:4,
+  the same promise, does the same. A length figure treats each half on its own; the lenses called this not a failure, but you
+  should see it.
+- **At 12 only:** Mosiah 22:13, "after being many days in the wilderness", would get its own line. It has no subject of
+  its own, so it reads more like a phrase than a clause. If you pick 12, it gets a narrow exclusion first. (An opening
+  that does have its own subject, such as "notwithstanding it being a small voice" in 3 Ne 11:3, is a clause under your
+  w293 and takes the figure like any other.)
+- **At 18 only:** the oath "as the Lord liveth" is graded at 15 by another rule (w329 (c2)). So in 3 Ne 3:21, "therefore
+  as the Lord liveth, if we do this / he will deliver them into our hands" (16 words) would still split at 18 because of
+  the oath, while "for if we should go up against them the Lord would deliver us into their hands" (also 16) stays
+  joined. At 15 the two figures are the same and this goes away. If you pick 18, also say whether the oath's figure moves
+  to 18 with it ("a98 18, oath 18") or stays at 15 ("a98 18, oath 15").
+
+Then a93 ships with your figure, together with a94 (yes, 2026-12-15).
+
+**Recommendation: about 15.** It matches your frozen lines well (you join 12 of 16 at 15 words or fewer, and break 20 of
+23 past 18). It is your own w321 figure, it keeps 1 Ne 3:23 broken, and it makes the oath question moot. atu-method
+recommends 15 too. Answer "a98 12", "a98 15" or "a98 18" (or another number).
