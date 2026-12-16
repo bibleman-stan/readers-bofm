@@ -1,7 +1,7 @@
 {
 "about": "TF 1.1 engine-side line labels (pre-gold); the gold overlay in tf_gold_feature.py writes the public features from this table. Offsets: letters and digits before the line start.",
 "describes": "v5-pregold line starts, not the reader's edition; use the gold module's break_source",
-"pregold_sha256": "b815534f8245b64d0c58443af7ca30e934a130c317a3bf37720356959c5a0d6f",
+"pregold_sha256": "1963d928f6e5e673d4a69d48d3e046de28f37e30d6339525b22a7dce6a767199",
 "under_label_m140": 6,
 "labels": {
 "1nephi 10:1": [[85,"other",""],[118,"other",""]],
@@ -2525,7 +2525,7 @@
 "alma 24:30": [[81,"other",""],[138,"other",""],[182,"other",""],[204,"other",""]],
 "alma 24:5": [[88,"other",""],[110,"other",""],[140,"other",""],[170,"other",""],[209,"other",""],[265,"other",""]],
 "alma 24:6": [[107,"other",""],[151,"other",""]],
-"alma 24:7": [[62,"other",""],[153,"engine","S-a"],[167,"engine","S-b"]],
+"alma 24:7": [[62,"other",""],[167,"engine","S-b"]],
 "alma 24:8": [[77,"other",""]],
 "alma 24:9": [[102,"engine","S-a"]],
 "alma 25:1": [[55,"other",""],[87,"other",""],[129,"other",""]],
@@ -5076,7 +5076,7 @@
 "mormon 5:23": [[33,"other",""],[60,"other",""]],
 "mormon 5:24": [[45,"other",""],[82,"other",""],[137,"other",""],[155,"other",""]],
 "mormon 5:3": [[47,"engine","S-a"],[75,"other",""],[102,"engine","S-a"]],
-"mormon 5:4": [[41,"engine","S-a"],[64,"other",""],[123,"engine","S-a"],[152,"engine","S-a"],[201,"engine","S-a"]],
+"mormon 5:4": [[41,"other",""],[64,"other",""],[123,"other",""],[152,"other",""],[201,"other",""]],
 "mormon 5:5": [[115,"other",""],[166,"other",""]],
 "mormon 5:6": [[93,"other",""],[123,"other",""],[140,"engine","S-a"]],
 "mormon 5:7": [[41,"other",""],[95,"other",""]],
