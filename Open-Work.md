@@ -99,17 +99,15 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   - TF 1.1 waits on the record.
 - **SEAM_W321** narrowed (a88 + w331 (a)) is built (9871e73, default off). Its test publish moves Alma 36:30 and Ether
   12:35 only. **a92** asks Stan to ship it.
-- **SEAM_W319 and w335** (2026-12-15): if Stan rules a length grade for w335 (atu-nlp-wiki 35d9af0), W319 gets a length
-  test before a93 ships (a93's timing choice). Its reach must then include the shapes the w335 scan missed: a fronted
-  clause inside a content clause, an if ... then, and "I say, if ..." (Mosiah 2:17, 2:18, 2:21; the wiki's finding).
 - **SEAM_W319** (w319 (b), w329, and w332 (a) folded in; default off). Rebuilt as a step after the layout (c120bf9); w332
   (a) folded, with the fronted "where" and atomicity fixes A-E (bb09ca0); B and E narrowed (64c6edd). SEAM_W319_AICTP is
   gone. atu-method's three lenses on c120bf9 are in (no new class). The delta reach of record (c120bf9 W319+AICTP to
   64c6edd W319: 23 site verses, 0 review holds lifted) went to atu-method 2026-12-15 for its delta review
   (`bom-reader-private/reviews/w319-w173-2026-12-14/reach-w332-fold/`). atu-method: ship, no holds.
-  - **a93 ruled yes, with a length exception** (Stan 2026-12-15: "unless it's exceptionally short"); the figure is a98
-    (open; w335's question). Owed: build the joined-line length test into SEAM_W319, re-run the ship reach, atu-method's
-    read, then ship with a94 (yes). Ship = SEAM_W319 + anchor C3's rewrite. No new holds. Alma 60:27, Jacob 5:75 and Hel 16:18
+  - **a93 ruled yes, with a length exception; a98 ruled 15** (Stan 2026-12-15). The length test is built (SEAM_W319_LEN,
+    f0fdd31) and the lenses cleared it at 15. Owed now: ship SEAM_W319 + SEAM_W319_LEN = 15 + anchor C3's rewrite (re-check
+    C3 at 15), then a94 (FTHAT) on top. Report the record's packed growth and tf_labels at this first engine publish
+    carrying data/provenance. No new holds. Alma 60:27, Jacob 5:75 and Hel 16:18
     keep their lines on held_lines; 3 Ne 4:28, Ether 2:15, Alma 54:11 and Alma 33:21 change, as reviewed. Removals:
     Mosiah 26:29 and 3 Ne 5:22 only (w296 (a)). Evidence `reach-w319-ship/`.
   - **Alma 7:16 stays held** (atu-method's read of the ship test). Lifted, the base engine joins "doeth this, / and
