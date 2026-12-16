@@ -30,6 +30,11 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   In the rebuild, align W121_SAYING (seam_sim ~l.7617) with framework {FW-BAR-COMP}'s verbs of saying: add show, teach
   and exhort. Before dropping promise, threaten and inquire, ask atu-method; if the framework list looks wrong, tell
   atu-method before building (atu-method's switch audit, 2026-12-16).
+- **After a93 ships: teach the frame checkers w319 (b) / w332 (a)** (atu-method 2026-12-16, on a93's baseline set-diff).
+  frame_predication_merges(_ud), severed_complement(_ud) and rule_06_ud count a frame on its own line, with its main
+  clause next and the joined line past SEAM_W319_LEN, as a cut. They still encode a73 / w101 / w106 (f)'s withdrawn join.
+  Make it a small validator change with a must-find (one real cut complement) and a must-not (3 Ne 15:11's frame break),
+  so that every frame ship does not re-raise a re-baseline.
 - **Switch cleanup (atu-method's switch audit, 2026-12-16; behind a93, a94, a92 and w338; none of it moves a line).**
   1. m147 (4) flag retirement, in this order:
      (a) one batch: BAR_CPREP, BAR_SHNAME, LEAD_ON, EXCEPT_BUT, EVEN_SLOT, G1_NP, W115C, M119_BECAUSE, DENIED_LIST.
