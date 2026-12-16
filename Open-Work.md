@@ -88,7 +88,9 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     the real-path e2e - a planted new read of each kind, gold.json included, must stop a dry publish. The script is
     private (`bom-reader-private/reviews/step-provenance-record-2026-12-14/protections-c4-writers-g2/prot_e2e_reads2.py`):
     the gold wall keeps the gold file's name out of the scan itself.
-  - Next after the writers: the commit-time rule 4p. It goes in gold_wall.py, so it waits on Stan's a96.
+  - The commit-time rule 4p is built (a95d21e, Stan's a96). The closed owner list is in provenance.py and held equal to
+    the code. On a dry run's real record only the dry flag is red. It checks nothing until the first real publish commits
+    a record (the a93 ship).
   - The committed record (data/provenance, about 8.4 MB, both bands): atu-method cleared its size and public placement
     (2026-12-15) on one condition. After the first two full publishes that carry it, report the repo's packed growth per
     publish (`git count-objects -vH` before and after). Over about 1 MB packed per publish: write it only when it changes,
