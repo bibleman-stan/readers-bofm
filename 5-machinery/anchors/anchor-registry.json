@@ -23,11 +23,11 @@
       "id": "C3-whole-frame-guard-vs-w264-list",
       "rulings": ["w264", "w223", "w265", "FW-LIST-DEFAULT", "FW-OPENING-END"],
       "status": "known collision",
-      "what": "The whole-frame guard (seam_sim about l.13822) keeps a fronted opening whole, so neither w264's opening end nor the list default (FW-LIST-DEFAULT) acts inside it. Raw engine, unheld: 1 Ne 18:6's first sentence is one line of 65 words; Alma 27:4 one of 62; Moroni 10:32 as below. All three are held or stay at their published lines.",
+      "what": "The whole-frame guard (seam_sim about l.13822) keeps a fronted opening whole, so neither w264's opening end nor the list default (FW-LIST-DEFAULT) acts inside it. Raw engine, unheld: 1 Ne 18:6's first sentence was one line of 65 words, Alma 27:4 one of 62. Since SEAM_W319 (w319 (b), w329, w332 (a)), a fronted clause takes its own line at its seam, so the guarded opening splits there: 1 Ne 18:6 at 37 / 28, Alma 27:4 at 57 / 5, and Moroni 10:32 as below (rewritten in the W319 ship commit). All three are held or stay at their published lines.",
       "check": "engine_layout",
       "params": {"cases": [["1nephi 18:6", "oral"], ["1nephi 18:6", "silent"], ["alma 27:4", "oral"], ["alma 27:4", "silent"], ["moroni 10:32", "oral"], ["moroni 10:32", "silent"]]},
-      "expect": {"1nephi 18:6 oral": [65, 15], "1nephi 18:6 silent": [65, 15], "alma 27:4 oral": [62, 6], "alma 27:4 silent": [62, 6],
-                 "moroni 10:32 oral": [4, 5, 6, 26, 10, 21], "moroni 10:32 silent": [9, 6, 26, 10, 21]}
+      "expect": {"1nephi 18:6 oral": [37, 28, 15], "1nephi 18:6 silent": [37, 28, 15], "alma 27:4 oral": [57, 5, 6], "alma 27:4 silent": [57, 5, 6],
+                 "moroni 10:32 oral": [4, 5, 6, 19, 7, 10, 12, 9], "moroni 10:32 silent": [9, 6, 19, 7, 10, 12, 9]}
     },
     {
       "id": "C4-repeated-opener-step-ignores-review",

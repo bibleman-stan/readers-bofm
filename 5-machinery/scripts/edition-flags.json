@@ -25,7 +25,9 @@
     "SEAM_W320": "1",
     "SEAM_W324": "1",
     "SEAM_SPEECHFRAME_TREE": "1",
-    "SEAM_W322": "1"
+    "SEAM_W322": "1",
+    "SEAM_W319": "1",
+    "SEAM_W319_LEN": "15"
   },
   "holds": {
     "2nephi 24:16": "SEAM_BARE_AUX: only Mosiah 20:1, Hel 2:8, Moroni 6:9 were cleared (atu-method 2026-12-03 20:41); held at published lines",
@@ -96,7 +98,7 @@
     "alma 43:23": "SEAM_W320 hold (a89; atu-method's lens on 1eca592): the parse is wrong here (lever 2); published lines kept until the parse fix",
     "alma 22:35": "SEAM_SPEECHFRAME_TREE hold (a90; atu-method's lens on a13b9bc): 'And now I, after having said this, / return again' - a short after-clause should join (w288 (c)) and no line may end on a bare 'I' (m117); the class fix is owed",
     "3nephi 10:17": "SEAM_SPEECHFRAME_TREE hold (a90): the topic-then-'they' break (w128 (i)) waits on atu-nlp-wiki's audit of that reading; released when it reports",
-    "alma 7:16": "SEAM_SPEECHFRAME_TREE hold (a90; atu-method's test-publish read): the switch joins three lines into one long line (an over-merge); w329 (c2) gives the break before 'the same', so it comes off when SEAM_W319 ships"
+    "alma 7:16": "SEAM_SPEECHFRAME_TREE hold (a90; atu-method's test-publish read): the switch joins three lines into one long line (an over-merge); w329 (c2) gives the break before 'the same'. Kept when SEAM_W319 shipped (atu-method on a93): lifted, the base engine joins the frame onto one line against w329 (c2)'s anchor (framework l.327); the held lines plus the break before 'the same' come as their own follow-up"
   },
   "retired": [
     "SEAM_A21_NEG_SCOPE",
