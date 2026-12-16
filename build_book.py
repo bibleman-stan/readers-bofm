@@ -261,7 +261,7 @@ COMPOUND_SWAPS = [
     # Alma 22:22). "Lest" in all forms is now preserved.
     # ("lest that", "for fear that"),
     # ── abomination collision avoidance ──
-    # "wickedness and abominations" → avoid "wickedness and wicked practices"
+    # "wickedness and abominations" → avoid "wickedness and evil practices" (a doubled word either way)
     ("wickedness and abominations", "wickedness and evil deeds"),
     ("wickedness and abomination", "wickedness and evil deeds"),
     ("wickedness and their abominations", "wickedness and their evil deeds"),
@@ -562,8 +562,11 @@ SIMPLE_SWAPS = [
     # when glued to literal "thou")
     ("thyself", "yourself"), ("Thyself", "Yourself"),
     ("thyselves", "yourselves"), ("Thyselves", "Yourselves"),
-    ("abominations", "wicked practices"), ("Abominations", "Wicked practices"),
-    ("abomination", "wicked practice"), ("Abomination", "Wicked practice"),
+    # "evil practices", not "wicked practices" (Stan 2026-12-16, on Mosiah 3:7 "the wickedness and the wicked practices"):
+    # "wicked practices" sat beside wicked / wickedness on 5 lines (2 Ne 28:14, Mosiah 3:7, Mosiah 11:20, Alma 37:29,
+    # Moroni 9:15); "evil practices" sits beside evil on none (private reviews/gloss-abominations-2026-12-16/)
+    ("abominations", "evil practices"), ("Abominations", "Evil practices"),
+    ("abomination", "evil practice"), ("Abomination", "Evil practice"),
     ("abridgment", "summary"), ("Abridgment", "Summary"),
     ("abridged", "summarized"), ("Abridged", "Summarized"),
     ("stiffneckedness", "stubbornness"), ("Stiffneckedness", "Stubbornness"),
