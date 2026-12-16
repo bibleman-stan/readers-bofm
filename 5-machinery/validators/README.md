@@ -76,6 +76,17 @@ python3 5-machinery/validators/colometry/validate_rule_23_date_colophon.py
 
 ---
 
+## Known misreadings (a validator fix if they recur)
+
+- `syntax/validate_rule_12_compound_verb.py` pairs a verb with the nearest earlier auxiliary, even one inside a
+  relative clause, rather than with the verb it is really coordinated with. Mosiah 28:20 (eff9359, SEAM_NAMED_IN_PP
+  ship): "he took the plates of brass, / and all the things which he had kept, / and conferred them upon Alma" is flagged
+  "'conferred' split from shared auxiliary" (the "had" of "had kept"). But "conferred" pairs with "took". Taken into
+  the baseline under a99 (atu-method read the set-diff). If the pattern appears again, fix the validator so it skips an
+  auxiliary inside a relative (acl:relcl) when it looks for a shared one.
+
+---
+
 ## Exit codes
 
 All validators use the same convention:
