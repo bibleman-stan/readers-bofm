@@ -539,6 +539,10 @@ def main():
             keep.mkdir(parents=True, exist_ok=True)
             for f in sorted(oral.glob("*-v5.txt")):
                 shutil.copyfile(f, keep / f.name)
+            # SEAM_W319's rows as seam_sim wrote them (a98's reach reads the joined-line words there), when the switch ran
+            for n_ in ("w319.txt", "w329.txt"):
+                if (Path(td) / n_).exists():
+                    shutil.copyfile(Path(td) / n_, keep / n_)
         _ruled(oral, stop=not dry)
         # the gold layer, last (publication (b)): Stan's frozen lines over the pre-gold edition, for the reader only
         import gold_layer
