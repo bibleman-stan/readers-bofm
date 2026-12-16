@@ -284,6 +284,57 @@
           "yield"
         ]
       ]
+    },
+    "1nephi 20:5": {
+      "why": "m203 (Stan 2026-12-16 in atu-method's session: \"m203 - go w/your judgments; we'll fix if it looks wrong\"; atu-method a38e723): w185 two-way site, the second hath: subject 'my graven image, and my molten image' (two images)",
+      "verbs": [
+        [
+          "hath",
+          1,
+          "have"
+        ]
+      ]
+    },
+    "1nephi 20:16": {
+      "why": "m203 (Stan 2026-12-16 in atu-method's session: \"m203 - go w/your judgments; we'll fix if it looks wrong\"; atu-method a38e723): w185 two-way site, subject 'the Lord God, and his Spirit' (atu-method's delegated choice on the doctrinal site)",
+      "verbs": [
+        [
+          "hath",
+          0,
+          "have"
+        ]
+      ]
+    },
+    "alma 42:26": {
+      "why": "m203 (Stan 2026-12-16 in atu-method's session: \"m203 - go w/your judgments; we'll fix if it looks wrong\"; atu-method a38e723): w185 two-way site, subject 'the salvation and the redemption of men, and also their destruction and misery'",
+      "verbs": [
+        [
+          "cometh",
+          0,
+          "come"
+        ]
+      ]
+    },
+    "ether 13:12": {
+      "why": "m203 (Stan 2026-12-16 in atu-method's session: \"m203 - go w/your judgments; we'll fix if it looks wrong\"; atu-method a38e723): w185 two-way site, subject 'these things' (the inverted 'bringeth to pass the scripture')",
+      "verbs": [
+        [
+          "bringeth",
+          0,
+          "bring"
+        ]
+      ]
+    },
+    "mosiah 3:25": {
+      "why": "m203 (Stan 2026-12-16 in atu-method's session: \"m203 - go w/your judgments; we'll fix if it looks wrong\"; atu-method a38e723): w185 two-way site, antecedent 'their own guilt and abominations'",
+      "verbs": [
+        [
+          "doth",
+          0,
+          "cause",
+          "doth cause"
+        ]
+      ]
     }
   }
 }
