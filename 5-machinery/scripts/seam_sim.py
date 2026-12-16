@@ -24497,12 +24497,57 @@ def _hand_set(bk, cv):
     return k in json.loads(_PINS_FILE.read_text(encoding="utf-8"))["pins"]
 
 
-def _v5_verse(bk, cv):
-    """the published v5 lines of one verse (data/text-files/v5-pregold)"""
+_V5_W319 = []
+
+
+def _v5_w319_step(key):
+    """the w319 step's (adds, removes) for one verse in the committed oral step-provenance record (data/provenance;
+    al() units), or None: no record, no such verse, or no w319 step there"""
+    if not _V5_W319:
+        f_ = Path(__file__).resolve().parents[2] / "data/provenance/step-provenance-oral.json"
+        _V5_W319.append(json.loads(f_.read_text(encoding="utf-8")).get("seam", {}) if f_.exists() else {})
+    st_ = next((s for s in (_V5_W319[0].get(key) or {}).get("steps", []) if s and s[0] == "w319"), None)
+    return (set(st_[1]), set(st_[2])) if st_ and isinstance(st_[1], list) and isinstance(st_[2], list) else None
+
+
+def _v5_verse(bk, cv, pre_w319=True):
+    """the published v5 lines of one verse (data/text-files/v5-pregold). pre_w319 (the default): with SEAM_W319's own
+    step undone - the breaks it added joined back, any it removed restored - read from the committed oral record.
+    calibrate_new runs every calibration with W319 off (it encodes the layout before that step), so since a93 shipped
+    (3498150: Jacob 2:22, Alma 33:21, 1 Ne 15:33, Mosiah 21:23 among the moved verses) the v5 a calibration compares its
+    layout with is v5 before the length step; pre_w319=False gives the lines as published."""
     pub_ = Path(__file__).resolve().parents[2] / "data/text-files/v5-pregold" / g._published_target(bk).name
     txt_ = pub_.read_text(encoding="utf-8").replace("\r\n", "\n")
-    return [x.strip() for x in txt_.split(f"\n{cv[0]}:{cv[1]}\n", 1)[1].split("\n\n")[0].splitlines()
+    out_ = [x.strip() for x in txt_.split(f"\n{cv[0]}:{cv[1]}\n", 1)[1].split("\n\n")[0].splitlines()
             if x.strip() and not re.fullmatch(r"\d+:\d+", x.strip())]
+    st_ = _v5_w319_step(f"{pub_.name} {cv[0]}:{cv[1]}") if pre_w319 else None
+    if not st_:
+        return out_
+    have_ = _bset(out_)
+    drop_, back_ = st_[0] & have_, st_[1] - have_
+    res_, acc_ = [], 0
+    for ln in out_:
+        if res_ and acc_ in drop_:
+            res_[-1] += " " + ln
+        else:
+            res_.append(ln)
+        acc_ += len(al(ln))
+    for pt_ in sorted(back_):
+        acc_, done_ = 0, False
+        for i_, ln in enumerate(res_):
+            if acc_ < pt_ < acc_ + len(al(ln)):
+                ws_, a2_ = ln.split(" "), acc_
+                for j_ in range(len(ws_) - 1):
+                    a2_ += len(al(ws_[j_]))
+                    if a2_ == pt_:
+                        res_[i_:i_ + 1] = [" ".join(ws_[:j_ + 1]), " ".join(ws_[j_ + 1:])]
+                        done_ = True
+                        break
+                break
+            acc_ += len(al(ln))
+        assert done_, f"_v5_verse: {bk} {cv} - w319's removed break at {pt_} has no word boundary - re-derive"
+    assert "".join(al(x) for x in res_) == "".join(al(x) for x in out_), f"_v5_verse: {bk} {cv} - words changed"
+    return res_
 
 
 def calibrate_fj_nonclausal_piece(get):
@@ -24900,11 +24945,15 @@ def calibrate_sa_default_keep(get):
         assert ("mosiah 21:23", "gates", "advcl", "And", "discovered") in SA_DEFAULT_KEEP_LOG, \
             f"calibration: {who} must-find - Mosiah 21:23 log row ({sorted(SA_DEFAULT_KEEP_LOG)})"
         want = ["And the king having been without the gates of the city with his guard,", "discovered Ammon and his brethren;"]
-        assert _hand_set("mosiah", (21, 23)) or _v5_verse("mosiah", (21, 23))[:2] == want, \
-            f"calibration: {who} - Mosiah 21:23's v5 first sentence is no longer {want} - re-derive"
         # SEAM_W320 on: w320 (b) gives the participle offset its own line, a break before it and after it, with this switch
         # on or off - so the layout is W320's three lines both ways, and the typing above is this switch's live test
         want320 = ["And the king,", "having been without the gates of the city with his guard,", "discovered Ammon and his brethren;"]
+        # v5 since a93 (3498150): a93's publish moved the verse to W320's three lines (al(): the words, punctuation
+        # aside), the layout the check below already expects with W320 on
+        v5_ = _v5_verse("mosiah", (21, 23))
+        assert _hand_set("mosiah", (21, 23)) or (v5_[:2] == want if not W320 else
+                                                 [al(x) for x in v5_[:3]] == [al(x) for x in want320]), \
+            f"calibration: {who} - Mosiah 21:23's v5 first sentence is no longer {want320 if W320 else want} - re-derive"
         for band in BANDS:
             on_, off_ = lay(l_, s_, band, True), lay(l_, s_, band, False)
             if W320:
@@ -25466,6 +25515,11 @@ def calibrate_fj_kind_were_it_not(get):
         want = "And were it not that I must speak unto you concerning a grosser crime, my heart would rejoice exceedingly " \
                "because of you."
         assert _hand_set("jacob", (2, 22)) or want in _v5_verse("jacob", (2, 22)), f"calibration: {who} - Jacob 2:22's v5 line is no longer '{want}' - re-derive"
+        # ... and published, the w319 step splits that line at the seam (20 words, past SEAM_W319_LEN; a93): the
+        # undo above is live
+        if not _hand_set("jacob", (2, 22)) and _v5_w319_step(f"{g._published_target('jacob').name} 2:22"):
+            assert want not in _v5_verse("jacob", (2, 22), pre_w319=False), \
+                f"calibration: {who} - Jacob 2:22: the record has a w319 step but the published line is whole - re-derive"
         for band in BANDS:
             assert want in lay(l_, s_, band, True), \
                 f"calibration: {who} must-find - Jacob 2:22 ({band}) keeps the protasis with its main clause"

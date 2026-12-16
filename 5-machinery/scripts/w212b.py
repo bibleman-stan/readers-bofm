@@ -434,7 +434,14 @@ def calibrate(allsites):
     # (2) theme slot: must-find a transitive verb with only its recipient; must-not an intransitive 'come'
     for key, frag in (("alma 55:3", "according to my words"), ("helaman 11:9", "according to the words which had been desired")):
         t = one(key, frag)
-        assert t["action"] == "held" and "theme" in t["why"], f"calibration theme guard must-find {key} failed: {t}"
+        # since a93 (3498150) Alma 55:3's fronted 'as' frame has its own line, so the phrase's line is 14 syllables and
+        # joins by length alone: there the guard's own reading (its bar, the theme still to come after 'give') is the
+        # must-find; Hel 11:9 is past the threshold and is held by it
+        assert (t["action"] == "held" and "theme" in t["why"]) or \
+               (t["action"] in ("join", "release") and t["syl"] < CUT_SYL and "theme" in (t.get("bar") or "")), \
+            f"calibration theme guard must-find {key} failed: {t}"
+    assert one("helaman 11:9", "according to the words which had been desired")["action"] == "held", \
+        "calibration theme guard must-find: Hel 11:9, past the threshold, must be held by the guard"
     for key, frag in (("1nephi 22:27", "according to the flesh"), ("alma 4:13", "according to the spirit of prophecy")):
         t = one(key, frag)
         assert t["action"] != "held" and "theme" not in t["why"], f"calibration theme guard must-not {key} (intransitive come) failed: {t}"
