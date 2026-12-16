@@ -1434,14 +1434,13 @@ And it came to pass that they came up upon the north of the land of Shilom, with
 men armed with bows, and with arrows,
 and with swords, and with cimeters,
 and with stones, and with slings;
-and they had their heads shaved that they were naked;
+and they had their heads shaved
+that they were naked;
 and they were girded with a leathern girdle about their loins.
 
 10:9
 And it came to pass that I caused that the women and children of my people should be hid in the wilderness;
-and I also caused that all my old men that could bear arms,
-and also all my young men that were able to bear arms,
-should gather themselves together to go to battle against the Lamanites;
+and I also caused that all my old men that could bear arms, and also all my young men that were able to bear arms, should gather themselves together to go to battle against the Lamanites;
 and I did place them in their ranks,
 every man according to his age.
 
@@ -2081,8 +2080,7 @@ and slow to remember the Lord their God;
 13:30
 Therefore there was a law given them,
 yea, a law of performances and of ordinances,
-a law which they were to observe strictly from day to day,
-to keep them in remembrance of God and their duty towards him.
+a law which they were to observe strictly from day to day, to keep them in remembrance of God and their duty towards him.
 
 13:31
 But behold, I say unto you, that all these things were types of things to come.
@@ -2338,8 +2336,7 @@ for he cannot deny himself;
 for he cannot deny justice when it has its claim.
 
 15:28
-And now I say unto you
-that the time shall come that the salvation of the Lord shall be declared to every nation, kindred, tongue, and people.
+And now I say unto you that the time shall come that the salvation of the Lord shall be declared to every nation, kindred, tongue, and people.
 
 15:29
 Yea, Lord, thy watchmen shall lift up their voice;
@@ -2582,8 +2579,7 @@ that it might not come to the knowledge of the king.
 And many did believe his words.
 
 18:4
-And it came to pass that as many as did believe him did go forth
-to a place which was called Mormon,
+And it came to pass that as many as did believe him did go forth to a place which was called Mormon,
 having received its name from the king,
 being in the borders of the land
 having been infested, by times or at seasons, by wild beasts.
@@ -2913,8 +2909,7 @@ that his people should not slay them.
 
 19:26
 And also Limhi,
-being the son of the king,
-having the kingdom conferred upon him by the people,
+being the son of the king, having the kingdom conferred upon him by the people,
 made oath unto the king of the Lamanites that his people should pay tribute unto him,
 even one half of all they possessed.
 
@@ -3281,8 +3276,7 @@ nevertheless they did prolong the time;
 and an account of their baptism shall be given hereafter.
 
 21:36
-And now all the study of Ammon and his people,
-and king Limhi and his people, was to deliver themselves out of the hands of the Lamanites and from bondage.
+And now all the study of Ammon and his people, and king Limhi and his people, was to deliver themselves out of the hands of the Lamanites and from bondage.
 
 22:1
 And now it came to pass that Ammon and king Limhi began to consult with the people how they should deliver themselves out of bondage;
@@ -3725,8 +3719,7 @@ yea, he read the records of the people of Zeniff, from the time they left the la
 until they returned again.
 
 25:6
-And he also read the account of Alma and his brethren,
-and all their afflictions, from the time they left the land of Zarahemla until the time they returned again.
+And he also read the account of Alma and his brethren, and all their afflictions, from the time they left the land of Zarahemla until the time they returned again.
 
 25:7
 And now, when Mosiah had made an end of reading the records,
@@ -3978,8 +3971,7 @@ Yea, and as often as my people repent will I forgive them their trespasses again
 
 26:31
 And ye shall also forgive one another your trespasses;
-for verily I say unto you, he that forgiveth not his neighbor's trespasses when he says that he repents,
-the same hath brought himself under condemnation.
+for verily I say unto you, he that forgiveth not his neighbor's trespasses when he says that he repents, the same hath brought himself under condemnation.
 
 26:32
 Now I say unto you, Go;
@@ -4078,10 +4070,8 @@ giving a chance for the enemy of God to exercise his power over them.
 
 27:10
 And now it came to pass that while he was going about to destroy the church of God,
-for he did go about secretly with the sons of Mosiah
-seeking to destroy the church,
-and to lead astray the people of the Lord, contrary to the commandments of God,
-or even the king--
+for he did go about secretly with the sons of Mosiah seeking to destroy the church,
+and to lead astray the people of the Lord, contrary to the commandments of God, or even the king--
 
 27:11
 And as I said unto you, as they were going about rebelling against God,
@@ -4200,8 +4190,7 @@ and this I know,
 because I was like to be cast off.
 
 27:28
-Nevertheless, after wading through much tribulation,
-repenting nigh unto death,
+Nevertheless, after wading through much tribulation, repenting nigh unto death,
 the Lord in mercy hath seen fit to snatch me out of an everlasting burning,
 and I am born of God.
 
@@ -4347,8 +4336,7 @@ And whosoever has these things is called seer, after the manner of old times.
 
 28:17
 Now after Mosiah had finished translating these records,
-behold, it gave an account of the people who were destroyed,
-from the time that they were destroyed back to the building of the great tower,
+behold, it gave an account of the people who were destroyed, from the time that they were destroyed back to the building of the great tower,
 at the time the Lord confounded the language of the people
 and they were scattered abroad upon the face of all the earth,
 yea, and even from that time back until the creation of Adam.
@@ -4457,8 +4445,7 @@ that there should be no wars nor contentions, no stealing, nor plundering, nor m
 
 29:15
 And whosoever has committed iniquity,
-him have I punished
-according to the crime which he has committed,
+him have I punished according to the crime which he has committed,
 according to the law which has been given to us by our fathers.
 
 29:16

@@ -719,6 +719,9 @@ A better tree makes the rules see more; it does not make the lines right by itse
    hangs on "placed" or on "turned" ("he placed at the east end of the garden of Eden, cherubim, and a flaming sword which turned every way, to keep the
    tree of life"); an
    attachment question, not a relative one. The verse stays held until two line-blind readers settle the head.
+   And three attachment doubts from the m204 round-2 lens (atu-method gates sec. 110, 44850f2), each held at its published
+   lines meanwhile: 1 Ne 18:6, "according to that which the Lord had commanded" on "provisions" or on the verb; 2 Ne
+   31:18, "unto the fulfilling" on "witnesses" or on "received"; 3 Ne 9:7, "to hide", on which verb.
 9. **Known limit, SEAM_W285_FINITE (atu-method 2026-12-16: leave it, log it)** - `_opens_purpose` skips a leading "and" but
    not "and also", so at an "and also that ... may" pair member FW-KEEP-CEIL's 17 never releases the join. Today's sites
    (Alma 43:8, Hel 14:11) sit past the outer bound anyway, so no line changes.
