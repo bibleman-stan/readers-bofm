@@ -1932,6 +1932,94 @@ def _span_end(k, by, kids, seen=()):
 
 PERCEPTION = ("see", "behold", "hear", "perceive", "view", "feel", "find", "observe")
 
+# SEAM_FW_ACT_NAMED (default off; atu-method's m204 lens, classes 5 and 15, 2026-12-16): w47's name cue, read where w86 hands
+# the participle to w47. w86 (framework FW-SEAM-SA, the clause-conjunct paragraph): "After its verb, w60's supplementive test
+# still decides it. Where a noun it could postmodify stands directly before it, w47, S-c and class 1 decide, unless it opens
+# with perfect *having* or copular *being*". w47 (FW-REL-W47): a relative or participle on a noun "describes when its head is
+# a name". So where the noun phrase standing directly before a participle clause after its verb is a name, the question w60
+# sends to the a70 readers ("an open define-or-supplement question") has no define side: read as the name's postmodifier the
+# clause describes (S-c, class 1's licence, which keeps the clause default by FW-ACT's m88 carry-over), read as supplementive
+# it is S-a (FW-SEAM-SA) - either way the break is taken by default (FW-ACT, FW-DEFAULT). Without the switch participle_status
+# sends the case to review and grammar_bar runs that as a bar (Alma 49:27 "and he did curse God, and also Moroni, / swearing
+# with an oath that he would drink his blood", observed: "[undecided] a participle clause after its verb ... (w60 tests;
+# review)"). Its second arm: a perfective participle on a head w47 reads as a name ("a place which was called Mormon, /
+# having received its name from the king", the class-1 worked case, Mosiah 18:4) describes like one on a definite head; the
+# engine read only a definite determiner there. Kept out, so the a70 readers still decide them (w60, the brief: w60's
+# undecided noun-before cases stay together): a common noun or a pronoun before the clause ("among the people, / waving";
+# "unto them, / telling"); a name inside another noun's phrase ("the selfsame prayer unto God, / thanking": the phrase's
+# head is "prayer"); a plural group name ("than the Lamanites, / drinking": no name cue, as SEAM_G2 reads Hel 5:27); a name
+# that is the clause's subject or a vocative (class 1 (ii); 1 Ne 1:4's postposed subject is the
+# a70 readers'); the object of a verb of seeing, hearing or finding (class 1 (vi); w60 test (1)) and a participle the parse
+# reads as the verb's complement (xcomp, "found Muloki / preaching"); a clause the a70 readers have a verdict on; a seam
+# where w178 (a)'s short-describing join would apply (its own test, w87b_site - atu-method's ruling on this build,
+# 2026-12-16: "the name reading is approved ... Keep your exclusions ... Add one: where w178 (a)'s short-describing join
+# would apply, it applies"). Tree only:
+# no punctuation test, no word list beyond the engine's own closed classes (CAT_OBJ_ING, PERCEPTION)
+FW_ACT_NAMED = os.environ.get("SEAM_FW_ACT_NAMED", "0") == "1"
+FW_ACT_NAMED_LOG = set()   # (verse, band, "name / participle", arm): where the name cue took the seam out of review
+FW_ACT_NAMED_NP = ("flat", "compound", "fixed", "nmod", "appos", "conj")   # the relations inside one noun phrase
+FW_ACT_NAMED_ROLE_OFF = ("nsubj", "csubj", "expl", "vocative", "dislocated")
+FW_ACT_NAMED_DEM = ("that", "those", "such", "same", "this", "these")      # _named's own demonstratives
+A70_PART_READ = set()      # every clause key the a70 participle readers gave a verdict on (participle-supplement.json)
+if V3_SUPPLEMENT.exists() and os.environ.get("SEAM_V3", "1") == "1":
+    A70_PART_READ = {r["key"] for r in json.loads(V3_SUPPLEMENT.read_text(encoding="utf-8"))["cases"]}
+
+
+def _fw_act_named_np(prev, gov, t, by, kids, i):
+    """SEAM_FW_ACT_NAMED: True when the noun phrase that ends at prev - the word directly before participle t's clause - is a
+    name with a role of its own in gov's clause (a dependent of gov itself). The phrase is climbed from prev through the relations inside a noun phrase
+    (FW_ACT_NAMED_NP) to its head; every word on the way is a name (PROPN: "God, and also Moroni"; "Jesus Christ"), or the
+    head is a noun given a name in its own phrase (_named's "a place which was called Mormon"). A name reached through an
+    nmod is inside another noun's phrase, whose head decides. Not the clause's subject, a vocative or a dislocated topic
+    (class 1 (ii)), no demonstrative on any word (_named's "that God / who"), not the object of a verb of seeing, hearing or
+    finding (class 1 (vi)), and not a clause the a70 readers already read."""
+    if clause_key(by, kids, int(t.id)) in A70_PART_READ:
+        return False
+    top, chain, seen = prev, [prev], set()
+    while int(top.id) not in seen:
+        seen.add(int(top.id))
+        r = (top.deprel or "").split(":")[0]
+        h = by.get(int(top.head)) if top.head else None
+        if r not in FW_ACT_NAMED_NP or h is None or h.upos not in ("NOUN", "PROPN", "PRON", "NUM") or int(h.id) > int(top.id):
+            break
+        top = h
+        chain.append(top)
+    # a plural group name (Nephites, Lamanites) is no name cue: "the Lamanites who had been taken prisoners" restricts it
+    # (_w87b_plural, as SEAM_G2 and SEAM_W324 read it; Hel 5:27, Hel 1:33)
+    named = all(x.upos == "PROPN" and not _w87b_plural(x) for x in chain) or (
+        top.upos == "NOUN" and len(chain) == 1 and _named(top, by, kids, i))
+    if not named:
+        return False
+    if any((by[k].form or "").lower() in FW_ACT_NAMED_DEM for x in chain for k in kids.get(int(x.id), [])):
+        return False
+    if (top.deprel or "").split(":")[0] in FW_ACT_NAMED_ROLE_OFF:
+        return False
+    # the name's phrase is a dependent of the participle's own governing verb (class 1 (ii): "a noun with its own role in
+    # the clause before"): a name deeper inside, at the end of a relative or another clause, is not the phrase directly
+    # before ("there came prophets among the people, who were sent from the Lord, / prophesying", Ether 7:23 - the noun
+    # phrase ends with the relative on "prophets", 1 Ne 1:4's postposed subject, which the a70 readers decide)
+    if not top.head or int(top.head) != int(gov.id):
+        return False
+    g_ = (gov.lemma or "").lower()
+    if (g_ in CAT_OBJ_ING or g_ in PERCEPTION) and top.head and int(top.head) == int(gov.id) \
+            and (top.deprel or "").split(":")[0] in ("obj", "iobj"):
+        return False
+    if _w178a_joins(i, by, kids):
+        return False
+    return True
+
+
+def _w178a_joins(i, by, kids):
+    """atu-method's ruling on SEAM_FW_ACT_NAMED (2026-12-16): "where w178 (a)'s short-describing join would apply, it
+    applies". w178 (a)'s own test, w87b_site (its wording, framework l.143, whatever SEAM_W87B is), at the seam before
+    token i; the span it reads is built here from the tree. w87b_site reads a which / who relative only, so at a
+    participle seam it finds nothing: the exclusion stands for the ruling's text, and reaches no participle today"""
+    span_ = {}
+    for k in by:
+        ids_ = [j for j in _sub_ids(k, kids) if j in by]
+        span_[k] = (min(ids_), max(ids_)) if ids_ else (k, k)
+    return w87b_site(i, by, kids, span_) is not None
+
 
 def participle_status(t, rel, gov, by, kids, i, use_v3=True):
     """w60 / framework §2 step 1: a participle clause after its verb. None if the unit is not one;
@@ -1979,6 +2067,12 @@ def participle_status(t, rel, gov, by, kids, i, use_v3=True):
         # stripped text; where both say supplementive, the clause is S-a (atu-nlp-wiki on 8839848)
         if use_v3 and clause_key(by, kids, int(t.id)) in SUPPLEMENT_V3:
             return "S-a"
+        # SEAM_FW_ACT_NAMED: a name directly before has no define side - w86 hands the case to w47, whose name cue describes;
+        # either reading takes the break by default (FW-ACT). Only for the parse's adverbial clause: an xcomp is the verb's
+        # complement candidate and stays w60 test (1)'s
+        if FW_ACT_NAMED and rel == "advcl" and _fw_act_named_np(prev, gov, t, by, kids, i):
+            FW_ACT_NAMED_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", f"{prev.form} / {t.form}", "w60-noun: a name"))
+            return "S-a"
         return "review:postmodifier"
     if not aux_open and form.endswith("ing") and prev is gov and g in POS_MOTION:
         return "review:motion"
@@ -1989,6 +2083,29 @@ PREPOSITIONS = {"in", "at", "on", "upon", "unto", "to", "into", "through", "from
                 "among", "against", "before", "after", "under", "over", "towards", "toward", "about", "concerning"}
 AUX_FORMS = {"had", "hath", "has", "have", "hast", "hadst", "was", "were", "is", "are", "be", "been", "did", "do",
              "doth", "didst", "shall", "will", "would", "should", "may", "might", "can", "could", "must"}
+# SEAM_AUX_BAR_TREE (default off; atu-method 2026-12-16 on Alma 42:16): grammar_bar's adjacency bar "an auxiliary is cut
+# from its verb (had / before done)" tests only the words - an aux-looking form at the line's end, a participle-looking
+# verb at the next line's start - so it also bars a cut where the form heads its own clause and the participle belongs
+# elsewhere ("which also was eternal as the life of the soul should be, / affixed opposite to the plan of happiness": the
+# parse makes "be" the head of the comparative advcl and "affixed" an acl of "punishment"). Under the switch the bar
+# holds only where the tree says an auxiliary is cut from its verb (FW-BAR-AUX): the word before the cut is an aux /
+# aux:pass dependent, in the seam's own sentence, whose head is a word after the cut. Where the tree says no, nothing in
+# this bar holds the break; every other bar and weight still runs
+AUX_BAR_TREE = os.environ.get("SEAM_AUX_BAR_TREE", "0") == "1"
+AUX_BAR_TREE_LOG = set()   # (verse, band, "… / …", "kept" | "lifted", "aux: form deprel -> head")
+
+
+def aux_bar_tree_holds(lastw, w2, by):
+    """SEAM_AUX_BAR_TREE: True when lastw (the word before the cut) is an aux / aux:pass dependent in the sentence `by`
+    whose head is one of w2's words (token identity: a line can hold words of two sentences, whose ids repeat)"""
+    if not (lastw.id and str(lastw.id).isdigit() and by.get(int(lastw.id)) is lastw):
+        return False
+    if (lastw.deprel or "").split(":")[0] != "aux" or not lastw.head or int(lastw.head) not in by:
+        return False
+    hd = by[int(lastw.head)]
+    return any(x is hd for x in w2)
+
+
 FRONT_OBJ = os.environ.get("SEAM_M104", "1") == "1"
 SG = os.environ.get("SEAM_SG", "0") == "1"
 M105_BARE = os.environ.get("SEAM_M105_BARE", "0") == "1"   # a bare-name apposition opens no resumption seam      # m105: S-g retired; 1 = the pre-m105 engine, measurement only
@@ -2666,6 +2783,17 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
                 continue
             f_ = (x.form or "").lower()
             if x.upos == "VERB" and f_ != (x.lemma or "").lower() and not f_.endswith("ing"):
+                if AUX_BAR_TREE:
+                    # SEAM_AUX_BAR_TREE: the words say "auxiliary + participle"; the tree must say the auxiliary is cut
+                    hd_ = by.get(int(lastw.head)) if lastw.head and str(lastw.head).isdigit() else None
+                    held_ = aux_bar_tree_holds(lastw, w2, by)
+                    AUX_BAR_TREE_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                                          " ".join(y.form or "" for y in w1[-4:]) + " / " + " ".join(y.form or "" for y in w2[:4]),
+                                          "kept" if held_ else "lifted",
+                                          f"{lastw.form} {lastw.deprel} -> {hd_.form if hd_ is not None else 'ROOT'}; "
+                                          f"{x.form} {x.deprel}"))
+                    if not held_:
+                        break
                 return "[grammar] an auxiliary is cut from its verb (had / before done)"
             break
     # an auxiliary or copula on one line and its verb or predicate on the other, in either order:
@@ -3482,6 +3610,13 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
             definite = gov.upos == "PROPN" or any(
                 (by[k].form or "").lower() in ("the", "this", "that", "these", "those") or (by[k].deprel or "") == "nmod:poss"
                 for k in kids[int(gov.id)] if (by[k].deprel or "").split(":")[0] in ("det", "nmod"))
+            # SEAM_FW_ACT_NAMED's second arm: w47's name cue ("describes when its head is a name") reads a head given a name in
+            # its own phrase too - "a place which was called Mormon, / having received its name" (FW-CLASS-1's worked case)
+            if not definite and FW_ACT_NAMED and ck not in DESCRIBED and not oc_rel and _named(gov, by, kids, i) \
+                    and not _w178a_joins(i, by, kids):
+                definite = True
+                FW_ACT_NAMED_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", f"{gov.form} / {w2[0].form if w2 else ''}",
+                                      "perfective: a named head"))
             if not definite and ck not in DESCRIBED and not oc_rel:
                 return "[undecided] a perfective participle on an indefinite head may define or describe (w47 as re-grounded; v3)"
             amplified = True; wts.append((0, "[w47 (ii)] a perfective participle describes (definite head)"))
@@ -22498,6 +22633,10 @@ def _calibrate_new(get):
         calibrate_subj_title(get)
     if DIRECT_SPEECH:
         calibrate_direct_speech(get)
+    if FW_ACT_NAMED:
+        calibrate_fw_act_named(get)
+    if AUX_BAR_TREE:
+        calibrate_aux_bar_tree(get)
     if W324:
         assert W320, "SEAM_W324 is an arm of SEAM_W320 (w324 (b) amends w320's layout): turn both on"
         calibrate_w324(get)
@@ -26652,6 +26791,102 @@ def calibrate_direct_speech(get):
           f"and Alma 14:19 punctuation-blind")
 
 
+def calibrate_fw_act_named(get):
+    """m23 for SEAM_FW_ACT_NAMED (w86 hands the participle after a noun to w47; w47's name cue; see FW_ACT_NAMED). Every
+    committed verse is on no pin, hold or override list and outside the frozen gold chapters. Every verse whose lines the
+    switch changes is held (Alma 47:12, 49:27, Ether 15:4, 15:18; arm 2's one site, Mosiah 18:4, the class-1 worked case),
+    so the must-finds are read on the tree, and those verses are run-time probes only.
+    Must-finds on the tree (participle_status: 'review' off, 'S-a' on): Alma 30:51 'wrote unto Korihor, / saying', Ether
+    2:18 'cried unto the Lord, / saying'.
+    Must-nots on the tree (still 'review' on): 2 Ne 3:14 'thus prophesied Joseph, / saying' (the clause's subject, class 1
+    (ii)); Jacob 4:11 'God / having' (a name inside another noun's phrase); Mosiah 8:19 'God / saying' (not a dependent of
+    the participle's verb); Enos 1:15 'faith / believing' (a common noun); Jacob 2:11 'me / saying' (a pronoun); Alma 21:11
+    'found Muloki / preaching' (the parse's xcomp: the verb's complement, w60 test (1)). Planted on Alma 30:51's tree: a
+    plural group name (Korihor's lemma read 'korihors', _w87b_plural) and a perception object (the verb read 'see', Korihor
+    its obj; class 1 (vi)) each stay 'review'.
+    Must-nots on the layout (the same off and on, both bands): Alma 30:51 and Ether 2:18 - the 'saying:' frame keeps its line,
+    no fragment opens (the floor); 2 Ne 6:2 and Helaman 2:6 - a perfective participle on a head that is no name keeps w47's
+    review (arm 2). Refuses on any failure."""
+    import copy
+    who = "SEAM_FW_ACT_NAMED"
+    on0, band0 = FW_ACT_NAMED, CURRENT_BAND
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+
+    def site(bk, cv, before, form, sents=None):
+        for s in (sents if sents is not None else get(bk, cv)[1]):
+            by_, kids_, _sp = sp._tree(s)
+            for t_ in by_.values():
+                if (t_.form or "").lower() != form:
+                    continue
+                sub_ = [j for j in _sub_ids(int(t_.id), kids_) if j in by_ and by_[j].upos != "PUNCT"]
+                lo_ = min(sub_) if sub_ else int(t_.id)
+                prev_ = next((by_[q] for q in range(lo_ - 1, 0, -1) if q in by_ and by_[q].upos != "PUNCT"), None)
+                if prev_ is not None and (prev_.form or "") == before:
+                    return s, by_, kids_, t_, lo_
+        raise AssertionError(f"calibration: {who} - no '{before} / {form}' in {key_(bk, cv)}'s parse - re-derive")
+
+    def status(ctx, on):
+        s_, by_, kids_, t_, lo_ = ctx
+        globals()["FW_ACT_NAMED"] = on
+        try:
+            return participle_status(t_, (t_.deprel or "").split(":")[0], by_.get(int(t_.head)) if t_.head else None,
+                                     by_, kids_, lo_, use_v3=False) or ""
+        finally:
+            globals()["FW_ACT_NAMED"] = on0
+
+    def lay(bk, cv, band, on):
+        globals()["FW_ACT_NAMED"] = on
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        try:
+            l_, s_ = get(bk, cv)
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]]
+        finally:
+            globals()["FW_ACT_NAMED"] = on0
+    try:
+        for bk, cv, a, b in (("alma", (30, 51), "Korihor", "saying"), ("ether", (2, 18), "Lord", "saying")):
+            ctx = site(bk, cv, a, b)
+            off_, on_ = status(ctx, False), status(ctx, True)
+            assert off_.startswith("review") and on_ == "S-a", \
+                f"calibration: {who} must-find - {key_(bk, cv)} '{a} / {b}': review off, S-a on (got {off_!r} / {on_!r})"
+        for bk, cv, a, b in (("2nephi", (3, 14), "Joseph", "saying"), ("jacob", (4, 11), "God", "having"),
+                             ("mosiah", (8, 19), "God", "saying"), ("enos", (1, 15), "faith", "believing"),
+                             ("jacob", (2, 11), "me", "saying"), ("alma", (21, 11), "Muloki", "preaching")):
+            ctx = site(bk, cv, a, b)
+            on_ = status(ctx, True)
+            assert on_ != "S-a" and on_ == status(ctx, False), \
+                f"calibration: {who} must-not - {key_(bk, cv)} '{a} / {b}' keeps w60's review (got {on_!r} on)"
+        # planted: a plural group name, then a perception verb's object, on copies of Alma 30:51's tree
+        for plant in ("plural", "perception"):
+            s0_ = site("alma", (30, 51), "Korihor", "saying")[0]
+            s2_ = [copy.copy(x) for x in s0_]
+            for x in s2_:
+                if x.form == "Korihor":
+                    if plant == "plural":
+                        x.lemma = "korihors"
+                    else:
+                        x.deprel = "obj"
+                        gv_ = next(y for y in s2_ if str(y.id) == str(x.head))
+                        gv_.lemma = "see"
+            ctx = site("alma", (30, 51), "Korihor", "saying", sents=[s2_])
+            assert status(ctx, True) != "S-a", f"calibration: {who} must-not (planted {plant}) - Alma 30:51 keeps w60's review"
+        for bk, cv in (("alma", (30, 51)), ("ether", (2, 18)), ("2nephi", (6, 2)), ("helaman", (2, 6))):
+            for band in BANDS:
+                off_, on_ = lay(bk, cv, band, False), lay(bk, cv, band, True)
+                assert off_ == on_, f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the same off and on ({off_} / {on_})"
+        assert any(al(x).endswith(al("unto Korihor, saying")) for x in lay("alma", (30, 51), "oral", True)), \
+            f"calibration: {who} must-not - Alma 30:51 keeps 'wrote unto Korihor, saying:' on one line"
+    finally:
+        globals()["FW_ACT_NAMED"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    FW_ACT_NAMED_LOG.clear()
+    print(f"calibration: {who} passed - must-finds on the tree Alma 30:51, Ether 2:18; must-not on the tree 2 Ne 3:14 (subject), "
+          f"Jacob 4:11 (inside another noun's phrase), Mosiah 8:19 (not the verb's dependent), Enos 1:15 (common noun), Jacob "
+          f"2:11 (pronoun), Alma 21:11 (xcomp); planted plural group name and perception object; on the layout Alma 30:51, "
+          f"Ether 2:18 (the frame line), 2 Ne 6:2, Helaman 2:6 (arm 2)")
+
+
 def calibrate_purpose_to_join(get):
     """m23 for SEAM_PURPOSE_TO_JOIN (w259, FW-PURPOSE-TO: "A to + verb phrase of purpose stays with its verb however long
     the line gets, unless something comes between them"). Layouts are simulate()'s on the verse's input lines, both bands,
@@ -26994,6 +27229,119 @@ def calibrate_purpose_to_join(get):
           f"every purpose-to-review.txt row ({len(PT_REVIEW_LISTED)}) a site directly after the verb's object; must-find (review), a listed site - no w259 bar, the same off and on, listed for review: "
           f"{', '.join(key_(b, c) for b, c, _p in review_pt)}; must-not (review), joined and not listed: "
           f"{', '.join(key_(b, c) for b, c, _p in anchor_pt + finds_pt)} (w259's anchor shape barred by w259 on, not off)")
+
+
+def calibrate_aux_bar_tree(get):
+    """m23 for SEAM_AUX_BAR_TREE (FW-BAR-AUX read on the tree; atu-method 2026-12-16 on Alma 42:16). grammar_bar at a cut
+    forced before a word (calibrate_speechframe_tree's reason() pattern), switch off and on. The committed verses, 1 Ne
+    11:12 and 2 Ne 5:12, are on no pin, hold or override list and outside the frozen gold chapters.
+    Must-nots (live parse): 1 Ne 11:12 'for he had / gone from before my presence', 2 Ne 5:12 'And I, Nephi, had / also
+    brought' - "had" is the aux of the verb across the cut: barred off and on, the same reason (line_end_reason's l.74
+    loop reads the aux arc first).
+    Must-not (planted, this bar's own kept branch): 2 Ne 5:12 with "had" tagged VERB (still the aux of "brought") and
+    "also" tagged a SCONJ mark of the relative clause's "engraven" (the "had / before done" shape) - the l.74 loop and
+    the line-end bar stand aside, and this bar keeps the cut under the switch: its own message off and on.
+    Must-find (planted): the same verse re-hung in Alma 42:16's shape - "had" the head of its own clause ("for" and "he"
+    its dependents, hung where "gone" hung), "gone" not its dependent: this bar's message off; on, no auxiliary bar. No
+    unprotected live verse has the shape today (the corpus scan: of 6441 places the word test matches, the bar is reached
+    at Alma 42:16 and Hel 15:17 only; Hel 15:17 is held, and Alma 42:16's "should be" attachment is a lever-2 item), so the
+    must-find is planted. Alma 42:16 '/ affixed' is printed as a probe, not asserted. Refuses on any failure."""
+    import copy
+    who = "SEAM_AUX_BAR_TREE"
+    BAR = "an auxiliary is cut from its verb (had / before done)"
+    on0, band0, verse0 = AUX_BAR_TREE, CURRENT_BAND, CURRENT_VERSE
+
+    def reason(sents, text, at, on):
+        globals()["AUX_BAR_TREE"] = on
+        assert text.count(at) == 1, f"calibration: {who} - '{at}' not once in the text"
+        ls_ = [text[:text.index(at)].strip(), text[text.index(at):].strip()]
+        v_ = Verse(ls_, sents)
+        a_, b_ = len(al(ls_[0])), len(al(" ".join(ls_)))
+        hit_ = [(s, t) for s in sents for t in s if v_.off.get(id(t)) == a_ and t.upos != "PUNCT" and str(t.id).isdigit()]
+        assert hit_, f"calibration: {who} - no word token at '{at}'"
+        s0_, t0_ = hit_[0]
+        i_ = int(t0_.id)
+        w1_ = [x for x in v_.toks(0, a_) if x.upos != "PUNCT"]; w2_ = [x for x in v_.toks(a_, b_) if x.upos != "PUNCT"]
+        h_, by_, kids_, _span = _unit_head(s0_, i_)
+        t_ = by_[h_]
+        gov_ = by_.get(int(t_.head)) if t_.head else None
+        return grammar_bar(w1_, w2_, t_, (t_.deprel or "").split(":")[0], gov_, by_, kids_, i_, [])
+
+    def find(sents, form, head_form):
+        # the token `form` whose head is `head_form` (the must-not's aux:pass arc)
+        for s in sents:
+            by_ = {int(t.id): t for t in s if str(t.id).isdigit()}
+            for t in s:
+                if t.form == form and t.head and int(t.head) in by_ and by_[int(t.head)].form == head_form:
+                    return s, by_, t, by_[int(t.head)]
+        raise AssertionError(f"calibration: {who} - no '{form}' -> '{head_form}' arc in the parse - re-derive")
+    try:
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "1nephi 11:12"
+        globals()["CURRENT_BAND"] = "oral"
+        lines_, sents_ = get("1nephi", (11, 12))
+        text_ = " ".join(x.strip() for x in lines_)
+        at_ = "gone from before my presence"
+        _s, _by, had_, gone_ = find(sents_, "had", "gone")
+        assert (had_.deprel or "") == "aux", f"calibration: {who} - 1 Ne 11:12 'had' reads {had_.deprel}, not aux"
+        # must-not, live parse
+        off_, on_ = reason(sents_, text_, at_, False), reason(sents_, text_, at_, True)
+        assert off_ and on_ == off_, \
+            f"calibration: {who} must-not - 1 Ne 11:12 'he had / gone' barred off and on, the same ({off_} / {on_})"
+        # must-not, live parse: 2 Ne 5:12 'had / also brought'
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "2nephi 5:12"
+        l2_, s2_ = get("2nephi", (5, 12))
+        t2_ = " ".join(x.strip() for x in l2_)
+        at2_ = "also brought the records"
+        _s, _by, h2_, _b2 = find(s2_, "had", "brought")
+        assert (h2_.deprel or "") == "aux", f"calibration: {who} - 2 Ne 5:12 'had' reads {h2_.deprel}, not aux"
+        off2_, on2_ = reason(s2_, t2_, at2_, False), reason(s2_, t2_, at2_, True)
+        assert off2_ and on2_ == off2_, \
+            f"calibration: {who} must-not - 2 Ne 5:12 'had / also brought' barred off and on, the same ({off2_} / {on2_})"
+        # must-not, planted: this bar's kept branch. Every real aux cut is read first by line_end_reason's l.74 loop and by
+        # the line-end bar (an AUX whose head is still to come); this bar is reached under an aux only where both stand
+        # aside - "had" tagged VERB, and between it and its verb a mark of another clause (the "had / before done" shape:
+        # the parse tagged "before" SCONJ). Planted on 2 Ne 5:12: "had" VERB, still the aux of "brought"; "also" a SCONJ
+        # mark hung on the relative clause's verb "engraven"
+        pl_ = [[copy.copy(t) for t in s] for s in s2_]
+        ps_, _pby, phad_, pbr_ = find(pl_, "had", "brought")
+        phad_.upos = "VERB"
+        eng_ = next(t for t in ps_ if t.form == "engraven")
+        for t in ps_:
+            if t.form == "also" and int(t.id) == int(phad_.id) + 1:
+                t.upos, t.deprel, t.head = "SCONJ", "mark", eng_.id
+        poff_, pon_ = reason(pl_, t2_, at2_, False), reason(pl_, t2_, at2_, True)
+        assert phad_.upos == "VERB" and (phad_.deprel or "") == "aux" and any(
+            t.form == "also" and t.deprel == "mark" for t in ps_), f"calibration: {who} - the plant was repaired away"
+        assert poff_ and BAR in poff_ and pon_ and BAR in pon_, \
+            f"calibration: {who} must-not (planted 'had' VERB / 'also' mark) - this bar off and on ({poff_} / {pon_})"
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "1nephi 11:12"
+        # must-find, planted: Alma 42:16's shape - "had" heads its own clause, "gone" is not its dependent
+        pl_ = [[copy.copy(t) for t in s] for s in sents_]
+        ps_, _pby, phad_, pgone_ = find(pl_, "had", "gone")
+        for t in ps_:
+            if t.head and int(t.head) == int(pgone_.id) and int(t.id) < int(phad_.id):
+                t.head = phad_.id            # "for", "he": the clause "had" heads
+        phad_.deprel, phad_.head = "advcl", pgone_.head
+        assert int(phad_.head) < int(phad_.id), f"calibration: {who} - the planted clause does not hang before the cut"
+        foff_, fon_ = reason(pl_, text_, at_, False), reason(pl_, text_, at_, True)
+        assert (phad_.deprel or "") == "advcl", f"calibration: {who} - the planted must-find was repaired away"
+        assert foff_ and BAR in foff_, f"calibration: {who} - the planted must-find is not barred by this bar off ({foff_})"
+        assert not (fon_ and "auxiliar" in fon_), \
+            f"calibration: {who} must-find (planted, Alma 42:16's shape) - no auxiliary bar on ({fon_})"
+        # Alma 42:16 - a reported probe only (the "should be" attachment is a lever-2 item, atu-method 2026-12-16)
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "alma 42:16"
+        l4_, s4_ = get("alma", (42, 16))
+        t4_ = " ".join(x.strip() for x in l4_)
+        p4_ = (reason(s4_, t4_, "affixed opposite", False), reason(s4_, t4_, "affixed opposite", True))
+    finally:
+        globals()["AUX_BAR_TREE"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = verse0
+        globals()["CURRENT_BAND"] = band0
+    AUX_BAR_TREE_LOG.clear()
+    print(f"calibration: {who} passed - must-not 1 Ne 11:12 'he had / gone' and 2 Ne 5:12 'had / also brought' barred off "
+          f"and on ({on_} | {on2_}); must-not (planted on 2 Ne 5:12, 'had' VERB, 'also' mark) this bar off and on; must-find "
+          f"(planted on 1 Ne 11:12, Alma 42:16's shape) this bar off, on {fon_}; "
+          f"probe Alma 42:16 '/ affixed': off {p4_[0]}, on {p4_[1]}")
 
 
 def calibrate_w321(get):
@@ -30860,7 +31208,7 @@ def main():
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W130_EXCL_LOG, W130_VETO, W146_REMNANT_SKIP, W143_LOG, W143_W159,
                  W190_ATTRIB_LOG, W176_LOG, PAIR_UNDER_SPLIT_LOG,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW, W285_LOG, W285_PAST, W285_KEPT, DIRECT_SPEECH_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW, W285_LOG, W285_PAST, W285_KEPT, DIRECT_SPEECH_LOG, FW_ACT_NAMED_LOG, AUX_BAR_TREE_LOG):
         log_.clear()
     W339_LOG.clear()      # SEAM_W339: rows a calibration's layout left are not the run's
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
@@ -31134,6 +31482,10 @@ def main():
                                      "SEAM_W285_FINITE: input sites past the outer bound, left"),
                                     (W285_FINITE, W285_KEPT, "w285-finite-kept.txt",
                                      "SEAM_W285_FINITE: input sites a21's own split reason keeps"),
+                                    (FW_ACT_NAMED, FW_ACT_NAMED_LOG, "fw-act-named.txt",
+                                     "SEAM_FW_ACT_NAMED: participle seams w47's name cue took out of w60's review"),
+                                    (AUX_BAR_TREE, AUX_BAR_TREE_LOG, "aux-bar-tree.txt",
+                                     "SEAM_AUX_BAR_TREE: the adjacency aux bar's matches (kept | lifted)"),
                                     (W319, W319_LOG, "w319.txt", "SEAM_W319: withdrawn frames, the seam break"),
                                     (W319, W329_LOG, "w329.txt", "SEAM_W319 (w329 (c2)): graded frames")):
         if on_:
