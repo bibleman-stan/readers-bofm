@@ -1,6 +1,6 @@
 {
  "about": "step provenance A5 / C4: every verse-keyed list in the publish chain's modules (rows), and every read of a protection file - pins, overrides, Stan's overrides, held-lines, every *held* file - by function (reads), classed by use (protections_scan.py). A new list or read stops the build until it has a row here.",
- "hash": "aebe6e8929562c7b90542b89727437534f7cb92660bc699117fcd2e78b8778ad",
+ "hash": "59e9aec607059b4ec11c44e83f53be9db9b99d7ea258db0035980a709cce2f88",
  "reads": {
   "a79.apply_folder a79-held.txt": {
    "class": "writer",
@@ -213,6 +213,10 @@
   "publish_steps.hold_drift review-held.txt": {
    "class": "writer",
    "use": "every hold list (and review-held.txt) restored to its published lines"
+  },
+  "publish_steps.hold_drift review-released.json": {
+   "class": "writer",
+   "use": "hold_drift: a review-released verse outranks every hold while the engine's lines equal its lensed lines (outranked:review-released.json; atu-method 2026-12-16)"
   },
   "publish_steps.hold_drift switch-gate-held.txt": {
    "class": "writer",
