@@ -230,6 +230,187 @@ PURPOSE_BAR_LOG = []       # (verse, clause head) where the bar meets a purpose 
 # no punctuation, no verse list. A content that-clause (a ccomp, or an advcl with should / shall / no modal) keeps the bar
 SPEECHFRAME_PURPOSE = True   # shipped 7c0b219; flag retired (release train sec. 4) - its calibration toggles this global
 SPEECHFRAME_PURPOSE_LOG = set()   # (verse, band, "frame … / next …", frame verb, clause head, "on the frame" | "elsewhere")
+# SEAM_PURPOSE_TO_JOIN (default off; atu-method's lenses on the held verses, m204 wave 2): {FW-PURPOSE-TO} "A to + verb
+# phrase of purpose stays with its verb however long the line gets, unless something comes between them" (w259, Stan
+# 2026-12-10; it supersedes w135 (c)). The shipped bar (the w259 branch of _grammar_bar) holds only where nothing but a
+# particle, preposition, subordinator or punctuation stands between the verb and the to-phrase, so the engine still cuts
+# "who came up out of the land of Zarahemla / to inherit this land" (Mosiah 7:9), "labor exceedingly / to support
+# iniquity" (Mosiah 11:6), "inquired of him / to know if" (Mosiah 8:6), "do something for it / to preserve it" (Jacob
+# 5:37), "go up among the Lamanites / to preach the word" (Mosiah 28:6), "driven out of the garden of Eden, / to till the
+# earth" (2 Ne 2:19). What comes between, read as the canon reads it: w259's own example "a man brought before him / to
+# be judged" shows that a plain phrase of the verb's own is not something that comes between (framework FW-SIZE-OUTER,
+# Omni 1:2, the wiki's analysis: "with the sword" does not come between), and w254's reading names asides and clauses
+# as the things that come between. So the to-phrase is barred from a line of its own when every word between it and its
+# verb belongs to the verb's own plain phrases (an object, an oblique, an adverb, a particle, with their nominal
+# modifiers and nominal conjuncts); a clause (a relative, an adverbial or content clause, a participle or infinitive, a
+# verb conjunct, anything with a subject of its own), an aside (an apposition, an address, a discourse word, a
+# dislocated phrase), or a word the parse hangs outside the verb's phrase comes between, and the seam is left to the
+# weights as before. Purpose is told as the shipped w259 branch tells it (FW-PURPOSE-TO: "How purpose is told from other
+# to phrases is not yet measured"): an advcl verb with a "to" mark and no subject of its own, hung on a verb before it.
+# A finite "that … may" purpose clause is untouched (w285: a join by default, weighed by length), and so is "to" + a noun
+# (Mormon 4:1 "to battle", the wiki's analysis). A bar holds at any length (l.343: past the bound no keep-reason holds,
+# save a to phrase of purpose), so w135 (c)'s past-bound opening (outer_open) is never reached at a seam this bar holds
+PURPOSE_TO_JOIN = os.environ.get("SEAM_PURPOSE_TO_JOIN", "0") == "1"
+PURPOSE_TO_JOIN_LOG = set()   # (verse, band, "verb … / to …", "joined" | "between: …")
+_PT_PLAIN = frozenset({"obj", "iobj", "obl", "advmod", "compound", "case", "det", "amod", "nmod", "nummod", "fixed",
+                       "flat", "cc", "conj", "mark", "aux", "cop", "punct"})
+_PT_CLAUSE = frozenset({"acl", "advcl", "ccomp", "xcomp", "csubj", "parataxis", "conj"})
+_PT_ASIDE = frozenset({"appos", "vocative", "discourse", "dislocated", "list", "orphan", "reparandum"})
+
+
+def purpose_to_site(t, rel, gov, by, kids, i):
+    """SEAM_PURPOSE_TO_JOIN: None when the seam at token i is not before a to + verb phrase of purpose on a verb before it
+    (the shipped w259 branch's purpose test); else (joined, detail) - joined is False when something comes between.
+    Only an advcl infinitive is a site: an acl infinitive, hung on a noun, is never purpose (atu-method d9ef2b9,
+    FW-PURPOSE-TO), so rel != "advcl" returns None here."""
+    if gov is None or rel != "advcl" or t.upos not in ("VERB", "AUX") or gov.upos not in ("VERB", "AUX") \
+            or int(gov.id) >= i:
+        return None
+    ks = kids.get(int(t.id), [])
+    if not any((by[k].form or "").lower() == "to" and (by[k].deprel or "") == "mark" for k in ks) \
+            or any((by[k].deprel or "").startswith(("nsubj", "expl", "csubj")) or (by[k].deprel or "") == "cc" for k in ks):
+        return None
+    # a bare to (or for to) only: "as if to behold" (Hel 5:48) is a hypothetical aside, as R7 reads "as if" (Alma 45:18),
+    # and "as to attain" (Jacob 4:12) is not told as purpose by its words
+    if any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() not in ("to", "for") for k in ks):
+        return None
+    # a negated to-infinitive after a participle clause reads as result, not purpose (atu-method's ruling, 2026-12-16:
+    # "their spirits uniting with their bodies, never to be divided", Alma 11:45): w259 does not reach it - the negation
+    # (never / not, its own adverb before its "to") and a participle clause for its verb, from the tree
+    to_ = min(k for k in ks if (by[k].form or "").lower() == "to" and (by[k].deprel or "") == "mark")
+    if _pt_participle_clause(gov, by, kids) and any(
+            k < to_ and (by[k].deprel or "").split(":")[0] == "advmod" and (by[k].lemma or by[k].form or "").lower() in ("never", "not")
+            for k in ks):
+        return None
+    first = min(j for j in _sub_ids(int(t.id), kids) if j in by and by[j].upos != "PUNCT")
+    if any(j in by and by[j].upos != "PUNCT" for j in range(i, first)) or first < i:
+        return None                      # the seam is not at the opening of the to-phrase
+    g_ = int(gov.id)
+    for j in range(g_ + 1, i):
+        if j not in by or by[j].upos == "PUNCT":
+            continue
+        k, chain = j, []
+        while k != g_:
+            x = by.get(k)
+            if x is None or k in chain or not x.head or int(x.head) == 0:
+                return False, f"between: '{by[j].form}' hangs outside the verb's own phrase"
+            chain.append(k)
+            k = int(x.head)
+        # from the verb's own dependent down: the outermost aside or clause names what comes between, then any other
+        # relation that is no plain phrase of the verb's
+        for k in reversed(chain):
+            x = by[k]
+            r_ = (x.deprel or "").split(":")[0]
+            if r_ in _PT_ASIDE:
+                return False, f"between: an aside ({r_} '{x.form}')"
+            if (r_ in _PT_CLAUSE and x.upos in ("VERB", "AUX")) or (r_ in ("acl", "advcl", "ccomp", "csubj", "parataxis")) \
+                    or any((by[c].deprel or "").startswith(("nsubj", "csubj")) for c in kids.get(k, [])):
+                return False, f"between: a clause ({r_} '{x.form}')"
+        for k in reversed(chain):
+            x = by[k]
+            r_ = (x.deprel or "").split(":")[0]
+            if r_ == "nsubj" and int(x.head) == g_ and k > g_:
+                # an inverted subject is the clause's own core argument, not something between ("How comest thou hither
+                # / to plant this tree", Jacob 5:21; atu-method's ruling, 2026-12-16); its own phrase is still read below
+                continue
+            if r_ == "xcomp":
+                # a predicative phrase of its own ("the day of the Lord cometh, cruel both with wrath and fierce anger, to
+                # lay the land desolate", 2 Ne 23:9): a secondary predicate, not a plain phrase of the verb
+                return False, f"between: a predicate (xcomp '{x.form}')"
+            if r_ not in _PT_PLAIN:
+                return False, f"between: {r_} '{x.form}'"
+    return True, "joined"
+
+
+PURPOSE_TO_REVIEW = set()   # (verse, band): a purpose site routed to engine review (purpose_to_review) - review-held.txt
+# SEAM_PURPOSE_TO_JOIN's named review list (purpose-to-review.txt: data with a reason per row, like the held lines; the
+# file names each row's exit): (verse, governing verb's form, infinitive's form), lower case
+PT_REVIEW_LISTED = set()
+for _ln in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "purpose-to-review.txt"), encoding="utf-8"):
+    if _ln.strip() and not _ln.startswith("#"):
+        _ref, _verb, _inf = (x.strip() for x in _ln.split("|")[:3])
+        PT_REVIEW_LISTED.add((_ref, _verb, _inf))
+
+
+def purpose_to_review(t, gov, by, kids, i):
+    """SEAM_PURPOSE_TO_JOIN's review routing: a purpose site named on purpose-to-review.txt goes to engine review (the list
+    w102 (2) uses: the verse keeps its published lines), not to the w259 join. The list replaces the structural routing
+    (atu-method's hand-check, c6f16c0, gates sec. 103): two raters classed every site that routing found (_pt_after_object,
+    65 sites); the 46 both read as purpose with high confidence join, and the 19 with a low-confidence, disputed or
+    non-purpose reading - three of them parse misattachments queued for lever 2 - are listed. Keyed on the verse and the
+    two words' own forms; punctuation is never read"""
+    return gov is not None and _literal("PT_REVIEW_LISTED", (CURRENT_VERSE or "", (gov.form or "").lower(),
+                                                             (t.form or "").lower()))
+
+
+def _pt_after_object(t, gov, by, kids, i):
+    """The structural routing purpose-to-review.txt replaced, kept for the calibration (every listed row must still read
+    as such a site, or its exit has come): a purpose site whose
+    to-infinitive comes directly after a noun-phrase object of the governing verb, with nothing between. "Directly after" is read on the tree:
+    the words between the verb and the to-phrase are exactly the object's own phrase - one obj of the verb, a noun or pronoun
+    at its head, its phrase ending at the token before the to-phrase begins - with no oblique, adverb, particle or other
+    dependent of the verb between ("sent his servants / to watch them"). Punctuation is never tested, in either direction:
+    punctuation tokens are left out of both sides of the comparison. w259's own anchor, "a man brought before him / to be
+    judged" (Alma 1:2), has an oblique between and still joins; so does Hel 1:28 "sent forth Lehi with an army round about /
+    to head them" (an object, then an oblique and an adverb)."""
+    g_ = int(gov.id)
+    objs = [c for c in kids.get(g_, []) if (by[c].deprel or "").split(":")[0] == "obj" and g_ < c < i]
+    if len(objs) != 1 or by[objs[0]].upos not in ("NOUN", "PROPN", "PRON"):
+        return False
+    words = lambda ids: {j for j in ids if j in by and by[j].upos != "PUNCT"}
+    return words(range(g_ + 1, i)) == words(_sub_ids(objs[0], kids))
+
+
+def _pt_participle_clause(v, by, kids):
+    """SEAM_PURPOSE_TO_JOIN: v heads a participle clause - a participle (VerbForm=Part / Ger; an -ing form where the parse
+    carries no features) with no auxiliary of its own but an -ing one ("having", "being"): "uniting with their bodies"
+    yes, "were assembling themselves" no (a finite verb phrase)."""
+    f_ = getattr(v, "feats", "") or ""
+    part_ = ("VerbForm=Part" in f_ or "VerbForm=Ger" in f_) if f_ else (v.form or "").lower().endswith("ing")
+    return part_ and v.upos == "VERB" and not any(
+        (by[c].deprel or "").split(":")[0] == "aux" and not (by[c].form or "").lower().endswith("ing")
+        for c in kids.get(int(v.id), []))
+
+
+def purpose_to_member(t, rel, gov, by, kids, i):
+    """SEAM_PURPOSE_TO_JOIN: the seam at token i opens a later member of a coordinated to-phrase of purpose whose first
+    member stays with its verb (purpose_to_site joined): w259 joins the whole coordination to its verb and never breaks
+    inside it ("in meeting together oft both to pray / and to hear the word of the Lord", 4 Ne 1:12, the both … and pair
+    FW-WT-PAIR keeps whole; atu-method's ruling, 2026-12-16). A member with a subject of its own is a clause of its own
+    ("but that you should hearken unto me", Mosiah 2:9), not a member of the to-phrase.
+    Narrowed by atu-method's lens verdict (90eca23, gates sec. 102): the later member joins only where FW-WT-PAIR itself
+    joins the pair - "A pair of members joined by and, or or nor under one governor stays on one line ... when either
+    holds: 1. the first verb is bare and from the closed pseudo-coordination list ... or 2. each member is within 6 words";
+    "Two verbs that each carry an object, oblique or clausal complement still split (m107 ...)"; "m107 does not act inside
+    a purpose ... clause (w141 (a); m131): where the pair stands in ... (or a purpose to with one to) ... size rule 2
+    decides instead". That is the engine's own pair_site (rule 1 through _closed_bare, m107 through both_compl, w141 (a)
+    through _w141_frame, whose second "to" is "two purposes, not one"; rule 2 through the w131 (3) word count), so it is
+    read there, not restated: "to sing / and to dance" (Mosiah 20:2) and "to judge / and to govern the people" (Alma 4:17)
+    join; "to humble themselves like unto their brethren, / and to fight valiantly for their freedom" (Alma 51:21) and "to
+    be heard of men, / and to be praised for their wisdom" (Alma 38:13) keep m107's split. A three-member series is no pair
+    (pair_site needs two) and is left to the series rules. A "but" corrective is outside the bar: the coordinator must be
+    and / or / nor, and framework's corrective bullet keeps first-mention "not … but" in its present typing (w157 (b):
+    "first-mention not … but (Hel 6:24, Hel 16:20, Alma 26:26) keep their present typing"; Hel 5:10 "not come to redeem
+    them in their sins, / but to redeem them from their sins"). A "not" alone is not the test: two verbs under one not
+    stay on one line (w240)."""
+    if gov is None or rel != "conj" or t.upos not in ("VERB", "AUX") or gov.upos not in ("VERB", "AUX"):
+        return False
+    ks = kids.get(int(t.id), [])
+    if any((by[k].deprel or "").startswith(("nsubj", "expl", "csubj")) for k in ks) \
+            or any((by[k].deprel or "") == "mark" and (by[k].form or "").lower() not in ("to", "for") for k in ks):
+        return False
+    if not any((by[k].deprel or "") == "cc" and (by[k].form or "").lower() in ("and", "or", "nor") for k in ks):
+        return False                     # FW-WT-PAIR's coordinators only: a "but" corrective keeps its typing (w157 (b))
+    first = min(j for j in _sub_ids(int(t.id), kids) if j in by and by[j].upos != "PUNCT")
+    if first != i:
+        return False                     # the seam is not at the opening of the member
+    h_ = by.get(int(gov.head)) if gov.head and int(gov.head) != 0 else None
+    g_first = min(j for j in _sub_ids(int(gov.id), kids) if j in by and by[j].upos != "PUNCT")
+    site_ = purpose_to_site(gov, (gov.deprel or "").split(":")[0], h_, by, kids, g_first)
+    if site_ is None or not site_[0] or purpose_to_review(gov, h_, by, kids, g_first):
+        return False                     # no joined first member (a site routed to review joins nothing)
+    by_, kids_, span_ = sp._tree([by[k] for k in sorted(by)])
+    return pair_site(by_, kids_, span_, i) is not None
 
 
 def speechframe_purpose(t, by, kids):
@@ -2962,6 +3143,31 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
                     or (by[j].form or "").lower() in bm.TIME_NOUNS or j in obj_sub
                     for j in range(int(gov.id) + 1, i) if j in by):
         return "[grammar] a verb is cut from the complement it takes after its object (preserved them / from being destroyed)"
+    # SEAM_PURPOSE_TO_JOIN (w259, FW-PURPOSE-TO): the purpose to-phrase with the verb's own plain phrases between - an object,
+    # an oblique, an adverb - stays with its verb at any length; a clause or an aside between leaves the seam to the weights
+    # (purpose_to_site). After the complement bars above, which name the seams they hold first ("set himself again the second
+    # time / to recover them", 2 Ne 6:14, SEAM_ADV_MARK's anchor)
+    if PURPOSE_TO_JOIN and not free:
+        pt_ = purpose_to_site(t, rel, gov, by, kids, i)
+        if pt_ is not None:
+            rv_ = pt_[0] and purpose_to_review(t, gov, by, kids, i)
+            PURPOSE_TO_JOIN_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                                     " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4]),
+                                     "review: listed (purpose-to-review.txt)" if rv_ else pt_[1]))
+            if rv_:
+                # routed to engine review, not to the w259 join (purpose-to-review.txt, atu-method's hand-check): the seam is
+                # weighed as without the switch, and the verse keeps its published lines (review-held.txt, w102 (2)'s list)
+                PURPOSE_TO_REVIEW.add((CURRENT_VERSE or "", CURRENT_BAND or ""))
+            elif pt_[0]:
+                # the shipped w259 tag (provenance_tags.json's row, C8): the same ruling, its reach widened by the switch
+                return "[ruling w259, FW-PURPOSE-TO] a to-phrase of purpose stays with its verb, the verb's own phrase " \
+                       "between (SEAM_PURPOSE_TO_JOIN: inquired of him / to know)"
+        elif purpose_to_member(t, rel, gov, by, kids, i):
+            PURPOSE_TO_JOIN_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "",
+                                     " ".join(x.form or "" for x in w1[-4:]) + " / " + " ".join(x.form or "" for x in w2[:4]),
+                                     "joined: a member of the coordinated to-phrase"))
+            return "[ruling w259, FW-PURPOSE-TO] a coordinated to-phrase of purpose stays whole, with its verb " \
+                   "(SEAM_PURPOSE_TO_JOIN: both to pray / and to hear)"
     # (SEAM_ORPHAN_GAP: a gapped conjoin of the naming verb is an elliptical clause, not the name - 2 Ne 15:20 "call evil
     # good, / and good evil": the remnants "good" and "evil" are the clause's own object and complement)
     if gov is not None and (gov.lemma or "").lower() in ("call", "name") and rel in ("xcomp", "obj", "appos", "conj") and int(gov.id) < i \
@@ -10633,6 +10839,33 @@ def outer_open(v, a, o, b, s, i):
         ks = kids_.get(int(x.id), [])
         return (x.deprel or "").split(":")[0] == "advcl" and any((by_[k].form or "").lower() == "to" and (by_[k].deprel or "").split(":")[0] == "mark" for k in ks)             and not any((by_[k].deprel or "").split(":")[0] in ("nsubj", "expl") for k in ks)
     if all(infinitive(*r) for r in right):
+        if PURPOSE_TO_JOIN:
+            # SEAM_PURPOSE_TO_JOIN: w259 supersedes w135 (c) for a to-phrase of purpose (FW-SIZE-OUTER: "A to phrase of
+            # purpose stays with its verb at any length unless something comes between (FW-PURPOSE-TO, w259, which
+            # supersedes w135 (c)), so past the bound the seam before it is not opened on that ground. Past the bound the
+            # seam before a finite purpose clause stays open (w135 (c)'s comparison; the rest of w135 (c) is superseded)").
+            # A to-phrase of purpose with the verb's own phrase between stays with its verb (purpose_to_site joined): the seam
+            # is shut, whatever w135 (c)'s interim test (w135_purpose_open) would say ("I fought much with the sword / to
+            # preserve", Omni 1:2, which it opened). Where something comes between, w259 does not reach it and the ordinary
+            # seam rules decide - the engine's rules as they stand, below. Two shipped calibrations fix what that must be, and
+            # neither is a w135 / w259 conflict: Moroni 10:34 "and I am brought forth triumphant through the air, / to meet
+            # you" keeps its break (SEAM_W174_AMEN_JOIN; a secondary predicate comes between, atu-method's ruling: keep the
+            # break), and 1 Ne 2:11 "… / to perish in the wilderness" stays shut (SEAM_W135, test (ii): an object-controlled
+            # result, not purpose). Holding every such seam shut (tried) lost the first; opening every one (tried) lost the
+            # second
+            def site_(x, by_, kids_):
+                # a site routed to engine review (purpose_to_review) is not joined here either: the verse is listed for
+                # review and the seam is left to the rules below, as without the switch
+                g_ = by_.get(int(x.head)) if x.head and int(x.head) != 0 else None
+                f_ = min(j for j in _sub_ids(int(x.id), kids_) if j in by_ and by_[j].upos != "PUNCT")
+                s_ = purpose_to_site(x, (x.deprel or "").split(":")[0], g_, by_, kids_, f_)
+                if s_ is not None and s_[0] and purpose_to_review(x, g_, by_, kids_, f_):
+                    PURPOSE_TO_REVIEW.add((CURRENT_VERSE or "", CURRENT_BAND or ""))
+                    return False, "review"
+                return s_
+            if any(s_ is not None and s_[0] for s_ in [site_(*r) for r in right]):
+                OUTER_WHY[(CURRENT_VERSE, CURRENT_BAND, o)] = "w259: a to-phrase of purpose stays with its verb (SEAM_PURPOSE_TO_JOIN)"
+                return False
         if W135:
             # SEAM_W135 (c): a trailing PURPOSE infinitive is a complete part - the seam before it is open past the bound,
             # by the interim purpose test (w135_purpose_open); any other trailing infinitive keeps the hold
@@ -17697,11 +17930,17 @@ def calibrate_new(get):
     (must-finds and gated layouts such as Jacob 5:64, 3 Ne 27:22, 1 Ne 15:11, 3 Ne 3:8, Jacob 2:22), which w319 (b)
     withdraws. calibrate_w319 tests the switch, and its reach report (every verse, both bands) is where its effect on the
     other rules is read. Before W319 ships, each shipped calibration asserting such a join is retired or flipped (atu-method
-    2026-12-14; the mechanical enumeration is bom-reader-private reviews/w319-w173-2026-12-14/enum_w319_cals.out)."""
+    2026-12-14; the mechanical enumeration is bom-reader-private reviews/w319-w173-2026-12-14/enum_w319_cals.out).
+    SEAM_PURPOSE_TO_JOIN is not forced off: the shipped calibrations that encoded w135 (a)'s infinitival weight and w135 (c)'s
+    past-bound opening at seams w259 now joins are flipped under it (atu-method's ruling, 2026-12-16: SEAM_W135's Omni 1:2
+    must-find, now a must-join; its Mosiah 18:32 weight row; SEAM_W135_BELOW_BOUND's Mosiah 2:9), and
+    calibrate_purpose_to_join tests the switch, with W319 off as the rest."""
     w319_on_ = W319
     globals()["W319"] = False
     try:
         _calibrate_new(get)
+        if PURPOSE_TO_JOIN:
+            calibrate_purpose_to_join(get)
     finally:
         globals()["W319"] = w319_on_
     if W319:
@@ -19345,7 +19584,17 @@ def _calibrate_new(get):
         fo_ = FROM_OBJ
         try:
             globals()["FROM_OBJ"] = True
-            for band_ in BANDS:
+            for band_ in BANDS if PURPOSE_TO_JOIN else ():
+                # SEAM_PURPOSE_TO_JOIN flips it to a must-join: FW-SIZE-OUTER now reads Omni 1:2 "A to phrase of purpose stays
+                # with its verb at any length unless something comes between (FW-PURPOSE-TO, w259, which supersedes w135
+                # (c))" - "with the sword" does not come between, so "to preserve" stays with "fought" (atu-method's ruling,
+                # 2026-12-16), pending Stan's confirmation (canon records the wiki's analysis; atu-method is asking Stan)
+                out_, rv_ = sim_("omni", (1, 2), band_)
+                assert not any(ln.startswith("to preserve my people") for ln in out_) \
+                    and any("I fought much with the sword to preserve my people" in ln for ln in out_), \
+                    f"calibration: SEAM_W135 + SEAM_PURPOSE_TO_JOIN - Omni 1:2 ({band_}) must join '…with the sword to " \
+                    f"preserve' (w259; pending Stan's confirmation) ({out_})"
+            for band_ in BANDS if not PURPOSE_TO_JOIN else ():
                 globals()["W135"] = False
                 out_, rv_ = sim_("omni", (1, 2), band_)
                 if OUTER_CONTENT and OC_SHAPE_A:
@@ -19406,8 +19655,15 @@ def _calibrate_new(get):
         # (a) the two keep weights, ratio unset (no ratio ships; the gold pilot sets it, FW-KEEP-R7): the infinitival purpose
         # site carries its own reason; at ratio 1 its weight and ceiling equal the finite ones
         r_ = seam_why("mosiah", (18, 32), "together ", "to hear the word")
-        assert r_ and all(x[0] is not None and any(w.startswith("join-default: purpose infinitive") for w in x[2]) for x in r_), \
-            f"calibration: SEAM_W135 - Mosiah 18:32 '/ to hear' must carry the infinitival purpose weight ({r_})"
+        if PURPOSE_TO_JOIN:
+            # flipped under SEAM_PURPOSE_TO_JOIN (atu-method's ruling, 2026-12-16): "assembling themselves together / to hear
+            # the word" is a to-phrase of purpose with the verb's own phrase between (an object, an adverb), so w259 joins
+            # it at any length - the seam is barred, not weighed (the tree's reading is asserted in calibrate_purpose_to_join)
+            assert r_ and all(x[0] is None and any("SEAM_PURPOSE_TO_JOIN" in w for w in x[2]) for x in r_), \
+                f"calibration: SEAM_W135 + SEAM_PURPOSE_TO_JOIN - Mosiah 18:32 '/ to hear' must be barred by w259 ({r_})"
+        else:
+            assert r_ and all(x[0] is not None and any(w.startswith("join-default: purpose infinitive") for w in x[2]) for x in r_), \
+                f"calibration: SEAM_W135 - Mosiah 18:32 '/ to hear' must carry the infinitival purpose weight ({r_})"
         r_ = seam_why("mosiah", (18, 10), "commandments, ", "that he may pour out")
         assert r_ and all(any(w == "join-default: reason / purpose (-2)" for w in x[2]) for x in r_), \
             f"calibration: SEAM_W135 - Mosiah 18:10 '/ that he may pour out' must keep the finite purpose weight ({r_})"
@@ -25438,6 +25694,350 @@ def calibrate_subj_title(get):
           f"2 Ne 9:24 (w143 (b)), planted w51 distributive")
 
 
+def calibrate_purpose_to_join(get):
+    """m23 for SEAM_PURPOSE_TO_JOIN (w259, FW-PURPOSE-TO: "A to + verb phrase of purpose stays with its verb however long
+    the line gets, unless something comes between them"). Layouts are simulate()'s on the verse's input lines, both bands,
+    switch off and on. Every committed case is on no pin, hold or override list and outside the gold chapters.
+    Must-finds (finds_pt): with the switch on no line opens on the to-phrase in either band and a 'joined' row is
+    logged; with it off a line opens on it in some band (the test is live).
+    Must-nots (nots_pt), the canon's break case - something comes between the verb and the to-phrase: the same
+    layout off and on in both bands, a line opening on the to-phrase in the read-aloud band, and the 'between' row logged.
+    Must-not, no site (nosite_pt): the same layout off and on, no row for the verse.
+    On the tree: each must-find's seam reads as a joined site and each must-not's as a 'between' site, and a planted copy of
+    the must-find whose infinitive is read as a noun ("to" + the noun, as Mormon 4:1's "to battle" is read, FW-SIZE-OUTER)
+    is no site. Refuses on any failure."""
+    import copy
+    who = "SEAM_PURPOSE_TO_JOIN"
+    on0, band0 = PURPOSE_TO_JOIN, CURRENT_BAND
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+    opens_ = lambda lines, ph: any(al(x).startswith(al(ph)) for x in lines)
+    # the cases, from the engine-level scan of every verse (bom-reader-private reviews/horde-2026-12-16/purpose-to-split);
+    # each on no pin, hold or override list, not in calibration-old-input.json, outside the gold chapters.
+    # Must-find (book, (ch, v), the words the cut line opened on with the switch off): Helaman 1:28 "he immediately sent
+    # forth Lehi with an army round about to head them" - the verb's object and its oblique between; off, the engine cuts
+    # "round / about to head them". The scan found no other unprotected verse the switch moves (the six named examples are
+    # all held)
+    finds_pt = (("helaman", (1, 28), "about to head them"),)
+    # Must-nots, the canon's break case - something comes between the verb and its to-phrase, which keeps its own line
+    # (book, (ch, v), the to-phrase's first words, the 'between' row): a relative clause (Mosiah 23:33 "sent forth their
+    # wives, who were the daughters of the Lamanites, / to plead"; Mormon 5:4 "get into the country which lay before us, /
+    # to destroy"), a participle clause (Helaman 5:14 "went forth, keeping the commandments of God, / to teach"), an
+    # apposition (2 Ne 9:4 "searched much, many of you, / to know"), a secondary predicate (2 Ne 23:9 "cometh, cruel both
+    # with wrath and fierce anger, / to lay the land desolate")
+    nots_pt = (("mosiah", (23, 33), "to plead with their brethren", "between: a clause"),
+                       ("mormon", (5, 4), "to destroy the inhabitants", "between: a clause"),
+                       ("helaman", (5, 14), "to teach the word of God", "between: a clause"),
+                       ("2nephi", (9, 4), "to know of things", "between: an aside"),
+                       ("2nephi", (23, 9), "to lay the land desolate", "between: a predicate"))
+    # Must-not, no site: a to-phrase opened by another subordinator - "as if to go into the land of Melek" (Alma 45:18, R7's
+    # own "as if" aside)
+    nosite_pt = (("alma", (45, 18), "as if to go"),)
+    # atu-method's ruling (2026-12-16), its readings:
+    # must-find, an inverted subject does not come between - it is the clause's own core argument (Jacob 5:21 "How comest
+    # thou hither / to plant this tree"): the seam is barred on, weighed off (the layout already joins it off: the bar is
+    # what the switch adds, so the test is on the seam and the tree)
+    inv_pt = (("jacob", (5, 21), "to plant this tree"),)
+    # must-not, no break inside a coordinated to-phrase of purpose (w259 joins the whole coordination to its verb; 4 Ne 1:12
+    # "both to pray / and to hear" is held): Mosiah 20:2 "gathered together to sing / and to dance" - (book, (ch, v), the
+    # first member's words, the later member's words)
+    coord_pt = (("mosiah", (20, 2), "to sing", "and to dance"), ("alma", (4, 17), "to judge", "and to govern the people"))
+    # must-not, the coordinated member FW-WT-PAIR does not join keeps its seam (atu-method's lens verdict, 90eca23, gates sec.
+    # 102): m107 - each member carries its own complement, two "to"s (w141 (a) exempts one "to" only): Alma 51:21 "to humble
+    # themselves like unto their brethren, / and to fight valiantly for their freedom", Alma 38:13 "to be heard of men, / and
+    # to be praised for their wisdom"; a "but" corrective (w157 (b), first-mention not … but keeps its typing): Hel 5:10 "not
+    # come to redeem them in their sins, / but to redeem them from their sins" - (book, (ch, v), first member, later member)
+    coord_not_pt = (("alma", (51, 21), "to humble themselves", "and to fight valiantly"),
+                    ("alma", (38, 13), "to be heard", "and to be praised"),
+                    ("helaman", (5, 10), "to redeem them in", "but to redeem them from"))
+    # must-not (planted), a negated to-infinitive after a participle clause reads as result, not purpose (Alma 11:45 "their
+    # spirits uniting with their bodies, never to be divided", an overrides.json verse and the corpus's only instance): Alma
+    # 6:5 "assembling themselves together to hear the word of God" is a joined site; planted "assembling themselves never to
+    # hear", the adverb before "to" made "never" and hung on the infinitive, it is no site - (book, (ch, v), the to-phrase,
+    # the adverb planted)
+    result_pt = (("alma", (6, 5), "to hear the word", "together"),)
+    # the shipped calibrations flipped under the switch: the tree reads each as a joined site (Omni 1:2, pending Stan's
+    # confirmation; Mosiah 18:32). Mosiah 2:9 is not read here: Mosiah 2 is a frozen gold chapter, which calibration may not
+    # use (atu-method 90eca23); its older SEAM_W135_BELOW_BOUND / SEAM_A21_NEG_SCOPE rows stay flipped until re-hosted
+    flipped_pt = (("omni", (1, 2), "to preserve my people"), ("mosiah", (18, 32), "to hear the word"))
+
+    def why_(bk, cv, ph, on):
+        # score()'s reasons at the seam before the words ph, the verse read as one line, the switch as given
+        globals()["PURPOSE_TO_JOIN"] = on
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        try:
+            l_, s_ = get(bk, cv)
+            j_ = " ".join(l_)
+            v_ = Verse([j_], s_)
+            o_ = len(al(j_[:j_.index(ph)]))
+            r_ = [score(v_, 0, o, len(al(j_)), ty, s0, i0) for o, ty, s0, i0 in v_.cands if o == o_]
+            assert r_, f"calibration: {who} - {key_(bk, cv)}: no seam before '{ph}'"
+            return r_
+        finally:
+            globals()["PURPOSE_TO_JOIN"] = on0
+
+    # the review routing (purpose-to-review.txt, atu-method's hand-check c6f16c0): must-find, a listed site goes to engine
+    # review, not to the w259 join - Alma 31:10 (listed until its lever-2 repair, advcl -> acl on "performances", lands) "Neither would they observe the
+    # performances of the church, / to continue in prayer" (the lenses' verdict, atu-method 90eca23: it keeps its published
+    # lines): the tree reads a joined site and the routing; the seam is weighed as off (no w259 bar), the layout the same off
+    # and on in both bands, and the verse listed for review in the read-aloud band (review-held.txt), where the engine weighs
+    # the seam. A site the layout never weighs (a line short enough to stand) is listed nowhere: nothing is decided there.
+    # (book, (ch, v), the to-phrase)
+    review_pt = (("alma", (31, 10), "to continue in prayer"),)
+    # must-not, w259's own anchor (framework l.292: "w259's own example (a man brought before him / to be judged) shows that
+    # a plain phrase between the verb and the to phrase is not something that comes between"). Its verse, Alma 1:2 ("a man
+    # brought before him / to be judged"), is on final-pins.json, so its shape - a verb, its oblique, the to-phrase - is
+    # hosted on Alma 31:11 "went into the land / to preach the word": not routed, joined on the tree, the seam barred by w259
+    # on and not off, no review listing. Hel 1:28 (finds_pt) is asserted not routed too (an object, then an oblique and an adverb)
+    anchor_pt = (("alma", (31, 11), "to preach the word"),)
+
+    def lay(bk, cv, band, on):
+        globals()["PURPOSE_TO_JOIN"] = on
+        PURPOSE_TO_JOIN_LOG.clear()
+        PURPOSE_TO_REVIEW.clear()
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        try:
+            l_, s_ = get(bk, cv)
+            return [x.strip() for x in simulate(list(l_), s_, band)[0]], {r for r in PURPOSE_TO_JOIN_LOG if r[0] == key_(bk, cv)}
+        finally:
+            globals()["PURPOSE_TO_JOIN"] = on0
+
+    def site_of(sents, ph, plant=None):
+        # purpose_to_site at the seam before the words ph (the infinitive: the head of their "to" mark), read on the tree;
+        # plant(t, by) edits a copy of the sentence first, and the tree is read again after it
+        w_ = ph.split()
+        for s in sents:
+            by, kids, span = sp._tree(s)
+            ws = [k for k in sorted(by) if by[k].upos != "PUNCT"]
+            for n, k in enumerate(ws):
+                if [by[x].form for x in ws[n:n + len(w_)]] == w_:
+                    if plant is not None:
+                        s = copy.deepcopy(s)
+                        by, kids, span = sp._tree(s)
+                    to_ = next(x for x in ws[n:n + len(w_)] if (by[x].form or "").lower() == "to"
+                               and (by[x].deprel or "") == "mark")
+                    t = by[int(by[to_].head)]
+                    if plant is not None:
+                        plant(t, by)
+                        by, kids, span = sp._tree(s)
+                        t = by[int(t.id)]
+                    gov = by.get(int(t.head)) if t.head else None
+                    # the seam at the opening of the to-phrase's own words (a planted adverb before its "to" opens it)
+                    i_ = min(j for j in _sub_ids(int(t.id), kids) if j in by and by[j].upos != "PUNCT")
+                    return purpose_to_site(t, (t.deprel or "").split(":")[0], gov, by, kids, i_)
+        raise AssertionError(f"calibration: {who} - no words '{ph}' in the parse")
+    try:
+        for bk, cv, ph in finds_pt:
+            live = False
+            for band in BANDS:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows = lay(bk, cv, band, True)
+                live |= opens_(off_, ph)
+                assert not opens_(on_, ph) and any(r[3] == "joined" for r in rows), \
+                    f"calibration: {who} must-find - {key_(bk, cv)} ({band}): '{ph}' stays with its verb, a 'joined' row " \
+                    f"({on_}; {sorted(rows)})"
+            assert live, f"calibration: {who} - {key_(bk, cv)}: no line opens on '{ph}' with the switch off - the test is not live"
+        for bk, cv, ph, row in nots_pt:
+            for band in BANDS:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows = lay(bk, cv, band, True)
+                # w259 does not reach it: the same layout off and on, and the row reads what comes between
+                assert on_ == off_ and any(r[3].startswith(row) for r in rows), \
+                    f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the same off and on, the row '{row}' " \
+                    f"({off_} / {on_}; {sorted(rows)})"
+                if band == "oral":
+                    assert opens_(on_, ph), f"calibration: {who} must-not - {key_(bk, cv)} (oral): '{ph}' keeps its own line ({on_})"
+        for bk, cv, ph in nosite_pt:
+            for band in BANDS:
+                off_, _r = lay(bk, cv, band, False)
+                on_, rows = lay(bk, cv, band, True)
+                assert on_ == off_ and not rows, \
+                    f"calibration: {who} must-not - {key_(bk, cv)} ({band}): '{ph}' is no site ({off_} / {on_}; {sorted(rows)})"
+        # on the tree
+        for bk, cv, ph in finds_pt:
+            got = site_of(get(bk, cv)[1], ph)
+            assert got and got[0], f"calibration: {who} - {key_(bk, cv)}: the tree reads '{ph}' as a joined site ({got})"
+            # planted: the infinitive read as a noun ("to" + the noun, Mormon 4:1's "to battle") is no site
+            got = site_of(get(bk, cv)[1], ph, plant=lambda t, by: setattr(t, "upos", "NOUN"))
+            assert got is None, f"calibration: {who} must-not (planted) - {key_(bk, cv)}: '{ph}' read as to + a noun is no site ({got})"
+        for bk, cv, ph, row in nots_pt:
+            got = site_of(get(bk, cv)[1], ph)
+            assert got and not got[0] and got[1].startswith(row), \
+                f"calibration: {who} - {key_(bk, cv)}: the tree reads '{ph}' as '{row}' ({got})"
+        # the inverted subject (must-find): the tree reads a joined site; the seam is barred by w259 on, not off; the
+        # layout keeps the to-phrase with its verb on, in both bands
+        for bk, cv, ph in inv_pt:
+            got = site_of(get(bk, cv)[1], ph)
+            assert got and got[0], f"calibration: {who} must-find - {key_(bk, cv)}: an inverted subject does not come between ({got})"
+            on_ = why_(bk, cv, ph, True)
+            off_ = why_(bk, cv, ph, False)
+            assert all(x[0] is None and any("SEAM_PURPOSE_TO_JOIN" in w for w in x[2]) for x in on_) \
+                and all(x[0] is not None for x in off_), \
+                f"calibration: {who} must-find - {key_(bk, cv)}: '/ {ph}' barred on, weighed off ({on_} / {off_})"
+            for band in BANDS:
+                lo_, rows = lay(bk, cv, band, True)
+                assert not opens_(lo_, ph) and any(r[3] == "joined" for r in rows), \
+                    f"calibration: {who} must-find - {key_(bk, cv)} ({band}): '{ph}' stays with its verb ({lo_}; {sorted(rows)})"
+        # the coordinated to-phrase (must-not): no break inside it on - the later member's seam is barred by w259 on and
+        # not off, the tree reads it a member of a joined site, and no line opens on it in either band
+        for bk, cv, ph1, ph2 in coord_pt:
+            got = site_of(get(bk, cv)[1], ph1)
+            assert got and got[0], f"calibration: {who} - {key_(bk, cv)}: '{ph1}' is a joined site ({got})"
+            on_ = why_(bk, cv, ph2, True)
+            off_ = why_(bk, cv, ph2, False)
+            assert all(x[0] is None and any("a coordinated to-phrase of purpose stays whole" in w for w in x[2]) for x in on_) \
+                and not any(any("SEAM_PURPOSE_TO_JOIN" in w for w in x[2]) for x in off_), \
+                f"calibration: {who} must-not - {key_(bk, cv)}: '/ {ph2}' barred inside the coordinated to-phrase on, " \
+                f"not by w259 off ({on_} / {off_})"
+            for band in BANDS:
+                lo_, rows = lay(bk, cv, band, True)
+                assert not opens_(lo_, ph2) and not opens_(lo_, ph1), \
+                    f"calibration: {who} must-not - {key_(bk, cv)} ({band}): no break inside '{ph1} {ph2}' ({lo_})"
+
+        def member_of(sents, ph):
+            # purpose_to_member at the seam before the later member's words ph (its head: the head of their "to" mark)
+            w_ = ph.split()
+            for s in sents:
+                by, kids, span = sp._tree(s)
+                ws = [k for k in sorted(by) if by[k].upos != "PUNCT"]
+                for n, k in enumerate(ws):
+                    if [by[x].form for x in ws[n:n + len(w_)]] == w_:
+                        to_ = next(x for x in ws[n:n + len(w_)] if (by[x].form or "").lower() == "to"
+                                   and (by[x].deprel or "") == "mark")
+                        t = by[int(by[to_].head)]
+                        gov = by.get(int(t.head)) if t.head else None
+                        i_ = min(j for j in _sub_ids(int(t.id), kids) if j in by and by[j].upos != "PUNCT")
+                        return purpose_to_member(t, (t.deprel or "").split(":")[0], gov, by, kids, i_)
+            raise AssertionError(f"calibration: {who} - no words '{ph}' in the parse")
+        for bk, cv, ph1, ph2 in coord_pt:
+            assert member_of(get(bk, cv)[1], ph2), f"calibration: {who} - {key_(bk, cv)}: '{ph2}' a member FW-WT-PAIR joins"
+        # the coordinated member FW-WT-PAIR does not join (must-not): the first member a joined site, the later one no bar
+        # (the tree and the seam), and the same layout off and on in both bands, the member keeping its line read aloud
+        for bk, cv, ph1, ph2 in coord_not_pt:
+            got = site_of(get(bk, cv)[1], ph1)
+            assert got and got[0], f"calibration: {who} - {key_(bk, cv)}: '{ph1}' is a joined site ({got})"
+            assert not member_of(get(bk, cv)[1], ph2), \
+                f"calibration: {who} must-not - {key_(bk, cv)}: '{ph2}' is no member FW-WT-PAIR joins (m107 / a but corrective)"
+            on_ = why_(bk, cv, ph2, True)
+            assert not any(any("coordinated to-phrase" in w for w in x[2]) for x in on_), \
+                f"calibration: {who} must-not - {key_(bk, cv)}: '/ {ph2}' not barred as a coordinated member ({on_})"
+            for band in BANDS:
+                off_, _r = lay(bk, cv, band, False)
+                on_l, _r = lay(bk, cv, band, True)
+                assert on_l == off_ and (band != "oral" or opens_(on_l, ph2)), \
+                    f"calibration: {who} must-not - {key_(bk, cv)} ({band}): the same off and on, '{ph2}' keeping its line " \
+                    f"in the read-aloud band ({off_} / {on_l})"
+
+        # the result infinitive (must-not, planted): a joined site as it stands; "never" planted before its "to", after a
+        # participle clause, it is no site
+        def plant_never(adv):
+            def p_(t, by):
+                a_ = next(x for x in by.values() if (x.form or "") == adv and int(x.id) < min(
+                    k for k in by if (by[k].form or "").lower() == "to" and int(by[k].head or 0) == int(t.id)))
+                a_.form, a_.lemma, a_.upos, a_.deprel, a_.head = "never", "never", "ADV", "advmod", t.id
+            return p_
+        for bk, cv, ph, adv in result_pt:
+            got = site_of(get(bk, cv)[1], ph)
+            assert got and got[0], f"calibration: {who} - {key_(bk, cv)}: '{ph}' is a joined site as it stands ({got})"
+            got = site_of(get(bk, cv)[1], ph, plant=plant_never(adv))
+            assert got is None, \
+                f"calibration: {who} must-not (planted) - {key_(bk, cv)}: '{adv}' made 'never' before '{ph}', after a " \
+                f"participle clause, reads as result - no site ({got})"
+        # the flipped shipped calibrations: the tree reads each as a joined site, not routed to review
+        for bk, cv, ph in flipped_pt:
+            got = site_of(get(bk, cv)[1], ph)
+            assert got and got[0], f"calibration: {who} - {key_(bk, cv)} (a flipped SEAM_W135 row): '{ph}' a joined site ({got})"
+
+        # the review routing
+        def routed_of(bk, cv, ph):
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+            w_ = ph.split()
+            for s in get(bk, cv)[1]:
+                by, kids, span = sp._tree(s)
+                ws = [k for k in sorted(by) if by[k].upos != "PUNCT"]
+                for n, k in enumerate(ws):
+                    if [by[x].form for x in ws[n:n + len(w_)]] == w_:
+                        to_ = next(x for x in ws[n:n + len(w_)] if (by[x].form or "").lower() == "to"
+                                   and (by[x].deprel or "") == "mark")
+                        t = by[int(by[to_].head)]
+                        gov = by.get(int(t.head)) if t.head else None
+                        i_ = min(j for j in _sub_ids(int(t.id), kids) if j in by and by[j].upos != "PUNCT")
+                        return purpose_to_review(t, gov, by, kids, i_)
+            raise AssertionError(f"calibration: {who} - no words '{ph}' in the parse")
+        # the list's integrity: every row of purpose-to-review.txt names a joined purpose site the structural routing it
+        # replaced reads (_pt_after_object) - a row whose site the parse no longer reads so (a lever-2 repair landed) has
+        # reached its exit, and the calibration refuses until the row is deleted
+        for ref_, verb_, inf_ in sorted(PT_REVIEW_LISTED):
+            bk_, cv_ = ref_.rsplit(" ", 1)
+            c_, v_ = (int(x) for x in cv_.split(":"))
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = ref_
+            hit_ = 0
+            for s in get(bk_, (c_, v_))[1]:
+                by, kids, span = sp._tree(s)
+                for k in sorted(by):
+                    t = by[k]
+                    gov = by.get(int(t.head)) if t.head and int(t.head) != 0 else None
+                    if gov is None or (t.form or "").lower() != inf_ or (gov.form or "").lower() != verb_:
+                        continue
+                    i_ = min(j for j in _sub_ids(k, kids) if j in by and by[j].upos != "PUNCT")
+                    st_ = purpose_to_site(t, (t.deprel or "").split(":")[0], gov, by, kids, i_)
+                    if st_ is not None and st_[0] and _pt_after_object(t, gov, by, kids, i_):
+                        hit_ += 1
+            assert hit_ == 1, \
+                f"calibration: {who} - purpose-to-review.txt's row {ref_} | {verb_} | {inf_} names {hit_} purpose sites " \
+                f"directly after the verb's object, not one: its exit has come (delete the row) or the row is wrong"
+        for bk, cv, ph in flipped_pt:
+            assert not routed_of(bk, cv, ph), \
+                f"calibration: {who} - {key_(bk, cv)} (a flipped SEAM_W135 row): '{ph}' is not routed to review"
+        for bk, cv, ph in review_pt:
+            got = site_of(get(bk, cv)[1], ph)
+            assert got and got[0] and routed_of(bk, cv, ph), \
+                f"calibration: {who} must-find (review) - {key_(bk, cv)}: '{ph}' a joined site routed to review ({got})"
+            on_, off_ = why_(bk, cv, ph, True), why_(bk, cv, ph, False)
+            assert [x[0] for x in on_] == [x[0] for x in off_] and not any(
+                    any("SEAM_PURPOSE_TO_JOIN" in w for w in x[2]) for x in on_), \
+                f"calibration: {who} must-find (review) - {key_(bk, cv)}: '/ {ph}' weighed as off, no w259 bar ({on_} / {off_})"
+            for band in BANDS:
+                off_l, _r = lay(bk, cv, band, False)
+                on_l, rows = lay(bk, cv, band, True)
+                listed_ = (key_(bk, cv), band) in PURPOSE_TO_REVIEW
+                assert on_l == off_l and (band != "oral" or (listed_ and any(r[3].startswith("review") for r in rows))), \
+                    f"calibration: {who} must-find (review) - {key_(bk, cv)} ({band}): the same off and on, listed for " \
+                    f"review ({off_l} / {on_l}; listed {listed_}; {sorted(rows)})"
+        for bk, cv, ph in anchor_pt + finds_pt:
+            got = site_of(get(bk, cv)[1], ph)
+            assert got and got[0] and not routed_of(bk, cv, ph), \
+                f"calibration: {who} must-not (review) - {key_(bk, cv)}: '{ph}' joins, not routed ({got})"
+            for band in BANDS:
+                _l, rows = lay(bk, cv, band, True)
+                assert (key_(bk, cv), band) not in PURPOSE_TO_REVIEW and not any(r[3].startswith("review") for r in rows), \
+                    f"calibration: {who} must-not (review) - {key_(bk, cv)} ({band}): no review listing ({sorted(rows)})"
+        for bk, cv, ph in anchor_pt:
+            on_, off_ = why_(bk, cv, ph, True), why_(bk, cv, ph, False)
+            # (off, the shipped engine holds it as w47's [undecided] infinitive after a noun, not by w259)
+            assert all(x[0] is None and any("SEAM_PURPOSE_TO_JOIN" in w for w in x[2]) for x in on_) \
+                and not any(any("SEAM_PURPOSE_TO_JOIN" in w for w in x[2]) for x in off_), \
+                f"calibration: {who} - w259's anchor {key_(bk, cv)}: '/ {ph}' barred by w259 on, not off ({on_} / {off_})"
+    finally:
+        globals()["PURPOSE_TO_JOIN"] = on0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+    PURPOSE_TO_JOIN_LOG.clear()
+    print(f"calibration: {who} passed - must-find, the to-phrase stays with its verb (both bands): "
+          f"{', '.join(key_(b, c) for b, c, _p in finds_pt)}; must-not, something comes between (the same off and "
+          f"on): {', '.join(key_(b, c) for b, c, _p, _r in nots_pt)}; no site: "
+          f"{', '.join(key_(b, c) for b, c, _p in nosite_pt)}, and a planted to + a noun; must-find, an inverted subject "
+          f"does not come between: {', '.join(key_(b, c) for b, c, _p in inv_pt)}; must-not, no break inside a "
+          f"coordinated to-phrase FW-WT-PAIR joins: {', '.join(key_(b, c) for b, c, _p, _q in coord_pt)}; must-not, a "
+          f"member FW-WT-PAIR does not join keeps its seam (m107, a but corrective): "
+          f"{', '.join(key_(b, c) for b, c, _p, _q in coord_not_pt)}; must-not (planted), a negated "
+          f"to-infinitive after a participle clause is no site: {', '.join(key_(b, c) for b, c, _p, _q in result_pt)}; "
+          f"the flipped SEAM_W135 rows read joined on the tree, not routed: {', '.join(key_(b, c) for b, c, _p in flipped_pt)}; "
+          f"every purpose-to-review.txt row ({len(PT_REVIEW_LISTED)}) a site directly after the verb's object; must-find (review), a listed site - no w259 bar, the same off and on, listed for review: "
+          f"{', '.join(key_(b, c) for b, c, _p in review_pt)}; must-not (review), joined and not listed: "
+          f"{', '.join(key_(b, c) for b, c, _p in anchor_pt + finds_pt)} (w259's anchor shape barred by w259 on, not off)")
+
+
 def calibrate_w321(get):
     """m23 for SEAM_W321 (w321 (b) as a88 narrowed it: a thought verb's content clause takes the break before 'that' when it
     opens with a fronted adverbial clause, the verb carries a dependent of its own before 'that', and the joined line passes
@@ -28241,6 +28841,38 @@ def calibrate_w135_below(get):
     Must-nots (W135_BELOW_NOTS), both bands: the same layout off and on, and no row. Refuses on any failure."""
     who = "SEAM_W135_BELOW_BOUND"
     bk, cv = "mosiah", (2, 9)
+    if PURPOSE_TO_JOIN:
+        # flipped under SEAM_PURPOSE_TO_JOIN (atu-method's ruling, 2026-12-16): "commanded you to come up hither / to trifle
+        # with the words" is a to-phrase of purpose with the verb's own phrase between (an adverb), so w259 joins it at any
+        # length - the seam is barred with the switch off and on, and no layout opens on it; "but that you should hearken
+        # unto me" (a clause of its own, with its own subject) is no member of the to-phrase and keeps its line. The tree's
+        # reading is asserted in calibrate_purpose_to_join; the must-nots run as before
+        # owed: re-host off frozen gold (ledger CALIBRATION_ON_FROZEN_GOLD)
+        try:
+            for below_ in (False, True):
+                w_ = _w135n_why(get, bk, cv, "to trifle", below_, False)
+                assert any("SEAM_PURPOSE_TO_JOIN" in w for w in w_) and "JD_PURPOSE_INF" not in w_, \
+                    f"calibration: {who} + SEAM_PURPOSE_TO_JOIN - Mosiah 2:9 '/ to trifle' barred by w259 (below {below_}: {w_})"
+            for band in BANDS:
+                for below_, neg_ in ((False, False), (True, False), (True, True)):
+                    out_, _r, _n = _w135n_lay(get, bk, cv, band, below_, neg_)
+                    assert not any(x.startswith("to trifle") for x in out_) \
+                        and any("come up hither to trifle with the words" in x for x in out_) \
+                        and any(x.startswith(_M2_9_BUT) for x in out_), \
+                        f"calibration: {who} + SEAM_PURPOSE_TO_JOIN - Mosiah 2:9 ({band}, below {below_}, neg {neg_}) " \
+                        f"'… hither to trifle …' joined, '/ but that' kept ({out_})"
+                for bk_, cv_ in W135_BELOW_NOTS:
+                    a_, ra_, _n = _w135n_lay(get, bk_, cv_, band, False, False)
+                    b_, rb_, _n = _w135n_lay(get, bk_, cv_, band, True, False)
+                    assert a_ == b_ and not rb_, \
+                        f"calibration: {who} must-not - {bk_} {cv_} ({band}) the same off and on, no row ({a_} / {b_}; {sorted(rb_)})"
+        finally:
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        print(f"calibration: {who} passed under SEAM_PURPOSE_TO_JOIN - Mosiah 2:9 '/ to trifle' barred by w259 (switch off "
+              "and on), '… hither to trifle with the words' joined and '/ but that you should hearken unto me,' kept in both "
+              "bands; must-not, both bands, the same off and on with no row: Alma 17:8, 17:12, 30:19, 43:47, 3 Ne 1:22, 6:26, "
+              "1 Ne 2:11, Mosiah 18:10, Hel 9:10, Mosiah 18:25, Mormon 8:14")
+        return
     try:
         assert not any("JD_PURPOSE_INF" in w for w in _w135n_why(get, bk, cv, "to trifle", False, False)), \
             f"calibration: {who} - Mosiah 2:9 '/ to trifle' carries no purpose join-default with the switch off (live)"
@@ -28320,7 +28952,14 @@ def calibrate_a21_neg_scope(get):
                 assert a_ == b_ and (_hand_set(bk, cv) or a_ == _v5_verse(bk, cv)) and not any(x.startswith(before) for x in b_), \
                     f"calibration: {who} must-not-split - {bk} {cv} ({band}) keeps '{before}' joined, = v5 ({b_})"
         w_ = _w135n_why(get, "mosiah", (2, 9), "to trifle", True, True)
-        assert A21_NEG_TAG in w_, f"calibration: {who} + SEAM_W135_BELOW_BOUND - Mosiah 2:9 '/ to trifle' tagged ({w_})"
+        if PURPOSE_TO_JOIN:
+            # flipped under SEAM_PURPOSE_TO_JOIN (atu-method's ruling, 2026-12-16): w259 bars '/ to trifle' (the to-phrase of
+            # purpose with the verb's own phrase between), so the seam carries no weight for a21 to tag - a bar, not a weight
+            # owed: re-host off frozen gold (ledger CALIBRATION_ON_FROZEN_GOLD)
+            assert any("SEAM_PURPOSE_TO_JOIN" in w for w in w_) and A21_NEG_TAG not in w_, \
+                f"calibration: {who} + SEAM_W135_BELOW_BOUND + SEAM_PURPOSE_TO_JOIN - Mosiah 2:9 '/ to trifle' barred by w259 ({w_})"
+        else:
+            assert A21_NEG_TAG in w_, f"calibration: {who} + SEAM_W135_BELOW_BOUND - Mosiah 2:9 '/ to trifle' tagged ({w_})"
         assert A21_NEG_TAG not in _w135n_why(get, "mosiah", (2, 9), "to trifle", False, True), \
             f"calibration: {who} alone - Mosiah 2:9 '/ to trifle' has no a21 site to tag"
         for band in BANDS:
@@ -28348,8 +28987,9 @@ def calibrate_a21_neg_scope(get):
     finally:
         globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
     print(f"calibration: {who} passed - must-find, tagged on, untagged off, one line = v5 in both bands: Ether 1:34 '/ that we "
-          "may not understand', Alma 33:21 '/ that ye might perish'; Mosiah 2:9 unchanged alone, '/ to trifle' tagged with "
-          "SEAM_W135_BELOW_BOUND; must-not, no tag: Mosiah 2:9 '/ that ye may hear' (the 'but' corrective outside the "
+          "may not understand', Alma 33:21 '/ that ye might perish'; Mosiah 2:9 unchanged alone, '/ to trifle' "
+          + ("barred by w259 (SEAM_PURPOSE_TO_JOIN), no weight to tag" if PURPOSE_TO_JOIN else "tagged with SEAM_W135_BELOW_BOUND")
+          + "; must-not, no tag: Mosiah 2:9 '/ that ye may hear' (the 'but' corrective outside the "
           "negation), Ether 1:34 '/ that he will not confound', Mosiah 18:10 '/ that he may pour out', 3 Ne 13:2 '/ that they "
           "may have glory' and 13:5 '/ that they may be seen' (a clause of its own between purpose and negator); ruled "
           "must-not (atu-method 2026-12-09), untagged and the same off and on in both bands: 2 Ne 4:32 (negative question), "
@@ -28996,7 +29636,7 @@ def main():
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W146_REMNANT_SKIP, W143_LOG, W143_W159,
                  W190_ATTRIB_LOG, W176_LOG, PAIR_UNDER_SPLIT_LOG,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW):
         log_.clear()
     W339_LOG.clear()      # SEAM_W339: rows a calibration's layout left are not the run's
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
@@ -29115,7 +29755,7 @@ def main():
     (out_dir / "review-held.txt").write_text("".join(f"{v}\n" for v in sorted(
         {v for v, b in (x for x in W102_REVIEW | W108B_REVIEW | OUTER_REVIEW | {(r[0], r[1]) for r in FRAME_WHETHER}
                         | {(r[0], r[1]) for r in FRAME_TRAIL}
-                        | W142_REVIEW | BAR_ADDRESS_REVIEW | W124_REVIEW | W341_REVIEW if x[0]) if b == "oral"}
+                        | W142_REVIEW | BAR_ADDRESS_REVIEW | W124_REVIEW | W341_REVIEW | PURPOSE_TO_REVIEW if x[0]) if b == "oral"}
         | {v for v, b in NOUN_APPOS_REVIEW if v})), encoding="utf-8")
     # SEAM_NOUN_APPOS's run report (7e88bf1; lost from main's hand-merge at e2450be, restored): every site by kind, and the
     # verses its review holds
@@ -29262,6 +29902,8 @@ def main():
                                     (W322, W322_LOG, "w322.txt", "SEAM_W322: sites"),
                                     (W338, W338_LOG, "w338.txt", "SEAM_W338: an existential's extension kept with its noun"),
                                     (W338, W338_PAST, "w338-past.txt", "SEAM_W338: past the outer bound, left"),
+                                    (PURPOSE_TO_JOIN, PURPOSE_TO_JOIN_LOG, "purpose-to-join.txt",
+                                     "SEAM_PURPOSE_TO_JOIN: purpose to-phrase seams (joined | between)"),
                                     (W319, W319_LOG, "w319.txt", "SEAM_W319: withdrawn frames, the seam break"),
                                     (W319, W329_LOG, "w329.txt", "SEAM_W319 (w329 (c2)): graded frames")):
         if on_:

@@ -691,6 +691,12 @@ A better tree makes the rules see more; it does not make the lines right by itse
    "besides sixty of the sons …" are obl of "received" (now inside the object noun phrase), so the 40-word line has no seam.
 7. **Unlicensed input breaks (UNLICENSED_INPUT_BREAK)** - triage of the 442 (`2-evidence/unlicensed-break-sweep-2026-12-04.md`)
    into speech / quote frames, "even unto X" (S-h), parse faults hiding a clause seam, the correlative family, residue.
+8. **A to-infinitive after the verb's object, read as advcl (one lever-2 batch; atu-method c6f16c0, gates sec. 103,
+   2026-12-16)** - the purpose-to hand-check found three misattachments among the 65 sites in this position (about 95% of
+   the parse's advcl readings here hold): Alma 31:10 "continue" advcl -> acl on "performances"; 2 Ne 5:21 "come" advcl ->
+   xcomp of "cause"; Mosiah 1:4 "taught" advcl -> xcomp of "remembered". Two line-blind readers per case into v0-cache.
+   All three are rows of `5-machinery/scripts/purpose-to-review.txt` until the repairs land; the calibration then
+   refuses each stale row, and deleting it is the exit.
 
 ## From atu-method's 2026-12-04 lens verdicts (queue order is atu-method's)
 
