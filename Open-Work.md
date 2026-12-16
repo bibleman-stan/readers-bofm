@@ -71,7 +71,7 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   reviews/horde-2026-12-16/trailing-pp-sweep/; atu-method 2026-12-16). 3 Ne 5:10 is on a switch-gate hold (the note
   here said "no hold"; it was wrong). The class is the 55 breaks before the trailing phrase only. The 43 breaks inside
   it belong to the pair / series seam (FW-WT-PAIR, w48, w223) or to w53. Trailing "according to" phrases are w212b's
-  (w287 / w296 (a)). SEAM_W130 (seam_sim ~l.4818) already carries the w148 (a) test, so no second switch: when W130
+  (w296 (a), which replaced w287's terms). SEAM_W130 (seam_sim ~l.4818) already carries the w148 (a) test, so no second switch: when W130
   is built (build-order item 2), its fresh reach covers these rows, and the 7 free ones (1 Ne 19:8, 2 Ne 10:1,
   Jacob 2:23, Omni 1:22, Alma 56:10, Mormon 1:3, Ether 3:18) go to atu-method with W130's lens pass. Check Alma 56:10's
   parenthesis attachment first (a parse question). Add 3 Ne 28:31 to _w130_phrase as a must-find: a case-marked -ing

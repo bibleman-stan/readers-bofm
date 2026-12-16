@@ -36,7 +36,11 @@ after the chapter's last import triggers a retest update: the same version on th
 new freeze needed. The reopen to Stan of a disagreeing retest (w317 (1)) is the page's, not this import's. No retest score
 record exists yet (the self-kappa is computed on the page): each read of a done draw's marks is logged privately with its
 time (backend/gold-retest-reads.json), so a later score can be shown to predate any publish; a score record, once a scorer
-writes one, is to be required here first. Exposed draws (w323) take the same path.
+writes one, is to be required here first. Exposed draws (w323) take the same path: every pending draw is held, exposed or
+not. Exposure is per draw, not per verse (w323 audit, atu-nlp-wiki 8adb829): an exposure entry covers the draw version it
+names (an entry with no version covers every draw of its ref), and a later draw of the same verse made at a refreeze is
+blind again and counts. Nothing here drops exposed draws from any score: no score record exists yet (the self-kappa is
+computed on the page). A scorer that drops them must match on ref AND version.
 Reads of the state: S.split, S.sections[ch]'s file / sha256 / version / pass, S.retest[].ref / done / closedBy / version /
 t, and S.retest[].marks of a DONE draw only (w318; retest_lines) - never .orig, never a not-done draw's marks, never
 S.verses.
