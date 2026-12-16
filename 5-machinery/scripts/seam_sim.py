@@ -16876,7 +16876,7 @@ def _calibrate_new(get):
     with contextlib.redirect_stderr(io.StringIO()):
         calibrate_liken(g.parse_book)
         calibrate_cross(g.parse_book)   # BOFM-R-CROSS: true crossing re-hung, 3 Ne 5:20 parallel-mark shape kept
-        calibrate_fthat(g.parse_book)   # BOFM-R-FTHAT (default off): formula "that" to the main clause; checked either way
+        calibrate_fthat(g.parse_book)   # BOFM-R-FTHAT (folded into the cache 2026-12-16, a94): formula "that" to the main clause
         calibrate_cleft(g.parse_book)   # BOFM-R-CLEFT (folded into the cache 2026-12-15): PP-focus cleft clause advcl:relcl
         calibrate_pass(g.parse_book)    # BOFM-R-PASS (folded into the cache 2026-12-15): "it came to pass" + no-that clause -> ccomp of pass
     # SEAM_W121 (w121 (b)): a speech frame's content is weighed under a heavy join-default; a cognition frame stays barred
