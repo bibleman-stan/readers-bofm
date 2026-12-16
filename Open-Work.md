@@ -83,32 +83,37 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
   starts its own line ("--and this remnant of whom I speak is the seed of thy father--"). The build must tell a
   closing dash from an opening one (pairing within the verse), with a must-find (1 Ne 21:5) and a must-not (an
   opening dash at a line start), plus a reach. 1 Ne 21:5 stays on ud-fold-held until this ships.
-- **w341: CLEAR TO BUILD, default-off** (Stan at the wiki 2026-12-16T02:40:23Z; audited atu-nlp-wiki 834525b; canon
-  atu-method 4a75cf6, after the SVOA place bullet). Stan's caveat: a very strong join weight, NOT an FW-BAR-COMP bar
-  ("like everything, we should speak in terms of very strong, not absolute"). Engine join weight only: no UD, no lever 2.
-  - Scope: write / engrave / grave, every form, active and passive, and the surface written on after the verb (upon /
-    on / in / into + plates, palms, stone, book; figurative surfaces such as hearts included).
-  - Not reached: language, manner, instrument, recipient and purpose phrases; the nouns engravings / writings; a place
-    phrase that comes first or sits in a relative.
-  - Exception: a piece between verb and phrase (interjection, aside, address), set off as w294 (b) does. Every other
-    case goes to review, never to length alone; past the bound, review.
-  - To the review list, not the join: 2 Ne 26:17, Omni 1:9 (shared phrases), Mormon 8:5, 1 Ne 6:1, Mosiah 28:19 (in
-    this work / account), Omni 1:18, Alma 3:4 (mark).
-  - Calibration: must-joins 1 Ne 21:16 and a non-gold case of my choosing (1 Ne 3:24 is in a gold chapter); must-not
-    joins: the exception, Omni 1:4 (a relative clause between), Mosiah 5:12 ("always" between).
-  - Replaces the three-word-pattern bar for 1 Ne 21:16.
-  - Reach of record by dry publish: about 70 verb sites expected, 3 Ne 5:10 the one that moves. Send the moved verses
-    to atu-method.
-- **w340**: in word-for-word citations too, "that" opens the quote line. With w339, every "that" before a quotation
-  does. w340 moves no line by itself.
-- **w339 + w340 (a): CLEAR TO BUILD** (wiki audit b013e50; canon atu-method 3f27148, {FW-BAR-LINEEND} and the
-  citations bullet; a33's frame-line exception withdrawn). In the Book of Mormon, "that" before a quotation opens the
-  quote line, citations included. Build it default-off, after the current queue: the 14 v5-pregold sites where "that"
-  ends the frame line before a quotation move "that" to open the quote line. The sites: 1 Ne 4:14, 17:14; 2 Ne 1:20,
-  4:4, 5:20; Jarom 1:9; Omni 1:6; Mosiah 4:24; Alma 9:13 x2, 10:21, 43:46, 43:47; Hel 11:14. 1 Ne 4:14 is gold, so
-  judge the engine side only. Out of scope: Alma 12:21 (a paraphrase, held by Stan's pin, a52). Calibration: must-find
-  a non-gold site from the list; must-not a "that" opening an indirect (not quoted) clause. Reach by dry publish, then
-  atu-method's lens. Note: the colon in "that:" is the LDS edition's, not Skousen's; correct any note that says otherwise.
+- **Shipped 2026-12-16** (details in each commit): SEAM_PAIR_UNDER_SPLIT + SEAM_W338 + SEAM_W341 (7159eb4, Alma 24:27
+  only); SEAM_W339 (w339 + w340 (a)) with SEAM_W173 and SEAM_W144 riding along at reach 0, and review-released.json
+  (795398d; 11 pre-gold verses, Omni 1:6 and Alma 43:46 released through it). What these ships left owed:
+  - Alma 43:47 stays on w254-held: with W339 its lines also gain an unlensed break before "to defend themselves" (the
+    purpose-to class). Release it when SEAM_PURPOSE_TO_JOIN ships, or when atu-method lenses those lines.
+  - W339's known latent limits (atu-method, not must-nots): Mosiah 12:11, Alma 5:23, Alma 31:29 read as quotations
+    (reporter named only in an earlier verse); no "that" break, so no line moves. Any layout change that moves one goes
+    to the lens. w340 (a)'s word-for-word citations with no person shift stay unbuilt (no such site breaks today).
+  - 2 Ne 4:4's "that" parsed as a pronoun object: a lever-2 parse item for the UD queue.
+  - SEAM_W256: its one target, Alma 12:9, is switch-gate held. It comes to atu-method in the rebuilt m204 switch-gate
+    batches, with W256 on in that dry publish.
+  - SEAM_W341's expected mover, 3 Ne 5:10, is switch-gate held, which is why W341 moved nothing on the published edition.
+    It goes to the rebuilt m204 switch-gate batches. (The trailing-PP W130 rows list it too.)
+  - review-released.json is also the route for the engine-review holds in m204 (held-lines.json's "engine review
+    (w102 (2))" reason): put those verses in the rebuilt lists; lensed survivors get rows.
+- **SEAM_SUBJ_TITLE: CLEARED TO SHIP** (atu-method, both lenses, 0 rejects; checks on Alma 24:7 and Hel 14:1 clean).
+  Reach 12 verses. Patch: private reviews/horde-2026-12-16/subject-title-cut/subj-title.patch (built on 3b122cf; merge
+  onto HEAD). Its NP bar acts at any length, possessive titles included (FW-SEAM-SC, FW-SIZE-OUTER). 1 Ne 21:26's
+  "thy Savior and thy Redeemer, / the Mighty One of Jacob" is a modified designation, so it belongs to SEAM_W143's
+  w143 (b), not this switch.
+- **SEAM_PURPOSE_TO_JOIN: rulings in, being rebuilt** (atu-method 2026-12-16). Flip SEAM_W135's Omni 1:2 must-find
+  (pending Stan's confirmation, which atu-method asked for) and the Mosiah 18:32 / Mosiah 2:9 weight rows to w259's
+  join. Run the whole calibrate_new with the switch on. Exclude a never/not + to result infinitive after a participle
+  clause (Alma 11:45). An inverted subject does not come between (join). A predicate adjective does (break). A
+  coordinated purpose phrase joins whole and never breaks inside (4 Ne 1:12, FW-WT-PAIR). Then re-run the reach and
+  send it to atu-method.
+- **Rejected: SEAM_OVERRIDE_WHOLE** (atu-method 2026-12-16, {FW-HANDSET}). overrides.json's lines are older lever-3
+  judgments, not Stan's rulings, so today's rules rightly re-split them. Alma 11:45 keeps the engine's line. Not
+  shipped; patch and class table in private reviews/horde-2026-12-16/override-whole/. Low priority: list the
+  overrides.json entries whose every line the engine now changes (the class table has 163 verses it re-splits) and
+  retire them, so v4's input stops carrying stale judgments. The published lines don't change.
 - **m204 (b), the held-verse release campaign** (Stan in atu-method's session: "m204 - spend the tokens, release the
   verses"; atu-method 49bf7f6). Build one release list per hold file (UD-fold file first, then the switch gate): a dry
   publish with that file's holds released, against v5-published. Per verse: ref, hold file, reason, current lines,
@@ -122,7 +127,7 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     case is now w320 (b)'s break, "pending" until the verse releases.
   - Released so far: 68. Release 1 (9195f7b) is the 15 above. Release 2 (bd0b4b8, sw v553, live-checked) is 53:
     ud-fold batches 2-5 plus 2 Ne 4:9 and 2 Ne 1:7, taken off ud-fold, switch-gate and w254. Both had exact diffs.
-    Lensing is paused until the wave 2 fixes ship (PAIR_UNDER_SPLIT, W338, W341, W339, SUBJ_TITLE, PURPOSE_TO_JOIN).
+    Lensing is paused until the wave 2 fixes ship (PAIR_UNDER_SPLIT, W338, W341 and W339 shipped; SUBJ_TITLE and PURPOSE_TO_JOIN to come).
     Then rebuild the lists on the fixed engine and lens what is left.
   - The pilot's rejects, for the build queue, most frequent first: (1) a subject cut at an appositive or title inside
     it ("the Lord thy God / shall", 1 Ne 17:55; 2 Ne 1:17; "I the Lord / am", 2 Ne 6:18; m105 / FW-SEAM-SG-RETIRED);
@@ -130,12 +135,6 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     FW-WT-PAIR / w313 (2)(b)); (3) lists on one line past about 10 words or past the bound (2 Ne 9:26, 5:15; w223 /
     w265); (4) a W319 miss, 2 Ne 10:20 ("seeing that" frame joined at 18 words); (5) singles: 2 Ne 2:19, 1:19, 5:1,
     11:3, 3:22, 2:5; 1 Ne 22:4, 18:20. Classes (1) and (2) go in wave 2, since each raises later batches' pass rate.
-- **SEAM_W339 (w339 + w340 (a)) is built, in atu-method's lens** (agent worktree; private
-  reviews/horde-2026-12-16/w339-w340/). Reach: 9 verses / 10 breaks, all from the list. Owed before the ship: a lone
-  "saying" rejoins the frame line (Jarom 1:9; FW-SHORT / a79), and the detector tightened if the lens over its 46
-  "quotation" verdicts finds false positives. The colon travelling with "that" is accepted. Not built, logged:
-  w340 (a)'s word-for-word citations with no person shift (no KJV check in the engine; no such site breaks after
-  "that" today). 2 Ne 4:4's "that" parsed as a pronoun object is a lever-2 parse item for the UD queue.
 - **w342, w343, w345: CLEARED, after wave 2** (wiki audit atu-nlp-wiki 9baa0df; canon atu-method 8331600). Each one is
   default-off, with a reach, then atu-method's lens.
   1. w345, W212B guard B: a placeholder "it" is marked positively, on five arms: (i) the parse labels it expl;
