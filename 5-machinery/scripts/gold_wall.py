@@ -32,6 +32,14 @@ Rule 4 (content, S5 / T7): no data file outside data/gold/gold.json, the two edi
   (M5 / F6): one sha256 over their names and bytes - hashed, never read for lines - must equal gold_wall_witness.json's;
   a changed, added or removed witness file, or a witness with no pin, is red (rule 4w). Re-pin deliberately, after
   checking what changed: gold_wall.py --pin-witness.
+Rule 4p (a96, Stan 2026-12-15; design-step-provenance v5 A4 (b) / (c), v5.1 C2 / C10): a committed step-provenance record
+  (data/provenance/step-provenance-{oral,silent}.json, written by a real publish) says what the files say. Red: a record
+  marked dry; v4-assembled at the record's build commit not the folder its header hashes; a change that does not fit the
+  set before it; an owner outside provenance's closed list (held equal to the code's step and writer names); the oral
+  record's final lines not v5-pregold's, or a verse missing beyond the withheld count; one band alone. Stale (HEAD past
+  the build commit) is reported, never red. It then prints, for each gold verse, the first stage whose lines equal
+  gold's ("anchored" where a record committed before the chapter's opening had them) - a report, never red. It is a
+  record-versus-file check, not a leak guard (rules 1 and 4 are). No record committed: nothing to check.
 Rule 5 (the reader's edition): v5-published is byte for byte gold_layer.build(v5-pregold).
 Rule 6 (TF): where data/tf-gold/<sha>/ exists, gold_line is empty on every held verse and its MANIFEST names gold.json's sha.
 """
@@ -397,6 +405,283 @@ def scan_content(root, targets, spared=None):
     return red
 
 
+# ---- rule 4p: the step-provenance record (a96) --------------------------------------------------------------------------
+
+PROV_BANDS = ("oral", "silent")
+
+
+def tree_hash_at(root, commit, folder):
+    """provenance.tree_hash of `folder` as git checks it out at `commit` - `cat-file --filters`, so the line endings are the
+    ones the build read on this machine (core.autocrlf; a raw blob's bytes differ) - or None when git has no such commit"""
+    ls = _git(root, "ls-tree", commit, folder.rstrip("/") + "/")
+    if ls is None:
+        return None
+    ents = sorted((ln.split("\t", 1)[1].rsplit("/", 1)[-1], ln.split("\t", 1)[1]) for ln in ls.splitlines()
+                  if ln.split()[1:2] == ["blob"])
+    h = hashlib.sha256()
+    for name, path in ents:
+        r = subprocess.run(["git", "-C", str(root), "cat-file", "--filters", f"{commit}:{path}"], capture_output=True,
+                           env=_git_env())
+        if r.returncode:
+            return None
+        h.update(name.encode("utf-8") + b"\0")
+        h.update(r.stdout)
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+def replay(rec):
+    """a record's stages per verse, in its own units (al() offsets): {key: [(owner, break set after it)]} - the input, each
+    seam_sim step, each writer that moved the verse - with {key: {offset: owner}} for the final set, and the misfits: a
+    seam_sim step whose change does not fit the set before it, a writer whose set before is not the set before it"""
+    stages, own, bad = {}, {}, []
+    for k, c in rec["seam"].items():
+        S, o = set(c["input"]), {x: "input" for x in c["input"]}
+        st = [("input", tuple(sorted(S)))]
+        for s in c["steps"]:
+            if s[1] == "replace":
+                S, o = set(s[2]), {x: s[0] for x in s[2]}
+            else:
+                add, rm = set(s[1]), set(s[2])
+                if not rm <= S or add & S:
+                    bad.append(f"{k}: seam_sim's {s[0]} step does not fit the set before it")
+                S = (S - rm) | add
+                o = {x: w for x, w in o.items() if x not in rm} | {x: s[0] for x in add}
+            st.append((s[0], tuple(sorted(S))))
+        stages[k], own[k] = st, o
+    for w in rec["writers"]:
+        for k, (b, a) in w["verses"].items():
+            cur = stages[k][-1][1] if k in stages else None
+            if (tuple(b) if b is not None else None) != cur:
+                bad.append(f"{k}: {w['writer']}'s set before is not the set before it")
+            after = tuple(a) if a is not None else None
+            stages.setdefault(k, []).append((w["writer"], after))
+            o = own.get(k, {})
+            own[k] = {x: v for x, v in o.items() if after is not None and x in after} | {
+                x: w["writer"] for x in (after or ()) if x not in (b or ())}
+    return stages, own, bad
+
+
+def check_4p(root, pregold, rec_dir=None, say=print):
+    """rule 4p (a96; design v5 A4 (b), v5.1 C2 / C10): the committed step-provenance record against the files it names.
+    Red: a record marked dry (a test run's); v4-assembled at the record's build commit not the folder its header hashes
+    (C2), or a build commit git does not have; a seam_sim step or writer whose change does not fit the set before it; an
+    owner outside provenance's closed list; the oral record's final sets not v5-pregold's, verse for verse, in al() units
+    (C10: this guards v5-pregold against a write after the chain closed), or a v5-pregold verse the record lacks beyond the
+    count it withholds (pending retest draws); one band's record without the other. Stale - HEAD is not the build commit -
+    is reported, never red (C2). No record committed: nothing to check. Returns (red rows, {band: record})."""
+    import provenance
+    rd = Path(rec_dir) if rec_dir is not None else Path(root) / provenance.RECORD_DIR
+    have = {b: rd / f"step-provenance-{b}.json" for b in PROV_BANDS if (rd / f"step-provenance-{b}.json").exists()}
+    if not have:
+        say("gold wall rule 4p: no step-provenance record committed - nothing to check")
+        return [], {}
+    red, recs = [], {}
+    if len(have) != len(PROV_BANDS):
+        red.append(("4p", rd.name, 0, f"the record of {', '.join(have)} without {', '.join(b for b in PROV_BANDS if b not in have)}"))
+    head = (_git(root, "rev-parse", "HEAD") or "").strip()
+    for b, p in sorted(have.items()):
+        try:
+            rec = json.loads(p.read_text(encoding="utf-8"))
+            h = rec["header"]
+            stages, own, bad = replay(rec)
+        except (ValueError, KeyError, TypeError, IndexError) as e:
+            red.append(("4p", p.name, 0, f"the record does not read ({type(e).__name__})"))
+            continue
+        recs[b] = rec
+        if h.get("dry") is not False:
+            red.append(("4p", p.name, 0, "a test run's record (marked dry) - a dry run's record is never committed"))
+        got = tree_hash_at(root, h.get("build_commit", ""), provenance.V4_ASSEMBLED)
+        if got is None:
+            red.append(("4p", p.name, 0, f"its build commit {str(h.get('build_commit'))[:12]} is not in this repo"))
+        elif got != h.get("v4_assembled_sha256"):
+            red.append(("4p", p.name, 0, f"v4-assembled at its build commit {h['build_commit'][:12]} is {got[:12]}, not the "
+                                         f"{str(h.get('v4_assembled_sha256'))[:12]} its header names (C2)"))
+        if h.get("build_commit") != head:
+            say(f"gold wall rule 4p: {p.name} is stale - built at {str(h.get('build_commit'))[:12]}, HEAD is {head[:12]} "
+                f"(a report, not red)")
+        if bad:
+            red.append(("4p", p.name, 0, f"{len(bad)} change(s) that do not fit the set before them: {'; '.join(bad[:3])}"))
+        names = {s[0] for c in rec["seam"].values() for s in c["steps"]} | {w["writer"] for w in rec["writers"]}
+        owners = {w for o in own.values() for w in o.values()}
+        if (names | owners) - provenance.OWNERS:
+            red.append(("4p", p.name, 0, f"owner(s) outside the closed list: {', '.join(sorted((names | owners) - provenance.OWNERS))}"))
+        if b != "oral":
+            continue
+        try:
+            snap = provenance.snapshot(pregold)[0]
+        except provenance.OffsetCollision as e:
+            red.append(("4p", "v5-pregold", 0, str(e)))
+            continue
+        final = {k: s[-1][1] for k, s in stages.items() if s[-1][1] is not None}
+        diff = sorted(k for k in final if snap.get(k) != final[k])
+        if diff:
+            red.append(("4p", p.name, 0, f"its final lines are not v5-pregold's in {len(diff)} verse(s): {', '.join(diff[:3])}"))
+        lack = len(set(snap) - set(final))
+        if lack != rec.get("withheld"):
+            red.append(("4p", p.name, 0, f"{lack} verse(s) of v5-pregold are not in the record; it withholds {rec.get('withheld')}"))
+    return red, recs
+
+
+def _record_before(root, opened, _memo={}):
+    """the oral record committed on main at the last commit before the chapter's opening, or None"""
+    import provenance
+    if not opened:
+        return None
+    if (root, opened) not in _memo:
+        c = (_git(root, "rev-list", "-1", f"--before={opened}", "main") or "").strip()
+        txt = _git(root, "show", f"{c}:{provenance.RECORD_DIR}/step-provenance-oral.json") if c else None
+        try:
+            _memo[(root, opened)] = replay(json.loads(txt))[0] if txt else None
+        except (ValueError, KeyError, TypeError, IndexError):
+            _memo[(root, opened)] = None
+    return _memo[(root, opened)]
+
+
+def transitions(root, rec, gold_latest, pregold, say=print):
+    """rule 4p's transition report (design v5 A4 (c); a report, never red): for each gold verse not held, the first stage of
+    the oral record - its input, a seam_sim step, a writer - whose break set equals gold's, in the record's units; "anchored"
+    where the oral record committed before the chapter's opening already reached gold's set. Returns {stage: [refs]}."""
+    import gold_layer as gl
+    import provenance
+    stages = replay(rec)[0]
+    rows, anchored, n = {}, [], 0
+    for ch, e in gold_latest.items():
+        old = _record_before(root, e.get("opened"))
+        for ref, lines in e.get("verses", {}).items():
+            if ref in (e.get("held") or {}):
+                continue
+            n += 1
+            f, cv = gl.book_file(pregold, ref)
+            k, g = f"{f.name} {cv}", provenance._breaks(lines)
+            first = next((w for w, s in stages.get(k, []) if s == g), None)
+            rows.setdefault(first or ("not in the record" if k not in stages else "never (gold's own lines)"), []).append(ref)
+            if old and any(s == g for _w, s in old.get(k, [])):
+                anchored.append(ref)
+    say(f"gold wall rule 4p, transitions (a report, never red): {n} gold verses, the first stage equal to gold's lines - "
+        + "; ".join(f"{w} {len(v)}" for w, v in sorted(rows.items(), key=lambda x: -len(x[1]))))
+    for w, v in sorted(rows.items(), key=lambda x: -len(x[1])):
+        say(f"  {w}: {', '.join(v)}")
+    say(f"  anchored (a record committed before the chapter's opening already had gold's set): {', '.join(anchored) or 'none'}")
+    return rows
+
+
+def _calibrate_4p(td):
+    """rule 4p on planted records in a throwaway repo (m23). Must-not: a record consistent with its build commit and
+    v5-pregold; a withheld verse counted; no record at all; stale (HEAD past the build commit) reported, never red.
+    Must-find: dry, v4-assembled not the hashed folder, a build commit git lacks, v5-pregold differing, a verse missing
+    beyond the withheld count, an owner outside the list, a seam step and a writer that do not fit, one band alone. The
+    closed list equals the code's names (owner_drift), and a planted new step or writer is found. The transition report
+    names the first stage and reads "anchored" only from a record committed before the opening."""
+    import copy, provenance
+    gr = td / "prov"; v4 = gr / provenance.V4_ASSEMBLED; v4.mkdir(parents=True)
+    pre, rd = td / "prov-pregold", td / "prov-rec"
+    pre.mkdir(); rd.mkdir()
+    bf = "01-1_nephi-2020-sb-v5.txt"
+
+    def commit(day, *files):
+        env = dict(_git_env(), GIT_AUTHOR_DATE=f"2026-01-0{day}T00:00:00Z", GIT_COMMITTER_DATE=f"2026-01-0{day}T00:00:00Z")
+        for f in files:
+            subprocess.run(["git", "-C", str(gr), "add", f], check=True, capture_output=True, env=_git_env())
+        subprocess.run(["git", "-C", str(gr), "-c", "user.name=cal", "-c", "user.email=cal@x", "commit", "-q", "-m", f"d{day}"],
+                       check=True, capture_output=True, env=env)
+        return _git(gr, "rev-parse", "HEAD").strip()
+    subprocess.run(["git", "init", "-q", "-b", "main", str(gr)], check=True, capture_output=True, env=_git_env())
+    (v4 / bf).write_text("1:1\nAnd it came to pass that he went\n\n1:2\nAnd he did go forth\n", encoding="utf-8")
+    c1 = commit(1, f"{provenance.V4_ASSEMBLED}/{bf}")
+    good_pre = "Header\n\n1:1\nAnd it came to pass\nthat he went\n\n1:2\nAnd he did go forth\n"
+    (pre / bf).write_text(good_pre, encoding="utf-8")
+    hdr = {"build_commit": c1, "v4_assembled_sha256": provenance.tree_hash(v4), "dry": False, "read": {},
+           "gold_json_sha256": None, "published": provenance.GOLD_PUBLISHED}
+    base = {"about": "", "band": "oral", "header": hdr, "withheld": 0, "settle": {},
+            "seam": {f"{bf} 1:1": {"input": [], "gaps": [], "steps": [["layout", [15], []]]},
+                     f"{bf} 1:2": {"input": [], "gaps": [], "steps": []}},
+            "writers": [{"writer": "apply_pins", "verses": {}, "protected": {}}]}
+
+    def run(rec, silent=True, pre_text=good_pre):
+        for p in rd.glob("*.json"):
+            p.unlink()
+        (pre / bf).write_text(pre_text, encoding="utf-8")
+        (rd / "step-provenance-oral.json").write_text(json.dumps(rec), encoding="utf-8")
+        if silent:
+            (rd / "step-provenance-silent.json").write_text(json.dumps(dict(copy.deepcopy(rec), band="silent")), encoding="utf-8")
+        said = []
+        red, _r = check_4p(gr, pre, rd, said.append)
+        return " | ".join(r[3] for r in red), " | ".join(said)
+
+    def plant(**kw):
+        r = copy.deepcopy(base)
+        for k, v in kw.items():
+            if k in hdr:
+                r["header"][k] = v
+            else:
+                r[k] = v
+        return r
+    red, said = run(base)
+    assert not red and "stale" not in said, f"calibration: gold_wall must-not - rule 4p, a consistent record ({red}; {said})"
+    for why, rec, want, kw in (
+            ("a dry record", plant(dry=True), "marked dry", {}),
+            ("v4-assembled not the hashed folder", plant(v4_assembled_sha256="0" * 64), "v4-assembled at its build commit", {}),
+            ("a build commit git lacks", plant(build_commit="1" * 40), "not in this repo", {}),
+            ("v5-pregold differing", base, "not v5-pregold's", {"pre_text": good_pre.replace("pass\nthat", "pass that")}),
+            ("a verse missing beyond the withheld count",
+             plant(seam={f"{bf} 1:1": base["seam"][f"{bf} 1:1"]}), "not in the record; it withholds 0", {}),
+            ("an owner outside the list", plant(seam=dict(base["seam"], **{f"{bf} 1:1": {"input": [], "gaps": [],
+                                                                                           "steps": [["zz-step", [15], []]]}})),
+             "outside the closed list", {}),
+            ("a seam step that does not fit", plant(seam=dict(base["seam"], **{f"{bf} 1:1": {"input": [15], "gaps": [],
+                                                                                              "steps": [["layout", [15], []]]}})),
+             "does not fit", {}),
+            ("a writer that does not fit", plant(writers=[{"writer": "w218", "verses": {f"{bf} 1:1": [[3], [15]]}, "protected": {}}]),
+             "set before is not", {}),
+            ("one band alone", base, "without silent", {"silent": False})):
+        red, _s = run(rec, **kw)
+        assert want in red, f"calibration: gold_wall must-find - rule 4p, {why} ({red!r})"
+    red, _s = run(plant(seam={f"{bf} 1:1": base["seam"][f"{bf} 1:1"]}, withheld=1))
+    assert not red, f"calibration: gold_wall must-not - rule 4p, a withheld verse counted ({red})"
+    red, _s = run(plant(writers=[{"writer": "w218", "verses": {f"{bf} 1:1": [[15], []]}, "protected": {}}]),
+                  pre_text=good_pre.replace("pass\nthat", "pass that"))
+    assert not red, f"calibration: gold_wall must-not - rule 4p, a writer's join replayed to v5-pregold ({red})"
+    for p in rd.glob("*.json"):
+        p.unlink()
+    said = []
+    assert check_4p(gr, pre, rd, said.append) == ([], {}) and "no step-provenance record" in said[0], \
+        "calibration: gold_wall must-not - rule 4p, no record committed"
+    # the closed list is the code's (a new step or writer must be listed in the same commit), and a planted one is found
+    src = lambda f: (HERE / f).read_text(encoding="utf-8")
+    extra, gone = provenance.owner_drift(src("seam_sim.py"), src("publish_edition.py"))
+    assert not extra and not gone, (f"calibration: gold_wall rule 4p - provenance's closed owner list is not the code's: "
+                                    f"in the code, not listed {extra}; listed, not in the code {gone}")
+    extra, _g = provenance.owner_drift('x = _pass(l, "zz-new", f)\ny = _pass(l, nm, f)\n',
+                                       '_step(oral, s, r, "F", "p.py", "zz-w")\n_chained(lab, f)\n')
+    assert {"zz-new", "zz-w"} <= set(extra) and sum(e.startswith("(not a literal") for e in extra) == 2, \
+        f"calibration: gold_wall must-find - rule 4p's list check, a new step, a new writer and two unread names ({extra})"
+    # stale and anchored: the record committed on day 2, a regenerated v4-assembled on day 4 (HEAD past the build commit)
+    pd = gr / provenance.RECORD_DIR; pd.mkdir(parents=True)
+    for b in PROV_BANDS:
+        (pd / f"step-provenance-{b}.json").write_text(json.dumps(dict(copy.deepcopy(base), band=b)), encoding="utf-8")
+    commit(2, *(f"{provenance.RECORD_DIR}/step-provenance-{b}.json" for b in PROV_BANDS))
+    (v4 / bf).write_text("1:1\nAnd it came to pass that he went away\n\n1:2\nAnd he did go forth\n", encoding="utf-8")
+    commit(4, f"{provenance.V4_ASSEMBLED}/{bf}")
+    (pre / bf).write_text(good_pre, encoding="utf-8")
+    said = []
+    red, recs = check_4p(gr, pre, None, said.append)
+    assert not red and any("stale" in s for s in said), f"calibration: gold_wall rule 4p - stale is reported, never red ({red}; {said})"
+    gold = {"1 Ne 1": {"verses": {"1 Ne 1:1": ["And it came to pass", "that he went"], "1 Ne 1:2": ["And he did", "go forth"]},
+                       "held": {}, "opened": "2026-01-03T00:00:00Z"}}
+    said = []
+    rows = transitions(gr, recs["oral"], gold, pre, said.append)
+    assert rows.get("layout") == ["1 Ne 1:1"] and rows.get("never (gold's own lines)") == ["1 Ne 1:2"] \
+        and said[-1].endswith("1 Ne 1:1"), f"calibration: gold_wall rule 4p - the transition report ({rows}; {said[-1]})"
+    gold["1 Ne 1"]["opened"] = "2026-01-01T12:00:00Z"
+    said = []
+    transitions(gr, recs["oral"], gold, pre, said.append)
+    assert said[-1].endswith("none"), f"calibration: gold_wall must-not - rule 4p, anchored with no record before the opening ({said[-1]})"
+    return ("rule 4p: a consistent record, a withheld verse, a writer's join, no record and stale not red; dry, the v4 hash, "
+            "a lost build commit, v5-pregold, a missing verse, an unlisted owner, two misfits and one band red; the owner "
+            "list is the code's; transitions and anchored")
+
+
 # ---- calibration --------------------------------------------------------------------------------------------------------
 
 PLANTS = {
@@ -499,8 +784,10 @@ def calibrate():
         (wr / WITNESS[0] / "a.txt").write_text("x\n", encoding="utf-8")
         (wr / WITNESS[2]).write_text("{}\n", encoding="utf-8")
         assert check_witness(wr, pp), "calibration: gold_wall must-find - rule 4w, an added witness file"
+        r4p = _calibrate_4p(td)
     return ("gold_wall: calibration passed (14 must-finds over rules 1-3, 7 must-nots; rule 4: nested shape, 'a / b', "
-            "3 must-nots, and the opening: changed after it and uncommitted red, held before it spared, no time spares none; rule 4w: unpinned, changed, added; 2 must-nots)")
+            "3 must-nots, and the opening: changed after it and uncommitted red, held before it spared, no time spares none; rule 4w: unpinned, changed, added; 2 must-nots; "
+            + r4p + ")")
 
 
 def main():
@@ -532,6 +819,10 @@ def main():
         red += [("6", "data/tf-gold", 0, f"rule 6 calibration failed: {x}") for x in cal]
         if not cal:
             red += [("6", "data/tf-gold", 0, x) for x in tgf.check(L)]
+    red4p, recs = check_4p(REPO, PREGOLD)
+    red += red4p
+    if recs.get("oral") and not red4p:
+        transitions(REPO, recs["oral"], L, PREGOLD)
     for r in red[:60]:
         print("  RED", *r)
     print(f"gold wall: {len(red)} red over {len(files(REPO))} files scanned"
