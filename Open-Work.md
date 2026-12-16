@@ -704,6 +704,11 @@ A better tree makes the rules see more; it does not make the lines right by itse
    xcomp of "cause"; Mosiah 1:4 "taught" advcl -> xcomp of "remembered". Two line-blind readers per case into v0-cache.
    All three are rows of `5-machinery/scripts/purpose-to-review.txt` until the repairs land; the calibration then
    refuses each stale row, and deleting it is the exit.
+   Added the same day (atu-method, from the m204 class 1 / 10 build): Mosiah 16:10, an attachment judgment (judged ->
+   "brought" vs "stand"); Jacob 5:46 ("laid" -> "hoped" vs "preserve"; the perfect "to have laid up" reads as a
+   complement of "hoped"); Hel 7:13, PARSE_QUOTE_SENTENCE_SPLIT ("why have ye gathered yourselves together? / That I
+   may tell you" parsed as one sentence, so the w285 input pass would join a question to its answer). All three are
+   held meanwhile.
 
 ## From atu-method's 2026-12-04 lens verdicts (queue order is atu-method's)
 

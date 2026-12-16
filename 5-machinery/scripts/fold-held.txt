@@ -2,12 +2,8 @@
 mormon 2:21  # JD_PURPOSE_FIRES_ON_SISTER_CLAUSE_LINE
 2nephi 24:18  # 334 fold lens hold; reason and exit in held-lines.json
 2nephi 33:11  # 334 fold lens hold; reason and exit in held-lines.json
-3nephi 5:3  # 334 fold lens hold; reason and exit in held-lines.json
 3nephi 5:20  # 334 fold lens hold; reason and exit in held-lines.json
 3nephi 5:26  # 334 fold lens hold; reason and exit in held-lines.json
-3nephi 19:23  # 334 fold lens hold; reason and exit in held-lines.json
-3nephi 19:28  # 334 fold lens hold; reason and exit in held-lines.json
 3nephi 19:29  # 334 fold lens hold; reason and exit in held-lines.json
 ether 13:5  # 334 fold lens hold; reason and exit in held-lines.json
-ether 13:15  # 334 fold lens hold; reason and exit in held-lines.json
 ether 13:23  # 334 fold lens hold; reason and exit in held-lines.json

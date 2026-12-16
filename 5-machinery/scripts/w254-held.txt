@@ -5,30 +5,23 @@
 1nephi 22:1  # w214 break, held as live
 2nephi 1:9  # w211 break, held as live
 2nephi 2:13  # w211 break, held as live
-2nephi 5:7  # w211 break, held as live
 3nephi 16:15  # w211 break, held as live
 3nephi 17:14  # w214 break, held as live
-3nephi 17:21  # w211 break, held as live
 3nephi 19:24  # w214 break, held as live
 3nephi 23:6  # w214 break, held as live
-3nephi 28:12  # w214 break, held as live
-4nephi 1:27  # w214 break, held as live
 alma 12:28  # w211 break, held as live
 alma 16:1  # w214 break, held as live
 alma 19:24  # w214 break, held as live
 alma 1:1  # w214 break, held as live
 alma 1:2  # w214 break, held as live
 alma 22:15  # w214 break, held as live
-alma 22:18  # w211 break, held as live
 alma 22:7  # w211 break, held as live
 alma 2:1  # w214 break, held as live
 alma 32:38  # w211 break, held as live
 alma 33:1  # w211 break, held as live
 alma 33:7  # w211 break, held as live
 alma 34:35  # w211 break, held as live
-alma 37:13  # w211 break, held as live
 alma 43:48  # w214 break, held as live
-alma 45:23  # w214 break, held as live
 alma 46:17  # w214 break, held as live
 alma 47:13  # w214 break, held as live
 alma 47:33  # w211 break, held as live
@@ -43,8 +36,6 @@ alma 62:12  # w214 break, held as live
 ether 14:16  # w211 break, held as live
 ether 2:20  # w211 break, held as live
 ether 5:6  # w211 break, held as live
-helaman 12:13  # w211 break, held as live
-helaman 13:13  # w211 break, held as live
 helaman 1:1  # w214 break, held as live
 helaman 6:20  # w214 break, held as live
 mormon 2:12  # w214 break, held as live
@@ -53,21 +44,18 @@ mosiah 22:15  # w214 break, held as live
 mosiah 25:17  # w214 break, held as live
 mosiah 6:3  # w214 break, held as live
 mosiah 7:8  # w214 break, held as live
-mosiah 9:11  # w214 break, held as live
 1nephi 10:7  # w259 release
 1nephi 21:8  # w259 release
 2nephi 17:3  # w259 release
 2nephi 24:9  # w259 release
 2nephi 25:23  # w259 release
 2nephi 2:19  # w259 release
-2nephi 2:29  # w259 release
 2nephi 31:5  # w259 release
 2nephi 3:9  # w259 release
 2nephi 5:21  # w259 release
 3nephi 11:40  # w259 release
 3nephi 14:5  # w259 release
 3nephi 1:13  # w259 release
-3nephi 1:14  # w259 release
 3nephi 1:22  # w259 release
 3nephi 1:29  # w259 release
 3nephi 21:27  # w259 release
@@ -79,12 +67,10 @@ mosiah 9:11  # w214 break, held as live
 3nephi 3:14  # w259 release
 3nephi 3:22  # w259 release
 3nephi 6:26  # w259 release
-3nephi 6:28  # w259 release
 3nephi 9:7  # w259 release
 3nephi 9:8  # w259 release
 4nephi 1:26  # w259 release
 alma 10:17  # w259 release
-alma 10:25  # w259 release
 alma 11:1  # w259 release
 alma 12:12  # w259 release
 alma 12:14  # w259 release
@@ -115,7 +101,6 @@ alma 27:4  # w259 release
 alma 29:8  # w259 release
 alma 2:27  # w259 release
 alma 30:18  # w259 release
-alma 30:19  # w259 release
 alma 30:23  # w259 release
 alma 31:22  # w259 release
 alma 31:7  # w259 release
@@ -144,7 +129,6 @@ alma 53:18  # w259 release
 alma 56:22  # w259 release
 alma 56:57  # w259 release
 alma 56:9  # w259 release
-alma 57:16  # w259 release
 alma 58:4  # w259 release
 alma 58:8  # w259 release
 alma 59:3  # w259 release
@@ -160,7 +144,6 @@ ether 11:21  # w259 release
 ether 12:33  # w259 release
 ether 14:22  # w259 release
 ether 14:28  # w259 release
-ether 3:14  # w259 release
 ether 8:16  # w259 release
 ether 9:26  # w259 release
 helaman 10:16  # w259 release
@@ -171,7 +154,6 @@ helaman 14:2  # w259 release
 helaman 16:20  # w259 release
 helaman 16:5  # w259 release
 helaman 1:18  # w259 release
-helaman 5:11  # w259 release
 helaman 5:17  # w259 release
 helaman 5:20  # w259 release
 helaman 5:26  # w259 release
@@ -182,11 +164,8 @@ helaman 6:5  # w259 release
 helaman 6:8  # w259 release
 helaman 9:10  # w259 release
 helaman 9:13  # w259 release
-jacob 1:8  # w259 release
-jacob 3:11  # w259 release
 jacob 4:3  # w259 release
 jacob 5:46  # w259 release
-mormon 6:21  # w259 release
 mormon 8:33  # w259 release
 moroni 10:34  # w259 release
 moroni 6:4  # w259 release
@@ -216,4 +195,3 @@ mosiah 7:9  # w259 release
 mosiah 8:6  # w259 release
 mosiah 9:10  # w259 release
 words-of-mormon 1:7  # w259 release
-mosiah 18:7  # w259 gate held it
