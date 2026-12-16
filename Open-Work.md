@@ -708,7 +708,8 @@ A better tree makes the rules see more; it does not make the lines right by itse
    "brought" vs "stand"); Jacob 5:46 ("laid" -> "hoped" vs "preserve"; the perfect "to have laid up" reads as a
    complement of "hoped"); Hel 7:13, PARSE_QUOTE_SENTENCE_SPLIT ("why have ye gathered yourselves together? / That I
    may tell you" parsed as one sentence, so the w285 input pass would join a question to its answer). All three are
-   held meanwhile.
+   held meanwhile. Also Alma 46:27 (atu-method, same build): "perish" (token 17) hangs on "seed"; its right head is
+   "remnant" (token 8) - a correctness repair in the same batch.
 
 ## From atu-method's 2026-12-04 lens verdicts (queue order is atu-method's)
 
