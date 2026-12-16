@@ -28,7 +28,8 @@ Rule 4 (content, S5 / T7): no data file outside data/gold/gold.json, the two edi
   laid out with the gold break set where that differs from the pre-gold break set (nested JSON, .tsv, .txt, verse blocks,
   and "a / b" strings) - unless the file already held that verse with that break set at the last commit on main before
   the chapter's opening (the entry's "opened", gold_import), so it cannot hold it from the gold (an engine stage that lined
-  the verse as Stan did first). The outside editors' witness files (Skousen, Parry; gitignored, licensed) are excluded, and pinned
+  the verse as Stan did first). An entry with no opening time (1 Ne 1, 1 Ne 2: records without the time) uses GOLD_FLOOR,
+  the start of the day the gold study began. The outside editors' witness files (Skousen, Parry; gitignored, licensed) are excluded, and pinned
   (M5 / F6): one sha256 over their names and bytes - hashed, never read for lines - must equal gold_wall_witness.json's;
   a changed, added or removed witness file, or a witness with no pin, is red (rule 4w). Re-pin deliberately, after
   checking what changed: gold_wall.py --pin-witness.
@@ -386,8 +387,17 @@ def held_before_opening(root, p, opened, key, bs, _memo={}):
     return (key, bs) in _memo[(root, c, rel)]
 
 
-def scan_content(root, targets, spared=None):
-    """rule 4's red rows; a hit the file already held before the chapter's opening is not red (listed in `spared`)"""
+# The earliest moment any gold-study chapter can have been opened (atu-method 2026-12-16, on the a93 commit's rule-4 red
+# for 1 Ne 1:17): the start of 2026-12-13 UTC, the day the gold study began (w303). No git time bounds the opening from
+# below - Stan's first logged page event (1 Ne 1, 2026-12-13T16:34:39Z) precedes every repo commit of the gold study (the
+# build plan, atu-method 920ce64, 16:44:04Z; the page, atu-nlp-wiki 13552e3, 18:42Z) - so the floor is the day's start. No
+# gold existed before it. Used only for an entry with no "opened" (1 Ne 1, 1 Ne 2: their records lack the time).
+GOLD_FLOOR = "2026-12-13T00:00:00Z"
+
+
+def scan_content(root, targets, spared=None, floor=GOLD_FLOOR):
+    """rule 4's red rows; a hit the file already held before the chapter's opening - or, for an entry with no opening time,
+    before `floor` - is not red (listed in `spared`). floor=None: an entry with no opening time spares nothing."""
     red = []
     if not targets:
         return red
@@ -396,7 +406,7 @@ def scan_content(root, targets, spared=None):
         for lines, where in layouts_in(text, p.suffix):
             t = _ns("".join(lines))
             if t in targets and breakset(lines) == targets[t][1]:
-                opened = targets[t][2] if len(targets[t]) > 2 else None
+                opened = (targets[t][2] if len(targets[t]) > 2 else None) or floor
                 if held_before_opening(root, p, opened, t, targets[t][1]):
                     if spared is not None:
                         spared.append((Path(p).name, targets[t][0], where))
@@ -770,8 +780,14 @@ def calibrate():
         got_ = {r[1] for r in scan_content(gr, {key_: ("1 Ne 1:1", bs_, "2026-01-02T00:00:00Z")}, sp_)}
         assert got_ == {"y.txt", "z.txt"}, f"calibration: gold_wall rule 4 - after the opening red, before it spared ({got_})"
         assert [s[0] for s in sp_] == ["x.txt"], f"calibration: gold_wall must-not - rule 4, a layout held before the opening ({sp_})"
-        got_ = {r[1] for r in scan_content(gr, {key_: ("1 Ne 1:1", bs_, None)})}
-        assert got_ == {"x.txt", "y.txt", "z.txt"}, f"calibration: gold_wall rule 4 - no opening time spares nothing ({got_})"
+        got_ = {r[1] for r in scan_content(gr, {key_: ("1 Ne 1:1", bs_, None)}, floor=None)}
+        assert got_ == {"x.txt", "y.txt", "z.txt"}, f"calibration: gold_wall rule 4 - no opening time, no floor, spares nothing ({got_})"
+        # the floor (atu-method 2026-12-16): an entry with no opening time is judged at the floor - x.txt held the layout
+        # before it: spared; y.txt gained it after: red; z.txt uncommitted: red
+        sp_ = []
+        got_ = {r[1] for r in scan_content(gr, {key_: ("1 Ne 1:1", bs_, None)}, sp_, floor="2026-01-02T00:00:00Z")}
+        assert got_ == {"y.txt", "z.txt"}, f"calibration: gold_wall rule 4 - no opening time, after the floor red ({got_})"
+        assert [s[0] for s in sp_] == ["x.txt"], f"calibration: gold_wall must-not - rule 4, held before the floor ({sp_})"
         # rule 4w (M5 / F6): the witness pin, on synthetic witness files
         wr, pp = td / "wit", td / "wit-pin.json"
         assert check_witness(wr, pp) == [], "calibration: gold_wall must-not - rule 4w with no witness files"
@@ -786,7 +802,7 @@ def calibrate():
         assert check_witness(wr, pp), "calibration: gold_wall must-find - rule 4w, an added witness file"
         r4p = _calibrate_4p(td)
     return ("gold_wall: calibration passed (14 must-finds over rules 1-3, 7 must-nots; rule 4: nested shape, 'a / b', "
-            "3 must-nots, and the opening: changed after it and uncommitted red, held before it spared, no time spares none; rule 4w: unpinned, changed, added; 2 must-nots; "
+            "3 must-nots, and the opening: changed after it and uncommitted red, held before it spared, no time and no floor spares none, no time judged at the floor; rule 4w: unpinned, changed, added; 2 must-nots; "
             + r4p + ")")
 
 
