@@ -126,6 +126,27 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     FW-WT-PAIR / w313 (2)(b)); (3) lists on one line past about 10 words or past the bound (2 Ne 9:26, 5:15; w223 /
     w265); (4) a W319 miss, 2 Ne 10:20 ("seeing that" frame joined at 18 words); (5) singles: 2 Ne 2:19, 1:19, 5:1,
     11:3, 3:22, 2:5; 1 Ne 22:4, 18:20. Classes (1) and (2) go in wave 2, since each raises later batches' pass rate.
+- **w342, w343, w345: CLEARED, after wave 2** (wiki audit atu-nlp-wiki 9baa0df; canon atu-method 8331600). Each one is
+  default-off, with a reach, then atu-method's lens.
+  1. w345, W212B guard B: a placeholder "it" is marked positively, on five arms: (i) the parse labels it expl;
+     (ii) it has a content or infinitival clause as postponed subject or object ("it came to pass that" is here);
+     (iii) a weather / time / extent / place / distance predicate; (iv) a cleft; (v) it is the subject or object of an
+     evaluative predicate with a final if / when clause. The list is open, and a miss defaults to referring;
+     "happen, chance" are dropped. Alma 29:5 and 62:28 have the same referring "it", so the 62:28 hold and the 29:5
+     must-find are reconsidered together and take the same line unless another reason separates them. Enos 1:18 is
+     referential.
+  2. w342, stacked relatives: a second relative on one noun is classed like any relative. At a clause end, a
+     describing relative leans to a break and an identifying one to a join. Inside its clause, the bar holds for
+     identifying and unclassed relatives. An open who / which leans to stay with its noun (w256). A that / zero
+     relative leans to join at a clause end. w84's "unclassed -> review" route goes for who / which only: when / where
+     relatives and relatives on a personal pronoun keep w47's review route. w84's anchor break before the second
+     relative is not reached by these rules alone.
+  3. w343 (w91): the participle series, one line per member, as w91 specified (FW-SEAM-SA-SERIES). Its join direction
+     stays calibrated and held open.
+  Not cleared: W108 / W108B wait on Stan's w308 (a bar, or a very strong join).
+- **The engine's whole-verse lines** (2026-12-16): 19 unheld verses are one line past 25 words (Alma 3:11 at 63). Canon
+  {FW-SIZE-OUTER} rules the case: no least-bad cut; the line stays long and goes to review. Review has had no consumer
+  since b578936. atu-method is reviewing the 19 now, and each missed licensed seam comes back as an engine class.
 - **atu-method's ranked build order after the current waves** (private reviews/build-order-2026-12-16/, 67 classes by
   published breaks changed / size; estimates predate a93, so measure fresh at each gate): 1. SEAM_SYLLABLE_BOUND
   (OUTER_BOUND_WORD_PROXY, ~57 verses; mostly joins, so the over-merge lens matters most; first, since W130 runs on
