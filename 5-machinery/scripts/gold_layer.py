@@ -89,7 +89,8 @@ def build(pregold, out, path=None, prev=None):
     step now gives its pre-gold line, so no change puts a layout in front of him before his retest. Every pending draw
     alike, exposed ones too. It lifts when gold_import releases the draw (w318 (a): only once a freeze covers its
     closing pass), and that build lays Stan's retest line over the verse, so a held change never shows in the build that
-    first sees the draw done. Counted as "held (w304 pending draw)", never as applied."""
+    first sees the draw done. Never counted as applied; the summary gives the pending total and, of it, the draws whose
+    line was put back (draw_held)."""
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     for f in sorted(Path(pregold).glob("*-v5.txt")):
@@ -136,11 +137,15 @@ def build(pregold, out, path=None, prev=None):
 
 
 def summary(rep):
-    # the count only: a pending draw is not named in a build log (w304 (2)(a))
+    # the counts only: a pending draw is not named in a build log (w304 (2)(a)). Every pending draw keeps the site's line;
+    # draw_held counts the ones whose line in this build differed from the site's and was put back - a part of the
+    # pending total, never the total itself (atu-method 2026-12-15: an auditor read the part as the total)
+    n_ = sum(1 for w in rep["held"].values() if pending_draw(w))
     return (f"gold layer: {len(rep['applied'])} verses in {len(rep['chapters'])} chapters "
             f"({', '.join(rep['chapters']) or 'none'}); {len(rep['held'])} held at pre-gold; covered by gold: "
             f"{rep['covered_pins']} pins, {rep['covered_holds']} holds (their lists unchanged); "
-            f"held (w304 pending draw): {len(rep.get('draw_held', []))} verses kept at the site's line, not applied")
+            f"pending retest draws (w304): {n_}, all at the site's line, none applied - of them "
+            f"{len(rep.get('draw_held', []))} whose line in this build differed from the site's, put back")
 
 
 def enforce_flags(gold_edition, entries_latest):
