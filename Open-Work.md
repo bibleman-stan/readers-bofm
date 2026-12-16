@@ -709,7 +709,19 @@ A better tree makes the rules see more; it does not make the lines right by itse
    complement of "hoped"); Hel 7:13, PARSE_QUOTE_SENTENCE_SPLIT ("why have ye gathered yourselves together? / That I
    may tell you" parsed as one sentence, so the w285 input pass would join a question to its answer). All three are
    held meanwhile. Also Alma 46:27 (atu-method, same build): "perish" (token 17) hangs on "seed"; its right head is
-   "remnant" (token 8) - a correctness repair in the same batch.
+   "remnant" (token 8) - a correctness repair in the same batch. And Alma 42:16 (atu-method, W130 gate): "should be" is
+   either the comparative's verb with a gap ("as the life of the soul should be [eternal]") or the auxiliary of "should be
+   affixed"; the attachment decides whether "affixed ..." opens a seam. The verse stays held (W130 hold) until it is settled.
+   And 3 Ne 28:35 (atu-method, NAMED_IN_PP gate): "that thereby salvation might come" hangs on "trampled" (inside the
+   relative) in v0-cache, but it reads equally with "get rid of"; FW-UNSURE keeps the published lines (static hold) until two
+   line-blind readers settle the advcl head of "come".
+9. **Known limit, SEAM_W285_FINITE (atu-method 2026-12-16: leave it, log it)** - `_opens_purpose` skips a leading "and" but
+   not "and also", so at an "and also that ... may" pair member FW-KEEP-CEIL's 17 never releases the join. Today's sites
+   (Alma 43:8, Hel 14:11) sit past the outer bound anyway, so no line changes.
+10. **Restore the feats column in v0-cache (atu-method 2026-12-16; PARSE_CACHE_DROPS_FEATURES)** - cache records are
+   [id, head, deprel, upos, lemma, form, start, end], with no Person / Number / PronType / Mood. SEAM_DIRECT_SPEECH falls back
+   on the closed _FIRST / _SECOND sets meanwhile, and its "Mood=Imp" test can never fire. A structural lever-2 item, not an
+   arc fix: size it the next time the lever-2 queue is touched.
 
 ## From atu-method's 2026-12-04 lens verdicts (queue order is atu-method's)
 

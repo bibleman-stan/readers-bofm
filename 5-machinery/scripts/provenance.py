@@ -438,8 +438,10 @@ def _check_settle_rows(settle, withhold):
 # the kept layout's own line - all fail their test there, the 16 whose stamp came from a discarded branch included, so
 # from_kept = discarded is provenance only. A commit that moves the unit re-measures it, takes the counts to atu-method's
 # lenses, and updates this in the same commit
-SETTLE_UNIT = {"verses": 18, "selects": 31, "rows": 31,
-               "hash": "89388ba6e27692b0c2375452d97282a3852dfc27972cf572e927a73d693d1fdd"}
+# Re-set 2026-12-16 with SEAM_W130 (atu-method's W130 gate): +1 verse, Alma 18:43 oral offset 89 - W130 joins "for the
+# space ..." and the line reaches 17 words, so w172 (2)(a) lapses at 17 words and the as-if seam is taken (FW-ACT)
+SETTLE_UNIT = {"verses": 19, "selects": 32, "rows": 32,
+               "hash": "8e9793e9f607d42f4f2828417d040c407ed0f4be6e25868ac1a64a08c9bdf6c0"}
 
 
 def settle_moved(got, unit=None):
@@ -490,7 +492,7 @@ RECORD_MAX = 30_000_000   # bytes per record file (design v3 sec. 6, must-not si
 SEAM_STEPS = frozenset({
     "layout", "stan-override", "gen-move", "insomuch", "w320", "w321", "w319", "w322", "w174", "w121-merge", "frame-veto",
     "input-guard", "g1", "inv-cop", "line-end", "lone-end", "lineend-prep", "aside-stranded", "comparative-than", "w99",
-    "a34", "speechframe-tag", "frame-input-join", "w143", "w87b", "aictp", "m107", "pair-join", "w84", "remnant-floor", "w338", "w339"})
+    "a34", "speechframe-tag", "frame-input-join", "w143", "w87b", "aictp", "m107", "pair-join", "w84", "remnant-floor", "w338", "w339", "w130-veto"})
 PUBLISH_WRITERS = frozenset({
     "apply_pins", "hold_drift", "attach_amen", "w214", "w218", "series-in-twos", "repeated-opener", "w225", "w212b", "w215",
     "w211", "w205", "w208", "w238", "a79", "set-expression", "w240"})

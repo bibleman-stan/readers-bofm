@@ -35,7 +35,8 @@
     "SEAM_W173": "1",
     "SEAM_W144": "1",
     "SEAM_SUBJ_TITLE": "1",
-    "SEAM_PURPOSE_TO_JOIN": "1"
+    "SEAM_PURPOSE_TO_JOIN": "1",
+    "SEAM_W130": "1"
   },
   "holds": {
     "2nephi 24:16": "SEAM_BARE_AUX: only Mosiah 20:1, Hel 2:8, Moroni 6:9 were cleared (atu-method 2026-12-03 20:41); held at published lines",
@@ -103,6 +104,8 @@
     "moroni 1:3": "SEAM_LINEEND_LONE hold (atu-method's gate wf_f3360869-b50): the switch lifts 'I can' to 'whithersoever' (right) but the engine then breaks before 'for the safety of mine own life' - FW-KEEP-SCOPE (w130) keeps the 13-word line whole; W130_TRAILING_ADJUNCT_JOIN is owed. Published lines kept until W130 lands",
     "moroni 8:15": "SEAM_M119_BECAUSE hold (a82; atu-method m190 ship list round 3, 2893c10): a reason on a denied clause (FW-DENIED) the engine has no test for - a judgment call left to Stan, not the switch; published lines kept",
     "alma 2:30": "SEAM_W320 hold (a89; atu-method's lens on 1eca592): the switch leaves 'cried, saying:' as a two-word line; published lines kept until a fix",
+    "alma 7:14": "SEAM_W130 hold (atu-method 2026-12-16, W130 gate): the joined phrase's describing relative 'who taketh away' keeps its S-c break - waits on the name-in-a-PP switch (_named refuses a name in a PP); published lines kept",
+    "alma 42:16": "SEAM_W130 hold (atu-method 2026-12-16, W130 gate): waits on the tree-based auxiliary bar, the widened 'as' comparative complement and the name-in-a-PP switch; published lines kept",
     "alma 43:23": "SEAM_W320 hold (a89; atu-method's lens on 1eca592): the parse is wrong here (lever 2); published lines kept until the parse fix",
     "alma 22:35": "SEAM_SPEECHFRAME_TREE hold (a90; atu-method's lens on a13b9bc): 'And now I, after having said this, / return again' - a short after-clause should join (w288 (c)) and no line may end on a bare 'I' (m117); the class fix is owed",
     "3nephi 10:17": "SEAM_SPEECHFRAME_TREE hold (a90): the topic-then-'they' break (w128 (i)) waits on atu-nlp-wiki's audit of that reading; released when it reports",
