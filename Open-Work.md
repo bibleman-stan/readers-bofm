@@ -27,6 +27,29 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
 - **a85 rebuild on a95 (owed; Stan 2026-12-15, a95 "line only")**: SEAM_W121's "long" becomes the whole joined line past
   about 20 words (a weighed default, never a forced cut); the over-14-word clause test goes. Rebuild, re-run its reach,
   atu-method's lenses, then a85 back to Stan with its new verse list. After the W319 length test (a98).
+  In the rebuild, align W121_SAYING (seam_sim ~l.7617) with framework {FW-BAR-COMP}'s verbs of saying: add show, teach
+  and exhort. Before dropping promise, threaten and inquire, ask atu-method; if the framework list looks wrong, tell
+  atu-method before building (atu-method's switch audit, 2026-12-16).
+- **Switch cleanup (atu-method's switch audit, 2026-12-16; behind a93, a94, a92 and w338; none of it moves a line).**
+  1. m147 (4) flag retirement, in this order:
+     (a) one batch: BAR_CPREP, BAR_SHNAME, LEAD_ON, EXCEPT_BUT, EVEN_SLOT, G1_NP, W115C, M119_BECAUSE, DENIED_LIST.
+     (b) calibrations that compare on with off: make the off arm a fixed expectation first. M122_WHOLE (~l.20936),
+         W157 (~l.19792, and gold_study_score.py's env_check fixture ~l.966), W315 (~l.21690), W252_OATH (~l.23604).
+     (c) SPEECHFRAME_TREE: two calibrations force it off (~l.18966, ~l.26516). Retire SEAM_SPEECHFRAME_OUTSIDE in the
+         same step.
+     (d) W322: calibrate_w322's W322B arm needs the off layout (~l.24249).
+     (e) W320 + W324 together. simulate() switches W320 off for the base layout (~l.14113); give it a private mode.
+         Silent-break risk: publish_edition.py ~l.431 checks shipped.get("SEAM_W320") == "1", and `shipped` is flags
+         only. Once the flag is retired, the W320 must-find stops running without any error, so re-wire it first.
+         env_guard.py ~l.127 lists SEAM_W320 too. Retire m105's Mosiah 18:1 must-not when W324 becomes the default.
+     (f) A1_DESC last. A1_REL = SEAM_A1_REL or A1_DESC (~l.9719), so a constant A1_DESC leaves the held SEAM_A1_REL
+         code unreachable. Restructure first.
+  2. W144: the m190 ship list's round 2 said "No line moves now. Flip.", but it was left out of c4eaf0d. Re-check at
+     HEAD that it moves nothing, then let it ride the next ship commit.
+  3. w288 (c): the wiki replaced w225 with a one-edge layout and retired the w225 step, but SEAM_W225_ADVERBIAL is still
+     shipped and no w288 build exists. Build w288 (c) default-off, with its reach, for the lenses.
+  4. SEAM_W256 (reaches only Alma 12:9) and SEAM_W173 (expected to move no line) await their reach. If either moves
+     nothing, it rides a ship.
 - **SEAM_W121 ship condition** (atu-method 2026-12-13): rebuilt under w313 in 3f5271b (a saying verb's content clause
   releases only at its own that / whether; thought verbs keep their content). `calibrate_speechframe_purpose`,
   `calibrate_slot_reopen` and `calibrate_w187_this_much` hold W121 off inside themselves, since their cases sit on say /
