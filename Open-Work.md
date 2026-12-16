@@ -55,6 +55,24 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
      shipped and no w288 build exists. Build w288 (c) default-off, with its reach, for the lenses.
   4. SEAM_W256 (reaches only Alma 12:9) and SEAM_W173 (expected to move no line) await their reach. If either moves
      nothing, it rides a ship.
+- **From atu-method's 16-class probe on 6acbcab (2026-12-16; its ledger 88823b4):**
+  - **Alma 32:13, a regression from a93, held:** the frame span is misread and the w319 break lands at "humble blessed are
+    / ye; for a man". Trace and fix it before that verse's hold ever lifts.
+  - **Releases with no line change (no lens):** pins Alma 18:5, Alma 19:33 and 1 Ne 9:5, and the switch-gate hold on
+    Alma 38:2 (the engine's output equals the held lines in both bands). Each comes off its list by the usual step.
+  - **Queue, no action now:**
+    - 1 Ne 13:37's lost "peace, / yea, tidings" break (frame-input-join removed it; w319 restores only two of three);
+    - Alma 14:27 and Alma 37:43 (FJ_WRONG_MAIN_CLAUSE);
+    - 3 Ne 9:15, a clause conjunct with its own subject typed S-b, not S-a;
+    - 28 verb-to-object seams typed S-a (16 "bring to pass", 6 "made known unto").
+  - The calibration break it names (calibrate_fj_kind_were_it_not on Jacob 2:22) is the one fixed in wt-a94:
+    _v5_verse reads v5 with the w319 step undone, from the committed record.
+- **m204 (b), the held-verse release campaign** (Stan in atu-method's session: "m204 - spend the tokens, release the
+  verses"; atu-method 49bf7f6). Build one release list per hold file (UD-fold file first, then the switch gate): a dry
+  publish with that file's holds released, against v5-published. Per verse: ref, hold file, reason, current lines,
+  released lines; changed lines only. Exclude gold-chapter verses, pinned verses and verses awaiting Stan's retest. Also
+  list the verses that release with no line change. JSON to private reviews/m204-holds-2026-12-16/ for atu-method's
+  lenses (batches of about 40; the first batch is the pilot).
 - **Built and approved but never shipped (atu-method's ledger reconciliation, 2026-12-16)**, queued after a94, the gloss
   (done 616a890), a92 and w338, in this order:
   1. SEAM_W173 (w173 (2) (b), built 56815b1; expected 0 moves) and SEAM_W144: each one's reach of record. A reach of 0
