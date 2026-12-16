@@ -126,6 +126,12 @@ lined up"*. Procedure: atu-method 3-implementation/measurement-lane.md, section 
     FW-WT-PAIR / w313 (2)(b)); (3) lists on one line past about 10 words or past the bound (2 Ne 9:26, 5:15; w223 /
     w265); (4) a W319 miss, 2 Ne 10:20 ("seeing that" frame joined at 18 words); (5) singles: 2 Ne 2:19, 1:19, 5:1,
     11:3, 3:22, 2:5; 1 Ne 22:4, 18:20. Classes (1) and (2) go in wave 2, since each raises later batches' pass rate.
+- **SEAM_W339 (w339 + w340 (a)) is built, in atu-method's lens** (agent worktree; private
+  reviews/horde-2026-12-16/w339-w340/). Reach: 9 verses / 10 breaks, all from the list. Owed before the ship: a lone
+  "saying" rejoins the frame line (Jarom 1:9; FW-SHORT / a79), and the detector tightened if the lens over its 46
+  "quotation" verdicts finds false positives. The colon travelling with "that" is accepted. Not built, logged:
+  w340 (a)'s word-for-word citations with no person shift (no KJV check in the engine; no such site breaks after
+  "that" today). 2 Ne 4:4's "that" parsed as a pronoun object is a lever-2 parse item for the UD queue.
 - **w342, w343, w345: CLEARED, after wave 2** (wiki audit atu-nlp-wiki 9baa0df; canon atu-method 8331600). Each one is
   default-off, with a reach, then atu-method's lens.
   1. w345, W212B guard B: a placeholder "it" is marked positively, on five arms: (i) the parse labels it expl;
