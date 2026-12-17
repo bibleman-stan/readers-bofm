@@ -1244,7 +1244,7 @@ def verse_atu_lines(verse_text, sentences, stage="v2"):
     with _decisions.off():
         base = _verse_atu_lines_mech(verse_text, sentences, stage)
     lines = _verse_atu_lines_mech(verse_text, sentences, stage)
-    out = _decisions.post(base, lines)
+    out = _decisions.post(base, lines, verse_text)
     # a36 (a): a sentence-initial "For" is judged by its job, not by the full stop. Retired by m124 (Stan 2026-12-03,
     # "m124 - a"): a sentence-initial reason "For" follows m119 and splits by default - behind SEAM_M119
     if False:
