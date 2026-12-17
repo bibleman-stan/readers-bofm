@@ -677,3 +677,11 @@ helaman 12:20
 helaman 12:21
 2nephi 26:15
 # direct-quote tests made default 2026-12-11 (atu-method eece688): held until its gated release
+# SEAM_NOUN_APPOS_DOUBT_JOIN holds (atu-method gates sec. 113, e546653): 3 Ne 23:1 postponed clause (w120 S-a); Alma 29:9, 3 Ne 27:13 lenses split (w244); Alma 58:10 w285 purpose; Alma 30:40 coordinated pair (FW-WT-PAIR); Moroni 2:2, Alma 56:43 carried m104 fronted-object faults (FRONTED_OBJ_CUT_FROM_VERB) - held until the follow-up classes ship
+3nephi 23:1
+alma 29:9
+3nephi 27:13
+alma 58:10
+alma 30:40
+moroni 2:2
+alma 56:43

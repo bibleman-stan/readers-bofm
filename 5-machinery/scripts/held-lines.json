@@ -5034,7 +5034,7 @@
    ]
   },
   "alma 29:9": {
-   "reason": "engine review (w102 (2))",
+   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
     "I know that which the Lord hath commanded me,",
     "and I glory in it.",
@@ -7275,7 +7275,7 @@
    ]
   },
   "alma 56:43": {
-   "reason": "engine review (w102 (2))",
+   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
     "And now, whether they were overtaken by Antipus",
     "we knew not,",
@@ -7413,7 +7413,7 @@
    ]
   },
   "alma 58:10": {
-   "reason": "engine review (w102 (2))",
+   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
     "Therefore we did pour out our souls in prayer to God,",
     "that he would strengthen us",
@@ -10898,7 +10898,7 @@
    ]
   },
   "moroni 2:2": {
-   "reason": "engine review (w102 (2))",
+   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
    "lines": [
     "And he called them by name, saying:",
     "Ye shall call on the Father in my name, in mighty prayer;",
@@ -13217,6 +13217,34 @@
     "which strongholds did cut them off",
     "that they could not get into the country which lay before us,",
     "to destroy the inhabitants of our land."
+   ]
+  },
+  "3nephi 23:1": {
+   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
+   "lines": [
+    "And now, behold, I say unto you, that ye ought to search these things.",
+    "Yea, a commandment I give unto you",
+    "that ye search these things diligently;",
+    "for great are the words of Isaiah."
+   ]
+  },
+  "3nephi 27:13": {
+   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
+   "lines": [
+    "Behold I have given unto you my gospel,",
+    "and this is the gospel which I have given unto you--",
+    "that I came into the world to do the will of my Father,",
+    "because my Father sent me."
+   ]
+  },
+  "alma 30:40": {
+   "reason": "switch gate: changed by a shipped switch, not released (held at published lines)",
+   "lines": [
+    "And now what evidence have ye",
+    "that there is no God,",
+    "or that Christ cometh not?",
+    "I say unto you that ye have none,",
+    "save it be your word only."
    ]
   }
  }
