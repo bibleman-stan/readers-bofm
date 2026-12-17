@@ -33310,7 +33310,11 @@ def calibrate_a21_neg_scope(get):
     the scope of a negation"; Stan's Mosiah 2:9 flag, 2026-12-07).
     Must-finds, read on the tree: Ether 1:34 '/ that we may not understand' (inside 'will not confound') and Alma 33:21
     '/ that ye might perish' (inside 'would not cast') carry the tag with the switch on, not off, and both verses keep their
-    one line in both bands, on = off = v5 (gate sec. 37's must-not-splits). Mosiah 2:9: alone the switch changes nothing
+    one line in both bands, on = off, and that line - the one holding the joined site - stands in v5 (gate sec. 37's
+    must-not-splits). The v5 test reads the site's line, not the whole verse (the form 3 Ne 3:8's calibration uses): a
+    later ship may move another seam of the verse by a step this layout does not run, and the whole-verse test then refused
+    every publish after it (2026-12-17: SEAM_FJ_FREEZE_ON_BOUND, lensed, put 'eyes / that ye might be healed' in Alma
+    33:21; the 'that ye might perish' line is unchanged). Mosiah 2:9: alone the switch changes nothing
     (no a21 site at '/ to trifle': SEAM_W135_BELOW_BOUND finds it); with SEAM_W135_BELOW_BOUND the tag stands at
     '/ to trifle' and the oral line is held against m122's ceiling (a 'ceiling held' row; calibrate_w135_below).
     Must-nots, no tag: Mosiah 2:9 '/ that ye may hear' (under 'open', a conjunct of 'hearken', which has its own subject:
@@ -33319,6 +33323,16 @@ def calibrate_a21_neg_scope(get):
     3 Ne 13:5 '/ that they may be seen' (purpose join-defaults under a clause of their own - the hypocrites' 'as' clause, the
     'for they love' clause - that stands between them and 'do not sound' / 'shalt not do'). Refuses on any failure."""
     who = "SEAM_A21_NEG_SCOPE"
+
+    def site_line_published(lines, before, v5):
+        """the line of `lines` that holds `before` joined (not opening it) stands verbatim in v5"""
+        hit = [x for x in lines if before in x and not x.startswith(before)]
+        return len(hit) == 1 and hit[0] in v5
+    # the test itself (m23): the site's line found in a v5 that moved another seam; refused when v5 splits the site, or
+    # when the layout lost the site
+    assert site_line_published(["A b,", "c that d e."], "that d", ["A", "b,", "c that d e."])
+    assert not site_line_published(["A b,", "c that d e."], "that d", ["A b,", "c", "that d e."])
+    assert not site_line_published(["A b,", "c", "that d e."], "that d", ["A b,", "c", "that d e."])
     try:
         for bk, cv, before in A21_NEG_FINDS:
             assert A21_NEG_TAG not in _w135n_why(get, bk, cv, before, False, False), \
@@ -33329,8 +33343,9 @@ def calibrate_a21_neg_scope(get):
             for band in BANDS:
                 a_ = _w135n_lay(get, bk, cv, band, False, False)[0]
                 b_ = _w135n_lay(get, bk, cv, band, False, True)[0]
-                assert a_ == b_ and (_hand_set(bk, cv) or a_ == _v5_verse(bk, cv)) and not any(x.startswith(before) for x in b_), \
-                    f"calibration: {who} must-not-split - {bk} {cv} ({band}) keeps '{before}' joined, = v5 ({b_})"
+                assert a_ == b_ and not any(x.startswith(before) for x in b_) and \
+                    (_hand_set(bk, cv) or site_line_published(a_, before, _v5_verse(bk, cv))), \
+                    f"calibration: {who} must-not-split - {bk} {cv} ({band}) keeps '{before}' joined, its line in v5 ({b_})"
         w_ = _w135n_why(get, "mosiah", (2, 9), "to trifle", True, True)
         if PURPOSE_TO_JOIN:
             # flipped under SEAM_PURPOSE_TO_JOIN (atu-method's ruling, 2026-12-16): w259 bars '/ to trifle' (the to-phrase of
@@ -33366,7 +33381,7 @@ def calibrate_a21_neg_scope(get):
             f"calibration: {who} must-find - Mormon 5:11 (oral) one line ({on_})"
     finally:
         globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
-    print(f"calibration: {who} passed - must-find, tagged on, untagged off, one line = v5 in both bands: Ether 1:34 '/ that we "
+    print(f"calibration: {who} passed - must-find, tagged on, untagged off, the site's one line in v5, both bands: Ether 1:34 '/ that we "
           "may not understand', Alma 33:21 '/ that ye might perish'; Mosiah 2:9 unchanged alone, '/ to trifle' "
           + ("barred by w259 (SEAM_PURPOSE_TO_JOIN), no weight to tag" if PURPOSE_TO_JOIN else "tagged with SEAM_W135_BELOW_BOUND")
           + "; must-not, no tag: Mosiah 2:9 '/ that ye may hear' (the 'but' corrective outside the "
