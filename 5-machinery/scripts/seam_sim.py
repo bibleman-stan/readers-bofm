@@ -6363,6 +6363,102 @@ def calibrate_w130_lookahead(get):
         globals()["CURRENT_BAND"], globals()["CURRENT_VERSE"] = band0, verse0
 
 
+def calibrate_fj_freeze_on_bound(get):
+    """m23 for SEAM_FJ_FREEZE_ON_BOUND (atu-method's ruling, ledger note 9fa7880, as gates sec. 122 (a60fdca) amended it:
+    v2 (2)'s freeze is engine design whose only warrant is keeping the frame on its main clause's line; once the frame's
+    join breaks on the laid-out line (the bound is no condition), ruling (1) governs, with FW-SIZE-OUTER). Every check reads
+    the engine's own lines (simulate on the published input), never the published edition: the must-finds are
+    engine-review holds or a final pin, whose published lines already split where the switch splits.
+    Must-find, FJ_FMF (each in the bands named): Alma 51:14 - the when-frame "when Moroni saw this, and also saw that the
+    Lamanites were coming into the borders of the land" joined with "he was exceedingly wroth ..." is past the bound, and
+    SEAM_W319 breaks the join; each verb carries its own complement (m107, FW-WT-PAIR), so a line opens at "and also saw
+    that the Lamanites" (both bands). Alma 42:28 - the if-frame "If he has desired to do evil, and has not repented in his
+    days" arrives joined; SEAM_W319 breaks the join; "repented" carries the oblique "in his days" (any oblique counts,
+    adjuncts included: atu-nlp-wiki 7c062d5, FW-WT-PAIR atu-method c0427d4), so a line opens at "and has not repented"
+    (both bands). 1 Ne 15:24 (gates sec. 122: within the bound, SEAM_W319 breaks the join) - a line opens at "and would hold
+    fast unto it" in the oral band, where m107 takes the pair (M107_BANDS); in the silent band the lifted frame's line is
+    under the band's threshold and its own rule keeps it whole (logged lifted, not asserted). Each logs a lifted row; off,
+    none of these lines opens.
+    Must-not, FJ_FMN_JOINED (both bands): a frame that still joins its main clause and has a seam inside it keeps the freeze
+    - Alma 8:26 "because thou hast fed me and taken me in, thou art blessed" and Moroni 6:8 "as oft as they repented and
+    sought forgiveness, with real intent, they were forgiven" (corpus cases: the freeze refuses the pair seam inside the
+    frame, FRAME_WHOLE, and the join holds) stay on one line, no lifted row.
+    Must-not, FJ_FMN_PAIR (both bands): the lift hands a refused seam to its own rule, it does not open it - a lifted frame
+    whose bare pair arrives joined keeps it joined.
+    Knock-outs: the switch off fails every must-find; the join condition dropped (_FJ_LIFT_KO "join") lifts a joined frame
+    and fails FJ_FMN_JOINED. Refuses on any failure."""
+    who = "SEAM_FJ_FREEZE_ON_BOUND"
+    assert FRAME_JOIN and W319, f"calibration: {who} - reads SEAM_FRAME_JOIN v2's freeze and SEAM_W319's step: turn both on"
+    on0, band0, verse0 = FJ_FREEZE_ON_BOUND, CURRENT_BAND, CURRENT_VERSE
+
+    def lay(bk, cv, band, on):
+        globals()["FJ_FREEZE_ON_BOUND"] = on
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
+        globals()["CURRENT_BAND"] = band
+        FJ_FREEZE_LOG.clear()
+        lines_, sents_ = get(bk, cv)
+        out_ = [x.strip() for x in simulate(list(lines_), sents_, band)[0]]
+        return out_, {r[3].split(":")[0] for r in FJ_FREEZE_LOG if r[0] == CURRENT_VERSE and r[1] == band}
+
+    opens_ = lambda out, ph: any(al(x).startswith(al(ph)) for x in out)
+    whole_ = lambda out, ph: any(al(ph) in al(x) for x in out)
+
+    def finds(on=True):
+        bad_ = []
+        for bk, cv, ph, bands_ in FJ_FMF:
+            for band in bands_:
+                out_, rows_ = lay(bk, cv, band, on)
+                if not (opens_(out_, ph) and "lifted" in rows_):
+                    bad_.append(f"{bk} {cv} {band}: a line must open at '{ph}', the frame lifted ({out_}, {rows_})")
+        return bad_
+
+    def nots_joined():
+        bad_ = []
+        for bk, cv, ph in FJ_FMN_JOINED:
+            for band in BANDS:
+                out_, rows_ = lay(bk, cv, band, True)
+                if not whole_(out_, ph) or "lifted" in rows_:
+                    bad_.append(f"{bk} {cv} {band}: '{ph}' must stay on one line, no frame lifted ({out_}, {rows_})")
+        return bad_
+    try:
+        res_ = []
+        bad_ = finds()
+        assert not bad_, f"calibration: {who} must-find - " + "; ".join(bad_)
+        res_.append("FIND " + ", ".join(f"{bk} {cv[0]}:{cv[1]} ({'/'.join(b_)})" for bk, cv, _p, b_ in FJ_FMF))
+        bad_ = nots_joined()
+        assert not bad_, f"calibration: {who} must-not (the join holds) - " + "; ".join(bad_)
+        res_.append("NOT joined " + ", ".join(f"{bk} {cv[0]}:{cv[1]}" for bk, cv, _p in FJ_FMN_JOINED))
+        bad_ = []
+        for bk, cv, ph in FJ_FMN_PAIR:
+            lines_, sents_ = get(bk, cv)
+            assert any(al(ph) in al(x) for x in lines_), f"calibration: {who} - {bk} {cv}'s pair must arrive joined - re-derive"
+            for band in BANDS:
+                out_, rows_ = lay(bk, cv, band, True)
+                if not (whole_(out_, ph) and "lifted" in rows_):
+                    bad_.append(f"{bk} {cv} {band}: the frame lifted, '{ph}' must stay on one line ({out_}, {rows_})")
+        assert not bad_, f"calibration: {who} must-not (the pair's own rule decides) - " + "; ".join(bad_)
+        res_.append("NOT lifted, bare pair " + ", ".join(f"{bk} {cv[0]}:{cv[1]}" for bk, cv, _p in FJ_FMN_PAIR))
+        # knock-out 1: the switch off - every must-find must fail
+        ko_ = finds(on=False)
+        assert len(ko_) == sum(len(b_) for _b, _c, _p, b_ in FJ_FMF), \
+            f"calibration: {who} - knock-out (switch off) must fail every must-find ({ko_})"
+        res_.append(f"KO-OFF {len(ko_)} refusals")
+        # knock-out 2: the join condition dropped - a joined frame is lifted
+        _FJ_LIFT_KO.add("join")
+        try:
+            ko_ = nots_joined()
+        finally:
+            _FJ_LIFT_KO.discard("join")
+        assert ko_, f"calibration: {who} - knock-out (join condition dropped) must fail the joined must-not ({ko_})"
+        res_.append(f"KO-JOIN {len(ko_)} refusals")
+        print(f"calibration: {who} - {len(res_)} checks pass: " + "; ".join(res_), flush=True)
+    finally:
+        globals()["FJ_FREEZE_ON_BOUND"] = on0
+        _FJ_LIFT_KO.clear()
+        FJ_FREEZE_LOG.clear()
+        globals()["CURRENT_BAND"], globals()["CURRENT_VERSE"] = band0, verse0
+
+
 # SEAM_W119 (default off): w119 - 'liken … unto / like unto' is an obligatory prepositional complement (graded list)
 W119 = True
 W121_JD = -3        # Croft-1995 Table 12 p.861: 91% (135 of 149) whole (atu-method 736d123); a calibration start
@@ -8736,6 +8832,10 @@ W332_TAG = "w332 aictp "
 # the formula's circumstance is a must-find (Alma 8:8 "And it came to pass that when Alma had come to the city of Ammonihah
 # / he began to preach"; a must-not until Stan ruled), and so is a fronted "where" clause (W332_WHERE_CASE, below). Graded
 # frames (w329 (c2)) are calibrate_w329's
+# gates sec. 122: the first build's misfire named above, checked on W319's own decision (book, (ch, v), the main clause's
+# first words, the phrase W319's layout may not break before). Named by atu-method; Hel 13:26 is on overrides.json and
+# switch-gate-held.txt (m140-released), so engine lines are asserted
+W319_OWN_NOTS = (("helaman", (13, 26), "ye are angry with him", "and declareth unto you the word"),)
 W319_CASES = (("1nephi", (16, 17), "we did pitch our tents", True, ()),
               ("2nephi", (17, 9), "surely ye shall not be established", True, ()),
               ("2nephi", (1, 31), "thy seed shall be blessed", True, ()),
@@ -9845,13 +9945,15 @@ def frame_input_join(lines, sents):
                 if any(id(x) in v.off and v.off[id(x)] < acc for x in s):
                     hit = frame_join_site(int(tok.id), by, kids, span)
                     key_ = (id(s), hit[0]) if hit else None
+                    if hit and key_ in _FJ_LIFTED:
+                        hit = None         # SEAM_FJ_FREEZE_ON_BOUND: the lifted frame's join failed on the laid-out line
                 break
-        inside = not hit and _fj_inside(v, acc, frames)
+        inside = not hit and _fj_inside(v, acc, _fj_frozen(frames))   # SEAM_FJ_FREEZE_ON_BOUND: a lifted frame's break stays
         if ds_keys:
             # SEAM_DIRECT_SPEECH (a): a frame holding its own direct quotation is not joined, inside or to its clause
             if hit and key_ in ds_keys:
                 hit = None
-            if inside and all(k in ds_keys for k in frames if frames[k][0] < acc <= frames[k][1]):
+            if inside and all(k in ds_keys for k in _fj_frozen(frames) if frames[k][0] < acc <= frames[k][1]):
                 inside = False
         acc += len(al(ln))
         if hit:
@@ -9863,6 +9965,139 @@ def frame_input_join(lines, sents):
         else:
             out.append(ln)
     return out
+
+
+# SEAM_FJ_FREEZE_ON_BOUND (default off; atu-method's ruling, ledger note 9fa7880, 2026-12-17): SEAM_FRAME_JOIN v2 (2)'s
+# whole-frame freeze - frame_input_join's inside-join and every FRAME_WHOLE refusal (split_line, m107's walk, w84's member
+# split) - is engine design, not canon; its only warrant is keeping the frame on its main clause's line. Where the frame's
+# join does not hold on the laid-out line - the layout's final lines break at the frame's own join site, so the frame
+# stands on its own line - ruling (1) governs: "inside a frame each seam follows its own rule" (S-a's clause default, w130,
+# m107 and w84 as usual), with FW-SIZE-OUTER on the frame's own line. The bound is no condition (atu-method gates sec. 122,
+# a60fdca): a frame that still joins its main clause keeps the freeze, past the bound included; a frame whose join breaks
+# within the bound (1 Ne 15:24) is lifted like one past it. The break is known only once the layout and its post-steps have
+# run (Alma 51:14, Alma 42:28: the joined line is past the bound and goes to review; SEAM_W319's step then breaks the join),
+# so frame_input_join only proposes. The verse is laid out with every frame frozen (the layout as without the switch); each
+# frame whose join so fails, and whose freeze acted inside it (a seam refused, FRAME_WHOLE, or an input break closed), is
+# lifted: the verse is laid out once more from its input with the break at the frame's failed join site taken as an input
+# break and those frames' freeze off - frame_input_join neither joins that site nor closes an inside break (it stays a
+# break unless its own rules join it), and the frame's line is laid out as any line, every refused seam re-decided by its
+# own rules (FW-WT-PAIR's join for a pair of bare members still holds). The kept layout is the frozen one with only the
+# breaks inside the lifted frames' lines (after the frame line's start, before the failed join site) taken from the lifted
+# layout - the switch moves nothing outside a lifted frame, and the frozen layout's record (review lists, frame logs, step
+# provenance) stands, with the merge as its own step "fj-freeze-on-bound". A lifted frame whose join site is not broken in
+# the lifted layout is not lifted (the freeze's warrant is back). Read from the tree and the engine's own bound: no word
+# list, no verse list, no punctuation test
+FJ_FREEZE_ON_BOUND = os.environ.get("SEAM_FJ_FREEZE_ON_BOUND", "0") == "1"
+FJ_FREEZE_LOG = set()   # (verse, band, frame words, verdict): "lifted: <breaks added> / <removed>" | "kept: ..."
+_FJ_LIFTED = set()      # the frame keys (id(sent), F) whose freeze is lifted in the layout running now
+_FJ_LIFT_IN = [False]   # the lifting's own layouts are running
+_FJ_LIFT_KO = set()     # calibration knock-outs only: "join" drops the join-broken condition
+# calibrate_fj_freeze_on_bound's cases (book, (ch, v), phrase), none from a frozen gold chapter (gates sec. 122, a60fdca):
+# must-finds (a line opens at the phrase, in the bands named), must-nots for a frame that still joins its main clause (the
+# phrase stays on one line, no frame lifted), and must-nots for a lifted frame (the bare pair arriving joined stays on one
+# line: the pair's own rule decides)
+FJ_FMF = (("alma", (51, 14), "and also saw that the Lamanites", ("oral", "silent")),
+          ("alma", (42, 28), "and has not repented in his days", ("oral", "silent")),
+          ("1nephi", (15, 24), "and would hold fast unto it", ("oral",)))
+FJ_FMN_JOINED = (("alma", (8, 26), "because thou hast fed me and taken me in, thou art blessed"),
+                 ("moroni", (6, 8), "as oft as they repented and sought forgiveness, with real intent, they were forgiven"))
+FJ_FMN_PAIR = (("ether", (14, 1), "his tool or his sword"),)
+
+
+def _fj_frozen(keys):
+    """SEAM_FJ_FREEZE_ON_BOUND: of these frame keys, the frames whose whole-frame freeze applies in this layout"""
+    return {k for k in keys if k not in _FJ_LIFTED} if _FJ_LIFTED else keys
+
+
+def _fj_unbound(out, lines, sents, fw_rows):
+    """SEAM_FJ_FREEZE_ON_BOUND: the frames of the layout out whose join does not hold - a break at one of the frame's join
+    sites (gates sec. 122, a60fdca: the bound is no condition; a frame that still joins its main clause keeps the freeze,
+    past the bound included) - and whose freeze acted inside them: a seam refused (fw_rows, the FRAME_WHOLE offsets of
+    this layout) or an input break closed (in lines, not in out). {key: (region start, the failed site, frame words)}:
+    the region is the frame's line - from the start of out's line holding the frame's first word to the first broken site.
+    Calibration knock-out only: _FJ_LIFT_KO "join" drops the join condition (an unbroken frame is taken at its first site)"""
+    v = Verse(list(out), sents)
+    frames, _sites = _fj_frames(v)
+    brk, inp = _bset(out), _bset(lines)
+    res = {}
+    for key, (lo, hi, st) in frames.items():
+        cut_ = st & brk
+        if not cut_:
+            if "join" not in _FJ_LIFT_KO or not st:
+                continue                   # the join holds on the laid-out line: the freeze has its warrant
+            cut_ = {min(st)}
+        if not any(lo < o <= hi for o in fw_rows) and not any(lo < o <= hi and o not in brk for o in inp):
+            continue                       # the freeze did nothing inside this frame
+        start_ = max(x for x in brk | {0} if x <= lo)
+        res[key] = (start_, min(cut_), " ".join(x.form for x in v.toks(lo, hi + 1) if x.upos != "PUNCT")[:80])
+    return res
+
+
+_FJ_RESTORE = ("OUTER_REVIEW", "OUTER_SHUT", "OUTER_WHY", "W102_REVIEW", "W102_REVIEW_BROAD", "FRAME_WHETHER", "FRAME_TRAIL",
+               "FRAME_DISPLACED", "FRAME_WHOLE", "FRAME_BOUND", "FRAME_INFRAME_INPUT", "FRAME_JOIN_INPUT", "FRAME_JOIN_LOG",
+               "BAR_ADDRESS_REVIEW", "W124_REVIEW", "PURPOSE_TO_REVIEW", "NOUN_APPOS_REVIEW", "W319_LOG", "W329_LOG",
+               "M107_LOG", "W17X_SEEN", "W17X_VETO", "W17X_STAMPS", "W17X_SELECTS", "SPLIT_DROPS")
+
+
+def _fj_freeze_on_bound(lines, sents, band):
+    """SEAM_FJ_FREEZE_ON_BOUND: simulate's layout, with the breaks inside each frame whose join does not hold on the
+    laid-out line (_fj_unbound) taken from a layout with that frame's freeze lifted"""
+    def lay_(src, lift):
+        _FJ_LIFTED.clear(); _FJ_LIFTED.update(lift)
+        # this layout's own refusals: rows an earlier layout of the verse-band left are set aside and put back after it
+        old_ = {r for r in FRAME_WHOLE if r[0] == CURRENT_VERSE and r[1] == band}
+        FRAME_WHOLE.difference_update(old_)
+        try:
+            r_ = simulate(src, sents, band)
+            return r_, {o for vv, b, o in FRAME_WHOLE if vv == CURRENT_VERSE and b == band}
+        finally:
+            FRAME_WHOLE.update(old_)
+    _FJ_LIFT_IN[0] = True
+    try:
+        res, fw = lay_(lines, set())
+        lift = _fj_unbound(res[0], lines, sents, fw)
+        if not lift:
+            return res
+        # the frozen layout's record stands: everything the lifted layout writes is taken back after it
+        snap_ = {n: type(globals()[n])(globals()[n]) for n in _FJ_RESTORE}
+        kept_, words_ = set(), {k: x[2] for k, x in lift.items()}
+        try:
+            while lift:
+                # the frame's line as the frozen layout laid it: its start (a break of the frozen layout) and its failed
+                # join site are input breaks, so the lifted layout lays the frame on its own line
+                src_ = _relayout(list(lines), _bset(lines) | {cut for _st, cut, _w in lift.values()}
+                                 | {st for st, _c, _w in lift.values() if st > 0})
+                res2, _fw2 = lay_(src_, set(lift))
+                b2_ = _bset(res2[0])
+                gone_ = {k for k, (_st, cut, _w) in lift.items() if cut not in b2_}
+                if not gone_:
+                    break
+                kept_ |= gone_                 # its join holds again once lifted: the freeze's warrant is back
+                lift = {k: x for k, x in lift.items() if k not in gone_}
+        finally:
+            for n_, old_ in snap_.items():
+                cur_ = globals()[n_]
+                if isinstance(cur_, list):
+                    cur_[:] = old_
+                else:
+                    cur_.clear(); cur_.update(old_)
+        b1_ = _bset(res[0])
+        for k in sorted(kept_, key=str):
+            FJ_FREEZE_LOG.add((CURRENT_VERSE or "", band, words_[k], "kept: the join holds once lifted"))
+        if not lift:
+            return res
+        region_ = lambda o: any(st < o < cut for st, cut, _w in lift.values())
+        new_ = {o for o in b1_ if not region_(o)} | {o for o in b2_ if region_(o)}
+        for k, (st, cut, w_) in sorted(lift.items(), key=str):
+            add_ = sorted(o for o in new_ - b1_ if st < o < cut)
+            rem_ = sorted(o for o in b1_ - new_ if st < o < cut)
+            FJ_FREEZE_LOG.add((CURRENT_VERSE or "", band, w_, f"lifted: added {add_} removed {rem_}"))
+        if new_ == b1_:
+            return res
+        return (_pass(res[0], "fj-freeze-on-bound", lambda x: _relayout(list(x), new_)),) + tuple(res[1:])
+    finally:
+        _FJ_LIFTED.clear()
+        _FJ_LIFT_IN[0] = False
 
 
 def _d3b_fronted(f_lo, c, i, by, kids, span):
@@ -13504,7 +13739,7 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         if sa_under and not _sa_def(tys):
             G_.append((o, depth, a, b, "skip:sa-under"))
             continue
-        if fj_keys and _fj_inside(v, o, fj_keys):
+        if fj_keys and _fj_inside(v, o, _fj_frozen(fj_keys)):   # (SEAM_FJ_FREEZE_ON_BOUND: not in a lifted frame)
             # SEAM_FRAME_JOIN v2 (2): the whole frame joins its main clause - no seam inside a frame whose join is on this  [m187 TC1: FW-KEEP-JD]
             # line (never a tail-only join; Alma 55:26's re-layout cut inside the frame)
             FRAME_WHOLE.add((CURRENT_VERSE, CURRENT_BAND, o))
@@ -17463,6 +17698,10 @@ def simulate(lines, sents, band):
     """the layout (_simulate_body), and at the outermost call SEAM_W174_AMEN_JOIN's attach of a closing lone Amen"""
     if OUTER_RULED_PHRASE and _SIM_DEPTH[0] == 0 and not _ORP["busy"] and _orp_site(sents):
         return _orp_simulate(lines, sents, band)   # SEAM_OUTER_RULED_PHRASE: without and with the switch, decided
+    # SEAM_FJ_FREEZE_ON_BOUND sits inside SEAM_OUTER_RULED_PHRASE: each layout that switch decides between is the lifted one,
+    # and its snapshot / restore covers this switch's state and log
+    if FJ_FREEZE_ON_BOUND and FRAME_JOIN and _SIM_DEPTH[0] == 0 and not _FJ_LIFT_IN[0]:
+        return _fj_freeze_on_bound(lines, sents, band)   # SEAM_FJ_FREEZE_ON_BOUND: the freeze only while the join holds
     # SEAM_W320: a verse with a merged offset is first laid out with W320 off, so that w320_apply keeps that layout's breaks
     # between the offset's asides (the merge only declines to add). Only such verses pay for the second layout
     w320_base = None
@@ -19630,7 +19869,7 @@ def _m107_walk(v, a, b, take):
         if score(v, base, o, b, tys, s, i)[0] is None:
             continue
         # [m187 TC1: FW-KEEP-JD]
-        if FRAME_JOIN and _fj_inside(v, o, _fj_span(v, base, b)):
+        if FRAME_JOIN and _fj_inside(v, o, _fj_frozen(_fj_span(v, base, b))):   # (SEAM_FJ_FREEZE_ON_BOUND: lifted frames out)
             # SEAM_FRAME_JOIN v2 (2): the whole frame joins its main clause - no m107 split inside a joined frame  [m187 TC1: FW-KEEP-JD]
             # (1 Ne 15:24 "and whoso would hearken unto the word of God, / and would hold fast unto it, they would")
             FRAME_WHOLE.add((CURRENT_VERSE, CURRENT_BAND, o))
@@ -19858,7 +20097,7 @@ def _w84_apply(v, out, starts, total, seams, join, s_):
         if not c or score(v, a, o, b, *c[0])[0] is None:
             return None
         # [m187 TC1: FW-KEEP-JD]
-        if FRAME_JOIN and _fj_inside(v, o, _fj_span(v, a, b)):
+        if FRAME_JOIN and _fj_inside(v, o, _fj_frozen(_fj_span(v, a, b))):   # (SEAM_FJ_FREEZE_ON_BOUND: lifted frames out)
             FRAME_WHOLE.add((CURRENT_VERSE, CURRENT_BAND, o))
             return None                 # SEAM_FRAME_JOIN v2 (2): no member split inside a joined frame  [m187 TC1: FW-KEEP-JD]
         left, right = _split_text_at(res[j], o - a)
@@ -20305,6 +20544,9 @@ def calibrate_new(get):
         finally:
             globals()["W319_LEN"] = len_
         calibrate_w319_len(get)      # the length test at every figure a98 is ruled on, whatever SEAM_W319_LEN is set to
+    if FJ_FREEZE_ON_BOUND:
+        # SEAM_FJ_FREEZE_ON_BOUND reads the shipped SEAM_W319 step (on, at its SEAM_W319_LEN): it runs after W319's own
+        calibrate_fj_freeze_on_bound(get)
 
 
 def calibrate_w329(get):
@@ -27761,20 +28003,38 @@ def calibrate_w319(get, cases):
     the frame's seam after the layout). Each case is simulate()'s layout of the verse's input lines, both bands, the switch
     off and on. Must-finds: on, a line opens on the main clause's first words `at`, and off none does (the case tests the
     switch); a W319_LOG row names the verse. Must-nots: on, no line opens on `at` (class 2's content clause, a frame w319
-    does not reach). Each case's `nots`: phrases no line may open on with the switch on - the frame stays whole and the seam
-    break is the one at its end (atu-method's W319 lenses, class 1: Ether 12:31 'and did speak', Mosiah 28:20 'after king
-    Mosiah', 3 Ne 3:21 'if we do this'). w332 (a): a must-find named in W319_CASE_KIND has a row whose kind starts with
+    does not reach). Each case's `nots`: phrases W319's own layout may not break before with the switch on - the frame
+    stays whole and the seam break is the one at its end (atu-method's W319 lenses, class 1: Ether 12:31 'and did speak',
+    Mosiah 28:20 'after king Mosiah', 3 Ne 3:21 'if we do this'); asserted on W319's own decision - the layout's breaks
+    before SEAM_FJ_FREEZE_ON_BOUND's merge, which is that switch's and its lenses' (gates sec. 122). W319_OWN_NOTS: the
+    same for Hel 13:26, the first build's misfire, with W319's row and its break at the frame's seam. w332 (a): a must-find named in W319_CASE_KIND has a row whose kind starts with
     the kind given there (the formula's circumstance, W332_TAG; the fronted "where"). Refuses on any failure."""
     who = "SEAM_W319"
     on0, band0 = W319, CURRENT_BAND
     opens_ = lambda lines, ph: any(al(x).startswith(al(ph)) for x in lines)
+
+    raw_ = [None]
 
     def lay(bk, cv, band, on):
         globals()["W319"] = on
         globals()["CURRENT_VERSE"] = sp.VERSE_TAG = f"{bk} {cv[0]}:{cv[1]}"
         globals()["CURRENT_BAND"] = band
         l_, s_ = get(bk, cv)
-        return [x.strip() for x in simulate(list(l_), s_, band)[0]]
+        raw_[0] = simulate(list(l_), s_, band)[0]
+        return [x.strip() for x in raw_[0]]
+
+    def own_(lines, ph):
+        """the layout's breaks before SEAM_FJ_FREEZE_ON_BOUND's merge (W319's own step and the layout it wrote), and the
+        offset where ph starts. gates sec. 122: the nots test W319's own decision - W319 adds no break inside the frame,
+        and the frame it leaves is whole; a break the lift adds inside a frame whose join W319 broke is that switch's (its
+        lenses judge it)"""
+        b_ = set(_bset(lines))
+        for st_ in getattr(raw_[0], "steps", ()):
+            if st_[0] == "fj-freeze-on-bound":
+                b_ = (b_ - set(st_[1])) | set(st_[2])
+        j_ = al("".join(lines)).find(al(ph))
+        assert j_ > 0, f"calibration: {who} - '{ph}' not found - re-derive"
+        return b_, j_
     try:
         for bk, cv, at, find, nots in cases:
             key_ = f"{bk} {cv[0]}:{cv[1]}"
@@ -27791,8 +28051,23 @@ def calibrate_w319(get, cases):
                 else:
                     assert not opens_(on_, at), f"calibration: {who} must-not - {key_} ({band}) '/ {at}': on {on_}; rows {rows_}"
                 for ph in nots:
-                    assert not opens_(on_, ph), \
-                        f"calibration: {who} - {key_} ({band}): a line opens on '{ph}' inside the frame ({on_})"
+                    b_, j_ = own_(on_, ph)
+                    assert j_ not in b_, \
+                        f"calibration: {who} - {key_} ({band}): W319's layout breaks at '{ph}' inside the frame ({on_}; " \
+                        f"steps {getattr(raw_[0], 'steps', ())})"
+        # gates sec. 122: Hel 13:26 (the first build's misfire, the comment at SEAM_W319) - W319's own layout breaks the
+        # frame's join and nothing inside the frame; it is checked on W319's own decision, like the nots above
+        for bk, cv, at, ph in W319_OWN_NOTS:
+            key_ = f"{bk} {cv[0]}:{cv[1]}"
+            for band in BANDS:
+                W319_LOG.clear()
+                on_ = lay(bk, cv, band, True)
+                b_, j_ = own_(on_, ph)
+                rows_ = [r for r in W319_LOG if r[0] == key_]
+                k_ = al("".join(on_)).find(al(at))
+                assert rows_ and k_ in b_ and j_ not in b_, \
+                    f"calibration: {who} must-not - {key_} ({band}): W319 breaks at '{at}' and nothing at '{ph}' inside " \
+                    f"the frame ({on_}; rows {rows_}; steps {getattr(raw_[0], 'steps', ())})"
         # w329 (d) widened: a frame whose own words hold no verb is not reached (Hel 11:16 'if so')
         globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "helaman 11:16"
         found_ = False
@@ -27811,7 +28086,8 @@ def calibrate_w319(get, cases):
     W319_LOG.clear()
     W329_LOG.clear()
     print(f"calibration: {who} passed - " + "; ".join(f"{'must-find' if f else 'must-not'} {b} {c[0]}:{c[1]} '/ {a}'"
-                                                      for b, c, a, f, _n in cases) + "; Hel 11:16 'if so' not reached")
+                                                      for b, c, a, f, _n in cases) + "; Hel 11:16 'if so' not reached; "
+          "W319's own layout breaks nothing inside the frame: " + ", ".join(f"{b} {c[0]}:{c[1]}" for b, c, _a, _p in W319_OWN_NOTS))
 
 def calibrate_w319_len(get):
     """m23 for SEAM_W319_LEN (a93's "unless it's exceptionally short"; a98's figure): simulate()'s layout of the verse's
@@ -33918,7 +34194,7 @@ def main():
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W130_EXCL_LOG, W130_VETO, W146_REMNANT_SKIP, W143_LOG, W143_W159,
                  W190_ATTRIB_LOG, W176_LOG, PAIR_UNDER_SPLIT_LOG,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW, W285_LOG, W285_PAST, W285_KEPT, DIRECT_SPEECH_LOG, FW_ACT_NAMED_LOG, AUX_BAR_TREE_LOG, PURPOSE_TO_BETWEEN_LOG, NOUN_APPOS_DOUBT_LOG, NOUN_APPOS_FU_LOG, GO_WHITHER_LOG, NOUN_APPOS_WEIGHT_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW, W285_LOG, W285_PAST, W285_KEPT, DIRECT_SPEECH_LOG, FW_ACT_NAMED_LOG, AUX_BAR_TREE_LOG, PURPOSE_TO_BETWEEN_LOG, NOUN_APPOS_DOUBT_LOG, NOUN_APPOS_FU_LOG, GO_WHITHER_LOG, NOUN_APPOS_WEIGHT_LOG, FJ_FREEZE_LOG):
         log_.clear()
     W339_LOG.clear()      # SEAM_W339: rows a calibration's layout left are not the run's
     for log_ in (OUTER_RULED_REVIEW, OUTER_RULED_HELD, OUTER_RULED_SHUT, OUTER_RULED_LOG):
@@ -34205,6 +34481,8 @@ def main():
                                      "SEAM_W130_LOOKAHEAD: a seam w130 bars on the line an equal-rank seam leaves gave way to it"),
                                     (W130_LOOKAHEAD, W130_LA_EXEMPT, "w130-lookahead-veto-exempt.txt",
                                      "SEAM_W130_LOOKAHEAD: layouts SEAM_W130's veto kept for the look-ahead's own swap"),
+                                    (FJ_FREEZE_ON_BOUND, FJ_FREEZE_LOG, "fj-freeze-on-bound.txt",
+                                     "SEAM_FJ_FREEZE_ON_BOUND: frames whose join failed on the laid-out line (lifted | kept)"),
                                     (W321, W321_LOG, "w321.txt", "SEAM_W321: sites"),
                                     (W322, W322_LOG, "w322.txt", "SEAM_W322: sites"),
                                     (W338, W338_LOG, "w338.txt", "SEAM_W338: an existential's extension kept with its noun"),

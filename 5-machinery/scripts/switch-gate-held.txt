@@ -682,8 +682,18 @@ alma 29:9
 3nephi 27:13
 moroni 2:2
 alma 56:43
-# # SEAM_OUTER_RULED_PHRASE hold (atu-method gates sec. 117, f3a5e91): Alma 51:14 over-merge reject (engine own m107 pair join, ledger ENGINE_M107_PAIR_JOINED); Alma 42:28 held on doubt (in his days as m107 oblique, wiki asked)
+# SEAM_OUTER_RULED_PHRASE hold (atu-method gates sec. 117, f3a5e91): Alma 51:14 over-merge reject (engine own m107 pair join, ledger ENGINE_M107_PAIR_JOINED); Alma 42:28 held on doubt (in his days as m107 oblique, wiki asked)
 alma 51:14
 alma 42:28
 # lever 2 hold (atu-method gates sec. 124, 7e0fd26): Alma 8:10 held at published lines - both lenses reject the engine lines after the prayer reattachment (supplementive participle joined, a70 reader question; noun cut from its appositive content clause, ledger NOUN_CONTENT_CUT_WHERE_PARTICIPLE_JOINS)
 alma 8:10
+# SEAM_FJ_FREEZE_ON_BOUND holds (atu-method gates sec. 126, 167f249 and ced83e0; ledger class FJ_LIFT_INSIDE_FRAME_RULES): the lifted frame's own rules cut it - bare pairs split, FW-WT-PAIR (2) (Alma 29:10, Alma 55:15, 3 Ne 13:30); FW-SHARED-WORD, w263 (3 Ne 12:40); FW-UNSURE, a possibly shared 'in the word of God' (Alma 14:8); a clausal object cut (2 Ne 17:16); a participle cut from its noun (Mosiah 29:7); an appositive cut, w159 (a) (2 Ne 27:34); a relative in doubt (2 Ne 32:8); held at published lines
+alma 29:10
+alma 55:15
+3nephi 13:30
+3nephi 12:40
+alma 14:8
+2nephi 17:16
+mosiah 29:7
+2nephi 27:34
+2nephi 32:8
