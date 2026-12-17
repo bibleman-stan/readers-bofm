@@ -256,12 +256,19 @@ def _restore(folder, key, reason=""):
         if key not in _HELD:
             sys.exit(f"hold {key}: no stored lines - run publish_edition.py --dry-run --store-holds first")
         keep = _HELD[key]["lines"]
+    _put_lines(folder, key, keep)
+
+
+def _put_lines(folder, key, keep, what="drift hold"):
+    """Put lines `keep` in place of verse `key`'s lines in the laid-out folder (the words must be identical)."""
+    book, cv = key.rsplit(" ", 1)
+    name = next(f.name for f in PREGOLD.glob("*-v5.txt") if _norm(re.sub(r"^\d+-|-2020.*$", "", f.stem)) == _norm(book))
     f = Path(folder) / name
     L = f.read_text(encoding="utf-8").splitlines()
     a, b = _verse_span(L, cv)
     # letters and digits compared (as validate_text_integrity does): a break at a dash ("blessed-- / unto", SEAM_DASH_SPLIT)
     # changes the whitespace split, not the words
-    assert _words(L[a:b]) == _words(keep), f"drift hold {key}: words differ - refused"
+    assert _words(L[a:b]) == _words(keep), f"{what} {key}: words differ - refused"
     L[a:b] = keep
     f.write_text("\n".join(L) + "\n", encoding="utf-8")
 
@@ -292,6 +299,58 @@ def _calibrate_review_release():
     assert not _review_release_ok(["For the Lord would not suffer, that:", "Inasmuch as ye will not keep"], lensed), \
         "calibration: review release - moved lines must hold"
     assert not _review_release_ok(None, lensed), "calibration: review release - a missing verse must hold"
+
+
+def _review_releases(folder, rr_rows, pinned=frozenset(), m140_rel=frozenset()):
+    """The review-released rows split (REVIEW_RELEASED_STALE_UNHELD, atu-method gates sec. 115, 4949840): released - the
+    engine's lines here equal the lensed lines, and the verse passes every hold - or stale - moved since. A stale row
+    holds its verse at its lensed lines here, whatever other hold names it. Before, a stale row was only reported, and
+    restored only if another hold list named it (at that list's older lines); otherwise the verse moved, unread. A pin or
+    an m140 release outranks a stale row, as it outranks every hold. Returns (released, stale held, stale outranked)."""
+    rel = {k for k, row in rr_rows.items() if _review_release_ok(_folder_lines(folder, k), row["lines"])}
+    held, outr = [], []
+    for k in sorted(set(rr_rows) - rel):
+        if k in pinned or k in m140_rel:
+            print(f"review-released: {k} - the engine's lines differ from the lensed lines; a pin or m140 release outranks "
+                  "the hold, back to atu-method")
+            outr.append(k)
+            continue
+        _put_lines(folder, k, rr_rows[k]["lines"], "stale review release")
+        print(f"review-released: {k} - the engine's lines differ from the lensed lines; held at its lensed lines, "
+              "back to atu-method")
+        held.append(k)
+    return rel, held, outr
+
+
+def _calibrate_stale_release():
+    """m23 for REVIEW_RELEASED_STALE_UNHELD, on a scratch folder: must-hold Alma 4:14 (its lensed lines, m204 wave 4; the
+    engine's lines planted from SEAM_OUTER_RULED_PHRASE's layout, which breaks before 'because of the resurrection') is put
+    back at its lensed lines; must-pass Alma 25:5 (its lensed lines unmoved) publishes as it is; a pin outranks the hold"""
+    import io, tempfile
+    l414 = ["Looking forward to that day,", "thus retaining a remission of their sins;",
+            "being filled with great joy because of the resurrection of the dead, according to the will and power and "
+            "deliverance of Jesus Christ from the bands of death."]
+    a414 = l414[:2] + ["being filled with great joy",
+                       "because of the resurrection of the dead, according to the will and power and deliverance of Jesus "
+                       "Christ from the bands of death."]
+    l255 = ["And the remainder,", "having fled into the east wilderness, and having usurped the power and authority over "
+            "the Lamanites,", "caused that many of the Lamanites should perish by fire because of their belief--"]
+    rows = {"alma 4:14": {"lines": l414}, "alma 25:5": {"lines": l255}}
+    name = next(f.name for f in PREGOLD.glob("*-v5.txt") if _norm(re.sub(r"^\d+-|-2020.*$", "", f.stem)) == "alma")
+    with tempfile.TemporaryDirectory() as td:
+        bf = Path(td) / name
+        for pin in (frozenset(), frozenset({"alma 4:14"})):
+            bf.write_text("\n".join(["4:14", *a414, "", "25:5", *l255, ""]) + "\n", encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                rel, held, outr = _review_releases(td, rows, pinned=pin)
+            assert "alma 25:5" in rel and _folder_lines(td, "alma 25:5") == l255, \
+                "calibration: stale review release - must-pass Alma 25:5 (lines unmoved) publishes as it is"
+            if not pin:
+                assert held == ["alma 4:14"] and _folder_lines(td, "alma 4:14") == l414, \
+                    "calibration: stale review release - must-hold Alma 4:14 is put back at its lensed lines"
+            else:
+                assert outr == ["alma 4:14"] and not held and _folder_lines(td, "alma 4:14") == a414, \
+                    "calibration: stale review release - a pin outranks the hold"
 
 
 def hold_drift(folder, release=False):
@@ -393,19 +452,24 @@ def hold_drift(folder, release=False):
     rr = REPO / "5-machinery/scripts/review-released.json"
     rr_rows = json.loads(rr.read_text(encoding="utf-8"))["verses"] if rr.exists() else {}
     _calibrate_review_release()
-    rr_rel = {k for k, row in rr_rows.items() if _review_release_ok(_folder_lines(folder, k), row["lines"])}
-    for k in sorted(set(rr_rows) - rr_rel):
-        print(f"review-released: {k} - the engine's lines differ from the lensed lines; held, back to atu-method")
+    _calibrate_stale_release()
+    rr_rel, rr_stale, rr_out = _review_releases(folder, rr_rows, pinned, m140_rel)
+    if rr_stale:
+        srcs.setdefault("review-released.json", set()).update(rr_stale)     # C4: held at the lensed lines
+        done.extend(rr_stale)
+    for src_, ks_ in (("outranked:final-pins.json", set(rr_out) & pinned), ("outranked:m140-released.txt", set(rr_out) & m140_rel)):
+        if ks_:
+            srcs.setdefault(src_, set()).update(ks_)
     # the pin and m140 checks compare keys exactly, so every hold must carry the engine's book key ("words-of-mormon"):
     # a hold keyed "wordsofmormon 1:7" still restored its verse (_restore normalizes) but would have outranked a pin on it
     bad = sorted(k for k in holds if k.rsplit(" ", 1)[0] not in BOOK_KEYS)
     bad += sorted(k for k in rr_rows if k.rsplit(" ", 1)[0] not in BOOK_KEYS)
     assert not bad, f"holds keyed by a book name the pins and releases do not use: {bad}"
     for key in holds:
-        if key in pinned or key in m140_rel or key in rr_rel:
+        if key in pinned or key in m140_rel or key in rr_rel or key in rr_stale:
             srcs.setdefault("outranked:final-pins.json", set()).update({key} & pinned)    # C4: the hold the pin outranks
             srcs.setdefault("outranked:m140-released.txt", set()).update({key} & m140_rel)
-            srcs.setdefault("outranked:review-released.json", set()).update({key} & rr_rel)
+            srcs.setdefault("outranked:review-released.json", set()).update({key} & (rr_rel | set(rr_stale)))
             continue
         _restore(folder, key, holds[key])
         done.append(key)
