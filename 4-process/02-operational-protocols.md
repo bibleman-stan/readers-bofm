@@ -271,6 +271,34 @@ snapshot (the private helper merge_stored, in the bom-reader-private reviews fol
 appends and never re-sorts), a static takeover through the private add_static_holds helper, then set_c6 (same folder).
 Expect a held-lines diff of a few entries; hundreds of changed lines mean the snapshot or a re-sort got in.
 
+### I8. A lever 2 ship reaches the input lines too (2026-12-17)
+
+A lever 2 correction is a set record appended to `5-machinery/parse/ledger.jsonl`, then
+`5-machinery/parse/build_cache.py --write` (the cache must report "equals base + ledger in all 15 books"). That
+reaches the engine's reading of every seam **inside** an input line, but not the input breaks themselves.
+`data/text-files/v4-assembled/` was generated from the parse of its day, `publish_edition.py` never regenerates it, and
+`seam_sim` keeps an input break that is a candidate seam: `split_line` scores only seams strictly inside a line. So a
+correction can leave a break the generator placed from the old reading. Alma 8:10 was the first case seen, with its
+break still before the content clause after "prayer" was corrected. atu-method measured 55 stale verses at 2f8600e
+(ledger LEVER2_INPUT_BREAKS_STALE, bec349d; ef3a691).
+
+The steps of a lever 2 ship:
+1. Append the records with old-value checks and a udtools level 5 run before and after; the after must not fail
+   where the before passes. Name the ruling or the reader batch that backs each record in its step id (e.g.
+   `lever2-ruled-wiki-44791c7-alma-8-10-2026-12-17`, `lever2-readers-a102-...`).
+2. `build_cache.py --write`, then the CoNLL-U export for each touched book (`bofm_generate.write_conllu`, run from
+   a worktree root; it writes that tree's `data/parses/v0-cache-conllu/`).
+3. **Regenerate the input lines** in the same worktree (`bofm_generate.py`; `BOFM_ASSEMBLED_DIR` sends it to a
+   scratch folder for a measurement).
+   - (a) The reach is a **publish diff** of the regenerated input against the committed input
+     (`publish_edition.py --dry-run --keep`, then the reach tool against main's v5), never an engine run alone.
+   - (b) If any verse's **words** change, stop: the regeneration is not committed until that is traced and the fix
+     ruled.
+4. Every published and pregold mover goes to atu-method whole for its two lenses. Frozen gold chapters are counted
+   only, never printed.
+5. The real publish and the commit. Once the backlog regeneration (the 55 above, plus the 2026-12-17 records) has
+   landed as its own commit, every later lever 2 ship carries its regenerated input in the same commit.
+
 ---
 
 ## H. Origin of These Protocols
