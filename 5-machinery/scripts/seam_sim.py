@@ -1096,6 +1096,50 @@ POSITIONAL = {"at", "on", "in", "upon", "before", "behind", "beside", "by", "nea
 DIRECTIONAL = {"to", "unto", "into", "onto", "upon", "toward", "towards", "from", "out", "through", "throughout",
                "over", "across", "along", "up", "down", "by", "before", "after", "forth", "away", "round", "around",
                "past", "beyond", "via", "against", "behind", "back"}
+# SEAM_GO_WHITHER (default off; ledger GO_WHITHER_CLAUSE_CUT; the wiki, atu-nlp-wiki 4689d21, strong; atu-method framework
+# 19d1214, FW-SEAM-SH l.78): "come and go bar only their first direction phrase, and only with no particle. After forth, out,
+# in the particle carries the direction, and a following phrase is an adjunct ([ours] for forth). A finite coordinated verb
+# ("came and stood") leaves them complete. A whither / whithersoever clause after a bare come or go is its goal: a
+# fused-relative prepositional phrase (CGEL pp.683, 686-687; goal complement with come and go, p.613), so the bar covers it
+# as written, whatever the parse's label (the wiki, atu-nlp-wiki 4689d21, strong). Ether 7:25 go whithersoever they would
+# and Hel 6:8 join." required_pp reads only an obl with a directional case word; this reads the clause: a dependent clause
+# of come / go after it, opened by whither or whithersoever (its mark, or an advmod where the parse labels the word so -
+# the label does not change the reading), with no particle (forth / out / in), no coordinated finite verb before it, no
+# earlier direction phrase (then it is not the first) and not "come to pass". The bar holds at any length (a grammar bar,
+# grammar_bar), so it binds both bands. Only whither / whithersoever: the wiki did not rule on where / wherever.
+GO_WHITHER = os.environ.get("SEAM_GO_WHITHER", "0") == "1"
+_GO_WHITHER_WORDS = frozenset({"whither", "whithersoever"})
+GO_WHITHER_LOG = set()      # (verse, band, "verb / clause words"): a come / go goal clause the bar held to its verb
+
+
+def go_whither_goal(h, c, by, kids):
+    """SEAM_GO_WHITHER: is the clause headed c come / go h's goal - a whither / whithersoever clause after a bare come or go,
+    its first direction (FW-SEAM-SH l.78)?"""
+    v = by.get(h)
+    if v is None or c not in kids.get(h, []) or c < h or (v.lemma or "").lower() not in ("come", "go"):
+        return False
+    cl_ = (by[c].deprel or "").split(":")[0]
+    if cl_ not in ("advcl", "ccomp", "acl", "obl", "xcomp", "parataxis"):
+        return False
+    lo_ = min(_sub_ids(c, kids))
+    opener_ = next((by[j] for j in sorted(_sub_ids(c, kids)) if j in by and by[j].upos != "PUNCT"), None)
+    if opener_ is None or (opener_.form or "").lower() not in _GO_WHITHER_WORDS \
+            or (opener_.deprel or "").split(":")[0] not in ("mark", "advmod"):
+        return False
+    ck = kids.get(h, [])
+    if (v.lemma or "").lower() == "come" and any((by[x].lemma or "").lower() == "pass" and (by[x].deprel or "").startswith("xcomp")
+                                                for x in ck):
+        return False                    # "come to pass" is a chain
+    if any(x > h and (by[x].form or "").lower() in ("forth", "out", "in") and (
+            (by[x].deprel or "") == "compound:prt" or (by[x].deprel or "").startswith("advmod")) for x in ck):
+        return False                    # the particle carries the direction
+    if any(h < x < lo_ and (by[x].deprel or "").startswith("conj") and by[x].upos == "VERB" for x in ck):
+        return False                    # "came and stood": complete
+    if any(h < x < lo_ and (by[x].deprel or "").split(":")[0] == "obl" and {
+            (by[m].form or "").lower() for m in kids.get(x, []) if (by[m].deprel or "") in ("case", "fixed")} & DIRECTIONAL
+           for x in ck):
+        return False                    # an earlier direction phrase is the first
+    return True
 
 
 def slot_of(k, by, kids):
@@ -3845,6 +3889,12 @@ def _grammar_bar(w1, w2, t, rel, gov, by, kids, i, wts=None):
     # framework §2 step 2 (a), m100: a listed verb's prepositional complement (PREP_VERBS)
     if rel == "obl" and gov is not None and any(x is gov for x in w1) and required_pp(int(gov.id), by, kids) == int(t.id):
         return "[grammar] an obligatory prepositional complement is cut from its verb (put it / into the hand)"
+    # SEAM_GO_WHITHER (FW-SEAM-SH l.78, atu-method 19d1214): a whither / whithersoever clause after a bare come / go is its
+    # goal, the first direction the bar above covers - "go / whithersoever they would" (Ether 7:25, Hel 6:8)
+    if GO_WHITHER and t is not None and gov is not None and any(x is gov for x in w1) \
+            and go_whither_goal(int(gov.id), int(t.id), by, kids):
+        GO_WHITHER_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", f"{gov.form} / " + " ".join(x.form or "" for x in w2[:4])))
+        return "[grammar] come / go's goal clause (whither / whithersoever) is cut from its verb (FW-SEAM-SH; go / whithersoever)"
     # the framework's noun-phrase bar covers a member that shares the first member's postmodifier
     # ("a ruler / and a king over this people", Mosiah 2:11; m99). Whether a postmodifier on the
     # last member is shared the words cannot tell ("the feelings of his heart and the Spirit of the
@@ -24029,6 +24079,8 @@ def _calibrate_new(get):
         calibrate_w320_fj(get)
     if W173:
         calibrate_w173(get)
+    if GO_WHITHER:
+        calibrate_go_whither(get)
     if PAIR_UNDER_SPLIT:
         calibrate_pair_under_split(get)
     if W338:
@@ -27534,6 +27586,85 @@ def calibrate_pair_under_split(get):
     print(f"calibration: {who} passed - must-finds (tree): Mormon 9:32, 1 Ne 16:29, Alma 10:13; must-find (planted input "
           "break, both bands): Mormon 9:32 'being handed down and altered by us'; must-nots: Mosiah 19:29, Mosiah 18:16 "
           "(m107), Mormon 9:32 with a planted own subject (clause conjunct)")
+
+
+def calibrate_go_whither(get):
+    """m23 for SEAM_GO_WHITHER (FW-SEAM-SH l.78, atu-method 19d1214: "A whither / whithersoever clause after a bare come or
+    go is its goal ... so the bar covers it as written, whatever the parse's label ... Ether 7:25 go whithersoever they
+    would and Hel 6:8 join."), on engine lines (simulate on the verse's input, before any writer, pin or hold), both bands.
+    Must-finds (the ruling's named verses; both are on a hold or held-lines, so engine lines are asserted): Ether 7:25 and
+    Hel 6:8 - no break between 'go' and 'whithersoever', a bar row logged. Must-nots: Alma 21:16 'went forth whithersoever'
+    (on no list; the particle carries the direction): no site, the same lines with the switch on and off; where / wherever
+    (the wiki did not rule on them; the corpus has no come / go + where / wherever clause, go_whither_scan): Hel 6:8's tree
+    with its opener planted as 'wherever' and as 'where' reads no site. Knock-out: the switch off fails the must-finds."""
+    import copy
+    who = "SEAM_GO_WHITHER"
+    on0, band0, verse0 = GO_WHITHER, CURRENT_BAND, CURRENT_VERSE
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+    brk_ = lambda out, left, right: any(al(a).endswith(al(left)) and al(b).startswith(al(right)) for a, b in zip(out, out[1:]))
+
+    def lay(bk, cv, band, on):
+        globals()["GO_WHITHER"] = on
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        GO_WHITHER_LOG.clear()
+        lines_, sents_ = get(bk, cv)
+        out_ = simulate(list(lines_), sents_, band)[0]
+        return [x.strip() for x in out_], {r for r in GO_WHITHER_LOG if r[0] == key_(bk, cv)}
+
+    def site(bk, cv, verb, plant=None):
+        """(go_whither_goal at the verb's clause opened by a whither word, the opener) - plant re-forms the opener"""
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        for s_ in get(bk, cv)[1]:
+            by_, kids_, _sp = sp._tree(s_)
+            for h_, v_ in by_.items():
+                if (v_.form or "") != verb:
+                    continue
+                for c_ in kids_.get(h_, []):
+                    op_ = next((j for j in sorted(_sub_ids(c_, kids_)) if j in by_ and by_[j].upos != "PUNCT"), None)
+                    if c_ > h_ and op_ is not None and (by_[op_].form or "").lower() in _GO_WHITHER_WORDS:
+                        if plant:
+                            by_ = dict(by_)
+                            by_[op_] = copy.copy(by_[op_])
+                            by_[op_].form = plant
+                        return go_whither_goal(h_, c_, by_, kids_), by_[op_].form
+        raise AssertionError(f"calibration: {who} - no '{verb} … whither' clause in {key_(bk, cv)} - re-derive")
+
+    def finds(on):
+        bad_ = []
+        for bk, cv in (("ether", (7, 25)), ("helaman", (6, 8))):
+            for band in BANDS:
+                out_, rows_ = lay(bk, cv, band, on)
+                if brk_(out_, "go", "whithersoever") or not any("go whithersoever" in x for x in out_) or not rows_:
+                    bad_.append(f"{key_(bk, cv)} {band}: 'go whithersoever' on one line, the bar logged ({sorted(rows_)}: {out_})")
+        return bad_
+    try:
+        res_ = []
+        bad_ = finds(True)
+        assert not bad_, f"calibration: {who} must-find - " + "; ".join(bad_)
+        res_.append("FIND ether 7:25, helaman 6:8 (both bands, engine lines)")
+        assert site("alma", (21, 16), "went") == (False, "whithersoever"), \
+            f"calibration: {who} must-not - Alma 21:16 'went forth whithersoever' is no site (the particle)"
+        for band in BANDS:
+            on_, rows_ = lay("alma", (21, 16), band, True)
+            off_, _r = lay("alma", (21, 16), band, False)
+            assert on_ == off_ and not rows_, f"calibration: {who} must-not - Alma 21:16 {band} unchanged ({on_} / {off_})"
+        res_.append("NOT alma 21:16 (go forth + whithersoever; both bands unchanged)")
+        assert site("helaman", (6, 8), "go")[0], f"calibration: {who} - Hel 6:8's site must read before the plant"
+        for w_ in ("wherever", "where"):
+            assert site("helaman", (6, 8), "go", plant=w_) == (False, w_), \
+                f"calibration: {who} must-not - a planted '{w_}' clause on go is no site (the wiki did not rule on it)"
+        res_.append("NOT planted wherever / where (helaman 6:8's tree)")
+        # the knock-out counts the LINES only (with the switch off no row is ever logged, so a row test would pass it)
+        ko_ = [f"{bk} {cv} {band}" for bk, cv in (("ether", (7, 25)), ("helaman", (6, 8))) for band in BANDS
+               if brk_(lay(bk, cv, band, False)[0], "go", "whithersoever")]
+        assert ko_, f"calibration: {who} - knock-out (switch off) must cut 'go / whithersoever' somewhere; it did not - dead check"
+        res_.append(f"KO {len(ko_)} refusals ({', '.join(ko_)})")
+        print(f"calibration: {who} - {len(res_)} checks pass: " + "; ".join(res_))
+    finally:
+        globals()["GO_WHITHER"] = on0
+        globals()["CURRENT_BAND"], globals()["CURRENT_VERSE"] = band0, verse0
+        GO_WHITHER_LOG.clear()
 
 
 def calibrate_w173(get):
@@ -33680,7 +33811,7 @@ def main():
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W130_EXCL_LOG, W130_VETO, W146_REMNANT_SKIP, W143_LOG, W143_W159,
                  W190_ATTRIB_LOG, W176_LOG, PAIR_UNDER_SPLIT_LOG,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW, W285_LOG, W285_PAST, W285_KEPT, DIRECT_SPEECH_LOG, FW_ACT_NAMED_LOG, AUX_BAR_TREE_LOG, PURPOSE_TO_BETWEEN_LOG, NOUN_APPOS_DOUBT_LOG, NOUN_APPOS_FU_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW, W285_LOG, W285_PAST, W285_KEPT, DIRECT_SPEECH_LOG, FW_ACT_NAMED_LOG, AUX_BAR_TREE_LOG, PURPOSE_TO_BETWEEN_LOG, NOUN_APPOS_DOUBT_LOG, NOUN_APPOS_FU_LOG, GO_WHITHER_LOG):
         log_.clear()
     W339_LOG.clear()      # SEAM_W339: rows a calibration's layout left are not the run's
     for log_ in (OUTER_RULED_REVIEW, OUTER_RULED_HELD, OUTER_RULED_SHUT, OUTER_RULED_LOG):
@@ -33991,6 +34122,8 @@ def main():
                                     (NOUN_APPOS_DOUBT_JOIN, NOUN_APPOS_FU_LOG, "noun-appos-followup.txt",
                                      "SEAM_NOUN_APPOS_DOUBT_JOIN's follow-up (gates sec. 113): sites (i) postponed, "
                                      "(iii) be-test class"),
+                                    (GO_WHITHER, GO_WHITHER_LOG, "go-whither.txt",
+                                     "SEAM_GO_WHITHER: come / go goal clauses (whither / whithersoever) held to their verb"),
                                     (W319, W319_LOG, "w319.txt", "SEAM_W319: withdrawn frames, the seam break"),
                                     (W319, W329_LOG, "w329.txt", "SEAM_W319 (w329 (c2)): graded frames")):
         if on_:
