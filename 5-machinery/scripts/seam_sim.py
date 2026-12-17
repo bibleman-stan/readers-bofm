@@ -1392,6 +1392,7 @@ class Verse:
             run_repairs(s)
             ss, by = sp.seams(s)
             _b, _k, _sp = sp._tree(s)
+            pre_ = set(ss) if (OUTER_RULED_PHRASE and _ORP["on"]) else None   # SEAM_OUTER_RULED_PHRASE: sp.seams' own seams
             for k, x in _b.items():
                 for ty in extra_seams(x, k, _b, _k, _sp):
                     lo = _sp[k][0]
@@ -1399,6 +1400,14 @@ class Verse:
                         lo += 1
                     if lo in _b and lo > min(_b):
                         ss.setdefault(lo, set()).add(ty)
+            if pre_ is not None:
+                # SEAM_OUTER_RULED_PHRASE: S-h before a ruled phrase whose dependents extra_seams does not count, offered past
+                # the bound only (score() skips it below), never where sp.seams offers a seam already
+                for k, x in _b.items():
+                    lo_ = _orp_extra(x, k, _b, _k, _sp, pre_)
+                    if lo_ is not None and "S-h" not in ss.get(lo_, ()):
+                        ss.setdefault(lo_, set()).add("S-h")
+                        ORP_RULED_ONLY[id(_b[lo_])] = _b[lo_]
             # SEAM_M119 R2: the reason clause's seam falls at its subordinator. When the parse hangs a vocative or an
             # inverted copula + subject on the clause ("We thank thee, O God, / for we are", Alma 31:28), the clause's
             # own seam opens before them; one is added at the subordinator itself
@@ -10577,6 +10586,12 @@ from w71_anchors import barred as w71_barred  # noqa: E402
 
 
 def score(v, a, o, b, tys, s, i):
+    if OUTER_RULED_PHRASE and _ORP["on"]:
+        if (CURRENT_VERSE, CURRENT_BAND, o) in ORP_BARRED:
+            return None, 0, ["[ours SEAM_OUTER_RULED_PHRASE] barred in this verse: a refused or blocked ruled offset"]
+        by_orp_, _k_orp, _s_orp = sp._tree(s)
+        if i in by_orp_ and id(by_orp_[i]) in ORP_RULED_ONLY and not W135_PAST:
+            return None, 0, ["[no seam] below the bound: a seam SEAM_OUTER_RULED_PHRASE offers past the bound only"]
     """(score or None if barred, rank, reasons) for a split of the line span [a, b) at offset o."""
     if NAMED_IN_PP:
         _PP_LINE[0] = (v, a, b)     # SEAM_NAMED_IN_PP's saying release measures the line being split (_pp_joined_words)
@@ -12362,6 +12377,7 @@ def outer_open(v, a, o, b, s, i):
         """(predicate tops, why-not or None) for one part."""
         ids = {id(x) for x in toks}
         preds = []
+        wv_ = []        # SEAM_OUTER_RULED_PHRASE: the ruled phrase's own tops, set aside by the scoped waiver
         for x in toks:
             if x.upos == "PUNCT" or id(x) not in trees:
                 continue
@@ -12396,6 +12412,9 @@ def outer_open(v, a, o, b, s, i):
                 if pred:
                     preds.append((x, by_, kids_))   # a clause of the line, hung outside it ("and do …" on "to work")
                 continue
+            if not pred and _ORP["rw"] is not None and id(x) in _ORP["rw"]:
+                wv_.append(x)
+                continue
             if not pred:
                 return preds, f"(1) a top that predicates nothing: '{x.form}' {x.deprel}"
             if r_ not in ("root", "conj", "parataxis", "advcl", "ccomp", "acl", "list") and not (hd is not None and _frame_verb(hd, by_, kids_)):
@@ -12406,7 +12425,7 @@ def outer_open(v, a, o, b, s, i):
                     and bare(k_, by_, kids_):
                 return preds, f"(4) a bare or relative-series member cut from its sister: '{hd.form}' / '{x.form}'"
             preds.append((x, by_, kids_))
-        return preds, (None if preds else "no predicate")
+        return preds, (None if preds or wv_ else "no predicate")
     left, why_l = part(v.toks(a, o), 0)
     right, why_r = part(v.toks(o, b), 1)
     if why_l or why_r:
@@ -12428,7 +12447,7 @@ def outer_open(v, a, o, b, s, i):
         # Mosiah 18:9, conj) nor a complement (xcomp, barred anyway)
         ks = kids_.get(int(x.id), [])
         return (x.deprel or "").split(":")[0] == "advcl" and any((by_[k].form or "").lower() == "to" and (by_[k].deprel or "").split(":")[0] == "mark" for k in ks)             and not any((by_[k].deprel or "").split(":")[0] in ("nsubj", "expl") for k in ks)
-    if all(infinitive(*r) for r in right):
+    if (right or _ORP["rw"] is None) and all(infinitive(*r) for r in right):
         if PURPOSE_TO_JOIN:
             # SEAM_PURPOSE_TO_JOIN: w259 supersedes w135 (c) for a to-phrase of purpose (FW-SIZE-OUTER: "A to phrase of
             # purpose stays with its verb at any length unless something comes between (FW-PURPOSE-TO, w259, which
@@ -13447,7 +13466,8 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
             G_.append((o, depth, a, b, "shut:bar-comp-fix"))
             continue
         # SEAM_OUTER_ATU (FW-SIZE-OUTER, w134 (a)): past the bound only a seam where both parts predicate and close is open
-        if outer_past and not outer_open(v, a, o, b, s, i):
+        if outer_past and not outer_open(v, a, o, b, s, i) \
+                and not (OUTER_RULED_PHRASE and _ORP["on"] and orp_open(v, a, o, b, s, i)):
             OUTER_SHUT.add((CURRENT_VERSE, CURRENT_BAND, o))
             G_.append((o, depth, a, b, "shut:outer-open"))
             continue
@@ -13531,6 +13551,30 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         best = max(entries, key=lambda e: (e[0][0], -1 if inside(e) else 0) + e[0][1:])
         if best[1] != plain[1]:
             REL_END_LOG.add((CURRENT_VERSE, CURRENT_BAND))
+    if OUTER_RULED_PHRASE and _ORP["on"] and REL_END and entries \
+            and any((CURRENT_VERSE, CURRENT_BAND, a, b, e_[1]) in ORP_OPEN for e_ in entries):
+        # SEAM_OUTER_RULED_PHRASE, the pair reading (atu-method sec. 112 Q1): the shipped key (REL_END's order) picks the
+        # winner among the span's other seams; that winner and the best ruled seam are compared weight first (FW: "Best
+        # means best by weight") - outer-lean, score, rank, REL_END's demotion, balance, offset (the OUTER_CONTENT prefix
+        # does not apply; the outer-lean term stays a prefix, sec. 112 Q2). Nothing else in the span is re-ranked
+        _nm = {n_: j_ for j_, n_ in enumerate(S_[0][2])}
+
+        def _orp_key(e_):
+            k_ = e_[0]
+            g_ = lambda n_: k_[_nm[n_]] if n_ in _nm else 0
+            sc_ = g_('score') if 'score' in _nm else g_('w102:score-first')
+            return (g_('outer-lean'), sc_, g_('rank'), (-1 if inside(e_) else 0), g_('balance'), g_('offset'))
+        _isr = lambda e_: (CURRENT_VERSE, CURRENT_BAND, a, b, e_[1]) in ORP_OPEN
+        _E0 = [e_ for e_ in entries if not _isr(e_)]
+        _ER = [e_ for e_ in entries if _isr(e_)]
+        if _E0:
+            _w0 = max(_E0, key=lambda e_: (e_[0][0], -1 if inside(e_) else 0) + e_[0][1:])
+            best = max([_w0, max(_ER, key=_orp_key)], key=_orp_key)
+        else:
+            best = max(entries, key=_orp_key)
+        _ek = {e_[1]: e_ for e_ in entries}
+        S_ = [(o_, _orp_key(_ek[o_]) if o_ in _ek else k_, ('outer-lean', 'score', 'rank', 'rel-end', 'balance', 'offset')
+               if o_ in _ek else n_) for o_, k_, n_ in S_]
     # step provenance: every seam weighed to the end is scored, with its key by name and the seam that won (v4 A3); the
     # seam REL_END demoted is marked so
     won_ = best[1] if best is not None else None
@@ -16768,8 +16812,553 @@ def _w339_lone_frame(vb, m, by, v_, nb):
     return lo if lo2 <= o_h < lo else None
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# SEAM_OUTER_RULED_PHRASE (switch A; atu-method gates sec. 111 / sec. 112, approved with conditions; DESIGN-A.md in
+# bom-reader-private reviews/m204-holds-2026-12-16/probes/outer-ruled/phrase-A). Past the outer bound a seam before a
+# trailing 'because of' phrase (w242 (a), w306 (a)) or 'according to' phrase (w296 (a)) is a break a ruling names: it
+# passes the complete-unit tests (w235 (a), framework l.447: "Each ruling keeps its own conditions; grammar bars stand;
+# where no ruling names a break, the tests stand"). outer_open's test (1) and "no predicate" stand aside for the phrase's
+# OWN tops only (the scoped waiver); test (4) is never waived. A guard refuses the seam or sends the verse to review; a
+# verse is laid out without the switch and with it, and the switch's layout is kept only where every check passes:
+#   - any review verdict -> the verse keeps its layout without the switch (OUTER_RULED_REVIEW, review-held.txt);
+#   - refused offsets, an opened phrase inside a refused one, an inner ruled break inside an untaken opened outer ruled
+#     phrase (3 Ne 1:26), a ruled break whose far edge is no break while the line runs on (3 Ne 6:3) are barred and the
+#     verse re-laid; a barred offset that still breaks holds the verse;
+#   - any final break inside a taken ruled phrase, or inside an opened one that holds a taken break, holds the verse
+#     (sec. 112 (4); Alma 59:1, Alma 11:1, Jarom 1:3);
+#   - the knock-on gate holds the verse on a set expression, a pair, the comparison or shared-determiner NP bar, w143 (b)'s
+#     appositive (Jacob 5:14) or a phrase frame cut from its clause (3 Ne 5:2).
+# The two bands are laid out independently. Every layout pass starts from the same module state (_orp_snapshot); the
+# kept layout is the last one laid, so every log and review list is that layout's own. Default off; off, nothing here
+# runs and every layout is the shipped one.
+OUTER_RULED_PHRASE = os.environ.get("SEAM_OUTER_RULED_PHRASE", "0") == "1"
+ORP_GUARDS = {
+    "attach": "refuse", "host_on_line": "refuse", "conj_head": "refuse", "trailing": "refuse", "pred_conj": "refuse",
+    "only_neg": "review", "be_pred": "refuse", "verbless_be": "refuse", "required_pp": "refuse", "no_end": "refuse",
+    "distributive": "refuse", "three_words": "refuse", "lacks_theme": "refuse", "hangs_on_noun": "refuse",
+    "lone_complement": "refuse", "cleft": "refuse", "w242_parse": "review", "w242_position": "review", "neg_host": "review",
+    "planted": "refuse"}
+# the mechanisms, each switchable for calibrate_outer_ruled_phrase's ablations only ("off": guards switched off; "plant":
+# (verse, offset) refused by plant, the nesting known-bad)
+_ORP = {"on": False, "busy": False, "rw": None, "last": None, "stats": False,
+        "cfg": {"unit": True, "inside": True, "nesting": True, "far_edge": True, "kgate": True, "kgate_appos": True,
+                "kgate_frame": True, "off": frozenset(), "plant": frozenset()}}
+ORP_VERD = []                # this layout pass's verdict records
+ORP_OPEN = set()             # (verse, band, a, b, o): a ruled seam opened in the split_line call over [a, b)
+ORP_BARRED = set()           # (verse, band, o): offsets barred in a verse's re-layout
+ORP_RULED_ONLY = {}          # id() -> the first token of a seam offered past the bound only; the token is held so its id is
+                             # never reused by another pass's token while the entry stands (as NOUN_APPOS_LIFTED)
+OUTER_RULED_REVIEW = set()   # (verse, band): a review verdict - the verse keeps its layout without the switch (review-held.txt)
+OUTER_RULED_HELD = set()     # (verse, band, why): the switch's layout failed a check - the verse keeps its layout without it
+OUTER_RULED_SHUT = set()     # (verse, band, o, class, phrase, why): a named break left shut with the waiver (FW-UNSURE)
+OUTER_RULED_LOG = set()      # (verse, band, status, ruled offsets, knock-on offsets, dropped offsets)
+_ORP_NEG_ADV = ("not", "never", "nor", "neither")
+_ORP_NEG_ARG = ("none", "nothing", "nobody", "naught", "nought")
+_ORP_ARG_REL = ("nsubj", "obj", "iobj", "expl", "csubj")
+_ORP_NO_END_POS_OFF = ("NOUN", "PROPN", "ADJ", "NUM", "VERB")   # sec. 112 (3): w212b's line-end words are function words
+_ORP_NAMED_BARS = ("a comparison is cut from its second term", "a noun phrase is cut inside itself")
+_ORP_CLAUSE_REL = ("acl", "advcl", "ccomp", "csubj", "xcomp", "parataxis")
+_ORP_FRAME_REL = ("obl", "advmod", "nmod")
+
+
+def _orp_rel(by, k):
+    return (by[k].deprel or "").split(":")[0]
+
+
+def _orp_words(by, ids):
+    return sorted(j for j in ids if j in by and by[j].upos != "PUNCT")
+
+
+def _orp_w212b():
+    """w212b's guard functions, loaded once; its transitivity statistic (lacks_theme) is read over the whole parse, as the
+    publish step reads it"""
+    import w212b
+    if not _ORP["stats"]:
+        _ORP["stats"] = True
+
+        class _V:
+            def __init__(self, sents):
+                self.sents = sents
+        items = []
+        for f_ in sorted(g.CACHE_DIR.glob("*.json")):
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                p_ = g.parse_book(f_.stem)
+                apply_a61(f_.stem, p_)
+            items += [(None, None, _V(s_), None) for s_ in p_.values()]
+        w212b._load_stats(items)
+    return w212b
+
+
+def _orp_phrase_at(i, by, kids):
+    """the phrase head h whose first word is i and which _w130_cut20 reads as 'because of' / 'according to'"""
+    for h in (int(by[i].head or 0), i):
+        if h in by and _w130_cut20(h, by, kids):
+            sub = _orp_words(by, _oc_sub(h, kids))
+            if sub and sub[0] == i:
+                return h, sub
+    return None, None
+
+
+def _orp_negation(p, by, kids, sub=()):
+    """sec. 112 (1): the word that negates the host's clause, or None. Read on the host and on the heads it is an xcomp of
+    (one clause), never inside another clause (an if-clause's 'not' is its own, Alma 42:28) and never inside a nominal
+    ('not many days', 2 Ne 4:13): not / never / nor / neither on the predicate or its auxiliary; 'no more' (no -> more ->
+    the predicate); none / nothing / nobody as an argument; 'no' as the determiner of an argument ('no man')."""
+    heads, q = [], p
+    while q in by:
+        heads.append(q)
+        if _orp_rel(by, q) != "xcomp" or int(by[q].head or 0) not in by:
+            break
+        q = int(by[q].head)
+    f_ = lambda j: (by[j].form or "").lower()
+    for h in heads:
+        for c in kids.get(h, []):
+            if c in sub:
+                continue
+            f, r = f_(c), _orp_rel(by, c)
+            if f in _ORP_NEG_ADV and r in ("advmod", "cc"):
+                return f"'{by[c].form}' on '{by[h].form}'"
+            if f == "no" and r == "advmod":
+                return f"'no' on '{by[h].form}'"
+            if r == "advmod" and any(f_(d) == "no" for d in kids.get(c, [])):
+                return f"'no {by[c].form}' on '{by[h].form}'"
+            if r in ("aux", "cop") and any(f_(d) in ("not", "never") for d in kids.get(c, [])):
+                return f"'not' on the auxiliary '{by[c].form}'"
+            if r in _ORP_ARG_REL and f in _ORP_NEG_ARG:
+                return f"'{by[c].form}' as an argument of '{by[h].form}'"
+            if r in _ORP_ARG_REL and any(f_(d) == "no" and _orp_rel(by, d) == "det" for d in kids.get(c, [])):
+                return f"'no {by[c].form}' as an argument of '{by[h].form}'"
+    return None
+
+
+def _orp_cleft(host, by, kids, sub):
+    """sec. 112 (2), FW-BAR-CLEFT: the host carries an 'it' subject and a copula, and a later 'that' clause hangs on it
+    ('it is by the grace of God ... because of the gift ..., that I am permitted', Moroni 7:2)."""
+    kh = kids.get(host, [])
+    f_ = lambda j: (by[j].form or "").lower()
+    return any(f_(c) == "it" and _orp_rel(by, c) in ("nsubj", "expl") for c in kh) and any(_orp_rel(by, c) == "cop" for c in kh) \
+        and any(c > max(sub) and any(f_(d) == "that" and _orp_rel(by, d) == "mark" for d in kids.get(c, [])) for c in kh)
+
+
+def _orp_guards(v, a, o, b, s, i, by, kids, h, sub):
+    """every guard's verdict at this seam: ({name: why or None}, class)"""
+    W = _orp_w212b()
+    mk = _w130_cut20(h, by, kids).split(" (")[0]
+    because = mk.startswith("because")
+    k = next((c for c in kids.get(h, []) if (by[c].deprel or "") == "case" and (by[c].form or "").lower() in ("because", "according")), h)
+    r = h                                    # the coordination's first conjunct: its relation is the phrase's attachment
+    while r in by and _orp_rel(by, r) == "conj" and int(by[r].head or 0) in by:
+        r = int(by[r].head)
+    host = int(by[r].head or 0)
+    p_gov = int(by[h].head or 0)             # w212b's p_gov: the word the phrase's own head hangs on
+    last = sub[-1]
+    tid_ = lambda t: int(t.id) if str(t.id).isdigit() else None
+    left = [t for t in v.toks(a, o) if t.upos != "PUNCT"]
+    left_s = [t for t in left if tid_(t) is not None and by.get(tid_(t)) is t]
+    prev_line = left[-1] if left else None
+    before = [j for j in sorted(by) if j < i and by[j].upos != "PUNCT"]
+    prev_s = by[before[-1]] if before else None
+    G = {n: None for n in ORP_GUARDS}
+    if not (_orp_rel(by, r) == "obl" and host in by and (by[host].upos == "VERB" or any(_orp_rel(by, c) == "cop" for c in kids.get(host, [])))):
+        G["attach"] = f"not hung directly on a predicate: {by[r].deprel} on '{by[host].form if host in by else 'ROOT'}' ({by[host].upos if host in by else '-'})"
+    if not _w130_host_on_line(v, a, o, h, by, kids):
+        G["host_on_line"] = "its host is not on the line being cut"
+    if _orp_rel(by, h) == "conj":
+        G["conj_head"] = f"the phrase head '{by[h].form}' is a conjunct of '{by[int(by[h].head)].form}'"
+    pos = W.phrase_position(by, kids, h, last)
+    if pos != "trailing":
+        G["trailing"] = f"not a trailing phrase ({pos}, w212b.phrase_position)"
+    pc = [c for c in kids.get(host, []) if _orp_rel(by, c) == "conj" and c > last
+          and not any((by[d].deprel or "").split(":")[0] in ("nsubj", "expl", "csubj") for d in kids.get(c, []))
+          and (by[c].upos in ("VERB", "AUX") or any(_orp_rel(by, d) == "cop" for d in kids.get(c, [])))]
+    if host in by and pc:
+        G["pred_conj"] = f"a predicate conjunct of '{by[host].form}' follows the phrase: '{by[pc[0]].form}'"
+    lim = [j for j in sub if j < k and (by[j].form or "").lower() in ("only", "save", "except")]
+    if lim and host in by and _orp_negation(host, by, kids, set(sub)) is not None:
+        G["only_neg"] = f"'{by[lim[0]].form}' phrase under a negative host '{by[host].form}'"
+    if W.is_be_predicate(by, kids, k, h):
+        G["be_pred"] = "what 'be' says of its subject stays joined (w296 (a), 1 Ne 14:4)"
+    if W.verbless_be(by, kids, prev_s, k):
+        G["verbless_be"] = "a verbless be-clause ('and this [is] according to')"
+    if not because and host in by and required_pp(host, by, kids) in (h, r):
+        G["required_pp"] = f"the required prepositional complement of '{by[host].form}'"
+    if prev_line is not None and (prev_line.form or "").lower() in (W.NO_END | W.NO_END_MORE | W.COPULA_FORMS) \
+            and prev_line.upos not in _ORP_NO_END_POS_OFF:
+        G["no_end"] = f"the line would end on '{prev_line.form}'"
+    if len(left) >= 2 and " ".join((x.form or "").lower() for x in left[-2:]) in DISTRIBUTIVE:
+        G["distributive"] = "a distributive (w51)"
+    if len(left) < 3:
+        G["three_words"] = "under three words before"
+    if W._TRANS and W.lacks_theme(by, kids, p_gov, k, prev_s):
+        G["lacks_theme"] = "its verb's theme is still to come (w212b.lacks_theme)"
+    hn = W.hangs_on_noun(by, kids, p_gov, h, last, left_s)
+    if hn:
+        G["hangs_on_noun"] = hn
+    if W.lone_complement(by, kids, left_s):
+        G["lone_complement"] = "it would leave a lone required complement as a line (w164 (a))"
+    if because:
+        q = host
+        while q in by and _orp_rel(by, q) == "conj" and int(by[q].head or 0) in by:
+            q = int(by[q].head)
+        if q in by and (by[q].deprel or "") == "acl:relcl" and _orp_words(by, _oc_sub(q, kids))[-1] == last:
+            G["w242_parse"] = f"closes the relative clause on '{by[int(by[q].head)].form}' (by the parse)"
+        if prev_s is not None:
+            rr = [x for x in by if (by[x].deprel or "") == "acl:relcl" and int(prev_s.id) in _oc_sub(x, kids)]
+            if rr:
+                G["w242_position"] = f"the word before it ('{prev_s.form}') is a word of the relative clause on '{by[int(by[rr[0]].head)].form}'"
+    if host in by:
+        ng = _orp_negation(host, by, kids, set(sub))
+        if ng:
+            G["neg_host"] = f"its host '{by[host].form}' is negated: {ng}"
+        if _orp_cleft(host, by, kids, sub):
+            G["cleft"] = f"a cleft: '{by[host].form}' has an 'it' subject, a copula and a later 'that' clause (FW-BAR-CLEFT)"
+    if (CURRENT_VERSE, o) in _ORP["cfg"]["plant"]:
+        G["planted"] = "a planted refusal (calibration only)"
+    return G, ("because-of" if because else "according-to")
+
+
+def orp_open(v, a, o, b, s, i):
+    """asked where outer_open shut a seam past the bound: is it a ruled phrase seam the scoped waiver opens? Each answer is
+    a verdict record (ORP_VERD): opened / shut-with-waiver / refuse / review"""
+    key = (CURRENT_VERSE, CURRENT_BAND, o)
+    if key in ORP_BARRED:
+        return False
+    by, kids, _span = sp._tree(s)
+    if i not in by:
+        return False
+    h, sub = _orp_phrase_at(i, by, kids)
+    if h is None:
+        return False
+    G, cls = _orp_guards(v, a, o, b, s, i, by, kids, h, sub)
+    fired = {n: w for n, w in G.items() if w and n not in _ORP["cfg"]["off"]}
+    verdict = "review" if any(ORP_GUARDS[n] == "review" for n in fired) else "refuse" if fired else "ruled"
+    rec = dict(o=o, a=a, b=b, cls=cls, verdict=verdict, fired=fired, unit=id(s), sub=frozenset(sub),
+               phrase=" ".join(by[j].form for j in sub), shut_why=OUTER_WHY.get(key))
+    ORP_VERD.append(rec)
+    if verdict != "ruled":
+        return False
+    _ORP["rw"] = {id(by[j]) for j in _oc_sub(h, kids) if j in by}
+    try:
+        ok = outer_open(v, a, o, b, s, i)
+    finally:
+        _ORP["rw"] = None
+    if ok:
+        ORP_OPEN.add((CURRENT_VERSE, CURRENT_BAND, a, b, o))
+        OUTER_WHY.pop(key, None)
+        rec["verdict"] = "opened"
+    else:
+        rec["verdict"] = "shut-with-waiver"
+        rec["shut_why"] = OUTER_WHY.get(key)
+    return ok
+
+
+def _orp_extra(x, k, by, kids, span, pre):
+    """the S-h seam before a ruled phrase whose only dependents extra_seams does not count (possessives): offered past the
+    bound only (ORP_RULED_ONLY; score() skips it below the bound), and never where sp.seams already offers a seam (pre)"""
+    if _orp_rel(by, k) != "obl" or not _w130_cut20(k, by, kids):
+        return None
+    h = int(x.head or 0)
+    if h not in by or k < h or span[k][0] <= h or _inside_subject_or_fronted_object(h, by):
+        return None
+    if not (by[h].upos == "VERB" or any(_orp_rel(by, c) == "cop" for c in kids.get(h, []))):
+        return None
+    req = [c for c in kids.get(h, []) if _orp_rel(by, c) in ("obj", "iobj", "xcomp", "ccomp")]
+    if not all(span[c][1] < span[k][0] for c in req):
+        return None
+    lo = span[k][0]
+    while lo in by and by[lo].upos == "PUNCT" and lo < span[k][1]:
+        lo += 1
+    if lo not in by or lo in pre or lo <= min(by):
+        return None
+    return lo
+
+
+def _orp_snapshot():
+    """the module's mutable state (every set, list and dict global, one level deep), to lay a verse out several times from
+    the same start"""
+    out = {}
+    for k_, v_ in list(globals().items()):
+        if k_.startswith("__") or type(v_) not in (set, list, dict) or k_ in ("_ORP", "ORP_VERD", "ORP_OPEN", "ORP_BARRED"):
+            continue
+        out[k_] = (v_, {a_: (b_.copy() if type(b_) in (set, list, dict) else b_) for a_, b_ in v_.items()}
+                   if type(v_) is dict else v_.copy())
+    return out
+
+
+def _orp_restore(snap):
+    for k_, (obj, saved) in snap.items():
+        if type(obj) is dict:
+            obj.clear()
+            obj.update({a_: (b_.copy() if type(b_) in (set, list, dict) else b_) for a_, b_ in saved.items()})
+        elif type(obj) is list:
+            obj[:] = saved
+        else:
+            obj.clear()
+            obj.update(saved)
+
+
+def _orp_tok_at(v_, sents, o_):
+    for s_ in sents:
+        by_, kids_, span_ = sp._tree(s_)
+        for j in sorted(by_):
+            if by_[j].upos != "PUNCT" and v_.off.get(id(by_[j])) == o_:
+                return s_, by_, kids_, j
+    return None
+
+
+def _orp_appos_fail(by_, kids_, i_):
+    """sec. 112 (5), w143 (b): the break at word i_ parts a nonrestrictive appositive noun phrase with no clause of its own
+    from its host, or cuts inside it, and the host's phrase with the appositive is within the outer bound."""
+    for ap in by_:
+        if _orp_rel(by_, ap) != "appos":
+            continue
+        n = int(by_[ap].head or 0)
+        if n not in by_:
+            continue
+        A_ = _orp_words(by_, _oc_sub(ap, kids_))
+        H_ = _orp_words(by_, _oc_sub(n, kids_))
+        if not A_ or not (A_[0] <= i_ <= A_[-1]) or i_ <= H_[0]:
+            continue
+        if any(_orp_rel(by_, x) in _ORP_CLAUSE_REL for x in A_ if x != ap) or \
+                any(by_[x].upos in ("VERB", "AUX") and any(_orp_rel(by_, d) in ("nsubj", "csubj") for d in kids_.get(x, [])) for x in A_):
+            continue
+        syl = line_syllables([by_[x].form for x in H_])
+        if syl <= W102_SYL:
+            return f"an appositive with no clause of its own, '{by_[ap].form}' on '{by_[n].form}', {syl} syllables with its host (w143 (b))"
+    return None
+
+
+def _orp_frame_fail(by_, kids_, i_):
+    """sec. 112 (5): the break at word i_ parts a fronted phrase (a frame, not a clause) from the clause it opens."""
+    before = [j for j in sorted(by_) if j < i_ and by_[j].upos != "PUNCT"]
+    if not before:
+        return None
+    r = before[-1]
+    while int(by_[r].head or 0) in by_ and int(by_[r].head) < i_:
+        r = int(by_[r].head)
+    h = int(by_[r].head or 0)
+    if h not in by_ or h < i_ or _orp_rel(by_, r) not in _ORP_FRAME_REL or by_[r].upos in ("VERB", "AUX"):
+        return None
+    if max(_oc_sub(r, kids_)) >= i_:
+        return None
+    return f"a fronted phrase '{by_[r].form}' ({by_[r].deprel}) cut from its clause '{by_[h].form}'"
+
+
+def _orp_knock_gate(lines, sents, offs):
+    """the knock-on gate on each break in offs of the layout `lines`: set_expressions.inside, pair_site, the comparison bar
+    and the shared-determiner NP bar (score() read on the two lines the break parts), w143 (b)'s appositive check and the
+    phrase-frame check (sec. 112 (5)). Any failure holds the verse."""
+    import set_expressions as E_
+    fails, notes = [], []
+    v_ = Verse([" ".join(lines)], sents)
+    cur = sorted(_bset(lines))
+    total = len(al(" ".join(lines)))
+    cfg = _ORP["cfg"]
+    for o_ in sorted(offs):
+        j = cur.index(o_) + 1
+        lb, la = lines[j - 1], lines[j]
+        where = lb[-40:] + " / " + la[:40]
+        if E_.inside(lb, la):
+            fails.append((o_, "set expression (set_expressions.inside)", where))
+        t_ = _orp_tok_at(v_, sents, o_)
+        if t_ is not None:
+            _s, by_, kids_, i_ = t_
+            if cfg["kgate_appos"]:
+                w_ = _orp_appos_fail(by_, kids_, i_)
+                if w_:
+                    fails.append((o_, w_, where))
+            if cfg["kgate_frame"]:
+                w_ = _orp_frame_fail(by_, kids_, i_)
+                if w_:
+                    fails.append((o_, w_, where))
+        a_ = max([x for x in cur if x < o_], default=0)
+        b_ = min([x for x in cur if x > o_], default=total)
+        cands = [c for c in v_.cands if c[0] == o_]
+        if not cands:
+            notes.append((o_, "no candidate seam at this break (a post-pass break): bars not read"))
+        for oo_, ty_, s_, i_ in cands:
+            by_, kids_, span_ = sp._tree(s_)
+            if pair_site(by_, kids_, span_, i_):
+                fails.append((o_, "pair (pair_site)", where))
+            on_ = _ORP["on"]
+            _ORP["on"] = False
+            try:
+                r_ = score(v_, a_, o_, b_, ty_, s_, i_)
+            finally:
+                _ORP["on"] = on_
+            if r_[0] is None and any(nb in w for w in r_[2] for nb in _ORP_NAMED_BARS):
+                fails.append((o_, "bar: " + next(w for w in r_[2] if any(nb in w for nb in _ORP_NAMED_BARS))[:90], where))
+    return fails, notes
+
+
+def _orp_span(x):
+    return x["o"], x["o"] + len(al(x["phrase"]))
+
+
+def _orp_line_end(lines, o_):
+    x = 0
+    for ln in lines:
+        n = len(al(ln))
+        if x == o_:
+            return x + n
+        x += n
+    return None
+
+
+def _orp_bars(verd, layout, b0):
+    """the offsets to bar in this layout, each with its reason: refusals and reviews; an opened phrase inside a refused one
+    (sec. 112 (7), x.sub <= y.sub); an inner ruled break inside an opened outer ruled phrase left untaken (sec. 112 (7),
+    3 Ne 1:26); a ruled break whose phrase's far edge is not a break while text follows it on the line (sec. 112 (6),
+    3 Ne 6:3)."""
+    cfg = _ORP["cfg"]
+    nb = set(_bset(layout)) - set(b0)
+    opened = [x for x in verd if x["verdict"] == "opened"]
+    taken = [x for x in opened if x["o"] in nb]
+    bad = [x for x in verd if x["verdict"] in ("refuse", "review")]
+    why = {}
+    for y in bad:
+        why.setdefault(y["o"], "refused: " + ",".join(y["fired"]))
+    for x in opened:
+        if any(y["unit"] == x["unit"] and y["o"] != x["o"] and x["sub"] <= y["sub"] for y in bad):
+            why.setdefault(x["o"], "inside a refused ruled phrase")
+    if cfg["nesting"]:
+        for x in taken:
+            if any(y["o"] != x["o"] and y["o"] not in nb and y["unit"] == x["unit"] and x["sub"] < y["sub"] for y in opened):
+                why.setdefault(x["o"], "inner ruled break inside an untaken opened ruled phrase")
+    if cfg["far_edge"]:
+        for x in taken:
+            s0, s1 = _orp_span(x)
+            e = _orp_line_end(layout, s0)
+            if e is not None and e > s1:
+                why.setdefault(x["o"], f"far edge {s1} not a break (the line runs on to {e})")
+    return {o_: w_ for o_, w_ in why.items() if o_ not in b0}
+
+
+def _orp_site(sents):
+    """does the verse hold a phrase the switch reads (a token _w130_cut20 reads as 'because of' / 'according to')?"""
+    for s_ in sents:
+        by_, kids_, _sp = sp._tree(s_)
+        if any(_w130_cut20(k_, by_, kids_) for k_ in by_):
+            return True
+    return False
+
+
+def _orp_simulate(lines, sents, band):
+    """the verse laid out without the switch and with it, from the same module state; the decision (DESIGN-A secs. 5-6 as
+    sec. 112 amended them); the kept layout is laid last so that every log is its own. Returns simulate's result."""
+    ref, cfg = CURRENT_VERSE, _ORP["cfg"]
+    strip = lambda r_: [l_.rstrip() for l_ in r_[0]]
+
+    def lay(on):
+        _orp_restore(snap0)
+        _ORP["on"] = on
+        ORP_VERD.clear(); ORP_OPEN.clear(); ORP_RULED_ONLY.clear()
+        try:
+            r_ = simulate(lines, sents, band)
+        finally:
+            _ORP["on"] = False
+        return r_, [dict(x) for x in ORP_VERD]
+
+    snap0 = _orp_snapshot()
+    _ORP["busy"] = True
+    try:
+        ORP_BARRED.clear()
+        res_off, _v = lay(False)
+        off = strip(res_off)
+        snap_off = _orp_snapshot()
+        res_on, verd = lay(True)
+        on = strip(res_on)
+        b0 = _bset(off)
+        blocked = None
+        status, final, held, layout, barred_why, res_final = ("unchanged" if on == off else "changed"), on, False, on, {}, res_on
+        if not verd:
+            status, final, res_final = "no verdict", off, None
+        elif cfg["unit"] and any(x["verdict"] == "review" for x in verd):
+            status, final, res_final = "review", off, None
+        else:
+            verd_cur = verd
+            for _it in range(6):
+                bw = _orp_bars(verd_cur, layout, b0) if cfg["unit"] else {}
+                new_bw = {o_: w_ for o_, w_ in bw.items() if o_ not in barred_why}
+                barred_why.update(new_bw)
+                if not (set(barred_why) & set(_bset(layout))):
+                    break
+                ORP_BARRED.update((ref, band, o_) for o_ in barred_why)
+                try:
+                    res_final, verd_cur = lay(True)
+                finally:
+                    ORP_BARRED.clear()
+                layout = strip(res_final)
+                if not new_bw:
+                    break
+            if set(barred_why) & (set(_bset(layout)) - set(b0)):
+                status, final, held, res_final = "held: a barred offset still breaks", off, True, None
+            else:
+                final, verd = layout, verd_cur
+                if barred_why:
+                    status = "changed (barred re-layout)" if layout != off else "unchanged (barred re-layout)"
+        new = set(_bset(final)) - set(b0)
+        opened_x = [x for x in verd if x["verdict"] == "opened"]
+        taken = {x["o"] for x in opened_x} & new
+        if cfg["inside"] and not held and final != off:
+            fb = set(_bset(final))
+            chk = [x for x in opened_x if x["o"] in taken or any(_orp_span(x)[0] < t < _orp_span(x)[1] for t in taken)]
+            ins = sorted({(b_, x["phrase"][:50]) for x in chk for b_ in fb if _orp_span(x)[0] < b_ < _orp_span(x)[1]})
+            if ins:
+                blocked = final
+                status, final, held, res_final = "held: a break inside a ruled phrase", off, True, None
+        new = set(_bset(final)) - set(b0)
+        taken = {x["o"] for x in opened_x} & new
+        knock = new - taken
+        kfails = []
+        if cfg["kgate"] and final != off and knock:
+            _ORP["on"] = True        # the gate reads the switch's own seams, as the layout it judges was laid with them
+            try:
+                kfails, _notes = _orp_knock_gate(final, sents, knock)
+            finally:
+                _ORP["on"] = False
+            if kfails:
+                blocked = final
+                status, final, held, res_final = "held: knock-on gate", off, True, None
+        if final == off:
+            res_final = None
+        # the kept layout is laid last: the switch's (barred as decided) from the start state, or the off pass's state back
+        if res_final is None:
+            _orp_restore(snap_off)
+            out_res = res_off
+        else:
+            ORP_BARRED.update((ref, band, o_) for o_ in barred_why)
+            try:
+                out_res, _v = lay(True)
+            finally:
+                ORP_BARRED.clear()
+            if strip(out_res) != final:
+                raise AssertionError(f"SEAM_OUTER_RULED_PHRASE: {ref} ({band}) - the kept layout did not lay out again the same")
+    finally:
+        _ORP["busy"] = False
+        _ORP["on"] = False
+    new = set(_bset(final)) - set(b0)
+    taken = {x["o"] for x in verd if x["verdict"] == "opened"} & new
+    rec = dict(ref=ref, band=band, status=status, off=off, final=final, ruled=sorted(taken), knock=sorted(new - taken),
+               dropped=sorted(set(b0) - set(_bset(final))), barred=sorted(barred_why.items()), kgate=kfails,
+               verdicts=verd, held=held, blocked=blocked)
+    _ORP["last"] = rec
+    if verd:
+        if status == "review":
+            OUTER_RULED_REVIEW.add((ref, band))
+        if held:
+            OUTER_RULED_HELD.add((ref, band, status))
+        for x in verd:
+            if x["verdict"] == "shut-with-waiver":
+                OUTER_RULED_SHUT.add((ref, band, x["o"], x["cls"], x["phrase"][:80], str(x.get("shut_why"))))
+        OUTER_RULED_LOG.add((ref, band, status, tuple(rec["ruled"]), tuple(rec["knock"]), tuple(rec["dropped"])))
+    return out_res
+
+
 def simulate(lines, sents, band):
     """the layout (_simulate_body), and at the outermost call SEAM_W174_AMEN_JOIN's attach of a closing lone Amen"""
+    if OUTER_RULED_PHRASE and _SIM_DEPTH[0] == 0 and not _ORP["busy"] and _orp_site(sents):
+        return _orp_simulate(lines, sents, band)   # SEAM_OUTER_RULED_PHRASE: without and with the switch, decided
     # SEAM_W320: a verse with a merged offset is first laid out with W320 off, so that w320_apply keeps that layout's breaks
     # between the offset's asides (the merge only declines to add). Only such verses pay for the second layout
     w320_base = None
@@ -32852,6 +33441,182 @@ def calibrate_a32_first_member(get):
           "off lifts the bar on V1 / V2 / 5:20, an always-false helper fails every must-find, an always-true one the must-nots")
 
 
+
+def calibrate_outer_ruled_phrase(get):
+    """m23 for SEAM_OUTER_RULED_PHRASE (gates sec. 112 (9): every guard proof, every mechanism proof, the must-finds, the
+    must-nots and the held verses of the prototype's calib_a.py, asserted on the engine; no case from a frozen gold chapter).
+    A guard ablation switches the guard off with the later holds (inside hold, far edge, nesting, knock-on gate) off in both
+    arms, so the guard alone decides: with it on the seam is no new break, with it off it is. Planted only: be_pred and
+    no_end decide the verdict at a planted line start; host_on_line and lone_complement refuse alone where outer_open's own
+    tests would shut the seam (backstops); three_words and verbless_be have no planting that isolates them (kept as guards
+    that cite canon, sec. 112 Q3). Refuses on any failure."""
+    who = "SEAM_OUTER_RULED_PHRASE"
+    cfg0 = dict(_ORP["cfg"])
+    v0_, b0_ = CURRENT_VERSE, CURRENT_BAND
+    frozen_ = {("1nephi", c) for c in range(1, 9)} | {("ether", 1)} | {("mosiah", c) for c in range(2, 6)}
+    iso = dict(inside=False, far_edge=False, nesting=False, kgate=False)
+
+    def ref_(ref):
+        bk, cvs = ref.rsplit(" ", 1)
+        cv = tuple(int(x) for x in cvs.split(":"))
+        assert (bk, cv[0]) not in frozen_, f"calibration: {who} - {ref} is in a frozen gold chapter"
+        return bk, cv
+
+    def run(ref, band, plant_at=None, one_line=False, off=(), **cfg):
+        bk, cv = ref_(ref)
+        l_, s_ = get(bk, cv)
+        lines = list(l_)
+        if one_line or plant_at is not None:
+            w_ = " ".join(lines).split()
+            lines = [" ".join(w_)] if one_line else [" ".join(w_[:plant_at]), " ".join(w_[plant_at:])]
+        _ORP["cfg"].update(cfg)
+        _ORP["cfg"]["off"] = frozenset(off)
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = ref
+        _ORP["last"] = None
+        try:
+            simulate(lines, s_, band)
+            r_ = _ORP["last"]
+            assert r_ is not None and r_["ref"] == ref and r_["band"] == band, f"calibration: {who} - {ref} ({band}) was not decided"
+            return r_
+        finally:
+            _ORP["cfg"].clear()
+            _ORP["cfg"].update(cfg0)
+
+    def start(lines, ph):
+        """the offset of the line in `lines` that starts with ph, or None"""
+        x = 0
+        for ln in lines:
+            if al(ln).startswith(al(ph)):
+                return x
+            x += len(al(ln))
+        return None
+
+    def pos(lines, ph):
+        j = al(" ".join(lines)).find(al(ph))
+        return None if j < 0 else j
+
+    new_ = lambda r, o: o is not None and o in set(_bset(r["final"])) - set(_bset(r["off"]))
+    fired_ = lambda r, gname: sorted({x["o"] for x in r["verdicts"] if gname in x["fired"]})
+    n_ = [0]
+
+    def ok(cond, what):
+        assert cond, f"calibration: {who} - {what}"
+        n_[0] += 1
+
+    try:
+        for band in BANDS:
+            r = run("2nephi 4:13", band)
+            o = start(r["final"], "because of the admonitions of the Lord")
+            ok(o in r["ruled"], f"must-find 2 Ne 4:13 ({band}): a ruled break before 'because of the admonitions of the Lord' ({r['status']})")
+            ok(start(r["final"], "and Lemuel") is None and start(r["final"], "and the sons of Ishmael") is None,
+               f"must-not 2 Ne 4:13 ({band}): no break inside its subject series")
+            r = run("3nephi 4:33", band)
+            ok(start(r["final"], "because of the great goodness") in r["ruled"], f"must-find 3 Ne 4:33 ({band})")
+            for ref, ph in (("moroni 10:19", "only according to the unbelief"), ("1nephi 22:5", "because of the Holy One"),
+                            ("1nephi 16:3", "because of the truth"), ("helaman 6:24", "but according to the laws of their wickedness"),
+                            ("3nephi 9:9", "because of their secret murders"), ("helaman 13:16", "because of the wickedness"),
+                            ("helaman 14:11", "because of your iniquities")):
+                r = run(ref, band)
+                ok(not new_(r, start(r["final"], ph)), f"must-not {ref} ({band}): no new break before '{ph}' ({r['status']})")
+            r = run("1nephi 19:10", band)
+            ok((start(r["final"], "which he spake concerning") is None) == (start(r["off"], "which he spake concerning") is None),
+               f"1 Ne 19:10 ({band}): the break before 'which he spake concerning' stays as it is")
+            for ref, why in (("alma 11:1", "inside"), ("alma 59:1", "inside"), ("alma 40:15", "inside"), ("jarom 1:3", "inside"),
+                             ("3nephi 3:11", "inside"), ("jacob 5:14", "knock-on"), ("3nephi 5:2", "knock-on")):
+                r = run(ref, band)
+                ok(r["held"] and why in r["status"] and r["final"] == r["off"], f"held {ref} ({band}): {why} ({r['status']})")
+            for ref, ph in (("jarom 1:3", "and the deafness of their ears"), ("jarom 1:3", "and the blindness of their minds"),
+                            ("2nephi 25:12", "and the hardness of their hearts")):
+                r = run(ref, band)
+                ok(not new_(r, start(r["final"], ph)), f"must-not {ref} ({band}): no break inside the ruled phrase before '{ph}'")
+            r = run("3nephi 6:3", band)
+            ok(start(r["final"], "that they might have") is not None, f"far edge 3 Ne 6:3 ({band}): keeps '/ that they might have'")
+            r = run("3nephi 1:26", band)
+            ok(not new_(r, pos(r["off"], "according to the words of the prophecy")),
+               f"nesting 3 Ne 1:26 ({band}): no inner 'according to' break inside the untaken outer phrase")
+            r = run("alma 17:17", band)
+            o = start(r["off"], "according to the word and power of God")
+            ok(o is not None and any(x["o"] == o and x["verdict"] == "opened" for x in r["verdicts"]) and r["final"] == r["off"],
+               f"Alma 17:17 ({band}): w212b's published 'according to' break is opened as a ruled seam and kept, the verse unchanged")
+        r = run("alma 42:28", "oral")
+        ok(not fired_(r, "neg_host") and bool(r["ruled"]), "negation must-not Alma 42:28 (oral): the if-clause's 'not' is its own")
+        for ref, guards, one in (("helaman 6:24", ("conj_head",), False), ("alma 4:16", ("pred_conj",), False),
+                                 ("alma 49:18", ("neg_host",), False), ("1nephi 22:5", ("w242_position",), False),
+                                 ("3nephi 9:9", ("w242_position",), False), ("helaman 13:16", ("w242_position",), False),
+                                 ("helaman 14:11", ("w242_parse", "w242_position"), False), ("1nephi 16:38", ("lacks_theme",), False),
+                                 ("alma 12:36", ("attach",), True), ("helaman 13:18", ("neg_host",), True)):
+            on = run(ref, "oral", one_line=one, **iso)
+            os_ = fired_(on, guards[0])
+            ab = run(ref, "oral", one_line=one, off=guards, **iso)
+            ok(bool(os_) and not new_(on, os_[0]) and new_(ab, os_[0]),
+               f"ablation {guards[0]}: {ref} (oral{', planted one line' if one else ''}) - no new break with it on, one with it off "
+               f"({on['status']} / {ab['status']})")
+        r = run("helaman 13:18", "oral", one_line=True)
+        ok(r["status"] == "review" and any("no more" in (x["fired"].get("neg_host") or "") for x in r["verdicts"]),
+           f"negation must-review Hel 13:18 (oral, planted one line): 'no more' on 'find' ({r['status']})")
+        r = run("moroni 7:2", "oral")
+        ok(bool(fired_(r, "cleft")) and not fired_(r, "no_end"), "Moroni 7:2: the cleft fires; no_end does not fire on the noun 'will'")
+        oc = fired_(r, "cleft")[0]
+        a1 = run("moroni 7:2", "oral", off=("no_end",), **iso)
+        a2 = run("moroni 7:2", "oral", off=("no_end", "cleft"), **iso)
+        ok(not new_(a1, oc) and new_(a2, oc), "ablation cleft: Moroni 7:2 (no_end off) - no break with it on, one with it off")
+        for gname, ref, o, p, kind in (("be_pred", "alma 49:30", 77, 1, "opened"), ("no_end", "alma 28:13", 40, 1, "opened"),
+                                       ("host_on_line", "3nephi 26:5", 148, 24, "shut-with-waiver"),
+                                       ("lone_complement", "1nephi 13:29", 359, 72, "shut-with-waiver")):
+            on = run(ref, "oral", plant_at=p)
+            ab = run(ref, "oral", plant_at=p, off=(gname,))
+            vw = [(x["verdict"], sorted(x["fired"])) for x in on["verdicts"] if x["o"] == o]
+            vo = {x["verdict"] for x in ab["verdicts"] if x["o"] == o}
+            ok(bool(vw) and all(v == "refuse" and f == [gname] for v, f in vw) and o not in _bset(on["final"])
+               and (kind in vo if kind == "opened" else bool(vo) and vo <= {kind}),
+               f"planted only {gname}: {ref} planted at word {p} - refused by it alone; without it '{kind}' ({vw} / {sorted(vo)})")
+        r = run("alma 40:15", "oral")
+        bl = r["blocked"] or []
+        f40 = _orp_knock_gate(bl, get(*ref_("alma 40:15"))[1], set(_bset(bl)) - set(_bset(r["off"])))[0] if bl else []
+        ok(any("appositive" in w for _o, w, _x in f40), "Alma 40:15: w143 (b)'s appositive check fires on the blocked layout too")
+        ok(any("appositive" in w for _o, w, _x in run("jacob 5:14", "oral")["kgate"]), "Jacob 5:14: held by w143 (b)'s appositive check")
+        ok(any("fronted phrase" in w for _o, w, _x in run("3nephi 5:2", "oral")["kgate"]), "3 Ne 5:2: held by the phrase-frame check")
+        for ref, key in (("jacob 5:14", "kgate_appos"), ("3nephi 5:2", "kgate_frame")):
+            r = run(ref, "oral", **{key: False})
+            ok(r["final"] != r["off"], f"mechanism {key}: with it off {ref} (oral) changes ({r['status']})")
+        for ref in ("jarom 1:3", "alma 59:1"):
+            r = run(ref, "oral", inside=False, kgate=False)
+            ok(not r["held"] and r["final"] != r["off"], f"mechanism inside hold: with it off {ref} (oral) moves ({r['status']})")
+        bk, cv = ref_("3nephi 3:11")
+        l_, s_ = get(bk, cv)
+        v_ = Verse([" ".join(l_)], s_)
+        t_ = _orp_tok_at(v_, s_, pos(l_, "he was exceedingly astonished"))
+        ok(t_ is not None and _orp_frame_fail(t_[1], t_[2], t_[3]) is None,
+           "fronted-clause must-not: 3 Ne 3:11's 'when Lachoneus received this epistle / he was' is no phrase frame")
+        r = run("3nephi 6:3", "oral", far_edge=False)
+        ok(start(r["final"], "that they might have") is None, "mechanism far edge: with it off 3 Ne 6:3 loses '/ that they might have'")
+        r = run("3nephi 1:26", "oral", nesting=False, inside=False)
+        oi = pos(r["off"], "according to the words of the prophecy")
+        ok(new_(r, oi), "mechanism nesting: with it and the inside hold off, 3 Ne 1:26 breaks before the inner 'according to'")
+        r = run("3nephi 1:26", "oral", nesting=False)
+        ok(r["held"] and r["final"] == r["off"], "mechanism nesting, second layer: with the bar off the inside hold holds 3 Ne 1:26")
+        oo = pos(r["off"], "because of the signs")
+        r = run("3nephi 1:26", "oral", nesting=False, far_edge=False, plant=frozenset({("3nephi 1:26", oo)}))
+        ok(any(o == oi and "inside a refused" in w for o, w in r["barred"]) and not new_(r, oi),
+           "planted known-bad (Ether 2:1 shape): the outer phrase refused, the inner 'according to' is barred (x.sub <= y.sub)")
+        for ref in ("jarom 1:14", "2nephi 25:12"):
+            ro, rs = run(ref, "oral"), run(ref, "silent")
+            ok(ro["held"] and rs["status"].startswith("changed"), f"bands independent: {ref} held in oral, changed in silent")
+    finally:
+        _ORP["cfg"].clear()
+        _ORP["cfg"].update(cfg0)
+        _ORP["last"] = None
+        globals()["CURRENT_VERSE"] = v0_
+        globals()["CURRENT_BAND"] = b0_
+        for log_ in (OUTER_RULED_REVIEW, OUTER_RULED_HELD, OUTER_RULED_SHUT, OUTER_RULED_LOG):
+            log_.clear()
+    print(f"calibration: {who} passed - {n_[0]} checks: must-finds 2 Ne 4:13, 3 Ne 4:33; must-nots Moroni 10:19, 1 Ne 22:5, "
+          "1 Ne 16:3, Hel 6:24, 3 Ne 9:9, Hel 13:16, Hel 14:11, Alma 42:28; held Alma 11:1, 59:1, 40:15, Jarom 1:3, 3 Ne 3:11, "
+          "Jacob 5:14, 3 Ne 5:2; far edge 3 Ne 6:3; nesting 3 Ne 1:26 with the planted Ether 2:1 shape; ablations of conj_head, "
+          "pred_conj, neg_host (Alma 49:18, Hel 13:18 planted), w242_position x3, w242_parse, lacks_theme, attach (planted), "
+          "cleft; planted only be_pred, no_end, host_on_line, lone_complement; the Alma 17:17 fixture; bands independent")
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -32903,6 +33668,8 @@ def main():
     try:
         calibrate_new(cal_get)
         calibrate_lemma_rules(cal_get)
+        if OUTER_RULED_PHRASE:
+            calibrate_outer_ruled_phrase(get)
     except AssertionError as e:
         if os.environ.get("SEAM_REACH_MODE", "0") != "1":
             raise
@@ -32916,6 +33683,8 @@ def main():
                  W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW, W285_LOG, W285_PAST, W285_KEPT, DIRECT_SPEECH_LOG, FW_ACT_NAMED_LOG, AUX_BAR_TREE_LOG, PURPOSE_TO_BETWEEN_LOG, NOUN_APPOS_DOUBT_LOG, NOUN_APPOS_FU_LOG):
         log_.clear()
     W339_LOG.clear()      # SEAM_W339: rows a calibration's layout left are not the run's
+    for log_ in (OUTER_RULED_REVIEW, OUTER_RULED_HELD, OUTER_RULED_SHUT, OUTER_RULED_LOG):
+        log_.clear()      # SEAM_OUTER_RULED_PHRASE: likewise
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
         for book, cv in list(ANCHORS_SPLIT):
@@ -33035,8 +33804,21 @@ def main():
     (out_dir / "review-held.txt").write_text("".join(f"{v}\n" for v in sorted(
         {v for v, b in (x for x in W102_REVIEW | W108B_REVIEW | OUTER_REVIEW | {(r[0], r[1]) for r in FRAME_WHETHER}
                         | {(r[0], r[1]) for r in FRAME_TRAIL}
-                        | W142_REVIEW | BAR_ADDRESS_REVIEW | W124_REVIEW | W341_REVIEW | PURPOSE_TO_REVIEW if x[0]) if b == "oral"}
+                        | W142_REVIEW | BAR_ADDRESS_REVIEW | W124_REVIEW | W341_REVIEW | PURPOSE_TO_REVIEW
+                        | OUTER_RULED_REVIEW | {(r[0], r[1]) for r in OUTER_RULED_SHUT} if x[0]) if b == "oral"}
         | {v for v, b in NOUN_APPOS_REVIEW if v})), encoding="utf-8")
+    if OUTER_RULED_PHRASE:
+        # SEAM_OUTER_RULED_PHRASE's run report: every decided verse-band (status, ruled / knock-on / dropped offsets), the
+        # review verdicts, the held layouts and the named breaks left shut with the waiver (FW-UNSURE: on the review list)
+        rows_ = sorted({r for r in OUTER_RULED_LOG if r[0]}, key=str)
+        (out_dir / "outer-ruled.txt").write_text(
+            "".join(f"{r[0]}\t{r[1]}\t{r[2]}\truled={list(r[3])}\tknock={list(r[4])}\tdropped={list(r[5])}\n" for r in rows_)
+            + "".join(f"{r[0]}\t{r[1]}\tshut-with-waiver\t{r[2]}\t{r[3]}\t{r[4]}\t{r[5]}\n"
+                      for r in sorted({r for r in OUTER_RULED_SHUT if r[0]}, key=str)), encoding="utf-8")
+        from collections import Counter as _C_orp
+        print("SEAM_OUTER_RULED_PHRASE: " + ", ".join(f"{k} {n}" for k, n in sorted(_C_orp(r[2] for r in rows_).items()))
+              + f"; {sum(len(r[3]) for r in rows_)} ruled breaks; {len({r for r in OUTER_RULED_SHUT if r[0]})} named breaks shut "
+              "with the waiver (review list); outer-ruled.txt")
     # SEAM_NOUN_APPOS's run report (7e88bf1; lost from main's hand-merge at e2450be, restored): every site by kind, and the
     # verses its review holds
     if NOUN_APPOS:
