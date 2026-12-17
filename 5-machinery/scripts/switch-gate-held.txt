@@ -697,3 +697,6 @@ alma 14:8
 mosiah 29:7
 2nephi 27:34
 2nephi 32:8
+# W285_DISC hold (atu-method gates sec. 125, 588a16b): 2 Ne 8:12 and Mosiah 11:27 held at published lines - over-merge lens reads who ... that + should as an interrogative-matrix result; wiki 3d4d5dc rules it result (canon 4635572), published break stands; the follow-up build moves u1 sites of this shape to result
+2nephi 8:12
+mosiah 11:27

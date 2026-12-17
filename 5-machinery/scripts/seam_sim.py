@@ -5235,6 +5235,35 @@ _W285_MODALS = frozenset({"may", "might", "should", "can", "could", "would",
 def w285_that(h, ow, aux, by):
     """SEAM_W285_FINITE (A): the clause headed h, opened by ow and carrying the auxiliaries aux (lower-case forms), is a
     finite trailing purpose that-clause of w196 (a)'s six modals: an advcl after its governor, "that" its sole subordinator"""
+    if not _w285_shape(h, ow, aux, by):
+        return False
+    # W285_DISC (gates sec. 118, 119): a result clause with no so / such antecedent is outside it too; an unsure site takes
+    # no join-default here - FW-UNSURE keeps its words together below the bound (w285_unsure_bar)
+    return not W285_DISC or w285_kind_logged(h, by, _w285_kids(by), "jd") == "purpose"
+
+
+def w285_unsure_bar(h, ow, aux, by, words):
+    """W285_DISC, FW-UNSURE (gates sec. 119): the jd part's that-seam of an unsure site (w285_kind), on a line of these words
+    within the outer bound, is barred - "Where it is unsure whether a break would part a thought, no break is made; the
+    line stays long." Past the bound FW-SIZE-OUTER's own route decides ("in doubt the words stay together"): no bar here."""
+    if not (W285_DISC and W285_UNSURE_JOIN) or not _w285_shape(h, ow, aux, by):
+        return False
+    if w285_kind(h, by, _w285_kids(by))[0] != "unsure":
+        return False
+    t = by[h]
+    gv = by.get(int(t.head))
+    row = (CURRENT_VERSE or "", CURRENT_BAND or "", "jd", f"{gv.form if gv is not None else '?'} … that … {t.form}",
+           w285_kind(h, by, _w285_kids(by))[1])
+    if not within_bound(words):
+        W285_UNSURE.add(row[:4] + (row[4] + "; past the outer bound - FW-SIZE-OUTER's route",))
+        return False
+    W285_UNSURE.add(row[:4] + (row[4] + "; joined below the bound",))
+    return True
+
+
+def _w285_shape(h, ow, aux, by):
+    """the jd part's site shape (w285_that before the discriminator): jd on, an advcl that-clause after its governor,
+    "that" its sole subordinator, one of w196 (a)'s six modals, not after a saying / knowing verb, not w156's correlative"""
     if not W285_FINITE or "jd" not in W285_PARTS or "that" not in ow or not (aux & _W285_MODALS):
         return False
     t = by.get(h)
@@ -5251,7 +5280,345 @@ def w285_that(h, ow, aux, by):
         return False
     # w196 (a): "Complements and result clauses are outside it" - the degree correlative's result clause (so / such /
     # sufficient / enough … that, w156_site: FW-BAR-CORREL, w156 (b)) keeps its own join weight, not a21's
-    return not any(w156_site(k, by, _w285_kids(by)) for k in mk_)
+    if any(w156_site(k, by, _w285_kids(by)) for k in mk_):
+        return False
+    # W285_DISC: the ruled temporary exclusions by name (_W285_EXCLUDED: FW-THAT-CONTENT until W285_CONTENT_BRANCH; since lever 2 the two prayer clauses are acl and the shape stops before this)
+    if W285_DISC and _held("_W285_EXCLUDED", CURRENT_VERSE or ""):
+        W285_EXCLUDED.add((CURRENT_VERSE, CURRENT_BAND or "", "jd", f"{by[int(t.head)].form} … that … {t.form}",
+                           "excluded by name (FW-THAT-CONTENT: ruled, temporary; exit: W285_CONTENT_BRANCH)"))
+        return False
+    return True
+
+
+# W285_DISC (atu-method gates sec. 118 b490f36, sec. 119 21a9b50, sec. 123 8de8540; framework FW-REASON's purpose/result
+# sub-bullet at 915c138, the wiki's w58 audit c3c4e62; ledger W285_JD_MODALS_NOT_LIVE): w196 (a), "Complements and result
+# clauses are outside it, as before." FW-REASON (915c138), quoted where each step cites it:
+#   "Purpose or result after can / could / would: the governing predicate decides, not the modal or a negator (the wiki,
+#   atu-nlp-wiki a7c89c1, audited under w58 at c3c4e62. Dropping the negator as a marker is strong: CGEL p.733 [32] puts
+#   couldn't in a result. The test as a whole is moderate)." ... "may / might / should keep their purpose reading as built."
+# Read from the tree, never punctuation; in order:
+#   u1     - the governor is an interrogative pronoun with a copula ("Who is Abinadi, that I … should be judged", Mosiah 11:27):
+#            FW-UNSURE, any modal (sec. 119: it stays FW-UNSURE and keeps its words together, as purpose joins).
+#   may / might / should - purpose, as built.
+#   can / could / would:
+#   (1) result - "Result where the governing clause has a so / such / insomuch licensor (w156 (b)), or is a negative or
+#       interrogative matrix (2 Ne 7:2 is my hand shortened at all that it cannot redeem)." A so / such / insomuch word among
+#       the governing clause's own words (the governor's subtree outside the that-clause, reached without crossing a clause
+#       of its own); the clause negated (_orp_negation, sec. 112); a direct question (_interrogative, w115 (a)'s
+#       subject-operator inversion, read past a vocative, discourse word or coordinator).
+#   (1 c) result (weak since c3c4e62) - "Result too, tested before agency, where the governing clause has a gradable
+#       adjective, or a quantity word (much, many, great) as a determiner or adjective on a noun (much business, many
+#       nations)". "An adjective is gradable when the BoFM text has it with a degree word (very, so, more, most,
+#       exceedingly, too, less, how) or a comparative or superlative form ... dumb, mortal and immortal are not": derived
+#       once from the corpus parse (_w285_lex "gradable", _w285_degree_use; never listed). "Manner adverbs ... and a degree
+#       adverb on a verb (Alma 8:10 labored much) are excluded": an adverbial (advmod) word never counts. The clause's words
+#       here cross a non-verbal predicative complement and conjunct (_w285_own pred: Ether 12:25 "made our words powerful").
+#   (3) result - "Result where the governor is a state or a non-human cause (1 Ne 17:45, 3 Ne 18:38); possessive have is a
+#       state (Quirk p.178; Alma 7:1). A state includes an end state named by a resultative predicative complement or a state
+#       goal, checked before (2)". A state: the governor be / become / have, an adjective or a noun, or a copula on it. An end
+#       state (_w285_end_state): an xcomp ADJ on the governor (Alma 30:50 struck dumb), or a to / into goal NOUN that "names
+#       the state its predicand is in at the end" ("a noun naming an act or activity (utterance, prayer, battle) is not one,
+#       nor is a goal of motion or address (to God, unto the Lord, into their covenants)").
+#   (4) unsure - "A that directly after a noun that could head a relative or content clause is {FW-UNSURE} (Ether 9:33); a
+#       relative is possible only where the clause has a gap the noun would fill". Read: the that-clause's verb has no
+#       argument after it (no obj, iobj, obl, ccomp, xcomp, csubj, nor a postposed subject: "2 Ne 1:8's land is not such a
+#       noun"); or the noun carries a that-clause the parse labels acl (not acl:relcl) at least twice in the corpus parse
+#       (_w285_lex "content"). Checked after (1)-(3)'s results and before (2): FW-UNSURE governs it over a deliberate act
+#       (Ether 9:33, Hel 6:21); placed after (2) it would never be reached.
+#   (2) purpose - "Otherwise purpose, whatever its negator, when the governor is a deliberate act: a dynamic verb with an
+#       animate subject, or the passive of a dynamic transitive verb. This step is Claude's analysis". The passive: aux:pass,
+#       nsubj:pass, csubj:pass. The subject is the governor's own (nsubj, else expl); with none, a conj, xcomp or non-finite
+#       advcl takes its head's, and a relative which / that subject stands for the noun the relative hangs on. Animate: a
+#       personal pronoun of m101's table (PRON_NORM) other than it; who / whom; a PROPN; a NOUN on gates sec. 123's reviewed
+#       person list (_W285_PERSON). A NOUN on its doubt list (_W285_PERSON_DOUBT) sends the site to FW-UNSURE. Known miss:
+#       2 Ne 1:27 "opened his mouth to utterance / that he could not shut it" ("it reads as result, the test gives purpose,
+#       and one site does not earn a step").
+#   otherwise result - a non-human cause (a subject that is none of the above).
+# Excluded by name (_W285_EXCLUDED, ruled and temporary): Alma 8:10, Alma 58:10 (FW-THAT-CONTENT; both exit on W285_CONTENT_BRANCH).
+# Doubts the parse leaves are NAMED, not patched (W285_DOUBT; lever-2 candidates for atu-method): no subject to read (the
+# site is FW-UNSURE - it is unsure whether the governor is a deliberate act); "they" (animate by the closed class, its
+# antecedent not in the parse); a be + participle passive with no by-agent (passive or adjectival).
+# FW-UNSURE governs every unsure site (gates sec. 119, atu-method 21a9b50): "Where it is unsure whether a break would part a
+# thought, no break is made; the line stays long" - the that-seam is barred below the outer bound (w285_unsure_bar); past the
+# bound FW-SIZE-OUTER's review route applies ("in doubt the words stay together"). Logged in W285_UNSURE.
+# The input pass (B, w285_site) reads the same test only under SEAM_W285_DISC_INPUT (default off): B is shipped, so its
+# reach is measured apart; there only a result clause is refused - B's join keeps an unsure site's words together.
+W285_DISC = True          # held off only by its knock-out
+W285_UNSURE_JOIN = True   # FW-UNSURE's bar (sec. 119); held off only by its knock-out
+W285_DISC_INPUT = os.environ.get("SEAM_W285_DISC_INPUT", "0") == "1"
+W285_RESULT = set()       # (verse, band, part, "governor … that … head", the reason): a result clause w285 refuses
+W285_UNSURE = set()       # (verse, band, part, "governor … that … head", the reason; joined / past the bound): FW-UNSURE
+W285_DOUBT = set()        # (verse, band, part, "governor … that … head", the doubt): a parse doubt behind the class
+_W285_CCW = frozenset({"can", "could", "would", "canst", "couldst", "wouldst"})
+# FW-REASON: "a state (be, become, an adjective)"; have of possession is stative (gates sec. 123 (2), 8de8540: Alma 7:1 result)
+_W285_STATE = frozenset({"be", "become", "have"})
+_W285_PERSONS = frozenset({"i", "we", "thou", "you", "he", "she", "they"})   # PRON_NORM's persons, it left out
+# gates sec. 123 (1) (atu-method 8de8540): the derived person class is used only as reviewed there. person: animate; doubt:
+# the site goes to FW-UNSURE; out: not persons. A subject NOUN in none of the three is a non-human cause. A lemma the corpus
+# derivation (_w285_lex "person") adds later goes to atu-method before it counts: calibrate_w285_disc refuses while the
+# derived set holds a lemma on none of the three lists.
+_W285_PERSON = frozenset({
+    "people", "man", "brother", "prophet", "father", "disciple", "prisoner", "dissenter", "soul", "judge", "being",
+    "servant", "multitude", "child", "son", "robber", "inhabitant", "saint", "guard", "priest", "king", "god", "whore",
+    "angel", "band", "daughter", "liar", "virgin", "minister", "generation", "murderer", "nation", "tribe", "witness",
+    "lawyer", "woman", "mankind", "ruler", "kindred", "laborer", "hypocrite", "soldier", "leader", "army", "parent",
+    "widow", "master", "creature", "tyrant", "righteous"})
+_W285_PERSON_DOUBT = frozenset({"one", "other", "thousand", "number", "part", "chiefest", "house"})
+_W285_PERSON_OUT = frozenset({
+    "be", "word", "branch", "woe", "name", "wisdom", "promise", "oak", "merit", "thing", "midst", "redemption", "end",
+    "life", "anger", "blood", "voice", "enticing", "iniquity", "tree", "envying", "mercy", "eye"})
+# step (1 c) (FW-REASON at atu-method 915c138): "An adjective is gradable when the BoFM text has it with a degree word (very,
+# so, more, most, exceedingly, too, less, how) or a comparative or superlative form"; "a quantity word (much, many, great)
+# as a determiner or adjective on a noun"
+_W285_DEGREE_WORDS = frozenset({"very", "so", "more", "most", "exceedingly", "too", "less", "how"})
+_W285_DEGREE_FORMS = frozenset({"better", "best", "worse", "worst", "less", "least"})
+_W285_QUANTITY = frozenset({"much", "many", "great"})
+# FW-THAT-CONTENT, by name: a RULED TEMPORARY EXCLUSION from the discriminator (atu-method's final W285_DISC spec message,
+# relayed 2026-12-17; FW-REASON at 915c138: "Alma 8:10 mighty prayer, that he would pour out his Spirit is taken as the
+# prayer's content clause ({FW-THAT-CONTENT}), outside this test"). Lever 2 (de330e8) now hangs each that-clause on
+# "prayer" (acl), but the test has no content branch, so the reattachment alone cannot be the exit: a noun governor runs
+# steps (1 c) / (3). The exit is W285_CONTENT_BRANCH (atu-method ledger 78e5954): the be test on the head ("the X was
+# that ..."), not the acl label - Alma 58:10's own "strength / that we might retain" is acl on a noun and is purpose.
+# Logged in W285_EXCLUDED; the site stays outside the jd shape, so no line moves there.
+_W285_EXCLUDED = {
+    "alma 8:10": "the prayer's content clause (FW-THAT-CONTENT); exit: W285_CONTENT_BRANCH (ledger 78e5954)",
+    "alma 58:10": "the prayer's content clause (FW-THAT-CONTENT); exit: W285_CONTENT_BRANCH (ledger 78e5954)",
+}
+W285_EXCLUDED = set()     # (verse, band, part, "governor … that … head", the exclusion): sites left outside by name
+_W285_CLAUSE_RELS = frozenset({"advcl", "ccomp", "csubj", "acl", "parataxis", "conj", "xcomp"})
+_W285_ARG_RELS = frozenset({"obj", "iobj", "obl", "ccomp", "xcomp", "csubj"})
+_W285_LEX = {}            # "person", "content": derived once from the corpus parse (_w285_lex)
+
+
+def _w285_lex():
+    """W285_DISC's two derived classes, read once over the whole live parse (a61 applied), as _orp_w212b reads w212b's
+    statistic: "person" - NOUN lemmas heading a relative clause whose first word is who / whom / whose; "content" - NOUN
+    lemmas carrying a finite that-clause the parse labels acl (not acl:relcl), at least twice"""
+    if not _W285_LEX:
+        who_, cont_, grad_ = Counter(), Counter(), {}
+        for f_ in sorted(g.CACHE_DIR.glob("*.json")):
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                p_ = g.parse_book(f_.stem)
+                apply_a61(f_.stem, p_)
+            for ss_ in p_.values():
+                for s_ in ss_:
+                    by_, kids_, _sp = sp._tree(s_)
+                    for k, t in by_.items():
+                        if t.upos == "ADJ":
+                            ev_ = _w285_degree_use(k, by_, kids_)
+                            if ev_:
+                                grad_.setdefault((t.lemma or "").lower(), Counter())[ev_] += 1
+                        if not t.head or int(t.head) not in by_ or by_[int(t.head)].upos != "NOUN":
+                            continue
+                        n_ = (by_[int(t.head)].lemma or "").lower()
+                        if (t.deprel or "") == "acl:relcl":
+                            lo_ = min(j for j in _sub_ids(k, kids_) if j in by_)
+                            if (by_[lo_].form or "").lower() in ("who", "whom", "whose"):
+                                who_[n_] += 1
+                        elif (t.deprel or "") == "acl" and any((by_[c].deprel or "") == "mark" and (by_[c].form or "").lower()
+                                                               == "that" for c in kids_.get(k, [])):
+                            cont_[n_] += 1
+        _W285_LEX["person"] = frozenset(who_)
+        _W285_LEX["content"] = frozenset(n_ for n_, c_ in cont_.items() if c_ >= 2)
+        _W285_LEX["gradable"] = frozenset(grad_)
+        _W285_LEX["counts"] = (who_, cont_)
+        _W285_LEX["gradable_ev"] = grad_
+    return _W285_LEX
+
+
+def _w285_degree_use(k, by, kids):
+    """step (1 c)'s corpus evidence that the ADJ token k is used gradably, or "": a degree word among its dependents (very,
+    so, more, most, exceedingly, too, less, how), or a comparative / superlative form. The live parse carries no xpos / feats
+    (no Degree=Cmp / Sup), so a degree form is read, per atu-method's ruling of 2026-12-17, as: the lowercased form differs
+    from the lemma AND ends in -er / -est or is better / best / worse / worst / less / least (form against lemma alone
+    would count a capital, Holy / holy, or a lemmatizer slip)"""
+    t = by[k]
+    f_, l_ = (t.form or "").lower(), (t.lemma or "").lower()
+    if f_ != l_ and (f_.endswith(("er", "est")) or f_ in _W285_DEGREE_FORMS):
+        return "form " + f_
+    d_ = next(((by[c].form or "").lower() for c in kids.get(k, []) if c in by
+               and (by[c].form or "").lower() in _W285_DEGREE_WORDS), None)
+    return ("with " + d_) if d_ else ""
+
+
+def _w285_degree(gv, by, kids, ws):
+    """step (1 c): the word that makes the governing clause a degree result, with why, or "": among its own words (the walk
+    crossing a non-verbal predicative complement and conjunct, _w285_own pred) a gradable ADJ (_w285_lex "gradable") that
+    is not adverbial (advmod: "a degree adverb on a verb is excluded like a manner adverb"), or much / many / great as a
+    determiner or adjective on a noun ("much business, many nations")"""
+    grad_ = _w285_lex()["gradable"]
+    for j in sorted(set(_w285_own(gv, by, kids, ws, pred=True)) | {gv}):
+        t = by[j]
+        l_, r_ = (t.lemma or "").lower(), (t.deprel or "").split(":")[0]
+        hd_ = by.get(int(t.head)) if t.head and str(t.head).isdigit() else None
+        if l_ in _W285_QUANTITY and t.upos in ("ADJ", "DET") and r_ in ("amod", "det", "nummod") \
+                and hd_ is not None and hd_.upos in ("NOUN", "PROPN"):
+            return f"a quantity word on a noun: {t.form} {hd_.form}"
+        if t.upos == "ADJ" and r_ != "advmod" and l_ in grad_ and l_ not in ("much", "many"):
+            ev_ = _w285_lex()["gradable_ev"][l_]
+            return f"a gradable adjective: {t.form} ({', '.join(f'{e} {n}' for e, n in ev_.most_common(2))} in the corpus)"
+    return ""
+
+
+def _w285_end_state(gv, by, kids):
+    """step (3)'s end state, with why, or "": a resultative predicative complement on the governor (an xcomp ADJ: Alma
+    30:50 "struck dumb"), or a state goal - an obl NOUN with case to / into whose noun names the end state. Read here (Claude's
+    analysis, for atu-method): the goal noun carries an adjective (amod) that is not gradable (_w285_lex "gradable") - a
+    classifying adjective naming the state, "an immortal state", "an immortal body"; a goal of motion or address (a PROPN or
+    pronoun: to God, unto the Lord), and a noun naming an act (utterance, prayer, battle) or a thing entered (into their
+    covenants), carry none. CGEL's bare abstract goals (sleep, death, distraction) are not read; none is at a site."""
+    grad_ = _w285_lex()["gradable"]
+    for k in kids.get(gv, []):
+        t = by[k]
+        r_ = (t.deprel or "").split(":")[0]
+        if r_ == "xcomp" and t.upos == "ADJ":
+            return f"a resultative complement: {by[gv].form} {t.form}"
+        cs_ = [c for c in kids.get(k, []) if (by[c].deprel or "") == "case"]
+        if r_ == "obl" and t.upos == "NOUN" and any((by[c].form or "").lower() in ("to", "into") for c in cs_):
+            am_ = [by[c] for c in kids.get(k, []) if (by[c].deprel or "") == "amod" and by[c].upos == "ADJ"
+                   and (by[c].lemma or "").lower() not in grad_]
+            if am_:
+                return f"a state goal: {by[cs_[0]].form} … {am_[0].form} {t.form}"
+    return ""
+
+
+def _w285_own(gv, by, kids, ws, pred=False):
+    """the governing clause's own words: gv's subtree outside the that-clause ws, each reached from gv without crossing a
+    clause of its own. pred (step (1 c), atu-method's no-feats ruling 2026-12-17): the walk also crosses a non-verbal
+    predicative complement (xcomp ADJ or NOUN) and a non-verbal conjunct (conj, not VERB / AUX) - Ether 12:25 "made our
+    words powerful and great"; it still stops at a verbal xcomp, ccomp, advcl, acl and a verbal conj"""
+    out = []
+    for j in _sub_ids(gv, kids):
+        if j not in by or j in ws or j == gv:
+            continue
+        p, own = j, True
+        while p != gv:
+            r_ = (by[p].deprel or "").split(":")[0]
+            cross_ = pred and ((r_ == "xcomp" and by[p].upos in ("ADJ", "NOUN"))
+                               or (r_ == "conj" and by[p].upos not in ("VERB", "AUX")))
+            if (r_ in _W285_CLAUSE_RELS and not cross_) or not by[p].head or int(by[p].head) not in by:
+                own = False
+                break
+            p = int(by[p].head)
+        if own:
+            out.append(j)
+    return out
+
+
+def _w285_subject(gv, by, kids):
+    """(subject token, how it was reached) for the governor gv, or (None, how): its own nsubj (expl when it has none); with
+    neither, a conj, xcomp or non-finite advcl (no modal / do auxiliary, no subordinator but to) takes its head's; a relative
+    which / that subject stands for the noun the relative clause hangs on"""
+    q, how = gv, ""
+    for _ in range(12):
+        ks = kids.get(q, [])
+        sj = [k for k in ks if (by[k].deprel or "").split(":")[0] == "nsubj"] or \
+            [k for k in ks if (by[k].deprel or "").split(":")[0] == "expl"]
+        if sj:
+            s = by[sj[0]]
+            if (s.form or "").lower() in ("which", "that") and (by[q].deprel or "") == "acl:relcl" \
+                    and by[q].head and int(by[q].head) in by:
+                return by[int(by[q].head)], how + "relative " + (s.form or "").lower() + " > "
+            return s, how
+        r = (by[q].deprel or "").split(":")[0]
+        fin = any((by[k].deprel or "").split(":")[0] == "aux" and (by[k].form or "").lower() in MODAL_DO for k in ks)
+        mk = {(by[k].form or "").lower() for k in ks if (by[k].deprel or "").split(":")[0] == "mark"}
+        if not by[q].head or int(by[q].head) not in by:
+            return None, how
+        if r == "conj" or (r in ("xcomp", "advcl") and not fin and mk <= {"to"}):
+            how += r + " > "
+            q = int(by[q].head)
+            continue
+        return None, how
+    return None, how
+
+
+def _w285_kind3(h, by, kids):
+    """W285_DISC: (kind, why, doubt) for the finite that-clause headed h (w285's six-modal clause): kind purpose | result |
+    unsure (the comment above); doubt names what the parse leaves unread ("" when nothing)"""
+    t = by[h]
+    ck = kids.get(h, [])
+    aux = {(by[k].form or "").lower() for k in ck if k in by and (by[k].deprel or "").startswith("aux")}
+    gv = int(t.head) if t.head and str(t.head).isdigit() and int(t.head) in by else None
+    G = by.get(gv) if gv is not None else None
+    if G is not None and G.upos == "PRON" and (G.lemma or "").lower() in ("who", "what") \
+            and any((by[k].deprel or "") == "cop" for k in kids.get(gv, []) if k in by):
+        return "unsure", f"(u1) an interrogative governor, {G.form} + copula", ""
+    if G is None or not aux & _W285_CCW:
+        return "purpose", "", ""
+    rel = lambda k: (by[k].deprel or "")
+    ws = set(_sub_ids(h, kids))
+    mk = min((k for k in ck if rel(k) == "mark" and (by[k].form or "").lower() == "that"), default=h)
+    own = _w285_own(gv, by, kids, ws)
+    lic = [by[j].form for j in sorted(own) if j < mk and (by[j].form or "").lower() in ("so", "such", "insomuch")]
+    if lic:
+        return "result", f"(1) a {lic[0]} licensor in the governing clause", ""
+    neg = _orp_negation(gv, by, kids, ws)
+    if neg:
+        return "result", f"(1) a negative matrix: {neg}", ""
+    skip = set()
+    for k in kids.get(gv, []):
+        if rel(k).split(":")[0] in ("vocative", "discourse", "punct", "cc", "parataxis") or k in ws:
+            skip |= set(_sub_ids(k, kids))
+    first = [j for j in _sub_ids(gv, kids) if j in by and j not in skip and by[j].upos != "PUNCT"]
+    if first and _interrogative(G, min(first), by, kids):
+        return "result", "(1) an interrogative matrix (Quirk's type)", ""
+    deg = _w285_degree(gv, by, kids, ws)
+    if deg:
+        return "result", f"(1 c) {deg}", ""
+    gk = kids.get(gv, [])
+    if G.upos != "VERB" or (G.lemma or "").lower() in _W285_STATE or any(rel(k) == "cop" for k in gk):
+        return "result", f"(3) a state: {G.form} ({G.upos}{', copula' if any(rel(k) == 'cop' for k in gk) else ''})", ""
+    es = _w285_end_state(gv, by, kids)
+    if es:
+        return "result", f"(3) an end state: {es}", ""
+    prev = next((by[j] for j in range(mk - 1, 0, -1) if j in by and by[j].upos != "PUNCT"), None)
+    if prev is not None and prev.upos in ("NOUN", "PROPN"):
+        # (4)'s gap check (atu-nlp-wiki 1785b1b): "a relative is possible only where the clause has a gap the noun would
+        # fill" - the clause's verb has no argument after it; a postposed subject fills that place too ("that there would
+        # be no place for an inheritance", 2 Ne 1:8: "2 Ne 1:8's land is not such a noun")
+        if not any(k > h and rel(k).split(":")[0] in _W285_ARG_RELS | {"nsubj"} for k in ck):
+            return "unsure", f"(4) that right after '{prev.form}': a relative could close on it (a gap: no argument after the verb)", ""
+        if prev.upos == "NOUN" and (prev.lemma or "").lower() in _w285_lex()["content"]:
+            return "unsure", f"(4) that right after '{prev.form}': a noun that takes a content clause (corpus parse)", ""
+    if any(rel(k) in ("aux:pass", "nsubj:pass", "csubj:pass") for k in gk):
+        agent = any(rel(k).split(":")[0] == "obl" and any((by[c].form or "").lower() == "by" and rel(c) == "case"
+                                                          for c in kids.get(k, [])) for k in gk)
+        return "purpose", f"(2) the passive of {G.lemma}", "" if agent else \
+            f"be + participle '{G.form}' with no by-agent: passive or adjectival"
+    s, how = _w285_subject(gv, by, kids)
+    if s is None:
+        return "unsure", f"(2)/(3) undecided: no subject of '{G.form}' in the parse", \
+            f"no subject of '{G.form}' in the parse ({how or 'its own clause'}): deliberate act or not"
+    f_ = (s.form or "").lower()
+    who_ = f"{how}{s.form}"
+    lem_ = (s.lemma or "").lower()
+    if s.upos == "PROPN" or f_ in ("who", "whom") or (s.upos == "PRON" and PRON_NORM.get(f_) in _W285_PERSONS) \
+            or (s.upos == "NOUN" and lem_ in _W285_PERSON):
+        return "purpose", f"(2) a deliberate act: {G.lemma}, subject {who_}" + (f" (person: {lem_})" if s.upos == "NOUN" else ""), \
+            (f"'{s.form}' subject: its antecedent is not in the parse" if PRON_NORM.get(f_) == "they" else "")
+    if s.upos == "NOUN" and lem_ in _W285_PERSON_DOUBT:
+        return "unsure", f"(2)/(3) undecided: {G.lemma}, subject {who_} (person doubt: {lem_}, gates sec. 123)", ""
+    return "result", f"(3) a non-human cause: {G.lemma}, subject {who_}" + (f" (lemma {lem_})" if s.upos == "NOUN" else ""), ""
+
+
+def w285_kind(h, by, kids):
+    """W285_DISC: ("purpose" | "result" | "unsure", why) for the finite that-clause headed h (w285's six-modal clause)"""
+    return _w285_kind3(h, by, kids)[:2]
+
+
+def w285_kind_logged(h, by, kids, part):
+    """w285_kind, its result verdict and any parse doubt logged for the reach report (an unsure site is logged where
+    FW-UNSURE's bar reads it)"""
+    k_, why_, doubt_ = _w285_kind3(h, by, kids)
+    t = by[h]
+    gv = by.get(int(t.head)) if t.head and str(t.head).isdigit() else None
+    site_ = f"{gv.form if gv is not None else '?'} … that … {t.form}"
+    if k_ == "result":
+        W285_RESULT.add((CURRENT_VERSE or "", CURRENT_BAND or "", part, site_, why_))
+    if doubt_:
+        W285_DOUBT.add((CURRENT_VERSE or "", CURRENT_BAND or "", part, site_, f"{k_}: {doubt_}"))
+    return k_
 
 
 def _w285_kids(by):
@@ -5288,6 +5655,8 @@ def w285_site(x, by, kids):
         return None
     if f_ == "that" and w156_site(int(x.id), by, kids):
         return None                       # a degree correlative's result clause (w196 (a): result clauses are outside)
+    if f_ == "that" and W285_DISC and W285_DISC_INPUT and w285_kind_logged(h, by, kids, "input") == "result":
+        return None                       # W285_DISC: a result clause (an unsure site's join stays: FW-UNSURE, sec. 119)
     return h, int(t.head), f_
 
 
@@ -11698,6 +12067,24 @@ def score(v, a, o, b, tys, s, i):
         fin_that_ = True
         W285_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", " ".join(x.form or "" for x in w1[-4:]) + " / "
                       + " ".join(x.form or "" for x in w2[:4]), "jd: " + ",".join(sorted(aux & _W285_MODALS))))
+    # W285_DISC, FW-UNSURE (gates sec. 119): the that-seam of an unsure site (w285_kind) - the seam opening on the clause's
+    # own "that" - is barred when the line that keeps its words together fits the outer bound: the words of the line being
+    # split from its start through the clause's last word (the whole line when the clause runs past it), so a split
+    # elsewhere in a longer line leaves them together (Ether 9:33); past the bound the seam is left to FW-SIZE-OUTER's
+    # route, logged
+    if W285_DISC and not fin_that_ and not w96_seam and not fj_a21_off and w2:
+        x0_ = next((x for x in w2 if x.upos != "PUNCT"), None)
+        if x0_ is not None and x0_ is by.get(_w285_that_mark(h, by, kids)):
+            last_ = by.get(max(_sub_ids(h, kids)))
+            jw_ = []
+            for x in v.toks(a, b):
+                if x.upos != "PUNCT":
+                    jw_.append(x.form)
+                if x is last_:
+                    break
+        if x0_ is not None and x0_ is by.get(_w285_that_mark(h, by, kids)) and w285_unsure_bar(h, ow, aux, by, jw_):
+            return None, 0, ["[FW-UNSURE, W285_DISC] an unsure purpose / result that-clause keeps its words together below "
+                             "the outer bound (gates sec. 119)"]
     # SEAM_NOUN_APPOS_DOUBT_JOIN's (iii), NOUN_APPOS_PURPOSE_WEIGHT (gates sec. 115, FW-KEEP-CEIL): a (iii) purpose site
     # (noun_appos_open registered its "that" token) carries w285's join as an ordinary weight, whatever its six-modal - not
     # a21's join-default gate (a may / might clause's fin_that_ is set aside here) and not R5's force: the band pressure
@@ -24383,6 +24770,8 @@ def _calibrate_new(get):
         calibrate_w338(get)
     if W285_FINITE:
         calibrate_w285_finite(get)
+        if W285_DISC and ("jd" in W285_PARTS or W285_DISC_INPUT):
+            calibrate_w285_disc(get)
     # SEAM_W96 (atu-method 2026-12-04): 1 Ne 4:17 breaks before "that I might obtain" (Stan's v4 layout is protected at
     # publish, m132); 1 Ne 4:36's "/ that the Jews" takes no purpose join-default; a restrictive or unreviewed that-clause
     # keeps its bar (outside the set by construction)
@@ -30341,6 +30730,275 @@ def calibrate_w338(get):
           "2 Ne 20:23 (no existential), Alma 12:20, Hel 7:11 (a finite verb, no participle clause)")
 
 
+def calibrate_w285_disc(get):
+    """m23 for W285_DISC (framework FW-REASON's purpose bullet, atu-method ccae5f7; gates sec. 119, 21a9b50): purpose or
+    result after can / could / would is read from the governing predicate; FW-UNSURE keeps an unsure site's words together
+    below the outer bound. Each site is found by the that-clause's opening words and read by w285_kind; layouts are
+    simulate()'s on the verse's input lines, both bands, with the jd part on and off (W285_PARTS without "jd": main's
+    layout). atu-method named every fixture; any on a hold or list is asserted on engine lines, as all are here. None is in
+    a frozen gold chapter (Mosiah 2:7 and 4:20 are left out).
+    Class at each site: purpose - Mosiah 23:2 (the Lord did strengthen them), Alma 50:4 (places … to be built, passive),
+      2 Ne 25:20 (I have spoken plainly), Alma 26:6 (shall be gathered, passive); result - Alma 2:35 (so numerous: licensor),
+      2 Ne 7:2 (is my hand shortened at all: interrogative matrix), 1 Ne 17:45 (were past feeling: state), 3 Ne 18:38 (a cloud
+      … overshadowed: non-human cause); unsure - Ether 9:33 (the way that the people could not pass: (4)), 2 Ne 8:12 and
+      Mosiah 11:27 (u1, who … that); purpose with should (as built) - Ether 4:1, Alma 43:40.
+    Must-finds: the jd join-default reaches Mosiah 23:2, Alma 50:4 and Alma 26:6 (a W285 jd row in some band); Alma 43:40's
+      clause joined to its line in both bands with jd, a line opening on it without jd in some band (live); the u1 sites
+      keep their words together - no line opens on the clause with jd, either band (both lines lie within the bound).
+      Ether 9:33's break is an input break a21 (ii) keeps (its clause and "that whoso … might fall" are two asyndetic
+      purpose clauses on hedge: sisters; FW-UNSURE "closes none that a ruling has named"): a W285 kept row, both bands.
+      2 Ne 25:20 is outside the jd shape (speak, FW-THAT-CONTENT's saying verb): its class is asserted, no layout.
+    Must-nots: the result sites inside the jd shape (2 Ne 7:2, 1 Ne 17:45, 3 Ne 18:38) - the lines with jd as without it,
+      both bands, and a result row in some band.
+    The derived classes (_w285_lex): person holds people, man, prophet and not cloud, stronghold, storm; content holds
+      way and time and not place (one acl that-clause in the parse).
+    With SEAM_W285_DISC_INPUT the input pass refuses the result sites above (w285_site None).
+    FW-REASON at 915c138 (sec. 123; steps (1 c) and the end state): gates sec. 123's three person lists are disjoint, 50 / 7
+    / 23, and hold every derived person lemma (else refuse: a new lemma goes to atu-method first); Alma 7:1 result.
+    Gradability: the degree form "greater" (lemma great) counts, a capital (Holy / holy, Great / great) does not; powerful
+    and great are gradable, dumb, mortal, immortal are not. Must-finds: (1 c) Ether 12:25 on powerful, 2 Ne 1:8 on many
+    nations; (3) an end state - Alma 30:50 struck dumb, Alma 12:20 and 3 Ne 28:15 an immortal state. Must-nots: 2 Ne 25:28
+    and Alma 5:43 (manner adverbs) stay purpose; Hel 6:21 (into their covenants) stays unsure; none at (1 c) or an end
+    state. Alma 8:10 and Alma 58:10 (restated, atu-method ledger 78e5954): lever 2 hangs each prayer clause on 'prayer', so
+    only their exclusion by name is asserted here, until W285_CONTENT_BRANCH. Lines with jd as without, both bands: Ether 12:25, 2 Ne 1:8,
+    Alma 12:20, and Alma 8:10 and Alma 58:10, which are excluded by name from the jd shape and logged (W285_EXCLUDED).
+    (4)'s gap check: with (1 c) knocked out 2 Ne 1:8 does not come out (4).
+    Knock-outs: W285_DISC off, some result site's lines with jd differ from jd-off; W285_UNSURE_JOIN off, some unsure site
+    has a line opening on its clause; (1 c) and the end state off, no STEP_ site is decided at its step. Refuses on any
+    failure."""
+    who = "W285_DISC"
+    parts0, disc0, fin0, band0, uj0 = W285_PARTS, W285_DISC, W285_FINITE, CURRENT_BAND, W285_UNSURE_JOIN
+    key_ = lambda bk, cv: f"{bk} {cv[0]}:{cv[1]}"
+    PURPOSE_ = (("mosiah", (23, 2), "that the people of king Noah could not overtake"),
+                ("alma", (50, 4), "that the stones and the arrows of the Lamanites could not hurt them"),
+                ("2nephi", (25, 20), "that ye cannot err"), ("alma", (26, 6), "that the storm cannot penetrate"),
+                ("ether", (4, 1), "that they should not come"), ("alma", (43, 40), "that they should not cross"))
+    RESULT_ = (("alma", (2, 35), "that they could not be numbered"), ("2nephi", (7, 2), "that it cannot redeem"),
+               ("1nephi", (17, 45), "that ye could not feel his words"), ("3nephi", (18, 38), "that they could not see Jesus"),
+               # gates sec. 123 (2): have of possession is a state. Alma 7:1 is held (switch-gate-held.txt), so it is
+               # asserted on its class only (the parse), never on lines.
+               ("alma", (7, 1), "that I could not come unto you"))
+    UNSURE_ = (("ether", (9, 33), "that the people could not pass"), ("2nephi", (8, 12), "that thou shouldst be afraid"),
+               ("mosiah", (11, 27), "that I and my people should be judged"))
+    JD_ = PURPOSE_[:2] + PURPOSE_[3:4]
+    NOT_ = RESULT_[1:4]
+    # FW-REASON at 915c138: (step, verse, the clause, what the reason must name). Classes from the parse; Alma 30:50 is on
+    # ruled-step-verses.txt and 3 Ne 28:15 in held-lines.json, so neither is asserted on lines.
+    STEP_ = (("(1 c)", "ether", (12, 25), "that we cannot write them", "powerful"),
+             ("(1 c)", "2nephi", (1, 8), "that there would be no place", "many nations"),
+             ("(3) an end state", "alma", (30, 50), "that he could not have utterance", "struck dumb"),
+             ("(3) an end state", "alma", (12, 20), "that the soul can never die", "immortal state"),
+             ("(3) an end state", "3nephi", (28, 15), "that they could behold", "immortal state"))
+    # must-nots: (class, verse, the clause, why). Manner adverbs and a degree adverb on a verb are no degree word; a goal of
+    # address is no state goal; Hel 6:21 stays FW-UNSURE (into their covenants is no state goal). Alma 8:10 and Alma 58:10
+    # are excluded by name from the jd shape; their class is still read here.
+    MUSTNOT_ = (("purpose", "alma", (8, 10), "that he would pour out his Spirit", "labored much: a degree adverb on a verb"),
+                ("purpose", "2nephi", (25, 28), "that ye cannot misunderstand", "a manner adverb"),
+                ("purpose", "alma", (5, 43), "that ye cannot err", "plainly: a manner adverb"),
+                ("purpose", "alma", (58, 10), "that he would strengthen us", "to God: a goal of address"),
+                ("unsure", "helaman", (6, 21), "that they would protect", "into their covenants: no state goal"))
+    LINES_ = (("ether", (12, 25)), ("2nephi", (1, 8)), ("alma", (12, 20)), ("alma", (8, 10)), ("alma", (58, 10)))
+
+    def site(bk, cv, ph):
+        """(the clause's that-mark token, its head id, by, kids) for the that-clause opening at ph"""
+        l_, s_ = get(bk, cv)
+        j_ = " ".join(l_)
+        assert ph in j_, f"calibration: {who} - {key_(bk, cv)}: '{ph}' not in the verse - re-derive"
+        v_ = Verse([j_], s_)
+        o_ = len(al(j_[:j_.index(ph)]))
+        for s in s_:
+            by_, kids_, _sp = sp._tree(s)
+            for k, x in by_.items():
+                if v_.off.get(id(x)) == o_ and (x.form or "").lower() == "that" and (x.deprel or "") == "mark":
+                    return x, int(x.head), by_, kids_
+        raise AssertionError(f"calibration: {who} - {key_(bk, cv)}: no that-mark opens '{ph}' - re-derive")
+
+    def lay(bk, cv, band, jd):
+        globals()["W285_PARTS"] = parts0 | {"jd"} if jd else parts0 - {"jd"}
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+        globals()["CURRENT_BAND"] = band
+        W285_RESULT.clear(); W285_UNSURE.clear(); W285_LOG.clear()
+        l_, s_ = get(bk, cv)
+        out_ = [x.strip() for x in simulate(list(l_), s_, band)[0]]
+        return out_, {r for r in W285_RESULT if r[0] == key_(bk, cv)}, {r for r in W285_LOG if r[0] == key_(bk, cv)}
+
+    def nots():
+        bad_ = []
+        for bk, cv, ph in NOT_:
+            seen_ = set()
+            for band in BANDS:
+                on_, rows_, _l = lay(bk, cv, band, True)
+                off_, _r, _l = lay(bk, cv, band, False)
+                seen_ |= rows_
+                if on_ != off_:
+                    bad_.append(f"{key_(bk, cv)} {band}: the lines with jd as without ({on_} / {off_})")
+            if W285_DISC and not seen_:
+                bad_.append(f"{key_(bk, cv)}: a result row in some band")
+        return bad_
+
+    def unsure():
+        bad_ = []
+        for bk, cv, ph in UNSURE_[1:]:
+            for band in BANDS:
+                on_, _r, _l = lay(bk, cv, band, True)
+                if any(x.startswith(ph) for x in on_):
+                    bad_.append(f"{key_(bk, cv)} {band}: a line opens on '{ph}' ({on_})")
+        return bad_
+
+    def kept(bk, cv, band):
+        W285_KEPT.clear()
+        lay(bk, cv, band, True)
+        return {r for r in W285_KEPT if r[0] == key_(bk, cv) and "sisters" in r[3]}
+    try:
+        globals()["W285_FINITE"] = True
+        globals()["W285_PARTS"] = parts0 | {"jd"}
+        lex_ = _w285_lex()
+        # gates sec. 123 (1): the three reviewed lists are disjoint, and every lemma the corpus derivation finds is on one
+        # of them; a new lemma goes to atu-method before it counts, so the calibration refuses.
+        for a_, b_, n_ in ((_W285_PERSON, _W285_PERSON_DOUBT, "person / doubt"), (_W285_PERSON, _W285_PERSON_OUT, "person / out"),
+                           (_W285_PERSON_DOUBT, _W285_PERSON_OUT, "doubt / out")):
+            assert not a_ & b_, f"calibration: {who} - the reviewed {n_} lists overlap: {sorted(a_ & b_)}"
+        assert (len(_W285_PERSON), len(_W285_PERSON_DOUBT), len(_W285_PERSON_OUT)) == (50, 7, 23), \
+            f"calibration: {who} - gates sec. 123 lists are 50 / 7 / 23 ({len(_W285_PERSON)} / {len(_W285_PERSON_DOUBT)} / {len(_W285_PERSON_OUT)})"
+        new_ = lex_["person"] - (_W285_PERSON | _W285_PERSON_DOUBT | _W285_PERSON_OUT)
+        assert not new_, (f"calibration: {who} - the derived person class holds lemmas no gates sec. 123 list names: "
+                          f"{sorted(new_)}; each goes to atu-method before it counts")
+        for w_ in ("people", "man", "prophet"):
+            assert w_ in lex_["person"] and w_ in _W285_PERSON, f"calibration: {who} - person must-find '{w_}' ({len(lex_['person'])} lemmas)"
+        for w_ in ("tree", "oak", "thing"):
+            assert w_ in lex_["person"] and w_ in _W285_PERSON_OUT and w_ not in _W285_PERSON, \
+                f"calibration: {who} - out must-find '{w_}': derived as a who-antecedent, reviewed out (gates sec. 123)"
+        for w_ in ("cloud", "stronghold", "storm"):
+            assert w_ not in lex_["person"] and w_ not in _W285_PERSON, f"calibration: {who} - person must-not '{w_}'"
+        for w_ in ("way", "time"):
+            assert w_ in lex_["content"], f"calibration: {who} - content must-find '{w_}' ({len(lex_['content'])} lemmas)"
+        assert "place" not in lex_["content"], f"calibration: {who} - content must-not 'place'"
+        for grp, want in ((PURPOSE_, "purpose"), (RESULT_, "result"), (UNSURE_, "unsure")):
+            for bk, cv, ph in grp:
+                x_, h_, by_, kids_ = site(bk, cv, ph)
+                globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+                k_ = w285_kind(h_, by_, kids_)
+                assert k_[0] == want, f"calibration: {who} - {key_(bk, cv)} '{ph}': class {want} ({k_})"
+                if W285_DISC_INPUT and want == "result":
+                    assert w285_site(x_, by_, kids_) is None, \
+                        f"calibration: {who} - {key_(bk, cv)}: the input pass refuses a result clause ({w285_site(x_, by_, kids_)})"
+        # step (1 c)'s gradability (atu-method's no-feats ruling, 2026-12-17)
+        class NS_:
+            def __init__(self, **kw):
+                self.__dict__.update(kw)
+        for f_, l_, want in (("greater", "great", True), ("Holy", "holy", False), ("Great", "great", False)):
+            got_ = bool(_w285_degree_use(1, {1: NS_(form=f_, lemma=l_, upos="ADJ", deprel="amod", head="0")}, {}))
+            assert got_ == want, f"calibration: {who} - degree form '{f_}' (lemma {l_}): {'counts' if want else 'does not count'}"
+        gr_ = lex_["gradable"]
+        for w_ in ("powerful", "great"):
+            assert w_ in gr_, f"calibration: {who} - gradable must-find '{w_}' ({len(gr_)} lemmas)"
+        for w_ in ("dumb", "mortal", "immortal"):
+            assert w_ not in gr_, f"calibration: {who} - gradable must-not '{w_}': {lex_['gradable_ev'].get(w_)}"
+        steps_ = {}
+        for st_, bk, cv, ph, word_ in STEP_:
+            x_, h_, by_, kids_ = site(bk, cv, ph)
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+            k_ = w285_kind(h_, by_, kids_)
+            steps_[key_(bk, cv)] = k_[1]
+            assert k_[0] == "result" and k_[1].startswith(st_) and word_ in k_[1], \
+                f"calibration: {who} must-find - {key_(bk, cv)} '{ph}': result at {st_} on '{word_}' ({k_})"
+        for want, bk, cv, ph, why_ in MUSTNOT_:
+            if (bk, cv) in (("alma", (8, 10)), ("alma", (58, 10))):
+                # restated (atu-method ledger 78e5954): lever 2 (de330e8) hangs each prayer clause on 'prayer' (acl), so
+                # the test reads a noun governor and its class is no longer the verb's; both stay excluded by name until
+                # W285_CONTENT_BRANCH (the be test on the head) is built, and LINES_ below asserts no line moves there
+                assert key_(bk, cv) in _W285_EXCLUDED, \
+                    f"calibration: {who} must-not - {key_(bk, cv)} is excluded by name (FW-THAT-CONTENT) until W285_CONTENT_BRANCH"
+                continue
+            x_, h_, by_, kids_ = site(bk, cv, ph)
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+            k_ = w285_kind(h_, by_, kids_)
+            assert k_[0] == want and not k_[1].startswith(("(1 c)", "(3) an end state")), \
+                f"calibration: {who} must-not - {key_(bk, cv)} '{ph}' stays {want} ({why_}): {k_}"
+        for bk, cv in LINES_:
+            for band in BANDS:
+                W285_EXCLUDED.clear()
+                on_, _r, _l = lay(bk, cv, band, True)
+                off_, _r, _l = lay(bk, cv, band, False)
+                assert on_ == off_, f"calibration: {who} - {key_(bk, cv)} {band}: no line moves (jd as without: {on_} / {off_})"
+                if (bk, cv) in (("alma", (8, 10)), ("alma", (58, 10))):
+                    globals()["W285_PARTS"] = parts0 | {"jd"}
+                    globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+                    x_, h_, by_, kids_ = site(bk, cv, MUSTNOT_[0][3] if cv == (8, 10) else MUSTNOT_[3][3])
+                    ow_ = {(by_[k].form or "").lower() for k in kids_.get(h_, []) if k < h_
+                           and (by_[k].deprel or "").split(":")[0] in ("mark", "advmod", "cc")}
+                    aux_ = {(by_[k].form or "").lower() for k in kids_.get(h_, []) if (by_[k].deprel or "").startswith("aux")}
+                    # outside the jd shape: by name (logged), or - since lever 2 (de330e8) hangs the clause on 'prayer'
+                    # as acl - by its parse, before the name check is reached (atu-method ledger 78e5954)
+                    by_parse_ = (by_[h_].deprel or "").split(":")[0] != "advcl"
+                    assert not _w285_shape(h_, ow_, aux_, by_) and (by_parse_ or any(r[0] == key_(bk, cv) for r in W285_EXCLUDED)), \
+                        f"calibration: {who} - {key_(bk, cv)}: outside the jd shape (by name, logged, or by its parse: acl)"
+        # (4)'s gap check, with (1 c) knocked out: 2 Ne 1:8's clause has its postposed subject - not unsure
+        deg0_, es0_ = _w285_degree, _w285_end_state
+        try:
+            globals()["_w285_degree"] = lambda *a: ""
+            x_, h_, by_, kids_ = site("2nephi", (1, 8), "that there would be no place")
+            globals()["CURRENT_VERSE"] = sp.VERSE_TAG = "2nephi 1:8"
+            k_ = w285_kind(h_, by_, kids_)
+            assert not k_[1].startswith("(4)"), f"calibration: {who} - 2 Ne 1:8 does not come out step (4) (gap check): {k_}"
+            ko_s_ = []
+            globals()["_w285_end_state"] = lambda *a: ""
+            for st_, bk, cv, ph, word_ in STEP_:
+                x_, h_, by_, kids_ = site(bk, cv, ph)
+                globals()["CURRENT_VERSE"] = sp.VERSE_TAG = key_(bk, cv)
+                if not w285_kind(h_, by_, kids_)[1].startswith(st_):
+                    ko_s_.append(key_(bk, cv))
+            assert len(ko_s_) == len(STEP_), f"calibration: {who} - knock-out ((1 c), end state off) left a step site: {ko_s_}"
+        finally:
+            globals()["_w285_degree"], globals()["_w285_end_state"] = deg0_, es0_
+        x_, h_, by_, kids_ = site("2nephi", (25, 20), "that ye cannot err")
+        ow_ = {(by_[k].form or "").lower() for k in kids_.get(h_, []) if k < h_ and (by_[k].deprel or "").split(":")[0] in ("mark", "advmod", "cc")}
+        aux_ = {(by_[k].form or "").lower() for k in kids_.get(h_, []) if (by_[k].deprel or "").startswith("aux")}
+        assert not _w285_shape(h_, ow_, aux_, by_), f"calibration: {who} - 2 Ne 25:20 is outside the jd shape (speak)"
+        for bk, cv, ph in JD_:
+            assert any(lay(bk, cv, band, True)[2] for band in BANDS), \
+                f"calibration: {who} must-find - {key_(bk, cv)}: the jd join-default reaches '{ph}' in some band"
+        live_ = False
+        for band in BANDS:
+            on_, _r, _l = lay("alma", (43, 40), band, True)
+            off_, _r, _l = lay("alma", (43, 40), band, False)
+            assert any("Sidon that they should not cross" in x for x in on_), \
+                f"calibration: {who} must-find - Alma 43:40 ({band}): 'that they should not cross' joined with jd ({on_})"
+            live_ |= any(x.startswith("that they should not cross") for x in off_)
+        assert live_, f"calibration: {who} - Alma 43:40: no line opens on the clause without jd - not live"
+        bad_ = unsure()
+        assert not bad_, f"calibration: {who} must-find (FW-UNSURE, words together) - " + "; ".join(bad_)
+        for band in BANDS:
+            assert kept("ether", (9, 33), band), f"calibration: {who} - Ether 9:33 ({band}): a21 (ii)'s sisters keep the input break"
+        bad_ = nots()
+        assert not bad_, f"calibration: {who} must-not - " + "; ".join(bad_)
+        globals()["W285_UNSURE_JOIN"] = False
+        ko_u_ = unsure()
+        assert ko_u_, f"calibration: {who} - knock-out (W285_UNSURE_JOIN off) opened no line on an unsure clause - dead check"
+        globals()["W285_UNSURE_JOIN"] = uj0
+        globals()["W285_DISC"] = False
+        ko_ = nots()
+        assert any("as without" in b for b in ko_), f"calibration: {who} - knock-out (W285_DISC off) left every layout as jd-off - dead check"
+    finally:
+        globals()["W285_PARTS"], globals()["W285_DISC"], globals()["W285_FINITE"] = parts0, disc0, fin0
+        globals()["W285_UNSURE_JOIN"] = uj0
+        globals()["CURRENT_VERSE"] = sp.VERSE_TAG = None
+        globals()["CURRENT_BAND"] = band0
+        W285_RESULT.clear(); W285_UNSURE.clear(); W285_DOUBT.clear(); W285_LOG.clear(); W285_KEPT.clear(); W285_EXCLUDED.clear()
+    print(f"calibration: {who} - person class: derived {len(lex_['person'])} lemmas, all on gates sec. 123's lists (person "
+          f"{len(_W285_PERSON)}, doubt {len(_W285_PERSON_DOUBT)}, out {len(_W285_PERSON_OUT)}); content class {len(lex_['content'])} (corpus "
+          "parse); purpose Mosiah 23:2, Alma 50:4, 2 Ne 25:20 (outside the jd shape), Alma 26:6, Ether 4:1, Alma 43:40 (jd "
+          "reaches Mosiah 23:2, Alma 50:4, Alma 26:6; Alma 43:40 joined both bands, live); result Alma 2:35, 2 Ne 7:2, 1 Ne "
+          "17:45, 3 Ne 18:38 (the last three: lines with jd as without, both bands), Alma 7:1 (class only: held); "
+          f"gradable {len(lex_['gradable'])} lemmas (greater counts, Holy / Great do not; powerful, great in; dumb, mortal, "
+          "immortal out); (1 c) Ether 12:25 powerful, 2 Ne 1:8 many nations; (3) end state Alma 30:50, Alma 12:20, 3 Ne 28:15; "
+          "must-not 2 Ne 25:28, Alma 5:43 purpose, Hel 6:21 unsure, Alma 8:10 and Alma 58:10 excluded by name; no line moves at Ether 12:25, "
+          "2 Ne 1:8, Alma 12:20, Alma 8:10, Alma 58:10 (the last two excluded by name, logged); (4) gap check 2 Ne 1:8; "
+          f"KO (1 c) + end state {len(STEP_)} sites off their step; unsure Ether 9:33 (a21 (ii) sisters keep its input break), 2 Ne 8:12, Mosiah 11:27 "
+          f"(words together, both bands); KO unsure {len(ko_u_)}, KO disc {sum('as without' in b for b in ko_)} refusals"
+          + ("; the input pass refuses the result sites" if W285_DISC_INPUT else ""))
+
+
 def calibrate_w285_finite(get):
     """m23 for SEAM_W285_FINITE (w285 (c): a finite trailing purpose clause joins its main clause, w196 (a)'s six modals,
     weighed by length - m122's 17 a calibration point, w114 (a); a21 and a31 hold). Layouts are simulate()'s on the verse's
@@ -34209,7 +34867,7 @@ def main():
                  FRAME_TRAIL, FRAME_WHOLE, FRAME_BOUND, FRAME_INFRAME_INPUT, W135_LOG,
                  W142_REACH, W142_REVIEW, W142_REVIEW_SITES, W130_SYL_LOG, W163_LOG, W130_EXCL_LOG, W130_VETO, W146_REMNANT_SKIP, W143_LOG, W143_W159,
                  W190_ATTRIB_LOG, W176_LOG, PAIR_UNDER_SPLIT_LOG,
-                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW, W285_LOG, W285_PAST, W285_KEPT, DIRECT_SPEECH_LOG, FW_ACT_NAMED_LOG, AUX_BAR_TREE_LOG, PURPOSE_TO_BETWEEN_LOG, NOUN_APPOS_DOUBT_LOG, NOUN_APPOS_FU_LOG, GO_WHITHER_LOG, NOUN_APPOS_WEIGHT_LOG, FJ_FREEZE_LOG):
+                 W87B_LOG, W87B_JOINED, W87B_VETO, SPEECH_ADVCL_LOG, SLOT_FILLED_LOG, ASIDE_STRANDED_LOG, GAP_FLOOR_PRED_LOG, SPEECHFRAME_FIX_LOG, SPEECHFRAME_TAG_LOG, SPEECHFRAME_TAG_PAST, BAR_ADDRESS_LOG, BAR_COMP_FIX_LOG, BAR_COMP_FIX_FJ_LOG, OUTER_CONTENT_LOG, BAR_ADDRESS_REVIEW, BAR_ADDRESS_PAIR_SEEN, W124_LOG, W124_PART_LOG, W124_REVIEW, NOUN_APPOS_LOG, NOUN_APPOS_SEEN, NOUN_APPOS_REVIEW, W124_V4_LOG, D4_CONJOIN_LOG, REASON_JD_LOG, REASON_JD_INNER_LOG, SUBJECT_BAR_ALL_LOG, W181_LOG, COMPARATIVE_THAN_LOG, THAN_END_FIX_LOG, BAR_NAMING_SCOPE_LOG, BAR_BOUNDARY_LOG, SPEECHFRAME_PURPOSE_LOG, SLOT_REOPEN_LOG, FJ_SPAN_EXTENT_LOG, CONJ_FRONTED_OBJ_LOG, FJ_NONCLAUSAL_PIECE_LOG, SUBJ_INTERPOSED_LOG, FJ_RESUMPTIVE_OBJ_LOG, SA_DEFAULT_KEEP_LOG, FJ_WALK_SPAN_LOG, FJ_KIND_WERE_IT_NOT_LOG, W187_THIS_MUCH_LOG, W187_NOT_LOG, W186_FLOOR_LOG, W174_AMEN_LOG, SHORT_QUOTE_LOG, W135_BELOW_LOG, A21_NEG_LOG, A32_LOG, W338_LOG, W338_PAST, SUBJ_TITLE_LOG, PURPOSE_TO_JOIN_LOG, PURPOSE_TO_REVIEW, W285_LOG, W285_PAST, W285_KEPT, DIRECT_SPEECH_LOG, FW_ACT_NAMED_LOG, AUX_BAR_TREE_LOG, PURPOSE_TO_BETWEEN_LOG, NOUN_APPOS_DOUBT_LOG, NOUN_APPOS_FU_LOG, GO_WHITHER_LOG, NOUN_APPOS_WEIGHT_LOG, FJ_FREEZE_LOG, W285_RESULT, W285_UNSURE, W285_DOUBT, W285_EXCLUDED):
         log_.clear()
     W339_LOG.clear()      # SEAM_W339: rows a calibration's layout left are not the run's
     for log_ in (OUTER_RULED_REVIEW, OUTER_RULED_HELD, OUTER_RULED_SHUT, OUTER_RULED_LOG):
@@ -34510,6 +35168,16 @@ def main():
                                      "SEAM_W285_FINITE: input sites past the outer bound, left"),
                                     (W285_FINITE, W285_KEPT, "w285-finite-kept.txt",
                                      "SEAM_W285_FINITE: input sites a21's own split reason keeps"),
+                                    (W285_FINITE and W285_DISC and ("jd" in W285_PARTS or W285_DISC_INPUT), W285_RESULT,
+                                     "w285-result.txt", "W285_DISC: result clauses the join-default refuses (part, reason)"),
+                                    (W285_FINITE and W285_DISC and "jd" in W285_PARTS, W285_UNSURE,
+                                     "w285-unsure.txt", "W285_DISC: unsure sites - FW-UNSURE: the that-seam barred below "
+                                     "the outer bound; past it FW-SIZE-OUTER's route (sec. 119)"),
+                                    (W285_FINITE and W285_DISC and ("jd" in W285_PARTS or W285_DISC_INPUT), W285_DOUBT,
+                                     "w285-doubt.txt", "W285_DISC: parse doubts behind a site's class - lever-2 candidates "
+                                     "(class: doubt)"),
+                                    (W285_FINITE and W285_DISC and "jd" in W285_PARTS, W285_EXCLUDED,
+                                     "w285-excluded.txt", "W285_DISC: sites excluded by name (ruled, temporary: FW-THAT-CONTENT until each lever 2 fix)"),
                                     (FW_ACT_NAMED, FW_ACT_NAMED_LOG, "fw-act-named.txt",
                                      "SEAM_FW_ACT_NAMED: participle seams w47's name cue took out of w60's review"),
                                     (AUX_BAR_TREE, AUX_BAR_TREE_LOG, "aux-bar-tree.txt",
