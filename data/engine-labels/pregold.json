@@ -1,7 +1,7 @@
 {
 "about": "TF 1.1 engine-side line labels (pre-gold); the gold overlay in tf_gold_feature.py writes the public features from this table. Offsets: letters and digits before the line start.",
 "describes": "v5-pregold line starts, not the reader's edition; use the gold module's break_source",
-"pregold_sha256": "3e042aa8c28aef48d3cd8a2ea37510a5322972e6d77ad2c05c96fd59acbfa095",
+"pregold_sha256": "c9118013dd3862d0e224c498b3791c6211dde6f0f83b0236ecdbfcdf8198d6ef",
 "under_label_m140": 6,
 "labels": {
 "1nephi 10:1": [[85,"other",""],[118,"other",""]],
@@ -3587,7 +3587,7 @@
 "alma 57:8": [[59,"other",""],[140,"engine","S-a+S-f"]],
 "alma 57:9": [[58,"other",""],[84,"other",""],[97,"other",""],[174,"other",""]],
 "alma 58:1": [[66,"other",""],[134,"other",""],[183,"other",""]],
-"alma 58:10": [[42,"engine","S-a"],[65,"engine","S-b"],[102,"other",""],[126,"engine","S-a"]],
+"alma 58:10": [[65,"engine","S-b"],[102,"other",""],[126,"engine","S-a"]],
 "alma 58:11": [[79,"other",""],[119,"other",""],[146,"other",""]],
 "alma 58:12": [[54,"engine","S-b"],[103,"engine","S-b"],[141,"other",""]],
 "alma 58:13": [[76,"other",""]],
@@ -3848,7 +3848,7 @@
 "alma 7:8": [[79,"other",""],[137,"other",""],[163,"other",""],[181,"other",""]],
 "alma 7:9": [[46,"other",""],[69,"other",""],[102,"engine","S-b"],[135,"other",""],[170,"other",""]],
 "alma 8:1": [[53,"other",""],[117,"other",""],[153,"other",""],[199,"other",""]],
-"alma 8:10": [[38,"engine","S-a"],[68,"other",""],[124,"other",""]],
+"alma 8:10": [[38,"other",""],[68,"other",""],[124,"other",""]],
 "alma 8:11": [[48,"other",""],[75,"other",""],[118,"other",""],[162,"other",""],[186,"other",""],[208,"other",""]],
 "alma 8:12": [[73,"other",""],[122,"other",""]],
 "alma 8:13": [[50,"other",""],[63,"other",""],[77,"other",""],[118,"other",""],[134,"other",""]],
