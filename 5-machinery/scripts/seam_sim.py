@@ -5972,9 +5972,27 @@ W121 = os.environ.get("SEAM_W121", "0") == "1"
 _W121_HITS = [0]          # round 3 fix 4: W121 sites met (the switch-off layout is laid out only then)
 _W121_IN = False
 W121_SITE_IDS = set()     # id() of the that / whether token opening each W121 site
-W121_SHORT = [0]          # round 3 fix 1b: W121 candidates refused as short content clauses
+W121_SHORT = [0]          # round 3 fix 1b (withdrawn by a95: the clause test is gone, so this stays 0)
+W121_A95_LOG = set()      # (verse, band, offset, where, joined-line words, verdict): every a95 line test SEAM_W121 made
 W121_EXPL_TAG = [0]       # round 3 fix 5b: W121 candidates refused under an earlier expletive frame
 W121_KEPT = set()         # (verse, band, the switch-on layout): a knock-on change dropped, the switch-off layout kept
+# the review lists main() writes to review-held.txt: where the w121 merge keeps the switch-off layout (W121_KEPT), the
+# switch-on layout never happened, so its review rows are not the run's - the lists are put back to what they were before
+# it, plus the switch-off layout's own rows (Alma 52:13: a W121 candidate past the bound left a review row on a verse whose
+# lines are the switch-off lines; atu-method 2026-12-17). Where the on-layout is kept, both layouts' rows stand, as before
+W121_REVIEW_SETS = ("W102_REVIEW", "W108B_REVIEW", "OUTER_REVIEW", "FRAME_WHETHER", "FRAME_TRAIL", "W142_REVIEW",
+                    "BAR_ADDRESS_REVIEW", "W124_REVIEW", "W341_REVIEW", "PURPOSE_TO_REVIEW", "OUTER_RULED_REVIEW",
+                    "OUTER_RULED_SHUT", "NOUN_APPOS_REVIEW")
+W121_KEPT_RESTORE = True  # the knock-out (calibration only): False leaves the discarded on-layout's review rows in place
+
+
+def _w121_review_copy():
+    return {n: set(globals()[n]) for n in W121_REVIEW_SETS}
+
+
+def _w121_review_put(saved):
+    for n, s in saved.items():
+        globals()[n].clear(); globals()[n].update(s)
 # SEAM_W143 (default off): w143 (b) (FW-SEAM-SC, atu-method 8aeeebf; atu-nlp-wiki w143 (b), Stan 2026-12-06 "All are
 # approved") - a nonrestrictive appositive noun phrase with no clause of its own joins its host below the outer bound (35
 # syllables, FW-SIZE-OUTER; a line of exactly 35 is within), weighed by length (a weight, not a bar: w65) - past the bound
@@ -6935,15 +6953,12 @@ def _w121(verb, wts, indirect=None, w2=None, by=None, kids=None):
         if any(int(verb.id) < k < int(w0_.id) and (by[k].form or "").lower() in ("that", "whether")
                and (by[k].deprel or "") == "mark" for k in sub_ if k in by):
             return False
-    # round 3 fix 1b (framework l.122: "A short content clause ... joins"): a content clause of JD_ONSET words or fewer
-    # in all is no site - the bar keeps it. Fix 1 holds the join where the line is weighed; past the outer bound the
-    # line is split without weighing (p is None), and the clause's seam must not be a candidate there (2 Ne 1:3, 31
-    # words: 'warning us / that we should flee', a 10-word clause)
-    if by is not None and kids is not None:
-        cw_ = _content_words(verb, w2, by, kids)
-        if cw_ is not None and cw_[0] <= JD_ONSET:
-            W121_SHORT[0] += 1
-            return False
+    # round 3 fix 1b (a clause of JD_ONSET words or fewer is no site) is WITHDRAWN with the test it read: a95 (framework
+    # l.125, Stan 2026-12-15, "line only"): "the content clause stays with its verb of saying while the whole joined line is
+    # about 20 words or fewer; past about 20 the break is weighed, never forced. The earlier clause-length test (the clause
+    # after *that* over 14 words) is withdrawn." The clause's own length decides nothing here; the joined line is measured
+    # where the line is known - split_line (w121_joined_line: held below the bound, shut past it) and the merge below
+    # (_simulate_body's w121-merge). W121_SHORT stays 0
     W121_SITE_IDS.add(id(w0_)); _W121_HITS[0] += 1
     jd_ = f"join-default: indirect speech joins its frame (w121 (b), Croft-1995) ({W121_JD})"
     if not any(w_ == jd_ for _, w_ in wts):
@@ -13897,6 +13912,8 @@ def _opens_purpose(v, o, b):
 def w124_v4_short_join(v, a, o, b, band, depth, skip, s, why):
     """SEAM_W124_V4: True where every join-default on the seam at o is a content clause's (w121 (b) / w124 (a)) and the
     clause's words on the line the join makes - [a, b) laid out with o held - are JD_ONSET or fewer ([ours])."""
+    if w121_only(why):
+        return False      # a95 withdrew the clause test for w121 (b): its short joined line is shut in split_line instead
     jds_ = [w for w in why if w.startswith("join-default:")]
     if not jds_ or not all("(w121 (b)" in w or "(w124 (a)" in w for w in jds_) \
             or not any(w.startswith(CLAUSELEN_TAG) for w in why):
@@ -13911,6 +13928,32 @@ def w124_v4_short_join(v, a, o, b, band, depth, skip, s, why):
     W124_V4_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", "W124_CLAUSELEN_NOT_ON_LINE",
                      f"offset {o}: forced split yields - joined line {n_} (span {clause_on_line(v, s, o, b, why)})"))
     return True
+
+
+def w121_only(why):
+    """SEAM_W121 under a95: True where the seam carries a join-default and every one is w121 (b)'s (indirect speech after a
+    verb of saying) - the seams a95's line test, not the clause test, decides"""
+    if not W121:
+        return False
+    jds_ = [w for w in why if w.startswith("join-default:")]
+    return bool(jds_) and all("(w121 (b)" in w for w in jds_)
+
+
+def w121_joined_line(v, a, o, b, band, depth, skip):
+    """a95 (framework l.125, Stan 2026-12-15, "line only"): the whole joined line at the W121 seam o - the line the join
+    makes, [a, b) laid out with o held (its other seams taken first, as m122 / SEAM_W124_V4 count the join's line), the
+    piece holding o, counted as _w17x_words counts (the 'And it came to pass' frame-marker not counted, as SEAM_NAMED_IN_PP's
+    a95 measure counts it). Returns the words, or None where no piece holds o. The held layout is a TRIAL - a layout that
+    may never happen - so everything it logs is undone (_guard_snapshot / _guard_restore, as guard_trial undoes its
+    trials: a trial's OUTER_REVIEW row must not send the verse to review); a held join lays the span out again for real"""
+    state_ = _guard_snapshot()
+    try:
+        held_ = split_line(v, a, b, band, depth, skip | {o})
+        piece_ = next(((pa, pb) for pa, pb, _ in held_ if pa < o < pb), None)
+        n_ = None if piece_ is None else _w17x_words(" ".join(x.form or "" for x in v.toks(piece_[0], piece_[1])))
+    finally:
+        _guard_restore(state_)
+    return n_
 
 
 def _tf_key(pa, why):
@@ -14165,7 +14208,42 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         if sc is None:
             G_.append((o, depth, a, b, _bar_verdict(why)))
             continue
-        if fj_past:
+        if p is None and w121_only(why):
+            # SEAM_W121 under a95 (framework l.125): "the content clause stays with its verb of saying while the whole
+            # joined line is about 20 words or fewer; past about 20 the break is weighed, never forced". Here the line is
+            # split without weighing (p is None), so:
+            #   - a joined line of about 20 or fewer: no candidate, wherever the span is - the content clause stays (the
+            #     place round 3's fix 1b held with the withdrawn clause test);
+            #   - within the canon's bound (35 syllables) but past the 25-word proxy (the interim forced split, W102 (B)):
+            #     the canon has the line within the bound, where a95 weighs - the seam is a candidate only where its
+            #     positive signs meet the join-default threshold (1 with JD_LOW, else 2), never forced by length;
+            #   - past the bound (outer_past, FW-SIZE-OUTER / w103 (d)): the outer rule decides as it did in round 3 -
+            #     a candidate under outer_open's complete-ATU test and the outer lean below (any open seam the join-default
+            #     does not lean on is taken first). The canon's Ether 13:20 second seam is weighed here, no longer closed
+            # Why the two differ (atu-method 2026-12-16): a95's "never forced" is read literally INSIDE the bound - a W121
+            # seam is a candidate there only on its own positive signs, weighed against the heavy join-default, and a95
+            # forces nothing. PAST the bound the forced split is FW-SIZE-OUTER's, not a95's: it may take any licensed seam
+            # whose parts both predicate and close (w102 (1), outer_open), a W121 seam among them - which is what keeps the
+            # breaks at Ether 13:20 and 1 Ne 1:19 (round 3's must-finds)
+            n_ = w121_joined_line(v, a, o, b, band, depth, skip)
+            pos_ = sum(1 for w in why if any(m in w for m in POSITIVE_SIGNS))
+            need_ = 1 if JD_LOW else 2
+            if n_ is None:
+                vd_ = "shut: no joined line laid out (the held layout has no piece over the seam)"
+            elif n_ <= PP_SAY_WORDS:
+                vd_ = "shut: about 20 or fewer"
+            elif not outer_past and pos_ < need_:
+                vd_ = f"shut: within the bound, {pos_} positive sign(s), need {need_} (never forced)"
+            else:
+                vd_ = None
+            W121_A95_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", str(o),
+                              "past-bound" if outer_past else "proxy-band", str(n_),
+                              vd_ or f"candidate: {pos_} positive sign(s)"))
+            if vd_:
+                G_.append((o, depth, a, b, "shut:w121-a95-line"))
+                continue
+        if fj_past and not w121_only(why):
+            # (a W121 seam's length is a95's joined line, read above - never this clause measure)
             # SEAM_FRAME_JOIN v2 (3): a frame line past the bound is not brought under it by a cut at a seam FW-BAR-COMP  [m187 TC1: FW-KEEP-JD]
             # keeps joined - "a short one joins its frame" (w124 (a), w121 (b)); only a long content clause "may release at
             # its that" (3 Ne 28:33 "know / that these things must surely come"). Short is the clause measure W121_CLAUSELEN
@@ -14368,7 +14446,23 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
         cl_ = clause_on_line(v, s, o, b, why)
         jds_ = [w for w in why if w.startswith("join-default:")]
         held_v4 = None
-        if cl_ is not None and jds_ and all("(w121 (b)" in w or "(w124 (a)" in w for w in jds_):
+        if w121_only(why):
+            # SEAM_W121 under a95 (framework l.125, Stan 2026-12-15, "line only"): "the content clause stays with its verb of
+            # saying while the whole joined line is about 20 words or fewer; past about 20 the break is weighed, never
+            # forced. The earlier clause-length test (the clause after *that* over 14 words) is withdrawn." The measure is
+            # the line the join makes (w121_joined_line), never the clause: about 20 or fewer (PP_SAY_WORDS) holds the join
+            # whatever the signs; past it the seam is weighed under the ordinary join-default threshold - the lowered one
+            # (1 positive sign, JD_LOW) past a95's line, as round 3 lowered it past its clause onset - and a held join
+            # leaves the line's other seams to be tried. Where p is None the line is split unweighed: the short joined line
+            # was shut above (shut:w121-a95-line), so need is not read there
+            if p is not None:
+                n_ = w121_joined_line(v, a, o, b, band, depth, skip)
+                short_ = n_ is not None and n_ <= PP_SAY_WORDS
+                need = float("inf") if short_ else (1 if JD_LOW else 2)
+                why = why + [f"[a95] the whole joined line: {n_} words ({'about 20 or fewer: joins' if short_ else 'past about 20: weighed'})"]
+                W121_A95_LOG.add((CURRENT_VERSE or "", CURRENT_BAND or "", str(o), "weighed", str(n_),
+                                  "held: about 20 or fewer" if short_ else f"weighed: {positive} positive sign(s), need {need}"))
+        elif cl_ is not None and jds_ and all("(w121 (b)" in w or "(w124 (a)" in w for w in jds_):
             if W124_V4 and p is not None and cl_ > JD_ONSET:
                 # SEAM_W124_V4: the clause on the line the join makes - the span laid out with this seam held, its other seams
                 # taken first (m122's line, as SEAM_M122_WHOLE counts it): only that part stays with the frame ([ours])
@@ -14382,8 +14476,8 @@ def split_line(v, a, b, band, depth=0, skip=frozenset()):
                         cl_ = n4_
                 why = why + [f"[ours w124 V4] content clause words on the joined line: {cl_}"]
             need = 1 if (JD_LOW and cl_ > JD_ONSET) else 2
-            if W121 and cl_ <= JD_ONSET and all("(w121 (b)" in w for w in jds_):
-                need = float("inf")  # round 3 fix 1 (framework l.122): a short content clause joins - no W121 release
+            # (round 3 fix 1's clause test for W121 - a content clause of JD_ONSET words or fewer joins - is withdrawn by
+            # a95: a w121 (b) seam takes the branch above, measured by its joined line)
         if FRAME_JD_TAG in why:
             need = 2        # SEAM_FRAME_JOIN: below the outer bound length never releases a frame join (FW-KEEP-JD, FW-KEEP-CEIL)
         a21_neg_ = A21_NEG and A21_NEG_TAG in why and p is not None
@@ -18130,7 +18224,65 @@ def simulate(lines, sents, band):
         res = (_pass(res[0], "w339", lambda x: w339_apply(x, sents, band)),) + tuple(res[1:])   # w339 / w340 (a)
     if W174_AMEN and _SIM_DEPTH[0] == 0:
         res = (_pass(res[0], "w174", lambda x: w174_attach(x, sents, band)),) + tuple(res[1:])
+    if W121 and _SIM_DEPTH[0] == 0 and not _W121_FINAL_IN[0]:
+        res = _w121_a95_final(lines, sents, band, res)
     return res
+
+
+_W121_ADDED = set()        # SEAM_W121: offsets the w121-merge carried for the verse-band being laid out (al() units)
+_W121_VETO = set()         # SEAM_W121 a95: offsets the finished-layout check refused; the merge does not carry them
+_W121_FINAL_IN = [False]
+
+
+def _w121_a95_final(lines, sents, band, res):
+    """SEAM_W121 under a95 (framework l.125), on the FINISHED layout: the merge measures the joined line on the switch-off
+    layout as _simulate_body leaves it, but the steps after it (w319's fronted-frame break, w320, w322, w339 ...) can shorten
+    that line - 3 Ne 23:14's 23-word line becomes 'he commanded them that they should teach the things' (9) once w319 breaks
+    before it, and Alma 30:54's 22-word line becomes 17 once w319 breaks after 'Now when he had said this,'. So, where the
+    merge carried a break, the verse is laid out with the switch off too (a trial, everything it logs undone) and each carried
+    break is read against the switch-off layout's finished line that holds it: about 20 words or fewer (PP_SAY_WORDS,
+    _w17x_words) and the content clause stays with its verb - the break is vetoed and the verse laid out again without it
+    (at most 3 rounds). A carried break already in the switch-off layout is not W121's and is not read"""
+    try:
+        for _round in range(3):
+            cand_ = _bset(res[0]) & _W121_ADDED
+            if not cand_:
+                return res
+            state_ = _guard_snapshot()
+            _W121_FINAL_IN[0] = True
+            globals()["W121"] = False
+            try:
+                off_ = list(simulate(lines, sents, band)[0])
+            finally:
+                globals()["W121"] = True
+                _W121_FINAL_IN[0] = False
+                _guard_restore(state_)
+            b_off_ = _bset(off_)
+            st_, acc_ = [], 0
+            for ln_ in off_:
+                st_.append((acc_, acc_ + len(al(ln_)), ln_)); acc_ += len(al(ln_))
+            veto_ = set()
+            for x_ in sorted(cand_ - b_off_):
+                ln_ = next((t_ for s_, e_, t_ in st_ if s_ < x_ < e_), None)
+                n_ = _w17x_words(ln_) if ln_ is not None else None
+                ok_ = n_ is not None and n_ > PP_SAY_WORDS
+                W121_A95_LOG.add((CURRENT_VERSE or "", band, str(x_), "finished", str(n_),
+                                  "carried" if ok_ else "vetoed: about 20 or fewer on the finished switch-off line"))
+                if not ok_:
+                    veto_.add(x_)
+            if not veto_:
+                return res
+            _W121_VETO.update(veto_)
+            _W121_ADDED.clear()
+            _W121_FINAL_IN[0] = True
+            try:
+                res = simulate(lines, sents, band)
+            finally:
+                _W121_FINAL_IN[0] = False
+        return res
+    finally:
+        _W121_VETO.clear()
+        _W121_ADDED.clear()
 
 
 def _simulate_body(lines, sents, band):
@@ -18189,9 +18341,12 @@ def _simulate_body(lines, sents, band):
         _W121_IN = True
         try:
             hits0 = _W121_HITS[0]
+            rv_pre_ = _w121_review_copy()    # the review lists before the switch-on layout
             out1 = simulate(lines, sents, band)
             if _W121_HITS[0] == hits0:
                 return out1                  # no W121 site met: the switch-off layout itself
+            rv_on_ = _w121_review_copy()     # ... after it; the switch-off layout starts from the lists before it
+            _w121_review_put(rv_pre_)
             W121 = False
             try:
                 out0 = simulate(lines, sents, band)
@@ -18199,12 +18354,35 @@ def _simulate_body(lines, sents, band):
                 W121 = True
         finally:
             _W121_IN = False
+        rv_off_ = _w121_review_copy()
         bnd = lambda ls: {sum(len(al(x)) for x in ls[:k + 1]) for k in range(len(ls) - 1)}
         b0_, b1_ = bnd(out0[0]), bnd(out1[0])
         v_ = Verse([" ".join(lines)], sents)
         add_ = (b1_ & {v_.off[i] for i in W121_SITE_IDS if i in v_.off}) - b0_
-        if b1_ == b0_ | add_:
+        # a95 (framework l.125, "line only") at the merge: a break carried onto the switch-off layout makes its own joined
+        # line there - the switch-off line that holds the site, which the on-layout never weighed. Where that line is about
+        # 20 words or fewer (PP_SAY_WORDS, counted as _w17x_words counts) the content clause stays with its verb of saying:
+        # the break is not carried (Mosiah 12:17 "and he commanded that the priests should gather themselves together", 10)
+        st0_, acc_ = [], 0
+        for ln_ in out0[0]:
+            st0_.append((acc_, acc_ + len(al(ln_)), ln_)); acc_ += len(al(ln_))
+        short_ = set()
+        for x_ in sorted(add_):
+            ln_ = next((t_ for s_, e_, t_ in st0_ if s_ < x_ < e_), None)
+            n_ = _w17x_words(ln_) if ln_ is not None else None
+            W121_A95_LOG.add((CURRENT_VERSE or "", band, str(x_), "merge", str(n_),
+                              "not carried: about 20 or fewer" if n_ is not None and n_ <= PP_SAY_WORDS else "carried"))
+            if n_ is not None and n_ <= PP_SAY_WORDS:
+                short_.add(x_)
+        # the finished-layout check (_w121_a95_final) vetoed these: not carried
+        short_ |= add_ & _W121_VETO
+        add_ -= short_
+        _W121_ADDED.update(add_)
+        if not short_ and b1_ == b0_ | add_:
+            _w121_review_put({n: rv_on_[n] | rv_off_[n] for n in W121_REVIEW_SETS})   # both layouts' rows, as before
             return out1
+        if not W121_KEPT_RESTORE:            # the knock-out: the discarded on-layout's rows left in place
+            _w121_review_put({n: rv_on_[n] | rv_off_[n] for n in W121_REVIEW_SETS})
         W121_KEPT.add((CURRENT_VERSE or "", band, " / ".join(out1[0])))
         return out0 if not add_ else (_pass(out0[0], "w121-merge", lambda x: _relayout(x, b0_ | add_)),) + tuple(out0[1:])
     # a1np8d: A1 behind the displacement veto - every break A1 changes must sit at a relative seam
@@ -20899,6 +21077,135 @@ def calib_shape_note(get, bk, cv, form, check):
               f"the live parse now has '{form}' {sh(live)}")
 
 
+def calibrate_w121_a95(get, lay):
+    """SEAM_W121 under a95 (framework l.125, Stan 2026-12-15: "the content clause stays with its verb of saying while the
+    whole joined line is about 20 words or fewer; past about 20 the break is weighed, never forced"). lay(book, cv, band) is
+    the W121 block's layout reader. Not from a frozen gold chapter.
+    MUST-NOT, oral band: Mosiah 12:17 - "and he commanded that the priests should gather themselves together" is a 10-word
+    joined line; the content clause stays with its verb (round 3's clause test let it go: its clause, read from the tree with
+    the purpose clause hung on it, passed 14 words, and the w121-merge carried the on-layout's break onto the 10-word line).
+    The silent band is reported, not asserted: its switch-off line runs on through "that he might hold a council ... with
+    him" (24 words), past about 20, so a95 weighs it there.
+    Knock-out: with the line test's 20 set to -1 (every joined line "past 20") the same verse must break there again in the
+    oral band - so it is the line test, not some other rule, that holds it.
+    BOUNDARY, reported and NOT asserted ("about 20" is a weight, not a bar): Mosiah 18:24 and Mormon 8:23, 21-word lines."""
+    L_ = lay("mosiah", (12, 17), "oral")
+    assert any("he commanded that the priests should gather themselves together" in x for x in L_) \
+        and not any(x.endswith("he commanded") for x in L_), \
+        f"calibration: SEAM_W121 a95 must-not - Mosiah 12:17 (oral) 'and he commanded / that the priests' (a 10-word " \
+        f"joined line) must stay joined ({L_})"
+    print("calibration: SEAM_W121 a95 Mosiah 12:17 (silent, reported: a 24-word switch-off line, weighed) - "
+          + " / ".join(lay("mosiah", (12, 17), "silent")))
+    sw0_ = globals()["PP_SAY_WORDS"]
+    globals()["PP_SAY_WORDS"] = -1
+    try:
+        K_ = lay("mosiah", (12, 17), "oral")
+    finally:
+        globals()["PP_SAY_WORDS"] = sw0_
+    assert any(x.endswith("he commanded") for x in K_), \
+        f"calibration: SEAM_W121 a95 knock-out - with the line test off Mosiah 12:17 must break at '/ that the priests' ({K_})"
+    for bk_, cv_ in (("mosiah", (18, 24)), ("mormon", (8, 23))):
+        for band_ in BANDS:
+            L_ = lay(bk_, cv_, band_)
+            print(f"calibration: SEAM_W121 a95 boundary (reported, not asserted) - {bk_} {cv_[0]}:{cv_[1]} ({band_}): "
+                  + " / ".join(L_))
+    print("calibration: SEAM_W121 a95 passed - must-not Mosiah 12:17 (10-word joined line stays, oral); knock-out "
+          "breaks it (oral); boundary Mosiah 18:24, Mormon 8:23 reported")
+
+
+def calibrate_w121_kept_review(get):
+    """SEAM_W121's merge, where it keeps the switch-off layout (W121_KEPT): the discarded switch-on layout's review rows are
+    not the run's (W121_REVIEW_SETS, the lists main() writes to review-held.txt). Not from a frozen gold chapter.
+    MUST-NOT, oral band (the band review-held.txt lists): Alma 52:13 - a W121 candidate past the bound (offset 162, 0 signs)
+    in the on-layout, the switch-off layout kept: its review rows are the same with the switch on as off. The case is live:
+    the on-run goes through W121_KEPT (asserted), so the test is not vacuous.
+    Knock-out: with W121_KEPT_RESTORE off (the on-layout's rows left in place, the behaviour before 2026-12-17) the rows must
+    differ - so it is the restore that makes them equal."""
+    def rows_(w121, restore=True):
+        state_ = _guard_snapshot()
+        g0_, r0_ = globals()["W121"], globals()["W121_KEPT_RESTORE"]
+        cv_ = "alma 52:13"
+        try:
+            globals()["W121"], globals()["W121_KEPT_RESTORE"] = w121, restore
+            for n in W121_REVIEW_SETS:
+                globals()[n].clear()
+            W121_KEPT.clear()
+            lines_, sents_ = get("alma", (52, 13))
+            globals()["CURRENT_VERSE"], globals()["CURRENT_BAND"] = cv_, "oral"
+            simulate(lines_, sents_, "oral")
+            got_ = {n for n in W121_REVIEW_SETS for r in globals()[n] if r[0] == cv_ and r[1] == "oral"}
+            kept_ = any(r[0] == cv_ and r[1] == "oral" for r in W121_KEPT)
+        finally:
+            globals()["W121"], globals()["W121_KEPT_RESTORE"] = g0_, r0_
+            globals()["CURRENT_VERSE"] = None
+            _guard_restore(state_)
+        return got_, kept_
+    off_, _ = rows_(False)
+    on_, kept_ = rows_(True)
+    assert kept_, "calibration: SEAM_W121 kept-review - Alma 52:13 (oral) must go through W121_KEPT, or the test is vacuous"
+    assert on_ == off_, \
+        f"calibration: SEAM_W121 kept-review must-not - Alma 52:13 (oral) review rows on {sorted(on_)} != off {sorted(off_)}"
+    ko_, _ = rows_(True, restore=False)
+    assert ko_ != off_, \
+        f"calibration: SEAM_W121 kept-review knock-out - without the restore Alma 52:13's rows must differ ({sorted(ko_)})"
+    print(f"calibration: SEAM_W121 kept-review passed - must-not Alma 52:13 (oral, W121_KEPT): review rows the same on and "
+          f"off ({sorted(on_) or 'none'}); knock-out without the restore: {sorted(ko_)}")
+
+
+def calibrate_w121_noun_clause(get):
+    """SEAM_W121 and a noun's content clause after a filled object (atu-method gates sec. 120, efef03c; ledger
+    W121_NOUN_CLAUSE_AFTER_FILLED_OBJECT; lever 2 record lever2-ruled-gates-sec120-alma-20-12-2026-12-17). Not from a frozen
+    gold chapter.
+    MUST-NOT, both bands, no hold: Alma 20:12 "told him all the cause of his tarrying ..., / that he did not go unto his
+    father to the feast" - told's object is filled (cause), so the that-clause belongs to the noun and W121 has no site: the
+    ENGINE lines are the same with the switch on and off. W121 never fires here, and the test asserts why: the parse hangs
+    the clause's verb (go) on the noun as acl (lever 2), and no W121 site is met in the switch-on layout (_W121_HITS unmoved).
+    Knock-out: the pre-lever-2 parse planted in memory (go ccomp of told, the old ledger values) - W121 then meets its site
+    and the engine lines must differ on and off: it is the parse record that keeps the verse whole."""
+    import copy as _copy
+
+    def lay_(w121, plant):
+        lines_, sents_ = get("alma", (20, 12))
+        sents_ = _copy.deepcopy(sents_)   # the plant is in memory only, on a copy: the parse cache is never touched
+        toks_ = [t for s in sents_ for t in s]
+        go_ = next(t for t in toks_ if t.form == "go")
+        cause_ = next(t for t in toks_ if t.form == "cause")
+        told_ = next(t for t in toks_ if t.form == "told")
+        if plant:
+            go_.deprel, go_.head = "ccomp", type(go_.head)(told_.id)
+        state_ = _guard_snapshot()
+        g0_ = globals()["W121"]
+        out_ = {}
+        try:
+            globals()["W121"] = w121
+            globals()["CURRENT_VERSE"] = "alma 20:12"
+            h0_ = _W121_HITS[0]
+            for band_ in BANDS:
+                globals()["CURRENT_BAND"] = band_
+                r_ = simulate(lines_, sents_, band_)
+                out_[band_] = [x.strip() for x in (r_[0] if isinstance(r_, tuple) else r_)]
+            hits_ = _W121_HITS[0] - h0_
+        finally:
+            globals()["W121"] = g0_
+            globals()["CURRENT_VERSE"] = None
+            _guard_restore(state_)
+        return out_, hits_, (go_.deprel, str(go_.head), str(cause_.id), str(told_.id))
+    on_, hits_, (rel_, head_, cause_id_, told_id_) = lay_(True, False)
+    assert rel_ == "acl" and head_ == cause_id_, \
+        f"calibration: SEAM_W121 noun-clause - Alma 20:12's go must hang on cause as acl (lever 2), parse reads {rel_} of {head_}"
+    assert hits_ == 0, f"calibration: SEAM_W121 noun-clause - no W121 site may be met in Alma 20:12 ({hits_} met)"
+    off_, _, _ = lay_(False, False)
+    assert on_ == off_, f"calibration: SEAM_W121 noun-clause must-not - Alma 20:12 engine lines on {on_} != off {off_}"
+    ko_on_, ko_hits_, _ = lay_(True, True)
+    ko_off_, _, _ = lay_(False, True)
+    assert ko_hits_ > 0 and ko_on_ != ko_off_, \
+        f"calibration: SEAM_W121 noun-clause knock-out - with go planted ccomp of told W121 must meet its site and move the " \
+        f"lines (sites {ko_hits_}; on {ko_on_}; off {ko_off_})"
+    print(f"calibration: SEAM_W121 noun-clause passed - must-not Alma 20:12 (go acl of cause, lever 2): no W121 site met, "
+          f"engine lines the same on and off, both bands; knock-out (go planted ccomp of told {told_id_}): {ko_hits_} site(s) "
+          f"met, oral on: " + " / ".join(ko_on_["oral"]))
+
+
 def calibrate_new(get):
     """The engine's calibrations (_calibrate_new), then SEAM_W319's. While SEAM_W319 is default off, the shipped calibrations
     run with it off: they encode w106 (f) / w101 (a)'s join of a fronted temporal, conditional, causal or concessive frame
@@ -21081,9 +21388,28 @@ def _calibrate_new(get):
             L_ = w121_lay(bk_, cv_, "oral")
             assert any(x.endswith(end_) and y.startswith(start_) for x, y in zip(L_, L_[1:])), \
                 f"calibration: SEAM_W121 round 3 must-find - {bk_} {cv_} '{end_} / {start_}' ({L_})"
+        # 2 Ne 1:3 'warning us / that we should flee' was a must-not here on round 3's fix 1b - "(short)": its content clause,
+        # 10 words, under the clause test. a95 (framework l.125) withdraws that test ("The earlier clause-length test (the
+        # clause after *that* over 14 words) is withdrawn"); the joined line is the measure, and 2 Ne 1:3's is the whole
+        # 33-word line, past the outer bound. It is no must-not now: a BOUNDARY case, reported and not asserted - the seam
+        # stays weighed at 33 words and the lenses judge the break (atu-method 2026-12-16). Ground: *warn* is in the speech
+        # class by w179 - a verb is in "when its finite content clause gives an indirect statement, question or directive"
+        # - so a95 governs it; w282 (a)'s at-any-length hold covers the thought and knowledge verbs only, and w313 (2) (b)
+        # restored w121 (b) for the speech class
+        print("calibration: SEAM_W121 a95 boundary (reported, not asserted; weighed at 33 words, the lenses judge) - "
+              "2 Ne 1:3: " + " | ".join(f"{b_}: " + " / ".join(w121_lay("2nephi", (1, 3), b_)) for b_ in BANDS))
+        # Alma 9:24's must-not guards W121's own seam: no W121 site at the resumptive "that" (FW-COMPLETE; the site rule's
+        # resumptive-that exclusion above). It tests W121's sites, not line openings: with W319 on, w319 (b) gives the
+        # content clause's fronted if-clause its own line ("rebel against him / that ye shall"), w321 (b) (i)'s content
+        # clause whose main clause comes on a later line - no defect (atu-method gates sec. 120, efef03c)
+        r_ = w121_at("alma", (9, 24), "rebel against him ", "that ye shall utterly")
+        assert r_ and not any(any("(w121 (b)" in w for w in x[2]) for x in r_ if x[0] is not None), \
+            f"calibration: SEAM_W121 round 3 must-not - Alma 9:24 'him / that ye shall' (resumptive that) is no W121 site ({r_})"
+        r_ = w121_at("alma", (9, 24), "firmly decreed, ", "that if ye will rebel")   # the same verse's own site: the probe sees W121
+        assert r_ and any(x[0] is not None and any("(w121 (b)" in w for w in x[2]) for x in r_), \
+            f"calibration: SEAM_W121 round 3 must-find - Alma 9:24 'decreed, / that if' is W121's site ({r_})"
         for band_ in BANDS:
-            for bk_, cv_, bad_ in (("2nephi", (1, 3), "that we should flee"), ("alma", (9, 24), "that ye shall utterly"),
-                                   ("3nephi", (21, 20), "that at that day"), ("moroni", (8, 3), "in the name of his Holy")):
+            for bk_, cv_, bad_ in (("3nephi", (21, 20), "that at that day"), ("moroni", (8, 3), "in the name of his Holy")):
                 L_ = w121_lay(bk_, cv_, band_)
                 assert not any(x.startswith(bad_) for x in L_), \
                     f"calibration: SEAM_W121 round 3 must-not - {bk_} {cv_} ({band_}) no line opens '{bad_}' ({L_})"
@@ -21091,8 +21417,11 @@ def _calibrate_new(get):
         assert not any(any("(w121 (b)" in w for w in x[2]) for x in r_ if x[0] is not None), \
             f"calibration: SEAM_W121 round 3 must-not - Ether 12:17 'a promise / that' (a noun's clause) is not weighed ({r_})"
         print("calibration: SEAM_W121 round 3 passed - must-finds 1 Ne 1:19, 3 Ne 3:8, Ether 13:20 (oral layout); must-nots "
-              "2 Ne 1:3 (short), Alma 9:24 (resumptive that), 3 Ne 21:20 (tag), Moroni 8:3 (no frame-internal break), both "
-              "bands; Ether 12:17 (a noun's clause) not weighed")
+              "Alma 9:24 (resumptive that: no W121 site; 'decreed, / that if' is), 3 Ne 21:20 (tag), Moroni 8:3 (no "
+              "frame-internal break), both bands; Ether 12:17 (a noun's clause) not weighed")
+        calibrate_w121_a95(get, w121_lay)
+        calibrate_w121_kept_review(get)
+        calibrate_w121_noun_clause(get)
     # SEAM_W124 (w124 (a)): a thought / knowledge frame's finite content clause is weighed at its that / whether / if under
     # w121 (b)'s join-default; an infinitival complement and every other clausal object keep the bar
     # w282 (a), Stan 2026-12-11: W124's weighed join-default is dropped from the build. The must-nots and the supposing review
@@ -34905,6 +35234,7 @@ def main():
     W339_LOG.clear()      # SEAM_W339: rows a calibration's layout left are not the run's
     for log_ in (OUTER_RULED_REVIEW, OUTER_RULED_HELD, OUTER_RULED_SHUT, OUTER_RULED_LOG):
         log_.clear()      # SEAM_OUTER_RULED_PHRASE: likewise
+    W121_A95_LOG.clear()  # SEAM_W121 a95: the same
     if "--anchors" in sys.argv:          # tuning: Stan's lines only
         print("\n".join(anchor_report(get)))
         for book, cv in list(ANCHORS_SPLIT):
@@ -35559,6 +35889,11 @@ def main():
         (out_dir / "w121-kept.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
         print(f"SEAM_W121: {len(rows)} verse-bands where a knock-on re-layout was dropped (switch-off layout plus W121's own "
               f"breaks kept) in {len({r[0] for r in rows})} verses (w121-kept.txt)")
+        rows = sorted({r for r in W121_A95_LOG if r[0]}, key=lambda r: (r[0], r[1], int(r[2]), r[3], r[4], r[5]))
+        (out_dir / "w121-a95.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")
+        print(f"SEAM_W121 a95: {len(rows)} joined-line tests (verse, band, offset, where, words, verdict) in "
+              f"{len({r[0] for r in rows})} verses; {sum(1 for r in rows if r[3] == 'merge' and r[5].startswith('not'))} "
+              f"merge breaks not carried (w121-a95.txt)")
     if REASON_JD:
         rows = sorted({r for r in REASON_JD_LOG if r[0]}, key=str)
         (out_dir / "reason-jd.txt").write_text("\n".join("\t".join(r) for r in rows) + "\n", encoding="utf-8")

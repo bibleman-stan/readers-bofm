@@ -551,7 +551,7 @@ _ABOUT = ("step provenance (4-process/design-step-provenance-v5.1-2026-12-14.md)
 SEAM_VERDICTS = frozenset({
     "skip:backtrack-set", "skip:forbid", "skip:sa-under", "skip:frame-whole", "skip:outer-frame", "skip:a73-tail",
     "floor:side-under-3", "shut:fj-short-clause", "shut:bar-comp-fix", "shut:outer-open", "shut:outer-content",
-    "shut:outer-content2", "scored", "scored:rel-end-demoted", "whole:pressure", "whole:depth", "whole:oc-min",
+    "shut:outer-content2", "shut:w121-a95-line", "scored", "scored:rel-end-demoted", "whole:pressure", "whole:depth", "whole:oc-min",
     "call:whole:pressure", "call:whole:depth", "call:no-seam", "call:review", "call:whole:threshold", "backtrack:w57d",
     "backtrack:outer-content-frame", "backtrack:aside-refused", "held:join-default", "held:a21-neg-ceiling",
     "released:r5-ceiling", "retry:threshold", "taken", "taken:aside-close", "dropped:split-drops", "weighed:w17x"})
