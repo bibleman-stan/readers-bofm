@@ -1,7 +1,7 @@
 # Pending Decisions — readers-bofm
 
 Open decisions only, each Stan's to make; ruled ones are in [`bofm-decision-log.md`](bofm-decision-log.md), the convention in [`4-process/decisions-convention.md`](4-process/decisions-convention.md).
-Next ID: **a100**.
+Next ID: **a101**.
 
 ---
 
@@ -32,3 +32,22 @@ verses to change** across W121 and W315 together; the exact list is recomputed a
 words, and that can split a line of 20 words or fewer. a95 would add the 20-word line test.
 
 **a95 is ruled (2026-12-15): line only.** "Long" becomes the whole line past about 20 words, a weighed default, not a cut. a85 is being rebuilt on it and comes back to you with its new verse list; nothing to answer until then.
+
+### a100 — Mosiah 18: let 5 of your hand-set verses take the rules' lines, and drop 7 pins that change nothing
+
+Logged 2026-12-16. Your 18 Mosiah 18 hand edits (a41303f, 2026-12-10) were made before w254, so under FW-HANDSET they
+yield to ruled changes and stay test cases. Measured at 41e6fc3 with every pin removed (private:
+`reviews/m204-holds-2026-12-16/m18-pins/m18-pin-reach.md`); atu-method's two lenses passed these 5 (gates sec. 116, f30ceea).
+
+**Unpin (each joins a line you split):**
+- **18:3.** Yours: "And he taught them privately, / that it might not come to the knowledge of the king." Unpinned: one line.
+- **18:5.** Yours: "there being near the water a thicket of small trees, / where he did hide himself in the daytime from the searches of the king." Unpinned: one line (canon names it a w59 (a) anchor).
+- **18:8.** Yours: "and are willing to bear one another's burdens, / that they may be light;" Unpinned: one line.
+- **18:17.** Yours: "And they were called the church of God, / or the church of Christ, / from that time forward." Unpinned: one line.
+- **18:27.** Yours: "if he have more abundantly / he should impart more abundantly;" and "and of him that had but little, / but little should be required;" Unpinned: each pair one line.
+
+**Remove 7 pins that change nothing** (the engine already gives your lines): 18:1, 11, 14, 18, 25, 29, 32.
+
+**Kept pinned:** 18:9 (your "may be in, / even until death" break is canon's w53 example; the engine doesn't take it yet),
+18:13 and 18:28 (the unpinned lines drop or keep a wrong break; classes filed), and 18:2, 10, 30 (a hold covers them;
+the engine's own lines are worse than yours).
