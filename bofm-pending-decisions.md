@@ -68,7 +68,7 @@ Ether 7:25 alone, to exactly these lines (private: `reviews/m204-holds-2026-12-1
 Hel 6:8 (same rule) stays held: releasing it would also ship a break before "to buy and to sell" whose reading is still
 open (one of 19 low-confidence sites in atu-method's sec. 103 review list).
 
-### a102 — Run the two independent readers on 10 questions no rule can settle? (about 150k tokens)
+### a102 — Run the two independent readers on 6 questions no rule can settle? (about 90k tokens)
 
 Logged 2026-12-17. Under a70, a question the rules and the grammar can't settle goes to two "readers": two separate AI
 runs that each answer it on their own, without seeing our lines. Only where both agree does anything change, and even then
@@ -85,15 +85,15 @@ section "Final"). Two other grammar fixes (Alma 8:10, Alma 58:10) were settled b
 
 **Purpose or result**: does the "that …" clause say why something was done, or what came of it? It decides whether
 the line may break there.
-- Alma 24:11, Alma 50:5, Hel 11:25, 3 Ne 3:25, Hel 4:18, Mormon 1:18. The coming rebuild of the purpose/result rule
-  may settle some of these by itself, and those come off the list.
+- Alma 24:11 only. The rebuilt purpose/result rule settled the other five (Alma 50:5, Hel 11:25, 3 Ne 3:25, Hel 4:18,
+  Mormon 1:18; atu-method gates sec. 125), and no line depends on them, so they came off the list.
 
 **Added 2026-12-17 (atu-method, gates sec. 124):**
 - Alma 8:10: in "Alma labored much in the spirit, wrestling with God in mighty prayer", does "wrestling …" describe "the
   spirit", or tell what Alma was doing? The engine joined it to the line before, and both review lenses rejected that.
   The verse is held at its current lines until this is answered.
 
-**Cost:** at most 11 questions × 2 readers = 22 runs, about 165k tokens, roughly the size of one of today's builder agents.
+**Cost:** at most 6 questions × 2 readers = 12 runs, about 90k tokens, well under one of today's builder agents.
 
-**Recommendation: yes.** If no, these stay as they are: the 6 purpose/result verses keep their long lines (when unsure,
-no break), the 4 grammar questions stay unrepaired, and Alma 8:10 stays held at its current lines.
+**Recommendation: yes.** If no, these stay as they are: Alma 24:11 keeps its long line (when unsure, no break), the 4
+grammar questions stay unrepaired, and Alma 8:10 stays held at its current lines.
