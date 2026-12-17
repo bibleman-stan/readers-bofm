@@ -922,3 +922,24 @@ The supporting evidence is held privately by the wiki; nothing from it is copied
 ## Hygiene: score() names m105 where w320 (b) / w324 (b) amend it (low priority; atu-method 2026-12-15, 7be05a7)
 
 - `seam_sim.score()` still gives "[ruling m105] a subject never ends a line alone …" at seams that w320 (b) (an offset between a subject and its verb takes its own line) and w324 (b) (a describing relative on the subject) amend, so a tool that reads reasons sees a bar the edition rightly breaks. 15 such published breaks: w320's pass 9, pins 4, hold restores 2. All are ruled or curated, with no line defect. The reason text should name the amendment. A wording change only: no line may move, and a reach must show 0 moved.
+
+## Owed after the 2026-12-17 ship stack (lever 2 de330e8; then W285, FJ_FREEZE, a100/a101, a85, FJ_NONVERBAL)
+
+- **v4-assembled regeneration (LEVER2_INPUT_BREAKS_STALE; protocol I8).** In a worktree, with the `_seam` treatment for bofm_generate's leader-carry joins and its cross-verse merge (atu-method's ruling). line_cut_check.py is the refusal gate. A publish diff, with every mover sent to atu-method (2 Ne 10:3 tagged spacing only). Its own commit. Alma 8:10's static hold (lever 2) is released by it.
+- **a103 reader records (atu-method ledger 85271ea).** These ship as the first lever 2 ship after the regeneration, step ids `lever2-readers-a103-…`:
+  - 2 Ne 28:3: 12, 28, 40, 47 (not 62);
+  - Ether 15:5: 24, 31, 20;
+  - Alma 22:19: 23 conj>12, 27 orphan>23.
+  Alma 24:11 becomes a recorded purpose verdict for W285_DISC. Table: bom-reader-private `a70-reader-ask/tally-a103.md`.
+- **Omni 1 freeze re-hosts (atu-method ledger 130da54).** Inventory: bom-reader-private `omni-freeze/inventory.md`. Each re-host is its own small commit with off-identity, and the commit list goes to atu-method before the first lands.
+  - R28/R29 (the lemma checks) stay, and so does D1 (ruled-cases w132).
+  - A drop only where its calibration keeps a live must-find, a live must-not and a refusing knock-out.
+  - A probe on and off for each new verse, pasted in its commit. Not Alma 43:47 for R13/R15. Mosiah 2:9 is a plant.
+- **Frozen-gold calibration sweep, the other chapters (CALIBRATION_ON_FROZEN_GOLD; owed, not optional).** About 23 reads of 1 Ne 1-8, Mosiah 2-5 and Ether 1 in the same functions. Same pattern as the Omni inventory.
+- **W285_CONTENT_BRANCH (atu-method ledgers 78e5954, 0bee13e).** Since lever 2, the two prayer clauses (Alma 8:10, 58:10) are acl and outside W285's jd shape by their parse.
+  - The branch's real target: six-modal that-clauses the parse STILL labels advcl, whose governor follows a head noun that passes the be test. Measure those first.
+  - In the same report, the mirror: purpose clauses on failing heads parsed acl (Alma 58:10 strength / that we might retain), count and sites.
+  - The two name exclusions (_W285_EXCLUDED) exit with it.
+- **Mosiah 18:13's pin (atu-method, gates sec. 127).** After SEAM_FJ_NONVERBAL_PRED is live, show the engine's line. If it equals the lensed join, the pin comes off in its own small commit.
+- **Protocol I8 addition (atu-method, 2026-12-17).** Every lever 2 dry run runs ALL calibrations, so that a record changing a rule's input refuses loudly. (Today: W285_DISC's Alma 8:10 must-not.)
+- **Old scratch worktrees.** About 45 worktrees from 2026-12-05 to 12-16 are still registered. Remove each after saving any uncommitted diff to bom-reader-private (no detritus).
